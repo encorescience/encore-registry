@@ -18,26 +18,35 @@ Where each parameter comes from:
   Many long-square sweeps (the rheobase search) were stopped during the stimulus; IPFX finds
   no stimulus end in them and its long-square analysis then fails for the whole cell. The Methods
   say "only sweeps with a usable stimulus window contributed features"; this is read as excluding
-  such sweeps (an assumption; the code's literal test, an experiment and a stim epoch present, is
-  run as usable_window=False).
+  such sweeps (an assumption). The code's literal test, an experiment and a stim epoch present, is
+  also run on a fixed one-in-three sample of the cells that have such a sweep (extract_cell,
+  rec["literal"]).
 - extract_ok: 1 when at least one regime's extraction succeeded; this is how IPFX's own
   extract_data_set_features sets the cell state (failed only when every part failed). An
   assumption, as the script that ran IPFX on all cells is not in the paper's code.
 - Split halves: the claims file (split-half-reliability), from q1_split_half_long_square.py
   (at least four usable long squares, at least two sweeps per half, candidate order odd/even,
   sweep-number interleaved, amplitude interleaved, random; the subthreshold minimum amplitude from
-  the coarse long squares).
+  the coarse long squares). The random candidate is drawn, as in the paper's code, from a generator
+  made for each cell with seed 0 (the criterion: "random (seed 0)"); since the draw depends only on
+  the number of sweeps, the seed fixes one split pattern per sweep count, and the claim's seed and
+  four more are run as variants.
+- A file without any sweep of one regime: IPFX raises IndexError when asked for its sweeps; each
+  regime is extracted alone, so the other regimes are kept, as IPFX's extract_data_set_features
+  treats a regime whose extraction fails.
 - Missing rule (at most 30% missing, nonzero variance), mean imputation, z-score with the population
   SD, PCA by SVD, k80: the Methods (Protocol-resolved cellular phenotype) via the claims file.
 - Spearman with ordinal ranks np.argsort(np.argsort(x)): the claims file (from the paper's code).
-- Random generators: seeded from the claim (protocol), never seed 0 as in the paper's code; the
-  seed cannot change an outcome beyond the spread reported over five seeds.
+- Random generators: seeded from the claim (protocol), not with seed 0 as in the paper's code; the
+  seed cannot change an outcome beyond the spread reported over five seeds. The one exception is
+  the random split candidate above, whose seed 0 the criterion states.
 """
 
 from __future__ import annotations
 
 import io
 import logging
+import zlib
 import os
 import time
 import warnings
@@ -60,6 +69,7 @@ LONG_RECORD = {"vrest", "ri", "sag", "tau", "vm_for_sag", "f_i_curve_slope", "ad
 RECORD_SUFFIX = {"_long_square": "long_squares", "_ramp": "ramps", "_short_square": "short_squares"}
 MIN_USABLE = 4
 MIN_SWEEPS_PER_HALF = 2
+LITERAL_SAMPLE = 3  # the literal filter is run on the cells with a stopped long square whose crc32(stem) % 3 == 0
 
 
 # --- archive -----------------------------------------------------------------------------------
@@ -191,9 +201,9 @@ def _candidate_splits(sns, rng, amps):
     if amps:
         ordered = [s for s, _a in sorted(((s, amps.get(s, 0.0)) for s in sns), key=lambda t: (t[1], t[0]))]
         out.append((ordered[0::2], ordered[1::2], "amplitude_interleaved"))
-    perm = rng.permutation(len(s_sorted))
     mid = max(MIN_SWEEPS_PER_HALF, len(s_sorted) // 2)
-    if len(s_sorted) - mid >= MIN_SWEEPS_PER_HALF:
+    if rng is not None and len(s_sorted) - mid >= MIN_SWEEPS_PER_HALF:
+        perm = rng.permutation(len(s_sorted))
         out.append((sorted(int(s_sorted[i]) for i in perm[:mid]), sorted(int(s_sorted[i]) for i in perm[mid:]),
                     "random"))
     seen, uniq = set(), []
@@ -232,8 +242,8 @@ class _Series:
 def _fast_data_class():
     """MIESNWBData reading the series straight from HDF5 instead of building every pynwb object
     (pynwb's read took 40% of the time per file). get_sweep_data, units and scaling are IPFX's own;
-    only the lookup of a sweep's series is replaced. It gives the same features as the pynwb path
-    (checked in the notebook on a sample of files)."""
+    only the lookup of a sweep's series is replaced. Whether it gives the same features as the
+    pynwb path is checked in the notebook on a sample of files (fast=False)."""
     import h5py
     from ipfx.dataset.mies_nwb_data import MIESNWBData
 
@@ -338,10 +348,17 @@ def open_data_set(buf, fast=True):
     return EphysDataSet(sweep_info=None, data=data)
 
 
-def extract_cell(asset: dict, split_seed: int, do_split: bool = True, usable_window: bool = True,
+def extract_cell(asset: dict, split_seed, do_split: bool = True, usable_window: bool = True,
                  fast: bool = True) -> dict:
     """Everything the analysis needs from one NWB file: metadata, IPFX cell features per regime,
-    split-half long-square features, and a few checks of units, rates and clocks."""
+    split-half long-square features, and a few checks of units, rates and clocks.
+
+    split_seed is one seed or a list of seeds; the first decides the split kept as the main one, and
+    each seed's random candidate is recorded (the other candidates do not depend on it). For a cell
+    with a long square stopped during the stimulus, the long-square features are also extracted with
+    the literal filter (rec["literal"]) when crc32 of its file stem is divisible by LITERAL_SAMPLE, a fixed
+    one-in-three sample that keeps the notebook within its time limit; for a cell without such a sweep the
+    two filters keep the same sweeps."""
     warnings.filterwarnings("ignore")
     logging.disable(logging.CRITICAL)
     os.environ.setdefault("HDF5_USE_FILE_LOCKING", "FALSE")
@@ -353,7 +370,8 @@ def extract_cell(asset: dict, split_seed: int, do_split: bool = True, usable_win
     path = asset["path"]
     ds = buf = None
     rec = {"path": path, "file_stem": os.path.basename(path)[:-4], "size": asset["size"], "extract_ok": 0,
-           "error": "", "features": {}, "split": None, "state": {}}
+           "error": "", "features": {}, "split": None, "state": {}, "fail_msg": {}, "literal": None}
+    seeds = list(split_seed) if isinstance(split_seed, (list, tuple)) else [split_seed]
     t0 = time.time()
     try:
         buf = fetch(asset)
@@ -380,53 +398,76 @@ def extract_cell(asset: dict, split_seed: int, do_split: bool = True, usable_win
         buf.seek(0)
         ds = open_data_set(buf, fast)
         original_get = ds.get_sweep_numbers
-        allowed = {"set": None}
-        epoch_ok = {}
-        truncated = []
+        allowed = {"set": None, "window": usable_window}
+        epochs = {}
+
+        def safe_get(*args, **kwargs):
+            # IPFX raises IndexError when a file has no sweep of a stimulus type; that is zero sweeps
+            try:
+                return original_get(*args, **kwargs)
+            except IndexError:
+                return []
 
         def filtered(*args, **kwargs):
             keep = []
-            for sn in original_get(*args, **kwargs):
+            for sn in safe_get(*args, **kwargs):
                 if allowed["set"] is not None and int(sn) not in allowed["set"]:
                     continue
-                if sn not in epoch_ok:
+                if sn not in epochs:
                     sw = ds.sweep(int(sn))
                     stim = sw.epochs.get("stim")
-                    epoch_ok[sn] = bool(sw.epochs.get("experiment") and stim)
-                    # a usable stimulus window has an offset after its onset; a sweep whose
-                    # recording stopped during the stimulus has none (assumption, see docstring)
-                    if epoch_ok[sn] and usable_window and not stim[1] > stim[0]:
-                        epoch_ok[sn] = False
-                        truncated.append(int(sn))
-                if epoch_ok[sn]:
+                    # (an experiment and a stim epoch present, the stim epoch has an offset after its onset)
+                    epochs[sn] = (bool(sw.epochs.get("experiment") and stim), bool(stim and stim[1] > stim[0]))
+                both, offset = epochs[sn]
+                # a usable stimulus window has an offset after its onset; a sweep whose recording
+                # stopped during the stimulus has none (assumption, see docstring)
+                if both and (offset or not allowed["window"]):
                     keep.append(sn)
             return keep
 
         ds.get_sweep_numbers = filtered
         names = {"long_pulse": ds.ontology.long_square_names, "ramp": ds.ontology.ramp_names,
                  "brief_pulse": ds.ontology.short_square_names}
-        rec["n_sweeps_all"] = {r: len(original_get(names[r], clamp_mode=ds.CURRENT_CLAMP)) for r in REGIMES}
+        rec["n_sweeps_all"] = {r: len(safe_get(names[r], clamp_mode=ds.CURRENT_CLAMP)) for r in REGIMES}
         rec["n_sweeps_usable"] = {r: len(filtered(names[r], clamp_mode=ds.CURRENT_CLAMP)) for r in REGIMES}
-        rec["truncated"] = {r: sorted(set(truncated) & set(int(s) for s in original_get(names[r], clamp_mode=ds.CURRENT_CLAMP)))
-                            for r in REGIMES}
+        rec["truncated"] = {r: sorted(int(s) for s in safe_get(names[r], clamp_mode=ds.CURRENT_CLAMP)
+                                      if epochs.get(s, (False, True))[0] and not epochs[s][1]) for r in REGIMES}
         clsq = ds.filtered_sweep_table(clamp_mode=ds.CURRENT_CLAMP, stimuli=ds.ontology.coarse_long_square_names)
         if clsq is not None and len(clsq) > 0 and "stimulus_amplitude" in clsq:
             sub_min, _ = select_subthreshold_min_amplitude(clsq["stimulus_amplitude"])
         else:
             sub_min = -100
         t1 = time.time()
-        cf = {}
-        cf["long_squares"], st_l = extract_cell_long_square_features(ds, sub_min)
-        cf["ramps"], st_r = extract_cell_ramp_features(ds)
-        cf["short_squares"], st_s = extract_cell_short_square_features(ds)
-        rec["state"] = {"long_pulse": not st_l["failed_fx"], "ramp": not st_r["failed_fx"],
-                        "brief_pulse": not st_s["failed_fx"]}
-        rec["extract_ok"] = int(any(rec["state"].values()))
+        cf, ok = {}, {}
+        # each regime alone, as IPFX's extract_data_set_features does: one failing does not stop the others
+        for reg, key, fx in [("long_pulse", "long_squares", lambda: extract_cell_long_square_features(ds, sub_min)),
+                             ("ramp", "ramps", lambda: extract_cell_ramp_features(ds)),
+                             ("brief_pulse", "short_squares", lambda: extract_cell_short_square_features(ds))]:
+            try:
+                cf[key], st = fx()
+                ok[reg] = not st["failed_fx"]
+                rec["fail_msg"][reg] = str(st.get("fail_fx_message") or "")[:200]
+            except Exception as exc:
+                cf[key], ok[reg] = None, False
+                rec["fail_msg"][reg] = f"{type(exc).__name__}: {exc}"[:200]
+        rec["state"] = ok
+        rec["extract_ok"] = int(any(ok.values()))
         rec["features"] = pack_features(cf)
         rec["t_fx"] = time.time() - t1
+        if usable_window and rec["truncated"]["long_pulse"] and zlib.crc32(rec["file_stem"].encode()) % LITERAL_SAMPLE == 0:
+            # the code's literal filter (an experiment and a stim epoch present): stopped sweeps stay in
+            allowed["window"] = False
+            try:
+                f_l, st_l = extract_cell_long_square_features(ds, sub_min)
+                lit_ok, lit_msg = not st_l["failed_fx"], str(st_l.get("fail_fx_message") or "")
+            except Exception as exc:
+                f_l, lit_ok, lit_msg = None, False, f"{type(exc).__name__}: {exc}"
+            rec["literal"] = {"ok": lit_ok, "msg": lit_msg[:200],
+                              "features": pack_features({"long_squares": f_l}) if lit_ok else {}}
+            allowed["window"] = True
         # checks: sampling rate, voltage range and the clock of the stored spike times
         ls = cf.get("long_squares") or {}
-        hero = ls.get("hero_sweep") if ls else None
+        hero = ls.get("hero_sweep") if (ls and ok["long_pulse"]) else None
         if hero and hero.get("spikes"):
             sn = int(hero["sweep_number"])
             sw = ds.sweep(sn)
@@ -439,8 +480,7 @@ def extract_cell(asset: dict, split_seed: int, do_split: bool = True, usable_win
                             "stored_other": {int(k): [float(x) for x in v] for k, v in spikes.items() if k != sn
                                              and len(v)}}
         if do_split:
-            rec["split"] = _split_half(ds, filtered, allowed, names["long_pulse"], sub_min,
-                                       np.random.default_rng(split_seed))
+            rec["split"] = _split_half(ds, filtered, allowed, names["long_pulse"], sub_min, seeds)
             allowed["set"] = None
     except Exception as exc:
         rec["error"] = f"{type(exc).__name__}: {exc}"[:300]
@@ -459,13 +499,19 @@ def extract_cell(asset: dict, split_seed: int, do_split: bool = True, usable_win
     return rec
 
 
-def _split_half(ds, filtered, allowed, lsq_names, sub_min, rng):
+def _split_half(ds, filtered, allowed, lsq_names, sub_min, seeds):
+    """The paper's split (q1_split_half_long_square.py, extract_one_split): the candidates in order,
+    the first whose two halves both extract is kept. The random candidate is drawn from a generator
+    made for the cell with each seed (the paper: np.random.default_rng(0) per cell). Returns the
+    result under each seed (by[seed]) and the failure messages of the deterministic candidates."""
     from ipfx.data_set_features import extract_cell_long_square_features
-    out = {"ok": 0, "rule": "", "n_usable": 0, "a": {}, "b": {}, "fail": ""}
+    out = {"n_usable": 0, "by": {}, "fails": [], "fail": ""}
     usable = [int(s) for s in filtered(lsq_names, clamp_mode=ds.CURRENT_CLAMP)]
     out["n_usable"] = len(usable)
     if len(usable) < MIN_USABLE:
         out["fail"] = "too_few_sweeps"
+        for s in seeds:
+            out["by"][s] = {"ok": 0, "rule": "", "a": {}, "b": {}}
         return out
     amps = {}
     try:
@@ -476,16 +522,47 @@ def _split_half(ds, filtered, allowed, lsq_names, sub_min, rng):
                 amps[int(sn)] = a
     except Exception:
         amps = {}
-    for a, b, rule in _candidate_splits(usable, rng, amps or None):
-        feats = []
-        for half in (a, b):
+    cache = {}
+
+    def run_half(half):
+        key = tuple(half)
+        if key not in cache:
             allowed["set"] = set(half)
-            f, st = extract_cell_long_square_features(ds, sub_min)
-            feats.append(pack_features({"long_squares": f}) if (f and not st["failed_fx"]) else None)
-        if feats[0] is not None and feats[1] is not None:
-            out.update(ok=1, rule=rule, a=feats[0], b=feats[1])
-            return out
-        out["fail"] = "half_failed"
+            try:
+                f, st = extract_cell_long_square_features(ds, sub_min)
+                cache[key] = ((pack_features({"long_squares": f}), "") if (f and not st["failed_fx"])
+                              else (None, str(st.get("fail_fx_message") or "failed_fx")[:150]))
+            except Exception as exc:
+                cache[key] = (None, f"{type(exc).__name__}: {exc}"[:150])
+            allowed["set"] = None
+        return cache[key]
+
+    det = None
+    # a candidate whose first half fails cannot be kept, so its second half is not extracted (the
+    # paper's code extracts it; the split kept is the same)
+    for a, b, rule in _candidate_splits(usable, None, amps or None):
+        (fa, ma) = run_half(a)
+        (fb, mb) = run_half(b) if fa is not None else (None, "not run")
+        if fa is not None and fb is not None:
+            det = {"ok": 1, "rule": rule, "a": fa, "b": fb}
+            break
+        out["fails"].append((rule, ma, mb))
+    for s in seeds:
+        if det is not None:
+            out["by"][s] = det
+            continue
+        res = {"ok": 0, "rule": "", "a": {}, "b": {}}
+        for a, b, rule in _candidate_splits(usable, np.random.default_rng(s), amps or None):
+            if rule != "random":
+                continue
+            (fa, ma) = run_half(a)
+            (fb, mb) = run_half(b) if fa is not None else (None, "not run")
+            if fa is not None and fb is not None:
+                res = {"ok": 1, "rule": rule, "a": fa, "b": fb}
+            else:
+                res["fail_random"] = (ma, mb)
+        out["by"][s] = res
+    out["fail"] = "" if det is not None else "deterministic_failed"
     return out
 
 
@@ -493,7 +570,10 @@ def extract_all(assets, split_seed, workers=6, do_split=True, progress=500, usab
     """Run extract_cell over assets in parallel processes; returns records in asset order."""
     out = [None] * len(assets)
     t0 = time.time()
-    with ProcessPoolExecutor(max_workers=workers, max_tasks_per_child=40) as ex:
+    # one linear-algebra thread per worker: the workers already use every CPU (speed only)
+    for var in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
+        os.environ[var] = "1"
+    with ProcessPoolExecutor(max_workers=workers, max_tasks_per_child=80) as ex:
         futs = {ex.submit(extract_cell, a, split_seed, do_split, usable_window, fast): i for i, a in enumerate(assets)}
         from concurrent.futures import as_completed
         for n, fu in enumerate(as_completed(futs), 1):
@@ -569,6 +649,16 @@ def ordinal_rank(a):
 def spearman_ord(a, b):
     """Spearman as the paper's code computes it: Pearson of ordinal ranks argsort(argsort(x))."""
     ra, rb = ordinal_rank(a), ordinal_rank(b)
+    if ra.std() == 0 or rb.std() == 0:
+        return float("nan")
+    return float(np.corrcoef(ra, rb)[0, 1])
+
+
+def spearman_stable(a, b):
+    """The code's ordinal-rank Spearman with ties ranked in input order (a stable sort), the variant
+    that does not depend on how numpy's default sort orders tied values."""
+    ra = np.empty(len(a)); ra[np.argsort(a, kind="stable")] = np.arange(len(a))
+    rb = np.empty(len(b)); rb[np.argsort(b, kind="stable")] = np.arange(len(b))
     if ra.std() == 0 or rb.std() == 0:
         return float("nan")
     return float(np.corrcoef(ra, rb)[0, 1])
@@ -651,6 +741,24 @@ def knn_jaccard(xa, xb, k, rng, n_shuffle=100):
     for t in range(n_shuffle):
         null[t] = jaccard_rows(ma, mb[rng.permutation(n)], k).mean()
     return float(jac.mean()), float(null.mean()), jac
+
+
+def knn_sets(xa, xb, k):
+    """The two neighbour sets as packed bit rows, and each cell's Jaccard (the part of knn_jaccard that
+    does not depend on the generator)."""
+    n = xa.shape[0]
+    ma = neighbour_matrix(knn(pairwise(xa), k), n)
+    mb = neighbour_matrix(knn(pairwise(xb), k), n)
+    return ma, mb, jaccard_rows(ma, mb, k)
+
+
+def knn_chance(ma, mb, k, rng, n_shuffle=100):
+    """Index-shuffle chance of knn_jaccard on precomputed neighbour sets (the same draws)."""
+    n = ma.shape[0]
+    null = np.empty(n_shuffle)
+    for t in range(n_shuffle):
+        null[t] = jaccard_rows(ma, mb[rng.permutation(n)], k).mean()
+    return float(null.mean())
 
 
 def eta2(x, labels):
