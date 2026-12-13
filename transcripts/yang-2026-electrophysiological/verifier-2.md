@@ -1,58 +1,82 @@
-# yang-2026-electrophysiological · verifier-2 · run 45942007809
+# yang-2026-electrophysiological · verifier-2 · run 49092520801
 
 Model `claude-opus-5-5`, Claude Code 2.1.284, permission mode `default`. Tools: `Task`, `Bash`, `DesignSync`, `Edit`, `EnterWorktree`, `ExitWorktree`, `Glob`, `Grep`, `ListAgents`, `NotebookEdit`, `Read`, `ReportFindings`, `SendMessage`, `Skill`, `TaskCreate`, `TaskGet`, `TaskList`, `TaskStop`, `TaskUpdate`, `ToolSearch`, `WebFetch`, `WebSearch`, `Write`.
 
 **Agent calls Bash**
 
 ```bash
-cd  ls -la; ls paper docs 2>/dev/null; cat round-1-report.md
+ls -la; cat round-1-report.md; ls docs 2>/dev/null
 ```
 
 ```
-total 976
-drwxr-xr-x 6 runner runner    4096 Nov 27 05:20 .
-drwxr-xr-x 8 runner runner    4096 Nov 27 05:20 ..
-crw-rw-rw- 1 nobody nogroup   1, 3 Nov 27 04:47 .bash_profile
-crw-rw-rw- 1 nobody nogroup   1, 3 Nov 27 04:47 .bashrc
-drwxr-xr-x 5 runner runner    4096 Nov 27 05:20 .claude
--rw-r--r-- 1 runner runner       0 Nov 27 05:20 .env
--rw-r--r-- 1 runner runner       0 Nov 27 05:20 .env.development
--rw-r--r-- 1 runner runner       0 Nov 27 05:20 .env.development.local
--rw-r--r-- 1 runner runner       0 Nov 27 05:20 .env.local
--rw-r--r-- 1 runner runner       0 Nov 27 05:20 .env.production
--rw-r--r-- 1 runner runner       0 Nov 27 05:20 .env.production.local
--rw-r--r-- 1 runner runner       0 Nov 27 05:20 .env.test
--rw-r--r-- 1 runner runner       0 Nov 27 05:20 .env.test.local
-drwx------ 2 runner runner    4096 Nov 27 05:20 .git
-crw-rw-rw- 1 nobody nogroup   1, 3 Nov 27 04:47 .gitconfig
-crw-rw-rw- 1 nobody nogroup   1, 3 Nov 27 04:47 .github
--rw-r--r-- 1 runner runner       0 Nov 27 05:20 .gitmodules
-crw-rw-rw- 1 nobody nogroup   1, 3 Nov 27 04:47 .idea
-crw-rw-rw- 1 nobody nogroup   1, 3 Nov 27 04:47 .mcp.json
+Exit code 2
+total 936
+drwxr-xr-x 6 runner runner    4096 Dec 13 09:46 .
+drwxr-xr-x 8 runner runner    4096 Dec 13 09:46 ..
+crw-rw-rw- 1 nobody nogroup   1, 3 Dec 13 09:25 .bash_profile
+crw-rw-rw- 1 nobody nogroup   1, 3 Dec 13 09:25 .bashrc
+drwxr-xr-x 5 runner runner    4096 Dec 13 09:46 .claude
+-rw-r--r-- 1 runner runner       0 Dec 13 09:46 .env
+-rw-r--r-- 1 runner runner       0 Dec 13 09:46 .env.development
+-rw-r--r-- 1 runner runner       0 Dec 13 09:46 .env.development.local
+-rw-r--r-- 1 runner runner       0 Dec 13 09:46 .env.local
+-rw-r--r-- 1 runner runner       0 Dec 13 09:46 .env.production
+-rw-r--r-- 1 runner runner       0 Dec 13 09:46 .env.production.local
+-rw-r--r-- 1 runner runner       0 Dec 13 09:46 .env.test
+-rw-r--r-- 1 runner runner       0 Dec 13 09:46 .env.test.local
+drwx------ 2 runner runner    4096 Dec 13 09:46 .git
+crw-rw-rw- 1 nobody nogroup   1, 3 Dec 13 09:25 .gitconfig
+crw-rw-rw- 1 nobody nogroup   1, 3 Dec 13 09:25 .github
+-rw-r--r-- 1 runner runner       0 Dec 13 09:46 .gitmodules
+crw-rw-rw- 1 nobody nogroup   1, 3 Dec 13 09:25 .idea
 [... 76 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd  cat yang-2026-electrophysiological-01.yaml
+sed -n 1,400p round-1-report.md | head -c 20000 | tail -c 6000; echo ======; cat README.md; ls paper; diff yang-2026-electrophysiological.yaml yang-2026-electrophysiological-02.yaml | head -50
+```
+
+```
+detection r = −0.12 to 0.40. The statement's "Pvalb high … on both" fails: the top of long PC2 is Slc32a1 in every matching reading. |
+| fig5b-long-ramp-distance-alignment | reproduced | Cell 48: the main reading gives r = 0.707, p = 1.4e-6, 36 pairs; 24 of 48 readings match. |
+| fig5c-balanced-correlations-positive | partially_reproduced | Cells 50–51: every median is positive under every setting, but at most 1 of 6 pairs is within tolerance. Long vs brief gain is 0.30 against 0.62, and long vs ramp 0.65 against 0.79. Stable over 5 seeds. |
+| fig5d-f-true-above-shuffle-null | not_reproduced | Cells 53–54: null medians are about 0 (−0.04 to 0.01), matching the paper's null near zero. Five pairs have p < 0.05, but long vs brief gain has p = 0.10–0.39 under every reading and seed. The criterion requires all six. |
+
+### B. Problems
+
+1. **[affects a conclusion]** `patchseq.LONG_SUPRA`, cells 9, 11 and 14 onward: the "suprathreshold step family" reading is X4PS_SupraThresh alone. That silently drops every C1-era cell (1397 in the kept lines) from the long-pulse set, although C1-era files have their own long steps (C1LSCOARSE). The data contradict this reading:
+   - Under it, the 9 largest long-pulse lines are not the paper's: Cck, Calb2 and Crh replace Htr3a and Slc32a1 (cell 11; Slc32a1 has only 48 cells).
+   - The paper's long-pulse line set appears only when C1-era cells are included.
+   - The notebook forces the paper's 9 lines onto the X4PS-only set instead (`cells="kept"`).
+
+   The paper's 2270 sits between 1878 (X only) and 3278 (all). A reading with X4PS plus C1LSCOARSE was never run, and could land near 2270. Every long-pulse claim (fig1c, fig2a–2e, fig5a–5d) rests on a cell set the paper's own line list argues against. Under the all-families reading, fig2a, fig2d and fig2e all fail.
+2. **[affects a conclusion]** `long_geo`, `ramp_geo` and `brief_geo` (`cells="all"`), cells 16–40: the "all QC-passed cells" variant is the author's own, not a claims reading. Its c
+[... 145 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cat yang-2026-electrophysiological-02.yaml
 ```
 
 ```
 <persisted-output>
-Output too large (53.9KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work--temp-work/e6ef4f8b-8217-4b00-ada0-0b0b9c1fe24e/tool-results/br3o489kv.txt
+Output too large (40.5KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work--temp-work/1dd62427-7521-424d-9d70-1742bb945c48/tool-results/bln3deq52.txt
 
 Preview (first 2KB):
 schema_version: 3
-id: yang-2026-electrophysiological-01
+id: yang-2026-electrophysiological-02
 datasets:
 - archive: dandi
-  id: '000020'
+  id: "000020"
   version: 0.210913.1639
   doi: 10.48324/dandi.000020/0.210913.1639
   relation: reuses
 paper: doi:10.64898/2026.01.08.698522
-date: '2026-11-27'
+date: 2026-12-13
 entry: yang-2026-electrophysiological
 provenance:
   kind: agent
@@ -66,21 +90,21 @@ provenance:
 
 ```json
 {
- "file_path": "yang-2026-electrophysiological-01.yaml"
+ "file_path": "/home/runner/.claude/projects/-home-runner-work--temp-work/1dd62427-7521-424d-9d70-1742bb945c48/tool-results/bln3deq52.txt"
 }
 ```
 
 ```
 1	schema_version: 3
-2	id: yang-2026-electrophysiological-01
+2	id: yang-2026-electrophysiological-02
 3	datasets:
 4	- archive: dandi
-5	  id: '000020'
+5	  id: "000020"
 6	  version: 0.210913.1639
 7	  doi: 10.48324/dandi.000020/0.210913.1639
 8	  relation: reuses
 9	paper: doi:10.64898/2026.01.08.698522
-10	date: '2026-11-27'
+10	date: 2026-12-13
 11	entry: yang-2026-electrophysiological
 12	provenance:
 13	  kind: agent
@@ -89,668 +113,507 @@ provenance:
 16	  agent:
 17	    harness: Claude Code
 18	    model: claude-opus-5-5
-19	    protocol: pilot-18
+19	    protocol: pilot-20
 20	  runner:
-[... 771 more lines not kept]
+[... 635 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd  cat README.md; python3 - <<'EOF'
+cd $TMPDIR; python3 - <<'EOF'
 import json
 nb=json.load(open('reproduce_yang_2026.ipynb'))
+out=[]
 for i,c in enumerate(nb['cells']):
-    src=''.join(c['source'])
-    print(f"\n===== CELL {i} [{c['cell_type']}] =====")
-    if c['cell_type']=='markdown':
-        print(src)
-    else:
-        print(src[:300] + ('...' if len(src)>300 else ''))
+    out.append(f"\n######## CELL {i} [{c['cell_type']}] id={c.get('id')} tags={c.get('metadata',{}).get('tags')}\n")
+    out.append(''.join(c['source']))
+    if c['cell_type']=='code':
         for o in c.get('outputs',[]):
-            if 'text' in o: print('--OUT--\n'+''.join(o['text']))
+            if o['output_type']=='stream': out.append('\n--OUT--\n'+''.join(o['text']))
             elif 'data' in o:
                 d=o['data']
-                if 'text/plain' in d and 'image/png' not in d: print('--OUT--\n'+''.join(d['text/plain'])[:3000])
-                if 'image/png' in d: print('--IMAGE--')
+                if 'text/plain' in d: out.append('\n--OUT--\n'+''.join(d['text/plain']))
+                if 'image/png' in d: out.append('\n[image]')
+            elif o['output_type']=='error': out.append('\n--ERR--\n'+o['ename']+o['evalue'])
+open('nb.txt','w').write(''.join(out))
+print(len(nb['cells']))
 EOF
+wc -l nb.txt; grep -n "######## CELL" nb.txt
 ```
 
 ```
-<persisted-output>
-Output too large (333.8KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work--temp-work/e6ef4f8b-8217-4b00-ada0-0b0b9c1fe24e/tool-results/b0t6jdxyk.txt
-
-Preview (first 2KB):
-# Yang & Xiao (2026) from dandiset 000020
-
-Tests the findings of [Yang and Xiao (2026)](https://doi.org/10.64898/2026.01.08.698522) on
-[DANDI:000020](https://dandiarchive.org/dandiset/000020/0.210913.1639), the Allen Institute
-Patch-seq recordings from mouse visual cortex (4435 cells), the dataset the paper analysed. The
-paper builds PCA response geometries from long-pulse, ramp and brief-pulse current-clamp sweeps,
-orders driver lines along their axes, and compares driver-line distances across protocols.
-
-| Claim | Outcome |
-|---|---|
-| Cells per geometry (about 2270, 3220, 2154) | Partially reproduced (ramp and brief pulse match; long pulse does not) |
-| 9, 9 and 11 driver lines, 7 shared | Reproduced (8 shared) |
-| Long-pulse variance explained (39, 15, 76%) | Not reproduced |
-| Long-pulse continuum with biased line occupancy | Reproduced |
-| Long-pulse PC1 and PC2 loadings | Reproduced |
-| Pvalb centroid farthest from Vip and Sncg | Reproduced |
-[... 16 more lines not kept]
+78
+2799 nb.txt
+2:######## CELL 0 [markdown] id=34afab74 tags=None
+56:######## CELL 1 [code] id=ff59fd3c tags=None
+79:######## CELL 2 [code] id=b4c3774d tags=['stream']
+91:######## CELL 3 [code] id=2e52e5d2 tags=None
+118:######## CELL 4 [code] id=b86147f6 tags=['sanity']
+340:######## CELL 5 [code] id=cd9f48fd tags=None
+357:######## CELL 6 [code] id=3945a839 tags=['finding-zero-traces']
+380:######## CELL 7 [code] id=0ddbf909 tags=['finding-driver-label']
+399:######## CELL 8 [markdown] id=a432fe23 tags=None
+417:######## CELL 9 [code] id=9c82c04e tags=['claim:fig1c-cells-per-protocol']
+476:######## CELL 10 [markdown] id=3b0d9b3a tags=None
+485:######## CELL 11 [markdown] id=278fc1a6 tags=None
+494:######## CELL 12 [code] id=08fb248b tags=['claim:fig1d-driver-line-coverage']
+534:######## CELL 13 [markdown] id=f4f6ac7e tags=None
+543:######## CELL 14 [code] id=fcdad3d0 tags=['finding-duplicate-recording']
+584:######## CELL 15 [markdown] id=787b3100 tags=None
+616:######## CELL 16 [code] id=d0475795 tags=None
+692:######## CELL 17 [markdown] id=065e6c3f tags=None
+[... 61 more lines not kept]
 ```
-
-**Agent calls Bash**
-
-```bash
-cd  tail -n +20 README.md; F=/home/runner/.claude/projects/-home-runner-work--temp-work/e6ef4f8b-8217-4b00-ada0-0b0b9c1fe24e/tool-results/b0t6jdxyk.txt; wc -l $F; grep -n "===== CELL" $F | head -100
-```
-
-```
-| Ramp PC1 recruitment, PC2 output loadings | Reproduced |
-| Pvalb highest, Vip and Sncg lowest ramp recruitment current | Reproduced |
-| Brief-pulse response variance explained (47, 19, 95%) | Reproduced |
-| Brief-pulse continuum with biased line occupancy | Reproduced |
-| Brief-pulse PC1 dominated by amplitude features | Reproduced |
-| Brief response PC1 aligned with base PC2 (r 0.875, 0.900) | Reproduced |
-| Vip and Cck highest gain, Pvalb not at the top | Reproduced |
-| Cck and Sncg also high gain | Reproduced |
-| Long-pulse PC2 and ramp PC1 centroids aligned (r 0.883) | Reproduced |
-| Long-pulse and ramp distance alignment (r 0.707) | Reproduced (only on the suprathreshold long-pulse sweeps; r 0.88 under the main readings) |
-| Balanced correlations positive (medians 0.61 to 0.79) | Partially reproduced (all positive, 2 of 6 within tolerance) |
-| True alignments above the label-shuffle null | Reproduced |
-
-A failure to reproduce here may be a failure of this attempt, not of the paper: see the
-reasoning and the differences from the paper's method.
-
-The paper gives no thresholds, spike criterion, response windows, feature lists or resampling
-settings, and its code is not public, so most outcomes rest on stated assumptions; every reading
-the claims name is run and shown. The readings that reproduce the claims differ between claims:
-no single choice for the long-pulse and ramp geometries reproduces all of them. One recording is deposited twice, under two subjects with
-[... 91 more lines not kept]
-```
-
-**Agent**
-
-I've loaded the attempt record, README and notebook outputs, and am now reading through the notebook cell by cell to check them against the record.
 
 **Agent calls Read**
 
 ```json
 {
- "file_path": "/home/runner/.claude/projects/-home-runner-work--temp-work/e6ef4f8b-8217-4b00-ada0-0b0b9c1fe24e/tool-results/b0t6jdxyk.txt",
- "offset": 1,
- "limit": 600
+ "file_path": "/tmp/claude-1001/nb.txt",
+ "limit": 700
 }
 ```
 
 ```
-1	# Yang & Xiao (2026) from dandiset 000020
-2	
-3	Tests the findings of [Yang and Xiao (2026)](https://doi.org/10.64898/2026.01.08.698522) on
-4	[DANDI:000020](https://dandiarchive.org/dandiset/000020/0.210913.1639), the Allen Institute
-5	Patch-seq recordings from mouse visual cortex (4435 cells), the dataset the paper analysed. The
-6	paper builds PCA response geometries from long-pulse, ramp and brief-pulse current-clamp sweeps,
-7	orders driver lines along their axes, and compares driver-line distances across protocols.
-8	
-9	| Claim | Outcome |
-10	|---|---|
-11	| Cells per geometry (about 2270, 3220, 2154) | Partially reproduced (ramp and brief pulse match; long pulse does not) |
-12	| 9, 9 and 11 driver lines, 7 shared | Reproduced (8 shared) |
-13	| Long-pulse variance explained (39, 15, 76%) | Not reproduced |
-14	| Long-pulse continuum with biased line occupancy | Reproduced |
-15	| Long-pulse PC1 and PC2 loadings | Reproduced |
-16	| Pvalb centroid farthest from Vip and Sncg | Reproduced |
-17	| Pvalb high and Vip low on long-pulse PC2 | Reproduced |
-18	| Ramp variance explained (33, 21, 87%) | Reproduced |
-19	| Ramp continuum with biased line occupancy | Reproduced |
-20	| Ramp PC1 recruitment, PC2 output loadings | Reproduced |
-[... 580 more lines not kept]
+1	
+2	######## CELL 0 [markdown] id=34afab74 tags=None
+3	# Yang & Xiao (2026) on DANDI:000020
+4	
+5	Paper: Z. Yang and Y. Xiao, "Electrophysiological response geometries reveal shared and
+6	protocol-specific cell-type organization", bioRxiv preprint version 2 (2026-08-20),
+7	doi:10.64898/2026.01.08.698522. The claims file (`claims/yang-2026-electrophysiological.yaml`)
+8	was written from that text, its Figures 1 to 5 and Supplementary Table 1.
+9	
+10	Dataset: DANDI:000020, "Patch-seq recordings from mouse visual cortex" (Allen Institute), version
+11	0.210913.1639. This is the version the paper cites (Data and Code Availability,
+12	doi:10.48324/dandi.000020/0.210913.1639) and the only published version; the draft has the same
+13	asset count and size. One NWB file per cell; every file is streamed from the archive, and only
+14	the sweeps of the three protocol families are read.
+15	
+16	The paper links no code, and most of its method is open (quality-control thresholds, spike
+17	detection, which stimulus families form the long-pulse and ramp sets, the members of each feature
+18	set, the number of PCs in the centroid space, line inclusion and all resampling settings). The
+19	claims file names readings for these; the notebook runs each reading and prints the result of
+20	every one. Where the claims file names none, the helper `patchseq.py` says what was chosen.
+[... 680 more lines not kept]
 ```
 
 **Agent calls Read**
 
 ```json
 {
- "file_path": "/home/runner/.claude/projects/-home-runner-work--temp-work/e6ef4f8b-8217-4b00-ada0-0b0b9c1fe24e/tool-results/b0t6jdxyk.txt",
- "offset": 600,
- "limit": 650
+ "file_path": "/tmp/claude-1001/nb.txt",
+ "offset": 700,
+ "limit": 760
 }
 ```
 
 ```
-File content (27432 tokens) exceeds maximum allowed tokens (25000). Use offset and limit parameters to read specific portions of the file, or search for specific content instead of reading the whole file.
+File content (25193 tokens) exceeds maximum allowed tokens (25000). Use offset and limit parameters to read specific portions of the file, or search for specific content instead of reading the whole file.
 ```
 
 **Agent calls Read**
 
 ```json
 {
- "file_path": "/home/runner/.claude/projects/-home-runner-work--temp-work/e6ef4f8b-8217-4b00-ada0-0b0b9c1fe24e/tool-results/b0t6jdxyk.txt",
- "offset": 1250,
+ "file_path": "/tmp/claude-1001/nb.txt",
+ "offset": 700,
  "limit": 500
 }
 ```
 
 ```
-1250	    amp_feats = [f for f in order if f in AMP]
-1251	    rows.append(list(k[1...
-1252	--OUT--
-1253	   feature set imputation         window                                                                                           PC1 top 5  top 3 amplitude  top 5 amplitude  top 5 same sign  every amplitude feature same sign  holds (top 5 amplitude, one sign)
-1254	0            a       mean            w10       median_fast_mean, median_fast_peak, median_peak_response, median_mean_response, max_fast_peak             True             True            False                              False                              False
-1255	1            a     median            w10       median_fast_mean, median_fast_peak, median_peak_response, median_mean_response, max_fast_peak             True             True            False                              False                              False
-1256	2       a+gain       mean            w10    median_peak_response, median_fast_peak, median_fast_mean, median_mean_response, median_peak_gain             True            False             True                              False                              False
-1257	3       a+gain     median            w10    median_peak_response, median_fast_peak, median_fast_mean, median_mean_response, median_peak_gain             True            False             True                              False                              False
-1258	4            b       mean            w10         median_mean_response, mean_mean_response, median_fast_mean, max_fast_mean, median_fast_peak             True             True             True                               True                               True
-1259	5            b     median            w10         median_mean_response, mean_mean_response, median_fast_mean, max_fast_mean, median_fast_peak             True             True             True                               True                               True
-1260	6       b+gain       mean   
-[... 489 more lines not kept]
+700	for sweeps, how, fs, imp, cl in itertools.product(LONG_SWEEPS, P.DETECT, ["full", "nobin"], ["median", "mean"], ["kept", "all"]):
+701	    g = long_geo(sweeps, how, fs, imp, cl)
+702	    r = dict(sweeps=sweeps, detect=how, features=fs, impute=imp, cells_set=cl, **evr_row(g))
+703	    r["match"] = abs(r["PC1"] - 39) <= 3.9 and abs(r["PC2"] - 15) <= 1.5 and abs(r["PC1_5"] - 76) <= 7.6
+704	    rows.append(r)
+705	fig2a = pd.DataFrame(rows)
+706	print(fig2a.to_string())
+707	print()
+708	print("readings matching all three values:", int(fig2a.match.sum()), "of", len(fig2a),
+709	      "| matching readings by sweep set:", fig2a.groupby("sweeps").match.sum().to_dict())
+710	print("ranges by sweep set (kept lines):")
+711	print(fig2a[fig2a.cells_set.eq("kept")].groupby("sweeps")[["PC1", "PC2", "PC1_5"]].agg(["min", "max"]).to_string())
+712	LONG_MAIN = dict(sweeps="all", how="dvdt", fs="full", imp="median", cells="kept")
+713	gL = long_geo(**LONG_MAIN)
+714	print("main reading", LONG_MAIN, evr_row(gL), "| features dropped for missingness:", len(gL["dropped"]))
+715	gLs = long_geo("supra")
+716	print("X4PS_SupraThresh variant (dV/dt, all features, median, kept lines):", evr_row(gLs), "| dropped:", len(gLs["dropped"]))
+717	--OUT--
+718	          sweeps detect features  impute cells_set  n_cells  n_features   PC1   PC2  PC1_5  match
+719	0            all   dvdt     full  median      kept     3276          24  22.4  20.1   70.1  False
+[... 480 more lines not kept]
 ```
 
 **Agent calls Read**
 
 ```json
 {
- "file_path": "/home/runner/.claude/projects/-home-runner-work--temp-work/e6ef4f8b-8217-4b00-ada0-0b0b9c1fe24e/tool-results/b0t6jdxyk.txt",
- "offset": 1750,
- "limit": 640
+ "file_path": "/tmp/claude-1001/nb.txt",
+ "offset": 1199,
+ "limit": 460
 }
 ```
 
 ```
-File content (33526 tokens) exceeds maximum allowed tokens (25000). Use offset and limit parameters to read specific portions of the file, or search for specific content instead of reading the whole file.
+1199	rows = []
+1200	for _, r in fig2a.iterrows():
+1201	    g = long_geo(r.sweeps, r.detect, r.features, r.impute, r.cells_set)
+1202	    pc2 = g["scores"].PC2.groupby(g["line"].reindex(g["scores"].index)).agg(["median", "mean"]).loc[L9]
+1203	    for summ in ("median", "mean"):
+1204	        o = pc2[summ].sort_values()
+1205	        rows.append(dict(sweeps=r.sweeps, detect=r.detect, features=r.features, impute=r.impute, cells_set=r.cells_set,
+1206	                         fig2a_match=r.match, summary=summ, highest=o.index[-1], lowest=o.index[0], second_lowest=o.index[1],
+1207	                         match=o.index[-1] == "Pvalb" and o.index[0] == "Vip"))
+1208	fig2e = pd.DataFrame(rows)
+1209	print(fig2e.to_string())
+1210	print()
+1211	print("readings where Pvalb is highest and Vip lowest, by sweep set and detection:")
+1212	print(fig2e.groupby(["sweeps", "detect"]).match.agg(["sum", "size"]).to_string())
+1213	for name, g in (("main reading (all long families)", gL), ("X4PS_SupraThresh variant", gLs)):
+1214	    pc2 = g["scores"].PC2.groupby(g["line"].reindex(g["scores"].index)).agg(["median", "mean", "size"]).loc[L9].sort_values("median")
+1215	    print()
+1216	    print(name, "PC2 by line:")
+1217	    print(pc2.round(3).to_string())
+1218	    print("PC2 range of cells:", g["scores"].PC2.min().round(2), g["scores"].PC2.max().round(2),
+[... 440 more lines not kept]
 ```
 
 **Agent calls Read**
 
 ```json
 {
- "file_path": "/home/runner/.claude/projects/-home-runner-work--temp-work/e6ef4f8b-8217-4b00-ada0-0b0b9c1fe24e/tool-results/b0t6jdxyk.txt",
- "offset": 2390,
- "limit": 661
+ "file_path": "/tmp/claude-1001/nb.txt",
+ "offset": 1658,
+ "limit": 450
 }
 ```
 
 ```
-File content (29460 tokens) exceeds maximum allowed tokens (25000). Use offset and limit parameters to read specific portions of the file, or search for specific content instead of reading the whole file.
+1658	######## CELL 42 [markdown] id=48ff6efa tags=None
+1659	## fig3e-ramp-recruitment-current-order
+1660	
+1661	> Pvalb cells need the highest ramp recruitment current, Vip and Sncg cells the lowest, and the
+1662	> other lines lie between.
+1663	######## CELL 43 [code] id=5845baa8 tags=['claim:fig3e-ramp-recruitment-current-order']
+1664	for how in P.DETECT:
+1665	    T = tables[("ramp", how)]
+1666	    v = T[T.line.isin(L9)].groupby("line")["median recruitment current"].agg(["median", "size", lambda s: int(s.isna().sum())])
+1667	    v.columns = ["line median (pA)", "cells", "cells without a spike"]
+1668	    v = v.sort_values("line median (pA)")
+1669	    print(f"detection {how}:")
+1670	    print(v.round(1).to_string())
+1671	    print("  highest:", v.index[-1], "| two lowest:", sorted(v.index[:2]), "| match:", v.index[-1] == "Pvalb" and set(v.index[:2]) == {"Vip", "Sncg"})
+1672	    for e in ("X", "C1"):
+1673	        paths = set(ok[ok.family.eq("ramp") & ok.era.eq(e)].path)
+1674	        ve = T[T.line.isin(L9) & T.index.isin(paths)].groupby("line")["median recruitment current"].median().sort_values()
+1675	        print(f"  {e} files only: order low to high", list(ve.index), "Pvalb", round(ve['Pvalb'], 1))
+1676	    print("  per-cell median recruitment current range (pA):", T["median recruitment current"].min(), T["median recruitment current"].max())
+1677	--OUT--
+[... 430 more lines not kept]
 ```
 
 **Agent calls Read**
 
 ```json
 {
- "file_path": "/home/runner/.claude/projects/-home-runner-work--temp-work/e6ef4f8b-8217-4b00-ada0-0b0b9c1fe24e/tool-results/b0t6jdxyk.txt",
- "offset": 600,
- "limit": 230
+ "file_path": "/tmp/claude-1001/nb.txt",
+ "offset": 2107,
+ "limit": 340
 }
 ```
 
 ```
-600	4   all_long_square       a_all       mean   dvdt              7       True       True              4       True      False
-601	5   all_long_square       a_all     median   dvdt              7       True       True              3       True      False
-602	6   all_long_square    b_nobins       mean   dvdt              6       True       True              7       True       True
-603	7   all_long_square    b_nobins     median   dvdt              6       True       True              7       True       True
-604	8    suprathreshold       a_all       mean   zero              5       True      False              4      False      False
-605	9    suprathreshold       a_all     median   zero              5       True      False              4      False      False
-606	10   suprathreshold    b_nobins       mean   zero              5       True      False              6      False      False
-607	11   suprathreshold    b_nobins     median   zero              5       True      False              6      False      False
-608	12   suprathreshold       a_all       mean   dvdt              5       True      False              3      False      False
-609	13   suprathreshold       a_all     median   dvdt              5       True      False              4      False      False
-610	14   suprathreshold    b_nobins       mean   dvdt              5       True      False              6      False      False
-611	15   suprathreshold    b_nobins     median   dvdt              5       True      False              6      False      False
-612	16         LP_named       a_all       mean   zero              4       True      False              4       True      False
-613	17         LP_named       a_all     median   zero              4       True      False              5       True      False
-614	18         LP_named    b_nobins       mean   zero              7       True       True              6       True       True
-615	19         LP_named    b_nobins     median   zero              7       True 
-[... 214 more lines not kept]
+2107	rows = []
+2108	for sweeps, how, fs, cl, rfs in itertools.product(LONG_SWEEPS, P.DETECT, ["full", "nobin"], ["kept", "all"], ["a", "b"]):
+2109	    gl = long_geo(sweeps, how, fs, "median", cl)
+2110	    gr = ramp_geo(rfs, how, "median", cl)
+2111	    cl_ = P.centroids(gl["scores"], gl["line"], L9, None)["PC2"]
+2112	    cr_ = P.centroids(gr["scores"], gr["line"], L9, None)["PC1"]
+2113	    r, p = stats.spearmanr(cl_, cr_)
+2114	    rows.append(dict(sweeps=sweeps, detect=how, long_features=fs, cells_set=cl, ramp_set=rfs, spearman=round(r, 3), p=round(p, 4),
+2115	                     pearson=round(stats.pearsonr(cl_, cr_)[0], 3), long_top=cl_.idxmax(), long_bottom=cl_.idxmin(),
+2116	                     ramp_top=cr_.idxmax(), ramp_bottom=cr_.idxmin(), match=abs(r - 0.883) <= 0.088 and p < 0.05))
+2117	fig5a = pd.DataFrame(rows)
+2118	print(fig5a.to_string())
+2119	print("readings matching:", int(fig5a.match.sum()), "of", len(fig5a))
+2120	print(fig5a.groupby(["sweeps", "detect"]).agg(matching=("match", "sum"), readings=("match", "size"), r_min=("spearman", "min"),
+2121	                                              r_max=("spearman", "max")).to_string())
+2122	for name, g in (("main reading (all long families, dV/dt, all features, median, kept lines; ramp set (a))", gL),
+2123	                ("X4PS_SupraThresh variant (same otherwise)", gLs)):
+2124	    cl_ = P.centroids(g["scores"], g["line"], L9, None)["PC2"]
+2125	    cr_ = P.centroids(gR["a"]["scores"], gR["a"]["line"], L9, None)["PC1"]
+2126	    r, p = stats.spearmanr(cl_, cr_)
+[... 320 more lines not kept]
 ```
 
 **Agent calls Read**
 
 ```json
 {
- "file_path": "/home/runner/.claude/projects/-home-runner-work--temp-work/e6ef4f8b-8217-4b00-ada0-0b0b9c1fe24e/tool-results/b0t6jdxyk.txt",
- "offset": 829,
- "limit": 421
+ "file_path": "/tmp/claude-1001/nb.txt",
+ "offset": 2447,
+ "limit": 360
 }
 ```
 
 ```
-829	rows = []
-830	for k, g in GEO.items():
-831	    if k[0] != "long": continue
-832	    for stat in ("median", "mean"):
-833	        v = g["scores"].PC2.groupby(lab(g["scores"].index)).agg(stat).loc[L9].sort_values(ascending=False)
-834	        rows.append(list(k[1:]) + [stat, " > ".join(v.index), v.index[0] == "Pvalb" and v....
-835	--OUT--
-836	             sweeps feature set imputation spikes summary                                                order high to low  holds
-837	0   all_long_square       a_all       mean   zero  median  Pvalb > Ndnf > Slc32a1 > Gad2 > Oxtr > Htr3a > Sst > Vip > Sncg  False
-838	1   all_long_square       a_all       mean   zero    mean  Pvalb > Slc32a1 > Gad2 > Ndnf > Oxtr > Htr3a > Sst > Vip > Sncg  False
-839	2   all_long_square       a_all     median   zero  median  Pvalb > Ndnf > Gad2 > Slc32a1 > Oxtr > Htr3a > Sst > Vip > Sncg  False
-840	3   all_long_square       a_all     median   zero    mean  Pvalb > Slc32a1 > Gad2 > Ndnf > Oxtr > Htr3a > Sst > Vip > Sncg  False
-841	4   all_long_square    b_nobins       mean   zero  median  Pvalb > Oxtr > Ndnf > Gad2 > Slc32a1 > Htr3a > Sst > Sncg > Vip   True
-842	5   all_long_square    b_nobins       mean   zero    mean  Pvalb > Oxtr > Gad2 > Slc32a1 > Ndnf > Htr3a > Sst > Sncg > Vip   True
-843	6   all_long_square    b_nobins     median   zero  median  Pvalb > Oxtr > Ndnf > Gad2 > Slc32a1 > Htr3a > Sst > Sncg > Vip   True
-844	7   all_long_square    b_nobins     median   zero    mean  Pvalb > Oxtr > Gad2 > Slc32a1 > Ndnf > Htr3a > Sst > Sncg > Vip   True
-845	8   all_long_square       a_all       mean   dvdt  median  Pvalb > Ndnf > Slc32a1 > Gad2 > Oxtr > Htr3a > Sst > Vip > Sncg  False
-846	9   all_long_square       a_all       mean   dvdt    mean  Pvalb > Slc32a1 > Gad2 > Ndnf > Oxtr > Htr3a > Sst > Vip > Sncg  False
-847	10  all_long_square       a_all     median   dvdt  median  Pvalb > Ndnf > Slc32a1 > Gad2 > Oxtr > Htr3a > Sst > Vip > Sncg  False
-848	11  all_long_square       a_all     median   dvd
-[... 401 more lines not kept]
+2447	LINES = {"long": L9, "ramp recruitment": L9, "brief response": L11, "brief gain": L11, "long (X4PS variant)": L9}
+2448	PAIRS = [("long", "ramp recruitment", 0.79), ("ramp recruitment", "brief response", 0.65), ("ramp recruitment", "brief gain", 0.65),
+2449	         ("long", "brief gain", 0.62), ("brief response", "brief gain", 0.62), ("long", "brief response", 0.61)]
+2450	PAIRS_X4PS = [("long (X4PS variant)", b, e) for a, b, e in PAIRS if a == "long"]
+2451	
+2452	
+2453	def arrays(name, npc):
+2454	    g = GEOS[name]
+2455	    s = g["scores"]
+2456	    S = s.to_numpy()[:, :(npc or s.shape[1])]
+2457	    return S, g["line"].reindex(s.index).to_numpy()
+2458	
+2459	
+2460	def pair_setup(a, b):
+2461	    lines = [L for L in LINES[a] if L in LINES[b]]
+2462	    _, la = arrays(a, None)
+2463	    _, lb = arrays(b, None)
+2464	    nmin = int(min(min((la == L).sum(), (lb == L).sum()) for L in lines))
+2465	    return lines, nmin
+2466	
+[... 334 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-F=/home/runner/.claude/projects/-home-runner-work--temp-work/e6ef4f8b-8217-4b00-ada0-0b0b9c1fe24e/tool-results/b0t6jdxyk.txt; awk 'NR>=1750 && NR<=2375' $F | grep -n -E "True|holds|range|main|Mantel|combinations" | grep -v "False$" | head -80
+grep -n "fig3b\|fig3d\|fig3e\|fig4\|disc-\|fig5a" round-1-report.md | head -30
 ```
 
 ```
-202:204        suprathreshold a_all mean zero    a_fig3d mean dvdt  all     36       0.658  1.283733e-05            0.010599                0.749   True
-205:207        suprathreshold a_all mean zero  a_fig3d median dvdt  all     36       0.655  1.440206e-05            0.011099                0.746   True
-226:228      suprathreshold a_all median zero    a_fig3d mean dvdt  all     36       0.658  1.283733e-05            0.010599                0.747   True
-229:231      suprathreshold a_all median zero  a_fig3d median dvdt  all     36       0.655  1.440206e-05            0.011099                0.745   True
-250:252     suprathreshold b_nobins mean zero    a_fig3d mean dvdt  all     36       0.666  9.424607e-06            0.008799                0.758   True
-251:253     suprathreshold b_nobins mean zero    a_fig3d mean dvdt    5     36       0.660  1.205063e-05            0.010299                0.758   True
-253:255     suprathreshold b_nobins mean zero  a_fig3d median dvdt  all     36       0.663  1.049453e-05            0.009199                0.755   True
-254:256     suprathreshold b_nobins mean zero  a_fig3d median dvdt    5     36       0.657  1.338746e-05            0.010599                0.755   True
-257:259     suprathreshold b_nobins mean zero      b_all mean dvdt    5     36       0.641  2.540453e-05            0.021298                0.746   True
-260:262     suprathreshold b_nobins mean zero    b_all median dvdt    5     36       0.637  2.971882e-05            0.020898                0.743   True
-274:276   suprathreshold b_nobins median zero    a_fig3d mean dvdt  all     36       0.661  1.142885e-05            0.009599                0.758   True
-275:277   suprathreshold b_nobins median zero    a_fig3d mean dvdt    5     36       0.660  1.205063e-05            0.010299                0.758   True
-277:279   suprathreshold b_nobins median zero  a_fig3d median dvdt  all     36       0.659  1.257005e-05            0.010099                0.755   True
-278:280   s
-[... 56 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-F=/home/runner/.claude/projects/-home-runner-work--temp-work/e6ef4f8b-8217-4b00-ada0-0b0b9c1fe24e/tool-results/b0t6jdxyk.txt; sed -n 2320,2340p $F; sed -n 2372,2460p $F
-```
-
-```
-573         LP_named b_nobins median dvdt    b_all median dvdt  all     36       0.870  5.589204e-12            0.000300                0.915  False
-574         LP_named b_nobins median dvdt    b_all median dvdt    5     36       0.864  1.171084e-11            0.000500                0.908  False
-575         LP_named b_nobins median dvdt    b_all median dvdt    2     36       0.840  1.439444e-10            0.000500                0.889  False
-combinations that hold: 32 of 576 ; Spearman r range 0.447 to 0.969
-    Spearman r                                                 
-         count   mean    std    min    25%    50%    75%    max
-PCs                                                            
-2        192.0  0.744  0.190  0.447  0.498  0.839  0.870  0.967
-5        192.0  0.799  0.140  0.546  0.637  0.857  0.898  0.969
-all      192.0  0.802  0.136  0.573  0.648  0.860  0.893  0.968
-
-main readings:
-                           long reading       ramp reading  PCs  pairs  Spearman r             p  Mantel p (variant)  Pearson r (variant)  holds
-156  all_long_square b_nobins mean dvdt  a_fig3d mean dvdt  all     36       0.881  1.392655e-12              0.0001                0.921  False
-157  all_long_square b_nobins mean dvdt  a_fig3d mean dvdt    5     36       0.878  2.029445e-12              0.0001                0.921  False
-158  all_long_square b_nobins mean dvdt  a_fig3d mean dvdt    2     36       0.877  2.245314e-12              0.0001                0.911  False
-
-Mantel p over all combinations: max 0.07829217078292171 ; combinations with Mantel p < 0.001: 384 of 576
-
-combinations that hold:
-[... 90 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-F=/home/runner/.claude/projects/-home-runner-work--temp-work/e6ef4f8b-8217-4b00-ada0-0b0b9c1fe24e/tool-results/b0t6jdxyk.txt; sed -n 2460,2660p $F
-```
-
-```
-<persisted-output>
-Output too large (30.6KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work--temp-work/e6ef4f8b-8217-4b00-ada0-0b0b9c1fe24e/tool-results/bzyx635la.txt
-
-Preview (first 2KB):
-                    long         ramp shared lines  PCs cells per line           pair    m  lines  expected  median r  fraction r > 0  within  median, five seeds min    max
-0              long main    ramp main     pairwise  all       smallest   long vs ramp  156      9      0.79     0.870           1.000   False                   0.869  0.870
-1              long main    ramp main     pairwise  all       smallest  ramp vs brief   91      8      0.65     0.784           1.000   False                   0.776  0.784
-2              long main    ramp main     pairwise  all       smallest   ramp vs gain   91      8      0.65     0.592           1.000    True                   0.591  0.593
-3              long main    ramp main     pairwise  all       smallest   long vs gain   91      8      0.62     0.454           1.000   False                   0.448  0.454
-4              long main    ramp main     pairwise  all       smallest  brief vs gain   91     11      0.62     0.795           1.000   False                   0.793  0.795
-5              long main    ramp main     pairwise  all       smallest  long vs brief   91      8      0.61     0.632           1.000    True                   0.628  0.632
-6              long main  ramp all 14     pairwise  all       smallest   long vs ramp  156      9      0.79     0.911           1.000   False                   0.910  0.911
-7              long main  ramp all 14     pairwise  all       smallest  ramp vs brief   91      8      0.65     0.770           1.000   False                   0.764  0.770
-8              long main  ramp all 14     pairwise  all       smallest   ramp vs gain   91      8      0.65     0.616           1.000    True                   0.611  0.616
-9    long suprathreshold    ramp main     pairwise  all  
-[... 2 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-F=/home/runner/.claude/projects/-home-runner-work--temp-work/e6ef4f8b-8217-4b00-ada0-0b0b9c1fe24e/tool-results/b0t6jdxyk.txt; sed -n 2460,2660p $F | grep -v -E "^ *[0-9]+ +long" | cut -c1-400; echo; sed -n 2460,2660p $F | grep -E "three-way|threeway" | head
-```
-
-```
-long         ramp shared lines  PCs cells per line           pair    m  lines  expected  median r  fraction r > 0  within  median, five seeds min    max
-
-all settings, median balanced r per pair:
-                   long         ramp shared lines  PCs cells per line  long-ramp (0.79)  ramp-brief (0.65)  ramp-gain (0.65)  long-gain (0.62)  brief-gain (0.62)  long-brief (0.61)  all positive  n within (of 6)
-
-settings with every median positive: 42 of 42 ; with all 6 within tolerance: 0 ; most within in one setting: 3
-main setting (long main, ramp main, pairwise lines, all PCs, smallest count):
-                           0
-long               long main
-ramp               ramp main
-shared lines        pairwise
-PCs                      all
-cells per line      smallest
-long-ramp (0.79)        0.87
-ramp-brief (0.65)      0.784
-ramp-gain (0.65)       0.592
-long-gain (0.62)       0.454
-brief-gain (0.62)      0.795
-long-brief (0.61)      0.632
-all positive            True
-[... 25 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd  python3 - <<'EOF'
-import json
-nb=json.load(open('reproduce_yang_2026.ipynb'))
-for i in [74,75,77,78,79,80]:
-    c=nb['cells'][i]
-    print(f"\n===== CELL {i}")
-    if c['cell_type']=='markdown': print(''.join(c['source']))
-    else:
-        for o in c.get('outputs',[]):
-            t=''.join(o.get('text',''))
-            if not t and 'data' in o and 'image/png' not in o['data']: t=''.join(o['data'].get('text/plain',''))
-            print(t)
-EOF
-```
-
-```
-<persisted-output>
-Output too large (83.3KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work--temp-work/e6ef4f8b-8217-4b00-ada0-0b0b9c1fe24e/tool-results/blys6pcbo.txt
-
-Preview (first 2KB):
-===== CELL 74
-each comparison, at the first setting that uses it:
-                    long         ramp shared lines  PCs cells per line           pair    m  lines  expected  median r  fraction r > 0  within  median, five seeds min    max
-0              long main    ramp main     pairwise  all       smallest   long vs ramp  156      9      0.79     0.870           1.000   False                   0.869  0.870
-1              long main    ramp main     pairwise  all       smallest  ramp vs brief   91      8      0.65     0.784           1.000   False                   0.776  0.784
-2              long main    ramp main     pairwise  all       smallest   ramp vs gain   91      8      0.65     0.592           1.000    True                   0.591  0.593
-3              long main    ramp main     pairwise  all       smallest   long vs gain   91      8      0.62     0.454           1.000   False                   0.448  0.454
-4              long main    ramp main     pairwise  all       smallest  brief vs gain   91     11      0.62     0.795           1.000   False                   0.793  0.795
-5              long main    ramp main     pairwise  all       smallest  long vs brief   91      8      0.61     0.632           1.000    True                   0.628  0.632
-6              long main  ramp all 14     pairwise  all       smallest   long vs ramp  156      9      0.79     0.911           1.000   False                   0.910  0.911
-7              long main  ramp all 14     pairwise  all       smallest  ramp vs brief   91      8      0.65     0.770           1.000   False                   0.764  0.770
-8              long main  ramp all 14     pairwise  all       smallest   ramp vs gain   91      8      0.65     0.616           1.000    True                   0.61
-[... 3 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-F=/home/runner/.claude/projects/-home-runner-work--temp-work/e6ef4f8b-8217-4b00-ada0-0b0b9c1fe24e/tool-results/blys6pcbo.txt; wc -l $F; grep -n "=====" $F; python3 - <<EOF
-lines=open("$F").read().split('\n')
-import re
-# print cell 74 'all settings' table
-s=[i for i,l in enumerate(lines) if 'all settings, median balanced' in l][0]
-print('\n'.join(lines[s:s+50]))
-EOF
-```
-
-```
-575 /home/runner/.claude/projects/-home-runner-work--temp-work/e6ef4f8b-8217-4b00-ada0-0b0b9c1fe24e/tool-results/blys6pcbo.txt
-2:===== CELL 74
-183:===== CELL 75
-187:===== CELL 77
-512:===== CELL 78
-516:===== CELL 79
-573:===== CELL 80
-all settings, median balanced r per pair:
-                   long         ramp shared lines  PCs cells per line  long-ramp (0.79)  ramp-brief (0.65)  ramp-gain (0.65)  long-gain (0.62)  brief-gain (0.62)  long-brief (0.61)  all positive  n within (of 6)
-0             long main    ramp main     pairwise  all       smallest             0.870              0.784             0.592             0.454              0.795              0.632          True                2
-1             long main  ramp all 14     pairwise  all       smallest             0.911              0.770             0.616             0.454              0.795              0.632          True                2
-2   long suprathreshold    ramp main     pairwise  all       smallest             0.635              0.784             0.592             0.316              0.795              0.516          True                1
-3   long suprathreshold  ramp all 14     pairwise  all       smallest             0.599              0.770             0.616             0.316              0.795              0.516          True                1
-4         long LP_named    ramp main     pairwise  all       smallest             0.789              0.784             0.592             0.555              0.795              0.788          True                2
-5         long LP_named  ramp all 14     pairwise  all       smallest             0.808              0.770             0.616             0.555              0.795              0.788          True                2
-6             long main    ramp main    all three  all       smallest             0.870              0.784             0.592             0.454              0.700              0.632          True                2
-7             long main    ra
-[... 40 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-F=/home/runner/.claude/projects/-home-runner-work--temp-work/e6ef4f8b-8217-4b00-ada0-0b0b9c1fe24e/tool-results/blys6pcbo.txt; sed -n 183,186p $F; grep -v -E "^ *[0-9]+ " <(sed -n 187,511p $F) | head -80; sed -n 512,575p $F
-```
-
-```
-===== CELL 75
-**Result: partially reproduced.** Under balanced resampling every median correlation is positive in all 42 settings (long-pulse sweeps of every long square step, the suprathreshold or the "LP" family; the Figure 3D or all 14 ramp features; lines shared pairwise or by all three protocols; all PCs, 5 or 2; cells per line the smallest retained count or 20). Under the main setting (main readings, pairwise shared lines, all PCs, smallest count: 156 cells over 9 lines for long against ramp, 91 over 11 lines for brief response against gain, 91 over 8 lines otherwise), the medians are 0.870 long against ramp (expected 0.79), 0.784 ramp against brief response (0.65), 0.592 ramp against gain (0.65), 0.454 long against gain (0.62), 0.795 brief response against gain (0.62) and 0.632 long against brief response (0.61); 2 of 6 are within tolerance. With the 8 lines shared by all three protocols, brief response against gain is 0.700, also outside. No setting puts more than 3 of the 6 within tolerance. The five seeds move each median by at most 0.008 under the main setting.
-
-
-===== CELL 77
-each comparison, at the first setting that uses it:
-                    long         ramp shared lines  PCs cells per line           pair shuffle  true median  null median  p (fraction)  p (+1)  holds  p (fraction), max of five seeds
-
-settings:
-                   long         ramp shared lines  PCs cells per line shuffle  all six hold
-settings where all six pairs hold: 24 of 84
-null medians range -0.049 to 0.01
-
-
-all values inside the axes (-1 to 1).
-
-
-===== CELL 78
-**Result: reproduced under the reading that shuffles labels in both geometries (resting on assumptions about the null).** Under the main setting the shuffle nulls centre near zero (medians -0.042 to 0.001), and with labels permuted in both geometries every pair's empirical p is below 0.05 (largest 0.038, long pulse against gain; at most 0.038 over five seeds). With labels permuted in one geometry only, long pulse against
-[... 61 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-F=/home/runner/.claude/projects/-home-runner-work--temp-work/e6ef4f8b-8217-4b00-ada0-0b0b9c1fe24e/tool-results/blys6pcbo.txt; sed -n 187,205p $F | cut -c1-260; grep -n "settings:" $F; awk 'NR>187' $F | grep -E "True$|False$" | grep -E "shuffle|both|one" | tail -90 | cut -c1-200
-```
-
-```
-===== CELL 77
-each comparison, at the first setting that uses it:
-                    long         ramp shared lines  PCs cells per line           pair shuffle  true median  null median  p (fraction)  p (+1)  holds  p (fraction), max of five seeds
-0              long main    ramp main     pairwise  all       smallest   long vs ramp     one        0.870       -0.020         0.000  0.0010   True                            0.000
-1              long main    ramp main     pairwise  all       smallest   long vs ramp    both        0.870       -0.005         0.000  0.0010   True                            0.000
-2              long main    ramp main     pairwise  all       smallest  ramp vs brief     one        0.784       -0.007         0.000  0.0010   True                            0.001
-3              long main    ramp main     pairwise  all       smallest  ramp vs brief    both        0.784       -0.025         0.000  0.0010   True                            0.001
-4              long main    ramp main     pairwise  all       smallest   ramp vs gain     one        0.592       -0.015         0.006  0.0070   True                            0.015
-5              long main    ramp main     pairwise  all       smallest   ramp vs gain    both        0.592       -0.042         0.008  0.0090   True                            0.013
-6              long main    ramp main     pairwise  all       smallest   long vs gain     one        0.454       -0.007         0.051  0.0519  False                            0.057
-7              long main    ramp main     pairwise  all       smallest   long vs gain    both        0.454       -0.013         0.038  0.0390   True                            0.038
-8              long main    ramp main     pairwise  all       smallest  brief vs gain     one        0.795       -0.009         0.000  0.0010   True                            0.000
-9              long main    ramp main     pairwise  all       smallest  brief vs gain    both        0.795        
-[... 91 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd  grep -c "^- id:" yang-2026-electrophysiological.yaml; grep -n "^- id:\|^  id:" yang-2026-electrophysiological.yaml | head -30; grep -c "^- claim:" yang-2026-electrophysiological-01.yaml; python3 - <<'EOF'
-import json,base64,os
-nb=json.load(open('reproduce_yang_2026.ipynb'))
-d=os.environ.get('TMPDIR','/tmp')
-for i,c in enumerate(nb['cells']):
-    for j,o in enumerate(c.get('outputs',[])):
-        if 'data' in o and 'image/png' in o['data']:
-            p=f"{d}/img_{i}_{j}.png"; open(p,'wb').write(base64.b64decode(o['data']['image/png'])); print(p)
-EOF
-```
-
-```
-21
-74:- id: fig1c-cells-per-protocol
-98:- id: fig1d-driver-line-coverage
-126:- id: fig2a-longpulse-low-dimensional
-153:- id: fig2b-longpulse-continuous-biased
-171:- id: fig2d-longpulse-loadings
-194:- id: fig2c-longpulse-centroid-distances
-207:- id: fig2e-longpulse-pc2-pvalb-high-vip-low
-221:- id: fig3a-ramp-variance
-248:- id: fig3b-ramp-continuous-biased
-259:- id: fig3d-ramp-loadings
-278:- id: fig3e-ramp-recruitment-current-order
-294:- id: fig4a-brief-response-variance
-328:- id: fig4b-brief-continuous-biased
-340:- id: fig4c-brief-response-pc1-loadings
-355:- id: fig4e-brief-response-base-alignment
-381:- id: fig4f-brief-gain-vip-cck-high
-397:- id: disc-brief-gain-sncg-cck-non-pvalb
-410:- id: fig5a-longpc2-ramppc1-centroids
-435:- id: fig5b-long-ramp-distance-alignment
+17:| fig3b-ramp-continuous-biased | reproduced | Cell 28: both feature sets overlap (silhouette about −0.2) and the bias test gives p < 0.001 in every PC setting. Note the geometry itself fails fig3a. |
+18:| fig3d-ramp-loadings | partially_reproduced | Cell 30: PC1's top 4 are the recruitment and latency features in all 16 readings. PC2 matches only in the "all cells" variant (all 40 lines). That variant is not a claims reading, and its 4426 cells contradict the paper's 3220 (B2). With the 9 paper lines, PC2 fails in every reading. |
+19:| fig3e-ramp-recruitment-current-order | reproduced | Cell 32: Pvalb 267.7 pA is highest; Vip 56.9 and Sncg 75.3 pA are lowest. Same with both detections and in the X-only subset. |
+20:| fig4a-brief-response-variance | reproduced | Cell 34: matches only for set (b) with the gain features and the pulse+50 ms window: 47.3 / 18.0 / 91.7%. The other 28 readings fail. |
+21:| fig4b-brief-continuous-biased | reproduced | Cell 36: overlapping embedding, bias test p < 0.001, and the 55 centroid distances range from 0.46 to 4.11 (all separated). |
+22:| fig4c-brief-response-pc1-loadings | reproduced | Cell 38: under reading (b) the top loadings are amplitude features, all with one sign; the first non-amplitude feature ranks 10th. Under reading (a) the amplitude features do not share one sign. |
+23:| fig4e-brief-response-base-alignment | reproduced | Cell 40: with the 11 paper lines, \|r\| against base PC2 is 0.88–0.97 (Pearson) and 0.87–0.97 (Spearman), n = 2166, and base PC2 is the best-matching base PC. All-cell variants fail only on n (2595). |
+24:| fig4f-brief-gain-vip-cck-high | reproduced | Cell 42: Cck (0.085) and Vip (0.081 mV/pA) have the two highest line medians, and Pvalb ranks 10 of 11 (0.048, below the 0.057 median of line medians). |
+25:| disc-brief-gain-sncg-cck-non-pvalb | reproduced | Cell 44: Cck ranks 1 and Sncg 3, both above Pvalb (rank 10). |
+26:| fig5a-longpc2-ramppc1-centroids | reproduced | Cell 46: with dV/dt detection,
 [... 7 more lines not kept]
 ```
 
-**Agent calls Read**
-
-```json
-{
- "file_path": "/tmp/claude-1001/img_23_2.png"
-}
-```
-
-Result: no output.
-
-**Agent calls Read**
-
-```json
-{
- "file_path": "/tmp/claude-1001/img_38_1.png"
-}
-```
-
-Result: no output.
-
-**Agent calls Read**
-
-```json
-{
- "file_path": "/tmp/claude-1001/img_50_1.png"
-}
-```
-
-Result: no output.
-
-**Agent calls Read**
-
-```json
-{
- "file_path": "/tmp/claude-1001/img_77_1.png"
-}
-```
-
-Result: no output.
-
 **Agent calls Bash**
 
 ```bash
-cd  python3 - <<'EOF'
-import json
-nb=json.load(open('reproduce_yang_2026.ipynb'))
-for i in [6,8,10]:
-    print(f"=== {i}\n"+''.join(nb['cells'][i]['source']))
-EOF
-grep -n -i "dup\|680563483\|680897463" geometry.py | head
+sed -n 71,400p yang-2026-electrophysiological.yaml
 ```
 
 ```
-=== 6
-# Recordings deposited more than once: compare per-sweep summaries (stimulus, amplitude, peak response)
-def sig(g):
-    g = g.sort_values("sweep")
-    return tuple(zip(g.desc, g.amp.round(2).fillna(-1), g.peak.round(4).fillna(-1)))
-sigs = sw.groupby("session").apply(sig)
-dup = sigs[sigs.duplicated(keep=False)]
-groups = dup.groupby(dup.map(hash)).groups
-print("sessions whose sweep summaries are identical to another session's:", len(dup))
-for k, idx in groups.items():
-    print(cells.set_index("session").loc[list(idx), ["subject", "genotype"]].to_string())
-print("first-sweep fingerprint duplicates:", int(cells.fingerprint.astype(str).duplicated(keep=False).sum()))
-DUP_SESSIONS = set(dup.index)
-=== 8
-# Driver lines from the genotype (Methods 1); the readings are in geometry.driver_line
-cells["line"] = cells.genotype.map(G.driver_line)
-cells["line_cre"] = cells.genotype.map(lambda g: G.driver_line(g, "cre"))
-cells["line_flp"] = cells.genotype.map(lambda g: G.driver_line(g, "flp"))
-LINE = cells.set_index("session").line.copy()
-LINE[list(DUP_SESSIONS)] = None   # a recording filed under two genotypes: label unknown, excluded
-[... 54 more lines not kept]
+schema_version: 2
+paper: doi:10.64898/2026.01.08.698522
+claims:
+- id: fig1c-cells-per-protocol
+  statement: About 2270 cells entered the long-pulse geometry, about 3220 the ramp geometry and
+    2154 the brief-pulse geometry.
+  source: Figure 1C; Figure 4E (n printed in the panel)
+  quote: (C) Number of cells included in PCA-based response geometry construction for each
+    stimulation protocol.
+  expected:
+  - quantity: cells in the long-pulse PCA geometry (read off the Figure 1C bar)
+    value: 2270
+    tolerance: 227
+  - quantity: cells in the ramp PCA geometry (read off the Figure 1C bar)
+    value: 3220
+    tolerance: 322
+  - quantity: cells in the brief-pulse PCA geometry (n printed in Figure 4E)
+    value: 2154
+    tolerance: 215
+  criterion: Cells are counted after the common and protocol-specific quality control of
+[... 310 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd  grep -n -i "0\.79\|0\.707\|0\.883\|Short pulse\|2270\|2,270" paper/*.txt | head -20; sed -n 435,530p yang-2026-electrophysiological.yaml
+sed -n 400,700p yang-2026-electrophysiological.yaml
+```
+
+```
+groups.
+  source: Discussion, paragraph 4; Figure 4F
+  quote: Cck- and Sncg-targeted cells also contributed to the higher-gain end of the brief-pulse
+    distribution, indicating that transient-response sensitivity is distributed across multiple
+    non-Pvalb inhibitory groups.
+  criterion: Gain and line medians as in fig4f-brief-gain-vip-cck-high, under its readings.
+    Reproduced when Cck and Sncg line medians both exceed Pvalb's and lie in the upper half of
+    the 11 line medians (Figure 4F shows Sncg third, near 0.06 mV/pA).
+  depends_on:
+  - fig4f-brief-gain-vip-cck-high
+- id: fig5a-longpc2-ramppc1-centroids
+  statement: Across the 9 driver lines, centroids on long-pulse PC2 and ramp recruitment PC1 are
+    closely aligned (Spearman r = 0.883, p = 0.002), with Pvalb high and Vip low on both.
+  source: Results, Protocol-specific response geometries preserve shared cell-group structure,
+    paragraph 2; Figure 5A
+  quote: Driver-line centroids along the long-pulse PC2 output-recruitment axis were closely
+    aligned with centroids along the ramp recruitment PC1 axis (Fig. 5A).
+  statistics:
+  - test: Spearman correlation (printed in Figure 5A)
+    statistic: r = 0.883
+[... 139 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+which pdftoppm pdfimages python3; python3 -c "import fitz" 2>&1; grep -n "Figure 2\|Fig. 2D\|Fig 2" paper/10.64898-2026.01.08.698522.txt | head; grep -n "def qc" -A40 patchseq.py | head -60
+```
+
+Result: not kept, because it reads the paper's text.
+
+**Agent calls Grep**
+
+```json
+{
+ "pattern": "LONG_ALL|LONG_SETS|LONG_SUPRA|VMIN|VMAX",
+ "path": "patchseq.py",
+ "output_mode": "content",
+ "-C": 2
+}
+```
+
+```
+68-LONG_X = ("X1PS_SubThresh", "X2LP_Search", "X3LP_Rheo", "X4PS_SupraThresh")
+69-LONG_C1 = ("subthreshold_171", "C1LSCOARSE", "C1LSFINEST")
+70:LONG_ALL = LONG_X + LONG_C1
+71:LONG_SUPRA = ("X4PS_SupraThresh",)
+72:LONG_SUPRA_COARSE = ("X4PS_SupraThresh", "C1LSCOARSE")  # C1LSCOARSE also matches C1LSCOARSEMICRO
+73:LONG_SETS = {"all": LONG_ALL, "supra": LONG_SUPRA, "supra+coarse": LONG_SUPRA_COARSE}
+74:VMIN, VMAX = -150.0, 100.0  # bounds on the voltage of the read window, mV (an assumption)
+75-RAMP = ("X7Ramp", "C1RP25PR1S")
+76-BRIEF = ("X5SP_Search_DA_0",)
+--
+84-    if stim.startswith(RAMP):
+85-        return "ramp"
+86:    if stim.startswith(LONG_ALL):
+87-        return "long"
+88-    return None
+--
+342-    ok = sw["n"].ge(sw["n_cmd"]) & sw["nan"].eq(False) & sw["base"].notna()
+343-    ok &= sw["base"].between(-100, -40) & sw["noise"].lt(1.0)
+344:    ok &= sw["vmin"].ge(VMIN) & sw["vmax"].le(VMAX)
+345-    long_ok = sw["complete"].eq(True) & sw["dur"].ge(0.5) & sw["amp"].abs().gt(0)
+[... 1 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+grep -n -i "overlap\|sustained current step\|long-pulse sweeps\|long pulse" paper/10.64898-2026.01.08.698522.txt | head -20
+```
+
+Result: not kept, because it reads the paper's text.
+
+**Agent calls Bash**
+
+```bash
+sed -n 430,437p paper/10.64898-2026.01.08.698522.txt; echo ---; sed -n 655,668p paper/10.64898-2026.01.08.698522.txt; echo ---; sed -n 742,750p paper/10.64898-2026.01.08.698522.txt
+```
+
+Result: not kept, because it reads the paper's text.
+
+**Agent calls Bash**
+
+```bash
+awk 'NR<=200 && /=== page/' paper/10.64898-2026.01.08.698522.txt | tail -2
+```
+
+Result: not kept, because it reads the paper's text.
+
+**Agent calls Read**
+
+```json
+{
+ "file_path": "paper/10.64898-2026.01.08.698522.pdf",
+ "pages": "5"
+}
 ```
 
 Result: not kept, because it reads the paper's text.
 
 **Agent**
 
-**Round 2 verification: Yang & Xiao 2026 on DANDI:000020 (attempt yang-2026-electrophysiological-01)**
+**Verifier report, round 2: Yang & Xiao (2026) on DANDI:000020**
 
-The claims file and the attempt record both have 21 claims. The notebook tests all 21 and treats none as blocked.
+The claims file has 21 claims, and the attempt record gives 21 outcomes: 14 reproduced, 5 partially reproduced and 2 not reproduced. Seven of them are marked `assumed: true` (fig1d, fig2a, fig2e, fig3d, fig5a, fig5b, fig5d).
 
-### 1. Outcomes and assumptions
+### 1. Outcomes
 
-I agree with all 21 stated outcomes:
-- **Reproduced (16):** fig1d, fig2b, fig2d, fig2c, fig2e, fig3a, fig3b, fig3d, fig3e, fig4a, fig4b, fig4c, fig4e, fig4f, disc-brief-gain, fig5a, fig5b and fig5d-f (fig5b, fig5d-f and the two disc/fig4f gain claims included in that count).
-- **Partially reproduced (2):** fig1c and fig5c.
-- **Not reproduced (1):** fig2a.
+| Claim | Record | Agree? | Assumption stated and reasonable? |
+|---|---|---|---|
+| fig1c | partial | Yes. Cell 9 gives ramp 3272 and brief 2166, both within tolerance. Long pulse is out in all three readings run (3276, 1878, 1957). | n/a |
+| fig1d | reproduced, assumed | Yes. In cell 12 the 9, 9 and 11 largest lines match, and 8 lines are shared. | Yes. The 3.35–3.5% share rule is stated as an assumption and fitted after the fact. The outcome also rests on the all-families sweep set, which is a reading the claims file names. |
+| fig2a | not reproduced, assumed | Yes, under the adopted sweep set (cell 18: 22.4 / 20.1 / 70.1%; 0 of 16 all-family readings). Under the claims file's "under a reading" rule, X4PS alone would pass (16 of 16). The record says this openly. | Stated. Using one sweep set for every long-pulse claim answers my round-1 point B3, and I accept it. See 3 for what still weakens it. |
+| fig2b, fig2c | reproduced | Yes (cells 21 and 24). Neither depends on the sweep set. | n/a |
+| fig2d | not reproduced | Yes (cell 27: at most 5 of 8 on PC1 and 6 of 8 on PC2). | n/a |
+| fig2e | partial, assumed | Yes under the adopted sweep set. Cell 30: Pvalb is highest, Sncg lowest and Vip second lowest. | The sweep-set assumption is stated and reasonable. The spike-detection assumption does not matter here: with all families, Vip is lowest in 0 of 32 readings under either detection. |
+| fig3a | partial | **Now agree.** In round 1 I gave not reproduced. Reading (b) meets 2 of 3 values (cell 34), and that is the same standard I accepted for fig1c. | n/a |
+| fig3b, fig3e, fig4a, fig4b, fig4c, fig4e, fig4f, disc | reproduced | Yes (cells 37, 43, 46, 49, 52, 55, 58, 61). | n/a |
+| fig3d | partial, assumed | Yes (cell 40). | Yes. Using the kept-line cells is what reproduces the fig1c ramp count. |
+| fig5a | reproduced, assumed | Yes. Cell 64 gives r = 0.950 (p = 0.0001), within 0.883 ± 0.088. The criterion tests r only; "Vip low" holds only as second lowest, and the record notes this. | The sweep-set assumption is stated. The detection assumption does not matter here: with all families, 5 of 8 dV/dt readings and 6 of 8 0 mV readings match. |
+| fig5b | reproduced, assumed | Yes, by the claims file's rule. The main reading gives r = 0.949, above the tolerance. The criterion is met only with PC1 and PC2 and the features without command bins (6 of 8 readings; cell 67). That reading is a different long-pulse feature set from the one fig5a, 5c and 5d use. The record says so. | Stated. |
+| fig5c | partial | Yes. Cell 70: all medians are positive, and 7 of 36 are within tolerance. | n/a |
+| fig5d | reproduced, assumed | Yes. Cell 74: p ≤ 0.037 for all six pairs; null medians −0.048 to 0.012. Under the X4PS variant it fails for long against brief gain. | Stated. |
 
-Every outcome with `assumed: true` states its assumptions, and they are reasonable. Points on specific claims:
-- **fig2b, fig3b, fig4b:** The scatter and density plots are now rendered (cells 23, 38, 50), and I inspected them. Each shows one cloud with no gap. The ramp cloud has a sharp lower edge, which is an artefact of the collinear recruitment and latency features, not a separation between groups. The continuity judgement is now supported.
-- **fig5b:** The outcome rests on the suprathreshold long-pulse sweeps and on Spearman's own p-value. The claims file names that test, so using it is correct. The Mantel variant, however, gives p 0.0088–0.021 for every within-tolerance combination, none below 0.001 (cell 68). The outcome is fragile, and the record says so.
-- **fig5b deviations:** They list the "main long-pulse reading" assumption alongside the suprathreshold one, but the outcome does not rest on the main reading. That entry is misleading and should be removed or marked as context.
-- **fig2a:** The record has `assumed: true`, but the Summary table (cell 79) says it rests on no assumption ("no (no reading matches)"). The two should agree.
+### 2. Sentences the outputs do not support
 
-### 2. Sentences the printed outputs do not support
+- **README:** "It takes about 18 minutes, 13 of them streaming the files". Cell 2 prints "streamed in 10.7 min", and its own comment says about 12.
+- **Summary (cell 77):** "every sweep is identical". Cell 14 compares only sweep 13 sample by sample, plus the baselines of 11 sweeps. Cell 5 compares summary signatures. The finding's own wording is accurate; this sentence overstates it.
+- **Record, fig2e notes:** "Vip is lowest … in 6 of 16 with X4PS_SupraThresh alone". Cell 30 shows 6 of 32 X4PS readings, which is 6 of the 16 with 0 mV detection. Cell 32 words this correctly.
+- **Record, finding 4 (protocol versions):**
+  - "1837 files with C1LSFINEST, C1RP25PR1S and subthreshold_171". In cell 4, C1LSFINEST is in 1803 files and subthreshold_171 in 1599; only C1RP25PR1S is in 1837.
+  - "C1RP25PR1S runs at 25 pA/s to 800 pA over 32 s, X7Ramp stops after a few spikes". No output shows this. Cell 4 prints only the pooled ramp slope (median 25 pA/s) and ramp maxima (13 to 4096 pA).
+- **Record, fig3a notes:** "X7Ramp (stops after a few spikes)" and "C1RP25PR1S (runs to 800 pA)". Neither is shown, for the same reason.
+- **Record, fig2e and fig5a deviations:** both outcomes are said to rest on dV/dt detection "as assumptions". Under the adopted sweep set, the outcomes are the same with 0 mV detection (cells 30 and 64).
+- **Cell 15:** "Three things in the paper point to…" is followed by a list of four.
 
-- **Cell 33, and the fig2e notes in the record:** "Pvalb median 3.70, Vip -1.84". Cell 32 prints main-reading medians of Pvalb 2.26 and Vip -1.04 (means 2.20 and -1.06), and so does cell 23. The ordering conclusion is unaffected.
-- **Cell 69, the fig5b notes and the fig5b verification response:** the Mantel p is said to be "0.0088 to 0.0111 for the 32 combinations within tolerance". Cell 68 prints 0.0088 to 0.0213: rows 259, 262, 283 and 286 give 0.0213 and 0.0209, and several others give 0.0123–0.0136. The conclusion that none reaches p < 0.001 still holds.
-- **Cell 57:** "readings (a) give |r| of 0.93 to 0.99". The Pearson values in cell 56 run from 0.953 to 0.986; 0.93 is the Spearman minimum. The record's "0.95 to 0.99" is correct.
-- **Cell 79, Summary table:** the fig2a "rests on an assumption: no" contradicts the record, as noted above.
+Every other sentence I checked in the Result cells, the Summary, the README and the record's notes matches the printed outputs.
 
-Every other "**Result:**" sentence, the Summary prose, the README and the record notes match the printed outputs. That includes the counts, the 24/60/15/20-of-66 tallies, 80 of 192, 32 of 576 (16 with dV/dt), 42 settings with values 0.005–0.911, 24 of 84, the five-seed spreads, and the 13% and 16% incomplete-trace rates.
+**Round-1 reasons in the record:** they restate my round-1 reasons faithfully and in substance my own words, with the agrees/disagrees flags correct (fig2e, fig3a and fig5d were disagreements). One gap: my round-1 point on cell-set overlap (the "limited overlap" of Methods 5) is not recorded; the response mentions only the overlap table that was added.
 
-The record states my round-1 reasons faithfully and in my own words. Its additions are drawn from my section C: the per-cell table request for fig1c, and the unconfirmed Figure 4C mapping for fig4c. The fig2a reason also links problem 9, which I had rated as not affecting a conclusion; that is acceptable. The fig5b entry has `agrees: false` because I disagreed with the round-1 outcome of partially_reproduced. The record has now adopted my outcome.
-
-### 3. Status of my round-1 points
+### 3. Round-1 points
 
 **Resolved:**
-- **Point 1:** Pairwise 11 lines are now used for brief response vs gain, giving 0.795, with 0.700 for the 8 lines shared by all three protocols as a variant.
-- **Point 2:** Balanced resampling now runs on the alternative long and ramp readings: in 42 settings at most 3 of 6 medians fall within tolerance.
-- **Point 4:** Thresholds, command bins, count scale and fast-response windows of 1, 2 and 5 ms are all varied. No outcome changes.
-- **Point 5:** The plots are rendered.
-- **Point 6:** The LP-named sweeps are included in fig5a and fig5b.
-- **Point 9:** Spike counts per second were run as a variant.
+- **B1, in its stated form.** One sweep set (all long families) now serves every long-pulse claim, and the X4PS + C1LSCOARSE reading has been run.
+- **B2.** The all-cells variant is now labelled as this attempt's own and decides no outcome; fig3d is partial.
+- **B3, for the sweep set.**
+- **B4.** A voltage bound was added; 18 such sweeps had passed QC before. The QC-passed range is −148.5 to 97.9 mV. In the main reading the PC2 means hold without the outlier cells (Pvalb 2.24 → 2.06).
+- **B5.** The fast-response window was run at +1, +2 and +5 ms, and the outcomes hold.
+- **B7.** Now finding 1, and both files are excluded.
+- **B9.** p is now (k+1)/(n+1).
+- **B6 and B8.** Unchanged; they were stated choices and needed no fix.
+- **Outlier and overlap outputs** that I asked for have been added.
+- **fig3a disagreement.** Withdrawn (see 1).
 
-**Resolved as far as the data allow:**
-- **Point 7:** The shared lines are now derived from the data and match the paper's 8. The largest-lines inclusion rule is stated as an assumption.
-- **Point 8:** The Mantel test was added as a variant.
+**Remaining, bearing on a conclusion:**
+1. **The suprathreshold reading leaves out C1LSFINEST.** The C1-era counterpart of X4PS was taken to be C1LSCOARSE, which only 87 files hold. C1LSFINEST, the C1-era long-step family in 1803 files, was never tried as a suprathreshold reading. Cell 8's statement that C1LSCOARSE "steps past rheobase … as X4PS does" is not shown in any output. An X4PS + C1LSFINEST reading could change fig2a, 2d, 2e and 5a–5d.
+2. **Mixed protocol versions in the long-pulse set.** The all-families set mixes two versions (cell 9: 1881 X-era and 1395 C1-era kept cells) with different step families. Sncg cells exist only in X-era files (cells 4 and 43). No per-version long-pulse PCA or line ranking on PC2 is shown, though one is shown for the ramp (cell 34). So it is not ruled out that PC2's low end (Sncg) and the fig2a variance come from the protocol version. This bears on fig2a, fig2e and fig5a–5d.
+3. **The overlap argument is used selectively.** Cell 9 shows that every brief-pulse cell is in the all-families long set (2595 of 2595), and 2589 are in the ramp set. That contradicts Methods 5, which says the brief set had "limited overlap" with the long-pulse and ramp sets, under every reading. The record cites only the "greatest overlap" sentence in support of the adopted sweep set. The paper's cell sets evidently differ from the notebook's, and the long-pulse count (2270) is still not reached.
+4. **Figure-read lists still unconfirmed by me.** The PDF still cannot be rendered here, so I cannot confirm the Figure 2D lists or the Figure 2E scale that the record now cites as having been checked against the PDF.
 
-**What remains that bears on a conclusion:**
-- **Point 3: readings are not jointly consistent.** It is disclosed (cells 71–72), but it is not resolved. fig3a holds only with all 14 ramp features, while fig3d holds in full only with the 8 features of Figure 3D. fig5b holds only on the suprathreshold sweeps, and on those fig2d and fig2e fail and fig5a fails (r -0.08 to 0.32). No chain of readings holds more than 5 of these 8 claims. Each outcome is legitimate under the claims file's "under a reading" rule.
-- **fig5b under Mantel:** the reproducing readings fail p < 0.001 under the Mantel test (above).
-- **fig1c long-pulse count gap:** 3276, 1957 or 1881 cells against 2270 ± 227 is still unexplained. It may be linked to the fig2a failure (PC2 at 18.7% or more in every reading) and to which long-pulse reading fig5b needs. It is properly raised as a question for the authors.
+### 4. Critical findings
 
-### 4. Findings rated `critical`
+The record has one finding rated `critical`: **finding 1**, one recording deposited twice. Cell 14 (`finding-duplicate-recording`) shows what the finding states:
+- sweep 13 is identical in all 1,204,000 samples (max |difference| 0.0);
+- both files have the start time 2018-03-28T17:17:30.137Z;
+- the subject and session IDs differ (673135516 / 680897463 against 673135474 / 680563483);
+- the genotypes differ (Ndnf-IRES2-dgCre;Slc32a1-IRES2-FlpO against Vip-IRES-Cre);
+- the baselines of all 11 sweeps read are the same.
 
-**Finding 1 (duplicate recording) is the only one rated `critical`.**
-- **Cell 6 shows it.** Sessions 680563483 (subject 673135474, Vip-IRES-Cre;Ai14) and 680897463 (subject 673135516, Ndnf-IRES2-dgCre;Slc32a1-IRES2-FlpO;Ai65) have identical per-sweep summaries: stimulus, amplitude to 2 decimals and peak to 4 decimals. They also share the same first-sweep fingerprint, with 2 duplicates found.
-- **The exclusion is real.** Cell 8's code sets both sessions' line labels to None.
-- **`critical` is the right rating.** This is one recording deposited as two sessions, under two subjects and two genotypes, and nothing in the files shows which genotype is right. An analysis that takes the files as given would count one cell twice, under two lines. Its effect on these results is negligible (one cell per line), but the rating depends on the defect, and the defect fits the definition.
+Cell 5 supports "no other pair": the only non-zero shared signatures are in these two files. That check uses summary statistics, not sample-by-sample comparison. The finding gives no `versions` or `fixed_in`.
 
-The other findings are rated appropriately: finding 2 (driver line parsed from the genotype) and finding 3 (zero-padded sweeps) as `minor`.
+`critical` is the right rating. This is one recording deposited as two cells, under two subjects and two driver labels, and nothing in the files marks it. An analysis by driver line counts the cell twice, once under a wrong label.
 
 ## End of run
 
-28 turns, 3 minutes, $1.98 at API prices, result: success.
+22 turns, 3 minutes, $2.21 at API prices, result: success.

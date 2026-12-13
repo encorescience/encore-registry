@@ -1,0 +1,9 @@
+I answered both questions and changed the claims file for each. `python tools/claims_check.py` reports 31 quotes and 0 problems, and both files parse. Nothing was committed or pushed.
+
+The paper itself names no analysis code. The repository the dandiset description links, https://github.com/Rhythm-n-Rodents/CURBIO_SL_DK, is the authors' own: its README names this paper. Reader step 2 lets code settle what the Methods leave open, so I read it at commit 876c6f1. I recorded the repository and commit in the claims file's opening comment, which had said no code was found.
+
+- **fig1f-pitch-three-gaussians: changed.** The criterion now follows `figure_1_FG.m`. It fits the three-Gaussian mixture by minimising cross-entropy on a 3° density, pools the 29 rats the script lists, and computes r² as 1 − RSS/TSS. Least squares stays as a variant that does not decide. The statement, quote and expected values are unchanged.
+  - I also amended **fig1g-yaw-single-gaussian**, which the questions did not raise, because the same script fits it the same way. The legend says 17 rats but the script pools 16, so I kept 17 and listed the script's 16 as a variant.
+- **fig1h-sniff-frequency-by-state: changed.** The criterion now uses the fit from `figure_1_H.m`: cross-entropy on 0.25 Hz bins. The per-rat test is now the two-sample Kolmogorov-Smirnov test. The code runs it on all cycles pooled, and the paper uses this test for its other per-rat counts. The t-test, Mann-Whitney U test and least squares stay as variants that do not decide. The expected values and the paper's recorded statistics are unchanged.
+
+`git status` now lists dotfiles and folders I did not create or touch (`.bashrc`, `.idea`, `.mcp.json`, `scripts/` and others) as untracked. The status at the start of the session did not list them. I left them alone.

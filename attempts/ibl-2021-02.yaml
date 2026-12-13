@@ -1,0 +1,1408 @@
+schema_version: 3
+id: ibl-2021-02
+datasets:
+- archive: dandi
+  id: '000045'
+  version: 0.211209.1413
+  doi: 10.48324/dandi.000045/0.211209.1413
+  relation: primary
+paper: doi:10.7554/elife.63711
+date: '2026-12-12'
+entry: ibl-2021
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-5
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/48907750385
+inputs:
+- what: Lab numbers (Lab 1 to Lab 7) and time zones of the seven laboratories, as the claims file header gives them from the
+    paper's code (used by lab-link and fig3f-positive-control, data with_labels). This attempt did not read the repository
+    itself.
+  source: https://github.com/int-brain-lab/paper-behavior at commit edc453189104a1f76f4b2ab230cd86f2140e3f63
+outcomes:
+- claim: cohort-counts
+  outcome: not_reproduced
+  notebook: ibl_2021.ipynb
+  output: claim:cohort-counts
+  measured:
+  - 176
+  - 113
+  - 79
+  notes: The paper's project holds 176 of the dataset's 178 mice; 113 reach P1 and 79 reach P2 under the main reading (115
+    and 79 with the pipeline's check of the current session only; 101 and 79 with 1b replacing 1a from 2019-09-12), against
+    206, 140 and 98. Only 136 mice have a history that starts at the first training stage; the dataset begins on 2019-06-11
+    and holds 6615 sessions, so the shortfall is in the deposit (finding-history-truncated).
+  deviations:
+  - P1 and P2 are recomputed from the trials by Appendix 1, table 1d, as the claims header gives them; the files carry no
+    training status.
+  - The session deposited under two mice is kept under CSHL_015, whose session it is, and its copy under CSHL_013 is left
+    out (finding-duplicate-session).
+  - The two mice outside project ibl_neuropixel_brainwide_01 (SWC_029, SWC_030) are left out, as the claims header gives the
+    paper's selection; no session falls after the code's CUTOFF_DATE (2020-03-23), and the session the code excludes is not
+    in the dataset.
+- claim: fig2g-days-to-proficiency
+  outcome: partially_reproduced
+  notebook: ibl_2021.ipynb
+  output: claim:fig2g-days-to-proficiency
+  measured:
+  - 18.45
+  - 10.8
+  - 4
+  - 57
+  notes: Over 82 complete-history mice reaching P1, reading B (days before the P1 day) gives mean 18.45, s.d. 10.80, min 4,
+    max 57; the mean and maximum are within tolerance, the s.d. (13.0 +- 1.3) and minimum (3 +- 0.3) are not. Reading A gives
+    mean 19.45 (also within tolerance), s.d. 10.80, min 5, max 58. Measured values are those of reading B; under both readings
+    the mean and maximum are within tolerance and the s.d. and minimum are not. With the pipeline's check of the current session
+    only (a variant), reading B gives 17.31, 10.26, 3 and 48. Five of the 82 mice get a recomputed P1 after their first full-task
+    session, and NYU-07 (one of them) and SWC_001 start on the dataset's first date, so their training may have begun before
+    it; with the five left out reading B gives 17.91, 10.38, 4 and 57, and with all six 17.79, 10.39, 4 and 57, the same outcome.
+    17 mice have gaps of 10 to 19 days before P1, eight of them Lab 6 mice in August and September 2019; if the deposit lacks
+    sessions there, days to P1 are undercounted, which the files cannot tell.
+  deviations:
+  - Training time is counted only for the 136 mice (of the 176 in the paper's project) whose first session in the dataset
+    is a stage-1 basic session (100% and 50% contrasts only); the dataset starts on 2019-06-11, so the other 40 mice began
+    training before it.
+  - P1 and P2 are recomputed from the trials by Appendix 1, table 1d, as the claims header gives them; the files carry no
+    training status.
+  - 82 mice, against the paper's 140.
+  - The two mice outside project ibl_neuropixel_brainwide_01 (SWC_029, SWC_030) are left out, as the claims header gives the
+    paper's selection; no session falls after the code's CUTOFF_DATE (2020-03-23), and the session the code excludes is not
+    in the dataset.
+- claim: fig2g-days-differ-across-labs
+  outcome: not_reproduced
+  notebook: ibl_2021.ipynb
+  output: claim:fig2g-days-differ-across-labs
+  measured:
+  - 7.75
+  - 5.0
+  notes: Kruskal-Wallis across the seven labs p = 0.05013 (both readings; 0.04123 and 0.08775 under the two P1 variants; ANOVA
+    variant p = 0.1512), against p < 0.001. Interquartile range Lab 2 7.75 days (within 8 +- 0.8), Lab 6 5.0 days (against
+    22). Labs hold 6 to 26 complete-history mice. With the two mice outside the paper's project left out, the labs no longer
+    differ at p < 0.05 either, so the outcome changed from partially reproduced to not reproduced. With the five mice whose
+    recomputed P1 falls after their first full-task session left out (variant) p = 0.08765, and 0.118 with the two mice starting
+    on the dataset's first date also left out; Lab 6's interquartile range stays 5.0 days. Gaps of 10 to 19 days before P1
+    in 17 mice, eight of them in Lab 6, may be sessions missing from the deposit, which would undercount days to P1 and bear
+    on the Lab 6 range; the files cannot tell.
+  deviations:
+  - Training time is counted only for the 136 mice (of the 176 in the paper's project) whose first session in the dataset
+    is a stage-1 basic session (100% and 50% contrasts only); the dataset starts on 2019-06-11, so the other 40 mice began
+    training before it.
+  - 82 mice in place of 140; the test has less power.
+- claim: fig2s1-trials-to-proficiency
+  outcome: partially_reproduced
+  notebook: ibl_2021.ipynb
+  output: claim:fig2s1-trials-to-proficiency
+  measured:
+  - 10864
+  - 7188
+  - 1687
+  - 34265
+  - 7301
+  notes: 'Reading B: mean 10864 trials (within tolerance), s.d. 7188 (expected 8600 +- 860), fastest 1687 (expected 1000 +-
+    100), slowest 34265 (expected 43000 +- 4300). Reading A: mean 11601 (within), s.d. 7241. The code''s 80% measure gives
+    7301 trials (within 7400 +- 740) at training day 12; 7301 with the rolling median and 7348 with days recounted over kept
+    days; the per-mouse variant gives 6190. With the five mice whose recomputed P1 falls after their first full-task session
+    left out (variant), reading B gives 10550 and s.d. 7085 (10521 and 7128 with the mice starting on the dataset''s first
+    date also left out), with the same fastest and slowest mice.'
+  deviations:
+  - Training time is counted only for the 136 mice (of the 176 in the paper's project) whose first session in the dataset
+    is a stage-1 basic session (100% and 50% contrasts only); the dataset starts on 2019-06-11, so the other 40 mice began
+    training before it.
+  - Median filter over 3 days is scipy.signal.medfilt with kernel 3, as the code (figure2af_learning_curves_all_parameters.py
+    and supp_figure2_performance_trials.py, medfilt(perf, kernel_size=3)); the pandas centred rolling median is shown as a
+    variant.
+  - 'Training day as the code counts it: the pipeline''s training day (every date with a session) minus its smallest value
+    over the mouse''s days with more than 100 trials (both scripts, group[''training_day''] - group[''training_day''].min());
+    days recounted over the kept days are shown as a variant.'
+- claim: fig2h-proportion-learned-40-days
+  outcome: reproduced
+  notebook: ibl_2021.ipynb
+  output: claim:fig2h-proportion-learned-40-days
+  measured: 0.758
+  notes: 'Kaplan-Meier over 136 complete-history mice (82 proficient, 54 censored): 0.758 proficient by day 40, 1.000 by the
+    last day (58). With mice still in training at the cutoff left out (variant) 0.825; with the current-session contrast check
+    0.777; with 1b from 2019-09-12 0.609. With the five mice whose recomputed P1 falls after their first full-task session
+    left out 0.753, and 0.748 with the mice starting on the dataset''s first date also left out.'
+  deviations:
+  - Training time is counted only for the 136 mice (of the 176 in the paper's project) whose first session in the dataset
+    is a stage-1 basic session (100% and 50% contrasts only); the dataset starts on 2019-06-11, so the other 40 mice began
+    training before it.
+  - Mice still in training are those not proficient with a session on or after 2020-03-16 (a standard choice for the variant).
+- claim: fig2bc-threshold-bias-iqr
+  outcome: not_reproduced
+  notebook: ibl_2021.ipynb
+  output: claim:fig2bc-threshold-bias-iqr
+  measured:
+  - 11.4
+  - 22.8
+  - 11.3
+  - 23.0
+  - -4.6
+  - 3.7
+  - -8.9
+  - 7.0
+  notes: 'Code''s filter (scipy medfilt), days 11-40: threshold 11.4 to 22.8 in days 1-10 and 11.3 to 23.0 later; bias -4.6
+    to 3.7 and -8.9 to 7.0. Four of eight bounds are within tolerance (both threshold lower bounds, the later threshold upper
+    bound, the later bias upper bound), and the threshold range does not narrow (width 11.4, then 11.7; over all later days
+    11.0 to 22.3, width 11.3, three bounds within). Without the filter: threshold 10.4 to 24.3 then 10.8 to 23.7 (narrower),
+    bias -9.5 to 5.9 then -9.2 to 7.4, two bounds within. Pandas rolling median (variant, now with the days without a fit
+    dropped as for the code''s filter): threshold 11.4 to 23.9 then 11.4 to 23.1, bias -10.0 to 6.7 then -9.1 to 7.3, four
+    within. No reading meets all eight. 2050 day fits of 82 mice, 1234 with six or more signed contrasts. The code''s filter
+    has 162 early threshold values against 174 unfiltered: 33 days with a fit (12 in days 1-10) lose their filtered value,
+    each next to a day without a fit, whose missing value the filter passes on. The outcome changed from partially reproduced
+    in round 1: the bias ranges differ from the paper''s under every reading, and with the code''s filter the threshold range
+    does not narrow.'
+  deviations:
+  - Training time is counted only for the 136 mice (of the 176 in the paper's project) whose first session in the dataset
+    is a stage-1 basic session (100% and 50% contrasts only); the dataset starts on 2019-06-11, so the other 40 mice began
+    training before it.
+  - Fits are made on each training day's pooled basic-task trials (per-day summary).
+  - Median filter over 3 days is scipy.signal.medfilt with kernel 3, as the code (figure2af_learning_curves_all_parameters.py
+    and supp_figure2_performance_trials.py, medfilt(perf, kernel_size=3)); the pandas centred rolling median is shown as a
+    variant.
+  - 'Training day as the code counts it: the pipeline''s training day (every date with a session) minus its smallest value
+    over the mouse''s days with more than 100 trials (both scripts, group[''training_day''] - group[''training_day''].min());
+    days recounted over the kept days are shown as a variant.'
+- claim: fig2-abs-bias-threshold-during-training
+  outcome: reproduced
+  notebook: ibl_2021.ipynb
+  output: claim:fig2-abs-bias-threshold-during-training
+  measured:
+  - 9.68
+  - 8.63
+  - 18.23
+  - 9.61
+  notes: 'Reading 2 of fig2bc (no filter), pooled: mean absolute bias 9.68 (s.d. 8.63), mean threshold after day 10 18.23
+    (days 11-40; s.d. 9.61) or 17.94 (all later days); both means within tolerance. With the code''s filter the mean absolute
+    bias is 8.40, outside tolerance (threshold 17.81); with the rolling median 9.25 and 18.04; lab means 8.05 to 9.41 for
+    the bias. The s.d. values are below the paper''s 12.1 and 11.7. Mean signed bias -1.48; lab mean absolute bias 7.4 to
+    11.7, not tested (the paper gives no test). Measured values are those of the unfiltered reading, the one under which both
+    means match.'
+  deviations:
+  - Training time is counted only for the 136 mice (of the 176 in the paper's project) whose first session in the dataset
+    is a stage-1 basic session (100% and 50% contrasts only); the dataset starts on 2019-06-11, so the other 40 mice began
+    training before it.
+  - Median filter over 3 days is scipy.signal.medfilt with kernel 3, as the code (figure2af_learning_curves_all_parameters.py
+    and supp_figure2_performance_trials.py, medfilt(perf, kernel_size=3)); the pandas centred rolling median is shown as a
+    variant.
+  - 'Training day as the code counts it: the pipeline''s training day (every date with a session) minus its smallest value
+    over the mouse''s days with more than 100 trials (both scripts, group[''training_day''] - group[''training_day''].min());
+    days recounted over the kept days are shown as a variant.'
+- claim: fig2s2-variability-decreases
+  outcome: reproduced
+  notebook: ibl_2021.ipynb
+  output: claim:fig2s2-variability-decreases
+  measured:
+  - 80.83
+  - 85.41
+  - 17.3
+  - 10.74
+  notes: 'Reading 2 (50:50 days, code''s filter and day count) at days 14 and 39, which the criterion names if the text counts
+    from 1, puts all four values within tolerance: mean 80.83% and 85.41%, s.d. 17.30% and 10.74% (expected 80.7 +- 8.07,
+    91.1 +- 9.11, 19.1 +- 1.91, 10.1 +- 1.01); 65 mice at day 14, 12 at day 39. The day-14 s.d. clears its lower bound (17.19)
+    by 0.11. The rolling-median variant of reading 2 also matches (81.03% and 86.55%, s.d. 17.41% and 9.86%). No other reading
+    does: reading 2 at days 15 and 40 gives s.d. 15.45% and 8.40%; reading 1 at days 14 and 39 gives s.d. 17.08% and 8.37%,
+    at days 15 and 40 14.91% and 6.71%; reading 3 (unfiltered, binned) 16.12% and 9.10%. Under every reading the mean rises
+    and the s.d. falls. Measured values are those of reading 2 at days 14 and 39, the reading that matches. The round-1 revision
+    changed the outcome from reproduced to partially reproduced, having missed the day 14 and 39 rows; round 2 verified partially
+    reproduced and the verifier would give reproduced, so the change back to reproduced was proposed, and round 3 agreed. The
+    match is fragile: it rests on 12 mice at day 39 and on one reading of several.'
+  deviations:
+  - Training time is counted only for the 136 mice (of the 176 in the paper's project) whose first session in the dataset
+    is a stage-1 basic session (100% and 50% contrasts only); the dataset starts on 2019-06-11, so the other 40 mice began
+    training before it.
+  - Median filter over 3 days is scipy.signal.medfilt with kernel 3, as the code (figure2af_learning_curves_all_parameters.py
+    and supp_figure2_performance_trials.py, medfilt(perf, kernel_size=3)); the pandas centred rolling median is shown as a
+    variant.
+  - 'Training day as the code counts it: the pipeline''s training day (every date with a session) minus its smallest value
+    over the mouse''s days with more than 100 trials (both scripts, group[''training_day''] - group[''training_day''].min());
+    days recounted over the kept days are shown as a variant.'
+- claim: early-sessions-predict-slow-learners
+  outcome: blocked
+  notebook: ibl_2021.ipynb
+  output: claim:early-sessions-predict-slow-learners
+  notes: 'The readings disagree on whether accuracy is near 53% and well above 25%, the case in which the criterion makes
+    the claim methods_underspecified. Under the claim''s seed, recall of the bottom quartile is 0.524 with the five performances,
+    four quartiles and days to P1 (within 0.53 +- 0.053; top-quartile mice classified bottom 0.095), and 0.190 to 0.429 under
+    the other seven readings; four-class accuracy 0.280 to 0.439, precision 0.235 to 0.571, chance 0.25. Top-quartile mice
+    classified bottom 0.000 to 0.143. Over the five seeds the recall of that reading is 0.524 to 0.619. What is open, for
+    the paper''s authors: the features, labels, accuracy measure and cross-validation of the decoder; the paper''s repository
+    holds no code for it (finding 8). The outcome changed from not reproduced, as the verifier read the criterion.'
+  deviations:
+  - Training time is counted only for the 136 mice (of the 176 in the paper's project) whose first session in the dataset
+    is a stage-1 basic session (100% and 50% contrasts only); the dataset starts on 2019-06-11, so the other 40 mice began
+    training before it.
+  - First five training days' easy-trial performance (all trials of each day) as the first five sessions.
+  - Random Forest with scikit-learn defaults and the claim's seed, leave-one-out, as the criterion gives.
+  blocked_by: methods_underspecified
+- claim: fig3c-easy-errors-basic
+  outcome: partially_reproduced
+  notebook: ibl_2021.ipynb
+  output: claim:fig3c-easy-errors-basic
+  measured:
+  - 8.37
+  - 3.79
+  notes: '80 complete-history mice: error on easy trials 8.37% +- 3.79%; the s.d. is within tolerance, the mean below it (8.55
+    to 10.45). All 92 mice with a P1 (variant): 8.27% +- 3.77%. No mouse dropped for lack of a trial duration. Two complete-history
+    mice with a P1 (CSH_ZAD_011, SWC_014) have only biased sessions on their S1 days, so they have no basic-task trials in
+    S1.'
+  deviations:
+  - The analysis uses the complete-history mice (assumption), since only for them is the session found the first to meet the
+    criteria; the paper used every proficient mouse.
+  - P1 and P2 are recomputed from the trials by Appendix 1, table 1d, as the claims header gives them; the files carry no
+    training status.
+- claim: fig3de-threshold-bias-basic
+  outcome: reproduced
+  notebook: ibl_2021.ipynb
+  output: claim:fig3de-threshold-bias-basic
+  assumed: true
+  measured:
+  - 14.0
+  - -0.64
+  - 3.94
+  - 7.97
+  notes: 'Reading 1 over 80 complete-history mice: threshold 14.00 +- 3.94, bias -0.64 +- 7.97, all four within tolerance.
+    Reading 2 (lab means) s.d. 1.48 and 1.97. With all 92 mice (variant) the threshold s.d. is 4.28, outside tolerance, so
+    the outcome rests on the complete-history selection.'
+  deviations:
+  - The analysis uses the complete-history mice (assumption), since only for them is the session found the first to meet the
+    criteria; the paper used every proficient mouse.
+  - P1 and P2 are recomputed from the trials by Appendix 1, table 1d, as the claims header gives them; the files carry no
+    training status.
+- claim: fig3cde-no-lab-difference-medians
+  outcome: reproduced
+  notebook: ibl_2021.ipynb
+  output: claim:fig3cde-no-lab-difference-medians
+  notes: 'FDR-corrected Kruskal-Wallis p: performance 0.3314, threshold 0.4414, bias 0.6053 (eta squared from H 0.031, 0.007,
+    -0.020). Trials per session and trials per minute differ (0.0030 and 0.0031). The code''s ANOVA switch gives 0.3314, 0.4338,
+    0.5309; all 92 mice give 0.4628, 0.6023, 0.6743.'
+  deviations:
+  - The analysis uses the complete-history mice (assumption), since only for them is the session found the first to meet the
+    criteria; the paper used every proficient mouse.
+  - Trials per minute uses the session duration from the metadata end_time, since nine sessions have trial stop times that
+    are not seconds.
+- claim: fig3cde-no-lab-difference-variances
+  outcome: reproduced
+  notebook: ibl_2021.ipynb
+  output: claim:fig3cde-no-lab-difference-variances
+  notes: 'FDR-corrected Levene p: performance 0.2322, threshold 0.2523, bias 0.3311. All 92 mice: 0.4362, 0.4362, 0.4362.'
+  deviations:
+  - The analysis uses the complete-history mice (assumption), since only for them is the session found the first to meet the
+    criteria; the paper used every proficient mouse.
+- claim: fig3s2a-trial-duration
+  outcome: not_reproduced
+  notebook: ibl_2021.ipynb
+  output: claim:fig3s2a-trial-duration
+  measured:
+  - 419.0
+  - 218.6
+  notes: 'Median over mice of per-mouse median trial duration 419.0 ms (tolerance 421.2 to 514.8), s.d. 218.6 ms (within).
+    Kruskal-Wallis across labs p = 0.0798 uncorrected, 0.1596 FDR-corrected, against 0.004; neither reading gives p < 0.05.
+    Lab 4 has the longest median (702 ms), and 14.9% of its S1 trials with a response have no stimulus onset time, against
+    0.02% to 0.53% in the other labs. The mean over mice is 468.55 ms, close to the paper''s 468, but the criterion and the
+    code (rt_median) take the median. All 92 mice: 414.0 ms, p 0.0636. The outcome changed from partially reproduced: neither
+    the median nor the lab difference matches.'
+  deviations:
+  - The analysis uses the complete-history mice (assumption), since only for them is the session found the first to meet the
+    criteria; the paper used every proficient mouse.
+  - Trial duration is response_times minus stimOn_times; stimOn_times is missing on 257021 of 4260440 trials, which are left
+    out (finding 9).
+- claim: fig3s2b-trials-per-session
+  outcome: partially_reproduced
+  notebook: ibl_2021.ipynb
+  output: claim:fig3s2b-trials-per-session
+  measured:
+  - 707.4
+  - 198.1
+  notes: '707.4 trials per session (within 719 +- 71.9), s.d. 198.1 (just below 223 +- 22.3). One-way ANOVA F = 5.29, p =
+    0.000141, not below 1e-6. All five significant Tukey pairs involve Lab 7 (mean 412 trials). All 92 mice: p = 3.66e-05.'
+  deviations:
+  - The analysis uses the complete-history mice (assumption), since only for them is the session found the first to meet the
+    criteria; the paper used every proficient mouse.
+- claim: fig3f-classifier-chance-basic
+  outcome: reproduced
+  notebook: ibl_2021.ipynb
+  output: claim:fig3f-classifier-chance-basic
+  measured:
+  - 0.144
+  - 0.106
+  notes: 'Naive Bayes, 5 mice per lab, 2000 subsamples: accuracy 0.144 +- 0.064, 2.5th percentile 0.029, null mean 0.106;
+    not above chance under all five seeds (accuracy 0.139 to 0.144, null 0.106 to 0.108). The code''s 8 mice per lab cannot
+    be run, since only 5 of 7 labs have 8.'
+  deviations:
+  - The analysis uses the complete-history mice (assumption), since only for them is the session found the first to meet the
+    criteria; the paper used every proficient mouse.
+  - Subsample size 5 by the Methods' rule (lowest lab count over the datasets classified, Lab 7 in S2 and the first full sessions),
+    as the criterion gives.
+  - Leave-one-out Naive Bayes is computed in closed form; it equals scikit-learn's GaussianNB with default settings.
+- claim: fig3f-positive-control
+  outcome: reproduced
+  notebook: ibl_2021.ipynb
+  output: claim:fig3f-positive-control
+  notes: 'With time zone: accuracy 0.407, 2.5th percentile 0.257 above the null mean 0.116 under all five seeds; 0.001th percentile
+    0.200 also above. Mean confusion between different labs in the same time zone 0.346, across time zones 0.000.'
+  deviations:
+  - The analysis uses the complete-history mice (assumption), since only for them is the session found the first to meet the
+    criteria; the paper used every proficient mouse.
+  - Time zones by lab from the paper's code, through lab-link.
+- claim: fig3s3-other-classifiers
+  outcome: reproduced
+  notebook: ibl_2021.ipynb
+  output: claim:fig3s3-other-classifiers
+  notes: 'Logistic Regression (liblinear, one against the rest), 5 mice per lab, 1000 subsamples under the claim''s seed:
+    accuracy 0.077 +- 0.055, 2.5th percentile 0.000, null mean 0.068; not above chance. Random Forest (100 trees), 100 subsamples:
+    accuracy 0.125 +- 0.062, 2.5th percentile 0.029, null mean 0.110; not above chance. Under the four other seeds (100 subsamples
+    of Logistic Regression, 25 of Random Forest) neither is above chance (accuracy 0.069 to 0.084 and 0.119 to 0.139). Measured
+    values are the accuracy and null mean of each. The outcome changed from blocked (too_large): the verifier showed the claim
+    could be tested with fewer subsamples.'
+  measured:
+  - 0.077
+  - 0.068
+  - 0.125
+  - 0.11
+  deviations:
+  - The analysis uses the complete-history mice (assumption), since only for them is the session found the first to meet the
+    criteria; the paper used every proficient mouse.
+  - 1000 (Logistic Regression) and 100 (Random Forest) subsamples under the claim's seed and 100 and 25 under the other four,
+    in place of the code's 2000, to fit the notebook's time limit (13 to 19 minutes in four processes in the runs made, as
+    the cell prints); the rule (2.5th percentile against the null mean) is the same.
+  - Random Forest random_state is the claim's seed in place of the code's 424242 (protocol, seeds).
+  - Subsample size 5 by the Methods' rule, as for fig3f-classifier-chance-basic.
+- claim: lab-link
+  outcome: reproduced
+  notebook: ibl_2021.ipynb
+  output: claim:lab-link
+  notes: 'The seven institutions in the files match the code''s seven laboratories one to one (hoferlab and mrsicflogellab
+    are both SWC, churchlandlab and zadorlab both CSHL). The start times do not bear out the time zones: they are each rig''s
+    local clock labelled UTC, and the New York labs'' median start hour is 1 h earlier than the Europe labs'' (finding-start-time-local).'
+- claim: fig3s1a-choice-consistency-basic
+  outcome: reproduced
+  notebook: ibl_2021.ipynb
+  output: claim:fig3s1a-choice-consistency-basic
+  notes: '80 mice, nine signed contrasts (50% dropped): within-lab consistency 55.09 against a null mean of 55.45, p = 0.4415
+    (0.4379 to 0.4555 over five seeds). On the code''s sessions (P1 day and two after) p = 0.5141.'
+  deviations:
+  - The analysis uses the complete-history mice (assumption), since only for them is the session found the first to meet the
+    criteria; the paper used every proficient mouse.
+  - Variance across mice with ddof 1 (the code's pandas var) and p as the fraction of shuffles above the data (the code's
+    np.mean(shuffled > data)).
+- claim: fig3s1bc-choice-consistency-full
+  outcome: partially_reproduced
+  notebook: ibl_2021.ipynb
+  output: claim:fig3s1bc-choice-consistency-full
+  notes: 61 mice in S2. Bias shift consistency p = 0.1406 (0.1385 to 0.1427 over seeds), as the paper says. Choice consistency
+    by contrast and block p = 0.0338 with all three blocks, as the code computes it (0.0335 to 0.0390 over seeds), and 0.0238
+    with the 20:80 and 80:20 blocks only (variant); under both, choices are more consistent within labs than by chance, against
+    the paper's p = 0.25. One of the two parts holds, so the outcome is partially reproduced; the round-2 verifier agrees.
+  deviations:
+  - The analysis uses the complete-history mice (assumption), since only for them is the session found the first to meet the
+    criteria; the paper used every proficient mouse.
+  - (b) includes the 50:50 block at the start of each biased session, as the code (suppfig_choicevariability_withinacrosslabs.py,
+    choice_variability_full pivots on every probabilityLeft) and the legend ("each stimulus and prior block"); 20:80 and 80:20
+    only is a variant.
+  - Variance across mice with ddof 1 (the code's pandas var) and p as the fraction of shuffles above the data.
+- claim: fig3s4-looser-criterion
+  outcome: partially_reproduced
+  notebook: ibl_2021.ipynb
+  output: claim:fig3s4-looser-criterion
+  measured: 90
+  notes: '90 complete-history mice meet the looser criterion (101 of all mice), against 150 +- 15. FDR-corrected Kruskal-Wallis:
+    trials per session 0.0024 (differs, as the paper says), trials per minute 0.0024 (differs), reaction time 0.0830, threshold
+    0.0830, performance 0.2815, bias 0.8872. Classifier not above chance (accuracy 0.118, 2.5th percentile 0.029, null 0.109,
+    all five seeds).'
+  deviations:
+  - The analysis uses the complete-history mice (assumption), since only for them is the session found the first to meet the
+    criteria; the paper used every proficient mouse.
+- claim: fig3s5-first-full-sessions
+  outcome: not_reproduced
+  notebook: ibl_2021.ipynb
+  output: claim:fig3s5-first-full-sessions
+  notes: '71 mice. Kruskal-Wallis across labs: bias 20:80 0.9815, 50:50 0.9631, 80:20 0.4668; threshold 20:80 0.0162, 50:50
+    0.0630, 80:20 0.0234; performance on 100% trials 0.0377. Three of seven below 0.05. With the code''s Holm-Sidak correction
+    (variant) all are at least 0.1080. The session variants the criterion names give three or four of seven below 0.05: main
+    P1b days 1 to 3 after (4), the code''s P1b (first biased session at or after the first session meeting 1b; 66 mice, the
+    same date as the main P1b for 48) with its first three sessions (3) or days 1 to 3 (3), and days -1 to 3 (4 under either
+    P1b); under Holm-Sidak four of these five variants have a p below 0.05. Classifier on the seven: accuracy 0.192, 2.5th
+    percentile 0.114 against a null mean of 0.114, above chance under the claim''s seed and not under some of the other four;
+    the same on days -1 to 3. The outcome does not depend on the seed, since the threshold and performance tests fail under
+    every seed.'
+  deviations:
+  - The analysis uses the complete-history mice (assumption), since only for them is the session found the first to meet the
+    criteria; the paper used every proficient mouse.
+  - P1b is the first biased session on or after P1 (main reading of the header).
+- claim: fig3s5a-prior-used-from-first-sessions
+  outcome: reproduced
+  notebook: ibl_2021.ipynb
+  output: claim:fig3s5a-prior-used-from-first-sessions
+  notes: 'First three full-task sessions, 71 mice: bias 80:20 median 2.83, 20:80 -2.48; median paired difference 4.48, 68
+    of 71 positive, Wilcoxon p = 3.14e-13. Variant: 4.48 does not exceed the proficiency threshold of 5.'
+  deviations:
+  - The analysis uses the complete-history mice (assumption), since only for them is the session found the first to meet the
+    criteria; the paper used every proficient mouse.
+- claim: full-task-training-time
+  outcome: partially_reproduced
+  notebook: ibl_2021.ipynb
+  output: claim:full-task-training-time
+  measured:
+  - 29.89
+  - 14.34
+  - 19905
+  - 9235
+  - 10
+  - 64
+  - 5592
+  - 43500
+  notes: '61 complete-history mice reaching P2: 29.89 +- 14.34 days, 19905 +- 9235 trials; fastest 10 days and 5592 trials,
+    slowest 64 days and 43500 trials. The two means are within tolerance, the other six values are not. The dataset spans
+    2019-06-11 to 2020-03-23, which bounds the slowest training it can show.'
+  deviations:
+  - Training time is counted only for the 136 mice (of the 176 in the paper's project) whose first session in the dataset
+    is a stage-1 basic session (100% and 50% contrasts only); the dataset starts on 2019-06-11, so the other 40 mice began
+    training before it.
+  - P1 and P2 are recomputed from the trials by Appendix 1, table 1d, as the claims header gives them; the files carry no
+    training status.
+  - 61 mice, against 98.
+- claim: fig4cd-biasshift-largest-at-zero
+  outcome: reproduced
+  notebook: ibl_2021.ipynb
+  output: claim:fig4cd-biasshift-largest-at-zero
+  measured: 28.5
+  notes: '61 mice: mean shift at 0% 28.50% (24.21 and 24.39 at -6.25 and 6.25%); lab means highest at 0% in 7 of 7 labs (22.5
+    to 36.2).'
+  deviations:
+  - The analysis uses the complete-history mice (assumption), since only for them is the session found the first to meet the
+    criteria; the paper used every proficient mouse.
+- claim: fig4de-biasshift-no-lab-difference
+  outcome: reproduced
+  notebook: ibl_2021.ipynb
+  output: claim:fig4de-biasshift-no-lab-difference
+  notes: One-way ANOVA on lab, F(6, 54) = 1.76, p = 0.124.
+  deviations:
+  - The analysis uses the complete-history mice (assumption), since only for them is the session found the first to meet the
+    criteria; the paper used every proficient mouse.
+- claim: fig4f-threshold-unchanged-by-block
+  outcome: reproduced
+  notebook: ibl_2021.ipynb
+  output: claim:fig4f-threshold-unchanged-by-block
+  notes: '61 mice: median paired difference -0.10, Wilcoxon p = 0.911.'
+  deviations:
+  - The analysis uses the complete-history mice (assumption), since only for them is the session found the first to meet the
+    criteria; the paper used every proficient mouse.
+- claim: fig4gh-lapses-change-with-block
+  outcome: partially_reproduced
+  notebook: ibl_2021.ipynb
+  output: claim:fig4gh-lapses-change-with-block
+  notes: Left lapse higher in 20:80 (median difference 0.018, 46 of 61, p = 2.05e-06); right lapse higher in 80:20 (0.018,
+    44 of 61, p = 2.07e-05). Directions hold; the p values do not reach 1e-6 and 1e-7.
+  deviations:
+  - The analysis uses the complete-history mice (assumption), since only for them is the session found the first to meet the
+    criteria; the paper used every proficient mouse.
+  - 61 mice, against 98.
+- claim: fig4i-bias-shifts-with-block
+  outcome: partially_reproduced
+  notebook: ibl_2021.ipynb
+  output: claim:fig4i-bias-shifts-with-block
+  notes: Bias lower in 20:80 than 80:20 in all 61 mice (median difference -7.08), Wilcoxon p = 1.11e-11, the smallest p the
+    test gives with 61 mice; p < 1e-16 cannot be reached with this many mice.
+  deviations:
+  - The analysis uses the complete-history mice (assumption), since only for them is the session found the first to meet the
+    criteria; the paper used every proficient mouse.
+  - 61 mice, against 98.
+- claim: fig4fi-no-lab-difference
+  outcome: reproduced
+  notebook: ibl_2021.ipynb
+  output: claim:fig4fi-no-lab-difference
+  notes: Lab test on eight per-block values, FDR-corrected p 0.0968 to 0.8573; none below 0.05.
+  deviations:
+  - The analysis uses the complete-history mice (assumption), since only for them is the session found the first to meet the
+    criteria; the paper used every proficient mouse.
+- claim: fig4j-classifier-chance-full
+  outcome: reproduced
+  notebook: ibl_2021.ipynb
+  output: claim:fig4j-classifier-chance-full
+  notes: 'Naive Bayes on eight values, 5 mice per lab: accuracy 0.183, 2.5th percentile 0.086, null mean 0.103; not above
+    chance under all five seeds.'
+  deviations:
+  - The analysis uses the complete-history mice (assumption), since only for them is the session found the first to meet the
+    criteria; the paper used every proficient mouse.
+- claim: fig5cf-glm-weights
+  outcome: reproduced
+  notebook: ibl_2021.ipynb
+  output: claim:fig5cf-glm-weights
+  measured:
+  - 0.203
+  - 0.432
+  - 0.304
+  - 0.446
+  notes: 'Code sessions, 50% reading a: rewarded 0.203 (basic) and 0.432 (full), unrewarded 0.304 and 0.446, all within tolerance;
+    reading b differs in the third decimal. 100% weight 3.616 and 3.649; visual weights rise with contrast in every fit set.
+    Methods sessions (b): rewarded 0.204 and 0.402, unrewarded 0.360 and 0.394 (the last outside tolerance). 71 mice, 69 with
+    basic sessions in the code window.'
+  deviations:
+  - The analysis uses the complete-history mice (assumption), since only for them is the session found the first to meet the
+    criteria; the paper used every proficient mouse.
+  - Previous choice after a no-response trial is coded 0.
+  - P1b as in fig3s5-first-full-sessions.
+- claim: fig5dg-history-weights-higher-full
+  outcome: reproduced
+  notebook: ibl_2021.ipynb
+  output: claim:fig5dg-history-weights-higher-full
+  notes: 'Code sessions: rewarded t(68) = 9.89, p = 8.49e-15; unrewarded t(68) = 3.51, p = 0.0008 (50% reading a; reading
+    b 9.92 and 3.53). Methods sessions (b): rewarded t(70) = 9.50, unrewarded t(70) = 0.98, p = 0.332; under that reading
+    the unrewarded part does not hold.'
+  deviations:
+  - The analysis uses the complete-history mice (assumption), since only for them is the session found the first to meet the
+    criteria; the paper used every proficient mouse.
+- claim: fig5s2-glm-accuracy
+  outcome: reproduced
+  notebook: ibl_2021.ipynb
+  output: claim:fig5s2-glm-accuracy
+  measured:
+  - 81.91
+  - 83.6
+  - 2.38
+  - 3.14
+  notes: 'Code sessions, reading 1: 81.91% (basic) and 83.60% (full), s.d. 3.77 and 3.02; condition numbers 2.38 and 3.14;
+    all within tolerance. Reading 2: 74.31% and 76.49%. Five seeds change the mean accuracy by less than 0.1 point.'
+  deviations:
+  - The analysis uses the complete-history mice (assumption), since only for them is the session found the first to meet the
+    criteria; the paper used every proficient mouse.
+  - Condition number of the code's model (50% trials dropped).
+- claim: fig5s2-weights-similar-across-labs
+  outcome: not_reproduced
+  notebook: ibl_2021.ipynb
+  output: claim:fig5s2-weights-similar-across-labs
+  notes: 'Code sessions: 6 of 19 lab tests give p < 0.05, all on visual weights (6.25%, 25% and 100% in both tasks; smallest
+    p 0.0009). Methods sessions: 7 of 19. History weights, bias and block weight do not differ (p 0.1151 to 0.9678).'
+  deviations:
+  - The analysis uses the complete-history mice (assumption), since only for them is the session found the first to meet the
+    criteria; the paper used every proficient mouse.
+- claim: fig5s1b-win-stay-lose-switch
+  outcome: reproduced
+  notebook: ibl_2021.ipynb
+  output: claim:fig5s1b-win-stay-lose-switch
+  notes: 'Corrected post-reward shift positive in 73% (basic, 62 mice) and 97% (full, 70 mice); corrected post-error shift
+    negative in 76% and 89%; both in 60% and 86%. Uncorrected post-error shifts are negative in only 11% and 4%. Dropping
+    contrasts with fewer than 100 trials per task (variant) changes nothing: no contrast has fewer than 100 trials in either
+    task.'
+  deviations:
+  - The analysis uses the complete-history mice (assumption), since only for them is the session found the first to meet the
+    criteria; the paper used every proficient mouse.
+  - Signed contrasts with fewer than 100 trials are counted over both tasks pooled, as the code (suppfig_history_strategy.py)
+    does; per task is a variant and gives the same trials.
+- claim: fig5s1c-updating-by-contrast
+  outcome: reproduced
+  notebook: ibl_2021.ipynb
+  output: claim:fig5s1c-updating-by-contrast
+  notes: After rewarded trials, mean corrected updating after 0% and 6.25% is 9.91 (basic) and 9.48 (full), after 100% 5.53
+    and 6.80. In the basic task the 0% value rests on 4 mice.
+  deviations:
+  - The analysis uses the complete-history mice (assumption), since only for them is the session found the first to meet the
+    criteria; the paper used every proficient mouse.
+  - The code's by-contrast script was read only in outline by the reader; updating is computed per previous absolute contrast
+    with the fig5s1b method.
+- claim: session-end-criteria
+  outcome: not_reproduced
+  notebook: ibl_2021.ipynb
+  output: claim:session-end-criteria
+  measured:
+  - 6465
+  - 5321
+  - 15.0
+  - 13.0
+  notes: 6465 sessions of the 176 mice of the paper's project (against 10903 +- 1090); 5321 met an end criterion (within 5587
+    +- 559), 5259 by the rig's end status (SUBJECT_DISENGAGED_TRIGGERED); extra trials after the end-status trial median 15.0,
+    m.a.d. 13.0 (against 19 and 16). 16 sessions have an end-status trial beyond their last trial.
+  deviations:
+  - The end status and trial are read from the rig settings (SUBJECT_DISENGAGED_TRIGGERED, SUBJECT_DISENGAGED_TRIALNUM), in
+    place of the pipeline's SessionEndCriteriaImplemented table.
+  - All sessions of the 176 mice of the paper's project, with the misfiled copy of the duplicated session left out.
+  - The two mice outside project ibl_neuropixel_brainwide_01 (SWC_029, SWC_030) are left out, as the claims header gives the
+    paper's selection; no session falls after the code's CUTOFF_DATE (2020-03-23), and the session the code excludes is not
+    in the dataset.
+findings:
+- kind: metadata_error
+  about: data
+  severity: critical
+  statement: One session is deposited under two mice. Sessions 0ea61fbc-f1c2-41ab-bff3-7eef9e45ecb9 (CSHL_015) and 5e45deab-73d7-4b00-a196-1b394b9855d1
+    (CSHL_013) have the same rig start time to the microsecond (2019-07-15T16:59:43.871820) and identical trial tables (562
+    trials) apart from missing feedback times. It is a full-task (biased) session with all five contrasts at 72.6% correct
+    on easy trials; CSHL_015 was on the full task with the same contrasts that week, while CSHL_013's five other sessions
+    within three days are first-stage basic sessions (100% and 50% only) at a median of 46.6%. So it is CSHL_015's session,
+    filed a second time under CSHL_013, and nothing in the files marks the copy.
+  notebook: ibl_2021.ipynb
+  output: finding-duplicate-session
+- kind: data_missing
+  about: data
+  severity: major
+  statement: Sessions before 2019-06-11 are not in the dataset. 40 of its 178 mice start mid-training (31 in the full task),
+    the dataset holds 6615 sessions against the 10,903 of the paper's session-end analysis, and 178 mice against the 206 that
+    started training. Training times and proficiency counts for those mice cannot be computed.
+  notebook: ibl_2021.ipynb
+  output: finding-history-truncated
+- kind: metadata_insufficient
+  about: data
+  severity: major
+  statement: The files carry no training status (trained 1a/1b, ready4ephysrig), on which the paper's selection of mice and
+    sessions rests. It must be recomputed from the trials, which gives 113 and 79 (of the 176 mice of the paper's project)
+    proficient mice where the paper counts 140 and 98; these counts are printed in the cell claim:cohort-counts.
+  notebook: ibl_2021.ipynb
+  output: finding-no-training-status
+- kind: metadata_error
+  about: data
+  severity: minor
+  statement: session_start_time holds each rig's local clock labelled +00:00. It equals the rig's local SESSION_DATETIME in
+    all 6615 sessions, and Berkeley and New York sessions start at a median of 11:00, which as UTC would be 4:00 and 6:00
+    local time.
+  notebook: ibl_2021.ipynb
+  output: finding-start-time-local
+- kind: metadata_error
+  about: data
+  severity: minor
+  statement: In basic-task (trainingChoiceWorld) sessions, probabilityLeft takes values from 0 to 1 in every one of the 3502
+    sessions, while its description calls it the block probability of a left stimulus; basic-task sessions have no blocks.
+  notebook: ibl_2021.ipynb
+  output: finding-probabilityleft-training
+- kind: format_error
+  about: data
+  severity: minor
+  statement: Nine sessions have trial stop_time values of 4.1e11 to 1.3e13 s, which are not seconds from the session start;
+    six sessions have no end_time.
+  notebook: ibl_2021.ipynb
+  output: finding-stop-time-outliers
+- kind: metadata_error
+  about: data
+  severity: minor
+  statement: In 16 sessions the rig's SUBJECT_DISENGAGED_TRIALNUM is beyond the session's last trial (by up to 1268 trials),
+    so the end-status trial does not fit the deposited trials table.
+  notebook: ibl_2021.ipynb
+  output: claim:session-end-criteria
+- kind: methods_unavailable
+  about: paper
+  statement: 'The Random Forests decoder that predicts slow learners from the first five sessions (Results, Training succeeded,
+    paragraph 3) is described in one sentence, and its code is not in the paper''s repository. Question for the authors: which
+    features (performances or their changes), which labels (four quartiles or bottom quartile against the rest, of days or
+    trials to proficiency), which accuracy (recall, overall accuracy or precision) and which cross-validation were used? Here
+    the readings disagree: one gives a bottom-quartile recall of 0.524, the others 0.190 to 0.429.'
+- kind: data_missing
+  about: data
+  severity: minor
+  statement: 'stimOn_times is missing on 243636 of the 4162616 trials of the 176 mice of the paper''s project (5.9%; 257021
+    of 4260440 over the whole dataset), unevenly by lab: from 0.4% of trials in Lab 7 to 14.7% in Lab 2. At basic proficiency
+    (S1) Lab 4 lacks it on 14.9% of trials with a response, the other labs on 0.02% to 0.53%. Trial durations and the 1b reaction-time
+    criterion use only the trials that have it.'
+  notebook: ibl_2021.ipynb
+  output: finding-stimon-missing
+- kind: format_error
+  about: data
+  severity: major
+  found: on_prompt
+  statement: In 807 files the wheel position data and its timestamps differ in length, with 1.48 to 3.00 times as many
+    timestamps as samples (181623 samples against 340799 timestamps in KS018's session of 2019-11-01), and 16 files have no
+    wheel series. In the first five sessions of ibl_witten_07 (2019-06-11 to 2019-06-14) the wheel moves the opposite way to
+    the recorded choice on every trial but at most one (agreement 0.000 to 0.001), against 0.998 to 1.000 in its 60 later
+    readable sessions and 0.984 to 1.000 in 16 other sessions drawn at random; nothing in the files marks those sessions.
+  notebook: earlier_findings.ipynb
+  output: earlier-finding-6-lengths
+- kind: other
+  about: data
+  severity: minor
+  found: on_prompt
+  statement: One session, ZM_1367 on 2019-06-11 (biasedChoiceWorld, 470 trials), uses contrasts of 4% and 8%, which are not
+    among the contrasts the paper describes (100, 50, 25, 12.5, 6.25 and 0%); every other session of the dataset uses only
+    those.
+  notebook: earlier_findings.ipynb
+  output: earlier-finding-8
+- kind: metadata_insufficient
+  about: data
+  severity: minor
+  found: on_prompt
+  statement: The dandiset's metadata do not say which of its 178 mice are the paper's. Its description cites the paper's
+    preprint and it links the paper, but it names no project or list of mice. The subject records of SWC_029 (project
+    churchland_learninglifespan) and SWC_030 (no project) do not name the paper's project, ibl_neuropixel_brainwide_01,
+    while all their 73 and 76 sessions carry it.
+  notebook: earlier_findings.ipynb
+  output: earlier-finding-10
+verifications:
+- date: '2026-12-12'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 1. The executed notebook with the conclusion cells and the summary removed, the helper module ibl_behavior.py
+    and the claims file, with the paper's full text. The verifier tested helper functions on synthetic inputs (gnb_loo_accuracy
+    against scikit-learn's GaussianNB, lab_classifier on random features, psych_fit on known parameters) and checked the archive's
+    asset paths. It had no attempt record. Its report is transcripts/ibl-2021/verifier-1-report.md. The duplicated session
+    (point 9) is now kept under CSHL_015, whose session it is; the record's first finding says so.
+  results:
+  - claim: cohort-counts
+    agrees: true
+    outcome: not_reproduced
+    reason: Cell 18 finds 178 mice started, 115 reached P1 and 79 reached P2. All three are outside tolerance (206±20.6, 140±14,
+      98±9.8). The dataset starts on 2019-06-11, so it holds only part of the cohort; the criterion still judges the claim
+      on the counts. (Point 1) PROJECT, CUTOFF_DATE and EXCLUDED_SESSION are defined but never used; the 2 of 178 mice whose
+      subject projects do not include ibl_neuropixel_brainwide_01 stay in every selection.
+    response: 'Outcome unchanged. The two mice outside project ibl_neuropixel_brainwide_01 (SWC_029, SWC_030) are now left
+      out (point 1), and the notebook prints that no session falls after the cutoff and that the excluded session is absent;
+      the counts are 176, 113 and 79. The notebook now also prints each complete-history mouse''s P1 date and the mice whose
+      recomputed P1 falls after their first biased session: 5 of 82 complete-history mice, 28 of 113 in all (C).'
+  - claim: fig2g-days-to-proficiency
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Cell 21, main P1, reading B (n=84): mean 19.29, s.d. 11.95 and max 57 are in tolerance; min 4 is not (3±0.3).
+      Under the pipeline variant (c) with reading B, all four are in tolerance (18.15, 11.53, 3, 54).'
+    response: 'Outcome unchanged. With the project filter, 82 mice give 18.45, 10.80, 4 and 57 under reading B; the s.d. is
+      now also outside tolerance, and under variant (c) the maximum (48) is. The notebook now prints the gaps in each mouse''s
+      session dates before P1 (C): 17 of 82 mice have a gap of more than 7 days, most of them in August and September 2019;
+      whether the archive lacks sessions there cannot be told from the files.'
+  - claim: fig2g-days-differ-across-labs
+    agrees: false
+    outcome: not_reproduced
+    reason: 'Cell 23: Kruskal-Wallis p=0.016 (needs <0.001). The Lab 6 IQR is 8.0 against 22±2.2.'
+    response: Changed to not reproduced. After the round-1 changes p is 0.0501 and the Lab 6 interquartile range 5.0 days,
+      so the labs do not differ even at 0.05.
+  - claim: fig2s1-trials-to-proficiency
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Cell 25: the 7.4k figure gives 7338 (in tolerance). Reading B mean 11410 and s.d. 7941 are in tolerance. Min
+      1687 and max 36855 are out under every reading.'
+    response: Outcome unchanged. Reading B gives mean 10864 (in tolerance) and s.d. 7188 (now out); the 7.4k measure, now
+      with the code's medfilt and day count, gives 7301 (in tolerance).
+  - claim: fig2h-proportion-learned-40-days
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 27: 0.740 at day 40 (main), inside 0.8±0.08, and 1.0 at the last day. The variant gives 0.805.'
+    response: 'Outcome unchanged: 0.758 at day 40 over 136 mice.'
+  - claim: fig2bc-threshold-bias-iqr
+    agrees: false
+    outcome: not_reproduced
+    reason: 'Cell 30: no reading puts all eight bounds in tolerance. The bias bounds are clearly out (−10.0/6.7 early, about
+      −8.9/7.8 late), and so is the early threshold 75th percentile (25.0 against 29±2.9). (Point 6) The pandas centred rolling
+      median with min_periods=1 is called a standard choice; the paper''s code may filter differently at the series edges.'
+    response: Changed to not reproduced. The fits now use the code's scipy medfilt (which pads with zeros) and its day origin
+      (points 4 and 6; figure2af_learning_curves_all_parameters.py was read at the cited commit); the rolling median is a
+      variant. Four of eight bounds are within tolerance at best, the bias ranges differ under every reading, and with the
+      code's filter over days 11-40 the threshold range does not narrow. That basic-task days are the paper's 50:50 days still
+      rests on the claims file's answer (C).
+  - claim: fig2-abs-bias-threshold-during-training
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 32, pooled reading: mean |bias| 9.54 and mean threshold 18.53 (or 18.18), both in tolerance. The criterion
+      judges the means only. The s.d.s (7.5 against 12.1, 8.9 against 11.7) are far off.'
+    response: Outcome unchanged, but it now rests on the unfiltered reading the criterion allows (mean absolute bias 9.68,
+      threshold 18.23); with the code's medfilt the mean absolute bias is 8.40, outside tolerance. The notes say so.
+  - claim: fig2s2-variability-decreases
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 34, reading 2: means 80.89 → 85.45 and s.d. 17.33 → 9.11, all four in tolerance. The margin is thin (9.11
+      against a lower bound of 9.09) and only n=14 mice remain at day 40. Readings 1 and 3 fail on the s.d.s. (Point 4) perf_by_day(only_basic=True)
+      recounts training days over basic-only days, while cell 30 counts all days; the reproduction rests on this choice, on
+      n=14 mice and on a 0.02 margin, and the all-days count was not run.'
+    response: 'Changed to partially reproduced. The day count is now the code''s (the pipeline''s training day over all dates,
+      re-zeroed at the first day with more than 100 trials) with the code''s medfilt; the recount over 50:50 days and the
+      rolling median are shown as variants. With this and the project filter no reading has all four values within tolerance
+      (reading 2: s.d. 15.45 and 8.40); the mean rises and the s.d. falls under every reading.'
+  - claim: early-sessions-predict-slow-learners
+    agrees: false
+    outcome: blocked
+    reason: 'Cell 36: the readings disagree, as the criterion foresees. Bottom-quartile recall runs from 0.14–0.24 (two-class)
+      to 0.43–0.52 (four-class, raw performances), and top-as-bottom from 0 to 0.19. Blocked (methods_underspecified).'
+    response: Changed to blocked (methods_underspecified), as the verifier reads the criterion. After the round-1 changes
+      one reading gives a recall of 0.524 under the claim's seed, within tolerance, and the others 0.190 to 0.429. The finding
+      asking the authors for the method (8) stays.
+  - claim: fig3c-easy-errors-basic
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Cell 40: s.d. 3.82 is in tolerance. The mean 8.49 falls just outside 9.5±0.95 (the lower bound is 8.55). (Point
+      8) 2 complete-history mice with a P1 drop out of S1 without explanation, presumably because their P1 falls on a non-basic
+      session.'
+    response: 'Outcome unchanged (8.37 +- 3.79 over 80 mice). The notebook now names the two mice that drop out of S1 (point
+      8): CSH_ZAD_011 and SWC_014 have only biased sessions on their S1 days.'
+  - claim: fig3de-threshold-bias-basic
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 42, reading 1 (over mice): threshold 14.05±3.90 and bias −0.33±8.11, all four in tolerance.'
+    response: Outcome unchanged (14.00 +- 3.94 and -0.64 +- 7.97 over 80 mice); still marked as resting on the complete-history
+      selection.
+  - claim: fig3cde-no-lab-difference-medians
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 44: corrected p is 0.20 (performance), 0.53 (threshold) and 0.81 (bias), all ≥0.05.'
+    response: Outcome unchanged (0.3314, 0.4414, 0.6053).
+  - claim: fig3cde-no-lab-difference-variances
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 46: corrected Levene p is 0.21, 0.32 and 0.21.'
+    response: Outcome unchanged (0.2322, 0.2523, 0.3311).
+  - claim: fig3s2a-trial-duration
+    agrees: false
+    outcome: not_reproduced
+    reason: 'Cell 48: median 419 ms, just below 468±46.8 (lower bound 421.2). Kruskal-Wallis p=0.067 uncorrected and 0.13
+      corrected, so not <0.05 under either reading. (C) 257,021 trials (6%) have no stimOn time and drop silently from trial
+      durations; a table of missing stimOn by lab within S1 would let the verifier judge this claim.'
+    response: 'Changed to not reproduced: neither the median (419.0 ms) nor the lab test (p 0.0798, corrected 0.1596) matches.
+      The notebook now prints missing stimOn by lab, within S1 and over the dataset (C): within S1 Lab 4 lacks it on 14.9%
+      of trials with a response, the other labs on 0.02% to 0.53%. This is a new finding (9).'
+  - claim: fig3s2b-trials-per-session
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Cell 50: mean 707 is in tolerance; s.d. 195.7 is out (223±22.3). ANOVA p=1.05e-4 is not <1e-6. Every significant
+      Tukey pair involves Lab 7, so the "one lab" part holds.'
+    response: Outcome unchanged (707.4, s.d. 198.1, ANOVA p 0.000141; every significant Tukey pair involves Lab 7).
+  - claim: fig3f-classifier-chance-basic
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 54: accuracy 0.144±0.065; the 2.5th percentile (0.029) is below the null mean (0.107). The notebook''s chance
+      level (0.107, 5 mice/lab) agrees with the paper''s 0.11.'
+    response: Outcome unchanged (accuracy 0.144, 2.5th percentile 0.029, null 0.106).
+  - claim: fig3f-positive-control
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 58: the 2.5th percentile (0.257) is above the null (0.116). Off-diagonal confusion is 0.344 within a time
+      zone and 0 across zones.'
+    response: Outcome unchanged (2.5th percentile 0.257, null 0.116; confusion 0.346 within a time zone).
+  - claim: fig3s3-other-classifiers
+    agrees: false
+    outcome: blocked
+    reason: 'Blocked (too_large), but testable in part. Cell 60 times Logistic Regression at about 23 min for one seed and
+      2000 subsamples. (Point 2) "too_large" is overstated: fewer subsamples, or n_jobs for the Random Forest, would also
+      settle the 2.5th-percentile-versus-null rule. At least the Logistic Regression half was testable.'
+    response: 'Tested, and changed to reproduced. Both classifiers now run in four processes with a leave-one-out loop that
+      gives the same predictions as before, on the same draws: 1000 (Logistic Regression) and 100 (Random Forest) subsamples
+      under the claim''s seed, 100 and 25 under each other seed, about 12 minutes in all. Neither is above chance under any
+      of the five seeds.'
+  - claim: lab-link
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 56: the 7 institutions map one to one onto Labs 1–7. The stored start hours do not show the time-zone offsets
+      (NY minus Europe is −1 h), so they are local times labelled +00:00. This is reported, as the criterion asks.'
+    response: Outcome unchanged.
+  - claim: fig3s1a-choice-consistency-basic
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 64: p=0.45 (0.45–0.46 over seeds). The code variant gives p=0.39.'
+    response: Outcome unchanged (p 0.4415). The variance now uses ddof 1 and p counts the shuffles strictly above the data,
+      as the code does.
+  - claim: fig3s1bc-choice-consistency-full
+    agrees: false
+    outcome: not_reproduced
+    reason: 'Cell 66: (b) p=0.024 fails; (c) p=0.14 passes. (Point 3) The 50:50 block is dropped (S2b keeps prob_left 0.2
+      and 0.8 only) without saying so. The legend says "each stimulus and prior block", which allows including it, and p=0.024
+      is close enough to 0.05 that this choice could flip the outcome.'
+    response: (b) now includes the 50:50 block, as the code's choice_variability_full does (it pivots on every probabilityLeft)
+      and the legend allows; p is 0.0338, and 0.0238 without it, so the choice does not flip the outcome. The outcome is kept
+      as partially reproduced, since the bias-shift half holds (p 0.1406) and the claim's two parts are separate statements;
+      the verifier would give not reproduced, and the disagreement is recorded here.
+  - claim: fig3s4-looser-criterion
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Cell 69: 92 mice (103 counting all) against 150±15. Trials per session differs (p_fdr 0.002), but so does trials
+      per minute (0.002). The classifier is not above chance.'
+    response: Outcome unchanged (90 mice; trials per minute also differs, corrected p 0.0024).
+  - claim: fig3s5-first-full-sessions
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Cell 72: uncorrected Kruskal-Wallis p<0.05 for all three thresholds (0.022, 0.045, 0.036) and for performance
+      at 100% (0.0135). Under the code''s Holm-Sidak variant all seven are ≥0.05. The classifier is not above chance under
+      the claim''s seed, but is under 1 of the 5 seeds. (Point 5) The variants the criterion asks to show were not run: the
+      code''s P1b, days 1–3 after P1b, and the classifier''s days −1 to 3. The classifier''s verdict also changes with the
+      seed.'
+    response: 'Outcome unchanged. The variants the criterion names are now run (point 5): the code''s P1b (first biased session
+      at or after the first session meeting 1b), days 1 to 3 after P1b, and the classifier''s days -1 to 3; each gives three
+      or four of the seven p values below 0.05, and four of the five have a Holm-Sidak p below 0.05. The classifier''s verdict
+      still turns on the seed (its 2.5th percentile equals the null mean to three decimals); the outcome does not, since the
+      threshold and performance tests fail under every seed.'
+  - claim: fig3s5a-prior-used-from-first-sessions
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 74: median paired difference (80:20 minus 20:80) 4.42 >0, Wilcoxon p=1.7e-13, 69 of 73 mice positive.'
+    response: Outcome unchanged (4.48, p 3.14e-13, 68 of 71).
+  - claim: full-task-training-time
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Cell 77 (n=61): mean days 29.89 and mean trials 19896 are in tolerance. Both s.d.s and all min/max values are
+      out (max 64 days and 43500 trials against 81 and 61316).'
+    response: Outcome unchanged (29.89 days, 19905 trials).
+  - claim: fig4cd-biasshift-largest-at-zero
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 79: mean shift at 0% is 28.50, and each of the 7 lab means is highest at 0%.'
+    response: Outcome unchanged.
+  - claim: fig4de-biasshift-no-lab-difference
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 81: F(6,54)=1.76, p=0.124.'
+    response: Outcome unchanged.
+  - claim: fig4f-threshold-unchanged-by-block
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 83: p=0.91.'
+    response: Outcome unchanged.
+  - claim: fig4gh-lapses-change-with-block
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Cell 85: both directions hold, but p=2.05e-6 (needs <1e-6) and p=2.07e-5 (needs <1e-7).'
+    response: Outcome unchanged.
+  - claim: fig4i-bias-shifts-with-block
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Cell 87: all 61 mice shift the expected way, p=1.1e-11. That is the smallest p this test can give with n=61,
+      so the 1e-16 bound cannot be reached with this sample.'
+    response: Outcome unchanged.
+  - claim: fig4fi-no-lab-difference
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 89: all eight FDR-corrected p ≥0.097.'
+    response: Outcome unchanged.
+  - claim: fig4j-classifier-chance-full
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 91: 2.5th percentile 0.086, null mean 0.103.'
+    response: Outcome unchanged.
+  - claim: fig5cf-glm-weights
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 95, code sessions: rewarded 0.203/0.430 and unrewarded 0.299/0.441 are all in tolerance (0.299 barely).
+      The 100% weight is >3 and the weights rise with contrast. Under sessions (b), full-task unrewarded (0.390) is out.'
+    response: Outcome unchanged (0.203, 0.432, 0.304, 0.446).
+  - claim: fig5dg-history-weights-higher-full
+    agrees: true
+    outcome: reproduced
+    reason: 'Reproduced (code sessions). Cell 97: t(70)=10.0 and 3.5, both p<0.001. Under the Methods reading (b), unrewarded
+      gives t=1.0, p=0.31.'
+    response: Outcome unchanged (t(68) = 9.89 and 3.51).
+  - claim: fig5s2-glm-accuracy
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 99: accuracy 81.9 (basic) and 83.4 (full) under the legend reading; condition numbers 2.37 and 3.14, all
+      in tolerance.'
+    response: Outcome unchanged (81.91, 83.60; 2.38, 3.14).
+  - claim: fig5s2-weights-similar-across-labs
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Cell 101: 6 of 19 tests have p<0.05 (10 of 19 under sessions b); more than two counts as not reproduced.'
+    response: Outcome unchanged (6 of 19; 7 of 19 under sessions b).
+  - claim: fig5s1b-win-stay-lose-switch
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 105: both conditions hold in 0.59 of mice (basic) and 0.86 (full). (Point 7) The filter dropping signed
+      contrasts with fewer than 100 trials pools both tasks; the criterion applies it after splitting by task.'
+    response: Outcome unchanged (0.60 and 0.86). The filter per task is now shown as a variant (point 7) and changes nothing,
+      since no contrast has fewer than 100 trials in either task. The code (suppfig_history_strategy.py) counts over both
+      tasks pooled, which stays the main reading.
+  - claim: fig5s1c-updating-by-contrast
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 107: after 0/6.25% against 100%, 9.91 > 5.42 (basic) and 9.29 > 6.59 (full).'
+    response: Outcome unchanged (9.91 > 5.53 and 9.48 > 6.80).
+  - claim: session-end-criteria
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Cell 110: 6613 sessions against 10903±1090; median 15 and m.a.d. 13 extra trials are out of tolerance. Only the
+      count of sessions meeting a criterion (5463) is in, and that is 83% of sessions against the paper''s 51%.'
+    response: Outcome unchanged (6465 sessions of the paper's mice; 5321 met a criterion; median 15.0, m.a.d. 13.0).
+- date: '2026-12-12'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 2. The full executed notebook with the conclusions and the summary, the helper module, the claims file
+    and this record, with the paper's full text. Its report is transcripts/ibl-2021/verifier-2-report.md. Of its section 2,
+    the sentences it found unsupported are corrected (cells 38 and 44, the summary, README and record timings, findings 1, 3
+    and 9). Of its remaining points, the mice with a late recomputed P1 are now shown as variants in the training-time cells,
+    the date gaps are named as a limitation in the notes, the twelve lost medfilt threshold values are explained in the fig2bc
+    cell, and the rolling-median variant now drops the days without a fit. Its round-1 points 1 to 3 and 5 to 9 it found
+    resolved.
+  results:
+  - claim: cohort-counts
+    agrees: true
+    outcome: not_reproduced
+    reason: Agrees (37 of 39 outcomes). Point 1, the project filter, cutoff date and excluded session, is now applied (cell
+      14).
+    response: Outcome unchanged. Finding 3 now says that its counts (113 and 79) are printed in the cell claim:cohort-counts.
+  - claim: fig2g-days-to-proficiency
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agrees. In 5 of 82 complete-history mice the recomputed P1 falls after the first biased session (cell 18); NYU-07
+      starts on the dataset's first date, most likely began training before the deposit, so its days to P1 are inflated, and
+      ibl_witten_15 is late by about 3 weeks. 17 of 82 mice have gaps of more than 7 days before P1, including 8 Lab 6 mice
+      with 12- to 19-day gaps; if the deposit lacks those sessions, days to P1 are undercounted, which bears on the s.d. and
+      minimum and is undecidable from the files. Neither is reported as a limitation.
+    response: Outcome unchanged. The notebook now prints reading B without the five late-P1 mice (17.91, 10.38, 4, 57) and
+      without them and the two mice starting on the dataset's first date (17.79, 10.39, 4, 57); the outcome is the same. The
+      notes now name both the late P1 and the date gaps as limitations.
+  - claim: fig2g-days-differ-across-labs
+    agrees: true
+    outcome: not_reproduced
+    reason: Accepts the change since round 1, not reproduced with p = 0.0501 (cell 27). The late-P1 mice and the date gaps
+      bear on it (the Lab 4 maximum, the Lab 6 IQR of 5.0 against 22).
+    response: Outcome unchanged. Without the five late-P1 mice p = 0.08765, and 0.118 without the first-date mice too; the
+      Lab 6 range stays 5.0 days. The notes say so and name the date gaps.
+  - claim: fig2s1-trials-to-proficiency
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agrees. The late-P1 mice stay in fig2s1, with small effects on the means.
+    response: Outcome unchanged. Without the five late-P1 mice reading B gives 10550 and s.d. 7085; the fastest and slowest
+      mice are the same.
+  - claim: fig2h-proportion-learned-40-days
+    agrees: true
+    outcome: reproduced
+    reason: Agrees. The late-P1 mice stay in fig2h, with small effects.
+    response: Outcome unchanged. Without the five late-P1 mice the proportion at day 40 is 0.753, and 0.748 without the first-date
+      mice too.
+  - claim: fig2bc-threshold-bias-iqr
+    agrees: true
+    outcome: not_reproduced
+    reason: Accepts the change since round 1, not reproduced; at most 4 of 8 bounds are within tolerance under any reading
+      (cell 37). Cell 38's "so it does not narrow (11.0 to 22.3 over all later days)" and the record's "narrows to 11.0 to 22.3
+      over all later days" contradict each other; the width goes from 11.4 to 11.3. Twelve early medfilt threshold values are
+      lost (162 against 174 unfiltered), which is not explained, and the rolling-median variant keeps threshold values from
+      days with fewer than six contrasts (n_early 220).
+    response: Outcome unchanged. Cell 38 and the notes now give the widths (11.4 in days 1-10, 11.7 in days 11-40, 11.3 over
+      all later days). The cell now prints that 33 days with a fit (12 in days 1-10) lose their medfilt value, each next to
+      a day without a fit. The rolling-median variant now drops the days without a fit (n_early 174), giving 11.4 to 23.9 then
+      11.4 to 23.1; still four of eight bounds within tolerance.
+  - claim: fig2-abs-bias-threshold-during-training
+    agrees: true
+    outcome: reproduced
+    reason: Agrees. It rests on the unfiltered reading, which the criterion allows; under the code's filter the mean absolute
+      bias is 8.40, outside tolerance, and the notes say so.
+    response: Outcome unchanged. With the rolling-median variant now dropping the days without a fit, its threshold mean is
+      18.04 (was 18.27); notes and cell 41 updated.
+  - claim: fig2s2-variability-decreases
+    agrees: false
+    outcome: reproduced
+    reason: The criterion names days 14 and 39 as part of each reading if the text counts from 1, and the notebook counts that
+      way for fig2bc. Cell 43 prints reading 2 at day 14, mean 80.83 and s.d. 17.30, and at day 39, mean 85.41 and s.d. 10.74;
+      all four are within tolerance, the mean rises and the s.d. falls, and the rolling-median variant also passes. Reproduced,
+      and fragile, as only 12 mice remain at day 39 and the day-14 s.d. clears its lower bound (17.19) by 0.11. Cell 44's "no
+      reading puts all four values within tolerance" and the same sentence in the notes, Summary and README are contradicted.
+    response: The verified outcome (partially reproduced) is kept, as round 2 may not change it, and the change to reproduced
+      is proposed under `proposed`. Cell 44, the notes, the measured values (now reading 2 at days 14 and 39), the Summary and
+      the README now say that reading 2 at days 14 and 39 matches, and that the match is fragile.
+  - claim: early-sessions-predict-slow-learners
+    agrees: true
+    outcome: blocked
+    reason: Accepts the change since round 1, blocked (methods_underspecified) (cell 46).
+    response: Outcome unchanged.
+  - claim: fig3c-easy-errors-basic
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agrees. Point 8, the two dropped mice, are named (cell 49).
+    response: Outcome unchanged.
+  - claim: fig3de-threshold-bias-basic
+    agrees: true
+    outcome: reproduced
+    reason: Agrees. The assumption (complete-history mice only) is stated and reasonable, and the record says the outcome turns
+      on it; with all 92 mice the threshold s.d. is 4.28, outside tolerance (cell 54).
+    response: Outcome unchanged; still marked `assumed`.
+  - claim: fig3cde-no-lab-difference-medians
+    agrees: true
+    outcome: reproduced
+    reason: Agrees (37 of 39 outcomes).
+    response: Outcome unchanged.
+  - claim: fig3cde-no-lab-difference-variances
+    agrees: true
+    outcome: reproduced
+    reason: Agrees (37 of 39 outcomes).
+    response: Outcome unchanged.
+  - claim: fig3s2a-trial-duration
+    agrees: true
+    outcome: not_reproduced
+    reason: Accepts the change since round 1, not reproduced (cell 63). Missing stimOn by lab is now printed (cell 49). Finding
+      9's output tag points to `sanity`, which shows only the total; the by-lab figures it states are printed in cell 49.
+    response: Outcome unchanged. The missing stimOn counts now have their own cell, finding-stimon-missing, which finding 9 names;
+      its statement now gives the count over the paper's 176 mice that the cell prints, with the whole-dataset total from the
+      sanity cell.
+  - claim: fig3s2b-trials-per-session
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agrees (37 of 39 outcomes).
+    response: Outcome unchanged.
+  - claim: fig3f-classifier-chance-basic
+    agrees: true
+    outcome: reproduced
+    reason: Agrees (37 of 39 outcomes).
+    response: Outcome unchanged.
+  - claim: fig3f-positive-control
+    agrees: true
+    outcome: reproduced
+    reason: Agrees (37 of 39 outcomes).
+    response: Outcome unchanged.
+  - claim: fig3s3-other-classifiers
+    agrees: true
+    outcome: reproduced
+    reason: Accepts the change since round 1, reproduced with fewer subsamples; neither classifier is above chance under any
+      of the five seeds (cell 80). The "twelve" and "about 12 minutes" of the README and record do not match cell 80's 342 s
+      + 469 s, about 13.5 min; loading ran 21 min against the "about ten minutes" of the README and cell 2, and the whole run
+      about 51 min against "about 45".
+    response: Outcome unchanged. Loading now prints its time (13.8 min in this run). The README, cell 2, the deviation and entry.yaml
+      now give the ranges seen in the verifier's run and this one (loading 14 to 21 min, classifiers 13 to 19 min, the whole
+      notebook 51 to 57 min).
+  - claim: lab-link
+    agrees: true
+    outcome: reproduced
+    reason: Agrees (37 of 39 outcomes).
+    response: Outcome unchanged.
+  - claim: fig3s1a-choice-consistency-basic
+    agrees: true
+    outcome: reproduced
+    reason: Agrees (37 of 39 outcomes).
+    response: Outcome unchanged.
+  - claim: fig3s1bc-choice-consistency-full
+    agrees: true
+    outcome: partially_reproduced
+    reason: In round 1 it said not reproduced and now accepts partially reproduced. The claim has two separate tests; (c) holds
+      with p = 0.1406 and (b) fails with p = 0.0338 (cell 88), the same kind of rating it agreed to for fig3s4 and fig3s2b.
+      The record's line "the verifier would give not reproduced" should be dropped or updated.
+    response: Outcome unchanged; the notes now say that the round-2 verifier agrees.
+  - claim: fig3s4-looser-criterion
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agrees (37 of 39 outcomes).
+    response: Outcome unchanged.
+  - claim: fig3s5-first-full-sessions
+    agrees: true
+    outcome: not_reproduced
+    reason: Agrees. Point 5, the fig3s5 variants, are run (cell 96).
+    response: Outcome unchanged.
+  - claim: fig3s5a-prior-used-from-first-sessions
+    agrees: true
+    outcome: reproduced
+    reason: Agrees (37 of 39 outcomes).
+    response: Outcome unchanged.
+  - claim: full-task-training-time
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agrees (37 of 39 outcomes).
+    response: Outcome unchanged.
+  - claim: fig4cd-biasshift-largest-at-zero
+    agrees: true
+    outcome: reproduced
+    reason: Agrees (37 of 39 outcomes).
+    response: Outcome unchanged.
+  - claim: fig4de-biasshift-no-lab-difference
+    agrees: true
+    outcome: reproduced
+    reason: Agrees (37 of 39 outcomes).
+    response: Outcome unchanged.
+  - claim: fig4f-threshold-unchanged-by-block
+    agrees: true
+    outcome: reproduced
+    reason: Agrees (37 of 39 outcomes).
+    response: Outcome unchanged.
+  - claim: fig4gh-lapses-change-with-block
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agrees (37 of 39 outcomes).
+    response: Outcome unchanged.
+  - claim: fig4i-bias-shifts-with-block
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agrees (37 of 39 outcomes).
+    response: Outcome unchanged.
+  - claim: fig4fi-no-lab-difference
+    agrees: true
+    outcome: reproduced
+    reason: Agrees (37 of 39 outcomes).
+    response: Outcome unchanged.
+  - claim: fig4j-classifier-chance-full
+    agrees: true
+    outcome: reproduced
+    reason: Agrees (37 of 39 outcomes).
+    response: Outcome unchanged.
+  - claim: fig5cf-glm-weights
+    agrees: true
+    outcome: reproduced
+    reason: Agrees (37 of 39 outcomes).
+    response: Outcome unchanged.
+  - claim: fig5dg-history-weights-higher-full
+    agrees: true
+    outcome: reproduced
+    reason: Agrees (37 of 39 outcomes).
+    response: Outcome unchanged.
+  - claim: fig5s2-glm-accuracy
+    agrees: true
+    outcome: reproduced
+    reason: Agrees (37 of 39 outcomes).
+    response: Outcome unchanged.
+  - claim: fig5s2-weights-similar-across-labs
+    agrees: true
+    outcome: not_reproduced
+    reason: Agrees (37 of 39 outcomes).
+    response: Outcome unchanged.
+  - claim: fig5s1b-win-stay-lose-switch
+    agrees: true
+    outcome: reproduced
+    reason: Agrees. Point 7, the per-task contrast filter, is shown as a variant (cell 141).
+    response: Outcome unchanged.
+  - claim: fig5s1c-updating-by-contrast
+    agrees: true
+    outcome: reproduced
+    reason: Agrees (37 of 39 outcomes).
+    response: Outcome unchanged.
+  - claim: session-end-criteria
+    agrees: true
+    outcome: not_reproduced
+    reason: Agrees (37 of 39 outcomes).
+    response: Outcome unchanged.
+  findings:
+  - finding: 1
+    agrees: true
+    reason: Cell 8 shows the same rig SESSION_DATETIME to the microsecond under two subject IDs, all trial columns identical
+      except feedback_times (equal where both are present), and neighbouring sessions that fit CSHL_015 and not CSHL_013;
+      the output supports the duplication and the attribution to CSHL_015. It does not show the "100% and 50% only" detail.
+      Critical is the right rating, as one session is deposited as two and filed under the wrong subject, and nothing in the
+      files marks the copy. The finding gives no versions or fixed_in.
+    response: Severity kept at critical. Cell 8 now prints each neighbouring session's contrasts, and CSHL_013's five are
+      all [50.0, 100.0], which shows the 100% and 50% detail; the Summary says the same. The finding has no `versions` or `fixed_in`
+      because the pinned version, 0.211209.1413, is the newest published one, so no later version could be checked.
+- date: '2026-12-12'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 3. The one proposed change of outcome (fig2s2-variability-decreases) and the analysis behind it in the executed
+    notebook (cells 30, 37, 43 and 44), the helper module and the claims file. Its report is transcripts/ibl-2021/verifier-3-report.md.
+  results:
+  - claim: fig2s2-variability-decreases
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 43''s output for reading 2 at days 14 and 39 gives 80.83 and 85.41, s.d. 17.30 and 10.74, all within tolerance;
+      the mean rises and the s.d. falls. Reading 2 and the alternative days 14 and 39 are both written into the criterion beforehand,
+      the notebook already used that day count for fig2bc (cell 37), and cell 43 reports every reading the criterion names,
+      all of which fail except this one; the rolling-median variant of reading 2 also passes. The criterion says "all four
+      values within tolerance under one reading", and that holds. The match is fragile: only 12 mice remain at day 39, and
+      the day-14 s.d. clears its lower bound by 0.11. The analysis uses the 82 complete-history mice that reach P1, not the
+      140 proficient mice, which is the record''s stated cohort deviation. No misreading in the claims file. My outcome: reproduced
+      (fragile).'
+    response: Changed to reproduced and `proposed` removed. Cell 44, the notes, the Summary and the README now give reproduced,
+      with the match described as fragile.
+reconciliation:
+  earlier: ibl-2021-01
+  date: '2026-12-12'
+  blind: true
+  findings:
+  - finding: 1
+    status: still_present
+    now: 2
+    note: Both attempts find the dataset starts on 2019-06-11 with 6615 sessions and 178 mice, against the paper's 10,903
+      sessions and 206 mice; ibl-2021-01 counts 41 project mice that begin mid-training, ibl-2021-02 40 of the 178 mice.
+  - finding: 2
+    status: still_present
+    now: 3
+    note: Both find no training status (trained 1a, 1b, ready4ephysrig) in the files and recompute proficiency from the trials.
+  - finding: 3
+    status: still_present
+    now: 1
+    note: The same session, CSHL_015 and CSHL_013 on 2019-07-15 (562 trials, same start time), deposited under both mice.
+  - finding: 4
+    status: still_present
+    now: 5
+    note: Both find probabilityLeft varying from trial to trial between 0 and 1 in basic-task sessions, where it is described
+      as the block probability; ibl-2021-02 finds it in every one of the 3502 basic-task sessions.
+  - finding: 5
+    status: still_present
+    now: 4
+    note: Both find session_start_time holding each rig's local clock labelled +00:00, with Berkeley and New York sessions
+      starting at a median of 11:00.
+  - finding: 6
+    status: still_present
+    now: 10
+    note: earlier_findings.ipynb finds 807 files whose wheel data and timestamps differ in length (181623 against 340799 in
+      KS018's session of 2019-11-01) and 16 without a wheel series, as before; the wheel moves opposite to the choice in the
+      first five sessions of ibl_witten_07, the one checked before (fa8c9e16) among them, and not in its 60 later readable
+      sessions.
+  - finding: 7
+    status: still_present
+    now: 9
+    note: ibl-2021-02's finding gives the same 257021 trials without a stimulus onset; it does not state the responses before
+      the onset, which earlier_findings.ipynb also finds still there (1554 trials in 229 sessions, down to -5638 s, against
+      1,541 in 220 sessions as ibl-2021-01 counted them).
+  - finding: 8
+    status: still_present
+    now: 11
+    note: earlier_findings.ipynb finds the same session, ZM_1367 on 2019-06-11, with contrasts of 4% and 8%, and no other
+      session with a contrast outside the paper's set.
+  - finding: 9
+    status: not_checked
+    note: The finding is about the paper's text (the Methods and Results against Appendix 1, table 1d), not the files, so no
+      version of the dataset can show or fix it; its count of 84 mice is ibl-2021-01's own computation.
+  - finding: 10
+    status: still_present
+    now: 12
+    note: earlier_findings.ipynb reads the version's metadata, which cite the preprint and link the paper but name no project
+      or list of mice, and finds SWC_029 (churchland_learninglifespan) and SWC_030 (no project) outside the paper's project
+      by their subject records.
+  outcomes:
+  - claim: fig2g-days-differ-across-labs
+    earlier: partially_reproduced
+    cause: data_used
+    note: ibl-2021-01 kept SWC_030, whose subject record names no project but whose sessions carry the paper's, and found p
+      = 0.029 over 83 mice; ibl-2021-02 left SWC_030 and SWC_029 out and found p = 0.05013 over 82 mice (0.01611 over 84 in
+      its first run, with both kept). Lab 2's interquartile range is 7.75 days in both and Lab 6's 5.75 and 5.0 against
+      22, and no p comes near the p < 0.001 the criterion asks, so the outcomes part on a 0.05 line the criterion does not
+      draw.
+    confidence: high
+  - claim: fig2bc-threshold-bias-iqr
+    earlier: partially_reproduced
+    cause: label
+    note: On the rolling median the numbers are close (ibl-2021-01 threshold 11.1-24.3 then 11.5-23.7, bias -8.4 to 6.1
+      then -8.8 to 7.5; ibl-2021-02 threshold 11.4 to 23.9 then 11.4 to 23.1, bias -10.0 to 6.7 then -9.1 to 7.3), with
+      four of eight bounds within tolerance and the threshold range narrowing in both. ibl-2021-02 decided on scipy's medfilt,
+      under which the threshold range does not narrow (11.4 to 22.8, then 11.3 to 23.0), and rated four bounds with the
+      bias ranges off as not reproduced where ibl-2021-01 rated the same pattern partially reproduced; the criterion defines
+      only reproduced, which neither meets.
+    confidence: medium
+  - claim: fig2s2-variability-decreases
+    earlier: partially_reproduced
+    cause: reading
+    choice: Whether a training day counts every date with a session from the mouse's first kept session (ibl-2021-02, the
+      code's training_day) or only the kept days, numbered one after another (ibl-2021-01).
+    note: Both test days 15 and 40 and days 14 and 39. With the code's count, ibl-2021-02's reading 2 at days 14 and 39
+      gives means 80.83% and 85.41% and s.d. 17.30% and 10.74%, all within tolerance (12 mice at day 39, the day-14 s.d.
+      0.11 above its bound); with the days renumbered, ibl-2021-01's day-15 s.d. is 15.03 to 17.12% under every reading,
+      below 19.1 +- 1.91.
+    supports: reproduced
+    confidence: medium
+  - claim: fig3s2a-trial-duration
+    earlier: partially_reproduced
+    cause: label
+    note: The numbers are essentially the same, median 420.45 against 419.0 ms, s.d. 219.4 against 218.6 ms and Kruskal-Wallis
+      p = 0.061 against 0.0798 uncorrected; both medians fall just below 421.2 ms and neither p below 0.05. ibl-2021-01 rated
+      this partially reproduced and ibl-2021-02 not reproduced; the criterion defines only reproduced.
+    confidence: high
+  - claim: fig3s1bc-choice-consistency-full
+    earlier: not_reproduced
+    cause: label
+    note: Both find choices per contrast and block more consistent within labs than in shuffles (p = 0.017 over 60 mice and
+      0.0338 over 61) and the bias shift not (p = 0.154 and 0.1406). The criterion asks both p >= 0.05 and says nothing of
+      a partial outcome; ibl-2021-01 rated one part failing not reproduced, ibl-2021-02 partially reproduced, as one of the
+      two parts holds.
+    supports: partially_reproduced
+    confidence: medium
+  - claim: fig5cf-glm-weights
+    earlier: partially_reproduced
+    cause: data_used
+    note: Under reading (b) on the code's sessions, with no 50% weight and the visual weights rising in both, ibl-2021-02's
+      history weights are 0.202, 0.432, 0.303 and 0.446, all within tolerance, while ibl-2021-01's basic unrewarded weight
+      is 0.2966, just below 0.297; the mice differ (69 complete-history mice with basic sessions against 70 mice with P1b).
+      Under reading (a) both find the mean 50% weight above the 100% weight in the basic task (8.048 against 3.616 in
+      ibl-2021-02), which ibl-2021-02's increase test leaves out (ibl_2021.ipynb, cell tagged claim:fig5cf-glm-weights), so
+      its statement that the visual weights rise in every fit set does not hold for reading (a); its outcome rests on reading
+      (b).
+    supports: reproduced
+    confidence: low
+  protocol: ibl-2021-01 was made under pilot-10 and ibl-2021-02 under pilot-20. Of the versions between, docs/pilot-notes.md
+    describes pilot-12, pilot-13 and pilot-14. Under pilot-12 ibl-2021-02 was made blind, with a new entry and notebook written
+    from scratch, so its choices (176 mice by the subject records, complete-history mice only, scipy's medfilt, the code's
+    training day) are a second reading and not a revision of ibl-2021-01's; this pair is what the rule was made for, and
+    every outcome that differs does so through those choices or through a label, not through a rule. Under pilot-13 a notebook
+    may take 60 minutes, not 30; ibl-2021-02 ran 1000 Logistic Regression and 100 Random Forest subsamples for fig3s3-other-classifiers
+    where ibl-2021-01 ran 2000 and 50, with the same outcome. Under pilot-14 the claims file is filed by paper
+    (claims/ibl-2021.yaml, not claims/000045/), and no difference among the six claims traces to a change in its
+    criteria. The later versions, which pilot-notes.md does not describe, show in docs/protocol.md and tools/entry.py
+    as findings that say what they are about (pilot-15), notes from the paper's authors (pilot-17), a severity on each finding
+    about the data (pilot-18), the cell that shows it (pilot-19) and no checks that passed recorded as findings (pilot-20);
+    ibl-2021-02 rates its own findings, where ibl-2021-01's were rated afterwards under findings_review, and none of these
+    changes moved an outcome.
