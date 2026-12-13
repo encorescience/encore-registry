@@ -39,7 +39,12 @@ Where the parameters come from:
   design columns of a variable times their coefficients (claims file, M5). The target is the 28
   ROI traces of the dataset in place of the 100 SVD components, which the dataset does not hold
   (a deviation forced by the data). Cue is `t_cue`; reward is `t_servo_out` of successful
-  trials, which the file describes as the reward time in successful trials.
+  trials, which the file describes as the reward time in successful trials. The penalty is
+  chosen once per session, on the variance-weighted R2 of the ROIs; predictions with a penalty
+  chosen per ROI, and with the "excluded" task-limb epochs left out, are sensitivity checks.
+  Unique explained variance is the R2 of the full model minus that of a model with the
+  variable's onsets permuted in time before lagging (Methods, Ridge Regression Models; claims
+  file, M5), per ROI trace.
 - Matched grasps (claims file, figs3-matched-grasps; Methods, Matched movements analysis): five
   features from -50 to 300 ms (frames -7 to +45 at 150 Hz, 53 frames), a per-mouse template
   from the pre-stroke grasps, the shape-based distance (SBD) of Paparrizos & Gravano, and a
@@ -236,12 +241,16 @@ def onset_frames(s, times):
 
 
 def responses(s, traces, onsets):
-    """Mean of the 20 frames from each onset frame, in %, and which grasps are kept (M4)."""
+    """Mean of the 20 frames from each onset frame, in %, and which grasps are kept (M4).
+
+    The response is given for every grasp whose 20 frames lie in the recording; `keep` marks
+    those whose -5 to +5 s window does, which every analysis of M4 selects.
+    """
     idx, t = onset_frames(s, onsets)
     keep = (onsets - EDGE_S >= t[0]) & (onsets + EDGE_S <= t[-1])
     r = np.full((len(onsets), traces.shape[0]), np.nan)
     for j, k in enumerate(idx):
-        if keep[j]:
+        if k + RESPONSE_FRAMES <= len(t):
             r[j] = traces[:, k:k + RESPONSE_FRAMES].mean(axis=1) * 100.0
     return r, keep
 
@@ -324,8 +333,13 @@ def lmm_contrasts(df, y, nested=True, interaction=True, phases=("early", "late")
 
 
 def bonferroni_within_phase(r):
+    """Bonferroni over the three contrasts of a phase, with the matching adjusted 95% intervals
+    (z at 1 - 0.05 / 6), as emmeans gives them with adjust='bonferroni'."""
+    from scipy.stats import norm
     r = r.copy()
     r["p_bonf"] = np.minimum(1.0, r.p * 3)
+    z = norm.isf(0.05 / 6)
+    r["ci_low_bonf"], r["ci_high_bonf"] = r.estimate - z * r.se, r.estimate + z * r.se
     return r
 
 
@@ -354,66 +368,142 @@ def _lagged(v, lags):
     return X
 
 
-def design(s):
-    """Design matrix of M5 and the column slices of each variable."""
+def design(s, drop_excluded=False, permute=None, rng=None):
+    """Design matrix of M5 and the column slices of each variable.
+
+    Task-limb onsets are those of every segmented task-limb movement, the "excluded" class
+    included, as M5 says all task-limb movements; `drop_excluded` leaves that class out, as a
+    sensitivity check. `permute` names a variable whose onset vector is permuted in time with
+    `rng` before lagging (the reduced models of `unique_variance`).
+    """
     n, t0, rate = s["dff"].shape[1], s["ophys_t0"], s["ophys_rate"]
     tr = s["trials"]
-    ev = {"task_limb": s["task_epochs"].start_time.to_numpy(),
+    tep = s["task_epochs"]
+    if drop_excluded:
+        tep = tep[tep.epoch_class != "excluded"]
+    ev = {"task_limb": tep.start_time.to_numpy(),
           "support_limb": s["support_epochs"].start_time.to_numpy(),
           "cue": tr.t_cue.to_numpy(),
           "reward": tr.t_servo_out[tr.successful].to_numpy()}
     blocks, slices, c = [], {}, 0
     for name, lags in [("task_limb", LIMB_LAGS), ("support_limb", LIMB_LAGS),
                        ("cue", TASK_LAGS), ("reward", TASK_LAGS)]:
-        blocks.append(_lagged(_events(s, ev[name], n, t0, rate), lags))
+        v = _events(s, ev[name], n, t0, rate)
+        if name == permute:
+            v = rng.permutation(v)
+        blocks.append(_lagged(v, lags))
         slices[name] = slice(c, c + len(lags))
         c += len(lags)
     return np.hstack(blocks), slices
 
 
-def ridge_cv(s):
-    """Cross-validated ridge predictions of the ROI traces (M5).
+def _cv_fit(X, Y):
+    """Ridge predictions of Y from X for every alpha of ALPHAS, over N_FOLDS contiguous folds.
 
-    Returns the full prediction, the partitioned predictions (task limb, support limb, task
-    variables = cue + reward), the chosen alpha and the cross-validated R2 per ROI. An ROI whose
-    trace is all NaN in the session (the dataset has a few) is left out of the fit and its
-    predictions are NaN.
+    Per fold the training design is centred and its Gram matrix diagonalised once, so that the
+    coefficients for every alpha are V diag(1 / (lambda + alpha)) V' X' Y, the same as from the
+    SVD of X. Returns the predictions (alphas, frames, targets) and, per fold, what is needed to
+    form the coefficients of any alpha.
     """
-    X, sl = design(s)
-    Yall = s["dff"].T.astype(np.float64)
-    valid = ~np.isnan(Yall).any(axis=0)
-    Y = Yall[:, valid]
     n = len(Y)
     folds = np.array_split(np.arange(n), N_FOLDS)
     preds = np.zeros((len(ALPHAS), n, Y.shape[1]))
     fits = []
     for te in folds:
         tr = np.setdiff1d(np.arange(n), te)
-        xm, ym = X[tr].mean(0), Y[tr].mean(0)
-        U, sv, Vt = np.linalg.svd(X[tr] - xm, full_matrices=False)
-        UtY = U.T @ (Y[tr] - ym)
-        fits.append((te, xm, ym, sv, Vt, UtY))
+        xm, ym = X[tr].mean(0, dtype=np.float64), Y[tr].mean(0)
+        Xc = X[tr] - xm
+        lam, V = np.linalg.eigh(Xc.T @ Xc)
+        lam = np.clip(lam, 0, None)
+        VtXtY = V.T @ (Xc.T @ (Y[tr] - ym))
+        XteV = (X[te] - xm) @ V
         for a, al in enumerate(ALPHAS):
-            B = Vt.T @ ((sv / (sv ** 2 + al))[:, None] * UtY)
-            preds[a, te] = (X[te] - xm) @ B + ym
+            preds[a, te] = XteV @ (VtXtY / (lam + al)[:, None]) + ym
+        fits.append((te, xm, ym, lam, V, VtXtY))
+    return preds, fits
+
+
+def _r2(Y, P):
+    """Cross-validated R2 per target of predictions P (..., frames, targets)."""
+    return 1 - ((Y - P) ** 2).sum(-2) / ((Y - Y.mean(0)) ** 2).sum(0)
+
+
+def _targets(s):
+    Yall = s["dff"].T.astype(np.float64)
+    valid = ~np.isnan(Yall).any(axis=0)
+    return Yall, valid
+
+
+def ridge_cv(s, drop_excluded=False):
+    """Cross-validated ridge predictions of the ROI traces (M5).
+
+    Returns the full prediction, the partitioned predictions (task limb, support limb, cue,
+    reward, task variables = cue + reward), the chosen alpha and the cross-validated R2 per ROI.
+    The alpha is chosen once per session on the variance-weighted R2 of the ROIs (as the code
+    chooses one alpha for the 100 SVD components). The same predictions with an alpha chosen per
+    ROI on that ROI's own R2 are returned under the same names with "_roi" appended, as a
+    sensitivity check of that choice. An ROI whose trace is all NaN in the session (the dataset
+    has a few) is left out of the fit and its predictions are NaN.
+    """
+    X, sl = design(s, drop_excluded=drop_excluded)
+    Yall, valid = _targets(s)
+    Y = Yall[:, valid]
+    k = Y.shape[1]
+    preds, fits = _cv_fit(X, Y)
     sst = ((Y - Y.mean(0)) ** 2).sum()
     r2w = [1 - ((Y - p) ** 2).sum() / sst for p in preds]
     best = int(np.argmax(r2w))
-    al = ALPHAS[best]
-    parts = {k: np.zeros_like(Y) for k in PARTS}
-    for te, xm, ym, sv, Vt, UtY in fits:
-        B = Vt.T @ ((sv / (sv ** 2 + al))[:, None] * UtY)
-        for k, cols in PARTS.items():
-            for c in cols:
-                parts[k][te] += X[te][:, sl[c]] @ B[sl[c]]
-    out = dict(full=preds[best], **parts)
-    for k, v in out.items():
+    best_roi = np.argmax(_r2(Y, preds), axis=0)          # alpha index per ROI
+    parts = {k_: np.zeros_like(Y) for k_ in PARTS}
+    parts_roi = {k_: np.zeros_like(Y) for k_ in PARTS}
+    for te, xm, ym, lam, V, VtXtY in fits:
+        B = V @ (VtXtY / (lam + ALPHAS[best])[:, None])
+        B_roi = np.zeros_like(B)
+        for a in np.unique(best_roi):
+            cols = best_roi == a
+            B_roi[:, cols] = V @ (VtXtY[:, cols] / (lam + ALPHAS[a])[:, None])
+        for k_, cs in PARTS.items():
+            for c in cs:
+                parts[k_][te] += X[te][:, sl[c]] @ B[sl[c]]
+                parts_roi[k_][te] += X[te][:, sl[c]] @ B_roi[sl[c]]
+    out = dict(full=preds[best], **parts, full_roi=preds[best_roi, :, np.arange(k)].T,
+               **{f"{k_}_roi": v for k_, v in parts_roi.items()})
+    for k_, v in out.items():
         a = np.full(Yall.shape, np.nan, np.float32)
         a[:, valid] = v
-        out[k] = a.T
+        out[k_] = a.T
     r2 = np.full(Yall.shape[1], np.nan)
-    r2[valid] = 1 - ((Y - preds[best]) ** 2).sum(0) / ((Y - Y.mean(0)) ** 2).sum(0)
-    return dict(out, alpha=float(al), r2w=float(r2w[best]), r2=r2)
+    r2[valid] = _r2(Y, preds[best])
+    return dict(out, alpha=float(ALPHAS[best]), r2w=float(r2w[best]), r2=r2,
+                alpha_roi=_fill(valid, ALPHAS[best_roi]))
+
+
+def _fill(valid, v):
+    a = np.full(len(valid), np.nan)
+    a[valid] = v
+    return a
+
+
+def unique_variance(s, variables, rng):
+    """Unique explained variance (Delta R2) per ROI of each variable (M5; Methods, "reduced
+    models where the variable of interest (+ time-lags) was randomly permuted along the time
+    axis"). The variable's onset vector is permuted in time before lagging, as the code does
+    (claims file, M5), and the reduced model is fit as the full one, with its own alpha.
+    """
+    Yall, valid = _targets(s)
+    Y = Yall[:, valid]
+
+    def r2_of(X):
+        preds, _ = _cv_fit(X, Y)
+        sst = ((Y - Y.mean(0)) ** 2).sum()
+        best = int(np.argmax([1 - ((Y - p) ** 2).sum() / sst for p in preds]))
+        return _r2(Y, preds[best])
+
+    full = r2_of(design(s)[0])
+    out = {}
+    for v in variables:
+        out[v] = _fill(valid, full - r2_of(design(s, permute=v, rng=rng)[0]))
+    return out
 
 
 # ---------------------------------------------------------------- matched grasps
@@ -455,17 +545,19 @@ def matched_mask(gt, windows, znorm=True):
     return keep, dist
 
 
-def prediction_tables(sessions):
+def prediction_tables(sessions, drop_excluded=False):
     """Fit M5 per session and return, per prediction, the grasp table of predicted responses
     (rows as in `grasp_table`), and a table of the alpha and cross-validated R2 per session.
     The full predictions are not kept, to save memory."""
-    tabs, fits = {k: [] for k in PREDICTIONS}, []
+    names = PREDICTIONS + [f"{k}_roi" for k in PREDICTIONS]
+    tabs, fits = {k: [] for k in names}, []
     for sid, s in enumerate(sessions):
-        r = ridge_cv(s)
-        for k in PREDICTIONS:
+        r = ridge_cv(s, drop_excluded=drop_excluded)
+        for k in names:
             t = grasp_table([dict(s, pred=r[k])], "pred")
             t["sid"] = sid
             tabs[k].append(t)
         fits.append(dict(sid=sid, mouse=s["mouse"], group=s["group"], phase=s["phase"],
-                         alpha=r["alpha"], r2w=r["r2w"], **dict(zip(s["rois"], r["r2"]))))
+                         alpha=r["alpha"], r2w=r["r2w"], alpha_roi_median=np.nanmedian(r["alpha_roi"]),
+                         **dict(zip(s["rois"], r["r2"]))))
     return {k: pd.concat(v, ignore_index=True) for k, v in tabs.items()}, pd.DataFrame(fits)

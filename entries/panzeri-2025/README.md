@@ -26,6 +26,7 @@ pixel-wise imaging are not in it.
 | Ipsilesional M1 only transiently correlated (Figure S2A, B) | Reproduced |
 | Increase holds for matched grasps (Figure S3) | Reproduced |
 | Pre-stroke model contributions (Figure 3B) | Reproduced |
+| Unique explained variance localized (Figure 3D) | Not reproduced, on ROI traces |
 | Full model reproduces the increase (Figure S4) | Reproduced |
 | Task-limb prediction lower in ipsilesional M1 (Figure 4A) | Reproduced |
 | Task-limb prediction unchanged in contralesional M1 (Figure 4A) | Reproduced |
@@ -35,14 +36,16 @@ pixel-wise imaging are not in it.
 | Task-limb prediction correlates weakly (Figure 4D) | Partially reproduced |
 | Task-variable prediction correlates weakly (Figure 4F) | Reproduced |
 | Lesion volume claims (Figures 1D, S1E-F, S2C; three claims) | Blocked: data missing |
-| Unique explained variance maps (Figure 3D) | Blocked: data missing |
 | Axonal tracing (Figures 5, 6, S5; 15 claims) | Blocked: data missing |
 
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the
 reasoning and the differences from the paper's method.
 
 The ridge model is fit to the dataset's 28 ROI traces in place of the 100 SVD components the paper
-uses, which the dataset does not hold. The mixed models are fit with statsmodels in place of lme4
+uses, which the dataset does not hold, so the unique explained variance of Figure 3D is per ROI
+trace, and its auditory cue part cannot be tested. Figure 4 is also run with a penalty chosen per
+ROI, with all grasps and without the "excluded" task-limb epochs; the fig4c outcome depends on
+the penalty choice. The mixed models are fit with statsmodels in place of lme4
 and emmeans. The attempt record, with the reasons and the differences from the paper's method, is
 [`attempts/panzeri-2025-01.yaml`](../../attempts/panzeri-2025-01.yaml).
 
@@ -52,7 +55,7 @@ ranges of the dF/F and the features, duplicated recordings (none), and the clock
 the features, the movement epochs and the trial table (the recordings end together, reward
 follows the rewarded grasp by 0.1 to 1 s, and the cortical response is locked to the grasp onsets).
 
-- `reproduce_panzeri_2025.ipynb`: the analysis. It takes about 21 minutes, 12 of them streaming
-  the files and 7 fitting the ridge models.
+- `reproduce_panzeri_2025.ipynb`: the analysis. It takes about 35 minutes, 12 of them streaming
+  the files, 5 fitting the ridge models and 12 the reduced models of the unique variance.
 - `stroke.py`: loading the files, the session and grasp measures, the mixed models, the ridge model
   and the matched-grasp selection. Other notebooks on this dandiset can import it.
