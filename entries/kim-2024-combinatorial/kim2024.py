@@ -130,13 +130,17 @@ def session_metadata(h):
 
 
 def outcome_counts(h):
-    """Number of trials flagged in each outcome column of one file."""
+    """Number of trials flagged in each outcome column of one file, and the metadata the notebook
+    compares across versions."""
     t = h[TRIALS]
     r = {c: int(t[c][:].sum()) for c in OUTCOME_COLUMNS}
     r["n_trials"] = t["id"].shape[0]
     r["location"] = h[IMAGING_PLANE + "/location"][()].decode()
     r["excitation_nm"] = float(h[IMAGING_PLANE + "/excitation_lambda"][()])
     r["voxel_mask_index_dtype"] = str(h[PLANESEG + "/voxel_mask_index"].dtype)
+    r["stimulus"] = " ".join(x.decode() for x in h["general/stimulus"][:])
+    r["experiment_description"] = h["general/experiment_description"][()].decode()
+    r["trial_columns"] = " ".join(sorted(k for k in t.keys() if k != "id"))
     return r
 
 

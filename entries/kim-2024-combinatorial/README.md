@@ -27,7 +27,7 @@ within-trial clock on the newest version, and compares the mean images of sessio
 each FOV label is one field of view; its finding cells show each problem in the data. The attempt record is
 [`attempts/kim-2024-combinatorial-02.yaml`](../../attempts/kim-2024-combinatorial-02.yaml).
 
-- `reproduce_kim_2024.ipynb`: the analysis. It takes about 55 minutes, most of it opening the 233
+- `reproduce_kim_2024.ipynb`: the analysis. It takes about 45 minutes, most of it opening the 233
   files of the cited version and of three later versions over the network, and training the RNNs.
 - `kim2024.py`: listing and streaming the dandiset's files, and reading their metadata, trial
   tables and mean images. Other notebooks on this dandiset can import it.
