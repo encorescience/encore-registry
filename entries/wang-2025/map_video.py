@@ -37,11 +37,17 @@ Where each parameter comes from:
   edfig10-subtraction-consistent). Features standardized within each training fold (standard
   choice).
 - Time bins for the delay-epoch decoding: every 30th frame (100 ms) from -1.05 to -0.15 s, ten
-  bins. A deviation for run time: the paper decodes at every 3.4 ms bin. The same 100 ms spacing
-  is used for the pre-sample check (-2.75 to -2.05 s; sample onset is at -1.85 s in the code's
-  epochs, claims file opening comment) and the response epoch (0.15 to 1.35 s).
-- Marker coordinates: x and y of a marker (readings (a), (b)), or y alone (reading (c)). The
-  Methods count one value per marker ("15-dimensional ... (3 markers times the 5 time points)",
+  bins. A deviation for run time: the paper decodes at every 3.4 ms bin. A variant decodes every
+  10th frame (33 ms, 28 bins, FINE_DELAY_BINS) on trial set D under the claim's seed, readings (a)
+  and (b), to show how
+  much the spacing moves the score. The 100 ms spacing is also used for the pre-sample check
+  (-2.75 to -2.05 s; sample onset is at -1.85 s in the code's epochs, claims file opening comment)
+  and the response epoch (0.15 to 1.15 s, the code's trimmed epoch 0.15 to 1.2 s; second half
+  0.75 to 1.15 s).
+- Marker coordinates: x and y of a marker, the marker position of the claims file's readings (a),
+  five frames, and (b), the single frame (fig6e-marker-clustering: "Decoder readings as
+  fig6a-choice-from-video, applied to the marker positions"). y alone (c) is a variant outside
+  the claims file's readings, shown because the Methods count one value per marker ("15-dimensional ... (3 markers times the 5 time points)",
   Prediction of neural activity using embedding or markers) and Fig. 7b uses "jaw height"; the
   deposit's example marker trace for Fig. 7b (fig6_example_marker.pickle, "jaw height") follows
   the dataset's y column (checked in the notebook).
@@ -373,11 +379,17 @@ def calinski_null(F: np.ndarray, labels: np.ndarray, rng: np.random.Generator, n
 DELAY_BINS = np.round(np.arange(DELAY_TRIM[0], DELAY_TRIM[1] + 1e-9, 0.1), 3)
 PRESAMPLE_BINS = np.round(np.arange(-2.75, -2.05 + 1e-9, 0.1), 3)
 RESPONSE_BINS = np.round(np.arange(0.15, 1.35 + 1e-9, 0.1), 3)
-ALL_BINS = np.concatenate([PRESAMPLE_BINS, DELAY_BINS, RESPONSE_BINS])
+# every 10th frame across the trimmed delay epoch, for the bin-spacing variant (appended last, so
+# the window read around each go cue, and the outlier cleaning in it, are the same as without it)
+FINE_DELAY_BINS = np.round(DELAY_TRIM[0] + np.arange(28) * 10 / FRAME_RATE, 4)
+ALL_BINS = np.concatenate([PRESAMPLE_BINS, DELAY_BINS, RESPONSE_BINS, FINE_DELAY_BINS])
 # delay-epoch readings run, (trial set, marker features): number of seeds. All five seeds for the
-# readings that can decide the outcome; the claim's seed alone for the two variants (b) and (c) on
-# set S, for run time (the whole pass is about 35 min on four processes).
-READINGS = {("S", "a"): 5, ("S", "b"): 1, ("S", "c"): 1, ("D", "a"): 5, ("D", "c"): 5}
+# claims file's two readings (a) and (b) on the adopted trial set D, which decide the outcome; the
+# claim's seed alone for the variants (set S, and (c) outside the claims file's readings), for run
+# time (the whole pass is about 30 min on four processes).
+READINGS = {("S", "a"): 1, ("S", "b"): 1, ("S", "c"): 1, ("D", "a"): 5, ("D", "b"): 5, ("D", "c"): 1}
+# readings decoded at FINE_DELAY_BINS, set D, the claim's seed: the two the claims file names
+FINE_READINGS = ("a", "b")
 
 
 def tongue_clock(f: h5py.File, go: np.ndarray) -> dict:
@@ -432,10 +444,10 @@ def session_marker_aucs(asset: dict, meta: dict, seeds: list[int], seed_response
     _features), each under the first n of `seeds` (the seed of the 20 outer folds and the inner
     folds). Pre-sample
     bins (chance check): reading (a), set D only (in set S the trials with 0.3 or 1.8 s delays have
-    their sample epoch elsewhere), the first seed. Response epoch: reading (a),
-    `seed_response`, set D, whole (0.15 to 1.15 s) and second half (0.75 to 1.35 s). Each session value
-    is the mean over the bins of the per-bin AUC, kept as (pooled out-of-fold AUC, mean of the
-    per-fold AUCs)."""
+    their sample epoch elsewhere), the first seed. Delay epoch at FINE_DELAY_BINS: FINE_READINGS,
+    set D, the first seed. Response epoch: reading (a), `seed_response`, set D, whole
+    (0.15 to 1.15 s) and second half (0.75 to 1.15 s). Each session value is the mean over the bins
+    of the per-bin AUC, kept as (pooled out-of-fold AUC, mean of the per-fold AUCs)."""
     import warnings
 
     warnings.filterwarnings("ignore")
@@ -451,13 +463,13 @@ def session_marker_aucs(asset: dict, meta: dict, seeds: list[int], seed_response
     f.close()
     out["nan_frac"] = {nm: float(np.isnan(W[nm]).mean()) for nm in W}
     ins = np.array(tr["trial_instruction"])
-    nP, nD = len(PRESAMPLE_BINS), len(DELAY_BINS)
+    nP, nD, nR = len(PRESAMPLE_BINS), len(DELAY_BINS), len(RESPONSE_BINS)
     b_pre = list(range(nP))
     b_delay = list(range(nP, nP + nD))
-    b_resp = list(range(nP + nD, len(ALL_BINS)))
-    b_resp_whole = [b for b in b_resp if ALL_BINS[b] <= 1.15 + 1e-9]
+    b_resp = [b for b in range(nP + nD, nP + nD + nR) if ALL_BINS[b] <= 1.15 + 1e-9]
     b_resp_half = [b for b in b_resp if ALL_BINS[b] >= 0.75 - 1e-9]
-    res, pre, resp = {}, {}, {}
+    b_fine = list(range(nP + nD + nR, len(ALL_BINS)))
+    res, pre, resp, fine = {}, {}, {}, {}
     for sname, mask in sets.items():
         sel = mask[union]
         y = (ins[mask] == "right").astype(int)
@@ -467,13 +479,14 @@ def session_marker_aucs(asset: dict, meta: dict, seeds: list[int], seed_response
             for (sn, reading), n_seeds in READINGS.items():
                 if sn == sname:
                     res[(sname, nm, reading)] = [_session_auc(w, y, b_delay, reading, s) for s in seeds[:n_seeds]]
-            if sname == "D":
-                pre[(sname, nm)] = _session_auc(w, y, b_pre, "a", seeds[0])
             if sname != "D":
                 continue
-            per = [decode_auc(w[:, b].reshape(len(w), -1), y, seed=seed_response % (2**32)) for b in b_resp]
-            per = dict(zip(b_resp, per))
-            resp[(sname, nm, "whole")] = np.mean([per[b] for b in b_resp_whole], axis=0).tolist()
-            resp[(sname, nm, "half")] = np.mean([per[b] for b in b_resp_half], axis=0).tolist()
-    out["auc"], out["presample"], out["response"] = res, pre, resp
+            pre[(sname, nm)] = _session_auc(w, y, b_pre, "a", seeds[0])
+            for reading in FINE_READINGS:
+                fine[(sname, nm, reading)] = _session_auc(w, y, b_fine, reading, seeds[0])
+            for reading in ("a",):
+                per = {b: _session_auc(w, y, [b], reading, seed_response) for b in b_resp}
+                resp[(sname, nm, reading, "whole")] = np.mean([per[b] for b in b_resp], axis=0).tolist()
+                resp[(sname, nm, reading, "half")] = np.mean([per[b] for b in b_resp_half], axis=0).tolist()
+    out["auc"], out["presample"], out["response"], out["fine"] = res, pre, resp, fine
     return out
