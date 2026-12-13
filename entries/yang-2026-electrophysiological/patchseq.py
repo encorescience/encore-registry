@@ -16,8 +16,11 @@ Where each parameter comes from:
   fig1c-cells-per-protocol. The suprathreshold family is run two ways: X4PS_SupraThresh alone
   (reading "supra", which holds no cell of the older files), or X4PS_SupraThresh with the older
   files' coarse long-step family C1LSCOARSE and its MICRO variant (reading "supra+coarse", the
-  family of the older protocol that steps past rheobase in large increments, as X4PS does; added
-  after the first verification). Ramp is X7Ramp and the older C1RP25PR1S; brief pulse is
+  family of the older protocol named for coarse steps; added after the first verification), or
+  X4PS_SupraThresh with the older files' fine long-step family C1LSFINEST and its MICRO variant
+  (reading "supra+finest", the long-step family most of the older files hold; added after the
+  second verification). The notebook prints the command range and spiking share of each family.
+  Ramp is X7Ramp and the older C1RP25PR1S; brief pulse is
   X5SP_Search_DA_0 (Methods 1).
   Recording mode: only CurrentClampSeries are read (Methods 1 and 2, "current-clamp recording
   mode").
@@ -70,7 +73,9 @@ LONG_C1 = ("subthreshold_171", "C1LSCOARSE", "C1LSFINEST")
 LONG_ALL = LONG_X + LONG_C1
 LONG_SUPRA = ("X4PS_SupraThresh",)
 LONG_SUPRA_COARSE = ("X4PS_SupraThresh", "C1LSCOARSE")  # C1LSCOARSE also matches C1LSCOARSEMICRO
-LONG_SETS = {"all": LONG_ALL, "supra": LONG_SUPRA, "supra+coarse": LONG_SUPRA_COARSE}
+LONG_SUPRA_FINEST = ("X4PS_SupraThresh", "C1LSFINEST")  # C1LSFINEST also matches C1LSFINESTMICRO
+LONG_SETS = {"all": LONG_ALL, "supra": LONG_SUPRA, "supra+coarse": LONG_SUPRA_COARSE,
+             "supra+finest": LONG_SUPRA_FINEST}
 VMIN, VMAX = -150.0, 100.0  # bounds on the voltage of the read window, mV (an assumption)
 RAMP = ("X7Ramp", "C1RP25PR1S")
 BRIEF = ("X5SP_Search_DA_0",)

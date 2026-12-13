@@ -16,7 +16,7 @@ resampling and label-shuffle nulls.
 | Long-pulse continuum with biased lines (Figure 2B) | Reproduced |
 | Pvalb centroid farthest from Vip and Sncg (Figure 2C) | Reproduced |
 | Long-pulse PC1 and PC2 loadings (Figure 2D) | Not reproduced |
-| Pvalb high, Vip low on long-pulse PC2 (Figure 2E) | Partially reproduced, resting on assumptions |
+| Pvalb high, Vip low on long-pulse PC2 (Figure 2E) | Partially reproduced, resting on an assumption |
 | Ramp variance explained (Figure 3A) | Partially reproduced |
 | Ramp continuum with biased lines (Figure 3B) | Reproduced |
 | Ramp PC1 and PC2 loadings (Figure 3D) | Partially reproduced, resting on an assumption |
@@ -27,7 +27,7 @@ resampling and label-shuffle nulls.
 | Response PC1 against base PC2 (Figure 4E) | Reproduced |
 | Vip and Cck highest gain, Pvalb not (Figure 4F) | Reproduced |
 | Cck and Sncg toward the high-gain end (Discussion) | Reproduced |
-| Long PC2 against ramp PC1 centroids (Figure 5A) | Reproduced, resting on assumptions |
+| Long PC2 against ramp PC1 centroids (Figure 5A) | Reproduced, resting on an assumption |
 | Long against ramp distance alignment (Figure 5B) | Reproduced, resting on an assumption |
 | Balanced correlations positive, with the paper's medians (Figure 5C) | Partially reproduced |
 | True alignments above the label-shuffle null (Figures 5D to 5F) | Reproduced, resting on an assumption |
@@ -41,7 +41,10 @@ line inclusion and the resampling settings). The notebook runs every reading the
 and prints each result; the attempt record says which choices were assumed. The main assumption is
 that the long-pulse sweeps are all long square-step families of both protocol versions: only that
 reading gives the paper's long-pulse driver lines, while the long-pulse variance of Figure 2A is
-matched only with the X4PS_SupraThresh sweeps alone, shown as a variant.
+matched only with the X4PS_SupraThresh sweeps alone, shown as a variant. X4PS_SupraThresh with the
+older protocol's C1LSFINEST is shown as a variant too; it gives the paper's lines, but
+no claim that fails under the main reading matches under it. The main long-pulse geometry pools the cells of the two protocol versions, and its PC2
+is offset between them; the notebook shows the geometry of each version alone.
 
 Checks made on the data: the stimulus descriptions and recording types in every file, the units
 (mV and pA from the series' conversion factors), sampling rates, command amplitudes, ramp slopes and
@@ -59,7 +62,7 @@ mention; and 23 sweeps in 16 files hold voltages outside -150 to +100 mV (down t
 nothing marking them. Both files of the duplicated recording are left out of the analysis. The attempt record is
 [`attempts/yang-2026-electrophysiological-02.yaml`](../../attempts/yang-2026-electrophysiological-02.yaml).
 
-- `reproduce_yang_2026.ipynb`: the analysis. It takes about 18 minutes, 13 of them streaming the
-  files with 32 processes.
+- `reproduce_yang_2026.ipynb`: the analysis. It takes about 18 minutes, of which streaming the
+  files with 32 processes takes 11 to 13 (cell 2 prints the time).
 - `patchseq.py`: streaming, sweep features, quality control, cell-level features, PCA, centroids,
   permutation tests and balanced resampling. Its docstring says where each parameter comes from.
