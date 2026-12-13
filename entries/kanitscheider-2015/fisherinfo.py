@@ -24,14 +24,24 @@ Where each parameter comes from:
   rest, split separately per stimulus; training-set mean removed from all sets; regression
   target +-dtheta/2; step size 1/(10 * largest eigenvalue of the training second moment); at most
   10,000 iterations; stop when -grad_TR . grad_TE is no longer negative; information on each set
-  with the code's correction, I = b^2 / (v (n-2)/(n-4)) - 2/(0.5 n dtheta^2). The Methods say
-  "We initialize the weights randomly"; the code starts from zero. ``w0_scale`` = 0 follows the
-  code; a positive value draws the start from N(0, (w0_scale * |w_ls| / sqrt(N))^2), with w_ls
-  the least-squares weights of the training set (an assumption, used only as a variant).
+  with the code's correction, I = b^2 / (v (n-2)/(n-4)) - 2/(0.5 n dtheta^2). The start: the
+  Methods say "We initialize the weights randomly" (section 2, after Eq 7); EarlyStopping.m starts
+  from zero (``w=zeros(nn,1)``). Where the Methods and the code disagree the Methods are followed
+  (protocol, reader step 2), so the main runs start from random weights, w0 ~ N(0, s^2 I) with s^2
+  tr(COVTR) = (w0_scale dtheta/2)^2, i.e. the start's output has an SD of w0_scale times the
+  regression target dtheta/2 on the training set. The scale is not given anywhere; ``W0_SCALE`` =
+  0.1, a small start, is an assumption: early stopping regularizes only when the weights start
+  small (it then acts like a penalty on the weights' size), which is why small random starts are
+  the standard practice, and the deposited code's zero start is the limit of a small one. The
+  code's zero start (``w0_scale`` = 0) and a large start (1, the start's output as large as the
+  target) are run as variants. The draws of the start come from their own generator, so the
+  variants share their splits.
   ``n_splits`` = 20 is the code's NR ("cross-validation splits"); results are the mean over
   splits, as the code's AVG = 1.
 - ``early_stopping_shufdiag``: as EarlyStoppingShufDiag.m: every set shuffled across trials per
   neuron, validation on shuffled (I_shuffle) and on the original validation trials (I_diag).
+  Its information on the original (unshuffled) training trials, ``diag_tr``, is the I_diag
+  decoder's training value used in the s5 test (ii); the code does not compute it.
 - ``fi_to_pc``: FI2Pcorrect.m, PC = Phi(0.5 dtheta / sd) with sd = 1/sqrt(I), so PC =
   Phi(dtheta sqrt(I) / 2) with dtheta in radians (reading (a) of the claims file).
 - ``mse``: as the code's figures, (mean - truth)^2 + var over experiments (var with n - 1).
@@ -227,7 +237,7 @@ def _early_stopping(D1, D2, ds, rng, n_splits=20, w0_scale=0.0, shuffle=False, r
     """
     B, T, N = D1.shape
     S = B * n_splits
-    sets = {k: [] for k in ("TR1", "TE1", "VAL1", "TR2", "TE2", "VAL2", "E1", "E2")}
+    sets = {k: [] for k in ("TR1", "TE1", "VAL1", "TR2", "TE2", "VAL2", "E1", "E2", "O1", "O2")}
     for b in range(B):
         for _ in range(n_splits):
             for X, s in ((D1[b], "1"), (D2[b], "2")):
@@ -235,6 +245,7 @@ def _early_stopping(D1, D2, ds, rng, n_splits=20, w0_scale=0.0, shuffle=False, r
                 A = {"TR": X[tr], "TE": X[te], "VAL": X[va]}
                 if shuffle:
                     sets["E" + s].append(A["VAL"])
+                    sets["O" + s].append(A["TR"])
                     for key in A:
                         Y = A[key]
                         idx = np.argsort(rng.random(Y.shape), axis=0)
@@ -253,8 +264,9 @@ def _early_stopping(D1, D2, ds, rng, n_splits=20, w0_scale=0.0, shuffle=False, r
     M2TE = (np.einsum("bti,btj->bij", arr["TE1"], arr["TE1"]) + np.einsum("bti,btj->bij", arr["TE2"], arr["TE2"])) / (2 * ntr)
     w0 = np.zeros((S, N))
     if w0_scale > 0:
-        wls = np.linalg.solve(COVTR + 1e-12 * np.eye(N), mupTR[..., None])[..., 0]
-        sc = w0_scale * np.linalg.norm(wls, axis=1, keepdims=True) / np.sqrt(N)
+        # w0 ~ N(0, s^2 I) with s^2 tr(COVTR) = (w0_scale ds/2)^2: the start's output SD on the training
+        # set is w0_scale times the regression target ds/2
+        sc = w0_scale * (ds / 2) / np.sqrt(np.trace(COVTR, axis1=1, axis2=2))[:, None]
         w0 = (rng_init or rng).standard_normal((S, N)) * sc
     w, iters = _gd(COVTR, mupTR, M2TE, mupTE, w0)
     out = {
@@ -264,6 +276,7 @@ def _early_stopping(D1, D2, ds, rng, n_splits=20, w0_scale=0.0, shuffle=False, r
     }
     if shuffle:
         out["diag"] = _fi_on(arr["E1"], arr["E2"], w, ds)
+        out["diag_tr"] = _fi_on(arr["O1"], arr["O2"], w, ds)
     return {k: v.reshape(B, n_splits) for k, v in out.items()}
 
 
@@ -293,6 +306,7 @@ def subsample_pairs(n_total, T, n_sub, rng):
 
 # ---------------------------------------------------------------- whole runs, one per seed
 
+W0_SCALE = 0.1  # the decoder's random start (Methods section 2), assumption: see the module docstring
 V1_GRID = [50, 75, 100, 150, 300, 600, 900]  # main_CompareEstimators_V1Data.m, NT
 V1_NSUB = 100  # NP, "subsampling trials"; Fig 6 legend "subsampled 100 times"
 V1_CONDITIONS = {  # (orientation index A, orientation index B, noise); Fig 6 panel
@@ -306,32 +320,36 @@ MODEL_NEXP = 200  # NP, "for each T we ran 200 experiments" (Methods section 8)
 MODEL_DS = 7 * np.pi / 180  # ORI = [-7 0]*pi/180
 
 
-def _estimate(D1, D2, ds, rng, rng_diag, decoders=True):
+def _estimate(D1, D2, ds, rng, rng_diag, decoders=True, w0_scale=W0_SCALE, rng_init=None):
     """All estimators on a batch of experiments (B, T, N)."""
     bc, var, naive = bc_fisher(D1, D2, ds)
     shuf, _ = bc_shuffle(D1, D2, ds)
     diag = np.array([bc_diag(a, b, ds, rng_diag) for a, b in zip(D1, D2)])
     out = {"bc": bc, "bc_var": var, "naive": naive, "bc_shuf": shuf, "bc_diag": diag}
     if decoders:
-        es = early_stopping(D1, D2, ds, rng)
-        sd = early_stopping(D1, D2, ds, rng, shuffle=True)
+        es = early_stopping(D1, D2, ds, rng, w0_scale=w0_scale, rng_init=rng_init)
+        sd = early_stopping(D1, D2, ds, rng, shuffle=True, w0_scale=w0_scale, rng_init=rng_init)
         out.update({
             "dec_val_splits": es["val"], "dec_tr_splits": es["tr"], "dec_iters": es["iters"],
             "dec_val": es["val"].mean(1), "dec_tr": es["tr"].mean(1),
             "shuf_val": sd["val"].mean(1), "shuf_tr": sd["tr"].mean(1), "diag_val": sd["diag"].mean(1),
+            "diag_tr": sd["diag_tr"].mean(1),
             "sd_iters": sd["iters"],
         })
     return out
 
 
-def run_v1(seed, conditions=None, grid=V1_GRID, nsub=V1_NSUB, decoders=True):
+def run_v1(seed, conditions=None, grid=V1_GRID, nsub=V1_NSUB, decoders=True, w0_scale=W0_SCALE):
     """Fig 6 / S4 / S5 analysis for one seed: res[cond][T][estimator] = array (nsub,).
 
     One generator draws the subsamples and the decoder splits; a second (seed + 1) draws the
-    circular shifts of bc_diag (protocol, "a second generator ... adds 1")."""
+    circular shifts of bc_diag (protocol, "a second generator ... adds 1"); a third (seed + 2) draws
+    the decoder's random starts, so that runs with different ``w0_scale`` share their subsamples
+    and splits."""
     counts, ori = load_v1()
     rng = np.random.default_rng(seed)
     rng_diag = np.random.default_rng(seed + 1)
+    rng_init = np.random.default_rng(seed + 2)
     res = {}
     for name, (a, b, s) in (conditions or V1_CONDITIONS).items():
         ds = ori[b] - ori[a]
@@ -339,20 +357,22 @@ def run_v1(seed, conditions=None, grid=V1_GRID, nsub=V1_NSUB, decoders=True):
         res[name] = {}
         for T in grid:
             idx = subsample_pairs(X1.shape[0], T, nsub, rng)
-            res[name][T] = _estimate(X1[idx], X2[idx], ds, rng, rng_diag, decoders)
+            res[name][T] = _estimate(X1[idx], X2[idx], ds, rng, rng_diag, decoders, w0_scale, rng_init)
     return res
 
 
-def run_model(seed, grid=MODEL_GRID, nexp=MODEL_NEXP, decoders=True):
-    """Figs 1, 2A, 4, 5 analysis for one seed: res[T][estimator] = array (nexp,)."""
+def run_model(seed, grid=MODEL_GRID, nexp=MODEL_NEXP, decoders=True, w0_scale=W0_SCALE):
+    """Figs 1, 2A, 4, 5 analysis for one seed: res[T][estimator] = array (nexp,). Generators as
+    in ``run_v1``."""
     resp, _ = load_model()
     rng = np.random.default_rng(seed)
     rng_diag = np.random.default_rng(seed + 1)
+    rng_init = np.random.default_rng(seed + 2)
     res = {}
     for T in grid:
         idx = subsample_pairs(resp.shape[1], T, nexp, rng)
         res[T] = _estimate(resp[0][idx].astype(float), resp[1][idx].astype(float), MODEL_DS, rng,
-                           rng_diag, decoders)
+                           rng_diag, decoders, w0_scale, rng_init)
     return res
 
 
@@ -445,12 +465,13 @@ def vb_logreg(D1, D2, ds, rng, frac_tr=2 / 3, n_splits=20):
     return np.mean(va_), np.mean(tr_)
 
 
-def run_s7(seed, T, nexp=MODEL_NEXP):
+def run_s7(seed, T, nexp=MODEL_NEXP, w0_scale=W0_SCALE):
     """S7 Fig for one T: BC, early stopping, variational Bayes and ridge LOOCV on the same nexp
     experiments, each timed per experiment (wall clock, one experiment at a time). The generator
     is numpy's default_rng([seed, T]), so that the grid points can run in parallel."""
     resp, _ = load_model()
     rng = np.random.default_rng([seed, T])
+    rng_init = np.random.default_rng([seed + 2, T])
     idx = subsample_pairs(resp.shape[1], T, nexp, rng)
     out = {k: np.empty(nexp) for k in ["bc", "es_val", "es_tr", "vb_val", "vb_tr", "rd_val", "rd_tr",
                                        "t_bc", "t_es", "t_vb", "t_rd"]}
@@ -458,7 +479,7 @@ def run_s7(seed, T, nexp=MODEL_NEXP):
     for e in range(nexp):
         D1, D2 = resp[0][idx[e]].astype(float), resp[1][idx[e]].astype(float)
         t = time.perf_counter(); out["bc"][e] = bc_fisher(D1, D2, ds)[0]; out["t_bc"][e] = time.perf_counter() - t
-        t = time.perf_counter(); r = early_stopping(D1[None], D2[None], ds, rng); out["t_es"][e] = time.perf_counter() - t
+        t = time.perf_counter(); r = early_stopping(D1[None], D2[None], ds, rng, w0_scale=w0_scale, rng_init=rng_init); out["t_es"][e] = time.perf_counter() - t
         out["es_val"][e], out["es_tr"][e] = r["val"].mean(), r["tr"].mean()
         t = time.perf_counter(); out["vb_val"][e], out["vb_tr"][e] = vb_logreg(D1, D2, ds, rng); out["t_vb"][e] = time.perf_counter() - t
         t = time.perf_counter(); out["rd_val"][e], out["rd_tr"][e] = ridge_loocv(D1, D2, ds); out["t_rd"][e] = time.perf_counter() - t
