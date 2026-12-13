@@ -1,0 +1,452 @@
+schema_version: 3
+id: scholl-2013-01
+datasets:
+- archive: crcns
+  id: lgn-1
+  version: unversioned
+  doi: 10.6080/K05Q4T1N
+  relation: primary
+paper: doi:10.1523/jneurosci.0404-13.2013
+date: '2026-12-13'
+entry: scholl-2013
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-5
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/49064316464
+outcomes:
+- claim: lgn-osi-population
+  outcome: reproduced
+  notebook: reproduce_scholl_2013.ipynb
+  output: claim:lgn-osi-population
+  measured:
+  - 0.185
+  - 0.134
+  - 0.156
+  - 52
+  notes: Reading (a), the 52 neurons with muscimol flag 0, S=blank, N=clip, gives mean OSI 0.185, SD 0.134
+    and median 0.156, all within tolerance; reading (b), all 72 neurons, gives 0.189, 0.142 and 0.153,
+    and S=pre, N=clip on the 71 neurons with a defined OSI gives 0.187, 0.134 and 0.153. The readings
+    with negative responses kept fail on mean or SD because neuron 11 has OSI -3.402 there (its blank
+    rate is above its responses). With the claims file's ANOVA applied the result is the same (35 control
+    neurons 0.183, 0.145, 0.157; all 53 passing 0.193, 0.152, 0.157), so the outcome does not rest on
+    the selection. The count is not met; the flag gives 52 control neurons, not 53 (35 with the ANOVA).
+    With the ANOVA applied 53 neurons pass in all, but 18 of them carry the muscimol flag. The criterion
+    judges mean, SD and median; the count is reported.
+  deviations:
+  - F1 is the amplitude of the modulation at the temporal frequency (twice the modulus of the normalised
+    Fourier coefficient), taken from the Methods' naming of F0 + F1 as the peak response and of F1 as
+    the modulation amplitude (Materials and Methods, Analysis).
+  - The analysis window starts after the first cycle and ends at the last full cycle in the stimulus (Methods,
+    "after removing the first cycle"); with 1 s stimuli at 2 Hz one cycle is left. The blank condition's
+    rate is taken over the same window (claims file, reading S a).
+  - 52 control neurons where the paper has 53; the muscimol flag marks 20 neurons, not 19.
+- claim: lgn-sine-square-same
+  outcome: blocked
+  blocked_by: metadata_insufficient
+  notes: No stimulus field names the grating waveform; the nine fields are contrast, spatial and temporal
+    frequency, duration, pre, post, scanrate, ori and muscimol. The only field that splits the neurons
+    into two groups apart from duration and frequency, contrast, gives 61 and 11 neurons, not 48 and 24,
+    so the paper's groups cannot be recovered.
+- claim: lgn-sine-square-paired
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Every file holds one set of 12 directions for one neuron, and no two files share spike trains,
+    so the second recording of the 11 neurons measured with both waveforms is not in the data set; no
+    waveform label tells which recording is there either.
+- claim: lgn-tuned-fraction
+  outcome: reproduced
+  assumed: true
+  notebook: reproduce_scholl_2013.ipynb
+  output: claim:lgn-tuned-fraction
+  measured:
+  - 0.403
+  - 29
+  notes: With all 72 neurons, 29 (0.403, S=blank, N=keep, the first reading) or 30 (0.417, S=blank, N=clip
+    and S=pre, N=keep) have OSI above 0.20; at least 0.20 gives the same counts, as no OSI lies at 0.20
+    (nearest 0.1992 and 0.2023). Fraction and count are within tolerance in all four readings. With the
+    claims file's ANOVA applied, 21 or 22 of 53 neurons are tuned (0.396 to 0.415), the fraction is within
+    tolerance and the count is not, so under that selection the claim is not reproduced; the outcome rests
+    on the assumption that all deposited neurons were analysed. With the control neurons as denominator,
+    21 or 22 of 51 or 52 (0.404 to 0.423). Question for the paper's authors (finding 8) is which response
+    criterion was applied, and whether all 72 deposited neurons passed it.
+  deviations:
+  - Assumed, after author step 1.6, that every deposited neuron is in the paper's analysed set, so the
+    claims file's visual response criterion (reading A, a one-way ANOVA of trial rates over all 13 conditions
+    at p < 0.05) is not applied. That ANOVA rejects 19 of the 72 neurons, while the paper says it measured
+    72 LGN relay cells, that each neuron analysed passed its criterion, gives the mouse LGN median with
+    n = 72 and counts 30 tuned cells as 42% of all mouse geniculate cells. The notebook shows every result
+    with the ANOVA applied as well.
+  - F1 is the amplitude of the modulation at the temporal frequency (twice the modulus of the normalised
+    Fourier coefficient), taken from the Methods' naming of F0 + F1 as the peak response and of F1 as
+    the modulation amplitude (Materials and Methods, Analysis).
+  - The analysis window starts after the first cycle and ends at the last full cycle in the stimulus (Methods,
+    "after removing the first cycle"); with 1 s stimuli at 2 Hz one cycle is left. The blank condition's
+    rate is taken over the same window (claims file, reading S a).
+- claim: lgn-horizontal-overrepresentation
+  outcome: reproduced
+  assumed: true
+  notebook: reproduce_scholl_2013.ipynb
+  output: claim:lgn-horizontal-overrepresentation
+  notes: Of the 30 tuned neurons (all neurons, S=blank, N=clip), 10 prefer the bin centred on 0, 8 the
+    bin at 30, 3 at 60, 2 at 90, 2 at 120 and 5 at 150; all six bins are occupied. The bin at 0 holds
+    the most neurons, without ties, in every reading and with the ANOVA applied. Under convention (a),
+    the ori value names the bar orientation, that bin is horizontal bars and the claim holds. Under (b),
+    ori is the drift direction and bars are orthogonal, horizontal bars are the bin at 90, which holds
+    1 or 2 neurons, and the claim does not hold; the common preference is then vertical bars drifting
+    horizontally, which is a horizontal axis of motion. The preferences cluster around 8.2 degrees in
+    the stimulus values (Rayleigh test on doubled angles p = 0.003, n = 30). The descriptor and the paper's
+    Figure 2 call the values orientations, which supports (a); that they run 0 to 330 fits a drift direction,
+    which supports (b). The outcome rests on (a). Question for the paper's authors (finding 9) is what
+    the ori value names, and whether the horizontal axis is of the bars or of the motion.
+  deviations:
+  - Assumed convention (a), that the ori value names the bar orientation (the data descriptor's and Figure
+    2's word orientation); the data do not settle it, and under (b) the claim is not reproduced.
+  - The binning and the four-of-six breadth rule are the claims file's, not the paper's.
+  - F1 is the amplitude of the modulation at the temporal frequency (twice the modulus of the normalised
+    Fourier coefficient), taken from the Methods' naming of F0 + F1 as the peak response and of F1 as
+    the modulation amplitude (Materials and Methods, Analysis).
+  - The analysis window starts after the first cycle and ends at the last full cycle in the stimulus (Methods,
+    "after removing the first cycle"); with 1 s stimuli at 2 Hz one cycle is left. The blank condition's
+    rate is taken over the same window (claims file, reading S a).
+- claim: lgn-tuning-width
+  outcome: reproduced
+  notebook: reproduce_scholl_2013.ipynb
+  output: claim:lgn-tuning-width
+  measured:
+  - 37.12
+  - 22.56
+  notes: With all neurons, S=pre, N=clip, a DC term for every neuron and the preferred direction free,
+    the 29 tuned neurons have mean sigma 37.12 and SD 22.56 degrees, both within tolerance. This is 1
+    of the 24 readings; the mean is within tolerance in 14 and the SD in 1. The SD is 14.21 to 24.86 degrees
+    with a DC term for every neuron, 13.99 to 19.03 with it only for high spontaneous rates, and 8.95
+    to 27.76 without one. With the ANOVA applied 2 readings match (S=blank, N=clip, DC for every neuron,
+    preferred direction free, 40.39 and 21.16), so the outcome does not rest on the selection. No fit
+    failed; one reached the sigma bound of 180 degrees. The match depends on one combination of the open
+    choices; the paper calls its fits qualitative.
+  deviations:
+  - Sigma is bounded to 1 to 180 degrees and the amplitudes to non-negative values in the fit, a choice
+    made here; one fit reached the upper bound, in a reading that does not match.
+  - F1 is the amplitude of the modulation at the temporal frequency (twice the modulus of the normalised
+    Fourier coefficient), taken from the Methods' naming of F0 + F1 as the peak response and of F1 as
+    the modulation amplitude (Materials and Methods, Analysis).
+  - The analysis window starts after the first cycle and ends at the last full cycle in the stimulus (Methods,
+    "after removing the first cycle"); with 1 s stimuli at 2 Hz one cycle is left. The blank condition's
+    rate is taken over the same window (claims file, reading S a).
+- claim: lgn-direction-selectivity
+  outcome: partially_reproduced
+  notebook: reproduce_scholl_2013.ipynb
+  output: claim:lgn-direction-selectivity
+  measured:
+  - 0.443
+  - 0.526
+  - 0.448
+  notes: With all neurons, the mean DSI of the 29 or 30 tuned neurons is 0.377 to 0.466 and within tolerance
+    in 4 of 8 readings, but its SD is 0.296 to 0.526, never within 0.225 to 0.275; with negative responses
+    kept some DSI exceed 1 (up to 2.703). The fraction with DSI significantly above 0 is 0.400 to 0.483
+    under (i), 0.433 to 0.552 under (ii) and 0.867 to 1.000 under (iii). Only (iii) comes near 0.83 (S=blank,
+    N=keep, vector-average preference, mean 0.434 and fraction 0.897), and there the SD is 0.510. No reading
+    matches all three values, nor with the ANOVA applied (mean 0.386 to 0.512, SD 0.313 to 0.591). Measured
+    values are the first reading the criterion lists (largest response, (i), S=blank, N=keep). Under the
+    five seeds (claim seed plus 0 to 4000) the fractions are the same except in S=pre, N=keep with the
+    vector-average preference ((ii) 0.433 or 0.467, (iii) 0.833 or 0.867), which does not change the outcome.
+    Direction bias is common among tuned neurons with a mean near the paper's, but the spread is wider
+    and the fraction significant depends on the bootstrap reading.
+  deviations:
+  - F1 is the amplitude of the modulation at the temporal frequency (twice the modulus of the normalised
+    Fourier coefficient), taken from the Methods' naming of F0 + F1 as the peak response and of F1 as
+    the modulation amplitude (Materials and Methods, Analysis).
+  - The analysis window starts after the first cycle and ends at the last full cycle in the stimulus (Methods,
+    "after removing the first cycle"); with 1 s stimuli at 2 Hz one cycle is left. The blank condition's
+    rate is taken over the same window (claims file, reading S a).
+- claim: fig2-example-cells
+  outcome: blocked
+  blocked_by: metadata_insufficient
+  notes: 'No file names its neuron''s figure panel, so the claim is not judged. Matches within tolerance
+    (any reading, all neurons): Figure 2A (OSI 0.26) neurons 1, 5, 12, 13, 14, 27, 31, 42, 47, 48, 50
+    and 64 depending on the reading; 2B (0.02) only neuron 41 in every reading; 2C (0.50 with DSI 0.89)
+    neuron 13 under S=pre only; 2D (0.05) neurons 3, 17, 23, 37 and 38; 2E (0.25) 7 to 9 neurons per reading.'
+- claim: lgn-rf-orientation-match
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The sparse-noise responses of the 18 mapped neurons are not in the data set, which holds drifting
+    gratings only (one blank and 12 directions per file); the descriptor names gratings only and no other
+    deposit was found (see mouse-v1-vm-less-than-lgn).
+- claim: muscimol-lgn-osi
+  outcome: partially_reproduced
+  notebook: reproduce_scholl_2013.ipynb
+  output: claim:muscimol-lgn-osi
+  measured:
+  - 0.2001
+  - 0.166
+  - 0.1413
+  - 20
+  notes: The muscimol flag marks 20 neurons (files 29 to 35 and 55 to 67), not 19. With all neurons their
+    OSI has mean 0.1976 to 0.2114, SD 0.1648 to 0.1751 and median 0.1296 to 0.1466 over the four readings;
+    all three are within tolerance under S=blank, N=keep (0.2001, 0.1660, 0.1413, recorded as measured),
+    S=pre, N=keep and S=pre, N=clip, and under S=blank, N=clip the mean (0.1976) is just below 0.198.
+    The two-sided rank-sum test against the 52 control neurons gives p = 0.82 to 1.00, not significant,
+    as in the paper (p = 0.57). With the ANOVA applied, 18 muscimol neurons remain, the values are within
+    tolerance in every reading and p = 0.39 to 0.69; the count is 18. No file holds a neuron with both
+    flag values, so readings (a) and (b) for such a neuron do not arise. Leaving out any one of the 20
+    moves the mean between 0.177 and 0.208. Everything holds except the count of 19.
+  deviations:
+  - F1 is the amplitude of the modulation at the temporal frequency (twice the modulus of the normalised
+    Fourier coefficient), taken from the Methods' naming of F0 + F1 as the peak response and of F1 as
+    the modulation amplitude (Materials and Methods, Analysis).
+  - The analysis window starts after the first cycle and ends at the last full cycle in the stimulus (Methods,
+    "after removing the first cycle"); with 1 s stimuli at 2 Hz one cycle is left. The blank condition's
+    rate is taken over the same window (claims file, reading S a).
+  - 20 muscimol neurons where the paper has 19.
+- claim: fig3-example-cells
+  outcome: blocked
+  blocked_by: metadata_insufficient
+  notes: No file names its neuron's figure panel, so the claim is not judged. Among the 20 muscimol neurons,
+    Figure 3B (OSI 0.32) matches neurons 57 and 61 (S=blank) or 31, 57 and 58 (S=pre); Figure 3C (OSI
+    0.07) matches no muscimol neuron in any reading.
+- claim: mouse-v1-vm-less-than-lgn
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The data set holds only mouse LGN responses to drifting gratings (72 files, one stimulus table
+    of 1 blank and 12 directions each, no species, area or cell-class field). The mouse V1 whole-cell
+    and extracellular records are not in it. No other public deposit was found; the docs of CRCNS pvc-1
+    to pvc-13, th-1 and v1v2-1 were read (pvc-10 is a later Scholl and Priebe data set of two-photon imaging
+    of disparity), and DANDI has no dandiset naming Priebe or Scholl.
+- claim: mouse-v1-vm-simple-complex-same
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The data set holds only mouse LGN responses to drifting gratings (72 files, one stimulus table
+    of 1 blank and 12 directions each, no species, area or cell-class field). The mouse V1 whole-cell
+    and extracellular records are not in it. No other public deposit was found; the docs of CRCNS pvc-1
+    to pvc-13, th-1 and v1v2-1 were read (pvc-10 is a later Scholl and Priebe data set of two-photon imaging
+    of disparity), and DANDI has no dandiset naming Priebe or Scholl.
+- claim: mouse-lgn-vs-v1-simple-vm-same
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The data set holds only mouse LGN responses to drifting gratings (72 files, one stimulus table
+    of 1 blank and 12 directions each, no species, area or cell-class field). The mouse V1 whole-cell
+    and extracellular records are not in it. No other public deposit was found; the docs of CRCNS pvc-1
+    to pvc-13, th-1 and v1v2-1 were read (pvc-10 is a later Scholl and Priebe data set of two-photon imaging
+    of disparity), and DANDI has no dandiset naming Priebe or Scholl.
+- claim: mouse-v1-spike-osi-higher
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The data set holds only mouse LGN responses to drifting gratings (72 files, one stimulus table
+    of 1 blank and 12 directions each, no species, area or cell-class field). The mouse V1 whole-cell
+    and extracellular records are not in it. No other public deposit was found; the docs of CRCNS pvc-1
+    to pvc-13, th-1 and v1v2-1 were read (pvc-10 is a later Scholl and Priebe data set of two-photon imaging
+    of disparity), and DANDI has no dandiset naming Priebe or Scholl.
+- claim: mouse-v1-spike-simple-complex-same
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The data set holds only mouse LGN responses to drifting gratings (72 files, one stimulus table
+    of 1 blank and 12 directions each, no species, area or cell-class field). The mouse V1 whole-cell
+    and extracellular records are not in it. No other public deposit was found; the docs of CRCNS pvc-1
+    to pvc-13, th-1 and v1v2-1 were read (pvc-10 is a later Scholl and Priebe data set of two-photon imaging
+    of disparity), and DANDI has no dandiset naming Priebe or Scholl.
+- claim: mouse-v1-extracellular-osi
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The data set holds only mouse LGN responses to drifting gratings (72 files, one stimulus table
+    of 1 blank and 12 directions each, no species, area or cell-class field). The mouse V1 whole-cell
+    and extracellular records are not in it. No other public deposit was found; the docs of CRCNS pvc-1
+    to pvc-13, th-1 and v1v2-1 were read (pvc-10 is a later Scholl and Priebe data set of two-photon imaging
+    of disparity), and DANDI has no dandiset naming Priebe or Scholl.
+- claim: mouse-v1-depth
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The data set holds only mouse LGN responses to drifting gratings (72 files, one stimulus table
+    of 1 blank and 12 directions each, no species, area or cell-class field). The mouse V1 whole-cell
+    and extracellular records are not in it. No other public deposit was found; the docs of CRCNS pvc-1
+    to pvc-13, th-1 and v1v2-1 were read (pvc-10 is a later Scholl and Priebe data set of two-photon imaging
+    of disparity), and DANDI has no dandiset naming Priebe or Scholl. Recording depths are not in it either.
+- claim: peak-rate-not-related-to-osi
+  outcome: partially_reproduced
+  assumed: true
+  notebook: reproduce_scholl_2013.ipynb
+  output: claim:peak-rate-not-related-to-osi
+  notes: LGN part only; the V1 values need V1 records, which the data set does not hold. With all 72 neurons
+    the median peak rate is 9.66 spk/s (S=blank, spontaneous rate subtracted) or 11.69 spk/s (not subtracted),
+    below 14.7 +/- 1.47. The bootstrapped PCA slope of OSI on peak rate is within 0 +/- 0.002 in 7 of
+    8 readings (-0.0020 to 0.0018; 0.0028 with S=blank, N=keep, subtracted), and the Spearman correlation
+    is not significant in any (p = 0.10 to 0.53), so OSI is not related to peak rate. With the claims
+    file's ANOVA applied, the 53 neurons have a median peak rate of 14.40 spk/s without subtraction, within
+    tolerance, and slopes of -0.0017 (N=clip), so under that selection the LGN part is reproduced; the
+    outcome rests on the selection assumed (see lgn-tuned-fraction). The slope moves by at most 0.00003
+    over the five seeds. The reverse regression gives slopes with bootstrap SDs of 10^4 to 10^6, as the
+    principal axis of the unscaled variables lies along the rate axis. No measured list is given, as the
+    V1 values were not measured.
+  deviations:
+  - Assumed, after author step 1.6, that every deposited neuron is in the paper's analysed set, so the
+    claims file's visual response criterion (reading A, a one-way ANOVA of trial rates over all 13 conditions
+    at p < 0.05) is not applied. That ANOVA rejects 19 of the 72 neurons, while the paper says it measured
+    72 LGN relay cells, that each neuron analysed passed its criterion, gives the mouse LGN median with
+    n = 72 and counts 30 tuned cells as 42% of all mouse geniculate cells. The notebook shows every result
+    with the ANOVA applied as well.
+  - The V1 half of the claim is not tested.
+  - F1 is the amplitude of the modulation at the temporal frequency (twice the modulus of the normalised
+    Fourier coefficient), taken from the Methods' naming of F0 + F1 as the peak response and of F1 as
+    the modulation amplitude (Materials and Methods, Analysis).
+  - The analysis window starts after the first cycle and ends at the last full cycle in the stimulus (Methods,
+    "after removing the first cycle"); with 1 s stimuli at 2 Hz one cycle is left. The blank condition's
+    rate is taken over the same window (claims file, reading S a).
+- claim: osi-ci-larger-for-selective
+  outcome: reproduced
+  seed_sensitive: true
+  notebook: reproduce_scholl_2013.ipynb
+  output: claim:osi-ci-larger-for-selective
+  notes: LGN part only. With all 72 neurons (71 under S=pre, N=clip) the OSI 95% confidence interval widens
+    with OSI (Spearman rho 0.474 to 0.532), and the PCA slope of CI width on OSI (reading a) is positive
+    in every reading (1.184 to 9.287). It is within 8.7 +/- 6.8 only under S=pre, N=keep (9.287 under
+    the claim's seed), where the bootstrap SD of the slope is 347 because of neurons with extreme OSI;
+    under the claim's seed plus 0, 1000, 2000, 3000 and 4000 this slope is 9.287, 13.472, 13.146, 6.501
+    and -21.729, so the outcome is not the same under all five. Under S=blank, N=clip the slope is 1.318
+    to 1.332 under the five seeds, below the paper's range. With the ANOVA applied, S=pre, N=keep (a)
+    gives 5.400 to 6.041 under the five seeds (SD 2.5 to 3.0), within tolerance under each, so with that
+    selection the outcome holds under every seed. Reading (b) gives slopes of -5764 to 5307 and reading
+    (c) -0.067 to 1.912. That more selective neurons have wider intervals holds in every reading; a slope
+    within tolerance only with the pre-stimulus baseline. No measured list is given, as the V1 slope was
+    not measured.
+  deviations:
+  - The V1 half of the claim is not tested.
+  - The CI is the 2.5th to 97.5th percentile of 10,000 bootstrap OSIs, trials resampled within each condition
+    (Methods, Statistics); resamples with an undefined OSI (all responses zero) are left out, up to 2348
+    of 10,000 for one neuron.
+  - F1 is the amplitude of the modulation at the temporal frequency (twice the modulus of the normalised
+    Fourier coefficient), taken from the Methods' naming of F0 + F1 as the peak response and of F1 as
+    the modulation amplitude (Materials and Methods, Analysis).
+  - The analysis window starts after the first cycle and ends at the last full cycle in the stimulus (Methods,
+    "after removing the first cycle"); with 1 s stimuli at 2 Hz one cycle is left. The blank condition's
+    rate is taken over the same window (claims file, reading S a).
+- claim: fig4b-tuning-curves
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The data set holds only mouse LGN responses to drifting gratings (72 files, one stimulus table
+    of 1 blank and 12 directions each, no species, area or cell-class field). The mouse V1 whole-cell
+    and extracellular records are not in it. No other public deposit was found; the docs of CRCNS pvc-1
+    to pvc-13, th-1 and v1v2-1 were read (pvc-10 is a later Scholl and Priebe data set of two-photon imaging
+    of disparity), and DANDI has no dandiset naming Priebe or Scholl. The mouse LGN part alone is shown
+    in the notebook (mean normalized response at the orthogonal orientation 0.563, SD 0.311, 72 neurons),
+    but the criterion compares it with V1 Vm.
+- claim: cat-lgn-osi
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The data set holds only mouse LGN responses to drifting gratings (72 files, one stimulus table
+    of 1 blank and 12 directions each, no species, area or cell-class field). The cat LGN and V1 records
+    are not in it. No other public deposit was found; the docs of CRCNS pvc-1 to pvc-13, th-1 and v1v2-1
+    were read (pvc-10 is a later Scholl and Priebe data set of two-photon imaging of disparity), and DANDI
+    has no dandiset naming Priebe or Scholl.
+- claim: cat-lgn-less-than-mouse-lgn
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The data set holds only mouse LGN responses to drifting gratings (72 files, one stimulus table
+    of 1 blank and 12 directions each, no species, area or cell-class field). The cat LGN and V1 records
+    are not in it. No other public deposit was found; the docs of CRCNS pvc-1 to pvc-13, th-1 and v1v2-1
+    were read (pvc-10 is a later Scholl and Priebe data set of two-photon imaging of disparity), and DANDI
+    has no dandiset naming Priebe or Scholl. The mouse part is lgn-tuned-fraction (30 of 72 tuned, 0.417).
+- claim: cat-v1-vm-higher
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The data set holds only mouse LGN responses to drifting gratings (72 files, one stimulus table
+    of 1 blank and 12 directions each, no species, area or cell-class field). The cat LGN and V1 records
+    are not in it. No other public deposit was found; the docs of CRCNS pvc-1 to pvc-13, th-1 and v1v2-1
+    were read (pvc-10 is a later Scholl and Priebe data set of two-photon imaging of disparity), and DANDI
+    has no dandiset naming Priebe or Scholl.
+- claim: cat-v1-spike-osi
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The data set holds only mouse LGN responses to drifting gratings (72 files, one stimulus table
+    of 1 blank and 12 directions each, no species, area or cell-class field). The cat LGN and V1 records
+    are not in it. No other public deposit was found; the docs of CRCNS pvc-1 to pvc-13, th-1 and v1v2-1
+    were read (pvc-10 is a later Scholl and Priebe data set of two-photon imaging of disparity), and DANDI
+    has no dandiset naming Priebe or Scholl.
+- claim: mouse-no-lgn-to-v1-increase
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Depends on the mouse V1 and cat claims, which are blocked because those records are not in the
+    data set (see mouse-v1-vm-less-than-lgn).
+findings:
+- kind: data_missing
+  about: data
+  severity: major
+  notebook: reproduce_scholl_2013.ipynb
+  output: finding-lgn-only
+  statement: The data set holds only the mouse LGN responses to drifting gratings. The paper's mouse V1
+    whole-cell and extracellular records, its cat LGN and V1 records, the sparse-noise maps of 18 LGN
+    neurons and the second recordings of the 11 neurons measured with both grating waveforms are not in
+    it, nor in any other CRCNS data set or dandiset found. 15 of the paper's 26 claims, including its
+    main comparison of LGN with V1 in mouse and cat, cannot be tested.
+- kind: metadata_insufficient
+  about: data
+  severity: minor
+  notebook: reproduce_scholl_2013.ipynb
+  output: finding-no-waveform-label
+  statement: No stimulus field says whether a neuron was measured with sine-wave or square-wave gratings
+    (the paper has 48 and 24), so the paper's check that the waveform does not change OSI cannot be repeated.
+- kind: metadata_error
+  about: data
+  severity: minor
+  notebook: reproduce_scholl_2013.ipynb
+  output: finding-muscimol-count
+  statement: The muscimol flag marks 20 neurons (files 29 to 35 and 55 to 67) and leaves 52 without, where
+    the paper reports 19 neurons recorded with cortical inactivation and 53 without. Which neuron differs
+    cannot be told.
+- kind: other
+  about: data
+  severity: minor
+  notebook: reproduce_scholl_2013.ipynb
+  output: finding-durations
+  statement: The stimulus durations in the files are 1 s for 31 neurons, 1.5 s for 30 and 4 s for 11,
+    and one neuron (file 2) was recorded at a temporal frequency of 1 Hz, where the paper's Methods give
+    1.5 s gratings and 2 to 4 Hz for mouse (4 s is the paper's cat duration). Either the files hold recordings
+    made under other settings than the Methods describe, or the Methods are incomplete.
+- kind: metadata_insufficient
+  about: data
+  severity: minor
+  statement: The descriptor calls the ori field the orientation, but its values run from 0 to 330 degrees
+    and do not say whether they give the orientation of the bars or the direction of drift. The axis of
+    the paper's horizontal preference cannot be placed without it (claim lgn-horizontal-overrepresentation
+    rests on an assumption). The contrast field (64 or 90) has no unit.
+- kind: identifier_missing
+  about: data
+  severity: minor
+  statement: No file is linked to the example neurons of Figures 2 and 3, so the values of those panels
+    cannot be checked; Figure 3C's OSI of 0.07 matches none of the 20 muscimol neurons.
+- kind: selection_undocumented
+  about: data
+  severity: minor
+  notebook: reproduce_scholl_2013.ipynb
+  output: sanity
+  statement: The descriptor says that many, not all, of the 72 neurons are in the paper, and does not
+    say which. The count of 72 equals the paper's, but the muscimol counts and the stimulus durations
+    differ from the paper's, so it is not known whether the files are exactly the paper's sample.
+- kind: methods_unavailable
+  about: paper
+  statement: The visual response criterion (an ANOVA between the spontaneous rate in blank periods and
+    the responses to the stimuli, after Gao et al. 2010) is not specified enough to repeat. A one-way
+    ANOVA of trial firing rates over the 13 conditions at p < 0.05 rejects 19 of the 72 deposited neurons,
+    and one on trial peak responses rejects 28, while the paper analyses 72. Question for the authors
+    is which response measure, windows and threshold the ANOVA used, and whether all 72 deposited neurons
+    passed it. The attempt assumes they did (lgn-tuned-fraction and peak-rate-not-related-to-osi rest
+    on this).
+- kind: methods_unavailable
+  about: paper
+  statement: The paper does not say whether the overrepresented horizontal axis of LGN orientation preferences
+    is the axis of the bars or of the motion, nor how its orientation values relate to the bars. Question
+    for the authors is which, and what the deposited ori values name. In the files, preferences cluster
+    at the value 0 (Rayleigh p = 0.003); the attempt assumes 0 names horizontal bars.
+- kind: methods_unavailable
+  about: paper
+  statement: Several details that change the numbers are open; whether the spontaneous rate comes from
+    the blank trials or the pre-stimulus blanks, whether negative peak responses are kept, which cells
+    get the DC term of the Gaussian fit (high spontaneous rates, undefined), how the preferred direction
+    and the bootstrap significance of DSI are set, whether the peak firing rate has the spontaneous rate
+    subtracted, and what measure of the OSI confidence interval gives slopes near 8.7. Question for the
+    authors is which they used; the attempt runs the readings the claims file names, and the outcomes
+    for tuning width, DSI and the CI slope depend on them.
