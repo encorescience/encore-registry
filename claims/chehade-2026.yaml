@@ -1,0 +1,910 @@
+# Claims for Chehade, Berezhnoi, Somavarapu, Wang, Jiang, Chen, Risk, Wichmann & Chu (2026),
+# "Emergence of Task-Related Motor Cortical Dysfunction in Mice with Progressive Parkinsonism",
+# bioRxiv preprint, doi:10.64898/2026.05.29.728524, tested on DANDI:002042.
+#
+# Provenance: written by an agent (model "claude-opus-5-5", Claude Code, runner "GitHub Actions"),
+# 2026-12-12, protocol pilot-20 (docs/protocol.md, Reader).
+#
+# Text read: the bioRxiv preprint, version 1, as served by PubMed Central (PMC13252005, flattened
+# JATS, paper/10.64898-2026.05.29.728524.txt): main text, Material and Methods, figure legends.
+# Supplement 1 (Key Resource Table, xlsx) and Supplement 2 (Supplementary Figure legends 1 to 7,
+# docx) are in the same text file. No PDF was supplied; the figures themselves were not seen, so
+# what a panel shows is taken from the text, the legends and the Source Data Table.
+#
+# The legends point to a "Source Data Table" for "Detailed numbers and statistics". It and the
+# code are in the paper's Zenodo deposit. The Key Resource Table cites doi:10.5281/zenodo.20213678
+# (published 2026); the Data and code availability statement cites doi:10.5281/zenodo.18295485,
+# which now resolves to a later version (doi:10.5281/zenodo.24798336, 2026-12-03) made for a
+# revised manuscript with another title. Version 20213678, the one contemporary with this text,
+# was read. From it were read Readme.docx, "MATLAB codes.zip" (rusboost.m,
+# cohen_kappa_within_group.mlx, spectral_clustering_allages.mlx,
+# binomial_logistic_regression.mlx), "R codes.zip" (linear_mixed_models.qmd,
+# 01_Compute_Correlations.R, Figure7_CoefficientCurvesAnalysis.R) and the statistics and summary
+# rows of "Source data of main figures.xlsx" and "Source data of supplementary figures.xlsx".
+# The raw cell traces, reach timestamps and TH images in the deposit were not opened. What the
+# code settles, used below:
+#   - RUSBoost (rusboost.m): accepted cells only; each cell's whole raw trace z-scored; predictors
+#     are all cells together, one row per frame; label 1 at the frame nearest each reach timestamp
+#     and at 3 frames before and after; cvpartition HoldOut 0.25 stratified on the label, rng(34);
+#     fitcensemble RUSBoost, 100 learning cycles, LearnRate 0.1, trees with MaxNumSplits 20; F1 of
+#     the reach class on the held-out frames. The shuffle control in the code permutes the frame
+#     rows of all cells together (randperm on rows, rng(34)); the Methods say each cell's signal
+#     was shuffled. The Methods reading is the main one, the code's a variant.
+#   - Logistic regression (binomial_logistic_regression.mlx): per mouse and age; each cell's
+#     denoised trace z-scored (NaN set to 0); 40-sample (2 s at 20 Hz) segments from 20 samples
+#     before to 19 after the reach frame, cells by time flattened; isolated reaches only (text
+#     block of the script); 5-fold cvpartition stratified on the label, rng(17); PCA on the
+#     training fold, first k components with cumulative explained variance >= 85%; fitglm
+#     binomial, logit link, LikelihoodPenalty jeffreys-prior, MaxIter 1000; predicted class at
+#     probability > 0.5; balanced accuracy is the mean of the two class recalls, averaged over
+#     folds; weights back-projected to neuron-by-time space, absolute values averaged over the
+#     cells of each cluster, averaged over folds; k averaged over folds is written out as
+#     "n PCs to reach 85% variance".
+#   - Fleiss kappa (cohen_kappa_within_group.mlx): categories -1, 0, 1; cells by timepoints
+#     matrix; Fleiss kappa on cells with no missing timepoint (complete cases); interpretation
+#     bands below 0.21 "slight, no reliable temporal stability", 0.21 to 0.41 "fair, weak but
+#     detectable temporal stability".
+#   - Spectral clustering (spectral_clustering_allages.mlx): rng(17); input is each cell's
+#     trial-averaged trace from -1 to +1 s around the grasp onset of isolated reaches, from the
+#     peri-event analysis, all cells of all groups, cell types and ages in one matrix; each row
+#     z-scored; PCA, first 6 PCs; k nearest neighbours with k = round(0.2 x number of cells),
+#     Gaussian kernel with sigma the distance to the k-th neighbour, A = max(A, A');
+#     unnormalised Laplacian L = D - A; the 6 eigenvectors with smallest eigenvalues; silhouette
+#     over K = 2 to 10 (k-means, 50 replicates, k-means++); the final K is then set to 7 by hand
+#     (chosenK = 7) and k-means run with 20 replicates; stability by subsampling 50%, 70%, 90% of
+#     cells 50 times and the adjusted Rand index.
+#   - Mixed models (linear_mixed_models.qmd, R lmerTest, emmeans, pbkrtest, glmmTMB): Fig. 1B, 1C,
+#     7A, 7B use y ~ group * age + (1 | mouse); Fig. 2J, 2K use F1 ~ task * age + (1 | mouse/age);
+#     Fig. 2M uses log(duration) ~ group * age + (1 | mouse); Fig. 2N, 2O use frequency ~ group *
+#     age + (1 | mouse/age) with one row per cell, and since the interaction is not significant the
+#     group effect is read from frequency ~ group + age + (1 | mouse/age); Fig. 3 uses frequency ~
+#     group * age * celltype + (1 | mouse/age) fitted separately for non-reaching and reaching, with
+#     the 8 group contrasts (age by cell type) BH-corrected together; Fig. 4E and the CSp version
+#     use log(difference); Fig. 4F uses -log(-difference); Fig. 4G, 4H use log(SD); Supp. Fig. 2
+#     uses log(AUC); all with (1 | mouse/age). Age-specific group contrasts by emmeans with
+#     Kenward-Roger df, then p.adjust "fdr" (Benjamini-Hochberg) across the four ages.
+#   - Fig. 7C (Figure7_CoefficientCurvesAnalysis.R): per age and cluster, mgcv gamm of the
+#     absolute weight on y ~ group + s(Time, k = 10) + s(Time, by = ordered group, k = 10), random
+#     intercept for mouse, corAR1 within mouse, REML; 40 time points from -1 to 1 s; group term
+#     p-value; difference curve MitoPark minus control with pointwise 1.96 x SE bands.
+#   - The quantile mixed models of Supp. Fig. 3 are not in the deposit; 01_Compute_Correlations.R
+#     only computes the pairwise Pearson correlations (cor, complete observations) of the traces of
+#     the tdTomato-labelled cells ("red") in the longest reaching period and the longest inactive
+#     period, and records the period's length.
+#   - The peri-event classification, Ca2+ event detection and denoising were run on the Inscopix
+#     IDEAS platform; no code for them is in the deposit.
+#
+# Data the paper used, as it reports them:
+#   - MitoPark mice (DAT-Cre/+; Tfam fl/fl) and littermate controls. The Source Data Table lists
+#     up to 15 control and 13 MitoPark mice (Fig. 1B), with fewer at some ages (for example 7 to 13
+#     MitoPark mice per age in Fig. 2K). Two cohorts, by retrograde label: CSp mice (AAVrg-CAG-
+#     tdTomato in spinal C7-C8 at 5 weeks, training at 7 to 10 weeks) and IT mice (AAVrg-CAG-
+#     tdTomato in the contralateral dorsolateral striatum, training at 5 to 8 weeks). All got
+#     AAV9-CaMKII-GCaMP6f and a prism GRIN lens in the caudal forelimb M1, contralateral to the
+#     dominant paw, at 8 or 10 weeks.
+#   - Imaging: one 20-min session per week at 14, 16, 18 and 20 weeks of age, freely moving in the
+#     reaching box, Inscopix nVue 1.0 or 2.0, green channel at 20 Hz (50 ms exposure); static red
+#     channel videos of 5 s at several focal planes to identify tdTomato-labelled CSp or IT cells.
+#     Processing in IDPS: spatial downsampling by 2, motion correction, CNMF-E, manual curation
+#     (accepted and rejected cells).
+#   - Behaviour: single-pellet reach-to-grasp task, high-speed FLIR camera triggered by the task
+#     controller, TTL pulses to the nVue system; BORIS annotations of all reaches, successful
+#     reaches and grasp onset (the reach peak) timestamps, by an experimenter blind to genotype.
+#   - Histology after the last session (21 to 24 weeks): striatal TH immunofluorescence (ratio of
+#     striatum to cortex, 3 sections per mouse) and lens positions registered with QuickNII and
+#     VisuAlign.
+# DANDI:002042 is titled "One photon calcium imaging videos to record motor cortical acitvity in a
+# progressive mouse model of nigrostriatal degeneration" and its description cites this study
+# under the revised title, so it is taken to hold the calcium imaging videos. Whether it holds the
+# red channel videos, the behaviour videos, the reach annotations, the cell traces or the cell
+# labels is the author's to find. The paper also deposited raw cell traces, cell properties (green
+# and red channel status), timestamped reaches and TH images on Zenodo
+# (doi:10.5281/zenodo.20213678); these are the paper's own data. Claims that need only the TH images
+# are data elsewhere.
+#
+# Method details used by many claims, from the Methods unless said:
+#   - Reach and non-reach epochs. Non-reach epochs are periods of at least 30 s with no reach; the
+#     rest of the session is reach epochs.
+#   - Ca2+ events (IDEAS). Denoise each CNMF-E trace with the IDEAS deconvolution workflow (pixel
+#     noise by the median method, noise frequency range 0.25 to 0.5); remove the baseline by
+#     subtracting a 200-bin sliding median with a 5-frame sliding average; an event is a local
+#     maximum more than 2 SD above baseline, at least 10 frames wide above 2 SD, at least 10 frames
+#     after the previous event. Frequency (events per min) and AUC per cell per epoch type. Outliers
+#     are removed by the median absolute deviation before the statistics; the cut-off is not given
+#     (open; readings 3 scaled MADs, as in MATLAB isoutlier, and 2.5 and 3.5 as variants).
+#   - Peri-event classification (IDEAS peri-event workflow). Isolated reaches are reaches not
+#     preceded by another reach within 2 s; the first reach of a bout is the event, at the
+#     annotated grasp onset. Denoised traces; statistical window -1 to +1 s; null distribution from
+#     1000 random shuffles of the event times; significance 0.05; categories up, down and
+#     non-modulated. The quantity the workflow tests against the shuffles is not stated (open;
+#     readings (a) the mean of the trial-averaged trace over the 2-s window, up when above and down
+#     when below the shuffled distribution, two-sided; (b) the post-minus-pre difference, 0 to +1 s
+#     minus -1 to 0 s). The IDEAS workflow's own source, if the author can obtain it, settles it.
+#   - Magnitude of modulation, for up- and down-modulated cells, is the difference in dF/F between
+#     the +1 and -1 s windows ("dF/F difference (post-pre)" in the Source Data Table); open between
+#     (a) the mean of the trial-averaged trace over 0 to +1 s minus its mean over -1 to 0 s and (b)
+#     the trial-averaged value at +1 s minus that at -1 s. Variability is the SD across trials
+#     between -1 and 0 s, averaged before grasp onset (legend, Fig. 4G-H); open between (a) the SD
+#     across trials at each time point, averaged over -1 to 0 s and (b) the SD across trials of each
+#     trial's mean over -1 to 0 s. Reading (a) is the main one in both cases.
+#   - Percent reductions are read as 100 x (1 - MitoPark mean / control mean) of the per-cell values
+#     at an age; the Source Data Table's group means reproduce the printed percentages this way
+#     (for example 2.22 and 1.96 events/min at 14 weeks, non-reach, give 12%). The model-estimated
+#     means are a second reading.
+schema_version: 2
+paper: doi:10.64898/2026.05.29.728524
+claims:
+- id: fig1-14wk-similar
+  statement: At 14 weeks of age MitoPark mice performed the single-pellet reaching task as well as
+    littermate controls, in both total number of reaches and success rate.
+  source: Results, Skilled movement deteriorates during progressive loss of midbrain DA neurons,
+    paragraph 1; Figure 1B-C
+  quote: Once recovered from surgery, MitoPark mice showed performance similar to that of littermate
+    controls on the task at 14 weeks of age
+  criterion: A claim of absence, judged on the paper's test (Methods, Behavior training and data
+    analysis; linear_mixed_models.qmd, Figure 1B and 1C). Per mouse and age, the total number of
+    reaches and the success rate (successful reaches over all reaches, in percent) from the
+    session's annotations. For each measure a linear mixed model y ~ group * age + (1 | mouse),
+    age a factor of four levels; group contrasts within each age by emmeans with Kenward-Roger df;
+    Benjamini-Hochberg across the four ages. Reproduced when the 14-week contrast is not
+    significant (adjusted p >= 0.05) for both measures, not reproduced when it is for either. The
+    Source Data Table gives adjusted p = 0.57 (reaches) and 0.45 (success rate). Group means and
+    the effect sizes are reported either way.
+- id: fig1-reaching-declines
+  statement: From 16 weeks on, MitoPark mice performed the reaching task worse than littermate
+    controls and the impairment worsened with age; both the total number of reaches and the
+    success rate decreased.
+  source: Figure 1B-C; Results, Skilled movement deteriorates during progressive loss of midbrain
+    DA neurons, paragraph 1
+  quote: Starting at as early as 16 weeks of age, MitoPark mice showed significantly impaired
+    performance relative to littermate controls, and this impairment worsened over time ...
+    Specifically, both the total number of reaches and the proportion of successful reaches
+    decreased in MitoPark mice relative to littermate controls
+  statistics:
+  - about: MitoPark against control, age-specific contrasts at 18 and 20 weeks for reaches and at
+      16, 18 and 20 weeks for success rate (Source Data Table)
+    test: linear mixed model (group, age, group by age; random intercept for mouse), Kenward-Roger
+      df
+    p: 0.05
+    p_relation: "<"
+    corrected: Benjamini-Hochberg across the age-specific group comparisons
+  criterion: Same measures and model as fig1-14wk-similar. Reproduced when the success rate is
+    significantly lower in MitoPark mice (BH-adjusted p < 0.05) at 16, 18 and 20 weeks, the
+    number of reaches is significantly lower at 18 and 20 weeks, and the MitoPark to control ratio
+    of each measure is lower at 18 and 20 weeks than at 14 weeks. The 16-week significance is
+    required for the success rate only. The Source Data Table gives, for reaches, interaction
+    p = 0.002 and adjusted p = 0.33, 0.001 and 0.0008 at 16, 18 and 20 weeks; for success rate,
+    interaction p = 0.01 and adjusted p = 0.001, < 0.0001 and 0.003. The text's "both" at 16
+    weeks is read from the success rate, as those numbers show. Partially reproduced when only one
+    of the two measures meets its part.
+- id: fig2jk-rusboost-decodes-reaches
+  statement: M1 population activity predicted reaching better than shuffled data, with a higher
+    F1 score, in both control and MitoPark mice at every age.
+  source: Figure 2J-K; Results, Decreased cortical neuronal activity during progressive
+    Parkinsonism, paragraph 3
+  quote: we found that M1 population activity better predicted reaches than shuffled behavioral
+    data in both littermates and MitoPark mice of different ages
+  statistics:
+  - about: reaching against shuffled F1, each group and age (Source Data Table, p < 0.0001 at all
+      eight)
+    test: linear mixed-effects model with fixed effects of task (reaching or shuffle), age and
+      their interaction, random intercepts for mouse and age nested within mouse
+    p: 0.0001
+    p_relation: "<"
+    corrected: Benjamini-Hochberg
+  criterion: Per mouse and session, a RUSBoost classifier as in rusboost.m (see the opening
+    comment), on all accepted cells of the session, all reaches labelled at the reach peak frame
+    and 3 frames each side; F1 of the reach class on the 25% held-out frames. The shuffled control
+    is trained the same way on traces shuffled in time, each cell independently (Methods, the main
+    reading) and, as a variant, all cells by the same permutation (rusboost.m). Per group,
+    F1 ~ task * age + (1 | mouse/age), contrasts of task within age with Kenward-Roger df, BH
+    across ages (linear_mixed_models.qmd, Figure 2J). Reproduced when F1 on real data exceeds the
+    shuffled F1 with adjusted p < 0.05 at all four ages in both groups; partially reproduced when
+    at six or seven of the eight. The Source Data Table gives mean F1 0.35 to 0.43 (control) and
+    0.38 to 0.45 (MitoPark) against 0.02 to 0.12 shuffled.
+- id: fig2m-reach-epoch-duration
+  statement: The duration of reaching epochs declined gradually in MitoPark mice relative to
+    littermate controls as dopamine neurons degenerated.
+  source: Figure 2M; Results, Decreased cortical neuronal activity during progressive
+    Parkinsonism, paragraph 4
+  quote: The duration of reach epochs declined gradually as SNc DA neurons progressively degenerated
+    in MitoPark mice, compared with littermate controls
+  statistics:
+  - about: MitoPark against control at 16, 18 and 20 weeks (Source Data Table)
+    test: linear mixed-effects model with log-transformed duration, fixed effects for group, age
+      and their interaction, random intercept for mouse
+    p: 0.001
+    p_relation: "<"
+    corrected: Benjamini-Hochberg across the age-specific group comparisons
+  criterion: Reach and non-reach epochs as in the opening comment. The measure is open between
+    (a) the mean duration of the reach epochs in a session (the Source Data Table's column is
+    "average duration of reaching episode") and (b) their total duration in the session. Per
+    measure, log(duration) ~ group * age + (1 | mouse), contrasts by age with Kenward-Roger df, BH
+    across ages (legend; linear_mixed_models.qmd, Figure 2M). Reproduced, under a reading, when the
+    MitoPark duration is significantly shorter at 18 and 20 weeks and the MitoPark to control ratio
+    falls from 14 to 20 weeks. The Source Data Table gives adjusted p = 0.16, 0.0003, < 0.0001 and
+    < 0.0001 at 14 to 20 weeks.
+- id: fig2n-nonreach-event-frequency
+  statement: During non-reach epochs the frequency of Ca2+ events of M1 pyramidal neurons was
+    lower in MitoPark mice than in controls (significant group effect), by 12%, 11%, 10% and 20%
+    at 14, 16, 18 and 20 weeks.
+  source: Figure 2N; Results, Decreased cortical neuronal activity during progressive
+    Parkinsonism, paragraph 5
+  quote: We found a significant group effect in the frequency of Ca 2+ events (p = 0.0003).
+    Specifically, the frequency of spontaneous Ca 2+ events decreased by 12% at 14 weeks, 11% at
+    16 weeks, 10% at 18 weeks, and 20% at 20 weeks in MitoPark mice compared with age-matched
+    littermate controls
+  statistics:
+  - about: group effect, model without interaction (the group by age interaction was not
+      significant)
+    test: linear mixed-effects model, fixed effects for group and age, random intercepts for mouse
+      and for age nested within mouse
+    p: 0.0003
+  expected:
+  - quantity: reduction at 14 weeks
+    value: 12
+    tolerance: 1.2
+    unit: percent
+  - quantity: reduction at 16 weeks
+    value: 11
+    tolerance: 1.1
+    unit: percent
+  - quantity: reduction at 18 weeks
+    value: 10
+    tolerance: 1.0
+    unit: percent
+  - quantity: reduction at 20 weeks
+    value: 20
+    tolerance: 2.0
+    unit: percent
+  criterion: All accepted GCaMP6f cells of both cohorts; events and outlier removal as in the
+    opening comment; frequency in the non-reach epochs. frequency ~ group * age + (1 | mouse/age)
+    with one row per cell; the interaction tested with Kenward-Roger (KRmodcomp); when it is not
+    significant, the group effect from frequency ~ group + age + (1 | mouse/age) (legend;
+    linear_mixed_models.qmd, Figure 2N). Reproduced when the group effect has p < 0.05 with
+    MitoPark lower and the four reductions are within tolerance under one reading of the
+    percentage (opening comment); partially reproduced when the group effect holds and at least
+    two reductions are within tolerance. The Source Data Table also gives BH-adjusted age
+    contrasts p = 0.02, 0.02, 0.02 and 0.0002.
+- id: fig2o-reach-event-frequency
+  statement: During reach epochs the frequency of Ca2+ events of M1 pyramidal neurons was lower in
+    MitoPark mice than in controls (significant group effect), by 15%, 16%, 20% and 25% at 14, 16,
+    18 and 20 weeks, a larger reduction than in non-reach epochs.
+  source: Figure 2O; Results, Decreased cortical neuronal activity during progressive
+    Parkinsonism, paragraph 5
+  quote: Similarly, there was a significant group effect during the reach epochs (p = 0.0003),
+    which was associated with a 15% reduction in Ca 2+ events at 14 weeks, 16% at 16 weeks, 20% at
+    18 weeks, and 25% at 20 weeks
+  statistics:
+  - about: group effect, model without interaction
+    test: linear mixed-effects model, fixed effects for group and age, random intercepts for mouse
+      and for age nested within mouse
+    p: 0.0003
+  expected:
+  - quantity: reduction at 14 weeks
+    value: 15
+    tolerance: 1.5
+    unit: percent
+  - quantity: reduction at 16 weeks
+    value: 16
+    tolerance: 1.6
+    unit: percent
+  - quantity: reduction at 18 weeks
+    value: 20
+    tolerance: 2.0
+    unit: percent
+  - quantity: reduction at 20 weeks
+    value: 25
+    tolerance: 2.5
+    unit: percent
+  criterion: As fig2n-nonreach-event-frequency, on the reach epochs. Reproduced when the group
+    effect has p < 0.05 with MitoPark lower and the four reductions are within tolerance under one
+    reading; partially reproduced when the group effect holds and at least two are. The comparison
+    with non-reach epochs ("more pronounced") is reported as the difference of the reductions at
+    each age and is not scored separately.
+- id: supp2bc-event-auc-unchanged
+  statement: The area under the curve of Ca2+ events of M1 pyramidal neurons did not differ
+    between MitoPark and control mice in either non-reach or reach epochs.
+  source: Supplementary Figure 2B-C; Results, Decreased cortical neuronal activity during
+    progressive Parkinsonism, paragraph 6
+  quote: We found no difference in the AUC of Ca 2+ events during either non-reach or reach epochs
+    in MitoPark mice relative to littermate controls
+  criterion: A claim of absence, judged on the paper's test. Events as in the opening comment; the
+    AUC of each event, averaged per cell over the epochs of a type (legend, "averaged over
+    non-reaching ... and reaching epochs"). log(AUC) ~ group * age + (1 | mouse/age), age contrasts
+    with Kenward-Roger df, BH across ages (linear_mixed_models.qmd, Supplemental Figure 2B, 2C).
+    Reproduced when, in both epoch types, no age contrast has adjusted p < 0.05; not reproduced
+    when any does. The Source Data Table reports the group by age interaction as not significant
+    and gives no age contrasts. Effect sizes are reported either way.
+- id: fig3cg-nonreach-subtypes-unchanged
+  statement: In non-reach epochs, the Ca2+ event frequency of both CSp and IT neurons was
+    comparable between control and MitoPark mice at all ages.
+  source: Figure 3C, 3G; Results, Cell-subtype-specific decreases in neuronal activity in
+    Parkinsonism, paragraph 2
+  quote: In non-reach epochs, the frequency of Ca 2+ events in CSp or IT neurons was comparable
+    between control and MitoPark mice across ages
+  criterion: A claim of absence, judged on the paper's test. CSp cells are the GCaMP6f cells
+    co-labelled with tdTomato in the CSp cohort, IT cells those co-labelled in the IT cohort (red
+    channel). Event frequency in non-reach epochs, outliers removed as in the opening comment.
+    frequency ~ group * age * celltype + (1 | mouse/age) on both cell types together, group
+    contrasts within age and cell type with Kenward-Roger df, BH across the 8 contrasts (Methods;
+    legend; linear_mixed_models.qmd, Figures 3C and 3G). Reproduced when no contrast has adjusted
+    p < 0.05; not reproduced when any does. Effect sizes are reported either way.
+- id: fig3d-csp-reach-frequency-declines
+  statement: During reach epochs, CSp neurons of MitoPark mice had a Ca2+ event frequency
+    comparable to controls at 14 weeks and then a progressive decline, by 22%, 45% and 88% at 16,
+    18 and 20 weeks.
+  source: Figure 3D; Results, Cell-subtype-specific decreases in neuronal activity in
+    Parkinsonism, paragraph 2
+  quote: CSp neurons showed comparable frequencies of Ca 2+ events between 14-week-old MitoPark
+    mice and littermate controls. CSp neurons from MitoPark mice showed a progressive decline in
+    the frequency of Ca 2+ events, with reductions of 22%, 45%, and 88% at 16-, 18, and 20-weeks
+    of age, respectively, relative to littermate controls
+  statistics:
+  - about: MitoPark against control CSp neurons at 18 and 20 weeks (Source Data Table, adjusted
+      p = 0.0004 and < 0.0001)
+    test: linear mixed-effects model with fixed effects for cell subtype, age, group and their
+      interactions, random intercepts for mouse and for age nested within mouse
+    p: 0.001
+    p_relation: "<"
+    corrected: Benjamini-Hochberg across the age-specific group comparisons
+  expected:
+  - quantity: reduction at 16 weeks
+    value: 22
+    tolerance: 2.2
+    unit: percent
+  - quantity: reduction at 18 weeks
+    value: 45
+    tolerance: 4.5
+    unit: percent
+  - quantity: reduction at 20 weeks
+    value: 88
+    tolerance: 8.8
+    unit: percent
+  criterion: Model as in fig3cg-nonreach-subtypes-unchanged, on reach epochs (linear_mixed_models.qmd,
+    Figures 3D and 3H). Reproduced when the three reductions are within tolerance under one
+    reading of the percentage, the 14-week CSp contrast is not significant, and the 18- and
+    20-week contrasts are significant (adjusted p < 0.05) with MitoPark lower. The 16-week
+    contrast is reported and not required; the Source Data Table gives adjusted p = 0.17, 0.12,
+    0.0004 and < 0.0001 at 14 to 20 weeks, and means that give a 26% lower MitoPark frequency at
+    14 weeks. Partially reproduced when the significance pattern holds and one or two reductions
+    are within tolerance.
+- id: fig3h-it-reach-frequency-unchanged
+  statement: During reach epochs, IT neurons showed no change in Ca2+ event frequency in MitoPark
+    mice relative to controls.
+  source: Figure 3H; Results, Cell-subtype-specific decreases in neuronal activity in
+    Parkinsonism, paragraph 2
+  quote: but no such alteration was observed in the IT neurons between groups
+  criterion: A claim of absence, judged on the paper's test, the same model and correction as
+    fig3d-csp-reach-frequency-declines. Reproduced when none of the four IT contrasts has adjusted
+    p < 0.05; not reproduced when any does. Effect sizes are reported either way.
+- id: supp2dg-subtype-auc-unchanged
+  statement: In both reach and non-reach epochs, there were no consistent or robust changes in the
+    AUC of Ca2+ events of CSp or IT neurons in MitoPark mice.
+  source: Supplementary Figure 2D-G; Results, Cell-subtype-specific decreases in neuronal activity
+    in Parkinsonism, paragraph 2
+  quote: In both reach and non-reach epochs, there were no consistent or robust changes in the AUC
+    of Ca 2+ events in either CSp or IT neurons from MitoPark mice relative to littermate controls
+  criterion: A claim of absence, judged on the paper's test. log(AUC) ~ group * age + (1 |
+    mouse/age) for each cell type and epoch type, age contrasts with Kenward-Roger df, BH across
+    ages (linear_mixed_models.qmd, Supplemental Figure 2D to 2G). "No consistent or robust" is
+    read as no cell type and epoch type with significant contrasts (adjusted p < 0.05) of the same
+    sign at two or more ages. Reproduced under that reading, not reproduced otherwise. The Source
+    Data Table reports the four interactions as not significant. All contrasts are reported.
+- id: supp3-pairwise-correlation-unchanged
+  statement: The distribution of pairwise Pearson correlations between CSp neurons, and between IT
+    neurons, did not differ between MitoPark and control mice in reach or non-reach epochs at any
+    age.
+  source: Supplementary Figure 3A-D; Results, Unaltered functional connectivity between CSp neurons
+    in Parkinsonism
+  quote: we found no group differences in the distribution of Pearson correlation coefficients,
+    neither for CSp ... nor IT neurons ... during either reach or non-reach epochs across ages
+  criterion: A claim of absence, judged on the paper's test (Methods, Correlation analysis). Per
+    session, the Pearson correlation of the raw fluorescence traces of every pair of tdTomato-labelled
+    cells (CSp in the CSp cohort, IT in the IT cohort), in the longest continuous reaching period
+    and in the longest period without reaching (01_Compute_Correlations.R). Smooth additive quantile
+    mixed models (R qgam) Q_tau(y) = b0 + f(Length) + Group + Week + Group x Week + random effects
+    for mouse, mouse by week, and each of the two cells within mouse and week, at tau = 0.1, 0.25,
+    0.5, 0.75 and 0.9; group difference per week from the fitted quantiles. The fitting code is
+    not in the deposit, and the paper names no correction for the 20 quantile-by-week tests of a
+    panel; the readings are (a) uncorrected p < 0.05 (the Statistics section's threshold) and (b)
+    BH across the 20 tests of a panel, which the paper does not name. The Source Data Table lists
+    uncorrected p below 0.05 in three of the four panels (CSp non-reaching, tau 0.25 at 18 weeks,
+    p = 0.036, and tau 0.9 at 20 weeks, p = 0.034; IT non-reaching, tau 0.75 and 0.9 at 16 weeks
+    and tau 0.9 at 20 weeks; IT reaching, tau 0.9 at 16 weeks), so reading (a) does not support
+    the paper's statement from its own numbers, while none survives (b). Reproduced when, under
+    (b), no test in any of the four panels is significant; this outcome rests on the assumption
+    of (b), and the uncorrected results are reported. Not reproduced when a test is significant
+    under (b).
+- id: fig4d-fewer-modulated-pyramidal
+  statement: Among all M1 pyramidal neurons, 56% to 64% were non-modulated by grasp onset in
+    control mice across ages, against more than 75% in MitoPark mice at 14 and 16 weeks and more
+    than 80% at 18 and 20 weeks; the proportion of movement-modulated neurons decreased
+    gradually.
+  source: Figure 4D; Results, Impaired movement encoding by CSp neurons in Parkinsonism, paragraph 1
+  quote: 56%–64% of M1 pyramidal neurons in control mice across ages were characterized as
+    non-modulated. This proportion exceeded 75% in 14- and 16-week-old MitoPark mice and > 80% in
+    the 18- and 20-week-old groups
+  statistics:
+  - about: control against MitoPark distribution of up, down and non-modulated cells at each age
+      (Source Data Table, chi-square(2) = 80.82, 74.67, 494.4 and 178.5)
+    test: Chi-square test
+    p: 0.0001
+    p_relation: "<"
+  expected:
+  - quantity: control non-modulated proportion, lowest age
+    value: 56
+    tolerance: 5.6
+    unit: percent
+  - quantity: control non-modulated proportion, highest age
+    value: 64
+    tolerance: 6.4
+    unit: percent
+  criterion: All accepted GCaMP6f cells of both cohorts, classified by the peri-event analysis of
+    the opening comment, pooled over the mice of a group and age. Reproduced when every control
+    proportion lies in 50.4% to 70.4% (the range widened by 10% of each bound), the MitoPark
+    proportions exceed 67.5% at 14 and 16 weeks and 72% at 18 and 20 weeks (75% and 80% less 10%),
+    and the chi-square test of the 2 x 3 table at each age (legend, "Chi-square test") has
+    p < 0.05. Partially reproduced when the chi-square tests hold at all ages but a proportion
+    falls outside its bound. The code's beta-binomial mixed models (glmmTMB, Genotype * Age +
+    (1 | Mouse), linear_mixed_models.qmd, Figure 4D) are a variant. The Source Data Table gives
+    control 60.6%, 64.3%, 55.6% and 59.0% and MitoPark 77.4%, 78.6%, 88.0% and 81.6%.
+- id: fig4e-up-modulation-magnitude
+  statement: In up-modulated pyramidal neurons, the magnitude of grasp-related modulation was
+    greater in MitoPark mice than in controls at 18 and 20 weeks.
+  source: Figure 4E; Results, Impaired movement encoding by CSp neurons in Parkinsonism, paragraph 2
+  quote: In the up-modulated group, we found greater changes in the magnitude of GCaMP6f signals in
+    MitoPark mice compared to littermate controls at 18 and 20 weeks of age
+  statistics:
+  - about: MitoPark against control at 18 and 20 weeks (Source Data Table, adjusted p < 0.0001 and
+      0.003)
+    test: linear mixed-effects model for log-transformed data, fixed effects for group, age and
+      their interaction, random intercepts for mouse and age nested within mouse
+    p: 0.01
+    p_relation: "<"
+    corrected: Benjamini-Hochberg
+  criterion: Up-modulated cells from fig4d; magnitude as in the opening comment (reading (a) main,
+    (b) variant). log(magnitude) ~ group * age + (1 | mouse/age), age contrasts with Kenward-Roger
+    df, BH across ages (Methods, Peri-event Analysis; linear_mixed_models.qmd, Figure 4E).
+    Reproduced when MitoPark magnitude is significantly greater (adjusted p < 0.05) at 18 and 20
+    weeks; the 14- and 16-week contrasts are reported (Source Data Table, adjusted p = 0.26 and
+    0.33).
+  depends_on:
+  - fig4d-fewer-modulated-pyramidal
+- id: fig4f-down-modulation-magnitude
+  statement: In down-modulated pyramidal neurons, the magnitude of grasp-related modulation was
+    greater in MitoPark mice than in controls at all ages.
+  source: Figure 4F; Results, Impaired movement encoding by CSp neurons in Parkinsonism, paragraph 2
+  quote: Similarly, in the down-modulated group, we found greater changes in the magnitude of
+    GCaMP6f signals in MitoPark mice relative to littermate controls across ages
+  statistics:
+  - about: MitoPark against control at each age (Source Data Table, adjusted p = 0.02, 0.008,
+      < 0.0001 and 0.004)
+    test: linear mixed-effects model for transformed data, fixed effects for group, age and their
+      interaction, random intercepts for mouse and age nested within mouse
+    p: 0.05
+    p_relation: "<"
+    corrected: Benjamini-Hochberg
+  criterion: As fig4e-up-modulation-magnitude on the down-modulated cells, with the
+    transformation -log(-difference) (Methods; linear_mixed_models.qmd, Figure 4F). Reproduced when
+    the MitoPark magnitude (more negative difference) is significantly greater at all four ages;
+    partially reproduced at two or three.
+  depends_on:
+  - fig4d-fewer-modulated-pyramidal
+- id: fig4g-up-variability
+  statement: Before grasp onset, the trial-to-trial variability of up-modulated pyramidal neurons
+    was greater in MitoPark mice than in controls, significantly at 18 and 20 weeks.
+  source: Figure 4G; Results, Impaired movement encoding by CSp neurons in Parkinsonism, paragraph 3
+  quote: we observed a greater variability in MitoPark mice than in controls, which was
+    statistically significant at 18 and 20 weeks of age
+  statistics:
+  - about: MitoPark against control at 18 and 20 weeks (Source Data Table, adjusted p = 0.001 and
+      0.02)
+    test: linear mixed-effects model for log-transformed data, fixed effects for group, age and
+      their interaction, random intercepts for mouse and age nested within mouse
+    p: 0.05
+    p_relation: "<"
+    corrected: Benjamini-Hochberg
+  criterion: Up-modulated cells from fig4d; variability as in the opening comment (reading (a)
+    main). log(SD) ~ group * age + (1 | mouse/age), age contrasts with Kenward-Roger df, BH across
+    ages (linear_mixed_models.qmd, Figure 4G). Reproduced when MitoPark variability is
+    significantly greater at 18 and 20 weeks; the other ages are reported.
+  depends_on:
+  - fig4d-fewer-modulated-pyramidal
+- id: fig4h-down-variability
+  statement: Before grasp onset, the trial-to-trial variability of down-modulated pyramidal
+    neurons was greater in MitoPark mice than in controls, significantly at 16 and 18 weeks.
+  source: Figure 4H; Results, Impaired movement encoding by CSp neurons in Parkinsonism, paragraph 3
+  quote: a greater variability of neuronal activity in MitoPark mice than in controls was detected
+    at 16 and 18 weeks of age
+  statistics:
+  - about: MitoPark against control at 16 and 18 weeks (Source Data Table, adjusted p = 0.02 and
+      < 0.0001)
+    test: linear mixed-effects model for log-transformed data, fixed effects for group, age and
+      their interaction, random intercepts for mouse and age nested within mouse
+    p: 0.05
+    p_relation: "<"
+    corrected: Benjamini-Hochberg
+  criterion: As fig4g-up-variability on the down-modulated cells (linear_mixed_models.qmd,
+    Figure 4H). Reproduced when MitoPark variability is significantly greater at 16 and 18 weeks;
+    the other ages are reported (Source Data Table, adjusted p = 0.4 and 0.32 at 14 and 20 weeks).
+  depends_on:
+  - fig4d-fewer-modulated-pyramidal
+- id: fig4l-csp-fewer-modulated
+  statement: About 50% of CSp neurons were non-modulated by grasp onset in control mice; in
+    MitoPark mice the non-modulated proportion increased gradually from early to late stages and
+    was significantly higher than in controls.
+  source: Figure 4L; Results, Impaired movement encoding by CSp neurons in Parkinsonism, paragraph 4
+  quote: In control animals, ~50% of CSp neurons were classified as non-modulated ... As
+    Parkinsonism developed, the proportion of non-modulated CSp neurons gradually increased in
+    MitoPark mice from the early to late stages, and this increase was significantly higher than in
+    littermate controls
+  statistics:
+  - about: control against MitoPark distribution of CSp modulation categories at each age (Source
+      Data Table, chi-square(2) = 24.21, 11.14, 59.95 and 32.02; p < 0.0001 except 0.0038 at 16
+      weeks)
+    test: Chi-square test
+    p: 0.01
+    p_relation: "<"
+  expected:
+  - quantity: control non-modulated CSp proportion, over ages
+    value: 50
+    tolerance: 5
+    unit: percent
+  criterion: CSp cells (tdTomato co-labelled, CSp cohort) classified as in fig4d, pooled per group
+    and age. "~50%" is read as the control proportion pooled over the four ages (the Source Data
+    Table's per-age values are 40%, 59.5%, 46.9% and 54.2%). Reproduced when that proportion is
+    within tolerance, the MitoPark proportion is higher than the control one at every age with a
+    chi-square test of the 2 x 3 table p < 0.05, and the MitoPark proportion at 18 and 20 weeks
+    exceeds that at 14 and 16 weeks. Beta-binomial mixed models (linear_mixed_models.qmd, Figure
+    4L) are a variant.
+- id: supp4-csp-modulation-magnitude-ns
+  statement: In up- and down-modulated CSp neurons, the magnitude of modulation tended to be larger
+    in MitoPark mice, without reaching statistical significance.
+  source: Supplementary Figure 4A-B; Results, Impaired movement encoding by CSp neurons in
+    Parkinsonism, paragraph 5
+  quote: While their GCaMP6f signal changes showed a trend of increased magnitude of modulation in
+    MitoPark mice relative to controls, such differences did not reach statistical significance
+  criterion: A claim of absence, judged on the paper's test. Up- and down-modulated CSp cells from
+    fig4l, magnitude as in fig4e and fig4f; log(magnitude) and -log(-magnitude) ~ group * age +
+    (1 | mouse/age), age contrasts with Kenward-Roger df, BH across ages (Supp. Fig. 4 legend;
+    linear_mixed_models.qmd, Figures 4M and 4N, which use the Supp. Fig. 4 data). Reproduced when
+    no contrast in either panel has adjusted p < 0.05; not reproduced when any does. The direction
+    of the MitoPark minus control difference at each age is reported (the trend).
+  depends_on:
+  - fig4l-csp-fewer-modulated
+- id: supp4-csp-variability-not-robust
+  statement: The trial-to-trial variability of up- and down-modulated CSp neurons showed no robust
+    alteration in MitoPark mice across ages.
+  source: Supplementary Figure 4C-D; Results, Impaired movement encoding by CSp neurons in
+    Parkinsonism, paragraph 5
+  quote: Similarly, we did not find robust alterations in the variability of CSp neuronal activity
+    in either up- or down-modulated CSp neurons from MitoPark mice relative to those from
+    littermate controls across ages
+  criterion: Variability as in fig4g; log(SD) ~ group * age + (1 | mouse/age), age contrasts with
+    Kenward-Roger df, BH across ages (Supp. Fig. 4 legend; linear_mixed_models.qmd, Figures 4O and
+    4P). "No robust alterations" can be read as (a) no significant contrast in either panel or (b)
+    at most one significant age in total, with no age significant in both panels. The Source Data
+    Table gives one significant contrast, 18 weeks down-modulated (adjusted p = 0.005), so the
+    paper's own numbers fit (b) only. Reproduced under (b), and the result under (a) is reported.
+  depends_on:
+  - fig4l-csp-fewer-modulated
+- id: fig5-stable-csp-fraction
+  statement: Among CSp neurons tracked across sessions, 4% of up-modulated and 10% of
+    down-modulated neurons in control mice kept their modulation category across at least three
+    ages between 14 and 20 weeks, while none did in MitoPark mice.
+  source: Figure 5B-D; Results, Longitudinal stability of movement encoding by individual neurons in
+    M1, paragraph 1
+  quote: In control mice, 4% and 10% of up- and down-modulated CSp neurons, respectively,
+    maintained their movement-modulation categories across ≥3 age groups between 14 and 20 weeks
+    ... In contrast, none of the up- or down-modulated CSp neurons could be repeatedly categorized
+    into the same movement modulation category across≥ 3 ages between 14 and 20 weeks in MitoPark
+    mice
+  expected:
+  - quantity: control up-modulated CSp neurons stable across three or more ages
+    value: 4
+    tolerance: 0.4
+    unit: percent
+  - quantity: control down-modulated CSp neurons stable across three or more ages
+    value: 10
+    tolerance: 1.0
+    unit: percent
+  - quantity: MitoPark CSp neurons stable across three or more ages
+    value: 0
+    tolerance: 0
+    unit: percent
+  criterion: Cells tracked across a mouse's sessions with the CaImAn register_multisession tool on
+    IDEAS (x/y shifts 10 to 50 pixels, at most 10 pixels between matched centroids, maximum
+    footprint disjunction 0.7); CSp cells matched in at least 3 sessions, each with its category
+    from the peri-event analysis of that session (Methods, Longitudinal registration; Fig. 5C-D).
+    The denominator is not stated in the text; the readings are (a) all CSp cells matched in at
+    least 3 sessions, the numerator those up (or down) in at least 3 of them; (b) the same cells,
+    numerator those up (or down) in every session where they were matched; (c) as (a), with the
+    denominator the matched cells that were up (or down) in at least one session. The Source Data
+    Table (Fig. 5C, 5D) lists 146 control CSp cells from 6 mice and 83 MitoPark CSp cells from 4
+    mice, all matched in at least 3 sessions, with their categories; from them reading (a) gives
+    6/146 = 4.1% up and 16/146 = 11.0% down in controls, (b) 3.4% and 6.2%, (c) 14.3% and 18.6%,
+    and every reading gives 0 in MitoPark mice. Reading (a) is the paper's and is the one judged;
+    (b) and (c) are reported as variants. Reproduced when, under (a), both control percentages are
+    within tolerance and no MitoPark cell meets the rule; partially reproduced when the MitoPark
+    count is zero and the control percentages are above zero but out of tolerance.
+  depends_on:
+  - fig4l-csp-fewer-modulated
+- id: fig5-fleiss-kappa
+  statement: The temporal stability of CSp neurons' modulation categories from 14 to 20 weeks had a
+    Fleiss kappa of 0.27 in control mice (weak but detectable) and 0.1 in MitoPark mice (no
+    reliable stability).
+  source: Results, Longitudinal stability of movement encoding by individual neurons in M1,
+    paragraph 2
+  quote: We found a Fleiss Kappa of 0.27 for CSp neurons in the control group between 14 and 20
+    weeks, i.e., weak but detectable temporal stability. In MitoPark mice, the Fleiss kappa for CSp
+    neurons was 0.1 between 14 and 20 weeks, indicating no reliable temporal stability
+  expected:
+  - quantity: Fleiss kappa, control CSp neurons
+    value: 0.27
+    tolerance: 0.027
+  - quantity: Fleiss kappa, MitoPark CSp neurons
+    value: 0.1
+    tolerance: 0.05
+  criterion: Tracked CSp cells as in fig5-stable-csp-fraction, pooled over the mice of a group, as
+    a cells by sessions (14, 16, 18, 20 weeks) matrix of categories -1, 0, 1, with the timepoints
+    as raters. Which cells enter could be read as (a) cells with a category at all four sessions,
+    as cohen_kappa_within_group.mlx computes (complete cases), or (b) Fleiss kappa generalised to
+    an unequal number of ratings, over cells matched in at least 3 sessions (Methods, "matching
+    cells across at least 3 sessions"; "Only cells with non-missing categorical assignments were
+    included"). On the Source Data Table's categories (Fig. 5C, 5D), (a) gives 0.273 (31 control
+    cells) and 0.114 (24 MitoPark cells), the paper's values, and (b) gives 0.21 and 0.01; (a) is
+    the reading judged and (b) is reported as a variant. The MitoPark tolerance is half a unit of
+    the one decimal the paper reports (0.1), since 10% of 0.1 would exclude the 0.114 that the
+    paper's own data give. Reproduced when, under (a), both values are within tolerance; partially
+    reproduced when the control value exceeds the MitoPark value and
+    falls in the "fair" band (0.21 to 0.41) and the MitoPark value in the "slight" band (below
+    0.21), the bands of the paper's code.
+  depends_on:
+  - fig5-stable-csp-fraction
+- id: fig6-seven-functional-clusters
+  statement: Spectral clustering of grasp-aligned activity profiles divided M1 pyramidal neurons
+    into 7 functional clusters with distinct temporal dynamics, present in both control and
+    MitoPark mice.
+  source: Figure 6A; Supplementary Figure 5A-D; Results, Population encoding of movement by M1
+    neurons is impaired in Parkinsonism, paragraph 1
+  quote: Based on their distinct temporal dynamics, cortical pyramidal neurons can be categorized
+    into 7 functional subpopulations (referred to as clusters hereinafter) in both control and
+    MitoPark mice
+  expected:
+    quantity: number of clusters
+    value: 7
+    tolerance: 0
+  criterion: The pipeline of spectral_clustering_allages.mlx as in the opening comment, on all
+    accepted cells of all mice, groups, cell types and ages, each cell's denoised trace averaged
+    over isolated reaches from -1 to +1 s around grasp onset (Methods, Spectral clustering
+    analysis). The Methods choose the number of clusters by the silhouette score; the code computes
+    the silhouette over K = 2 to 10 and then fixes K = 7. Reproduced when the silhouette maximum
+    is at K = 7; partially reproduced when it is not, in which case the K = 7 solution of the
+    code is used by the claims that depend on this one. The silhouette curve, the ARI stability and the number of
+    cells of each group in each cluster are reported. Clusters are numbered as the paper's by
+    matching each cluster's mean profile and cell counts to the Source Data Table (Fig. 6B to 6I
+    give per cluster and age the mean AUC and the cell counts of each group).
+- id: supp5e-cluster-modulation-overlap
+  statement: Clusters 2 and 3 overlapped largely with up-modulated neurons, clusters 1, 6 and 7
+    with down-modulated neurons, and all clusters partly with non-modulated neurons.
+  source: Supplementary Figure 5E; Results, Population encoding of movement by M1 neurons is
+    impaired in Parkinsonism, paragraph 2
+  quote: Interestingly, while clusters 2 and 3 overlapped largely with the activity-based
+    up-modulated category, clusters 1, 6, and 7 overlapped with the down-modulated category. All
+    clusters partially overlapped with the non-modulated category
+  criterion: Cluster labels from fig6-seven-functional-clusters, categories from fig4d, pooled over
+    ages, per group (Supp. Fig. 5E). "Overlapped largely" is read as (a) more than half of the
+    up-modulated cells fall in clusters 2 and 3 together and more than half of the down-modulated
+    cells in clusters 1, 6 and 7 together, or (b) up-modulated cells are the most frequent modulated
+    category in clusters 2 and 3, and down-modulated cells in clusters 1, 6 and 7. Reproduced when
+    a reading holds in both groups and every cluster contains non-modulated cells.
+  depends_on:
+  - fig6-seven-functional-clusters
+  - fig4d-fewer-modulated-pyramidal
+- id: fig6fi-cluster-proportions
+  statement: The proportions of pyramidal neurons in the 7 clusters stayed relatively consistent
+    across ages in controls but fluctuated in MitoPark mice, giving significant group differences
+    in 4 of the 7 clusters at 20 weeks.
+  source: Figure 6F-I; Results, Population encoding of movement by M1 neurons is impaired in
+    Parkinsonism, paragraph 3
+  quote: In particular, the proportion of pyramidal neurons across different clusters remained
+    relatively consistent in control mice of different ages. In contrast, MitoPark mice exhibited
+    longitudinal fluctuations in these proportions between 14 and 20 weeks, resulting in
+    significant group differences in 4 of 7 clusters at 20 weeks
+  statistics:
+  - about: control against MitoPark proportion of cells in a cluster, at 20 weeks, clusters 1, 2, 3
+      and 6 (Source Data Table, chi-square(1) = 6.544, 7.029, 5.072 and 21.89)
+    test: Chi-square test
+    p: 0.05
+    p_relation: "<"
+  expected:
+    quantity: clusters with a significant group difference at 20 weeks
+    value: 4
+    tolerance: 0
+  criterion: Cells and clusters from fig6-seven-functional-clusters. For each cluster and age, a
+    2 x 2 chi-square test without continuity correction of cells in the cluster against cells in
+    other clusters, control against MitoPark, pooled over mice (legend; the Source Data Table's
+    chi-square values have 1 df and match chisq.test with correct = FALSE, as
+    linear_mixed_models.qmd notes), uncorrected; BH across the four ages within a cluster is a
+    variant. Reproduced when exactly 4 clusters differ at 20 weeks (p < 0.05), with the matched
+    numbering making them clusters 1, 2, 3 and 6 as in the Source Data Table. The consistency
+    across ages is judged as in the code (spectral_clustering_allages.mlx, section D), Fisher exact
+    tests of each pair of ages within a group and cluster, BH over all of them; the code runs these
+    separately by cell type label (its table has a CellType column), while Fig. 6F-I pool the
+    cells, so the pooled version is the main one and the per-cell-type version a variant. That
+    part holds when controls have fewer significant age pairs than MitoPark mice. Partially reproduced when
+    only one of the two parts holds, or when 3 or 5 clusters differ at 20 weeks. The binomial mixed
+    models of linear_mixed_models.qmd (Figures 6F to 6I) are reported as a variant.
+  depends_on:
+  - fig6-seven-functional-clusters
+- id: fig7a-reach-decoding-accurate
+  statement: A binomial logistic regression on population activity reliably distinguished reach
+    from non-reach segments in all mice and ages, with consistently high balanced accuracy.
+  source: Figure 7A; Supplementary Figure 6B; Results, Population encoding of movement by M1
+    neurons is impaired in Parkinsonism, paragraph 4
+  quote: This model reliably distinguished reach from non-reach segments across mice and ages ...
+    as indicated by consistently high balanced accuracy
+  criterion: Per mouse and age, the pipeline of binomial_logistic_regression.mlx as in the opening
+    comment (Methods, Binomial logistic regression), on all accepted cells. Reach segments are 2-s
+    windows around the grasp onset of isolated reaches; non-reach segments are the same number of
+    randomly placed, non-overlapping 2-s windows drawn from periods without reaching, open between
+    (a) the non-reach epochs (at least 30 s without reaches) and (b) any 2-s window that does not
+    overlap a reach segment. Mice with fewer than 5 reaches at any age are excluded, open between
+    excluding the mouse entirely and excluding only that session. The Source Data Table gives
+    group means 0.75 to 0.83 at every group and age, and per-mouse values down to 0.44 (ncb2752),
+    0.49 (ncb1855) and 0.5 (ncb1903), so "across mice" is read from the group means. Reproduced
+    when the group mean balanced accuracy is at least 0.675 (0.75 less 10%) at every age in both
+    groups; partially reproduced when every group mean exceeds 0.5 (chance) but some fall below
+    0.675. Per-mouse values are reported.
+  depends_on:
+  - fig6-seven-functional-clusters
+- id: fig7a-accuracy-no-group-difference
+  statement: Balanced accuracy of reach decoding did not differ between MitoPark mice and controls
+    at any age.
+  source: Figure 7A; Results, Population encoding of movement by M1 neurons is impaired in
+    Parkinsonism, paragraph 5
+  quote: although balanced accuracy in MitoPark mice was comparable to that of controls even as
+    they aged
+  criterion: A claim of absence, judged on the paper's test. Balanced accuracy per mouse and age
+    from fig7a-reach-decoding-accurate; BalancedAccuracy ~ group * age + (1 | mouse), age contrasts
+    with Kenward-Roger df, BH across ages (legend, "Linear mixed-effects model, followed by
+    Benjamini-Hochberg correction"; linear_mixed_models.qmd, Figure 7A). Reproduced when no
+    contrast has adjusted p < 0.05; not reproduced when any does. The Source Data Table gives
+    interaction p = 0.9 and adjusted p = 0.45, 0.45, 0.66 and 0.45.
+  depends_on:
+  - fig7a-reach-decoding-accurate
+- id: fig7b-more-pcs-for-85-percent
+  statement: MitoPark population activity needed a significantly larger proportion of principal
+    components than control activity to capture 85% of the variance.
+  source: Figure 7B; Results, Population encoding of movement by M1 neurons is impaired in
+    Parkinsonism, paragraph 5
+  quote: M1 pyramidal neuron activity in MitoPark mice required a significantly larger proportion of
+    principal components to capture 85% of the variance compared with controls
+  statistics:
+  - about: MitoPark against control at each age (Source Data Table, adjusted p = 0.04, 0.002,
+      0.0004 and 0.01; group by age interaction p = 0.47)
+    test: Linear mixed-effects model
+    p: 0.05
+    p_relation: "<"
+    corrected: Benjamini-Hochberg
+  criterion: Per mouse and age, from the folds of fig7a-reach-decoding-accurate, the number k of
+    PCs whose cumulative explained variance first reaches 85% on the training fold, as a
+    percentage, averaged over folds. The denominator is not stated; the readings are (a) the number
+    of components pca returns for the training fold (at most the number of training segments minus
+    1) and (b) the number of training segments. PercPC ~ group * age + (1 | mouse), tested with
+    anova(model, ddf = "Kenward-Roger"), then age contrasts with Kenward-Roger df, BH across ages
+    (linear_mixed_models.qmd, Figure 7B, which reads the result as "Interaction not significant.
+    Overall effect of group is significant, with higher proportion in mitopark"). Reproduced,
+    under a reading, when the group effect has p < 0.05 with MitoPark higher; the per-age
+    contrasts are reported. The Source Data Table's per-mouse values (control about 10
+    to 50%, MitoPark about 30 to 55%) agree with the text, while its summary rows (control 55.9 to
+    72.1, MitoPark 22.1 to 35.8) are reversed; the per-mouse values are the ones to compare with.
+  depends_on:
+  - fig7a-reach-decoding-accurate
+- id: fig7c-cluster-weights-diverge
+  statement: The contributions of the functional clusters to reach decoding (absolute model weights
+    around grasp onset) diverged between MitoPark and control mice, particularly at 18 and 20 weeks.
+  source: Figure 7C; Supplementary Figure 7; Results, Population encoding of movement by M1 neurons
+    is impaired in Parkinsonism, paragraph 6
+  quote: We found divergence in clusters’ contribution to movement decoding between MitoPark mice
+    and littermate controls, particularly at 18 and 20 weeks of age
+  criterion: Per mouse and age, the fold-averaged absolute weight of each cluster at each of the 40
+    time points (fig7a-reach-decoding-accurate). Whether the weights are first divided by their
+    maximum per mouse and cluster is open; the readings are (a) normalised, as the MATLAB script
+    writes them and as the R script's bands clipped to 0 to 1 suggest, and (b) raw. Per age and
+    cluster, a GAMM as in Figure7_CoefficientCurvesAnalysis.R (opening comment). A cluster and age
+    "diverge" when (i) the group term has p < 0.05 (the Source Data Table's "p value (group)") or,
+    as a second reading, (ii) the pointwise 95% band of the difference curve excludes zero at some
+    time (Supp. Fig. 7). Reproduced, under a reading, when the number of diverging clusters summed
+    over 18 and 20 weeks exceeds that summed over 14 and 16 weeks and at least one cluster diverges
+    at each of 18 and 20 weeks. The Source Data Table gives, under (i), none at 14 weeks, cluster 2
+    at 16 weeks, clusters 2, 3 and 5 at 18 weeks and clusters 1 and 3 at 20 weeks.
+  depends_on:
+  - fig7a-reach-decoding-accurate
+  - fig6-seven-functional-clusters
+- id: supp6a-weight-variability-no-difference
+  statement: The variability of the absolute temporal weights across cross-validation folds was
+    minimal in both groups and did not differ between MitoPark and control mice.
+  source: Supplementary Figure 6A
+  quote: SD of absolute temporal weights across PCA folds, for each mouse, showing minimal
+    variability in both groups, and no statistically significant differences between them
+  criterion: A claim of absence, judged on the paper's test. Per mouse and age, the SD across the 5
+    folds of each cluster's weight at each time point, averaged over time and clusters
+    (binomial_logistic_regression.mlx, stabilityPerCluster, then averaged over clusters; the
+    averaging over clusters is a standard choice the code does not show). Linear mixed model
+    log(SD) ~ group * age + (1 | mouse), age contrasts with Kenward-Roger df, BH across ages
+    (legend; linear_mixed_models.qmd, "Supplemental Figure 5a", which reads sheet Supp Fig6.A).
+    Reproduced when no contrast has adjusted p < 0.05; not reproduced when any does. The Source
+    Data Table gives adjusted p = 0.002 at 18 weeks, against the legend; the result is reported
+    with that note.
+  depends_on:
+  - fig7a-reach-decoding-accurate
+- id: supp1i-striatal-th-loss
+  statement: At the end of recording, MitoPark mice had a large loss of striatal TH
+    immunoreactivity (striatum to cortex ratio 1.17 against 6.14 in controls).
+  source: Supplementary Figure 1I; Results, Decreased cortical neuronal activity during progressive
+    Parkinsonism, paragraph 2
+  quote: Striatal TH quantification. Control = 6.14 ± 0.8, N = 15 mice, MitoPark = 1.17 ± 0.13, N =
+    13 mice, p < 0.0001
+  statistics:
+  - test: Mann-Whitney U test
+    p: 0.0001
+    p_relation: "<"
+    n: 15 control and 13 MitoPark mice
+  expected:
+  - quantity: striatum to cortex TH ratio, control
+    value: 6.14
+    tolerance: 0.8
+  - quantity: striatum to cortex TH ratio, MitoPark
+    value: 1.17
+    tolerance: 0.13
+  criterion: TH immunofluorescence in the striatum and the cortex of 3 sections per mouse, ratio
+    striatum over cortex averaged per mouse (Methods, Immunofluorescent staining and confocal
+    imaging). The TH quantification protocol the Methods cite (protocols.io
+    dx.doi.org/10.17504/protocols.io.n2bvj85qngk5/v1) measures the mean gray value in ImageJ in a
+    150 x 150 rectangle in the striatum and one in the cortex of each hemisphere, at 20x with
+    identical settings; its final formula is a left over right ratio of background-subtracted
+    values, made for unilateral lesions, which the Methods replace by the striatum over cortex
+    ratio. So per section, mean striatal over mean cortical gray value from those rectangles. Left open are
+    where in the striatum and cortex the rectangles sit (standard choice, dorsal striatum and the
+    overlying cortex) and whether the two hemispheres are averaged before or after the ratio.
+    Tolerances are the legend's SEM. Reproduced when both means are within tolerance and the Mann-Whitney test
+    has p < 0.0001.
+  data: elsewhere
+  where: Zenodo doi:10.5281/zenodo.20213678 (TH images.zip)
+- id: supp1df-lens-position-matched
+  statement: The rostrocaudal, mediolateral and dorsoventral coordinates of the GRIN lens bottoms
+    did not differ between control and MitoPark mice.
+  source: Supplementary Figure 1D-F; Results, Decreased cortical neuronal activity during
+    progressive Parkinsonism, paragraph 2
+  quote: there were no differences in the rostrocaudal, mediolateral, or dorsolateral coordinates of
+    the bottom edges of the GRIN lenses in control and MitoPark mice
+  criterion: A claim of absence. Lens coordinates from histology registered with QuickNII and
+    VisuAlign (Methods). The paper names no test; the readings are (a) a Mann-Whitney U test per
+    coordinate, the test of Supp. Fig. 1I, and (b) an unpaired t-test. Reproduced when no
+    coordinate differs at p < 0.05 under either reading. The registration images are not in
+    version 20213678 of the deposit; the later version 24798336 holds "confocal images.zip". The
+    Source Data Table of version 20213678 lists each mouse's registered coordinates (sheets Supp
+    Fig 1.B to 1.D, AP start, ML, DV), which give the paper's own values to compare with.
+  data: elsewhere
+  where: Zenodo doi:10.5281/zenodo.24798336 (confocal images.zip)
+checks:
+- date: 2026-12-12
+  kind: agent
+  model: claude-opus-5-5
+  ready: true
+  changes:
+  - supp3-pairwise-correlation-unchanged. The criterion said only IT cells had uncorrected p below 0.05 in the Source Data Table; CSp non-reaching cells also do (tau 0.25 at 18 weeks, p = 0.036; tau 0.9 at 20 weeks, p = 0.034). Listed them all, and said that the BH reading which decides the outcome is not named by the paper, so the outcome rests on it as an assumption.
+  - fig5-stable-csp-fraction. The Source Data Table (Fig. 5C, 5D) holds the categories of the tracked cells; reading (a) reproduces the paper's 4% and 10% from them (6/146 and 16/146) and (b) and (c) do not. Reading (a) is now the one judged, the others variants, and the cell and mouse counts are given.
+  - fig5-fleiss-kappa. On the Source Data Table's categories the complete-case reading gives 0.273 and 0.114, the paper's values, and the other reading 0.21 and 0.01; complete cases is now the reading judged. The MitoPark tolerance was 0.01, which excludes the 0.114 behind the paper's "0.1"; set to 0.05, half a unit of the reported decimal.
+  - fig6-seven-functional-clusters. Removed the 0.01 silhouette margin, which no part of the paper or code gives; reproduced now needs the silhouette maximum at K = 7.
+  - fig6fi-cluster-proportions. The code's Fisher tests of age pairs are run separately by cell type (CellType column of fisher_results); said so, with the pooled version as the main one, as Fig. 6F-I pool cells.
+  - fig7a-reach-decoding-accurate. The criterion required every mouse's balanced accuracy above 0.5, which the paper's own Source Data fail (0.44, 0.49, 0.5); the paper's "consistently high" is now judged on the group means against the Source Data range (0.75 to 0.83, lower bound less 10%).
+  - fig7b-more-pcs-for-85-percent. Replaced the made-up rule "significant at three or more ages" with the group effect the code tests (anova with Kenward-Roger df) and reads as the result.
+  - supp6a-weight-variability-no-difference. The code fits log(SD) ~ group * age + (1 | mouse), not SD; corrected.
+  - supp1i-striatal-th-loss. The ROI was called a standard choice; the TH protocol the Methods cite fixes 150 x 150 rectangles in striatum and cortex with ImageJ mean gray value. Added it, and named rectangle placement and hemisphere averaging as open.
+  - supp1df-lens-position-matched. Noted that the Source Data Table lists each mouse's registered lens coordinates (sheets Supp Fig 1.B to 1.D).
+  - Not settled. supp3-pairwise-correlation-unchanged and supp6a-weight-variability-no-difference are claims of absence that the paper's own Source Data contradict under its stated p < 0.05 (uncorrected quantile tests; adjusted p = 0.002 at 18 weeks for Supp. Fig. 6A). The files record this; an attempt cannot match both the paper's words and its numbers.
+  - Not settled. The peri-event classification (IDEAS workflow, the statistic tested against the shuffles) and the magnitude and variability measures remain open between the readings listed in the opening comment; no code for them is in the deposit.
+  - Not settled. supp1df-lens-position-matched names no test in the paper; the two readings stand.

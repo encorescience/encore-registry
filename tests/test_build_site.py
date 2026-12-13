@@ -922,8 +922,8 @@ def test_the_bars_menu_lists_the_audiences_and_marks_the_page_being_read(built):
 
 
 def test_the_home_page_says_what_encore_does_and_shows_the_registrys_own_numbers(built):
-    """The home page is for a visitor who has not seen the registry. Its evidence is read from the record: the
-    example is a verified attempt of a real paper, and the numbers are the registry's."""
+    """The home page is for a visitor who has not seen the registry. Its numbers are read from the record. Its
+    header is the question, the answer in two sentences and two buttons, with no example beside them."""
     data, out = built
     home = (out / "index.html").read_text()
     assert "<h1>Do the deposited data support the paper?</h1>" in home
@@ -936,14 +936,18 @@ def test_the_home_page_says_what_encore_does_and_shows_the_registrys_own_numbers
     assert f'<span class="n">{sum(counts.values()):,}</span><span class="l">claims given an outcome</span>' in home
     n_papers = sum(1 for q in site.papers_of(data) if q["attempts"])
     assert f'<span class="n">{n_papers:,}</span><span class="l">papers checked</span>' in home
+    header = home[home.index('<header class="hero">'):home.index("</header>")]
+    assert header.count("<p") == 3 and "<figure" not in header and 'class="shot"' not in home
+    # The example is on the page for journals: a verified attempt of a real paper, with claims of several outcomes.
     papers = {q["doi"]: q for q in site.papers_of(data) if q["attempts"]}
     shown = site.home_example(data, attempts, papers)
     if shown:
         attempt, paper = shown
         assert attempt["tier"] != "runs" and attempt["findings"]
         assert sum(1 for n in site.outcome_counts(attempt, "paper").values() if n) >= 2
-        card = home[home.index('<figure class="shot">'):home.index("</figure>")]
-        assert f'href="papers/{paper["key"]}/"' in card and html.escape(paper["title"]) in card
+        page = (out / "journals" / "index.html").read_text()
+        card = page[page.index('<figure class="shot">'):page.index("</figure>")]
+        assert f'href="../papers/{paper["key"]}/"' in card and html.escape(paper["title"]) in card
         assert any(html.escape(site.squash(o["statement"])) in card for o in attempt["outcomes"])
     # A link to an attempt by its old anchor on the home page still reaches it.
     assert "location.hash.match(/^#attempt-(.+)$/)" in home
