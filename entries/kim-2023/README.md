@@ -48,7 +48,7 @@ the square arrays of 000632 (diagonals and radii); and that each strobe file hol
 train. The images carry no time, so there is no clock to check.
 
 - `reproduce_kim_2023.ipynb`: the analysis. It takes about 25 minutes, most of it streaming the
-  41 images (about 62 GB) into memory one at a time.
+  41 images (about 63 GB) into memory one at a time.
 - `kim2023.py`: loading the files by parallel range requests, block-mean reduction, electrode
   detection, the ROI layout, the two field models and the strobe pole measures. Other notebooks
   on these dandisets can import it.

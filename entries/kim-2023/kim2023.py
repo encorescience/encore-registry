@@ -29,8 +29,9 @@ Where the parameters come from:
 - Background: the mean YP inside the electrode footprints of the same image (Methods 4.4, "To
   account for 'spontaneous' YP uptake, measurements were also performed within the hollow
   electrodes' footprints"); subtraction is the claims file's reading. The inner 70% of the
-  footprint radius is used, an assumption: it is the flat floor of the footprint's radial
-  profile, without the edge transition. The notebook runs the other ranges (the lumen, 0 to 0.3;
+  footprint radius is used, an assumption: it is the inside of the footprint without the edge
+  transition, which starts at about 0.7 of the radius. It is not flat everywhere: in two of the
+  833 kHz controls it takes in a brighter footprint centre. The notebook runs the other ranges (the lumen, 0 to 0.3;
   0.5, 0.9 and the whole footprint; the wall annulus 0.33 to 0.7) and per-electrode backgrounds.
 - Saturation: `SATURATED`, the highest value the images hold; pixels at or above it are counted
   per block as they load.
@@ -47,7 +48,7 @@ Where the parameters come from:
   measured cell is the cell at the image centre (an assumption: the files do not name it). Poles
   are the quarter sectors of the cell mask facing top, bottom, left and right (Figure 5 legend
   names these sides). Change is taken from the mean before the first pulse (claims file, a
-  standard choice); frame 0 is a dark frame and is dropped. `STROBE_DT_NS = 50` is the step of
+  standard choice); frame 0, a dark frame in 9 of the 10 files, is dropped. `STROBE_DT_NS = 50` is the step of
   Methods 4.5 ("decreased or increased in 50 ns steps"); the file's rate attribute says 40 MHz.
 """
 
@@ -307,7 +308,7 @@ def um_per_block(elec, block: int = BLOCK) -> float:
 def background(yp: np.ndarray, elec, frac: float = 0.7, inner: float = 0.0) -> float:
     """Mean YP inside the footprints (from `inner` to `frac` of the radius), all electrodes pooled.
 
-    The main reading, 0 to 0.7, is the flat floor of the footprint's radial profile; the edge
+    The main reading, 0 to 0.7, is the inside of the footprint's radial profile; the edge
     transition (about 0.8 to 1.1 of the radius, where the profile climbs to the level outside)
     is left out. Other ranges are variants (notebook, Figure 2).
     """
@@ -488,8 +489,8 @@ def centre_cell(x: np.ndarray):
 def pole_traces(x: np.ndarray):
     """Pole emission over whole-cell emission for the top, bottom, left and right quarter sectors.
 
-    Background (5th percentile of the mean frame) is subtracted first. Frame 0 (a dark frame) is
-    dropped, so index 0 of the result is frame 1.
+    Background (5th percentile of the mean frame) is subtracted first. Frame 0 (a dark frame in 9 of
+    the 10 files) is dropped, so index 0 of the result is frame 1.
     """
     cell, bg = centre_cell(x)
     yy, xx = np.nonzero(cell)
