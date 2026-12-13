@@ -29,7 +29,11 @@ Where the parameters come from:
 - Background: the mean YP inside the electrode footprints of the same image (Methods 4.4, "To
   account for 'spontaneous' YP uptake, measurements were also performed within the hollow
   electrodes' footprints"); subtraction is the claims file's reading. The inner 70% of the
-  footprint radius is used, a standard choice that keeps the rim out.
+  footprint radius is used, an assumption: it is the flat floor of the footprint's radial
+  profile, without the edge transition. The notebook runs the other ranges (the lumen, 0 to 0.3;
+  0.5, 0.9 and the whole footprint; the wall annulus 0.33 to 0.7) and per-electrode backgrounds.
+- Saturation: `SATURATED`, the highest value the images hold; pixels at or above it are counted
+  per block as they load.
 - ROI layout for Figure 2: 32 ROIs evenly spaced on the bisecting line from the midpoint between
   the base electrodes to the edge of the apex footprint (claims file, opening comment, a standard
   choice recorded as a deviation). ROIs are squares aligned with the image axes, a standard
@@ -78,6 +82,9 @@ DISH_DIAMETER_MM = 35.0
 FD_H_MM = 0.05
 STROBE_DT_NS = 50.0
 YP, MEMBRITE = 1, 0
+# The camera's ceiling: the highest value in the images is 65435 (a few MemBrite pixels reach
+# 65535); pixels at or above it are counted as saturated.
+SATURATED = 65435
 # Side lengths (blocks of 16 px) of the triangular array, from the footprints found in the 15
 # images of 000631 (base 447 to 464, legs 623 to 668): a search window, not a measurement.
 TRIANGLE_SHAPE = ((400, 520), (570, 720))
@@ -144,19 +151,26 @@ def read_metadata(f: h5py.File) -> dict:
 
 
 def load_image_blocks(dandiset: str, asset: dict, block: int = BLOCK):
-    """Block means (2, rows // block, cols // block) of both channels, and the file metadata."""
+    """Block means (2, rows // block, cols // block) of both channels, and the file metadata.
+
+    meta["sat"] holds, per channel and block, the number of pixels at or above `SATURATED`.
+    """
     f = open_nwb_h5(dandiset, asset)
     ds = f["acquisition/ScaningImaging/data"]
     H, W, C = ds.shape
     Hb, Wb = H // block, W // block
     out = np.zeros((C, Hb, Wb), np.float32)
+    sat = np.zeros((C, Hb, Wb), np.uint16)
     step = ds.chunks[0] * block // np.gcd(ds.chunks[0], block)
     for c in range(C):
         for y0 in range(0, Hb * block, step):
             y1 = min(y0 + step, Hb * block)
-            s = ds[y0:y1, : Wb * block, c].astype(np.float32)
-            out[c, y0 // block : y1 // block] = s.reshape((y1 - y0) // block, block, Wb, block).mean(axis=(1, 3))
+            raw = ds[y0:y1, : Wb * block, c]
+            s = raw.astype(np.float32).reshape((y1 - y0) // block, block, Wb, block)
+            out[c, y0 // block : y1 // block] = s.mean(axis=(1, 3))
+            sat[c, y0 // block : y1 // block] = (s >= SATURATED).sum(axis=(1, 3))
     meta = read_metadata(f)
+    meta["sat"] = sat
     meta["shape"] = ds.shape
     meta["dtype"] = str(ds.dtype)
     meta["description"] = f["acquisition/ScaningImaging"].attrs.get("description")
@@ -290,14 +304,31 @@ def um_per_block(elec, block: int = BLOCK) -> float:
     return NEEDLE_OD_UM / (2 * r)
 
 
-def background(yp: np.ndarray, elec, frac: float = 0.7) -> float:
-    """Mean YP inside the footprints (inner `frac` of the radius), all electrodes pooled."""
+def background(yp: np.ndarray, elec, frac: float = 0.7, inner: float = 0.0) -> float:
+    """Mean YP inside the footprints (from `inner` to `frac` of the radius), all electrodes pooled.
+
+    The main reading, 0 to 0.7, is the flat floor of the footprint's radial profile; the edge
+    transition (about 0.8 to 1.1 of the radius, where the profile climbs to the level outside)
+    is left out. Other ranges are variants (notebook, Figure 2).
+    """
     H, W = yp.shape
     Y, X = np.ogrid[:H, :W]
     m = np.zeros((H, W), bool)
     for x, y, r in elec:
-        m |= (X - x) ** 2 + (Y - y) ** 2 < (frac * r) ** 2
+        d2 = (X - x) ** 2 + (Y - y) ** 2
+        m |= (d2 < (frac * r) ** 2) & (d2 >= (inner * r) ** 2)
     return float(yp[m].mean())
+
+
+def radial_profile(yp: np.ndarray, elec, step: float = 0.1, stop: float = 1.5) -> np.ndarray:
+    """Mean YP in rings of `step` footprint radii around each footprint, averaged over the footprints."""
+    H, W = yp.shape
+    Y, X = np.mgrid[:H, :W]
+    out = []
+    for x, y, r in elec:
+        d = np.hypot(X - x, Y - y) / r
+        out.append([yp[(d >= a) & (d < a + step)].mean() for a in np.arange(0, stop, step)])
+    return np.mean(out, 0)
 
 
 def roi_mean(img: np.ndarray, x: float, y: float, half: float) -> float:
