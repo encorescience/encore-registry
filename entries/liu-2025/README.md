@@ -13,17 +13,17 @@ maps of the paper are not in it.
 | Coherence factor beta of 0.72 from a static phantom | Blocked: data missing |
 | rho1 and 1/tau_c1 highest in pial vessels | Reproduced (assumed masks) |
 | rho2 lower in vessels, 1/tau_c2 similar | Partially reproduced |
-| Mean rho2 0.028 in vessels and 0.038 in parenchyma | Reproduced (assumed mouse and mask) |
+| Mean rho2 0.028 in vessels and 0.038 in parenchyma | Partially reproduced (one mouse of three matches) |
 | rho2 does not approach zero in most vessel pixels | Reproduced |
-| Permanent stroke: blood flow reduced over 80%, for 48 h | Reproduced under one reading |
+| Permanent stroke: blood flow reduced over 80%, for 48 h | Reproduced under one reading (assumed ROI and mouse) |
 | Permanent stroke: OCT core expands | Blocked: data missing |
-| Permanent stroke: 1/tau_c2 falls more than four-fold within 1 h | Reproduced |
+| Permanent stroke: 1/tau_c2 falls more than four-fold within 1 h | Reproduced (assumed ROI and mouse) |
 | Permanent stroke: slowed region contracts and overlaps the OCT core | Blocked: data missing |
-| Permanent stroke: core 1/tau_c2 back to about half of baseline beyond 3 h | Reproduced (assumed ROI) |
-| Transient stroke: blood flow reduced over 80% during occlusion | Not reproduced (assumed ROI) |
+| Permanent stroke: core 1/tau_c2 back to about half of baseline beyond 3 h | Reproduced, close to the limit (assumed ROI and mouse) |
+| Transient stroke: blood flow reduced over 80% during occlusion | Partially reproduced (only in boxes placed on the tested maps) |
 | Transient stroke: reduced-SSD region contracts by 90 minutes | Reproduced |
 | Transient stroke: vessel blood flow back to baseline at 1.5 h | Not reproduced |
-| Transient stroke: SSD falls after reperfusion, region gone by 5 h | Reproduced under one reading |
+| Transient stroke: SSD falls after reperfusion, region gone by 5 h | Partially reproduced |
 | Transient stroke: core 1/tau_c2 from about 1/2 to about 1/4 of baseline | Not reproduced |
 | Transient stroke: both rates above baseline beyond 5 h | Reproduced (assumed ROI) |
 
@@ -31,8 +31,10 @@ A failure to reproduce here may be a failure of this attempt, not of the paper: 
 reasoning and the differences from the paper's method.
 
 The paper's stroke-core boxes, hand-drawn vessel masks and OCT outlines are not in the
-dandiset, so the ROIs and masks are drawn here, and most outcomes rest on them. Two placements
-of the core box and two masks are run, and the notebook shows every result. The files do not
+dandiset, so the ROIs and masks are drawn here, and most outcomes rest on them. The core box is
+placed where both blood flow and slow dynamics fell most during the occlusion, with boxes placed
+on either rate alone and three box sizes as variants; the masks are run in three kinds at three
+vessel thresholds. The notebook shows every result. The files do not
 say which mouse is in which figure. sub-003 (male, 17 weeks, transient schedule) is taken as the
 transient mouse and sub-001 as the permanent one; sub-002 is shown as a variant. The attempt
 record, with the reasons and the differences from the paper's method, is
@@ -46,13 +48,16 @@ Checks made in the notebook:
   deposited maps and shows that the SSD beta' is K^2 at 1 s per pixel and that `R` is the
   coefficient of determination
 - which fitted map each contrast stack of sub-002 belongs to
-- the registration of time points
+- the registration of time points: the shift from each map alone, the correlation before and
+  after, and overlays; a rigid shift aligns the maps only in part
+- that sub-001 and sub-002 are different animals (their baseline vessel patterns do not match)
+- that the files store no acquisition time or description for the three 1.5-h maps of sub-003
 - that the time labels agree with the stroke: blood flow falls after occlusion in every mouse,
   and in sub-003 it recovers after release
 
 No analysis uses random draws.
 
-- `reproduce_liu_2025.ipynb`: the analysis. It takes about four minutes, most of it streaming
-  the files.
+- `reproduce_liu_2025.ipynb`: the analysis. It takes about eight minutes, most of it streaming
+  the files and refitting a grid of pixels.
 - `lsci.py`: loading, the models of Eqs. 2 and 3, registration, masks and the core ROI. Other
   notebooks on this dandiset can import it.

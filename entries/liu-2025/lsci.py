@@ -28,25 +28,32 @@ Where the parameters come from:
   say whether maps were registered; the deposited maps are not (shifts of up to about 50
   pixels), so per-pixel comparisons need it. Shifts are estimated from the band-passed
   log 1/tau_c1 map and the band-passed -log beta' map together (sigma 3 and 30 pixels, search
-  +/-60 pixels at half resolution). This is an assumption: it changes the per-pixel region areas
-  a little, and the notebook shows them with and without it. ROI means barely move.
+  +/-60 pixels at half resolution). This is an assumption. The notebook prints the estimate
+  from each map alone, the correlation before and after the shift, and the ROI means and region
+  areas with and without registration.
 - `vessel_masks`: the paper's Figure 2(c) masks were drawn by hand and are not in the
   dandiset. Reading (a) is the claims file's fallback (fig1b-oblique-vessel-contamination):
   vessels are pixels with 1/tau_c1 above the 90th percentile of the baseline map, parenchyma
   the rest. Reading (b), an assumption made here, removes the large-scale gradient first:
   vessels are pixels whose band-passed log 1/tau_c1 (sigma 2 minus sigma 25 pixels) is above
-  its 90th percentile, parenchyma those below its median. Pixels outside the cranial window
-  (`window_mask`) are left out of both.
+  its 90th percentile, parenchyma those below its median. The vessel percentile (`pct`, 90 by
+  default) is varied in the notebook (85 and 95). Called with the map 1/beta' (SSD `Beta`) and
+  reading (b), it gives a mask that does not select on 1/tau_c1. Pixels outside the cranial
+  window (`window_mask`) are left out of both.
 - `window_mask`: pixels inside the cranial window, those whose baseline FSD fit has R of at
   least 0.9 and whose 1/tau_c1, smoothed over 51 pixels, is above the 2nd percentile; a
   standard choice that only drops the dark corners outside the window.
 - `core_box`: the stroke-core ROI of Figures 3 and 4 is a box on the 48-h images whose
   position and size the paper does not give, and the OCT maps that defined the core are not in
-  the dandiset. It is placed here as an assumption, under two readings of where the core is:
-  (a) where blood flow is most reduced, the minimum of the smoothed (sigma 50 pixels) ratio of
-  1/tau_c1 to baseline averaged over the occlusion measurements of the first hour; (b) where
-  slow dynamics are most reduced, the same for 1/tau_c2. Box sides of 75, 150 (main) and 300
-  pixels are run. The centre is kept 160 pixels from the image edges.
+  the dandiset. It is placed here as an assumption, at the minimum of a smoothed (sigma 50
+  pixels) ratio to baseline averaged over the occlusion measurements (0.5 and 1 h, and 1.5 h
+  before release in the transient mouse), under three readings of where the core is: (a) where
+  blood flow fell most (1/tau_c1); (b) where slow dynamics fell most (1/tau_c2); (c) where both
+  fell most (the geometric mean of the two ratios), the main reading, because the paper averages
+  both rates over one box per mouse (Figures 3(d) and 4(d) legends) and a centre placed on one
+  rate favours the claims on that rate. Box sides of 75, 150 (main) and 300 pixels are run. The
+  centre is only kept far enough from the image edges for the box to fit (`edge`, half the
+  side); the cranial window fills the image.
 """
 
 from __future__ import annotations
@@ -70,7 +77,6 @@ FSD_RANGE_MS = (4.4, 440.0)    # Methods, paragraph 5
 SSD_RANGE_MS = (1000.0, 40000.0)
 BOX_SIDES = (75, 150, 300)
 BOX_MAIN = 150
-EDGE = 160
 
 
 @lru_cache(maxsize=1)
@@ -159,14 +165,26 @@ def _band(m):
     return ((m - m.mean()) / m.std())[::2, ::2]
 
 
-def estimate_shift(maps, refs, search: int = 60) -> tuple[int, int, float]:
-    """Integer (dy, dx) that best aligns `maps` to `refs` (lists of 2-D maps, summed surfaces)."""
+def _surface(maps, refs):
+    """Mean cross-correlation surface of band-passed maps and references, at half resolution."""
     total = None
     for m, r in zip(maps, refs):
         a, b = _band(m), _band(r)
         c = signal.fftconvolve(a, b[::-1, ::-1], mode="same") / a.size
         total = c if total is None else total + c
-    total /= len(maps)
+    return total / len(maps)
+
+
+def shift_corr(maps, refs, dy: int, dx: int) -> float:
+    """Value of the correlation surface at the shift (dy, dx), e.g. (0, 0) before registration."""
+    total = _surface(maps, refs)
+    cy, cx = np.array(total.shape) // 2
+    return float(total[cy + dy // 2, cx + dx // 2])
+
+
+def estimate_shift(maps, refs, search: int = 60) -> tuple[int, int, float]:
+    """Integer (dy, dx) that best aligns `maps` to `refs` (lists of 2-D maps, summed surfaces)."""
+    total = _surface(maps, refs)
     cy, cx = np.array(total.shape) // 2
     w = search // 2
     sub = total[cy - w:cy + w, cx - w:cx + w]
@@ -209,16 +227,16 @@ def window_mask(fsd: dict) -> np.ndarray:
     return (fsd["R"][0] >= 0.9) & (sm > np.percentile(sm, 2))
 
 
-def vessel_masks(rate1, window, reading: str):
+def vessel_masks(rate1, window, reading: str, pct: float = 90):
     """Vessel and parenchyma masks from a baseline 1/tau_c1 map (module docstring)."""
     if reading == "a":
-        thr = np.percentile(rate1[window], 90)
+        thr = np.percentile(rate1[window], pct)
         ves = (rate1 > thr) & window
         par = (rate1 <= thr) & window
     else:
         lr = np.log(rate1)
         bp = ndimage.gaussian_filter(lr, 2) - ndimage.gaussian_filter(lr, 25)
-        ves = (bp > np.percentile(bp[window], 90)) & window
+        ves = (bp > np.percentile(bp[window], pct)) & window
         par = (bp < np.percentile(bp[window], 50)) & window
     return ves, par
 
@@ -236,7 +254,7 @@ def smoothed_ratio(maps, base, idx, sigma=50):
     return sm(num) / sm(base)
 
 
-def core_center(ratio, window, edge: int = EDGE) -> tuple[int, int]:
+def core_center(ratio, window, edge: int) -> tuple[int, int]:
     r = np.where(window, ratio, np.inf)
     r[:edge] = np.inf
     r[-edge:] = np.inf
