@@ -169,10 +169,12 @@ outcomes:
     count per recording (summing to 103). (b) A fresh sort. The paper's Kilosort (the MATLAB
     version) needs MATLAB and a CUDA GPU, which the runner lacks. The notebook times Kilosort4
     4.1.7 on the runner's four CPUs (cell too-large-units-sorted) on the first 20 s and 60 s of
-    amplifier2014-11-13T14_59_40, the longest ketamine recording; they took 36 s and 98 s, at most
-    4.3 GB of memory for the whole notebook, which is 1.56 s per second of 30 kHz data and a fixed
-    cost of 5 s per run. The 11 in vivo recordings hold 211,984,800 samples per channel (8,594 s),
-    so the sort alone is estimated at 3.1 h, over the 60 minute notebook limit. Reading (b) would also replace the manual Phy curation, which
+    amplifier2014-11-13T14_59_40, the longest ketamine recording. In the run recorded here they took
+    30 s and 81 s, with peak memory of 4.4 GB for the whole notebook, which is 1.28 s per second of
+    30 kHz data and a fixed cost of 4 s per run. The 11 in vivo recordings hold 211,984,800 samples
+    per channel (8,594 s), so the sort alone is estimated at 2.5 h (2.7 h from the slower run alone),
+    2.5 times the 60 minute notebook limit, with drift correction off; a full sort would take longer
+    still. Earlier runs of the same cell gave 2.6 to 2.8 h. Reading (b) would also replace the manual Phy curation, which
     cannot be repeated, by thresholds the paper does not give (finding 4).
   deviations:
   - The timing uses Kilosort4, the CPU-capable successor of the paper's Kilosort (Methods, Analysis,
@@ -368,4 +370,122 @@ verifications:
     outcome: reproduced
     reason: 7.14%, 0.76% and 18.75%. The 0.76% is outside the +-0.1 tolerance, but the criterion
       explicitly accepts a value that rounds to the printed one, and it rounds to 1%.
+    response: No change.
+- date: '2026-12-14'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: The full executed notebook after the round-1 revision, the helper module, the claims file,
+    the attempt record and the paper's full text. Its report is transcripts/neto-2018/verifier-2-report.md.
+    No finding in the record is rated critical, so the round has no findings to review; the verifier
+    said findings 1 and 2 are correctly rated major and finding 3 correctly rated minor.
+  results:
+  - claim: fig1d-gold-impedance-unstable
+    agrees: true
+    outcome: blocked
+    reason: Cells 18 and 19 show that the data set holds no impedance files and no sorting files, and
+      cell 20 now records the HTTP 404 from the paper's data link (B6 resolved).
+    response: No change.
+  - claim: fig1e-pedot-impedance-stable
+    agrees: true
+    outcome: blocked
+    reason: As for fig1d-gold-impedance-unstable, data_missing.
+    response: No change.
+  - claim: fig2b-impedance-values
+    agrees: true
+    outcome: blocked
+    reason: As for fig1d-gold-impedance-unstable, data_missing.
+    response: No change.
+  - claim: fig2c-saline-noise
+    agrees: true
+    outcome: reproduced
+    reason: The numbers are unchanged from round 1 and the printed outputs support them (cell 24). B2,
+      channel 3 on P2, is resolved as finding 3, but cell 17 said the same holds in the urethane
+      recordings made with P2, where channel 3 (6.86, 7.17, 7.44 uV) is below the lowest uncoated
+      channel in each recording (7.43, 7.92, 7.94 uV) and above the other PEDOT channels only; the
+      Summary's "has the noise of an uncoated channel" is supported for saline only. The Summary's
+      "The paper's spreads match the standard deviation over channels" is not true of electronic noise.
+    response: Cell 17 now says that in the urethane recordings channel 3 is above every other PEDOT
+      channel and just below the lowest uncoated channel, and the Summary says it has the noise of an
+      uncoated channel in saline and is above every other PEDOT channel in the urethane recordings.
+      The Summary now says the paper's spreads of the saline and in vivo noise match the standard
+      deviation, and its 0.1 uV spread of the electronic noise matches neither. The values are the
+      same in the new run.
+  - claim: fig2c-saline-rms-median-similar
+    agrees: true
+    outcome: reproduced
+    reason: Unchanged from round 1 and supported by the printed output (cell 27).
+    response: No change.
+  - claim: fig2d-thermal-noise
+    agrees: true
+    outcome: blocked
+    reason: data_missing, as for the other impedance claims.
+    response: No change.
+  - claim: electronic-noise
+    agrees: true
+    outcome: reproduced
+    reason: Unchanged from round 1 and supported by cell 30. B4 is resolved, as cell 10 shows the full
+      23 s spectrum and the noise read at 20 kHz, still within tolerance; B5 is resolved, as cells 30
+      and 31 print the standard error and say the meaning of the 0.1 uV spread is unknown.
+    response: No change to the analysis. The Summary's sentence on the spreads was corrected, as under
+      fig2c-saline-noise.
+  - claim: fig2h-urethane-noise-reduced
+    agrees: true
+    outcome: reproduced
+    reason: Unchanged from round 1 and supported by cell 33. B3 is resolved, with electrode-level tests
+      added in cells 33 and 36 and the caveat about Fig. 2H in cell 37.
+    response: No change; the channel 3 wording in cell 17 and the Summary was corrected as under
+      fig2c-saline-noise.
+  - claim: fig2h-ketamine-noise
+    agrees: true
+    outcome: reproduced
+    reason: Unchanged from round 1 and supported by cell 36; B3 resolved.
+    response: No change.
+  - claim: fig2h-ketamine-noisier-than-urethane
+    agrees: true
+    outcome: reproduced
+    reason: Unchanged from round 1 and supported by cell 39. The laboratory difference between the
+      ketamine and urethane recordings is supported by the paper's ethics section (one set under a UK
+      licence, the other in Portugal), so the claims file does not misread the paper.
+    response: No change.
+  - claim: fig2h-rms-exceeds-median-in-vivo
+    agrees: true
+    outcome: reproduced
+    reason: Unchanged from round 1 and supported by cell 42, including the range 0.55 to 7.07 uV.
+    response: No change.
+  - claim: units-sorted
+    agrees: true
+    outcome: blocked
+    reason: Cell 45 now holds a timing on the runner whose estimate of 2.8 h (3.1 h from the slower run
+      alone) is well over the 1 h limit, and the timing ran with drift correction off, so a full sort
+      would take longer still; using the 30 kHz cost per sample for the 20 kHz recordings is stated and
+      reasonable, and the block holds. But the record and cell 46 quote numbers that cell 45 does not
+      print. The record's 36 s and 98 s, 4.3 GB, 1.56 s per second, 5 s fixed cost and 3.1 h come from
+      a different run, so the round-1 response that the estimate comes from that cell is false, and
+      cell 46's 1.6 s and about 3 h differ from the printed 1.42 s and 2.8 h. The README's "about 15
+      minutes" is also short of the run, about 17 to 19 minutes.
+    response: The record's notes now quote the run recorded here (cell too-large-units-sorted, 30 s and
+      81 s, 1.28 s per second of 30 kHz data, a fixed cost of 4 s, 4.4 GB, an estimate of 2.5 h, 2.7 h
+      from the slower run alone), and the round-1 response is corrected here, since its numbers came
+      from the run made while preparing and not from the notebook. The timing varies between runs
+      (2.5 to 2.8 h in the notebook runs, 3.1 h while preparing), so cell 46, the Summary and the
+      README no longer quote one run's figures. They say the estimate printed above is more than twice
+      the limit, that runs so far gave 2.5 to 3.5 h, and that drift correction was off. Cell 45 now also
+      prints the estimate as a multiple of the limit. The README and the notebook header now give the
+      run time as 10 to 20 minutes and the streaming as 8 to 15 minutes; the three runs of this
+      revision took 11 to 12 minutes and the one the verifier saw about 18. The outcome stays blocked,
+      too_large.
+  - claim: fig2i-largest-p2p-electrode-type
+    agrees: true
+    outcome: blocked
+    reason: too_large, depending on units-sorted, as above.
+    response: As for units-sorted.
+  - claim: fig2i-p2p-similar
+    agrees: true
+    outcome: blocked
+    reason: too_large, depending on units-sorted, as above.
+    response: As for units-sorted.
+  - claim: voltage-divider-loss
+    agrees: true
+    outcome: reproduced
+    reason: Unchanged from round 1 and supported by cell 48.
     response: No change.
