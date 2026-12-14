@@ -269,7 +269,7 @@ outcomes:
   output: claim:fig9g-6ohda-both-components-smaller
   notes: 6-OHDA medians lower for both components in both cell types, fast 101.5 to 11.4 pA (dSPN) and
     87.0 to 7.2 pA (iSPN), slow 147.3 to 27.7 and 188.8 to 14.6 pA. Holm-adjusted p 0.0002, 0.052, 0.017
-    and 0.017 (the code's table gives 0.052 for iSPN fast too). Same outcome under all five seeds. Component
+    and 0.017. Same outcome under all five seeds. Component
     areas (variant) 0.001, 0.091, 0.040, 0.017.
   deviations:
   - The R fits (minpack.lm nls.lm for BF.LM, optim L-BFGS-B for MLE, R's random starts) are replaced by
@@ -400,12 +400,15 @@ outcomes:
     With GABA first the dendritic ratio to glutamate alone is above 1 (peak ratio P3/P1 up to 1.328, glutamatergic-component
     ratio P2/P1 up to 1.122, both at +10 ms). With glutamate first P2/P1 falls to 0.971 (-10 ms) and 0.980
     (-5 ms); P3/P1 never falls below 1 (lowest 0.999996). No dendritic spike in any run (highest dendritic
-    peak -43.26 mV). The attenuation part holds only under the P2/P1 reading.
+    peak -43.26 mV). The attenuation part holds only under the P2/P1 reading. The Figure 4d legend plots
+    the resultant PSP amplitude normalized to control, which reads as P3/P1; which ratio the claim means
+    is put to a reader (questions/belal-2026.yaml).
   deviations:
   - The paper's model (msNEURON_Belal2026 at commit 003dbfe8) is fetched and run with its own code, under
-    NEURON 9.0.1 in place of 8.2.6 (PyPI has no Python 3.13 wheel of 8.2.6). belal_sim.py runs the cells
-    of the paper's simulation notebooks with one run per call, a shorter sim_time and fewer recorded variables;
-    each replacement fails if its text is not found.
+    NEURON 9.0.1 in place of 8.2.6 (PyPI has no Python 3.13 wheel of 8.2.6). 9.0.1 was taken as the current
+    release when the entry was locked; 8.2.7, which also has a Python 3.13 wheel and is closer to 8.2.6,
+    was not tried. belal_sim.py runs the cells of the paper's simulation notebooks with one run per call,
+    a shorter sim_time and fewer recorded variables; each replacement fails if its text is not found.
   - Seven of the paper's 214 Delta t values are run, for time.
   - The criterion does not say which ratio Figure 4d plots; the paper's sim22513 analysis notebook (cells
     12 to 16) computes both P3/P1 and P2/P1. P2/P1 (GABA-alone trace subtracted) is assumed, since the
@@ -416,78 +419,111 @@ outcomes:
 - claim: fig4cd-m1-enhances-fast-gaba-window
   outcome: blocked
   blocked_by: too_large
-  notes: The model runs here (simulations_belal_2026.ipynb, which runs it for three other claims), but
-    one iSPN run of the detailed morphology takes about 200 s (0.3 to 0.5 s of CPU per simulated ms; NEURON
-    threading does not help). This claim needs 216 runs of 830 ms on the paper's grid, estimated 6.8 h
-    with three workers; the 10 ms grid (about 40 min) is too coarse for the 6 ms tolerance. Not run.
+  notes: The model runs here (simulations_belal_2026.ipynb runs it for four other claims), and its
+    synaptic iSPN runs take 0.303 s of process time per simulated ms (0.219 to 0.373), so one run of
+    600 to 830 ms takes 3 to 4 min. This claim needs 216 runs of 830 ms on the paper's grid,
+    estimated 5.0 h with three workers (too-large-estimate); the 10 ms grid (21 runs, 29.3 min) is
+    too coarse for the 6 ms tolerance. Not run.
 - claim: figs2-m1-lowers-spike-threshold
   outcome: not_reproduced
   notebook: simulations_belal_2026.ipynb
   output: claim:figs2-m1-lowers-spike-threshold
-  notes: 'Fast GABA (sim2611, sim2613), -40 mV reading: no spike at N = 11 (peak -43.26 mV) and a spike
-    at 12 (-33.11 mV) in control, threshold 12 against 11; with M1 no spike at 9 (-44.42 mV) and a spike
-    at 10 (-32.36 mV), threshold 10 against 9. M1 lowers the threshold by two, as the paper says, but
-    each threshold is one synapse higher. Under the -30 mV reading no tested N spikes (thresholds at least
-    13 and 11). Slow GABA (sim2711, sim2713) gives no spike at the expected N under either reading (-42.87
-    mV at N = 11 in control, -43.24 mV at N = 9 with M1). Neither the fast nor the slow simulations give
-    both thresholds.'
+  notes: Fast GABA (sim2611, sim2613) and slow GABA (sim2711, sim2713), -40 mV reading. In control 11
+    synapses give no dendritic spike and 12 do (fast -43.26 and -33.11 mV, slow -42.87 and -31.57 mV);
+    with M1, 9 give none and 10 do (fast -44.42 and -32.36 mV, slow -43.24 and -30.91 mV). The smallest
+    N with a spike, the claims file's threshold, is 12 and 10 against 11 and 9 for both GABA types, so
+    neither matches; M1 lowers it by two, as the paper says. Under the -30 mV reading no tested N spikes.
+    Read as the largest N without a spike, the threshold is 11 and 9 for both GABA types, the paper's
+    values; Results (Figure 4c, d) say that 11 synapses gave no dendritic spike in this simulation, which
+    supports that reading. The outcome follows the claims file, and the reading is put to a reader (questions/belal-2026.yaml).
   deviations:
   - The paper's model (msNEURON_Belal2026 at commit 003dbfe8) is fetched and run with its own code, under
-    NEURON 9.0.1 in place of 8.2.6 (PyPI has no Python 3.13 wheel of 8.2.6). belal_sim.py runs the cells
-    of the paper's simulation notebooks with one run per call, a shorter sim_time and fewer recorded variables;
-    each replacement fails if its text is not found.
+    NEURON 9.0.1 in place of 8.2.6 (PyPI has no Python 3.13 wheel of 8.2.6). 9.0.1 was taken as the current
+    release when the entry was locked; 8.2.7, which also has a Python 3.13 wheel and is closer to 8.2.6,
+    was not tried. belal_sim.py runs the cells of the paper's simulation notebooks with one run per call,
+    a shorter sim_time and fewer recorded variables; each replacement fails if its text is not found.
   - The paper's code has no rule for a dendritic spike; a dendritic peak above -40 mV is counted as one
     (assumption), with -30 mV as a second reading. Only N values around the expected thresholds are run.
   assumed: true
 - claim: fig4ef-slow-gaba-broad-window
   outcome: blocked
   blocked_by: too_large
-  notes: The model runs here (simulations_belal_2026.ipynb, which runs it for three other claims), but
-    one iSPN run of the detailed morphology takes about 200 s (0.3 to 0.5 s of CPU per simulated ms; NEURON
-    threading does not help). This claim needs 173 runs, estimated 5.5 h; the paper's 30 ms grid would
-    take about 38 min, and the claim also depends on fig4cd-m1-enhances-fast-gaba-window. Not run.
+  notes: The model runs here (simulations_belal_2026.ipynb runs it for four other claims), and its
+    synaptic iSPN runs take 0.303 s of process time per simulated ms (0.219 to 0.373), so one run of
+    600 to 830 ms takes 3 to 4 min. This claim needs 173 runs of 830 ms, estimated 4.0 h with three
+    workers (too-large-estimate); the paper's 30 ms grid would take 27.9 min, but the claim's ratio
+    part depends on fig4cd-m1-enhances-fast-gaba-window, which is too large. Not run.
 - claim: fig5d-fast-gaba-suppresses-spikes
   outcome: blocked
   blocked_by: too_large
-  notes: The model runs here (simulations_belal_2026.ipynb, which runs it for three other claims), but
-    one iSPN run of the detailed morphology takes about 200 s (0.3 to 0.5 s of CPU per simulated ms; NEURON
-    threading does not help). This claim needs 406 runs, estimated 9.3 h; a coarse grid about 63 min.
-    Not run.
+  notes: The model runs here (simulations_belal_2026.ipynb runs it for four other claims), and its
+    synaptic iSPN runs take 0.303 s of process time per simulated ms (0.219 to 0.373), so one run of
+    600 to 830 ms takes 3 to 4 min. This claim needs 406 runs of 600 ms, estimated 6.8 h with three
+    workers (too-large-estimate); the paper's coarse grid 46 runs, 46.4 min. Not run.
 - claim: figs3-gaba-synapse-threshold
   outcome: blocked
   blocked_by: too_large
-  notes: The model runs here (simulations_belal_2026.ipynb, which runs it for three other claims), but
-    one iSPN run of the detailed morphology takes about 200 s (0.3 to 0.5 s of CPU per simulated ms; NEURON
-    threading does not help). This claim needs 40 runs of 600 ms, estimated 0.9 h, over what was left
-    of the notebook budget. Not run.
+  notebook: simulations_belal_2026.ipynb
+  output: claim:figs3-gaba-synapse-threshold
+  notes: Run in part in simulations_belal_2026.ipynb (claim:figs3-gaba-synapse-threshold), with sim2411
+    (control) and sim2419 (M1) with suprathreshold glutamatergic input and sim2410 (GABA alone),
+    each at the paper's 10 N_GABA values from 0 to 48, 30 runs in 20.3 min. The impedance part was
+    not run. One extended impedance computation (Impedance.compute(freq, 1), as the paper's notebook
+    makes it) took about 91 s in a probe run, and the paper's notebook makes one per ms from 130 to
+    600 ms in each of the 20 GABA-alone runs of sim2410 and sim2418, 9,400 in all, estimated 79 h
+    with three workers. The parts run do not reproduce the claim; the change of outcome is proposed
+    below.
+  deviations:
+  - The paper's model (msNEURON_Belal2026 at commit 003dbfe8) is fetched and run with its own code (sim241x
+    downsample.ipynb), under NEURON 9.0.1 in place of 8.2.6, as for the other simulation claims.
+  - Runs end at 450 ms (sim2411, sim2419) and 250 ms (sim2410) in place of 600 ms; the last spike of any
+    run falls at 251.5 ms.
+  - The impedance is not computed, and the M1 GABA-alone series (sim2418) is not run.
+  - The GABA PSP is the somatic peak after the GABA onset at 170 ms over the mean of the 40 ms before
+    it (peak_fun); the paper's sim2410 analysis notebook (cell 30) passes a 40 ms baseline with start
+    time 40 ms.
+  proposed:
+    outcome: not_reproduced
+    reason: With glutamate alone the control model fires 3 somatic spikes, as with 4 to 20 fast GABA synapses,
+      and 2 with 24 to 48. Spiking is first reduced at 24 synapses, outside 20 +/- 2, so the threshold
+      part of the criterion fails whatever the untested impedance does. The other parts run hold. With
+      M1 the count stays at 3 at every N_GABA from 0 to 48, and the GABA-alone somatic PSP rises at
+      every step (2.84 mV at 4 synapses to 16.91 mV at 48). Read as the largest N_GABA without a reduction,
+      the threshold is 20, the paper's value; that reading is put to a reader (questions/belal-2026.yaml).
 - claim: fig5ef-slow-gaba-suppresses-more
   outcome: blocked
   blocked_by: too_large
-  notes: The model runs here (simulations_belal_2026.ipynb, which runs it for three other claims), but
-    one iSPN run of the detailed morphology takes about 200 s (0.3 to 0.5 s of CPU per simulated ms; NEURON
-    threading does not help). This claim needs 478 runs, estimated 14.5 h; a coarse grid about 73 min.
-    Not run.
+  notes: The model runs here (simulations_belal_2026.ipynb runs it for four other claims), and its
+    synaptic iSPN runs take 0.303 s of process time per simulated ms (0.219 to 0.373), so one run of
+    600 to 830 ms takes 3 to 4 min. This claim needs 478 runs of 800 ms, estimated 10.7 h with three
+    workers (too-large-estimate); the paper's coarse grid 40 runs, 53.8 min. Not run.
 - claim: figs4-dspn-m1-no-effect-fast
   outcome: blocked
   blocked_by: too_large
-  notes: The model runs here (simulations_belal_2026.ipynb, which runs it for three other claims), but
-    one iSPN run of the detailed morphology takes about 200 s (0.3 to 0.5 s of CPU per simulated ms; NEURON
-    threading does not help). This claim needs 432 runs, estimated 20.7 h; a coarse grid about 2 h. Not
-    run.
+  notes: The model runs here (simulations_belal_2026.ipynb runs it for four other claims), and its
+    synaptic iSPN runs take 0.303 s of process time per simulated ms (0.219 to 0.373), so one run of
+    600 to 830 ms takes 3 to 4 min. This claim needs 432 dSPN runs of 830 ms, estimated 15.6 h with
+    three workers (too-large-estimate); the paper's coarse grid 42 runs, 90.8 min. Not run. The dSPN
+    estimates scale the iSPN cost by the dSPN/iSPN time ratio of two current-step runs, 1.55 in this
+    run and 0.80 in the previous one, so they are rough.
 - claim: figs4ef-dspn-fast-gaba-suprathreshold
   outcome: blocked
   blocked_by: too_large
-  notes: The model runs here (simulations_belal_2026.ipynb, which runs it for three other claims), but
-    one iSPN run of the detailed morphology takes about 200 s (0.3 to 0.5 s of CPU per simulated ms; NEURON
-    threading does not help). This claim needs 406 runs, estimated 14.1 h; a coarse grid about 1.6 h.
-    Not run.
+  notes: The model runs here (simulations_belal_2026.ipynb runs it for four other claims), and its
+    synaptic iSPN runs take 0.303 s of process time per simulated ms (0.219 to 0.373), so one run of
+    600 to 830 ms takes 3 to 4 min. This claim needs 406 dSPN runs of 600 ms, estimated 10.6 h with
+    three workers (too-large-estimate); the paper's coarse grid 46 runs, 71.9 min. Not run. The dSPN
+    estimates scale the iSPN cost by the dSPN/iSPN time ratio of two current-step runs, 1.55 in this
+    run and 0.80 in the previous one, so they are rough.
 - claim: fig6-dspn-slow-gaba
   outcome: blocked
   blocked_by: too_large
-  notes: The model runs here (simulations_belal_2026.ipynb, which runs it for three other claims), but
-    one iSPN run of the detailed morphology takes about 200 s (0.3 to 0.5 s of CPU per simulated ms; NEURON
-    threading does not help). This claim needs 824 runs, estimated 38.8 h; a coarse grid about 3.8 h.
-    Not run.
+  notes: The model runs here (simulations_belal_2026.ipynb runs it for four other claims), and its
+    synaptic iSPN runs take 0.303 s of process time per simulated ms (0.219 to 0.373), so one run of
+    600 to 830 ms takes 3 to 4 min. This claim needs 824 dSPN runs of 815 ms on average, estimated
+    29.2 h with three workers (too-large-estimate); the paper's coarse grids 80 runs, 169.9 min. Not
+    run. The dSPN estimates scale the iSPN cost by the dSPN/iSPN time ratio of two current-step
+    runs, 1.55 in this run and 0.80 in the previous one, so they are rough.
 - claim: figs1-model-rheobase
   outcome: reproduced
   notebook: simulations_belal_2026.ipynb
@@ -498,9 +534,10 @@ outcomes:
     is the lower. Both rest at -85.4 mV.'
   deviations:
   - The paper's model (msNEURON_Belal2026 at commit 003dbfe8) is fetched and run with its own code, under
-    NEURON 9.0.1 in place of 8.2.6 (PyPI has no Python 3.13 wheel of 8.2.6). belal_sim.py runs the cells
-    of the paper's simulation notebooks with one run per call, a shorter sim_time and fewer recorded variables;
-    each replacement fails if its text is not found.
+    NEURON 9.0.1 in place of 8.2.6 (PyPI has no Python 3.13 wheel of 8.2.6). 9.0.1 was taken as the current
+    release when the entry was locked; 8.2.7, which also has a Python 3.13 wheel and is closer to 8.2.6,
+    was not tried. belal_sim.py runs the cells of the paper's simulation notebooks with one run per call,
+    a shorter sim_time and fewer recorded variables; each replacement fails if its text is not found.
   - The tolerance band is bracketed with four current steps in place of the paper's 1 pA grid; runs that
     spike end 500 ms into the step.
 findings:
@@ -563,12 +600,15 @@ findings:
     no measure or test of decay, and Figure 11 analysis.R fits none. Which measure was meant (charge over
     peak, a fitted decay constant with which settings, or the trace shape)? Charge over peak gives p =
     0.027 and a one-component fit p = 0.056.
-- kind: paper_inconsistency
-  statement: The fast-GABA control simulation with 11 glutamatergic synapses at Delta t = +10 ms gives
-    the same dendritic PSP (42.17 mV) in the Figure 4c run and in the Figure S2 run (sim2611), and no
-    dendritic spike. Figure 4 says control simulations gave no dendritic spike at any interval, while
-    Figure S2 gives 11 synapses as the dendritic spike threshold in control; with the deposited model
-    the threshold is 12.
+- kind: other
+  about: paper
+  statement: The paper does not say what its model thresholds count. Figure S2 gives 11 glutamatergic
+    synapses as the dendritic spike threshold in control (9 with M1), and Figure 4 says the same control
+    simulation (11 synapses, fast GABA at Delta t = +10 ms) gave no dendritic spike. The deposited model
+    gives no spike at 11 and a spike at 12 (10 with M1), for fast and slow GABA. In Figure S3, spiking
+    is first reduced at 24 GABA synapses where the paper gives about 20, the last value of its grid before
+    the reduction. The paper's thresholds are thus the last number before the change, not the first number
+    that changes the response, which is how a reader (and the claims file) would take them.
 verifications:
 - date: '2026-12-13'
   kind: agent
@@ -863,3 +903,320 @@ verifications:
     reason: 'Reading (a): charge/|peak| is 77 against 53 ms, p=0.027. Reading (b), with fit settings the
       author assumed, gives p=0.056. The notebook says so, and the outcome rests on reading (a).'
     response: No change; the outcome stays marked as assumed.
+- date: '2026-12-13'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: 'Round 2. The full executed notebooks (reproduce_belal_2026.ipynb and simulations_belal_2026.ipynb)
+    with the conclusions and summaries, the helper modules, the claims file and the attempt record, with
+    the paper''s full text. Its report is transcripts/belal-2026/verifier-2-report.md. No finding is rated
+    critical, so none was reviewed under findings. Also fixed in reply (report section 2): the run-time
+    sentences of the README, the simulation notebook''s header and the too_large notes, which now match
+    the printed values, and the unprinted run time of the main notebook, removed from the README.'
+  results:
+  - claim: fig1ef-gabazine-reduces-chi-psc
+    agrees: true
+    outcome: reproduced
+    reason: Agrees. The round-1 reason still holds, and the new printouts in M15, M17 and M112 do not
+      change it.
+    response: No change.
+  - claim: fig2d-dspn-ispn-psc-similar
+    agrees: true
+    outcome: reproduced
+    reason: Agrees. The round-1 reason still holds, and the new printouts in M15, M17 and M112 do not
+      change it.
+    response: No change.
+  - claim: fig2e-slow-component-larger
+    agrees: true
+    outcome: not_reproduced
+    reason: Agrees. The round-1 reason still holds, and the new printouts in M15, M17 and M112 do not
+      change it.
+    response: No change.
+  - claim: fig2f-decay-similar-dspn-ispn
+    agrees: true
+    outcome: reproduced
+    reason: Agrees. The round-1 reason still holds, and the new printouts in M15, M17 and M112 do not
+      change it.
+    response: No change.
+  - claim: disc-fast-slow-decay-order-of-magnitude
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agrees this is what the port gives. But the dSPN part that passes (8.0 and 11.4) depends on
+      the port's dSPN fast decays, and those differ from the paper's (17.75 against 6.69 ms; 4 of 10 within
+      10%, M17). With the paper's own fits all four ratios are out of range (M17). The record says this,
+      so the outcome is not evidence for the claim.
+    response: Outcome kept, as the verifier agrees. The port's dSPN fits were not reworked (B1, unresolved);
+      the notes still say the paper's fits would give not reproduced.
+  - claim: disc-relative-amplitudes-similar
+    agrees: true
+    outcome: reproduced
+    reason: Agrees. The round-1 reason still holds, and the new printouts in M15, M17 and M112 do not
+      change it.
+    response: No change.
+  - claim: fig3d-delta-kd-reduces-charge
+    agrees: true
+    outcome: reproduced
+    reason: Agrees. The round-1 reason still holds, and the new printouts in M15, M17 and M112 do not
+      change it.
+    response: No change.
+  - claim: fig3d-delta-kd-amplitude-unchanged
+    agrees: true
+    outcome: reproduced
+    reason: Agrees. The round-1 reason still holds, and the new printouts in M15, M17 and M112 do not
+      change it.
+    response: No change.
+  - claim: fig3e-delta-kd-slow-not-fast
+    agrees: true
+    outcome: reproduced
+    reason: Agrees. The round-1 reason still holds, and the new printouts in M15, M17 and M112 do not
+      change it.
+    response: No change.
+  - claim: fig3f-delta-kd-kinetics-unchanged
+    agrees: true
+    outcome: reproduced
+    reason: Agrees. The round-1 reason still holds, and the new printouts in M15, M17 and M112 do not
+      change it.
+    response: No change.
+  - claim: fig3jl-ngfi-evoked-psc-slow
+    agrees: true
+    outcome: reproduced
+    reason: Agrees. The round-1 reason still holds, and the new printouts in M15, M17 and M112 do not
+      change it.
+    response: No change.
+  - claim: fig3l-ngfi-slow-matches-chi-slow
+    agrees: true
+    outcome: not_reproduced
+    reason: Agrees. The round-1 reason still holds, and the new printouts in M15, M17 and M112 do not
+      change it.
+    response: No change.
+  - claim: fig7c-ach-release-elevated-mcipark
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with caveats. The model is still lmer in place of rlmer. The per-ROI peaks also match
+      the paper's Figure 7 table in only 7 of 30 and 8 of 26 ROIs (M112), so the port's dF/F differs from
+      the paper's. The port's p is 0.018; the paper's is 0.046; the slice means give 0.15. The robust
+      fit and the paper's dF/F could matter.
+    response: Outcome kept. rlmer is still not run (R is not available in the entry's locked Python environment),
+      and the source of the per-ROI dF/F differences was not traced in this revision; the notes give both.
+  - claim: fig7b-ach-transient-time-course
+    agrees: true
+    outcome: reproduced
+    reason: Agrees. The round-1 reason still holds, and the new printouts in M15, M17 and M112 do not
+      change it. The frame before the stimulus is already at 0.171 and 0.224 (M112), so the stimulus-artifact
+      question is still open. It does not affect the decay-within-5-s outcome.
+    response: No change; the notes already say that an artifact confined to one frame cannot be excluded
+      from these frames.
+  - claim: fig8a-mcipark-th-loss
+    agrees: true
+    outcome: blocked
+    reason: Agrees. The round-1 reason still holds, and the new printouts in M15, M17 and M112 do not
+      change it.
+    response: No change.
+  - claim: fig8d-mcipark-chi-psc-reduced
+    agrees: true
+    outcome: reproduced
+    reason: Agrees. The round-1 reason still holds, and the new printouts in M15, M17 and M112 do not
+      change it.
+    response: No change.
+  - claim: fig8e-mcipark-both-components-smaller
+    agrees: true
+    outcome: reproduced
+    reason: Agrees. The round-1 reason still holds, and the new printouts in M15, M17 and M112 do not
+      change it.
+    response: No change.
+  - claim: fig8f-mcipark-kinetics-unchanged
+    agrees: true
+    outcome: reproduced
+    reason: Agrees. The round-1 reason still holds, and the new printouts in M15, M17 and M112 do not
+      change it.
+    response: No change.
+  - claim: fig9-cylinder-test-lesion
+    agrees: true
+    outcome: blocked
+    reason: Agrees. The round-1 reason still holds, and the new printouts in M15, M17 and M112 do not
+      change it.
+    response: No change.
+  - claim: fig9e-6ohda-chi-psc-amplitude-reduced
+    agrees: true
+    outcome: reproduced
+    reason: Agrees. The round-1 reason still holds, and the new printouts in M15, M17 and M112 do not
+      change it.
+    response: No change.
+  - claim: fig9f-6ohda-chi-psc-charge-reduced
+    agrees: true
+    outcome: reproduced
+    reason: Agrees. The round-1 reason still holds, and the new printouts in M15, M17 and M112 do not
+      change it.
+    response: No change.
+  - claim: fig9g-6ohda-both-components-smaller
+    agrees: true
+    outcome: reproduced
+    reason: Agrees. The round-1 reason still holds, and the new printouts in M15, M17 and M112 do not
+      change it. The notes' remark that the code's table gives 0.052 for iSPN fast too is not printed
+      in M74.
+    response: The remark is removed from the notes.
+  - claim: fig9h-6ohda-kinetics-unchanged
+    agrees: true
+    outcome: reproduced
+    reason: Agrees. The round-1 reason still holds, and the new printouts in M15, M17 and M112 do not
+      change it.
+    response: No change.
+  - claim: figs5-independent-6ohda-reduced
+    agrees: true
+    outcome: reproduced
+    reason: Agrees. The round-1 reason still holds, and the new printouts in M15, M17 and M112 do not
+      change it.
+    response: No change.
+  - claim: figs5-independent-kinetics-unchanged
+    agrees: true
+    outcome: reproduced
+    reason: Agrees. The round-1 reason still holds, and the new printouts in M15, M17 and M112 do not
+      change it.
+    response: No change.
+  - claim: fig10ef-npy-psc-unchanged
+    agrees: true
+    outcome: reproduced
+    reason: Agrees. The round-1 reason still holds, and the new printouts in M15, M17 and M112 do not
+      change it.
+    response: No change.
+  - claim: fig10g-npy-components-unchanged
+    agrees: true
+    outcome: reproduced
+    reason: Agrees. The round-1 reason still holds, and the new printouts in M15, M17 and M112 do not
+      change it.
+    response: No change.
+  - claim: fig10h-npy-kinetics-unchanged
+    agrees: true
+    outcome: reproduced
+    reason: Agrees. The round-1 reason still holds, and the new printouts in M15, M17 and M112 do not
+      change it.
+    response: No change.
+  - claim: fig11f-ngfi-chi-charge-reduced-amplitude-not
+    agrees: true
+    outcome: reproduced
+    reason: Agrees. The round-1 reason still holds, and the new printouts in M15, M17 and M112 do not
+      change it.
+    response: No change.
+  - claim: fig11-ngfi-currents-decay-faster
+    agrees: true
+    outcome: reproduced
+    reason: Agrees. The round-1 reason still holds, and the new printouts in M15, M17 and M112 do not
+      change it.
+    response: No change.
+  - claim: fig11b-beta2-reduced-ndnf
+    agrees: true
+    outcome: reproduced
+    reason: Agrees. The round-1 reason still holds, and the new printouts in M15, M17 and M112 do not
+      change it. It uses lmer in place of rlmer (B2), and the lmm_reml optimizer point (B3) is unresolved
+      but unlikely to flip an outcome.
+    response: Outcome kept; rlmer and the optimizer were not changed.
+  - claim: figs6-beta2-reduced-th
+    agrees: true
+    outcome: reproduced
+    reason: Agrees. The round-1 reason still holds, and the new printouts in M15, M17 and M112 do not
+      change it. It uses lmer in place of rlmer (B2), and B3 is unlikely to flip an outcome.
+    response: Outcome kept; as fig11b.
+  - claim: figs6-beta2-reduction-similar-th-ndnf
+    agrees: true
+    outcome: reproduced
+    reason: Agrees. The round-1 reason still holds, and the new printouts in M15, M17 and M112 do not
+      change it. It uses lmer in place of rlmer (B2), and B3 is unlikely to flip an outcome.
+    response: Outcome kept; as fig11b.
+  - claim: fig4cd-fast-gaba-augments-subthreshold
+    agrees: true
+    outcome: reproduced
+    reason: Agrees, with a caveat. S8 gives P2/P1 falling to 0.971 at Delta t -10 ms, P3/P1 never below
+      1 (lowest 0.999996), and no dendritic peak above -43.26 mV. The assumption is stated, but it is
+      contestable. The Figure 4d legend plots the resultant PSP amplitude normalized to control, which
+      reads as P3/P1, and under P3/P1 the attenuation part fails. Only 7 of the 214 Delta t were run.
+    response: Outcome and assumption kept, as the verifier agrees with the outcome; the claim speaks of
+      attenuating the glutamatergic depolarization, which P2/P1 measures. The notes now quote the legend,
+      and which ratio the claim means is put to a reader in questions/belal-2026.yaml. The 1 ms grid was
+      not run, for time.
+  - claim: fig4cd-m1-enhances-fast-gaba-window
+    agrees: true
+    outcome: blocked
+    reason: Agrees. S17 gives 5 to 19 h on the paper's grids. The coarse grids (10 ms) cannot meet tolerances
+      of 6 to 8 ms, so the block is reasonable.
+    response: No change of outcome. The notes now give the estimates printed in this run (too-large-estimate)
+      and the measured cost per simulated ms, in place of the unprinted 200 s per run and the threading
+      remark, which were carried over from an earlier run.
+  - claim: figs2-m1-lowers-spike-threshold
+    agrees: true
+    outcome: not_reproduced
+    reason: Agrees, under the claims file's criterion. S11 gives fast thresholds of 12 and 10 under the
+      -40 mV rule, and slow GABA gives no spike at N = 11 or 9. The -40 mV rule is stated and reasonable.
+      But the claims file may misread threshold. Results (Figure 4) say 11 synapses gave no dendritic
+      spike at any interval in control, and S11 shows that 11 at +10 ms is the same simulation, so the
+      paper's threshold more likely means the last N before the jump. The model fits that reading exactly
+      for fast GABA (11 to 12 in control, 9 to 10 with M1). Slow GABA was not run at N = 12 or 10. Finding
+      10 depends on the same reading.
+    response: Outcome kept, as the claims file decides. Slow GABA is now run at N = 12 and 10 and spikes
+      at both, so the slow thresholds are also 12 and 10 under the claims file's definition, and 11 and
+      9 read as the last N without a spike. That reading is printed (S11) and put to a reader in questions/belal-2026.yaml.
+      The result, the summary and finding 10 (now kind other, about the paper's undefined thresholds)
+      say the paper is consistent under that reading.
+  - claim: fig4ef-slow-gaba-broad-window
+    agrees: true
+    outcome: blocked
+    reason: Agrees. Its own 30 ms grid would take 35 min (S17), but the claim's ratio part needs the fast
+      window, which is blocked.
+    response: No change of outcome. The notes now give the estimates printed in this run (too-large-estimate)
+      and the measured cost per simulated ms, in place of the unprinted 200 s per run and the threading
+      remark, which were carried over from an earlier run.
+  - claim: fig5d-fast-gaba-suppresses-spikes
+    agrees: true
+    outcome: blocked
+    reason: Agrees. S17 gives 5 to 19 h on the paper's grids. The coarse grids (10 ms) cannot meet tolerances
+      of 6 to 8 ms, so the block is reasonable.
+    response: No change of outcome. The notes now give the estimates printed in this run (too-large-estimate)
+      and the measured cost per simulated ms, in place of the unprinted 200 s per run and the threading
+      remark, which were carried over from an earlier run.
+  - claim: figs3-gaba-synapse-threshold
+    agrees: false
+    reason: Does not agree with the block. S17 estimates 40 runs and 0.8 h with three workers. The reason
+      given, over what was left of the notebook budget, is a scheduling choice, not too large. It should
+      be run.
+    response: Run in part, in a new section of the simulation notebook (30 runs). Spiking is first reduced
+      at 24 synapses against 20 +/- 2; with M1 the count stays at 3 at every N; the GABA PSP rises at
+      every step. The impedance part was not run, since one extended impedance computation took about
+      91 s and the paper's notebook needs 9,400 (estimated 79 h). Under the round-2 rule the verified
+      outcome is kept, and not_reproduced is proposed under proposed on the outcome.
+  - claim: fig5ef-slow-gaba-suppresses-more
+    agrees: true
+    outcome: blocked
+    reason: Agrees. S17 gives 5 to 19 h on the paper's grids. The coarse grids (10 ms) cannot meet tolerances
+      of 6 to 8 ms, so the block is reasonable.
+    response: No change of outcome. The notes now give the estimates printed in this run (too-large-estimate)
+      and the measured cost per simulated ms, in place of the unprinted 200 s per run and the threading
+      remark, which were carried over from an earlier run.
+  - claim: figs4-dspn-m1-no-effect-fast
+    agrees: true
+    outcome: blocked
+    reason: Agrees. S17 gives 5 to 19 h on the paper's grids. The coarse grids (10 ms) cannot meet tolerances
+      of 6 to 8 ms, so the block is reasonable.
+    response: No change of outcome. The notes now give the estimates printed in this run (too-large-estimate)
+      and the measured cost per simulated ms, in place of the unprinted 200 s per run and the threading
+      remark, which were carried over from an earlier run.
+  - claim: figs4ef-dspn-fast-gaba-suprathreshold
+    agrees: true
+    outcome: blocked
+    reason: Agrees. S17 gives 5 to 19 h on the paper's grids. The coarse grids (10 ms) cannot meet tolerances
+      of 6 to 8 ms, so the block is reasonable.
+    response: No change of outcome. The notes now give the estimates printed in this run (too-large-estimate)
+      and the measured cost per simulated ms, in place of the unprinted 200 s per run and the threading
+      remark, which were carried over from an earlier run.
+  - claim: fig6-dspn-slow-gaba
+    agrees: true
+    outcome: blocked
+    reason: Agrees. S17 gives 5 to 19 h on the paper's grids. The coarse grids (10 ms) cannot meet tolerances
+      of 6 to 8 ms, so the block is reasonable.
+    response: No change of outcome. The notes now give the estimates printed in this run (too-large-estimate)
+      and the measured cost per simulated ms, in place of the unprinted 200 s per run and the threading
+      remark, which were carried over from an earlier run.
+  - claim: figs1-model-rheobase
+    agrees: true
+    outcome: reproduced
+    reason: Agrees. S14 gives iSPN brackets 117 to 140 pA and dSPN 141 to 170 pA, both inside tolerance;
+      at 140 pA the iSPN fires and the dSPN does not.
+    response: No change of outcome. The NEURON deviation now says why 9.0.1 was used and that 8.2.7, which
+      has a Python 3.13 wheel, was not tried.

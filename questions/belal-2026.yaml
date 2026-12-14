@@ -1,7 +1,8 @@
 # Questions from attempt belal-2026-01 (author revision after verifier round 1, 2026-12-13) about the
 # claims file claims/belal-2026.yaml. The verifier reported these places where the claims file may
-# misread the paper or its code (transcripts/belal-2026/verifier-1-report.md, problem B6). Each is
-# asked under docs/protocol.md, Author, step 1.6. The attempt applied the criteria as written.
+# misread the paper or its code (transcripts/belal-2026/verifier-1-report.md, problem B6, and
+# verifier-2-report.md, sections 1 and 3). Each is asked under docs/protocol.md, Author, step 1.6. The
+# attempt applied the criteria as written.
 dataset: "001832"
 paper: doi:10.64898/2026.06.17.732978
 questions:
@@ -40,3 +41,36 @@ questions:
   passage: Methods, RNAscope; RNAscope_analysis.R in the analysis repository at ff4ef821.
   why: The test uses all NDNF cells as the code does; with the outcome far from threshold the count
     does not change it, but the claims file's description of the data is wrong for NDNF cells.
+- claim: figs2-m1-lowers-spike-threshold
+  asked: 2026-12-14
+  question: The criterion takes the dendritic spike threshold to be the smallest N_GLUT giving a dendritic
+    spike. Results say that 11 synapses gave no dendritic spike at any interval in control (Figure 4c, d),
+    and the Figure S2 run with 11 synapses at Delta t = +10 ms is the same simulation. Does the paper's
+    threshold of 11 (and 9 with M1) mean the largest N_GLUT without a spike?
+  passage: Figure S2b and S2d legends ("lowers dendritic spike threshold from NGLUT = 11 to 9"); Results,
+    ChI engagement of GIs modulates SPN dendritic integration, paragraphs 3 to 5.
+  why: The deposited model gives no spike at 11 and a spike at 12 in control, and no spike at 9 and a
+    spike at 10 with M1, for fast and slow GABA. The claim is not reproduced under the criterion as
+    written and would be reproduced under the other reading. The verifier of round 2 raised this.
+- claim: figs3-gaba-synapse-threshold
+  asked: 2026-12-14
+  question: The criterion takes the threshold to be the number of fast GABA synapses at which somatic
+    spiking is first reduced. On the paper's grid (0, 4, 8, 12, 16, 20, 24, 32, 40, 48) the model first
+    fires fewer spikes at 24 and not yet at 20. Does the paper's "about 20 synapses" mean the largest
+    number without a reduction, as for the Figure S2 thresholds?
+  passage: Results, ChI engagement of GIs modulates SPN dendritic integration, paragraph 6 ("the threshold
+    for the inhibition of somatic spiking was about 20 synapses"); sim241x downsample.ipynb, cell 11.
+  why: Under the criterion as written the threshold is 24, outside 20 +/- 2; under the other reading it
+    is 20. The proposed outcome depends on it.
+- claim: fig4cd-fast-gaba-augments-subthreshold
+  asked: 2026-12-14
+  question: The criterion normalizes the dendritic PSP amplitude to glutamate alone, as in Figure 4d,
+    without saying which ratio. The Figure 4d legend plots the resultant PSP amplitude normalized to
+    control (P3/P1 in sim22513 analysis.ipynb), while the claim speaks of attenuating the glutamatergic
+    depolarization, which the same notebook measures with the GABA-alone trace subtracted (P2/P1). Which
+    ratio should the criterion use?
+  passage: Figure 4d legend; Results, ChI engagement of GIs modulates SPN dendritic integration, paragraph
+    3; sim22513 analysis.ipynb, cells 12 to 16.
+  why: At the seven Delta t run, P2/P1 falls to 0.971 with glutamate first and P3/P1 does not fall below
+    1, so the attenuation part holds under one ratio only. The verifier of round 2 called the attempt's
+    choice of P2/P1 contestable.

@@ -86,7 +86,7 @@ def _patch_run_cell(src, loop_old, loop_new):
     """Loop over the requested run only, capture voltages, skip the rest of the body."""
     src = _replace(src, loop_old, loop_new)
     src = _replace(src, "msNEURONsim(sim_time = sim_time,", "msNEURONsim(sim_time = _SIM_TIME,")
-    m = re.search(r"\n([ \t]*)update_data_dictionary\(", src)
+    m = re.search(r"\n([ \t]*)update_(data_)?dictionary\(", src)
     if m is None:
         raise RuntimeError("update_data_dictionary call not found")
     ind = m.group(1)
@@ -107,6 +107,10 @@ LAYOUT = {
     # Figure S2c-d (slow GABA, N_GLUT varied): sampling cell 4, run loop cell 5.
     "sim271xx downsample.ipynb": dict(settings=2, coords=3, pre=[4], run=5,
                                       loop=("for sim in tqdm(sim_list):", "for sim in _RUN:")),
+    # Figure S3a-b (fast GABA, N_GABA varied): settings cell 2, morphology cell 4,
+    # glutamate sites cell 5, run list cell 7, GABA site sampling cell 9, run loop cell 11.
+    "sim241x downsample.ipynb": dict(settings=2, coords=4, pre=[5, 7, 9], run=11,
+                                     loop=("for sim in tqdm(sim_list):", "for sim in _RUN:")),
     # Figure S1 (current steps): settings cell 1, morphology cell 2,
     # protocol cell 3, run loop cell 4.
     "passive tune downsample.ipynb": dict(settings=1, coords=2, pre=[3], run=4,
@@ -114,11 +118,29 @@ LAYOUT = {
 }
 
 
+def _soma_impedance_only(ns):
+    """Switch on the paper's impedance recording (record_3D_impedance, as sim241x cell 2
+    sets it for sims 2410 and 2418) but keep only the somatic location. The impedance is
+    computed as in msNEURONsim (Impedance.compute(freq, 1) every ds_imp * dt ms after
+    burn_time); only the dendritic locations, which the claim does not use, are not stored."""
+    import master_functions as mf
+
+    full = mf.setup_impedance_measurements
+
+    def soma_only(cell):
+        locs, coords, dends, dists = full(cell)
+        keep = [i for i, d in enumerate(dends) if d.startswith("soma")]
+        return [locs[i] for i in keep], [coords[i] for i in keep], [dends[i] for i in keep], [dists[i] for i in keep]
+
+    mf.setup_impedance_measurements = soma_only
+    ns["record_3D_impedance"] = True
+
+
 def run_job(job):
     """Run one simulation. `job` keys: repo, notebook, sim, cell_type, run (list with
     one loop item: an index into timing_range, a sim id with N_GLUT letter, or an
     index into current_step_range), sim_time (ms, or None for the paper's value),
-    current (pA, passive tune only), label."""
+    current (pA, passive tune only), impedance (True to record the somatic impedance), label."""
     t0 = time.time()
     repo = job["repo"]
     os.chdir(repo)
@@ -142,7 +164,10 @@ def run_job(job):
     c = c[: c.index("\nwidth")]
     exec(c, ns)
     for i in lay["pre"]:
-        exec(cells[i], ns)
+        # figure lines only (cell 9 of sim241x draws the morphology)
+        exec("\n".join(l for l in cells[i].split("\n") if "fig_morphology" not in l), ns)
+    if job.get("impedance"):
+        _soma_impedance_only(ns)
 
     captured = {}
 
@@ -151,7 +176,7 @@ def run_job(job):
             "vsoma", "vdend", "timing", "gaba", "glut", "num_gluts", "num_gabas",
             "glut_time", "gaba_time", "stim_time", "scale_factors", "g_GABA",
             "gaba_tau1", "gaba_tau2", "step_current", "step_start", "step_duration",
-            "dend_glut", "dend_gaba", "glutamate_locations", "v_init"]})
+            "dend_glut", "dend_gaba", "glutamate_locations", "v_init", "imp_all_3D", "burn_time"]})
 
     ns["_CAPTURE"] = capture
     ns["_Done"] = _Done
