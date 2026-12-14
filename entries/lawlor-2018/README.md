@@ -23,7 +23,7 @@ the paper's own deposit: two monkeys (MM, MT), PMd units, reach-aligned and raw 
 | Firing-rate gain of the warp, mean 1.00, s.d. 0.09 (Fig. S3) | Reproduced |
 | Effect present at speed thresholds 6 to 12 cm/s (Fig. S4) | Reproduced |
 | Effect consistent across bins of 5 to 40 ms (Fig. S5) | Reproduced |
-| The alternating fit converges in 5 to 10 iterations (Fig. S6) | Partially reproduced |
+| The alternating fit converges in 5 to 10 iterations (Fig. S6) | Reproduced |
 | Simulations (Figs. S1, S2; four claims) | Blocked: not runnable |
 
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the
@@ -32,7 +32,9 @@ reasoning and the differences from the paper's method.
 The paper's Matlab code (github.com/pnlawlor/LNTWP at commit 0c0bc457) is ported to Python, with
 `glum` in place of `lassoglm`. The reach windows rebuilt from the dataset are identical to the
 paper's own file for Monkey M, and the unit counts are the paper's. The basis widths follow the
-Methods, as the claims file directs, with the code's widths shown as a variant. The directional
+Methods, as the claims file directs, kept exactly in milliseconds, with the code's widths (rounded
+to whole bins) shown as a variant. `glum` is checked against a direct minimization of the
+`lassoglm` objective. The directional
 tuning outcome rests on an assumption: the code's untuned model also leaves out velocity and
 acceleration, and gives a much larger effect than the untuned model the Methods describe. The
 attempt record, with the reasons and the differences from the paper's method, is
@@ -44,7 +46,7 @@ kinematics and trial table (movement onsets against the trial table, and reach d
 from spike counts by lag around onset); repeated sessions (trial tables compared); and a port of the
 dataset's `clean_data.m`, which rebuilds the processed file exactly from the raw file.
 
-- `reproduce_lawlor_2018.ipynb`: the analysis. It takes about twenty minutes; it streams the
+- `reproduce_lawlor_2018.ipynb`: the analysis. It takes about twenty-five minutes; it streams the
   dataset's 385 MB archive once and fits about 37,000 GLMs.
 - `lntwp.py`: loading, reach windows, unit selection, design matrices, the LNP+DTW fit, relative
   pseudo-R2 and its bootstrap. Other notebooks on this dataset can import it.

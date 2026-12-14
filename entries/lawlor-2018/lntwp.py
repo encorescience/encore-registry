@@ -174,7 +174,9 @@ def methods_reach_rules(dw, thresh_speed=8.0, min_peak=12.0):
 
 
 def remove_duplicate_neurons(spikes_list, corr_threshold=0.4):
-    """Port of remove_duplicate_neurons.m (FR_thresh = 0). Returns the boolean mask of kept units
+    """Port of remove_duplicate_neurons.m (FR_thresh = 0). As in the code, of a pair with equal
+    mean rates both units are dropped (each order of the pair drops its first unit); no pair
+    here has equal rates. Returns the boolean mask of kept units
     and the list of (i, j, r) pairs above threshold."""
     Y = np.vstack(spikes_list)
     with np.errstate(invalid="ignore", divide="ignore"):
@@ -235,7 +237,28 @@ def movement_widths(dt=0.01, reading="methods"):
     the kinematic filters), the reading of the claims file's header, point 2."""
     if reading == "code":
         return [mround(0.03 / dt), mround(0.05 / dt), mround(0.075 / dt), mround(0.1 / dt)]
-    return [0.0375 / dt, mround(0.05 / dt), mround(0.075 / dt), mround(0.1 / dt)]
+    # Methods: not rounded to bins, so that the half-maximum widths are 75, 100, 150 and 200 ms
+    # at every bin width (verifier round 1, problems 5 and 6). An earlier line of
+    # TW_define_filters.m, left commented out, also passes the unrounded 7.5 bins.
+    return [0.0375 / dt, 0.05 / dt, 0.075 / dt, 0.1 / dt]
+
+
+def movement_cols_exact(onset, T, d, widths_s, use, dt):
+    """Movement covariates of the Methods reading evaluated at the bin times, in seconds: the
+    filter of shift s and width parameter w is centred 0.2 - s s after onset (offsets -300 to
+    +100 ms), (1 + cos(pi u / (2 w))) / 2 for |u| <= 2 w. At 10 ms, where every shift is a
+    whole number of bins, this equals the code's filter_and_insert with the same widths; at
+    20 and 40 ms it keeps widths and offsets fixed in milliseconds, as the claim figs5-bin-duration
+    says, where rounding shifts to bins would move them (verifier round 1, problem 5)."""
+    tt = (np.arange(T) - onset) * dt
+    ev = np.array([1.0, np.cos(d), np.sin(d)])[use]
+    cols = []
+    for bi, s in MOVE_FILTERS:
+        w = widths_s[bi]
+        u = (tt - (0.2 - s)) * np.pi / (2 * w)
+        g = (np.cos(np.clip(u, -np.pi, np.pi)) + 1) / 2
+        cols.append(g[:, None] * ev[None, :])
+    return np.hstack(cols)
 
 
 # Shifts (s) of model 8's 20 movement filters, by basis column (TW_define_filters.m, model 8).
@@ -301,12 +324,17 @@ def build_design(dw, units, model="basic", dt=0.01, reading="methods", pre=0.4, 
         mv[o] = [1.0, np.cos(d), np.sin(d)]
         cols = []
         use = [0] if model in ("untuned", "untuned_code") else [0, 1, 2]
-        for bi, s in MOVE_FILTERS:
-            sh = int(mround(s / dt))
-            cols.append(_filt(mv[:, use], B[:, bi], sh))
+        if reading == "methods":
+            cols.append(movement_cols_exact(o, T, d, [0.0375, 0.05, 0.075, 0.1], use, dt))
+        else:
+            for bi, s in MOVE_FILTERS:
+                sh = int(mround(s / dt))
+                cols.append(_filt(mv[:, use], B[:, bi], sh))
         if model in ("comp", "untuned", "untuned_code"):
             speed = np.hypot(kin[:, 2], kin[:, 3])[:, None]
             kv = np.hstack([kin[:, 2:6], speed]) if model != "untuned_code" else speed
+            # kinematic offsets 0 and -150 ms, rounded to bins (exact at 10 ms; the comprehensive
+            # model is fitted only at 10 ms)
             for sh in (c, int(mround(0.15 / dt)) + c):
                 cols.append(_filt(kv, Bk, sh))
         Xr = np.hstack(cols)
