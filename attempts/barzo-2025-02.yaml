@@ -118,7 +118,7 @@ outcomes:
     the voltage jump at the step onset subtracted, all seven means are within tolerance (254.5
     against 257.25 MOhm in infants, 63.1 to 87.8 against 64.79 to 90.14 in the others), which
     suggests that the paper's values exclude the series resistance; the per-cell SDs then also
-    match Table 1 (36.6 to 186.7 against 37.5 to 188.06 MOhm). O2 (b) is fitted to each sweep's
+    match Table 1 (33.6 to 186.7 against 34.29 to 188.06 MOhm). O2 (b) is fitted to each sweep's
     deflection from its own baseline since the first verification round.
   deviations:
   - The Results say input resistance, tau and sag were measured on the -100 pA step ("Input
@@ -139,7 +139,8 @@ outcomes:
     the fit on the -100 pA step (Results, paragraph 2) also gives 5 of 7. The criterion requires
     the means within tolerance for "conserved", so the claim holds for the infant difference only.
     Since the first verification round the 63% crossing is found on a centred running mean, which
-    shortens O3 (a) by about 0.5 ms.
+    shortens O3 (a) by about 0.5 ms. The measured values are O3 (a), the first reading the
+    criterion lists; pathology-control-passive adopts tau_c, under which this outcome is the same.
   deviations:
   - The paper's tau method ("measured between 0-63%", Table 4) does not say whether the
     instantaneous series-resistance drop is part of the deflection; the readings with and without it
@@ -157,7 +158,9 @@ outcomes:
     years, it holds without adjustment only (early childhood Bonferroni p = 0.063, and 0.077 with
     the jump taken out). Under O4 (c) late adulthood is not the highest mean. O4 (a) with the jump
     taken out matches the Table 1 means best (5 of 7 within tolerance, against 4 of 7 for O4 b and
-    1 of 7 for O4 a).
+    1 of 7 for O4 a). The measured values are O4 (a), the first reading the criterion lists;
+    sag-increase-with-age adopts O4 (a) with the jump taken out, under which this outcome is the
+    same.
 - claim: sag-increase-with-age
   outcome: reproduced
   assumed: true
@@ -276,6 +279,7 @@ outcomes:
     features are not all defined well enough to compute.
 - claim: fig4b-fi-slope-no-difference
   outcome: not_reproduced
+  assumed: true
   notebook: reproduce_barzo_2025.ipynb
   output: claim:fig4b-fi-slope-no-difference
   measured: [0.1636, 0.1518, 0.1397, 0.1413, 0.1516, 0.2037, 0.1754]
@@ -290,8 +294,13 @@ outcomes:
   deviations:
   - All 457 cells in place of the 331 (O10). The outcome under O7 (a) reverses on the two variants
     that leave out the cells with the largest onset jump.
+  - Assumption. All 457 cells decide the outcome. O10 has the all-cells result reported as a
+    variant and names no set that decides; the 331-cell set cannot be formed, and none of the
+    three variant sets is the paper's. Under O7 (a) the 308-cell and 331-cell variants give p >=
+    0.05.
 - claim: fig4c-first-ap-latency
   outcome: partially_reproduced
+  assumed: true
   notebook: reproduce_barzo_2025.ipynb
   output: claim:fig4c-first-ap-latency
   measured: [161.24, 123.88, 170.26, 132.68, 122.22, 136.18, 99.26]
@@ -310,6 +319,9 @@ outcomes:
   deviations:
   - All 457 cells in place of the 331 (O10). The AP time is its threshold (dV/dt crossing), a
     standard choice. The outcome would be reproduced on each of the three variant sets.
+  - Assumption. All 457 cells decide the outcome. O10 has the all-cells result reported as a
+    variant and names no set that decides; the 331-cell set cannot be formed, and none of the
+    three variant sets is the paper's. On each variant set all three conditions hold.
 - claim: fig4d-adaptation
   outcome: partially_reproduced
   assumed: true
@@ -331,6 +343,9 @@ outcomes:
   - Assumption. O8 (a), the index averaged over all sweeps with at least three APs, is adopted, as
     Table 4 states averaging for the ISI features and the claims file gives it first; under O8 (b)
     the groups do not differ and the claim would be not reproduced.
+  - Assumption. All 457 cells decide the outcome. O10 has the all-cells result reported as a
+    variant and names no set that decides. On the 308-cell and 331-cell variants the criterion is
+    met.
 - claim: depth-control
   outcome: blocked
   blocked_by: data_missing
@@ -588,7 +603,7 @@ verifications:
     response: Cell finding-no-series-resistance now shows rs_est by sampling rate (means 22.4 to 28.3 MOhm
       across rates), its mean and SD against the paper's Rs (26.85 +- 10.20 against 24.93 +- 11.18; the 331
       smallest 21.92 +- 5.44 against 19.42 +- 6.2), and rin_c - rs_est per cell, whose group SDs match Table
-      1 (36.6 to 186.7 against 37.5 to 188.06 MOhm).
+      1 (33.6 to 186.7 against 34.29 to 188.06 MOhm).
   - claim: fig2-subthreshold-kruskal
     agrees: true
     outcome: reproduced
@@ -705,7 +720,7 @@ verifications:
       with all 7 means in tolerance; the outcome rests on the cell set. Problem 1, the outcomes of fig4b, fig4c
       and fig4d reverse between the O10 set and the rs_est <= 30 variant, and the notebook never says which set
       decides; the variant is not the paper's set either.
-    response: The notebook now says that all cells (O10) decide, as the claims file provides, and shows three
+    response: The notebook now says that all cells (O10) decide, an assumption of this attempt, and shows three
       variants (onset jump at most 30 MOhm, the 331 smallest onset jumps, the Methods protocol only); under O7
       (a) two of them give p >= 0.05. The deviation says the outcome reverses there. Outcome unchanged.
   - claim: fig4c-first-ap-latency
@@ -812,3 +827,230 @@ verifications:
     reason: First ISI under 10 ms, 13.1% under reading (a) and 7.7% under reading (b), both within 10 +- 5. The
       burst definition is the claims file's, not the paper's. Rests on an assumption.
     response: No change.
+- date: '2026-12-14'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: The full second executed notebook, the helper module, the claims file and the attempt record, with the
+    paper's full text. Its report is transcripts/barzo-2025/verifier-2-report.md. It agreed with every outcome and
+    rated no finding critical, as the record rates none. Beyond the claims, it found that the Summary understated
+    the protocol variants ("a few files use 10 pA increments or 1000 ms steps", where cell 16 shows 61 of 457 files
+    with 10 pA steps, 38 of the 72 infant cells, and 37 with a holding current); the Summary now gives these counts.
+  results:
+  - claim: fig1b-cohort
+    agrees: true
+    outcome: blocked
+    reason: All blocked outcomes are justified by cells 15, 20 and 23. The fig1b-cohort criterion itself expects
+      a dandiset that holds only the analysed recordings.
+    response: No change.
+  - claim: fig1s1-patient-metadata
+    agrees: true
+    outcome: blocked
+    reason: All blocked outcomes are justified by cells 15, 20 and 23.
+    response: No change.
+  - claim: fig1e-soma-depth
+    agrees: true
+    outcome: blocked
+    reason: All blocked outcomes are justified by cells 15, 20 and 23.
+    response: No change.
+  - claim: table1-sample-sizes
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 37 stated outcomes. The round-1 response quotes the per-cell SDs as 36.6 to 186.7 against
+      37.5 to 188.06 MOhm; cell 12 gives 33.6 to 186.7 against 34.29 to 188.06.
+    response: Corrected the range in the round-1 response. Outcome unchanged.
+  - claim: fig2-subthreshold-kruskal
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 37 stated outcomes.
+    response: No change.
+  - claim: fig2a-resting-vm-infant
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 37 stated outcomes.
+    response: No change.
+  - claim: resting-vm-shift-before-40
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 37 stated outcomes.
+    response: No change.
+  - claim: fig2b-input-resistance
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 37 stated outcomes. The notes give the per-cell SDs as 36.6 to 186.7 against 37.5 to
+      188.06 MOhm; cell 12 gives a late childhood SD of 33.6 (Table 1 34.29), so the ranges are 33.6 to 186.7 against
+      34.29 to 188.06. The SDs still match; only the quoted range is wrong.
+    response: Corrected the range in the notes and in the round-1 response to table1-sample-sizes to 33.6 to 186.7
+      against 34.29 to 188.06 MOhm. Outcome unchanged.
+  - claim: fig2c-tau
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 37 stated outcomes. Adopted readings differ between claims without changing any outcome;
+      fig2c reports tau_a while pathology-control-passive adopts tau_c.
+    response: The notes now say that the measured values are O3 (a), the first reading the criterion lists (protocol
+      step 5, measured), that pathology-control-passive adopts tau_c, and that the outcome is the same under tau_c.
+      Outcome unchanged.
+  - claim: fig2d-sag-ratio
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 37 stated outcomes. Adopted readings differ between claims without changing any outcome;
+      fig2d reports sag_a as measured while sag-increase adopts sag_ac.
+    response: The notes now say that the measured values are O4 (a), the first reading the criterion lists, that
+      sag-increase-with-age adopts O4 (a) with the onset jump taken out, and that the outcome is the same under
+      it. Outcome unchanged.
+  - claim: sag-increase-with-age
+    agrees: true
+    outcome: reproduced
+    reason: The assumption is stated and reasonable. The claim also passes under O4 (a) as stored and under sag_bc,
+      and fails under sag_b and sag_c (cell 48).
+    response: No change.
+  - claim: aging-rin-tau-increase
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 37 stated outcomes.
+    response: No change.
+  - claim: figs2-2-infant-first-year
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 37 stated outcomes.
+    response: No change.
+  - claim: fig3-suprathreshold-kruskal
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 37 stated outcomes.
+    response: No change.
+  - claim: fig3a-rheobase
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 37 stated outcomes. The Summary's "resting potential, half-width, amplitude, rheobase
+      and latency means agree closely with Tables 1 and 2" is not supported; late childhood rheobase 222.9 against
+      252.8 pA is outside tolerance (cell 60), and late childhood latency is 170.3 against 115.29 ms (cell 78).
+    response: The Summary now says resting potential, half-width and amplitude means are within 10% in all seven
+      groups and rheobase and latency in six of seven, naming the two late childhood values. Outcome unchanged.
+  - claim: fig3b-ap-half-width
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 37 stated outcomes.
+    response: No change.
+  - claim: fig3c-ap-upstroke
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 37 stated outcomes.
+    response: No change.
+  - claim: fig3d-ap-amplitude
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 37 stated outcomes.
+    response: No change.
+  - claim: fig3f-umap-infant-separate
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 37 stated outcomes.
+    response: No change.
+  - claim: fig4b-fi-slope-no-difference
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Not marked assumed, yet the outcome depends on letting all 457 cells decide. That choice is the author''s:
+      O10 says the all-cells result is reported "as a variant". On the variants, fig4b under O7 (a) reverses to
+      p >= 0.05 on two of three sets (cell 75). The note states the reversal; the assumed flag should be set too.
+      The fig4b response "all cells (O10) decide, as the claims file provides" is not supported, as O10 calls the
+      all-cells result a variant.'
+    response: 'Set assumed: true and added a deviation stating the assumption that all 457 cells decide, which O10
+      does not provide. The notebook says so above the claim sections and in the conclusion; the round-1 response
+      now calls it an assumption of this attempt. Outcome unchanged.'
+  - claim: fig4c-first-ap-latency
+    agrees: true
+    outcome: partially_reproduced
+    reason: In round 1 I said not reproduced. I now accept partial. The criterion has no partial band, and two of
+      its three conditions hold on the deciding set (cell 78). The condition that fails, "infant highest", fails
+      on one group, whose mean comes from two patients recorded with 10 pA steps and large onset jumps. All three
+      conditions hold on each of the three variant sets. The outcome depends on letting all 457 cells decide, which
+      is the author's choice (O10 reports it as a variant); the assumed flag should be set.
+    response: 'Set assumed: true and added a deviation stating the assumption that all 457 cells decide. The notebook
+      marks the conclusion as resting on it and the README and summary tables say so. Outcome unchanged.'
+  - claim: fig4d-adaptation
+    agrees: true
+    outcome: partially_reproduced
+    reason: Stated and reasonable (assumed on O8 a). Under O8 (b), p = 0.14 (cell 81).
+    response: Added the cell-set assumption to the deviations, as for fig4b and fig4c. Outcome unchanged.
+  - claim: depth-control
+    agrees: true
+    outcome: blocked
+    reason: All blocked outcomes are justified by cells 15, 20 and 23.
+    response: No change.
+  - claim: pathology-control-passive
+    agrees: true
+    outcome: partially_reproduced
+    reason: In round 1 I said reproduced under O3 (b). I now accept partial. Table 4's "0-63%" points to a crossing
+      reading, and all four crossing readings (tau_a, tau_a100, tau_c, tau_c100) give partial; only the fitted readings
+      give reproduced (cell 84). The assumption is stated. tau_c is a correction made in this attempt, not a claims-file
+      reading, and the record says so. Cell 85 says tau_c "matches the Table 1 means best (5 of 7)", but tau_b100
+      also gives 5 of 7 (cell 42), so it is a tie.
+    response: Cell 85 now says tau_c ties with the fit on the -100 pA step (tau_b100) for the closest match (5 of
+      7 each), and the README says the same of tau. The record's deviation already said "as well as any reading".
+      Outcome unchanged.
+  - claim: pathology-control-active
+    agrees: true
+    outcome: not_reproduced
+    reason: I agree with all 37 stated outcomes.
+    response: No change.
+  - claim: pathology-control-morphology
+    agrees: true
+    outcome: blocked
+    reason: All blocked outcomes are justified by cells 15, 20 and 23.
+    response: No change.
+  - claim: sex-control-passive
+    agrees: true
+    outcome: not_reproduced
+    reason: I agree with all 37 stated outcomes.
+    response: No change.
+  - claim: sex-control-active
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 37 stated outcomes.
+    response: No change.
+  - claim: sex-control-morphology
+    agrees: true
+    outcome: blocked
+    reason: All blocked outcomes are justified by cells 15, 20 and 23.
+    response: No change.
+  - claim: fig5-morphology-no-change
+    agrees: true
+    outcome: blocked
+    reason: All blocked outcomes are justified by cells 15, 20 and 23.
+    response: No change.
+  - claim: fig5h-apical-terminal-length
+    agrees: true
+    outcome: blocked
+    reason: All blocked outcomes are justified by cells 15, 20 and 23.
+    response: No change.
+  - claim: fig6b-spine-density
+    agrees: true
+    outcome: blocked
+    reason: All blocked outcomes are justified by cells 15, 20 and 23.
+    response: No change.
+  - claim: supp2-spine-counts
+    agrees: true
+    outcome: blocked
+    reason: All blocked outcomes are justified by cells 15, 20 and 23.
+    response: No change.
+  - claim: fig6-spine-types-older
+    agrees: true
+    outcome: blocked
+    reason: All blocked outcomes are justified by cells 15, 20 and 23.
+    response: No change.
+  - claim: fig6-spine-types-infant
+    agrees: true
+    outcome: blocked
+    reason: All blocked outcomes are justified by cells 15, 20 and 23.
+    response: No change.
+  - claim: figs6-1-spine-density-per-cell
+    agrees: true
+    outcome: blocked
+    reason: All blocked outcomes are justified by cells 15, 20 and 23.
+    response: No change.
+  - claim: burst-firing-fraction
+    agrees: true
+    outcome: reproduced
+    reason: Stated and reasonable. Both readings fall within 10 +- 5 % (cell 96).
+    response: No change.
+  findings: []

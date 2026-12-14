@@ -26,8 +26,8 @@ spine labels and soma depths of the paper are not in it.
 | AP up-stroke slowest in infants | Reproduced |
 | AP amplitude lowest in infants, lower in late adulthood | Reproduced |
 | Infant cells separate on a UMAP | Partially reproduced |
-| F-I slope does not differ across groups | Not reproduced |
-| First AP latency longest in infants | Partially reproduced |
+| F-I slope does not differ across groups | Not reproduced (assumption) |
+| First AP latency longest in infants | Partially reproduced (assumption) |
 | Adaptation lowest in early childhood | Partially reproduced (assumption) |
 | Tumor against hydrocephalus patients, passive features | Partially reproduced (assumption) |
 | Tumor against hydrocephalus patients, active features | Not reproduced |
@@ -44,8 +44,10 @@ analyses could not be formed; those claims run on all 457 cells, which decide th
 with three variants: the cells whose voltage jump at the step onset (an estimate of the series
 resistance) is at most 30 MOhm, the 331 cells with the smallest jump, and the cells recorded with
 the protocol of the Methods. The F-I slope, latency and adaptation claims come out differently on
-the variants. The traces are not bridge balanced, and input resistance, tau and sag ratio match
-Table 1 best with the onset jump taken out. Checks made: counts of cells,
+the variants, so letting all cells decide is an assumption for these three. The traces are not
+bridge balanced. Input resistance and sag ratio match Table 1 best with the onset jump taken out,
+and tau with the onset jump taken out ties with a fit on the -100 pA step (5 of 7 means within
+tolerance each). Checks made: counts of cells,
 patients and age groups against Table 1; per-patient metadata consistency; patients against
 Supplementary file 1; sampling rates, step durations, increments and holding currents; units of
 the voltage and current series; the voltage response at the stimulus onset against a false onset
