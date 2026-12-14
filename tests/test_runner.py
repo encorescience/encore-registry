@@ -176,6 +176,36 @@ def test_a_failure_of_githubs_artifact_service_is_github_failing():
     assert subprocess.run(["grep", "-qE", down], input="FAIL  reproduce.ipynb (3603 s)", text=True).returncode == 1
 
 
+def test_only_a_runs_own_error_says_it_was_flagged_or_had_no_token():
+    # 2026-12-09: `gh run view --log-failed` returned the whole job's log, which echoes each step's script. The script
+    # of the token check holds the words UNVERIFIED-UNAVAILABLE, so every failed run on the unverified account, seven
+    # that day, was read as having no token: its branch was put back and its paper handed to the verified account.
+    # A run that was flagged was named for the token too, the script's line coming first. Only the error line counts.
+    import re
+    chain = (REPO / "tools" / "runner" / "chain.sh").read_text()
+    not_kept = re.search(r"^NOT_KEPT='(.*)'$", chain, re.M).group(1)
+    assert 'grep -qE "$NOT_KEPT"' in chain and "FLAGGED on the [a-z]+ account|[A-Z]+-UNAVAILABLE\"" not in chain
+    why_of = re.search(r'why=\$\(echo "\$runlog" \| (.*)\)$', chain, re.M).group(1)
+    def why(log):
+        script = f"NOT_KEPT='{not_kept}'\n{why_of}"
+        return subprocess.run(["bash", "-c", script], input=log, capture_output=True, text=True).stdout.strip()
+    scripts = ('attempt / run\tUNKNOWN STEP\t2026-12-09T20:40:48Z \x1b[36;1m[ "$HAS_TOKEN" = true ] || { echo '
+               '"::error::UNVERIFIED-UNAVAILABLE: no CLAUDE_CODE_OAUTH_TOKEN_UNVERIFIED secret"; exit 1; }\x1b[0m\n'
+               'attempt / run\tUNKNOWN STEP\t2026-12-09T20:40:49Z \x1b[36;1m# to another model) is not kept: the job '
+               'fails with FLAGGED, and the runner repeats it on the verified\x1b[0m\n'
+               'attempt / run\tUNKNOWN STEP\t2026-12-09T20:40:49Z \x1b[36;1m  echo "::error::FLAGGED on the $ACCOUNT '
+               'account: $reason"\x1b[0m\n')
+    other = scripts + ("attempt / run\tUNKNOWN STEP\t2026-12-09T23:37:20Z ModuleNotFoundError: No module named 'roots'\n"
+                       "attempt / run\tUNKNOWN STEP\t2026-12-09T23:37:20Z ##[error]Process completed with exit code 1.\n")
+    assert why(other) == ""
+    flagged = scripts + ("attempt / run\tUNKNOWN STEP\t2026-12-09T00:31:20Z ##[error]FLAGGED on the unverified account: "
+                         "a safety classifier stopped a response\n")
+    assert why(flagged) == "FLAGGED on the unverified account: a safety classifier stopped a response"
+    no_token = scripts + ("attempt / run\tUNKNOWN STEP\t2026-12-09T00:23:00Z ##[error]UNVERIFIED-UNAVAILABLE: no "
+                          "CLAUDE_CODE_OAUTH_TOKEN_UNVERIFIED secret\n")
+    assert why(no_token) == "UNVERIFIED-UNAVAILABLE: no CLAUDE_CODE_OAUTH_TOKEN_UNVERIFIED secret"
+
+
 def test_a_run_flagged_on_the_unverified_account_is_queued_on_the_verified_one(tmp_path):
     # RUNNER_FALLBACK=queue:<file>: the paper goes first in the verified lanes' queue file (once), the rest of its
     # roles are marked for the verified account, and the chain ends QUEUED ON VERIFIED (exit 0), not STOPPED.
@@ -419,24 +449,61 @@ def test_a_chain_whose_recorder_has_run_only_finishes(tmp_path):
     assert runs(rounds, proposed="true") == ["the paper match of dandi-000001", "claims", "claims-check", "verifier-3", "author-revise-3"]
 
 
-def test_a_first_attempt_reads_its_claims_even_when_a_version_is_named():
-    # 2026-11-25: four run requests for costabile-2023 named their published versions. The chain took a version
-    # for a repeat attempt, which keeps the claims file, but main had none: the author ran with no claims.
+def test_reading_the_claims_does_not_depend_on_the_version():
+    # The claims are the paper's. A new attempt keeps the claims file main has whether or not a version is named,
+    # and reads the claims when main has none it can use. (2026-11-25: four run requests for costabile-2023 named
+    # their published versions; a version then meant "keep the claims", main had none, and the author ran with no
+    # claims. 2026-12-11: a request with no version read the claims again for a paper that had them.)
     chain = (REPO / "tools" / "runner" / "chain.sh").read_text()
     block = chain[chain.index('if [ -n "$recorded" ]; then\n  :'):chain.index("step author\n")]
-    def runs(version, claims_on_main, ready="false"):
-        script = (f'd=x-2020\nVERSION="{version}"\nREPLICATE=""\nrecorded=""\ndeprecated=false\non_main={ready}\n'
+    assert "$VERSION" not in block
+    def runs(version, kept, ready="false", deprecated="false", read=""):
+        script = (f'd=x-2020\nVERSION="{version}"\nREPLICATE=""\nrecorded=""\ndeprecated={deprecated}\non_main={ready}\n'
+                  f'READ_CLAIMS={read}\n'
+                  f'kept={kept}\n'
                   'is_done(){ return 1; }\nlog(){ :; }\nfetch(){ :; }\nend(){ echo "END $*"; exit 0; }\n'
                   'step(){ echo "RUN $1"; }\nclaims_file(){ echo claims/x-2020.yaml; }\nhere=/nonexistent\n'
-                  f'git(){{ [ "$1 $2" = "cat-file -e" ] && return {0 if claims_on_main else 1}; return 0; }}\n'
+                  'git(){ return 0; }\n'
                   'on_branch(){ echo "checks: [{ready: true}]"; }\n'
                   f'python(){{ {sys.executable} "$@"; }}\n' + block)
         out = subprocess.run(["bash", "-c", script], capture_output=True, text=True).stdout
         return [line[4:] for line in out.splitlines() if line.startswith("RUN ")]
-    assert runs("0.230316.1519", claims_on_main=False)[:2] == ["claims", "claims-check"]
-    assert runs("", claims_on_main=False)[:2] == ["claims", "claims-check"]
-    assert runs("0.261124.1906", claims_on_main=True) == []                  # a repeat keeps the claims file
-    assert runs("", claims_on_main=True, ready="true") == []                  # checked claims on main
+    for version in ("0.230316.1519", ""):
+        assert runs(version, kept="false")[:2] == ["claims", "claims-check"]          # none to keep: read them
+        assert runs(version, kept="true") == []                                       # main's claims are kept
+        assert runs(version, kept="true", ready="true") == []                         # checked claims on main
+        assert runs(version, kept="true", deprecated="true")[:2] == ["claims", "claims-check"]
+        assert runs(version, kept="true", ready="true", read="1")[:2] == ["claims", "claims-check"]   # asked to
+
+
+def test_the_chain_takes_read_claims_anywhere_among_its_arguments():
+    chain = (REPO / "tools" / "runner" / "chain.sh").read_text()
+    head = chain[chain.index("READ_CLAIMS=${READ_CLAIMS:-}"):chain.index("STATE=${RUNNER_STATE")]
+    def parsed(*args):
+        script = "set -uo pipefail\n" + head + 'echo "$1|$VERSION|$READ_CLAIMS|$#"'
+        return subprocess.run(["/bin/bash", "-c", script, "chain.sh", *args], capture_output=True, text=True).stdout.strip()
+    assert parsed("gable-2026") == "gable-2026|||1"
+    assert parsed("000147", "0.261124.1906") == "000147|0.261124.1906||2"
+    assert parsed("gable-2026", "--read-claims") == "gable-2026||1|1"
+    assert parsed("000147", "0.261124.1906", "--read-claims") == "000147|0.261124.1906|1|2"
+    assert parsed("--read-claims").startswith("usage:")
+
+
+def test_main_s_claims_are_kept_unless_missing_unready_or_short_of_a_dataset(monkeypatch):
+    sys.path.insert(0, str(REPO / "tools" / "runner"))
+    import describe
+    files = {}
+    monkeypatch.setattr(describe, "main_yaml", lambda path: files.get(path))
+    monkeypatch.setattr(describe, "main_papers", lambda: ({}, {"x-2020": ["a"], "y-2021": ["a", "b"]}))
+    assert describe.claims_kept("x-2020") is False                                     # no file
+    files["claims/x-2020.yaml"] = {"claims": [{"id": "c1"}]}
+    assert describe.claims_kept("x-2020") is True                                      # from before claims were checked
+    files["claims/x-2020.yaml"]["checks"] = [{"ready": True}, {"ready": False}]
+    assert describe.claims_kept("x-2020") is False                                     # its check says not ready
+    files["claims/y-2021.yaml"] = {"claims": [{"id": "c1"}], "checks": [{"ready": True}]}
+    assert describe.claims_kept("y-2021") is False                                     # a dataset its claims do not name
+    files["claims/y-2021.yaml"]["claims"][0]["datasets"] = ["a"]
+    assert describe.claims_kept("y-2021") is True
 
 
 def test_a_failed_commit_job_is_found_by_its_name_in_a_called_workflow():

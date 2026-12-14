@@ -1,292 +1,476 @@
-# 000121 · recorder · run 38975399879
+# even-chen-2019 · recorder · run 48852286440
 
 Model `claude-opus-5-5`, Claude Code 2.1.284, permission mode `default`. Tools: `Task`, `Bash`, `DesignSync`, `Edit`, `EnterWorktree`, `ExitWorktree`, `Glob`, `Grep`, `ListAgents`, `NotebookEdit`, `Read`, `ReportFindings`, `SendMessage`, `Skill`, `TaskCreate`, `TaskGet`, `TaskList`, `TaskStop`, `TaskUpdate`, `ToolSearch`, `WebFetch`, `WebSearch`, `Write`.
 
 **Agent calls Bash**
 
 ```bash
-python tools/readme_row.py 000121 --write; git diff; ls claims/000121 transcripts/000121; cat attempts/000121-even-chen-2019-01.yaml; python -c "import json;d=json.load(open('targets/dandisets.json'));e=[x for x in (d if isinstance(d,list) else d.get('dandisets',d.values())) if '000121' in json.dumps(x)];print(json.dumps(e,indent=1))"
+cd  git log --diff-filter=A --name-only --format= -- docs/pilot-notes | head -n 5; python tools/readme_row.py even-chen-2019; ls transcripts/even-chen-2019/; ls -la summaries | head; cat attempts/even-chen-2019-03.yaml
 ```
 
 ```
 <persisted-output>
-Output too large (218KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work-reproduction-registry-reproduction-registry/9a09b7e9-7e91-463a-9ad6-f8a81448e423/tool-results/b8vle6py4.txt
+Output too large (75.8KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/5ad7cfff-fa59-4649-92c7-493982275aa3/tool-results/bms9iphnb.txt
 
 Preview (first 2KB):
-diff --git a/README.md b/README.md
-index e28877f..8515306 100644
---- a/README.md
-+++ b/README.md
-@@ -73,6 +73,7 @@ please [open an issue](https://github.com/catalystneuro/reproduction-registry/is
- | [000061](https://dandiarchive.org/dandiset/000061) | [Girardeau et al. 2017](https://doi.org/10.1038/nn.4637) | 4 | 0 | 1 | 1 | [`000061-girardeau-2017`](entries/000061-girardeau-2017) |
- | [000067](https://dandiarchive.org/dandiset/000067) | [Fujisawa et al. 2008](https://doi.org/10.1038/nn.2134) | 0 | 5 | 7 | 4 | [`000067-fujisawa-2008`](entries/000067-fujisawa-2008) |
- | [000070](https://dandiarchive.org/dandiset/000070) | [Churchland et al. 2012](https://doi.org/10.1038/nature11129) | 5 | 7 | 4 | 6 | [`000070-churchland-2012`](entries/000070-churchland-2012) |
-+| [000121](https://dandiarchive.org/dandiset/000121) | [Even et al. chen-2019](https://doi.org/10.1371/journal.pcbi.1006808) | 6 | 7 | 6 | 1 | [`000121-even-chen-2019`](entries/000121-even-chen-2019) |
- 
- Counts are of claims that rest on the dandiset, including those that take
- names for its own codes from elsewhere. Claims that also use data from
-claims/000121:
-10.1371-journal.pcbi.1006808.yaml
-
-transcripts/000121:
-[... 33 more lines not kept]
+docs/pilot-notes/adams-2017-01.md
+docs/pilot-notes/alasfour-2024-01.md
+docs/pilot-notes/allen-2026-01.md
+docs/pilot-notes/alonso-2020-01.md
+docs/pilot-notes/alvarez-estevez-2022-01.md
+| [000121](https://dandiarchive.org/dandiset/000121) | [Even chen et al. 2019](https://doi.org/10.1371/journal.pcbi.1006808) | 11 | 3 | 9 | 1 | [`even-chen-2019`](entries/even-chen-2019) |
+attempt-01
+attempt-02
+author-report.md
+author-revise-1-report.md
+author-revise-1.md
+author-revise-2-report.md
+author-revise-2.md
+author.md
+claims-check-report.md
+claims-check.md
+[... 50 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-F=/home/runner/.claude/projects/-home-runner-work-reproduction-registry-reproduction-registry/9a09b7e9-7e91-463a-9ad6-f8a81448e423/tool-results/b8vle6py4.txt; head -c 20000 $F | tail -c 18000; echo ====; tail -c 6000 $F
+cd  head -5 README.md | grep -i '|'; grep -n "^| Dandiset\|^| Data" README.md | head; for f in adams-2017-01 alasfour-2024-01 allen-2026-01 alonso-2020-01 alvarez-estevez-2022-01; do echo "== $f"; cat docs/pilot-notes/$f.md; done; cat docs/pilot-notes/knierim-2000-02.md | head -3; cat summaries/adams-2017-01.md summaries/allen-2026-01.md
 ```
 
 ```
-izontal targets (Methods vertical) and 2017-01-17 and 18 vertical targets (Methods
-    horizontal); all four mismatches are horizontal and vertical exchanged. 2017-01-17 also holds 69
-    successful trials to six ring targets outside its layout. The dandiset holds all 7 of R's sessions
-    and 5 of J's 16.
-  deviations:
-  - The configuration is inferred from the target positions, as the files' task_id is 2 in every trial.
-- claim: r-trial-counts
-  outcome: partially_reproduced
-  notebook: reproduce_even_chen_2019.ipynb
-  output: claim:r-trial-counts
-  measured:
-  - 3584
-  - 4156
-  - 3842
-  - 1340
-  notes: Grouped by the Methods' dates, ring 3584 (paper 3577) and vertical 3842 (4040) are within 10%
-    under all three readings, horizontal 4156 (3699) and 3-rings 1340 (912) are not. Measured values
-    are reading (a), successful delayed center-out trials; readings (b) and (c) differ by at most 26
-    trials per configuration. Grouped by the file geometry, three of four are within 10% (horizontal
-    3842 against 3699, vertical 4156 against 4040), which fits the exchange of dates found in
-[... 529 more lines not kept]
+<persisted-output>
+Output too large (36.1KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/5ad7cfff-fa59-4649-92c7-493982275aa3/tool-results/bb2r6ublp.txt
+
+Preview (first 2KB):
+== adams-2017-01
+# adams-2017, Adams et al. 2017
+
+Three claims reproduced on the dataset and seven not reproduced; the four
+claims that also use the neuroQWERTY MIT-CSXPD dataset (PhysioNet nqmitcsxpd,
+`with_inputs`) are counted apart, with one reproduced and three not
+reproduced, and `group-b-subset`, on that dataset alone (`data: elsewhere`),
+is blocked as `metadata_insufficient`. Three outcomes rest on an assumption:
+`table3-analysis-subset`, that a PD participant with an empty Impact field
+counts as Mild, and `individual-features-unreliable` and
+`under-400-words-sufficient`, on the readings and cleaning used where the
+criterion fixes only the evaluation scheme. The first verification round
+agreed with 14 of the 15 outcomes and gave `group-b-subset` as blocked where
+the record had not reproduced; the author took it. The second round agreed
+with all 15, and nothing was proposed after it, so there was no third round.
+It pins version 1.0.0, the only version. The paper, Adams, "High-accuracy
+[... 15 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd  cat attempts/even-chen-2019-03.yaml; cat claims/even-chen-2019.yaml
+```
+
+```
+<persisted-output>
+Output too large (115.8KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/5ad7cfff-fa59-4649-92c7-493982275aa3/tool-results/bia5iujtu.txt
+
+Preview (first 2KB):
+schema_version: 3
+id: even-chen-2019-03
+datasets:
+- archive: dandi
+  id: '000121'
+  version: 0.261209.0511
+  doi: 10.48324/dandi.000121/0.261209.0511
+  relation: primary
+paper: doi:10.1371/journal.pcbi.1006808
+date: '2026-12-11'
+entry: even-chen-2019
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+[... 36 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd transcripts/even-chen-2019; ls -la attempt-01 attempt-02; for f in author-report.md author-revise-1-report.md author-revise-2-report.md claims-check-report.md claims-report.md reconcile-report.md verifier-1-report.md verifier-2-report.md; do echo "=== $f"; cat $f; done; cd ../..; python -c "
+import json;d=json.load(open('targets/dandisets.json'));
+items=d if isinstance(d,list) else d.get('dandisets',d)
+for x in (items if isinstance(items,list) else items.values()):
+  if '000121' in json.dumps(x)[:200]: print(json.dumps(x,indent=1))"
+```
+
+```
+<persisted-output>
+Output too large (38.4KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/5ad7cfff-fa59-4649-92c7-493982275aa3/tool-results/b3p19rdpw.txt
+
+Preview (first 2KB):
+attempt-01:
+total 500
+drwxr-xr-x 2 runner runner   4096 Dec 11 18:54 .
+drwxr-xr-x 4 runner runner   4096 Dec 11 18:54 ..
+-rw-r--r-- 1 runner runner   5802 Dec 11 18:54 author-report.md
+-rw-r--r-- 1 runner runner   3216 Dec 11 18:54 author-revise-1-report.md
+-rw-r--r-- 1 runner runner  75425 Dec 11 18:54 author-revise-1.md
+-rw-r--r-- 1 runner runner   2800 Dec 11 18:54 author-revise-2-report.md
+-rw-r--r-- 1 runner runner  46714 Dec 11 18:54 author-revise-2.md
+-rw-r--r-- 1 runner runner 244035 Dec 11 18:54 author.md
+-rw-r--r-- 1 runner runner   6023 Dec 11 18:54 recorder-report.md
+-rw-r--r-- 1 runner runner  21830 Dec 11 18:54 recorder.md
+-rw-r--r-- 1 runner runner   9316 Dec 11 18:54 verifier-1-report.md
+-rw-r--r-- 1 runner runner  34899 Dec 11 18:54 verifier-1.md
+-rw-r--r-- 1 runner runner   5467 Dec 11 18:54 verifier-2-report.md
+-rw-r--r-- 1 runner runner  24265 Dec 11 18:54 verifier-2.md
+[... 19 more lines not kept]
+```
+
+**Agent calls Read**
+
+```json
+{
+ "file_path": "/home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/5ad7cfff-fa59-4649-92c7-493982275aa3/tool-results/bb2r6ublp.txt"
+}
+```
+
+```
+1	== adams-2017-01
+2	# adams-2017, Adams et al. 2017
+3	
+4	Three claims reproduced on the dataset and seven not reproduced; the four
+5	claims that also use the neuroQWERTY MIT-CSXPD dataset (PhysioNet nqmitcsxpd,
+6	`with_inputs`) are counted apart, with one reproduced and three not
+7	reproduced, and `group-b-subset`, on that dataset alone (`data: elsewhere`),
+8	is blocked as `metadata_insufficient`. Three outcomes rest on an assumption:
+9	`table3-analysis-subset`, that a PD participant with an empty Impact field
+10	counts as Mild, and `individual-features-unreliable` and
+11	`under-400-words-sufficient`, on the readings and cleaning used where the
+12	criterion fixes only the evaluation scheme. The first verification round
+13	agreed with 14 of the 15 outcomes and gave `group-b-subset` as blocked where
+14	the record had not reproduced; the author took it. The second round agreed
+15	with all 15, and nothing was proposed after it, so there was no third round.
+16	It pins version 1.0.0, the only version. The paper, Adams, "High-accuracy
+17	detection of early Parkinson's Disease using multiple characteristics of
+18	finger movement while typing" (PLoS ONE 12(11):e0188226), computes 27 hold
+19	time and latency features from keystrokes that 217 people with and without
+20	PD logged at home with the Tappy app, passes them through LDA and an
+[... 475 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd  head -c 2500 docs/pilot-notes/knierim-2000-02.md; echo; ls docs/pilot-notes | grep -- '-0[2-9]'; grep -l "repeat\|again" docs/pilot-notes/*-0[2-9].md | head
+```
+
+```
+# 001754 again, on the fixed draft (2026-10-15)
+
+The first repeat attempt, under the rules added for it (docs/agents/author-again.md).
+The conversion was redone (`mcnaughton2000-to-nwb` at commit `7346882`) and
+the draft re-uploaded on 2026-10-14, and the attempt pins `draft`. Three
+claims reproduced, one not reproduced and three blocked, against two, two
+and three before; both rounds agreed with every outcome and nothing was
+proposed, so there was no third round.
+
+The one change of outcome, `fd4-abnormal-selectivity` from not reproduced to
+reproduced (one-sided p 0.024 against 0.055), comes from the data, not the
+analysis: the draft drops every copy of each group of identical rate maps,
+which removes three near-empty Rat2 maps the first attempt counted, and a
+notebook cell runs the same test on the earlier maps to show it. Dropping
+every copy instead of keeping one also removed six maps from the dandiset.
+`flight-spatial-code` stays not reproduced (Rat1 10 of 25 significant on
+flight day 9, Rat2 2 of 28); the rounds added tests of the shuffle null on
+real spike trains cut off from position, which give fewer false positives
+than the 0.05 the test assumes, and the record now calls a low fraction weak
+evidence against a spatial code, since the test's power is unmeasured.
+[... 115 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd  for f in docs/pilot-notes/*-03.md docs/pilot-notes/churchland-2010-02.md; do echo "$f: $(head -1 $f)"; done; ls docs/pilot-notes | grep even
+```
+
+```
+docs/pilot-notes/churchland-2010-03.md: # 000139, Churchland et al. 2010
+docs/pilot-notes/fujisawa-2008-03.md: # fujisawa-2008, Fujisawa et al. 2008, third attempt
+docs/pilot-notes/gao-2025-03.md: # 001199, Gao et al. 2025
+docs/pilot-notes/girardeau-2017-03.md: # crcns-hc-14, Girardeau et al. 2017
+docs/pilot-notes/kim-2023-03.md: # 000633, Kim et al. 2023
+docs/pilot-notes/knierim-2000-03.md: # 001754, Knierim et al. 2000, third attempt
+docs/pilot-notes/liu-2026-03.md: # 001751, Liu et al. 2026
+docs/pilot-notes/pakhomov-2023-03.md: # 001025, Pakhomov et al. 2023
+docs/pilot-notes/pasquereau-2013-03.md: # pasquereau-2013, Pasquereau et al. 2013, third attempt
+docs/pilot-notes/semenov-2025-03.md: # 001272, Semenov et al. 2025
+docs/pilot-notes/semenov-2026-03.md: # 001517, Semenov et al. 2026
+docs/pilot-notes/silkuniene-2025-03.md: # 001277, Silkuniene et al. 2025
+docs/pilot-notes/watson-2016-03.md: # watson-2016 again, Watson et al. 2016 (third attempt)
+docs/pilot-notes/yu-2016-03.md: # crcns-ssc-7, Yu et al. 2016
+docs/pilot-notes/zhai-2025-03.md: # zhai-2025, Zhai et al. 2025, third attempt
+docs/pilot-notes/churchland-2010-02.md: # 000138, Churchland et al. 2010
+even-chen-2019-01.md
 ```
 
 **Agent**
 
-My json filter matched too much. Let me see the rest of findings and the specific target entry.
+Gathered the example notes; the heading will be `# even-chen-2019, Even-Chen et al. 2019, third attempt`. Now reading the record and claims in full.
 
-**Agent calls Bash**
+**Agent calls Read**
 
-```bash
-sed -n '/^findings:/,$p' attempts/000121-even-chen-2019-01.yaml; python -c "
-import json;d=json.load(open('targets/dandisets.json'))
-L=d if isinstance(d,list) else next(v for v in d.values() if isinstance(v,list))
-print(json.dumps([x for x in L if x.get('dandiset')=='000121'],indent=1))"; grep -n '^### ' docs/pilot-notes.md | tail -6; sed -n '/000121/p' README.md; grep -n 'Even\|-.* et al' README.md | head
+```json
+{
+ "file_path": "/home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/5ad7cfff-fa59-4649-92c7-493982275aa3/tool-results/bia5iujtu.txt"
+}
 ```
 
 ```
-findings:
-- kind: metadata_error
-  statement: In every file the units' electrode_group labels are swapped. Units 0 to 95 are labelled
-    PMd but their electrodes column points to electrode rows of group 1 (M1), and units 96 to 191 are
-    labelled M1 but point to rows of group 2 (PMd), the rows the PMd LFP uses. The data agree with the
-    electrodes column; in R the array labelled PMd has 29 silent channels and carries almost no target
-    information (at most 6 significant channels per session in the delay window and decoding at most
-    0.03 above chance), though 40 of its 96 channels regress on target position when R's sessions are
-    pooled; this is as expected of the M1 array the paper calls unusable. The conversion code assigns
-    electrode_group by the order of a dictionary of groups.
-- kind: format_error
-  statement: In every J file the boundary between units 0 and 1 in units/spike_times_index is
-    misplaced. Unit 0 stops 1323 to 3120 s into sessions of 3083 to 8106 s, and unit 1 holds two to
-    five times the median number of spikes, with spike times that run to the session's end and restart
-    near 0.
-- kind: metadata_error
-  statement: Hand, cursor, eye and decoded positions are stated in meters with conversion NaN; the
-    values are in mm (targets at up to 120, hand reaching them at about the same values).
-- kind: metadata_insufficient
-  statement: task_id is 2 in every trial and version_id is one value per monkey, so the files do not say
-[... 384 more lines not kept]
+1	schema_version: 3
+2	id: even-chen-2019-03
+3	datasets:
+4	- archive: dandi
+5	  id: '000121'
+6	  version: 0.261209.0511
+7	  doi: 10.48324/dandi.000121/0.261209.0511
+8	  relation: primary
+9	paper: doi:10.1371/journal.pcbi.1006808
+10	date: '2026-12-11'
+11	entry: even-chen-2019
+12	provenance:
+13	  kind: agent
+14	  accountable:
+15	    name: CatalystNeuro
+16	  agent:
+17	    harness: Claude Code
+18	    model: claude-opus-5-5
+19	    protocol: pilot-20
+20	  runner:
+[... 736 more lines not kept]
 ```
 
-**Agent calls Bash**
+**Agent calls Read**
 
-```bash
-cat tools/readme_row.py | head -120; sed -n 60,72p README.md; sed -n '1594,$p' docs/pilot-notes.md; sed -n 1338,1593p docs/pilot-notes.md | grep -n 'repeat\|third\|round' | head
-```
-
-```
-"""The README's table row for a dandiset, from its latest attempt.
-
-    python tools/readme_row.py DANDISET            # print the row
-    python tools/readme_row.py DANDISET --write    # add it to README.md, or replace the dandiset's row
-
-Counts are of claims on the dandiset, including those that name its codes from elsewhere
-(`with_labels`); claims that also use outside data (`with_inputs`) are shown in brackets; claims on
-data in other archives (`elsewhere`) are left out, as the README says.
-"""
-
-from __future__ import annotations
-
-import argparse
-import sys
-from pathlib import Path
-
-import yaml
-
-ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "tools"))
-[... 233 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd transcripts/000121; for f in author-report.md verifier-1-report.md author-revise-1-report.md verifier-2-report.md author-revise-2-report.md; do echo "=== $f"; cat $f; done
+```json
+{
+ "file_path": "/home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/5ad7cfff-fa59-4649-92c7-493982275aa3/tool-results/bia5iujtu.txt",
+ "offset": 757,
+ "limit": 560
+}
 ```
 
 ```
-=== author-report.md
-I've done steps 1 to 6 for dandiset 000121: the claims file, the entry, the attempt record and the handover (`python tools/entry.py handover`). Nothing is committed. The paper is open access and I used its full text (PLOS JATS XML, saved under `paper/`). I pinned version 0.220124.2156: the paper cites no DANDI version, and this is the newest published one. It holds the same 12 files (same blobs) as 0.210815.0703; the draft holds no files.
-
-## 1. Outcome per claim
-
-| Claim | Outcome |
-|---|---|
-| session-configurations | partially reproduced |
-| r-trial-counts | partially reproduced |
-| j-sessions-complete | blocked (data_missing) |
-| delays-and-times | partially reproduced |
-| channels-task-correlated | reproduced (J 72, R 80 against 74 and 80) |
-| pca-variance | partially reproduced |
-| spatial-plane-variance | not reproduced |
-| plane-timecourse | reproduced |
-| onoff-predicts-kinematics | reproduced |
-| speed-axis-within-distance | partially reproduced (R 11 of 12, J 6 of 12) |
-| distance-after-speed | reproduced |
-| speed-distance-projection | not reproduced |
-| single-trial-variance | not reproduced |
-[... 197 more lines not kept]
+757	      6, 8 and 10 (problem 1).
+758	    response: Added the block reading (R's 3-rings on-axis correlation is not significant with the blocks either)
+759	      and the new speed reading (a). All-tasks Spearman holds under every pairing; J's p-values are now about 1e-11,
+760	      and the conclusion says they are far smaller than the paper's. Outcome unchanged.
+761	  - claim: speed-axis-within-distance
+762	    agrees: true
+763	    outcome: reproduced
+764	    reason: 'Under O1 a: J 10/12 (tolerance 1.1) and R 11/12. Under O1 b it fails (J 8, R 8 to 9) (cell 42).'
+765	    response: No change; the outcome stays marked as resting on O1 a in the notes.
+766	  - claim: distance-after-speed
+767	    agrees: true
+768	    outcome: reproduced
+769	    reason: r is positive with p <= 1e-40 in both monkeys under every reading (cell 44).
+770	    response: No change.
+771	  - claim: speed-distance-projection
+772	    agrees: true
+773	    outcome: not_reproduced
+774	    reason: J's ratio is 0.92 to 1.13 in all readings against 0.5 +/- 0.1 (cell 46).
+775	    response: No change; with the new speed reading (a) J's ratio is 0.92 to 1.14.
+776	  - claim: single-trial-variance
+[... 540 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd  head -30 claims/000121/*.yaml; grep -c '^- id:\|^  - id:' claims/000121/*.yaml
+cd  grep -n "^- id:\|^  source:\|^  statement:" claims/even-chen-2019.yaml | sed -n '1,200p'
 ```
 
 ```
-# Claims for Even-Chen, Sheffer, Vyas, Ryu & Shenoy (2019) on dandiset 000121.
-# Source: the full text of the paper (PLOS Computational Biology, open access), read from the
-# journal's JATS XML: Methods, Results and figure legends.
-#
-# When these criteria were written, the author had seen the data check only: the file list and
-# metadata of both published versions, every group and column of the files, the trials tables of
-# all 12 sessions (counts, target positions, delays, success flags), the time span and count of
-# spikes of every unit, the hand samples of two sessions, and one check of which array is which
-# (on one session per monkey: live channels, the number of channels whose 200 ms pre-go count
-# regresses significantly on target x and y, and 5-fold SVM decoding of ring targets in windows
-# before the target, before the go cue and after it). That check found 66 significant channels
-# of 95 live ones for R (0124) and 57 for J (1015) on units 96 to 191, so it bears on
-# channels-task-correlated. No other claim's analysis had been run.
-#
-# The paper names no analysis code, and its data link (stanford.edu/~shenoy/Data/...zip) returns
-# 403. The conversion code (catalystneuro/shenoy-lab-to-nwb, commit 319acb4) was read; it settles
-# how the units and trial times were made (see the notebook header).
-#
-# The dandiset holds all 7 sessions of monkey R and 5 of the 16 of monkey J (ring 1 of 4,
-# vertical 2 of 4, 3-rings 2 of 4, horizontal 0 of 4). Results for J use those 5 sessions.
-[... 11 more lines not kept]
+90:- id: session-configurations
+91:  statement: Each session holds one target configuration, on the dates the Methods list; the ring
+95:  source: Materials and methods, Experimental design, paragraph beginning "All target configurations"; Figure 1b legend; Materials
+108:- id: r-trial-counts
+109:  statement: Monkey R performed 3577 ring trials over two sessions, 3699 horizontal over two, 4040
+111:  source: Materials and methods, Experimental design, paragraph beginning "All target configurations"
+126:- id: j-sessions-complete
+127:  statement: Monkey J performed 6161 ring, 5017 horizontal, 6110 vertical and 7722 3-rings trials,
+129:  source: Materials and methods, Experimental design, paragraph beginning "All target configurations"
+142:- id: delays-and-times
+143:  statement: Delays were uniform from 300 to 700 ms for J and 400 to 900 ms for R, with 10% of
+147:  source: Materials and methods, Experimental design, paragraph 1
+173:- id: channels-task-correlated
+174:  statement: Of the 96 PMd electrodes, 74 for J and 80 for R had delay activity significantly
+176:  source: Materials and methods, Neural recording and signal preprocessing, last paragraph
+189:- id: pca-variance
+190:  statement: The top six PCs of the condition-averaged delay activity explain cumulatively 58, 82,
+193:  source: Materials and methods, Dimensionality reduction, paragraph beginning "To focus our investigation"
+214:- id: spatial-plane-variance
+215:  statement: The spatial plane (x neural, y neural) captures a large share of the variance of the
+[... 52 more lines not kept]
+```
+
+**Agent calls Read**
+
+```json
+{
+ "file_path": "/home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/5ad7cfff-fa59-4649-92c7-493982275aa3/tool-results/b3p19rdpw.txt"
+}
+```
+
+```
+1	attempt-01:
+2	total 500
+3	drwxr-xr-x 2 runner runner   4096 Dec 11 18:54 .
+4	drwxr-xr-x 4 runner runner   4096 Dec 11 18:54 ..
+5	-rw-r--r-- 1 runner runner   5802 Dec 11 18:54 author-report.md
+6	-rw-r--r-- 1 runner runner   3216 Dec 11 18:54 author-revise-1-report.md
+7	-rw-r--r-- 1 runner runner  75425 Dec 11 18:54 author-revise-1.md
+8	-rw-r--r-- 1 runner runner   2800 Dec 11 18:54 author-revise-2-report.md
+9	-rw-r--r-- 1 runner runner  46714 Dec 11 18:54 author-revise-2.md
+10	-rw-r--r-- 1 runner runner 244035 Dec 11 18:54 author.md
+11	-rw-r--r-- 1 runner runner   6023 Dec 11 18:54 recorder-report.md
+12	-rw-r--r-- 1 runner runner  21830 Dec 11 18:54 recorder.md
+13	-rw-r--r-- 1 runner runner   9316 Dec 11 18:54 verifier-1-report.md
+14	-rw-r--r-- 1 runner runner  34899 Dec 11 18:54 verifier-1.md
+15	-rw-r--r-- 1 runner runner   5467 Dec 11 18:54 verifier-2-report.md
+16	-rw-r--r-- 1 runner runner  24265 Dec 11 18:54 verifier-2.md
+17	
+18	attempt-02:
+19	total 240
+20	drwxr-xr-x 2 runner runner   4096 Dec 11 18:54 .
+[... 327 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-sed -i 's#\[Even et al\. chen-2019\](https://doi.org/10.1371/journal.pcbi.1006808)#[Even-Chen et al. 2019](https://doi.org/10.1371/journal.pcbi.1006808)#' README.md && grep -n 000121 README.md; tail -c 300 docs/pilot-notes.md | od -c | tail -3
+cd  grep -n '"000121"' targets/dandisets.json | head; python - <<'E'
+import json
+d=json.load(open('targets/dandisets.json'))
+print(type(d), list(d)[:5] if isinstance(d,dict) else len(d))
+def walk(x):
+    if isinstance(x,dict):
+        if str(x.get('id',x.get('dandiset',''))).endswith('000121') or x.get('identifier')=='000121': print(json.dumps(x,indent=1)); return
+        for v in x.values(): walk(v)
+    elif isinstance(x,list):
+        for v in x: walk(v)
+walk(d)
+if isinstance(d,dict) and '000121' in d: print(json.dumps(d['000121'],indent=1))
+E
 ```
 
 ```
-76:| [000121](https://dandiarchive.org/dandiset/000121) | [Even-Chen et al. 2019](https://doi.org/10.1371/journal.pcbi.1006808) | 6 | 7 | 6 | 1 | [`000121-even-chen-2019`](entries/000121-even-chen-2019) |
-0000420   t   e   ,       u   s   e   d       o   n   l   y       a   s
-0000440       a       v   a   r   i   a   n   t   .  \n
-0000454
+1156:   "dandiset": "000121",
+<class 'dict'> ['schema_version', 'generated', 'source', 'counts', 'targets']
+{
+ "dandiset": "000121",
+ "name": "Structure and variability of delay activity in premotor cortex",
+ "published_version": "0.220124.2156",
+ "asset_count": 0,
+ "size_gb": 0.0,
+ "data_standards": [],
+ "species": [],
+ "approaches": [],
+ "papers": [
+  {
+   "doi": "10.1371/journal.pcbi.1006808",
+   "title": "Structure and variability of delay activity in premotor cortex",
+   "relation": "IsDescribedBy",
+   "resource_type": "JournalArticle",
+   "preprint": false
+  }
+ ],
+[... 4 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cat >> docs/pilot-notes.md <<'EOF'
-
-### 000121, Even-Chen et al. 2019
-
-Six claims reproduced, seven partially, six not reproduced and one blocked,
-all on the dandiset. Round 1 gave its own outcome for each claim from the
-notebook with its conclusions removed and agreed with 19 of the 20; it
-disagreed on `pca-variance`, where R's PC1 is 72.8% against a lower bound of
-72.9%, and the author changed that claim from partially reproduced to not
-reproduced, following the criterion's letter. The author also changed
-`plane-timecourse` from reproduced to partially reproduced, because R's
-divergence cannot be told from baseline noise; round 2 accepted this as a
-judgment beyond the criterion and agreed with all 20 outcomes, and nothing
-was proposed, so there was no third round. The paper reports the structure
-and variability of delay activity in the dorsal premotor cortex (PMd) of two
-monkeys, J and R, reaching to targets in four configurations: a plane in the
-population activity that maps target position, its time course, how trial to
-trial deviations along and off the plane relate to reach kinematics, and SVM
-decoding of target direction and distance. The session configurations, trial
-counts, delays and reaction times, the task-correlated channels, the PCA and
-plane variance, the plane's time course, the on- and off-axis deviations, the
-speed and distance axes, the ellipse orientation and the decoding errors were
-tested on all 7 of R's sessions and 5 of J's 16; the claim that J's sessions
-are complete is blocked as `data_missing`. Some outcomes rest on weak ground:
-in `distance-error-and-plane-projection` R's full error is inside its bound by
-0.001 cm, and projection brings the error to the level of the direction
-errors for 1 of 6 rings, or 2 of 6 with the Figure 4d inset's restriction; in
-`delays-and-times` R's mean reaction time matches only with the 5.9% of trials
-whose onset precedes the go cue kept; the pooled counts of
-`speed-axis-within-distance` rest on pooling sessions; and
-`relative-deviation-decreases` comes mainly from dividing by distance, so the
-test discriminates little.
-
-The dandiset was converted by CatalystNeuro (catalystneuro/shenoy-lab-to-nwb).
-In every file the units' electrode_group labels are swapped: units 0 to 95 are
-labelled PMd but point to electrode rows of the M1 group, and units 96 to 191
-are labelled M1 but point to the PMd rows; the data agree with the electrodes
-column, and in R the array labelled PMd has 29 silent channels and carries
-almost no target information, as expected of the M1 array the paper calls
-unusable, so units 96 to 191 were analysed as PMd. In every J file the
-boundary between units 0 and 1 in units/spike_times_index is misplaced, so
-unit 0 stops 1323 to 3120 s into sessions of 3083 to 8106 s and unit 1 holds
-two to five times the median number of spikes, with spike times that restart
-near 0. The dandiset holds 5 of the 16 sessions the paper uses for J, with all
-four horizontal sessions missing, and the paper's own data link returns HTTP
-403. Hand, cursor, eye and decoded positions are stated in meters with
-conversion NaN but are in mm; task_id is 2 in every trial, so the target
-configuration must be inferred from target_pos, which has no unit; electrode
-positions are NaN and impedances -1. The files place R's horizontal targets on
-2017-01-15 and 16 and vertical targets on 2017-01-17 and 18, the reverse of
-the Methods, and R's trial counts match the Methods better when grouped by the
-files' geometry. Other findings: the description of is_successful is wrong;
-the dandiset description says sorted spikes, but the units are threshold
-crossings, one per electrode; the archive's assetsSummary gives 15 files and
-187.5 GB for a version of 12 files and 39.5 GB; R's horizontal targets lie at
-5.2 + 10.4 k mm, and R's 2017-01-17 session holds 69 successful trials to ring
-targets outside its layout; R's delays run to 1000 ms and R has 26 trials
-without a delay, against 900 ms and 10% in the Methods; R's 3-rings session
-holds 1340 successful delayed trials where the paper used 912, with no
-selection stated; in R's 2017-01-19 the cursor differs from the hand by more
-than 1 m in over 1% of samples; the paper prints R's distance errors in an
-order that contradicts its text; and the paper names no analysis code and
-reports neither its SVM hyperparameters nor the nulls of its p-values.
-
-The author read the conversion code to interpret the files, as no analysis
-code is published. Untracked files in the repository root that the author
-did not create were left alone. The author's points on the protocol: a
-criterion that names no outcome for a result it does not cover; a paper
-uncertainty (SEM over cross-validation folds) that does not fit a repeat; no
-guidance when the data contradict a label that every claim depends on; no
-rule for one subject's data being partial; p-values with no stated null; no
-finding kind for the Methods disagreeing with the data; a step that assumes
-analysis code exists; a clock check that needed adapting to variable delays;
-results per session that pooled analyses cannot give; and no mention of an
-empty draft version.
-EOF
-git status --short
+cd  grep -ho "converted by CatalystNeuro ([^)]*)" docs/pilot-notes/*.md | sort | uniq -c | sort -rn | head -8; grep -l "Sharda" docs/pilot-notes/*.md | head -3; grep -ho "converted by CatalystNeuro ([^)]*Sharda[^)]*)" docs/pilot-notes/*.md | head -3
 ```
 
 ```
-M README.md
- M docs/pilot-notes.md
+9 converted by CatalystNeuro (catalystneuro/buzsaki-lab-to-nwb)
+      5 converted by CatalystNeuro (catalystneuro/shenoy-lab-to-nwb)
+      4 converted by CatalystNeuro (catalystneuro/turner-lab-to-nwb)
+      3 converted by CatalystNeuro (catalystneuro/surmeier-lab-to-nwb)
+      3 converted by CatalystNeuro (catalystneuro/schwerdt-lab-to-nwb)
+      3 converted by CatalystNeuro (catalystneuro/dombeck-lab-to-nwb)
+      2 converted by CatalystNeuro (catalystneuro/leifer_lab_to_nwb)
+      2 converted by CatalystNeuro (catalystneuro/howe-lab-to-nwb)
+```
+
+**Agent calls Write**
+
+```json
+{
+ "file_path": "docs/pilot-notes/even-chen-2019-03.md",
+ "content": "# even-chen-2019, Even-Chen et al. 2019, third attempt\n\nEleven claims reproduced, three partially, nine not reproduced and one,\n`j-sessions-complete`, blocked for missing data. One outcome,\n`arc-error-distance-independent`, rests on an assumption, that the SVMs used\nhyperparameters tuned on held-out 3-rings trials as the Methods describe, and\nis marked seed sensitive. The first verification round agreed with 20 of the\n24 outcomes; it gave `r-trial-counts`, `delays-and-times` and\n`distance-error-and-plane-projection` as partially reproduced where the record\nhad not reproduced, and the author took all three, and it gave\n`arc-error-distance-independent` as partially reproduced where the record had\nreproduced, which the author kept under the protocol's rule of the claim's\nseed and the reading the paper best supports. The second round agreed with all\n24, accepting that outcome with two caveats (seed sensitivity, and that the\ntuned reading tests about half the trials), and nothing was proposed after it,\nso there was no third round. It pins version 0.261209.0511, the newest\npublished version; the paper cites none. The paper, Even-Chen, Sheffer, Vyas,\nRyu and Shenoy, \"Structure and variability of delay activity in premotor\ncortex\" (PLoS Comput Biol 15(2):e1006808), records multiunit threshold\ncrossings on a 96-electrode PMd array in two monkeys, J and R, making delayed\nreaches to targets in four configurations (ring, horizontal and vertical lines,\n3-rings), and reports that the delay activity holds a spatial plane that maps\ntarget x and y, a speed axis, single-trial variability larger along the reach\nthan across it, and SVM accuracies for direction and distance. The claims file\nwas rewritten from the version of record before this attempt, removing the\nchoices an earlier file had taken from a check of the data; the paper has no\nsupplement and links no code, and seven details are left open (O1 to O7),\namong them the day's average rate subtracted from each channel, movement onset\nand the SVM hyperparameters. Jenkins is analysed on the 8 of his 16 sessions\nthat the dandiset holds. The channel count (73 and 80 against 74 and 80), the\nPCA variances, the direction and distance structure, the kinematic\ncorrelations of on- and off-axis deviations, the speed axis within distance\n(10 and 11 of 12, under O1 a only), distance after removing speed, the ellipse\norientation, on-axis exceeding off-axis deviation (under the trial-level Welch\nreading, with p-values far smaller than the paper's) and the fall of relative\ndeviation with distance reproduce. The spatial plane's share of variance fails\nunder every reading, Jenkins's 3-rings share being 46.0 to 52.0% against 68.2%;\nthe distance to the converged state never falls below 10% of its onset value,\nthough a split-half check puts the measure's noise at 11 to 12% (J) and 18 to\n19% (R) of that distance; Reggie's x and y axes are 58.4 to 65.6 degrees apart;\nthe distance to speed projection ratio is 0.92 to 1.14 for J against about\n0.5; the plane explains 16.1 to 17.1% (J) and 8.0 to 8.2% (R) of single-trial\nvariance; J's ring direction accuracy is 27.0 to 28.3% and R's distance\naccuracy 16.9 to 18.6%, below their bands; Reggie's per-ring accuracies are\nbelow the paper's; and the plane-projected distance error is lower than the arc\nerror of the 8 and 12 cm rings in both monkeys, where the paper finds no\ndifference. With scikit-learn defaults the arc errors differ between rings (J p\n= 0.035, R p = 0.0004); tuned, they do not (J p = 0.088, R p = 0.195). Round 1\nfound that the 912-trial block selection of Reggie's 3-rings session and the\nO1 b reading had not been run for the SVMs, that the 1 ms delay trials were\nleft out of the no-delay share, that hand speed reading (a) resampled the\ntracker at an arbitrary phase, and that the projected classifier's plane was\nfit with the test folds' labels; in reply these were run or fixed, which\nchanged no outcome beyond the three it moved. Round 2 found sentences the\noutputs did not support, among them the distance-error gap and the PCs needed\nfor 95%, which were corrected, and finding 3 was lowered from major to minor.\nThe attempt was reconciled blind with even-chen-2019-02: the rewritten claims\nfile explains almost every changed outcome, and all seven earlier findings are\nstill present. The reconciler found the earlier entry to be -01's and read\n-02's code from its transcript, as the clone was shallow and a deeper fetch\ntimed out. The notebook ran in 11.3 min at first and about 12 min at the end;\nthe first full run failed on an indexing error in a finding cell, and a\ndistance-rounding bug that had inflated the 3-rings accuracies was fixed during\ndevelopment, before any outcome was recorded.\n\nThe dataset was converted by CatalystNeuro (Saksham Sharda of CatalystNeuro is\nlisted as a contributor). The dandiset holds 8 of the 16 Jenkins sessions the\npaper analyses, two of each configuration, about half of J's trials (major);\n2015-09-29, 09-30, 10-07, 10-08, 10-26, 10-27, 2016-01-29 and 02-02 are\nmissing, the release notes say they are not in the source, and the paper's Data\nAvailability link answers 403 Forbidden. Reggie's line sessions do not match\nthe Methods (major): those dated as vertical (2017-01-15 and 16) hold targets\non the x axis and those dated as horizontal (2017-01-17 and 18) on the y axis,\nand the x-axis targets are at 0.52 to 12 cm, 1.04 cm apart, where the Methods\nsay 1 cm; the dandiset description notes the axis difference. 2017-01-17 also\nholds an 8-target ring block of 99 trials, which gives 138 conditions for R\nwhere the Methods give 132. Reggie's files hold no outward trial without a\ndelay, apart from 32 decoder trials of 2017-01-19, where the paper says 10%\nhad none (minor). Reggie's delays run from 400 to 1000 ms (13.5% of trials\nabove 900 ms) against 400 to 900 ms, and Jenkins's files hold, besides the\n10% of trials with a 0 ms delay, 9.6% with a delay of exactly 1 ms, which\nneither the paper nor the files describe; the rig's is_delay_task flag is true\nfor both (minor). In Jenkins's files reaction time barely depends on the delay\n(r = -0.020 to -0.045), and trials with a 0 or 1 ms delay have median reaction\ntimes within the range of the delayed trials, where Reggie's fall from 421 to\n425 ms to 287 to 294 ms; whether go_cue_time marks the go cue in Jenkins's\nfiles could not be established (minor). In the paper, the 912 trials of\nReggie's 3-rings session are the successful delayed trials of its save_tag\nblocks 6, 8 and 10, out of 1340, a selection the paper does not describe, nor\nwhich 2237 trials formed the held-out set for the SVM hyperparameters. The\ndandiset's release notes list conversion fixes such as swapped M1/PMd unit\nlabels, and in every file units 96 to 191 are the PMd group. Two questions are\nput to the paper's authors: which SVM hyperparameters were used and whether the\nheld-out trials were left out of the 3-rings tests, and how the distances of\nReggie's two line tasks were grouped.\n\nThe author's points on the protocol: it does not say whether a match under any\nreading extends to readings named only in the claims file's opening comment\n(O1 to O7), which it was taken to do, with the notes naming the readings each\noutcome rests on; `measured` cannot hold a value that does not exist, such as\nthe convergence time, which was left out and given in the notes; it does not\nsay whether a session missing from a dandiset blocks a claim or adds a\ndeviation, and the J count claim was blocked and the other J claims tested on\n8 sessions; and it does not say how many draws each further seed needs, so the\nclaim's seed got 10000 permutations and the others 2000 each.\n"
+}
+```
+
+```
+File created successfully at: docs/pilot-notes/even-chen-2019-03.md (file state is current in your context — no need to Read it back)
+```
+
+**Agent calls Edit**
+
+```json
+{
+ "replace_all": false,
+ "file_path": "docs/pilot-notes/even-chen-2019-03.md",
+ "old_string": "accuracy 16.9 to 18.6%, below their bands; Reggie's per-ring accuracies are\nbelow the paper's; and",
+ "new_string": "accuracy 16.9 to 18.6%, below their bands; Reggie's 4 cm ring accuracy is\nbelow its band under every reading; and"
+}
+```
+
+```
+The file docs/pilot-notes/even-chen-2019-03.md has been updated successfully. (file state is current in your context — no need to Read it back)
+```
+
+**Agent calls Edit**
+
+```json
+{
+ "replace_all": false,
+ "file_path": "docs/pilot-notes/even-chen-2019-03.md",
+ "old_string": "fit with the test folds' labels; in reply these were run or fixed, which\nchanged no outcome beyond the three it moved.",
+ "new_string": "fit with the test folds' labels; in reply these were run or fixed, and no\noutcome changed beyond the three above."
+}
+```
+
+```
+The file docs/pilot-notes/even-chen-2019-03.md has been updated successfully. (file state is current in your context — no need to Read it back)
+```
+
+**Agent calls Write**
+
+```json
+{
+ "file_path": "summaries/even-chen-2019-03.md",
+ "content": "The paper's findings on single-trial variability of premotor delay activity hold up in this data: deviations are larger along the reach than across it, shrink relative to reach distance, and predict reach kinematics, and a speed axis varies within each distance. The spatial plane mapping target position captures less variance than reported (49% against 68% in one monkey's 3-rings task), and states never converge within the paper's threshold, which sampling noise may explain. Direction classification falls short of the reported accuracy, and distance error after projection onto the plane is lower than direction error where the paper finds them equal; the paper gives no classifier settings. Half of one monkey's sessions are missing from the dataset, so its trial counts could not be tested.\n"
+}
+```
+
+```
+File created successfully at: summaries/even-chen-2019-03.md (file state is current in your context — no need to Read it back)
+```
+
+**Agent calls Bash**
+
+```bash
+cd  sed -i 's/(49% against 68% in/(48.8% against 68.2% in/; s/the paper gives no classifier settings/the paper does not report its classifier hyperparameters/' summaries/even-chen-2019-03.md; wc -w summaries/even-chen-2019-03.md; grep -c "—\|rather" summaries/even-chen-2019-03.md docs/pilot-notes/even-chen-2019-03.md; git status --short
+```
+
+```
+126 summaries/even-chen-2019-03.md
+summaries/even-chen-2019-03.md:0
+docs/pilot-notes/even-chen-2019-03.md:0
 ?? .bash_profile
 ?? .bashrc
 ?? .gitconfig
@@ -297,91 +481,85 @@ M README.md
 ?? .vscode
 ?? .zprofile
 ?? .zshrc
+?? docs/pilot-notes/even-chen-2019-03.md
 ?? scripts
+?? summaries/even-chen-2019-03.md
+```
+
+**Agent calls Write**
+
+```json
+{
+ "file_path": "summaries/even-chen-2019-03.md",
+ "content": "The paper's findings on single-trial variability of premotor delay activity hold up in this data: deviations are larger along the reach than across it, shrink relative to reach distance and predict reach kinematics, and a speed axis varies within each distance. The spatial plane mapping target position captures less variance than reported (48.8% against 68.2% in one monkey's 3-rings task), and states never converge on it within the paper's threshold, possibly from sampling noise. Direction classification falls short of the reported accuracy, and distance error after projection onto the plane is lower than direction error where the paper finds them equal; the paper does not report its classifier hyperparameters. Half of one monkey's sessions are missing from the dataset.\n"
+}
+```
+
+```
+The file summaries/even-chen-2019-03.md has been updated successfully. (file state is current in your context — no need to Read it back)
+```
+
+**Agent calls Bash**
+
+```bash
+cd  wc -w summaries/even-chen-2019-03.md; cat docs/pilot-notes/even-chen-2019-03.md
+```
+
+```
+119 summaries/even-chen-2019-03.md
+# even-chen-2019, Even-Chen et al. 2019, third attempt
+
+Eleven claims reproduced, three partially, nine not reproduced and one,
+`j-sessions-complete`, blocked for missing data. One outcome,
+`arc-error-distance-independent`, rests on an assumption, that the SVMs used
+hyperparameters tuned on held-out 3-rings trials as the Methods describe, and
+is marked seed sensitive. The first verification round agreed with 20 of the
+24 outcomes; it gave `r-trial-counts`, `delays-and-times` and
+`distance-error-and-plane-projection` as partially reproduced where the record
+had not reproduced, and the author took all three, and it gave
+`arc-error-distance-independent` as partially reproduced where the record had
+reproduced, which the author kept under the protocol's rule of the claim's
+seed and the reading the paper best supports. The second round agreed with all
+24, accepting that outcome with two caveats (seed sensitivity, and that the
+tuned reading tests about half the trials), and nothing was proposed after it,
+so there was no third round. It pins version 0.261209.0511, the newest
+published version; the paper cites none. The paper, Even-Chen, Sheffer, Vyas,
+Ryu and Shenoy, "Structure and variability of delay activity in premotor
+cortex" (PLoS Comput Biol 15(2):e1006808), records multiunit threshold
+[... 86 more lines not kept]
+```
+
+**Agent calls Edit**
+
+```json
+{
+ "replace_all": false,
+ "file_path": "docs/pilot-notes/even-chen-2019-03.md",
+ "old_string": "below its band under every reading; and the plane-projected distance error is lower than the arc\nerror of the 8 and 12 cm rings in both monkeys, where the paper finds no\ndifference.",
+ "new_string": "below its band under every reading; and the plane-projected distance error is\nlower than the arc error of the 8 and 12 cm rings in both monkeys, where the\npaper finds no difference."
+}
+```
+
+```
+The file docs/pilot-notes/even-chen-2019-03.md has been updated successfully. (file state is current in your context — no need to Read it back)
 ```
 
 **Agent**
 
-I added the README row and the subsection. Nothing is committed. Running `python tools/readme_row.py 000121 --write` made the citation cell read "Even et al. chen-2019", because the script splits the entry name at the first hyphen and so breaks the surname Even-Chen. I fixed that one cell by hand to "Even-Chen et al. 2019"; the counts it wrote (6, 7, 6, 1) are unchanged. The script itself still has the bug and will do the same to any hyphenated surname.
+I wrote `docs/pilot-notes/even-chen-2019-03.md` and `summaries/even-chen-2019-03.md`. No other file was changed and nothing is committed. The repo root also has untracked dotfiles (`.bashrc` and similar). They were not created by me: the claims-check report already mentions them.
 
-The dandisets.json entry for 000121 lists only a CatalystNeuro contributor and no repository. I took the repository name, catalystneuro/shenoy-lab-to-nwb, from the claims file and the author's report, which both say that is the conversion code that was read.
+# even-chen-2019, Even-Chen et al. 2019, third attempt
 
-The working tree also has untracked files that neither I nor the author created (`.bashrc`, `.mcp.json`, `scripts` and others). The workflow should leave these out when it commits.
+Eleven claims reproduced, three partially, nine not reproduced and one, `j-sessions-complete`, blocked for missing data. One outcome, `arc-error-distance-independent`, rests on an assumption, that the SVMs used hyperparameters tuned on held-out 3-rings trials as the Methods describe, and is marked seed sensitive. The first verification round agreed with 20 of the 24 outcomes; it gave `r-trial-counts`, `delays-and-times` and `distance-error-and-plane-projection` as partially reproduced where the record had not reproduced, and the author took all three, and it gave `arc-error-distance-independent` as partially reproduced where the record had reproduced, which the author kept under the protocol's rule of the claim's seed and the reading the paper best supports. The second round agreed with all 24, accepting that outcome with two caveats (seed sensitivity, and that the tuned reading tests about half the trials), and nothing was proposed after it, so there was no third round. It pins version 0.261209.0511, the newest published version; the paper cites none. The paper, Even-Chen, Sheffer, Vyas, Ryu and Shenoy, "Structure and variability of delay activity in premotor cortex" (PLoS Comput Biol 15(2):e1006808), records multiunit threshold crossings on a 96-electrode PMd array in two monkeys, J and R, making delayed reaches to targets in four configurations (ring, horizontal and vertical lines, 3-rings), and reports that the delay activity holds a spatial plane that maps target x and y, a speed axis, single-trial variability larger along the reach than across it, and SVM accuracies for direction and distance. The claims file was rewritten from the version of record before this attempt, removing the choices an earlier file had taken from a check of the data; the paper has no supplement and links no code, and seven details are left open (O1 to O7), among them the day's average rate subtracted from each channel, movement onset and the SVM hyperparameters. Jenkins is analysed on the 8 of his 16 sessions that the dandiset holds. The channel count (73 and 80 against 74 and 80), the PCA variances, the direction and distance structure, the kinematic correlations of on- and off-axis deviations, the speed axis within distance (10 and 11 of 12, under O1 a only), distance after removing speed, the ellipse orientation, on-axis exceeding off-axis deviation (under the trial-level Welch reading, with p-values far smaller than the paper's) and the fall of relative deviation with distance reproduce. The spatial plane's share of variance fails under every reading, Jenkins's 3-rings share being 46.0 to 52.0% against 68.2%; the distance to the converged state never falls below 10% of its onset value, though a split-half check puts the measure's noise at 11 to 12% (J) and 18 to 19% (R) of that distance; Reggie's x and y axes are 58.4 to 65.6 degrees apart; the distance to speed projection ratio is 0.92 to 1.14 for J against about 0.5; the plane explains 16.1 to 17.1% (J) and 8.0 to 8.2% (R) of single-trial variance; J's ring direction accuracy is 27.0 to 28.3% and R's distance accuracy 16.9 to 18.6%, below their bands; Reggie's 4 cm ring accuracy is below its band under every reading; and the plane-projected distance error is lower than the arc error of the 8 and 12 cm rings in both monkeys, where the paper finds no difference. With scikit-learn defaults the arc errors differ between rings (J p = 0.035, R p = 0.0004); tuned, they do not (J p = 0.088, R p = 0.195). Round 1 found that the 912-trial block selection of Reggie's 3-rings session and the O1 b reading had not been run for the SVMs, that the 1 ms delay trials were left out of the no-delay share, that hand speed reading (a) resampled the tracker at an arbitrary phase, and that the projected classifier's plane was fit with the test folds' labels; in reply these were run or fixed, and no outcome changed beyond the three above. Round 2 found sentences the outputs did not support, among them the distance-error gap and the PCs needed for 95%, which were corrected, and finding 3 was lowered from major to minor. The attempt was reconciled blind with even-chen-2019-02: the rewritten claims file explains almost every changed outcome, and all seven earlier findings are still present. The reconciler found the earlier entry to be -01's and read -02's code from its transcript, as the clone was shallow and a deeper fetch timed out. The notebook ran in 11.3 min at first and about 12 min at the end; the first full run failed on an indexing error in a finding cell, and a distance-rounding bug that had inflated the 3-rings accuracies was fixed during development, before any outcome was recorded.
 
-### 000121, Even-Chen et al. 2019
+The dataset was converted by CatalystNeuro (Saksham Sharda of CatalystNeuro is listed as a contributor). The dandiset holds 8 of the 16 Jenkins sessions the paper analyses, two of each configuration, about half of J's trials (major); 2015-09-29, 09-30, 10-07, 10-08, 10-26, 10-27, 2016-01-29 and 02-02 are missing, the release notes say they are not in the source, and the paper's Data Availability link answers 403 Forbidden. Reggie's line sessions do not match the Methods (major): those dated as vertical (2017-01-15 and 16) hold targets on the x axis and those dated as horizontal (2017-01-17 and 18) on the y axis, and the x-axis targets are at 0.52 to 12 cm, 1.04 cm apart, where the Methods say 1 cm; the dandiset description notes the axis difference. 2017-01-17 also holds an 8-target ring block of 99 trials, which gives 138 conditions for R where the Methods give 132. Reggie's files hold no outward trial without a delay, apart from 32 decoder trials of 2017-01-19, where the paper says 10% had none (minor). Reggie's delays run from 400 to 1000 ms (13.5% of trials above 900 ms) against 400 to 900 ms, and Jenkins's files hold, besides the 10% of trials with a 0 ms delay, 9.6% with a delay of exactly 1 ms, which neither the paper nor the files describe; the rig's is_delay_task flag is true for both (minor). In Jenkins's files reaction time barely depends on the delay (r = -0.020 to -0.045), and trials with a 0 or 1 ms delay have median reaction times within the range of the delayed trials, where Reggie's fall from 421 to 425 ms to 287 to 294 ms; whether go_cue_time marks the go cue in Jenkins's files could not be established (minor). In the paper, the 912 trials of Reggie's 3-rings session are the successful delayed trials of its save_tag blocks 6, 8 and 10, out of 1340, a selection the paper does not describe, nor which 2237 trials formed the held-out set for the SVM hyperparameters. The dandiset's release notes list conversion fixes such as swapped M1/PMd unit labels, and in every file units 96 to 191 are the PMd group. Two questions are put to the paper's authors: which SVM hyperparameters were used and whether the held-out trials were left out of the 3-rings tests, and how the distances of Reggie's two line tasks were grouped.
 
-Six claims reproduced, seven partially, six not reproduced and one blocked,
-all on the dandiset. Round 1 gave its own outcome for each claim from the
-notebook with its conclusions removed and agreed with 19 of the 20; it
-disagreed on `pca-variance`, where R's PC1 is 72.8% against a lower bound of
-72.9%, and the author changed that claim from partially reproduced to not
-reproduced, following the criterion's letter. The author also changed
-`plane-timecourse` from reproduced to partially reproduced, because R's
-divergence cannot be told from baseline noise; round 2 accepted this as a
-judgment beyond the criterion and agreed with all 20 outcomes, and nothing
-was proposed, so there was no third round. The paper reports the structure
-and variability of delay activity in the dorsal premotor cortex (PMd) of two
-monkeys, J and R, reaching to targets in four configurations: a plane in the
-population activity that maps target position, its time course, how trial to
-trial deviations along and off the plane relate to reach kinematics, and SVM
-decoding of target direction and distance. The session configurations, trial
-counts, delays and reaction times, the task-correlated channels, the PCA and
-plane variance, the plane's time course, the on- and off-axis deviations, the
-speed and distance axes, the ellipse orientation and the decoding errors were
-tested on all 7 of R's sessions and 5 of J's 16; the claim that J's sessions
-are complete is blocked as `data_missing`. Some outcomes rest on weak ground:
-in `distance-error-and-plane-projection` R's full error is inside its bound by
-0.001 cm, and projection brings the error to the level of the direction
-errors for 1 of 6 rings, or 2 of 6 with the Figure 4d inset's restriction; in
-`delays-and-times` R's mean reaction time matches only with the 5.9% of trials
-whose onset precedes the go cue kept; the pooled counts of
-`speed-axis-within-distance` rest on pooling sessions; and
-`relative-deviation-decreases` comes mainly from dividing by distance, so the
-test discriminates little.
+The author's points on the protocol: it does not say whether a match under any reading extends to readings named only in the claims file's opening comment (O1 to O7), which it was taken to do, with the notes naming the readings each outcome rests on; `measured` cannot hold a value that does not exist, such as the convergence time, which was left out and given in the notes; it does not say whether a session missing from a dandiset blocks a claim or adds a deviation, and the J count claim was blocked and the other J claims tested on 8 sessions; and it does not say how many draws each further seed needs, so the claim's seed got 10000 permutations and the others 2000 each.
 
-The dandiset was converted by CatalystNeuro (catalystneuro/shenoy-lab-to-nwb).
-In every file the units' electrode_group labels are swapped: units 0 to 95 are
-labelled PMd but point to electrode rows of the M1 group, and units 96 to 191
-are labelled M1 but point to the PMd rows; the data agree with the electrodes
-column, and in R the array labelled PMd has 29 silent channels and carries
-almost no target information, as expected of the M1 array the paper calls
-unusable, so units 96 to 191 were analysed as PMd. In every J file the
-boundary between units 0 and 1 in units/spike_times_index is misplaced, so
-unit 0 stops 1323 to 3120 s into sessions of 3083 to 8106 s and unit 1 holds
-two to five times the median number of spikes, with spike times that restart
-near 0. The dandiset holds 5 of the 16 sessions the paper uses for J, with all
-four horizontal sessions missing, and the paper's own data link returns HTTP
-403. Hand, cursor, eye and decoded positions are stated in meters with
-conversion NaN but are in mm; task_id is 2 in every trial, so the target
-configuration must be inferred from target_pos, which has no unit; electrode
-positions are NaN and impedances -1. The files place R's horizontal targets on
-2017-01-15 and 16 and vertical targets on 2017-01-17 and 18, the reverse of
-the Methods, and R's trial counts match the Methods better when grouped by the
-files' geometry. Other findings: the description of is_successful is wrong;
-the dandiset description says sorted spikes, but the units are threshold
-crossings, one per electrode; the archive's assetsSummary gives 15 files and
-187.5 GB for a version of 12 files and 39.5 GB; R's horizontal targets lie at
-5.2 + 10.4 k mm, and R's 2017-01-17 session holds 69 successful trials to ring
-targets outside its layout; R's delays run to 1000 ms and R has 26 trials
-without a delay, against 900 ms and 10% in the Methods; R's 3-rings session
-holds 1340 successful delayed trials where the paper used 912, with no
-selection stated; in R's 2017-01-19 the cursor differs from the hand by more
-than 1 m in over 1% of samples; the paper prints R's distance errors in an
-order that contradicts its text; and the paper names no analysis code and
-reports neither its SVM hyperparameters nor the nulls of its p-values.
+---
 
-The author read the conversion code to interpret the files, as no analysis
-code is published. Untracked files in the repository root that the author
-did not create were left alone. The author's points on the protocol: a
-criterion that names no outcome for a result it does not cover; a paper
-uncertainty (SEM over cross-validation folds) that does not fit a repeat; no
-guidance when the data contradict a label that every claim depends on; no
-rule for one subject's data being partial; p-values with no stated null; no
-finding kind for the Methods disagreeing with the data; a step that assumes
-analysis code exists; a clock check that needed adapting to variable delays;
-results per session that pooled analyses cannot give; and no mention of an
-empty draft version.
+The paper's findings on single-trial variability of premotor delay activity hold up in this data: deviations are larger along the reach than across it, shrink relative to reach distance and predict reach kinematics, and a speed axis varies within each distance. The spatial plane mapping target position captures less variance than reported (48.8% against 68.2% in one monkey's 3-rings task), and states never converge on it within the paper's threshold, possibly from sampling noise. Direction classification falls short of the reported accuracy, and distance error after projection onto the plane is lower than direction error where the paper finds them equal; the paper does not report its classifier hyperparameters. Half of one monkey's sessions are missing from the dataset.
 
 ## End of run
 
-9 turns, 1 minutes, result: success.
+22 turns, 2 minutes, $1.33 at API prices, result: success.

@@ -1,27 +1,39 @@
-I've revised the attempt for every point in the round-1 report and re-run the entry with `tools/entry.py all`. The check gives 0 errors and the notebook passes in 1214 s. Every conclusion and the record now match the new numbers. Nothing was committed.
+The round-1 revision is finished, and two outcomes changed: fig2a is now not reproduced and fig5d is now reproduced. The count is 13 reproduced, 6 partially reproduced and 2 not reproduced, with none blocked. The entry passes `python tools/entry.py all` (0 errors, about 17 minutes), and every conclusion and the record match the final outputs. Nothing is committed.
 
-**Outcome changes**
-- **fig5b** (the long-pulse and ramp distance matrices line up): changed from partially reproduced to reproduced, as the verifier said. The criterion counts a claim as reproduced when it holds under any one allowed choice of method (a "reading"), and that is how I judged fig3a and fig4a. For fig5b I had judged only by the main reading, which was inconsistent.
-  - It holds only on the suprathreshold long-pulse sweeps: 32 of 576 combinations, r 0.637 to 0.667 against 0.707 ± 0.071.
-  - On those same sweeps the long-pulse loadings (fig2d), the Pvalb/Vip order (fig2e) and the centroid alignment (fig5a) all fail.
-  - The verifier suggested a Mantel test, which allows for the 36 distances not being independent. It gives p = 0.0001 under the main readings, but 0.009 to 0.011 for the 32 combinations that hold. So under that test none of them reaches p < 0.001. I kept the Spearman test's own p, which is the one the paper prints, and the notes say so.
-- **No other outcome changed.** The verifier agreed with the other 20.
+## What changed in the outcomes
 
-**What I added or corrected**
-1. **Shared driver lines (problem 1):** the balanced comparisons now use the lines each pair of protocols shares, as Methods 5 says. Brief response vs brief gain now uses all 11 lines (median 0.795); the 8 lines shared by all three protocols are kept as a variant (0.700). Both are outside 0.62 ± 0.062.
-2. **Other readings in the balanced comparisons (problem 2):** fig5c and fig5d-f now also run the suprathreshold and "LP"-named long-pulse sweeps and the 14-feature ramp set, 42 settings in all.
-   - fig5c: every median is positive, but no setting puts more than 3 of the 6 pairs within tolerance. It stays partially reproduced.
-   - fig5d-f: all six pairs beat the shuffle null in 24 of 84 settings, including the main one. It stays reproduced.
-3. **Readings that disagree between claims (problem 3):** a new notebook section, "Readings that hold together", applies one set of method choices to the long-pulse and ramp claims together. At most 5 of the 8 claims hold under any single set. None holds fig3a with fig3d in full, and none holds fig5b with fig2d, fig2e or fig5a. The notes of the affected claims say this.
-4. **Fixed thresholds (problem 4) and mixed step lengths (problem 9):**
-   - fig2a: I varied the depolarization threshold (10, 20, 30 mV), the high-spiking threshold (10, 20, 40 Hz), the current bins (two other sets), and spike counts per second (the steps last 0.5 s or 1 s). None of the 66 variants reproduces fig2a; PC2 stays between 18.8 and 26.1% against 15 ± 1.5.
-   - fig4a: I added 1 ms and 5 ms fast-response windows. The same 6 of 48 readings match under each window, so the window changes no outcome.
-5. **Figures (problem 5):** plots are now shown in the notebook (the scatter and density plots, and the null histograms for all six pairs). The silhouette is now described as measuring how much the lines overlap, not whether the cells form a continuum.
-6. **"LP"-named sweeps (problem 6):** now included in fig5a (80 of 192 combinations hold) and fig5b.
-7. **Shared-line count (problem 7):** now also taken from the data's own largest lines. It gives the same 8 lines.
-8. **Long-pulse cell count (fig1c):** the per-cell table the verifier asked for shows that the cells with a usable long-pulse sweep (3276) and a usable ramp sweep (3275) are the same cells but one. No sweep-level quality-control rule here explains the paper's count of about 2270.
-9. **Record:** the round is under `verifications`, with the verifier's reasons in its own words and my responses. I updated the notes, deviations, the fig5b and fig5c measured values, two findings about missing method details, the README and the notebook summary.
+The verifier's main point (B1) was right: the X4PS-only long-pulse reading conflicts with the paper's own line list. I ran the reading it suggested, X4PS plus C1LSCOARSE. It fails the cell count (1957 cells, paper 2270 ± 227), the line set and the variance, because only 87 files hold C1LSCOARSE.
 
-**Not done**
-- I added no reader questions, because the verifier reported no place where the claims file misreads the paper.
-- I could not find the cause of the long-pulse count gap from the data.
+The main long-pulse reading is now **all long square families**, an assumption used for every long-pulse claim, which also answers B3 (each claim picking its own reading). Four things support it:
+- only this reading gives the paper's 9 long-pulse lines;
+- only this reading gives long pulse and ramp clearly the greatest cell overlap, as the paper says (4423 shared cells against 2595);
+- Methods 2 asks only for "a valid sustained current step";
+- it matches the PC2 scale of Figure 2E (Pvalb median 1.77; with X4PS alone every line lies between -0.31 and 0.06).
+
+X4PS alone and X4PS plus C1LSCOARSE are shown as variants throughout.
+
+- **fig2a: reproduced → not reproduced.** PC1/PC2/PC1–5 are 22.4 / 20.1 / 70.1% against 39 / 15 / 76%. X4PS alone still matches, as a variant.
+- **fig5d: partially reproduced → reproduced.** All six protocol pairs are above the shuffle null in every reading (largest p 0.037). Long pulse against brief gain fails only in the X4PS variant.
+- **fig5a and fig5b stay reproduced**, now resting on the assumption. fig5a has r = 0.950, and Pvalb is now top on both axes. For fig5b, r is 0.949 in the main reading, above the paper's 0.707; it is within tolerance only with two PCs and without the command-binned features (I record 0.771).
+- **Kept, with the disagreement recorded:**
+  - fig2e: the verifier says reproduced (fragile), I keep partial. Its matching reading uses the two choices I did not adopt; under the adopted ones Sncg, not Vip, is lowest.
+  - fig3a: the verifier says not reproduced, I keep partial. Two of three values hold, and PC2 misses its bound by 0.9 points or less.
+
+## What I added or corrected
+- **B4:** QC now rejects sweeps whose voltage leaves -150 to +100 mV. That removes 23 sweeps, 18 of which the old QC kept. A new cell lists the 20 highest long-pulse PC2 cells and the line means without outliers. In the X4PS variant, Slc32a1's high mean comes from 21 tail cells.
+- **B5:** the fast-response window is now varied (+1, +2 and +5 ms), with the same outcomes for fig4a, fig4c and fig4e.
+- **B7:** both files of the duplicated recording are left out of the analysis.
+- **B9:** permutation p-values now read 1/1001 instead of 0.
+- **B2:** the "all cells" variant is now labelled as added by me and deciding no outcome.
+- **Outputs the verifier asked for:**
+  - file counts for every long-step stimulus;
+  - a table of cells shared between protocols;
+  - voltage ranges of the QC-passed sweeps.
+
+  I also checked the D1 and D2 lists against Figure 2D in the PDF; they match.
+- **Record:** a new minor data finding for the out-of-range voltage sweeps, added at the end so the finding numbers are unchanged. Findings 5 and 9 have updated statements. The round is recorded under `verifications`. The README and the notebook's summary are updated.
+
+## Not done
+- **Reader questions:** none added, because the verifier reported no place where the claims file misreads the paper.
+- **The critical finding (the duplicated recording):** unchanged, as its review happens in round 2.
+- **Long-pulse cell count:** no reading reproduces the paper's 2270 cells, so fig1c stays partially reproduced.

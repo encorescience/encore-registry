@@ -1,0 +1,6 @@
+Both papers are now `primary`, and `papers/match/001543.yaml` passes validation.
+
+- **doi:10.1038/s41593-026-02239-7** (Nature Neuroscience, 2026): `primary`, set by the cheap checks. I kept that verdict because it is correct. The reason the checks wrote is wrong, though: it says the paper names no dataset, but its Data Availability section does name this one: "All data have been uploaded to … (DANDI); ID 001543". The checks script probably missed that line because of the "ID 001543" wording. I left the script's entry as it was, so you may want to fix that reason line.
+- **doi:10.1101/2024.09.14.612514** (bioRxiv preprint): `primary`, set by me. Deciding evidence: the archive metadata gives the dataset the preprint's exact title. It has the same authors and describes the same imaging in awake mice: neuronal calcium, noradrenaline or acetylcholine release, and blood oxygenation. There was no full text under `paper/`, so I judged it from its Europe PMC abstract and the published version's data statement.
+
+The preprint and the published paper are the same study. Under the pipeline's rule for preprints, `papers/triage.yaml` would normally list the preprint under `not_papers`. If it does, attempts will use the journal paper.

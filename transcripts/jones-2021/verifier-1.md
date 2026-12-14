@@ -1,46 +1,95 @@
-# jones-2021 · verifier-1 · run 43776794929
+# jones-2021 · verifier-1 · run 48852613149
 
 Model `claude-opus-5-5`, Claude Code 2.1.284, permission mode `default`. Tools: `Task`, `Bash`, `DesignSync`, `Edit`, `EnterWorktree`, `ExitWorktree`, `Glob`, `Grep`, `ListAgents`, `NotebookEdit`, `Read`, `ReportFindings`, `SendMessage`, `Skill`, `TaskCreate`, `TaskGet`, `TaskList`, `TaskStop`, `TaskUpdate`, `ToolSearch`, `WebFetch`, `WebSearch`, `Write`.
 
 **Agent calls Bash**
 
 ```bash
-cd  ls -la; ls paper docs 2>/dev/null; wc -c *
+cd  ls -la; ls paper docs 2>/dev/null; ls docs/archives 2>/dev/null
 ```
 
 ```
-Exit code 1
-total 332
-drwxr-xr-x 6 runner runner    4096 Nov 16 01:11 .
-drwxr-xr-x 8 runner runner    4096 Nov 16 01:11 ..
-crw-rw-rw- 1 nobody nogroup   1, 3 Nov 15 23:44 .bash_profile
-crw-rw-rw- 1 nobody nogroup   1, 3 Nov 15 23:44 .bashrc
-drwxr-xr-x 5 runner runner    4096 Nov 16 01:11 .claude
--rw-r--r-- 1 runner runner       0 Nov 16 01:11 .env
--rw-r--r-- 1 runner runner       0 Nov 16 01:11 .env.development
--rw-r--r-- 1 runner runner       0 Nov 16 01:11 .env.development.local
--rw-r--r-- 1 runner runner       0 Nov 16 01:11 .env.local
--rw-r--r-- 1 runner runner       0 Nov 16 01:11 .env.production
--rw-r--r-- 1 runner runner       0 Nov 16 01:11 .env.production.local
--rw-r--r-- 1 runner runner       0 Nov 16 01:11 .env.test
--rw-r--r-- 1 runner runner       0 Nov 16 01:11 .env.test.local
-drwx------ 2 runner runner    4096 Nov 16 01:11 .git
-crw-rw-rw- 1 nobody nogroup   1, 3 Nov 15 23:44 .gitconfig
-crw-rw-rw- 1 nobody nogroup   1, 3 Nov 15 23:44 .github
--rw-r--r-- 1 runner runner       0 Nov 16 01:11 .gitmodules
-crw-rw-rw- 1 nobody nogroup   1, 3 Nov 15 23:44 .idea
-[... 39 more lines not kept]
+Exit code 2
+total 368
+drwxr-xr-x 6 runner runner    4096 Dec 11 19:46 .
+drwxr-xr-x 8 runner runner    4096 Dec 11 19:46 ..
+crw-rw-rw- 1 nobody nogroup   1, 3 Dec 11 18:43 .bash_profile
+crw-rw-rw- 1 nobody nogroup   1, 3 Dec 11 18:43 .bashrc
+drwxr-xr-x 5 runner runner    4096 Dec 11 19:46 .claude
+-rw-r--r-- 1 runner runner       0 Dec 11 19:46 .env
+-rw-r--r-- 1 runner runner       0 Dec 11 19:46 .env.development
+-rw-r--r-- 1 runner runner       0 Dec 11 19:46 .env.development.local
+-rw-r--r-- 1 runner runner       0 Dec 11 19:46 .env.local
+-rw-r--r-- 1 runner runner       0 Dec 11 19:46 .env.production
+-rw-r--r-- 1 runner runner       0 Dec 11 19:46 .env.production.local
+-rw-r--r-- 1 runner runner       0 Dec 11 19:46 .env.test
+-rw-r--r-- 1 runner runner       0 Dec 11 19:46 .env.test.local
+drwx------ 2 runner runner    4096 Dec 11 19:46 .git
+crw-rw-rw- 1 nobody nogroup   1, 3 Dec 11 18:43 .gitconfig
+crw-rw-rw- 1 nobody nogroup   1, 3 Dec 11 18:43 .github
+-rw-r--r-- 1 runner runner       0 Dec 11 19:46 .gitmodules
+crw-rw-rw- 1 nobody nogroup   1, 3 Dec 11 18:43 .idea
+[... 24 more lines not kept]
 ```
 
-**Agent**
+**Agent calls Bash**
 
-Two notebooks. Let me read the claims file first.
+```bash
+cd  cat jones-2021.yaml
+```
+
+```
+<persisted-output>
+Output too large (67KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work--temp-work/e695c5e8-c8e9-4b4b-a10d-c079082581ac/tool-results/bvj14m6vj.txt
+
+Preview (first 2KB):
+# Claims for Aery Jones, Rao, Zilberter, ..., Huang & Frank (2021), Cell Reports 37, 110159,
+# tested on dandiset 000165.
+# Written by an agent (model "claude-opus-5-5", Claude Code, runner "GitHub Actions"), 2026-11-10,
+# protocol pilot-14 as stated in docs/protocol.md.
+#
+# Text read: the accepted author manuscript in PubMed Central (PMC9069800, NIHMS1795940), full
+# text with STAR Methods and figure legends, and its main supplement PDF
+# (NIHMS1795940-supplement-Main_supplement.pdf: Figures S1 to S7 and Tables S1 to S6), as
+# stored under paper/. The version of record was not read. Supplementary Table S7 (an xlsx file,
+# effects stratified by sex) is not under paper/ and was not read; only the claim
+# sex-stratified-effects needs it.
+#
+# Code read: github.com/emilyasterjones/interneurons_modulate_drive, tag v1.0.0, commit 63b1acb
+# (archived as Zenodo doi:10.5281/zenodo.5618979), MATLAB. It holds preprocessing (ripple,
+# dentate spike and MUA extraction, position and velocity), rest analyses (ripple rates and
+# descriptors, SWR-triggered MUA, spectrograms, coherence, CSD, SW amplitude, instantaneous
+[... 12 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd  python -c "
+import json
+nb=json.load(open('reproduce_jones_2021.ipynb'))
+for i,c in enumerate(nb['cells']):
+    print(f'===== CELL {i} [{c[\"cell_type\"]}] =====')
+    print(''.join(c['source']))
+    for o in c.get('outputs',[]):
+        if 'text' in o: print('--- out:'); print(''.join(o['text'])[:6000])
+        elif 'data' in o:
+            d=o['data']
+            if 'text/plain' in d: print('--- out:'); print(''.join(d['text/plain'])[:6000])
+            if 'image/png' in d: print('[image]')
+        elif o.get('output_type')=='error': print('--- ERROR', o.get('ename'), o.get('evalue'))
+" > $TMPDIR/nb.txt; wc -l $TMPDIR/nb.txt
+```
+
+```
+2519 /tmp/claude-1001/nb.txt
+```
 
 **Agent calls Read**
 
 ```json
 {
- "file_path": "jones-2021.yaml"
+ "file_path": "/home/runner/.claude/projects/-home-runner-work--temp-work/e695c5e8-c8e9-4b4b-a10d-c079082581ac/tool-results/bvj14m6vj.txt"
 }
 ```
 
@@ -65,262 +114,407 @@ Two notebooks. Let me read the claims file first.
 18	# instantaneous frequency, MUA, velocity) and the statistics (calcLMM.m, calcjointLMM.m,
 19	# calcInteraction.m, calcunpairedLMM.m, HBcorrect.m, runcalcLMM_figs.m). It reads FilterFramework
 20	# data structures, not the NWB files.
-[... 939 more lines not kept]
+[... 903 more lines not kept]
 ```
 
 **Agent calls Read**
 
 ```json
 {
- "file_path": "jones-2021.yaml",
- "offset": 960
+ "file_path": "/home/runner/.claude/projects/-home-runner-work--temp-work/e695c5e8-c8e9-4b4b-a10d-c079082581ac/tool-results/bvj14m6vj.txt",
+ "offset": 924
 }
 ```
 
 ```
-960	  criterion: Per 1 s bin of run, SG power over FG power, from the band powers of fig5d-sg-power-run
-961	    (code run_continuous_specgram.m, allSGFGratio, per site; Figure 6C-D averaged over CA1-pyr
-962	    sites). Method M (run family). Reproduced when the SST-Cre CA1 decrease, the PV-Cre increases
-963	    in CA1, CA3 and DG, and the three genotype tests are all significant; partially reproduced
-964	    when the CA1 parts hold.
-965	- id: fig6f-fg-coherence-unchanged
-966	  statement: FG coherence between CA1 and CA3 and between CA1 and DG does not change with either
-967	    suppression.
-968	  source: Figure 6F; Results, FG during movement, paragraph 2
-969	  quote: FG coherence, however, did not change (Figure 6F)
-970	  statistics:
-971	  - about: CA1-CA3, PV-Cre
-972	    test: F test of the LMM
-973	    p: 0.83
-974	  - about: CA1-CA3, SST-Cre
-975	    test: F test of the LMM
-976	    p: 0.2
-977	  - about: CA1-DG, PV-Cre
-978	    test: F test of the LMM
-979	    p: 0.27
-[... 358 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd  grep -c '^- id:' jones-2021.yaml; python3 - <<'EOF'
-import json
-for nb in ['rest_home_cage.ipynb','run_linear_track.ipynb']:
-    d=json.load(open(nb))
-    print('='*30,nb,len(d['cells']))
-    for i,c in enumerate(d['cells']):
-        print(f'--- [{i}] {c["cell_type"]}')
-        print(''.join(c['source']))
-        for o in c.get('outputs',[]):
-            if 'text' in o: print('OUT>',''.join(o['text']))
-            elif 'data' in o:
-                t=o['data'].get('text/plain')
-                if t: print('OUT>',''.join(t))
-                if 'image/png' in o['data']: print('OUT> [image]')
-            elif o.get('output_type')=='error': print('ERR>',o['ename'],o['evalue'])
-EOF
-```
-
-```
-<persisted-output>
-Output too large (140.3KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work--temp-work/a8318bf3-c600-46bc-82cf-23c1650ef96b/tool-results/bdytpfhex.txt
-
-Preview (first 2KB):
-42
-============================== rest_home_cage.ipynb 48
---- [0] markdown
-# Aery Jones et al. (2021) from dandiset 000165: home cage (rest) sessions
-
-**Paper.** Aery Jones EA, Rao A, Zilberter M, Djukic B, Bant JS, Gillespie AK, Koutsodendris N, Nelson M,
-Yoon SY, Huang K, Yuan H, Gill TM, Huang Y, Frank LM (2021). Dentate gyrus and CA3 GABAergic
-interneurons bidirectionally modulate signatures of internal and external drive to CA1. *Cell
-Reports* 37, 110159. [doi:10.1016/j.celrep.2021.110159](https://doi.org/10.1016/j.celrep.2021.110159).
-The claims file (`claims/jones-2021.yaml`) was written from the accepted author manuscript in PubMed
-Central (PMC9069800) with its main supplement; Table S7 was not available to the reader.
-
-**Dandiset.** [DANDI:000165](https://dandiarchive.org/dandiset/000165/0.211118.1526), version
-0.211118.1526 (doi:10.48324/dandi.000165/0.211118.1526). The paper links the draft, not a version.
-This is the only published version, and the draft has the same 572 assets and size, so the most
-recent published version is pinned. Files are streamed with remfile and h5py; nothing is written to disk.
-[... 13 more lines not kept]
+924	  criterion: Per SST-Cre mouse (7, linear track), the change CNO minus vehicle of SG power and of FG
+925	    power in CA3 and in DG; Pearson correlation across mice. Readings of a mouse's change as in
+926	    figs2cd-sg-predicts-sw-frequency (a) difference of means; (b) difference of the LMM fitted
+927	    conditional responses. Reproduced when under one reading both correlations are negative with
+928	    p < 0.05; the R2 values (printed in Figure S4E, equal to F/(F + 5) from the legend, which
+929	    assigns 0.81 to CA3 and 0.84 to DG) are compared with tolerance.
+930	- id: fig6e-sg-fg-ratio
+931	  statement: SST+ suppression decreases the SG/FG power ratio in CA1, PV+ suppression increases it
+932	    throughout the hippocampus, and these effects differ between genotypes across the hippocampus.
+933	  source: Figure 6E, Figure S4F; Results, FG during movement, paragraph 2
+934	  quote: these bidirectional changes in SG and FG power led to decreased SG/FG power ratios in CA1
+935	    following SST+ suppression and increased SG/FG power ratios throughout the hippocampus following
+936	    PV+ suppression. These SG/FG ratio effects were significantly different between genotypes
+937	    across the hippocampus
+938	  statistics:
+939	  - about: CA1, PV-Cre
+940	    test: F test of the LMM
+941	    p: 9.7e-25
+942	  - about: CA1, SST-Cre
+943	    test: F test of the LMM
+[... 394 more lines not kept]
 ```
 
 **Agent calls Read**
 
 ```json
 {
- "file_path": "/home/runner/.claude/projects/-home-runner-work--temp-work/a8318bf3-c600-46bc-82cf-23c1650ef96b/tool-results/bdytpfhex.txt"
+ "file_path": "/tmp/claude-1001/nb.txt"
 }
 ```
 
 ```
-1	42
-2	============================== rest_home_cage.ipynb 48
-3	--- [0] markdown
-4	# Aery Jones et al. (2021) from dandiset 000165: home cage (rest) sessions
-5	
-6	**Paper.** Aery Jones EA, Rao A, Zilberter M, Djukic B, Bant JS, Gillespie AK, Koutsodendris N, Nelson M,
-7	Yoon SY, Huang K, Yuan H, Gill TM, Huang Y, Frank LM (2021). Dentate gyrus and CA3 GABAergic
-8	interneurons bidirectionally modulate signatures of internal and external drive to CA1. *Cell
-9	Reports* 37, 110159. [doi:10.1016/j.celrep.2021.110159](https://doi.org/10.1016/j.celrep.2021.110159).
-10	The claims file (`claims/jones-2021.yaml`) was written from the accepted author manuscript in PubMed
-11	Central (PMC9069800) with its main supplement; Table S7 was not available to the reader.
-12	
-13	**Dandiset.** [DANDI:000165](https://dandiarchive.org/dandiset/000165/0.211118.1526), version
-14	0.211118.1526 (doi:10.48324/dandi.000165/0.211118.1526). The paper links the draft, not a version.
-15	This is the only published version, and the draft has the same 572 assets and size, so the most
-16	recent published version is pinned. Files are streamed with remfile and h5py; nothing is written to disk.
-17	
-18	**Notebooks.** `rest_home_cage.ipynb` tests the claims on the home cage (rest) sessions;
-19	`run_linear_track.ipynb` tests those on the linear track (run) sessions. Methods are in the helper
-20	`jones2021.py`, whose docstring says where each parameter comes from.
-[... 644 more lines not kept]
+1	===== CELL 0 [markdown] =====
+2	# Reproducing Aery Jones et al. (2021) from dandiset 000165
+3	
+4	Paper: Aery Jones, Rao, Zilberter, ..., Huang and Frank (2021), "Dentate gyrus and CA3 GABAergic
+5	interneurons bidirectionally modulate signatures of internal and external drive to CA1", Cell
+6	Reports 37, 110159, doi:10.1016/j.celrep.2021.110159.
+7	
+8	Dataset: DANDI:000165, version 0.211118.1526 (doi:10.48324/dandi.000165/0.211118.1526), the
+9	version this attempt was asked to use. It is the only published version; the draft has the same
+10	572 files and size. The files are streamed, not downloaded.
+11	
+12	Claims: `claims/jones-2021.yaml`, written from the accepted manuscript in PubMed Central
+13	(PMC9069800) with its main supplement, and the paper's code (interneurons_modulate_drive, commit
+14	63b1acb). Method details the claims file does not give are taken from the paper's Methods and that
+15	code, cited where they are used, mostly in the helper `interneurons.py`.
+16	
+17	| Claim | Tested here |
+18	|---|---|
+19	| fig1-tables1-expression, figs1ef-exvivo-cno | Blocked: histology and slice recordings are not in the dandiset |
+20	| tables2-fast-ripples-pv | Blocked: the LFP is filtered at 0.1-300 Hz and sampled at 1 kHz; fast ripples need 125-600 Hz |
+[... 652 more lines not kept]
 ```
 
 **Agent calls Read**
 
 ```json
 {
- "file_path": "/home/runner/.claude/projects/-home-runner-work--temp-work/a8318bf3-c600-46bc-82cf-23c1650ef96b/tool-results/bdytpfhex.txt",
- "offset": 665,
- "limit": 700
+ "file_path": "/tmp/claude-1001/nb.txt",
+ "offset": 673,
+ "limit": 650
 }
 ```
 
 ```
-665	sw_amp_5sd        PV       up       a False     799  32.8    1e-08         True   True       14  72560
-666	sw_amp_5sd        PV       up       b  True   0.206  28.6 8.79e-08         True   True       14  72560
-667	sw_amp_5sd       SST       ns       a False     435  14.3 0.000159         True  False       14  77387
-668	sw_amp_5sd       SST       ns       b  True   0.144  12.7 0.000359         True  False       14  77387
-669	sw_amp_5sd PV vs SST      sig       a False    -366  5.86    0.754        False  False       28 149947
-670	sw_amp_5sd PV vs SST      sig       b  True -0.0618  7.72    0.562        False  False       28 149947
-671	
-672	SW amplitude range over SWRs (file units): 297.9 to 19714.7 ; median 3273.6
-673	
-674	--- [25] markdown
-675	## figs2a-swr-size-pv
-676	
-677	> SWR size is smaller when PV+ interneurons are suppressed, despite no change in CA1 MUA recruitment.
-678	--- [26] code
-679	part_table([("size", "PV", "down")])
-680	print("\nReported: SST-Cre, genotype test, and the 5 SD variant:")
-681	part_table([("size", "SST", "ns"), ("size", "PV vs SST", "sig"), ("size_5sd", "PV", "down")])
-682	OUT> feature test expected reading   log    coef  stat        p  significant  holds  animals     n
-683	   size   PV     down       a False  -0.424  18.1 2.14e-05         True   True       14 93269
-684	   size   PV     down       b  True -0.0478  14.4 0.000144         True   True       14 93269
-[... 680 more lines not kept]
+673	for rd in "ab":
+674	    pv, sst, gt = eff("swr_rate", "PV", rd), eff("swr_rate", "SST", rd), eff("swr_rate", "PV vs SST", rd)
+675	    n_ok = (pv == "up") + (sst == "down") + (gt != "none")
+676	    opposite = (pv == "up" and sst == "down")
+677	    res[rd] = "reproduced" if n_ok == 3 else "partially_reproduced" if n_ok == 2 and opposite else "not_reproduced"
+678	    print(rd, "PV", pv, "SST", sst, "PV vs SST", gt)
+679	outcome("fig3c-swr-rate-bidirectional", res)
+680	print("\nPer mouse mean rate (Hz) by treatment:")
+681	print(rate[rate.cohort > 1].groupby(["group", "treat"]).apply(lambda d: d.groupby("animal").rate3.mean().mean()).unstack().round(3))
+682	print("\nVariant: SWRs of 5 SD or more")
+683	v = variant([F("swr_rate_5sd", rate, "rate5", rest)], ["PV", "SST"], 24, pairs=[("PV", "SST")])
+684	--- out:
+685	 feature      test reading   log      coef      stat        p   sig  veh_mean  cno_mean    N  animals
+686	swr_rate        PV       a False  0.045132  2.990036 0.083845 False  0.459083  0.506522 4618       16
+687	swr_rate        PV       b  True  0.198262 15.360711 0.000090  True  0.459083  0.506522 4618       16
+688	swr_rate PV vs SST       a False -0.055785  5.136473 0.822253 False       NaN       NaN 9586       32
+689	swr_rate PV vs SST       b  True -0.176278  5.953556 0.744558 False       NaN       NaN 9586       32
+690	swr_rate       SST       a False -0.011856  0.350014 0.554132 False  0.476016  0.464425 4968       16
+691	swr_rate       SST       b  True  0.022131  0.161506 0.687791 False  0.476016  0.464425 4968       16
+692	a PV none SST none PV vs SST none
+[... 630 more lines not kept]
 ```
 
 **Agent calls Read**
 
 ```json
 {
- "file_path": "/home/runner/.claude/projects/-home-runner-work--temp-work/a8318bf3-c600-46bc-82cf-23c1650ef96b/tool-results/bdytpfhex.txt",
- "offset": 1365,
- "limit": 700
+ "file_path": "/tmp/claude-1001/nb.txt",
+ "offset": 1323,
+ "limit": 650
 }
 ```
 
 ```
-1365	res = J.add_decisions(res, J.RUN_FAMILY, list(J.RUN_FEATURES))
-1366	print(f"Run comparisons: {len(J.RUN_FEATURES)} features (the paper's {J.RUN_FAMILY}); tests run: {len(res)} ({time.time() - t0:.0f} s)")
-1367	print("Observations per feature:", {k: len(v) for k, v in TAB.items()})
-1368	print(res[res.reading == "a"].pivot_table(index="feature", columns="test", values="p", aggfunc="first").map(lambda v: f"{v:.2g}").to_string())
-1369	
-1370	def part_table(parts, r=None):
-1371	    t = J.show_parts(res if r is None else r, parts)
-1372	    print(t.to_string(index=False, float_format=lambda v: f"{v:.3g}"))
-1373	OUT> Run comparisons: 36 features (the paper's 36); tests run: 504 (470 s)
-1374	Observations per feature: {'mua_ca1': 499153, 'theta_pow_ca1': 34791, 'theta_freq_ca1': 420955, 'sg_pow_ca1': 34791, 'sg_freq_ca1': 1976394, 'fg_pow_ca1': 34791, 'fg_freq_ca1': 3933132, 'sgfg_ca1': 34791, 'sg_mi_ca1': 34791, 'fg_mi_ca1': 34791, 'mua_ca3': 499153, 'theta_pow_ca3': 34791, 'theta_freq_ca3': 408313, 'sg_pow_ca3': 34791, 'sg_freq_ca3': 1818024, 'fg_pow_ca3': 34791, 'fg_freq_ca3': 3760819, 'sgfg_ca3': 34791, 'sg_mi_ca3': 34791, 'fg_mi_ca3': 34791, 'mua_dg': 499153, 'theta_pow_dg': 34791, 'theta_freq_dg': 372990, 'sg_pow_dg': 34791, 'sg_freq_dg': 1663090, 'fg_pow_dg': 34791, 'fg_freq_dg': 3387096, 'sgfg_dg': 34791, 'sg_mi_dg': 34791, 'fg_mi_dg': 34791, 'theta_coh_ca3': 34791, 'sg_coh_ca3': 34791, 'fg_coh_ca3': 34791, 'theta_coh_dg': 34791, 'sg_coh_dg': 34791, 'fg_coh_dg': 34791}
-1375	test                 EV       PS       PV PV vs PS PV vs SST      SST SST vs PS
-1376	feature                                                                        
-1377	fg_coh_ca3         0.15     0.39     0.36    0.061      0.61      0.2      0.29
-1378	fg_coh_dg          0.98     0.64      0.5     0.21      0.86     0.23      0.55
-1379	fg_freq_ca1        0.67      0.2     0.51        1         1     0.81   0.00077
-1380	fg_freq_ca3        0.34     0.52     0.22        1         1     0.24     
-[... 625 more lines not kept]
+1323	   ca3_mua        PV       a  True  0.038912  2.696212 0.100590 False   0.073030   0.175945  93787       16
+1324	   ca3_mua        PV       b  True  0.038912  2.696212 0.100590 False   0.073030   0.175945  93787       16
+1325	   ca3_mua PV vs SST       a  True -0.047694 20.799421 0.013571 False        NaN        NaN 204745       32
+1326	   ca3_mua PV vs SST       b  True -0.047694 20.799421 0.013571 False        NaN        NaN 204745       32
+1327	   ca3_mua       SST       a  True -0.008688  0.616330 0.432416 False   0.049882   0.019048 110958       16
+1328	   ca3_mua       SST       b  True -0.008688  0.616330 0.432416 False   0.049882   0.019048 110958       16
+1329	  ca3_rate        PV       a False -0.056034  9.817317 0.001740  True   0.324949   0.281307   4618       16
+1330	  ca3_rate        PV       b  True -0.099508  2.542862 0.110862 False   0.324949   0.281307   4618       16
+1331	  ca3_rate PV vs SST       a False  0.032330  7.295154 0.606419 False        NaN        NaN   9586       32
+1332	  ca3_rate PV vs SST       b  True  0.039444  5.556245 0.783377 False        NaN        NaN   9586       32
+1333	  ca3_rate       SST       a False -0.023651  4.464496 0.034656 False   0.346858   0.335165   4968       16
+1334	  ca3_rate       SST       b  True -0.059386  2.437003 0.118566 False   0.346858   0.335165   4968       16
+1335	
+1336	Reading (b): CA3 SWRs overlapping a CA1 SWR
+1337	
+1338	--- out:
+1339	   feature      test reading   log      coef      stat        p    rule     N  animals
+1340	   ca3_mua        PV       a  True  0.047641  1.891185 0.169078    none 31151       16
+1341	   ca3_mua        PV       b  True  0.047641  1.891185 0.169078    none 31151       16
+1342	   ca3_mua       SST       a  True -0.016210  1.128924 0.288012    none 35713       16
+[... 630 more lines not kept]
 ```
-
-**Agent**
-
-The notebooks still contain a few result cells; I'll form my own view regardless. Now the helper module.
 
 **Agent calls Read**
 
 ```json
 {
- "file_path": "jones2021.py"
+ "file_path": "/tmp/claude-1001/nb.txt",
+ "offset": 1973,
+ "limit": 560
 }
 ```
 
 ```
-1	"""Loading and measures for the hippocampal LFP and MUA of dandiset 000165.
+1973	   run    fg_coh_CA1CA3       a   0.034440 13.277024 0.150467 False
+1974	  rest       swr_length       a  -0.004452 13.095934 0.158313 False
+1975	   run         fg_mi_DG       a   0.150056 13.061584 0.159839 False
+1976	   run    theta_pow_CA1       a   0.622307 11.780051 0.225995 False
+1977	   run         sg_mi_DG       a   0.049333 11.717336 0.229718 False
+1978	  rest          ca3_mua       a  -0.037751 11.402678 0.249114 False
+1979	   run      sg_freq_CA3       a   0.018780 10.637943 0.301344 False
+1980	   run        fg_mi_CA1       a   0.138143 10.336271 0.323954 False
+1981	  rest         swr_size       a  -0.031668 10.213621 0.333470 False
+1982	  rest      swr_mua_CA1       a  -0.205946 10.085331 0.343621 False
+1983	   run   sgfg_ratio_CA3       a  -0.126251  9.661478 0.378579 False
+1984	  rest        ds_length       a  -0.095650  9.312536 0.408939 False
+1985	   run       fg_pow_CA1       a   0.194217  8.981315 0.439001 False
+1986	   run       sg_pow_CA1       a   0.206175  8.685257 0.466820 False
+1987	  rest       swr_sg_CA3       a   0.125190  8.650356 0.470155 False
+1988	   run      run_mua_CA1       a  27.793062  8.474777 0.487096 False
+1989	   run    sgfg_ratio_DG       a  -0.116420  7.737082 0.560844 False
+1990	   run   sgfg_ratio_CA1       a   0.041765  7.459072 0.589437 False
+1991	  rest           ds_mua       a  -0.003022  7.297945 0.606130 False
+1992	   run        fg_pow_DG       a   0.044302  7.221680 0.614051 False
+[... 528 more lines not kept]
+```
+
+**Agent calls Read**
+
+```json
+{
+ "file_path": "interneurons.py"
+}
+```
+
+```
+1	"""Loading and measures for Aery Jones et al. (2021), Cell Reports 37, 110159, on DANDI:000165.
 2	
-3	Aery Jones, Rao, Zilberter, ..., Huang & Frank (2021), Cell Reports 37, 110159,
-4	doi:10.1016/j.celrep.2021.110159.
-5	
-6	Each NWB file is one session of one mouse: 0.1-300 Hz LFP at 1 kHz on 32 sites
-7	(`processing/ecephys/LFP`, int16, microvolts), MUA spike times per site (`units`, one row per
-8	electrode), head position in cm (`processing/behavior/Position`), and per site an anatomical
-9	label (`electrodes.location`, for example "ca1-pyr 1 mua"). The subject's genotype, sex and
-10	virus, and the session's treatment (`pharmacology`, "Vehicle" or "CNO") are in the file's
-11	metadata. Files are streamed from the archive at the pinned version; nothing is written to disk.
-12	
-13	Where the parameters come from (claims/jones-2021.yaml, "Method M", cites the paper and code;
-14	"Methods" below is the paper's STAR Methods, Analysis of neural data):
-15	
-16	- Rest is extended immobility: Gaussian-smoothed speed below 1 cm/s for 30 s or more
-17	  (Methods, paragraph 2; code get2dstate, immobilitytime > 30, so the first 30 s of each still
-18	  period are left out). Run is smoothed speed above 1 cm/s (Methods, paragraph 7). The
-19	  smoothing width of the speed (Gaussian, SD 0.5 s, on positions resampled to 30 Hz) is not
-20	  given anywhere; it is a standard choice that moves period edges by a fraction of a second.
-[... 1086 more lines not kept]
+3	Each NWB file holds one session: 1 kHz LFP (0.1-300 Hz) on 32 sites, MUA spike times per site
+4	(the units table), the mouse's position, and electrode labels (`location`) that name each site's
+5	layer. `process_session` reads one file, streamed, and reduces it to the per-event, per-bin and
+6	per-session values the claims use; `lmm_*` fit the paper's linear mixed models.
+7	
+8	Where each parameter comes from:
+9	- Sites. The SWR site is the one labelled "ca1-pyr 1" (code getvalidrips.m and ripdescript.m
+10	  select `contains($layer,'pyr 1')`). The MUA site of a region is the one whose label contains
+11	  "mua" (code runRTMUA.m, `contains($layer,'mua')`; Methods, "The site closest to the center of
+12	  the cell layer, as determined by highest MUA, was used for MUA analysis"). CA3 SWRs are
+13	  detected on the CA3 pyramidal-layer site with the highest MUA rate (Methods, paragraph 5, the
+14	  centre of a layer is the site with the highest MUA). Regions: CA1-pyr, CA1-sr; CA3 = pyr and sr;
+15	  DG = hilus and granule cell layer (Methods, paragraphs 3 and 7).
+16	- Velocity. Position smoothed by filtfilt with a Gaussian of sigma 15 samples over 60 points, then
+17	  distance over the mean frame interval (code extract_pos.m, gaussian(30*0.5, 60), and
+18	  ag_addvelocity.m). Rest is time after velocity has been below 1 cm/s for more than 30 s (Methods,
+19	  paragraph 2; code get2dstate immobilecutoff 1, immobilitytime > 30). Run is velocity above 1
+20	  cm/s (Methods, paragraph 7).
+[... 1019 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd  python3 -c "import numpy, scipy, pandas, statsmodels; print(numpy.__version__, scipy.__version__, pandas.__version__, statsmodels.__version__)"; python3 -c "import h5py, remfile" ; ls paper; wc -c paper/*
+cd  wc -c paper/*.txt; grep -n -i -E "alternat|counterbalanc|vehicle and CNO|6 (daily|days|sessions)|six|1 hour|one hour|first three|order" paper/*.txt | head -40
 ```
 
 Result: not kept, because it reads the paper's text.
 
-**Agent**
+**Agent calls Read**
 
-Helper read. Now I'll check the archive (file list only) and the paper passages on dentate spikes and units, and try to get numpy for synthetic tests.
+```json
+{
+ "file_path": "interneurons_stats.py"
+}
+```
 
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR; (pip install --quiet numpy scipy pandas 2>&1 | tail -2); python3 -c "import numpy,scipy,pandas;print('ok')"
+```
+1	"""Feature tables and the paper's tests for Aery Jones et al. (2021) on DANDI:000165.
+2	
+3	Builds, from the per-session outputs of `interneurons.process_session`, one table per feature of
+4	the paper's rest family (24 comparisons, Figures 2-4, S2-S3) and run family (36 comparisons,
+5	Figures 5, 6, S4-S5), and runs Method M of the claims file on each: the per-genotype treatment
+6	LMM with its F test, the between-genotype likelihood ratio test, and Holm-Bonferroni across the
+7	family (Quantification and statistical analysis, paragraphs 2 and 3).
+8	
+9	The log transform is open (claims file, Method M): reading (a) logs a feature when the residuals
+10	from the animal x treatment means are right skewed, taken here as skewness above 0.5 (an
+11	assumption: the Methods say the errors were checked visually and give no threshold; 0.5 is the
+12	usual bound for a moderate skew); reading (b) logs every feature (code runcalcLMM_figs.m). Values
+13	that reach 0 or below are shifted to a minimum of 0.001 before the log (code calcLMM.m).
+14	"""
+15	import numpy as np
+16	import pandas as pd
+17	
+18	import interneurons as J
+19	
+20	GROUPS = ["PV", "SST", "PS", "EV"]
+[... 157 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd $TMPDIR; curl -s "https://api.dandiarchive.org/api/dandisets/000165/versions/0.211118.1526/assets/?page_size=1000" -o assets.json; python3 - <<'EOF'
-import json,re,collections
-d=json.load(open('assets.json'))
-print(d['count'], d['next'])
-paths=[a['path'] for a in d['results']]
-kinds=collections.Counter(re.search(r'(HomeCage|LinearTrack)',p).group(1) if re.search(r'(HomeCage|LinearTrack)',p) else 'other' for p in paths)
-print(kinds)
-print(sorted(set(p.rsplit('.',1)[-1] for p in paths)))
-for s in ['Beverly','Worf','Picard','Riker','Coriander','Mustard']:
-    print(s,[p.split('/')[-1] for p in paths if f'sub-{s}/' in p])
+cd  grep -n -i -E "closest to the cent|highest MUA|z-scor|day before|chains|100 ms after|instantaneous frequency was|log.transform|right skew" paper/*.txt | cut -c1-1500
+```
+
+Result: not kept, because it reads the paper's text.
+
+**Agent calls Bash**
+
+```bash
+cd  cat > $TMPDIR/t.py <<'EOF'
+import numpy as np, pandas as pd, warnings
+warnings.filterwarnings("ignore")
+import interneurons as J
+import statsmodels.formula.api as smf
+rng=np.random.default_rng(1)
+rows=[]
+for a in range(10):
+    b0=rng.normal(0,1); b1=rng.normal(0.5,0.4)
+    for t in (0,1):
+        n=rng.integers(20,60)
+        y=5+b0+t*b1+rng.normal(0,2,n)
+        rows+= [dict(animal=f"a{a}",group="G",treat=t,y=v) for v in y]
+df=pd.DataFrame(rows)
+c=J.cells(df,"y",["G"])
+r=J.lmm_treatment(c)
+print("helper coef",r["coef"],"F",r["F"],"p",r["p"],"ll",r["ll"])
+m=smf.mixedlm("y~treat",df,groups="animal",re_formula="~treat").fit(reml=False)
+print("statsmodels coef",m.params["treat"],"z^2",(m.params["treat"]/m.bse["treat"])**2,"ll",m.llf)
+# genotype LRT
+rows2=[]
+for a in range(16):
+    g="P" if a<8 else "S"
+    b0=rng.normal(0,1); b1=rng.normal(0.8 if g=="P" else -0.5,0.4)
+    for t in (0,1):
+        n=rng.integers(20,60)
+        y=5+b0+t*b1+rng.normal(0,2,n)
+        rows2+= [dict(animal=f"b{a}",group=g,treat=t,y=v) for v in y]
+d2=pd.DataFrame(rows2)
+c2=J.cells(d2,"y",["P","S"])
+print(J.lmm_genotype(c2))
+m1=smf.mixedlm("y~treat",d2,groups="animal",re_formula="~treat").fit(reml=False)
+d2["P"]=(d2.group=="P").astype(int); d2["S"]=1-d2.P
+d2["Pt"]=d2.P*d2.treat; d2["St"]=d2.S*d2.treat
+m2=smf.mixedlm("y~0+P+S+Pt+St",d2,groups="animal",re_formula="~0+P+S+Pt+St").fit(reml=False)
+print("sm LR",2*(m2.llf-m1.llf))
+# holm
+print(J.holm([0.01,0.02,0.03,0.04]), J.holm([0.001,0.2,0.012]))
+# modulation index uniform
+ph=np.random.default_rng(0).uniform(-np.pi,np.pi,1000); 
+print("MI flat",J.modulation_index(ph,np.ones(1000)),"MI mod",J.modulation_index(ph,1+np.cos(ph)))
 EOF
+python $TMPDIR/t.py 2>&1 | tail -20
 ```
 
 ```
-Exit code 1
-ERROR: Could not install packages due to an OSError: [Errno 30] Read-only file system: '/home/runner/.local/bin/f2py'
+Traceback (most recent call last):
+  File "/tmp/claude-1001/t.py", line 1, in <module>
+    import numpy as np, pandas as pd, warnings
+ModuleNotFoundError: No module named 'numpy'
+```
 
+**Agent calls Bash**
+
+```bash
+ls /usr/bin/python* ~/.local/bin 2>/dev/null; which -a python3 python; python3 -c "import numpy" 2>&1; ls /opt /home/runner/.venv* 2>/dev/null | head; uv --version 2>&1 | head -1; pip --version 2>&1|head -1
+```
+
+```
+/usr/bin/python
+/usr/bin/python3
+/usr/bin/python3-config
+/usr/bin/python3.14
+/usr/bin/python3.14-config
+
+/home/runner/.local/bin:
+/opt/hostedtoolcache/Python/3.13.18/x64/bin/python3
+/usr/bin/python3
+/bin/python3
+/opt/hostedtoolcache/Python/3.13.18/x64/bin/python
+/opt/hostedtoolcache/Python/3.13.18/x64/python
+/usr/bin/python
+/bin/python
 Traceback (most recent call last):
   File "<string>", line 1, in <module>
-    import numpy,scipy,pandas;print('ok')
-    ^^^^^^^^^^^^^^^^^^^^^^^^^
-ModuleNotFoundError: No module named 'scipy'
+    import numpy
+ModuleNotFoundError: No module named 'numpy'
+/opt:
+actionarchivecache
+[... 10 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR && uv venv -q v 2>&1 | tail -2; uv pip install -q -p v/bin/python numpy scipy pandas statsmodels h5py remfile 2>&1 | tail -3; cd  && $TMPDIR/v/bin/python $TMPDIR/t.py 2>&1 | tail -20
+```
+
+```
+Traceback (most recent call last):
+  File "/tmp/claude-1001/t.py", line 3, in <module>
+    import interneurons as J
+ModuleNotFoundError: No module named 'interneurons'
+```
+
+**Agent calls Bash**
+
+```bash
+PYTHONPATH=. $TMPDIR/v/bin/python $TMPDIR/t.py 2>&1 | tail -20
+```
+
+```
+helper coef 0.6285483488126602 F 6.706351713143308 p 0.009788043738613299 ll -1636.884917279562
+statsmodels coef 0.6285583671933063 z^2 6.679958256032451 ll -1636.8849175766527
+{'LR': np.float64(13.082479294063887), 'p': np.float64(0.15890954157514484), 'p_df6': np.float64(0.04174470728938653), 'coef': {'P': np.float64(0.8860874854889749), 'S': np.float64(-0.5062605581876098)}}
+Traceback (most recent call last):
+  File "/tmp/claude-1001/t.py", line 34, in <module>
+    m2=smf.mixedlm("y~0+P+S+Pt+St",d2,groups="animal",re_formula="~0+P+S+Pt+St").fit(reml=False)
+  File "/tmp/claude-1001/v/lib/python3.13/site-packages/statsmodels/regression/mixed_linear_model.py", line 2457, in fit
+    pcov = np.linalg.inv(-hess)
+  File "/tmp/claude-1001/v/lib/python3.13/site-packages/numpy/linalg/_linalg.py", line 659, in inv
+    ainv = _umath_linalg.inv(a, signature=signature)
+  File "/tmp/claude-1001/v/lib/python3.13/site-packages/numpy/linalg/_linalg.py", line 144, in _raise_linalgerror_singular
+    raise LinAlgError("Singular matrix")
+numpy.linalg.LinAlgError: Singular matrix
+```
+
+**Agent calls Bash**
+
+```bash
+cd  cat >> $TMPDIR/t.py <<'EOF'
+EOF
+sed -i 's/^m2=smf.*$/ll2=sum(smf.mixedlm("y~treat",d2[d2.group==g],groups="animal",re_formula="~treat").fit(reml=False).llf for g in "PS")/; s/^print("sm LR".*$/print("sm LR (separate residual var, upper bound)",2*(ll2-m1.llf))/' $TMPDIR/t.py
+PYTHONPATH=. $TMPDIR/v/bin/python $TMPDIR/t.py 2>&1 | tail -6
+```
+
+```
+helper coef 0.6285483488126602 F 6.706351713143308 p 0.009788043738613299 ll -1636.884917279562
+statsmodels coef 0.6285583671933063 z^2 6.679958256032451 ll -1636.8849175766527
+{'LR': np.float64(13.082479294063887), 'p': np.float64(0.15890954157514484), 'p_df6': np.float64(0.04174470728938653), 'coef': {'P': np.float64(0.8860874854889749), 'S': np.float64(-0.5062605581876098)}}
+sm LR (separate residual var, upper bound) 14.356531762268787
+[ True False False False] [ True False  True]
+MI flat 0.0 MI mod 0.08611554139273629
+```
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR; curl -s "https://api.dandiarchive.org/api/dandisets/000165/versions/0.211118.1526/assets/?page_size=1000" -o assets.json; v/bin/python - <<'EOF'
+import json,collections,re
+d=json.load(open("assets.json"))
+print(d["count"], d["next"])
+paths=[a["path"] for a in d["results"]]
+print(collections.Counter(p.rsplit(".",1)[-1] for p in paths))
+print(collections.Counter(re.sub(r"sub-[^/]+","sub-X",p).split("/")[0] for p in paths))
+print([p for p in paths if "Track" not in p and "HomeCage" not in p][:10])
+print(sorted(set(p.split("/")[0] for p in paths))[:70])
+EOF
 ```
 
 Result: the fetched text is not kept.
@@ -328,339 +522,180 @@ Result: the fetched text is not kept.
 **Agent calls Bash**
 
 ```bash
-cd $TMPDIR; pip install --quiet --target $TMPDIR/py numpy scipy pandas 2>&1 | tail -2; PYTHONPATH=$TMPDIR/py python3 -c "import numpy,scipy,pandas;print('ok', numpy.__version__, scipy.__version__)"
-```
-
-```
-ok 2.5.5 1.18.1
-Shell cwd was reset to
-```
-
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR; mkdir -p stubs; for m in h5py remfile; do echo "File=None" > stubs/$m.py; done; python3 -c "import requests" 2>/dev/null || echo "get=None;head=None" > stubs/requests.py
-cat > t1.py <<'EOF'
-import sys; sys.path[:0]=['
-import numpy as np, pandas as pd
-from scipy import optimize, stats
-import jones2021 as J
-rng=np.random.default_rng(0)
-# synthetic LMM data: 6 animals, 2 treatments, varying n
-rows=[]
-for a in range(6):
-    b0,b1=rng.normal(0,1),rng.normal(0,0.5)
-    for t in (0,1):
-        n=rng.integers(5,30)
-        rows+= [dict(animal=a,cno=t,value=2+b0+(0.7+b1)*t+rng.normal(0,1.5)) for _ in range(n)]
-df=pd.DataFrame(rows)
-cs=J.cell_stats(df,'value'); r=J.fit_lmm(cs)
-# full-data ML
-y=df.value.values; X=np.c_[np.ones(len(df)),df.cno.values]
-def nll(th):
-    s2=np.exp(2*th[0]); L=np.array([[np.exp(th[1]),0],[th[2],np.exp(th[3])]]); G=L@L.T
-    tot=0; XtVX=0; XtVy=0; blocks=[]
-    for a,g in df.groupby('animal'):
-        Z=np.c_[np.ones(len(g)),g.cno.values]; V=Z@G@Z.T+s2*np.eye(len(g)); Vi=np.linalg.inv(V)
-        Xa=np.c_[np.ones(len(g)),g.cno.values]; ya=g.value.values
-        XtVX=XtVX+Xa.T@Vi@Xa; XtVy=XtVy+Xa.T@Vi@ya; blocks.append((Xa,ya,Vi,np.linalg.slogdet(V)[1]))
-    beta=np.linalg.solve(XtVX,XtVy)
-    for Xa,ya,Vi,ld in blocks:
-        res=ya-Xa@beta; tot+=ld+res@Vi@res
-    return 0.5*(len(y)*np.log(2*np.pi)+tot), beta
-print('helper ll',r['ll'],'beta',r['beta'])
-print('full ll at helper theta',-nll(r['theta'])[0], nll(r['theta'])[1])
-best=min((optimize.minimize(lambda t:nll(t)[0],x0,method='Nelder-Mead',options=dict(maxiter=20000,xatol=1e-8,fatol=1e-10)) for x0 in ([0,0,0,-1],[0.5,-1,0,-2])),key=lambda o:o.fun)
-print('full-data ML optimum ll',-best.fun)
-print(J.treatment_test(cs))
-# holm
-print(J.holm([0.001,0.002,0.03],24), J.holm([0.0001]*5+[0.00215],24))
-EOF
-PYTHONPATH=$TMPDIR/py:$TMPDIR/stubs python3 t1.py
-```
-
-```
-helper ll -364.68034533022524 beta [2.29104625 0.57678561]
-full ll at helper theta -364.6803453302252 [2.29104625 0.57678561]
-full-data ML optimum ll -364.6803441036026
-{'coef': np.float64(0.5767856084242182), 'intercept': np.float64(2.2910462493729), 'se': np.float64(0.21785731100881464), 'F': np.float64(7.009459866462195), 'df2': np.float64(197.0), 'p': np.float64(0.008764331556575557), 'n_obs': 199, 'n_animals': 6, 'converged': True}
-[ True  True False] [ True  True  True  True  True  True]
-Shell cwd was reset to
-```
-
-**Agent**
-
-LMM fit matches a full-data ML fit exactly. Now the dentate-spike detector and the frequency-site selection.
-
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR; cat > t2.py <<'EOF'
-import sys; sys.path[:0]=['
-import numpy as np, pandas as pd
-import jones2021 as J
-rng=np.random.default_rng(1)
-n=600_000
-# pink-ish noise (1/f) LFP, no dentate spikes at all
-w=rng.normal(size=n); X=np.fft.rfft(w); f=np.fft.rfftfreq(n,1e-3); X[1:]/=f[1:]**0.9; X[0]=0
-x=np.fft.irfft(X,n)
-rest=np.ones(n,bool)
-ds=J.dentate_spikes(x,rest)
-print('DS per s in pure 1/f noise:', len(ds)/(n/1000))
-# region_sites / freq site bug: DG MUA site labelled without 'val'
-sites=pd.DataFrame({'site':range(6),'label':['ca1-pyr 1 mua','ca3-pyr mua','ca3-sr','dg-gc mua','dg-val gc','dg-val hil'],'shank':['0']*6})
-reg=J.region_sites(sites)
-print(reg)
-freq_site_dg = reg['dg_mua'][:1] or reg['dg'][:1]
-print('dg freq site', freq_site_dg, 'in dg sites looped?', freq_site_dg[0] in reg['dg'])
-EOF
-PYTHONPATH=$TMPDIR/py:$TMPDIR/stubs python3 t2.py
-```
-
-```
-DS per s in pure 1/f noise: 9.93
-{'ca1_ref': [0], 'ca1_pyr': [0], 'ca1_sr': [], 'ca3': [1, 2], 'dg': [4, 5], 'ca1_mua': [0], 'ca3_mua': [1], 'dg_mua': [3], 'ca3_ref': [1], 'ca1_sr_ref': []}
-dg freq site [3] in dg sites looped? False
-Shell cwd was reset to
-```
-
-**Agent**
-
-The DS detector finds ~10 "dentate spikes" per second in pure 1/f noise. Checking the paper's DS definition and a few other passages.
-
-**Agent calls Bash**
-
-```bash
-cd  grep -n -i -E "dentate spike|DS rate|0\.75|alternat|1 hour before|vehicle and CNO|empty vector" paper/10.1016-j.celrep.2021.110159.txt | head -40
-```
-
-Result: not kept, because it reads the paper's text.
-
-**Agent calls Bash**
-
-```bash
-cd  sed -n 1030,1060p paper/10.1016-j.celrep.2021.110159.txt; sed -n 2205,2225p paper/10.1016-j.celrep.2021.110159.txt; grep -n -i -E "uV|μV|µV" paper/10.1016-j.celrep.2021.110159.txt | head
-```
-
-Result: not kept, because it reads the paper's text.
-
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR; which pdftotext && pdftotext -layout paper/10.1016-j.celrep.2021.110159.supp.pdf supp.txt && grep -n -i -E "SG|Fast Ripple|Ripple Band|MUA" supp.txt | head -40
-```
-
-Result: not kept, because it reads the paper's text.
-
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR; pip install --quiet --target $TMPDIR/py pypdf 2>&1|tail -1; PYTHONPATH=$TMPDIR/py python3 - <<'EOF'
-from pypdf import PdfReader
-r=PdfReader('paper/10.1016-j.celrep.2021.110159.supp.pdf')
-t="\n".join(f"=== page {i+1}\n"+(p.extract_text() or "") for i,p in enumerate(r.pages))
-open('supp.txt','w').write(t)
-import re
-i=t.find('Table S2'); print(t[i:i+3500])
-EOF
-```
-
-Result: not kept, because it reads the paper's text.
-
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR; python3 - <<'EOF'
-t=open('supp.txt').read()
-i=t.find('Run Features PV-Cre (n = 8)'); print(t[i:i+2600])
-EOF
-```
-
-```
-Run Features PV-Cre (n = 8) SST-Cre (n = 7) PV-Cre vs SST-Cre 
-df F df F df χ2 
-CA1 MUA (Hz) 92444 0.13 145684 0.01 9 10.15 
-CA3 MUA (Hz) 92444 12.06 145684 7.89 9 4.55 
-DG MUA (Hz) 92444 13.62 145684 7.47 9 7.44 
-CA1 SG Power (μV2) 31496 22.12 51582 2.33 9 41.12 
-CA1–CA3 SG Coh. 110477 13.23 166284 0.27 9 7.77 
-CA1–DG SG Coh. 116710 2.96 185217 1.07 9 11.26 
-CA1 SG Freq. (Hz) 1038019 22.17 1888216 0.33 9 23.06 
-CA1 Theta–SG Comod. 31496 2.43 51582 11.2 9 3.26 
-CA1 FG Power (μV2) 31496 1.21 51582 17.24 9 29.45 
-CA1 SG/FG ratio 31496 105.64 51582 14.67 9 40.05 
-CA1–CA3 FG Coh. 105772 0.04 185217 1.66 9 11.57 
-CA1–DG FG Coh. 95893 1.21 166284 3.15 9 8.66 
-=== page 22
-CA1 FG Freq (Hz) 2150099 3.52 3752150 70.63 9 16.11 
-CA1 Theta–FG Comod. 31496 6.68 51582 83.1 9 33.69 
-CA3 SG Power (μV2) 34017 2.07 48268 16.36 9 28.22 
-DG SG Power (μV2) 34037 0.45 49647 27.87 9 30.09 
-CA3 SG Freq. (Hz) 1218601 13.56 1864300 0.07 9 25.49 
-[... 44 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR; python3 - <<'EOF'
-t=open('supp.txt').read()
-i=t.find('Table S4. Differences'); print(t[i:i+4200])
-EOF
-```
-
-```
-Table S4. Differences between genotypes during vehicle treatment. Related to Figures 3–6 
-and S2–S5. 
-Rest Features PV mean 
-(n = 16) 
-SST mean 
-(n = 16) 
-df F p 
-CA1 MUA during SWRs (Z-score) 2.64 1.44 138109 2.2 0.14 
-CA3 MUA during SWRs (Z-score) 1.89 0.88 138109 4.1 0.042 
-DG MUA during SWRs (Z-score) 1.74 0.51 138109 0.082 0.77 
-SWR Rate (Hz) 0.45 0.44 4757 1.5 0.22 
-% SWR in Chains 0.2 0.21 137661 0.26 0.61 
-SWR Length (ms) 102.99 101.34 137661 0.0073 0.93 
-SWR Frequency (Hz) 156.24 156.15 137661 0.0004 0.98 
-SW Amplitude (μV) 375.21 384.95 471767 0.13 0.72 
-SWR CA1 SG Power (Z-score) 1.31 1.25 471767 0.045 0.83 
-SWR CA1–CA3 Delta Coh. 0.013 0.011 1189551 0.19 0.66 
-SWR CA1–DG Delta Coh. 0.011 0.0088 976070 2.4 0.12 
-SWR Size (SD) 5.93 5.93 137661 0.052 0.82 
-SWR CA3 SG Power (Z-score) 0.91 0.85 473237 3 0.085 
-[... 88 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR; python3 - <<'EOF'
+cd $TMPDIR; v/bin/python - <<'EOF'
 import json,urllib.request
-d=json.load(open('assets.json'))
-ids={a['path']:a['asset_id'] for a in d['results']}
-for p in [k for k in ids if 'sub-Basil/' in k and 'LinearTrack' in k][:6]:
-    m=json.load(urllib.request.urlopen(f"https://api.dandiarchive.org/api/dandisets/000165/versions/0.211118.1526/assets/{ids[p]}/"))
-    wg=m.get('wasGeneratedBy',[])
-    print(p.split('/')[-1], [ (w.get('name'),w.get('description'),w.get('startDate')) for w in wg])
-m=json.load(urllib.request.urlopen(f"https://api.dandiarchive.org/api/dandisets/000165/versions/0.211118.1526/assets/{ids[p]}/"))
-print(json.dumps({k:m[k] for k in m if k in ('variableMeasured','measurementTechnique','approach','wasAttributedTo')},indent=0)[:1500])
+d=json.load(open("assets.json"))
+sel=[a for a in d["results"] if a["path"].startswith("sub-Basil/")]
+for a in sorted(sel,key=lambda a:a["path"]):
+    m=json.load(urllib.request.urlopen(f"https://api.dandiarchive.org/api/dandisets/000165/versions/0.211118.1526/assets/{a['asset_id']}/"))
+    s=m.get("wasGeneratedBy",[{}])
+    print(a["path"], [ (x.get("name"),x.get("startDate"),x.get("description")) for x in s if x.get("schemaKey")=="Session"])
+print(json.dumps({k:m[k] for k in m if k not in ("digest",)},indent=0)[:3000])
 EOF
 ```
 
 ```
-sub-Basil_ses-Basil03-LinearTrack_behavior+ecephys.nwb [('Basil03_LinearTrack', 'Linear track recording starting 1 hour after CNO injection', '2018-07-11T16:59:44-07:00'), ('Metadata generation', 'Metadata generated by DANDI cli', None)]
-sub-Basil_ses-Basil06-LinearTrack_behavior+ecephys.nwb [('Basil06_LinearTrack', 'Linear track recording starting 1 hour after CNO injection', '2018-07-11T17:09:22-07:00'), ('Metadata generation', 'Metadata generated by DANDI cli', None)]
-sub-Basil_ses-Basil01-LinearTrack_behavior+ecephys.nwb [('Basil01_LinearTrack', 'Linear track recording starting 1 hour after CNO injection', '2018-07-11T16:47:41-07:00'), ('Metadata generation', 'Metadata generated by DANDI cli', None)]
-sub-Basil_ses-Basil02-LinearTrack_behavior+ecephys.nwb [('Basil02_LinearTrack', 'Linear track recording starting 1 hour after CNO injection', '2018-07-11T16:53:52-07:00'), ('Metadata generation', 'Metadata generated by DANDI cli', None)]
-sub-Basil_ses-Basil05_LinearTrack_behavior+ecephys.nwb [('Basil05_LinearTrack', 'Linear track recording starting 1 hour after CNO injection', '2018-07-11T17:05:42-07:00'), ('Metadata generation', 'Metadata generated by DANDI cli', None)]
-sub-Basil_ses-Basil04-LinearTrack_behavior+ecephys.nwb [('Basil04_LinearTrack', 'Linear track recording starting 1 hour after CNO injection', '2018-07-11T17:01:51-07:00'), ('Metadata generation', 'Metadata generated by DANDI cli', None)]
-{
-"approach": [
-{
-"name": "electrophysiological approach",
-"schemaKey": "ApproachType"
-},
-{
-"name": "behavioral approach",
-"schemaKey": "ApproachType"
-}
-],
-"wasAttributedTo": [
-{
-"age": {
-[... 65 more lines not kept]
+sub-Basil/sub-Basil_ses-Basil01-HomeCage_behavior+ecephys.nwb [('Basil01_HomeCage', '2018-06-27T15:16:02-07:00', 'Home cage recording starting 1 hour after CNO injection')]
+sub-Basil/sub-Basil_ses-Basil01-LinearTrack_behavior+ecephys.nwb [('Basil01_LinearTrack', '2018-07-11T16:47:41-07:00', 'Linear track recording starting 1 hour after CNO injection')]
+sub-Basil/sub-Basil_ses-Basil02-HomeCage_behavior+ecephys.nwb [('Basil02_HomeCage', '2018-06-28T13:42:48-07:00', 'Home cage recording starting 1 hour after CNO injection')]
+sub-Basil/sub-Basil_ses-Basil02-LinearTrack_behavior+ecephys.nwb [('Basil02_LinearTrack', '2018-07-11T16:53:52-07:00', 'Linear track recording starting 1 hour after CNO injection')]
+sub-Basil/sub-Basil_ses-Basil03-HomeCage_behavior+ecephys.nwb [('Basil03_HomeCage', '2018-06-29T11:48:14-07:00', 'Home cage recording starting 1 hour after CNO injection')]
+sub-Basil/sub-Basil_ses-Basil03-LinearTrack_behavior+ecephys.nwb [('Basil03_LinearTrack', '2018-07-11T16:59:44-07:00', 'Linear track recording starting 1 hour after CNO injection')]
+sub-Basil/sub-Basil_ses-Basil04-HomeCage_behavior+ecephys.nwb [('Basil04_HomeCage', '2018-07-15T11:29:18-07:00', 'Home cage recording starting 1 hour after CNO injection')]
+sub-Basil/sub-Basil_ses-Basil04-LinearTrack_behavior+ecephys.nwb [('Basil04_LinearTrack', '2018-07-11T17:01:51-07:00', 'Linear track recording starting 1 hour after CNO injection')]
+sub-Basil/sub-Basil_ses-Basil05-HomeCage_behavior+ecephys.nwb [('Basil05_HomeCage', '2018-07-16T12:36:31-07:00', 'Home cage recording starting 1 hour after CNO injection')]
+sub-Basil/sub-Basil_ses-Basil05_LinearTrack_behavior+ecephys.nwb [('Basil05_LinearTrack', '2018-07-11T17:05:42-07:00', 'Linear track recording starting 1 hour after CNO injection')]
+sub-Basil/sub-Basil_ses-Basil06-HomeCage_behavior+ecephys.nwb [('Basil06_HomeCage', '2018-07-17T11:41:44-07:00', 'Home cage recording starting 1 hour after CNO injection')]
+sub-Basil/sub-Basil_ses-Basil06-LinearTrack_behavior
+[... 129 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR; v/bin/python - <<'EOF'
+import json,urllib.request,collections
+from concurrent.futures import ThreadPoolExecutor
+d=json.load(open("assets.json"))
+def get(a):
+    m=json.load(urllib.request.urlopen(f"https://api.dandiarchive.org/api/dandisets/000165/versions/0.211118.1526/assets/{a['asset_id']}/"))
+    s=[x for x in m["wasGeneratedBy"] if x.get("schemaKey")=="Session"][0]
+    return a["path"], s["startDate"], m["wasAttributedTo"][0].get("genotype")
+with ThreadPoolExecutor(16) as ex: res=list(ex.map(get,d["results"]))
+json.dump(res,open("sess.json","w"))
+by=collections.defaultdict(list)
+for p,sd,g in res:
+    sub=p.split("/")[0][4:]; kind="HC" if "HomeCage" in p else "LT"
+    by[(sub,kind)].append((p.split("ses-")[1][:len(sub)+2],sd[:10]))
+for k in sorted(by):
+    if k[1]=="HC": print(k[0], [x[1][5:] for x in sorted(by[k])])
+EOF
+```
+
+```
+Adobo ['07-23', '07-24', '07-25', '08-12', '08-13', '08-14']
+Anise ['07-23', '07-24', '07-25', '08-12', '08-13', '08-14']
+Aphid ['06-21', '06-22', '06-23', '06-24', '06-25', '06-26', '06-28']
+Baharat ['07-23', '07-24', '07-25', '08-12', '08-13', '08-14']
+Bashir ['07-19', '07-20', '07-21', '07-26', '07-24', '07-25', '07-26']
+Basil ['06-27', '06-28', '06-29', '07-15', '07-16', '07-17']
+Beverly ['02-08', '02-10', '02-14', '02-20', '03-21', '03-22', '03-23']
+Bones ['07-03', '07-04', '07-05', '07-06', '07-07', '07-09', '07-10']
+Caraway ['06-28', '06-29', '07-15', '07-16', '07-17']
+Cardamom ['07-23', '07-24', '07-25', '08-12', '08-13', '08-14']
+Chakotay ['07-03', '07-03', '07-04', '07-05', '07-06', '07-07', '07-09', '07-10']
+Chives ['07-23', '07-24', '07-25', '08-12', '08-13', '08-14']
+Cicada ['06-21', '06-22', '06-23', '06-24', '06-25', '06-26', '06-28']
+Cinnamon ['06-27', '06-28', '06-29', '07-15', '07-16', '07-17']
+Cricket ['06-21', '06-22', '06-23', '06-24', '06-25', '06-26', '06-28']
+Cumin ['06-27', '06-28', '06-29', '07-15', '07-16', '07-17']
+Dax ['07-03', '07-04', '07-05', '07-06', '07-07', '07-09', '07-25']
+Dill ['06-27', '06-28', '06-29', '07-15', '07-16', '07-17']
+Doctor ['07-03', '07-04', '07-05', '07-06', '07-07', '07-09', '07-10']
+Fenugreek ['06-27', '06-28', '06-29', '07-15', '07-16', '07-17']
+[... 43 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd  grep -c "^- id:" jones-2021.yaml; grep "^- id:" jones-2021.yaml | sed 's/- id: //' | tr '\n' ' '; echo; $TMPDIR/v/bin/python -c "
+import json;nb=json.load(open('reproduce_jones_2021.ipynb'))
+src=''.join(''.join(c['source']) for c in nb['cells'])
+import re;print(sorted(set(re.findall(r'OUT\[\"([^\"]+)\"\]',src))))
+print([c['cell_type'] for c in nb['cells']][-3:], len(nb['cells']))
+for i in (77,78,79):
+  for o in nb['cells'][i]['outputs']:
+    t=''.join(o.get('text',''))
+    print(i, t[-1500:])
+"
+```
+
+```
+42
+fig1-tables1-expression figs1ef-exvivo-cno fig2ef-csd-sr fig3b-mua-during-swr fig3c-swr-rate-bidirectional fig3d-swr-chains fig3e-swr-length-sst swr-longer-100ms-sst fig3f-swr-frequency-pv fig3g-sw-amplitude-pv figs2a-swr-size-pv tables2-fast-ripples-pv tables2-detection-unchanged tables2-rest-sg-pv fig4d-swr-sg-power-pv fig4e-swr-sg-coherence-pv figs2cd-sg-predicts-sw-frequency ca3-swr-overlap figs3-ca3-swr-pv figs3c-ca3-swr-rate-sst figs3-dentate-spikes fig5b-mua-run fig5d-sg-power-run fig5e-sg-coherence-run fig5f-sg-frequency-pv fig5g-sg-theta-modulation fig6b-fg-power-sst figs4e-sg-fg-inverse fig6e-sg-fg-ratio fig6f-fg-coherence-unchanged fig6g-fg-frequency-sst fig6h-fg-theta-modulation-sst figs4h-fg-theta-modulation-pv figs5-theta-power-ca1 figs5-theta-coherence-frequency figs6-double-like-pv figs6-double-unlike-sst figs6-empty-vector-control running-speed-unchanged tables4-genotype-baseline tables6-sex-swr-size sex-stratified-effects 
+['ca3-swr-overlap', 'figs2cd-sg-predicts-sw-frequency', 'figs4e-sg-fg-inverse', 'running-speed-unchanged', 'swr-longer-100ms-sst', 'tables2-detection-unchanged', 'tables4-genotype-baseline', 'tables6-sex-swr-size']
+['code', 'markdown', 'code'] 88
+77 0.254447  4.491341 0.876209 False
+  rest         swr_rate       b  -0.070274  4.347475 0.887092 False
+   run     sg_coh_CA1DG       b  -0.006817  4.037558 0.908923 False
+  rest         ca3_rate       b   0.105886  4.013986 0.910490 False
+   run  theta_coh_CA1DG       b   0.059047  3.727986 0.928387 False
+   run    theta_freq_DG       b  -0.009963  3.603716 0.935510 False
+  rest       swr_mua_DG       b  -0.085186  3.600945 0.935664 False
+   run      run_mua_CA1       b  -0.994591  3.444564 0.944040 False
+   run        sg_pow_DG       b  -0.073832  2.953971 0.966092 False
+   run    sg_coh_CA1CA3       b   0.000643  2.912729 0.967655 False
+   run   theta_freq_CA3       b  -0.008233  2.836966 0.970409 False
+  rest       swr_sg_CA1       b   0.055989  2.734667 0.973893 False
+   run    
+[... 49 more lines not kept]
 ```
 
 **Agent**
 
-**Verifier report: jones-2021 on DANDI:000165 (0.211118.1526), round 1**
+**A. Outcomes (42 claims, as listed in `jones-2021.yaml`)**
 
-There are 42 claims in the claims file. My outcomes: 3 reproduced, 4 partially reproduced, 28 not reproduced, 7 blocked. The rest notebook still has some author result cells (cells 41, 44 and 47), and so does the run notebook (cells 42 and 45). I did not use them.
-
-**A. Outcomes**
-
-| claim | outcome | reason |
+| Claim | My outcome | Reason |
 |---|---|---|
-| fig1-tables1-expression | blocked (data_missing) | The archive holds only 572 NWB files: 402 HomeCage and 170 LinearTrack ephys and position. There is no histology. |
-| figs1ef-exvivo-cno | blocked (data_missing) | There are no slice recordings in the archive. |
-| fig2ef-csd-sr | blocked (other) | The notebook gave "not run within this run's time" as the reason, which is not a data reason. The cohort 1 data are deposited: 62 single-shank files from 5 PV-Cre and 4 SST-Cre mice (rest cell 3). |
-| fig3b-mua-during-swr | not_reproduced | CA1 shows no change, as claimed. But CA3 and DG MUA do not increase in either genotype: p from 0.09 to 0.80, with PV coefficients negative (cell 12). The deposited-time variant gives the same result. |
-| fig3c-swr-rate-bidirectional | not_reproduced | The PV increase holds only under log reading (b) (p=1e-8). The SST effect is not significant in either reading (p=0.37/0.84). The genotype test is not significant (p=0.67/0.09) (cell 14). |
-| fig3d-swr-chains | not_reproduced | PV p=0.48. SST p=0.0064 falls short of the Holm threshold; only the 5 SD variant reaches significance (cell 16). |
-| fig3e-swr-length-sst | not_reproduced | The SST increase has p=0.011, which is not significant after Holm. The genotype test has p=0.30 (cell 18). |
-| swr-longer-100ms-sst | not_reproduced | No reading has both values within tolerance and p<0.05. Under (a)(c): 38.1% vs 40.7%, p=0.03, with the CNO value outside 49.6±4.96 (cell 20). |
-| fig3f-swr-frequency-pv | reproduced | PV increase p=4.5e-5 (reading a) and 3.6e-5 (reading b). SST p=0.06, not significant (cell 22). |
-| fig3g-sw-amplitude-pv | not_reproduced | PV increases significantly. But SST also increases significantly (p=0.0020, under the 0.0021 threshold), and the genotype test has p=0.53 (cell 24). The measure itself is suspect (problem 5). |
-| figs2a-swr-size-pv | reproduced | PV decrease p=2.1e-5 (reading a) and 1.4e-4 (reading b) (cell 26). |
-| tables2-fast-ripples-pv | blocked (data_missing) | The LFP is 1 kHz and filtered at 300 Hz. Asset sizes average about 171 MB, which rules out deposited 30 kHz raw data. |
-| tables2-detection-unchanged | not_reproduced | SST CA1 rest MUA comes out significant by the Wilcoxon test the criterion's rule picks: p=0.0494 (the t test gives 0.18). This is fragile, and only 14 of the paper's 16 mice per group are used (cell 28). |
-| tables2-rest-sg-pv | partially_reproduced | The PV CA1 mean rise and the SD rise in all three regions hold under both readings. The SST absence fails in CA3 (p=0.0023) and DG (p=0.042). The expected µV² values are not matched under either reading or scale (cell 30). The criterion defines no partial outcome. |
-| fig4d-swr-sg-power-pv | blocked (other) | Not run. It could be computed from the deposited LFP and the SWR times the notebook already has. |
-| fig4e-swr-sg-coherence-pv | blocked (other) | Not run, though the data allow it. |
-| figs2cd-sg-predicts-sw-frequency | blocked (other) | Depends on fig4d, which was not run. |
-| ca3-swr-overlap | not_reproduced | 25.3% (mean over sessions) and 25.0% (pooled), against 37.18 ± 3.72 (cell 32). |
-| figs3-ca3-swr-pv | not_reproduced | Only 1 of 6 tests holds under reading (a) (PV CA3 rate down) and 0 of 6 under (b) (cell 34). Partial needs 4. |
-| figs3c-ca3-swr-rate-sst | not_reproduced | The SST coefficient is negative (p=0.05/0.35) (cell 36). |
-| figs3-dentate-spikes | not_reproduced | Neither rate decreases (p=0.40, 0.07), and PV length does not increase (p=0.91). PV amplitude down and the four absences hold (cell 38). |
-| fig5b-mua-run | not_reproduced | No CA3 or DG increase in either genotype, and the coefficients are negative. SST CA1 decreases significantly under reading (b) (run cell 11). |
-| fig5d-sg-power-run | not_reproduced | The SST CA3 and DG decreases hold. The PV CA1 increase fails (coefficient −0.10, p=0.71), and all three genotype tests are not significant (run cell 13). |
-| fig5e-sg-coherence-run | not_reproduced | PV CA1–CA3 SG coherence goes down, opposite to the claim, in both bin readings. Under the session reading the decrease is significant (p=2.4e-4) (run cell 15). |
-| fig5f-sg-frequency-pv | not_reproduced | The PV decrease holds only in CA3 (p=1.5e-4, 7 of 8 mice). CA1 and DG are not significant (run cell 17). Partial requires CA1. |
-| fig5g-sg-theta-modulation | not_reproduced | PV CA3 and DG go down (DG significantly), opposite to the claim. SST CA1 p=0.56, and the genotype tests are not significant (run cell 19). |
-| fig6b-fg-power-sst | not_reproduced | SST CA1 is not significant, and SST DG decreases significantly (p=1.1e-5), opposite to the claim (run cell 21). |
-| figs4e-sg-fg-inverse | not_reproduced | The correlations are positive (r=0.92 in CA3, 0.81 in DG) where the claim needs negative ones (run cell 23). |
-| fig6e-sg-fg-ratio | not_reproduced | Only the PV increases in CA3 and DG hold. The CA1 parts and all genotype tests fail (run cell 25). |
-| fig6f-fg-coherence-unchanged | reproduced | None of the 4 tests is significant under either bin reading (run cell 27). |
-| fig6g-fg-frequency-sst | partially_reproduced | Holds in DG only (p=1.6e-6), using 5 of 7 SST mice. CA1 p=0.81, CA3 p=0.24 (run cell 29). |
-| fig6h-fg-theta-modulation-sst | not_reproduced | SST CA1 p=0.085; genotype test p=0.15 (run cell 31). |
-| figs4h-fg-theta-modulation-pv | partially_reproduced | The DG decrease is significant (p=2e-6). CA3 p=0.0098 goes the same way but is not significant after Holm (run cell 33). |
-| figs5-theta-power-ca1 | not_reproduced | The CA1 coefficients are negative and not significant. SST DG decreases significantly (run cell 35). |
-| figs5-theta-coherence-frequency | not_reproduced | The PV DG frequency rise holds, but PV CA3 theta frequency is also significant (p=0.0011, 7 mice) (run cell 37). |
-| figs6-double-like-pv | not_reproduced | The claimed exceptions (theta–SG modulation, PV vs P/S, in CA3 and DG) are not significant: p=0.60 and 0.52 (run cell 44). |
-| figs6-double-unlike-sst | not_reproduced | P/S CA1 FG power p=0.81, and P/S FG frequency rises in DG only. None of the seven computed "eight" SST vs P/S tests is significant (rest cell 46, run cell 44). |
-| figs6-empty-vector-control | not_reproduced | Empty-vector mice change with CNO at rest (SWR rate, chains, size) and in 7 run features (rest cell 46, run cell 44). |
-| running-speed-unchanged | not_reproduced | Speed differs significantly under reading (a): 4.70 vs 5.24 cm/s, t(29)=2.69, p=0.012, values within tolerance. Under reading (b): p=8e-6 (run cell 9). |
-| tables4-genotype-baseline | partially_reproduced | CA3 SG frequency and both SG/FG ratios are significant in the stated directions, with means within tolerance. DG SG frequency has p=0.038 and fails Holm, with 5 of 7 SST mice (run cell 39). The criterion defines no partial outcome. |
-| tables6-sex-swr-size | not_reproduced | Female minus male SWR size is −0.08 SD, p=0.52 (rest cell 40). |
-| sex-stratified-effects | not_reproduced | None of the named exceptions has a significant sex interaction (rest cell 43, run cell 41). Power is low: 3 female SST mice at rest, 3 female and 4 male on the track. |
-
-On the blocked claims, I checked the archive directly. The asset list confirms nothing exists for fig1, figs1ef or the fast ripples. fig2ef, fig4d, fig4e and figs2cd are testable from the deposited files. No chance levels apply to this paper. I found no misreading of the paper in the claims file. One thing it could have used: the CA3 SWR counts in Table S3 (82,196 for PV) match the notebook's reading (a) (all CA3 SWRs) and not reading (b).
+| fig1-tables1-expression | blocked (data_missing) | I checked the archive API. The version has 572 assets, all NWB files, and each lists only position, LFP and units (spike times). It holds no histology. |
+| figs1ef-exvivo-cno | blocked (data_missing) | The same archive check finds no slice recordings. |
+| fig2ef-csd-sr | partially_reproduced | Cell 17: PV source and sink increase (p 2.5e-14, 5.8e-11) and SST sink increases (p 0.0012, Holm-significant). SST source has p 0.0026, above 0.05/24, so it fails. Both genotype tests are non-significant, as claimed. That is 3 of 4 treatment effects. Cohort 1 is not affected by problem 1. |
+| fig3b-mua-during-swr | not_reproduced | Cell 19: all six tests are non-significant, both as deposited and after moving spikes onto the LFP clock. Problem 3 affects this claim. |
+| fig3c-swr-rate-bidirectional | not_reproduced | Cell 21: SST shows no decrease (p 0.55 and 0.69) and the genotype test has p 0.74 to 0.82. PV increases only under the all-log reading. |
+| fig3d-swr-chains | not_reproduced | Cell 23: PV p 0.026, SST p 0.068, neither significant. The criterion's own definition, which the notebook ran as a variant, gives p 0.016 and 0.042, also not significant. |
+| fig3e-swr-length-sst | not_reproduced | Cell 25: SST p 0.0032 is not significant, PV decreases significantly, and the genotype test has p 0.032. |
+| swr-longer-100ms-sst | not_reproduced | Cell 27: CNO is higher (p 0.011), but the values are 34.0% and 37.1% against 38.5% ± 3.85 and 49.6% ± 4.96 under every reading. Only 14 mice are paired. |
+| fig3f-swr-frequency-pv | reproduced | Cell 29: PV increases (p 4e-6) and SST is not significant (p 0.024). |
+| fig3g-sw-amplitude-pv | partially_reproduced | Cell 31: PV increases, but SST also increases significantly (p 5e-4) and the genotype test has p 0.78. The result is the same at every CA1-sr site. |
+| figs2a-swr-size-pv | reproduced | Cell 33: PV decreases (p 1.7e-5). |
+| tables2-fast-ripples-pv | blocked (data_missing) | The LFP is 1 kHz (cell 5) and filtered at 0.1 to 300 Hz. Mean file size of about 170 MB rules out 30 kHz raw data, and units hold spike times only. No part can be tested. |
+| tables2-detection-unchanged | reproduced | Cell 35: all ten tests have p ≥ 0.20. |
+| tables2-rest-sg-pv | partially_reproduced (notebook: not_reproduced) | Cell 37: every PV part holds under both readings (CA1 mean p 0.0005; SD in CA1, CA3, DG p ≤ 0.035). SST means change in CA3 (p 0.0006) and DG (p 0.03), so the SST half fails. The criterion defines no partial outcome. Values are about 1000 times the paper's (problem 7). |
+| fig4d-swr-sg-power-pv | not_reproduced | Cell 39: PV is up in CA1 only, SST is up in CA1 (p 8e-4), and the CA1 genotype test has p 0.86. |
+| fig4e-swr-sg-coherence-pv | not_reproduced | Cell 41: all tests have p > 0.13. |
+| figs2cd-sg-predicts-sw-frequency | not_reproduced | Cell 43: no reading gives both correlations p < 0.05. The frequency correlation has R² ≤ 0.07 against 0.44. |
+| ca3-swr-overlap | not_reproduced (narrowly) | Cell 45: 33.33% against a tolerance floor of 33.46%; pooled 32.66%. The choice of CA3 site was not varied (problem 10). |
+| figs3-ca3-swr-pv | not_reproduced | Cell 47: at most 1 of 6 tests holds under either CA3 reading. |
+| figs3c-ca3-swr-rate-sst | not_reproduced | Cell 47: no SST increase under either reading. |
+| figs3-dentate-spikes | not_reproduced | Cell 49: neither rate decrease and neither PV length or amplitude effect is significant. The two "MUA unchanged" parts rest on misaligned spikes (problem 3). |
+| fig5b, fig5d, fig5e, fig5f, fig5g, fig6b, figs4e, fig6e, fig6f, fig6g, fig6h, figs4h, figs5-theta-power-ca1, figs5-theta-coherence-frequency (14 claims) | blocked (metadata_insufficient) | All run data come from cohort 3, whose CNO contrast the deposit confounds with a 17 to 20 day gap (problem 1). On the deposited labels the notebook gets reproduced for fig6f and figs5-theta-coherence-frequency, partially_reproduced for fig6g and figs4h, and not_reproduced for the rest. |
+| running-speed-unchanged | blocked (metadata_insufficient) | This is a cohort-3 contrast (problem 1). On the labels as deposited, p is 0.0425 with run periods only and about 1e-5 over whole sessions, so the notebook says not_reproduced. |
+| tables4-genotype-baseline | partially_reproduced | Cell 83: 3 of 4 tests are Holm-significant in the stated direction (CA3 SG frequency p 0.0027 fails) and all 8 means are within tolerance. It uses vehicle sessions only, so it depends on those labels. |
+| figs6-double-like-pv | blocked (metadata_insufficient) | The exceptions are run features (cohort 3). The rest part can be tested and is consistent: no PV vs P/S rest test is significant (cell 77). |
+| figs6-double-unlike-sst | not_reproduced | The rest part can be tested and fails: none of the 3 rest SST vs P/S tests (SW amplitude p 0.91, CA1 SWR-SG p 0.57, SWR frequency p 0.013) is significant (cell 78). The run part is blocked. |
+| figs6-empty-vector-control | blocked (metadata_insufficient) | All 8 empty-vector mice are cohort 3. The 11 significant "treatment" effects the notebook finds for them (cell 79) are themselves evidence of the confound. |
+| tables6-sex-swr-size | not_reproduced | Cell 85: SWR size is 7.74 in females and 7.83 in males (p 0.64). |
+| sex-stratified-effects | not_reproduced | Cell 87: the rest exception (SST SW amplitude) has no sex interaction (p 0.11; both sexes increase). The run exceptions are cohort 3, and Table S7 is unavailable. |
 
 **B. Problems**
 
-1. **[affects a conclusion]** Four claims are marked blocked "other" for lack of time, though the data exist: fig2ef, fig4d, fig4e and figs2cd. The same gap leaves 7 of the 24 rest comparisons uncomputed for the figs6 claims.
-2. **[affects a conclusion]** The alignment of run periods with the LFP on the track is not established. In run cell 5, the theta-power–speed correlation at zero lag (mean 0.030) is no higher than with speed shifted ±30 s (0.037, 0.052). The notebook goes ahead anyway.
-   - `speed_trace` assumes the LFP starts at t=0 (`np.arange(n_lfp)/FS`) and never reads the ElectricalSeries `starting_time`.
-   - The position end minus the LFP end ranges from −92 s to +1229 s across sessions.
-   - Every run claim depends on this alignment.
-3. **[affects a conclusion]** There is a bug in `process_track`. Instantaneous frequency is computed only when the region's MUA site (`freq_sites`) is also one of the region's analysis sites. Otherwise the mouse is silently dropped. I confirmed this with a synthetic site table: a DG MUA site labelled "dg-gc mua" is never visited.
-   - This explains 7 of 8 PV mice in CA3 frequency and 5 of 7 SST mice in DG frequency.
-   - Affected claims: fig5f, fig6g (its DG result), figs5-theta-coherence-frequency (the failing PV CA3 test) and tables4 (DG SG frequency).
-4. **[affects a conclusion]** Instantaneous frequency is taken from one site per region. This is not stated as an assumption, and Method M averages a region over all its sites. Table S3's data-point counts imply the paper pooled peaks over sites: for PV CA1 SG, 1,038,019 against 347,369 here; for theta, 308,329 against 76,244.
-5. **[affects a conclusion]** SW amplitude (`process_homecage`, `sw_taps`) has a median of 3273 file units (cell 24). Table S4 gives vehicle means of 375 and 385 µV. File units otherwise match µV: the ripple-band mean is 71.3 here against 72.39 µV in Table S2. The 0–30 Hz envelope is taken with no baseline or mean removal, so slow or offset components likely dominate it. This affects fig3g and the SW-amplitude parts of the sex and figs6 claims.
-6. **[affects a conclusion]** The spike-clock correction (`mua_lag`, `mua_measures`) is an assumption: the per-session lag is chosen to maximise CA1 MUA around SWRs, which is partly circular for the CA1 part, and it drops 50 sessions. The rest outcomes do not change under the deposited-time variants. However, no spike-clock check was done on the track, and run MUA (fig5b) uses 100 ms bins. The home-cage lags (median −0.145 s, up to 2 s) are larger than that bin size.
-7. **[does not affect a conclusion]** Rest cell 7 says file units are 0.195 µV ADC steps. The ripple-band match with Table S2 points to µV. This only affects the rest-SG expected values, which fail under both scales.
-8. **[does not affect a conclusion]** Run spectra use non-overlapping 1 s bins that lie wholly in run. That gives about 5× fewer data points than the paper's counts (6,133 against 31,496 for PV CA1). Coherence is averaged over site pairs, where the paper's counts indicate one value per pair. With random slopes per animal this matters little.
-9. **[does not affect a conclusion]** `genotype_test` uses χ² with 9 df, following Table S3, on a model with 5 effective extra parameters. This is conservative. In the cases I checked, the 5-df p-values do not cross the Holm thresholds either (fig3c LR 14.9 gives p=0.011; sgfg_ca3 LR 17.6 gives p=0.0035).
-10. **[does not affect a conclusion]** Run cell 41 silently skips the P/S group in the sex interaction on the track. The "either or both" MUA exception is therefore untested for P/S.
-11. **[does not affect a conclusion]** Dentate-spike amplitude is in z units, where Table S4 reports µV. A related check: the detector finds 9.9 events/s in pure 1/f noise, which looks alarming, but the data rate of 8.6/s matches the paper's 9.18 Hz and its per-mouse counts, so it follows the paper.
-
-Helper checks I ran on synthetic inputs:
-- `fit_lmm`/`treatment_test`: the cell-statistics likelihood equals a full-data maximum-likelihood fit exactly (log-likelihood −364.6803 both ways).
-- `holm`: correct.
-- `region_sites`/`freq_sites`: reproduces the bug in item 3.
+1. [affects a conclusion] Cohort 3's treatment labels are confounded with time. Cell 10 shows sessions 1 to 3 labelled vehicle and 4 to 6 labelled CNO for every mouse, where the paper describes daily alternation. I queried the archive API: all 28 cohort-3 home cage mice have sessions 1 to 3 on three consecutive days and 4 to 6 on three consecutive days 17 to 20 days later (for example Basil: 06-27/28/29 and 07-15/16/17). Track start times all fall on 2018-07-11 within minutes of each other, so they are placeholders. The notebook uses these labels for every run claim, the empty-vector control, and about 40% of the rest mice. It runs no cohort-2-only rest variant. In cell 39 (fig4d), CNO sessions are z-scored against a vehicle session about 2.5 weeks earlier, not the day before as the Methods say.
+2. [affects a conclusion] Four cohort-2 mice (Beverly, Worf, Picard, Riker) have only CNO-labelled sessions, numbered 8 to 17 and recorded in February and March 2017 (cell 9). They stay in every LMM in cells 13 and 15, contributing CNO data with no vehicle baseline. There is no variant without them, and they drop out of the paired tests (14 mice, not 16).
+3. [affects a conclusion] MUA spike times are not on the LFP clock. Cell 7 gives a median lag of -121 ms, and a correlation of 0.027 at lag 0 against 0.35 at the peak. Only fig3b got a realigned variant; CA3 SWR MUA and dentate-spike MUA use misaligned spikes. `process_session` reads the LFP `starting_time.attrs["rate"]` but never the `starting_time` value, which may be the cause.
+4. [affects a conclusion] Position does not line up with the LFP. In cell 5, the lag at which CA1 theta amplitude best follows speed has a median of -1.7 s, and only 36 of 170 track sessions fall within 1 s. Some position tracks end up to 2160 s before the LFP does, and `rest_mask` and `run_mask` (`np.interp`) carry the last velocity forward over untracked LFP. No correction or variant was run.
+5. [does not affect a conclusion] In cells 22 and 23, the main chain measure counts both members of a chain, but the criterion defines a SWR as in a chain only when the next SWR follows within 200 ms. The criterion's definition was run only as a "variant", and cell 23's text calls it "the code's indicator", contradicting cell 22. It is not significant either way.
+6. [does not affect a conclusion, could for fig2ef] The claims file names a 5 SD variant for chains, size, frequency, SW amplitude, CSD and SWR-coincident SG. The notebook ran it only for rate and length (cells 21, 25). For fig2ef, SST source p = 0.0026 is close to the 0.00208 threshold.
+7. [does not affect a conclusion] The LFP `conversion` attribute is never read, and the helper assumes µV. Rest SG power comes out about 1000 times the paper's values (cell 37). The tests themselves do not depend on units.
+8. [does not affect a conclusion] The `lmm_genotype` docstring says the models differ by 6 identifiable parameters; I count 5. The p-values use df 9, as the paper does. I checked `lmm_treatment` against statsmodels MixedLM (ML, random slope) on synthetic data: same coefficient (0.62855) and same log-likelihood, F 6.71 against z² 6.68. The LRT agreed with an upper-bound fit, and `holm` and `modulation_index` gave the right answers on test cases.
+9. [does not affect a conclusion] In `_rest`, the 16-site noise rule applies the trigger site's absolute 5 SD threshold to every site, not each site's own SD. The number of SWRs it drops is never printed.
+10. [could affect ca3-swr-overlap] The `interneurons.py` docstring says the MUA site is the one labelled "mua", but the code picks the site with the most spikes in each session. These agree in only 274 of 510 CA1 sessions and 142 of 510 CA3 sessions. The labelled-site reading, for both the MUA site and the CA3 SWR site, was not run, and ca3-swr-overlap misses tolerance by 0.13 points.
+11. [unverified] `sites()` takes the first label containing "pyr 1" as the SWR site. That would also match a "ca3-pyr 1" label, and cell 5 checks only that some match exists, not that it is in CA1.
+12. [does not affect a conclusion] Smaller points:
+    - In `_rest`, the last 1-min rate bin of each session is shorter than 60 s but is divided by 60.
+    - SWR-locked windows start at the extended event start, not at threshold crossing.
+    - Run instantaneous frequency uses one site per region.
 
 **C. What I could not check, and the output that would settle it**
 
-- **Track alignment (item 2):** each session's `starting_time` for the ElectricalSeries and the first position timestamp, and the theta-power–speed cross-correlation over lags of ±60 s in 1 s steps.
-- **SW amplitude (item 5):** per-session median raw LFP at the SW site, SW amplitude after subtracting a pre-event baseline, and vehicle group means set against Table S4's 375/385 µV.
-- **Missing mice (item 3):** the label of each region's MUA site per session, and the number of mice per run feature and group.
-- **Track spike clock (item 6):** an MUA lag check on track sessions, for example the MUA cross-correlogram against theta troughs or against SWRs during track pauses.
-- **Treatment order:** all cohort-3 mice are labelled vehicle ×3 then CNO ×3, where the paper says the treatments alternated, and the deposited start times put all six track sessions on one day, minutes apart. I could not tell whether the labels or the order are wrong. Per-session-number means of the run features for the empty-vector mice would show whether a session-order trend explains their CNO "effects" and the uniformly negative run coefficients.
-- **Genotype tests with 5 df:** the `p_df5` values are computed but never printed with Holm decisions.
+- The LFP `starting_time` value, the first position timestamp and the first unit spike time in a few files (problems 3 and 4).
+- The LFP `conversion` attribute.
+- Each session's electrode labels next to the sites chosen for SWRs, CA3 SWRs and MUA (problems 10 and 11).
+- Rest-family results on cohort 2 only, with and without the four CNO-only mice. This would decide whether the rest outcomes stand apart from problems 1 and 2.
+- Per-session treatment labels with dates for cohorts 1 and 2, to confirm they alternate.
+- How many SWRs the 16-site rule removes (`swr_noise`).
+- The 5 SD variants named in problem 6.
 
 ## End of run
 
-22 turns, 8 minutes, $2.86 at API prices, result: success.
+23 turns, 7 minutes, $3.04 at API prices, result: success.
