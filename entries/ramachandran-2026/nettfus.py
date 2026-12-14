@@ -49,6 +49,7 @@ import pandas as pd
 import remfile
 import requests
 from scipy import fft as sfft
+from scipy import signal
 
 DANDISET_ID = "001363"
 DANDISET_VERSION = "0.260826.1943"
@@ -264,6 +265,16 @@ def raw_windows(f: h5py.File, onsets: np.ndarray, window: tuple[float, float]) -
         if i >= 0 and i + n <= d.shape[0]:
             out.append(d[i:i + n, :])
     return np.asarray(out, dtype=np.float64) * conv + off
+
+
+def bandpass(x: np.ndarray, axis: int = 1, band: tuple[float, float] = (300.0, 5000.0),
+             fs: float = FS_RAW, order: int = 3) -> np.ndarray:
+    """Zero-phase Butterworth bandpass along `axis`. The band, 300 Hz to 5 kHz, is the paper's
+    (Materials and methods, Electrophysiology, paragraph 1: "bandpass filtered between 300 Hz and
+    5 kHz"); the paper gives no filter type or order, and order 3 applied forwards and backwards is
+    a standard choice."""
+    sos = signal.butter(order, band, btype="bandpass", fs=fs, output="sos")
+    return signal.sosfiltfilt(sos, x, axis=axis)
 
 
 def amplitude_spectrum(x: np.ndarray, fs: float = FS_RAW) -> tuple[np.ndarray, np.ndarray]:
