@@ -47,8 +47,10 @@
 #   are used only when r(x, y) > 0.5 Hz, and only bins occupied at least 500 ms on at least 4
 #   separate visits. Open: (a) the occupancy rule applies to each (x, y, H) bin, as the Results say
 #   ("each spatial and angular bin"); (b) it applies to the spatial bin, as the Methods say
-#   ("at least 500 ms in each spatial bin over at least 4 different visits"). In both, 500 ms is
-#   the total over the visits. How an angular bin that fails the rule enters the average over H is
+#   ("at least 500 ms in each spatial bin over at least 4 different visits"). Whether 500 ms is
+#   the total over the visits or is needed on each of the 4 visits is also open; the wording of
+#   both passages reads most naturally as the total, the main reading, with 500 ms per visit as a
+#   variant. How an angular bin that fails the rule enters the average over H is
 #   not said; the readings are to drop it from the average and from the vector sum, or to drop the
 #   whole spatial bin.
 # - HD tuning strength of a neuron. For each used spatial bin, the 10 unit vectors at the angular
@@ -101,12 +103,16 @@ claims:
     unit: '%'
   criterion: Spatial information in bits per spike, the Skaggs measure the Methods cite (ref. 22),
     sum over spatial bins of p(x, y) (r(x, y)/rbar) log2(r(x, y)/rbar), on the 10 by 10 map of the
-    common method (the equation itself is missing from the supplied text). Spike trains of the
+    common method (the equation itself is missing from the supplied text). Whether r(x, y) here is
+    the H-averaged rate of the common method or the plain map of spikes over occupancy per spatial
+    bin, and whether the occupancy and 0.5 Hz rules apply, is not said; both maps are computed,
+    with all occupied bins. Spike trains of the
     session circularly shifted by a random interval, 100 times; significant when the actual value
     exceeds the 95th percentile of the shifts (Methods, Data analysis, paragraph 3). Cells with
     fewer than 400 spikes in the 40 min are not classified (Methods). The denominator is open; the
     readings are (a) the analysed neurons under each reading of the common method's selection,
-    (b) the cells with more than 400 spikes. Holds when one reading gives a percentage within
+    (b) the cells with more than 400 spikes; (c) all recorded neurons above 0.1 Hz (the sentence
+    begins with "most of the recorded neurons"). Holds when one reading gives a percentage within
     tolerance.
 - id: fig1a-place-variance-small
   statement: Place tuning accounts for a relatively small part of the variance of the activity,
@@ -118,8 +124,11 @@ claims:
     r(x, y, H) over the used bins (Methods, Statistical test for modeled data, paragraph 1); its
     formula is missing from the supplied text. Readings are (a) 1 minus the sum of squares of
     r(x, y, H) - r(x, y) over the sum of squares of r(x, y, H) minus its mean, over the used
-    (x, y, H) bins; (b) the same on R, where it reduces to the variance of r(x, y) against the
-    total. Holds when, under one reading, the median over the analysed neurons is below 50%.
+    (x, y, H) bins; (b) the same on the spike counts per frame, the prediction for a frame being
+    r(x, y) of its spatial bin divided by 30, over the kept frames in used bins. The paper sets no
+    summary for "typically"; fixed here, holds when, under one reading, the median over the
+    analysed neurons is below 50%, and so is the median over the neurons with significant spatial
+    information (fig1a-spatial-information), the "most significant neurons".
 - id: fig1d-hd-tuning
   statement: 46% of the neurons have heading-direction tuning stronger than the 95% limit of the
     heading shuffle, and 78% have tuning above the mean of the shuffle, a significant population
@@ -132,7 +141,6 @@ claims:
   statistics:
   - test: chi-square goodness-of-fit test
     p: 6.0e-14
-    n: 697 neurons
   expected:
   - quantity: percentage of neurons with HD tuning above the 95% shuffle limit
     value: 46
@@ -161,7 +169,7 @@ claims:
     not given. Readings are (a) one minus the resultant length of the headings in the bin; (b) the
     entropy of the 10-bin heading histogram. Spatial bins are ranked by uniformity and the tuning
     strength of the common method recomputed with the top 10%, 20%, and so on to 100% of bins
-    (Supplementary Fig. 3b). Holds when, under one reading, the population mean strength with the
+    (Supplementary Fig. 3b). The paper sets no test; fixed here, holds when, under one reading, the population mean strength with the
     top 10% of bins exceeds that with all bins, and the mean decreases overall as bins are added
     (Spearman correlation between the percentage included and the mean below zero).
 - id: supfig4-time-shift
@@ -174,7 +182,8 @@ claims:
   criterion: Headings shifted circularly over the session against positions and spikes (Methods,
     shuffling procedure 1), at shifts from -0.15 to +5 s (Supplementary Fig. 4); the steps are not
     given and are taken as every frame to 0.5 s, then every 0.5 s, a standard choice. The
-    population mean tuning strength of the common method at each shift. Holds when the mean at
+    population mean tuning strength of the common method at each shift. The paper sets no test;
+    fixed here, holds when the mean at
     every shift of 0.5 s or more is below the mean at zero shift.
 - id: fig1f-not-behavioural
   statement: The preferred-heading maps are not explained by the animal's motion; only 13.4% of
@@ -203,7 +212,7 @@ claims:
     percentile of 1000 heading shuffles (Methods). The Fig. 1f legend gives 13.4% for direction of
     motion, the Results and Supplementary Fig. 5 give 13.4% for velocity; the pairing of the two
     numbers with the two measures is open, and the claim holds when both values are within
-    tolerance under one pairing and one reading, each well below a third of the neurons.
+    tolerance under one pairing and one reading.
 - id: fig2b-rh-tuning
   statement: With the fitted reference points, 86% of neurons have reference-heading tuning above
     the mean of the shuffle and 56% above its 95% limit, a significant population effect.
@@ -394,8 +403,11 @@ claims:
     not reach statistical significance
   depends_on:
   - fig3c-reference-point-locations
-  criterion: A claim of absence, judged on the paper's test (Methods, procedure 4). The density map
-    of the reference points within the box on the 10 by 10 grid, smoothed with a Gaussian kernel of
+  criterion: A claim of absence, judged on the paper's test (Methods, procedure 4). Which points
+    enter is open; the Results and the Methods speak of points within the box, the Fig. 3e legend of
+    points "inside and near the enclosure". Readings are (a) points within the box, the main
+    reading; (b) points within the box or near it, as a variant. The density map
+    of these reference points on the 10 by 10 grid of the box, smoothed with a Gaussian kernel of
     2-bin half width (10 cm); the same for surrogate sets of as many points placed uniformly in the
     box. Holds when no bin of the actual map lies above the 95th percentile of the surrogates for
     that bin; not reproduced when any does. The number of surrogates is not given and 1000 is
@@ -497,3 +509,19 @@ claims:
   criterion: The analyses of fig1d-hd-tuning and fig2b-rh-tuning repeated with r(x, y) > 0.1 Hz.
     "The same results" is fixed here, as the paper sets no bound; holds when the four percentages
     are each within 10 percentage points of their values at 0.5 Hz.
+checks:
+- date: 2026-12-14
+  kind: agent
+  model: claude-opus-5-5
+  ready: true
+  changes:
+  - common method, occupancy rule. The file fixed 500 ms as the total over visits, which neither the Results nor the Methods say; now open, total as the main reading and 500 ms per visit as a variant.
+  - fig1a-spatial-information. The map used for spatial information (H-averaged or plain occupancy map) and whether the bin rules apply are not given in the Methods; both maps are now named. Added all recorded neurons as a denominator reading, since the sentence opens on the recorded neurons.
+  - fig1a-place-variance-small. Reading (b) of the variance explained (on R) gives about zero by construction and is not a reading of the text; replaced with the variance of the frame spike counts. The median rule is now marked as fixed here, and it is also applied to the neurons with significant spatial information, as the statement is about the most significant neurons.
+  - fig1d-hd-tuning. Removed n of 697 from the chi-square entry; the paper gives no n for the test.
+  - supfig3-angular-sampling and supfig4-time-shift. The decision rules are the file's own; now marked as fixed here, since the paper reports no test.
+  - fig1f-not-behavioural. Removed the condition "well below a third of the neurons", a bound the paper does not set and the tolerances already cover.
+  - fig3e-no-central-clustering. The Fig. 3e legend speaks of points inside and near the enclosure, the Results and Methods of points within the box; the set of points is now open, within the box as the main reading.
+  - open. The variance explained formulas (Fig. 1a, Fig. 2c) and the spatial information equation are missing from the supplied text; the readings stand in for them until the PDF of the article is read.
+  - open. The pairing of 13.4% and 11.2% with velocity and direction of motion differs between the Results and the Fig. 1f legend on one side and the Methods and Supplementary Fig. 5 on the other; the claim allows either pairing.
+  - open. The paper's paired t test for distal reference point directions (fig3f-distal-south-east) is not specified enough to repeat; the claim is judged on the percentile band of Methods procedure 5.
