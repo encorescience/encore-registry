@@ -44,9 +44,10 @@ Checks made on the data: the MD5 of the streamed archive against `checksums.md5`
 trial counts, columns, units and ranges against the data description; the shared clock of spikes,
 kinematics and trial table (movement onsets against the trial table, and reach direction decoded
 from spike counts by lag around onset); repeated sessions (trial tables compared); and a port of the
-dataset's `clean_data.m`, which rebuilds the processed file exactly from the raw file.
+dataset's `clean_data.m`, which rebuilds the processed file from the raw file with identical spike
+counts and kinematics within 4.2e-6.
 
-- `reproduce_lawlor_2018.ipynb`: the analysis. It takes about twenty-five minutes; it streams the
-  dataset's 385 MB archive once and fits about 37,000 GLMs.
+- `reproduce_lawlor_2018.ipynb`: the analysis. It takes about thirty minutes; it streams the
+  dataset's 385 MB archive once and fits about 36,000 GLMs.
 - `lntwp.py`: loading, reach windows, unit selection, design matrices, the LNP+DTW fit, relative
   pseudo-R2 and its bootstrap. Other notebooks on this dataset can import it.
