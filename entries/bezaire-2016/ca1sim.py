@@ -35,12 +35,16 @@ file's header:
 - `phase_amp`: getoscphaseamp.m. Hilbert phase of the theta-filtered LFP in degrees + 180
   (trough = 0/360) and Hilbert envelope of the gamma-filtered LFP.
 - Local cells: NearElectrode.m. Distance in the longitudinal-transverse (XY) plane from soma
-  position to the electrode point, below 100 um (Figure 5 and Figure 6 legends). The electrode
-  point is a reading (see ELECTRODES): the Methods (LFP analog) give longitudinal 200 um,
-  transverse 500 um, height 120 um; the 4 s control run's own receipt records ElectrodePoint
-  2000;500;120; the model code's default (mbezaire/ca1 setupfiles/parameters.hoc and SimTracker
-  @SimRun/SimRun.m) is 200;100;120. The three-dimensional distance is open detail 4 of the
-  claims file.
+  position to the electrode point (strict <). The claims file's open detail 4 gives the radius and
+  point two readings: (i) 100 um (Figure 5 and Figure 6 legends) around the Methods' point (LFP
+  analog: longitudinal 200 um, transverse 500 um, height 120 um); (ii) the run's own MaxEDist and
+  ElectrodePoint, which NearElectrode.m uses when SimTracker calls it without a radius
+  ("maxdist = RunArray(ind).MaxEDist"). Under (ii) the radius and point come from each run's
+  receipt (`own_key`). Several runs' receipts record no ElectrodePoint; for them the point is a
+  reading of its own: the model code's default 200;100;120 (SimTracker @SimRun/SimRun.m line 64,
+  mbezaire/ca1 setupfiles/parameters.hoc line 42), the point 2000;500;120 that the other runs
+  record, or the Methods' point. The three-dimensional distance, with the electrode height of
+  120 um, is reading (b) of open detail 4.
 """
 
 import hashlib
@@ -74,14 +78,28 @@ LOCAL_RADIUS = 100.0  # um; Figure 5 and Figure 6 legends
 
 # Electrode points (x longitudinal, y transverse, z height), in um. See module docstring.
 ELECTRODES = {
-    "methods": (200.0, 500.0, 120.0),
-    "run": (2000.0, 500.0, 120.0),
+    "methods": (200.0, 500.0, 120.0),  # Methods, LFP analog
+    "run": (2000.0, 500.0, 120.0),  # recorded by the 4 s control and the Figure 6C and 6D runs
+    "default": (200.0, 100.0, 120.0),  # code default; recorded by ca1oVgH_PV_04_rmp8
 }
+POINT_NAME = {"2000;500;120": "run", "200;100;120": "default", "200;500;120": "methods"}
 # Local-cell readings: (electrode point, radius in um, distance in the XY plane or in 3D).
-# 100 um is the claims file's (Figure 5 and 6 legends); 500 um is the code's variant: SimTracker
-# NearElectrode.m takes the run's MaxEDist as the radius, which is 500 in every CRCNS run.
-LOCAL_READINGS = [("methods", 100.0, "xy"), ("methods", 100.0, "3d"), ("run", 100.0, "xy"),
-                  ("run", 100.0, "3d"), ("run", 500.0, "xy"), ("methods", 500.0, "xy")]
+# 100 um around the Methods' point is open detail 4 (i); the run's own MaxEDist (100 or 500 um in
+# the receipts) around its own ElectrodePoint is (ii), resolved per run by `own_key`.
+LOCAL_READINGS = [(e, r, d) for e, r in (("methods", 100.0), ("run", 100.0), ("run", 500.0),
+                                         ("methods", 500.0), ("default", 500.0))
+                  for d in ("xy", "3d")]
+
+
+def own_key(receipt, dist="xy", unrecorded="default"):
+    """Reading (ii) of open detail 4 for a run: its receipt's MaxEDist and ElectrodePoint.
+
+    A run whose receipt records no ElectrodePoint takes the point named by `unrecorded`.
+    """
+    radius = float(receipt["MaxEDist"])
+    ep = receipt.get("ElectrodePoint")
+    point = POINT_NAME[str(ep).strip()] if ep else unrecorded
+    return (point, radius, dist)
 
 TYPE_ORDER = ["axoaxoniccell", "bistratifiedcell", "cckcell", "ivycell", "ngfcell", "olmcell",
               "pyramidalcell", "pvbasketcell", "scacell", "ca3cell", "eccell"]
@@ -416,8 +434,9 @@ def summarize(run, tend=None, readings=LOCAL_READINGS, keep_all_spikes=False):
 
     For each cell type: number of cells, spikes after the crop, active cells (at least one spike
     after the crop), and for each local-cell reading (LOCAL_READINGS) the number of local cells
-    and the peaks of the Welch spectrum of each type's SDF over 50 ms to the run's end or 2000 ms,
-    whichever is earlier (plot_spectral.m's fixed window). Also the run's LFP, receipt, sums and
+    and the peaks and power of the Welch spectrum of each type's SDF, and the peaks of the SDF of
+    all local cells pooled, over 50 ms to the run's end or 2000 ms, whichever is earlier
+    (plot_spectral.m's fixed window). Also the run's LFP, receipt, sums and
     connection counts. With keep_all_spikes, the raster and the local spike times are kept too.
     """
     ct = run["celltypes"]
@@ -445,13 +464,15 @@ def summarize(run, tend=None, readings=LOCAL_READINGS, keep_all_spikes=False):
         lt, lgid = t[mask], g[mask]
         ltype = types[mask]
         ncell = pd.Series(type_of_gid(ct, lg)).value_counts().to_dict()
-        spec = {}
+        spec, power = {}, {}
         for ty in CA1_TYPES:
             pk, f, p = spectrum_peaks(lt[ltype == ty], tend=min(tend, 2000.0))
             spec[ty] = pk
+            power[ty] = p
             if ty == "pyramidalcell":
                 spec["pyramidal_spectrum"] = (f, p)
-        local[key] = {"ncells": ncell, "spectra": spec,
+        pooled = spectrum_peaks(lt[np.isin(ltype, CA1_TYPES)], tend=min(tend, 2000.0))[0]
+        local[key] = {"ncells": ncell, "spectra": spec, "freqs": f, "type_power": power, "pooled": pooled,
                       "nspikes": {ty: int(((ltype == ty) & (lt > CROP)).sum()) for ty in CA1_TYPES}}
         if keep_all_spikes:
             local[key]["spikes"] = {ty: (lt[ltype == ty], lgid[ltype == ty]) for ty in CA1_TYPES}
