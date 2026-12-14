@@ -50,6 +50,11 @@ Checks made in the notebook:
 - which fitted map each contrast stack of sub-002 belongs to
 - the registration of time points: the shift from each map alone, the correlation before and
   after, and overlays; a rigid shift aligns the maps only in part
+- that the FSD and SSD maps of a time point are aligned with each other as deposited
+- where the stroke-core region meets the image edge, with boxes cut by the edge as a variant
+- a refit of the SSD contrast at every time point in the main core box, which shows that the
+  deposited maps differ from the refit by a factor that changes with time, and the core ratios
+  on the refit maps
 - that sub-001 and sub-002 are different animals (their baseline vessel patterns do not match)
 - that the files store no acquisition time or description for the three 1.5-h maps of sub-003
 - that the time labels agree with the stroke: blood flow falls after occlusion in every mouse,
@@ -57,7 +62,7 @@ Checks made in the notebook:
 
 No analysis uses random draws.
 
-- `reproduce_liu_2025.ipynb`: the analysis. It takes about eight minutes, most of it streaming
-  the files and refitting a grid of pixels.
+- `reproduce_liu_2025.ipynb`: the analysis. It takes about eleven minutes, most of it streaming
+  the files and refitting grids of pixels.
 - `lsci.py`: loading, the models of Eqs. 2 and 3, registration, masks and the core ROI. Other
   notebooks on this dandiset can import it.
