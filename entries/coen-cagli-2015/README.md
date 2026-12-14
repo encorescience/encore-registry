@@ -12,8 +12,8 @@ also hold the filters and the per-image probabilities of homogeneity of the pape
 | Image MR correlates with grating MR (rho 0.42) | Partially reproduced (rho 0.374, p = 1e-05) |
 | Geometric mean NMR 1.48 over 38,591 cases | Partially reproduced (mean holds, 25,626 cases) |
 | Significant NMR mostly above 1 (91.5% of 17,200) | Partially reproduced (95.5% of 10,197) |
-| 126 of 207 neurons show surround modulation | Reproduced (121 to 138 under several readings) |
-| Standard model prediction quality 0.53 | Partially reproduced (0.429; 0.46 to 0.48 under a few readings) |
+| 126 of 207 neurons show surround modulation | Reproduced (121 to 138 under several readings of the response SD) |
+| Standard model prediction quality 0.53 | Partially reproduced (0.430; 0.46 to 0.48 under a few readings) |
 | Flexible model better than standard (0.69 against 0.53) | Not reproduced |
 | Surround drive barely predicts suppression | Not reproduced |
 | Homogeneous images more suppressive (0.47 against 0.62) | Not reproduced |
@@ -51,9 +51,14 @@ layouts (orientation and phase indices shared between sets); that spikes and sti
 clock (a cross-validated best-against-worst image contrast that is near zero 0-40 ms after onset
 and large 50-150 ms after); the reading of the filter parameters against the responses; which
 response criterion the files' non-NaN probabilities follow; and, on 30 neurons, that starting the
-cross-validation refits from the full fit changes prediction quality by under 0.01 on average.
+cross-validation refits from the full fit changes prediction quality by under 0.01 on average. The
+standard model's fitted parameters are shown: most fits sit at a bound, and they predict less
+suppression than is measured (a mean MR of 0.85 against 0.67).
 
-- `reproduce_coen_cagli_2015.ipynb`: the analysis. It takes about 55 minutes on the runner used (26 in the first run), most of it the
-  cross-validated model fits, run in three processes.
+- `reproduce_coen_cagli_2015.ipynb`: the analysis. It takes about 50 minutes on the runner used (an AMD EPYC
+  7763 with four CPUs; 26 minutes on a faster one), most of it the cross-validated model fits, run in four
+  processes. The fits are sensitive to the last bits of floating-point arithmetic, so the first cell fixes
+  numpy's SIMD paths and OpenBLAS's kernels to one type: without this, runners with and without AVX-512
+  selected 122 and 121 neurons from the same code.
 - `pvc8.py`: loading, the stimulus layout, the response measures, the steerable-pyramid filters,
   the normalization models and the bootstrap tests. Other notebooks on pvc-8 can import it.

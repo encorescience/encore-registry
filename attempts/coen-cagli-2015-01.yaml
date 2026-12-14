@@ -117,16 +117,21 @@ outcomes:
   outcome: reproduced
   notebook: reproduce_coen_cagli_2015.ipynb
   output: claim:sel-126-modulated
-  measured: 137
+  measured: 121
+  assumed: true
   notes: With the spontaneous SD (271 modelled neurons) the likelihood ratio test gives 147, the
-    fitted error 199, and cross-validation 107 to 175 by reading of prediction quality; with the
-    response SD (229 neurons) 121, 172 and 87 to 160. Within 126 +/- 12.6 are 137 (spontaneous SD,
-    cross-validation with both held-out images scored and the per-pair average, under either
-    variance factor), 130 to 138 (response SD, several cross-validated readings) and 121 (response
-    SD, likelihood ratio test). The claim holds by the criterion's letter; the base is 271 or 229
+    fitted error 202, and cross-validation 106 to 176 by reading of prediction quality; with the
+    response SD (229 neurons) 121, 174 and 89 to 152. Within 126 +/- 12.6 are 121 (response SD,
+    likelihood ratio test), 129 to 134 (response SD, several cross-validated readings), 138
+    (response SD, the test against the centre model) and 136 (spontaneous SD, cross-validation with
+    both held-out images scored and the per-pair average, under either variance factor). The last is
+    a per-pair reading that fig2-standard-model shows to be unstable, so the outcome rests on the
+    response SD (assumed). The claim holds by the criterion's letter; the base is 229 or 271
     neurons, not 207, so the share is 50% to 60% against the paper's 61%. Against the centre model
-    in place of gamma = 0, 161 and 138. A few counts differ by 1 to 6 from the round-1 run (122 is
-    now 121, 205 is 199), on another runner with the same code.
+    in place of gamma = 0, 161 and 138. The fits are sensitive to floating-point detail. On CPUs with
+    and without AVX-512 the same code gave 122 and 121 for the response-SD test and 205 and 199 for
+    the fitted error; the notebook now fixes numpy's SIMD paths and OpenBLAS's kernels, and the
+    numbers here are from that run.
   deviations:
   - The modelled neurons are the selected neurons with pyramid filters in the files (RF_TUNING not
     zero) and at least 4 responsive images with a probability of homogeneity.
@@ -135,27 +140,37 @@ outcomes:
     as its size is outside 126 +/- 12.6, every downstream claim is also run on the response-SD
     likelihood ratio subset (121 neurons), which is inside, and selections (a) and (b) are shown
     for the main numbers.
+  - Assumed, the response SD (the SD of the responses across trials) for the count. Under the
+    spontaneous SD the one count inside the tolerance (136) comes from the per-pair average of
+    prediction quality, which is unstable here (fig2-standard-model); under the response SD the
+    likelihood ratio test (121) and the pooled cross-validated readings (129 to 134) are inside.
 - claim: fig2-standard-model
   outcome: partially_reproduced
   notebook: reproduce_coen_cagli_2015.ipynb
   output: claim:fig2-standard-model
-  measured: 0.474
+  measured: 0.475
   assumed: true
   notes: The per-pair averages the criterion names are unstable, with means from -9.8e25 to 1.3e12
     and medians from -24 to 0.75, as one held-out pair whose responses lie near the training mean
     gives a ratio near 0/0; their one value inside 0.53 +/- 0.07 (0.515, response SD, unit
-    variance, sampling oracle, both images, median -0.059) is an artefact of this. Pooled over
-    held-out pairs (assumed), the main reading gives 0.429 (68% c.i. 0.415 to 0.444, median 0.433,
+    variance, sampling oracle, both images, median -0.064) is an artefact of this. Pooled over
+    held-out pairs (assumed), the main reading gives 0.430 (68% c.i. 0.415 to 0.444, median 0.433,
     range -0.08 to 0.82, 147 neurons), below the tolerance. Inside are only the readings with the
     oracle's sampling error and the large image scored under the spontaneous SD, near the lower
-    bound, 0.474 (fitted variance) and 0.465 (unit variance) over the 147 neurons, 0.475 and 0.462
-    over selection (a) (156) and 0.467 over the 137-neuron selection. Every response-SD selection
-    gives 0.18 to 0.41, the 121-neuron subset 0.22 to 0.35. Refitting 30 neurons from the fixed
-    grid of starts in place of the full fit lowers the standard model's mean by 0.003 to 0.005
-    (at most 0.08 for one neuron), so 0.474 would be about 0.469, still inside. The model explains
-    somewhat less than half of the explainable variance in most readings. Surround distances 0.5
-    and 0.9 give 0.404 and 0.443. By animal (main) 0.554, 0.442 and 0.355. No standard-model
-    cross-validation failed.
+    bound, 0.475 (fitted variance) and 0.465 (unit variance) over the 147 neurons, 0.470 over
+    selection (a) (158; 0.458 with unit variance) and 0.471 over the 136-neuron selection (0.460
+    with unit variance). The sampling oracle is the more natural reading of the Methods' oracle
+    ("error is due exclusively to the fact that the observed mean is estimated from a finite number
+    of trials"). Every response-SD selection gives 0.166 to 0.406, the 121-neuron subset 0.218 to
+    0.347. Refitting 30 neurons from the fixed grid of starts in place of the full fit lowers the
+    standard model's mean by 0.002 to 0.004 (at most 0.078 for one neuron), so 0.475 would be about
+    0.471, still inside. The model explains somewhat less than half of the explainable variance in
+    most readings. Surround distances 0.5 and 0.9 give 0.404 and 0.443. By animal (main) 0.554,
+    0.442 and 0.355. No standard-model cross-validation failed. The full fits are degenerate for
+    most neurons (Model soundness section). Sigma is at its lower bound for 75% and beta for 89%,
+    gamma at a bound for 44%, the exponent n has a median of 0.20, and the fits predict a geometric
+    mean MR of 0.854 where 0.670 is measured. The surround adds 0.031 to prediction quality over
+    the model with gamma = 0 (0.399). The shortfall may be a failure of this implementation.
   deviations:
   - The filters are the files' RF_TUNING parameters (the paper's fitted choice), built with
     pyrtools' SteerablePyramidFreq, the Python port of buildSCFpyramid that the data description
@@ -173,7 +188,7 @@ outcomes:
     counted as failed and left out (0 for this model).
   - Each cross-validation refit starts from the full fit, which saw the held-out pair. Refits from
     a fixed grid of starts on the training pairs alone cost several times more, so they were run
-    on a random sample of 30 neurons, where they lower the mean by 0.003 to 0.005.
+    on a random sample of 30 neurons, where they lower the mean by 0.002 to 0.004.
   - Images are those passing the response criterion that have a probability of homogeneity in the
     files (P_HOMOG is NaN for a third of them, finding 4), so both models use the same images.
   - Assumed, the pooled reading of prediction quality, (sum of L - L_null) / (sum of L_oracle -
@@ -192,7 +207,7 @@ outcomes:
     against 0.690, p = 0.0003. Images one SD above and below the mean drive give 0.634 against
     0.698, p = 0.0016, where the paper finds no difference (p = 0.73). Both split means are outside
     their tolerances under every selection (strong 0.646 to 0.681, weak 0.690 to 0.735), and the
-    one-SD comparison is significant under every selection (p 0.0000 to 0.0123). The 121-neuron
+    one-SD comparison is significant under every selection (p 0.0000 to 0.0043). The 121-neuron
     selection gives 0.678 against 0.731 (median split) and 0.654 against 0.747 (one SD, p < 4e-05).
     Strong drive suppresses slightly more, as the paper says; the difference is 7%, not 17%. Over
     five seeds the median-split p is at most 4e-05 and the one-SD p 0.0010 to 0.0023.
@@ -207,6 +222,7 @@ outcomes:
   outcome: not_reproduced
   notebook: reproduce_coen_cagli_2015.ipynb
   output: claim:fig6a-homogeneous-more-suppressive
+  assumed: true
   measured:
   - 0.684
   - 0.672
@@ -225,33 +241,46 @@ outcomes:
   - The gate is the large image's probability (Methods, Flexible normalization model, "inferred
     homogeneous with a probability greater than 0.5"); the data set's script's rule and the small
     image's probability are variants.
+  - Assumed, that the deposited P_HOMOG, with the large image's probability above 0.5, is the gate
+    the paper used. The description does not say so, and with it 91.5% of the modelled pairs are
+    homogeneous (finding 3); every outcome that rests on the homogeneity of images rests on this
+    (fig6a, fig6b, homogeneity-beats-drive, fig3b, fig5b-flexible-better, fig5b-balanced-tertile,
+    fig7d, fig7e, supp-table1-robustness). Asked of the authors (finding 13).
 - claim: fig6b-per-neuron
   outcome: not_reproduced
   notebook: reproduce_coen_cagli_2015.ipynb
   output: claim:fig6b-per-neuron
+  assumed: true
   measured:
   - 6
   - 0.83
   notes: 6 of 102 testable neurons (of 147) differ at p < 0.05, 5 of them more suppressed by
-    homogeneous images; the script's rule gives 6 (67%), selection (b) 9 (44%), the 121-neuron
-    response-SD selection 4 of 71 (50%). Over five seeds the count is 5 or 6.
+    homogeneous images; the script's rule gives 6 (67%), selection (b) 10 (50%), the 121-neuron
+    response-SD selection 4 of 71 (50%). Over five seeds the count is 5 or 6. Rests on the deposited
+    P_HOMOG as the gate (assumed, see fig6a).
   deviations:
   - Neurons with fewer than 2 images in a class are not tested (45 of 147).
 - claim: homogeneity-beats-drive
   outcome: not_reproduced
   notebook: reproduce_coen_cagli_2015.ipynb
   output: claim:homogeneity-beats-drive
+  assumed: true
   measured:
   - -1.8
   - 8.3
   notes: Homogeneity difference -1.8% against drive difference +8.3% (median split, 120 neurons,
     one-sided p = 0.997); the mean split gives -1.8% and +8.7%; the script's rule +5.3% and +9.3%
-    (p = 0.77); other selections -5.3% to +5.1% against +6.5% to +9.3%, the 121-neuron selection
-    -3.2% against +6.5% (p = 0.997). Over five seeds p is 0.997 to 0.998.
+    (p = 0.77); other selections -5.6% to +5.1% against +6.5% to +8.1%, the 121-neuron selection
+    -3.2% against +6.5% (p = 0.997). Over five seeds p is 0.997 to 0.998. Rests on the deposited
+    P_HOMOG as the gate (assumed, see fig6a).
+  deviations:
+  - Assumed, that the deposited P_HOMOG with the large image's probability above 0.5 is the gate
+    the paper used (see fig6a-homogeneous-more-suppressive).
 - claim: fig3b-drive-within-class
   outcome: not_reproduced
   notebook: reproduce_coen_cagli_2015.ipynb
   output: claim:fig3b-drive-within-class
+  assumed: true
   measured:
   - 0.646
   - 0.697
@@ -263,25 +292,34 @@ outcomes:
     homogeneous class under every split, as in the paper, but by 7%, not 63%. With the split over
     all images, heterogeneous 0.642 against 0.693 (70 neurons, p = 0.065), and the paper's text
     order (strong 0.68, weak 0.58) is matched by no split. The 121-neuron selection gives
-    homogeneous 0.683 against 0.732 (p = 0.0001) and heterogeneous 0.666 against 0.721 (71 neurons,
+    homogeneous 0.683 against 0.732 (p < 0.0001) and heterogeneous 0.666 against 0.721 (71 neurons,
     p = 0.035), all four means outside their tolerances. Over five seeds the homogeneous p is at
-    most 4e-05 and the heterogeneous p 0.54 to 0.55.
+    most 4e-05 and the heterogeneous p 0.54 to 0.55. Rests on the deposited P_HOMOG as the gate
+    (assumed, see fig6a).
+  deviations:
+  - Assumed, that the deposited P_HOMOG with the large image's probability above 0.5 is the gate
+    the paper used (see fig6a-homogeneous-more-suppressive).
 - claim: fig5b-flexible-better
   outcome: not_reproduced
   notebook: reproduce_coen_cagli_2015.ipynb
   output: claim:fig5b-flexible-better
+  assumed: true
   measured:
   - 0.426
   - 0.428
   notes: Main reading, 145 neurons, flexible 0.426 against standard 0.428 (one-sided p = 0.60);
     the flexible model is better in 66 of 145. No reading of prediction quality gives p below 0.05
-    (smallest 0.079) or a flexible mean near 0.69; the pooled readings give improvements of -55% to
-    +9.0%, and under the 121-neuron selection p is 0.17 to 0.90. With the surround at 0.5 diameters,
-    0.418 against 0.403 (p = 0.034); at 0.9, 0.431 against 0.441. Two flexible cross-validations
-    failed (held-out predictions above 10 times the largest response) and are left out. The warm
-    start of the cross-validation favours the flexible model by 0.001 to 0.002 on average (30
-    neurons). With the files' probabilities 91.5% of the modelled neuron-image pairs are
-    homogeneous, so the gate acts on few images. Over five seeds p is 0.591 to 0.599.
+    (smallest 0.079) or a flexible mean near 0.69; the pooled readings give improvements of -52.5%
+    to +9.0%, and under the 121-neuron selection p is 0.17 to 0.90. With the surround at 0.5
+    diameters, 0.418 against 0.403 (p = 0.036); at 0.9, 0.431 against 0.441. Two flexible
+    cross-validations failed (held-out predictions above 10 times the largest response) and are
+    left out. The warm start of the cross-validation raises the standard model by 0.002 to 0.004
+    and the flexible model by 0.001 to 0.002 on average (30 neurons), so it favours the standard
+    model by about 0.001 to 0.002. With the files' probabilities 91.5% of the modelled neuron-image
+    pairs are homogeneous, so the gate acts on few images (assumed to be the paper's gate, see
+    fig6a). The standard model's fits are degenerate for most neurons and the surround adds 0.031
+    to prediction quality (fig2-standard-model), which leaves the gate little to act on. Over five
+    seeds p is 0.594 to 0.602.
   deviations:
   - As fig2-standard-model; the gate is 1 when the image's own P_HOMOG exceeds 0.5 (small images
     use the small image's probability, where E_s is near zero anyway).
@@ -289,6 +327,7 @@ outcomes:
   outcome: not_reproduced
   notebook: reproduce_coen_cagli_2015.ipynb
   output: claim:fig5b-balanced-tertile
+  assumed: true
   measured:
   - -4.6
   - 8.0
@@ -297,12 +336,17 @@ outcomes:
   notes: The shares of homogeneous images run from 0.54 to 1.00, so the low tertile is not mostly
     heterogeneous. Improvements, lowest to highest share, -4.6% (p = 0.90), -3.4% (p = 0.99) and
     +8.0% (p < 0.0001); the middle tertile has standard 0.468 and flexible 0.452. Selection (b)
-    gives -5.9%, -3.5% and +7.4%; the 121-neuron selection -0.2%, -1.5% and +11.8% (p = 0.46, 0.63,
-    0.019). The per-pair readings are unstable (means near -1e26).
+    gives -5.6%, -3.1% and +7.1%; the 121-neuron selection -0.2%, -1.4% and +11.8% (p = 0.46, 0.62,
+    0.019). The per-pair readings are unstable (means near -1e26). Rests on the deposited P_HOMOG as
+    the gate (assumed, see fig6a).
+  deviations:
+  - Assumed, that the deposited P_HOMOG with the large image's probability above 0.5 is the gate
+    the paper used (see fig6a-homogeneous-more-suppressive).
 - claim: fig7d-same-image-across-neurons
   outcome: partially_reproduced
   notebook: reproduce_coen_cagli_2015.ipynb
   output: claim:fig7d-same-image-across-neurons
+  assumed: true
   measured:
   - 1.356
   - 1.445
@@ -312,20 +356,29 @@ outcomes:
     drives, 119 images, 1.330 against 1.447 (p = 0.0068), both means inside their tolerances and in
     the paper's direction, with the count below 125.1 and p above 0.0001. With the best-phase
     grating p < 0.0001 (45 and 114 images) but the means are 1.91 to 1.94 against 2.49; the size-set
-    gratings give NMR 0.665 to 0.779 with p from 0.014 to 0.90. Selection (b) gives 1.346 against
-    1.491 (120 images, p = 0.0003); the 121-neuron selection 1.333 against 1.405 (106 images, p =
-    0.053). The direction holds under most readings and the means match under one, so the effect is
-    present but weaker. Over five seeds the reading (a) p is 0.065 to 0.068.
+    gratings give NMR 0.676 to 0.779 with p from 0.019 to 0.90. Selection (b) gives 1.326 against
+    1.416 (119 images, p = 0.016); the 121-neuron selection 1.333 against 1.405 (106 images, p =
+    0.054). The direction holds under most readings and the means match under one, so the effect is
+    present but weaker. Over five seeds the reading (a) p is 0.065 to 0.068. Rests on the deposited
+    P_HOMOG as the gate (assumed, see fig6a).
+  deviations:
+  - Assumed, that the deposited P_HOMOG with the large image's probability above 0.5 is the gate
+    the paper used (see fig6a-homogeneous-more-suppressive).
 - claim: fig7e-per-image
   outcome: not_reproduced
   notebook: reproduce_coen_cagli_2015.ipynb
   output: claim:fig7e-per-image
+  assumed: true
   measured:
   - 9
   - 0.44
   notes: Reading (a) 9 of 52 images significant, 44% more suppressive when homogeneous; reading (b)
-    12 of 111 testable, 50%; selection (b) 9 of 48, 44%; the script's rule 1 of 26; the 121-neuron
-    selection 3 of 24 (33%) and 9 of 92 (67%). Over five seeds the reading (a) count is 9.
+    12 of 111 testable, 50%; selection (b) 8 of 37, 62%; the script's rule 1 of 26; the 121-neuron
+    selection 3 of 24 (33%) and 9 of 92 (67%). Over five seeds the reading (a) count is 9. Rests on
+    the deposited P_HOMOG as the gate (assumed, see fig6a).
+  deviations:
+  - Assumed, that the deposited P_HOMOG with the large image's probability above 0.5 is the gate
+    the paper used (see fig6a-homogeneous-more-suppressive).
 - claim: fig7c-example-image
   outcome: blocked
   blocked_by: other
@@ -338,14 +391,16 @@ outcomes:
   outcome: not_reproduced
   notebook: reproduce_coen_cagli_2015.ipynb
   output: claim:supp-table1-robustness
-  notes: Full population (271 modelled neurons) PQ flexible 0.379 against standard 0.383 (p = 0.82),
+  assumed: true
+  notes: Full population (271 modelled neurons) PQ flexible 0.379 against standard 0.383 (p = 0.80),
     MR homogeneous 0.707 against heterogeneous 0.658 (p = 0.9998), NMR 1.373 against 1.445 (p =
-    0.023, 50 images). Least phase-sensitive half (74) 0.414 against 0.408 (p = 0.26), MR 0.701
+    0.023, 50 images). Least phase-sensitive half (74) 0.414 against 0.408 (p = 0.27), MR 0.701
     against 0.705 (p = 0.43), NMR 1.438 against 1.429 (p = 0.55). Most phase-sensitive half (73)
     0.439 against 0.449 (p = 0.85), MR 0.668 against 0.640 (p = 0.83), NMR 1.331 against 1.495 (p =
-    0.006). Under the response SD (229 neurons, halves of the 121-neuron subset) p is 0.54, 0.99 and
+    0.006). Under the response SD (229 neurons, halves of the 121-neuron subset) p is 0.53, 0.99 and
     0.089 for the full population and 0.30, 0.69, 0.82 and 0.35, 0.87, 0.029 for the halves. No
-    testable row has all three comparisons significant.
+    testable row has all three comparisons significant. Rests on the deposited P_HOMOG as the gate
+    (assumed, see fig6a).
   deviations:
   - The single-unit row needs the waveform SNR, which the files do not hold, and is not tested; the
     grating-filter row is supp-fig7-grating-filters (blocked).
@@ -365,10 +420,12 @@ outcomes:
   output: claim:supp-fig1-center-model
   measured: 0.397
   notes: Centre model mean 0.397 (68% c.i. 0.379 to 0.414), median 0.423, 147 neurons; with the
-    sampling oracle 0.437, both images scored 0.229, selection (b) 0.384, the 121-neuron selection
+    sampling oracle 0.437, both images scored 0.229, selection (b) 0.382, the 121-neuron selection
     0.309 (standard 0.334); all outside 0.13 +/- 0.08. The centre model scores nearly as well as the
-    standard model, so the surround term adds little here. The flexible model does not beat the
-    standard for the main surround (p = 0.60) or variants 1 to 4 (p = 0.069, 0.74, 0.20, 0.98).
+    standard model (0.397 against 0.430 over the 147 neurons; the model with gamma = 0 scores 0.399),
+    so the surround term adds little here; the standard model's fits are degenerate for most neurons
+    (fig2-standard-model). The flexible model does not beat the standard for the main surround (p =
+    0.60) or variants 1 to 4 (p = 0.078, 0.86, 0.20, 0.98).
     Over five seeds these p-values move by less than 0.01.
   deviations:
   - Surround variants 5 to 7 (location gains, Lp norm, free exponents) were not run.
@@ -384,7 +441,7 @@ outcomes:
     121-neuron selection, so the test finds no improvement. The random-gate mean is 0.348 (68% c.i.
     0.312 to 0.385) with shuffled gates under the claim's seed, 0.345 to 0.388 over the other seeds
     and 0.381 to 0.398 with Bernoulli gates, against the paper's 0.5; random gates do worse than the
-    standard model (0.428), not equally. The test is uninformative here, as the real gate does not
+    standard model (0.426 to 0.430), not equally. The test is uninformative here, as the real gate does not
     beat the standard model either (fig5b-flexible-better).
 - claim: supp-fig2a-probabilities-bimodal
   outcome: partially_reproduced
@@ -437,6 +494,7 @@ outcomes:
     grid), 72.3% from 0.1 to 100, 89.4% from 1 to 10,000, and 98.5% of a linear grid from 1 to 1000.
     The criterion's 0.9 is met only on the linear grid, and on the widest log grid with r = 1.67
     (0.906), so the agreement holds in part, depending on a range the text does not give. The
+    linear grid's 0.985 says little, as 80.5% of its points are homogeneous under Eq. S8. The
     probability maps themselves correlate at 0.72 to 0.80. The implementation matches Eq. S8's own
     small-P limit to four decimals and its large-P expansion to 0.3 in log M; the supplement's
     printed limits (Eq. S11 and S12) have other constants (finding 15).
@@ -491,7 +549,9 @@ findings:
     (it names only non-centred neurons and gratings). The pattern follows the small-image response
     (per-neuron AUC 0.988) but is not the Methods' response criterion under the claims file's two
     SD readings (agreement 58% and 49%); a criterion of 1 SEM of the response agrees for 85%. Models
-    and homogeneity analyses can use only the images with a value.
+    and homogeneity analyses can use only the images with a value. The AUC and the agreements are
+    printed by the image-set cell after the neuron selection (the sanity cell headed "Image-set
+    readings"), the count of NaN pairs by the cell tagged here.
   notebook: reproduce_coen_cagli_2015.ipynb
   output: finding-phomog-nan
 - kind: metadata_error
@@ -529,14 +589,14 @@ findings:
   statement: Question for the authors. How was prediction quality averaged over held-out pairs,
     as a mean of per-pair ratios or as a ratio of summed log-likelihoods, and how was the oracle's
     log-likelihood computed? Per-pair ratios are unstable here (means from -1e26 to 1e12), while
-    pooled ratios give 0.29 to 0.47 for the standard model; the outcome of fig2-standard-model
+    pooled ratios give 0.29 to 0.48 for the standard model; the outcome of fig2-standard-model
     rests on this choice.
 - kind: methods_unavailable
   statement: Question for the authors. Which test selected the 126 neurons with surround modulation
     (cross-validated prediction quality, fitted likelihood, or a likelihood ratio test), and which
     response criterion selected the 207 neurons and 38,591 cases (the SD of the spontaneous rate or
     of the response, its standard error, a pooled or per-image spontaneous rate)? The readings give
-    87 to 199 and 247 to 391 neurons here, and the per-image spontaneous rate with its SD gives
+    89 to 202 and 247 to 391 neurons here, and the per-image spontaneous rate with its SD gives
     38,587 cases over 382 neurons.
 - kind: methods_unavailable
   statement: Question for the authors. Which grating responses give MR_grating (the 1 deg grating of
@@ -617,7 +677,8 @@ verifications:
       letter. The starting pool is 271 or 229 modelled neurons, not 207, and the spont-SD LRT subset
       the notebook then uses has 147.
     response: No change of outcome; the notes and the conclusion now say it holds by the criterion's
-      letter on another base. On this runner the response-SD test gives 121 (122 in round 1).
+      letter on another base. In the final run the response-SD test gives 121 (122 in round 1, on a
+      CPU of another kind; see round 2).
   - claim: fig2-standard-model
     agrees: false
     outcome: partially_reproduced
@@ -630,11 +691,11 @@ verifications:
       inside tolerance.
     response: Changed to partially_reproduced, measured 0.474. The per-pair hit is no longer counted;
       the outcome rests on the pooled reading (assumed), under which only the sampling-oracle
-      readings of the spontaneous-SD selections are inside (0.462 to 0.475) and every response-SD
-      selection is below (0.18 to 0.41). Added a cell that refits the standard and flexible models
-      of 30 randomly drawn neurons from a fixed grid of starts on the training pairs alone; the mean
-      drops by 0.003 to 0.005 (standard) and 0.001 to 0.002 (flexible), so 0.474 would be about
-      0.469. The full run keeps the warm start, as the grid costs several times more. The
+      readings of the spontaneous-SD selections are inside (0.470 to 0.475 in the final run) and
+      every response-SD selection is below (0.166 to 0.406). Added a cell that refits the standard
+      and flexible models of 30 randomly drawn neurons from a fixed grid of starts on the training
+      pairs alone; in the final run the mean drops by 0.002 to 0.004 (standard) and 0.001 to 0.002
+      (flexible), so 0.475 would be about 0.471. Measured is 0.475 in the final run. The full run keeps the warm start, as the grid costs several times more. The
       per-pair reading is asked of a reader in questions/coen-cagli-2015.yaml.
   - claim: fig3a-surround-drive
     agrees: true
@@ -649,14 +710,16 @@ verifications:
     reason: No reading gives both means in tolerance with p < 0.0001. The main reading has homogeneous
       0.684 vs heterogeneous 0.672, p = 0.74, and the all-neuron reading has p = 0.9999 (cell 45).
       (Problem 8) Reading (b), resampling to natural-image proportions, was skipped, as the criterion
-      allows; it would barely change the result.
-    response: No change.
+      allows; it would barely change the result. (Problem 5) 91.5% of modelled pairs have large-image P > 0.5, and no neuron has a majority of heterogeneous images. Every gate-dependent claim fails partly because the gate is almost always 1. Whether that comes from the data or from the image selection (problem 1) is unresolved.
+    response: No change of outcome. For problem 5, added the share over all 62,635 non-NaN pairs of
+      the 346 tuned neurons (88.7% homogeneous, 86.8% to 91.1% by animal, 2 neurons under one half),
+      so the share comes from the files, not the selection; recorded in finding 3.
   - claim: fig6b-per-neuron
     agrees: true
     outcome: not_reproduced
     reason: 4 to 10 neurons are significant against 40 +/- 4, and 0.50 to 0.83 of these favour
       homogeneous images (cell 47).
-    response: No change; on this runner selection (b) gives 9.
+    response: No change; in the final run selection (b) gives 10.
   - claim: homogeneity-beats-drive
     agrees: true
     outcome: not_reproduced
@@ -673,8 +736,10 @@ verifications:
     agrees: true
     outcome: not_reproduced
     reason: The flexible model is never better at p < 0.0001. Main reading 0.426 vs 0.428, p = 0.60.
-      Best case distance 0.5, p = 0.034 (cell 41).
-    response: No change. The warm-start check shows it favours the flexible model by 0.001 to 0.002.
+      Best case distance 0.5, p = 0.034 (cell 41). (Problem 5) 91.5% of modelled pairs have large-image P > 0.5, and no neuron has a majority of heterogeneous images. Every gate-dependent claim fails partly because the gate is almost always 1. Whether that comes from the data or from the image selection (problem 1) is unresolved.
+    response: No change. The warm-start check (final run) raises the standard model by 0.002 to
+      0.004 and the flexible model by 0.001 to 0.002, so it favours the standard model slightly. For
+      problem 5, see fig6a-homogeneous-more-suppressive.
   - claim: fig5b-balanced-tertile
     agrees: true
     outcome: not_reproduced
@@ -687,13 +752,15 @@ verifications:
     outcome: partially_reproduced
     reason: Direction holds. One reading (spont, c, grating a-mean, base b) gives NMR 1.330 vs 1.447,
       both in tolerance, but has 119 images (needs at least 125) and p = 0.0068, not < 0.0001 (cell
-      55).
-    response: No change of outcome. Added the 121-neuron subset (1.333 against 1.405, p = 0.053).
+      55). 
+      (Problem 4) fig3b, fig5b-balanced-tertile, fig7d/e, supp-fig1/2a/3 and supp-table1 were run only on the 147.
+    response: No change of outcome. Added the 121-neuron subset (1.333 against 1.405, p = 0.054 in
+      the final run).
   - claim: fig7e-per-image
     agrees: true
     outcome: not_reproduced
     reason: 9 to 12 images are significant against 30 +/- 3; 0.44 to 0.56 of them favour homogeneous
-      against 0.83 (cell 57).
+      against 0.83 (cell 57). (Problem 4) fig3b, fig5b-balanced-tertile, fig7d/e, supp-fig1/2a/3 and supp-table1 were run only on the 147.
     response: No change. Added the 121-neuron subset.
   - claim: fig7c-example-image
     agrees: true
@@ -706,8 +773,9 @@ verifications:
     outcome: not_reproduced
     reason: The full-population row fails, PQ p = 0.79, MR p = 0.9998 in the wrong direction. Both
       phase-sensitivity halves fail PQ and MR (cell 61). The single-unit row is untestable because
-      the files hold no waveforms or SNR.
-    response: No change. Added the response-SD rows; on this runner the full-population PQ p is 0.82.
+      the files hold no waveforms or SNR. (Problem 4) fig3b, fig5b-balanced-tertile, fig7d/e, supp-fig1/2a/3 and supp-table1 were run only on the 147.
+    response: No change. Added the response-SD rows; in the final run the full-population PQ p is
+      0.80.
   - claim: supp-fig7-grating-filters
     agrees: true
     outcome: blocked
@@ -720,7 +788,7 @@ verifications:
     outcome: not_reproduced
     reason: The centre model scores 0.397 against 0.13 +/- 0.08, nearly the standard model's 0.428.
       The flexible model wins no surround variant (p from 0.076 to 0.98) (cell 63). The centre model
-      scoring about the same as the standard model suggests the surround term contributes little.
+      scoring about the same as the standard model suggests the surround term contributes little. (Problem 4) fig3b, fig5b-balanced-tertile, fig7d/e, supp-fig1/2a/3 and supp-table1 were run only on the 147.
     response: No change. The notes now say the surround adds little here; added the 121-neuron subset
       (centre 0.309, standard 0.334).
   - claim: supp-fig3-random-gating
@@ -728,14 +796,14 @@ verifications:
     outcome: reproduced
     reason: The random gate is never better than standard (p = 1.0, means 0.35 to 0.40, cell 65),
       which meets the absence criterion. It is uninformative, because the real gate isn't better
-      either.
+      either. (Problem 4) fig3b, fig5b-balanced-tertile, fig7d/e, supp-fig1/2a/3 and supp-table1 were run only on the 147.
     response: No change of outcome; the notes and the conclusion now say the test is uninformative.
   - claim: supp-fig2a-probabilities-bimodal
     agrees: true
     outcome: reproduced
     reason: 87.5% of probabilities are within 0.1 of 0 or 1; the probability gate is not better than
       the binary gate (p = 0.25, cell 67). Most of the mass is near 1 (11,826 of 14,250 above 0.9),
-      not split between 0 and 1.
+      not split between 0 and 1. (Problem 4) fig3b, fig5b-balanced-tertile, fig7d/e, supp-fig1/2a/3 and supp-table1 were run only on the 147.
     response: Changed to partially_reproduced. Run on the 121-neuron subset that problem 4 asked for,
       the probabilities are as bimodal (87.8%) but the probability gate beats the binary gate (0.360
       against 0.343, p = 0.0002), so the second part of the criterion holds for one subset and fails
@@ -768,3 +836,239 @@ verifications:
       and at 1.7 the 0.5 contours agree on 72% to 99% of the plane depending on the grid of energies,
       above the criterion's 0.9 only on a linear grid. Outcome partially_reproduced, resting on the
       grid (assumed). The supplement's printed limits of Eq. S8 do not follow from it (finding 15).
+- date: '2026-12-14'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 2. The full executed notebook of the first revision (run in 1562 s) with its conclusions
+    and summary, the helper module, the claims file and this record. Its report is transcripts/coen-cagli-2015/verifier-2-report.md.
+    No finding in the record is rated critical, so no finding was reviewed; it noted that finding 1 comes
+    closest and that major is defensible.
+  results:
+  - claim: fig1-mean-mr
+    agrees: true
+    outcome: reproduced
+    reason: Agrees. The assumption that the spontaneous rate is pooled over all blanks is stated and reasonable,
+      since Figure 1a shows one spontaneous line per neuron. With the per-image rate the best value is
+      0.689, just outside (cell 20). All fig1 conclusions are supported by the outputs.
+    response: No change; the fig1 outputs do not depend on the model fits and are the same in the final
+      run.
+  - claim: fig1b-grating-correlation
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agrees. All fig1 conclusions are supported by the outputs.
+    response: No change.
+  - claim: fig1c-nmr
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agrees. All fig1 conclusions are supported by the outputs.
+    response: No change.
+  - claim: fig1c-significant-weaker
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agrees. All fig1 conclusions are supported by the outputs, including the seed ranges in cell
+      94.
+    response: No change.
+  - claim: sel-126-modulated
+    agrees: true
+    outcome: reproduced
+    reason: Agrees, but the outcome should be marked assumed. Under the spontaneous SD, the only in-tolerance
+      count (137, cell 40) comes from a per-pair reading that the record itself calls unstable. The clean
+      hit is the response-SD likelihood ratio test, 122 (cell 40). The text gives a fitted error of 199,
+      cross-validation 107 to 175, 121, 172 and 87 to 160, and 130 to 138, where cell 40 prints 205, 107
+      to 179, 122, 169 and 90 to 153, and 132 and 135 (138 is the centre-model variant); the record's
+      "122 is now 121, 205 is 199" is contradicted by cell 40. The numbers appear to have been written
+      from a different run than the notebook given.
+    response: 'Marked assumed, resting on the response SD, with a deviation that says why; measured is
+      now 121. The mismatch came from the CPU: the text had been written from a run on a runner with AVX2
+      only (121, 199), and the executed copy handed over came from a runner with AVX-512 (122, 205), with
+      the same code. The model fits amplify differences in the last bits of floating-point arithmetic.
+      The first cell now fixes numpy''s SIMD paths to the baseline and OpenBLAS''s kernels to one type,
+      so that runners of either kind should compute the same numbers; this could be checked on one kind
+      of runner only, where two runs gave identical outputs. Every number in the text and the record is
+      from that run: 147, 202 and 106 to 176 (spontaneous SD); 121, 174 and 89 to 152 (response SD); inside
+      the tolerance 121, 129 to 134, 138 and 136. The README gives the run time of this runner (about
+      50 minutes).'
+  - claim: fig2-standard-model
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Agrees. The pooled assumption is reasonable, because the per-pair means reach -9.8e25 (cell
+      45). The Methods'' oracle ("error is due exclusively to the fact that the observed mean is estimated
+      from a finite number of trials") reads most naturally as the sampling-error oracle, reading (d),
+      which gives 0.474 (cell 45), so the main reading''s 0.429 understates the case for this claim. Partially
+      reproduced is still right: the 147-neuron subset is outside 126 +/- 12.6, and the in-tolerance 122-neuron
+      subset gives 0.22 to 0.35. The text''s per-pair hit (0.515, median -0.059), selection (a) (0.475
+      and 0.462 over 156), the 137 selection (0.467), the response-SD range (0.18 to 0.41) and the warm
+      start (0.004 to 0.005, at most 0.08, so about 0.469) do not match cells 45 and 46 (0.512, median
+      -0.049; 154 neurons, 0.457 and 0.456; 0.472 and 0.459; 0.170 to 0.399; +0.0007 to +0.0011, at most
+      0.016, so about 0.473). Model soundness is still not checked: the centre model scores 0.397 against
+      the standard model''s 0.428 (cell 82), so the surround adds little, and the fitted gamma is never
+      printed; this bears on fig2, fig5b and supp-fig1.'
+    response: Outcome kept; measured is 0.475. The conclusion now says that the sampling oracle is the
+      more natural reading and that the main reading's 0.430 understates the case. All numbers are from
+      the final run (0.430; 0.475 and 0.465; 0.470 over selection a of 158; 0.471 over 136; response SD
+      0.166 to 0.406, the 121-neuron subset 0.218 to 0.347; the warm start raises the standard model by
+      0.002 to 0.004, at most 0.078, so about 0.471). Added a Model soundness section with the fitted
+      parameters' quartiles and shares at a bound, the surround's share of the denominator, the fit error
+      the surround removes and the MR the full fits predict. Most fits are degenerate (sigma at its lower
+      bound for 75% of neurons, beta for 89%, gamma at a bound for 44%, n median 0.20), they predict a
+      mean MR of 0.854 where 0.670 is measured, and the surround adds 0.031 to prediction quality over
+      gamma = 0. The conclusions of fig2, fig5b and supp-fig1 now say that their failures may be failures
+      of this implementation. No outcome changes, as the claims are not met by this implementation, and
+      the paper gives no fitted parameters to compare with.
+  - claim: fig3a-surround-drive
+    agrees: true
+    outcome: not_reproduced
+    reason: Agrees. The text's one-SD p "from 0.0000 to 0.0123" does not match cell 52 (up to 0.0149),
+      and the record's strong 0.646 to 0.681 and weak 0.690 to 0.735 do not match the printed 0.646 to
+      0.686 and 0.689 to 0.740.
+    response: The text was written from another run than the notebook handed over (see sel-126-modulated);
+      every number in the conclusion and the notes is now from the final run, whose outputs were the same
+      in two runs. The one-SD p runs from 0.0000 to 0.0043, strong 0.646 to 0.681 and weak 0.690 to 0.735.
+  - claim: fig6a-homogeneous-more-suppressive
+    agrees: true
+    outcome: not_reproduced
+    reason: Agrees. Every homogeneity outcome rests on the deposited P_HOMOG with the large image's probability
+      above 0.5 being the paper's gate; the deviations state the assumption, but these outcomes are not
+      marked assumed, and should be. Whether P_HOMOG is the paper's gate is open, passed to the authors,
+      and decides every homogeneity outcome. The text's 0.720 against 0.697 does not match cell 55 (0.719).
+    response: Marked assumed, with a deviation that names the outcomes resting on it (fig6a, fig6b, homogeneity-beats-drive,
+      fig3b, fig5b-flexible-better, fig5b-balanced-tertile, fig7d, fig7e, supp-table1-robustness), each
+      now marked assumed. The question stays with the authors (finding 13). The final run prints 0.720
+      against 0.697.
+  - claim: fig6b-per-neuron
+    agrees: true
+    outcome: not_reproduced
+    reason: Agrees; should be marked assumed (the gate). The text's "4 to 9 neurons" and the record's
+      "selection (b) 9 (44%)" do not match cell 58, where selection (b) gives 10 (50%).
+    response: Marked assumed. The text was written from another run than the notebook handed over (see
+      sel-126-modulated); every number in the conclusion and the notes is now from the final run, whose
+      outputs were the same in two runs. Selection (b) gives 10 (50%), the range is 4 to 10.
+  - claim: homogeneity-beats-drive
+    agrees: true
+    outcome: not_reproduced
+    reason: Agrees; should be marked assumed (the gate). The text's "at most +5.3% against +9.3%, the
+      script's rule" does not match cell 61, +5.6% against +8.2% (selection b, the script's rule).
+    response: Marked assumed. The text was written from another run than the notebook handed over (see
+      sel-126-modulated); every number in the conclusion and the notes is now from the final run, whose
+      outputs were the same in two runs. There the largest homogeneity difference is +5.3% against +9.3%
+      (selection c, the script's rule), and selection (b) gives +5.1% against +8.1%.
+  - claim: fig3b-drive-within-class
+    agrees: true
+    outcome: not_reproduced
+    reason: Agrees; should be marked assumed (the gate). The text's "0.683 against 0.732 (p = 0.0001)"
+      does not match cell 64, 0.682 against 0.731, p = 0.0000.
+    response: Marked assumed. The text was written from another run than the notebook handed over (see
+      sel-126-modulated); every number in the conclusion and the notes is now from the final run, whose
+      outputs were the same in two runs. The 121-neuron selection gives 0.683 against 0.732, p < 0.0001.
+  - claim: fig5b-flexible-better
+    agrees: true
+    outcome: not_reproduced
+    reason: Agrees; should be marked assumed (the gate). The text's "-55% to +9.0%" does not match cell
+      49, -54.1% to +9.2%. Model soundness (the centre model close to the standard model, the fitted gamma
+      never printed) bears on it.
+    response: Marked assumed. The text was written from another run than the notebook handed over (see
+      sel-126-modulated); every number in the conclusion and the notes is now from the final run, whose
+      outputs were the same in two runs. The pooled readings give -52.5% to +9.0% under the 121-neuron
+      selection. The model soundness section is in reply to the second point (see fig2-standard-model).
+  - claim: fig5b-balanced-tertile
+    agrees: true
+    outcome: not_reproduced
+    reason: Agrees; should be marked assumed (the gate). The text's -4.6% and, under the response-SD selection,
+      -0.2%, -1.5% and +11.8% (p = 0.46, 0.63 and 0.019) do not match cell 67 (-4.5%; +0.2%, -1.2% and
+      +11.8%, p = 0.454, 0.602 and 0.019); the record's selection (b) -5.9%, -3.5% and +7.4% do not match
+      the printed -6.4%, -3.0% and +7.0%.
+    response: Marked assumed. The text was written from another run than the notebook handed over (see
+      sel-126-modulated); every number in the conclusion and the notes is now from the final run, whose
+      outputs were the same in two runs. -4.6%; under the 121-neuron selection -0.2%, -1.4% and +11.8%
+      (p = 0.46, 0.62 and 0.019); selection (b) -5.6%, -3.1% and +7.1%.
+  - claim: fig7d-same-image-across-neurons
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agrees; should be marked assumed (the gate). The text's "1.333 against 1.405 (p = 0.053)"
+      and "1.367 against 1.385" do not match cell 70 (1.332 against 1.405, p = 0.0471; 1.364); the record's
+      selection (b) "1.346 against 1.491 (120 images, p = 0.0003)" and size-set gratings "0.665 to 0.779,
+      p 0.014 to 0.90" do not match the printed 1.340 against 1.474, p = 0.0011, and 0.673 to 0.779, p
+      0.025 to 0.90.
+    response: Marked assumed. The text was written from another run than the notebook handed over (see
+      sel-126-modulated); every number in the conclusion and the notes is now from the final run, whose
+      outputs were the same in two runs. The 121-neuron selection gives 1.333 against 1.405 (p = 0.054)
+      and 1.367 against 1.385; selection (b) 1.326 against 1.416 (119 images, p = 0.016); the size-set
+      gratings 0.676 to 0.779, p 0.019 to 0.90.
+  - claim: fig7e-per-image
+    agrees: true
+    outcome: not_reproduced
+    reason: Agrees; should be marked assumed (the gate). The record's selection (b) "9 of 48, 44%" does
+      not match cell 73, 9 of 38, 56%.
+    response: Marked assumed. The text was written from another run than the notebook handed over (see
+      sel-126-modulated); every number in the conclusion and the notes is now from the final run, whose
+      outputs were the same in two runs. Selection (b) gives 8 of 37, 62%.
+  - claim: fig7c-example-image
+    agrees: true
+    outcome: blocked
+    reason: 'Agrees: blocked (other).'
+    response: No change.
+  - claim: supp-table1-robustness
+    agrees: true
+    outcome: not_reproduced
+    reason: Agrees; should be marked assumed (the gate). The text's "0.379 against 0.383, p = 0.82" does
+      not match cell 79 (standard 0.382, p = 0.7897), nor its response-SD p (full population 0.54 against
+      0.49; halves 0.30, 0.69, 0.82 and 0.35, 0.87, 0.029 against 0.28, 0.70, 0.89 and 0.35, 0.87, 0.084).
+    response: Marked assumed. The text was written from another run than the notebook handed over (see
+      sel-126-modulated); every number in the conclusion and the notes is now from the final run, whose
+      outputs were the same in two runs. The full population gives 0.379 against 0.383, p = 0.80; under
+      the response SD p is 0.53, 0.99 and 0.089, and 0.30, 0.69, 0.82 and 0.35, 0.87, 0.029 for the halves.
+  - claim: supp-fig7-grating-filters
+    agrees: true
+    outcome: blocked
+    reason: 'Agrees: blocked (data missing).'
+    response: No change.
+  - claim: supp-fig1-center-model
+    agrees: true
+    outcome: not_reproduced
+    reason: Agrees. The text's variant 1 p = 0.069, the centre model's 0.309 under the response-SD selection
+      and the record's selection (b) 0.384 do not match cell 82 (0.0759, 0.310, 0.383). Model soundness
+      bears on this claim.
+    response: The text was written from another run than the notebook handed over (see sel-126-modulated);
+      every number in the conclusion and the notes is now from the final run, whose outputs were the same
+      in two runs. Variant 1 p = 0.078, the response-SD selection 0.309, selection (b) 0.382. The Model
+      soundness section shows the model with gamma = 0 at 0.399 against the centre model's 0.397 and the
+      standard model's 0.430 (see fig2-standard-model).
+  - claim: supp-fig3-random-gating
+    agrees: true
+    outcome: reproduced
+    reason: Agrees. The text's "0.345 to 0.398" does not match cell 85 (0.346 to 0.398).
+    response: The text was written from another run than the notebook handed over (see sel-126-modulated);
+      every number in the conclusion and the notes is now from the final run, whose outputs were the same
+      in two runs. The random-gate means run from 0.345 to 0.398.
+  - claim: supp-fig2a-probabilities-bimodal
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agrees. The outcome depends on which subset is used; this is stated, and partially reproduced
+      is fair (cell 88). The text's "0.360 against 0.343, p = 0.0002" does not match cell 88 (0.344, p
+      = 0.0006).
+    response: The text was written from another run than the notebook handed over (see sel-126-modulated);
+      every number in the conclusion and the notes is now from the final run, whose outputs were the same
+      in two runs. It prints 0.360 against 0.343, p = 0.0002.
+  - claim: supp-fig2c-continuous-gating
+    agrees: true
+    outcome: blocked
+    reason: 'Agrees: blocked (data missing).'
+    response: No change.
+  - claim: supp-fig5-noise-and-scrambling
+    agrees: true
+    outcome: blocked
+    reason: 'Agrees: blocked (data missing).'
+    response: No change.
+  - claim: supp-fig6-phase-insensitive
+    agrees: true
+    outcome: reproduced
+    reason: Agrees.
+    response: No change.
+  - claim: supp-modeling-heuristic
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agrees. The range of the energy grid is assumed, and stated. The linear grid's 0.985 adds
+      little, because 80.5% of its points are homogeneous (cell 91). The main log grid's 0.855 is the
+      fair measure, so partially reproduced is right.
+    response: No change of outcome; the measured value is already the log grid's 0.855. The notes now
+      say why the linear grid's 0.985 says little.
