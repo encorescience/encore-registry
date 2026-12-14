@@ -1,0 +1,480 @@
+schema_version: 3
+id: gonzalez-2026-01
+datasets:
+- archive: dandi
+  id: 001695
+  version: 0.260319.2023
+  doi: 10.48324/dandi.001695/0.260319.2023
+  relation: primary
+paper: doi:10.1038/s41586-026-10481-z
+date: '2026-12-14'
+entry: gonzalez-2026
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-5
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/49253031914
+outcomes:
+- claim: methods-cell-counts
+  outcome: reproduced
+  notebook: maze_subspaces.ipynb
+  output: claim:methods-cell-counts
+  measured:
+  - 1171
+  - 676
+  - 708
+  - 275
+  - 74
+  - 119
+  - 191
+  - 42
+  - 41
+  - 56
+  notes: Under reading (b) (RSC units not labelled narrow interneuron) every count is within tolerance; novel-maze
+    1171 CA1, 676 CA3, 708 RSC; two-maze 275 CA1, 74 CA3, 119 RSC; SiNAPS 191 CA1, 42 CA2, 41 CA3, 56 DG. Under
+    reading (a) the RSC counts are 207 and 24. The paper's per-session spreads are standard errors (CA1 SD 42.6
+    over 12 sessions, 42.6/sqrt(12) = 12.3). Cells dropped for zero variance in the maze epoch are 0 to 9 per session
+    and are not removed from the counts.
+  deviations:
+  - The two-maze sessions are taken to be the three maze sessions with one gap in the position samples (the files
+    label all 15 maze sessions novel-maze sessions); the exact two-maze cell counts support this.
+- claim: fig1e-weight-overlap
+  outcome: reproduced
+  notebook: maze_subspaces.ipynb
+  output: claim:fig1e-weight-overlap
+  measured: 0.405
+  notes: Pooled Pearson r of weight magnitudes, all six pairs positive with p < 0.05; Neuropixels CA1 0.405 (952
+    cells, 10 sessions, p 6.4e-39), CA3 0.389 (596, 9, p 6.5e-23), RSC 0.602 (136, 9, p 8.9e-15); SiNAPS CA1 0.517,
+    0.447, 0.742 (p 4.1e-12, 4.5e-09, 1.3e-34). Three of six reach the paper's P < 1e-20. Per session, positive
+    and significant in 10/10 (CA1), 7/9 (CA3), 5/9 (RSC). The code's magnitude rule and the first-dimension variant
+    give positive significant r for all pairs. Per mouse, CA1 r 0.214 to 0.447. The significance test was repeated
+    under the five seeds on one session only (M01 20240312), where the number of significant dimensions changes
+    between 0 and 1 by seed; the outcomes were not recomputed under the other seeds.
+  deviations:
+  - RSC holds the units labelled Pyramidal Cell (207 in the novel-maze sessions, 3 to 34 per session), the claims
+    file's main rule; the paper's counts match the code's rule (every unit not labelled narrow interneuron, 708),
+    so the paper's RSC population is larger and includes units the files label Wide Interneuron.
+  - Sessions whose subspace has no significant dimension are left out (2 of 12 for CA1); the first-dimension variant
+    includes them.
+  - SiNAPS has no position or speed in the files, so the whole recording is used; the SiNAPS cortex units are not
+    used.
+- claim: fig1f-gini-decrease
+  outcome: not_reproduced
+  notebook: maze_subspaces.ipynb
+  output: claim:fig1f-gini-decrease
+  measured: 0.291
+  notes: Page's L p = 0.060 to 0.314 over readings (a), (b), (c), significant or first dimensions, novel or novel
+    plus two-maze maze 1. The median order CA3 > CA1 > RSC holds only under (b) with significant dimensions (0.442,
+    0.400, 0.390; p = 0.160). CA3 is highest in every reading; RSC is above CA1 in 10 of 12.
+  deviations:
+  - RSC holds the units labelled Pyramidal Cell (207 in the novel-maze sessions, 3 to 34 per session), the claims
+    file's main rule; the paper's counts match the code's rule (every unit not labelled narrow interneuron, 708),
+    so the paper's RSC population is larger and includes units the files label Wide Interneuron.
+- claim: fig1g-rotation-within-vs-across
+  outcome: not_reproduced
+  notebook: maze_subspaces.ipynb
+  output: claim:fig1g-rotation-within-vs-across
+  measured:
+  - 67.9
+  - 78.6
+  notes: 13 sessions in 6 mice (3 SiNAPS, 10 novel-maze; M01 20240312 and M02 20240312 have fewer than two CA1 subspaces
+    with a significant dimension). Within against across, medians (a) 78.6 against 67.9 degrees, within < across
+    in 2/13, p = 0.010; (b) 58.9 against 67.9, 9/13, p = 0.127; (c) 82.1 against 67.9, 2/13, p = 0.005. Readings
+    (a) and (c) go the opposite way to the claim; (b) goes the claimed way without significance. Median across angle
+    73.4 degrees (novel) and 36.7 (SiNAPS). The first-dimension variant (15 sessions) gives the same pattern. What
+    a half-session fit is compared with is open in the paper and decides the direction. The significance test was
+    repeated under the five seeds on one session only (M01 20240312), where the number of significant dimensions
+    changes between 0 and 1 by seed; the outcomes were not recomputed under the other seeds.
+  deviations:
+  - The within angle is run under the three readings the criterion names; window fits keep the session's number
+    of significant dimensions (no surrogate test per window).
+  - RSC holds the units labelled Pyramidal Cell (207 in the novel-maze sessions, 3 to 34 per session), the claims
+    file's main rule; the paper's counts match the code's rule (every unit not labelled narrow interneuron, 708),
+    so the paper's RSC population is larger and includes units the files label Wide Interneuron.
+  - SiNAPS pCCA conditions on all other hippocampal regions (reading (a)); reading (b) fits were made but the rotation
+    uses (a).
+- claim: ed5a-min-angle
+  outcome: reproduced
+  notebook: maze_subspaces.ipynb
+  output: claim:ed5a-min-angle
+  measured:
+  - 37.9
+  - 46.9
+  notes: Smallest angle, novel-maze, 10 sessions; (a) within 37.9 against across 46.9 degrees, 8/10, p = 0.014;
+    (b) 17.5 against 46.9, 10/10, p = 0.002; (c) 38.9 against 46.9, 8/10, p = 0.084. fig1g matched under no reading,
+    so the main reading (a) is used. First-dimension variant (12 sessions) gives p = 0.064 (a), 0.001 (b), 0.30
+    (c).
+  deviations:
+  - The claim's criterion takes the reading used in fig1g, where none matched; the first-listed reading (a) is applied
+    and all three are shown.
+  - RSC holds the units labelled Pyramidal Cell (207 in the novel-maze sessions, 3 to 34 per session), the claims
+    file's main rule; the paper's counts match the code's rule (every unit not labelled narrow interneuron, 708),
+    so the paper's RSC population is larger and includes units the files label Wide Interneuron.
+- claim: ed5b-ca3-rsc-rotation
+  outcome: not_reproduced
+  notebook: maze_subspaces.ipynb
+  output: claim:ed5b-ca3-rsc-rotation
+  notes: CA3 (9 sessions) within 71.0 (a), 55.9 (b), 78.4 (c) against across 58.9 degrees, p = 0.020, 0.82, 0.020;
+    RSC (9 sessions) 65.1, 35.0, 62.4 against 33.3, p = 0.004, 0.25, 0.004. Under (a) and (c) within exceeds across,
+    the opposite of the claim; first-dimension variant (12 sessions) the same.
+  deviations:
+  - RSC holds the units labelled Pyramidal Cell (207 in the novel-maze sessions, 3 to 34 per session), the claims
+    file's main rule; the paper's counts match the code's rule (every unit not labelled narrow interneuron, 708),
+    so the paper's RSC population is larger and includes units the files label Wide Interneuron.
+- claim: ed5c-hippocampus-rotates-more
+  outcome: not_reproduced
+  notebook: maze_subspaces.ipynb
+  output: claim:ed5c-hippocampus-rotates-more
+  notes: Mean over 100 subsamples; CA1 against RSC 65.8 against 49.9 degrees, CA1 larger in 6/9 sessions, p = 1.0
+    (sine median variant p = 1.0; first-dimension variant 7/12, p = 0.47). CA3 against RSC 36.7 against 49.9, p
+    = 0.074; CA3 against CA1 p = 0.055. Matched counts are 3 to 34 cells (RSC units labelled pyramidal); in M02
+    20240312 and M05 20240731 only 3.
+  deviations:
+  - RSC holds the units labelled Pyramidal Cell (207 in the novel-maze sessions, 3 to 34 per session), the claims
+    file's main rule; the paper's counts match the code's rule (every unit not labelled narrow interneuron, 708),
+    so the paper's RSC population is larger and includes units the files label Wide Interneuron.
+  - Subsampled fits keep the full fit's number of significant dimensions, capped at the subsample size, without
+    surrogate tests per subsample.
+- claim: ed6-cca-same-rotation
+  outcome: partially_reproduced
+  notebook: maze_subspaces.ipynb
+  output: claim:ed6-cca-same-rotation
+  notes: (2) pCCA and CCA magnitudes r = 0.981 to 0.999. (3) pCCA first correlation smaller in 12/12 sessions for
+    each pair, p = 0.0005 (medians CA1-CA3 0.2281 against 0.2294). (1) reading (a), CCA across 71.5 degrees against
+    within 79.8 (a), 59.1 (b), 84.3 (c), p = 0.027, 0.13, 0.014 (within larger under (a) and (c)), so (1) fails
+    under (a); reading (b), CCA minus pCCA across angle median 0.00 degrees (range -4.96 to 5.51, 10 sessions).
+    Two of three parts hold, and CCA rotations are comparable to pCCA ones.
+  deviations:
+  - RSC holds the units labelled Pyramidal Cell (207 in the novel-maze sessions, 3 to 34 per session), the claims
+    file's main rule; the paper's counts match the code's rule (every unit not labelled narrow interneuron, 708),
+    so the paper's RSC population is larger and includes units the files label Wide Interneuron.
+  - CCA significant dimensions come from the same 100 circular shifts as pCCA.
+- claim: ed7-feedforward-lags
+  outcome: blocked
+  blocked_by: other
+  notes: The time-lagged pCCA ran on all 12 novel-maze sessions in a separate notebook (18 min, 101 lags of 0.8
+    ms per pair), but its summary cell failed on sessions with fewer than ten dimensions, and a second full run
+    of the entry did not fit in the five-hour run. The notebook was removed from the entry; no result from it is
+    reported. The helper keeps the lag computation (subspace.lag_profiles).
+- claim: fig1i-rnn-rotation
+  outcome: blocked
+  blocked_by: other
+  notes: Not attempted within the five-hour run. It needs a Keras RNN per session trained twice for 500 epochs,
+    and the rotation measure, the partially aligned initialisation and the inputs are not defined in the paper or
+    its code (claims file).
+- claim: fig2c-weights-across-mazes
+  outcome: reproduced
+  notebook: maze_subspaces.ipynb
+  output: claim:fig2c-weights-across-mazes
+  measured: 0.472
+  notes: Reading (a), one value per cell and subspace, R = 0.472 (n = 485, p = 3.1e-28), within 0.46 +/- 0.046;
+    reading (b) R = 0.601. M01 20240318 contributes no cell, as its maze 2 has no significant dimension; first-dimension
+    variant R = 0.417 (a). Per session 0.424 and 0.420. The significance test was repeated under the five seeds
+    on one session only (M01 20240312), where the number of significant dimensions changes between 0 and 1 by seed;
+    the outcomes were not recomputed under the other seeds.
+  deviations:
+  - The two-maze sessions are taken to be the three maze sessions with one gap in the position samples (the files
+    label all 15 maze sessions novel-maze sessions); the exact two-maze cell counts support this.
+  - RSC holds the units labelled Pyramidal Cell (207 in the novel-maze sessions, 3 to 34 per session), the claims
+    file's main rule; the paper's counts match the code's rule (every unit not labelled narrow interneuron, 708),
+    so the paper's RSC population is larger and includes units the files label Wide Interneuron.
+- claim: fig2d-cross-maze-generalization
+  outcome: partially_reproduced
+  notebook: maze_subspaces.ipynb
+  output: claim:fig2d-cross-maze-generalization
+  notes: (1) Different mazes lower than same maze for all pairs, both readings; CA1-CA3 median -0.033 against 0.145
+    (p = 0.0007), CA1-RSC -0.009 against 0.033 (p = 0.011), CA3-RSC -0.003 against 0.012 (p = 0.004). (2) Six cross-maze
+    values against zero; CA1-RSC p = 0.31, CA3-RSC p = 0.063 (indistinguishable from MUA), CA1-CA3 p = 0.031 with
+    all six below zero (below the MUA level). (1) holds for 3 pairs, (2) for 2.
+  deviations:
+  - The two-maze sessions are taken to be the three maze sessions with one gap in the position samples (the files
+    label all 15 maze sessions novel-maze sessions); the exact two-maze cell counts support this.
+  - The files have no trial table; same-maze halves are halves of running time (a) or alternate blocks of 1/200
+    of it (b), not trials.
+  - MUA is the sum of the z-scored activity of each region's cells with equal weights.
+- claim: ed8de-rates-and-information-stable
+  outcome: partially_reproduced
+  notebook: maze_subspaces.ipynb
+  output: claim:ed8de-rates-and-information-stable
+  notes: (1) Rates do not differ (0.830 against 0.785 Hz, 352 cells, signed-rank p = 0.95) and are correlated (log
+    r = 0.748, p = 2.8e-64). (2) MI median relative change 0.75 (significant dimensions, 7 values) and 0.42 (all
+    dimensions, 9 values), above the claims file's 10%. M01 20240318 has no significant dimension in maze 2. The
+    rate part holds; the information part does not.
+  deviations:
+  - The two-maze sessions are taken to be the three maze sessions with one gap in the position samples (the files
+    label all 15 maze sessions novel-maze sessions); the exact two-maze cell counts support this.
+- claim: ed9-weights-not-spatial
+  outcome: blocked
+  blocked_by: other
+  notes: Not attempted within the five-hour run; position and spikes needed are in the files.
+- claim: ed10-odor-vs-maze
+  outcome: reproduced
+  notebook: sleep_membership.ipynb
+  output: claim:ed10-odor-vs-maze
+  notes: Rank-sum odor (4 sessions, 3 mice) against novel maze (12) p = 0.20 to 1.0 for dimensions and first correlation
+    of all three pairs; CA1-CA3 medians 7 and 8.5 dimensions, 0.228 and 0.232. The per-animal signed-rank (3 animals)
+    cannot reach 0.05 (p = 0.50 to 1.0).
+  deviations:
+  - The odor block is the span from the first odor start to the last odor stop, all bins (claims file); no inhalation
+    times are in the files.
+  - RSC holds the units labelled Pyramidal Cell (207 in the novel-maze sessions, 3 to 34 per session), the claims
+    file's main rule; the paper's counts match the code's rule (every unit not labelled narrow interneuron, 708),
+    so the paper's RSC population is larger and includes units the files label Wide Interneuron.
+- claim: ed10d-odor-specificity
+  outcome: blocked
+  blocked_by: methods_underspecified
+  notes: The odor specificity index and its response window are defined neither in the paper nor in its code, and
+    the files hold no respiration or inhalation times to align responses to the first inhalation as the paper does.
+- claim: fig3b-members-fire-more
+  outcome: partially_reproduced
+  notebook: sleep_membership.ipynb
+  output: claim:fig3b-members-fire-more
+  notes: Pre-maze NREM rates, members against non-members; CA1 0.709 against 0.338 Hz (p = 3.8e-11, 12/12 sessions),
+    CA3 0.838 against 0.465 (p = 1.4e-05, 12/12), RSC 0.650 against 0.400 (p = 0.26, 7/12, 54 cells each). CA1 from
+    CA1-RSC gives p = 9.3e-10.
+  deviations:
+  - RSC holds the units labelled Pyramidal Cell (207 in the novel-maze sessions, 3 to 34 per session), the claims
+    file's main rule; the paper's counts match the code's rule (every unit not labelled narrow interneuron, 708),
+    so the paper's RSC population is larger and includes units the files label Wide Interneuron.
+- claim: fig3b-members-burst-more
+  outcome: reproduced
+  notebook: sleep_membership.ipynb
+  output: claim:fig3b-members-burst-more
+  notes: Holds under 6 of 8 readings; with 6 ms and fraction of spikes in bursts, CA1 0.125 against 0.099 (p = 2.2e-04),
+    CA3 0.240 against 0.211 (p = 0.0086), RSC p = 0.12. With 9 ms and the fraction, RSC also differs (p = 0.049).
+  deviations:
+  - RSC holds the units labelled Pyramidal Cell (207 in the novel-maze sessions, 3 to 34 per session), the claims
+    file's main rule; the paper's counts match the code's rule (every unit not labelled narrow interneuron, 708),
+    so the paper's RSC population is larger and includes units the files label Wide Interneuron.
+- claim: fig3c-members-deep
+  outcome: partially_reproduced
+  notebook: sleep_membership.ipynb
+  output: claim:fig3c-members-deep
+  notes: Reading (a), anatomical; CA1 members (CA1-CA3) 14.1 against -9.3 um from the midplane, p = 0.015; CA3 p
+    = 0.61; RSC p = 0.51; all three on the deep side by median. CA1 members of CA1-RSC p = 0.60. Reading (b) puts
+    CA1 members on the superficial side.
+  deviations:
+  - y_position_probe increases from CA3 through CA1 to RSC, so it is read as distance from the probe tip; deep is
+    set by the claims file's readings.
+  - RSC holds the units labelled Pyramidal Cell (207 in the novel-maze sessions, 3 to 34 per session), the claims
+    file's main rule; the paper's counts match the code's rule (every unit not labelled narrow interneuron, 708),
+    so the paper's RSC population is larger and includes units the files label Wide Interneuron.
+- claim: fig3d-deep-spatial-superficial-odor
+  outcome: partially_reproduced
+  notebook: sleep_membership.ipynb
+  output: claim:fig3d-deep-spatial-superficial-odor
+  notes: Navigation, CA1 cells on the larger-y (deep under reading (a)) side have larger CA1-CA3 magnitudes, 0.1048
+    against 0.0876, p = 0.0032. Odor, 0.1039 against 0.1047, p = 0.45; superficial cells are not favoured.
+  deviations:
+  - Odor block as in ed10-odor-vs-maze; magnitudes over significant dimensions, first dimension where none (1 of
+    12 navigation sessions).
+- claim: fig3d-visual-deep
+  outcome: blocked
+  blocked_by: other
+  notes: Data elsewhere (Allen Brain Observatory Visual Coding Neuropixels). Not attempted within the five-hour
+    run.
+- claim: ed13-allen-ca1-v1
+  outcome: blocked
+  blocked_by: other
+  notes: Data elsewhere (Allen Brain Observatory Visual Coding Neuropixels). Not attempted within the five-hour
+    run.
+- claim: ed11a-first-dimension-variance
+  outcome: reproduced
+  notebook: maze_subspaces.ipynb
+  output: claim:ed11a-first-dimension-variance
+  measured:
+  - 0.298
+  - 0.165
+  notes: Reading (b), all other dimensions; CA1 in CA1-CA3 median difference 0.298 (11/12, p = 0.012), CA1-RSC 0.165
+    (12/12, p = 0.0005). Reading (a), other significant dimensions; 0.174 (9/10, p = 0.084) and 0.122 (5/8, p =
+    0.55).
+  deviations:
+  - RSC holds the units labelled Pyramidal Cell (207 in the novel-maze sessions, 3 to 34 per session), the claims
+    file's main rule; the paper's counts match the code's rule (every unit not labelled narrow interneuron, 708),
+    so the paper's RSC population is larger and includes units the files label Wide Interneuron.
+- claim: fig4c-members-preserve-manifold
+  outcome: blocked
+  blocked_by: other
+  notes: Not attempted within the five-hour run (UMAP and structure index).
+- claim: ed14c-subsampled-members
+  outcome: blocked
+  blocked_by: other
+  notes: Depends on fig4c-members-preserve-manifold, which was not attempted.
+- claim: ed16-place-field-stability
+  outcome: blocked
+  blocked_by: other
+  notes: Not attempted within the five-hour run; the files have no trial table, so trials would have to be segmented
+    from position.
+- claim: fig4e-peer-prediction
+  outcome: blocked
+  blocked_by: other
+  notes: Not attempted within the five-hour run.
+- claim: fig5b-post-sleep-reactivation
+  outcome: partially_reproduced
+  notebook: sleep_membership.ipynb
+  output: claim:fig5b-post-sleep-reactivation
+  notes: CA1-CA3 NREM post 0.0311 against pre 0.0010 (11/12, p = 0.0024), ripples 0.0670 against -0.0100 (11/12,
+    p = 0.0015); CA1-RSC NREM 0.0047 against 0.0007 (8/12, p = 0.38), ripples p = 0.42. The NREM increase holds
+    for CA1-CA3 only; the ripple pattern holds.
+  deviations:
+  - Projections use all NREM bins of each epoch (the claims file's main reading); cells silent in a sleep epoch
+    get weight 0.
+  - RSC holds the units labelled Pyramidal Cell (207 in the novel-maze sessions, 3 to 34 per session), the claims
+    file's main rule; the paper's counts match the code's rule (every unit not labelled narrow interneuron, 708),
+    so the paper's RSC population is larger and includes units the files label Wide Interneuron.
+- claim: fig5b-pre-sleep-near-zero
+  outcome: not_reproduced
+  notebook: sleep_membership.ipynb
+  output: claim:fig5b-pre-sleep-near-zero
+  measured:
+  - 1.21
+  - 1.49
+  - -2.63
+  - 1.47
+  notes: Reading (a) (sessions with a significant dimension; 11 CA1-CA3, 10 CA1-RSC) t = 1.21, 1.49, -2.63, 1.47;
+    reading (b) (12) 1.19, 1.55, -2.65, -0.18; expected 0.58, 1.95, -4.56, 2.54. Signs match under (a), but only
+    the CA1-CA3 ripple test is significant (p = 0.025; CA1-RSC ripples p = 0.18). Session counts differ from the
+    paper's degrees of freedom (9 and 11).
+  deviations:
+  - RSC holds the units labelled Pyramidal Cell (207 in the novel-maze sessions, 3 to 34 per session), the claims
+    file's main rule; the paper's counts match the code's rule (every unit not labelled narrow interneuron, 708),
+    so the paper's RSC population is larger and includes units the files label Wide Interneuron.
+- claim: ed17c-weights-stable-ca1-rsc
+  outcome: not_reproduced
+  notebook: sleep_membership.ipynb
+  output: claim:ed17c-weights-stable-ca1-rsc
+  notes: Per-session r of absolute first-dimension CA1 weights pre against post; CA1-RSC 0.481 against CA1-CA3 0.400,
+    8/12, p = 0.15; with partner weights 0.768 against 0.460, 10/12, p = 0.064.
+  deviations:
+  - RSC holds the units labelled Pyramidal Cell (207 in the novel-maze sessions, 3 to 34 per session), the claims
+    file's main rule; the paper's counts match the code's rule (every unit not labelled narrow interneuron, 708),
+    so the paper's RSC population is larger and includes units the files label Wide Interneuron.
+- claim: ed17d-ca1-ca3-aligns-after-maze
+  outcome: not_reproduced
+  notebook: sleep_membership.ipynb
+  output: claim:ed17d-ca1-ca3-aligns-after-maze
+  notes: Smallest angle to the maze subspace; CA1-CA3 CA1 weights post 51.9 against pre 58.0 degrees (8/12, p =
+    0.064), partner 35.6 against 45.8 (p = 0.052); CA1-RSC p = 0.85 and 0.91.
+  deviations:
+  - Assumption; the sleep subspaces keep the maze subspace's number of significant dimensions, as no surrogate test
+    was run on the sleep epochs (it would have doubled the notebook's run time). The paper does not say how the
+    sleep subspaces' dimensions were chosen.
+  - RSC holds the units labelled Pyramidal Cell (207 in the novel-maze sessions, 3 to 34 per session), the claims
+    file's main rule; the paper's counts match the code's rule (every unit not labelled narrow interneuron, 708),
+    so the paper's RSC population is larger and includes units the files label Wide Interneuron.
+  assumed: true
+- claim: fig5d-replay-and-subspace-correlation
+  outcome: blocked
+  blocked_by: other
+  notes: Not attempted within the five-hour run (Bayesian decoding and replay).
+- claim: fig5e-population-ccg
+  outcome: blocked
+  blocked_by: other
+  notes: Not attempted within the five-hour run.
+- claim: fig5f-member-ccg
+  outcome: blocked
+  blocked_by: other
+  notes: Depends on fig5e-population-ccg, which was not attempted.
+- claim: ed17g-rsc-rates-stable
+  outcome: reproduced
+  notebook: sleep_membership.ipynb
+  output: claim:ed17g-rsc-rates-stable
+  notes: Entire epochs; RSC mean rate change median -0.021 Hz (-4.3%), higher after in 5/12, signed-rank p = 0.68.
+    NREM only -14.2%, p = 0.092.
+  deviations:
+  - RSC holds the units labelled Pyramidal Cell (207 in the novel-maze sessions, 3 to 34 per session), the claims
+    file's main rule; the paper's counts match the code's rule (every unit not labelled narrow interneuron, 708),
+    so the paper's RSC population is larger and includes units the files label Wide Interneuron.
+  - Pre-maze is from the recording start to the first position sample, post-maze from the last position sample to
+    the last spike.
+- claim: ed15-sorting-quality
+  outcome: not_reproduced
+  notebook: sleep_membership.ipynb
+  output: claim:ed15-sorting-quality
+  notes: Members have higher refractory violation rates in 2 of 8 comparisons; CA3 in CA1-CA3 0.142 against 0.039
+    (p = 0.0078), CA1 in CA1-RSC 0.222 against 0.146 (p = 0.029). Presence ratio does not differ (p = 0.055 to 0.90).
+    Amplitudes do not differ (p = 0.055 to 0.60).
+  deviations:
+  - Hill's measure in its low-contamination form with no censored period, fp = r T / (2 N^2 tau), over the whole
+    recording; the paper does not give the form.
+  - RSC holds the units labelled Pyramidal Cell (207 in the novel-maze sessions, 3 to 34 per session), the claims
+    file's main rule; the paper's counts match the code's rule (every unit not labelled narrow interneuron, 708),
+    so the paper's RSC population is larger and includes units the files label Wide Interneuron.
+- claim: ed3b-weights-across-bins
+  outcome: blocked
+  blocked_by: other
+  notes: Not attempted within the five-hour run.
+- claim: ed12-subsampled-weights
+  outcome: blocked
+  blocked_by: other
+  notes: Not attempted within the five-hour run.
+- claim: ed8c-two-maze-remapping
+  outcome: blocked
+  blocked_by: other
+  notes: Not attempted within the five-hour run.
+findings:
+- kind: metadata_error
+  about: data
+  severity: major
+  notebook: maze_subspaces.ipynb
+  output: finding-two-maze-unlabelled
+  statement: The three two-maze sessions (sub-M01 20240318, sub-M02 20240318, sub-M03 20240624) are described as
+    'Novel Maze Session with Pre and Post sleep', like the 12 novel-maze sessions, and the files mark neither maze.
+    They can be told apart only by one gap of 22 to 128 s in their position samples; their cell counts then match
+    the paper's two-maze counts exactly.
+- kind: metadata_error
+  about: data
+  severity: major
+  notebook: maze_subspaces.ipynb
+  output: claim:methods-cell-counts
+  statement: The paper says only pyramidal cells were analysed and that RSC cells were classed as pyramidal or narrow
+    interneurons, but its RSC counts (708 and 119) equal the units not labelled narrow interneuron; units labelled
+    Pyramidal Cell in RSC number 207 and 24. The files label most of the RSC cells the paper used as Wide Interneuron
+    (or Unknown), so a user who selects pyramidal cells gets a third of the paper's RSC population.
+- kind: metadata_error
+  about: data
+  severity: major
+  notebook: maze_subspaces.ipynb
+  output: finding-position-scale
+  statement: Position in sub-M05 20240729 spans -0.53 to 0.61 along the track, where the other 14 maze sessions
+    span about 4 to 117; the scale differs by about 100 between files under the same unit. It also holds 8 NaN values.
+- kind: metadata_error
+  about: data
+  severity: minor
+  notebook: maze_subspaces.ipynb
+  output: finding-position-scale
+  statement: Position is stored with unit 'centimeters' and conversion 0.01; the values (about 4 to 117 on a linear
+    track) are already centimetres, so applying the conversion gives a track about 1 cm long.
+- kind: other
+  about: data
+  severity: minor
+  notebook: maze_subspaces.ipynb
+  output: sanity
+  statement: In the two-maze sessions each maze lasts 14 to 29 minutes of position samples, where the paper describes
+    30 minutes per maze.
+- kind: data_missing
+  about: data
+  severity: minor
+  statement: The odor sessions hold the odor stimulus intervals but no respiration or inhalation times, to which
+    the paper aligns its odor responses.
+- kind: methods_unavailable
+  about: paper
+  statement: Question for the authors; for the within-subspace angle (Methods, Rotation between subspaces), what
+    is the subspace fitted on half of the session compared with (the complementary half, the whole session, or first
+    against second half)? Here the comparison with the whole session gives within < across (not significant), while
+    the other two give within > across (p = 0.010 and 0.005), so fig1g, ed5b and ed6 depend on it. How many dimensions
+    do the half-window fits keep?
+- kind: methods_unavailable
+  about: paper
+  statement: Question for the authors; how was the number of dimensions of the pre- and post-maze sleep subspaces
+    chosen for Extended Data Fig. 17d? Here they keep the maze subspace's number, an assumption.
+- kind: paper_inconsistency
+  about: paper
+  statement: The Methods give per-session cell counts as mean +/- a spread that matches the standard error (CA1
+    97.6 +/- 12.3; the standard deviation over the 12 sessions is 42.6), without saying so.
