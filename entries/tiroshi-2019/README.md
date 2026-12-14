@@ -10,7 +10,7 @@ Fig 4) and entrainment to rhythmic inputs (Fig 5, Fig 6), with the phase model o
 |---|---|
 | Soma long axis 24.99 um (n = 15) | Blocked: data missing (no two-photon images) |
 | Full-field phase lag larger than proximal at -70 mV (Fig 2E) | Reproduced |
-| Response amplitudes comparable (Fig 2F) | Reproduced, resting on an assumption |
+| Response amplitudes comparable (Fig 2F) | Partially reproduced, resting on an assumption |
 | Same at -60 and -50 mV (S1 Fig) | Reproduced, resting on an assumption |
 | Cable fit: tau 9 and 11 ms, rho 0.05 and 0.44 (Table 1) | Not reproduced |
 | Full-field rho 0.22 at -60 mV | Not reproduced |
@@ -21,7 +21,7 @@ Fig 4) and entrainment to rhythmic inputs (Fig 5, Fig 6), with the phase model o
 | Barrage raises the rate by 33% and 19% | Partially reproduced |
 | Rates similar across conditions | Reproduced |
 | PSTH peak 12 ms later under full-field; PSTH-fit theta 0.901 and 0.733 | Reproduced, resting on an assumption |
-| Current injection entrains near the natural rate only (Fig 5) | Not reproduced |
+| Current injection entrains near the natural rate only (Fig 5) | Partially reproduced |
 | Phase model locks at 0.537 and 0.6 (Fig 6C, G) | Reproduced |
 | Full-field locks later than proximal and current (Fig 6I) | Reproduced |
 | Current and full-field entrain more readily than proximal | Reproduced |
@@ -31,13 +31,16 @@ reasoning and the differences from the paper's method.
 
 The paper's analysis code is not published, so spike detection, the segmentation of the frequency
 sweep and the fitting procedures are this attempt's choices, stated in `snr.py`; where the paper
-leaves a detail open, each reading is run. The display equations were read from the version of
+leaves a detail open, each reading is run. Spike detection is shown in the notebook (candidate
+heights per recording, ISI statistics, example traces), and the barrage outcomes are given under
+three spike thresholds. The display equations were read from the version of
 record's JATS XML.
 
 Checks made on the data: the sampling interval (20 kHz), holding voltages, numbers of cells and
 repetitions per experiment against the paper, channel names and units, the 12 s repetition
 structure of the barrages (first pulse 3.0 to 3.02 s), and the alignment of light pulses and
-current (pulse-triggered current against shifted pulses). The entrainment "cells" turned out to be
+current (pulse-triggered current against shifted pulses), and the separation of spikes from noise
+in every cell-attached and perforated-patch recording. The entrainment "cells" turned out to be
 97 trials of 6 cells, grouped here by file times; the proximal barrages differ between cells; other
 problems are listed in the attempt record,
 [`attempts/tiroshi-2019-01.yaml`](../../attempts/tiroshi-2019-01.yaml).

@@ -87,9 +87,15 @@ def spike_candidates(v, fs=FS):
     return pk.astype(np.int64), pr["peak_heights"].astype(np.float32), float(sd)
 
 
-def spikes_from_candidates(idx, height, sd, k=None, rel=0.5):
+SPIKE_REL = 0.2  # [std] see spikes_from_candidates
+
+
+def spikes_from_candidates(idx, height, sd, k=None, rel=SPIKE_REL):
     """Spikes are candidates higher than ``rel`` times the 99th percentile of candidate heights
-    and at least ``k`` noise SD [std]; the notebook shows the threshold's effect."""
+    and at least ``k`` noise SD [std]. The default, 0.2, lies in the gap between the noise
+    candidates and the spikes in every recording (the notebook's spike-detection cell prints the
+    candidates near it per recording); a first version used 0.5, which cut into the smaller spikes
+    of several proximal recordings. The notebook shows the results under 0.2, 0.3 and 0.5."""
     if len(idx) == 0:
         return idx
     thr = rel * np.percentile(height, 99)
@@ -122,9 +128,13 @@ def _reduce_electro(h, name):
     )
 
 
+SNIP = (7.0, 9.0)  # [std] 2 s of the first section kept at full rate to show spike detection
+
+
 def _reduce_barrage(h, name):
     """Cell-attached barrage recording: spike candidates and pulse onsets, plus a 1 kHz copy of the
-    voltage for display."""
+    voltage for display and, for the first section, the full-rate voltage over ``SNIP`` (7 to 9 s,
+    inside the steady state of the first repetition) to show spike detection."""
     g = h[name]
     p = _param(h, g)
     ch = p["channelName"]
@@ -139,6 +149,8 @@ def _reduce_barrage(h, name):
             dict(cand=idx, height=ht, sd=sd, pulses=pulse_onsets(s), stim_max=float(s.max()),
                  v_1k=_block_mean(v, 20).astype(np.float32))
         )
+        if r == 0:
+            out["sections"][0]["v_snip"] = v[int(SNIP[0] * FS):int(SNIP[1] * FS)].astype(np.float32)
     return out
 
 
@@ -179,6 +191,10 @@ def _reduce_entrain(h, name):
                  stim_1k=_block_mean(s, ENTRAIN_DECIM).astype(np.float32),
                  v_1k=_block_mean(v, ENTRAIN_DECIM).astype(np.float32))
         )
+        if r == 0:
+            a = min(int(25 * FS), len(v) - int(2 * FS))
+            out["sections"][0]["v_snip"] = v[a:a + int(2 * FS)].astype(np.float32)
+            out["sections"][0]["snip_start"] = a
     return out
 
 
@@ -534,9 +550,11 @@ def double_exp(t, A, tau_rise, tau_decay):
     return np.where(t >= 0, A * (np.exp(-t / tau_rise) - np.exp(-t / tau_decay)), 0.0)
 
 
-def fit_double_exp(t, r, window=0.03):
+def fit_double_exp(t, r, window=0.03, min_ratio=None):
     """Least-squares fit of Eq 9 from pulse onset to ``window`` s (0.03 s a standard choice, 0.05 s
-    a variant; the paper gives none). The smaller time constant is reported as tau rise."""
+    a variant; the paper gives none). The smaller time constant is reported as tau rise. With
+    ``min_ratio`` (a variant), tau decay is held at least ``min_ratio`` times tau rise, so that the
+    fit cannot collapse to the alpha-function limit tau rise = tau decay with A unbounded."""
     sel = (t >= 0) & (t <= window)
     best = None
     for tr in [0.0005, 0.001, 0.002, 0.004]:
@@ -545,24 +563,62 @@ def fit_double_exp(t, r, window=0.03):
                 continue
             a0 = r[sel].min() if r[sel].min() < -abs(r[sel].max()) else r[sel].max()
             try:
-                p, _ = optimize.curve_fit(double_exp, t[sel], r[sel], p0=[a0 * 2, tr, td],
-                                          bounds=([-1e4, 1e-5, 1e-5], [1e4, 0.2, 0.2]), maxfev=20000)
+                if min_ratio is None:
+                    p, _ = optimize.curve_fit(double_exp, t[sel], r[sel], p0=[a0 * 2, tr, td],
+                                              bounds=([-1e4, 1e-5, 1e-5], [1e4, 0.2, 0.2]), maxfev=20000)
+                    fn = double_exp
+                else:
+                    fn = lambda x, A, t1, k: double_exp(x, A, t1, t1 * k)
+                    p, _ = optimize.curve_fit(fn, t[sel], r[sel], p0=[a0 * 2, tr, max(td / tr, min_ratio * 1.01)],
+                                              bounds=([-1e4, 1e-5, min_ratio], [1e4, 0.2, 100]), maxfev=20000)
             except RuntimeError:
                 continue
-            sse = np.sum((double_exp(t[sel], *p) - r[sel]) ** 2)
+            sse = np.sum((fn(t[sel], *p) - r[sel]) ** 2)
             if best is None or sse < best[1]:
                 best = (p, sse)
-    A, t1, t2 = best[0]
-    return dict(A=A, tau_rise=min(t1, t2), tau_decay=max(t1, t2))
+    if min_ratio is None:
+        A, t1, t2 = best[0]
+    else:
+        A, t1, k = best[0]
+        t2 = t1 * k
+    return dict(A=A, tau_rise=min(t1, t2), tau_decay=max(t1, t2), sse=best[1])
+
+
+def kinetics_model_free(t, r, window=0.03):
+    """Model-free measures of an inward pulse response, as checks on the Eq 9 fits [std]: the time
+    to peak, the 20 to 80% rise time, the time from the peak to the decay to half the peak, and
+    the time constant of a single exponential fitted to the decay from the time it has fallen to
+    80% of the peak to ``window`` s."""
+    sel = (t >= 0) & (t <= window)
+    tt, y = t[sel], -r[sel]  # inward current made positive
+    k = int(np.argmax(y))
+    pk = y[k]
+    up = y[:k + 1]
+    t20 = tt[np.argmax(up >= 0.2 * pk)]
+    t80 = tt[np.argmax(up >= 0.8 * pk)]
+    after = np.flatnonzero(y[k:] <= 0.5 * pk)
+    t50 = tt[k + after[0]] - tt[k] if len(after) else np.nan
+    a80 = np.flatnonzero(y[k:] <= 0.8 * pk)
+    tau = np.nan
+    if len(a80):
+        j = k + a80[0]
+        try:
+            p, _ = optimize.curve_fit(lambda x, A, tau, c: A * np.exp(-(x - tt[j]) / tau) + c, tt[j:], y[j:],
+                                      p0=[y[j], 0.005, 0.0], bounds=([0, 1e-4, -np.inf], [np.inf, 0.2, np.inf]), maxfev=20000)
+            tau = p[1]
+        except RuntimeError:
+            pass
+    return dict(t_peak=tt[k], rise_20_80=t80 - t20, half_decay=t50, tau_tail=tau)
 
 
 # ----------------------------------------------------------------------------- barrage spiking
-def barrage_cell(rec, fs=FS):
+def barrage_cell(rec, fs=FS, rel=SPIKE_REL):
     """Spike and pulse times (s) of one barrage recording, split into its 12 s repetitions (times
-    relative to the repetition start), pooling the recording's sections."""
+    relative to the repetition start), pooling the recording's sections. ``rel`` is the spike
+    threshold of ``spikes_from_candidates``."""
     reps = []
     for s in rec["sections"]:
-        sp = spikes_from_candidates(s["cand"], s["height"], s["sd"]) / fs
+        sp = spikes_from_candidates(s["cand"], s["height"], s["sd"], rel=rel) / fs
         pu = s["pulses"] / fs
         n = int(round(rec["n_samples"] / fs / REP_S))
         for k in range(n):
@@ -599,8 +655,22 @@ def fit_psth(t, rate, fbase, fsteady, window=0.05):
     return dict(sigma=res.x[0], theta=res.x[1], sse=res.fun, grid_sse=sse, grid_sigma=sig, grid_theta=th)
 
 
+def fit_psth_theta(t, rate, fbase, fsteady, sigma, window=0.05):
+    """Fit theta of Eq 8 alone with sigma fixed (variant of ``fit_psth``): grid over 0.30 to 0.99,
+    refined by a bounded scalar search [std]."""
+    sel = (t >= 0) & (t <= window)
+    tt, yy = t[sel], rate[sel]
+    th = np.linspace(0.30, 0.99, 70)
+    sse = np.array([np.sum((psth_model(tt, fbase, fsteady, sigma, q) - yy) ** 2) for q in th])
+    j = int(np.argmin(sse))
+    lo, hi = th[max(j - 1, 0)], th[min(j + 1, len(th) - 1)]
+    res = optimize.minimize_scalar(lambda q: np.sum((psth_model(tt, fbase, fsteady, sigma, q) - yy) ** 2),
+                                   bounds=(lo, hi), method="bounded")
+    return float(res.x), float(res.fun)
+
+
 # ----------------------------------------------------------------------------- entrainment trials
-def entrain_trials(E, fs=FS, gap_min=20.0):
+def entrain_trials(E, fs=FS, gap_min=20.0, rel=SPIKE_REL):
     """One row per entrainment recording ('trial': a 'CellN' of the files, which are trials, not
     cells), with its stimulus frequency, the effective phases of the spikes fired while the stimulus
     is on (``stim_on``), its locking vector, its rate while stimulated (``rate``) and, where a sweep
@@ -618,7 +688,7 @@ def entrain_trials(E, fs=FS, gap_min=20.0):
         ph_all, sp_all, nsp, dur, fr = [], [], [], 0.0, []
         free_n, free_t = 0, 0.0
         for s in r["sections"]:
-            sp = spikes_from_candidates(s["cand"], s["height"], s["sd"])
+            sp = spikes_from_candidates(s["cand"], s["height"], s["sd"], rel=rel)
             on = stim_on(s["stim_1k"])
             ph, f = stim_phase(s["stim_1k"][on], fs / ENTRAIN_DECIM)
             k = np.minimum((sp / ENTRAIN_DECIM).astype(int), len(on) - 1)
@@ -646,20 +716,32 @@ def entrain_trials(E, fs=FS, gap_min=20.0):
     return T
 
 
-def bootstrap_mean_phase(ref_phase, ref_amp, n, observed, rng, nboot=100000):
+def bootstrap_mean_phase(ref_phase, ref_amp, n, observed, rng, nboot=100000, stat="arith"):
     """[paper, Methods, Statistics] The probability of the observed mean phase of a condition with
     n locked trials if its phases came from the reference condition, each reference phase drawn
-    with probability proportional to its vector amplitude. Returns one-sided p (resampled means at
-    or beyond the observed, in its direction from the reference mean) and two-sided p."""
+    with probability proportional to its vector amplitude. Each resample is averaged with ``stat``,
+    the kind of mean the observed value is ('arith', the arithmetic mean in cycles, or 'circ', the
+    circular mean; for the amplitude-weighted circular mean 'circ' is used, as the draw with
+    probability proportional to amplitude already weights the phases). The resampled means are
+    centred on their own mean. Returns one-sided p (resampled means at or beyond the observed, in
+    its direction from the centre), two-sided p, and the resampled means."""
     w = np.asarray(ref_amp) / np.sum(ref_amp)
-    idx = rng.choice(len(ref_phase), size=(nboot, n), p=w)
-    means = np.asarray(ref_phase)[idx].mean(1)
-    centre = np.average(ref_phase, weights=w)
-    if observed >= centre:
-        p1 = (np.sum(means >= observed) + 1) / (nboot + 1)
+    ph = np.asarray(ref_phase)
+    means = np.empty(nboot)
+    for a in range(0, nboot, 20000):  # in blocks, to bound memory [std]
+        idx = rng.choice(len(ph), size=(min(20000, nboot - a), n), p=w)
+        if stat == "arith":
+            means[a:a + len(idx)] = ph[idx].mean(1)
+        else:
+            means[a:a + len(idx)] = (np.angle(np.exp(2j * np.pi * ph[idx]).mean(1)) / (2 * np.pi)) % 1.0
+    centre = means.mean() if stat == "arith" else (np.angle(np.exp(2j * np.pi * means).mean()) / (2 * np.pi)) % 1.0
+    d = np.mod(means - centre + 0.5, 1.0) - 0.5  # signed distance from the centre, in cycles
+    do = (observed - centre + 0.5) % 1.0 - 0.5
+    if do >= 0:
+        p1 = (np.sum(d >= do) + 1) / (nboot + 1)
     else:
-        p1 = (np.sum(means <= observed) + 1) / (nboot + 1)
-    p2 = (np.sum(np.abs(means - centre) >= abs(observed - centre)) + 1) / (nboot + 1)
+        p1 = (np.sum(d <= do) + 1) / (nboot + 1)
+    p2 = (np.sum(np.abs(d) >= abs(do)) + 1) / (nboot + 1)
     return p1, p2, means
 
 
