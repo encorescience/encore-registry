@@ -23,16 +23,19 @@ have units and no trial or stimulus times.
 The notebook's data check made these checks: the file kinds and their contents; the trial counts against the
 505 of the Methods; the interval between trials against the description; the stimulation parameters written
 in the identifiers; the devices named in the files; a search for duplicate recordings (raw traces compared
-sample by sample; unit spike trains compared by hash across all 213 files with units); a shared clock for
-spikes and trials (responses with the true trial starts and none with starts moved by 1 s, and none in the
-sham); and the phase of spikes within the ultrasound pulse train. For the flexible half of the first two
-claims, the 1300 kPa NET recordings were checked for a 1500 Hz peak and a trial-averaged deflection.
+sample by sample; unit spike trains compared by hash across all 213 files with units); the clock attributes of
+the raw traces; a shared clock for spikes and trials (responses with the true trial starts and none with starts
+moved by 1 s, and none in the sham); the phase of spikes within the ultrasound pulse train; and the spikes that
+units of one file share, against chance. Many spikes are held by more than one unit, and in three files at
+30 Hz PRF 25 units are the ultrasound pulses. For the flexible half of the first two claims, the 1300 kPa NET
+recordings were checked for a 1500 Hz peak and a trial-averaged deflection, and the pressure series of all
+five NET subjects for their growth with pressure.
 
 The attempt record, with what was found about the dataset, is
 [`attempts/ramachandran-2026-02.yaml`](../../attempts/ramachandran-2026-02.yaml).
 
 - `reproduce_ramachandran_2026.ipynb`: the data check, the flexible half of the artifact claims, and a table
-  of all-unit responses by condition that tests no claim. It takes about eight minutes, most of it streaming
-  file metadata and spike times.
+  of all-unit responses by condition that tests no claim. It takes about 20 minutes, most of it streaming
+  file metadata, spike times and five whole raw recordings for the spectrum of reading F1.
 - `nettfus.py`: listing and reading the files, the stimulation parameters from the identifiers, unit
-  responses, pulse-phase locking and the spectral measure. Other notebooks on this dandiset can import it.
+  responses, pulse-phase locking, spikes shared between units and the spectral measures. Other notebooks on this dandiset can import it.

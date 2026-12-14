@@ -25,6 +25,15 @@ The stimulation parameters of a recording are written only in its NWB `identifie
   pressures set by "altering the input voltage", 100, 400, 700, 1000 and 1300 kPa; the files
   hold 10, 20, 30, 40 and 50 V. `VOLT_TO_KPA` maps them in order (an assumption: no file or
   passage gives the calibration).
+- Series (`series_of`): the Methods (Ultrasound setup and experimental design, paragraphs 2 and
+  3) give the pressure series at PRF 1500 Hz, 30% DC (TBD 200 us), and the DC series as TBD 4,
+  40, 200 and 400 us (DC 0.6, 6, 30 and 60%); 90% DC, in the dataset description and the files,
+  is in no series here. They add that "each of these series of 5 recordings were performed on
+  the same day". The 1500 Hz, 30% DC, 100 kPa condition was recorded twice in some subjects: as
+  `1500_200_10V` with the pressure series, and as `1500_300_10V` (cycles) with the 100 kPa DC
+  and PRF series, whose files are all written in cycles. Each file is put in the series
+  recorded with it: `1500_200_10V` in the pressure series only, `1500_300_10V` in the 100 kPa DC
+  and PRF series only (an assumption; the notebook prints the dates).
 - Response windows, baseline and PSTH bin: claims file header (Response), from Materials and
   methods, Electrophysiology, paragraph 3, and the Figure 7 legend.
 """
@@ -39,6 +48,7 @@ import numpy as np
 import pandas as pd
 import remfile
 import requests
+from scipy import fft as sfft
 
 DANDISET_ID = "001363"
 DANDISET_VERSION = "0.260826.1943"
@@ -48,6 +58,7 @@ FS_RAW = 24414.0625                 # rate of the raw ElectricalSeries (read fro
 VOLT_TO_KPA = {10: 100, 20: 400, 30: 700, 40: 1000, 50: 1300}   # assumption, see docstring
 F0_HZ = 1.5e6                        # Methods: transducer fundamental frequency
 DC_SET = (0.6, 6.0, 30.0, 60.0, 90.0)  # dataset description
+DC_SERIES = (0.6, 6.0, 30.0, 60.0)     # Methods: the DC series (TBD 4, 40, 200, 400 us)
 
 BASELINE = (-0.5, 0.0)               # Methods, Electrophysiology, paragraph 3
 TIME_LOCKED = (0.0, 0.067)           # idem
@@ -103,6 +114,9 @@ def survey_file(asset_id: str) -> dict:
         es = f["acquisition/ElectricalSeries"]
         out["raw_rate"] = float(es["starting_time"].attrs["rate"])
         out["raw_unit"] = _str(es["data"].attrs["unit"])
+        out["raw_t0"] = float(es["starting_time"][()])
+        out["raw_conversion"] = float(es["data"].attrs.get("conversion", 1.0))
+        out["raw_offset"] = float(es["data"].attrs.get("offset", 0.0))
     return out
 
 
@@ -147,16 +161,20 @@ def parse_identifier(identifier: str) -> dict:
 
 
 def series_of(p: dict) -> list[str]:
-    """The paper's series (Figure 3A to 3C) a recording belongs to; a sham belongs to none here."""
+    """The paper's series (Figure 3A to 3C) a recording belongs to; a sham belongs to none here.
+    See the module docstring for the 100 kPa, 1500 Hz, 30% DC files and for 90% DC."""
     if p["sham"]:
         return []
     out = []
     prf, dc, kpa = p["prf"], p["dc"], p["kpa"]
-    if prf == 1500 and dc == 30 and kpa == kpa:
+    shared_100 = prf == 1500 and dc == 30 and kpa == 100
+    if prf == 1500 and dc == 30 and kpa == kpa and not (shared_100 and p["field2_unit"] != "us"):
         out.append("pressure_1500Hz")
     if prf == 30 and dc == 0.6 and kpa == kpa:
         out.append("pressure_30Hz")
-    if prf == 1500 and kpa in (1300, 100) and dc in (0.6, 6, 30, 60, 90):
+    if shared_100 and p["field2_unit"] == "us":
+        return out
+    if prf == 1500 and kpa in (1300, 100) and dc in DC_SERIES:
         out.append(f"dc_{int(kpa)}kPa")
     if dc == 30 and kpa in (1300, 100) and prf in (30, 300, 1500, 3000, 4500):
         out.append(f"prf_{int(kpa)}kPa")
@@ -233,15 +251,19 @@ def vector_strength(phase: np.ndarray) -> float:
 
 
 def raw_windows(f: h5py.File, onsets: np.ndarray, window: tuple[float, float]) -> np.ndarray:
-    """Raw trace segments (trials x samples x channels, volts) around each onset."""
-    d = f["acquisition/ElectricalSeries/data"]
-    n = int(round((window[1] - window[0]) * FS_RAW))
+    """Raw trace segments (trials x samples x channels, volts) around each onset, on the
+    ElectricalSeries clock (starting_time, rate) and scaled by its conversion and offset."""
+    es = f["acquisition/ElectricalSeries"]
+    d = es["data"]
+    t0, rate = float(es["starting_time"][()]), float(es["starting_time"].attrs["rate"])
+    conv, off = float(d.attrs.get("conversion", 1.0)), float(d.attrs.get("offset", 0.0))
+    n = int(round((window[1] - window[0]) * rate))
     out = []
     for s in onsets:
-        i = int(round((s + window[0]) * FS_RAW))
+        i = int(round((s + window[0] - t0) * rate))
         if i >= 0 and i + n <= d.shape[0]:
             out.append(d[i:i + n, :])
-    return np.asarray(out, dtype=np.float64)
+    return np.asarray(out, dtype=np.float64) * conv + off
 
 
 def amplitude_spectrum(x: np.ndarray, fs: float = FS_RAW) -> tuple[np.ndarray, np.ndarray]:
@@ -249,6 +271,67 @@ def amplitude_spectrum(x: np.ndarray, fs: float = FS_RAW) -> tuple[np.ndarray, n
     x = x - x.mean(0)
     a = np.abs(np.fft.rfft(x, axis=0)) / x.shape[0] * 2
     return np.fft.rfftfreq(x.shape[0], 1 / fs), a.mean(1)
+
+
+def whole_spectrum(d, fs: float = FS_RAW, chunk: int = 2_000_000) -> tuple[np.ndarray, np.ndarray]:
+    """amplitude_spectrum of a whole recording (samples x channels), one channel at a time. The
+    recording is cut to the largest length at most its own for which the FFT is fast (it drops
+    well under 0.01% of samples at the end); zero padding would change the bins compared."""
+    n, nch = d.shape
+    m = n
+    while sfft.next_fast_len(m, real=True) != m:
+        m -= 1
+    x = np.empty((m, nch), np.float32)
+    for i in range(0, m, chunk):
+        x[i:min(i + chunk, m)] = d[i:min(i + chunk, m), :]
+    amp = np.zeros(m // 2 + 1)
+    for c in range(nch):
+        y = x[:, c].astype(np.float64)
+        y -= y.mean()
+        amp += np.abs(sfft.rfft(y, workers=4)) / m * 2
+    return sfft.rfftfreq(m, 1 / fs), amp / nch
+
+
+def coincidence(units: list[np.ndarray], delta: float, onsets: np.ndarray | None = None,
+                window: tuple[float, float] | None = None,
+                shifts: np.ndarray | None = None) -> tuple[float, np.ndarray]:
+    """Spikes of different units of one file that fall within `delta` s of each other.
+
+    Returns the fraction of spikes with a spike of another unit within delta, and the matrix of
+    shared spikes per unit pair as a fraction of the smaller unit's spike count. With onsets and
+    window, only the spikes in [onset + window[0], onset + window[1]) count. `shifts` (s, one per
+    unit) moves each unit's train, which keeps its rate and destroys fine synchrony (chance)."""
+    trains = []
+    for i, u in enumerate(units):
+        u = np.sort(u) + (0.0 if shifts is None else shifts[i])
+        if onsets is not None:
+            keep = np.zeros(len(u), bool)
+            for s in onsets:
+                a, b = np.searchsorted(u, [s + window[0], s + window[1]])
+                keep[a:b] = True
+            u = u[keep]
+        trains.append(u)
+    ts = np.concatenate(trains)
+    lab = np.concatenate([np.full(len(u), i) for i, u in enumerate(trains)])
+    o = np.argsort(ts, kind="stable")
+    ts, lab = ts[o], lab[o]
+    hit = np.zeros(len(ts), bool)
+    pair = np.zeros((len(units), len(units)))
+    k = 1
+    while k < len(ts):
+        close = ts[k:] - ts[:-k] <= delta
+        if not close.any():
+            break
+        c = close & (lab[k:] != lab[:-k])
+        hit[k:] |= c
+        hit[:-k] |= c
+        np.add.at(pair, (lab[:-k][c], lab[k:][c]), 1)
+        k += 1
+    pair = pair + pair.T
+    nsp = np.array([len(u) for u in trains])
+    share = pair / np.maximum(np.minimum.outer(nsp, nsp), 1)
+    np.fill_diagonal(share, 0)
+    return (float(hit.mean()) if len(ts) else np.nan), share
 
 
 def peak_ratio(freq: np.ndarray, amp: np.ndarray, f0: float = 1500.0) -> float:
