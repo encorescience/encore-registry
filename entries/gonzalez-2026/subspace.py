@@ -1,9 +1,11 @@
 """Loading and subspace measures for dandiset 001695 (Gonzalez, Voroslakos et al. 2026).
 
 Where each parameter comes from:
-- Cells: putative pyramidal cells (`cell_type == "Pyramidal Cell"`); claims file, opening
-  comment ("Cells"), from the Methods, Preprocessing single unit spiking. The code's RSC rule
-  (every unit that is not a narrow interneuron) is a reading of methods-cell-counts only.
+- Cells: claims file, opening comment ("Cells"), from the Methods, Preprocessing single unit
+  spiking, and the code: putative pyramidal cells (`cell_type == "Pyramidal Cell"`) in the
+  hippocampus; in RSC every unit not labelled narrow interneuron (the Methods divide RSC cells
+  into pyramidal cells and narrow interneurons only, and this rule gives the paper's 708 and
+  119 RSC cells).
 - Spike trains: counts in 0.8 ms bins (1250 Hz), convolved with a Gaussian window of 250
   samples and 2.5 ms SD, scaled to rate, zero-variance cells dropped, z-scored; claims file,
   opening comment ("Spike trains"), from the paper's code and Results.
@@ -25,6 +27,11 @@ Where each parameter comes from:
 - Principal angles: weight columns normalised, QR, scipy.linalg.subspace_angles (claims file,
   opening comment, "Principal angles", from the code and the Methods, Rotation between
   subspaces).
+- Trials (fig2d): a trial is one run from one water well to the other (claims file,
+  fig2d-cross-maze-generalization). The files have no trial table, so a trial is taken from
+  position: from the last sample in one end zone of the track to the first sample in the other,
+  the end zones being the outer 15% of the 1st to 99th percentile range of position along the
+  track (a standard choice; the zones only need to separate the two ends).
 """
 
 from __future__ import annotations
@@ -50,6 +57,7 @@ SPEED_MIN = 2.5             # cm/s (code)
 RIDGE = 1e-3                # partial_CCA 0.1.0
 N_SURR = 100                # Methods, Surrogate analysis
 PYR = "Pyramidal Cell"
+NARROW = "Narrow Interneuron"
 
 
 @functools.lru_cache(maxsize=1)
@@ -96,6 +104,8 @@ class Session:
         self.subject = path.split("/")[0].replace("sub-", "")
         self.name = path.split("/")[1].split("_")[1].replace("ses-", "")[:8]
         self.description = f["session_description"][()].decode()
+        self.groups = {g: sorted(f[g].keys()) for g in ("intervals", "processing", "acquisition", "stimulus")
+                       if g in f}
         u = f["units"]
         self.area = _str(u["cell_area"][:])
         self.ctype = _str(u["cell_type"][:])
@@ -170,11 +180,15 @@ class Session:
             out[name] = dict(nrem=nrem, ripple=rip[inside])
         return out
 
-    def cells(self, area, rule="pyr"):
+    def cells(self, area, rule=None):
+        """Units of a region. rule None: pyramidal cells, and in RSC every unit not labelled
+        narrow interneuron (module docstring, Cells)."""
+        if rule is None:
+            rule = "not_narrow" if area == "RSC" else "pyr"
         if rule == "pyr":
             return np.where((self.area == area) & (self.ctype == PYR))[0]
         if rule == "not_narrow":
-            return np.where((self.area == area) & (self.ctype != "Narrow Interneuron"))[0]
+            return np.where((self.area == area) & (self.ctype != NARROW))[0]
         raise ValueError(rule)
 
 
@@ -206,11 +220,11 @@ def smoothed(spikes, t0, n, kernel):
     return convolve1d(c, trimmed(kernel).astype(np.float32), mode="constant")
 
 
-def activity(ses, units, t0, t1, mask=None, sd_ms=SD_MS):
+def activity(ses, units, t0, t1, mask=None, sd_ms=SD_MS, return_sd=False):
     """Matrix (bins x cells) of smoothed rates in [t0, t1), keeping only `mask` bins, z-scored.
 
     Returns (Z, keep) where keep marks the cells with non-zero variance (dropped otherwise,
-    as the code does)."""
+    as the code does); with return_sd, also the SD (Hz) of the kept cells' rates."""
     n = int(np.floor((t1 - t0) * FS))
     k = gaussian_kernel(sd_ms)
     nb = int(mask.sum()) if mask is not None else n
@@ -231,6 +245,8 @@ def activity(ses, units, t0, t1, mask=None, sd_ms=SD_MS):
         M = M[:, keep]
     M -= mu[keep].astype(np.float32)
     M /= sd[keep].astype(np.float32)
+    if return_sd:
+        return M, keep, sd[keep]
     return M, keep
 
 
@@ -316,8 +332,14 @@ def surrogate_first_rho(M, C, pairs, rng, n=N_SURR):
     T = M.shape[0]
     out = {k: np.empty(n) for k in pairs}
     shifts = rng.integers(1, T, size=n)
+    # only the Y and Z columns are needed; they form contiguous runs of M (views, no copy)
+    need = np.unique(np.concatenate([np.r_[iy, iz] if iz is not None and len(iz) else iy
+                                     for _, iy, iz in pairs.values()]))
+    runs = np.split(need, np.where(np.diff(need) != 1)[0] + 1)
+    L = np.zeros((len(ix), M.shape[1]))
     for i, sh in enumerate(shifts):
-        L = lagged_cross(X, M, int(sh))
+        for r in runs:
+            L[:, r[0]:r[-1] + 1] = lagged_cross(X, M[:, r[0]:r[-1] + 1], int(sh))
         for k, (_, iy, iz) in pairs.items():
             Cxz = L[:, iz] if iz is not None and len(iz) else None
             out[k][i] = pcca_from_cov(C, ix, iy, iz, Cxy=L[:, iy], Cxz=Cxz)[0][0]
@@ -390,12 +412,14 @@ def proj_corr(C, ix, iy, wx, wy):
     return a / np.sqrt((wx @ C[np.ix_(ix, ix)] @ wx) * (wy @ C[np.ix_(iy, iy)] @ wy))
 
 
-def build(ses, regions, t0, t1, mask, rule="pyr", sd_ms=SD_MS):
-    """Z-scored activity of the regions' cells in [t0, t1) over `mask`; labels and unit indices."""
+def build(ses, regions, t0, t1, mask, rule=None, sd_ms=SD_MS, return_sd=False):
+    """Z-scored activity of the regions' cells in [t0, t1) over `mask`; labels and unit indices
+    (and the cells' rate SDs with return_sd)."""
     units = np.concatenate([ses.cells(a, rule) for a in regions])
     lab = np.concatenate([[a] * len(ses.cells(a, rule)) for a in regions])
-    M, keep = activity(ses, units, t0, t1, mask, sd_ms)
-    return M, lab[keep], units[keep], int((~keep).sum())
+    M, keep, sd = activity(ses, units, t0, t1, mask, sd_ms, return_sd=True)
+    out = (M, lab[keep], units[keep], int((~keep).sum()))
+    return out + (sd,) if return_sd else out
 
 
 def fit_all(M, C, lab, pairs, rng, n_surr=N_SURR, cca=True):
@@ -434,14 +458,23 @@ def window_angles(G, fits, pair_regions, n_starts=100, which=("max", "min")):
     Gram), keeping the session's number of significant dimensions k. For each window, the
     angle of a region's weights to (a) the fit on the complementary half and (b) the fit on
     the whole epoch; (c) is the first against the second half. Returns
-    {(pair, region): {reading: {which: angles}}}."""
+    {(pair, region): {reading: {which: angles}}}, and under the keys (which, d) the same angles
+    over the first d dimensions only, d = 1 to k (to compare with across angles of d
+    dimensions)."""
     nch = len(G.edges) - 1
     half = nch // 2
     out = {}
     for pair, regions in pair_regions.items():
         f = fits[pair]
         k = max(f["k"], 1)       # the first dimension when none is significant (a variant)
-        res = {r: {rd: {w: [] for w in which} for rd in "abc"} for r in regions}
+        keys = list(which) + [(w, d) for w in which for d in range(1, k + 1)]
+        res = {r: {rd: {key: [] for key in keys} for rd in "abc"} for r in regions}
+
+        def add(r, rd, A, B):
+            for w in which:
+                res[r][rd][w].append(max_angle(A, B, w))
+                for d in range(1, k + 1):
+                    res[r][rd][(w, d)].append(max_angle(A[:, :d], B[:, :d], w))
         cache = {}
 
         def fitw(chunks):
@@ -459,13 +492,11 @@ def window_angles(G, fits, pair_regions, n_starts=100, which=("max", "min")):
             Ww, Wc = fitw(win), fitw(comp)
             for r in regions:
                 full = weights_of(f, r)[:, :k]
-                for w in which:
-                    res[r]["a"][w].append(max_angle(weights_of(f, r, Ww), weights_of(f, r, Wc), w))
-                    res[r]["b"][w].append(max_angle(weights_of(f, r, Ww), full, w))
+                add(r, "a", weights_of(f, r, Ww), weights_of(f, r, Wc))
+                add(r, "b", weights_of(f, r, Ww), full)
         W1, W2 = fitw(list(range(half))), fitw(list(range(half, nch)))
         for r in regions:
-            for w in which:
-                res[r]["c"][w].append(max_angle(weights_of(f, r, W1), weights_of(f, r, W2), w))
+            add(r, "c", weights_of(f, r, W1), weights_of(f, r, W2))
         for r in regions:
             out[(pair, r)] = {rd: {w: np.array(v) for w, v in d.items()} for rd, d in res[r].items()}
     return out
@@ -478,7 +509,10 @@ def sine_median(a):
 
 def matched_angles(C, lab, fits, rng, n_sub=100):
     """Extended Data Fig. 5c: each region subsampled to the smallest region's count, pCCA refitted,
-    the largest angle between a region's two subspaces, with the full fits' k dimensions."""
+    the largest angle between a region's two subspaces, with the full fits' k dimensions.
+
+    When a subspace has as many dimensions as the subsample has cells, it fills the whole
+    space and the angle is 0 whatever the data; such a comparison is left out (NaN)."""
     idx = {a: np.where(lab == a)[0] for a in ("CA1", "CA3", "RSC")}
     nmin = min(len(v) for v in idx.values())
     two = {"CA1": ("CA1-CA3", "CA1-RSC"), "CA3": ("CA1-CA3", "CA3-RSC"), "RSC": ("CA1-RSC", "CA3-RSC")}
@@ -491,13 +525,135 @@ def matched_angles(C, lab, fits, rng, n_sub=100):
             _, Wx, Wy = pcca_from_cov(C, sub[x], sub[y], sub[z])
             W[name] = dict(X=x, Wx=Wx, Wy=Wy)
         for r, (p1, p2) in two.items():
-            k1, k2 = min(fits[p1]["k"], nmin), min(fits[p2]["k"], nmin)
+            k1, k2 = fits[p1]["k"], fits[p2]["k"]
+            if max(k1, k2, 1) >= nmin:
+                out[r].append(np.nan)
+                out1[r].append(np.nan)
+                continue
             w1 = weights_of(W[p1], r)[:, :max(k1, 1)]
             w2 = weights_of(W[p2], r)[:, :max(k2, 1)]
             a = max_angle(w1, w2)
             out[r].append(a if (k1 >= 1 and k2 >= 1) else np.nan)
             out1[r].append(a)
     return {r: np.array(v) for r, v in out.items()}, {r: np.array(v) for r, v in out1.items()}, nmin
+
+
+def trials(ses, t0, t1, zone=0.15):
+    """Runs from one end of the track to the other within [t0, t1] (module docstring, Trials):
+    (start, stop) from the last position sample in one end zone to the first in the other."""
+    m = (ses.pos_t >= t0) & (ses.pos_t <= t1) & ~np.isnan(ses.pos[:, 0])
+    t, x = ses.pos_t[m], ses.pos[m, 0]
+    lo, hi = np.percentile(x, [1, 99])
+    u = (x - lo) / (hi - lo)
+    z = np.where(u < zone, 0, np.where(u > 1 - zone, 1, -1))
+    out, last_z, last_t = [], None, None
+    for ti, zi in zip(t, z):
+        if zi < 0:
+            continue
+        if last_z is not None and zi != last_z:
+            out.append((last_t, ti))
+        last_z, last_t = zi, ti
+    return np.array(out).reshape(-1, 2)
+
+
+def segment_covs(M, rows, groups):
+    """Correlation matrices of M over groups of row segments, re-z-scored within each group, and
+    the variance of each column there (M is z-scored over all its rows).
+
+    rows: list of (i0, i1) row ranges; groups: list of lists of indices into rows."""
+    N = M.shape[1]
+    S = np.zeros((len(rows), N, N))
+    s = np.zeros((len(rows), N))
+    n = np.zeros(len(rows))
+    for j, (i0, i1) in enumerate(rows):
+        B = M[i0:i1].astype(np.float64)
+        S[j], s[j], n[j] = B.T @ B, B.sum(0), len(B)
+    out = []
+    for g in groups:
+        nn = n[g].sum()
+        m = s[g].sum(0) / nn
+        C = (S[g].sum(0) - nn * np.outer(m, m)) / (nn - 1)
+        var = np.diag(C).copy()
+        d = np.sqrt(np.clip(var, 1e-12, None))
+        C = C / np.outer(d, d)
+        np.fill_diagonal(C, 1.0)
+        out.append((C, var))
+    return out
+
+
+def trial_covs(ses, M, t0, mask, tr):
+    """Correlations over trials of the running bins: (first half, second half) and (odd, even)
+    trials, with each column's variance there. mask: the running-bin mask from t0."""
+    cs = np.r_[0, np.cumsum(mask)]
+    rows = []
+    for a, b in tr:
+        i0 = min(max(int(np.ceil((a - t0) * FS)), 0), len(mask))
+        i1 = min(max(int(np.floor((b - t0) * FS)), 0), len(mask))
+        rows.append((cs[i0], cs[i1]))
+    keep = [j for j, (r0, r1) in enumerate(rows) if r1 > r0]
+    rows = [rows[j] for j in keep]
+    h = len(rows) // 2
+    groups = [list(range(h)), list(range(h, len(rows))), list(range(0, len(rows), 2)), list(range(1, len(rows), 2))]
+    c = segment_covs(M, rows, groups)
+    return dict(half=c[:2], alt=c[2:], n_trials=len(rows), n_bins=int(sum(r1 - r0 for r0, r1 in rows)))
+
+
+CLOCK_SHIFTS_PF = (-30.0, -5.0, -1.0, -0.25, 0.0, 0.25, 1.0, 5.0, 30.0)
+CLOCK_SHIFTS_EV = (-2.0, -0.5, -0.1, -0.03, 0.0, 0.03, 0.1, 0.5, 2.0)
+
+
+def spatial_info(ses, units, t0, t1, shift, nbins=40, min_spikes=50):
+    """Median spatial information (bits per spike) of the units' rate maps along the track,
+    running samples of [t0, t1], with every spike time shifted by `shift` s (a check that spikes
+    and position share one clock: the information should peak at shift 0)."""
+    m = (ses.pos_t >= t0) & (ses.pos_t <= t1) & ~np.isnan(ses.pos[:, 0])
+    t, x = ses.pos_t[m], ses.pos[m, 0]
+    j = np.clip(np.searchsorted(ses.speed_t, t, side="right") - 1, 0, len(ses.speed) - 1)
+    run = ses.speed[j] > SPEED_MIN
+    lo, hi = np.percentile(x, [1, 99])
+    b = np.clip(((x - lo) / (hi - lo) * nbins).astype(int), 0, nbins - 1)
+    occ = np.bincount(b[run], minlength=nbins).astype(float)
+    p = occ / occ.sum()
+    out = []
+    for u in units:
+        sp = ses.spikes[u] + shift
+        sp = sp[(sp >= t[0]) & (sp <= t[-1])]
+        k = np.clip(np.searchsorted(t, sp) - 1, 0, len(t) - 1)
+        k = k[run[k]]
+        if len(k) < min_spikes:
+            continue
+        lam = np.bincount(b[k], minlength=nbins) / np.maximum(occ, 1)
+        lm = np.sum(p * lam)
+        ok = (lam > 0) & (p > 0)
+        out.append(np.sum(p[ok] * lam[ok] / lm * np.log2(lam[ok] / lm)))
+    return float(np.median(out)) if out else np.nan, len(out)
+
+
+def event_rate_ratio(spikes, intervals, shift, t_end):
+    """Rate of the pooled spikes inside the intervals shifted by `shift` s, over the mean rate
+    (a clock check of an event table against spikes: the ratio should peak at shift 0)."""
+    iv = intervals + shift
+    n = np.sum(np.searchsorted(spikes, iv[:, 1]) - np.searchsorted(spikes, iv[:, 0]))
+    return (n / np.sum(iv[:, 1] - iv[:, 0])) / (len(spikes) / t_end)
+
+
+def clock_checks(ses):
+    """Spikes against position (CA1 spatial information) for each maze, spikes against the ripple
+    table (CA1 rate in ripples) and against the odor table (rate of all units during odors)."""
+    out = {}
+    ca1 = ses.cells("CA1")
+    if ses.pos_t is not None:
+        for i, (t0, t1) in enumerate(ses.maze_spans()):
+            out[f"maze {i + 1} spatial info"] = {s: spatial_info(ses, ca1, t0, t1, s) for s in CLOCK_SHIFTS_PF}
+    pooled = lambda units: np.sort(np.concatenate([ses.spikes[u] for u in units]))
+    if ses.states is not None and np.any(ses.states["label"] == "Ripple"):
+        sp, rip = pooled(ca1), ses.state_intervals("Ripple")
+        out["ripple CA1 rate ratio"] = {s: event_rate_ratio(sp, rip, s, ses.t_end) for s in CLOCK_SHIFTS_EV}
+    if ses.odor is not None:
+        sp = pooled(range(len(ses.spikes)))
+        iv = np.c_[ses.odor["start"], ses.odor["stop"]]
+        out["odor all-unit rate ratio"] = {s: event_rate_ratio(sp, iv, s, ses.t_end) for s in CLOCK_SHIFTS_EV}
+    return out
 
 
 def epoch_rate(spikes, intervals):
@@ -609,17 +765,31 @@ def analyse_maze(ses, span, rng_surr, rng_sub, regions=("CA1", "CA3", "RSC"), sl
     """Everything the maze claims use from one maze epoch of one Neuropixels session."""
     t0, t1 = span
     mask = speed_mask(ses, t0, t1)
-    M, lab, units, dropped = build(ses, regions, t0, t1, mask)
+    M, lab, units, dropped, sd = build(ses, regions, t0, t1, mask, return_sd=True)
     G = Gram(M)
     pairs = {k: (x, y, [z]) for k, (x, y, z) in NP_PAIRS.items()}
     fits = fit_all(M, G.C, lab, pairs, rng_surr, cca=cca)
     lag = lag_profiles(M, G.C, fits, LAGS) if lags else None
+    tr = trials(ses, t0, t1)
+    tc = trial_covs(ses, M, t0, mask, tr) if windows else None
     del M
     R = dict(lag=lag, session=f"{ses.subject} {ses.name}", subject=ses.subject, kind=ses.kind, lab=lab,
-             units=units, dropped=dropped, n_bins=G.T, C=G.C, fits=fits)
+             units=units, dropped=dropped, n_bins=G.T, C=G.C, fits=fits, sd=sd, n_trials=len(tr))
     nch = len(G.edges) - 1
-    R["C_half"] = [G.cov(np.arange(nch // 2)), G.cov(np.arange(nch // 2, nch))]
-    R["C_alt"] = [G.cov(np.arange(0, nch, 2)), G.cov(np.arange(1, nch, 2))]
+    halves = [np.arange(nch // 2), np.arange(nch // 2, nch)]
+    alts = [np.arange(0, nch, 2), np.arange(1, nch, 2)]
+    R["C_half"] = [G.cov(c) for c in halves]
+    R["C_alt"] = [G.cov(c) for c in alts]
+    # rate SD within each part (Hz), for the raw multiunit sums of fig2d
+    R["sd_half"] = [sd * np.sqrt(np.clip(np.diag(raw_cov(G, c)), 0, None)) for c in halves]
+    R["sd_alt"] = [sd * np.sqrt(np.clip(np.diag(raw_cov(G, c)), 0, None)) for c in alts]
+    if tc is not None:
+        R["n_trial_bins"] = tc["n_bins"]
+        R["n_trials_used"] = tc["n_trials"]
+        R["C_trial_half"] = [c for c, _ in tc["half"]]
+        R["C_trial_alt"] = [c for c, _ in tc["alt"]]
+        R["sd_trial_half"] = [sd * np.sqrt(np.clip(v, 0, None)) for _, v in tc["half"]]
+        R["sd_trial_alt"] = [sd * np.sqrt(np.clip(v, 0, None)) for _, v in tc["alt"]]
     if windows:
         R["win"] = window_angles(G, fits, {"CA1-CA3": ("CA1", "CA3"), "CA1-RSC": ("CA1", "RSC"),
                                            "CA3-RSC": ("CA3", "RSC")})
@@ -654,25 +824,29 @@ def analyse_two_maze(ses, rng_surr, regions=("CA1", "CA3", "RSC")):
     spans = ses.maze_spans()
     units = np.concatenate([ses.cells(a) for a in regions])
     lab = np.concatenate([[a] * len(ses.cells(a)) for a in regions])
-    Ms, keeps = [], []
+    Ms, keeps, sds = [], [], []
     for t0, t1 in spans:
-        M, keep = activity(ses, units, t0, t1, speed_mask(ses, t0, t1))
+        M, keep, sd = activity(ses, units, t0, t1, speed_mask(ses, t0, t1), return_sd=True)
         full = np.zeros((M.shape[0], len(units)), np.float32)
         full[:, keep] = M
         del M
         Ms.append(full)
         keeps.append(keep)
+        sd_full = np.zeros(len(units))
+        sd_full[keep] = sd
+        sds.append(sd_full)
     common = keeps[0] & keeps[1]
     pairs = {k: (x, y, [z]) for k, (x, y, z) in NP_PAIRS.items()}
     out = dict(session=f"{ses.subject} {ses.name}", subject=ses.subject, lab=lab[common],
                units=units[common], dropped=int((~common).sum()), mazes=[])
-    for (t0, t1), M in zip(spans, Ms):
+    for (t0, t1), M, sd in zip(spans, Ms, sds):
         M = np.ascontiguousarray(M[:, common])
         G = Gram(M, n_chunks=20)
         fits = fit_all(M, G.C, lab[common], pairs, rng_surr, cca=False)
         del M
         rate = np.array([epoch_rate(ses.spikes[u], np.array([[t0, t1]])) for u in units[common]])
-        out["mazes"].append(dict(span=(t0, t1), n_bins=G.T, C=G.C, fits=fits, rate=rate))
+        out["mazes"].append(dict(span=(t0, t1), n_bins=G.T, C=G.C, fits=fits, rate=rate, sd=sd[common],
+                                 n_trials=len(trials(ses, t0, t1))))
     return out
 
 
@@ -726,6 +900,7 @@ def summary_row(ses):
         row[f"{a} pyr"] = int(np.sum((ses.area == a) & (ses.ctype == PYR)))
         row[f"{a} not narrow"] = int(np.sum((ses.area == a) & (ses.ctype != "Narrow Interneuron")))
     row["types"] = ", ".join(sorted(set(ses.ctype)))
+    row["groups"] = "; ".join(f"{g}: {', '.join(v)}" for g, v in ses.groups.items())
     if ses.pos_t is not None:
         row["maze s"] = round(ses.pos_t[-1] - ses.pos_t[0], 1)
         row["gaps"] = ", ".join(f"{ses.pos_t[g]:.0f} s for {ses.pos_t[g + 1] - ses.pos_t[g]:.0f} s"
@@ -744,7 +919,8 @@ def summary_row(ses):
 
 
 def session_job(path, index, mode, seeds):
-    """One file's analysis, for a worker process. mode: maze, sleep, lags or odor.
+    """One file's analysis, for a worker process. mode: maze, sleep, ref (maze fits only), lags
+    or odor.
 
     seeds: dict of base seeds; each generator is seeded with [base, index] (index of the file in
     the sorted asset list), so a session's draws do not depend on the other sessions."""
@@ -753,6 +929,8 @@ def session_job(path, index, mode, seeds):
         set_threads(int(nthreads))
     ses = Session(path)
     row = summary_row(ses)
+    if mode in ("maze", "odor"):
+        row["clock"] = clock_checks(ses)
     kind, R = _job(ses, index, mode, seeds)
     return kind, R, row
 
@@ -768,6 +946,9 @@ def _job(ses, index, mode, seeds):
             return kind, analyse_two_maze(ses, rng_surr)
         if kind == "sinaps":
             return kind, analyse_sinaps(ses, rng_surr)
+    if mode == "ref" and kind == "novel":
+        return kind, analyse_maze(ses, ses.maze_spans()[0], rng_surr, rng_sub, sleep=False,
+                                  windows=False, cca=False)
     if mode == "sleep" and kind == "novel":
         return kind, analyse_maze(ses, ses.maze_spans()[0], rng_surr, rng_sub, sleep=True,
                                   windows=False, cca=False)
