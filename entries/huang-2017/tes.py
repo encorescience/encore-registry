@@ -7,9 +7,12 @@ needed are kept in memory.
 - ``live/data.tar.gz``: the current release (descriptor version 0.92, "Recording data have been
   updated following the published Correction Notice").
 - ``live/old/data.tar.gz``: the earlier release kept by CRCNS, whose voltages are exactly half
-  of the current ones. The paper's measured field SDs (depth-fields-as-strong) match the current
-  release and not the earlier one, so the current release is the main one and the earlier one is
-  shown as a variant wherever a magnitude depends on it.
+  of the current ones. The paper's correction (doi:10.7554/eLife.35178) says the voltages and
+  fields first reported "have to be multiplied by a factor of 2" and that the corrections are in
+  the data repository; the paper's text, which the claims come from, carries the corrected values,
+  and its measured field SDs (depth-fields-as-strong) match the current release. So the current
+  release is the main one and the earlier one is shown as a variant wherever a magnitude depends
+  on it.
 
 Where each parameter comes from is said at the parameter: the claims file (which cites the
 paper), a passage of the paper (author, step 1.6), an assumption, or a standard choice.
@@ -161,7 +164,8 @@ def pairs(d, coords="voxel", zooms=(1.0, 1.0, 1.0), count="directed", divide="lo
       spacings of the Methods, Human subjects and intracranial recording setup).
     - ``count``: "directed" (each electrode contributes its pair, so mutual pairs count twice)
       or "undirected" (each pair once).
-    ``strict``: radius test "<" in place of "<=" (a standard choice, shown not to matter).
+    ``strict``: radius test "<" in place of "<=" ("within a 10 mm radius" read as "<=", a standard
+    choice; the notebook shows "<" drops 2 of 502 MNI pairs and none of the voxel pairs).
     Returns a DataFrame with i, j (row positions in d), distance in m, and depth.
     """
     d = d.reset_index(drop=True)

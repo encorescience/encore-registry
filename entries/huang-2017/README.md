@@ -22,10 +22,16 @@ reasoning and the differences from the paper's method.
 The paper's head models were finite element meshes solved in Abaqus. This entry solves the same
 problem with a finite-volume scheme on the data set's 1 mm segmentations, with the paper's
 literature conductivities. The per-subject conductivity search (300 evaluations per montage in
-the paper; about 49 hours with this model at 1 mm, 3.3 hours at 2 mm) does not fit the run time,
+the paper; more than 30 hours with this model at 1 mm, about 3 hours at 2 mm) does not fit the run time,
 so the claims that need it are blocked. The claims are judged on the current release of the
-voltages, whose field SDs match the paper's; the earlier release, with half the voltages, is shown
-as a variant.
+voltages, which holds the values after the paper's published correction (voltages and fields
+multiplied by 2) and whose field SDs match the paper's; the earlier release, with half the
+voltages, is shown as a variant.
+
+The two reproduced claims that depend on how electrodes are paired rest on opposite readings: the
+depth and cortical field SDs match only with pairs chosen in voxel coordinates, and the own model
+beats other subjects' models significantly only with pairs chosen in MNI coordinates. Each meets
+its criterion under one reading, but no single reading reproduces both.
 
 Checks made in the notebook: counts per subject against the paper, the two releases against each
 other (the current one holds exactly twice the earlier voltages), duplicate tables, segmentation
@@ -34,13 +40,14 @@ the voxel coordinate units, the depth electrode naming against the contact spaci
 tolerance, the original MRI field of view, and how well a fitted affine places one subject's
 electrodes in another's head. Problems found: the sign of the voltages relative to the pads differs between
 subjects; the voxel coordinates are indices, not millimetres; the P014 montages are not
-described; the earlier release holds half the voltages of the current one, with no note of the
-factor; and much of the paper's data is not in the data set.
+described; the earlier release holds half the voltages of the current one, and the descriptor does not
+give the factor (the paper's correction does); the voxels pasted from a standard head below each
+MRI are not marked; and much of the paper's data is not in the data set.
 
 The record, with the reasons and the differences from the paper's method, is
 [`attempts/huang-2017-01.yaml`](../../attempts/huang-2017-01.yaml).
 
-- `reproduce_huang_2017.ipynb`: the analysis, about 30 minutes, most of it the 30 model solves.
+- `reproduce_huang_2017.ipynb`: the analysis, about 20 minutes, most of it the model solves.
 - `tes.py`: streaming the tables, segmentations and MRI masks from the bucket, electrode pairs,
   projected fields, the voxel model, the readout at the nearest brain voxel, the field-of-view
   truncation and the affine between voxel and MNI coordinates. Other notebooks on this

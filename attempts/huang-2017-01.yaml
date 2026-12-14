@@ -52,13 +52,15 @@ outcomes:
   blocked_by: too_large
   notes: Needs each subject-montage's model with individually optimized conductivities. The paper's search is a
     Pattern Search stopped after 300 evaluations of the 1 mm model, per subject-montage (Methods, Conductivity optimization).
-    One solve of this attempt's 1 mm model takes 21 to 52 s (reproduce_huang_2017.ipynb, the model cell), so 300
-    evaluations for 13 montages would take about 49 hours; on segmentations coarsened to 2 mm one evaluation took
-    about 3 s in development (89 in 4.5 min on P03), so the same search would take about 3.3 hours, over the 60-minute
-    limit for a notebook, and notebooks cannot pass results to each other. A notebook capped at 40 evaluations per
-    montage at 2 mm, followed by the 1 mm models, ran for 100 minutes without finishing and was stopped; its progress
-    was not saved. It is not part of the entry and no number from it is used. With the literature conductivities
-    (not this claim's model) the voltage correlations are 0.78 to 0.99 (reproduce_huang_2017.ipynb, finding-polarity).
+    One solve of this attempt's 1 mm model takes 16 to 42 s over the 13 montages (mean 35 s), so 300 evaluations
+    for 13 montages would take about 38 hours; on P03 coarsened to 2 mm one evaluation takes 2.4 to 3.3 s (mean 2.9
+    s), so the same search would take about 3.1 hours (reproduce_huang_2017.ipynb, claim:voltage-correlation, the
+    run-time cell). Both are over the 60-minute limit for a notebook, and notebooks cannot pass results to each other.
+    A shorter search tried while preparing the entry did not finish; it is not part of the entry and gives no number
+    here. With the literature conductivities (not this claim's model) the voltage correlations are 0.78 to 0.99
+    (reproduce_huang_2017.ipynb, finding-polarity).
+  notebook: reproduce_huang_2017.ipynb
+  output: claim:voltage-correlation
 - claim: fig5e-p03-field-correlation
   outcome: blocked
   blocked_by: too_large
@@ -78,7 +80,8 @@ outcomes:
     (reproduce_huang_2017.ipynb, claim:fig5fg-pooled-correlation): no reading puts the cortical count within 405
     +- 40.5 (135 to 591 over the pair readings and the two P014 readings; 453 with voxel pairs, each electrode with
     its pair, P014B). The depth count is within 164 +- 16.4 with voxel pairs, directed, P014B (176) and with MNI
-    pairs, directed, all four P014 montages (180). So by the criterion the N part would not hold under any reading.'
+    pairs, directed, all four P014 montages (180). So by the criterion the N part would not hold under any reading.
+    The paper''s correction (doi:10.7554/eLife.35178) says its new analyses "exclude duplicate measurement points", without saying which; this attempt excludes none.'
 - claim: depth-fields-as-strong
   outcome: reproduced
   notebook: reproduce_huang_2017.ipynb
@@ -90,16 +93,23 @@ outcomes:
     and P014 by its mid-line montage (P014B), the SD of the measured projected field is 0.0593 V/m over 453 cortical
     pairs and 0.0658 V/m over 176 depth pairs; depth over cortical 1.11. Five of the 32 readings on the current
     release put both within tolerance, all with voxel pairs and the localized distance (pairs counted once 0.0597
-    and 0.0655; each subject's mean subtracted 0.0592 and 0.0658). Dividing by the nominal spacing (10 or 5 mm,
-    the pair still the closest electrode within the radius) gives depth SDs of 0.054 to 0.058, below the tolerance;
-    pairs chosen in MNI coordinates give depth SDs below the cortical ones (ratio 0.71 to 0.88). On the earlier
-    release (old/) every SD is half as large (cortical 0.025 to 0.038, depth 0.021 to 0.034) and no reading is within
-    tolerance. Per subject, the cortical SD runs from 0.030 (P06) to 0.078 (P010) on the current release.
+    and 0.0655; each subject's mean subtracted 0.0592 and 0.0658). With voxel pairs, dividing by the nominal spacing
+    (10 or 5 mm, the pair still the closest electrode within the radius) gives depth SDs of 0.054 to 0.058, below the
+    tolerance; pairs chosen in MNI coordinates give depth SDs of 0.042 to 0.057, below the tolerance and below the
+    cortical ones (ratio 0.71 to 0.88). On the earlier release (old/) every SD is half as large (cortical 0.025 to
+    0.038, depth 0.021 to 0.034) and no reading is within tolerance. Per subject, the cortical SD runs from 0.030
+    (P06) to 0.078 (P010) on the current release. The outcome rests on pairs chosen in voxel coordinates, while
+    individual-anatomy-matters holds only with pairs chosen in MNI coordinates; no single pair reading reproduces
+    both, and the paper's pair counts do not decide between them (voxel pairs give P03 N = 69 against 45 and a cortical
+    N of 453 against 405).
   deviations:
-  - The claims are judged on the current release, which is the pinned one. Its voltages are twice those of the earlier
-    release under old/; the paper's two SDs match the current release under the reading above and no reading of
-    the earlier one, which is the evidence for which voltages the paper used (the correction notice was not read).
-    The earlier release is shown as a variant.
+  - The claims are judged on the current release, the most recent and the pinned one. Its voltages are twice those
+    of the earlier release under old/. The paper's correction (doi:10.7554/eLife.35178), read for this revision, says
+    that "all values we reported in the paper for measured voltages and field magnitudes have to be multiplied by
+    a factor of 2" and that "All corrections are also reflected in the data repository"; the paper's text the claims
+    were written from (PMC5370189) already carries the corrected values (for example the abstract's 0.8 V/m and these
+    SDs in V/m), so the current release holds the voltages the claims describe. The earlier release is shown as a
+    variant.
   - Depth electrodes are told apart by name (a leading D, or L/R then D); the notebook shows that these contacts
     sit about 5 mm from their neighbours and the others about 10 mm.
 - claim: fig6a-max-field-midline
@@ -141,7 +151,8 @@ outcomes:
     against 0.68 +- 0.21 (with voxel pairs, localized distance, each electrode with its pair, ten subjects, 0.795
     and 0.731). P03''s field slope is outside 0.72 +- 0.072 under every reading (0.848 to 1.095; 1.093 with that
     reading). The Corrected segmentations lower it to 0.848 to 0.949, still outside, and counting voxel coordinates
-    from 0 changes the numbers little. On the earlier release every slope is half as large and none of the three
+    from 0 changes the three numbers little (P03 1.014 to 1.094, both means within tolerance), though single
+    correlations move more (P09''s r of fields 0.789 to 0.875). On the earlier release every slope is half as large and none of the three
     numbers is within tolerance (P03 0.424 to 0.547, mean voltage slope 0.359 to 0.426, mean field slope 0.331 to
     0.403). The criterion defines only reproduced; the outcome is partially reproduced because two of its three
     numbers hold under every reading on the pinned release and the P03 example does not. The statement''s point,
@@ -194,7 +205,14 @@ outcomes:
     (one 40.5 mm off) and up to four in P07, P08 and P09; kept residuals have medians of 1.7 to 2.8 mm. Electrodes
     carried into another subject''s model land about as close to its brain as each subject''s own electrodes to
     its own (median 1.3 against 1.6 voxels; 94.5% against 99.7% within 5 voxels). The criterion''s reading that
-    holds is the MNI pair reading; every reading is weaker than the paper''s t(89) = 5.60.'
+    holds is the MNI pair reading; every reading is weaker than the paper''s t(89) = 5.60. The MNI reading rests on
+    376 pairs in all against 629 with voxel pairs, as few as 14 for P07 and 23 for P04. Leaving out one subject at
+    a time (72 comparisons), the two MNI readings that count each electrode with its pair stay below p = 0.05 whichever
+    subject is left out (lowest t = 2.85 and 2.59, P07 left out); the two that count each pair once lose it when
+    P010 is left out (t = 1.92 and 1.91, p = 0.059 and 0.060). Counting voxel coordinates from 0 gives t(89) = 2.67
+    to 4.25 with MNI pairs (p = 0.009 or less) and 0.50 to 2.28 with voxel pairs (p < 0.05 only for nominal distance,
+    each pair once, p = 0.025). The outcome holds with pairs chosen in MNI coordinates, while depth-fields-as-strong
+    holds only with pairs chosen in voxel coordinates; no single pair reading reproduces both.'
   deviations:
   - Substituted voxel model with literature conductivities, as for fig7-literature-slopes.
   - The data set gives MNI and voxel coordinates but not the normalization the paper used; positions are carried
@@ -211,7 +229,7 @@ outcomes:
   notes: 'Needs RMcut, the model truncated at the bottom of the original MRI, for the 11 montages other than P04
     and P06. The data set does not mark the pasted standard-head voxels, but each MRI is zero below its own field
     of view: in eight subjects a plane fits that edge to a median of 0.31 voxels or less (0.57 for P014), and P04
-    has none, as the paper says. P06, which the paper also says was not extended, does show such an edge. The occipital
+    has only 11 columns with head below the MRI, too few to fit a plane, as the paper says it was not extended. P06, which the paper also says was not extended, does show such an edge. The occipital
     pad of the original segmentations lies wholly or partly below the field of view in P03, P05, P07, P08, P09 and
     P014 (52 to 100% of its voxels), so the paper''s RMcut, which needed a pad, cannot be rebuilt from these files;
     where the paper put the pad in RMcut is not in the data set. A variant on the nine montages where it can be
@@ -277,7 +295,7 @@ findings:
   statement: The data set holds one fitted voltage per electrode. The recordings at each current, frequency and
     session (Figure 3), the raw recordings, the DTI scans, the alternative models (truncated, intact, without CSF,
     three-layer skull) and the models' predictions are not in it, though the paper says it made "all relevant measurement
-    data publicly available". Nine claims cannot be tested for that reason.
+    data publicly available". Seven claims cannot be tested for that reason.
   notebook: reproduce_huang_2017.ipynb
   output: finding-missing-data
 - kind: methods_unavailable
@@ -287,9 +305,9 @@ findings:
     For P03, MNI pairs counted per electrode give 48 pairs against the paper's 45 and voxel pairs 69, but no reading
     gives the pooled 405 cortical pairs, and the depth-field SDs match only with voxel pairs. (2) Which pad does
     the sign of each subject's voltages refer to? (3) What conductivity was given to the subgaleal electrodes? (4)
-    The start point, bounds, parameter space and mesh of the Pattern Search. (5) The paper's field SDs (0.059, 0.065
-    V/m) match the current release, whose voltages are twice those of the earlier one; which voltages did the published
-    analysis use? (6) How were electrodes carried between subjects for the 90 cross-subject comparisons (the SPM
+    The start point, bounds, parameter space and mesh of the Pattern Search. (5) The correction (doi:10.7554/eLife.35178)
+    says its new analyses "exclude duplicate measurement points" and that electrode locations were adjusted in a
+    few subjects; which points were excluded, and do the data set's coordinates carry the adjustments? (6) How were electrodes carried between subjects for the 90 cross-subject comparisons (the SPM
     normalization of each subject, or another registration)? (7) Where was the occipital pad placed in the truncated
     models (RMcut) of subjects whose pad in the realistic model lies below the original field of view?
 - kind: metadata_insufficient
@@ -298,7 +316,8 @@ findings:
   statement: The earlier release kept under live/old/ (data.tar.gz, and HuangLiu2016dataset.zip, descriptor 0.8)
     holds voltages that are exactly half of the current release's, in all 17 tables, with the same electrodes and
     coordinates. The descriptor's change history says only that the recording data were updated following the correction
-    notice, without the factor or which values are right. The paper's measured field SDs match the current values,
+    notice, without the factor or which values are right, and the old files carry no note. The correction itself
+    (doi:10.7554/eLife.35178) gives the factor of 2, and the paper's measured field SDs match the current values,
     so a user of the earlier files would read fields half as strong as the paper's.
   versions:
   - live/old/data.tar.gz
@@ -313,6 +332,8 @@ findings:
     head (Methods, General procedure), and nothing marks which voxels these are. Each MRI is zero below its own
     field of view, which shows the edge. In the original segmentations of P03, P05, P07, P08, P09 and P014 the occipital
     pad lies wholly or partly on the pasted part.
+  notebook: reproduce_huang_2017.ipynb
+  output: finding-pasted-voxels
 verifications:
 - date: '2026-12-14'
   kind: agent
@@ -505,3 +526,182 @@ verifications:
     outcome: blocked
     reason: Needs the optimized conductivities.
     response: No change of outcome.
+- date: '2026-12-14'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: The full executed notebook of the first revision, the helper module, the claims file and the attempt
+    record, with the paper's full text (round 2). Its report is transcripts/huang-2017/verifier-2-report.md.
+  results:
+  - claim: electrode-counts
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 26: every per-subject count and both totals (1205 of 1380) match, under all three P014 readings
+      and in both releases.'
+    response: No change.
+  - claim: fig3a-linear-with-intensity
+    agrees: true
+    outcome: blocked
+    reason: 'Cell 19: no file holds per-current, per-frequency or per-session values.'
+    response: No change. Finding 4 said nine claims are blocked for missing data; it now says seven, as the outcomes
+      give.
+  - claim: fig3b-frequency-drop
+    agrees: true
+    outcome: blocked
+    reason: 'Cell 19: no file holds per-current, per-frequency or per-session values.'
+    response: No change.
+  - claim: fig3c-stability
+    agrees: true
+    outcome: blocked
+    reason: 'Cell 19: no file holds per-current, per-frequency or per-session values.'
+    response: No change.
+  - claim: voltage-correlation
+    agrees: true
+    outcome: blocked
+    reason: 'Accepts the author''s reading of the protocol for too_large. Some of the run-time figures behind the
+      estimate are not in the outputs: the record says one solve takes 21 to 52 s and cell 47 says 20 to 53 s, while
+      cell 20 prints 16 s (P010) to 42 s and cell 21 48 s at a tighter tolerance; "89 in 4.5 min on P03" and the
+      capped notebook that "ran for 100 minutes" are not in any output. The conclusion does not change. The README
+      says "about 30 minutes"; cell 48 prints a total of 18.9 min.'
+    response: 'A run-time cell (claim:voltage-correlation) now prints the 1 mm solve times of the 13 montages (16
+      to 42 s, about 38 hours for the paper''s search) and times five evaluations on P03 coarsened to 2 mm (2.4 to
+      3.3 s, about 3.1 hours). The record''s notes give these numbers, and the blocked-claims cell and the README
+      give them rounded (more than 30 hours at 1 mm, about 3 hours at 2 mm), as they vary a little from run to run;
+      the development figures and the capped notebook''s run time were removed. The README and entry.yaml now give
+      about 20 minutes (this run 19.4 min).'
+  - claim: fig5e-p03-field-correlation
+    agrees: true
+    outcome: blocked
+    reason: 'Cell 33: the P03 count is 48 with MNI pairs counted per electrode, which is within 45 +- 4.5. The tes.pairs
+      docstring says the strict radius test is "shown not to matter"; no output shows this.'
+    response: 'No change of outcome. A data-check cell now counts the pairs under both radius tests: "<" drops 2
+      of 502 MNI pairs and none of the 845 voxel pairs; the docstring now says so.'
+  - claim: field-correlation-per-subject
+    agrees: true
+    outcome: blocked
+    reason: Accepts the author's reading of the protocol for too_large.
+    response: No change.
+  - claim: fig5fg-pooled-correlation
+    agrees: true
+    outcome: blocked
+    reason: 'Cell 33: no reading gives a cortical count within 405 +- 40.5.'
+    response: No change of outcome. The notes now say that the paper's correction excludes duplicate measurement
+      points without saying which, and that this attempt excludes none.
+  - claim: depth-fields-as-strong
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 29: 0.0593 and 0.0658 V/m on the current release; 5 of 32 readings pass, 0 on the earlier release.
+      The outcome depends on which release is used, but that choice is not marked assumed; it is stated as a deviation
+      and the data support it. Cell 36 adds independent support: the model slopes are about 0.8 on the current release
+      and about 0.4 on the earlier one. Still open: no single pair reading reproduces both this claim (voxel pairs
+      only) and individual-anatomy-matters (MNI pairs only), and neither the record nor the Summary says so; the
+      release choice is inferred, not documented, as the correction text has not been read. "Dividing by the nominal
+      spacing gives a depth SD of 0.054 to 0.058" is true only for voxel pairs; with MNI pairs the depth SD is 0.042
+      to 0.051.'
+    response: 'The correction (doi:10.7554/eLife.35178) has now been read and quoted in the header, the helper and
+      the deviation: it says the published voltages and fields "have to be multiplied by a factor of 2" and that
+      the corrections are in the data repository, and the paper''s text the claims come from already carries the
+      corrected values. So the current release is documented as the corrected one, and the choice is no longer an
+      inference from this claim''s own numbers. The notes, the Result cell, the Summary and the README now say that
+      this claim and individual-anatomy-matters rest on opposite pair readings. The nominal-divisor sentence now
+      says it is for voxel pairs and gives the MNI depth SDs, 0.042 to 0.057 over all MNI readings (0.042 to 0.051
+      with the nominal divisor). The header no longer reads as if the paper''s SDs were twice the earlier release''s.'
+  - claim: fig6a-max-field-midline
+    agrees: true
+    outcome: blocked
+    reason: Accepts the author's reading of the protocol for too_large.
+    response: No change.
+  - claim: p014-lateral-montages
+    agrees: true
+    outcome: blocked
+    reason: Accepts the author's reading of the protocol for too_large.
+    response: No change.
+  - claim: max-field-08-at-2ma
+    agrees: true
+    outcome: blocked
+    reason: Accepts the author's reading of the protocol for too_large.
+    response: No change.
+  - claim: prediction-error-maxima
+    agrees: true
+    outcome: blocked
+    reason: Accepts the author's reading of the protocol for too_large.
+    response: No change.
+  - claim: fig6c-deep-field
+    agrees: true
+    outcome: blocked
+    reason: Accepts the author's reading of the protocol for too_large.
+    response: No change.
+  - claim: fig7-literature-slopes
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Agrees now (not_reproduced in round 1). With the release settled, cell 36 shows both means within tolerance
+      in all 48 current-release rows, while P03 (0.848 to 1.095) is out in every row. The criterion defines only
+      reproduced, so partially reproduced is a fair use of the protocol. It rests on the substitute voxel model and
+      on the sign set from the data; both are stated. Cell 14 says counting voxel coordinates from 0 does not change
+      the results, which is shown only for fig7, and there P09''s r_E moves from 0.789 to 0.875.'
+    response: 'No change of outcome. Cell 14 now says that counting from 0 changes the three slopes little (P03 1.014
+      to 1.094, both means within tolerance) but moves single correlations (P09 r_E 0.789 to 0.875), and the base-0
+      variant is now also run for individual-anatomy-matters.'
+  - claim: optimal-conductivities
+    agrees: true
+    outcome: blocked
+    reason: Accepts the author's reading of the protocol for too_large.
+    response: No change.
+  - claim: median-better-distribution
+    agrees: true
+    outcome: blocked
+    reason: Accepts the author's reading of the protocol for too_large.
+    response: No change.
+  - claim: median-magnitude-not-different
+    agrees: true
+    outcome: blocked
+    reason: Accepts the author's reading of the protocol for too_large.
+    response: No change.
+  - claim: individual-anatomy-matters
+    agrees: true
+    outcome: reproduced
+    reason: 'Yes, with a caveat. Cell 41: with MNI pairs, t(89) = 3.11 to 3.92. The registration-matched control
+      still passes there (p = 0.021 to 0.027). assumed is set and the registration assumption is stated and reasonable.
+      Caveat: it rests on few pairs; the MNI reading uses 376 pairs in total against 629 with voxel pairs, with 14
+      for P07 and 23 for P04; every reading is weaker than the paper''s t(89) = 5.60. It passes only with pairs
+      chosen in MNI coordinates, depth-fields-as-strong only with voxel pairs, and neither the record nor the Summary
+      says they rest on opposite readings. The base-0 variant is not run for this claim.'
+    response: 'No change of outcome. A new cell gives the test with each subject left out and with voxel coordinates
+      counted from 0. Leaving one subject out, the two MNI readings that count each electrode with its pair stay
+      below p = 0.05 for every subject left out (lowest t = 2.85 and 2.59, P07 out); the two that count each pair
+      once lose it with P010 out (p = 0.059 and 0.060). Counting from 0 gives t(89) = 2.67 to 4.25 with MNI pairs
+      and 0.50 to 2.28 with voxel pairs. The pair counts, the leave-one-out result and the opposite readings are now
+      in the notes, the Result cell, the Summary and the README.'
+  - claim: extended-fov-better
+    agrees: true
+    outcome: blocked
+    reason: 'Cell 44: the occipital pad lies 52 to 100% below the original field of view in six subjects. The 9-montage
+      variant is correctly kept out of the outcome. The notes say P04 has none, but cell 44 shows 11 columns. Finding
+      7 (the unmarked pasted voxels) names no notebook or output, although cell 44 shows the edge of the field of
+      view.'
+    response: The notes now say P04 has only 11 columns with head below the MRI, too few to fit a plane. The field-of-view
+      cell is tagged finding-pasted-voxels and finding 7 names it.
+  - claim: csf-matters-for-magnitude
+    agrees: true
+    outcome: blocked
+    reason: None of these data are in the data set.
+    response: No change.
+  - claim: three-layer-skull-no-gain
+    agrees: true
+    outcome: blocked
+    reason: None of these data are in the data set.
+    response: No change.
+  - claim: dti-no-advantage
+    agrees: true
+    outcome: blocked
+    reason: None of these data are in the data set.
+    response: No change.
+  - claim: calibrated-magnitude-unbiased
+    agrees: true
+    outcome: blocked
+    reason: Accepts the author's reading of the protocol for too_large.
+    response: No change.
+  - claim: peak-under-electrodes
+    agrees: true
+    outcome: blocked
+    reason: Accepts the author's reading of the protocol for too_large.
+    response: No change.
