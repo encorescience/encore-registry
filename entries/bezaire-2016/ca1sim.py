@@ -473,7 +473,8 @@ def summarize(run, tend=None, readings=LOCAL_READINGS, keep_all_spikes=False):
                 spec["pyramidal_spectrum"] = (f, p)
         pooled = spectrum_peaks(lt[np.isin(ltype, CA1_TYPES)], tend=min(tend, 2000.0))[0]
         local[key] = {"ncells": ncell, "spectra": spec, "freqs": f, "type_power": power, "pooled": pooled,
-                      "nspikes": {ty: int(((ltype == ty) & (lt > CROP)).sum()) for ty in CA1_TYPES}}
+                      "nspikes": {ty: int(((ltype == ty) & (lt > CROP)).sum()) for ty in CA1_TYPES},
+                      "pyr_sdf": sdf(lt[ltype == "pyramidalcell"], tend=min(tend, 2000.0))}
         if keep_all_spikes:
             local[key]["spikes"] = {ty: (lt[ltype == ty], lgid[ltype == ty]) for ty in CA1_TYPES}
     last_spike = float(t.max()) if len(t) else np.nan

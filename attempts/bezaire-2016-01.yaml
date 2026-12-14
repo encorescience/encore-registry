@@ -108,11 +108,16 @@ outcomes:
     that part, the third expected value, could not be tested; the descriptor lists that run
     (ca1_nlfp_long_exc_065_01_02) at 55377 s (15.4 h) on 3584 processors. The other 4000 ms run in
     sim-1, ca1_olmVar_gH_30_03 (1680 Comet processors, ComputeLFP = 1), took 17.28 h and gives 2.78
-    TB by the same estimate.
+    TB by the same estimate. Every process of the control holds the same cells to within one, and
+    in the nine benchmark runs host 0's memory times the processor count is 2.74 to 3.02 TB (one
+    Comet run records 0), so the estimate does not rest on host 0 being typical by chance.
   deviations:
   - memory.dat records one process only (host 0); the total over processors is estimated as that
-    process's last reading times the number of processors, assuming equal memory per process (load
-    balance 0.998 or more). This is the assumption the outcome rests on.
+    process's last reading times the number of processors, assuming equal memory per process. This
+    is the assumption the outcome rests on. It is supported by how the cells are spread (position.dat's
+    host column; host = gid mod 3584, so every process holds 94 to 95 CA1 cells and 221 to 222 cells
+    in all) and by the benchmark runs, where host 0's last reading times the processor count stays at
+    2.74 to 3.02 TB from 1680 to 3488 processors. No other process's memory is recorded.
   - The four-hour part is untested; measured holds the memory estimate twice and the run time with
     the LFP analog.
 - claim: afferent-spikes-per-cycle
@@ -146,7 +151,10 @@ outcomes:
     question said), so reading (ii) gives it 883 and 457. At 100 um, under (i) on every control and
     under (ii) on the 4 s control, theta power is 846 to 974 and gamma power 328 to 457; the three
     frequencies match in 18 of 24 readings, all with the 50 to 2000 ms window. Before the answer
-    the outcome was partially_reproduced.
+    the outcome was partially_reproduced. With 100 um around 2000;500 (a variant) ctrl_02 and
+    ctrl_03 give 911 and 884. The LFP analog does not locate the electrode; in the three runs that
+    record 2000;500;120 its gamma-band correlation with the local pyramidal SDF picks that point in
+    none, so the point is not tested by the data.
   deviations:
   - The outcome rests on the code's reading (ii) of open detail 4, as the amended claims file
     marks it, and on an assumed electrode point for ctrl_03, which records none. The point taken is
@@ -154,6 +162,11 @@ outcomes:
     (4 s control, Figure 6C and 6D runs), apart from ca1oVgH_PV_04_rmp8, which records the code's
     default 200;100;120 (SimTracker @SimRun/SimRun.m line 64, mbezaire/ca1 setupfiles/parameters.hoc
     line 42). The other two points are shown; under them the outcome would be partially_reproduced.
+    The point is chosen from the receipts; the runs are named centerlfp and centerctrl and 2000 um is
+    the middle of the 4000 um arena, which fits. A test of the point from the LFP analog failed on the
+    runs whose point is known, so it cannot support or refute the choice (cell
+    electrode-point-from-lfp). Whether the paper's tables used this point is asked of a reader
+    (questions/bezaire-2016.yaml) and of the authors (findings).
 - claim: fig4b-celltype-theta
   outcome: reproduced
   notebook: reproduce_bezaire_2016.ipynb
@@ -191,7 +204,9 @@ outcomes:
     every cycle from the first peak in a bin centred 318 to 6 degrees, within 90 degrees of the
     trough. The answer's reading (ii) of open detail 4 is, for the 4 s control, its own MaxEDist of
     100 um around its recorded point 2000;500;120, the second of the four local-cell readings
-    already run; the outcome is unchanged.
+    already run; the outcome is unchanged. The filter runs forwards and backwards from the start of
+    the trace, so edge effects can move the first trough by a few ms (about 7 ms in the verifier's
+    synthetic test); 28.1 ms is about 100 ms inside the 128 ms bound.
 - claim: fig4a-theta-stable
   outcome: reproduced
   assumed: true
@@ -200,9 +215,11 @@ outcomes:
   notes: Theta power per window stays within 0.85 to 1.14 (reading a) and 0.66 to 1.24 (reading
     b) times its median for the LFP analog (CV 0.067 and 0.107), and within 0.85 to 1.24 for the
     local pyramidal SDF. The theta peak, taken within 5 to 10 Hz as the criterion defines it, lies
-    in 5 to 10 Hz in every window. Under a stricter reading, the window's 2 to 20 Hz maximum in 5 to
-    10 Hz, the claim fails; 3 of 30 (a) and 22 of 70 (b) LFP windows peak between 10 and 11 Hz, and
-    the mean peak rises from 8.59 Hz before 2 s to 8.93 Hz after.
+    in 5 to 10 Hz in every window. Under a stricter reading, this attempt's own and not the
+    criterion's, the window's 2 to 20 Hz maximum in 5 to 10 Hz, the claim fails; 3 of 30 (a) and 22
+    of 70 (b) LFP windows peak between 10 and 11 Hz (at 10.38 or 10.99 Hz, within the multitaper
+    half-bandwidth of 3 or 4 Hz of 10 Hz; every window's peak is printed), and the mean peak rises
+    from 8.59 Hz before 2 s to 8.93 Hz after.
   deviations:
   - The criterion's "theta peak lies within 5 to 10 Hz" is vacuous when the peak is taken within 5
     to 10 Hz; the outcome follows the criterion as written, an assumption, and the stricter reading
@@ -262,7 +279,9 @@ outcomes:
     1.13e-07). The answer added reading (ii); for the 4 s control it is 100 um around 2000;500;120
     (its receipt's MaxEDist is 100, not 500 as the question said), where seven levels match but
     neurogliaform (p 0.70) and SC-A (p 0.50) are not significant, so the 500 um match of all nine is
-    a variant, not a reading. The outcome is unchanged.
+    a variant, not a reading. The outcome is unchanged. Whether open detail 4 should name the point
+    the runs record (2000, 500) um, at 100 and 500 um, as a reading is asked of a reader
+    (questions/bezaire-2016.yaml); the 500 um reading would make this claim reproduced.
 - claim: table5-firing-rates
   outcome: not_reproduced
   notebook: reproduce_bezaire_2016.ipynb
@@ -362,7 +381,9 @@ outcomes:
     electrode point. Around 200;100 or 200;500 the 0.5 Hz run peaks at 9.8 Hz, in theta, so the
     pattern fails (4 of 12 values); under reading (i), 100 um around the Methods' point, the pattern
     holds and 4 of 12 values match, the powers being about 500 times below Table 7. Before the
-    answer the outcome was partially_reproduced.
+    answer the outcome was partially_reproduced. With 100 um around 2000;500 (a variant, the
+    legends' radius at the recorded point) the pattern holds against every control and 5 of 12
+    values match, so the pattern fails only around the two points near the arena's edge.
   deviations:
   - The outcome rests on the code's reading (ii) and on the electrode point assumed for runs that
     record none, 2000;500;120 (see fig4-pyr-theta-peak). Around the code's default point or the
@@ -389,7 +410,10 @@ outcomes:
     or 200;500 PV+ basket muting leaves 31.7 to 34.2% and the pattern fails, as under (i) (35 to 38%,
     no power in tolerance). The 4 s control (own radius 100 um) is not compared with the 500 um runs
     under (ii). Before the answer the outcome was partially_reproduced, with the pattern holding at
-    100 um around the run's point, which is no longer a reading for these runs.
+    100 um around the run's point, which is no longer a reading for these runs. With 100 um around
+    2000;500 in every run (a variant) the pattern holds against every control (PV+ basket muting
+    leaves 1.6 to 1.7%) and no power is in tolerance; the reading (i) failure comes from the Methods'
+    point, 200 um from the arena's longitudinal edge.
   deviations:
   - The outcome rests on the code's reading (ii) and on the electrode point assumed for runs that
     record none, 2000;500;120. Around the code's default point or the Methods' point the pattern
@@ -417,7 +441,8 @@ outcomes:
     (i) and around the points 200;100 and 200;500 the pattern holds and 8 of 9 match (SC-A 7.81
     against 9.8 +- 0.98 Hz), which the criterion counts as partially reproduced. Before the answer
     the outcome was the same, resting on 100 um around the run's point, which is no longer a reading
-    for these runs (they record MaxEDist 500).
+    for these runs (they record MaxEDist 500). With 100 um around 2000;500 (a variant) all nine
+    match as well.
   deviations:
   - The outcome rests on the code's reading (ii) and on the electrode point assumed for runs that
     record none, 2000;500;120; under the other points it would be partially_reproduced.
@@ -446,7 +471,12 @@ outcomes:
     doubling leaves 21.1% and halving 26.2% of control theta power, the theta powers are 190 and
     230, and the pattern fails as before (3 of 5 values). These runs are not compared with the 500
     um controls ctrl_02 and ctrl_03. That 500 um match is a variant, not these runs' own radius. The
-    outcome is unchanged.
+    outcome is unchanged. Against ctrl_02 and ctrl_03 at 100 um around 2000;500 (a variant) halving
+    keeps 25.4 and 26.2%, also above the bound.
+  deviations:
+  - A run's theta power is compared only with a control whose local cells use the same radius; a
+    500 um set holds about 25 times the cells of a 100 um set. This is the attempt's choice, not the
+    claims file's; across radii the ratios are not shown.
 - claim: fig6d-pv-vs-som-disinhibition
   outcome: partially_reproduced
   notebook: reproduce_bezaire_2016.ipynb
@@ -463,6 +493,8 @@ outcomes:
     = 100 and ElectrodePoint 2000;500;120, so the answer's reading (ii) is 100 um around (2000, 500)
     um, where the theta powers are 59.2 (PV+) and 852 (SOM+), the order holds and 2 of 4 values
     match; the 500 um match is a variant, not these runs' own radius. The outcome is unchanged.
+    Whether the paper used 500 um around (2000, 500) um for these runs is asked of a reader
+    (questions/bezaire-2016.yaml).
   deviations:
   - Both runs record 4000 ms in their receipts and end at 2900 ms; neither lasted 1600 ms. Each is
     analysed over 50 to 2000 ms, as the criterion says for runs of 2000 ms or more.
@@ -482,7 +514,8 @@ outcomes:
     basket (62.5 or 64.45 Hz) and neurogliaform (33.2 to 41.0 Hz) networks peak in gamma, so the
     pattern holds. Under the answer's reading (ii), the runs' own 500 um radius around the assumed
     point 2000;500, all six values match (measured); around 200;500 five, around 200;100 three, and
-    under reading (i) four of six. Before the answer the outcome was partially_reproduced.
+    under reading (i) four of six. Before the answer the outcome was partially_reproduced. With 100
+    um around 2000;500 (a variant) four of six match.
   deviations:
   - The outcome rests on the code's reading (ii) and on the electrode point assumed for runs that
     record none, 2000;500;120; under the other points it would be partially_reproduced.
@@ -505,7 +538,8 @@ outcomes:
     six of six values); around the other points and under reading (i) four of six match. PV_02
     keeps PV_01's connection counts and changes the synapse set (SynData 136), and PV_03 changes the
     counts onto interneurons, which places them as the +input wgt and +input number steps. Before
-    the answer the outcome was partially_reproduced.
+    the answer the outcome was partially_reproduced. With 100 um around 2000;500 (a variant) four of
+    six match.
   deviations:
   - The outcome rests on the code's reading (ii) and on the electrode point assumed for runs that
     record none, 2000;500;120; under the other points it would be partially_reproduced.
@@ -533,7 +567,7 @@ outcomes:
     answer's reading (ii), the runs' own 500 um radius around the assumed point 2000;500, the 0.4 Hz
     theta power matches as well (2.3e2, nine of nine values); around the other points and under
     reading (i) eight of nine match (1.64 against 230 under (i)). Before the answer the outcome was
-    partially_reproduced.
+    partially_reproduced. With 100 um around 2000;500 (a variant) eight of nine match.
   deviations:
   - The outcome rests on the code's reading (ii) and on the electrode point assumed for runs that
     record none, 2000;500;120; under the other points it would be partially_reproduced.
@@ -548,8 +582,12 @@ outcomes:
     5.7e-05 to 0.0017. The paper reports p = 1.8e-05. Under the answer's reading (ii) the 4 s
     control (own radius 100 um) is not pooled with the 500 um runs, so ctrl_02 and ctrl_03 are the
     controls; GABA-A only keeps 23 to 25% and GABA-A strong 145 to 148% of control theta power,
-    ANOVA p 6.3e-05 to 1.1e-04 over the three electrode points. The outcome is unchanged.
+    ANOVA p 6.3e-05 to 1.1e-04 over the three electrode points. The outcome is unchanged. With 100 um
+    around 2000;500 in every run (a variant), the 4 s control pooled, GABA-A only keeps 23% and GABA-A
+    strong 151 to 152% of control theta power, three-way p = 1.1e-05.
   deviations:
+  - The 4 s control is pooled only with runs whose local cells use the same radius, the attempt's
+    choice, not the claims file's.
   - The first Figure 6H control is not in the data set; the 4 s control serves as the third control
     under open detail 3 (a), and the two deposited controls alone are shown as well.
 - claim: fig6-supp1h-gabab-frequency
@@ -559,7 +597,9 @@ outcomes:
   notes: In every reading all three GABA-A only runs peak at 9.77 Hz in theta against 7.81 Hz in
     every control, a difference of exactly one frequency bin (1.95 Hz), the criterion's minimum; the
     overall peak moves from 7.81 to 11.72 Hz. Under the answer's reading (ii), at every electrode
-    point, the same frequencies hold (theta peak 7.81 to 9.77 Hz). The outcome is unchanged.
+    point, the same frequencies hold (theta peak 7.81 to 9.77 Hz). The outcome is unchanged. The
+    difference is 1.953125 Hz, one bin of the 1000/512 Hz grid and 0.003125 Hz above the 1.95 Hz
+    threshold, so the comparison's 1e-9 slack does not decide it.
 - claim: gabaa-weight-300x
   outcome: reproduced
   notebook: reproduce_bezaire_2016.ipynb
@@ -667,4 +707,259 @@ findings:
     record, their Table 7 values match; around the code's default (200, 100) um or the Methods'
     (200, 500) um the pyramidal powers are 1.7 to 6 times smaller, the 0.5 Hz run keeps its overall
     peak in theta, and PV+ basket muting leaves a third of control theta power. Where was the
-    electrode in these runs?
+    electrode in these runs? The LFP analog does not settle it; in the three runs that record
+    2000;500;120, its correlation with the local pyramidal SDFs does not pick that point.
+verifications:
+- date: '2026-12-14'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 1. The executed notebook with the conclusion cells and the summary removed, the helper
+    module ca1sim.py and the claims file, with the paper's full text. The verifier tested the helper
+    functions on synthetic inputs and listed the sim-1 bucket itself. It had no attempt record. Its
+    report is transcripts/bezaire-2016/verifier-1-report.md.
+  results:
+  - claim: network-size
+    agrees: true
+    outcome: reproduced
+    reason: Cell 20, every cell count matches exactly. The synapse total is 5.14e9, within 10% of 5.19e9
+      and equal to the Table 1 sum.
+    response: No change.
+  - claim: table1-synapse-counts
+    agrees: true
+    outcome: reproduced
+    reason: Cell 22, 99 of 99 entries match; CA3 to pyramidal is 3.728e9.
+    response: No change.
+  - claim: table2-benchmarks
+    agrees: true
+    outcome: reproduced
+    reason: Cell 24, all nine times are within 0.01 s of the table; exchange time and load balance also
+      match.
+    response: No change.
+  - claim: resources-4s
+    agrees: true
+    outcome: partially_reproduced
+    reason: Cell 26, memory is about 3.09 TB, an estimate (host 0 times processors), inside 2.7 to 4.4
+      TB. The run with the high-accuracy LFP took 12.5 h, under 13.2 h. No 4 s run without the LFP
+      exists, so the 4 h part cannot be tested. (Problem 5) The criterion asks for the sum over
+      processors; memory.dat holds host 0 only, so 3.09 TB is an extrapolation, and load balance
+      measures compute time, not memory, so it does not support equal memory per process.
+    response: The load-balance argument is dropped. The notebook now shows how the cells are spread
+      over processes (position.dat's host column; host = gid mod 3584, 94 to 95 CA1 cells and 221 to
+      222 cells in all on every process) and host 0's last memory reading in the nine benchmark runs,
+      whose product with the processor count stays at 2.74 to 3.02 TB from 1680 to 3488 processors.
+      The deviation now rests the assumption on these and says no other process's memory is recorded.
+      Outcome unchanged.
+  - claim: afferent-spikes-per-cycle
+    agrees: true
+    outcome: reproduced
+    reason: Cell 29, the afferent rate is 0.651 Hz and there are 37,888 spikes per cycle.
+    response: No change.
+  - claim: fig4-pyr-theta-peak
+    agrees: true
+    outcome: reproduced
+    reason: Cell 31, all five values match for ctrl_03 under reading (ii). That rests on the code and on
+      the assumed electrode point 2000;500. Under reading (i) the three frequencies match but the
+      powers are about 500 times too small. (Problem 2) The notebook adopts 2000;500;120 for runs that
+      record no point, while the SimTracker and SimRun default is 200;100;120, under which the values
+      miss; the adopted point is chosen partly because it reproduces the paper, so the outcome rests on
+      this assumption as well as on the code. (C) It could not check the SimTracker default point at
+      the time of the analysis.
+    response: Kept, as the verifier does, and still marked assumed. The deviation now gives the basis
+      of the point apart from its results (every run that records a point records 2000;500;120 but one
+      later run; the runs named centerlfp and centerctrl; 2000 um is the middle of the arena). A new
+      cell (electrode-point-from-lfp) tests whether the LFP analog locates the electrode; in the three
+      runs that record 2000;500;120 it does not pick that point, so the test cannot settle the choice,
+      and this is said. The model repository's history starts in 2017 (git clone of mbezaire/ca1), after
+      the runs, so the default at the time could not be checked either. The question is put to a reader
+      (questions/bezaire-2016.yaml) and stays asked of the authors (findings).
+  - claim: fig4b-celltype-theta
+    agrees: true
+    outcome: reproduced
+    reason: Cell 33, reading (a) holds, with every type at 7.81 Hz, under (ii) for ctrl_02 and ctrl_03,
+      and under (i) 3d on the 4 s control over 50 to 2000 ms.
+    response: No change.
+  - claim: fig4d-gamma-71hz
+    agrees: true
+    outcome: not_reproduced
+    reason: Cell 35, none of readings (a) to (d) holds in any combination. The pooled and LFP gamma peaks
+      are about 25.4 to 25.6 Hz, and at most 4 of 8 interneuron types peak near 71 Hz.
+    response: No change.
+  - claim: fig4a-theta-onset
+    agrees: true
+    outcome: reproduced
+    reason: Cell 37, the first trough is at 28 ms, the intervals are 101, 107 and 117 ms, and pyramidal
+      firing peaks within 90 degrees of the trough from the first cycle, under all four readings.
+      (Problem 9) In its synthetic test filtfilt edge effects moved the first trough by about 7 ms,
+      which does not threaten the 28 ms against 128 ms test.
+    response: The notes and the result now say that edge effects can move the first trough by a few
+      ms and that 28.1 ms is about 100 ms inside the bound. Outcome unchanged.
+  - claim: fig4a-theta-stable
+    agrees: true
+    outcome: reproduced
+    reason: Cell 39, theta power stays within 0.66 to 1.24 of the median (CV 0.07 to 0.11), and the
+      criterion's in-band test passes as written. (Problem 6) The 2 to 20 Hz peak test is the author's
+      own; the criterion's in-band test is trivially true as written. Under the author's version the
+      claim fails narrowly (peaks up to 11.0 Hz, within the multitaper bandwidth). The reading should
+      be stated as the author's. (C) The frequency of each window was not printed.
+    response: The notebook, notes and result now call the stricter test this attempt's own, not the
+      criterion's, and the notebook prints every window's 2 to 20 Hz peak frequency (the windows above
+      10 Hz peak at 10.38 or 10.99 Hz). Outcome unchanged.
+  - claim: fig4c-gamma-at-trough
+    agrees: true
+    outcome: reproduced
+    reason: Cell 41, the largest gamma envelope is in the bin centred on 6 degrees, and Kruskal-Wallis
+      gives p = 1.9e-80.
+    response: No change.
+  - claim: table5-phases
+    agrees: true
+    outcome: reproduced
+    reason: Cell 43, under (i) xy all nine phases are within 36 degrees (largest difference 16); the same
+      holds under (ii) xy.
+    response: No change.
+  - claim: table5-modulation
+    agrees: true
+    outcome: partially_reproduced
+    reason: Cell 45, only the all-cells reading gets close; 8 of 9 levels match (axo-axonic 0.062 against
+      0.07 +- 0.007) and every p < 0.05. Under the local readings 1 to 7 levels match and the
+      neurogliaform and SC-A p values are above 0.05 or missing. The non-claims 500 um variant matches 9
+      of 9. (Problem 1) The paper's absolute numbers match only with 500 um around (2000, 500), even for
+      the runs whose receipts record MaxEDist = 100; the OSF control is not the descriptor's run (other
+      name, RunTime 45107 s against 55377 s), so its MaxEDist of 100 says nothing about the run the
+      paper analysed. This is a gap in the claims file's open detail 4, not a coding error, and it is
+      what makes table5-modulation, fig6c and fig6d fall short of reproduced. (C) It asked for the OSF
+      control's receipt beside the descriptor's Table 1 entry.
+    response: The gap is put to a reader as a question (questions/bezaire-2016.yaml), with the claim
+      unchanged. The notebook now prints the OSF control's receipt beside the descriptor's entry (same
+      stimulation, connection, synapse and cell sets, duration, machine and processors; other name and
+      RunTime; MaxEDist 100, ElectrodePoint 2000;500;120). Outcome unchanged.
+  - claim: table5-firing-rates
+    agrees: true
+    outcome: not_reproduced
+    reason: Cell 47, 2 of 9 rates match under every reading. Cell 48 shows each Table 5 value equals the
+      measured rate of a different type, to within 0.05 Hz. (Problem 4) The same gid ranges give
+      per-type phases that match the paper, so the ranges are right; the paper's rate column is most
+      likely misassigned. The claims file reads the table correctly, so the outcome stays, but this
+      should be reported to the authors as a probable error in the paper.
+    response: No change; the record already reports it to the authors as a finding about the paper
+      (Table 5's firing-rate column permuted across cell types).
+  - claim: fig5a-two-phase-groups
+    agrees: true
+    outcome: reproduced
+    reason: Cell 50, holds under (i) xy, and also for all cells.
+    response: No change.
+  - claim: fig5c-phase-modulation
+    agrees: true
+    outcome: reproduced
+    reason: Cell 52, under every reading the near-trough types are all more strongly modulated than the
+      others, and Spearman rho is between -0.68 and -0.80.
+    response: No change.
+  - claim: fig5d-similar-to-anesthetized
+    agrees: true
+    outcome: reproduced
+    reason: Cell 54, PV+ basket and ivy cells have the two largest differences under every reading.
+    response: No change.
+  - claim: discussion-axo-pv-state
+    agrees: true
+    outcome: reproduced
+    reason: Cell 56, holds under every reading.
+    response: No change.
+  - claim: scaled-inhibition-sparse-firing
+    agrees: true
+    outcome: blocked
+    reason: It listed the bucket itself (live/, old/, and tmp/, which is 778 files of bench_09) and read
+      the descriptor; there is no scaled-inhibition run.
+    response: No change.
+  - claim: fig6a-excitation-levels
+    agrees: true
+    outcome: reproduced
+    reason: Cell 63, the pattern holds and 12 of 12 values match under (ii) xy, which assumes the point
+      2000;500. Under (i) the pattern holds with 4 of 12 values. Under (ii) with the 200;100 or 200;500
+      point the pattern fails. (Problem 2) The outcome rests on the assumed point as well as on the
+      code. (Problem 3) Reading (i) uses the Methods' point (200, 500), 200 um from the edge of the
+      4000 um arena, while the runs record 2000;500; 100 um around (2000, 500) is computed for every run
+      but never shown in the Figure 6 tables.
+    response: The notebook now shows 100 um around (2000, 500) um as a second variant in every Figure 6
+      and Table 7 table and for the controls. There the pattern holds against every control with 5 of
+      12 values, so the pattern fails only around the two points near the arena's edge. The basis of
+      the assumed point and the LFP test are as under fig4-pyr-theta-peak. Outcome unchanged.
+  - claim: fig6b-muting-cell-types
+    agrees: true
+    outcome: reproduced
+    reason: Cell 65, the pattern holds and 9 of 9 values match under (ii), with the same point
+      assumption. Under (i) the pattern fails, as muting PV+ basket cells leaves 35% of control theta
+      power, not under 10%. (Problem 3) The edge appears to drive the reading (i) failures (PV+ basket
+      muting leaves 0.35 of control at x = 200 against 0.017 at x = 2000).
+    response: The 100 um around (2000, 500) um variant is now shown; the pattern holds against every
+      control (PV+ basket muting leaves 1.6 to 1.7%) with no power in tolerance, which confirms that the
+      reading (i) failure comes from the Methods' point near the edge. Whether reading (i) should take
+      the recorded point is asked of a reader. Outcome unchanged.
+  - claim: fig6-supp1b-muting-frequency
+    agrees: true
+    outcome: reproduced
+    reason: Cell 67, the pattern holds under all readings and 9 of 9 values match under (ii).
+    response: The 100 um around (2000, 500) um variant is shown; all nine match there too. Outcome
+      unchanged.
+  - claim: fig6c-pyr-pyr-connections
+    agrees: true
+    outcome: not_reproduced
+    reason: Cell 69, under the claims-file readings halving leaves 0.26 (ii) or 0.57 to 0.61 (i) of
+      control theta power, against the limit of under 0.25; 3 of 5 values match. The removed run is
+      missing from both the bucket and OSF. The 500 um variant passes 5 of 5. (Problem 7) Comparisons
+      between runs and controls of different radius are skipped; reasonable, but the author's choice,
+      not stated in the claims file.
+    response: The rule is now stated as the attempt's choice in a deviation and in the result. The 100 um
+      around (2000, 500) um variant is shown for ctrl_02 and ctrl_03 (halving keeps 25.4 and 26.2%, also
+      above the bound). The radius gap is put to a reader. Outcome unchanged.
+  - claim: fig6d-pv-vs-som-disinhibition
+    agrees: true
+    outcome: partially_reproduced
+    reason: Cell 71, the PV+ run has less theta power than the SOM+ run under every reading, but only 2
+      of 4 values match under the claims-file readings (4 of 4 only under the variant).
+    response: The radius gap (problem 1) is put to a reader; the notes say so. Outcome unchanged.
+  - claim: fig6e-single-ephys-profile
+    agrees: true
+    outcome: reproduced
+    reason: Cell 73, the pattern holds under all readings and 6 of 6 values match under (ii).
+    response: The 100 um around (2000, 500) um variant is shown (four of six). Outcome unchanged.
+  - claim: fig6f-converge-to-pv
+    agrees: true
+    outcome: reproduced
+    reason: Cell 75, the pattern holds under all readings and 6 of 6 values match under (ii). The steps
+      were assigned to runs by connection counts (cell 60).
+    response: The 100 um around (2000, 500) um variant is shown (four of six). Outcome unchanged.
+  - claim: fig6f-variable-rmp
+    agrees: true
+    outcome: reproduced
+    reason: Cell 77, the SD 8 mV run has 0 pyramidal spikes. No 5 mV or 2 mV run exists, and the
+      criterion requires those only where present.
+    response: No change.
+  - claim: fig6g-all-pv-excitation
+    agrees: true
+    outcome: reproduced
+    reason: Cell 79, the pattern holds and 9 of 9 values match under (ii).
+    response: The 100 um around (2000, 500) um variant is shown (eight of nine). Outcome unchanged.
+  - claim: fig6h-gabab-theta
+    agrees: true
+    outcome: reproduced
+    reason: Cell 81, holds under every reading, with p between 9e-6 and 2e-3. The GABA-A only runs reach
+      about 0.23 of control and the GABA-A strong runs about 1.45.
+    response: The 100 um around (2000, 500) um variant is shown (the 4 s control pooled; 23% and 151 to
+      152%, p = 1.1e-05), and pooling only runs of the same radius is stated as the attempt's choice.
+      Outcome unchanged.
+  - claim: fig6-supp1h-gabab-frequency
+    agrees: true
+    outcome: reproduced
+    reason: Cell 83, the theta peak rises from 7.81 to 9.77 Hz, exactly one bin, which meets the 1.95 Hz
+      threshold with no margin. (Problem 8) The result rests on a difference of exactly one bin; the
+      1e-9 slack in the comparison decides it.
+    response: The notebook now prints the exact difference, 1.953125 Hz (one bin of the 1000/512 Hz
+      grid), which exceeds 1.95 Hz by 0.003125 Hz, and shows that the comparison holds without the
+      slack. Outcome unchanged.
+  - claim: gabaa-weight-300x
+    agrees: true
+    outcome: reproduced
+    reason: Cell 85, the ratio of conndata_431 to conndata_430 is 270 for all nine neurogliaform targets,
+      within 300 +- 30. (C) The ModelDB 187604 copies of the two files were not read, only the GitHub
+      commit.
+    response: No change; the deviation already says the weights come from the GitHub commit the claims
+      file names, not from ModelDB.

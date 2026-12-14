@@ -48,7 +48,10 @@ reading, assumption" marks outcomes that hold under (ii) only with the point ass
 that record none, (2000, 500) um; around the code's default or the Methods' point they are partially
 reproduced or not reproduced. At 100 um the spectral peaks and patterns match and the absolute
 powers of Table 7 are about 500 times smaller, which is why Figure 6C and 6D, whose runs record
-100 um, keep their outcomes. Table 5's firing rates match the data's rates of other cell types: the
+100 um, keep their outcomes. With 100 um around (2000, 500) um in every run, a variant added after
+the first verification, the patterns of Figure 6A and 6B hold as well; they fail only around the two
+points near the arena's longitudinal edge. The LFP analog does not locate the electrode, so the
+assumed point rests on the other runs' receipts. Table 5's firing rates match the data's rates of other cell types: the
 column appears permuted in the paper.
 
 Checks made on the data: MD5 of every archive against `checksums.md5`; run names, stimulation
