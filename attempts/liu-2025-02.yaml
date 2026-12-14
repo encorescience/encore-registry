@@ -1,0 +1,376 @@
+schema_version: 3
+id: liu-2025-02
+datasets:
+- archive: dandi
+  id: "001541"
+  version: 0.260921.1805
+  doi: 10.48324/dandi.001541/0.260921.1805
+  relation: primary
+paper: doi:10.1364/boe.570754
+date: 2026-12-14
+entry: liu-2025
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-5
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/49208866680
+outcomes:
+- claim: fig1b-oblique-vessel-contamination
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: reproduce_liu_2025.ipynb
+  output: finding-missing-data
+  notes: The dandiset holds epi-illumination data only. Its 12 files are contrast and fitting
+    files of three mice, and none holds an oblique-illumination recording, so the vascular
+    contrast of oblique and epi maps cannot be compared.
+- claim: fig1c-tau-c1-means
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: reproduce_liu_2025.ipynb
+  output: claim:fig1c-tau-c1-means
+  notes: No oblique-illumination recording is in the dandiset. For the record, the epi baselines
+    give a mean tau_c1 over all pixels of 0.373 ms (sub-001), 0.264 ms (sub-002) and 0.445 ms
+    (sub-003); sub-001 is within 0.36 +/- 0.036 ms. The paper does not say which mouse Figure 1
+    shows.
+- claim: fig1c-tau-c2-epi-vs-oblique
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: reproduce_liu_2025.ipynb
+  output: claim:fig1c-tau-c2-epi-vs-oblique
+  notes: No oblique-illumination recording is in the dandiset. For the record, the epi baselines
+    give a mean tau_c2 of 2.25, 2.98 and 2.92 s (sub-001 to sub-003), none within 1.8 +/- 0.18 s;
+    Figure 1 may come from a recording that is not in the dandiset.
+- claim: fig1d-fit-accuracy
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: reproduce_liu_2025.ipynb
+  output: claim:fig1d-fit-accuracy
+  notes: The criterion needs all four fits (FSD and SSD, epi and oblique) and the oblique ones are
+    not in the dandiset. For the record, the median stored R of the epi baseline fits is 0.990,
+    0.999 and 0.996 (FSD) and 0.979, 0.987 and 0.989 (SSD), and at least 99.6% of pixels have R
+    above 0.95. The stored R equals 1 - SSres/SStot of the stored fit (the coefficient of
+    determination), where the criterion reads R as a correlation; the correlation is higher (median
+    0.994 to 0.999 on the refit grid).
+- claim: fig1d-epi-higher-kssd
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: reproduce_liu_2025.ipynb
+  output: finding-missing-data
+  notes: No oblique-illumination SSD recording is in the dandiset, so K_SSD cannot be compared
+    between illuminations.
+- claim: beta-calibration
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: reproduce_liu_2025.ipynb
+  output: claim:beta-calibration
+  notes: The static phantom recording is not in the dandiset. The FSD fits in the files use a
+    fixed beta of 0.6992 in every map of every mouse, inside 0.72 +/- 0.072, but that value is
+    not the phantom measurement the claim is about, and the paper says 0.72 was used.
+- claim: fig2a-fsd-highest-in-vessels
+  outcome: reproduced
+  notebook: reproduce_liu_2025.ipynb
+  output: claim:fig2a-fsd-highest-in-vessels
+  assumed: true
+  notes: In all three baselines and under both masks, median rho1 is higher in vessel pixels than
+    in parenchyma (0.958 to 0.980 against 0.937 to 0.964), and so is median 1/tau_c1 (3.60 to 7.48
+    against 2.08 to 3.70 per ms). Both masks select vessels on 1/tau_c1, so the 1/tau_c1 part is
+    partly built in; the rho1 part is not.
+  deviations:
+  - The paper's hand-drawn masks of Figure 2(c) are not in the dandiset. Two masks are drawn here,
+    (a) the claims file's fallback (vessels above the 90th percentile of baseline 1/tau_c1,
+    parenchyma the rest) and (b) vessels above the 90th percentile of the band-passed log
+    1/tau_c1 and parenchyma below its median, closer to a hand selection of "pixels in each
+    compartment" (Results, Fast and slow dynamics in parenchyma and pial vessels). Both give the
+    same outcome; the outcome rests on drawn masks, as the claims file's header says.
+  - The paper does not say which mouse or session Figure 2 shows; all three baselines are run and
+    agree.
+  - The deposited fitted maps are used, not maps refit here; a refit of 25 pixels per mouse from
+    the deposited contrast agrees with them (median rho difference 0.0008 to 0.024, median tau
+    ratio 0.92 to 1.15).
+- claim: fig2b-rho2-lower-in-vessels
+  outcome: partially_reproduced
+  notebook: reproduce_liu_2025.ipynb
+  output: claim:fig2b-rho2-lower-in-vessels
+  assumed: true
+  notes: rho2 = rho' (1 - rho1) is lower in vessels than in parenchyma in every mouse and under both
+    masks (mean 0.0129 to 0.0260 against 0.0252 to 0.0386). The mean 1/tau_c2 of vessels is higher
+    than that of parenchyma by 10.9% to 27.4% (medians 11.4% to 35.5%), never within the
+    criterion's 10%; the nearest are sub-001 with mask (b), +10.9%, and sub-003 with mask (a),
+    +11.8%.
+  deviations:
+  - Masks drawn here, as for fig2a-fsd-highest-in-vessels; the outcome is the same under both.
+  - The SSD `Rho` map is taken as rho' and the FSD `Rho` map as rho1; the files do not name them.
+    The refit check supports it (the SSD Beta is K^2 at 1 s per pixel, the beta' of Eq. 3).
+- claim: fig2c-rho2-means
+  outcome: reproduced
+  notebook: reproduce_liu_2025.ipynb
+  output: claim:fig2c-rho2-means
+  measured:
+  - 0.0260
+  - 0.0386
+  assumed: true
+  notes: With mask (b), the baseline of sub-003 gives mean rho2 0.0260 in vessels and 0.0386 in
+    parenchyma, both within tolerance. With mask (a) its vessel mean is 0.0251, 0.0001 below the
+    lower bound. sub-001 gives 0.0187 and 0.0215 in vessels (parenchyma 0.0355 and 0.0360, within
+    tolerance) and sub-002 0.0129 and 0.0144 (parenchyma 0.0252 and 0.0253). The outcome rests on
+    taking Figure 2 as the baseline of sub-003, the only mouse that matches, and on mask (b).
+    The question of which mouse Figure 2 shows, and the masks, is for the paper's authors
+    (findings).
+  deviations:
+  - The paper does not say which mouse Figure 2 shows. sub-003 is assumed, as the only one whose
+    values match; this choice is made from the result and is weak.
+  - Mask (b) is adopted over the claims file's fallback (a), because the paper selected "pixels in
+    each compartment" by hand (Results, Fast and slow dynamics in parenchyma and pial vessels),
+    which leaves out pixels at vessel edges, as (b) does and (a) does not.
+- claim: fig2c-rho2-not-zero-in-vessels
+  outcome: reproduced
+  notebook: reproduce_liu_2025.ipynb
+  output: claim:fig2c-rho2-not-zero-in-vessels
+  assumed: true
+  notes: In every mouse and under both masks, 99.99% to 100% of vessel pixels have rho2 above the
+    criterion's cut-off of 0.0028; the 1st percentile of vessel rho2 is 0.0044 to 0.0110.
+  deviations:
+  - Masks drawn here, as for fig2a-fsd-highest-in-vessels.
+- claim: fig3a-permanent-fsd-reduced
+  outcome: reproduced
+  notebook: reproduce_liu_2025.ipynb
+  output: claim:fig3a-permanent-fsd-reduced
+  assumed: true
+  notes: In sub-001's main core ROI (centre (b), 150 px), 1/tau_c1 is 0.188 of baseline at 0.5 h
+    and 0.21 to 0.29 from 1 h to 48 h. Reading (b) of the criterion (below 0.2 at the first
+    measurement, below baseline throughout) holds; reading (a) (below 0.2 at every time point)
+    fails in every ROI (48-h values 0.21 to 0.31). Every ROI variant, and the variant mouse
+    sub-002, give the same pair of results. The first-measurement value is close to the limit
+    (0.173 to 0.197 in sub-001 across ROI variants).
+  deviations:
+  - The paper's core ROI box (Figure 3) has no stated position or size and the OCT core that
+    places it is not in the dandiset. The box is placed here where 1/tau_c2 (reading b, main) or
+    1/tau_c1 (reading a) fell most over the first hour, with sides of 75, 150 and 300 pixels. The
+    centre (b) is adopted because the paper places the reduced-SSD region "in and around the stroke
+    core" and says it overlaps it (Results, permanent stroke), while it calls the FSD decrease
+    widespread.
+  - sub-001 is taken as the paper's permanent mouse (an assumption). Its baseline mean tau_c1
+    (0.364 ms in the window) is the paper's epi value of Figure 1(c), and both its files hold the
+    30-min measurement of the Methods. sub-002, a third mouse the paper does not describe, is shown
+    as a variant.
+  - Each time point's maps are registered to the baseline by an integer shift (lsci.register); the
+    paper does not say whether its maps were registered.
+- claim: fig3c-permanent-core-expands
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: reproduce_liu_2025.ipynb
+  output: finding-missing-data
+  notes: The OCT attenuation maps of Figures 3(c) and 4(c) are not in the dandiset; its files hold
+    only LSCI contrast and fitted maps.
+- claim: fig3b-permanent-ssd-fourfold-1h
+  outcome: reproduced
+  notebook: reproduce_liu_2025.ipynb
+  output: claim:fig3b-permanent-ssd-fourfold-1h
+  assumed: true
+  notes: In sub-001, core-ROI 1/tau_c2 at 1 h is 0.184 of baseline with the main ROI and 0.181 to
+    0.227 across all six ROI variants, all below 0.25; at 0.5 h it is 0.335 to 0.367. At 1 h, 26.1%
+    of the window's pixels are below 0.25 of their own baseline. The main ROI is placed on the
+    first-hour SSD decrease, which favours this claim; the FSD-placed ROI (a) gives 0.217 to
+    0.227. In sub-002 the ratio is 0.236 to 0.258 with centre (b) and 0.94 to 0.98 with centre
+    (a).
+  deviations:
+  - Core ROI and permanent mouse as in fig3a-permanent-fsd-reduced.
+- claim: fig3b-permanent-ssd-region-contracts
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: reproduce_liu_2025.ipynb
+  output: claim:fig3b-permanent-ssd-region-contracts
+  notes: Depends on fig3c-permanent-core-expands, blocked for lack of OCT. The area part of the
+    criterion, shown for the record, holds in sub-001. The share of pixels below one half of
+    baseline is 0.759 at 1 h and 0.007 to 0.267 from 3 h on; below three quarters it is 0.952 at
+    1 h and 0.295 to 0.651 from 3 h on. The overlap with the OCT outline cannot be computed.
+- claim: fig3d-permanent-ssd-half-baseline
+  outcome: reproduced
+  notebook: reproduce_liu_2025.ipynb
+  output: claim:fig3d-permanent-ssd-half-baseline
+  measured: 0.492
+  assumed: true
+  notes: In sub-001's main core ROI, 1/tau_c2 at 3, 5, 7, 24 and 48 h is 0.393, 0.642, 0.450, 0.501
+    and 0.472 of baseline, mean 0.492, within 0.5 +/- 0.05 (reading a); all are above the 1-h value
+    (0.184) and 1/tau_c1 stays below baseline. Reading (b) fails (2 of 5 within tolerance). The
+    outcome depends on the ROI. With centre (b) all three box sizes give means of 0.482 to 0.493.
+    With centre (a) they give 0.424, 0.438 and 0.457, so only the 300-px box holds. sub-002 does
+    not show it (means 0.87 to 1.45).
+  deviations:
+  - Core ROI and permanent mouse as in fig3a-permanent-fsd-reduced; the outcome rests on centre
+    (b).
+- claim: fig4a-transient-fsd-reduced
+  outcome: not_reproduced
+  notebook: reproduce_liu_2025.ipynb
+  output: claim:fig4a-transient-fsd-reduced
+  assumed: true
+  notes: In the main core ROI (centre (b)) of sub-003, 1/tau_c1 is 0.301, 0.295 and 0.239 of baseline
+    at 30, 60 and 90 minutes (all box sizes 0.234 to 0.302), above the criterion's 0.2. In the ROI
+    centred where flow fell most (centre (a)) it is 0.114 to 0.186, which would reproduce the
+    claim. Over the window, the median is 0.343, 0.312 and 0.237, and 11.6%, 7.6% and 26.0% of
+    pixels are below 0.2, so a decrease of over 80% is local, not widespread.
+  deviations:
+  - The paper's core ROI of Figure 4 has no stated position or size. It is placed here as for
+    Figure 3, with centre (b), where 1/tau_c2 fell most during the occlusion, adopted because the
+    paper says the reduced-SSD region at 90 minutes closely matches the stroke core (Results,
+    transient stroke). The outcome differs with centre (a).
+  - sub-003 is taken as the paper's transient mouse (male, 17 weeks, with the 30-min occlusion
+    measurements and three 1.5-h measurements of the transient schedule).
+- claim: fig4b-transient-ssd-region-contracts
+  outcome: reproduced
+  notebook: reproduce_liu_2025.ipynb
+  output: claim:fig4b-transient-ssd-region-contracts
+  notes: The share of window pixels with 1/tau_c2 below one half of their baseline is 0.448, 0.129
+    and 0.062 at 30, 60 and 90 minutes; below three quarters it is 0.888, 0.608 and 0.371. The
+    region is present at 30 and 60 minutes and smaller at 90 than at 60 under both readings, with
+    or without registration and on maps smoothed over 25 pixels. The overlap with the OCT outline,
+    which the criterion asks to report, cannot be computed, as no OCT is in the dandiset.
+  deviations:
+  - Areas are fractions of the pixels inside the cranial window; the files give no pixel size.
+- claim: fig4-reperfusion-fsd-recovers
+  outcome: not_reproduced
+  notebook: reproduce_liu_2025.ipynb
+  output: claim:fig4-reperfusion-fsd-recovers
+  notes: Over vessel pixels of the window, 1/tau_c1 is 0.189 (mask a) and 0.204 (mask b) of baseline
+    at 90 minutes, more than 10% below baseline. At the first measurement after release, which the
+    criterion names, it is 0.531 and 0.495, not within 10% of baseline. At the second measurement
+    after release, also stored as 1.5 h, it is 1.080 and 0.962 and the criterion would hold;
+    the core-box variants give 0.477 to 0.534 and 1.001 to 1.270. The files hold three time points
+    all labelled 1.5 h, and do not say which post-release one the paper's "1.5 h
+    (post-reperfusion)" measurement is (findings).
+  deviations:
+  - Vessels are masked on the baseline map with the masks of fig2a-fsd-highest-in-vessels, and the
+    ischemic territory is taken as the whole window, as the decrease during occlusion covers it
+    (window median 0.24 to 0.34 of baseline); the core boxes are shown as variants and agree.
+- claim: fig4b-transient-ssd-falls-then-recovers
+  outcome: reproduced
+  notebook: reproduce_liu_2025.ipynb
+  output: claim:fig4b-transient-ssd-falls-then-recovers
+  assumed: true
+  notes: Core-ROI 1/tau_c2 falls from 0.489 of baseline at 90 minutes to 0.440 at the first
+    measurement after release (it falls in all six ROI variants). Under the one-half reading,
+    the region's share is 0.362 at 1.5 h, 0.045 at 3 h and 0.036 at 5 h, decreasing, and the
+    5-h area is 0.100 of the 1.5-h area, at the criterion's limit of 10%. On smoothed maps that
+    ratio is 0.017, and without registration 0.138, which fails. Under the three-quarters reading
+    the region grows again at 5 h (0.626 against 0.181 at 3 h), so it does not return. The
+    criterion's readings allow either, so the claim is reproduced under one half.
+  deviations:
+  - Core ROI as in fig4a-transient-fsd-reduced; the further decrease holds in every variant.
+  - The registration of time points (lsci.register) decides whether the 5-h area is below 10% of
+    the 1.5-h area under the one-half reading (0.100 registered, 0.138 unregistered). The maps are
+    not aligned in the files (shifts of 24 to 44 pixels at 3 and 5 h in sub-003), so registration is
+    adopted.
+- claim: fig4d-transient-ssd-half-to-quarter
+  outcome: not_reproduced
+  notebook: reproduce_liu_2025.ipynb
+  output: claim:fig4d-transient-ssd-half-to-quarter
+  measured:
+  - 0.489
+  - 0.440
+  assumed: true
+  notes: With the main core ROI, 1/tau_c2 is 0.489 of baseline at 90 minutes (within 0.5 +/- 0.05)
+    and 0.440 after reperfusion under both readings (the 1.5-h measurement is the minimum before 5
+    h), far from 0.25 +/- 0.025. No ROI variant gives both values. Centre (a) gives 0.253 after
+    reperfusion but 0.774 at 90 minutes. The second post-release measurement gives 0.417 to 1.090.
+  deviations:
+  - Core ROI as in fig4a-transient-fsd-reduced; the outcome is the same under both centres and all
+    box sizes.
+- claim: fig4d-transient-above-baseline-late
+  outcome: reproduced
+  notebook: reproduce_liu_2025.ipynb
+  output: claim:fig4d-transient-above-baseline-late
+  assumed: true
+  notes: In the main core ROI at 7, 24 and 48 h, 1/tau_c1 is 2.22, 2.20 and 2.12 times baseline and
+    1/tau_c2 1.48, 1.67 and 1.19 times. Outside the 300-px box around the core, the median pixel
+    ratios are 2.18, 2.10 and 2.12 for 1/tau_c1 and 1.42, 1.54 and 1.08 for 1/tau_c2. All ROI
+    variants agree.
+  deviations:
+  - The OCT outline that the criterion uses to define outside the core is not in the dandiset;
+    outside is taken here as the window outside a 300-px box around the core centre (an
+    assumption). Core ROI as in fig4a-transient-fsd-reduced.
+findings:
+- kind: data_missing
+  severity: major
+  notebook: reproduce_liu_2025.ipynb
+  output: finding-missing-data
+  statement: The dandiset holds only the epi-illumination LSCI contrast and fitted maps. The
+    oblique-illumination recordings of Figure 1, the static phantom recording used to calibrate
+    beta, the OCT attenuation maps of Figures 3(c) and 4(c), and the code that the Data
+    availability statement says is deposited are not in it. Eight of the 21 claims cannot be
+    tested.
+- kind: metadata_insufficient
+  severity: major
+  notebook: reproduce_liu_2025.ipynb
+  output: finding-subjects
+  statement: The files do not link the mice to the paper. The dandiset has three mice (sub-001
+    female P31W, sub-002 female P32W, sub-003 male P17W) where the paper describes two, a 17-week
+    male and a 21-week female. Nothing says which stroke model each mouse had or which mouse is
+    in Figures 1 to 4. The schedules and sex identify sub-003 as the transient mouse; which of the
+    two females is the paper's permanent mouse, and what the other is, cannot be told from the
+    files.
+- kind: metadata_insufficient
+  severity: major
+  notebook: reproduce_liu_2025.ipynb
+  output: finding-transient-unlabelled
+  statement: In sub-003, three time points are all stored as 1.5. The field-median 1/tau_c1 (0.24,
+    0.54 and 1.04 of baseline) shows that the first is before the release of the occlusion and the
+    other two after it, but nothing labels them, and which post-release one is the paper's "1.5 h
+    (post-reperfusion)" measurement is not stated. The choice changes the outcome of
+    fig4-reperfusion-fsd-recovers.
+- kind: metadata_error
+  severity: minor
+  notebook: reproduce_liu_2025.ipynb
+  output: finding-timestamps-hours
+  statement: The time stamps of every map series have the unit "seconds" but hold hours after the
+    occlusion (0, 0.5, 1, 3, 5, 7, 24, 48), with 0 the pre-stroke baseline.
+- kind: data_missing
+  severity: minor
+  notebook: reproduce_liu_2025.ipynb
+  output: finding-sub002-contrast
+  statement: The contrast files of sub-002 hold 7 time points (no 0.5 h) while its fitting files
+    hold 8. Refitting the contrast shows that each contrast stack matches the fitted map of the same
+    time (correlation 0.99 to 1.00), so the contrast behind the 0.5-h fitted maps is missing.
+- kind: other
+  about: data
+  severity: minor
+  notebook: reproduce_liu_2025.ipynb
+  output: finding-not-registered
+  statement: The maps of different time points of a mouse are not aligned to each other, and the
+    files do not say so. Rigid shifts to the baseline of up to 46 pixels are found (sub-003 at 3 h
+    and 24 h); FSD and SSD maps of the same time point are aligned. Per-pixel comparisons with
+    baseline need registration first.
+- kind: other
+  about: data
+  severity: minor
+  notebook: reproduce_liu_2025.ipynb
+  output: finding-fsd-beta
+  statement: The FSD fits in the files use a fixed beta of 0.6992 in every map of every mouse, where
+    the Methods say beta was set to 0.72.
+- kind: metadata_insufficient
+  severity: minor
+  notebook: reproduce_liu_2025.ipynb
+  output: finding-r-definition
+  statement: The fitted maps carry the unit "a.u." throughout. Tau holds milliseconds (FSD baseline
+    medians 0.27 to 0.45, SSD about 2000 to 2900). R is not defined; its values equal 1 -
+    SSres/SStot of the stored fit (the coefficient of determination), not the correlation the
+    name suggests. The Rho maps are rho1 (FSD) and rho' (SSD) without saying so, and no pixel
+    size is given.
+- kind: methods_unavailable
+  statement: Question for the paper's authors. Where are the stroke-core ROI boxes of Figures 3(d)
+    and 4(d), how large are they, and which mouse and session do Figures 1 and 2 show, with which
+    vessel and parenchyma pixels? The ROIs, masks and OCT outlines are not deposited. Here the box
+    was placed where slow dynamics fell most in the first hour (150 px), and outcomes of
+    fig3d-permanent-ssd-half-baseline and fig4a-transient-fsd-reduced change if it is placed where
+    blood flow fell most. The Figure 2(c) values match only the baseline of sub-003.
+- kind: methods_unavailable
+  statement: Question for the paper's authors. Which of the two post-release measurements of the
+    transient mouse (both stored as 1.5 h) is the "1.5 h (post-reperfusion)" measurement of Figure
+    4, and were the maps of different time points registered before the per-pixel comparisons of
+    Figures 3(b) and 4(b)? Vessel 1/tau_c1 is 0.50 to 0.53 of baseline at the first and 0.96 to
+    1.08 at the second.
