@@ -1,38 +1,38 @@
-# Ramachandran et al. (2026) on dandiset 001363
+# Ramachandran et al. (2026) from dandiset 001363
 
-Tests the claims of [Ramachandran et al. (2026)](https://doi.org/10.1038/s41378-026-01391-1) on
-[DANDI:001363](https://dandiarchive.org/dandiset/001363/0.260826.1943), version 0.260826.1943. The
-dandiset holds raw recordings from flexible NET electrodes in 5 rats (55 files, no sorted units),
-sorted spike times with trial times from 7 subject ids (129 files), and sorted spike times without
-trial times from 6 more (84 files).
+Tests the findings of [Ramachandran et al. (2026)](https://doi.org/10.1038/s41378-026-01391-1) on
+[DANDI:001363](https://dandiarchive.org/dandiset/001363/0.260826.1943), version 0.260826.1943. The paper
+records rat somatosensory cortex with flexible NET electrodes during transcranial focused ultrasound, sorts
+units into regular and fast spiking units (RSU, FSU) from their waveforms, and compares their responses
+across pressures, duty cycles and pulse repetition frequencies.
 
 | Claim | Outcome |
 |---|---|
-| Flexible electrodes remove the vibration artifact of rigid ones (Figure 1, three claims) | Blocked: data missing (no rigid-electrode recording) |
+| Rigid against flexible electrode artifacts (Figure 1G to 1N, three claims) | Blocked: data missing (no rigid-electrode traces) |
 | Signal quality over six weeks (Supplementary Figure 1C) | Blocked: data missing |
 | Simulated displacement and radiation force (Figure 2, four claims) | Blocked: data missing |
-| RSU and FSU sorting by waveform (Figure 7A) | Blocked: data missing (no waveforms) |
-| RSU and FSU responses to pressure, duty cycle and PRF, sham and trends (Figures 4 to 6, Supplementary Figures 2 and 3, Discussion; 23 claims) | Blocked: data missing (depend on the cell types) |
+| RSU/FSU classification (Figure 7A) | Blocked: data missing (no waveforms) |
+| Responses by cell type, Figures 4 to 6 and the Discussion (22 claims) | Blocked: data missing, through the classification |
+| Radiation force against RSU rates (Supplementary Figure 2) | Blocked: data missing, through the classification |
 | Brain temperature (Supplementary Figure 5, two claims) | Blocked: data missing |
 
-No claim could be tested. Every neural result of the paper is split by cell type, assigned from
-each unit's average waveform, and no file holds a waveform. For the blocked claims the notebook
-reports, as context, the responses with all units pooled; these are not the paper's tests.
+No claim could be tested. The units tables hold spike times only, so the RSU/FSU split on which most claims
+rest cannot be made. Of the 18 subjects, 5 have raw traces and no units, 7 have units and trial times, and 6
+have units and no trial or stimulus times.
 
-Checks made (in the notebook's data check): the file inventory and what each kind of file holds;
-the stimulation codes against the paper's design; trial counts, trial lengths and intervals; unit
-counts and subject metadata; a scan of every pair of units files for recordings deposited twice;
-a byte comparison of two raw files with one identifier; that spikes and trials share a clock
-(response at the trial starts against shifted times, per file); and, on the raw 50 V recordings,
-the change of the trace at the trigger.
+The notebook's data check made these checks: the file kinds and their contents; the trial counts against the
+505 of the Methods; the interval between trials against the description; the stimulation parameters written
+in the identifiers; the devices named in the files; a search for duplicate recordings (raw traces compared
+sample by sample; unit spike trains compared by hash across all 213 files with units); a shared clock for
+spikes and trials (responses with the true trial starts and none with starts moved by 1 s, and none in the
+sham); and the phase of spikes within the ultrasound pulse train. For the flexible half of the first two
+claims, the 1300 kPa NET recordings were checked for a 1500 Hz peak and a trial-averaged deflection.
 
-What was found about the dataset, with the cell that shows each, is in the attempt record,
-[`attempts/ramachandran-2026-01.yaml`](../../attempts/ramachandran-2026-01.yaml): no waveforms;
-no trial times in 84 files; recordings deposited under two subjects or two conditions; one raw
-recording deposited twice; stimulation codes with two meanings and pressure given only as voltage;
-a rigid probe named as the device of the units files.
+The attempt record, with what was found about the dataset, is
+[`attempts/ramachandran-2026-02.yaml`](../../attempts/ramachandran-2026-02.yaml).
 
-- `reproduce_ramachandran_2026.ipynb`: the data check, the flexible-electrode measures and the
-  pooled analyses. It takes about ten minutes, most of it streaming the raw windows.
-- `tfus.py`: listing and streaming the files, reading the condition codes, unit responses, the
-  duplicate scan and the raw-window reader. Other notebooks on this dandiset can import it.
+- `reproduce_ramachandran_2026.ipynb`: the data check, the flexible half of the artifact claims, and a table
+  of all-unit responses by condition that tests no claim. It takes about eight minutes, most of it streaming
+  file metadata and spike times.
+- `nettfus.py`: listing and reading the files, the stimulation parameters from the identifiers, unit
+  responses, pulse-phase locking and the spectral measure. Other notebooks on this dandiset can import it.
