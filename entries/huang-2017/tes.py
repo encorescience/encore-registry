@@ -6,9 +6,10 @@ needed are kept in memory.
 
 - ``live/data.tar.gz``: the current release (descriptor version 0.92, "Recording data have been
   updated following the published Correction Notice").
-- ``live/old/data.tar.gz``: the earlier release kept by CRCNS, with the voltages as they were
-  before that update. The paper's numbers predate the correction, so magnitudes are computed on
-  both.
+- ``live/old/data.tar.gz``: the earlier release kept by CRCNS, whose voltages are exactly half
+  of the current ones. The paper's measured field SDs (depth-fields-as-strong) match the current
+  release and not the earlier one, so the current release is the main one and the earlier one is
+  shown as a variant wherever a magnitude depends on it.
 
 Where each parameter comes from is said at the parameter: the claims file (which cites the
 paper), a passage of the paper (author, step 1.6), an assumption, or a standard choice.
@@ -83,6 +84,16 @@ def read_tables(release="current"):
 def read_segmentations(stems, release="current"):
     """Segmentations {stem: (labels uint8, voxel sizes in mm, affine)} for the stems asked for,
     e.g. "P03model", "P03modelCorrected", "P014Amodel"."""
+    return _read_nii(stems, release, lambda a: a.astype(np.uint8))
+
+
+def read_mri_masks(stems, release="current"):
+    """Where each MRI is non-zero, {stem: (bool mask, voxel sizes, affine)}, e.g. "P03mri".
+    Only the mask is kept: it marks the original field of view (fov_plane)."""
+    return _read_nii(stems, release, lambda a: a != 0)
+
+
+def _read_nii(stems, release, convert):
     stems = set(stems)
     out = {}
     f, t = _stream(release)
@@ -91,7 +102,7 @@ def read_segmentations(stems, release="current"):
             stem = m.name.split("/")[-1][:-4]
             if m.isfile() and stem in stems:
                 img = nib.Nifti1Image.from_bytes(t.extractfile(m).read())
-                out[stem] = (np.asarray(img.dataobj).astype(np.uint8),
+                out[stem] = (convert(np.asarray(img.dataobj)),
                              tuple(float(z) for z in img.header.get_zooms()), img.affine)
                 if len(out) == len(stems):
                     break
@@ -133,18 +144,21 @@ def voxel_index(d, zooms=None, base=1):
     return d[["vx", "vy", "vz"]].values - base
 
 
-def pairs(d, coords="voxel", zooms=(1.0, 1.0, 1.0), count="directed", strict=False):
+def pairs(d, coords="voxel", zooms=(1.0, 1.0, 1.0), count="directed", divide="localized",
+          strict=False):
     """Electrode pairs for the projected field (Methods, Voltage and projected electric field
     measurements, paragraph 2): "for each electrode, a pair was selected as the closest electrode
     on the same grid/strip that is within a 10 mm radius for cortical electrodes, and 5 mm radius
     for depth electrodes."
 
-    Only electrodes with a voltage take part. Readings named in the claims file (opening
+    Only electrodes with a voltage take part. The pair is always the closest electrode within the
+    radius, in the localized coordinates ``coords``. Readings named in the claims file (opening
     comment, details 3 and 4):
-    - ``coords``: "voxel" (localized post-op coordinates, scaled to mm by the voxel size),
-      "mni" (localized MNI coordinates), or "nominal" (the next contact on the array at the
-      nominal 10 mm or 5 mm spacing; on a grid of 8 columns the neighbours are +-1 and +-8; ties
-      are broken in the order +1, -1, +8, -8, a standard choice).
+    - ``coords``: "voxel" (localized post-op coordinates, scaled to mm by the voxel size) or
+      "mni" (localized MNI coordinates).
+    - ``divide``: the distance the voltage difference is divided by, "localized" (the distance
+      in ``coords``) or "nominal" (10 mm for grids and strips, 5 mm for depth electrodes, the
+      spacings of the Methods, Human subjects and intracranial recording setup).
     - ``count``: "directed" (each electrode contributes its pair, so mutual pairs count twice)
       or "undirected" (each pair once).
     ``strict``: radius test "<" in place of "<=" (a standard choice, shown not to matter).
@@ -153,30 +167,21 @@ def pairs(d, coords="voxel", zooms=(1.0, 1.0, 1.0), count="directed", strict=Fal
     d = d.reset_index(drop=True)
     ok = d.v.notna().values
     rows = []
-    if coords == "nominal":
-        key = {(a, n): k for k, (a, n) in enumerate(zip(d.array, d.num)) if ok[k]}
-        for k in np.flatnonzero(ok):
-            steps = (1, -1, 8, -8) if d.grid[k] else (1, -1)
-            for s in steps:
-                j = key.get((d.array[k], d.num[k] + s))
-                if j is not None:
-                    rows.append((k, j, (5e-3 if d.depth[k] else 10e-3), bool(d.depth[k])))
-                    break
-    else:
-        X = (d[["vx", "vy", "vz"]].values * np.asarray(zooms)) if coords == "voxel" \
-            else d[["mx", "my", "mz"]].values
-        good = ok & ~np.isnan(X).any(1)
-        for k in np.flatnonzero(good):
-            same = good & (d.array.values == d.array[k])
-            same[k] = False
-            if not same.any():
-                continue
-            dist = np.linalg.norm(X - X[k], axis=1)
-            dist[~same] = np.inf
-            j = int(np.argmin(dist))
-            radius = 5.0 if d.depth[k] else 10.0
-            if (dist[j] < radius) if strict else (dist[j] <= radius):
-                rows.append((k, j, dist[j] * 1e-3, bool(d.depth[k])))
+    X = (d[["vx", "vy", "vz"]].values * np.asarray(zooms)) if coords == "voxel" \
+        else d[["mx", "my", "mz"]].values
+    good = ok & ~np.isnan(X).any(1)
+    for k in np.flatnonzero(good):
+        same = good & (d.array.values == d.array[k])
+        same[k] = False
+        if not same.any():
+            continue
+        dist = np.linalg.norm(X - X[k], axis=1)
+        dist[~same] = np.inf
+        j = int(np.argmin(dist))
+        radius = 5.0 if d.depth[k] else 10.0
+        if (dist[j] < radius) if strict else (dist[j] <= radius):
+            used = dist[j] if divide == "localized" else radius
+            rows.append((k, j, used * 1e-3, bool(d.depth[k])))
     p = pd.DataFrame(rows, columns=["i", "j", "dist", "depth"])
     if count == "undirected" and len(p):
         key = p[["i", "j"]].min(1).astype(str) + "-" + p[["i", "j"]].max(1).astype(str)
@@ -328,6 +333,54 @@ class Model:
         return V, info
 
 
+def fov_plane(seg, mri):
+    """The bottom of the original MRI's field of view, as a plane z = a x + b y + c in voxels.
+
+    The paper extended each clinical MRI to the neck by pasting a standard head below it
+    (Methods, General procedure), except for P04 and P06. The data set does not mark the pasted
+    voxels, but each subject's MRI (``P*mri.nii``) is zero below its own field of view while the
+    segmentation goes on. Per column (x, y) the lowest voxel with a non-zero MRI value is taken
+    where the head goes on below it; a plane is fitted to these by least squares, dropping
+    columns more than three median absolute residuals (+1 voxel) off, five times (a standard
+    robust fit; the residuals are printed in the notebook). Returns the coefficients (a, b, c),
+    the number of columns used, the fraction kept and the median absolute residual in voxels;
+    None for the coefficients when fewer than 50 columns have head below the MRI (no extension).
+    """
+    nz = mri != 0
+    has = nz.any(2)
+    zmin = nz.argmax(2)
+    X, Y = np.nonzero(has)
+    Z = zmin[X, Y]
+    cont = (Z > 0) & (seg[X, Y, np.maximum(Z - 1, 0)] > 0)
+    x, y, z = X[cont], Y[cont], Z[cont]
+    if len(z) < 50:
+        return None, int(len(z)), np.nan, np.nan
+    A = np.c_[x, y, np.ones_like(x)].astype(float)
+    keep = np.ones(len(z), bool)
+    for _ in range(5):
+        c, *_ = np.linalg.lstsq(A[keep], z[keep], rcond=None)
+        res = z - A @ c
+        keep = np.abs(res) < 3 * np.median(np.abs(res[keep])) + 1
+    return tuple(float(v) for v in c), int(len(z)), float(keep.mean()), \
+        float(np.median(np.abs(res[keep])))
+
+
+def truncate(seg, plane):
+    """RMcut (Table 1, "truncated at the bottom of the skull due to the limited FOV of the
+    clinical MRI scans"): every voxel below the field-of-view plane (fov_plane) is set to 0
+    (outside the head). Conducting voxels left without a path to the pads (6-connected, as the
+    solver's stencil) are also set to 0, so that the model has one conducting body."""
+    a, b, c = plane
+    x, y, z = np.ogrid[:seg.shape[0], :seg.shape[1], :seg.shape[2]]
+    out = seg.copy()
+    out[z < a * x + b * y + c] = 0
+    cond = np.isin(out, list(LITERATURE) + [1])
+    lab, _ = ndimage.label(cond)
+    pads = np.unique(lab[out == 1])
+    out[cond & ~np.isin(lab, pads[pads > 0])] = 0
+    return out
+
+
 def solve(seg, cond=LITERATURE, zooms=(1.0, 1.0, 1.0), tol=1e-7, verbose=True):
     """One solve of a Model (see Model)."""
     return Model(seg, zooms).solve(cond, tol=tol, verbose=verbose)
@@ -350,14 +403,27 @@ class BrainReader:
         return V[tuple(self.nearest(ijk).T)].astype(float) * 1e3  # mV
 
 
-def fit_affine(d, zooms=(1.0, 1.0, 1.0)):
+def fit_affine(d, robust=True, k=3.0, iters=5):
     """Least-squares affine from voxel coordinates to the MNI coordinates of the same electrodes.
     The data set gives both for each localized electrode but not the transform; an assumption
-    used to carry positions between subjects (individual-anatomy-matters)."""
-    ok = d[["mx", "vx"]].notna().all(1)
-    X = np.c_[d.loc[ok, ["vx", "vy", "vz"]].values, np.ones(ok.sum())]
-    Y = d.loc[ok, ["mx", "my", "mz"]].values
-    A, *_ = np.linalg.lstsq(X, Y, rcond=None)
-    resid = np.linalg.norm(X @ A - Y, axis=1)
-    return A, resid
+    used to carry positions between subjects (individual-anatomy-matters). With ``robust``,
+    electrodes more than ``k`` times the median residual off are dropped and the fit repeated
+    ``iters`` times (a standard robust fit, chosen after the verifier found one P06 electrode
+    40.5 mm off the plain fit). Returns the 4 x 3 matrix A ([vx, vy, vz, 1] @ A = MNI), the
+    residuals (mm) of all electrodes with both coordinates, and which of them were kept."""
+    ok = d[["mx", "vx"]].notna().all(axis=1).values
+    X = np.c_[d[["vx", "vy", "vz"]].values, np.ones(len(d))]
+    Y = d[["mx", "my", "mz"]].values
+    keep = ok.copy()
+    for _ in range(iters if robust else 1):
+        A, *_ = np.linalg.lstsq(X[keep], Y[keep], rcond=None)
+        resid = np.linalg.norm(X @ A - Y, axis=1)
+        if robust:
+            keep = ok & (resid <= k * np.median(resid[keep]))
+    return A, resid[ok], keep[ok]
 
+
+def mni_to_voxel(A, mni, base=1):
+    """Invert fit_affine: voxel indices (counted from 0) of MNI positions."""
+    M = np.c_[A[:3].T, A[3]]
+    return np.linalg.solve(M[:, :3], (np.asarray(mni) - M[:, 3]).T).T - base
