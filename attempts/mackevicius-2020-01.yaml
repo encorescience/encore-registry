@@ -1,0 +1,391 @@
+schema_version: 3
+id: mackevicius-2020-01
+datasets:
+- archive: crcns
+  id: am-4
+  version: unversioned
+  doi: 10.6080/K0GQ6W0K
+  relation: primary
+paper: doi:10.1038/s41467-020-18732-x
+date: 2026-12-14
+entry: mackevicius-2020
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-5
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/49299134088
+inputs:
+- what: The paper's analysis and figure code (CalculatingSignificanceNeuronByNeuron.m, PSTH_elm.m,
+    analyzeRow.m, Figure2_revised.m to Figure6_revised.m, NIfFig3_supp_position_revised.m), read
+    for method details the claims file leaves open; not executed. It is part of the data set, file
+    code.zip (MD5 d54e945f85337f120b43a5316b4aa066).
+  source: CRCNS am-4, doi 10.6080/K0GQ6W0K, am-4/live/code.zip
+outcomes:
+- claim: fig2e-projector-population-peak
+  outcome: partially_reproduced
+  notebook: reproduce_mackevicius_2020.ipynb
+  output: claim:fig2e-projector-population-peak
+  measured: -19
+  seed_sensitive: false
+  notes: Under the code's reading (19-bin boxcar, +-500 ms PSTHs z-scored on bins outside +-100
+    ms) the population mean of the 29 projectors peaks at -19 ms, but 610 of 5 x 10^6 controls
+    reach the peak (p about 1.2 x 10^-4); under the five seeds 102 to 133 of 10^6. The claims
+    header's four readings peak at -23 or -24 ms with 93 to 484 of 10^6 controls above. The
+    paper's code compares the peak with every bin of 1000 shuffles; by that comparison none of
+    499,000 values reaches it, matching p < 2 x 10^-6. The peak is significant at a weaker level
+    than stated under the comparison the criterion names. Per bird the peak ranges from -65 to -4
+    ms. Asked of a reader (questions/mackevicius-2020.yaml).
+  deviations:
+  - Smoothing, PSTH extent and z-score baseline from the paper's code (Figure2_revised.m,
+    smoothwin = 19, rasterRange [-.5 .5], indBaseline outside +-100 ms); the claims header's four
+    readings are shown too.
+  - The code's pooled comparison and full-range circular shifts (Figure5_revised.m) are shown as a
+    variant, not used for the outcome.
+- claim: fig2e-projectors-song-locked
+  outcome: reproduced
+  notebook: reproduce_mackevicius_2020.ipynb
+  output: claim:fig2e-projectors-song-locked
+  measured: 19
+  notes: The code's test (unsmoothed PSTH maximum over -50 to +25 ms against 10,000 controls
+    shifted by up to +-100 ms within +-500 ms) finds 19 of 29 projectors locked at Bonferroni 29
+    and 89, under all five seeds. Reading (b) gives 19 to 22 depending on smoothing; reading (a)
+    with the header's smoothing gives 25 or 26. With every selected syllable or every segment, 20
+    or 21. By bird, 0 of 2 to 7 of 8 locked.
+  deviations:
+  - The test statistic (unsmoothed PSTH peak strictly inside -50 to +25 ms), the syllables (selected
+    and labelled with the row's song syllable names) and the +-500 ms wrap are from
+    CalculatingSignificanceNeuronByNeuron.m and PSTH_elm.m.
+  - Controls are 10,000 per unit (claims header) in place of the code's adaptive count; shifts are
+    drawn by numpy, not MATLAB.
+  - All 89 singing units share one generator family, seeded from this claim's key; figs2 and the
+    claims that depend on locking use the same draws.
+- claim: fig2e-projector-latencies
+  outcome: reproduced
+  notebook: reproduce_mackevicius_2020.ipynb
+  output: claim:fig2e-projector-latencies
+  measured:
+  - -15
+  - -42
+  - 26
+  notes: Under the code's reading the 19 locked projectors peak from -42 to +26 ms, median -15 ms,
+    within -45.1 to +27.5 ms and -16 +- 1.6 ms. Reading (b) with the code's smoothing also holds
+    (21 units, -42 to +22 ms, median -17). Other readings give medians of -18 to -27 ms.
+  deviations:
+  - Latency from a 19-bin boxcar on 1 ms bins (the code's smooth(PSTH,19)), the claims header's
+    readings shown too.
+- claim: figs2-nonidentified-population-peak
+  outcome: reproduced
+  notebook: reproduce_mackevicius_2020.ipynb
+  output: claim:figs2-nonidentified-population-peak
+  measured: 15
+  notes: Under the code's reading the 60 non-identified units peak at +15 ms with none of 5 x 10^6
+    controls above (none of 10^6 under the five seeds). The 20-bin boxcar readings also give +15 ms
+    (0 or 7 of 10^6 controls above); the Gaussian readings give +9 ms.
+  deviations:
+  - Readings as in fig2e-projector-population-peak.
+- claim: figs2-nonidentified-song-locked
+  outcome: reproduced
+  notebook: reproduce_mackevicius_2020.ipynb
+  output: claim:figs2-nonidentified-song-locked
+  measured:
+  - 36
+  - 19
+  - 17
+  notes: With the window -100 to +25 ms entering as reading (b), the code's smoothing gives 36
+    significant units, 19 peaking 0 to 25 ms after onset and 17 before (Bonferroni 60 or 89), the
+    same under all five seeds; a 20-bin boxcar on +-100 ms gives 35, 19 and 16. Reading (a) gives
+    36 to 42 units with 17 to 22 after onset; under the code's smoothing 17 after onset, outside
+    tolerance. The code itself tests every unit over -50 to +25 ms, which gives 35, 18 and 15.
+  deviations:
+  - The code applies one window (-50 to +25 ms) to all units; the claim's -100 to +25 ms window is
+    applied as the criterion says, with the code's other choices.
+  - Draws shared with fig2e-projectors-song-locked (one generator family for all singing units).
+- claim: fig3-subsong-onset-bursts
+  outcome: partially_reproduced
+  notebook: reproduce_mackevicius_2020.ipynb
+  output: claim:fig3-subsong-onset-bursts
+  measured: 17
+  notes: By the criterion's rule (50 dph or younger) 17 singing units, 6 of them projectors, were
+    recorded, not six; 10 are locked under the code's reading and 11 under the claims' readings,
+    more than half. The spreadsheet's song stage label "subsong" marks exactly 6 units, 4 of them
+    projectors, as the paper states; 5 of them are locked (two of these are 57 dph). Asked of a
+    reader whether the count should use the stage label.
+  deviations:
+  - Locking under the code's reading and under the readings of the two claims named in the
+    criterion.
+- claim: fig3c-latencies-before-onset
+  outcome: reproduced
+  notebook: reproduce_mackevicius_2020.ipynb
+  output: claim:fig3c-latencies-before-onset
+  measured:
+  - 80
+  - 80
+  - 90
+  notes: Under the Gaussian readings with set (a), the locked projectors, 80% of 5, 80% of 10 and
+    89% or 90% of 9 or 10 units peak before onset in the three age stages, within tolerance (8 of
+    90 reading combinations). Under the code's reading and set (a) the shares are 75% of 4, 89% of
+    9 and 83% of 6, the protosyllable share outside 79 +- 7.9. Set (b) gives 86% to 100% and set
+    (c) 41% to 48% in the protosyllable stage under every reading.
+  deviations:
+  - The outcome rests on the Gaussian smoothing reading of the claims header (sigma 4 bins, a
+    standard choice), not on the code's 19-bin boxcar, under which the claim does not hold.
+- claim: fig3cd-nif-earlier-tighter-than-hvc
+  outcome: blocked
+  blocked_by: too_large
+  notes: The HVC latencies come from Okubo et al. 2015 (ref. 40). The public CRCNS data set am-3
+    holds those recordings, about 50 GB of per-bird tar.gz files, with neuron lists but no
+    latencies or song stages by syllable duration. Computing them needs streaming all of it and the
+    HVC paper's own latency and staging methods; the five-hour run (a 45-minute notebook on am-4
+    already) left no time for this. The NIf side is computed in fig3c-latencies-before-onset.
+- claim: figs3-no-latency-position-correlation
+  outcome: partially_reproduced
+  notebook: reproduce_mackevicius_2020.ipynb
+  output: claim:figs3-no-latency-position-correlation
+  measured: 0.144
+  notes: The selection of NIfFig3_supp_position_revised.m (locked singing units, 70 dph or younger,
+    histology confidence 1 for their electrode) gives 32 units, 11 projectors, 6 birds, against the
+    paper's 33, 11 and 6, and R2 = 0.144. Both tests find a correlation, Pearson r = -0.38 (p =
+    0.032) and, with bird as a factor, p = 0.006 for latency. The paper's own R2 over 33 units
+    implies a Pearson p of about 0.03. The R2 is reproduced; the absence of a significant
+    correlation is not shown by either test. With reading (b) locking, 35 units and R2 = 0.111.
+  deviations:
+  - Selection and position (the electrode's entry of D_E) from NIfFig3_supp_position_revised.m;
+    latencies are this attempt's, not the spreadsheet's SONGLAT.
+- claim: methods-isolate-vs-raised
+  outcome: not_reproduced
+  notebook: reproduce_mackevicius_2020.ipynb
+  output: claim:methods-isolate-vs-raised
+  measured:
+  - 17
+  - 37
+  - 26
+  - 24
+  - -21.2
+  - -0.3
+  - 14.3
+  - 10.3
+  notes: Every number matches (17/21, 37/68, 26/48, 24/55; mean latencies -21.2 +- 18.1, -0.3 +-
+    27.5, 14.3 +- 7.0 and 10.3 +- 29.3 ms; medians -29, 14, 14.5 and 9.5). The groups differ in the
+    song-locked fraction (Fisher odds ratio 3.56, p = 0.040) and in song latency (t-test p =
+    0.0063, Mann-Whitney p = 0.0031), so the absence of a difference is not reproduced under either
+    reading. The tutoring measures do not differ (Fisher p = 0.33, t-test p = 0.50, Mann-Whitney p
+    = 0.11). Isolate status is the spreadsheet's isolate column.
+  deviations:
+  - Locking under the code's readings (Bonferroni 89 singing, 103 tutoring).
+- claim: fig4-singing-syllable-selectivity
+  outcome: reproduced
+  assumed: true
+  notebook: reproduce_mackevicius_2020.ipynb
+  output: claim:fig4-singing-syllable-selectivity
+  measured: 6
+  notes: The code's set (Figure4_revised.m, locked projectors whose song stage is "diff") is 8 units
+    from 2 birds, the paper's count, and 6 pass the ANOVA at 0.05/8 with counts from -50 to +20 ms
+    (also -50 to +25 ms). The criterion's readings give other sets, (a) 10 units from 4 birds with
+    7 passing and (b) 12 units from 4 birds with 9 passing.
+  deviations:
+  - The set is taken from the paper's code (ThisDataset = 'SINGING&HASH&SINGLEUNIT&DIFF&SONGSIG&PUTPROJ'),
+    the only reading that gives 8 neurons from two birds, which the criterion prefers; this is an
+    assumption, since the criterion names readings (a) and (b) only.
+- claim: fig4e-example-neuron-singing
+  outcome: not_reproduced
+  notebook: reproduce_mackevicius_2020.ipynb
+  output: claim:fig4e-example-neuron-singing
+  measured: 72.5
+  notes: No unit of the 8 has six labelled syllable types (they have five or two). The nearest F
+    among them is 72.5 (row 17, types O, Y, L, G and B), outside 83.6 +- 8.36. The unit the paper's
+    code plots for Fig. 4d,e (row 31, Figure4_revised.m) has six types, F = 83.7, p = 1.8 x 10^-65,
+    and M above H with t-test p = 8.2 x 10^-34, matching the paper; the spreadsheet marks it as not
+    a putative projector, so it is not among the 8. Asked of a reader.
+- claim: fig5g-tutoring-population-peak
+  outcome: partially_reproduced
+  notebook: reproduce_mackevicius_2020.ipynb
+  output: claim:fig5g-tutoring-population-peak
+  measured:
+  - 14
+  - 2
+  - 15
+  notes: All 103 units peak at +14 ms and the 74 non-identified at +15 ms, with no control of 5 x
+    10^6 above either. The 29 projectors peak at +2 ms, but 53,837 of 5 x 10^6 controls reach the
+    peak (p about 0.011; 10,624 to 10,972 of 10^6 under the five seeds), short of p < 10^-4. By
+    the code's comparison with every bin of 1000 shuffles, 12 of 499,000 values reach it (p about
+    2.4 x 10^-5). The header's readings put the peaks at 12 or 13, 2 or 4 and 12 or 15 ms. Asked of
+    a reader with fig2e-projector-population-peak.
+  deviations:
+  - Readings as in fig2e-projector-population-peak.
+- claim: fig5-tutor-locked-neurons
+  outcome: reproduced
+  notebook: reproduce_mackevicius_2020.ipynb
+  output: claim:fig5-tutor-locked-neurons
+  measured:
+  - 50
+  - 8
+  - 13
+  notes: The code's test (spikes in 0 to 25 ms per syllable against 10,000 shifted controls,
+    Bonferroni 103) finds 50 units, 8 projectors, median latency 13 ms; 50 or 51, 8 and 13 ms under
+    the other seeds. The 20-bin boxcar mean readings give 51, 8 and 13 ms; the Gaussian readings a
+    median of 12 ms. With every selected syllable 53, 9 and 14 ms. The spreadsheet's TUTONSIG
+    has 51; the one unit that differs (row 23) is near the threshold.
+  deviations:
+  - The test statistic is the code's spike count in [0, 25] ms (CalculatingSignificanceNeuronByNeuron.m);
+    the header's mean and maximum readings are shown too.
+  - All 103 tutoring units share one generator family seeded from this claim's key; the dips use
+    the same draws.
+- claim: fig5-tutor-dips
+  outcome: partially_reproduced
+  seed_sensitive: true
+  notebook: reproduce_mackevicius_2020.ipynb
+  output: claim:fig5-tutor-dips
+  measured:
+  - 6
+  - 1
+  - -6.0
+  - 34.2
+  notes: The code's reading finds 6 units with a dip, 1 of them a projector (the spreadsheet's six);
+    under the four other seeds 6, 7, 7 and 6. No baseline reading gives the rate changes; the dips
+    average -6.0, -6.4 or -9.3 Hz (readings a, b, c) and the increases +33.8 to +34.3 Hz. The
+    header's readings give 1 to 9 dips.
+- claim: overlap-singing-and-tutoring
+  outcome: partially_reproduced
+  seed_sensitive: true
+  notebook: reproduce_mackevicius_2020.ipynb
+  output: claim:overlap-singing-and-tutoring
+  measured:
+  - 24
+  - 12
+  - 8
+  - 2
+  - 2
+  - 9.8
+  - 17.8
+  notes: All 24 units recorded in both contexts are found (10 projectors). Under the code's reading
+    with the claim's own seed, 13 are singing-only and 7 locked in both, because row 23 misses the
+    tutoring threshold. Under the four mean-in-window readings, and under the code's reading with
+    three of the four other seeds, the counts are 12, 8, 2 and 2. The 8 then have singing latencies
+    of -5 to +18 ms (mean 9.8) and tutoring latencies with a mean of 17.8 ms (boxcar), 13.8 ms
+    (Gaussian) or 18.4 ms (code, other seeds); 18.4 is within 20.3 +- 2.03, so the code's reading
+    under those seeds meets every value. The measured values are those of the first matching
+    reading (20-bin boxcar mean on +-100 ms). The projector locked in both has singing latency -2
+    ms, as in the paper, and tutoring latency +13 ms, not +26.
+  deviations:
+  - A unit recorded in both contexts is one spreadsheet row with both flags.
+- claim: figs4-no-offset-response
+  outcome: partially_reproduced
+  seed_sensitive: true
+  notebook: reproduce_mackevicius_2020.ipynb
+  output: claim:figs4-no-offset-response
+  measured: 1
+  notes: Under the code's reading the population mean stays within the p = 0.01 band 0 to 25 ms
+    after the last syllable's offset (-0.133 to 0.170 within -0.170 to 0.362); one unit without a
+    spike in its baseline is dropped. Three of the header's four readings dip just below their band
+    (lowest -0.261 against -0.250). The count is 1 (row 54) under the claim's own seed and 2 (rows
+    54 and 93, the spreadsheet's TUTLOFFSIG) under the four other seeds and under the Gaussian mean
+    reading on +-100 ms; neither is a projector and both are tutor-locked.
+  deviations:
+  - Last syllable of a bout taken from the code, a tutor syllable followed by at least 300 ms
+    without another one or by the end of the file (CalculatingSignificanceNeuronByNeuron.m,
+    IndFirst = allDur >= .3 with offsets sorted by the following gap); the data set marks no bouts.
+- claim: fig6-tutoring-syllable-selectivity
+  outcome: reproduced
+  notebook: reproduce_mackevicius_2020.ipynb
+  output: claim:fig6-tutoring-syllable-selectivity
+  measured:
+  - 6
+  - 13.9
+  notes: Of the 8 tutor-locked projectors, 6 pass the ANOVA at 0.05/8 with counts from -50 to +20
+    ms, mean F 13.9; the code's -25 to +25 ms window (Figure6_revised.m) gives 6 and 13.5.
+- claim: fig6d-example-neuron-tutoring
+  outcome: partially_reproduced
+  notebook: reproduce_mackevicius_2020.ipynb
+  output: claim:fig6d-example-neuron-tutoring
+  measured:
+  - 14.4
+  - 351
+  notes: The criterion picks row 60, the unit Figure6_revised.m plots for Fig. 6b-d. It has 351
+    syllables, P above S with t-test p = 9.48 x 10^-5 (the paper's bound 9.5 x 10^-5) and an ANOVA
+    p far below 0.05/8, but F = 14.4, not 8.5 +- 0.85 (13.4 with -25 to +25 ms). With the same
+    counts window and syllables as the code, the F differs; the reason was not found.
+- claim: model-ensemble-formation-success
+  outcome: blocked
+  blocked_by: not_runnable
+  notes: The model is MATLAB code (Supplementary Code 1). MATLAB cannot be installed in the entry's
+    locked Python environment and no port was written in the time of this run.
+- claim: fig8a-combined-model-chain-splitting
+  outcome: blocked
+  blocked_by: not_runnable
+  notes: As model-ensemble-formation-success, MATLAB simulations not run.
+- claim: fig8bc-model-syllable-durations
+  outcome: blocked
+  blocked_by: not_runnable
+  notes: As model-ensemble-formation-success, MATLAB simulations not run.
+- claim: fig9-model-failure-modes
+  outcome: blocked
+  blocked_by: not_runnable
+  notes: As model-ensemble-formation-success, MATLAB scripts and saved outputs not run.
+findings:
+- kind: metadata_insufficient
+  about: data
+  severity: minor
+  statement: The spreadsheet NIfUnits1.xlsx lacks the columns SONG_INCLUDE_KS and TUTOR_INCLUDE_KS,
+    which Figure2_revised.m and Figure3_revised.m select on, and "maybe Syl selective?", which
+    CalculatingSignificanceNeuronByNeuron.m reads. The figure scripts for Figs. 2e and 3c cannot run
+    on the posted data; the selection can be rebuilt from SONGSIG.
+  notebook: reproduce_mackevicius_2020.ipynb
+  output: finding-missing-selection-columns
+- kind: other
+  about: data
+  severity: minor
+  statement: Five annotation files (rows 21, 26, 243, 288, 309) are in MATLAB 7.3 (HDF5) format, the
+    others in MATLAB 5 format, and each of the five sits beside an analysis_old.mat that the data
+    description does not mention. A reader using scipy.io.loadmat alone fails on them.
+  notebook: reproduce_mackevicius_2020.ipynb
+  output: finding-annotation-formats
+- kind: other
+  about: data
+  severity: minor
+  statement: The folder of row 311 holds 24 neural files for 12 audio files and 12 annotated files,
+    from two channels (chan2 and chan5), where the description says the Audio and Neural files are
+    paired.
+  notebook: reproduce_mackevicius_2020.ipynb
+  output: finding-row311-files
+- kind: metadata_insufficient
+  about: data
+  severity: minor
+  statement: The 55 analysed units of rows 246 on (the second rig) have recording-site positions and
+    histology confidence of [0 0 0], so they cannot enter the position analysis of Supplementary
+    Fig. 3; the paper's code marks this as a to-do. Eight singing units have no song stage label.
+  notebook: reproduce_mackevicius_2020.ipynb
+  output: finding-no-histology-second-rig
+- kind: other
+  about: data
+  severity: minor
+  statement: The unit the paper's code plots as the example NIfHVC neuron of Fig. 4d,e (row 31)
+    has "Put Proj?" 0 and antidromic hash 1 (not a unit response) in the spreadsheet, so by the data
+    set's labels it is not a putative projector, while the paper calls it one.
+  notebook: reproduce_mackevicius_2020.ipynb
+  output: finding-example-unit-not-projector
+- kind: paper_inconsistency
+  about: paper
+  statement: The Methods state that a peak above all 5 x 10^6 random controls is reported as p < 2 x
+    10^-6; 1 in 5 x 10^6 is 2 x 10^-7. The paper's code compares the peak with every bin of 1000
+    shuffles, about 5 x 10^5 values, which gives the stated bound.
+- kind: paper_inconsistency
+  about: paper
+  statement: The six subsong neurons of the Results are the units the data set labels "subsong",
+    two of them at 57 dph, while the Fig. 3c legend defines subsong as 50 dph or younger, which
+    covers 17 singing units.
+- kind: methods_unavailable
+  about: paper
+  statement: For the example neuron of Fig. 6b-d (row 60 in the paper's code), the counts from -50
+    to +20 ms give 351 syllables and the paper's P against S t-test p, but F = 14.4 where the legend
+    gives 8.5. Could the authors say how the ANOVA of Fig. 6d was computed?
+- kind: methods_unavailable
+  about: paper
+  statement: The Results do not say how isolate and parent-raised birds were compared. Fisher's
+    test on the song-locked fractions (17/21 against 37/68) gives p = 0.040 and a t-test on their
+    latencies p = 0.006. Could the authors say which test found no difference?
