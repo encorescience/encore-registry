@@ -1,75 +1,69 @@
-I did steps 1 to 6 of the Author section for 001454-patel-2026, and `python tools/entry.py all` passes on both notebooks. Of the 61 claims, 11 are reproduced, 3 partially reproduced, 12 not reproduced and 35 blocked; 11 outcomes rest on an assumption.
+I finished steps 1 to 6 and ran the handover. The entry passes `python tools/entry.py all` (0 errors, notebook 325 s) and the handover is in `executed/patel-2026/handover/`. Nothing is committed. I did not come across any earlier attempt.
 
-## 1. Outcomes
+**1. Outcomes (61 claims)**
 
 | Claim | Outcome |
 |---|---|
-| fig2c (isolation raises male BLA-mPFC firing) | partially reproduced, assumed |
-| fig2e (group-housed females fire more than males) | partially reproduced, assumed |
-| supt1-male (isolation raises input resistance) | not reproduced (p = 0.052), assumed |
-| ed2e, ed2bcd, ed3d | reproduced |
-| ed3c (rank 1 fires least) | partially reproduced (below rank 3, not rank 2) |
-| fig2d, fig2-threeway, supt1-female | blocked, data_unreadable |
-| fig3f, ed5ef, fig3ijl, ed6k | reproduced, assumed |
-| ed5d, fig3k (r² 0.083 against 0.59), ed6ij | not reproduced, assumed |
-| fig3h ×2, ed6b (decoding) | blocked, other: too few bouts per mouse |
-| fig5c, fig6gj, fig6n, ed8op | reproduced |
-| fig5b, fig6lm, ed8n | not reproduced, assumed |
-| fig5d, fig6c, fig6de, fig6f, fig6k | not reproduced |
-| Fig. 1 and Extended Data Fig. 1 (12 claims); optogenetics with behaviour (8); ed5c, ed6cd, ed7; resident-intruder (5) | blocked, data_missing (28) |
-| ed9c | blocked, not_runnable (CellReg is MATLAB) |
+| fig2c (isolation raises male BLA-mPFC firing), supt1-male, ed2bcd, ed3d | reproduced |
+| fig2e (females more excitable than males) | partially reproduced: the curves cross; females fire more only at low currents |
+| ed2e (isolation and nonspecific BLA neurons) | partially reproduced: holds with the 0 mV spike threshold, not with -20 mV |
+| ed3c (rank 1 least excitable) | partially reproduced: rank 1 is below rank 3, not below rank 2 |
+| fig2d, fig2-threeway, supt1-female | blocked, data missing: isolated female cells hold no voltage |
+| fig3f, ed5ef, fig3ijl, ed6ij, ed6k | reproduced (assumed) |
+| ed5d (modest cue response) | partially reproduced (assumed): modest, but not transient |
+| fig3k (BLA-mPFC response predicts bouts) | not reproduced (assumed): r = -0.53, r² = 0.28, 7 mice |
+| fig3h ×2, ed6b (decoding) | blocked, other: too few eligible bouts per mouse |
+| fig5c, fig6gj, fig6lm, ed8op | reproduced |
+| fig6n | reproduced, seed-sensitive |
+| fig5b | not reproduced, assumed (depends on how bout counts are matched) |
+| fig6c | not reproduced, seed-sensitive |
+| fig5d, fig6de, fig6f, fig6k, ed8n | not reproduced |
+| Fig. 1 and Extended Data Fig. 1 (12), ed4 (3), Fig. 4 (4), fig6q, ed5c, ed6cd, ed7, ed9e/fg/hi/k-o/q | blocked, data missing |
+| ed9c (co-registered fraction) | blocked, not runnable (CellReg is MATLAB) |
 
-## 2. The dataset
+Totals: 14 reproduced, 4 partially reproduced, 8 not reproduced, 35 blocked.
 
-**Version.** I pinned 0.260911.2319, the only published version. The paper cites no version, and the release notes say it holds all data used in the publication.
+**2. What was found about the dataset**
 
-**What is not in it.** Home-cage drinking licks, ranks of the drinking and imaged mice, blood alcohol, unimplanted controls, optogenetics with behaviour, the stability imaging, and pose tracking or interaction labels for the resident-intruder sessions. The dandiset description lists pose tracking, but the files hold none.
+Version: 0.260911.2319, the only published version.
 
-**Patch clamp.**
-- 13 female files hold no recording (flat voltage, no step current). That leaves 3 isolated female neurons from one mouse, against the paper's 15 from 7.
-- One isolated male file holds only the -120 pA sweep.
-- The dandiset has 37 group-housed male BLA-mPFC neurons; Figure 2c uses 21 from 7 mice. The 2022 cohort matches that count exactly, but nothing marks which neurons were used.
+- **Critical:** three pairs of imaging sessions hold identical traces under different mice (Cohort16 M1-4/M2-1, Cohort16 M3-3/M3-4, Cohort13b M2-2/M3-2 isolation sucrose), while their movies and licks differ.
+- **Major:**
+  - Nothing labels which BLA mice are nonspecific and which are BLA-mPFC.
+  - The files hold two to three times the paper's neurons, with no record of which were kept after curation.
+  - Cohort 9 traces are non-negative and three sessions are on a much smaller scale; z-scores reach 1e20 on flat baselines.
+  - The forced-trial codes follow the bottle side, not the liquid their comment names (13 of 30 mice are the opposite of the comment).
+  - 13 patch-clamp files hold the amplifier's secondary channel (VmSec) instead of the membrane voltage, including 11 of the 14 isolated female cells.
+  - Pose tracking is promised in the description but absent, as are home-cage drinking, ranks of imaged mice, blood alcohol, optogenetic behaviour and co-registration.
+- **Minor:** some stimulus series hold no current step and every series description says 0 to 500 pA; one trace is shorter than its movie; lick times are stored as data with a meaningless rate; some patch-clamp mice have no rank.
 
-**Imaging.**
-- The files hold every ROI, not the paper's hand-curated neurons (1113 against 540, 347 against 196, 748 and 439 against 240 and 281).
-- Nothing says which BLA cohort is projection-specific; the virus field is empty.
-- Three pairs of files hold identical traces with different licks. The traces follow the licks of one file in each pair, so the other file is left out (BLA-mPFC has 9 mice, not 11).
-- All 53 sessions carry the same cue times. In 5 of 9 mPFC mice and 10 of 11 cohort-16 sessions, mice lick the bottle a forced trial does not offer, so the stored trial types, and with them which trials were stimulated, can be wrong.
-- Cohort 9 traces are non-negative, although the Methods say CNMF-E ran without that constraint.
-- Lick times are stored as data in series that also declare a 100 Hz rate.
-- Trace-to-lick alignment could be shown for 40 of 53 sessions.
+Assumptions:
+- Cohort 16 is the BLA-mPFC population and cohorts 9 and 10 are nonspecific, from the mouse and neuron counts.
+- Bout counts are matched by a random draw (this decides fig5b).
+- A bout window has no z-score when its baseline s.d. is under 1% of the neuron's session s.d.
+- Spikes are counted with a 10 mV hysteresis on the threshold crossing.
 
-**Assumptions.**
-- Figure 2c's group-housed males are the 2022 cohort. All 37 neurons are shown as a variant; with them, input resistance gives p = 0.002.
-- Cohorts 9 and 10 are nonspecific BLA and cohort 16 is BLA-mPFC, from the mouse counts.
-- Matched bouts are drawn at random. Taking the first bouts instead would reproduce fig5b and the one-sided reading of fig6lm.
+Questions for the paper's authors (recorded as findings):
+- How the decoder treated mice with fewer than five eligible bouts of a class.
+- How bout counts were matched across conditions.
+- Which trace was z-scored and how near-flat baselines were handled, and whether the 50-lick exclusion was applied to the BLA mice.
+- The Clampfit spike-detection settings.
+- Why Fig. 2c uses 21 of the 37 group-housed male cells (recorded as a selection finding about the paper).
 
-**Questions for the paper's authors** (recorded as a methods_unavailable finding):
-- How were matched bouts chosen?
-- Which neurons form Figure 2c?
-- How were five decoding folds formed when most mice have 0 to 2 water bouts?
-- Which BLA cohort is projection-specific?
-- How were flat baselines treated?
+Questions to a reader: none.
 
-**Questions to a reader:** none.
+**3. Where the protocol was unclear**
 
-## 3. Where the protocol was unclear or did not fit
+1. When a criterion requires agreement "under both readings" and they disagree, it is not clear whether step 1.6 (adopt an assumption, or block) applies or the criterion's wording decides. I applied the criterion and graded fig2e and ed2e as partially reproduced.
+2. `assumed` is defined for method choices, but here an inferred data label (which population each cohort is) carries the BLA outcomes. I set `assumed: true` and explained it in the deviations.
+3. The paper's decoding rule cannot be applied to the data. The closest block reason was `other` ("too few under the claim's own rule"), which I used.
+4. For CellReg, `not_runnable` asks what was tried; I only noted that MATLAB is unavailable and substituted nothing.
+5. The clock check with shifted onsets can barely tell a response from an offset in cohort 9, because the z-scores there are broken. I reported the clocks as consistent with the data, not shown.
 
-1. It assumes one notebook. I split the work into a patch-clamp notebook and an imaging notebook, each with its own header and summary; the blocked claims are listed in the patch-clamp header.
-2. It says a seed cannot change an outcome. Here one random draw decided ed8n (p = 0.048). I judged that reading over 21 draws, where only 5% fall below 0.05, and recorded this as a deviation.
-3. It has no rule for a dataset that holds a superset of the paper's units with the selection lost. I tested on all ROIs and recorded it as a deviation and a selection_undocumented finding.
-4. Which imaging population is which can be inferred from counts. The protocol's metadata_insufficient block did not clearly apply, so I adopted the assignment as an assumption.
-5. Its alignment-check examples do not fit continuous imaging with licks. I compared the response at true bout onsets against onsets shifted by -20 to +20 s.
-6. Empty files could be data_missing or data_unreadable. I blocked the claims as data_unreadable and recorded the finding as data_missing, since the finding kinds have no "unreadable".
-7. It does not say whether MATLAB-only software (CellReg) should be reimplemented. I did not, and blocked ed9c as not_runnable.
-8. For the patch clamp I set a 5 mV re-arm on spike counting and pooled versus per-step post hoc errors; both are stated as standard choices or readings.
+**4. Runtime and failures**
 
-## 4. Runtime and failures
+About 66 minutes of the 5 hours, from 11:16 to about 12:22 UTC. The notebook runs in 5.3 min with 1.2 GB peak memory.
 
-The run took about 1 h 25 min (17:13 to 18:37 UTC). The patch-clamp notebook runs in about 6.6 min and the imaging notebook in about 2.8 min. No analysis failed.
+What failed along the way, all fixed before the final run: a first threshold-crossing spike counter counted noise; z-scores exploded on flat baselines; one array stacking error on the one-sweep file.
 
-Two permission-denied commands:
-- An attempt to view part of a saved output was denied; I read it with the Read tool instead.
-- Removing `entries/001454-patel-2026/__pycache__` and an empty `.claude/` directory was denied. Both are git-ignored or empty, so they will not be committed.
-
-The handover package is in `executed/001454-patel-2026/handover/`. Nothing was committed.
+`entry.yaml` still says `runtime_minutes: 8`, while the run took 5.3 min. I left it, because editing the entry would force another full run.

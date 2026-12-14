@@ -1,86 +1,95 @@
-**Verification report, round 2: Kaku, Liu et al. 2025 (doi:10.1101/2025.01.27.635041) on DANDI:001619 v0.251027.1953**
+**Verifier report, round 2: Kaku, Liu et al. 2025 on DANDI:001619 (0.251027.1953)**
 
-The claims file has 48 claims and the attempt record has 48 outcomes, with matching IDs:
-- reproduced: 15
-- partially reproduced: 4
-- not reproduced: 6
-- blocked: 23 (data_missing 18, other 2, methods_underspecified 1, too_large 1, metadata_insufficient 1)
-
-Three outcomes are marked `assumed: true`: fig2f, ed8bc and fig4f. Cell numbers below refer to the re-executed notebook, whose numbering differs from round 1.
+The claims file has 48 claims and the attempt record has 48 outcomes, one for each claim. They are 14 reproduced, 7 partially reproduced, 5 not reproduced and 22 blocked. The record has 13 findings, and one of them is rated critical.
 
 ### 1. Outcomes
 
-**I agree, with no comment:** code-dataset-link, region-spike-rates, fig1i, fig1f-licking-mode-switch, fig1k, both fig1l claims, both fig1n claims, fig2-licking-breathing-tuned-counts, fig2-swallow-modulated-counts, fig2g, fig2h (blocked, methods_underspecified), ed6e, ed8e, ed8i, ed4c, and the 18 data_missing blocks (including fig4d, fig4g, fig4g-symmetric-lags and fig4h).
+**I agree with 46 of the 48 outcomes.** These are all the outcomes except the two below. For 11 of them the record's numbers do not match the notebook's printed outputs (section 2), but in every case the printed values still give the same outcome.
 
-**I agree, with qualifications:**
-- **fig1d (partially reproduced).** This follows the criterion. Under reading (b), though, bouts are built from runs of lick intervals between 3 and 9 Hz (`kaku.movement_timing`). The licking mean and 95% range within bouts (6.07 Hz, 3.77 to 8.40) are therefore largely fixed by that definition.
-- **fig1f-inspiration-between-licks (not reproduced).** The outcome holds under both readings, but the alignment question is still open (section 3).
-- **fig1g (partially reproduced) and fig4e (reproduced).** Both follow the criterion, which compares with 0.
-  - fig1g: the data do not exceed the random-split null (+9.1 ms, paired p = 0.17; above the null in 10 of 20 mice; cell 27).
-  - fig4e: units with MI > 0.6 do not exceed the null either (p 0.076 to 0.15), and under O2(b) the difference is negative (cell 69).
-  - The record states this.
-- **ed1 (reproduced).** This holds by the letter of the criterion. The licking model gives a Fig 1g value in 1 of 172 sessions, so "not significant" holds by default; the record says so. The model draws inter-lick intervals independently from the pooled distribution, so the simulated licks are not rhythmic. That follows the criterion's method, and it is one reason the measure is missing.
-- **ed1bc (not reproduced).** This follows the criterion. Whether the criterion's window misreads the paper is now with a reader.
-- **ed7 (blocked, too_large).** I accept this, given the measured cost: at least 9 CPU hours for O8(a) alone (cell 58). The stated numbers are wrong (section 2).
-- **fig3a and fig3b (blocked, other).** The claims file marks the data as held elsewhere, so `other` is more accurate than my round-1 data_missing. Both claims are testable from the eLife source data and were not run.
+**Outcomes I disagree with**
 
-**I disagree:**
-- **units-count (partially reproduced).** The criterion defines no partial level. P, MY and the insertion count (exact tolerance) are outside it, and CB is outside unless the arbor vitae is counted. The record changed region-spike-rates and fig1f-licking-mode-switch to not reproduced because their criteria define no partial outcome. The same reasoning gives not reproduced here. My round-1 call of "partially" had the same inconsistency, and I withdraw it.
+- **ed1-unidirectional-models-fail: partially_reproduced (assumed). I would call it blocked (methods_underspecified).**
+  - The criterion needs both models to fail. In cell 49 the breathing model's Fig 1i difference is exactly +0.0 ms in all 162 simulated sessions. That follows from the measure: with a fixed latency and 10 ms noise, both peaks fall in the same 20 ms bin.
+  - The licking model gives n = 0 on both measures. With licks at about 6 Hz and the shortest allowed breath interval at about 156 ms, almost every lick keeps an inspiration, so there are no two-lick cycles. One half therefore cannot be judged.
+  - The median-based variant contradicts the claim for both models. The breathing model gives Fig 1i +2.8 ms (p = 2.7e-89) and the licking model gives Fig 1g +11.6 ms (p = 2.2e-107).
+  - The criterion defines only "reproduced". The outcome depends on details the Methods leave open, and the claims file's rule sends that case to methods_underspecified.
+  - The assumption (the "observed range" is the 95% range of fig1d reading b) is stated in the record and is reasonable. It also helps make the licking model degenerate, and the record should say so.
+- **region-spike-rates: partially_reproduced. I still say not_reproduced.** The criterion defines only "reproduced". VNC is 27.3–29.1 against 38 ± 3.8 under every reading (cell 30). The author's argument (the ordering holds) is recorded fairly in the record, and this is a judgement call.
 
-**Assumptions:**
-- **fig2f and ed8bc.** The assumption is stated. The whole-nucleus box is the literal reading of "inside AMB's AP and ML extent". It is not clearly better than the per-AP-step reading:
-  - The box takes AMB's deepest point (DV 6,750 µm) and its full ML range (1,225 to 1,525 µm) across all AP levels.
-  - A unit can therefore count as within 300 µm ventral of AMB at an AP level where it lies more than 300 µm below the local nucleus.
-  - The outcome flips between the two readings (36 or 41 units, p < 0.0001, against 12 or 15 units, p 0.04 to 0.27; cell 49). For ed8bc only 2 units remain under the per-step reading (cell 60).
-  - The header blocks a claim whose region readings disagree. I recommend blocked, methods_underspecified for both claims.
-  - At the least, the record should show how many mice the 36 to 41 units, and the 18 or 19 ed8bc units, come from. The notebook does not show this.
-- **fig4f.** The assumption is stated and reasonable. The header treats O2 as a choice of which subset the paper used, where one reading suffices, and O2(b) has only 2 units, too few for a test.
+**Assumptions**
 
-### 2. Statements the printed outputs do not support
+- **ed8e (assumed: true).** The assumption is the 2D bottom-view protrusion instead of the 3D one. It is stated and reasonable: cell 93 prints "Only trials without frame drops are kept".
+- **fig4e and fig4f** rest on reading O2 as "which subset the paper used", judged under O2 (a). That reading follows the header rule, and the code's plot_summary loops over all files. But the fig4e criterion itself says "under all readings", so I would mark both outcomes `assumed: true`, or note the conflict next to them. The conflict is already put to a reader.
 
-- **Cell 0, "about 40 minutes", and README, "about 42 minutes".** Cell 73 prints 50.4 min, and cell 2 alone takes 45.5 min.
-- **Cell 12, "lags of 88 to 112 ms, within the range of the others"; cell 26, "peaks at similar lags in the subjects with low and high fractions, so the fraction is not explained by a clock offset"; record fig1f notes, "at similar lags".** Cell 11 shows the opposite.
-  - In the 22 other subjects that peak within the first cycle, the tongue lag is 54.4 to 95.2 ms (median about 78).
-  - In DL029 to DL034, the low-fraction subjects, it is 88.4 to 112.2 ms (median about 104), and 5 of the 6 lie above every one of the 22.
-  - The jaw lags show the same pattern: 91.8 to 108.8 ms against at most 95.2 ms.
-- **Cell 24, "because the code's tongue onsets include onsets a few milliseconds apart".** Cell 23 shows that without those intervals the reading (a) mean is still 21.36 Hz (97.5th percentile 98 Hz), so they do not explain the high frequency.
-- **Cell 59 and the record's ed7 notes: "about 20 s ... 0.11 s per unit ... about 7 CPU hours, about 14 ... over 80".** Cell 58 prints 25.8 s, 0.147 s per unit, 9.0, 18.0 and 108.1 CPU hours. The text itself says the printed timing "varies a little between runs", so it was not written from this run.
-- **Cell 70 and the record's fig4e notes: under O2(b), "53.3 to 72.0 ms".** The printed means are 53.3 to 68.0 ms. The 72.9 ms value is the code-selection column.
-- **Record, fig2-swallow-modulated-counts: V4(b) "62 to 85".** The breathing-and-swallowing counts printed in cell 47 run from 62 to 84.
-- **Record finding (data_missing): "15 of the 48 claims are blocked for missing data".** The outcomes give 18. The README row gives 14 for the autoencoder, rat, photostimulation and cued-task claims, plus 4 for the fig4d group.
+### 2. Text against the printed outputs
 
-The other "Result:" cells, the Summary, the other README sentences and the other notes match the printed outputs.
+Where the record's "Result:" text gives these numbers, it repeats the same mismatches. Cells 0, 50, 70 and 86 are text cells; their outputs are in cells 49, 68–69 and 85.
 
-The verification entry states my round-1 reasons faithfully and in my own words. Each one merges my table entry with the matching B point. I cannot check the `agrees` flags, since they compare with pre-round-1 outcomes I did not see.
+| Cell | Text says | Output prints |
+|---|---|---|
+| 41 (fig1g) | "71 sessions … 22.0 ms (t = 3.68, p = 0.00045) … mice 13.6 ms with p = 0.18" | cell 40: 70 sessions, 21.7 ms, t = 3.59, p = 0.00061, 59 positive; mice 13.3 ms, p = 0.19 |
+| 47 (fig1i) | "10.5 ms … p = 1.5e-09; by mouse, 9.6 ms (n = 23, p = 0.0012)" | cell 46: 10.2 ms, p = 1.4e-09; mice 8.7 ms, p = 0.00076 |
+| 50 (ed1) | "data give +10.5 ms (p = 1.5e-09)"; "+3.0 ms against +16.0 ms" | cell 49: +10.2 ms, p = 1.4e-09; +2.8 against +15.9 |
+| 50 (ed1) | record says Fig 1g "+42.1 to +59.7 ms" | 41.8 to 60.0 |
+| 38 (fig1f-inspiration) | "Wilcoxon p = 7.5e-30" | cell 37: 7.2e-30 |
+| 64 (fig1n-interval) | "−1.9 ms, t = −1.16, p = 0.24" | cell 63: −1.96, t = −1.21, p = 0.2267 |
+| record, fig1n-cycle | `measured: 47.99` | cell 65: 47.957 |
+| 70 (fig2 tuned counts) | "3,521 licking, 1,007 breathing and 179"; code "3,495, 1,010 and 173"; "both count is 204" | cell 68: 3522 / 1004 / 178; 3496 / 1010 / 173; 205 |
+| record, fig2 tuned counts | `measured` 3521 / 1007 / 179; V3 (b) and V2 (b) counts also differ | cell 68: 3522 / 1004 / 178 |
+| 77 (fig2f) | "6.5% … p = 4e-08 and 1.7e-07 … 1.4e-24" | cell 76: 6.4%, 3.8e-08, 1.6e-07, 9.7e-25 |
+| record, fig2g | "4.5e-18, 3e-34" | cell 78: 4.6e-18, 3.3e-34 |
+| 83 (ed6e) | "p = 1.1e-05" | cell 82: 1.2e-05 |
+| 97 (ed4c) | "p = 4.3e-14" | cell 96: 5.6e-14 |
+| 102 (fig4e) | "58.2 ms over 1,132 (p = 1.5e-121) and 52.9 ms over 403 (p = 5.5e-41)" | cell 101: 58.9 / 1129 / 3.8e-124 and 53.1 / 401 / 1.2e-40 |
+| record, fig4e variant | "65.4 ms over 1,039 (1.8e-179)" | cell 101: 65.2 / 1045 / 1.2e-179 |
+| 86 (ed7) | "one L1 fit under a second … more than 10 hours" | cell 85: L1 fit 1.31 s, 14.3 s per unit, 20.0 h |
+| record, ed7 | "0.40 s, 0.68 s, 7.6 s, 10.6 hours" | cell 85: as above |
+| 0 (ed7 row) | "about 12 h" | cell 85: 20.0 h |
+
+- **Author's responses.** Three responses claim a re-run that the outputs contradict:
+  - fig1g: "re-run gives 71 sessions … verifier's re-run differed by one session", but cell 40 prints 70.
+  - fig1i: "+10.5 ms, p = 1.5e-09".
+  - fig1n-interval: "p = 0.24".
+
+  The printed outputs match my round-1 numbers. The text was evidently written from a different run.
+- **README:** the pass takes "about 30 minutes with 4 processes", but cell 4 prints 47.2 min and cell 113 prints 62.3 min for the whole notebook.
+- **Finding 1:** "the rates computed that way match avg_firing_rate" is loose. Cell 12 shows 2.47 / 0.88 / 1.54 / 2.56 against 2.30 / 0.82 / 1.44 / 2.39. That is the same pattern, about 7% higher, not equal values.
+- **Supported:** the Summary section, the rest of the README, the other conclusions, and the notes for the other outcomes. This includes the flicker figures, the airflow check (22 of 22, median 45 ms, IQR 40–55) and fig2h, fig4d, fig4g and fig4h.
+- **My round-1 reasons:** the `verifications` entry states them in my own words and faithfully, including the problem numbers I cited.
 
 ### 3. Round-1 points
 
-**Resolved:**
-- B2: within-bout pairs only. The 13,498 between-bout pairs are counted and shown.
-- B4: the port matches the code's cycle-1 definition, and the cycle distributions are shown.
-- B7: the 40 fastest and 40 slowest cycles are used, with the code's selection shown beside them.
-- B8: the dead line is removed, the reason the measure is missing is shown, and the mix of readings is stated.
-- B9: filter order 2 is run.
-- B10: recorded as a finding.
-- B12: the cost is measured, though the text quotes the wrong numbers.
-- B13: the between-hemisphere test is run.
-- B14: the reasons now appear after fig4d.
-- B1: the random-split null is added, and a question on the windows goes to the authors.
-- C items: 3D idx offsets, ed1 diagnostics, the ed1bc trace and the fig1d diagnostics are done.
+**Resolved**
 
-**Remaining points that bear on a conclusion:**
-1. **fig2f and ed8bc (from B3).** Building the regions from the annotation volume, as I asked, shows that the outcome depends on how AMB's extent is read. See section 1.
-2. **fig1f and the other lick-breath timing claims (from B6).** The lag check shows a later airflow lag in exactly the subjects with fewer inspirations inside a protrusion. Two other outputs are also consistent with a subject-dependent offset between airflow and video of tens of milliseconds, though they do not show one:
-   - Around in-bout expirations the lick probability is flat (0.018 to 0.024 per bin; cell 35), which would not be expected if licks were tightly locked to breathing.
-   - Around swallows, licking pauses before the detected onset, from -90 to 0 ms, and resumes after it.
+- 1: AMB extent now from the annotation volume.
+- 2: fig4d/g/h blocked as data_missing, with the proxy reported.
+- 5: chance level added.
+- 7: ed1 run, ed7 timed, ed8i reason corrected.
+- 9: fibre-tract variant added.
+- 10: 2D protrusion stated as an assumption.
+- 11: the code is quoted in kaku.py (`peak_diff_lick_unit`).
+- 12 and 13: no action needed.
+- Section C items resolved: code excerpts (40-cycle choice, swallow detector, swallow intervals), the cycle 1 distribution, the O3 counts, and the absence of task fields (cell 21).
 
-   This is not settled. Per-subject results for fig1f and fig1g with DL029 to DL034 separated would help.
-3. **Peak-difference windows (B1, a claims-file method).** fig1g and fig4e (MI > 0.6) cannot be told apart from the window artefact, while fig1i and fig4f can. The outcomes follow the criterion.
-4. **units-count (B11).** The arbor-vitae question is with a reader, and the outcome is inconsistent with the record's own rule (section 1).
-5. **ed1.** The licking-model result holds by default.
-6. **fig1d.** Under reading (b) the licking values are constrained by the bout definition.
-7. **fig3a and fig3b.** The data are public and the claims were not tested.
-8. **ed1bc (B5).** The criterion's window question is with a reader.
-9. **Text errors in section 2.** The fig1f and ed7 sentences bear on how those conclusions read.
+**Remaining, bearing on a conclusion**
 
-**Not checkable from my materials:** whether any of the 162 two-probe sessions are among the paper's 43 simultaneous recordings.
+- **The text–output mismatches above (new).** No outcome flips, but the record's `measured` values for fig2 tuned counts and fig1n-cycle, and the ed7 cost, do not match the notebook.
+- **ed1:** the outcome, as in section 1.
+- **Point 3, airflow–video clock: partly resolved.** Cell 9 shows the trial pairing is right and there is no session-specific offset. A constant shared offset cannot be excluded. That still bears on fig1f-inspiration (26.4%), the mode-switch latencies, ed1bc and the latencies in fig1k–n.
+- **Point 4, flicker: documented, not corrected** (finding 11, cell 19). DL023 and DL028–DL035 give no swallow sessions, which may bias fig2-swallow counts, fig2h and ed6e.
+- **Point 6:** the ed1bc window is a claims-file issue, now with a reader.
+- **Point 8:** stated in the notebook (cell 69), but the counts that match the paper and every swallow-overlap and fig2h result rest on V3 (a), which equals MI > 0.6.
+- **Claims file:** fig4d/g/h/ed12c criteria test data that the paper places in the cued task, and the fig4e criterion says "under all readings" where the header rule allows one reading of O2.
+
+### 4. Critical findings
+
+Only **finding 1** (spike_times_index holds start offsets) is rated critical.
+
+- **Does the notebook show it?** Yes, in the cells it names (`finding-spike-index`, cells 12–13).
+  - Cell 12: the index starts `[0 4839 6560 9583]`. The per-trial counts match the start-offset reading (1.0) and not the NWB reading (0.0). pynwb gives units 0–3 `[0, 4839, 1721, 3023]` spikes, so each unit gets the previous unit's spikes.
+  - Cell 13: 34 of 34 files checked behave the same way.
+  - "Drops the last unit's spikes" is not printed, but it follows from the index.
+- **Versions:** the finding gives no `versions` or `fixed_in`, and this is the dandiset's only version.
+- **Is `critical` right?** Yes. A spike train that holds another unit's spikes is the defining case. A standard reader assigns them silently, and only a cross-check against the "unit and trial pairs" counts reveals it.
+
+No other finding needs to be critical. Finding 2 (histology columns longer than the units table) shows in the column lengths, so major is right.
