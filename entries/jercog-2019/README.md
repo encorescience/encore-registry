@@ -14,7 +14,7 @@ no spike times.
 | 46% and 78% of neurons with heading tuning above the shuffle (Fig. 1d) | Blocked: methods underspecified |
 | Leaving out poorly sampled bins increases heading tuning (Supp. Fig. 3) | Not reproduced |
 | Heading tuning falls with time-shifted headings (Supp. Fig. 4) | Blocked: data missing |
-| Preferred headings not explained by motion (Fig. 1f) | Reproduced (assumption); change to blocked, methods underspecified, proposed |
+| Preferred headings not explained by motion (Fig. 1f) | Reproduced (assumption); a change to blocked, methods underspecified, was proposed and not agreed by the verifier |
 | 56% and 86% with reference-heading tuning above the shuffle (Fig. 2b) | Blocked: methods underspecified |
 | The reference-point model can be fitted | Reproduced |
 | Variance explained rises by a mean factor of 0.12, up to 0.6 | Not reproduced |
