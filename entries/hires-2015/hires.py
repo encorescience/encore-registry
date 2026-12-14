@@ -468,9 +468,12 @@ def fano(x):
     return x.var(ddof=1) / m if len(x) > 1 and m > 0 else np.nan
 
 
-def min_isi(c):
+def min_isi(c, floor=0.0):
+    """Shortest interspike interval (ms) above ``floor``. With floor=1, intervals under 1 ms, which
+    one neuron cannot fire and which are taken as double detections (finding-short-isi), are
+    left out [assumed: no cortical neuron has an absolute refractory period under 1 ms]."""
     isis = np.concatenate([np.diff(np.sort(s)) for s in c["spikes"] if len(s) > 1] or [np.array([])])
-    isis = isis[isis > 0]
+    isis = isis[isis >= floor] if floor > 0 else isis[isis > 0]
     return float(isis.min()) if len(isis) else np.nan
 
 
@@ -478,7 +481,6 @@ def phase_tuning(c, ep, nbins=12):
     """Spike rate in 12 phase bins over the phase mask, fitted by A[1 + cos(x - phi)] + B, A, B > 0
     by least squares [paper, Spike analysis; least squares is the claim's standard choice].
     Spike phase by linear interpolation of the phase at the spike time [paper]."""
-    from scipy.optimize import curve_fit
     mask = ep["phase"]
     edges = np.linspace(-np.pi, np.pi, nbins + 1)
     occ = np.zeros(nbins)
@@ -503,14 +505,22 @@ def phase_tuning(c, ep, nbins=12):
         cnt += np.histogram(sp, edges)[0]
     rate = np.where(occ > 0, cnt / np.maximum(occ, 1) * 1000.0, np.nan)
     ctr = (edges[:-1] + edges[1:]) / 2
-    f = lambda x, A, phi, B: A * (1 + np.cos(x - phi)) + B
-    ok = ~np.isnan(rate)
-    res = dict(rate=rate, centres=ctr, n_spikes=int(cnt.sum()), time_s=occ.sum() / 1000)
-    if ok.sum() < 4 or cnt.sum() == 0:
+    res = dict(rate=rate, centres=ctr, n_spikes=int(cnt.sum()), time_s=occ.sum() / 1000, occ=occ)
+    if (occ > 0).sum() < 4 or cnt.sum() == 0:
         res.update(A=np.nan, B=np.nan, phi=np.nan, md=np.nan)
         return res
+    A, phi, B = _cosine_fit(rate, ctr)
+    res.update(A=A, B=B, phi=float(np.angle(np.exp(1j * phi))), md=A / (A + B) if A + B > 0 else np.nan)
+    return res
+
+
+def _cosine_fit(rate, ctr, starts=8):
+    """Least-squares fit of A[1 + cos(x - phi)] + B, A, B >= 0, best of ``starts`` starting phases."""
+    from scipy.optimize import curve_fit
+    f = lambda x, A, phi, B: A * (1 + np.cos(x - phi)) + B
+    ok = ~np.isnan(rate)
     best = None
-    for phi0 in np.linspace(-np.pi, np.pi, 8, endpoint=False):
+    for phi0 in np.linspace(-np.pi, np.pi, starts, endpoint=False):
         try:
             p, _ = curve_fit(f, ctr[ok], rate[ok], p0=[max(np.nanmax(rate) - np.nanmin(rate), 1e-3) / 2, phi0,
                                                         max(np.nanmin(rate), 1e-3)],
@@ -520,9 +530,27 @@ def phase_tuning(c, ep, nbins=12):
         sse = np.sum((f(ctr[ok], *p) - rate[ok]) ** 2)
         if best is None or sse < best[0]:
             best = (sse, p)
-    A, phi, B = best[1]
-    res.update(A=A, B=B, phi=float(np.angle(np.exp(1j * phi))), md=A / (A + B) if A + B > 0 else np.nan)
-    return res
+    return best[1]
+
+
+def phase_null(pt, rng, nsim=200):
+    """Modulation depth of an untuned cell with the same number of spikes in the same phase mask:
+    the spikes are spread over the 12 bins in proportion to the time spent in each (multinomial),
+    and fitted as phase_tuning does [added at the verifier's request, round 1, problem 1: the
+    depth of a cell with few spikes is biased upwards]. Returns the median and 95th percentile of
+    ``nsim`` draws, or NaN when the cell has no depth. A reference only; the claims are judged on
+    the depth itself."""
+    n, occ = pt["n_spikes"], pt["occ"]
+    if not np.isfinite(pt["md"]) or n == 0:
+        return np.nan, np.nan
+    p = occ / occ.sum()
+    mds = []
+    for _ in range(nsim):
+        cnt = rng.multinomial(n, p)
+        rate = np.where(occ > 0, cnt / np.maximum(occ, 1) * 1000.0, np.nan)
+        A, _, B = _cosine_fit(rate, pt["centres"], starts=4)
+        mds.append(A / (A + B) if A + B > 0 else np.nan)
+    return float(np.nanmedian(mds)), float(np.nanpercentile(mds, 95))
 
 
 # ----------------------------------------------------------------------------------------------
@@ -663,7 +691,12 @@ def touch_coupling(c, ep, tt, lat, rng, shuffle="uniform", nearest="before", tma
                y=y, latency=lat)
     if phase_pref is None:
         return out
-    # phase coupling of the remaining spikes
+    # phase coupling of the remaining spikes. Each spike is indexed by the time to the preferred
+    # phase of the whisk cycle it falls in, and a spike outside every whisk cycle is not phase
+    # coupled, so that the spikes counted are those inside the windows, which stop at the
+    # cycle's margins [claim: "truncated at cycle margins (Figure 3B legend)"; round 1 revision,
+    # verifier problem 2: indexing to the nearest preferred phase of any cycle counted spikes
+    # outside every cycle]
     cyc = ep["cycles"]
     cyc = cyc[cyc.amp > 2.5]
     pref_g, cyc_lo, cyc_hi = [], [], []
@@ -671,25 +704,37 @@ def touch_coupling(c, ep, tt, lat, rng, shuffle="uniform", nearest="before", tma
         ph = c["phase"][r.trial, r.start:r.stop]
         i = int(np.argmin(np.abs(np.angle(np.exp(1j * (ph - phase_pref))))))
         pref_g.append(r.trial * (T + 10000) + r.start + i)
-        cyc_lo.append(r.start)
-        cyc_hi.append(r.stop)
-    pref_g = np.array(pref_g)
-    order = np.argsort(pref_g)
-    pref_g = pref_g[order]
-    cyc_lo, cyc_hi = np.array(cyc_lo)[order], np.array(cyc_hi)[order]
+        cyc_lo.append(r.trial * (T + 10000) + r.start)
+        cyc_hi.append(r.trial * (T + 10000) + r.stop)
+    pref_g, cyc_lo, cyc_hi = np.array(pref_g, np.int64), np.array(cyc_lo, np.int64), np.array(cyc_hi, np.int64)
+    order = np.argsort(cyc_lo)
+    pref_g, cyc_lo, cyc_hi = pref_g[order], cyc_lo[order], cyc_hi[order]
+
+    def own_cycle(g):
+        g = np.asarray(g)
+        j = np.searchsorted(cyc_lo, g, side="right") - 1
+        inside = (j >= 0) & (g < cyc_hi[np.clip(j, 0, None)]) if len(cyc_lo) else np.zeros(g.shape, bool)
+        d = np.where(inside, g - pref_g[np.clip(j, 0, None)] if len(cyc_lo) else 0, np.nan).astype(float)
+        return d
+
     rest = g_spk[~coupled]
     space = np.setdiff1d(gE, _gidx(c, win & E))
     trialS = space // (T + 10000)
-    dw = _elapsed(rest, pref_g, "either")
+    dw = own_cycle(rest)
     yw = _curve(dw, tmax, absolute=True)
     surw = _surrogates(rest, space, trialS, shuffle, rng, nsurr) if len(rest) else np.zeros((nsurr, 0), int)
-    dws = _elapsed(surw.ravel(), pref_g, "either").reshape(surw.shape)
+    dws = own_cycle(surw.ravel()).reshape(surw.shape)
     yws = _curve(dws, tmax, absolute=True)
     dyw = _poly_increments(yw[:, None].astype(float))[:, 0]
     thrw = np.percentile(_poly_increments(yws.T.astype(float)), 95, axis=1)
     t_w = _cutoff(dyw, thrw, literal=literal) if len(rest) else None
     tw = 0 if t_w is None else t_w
     out["t_w"] = t_w
+    # what the earlier rule (nearest preferred phase of any cycle) would add: remaining spikes
+    # outside every whisk cycle within t_w of a preferred-phase time [verifier, could not check]
+    d_near = _elapsed(rest, np.sort(pref_g), "either")
+    out["rest_spikes"], out["rest_outside_cycles"] = len(rest), int(np.isnan(dw).sum())
+    out["outside_cycles_within_tw"] = int((np.isnan(dw) & (np.abs(d_near) <= tw)).sum()) if t_w is not None else 0
     for width in ("pm", "total"):
         half = tw if width == "pm" else tw / 2.0
         pcoupled = (np.abs(dw) <= half) if t_w is not None else np.zeros(len(rest), bool)
@@ -697,7 +742,8 @@ def touch_coupling(c, ep, tt, lat, rng, shuffle="uniform", nearest="before", tma
         if t_w is not None:
             for g, lo, hi in zip(pref_g, cyc_lo, cyc_hi):
                 kk, tc = divmod(int(g), T + 10000)
-                a, b = max(int(np.ceil(tc - half)), lo), min(int(np.floor(tc + half)) + 1, hi)
+                lo_, hi_ = int(lo) - kk * (T + 10000), int(hi) - kk * (T + 10000)
+                a, b = max(int(np.ceil(tc - half)), lo_), min(int(np.floor(tc + half)) + 1, hi_)
                 pwin[kk, a:b] = True
         out[f"phase_frac_{width}"] = pcoupled.sum() / N
         out[f"touch_phase_frac_{width}"] = (coupled.sum() + pcoupled.sum()) / N
@@ -848,8 +894,8 @@ def _best_threshold(xtr, ytr):
 def detection_curve(resp, rng, nmax=200, ndraw=1000, reps=20, nontouch="a1"):
     """Touch detection by a one-dimensional threshold decoder on the pooled response, as a
     function of the number of neurons (1..nmax), for each repetition. Returns arrays
-    (reps x nmax) of (a) fraction of touches detected and (b) percent correct, each at the best
-    post-touch time point of the test half."""
+    (reps x nmax) of (a) fraction of touches detected and (b) percent correct on the test half,
+    each at the post-touch time point best on the training half."""
     times = resp[0]["times"]
     post = np.flatnonzero(times >= 0)
     det = np.zeros((reps, nmax))
@@ -872,16 +918,21 @@ def detection_curve(resp, rng, nmax=200, ndraw=1000, reps=20, nontouch="a1"):
             else:
                 Y += r["away"][rng.integers(0, len(r["away"]), ndraw)]
             half = ndraw // 2
-            best_d, best_p = 0.0, 0.0
             ytr, yte = Y[:half], Y[half:]
+            tr_d, tr_p, te_d, te_p = [], [], [], []
             for m in range(len(post)):
                 xtr, xte = X[:half, m], X[half:, m]
                 thr = _best_threshold(xtr, ytr)
-                d = np.mean(xte > thr)
-                p = (d + np.mean(yte <= thr)) / 2
-                best_d, best_p = max(best_d, d), max(best_p, p)
-            det[rep, n] = best_d
-            pcs[rep, n] = best_p
+                tr_d.append(np.mean(xtr > thr))
+                tr_p.append((tr_d[-1] + np.mean(ytr <= thr)) / 2)
+                te_d.append(np.mean(xte > thr))
+                te_p.append((te_d[-1] + np.mean(yte <= thr)) / 2)
+            # the best post-touch time point is chosen on the training half, and its performance
+            # read on the test half [paper: "We used half of the data to find the optimal threshold
+            # and the other half of the data to predict the performance of the decoder"; round 1
+            # revision, verifier problem 4: choosing it on the test half biased detection upwards]
+            det[rep, n] = te_d[int(np.argmax(tr_d))]
+            pcs[rep, n] = te_p[int(np.argmax(tr_p))]
     return det, pcs
 
 
@@ -1086,12 +1137,17 @@ def _cell_worker(job):
     pt2 = phase_tuning(c, ep2)
     out.update(md=pt["md"], phi=pt["phi"], phase_spikes=pt["n_spikes"], phase_rate=pt["rate"],
                md_loose=pt2["md"], phase_spikes_loose=pt2["n_spikes"], phase_rate_loose=pt2["rate"])
+    # depth of an untuned cell with the same spikes and phase occupancy (verifier problem 1)
+    rngn = np.random.default_rng(seed("phase-mod-l4-vs-l5") + cell)
+    out["md_null"], out["md_null95"] = phase_null(pt, rngn)
+    out["md_loose_null"], out["md_loose_null95"] = phase_null(pt2, rngn)
     # rates
     out["rate_whisk"] = rate_in(c, ep["whisk"])
     out["rate_whisk_x"] = rate_in(c, ep["whisk_x"])
     out["rate_nowhisk"] = rate_in(c, ep["nowhisk"])
     out["whisk_s"], out["nowhisk_s"] = ep["whisk"].sum() / 1000, ep["nowhisk"].sum() / 1000
     out["min_isi"] = min_isi(c)
+    out["min_isi_1ms"] = min_isi(c, floor=1.0)
     # example-cell rates
     base, samp = sample_rates(c, ep)
     out["rate_base"], out["rate_sample"] = base.mean(), samp.mean()
@@ -1201,7 +1257,10 @@ def _cell_worker(job):
             continue
         X = np.column_stack([stats.zscore(feats.v_pre.values[sel]), stats.zscore(feats.k_20.values[sel])])
         X = np.nan_to_num(X)
-        N = max(20, int(round(0.2 * len(sel))))
+        # 20% of the touches, rounded down so that five groups fit whenever there are 100 touches
+        # or more [claim, open detail (3); round 1 revision, verifier problem 5: rounding to the
+        # nearest left too few touches for the fifth group]
+        N = max(20, int(0.2 * len(sel)))
         sc_all = sliding_counts(c, tt.iloc[sel], range(0, 21))
         for ms_name, ms in (("ms5", 5), ("msN", N)):
             grp = touch_groups(X, N, ms)
@@ -1247,7 +1306,7 @@ def _cell_worker(job):
         ffd, md_ = ff_windows(sc_d)
         if np.isfinite(ffd).any():
             j = int(np.nanargmin(ffd))
-            for refname, refms in (("2.3", 2.3), ("own", out["min_isi"])):
+            for refname, refms in (("2.3", 2.3), ("own", out["min_isi_1ms"])):
                 vals = []
                 for off in SEED_OFFSETS:
                     rgs = np.random.default_rng(seed("fig6d-not-refractory") + off + cell)
@@ -1257,6 +1316,35 @@ def _cell_worker(job):
                     vals.append(ffm[j])
                 ref[refname] = dict(ff_data=ffd[j], ff_model=vals[0], ff_model_seeds=vals, window=j, n=len(win))
     out["refractory"] = ref
+    # per touch group (reading (1)(b) of fig6d and the per-group touches of
+    # example-cell-ff-around-touch): FF around touch, and the refractory model matched to the
+    # group's own PSTH [round 1 revision, verifier problem 6]
+    out["ff_slide_groups"], out["refractory_groups"] = {}, {}
+    for ki, (key, grp) in enumerate(out["groups"].items()):
+        slides, refs = [], []
+        for gi, g_ in enumerate(grp):
+            gtt = tt.iloc[g_["idx"]]
+            scw = sliding_counts(c, gtt, range(-50, 51))
+            scw = scw[~np.isnan(scw).any(1)]
+            slides.append(ff_windows(scw) if len(scw) > 1 else (np.full(101, np.nan), np.full(101, np.nan)))
+            win = sliding_counts(c, gtt, range(-50, 61), width=1)
+            win = win[~np.isnan(win).any(1)]
+            sc_d = sliding_counts(c, gtt, range(0, 21))
+            sc_d = sc_d[~np.isnan(sc_d).any(1)]
+            ffd, _ = ff_windows(sc_d) if len(sc_d) > 1 else (np.full(21, np.nan), None)
+            rg = {}
+            if len(win) > 1 and np.isfinite(ffd).any():
+                j = int(np.nanargmin(ffd))
+                for refname, refms in (("2.3", 2.3), ("own", out["min_isi_1ms"])):
+                    vals = []
+                    for off in SEED_OFFSETS:
+                        rgs = np.random.default_rng(seed("fig6d-not-refractory") + off + cell * 1000 + ki * 10 + gi)
+                        sim = simulate_refractory(win.mean(0), len(win), refms, rgs)
+                        cs = np.lib.stride_tricks.sliding_window_view(sim[:, 50:], 10, axis=1)[:, :21].sum(2)
+                        vals.append(ff_windows(cs)[0][j])
+                    rg[refname] = dict(ff_data=ffd[j], ff_model=vals[0], ff_model_seeds=vals, window=j, n=len(win))
+            refs.append(rg)
+        out["ff_slide_groups"][key], out["refractory_groups"][key] = slides, refs
     return out
 
 
@@ -1289,26 +1377,39 @@ def phase_responses(c, ep, nbins=120):
 def phase_discrimination(resp, rng, n_neurons=1000, runs=100, response="cycle", shifts="random",
                          smoothing="laplace", n_test=200, level=0.76):
     """Phase difference (deg) at which a naive Bayes (Poisson) classifier discriminates the
-    population response at two phases with ``level`` correct; median over runs. ``response``:
-    (a) "cycle", the counts in the phase bin of one cycle drawn from the data, or (b) "mean", a
-    Poisson draw from the cycle-averaged rate. ``shifts``: random uniform circular shifts, or
+    population response at two phases with ``level`` correct; median over runs. The classifier's
+    rates come from half of each drawn neuron's cycles and the test responses from the other half.
+    ``response``: (a) "cycle", the counts in the phase bin of one test cycle, or (b) "mean", a
+    Poisson draw from the test half's cycle-averaged rate. ``shifts``: random uniform circular shifts, or
     "even" spacing of preferred phases. ``smoothing``: add-one on the summed counts ("laplace")
-    or a floor of 1e-4 spikes per bin and cycle ("floor"). None when no difference reaches it."""
-    usable = [r for r in resp if len(r) > 1]
+    or a floor of 1e-4 spikes per bin and cycle ("floor"). None when no difference reaches it;
+    ``best_pc`` is the median over runs of the highest percent correct over all differences."""
+    usable = [r for r in resp if len(r) > 3]
     nb = usable[0].shape[1]
-    out = []
+    out, best = [], []
     for run in range(runs):
         pick = rng.integers(0, len(usable), n_neurons)
         sh = rng.integers(0, nb, n_neurons) if shifts == "random" else (np.arange(n_neurons) * nb // n_neurons)
+        # each drawn neuron's cycles are split at random into a training half, from which the
+        # classifier's rates are estimated, and a test half, from which the test responses come
+        # [paper: "We trained a naive Bayes classifier ... We tested the performance"; round 1
+        # revision, verifier problem 3: training and testing on the same cycles leaked]
         lam = np.empty((n_neurons, nb))
+        Xte = np.empty((n_test, n_neurons, nb), np.float32)
         for j, (p, s) in enumerate(zip(pick, sh)):
             R = usable[p]
-            tot = R.sum(0)
+            perm = rng.permutation(len(R))
+            Rtr, Rte = R[perm[:len(R) // 2]], R[perm[len(R) // 2:]]
+            tot = Rtr.sum(0)
             if smoothing == "laplace":
-                l_ = (tot + 1.0) / (len(R) + nb)
+                l_ = (tot + 1.0) / (len(Rtr) + nb)
             else:
-                l_ = np.maximum(tot / len(R), 1e-4)
+                l_ = np.maximum(tot / len(Rtr), 1e-4)
             lam[j] = np.roll(l_, s)
+            if response == "cycle":
+                Xte[:, j] = np.roll(Rte[rng.integers(0, len(Rte), n_test)], s, axis=1)
+            else:
+                Xte[:, j] = rng.poisson(np.roll(Rte.mean(0), s), size=(n_test, nb))
         b1 = int(rng.integers(0, nb))
         pcs = []
         for d in range(1, nb // 2 + 1):
@@ -1317,19 +1418,13 @@ def phase_discrimination(resp, rng, n_neurons=1000, runs=100, response="cycle", 
             cst = (lam[:, b1] - lam[:, b2]).sum()
             corr = 0
             for true_b, sign in ((b1, 1), (b2, -1)):
-                if response == "cycle":
-                    X = np.empty((n_test, n_neurons))
-                    for j, (p, s) in enumerate(zip(pick, sh)):
-                        R = usable[p]
-                        X[:, j] = R[rng.integers(0, len(R), n_test), (true_b - s) % nb]
-                else:
-                    X = rng.poisson(lam[:, true_b], size=(n_test, n_neurons))
-                llr = X @ w - cst
+                llr = Xte[:, :, true_b] @ w - cst
                 corr += np.sum(sign * llr > 0) + 0.5 * np.sum(llr == 0)
             pcs.append(corr / (2 * n_test))
         pcs = np.array(pcs)
         i = np.flatnonzero(pcs >= level)
         out.append((i[0] + 1) * 360.0 / nb if len(i) else np.nan)
+        best.append(pcs.max())
     out = np.array(out)
     return dict(median_deg=float(np.nanmedian(out)) if np.isfinite(out).any() else None,
-                reached=int(np.isfinite(out).sum()), runs=runs)
+                reached=int(np.isfinite(out).sum()), runs=runs, best_pc=float(np.median(best)))

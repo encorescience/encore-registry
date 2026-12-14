@@ -26,6 +26,7 @@ provenance:
     platform: GitHub Actions
     url: https://github.com/encorescience/encore-registry/actions/runs/49220630478
 outcomes:
+outcomes:
 - claim: recordings-counts
   outcome: reproduced
   notebook: reproduce_hires_2015.ipynb
@@ -48,15 +49,17 @@ outcomes:
     file says ANM106213), not 21. The C57BL/6 line has 9 subjects and 22 neurons (paper 7 and 21),
     the PV-ires-cre x Ai32 line 3 mice and 7 neurons (paper 8 neurons), the VGAT-ChR2 line 3 mice and
     6 neurons as in the paper. DANDI leaves the genotype of the three VGAT-ChR2 mice empty; CRCNS
-    names them. Whether two subject ids belong to one mouse cannot be told from the files.
+    names them. Whether two subject ids belong to one mouse cannot be told from the files. The
+    criterion gives no rule for a claim whose counts match in part; as two of the four expected
+    values and two of the four lines match, the claim holds in part.
 - claim: behavior-performance
   outcome: reproduced
   notebook: reproduce_hires_2015.ipynb
   output: claim:behavior-performance
   measured: 0.741
   notes: Mean fraction correct over the 52 sessions 0.741 (s.d. 0.085, 0.579 to 0.935) over all
-    trials on both datasets; the same over the trials of r.trialRange in CRCNS, which leaves out few
-    trials (114.5 against 115 per neuron).
+    trials on both datasets; the same over the trials of r.trialRange in CRCNS, read as 1-based
+    indices into each session's trials, which leaves out few trials (114.5 against 115 per neuron).
 - claim: behavior-sample-epoch
   outcome: reproduced
   notebook: reproduce_hires_2015.ipynb
@@ -64,8 +67,10 @@ outcomes:
   measured: [2.394, 1.543, 4.049]
   notes: Under reading (a), all 5978 trials pooled, the pole is in reach (pole_available) for 2.394 s
     on average, 1.543 s at the shortest and 4.049 s at the longest, on both datasets. Under reading
-    (b), session means, the range is 1.93 to 3.13 s, outside tolerance. The trial table's pole in
-    to pole out interval averages 2.78 s, and in 504 trials exceeds the 5 s trial (up to 22.5 s).
+    (b), session means, the range is 1.93 to 3.13 s, outside tolerance. pole_available is one run of
+    set samples per trial (5978 runs, median 2118 ms), so it marks the duration of the epoch. The
+    trial table's pole in to pole out interval averages 2.78 s, and in 504 trials exceeds the 5 s
+    trial (up to 22.5 s).
 - claim: behavior-whisking-bouts
   outcome: partially_reproduced
   notebook: reproduce_hires_2015.ipynb
@@ -75,7 +80,9 @@ outcomes:
     Hilbert amplitude, the amplitude is 15.74 deg and the frequency 15.75 Hz, both within tolerance;
     the mean bout lasts 91.6 ms (median 49 ms), far from 261 ms. With touch breaking bouts, 69.7 ms,
     16.8 deg and 15.8 Hz. The amplitude read as the range of the band-passed angle within a cycle is
-    26.4 to 26.5 deg. The datasets hold identical whisker data, so one computation serves both.
+    26.4 to 26.5 deg. The datasets hold identical whisker data, so one computation serves both. The
+    criterion gives no rule for some of the three values matching; two of three match under one
+    reading, so the claim holds in part.
   deviations:
   - A bout is a run of Hilbert amplitude above 2.5 deg, as the criterion says; how the paper joined
     the many short runs into bouts of 261 ms is not stated.
@@ -85,9 +92,10 @@ outcomes:
   output: claim:behavior-touches-reaction
   measured: [3.457, 189.9]
   notes: Reaction time over 3093 (DANDI) or 3126 (CRCNS) trials with a touch and a lick is 190 ms
-    (s.d. 700), and 417 to 420 ms when the first lick follows the first touch (544 trials have a lick
-    before the first touch), within 367 +- 234 ms either way. The number of touches is 3.46 before
-    the first lick (reading a) and 3.45 to 3.51 under reading (b), outside 2.33 +- 0.233.
+    (s.d. 700), and 417 to 420 ms when the first lick follows the first touch (541 to 544 trials have
+    a lick before the first touch), within 367 +- 234 ms either way. The number of touches is 3.46
+    before the first lick (reading a) and 3.45 to 3.51 under reading (b), outside 2.33 +- 0.233.
+    Licks are single 1 ms samples (28527 runs, all of length 1 or 2), so they mark onsets.
   deviations:
   - The first lick is the trial table's first_lick_time (DANDI) or the first LickTime (CRCNS), which
     differ in a few trials.
@@ -100,7 +108,8 @@ outcomes:
     0.727 spikes/s in the 500 ms before the pole comes into reach, 1.754 spikes/s during the sample
     epoch and a 2.41-fold increase, rank-sum p below 0.0001 over its 121 trials, on both datasets.
     The next nearest cell (Cell 8) is 5.4 tolerance units away. Cell 23 is the example cell for the
-    claims that depend on this one.
+    claims that depend on this one. Two cells (17, L4 C2, and 32, L4 outside) have no baseline rate,
+    as no trial's sample epoch starts 500 ms or more into the trial, and cannot be the example cell.
 - claim: example-cell-sample-ff
   outcome: reproduced
   notebook: reproduce_hires_2015.ipynb
@@ -116,20 +125,28 @@ outcomes:
   measured: [83.3, 9, 35, 17.7]
   notes: For Cell 23, under every reading of fig3c-touch-spikes-l4c2, the window starts 8 to 10 ms
     and ends 34 to 38 ms after onset, but holds 82 to 85% of exploration spikes in 16 to 20% of
-    exploration time, against 74.4 +- 7.44% and 15.3 +- 1.53%. Measured values are those of the
-    reading adopted for fig3c-touch-spikes-l4c2 on DANDI.
+    exploration time, against 74.4 +- 7.44% and 15.3 +- 1.53%. No reading meets all four values.
+    Measured values are those of the first reading on DANDI.
 - claim: example-cell-ff-around-touch
-  outcome: not_reproduced
+  outcome: blocked
+  blocked_by: methods_underspecified
   notebook: reproduce_hires_2015.ipynb
   output: claim:example-cell-ff-around-touch
-  measured: [0.003, 0.635]
-  notes: For Cell 23, over the touches with ICI above 250 ms, the mean 10 ms count before touch is
-    0.003 (paper about 0.03) and the FF there 1.0; at the window of peak count (starting 12 to 13 ms,
-    mean 0.635, within tolerance) the FF is 1.43 to 1.47, not below 1. Under reading (b) no L4 C2
-    cell matches; the nearest (Cell 31) has 0.025 and 0.50 to 0.51.
-  deviations:
-  - Only touch reading (a), the ICI above 250 ms touches pooled, was run; per-group FFs around
-    touch were not computed.
+  notes: The readings of the touches give different outcomes. With the touches of ICI above 250 ms
+    pooled (reading a), Cell 23's mean 10 ms count before touch is 0.003 (paper about 0.03) and the
+    FF there 1.0; at the window of peak count (starting 12 to 13 ms, mean 0.635, within tolerance) the
+    FF is 1.43 to 1.47, not below 1, and no L4 C2 cell matches (the nearest, Cell 31, has 0.025 and
+    0.50 to 0.51). With the touches split into the groups of fig6s1b (reading b), no group of Cell 23
+    matches (pre-touch counts 0 to 0.013), but one group of Cell 11 matches under two of the four
+    groupings (ICI from the offset with OPTICS minimum points N, ICI from the onset with minimum
+    points 5), on both datasets, of 422 groups tested; the pre-touch count is within 0.03 +- 0.003 in
+    only 9 to 10 of them. The criterion would count a match by any cell, which the per-group reading
+    gives under some groupings and the pooled reading under none. The Figure 6E legend ("touches were
+    divided into five groups (as in panels A-D)") supports groups for panels A to D, but the Figure
+    6B legend and the Results describe the example's counts without groups, and the groupings
+    themselves rest on OPTICS parameters the paper does not give, so no reading has a better basis.
+    Question for the authors - were the counts of Figure 6B taken over all touches with ICI above
+    250 ms, or within one of the five touch groups, and which?
 - claim: text-spikes-per-touch
   outcome: reproduced
   notebook: reproduce_hires_2015.ipynb
@@ -137,9 +154,10 @@ outcomes:
   measured: [1.454, 0.302, 8]
   notes: Under reading (a), Cell 23 fires 1.454 (CRCNS 1.433) spikes per first touch and 0.302
     (0.300) per later touch in its touch window, with a latency of 8 ms from its first-touch PCTH
-    on both datasets. From its all-touch PCTH the latency is 9 ms on DANDI and 10 ms on CRCNS,
-    outside tolerance on CRCNS. The L4 C2 mean (1.19, 0.65) and median (0.70, 0.31) do not match
-    both spike counts.
+    on both datasets. Over the 16 window readings it fires 1.443 to 1.515 per first touch and 0.298
+    to 0.307 per later touch, all within tolerance. From its all-touch PCTH the latency is 9 ms on
+    DANDI and 10 ms on CRCNS, outside tolerance on CRCNS. The L4 C2 mean (1.19, 0.65) and median
+    (0.70, 0.31) do not match both spike counts.
   deviations:
   - The latency is read from the first-touch or the all-touch PCTH, the open detail of table1-l4-c2;
     the claim matches on both datasets only with the first-touch PCTH.
@@ -159,37 +177,46 @@ outcomes:
   output: claim:example-cell-phase-modulation
   measured: 1.0
   notes: Cell 23's modulation depth is 1.000 on both datasets, from 15 spikes in the phase mask, and
-    1.000 with the loose mask (118 to 119 spikes). The rate is 0 in the six bins around phase 0.
+    1.000 with the loose mask (118 to 119 spikes). The rate is 0 in the six bins around phase 0. An
+    untuned cell with the same spikes and phase occupancy gives a depth of 0.45 (95th percentile
+    0.90) in the main mask and 0.17 (95th percentile 0.31 to 0.32) in the loose mask, so the depth
+    of 1 is above what small samples give, most clearly with the loose mask.
   deviations:
   - The phase mask is whisking in the sample epoch, outside touch, in monotonic cycles, without the
     cycles during licking (read as a cycle holding a lick onset) or within 70 ms after touch. It
     leaves few spikes in L4 cells; a loose mask (no monotonic or sample-epoch restriction) is shown
     as a variant.
+  - The depth of an untuned cell (200 multinomial draws over the cell's phase occupancy, fitted as
+    the cell is) is a reference added at the verifier's request; it is drawn under one seed only.
 - claim: table1-l4-c2
   outcome: partially_reproduced
   notebook: reproduce_hires_2015.ipynb
   output: claim:table1-l4-c2
-  measured: [1.189, 0.704, 0.650, 0.314, 73.46, 79.17, 78.54, 81.97, 0.694, 0.823, 1.303, 0.315, 2.396, 0.860, 6.61, 5, 2.768, 2.3]
+  measured: [1.189, 0.704, 0.650, 0.314, 73.46, 79.17, 80.13, 83.70, 0.694, 0.823, 1.303, 0.315, 2.396, 0.860, 6.61, 5, 2.768, 2.3]
   notes: 14 to 15 of the 18 values are within tolerance on both datasets, depending on the readings
-    of whisking time and of the latency PCTH. All 9 means are within tolerance. The medians of
-    spikes per first touch (0.70, paper 0.87), modulation depth (0.81 to 0.82, paper 0.70) and
-    whisking rate (0.86 or 0.39, paper 0.33) are outside, and the median latency too (5 to 6 ms)
-    when it is read from first touches; from all touches it is 8 ms. Measured values are DANDI's,
-    whisking (i), latency from first touches.
+    of whisking time and of the latency PCTH, and the same with the minimum ISI taken over intervals
+    of 1 ms or more. All 9 means are within tolerance, the touch or phase share at 80.1% (DANDI) or
+    83.0% (CRCNS). The medians of spikes per first touch (0.70, paper 0.87), modulation depth (0.81
+    to 0.82, paper 0.70) and whisking rate (0.86 or 0.39, paper 0.33) are outside, and the median
+    latency too (5 to 6 ms) when it is read from first touches; from all touches it is 8 ms. The
+    L4 C2 cells have a median of 6 to 8 spikes in the phase mask, and an untuned cell with their
+    spikes would have a median depth of 0.52 to 0.59, so the depth median is biased upwards.
+    Measured values are DANDI's, whisking (i), latency from first touches.
   deviations:
-  - Spikes per touch and the touch-coupled shares use the reading adopted for
-    fig3c-touch-spikes-l4c2; modulation depth comes from 28 cells, three having no spike in the
-    phase mask.
+  - Spikes per touch and the touch-coupled shares use the first reading of fig3c-touch-spikes-l4c2;
+    modulation depth comes from 28 cells, Cells 4, 5 and 22 having no spike in the phase mask.
+  - The minimum ISI is also shown leaving out intervals under 1 ms, taken as double detections
+    (finding 9); the median stays 2.3 ms.
 - claim: table1-l4-outside
   outcome: partially_reproduced
   notebook: reproduce_hires_2015.ipynb
   output: claim:table1-l4-outside
-  measured: [0.307, 0.102, 0.148, 0.039, 22.89, 15.55, 72.76, 80.01, 0.589, 0.601, 2.184, 1.091, 2.616, 1.756, 7.5, 4.0, 3.11, 2.6]
+  measured: [0.307, 0.102, 0.148, 0.039, 22.89, 15.55, 80.85, 82.62, 0.589, 0.601, 2.184, 1.091, 2.616, 1.756, 7.5, 4.0, 3.11, 2.6]
   notes: 8 to 9 of 18 values are within tolerance on DANDI and 6 to 7 on CRCNS. The rates, the
     minimum ISI and the modulation depth mostly match; spikes per first and later touch (0.29 to
-    0.31 and 0.15), the touch-coupled share (22.9 to 25.6%) and the touch or phase share (64 to 73%)
-    are higher than Table 1, and a latency is found for 6 to 10 cells, not 4, so the latency row
-    is over other cells.
+    0.31 and 0.15), the touch-coupled share (22.9 to 25.6%) and the touch or phase share (80.8% DANDI,
+    70.6% CRCNS, against 33.0 +- 30.2%) are higher than Table 1, and a latency is found for 6 to 10
+    cells, not 4, so the latency row is over other cells.
   deviations:
   - Cells without a latency take a latency of 0 ms for the touch window (reading (a) of
     fig3c-touch-spikes-outside).
@@ -197,10 +224,12 @@ outcomes:
   outcome: partially_reproduced
   notebook: reproduce_hires_2015.ipynb
   output: claim:table1-l5
-  measured: [2.013, 0.672, 1.276, 0.307, 27.08, 21.46, 64.94, 60.40, 0.191, 0.108, 12.04, 12.90, 18.48, 10.99, 6.45, 5, 2.63, 1.5]
-  notes: 9 to 12 of the 18 values are within tolerance; 8 of the 9 means are (the touch or phase
-    share, 64.9 to 65.6% against 31.5 +- 16.4%, is not) and 1 to 4 of the 9 medians. The minimum ISI
-    median (1.3 to 1.5 ms) is pulled down by intervals under 1 ms in three L5 cells.
+  measured: [2.013, 0.672, 1.276, 0.307, 27.08, 21.46, 46.61, 45.36, 0.191, 0.108, 12.04, 12.90, 18.48, 10.99, 6.45, 5, 2.63, 1.5]
+  notes: 10 to 12 of the 18 values are within tolerance on both datasets. All 9 means are on DANDI
+    and 8 on CRCNS (the touch or phase share, 62.1% against 31.5 +- 16.4%, is not); 1 to 3 (DANDI)
+    or 2 to 4 (CRCNS) of the 9 medians are. The minimum ISI median is 1.5 ms (DANDI) or 1.3 ms
+    (CRCNS), and 1.6 or 1.5 ms leaving out the intervals under 1 ms of three L5 cells, against 2.7
+    ms; those intervals do not explain the difference.
 - claim: latency-determinable
   outcome: partially_reproduced
   notebook: reproduce_hires_2015.ipynb
@@ -210,7 +239,9 @@ outcomes:
     outside cells, 6 (DANDI) or 8 (CRCNS) have one from first-touch PCTHs and 10 or 9 from all-touch
     PCTHs, not 4. The search 0 to 50 ms finds crossings in weak cells at 0 to 6 ms, which are not
     touch responses. The CRCNS metadata's own onsetLatency is given for 4 outside cells, as the
-    paper says.
+    paper says. The criterion gives no rule for one of the two counts matching; the C2 count
+    matches and the outside count does not, so the claim holds in part. Whether the search window
+    is read as the paper meant is asked of a reader (questions/hires-2015.yaml).
 - claim: l4-outside-weaker-touch
   outcome: reproduced
   notebook: reproduce_hires_2015.ipynb
@@ -232,33 +263,40 @@ outcomes:
   notebook: reproduce_hires_2015.ipynb
   output: claim:phase-mod-l4-inside-outside
   notes: Modulation depth, L4 C2 median 0.823 (DANDI) or 0.810 (CRCNS) over 28 cells against 0.601 or
-    0.679 outside; rank-sum p = 0.34 or 0.86 (paper 0.68). With the loose mask p = 0.35 or 0.40.
-    L4 C2 cells have a median of 6 to 8 spikes in the phase mask.
+    0.679 outside; rank-sum p = 0.34 or 0.86 (paper 0.68). With the loose mask p = 0.35 or 0.40. The
+    test has little power. L4 C2 cells have a median of 6 to 8 spikes in the phase mask (24 of 31
+    under 30; 28 to 33 with the loose mask), and an untuned cell with their spikes would have a
+    median depth of 0.52 to 0.59. The variants agree with the outcome, the depth less that of an
+    untuned cell (p = 0.085 to 0.36) and the cells with at least 30 spikes (7 and 5 cells in the
+    main mask, 15 to 16 and 10 in the loose, p = 0.37 to 0.93).
 - claim: phase-mod-l4-vs-l5
   outcome: reproduced
   notebook: reproduce_hires_2015.ipynb
   output: claim:phase-mod-l4-vs-l5
   notes: L4 C2 against L5, medians 0.81 to 0.82 against 0.08 to 0.11, p = 0.0002 to 0.0003 (paper
     4.3e-5); L4 outside against L5, p = 0.006 (paper 0.012), on both datasets; with the loose mask
-    p = 5.8e-5 to 8.4e-5 and 0.017 to 0.02.
+    p = 5.8e-5 to 8.4e-5 and 0.017 to 0.02. Part of the L4 depth is small-sample bias. With the main
+    mask, the depth less that of an untuned cell with the same spikes does not differ from L5 (p =
+    0.14 to 0.47), nor does the depth over the 7 L4 C2 and 5 L4 outside cells with at least 30
+    spikes (p = 0.26 and 0.079). With the loose mask the L4 C2 and outside cells with at least 30
+    spikes are more modulated than L5 (p = 0.0022 to 0.004 and 0.017 to 0.02), and the depth less
+    that of an untuned cell is higher than L5 for the outside cells (p = 0.035) but not for the C2
+    cells (p = 0.057 to 0.12). The claim holds as the criterion tests it; it rests on the depths
+    being taken as fitted.
 - claim: whisking-rate-l4-no-change
-  outcome: reproduced
-  assumed: true
+  outcome: blocked
+  blocked_by: methods_underspecified
   notebook: reproduce_hires_2015.ipynb
   output: claim:whisking-rate-l4-no-change
-  notes: With whisking read as (ii), leaving out the whisk cycles during licking or within 70 ms
-    after touch, the signed-rank test gives p = 0.68 for L4 C2 (median difference 0.06 to 0.08
-    spikes/s) and 0.70 for L4 outside, on both datasets (paper 0.75 and 0.92). With whisking read
-    as (i), all whisking outside touch, L4 C2 cells fire more in whisking (median difference 0.62
-    to 0.63 spikes/s, p = 2.8e-5 to 7.8e-5), and outside cells do not (p = 0.43). The readings give
-    different outcomes, so the reading best supported by the paper is adopted. Question for the
-    authors - were whisking-period rates computed after leaving out the whisk cycles during
-    licking and within 70 ms after touch, as the Methods do for whisking cycles?
-  deviations:
-  - Assumed reading (ii) of whisking time, from Methods, Whisker analysis ("Whisking cycles during
-    licking or within 70 ms after touch were excluded"), which defines the whisking epochs; the
-    criterion's literal rule for disagreeing readings would block the claim, and the protocol
-    (author, step 1.6) lets the best-supported reading be adopted as an assumption.
+  notes: The two readings of whisking time give different outcomes, and the criterion blocks the
+    claim when they do. With whisking read as (ii), leaving out the whisk cycles during licking or
+    within 70 ms after touch, the signed-rank test gives p = 0.68 for L4 C2 (median difference 0.06
+    to 0.08 spikes/s) and 0.70 for L4 outside, on both datasets (paper 0.75 and 0.92), which would
+    reproduce the claim. With whisking read as (i), all whisking outside touch, L4 C2 cells fire
+    more in whisking (median difference 0.62 to 0.63 spikes/s, p = 2.8e-5 to 7.8e-5), and outside
+    cells do not (p = 0.43), which would reproduce it in part. Question for the authors - were
+    whisking-period rates computed after leaving out the whisk cycles during licking and within 70
+    ms after touch, as the Methods do for whisking cycles?
 - claim: whisking-rate-l5-increase
   outcome: reproduced
   notebook: reproduce_hires_2015.ipynb
@@ -267,126 +305,130 @@ outcomes:
     under (ii), signed-rank p = 0.024 and 0.014, on both datasets (paper 0.019). The group medians
     are 11.0 (whisking i) and 12.9 (non-whisking) spikes/s, shown for comparison only.
 - claim: fig3c-touch-spikes-l4c2
-  outcome: reproduced
-  assumed: true
+  outcome: blocked
+  blocked_by: methods_underspecified
   notebook: reproduce_hires_2015.ipynb
   output: claim:fig3c-touch-spikes-l4c2
-  measured: [73.46, 14.94]
-  notes: Under the reading adopted (latency from all-touch PCTHs, spike times shuffled uniformly
-    over exploration time, nearest onset before the spike, t_i from 0 to 100 ms) the L4 C2 cells
-    have 73.5% (DANDI) or 72.6% (CRCNS) touch-coupled spikes in 14.9% or 14.4% of exploration time,
-    against 70.6 +- 20.9% in 14.9%. The share of spikes is within tolerance under all 16 readings
-    (68.0 to 77.0%); the share of time under 12 of 16 on each dataset, falling to 13.0 to 13.3% under
-    two circular-shift readings and rising to 16.6 to 17.5% under some 0 to 200 ms readings. Under
-    the five seeds the adopted reading gives 73.5 to 73.6% and 14.9 to 15.0% (DANDI). The literal
-    cutoff from t_i = 1 ms gives 63.0 to 65.2%. Question for the authors - over which range of t_i
-    were the curves built and fitted, how were spike times shuffled, and was the closest onset the
-    one before the spike?
+  notes: The readings disagree, and the criterion blocks the claim when they do. The share of spikes
+    is within tolerance under all 16 readings (68.0 to 77.0%); the share of time under 12 of 16 on
+    each dataset, falling to 13.0 to 13.3% under two circular-shift readings and rising to 16.6 to
+    17.5% under some 0 to 200 ms readings. Under the first reading (latency from all-touch PCTHs,
+    spike times shuffled uniformly over exploration time, nearest onset before the spike, t_i from 0
+    to 100 ms) the L4 C2 cells have 73.5% (DANDI) or 72.6% (CRCNS) touch-coupled spikes in 14.9% or
+    14.4% of exploration time, against 70.6 +- 20.9% in 14.9%; under the five seeds 73.5 to 73.6%
+    and 14.9 to 15.0% (DANDI). The literal cutoff from t_i = 1 ms gives 63.0 to 65.2%. Question for
+    the authors - over which range of t_i were the curves built and fitted, how were spike times
+    shuffled, and was the closest onset the one before the spike? Whether the cutoff rule is read as
+    the paper meant is asked of a reader (questions/hires-2015.yaml).
   deviations:
-  - Assumed the reading above, the one the Methods text best supports ("indexed by the time elapsed
-    since the closest touch onset"; "shuffling the spike times"; prolonged touches over 100 ms
-    leave exploration time; Figure 3 supplements compute windows from all touches). The criterion
-    would block the claim where readings disagree; the protocol (author, step 1.6) allows adopting
-    the best-supported reading.
   - The cutoff is the first t_i where the smoothed increment falls below the surrogates' 95th
     percentile after having been above it, as the criterion says.
 - claim: fig3c-touch-spikes-outside
-  outcome: not_reproduced
+  outcome: blocked
+  blocked_by: methods_underspecified
   notebook: reproduce_hires_2015.ipynb
   output: claim:fig3c-touch-spikes-outside
-  measured: [22.89, 13.45]
-  notes: Under every reading and both readings for cells without a latency, the share of exploration
-    time in touch windows is 10.0 to 31.1%, against 3.5 +- 0.35%; the touch-coupled share is 16.7
-    to 41.0%, within 8.4 +- 13.3% under few readings. The rank-sum test against L4 C2 gives p below
-    0.001 with the outside median lower under every reading (paper 6.53e-6). Setting the cells
-    without a latency to 0% is shown as a variant. Measured values are those of the reading
-    adopted for fig3c-touch-spikes-l4c2 on DANDI.
-  deviations:
-  - The weak outside cells mostly reach a touch cutoff by the shuffle rule (3 of 10 on DANDI and 2
-    on CRCNS do not), which makes their windows, and the time they cover, longer than the paper's.
+  notes: Blocked as it depends on fig3c-touch-spikes-l4c2, which is blocked (protocol, author step
+    1.5). Under every one of its 32 readings, on both datasets, the claim fails. The share of
+    exploration time in touch windows is 10.0 to 31.1%, against 3.5 +- 0.35%; the touch-coupled
+    share is 16.7 to 41.0%, within 8.4 +- 13.3% under few readings. The rank-sum test against L4 C2
+    gives p below 0.001 with the outside median lower under every reading (paper 6.53e-6). The weak
+    outside cells mostly reach a touch cutoff by the shuffle rule (3 of 10 on DANDI and 2 on CRCNS
+    do not), which makes their windows, and the time they cover, longer than the paper's. Setting
+    the cells without a latency to 0% is shown as a variant.
 - claim: fig3c-touch-spikes-l5
-  outcome: reproduced
-  assumed: true
+  outcome: blocked
+  blocked_by: methods_underspecified
   notebook: reproduce_hires_2015.ipynb
   output: claim:fig3c-touch-spikes-l5
-  measured: [27.08, 17.74]
-  notes: Under the reading adopted for fig3c-touch-spikes-l4c2 the L5 cells have 27.1% (DANDI) or
-    27.5% (CRCNS) touch-coupled spikes in 17.7% or 17.8% of exploration time (paper 24.0% in 19.0%),
-    lower than L4 C2 (rank-sum p below 0.001). The share of spikes is within tolerance under every
-    reading; the share of time is outside under 14 (DANDI) and 16 (CRCNS) of the 32 readings.
-  deviations:
-  - Rests on the reading assumed for fig3c-touch-spikes-l4c2.
+  notes: Blocked as it depends on fig3c-touch-spikes-l4c2, which is blocked; its own readings
+    disagree as well. Both values are within tolerance under 18 of the 32 readings on DANDI and 16
+    on CRCNS (touch-coupled share 20.9 to 33.2%, all within tolerance; time share 12.9 to 25.0%,
+    against 19.0 +- 1.9%). Under the first reading the L5 cells have 27.1% (DANDI) or 27.5% (CRCNS)
+    touch-coupled spikes in 17.7% or 17.8% of exploration time (paper 24.0% in 19.0%), lower than L4
+    C2 (rank-sum p below 0.001).
 - claim: fig3d-touch-phase-l4c2
-  outcome: not_reproduced
-  assumed: true
+  outcome: blocked
+  blocked_by: methods_underspecified
   notebook: reproduce_hires_2015.ipynb
   output: claim:fig3d-touch-phase-l4c2
-  measured: [78.54, 28.28]
-  notes: The touch or phase share is within tolerance under every reading (73.5 to 88.9%), but the
-    share of exploration time is 23 to 52% against 22.0 +- 2.2%. Under the reading adopted, with the
-    phase window +-t_w, 78.5% in 28.3% (DANDI) and 81.6% in 33.4% (CRCNS); with t_w in total, 76.6%
-    in 23.1% (DANDI, within tolerance) and 77.7% in 26.7% (CRCNS, outside). The two datasets differ
-    under that one reading of the window; CRCNS is taken, as DANDI misplaces Cell 20's spikes. The
-    phase cutoffs t_w are long in several cells (up to 86 to 100 ms), which widens the windows.
-    Question for the authors - was the phase window +-t_w around the preferred phase, and over which
-    range was y_whisk built?
+  notes: Blocked as it depends on fig3c-touch-spikes-l4c2, which is blocked. Under every one of its
+    32 readings, on both datasets, the claim fails. Each remaining spike is indexed by the time to
+    the preferred phase of the whisk cycle it falls in, so that the spikes counted lie in the
+    windows, which stop at the cycle's margins. The touch or phase share is within tolerance under
+    every reading (74.0 to 87.6%), but the share of exploration time is 26.2 to 51.4%, against 22.0
+    +- 2.2%. Under the first reading it is 80.1% in 32.4% (DANDI) or 83.0% in 37.6% (CRCNS) with the
+    window +-t_w, and 77.2% in 26.2% or 78.0% in 29.2% with t_w in total. The phase cutoffs t_w are
+    49 to 100 ms in several cells, more than half a cycle, so their +-t_w windows take whole cycles.
+    Of the spikes left after the touch windows, 148 to 152 (L4 C2) lie outside every whisk cycle and
+    are not phase coupled; the earlier rule, which indexed spikes to the nearest preferred phase of
+    any cycle, would have counted 2 to 4 of them. Question for the authors - was the phase window
+    +-t_w around the preferred phase, and over which range was y_whisk built?
   deviations:
-  - Rests on the reading assumed for fig3c-touch-spikes-l4c2; the preferred-phase time of a cycle
-    is its sample nearest the preferred phase.
+  - The preferred-phase time of a cycle is its sample nearest the preferred phase, and a spike is
+    indexed to that of its own cycle (Figure 3B legend, windows "truncated at cycle margins").
 - claim: fig3d-touch-phase-outside
-  outcome: not_reproduced
+  outcome: blocked
+  blocked_by: methods_underspecified
   notebook: reproduce_hires_2015.ipynb
   output: claim:fig3d-touch-phase-outside
-  notes: Under no reading on either dataset are both values within tolerance; the share of time is
-    31 to 59% against 16.9 +- 1.69%. With the +-t_w window the difference from L4 C2 is significant
-    under 10 of the 32 readings on DANDI, with t_w in total under all.
+  notes: Blocked as it depends on fig3d-touch-phase-l4c2, which is blocked. Under none of its 32
+    readings on either dataset are both values within tolerance; the touch or phase share is 40.1 to
+    83.8% and the share of time 29.1 to 71.7%, against 33.0% in 16.9%.
 - claim: fig3d-touch-phase-l5
-  outcome: not_reproduced
+  outcome: blocked
+  blocked_by: methods_underspecified
   notebook: reproduce_hires_2015.ipynb
   output: claim:fig3d-touch-phase-l5
-  notes: Under no reading on either dataset are both values within tolerance. Under the reading
-    adopted the L5 cells have 64.9% (+-t_w) or 51.8% (t_w in total) of spikes in 53.7% or 41.0% of
-    exploration time on DANDI, against 31.5 +- 16.4% in 26.1%.
+  notes: Blocked as it depends on fig3d-touch-phase-l4c2, which is blocked. Both values are within
+    tolerance under 2 of the 32 readings on DANDI (window t_w in total) and none on CRCNS; the
+    touch or phase share is 33.7 to 68.7% and the time share 25.0 to 63.8%, against 31.5 +- 16.4% in
+    26.1%. Under the first reading the L5 cells have 46.6% (+-t_w) or 38.3% (t_w in total) of spikes
+    in 39.4% or 31.0% of exploration time on DANDI.
 - claim: fig3d-phase-only
-  outcome: not_reproduced
-  assumed: true
+  outcome: blocked
+  blocked_by: methods_underspecified
   notebook: reproduce_hires_2015.ipynb
   output: claim:fig3d-phase-only
-  measured: [5.08, 49.87, 37.87]
-  notes: Under the reading adopted the phase-only shares are 5.1, 49.9 and 37.9% for L4 C2, L4
-    outside and L5 with the +-t_w window, or 3.1, 33.3 and 24.7% with t_w in total (DANDI), against
-    4.6, 23.8 and 7.6%; the L4 outside share is the largest, but the L5 share is outside tolerance.
-    3 of the 32 readings hold on DANDI.
-  deviations:
-  - Rests on the reading assumed for fig3c-touch-spikes-l4c2.
+  notes: Blocked as it depends on fig3d-touch-phase-l4c2, which is blocked; its own readings disagree
+    too. With the window t_w in total the claim holds under 8 of 16 readings on DANDI and 11 on
+    CRCNS, with +-t_w under none. Under the first reading the phase-only shares are 6.7, 58.0 and
+    19.5% for L4 C2, L4 outside and L5 with +-t_w, or 3.8, 40.4 and 11.3% with t_w in total (DANDI),
+    against 4.6, 23.8 and 7.6%.
 - claim: fig4a-touch-detection-c2
-  outcome: not_reproduced
-  seed_sensitive: true
+  outcome: blocked
+  blocked_by: methods_underspecified
   notebook: reproduce_hires_2015.ipynb
   output: claim:fig4a-touch-detection-c2
-  measured: 17
-  notes: The number of L4 C2 neurons whose pooled 10 ms response first detects 95% of touches, mean
-    over 20 repetitions, is 17 (fraction detected) or 19 (percent correct) with the non-touch window
-    ending at onset, 23 to 26 with the window -30 to -20 ms, 21 to 25 with all pre-touch windows,
-    and 10 to 12 with exploration windows away from touch, none within 13.5 to 16.5, on both
-    datasets. At 15 neurons 92 to 97% of touches are detected. Under the five seeds the first
-    reading gives 17, 16, 17, 15 and 14 (percent correct 18, 18, 17, 18, 15), so three seeds put
-    it within tolerance.
+  notes: The criterion holds the claim reproduced only when every reading is within tolerance, else
+    methods_underspecified. With the best post-touch time point chosen on the training half and
+    performance read on the test half, and 50 repetitions per population size, the number of L4 C2
+    neurons whose pooled 10 ms response first detects 95% of touches is 17 (fraction detected) or
+    19 (percent correct) with the non-touch window ending at onset, 25 to 27 with the window -30 to
+    -20 ms, 21 to 23 with all pre-touch windows, and 11 to 12 with exploration windows away from
+    touch, on both datasets; none is within 13.5 to 16.5. At 15 neurons 0.91 to 0.97 of touches
+    are detected. Under the five seeds the first reading gives 18, 19, 17, 18 and 16 (percent
+    correct 19, 19, 18, 19, 18), one of them within tolerance. Question for the authors - which
+    epochs without touch did the detector use, and was its performance the fraction of touches
+    detected or percent correct?
   deviations:
   - Ties of the training-optimal threshold are broken at the middle of the tied thresholds; the
-    paper does not say how its optimal threshold was chosen. The best post-touch time is taken on
-    the test half, as the criterion reads it.
-  - 20 repetitions per population size; the paper does not give the number.
+    paper does not say how its optimal threshold was chosen.
+  - The best post-touch time point is chosen on the training half, from the Methods ("We used half
+    of the data to find the optimal threshold and the other half of the data to predict the
+    performance of the decoder").
+  - 50 repetitions per population size; the paper does not give the number.
 - claim: fig4a-touch-detection-outside
-  outcome: partially_reproduced
+  outcome: blocked
+  blocked_by: methods_underspecified
   notebook: reproduce_hires_2015.ipynb
   output: claim:fig4a-touch-detection-outside
-  notes: Reading (a) holds under every reading of fig4a-touch-detection-c2 on both datasets, at 15
-    neurons the outside population detects 0.28 to 0.40 of touches (52 to 56% correct) against 0.92
-    to 0.97 for C2, with the 95% bounds apart. Reading (b) fails under some readings, the fraction
-    detected with the non-touch window ending at onset reaching 95% at 200 neurons (DANDI) or 138
-    (CRCNS), and with all pre-touch windows at 156 (CRCNS); in percent correct the outside
-    population never exceeds 64%.
+  notes: Blocked as it depends on fig4a-touch-detection-c2, which is blocked. Reading (a) holds under
+    every reading on both datasets; at 15 neurons the outside population detects 0.28 to 0.38 of
+    touches (51 to 54% correct) against 0.89 to 0.97 for C2, with the 95% bounds apart. Reading (b)
+    fails under one reading, the fraction detected with the non-touch window ending at onset, which
+    reaches 95% at 182 (DANDI) or 168 (CRCNS) neurons; in percent correct the outside population
+    never exceeds 63%. Under every reading the claim would be partially reproduced.
 - claim: fig4b-touch-time-precision
   outcome: not_reproduced
   notebook: reproduce_hires_2015.ipynb
@@ -404,16 +446,15 @@ outcomes:
   blocked_by: methods_underspecified
   notebook: reproduce_hires_2015.ipynb
   output: claim:fig4c-phase-decoding
-  notes: All 8 readings were run on both datasets, with 1000 neurons and 20 runs each. Where 76% is
-    reached the L4 C2 resolution is 9 to 19.5 deg and the outside one 3 to 6 deg, finer than the
-    paper's 24 and 33 deg and with the outside cells better; with add-one smoothing of a Poisson
-    rate (reading 1b) no difference reaches 76%. No reading has both within tolerance with C2
-    better. Results this far from the paper's mean the procedures differ; the paper does not say
-    what the population response to a phase is (the spikes of one cycle in one 3 deg bin, a rate,
-    or a count over a window), nor how empty bins enter the likelihood. Question for the authors -
-    what response and likelihood did the phase classifier use?
-  deviations:
-  - 20 runs per reading, not the paper's 100, to fit the run's time.
+  notes: All 8 readings were run on both datasets, with 1000 neurons and 100 runs each, the
+    classifier's rates estimated from a random half of each drawn neuron's cycles and the test
+    responses taken from the other half. No phase difference up to 180 deg reaches 76% correct
+    under any reading, for C2 or outside cells; the best percent correct is 0.56 to 0.59 (median of
+    100 runs). The response these readings take, the spikes of one cycle in one 3 deg bin or a
+    Poisson draw from the rate there, holds too few spikes (about 0.1 per cycle per neuron over 120
+    bins) to tell phases apart, so the paper's decoder must have used another response; the
+    criterion blocks the claim when no reading reproduces it. Question for the authors - what
+    response and likelihood did the phase classifier use?
 - claim: fig5c-modulation-index
   outcome: reproduced
   notebook: reproduce_hires_2015.ipynb
@@ -424,7 +465,7 @@ outcomes:
     8 combinations of readings on both datasets.
   deviations:
   - Velocity is taken as its magnitude, as the sign gives the direction of motion; the touch window
-    is the one adopted for fig3c-touch-spikes-l4c2.
+    is the first reading of fig3c-touch-spikes-l4c2.
 - claim: fig5-modulation-correlations
   outcome: reproduced
   notebook: reproduce_hires_2015.ipynb
@@ -441,17 +482,22 @@ outcomes:
   output: claim:fig6s1b-clusters-less-variable
   notes: The first group is less variable than random samples of touches in Cell 23 and in 28 of the
     28 or 29 L4 C2 cells with at least 20 touches, under every combination of OPTICS and interval
-    readings, on both datasets. All of a cell's groups are so in 6 to 12 of 28 or 29 cells. In Cell
-    23 all groups are so with the interval from the previous onset, but with the interval from the
-    previous offset its fifth group has p = 1.0, under all five seeds. Cells have a median of 4
-    groups, as N is at least 20.
+    readings, on both datasets. All of a cell's groups are so in 2 to 8 of the 28 or 29 cells, and
+    in Cell 23 under no combination. With N as 20% of the touches rounded down, 15 cells have five
+    groups, and the fifth, which holds the touches left after the first four, has a median p of
+    0.996 to 1.0; the first four groups are less variable in 12 to 20 of the cells. Cells 2, 7 and
+    22 (ICI from the offset) or 2 and 7 (from the onset) have fewer than 20 touches. Under the five
+    seeds Cell 23's p values are unchanged. Whether the reading of N is the paper's is asked of a
+    reader (questions/hires-2015.yaml).
   deviations:
   - A trial's first touch, which has no inter-contact interval, is kept with the touches over 250 ms.
+  - N is 20% of the touches rounded down (at least 20), so that five groups fit whenever there are
+    100 touches or more.
 - claim: fig6cd-ff-near-binomial
   outcome: reproduced
   notebook: reproduce_hires_2015.ipynb
   output: claim:fig6cd-ff-near-binomial
-  notes: The mean minimum FF after touch is 0.51 to 0.68 under the 16 combinations, below 1, and 68
+  notes: The mean minimum FF after touch is 0.49 to 0.68 under the 16 combinations, below 1, and 68
     to 100% of cells (or groups) are close to the binomial limit by either reading of close, on
     both datasets.
   deviations:
@@ -461,16 +507,18 @@ outcomes:
   blocked_by: methods_underspecified
   notebook: reproduce_hires_2015.ipynb
   output: claim:fig6d-not-refractory
-  notes: The readings give different outcomes. With a 2.3 ms refractory period the model's mean FF
-    (0.762 DANDI, 0.768 CRCNS) exceeds the data's (0.696, 0.688) by 0.066 and 0.080, not more than
-    the sum of the s.e.m. (0.083, 0.080); data below model in 18 of 28 cells (sign test p = 0.09) on
-    DANDI and 22 of 28 (p = 0.002) on CRCNS. With each cell's minimum ISI both comparisons hold on
-    CRCNS and only the sign test on DANDI. Under the five seeds the model's mean FF is 0.756 to
-    0.768 (DANDI) and 0.723 to 0.772 (CRCNS). The comparisons are the claim writer's, as the paper
-    shows the model only in a figure, so no reading has a better basis. Question for the authors -
-    how were data and model compared in Figure 6D?
-  deviations:
-  - The per-group reading of the touches was not run; only the touches with ICI above 250 ms pooled.
+  notes: The readings give different outcomes. With the touches pooled and a 2.3 ms refractory
+    period the model's mean FF (0.762 DANDI, 0.768 CRCNS) exceeds the data's (0.696, 0.688) by 0.066
+    and 0.080, not more than the sum of the s.e.m. (0.083, 0.080); data below model in 18 of 28 cells
+    (sign test p = 0.09) on DANDI and 22 of 28 (p = 0.002) on CRCNS. With each cell's minimum ISI
+    (intervals under 1 ms left out) both comparisons hold on CRCNS and only the sign test on DANDI.
+    With the touches per group (the groups of fig6s1b), both comparisons hold under all 8
+    combinations of grouping and refractory period on DANDI (data 0.62 to 0.66, model 0.72 to 0.76,
+    data below model in 19 to 25 cells) and under 6 of 8 on CRCNS, (a) failing with the groups of
+    ICI from the offset and OPTICS minimum points 5. Under the five seeds the pooled model's mean FF
+    is 0.756 to 0.768 (DANDI) and 0.723 to 0.772 (CRCNS). The comparisons are the claim writer's, as
+    the paper shows the model only in a figure, so no reading has a better basis. Question for the
+    authors - how were data and model compared in Figure 6D, and over which touches?
 - claim: fig6e-sample-epoch-ff
   outcome: reproduced
   notebook: reproduce_hires_2015.ipynb
@@ -503,8 +551,8 @@ outcomes:
   outcome: reproduced
   notebook: reproduce_hires_2015.ipynb
   output: claim:fig6e-similar-touch-ff
-  measured: 0.510
-  notes: 0.505 to 0.697 under the 16 combinations on both datasets, against 0.54 +- 0.27, and the
+  measured: 0.501
+  notes: 0.494 to 0.700 under the 16 combinations on both datasets, against 0.54 +- 0.27, and the
     five conditions fall in order (6.58, 1.57, 1.33 to 1.34, 0.69 to 0.71, then the within-group
     value) under every combination.
 - claim: whisk-cycle-spikes
@@ -621,3 +669,344 @@ findings:
     is, nor how phase bins without spikes enter the naive Bayes likelihood; the readings tried give
     resolutions from 3 deg to none. For Figure 6D the comparison of data and model is shown only in
     a figure. Question for the authors - what response and likelihood, and what comparison?
+- kind: methods_unavailable
+  about: paper
+  statement: For Figure 4A the Methods do not say which epochs without touch the threshold decoder
+    was trained against, nor whether its performance is the fraction of touches detected or percent
+    correct. The readings the claims file names give 11 to 27 L4 C2 neurons for 95% detection.
+    Question for the authors - which epochs and which measure were used?
+- kind: methods_unavailable
+  about: paper
+  statement: The Figure 6B legend and the Results give the mean 10 ms counts of the example neuron
+    (about 0.03 before touch, 0.7 at the peak) without saying whether they are over all touches with
+    an inter-contact interval above 250 ms or within one of the five touch groups, which the Figure 6E
+    legend suggests ("as in panels A-D"). Over all such touches no L4 C2 cell matches; within groups
+    one cell does under some groupings. Question for the authors - which touches were used?
+verifications:
+- date: '2026-12-14'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 1. The first executed notebook with the conclusion cells and the summary removed, the
+    helper module hires.py and the claims file, with the paper's full text. The verifier tested
+    helper functions on synthetic inputs (untuned Poisson cells for phase_tuning, pure noise for the
+    cutoff rule) and checked the DANDI API for fig4c. It had no attempt record. Its report is
+    transcripts/hires-2015/verifier-1-report.md.
+  results:
+  - claim: recordings-counts
+    agrees: true
+    outcome: reproduced
+    reason: 31/10/11 cells; 115 +- 60.6 trials, or 114.5 under trialRange (cell 19).
+    response: No change of outcome. The markdown of behavior-performance said trialRange is matched to
+      trial ids while the code reads it only as indices (problem 10); it now says the numbers are read
+      as 1-based indices.
+  - claim: recordings-mice
+    agrees: false
+    outcome: not_reproduced
+    reason: 23 (DANDI) or 24 (CRCNS) subject ids, against 21. C57BL/6 has 22 neurons from 9 to 10 mice
+      (paper 21 from 7); Ai32 has 7 neurons, not 8 (cell 21).
+    response: Kept partially reproduced, and the disagreement is recorded. The criterion gives no rule
+      for counts that match in part; the 52 recordings and the PV-ires-cre count (17 neurons, 8 mice)
+      match, as do the VGAT-ChR2 counts, so the claim holds in part. The notes now say so.
+  - claim: behavior-performance
+    agrees: true
+    outcome: reproduced
+    reason: 0.741 +- 0.085 (cell 23).
+    response: No change.
+  - claim: behavior-sample-epoch
+    agrees: true
+    outcome: reproduced
+    reason: Reading (a) gives 2.394 / 1.543 / 4.049 s (cell 25).
+    response: No change. A new cell (Loader semantics) shows that pole_available is one run per trial,
+      a duration, as the verifier could not check.
+  - claim: behavior-whisking-bouts
+    agrees: false
+    outcome: not_reproduced
+    reason: Bout duration is 70 to 92 ms against 261 under all 4 readings; amplitude and frequency
+      match (cell 27).
+    response: Kept partially reproduced, and the disagreement is recorded. Two of the three values
+      (amplitude 15.74 deg, frequency 15.75 Hz) are within tolerance under one reading and the
+      criterion gives no rule for a partial match; the notes say the duration fails under every
+      reading.
+  - claim: behavior-touches-reaction
+    agrees: true
+    outcome: partially_reproduced
+    reason: Reaction time is within the wide tolerance (190 or 420 ms; the s.d. is 700 against 234).
+      Touches are 3.46/3.51, against 2.33 (cell 29).
+    response: No change. The new Loader semantics cell shows that licks are 1 ms events (onsets).
+  - claim: example-cell-rates
+    agrees: true
+    outcome: reproduced
+    reason: Cell 23 gives 0.727, 1.754, 2.41-fold, p < 0.05 (cell 31).
+    response: No change. A new cell lists the cells with no baseline rate (Cells 17 and 32), which the
+      verifier noted can never be the example cell (problem 11); the notes say so.
+  - claim: example-cell-sample-ff
+    agrees: true
+    outcome: reproduced
+    reason: Cell 23 gives 7.514 (reading a); reading c also matches (cell 33).
+    response: No change.
+  - claim: example-cell-touch-window
+    agrees: true
+    outcome: not_reproduced
+    reason: No reading meets all four. Spike share is 82 to 85% (one reading 81.8), window end 34 to
+      38 ms, time 16 to 20% (cell 37).
+    response: No change.
+  - claim: example-cell-ff-around-touch
+    agrees: true
+    outcome: not_reproduced
+    reason: Cell 23 fails, with pre-touch mean count 0.003 (needs 0.03) and peak FF 1.47 (needs < 1).
+      No L4 C2 cell matches. The per-group touch reading (b) was not run (problem 6, the markdown says
+      the per-group reading is used but the code only uses pooled ff_slide).
+    response: Changed to blocked, methods_underspecified. The per-group reading of the touches is now
+      run for every L4 C2 cell and every grouping. No group of Cell 23 matches, but one group of Cell
+      11 matches under two of the four groupings on both datasets, so the pooled reading (no match)
+      and the per-group reading (a match) give different outcomes, and the groupings disagree among
+      themselves. The markdown now describes what the code does. A methods_unavailable finding asks
+      the authors which touches Figure 6B used.
+  - claim: text-spikes-per-touch
+    agrees: true
+    outcome: reproduced
+    reason: Reading (a), Cell 23 gives 1.454 and 0.302, latency 8 to 9 ms (DANDI). CRCNS matches with
+      the first-touch latency of 8 ms, not the all-touch 10 ms (cell 41).
+    response: No change. The example cell's spikes per touch are now printed under all 16 window
+      readings (1.443 to 1.515 and 0.298 to 0.307), as the verifier asked.
+  - claim: text-whisking-rates
+    agrees: true
+    outcome: not_reproduced
+    reason: Under every reading, whisking is 0.79 to 2.6 spikes/s against 0.67 (cell 43).
+    response: No change.
+  - claim: example-cell-phase-modulation
+    agrees: true
+    outcome: reproduced
+    reason: Depth 1.000 with zero rate at phase 0. The main mask holds only 15 spikes, which is weak
+      evidence (problem 1). The loose mask (119 spikes) also gives 1.000.
+    response: No change of outcome. Each cell's depth is now shown beside that of an untuned cell with
+      the same spikes and phase occupancy; for Cell 23 that is 0.45 (95th percentile 0.90) in the
+      main mask and 0.17 (0.31 to 0.32) in the loose mask, both below the measured 1.000.
+  - claim: table1-l4-c2
+    agrees: true
+    outcome: partially_reproduced
+    reason: 14 to 15 of 18 values within tolerance (cell 49).
+    response: No change of outcome. The touch or phase column was recomputed with the phase fix
+      (problem 2), the minimum ISI is shown also without intervals under 1 ms (problem 7), and the
+      cells without a depth are named (Cells 4, 5 and 22).
+  - claim: table1-l4-outside
+    agrees: true
+    outcome: partially_reproduced
+    reason: 6 to 9 of 18 (cell 51).
+    response: No change of outcome; the touch or phase share was recomputed (80.8% DANDI, 70.6%
+      CRCNS).
+  - claim: table1-l5
+    agrees: true
+    outcome: partially_reproduced
+    reason: 9 to 12 of 18 (cell 53). Problem 7 says min_isi keeps intervals of 0.1 to 0.3 ms, which
+      gives an L5 median minimum ISI of 1.3 to 1.5 ms against 2.7.
+    response: No change of outcome. Leaving out intervals under 1 ms gives an L5 median of 1.6 (DANDI)
+      or 1.5 ms (CRCNS), still far from 2.7, so those intervals do not explain the difference; 10 to
+      12 of 18 values are now within tolerance with the recomputed touch or phase column.
+  - claim: latency-determinable
+    agrees: false
+    outcome: not_reproduced
+    reason: 6, 8, 9 or 10 L4-outside cells have a latency, against 4, under both PCTH readings (cell
+      55).
+    response: Kept partially reproduced, and the disagreement is recorded. The 31 C2 cells match under
+      both readings and the outside count does not; the criterion gives no rule for one count of two
+      matching. The verifier's point 12 on the search window is asked of a reader
+      (questions/hires-2015.yaml).
+  - claim: l4-outside-weaker-touch
+    agrees: true
+    outcome: reproduced
+    reason: All four rank-sum tests give p <= 0.003 with the C2 median higher (cell 57).
+    response: No change.
+  - claim: l5-higher-rates
+    agrees: true
+    outcome: reproduced
+    reason: All comparisons give p <= 0.0092 with the L5 median higher (cell 59).
+    response: No change.
+  - claim: phase-mod-l4-inside-outside
+    agrees: true
+    outcome: reproduced
+    reason: p = 0.34 or 0.86 (main mask), 0.35 or 0.40 (loose) (cell 61). The test has low power on
+      biased depths (problem 1, L4 C2 cells have a median of 6 spikes in the mask and untuned cells
+      give a median depth of 0.84 at about 6 spikes).
+    response: No change of outcome. The spike counts per cell by group under both masks, the depth of
+      an untuned cell with the same spikes, and two variants (depth less that of an untuned cell,
+      cells with at least 30 spikes) are now shown; none finds a difference (p = 0.085 to 0.93).
+  - claim: phase-mod-l4-vs-l5
+    agrees: true
+    outcome: reproduced
+    reason: p <= 0.02 under both masks (cell 62). The loose mask is less affected by problem 1.
+    response: No change of outcome. With the main mask the bias-corrected variants fail (p = 0.079 to
+      0.47); with the loose mask the cells with at least 30 spikes hold (p = 0.0022 to 0.02). The
+      notes and the conclusion say how far the result rests on the fitted depths.
+  - claim: whisking-rate-l4-no-change
+    agrees: false
+    outcome: blocked
+    reason: Whisking reading (i) gives L4 C2 p = 7.8e-5 (partial). Reading (ii) gives both p >= 0.43
+      (reproduced). The criterion says disagreement gives methods_underspecified (cell 64).
+    response: Changed to blocked, methods_underspecified, as the criterion says. The assumption of
+      reading (ii) is withdrawn; both readings are reported, and the methods_unavailable finding
+      still asks the authors.
+  - claim: whisking-rate-l5-increase
+    agrees: true
+    outcome: reproduced
+    reason: p = 0.024 or 0.014 with a positive median difference (cell 65).
+    response: No change.
+  - claim: fig3c-touch-spikes-l4c2
+    agrees: false
+    outcome: blocked
+    reason: 12 of 16 readings pass. The other 4 fail on time (13.1% to 17.3%) (cell 69).
+    response: Changed to blocked, methods_underspecified, as the criterion says when the readings
+      disagree. The assumption is withdrawn. The cutoff rule (point 12) is asked of a reader.
+  - claim: fig3c-touch-spikes-outside
+    agrees: true
+    outcome: not_reproduced
+    reason: 0 of 32 readings in each dataset. Time is 10 to 31% against 3.5 +- 0.35 (cell 71).
+    response: Changed to blocked, methods_underspecified, because it depends on
+      fig3c-touch-spikes-l4c2, now blocked (protocol, author step 1.5, "A claim that depends on a
+      blocked claim is blocked for the same reason"). The notes say the claim fails under every
+      reading.
+  - claim: fig3c-touch-spikes-l5
+    agrees: false
+    outcome: blocked
+    reason: 18 of 32 readings pass in DANDI, 16 of 32 in CRCNS (cell 72).
+    response: Changed to blocked, methods_underspecified; its own readings disagree and it depends on
+      fig3c-touch-spikes-l4c2.
+  - claim: fig3d-touch-phase-l4c2
+    agrees: false
+    outcome: blocked
+    reason: 2 of 32 DANDI readings pass (time 23.1% and 23.7%, at the edge); 0 of 32 in CRCNS; time
+      otherwise 24 to 52%. The numbers are unreliable (problem 2, spikes count as phase-coupled when
+      |dw| <= t_w with no cycle-margin truncation, while time windows are truncated, and t_w often
+      exceeds half a cycle).
+    response: Changed to blocked, methods_underspecified, as it depends on fig3c-touch-spikes-l4c2.
+      Problem 2 is fixed in the helper. Each remaining spike is indexed to the preferred phase of
+      its own whisk cycle, and spikes outside every cycle are not phase coupled. The notebook now
+      counts them (148 to 152 in L4 C2, of which the earlier rule counted 2 to 4). After the fix no
+      reading passes on either dataset (time 26.2 to 51.4%). Long t_w (49 to 100 ms) remain and are
+      reported; they come from the claims file's cutoff rule, asked of a reader.
+  - claim: fig3d-touch-phase-outside
+    agrees: true
+    outcome: not_reproduced
+    reason: 0 of 64 readings; time 29 to 59% against 16.9 (cell 75).
+    response: Changed to blocked, methods_underspecified, as it depends on fig3d-touch-phase-l4c2.
+      After the phase fix it still fails under every reading (time 29.1 to 71.7%).
+  - claim: fig3d-touch-phase-l5
+    agrees: true
+    outcome: not_reproduced
+    reason: 0 of 64 readings (cell 76).
+    response: Changed to blocked, methods_underspecified, as it depends on fig3d-touch-phase-l4c2.
+      After the phase fix 2 of 32 DANDI readings pass and none on CRCNS.
+  - claim: fig3d-phase-only
+    agrees: false
+    outcome: blocked
+    reason: 3 of 32 readings pass in DANDI, 8 of 32 in CRCNS (cell 77). It inherits problem 2.
+    response: Changed to blocked, methods_underspecified; after the phase fix 8 of 16 readings with
+      the window t_w in total pass on DANDI and 11 on CRCNS, none with +-t_w.
+  - claim: fig4a-touch-detection-c2
+    agrees: false
+    outcome: blocked
+    reason: N95 is 10 to 26 depending on the non-touch reading. (a1) gives 17, but 14 to 17 across
+      seeds (cell 81). Problem 4 says the best post-touch time point is chosen on test-half
+      performance, which biases detection upward, and with 20 repetitions reading (a1) moves across
+      the tolerance band between seeds.
+    response: Changed to blocked, methods_underspecified, as the criterion says unless every reading
+      is within tolerance. The time point is now chosen on the training half and read on the test
+      half, with 50 repetitions; N95 is 11 to 27 across readings, and the first reading gives 16 to
+      19 across the five seeds.
+  - claim: fig4a-touch-detection-outside
+    agrees: true
+    outcome: partially_reproduced
+    reason: (a) no overlap holds everywhere. (b) fails where outside cells do reach 95%, N = 200
+      (DANDI a1), 138 and 156 (CRCNS a1, a3) (cell 82).
+    response: Changed to blocked, methods_underspecified, as it depends on fig4a-touch-detection-c2.
+      With the time point chosen on the training half, (a) holds everywhere and (b) fails only under
+      reading (a1), at 182 (DANDI) and 168 (CRCNS) neurons; the notes say the claim would be partially
+      reproduced under every reading.
+  - claim: fig4b-touch-time-precision
+    agrees: true
+    outcome: not_reproduced
+    reason: Minimum RMS is 1.31 to 1.66 ms, half-95% 2.5 to 3 ms, 1.96 x RMS 2.6 to 3.3 ms; none near
+      0.55 (cell 84).
+    response: No change.
+  - claim: fig4c-phase-decoding
+    agrees: false
+    outcome: not_reproduced
+    reason: C2 gives 9 to 19.5 deg, outside 3 to 6 deg; outside is better in all 12 readings. The
+      intro table calls this claim blocked, but it was run. The decoder leaks (problem 3, the rate
+      model is fit on all of a cell's cycles and test responses are drawn from those same cycles or
+      from the model itself, and it uses 20 runs, not 100).
+    response: Kept blocked, methods_underspecified, and the disagreement is recorded. The criterion
+      says "Reproduced when both values are within tolerance and C2 is better than outside under all
+      readings, else methods_underspecified". The leak is fixed (rates from half of each neuron's
+      cycles, test responses from the other half) and 100 runs are used; no reading then reaches 76%
+      correct at any phase difference (best 0.56 to 0.59), which shows the response these readings
+      take is not the paper's. The intro table now says the claim is tested.
+  - claim: fig5c-modulation-index
+    agrees: true
+    outcome: reproduced
+    reason: All 8 reading combinations pass (cell 88).
+    response: No change.
+  - claim: fig5-modulation-correlations
+    agrees: true
+    outcome: reproduced
+    reason: Reading (a) gives r = 0.76/0.71/0.62 with velocity-curvature largest. It holds in 2 of 4
+      window-reading combinations (cell 90).
+    response: No change.
+  - claim: fig6s1b-clusters-less-variable
+    agrees: true
+    outcome: partially_reproduced
+    reason: The first group is significant for the example cell and for 28/28 cells. "All groups"
+      fails for most cells, and for the example cell under the "off" readings (cell 92). Problem 5
+      says N = max(20, round(0.2n)) rounds up so the fifth group is often dropped, and when five
+      groups exist the fifth is the leftover touches with p about 1, an artefact that partly comes
+      from the claims file's reading (3).
+    response: No change of outcome. N is now 20% rounded down, so that five groups fit whenever there
+      are 100 touches; 15 cells now have five groups, and the fifth has a median p of 0.996 to 1.0,
+      so all groups hold in 2 to 8 cells and in Cell 23 under no combination. The first four groups
+      are shown apart (12 to 20 cells). Reading (3) is asked of a reader (questions/hires-2015.yaml).
+  - claim: fig6cd-ff-near-binomial
+    agrees: true
+    outcome: reproduced
+    reason: 16 of 16 combinations hold (cell 94).
+    response: No change; still 16 of 16 with the new groups.
+  - claim: fig6d-not-refractory
+    agrees: true
+    outcome: blocked
+    reason: Results are mixed, DANDI 2.3 ms fails both comparisons and CRCNS "own" passes both. The
+      per-group touch reading was not run (cell 96, problem 6). Problem 7 says cell 9's 0.9 ms feeds
+      the "own" refractory reading.
+    response: No change of outcome. The per-group reading is now run; it passes both comparisons under
+      all 8 combinations on DANDI and 6 of 8 on CRCNS, while the pooled reading stays mixed. The
+      "own" refractory period leaves out intervals under 1 ms.
+  - claim: fig6e-sample-epoch-ff
+    agrees: true
+    outcome: reproduced
+    reason: 6.58 +- 5.40 (cell 98).
+    response: No change.
+  - claim: fig6e-random-38ms-ff
+    agrees: true
+    outcome: reproduced
+    reason: 1.57 to 1.58, stable across seeds (cell 99).
+    response: No change.
+  - claim: fig6e-touch-38ms-ff
+    agrees: true
+    outcome: reproduced
+    reason: 1.34 to 1.39 (cell 100).
+    response: No change.
+  - claim: fig6e-touch-10ms-ff
+    agrees: true
+    outcome: reproduced
+    reason: 0.69 to 0.86 under all readings (cell 101).
+    response: No change.
+  - claim: fig6e-similar-touch-ff
+    agrees: true
+    outcome: reproduced
+    reason: 16 of 16 within tolerance and in order (cell 103).
+    response: No change; 16 of 16 with the new groups (0.494 to 0.700).
+  - claim: whisk-cycle-spikes
+    agrees: true
+    outcome: reproduced
+    reason: 0.091 to 0.114 spikes per cycle under all readings (cell 105).
+    response: No change. Problem 8 (DANDI cells 20, 40 and 45 have spikes about 10 ms late relative to
+      the whisker data, and nothing corrects it) does not change an outcome; the DANDI files are
+      tested as deposited, the CRCNS results beside them show the effect, and finding 1 reports it.

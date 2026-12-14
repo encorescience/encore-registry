@@ -11,22 +11,26 @@ reasoning and the differences from the paper's method.
 
 | Outcome | Claims |
 |---|---|
-| Reproduced | 24 (3 resting on an assumption about a method the paper leaves open) |
-| Partially reproduced | 9 |
-| Not reproduced | 10 |
-| Blocked, methods underspecified | 2 (fig4c-phase-decoding, fig6d-not-refractory) |
+| Reproduced | 21 |
+| Partially reproduced | 8 |
+| Not reproduced | 3 |
+| Blocked, methods underspecified | 13 (6 where the readings of a method disagree, 7 that depend on one of these) |
 
 The counts of cells, the behaviour, the example cell of Figure 1, the group comparisons of
-Figure 2, the touch-coupled spikes of L4 C2 and L5 cells, the modulation of touch responses
-(Figure 5) and the Fano factors of Figure 6 are reproduced. The whisking bout durations, the
-example cell's touch window and pre-touch counts, the touch-coupled spikes of L4 cells outside C2,
-the touch or phase coupled time (Figure 3D) and the touch decoders of Figure 4 are not.
+Figure 2, the modulation of touch responses (Figure 5) and the Fano factors of Figure 6 are
+reproduced. The whisking bout durations, the example cell's touch window, the whisking rates of
+the text and the decoding of the time since touch (Figure 4B) are not. The touch- and
+phase-coupled spikes of Figure 3, the touch detection of Figure 4A, the phase decoding of Figure
+4C, the refractory model of Figure 6D, the example cell's counts around touch and the L4 whisking
+rate comparison are blocked: the readings of the method that the claims file names give
+different outcomes, or, for Figure 4C, none reaches the paper's result.
 
 Checks made: the group labels, subjects, trial counts, spike counts and whisker arrays of the two
-datasets were compared cell by cell; the stored Hilbert amplitude and phase against a band-pass and
-Hilbert transform of the angle; the clock of spikes against whiskers, by each cell's touch latency
-against the authors' metadata; recordings deposited twice; interspike intervals; the md5 of the
-CRCNS tarball. Problems found: DANDI shifts Cell 20's spikes 10 ms later than its whisker data; the
+datasets were compared cell by cell; each event variable (pole in reach, licks, touch onsets and
+offsets) was checked to mark onsets or durations; the stored Hilbert amplitude and phase against a
+band-pass and Hilbert transform of the angle; the clock of spikes against whiskers, by each cell's
+touch latency against the authors' metadata; recordings deposited twice; interspike intervals; the
+md5 of the CRCNS tarball. Problems found: DANDI shifts Cell 20's spikes 10 ms later than its whisker data; the
 files name 23 mice where the paper has 21; DANDI leaves three genotypes empty; one CRCNS session
 names its mouse "JFXXXX"; DANDI's pole position is labelled mm but holds values near 6e11.
 
