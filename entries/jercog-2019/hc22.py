@@ -13,6 +13,12 @@ C) it holds:
   reference point. The data description calls these bin indices; they are continuous values.
 - `JointProbXYHeadingPerAnimalDay{env, day, animal}`: the occupancy of the (H, y, x) bins, as a
   probability.
+- `StdRateBigBinsXYDirectionAnimalDay{day, animal}{env, 1}`: the standard deviation of the rate
+  in each (x, y, H) bin. It is the sample standard deviation (N - 1) over the bin's frames of
+  the per-frame rate (spikes in the frame times 29.97), so that with the count k and frames N it
+  gives the sum over frames of the squared spike count, Q = s^2 (N - 1) / 29.97^2 + k^2 / N, a
+  whole number in 99% of bins (data check). Q fixes how the bin's spikes share frames to second
+  order (`frame_parts`), which is what the heading shuffle needs.
 
 Where the parameters come from:
 
@@ -30,20 +36,26 @@ Where the parameters come from:
 - Tuning strength: the length of sum_H R(x, y, H) e^{iH} divided by 10, averaged over used
   spatial bins (claims file; dividing by 10 is its standard choice).
 - Heading shuffle (Methods, shuffling procedure 2): headings permuted over the frames of the
-  session, positions and spikes kept. Without spike times it is drawn here per spatial bin: the
-  bin's frames take headings drawn from the session's heading distribution, the S frames that
-  carry its S spikes among them. This assumes at most one spike per frame (an assumption, stated
-  in the notebook; `burst` > 1 groups spikes into frames of `burst` spikes as a variant). The
-  shuffled data use the bins the actual data use (a standard choice).
-- Pseudo spike trains (`pseudo_spikes`), for the analyses that need frames (time shifts,
-  reference angle per frame, circular spike shifts): each (x, y, H) bin's spikes are put on
-  frames of that bin drawn at random. This keeps r(x, y, H) exactly and is an assumption.
+  session, without replacement, positions and spikes kept, 1000 times (`perm_shuffle_session`).
+  The spikes stay on their frames; which frames of a spatial bin carry them does not matter, as
+  a uniform permutation treats the frames of a bin alike, so each spike-carrying frame is put on
+  a frame of its spatial bin (the bin's first frames in time). How many spikes each such frame
+  carries comes from k and Q per (x, y, H) bin (`frame_parts`): the fewest frames with more
+  than one spike that give Q, the rest single spikes. This is exact when no frame carries more
+  than two spikes and otherwise matches k and Q. The shuffled data use the spatial bins the
+  actual data use, and the angular bins the shuffle occupies within them (a standard choice).
+  The behaviour correlations of shuffling procedure 3 are computed on the same shuffles.
+- Pseudo spike trains (`pseudo_spikes`, `pseudo_spikes_parts`), for the analyses that need
+  frames (time shifts): each (x, y, H) bin's spikes are put on frames of that bin drawn at
+  random, as single spikes, in groups of `burst`, or in the groups `frame_parts` gives. This
+  keeps r(x, y, H) exactly; where in the bin's frames the spikes fall is an assumption.
 - Model fit (Methods, Model fitting): R = alpha + g cos(theta - theta_p) with theta the angle
   from the line to the reference point to the heading; alpha per spatial bin makes the model's
   mean over the bin's used headings 1 (Results); squared error over used bins; Nelder-Mead with
   MATLAB fminsearch's defaults (initial steps 5% and 0.00025, tolerances 1e-4, 800
   iterations), start g = 0, theta_p = 0, reference point at the rate-weighted centre of mass of
-  r(x, y). Coordinates are in bins (1 bin = 5 cm, the paper's 5 cm bins of a 50 cm enclosure).
+  r(x, y) of the common method (the claims file; over the spatial bins that pass the occupancy
+  rule). Coordinates are in bins (1 bin = 5 cm, the paper's 5 cm bins of a 50 cm enclosure).
 """
 
 from __future__ import annotations
@@ -121,6 +133,7 @@ def load(envs=(0, 1, 2), verbose=True):
     L = h["RateBigBinsXYLMAnimalDay"][()]
     T = h["TrajectoryAnglesAnimalDay"][()]
     J = h["JointProbXYHeadingPerAnimalDay"][()]
+    S = h["StdRateBigBinsXYDirectionAnimalDay"][()]
     sessions = []
     for day in range(R.shape[0]):
         for an in range(R.shape[1]):
@@ -129,18 +142,20 @@ def load(envs=(0, 1, 2), verbose=True):
                 continue
             rr = o[()]
             ll = h[L[day, an]][()]
+            ss = h[S[day, an]][()]
             for e in envs:
                 rates = h[rr[e, 0]][()].transpose(3, 2, 1, 0)   # (cell, x, y, H)
                 n_lm = h[ll[e, 0]].shape[-1]
                 tr = h[T[e, day, an]][()]
                 j = h[J[e, day, an]][()].transpose(2, 1, 0)      # (x, y, H)
-                sessions.append(_session(an + 1, day + 1, e, rates, tr, j, n_lm))
+                std = h[ss[e, 0]][()].transpose(3, 2, 1, 0)
+                sessions.append(_session(an + 1, day + 1, e, rates, tr, j, n_lm, std))
     if verbose:
         print(f"loaded {len(sessions)} sessions in {time.time() - t0:.0f} s")
     return sessions
 
 
-def _session(animal, day, env, rates, tr, jp, n_lm):
+def _session(animal, day, env, rates, tr, jp, n_lm, std=None):
     ok = np.isfinite(tr).all(0)
     n_nan = int((~ok).sum())
     x, y, a, lm = tr[:, ok]
@@ -169,6 +184,14 @@ def _session(animal, day, env, rates, tr, jp, n_lm):
         counts = np.nan_to_num(np.where(occ[None] > 0, np.round(rates * occ[None] / FRAME_HZ), 0))
         resid = np.where(occ[None] > 0, np.abs(rates * occ[None] / FRAME_HZ - counts), 0)
         nan_rate_occupied = int((np.isnan(rates) & (occ[None] > 0)).sum())
+        if std is not None:
+            q_raw = np.where((occ[None] > 0) & (counts > 0),
+                             np.nan_to_num(std) ** 2 * (occ[None] - 1) / FRAME_HZ ** 2 + counts ** 2 / np.maximum(occ[None], 1), 0)
+            q = np.maximum(np.round(q_raw), counts)
+            q = q - ((q - counts) % 2)               # sum of n(n - 1) is even
+            q_resid = np.where(counts > 0, np.abs(q_raw - np.round(q_raw)), 0)
+        else:
+            q = q_resid = None
     return dict(
         animal=animal, day=day, env=env, n_cells=rates.shape[0], n_lm_cells=n_lm,
         n_frames=nf, n_nan=n_nan, x_range=(float(x.min()), float(x.max())), y_range=(float(y.min()), float(y.max())),
@@ -176,7 +199,7 @@ def _session(animal, day, env, rates, tr, jp, n_lm):
         ix=ix.astype(np.int8), iy=iy.astype(np.int8), ia=ia.astype(np.int8), xb=xb.astype(np.float32),
         yb=yb.astype(np.float32), aa=np.deg2rad(a).astype(np.float32), vx=vx, vy=vy,
         rates=rates, occ=occ, jp_diff=float(np.abs(occ / nf - jp).max()), counts=counts,
-        count_resid=resid, nan_rate_occupied=nan_rate_occupied, vis_xy=vis_xy.reshape(NB, NB), vis15_xy=vis15_xy.reshape(NB, NB),
+        count_resid=resid, std=std, sumsq=q, sumsq_resid=q_resid, nan_rate_occupied=nan_rate_occupied, vis_xy=vis_xy.reshape(NB, NB), vis15_xy=vis15_xy.reshape(NB, NB),
         vis_xyh=vis_xyh.reshape(NB, NB, NB), vis15_xyh=vis15_xyh.reshape(NB, NB, NB),
         p_h=np.bincount(ia, minlength=NB) / nf,
     )
@@ -252,43 +275,58 @@ def behaviour_corr(pref, beh, used_xy):
     return (dot * used_xy).sum((-2, -1)), (cos * used_xy).sum((-2, -1)) / nb
 
 
-def shuffle_cell(s, c, hmask, used_xy, rng, n_shuf=1000, burst=1):
-    """Heading-shuffle surrogate of one cell: rates (n_shuf, x, y, H) on the cell's used bins.
+def frame_parts(k, q):
+    """Spikes per spike-carrying frame for a bin with k spikes and sum of squared counts q.
 
-    Frames of each used spatial bin take headings drawn from the session's heading
-    distribution; the S spike-carrying frames are S of them (at most one spike per frame, or
-    `burst` spikes per frame as a variant)."""
-    idx = np.argwhere(used_xy[c])
-    out = np.zeros((n_shuf, NB, NB, NB))
-    if len(idx) == 0:
-        return out
-    k = s["counts"][c][idx[:, 0], idx[:, 1]].sum(-1).astype(np.int64)
-    n = s["occ"][idx[:, 0], idx[:, 1]].sum(-1).astype(np.int64)
-    p = s["p_h"]
-    sf = np.minimum(-(-k // burst), n)             # frames that carry spikes
-    kf = rng.multinomial(np.broadcast_to(sf, (n_shuf, len(sf))), p)
-    ks = kf * burst if burst > 1 else kf * np.where(sf > 0, k / np.maximum(sf, 1), 0)[None, :, None]
-    ns = kf + rng.multinomial(np.broadcast_to(n - sf, (n_shuf, len(sf))), p)
-    with np.errstate(invalid="ignore", divide="ignore"):
-        r = np.where(ns > 0, ks / np.maximum(ns, 1) * FRAME_HZ, 0.0)
-    out[:, idx[:, 0], idx[:, 1], :] = r
+    Each frame with n spikes adds n(n - 1) to q - k. The largest groups that fit are taken first,
+    the rest are single spikes: the fewest multi-spike frames that give q (exact when no frame
+    holds more than two spikes)."""
+    k, e = int(k), int(q - k)
+    parts = []
+    while e > 0 and k > 1:
+        n = int((1 + np.sqrt(1 + 4 * e)) // 2)
+        n = max(2, min(n, k))
+        while n > 2 and n * (n - 1) > e:
+            n -= 1
+        parts.append(n)
+        e -= n * (n - 1)
+        k -= n
+    parts.extend([1] * k)
+    return parts
+
+
+def cell_parts(s, c, mask=None):
+    """Per (x, y, H) bin with spikes (optionally within mask): flat bin index and frame_parts."""
+    k = s["counts"][c].reshape(-1)
+    q = s["sumsq"][c].reshape(-1)
+    ok = k > 0 if mask is None else (k > 0) & mask.reshape(-1)
+    out = []
+    for b in np.flatnonzero(ok):
+        out.append((b, [1] * int(k[b]) if q[b] <= k[b] else frame_parts(k[b], q[b])))
     return out
 
 
-def shuffle_strengths(s, c, hmask, used_xy, rng, n_shuf=1000, burst=1, beh=None):
-    """Tuning strengths of the shuffles of one cell (and behaviour correlations if beh given)."""
-    rs = shuffle_cell(s, c, hmask, used_xy, rng, n_shuf, burst)
-    m = hmask[c][None]
-    with np.errstate(invalid="ignore", divide="ignore"):
-        nh = m.sum(-1)
-        rxy = np.where(nh > 0, (rs * m).sum(-1) / np.maximum(nh, 1), np.nan)
-        Rm = np.where(m & (rxy[..., None] > 0), rs / rxy[..., None], 0.0)
-    st = strength(Rm, np.broadcast_to(used_xy[c], Rm.shape[:-1]))
-    if beh is None:
-        return st
-    pref = pref_vectors(Rm)
-    u = np.broadcast_to(used_xy[c], pref.shape)
-    return st, [behaviour_corr(pref, b, u) for b in beh]
+def pseudo_spikes_parts(s, c, rng):
+    """Spike frames and weights of cell c: the groups of frame_parts put on distinct random frames
+    of their (x, y, H) bin."""
+    code = (s["ix"].astype(np.int64) * NB + s["iy"]) * NB + s["ia"]
+    order = np.argsort(code, kind="stable")
+    starts = np.searchsorted(code[order], np.arange(NB ** 3))
+    ends = np.searchsorted(code[order], np.arange(NB ** 3), side="right")
+    fr, w = [], []
+    for b, parts in cell_parts(s, c):
+        n = ends[b] - starts[b]
+        if n == 0:
+            continue
+        m = min(len(parts), n)
+        pick = rng.choice(n, size=m, replace=False)
+        fr.append(order[starts[b] + pick])
+        pp = np.array(parts[:m], float)
+        pp[-1] += sum(parts[m:])
+        w.append(pp)
+    if not fr:
+        return np.zeros(0, int), np.zeros(0)
+    return np.concatenate(fr), np.concatenate(w)
 
 
 def pseudo_spikes(s, c, rng, burst=1):
@@ -312,12 +350,14 @@ def pseudo_spikes(s, c, rng, burst=1):
 
 
 def rates_from_frames(s, spk_list, heading_bin):
-    """r(x, y, H) (cell, x, y, H) from spike frames and a per-frame heading bin."""
+    """r(x, y, H) (cell, x, y, H) from spike frames (or (frames, weights)) and a per-frame
+    heading bin."""
     code = (s["ix"].astype(np.int64) * NB + s["iy"]) * NB + heading_bin
     occ = np.bincount(code, minlength=NB ** 3).reshape(NB, NB, NB)
     out = np.zeros((len(spk_list), NB, NB, NB))
     for i, spk in enumerate(spk_list):
-        cnt = np.bincount(code[spk], minlength=NB ** 3).reshape(NB, NB, NB)
+        fr, w = spk if isinstance(spk, tuple) else (spk, None)
+        cnt = np.bincount(code[fr], weights=w, minlength=NB ** 3).reshape(NB, NB, NB)
         with np.errstate(invalid="ignore", divide="ignore"):
             out[i] = np.where(occ > 0, cnt / np.maximum(occ, 1) * FRAME_HZ, np.nan)
     return out, occ
@@ -375,8 +415,9 @@ def model_predict(params, xc, yc, hc, sbin, area=False):
     return alpha + m
 
 
-def fit_model(Rvals, xc, yc, hc, sbin, start_xy, area=False):
-    """Nelder-Mead fit of g, theta_p and the reference point (bins), fminsearch defaults."""
+def fit_model(Rvals, xc, yc, hc, sbin, start_xy, area=False, maxfev=800):
+    """Nelder-Mead fit of g, theta_p and the reference point (bins), fminsearch defaults
+    (maxfev larger than 800 is a variant that lets the search run on)."""
     def loss(p):
         pred = model_predict(p, xc, yc, hc, sbin, area)
         if np.any(pred <= 0):
@@ -389,8 +430,20 @@ def fit_model(Rvals, xc, yc, hc, sbin, start_xy, area=False):
         v[i] = v[i] * 1.05 if v[i] != 0 else 0.00025
         sim.append(v)
     res = minimize(loss, x0, method="Nelder-Mead",
-                   options=dict(initial_simplex=np.array(sim), xatol=1e-4, fatol=1e-4, maxiter=800, maxfev=800))
+                   options=dict(initial_simplex=np.array(sim), xatol=1e-4, fatol=1e-4, maxiter=maxfev, maxfev=maxfev))
     return res
+
+
+def frame_sse(k, q, n, pred_rate):
+    """Sum over frames of (spikes - predicted spikes)^2, from per-bin counts k, sums of squares q
+    and frames n, the prediction a rate per bin (Hz), constant over the bin's frames."""
+    p = pred_rate / FRAME_HZ
+    return float((q - 2 * p * k + n * p ** 2).sum())
+
+
+def frame_sst(k, q, n):
+    """Sum over frames of (spikes - mean spikes)^2 over the same frames."""
+    return float(q.sum() - k.sum() ** 2 / n.sum())
 
 
 def wrap(a):
@@ -422,39 +475,147 @@ def selections(df):
 _POOL = {}
 
 
-def _hd_worker(args):
-    i, reading, burst, ss, cutoff, n_shuf = args
-    s = _POOL["sessions"][i]
-    rng = np.random.default_rng(ss)
-    df = cell_table(s, reading, cutoff)
-    hm, rxy, used = masks(s, reading, cutoff)
-    m, p95, p975 = (np.full(len(df), np.nan) for _ in range(3))
-    for c in range(s["n_cells"]):
-        if df.n_bins[c] == 0 or (df.rate[c] <= 0.1 and df.spikes[c] <= 400):
-            continue
-        sh = shuffle_strengths(s, c, hm, used, rng, n_shuf, burst)
-        m[c], p95[c], p975[c] = sh.mean(), np.percentile(sh, 95), np.percentile(sh, 97.5)
-    df["sh_mean"], df["sh_p95"], df["sh_p975"] = m, p95, p975
-    return df
+def _spatial_spike_frames(s, c, rng=None):
+    """Spike-carrying frames of cell c and their spike counts, per spatial bin: the frame_parts
+    groups of the bin's (x, y, H) bins on the bin's first frames in time (rng None), or on
+    frames of the spatial bin drawn at random (an untuned cell: spikes independent of heading
+    within the spatial bin)."""
+    sb = s["ix"].astype(np.int64) * NB + s["iy"]
+    order = np.argsort(sb, kind="stable")
+    starts = np.searchsorted(sb[order], np.arange(NB * NB))
+    ends = np.searchsorted(sb[order], np.arange(NB * NB), side="right")
+    per_xy = {}
+    for b, parts in cell_parts(s, c):
+        per_xy.setdefault(b // NB, []).extend(parts)
+    fr, w = [], []
+    for bxy, parts in per_xy.items():
+        n = ends[bxy] - starts[bxy]
+        m = min(len(parts), n)
+        pick = np.arange(m) if rng is None else rng.choice(n, size=m, replace=False)
+        fr.append(order[starts[bxy] + pick])
+        pp = np.array(parts[:m], float)
+        pp[-1] += sum(parts[m:])
+        w.append(pp)
+    if not fr:
+        return np.zeros(0, np.int64), np.zeros(0)
+    return np.concatenate(fr), np.concatenate(w)
 
 
-def hd_shuffle_table(sessions, reading, burst, seed_value, cutoff=CUTOFF_HZ, n_shuf=1000, workers=3):
-    """Heading-shuffle surrogate for every cell of the sessions, in parallel over sessions.
+def _shuffle_measures(rates, occ_ok, hm_c, used_c, level, beh):
+    """Tuning strength and behaviour correlations of rate maps (n, x, y, H) of one cell."""
+    m = (used_c[..., None] & occ_ok) if level == "xy" else (hm_c & occ_ok)
+    with np.errstate(invalid="ignore", divide="ignore"):
+        nh = m.sum(-1)
+        rxy = np.where(nh > 0, (rates * m).sum(-1) / np.maximum(nh, 1), 0.0)
+        Rm = np.where(m & (rxy[..., None] > 0), rates / np.where(rxy > 0, rxy, 1)[..., None], 0.0)
+    u = np.broadcast_to(used_c, Rm.shape[:-1])
+    st = strength(Rm, u)
+    pref = pref_vectors(Rm)
+    bc = [behaviour_corr(pref, b, u) for b in beh]
+    return st, np.stack([bc[0][0], bc[0][1], bc[1][0], bc[1][1]], -1)
 
-    Each session takes a child stream of the claim's seed (SeedSequence.spawn), so the result
-    does not depend on the number of workers."""
+
+BEH_NAMES = ("velocity, dot", "velocity, cosine", "direction, dot", "direction, cosine")
+
+
+def perm_shuffle_session(s, configs, seed_seq, n_shuf=1000, chunk=50):
+    """Heading permutation over the session's frames (Methods, shuffling procedure 2), n_shuf
+    times, for every cell evaluated under each (reading, cutoff) in configs. Per cell and config:
+    the actual tuning strength and behaviour correlations (BEH_NAMES), those of an untuned cell
+    with the same spikes per spatial bin (spikes on random frames of the bin), and the mean and
+    percentiles of the shuffles."""
+    rng = np.random.default_rng(seed_seq)
+    sb = s["ix"].astype(np.int64) * NB + s["iy"]
+    ia = s["ia"].astype(np.int8)
+    beh = behaviour_maps(s)
+    mr, spk = mean_rate(s)
+    info = {}
+    for cfg in configs:
+        reading, cutoff = cfg
+        hm, rxy, used = masks(s, reading, cutoff)
+        info[cfg] = (READINGS[reading][0], hm, rxy, used)
+    cells = sorted({c for cfg in configs for c in range(s["n_cells"])
+                    if info[cfg][3][c].sum() > 0 and (mr[c] > 0.1 or spk[c] > 400)})
+    frames = {c: _spatial_spike_frames(s, c) for c in cells}
+    null_frames = {c: _spatial_spike_frames(s, c, rng) for c in cells}
+    occ_ok = s["occ"] > 0
+    acc = {(c, cfg): [[], []] for c in cells for cfg in configs}
+    offs = np.arange(chunk, dtype=np.int64)[:, None] * NB ** 3
+    for j0 in range(0, n_shuf, chunk):
+        nc = min(chunk, n_shuf - j0)
+        perm = rng.permuted(np.tile(ia, (nc, 1)), axis=1)
+        code = sb[None] * NB + perm + offs[:nc]
+        occ_sh = np.bincount(code.ravel(), minlength=nc * NB ** 3).reshape(nc, NB, NB, NB)
+        del code
+        ok_sh = occ_sh > 0
+        for c in cells:
+            fr, w = frames[c]
+            idx = sb[fr][None] * NB + perm[:, fr] + offs[:nc]
+            cnt = np.bincount(idx.ravel(), weights=np.tile(w, nc), minlength=nc * NB ** 3).reshape(nc, NB, NB, NB)
+            with np.errstate(invalid="ignore", divide="ignore"):
+                r = np.where(ok_sh, cnt / np.maximum(occ_sh, 1) * FRAME_HZ, 0.0)
+            for cfg in configs:
+                level, hm, rxy, used = info[cfg]
+                if used[c].sum() == 0:
+                    continue
+                st, bc = _shuffle_measures(r, ok_sh, hm[c], used[c], level, beh)
+                acc[(c, cfg)][0].append(st)
+                acc[(c, cfg)][1].append(bc)
+    rows = []
+    for c in cells:
+        # actual and untuned-cell maps on the actual occupancy
+        fr0, w0 = null_frames[c]
+        idx0 = sb[fr0] * NB + ia[fr0]
+        cnt0 = np.bincount(idx0, weights=w0, minlength=NB ** 3).reshape(NB, NB, NB)
+        with np.errstate(invalid="ignore", divide="ignore"):
+            r0 = np.where(occ_ok, cnt0 / np.maximum(s["occ"], 1) * FRAME_HZ, 0.0)
+        r_act = np.nan_to_num(s["rates"][c])
+        for cfg in configs:
+            level, hm, rxy, used = info[cfg]
+            if not acc[(c, cfg)][0]:
+                continue
+            st_a, bc_a = _shuffle_measures(r_act[None], occ_ok[None], hm[c], used[c], level, beh)
+            st_0, bc_0 = _shuffle_measures(r0[None], occ_ok[None], hm[c], used[c], level, beh)
+            sh = np.concatenate(acc[(c, cfg)][0])
+            bsh = np.concatenate(acc[(c, cfg)][1])
+            row = dict(animal=s["animal"], day=s["day"], env=ENVS[s["env"]], cell=c, reading=cfg[0], cutoff=cfg[1],
+                       rate=mr[c], spikes=spk[c], n_bins=int(used[c].sum()),
+                       span=36 * len(np.unique(np.nonzero(hm[c])[2])),
+                       strength=float(st_a[0]), strength_null=float(st_0[0]),
+                       sh_mean=sh.mean(), sh_p95=np.percentile(sh, 95), sh_p975=np.percentile(sh, 97.5))
+            lo, hi = np.percentile(bsh, [2.5, 97.5], axis=0)
+            for i, name in enumerate(BEH_NAMES):
+                row[f"beh {name}"] = bc_a[0, i]
+                row[f"beh null {name}"] = bc_0[0, i]
+                row[f"beh lo {name}"], row[f"beh hi {name}"] = lo[i], hi[i]
+            rows.append(row)
+    return pd.DataFrame(rows)
+
+
+def _perm_worker(args):
+    i, configs, ss, n_shuf = args
+    return perm_shuffle_session(_POOL["sessions"][i], configs, ss, n_shuf)
+
+
+def perm_shuffle_table(sessions, configs, seed_value, n_shuf=1000, workers=3):
+    """perm_shuffle_session over sessions in parallel; each session takes a child stream of the
+    claim's seed (SeedSequence.spawn), so the result does not depend on the number of workers."""
     _POOL["sessions"] = sessions
     kids = np.random.SeedSequence(seed_value).spawn(len(sessions))
-    jobs = [(i, reading, burst, kids[i], cutoff, n_shuf) for i in range(len(sessions))]
+    jobs = [(i, configs, kids[i], n_shuf) for i in range(len(sessions))]
     with ProcessPoolExecutor(workers, mp_context=get_context("fork")) as ex:
-        out = list(ex.map(_hd_worker, jobs))
+        out = list(ex.map(_perm_worker, jobs))
     return pd.concat(out, ignore_index=True)
 
 
 def time_shift_strengths(s, cells, shifts, rng, burst=1, reading=MAIN):
     """Tuning strength of the cells with headings shifted by each number of frames (circular),
-    from pseudo spike trains (see pseudo_spikes). Rows: shifts; columns: cells."""
-    spk = [pseudo_spikes(s, c, rng, burst) for c in cells]
+    from pseudo spike trains (see pseudo_spikes). Rows: shifts; columns: cells. burst="Q" puts
+    the spikes in the groups frame_parts gives (pseudo_spikes_parts)."""
+    if burst == "Q":
+        spk = [pseudo_spikes_parts(s, c, rng) for c in cells]
+    else:
+        spk = [pseudo_spikes(s, c, rng, burst) for c in cells]
     out = np.zeros((len(shifts), len(cells)))
     for j, sh in enumerate(shifts):
         ia = np.roll(s["ia"].astype(np.int64), -sh)

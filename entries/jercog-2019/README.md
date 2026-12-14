@@ -11,42 +11,50 @@ no spike times.
 | 1244 neurons recorded, 697 analysed | Reproduced |
 | 69.5% of neurons with significant spatial information | Blocked: data missing |
 | Place explains under 50% of the variance | Reproduced (assumption) |
-| 46% and 78% of neurons with heading tuning above the shuffle (Fig. 1d) | Blocked: data missing |
+| 46% and 78% of neurons with heading tuning above the shuffle (Fig. 1d) | Blocked: methods underspecified |
 | Leaving out poorly sampled bins increases heading tuning (Supp. Fig. 3) | Not reproduced |
 | Heading tuning falls with time-shifted headings (Supp. Fig. 4) | Blocked: data missing |
-| Preferred headings not explained by motion (Fig. 1f) | Blocked: data missing |
-| 56% and 86% with reference-heading tuning above the shuffle (Fig. 2b) | Blocked: data missing |
+| Preferred headings not explained by motion (Fig. 1f) | Reproduced |
+| 56% and 86% with reference-heading tuning above the shuffle (Fig. 2b) | Blocked: methods underspecified |
 | The reference-point model can be fitted | Reproduced |
 | Variance explained rises by a mean factor of 0.12, up to 0.6 | Not reproduced |
-| Similar percentages in Environments B and C | Blocked: data missing |
+| Similar percentages in Environments B and C | Blocked: methods underspecified |
 | Preferred reference angles peaked at zero | Reproduced |
 | 38% of neurons with negative g | Not reproduced |
 | Reference points 64% inside, 7% near, 29% distal | Not reproduced |
-| Significant neurons have the same parameters | Blocked: data missing |
+| Significant neurons have the same parameters | Blocked: methods underspecified |
 | Distal reference points concentrated to the S-E | Blocked: metadata insufficient |
 | No significant central clustering of reference points | Not reproduced |
 | No correlation of reference point and place-field centre | Not reproduced (assumption) |
-| Supplementary Fig. 9 (three claims across environments) | Blocked: data missing |
-| Results unchanged with a 0.1 Hz cutoff | Blocked: data missing |
+| Distal reference points to the S-E in all three environments (Supp. Fig. 9) | Blocked: metadata insufficient |
+| Global remapping of place fields between environments (Supp. Fig. 9c) | Not reproduced |
+| About 40% of reference points within 50 cm across environments (Supp. Fig. 9d) | Not reproduced |
+| Results unchanged with a 0.1 Hz cutoff | Blocked: methods underspecified |
 
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the
 reasoning and the differences from the paper's method.
 
-The paper's significance tests shuffle spikes and headings frame by frame. The file holds only
-spike counts per bin, and a surrogate built from them gives anything from 8% to 98% of cells
-significant depending on how spikes share frames, so those claims are blocked. The claims that
-use the model fit run on the stored rates. The attempt record, with the reasons and the
+The file holds no spike times, but its standard deviations of the rates give, with the counts,
+the sum of squared spike counts per frame in each bin, which is enough to run the paper's
+heading permutation exactly. Run as the paper describes it, that shuffle finds 21% to 70% of
+cells with no heading tuning significant at its 95% limit, so the claims that count significant
+cells by it are blocked as methods underspecified, with every result shown. The circular shifts
+of spike trains in time need spike times and stay blocked. A parameter-recovery test shows that
+the model fit, as the paper specifies it, recovers the reference point poorly and puts the
+preferred angles near zero by itself. The attempt record, with the reasons and the
 differences from the paper's method, is
 [`attempts/jercog-2019-01.yaml`](../../attempts/jercog-2019-01.yaml).
 
 Checks made in the notebook: cells, animals and days counted against the paper and the data
 description; the trajectory columns against their description; the binning against the file's
 own occupancy array; rates against whole spike counts (which fixes the frame rate at 29.97 Hz);
-the heading against the displacement between frames; duplicate sessions and rate maps (none);
+the heading against the displacement between frames; the standard deviations against the
+counts (they give whole sums of squared counts per frame); duplicate sessions and rate maps (none);
 NaN frames; the cell counts of the reference-frame arrays; the room orientation.
 
-- `reproduce_jercog_2019.ipynb`: the analysis. It takes about eight minutes, five of them for the
-  shuffle surrogate of the blocked Fig. 1d claim.
-- `hc22.py`: loading the file, the occupancy rule and its readings, tuning strength, the shuffle
-  surrogate and pseudo spike trains, and the model fit. Other notebooks on this data set can
+- `reproduce_jercog_2019.ipynb`: the analysis. It takes about 13 minutes, nine of them for the
+  heading permutations (five seeds, and Environments B and C).
+- `hc22.py`: loading the file, the occupancy rule and its readings, tuning strength, spikes per
+  frame from the standard deviations, the heading permutation, pseudo spike trains, frame-level
+  variance explained, and the model fit. Other notebooks on this data set can
   import it.
