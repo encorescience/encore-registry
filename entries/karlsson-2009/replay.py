@@ -8,9 +8,11 @@ Nothing is written to disk.
 
 Where each parameter comes from:
 
-- Animals Con (animal 1), Bon and Fra (animals 2 and 3): the days whose epochs
-  follow the paper's schedule (Rest 1, E1, Rest 2, E1, Rest 3, E2, Rest 4),
-  E1 being the task's "TrackB" and E2 "TrackA" (data check in the notebook).
+- Animals Con (animal 1), Bon (animal 2) and Fra (animal 3), as the schedule of
+  Supplementary Fig. 2 shows: the days whose epochs follow the paper's schedule
+  (Rest 1, E1, Rest 2, E1, Rest 3, E2, Rest 4), E1 being the task's "TrackB" and E2
+  "TrackA" (data check in the notebook). A Rest 1 typed "failed sleep" (Fra file day 4)
+  counts as a rest.
 - Linear position, rate maps (2 cm bins, 4 cm Gaussian, SWR times excluded),
   place cell (peak >= 3 Hz): Methods, Analysis of neural data, paragraph 1, as
   in the claims file's header.
@@ -22,8 +24,12 @@ Where each parameter comes from:
   cell layers" (Methods paragraph 2). The data set gives an area per tetrode
   but no layer; a tetrode is taken as in the cell layer on a day when it has at
   least one clustered unit that day (assumption, stated in the record).
-- Speed: from the interpolated 30 Hz positions, smoothed with a Gaussian of
-  0.25 s SD (claims file, O2, "about 0.5 s or less"; standard choice).
+- LFP artefacts: tetrode-epochs whose envelope SD is over 3 times the tetrode's
+  median over the day are not used, and epochs where most tetrodes are so flagged
+  are excluded (artefact_flags; standard choice, the paper describes none).
+- Speed: the data set's own smoothed velocity, the pos column "smooth-v" (the
+  Frank laboratory's smoothing, its filter given in pos.arg), at the 30 Hz position
+  samples (claims file, O2: a standard smoothing of about 0.5 s or less).
 - Decoder: 15 ms bins, bins without spikes dropped, Poisson likelihood from the
   linear rate maps, uniform prior: Methods paragraph 4.
 - Replay significance: Methods paragraph 5. The paper draws 10,000 samples from
@@ -33,7 +39,8 @@ Where each parameter comes from:
   pooled samples, which shuffling the bin order does not change. The R2 is
   computed from this limit, so the only random part is the 10,000 shuffles of
   the bin order (standard choice: the Monte Carlo error of the paper's 10,000
-  samples per bin is far below anything that could change p).
+  samples per bin is far below anything that could change p). A shuffle whose R2
+  ties the event's counts against it (shuffle_p, assumption).
 - Pairwise measure: Methods paragraph 6, as in the claims file's header.
 """
 
@@ -104,16 +111,22 @@ def read_meta(animal):
             out[kind][int(day)] = _day(d[kind], int(day))
     # keep the days with the paper's schedule
     days = []
+    out["schedule"] = {}
     for day, eps in sorted(out["task"].items()):
         kinds = []
         for t in eps:
             if _empty(t):
                 kinds.append(None)
-            elif t.type == "run":
-                kinds.append(t.environment)
+            elif getattr(t, "type", None) == "run":
+                kinds.append(getattr(t, "environment", "run"))
             else:
-                kinds.append(t.type)
-        if kinds == SCHEDULE:
+                kinds.append(getattr(t, "type", None))
+        exday = [int(getattr(t, "experimentday", 0)) for t in eps if not _empty(t)]
+        out["schedule"][day] = {"epochs": kinds, "experiment day": max(exday) if exday else None,
+                                "spikes": day in out["spikes"], "pos": day in out["pos"]}
+        # Fra file day 4 (experiment day 9, in the paper's Supplementary Fig. 2) has Rest 1
+        # typed "failed sleep"; it is a rest session in the box like the others
+        if [("sleep" if k == "failed sleep" else k) for k in kinds] == SCHEDULE:
             days.append(day)
     out["days"] = days
     return out
@@ -293,15 +306,41 @@ def swr_tetrodes(meta, day):
     return tets
 
 
+ART_SD = 3.0
+
+
+def artefact_flags(store):
+    """Tetrode-epochs whose ripple-envelope SD is more than ART_SD times the median SD of
+    the same tetrode's epochs that day. The paper describes no artefact rejection; in the
+    flagged epochs large artefacts inflate the SD 3 to 15 fold on every tetrode, so that
+    almost no SWR passes the threshold (finding in the notebook). Standard choice: such a
+    tetrode-epoch is not used for detection or for the day's statistics, and an epoch with
+    more than half of its tetrodes flagged is excluded from the analyses."""
+    sd = {k: float(np.std(v[2])) for k, v in store.items()}
+    flag = set()
+    for tet in {k[1] for k in store}:
+        med = np.median([sd[k] for k in sd if k[1] == tet])
+        flag |= {k for k in sd if k[1] == tet and sd[k] > ART_SD * med}
+    eps = {}
+    for (ep, tet) in store:
+        eps.setdefault(ep, []).append((ep, tet) in flag)
+    bad = sorted(ep for ep, f in eps.items() if np.mean(f) > 0.5)
+    return flag, bad
+
+
 def _day_events(store, readings=(("session", 3), ("day", 3), ("session", 2))):
-    """SWR intervals (s) per epoch for each reading of the envelope statistics."""
+    """SWR intervals (s) per epoch for each reading of the envelope statistics, the
+    tetrode-epochs flagged as artefact and the epochs excluded for artefacts."""
     out = {r: {} for r in readings}
+    flag, bad = artefact_flags(store)
     stats = {}
     for tet in {k[1] for k in store}:
-        eps = sorted(k[0] for k in store if k[1] == tet)
+        eps = sorted(k[0] for k in store if k[1] == tet and k not in flag)
         allv = np.concatenate([store[(e, tet)][2] for e in eps]).astype(np.float64)
         stats[tet] = (float(allv.mean()), float(allv.std()))
     for (ep, tet), (t0, fs, env) in store.items():
+        if (ep, tet) in flag:
+            continue
         env = env.astype(np.float64)
         for r in readings:
             mean, sd = (float(env.mean()), float(env.std())) if r[0] == "session" else stats[tet]
@@ -310,7 +349,7 @@ def _day_events(store, readings=(("session", 3), ("day", 3), ("session", 2))):
     for r in readings:
         for ep in out[r]:
             out[r][ep] = merge(np.concatenate(out[r][ep]))
-    return out
+    return out, sorted(flag), bad
 
 
 def read_eeg(animal, meta):
@@ -355,11 +394,11 @@ def read_eeg(animal, meta):
             de = _band_env(x, fs, 0.5, 4, step)
             res[day]["td"][(ep, tet)] = (float(e.starttime), fs / step, th / de)
         if len(store[day]) == expected[day]:
-            res[day]["swr"] = _day_events(store[day])
+            res[day]["swr"], res[day]["art_flag"], res[day]["art_epochs"] = _day_events(store[day])
             store[day] = {}
     for day in days:
         if store[day]:
-            res[day]["swr"] = _day_events(store[day])
+            res[day]["swr"], res[day]["art_flag"], res[day]["art_epochs"] = _day_events(store[day])
         res[day]["n_files"] = expected[day]
     return res
 
@@ -374,11 +413,28 @@ def _spk(u):
     return d[:, 0].astype(float), d[:, 5].astype(float)
 
 
+def _has_pos(p):
+    if _empty(p):
+        return False
+    try:
+        d = np.asarray(p.data)
+    except (AttributeError, TypeError):
+        return False
+    return d.ndim == 2 and len(d) > 1
+
+
 def build_day(meta, eeg, day):
     """Positions, units and SWRs of one analysed day, epochs numbered 1 to 7."""
     eps = {}
+    missing = []
     for ep in range(1, 8):
         p = meta["pos"][day][ep - 1]
+        if not _has_pos(p):
+            # no positions (Fra file day 4, Rest 1 "failed sleep"): the epoch is not analysed
+            missing.append(ep)
+            eps[ep] = {"t": np.zeros(2), "v": np.zeros(2), "imm": np.zeros(2), "dt": 1.0,
+                       "xy": np.zeros((2, 2))}
+            continue
         t, v, imm = speed(p)
         e = {"t": t, "v": v, "imm": imm, "dt": float(np.median(np.diff(t))),
              "xy": p.data[:, 1:3]}
@@ -407,6 +463,7 @@ def build_day(meta, eeg, day):
                 r["spk"][ep], r["amp"][ep] = times, amp
                 sw = getattr(u, "spikewidth", np.nan)
                 r["width"] = float(sw) if np.size(sw) == 1 else np.nan
+                r["fields"] = str(getattr(u, "fields", ""))
     ci = _day(meta["cellinfo"], day)
     for (ti, ui), r in units.items():
         area = ""
@@ -422,6 +479,8 @@ def build_day(meta, eeg, day):
         dur = sum(eps[e]["t"][-1] - eps[e]["t"][0] for e in r["spk"])
         r["rate"] = n / dur if dur > 0 else np.nan
     return {"eps": eps, "units": units, "swr": eeg[day].get("swr", {}),
+            "art_flag": eeg[day].get("art_flag", []), "art_epochs": eeg[day].get("art_epochs", []),
+            "missing_epochs": missing,
             "tetrodes": eeg[day]["tetrodes"], "td": eeg[day].get("td", {}),
             "filestats": eeg[day].get("filestats", {})}
 
@@ -469,10 +528,13 @@ def rate_maps(D, uids, eps, swr, coord="lin"):
     return rm, centers
 
 
-def principal(D, rate_cut):
+def principal(D, rate_cut, areas=None):
     """Units kept as putative principal cells: mean rate over the day below
-    rate_cut Hz (O5 b; the cut-off is the reading, shown over a range)."""
-    return sorted(u for u, r in D["units"].items() if r["rate"] < rate_cut)
+    rate_cut Hz (O5 b; the cut-off is the reading, shown over a range). With areas,
+    only units whose area label is in areas (variant: CA1 and CA3, the paper's regions,
+    which drops Fra's units labelled CA2 and DG)."""
+    return sorted(u for u, r in D["units"].items() if r["rate"] < rate_cut
+                  and (areas is None or r["area"] in areas))
 
 
 # ---------------------------------------------------------------- decoding
@@ -525,10 +587,20 @@ def r2_and_cov(t, mu, ex2):
     return cov ** 2 / (vt * vx), cov, tc
 
 
-def shuffle_p(tc, mu, seed):
-    """Proportion of 10,000 bin-order shuffles with R2 above the event's.
+def shuffle_p(tc, mu, seed, ties="ge"):
+    """Proportion of 10,000 bin-order shuffles with R2 at least the event's (ties="ge",
+    main) or strictly above it (ties="gt", variant).
 
-    Shuffles of the same length share their permutations within one seed."""
+    A shuffle that reverses the bin order, or leaves it unchanged, gives exactly the
+    event's R2, so with few decoded bins ties are frequent. Methods paragraph 5 says
+    "greater than the R2 value of the actual event"; the Supplementary Fig. 14 legend says
+    an event was significant if its R2 "was greater than 95% of the R2 values from the
+    shuffled distributions", under which a tie counts against the event, and the paper puts
+    chance at 5%. Counting only strict exceedances puts the chance level far above 5% for
+    events of 3 or 4 decoded bins (notebook, chance-level cell), so ties count against the
+    event (assumption, stated in the record). Shuffles of the same length share their
+    permutations within one seed; the comparison uses a relative tolerance of 1e-9 for
+    rounding."""
     n = len(mu)
     if n < 3:
         return 1.0
@@ -536,7 +608,38 @@ def shuffle_p(tc, mu, seed):
     m = mu - mu.mean()
     cov = np.mean(tc * m)
     cs = (m[P] * tc[None, :]).mean(1)
-    return float(np.mean(cs ** 2 > cov ** 2))
+    c2, s2 = cov ** 2, cs ** 2
+    tol = 1e-9 * max(c2, 1e-300)
+    if ties == "ge":
+        return float(np.mean(s2 >= c2 - tol))
+    return float(np.mean(s2 > c2 + tol))
+
+
+def identity_null(rm, cen, spikes, start, end, rng, seed, ties="ge"):
+    """Chance level of the bin-order test on one event: the rate maps are given to the
+    spike trains in a random order (cell-identity shuffle), which removes any relation
+    between the decoded positions and the order of firing, and the event is decoded and
+    tested as usual. Returns the bin-order p-value of the null event and its number of
+    decoded bins."""
+    perm = rng.permutation(len(spikes))
+    idx, mu, ex2, _, _ = decode_event(rm[perm], cen, spikes, start, end)
+    r2, cov, tc = r2_and_cov(idx, mu, ex2)
+    return (shuffle_p(tc, mu, seed, ties) if np.isfinite(r2) else 1.0), len(idx)
+
+
+def identity_test_p(rm, cen, spikes, start, end, rng, nshuf=1000):
+    """Cell-identity shuffle test (Methods paragraph 5, last sentence: "We obtained
+    similar results when we shuffled the identity of each cell"): the proportion of nshuf
+    identity shuffles whose R2 is at least the event's (1,000 shuffles, standard choice)."""
+    idx, mu, ex2, _, _ = decode_event(rm, cen, spikes, start, end)
+    r2 = r2_and_cov(idx, mu, ex2)[0]
+    if not np.isfinite(r2):
+        return 1.0
+    null = np.empty(nshuf)
+    for k in range(nshuf):
+        i2, m2, e2, _, _ = decode_event(rm[rng.permutation(len(spikes))], cen, spikes, start, end)
+        null[k] = r2_and_cov(i2, m2, e2)[0]
+    return float(np.mean(np.nan_to_num(null, nan=0.0) >= r2 - 1e-12))
 
 
 # ---------------------------------------------------------------- events
@@ -553,7 +656,7 @@ def place_set(D, cells, eps, swr, loc):
     return [c for c, k in zip(cells, keep) if k], rm[keep], cen
 
 
-def build_events(D, animal, day, envr="session", loc="lin", rate_cut=7.0, swr_sd=3):
+def build_events(D, animal, day, envr="session", loc="lin", rate_cut=7.0, areas=None, swr_sd=3):
     """One row per SWR of the day, with the decoding of each environment.
 
     For E1, rows carry the result under both O1 readings ('E1a' pooled maps,
@@ -561,12 +664,14 @@ def build_events(D, animal, day, envr="session", loc="lin", rate_cut=7.0, swr_sd
     maps. For E2, the day's E2 run."""
     swr = D["swr"].get((envr, swr_sd), {})
     excl = D["swr"].get((envr, 3), {})
-    cells = principal(D, rate_cut)
+    cells = principal(D, rate_cut, areas)
     maps = {}
     for src in {(2,), (4,), (2, 4), (6,)}:
         maps[src] = place_set(D, cells, src, excl, loc)
     rows = []
     for ep in range(1, 8):
+        if ep in D["art_epochs"] or ep in D["missing_epochs"]:
+            continue  # epochs excluded for LFP artefacts (artefact_flags) or without positions
         e = D["eps"][ep]
         iv = swr.get(ep, np.zeros((0, 2)))
         if not len(iv):
@@ -625,7 +730,7 @@ def build_events(D, animal, day, envr="session", loc="lin", rate_cut=7.0, swr_sd
     return rows
 
 
-def add_pvalues(df, seed, env, binr="index"):
+def add_pvalues(df, seed, env, binr="index", ties="ge"):
     """Shuffle p-value, R2 and regression slope sign of each decoded event."""
     p = np.full(len(df), np.nan)
     r2 = np.full(len(df), np.nan)
@@ -639,7 +744,7 @@ def add_pvalues(df, seed, env, binr="index"):
         t = idx if binr == "index" else np.arange(len(idx))
         r2[k], cov, tc = r2_and_cov(t, mu, ex2)
         sl[k] = np.sign(cov)
-        p[k] = shuffle_p(tc, mu, seed) if np.isfinite(r2[k]) else 1.0
+        p[k] = shuffle_p(tc, mu, seed, ties) if np.isfinite(r2[k]) else 1.0
     return p, r2, sl
 
 
@@ -705,13 +810,16 @@ def pair_points(spikes, swr_iv, dist, same_swr=True, maxlag=0.5):
 
 # ---------------------------------------------------------------- whole animal
 
-DECODE_READINGS = [("session", "lin", 7.0), ("day", "lin", 7.0), ("session", "lay", 7.0),
-                   ("day", "lay", 7.0), ("session", "lin", 5.0), ("session", "lin", 10.0)]
+DECODE_READINGS = [("session", "lin", 7.0, None), ("day", "lin", 7.0, None),
+                   ("session", "lay", 7.0, None), ("day", "lay", 7.0, None),
+                   ("session", "lin", 5.0, None), ("session", "lin", 10.0, None),
+                   ("session", "lin", 7.0, ("CA1", "CA3"))]
 
 
 def load_animal(animal):
     """Stream one animal (two passes over its tar file) and build, for each
-    decoding reading (O4 envelope statistics, O3 location, O5 rate cut-off), the
+    decoding reading (O4 envelope statistics, O3 location, O5 rate cut-off, and the
+    variant with CA1 and CA3 units only), the
     table of SWRs with their decoding. Returns the days and the event rows."""
     import time
     t0 = time.time()
@@ -724,7 +832,7 @@ def load_animal(animal):
               for r in DECODE_READINGS}
     for d in days:
         days[d]["task"] = meta["task"][d]
-        days[d]["pos_epochs"] = [(float(p.data[0, 0]), float(p.data[-1, 0]))
-                                 for p in meta["pos"][d] if not _empty(p)]
-    return {"days": days, "events": events, "tetinfo": meta["tetinfo"],
+        days[d]["pos_epochs"] = [(float(p.data[0, 0]), float(p.data[-1, 0])) if _has_pos(p)
+                                 else None for p in meta["pos"][d]]
+    return {"days": days, "events": events, "tetinfo": meta["tetinfo"], "schedule": meta["schedule"],
             "seconds": (t1 - t0, t2 - t1, time.time() - t2)}
