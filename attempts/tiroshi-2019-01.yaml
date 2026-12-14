@@ -1,0 +1,447 @@
+schema_version: 3
+id: tiroshi-2019-01
+datasets:
+- archive: crcns
+  id: snr-1
+  version: unversioned
+  doi: 10.6080/K0S75DH3
+  relation: primary
+paper: doi:10.1371/journal.pcbi.1006782
+date: '2026-12-14'
+entry: tiroshi-2019
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-5
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/49217483178
+inputs:
+- what: The display equations Eq 2, 3, 5, 6, 7, 8 and 9 (lost in the extraction of the full text the claims
+    file was read from), read from the MathML of the version of record's JATS XML; used for the forms
+    of the cable model, the iterative map, the triangle's Fourier coefficients, the PSTH model and the
+    double exponential. Not data.
+  source: doi:10.1371/journal.pcbi.1006782 (https://journals.plos.org/ploscompbiol/article/file?id=10.1371/journal.pcbi.1006782&type=manuscript)
+outcomes:
+- claim: soma-diameter
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: reproduce_tiroshi_2019.ipynb
+  output: claim:soma-diameter
+  notes: The data set holds four MATLAB files of electrophysiology and no images; the two-photon Z stacks
+    of the 15 somata are not in it, and the data description lists none. The paper's data availability
+    statement names only this CRCNS data set.
+- claim: fig2e-phase-shift-full-field-larger
+  outcome: reproduced
+  notebook: reproduce_tiroshi_2019.ipynb
+  output: claim:fig2e-phase-shift-full-field-larger
+  notes: At -70 mV (n = 6 cells per condition) the ANCOVA condition effect has p from 4.05e-7 (condition
+    means, all frequencies) to 1.22e-14 (cell-frequency values, all frequencies) under the eight readings
+    of repetition handling, layout and frequency range, against the paper's 1.2e-6. The full-field mean
+    phase exceeds the proximal at 20 of 21 frequencies (all but 1.75 Hz); at 16 Hz it is 0.150 against
+    0.117 cycles. Phase rises with frequency in both conditions (slopes 0.0080 proximal and 0.0095 full-field
+    cycles per Hz). The p-values are smaller than the paper's under every layout, so the paper's ANCOVA
+    layout is not identified.
+  deviations:
+  - The paper's MATLAB code is not published. The frequency sweep is split into constant-frequency segments
+    from the troughs of the light waveform (cycles whose periods agree within 4%), and the CCF is computed
+    circularly over the whole cycles of each segment; the 0.25 Hz segment holds less than one cycle between
+    troughs and gets no phase. These are standard choices stated in snr.py.
+  - The -70 mV Cell6 full-field recording is split into two files (File1 and File2, recorded 3 min apart);
+    their phases are averaged per frequency as one cell, an assumption that matches the paper's n = 6.
+    Keeping File1 only is shown and changes no outcome.
+  - Reading i(b) of the claim (the trough of the CCF with the current as recorded) is the same lag as
+    reading i(a) by construction and is not computed separately.
+- claim: fig2f-amplitude-comparable
+  outcome: reproduced
+  notebook: reproduce_tiroshi_2019.ipynb
+  output: claim:fig2f-amplitude-comparable
+  notes: 'Per cell (n = 6), the RST finds no amplitude difference at -70 mV: p = 0.337 for half the peak-to-peak
+    of the cycle-averaged current (medians 5.21 proximal, 8.20 full-field pA) and p = 0.262 for the sine-fit
+    amplitude (4.54 and 7.81 pA); the SRT per cell gives 0.312 and 0.0625. Per cell and frequency (n =
+    120 pairs) the RST finds a difference (p = 3.1e-6 and 4.9e-8, full-field larger), so the outcome depends
+    on the pooling level. The Spearman correlation of amplitude with phase within frequency (12 points
+    each) has p < 0.05 at 1 of 21 frequencies (1.5 Hz, rho 0.74, p = 0.006, above 0.05/21) and rho from
+    -0.33 to 0.74. The question of the pooling level is recorded for the paper''s authors (findings).'
+  deviations:
+  - The paper's MATLAB code is not published. The frequency sweep is split into constant-frequency segments
+    from the troughs of the light waveform (cycles whose periods agree within 4%), and the CCF is computed
+    circularly over the whole cycles of each segment; the 0.25 Hz segment holds less than one cycle between
+    troughs and gets no phase. These are standard choices stated in snr.py.
+  - The -70 mV Cell6 full-field recording is split into two files (File1 and File2, recorded 3 min apart);
+    their phases are averaged per frequency as one cell, an assumption that matches the paper's n = 6.
+    Keeping File1 only is shown and changes no outcome.
+  - Reading i(b) of the claim (the trough of the CCF with the current as recorded) is the same lag as
+    reading i(a) by construction and is not computed separately.
+  - 'Assumption: the amplitude comparison is made per cell, one value per cell and condition (the mean
+    over frequencies), as the Fig 2F box plots of n = 6 cells suggest; the paper names no test or level.
+    The per cell-frequency reading, which finds a difference, is shown.'
+  - The amplitude-phase relation is judged with Spearman correlations within each frequency, counting
+    a frequency as significant at p < 0.05/21 (Bonferroni over the 21 frequencies tested), a correction
+    chosen here; uncorrected, 1 of 21 frequencies is significant.
+  assumed: true
+- claim: figs1-voltage-independence
+  outcome: reproduced
+  notebook: reproduce_tiroshi_2019.ipynb
+  output: claim:figs1-voltage-independence
+  notes: 'At -60 mV (n = 6) the condition effect has p from 3.2e-7 to 2.2e-31 and at -50 mV (n = 4) from
+    1.4e-7 to 1.8e-15 under the ANCOVA readings (paper 1.2e-6 and 1.1e-4), with full-field phase larger
+    at 18 and 17 of 21 frequencies. The per-cell RST finds no amplitude difference (p 0.522 and 0.749
+    at -60 mV, 0.564 and 0.773 at -50 mV); per cell and frequency the sine-fit amplitude differs at -50
+    mV (p = 0.0475). The statement''s voltage independence is not supported by the variant ANCOVA with
+    holding potential as a factor, which the criterion shows and does not require: p(hold) = 1.3e-18 over
+    all frequencies and 4.0e-14 over 6 to 16 Hz, the mean phase over 6 to 16 Hz rising with depolarization
+    (full-field 0.113, 0.128, 0.135 cycles; proximal 0.087, 0.090, 0.102 at -70, -60, -50 mV). The -60
+    and -50 mV groups hold the same cells under different names (finding), so the holding potentials are
+    not independent samples.'
+  deviations:
+  - The paper's MATLAB code is not published. The frequency sweep is split into constant-frequency segments
+    from the troughs of the light waveform (cycles whose periods agree within 4%), and the CCF is computed
+    circularly over the whole cycles of each segment; the 0.25 Hz segment holds less than one cycle between
+    troughs and gets no phase. These are standard choices stated in snr.py.
+  - 'Assumption: the amplitude comparison is per cell, as for fig2f-amplitude-comparable.'
+  assumed: true
+- claim: table1-cable-fit
+  outcome: not_reproduced
+  notebook: reproduce_tiroshi_2019.ipynb
+  output: claim:table1-cable-fit
+  measured:
+  - 8.94
+  - 11.51
+  - 0.0
+  - 0.315
+  notes: 'Fitted to the mean phase per frequency over 6 to 16 Hz with one tau (reading a, least squares):
+    tau 8.94 ms proximal and 11.51 ms full-field, both within tolerance; rho proximal at the lower bound
+    (4e-15) against 0.05, and rho full-field 0.315 against 0.44 +- 0.044. The SEM-weighted fit gives 8.99
+    and 11.56 ms, rho about 0 and 0.304; separate time constants (reading b) give proximal rho about 0
+    and full-field 3.87 (unweighted) or 0.276 (weighted). The proximal curve barely constrains rho: with
+    rho fixed at 0.05 the residual rises from 5.8e-5 to 7.4e-5. With rho near 0 the characteristic length
+    65 um / rho is not defined, so the 1.3 mm and 580 um have no measured value; measured lists the four
+    fitted parameters only.'
+  deviations:
+  - 'Eq 2 and the somatic phase are taken from the version of record''s JATS XML (journals.plos.org),
+    as the claims file asks: Phi_0 = arctan(q/p) - arctan(sin(rho q) / (exp(rho p) - cos(rho q))), with
+    p and q the real and imaginary parts of sqrt(alpha + i beta), alpha = 1, beta = omega tau; Phi_S =
+    arctan(2 pi f tau); both in snr.cable_phase.'
+  - The fit uses multiple starts and bounds (tau 0.1 to 500 ms, rho 0 to 50), standard choices.
+  - The paper's MATLAB code is not published. The frequency sweep is split into constant-frequency segments
+    from the troughs of the light waveform (cycles whose periods agree within 4%), and the CCF is computed
+    circularly over the whole cycles of each segment; the 0.25 Hz segment holds less than one cycle between
+    troughs and gets no phase. These are standard choices stated in snr.py.
+  - The -70 mV Cell6 full-field recording is split into two files (File1 and File2, recorded 3 min apart);
+    their phases are averaged per frequency as one cell, an assumption that matches the paper's n = 6.
+    Keeping File1 only is shown and changes no outcome.
+- claim: figs1-rho-minus60
+  outcome: not_reproduced
+  notebook: reproduce_tiroshi_2019.ipynb
+  output: claim:figs1-rho-minus60
+  measured: 0.321
+  notes: Full-field rho is 0.321 at -60 mV (expected 0.22 +- 0.022) and 0.720 at -50 mV (criterion 0.396
+    to 0.484) under the main reading (one tau, least squares; tau 13.63 and 13.12 ms). The SEM-weighted
+    fits give 0.273 and 0.651; separate time constants give 0.180 (unweighted) or 0.075 (weighted) at
+    -60 mV with the dendritic time constant at its 500 ms bound, and 1.147 or 1.235 at -50 mV. No reading
+    gives both values within their ranges. At -70 mV the same fit gives 0.315, so the -60 mV estimate
+    is not lower than the -70 mV one here.
+  deviations:
+  - The paper's MATLAB code is not published. The frequency sweep is split into constant-frequency segments
+    from the troughs of the light waveform (cycles whose periods agree within 4%), and the CCF is computed
+    circularly over the whole cycles of each segment; the 0.25 Hz segment holds less than one cycle between
+    troughs and gets no phase. These are standard choices stated in snr.py.
+- claim: fig3c-rise-time-larger-full-field
+  outcome: reproduced
+  notebook: reproduce_tiroshi_2019.ipynb
+  output: claim:fig3c-rise-time-larger-full-field
+  measured:
+  - 1.48
+  - 3.64
+  notes: 'Pulse-triggered average with the pre-pulse mean removed, Eq 9 fitted over 0 to 30 ms: tau rise
+    1.48 ms proximal (SD 0.33) and 3.64 ms full-field (SD 0.76), n = 11 each, RST p = 7.1e-5 (paper 8.15e-5).
+    The 0 to 50 ms window gives 1.47 and 3.47 ms; deconvolution gives 1.51 and 3.62 ms (30 ms) or 1.50
+    and 3.47 ms (50 ms), p = 9.3e-5. In 26 of 96 fits the two time constants are within 5% of each other
+    (mostly full-field), where A is not interpretable; tau rise is then the alpha-like time constant.
+    Full-field Cell11 holds 3 repetitions and proximal Cell10, Cell11 and Cell2 hold 10, 17 and 22 (finding).'
+  deviations:
+  - Eq 9, A(exp(-t/tau_rise) - exp(-t/tau_decay)) from pulse onset, is taken from the version of record's
+    JATS XML.
+  - 'The steady-state window is 4 to 9 s after barrage onset (Methods, PRC estimation: ''Steady-state
+    data (4-9 seconds after beginning of stimulation)''), 7 to 12 s into each 12 s repetition; for the
+    pulse-triggered average only pulses whose -5 to 50 ms window lies inside it are used.'
+  - Full-field Cell1 and Cell7 hold two sections each; their fits are averaged.
+- claim: figs2-decay-not-different
+  outcome: reproduced
+  notebook: reproduce_tiroshi_2019.ipynb
+  output: claim:figs2-decay-not-different
+  measured:
+  - 4.95
+  - 4.85
+  notes: 'Main reading: tau decay 4.95 ms proximal (SD 0.87) and 4.85 ms full-field (SD 1.68), RST p =
+    0.49; the other readings give 4.87 to 4.97 and 4.78 to 5.25 ms, p 0.53 to 0.87. Median difference
+    full-field minus proximal -0.39 ms, rank-biserial -0.17.'
+- claim: fig3d-prc-distinct-earlier-peak
+  outcome: reproduced
+  notebook: reproduce_tiroshi_2019.ipynb
+  output: claim:fig3d-prc-distinct-earlier-peak
+  measured:
+  - 0.818
+  - 0.733
+  - 0.0052
+  - 0.0261
+  - -0.0232
+  - -0.0253
+  notes: 'Reading (a), the triangle fitted to the mean PRC of 19 cells: theta 0.818 proximal and 0.733
+    full-field, both within tolerance, full-field earlier. ANCOVA on the rise stage: p = 2.3e-18 (phases
+    below the smaller theta, cell-bin values), 2.9e-20 (mean curves), 4.1e-21 and 2.0e-21 (each condition''s
+    own theta), against 2.13e-7. Fitted per cell and averaged (reading ii b), theta is 0.650 and 0.691,
+    outside tolerance and in the other order; raw coefficients (reading b) give 0.830 and 0.734. A (0.0052
+    and 0.0261) and C (-0.0232 and -0.0253), reported and not required, differ from the paper''s 0.0103,
+    0.0179, -0.0041 and -0.0053. A sensitivity variant keeping ISIs within 0.5 to 1.5 times the median
+    (not in the paper) gives theta 0.787 and 0.729 and C -0.018 and -0.021, so irregular ISIs explain
+    only part of the offset.'
+  deviations:
+  - Spikes are detected as peaks of the 300 Hz to 3 kHz band-passed voltage above half the 99th percentile
+    of candidate heights, with at least 2 ms between peaks; the paper says only that spikes were detected.
+    Detected spikes are regular in most cells (ISI CV 0.08 to 0.25 in 27 of 38), and some cells pause
+    or fire irregularly (CV up to 1.19).
+  - Steady state is 4 to 9 s after the nominal barrage onset at 3 s of each 12 s repetition (Methods,
+    PRC estimation).
+  - 'The PRC is in cycles of advance per pulse: regression coefficients divided by the cell''s mean ISI
+    and negated (reading a of the claim).'
+- claim: fig3d-prc-type-one
+  outcome: not_reproduced
+  notebook: reproduce_tiroshi_2019.ipynb
+  output: claim:fig3d-prc-type-one
+  notes: 'The mean PRC is below zero by more than its SEM in 40 of 40 bins between phases 0.1 and 0.9
+    proximal and 25 of 40 full-field: the whole curve sits on an offset of about -0.02 cycles per pulse
+    (proximal mean PRC from -0.026 to -0.016, full-field -0.032 to 0.000). Above the offset the curves
+    are triangular with peaks at phase 0.81 and 0.73 (after 0.5); with the fitted offset C removed no
+    inner bin is below zero by more than its SEM, a variant that is not the criterion. The trimmed-ISI
+    variant gives 40 of 40 and 20 of 40 bins.'
+  deviations:
+  - The mean PRCs are those of fig3d-prc-distinct-earlier-peak, reading (a).
+- claim: fig4b-barrage-raises-rate
+  outcome: partially_reproduced
+  notebook: reproduce_tiroshi_2019.ipynb
+  output: claim:fig4b-barrage-raises-rate
+  measured:
+  - 42.3
+  - 30.1
+  notes: 'Baseline (0 to 3 s) mean rates 8.14 proximal and 9.06 full-field spikes/s, steady state (4 to
+    9 s after onset) 11.59 and 11.79. Increases, reading (a) change of the mean: 42.3% and 30.1%; (b)
+    mean of per-cell changes: 62.3% and 51.0%; (c) median of per-cell changes: 39.7% and 37.9%; over the
+    whole 9 s barrage 44.6%, 66.5%, 43.2% and 32.3%, 55.0%, 41.9%. None is within 33 +- 3.3% and 19 +-
+    1.9%. SRT p = 3.8e-6 in both conditions and both windows (all 19 cells increase), against 1.32e-4
+    and 1.5e-3.'
+  deviations:
+  - Spike detection as in fig3d-prc-distinct-earlier-peak.
+- claim: fig4b-rates-similar-across-conditions
+  outcome: reproduced
+  notebook: reproduce_tiroshi_2019.ipynb
+  output: claim:fig4b-rates-similar-across-conditions
+  notes: 'RST across conditions: baseline p = 0.919 (medians 8.40 proximal, 8.27 full-field spikes/s),
+    steady state 4 to 9 s p = 0.965 (10.67 and 10.60), whole barrage p = 0.919 (10.81 and 10.88), against
+    0.82 and 0.45. The proximal and full-field recordings of each CellN are the same neuron recorded minutes
+    apart (file times), so the samples are matched; the RST is applied as the paper did.'
+- claim: fig4c-psth-peak-delayed
+  outcome: reproduced
+  notebook: reproduce_tiroshi_2019.ipynb
+  output: claim:fig4c-psth-peak-delayed
+  measured:
+  - 12.0
+  - 0.92
+  - 0.765
+  - 0.05
+  - 0.05
+  notes: With the onset at 3.0 s, the pooled PSTH (4 ms bins, 19 cells, 25 repetitions) peaks at 18 ms
+    proximal and 30 ms full-field, a delay of 12 ms; the per-cell average gives the same. Eq 8 fitted
+    to the first 50 ms gives theta 0.920 proximal and 0.765 full-field (per-cell 0.920 and 0.766), both
+    within tolerance, a gap of 0.155 (more than 0.068). Aligned on the first pulse of each repetition
+    (0.2 to 22 ms after 3.0 s) the peaks are at 14 and 22 ms (delay 8 ms) and the thetas 0.949 and 0.876
+    (pooled) or 0.949 and 0.942 (per-cell), so that reading would give a partial outcome. Sigma goes to
+    the lower bound of the fit (0.05) in all 8 fits; the paper's sigma values are not recovered. The PSTHs
+    are noisy at 4 ms resolution (pooled proximal rates in 0 to 60 ms between 11.6 and 22.1 spikes/s,
+    full-field 9.0 to 22.0).
+  deviations:
+  - 'Assumption: the PSTH is aligned on the start of the barrage at 3.0 s, the step of the pulse process
+    (Methods, PSTH estimation: ''the barrages of pulses are realizations of a time varying Poisson process,
+    with a step-like onset''; Optogenetic stimulation: ''3 seconds of baseline recording followed by 9
+    seconds of barrage stimulation''). The first-pulse alignment is shown and gives a different outcome.'
+  - 'Eq 8, Eq 6 and Eq 7 are taken from the version of record''s JATS XML. Time in Eq 8 is in seconds:
+    with t in ms and sigma of 5.7 (ms)^-1/2 as Table 1 states, every k != 0 term would decay within 0.1
+    ms (finding). F_base and F_steady are the cells'' mean rates over 0 to 3 s and 4 to 9 s after onset;
+    sigma and theta are fitted by least squares on a grid (sigma 0.2 to 40, theta 0.30 to 0.99) refined
+    locally, over 0 to 50 ms after onset.'
+  - The peak is the bin of maximum rate within 0 to 100 ms after onset (reading a of the claim); the model
+    peak (reading b) is printed.
+  assumed: true
+- claim: fig5-current-entrainment
+  outcome: not_reproduced
+  notebook: reproduce_tiroshi_2019.ipynb
+  output: claim:fig5-current-entrainment
+  notes: All 17 current-injection trials (cells 3, 4 and 5) are locked, with vector amplitudes 0.236 to
+    0.958, including trials at f/f0 of 1.27 to 2.41, so there is no unlocked current-injection trial and
+    the one-sided RST of detuning cannot be run. The mean locking phase of the locked trials is 0.559
+    (circular 0.563), inside 0.45 to 0.66. f0 is the cell's median rate over its stimulated trials (reading
+    b); reading (a), a stimulus-free rate, exists only for cell 6 (8.85 spikes/s), which received no current
+    injection. This f0 is biased toward the stimulus frequencies when trials lock 1:1. Pooling all three
+    conditions (a variant), locked trials are closer to f0 than unlocked ones (median detuning 0.27 against
+    0.57, one-sided RST p = 0.0034). The iterative-map analysis of unlocked trials could not be shown
+    for current injection, as there are none.
+  deviations:
+  - Entrainment trials are grouped into cells by recording date and gaps of more than 20 min between file
+    times (assumption; the files carry no cell identifier). The grouping gives 6 cells, the paper's n.
+  - Effective phases are the phase of the stimulus waveform (the injected current, first Imemb channel)
+    at each spike, 0 at the trough and 0.5 at the peak, from the analytic signal of the band-passed stimulus;
+    only spikes fired while the stimulus is on are used. A trial is one 'CellN' entry with its sections
+    pooled.
+  - Spike detection as for the barrage data; in current-injection Cell1 the detected spikes peak at 24.2
+    to 29.8 mV and the rejected candidates stay at or below -39.5 mV.
+- claim: fig6-model-locking-phases
+  outcome: reproduced
+  notebook: reproduce_tiroshi_2019.ipynb
+  output: claim:fig6-model-locking-phases
+  measured:
+  - 0.536
+  - 0.599
+  notes: 'Stable fixed points of the map built from S1 Appendix: 0.5363 (theta 0.9) and 0.5986 (theta
+    0.75) with adaptive Runge-Kutta; Euler steps of 0.001 give 0.5359 and 0.5982, and of 0.0001 give 0.5362
+    and 0.5985. Full-field is later. The time to reach phi = 1 ranges from 0.122 to 0.160 s, around the
+    period 0.143 s.'
+  deviations:
+  - 'S1 Appendix sets METH=qual (XPPAUT''s quality-controlled Runge-Kutta); it is run as scipy RK45 with
+    rtol 1e-10 and steps of at most DT = 0.001. Eq 3 is taken from the version of record''s JATS XML:
+    psi_{n+1} = psi_n + T_p(psi_n)/T mod 1, with T_p the time to reach phi = 1.'
+- claim: fig6i-full-field-locks-later
+  outcome: reproduced
+  notebook: reproduce_tiroshi_2019.ipynb
+  output: claim:fig6i-full-field-locks-later
+  measured:
+  - 0.557
+  - 0.577
+  - 0.668
+  - 0.09
+  - 0.111
+  notes: 'Reading i(a) with ii(c), the amplitude-weighted circular mean over locked trials (17 current,
+    26 proximal, 30 full-field): means 0.557, 0.577 and 0.668; shifts 0.090 (full-field minus proximal)
+    and 0.111 (minus current), both in 0.0648 to 0.1144; bootstrap full-field later than proximal p =
+    1.0e-4 one-sided (1.7e-4 two-sided), later than current p = 1.0e-5 (the smallest resolvable with 1e5
+    resamples). Under seeds +1000 to +4000 the one-sided p against proximal is 3e-5 to 7e-5 and against
+    current 1e-5, so the outcome is the same under all five. The 20-bin histogram vector gives 0.557,
+    0.574, 0.668. Under the arithmetic mean (0.559, 0.614, 0.669) and the circular mean (0.563, 0.616,
+    0.670) all means are within tolerance but the full-field minus proximal shift is 0.054 to 0.061, below
+    the range, so the outcome holds under one listed reading. Current and proximal do not differ (two-sided
+    p 0.59 to 0.79). Restricted to the paper''s 2.5 to 21 Hz (91 of 97 trials) the same reading holds
+    (0.568, 0.580, 0.668). Locked trials come from 6 cells unevenly: current injection from cells 3 to
+    5 only, full-field mostly from cells 1 to 3.'
+  deviations:
+  - Trials grouped into cells and phases computed as in fig5-current-entrainment.
+  - 'The bootstrap follows Methods, Statistics: as many phases as the tested condition has locked trials
+    are drawn from the reference condition''s locked phases with probability proportional to vector amplitude,
+    100,000 times; p is the fraction of resampled means at or beyond the observed mean (one-sided) or
+    as far from the reference mean (two-sided), with one added to numerator and denominator. Seed zlib.crc32(b''tiroshi-2019/fig6i-full-field-locks-later'').'
+- claim: fig6i-entrainment-efficacy
+  outcome: reproduced
+  notebook: reproduce_tiroshi_2019.ipynb
+  output: claim:fig6i-entrainment-efficacy
+  notes: 'Locked fractions: current injection 17 of 17 (1.00), full-field 30 of 31 (0.97), proximal 26
+    of 49 (0.53); median vector amplitudes 0.733, 0.732 and 0.197; RST on amplitudes against proximal
+    p = 4.4e-7 (current) and 2.1e-8 (full-field). The conditions did not sample the same frequencies relative
+    to f0 (median detuning 0.30, 0.27 and 0.46; RST against proximal p = 0.78 and 0.18), and current injection
+    was given to cells 3 to 5 only, full-field to cells 1, 2, 3 and 6. Among trials with detuning below
+    0.3 the order holds (1.00, 1.00 and 0.67 locked).'
+  deviations:
+  - Trials grouped into cells and phases computed as in fig5-current-entrainment.
+findings:
+- kind: metadata_error
+  severity: major
+  notebook: reproduce_tiroshi_2019.ipynb
+  output: finding-entrainment-trials
+  statement: The entrainment structure lists 97 'cells' (17 current injection, 31 full-field, 49 proximal),
+    described as 'the various cells recorded', where the paper reports n = 6 cells. Each 'CellN' is one
+    trial at one stimulus frequency. The files carry no cell identifier and no stimulus frequency; the
+    trials can be grouped into 6 cells only from the file dates and times (blocks separated by 40 min
+    or more), and the frequency only from the stimulus waveform.
+- kind: metadata_error
+  severity: minor
+  notebook: reproduce_tiroshi_2019.ipynb
+  output: finding-structure-name
+  statement: The PRC and PSTH file creates a structure named 'Figure3D', where the data description says
+    'BarrageStimulation'.
+- kind: other
+  about: data
+  severity: minor
+  notebook: reproduce_tiroshi_2019.ipynb
+  output: finding-barrage-trains
+  statement: The barrage stimuli are not the same for every cell, where the paper and the description
+    say all cells received the same set of barrages. The proximal barrage recordings hold three different
+    pulse trains, with mean inter-pulse intervals of 2.21 ms (13 cells), 3.00 ms (5 cells) and 1.95 ms
+    (1 cell), against the stated 2.17 ms; the full-field recordings hold three trains of 5.94 to 6.05
+    ms, and the ChR2 recordings likewise.
+- kind: other
+  about: data
+  severity: minor
+  notebook: reproduce_tiroshi_2019.ipynb
+  output: finding-barrage-trains
+  statement: 'Four ChR2 kinetics recordings hold fewer than the 25 repetitions the Methods state: full-field
+    Cell11 holds 3, proximal Cell10 10, Cell11 17 and Cell2 22.'
+- kind: other
+  about: data
+  severity: minor
+  notebook: reproduce_tiroshi_2019.ipynb
+  output: finding-entrainment-frequencies
+  statement: Six entrainment trials are driven at 1.5 or 2 Hz, below the 2.5 to 21 Hz the paper reports
+    for Fig 6I. They belong to two slowly firing cells (about 1.5 to 2 spikes/s).
+- kind: metadata_insufficient
+  severity: minor
+  notebook: reproduce_tiroshi_2019.ipynb
+  output: finding-channels
+  statement: The channel order differs between files (Imemb/Vmemb/470 nm in the electrotonic and ChR2
+    files, Vmemb/Imemb/470 nm in the barrage and entrainment files), and the current-injection trials
+    hold four channels (Vmemb/Imemb/Vmemb/Imemb) where the description lists three. The channelName field
+    gives the order; the second voltage and current pair is not described.
+- kind: identifier_missing
+  severity: minor
+  notebook: reproduce_tiroshi_2019.ipynb
+  output: finding-electrotonic-identity
+  statement: The same neurons are recorded at -60 and -50 mV under different names (minus60mV Cell3, Cell4
+    and Cell6 are minus50mV Cell3, Cell2 and Cell4, by interleaved file times on the same days), and the
+    -70 mV Cell6 full-field recording is split into two files (File2 recorded before File1). No identifier
+    links them.
+- kind: data_missing
+  severity: minor
+  notebook: reproduce_tiroshi_2019.ipynb
+  output: claim:soma-diameter
+  statement: The two-photon images on which the soma measurements (n = 15) and Fig 2A rest are not in
+    the data set, which the paper names as holding all data files.
+- kind: paper_inconsistency
+  statement: Table 1 gives the PSTH noise parameter sigma in (ms)^-1/2 (5.713 and 4.3704). In Eq 8 the
+    k-th term decays as exp(-sigma^2 k^2 t / 2); with t in ms these values make every k != 0 term vanish
+    within 0.1 ms, so the model could not produce a PSTH peak 10 to 30 ms after onset. The values are
+    consistent with t in seconds and sigma in s^-1/2.
+- kind: methods_unavailable
+  statement: 'Questions for the authors on Fig 2F and S1 Fig: at what level were amplitudes compared (one
+    value per cell, or per cell and frequency) and with which test? Per cell the RST finds no difference
+    at -70 mV (p = 0.26 to 0.34), per cell and frequency it does (p < 1e-5, full-field larger). This attempt
+    assumed the per-cell level. Was the amplitude-phase relation tested, and how?'
+- kind: methods_unavailable
+  statement: 'Question for the authors on Fig 4C: were the PSTHs aligned on the nominal start of the barrage
+    (3 s into each repetition) or on the first light pulse, which comes 0.2 to 22 ms later? With the nominal
+    start the delay is 12 ms and the Eq 8 fits give theta 0.920 and 0.765, matching Table 1; with the
+    first pulse the delay is 8 ms and theta 0.949 and 0.876. This attempt assumed the nominal start. How
+    was sigma constrained in the fit? Here it runs to the lower bound.'
+- kind: methods_unavailable
+  statement: 'Questions for the authors on Fig 6I: how was the average locking phase of a condition computed
+    (arithmetic or circular mean of the trial arguments, or weighted by vector amplitude)? Only the amplitude-weighted
+    circular mean gives a full-field minus proximal shift in 0.072 to 0.104 (0.090); the unweighted means
+    give 0.054 to 0.061. How was the natural rate f0 of a cell measured, given that most sweeps are stimulated
+    from the first sample?'
+- kind: methods_unavailable
+  statement: 'Questions for the authors on the PRC and the cable fit: were ISIs excluded or the PRC corrected
+    before the triangle fit? Here the regression gives an offset of about -0.02 cycles per pulse (Table
+    1: -0.004 and -0.005) and a proximal amplitude half of Table 1''s, though the peak phases match. How
+    were the percentage rate increases of Fig 4B computed? No reading gives 33% and 19% (here 40% to 67%
+    and 30% to 55%). For Table 1, how was rho fitted, given that the proximal phase curve hardly constrains
+    it (rho = 0 and 0.05 fit almost equally well)?'
