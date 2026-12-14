@@ -1,0 +1,572 @@
+schema_version: 3
+id: bezaire-2016-01
+datasets:
+- archive: crcns
+  id: sim-1
+  version: unversioned
+  doi: 10.6080/K05H7D60
+  relation: primary
+paper: doi:10.7554/elife.18566
+date: 2026-12-14
+entry: bezaire-2016
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-5
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/49276873277
+inputs:
+- what: The 4 s control run of Figures 3 to 5, ca1_centerlfp_long_exc_065_01.tgz (file version 1,
+    SHA-256 a6ca075d9269d0b4a056b0db9908936e440b3e5e0c85741d9a1da5382f50d736), from the paper's own
+    OSF project of simulation results, which the Methods (Accessibility) cite. It is one of the
+    paper's datasets, not outside data; sim-1 does not hold this run.
+  source: doi:10.17605/OSF.IO/V4CEH
+- what: Neurogliaform output synaptic weights of connection sets 430 and 431, from the model's
+    parameter files datasets/conndata_430.dat and conndata_431.dat, used for gabaa-weight-300x.
+  source: https://github.com/mbezaire/ca1 at commit f6fdf4fceca5f2ddc92121e83b340c7cb0f4d58a
+outcomes:
+- claim: network-size
+  outcome: reproduced
+  notebook: reproduce_bezaire_2016.ipynb
+  output: claim:network-size
+  measured:
+  - 338740
+  - 311500
+  - 27240
+  - 1470
+  - 2210
+  - 3600
+  - 8810
+  - 3580
+  - 1640
+  - 5530
+  - 400
+  - 454700
+  - 5.14159e+9
+  notes: Every cell count from the control run's celltype.dat equals the paper's, and the gid
+    ranges are the same in every run. The run's synapse total (sumnumout NumConnections) is
+    5.14159e9, within 10% of the 5.19e9 of the text; it equals the sum of Table 1 (5.14e9), not
+    5.19e9.
+  deviations:
+  - The control run is the OSF run ca1_centerlfp_long_exc_065_01, as the descriptor's control run is
+    not deposited; the cell counts are the same in every sim-1 run.
+- claim: table1-synapse-counts
+  outcome: reproduced
+  notebook: reproduce_bezaire_2016.ipynb
+  output: claim:table1-synapse-counts
+  measured:
+  - 3.728e+9
+  - 8.09e+8
+  - 6.14e+7
+  - 5.83e+7
+  - 1.28e+8
+  - 4.36e+7
+  notes: All 99 entries (11 presynaptic by 9 postsynaptic types) equal the connection counts of
+    numcons.dat times the synapses per connection of cell_syns.dat within half the last printed
+    digit. Every type pair has one synapses-per-connection value (1 to 11). The data's total,
+    5.1416e9, equals sumnumout's; CA3 to pyramidal (3.728e9) is the largest entry.
+  deviations:
+  - numcons.dat counts connections, not synapses; the synapses per connection are taken from the
+    run's cell_syns.dat, which lists the synapses of the traced cells only, one constant value per
+    type pair.
+- claim: table2-benchmarks
+  outcome: reproduced
+  notebook: reproduce_bezaire_2016.ipynb
+  output: claim:table2-benchmarks
+  measured:
+  - 2610.27
+  - 2566.75
+  - 2601.21
+  - 2060.87
+  - 2471.64
+  - 2578.32
+  - 2189.55
+  - 1844.22
+  - 1641.91
+  notes: Runs ca1oVgH_bench_01 to 09 (100 ms each) are matched to the rows by machine, processor
+    count and, for the two pairs that share both, ExecutedBy = nsguser for the NSG rows. All nine
+    RunTime values are within 0.01 s of Table 2, the exchange times agree to two decimals, and
+    every load balance (0.99876 to 0.99959) rounds to the table's value.
+- claim: resources-4s
+  outcome: partially_reproduced
+  assumed: true
+  notebook: reproduce_bezaire_2016.ipynb
+  output: claim:resources-4s
+  measured:
+  - 3.09
+  - 3.09
+  - 12.53
+  notes: The 4 s control (ComputeNpoleLFP = 1, 3584 Stampede processors) took 12.53 h (RunTime
+    45107.5 s), within the 13.2 h bound for a run with the LFP analog. Host 0's last memory reading,
+    0.863 GB, times 3584 processes gives 3.09 TB, inside 2.7 to 4.4 TB (measured gives this one
+    estimate for both bounds). The four-hour run without the LFP analog is not in the data set, so
+    that part, the third expected value, could not be tested; the descriptor lists that run
+    (ca1_nlfp_long_exc_065_01_02) at 55377 s (15.4 h) on 3584 processors. The other 4000 ms run in
+    sim-1, ca1_olmVar_gH_30_03 (1680 Comet processors, ComputeLFP = 1), took 17.28 h and gives 2.78
+    TB by the same estimate.
+  deviations:
+  - memory.dat records one process only (host 0); the total over processors is estimated as that
+    process's last reading times the number of processors, assuming equal memory per process (load
+    balance 0.998 or more). This is the assumption the outcome rests on.
+  - The four-hour part is untested; measured holds the memory estimate twice and the run time with
+    the LFP analog.
+- claim: afferent-spikes-per-cycle
+  outcome: reproduced
+  notebook: reproduce_bezaire_2016.ipynb
+  output: claim:afferent-spikes-per-cycle
+  measured:
+  - 37888
+  - 0.651
+  notes: 1,169,203 afferent spikes after 50 ms from 454,700 CA3 and ECIII cells over 3.95 s give
+    0.651 Hz (CA3 0.6505, ECIII 0.6514). At the 7.8125 Hz theta of fig4-pyr-theta-peak this is
+    37,888 spikes per cycle (37,949 at 7.8 Hz).
+- claim: fig4-pyr-theta-peak
+  outcome: partially_reproduced
+  notebook: reproduce_bezaire_2016.ipynb
+  output: claim:fig4-pyr-theta-peak
+  measured:
+  - 7.81
+  - 974.38
+  - 25.39
+  - 454.83
+  - 7.81
+  notes: Measured is the first reading (4 s control, 50 to 2000 ms, local cells within 100 um of
+    the Methods' electrode point, XY). In 12 of 16 claims-file readings (all with the 50 to 2000 ms
+    window, including ctrl_02 and ctrl_03) the three frequencies match Table 7, 7.81, 25.39 and
+    7.81 Hz; with the 50 to 4000 ms window the peak is 8.79 Hz. No reading gives the powers, 846 to
+    974 for theta and 327 to 458 for gamma against 5.0e5 and 2.0e5. With the radius the code uses
+    (the runs' MaxEDist, 500 um, around the control's recorded point 2000;500 um) the 4 s control
+    gives 5.05e5 and 2.01e5 and all five values match; this variant is not a reading of the claims
+    file. A question to a reader asks whether it should be (questions/bezaire-2016.yaml).
+- claim: fig4b-celltype-theta
+  outcome: reproduced
+  notebook: reproduce_bezaire_2016.ipynb
+  output: claim:fig4b-celltype-theta
+  measured: 7.81
+  notes: Reading (a) holds in both 3D readings over 50 to 2000 ms; every type with local cells
+    peaks at 7.81 Hz, and in 3D there are no neurogliaform or SC-A cells within 100 um. In the XY
+    readings neurogliaform peaks at 9.77 or 5.86 Hz and, with the Methods' point, SC-A at 5.86 Hz,
+    so (a) fails there; (b), the normalized sum, peaks at 7.81 Hz in all four 50 to 2000 ms
+    readings; (c), the LFP analog's Welch spectrum, peaks at 8.5 Hz (0.61 Hz grid). Over 50 to 4000
+    ms the types peak at 8.79 Hz. With the code's 500 um radius every type peaks at 7.81 Hz.
+  deviations:
+  - The outcome rests on the 3D distance (open detail 4), under which two types have no local
+    cells; with the XY distance only readings (b) and (c) hold, which the criterion counts as
+    partially reproduced.
+- claim: fig4d-gamma-71hz
+  outcome: not_reproduced
+  notebook: reproduce_bezaire_2016.ipynb
+  output: claim:fig4d-gamma-71hz
+  measured: 25.39
+  notes: No reading reaches 71 +- 7.1 Hz. (a) At most 3 of 8 interneuron types peak in range
+    (axo-axonic 63.5 to 64.5 Hz, CCK+ basket and SC-A 70.3 to 72.3 Hz); the others peak at 25 to
+    39 Hz. (b) The normalized sum and (c) the pooled local SDF peak at 25.39 Hz in every reading
+    (given as measured). (d) The LFP analog's gamma peak is 25.63 Hz. The code's 500 um radius
+    gives the same. The paper does not say which signal gives 71 Hz; this is asked of the authors
+    (findings).
+- claim: fig4a-theta-onset
+  outcome: reproduced
+  notebook: reproduce_bezaire_2016.ipynb
+  output: claim:fig4a-theta-onset
+  notes: The theta-filtered LFP's first trough is at 28.1 ms (before 128 ms), and the next
+    intervals are 100.9, 106.8 and 117.2 ms. In each of the four local-cell readings the pyramidal
+    spikes of every cycle from the first peak in a bin centred 318 to 6 degrees, within 90 degrees
+    of the trough.
+- claim: fig4a-theta-stable
+  outcome: reproduced
+  assumed: true
+  notebook: reproduce_bezaire_2016.ipynb
+  output: claim:fig4a-theta-stable
+  notes: Theta power per window stays within 0.85 to 1.14 (reading a) and 0.66 to 1.24 (reading
+    b) times its median for the LFP analog (CV 0.067 and 0.107), and within 0.85 to 1.24 for the
+    local pyramidal SDF. The theta peak, taken within 5 to 10 Hz as the criterion defines it, lies
+    in 5 to 10 Hz in every window. Under a stricter reading, the window's 2 to 20 Hz maximum in 5 to
+    10 Hz, the claim fails; 3 of 30 (a) and 22 of 70 (b) LFP windows peak between 10 and 11 Hz, and
+    the mean peak rises from 8.59 Hz before 2 s to 8.93 Hz after.
+  deviations:
+  - The criterion's "theta peak lies within 5 to 10 Hz" is vacuous when the peak is taken within 5
+    to 10 Hz; the outcome follows the criterion as written, an assumption, and the stricter reading
+    is shown.
+  - The spectrogram parameters are the criterion's two readings (open detail 5); the LFP's mean is
+    removed before the multitaper estimate, a standard choice.
+- claim: fig4c-gamma-at-trough
+  outcome: reproduced
+  notebook: reproduce_bezaire_2016.ipynb
+  output: claim:fig4c-gamma-at-trough
+  notes: The mean gamma envelope is largest in the bin centred at 6 degrees and smallest at 174
+    degrees (ratio 7.05). Kruskal-Wallis across the 30 bins, one sample per 5 ms (n = 786), H =
+    466.7, p = 1.9e-80.
+- claim: table5-phases
+  outcome: reproduced
+  notebook: reproduce_bezaire_2016.ipynb
+  output: claim:table5-phases
+  measured:
+  - 172.9
+  - 348.0
+  - 204.8
+  - 128.3
+  - 192.3
+  - 344.4
+  - 347.6
+  - 3.9
+  - 203.0
+  notes: Measured is the first reading (local cells within 100 um of the Methods' point, XY), where
+    all nine phases are within 36 degrees (largest difference 16.0). With the run's point all nine
+    are within 21.3 degrees; the 3D readings have no neurogliaform or SC-A cells and match the
+    other seven. With all cells (165.3, 340.4, 202.4, 142.0, 179.5, 335.9, 340.0, 356.8, 197.2) and
+    with the code's 500 um radius, every phase is within 3.2 degrees of Table 5.
+- claim: table5-modulation
+  outcome: partially_reproduced
+  notebook: reproduce_bezaire_2016.ipynb
+  output: claim:table5-modulation
+  measured:
+  - 0.062
+  - 0.736
+  - 0.096
+  - 0.326
+  - 0.066
+  - 0.745
+  - 0.729
+  - 0.445
+  - 0.031
+  notes: With all cells (open detail 2, reading b; given as measured) eight of nine levels match
+    and every Rayleigh p is below 0.05 (largest 1.0e-29); axo-axonic is 0.062 against 0.07 +-
+    0.007. With local cells at 100 um at most seven match (run's point, XY), and SC-A is not
+    significant in either XY reading (p 0.50 and 0.52), nor neurogliaform with the run's point (p
+    0.70); with the Methods' point bistratified, O-LM and pyramidal levels are 0.94 to 0.99. The
+    code's 500 um radius matches all nine levels and gives Rayleigh p close to Table 5's
+    (axo-axonic 4.7e-125, neurogliaform 2.0e-31, SC-A 1.9e-07 against 4.58e-130, 1.46e-32 and
+    1.13e-07).
+- claim: table5-firing-rates
+  outcome: not_reproduced
+  notebook: reproduce_bezaire_2016.ipynb
+  output: claim:table5-firing-rates
+  measured:
+  - 55.13
+  - 17.41
+  - 54.36
+  - 0.89
+  - 5.21
+  - 6.02
+  - 8.87
+  - 17.97
+  - 43.29
+  notes: Under each of the four readings 2 of 9 rates match (CCK+ basket 54.36 Hz, bistratified
+    17.41 Hz against 18.0). Each Table 5 value is within 0.05 Hz of the data's rate of another
+    type; the axo-axonic row's 8.9 Hz is the pyramidal rate (8.87), bistratified 18.0 is PV+ basket
+    (17.97), ivy 43.3 is SC-A (43.29), neurogliaform 55.1 is axo-axonic (55.13), O-LM 17.4 is
+    bistratified (17.41), pyramidal 6.0 is O-LM (6.02), PV+ basket 0.9 is ivy (0.89) and SC-A 5.2 is
+    neurogliaform (5.21). Only CCK+ basket matches itself. The data's phases match Table 5 by type,
+    so the type labels of the files agree with the paper's phase column; the rate column appears
+    permuted in the paper (findings). Pyramidal cells fire at 8.87 Hz, above the in vivo rates the
+    Results refer to.
+- claim: fig5a-two-phase-groups
+  outcome: reproduced
+  notebook: reproduce_bezaire_2016.ipynb
+  output: claim:fig5a-two-phase-groups
+  notes: With the Methods' point in XY, with all cells, and with the code's 500 um radius, the
+    PV+ basket, bistratified and O-LM histograms peak in or within 30 degrees of the trough bins
+    and ivy, neurogliaform, CCK+ basket and axo-axonic cells have their minimum there. With the
+    run's point at 100 um neurogliaform (0.022 modulation) has its minimum at 174 degrees, and the
+    3D readings have no neurogliaform cells.
+- claim: fig5c-phase-modulation
+  outcome: reproduced
+  notebook: reproduce_bezaire_2016.ipynb
+  output: claim:fig5c-phase-modulation
+  notes: In every reading the types within 90 degrees of the trough (bistratified, O-LM, pyramidal,
+    PV+ basket; 0.445 or more) are more modulated than every other type (0.330 or less). Spearman
+    rho of distance from the trough against modulation is -0.78 (p 0.0125) with all cells and -0.68
+    to -0.80 (p 0.0096 to 0.094) over the readings; without pyramidal cells -0.77 to -0.86.
+- claim: fig5d-similar-to-anesthetized
+  outcome: reproduced
+  notebook: reproduce_bezaire_2016.ipynb
+  output: claim:fig5d-similar-to-anesthetized
+  notes: In every reading ivy (97.3 to 111.2 degrees) and PV+ basket (85.2 to 92.9 degrees) differ
+    most from the anesthetized phases of Table 6; the other five differ by 3.7 to 44.3 degrees. The
+    fraction 0.71 is not tested on its own, as the paper gives no threshold for similar; the
+    criterion tests the two largest differences.
+- claim: discussion-axo-pv-state
+  outcome: reproduced
+  notebook: reproduce_bezaire_2016.ipynb
+  output: claim:discussion-axo-pv-state
+  measured:
+  - 172.9
+  - 3.9
+  notes: Measured is the first reading (Methods' point, XY). In every reading the axo-axonic phase
+    (164.5 to 172.9 degrees) is nearer 185 (12.1 to 20.5 degrees away) than 251 (78.1 to 86.5), and
+    the PV+ basket phase (356.2 to 3.9 degrees) nearer 289 to 310 (46.2 to 53.9) than 234 to 271
+    (85.2 to 92.9); both are within 36 degrees of 163 and 357.
+- claim: scaled-inhibition-sparse-firing
+  outcome: blocked
+  blocked_by: data_missing
+  notes: No run with inhibition onto pyramidal cells scaled up to the electron-microscopy counts is
+    in sim-1 (live, old or tmp) or on the paper's OSF project, and the descriptor's Table 1 lists
+    none; the paper shows no data for it ("data not shown").
+- claim: fig6a-excitation-levels
+  outcome: partially_reproduced
+  notebook: reproduce_bezaire_2016.ipynb
+  output: claim:fig6a-excitation-levels
+  measured:
+  - 66.69
+  - 3.91
+  - 506.39
+  - 35.16
+  - 1332.0
+  - 9.77
+  - 1149.06
+  - 944.9
+  - 11.72
+  - 395.05
+  - 11.72
+  - 0
+  notes: Under all 16 claims-file readings (four local-cell readings by four controls) the pattern
+    holds; no pyramidal spikes at 0.2 Hz, overall peaks outside 5 to 10 Hz at 0.4 and 0.5 Hz, theta
+    kept at the control, 0.8 and 1.0 Hz, overall peaks of 11.72 Hz at 1.2 and 1.4 Hz, and theta power
+    falling from 0.8 to 1.4 Hz. Four (Methods' point) or five (run's point) of the 12 values match;
+    the powers are about 500 times below Table 7 and the 0.4 Hz overall peak is 3.9 or 25.4 Hz
+    against 13.7. All 12 values match under the code's 500 um radius.
+- claim: fig6b-muting-cell-types
+  outcome: partially_reproduced
+  notebook: reproduce_bezaire_2016.ipynb
+  output: claim:fig6b-muting-cell-types
+  measured:
+  - 0.01
+  - 341.475
+  - 840.35
+  - 888.317
+  - 18.657
+  - 938.819
+  - 8.84
+  - 93.115
+  - 3.968
+  notes: Measured is the Methods' point, where the pattern fails (PV+ basket muting leaves 35 to
+    38% of control theta power). With the run's point it holds against every control; pyramidal,
+    PV+ basket, axo-axonic, bistratified, CCK+ basket and neurogliaform muting leave 0 to 3.9% of
+    control theta power, and SC-A, O-LM and ivy muting 97.7 to 104.8%. No theta power is within
+    tolerance at 100 um; under the code's 500 um radius all nine match.
+- claim: fig6-supp1b-muting-frequency
+  outcome: reproduced
+  notebook: reproduce_bezaire_2016.ipynb
+  output: claim:fig6-supp1b-muting-frequency
+  measured:
+  - 13.67
+  - 3.91
+  - 15.62
+  - 70.31
+  - 29.3
+  - 27.34
+  - 7.81
+  - 7.81
+  - 7.81
+  notes: Measured is the first reading (Methods' point, XY), where the pattern holds and 8 of 9
+    values match (SC-A 7.81 against 9.8 +- 0.98 Hz is the one miss). With the run's point the pattern holds and all nine overall peaks match Table 7.
+- claim: fig6c-pyr-pyr-connections
+  outcome: not_reproduced
+  notebook: reproduce_bezaire_2016.ipynb
+  output: claim:fig6c-pyr-pyr-connections
+  measured:
+  - 236.9
+  - 13.67
+  - 9.77
+  - 554.9
+  - 31.25
+  notes: The run with the pyramidal-to-pyramidal connections removed ("None") is not in the data
+    set, so the last two expected values and that part of the pattern are untested; measured holds
+    the five testable values (Methods' point). Doubling lowers theta power to 20 to 26% of control,
+    raises the theta peak to 9.77 Hz from 7.81 and gives an overall peak of 13.67 Hz; halving keeps
+    25.3 to 61% of control theta power, above the 25% bound, in every claims-file reading, so the
+    pattern fails. Three of five testable values match. Under the code's 500 um radius halving keeps
+    15.4 to 16.1% and all five testable values match. The control has 197.0
+    pyramidal-to-pyramidal connections per pyramidal cell, the doubled run 394.0 and the halved run
+    100.0. The halved run's spikes end at 1900 ms (findings), so its last 100 ms are empty in the 50
+    to 2000 ms SDF, as they would have been for the paper's analysis.
+- claim: fig6d-pv-vs-som-disinhibition
+  outcome: partially_reproduced
+  notebook: reproduce_bezaire_2016.ipynb
+  output: claim:fig6d-pv-vs-som-disinhibition
+  measured:
+  - 61.4
+  - 13.67
+  - 849.7
+  - 7.81
+  notes: In every reading the PV+ run's theta power is 6.8 to 7.2% of the SOM+ run's and the
+    overall peaks are 13.67 and 7.81 Hz, as Table 7 gives; the two powers match only under the
+    code's 500 um radius (3.22e4 and 4.71e5). The SOM+ run's overall peak is in theta, as Table 7
+    says and the Figure 6 supplement 1D legend does not.
+  deviations:
+  - Both runs record 4000 ms in their receipts and end at 2900 ms; neither lasted 1600 ms. Each is
+    analysed over 50 to 2000 ms, as the criterion says for runs of 2000 ms or more.
+- claim: fig6e-single-ephys-profile
+  outcome: partially_reproduced
+  notebook: reproduce_bezaire_2016.ipynb
+  output: claim:fig6e-single-ephys-profile
+  measured:
+  - 0
+  - 0
+  - 27.9
+  - 64.45
+  - 73.1
+  - 41.02
+  notes: In every reading the O-LM and PV+ basket profiles leave no pyramidal spikes, and the CCK+
+    basket (62.5 or 64.45 Hz) and neurogliaform (37.1 to 41.0 Hz) networks peak in gamma, so the
+    pattern holds. Four of six values match at 100 um; the CCK+ basket and neurogliaform theta
+    powers match only under the code's 500 um radius (5.7e3 and 2.6e4).
+- claim: fig6f-converge-to-pv
+  outcome: partially_reproduced
+  notebook: reproduce_bezaire_2016.ipynb
+  output: claim:fig6f-converge-to-pv
+  measured:
+  - 0
+  - 7.45
+  - 21.48
+  - 46.89
+  - 15.62
+  - 0
+  notes: In every reading the electrophysiology step (PV_01) and the full conversion (PV_04) leave
+    no pyramidal spikes, and the input-weight (PV_02) and input-number (PV_03) steps peak at 21.48
+    and 15.62 Hz, as Table 7 gives; the pattern holds. Their theta powers match only under the
+    code's 500 um radius (6.8e2 and 6.1e3). PV_02 keeps PV_01's connection counts and changes the
+    synapse set (SynData 136), and PV_03 changes the counts onto interneurons, which places them
+    as the +input wgt and +input number steps.
+- claim: fig6f-variable-rmp
+  outcome: reproduced
+  notebook: reproduce_bezaire_2016.ipynb
+  output: claim:fig6f-variable-rmp
+  measured: 0
+  notes: The SD 8 mV run (ca1oVgH_PV_04_rmp8, receipt RandomVrest = 8) has no pyramidal spikes after
+    50 ms in any reading or over all cells, so its theta power is 0. The SD 5 mV and 2 mV runs are
+    not in the data set.
+- claim: fig6g-all-pv-excitation
+  outcome: partially_reproduced
+  notebook: reproduce_bezaire_2016.ipynb
+  output: claim:fig6g-all-pv-excitation
+  measured:
+  - 1.64
+  - 3.91
+  - 0
+  notes: At 0.01, 0.05, 0.1, 0.2, 0.65, 0.8 and 1.2 Hz no pyramidal cell spikes after 50 ms, and at
+    0.4 Hz the overall peak is 3.91 Hz, so no level has its overall peak in 5 to 10 Hz. Eight of
+    nine values match at 100 um; the 0.4 Hz theta power (1.64 or less against 230) matches only
+    under the code's 500 um radius.
+- claim: fig6h-gabab-theta
+  outcome: reproduced
+  notebook: reproduce_bezaire_2016.ipynb
+  output: claim:fig6h-gabab-theta
+  notes: In every claims-file reading and control choice the GABA-A only runs have 23 to 24% of
+    control theta power and the GABA-A strong runs 142 to 152%. The one-way ANOVA over the three
+    conditions (reading a) gives p = 9e-06 to 1.1e-05 with the 4 s control as the third control and
+    5.8e-05 to 7.1e-05 with ctrl_02 and ctrl_03 only; control against GABA-A only (reading b), p =
+    5.7e-05 to 0.0017. The paper reports p = 1.8e-05.
+  deviations:
+  - The first Figure 6H control is not in the data set; the 4 s control serves as the third control
+    under open detail 3 (a), and the two deposited controls alone are shown as well.
+- claim: fig6-supp1h-gabab-frequency
+  outcome: reproduced
+  notebook: reproduce_bezaire_2016.ipynb
+  output: claim:fig6-supp1h-gabab-frequency
+  notes: In every reading all three GABA-A only runs peak at 9.77 Hz in theta against 7.81 Hz in
+    every control, a difference of exactly one frequency bin (1.95 Hz), the criterion's minimum; the
+    overall peak moves from 7.81 to 11.72 Hz.
+- claim: gabaa-weight-300x
+  outcome: reproduced
+  notebook: reproduce_bezaire_2016.ipynb
+  output: claim:gabaa-weight-300x
+  measured: 270.0
+  notes: The GABA-A strong runs use connection set 431, the controls and GABA-A only runs set 430
+    (receipts). In the model's parameter files the nine neurogliaform output weights of set 431 are
+    270.0 to 270.8 times those of set 430, and no other row differs.
+  deviations:
+  - The weights come from the model repository at the commit the claims file names, not from
+    ModelDB 187604, the version the paper names; the data set holds the set numbers, not the
+    weights.
+findings:
+- kind: data_missing
+  severity: major
+  notebook: reproduce_bezaire_2016.ipynb
+  output: finding-control-run-missing
+  statement: The 4 s control run of Figures 3 to 5 and Tables 5 and 7, which the data descriptor's
+    Table 1 lists as ca1_nlfp_long_exc_065_01_02, is not in sim-1 (live, old or tmp). The paper's OSF
+    project (v4ceh) holds a 4000 ms control run under another name, ca1_centerlfp_long_exc_065_01,
+    with a different RunTime (45107.5 s against the descriptor's 55377 s); without it none of the
+    paper's control-network results can be computed from sim-1.
+- kind: data_missing
+  severity: major
+  notebook: reproduce_bezaire_2016.ipynb
+  output: finding-control-run-missing
+  statement: Runs the paper reports are not deposited in sim-1 or on OSF; the run with the
+    pyramidal-to-pyramidal connections removed (Figure 6C, "None"), the first control of Figure 6H
+    (only numbers 2 and 3 are listed and present), the runs with scaled-up inhibition (Results) and the
+    all-PV+ runs with resting-potential SD 5 and 2 mV (Results). The descriptor says it holds all
+    simulations of the paper.
+- kind: metadata_error
+  severity: major
+  notebook: reproduce_bezaire_2016.ipynb
+  output: finding-run-durations
+  statement: Three runs end before the duration their receipts record. ca1_50alldis_PV and
+    ca1_50alldis_SOM record SimDuration 4000 ms, and the descriptor's Table 1 lists 1600 ms for
+    both, but their spikes and LFP end at 2900 ms; ca1_centerctrl_halfPC records 2000 ms and its
+    spikes end at 1900 ms. A rate or spectrum computed over the recorded duration is wrong for these
+    runs.
+- kind: metadata_error
+  severity: minor
+  notebook: reproduce_bezaire_2016.ipynb
+  output: finding-receipt-fields
+  statement: The receipts of ca1_centerctrl_2xPC and ca1_centerctrl_halfPC hold a shell error
+    message ("sh, $HOME/.bashrc, No such file or director") as their UID, and the 2xPC receipt names
+    the run ca1_centerctrl_2xPC_00. These two runs also have no lfp.dat.
+- kind: metadata_insufficient
+  severity: minor
+  notebook: reproduce_bezaire_2016.ipynb
+  output: finding-memory-one-process
+  statement: memory.dat records the memory of one process (host 0) only, so the total memory of a
+    run, which the paper reports, cannot be computed from the files; in the Comet runs of Figure 6D
+    every reading is 0.
+- kind: metadata_error
+  severity: minor
+  notebook: reproduce_bezaire_2016.ipynb
+  output: finding-convergence-order
+  statement: The data descriptor says the convergence series changed the incoming synaptic
+    convergence before the incoming weights and kinetics; the connection counts show the opposite
+    (ca1oVgH_PV_02 keeps PV_01's counts and changes the synapse set, PV_03 changes the counts), as
+    the paper's Table 7 and Figure 6F order them. The two runs carry the same description in the
+    descriptor's Table 1.
+- kind: other
+  about: data
+  severity: minor
+  statement: The bucket holds copies outside live/ that differ from the published files;
+    sim-1/old/ca1oVgH_OLM_01.tgz and old/ca1oVgH_bench_09.tar.gz have other sizes and MD5s than
+    their live/ copies, and sim-1/tmp/ holds a copy of bench_09 and 778 of its extracted files.
+    Nothing says which copy is current.
+- kind: code_mismatch
+  statement: The paper's Figure 5 and Figure 6 legends say the results use the cells within 100 um
+    of the reference electrode, and the Methods place the electrode at longitudinal 200 um,
+    transverse 500 um. Every absolute power of Table 7 and Figure 6, and the Rayleigh p-values of
+    Table 5, are reproduced only with the cells within 500 um of (2000, 500) um, the radius the
+    runs record as MaxEDist, which SimTracker's NearElectrode.m uses, and the electrode point the 4 s
+    control records. Within 100 um the powers are about 500 times smaller. Which radius and point
+    did the paper's figures use?
+- kind: other
+  about: paper
+  statement: Table 5's firing-rate column is permuted across cell types. Each of its nine values is
+    within 0.05 Hz of the control run's rate of another type (for example the PV+ basket row's 0.9
+    Hz is the ivy cells' 0.89 Hz and the axo-axonic row's 8.9 Hz the pyramidal cells' 8.87 Hz), while
+    the phase and modulation columns match the data by type.
+- kind: paper_inconsistency
+  statement: The Results give 5.19 billion synaptic connections; Table 1 sums to 5.14e9, and the runs
+    record 5.14159e9.
+- kind: methods_unavailable
+  statement: Figure 4D gives a dominant gamma frequency of 71 Hz, but the pyramidal SDF peaks at
+    25.4 Hz (Table 7), the LFP analog at 25.6 Hz, and the summed and pooled cell-type spectra at 25.4
+    Hz; only the axo-axonic, CCK+ basket and SC-A spectra peak near 64 to 72 Hz. Which signal, cells
+    and window give 71 Hz?
+- kind: methods_unavailable
+  statement: The spectrogram of Figure 4A (Goutagny et al. 2009 script around Chronux mtspecgramc)
+    has no stated window, step, time-bandwidth or taper count, and the paper does not say how
+    stability was judged. Here theta power is steady (within 0.66 to 1.24 of its median) but the
+    dominant low-frequency peak of some windows lies at 10 to 11 Hz; which parameters and which test
+    were used?
