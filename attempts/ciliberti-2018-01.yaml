@@ -1,0 +1,727 @@
+schema_version: 3
+id: ciliberti-2018-01
+datasets:
+- archive: crcns
+  id: hc-19
+  version: unversioned
+  doi: 10.6080/K0PN93T4
+  relation: primary
+paper: doi:10.7554/elife.36275
+date: 2026-12-14
+entry: ciliberti-2018
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-5
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/49344502844
+outcomes:
+- claim: fig1c-compression-run-decoding
+  outcome: blocked
+  blocked_by: other
+  notes: >-
+    Not attempted within the run's five hours. The test needs the compressed kernel density
+    estimator of the paper (compression thresholds 1 to 2.5), which neither the data set nor a
+    package installable here provides; a reimplementation was not started. The uncompressed decoder
+    of the decoding notebook gives the reference level (median in-arm error 6.2 to 7.3 cm in RUN1,
+    figs1-3-run1-decoding), against which compressed models would be compared.
+- claim: fig1d-compression-map-changes
+  outcome: blocked
+  blocked_by: other
+  notes: >-
+    Not attempted within the run's five hours, for the same reason as fig1c-compression-run-decoding
+    (no compressed kernel density estimator here). The stored burst posteriors are those of a single
+    compression level, so the changes of MAP arm between levels cannot be read from the files.
+- claim: fig1e-added-latency
+  outcome: reproduced
+  notebook: reproduce_ciliberti_2018.ipynb
+  output: claim:fig1e-added-latency
+  measured:
+  - 1.125
+  - 2.156
+  notes: >-
+    Over the 511 live detections of session 1 in REST and RUN2, the TTL time in Events.nev minus
+    the time stamp of the first sample after the triggering bin (the Falcon hardware time of that
+    bin plus 10 ms) has a median of 1.125 ms and a 95th percentile of 2.156 ms; 0.955 of detections
+    are within 2.2 ms (range 0.44 to 6.28 ms). The legend's variant (up to the posterior) cannot be
+    computed: the Falcon logs hold no per-detection time on the Neuralynx clock. No random draws.
+  deviations:
+  - >-
+    Session 1 only. Events.nev of sessions 2 and 3 is only inside the raw archives (13.4 and 15.3
+    GB, members in no fixed order, about 20 min each to stream); the preprocessed archive holds it
+    for session 1 only.
+  - >-
+    The Falcon hardware time of a 10 ms bin is taken as that of its first sample, so the first
+    sample after the N bins is that time plus 10 ms. This is assumed from the data (TTLs follow the
+    Falcon time by 10.4 to 16.3 ms); the Methods (Implementation of online replay detection, last
+    paragraph) say only that Falcon logged the time stamp of the first sample after the N bins.
+  assumed: true
+- claim: figs1-2-stress-test-scaling
+  outcome: blocked
+  blocked_by: data_missing
+  notes: >-
+    The stress-test recordings (artificial square-wave spikes from test boards, Methods, Stress
+    tests of closed-loop system) are not in hc-19. The bucket's file list (checksums.md5,
+    filelist.txt) holds three sessions, each with a raw Neuralynx archive, a video archive and
+    falcon_files.tar.gz, plus PreprocessedDatasets.tar.gz; the Falcon archives hold the prerun,
+    sleep and postrun runs of the rat's sessions and no test-board run. The paper names no other
+    archive for them.
+- claim: figs1-3-run1-decoding
+  outcome: reproduced
+  notebook: decoding_ciliberti_2018.ipynb
+  output: claim:figs1-3-run1-decoding
+  measured: 7.31
+  notes: >-
+    Cross-validated (2-fold) median errors in RUN1 are below 10 cm in all three sessions under
+    both errors and both splits; in-arm error 7.31, 6.68, 6.75 cm with halves in time and 6.60,
+    6.54, 6.20 cm with alternating run periods; over all bins (distance through the centre) 6.32 to
+    7.69 cm. The measured value is the largest session median, in-arm, halves in time. The model of
+    all RUN1 run data decodes RUN2 run periods with median in-arm errors 6.83, 7.41, 6.43 cm (all
+    bins 7.44, 7.92, 6.53), with 0.91 to 0.96 of bins on the correct arm (RUN1 0.87 to 0.94). No
+    random draws.
+  deviations:
+  - >-
+    The decoder uses every training spike as a kernel (no compression), with the paper's kernels
+    (8 cm, 30 uV) and 2.15 cm grid (Methods, Decoding); the paper compressed the model. This is the
+    uncompressed limit of the paper's estimator.
+  - >-
+    Run periods are periods with speed above 8.5 cm/s and a tracked linear position; true position
+    is interpolated at the centre of each 200 ms bin; bins are cut within run periods. These details
+    are not in the paper and cannot change the outcome given the margin to 10 cm.
+- claim: figs1-4-few-laps
+  outcome: not_reproduced
+  notebook: decoding_ciliberti_2018.ipynb
+  output: claim:figs1-4-few-laps
+  notes: >-
+    Models built from the first 0.5, 1 and 1.5 min of RUN1 run data (at most 5 laps per arm)
+    decode RUN2 run periods with median in-arm errors of 12.08 cm or more in every session (best
+    12.08, 15.05 and 12.59 cm in sessions 1 to 3). The error falls below 10 cm with 1.5 to 3 min of
+    run data (session 1 8.82 cm at 11 laps per arm at most; session 2 8.60 cm at 18; session 3 8.58
+    cm at 9), and decreases steadily with more data, which fits "a few traversals" read more loosely
+    than the criterion's 5 laps. No random draws.
+  deviations:
+  - >-
+    Laps are counted as runs from within 10 cm of one end of an arm to within 10 cm of the other,
+    in the run periods of the training data; the paper does not define a traversal. Uncompressed
+    decoder, as in figs1-3-run1-decoding.
+- claim: reference-burst-counts
+  outcome: reproduced
+  notebook: reproduce_ciliberti_2018.ipynb
+  output: claim:reference-burst-counts
+  measured:
+  - 3463
+  - 1319
+  - 2144
+  notes: >-
+    Recomputed from all spikes by the Methods, the bursts number 3463 (REST 1319, RUN2 2144) with a
+    detrending span of 750 bins of 1 ms (given as measured) and 3285 (1255, 2030) with 7.5 s; all
+    within tolerance under both readings. The deposited candidate_events.p files hold the paper's
+    3506 (1321, 2185) exactly. The 20 ms minimum duration in the deposited
+    candidate_detection_params.yaml removes no burst. No random draws.
+  deviations:
+  - >-
+    The Gaussian smoothing of 15 ms is taken as the kernel's standard deviation (the deposited
+    parameter smooth_mua_bw 0.015), the z-score is over the whole epoch, and the exponentially
+    weighted moving average is a first-order recursive filter with alpha 2/(span+1), forward and
+    backward averaged; the Methods (Offline detection of reference replay events) name the filter
+    and span only.
+- claim: reference-burst-durations
+  outcome: reproduced
+  notebook: reproduce_ciliberti_2018.ipynb
+  output: claim:reference-burst-durations
+  measured:
+  - 84.0
+  - 90.0
+  - 80.0
+  - 67.0
+  - 121.0
+  - 71.0
+  - 127.0
+  - 64.0
+  - 118.0
+  notes: >-
+    With the 750-sample span all nine quartiles of the recomputed durations are within tolerance
+    (median 84.0 ms, IQR 67.0 to 121.0; REST 90.0, 71.0 to 127.0; RUN2 80.0, 64.0 to 118.0). With a
+    7.5 s span only 2 of 9 are (median 93.0 ms). The stored bursts give the paper's nine values
+    exactly.
+- claim: table1-bursts-per-epoch
+  outcome: reproduced
+  notebook: reproduce_ciliberti_2018.ipynb
+  output: claim:table1-bursts-per-epoch
+  measured:
+  - 294
+  - 0.394
+  - 109.0
+  - 664
+  - 0.562
+  - 95.6
+  - 537
+  - 0.427
+  - 102.1
+  - 777
+  - 0.616
+  - 95.3
+  - 488
+  - 0.379
+  - 103.5
+  - 703
+  - 0.582
+  - 97.3
+  notes: >-
+    With the bursts recomputed under the 750-sample span, 18 of 18 values are within tolerance, and
+    the RUN2 rate exceeds the REST rate in every session (0.562 against 0.394, 0.616 against 0.427,
+    0.582 against 0.379 Hz). The stored bursts give 18 of 18 as well.
+  deviations:
+  - >-
+    The epoch duration is from the HDF5 general/start_time and stop_time of the preprocessed
+    files; the epochs field of info.yaml, which the criterion names, is only inside the raw archives
+    (13 to 16 GB) and was not read. Both readings of the criterion (epoch length, recorded time)
+    are this one quantity in the preprocessed files.
+- claim: run2-bursts-at-reward
+  outcome: reproduced
+  notebook: reproduce_ciliberti_2018.ipynb
+  output: claim:run2-bursts-at-reward
+  measured: 0.676
+  notes: >-
+    Of the 1210 stored RUN2 bursts whose start has a tracked linear position, 0.676 start beyond
+    90 cm along an arm with speed below 5 cm/s (reading a) and 0.674 in the last 20 cm of an arm
+    (reading b); per session 0.637, 0.641, 0.762 under (a). The linear position is missing at the
+    start of 975 of the 2185 RUN2 bursts; counting those as not at the reward platform gives 0.374,
+    below one half, so the outcome rests on the bursts with a known position. The recomputed bursts
+    give the same fractions (0.637, 0.653, 0.766).
+  deviations:
+  - >-
+    Bursts whose start has no linear position are left out. The arm ranges on the linear axis are
+    the three ranges of tracked position in RUN1 and RUN2 (each about 105 to 115 cm, ArmLength_cm
+    110 in preprocessing_info.yaml).
+- claim: online-hits-in-bursts
+  outcome: reproduced
+  notebook: reproduce_ciliberti_2018.ipynb
+  output: claim:online-hits-in-bursts
+  measured:
+  - 2123
+  - 0.874
+  - 755
+  - 0.921
+  - 1368
+  - 0.848
+  notes: >-
+    The live hits number 2123 (REST 755, RUN2 1368), the paper's counts; 1855 are inside the
+    stored reference bursts (0.874; REST 695 of 755, 0.921; RUN2 1160 of 1368, 0.848), and the REST
+    fraction is above the RUN2 fraction. Timing every session by the Falcon records gives the same
+    counts.
+  deviations:
+  - >-
+    Session 1 hits are the "detection" TTLs of Events.nev. Sessions 2 and 3 have no Events.nev
+    outside the raw archives; their hits are the detections that drove an output pulse in the
+    Falcon files (serial numbers in sink.stim_replay_arm*.bin, times from the sink_replay events),
+    timed at the end of the triggering 10 ms bin, about 1 ms before the TTL. In session 1 the two
+    sources match one for one (119 and 392).
+- claim: fig2a-detections-after-onset
+  outcome: reproduced
+  notebook: reproduce_ciliberti_2018.ipynb
+  output: claim:fig2a-detections-after-onset
+  notes: >-
+    The peak count in 1 ms bins between 20 and 200 ms after onset is 53; the mean count per ms is
+    0.00 in the 20 ms before onset, 0.00 in the first 20 ms after onset and 0.15 in the 20 ms after
+    offset, below a quarter of the peak (13.25), and below a tenth.
+- claim: table2-out-of-burst-rate
+  outcome: reproduced
+  notebook: reproduce_ciliberti_2018.ipynb
+  output: claim:table2-out-of-burst-rate
+  measured:
+  - 0.241
+  - 1.827
+  - 0.334
+  - 1.046
+  - 2.327
+  - 7.457
+  notes: >-
+    Hits outside all stored reference bursts number 3, 36, 7, 22, 50 and 150; per minute of epoch
+    all six are within tolerance. Session 3 has the highest rate in REST and RUN2, and each RUN2
+    rate exceeds the REST rate of its session.
+- claim: run2-false-positives-moving
+  outcome: reproduced
+  notebook: reproduce_ciliberti_2018.ipynb
+  output: claim:run2-false-positives-moving
+  measured:
+  - 0.812
+  - 0.737
+  notes: >-
+    Under reading (a), RUN2: 169 of the 208 non-burst false positives (0.812) occurred at speed
+    above 5 cm/s and 855 of 1160 in-burst detections (0.737) below 5 cm/s, both within tolerance.
+    Reading (b), REST and RUN2 pooled, cannot be computed: the preprocessed REST epochs hold one
+    video sample with no position or speed.
+- claim: fig2bd-detected-bursts-higher-scores
+  outcome: partially_reproduced
+  notebook: reproduce_ciliberti_2018.ipynb
+  output: claim:fig2bd-detected-bursts-higher-scores
+  notes: >-
+    Of 3506 bursts, 1632 were detected. Detected bursts have higher medians than ignored ones on
+    all five measures (bias max 0.513 against 0.284, bias max score 3.31 against 1.50, line fit
+    0.419 against 0.298, |r| 0.451 against 0.271, sequence score 0.682 against 0.052; one-sided
+    Mann-Whitney p 1e-40 to 1e-137). Against 1000 random detection sets at the live rate, the
+    detected CDF at its median (0.5) is below the lower edge of the 5-95% band for bias max (edge
+    0.526) and line fit (0.542) only, not for bias max score (0.474), |r| (0.460) or sequence score
+    (0.432), and below no edge of the 99% band. The edges move by at most 0.009 over the five seeds
+    (claim seed and +1000 to +4000), which changes no comparison.
+  deviations:
+  - >-
+    |r| is the posterior-weighted Pearson correlation between time and position on the bias max
+    arm, the value the Methods' 2000 sampled trajectories estimate; the sequence score shuffles
+    shift whole arms after aligning them at the central end and cutting to the shortest arm. Both
+    are assumptions on details the Methods (Correlation coefficient, Sequence score) do not fix.
+  - >-
+    Random detections are uniform in each epoch, as many as its live hits; the comparison with
+    the random band is the one the criterion states.
+  assumed: true
+- claim: replay-fraction
+  outcome: partially_reproduced
+  notebook: reproduce_ciliberti_2018.ipynb
+  output: claim:replay-fraction
+  measured:
+  - 1338
+  - 0.382
+  - 0.216
+  - 0.482
+  - 0.135
+  notes: >-
+    Under every reading 1338 bursts have replay (0.382; REST 0.216, RUN2 0.482). The count, the
+    overall and the RUN2 fractions are within tolerance; the REST fraction (0.216 against
+    0.185 +- 0.0185) and the joint fraction (0.135 when the full burst's bias max must be lower than
+    both halves', 0.194 when lower than the replay half's; expected 0.258 +- 0.0258) are not. The
+    line fit score never decides the label, so its two readings give identical labels. Over the
+    five seeds the count is 1333 to 1344, REST 0.214 to 0.218, joint 0.133 to 0.137 (same outcome).
+    The paper's labels cannot be compared burst by burst, as the data set holds no labels.
+  deviations:
+  - >-
+    The grid bins of each arm in the stored posteriors are not documented; they are taken as the
+    three blocks between the two runs of near-zero posterior mass (the gaps between arms on the
+    linearised grid).
+  - >-
+    Two details the Methods leave open were each run both ways. Whether the line fit uses the
+    arm's posterior as it is or renormalised per time bin (no label changes). Whether a long burst
+    is split when the full burst's bias max (score, as the code compares) is lower than that of both
+    halves, the main reading as the Methods say "the partial events", or than that of the half with
+    replay; this changes the joint count (0.135 and 0.194), neither within tolerance.
+  - >-
+    The line fit searches every straight line between two grid points at the first and last time
+    bin (a discrete Radon transform), with a band of 7 grid bins (15 cm) either side.
+- claim: table1-replay-per-epoch
+  outcome: not_reproduced
+  notebook: reproduce_ciliberti_2018.ipynb
+  output: claim:table1-replay-per-epoch
+  measured:
+  - 50
+  - 13
+  - 353
+  - 49
+  - 97
+  - 36
+  - 345
+  - 32
+  - 138
+  - 29
+  - 355
+  - 22
+  notes: >-
+    5 of 12 values are within tolerance under the main reading (both halves) and 6 of 12 under the
+    other split reading, below the 9 for a partial outcome. Replay counts are within tolerance in
+    RUN2 of all sessions and REST of session 3; REST of sessions 1 and 2 has more (50 against 42, 97
+    against 68). Joint counts in RUN2 are lower (main reading 49, 32, 22 against 85, 77, 62). Over
+    the five seeds 4 or 5 of 12 values are within tolerance (main reading).
+- claim: fig4b-sensitivity-specificity
+  outcome: reproduced
+  notebook: reproduce_ciliberti_2018.ipynb
+  output: claim:fig4b-sensitivity-specificity
+  measured:
+  - 0.707
+  - 0.701
+  notes: >-
+    Under the main reading the median sensitivity over the six epochs is 0.707 (range 0.59 to
+    0.93) and the median specificity 0.701 (0.45 to 0.80); both medians within tolerance and every
+    epoch inside the widened ranges. Under the other split reading the median sensitivity is 0.693,
+    just below 0.702, so the outcome depends on that reading. With the labels of the five seeds the
+    median sensitivity is 0.707 to 0.725 and specificity 0.701 to 0.707, all within tolerance.
+  deviations:
+  - >-
+    The outcome rests on the split rule of the main reading (the full burst's bias max lower than
+    that of both halves), assumed as the one the Methods' wording ("lower than that of the partial
+    events") supports best.
+  - >-
+    Detection times of sessions 2 and 3 from the Falcon records (see online-hits-in-bursts); with
+    Falcon times in all sessions the medians are 0.707 and 0.700.
+  assumed: true
+- claim: fig4b-for-fdr
+  outcome: partially_reproduced
+  notebook: reproduce_ciliberti_2018.ipynb
+  output: claim:fig4b-for-fdr
+  measured:
+  - 0.151
+  - 0.516
+  - 0.052
+  - 0.638
+  - 0.345
+  - 0.351
+  notes: >-
+    FDR exceeds FOR in REST and RUN2 under every reading, and the FDR values are within tolerance
+    (median 0.516; REST 0.638, RUN2 0.351 under the main reading and medians over epochs), but the
+    FOR values are higher than the paper's (median 0.151 against 0.11, REST 0.052 against 0.02,
+    RUN2 0.345 against 0.28): 3 of 6 values within tolerance under each reading. Over the five seeds
+    the median FOR is 0.148 to 0.152.
+- claim: table3-performance-per-epoch
+  outcome: not_reproduced
+  notebook: reproduce_ciliberti_2018.ipynb
+  output: claim:table3-performance-per-epoch
+  measured:
+  - 0.792
+  - 0.734
+  - 0.051
+  - 0.638
+  - 0.526
+  - 0.311
+  - 0.404
+  - 0.588
+  - 0.669
+  - 0.39
+  - 0.351
+  - 0.257
+  - 0.258
+  - 0.258
+  - 0.723
+  - 0.76
+  - 0.061
+  - 0.649
+  - 0.483
+  - 0.289
+  - 0.374
+  - 0.653
+  - 0.801
+  - 0.241
+  - 0.294
+  - 0.454
+  - 0.465
+  - 0.46
+  - 0.929
+  - 0.451
+  - 0.052
+  - 0.632
+  - 0.379
+  - 0.316
+  - 0.346
+  - 0.69
+  - 0.561
+  - 0.345
+  - 0.4
+  - 0.251
+  - 0.255
+  - 0.253
+  notes: >-
+    25 of 42 values within tolerance under the main reading, 23 under the other split reading, and
+    25 to 28 over the five seeds; the criterion needs 34 for a partial outcome. Specificity and FDR
+    mostly agree with Table 3; REST sensitivity of sessions 1 and 2 is lower (0.79 and 0.72 against
+    0.95 and 0.86) and FOR is higher in every epoch, so informedness and MCC are lower in four
+    epochs.
+- claim: fig4b-unbiased-measures-above-chance
+  outcome: partially_reproduced
+  notebook: reproduce_ciliberti_2018.ipynb
+  output: claim:fig4b-unbiased-measures-above-chance
+  notes: >-
+    Informedness, markedness and MCC are positive in all six epochs under every reading. chi2 =
+    N x MCC^2 exceeds 50 in 3 of 6 epochs (main reading, N the confusion cells; 49.0, 45.0, 76.1,
+    172.8, 59.0, 46.2) with p from 2.0e-11 to 1.8e-39; the lowest (session 1 RUN2) gives p = 2.0e-11.
+    N as the number of bursts gives 44.1 to 170.7. Over the five seeds the lowest chi2 is 44.0 to
+    48.4. Every epoch is highly significant, but the stated bound chi2 > 50 and p < 2e-12 holds in 3
+    epochs only.
+- claim: content-accuracy
+  outcome: reproduced
+  notebook: reproduce_ciliberti_2018.ipynb
+  output: claim:content-accuracy
+  measured:
+  - 0.922
+  - 0.895
+  - 0.975
+  notes: >-
+    Under reading (a), medians over epochs, the median content accuracy is 0.922 (REST 0.895, RUN2
+    0.975), every epoch between 0.769 and 0.982; within the criterion under both split readings
+    (other reading 0.942, 0.919, 0.990). Under reading (b), pooled, REST is 0.842 under the main
+    reading, outside tolerance. Over the five seeds the median is 0.922 to 0.926 and the lowest
+    epoch 0.756 to 0.771, inside the widened range.
+- claim: table2-content-accuracy-per-epoch
+  outcome: reproduced
+  notebook: reproduce_ciliberti_2018.ipynb
+  output: claim:table2-content-accuracy-per-epoch
+  measured:
+  - 0.895
+  - 0.975
+  - 0.95
+  - 0.982
+  - 0.769
+  - 0.848
+  notes: >-
+    6 of 6 within tolerance under every reading (main reading 0.895, 0.975, 0.950, 0.982, 0.769,
+    0.848 against 0.95, 0.99, 0.96, 1.0, 0.83, 0.87). The session 3 REST value, 0.769, is 0.061 below
+    0.83 with a tolerance of 0.083; its lowest value over the five seeds is 0.756, still within.
+- claim: fig4cd-detection-latency
+  outcome: reproduced
+  notebook: reproduce_ciliberti_2018.ipynb
+  output: claim:fig4cd-detection-latency
+  measured:
+  - 49.9
+  - 58.5
+  notes: >-
+    Over the 1632 detected bursts the median latency is 49.9 ms (5th to 95th percentile 30.6 to
+    115.3) and the median relative latency 58.5% (21.5 to 88.1), close to the paper's (31.4 to
+    116.2; 21.9 to 89.0). With Falcon times in all sessions, 49.6 ms and 58.3%. No dependence on the
+    replay labels.
+- claim: latency-replay-bursts
+  outcome: reproduced
+  notebook: reproduce_ciliberti_2018.ipynb
+  output: claim:latency-replay-bursts
+  measured:
+  - 51.8
+  - 52.0
+  notes: >-
+    Over the 945 detected replay bursts the median latency is 51.8 ms (29.4 to 123.0) and the
+    median relative latency 52.0% (19.0 to 87.1), under every reading; over the five seeds 51.5 to
+    51.9 ms and 52.0 to 52.6%.
+- claim: latency-long-bursts
+  outcome: reproduced
+  notebook: reproduce_ciliberti_2018.ipynb
+  output: claim:latency-long-bursts
+  measured:
+  - 60.9
+  - 43.2
+  notes: >-
+    Reading (a), detected bursts longer than 100 ms (853), 60.9 ms (30.3 to 132.2) and 43.2% (18.0
+    to 85.6); reading (b), detected replay bursts longer than 100 ms (625), 58.3 ms (29.0 to 129.9)
+    and 41.4% (17.6 to 85.7). Both within tolerance, with the absolute median above and the relative
+    median below those of all detected bursts (49.9 ms, 58.5%).
+- claim: table2-latency-per-epoch
+  outcome: reproduced
+  notebook: reproduce_ciliberti_2018.ipynb
+  output: claim:table2-latency-per-epoch
+  measured:
+  - 51.77
+  - 50.85
+  - 53.77
+  - 67.54
+  - 48.92
+  - 52.65
+  - 56.47
+  - 62.95
+  - 43.54
+  - 49.07
+  - 49.06
+  - 61.25
+  notes: >-
+    Over all detected bursts 12 of 12 per-epoch medians are within tolerance; session 1, timed by
+    its TTLs, gives Table 2's values to the hundredth, and sessions 2 and 3, timed at the end of the
+    Falcon bin, are 0.8 to 1.1 ms lower, about the added latency. Over true positives
+    only 8 of 12 are within tolerance.
+- claim: figs5-thresholds-tradeoff
+  outcome: partially_reproduced
+  notebook: reproduce_ciliberti_2018.ipynb
+  output: claim:figs5-thresholds-tradeoff
+  notes: >-
+    In dataset 2, 15 of 16 Spearman correlations have the stated sign; the exception is FDR along
+    the MUA sweep in RUN2 (rho 0.003, flat). Datasets 1 and 3 give 16 and 15 of 16 (dataset 3 RUN2
+    FDR along the MUA sweep, rho 0.880). The playback reproduces the live detections at the live
+    thresholds nearly one for one (for example 198 of 199 and 365 of 366 in dataset 2), which
+    shows it is the online algorithm. No random draws.
+  deviations:
+  - >-
+    The playback runs on the Falcon output of the live runs (sink_synch log likelihoods per 10 ms
+    bin), with the RUN1 MUA statistics of the deposited encoding model (mua.npy) and the sharpness
+    window of the configuration (half_integration_window 6). A simulated detection is timed at the
+    end of its N-bin window (Methods, Parameter characterization). Replay labels are those of the
+    main reading.
+- claim: table4-rest-suboptimal
+  outcome: not_reproduced
+  notebook: reproduce_ciliberti_2018.ipynb
+  output: claim:table4-rest-suboptimal
+  measured:
+  - 4.75
+  - 0.8
+  - 0.635
+  - 0.234
+  - 0.0
+  - 0.5
+  - 0.4
+  - 0.318
+  - 0.067
+  - 93.69
+  - 1.5
+  - 0.55
+  - 0.415
+  - 0.041
+  - 0.86
+  - 1.75
+  - 0.5
+  - 0.523
+  - 0.063
+  - 13.22
+  - 3.75
+  - 0.8
+  - 0.501
+  - 0.155
+  - 0.05
+  - 0.25
+  - 0.7
+  - 0.292
+  - 0.039
+  - 27.69
+  notes: >-
+    The optimum MCC exceeds the live MCC in every epoch, but only 7 of 30 values are within
+    tolerance, and the significance pattern of Table 4 fails under every reading of the live MCC and
+    of N. Dataset 1 REST (gain 0.23, two-sided p below 1e-4) and dataset 3 REST (0.155, p 0.003)
+    match their stars; dataset 2 REST does not (gain 0.041, p 0.42), and the dataset 2 RUN2 gain
+    (0.063) is significant one-sided (p 0.047). The measured values are under reading (a) of the
+    live MCC (simulated). The MCC surfaces are flat near their maxima, so the optimal thresholds are
+    poorly determined. No random draws.
+  deviations:
+  - >-
+    The replay labels differ from the paper's (replay-fraction), which shifts the MCC surface; the
+    live MCC here (0.404, 0.258, 0.374, 0.460, 0.346, 0.253) is lower than Table 3's in five epochs.
+- claim: table4-run2-lower-mua
+  outcome: partially_reproduced
+  notebook: reproduce_ciliberti_2018.ipynb
+  output: claim:table4-run2-lower-mua
+  notes: >-
+    In all three RUN2 epochs the optimal MUA threshold is below 3 (0.5, 1.75, 0.25 SD) and the
+    out-of-burst rate at the optimum is 51.3, 12.6 and 3.7 times the live rate (both readings of
+    the live rate give the same, 1.83, 1.05, 7.46 per min), but the optimal sharpness threshold is
+    within one grid step of 0.65 only in session 3 (0.4, 0.5, 0.7). In session 2, eight grid points
+    are within 0.01 of the best MCC, with sharpness 0.5 to 0.6.
+- claim: figs5-accuracy-latency-unaffected
+  outcome: not_reproduced
+  notebook: reproduce_ciliberti_2018.ipynb
+  output: claim:figs5-accuracy-latency-unaffected
+  notes: >-
+    In dataset 2, content accuracy stays within 10% of its live value in RUN2 under both readings
+    (largest deviation 0.035) and in REST under reading (b) only (sweeps 0.846 to 0.963 against live
+    0.950). The median relative identification latency does not under either reading: along the
+    sweeps 44.2 to 57.6% in REST (live 52.6%) and 59.0 to 78.3% in RUN2 (live 63.0%), deviations of
+    16% and 24%; the 10th to 90th percentile over the grid is 43.9 to 53.0% and 54.6 to 70.2%.
+    Datasets 1 and 3 also exceed 10% for latency.
+- claim: figs5-3-window-tradeoff
+  outcome: reproduced
+  notebook: reproduce_ciliberti_2018.ipynb
+  output: claim:figs5-3-window-tradeoff
+  notes: >-
+    Dataset 2, bins of 10 and 20 ms, N 1 to 6. Under reading (a), live thresholds, the Spearman
+    correlation of window length with MCC is 0.334 in REST and 0.035 in RUN2, and with median
+    relative latency 0.963 and 0.974, all positive. The MCC correlation is weak: MCC rises up to
+    windows of 40 to 60 ms and falls after (REST 0.145 at 10 ms, 0.533 at 50 ms, 0.209 at 120 ms).
+    Under reading (b), thresholds optimised per point, it is -0.025 in REST and 0.032 in RUN2.
+  deviations:
+  - >-
+    20 ms bins are made by summing the log likelihoods of two consecutive 10 ms Falcon bins (the
+    clusterless likelihood of a bin is the product over its parts), as the saved posteriors are
+    of 10 ms bins.
+- claim: fig6a-tetrodes-improve-detection
+  outcome: blocked
+  blocked_by: too_large
+  notes: >-
+    The claim needs, for each of 579 tetrode subsets of dataset 2 and both epochs, the thresholds
+    that maximise MCC over the 49 x 21 grid. One grid point (playback and scoring) takes 3.4 ms
+    here (6174 points in 21 s), so the optimisation takes about 1.19 million points, 68 min, over
+    the notebook's 60 min limit, on top of 7 min to decode both epochs per tetrode (done for
+    figs6-2-mua-sharpness-separation). It was not run.
+- claim: fig6a-latency-and-nonburst
+  outcome: blocked
+  blocked_by: too_large
+  notes: Depends on fig6a-tetrodes-improve-detection (the same subsampling with optimised thresholds), blocked as too large.
+- claim: figs6-1-sensitivity-drives-mcc
+  outcome: blocked
+  blocked_by: too_large
+  notes: Depends on fig6a-tetrodes-improve-detection (the same subsampling with optimised thresholds), blocked as too large.
+- claim: figs6-2-mua-sharpness-separation
+  outcome: reproduced
+  notebook: decoding_ciliberti_2018.ipynb
+  output: claim:figs6-2-mua-sharpness-separation
+  notes: >-
+    Dataset 2, 579 subsets (all combinations or 50 random ones per size). The median per size of
+    the SD of the per-tetrode MUA rate falls with size (Spearman -0.956 REST, -0.952 RUN2; REST
+    42.1 to 29.7 Hz), the Hellinger distances between the three groups rise (0.991 to 1.0 for all
+    pairs in both epochs), and the mean sharpness rises (0.996, 1.0; REST 0.095 to 0.253). Random
+    subsets come from the claim's seed; with Spearman correlations this close to 1 another draw of
+    50 subsets per size would not change the signs (other seeds not run).
+  deviations:
+  - >-
+    The REST and RUN2 epochs are decoded with this attempt's uncompressed decoder and the model of
+    all RUN1 run data, not with Falcon's online model; Falcon's saved output holds only the sum over
+    tetrodes.
+  - >-
+    The SD of the MUA rate is over all 10 ms bins of the epoch; the paper does not say over which
+    bins the variability is measured.
+- claim: fig6bc-run-decoding-weak-predictor
+  outcome: blocked
+  blocked_by: too_large
+  notes: >-
+    Needs the per-subset MCC of fig6a-tetrodes-improve-detection, blocked as too large. The run
+    decoding part alone (RUN1 cross-validation per subset) was not run.
+findings:
+- kind: metadata_insufficient
+  severity: minor
+  statement: >-
+    Session 1 (2017-08-23) has two Falcon REST runs, sleep1 (6074 to 6947 s) and sleep2 (7035 to
+    7782 s), which the data descriptor does not mention. Only sleep2 lies in the REST epoch of the
+    preprocessed data; the configuration of sleep1 has no output pulse for arm 3, and Events.nev
+    holds 116 detection TTLs from sleep1. A user who takes all TTLs of the session, or the Falcon
+    output by folder, counts detections the paper did not.
+  notebook: reproduce_ciliberti_2018.ipynb
+  output: finding-session1-two-rest-runs
+- kind: data_missing
+  severity: minor
+  statement: >-
+    The preprocessed REST epochs of all three sessions hold a single video sample, with no
+    position or speed, although the descriptor lists behavior/linear_position and speed for each
+    epoch file. Speed during REST (sleep box) cannot be read without processing the raw video
+    tracking.
+  notebook: reproduce_ciliberti_2018.ipynb
+  output: finding-rest-no-position
+- kind: metadata_insufficient
+  severity: minor
+  statement: >-
+    The linear position is missing (NaN) in 28 to 39% of the RUN1 and RUN2 video samples, and 35 to
+    49% of RUN2 burst starts are next to a missing sample, while speed is defined at 62 to 79% of
+    those samples. The descriptor does not say when the linear position is missing (off the arm
+    centre lines, platforms, tracking gaps), which matters for analyses of position at bursts.
+  notebook: reproduce_ciliberti_2018.ipynb
+  output: finding-missing-linear-position
+- kind: paper_inconsistency
+  statement: >-
+    The Methods (Offline detection of reference replay events) give the detrending span as "7.5 s
+    (750 samples); corresponding to a half-life of 2.6 s" for a 1 ms histogram. The deposited
+    candidate_detection_params.yaml gives span_ewma_detrend 750 with bin_size_mua 0.001 (0.75 s),
+    and bursts recomputed with 750 samples of 1 ms match the paper's durations (9 of 9 quartiles),
+    while 7.5 s does not (2 of 9).
+- kind: methods_unavailable
+  statement: >-
+    Question for the authors. For long bursts, is the event split when the full event's bias max
+    (score) is lower than that of both partial events, or than that of the partial event with
+    replay content? The Methods (Offline detection, last paragraph) say "lower than that of the
+    partial events". The two readings give 0.135 and 0.194 of replay bursts as joint (paper 0.258)
+    and change the median sensitivity from 0.707 to 0.693 (fig4b-sensitivity-specificity rests on
+    the first). Is the line fit score computed on the arm's posterior as it is or renormalised per
+    time bin (no label changes here)?
+- kind: methods_unavailable
+  statement: >-
+    Question for the authors. Which grid bins of the stored posteriors (posteriors_candidate_events.npy,
+    252 or 253 bins) belong to each arm, and how were the bias max shuffles drawn? With the arms
+    taken from the gaps in the posterior mass and a per-bin circular shift of the three arm masses,
+    REST has more replay bursts than Table 1 (0.216 against 0.185) and fewer joint events, which
+    carries into sensitivity, FOR and the Table 3 and 4 values.
+- kind: methods_unavailable
+  statement: >-
+    Question for the authors. In Table 4, which live MCC is compared with the optimum (Table 3 or
+    the simulated value at the live thresholds), what is N in the Fisher z test, and is the test
+    one- or two-sided? The readings give the same pattern here, but the paper's significance stars
+    cannot be recomputed without them.
+inputs: []
