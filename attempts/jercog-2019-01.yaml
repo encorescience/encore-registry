@@ -1,0 +1,929 @@
+schema_version: 3
+id: jercog-2019-01
+datasets:
+- archive: crcns
+  id: hc-22
+  version: unversioned
+  doi: 10.6080/K09W0CP7
+  relation: primary
+paper: doi:10.1038/s41467-019-10139-7
+date: '2026-12-14'
+entry: jercog-2019
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-5
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/49216561882
+outcomes:
+- claim: recorded-and-analysed-neurons
+  outcome: reproduced
+  notebook: reproduce_jercog_2019.ipynb
+  output: claim:recorded-and-analysed-neurons
+  measured:
+  - 1244
+  - 729
+  notes: The file holds 1244 cells over 115 animal-days of 12 mice, the same cells in each environment
+    of a day, matching the paper's 1244 exactly. Analysed neurons are 729 under selection reading (b)
+    (rate above 0.1 Hz, at least 20 used spatial bins, headings over more than 50 degrees) on the main
+    occupancy reading, within 697 +/- 69.7; 703 and 731 under two other occupancy readings. Reading (a)
+    gives 1082 and reading (c) 939, both outside the tolerance. Counted per animal-day, as the paper's
+    1244 is.
+  deviations:
+  - The occupancy rule's level is open in the claims file; the main reading applies it to spatial bins
+    with 500 ms in total over at least 4 visits (Methods, Data analysis, "Inclusion criteria for spatial
+    bins"), and the other readings are shown. A visit is a run of consecutive frames in the bin, which
+    the paper does not define.
+  - Mean rate and spike count are taken over the frames in the file (median 34.1 min), with spike counts
+    recovered as rate times frames over 29.97 (whole numbers in 95% of bins).
+- claim: fig1a-spatial-information
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: reproduce_jercog_2019.ipynb
+  notes: The significance test circularly shifts each spike train against the trajectory (Methods, Data
+    analysis, paragraph 3). hc-22 holds spike counts per (x, y, H) bin and, through its standard deviations,
+    the sum of squared spike counts per frame, but not the spike times. A circular shift moves spikes
+    in time, so its null distribution depends on when the spikes fell, which the file does not hold. Not
+    run.
+- claim: fig1a-place-variance-small
+  outcome: reproduced
+  notebook: reproduce_jercog_2019.ipynb
+  output: claim:fig1a-place-variance-small
+  measured: 10.2
+  notes: 'Reading (a) of the criterion (squared error of r(x, y) as a prediction of r(x, y, H) over used
+    bins). Main reading, selection (a): median 10.2% over 1082 cells, 99.4% below 50%, largest 57.9%.
+    Over all usable occupancy and selection readings the median is 10.2% to 19.2% and at least 96.8% of
+    cells are below 50%; per animal 5.1% to 12.5%. Reading (b), spike counts per frame, computed exactly
+    from each bin''s count, frames and sum of squared counts: medians 0.19% to 0.47%, largest 8.6%, every
+    cell below 50%. In place of the neurons with significant spatial information, the top 69.5% by spatial
+    information have medians of 9.8% to 21.3% under (a) and 0.21% to 0.60% under (b), the top 10% 12.7%
+    to 31.9% and 0.40% to 1.31%. The reading xyH_visit_dropH keeps a median of 3 used spatial bins per
+    cell (207 cells) and gives medians above 90% under (a); it is shown but not usable.'
+  deviations:
+  - The "most significant neurons" were taken as those with the highest spatial information (bits per
+    spike), since significance (fig1a-spatial-information) cannot be computed without spike times. This
+    is an assumption.
+  - The occupancy rule's level is open in the claims file; the main reading applies it to spatial bins
+    with 500 ms in total over at least 4 visits (Methods, Data analysis, "Inclusion criteria for spatial
+    bins"), and the other readings are shown. A visit is a run of consecutive frames in the bin, which
+    the paper does not define.
+  assumed: true
+- claim: fig1d-hd-tuning
+  outcome: blocked
+  blocked_by: methods_underspecified
+  notebook: reproduce_jercog_2019.ipynb
+  output: claim:fig1d-hd-tuning
+  notes: 'The heading permutation, run from the counts and the sums of squared counts per frame, gives
+    73.0% to 96.9% of cells above the shuffle''s 95th percentile (69.4% to 95.9% above the 97.5th) and
+    92.7% to 100% above its mean, over the four usable occupancy readings, the three selections and both
+    cutoffs, against 46% and 78% (main reading, selection (a), 82.2% and 96.8%). No reading comes within
+    46 +/- 4.6. The four other seeds move the shares by less than 1 point (main reading, selection (a),
+    82.2% to 82.4% above the 95th percentile). Both chi-square readings give p printed as 0. The paper
+    states a 95% limit, a false-positive rate of 5%. Run on untuned cells (the same spikes put on random
+    frames of their spatial bin), this procedure finds 21.0% to 69.8% above the 95th percentile (14.4%
+    to 60.7% above the 97.5th): it gives each spatial bin the session''s mix of headings, while the headings
+    within a bin are uneven, so an untuned cell''s actual map is noisier than its shuffles. The readings
+    that apply the occupancy rule to each angular bin come closest (21.0% to 29.8%). As the procedure
+    the paper describes gives a chance level far from the paper''s, its procedure must differ in a way
+    it does not state; the claim is blocked as methods_underspecified, with every result shown, and the
+    question is put to the authors (finding).'
+  deviations:
+  - The heading permutation (Methods, shuffling procedure 2) is run over the session's frames, without
+    replacement, 1000 times. The file holds no spike times; each spatial bin's spikes are put on frames
+    of that bin, as many to a frame as the bin's count and sum of squared counts per frame (from the file's
+    standard deviations) give, the fewest multi-spike frames that match both. A uniform permutation treats
+    the frames of a spatial bin alike, so which of them carry the spikes does not change the shuffle.
+  - The shuffled maps use the spatial bins the actual data use, and the angular bins the shuffle occupies
+    within them, a standard choice the paper does not state.
+  - The occupancy rule's level is open in the claims file; the main reading applies it to spatial bins
+    with 500 ms in total over at least 4 visits (Methods, Data analysis, "Inclusion criteria for spatial
+    bins"), and the other readings are shown. A visit is a run of consecutive frames in the bin, which
+    the paper does not define.
+- claim: supfig3-angular-sampling
+  outcome: not_reproduced
+  notebook: reproduce_jercog_2019.ipynb
+  output: claim:supfig3-angular-sampling
+  measured:
+  - 0.37
+  - 0.423
+  notes: Each cell's used spatial bins ranked by heading uniformity. Mean strength with the most uniform
+    10% of bins is 0.370 (reading (a), one minus resultant length) and 0.341 (reading (b), entropy), against
+    0.423 with all bins (1082 cells); the mean rises with each 10% added (Spearman rho +1.0 under both),
+    so leaving out less uniform bins lowers the tuning. 28.1% and 17.1% of cells are stronger with the
+    top 10%. Ranking the session's bins once gives 0.346 against 0.394 on the same 892 cells.
+  deviations:
+  - The uniformity measure and the ranking are open; both readings of the claims file and a session-level
+    ranking were run, and all give the same direction.
+  - Run on the main occupancy reading only.
+- claim: supfig4-time-shift
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: reproduce_jercog_2019.ipynb
+  output: claim:supfig4-time-shift
+  notes: hc-22 holds spike counts per (x, y, H) bin and the sum of squared counts per frame, not spike
+    times. Spikes were put on random frames of their (x, y, H) bin (pseudo spike trains, which reproduce
+    the stored rates at zero shift, 0.4237 against 0.4234). With as many spikes to a frame as the sums
+    of squares give, the mean strength falls from 0.424 to at most 0.375 to 0.379 for shifts of 0.5 s
+    or more under the five seeds; with single spikes to at most 0.356, in pairs to at most 0.413; in groups
+    of three it rises to as much as 0.451. Which frames of a bin carry the spikes is not in the file,
+    and spikes on neighbouring frames of one pass act like such groups, so whether the shift lowers the
+    tuning depends on spike timing the file does not hold.
+- claim: fig1f-not-behavioural
+  outcome: reproduced
+  notebook: reproduce_jercog_2019.ipynb
+  output: claim:fig1f-not-behavioural
+  measured:
+  - 10.6
+  - 13.0
+  notes: Measured in the order velocity, direction of motion; the claim allows either pairing with 13.4%
+    and 11.2%. Under the cosine measure, occupancy reading xyH_total_dropxy and selection (b), 10.6% of
+    cells are significant for velocity and 13.0% for direction of motion, within 11.2 +/- 1.12 and 13.4
+    +/- 1.34; over the five seeds 10.5% to 11.3% and 12.3% to 13.5%, all within. This is the pairing of
+    the Fig. 1f legend only; the Results, the Methods and the Supplementary Fig. 5 legend give 13.4% for
+    velocity and 11.2% for direction of motion, and in that pairing no reading and no measure comes within
+    tolerance (asked of a reader, questions/jercog-2019.yaml). On this reading untuned cells give 7.8%
+    and 6.6% (4.9% to 6.4% and 4.9% to 5.9% under the other seeds), near the paper's stated 5%, but it
+    analyses 593 cells, outside 697 +/- 69.7. Three other readings come within tolerance in the same pairing
+    (xy_total (a), xy_visit (a) and (c), cosine; 1082, 1076 and 939 cells), but there untuned cells give
+    10.2% to 13.2%, as many as the actual cells. No reading with an analysed count within 697 +/- 69.7
+    (selection (b) on xy_total, xy_visit and xyH_total_dropH, 703 to 731 cells) meets the criterion in
+    either pairing; on them untuned cells give 9.2% to 15.0% under the cosine and 15.5% to 37.6% under
+    the dot product. Under the dot product 20.1% to 37.4% of cells are significant and 9.6% to 37.6% of
+    untuned cells. A change to blocked (methods_underspecified) was proposed; the round-3 verifier did
+    not agree, and the outcome stays reproduced, with the proposal kept.
+  deviations:
+  - The heading permutation (Methods, shuffling procedure 2) is run over the session's frames, without
+    replacement, 1000 times. The file holds no spike times; each spatial bin's spikes are put on frames
+    of that bin, as many to a frame as the bin's count and sum of squared counts per frame (from the file's
+    standard deviations) give, the fewest multi-spike frames that match both. A uniform permutation treats
+    the frames of a spatial bin alike, so which of them carry the spikes does not change the shuffle.
+  - The readings that match are listed in the notes; the claims file names the measure, the pairing and
+    the occupancy and selection readings as open, and the claim holds under one of them.
+  - 'The readings give different outcomes. The match on xyH_total_dropxy with selection (b) under the cosine
+    measure was taken as the outcome, as the only matching reading on which untuned cells come near the
+    paper''s 5%. This is an assumption: that reading analyses 593 cells, outside the paper''s 697 +/- 69.7,
+    and it matches only in the pairing of the Fig. 1f legend.'
+  - The occupancy rule's level is open in the claims file; the main reading applies it to spatial bins
+    with 500 ms in total over at least 4 visits (Methods, Data analysis, "Inclusion criteria for spatial
+    bins"), and the other readings are shown. A visit is a run of consecutive frames in the bin, which
+    the paper does not define.
+  assumed: true
+  proposed:
+    outcome: blocked
+    blocked_by: methods_underspecified
+    reason: 'The match rests on a reading that does not fit the paper elsewhere. It analyses 593 cells,
+      outside the paper''s 697 +/- 69.7, and it matches only in the pairing of the Fig. 1f legend, while
+      the Results, the Methods and Supplementary Fig. 5 pair 13.4% with velocity and 11.2% with direction
+      of motion, a pairing no reading meets. The readings whose analysed count is within 697 +/- 69.7
+      (703 to 731 cells) meet the criterion in neither pairing, and on them the same heading permutation
+      finds 9.2% to 15.0% (cosine) and 15.5% to 37.6% (dot product) of untuned cells significant, against
+      the 5% the paper states. As for fig1d-hd-tuning, which uses the same shuffle, the procedure as described
+      gives a chance level far from the paper''s, so its procedure must differ in a way it does not state
+      (notebook, claim:fig1f-not-behavioural, the table of readings against the count, the chance level
+      and the pairing). The round-3 verifier did not agree and would keep reproduced with assumed: true.
+      In its view the criterion is met as written on xyH_total_dropxy with selection (b), a listed reading
+      run with the others; the criterion does not tie the reading to the count of 697; the claims file
+      accepts the Fig. 1f legend''s pairing; and on the matching reading the chance level is 4.9% to 7.8%,
+      near the paper''s 5%, so the ground on which fig1d-hd-tuning was blocked does not carry over. It
+      adds that if a reader corrects the pairing, no reading meets the criterion, and the outcome on the
+      one calibrated reading would be not_reproduced, not blocked.'
+- claim: fig2b-rh-tuning
+  outcome: blocked
+  blocked_by: methods_underspecified
+  notebook: reproduce_jercog_2019.ipynb
+  output: claim:fig2b-rh-tuning
+  notes: 'Under the claims file''s reading (a) of the RH strength (theta per bin from bin centres) the
+    RH strength equals the HD strength for any reference point (largest difference 3.3e-16), and so does
+    that of each shuffle, so the heading permutation of fig1d-hd-tuning gives its shares: 73.0% to 96.9%
+    above the 95th percentile and 92.7% to 100% above the mean, against 56% and 86%. That procedure finds
+    21.0% to 69.8% of untuned cells above its 95th percentile, far from the 5% a 95% limit implies, and
+    the claim is blocked for the same reason as fig1d-hd-tuning. Reading (b), theta per frame, needs each
+    spike''s position within its bin, which the file does not hold.'
+- claim: model-fit
+  outcome: reproduced
+  notebook: reproduce_jercog_2019.ipynb
+  output: claim:model-fit
+  measured: 729
+  notes: 'Fitted to 729 Environment A cells (main reading), all spanning more than 50 degrees under both
+    readings of "responsive"; 534 (73.3%) converged within fminsearch''s default 800 evaluations, 713
+    (97.8%) when the search may run to 10,000, and the model is above 0 in every used bin for all. 53.2%
+    of reference points sit on a bin centre, where theta is singular (atan2(0, 0)); the area variant (cosine
+    averaged over 3 by 3 positions in each bin) leaves 4.3% there. Fits on the readings xyH_total_dropH
+    and xyH_total_dropxy: 731 and 593 cells, 77.6% and 76.1% converged. Environments B and C: 717 and
+    699 cells, 74.6% and 70.8% converged. A recovery test on 300 cells from known parameters (theta_p
+    uniform, reference points a third inside, near and distal) shows the fit recovers them poorly: without
+    noise 35.7% converge, the angle of the modulation''s maximum is off by a median 15.9 degrees and 42.7%
+    of reference points are within 10 cm; with noise of the cells'' own residual size 50.3% converge,
+    the angle is off by a median 60.2 degrees and 12.7% of points are within 10 cm. 33.0% and 40.0% of
+    fitted theta_p lie within 18 degrees of zero against 8.0% of true values.'
+  deviations:
+  - scipy's Nelder-Mead with fminsearch's defaults (initial steps 5% and 0.00025, tolerances 1e-4, 800
+    iterations) in place of MATLAB fminsearch (Methods, Model fitting).
+  - Coordinates in bins of 5 cm, theta from bin centres; the area variant is shown.
+  - The start of the reference point is the rate-weighted centre of mass of r(x, y) of the common method,
+    over the spatial bins that pass the occupancy rule (Methods, Model fitting, "Place-cell's center of
+    mass"; claims file).
+  - A variant lets the search run to 10,000 evaluations; fminsearch stops at 800 by default and the paper
+    gives no other setting.
+  - The occupancy rule's level is open in the claims file; the main reading applies it to spatial bins
+    with 500 ms in total over at least 4 visits (Methods, Data analysis, "Inclusion criteria for spatial
+    bins"), and the other readings are shown. A visit is a run of consecutive frames in the bin, which
+    the paper does not define.
+- claim: fig2cd-variance-increase
+  outcome: not_reproduced
+  notebook: reproduce_jercog_2019.ipynb
+  output: claim:fig2cd-variance-increase
+  measured:
+  - 0.231
+  - 6.44
+  notes: 'Reading (a): mean fractional increase 0.231 (expected 0.12 +/- 0.012), largest 6.44 (expected
+    0.6 +/- 0.06), median 0.116; 10.8% of cells exceed 0.6. Converged fits only, mean 0.195 and largest
+    4.12; area variant 0.232 and 6.44; other occupancy readings 0.223 and 0.217 (largest 3.91 and 4.02);
+    run-on fits 0.238 and 6.60. Reading (b), spike counts per frame, computed exactly from each bin''s
+    count, frames and sum of squared counts: VE place median 0.38%; over the 650 cells with VE place above
+    0, mean 0.079, median 0.097, largest 21.1; area fit 0.097 and 43.3; other occupancy readings 0.630
+    and 252, 0.273 and 30.1; run-on fits 0.099 and 21.2. No reading gives either value within its tolerance.'
+  deviations:
+  - The occupancy rule's level is open in the claims file; the main reading applies it to spatial bins
+    with 500 ms in total over at least 4 visits (Methods, Data analysis, "Inclusion criteria for spatial
+    bins"), and the other readings are shown. A visit is a run of consecutive frames in the bin, which
+    the paper does not define.
+- claim: other-environments-similar
+  outcome: blocked
+  blocked_by: methods_underspecified
+  notebook: reproduce_jercog_2019.ipynb
+  notes: Depends on fig1d-hd-tuning and fig2b-rh-tuning, blocked as methods_underspecified. The heading
+    permutation run in Environments B and C (main occupancy reading) gives shares within 1.9 and 2.3 percentage
+    points of A's, so the four percentages would be similar by the claim's 10-point rule (RH equals HD
+    under reading (a)); untuned cells are above the 95th percentile in 46.2% to 69.0% of cases in B and
+    C.
+  output: claim:other-environments-similar
+- claim: fig3b-preferred-angle-zero
+  outcome: reproduced
+  notebook: reproduce_jercog_2019.ipynb
+  output: claim:fig3b-preferred-angle-zero
+  notes: '460 of 729 preferred angles in the 36 degree bin centred on zero, the most populated; 63.1%
+    within 18 degrees; V-test toward zero u = 31.3, p below 1e-16. The same for g > 0 and g < 0 apart,
+    for converged fits, the area variant (384 of 729), the two other occupancy readings (481 of 731, 381
+    of 593) and the run-on fits (456 of 729). The recovery test (model-fit) shows the fit inflates such a
+    peak: from uniform true theta_p it puts 33.0% (no noise) and 40.0% (noise) of fitted theta_p within
+    18 degrees of zero against 8.0% of the true values, with the V-test significant. The data give more,
+    63.1% (78.8% of converged fits), so the procedure accounts for part of the peak, not all of it; the
+    test''s synthetic cells have a third of their points distal, against about 12% here. The criterion
+    is met.'
+  deviations:
+  - The occupancy rule's level is open in the claims file; the main reading applies it to spatial bins
+    with 500 ms in total over at least 4 visits (Methods, Data analysis, "Inclusion criteria for spatial
+    bins"), and the other readings are shown. A visit is a run of consecutive frames in the bin, which
+    the paper does not define.
+- claim: fig3a-negative-modulation
+  outcome: not_reproduced
+  notebook: reproduce_jercog_2019.ipynb
+  output: claim:fig3a-negative-modulation
+  measured: 58.7
+  notes: 58.7% of 729 fitted cells have negative g (expected 38 +/- 3.8%); 61.0% of converged fits, 59.0%
+    with the area variant, 58.4% and 60.2% on the other occupancy readings, 58.7% with the run-on fits;
+    per animal 44.0% to 70.2%. g and theta_p are not identified apart (g cos(x) = -g cos(x - 180 deg)),
+    so the sign is set by the search from g = 0, theta_p = 0; the paper does not say how it settled this.
+    In the recovery test the fit gives 48.7% and 45.7% negative g where 50.0% are negative, so the search
+    does not by itself favour negative g.
+  deviations:
+  - The occupancy rule's level is open in the claims file; the main reading applies it to spatial bins
+    with 500 ms in total over at least 4 visits (Methods, Data analysis, "Inclusion criteria for spatial
+    bins"), and the other readings are shown. A visit is a run of consecutive frames in the bin, which
+    the paper does not define.
+- claim: fig3c-reference-point-locations
+  outcome: not_reproduced
+  notebook: reproduce_jercog_2019.ipynb
+  output: claim:fig3c-reference-point-locations
+  measured:
+  - 78.6
+  - 9.7
+  - 11.7
+  notes: 'Inside, near and distal are 78.6%, 9.7%, 11.7% (distal beyond 150 cm) and 78.6%, 8.4%, 13.0%
+    (beyond 75 cm), against 64%, 7%, 29%. Area variant 74.9%, 13.3%, 11.8%; other occupancy readings 80.0%,
+    10.3%, 9.7% and 79.8%, 8.4%, 11.8%. Every distal point comes from a search stopped at 800 evaluations
+    while the point ran off: among converged fits 0.0% are beyond 150 cm, and 51 lie beyond 1 km. With
+    the search run to 10,000 evaluations, 97.8% converge and the shares are 83.4%, 9.5%, 7.1% (5.0% distal
+    among converged fits). In the recovery test 28 of 100 true distal points are found distal when noise
+    is added.'
+  deviations:
+  - Coordinates taken in bins of 5 cm (a 50 cm box of 10 bins), as the file's positions are in undocumented
+    units.
+  - The occupancy rule's level is open in the claims file; the main reading applies it to spatial bins
+    with 500 ms in total over at least 4 visits (Methods, Data analysis, "Inclusion criteria for spatial
+    bins"), and the other readings are shown. A visit is a run of consecutive frames in the bin, which
+    the paper does not define.
+- claim: significant-cells-same-parameters
+  outcome: blocked
+  blocked_by: methods_underspecified
+  notebook: reproduce_jercog_2019.ipynb
+  notes: Depends on fig1d-hd-tuning and fig2b-rh-tuning (which cells are significant), blocked as methods_underspecified.
+- claim: fig3f-distal-south-east
+  outcome: blocked
+  blocked_by: metadata_insufficient
+  notebook: reproduce_jercog_2019.ipynb
+  output: claim:fig3f-distal-south-east
+  notes: On the main fit, the bins at data angles 90, 126 and 162 degrees hold 15, 19 and 16 distal points
+    against upper limits of 14 to 15 under both surrogates with distal beyond 150 cm, and the bins at
+    126 and 162 degrees beyond 75 cm; the in-box histogram has no bin above the band under surrogate (b)
+    (surrogate (a) finds the 126 degree bin). With +x east (data description), these are bearings 180,
+    216 and 252 degrees if +y is south and 0, 324 and 288 if +y is north. Only the bin at bearing 180,
+    due south on the edge of the criterion's window, could meet the criterion, with +y south, and it is
+    marginal, 15 points against upper limits of 14 to 15. Drawn again under five seeds it lies above in
+    5 of 5 draws with distal beyond 150 cm and 3 of 5 beyond 75 cm; in the draw of supfig9-distal-all-environments
+    it drops out under surrogate (b) at 150 cm and appears under (b) at 75 cm. The area fit, the other occupancy readings and the run-on fits find the bins at 126 and 162
+    degrees (126 alone on xyH_total_dropxy), outside the window under either orientation. The file does
+    not say which way +y points. Whether the window should take directions just west of south, where the
+    Results put the door, is asked of a reader (questions/jercog-2019.yaml).
+- claim: fig3e-no-central-clustering
+  outcome: not_reproduced
+  notebook: reproduce_jercog_2019.ipynb
+  output: claim:fig3e-no-central-clustering
+  measured: 27
+  notes: A claim of absence; the paper's test finds the effect. With points inside the box (reading (a)),
+    27 of 100 bins of the smoothed density lie above the 95th percentile of uniform surrogates (27 to
+    28 over the five seeds; 26 with the HWHM kernel; 32 with the area fit; 34 and 40 on the other occupancy
+    readings; 29 with the run-on fits); the largest is 1.11 times the percentile, and central density
+    is 2.13 times edge density. The bins above form one block, x bins 1 to 8 and y bins 4 to 8. As
+    the smoothing makes neighbouring bins alike, the count of bins above in 1000 fresh uniform surrogates
+    has median 3, 95th percentile 18 and largest 32, and 0.6% of surrogates reach 27; whether the rule
+    should allow for the 100 bins is asked of a reader. Reading (b), with near points on a 20 by 20 grid
+    and surrogates uniform in the box, has 173 to 180 of 400 bins above (175 on the main fit, against
+    a 95th percentile of 65 by chance), 169 of the 175 outside the box.
+  deviations:
+  - Reading (b) uses a grid from -5 to 15 bins (25 cm around the box), a standard choice the paper does
+    not give.
+  - The occupancy rule's level is open in the claims file; the main reading applies it to spatial bins
+    with 500 ms in total over at least 4 visits (Methods, Data analysis, "Inclusion criteria for spatial
+    bins"), and the other readings are shown. A visit is a run of consecutive frames in the bin, which
+    the paper does not define.
+- claim: fig3g-no-place-reference-correlation
+  outcome: not_reproduced
+  notebook: reproduce_jercog_2019.ipynb
+  output: claim:fig3g-no-place-reference-correlation
+  measured:
+  - 0.3
+  - 0.252
+  notes: 'Reading (a), reference points inside the box: r = 0.300 for x (p = 2.4e-13) and 0.252 for y
+    (p = 1.0e-09), outside the index-shuffle band (about -0.09 to 0.09) under all five seeds; area fit
+    0.321 and 0.321; other occupancy readings 0.285 and 0.267, 0.281 and 0.287; run-on fits 0.261 and
+    0.238; points inside or near the box 0.336 and 0.278. Reading (b), all fitted cells: r = -0.046 (p
+    = 0.215) and -0.014 (p = 0.70), inside the band, as the paper reports, with coordinates dominated
+    by distal points up to 1e13 cm away. The paper''s r and p imply about 489 and 462 neurons, which fits
+    reading (a) (573 cells; 64% of 697 is 446), not (b) (729). In the recovery test, fitted points inside
+    the box correlate with the start (the place-field centre) at 0.123 in x and 0.059 in y where the true
+    points give -0.102 and 0.047. Asked of the paper''s authors (finding) and of a reader (questions/jercog-2019.yaml).'
+  deviations:
+  - 'The readings give different outcomes. Reading (a) was adopted: the Results speak of "the location
+    of the reference point within the enclosure", the paper''s r and p imply about 460 to 490 neurons,
+    near the 64% of 697 inside the enclosure, and a Pearson correlation over coordinates reaching 1e13
+    cm is not informative. Reading (b), the legend''s "each neuron", reproduces the claim. This is an
+    assumption.'
+  - The occupancy rule's level is open in the claims file; the main reading applies it to spatial bins
+    with 500 ms in total over at least 4 visits (Methods, Data analysis, "Inclusion criteria for spatial
+    bins"), and the other readings are shown. A visit is a run of consecutive frames in the bin, which
+    the paper does not define.
+  assumed: true
+- claim: supfig9-distal-all-environments
+  outcome: blocked
+  blocked_by: metadata_insufficient
+  notebook: reproduce_jercog_2019.ipynb
+  notes: Depends on fig3f-distal-south-east (blocked as metadata_insufficient, the orientation of +y)
+    and on other-environments-similar (blocked as methods_underspecified). The test of fig3f-distal-south-east
+    on the main fit in B finds the distal bin at data angle 126 degrees above the band (bearing 216 if
+    +y is south, 324 if north), with no in-box bin above; in C the bins at 126 and 162 degrees (216 and
+    252, or 324 and 288), with one in-box bin above. None lies in the 90 to 180 degree window under either
+    orientation, so B and C fail whichever way +y points and the claim would not be reproduced; it is
+    left blocked because it rests on fig3f-distal-south-east.
+  output: claim:supfig9-distal-all-environments
+- claim: supfig9c-global-remapping
+  outcome: not_reproduced
+  notebook: reproduce_jercog_2019.ipynb
+  output: claim:supfig9c-global-remapping
+  measured:
+  - 4.01
+  - 5.27
+  - 4.97
+  notes: 'Mean distance between the place-field centres of mass of the same cell, in cm, for A-B, A-C
+    and B-C (640, 599 and 592 cells fitted in both): 4.01, 5.27, 4.97, below the neuron-index shuffle
+    bands of 6.52 to 6.88, 6.10 to 6.44 and 5.91 to 6.24 under all five seeds, and below the bands of
+    shuffles within animal-day (6.06 to 6.47, 5.84 to 6.20, 5.64 to 6.01). They are also below the bands of a null
+    that moves each cell''s second centre by a symmetry of the square about its centre, which keeps its
+    distance from the middle (5.87 to 6.33, 5.57 to 6.01, 5.38 to 5.82). Centres correlate across environments
+    (x r = 0.583, 0.173, 0.308; y r = 0.609, 0.200, 0.127; p at most 0.002), the more direct evidence
+    against random placement. Centres of mass lie a median 3.0 to 3.7 cm from the box centre (95th percentile
+    10.4 to 11.9 cm), so all distances are small. No cell has identical rate maps in two environments
+    of a day; the same cell''s r(x, y) correlates across environments with a median of 0.055, other cells
+    of the day -0.010. The claims file lists other-environments-similar under depends_on, but the
+    criterion uses only the fits and centres, which run in B and C; the link is asked of a reader.'
+  deviations:
+  - Cells are the same in A, B and C of a day (the Methods sort clusters over the 12 sessions of a day;
+    the file holds the same cells in each environment).
+  - Positions in each environment are binned over the session's range and the file centres every session
+    on zero, so the circular arenas are taken to share the square's centre; the file cannot show where
+    each arena stood in the room. This is an assumption.
+  - The shuffle within animal-day is a variant, which keeps what a session shares across its cells.
+  assumed: true
+- claim: supfig9d-reference-point-stability
+  outcome: not_reproduced
+  notebook: reproduce_jercog_2019.ipynb
+  output: claim:supfig9d-reference-point-stability
+  measured: 89.6
+  notes: 'Of 719 cells fitted in at least two environments, reference points less than 50 cm apart: (a)
+    for at least one pair 89.6%, (b) for every pair 61.3%, (c) over all 1831 cell and pair combinations
+    72.4%, against 40 +/- 4. With the neuron index shuffled, (c) gives 71.0%: most reference points lie
+    in or near the 50 cm box. Among combinations where both fits converged, 96.3%. The depends_on link
+    to other-environments-similar is asked of a reader, as for supfig9c-global-remapping.'
+  deviations:
+  - Positions in each environment are binned over the session's range and the file centres every session
+    on zero, so the circular arenas are taken to share the square's centre. This is an assumption.
+  assumed: true
+- claim: cutoff-robustness
+  outcome: blocked
+  blocked_by: methods_underspecified
+  notebook: reproduce_jercog_2019.ipynb
+  notes: Depends on fig1d-hd-tuning and fig2b-rh-tuning, blocked as methods_underspecified. The heading
+    permutation with r(x, y) above 0.1 Hz changes the shares on the main occupancy reading by up to 2.6
+    percentage points above the mean, 10.0 above the 95th percentile and 11.1 above the 97.5th; untuned
+    cells above the 95th percentile rise from 52.6% to 65.6% (selection (a)).
+  output: claim:cutoff-robustness
+findings:
+- kind: data_missing
+  about: data
+  severity: major
+  statement: The data set holds binned rates r(x, y, H) per cell, their standard deviations over frames
+    and the trajectories, but no spike times and no unbinned positions, though the paper's data statement
+    says "All cells raw data are available at CRCNS". The shuffles that move spike trains in time (circular
+    shifts for spatial information, time-shifted headings) cannot be repeated; the heading permutation
+    can, from the counts and the sums of squared counts per frame.
+  notebook: reproduce_jercog_2019.ipynb
+  output: finding-no-spike-times
+- kind: metadata_error
+  severity: minor
+  statement: The data description calls the columns of TrajectoryAnglesAnimalDay (xx, yy, aa, lm) bin
+    indices; they are continuous positions, in units it does not give (spans of about 130 by 115 for a
+    50 cm arena), and angles in degrees.
+  notebook: reproduce_jercog_2019.ipynb
+  output: finding-trajectory-not-indices
+- kind: metadata_error
+  severity: minor
+  statement: The data description gives 1326 neurons and 40 min per environment and day; the file holds
+    1244 cells (the paper's count), and 13 of 345 sessions are longer than 40 min (up to 57.5 min).
+  notebook: reproduce_jercog_2019.ipynb
+  output: finding-counts-and-lengths
+- kind: metadata_error
+  severity: minor
+  statement: The data description lists arrays the file does not hold (the ...OS arrays, VarAngleAnimalDay,
+    VarEgoLMAnimalDay) and a time-delay dimension of which the file holds only the zero delay.
+  notebook: reproduce_jercog_2019.ipynb
+  output: finding-no-spike-times
+- kind: other
+  about: data
+  severity: major
+  statement: RateBigBinsXYLMAnimalDay (rates against the angle to a reference point) holds 4008 cells
+    per environment against 1244 in RateBigBinsXYDirectionAnimalDay, and the two differ on 104 of 115
+    animal-days, so its cells cannot be matched to the others. Its reference points are not given.
+  notebook: reproduce_jercog_2019.ipynb
+  output: finding-lm-cell-counts
+- kind: metadata_insufficient
+  severity: major
+  statement: The data description puts heading 0 towards the east and +x, but does not say whether +y
+    is north or south. Claims about compass directions (the south-east concentration of distal reference
+    points) cannot be decided; the occupancy shows no mark of the pellet near the S-E corner that would
+    settle it.
+  notebook: reproduce_jercog_2019.ipynb
+  output: finding-room-orientation
+- kind: selection_undocumented
+  about: data
+  severity: minor
+  statement: The trajectories hold only frames kept by a speed rule (speeds above about 4 file units per
+    s, median 34 min of the 40), which the data description does not state; the frames are at 29.97 Hz
+    (rate times frames over 29.97 gives whole spike counts; of the 164 bins with at least 100 spikes,
+    76.2% are whole within 0.05 at 29.97 Hz and 3.7% at 30 Hz), where the description and paper give
+    1/30 s.
+  notebook: reproduce_jercog_2019.ipynb
+  output: finding-speed-rule-and-units
+- kind: other
+  about: data
+  severity: minor
+  statement: 48 of 345 trajectories hold frames that are NaN in x, y and heading (432 in all, at most
+    22 in a session).
+  notebook: reproduce_jercog_2019.ipynb
+  output: finding-nan-frames
+- kind: methods_unavailable
+  statement: Question for the authors. The 697 analysed neurons "satisfied a set of minimal response and
+    sampling criteria" that the paper does not list. This attempt counts 729 cells above 0.1 Hz with at
+    least 20 used spatial bins (the model-fitting rule); were these the criteria, and was the occupancy
+    rule (500 ms over at least 4 visits) applied to each spatial bin or to each spatial and heading bin?
+- kind: methods_unavailable
+  statement: Question for the authors. In R = alpha + g cos(theta - theta_p), g and theta_p are not identified
+    apart (g cos(x) = -g cos(x - 180 deg)). How was the sign of g fixed for the 38% of neurons with negative
+    g, and how was theta handled when the reference point fell on a bin centre? Here, from g = 0 and theta_p
+    = 0, 59% of fits end with negative g.
+- kind: methods_unavailable
+  statement: 'Question for the authors. Which neurons enter the correlation of Fig. 3g: those with reference
+    points within the enclosure (Results) or every fitted neuron (legend, Methods procedure 6)? Here the
+    first gives r = 0.29 and 0.25 (p below 1e-8), the second r near 0.'
+- kind: metadata_insufficient
+  severity: minor
+  statement: The data description calls StdRateBigBinsXYDirectionAnimalDay the standard deviation of the
+    firing rate in each bin without saying over what. The values show it is the sample standard deviation
+    over the bin's frames of the rate frame by frame (with the counts it gives whole sums of squared spike
+    counts in 99.26% of bins), which is what lets the heading shuffle be run.
+  notebook: reproduce_jercog_2019.ipynb
+  output: finding-std-over-frames
+- kind: methods_unavailable
+  statement: Question for the authors. Run as the Methods describe it (headings permuted over the session's
+    frames, spikes and positions kept), the heading shuffle finds 21% to 70% of cells without heading
+    tuning above its 95% limit, as each spatial bin gets the session's mix of headings while the headings
+    within a bin are uneven. How did the shuffle, or the bin rules, keep this at the 5% the paper assumes
+    for Fig. 1d, Fig. 2b and Fig. 1f?
+- kind: methods_unavailable
+  statement: Question for the authors. The fit as the Methods specify it (fminsearch from g = 0, theta_p
+    = 0 and the place-field centre of mass) puts 33% to 40% of fitted theta_p within 18 degrees of zero
+    when only 8% of the true values are there, and finds the reference point within 10 cm in 13% of noisy
+    synthetic cells. Was the peak of Fig. 3b, and the share of distal points, checked against the fit's
+    own bias, and what fminsearch options were used?
+verifications:
+- date: '2026-12-14'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 1. The first executed notebook with the conclusion cells and the summary removed, the
+    helper module hc22.py and the claims file, with the paper's full text. The verifier tested fit_model,
+    shuffle_cell and the frame-level variance explained on synthetic inputs, and listed the hc-22 bucket.
+    It had no attempt record. Its report is transcripts/jercog-2019/verifier-1-report.md.
+  results:
+  - claim: recorded-and-analysed-neurons
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 21: exactly 1244 cells are recorded. Selection (b) gives 729 (xy_total), 731 (xyH_total_dropH)
+      or 703 (xy_visit), all within 697 +/- 69.7.'
+    response: No change.
+  - claim: fig1a-spatial-information
+    agrees: true
+    outcome: blocked
+    reason: The circular spike-time shift needs spike times. The archive listing confirms the dataset
+      has none.
+    response: No change. The standard deviations found since give sums of squared counts per frame, not
+      spike times, which the circular shift needs.
+  - claim: fig1a-place-variance-small
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 24: median VE is 10-19% under every non-degenerate reading, and 97-99% of cells are
+      below 50%. The cells with significant spatial information are replaced by the top cells ranked by
+      spatial information. That does not matter here, because at most about 1% of cells exceed 50%.'
+    response: 'Reading (b), on spike counts per frame, is now computed exactly from the counts and the
+      sums of squared counts (StdRate): medians 0.19% to 0.47%, every cell below 50%. Outcome unchanged.'
+  - claim: fig1d-hd-tuning
+    agrees: true
+    outcome: blocked
+    reason: 'Cell 26: the share above the 95th percentile ranges from 8% to 98%, depending on the unknown
+      number of spikes per frame. Burst 1 gives 87-98%, burst 3 gives 25-38%. The data cannot settle it.'
+    response: 'Following problem 5, StdRateBigBinsXYDirectionAnimalDay turned out to give the sum of squared
+      spike counts per frame in each bin, which settles how spikes share frames. The heading permutation
+      is now run over the session''s frames without replacement (problem 6), from these: 73.0% to 96.9%
+      above the 95th percentile against 46%. The same procedure finds 21.0% to 69.8% of untuned cells
+      significant, against the 5% a 95% limit implies, so the outcome stays blocked, now as methods_underspecified,
+      with a question to the authors (finding).'
+  - claim: supfig3-angular-sampling
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Cell 30: the top 10% of bins gives 0.370 against 0.423 for all bins under reading (a), and
+      0.341 against 0.423 under (b). Spearman rho = +1.0. Tuning rises as bins are added, the opposite
+      of the claim, under both readings and the variant.'
+    response: No change.
+  - claim: supfig4-time-shift
+    agrees: true
+    outcome: blocked
+    reason: 'Cell 32: with burst 1 or 2 the criterion holds; with burst 3 it fails (0.451 > 0.424). The
+      outcome rests on spike timing the file lacks.'
+    response: 'Added pseudo spike trains with the spikes per frame the sums of squares give (five seeds):
+      the strength falls to at most 0.375 to 0.379. Which frames of a bin carry the spikes is still unknown,
+      and spikes on neighbouring frames act like the groups of three, so the outcome stays blocked as
+      data_missing.'
+  - claim: fig1f-not-behavioural
+    agrees: true
+    outcome: blocked
+    reason: It needs the heading shuffle on frame-level spikes. Nothing was computed, so the paper's 5%
+      chance level could not be compared.
+    response: Changed to reproduced. The heading permutation now runs from the counts and the sums of
+      squared counts, with the behaviour correlations and an untuned-cell chance level. Under the cosine
+      measure on xyH_total_dropxy, selection (b), 10.6% and 13.0% are significant (within tolerance in
+      the Methods' pairing under all five seeds), where untuned cells give 7.8% and 6.6%, near the paper's
+      5%.
+  - claim: fig2b-rh-tuning
+    agrees: true
+    outcome: blocked
+    reason: Cell 28 shows correctly that RH strength under reading (a) is identical to HD strength (difference
+      3e-16). Reading (b) and the shuffle need frame-level spikes.
+    response: 'Kept blocked, now as methods_underspecified with fig1d-hd-tuning: under reading (a) the
+      permutation gives fig1d-hd-tuning''s shares, with the same chance level.'
+  - claim: model-fit
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 34: 729 cells fitted and 538 (73.8%) converge. 53% of reference points sit on a bin
+      centre, and non-converged fits run off to about 1e13 bins.'
+    response: 'The start is now the rate-weighted centre of mass of r(x, y) (problem 7): 534 (73.3%) converge.
+      Added a run-on variant (10,000 evaluations, 97.8% converge), fits in B and C, and the parameter-recovery
+      test the verifier asked for (problem 3). Outcome unchanged.'
+  - claim: fig2cd-variance-increase
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Cell 36, reading (a): mean fractional increase 0.22-0.24 against 0.12 +/- 0.012, and maximum
+      3.7-6.4 against 0.6, in all four fit variants. Reading (b) was not run, although it can be computed
+      (problem 1). Provisional.'
+    response: 'Reading (b) added, computed exactly from each bin''s count, frames and sum of squared counts:
+      mean 0.079, largest 21.1 (main fit); no reading gives either value within tolerance. Outcome unchanged,
+      no longer resting on one reading.'
+  - claim: other-environments-similar
+    agrees: true
+    outcome: blocked
+    reason: The four percentages need the heading shuffle.
+    response: Kept blocked, now as methods_underspecified with fig1d-hd-tuning; the permutation in B and
+      C is shown (within 2.3 points of A).
+  - claim: fig3b-preferred-angle-zero
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 38: the bin centred on 0 degrees is the most populated, and the V-test gives p about
+      0 in all variants. But see problem 3: this fit procedure produces the peak even when the true theta_p
+      values are uniform.'
+    response: Outcome unchanged; the recovery test now shows the procedure alone puts 33% to 40% of fitted
+      theta_p within 18 degrees of zero against 8% of true values, and the notes say the result does not
+      show the cells' angles are peaked.
+  - claim: fig3a-negative-modulation
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Cell 40: 59.0-60.5% of g values are negative against 38 +/- 3.8, in every variant and in
+      converged-only fits (59-62%).'
+    response: No change of outcome; 58.7% with the corrected start.
+  - claim: fig3c-reference-point-locations
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Cell 42: inside 74.5-80.4% against 64 +/- 6.4, near 8-13% against 7 +/- 0.7, distal 10-14%
+      against 29 +/- 2.9, under both distal bounds.'
+    response: No change of outcome. The conclusion now says every distal point comes from a stopped search
+      (problem 4), and the run-on fits give 7.1% distal.
+  - claim: significant-cells-same-parameters
+    agrees: true
+    outcome: blocked
+    reason: It needs the shuffle significance from fig1d and fig2b.
+    response: Kept blocked, now as methods_underspecified with fig1d-hd-tuning.
+  - claim: fig3f-distal-south-east
+    agrees: true
+    outcome: blocked
+    reason: Whether +y is north or south is undocumented. Under +y south the main fit has a distal bin
+      at bearing 180 degrees; under +y north the bins are at 0 and 324 degrees. The dropH and dropxy fits
+      give 216 and 252 degrees, which are not S-E under either orientation.
+    response: No change of outcome. The S-E window against the Results' "almost due south" is asked of
+      a reader (questions/jercog-2019.yaml).
+  - claim: fig3e-no-central-clustering
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Cell 46: 21-40 of 100 bins lie above the per-bin 95th percentile (about 5 expected by chance),
+      stable over 5 seeds, with central/edge ratio 2.1-2.6.'
+    response: No change of outcome. The map of bins above is printed (one central block), reading (b)
+      now draws surrogates in the box (problem 9), and the rule's lack of a correction for 100 bins is
+      asked of a reader.
+  - claim: fig3g-no-place-reference-correlation
+    agrees: false
+    outcome: partially_reproduced
+    reason: 'Cell 48: reading (b), all fitted cells, gives r = -0.003 and -0.023, both inside the band.
+      Reading (a), points inside the box, gives r = 0.285 (p = 4e-12) and 0.246 (p = 3e-9), in every variant.
+      The paper''s p-values imply n about 450-500, which matches reading (a) (about 64% of 697), not (b).'
+    response: Kept not_reproduced, resting on reading (a), and the disagreement is recorded. The verifier's
+      own point, that the paper's p-values imply about 460 to 490 neurons, supports reading (a), which
+      the attempt adopted; under it the correlation is 0.30 and 0.25. The notebook now prints that n,
+      a variant with points inside or near the box, and the recovery test's correlation with the start.
+      The neuron set is asked of a reader.
+  - claim: supfig9-distal-all-environments
+    agrees: true
+    outcome: blocked
+    reason: The same orientation problem as fig3f applies (metadata_insufficient). The fits in B and C
+      themselves could have been run.
+    response: 'blocked_by changed to metadata_insufficient. The fits and the test in B and C are now run:
+      B and C fail under either orientation, so the claim would not be reproduced; it stays blocked as
+      it rests on fig3f-distal-south-east.'
+  - claim: supfig9c-global-remapping
+    agrees: false
+    reason: 'Not tested (wrongly blocked). It needs only fits and centres of mass in two environments.
+      Cells are the same across A, B and C (cell 3; Methods: clustering over the 12 sessions of a day).'
+    response: 'Now tested: not_reproduced. Centres of the same cell are closer across environments (4.0
+      to 5.3 cm) than for shuffled cells (bands from 5.9 to 6.9 cm), under all five seeds and with shuffles
+      within animal-day. The depends_on link to other-environments-similar is asked of a reader.'
+  - claim: supfig9d-reference-point-stability
+    agrees: false
+    reason: 'Not tested (wrongly blocked). Same as supfig9c: it can be computed from model fits in A,
+      B and C.'
+    response: 'Now tested: not_reproduced, 61.3% to 89.6% of cells with reference points under 50 cm apart
+      against 40 +/- 4, with 71.0% under a shuffled index.'
+  - claim: cutoff-robustness
+    agrees: true
+    outcome: blocked
+    reason: It depends on the fig1d and fig2b percentages.
+    response: Kept blocked, now as methods_underspecified with fig1d-hd-tuning; the shares at 0.1 Hz are
+      shown.
+- date: '2026-12-14'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 2. The full executed notebook after the round-1 revision, with its conclusions and summary,
+    the helper module hc22.py, the claims file, the attempt record and the paper's full text. Its report
+    is transcripts/jercog-2019/verifier-2-report.md. No finding in the record is rated critical, and the
+    verifier would rate none of them critical.
+  results:
+  - claim: recorded-and-analysed-neurons
+    agrees: true
+    outcome: reproduced
+    reason: Cell 23.
+    response: No change.
+  - claim: fig1a-spatial-information
+    agrees: true
+    outcome: blocked
+    reason: Blocked, data missing (spike times).
+    response: No change.
+  - claim: fig1a-place-variance-small
+    agrees: true
+    outcome: reproduced
+    reason: 'The assumption is stated and reasonable: the cells with the highest spatial information stand
+      in for the "most significant" ones (cell 27). The claim that xyH_visit_dropH "keeps a median of 5
+      spatial bins per cell" is printed by no output.'
+    response: The table now prints the median of used spatial bins per cell; on xyH_visit_dropH it is 3
+      (207 cells), and the conclusion and notes say 3.
+  - claim: fig1d-hd-tuning
+    agrees: true
+    outcome: blocked
+    reason: 'Cell 30: untuned cells come out above the 95th percentile in 21-70% of cases, so blocking as
+      methods underspecified is justified.'
+    response: No change.
+  - claim: supfig3-angular-sampling
+    agrees: true
+    outcome: not_reproduced
+    reason: Cell 41.
+    response: No change.
+  - claim: supfig4-time-shift
+    agrees: true
+    outcome: blocked
+    reason: 'The supporting "one clock" argument is circular. Pseudo spikes are placed on frames of their
+      own (x, y, H) bin, so zero shift rebuilds the stored map by construction (0.4237 against 0.4234),
+      and any shift can only lower it. The blocked outcome stands.'
+    response: The sentences that took the peak at zero shift as a sign of one clock are removed from the
+      data check and the conclusion, which now say the peak holds by construction. The data check and
+      the README now say that whether spikes and positions share a clock cannot be established for any
+      session, as the file holds the spikes only binned by position and heading. Outcome unchanged.
+  - claim: fig1f-not-behavioural
+    agrees: true
+    outcome: reproduced
+    reason: 'Not as stated. The numbers meet the claims file''s rule, which accepts either pairing, but
+      they match only with velocity at about 11.2% and direction of motion at about 13.4%. The notebook
+      and the record call this "the pairing of the Methods and Supplementary Fig. 5", which is wrong: the
+      Methods, the Supplementary Fig. 5 legend and the Results give velocity 13.4% and direction of motion
+      11.2%; only the Fig. 1f legend is ambiguous. Under that pairing no reading or measure comes within
+      tolerance. The matching reading, xyH_total_dropxy with selection (b), is not the main reading and
+      gives 593 cells, outside 697 +/- 69.7, and on the main reading the actual cells equal the untuned
+      cells. At minimum the outcome must carry assumed: true, and the attribution must be corrected. The
+      checks note of the claims file also misreads the paper: the Results, the Methods and Supplementary
+      Fig. 5 all agree.'
+    response: 'The attribution is corrected in the notebook and the record, and the outcome carries assumed:
+      true, with a deviation that says what was assumed. The notebook now prints, for every reading, whether
+      its analysed count is within 697 +/- 69.7, whether it meets the criterion in each pairing, and its
+      chance level: no reading meets the Results'' pairing, and no reading with a count within 697 +/- 69.7
+      meets either pairing, where untuned cells give 9.2% to 15.0% (cosine). The verified outcome is kept,
+      and a change to blocked (methods_underspecified) is proposed for the next round, on the same chance-level
+      ground as fig1d-hd-tuning. The misreading of the checks note is asked of a reader (questions/jercog-2019.yaml).'
+  - claim: fig2b-rh-tuning
+    agrees: true
+    outcome: blocked
+    reason: Cell 32.
+    response: No change.
+  - claim: model-fit
+    agrees: true
+    outcome: reproduced
+    reason: Cell 47.
+    response: No change.
+  - claim: fig2cd-variance-increase
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Cell 52: both readings now run, and neither is within tolerance.'
+    response: No change.
+  - claim: other-environments-similar
+    agrees: true
+    outcome: blocked
+    reason: Cell 73.
+    response: No change.
+  - claim: fig3b-preferred-angle-zero
+    agrees: true
+    outcome: reproduced
+    reason: 'The criterion is met (cell 55). The interpretation overstates the case: the recovery test gives
+      33-40% of fitted theta_p within 18 degrees from uniform true values, the data 63.1%, or 78.8% for
+      converged fits, so the outputs show that the fit inflates the peak, not that it produces all of
+      it. The test''s synthetic mix (a third of points distal) also differs from the data (about 12% distal).'
+    response: The conclusion, the summary, the README and the notes now say that the fit inflates the peak
+      and accounts for part of it, give the data's 63.1% and 78.8% beside the test's 33% to 40%, and note
+      the different share of distal points. Outcome unchanged.
+  - claim: fig3a-negative-modulation
+    agrees: true
+    outcome: not_reproduced
+    reason: Cell 58.
+    response: No change.
+  - claim: fig3c-reference-point-locations
+    agrees: true
+    outcome: not_reproduced
+    reason: Cell 61.
+    response: No change.
+  - claim: significant-cells-same-parameters
+    agrees: true
+    outcome: blocked
+    reason: Blocked through fig1d.
+    response: No change.
+  - claim: fig3f-distal-south-east
+    agrees: true
+    outcome: blocked
+    reason: 'The one S-E bin is marginal. That bin holds 15 points against upper limits of 14-15. In cell
+      76, which runs the same Environment A test with another draw, it drops out under surrogate (b) at
+      150 cm and appears under (b) at 75 cm. The bin is marginal and depends on the draw. This would matter
+      if the orientation of +y were settled.'
+    response: The notebook now draws the band for that bin again under five seeds (above in 5 of 5 draws
+      with distal beyond 150 cm, 3 of 5 beyond 75 cm), and the conclusion and notes call the bin marginal
+      and dependent on the draw. Outcome unchanged.
+  - claim: fig3e-no-central-clustering
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Yes, under the literal rule (cell 67). "27 is far more" than the 5 expected by chance is not
+      supported: smoothing with a standard deviation of 2 bins makes neighbouring bins strongly correlated,
+      so the chance count is very spread out, and its distribution over the surrogates is never computed.
+      "Most of them outside the box" (reading (b)) is not printed either.'
+    response: 'The notebook now computes the count of bins above in 1000 fresh uniform surrogates: median
+      3, 95th percentile 18, largest 32, and 0.6% reach 27 (reading (b): 95th percentile 65 against 175).
+      It prints that 169 of the 175 bins above under reading (b) lie outside the box. The conclusion and
+      the question to a reader now give these numbers. Outcome unchanged.'
+  - claim: fig3g-no-place-reference-correlation
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Reading (a) is stated as an assumption and is reasonable: the paper''s r and p imply 462-489
+      neurons (cell 70). I withdraw my round-1 partially_reproduced.'
+    response: No change.
+  - claim: supfig9-distal-all-environments
+    agrees: true
+    outcome: blocked
+    reason: 'Cell 76: B and C fail under either orientation.'
+    response: No change.
+  - claim: supfig9c-global-remapping
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Yes, with a caveat. The assumption that the circular arenas share the square''s centre is stated
+      and reasonable. Shuffling the neuron index lowers the true-pair mean distance whenever cells differ
+      in how compact their fields are and that difference holds across environments, even under fully
+      random remapping. The x and y correlations (A-B r = 0.58 and 0.61) are the stronger evidence against
+      remapping. Rate maps of the same cell across environments were never compared for duplication. "Centres
+      of mass of whole-arena maps lie near the middle of the box" is not printed. The summary and the README
+      do not mark the outcome as resting on an assumption.'
+    response: Added a null that moves each cell's second centre by one of the square's symmetries about
+      its centre, which keeps its distance from the middle and so its compactness; the true distances lie
+      below its bands too (5.87 to 6.33, 5.57 to 6.01, 5.38 to 5.82 cm). The y correlations and their p
+      are printed and the conclusion names the correlations as the more direct evidence. The data check
+      now compares each cell's rate maps across the environments of a day (none identical; same-cell
+      correlation of r(x, y) median 0.055, other cells -0.010), and the centres' distances from the box
+      centre are printed (median 3.0 to 3.7 cm). The summary and the README mark the outcome as assumed.
+      Outcome unchanged.
+  - claim: supfig9d-reference-point-stability
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Same assumption as supfig9c, stated and reasonable. The summary and the README do not mark
+      the outcome as resting on an assumption.'
+    response: The summary, the conclusion and the README now mark the outcome as assumed. Outcome unchanged.
+  - claim: cutoff-robustness
+    agrees: true
+    outcome: blocked
+    reason: Cell 38.
+    response: No change.
+- date: '2026-12-14'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 3. The proposed change of outcome for fig1f-not-behavioural and the analysis behind it
+    in the full executed notebook (cells 30, 35 and 36), with the attempt record, the claims file and the
+    paper. Its report is transcripts/jercog-2019/verifier-3-report.md.
+  results:
+  - claim: fig1f-not-behavioural
+    agrees: false
+    outcome: reproduced
+    reason: 'The numbers come from the data (cell 35) and the criterion is met as written. The claims file''s
+      criterion holds when both values are within tolerance under one pairing and one reading, and allows
+      either pairing; xyH_total_dropxy is one of its listed occupancy readings and selection (b) one of
+      its listed selections, run with the others and not built to reach this result, and the post-hoc
+      choice is stated and flagged with assumed: true. The 593 cells outside 697 +/- 69.7 go to how plausible
+      the reading is, not to the outcome, since the criterion sets no such link. The pairing is a misreading
+      of the paper by the claims file, to be reported, not corrected here. The chance level is far from
+      5% only on the readings that do not meet the criterion; on the matching reading it is 4.9% to 7.8%,
+      near the paper''s 5%, so the reason fig1d-hd-tuning was blocked does not carry over, and the procedure
+      is not underspecified to the point that the claim cannot be tested. The three other matching readings
+      (untuned cells 10.2% to 13.2%) are not evidence, so the outcome rests only on xyH_total_dropxy (b),
+      which keeps assumed: true justified. If a reader corrects the pairing, no reading meets the criterion,
+      and on the one reading with a calibrated chance level the outcome would be not_reproduced, not blocked.'
+    response: 'The outcome stays reproduced with assumed: true, and the proposal stays in the record with
+      the verifier''s view added to its reason. The notebook''s conclusion and summary, the README and
+      the notes now say that the verifier did not agree, and why.'
