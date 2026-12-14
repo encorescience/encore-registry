@@ -46,13 +46,18 @@ under (ii) resting on the code. The runs record 500 um in most 2000 ms runs, wit
 point, and 100 um around (2000, 500) um in the 4 s control and the Figure 6C and 6D runs. "Code
 reading, assumption" marks outcomes that hold under (ii) only with the point assumed for the runs
 that record none, (2000, 500) um; around the code's default or the Methods' point they are partially
-reproduced or not reproduced. At 100 um the spectral peaks and patterns match and the absolute
-powers of Table 7 are about 500 times smaller, which is why Figure 6C and 6D, whose runs record
-100 um, keep their outcomes. With 100 um around (2000, 500) um in every run, a variant added after
-the first verification, the patterns of Figure 6A and 6B hold as well; they fail only around the two
-points near the arena's longitudinal edge. The LFP analog does not locate the electrode, so the
-assumed point rests on the other runs' receipts. Table 5's firing rates match the data's rates of other cell types: the
-column appears permuted in the paper.
+reproduced or not reproduced. At 100 um Table 7's absolute powers are several hundred times the
+measured ones (for example 883 against 5.0e5 for the 4 s control), and the Figure
+6C pattern fails in every reading, which is why Figure 6C and 6D, whose runs record 100 um, keep
+their outcomes. The Figure 6B pattern also fails at 100 um under reading (i). With 100 um around
+(2000, 500) um in every run, a variant added after the first verification, the patterns of Figure
+6A and 6B hold; they fail only around the two points near the arena's longitudinal edge. The
+assumed point rests on the other runs' receipts. A test of where the LFP analog was computed does
+not settle it: in the three runs that record (2000, 500) um, the LFP's gamma band follows the cells
+near the arena's edge, while in the runs that record no point it follows those near (2000, 500) um.
+Either the test does not locate the electrode, or the receipts' point is not where the LFP was
+computed. Table 5's firing rates match the data's rates of other cell types: the column appears
+permuted in the paper.
 
 Checks made on the data: MD5 of every archive against `checksums.md5`; run names, stimulation
 rates and durations against the receipts and the descriptor; spike counts against `sumnumout.txt`;
