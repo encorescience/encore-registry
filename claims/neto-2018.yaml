@@ -101,7 +101,9 @@ claims:
     post-surgery set of the 16 electrodes of Fig. 1E against the set after deposition (Methods,
     Analysis, paragraph 4). Reproduced when none of the three comparisons has p < 0.05 and the
     values after deposition are below 100 kOhm; not reproduced when any comparison is
-    significant. The medians at each time point are reported either way.
+    significant. Whether "values under 100 kOhm" means every electrode or the group mean is not
+    stated; both are checked, and the 100 kOhm part holds under either. The medians at each
+    time point are reported either way.
 - id: fig2b-impedance-values
   statement: Across three polytrodes, the 1 kHz impedance was 1.1 +- 0.4 MOhm for the 48
     pristine electrodes and 0.084 +- 0.015 MOhm for the 48 PEDOT-coated electrodes, a decrease
@@ -123,7 +125,9 @@ claims:
     electrode was measured 3 times; whether the mean is over the 48 electrode means or over all
     144 measurements is not stated, and both readings are computed. Reproduced when both means
     are within tolerance under one reading and the pristine mean exceeds the PEDOT mean in each
-    of the three probes.
+    of the three probes. The paper gives no measure for "reliable across probes"; the per-probe
+    comparison is a choice made here, and the per-probe means and standard deviations are
+    reported.
 - id: fig2c-saline-noise
   statement: In saline at room temperature, sigma_Median noise was 5.7 +- 0.4 uV on pristine and
     3.9 +- 0.4 uV on PEDOT-coated electrodes, a reduction of about 30%.
@@ -209,9 +213,12 @@ claims:
   criterion: The recording amplifier2015-05-05T17_20_09, filtered as the Methods fix. The paper
     does not say whether this value is sigma_Median or sigma_RMS; both are computed (the code
     computes both for this file). Noise32chProbe.py (lines 121-158) averages only the channels
-    with sigma_RMS below 4 uV, its comment saying some channels were not connected; that rule
-    is applied, and the mean over all 32 channels is shown as a variant. Tolerance is the
-    stated spread. Reproduced when the mean is within tolerance under one of the two measures.
+    with sigma_RMS below 4 uV, in a block whose comment names the recordings through resistors
+    (1 kOhm to 10 MOhm) and says some channels were not connected; the shorted file is listed
+    among the same inputs (line 37), so whether the rule was applied to it is open. Two readings
+    of the channels are computed, those with sigma_RMS below 4 uV and all 32. Tolerance is the
+    stated spread. Reproduced when the mean is within tolerance under one of the measures and
+    one of the channel readings.
 - id: fig2h-urethane-noise-reduced
   statement: In cortex under urethane, sigma_Median noise was lower on PEDOT-coated than on
     pristine electrodes, 5.8 +- 0.5 uV against 8.4 +- 0.4 uV on average, a 30% reduction.
@@ -241,8 +248,8 @@ claims:
     p-value is also reported against the legend's 0.001 and 0.0001 marks.
 - id: fig2h-ketamine-noise
   statement: In cortex under ketamine, sigma_Median noise was 15.4 +- 1.2 uV on pristine and 14.8
-    +- 1.3 uV on PEDOT-coated electrodes, the saline noise reduction being masked by the much
-    larger variation in background spiking activity.
+    +- 1.3 uV on PEDOT-coated electrodes; the noise reduction seen in saline is likely preserved
+    in vivo but masked by the much larger variation in background spiking activity.
   source: Results, Noise Characterization In vivo, paragraphs 2 and 3; Figure 2H
   quote: Under ketamine the σ Median noise was 15.4 ± 1.2 μV in non-coated and 14.8 ± 1.3 μV in
     PEDOT coated microelectrodes.
@@ -376,3 +383,17 @@ claims:
     impedance the paper gives. Loss is Ze/(Ze + Za) with resistive magnitudes, as Supplementary
     Figure S5D describes the divider. The paper rounds ("around"), so a value that rounds to the
     printed one is also accepted.
+checks:
+- date: 2026-12-14
+  kind: agent
+  model: claude-opus-5-5
+  ready: true
+  changes:
+  - fig2h-ketamine-noise, statement now says the saline noise reduction is likely preserved in vivo but masked, as Results, Noise Characterization In vivo, paragraph 3 says; it had dropped "likely preserved".
+  - fig2b-impedance-values, criterion now names the per-probe comparison as a choice made here, since the paper gives no measure for "reliable across probes".
+  - fig1e-pedot-impedance-stable, criterion now names the two readings of "values under 100 kOhm" (every electrode or the group mean), which the paper leaves open.
+  - electronic-noise, criterion corrected; the sigma_RMS below 4 uV rule in Noise32chProbe.py lines 121-158 sits in a block labelled for the resistor recordings, so applying it to the shorted file is a reading, and both channel readings are now named as such.
+  - Checked against the code at the cited commits (filter, sigma_Median, channel lists, stats.sem, P2P window, P2P_MAX); the file's descriptions match.
+  - Open, fig1d-gold-impedance-unstable; the text says only that impedance "tend[s] to increase" and the legend's "*" cannot be assigned to the after-surgery comparison without the figure, so requiring p < 0.05 rests on the Methods' stability test and may ask more than the text states.
+  - Open, fig2c-saline-rms-median-similar; the 10% margin for "similar" is a choice, since the means it rests on are printed only in Fig. 2C, which was not available as an image.
+  - Open, not given claims; Fig. 2D's legend statement that the real part of the impedance is significantly lower on PEDOT electrodes (n = 3 each, no test named), and the argument that a ~2 uV noise reduction is irrelevant against spikes of 40-70 uV (Results, Noise Characterization In vivo, paragraph 3). Both are secondary to the claims already present.
