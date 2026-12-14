@@ -26,7 +26,9 @@ Where each parameter comes from:
   by a lowpass filter at 0.08 Hz". The filters are 4th-order Butterworth, applied forwards and
   backwards (an assumption; the paper gives no order or type). Variants with 2nd- and 8th-order
   Butterworth applied forwards and backwards, and 4th-order applied forwards only, are computed
-  for the event counts of Figure 8 in a block of the image at full resolution.
+  for the event counts of Figure 8 in a block of the image at full resolution; the 4th-order
+  filters applied forwards only are also run over the whole brain (signals _c), for the
+  event-locked curves and the event counts.
 - Modified Beer-Lambert law: the paper cites it (and Valley et al.) without coefficients.
   Extinction coefficients are Prahl's tabulation for haemoglobin at 535 and 620 nm, the LED
   wavelengths (single wavelengths, not the LED spectra: an assumption), and the differential
@@ -258,11 +260,16 @@ def signals(F, G, R, variants=False, filters=False):
                                                   -np.log10(R / R.mean(1, keepdims=True)))
     out["gcamp_uc"] = _lowpass(f, 3.0) / _lowpass(f, 0.08) - 1
     out["hbo_L"], out["hbr_L"] = beer_lambert(dAg, dAr, EQUAL_PATHLENGTH_CM)
+    # the same filters applied forwards only
+    out["gcamp_c"] = _lowpass(corr, 3.0, zero_phase=False) / _lowpass(corr, 0.08, zero_phase=False) - 1
+    out["hbo_c"], out["hbr_c"] = beer_lambert(
+        -np.log10(_lowpass(G, 1.0, zero_phase=False) / _lowpass(G, 0.08, zero_phase=False)),
+        -np.log10(_lowpass(R, 1.0, zero_phase=False) / _lowpass(R, 0.08, zero_phase=False)))
     return out
 
 
 SIGNALS = ["gcamp", "hbo", "hbr", "gcamp_nf", "hbo_nf", "hbr_nf", "gcamp_raw", "hbo_raw",
-           "hbr_raw", "gcamp_uc", "hbo_L", "hbr_L"]
+           "hbr_raw", "gcamp_uc", "hbo_L", "hbr_L", "gcamp_c", "hbo_c", "hbr_c"]
 
 
 def process_mouse(mouse, shift, mask, rows_grid, block=8):
@@ -270,7 +277,7 @@ def process_mouse(mouse, shift, mask, rows_grid, block=8):
     the filtered GCaMP dF/F, HbO and HbR (float16, pixels x frames) and variants: without the 3 Hz
     and 1 Hz low-pass (_nf); without any filter or slow normalisation, divided by the mean only
     (_raw); GCaMP without the hemodynamic correction (gcamp_uc); HbO and HbR with equal
-    pathlengths at both wavelengths (hbo_L, hbr_L).
+    pathlengths at both wavelengths (hbo_L, hbr_L); with the filters applied forwards only (_c).
 
     shift: (rows, cols) translation of the red image onto the green one.
     rows_grid: the image rows of the analysis grid; columns are every STEP-th column.
@@ -535,6 +542,9 @@ def analyse_mouse(mouse):
     on["hbo_nomorph"] = detect_onsets(X["hbo"], mask, keep, bad, ok, morphology=False)
     on["hbo_L"] = detect_onsets(X["hbo_L"], mask, keep, bad, ok)
     on["gcamp_uc"] = detect_onsets(X["gcamp_uc"], mask, keep, bad, ok)
+    # filters applied forwards only, with the frame and pixel exclusions of the main signals
+    on["gcamp_c"] = detect_onsets(X["gcamp_c"], mask, keep, bad, ok)
+    on["hbo_c"] = detect_onsets(X["hbo_c"], mask, keep, bad, ok)
     # the reading "followed by the HbO timecourse reaching the detection threshold": any frame
     # above the threshold in the window, not only an onset (and the same for "preceded")
     threshold_reading = {
@@ -548,13 +558,16 @@ def analyse_mouse(mouse):
                                   "gcamp_raw", "hbo_raw", "hbr_raw", "gcamp_uc", "hbo_L",
                                   "hbr_L"]),
                        ("hbo", ["gcamp", "hbo", "hbr"]),
-                       ("hbo_L", ["gcamp", "hbo_L", "hbr_L"])):
+                       ("hbo_L", ["gcamp", "hbo_L", "hbr_L"]),
+                       ("gcamp_c", ["gcamp_c", "hbo_c", "hbr_c", "gcamp_nf", "hbo_nf", "hbr_nf",
+                                    "gcamp_raw", "hbo_raw", "hbr_raw"]),
+                       ("hbo_c", ["gcamp_c", "hbo_c", "hbr_c"])):
         res, n = event_curves(on[lock], {k: X[k] for k in keys})
         curves[lock] = {k: np.nanmean(v[n > 0], 0) for k, v in res.items()}
         c = curves[lock]
         if "hbo" in c:
             c["hbt"] = c["hbo"] + c["hbr"]  # HbT = HbO + HbR, so its mean curve is the sum
-        for v in ("_nf", "_raw"):
+        for v in ("_nf", "_raw", "_c"):
             if "hbo" + v in c:
                 c["hbt" + v] = c["hbo" + v] + c["hbr" + v]
         curves[lock + "_npix"] = int((n > 0).sum())

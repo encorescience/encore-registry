@@ -3,7 +3,8 @@
 Tests the findings of [Bakker et al. (2025)](https://doi.org/10.1117/1.nph.12.s1.s14606) that can
 be tested on [DANDI:001210](https://dandiarchive.org/dandiset/001210/0.241111.1757), which holds the
 raw GCaMP and intrinsic optical imaging of two mice, one Sham (M32) and one CaCl (M34), at the
-first of the paper's three acquisitions. The paper analysed 34 mice.
+first of the paper's three acquisitions. The paper describes 34 mice, of which 32 (15 CaCl, 17 Sham)
+were analysed.
 
 | Claim | Outcome |
 |---|---|
@@ -27,11 +28,16 @@ Every outcome rests on assumptions. The dandiset holds raw frames, so the coregi
 cameras, the hemodynamic correction, the filters, the conversion to HbO and HbR and the brain mask
 are rebuilt from the Methods, with the details the paper does not give (coefficients, pathlengths,
 filter order, the form of the correction) assumed and stated in `nvc.py`. The HbO delay depends on
-the assumed ratio of pathlengths. The Figure 8 event counts give about 2.6 GCaMP events per HbO
-event where the paper has about 10, and the chance level of the event matches is about twice the
-paper's, so the procedures differ. In a block at full resolution the values change little with
-the filter order but move towards the paper's when the filters are applied forwards only, which
-the paper does not rule out, so the three Figure 8 claims are blocked as methods underspecified.
+the assumed ratio of pathlengths and on the filters being applied forwards and backwards: applied
+forwards only, they delay HbO by 1.27 s, outside the tolerance, and fill the GCaMP dip. Zero-phase
+filters are kept because the paper reports that unfiltered data give very similar curves, which
+holds with them and not with filters applied forwards only. The Figure 8 event counts give about
+2.6 GCaMP events per HbO event where the paper has about 10, and the chance level of the event
+matches is about twice the paper's, so the procedures differ. Filters applied forwards only raise
+the ratio (4.3 over both mice) and lower the "followed" chance level (3.5%, paper 5.1%), but move
+other values away from the paper's, such as the "preceded" chance level (14.0%, paper 25.8%). The
+paper does not say how its filters were applied, so the three Figure 8 claims are blocked as
+methods underspecified.
 
 Checks made on the data (in the notebook's data check): the files' metadata against the Methods
 (rate, image size, groups, wavelengths); units and ranges of the computed signals; one clock for
@@ -44,7 +50,7 @@ wavelength is given as 567 nm.
 The attempt record, with the reasons and the differences from the paper's method, is
 [`attempts/bakker-2025-02.yaml`](../../attempts/bakker-2025-02.yaml).
 
-- `reproduce_bakker_2025.ipynb`: the analysis. It takes about 14 minutes, most of it streaming the
+- `reproduce_bakker_2025.ipynb`: the analysis. It takes about 22 minutes, most of it streaming the
   six files of about 9.4 GB each and processing them on every second pixel.
 - `nvc.py`: reading the image series by rows from the archive, coregistration, the brain mask, the
   corrected GCaMP dF/F, HbO and HbR, the outlier exclusions, event detection, event-locked curves

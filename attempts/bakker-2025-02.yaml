@@ -29,8 +29,9 @@ outcomes:
   notes: In the Sham mouse M32, the only Sham mouse in the dandiset, HbO rises by 2.29 uM from the detection
     frame to its peak at +1.07 s, and HbR is 0.93 uM lower at that frame than at the detection frame.
     The CaCl mouse M34 gives +1.43 and -0.76 uM. In M32 both signs hold for every ratio of the two pathlengths
-    from 1 to 20 (HbO +2.00 to +9.20 uM, HbR -0.56 to -9.31 uM). "Every mouse tested" is one Sham mouse.
-    The concentrations are in uM from decadic absorbance; their absolute scale rests on the assumed pathlengths.
+    from 1 to 20 (HbO +2.00 to +9.20 uM, HbR -0.56 to -9.31 uM), and with the filters applied forwards
+    only (M32 +2.49 and -0.97 uM, M34 +1.73 and -0.79 uM). "Every mouse tested" is one Sham mouse. The
+    concentrations are in uM from decadic absorbance; their absolute scale rests on the assumed pathlengths.
   deviations:
   - One Sham mouse of the paper's 17; the dandiset holds no other.
   - The dandiset holds raw frames. The red camera is moved onto camera 1 by a translation found by phase
@@ -41,7 +42,11 @@ outcomes:
     reflectance with an intercept, the fluorescence divided by the fit; the umIT code the paper used is
     not in its repository.
   - Filters (Methods, Normalization and filtering; Hemodynamic calculations; 3 Hz, 1 Hz and 0.08 Hz low-pass)
-    assumed to be 4th-order Butterworth applied forwards and backwards; the paper gives no type or order.
+    assumed to be 4th-order Butterworth applied forwards and backwards; the paper gives no type or order,
+    nor how they were applied. Zero phase is preferred because the paper reports that unfiltered data
+    give very similar curves (Appendix, Figure 10, "the same analysis was done on unfiltered data, showing
+    very similar results"), which holds here with zero-phase filters and not with filters applied forwards
+    only; a whole-brain run with the filters applied forwards only is shown.
   - HbO and HbR by the modified Beer-Lambert law (Methods, Hemodynamic calculations) with Prahl's extinction
     coefficients at 535 and 620 nm and assumed pathlengths of 0.04 and 0.4 cm; the paper gives neither.
     The notebook shows pathlength ratios from 1 to 20.
@@ -64,11 +69,17 @@ outcomes:
     give HbO 1.133, 1.000 and 0.933 s and HbT 0.800, 0.867 and 0.867 s, within the tolerance; ratios of
     1 and 2 give HbO 1.400 and 1.333 s and HbT 0.667 and 0.733 s, outside it. Pathlengths at 620 nm several
     times those at 535 nm are what light absorption in tissue implies, so the main ratio of 10 is the
-    assumption adopted. Without the hemodynamic correction the HbO delay is 1.000 s.
+    assumption adopted. Without the hemodynamic correction the HbO delay is 1.000 s. With the same filters
+    applied forwards only, and the events detected on those signals, the HbO delay is 1.267 s in both
+    mice, just outside the tolerance, and the HbT delay 1.133 s (M34 1.067 s); over ratios of 1 to 20
+    the forwards-only HbO delay of M32 is 1.200 to 1.667 s, within the tolerance only at 20. Locked to
+    the same forwards-only events, the unfiltered curves give an HbO delay of 1.000 s (M32) and 0.933
+    s (M34), so the added 0.27 s is the lag of the filters.
   deviations:
   - The same reconstruction of the preprocessing as for fig2-nvc-present-rest (coregistration by translation,
     assumed form of the hemodynamic correction, assumed filters, assumed pathlengths, mask drawn here,
-    every second pixel); the outcome rests on the pathlength assumption.
+    every second pixel); the outcome rests on the pathlength assumption and on the filters being applied
+    forwards and backwards, chosen for the reason given under fig2-nvc-present-rest.
   - One Sham mouse of 17.
 - claim: fig2-back-to-baseline-5s
   outcome: reproduced
@@ -78,8 +89,9 @@ outcomes:
   notes: At +5 s the GCaMP, HbO and HbR curves of M32 are at 0.012, 0.075 and 0.180 of their largest absolute
     deviation within 0 to 5 s, all below 0.25 (M34 0.066, 0.117 and 0.068). Under every pathlength ratio
     L620/L535 from 1 to 20 all three stay below 0.25 in both mice; the largest value is M32 HbR at a ratio
-    of 1, 0.204. All three stay below 25% from +4.47 s on (M34 +3.93 s), and below 10% only from +8.40
-    s (M34 +5.93 s).
+    of 1, 0.204. With the filters applied forwards only they are 0.079, 0.084 and 0.134 (M34 0.034, 0.215
+    and 0.148), also below 0.25. All three stay below 25% from +4.47 s on (M34 +3.93 s), and below 10%
+    only from +8.40 s (M34 +5.93 s).
   deviations:
   - The same reconstruction of the preprocessing as for fig2-nvc-present-rest.
   - One Sham mouse of 17.
@@ -91,10 +103,15 @@ outcomes:
   notes: In M32 the GCaMP curve falls to -0.0101 at -1.40 s before its peak of +0.0589 at +0.07 s, and
     to -0.0200 at +1.67 s after it, both below the reference (mean over -5 to -3 s) of -0.0023 and below
     0 (the variant). M34 shows both (-0.0072 and -0.0130 against -0.0018), so 2 of 2 mice show the dip
-    and the undershoot. Without the hemodynamic correction both mice show them too.
+    and the undershoot. Without the hemodynamic correction both mice show them too. With the filters applied
+    forwards only, the last minimum before the peak in M32 is -0.0026 at -1.53 s, not below the reference
+    of -0.0028 though below 0, and the undershoot (-0.0153) is below it; in M34 neither is below the reference.
+    Locked to the same forwards-only events, the unfiltered GCaMP shows both (M32 -0.0079 and -0.0202
+    against -0.0030), so the forwards-only filters fill the dip.
   deviations:
   - The same reconstruction of the GCaMP preprocessing as for fig2-nvc-present-rest (assumed form of the
-    hemodynamic correction and filters, mask drawn here, every second pixel).
+    hemodynamic correction and filters, mask drawn here, every second pixel); the outcome rests on the
+    filters being applied forwards and backwards, chosen for the reason given under fig2-nvc-present-rest.
   - One Sham mouse of 17.
 - claim: fig10-unfiltered-similar
   outcome: reproduced
@@ -109,15 +126,21 @@ outcomes:
     Without any filter or slow normalisation (each signal divided by its mean) the dip and undershoot
     remain (M32 -0.0155 and -0.0263 against -0.0086, M34 -0.0140 and -0.0192 against -0.0097), HbO peaks
     after GCaMP, and the correlations with the filtered curves are 0.970 or more. The test has little
-    power as the criterion sets it, since low-pass filters change curves averaged over many events and
-    pixels little, so the threshold of 0.8 is easily met.
+    power as the criterion sets it, since zero-phase low-pass filters change curves averaged over many
+    events and pixels little, so the threshold of 0.8 is easily met. Filters applied forwards only do
+    change them. Locked to the events of that run, filtered and unfiltered curves correlate at 0.893 (GCaMP),
+    0.710 (HbO) and 0.770 (HbR) in M32 and 0.651, 0.416 and 0.438 in M34, and the HbO delay is 1.267 s
+    filtered against 1.000 s unfiltered in M32, so under those filters the claim would not hold. This
+    claim and the choice of zero-phase filters are not independent, since the paper's statement tested
+    here is the main evidence for that choice.
   deviations:
   - The paper's unfiltered fluorescence (fluo_nofilt) is not in the dandiset; here it is the corrected
     fluorescence divided by its 0.08 Hz low-pass, and the unfiltered HbO and HbR are computed from the
     reflectance divided by its 0.08 Hz low-pass. Keeping the slow normalisation is a choice made here,
     as the paper does not say whether its unfiltered data were normalised; a variant without it (divided
     by the mean only) is shown and gives the same result.
-  - The same reconstruction of the preprocessing as for fig2-nvc-present-rest.
+  - The same reconstruction of the preprocessing as for fig2-nvc-present-rest; the outcome rests on the
+    filters being applied forwards and backwards.
   - One Sham mouse of 17.
 - claim: fig4b-hbo-detected-curves
   outcome: reproduced
@@ -130,7 +153,11 @@ outcomes:
     events and the curves recomputed for pathlength ratios of 2 to 20, all three conditions hold in both
     mice. At a ratio of 1 with the same events, M32 HbO does not rise towards the GCaMP peak (-2.09 against
     -1.65 uM) while M34 HbO does; with the HbO events detected on the equal-pathlength HbO, all three
-    conditions hold in both mice (M32 -0.44 against -1.14 uM, M34 +0.10 against -0.35 uM).
+    conditions hold in both mice (M32 -0.44 against -1.14 uM, M34 +0.10 against -0.35 uM). With the
+    filters applied forwards only all three hold in M32 (6.25 against 2.11 uM; HbO +1.19 against +0.31
+    uM); in M34 the first local maximum of the HbO-locked HbO curve after the event is at -2.74 uM, and
+    the HbO and timing conditions fail. The criterion is on the Sham mouse. The timing condition would
+    also pass if HbO began to rise after GCaMP departs from zero; this is asked in questions/bakker-2025.yaml.
   deviations:
   - The same reconstruction of the preprocessing as for fig2-nvc-present-rest; the third condition rests
     on the pathlength assumption in M32 when the HbO events are kept and only the pathlengths of the curves
@@ -153,17 +180,20 @@ outcomes:
     are 58.2 and 26.2% without the closing and opening, 63.1 and 36.7% with equal pathlengths, 57.7 and
     35.1% with GCaMP without the hemodynamic correction, 63.2 and 35.6% on the pixels where the cameras
     align to 2 pixels or better, and 65.5 and 32.0% under the reading in which the other signal only has
-    to be above the threshold in the window (asked in questions/bakker-2025.yaml). No variant brings the
-    six values within tolerance. Each group is one mouse. In the central block, the forward-only filter
-    lowers "followed" from 16.4 to 8.5% (M32) and from 27.1 to 6.3% (M34) and "preceded" from 55.8 to
-    40.3% and from 69.7 to 38.7%. The paper states a chance level for these matches (fig8ef-random-matches,
-    5.1% for "followed"); the procedure here gives 9.91%, about twice it, so the procedures differ, and
-    under the protocol the outcome is blocked as methods_underspecified though the analysis ran. In a
-    block of 64 x 128 pixels at the centre of each brain mask, the values change little with the grid
-    (full resolution or every second pixel) or with Butterworth orders of 2, 4 and 8 applied forwards
-    and backwards, but a 4th-order filter applied forwards only moves them towards the paper's. The paper
-    gives neither the filter type nor how it was applied, so no choice has a defensible basis. Question
-    for the authors in finding 6.
+    to be above the threshold in the window (asked in questions/bakker-2025.yaml). With 4th-order filters
+    applied forwards only over the whole brain, preceded is 46.4% (Sham 50.3, CaCl 42.6) and followed
+    14.7% (Sham 18.4, CaCl 11.1), so three of the six values are within tolerance (all and Sham preceded,
+    CaCl followed) and three are not. No variant brings all six within tolerance. Each group is one mouse.
+    In a block of 64 x 128 pixels at the centre of each brain mask, the values change little with the
+    grid (full resolution or every second pixel) or with Butterworth orders of 2, 4 and 8 applied forwards
+    and backwards; the filter applied forwards only lowers followed from 16.4 to 8.5% (M32) and from 27.1
+    to 6.3% (M34), and preceded from 55.8 to 40.3% (M32, further from the paper's 49.6) and from 69.7 to
+    38.7% (M34). The paper states a chance level for these matches (fig8ef-random-matches, 5.1% for followed);
+    the main procedure gives 9.91%, about twice it, so the procedures differ, and under the protocol the
+    outcome is blocked as methods_underspecified though the analysis ran. Filters applied forwards only
+    are one candidate for the difference and do not settle it, since their chance levels are 3.50% for
+    followed (below the paper's) and 13.99% for preceded (paper 25.8%), and with them filtered and unfiltered
+    curves no longer agree (fig10-unfiltered-similar). Question for the authors in finding 6.
   deviations:
   - The same reconstruction of the preprocessing as for fig2-nvc-present-rest; HbO events depend on the
     assumed filters, coefficients and pathlengths, which the paper does not give.
@@ -185,17 +215,20 @@ outcomes:
   notes: Under the claim's seed (mean of 10 draws, random frames without a full 2 s window skipped), random
     GCaMP timepoints are followed by an HbO event in 9.92% (all; paper 5.1, tolerance 0.51), 10.71% (Sham;
     5.2) and 9.13% (CaCl; 5.0), and random HbO timepoints are preceded by a GCaMP event in 23.23% (all;
-    25.8, tolerance 2.58, just outside), 25.47% (Sham; 25.7, within) and 20.99% (CaCl; 26.0, outside).
-    Both random "all" values are below the observed ones (9.92 against 31.1%, 23.23 against 63.3%). Over
-    the seed and the seed plus 1000 to 4000, the "all" values range over 9.91 to 9.92% and 23.21 to 23.25%;
-    the ten draws under the claim's seed span 10.66 to 10.75% and 25.38 to 25.57% in M32. The expected
-    values computed without draws are 9.91 and 23.24%. Over the whole-brain variants of fig8cd-detection-matches
-    the expected "followed" value is 8.51 to 15.15%; in the central block it is 8.05 to 8.37% (M32) and
-    9.27 to 9.49% (M34) under Butterworth orders 2 to 8 applied forwards and backwards, and 3.59 and 1.97%
-    with the filter applied forwards only. This is the paper's chance level for the matches of fig8cd-detection-matches,
-    and the procedure here gives about twice it, so the procedures differ; the claim is blocked as methods_underspecified,
-    as is fig8cd-detection-matches, on which it depends. The paper gives neither the filter type nor how
-    it was applied. Question for the authors in finding 6.
+    25.8, tolerance 2.58, just inside the lower limit of 23.22), 25.47% (Sham; 25.7, within) and 20.99%
+    (CaCl; 26.0, outside). Both random "all" values are below the observed ones (9.92 against 31.1%, 23.23
+    against 63.3%). Over the seed and the seed plus 1000 to 4000, the "all" values range over 9.91 to 9.92%
+    and 23.21 to 23.25%; the ten draws under the claim's seed span 10.66 to 10.75% and 25.38 to 25.57%
+    in M32. The expected values computed without draws are 9.91 and 23.24%. Over the zero-phase whole-brain
+    variants of fig8cd-detection-matches the expected "followed" value is 8.51 to 15.15%; in the central
+    block it is 8.05 to 8.37% (M32) and 9.27 to 9.49% (M34) under Butterworth orders 2 to 8 applied forwards
+    and backwards. With the filters applied forwards only it is 3.50% over the whole brain (Sham 4.60,
+    CaCl 2.39; central block 3.59 and 1.97%), below the paper's, and the expected "preceded" value 13.99%
+    (Sham 15.16, CaCl 12.81), further from the paper's 25.8% than the main 23.24%. This is the paper's
+    chance level for the matches of fig8cd-detection-matches, and the main procedure gives about twice
+    it, so the procedures differ; the claim is blocked as methods_underspecified, as is fig8cd-detection-matches,
+    on which it depends. The paper gives neither the filter type nor how it was applied. Question for
+    the authors in finding 6.
   deviations:
   - The same reconstruction of the preprocessing as for fig2-nvc-present-rest.
   - One mouse per group.
@@ -210,12 +243,14 @@ outcomes:
     over both mice, is 2.57; (b) 2.55; (c) 2.55; Sham only 2.63 under every reading (paper about 10, tolerance
     2.5). Without the closing and opening the ratio is 2.86 to 2.88, with equal pathlengths 1.89 to 1.92,
     with GCaMP without the hemodynamic correction 2.06 to 2.29, and on the pixels where the cameras align
-    to 2 pixels or better 2.27 to 2.28. In the central block the ratio is the same at full resolution
-    and on the grid (M32 3.72 and 3.72, M34 2.82 and 2.96), changes little with Butterworth orders 2 to
-    8 (3.70 to 3.74, 2.71 to 2.84), and rises to 5.41 (M32) and 8.26 (M34) with the filter applied forwards
-    only. The HbO event rate is what makes the chance level of fig8ef-random-matches twice the paper's,
-    so the event procedures differ, and the ratio depends on a filter detail the paper does not give.
-    Blocked as methods_underspecified; question for the authors in finding 6.
+    to 2 pixels or better 2.27 to 2.28. With the filters applied forwards only, over the whole brain,
+    it is 3.62 in M32 and 5.75 in M34, and the readings give 3.62 to 4.68, still outside the tolerance.
+    In the central block the ratio is similar at full resolution and on the grid (M32 3.72 and 3.72,
+    M34 2.82 and 2.96), changes little with Butterworth orders 2 to 8 (3.70 to 3.74, 2.71 to 2.84), and
+    rises to 5.41 (M32) and 8.26 (M34) with the filter applied forwards only. The HbO event rate is what
+    makes the chance level of fig8ef-random-matches twice the paper's under the main procedure, so the
+    event procedures differ, and the ratio depends on a filter detail the paper does not give. Blocked
+    as methods_underspecified; question for the authors in finding 6.
   deviations:
   - The same reconstruction of the preprocessing as for fig2-nvc-present-rest.
   - Counts are over every second pixel in each dimension; the full-resolution block shows the ratio does
@@ -345,9 +380,10 @@ findings:
   about: data
   severity: minor
   statement: The movement series is a binary mask (1 no movement, 0 movement, as the processing module's
-    description says) stored as a SpatialSeries of positions in meters. Its periods of movement are 35
-    frames or longer, which suggests the 1 s padding is already applied, and every frame from 9000 on
-    is marked as moved; neither is documented, and the raw treadmill signal is not included.
+    description says) stored as a SpatialSeries of positions in meters. Apart from the final run, its
+    periods of movement are 35 frames or longer, which suggests the 1 s padding is already applied; the
+    final run (7 frames in M32, 10 in M34) covers every frame from 9000 on, which is marked as moved.
+    Neither is documented, and the raw treadmill signal is not included.
   notebook: reproduce_bakker_2025.ipynb
   output: finding-movement-binary
 - kind: metadata_error
@@ -363,11 +399,11 @@ findings:
     correction after Valley et al., or the type and order of its filters and whether they were applied
     forwards only or forwards and backwards; these run in Labeo's umIT package, which is not in the paper's
     repository. The delay of fig2b-hbo-delay-1s depends on the ratio of the pathlengths (1.000 s at a
-    ratio of 10, 1.400 s at 1). The event matches of Figure 8 and their chance level depend on how the
-    filters were applied (in a central block, a chance level for "followed" of 8.2% in M32 and 9.3% in
-    M34 with zero-phase filters, 3.6% and 2.0% with filters applied forwards only; paper 5.1%). Question
-    for the authors, which coefficients, pathlengths, correction and filters did the pipeline use, and
-    were the filters applied forwards only?
+    ratio of 10, 1.400 s at 1) and on how the filters were applied (1.267 s with filters applied forwards
+    only). The event matches of Figure 8 and their chance level depend on how the filters were applied
+    (over the whole brain, a chance level for "followed" of 9.91% with zero-phase filters and 3.50% with
+    filters applied forwards only; paper 5.1%). Question for the authors, which coefficients, pathlengths,
+    correction and filters did the pipeline use, and were the filters applied forwards only?
   about: paper
 inputs: []
 verifications:
@@ -457,7 +493,14 @@ verifications:
       The not_reproduced outcome stands as computed, but it may be judging the rebuilt pipeline more than
       the data, and methods_underspecified would be a defensible alternative outcome. Problem 8: the Fig.
       8 legend could mean HbO above threshold at any frame and not only an HbO onset; that reading would
-      raise the match rates, so it cannot rescue the claim.'
+      raise the match rates, so it cannot rescue the claim. Problem 4 (does not affect a conclusion): the two cameras
+      are aligned by translation only; in M32 the remaining misalignment is up to (-4, -8) pixels, and
+      the paper fixes registrations by hand when they are off by more than 3 pixels. This degrades the
+      hemodynamic correction and HbO/HbR pixel by pixel; whole-brain curves are barely affected, and pixel-wise
+      matching would be pushed down, not up as observed. Problem 5 (does not affect a conclusion): with
+      STEP = 2 the closing and opening act on a 256 x 256 grid, so a 3 x 3 element covers about 6 x 6
+      native pixels; this is a stated deviation, bracketed by the run without morphology, and running at
+      full resolution on a sub-region was possible and was not done. fig8 fails either way.'
     response: 'Added the outputs asked for: onset counts and matches under GCaMP without the hemodynamic
       correction, on the pixels where the cameras align to 2 pixels or better (problem 4), and in a block
       of 64 x 128 pixels at the centre of each brain mask at full resolution and on the grid (problem
@@ -624,3 +667,200 @@ verifications:
     reason: There is one mouse per group and A1 only. The movement masks are present (507 and 959 moved
       frames), but no test is possible.
     response: No change.
+- date: '2026-12-13'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: The full executed notebook of the first revision, with its conclusion cells and summary, the
+    helper module nvc.py, the claims file, the attempt record and the README, with the paper's full text.
+    The verifier checked every value cited for fig2, fig10, fig4b, fig8 and the diagnostics block against
+    the printed outputs. Its report is transcripts/bakker-2025/verifier-2-report.md.
+  results:
+  - claim: fig2-nvc-present-rest
+    agrees: true
+    outcome: reproduced
+    reason: Agrees. Marked assumed, and its deviations name the assumptions (the reconstructed preprocessing,
+      a translation-only coregistration, the form of the correction, the filters, the pathlengths and
+      the mask). One assumption is not stated as something the outcomes rest on, that the filters are
+      applied forwards and backwards; the record uses forwards-only filtering as the reason to block the
+      Fig. 8 claims, but runs none of the curve claims under it.
+    response: The whole-brain pipeline now also runs with the filters applied forwards only, with events
+      detected on those signals, and each curve claim prints its values under it; here HbO still rises
+      and HbR falls (M32 +2.49 and -0.97 uM). The filter deviation now says why zero phase is preferred
+      (the paper's statement that unfiltered data give very similar curves holds with zero-phase filters
+      and not with forwards-only ones). Outcome unchanged.
+  - claim: fig2b-hbo-delay-1s
+    agrees: true
+    outcome: reproduced
+    reason: Agrees; the pathlength dependence is shown and a ratio of 10 is reasonable. The verifier's own
+      estimate, not in the notebook, is that a 4th-order Butterworth applied forwards only delays a signal
+      by about 0.42 s at 1 Hz and 0.14 s at 3 Hz, which would push the HbO delay from 1.000 s to roughly
+      1.3 s, outside the 1.25 s limit. So the claim rests on the zero-phase assumption as well as on the
+      pathlength assumption, and the record should say so, or the curves should be shown under that variant.
+    response: Added the run the verifier asked for. With the filters applied forwards only the HbO delay
+      is 1.267 s in both mice, just outside the tolerance, as the verifier estimated; locked to the same
+      events the unfiltered curves give 1.000 s (M32), so the 0.27 s is the filters' lag. The notes, deviations
+      and result cell now say the outcome rests on zero-phase filtering. Zero phase is kept as the main
+      analysis because the paper reports that unfiltered data give very similar curves, which holds with
+      zero-phase filters (correlations 0.998 or more) and not with forwards-only ones (HbO 0.710 in M32).
+      Outcome unchanged; no change is proposed, since zero-phase filtering is the choice the paper best
+      supports.
+  - claim: fig2-back-to-baseline-5s
+    agrees: true
+    outcome: reproduced
+    reason: Agrees; the pathlength dependence is now shown (cell 28).
+    response: Added the values with the filters applied forwards only (M32 0.079, 0.084 and 0.134), all
+      below 0.25. Outcome unchanged.
+  - claim: fig2a-gcamp-dip-and-undershoot
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with the outcome and its stated assumptions (as for the other reproduced claims).
+    response: Ran it with the filters applied forwards only, as for fig2b. The M32 dip is then -0.0026,
+      not below the reference of -0.0028, while the unfiltered GCaMP locked to the same events shows both
+      minima. The notes, deviations and result cell now say the outcome rests on zero-phase filtering.
+      Outcome unchanged.
+  - claim: fig10-unfiltered-similar
+    agrees: true
+    outcome: reproduced
+    reason: Agrees. The low power of the correlation threshold, noted in round 1, is now stated in the
+      record.
+    response: Added the filtered and unfiltered curves locked to the events of the forwards-only run. They
+      correlate at 0.893, 0.710 and 0.770 in M32, so under forwards-only filters the claim would not hold.
+      The notes now say the outcome rests on zero-phase filtering and that this claim and the choice of
+      zero-phase filters are not independent. Outcome unchanged.
+  - claim: fig4b-hbo-detected-curves
+    agrees: true
+    outcome: reproduced
+    reason: Agrees; the pathlength dependence is shown (cell 37). Possibly also not run under the forwards-only
+      filters. Claims-file reading reported, not corrected, that the timing test (HbO at the GCaMP peak
+      frame above its value 2 s earlier) does not test the paper's "increase of HbO before the GCaMP curve
+      shows a clear divergence from zero"; GCaMP has already diverged by its peak (here at -0.60 s), so
+      HbO that starts rising after GCaMP would still pass.
+    response: Added the forwards-only run, under which all three conditions hold in M32 (the Sham mouse
+      the criterion uses) and the HbO and timing conditions fail in M34. The claims-file reading is added
+      to questions/bakker-2025.yaml as a question for a reader, and the claim is unchanged. Outcome unchanged.
+  - claim: fig8cd-detection-matches
+    agrees: true
+    outcome: blocked
+    reason: Agrees with blocked, methods_underspecified. The firm ground is that the procedure's own chance
+      level for "followed" is 9.91% against the paper's 5.1%. The forwards-only explanation is incomplete
+      and should be presented as one candidate, not as the explanation. Forwards-only filtering "moves
+      the values towards the paper's" holds for the event ratio and for "followed", but not for every
+      value; M32 "preceded" goes from 55.8 to 40.3% against the paper's 49.6, and "chance preceded" from
+      30.14 to 19.43% in M32 and from 25.19 to 16.41% in M34, against 25.7 and 26.0. Round-1 problems
+      4 (camera alignment) and 5 (analysis grid) appear in the record only as "problem 4" and "problem
+      5" inside the responses; neither is stated in any reason. Both were marked as not affecting a conclusion.
+    response: The round-1 reason for this claim now gives problems 4 and 5 in the verifier's round-1 words.
+      The sentences are narrowed to the values forwards-only filtering moves towards the paper's,
+      and they now say it moves others away and is one candidate. A whole-brain forwards-only run is added
+      (preceded 46.4%, followed 14.7%, three of six values within tolerance; chance levels 3.50 and 13.99%).
+      Outcome unchanged.
+  - claim: fig8ef-random-matches
+    agrees: true
+    outcome: blocked
+    reason: Agrees. "23.23% (all; 25.8, tolerance 2.58, just outside)" is wrong; the lower limit is 25.8
+      minus 2.58, 23.22, so 23.23 is just inside, and over the five seeds the value runs from 23.21 to 23.25.
+      The outcome does not change, because the three "followed" values are far outside.
+    response: Corrected to just inside in the notes and the result cell, with the range over the seeds.
+      Added the whole-brain forwards-only chance levels (3.50% followed, 13.99% preceded). Outcome unchanged.
+  - claim: fig8ab-gcamp-more-events
+    agrees: true
+    outcome: blocked
+    reason: Agrees. The full resolution and grid values, "M34 2.82 and 2.96", differ by about 5%, so "similar"
+      would be accurate where the text says they give the same values. Cell 53 "change little with ...
+      the pathlengths, the hemodynamic correction" holds only next to the gap to the paper; in cell 46
+      the ratio drops from 2.57 to 1.89 with equal pathlengths and to 2.11 without the correction.
+    response: '"The same" is now "similar", and the Summary now says the values stay far from the paper''s
+      under these variants though some move, giving 1.89 and 2.11 against 2.57. Added the whole-brain forwards-only
+      ratio (readings 3.62 to 4.68). Outcome unchanged.'
+  - claim: table1-nvc-differs-between-areas
+    agrees: true
+    outcome: blocked
+    reason: Agrees; cells 12 and 17 confirm two mice, A1 only, and no atlas, ROI or seed.
+    response: No change.
+  - claim: fig3c-gcamp-right-higher-than-left
+    agrees: true
+    outcome: blocked
+    reason: Agrees; cells 12 and 17 confirm two mice, A1 only, and no atlas, ROI or seed.
+    response: No change.
+  - claim: fig3c-motor-lowest-gcamp-peak
+    agrees: true
+    outcome: blocked
+    reason: Agrees; cells 12 and 17 confirm two mice, A1 only, and no atlas, ROI or seed.
+    response: No change.
+  - claim: fig3c-hbo-sensory-visual-higher
+    agrees: true
+    outcome: blocked
+    reason: Agrees; cells 12 and 17 confirm two mice, A1 only, and no atlas, ROI or seed.
+    response: No change.
+  - claim: fig3c-hbr-retrosplenial-highest
+    agrees: true
+    outcome: blocked
+    reason: Agrees; cells 12 and 17 confirm two mice, A1 only, and no atlas, ROI or seed.
+    response: No change.
+  - claim: fig3c-no-hemisphere-difference-hemodynamics
+    agrees: true
+    outcome: blocked
+    reason: Agrees; cells 12 and 17 confirm two mice, A1 only, and no atlas, ROI or seed.
+    response: No change.
+  - claim: fig3c-delay-retrosplenial-longest
+    agrees: true
+    outcome: blocked
+    reason: Agrees; cells 12 and 17 confirm two mice, A1 only, and no atlas, ROI or seed.
+    response: No change.
+  - claim: fig3c-strength-homotopic-differences
+    agrees: true
+    outcome: blocked
+    reason: Agrees; cells 12 and 17 confirm two mice, A1 only, and no atlas, ROI or seed.
+    response: No change.
+  - claim: fig9-ultrasound-diameter-change
+    agrees: true
+    outcome: blocked
+    reason: Agrees with the blocked outcome (data_missing).
+    response: No change.
+  - claim: table2-nvc-no-group-difference
+    agrees: true
+    outcome: blocked
+    reason: Agrees; cells 12 and 17 confirm two mice and A1 only.
+    response: No change.
+  - claim: fig11-nvc-no-group-difference-areas
+    agrees: true
+    outcome: blocked
+    reason: Agrees; cells 12 and 17 confirm two mice, A1 only, and no atlas, ROI or seed.
+    response: No change.
+  - claim: fig6a-rsn-homotopic-retrosplenial-visual
+    agrees: true
+    outcome: blocked
+    reason: Agrees; cells 12 and 17 confirm no atlas, ROI or seed.
+    response: No change.
+  - claim: fig6a-hbr-higher-connectivity
+    agrees: true
+    outcome: blocked
+    reason: Agrees; cells 12 and 17 confirm no atlas, ROI or seed.
+    response: No change.
+  - claim: fig6a-sensory-motor-gcamp-stronger
+    agrees: true
+    outcome: blocked
+    reason: Agrees; cells 12 and 17 confirm no atlas, ROI or seed.
+    response: No change.
+  - claim: table4-rsn-stable-over-time
+    agrees: true
+    outcome: blocked
+    reason: Agrees; cells 12 and 17 confirm two mice and A1 only.
+    response: No change.
+  - claim: table3-rsn-no-group-difference
+    agrees: true
+    outcome: blocked
+    reason: Agrees; cells 12 and 17 confirm two mice and A1 only.
+    response: No change.
+  - claim: fig13-gsr-same-conclusion
+    agrees: true
+    outcome: blocked
+    reason: Agrees with the blocked outcome (data_missing).
+    response: No change.
+  - claim: fig7-movement-no-group-difference
+    agrees: true
+    outcome: blocked
+    reason: Agrees; cells 12 and 17 confirm two mice and A1 only.
+    response: No change. The finding on the movement mask (finding 4) now mentions the final runs of 7
+      and 10 frames, which the verifier noted its wording left out, and the README no longer says the
+      paper analysed 34 mice (34 described, 32 analysed).
