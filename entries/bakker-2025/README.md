@@ -55,3 +55,6 @@ The attempt record, with the reasons and the differences from the paper's method
 - `nvc.py`: reading the image series by rows from the archive, coregistration, the brain mask, the
   corrected GCaMP dF/F, HbO and HbR, the outlier exclusions, event detection, event-locked curves
   and event matching. Other notebooks on this dandiset can import it.
+- `earlier_findings.ipynb`: checks, on the same version, the findings of the earlier attempt
+  bakker-2025-01 that this attempt did not report (the saturated green pixels of M32 and the
+  normalisation cutoffs of the paper's code). It takes about 2 minutes.

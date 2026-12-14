@@ -405,6 +405,25 @@ findings:
     filters applied forwards only; paper 5.1%). Question for the authors, which coefficients, pathlengths,
     correction and filters did the pipeline use, and were the filters applied forwards only?
   about: paper
+- kind: other
+  about: data
+  severity: minor
+  found: on_prompt
+  statement: In M32, 51 pixels inside a brain mask drawn from the mean GCaMP image (Otsu threshold,
+    82727 pixels) have a mean green reflectance at or above 60000 counts. Eleven of them reach the
+    camera's maximum of 65535, at least one in every frame, so their green signal is clipped, and
+    nothing in the files marks them.
+  notebook: earlier_findings.ipynb
+  output: finding-green-saturation
+- kind: code_mismatch
+  about: paper
+  found: on_prompt
+  statement: The Methods normalise GCaMP and the green and red reflectance by a low pass at 0.08 Hz
+    (Normalization and filtering; Hemodynamic calculations). The paper's code normalises the corrected
+    GCaMP by a low pass at 0.3 Hz (Umit_Pipeline_CaCl_GCaMP.m at commit ebeb6fe, line 213), and the
+    umIT HemoCompute.m it calls normalises the reflectance by a low pass at 1/120 Hz (line 152).
+  notebook: earlier_findings.ipynb
+  output: finding-code-cutoffs
 inputs: []
 verifications:
 - date: '2026-12-13'
@@ -864,3 +883,79 @@ verifications:
     response: No change. The finding on the movement mask (finding 4) now mentions the final runs of 7
       and 10 frames, which the verifier noted its wording left out, and the README no longer says the
       paper analysed 34 mice (34 described, 32 analysed).
+reconciliation:
+  earlier: bakker-2025-01
+  date: 2026-12-14
+  blind: true
+  findings:
+  - finding: 1
+    status: still_present
+    now: 1
+    note: Both report that the dandiset holds only M32 (Sham) and M34 (CaCl) of the paper's 34 mice, at
+      the first acquisition only, with no ultrasound. The version is the same, 0.241111.1757.
+  - finding: 2
+    status: still_present
+    now: 2
+    note: Both report that the red camera's frames are not coregistered with camera 1 and that the files
+      do not say so (earlier about 42 pixels along file axis 1 and 5 to 6 along axis 0; now 35 and 42
+      columns with 2 and 4 rows, as each attempt measured it).
+  - finding: 3
+    status: still_present
+    now: 3
+    note: Both report that no brain mask, atlas fit, region masks, seeds, or bregma and lambda positions
+      are in the files, so the area and resting state analyses cannot be run.
+  - finding: 4
+    status: still_present
+    now: 4
+    note: Both report the 0/1 movement mask stored as a Position SpatialSeries in meters, with only the
+      processing module's description saying what it holds.
+  - finding: 5
+    status: still_present
+    now: 7
+    note: Checked in earlier_findings.ipynb with the earlier Otsu mask rebuilt (82727 pixels), 51 brain
+      pixels of M32 still have a mean green value at or above 60000, 11 reach 65535 and the largest mean
+      is 65535. The blind attempt left saturated pixels out of its mask without reporting them.
+  - finding: 6
+    status: still_present
+    now: 8
+    note: Checked in earlier_findings.ipynb, the code at the same commits normalises GCaMP with 0.3 Hz
+      (Umit_Pipeline_CaCl_GCaMP.m line 213) and the reflectance with 1/120 Hz (umIT HemoCompute.m line
+      152) against the Methods' 0.08 Hz. The blind attempt did not read the paper's code (its inputs
+      are empty), and its finding 6 asks about the filters without naming this difference.
+  - finding: 7
+    status: still_present
+    now: 3
+    note: The earlier finding asks what area the hand-drawn brain mask covered, since it is neither
+      described nor deposited; the blind attempt's finding 3 lists the brain mask among what the files
+      lack, and it drew its own mask from the mean fluorescence, without asking the authors.
+  outcomes:
+  - claim: fig8cd-detection-matches
+    earlier: not_reproduced
+    cause: label
+    note: The numbers agree closely (preceded 59.81% earlier and 63.3% now against 50.5%; followed
+      34.42% and 31.1% against 10.8%), and both computed a chance level for followed about twice the
+      paper's 5.1% (10.39% and 9.92%). The blind attempt applied the protocol's chance level rule and
+      blocked the claim as methods_underspecified; the earlier one did not apply it and recorded
+      not_reproduced.
+    supports: blocked
+    confidence: high
+  - claim: fig8ef-random-matches
+    earlier: not_reproduced
+    cause: label
+    note: This claim is the paper's chance level itself, and both attempts measured it far from the
+      paper's for followed (10.39% earlier and 9.92% now against 5.1%; preceded 20.56% and 23.23%
+      against 25.8%). The blind attempt took that gap as a sign that the procedures differ and blocked
+      the claim, as the protocol says; the earlier attempt recorded not_reproduced. The earlier code
+      variant with the code's cutoffs gives 4.9% for followed, which points at the normalisation cutoff
+      as one source of the gap.
+    supports: blocked
+    confidence: high
+  - claim: fig8ab-gcamp-more-events
+    earlier: not_reproduced
+    cause: label
+    note: Both ratios are far below the paper's 10 (tolerance 2.5), 2.09 earlier (M32 2.34, M34 1.83)
+      and 2.57 now (M32 2.63, M34 2.48); the earlier variant with the code's cutoffs gives 5.07 to 6.52,
+      also outside. The blind attempt blocked the claim because the HbO event rate that sets this ratio
+      also makes the chance level twice the paper's; the earlier attempt recorded not_reproduced.
+    supports: blocked
+    confidence: medium
