@@ -435,7 +435,7 @@ def surround_variants(fo, tuning, animal, rows, dist=1):
     return out
 
 
-def cross_validate(models, m, pid, large):
+def cross_validate(models, m, pid, large, warm=True):
     """Leave-one-pair-out cross-validation (Methods, Model comparison).
 
     models: {name: (model kind, X)} with X = (E_RF, E_k, E_s, gate) over the stacked small
@@ -445,6 +445,12 @@ def cross_validate(models, m, pid, large):
     training-set mean (see prediction_quality). Returns, per model, the squared-error terms
     over held-out pairs [pair, (small, large)] in units of the factor-1 variance, the full
     fit's parameters and its cost (half the weighted sum of squares).
+    warm=True (used for every model) starts each refit from the full fit, which saw the
+    held-out pair: a local optimiser could then stay near parameters that fit it. warm=False
+    starts each refit from the fixed grid of starts computed on the training pairs alone
+    (_starts(m[tr])), with no information from the held-out pair; it costs several times
+    more, so the notebook runs it on a random sample of neurons (check_warm_start) to show
+    the size of the leakage.
     """
     npair = pid.max() + 1
     var1 = np.maximum(m, FLOOR) / 20       # variance of the trial mean with factor 1
@@ -456,7 +462,7 @@ def cross_validate(models, m, pid, large):
         for j in range(npair):
             tr = pid != j
             te = ~tr
-            p, _ = _fit(tuple(x[tr] for x in X), m[tr], kind, [p_full])
+            p, _ = _fit(tuple(x[tr] for x in X), m[tr], kind, [p_full] if warm else _starts(m[tr]))
             mu = _predict(p, tuple(x[te] for x in X), kind)
             blowup += int((mu > 10 * m.max()).any())
             order = np.argsort(large[te])  # small first, then large
@@ -535,7 +541,7 @@ def fit_neuron(job):
         flex = (P > 0.5).astype(float)
         models = {"standard" + dname: ("standard", (Erf, Ek, Es, one)),
                   "flexible" + dname: ("standard", (Erf, Ek, Es, flex))}
-        if not dname:
+        if not dname and not job.get("check_only"):
             models.update({
                 "nosurround": ("nosurround", (Erf, Ek, Es, one)),
                 "center": ("center", (Erf, Ek, Es, one)),
@@ -551,6 +557,11 @@ def fit_neuron(job):
                     models["standard_" + v] = ("standard", (Erf, Ek, Ev / sc, one))
                     models["flexible_" + v] = ("standard", (Erf, Ek, Ev / sc, flex))
         out.update(cross_validate(models, m, pid, lg))
+        if job.get("check_only"):
+            # standard and flexible model with refits from the fixed grid (no leakage)
+            cold = cross_validate({k: models[k] for k in ("standard", "flexible")}, m, pid, lg, warm=False)
+            return {"standard": out["standard"], "flexible": out["flexible"],
+                    "standard_grid": cold["standard"], "flexible_grid": cold["flexible"]}
         if not dname:
             out["_m"] = m
             out["_drive_large"] = e["large"]["drive"]

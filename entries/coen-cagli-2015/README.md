@@ -9,11 +9,11 @@ also hold the filters and the per-image probabilities of homogeneity of the pape
 | Claim | Outcome |
 |---|---|
 | Geometric mean MR for natural images 0.71 | Reproduced |
-| Image MR correlates with grating MR (rho 0.42) | Not reproduced (rho 0.374) |
+| Image MR correlates with grating MR (rho 0.42) | Partially reproduced (rho 0.374, p = 1e-05) |
 | Geometric mean NMR 1.48 over 38,591 cases | Partially reproduced (mean holds, 25,626 cases) |
 | Significant NMR mostly above 1 (91.5% of 17,200) | Partially reproduced (95.5% of 10,197) |
-| 126 of 207 neurons show surround modulation | Reproduced (122 to 137 under several readings) |
-| Standard model prediction quality 0.53 | Reproduced, resting on the reading of prediction quality |
+| 126 of 207 neurons show surround modulation | Reproduced (121 to 138 under several readings) |
+| Standard model prediction quality 0.53 | Partially reproduced (0.429; 0.46 to 0.48 under a few readings) |
 | Flexible model better than standard (0.69 against 0.53) | Not reproduced |
 | Surround drive barely predicts suppression | Not reproduced |
 | Homogeneous images more suppressive (0.47 against 0.62) | Not reproduced |
@@ -26,19 +26,20 @@ also hold the filters and the per-image probabilities of homogeneity of the pape
 | Robustness table (Supplementary Table 1) | Not reproduced |
 | Centre model prediction quality 0.13 | Not reproduced |
 | Random gating no better than standard | Reproduced |
-| Probabilities of homogeneity near 0 or 1 | Reproduced |
+| Probabilities of homogeneity near 0 or 1 | Partially reproduced (the probability gate helps under one subset) |
 | Most neurons phase insensitive | Reproduced |
-| Example image of Figure 7a | Blocked: metadata insufficient |
+| Example image of Figure 7a | Blocked: other (Figure 7a not among the materials) |
 | Filters from gratings (Supplementary Figure 7) | Blocked: data missing |
 | Added experiments (Supplementary Figures 2c and 5) | Blocked: data missing |
-| Heuristic approximation (Supplementary Modeling 2) | Blocked: other |
+| Heuristic approximation (Supplementary Modeling 2) | Partially reproduced (ratio 1.63 to 1.69 against 1.7) |
 
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the
 reasoning and the differences from the paper's method.
 
 The files do not mark the paper's 207 and 126 neurons, and with the Methods' threshold their
-probabilities of homogeneity make 91.5% of the modelled neuron-image pairs homogeneous; the claims
-that rest on the homogeneity of images do not reproduce with them. In sessions 01 to 07 the
+probabilities of homogeneity make 91.5% of the modelled neuron-image pairs homogeneous (88.7% of
+all pairs with a value); the claims that rest on the homogeneity of images do not reproduce with
+them. In sessions 01 to 07 the
 size-tuning gratings are stored in another order than in sessions 08 to 10 and than the data set's
 script assumes. The attempt record, with the reasons and the differences from the paper's method,
 is [`attempts/coen-cagli-2015-01.yaml`](../../attempts/coen-cagli-2015-01.yaml).
@@ -48,9 +49,11 @@ Checks made: the files' MD5 sums against the data set's `checksums.md5` and the 
 windows; that the natural images and grating sets are the same across sessions; the grating
 layouts (orientation and phase indices shared between sets); that spikes and stimuli share a
 clock (a cross-validated best-against-worst image contrast that is near zero 0-40 ms after onset
-and large 50-150 ms after); and the reading of the filter parameters against the responses.
+and large 50-150 ms after); the reading of the filter parameters against the responses; which
+response criterion the files' non-NaN probabilities follow; and, on 30 neurons, that starting the
+cross-validation refits from the full fit changes prediction quality by under 0.01 on average.
 
-- `reproduce_coen_cagli_2015.ipynb`: the analysis. It takes about 26 minutes, most of it the
+- `reproduce_coen_cagli_2015.ipynb`: the analysis. It takes about 55 minutes on the runner used (26 in the first run), most of it the
   cross-validated model fits, run in three processes.
 - `pvc8.py`: loading, the stimulus layout, the response measures, the steerable-pyramid filters,
   the normalization models and the bootstrap tests. Other notebooks on pvc-8 can import it.
