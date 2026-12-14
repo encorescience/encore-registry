@@ -22,59 +22,66 @@ provenance:
     url: https://github.com/encorescience/encore-registry/actions/runs/49295102200
 outcomes:
 - claim: dataset-size
-  outcome: reproduced
+  outcome: not_reproduced
   notebook: reproduce_takasaki_2020.ipynb
   output: claim:dataset-size
   measured:
-  - 1225
-  notes: Under reading (b), three-photon ROIs that Suite2p's built-in classifier calls cells, the 23
-    three-photon movies give 1225 ROIs, within 1030.5 to 1259.5. Reading (a), all three-photon ROIs,
-    gives 2617; reading (c), adding the two-photon ROIs, gives 4679 (all) or 2293 (classified). The
-    data set holds three experiments, as the Figure 3 legend says; which experiments share a mouse,
-    and the sex of each, is not in the files, so the two mice cannot be checked.
+  - 2679
+  notes: With the blank frames cut, the 23 three-photon movies give 2679 ROIs (reading a, all ROIs) or
+    1382 (reading b, classified as cells); adding the two-photon ROIs gives 4782 or 2556 (reading c).
+    None is within 1030.5 to 1259.5. Measured is reading (a), the first the criterion lists. Before the
+    blank frames were cut, reading (b) gave 1225, inside the range; the three pairs with blank frames
+    move the count from 29, 241 and 12 three-photon ROIs to 129, 120 and 95 (cell finding-blank-frames).
+    The data set holds three experiments, as the Figure 3 legend says; which share a mouse, and the sex
+    of each, is not in the files, so the two mice cannot be checked.
   deviations:
   - No manual editing of ROIs (Methods, Image analysis, paragraph 4), which cannot be repeated.
-  - Suite2p 1.1.0 in place of the version of 2019 (the paper names none); its classifier and
-    detection (sparsery) differ from the version the paper used, which bears on every ROI count.
+  - Suite2p 1.1.0 in place of the version of 2019 (the paper names none); its classifier and detection
+    (sparsery) differ from the version the paper used, which bears on every ROI count.
+  - Each movie pair is cut to the longest run of frames illuminated in both movies before Suite2p; three
+    pairs hold blank frames (expt180831 500 um, the first 96 frames; expt181003 450 and 600 um, the last
+    9 and 29).
 - claim: fig1a-three-photon-deep
   outcome: blocked
   blocked_by: data_missing
-  notes: The data set holds only the three Slc17a7-IRS2-Cre;Ai162 experiments, with planes from 220
-    to 650 um. The Emx1-IRES-Cre;CaMK2a-tTA;Ai94 mouse of Figure 1, and any three-photon movie deeper
-    than 650 um, are not in it (bucket listing and archive members, notebook cell
-    finding-no-stimulus-record), and the paper names no other place for them.
+  notes: The data set holds only the three Slc17a7-IRS2-Cre;Ai162 experiments, with planes from 220 to
+    650 um. The Emx1-IRES-Cre;CaMK2a-tTA;Ai94 mouse of Figure 1, and any three-photon movie deeper than
+    650 um, are not in it (bucket listing and archive members, notebook cell finding-no-stimulus-record),
+    and the paper names no other place for them.
 - claim: three-photon-cubic
   outcome: blocked
   blocked_by: data_missing
-  notes: No movie of one plane at several illumination powers, and no power values, are in the data
-    set; each plane has one two-photon and one three-photon movie.
+  notes: No movie of one plane at several illumination powers, and no power values, are in the data set;
+    each plane has one two-photon and one three-photon movie.
 - claim: fig1b-two-photon-contrast-loss
   outcome: blocked
   blocked_by: data_missing
-  notes: The Figure 1B images (Emx1-IRES-Cre;CaMK2a-tTA;Ai94 mouse, separate fields of view) are not
-    in the data set. The same comparison on the Figure 3 movies is claim
-    fig3b-two-photon-contrast-decline.
+  notes: The Figure 1B images (Emx1-IRES-Cre;CaMK2a-tTA;Ai94 mouse, separate fields of view) are not in
+    the data set. The same comparison on the Figure 3 movies is claim fig3b-two-photon-contrast-decline.
 - claim: fig3c-superficial-motion
   outcome: reproduced
   notebook: reproduce_takasaki_2020.ipynb
   output: claim:fig3c-superficial-motion
   measured:
   - 1.69
-  notes: Under all 16 readings (motion measure a or b, pixel size 0.78/0.83 or 0.68/0.73 um, mean of
-    experiments or each movie, depths below 350 or up to 350 um) the two-photon and three-photon SDs
-    at the superficial depths are below 2.2 um. Measured is reading (a), the description's pixel size,
-    depths below 350 um, the largest SD over 220, 250 and 300 um (1.69 um, two-photon at 250 um); under
-    reading (b) the largest is 2.03 um, and 2.17 um with 350 um included. Two-photon and three-photon
-    SDs at each superficial depth differ by less than 0.05 um.
+  notes: Under all 16 readings (motion measure a or b, pixel size 0.78/0.83 or 0.68/0.73 um, mean of experiments
+    or each movie, depths below 350 or up to 350 um) the two-photon and three-photon SDs at the superficial
+    depths are below 2.2 um. Measured is reading (a), the description's pixel size, depths below 350 um,
+    the largest SD over 220, 250 and 300 um (1.69 um, two-photon at 250 um); under reading (b) the largest
+    is 2.03 um, and 2.17 um with 350 um included. Two-photon and three-photon SDs at each superficial
+    depth differ by less than 0.05 um.
   deviations:
-  - Motion is Suite2p's rigid offsets (yoff, xoff), the "x- and y-corrections applied by Suite2p"
-    (Methods, Image analysis, paragraph 4); the nonrigid block shifts are not added.
-  - Suite2p 1.1.0 sets the rigid search window from the shorter image side, the 2019 versions from
-    the longer one. maxregshift 0.4 is used so that the window is the paper's (0.2 x 512 = 102 pixels,
-    "less than or equal to ~70-um motion correction in each transverse axis", Methods, Image analysis,
-    paragraph 3). This does not limit the superficial shifts.
-  - No dark-current subtraction (no dark frames in the data) and no brightness normalization (it
-    cannot change a registration shift).
+  - Motion is Suite2p's rigid offsets (yoff, xoff), the "x- and y-corrections applied by Suite2p" (Methods,
+    Image analysis, paragraph 4); the nonrigid block shifts are not added.
+  - Suite2p 1.1.0 sets the rigid search window from the shorter image side, the 2019 versions from the
+    longer one. maxregshift 0.4 is used so that the window is the paper's (0.2 x 512 = 102 pixels, "less
+    than or equal to ~70-um motion correction in each transverse axis", Methods, Image analysis, paragraph
+    3). This does not limit the superficial shifts.
+  - No brightness normalization (it cannot change a registration shift). Dark current is not subtracted
+    before Suite2p (an offset cannot change a registration shift or an ROI's trace correlation). Each
+    movie pair is cut to the longest run of frames illuminated in both movies before Suite2p; three pairs
+    hold blank frames (expt180831 500 um, the first 96 frames; expt181003 450 and 600 um, the last 9 and
+    29).
 - claim: fig3d-superficial-roi-count
   outcome: not_reproduced
   notebook: reproduce_takasaki_2020.ipynb
@@ -82,35 +89,38 @@ outcomes:
   measured:
   - 55
   - 170
-  notes: No reading puts every superficial movie in 45 to 99. With all Suite2p ROIs the six movies
-    below 350 um hold 106 to 311 ROIs (0 of 6 in range; 85 to 311 and 2 of 12 up to 350 um). With the
-    ROIs classified as cells, 55 to 170 below 350 um (5 of 6 in range; the two-photon movie at 250 um,
-    expt180830, has 170) and 43 to 170 up to 350 um (9 of 12). Measured is the classified reading below
-    350 um, lowest and highest count. Two-photon movies give more ROIs than three-photon ones at every
-    superficial plane.
+  notes: No reading puts every superficial movie in 45 to 99. With all Suite2p ROIs the six movies below
+    350 um hold 106 to 311 ROIs (0 of 6 in range; 85 to 311 and 2 of 12 up to 350 um). With the ROIs classified
+    as cells, 55 to 170 below 350 um (5 of 6 in range; the two-photon movie at 250 um, expt180830, has
+    170) and 43 to 170 up to 350 um (9 of 12). Measured is the classified reading below 350 um, lowest
+    and highest count. Two-photon movies give more ROIs than three-photon ones at every superficial plane.
   deviations:
-  - The paper's counts include manual editing "to assist the sorting of somatic from non-somatic
-    regions of interest" (Methods, Image analysis, paragraph 4), which cannot be repeated; Suite2p
-    1.1.0 in place of the 2019 version.
+  - The paper's counts include manual editing "to assist the sorting of somatic from non-somatic regions
+    of interest" (Methods, Image analysis, paragraph 4), which cannot be repeated; Suite2p 1.1.0 in place
+    of the 2019 version.
+  - Each movie pair is cut to the longest run of frames illuminated in both movies before Suite2p; three
+    pairs hold blank frames (expt180831 500 um, the first 96 frames; expt181003 450 and 600 um, the last
+    9 and 29). The superficial movies have none, so their counts are as in the first run.
 - claim: fig3e-superficial-roi-match
   outcome: reproduced
   notebook: reproduce_takasaki_2020.ipynb
   output: claim:fig3e-superficial-roi-match
   measured:
   - 80.2
-  notes: Under the centroid reading (b) with all ROIs, the match (mean of experiments) is 82.3, 89.6
-    and 80.2% at 220, 250 and 300 um and 79.9% at 350 um, above 72% at every superficial depth under
-    either depth reading. Under the intersection-over-union reading (a) it is 59.5 to 66.0% (55.5% at
-    350 um) and fails. With only ROIs classified as cells in both images, the match below 350 um is
-    76.8 to 89.1% (IoU) and 78.3 to 95.5% (centroid). Per experiment at 350 um, 72.8 to 84.4%
-    (centroid, all ROIs).
+  notes: Under the centroid reading (b) with all ROIs, the match (mean of experiments) is 82.3, 89.6 and
+    80.2% at 220, 250 and 300 um and 79.9% at 350 um, above 72% at every superficial depth under either
+    depth reading. Under the intersection-over-union reading (a) with all ROIs it is 59.5 to 66.0% (55.5%
+    at 350 um) and fails. With only ROIs classified as cells in both images, the match below 350 um is
+    76.8 to 89.1% (IoU) and 78.3 to 95.5% (centroid). Per experiment at 350 um, 72.8 to 84.4% (centroid,
+    all ROIs).
   deviations:
-  - The paper matched ROIs by eye; the two rules of the criterion are used. The two-photon ROIs come
-    from the two-photon movie's own Suite2p run and are moved into the three-photon frame by the
-    offset between the two registered mean images (phase correlation), since Suite2p picks each
-    movie's reference image independently; at superficial planes the offsets are 0 to 6 pixels.
-  - Which ROIs take part is not in the criterion; all ROIs are the main reading and the classified
-    ROIs a variant. Both give the same outcome under the centroid rule.
+  - The paper matched ROIs by eye; the two rules of the criterion are used. The two-photon ROIs come from
+    the two-photon movie's own Suite2p run and are moved into the three-photon frame by the offset between
+    the two registered mean images, the phase-correlation peak sought within 10 pixels of the median difference
+    of the two movies' rigid shifts (the movies share their scan geometry), since Suite2p picks each movie's
+    reference image independently; at superficial planes the offsets are 0 to 6 pixels.
+  - Which ROIs take part is not in the criterion; all ROIs are the main reading and the classified ROIs
+    a variant. Both give the same outcome under the centroid rule.
 - claim: fig3f-superficial-correlation
   outcome: reproduced
   notebook: reproduce_takasaki_2020.ipynb
@@ -120,46 +130,67 @@ outcomes:
   - 0.868
   notes: Under the reading registration (a), median over ROIs (d), ROIs matched in the two-photon image
     by the intersection-over-union rule (f), the superficial values are 0.782 to 0.868 (0.747 to 0.861
-    with registration b), inside 0.72 to 0.99 under both depth readings. Means over matched ROIs give
-    0.660 to 0.823 and fail at 300 um. Over all three-photon ROIs, values are 0.513 to 0.790 and the
-    plane at 300 um (expt181003, median 0.609) fails under every summary and registration; with the
-    centroid-matched ROIs, 0.522 to 0.818, failing at 300 um too. 92 of 5234 ROI traces (both
-    registrations) have no defined r, from ROIs moved off the image under registration (a) at two deep
-    planes (11 at expt180831 550 um, 81 at expt181003 650 um) and none superficial.
+    with registration b), inside 0.72 to 0.99 under both depth readings; they rest on 93, 70, 75 and 182
+    matched ROIs at 220, 250, 300 and 350 um. The other 10 of 12 readings fail. Means over IoU-matched
+    ROIs give 0.660 to 0.823 and fail at 300 um. Over all three-photon ROIs, values are 0.513 to 0.790,
+    and the plane at 300 um (expt181003) is the lowest under every reading. The passing reading keeps
+    the best-matched cells, which may bias r upward. 11 of 5358 ROI traces have no defined r, all at expt180831
+    550 um under registration (a), where 11 masks move off the image.
   deviations:
-  - Under registration (a) the three-photon masks are moved by the offset between the registered mean
-    images, an assumption of this attempt (the paper does not say how masks were carried between the
-    two movies); registration (b) needs no such step and gives the same outcome.
+  - Under registration (a) the three-photon masks are moved by the offset between the registrations (phase-correlation
+    peak within 10 pixels of the median shift difference), an assumption of this attempt (the paper does
+    not say how masks were carried between the two movies); registration (b) needs no such step and gives
+    the same outcome.
 - claim: fig3-three-photon-stable
-  outcome: partially_reproduced
+  outcome: reproduced
   notebook: reproduce_takasaki_2020.ipynb
   output: claim:fig3-three-photon-stable
-  notes: None of the 48 combinations of readings meets all three parts. Contrast holds on the
-    motion-corrected mean images (600 and 650 um at 0.79 to 0.87 of the 220 to 350 um mean) and not on
-    the raw ones (0.71 to 0.77). The three-photon motion SD stays below 3 um at every depth with the
-    0.68 um pixel (largest 2.80 um, reading a) and not with the description's (3.19 um, expt180831 at
-    500 um contributes 5.21 um). The three-photon ROI count at 600 um is 0.46 (all ROIs) or 0.49
-    (classified) of its 220 to 350 um mean under every reading; per experiment at 600 um the counts are
-    97, 62 and 12, the last (expt181003) pulling the mean down. At 650 um it is 0.66 or 0.86. Two of
-    the three measures hold under some reading and the ROI count does not, so the claim holds in part.
+  notes: With dark current subtracted (levels lo and hi), 48 of the 96 combinations of readings meet all
+    three parts, all with the ROIs Suite2p classifies as cells. The three-photon count at 600 and 650
+    um is 0.752 and 0.866 of its 220 to 350 um mean, the contrast 0.805 to 0.941 of its mean (raw or motion-corrected,
+    blocks a to c), and the three-photon motion SD stays below 3 um at every depth (largest 1.74 to 2.83
+    um by reading). With all ROIs the count ratios are 0.687 and 0.662 and fail. On the stored values
+    without subtraction 12 of 48 combinations hold. Before the blank frames were cut the count at 600
+    um was 0.46 to 0.49 of its mean (expt181003 had 12 three-photon ROIs there, 95 with the blank frames
+    cut) and the largest three-photon SD 2.80 to 3.19 um. The outcome rests on the dark level assumed
+    for the 20 movie pairs without blank frames.
   deviations:
-  - As in fig3b-two-photon-contrast-decline, fig3c-superficial-motion and
-    fig3d-superficial-roi-count.
+  - As in fig3b-two-photon-contrast-decline, fig3c-superficial-motion and fig3d-superficial-roi-count.
+  - Dark current, "the mean of several images acquired with no laser illumination, was measured in each
+    movie and subtracted" (Methods, Image analysis, paragraph 1). It is measured from the blank frames
+    where a movie has them (113.0 units in expt180831, 97.7 and 98.7 in expt181003). The other 20 pairs
+    hold none, so their level is assumed to be that measured in the same experiment (the 2p and 3p levels
+    of a pair agree to 0.1 units), and for expt180830, which has no blank frame, each of the two experiment
+    levels (98.2 and 113.0) as readings lo and hi. A few pixels of the mean images fall below the subtracted
+    level (lowest -3.1 units).
+  assumed: true
 - claim: fig3b-two-photon-contrast-decline
   outcome: reproduced
   notebook: reproduce_takasaki_2020.ipynb
   output: claim:fig3b-two-photon-contrast-decline
   measured:
-  - 0.043
-  notes: Two-photon contrast (mean of experiments) falls with depth under all six readings (Spearman
-    rho -0.927 to -0.964 over ten depths) and is 0.042 to 0.064 at 650 um. On the motion-corrected
-    projection (e) it is 0.183 to 0.185 of the three-photon contrast at 650 um (0.231 to 0.232), below
-    a fifth, so the criterion holds for blocks (a), (b) and (c); on the raw projection (d) the ratio is
-    0.396 to 0.404 and it fails. Measured is reading (c, e). Three-photon contrast is 0.155 to 0.232 at
-    650 um, against 0.175 to 0.320 at 220 to 350 um.
+  - 0.083
+  notes: With dark current subtracted, two-photon contrast (mean of experiments) falls with depth under
+    every reading (Spearman rho -0.988 to -1.000 over ten depths). On the motion-corrected projection
+    (e) it is 0.082 to 0.090 at 650 um and 0.161 to 0.165 of the three-photon contrast (0.503 to 0.553),
+    so the criterion holds for blocks a, b and c under both dark levels. On the raw projection (d) the
+    two-photon contrast at 650 um is 0.122 to 0.132 and 0.318 to 0.338 of the three-photon value, and
+    fails. Measured is reading (c, e), dark level lo. The stored values without subtraction give the same
+    split (ratio 0.183 to 0.185 registered, 0.396 to 0.404 raw). The two-photon registration at 650 um
+    has shifts at the search limit, so the registered two-photon mean image there is blurred by a failed
+    registration; the criterion allows this projection, and the pass rests on it.
   deviations:
-  - No dark-current subtraction; the data hold no frames without illumination (finding 2). An offset
-    in the stored values would change every contrast.
+  - Dark current, "the mean of several images acquired with no laser illumination, was measured in each
+    movie and subtracted" (Methods, Image analysis, paragraph 1). It is measured from the blank frames
+    where a movie has them (113.0 units in expt180831, 97.7 and 98.7 in expt181003). The other 20 pairs
+    hold none, so their level is assumed to be that measured in the same experiment (the 2p and 3p levels
+    of a pair agree to 0.1 units), and for expt180830, which has no blank frame, each of the two experiment
+    levels (98.2 and 113.0) as readings lo and hi. A few pixels of the mean images fall below the subtracted
+    level (lowest -3.1 units).
+  - Each movie pair is cut to the longest run of frames illuminated in both movies before Suite2p; three
+    pairs hold blank frames (expt180831 500 um, the first 96 frames; expt181003 450 and 600 um, the last
+    9 and 29).
+  assumed: true
 - claim: fig3c-two-photon-motion-deep
   outcome: reproduced
   assumed: true
@@ -169,52 +200,57 @@ outcomes:
   - 2.03
   - 2.48
   - 27.25
-  notes: Under reading (b) with the 0.68 um pixel and the mean of experiments, every SD shallower than
-    400 um is below 3.3 um (largest 1.77 um; 2.03 um with the description's pixel), the three-photon SD
-    at 650 um is 2.48 um, and the two-photon SD at 650 um is 27.25 um, inside 22.5 to 27.5 um. Reading
-    (a) with the 0.68 um pixel and each experiment also holds (expt181003 26.74 um, expt180830 11.54
-    um; three-photon 2.19 and 1.26 um). With the description's pixel size the two-photon value is
-    21.88 um (a) or 31.15 um (b), outside. Measured lists the largest SD shallower than 400 um (2.03,
-    reading b, description's pixel), then the 650 um three-photon and two-photon SDs of the reading
-    that holds. The two-photon SD per experiment rises from at most 2.7 um to 450 um to 13.2 and 30.6
-    um at 650 um. The two-photon rigid shifts at 600 and 650 um reach the search window's edge (102
-    pixels; 96 for expt181003), so the deep two-photon SD is bounded by the window.
+  notes: 'Under reading (b) with the 0.68 um pixel and the mean of experiments, every SD shallower than
+    400 um is below 3.3 um (largest 1.77 um; 2.03 um with the description''s pixel), the three-photon
+    SD at 650 um is 2.48 um, and the two-photon SD at 650 um is 27.25 um, inside 22.5 to 27.5 um. No other
+    reading holds: with each experiment at 650 um the two-photon values are 11.54 to 43.45 um, and with
+    the description''s pixel size the mean is 21.88 um (a) or 31.15 um (b). Measured lists the largest
+    SD shallower than 400 um (2.03, reading b, description''s pixel), then the 650 um three-photon and
+    two-photon SDs of the reading that holds. The two-photon SD per experiment rises from at most 3.4
+    um to 600 um (except expt181003, 21.95 um at 600 um) to 13.2 and 30.6 um at 650 um. The two-photon
+    rigid shifts at 600 and 650 um reach or come near the search window''s edge (96 to 102 pixels), so
+    the deep two-photon SD is bounded by the window. Suite2p 1.1.0 computes the window as round(maxregshift
+    x the shorter side), capped at half of it (printed from its source).'
   deviations:
   - The paper does not name its Suite2p version. maxregshift 0.2 in the versions of 2019 gave a rigid
-    search window of 0.2 x the longer side (102 pixels, about 70 um at 0.68 um per pixel, which the
-    Methods state); Suite2p 1.1.0 computes it from the shorter side (51 pixels). The window of the
-    paper's text is assumed and set with maxregshift 0.4. A test outside the notebook with the
-    51-pixel window gave a smaller deep two-photon SD (not run here), so the outcome rests on this
-    assumption.
+    search window of 0.2 x the longer side (102 pixels, about 70 um at 0.68 um per pixel, which the Methods
+    state); Suite2p 1.1.0 computes it from the shorter side (51 pixels, its source printed in the notebook).
+    The window of the paper's text is assumed and set with maxregshift 0.4. A smaller window would bound
+    the deep two-photon SD lower, so the outcome rests on this assumption and on the 0.68 um pixel.
+  - Each movie pair is cut to the longest run of frames illuminated in both movies before Suite2p; three
+    pairs hold blank frames (expt180831 500 um, the first 96 frames; expt181003 450 and 600 um, the last
+    9 and 29).
 - claim: fig3d-few-rois-deep
   outcome: reproduced
   notebook: reproduce_takasaki_2020.ipynb
   output: claim:fig3d-few-rois-deep
-  notes: At 600 and 650 um the two-photon movies hold 6.0 and 6.5 ROIs (mean of experiments, all
-    ROIs), against 57.0 and 81.5 three-photon ROIs and 202.6 two-photon ROIs at 220 to 350 um; with the
-    classified ROIs, 2.7 and 0.5 against 30.7 and 54.0, and 105.8. Both halves hold under both
-    readings. Suite2p found no ROI in the two-photon movie of expt181003 at 650 um.
+  notes: At 600 and 650 um the two-photon movies hold 6.0 and 6.5 ROIs (mean of experiments, all ROIs),
+    against 84.7 and 81.5 three-photon ROIs and 202.6 two-photon ROIs at 220 to 350 um; with the classified
+    ROIs, 2.3 and 0.5 against 47.3 and 54.5, and 105.8. Both halves hold under both readings. Suite2p
+    found no ROI in the two-photon movie of expt181003 at 650 um.
 - claim: fig3ef-match-correlation-decline
-  outcome: reproduced
+  outcome: not_reproduced
   notebook: reproduce_takasaki_2020.ipynb
   output: claim:fig3ef-match-correlation-decline
-  measured:
-  - 400
-  - 450
-  notes: With the centroid match over all ROIs and the median correlation of IoU-matched ROIs (either
-    registration), or of centroid-matched ROIs under registration (a), both measures stay within 10% of
-    their 220 to 350 um means up to 350 um, the match first falls more than 10% below it at 400 um
-    (48.6% against a mean of 83.0%), and the correlation at 450 um (0.732). These 3 of 48 pairs of
-    readings meet the criterion. Under the IoU match the match already falls at 350 um (55.5%), and
-    over all ROIs the correlation already falls at 300 um. Measured gives the two onsets of the first
-    pair that holds.
+  notes: 'None of the 48 pairs of readings meets the criterion. The match part holds under the centroid
+    rule (all ROIs: stable to 350 um, first fall at 400 um, 48.6% against a mean of 83.0%; classified
+    ROIs: onset 400 um). No correlation reading holds: four are stable to 350 um (median over IoU-matched
+    ROIs under either registration; under registration (a) the mean over IoU-matched and the median over
+    centroid-matched ROIs) and first fall at 600 um, and the other eight already fall more than 10% below
+    their mean at 300 um. The 450 um onset of the first run came from the expt181003 plane at 450 um before
+    its blank frames were cut (median r, registration b, 0.08 with them and 0.35 without). The deep correlations
+    rest on few ROIs: 4 and 1 IoU-matched ROIs at 600 and 650 um.'
+  deviations:
+  - Each movie pair is cut to the longest run of frames illuminated in both movies before Suite2p; three
+    pairs hold blank frames (expt180831 500 um, the first 96 frames; expt181003 450 and 600 um, the last
+    9 and 29).
 - claim: fig3h-direction-match-superficial
   outcome: blocked
   blocked_by: data_missing
   notes: The preferred direction needs the order and times of the grating presentations. The data set
-    holds only the movies (three archives of TIFF files, a notebook that opens one, and the
-    description), and no file, tag or name gives the stimulus sequence or the frame times (cells
-    finding-no-stimulus-record and finding-frame-rate). The order was random, so it cannot be inferred.
+    holds only the movies (three archives of TIFF files, a notebook that opens one, and the description),
+    and no file, tag or name gives the stimulus sequence or the frame times (cells finding-no-stimulus-record
+    and finding-frame-rate). The order was random, so it cannot be inferred.
 - claim: fig3g-trial-responses-superficial
   outcome: blocked
   blocked_by: data_missing
@@ -228,90 +264,143 @@ outcomes:
   notebook: reproduce_takasaki_2020.ipynb
   output: claim:fig4a-in-focus-decline
   measured:
-  - -0.923
-  notes: Over the 23 movie pairs, Spearman rho between depth and ECR is -0.923 (p = 3.7e-10) with
-    partial subregions dropped, and -0.913 to -0.922 under the other variants (partial subregions
-    included; the two-photon movie registered with the three-photon shifts). ECR runs from 0.145 to
-    1.526; the one value above 1 is expt180830 at 250 um, where the two-photon image has more contrast
-    than the three-photon one.
+  - -0.972
+  notes: Over the 23 movie pairs, Spearman rho between depth and ECR is -0.972 (p = 9.3e-15) with each
+    movie's own mean image, partial subregions dropped and dark level lo, and -0.958 to -0.978 under every
+    other reading with dark current subtracted (p below 1e-12); -0.913 to -0.930 on the stored values.
+    ECR runs from 0.105 to 1.042 (dark subtracted); the one value above 1 is expt180830 at 250 um with
+    dark level lo.
   deviations:
-  - No dark-current subtraction (no dark frames). The 480 x 240 images of expt181003 leave partial
-    subregions; dropping or keeping them changes rho by less than 0.01.
+  - Dark current, "the mean of several images acquired with no laser illumination, was measured in each
+    movie and subtracted" (Methods, Image analysis, paragraph 1). It is measured from the blank frames
+    where a movie has them (113.0 units in expt180831, 97.7 and 98.7 in expt181003). The other 20 pairs
+    hold none, so their level is assumed to be that measured in the same experiment (the 2p and 3p levels
+    of a pair agree to 0.1 units), and for expt180830, which has no blank frame, each of the two experiment
+    levels (98.2 and 113.0) as readings lo and hi. A few pixels of the mean images fall below the subtracted
+    level (lowest -3.1 units).
+  - The 480 x 240 images of expt181003 leave partial subregions; dropping or keeping them changes rho
+    by less than 0.01.
 - claim: fig4a-balance-depth
   outcome: reproduced
   assumed: true
   notebook: reproduce_takasaki_2020.ipynb
   output: claim:fig4a-balance-depth
   measured:
-  - 489.2
-  notes: With each movie's own motion-corrected mean image, ECR crosses 0.5 at 489.2 um (a, per-depth
-    mean, partial subregions dropped) or 476.8 um (b, mean of 449.8, 494.4 and 486.3 um for the three
-    experiments), inside 360 to 495 um; 490.1 and 477.7 um with partial subregions kept. With the
-    two-photon movie registered by the three-photon shifts, the crossing is 497.7 to 502.8 um, just
-    outside. Per-depth mean ECR is 0.570 at 450 um and 0.481 at 500 um.
+  - 397.8
+  notes: With dark current subtracted, ECR crosses 0.5 at 395.3 to 404.7 um (reading a, per-depth mean)
+    or 411.1 to 419.8 um (reading b, mean of the experiments' crossings) under every reading of the images
+    (own registration or the three-photon shifts), subregions and dark level, inside 360 to 495 um. Measured
+    is reading (a), own registration, partial subregions dropped, dark level lo. On the stored values
+    the crossing is 475.7 to 502.3 um, partly outside. Per-depth mean ECR (own, dropped, lo) is 0.594
+    at 350 um, 0.496 at 400 um and 0.460 at 450 um.
   deviations:
-  - The Methods take the ECR from "the motion-corrected, time-averaged two-photon and three-photon
-    movies" (Proportion of fluorescence originating from the focal plane) and say "each movie was
-    motion-corrected" (Image analysis, paragraph 3), so each movie's own Suite2p mean image is used.
-    The images are then registered to different references, offset by 0 to 6 pixels at most planes;
-    the paper does not say whether the two images were aligned. The variant with aligned images
-    (three-photon shifts applied to the two-photon movie) puts the crossing just outside the range, so
-    the outcome rests on the paper's reading, stated as an assumption.
+  - Dark current, "the mean of several images acquired with no laser illumination, was measured in each
+    movie and subtracted" (Methods, Image analysis, paragraph 1). It is measured from the blank frames
+    where a movie has them (113.0 units in expt180831, 97.7 and 98.7 in expt181003). The other 20 pairs
+    hold none, so their level is assumed to be that measured in the same experiment (the 2p and 3p levels
+    of a pair agree to 0.1 units), and for expt180830, which has no blank frame, each of the two experiment
+    levels (98.2 and 113.0) as readings lo and hi. A few pixels of the mean images fall below the subtracted
+    level (lowest -3.1 units).
+  - The Methods take the ECR from "the motion-corrected, time-averaged two-photon and three-photon movies"
+    (Proportion of fluorescence originating from the focal plane); each movie's own Suite2p mean image
+    is the main reading and the two-photon movie registered with the three-photon shifts a variant. Both
+    give the same outcome.
 - claim: depth-limit-equals-balance-depth
   outcome: blocked
   blocked_by: data_missing
-  notes: Depends on fig3j-direction-match-decline, blocked for want of the stimulus record. Of its
-    three measures, the ROI match and trace correlation are computed (claim
-    fig3ef-match-correlation-decline), and the balance depth is 476.8 to 489.2 um.
+  notes: Depends on fig3j-direction-match-decline, blocked for want of the stimulus record. The other
+    two measures are computed (cell claim:depth-limit-equals-balance-depth). The deepest depth still at
+    80% of the 200 to 350 um mean is 350 or 450 um for the ROI match and 400 to 650 um for the correlation,
+    by reading; the balance depth is 395.3 to 419.8 um. The median of three with one unknown lies between
+    the other two, which leaves both outcomes open for some pairs of readings, so the claim cannot be
+    decided without the direction match.
+  output: claim:depth-limit-equals-balance-depth
+  notebook: reproduce_takasaki_2020.ipynb
 - claim: measures-deteriorate-400-550
-  outcome: blocked
-  blocked_by: data_missing
-  notes: Depends on fig3j-direction-match-decline (direction match, one of its five measures), blocked
-    for want of the stimulus record. The other four measures are in the notebook (claims
-    fig3c-two-photon-motion-deep, fig3d-few-rois-deep, fig3ef-match-correlation-decline).
+  outcome: not_reproduced
+  notes: The criterion needs every measure's first deteriorated depth to be deeper than 350 um. The two-photon
+    ROI count is below 80% of its 220 to 350 um mean already at 350 um under both readings (139.3 against
+    162.1 with all ROIs, 76.0 against 84.6 with classified ROIs), so the claim fails whatever the direction
+    match (which needs the stimulus record) gives. The other measures first deteriorate at 550 to 600
+    um (two-photon motion SD above 3 um), 400 um (ROI match) and 300 to 650 um or not at all (correlation,
+    by reading). Decided although fig3j-direction-match-decline, on which it depends, is blocked, because
+    no value of the missing measure can change it.
+  notebook: reproduce_takasaki_2020.ipynb
+  output: claim:measures-deteriorate-400-550
 - claim: fig4a-model-prediction
-  outcome: blocked
-  blocked_by: other
-  notes: A calculation from the paper's model that uses no recordings, so it tests no part of the data
-    set. The model's Equation 1 and the ballistic and scattered intensity profiles are lost from the
-    text supplied, and Theer and Denk (2006), whose Equation 4 the claim names, was not available to
-    the attempt; the model was not implemented in the time of the run.
+  outcome: reproduced
+  notes: With the ballistic power at the focus taken over the beam's ray angles (cap), CR = 0.5 lies at
+    681.4 to 717.1 um (3.4 to 3.6 scattering lengths) for n 1.33 and 1.36 and both forms of Fi, inside
+    540 to 770 um and deeper than every measured balance depth (395.3 to 419.8 um). With the on-axis path
+    (axis) it lies at 764.5 to 806.9 um, and 3 of those 4 readings fall outside 770 um. Measured is n
+    1.33, Fi as printed, cap. Halving the depth step and extending the volume beyond the focus changes
+    CR at 700 um by 0.0005. No recordings are used.
+  assumed: true
+  notebook: reproduce_takasaki_2020.ipynb
+  output: claim:fig4a-model-prediction
+  measured:
+  - 683.5
+  deviations:
+  - 'The model''s displayed equations are lost from the text under paper/. They are taken from the version
+    of record''s JATS XML (Europe PMC, PMC6984806): Eqs. 1 to 5 of Methods, Modeling in-focus and out-of-focus
+    fluorescence, and the inline definitions of w(z), zR, s0, beta, w0, Fi = <P_z0>^2 pi / lambda and
+    P_z0 = 2 pi int Ib(z0, rho) rho drho. The angular integral of Eq. 5 is done in closed form (2 pi I0).'
+  - Assumed, the ballistic power at the focus P_z0. Eq. 2's path length diverges off the axis at z = z0,
+    so P_z0 as written is not defined. It is read as the beam-weighted ray-angle path, the far-field limit
+    of Eq. 2, with angles capped at the focusing half-angle (cap), which keeps the paper's correction
+    for marginal rays in the in-focus term; the on-axis path (axis) is shown and puts the crossing at
+    765 to 807 um. Also run, Fi with the refractive index (pi n / lambda, the integral of the squared
+    Gaussian beam) besides the printed pi / lambda, and n 1.33 and 1.36 (claims file). Grids and the extent
+    beyond the focus are standard numerical choices.
 - claim: fig4a-three-photon-no-background
-  outcome: blocked
-  blocked_by: other
-  notes: As fig4a-model-prediction; the three-photon form (Xu and Webb 1996, Equation 7) is not in the
-    text supplied.
+  outcome: reproduced
+  notes: The model's three-photon contrast ratio is at least 0.99988 at every depth from 200 to 650 um
+    under all four readings (n 1.33 or 1.36, P_z0 axis or cap), far above 0.9. Under the same model the
+    two-photon CR at 650 um is 0.722. Foof is about 1e-4 of Fi, so a factor of 100 in the in-focus term
+    would still leave CR above 0.98. No recordings are used.
+  notebook: reproduce_takasaki_2020.ipynb
+  output: claim:fig4a-three-photon-no-background
+  deviations:
+  - The paper computes three-photon excitation with the same model in an "equivalent formulation" (Figure
+    4 legend; 1300 nm, scattering length 200 um) and plots Xu and Webb (1996), Eq. 7, which is not in
+    the text and was not used. Here the equations of fig4a-model-prediction are used with the cube of
+    the intensity, NA 0.8 and delta 40 um; the in-focus term is P_z0^3 times the integral of the cubed
+    Gaussian beam (2 pi n^2 / (3 lambda^2 zR)), the form of this attempt, as the paper gives none.
 - claim: mouse-variability-deep
   outcome: blocked
   blocked_by: data_missing
-  notes: Depends on fig3j-direction-match-decline, blocked for want of the stimulus record. The ECR
-    part can be read from the notebook (claim fig4a-in-focus-decline) but is not judged. Which
-    experiments share a mouse is not in the data.
+  notes: Depends on fig3j-direction-match-decline, blocked for want of the stimulus record. The ECR half
+    holds when the single-experiment depths (220, 250, 300 um) count as range 0 (mean range 0.059 to 0.089
+    at 500 to 650 um against 0.015 to 0.019 at 200 to 350 um, ratio 3.3 to 5.8, dark subtracted) and fails
+    when they are left out (ratio 0.82 to 1.45). Since it holds under one reading, the outcome turns on
+    the direction half. Which experiments share a mouse is not in the data; experiments stand for mice.
+  notebook: reproduce_takasaki_2020.ipynb
+  output: claim:mouse-variability-deep
 findings:
 - kind: data_missing
-  statement: The data set holds no record of the visual stimuli. The paper presented drifting
-    gratings in 12 directions at two spatial frequencies, 8 repeats in random order, during the
-    movies, and its direction-preference and trial-response analyses (Figure 3G, 3H and 3J) need the
-    order and times of the presentations; no file in the bucket or member of the archives gives them,
-    and the TIFF tags hold no time stamps. Six of the paper's claims cannot be tested.
+  statement: The data set holds no record of the visual stimuli. The paper presented drifting gratings
+    in 12 directions at two spatial frequencies, 8 repeats in random order, during the movies, and its
+    direction-preference and trial-response analyses (Figure 3G, 3H and 3J) need the order and times of
+    the presentations; no file in the bucket or member of the archives gives them, and the TIFF tags hold
+    no time stamps. Six of the paper's claims cannot be tested.
   severity: major
   notebook: reproduce_takasaki_2020.ipynb
   output: finding-no-stimulus-record
 - kind: data_missing
-  statement: The movies hold no frames acquired without illumination, which the paper used to measure
-    and subtract dark current (Methods, Image analysis, paragraph 1), and no dark value is given. The
-    darkest frame of every movie has a mean of 97 to 220 digitizer units while single pixels reach -29
-    to 49, so it cannot be told whether an offset was removed. Contrast and the contrast ratio depend
-    on it.
+  statement: 'Only three of the 23 movie pairs hold frames acquired without illumination, which the paper
+    used to measure and subtract dark current (Methods, Image analysis, paragraph 1): expt180831 at 500
+    um and expt181003 at 450 and 600 um (dark level 113.0, 97.7 and 98.7 digitizer units). The other 20
+    pairs hold none, and no dark value is given, so their dark level cannot be measured; their darkest
+    frame has a mean of 133 to 220 units. Contrast and the contrast ratio depend on it.'
   severity: minor
   notebook: reproduce_takasaki_2020.ipynb
   output: finding-no-dark-frames
 - kind: metadata_insufficient
-  statement: The files state no frame rate, pixel size or time stamps (the TIFF tags hold only the
-    array shape), and do not say which experiments come from the same mouse or the sex of each. The
-    description gives about 3.6 Hz and a 400 x 200 um field, the paper about 8 Hz. The stimulus
-    protocol lasts 576 s, which the shortest movie (2058 frames) covers only at 3.57 Hz or more,
-    consistent with the description's rate and not with 8 Hz.
+  statement: The files state no frame rate, pixel size or time stamps (the TIFF tags hold only the array
+    shape), and do not say which experiments come from the same mouse or the sex of each. The description
+    gives about 3.6 Hz and a 400 x 200 um field, the paper about 8 Hz. The stimulus protocol lasts 576
+    s, which the shortest movie (2058 frames) covers only at 3.57 Hz or more, consistent with the description's
+    rate and not with 8 Hz.
   severity: minor
   notebook: reproduce_takasaki_2020.ipynb
   output: finding-frame-rate
@@ -319,16 +408,201 @@ findings:
   about: data
   statement: The movies differ from what the paper describes in places. The expt181003 movies are 480
     x 240 pixels where the Methods give 256 x 512 for the contrast-ratio images; the shallowest planes
-    are at 220, 250 and 300 um, one per experiment, where the paper's Figure 3 starts at 200 um; and
-    expt180831 has no plane at 650 um. The description gives the image sizes.
+    are at 220, 250 and 300 um, one per experiment, where the paper's Figure 3 starts at 200 um; and expt180831
+    has no plane at 650 um. The description gives the image sizes.
   severity: minor
 - kind: methods_unavailable
   statement: Questions for the paper's authors. (1) Which Suite2p version was used, and was the rigid
     search window 0.2 x the longer image side (102 pixels)? The two-photon motion SD at 650 um reaches
-    that window and depends on it. (2) Was image contrast (Figure 3B) computed on the raw or the
-    motion-corrected temporal mean projection? The two-photon to three-photon contrast ratio at 650 um
-    is 0.40 on the raw and 0.18 on the motion-corrected projections. (3) For the contrast ratio, were
-    the two-photon and three-photon mean images aligned to each other? Aligning them moves the 0.5
-    crossing from 477 to 489 um to 498 to 503 um. (4) Which rule, or which overlap, counted a
-    three-photon ROI as matched in the two-photon image, and were the correlations of Figure 3F over
-    matched ROIs only? Over all ROIs the superficial correlation at 300 um is about 0.6.
+    that window and depends on it. (2) Was image contrast (Figure 3B) computed on the raw or the motion-corrected
+    temporal mean projection? With dark current subtracted the two-photon to three-photon contrast ratio
+    at 650 um is 0.32 to 0.34 on the raw and 0.16 on the motion-corrected projections. (3) How was the
+    dark current measured for the 20 movie pairs whose deposited files hold no blank frames, and were
+    the blank frames of the other three cut before Suite2p? Without subtraction the ECR crosses 0.5 at
+    476 to 502 um, with it at 395 to 420 um. (4) Which rule, or which overlap, counted a three-photon
+    ROI as matched in the two-photon image, and were the correlations of Figure 3F over matched ROIs only?
+    Over all ROIs the superficial correlation at 300 um is about 0.5 to 0.6. (5) In the model, how was
+    the ballistic power at the focus P_z0 evaluated, given that the path length s(z, rho) of Eq. 2 diverges
+    off the axis at z = z0? The 50% in-focus depth is 681 to 717 um over the beam's ray angles and 765
+    to 807 um on the axis.
+- kind: other
+  about: data
+  statement: 'Three movie pairs hold frames with both lasers off, unmarked and inside the movies: expt180831
+    at 500 um (66 and 62 of the first 96 frames, with 30 imaged frames between two dark runs) and expt181003
+    at 450 and 600 um (the last 6 to 29 frames). Their spatial SD is 7 to 11 units against at least 32
+    in every imaged frame. Left in, they distort Suite2p''s results on those movies: three-photon motion
+    SD 6.67, 3.44 and 4.85 pixels against 1.45, 1.73 and 2.17 with them cut, 29, 241 and 12 three-photon
+    ROIs against 129, 120 and 95, and a median two-photon against three-photon r of 0.08 against 0.35
+    at expt181003 450 um. Nothing in the files or the description marks them.'
+  severity: major
+  notebook: reproduce_takasaki_2020.ipynb
+  output: finding-blank-frames
+verifications:
+- date: '2026-12-14'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: The first executed notebook with the conclusion cells and the summary removed, the helper
+    module and the claims file, with the paper's full text. The verifier checked the S3 bucket listing
+    for the blocked claims and tested the helpers on synthetic inputs. Its report is transcripts/takasaki-2020/verifier-1-report.md.
+    In reply the revision cut the blank frames it suspected (problems 1 and 2) and subtracted the dark
+    current they give, restricted the mask offset (problem 6), fixed the any() test (problem 4), printed
+    the Suite2p search window (problem 8), the ROI counts behind the correlations and open_tiff.ipynb,
+    decided measures-deteriorate-400-550, computed the parts of depth-limit-equals-balance-depth and mouse-variability-deep,
+    and implemented the model claims (problem 5).
+  results:
+  - claim: dataset-size
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 19: 3p ROIs that Suite2p classifies as cells total 1226, inside 1030.5 to 1259.5. The
+      files don''t say which mouse or sex each experiment is, so the "two mice" part can''t be checked.'
+    response: Outcome changed to not_reproduced. Cutting the blank frames (problems 1 and 2) changes the
+      three-photon ROI counts of three movies (29, 241, 12 to 129, 120, 95), and the classified total
+      is now 1382, outside the range.
+  - claim: fig1a-three-photon-deep
+    agrees: true
+    outcome: blocked
+    reason: The archive has only the three Slc17a7 experiments, with planes from 220 to 650 um.
+    response: None needed.
+  - claim: three-photon-cubic
+    agrees: true
+    outcome: blocked
+    reason: There is no power series in the archive.
+    response: None needed.
+  - claim: fig1b-two-photon-contrast-loss
+    agrees: true
+    outcome: blocked
+    reason: There are no Emx1 / Figure 1B images in the archive.
+    response: None needed.
+  - claim: fig3c-superficial-motion
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 21: all 16 readings are below 2.2 um (largest 2.03 um shallower than 350 um).'
+    response: None needed; unchanged after the re-run (the superficial movies have no blank frames).
+  - claim: fig3d-superficial-roi-count
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Cell 23: no reading has every superficial movie in 45 to 99. 2p counts reach 311 (all ROIs)
+      or 170 (classified cells) at 250 um.'
+    response: None needed.
+  - claim: fig3e-superficial-roi-match
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 25: under the centroid rule with all ROIs, the lowest superficial value is 80.2% (<350)
+      or 79.9% (<=350), above 72%. The IoU rule with all ROIs fails (59.5%).'
+    response: None needed; unchanged after the re-run.
+  - claim: fig3f-superficial-correlation
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 27: only the median over IoU-matched ROIs passes, under both registrations (0.782 to
+      0.868 and 0.747 to 0.861). The other 10 of 12 readings fail. This is a narrow pass.'
+    response: Kept. The number of ROIs behind each per-depth value is now printed (70 to 182 IoU-matched
+      ROIs per superficial depth), and the notes and conclusion say the pass rests on one summary that
+      keeps the best-matched cells (problem 9).
+  - claim: fig3-three-photon-stable
+    agrees: false
+    outcome: not_reproduced
+    reason: 'Cell 32: 0 of 48 combinations hold. The 3p ROI count at 600 um is 0.46 to 0.49 of its 200
+      to 350 um mean. This still fails if the suspect 12-ROI movie (expt181003, 600 um) is dropped.'
+    response: The first record's partially_reproduced was wrong under the criterion, which needs all three
+      parts. After the blank frames were cut and dark current subtracted (problems 1 and 2), 48 of 96
+      combinations hold, all with the classified ROIs (count at 600 and 650 um 0.752 and 0.866 of its
+      mean); the outcome is now reproduced, resting on the assumed dark level.
+  - claim: fig3b-two-photon-contrast-decline
+    agrees: false
+    outcome: partially_reproduced
+    reason: The decline and 2p contrast below 0.1 at 650 um hold under every reading. "Below a fifth of
+      3p" holds only for the motion-corrected projections (ratio 0.18; 0.40 on raw). The criterion asks
+      for dark-subtracted images, and dark current was never subtracted (problem 1).
+    response: Dark current is now measured from the blank frames and subtracted (assumed for the 20 pairs
+      without them). The criterion holds on the motion-corrected projections (ratio 0.161 to 0.165) and
+      fails on the raw ones (0.318 to 0.338). Kept reproduced, as the criterion is met under one of its
+      readings, now marked as resting on the dark-level assumption; the notes say the pass rests on the
+      registered projection, whose deep two-photon registration fails (problem 7).
+  - claim: fig3c-two-photon-motion-deep
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 34, row 6 (mean-of-SDs measure, 0.68 um/pixel, mean of experiments): 2p SD at 650 um
+      is 27.25 um and every other bound is met. Row 3 passes only through an any() bug (problem 4). The
+      2p shifts at 650 um sit at the search limit, so the ~25 um value is set by the search window.'
+    response: The each-experiment reading now uses all(); row 3 no longer passes and the outcome rests
+      on row 6. Suite2p 1.1.0's search-window code is printed from its source (problem 8).
+  - claim: fig3d-few-rois-deep
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 36: holds for both ROI readings, by wide margins.'
+    response: None needed.
+  - claim: fig3ef-match-correlation-decline
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 38: 3 of 48 reading pairs hold, all with match by centroid on all ROIs (onset 400 um)
+      and correlation by median over matched ROIs (onset 450 um). The decline isn''t monotonic.'
+    response: Outcome changed to not_reproduced. With the blank frames of expt181003 at 450 um cut, its
+      correlation is no longer an outlier, and no correlation reading first falls in 360 to 450 um (600
+      um, or 300 um); 0 of 48 pairs hold.
+  - claim: fig3h-direction-match-superficial
+    agrees: true
+    outcome: blocked
+    reason: The archive and tar members hold only TIFF movies, with no stimulus order or times. Confirmed
+      from the bucket listing.
+    response: None needed; open_tiff.ipynb is now printed and holds no timing either.
+  - claim: fig3g-trial-responses-superficial
+    agrees: true
+    outcome: blocked
+    reason: Same reason as fig3h.
+    response: None needed.
+  - claim: fig3j-direction-match-decline
+    agrees: true
+    outcome: blocked
+    reason: Same reason as fig3h.
+    response: None needed.
+  - claim: fig4a-in-focus-decline
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 40: Spearman rho is -0.91 to -0.92, p < 2e-9, under all four readings (n = 23 movies).'
+    response: 'Re-run with dark current subtracted: rho -0.958 to -0.978.'
+  - claim: fig4a-balance-depth
+    agrees: false
+    outcome: partially_reproduced
+    reason: The crossing is at 477 to 490 um with each movie's own registration (inside 360 to 495), but
+      498 to 503 um when the 2p movie takes the 3p shifts (outside). That puts it at the edge of the window.
+      Dark-current subtraction, which the criterion requires and which would move the crossing, was not
+      done (problem 1).
+    response: Dark current is now subtracted; the crossing is 395.3 to 419.8 um under every reading of
+      the images, subregions and dark level, well inside the range. Kept reproduced, resting on the assumed
+      dark level for the 20 pairs without blank frames.
+  - claim: depth-limit-equals-balance-depth
+    agrees: true
+    outcome: blocked
+    reason: Two of the three depths can be computed, but the median needs the direction-match depth from
+      fig3j. ROI match gives 350 um; correlation gives 400 to 600 um depending on reading.
+    response: The two computable depths are now in the notebook (match 350 or 450 um, correlation 400
+      to 650 um, balance depth 395 to 420 um); still blocked.
+  - claim: measures-deteriorate-400-550
+    agrees: false
+    outcome: not_reproduced
+    reason: The notebook marks it blocked, but its own outputs decide it. The 2p ROI count at 350 um (139.3
+      all / 76.0 cells) is already below 80% of its 200 to 350 um mean (162.1 / 84.6). So the rule fails
+      whatever direction match gives.
+    response: Agreed and changed to not_reproduced, with a section of its own that computes the four measures.
+  - claim: fig4a-model-prediction
+    agrees: false
+    outcome: blocked
+    reason: No recordings are needed. The claims file tells the author to take the equations from Theer
+      and Denk (2006), Eq. 4. The notebook didn't try, so this block is avoidable.
+    response: The paper's own equations were found in the version of record's JATS XML (Europe PMC) and
+      the model implemented. The claim is now reproduced, resting on an assumption about the focal power
+      P_z0, which the printed equations leave undefined.
+  - claim: fig4a-three-photon-no-background
+    agrees: false
+    outcome: blocked
+    reason: 'Same situation: the claims file points to Xu and Webb (1996), Eq. 7, and no attempt was made.'
+    response: Implemented with the same model in the cube of the intensity; reproduced (CR at least 0.99988).
+  - claim: mouse-variability-deep
+    agrees: true
+    outcome: blocked
+    reason: The ECR half can be computed. The mean range across experiments at 500 to 650 um is 0.097,
+      against 0.144 at 350 um. That fails "at least twice" if single-experiment depths are left out, and
+      passes if they count as range 0. The direction half is missing.
+    response: The ECR half is now computed in a section of its own; with dark current subtracted it again
+      holds only when single-experiment depths count as range 0 (ratio 3.3 to 5.8 against 0.82 to 1.45),
+      so it stays blocked.

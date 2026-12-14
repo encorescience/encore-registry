@@ -9,37 +9,42 @@ empirical contrast ratio are compared across depth.
 
 | Claim | Outcome |
 |---|---|
-| 1145 ROIs over the Figure 3 movies | Reproduced |
+| 1145 ROIs over the Figure 3 movies | Not reproduced |
 | Superficial motion-correction SD below 2 um | Reproduced |
 | 50 to 90 neurons per superficial image | Not reproduced |
 | More than 80% of superficial three-photon ROIs matched in two-photon images | Reproduced |
 | Superficial two-photon and three-photon trace correlation of about 0.8 to 0.9 | Reproduced |
-| Three-photon contrast, motion and ROI count change little with depth | Partially reproduced |
-| Two-photon contrast declines to near zero at 650 um | Reproduced |
+| Three-photon contrast, motion and ROI count change little with depth | Reproduced (resting on an assumption) |
+| Two-photon contrast declines to near zero at 650 um | Reproduced (resting on an assumption) |
 | Two-photon motion SD about 25 um at 650 um | Reproduced (resting on an assumption) |
 | Few two-photon ROIs in deep planes | Reproduced |
-| ROI match and trace correlation decline beyond 350 to 400 um | Reproduced |
+| ROI match and trace correlation decline beyond 350 to 400 um | Not reproduced |
 | In-focus fraction falls with depth | Reproduced |
 | In-focus and out-of-focus fluorescence equal at 400 to 450 um | Reproduced (resting on an assumption) |
-| Direction preference and trial responses (Figure 3G to 3J), and three claims that depend on them | Blocked: data missing |
+| Measures robust to about 400 um, deteriorating between 400 and 550 um | Not reproduced |
+| The model puts the 50% in-focus depth at 600 to 700 um | Reproduced (resting on an assumption) |
+| Three-photon excitation almost free of out-of-focus fluorescence (model) | Reproduced |
+| Direction preference and trial responses (Figure 3G to 3J), and two claims that depend on them | Blocked: data missing |
 | Figure 1 and the cubic power law | Blocked: data missing |
-| The model's predictions (Figure 4A lines) | Blocked: other |
 
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the
 reasoning and the differences from the paper's method.
 
 The data set holds the movies only: there is no record of the visual stimuli, so the
-direction-preference analyses cannot be repeated, and there are no dark frames, frame rate, pixel
-size, or mouse for each experiment. The attempt record, with the reasons and the differences from
+direction-preference analyses cannot be repeated, and no frame rate, pixel size, or mouse for each
+experiment. Three movie pairs hold unmarked frames with both lasers off, which distort Suite2p's
+results on them unless they are cut (the analysis cuts them and uses them to measure the dark
+level); the other 20 pairs hold none, so their dark level is assumed. The attempt record, with the reasons and the differences from
 the paper's method, is [`attempts/takasaki-2020-01.yaml`](../../attempts/takasaki-2020-01.yaml).
 
 Checks made on the data: the counts of experiments, planes, frames and image sizes against the data
 description; equal frame counts of the two movies of each plane; the two movies' traces correlate
 best at lag 0 in all 23 pairs (a shared clock); no movie duplicates another; value ranges of every
-movie.
+movie; frames without illumination, by their spatial SD.
 
-- `reproduce_takasaki_2020.ipynb`: the analysis. It takes about 40 minutes, most of it running
-  Suite2p on the 46 movies.
+- `reproduce_takasaki_2020.ipynb`: the analysis. It takes 57 to 61 minutes, most of it running
+  Suite2p on the 46 movies (and again on the uncut movies of the three pairs with blank frames).
 - `pvc13.py`: streaming the archives, the Suite2p settings, trace extraction with the three-photon
-  ROIs, and the contrast, motion, match and contrast-ratio measures. Other notebooks on this data
+  ROIs, the contrast, motion, match and contrast-ratio measures, blank-frame detection and dark levels, and the
+  paper's model of in-focus and out-of-focus fluorescence. Other notebooks on this data
   set can import it.

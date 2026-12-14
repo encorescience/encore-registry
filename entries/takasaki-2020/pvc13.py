@@ -28,8 +28,18 @@ Where parameters come from:
   three-photon masks are moved by it (an assumption of this attempt: the paper does not say how
   its masks were carried from one movie to the other, and without it a constant offset would
   misplace every mask).
-- Dark current: the files hold no frames without illumination, so no dark current can be
-  measured; the stored values are used as they are (see the notebook's data check).
+- Dark current, "the mean of several images acquired with no laser illumination, was measured
+  in each movie and subtracted" (Methods, Image analysis, paragraph 1). Three movie pairs hold
+  such frames (blank_frames): expt180831 at 500 um (the first 96 frames) and expt181003 at 450 and
+  600 um (the last 6 to 29). Their dark level is measured as the paper says (dark_levels). The other
+  movies hold none, so their dark level is an assumption: the level measured in another movie of
+  the same experiment (the same detector and digitizer on the same day; the 2p and 3p levels of a
+  pair agree to 0.1 units), and for expt180830, which has no blank frame, each of the two levels
+  measured in the other experiments, as two readings. The stored values without subtraction are
+  shown as a variant.
+- Frames without illumination are not part of the image: every movie pair is cut to the longest
+  run of frames illuminated in both movies (keep_frames) before Suite2p. The full movies of the
+  three pairs with blank frames are also run, to show what the blank frames do.
 - "each movie was normalized to the same mean brightness" (Methods, Image analysis, paragraph 1):
   every measure used here (contrast, contrast ratio, motion, Suite2p detection, Pearson
   correlation) is unchanged by scaling a movie, so the normalization is not applied (a choice that
@@ -97,18 +107,62 @@ def iter_movies(expt):
                 yield m.name, depth, mod, arr, tags
 
 
-def iter_movies_prefetch(expt):
-    """iter_movies, with the next movie decompressed in a thread while the current one is
-    analysed (at most two movies in memory)."""
+def frame_stats(arr):
+    """Mean and spatial SD of every frame (float32, in chunks to keep memory low)."""
+    m = np.empty(len(arr))
+    sd = np.empty(len(arr))
+    for i in range(0, len(arr), 200):
+        f = arr[i:i + 200].reshape(min(200, len(arr) - i), -1).astype(np.float32)
+        m[i:i + 200] = f.mean(1)
+        sd[i:i + 200] = f.std(1)
+    return m, sd
+
+
+def blank_frames(frame_sd):
+    """Frames acquired with no laser illumination: spatial SD below a third of the movie's median
+    frame SD. Such frames hold only detector noise (SD 7 to 11 units against 37 to 84 for imaged
+    frames; notebook, finding-blank-frames), so the threshold is not critical."""
+    frame_sd = np.asarray(frame_sd)
+    return frame_sd < np.median(frame_sd) / 3
+
+
+def keep_frames(blank):
+    """Boolean mask of the longest run of frames that are not blank."""
+    blank = np.asarray(blank, bool)
+    best, start, run = (0, 0), None, 0
+    for i, b in enumerate(np.append(blank, True)):
+        if not b and start is None:
+            start = i
+        if b and start is not None:
+            if i - start > best[1] - best[0]:
+                best = (start, i)
+            start = None
+    keep = np.zeros(len(blank), bool)
+    keep[best[0]:best[1]] = True
+    return keep
+
+
+def stream_to_disk(expt, tmp):
+    """Stream an experiment's movies in a thread that writes each to tmp/<depth>_<mod>/raw.npy, with
+    its frame statistics, blank frames and dark level, so that decompression goes on while Suite2p
+    runs; yields (member, depth, mod, path, info). Only one movie is in memory in the thread."""
     import queue
     import threading
 
-    q = queue.Queue(maxsize=1)
+    q = queue.Queue()
 
     def work():
         try:
-            for item in iter_movies(expt):
-                q.put(item)
+            for name, depth, mod, arr, tags in iter_movies(expt):
+                wd = f"{tmp}/{depth}_{mod}"
+                os.makedirs(wd, exist_ok=True)
+                fm, fsd = frame_stats(arr)
+                bl = blank_frames(fsd)
+                info = {"member": name, "tags": tags, "frameMean": fm, "frameSD": fsd, "blank": bl,
+                        "dark": float(np.median(fm[bl])) if bl.any() else None, "frames_stored": len(arr)}
+                np.save(f"{wd}/raw.npy", arr)
+                del arr
+                q.put((name, depth, mod, f"{wd}/raw.npy", info))
         except BaseException as e:  # passed to the consumer
             q.put(e)
         q.put(None)
@@ -233,15 +287,21 @@ def extract(movie, masks, n):
     return F, N
 
 
-def phase_offset(a, b):
-    """Integer (dy, dx) by which image b must be moved to match image a (phase correlation)."""
+def phase_offset(a, b, center=None, radius=None):
+    """Integer (dy, dx) by which image b must be moved to match image a (phase correlation); with
+    center and radius, the peak is sought only within radius pixels of center (dy, dx)."""
     fa = np.fft.fft2(a - a.mean())
     fb = np.fft.fft2(b - b.mean())
     r = fa * np.conj(fb)
     r /= np.abs(r) + 1e-12
     c = np.real(np.fft.ifft2(r))
-    iy, ix = np.unravel_index(np.argmax(c), c.shape)
     Ly, Lx = a.shape
+    if center is not None:
+        yy = (np.arange(Ly) + Ly // 2) % Ly - Ly // 2  # signed shift of each row index
+        xx = (np.arange(Lx) + Lx // 2) % Lx - Lx // 2
+        ok = (np.abs(yy[:, None] - center[0]) <= radius) & (np.abs(xx[None, :] - center[1]) <= radius)
+        c = np.where(ok, c, -np.inf)
+    iy, ix = np.unravel_index(np.argmax(c), c.shape)
     dy = iy if iy <= Ly // 2 else iy - Ly
     dx = ix if ix <= Lx // 2 else ix - Lx
     return int(dy), int(dx), float(c.max())
@@ -266,12 +326,11 @@ def shift_with(raw, ref):
 
 
 def summarize(out, raw):
-    """The small part of a Suite2p run that the claims use."""
+    """The small part of a Suite2p run that the claims use; raw is the movie Suite2p was given."""
     keep = {k: out[k] for k in ["stat", "iscell", "F", "Fneu", "yoff", "xoff", "meanImg", "Ly", "Lx",
                                 "nframes", "no_rois"]}
     keep["rawMean"] = raw.mean(0, dtype=np.float64)
     keep["rawMin"] = int(raw.min())
-    keep["frameMean"] = raw.reshape(len(raw), -1).mean(1)
     # ROI masks, for matching
     keep["stat"] = [{k: s[k] for k in ["ypix", "xpix", "lam", "med", "npix"]} for s in out["stat"]]
     return keep
@@ -279,32 +338,48 @@ def summarize(out, raw):
 
 def process_experiment(expt, log=print):
     """Run Suite2p on every movie of an experiment and extract two-photon traces with the
-    three-photon ROIs, under both registrations. Returns {depth: {'2p': ..., '3p': ..., 'pair': ...}}."""
+    three-photon ROIs, under both registrations. The two movies of a plane are cut to the frames
+    illuminated in both (keep_frames) once both have arrived. Returns {depth: {'2p': ..., '3p': ...,
+    'pair': ...}}, with 'full' holding the same for the uncut movies of a pair with blank frames."""
     tmp = tempfile.mkdtemp(prefix=f"pvc13_{expt}_")
     res = {}
-    pending = {}  # depth -> (modality, suite2p output, raw movie memmap path)
+    pending = {}  # depth -> (modality, raw movie path, frame information)
     t0 = time.time()
     try:
-        for name, depth, mod, arr, tags in iter_movies_prefetch(expt):
-            wd = f"{tmp}/{depth}_{mod}"
-            out = run_suite2p(arr, wd)
-            res.setdefault(depth, {})[mod] = summarize(out, arr)
-            res[depth][mod]["member"] = name
-            res[depth][mod]["tags"] = tags
-            rawp = f"{wd}/raw.npy"
-            np.save(rawp, arr)
-            del arr
-            log(f"{name}: {out['nframes']} frames, {len(out['stat'])} ROIs, {time.time() - t0:.0f} s")
-            if depth in pending:
-                omod, oout, oraw = pending.pop(depth)
-                p2, p3 = (out, oout) if mod == "2p" else (oout, out)
-                raw2p = np.load(rawp if mod == "2p" else oraw, mmap_mode="r")
-                res[depth]["pair"] = pair_traces(p2, p3, raw2p)
-                del raw2p
-                shutil.rmtree(f"{tmp}/{depth}_2p", ignore_errors=True)
-                shutil.rmtree(f"{tmp}/{depth}_3p", ignore_errors=True)
-            else:
-                pending[depth] = (mod, out, rawp)
+        for name, depth, mod, rawp, info in stream_to_disk(expt, tmp):
+            if depth not in pending:
+                pending[depth] = (mod, rawp, info)
+                continue
+            omod, oraw, oinfo = pending.pop(depth)
+            infos, paths = {mod: info, omod: oinfo}, {mod: rawp, omod: oraw}
+            keep = keep_frames(infos["2p"]["blank"] | infos["3p"]["blank"])
+            cut = not keep.all()
+            res[depth] = {}
+            outs = {}
+            for m in ["2p", "3p"]:
+                raw = np.load(paths[m], mmap_mode="r")
+                movie = np.asarray(raw[keep])
+                outs[m] = run_suite2p(movie, f"{tmp}/{depth}_{m}/s2p")
+                res[depth][m] = {**summarize(outs[m], movie), **infos[m], "kept": keep}
+                del movie, raw
+                log(f"{infos[m]['member']}: {keep.sum()} of {len(keep)} frames, {len(outs[m]['stat'])} ROIs, "
+                    f"{time.time() - t0:.0f} s")
+            raw2p = np.asarray(np.load(paths["2p"], mmap_mode="r")[keep])
+            res[depth]["pair"] = pair_traces(outs["2p"], outs["3p"], raw2p)
+            del raw2p
+            if cut:
+                # the uncut movies, to show what the blank frames do
+                full = {}
+                for m in ["2p", "3p"]:
+                    movie = np.load(paths[m])
+                    outs[m] = run_suite2p(movie, f"{tmp}/{depth}_{m}/full")
+                    full[m] = summarize(outs[m], movie)
+                    del movie
+                full["pair"] = pair_traces(outs["2p"], outs["3p"], np.load(paths["2p"], mmap_mode="r"))
+                res[depth]["full"] = full
+                log(f"{expt} {depth} um, uncut movies: {len(full['3p']['stat'])} 3p ROIs, {time.time() - t0:.0f} s")
+            shutil.rmtree(f"{tmp}/{depth}_2p", ignore_errors=True)
+            shutil.rmtree(f"{tmp}/{depth}_3p", ignore_errors=True)
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
     return res
@@ -312,10 +387,18 @@ def process_experiment(expt, log=print):
 
 def pair_traces(p2, p3, raw2p):
     """Two-photon traces from the three-photon ROIs: (a) on the two-photon movie's own
-    registration, masks moved by the offset between the registered mean images; (b) on the raw
+    registration, masks moved by the offset between the two registrations (see below); (b) on the raw
     two-photon movie shifted with the three-photon shifts."""
     Ly, Lx, n = p3["Ly"], p3["Lx"], p3["nframes"]
-    dy, dx, peak = phase_offset(p2["meanImg"], p3["meanImg"])
+    # The two movies share their geometry, so the offset between the registered images is close to
+    # the difference of the two movies' rigid shifts (Suite2p moves frame pixel p to p - shift),
+    # taken as the median over frames. That misses the nonrigid part (a pixel or two), so the offset
+    # used is the phase-correlation peak of the two registered mean images within 10 pixels of it;
+    # an unrestricted peak can fall anywhere when the two-photon image has little structure.
+    sy = int(round(np.median(np.asarray(p3["yoff"]) - np.asarray(p2["yoff"]))))
+    sx = int(round(np.median(np.asarray(p3["xoff"]) - np.asarray(p2["xoff"]))))
+    dy, dx, peak = phase_offset(p2["meanImg"], p3["meanImg"], (sy, sx), 10)
+    pdy, pdx, _ = phase_offset(p2["meanImg"], p3["meanImg"])
     reg2 = np.memmap(p2["reg_file"], dtype="int16", mode="r", shape=(p2["nframes"], Ly, Lx))
     n3 = len(p3["stat"])
     Fa, Na = extract(reg2, masks_from_stat(p3["stat"], Ly, Lx, dy, dx), n3)
@@ -324,7 +407,7 @@ def pair_traces(p2, p3, raw2p):
     Fb, Nb = extract(shifted, masks_from_stat(p3["stat"], Ly, Lx), n3)
     meanb = shifted.mean(0, dtype=np.float64)
     del shifted
-    return {"offset": (dy, dx), "offset_peak": peak, "dropped_a": int(np.isnan(Fa[:, 0]).sum()), "F2a": Fa, "N2a": Na, "F2b": Fb, "N2b": Nb,
+    return {"offset": (dy, dx), "offset_shifts": (sy, sx), "offset_phase": (pdy, pdx), "offset_peak": peak, "dropped_a": int(np.isnan(Fa[:, 0]).sum()), "F2a": Fa, "N2a": Na, "F2b": Fb, "N2b": Nb,
             "meanImg2b": meanb}
 
 
@@ -429,8 +512,25 @@ def px_um(Lx, Ly, reading):
     return 70.0 / (0.2 * max(Lx, Ly))
 
 
-def movie_table(R):
-    """One row per movie: ROI counts, motion SD (pixels and um), contrast under each reading."""
+def dark_levels(R):
+    """Dark level per movie under each reading: {'none': ..., 'lo': ..., 'hi': ...}, each a dict
+    {(expt, depth, mod): level}. A movie with blank frames takes its own level (Methods, Image
+    analysis, paragraph 1). Another movie takes the mean level measured in its experiment, an
+    assumption (module docstring); in an experiment with none measured, 'lo' and 'hi' take the
+    lowest and highest experiment level. 'none' subtracts nothing (the stored values)."""
+    own = {(e, d, m): R[e][d][m]["dark"] for e in R for d in R[e] for m in ["2p", "3p"]}
+    per_expt = {e: np.mean([v for (e2, _, _), v in own.items() if e2 == e and v is not None])
+                for e in R if any(v is not None for (e2, _, _), v in own.items() if e2 == e)}
+    out = {"none": {k: 0.0 for k in own}}
+    for name, pick in [("lo", min), ("hi", max)]:
+        out[name] = {k: (v if v is not None else per_expt.get(k[0], pick(per_expt.values())))
+                     for k, v in own.items()}
+    return out
+
+
+def movie_table(R, darks):
+    """One row per movie: ROI counts, motion SD (pixels and um), contrast under each reading and
+    each dark level of dark_levels."""
     import pandas as pd
 
     rows = []
@@ -439,6 +539,7 @@ def movie_table(R):
             for mod in ["2p", "3p"]:
                 q = d[mod]
                 row = {"expt": expt, "depth": depth, "mod": mod, "frames": q["nframes"],
+                       "frames_stored": q["frames_stored"], "blank": int(q["blank"].sum()),
                        "Ly": q["Ly"], "Lx": q["Lx"], "rois_all": len(q["stat"]),
                        "rois_cell": int(q["iscell"][:, 0].sum())}
                 for r in "ab":
@@ -446,15 +547,20 @@ def movie_table(R):
                     row[f"sd_{r}_px"] = sd
                     for pr in ["desc", "maxreg"]:
                         row[f"sd_{r}_{pr}"] = sd * px_um(q["Lx"], q["Ly"], pr)
-                for proj, img in [("raw", q["rawMean"]), ("reg", q["meanImg"])]:
-                    for b in "abc":
-                        row[f"contrast_{b}_{proj}"] = block_contrast(img, b)
+                for dk, lev in darks.items():
+                    k = lev[(expt, depth, mod)]
+                    row[f"dark_{dk}"] = k
+                    for proj, img in [("raw", q["rawMean"]), ("reg", q["meanImg"])]:
+                        row[f"min_{proj}_{dk}"] = float(img.min() - k)
+                        for b in "abc":
+                            row[f"contrast_{b}_{proj}_{dk}"] = block_contrast(img - k, b)
                 rows.append(row)
     return pd.DataFrame(rows)
 
 
-def pair_table(R):
-    """One row per image plane: ECR, ROI match and 2p-3p trace correlation under each reading."""
+def pair_table(R, darks):
+    """One row per image plane: ECR (each dark level), ROI match and 2p-3p trace correlation under
+    each reading."""
     import pandas as pd
 
     rows = []
@@ -464,10 +570,12 @@ def pair_table(R):
             p2, p3, pr = d["2p"], d["3p"], d["pair"]
             row = {"expt": expt, "depth": depth, "offset_dy": pr["offset"][0],
                    "offset_dx": pr["offset"][1], "offset_peak": pr["offset_peak"]}
-            for part in [False, True]:
-                tag = "partial" if part else "drop"
-                row[f"ecr_own_{tag}"] = ecr(p2["meanImg"], p3["meanImg"], part)
-                row[f"ecr_3pgrid_{tag}"] = ecr(pr["meanImg2b"], p3["meanImg"], part)
+            for dk, lev in darks.items():
+                k2, k3 = lev[(expt, depth, "2p")], lev[(expt, depth, "3p")]
+                for part in [False, True]:
+                    tag = "partial" if part else "drop"
+                    row[f"ecr_own_{tag}_{dk}"] = ecr(p2["meanImg"] - k2, p3["meanImg"] - k3, part)
+                    row[f"ecr_3pgrid_{tag}_{dk}"] = ecr(pr["meanImg2b"] - k2, p3["meanImg"] - k3, part)
             flags = {}
             for rd in ["iou", "centroid"]:
                 for sel in ["all", "cell"]:
@@ -485,3 +593,78 @@ def pair_table(R):
                                      "matched_centroid": bool(flags[("centroid", "all")][i])})
             rows.append(row)
     return pd.DataFrame(rows), pd.DataFrame(roi_rows)
+
+
+# ---------- model of in-focus and out-of-focus fluorescence ----------
+# Methods, "Modeling in-focus and out-of-focus fluorescence" and "Proportion of fluorescence
+# originating from the focal plane". The displayed equations are lost from the text under paper/;
+# they are taken from the version of record's JATS XML (Europe PMC, PMC6984806), equations 1 to 5
+# and the inline definitions, which the claims file names as the source to use.
+
+def model_foof(z0, k=2, lam=0.9, na=0.8, n=1.33, ls=200.0, g=0.9, delta=40.0, dz=4.0,
+               z_beyond=800.0):
+    """Out-of-focus fluorescence Foof for k-photon excitation with the focus z0 um deep, P0 = 1.
+
+    Ballistic intensity (Eq. 3): Ib = 2 P0 / (pi w^2) exp(-2 rho^2 / w^2) exp(-a s(z, rho)), with
+    s = z sqrt(1 + rho^2 / (z0 - z)^2) (Eq. 2), w(z) = 2 sqrt(lam ((z0 - z)^2 + zR^2) / (4 pi n zR)),
+    zR = lam / (n pi tan^2 theta), sin theta = NA / n. Scattered intensity (Eq. 5), the angular
+    integral done in closed form (2 pi I0), beta = 3 n / (a s0^3 <Theta^2>), s0 = z sqrt(1 + eta^2 / z0^2),
+    <Theta^2> = 2 (1 - g), w0 = w(0). Foof = integral over |z - z0| > delta of (Ib + Is)^k dA dz
+    (Eq. 1). The volume beyond the focus is integrated to z0 + z_beyond, and the grids (dz, rho, eta)
+    are standard choices; the notebook shows that halving dz or extending z_beyond changes CR by
+    0.001 or less."""
+    from scipy.special import i0e
+
+    a = 1.0 / ls
+    th = np.arcsin(na / n)
+    zr = lam / (n * np.pi * np.tan(th) ** 2)
+    w2 = lambda z: 4 * lam * ((z0 - z) ** 2 + zr ** 2) / (4 * np.pi * n * zr)
+    w0 = np.sqrt(w2(0.0))
+    t2 = 2 * (1 - g)
+    z = np.r_[np.arange(dz / 2, z0 - delta, dz), np.arange(z0 + delta + dz / 2, z0 + z_beyond, dz)]
+    rho = np.r_[0.0, np.geomspace(0.01, 4 * w0 + 2000.0, 400)]
+    eta = np.linspace(0.0, 3.5 * w0, 300)
+    deta = eta[1] - eta[0]
+    R, E = np.meshgrid(rho, eta, indexing="ij")
+    total = np.zeros(len(z))
+    for i, zz in enumerate(z):
+        wz2 = w2(zz)
+        s = zz * np.sqrt(1 + rho ** 2 / (z0 - zz) ** 2)
+        ib = 2 / (np.pi * wz2) * np.exp(-2 * rho ** 2 / wz2) * np.exp(-a * s)
+        s0 = zz * np.sqrt(1 + eta ** 2 / z0 ** 2)
+        B = (3 * n / (a * s0 ** 3 * t2))[None, :]
+        c = (z0 - zz) / z0
+        x = 2 * B * R * c * E
+        # exp(-beta (rho^2 + c^2 eta^2 - 2 rho c eta cos phi)) integrated over phi, = 2 pi exp(..) I0(x)
+        ang = 2 * np.pi * np.exp(-B * (R - c * E) ** 2 + x - np.abs(x)) * i0e(x)
+        f = (2 * B / (np.pi ** 2 * w0 ** 2)) * np.exp(-2 * E ** 2 / w0 ** 2) * ang * (1 - np.exp(-a * s0))[None, :] * E
+        is_ = f.sum(1) * deta
+        total[i] = np.trapezoid((ib + is_) ** k * 2 * np.pi * rho, rho)
+    return float(total.sum() * dz)
+
+
+def model_fi(z0, k=2, lam=0.9, na=0.8, n=1.33, ls=200.0, fi="paper", p_focus="axis"):
+    """In-focus fluorescence Fi, P0 = 1.
+
+    fi: 'paper', Fi = P_z0^2 pi / lam as printed (two-photon only); 'beam', Fi = P_z0^k times the
+    integral over all z of the k-th power of an unscattered Gaussian beam's intensity (pi n / lam for
+    k = 2, the printed form with n; 2 pi n^2 / (3 lam^2 zR) for k = 3), the form that also serves
+    three-photon excitation (the paper's "equivalent formulation", Figure 4 legend).
+    p_focus: P_z0 = 2 pi int Ib(z0, rho) rho drho, but s(z0, rho) of Eq. 2 diverges off the axis, so
+    it is read as 'axis', exp(-a z0) (the on-axis path), or 'cap', each ray of the Gaussian far field
+    at its own angle, capped at the focusing half-angle theta, weighted by the beam profile."""
+    a = 1.0 / ls
+    th = np.arcsin(na / n)
+    zr = lam / (n * np.pi * np.tan(th) ** 2)
+    if p_focus == "axis":
+        pz = np.exp(-a * z0)
+    else:
+        r = np.linspace(0, 3, 300)
+        wgt = np.exp(-2 * r ** 2) * r
+        ang = np.minimum(r * np.tan(th), np.tan(th))
+        pz = np.sum(wgt * np.exp(-a * z0 * np.sqrt(1 + ang ** 2))) / wgt.sum()
+    if fi == "paper":
+        return float(pz ** 2 * np.pi / lam)
+    if k == 2:
+        return float(pz ** 2 * np.pi * n / lam)
+    return float(pz ** 3 * 2 * np.pi * n ** 2 / (3 * lam ** 2 * zr))
