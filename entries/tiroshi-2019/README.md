@@ -16,7 +16,7 @@ Fig 4) and entrainment to rhythmic inputs (Fig 5, Fig 6), with the phase model o
 | Full-field rho 0.22 at -60 mV | Not reproduced |
 | ChR2 rise slower under full-field (1.5 against 3.6 ms) | Reproduced |
 | ChR2 decay not different | Reproduced |
-| PRCs distinct, full-field peak earlier (0.763 against 0.831) | Reproduced |
+| PRCs distinct, full-field peak earlier (0.763 against 0.831) | Reproduced (the difference is not significant at the level of cells) |
 | PRCs type I, no negative lobe | Not reproduced |
 | Barrage raises the rate by 33% and 19% | Partially reproduced |
 | Rates similar across conditions | Reproduced |
@@ -40,13 +40,14 @@ Checks made on the data: the sampling interval (20 kHz), holding voltages, numbe
 repetitions per experiment against the paper, channel names and units, the 12 s repetition
 structure of the barrages (first pulse 3.0 to 3.02 s), and the alignment of light pulses and
 current (pulse-triggered current against shifted pulses), and the separation of spikes from noise
-in every cell-attached and perforated-patch recording. The entrainment "cells" turned out to be
+in every cell-attached barrage recording and in 95 of 97 perforated-patch entrainment trials (in
+the other two, one detected spike each lies below the highest rejected candidate). The entrainment "cells" turned out to be
 97 trials of 6 cells, grouped here by file times; the proximal barrages differ between cells; other
 problems are listed in the attempt record,
 [`attempts/tiroshi-2019-01.yaml`](../../attempts/tiroshi-2019-01.yaml).
 
-- `reproduce_tiroshi_2019.ipynb`: the analysis. It takes about ten minutes, seven of them streaming
-  the 2.6 GB archive once.
+- `reproduce_tiroshi_2019.ipynb`: the analysis. It takes five to seven minutes, most of them streaming
+  the 2.6 GB archive once (the first code cell prints how long that took).
 - `snr.py`: streaming and reducing the four MATLAB files, and the measures (CCF phase, cable model,
   pulse responses and Eq 9, PRC regression and triangle, Eq 8, effective phases and locking vectors,
   the bootstrap, the phase model). Other notebooks on this data set can import it.

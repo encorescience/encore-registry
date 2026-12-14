@@ -234,7 +234,13 @@ outcomes:
     a variant that is not the criterion. Spike thresholds 0.3 and 0.5 give 40 and 24, and 40 and 25 bins; the trimmed-ISI
     variant 40 and 21. Whether the criterion should judge the curve against zero or against its offset is asked
     of a reader (questions/tiroshi-2019.yaml); the paper''s own Table 1 triangles are below zero up to phase 0.33
-    proximal and 0.23 full-field.'
+    proximal and 0.23 full-field. The offset comes mostly from the method. Pulse counts per bin grow with the ISI,
+    so the regression gives a negative PRC in every bin even when pulses have no effect. A simulated pacemaker that
+    ignores each cell''s recorded pulse trains (gamma ISIs with the cell''s mean and CV, added after verifier round
+    2) gives a mean PRC of -0.017 proximal and -0.023 full-field, against data offsets C of -0.021 and -0.025.
+    Subtracting it per cell (a variant, in neither the paper nor the criterion) gives theta 0.799 and 0.732 and C
+    -0.0038 and -0.0022 (paper -0.0041 and -0.0053), with 0 full-field and 5 proximal inner bins below zero by more
+    than their SEM (phases 0.13 to 0.25).'
   deviations:
   - The mean PRCs are those of fig3d-prc-distinct-earlier-peak, reading (a).
 - claim: fig4b-barrage-raises-rate
@@ -260,8 +266,10 @@ outcomes:
   notes: 'RST across conditions: baseline p = 0.550 (medians 8.83 proximal, 8.27 full-field spikes/s), steady state
     4 to 9 s p = 0.358 (12.77 and 10.60), whole barrage p = 0.373 (13.10 and 10.88), against 0.82 and 0.45; under
     the first version''s spike threshold (0.5) 0.919 and 0.965. The proximal and full-field recordings of each CellN
-    are the same neuron recorded minutes apart (file times), so the samples are matched; the RST is applied as the
-    paper did.'
+    were made on the same day, 6 to 17 min apart (full-field first in Cell8), and each recording''s nearest file
+    of the other condition is its own CellN''s (38 of 38), so each CellN is taken as one neuron in both conditions,
+    an inference from file times with no identifier to confirm it; the samples are then matched, and the RST is
+    applied as the paper did.'
 - claim: fig4c-psth-peak-delayed
   outcome: reproduced
   notebook: reproduce_tiroshi_2019.ipynb
@@ -270,8 +278,6 @@ outcomes:
   - 16.0
   - 0.908
   - 0.765
-  - 0.05
-  - 0.05
   notes: With the onset at 3.0 s, the pooled PSTH (4 ms bins, 19 cells, 25 repetitions) peaks at 30 ms full-field;
     the proximal empirical peak is two bins with the same count (45 spikes at 10 and at 18 ms), so reading (a) gives
     a delay of 20 or 12 ms depending on the bin taken. The model peaks (reading b) are 10 and 26 ms, a delay of
@@ -282,7 +288,7 @@ outcomes:
     with a gap above 0.068 in 86 to 92%; the delay is poorly determined by the data. Aligned on the first pulse
     of each repetition (0.2 to 22 ms after 3.0 s) the peaks are at 14 and 22 ms (delay 8 ms) and the thetas 0.944
     and 0.875 (gap 0.068), so that reading would give a partial outcome. Sigma goes to the lower bound of the fit
-    (0.05) in all 8 fits; with sigma fixed at Table 1's values read in s^-1/2 theta is 0.945 and 0.808. Under the
+    (0.05) in all 8 fits, so it is not measured and measured lists the delay and the two thetas only; with sigma fixed at Table 1's values read in s^-1/2 theta is 0.945 and 0.808. Under the
     first version's spike threshold (0.5) the proximal peak was 18 ms and the delay 12 ms.
   deviations:
   - 'Assumption: the PSTH is aligned on the start of the barrage at 3.0 s, the step of the pulse process (Methods,
@@ -306,8 +312,10 @@ outcomes:
     at f/f0 of 1.27 to 2.41, so there is no unlocked current-injection trial and the one-sided RST of detuning cannot
     be run; that half of the claim is untested, and the outcome is partial. The trials at 2.16 to 2.41 times f0
     (cell 3, 17 to 19 Hz) fire 0.44 to 0.51 spikes per stimulus cycle, locking near 2 f0, which the paper allows
-    ("or to integer multiples of it"); the detuning of each current-injection trial from the nearest multiple of
-    f0 is at most 0.33 (median 0.14), so no trial was driven far from f0 and its multiples. f0 is the cell's median
+    ("or to integer multiples of it"). Seven trials lock 1:1 (0.92 to 1.09 spikes per stimulus cycle) at 1.27
+    to 1.95 times f0 (cell 3 at 10 to 11 Hz, cell 4 at 2 and 3 Hz, cell 5 at 2.5 and 3 Hz), which is not locking
+    at a multiple of f0. Either current entrains these cells well away from their natural rate, against the claim,
+    or f0 under reading (b) does not measure the natural rate, and the data cannot tell which. f0 is the cell's median
     rate over its stimulated trials (reading b); reading (a), a stimulus-free rate, exists only for cell 6 (8.85
     spikes/s against 10.01 under reading b), which received no current injection. Pooling all three conditions (a
     variant), locked trials are closer to f0 than unlocked ones (median detuning 0.27 against 0.57, one-sided RST
@@ -374,12 +382,12 @@ outcomes:
     13 trials are above that level but below 0.175. The conditions did not sample the same frequencies relative
     to f0 (median detuning 0.30, 0.27 and 0.46; RST against proximal p = 0.78 and 0.18), and current injection was
     given to cells 3 to 5 only, full-field to cells 1, 2, 3 and 6. Among trials with detuning below 0.3 the order
-    holds (1.00, 1.00 and 0.67 locked).'
+    holds (1.00, 1.00 and 0.64 locked).'
   deviations:
   - Trials grouped into cells and phases computed as in fig5-current-entrainment.
 findings:
 - kind: metadata_error
-  severity: major
+  severity: critical
   notebook: reproduce_tiroshi_2019.ipynb
   output: finding-entrainment-trials
   statement: The entrainment structure lists 97 'cells' (17 current injection, 31 full-field, 49 proximal), described
@@ -461,7 +469,8 @@ findings:
 - kind: methods_unavailable
   statement: 'Questions for the authors on the PRC and the cable fit: were ISIs excluded or the PRC corrected before
     the triangle fit? Here the regression gives an offset of about -0.02 cycles per pulse (Table 1: -0.004 and -0.005),
-    though the peak phases match. Was the ANCOVA on the PRCs run on every cell-bin value? Clustered by cell the
+    though the peak phases match. A simulated pacemaker with no PRC, given the recorded pulse trains, gives -0.017
+    and -0.023 with the same regression, and subtracting it leaves -0.004 and -0.002. Was the ANCOVA on the PRCs run on every cell-bin value? Clustered by cell the
     difference is not significant here (p 0.23 to 0.26). How were the percentage rate increases of Fig 4B computed?
     No reading gives both 33% and 19% (here 31.6% to 64.9% and 30.3% to 55.4%). How were spikes detected? Spike
     heights in several proximal recordings fall to 0.3 to 0.5 of their largest, and a threshold above them changes
@@ -647,3 +656,149 @@ verifications:
       the efficacy ordering, but no per-trial check is shown.
     response: 'Added the per-trial check: every locked trial is above its own 95% chance level (0.047 to 0.210),
       and 13 trials are above it but below 0.175. Outcome unchanged.'
+- date: '2026-12-14'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: 'Round 2. The full executed notebook with the conclusions and the summary, the helper module snr.py, the
+    README, the attempt record and the claims file, with the paper''s full text. The verifier ran snr.prc_cell on a simulated
+    pacemaker with no PRC. Its report is transcripts/tiroshi-2019/verifier-2-report.md. Other corrections in reply: the
+    README said the separation of spikes from noise was checked in every cell-attached and perforated-patch recording,
+    where cell 43 shows it in 95 of 97 entrainment trials (Proximal Cell25 and Cell36 overlap), and that the notebook
+    spends seven minutes streaming, where cell 1 prints 270 s; both are corrected.'
+  results:
+  - claim: soma-diameter
+    agrees: true
+    outcome: blocked
+    reason: Agrees (cell 16).
+    response: No change.
+  - claim: fig2e-phase-shift-full-field-larger
+    agrees: true
+    outcome: reproduced
+    reason: Agrees. Clustered p is 1.2e-6 to 1.7e-8 (cell 20).
+    response: No change.
+  - claim: fig2f-amplitude-comparable
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agrees. The per-cell assumption is stated and reasonable, since Fig 2F shows n = 6 box plots. The 1.5 Hz
+      correlation (p = 0.005) breaks the criterion as written (cell 23).
+    response: No change.
+  - claim: figs1-voltage-independence
+    agrees: true
+    outcome: reproduced
+    reason: Agrees, under the criterion. The holding-potential variant is not required and is reported as failing (clustered
+      p = 0.029). The assumption is the same as fig2f's and is stated.
+    response: No change.
+  - claim: table1-cable-fit
+    agrees: true
+    outcome: not_reproduced
+    reason: Agrees (cell 29).
+    response: No change.
+  - claim: figs1-rho-minus60
+    agrees: true
+    outcome: not_reproduced
+    reason: Agrees (cell 32).
+    response: No change.
+  - claim: fig3c-rise-time-larger-full-field
+    agrees: true
+    outcome: reproduced
+    reason: Agrees. The constrained fit and the model-free measures agree (cell 37).
+    response: No change.
+  - claim: figs2-decay-not-different
+    agrees: true
+    outcome: reproduced
+    reason: 'Agrees, under the Eq 9 test (p 0.49 to 0.97). Caveat: two model-free decay measures differ (p = 0.017 and
+      0.014, cell 40), and the record reports this.'
+    response: No change.
+  - claim: fig3d-prc-distinct-earlier-peak
+    agrees: true
+    outcome: reproduced
+    reason: 'Agrees, as the criterion is written: reading a, theta 0.802 and 0.733. The outcome rests only on OLS tests
+      that treat each cell''s 50 bins as independent. Clustered by cell p is 0.23 to 0.26, and the paired SRT gives p
+      = 0.31 with 10 of 19 cells in the claimed direction (cell 46). The record says this, but the README''s "Reproduced"
+      does not. Cell 47''s "5e-21 to 9e-24 for the trimmed variant" does not match cell 46, which prints 4.91e-21, 4.33e-19,
+      9.03e-24 and 4.59e-20. Remaining from round 1 (point 2): the per-cell theta order now holds (0.674 vs 0.660), but
+      both are outside tolerance, and the condition difference is not significant at the level of cells (p 0.23 to 0.31).'
+    response: The README row and the notebook's summary now say the difference is not significant at the level of cells.
+      Cell 47 now gives 4e-19 to 9e-24 for the trimmed variant. Outcome unchanged.
+  - claim: fig3d-prc-type-one
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Agrees under the criterion. New: pulse counts per phase bin grow with ISI length, so regressing ISI on those
+      counts gives a positive coefficient in every bin even with no PRC at all. A simulated pacemaker with no PRC (ISI
+      80 ms, CV 0.16, 25 repetitions of 5 s) run through snr.prc_cell gave C of -0.014 with pulses every 2.2 ms and -0.017
+      with pulses every 6 ms, against the notebook''s -0.021 and -0.025. So the uniform negative offset behind the not_reproduced
+      outcome mostly comes from the method, not the data; the paper''s C (-0.004) suggests it corrected for this somehow.
+      The outcome under the criterion stands, but the notes should name this cause, and it strengthens point 8 (the criterion
+      still judges the PRC against zero; the question has been sent to a reader).'
+    response: 'Added the check to the claim''s cell: each cell''s recorded pulse trains paired with a simulated pacemaker
+      that ignores them (gamma ISIs with the cell''s mean and CV) give a mean PRC of -0.017 proximal and -0.023 full-field.
+      Subtracting this null per cell (a variant) gives C -0.0038 and -0.0022, close to the paper''s, with theta 0.799
+      and 0.732; 0 full-field and 5 proximal inner bins (phases 0.13 to 0.25) are then below zero by more than their
+      SEM. The notes, the conclusion and the question to the authors name the cause, and a second question on the reference
+      level is added for a reader. Outcome unchanged, as the criterion judges the regression''s PRC; no change is proposed,
+      since even the corrected proximal curve fails the criterion as written.'
+  - claim: fig4b-barrage-raises-rate
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agrees (cell 54).
+    response: No change.
+  - claim: fig4b-rates-similar-across-conditions
+    agrees: true
+    outcome: reproduced
+    reason: Agrees (cell 57). The notes' "The proximal and full-field recordings of each CellN are the same neuron recorded
+      minutes apart (file times)" is not shown by any printed output of the barrage file times; the fig3d paired SRT
+      and the cluster variant rely on this pairing.
+    response: 'The claim''s cell now prints the file date and time of each barrage recording: each CellN''s two recordings
+      are on the same day, 6 to 17 min apart, and each recording''s nearest file of the other condition is its own CellN''s
+      (38 of 38). The notes and conclusion say the pairing is an inference from file times. Outcome unchanged.'
+  - claim: fig4c-psth-peak-delayed
+    agrees: true
+    outcome: reproduced
+    reason: Agrees, narrowly. The delay passes only on reading b (model peaks, 16 ms), the edge of 12 +- 4. The empirical
+      argmax gives 20 ms, and only about 20% of cell resamples fall in 8 to 16 ms (cell 60). The onset assumption is
+      stated and reasonable; the first-pulse reading would give partial. With sigma fixed at Table 1's values, full-field
+      theta is 0.808, just outside tolerance. measured lists sigma = 0.05 for both conditions, which is the fit's lower
+      bound in all 8 fits, not a measured value.
+    response: measured now lists the delay and the two thetas only, and the notes say sigma is not measured. Outcome
+      unchanged; the notes already say the delay is poorly determined and give the first-pulse and fixed-sigma readings.
+  - claim: fig5-current-entrainment
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Agrees. The criterion defines no partial outcome, so partial is a judgment, which follows round 1. The statement
+      that the detuning from the nearest multiple of f0 is at most 0.33, so no trial was driven far from f0 and its multiples,
+      is not supported: cell 67 shows 1:1 locking at about 1 spike per stimulus cycle (0.92 to 1.09) well away from f0
+      (cell 3, trials Cell1 to Cell3 at f/f0 1.27 to 1.40; cell 4, Cell13 at 1.95; cell 5, Cell15 at 1.55). That is not
+      locking at a harmonic. The f0 behind this is reading (b), which is circular (round-1 point 5).'
+    response: 'The sentence is removed from the notes and the conclusion. The claim''s cell now lists the trials locked
+      1:1 at more than 1.25 times f0 (7 of 17, f/f0 1.27 to 1.95), and the notes say that either current entrains these
+      cells far from their natural rate, against the claim, or reading (b) does not measure the natural rate, and that
+      the data cannot tell which. Outcome unchanged: the detuning half was already counted as untested.'
+  - claim: fig6-model-locking-phases
+    agrees: true
+    outcome: reproduced
+    reason: Agrees (cell 70).
+    response: No change.
+  - claim: fig6i-full-field-locks-later
+    agrees: true
+    outcome: reproduced
+    reason: Agrees, under one reading only (wcirc). The bootstrap is now consistent (cell 73). The time-gap grouping
+      of trials into cells is called an assumption in the deviations, but the outcome is not marked assumed; it does
+      not depend on the grouping, so this is acceptable.
+    response: No change.
+  - claim: fig6i-entrainment-efficacy
+    agrees: true
+    outcome: reproduced
+    reason: Agrees (cell 76). The conclusion's and notes' "among trials with detuning below 0.3 the order holds (locked
+      fractions 1.00, 1.00 and 0.67)" does not match cell 76, which prints 0.636 for proximal.
+    response: Corrected to 0.64 in the conclusion and the notes. Outcome unchanged.
+  findings:
+  - finding: 1
+    agrees: true
+    severity: critical
+    reason: 'Rated critical instead of major. Cell 10 shows what it states: 97 "CellN" entries, each a single trial,
+      which group into 6 recording blocks with within-block gaps of at most 6.1 min and between-block gaps of 40.7 and
+      49.7 min. Trials are filed as cells, and the description calls them "the various cells recorded": one unit deposited
+      as many, under a wrong label. No identifier in the files shows this; the cells can only be recovered by inference
+      from file times. An analysis that takes CellN as a cell gets n, per-cell natural rates and the per-cell statistics
+      wrong.'
+    response: Severity raised from major to critical, the verifier's rating.
