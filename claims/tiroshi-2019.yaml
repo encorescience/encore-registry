@@ -1,0 +1,568 @@
+# Claims for Tiroshi & Goldberg (2019), PLoS Computational Biology, "Population dynamics and
+# entrainment of basal ganglia pacemakers are shaped by their dendritic arbors",
+# doi:10.1371/journal.pcbi.1006782, on CRCNS snr-1.
+# Written by an agent (model "claude-opus-5-5", Claude Code, runner "GitHub Actions"), 2026-12-14,
+# protocol as stated in docs/protocol.md (Reader, steps 1 to 4).
+#
+# Text read. The version of record, open access (PMC6382172), from the Europe PMC JATS full text:
+# main text, Materials and methods, figure legends, Table 1 and the legends of S1 to S3 Figs. The
+# supplement S1 Appendix (pcbi.1006782.s004.docx, the XPPAUT code of the phase model) was read in
+# full. S1 to S3 Figs are figures (EPS) whose legends are in the text. No PDF was supplied and no
+# figure page was opened; no number below is read from a figure.
+# Missing from the text read. The display equations (Eq 1 to Eq 9) are dropped by the JATS
+# extraction. Their content is described in words, and Eq 5 is given in code form in S1 Appendix,
+# but the closed forms of Eq 2 (the band-illumination phase shift fitted in Fig 2E and Table 1),
+# Eq 3 and Eq 4 (the iterative map and perturbed period), Eq 6 and Eq 7 (Fourier series of the
+# triangular PRC), Eq 8 (the Fokker-Planck PSTH model fitted in Fig 4C) and Eq 9 (the double
+# exponential) are not in it. The claims that need them say so; the author takes them from the
+# version of record's typeset article.
+#
+# Code read. None is linked for the analysis. The Methods say data were analysed with custom
+# MATLAB code, which is not published. The only code is S1 Appendix (XPPAUT): a triangular PRC
+# prc(x) peaking at theta, dphi/dt = g + eps*prc(phi)*cos(2*pi*(f*t+psi)) with g = 7, f = 7,
+# eps = -5, and the comment "eps is negative so that phase 0 is at the trough of the cosine",
+# with instructions for a Poincare map on phi = 1 over psi from 0 to 1 in 100 steps.
+#
+# Data the paper used, as it reports them. Acute sagittal slices (240 um) from 3 to 12 week old
+# male and female homozygous Thy1-ChR2 mice; GABAergic SNr neurons at 31 C with AMPA, NMDA,
+# GABA-A and GABA-B receptors blocked; 470 nm LED stimulation under two conditions, proximal
+# (about 130 um diameter around the soma, 60X objective with a pinhole disk) and full-field (5X
+# objective, about 7 mm). Signals filtered at 10 kHz and digitized at 20 kHz. Experiments:
+#   1. Whole-cell voltage clamp at -70 mV (n = 6), -60 mV (n = 6) and -50 mV (n = 4); sinusoidal
+#      light at 0.25 to 16 Hz, 3 to 4 s per frequency; measured somatic current and the light
+#      waveform (Fig 2, S1 Fig).
+#   2. Whole-cell voltage clamp, cells hyperpolarized; barrage stimulation (0.5 to 1 ms pulses,
+#      exponential inter-pulse intervals with means 2.17 ms proximal and 6 ms full-field; 3 s
+#      baseline then 9 s barrage, 25 repetitions, the same 25 realizations for every cell); n = 11
+#      cells (Fig 3B and 3C, S2 Fig).
+#   3. Cell-attached current clamp, spontaneously firing, the same barrage stimulus; n = 19 cells,
+#      25 repetitions per cell (Fig 3D, Fig 4).
+#   4. Perforated patch current clamp, spontaneously firing, 30 to 60 s cosine stimuli at 2.5 to
+#      21 Hz around the natural rate (typically about 7 Hz), delivered by proximal light,
+#      full-field light or somatic current (10 to 20 pA); n = 6 cells (Fig 5, Fig 6).
+#   5. Two-photon images of Alexa-filled cells, soma long axis, n = 15 (Results).
+# The CRCNS description of snr-1 names four MATLAB structures matching experiments 1 to 4
+# (DendriticElectrotonicDistance, ChR2Kinetics, BarrageStimulation, Entrainment), each with
+# current, voltage and stimulus channels; it names no two-photon images.
+#
+# Conventions fixed by the paper and used by several claims.
+#   Steady state of the barrage is 4 to 9 s after barrage onset, the last 5 s of the 9 s barrage
+#   (Methods, Optogenetic stimulation and PRC estimation).
+#   Effective phase psi of a spike is its phase in the period of the rhythmic stimulus, with phase
+#   0 at the trough of the cosine stimulus (S1 Appendix comment) so that the peak is 0.5 (Fig 6A
+#   legend, "near the peak of the stimulation, corresponding to phases near 0.5").
+#   The circular variance vector of a trial is read as the mean resultant vector of its effective
+#   phases, mean of exp(2*pi*i*psi): its amplitude is the strength of locking and its argument
+#   the locking phase (Methods, Entrainment to rhythmic inputs). The paper's threshold of 0.175,
+#   the 95th percentile for 100 uniform phases, matches the resultant length of 100 uniform
+#   phases (about 0.17), which supports this reading over 1 minus that length.
+#   Statistics (Methods, Statistics): two-tailed Wilcoxon rank-sum (RST) for non-matched
+#   samples, Wilcoxon signed-rank (SRT) for matched samples, ANCOVA for curves (for PRCs on the
+#   rise stage only), bootstrap for entrainment phases, alpha 0.05.
+schema_version: 2
+paper: doi:10.1371/journal.pcbi.1006782
+claims:
+- id: soma-diameter
+  statement: SNr GABAergic somata measured 17.7 to 33.74 um along the long axis (mean 24.99, SD
+    4.88 um, n = 15), so both illumination conditions also activate dendrites.
+  source: Results, Investigating the electrotonic properties of SNr dendrites, paragraph 2;
+    Methods, Two-photon laser scanning microscopy
+  quote: GABAergic SNr cells tend to be elongated, and the diameters of their somata measured
+    17.7–33.74 μm (with a mean of 24.99±SD of 4.88 μm, n = 15) along the larger axis.
+  expected:
+  - quantity: mean soma long-axis diameter
+    value: 24.99
+    tolerance: 4.88
+    unit: um
+  - quantity: cells measured
+    value: 15
+    tolerance: 0
+    unit: cells
+  criterion: The long axis of each soma measured on collapsed two-photon Z stacks (2 um steps,
+    0.2 um pixels; Methods). The tolerance on the mean is the stated SD. Reproduced when 15
+    somata are measured, the mean is within tolerance and the range lies within 17.7 to 33.74 um
+    widened by 10% of each bound. The CRCNS description lists no images, so the author is to
+    check whether the dataset holds them.
+- id: fig2e-phase-shift-full-field-larger
+  statement: At -70 mV the somatic current lags sinusoidal light by a phase that grows with
+    frequency in both conditions, and the lag is larger under full-field than under proximal
+    illumination; the two phase-frequency curves differ (n = 6, ANCOVA p = 1.2e-6).
+  source: Results, Investigating the electrotonic properties of SNr dendrites, paragraph 4; Figure
+    2C and 2E
+  quote: However, the two spatial conditions give rise to distinct curves (n = 6; p = 1.2·10 −6 ,
+    ANCOVA). As expected, the phase increases with frequency in both conditions. The phase shift
+    between the stimulation and the somatic current response is larger when the entire dendritic
+    field is illuminated compared to only the soma and proximal dendrites
+  statistics:
+  - test: ANCOVA
+    p: 1.2e-6
+    n: 6 cells
+  criterion: Per cell, condition and frequency (0.25 to 16 Hz, from the DendriticElectrotonicDistance
+    minus70mV data), the phase shift in cycles is the lag of the peak of the cross-correlation
+    function between the light waveform and the somatic current (Methods, Electrotonic properties
+    study; Fig 2C). Open details, with the readings the paper allows. (i) Sign of the current;
+    the light evokes an inward current, so (a) the CCF of the light with the negated current, lag
+    taken in 0 to one period, or (b) the CCF with the current as recorded, its trough taken.
+    (ii) Repetitions; (a) CCF of the repetition-averaged current, (b) mean of per-repetition lags.
+    (iii) ANCOVA layout; phase as the response, frequency as covariate, condition as factor, on
+    (a) every cell-frequency value or (b) the condition means per frequency, over (c) all
+    frequencies or (d) the 6 to 16 Hz used for the fit. Reproduced when, under one reading, the
+    condition effect has p < 0.05, the mean full-field phase exceeds the proximal phase at most
+    frequencies, and phase rises with frequency in both conditions (positive slope); not
+    reproduced otherwise. The p-value obtained is reported against 1.2e-6.
+- id: fig2f-amplitude-comparable
+  statement: The amplitude of the somatic current response was comparable under proximal and
+    full-field illumination, and response amplitude was unrelated to the size of the phase shift.
+  source: Results, Investigating the electrotonic properties of SNr dendrites, paragraph 4; Figure
+    2F
+  quote: Amplitudes of somatic current responses were similar for proximal and full-field
+    illumination ( Fig 2F ), and we saw no relationship between current response amplitude and the
+    magnitude of the phase shift.
+  depends_on:
+  - fig2e-phase-shift-full-field-larger
+  criterion: A claim of absence for which the paper names no test or amplitude measure. Amplitude
+    of the sinusoidal current response per cell and condition at -70 mV, read as (a) half the
+    peak-to-peak of the repetition-averaged response or (b) the amplitude of the fitted sinusoid
+    at the stimulus frequency, pooled over frequencies per cell or per cell and frequency. The
+    test is the paper's default for two conditions (Methods, Statistics), (a) RST as used for Fig
+    3C, or (b) SRT, the conditions being matched in each cell. The relation to phase is read as a
+    Spearman correlation of amplitude with phase shift within each frequency, chosen here as no
+    test is named. Reproduced when the amplitude test finds no difference at p < 0.05 under the
+    paper's RST reading and no significant correlation is found; the effect sizes are given
+    either way.
+- id: figs1-voltage-independence
+  statement: At holding potentials of -60 mV and -50 mV the phase shift is again larger under
+    full-field illumination and the two curves differ (n = 6, p = 1.2e-6 at -60 mV; n = 4, p =
+    1.1e-4 at -50 mV), with comparable amplitudes, so the phase shifts do not depend on voltage in
+    the subthreshold range.
+  source: S1 Fig legend; Results, Investigating the electrotonic properties of SNr dendrites,
+    paragraph 4
+  quote: When the cells are held at -60 mV, proximal and full-field illumination conditions give
+    rise to two distinct curves (n = 6, p = 1.2 . 10 −6 ; ANCOVA) ... Same as A with cells held
+    at-50 mV (n = 4, p = 1.1 . 10 −4 ; ANCOVA)
+  statistics:
+  - about: proximal against full-field curves at -60 mV
+    test: ANCOVA
+    p: 1.2e-6
+    n: 6 cells
+  - about: proximal against full-field curves at -50 mV
+    test: ANCOVA
+    p: 1.1e-4
+    n: 4 cells
+  depends_on:
+  - fig2e-phase-shift-full-field-larger
+  - fig2f-amplitude-comparable
+  criterion: The methods and readings of fig2e-phase-shift-full-field-larger and
+    fig2f-amplitude-comparable applied to the minus60mV and minus50mV data. Reproduced when, at
+    both potentials under one reading, the condition effect has p < 0.05 with full-field phase
+    larger, and the amplitudes do not differ; voltage independence is also checked as an ANCOVA
+    with holding potential as a second factor (no potential effect at p < 0.05), a test the paper
+    does not name and which is shown as a variant. Partially reproduced when one potential holds.
+- id: table1-cable-fit
+  statement: Fitting the passive semi-infinite cable model (band illumination from the soma, plus a
+    somatic phase arctan(2 pi f tau)) to the -70 mV phase curves gives tau of 9 ms proximal and 11
+    ms full-field, and rho = R/lambda of 0.05 proximal and 0.44 full-field, implying a dendritic
+    characteristic length of about 1.3 mm and activation out to about 580 um.
+  source: Results, Investigating the electrotonic properties of SNr dendrites, paragraph 5; Table 1;
+    Figure 2D and 2E
+  quote: Fitting our theoretical curve to the empirical data for the two conditions results in
+    similar and physiologically plausible [ 51 ] values for the membrane time constants (i.e., τ
+    proximal = 9 ms, τ full-field = 11 ms, Table 1 ) ... ( ρ proximal = 0.05, ρ full-field = 0.44,
+    Table 1 ). From ρ proximal we can deduce that the effective characteristic length of the SNr
+    dendrites is approximately 1.3 mm
+  depends_on:
+  - fig2e-phase-shift-full-field-larger
+  expected:
+  - quantity: tau, proximal
+    value: 9
+    tolerance: 0.9
+    unit: ms
+  - quantity: tau, full-field
+    value: 11
+    tolerance: 1.1
+    unit: ms
+  - quantity: rho, proximal
+    value: 0.05
+    tolerance: 0.005
+  - quantity: rho, full-field
+    value: 0.44
+    tolerance: 0.044
+  - quantity: characteristic length lambda (65 um / rho proximal)
+    value: 1.3
+    tolerance: 0.13
+    unit: mm
+  - quantity: extent of activated dendrite (rho full-field times lambda)
+    value: 580
+    tolerance: 58
+    unit: um
+  criterion: The model is case II of the Results (r = 0, linear dendrite with alpha = 1 and beta =
+    omega tau), its phase Phi_0 given by Eq 2, plus Phi_S = arctan(2 pi f tau), fitted as (Phi_0 +
+    Phi_S)/2 pi to the mean phase per frequency (Fig 2E legend) over 6 to 16 Hz only (Methods,
+    Electrotonic properties study), separately per condition, with tau and rho free. Eq 2 is
+    missing from the text read and is to be taken from the typeset article. Open details, (a) one
+    tau shared by Phi_0 and Phi_S, as the single symbol suggests, or (b) separate time constants;
+    least squares on the mean curve, a standard choice, with an SEM-weighted fit as a variant.
+    The phases are those of fig2e under the reading the author adopts there. Reproduced when all
+    four fitted parameters are within tolerance under one reading; partially reproduced when both
+    rho values are within tolerance and a tau is not.
+- id: figs1-rho-minus60
+  statement: The fit at -60 mV gives a lower full-field rho of 0.22, while the -50 mV estimate is
+    similar to the -70 mV one.
+  source: Results, Investigating the electrotonic properties of SNr dendrites, paragraph 5
+  quote: The experiment repeated at -60 mV ( S1 Fig ) gave rise to a different estimate of ρ
+    full-field = 0.22, but because the estimates at -70 mV and -50 mV were similar we trusted these.
+  depends_on:
+  - table1-cable-fit
+  - figs1-voltage-independence
+  expected:
+  - quantity: rho, full-field at -60 mV
+    value: 0.22
+    tolerance: 0.022
+  criterion: The fit of table1-cable-fit applied to the -60 mV and -50 mV full-field curves.
+    Reproduced when rho at -60 mV is within tolerance and rho at -50 mV is within 10% of 0.44 (the
+    paper gives no -50 mV value, only "similar"); partially reproduced when only the -60 mV value
+    holds.
+- id: fig3c-rise-time-larger-full-field
+  statement: The pulse-evoked ChR2 current rises more slowly under full-field than under proximal
+    illumination (tau rise 3.6 against 1.5 ms, n = 11, RST p = 8.15e-5).
+  source: Results, Proximal and full-field PRC estimation, paragraph 2; Figure 3B and 3C; Table 1
+  quote: However, rise time constants were significantly larger when the entire dendritic tree was
+    illuminated compared to only the soma and proximal dendrites. This is evident in the
+    distribution of rise time constants (p = 8.15·10 −5 , RST)
+  statistics:
+  - test: Wilcoxon rank-sum test (RST)
+    p: 8.15e-5
+    n: 11 cells
+  expected:
+  - quantity: tau rise, proximal
+    value: 1.5
+    tolerance: 0.26
+    unit: ms
+  - quantity: tau rise, full-field
+    value: 3.6
+    tolerance: 0.81
+    unit: ms
+  criterion: ChR2Kinetics data, steady-state window 4 to 9 s after barrage onset. Per cell and
+    condition the average current response to a light pulse, fitted with the double exponential of
+    Eq 9 (missing from the text read; the author takes its form from the typeset article, and
+    A(exp(-t/tau_decay) - exp(-t/tau_rise)) from pulse onset is only a provisional reading), giving tau rise and tau decay (Methods). Open details, (i) how the average
+    pulse response is formed when pulses overlap (mean intervals 2.17 and 6 ms), (a) the
+    pulse-triggered average of the current with its mean removed, or (b) a linear deconvolution
+    of the current by the pulse train; (ii) the fit window, not given, 0 to 30 ms after the pulse
+    as a standard choice with 0 to 50 ms as a variant. Values in Table 1 are given as mean plus or
+    minus a spread the paper does not name; that spread is the tolerance. Reproduced when, under
+    one reading, RST gives p < 0.05 with full-field larger and both means are within tolerance;
+    partially reproduced when only the test holds.
+- id: figs2-decay-not-different
+  statement: Decay time constants of the ChR2 current do not differ between proximal and
+    full-field illumination (5.1 and 4.9 ms).
+  source: S2 Fig legend; Results, Proximal and full-field PRC estimation, paragraph 2; Table 1
+  quote: Decay time constants were not significantly different for the two conditions ( S2 Fig ).
+  depends_on:
+  - fig3c-rise-time-larger-full-field
+  expected:
+  - quantity: tau decay, proximal
+    value: 5.1
+    tolerance: 1.2
+    unit: ms
+  - quantity: tau decay, full-field
+    value: 4.9
+    tolerance: 1.8
+    unit: ms
+  criterion: A claim of absence. The fits of fig3c-rise-time-larger-full-field; the test is the
+    one the paper used for the matching rise-time comparison, the two-tailed RST at 0.05 (the S2
+    Fig legend names none). Reproduced when RST does not find a difference and not reproduced when
+    it does; the means, against tolerances from the Table 1 spreads, and the effect size are
+    reported either way.
+- id: fig3d-prc-distinct-earlier-peak
+  statement: Proximal and full-field barrage stimulation give distinct PRCs (n = 19, ANCOVA p =
+    2.13e-7), the full-field PRC peaking earlier (triangle fit peak theta 0.763 against 0.831).
+  source: Results, Proximal and full-field PRC estimation, paragraphs 3 to 5; Figure 3D; Table 1
+  quote: Our analysis results in two distinct average PRCs (n = 19; p = 2.13·10 −7 , ANCOVA), with
+    the full-field PRC peaking before the proximal one ( Fig 3D ).
+  statistics:
+  - test: ANCOVA, rise stage of the curves
+    p: 2.13e-7
+    n: 19 cells
+  expected:
+  - quantity: PRC peak theta, proximal
+    value: 0.831
+    tolerance: 0.0831
+  - quantity: PRC peak theta, full-field
+    value: 0.763
+    tolerance: 0.0763
+  - quantity: triangle amplitude A, proximal
+    value: 0.0103
+    tolerance: 0.00103
+  - quantity: triangle amplitude A, full-field
+    value: 0.0179
+    tolerance: 0.00179
+  - quantity: triangle offset C, proximal
+    value: -0.0041
+    tolerance: 0.00041
+  - quantity: triangle offset C, full-field
+    value: -0.0053
+    tolerance: 0.00053
+  criterion: BarrageStimulation data, steady state 4 to 9 s after barrage onset (Methods, PRC
+    estimation). Spikes detected (threshold a standard choice); each ISI cut into 50 bins, phase
+    (j - 0.5)/50; pulse counts per bin with the grand mean removed; multiple regression of ISI on
+    the 50 centred counts (with intercept), coefficients as the PRC. Open details, (i) units and
+    sign, (a) coefficients divided by the cell's mean ISI and negated, so that an advance is
+    positive and A is in cycles per pulse, as the values near 0.01 suggest, or (b) raw
+    coefficients, shown as a variant; (ii) the triangle (base 0 to 1, peak theta, amplitude A,
+    offset C) fitted (a) to the mean PRC over cells, as Fig 3D shows, or (b) to each cell, then
+    averaged; (iii) the ANCOVA on the rise stage, PRC value against phase with condition as
+    factor, over phases (a) below the smaller of the two fitted peaks or (b) below each
+    condition's own peak, using (c) every cell-bin value or (d) the mean curves. Reproduced when,
+    under one reading, the ANCOVA gives p < 0.05, the full-field theta is below the proximal theta
+    and both theta values are within tolerance; partially reproduced when the test and the order
+    hold but a theta is outside tolerance. A and C are reported against their values; they are
+    not required.
+- id: fig3d-prc-type-one
+  statement: SNr PRCs are type I, with no negative lobe, triangular, rising to a late peak and
+    falling to zero near phase 1; small negative values near phases 0 and 1 reflect period jitter.
+  source: Results, Proximal and full-field PRC estimation, paragraphs 3 and 4; Figure 3D
+  quote: Our estimations revealed that the PRCs of SNr GABAergic pacemakers have a type I structure
+    (i.e., do not contain a negative lobe meaning that the excitatory perturbations can only
+    advance the next spike).
+  depends_on:
+  - fig3d-prc-distinct-earlier-peak
+  criterion: The mean PRCs of fig3d-prc-distinct-earlier-peak, sign reading (a). "No negative
+    lobe" is not given a test; it is read as no run of bins between phases 0.1 and 0.9 whose mean
+    PRC is below zero by more than its SEM across cells, the edges excluded as the paper explains
+    negative values there by jitter. The 0.1 and 0.9 bounds are chosen here. Reproduced when this
+    holds in both conditions and the mean PRC peaks after phase 0.5 (a bound chosen here; the paper
+    describes the shape only as rising, peaking and falling to zero near 1, with fitted peaks of
+    0.763 and 0.831).
+- id: fig4b-barrage-raises-rate
+  statement: Barrage stimulation raised the mean firing rate by 33% under proximal (n = 19, SRT p
+    = 1.32e-4) and by 19% under full-field illumination (SRT p = 1.5e-3).
+  source: Results, Population response to proximal vs. full-field stimulation, paragraph 1; Figure
+    4A and 4B
+  quote: The perturbation significantly increased the pacemaker’s mean firing rate by 33% for
+    proximal (n = 19; p = 1.32·10 −4 , SRT) and by 19% for full-field (p = 1.5·10 −3 , SRT)
+    illumination.
+  statistics:
+  - about: baseline against barrage rate, proximal
+    test: Wilcoxon signed-rank test (SRT)
+    p: 1.32e-4
+    n: 19 cells
+  - about: baseline against barrage rate, full-field
+    test: Wilcoxon signed-rank test (SRT)
+    p: 1.5e-3
+    n: 19 cells
+  expected:
+  - quantity: increase in firing rate, proximal
+    value: 33
+    tolerance: 3.3
+    unit: percent
+  - quantity: increase in firing rate, full-field
+    value: 19
+    tolerance: 1.9
+    unit: percent
+  criterion: BarrageStimulation data, spikes per cell and condition. Baseline rate from the 3 s
+    before barrage onset; the steady-state rate (Fig 4B, "steady-state firing rates") read as (a)
+    4 to 9 s after onset, the PRC window, or (b) the whole 9 s barrage; rates as spike counts over
+    time pooled over the 25 repetitions. The percent increase read as (a) the change in the mean
+    rate over cells, (b) the mean over cells of each cell's change, or (c) the median of each
+    cell's change. Reproduced when, under one reading, both SRT tests give p < 0.05 and both
+    percentages are within tolerance; partially reproduced when the tests hold only.
+- id: fig4b-rates-similar-across-conditions
+  statement: Baseline (RST p = 0.82) and perturbed (RST p = 0.45) firing rates did not differ
+    between the proximal and full-field conditions.
+  source: Results, Population response to proximal vs. full-field stimulation, paragraph 1; Figure
+    4B
+  quote: Importantly, the distributions of baseline (p = 0.82, RST) and perturbed (p = 0.45, RST)
+    firing rates were not significantly different across the two stimulation conditions
+  statistics:
+  - about: baseline rates, proximal against full-field
+    test: Wilcoxon rank-sum test (RST)
+    p: 0.82
+    n: 19 cells
+  - about: perturbed rates, proximal against full-field
+    test: Wilcoxon rank-sum test (RST)
+    p: 0.45
+    n: 19 cells
+  depends_on:
+  - fig4b-barrage-raises-rate
+  criterion: A claim of absence. The rates of fig4b-barrage-raises-rate (window readings a and b),
+    compared across conditions with the two-tailed RST at 0.05, as the paper did. Reproduced when
+    neither test finds a difference; not reproduced when either does. Medians and p-values are
+    reported either way.
+- id: fig4c-psth-peak-delayed
+  statement: The population PSTH peak after barrage onset comes about 12 ms later under full-field
+    than under proximal illumination, and fitting the Fokker-Planck PSTH model gives PRC peaks of
+    0.901 proximal and 0.733 full-field, a larger shift than the direct PRC estimate.
+  source: Results, Population response to proximal vs. full-field stimulation, paragraph 1; Figure
+    4C; Table 1
+  quote: Estimation of the empirical PSTHs under both conditions confirmed this prediction, with
+    the peak in the proximal PSTH appearing approximately 12 ms before that of the full-field PSTH
+    ( Fig 4C ). Moreover, fitting the empirical PSTH to the theoretical equation for the PSTH with
+    an underlying triangular PRC, enables us to extract independent estimates of the peak of the
+    triangular PRC based on the rise time of the PSTH ( θ p = 0.901, θ f = 0.733, Table 1 ).
+  depends_on:
+  - fig4b-barrage-raises-rate
+  expected:
+  - quantity: delay of full-field PSTH peak after proximal
+    value: 12
+    tolerance: 4
+    unit: ms
+  - quantity: PSTH-derived PRC peak theta, proximal
+    value: 0.901
+    tolerance: 0.0901
+  - quantity: PSTH-derived PRC peak theta, full-field
+    value: 0.733
+    tolerance: 0.0733
+  - quantity: noise parameter sigma, proximal
+    value: 5.713
+    tolerance: 0.5713
+    unit: ms^-1/2
+  - quantity: noise parameter sigma, full-field
+    value: 4.3704
+    tolerance: 0.437
+    unit: ms^-1/2
+  criterion: PSTHs around barrage onset in 4 ms bins over 25 repetitions of 19 cells per condition
+    (Methods, PSTH estimation). The delay tolerance is one bin (4 ms), the resolution of a peak in
+    4 ms bins, wider than 10% of 12 ms. The peak read as (a) the bin of maximum rate of the
+    empirical PSTH or (b) the peak of the fitted model curve. The model is Eq 8 (missing from the
+    text read; to be taken from the typeset article), with F_base the pre-onset rate, F_steady the
+    steady-state rate, T_0 = 1/F_base, the Fourier coefficients of a zero-offset triangular PRC, k
+    from -100 to 100, fitted for sigma and theta to the baseline and steady-state rates and the
+    first 50 ms after onset. Whether the PSTH pools spikes over cells or averages per-cell PSTHs
+    is open; both are run. Reproduced when the full-field peak is later by an amount within
+    tolerance and, under one reading, both theta values are within tolerance with the full-field
+    theta lower by more than the PRC-estimate gap (0.068); partially reproduced when the delay
+    holds only. The sigma values are reported against their values; they are not required.
+- id: fig5-current-entrainment
+  statement: Small sinusoidal somatic currents entrain SNr pacemakers when the driving frequency is
+    near the natural rate (typically about 7 Hz), with spikes locked at or slightly after the
+    stimulus peak, while frequencies well above or below the natural rate leave firing unlocked
+    with a broad phase distribution.
+  source: Results, Entrainment of SNr pacemakers to rhythmic inputs, paragraphs 4 and 5; Figure 5
+  quote: When f ~ f 0 , the firing of the cell is phase-locked to the stimulus at a phase close to
+    0.5 ( Fig 5I ).
+  criterion: Entrainment data, CurrentInjection trials, each a cell and a stimulus frequency.
+    Effective phases and the locking vector as in the opening comment; a trial is locked when the
+    amplitude exceeds 0.175 (Methods). The natural rate f0 is not defined operationally, read as
+    (a) the rate before stimulus onset in the same recording, or (b) the cell's median rate
+    across its trials when no stimulus-free segment exists. Reproduced when locked trials have
+    smaller |f - f0|/f0 than unlocked trials (one-sided RST at 0.05, a test chosen here as the
+    paper shows one example cell) and the mean locking phase of locked trials lies in 0.45 to 0.66,
+    the paper's range for the example cell ("close to 0.5", Results paragraph 5; "around phase
+    0.6", Fig 5J and 5L legend) widened by 10% of each bound. The
+    iterative-map analysis of Fig 5 (Fourier fit with 3 modes of T_p against psi) is shown for
+    unlocked trials, as Eq 3 is not in the text read.
+- id: fig6-model-locking-phases
+  statement: In the phase model with triangular PRCs peaking at 0.9 (proximal) and 0.75
+    (full-field), driven at 7 Hz with f0 = 7 Hz, stable locking occurs at phase 0.537 proximal and
+    0.6 full-field.
+  source: Results, Entrainment of SNr pacemakers to rhythmic inputs, paragraphs 9 and 10; Figure 6C
+    and 6G; S1 Appendix
+  quote: When a large portion of the dendritic field is stimulated, phase locking is predicted by
+    the phase dynamics to occur at the phase 0.6 ( Fig 6G ). In contrast, the predicted phase of
+    locking corresponding to proximal stimulation is 0.537 ( Fig 6C ).
+  data: elsewhere
+  where: S1 Appendix of the article (pcbi.1006782.s004.docx, XPPAUT code), a model with no recorded
+    data
+  expected:
+  - quantity: model locking phase, proximal (theta 0.9)
+    value: 0.537
+    tolerance: 0.0537
+  - quantity: model locking phase, full-field (theta 0.75)
+    value: 0.6
+    tolerance: 0.06
+  criterion: Run S1 Appendix as given (g = 7, f = 7, eps = -5, DT 0.001) with theta 0.9 and 0.75,
+    integrating from phi = 0 to phi = 1 for psi in 0 to 1 (100 steps), giving the change delta;
+    build the map psi_{n+1} from the time to reach phi = 1 (Eq 3, read as psi_{n+1} = psi_n +
+    f t mod 1, since Eq 3 is not in the text read) and find its stable fixed point (slope below
+    1). Reproduced when both fixed points are within tolerance and the full-field one is later.
+- id: fig6i-full-field-locks-later
+  statement: Across entrained trials (2.5 to 21 Hz, n = 6 cells), proximal light and somatic
+    current lock at similar phases (means 0.587 and 0.555), while full-field light locks later
+    (mean 0.6585), significantly later than proximal (p = 9.2e-4) and than current injection (p <<
+    1e-4), a shift of 0.072 to 0.104.
+  source: Results, Entrainment of SNr pacemakers to rhythmic inputs, paragraph 11; Figure 6I;
+    Methods, Entrainment to rhythmic inputs and Statistics
+  quote: both stimulation conditions generated similar ranges of locking phases (averaging at 0.555
+    and 0.587 for current injection and proximal illumination, respectively) ... In contrast, the
+    typical phase of locking in the full-field illumination condition (averaging at 0.6585) is
+    significantly delayed compared to the proximal illumination (p = 9.2·10 −4 , see Materials and
+    Methods ) or somatic current injections (p<<10 −4 , see Materials and Methods ).
+  statistics:
+  - about: full-field against proximal locking phases
+    test: bootstrap
+    p: 9.2e-4
+    n: 6 cells, trials above the 0.175 threshold
+  - about: full-field against current injection locking phases
+    test: bootstrap
+    p: 1.0e-4
+    p_relation: "<"
+    n: 6 cells, trials above the 0.175 threshold
+  expected:
+  - quantity: mean locking phase, current injection
+    value: 0.555
+    tolerance: 0.0555
+  - quantity: mean locking phase, proximal
+    value: 0.587
+    tolerance: 0.0587
+  - quantity: mean locking phase, full-field
+    value: 0.6585
+    tolerance: 0.0659
+  - quantity: full-field shift relative to proximal and current, low bound
+    value: 0.072
+    tolerance: 0.0072
+  - quantity: full-field shift relative to proximal and current, high bound
+    value: 0.104
+    tolerance: 0.0104
+  criterion: Entrainment data, all three conditions. Per trial, effective phases relative to the
+    stimulus waveform (light or current, trough = 0) and the locking vector (opening comment);
+    trials with amplitude above 0.175 kept (Methods). Open details, (i) the vector from (a) the
+    spike phases directly or (b) a histogram of them (bin count not given; 20 bins as a standard
+    choice); (ii) the average phase per condition as (a) the arithmetic mean of the arguments in
+    cycles, (b) the circular mean, or (c) the amplitude-weighted circular mean; (iii) the
+    bootstrap (Methods, Statistics), resampling as many phases as the tested condition has from
+    the reference condition's locked phases with probability proportional to vector amplitude,
+    p as the fraction of resampled means at or beyond the observed mean, (a) one-sided or (b)
+    two-sided, with 10^5 resamples or more so that p below 1e-4 can be resolved; reference
+    proximal for full-field and current, and current for full-field. The shift bounds are judged
+    as the range spanned by the two differences, widened by 10% of each bound. Reproduced when,
+    under one reading, all three means are within tolerance, both differences lie in 0.0648 to
+    0.1144, full-field is later than proximal at p < 0.05 and later than current at p < 1e-4;
+    partially reproduced when the order and both tests hold but a mean is outside tolerance.
+- id: fig6i-entrainment-efficacy
+  statement: Somatic current injection entrained SNr neurons more effectively than proximal
+    illumination, and full-field illumination induced entrainment more readily than proximal
+    illumination, so efficacy and locking phase are independent features.
+  source: Results, Entrainment of SNr pacemakers to rhythmic inputs, paragraphs 6 and 11; Figure 6I
+    legend; Discussion, Spiking resonances in SNr neurons determine their entrainability,
+    paragraph 3
+  quote: The efficacy in phase locking also differed somewhat between the two conditions, with
+    full-field illumination inducing entrainment more readily ... Proximal illumination and somatic
+    current injection induce locking in a similar range of phases, but current injection is more
+    effective in entraining the neuron’s spiking.
+  depends_on:
+  - fig6i-full-field-locks-later
+  criterion: The paper names no measure or test of efficacy. Per condition over all trials of the
+    6 cells, efficacy read as (a) the fraction of trials whose vector amplitude exceeds 0.175, or
+    (b) the distribution of vector amplitudes, compared with RST. Reproduced when, under one
+    reading, current injection exceeds proximal and full-field exceeds proximal; partially
+    reproduced when one of the two orderings holds. Whether the conditions sampled the same
+    frequencies relative to f0 is reported, as it bears on the comparison.
+checks:
+- date: 2026-12-14
+  kind: agent
+  model: claude-opus-5-5
+  ready: true
+  changes:
+  - Checker. The eight p-values it reported as not found (1.2e-6 twice, 1.1e-4, 8.15e-5, 2.13e-7, 1.32e-4, 1.5e-3, 9.2e-4) are all in the text, printed as "1.2·10 −6" and the like; confirmed by reading. All quotes match.
+  - fig2e-phase-shift-full-field-larger, fig2f-amplitude-comparable, figs1-voltage-independence. Source cited paragraph 5 of the section; the quoted sentences are in paragraph 4 ("The current measured with a patch electrode..."), the figure legend not being a paragraph.
+  - table1-cable-fit, figs1-rho-minus60. Source cited paragraph 6; the fit and the -60 mV estimate are in paragraph 5 ("In order to estimate the electrotonic properties...").
+  - table1-cable-fit. The partial outcome required the full-field rho to exceed the proximal by a factor of 5, a number not in the paper (it gives about 9) and implied anyway when both rho are within tolerance; it now reads both rho within tolerance and a tau not.
+  - fig3c-rise-time-larger-full-field. The form of Eq 9 was attributed to ref 47, which was not read; Eq 9 is lost in extraction. The criterion now says the author takes the form from the typeset article and the double exponential given is a provisional reading.
+  - fig3d-prc-type-one. The requirement that the mean PRC peak after phase 0.5 was presented as if from the paper; it is now marked as a bound chosen here, with the paper's fitted peaks given.
+  - fig4c-psth-peak-delayed. The criterion was silent on the sigma values listed under expected; it now says they are reported, not required, as fig3d does for A and C.
+  - fig5-current-entrainment. The locking phase range 0.5 to 0.66 was called the range the paper reports for current injection and full-field light; no such range is in the paper. It is now the example cell's "close to 0.5" (Results) to "around phase 0.6" (Fig 5J and 5L legend), widened by 10% of each bound (0.45 to 0.66).
+  - Open. Eq 2, 3, 4, 6, 7, 8 and 9 are lost in the extraction and no PDF was supplied; the criteria that use them depend on the author reading the typeset article.
+  - Open. fig2f-amplitude-comparable is a claim of absence for which the paper names no test; the RST (the paper's practice for across-condition comparisons in Figs 3C and 4B) and the Spearman correlation for the amplitude-phase relation are choices of this file.
+  - Open. fig4b-rates-similar-across-conditions does not say which steady-state window decides the outcome when the two readings disagree.
+  - Open. The fig1b theoretical result (band-illumination phase bounded, point-illumination phase growing linearly with distance) has no claim; it is a property of the model equations, not a finding tested on data.

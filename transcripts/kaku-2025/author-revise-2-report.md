@@ -1,28 +1,28 @@
-I've answered the round-2 report and re-run the entry. No outcome changed, and three changes are proposed for a third round. One problem first: the re-run took 70.8 minutes, over the 60-minute limit, so `python tools/entry.py all entries/kaku-2025` reports FAIL. It found 0 check errors and the notebook ran to the end. I raised the per-cell timeout to 7200 s, because the session-processing cell alone took 60 to 62 minutes and would otherwise have stopped at the default 3600 s. The verifier's copy took 50.4 minutes, and on this runner both full runs took about 70.
+I re-ran the entry and answered every point in the round-2 report. No outcome changed: I kept both verified outcomes, proposed one change for a third round, and recorded one disagreement. `python tools/entry.py check` gives 0 errors, the record passes the schema, and the final run took 41.5 minutes.
 
-**Proposed changes (verified outcomes kept, change written under `proposed`)**
-- **units-count:** partially reproduced → not reproduced. I agree with the verifier: the criterion defines no partial outcome, the same reason two other claims were changed after round 1.
-- **fig2f and ed8bc:** reproduced (assumed) → blocked, methods_underspecified. The whole-nucleus box is not better supported than the per-AP-step reading, the two give different outcomes, and the claims file's header blocks such a claim. The notebook now shows the mice behind the units:
-  - fig2f: 36 or 41 units from 10 mice in 12 sessions, with up to 12 from DL009.
-  - ed8bc: 18 or 19 units from 6 mice, and DL009 and DL014 hold every unit that does not prefer the inspiration half.
+**Why the text didn't match the outputs.** The text was not written from a different code version. Three fresh runs in this session agree with each other exactly, apart from timings, and each prints the numbers the text already gave. For example, fig1g gives 71 sessions, 22.0 ms, p = 0.00045, and the tuned counts are 3,521 / 1,007 / 179. The copy the verifier read came from an earlier run of the same code, seeds and dataset version, and it differs slightly (70 sessions, 21.7 ms; 3,522 / 1,004 / 178). I did not find the cause. Every outcome is the same under both runs, and the notebook summary, the README and the round-2 responses now say all this.
 
-**Added or corrected**
-- **Airflow timing (fig1f):** the verifier was right that the subjects with few inspirations inside a protrusion (DL029 to DL034) also have a later airflow lag (median 103.7 ms against 78.2 ms, p = 0.00054). I corrected the text that called the lags similar. New outputs:
-  - per-subject fractions with those six subjects apart;
-  - the fraction falls as the lag rises (rho = -0.67);
-  - correcting for the extra lag raises those six subjects to 10% to 21%, and the pooled fraction stays at 30.7%, so the outcome holds.
+**Outcomes**
+- **ed1-unidirectional-models-fail:** kept as partially_reproduced (assumed), with a change to blocked (`methods_underspecified`) written under `proposed`. A new notebook cell runs the licking model under five readings of the Methods' "empirically observed range":
+  - Under the 95% range used so far, 74.6% of licks keep an inspiration and sessions have a median of 280 two-lick cycles. Even so, the code's peak finder gives no value.
+  - Under the full range there are no two-lick cycles, so neither measure gives a value.
+  - Under mean ± SD and the interquartile range, the model gives a positive, significant Fig 1g difference (+17.6 ms, p = 4.1e-40; +19.4 ms, p = 4.1e-83). That contradicts the claim.
 
-  I added a finding on the possible per-subject clock offset.
-- **fig1g by subject group:** of DL029 to DL034, only DL031 gives a value (0 ms).
-- **Statements the outputs did not support:** fixed the run time, the fig1d explanation, the ed7 cost (the conclusion now refers to the printed estimate), the fig4e range (53.3 to 68.0 ms), the swallow count (62 to 84) and the data_missing count (18). The verifier also noted that the reading (b) lick frequencies are largely fixed by the 3 to 9 Hz bout definition; that is now in the conclusion and the notes.
-- **Numbers that moved on re-run:** compared with the copy the verifier reviewed, some numbers changed slightly and the random-split nulls changed more:
-  - fig1g: the data now exceed the null over sessions (paired p = 0.037) but still not over mice (p = 0.98).
-  - fig4e: the null is now 47.5 to 54.7 ms.
+  The result therefore depends on a reading the Methods don't settle. The notes, the conclusion and the deviation say so, including that the 95% assumption leaves the licking model without a value.
+- **region-spike-rates:** kept as partially_reproduced and the disagreement recorded again. Two of three means are within tolerance and the ordering holds, but vestibular nuclei (VNC) is 27.3 against 38 ± 3.8. The verifier itself called this a judgement call.
 
-  My two full runs here gave identical numbers. My guess is that the different runner hardware explains the shift, but I did not confirm it. Every conclusion, the notes and the summary now quote the new numbers, and no outcome changes with them.
-- **Record:** round 2 is under `verifications` for all 48 claims, and the README is updated.
+**Other changes**
+- **fig4e and fig4f:** both are now marked `assumed: true`. A new deviation states the O2 reading and its conflict with "under all readings"; that conflict is already a question for a reader.
+- **ed7:** the record now gives this run's timing (0.44 s and 0.72 s per fit, about 11.3 h in all) and the earlier run's 20 h. The conclusion gives approximate figures, so it can't drift from the printed timing, and the header now says "more than 10 h".
+- **Airflow–video clock:** the notes for fig1f-inspiration and the licking mode switch now say that an offset shared by all sessions cannot be excluded.
+- **Finding 1:** it now says the computed rates follow `avg_firing_rate` but run about 7% higher, with the four values. It stays critical; the verifier agreed with that rating, and this is recorded under the round's `findings`.
+- **README and entry.yaml:** the runtime is corrected to 30–47 min for the data pass and 42–62 min for the whole notebook, and `runtime_minutes` is now 50.
+- **Round 2 record:** added under `verifications`, covering all 48 claims and finding 1, with the verifier's reasons in its own words and my responses.
 
 **Not done**
-- fig3a and fig3b were not analysed. The protocol says a change that needs an analysis not yet run waits for a new attempt.
-- I edited one markdown sentence (the run-time range) in the executed copy after the run, identically to the source, so the two match. Because the run went over the limit, no clean-run stamp was written, so the workflow will probably re-run the notebook.
-- I added no new reader questions, since the report raised no new misreading of the claims file. Nothing is committed.
+- **Tongue flicker (point 4):** documented but not corrected. Merging brief detections would be a method the paper's code doesn't use.
+- **Shared airflow–video offset (point 3):** it can't be tested, because the files hold no event common to both streams.
+- **Questions file:** no new question added. The claims-file issues the verifier raised are already with a reader.
+- **Verifier's point 8 on fig2h:** the verifier said fig2h rests on V3 (a). It doesn't, because swallow modulation doesn't use the licking or breathing tuning, and the response says so.
+
+Nothing is committed.

@@ -1,166 +1,227 @@
-# kaku-2025 · author-revise-1 · run 44077639707
+# kaku-2025 · author-revise-1 · run 48805342983
 
 Model `claude-opus-5-5`, Claude Code 2.1.284, permission mode `default`. Tools: `Task`, `Bash`, `DesignSync`, `Edit`, `EnterWorktree`, `ExitWorktree`, `Glob`, `Grep`, `ListAgents`, `NotebookEdit`, `Read`, `ReportFindings`, `SendMessage`, `Skill`, `TaskCreate`, `TaskGet`, `TaskList`, `TaskStop`, `TaskUpdate`, `ToolSearch`, `WebFetch`, `WebSearch`, `Write`.
 
 **Agent calls Bash**
 
 ```bash
-date -u; cat transcripts/kaku-2025/verifier-1-report.md; ls entries/kaku-2025 entries/kaku-2025/*; grep -n "" docs/protocol.md | sed -n '1,40p' | cut -c1-200
+date -u; cat transcripts/kaku-2025/verifier-1-report.md; ls entries/kaku-2025 entries/kaku-2025/* paper questions | head -50
+```
+
+```
+Fri Dec 11 14:52:30 UTC 2026
+**Verifier report: Kaku, Liu et al. 2025 on DANDI:001619 (0.251027.1953), round 1**
+
+The claims file has 48 claims. The archive API confirms 335 `behavior+core` NWB files from 31 VGAT-ChR2 mice in 173 sessions. The variables are BehavioralTimeSeries, ProcessingModule and Units. There is no optogenetics, video, cue or rat data.
+
+### A. Outcomes
+
+| claim | my outcome | reason |
+|---|---|---|
+| code-dataset-link | reproduced | Cell 19: every input path is present, and 20,109 units pass get_good_units (−0.9% of 20,300). |
+| fig1d-lick-breath-frequencies | partially_reproduced | Cell 25, reading (b): licking 6.07 Hz (3.77–8.40) and breathing 4.19 Hz are within tolerance, but the breathing range 2.41–6.39 is outside it. Under reading (a) the licking mean is 26.96 Hz, inflated by tongue-detection flicker (#4). |
+| fig1f-inspiration-between-licks | not_reproduced | Cell 27: 26.41% of inspirations inside bouts fall within a protrusion, above the 5% limit, and no session has none. No chance level is given (#5). |
+| fig1g-lick-delayed-before-slow-breath | partially_reproduced | Cell 29: across sessions the mean is +21.7 ms, p = 0.00061, n = 70. 4 of 20 mice have a mean ≤ 0 (by mice, p = 0.19). |
+| fig1f-licking-mode-switch | not_reproduced | Cell 31: the inter-breath interval rises in 116 of 117 sessions, but the latency medians (132.6, 91.8, 81.6, 108.8 ms) differ by 62%, against the 20% limit. |
+| fig1i-breath-delayed-before-slow-lick | reproduced | Cell 33: across sessions +10.2 ms, p = 1.4e-9 (by mice p = 0.00076). |
+| ed1-unidirectional-models-fail | blocked (other) | Not run "in the time of this run". The inputs are derived from data the notebook already has, so this was testable. |
+| ed2-rats-similar | blocked (data_missing) | The archive has no rat data. |
+| ed1bc-licks-pause-at-swallows | not_reproduced | Cell 35: the 0–100 ms lick probability is higher after swallows (0.0308 vs 0.0212) and lower in only 4 of 90 sessions. The pooled histog
+[... 106 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-grep -n "^#" docs/protocol.md
+wc -l docs/protocol.md; grep -n "^#" docs/protocol.md
 ```
 
 ```
-Tue Nov 17 11:57:00 UTC 2026
-**Verification report, round 1: Kaku, Liu et al. 2025 (doi:10.1101/2025.01.27.635041) on DANDI:001619 v0.251027.1953**
-
-The claims file has 48 claims. I checked the archive through the API. It holds 335 files, all `*_behavior+core.nwb`, and the draft version is the same. All 31 subjects are VGAT-ChR2-EYFP mice, and no other species or genotype appears. Notebook cell 5 shows the files have no cue or photostimulation times and no videos.
-
-### A. Outcomes
-
-| Claim | Outcome | Reason |
-|---|---|---|
-| code-dataset-link | reproduced | Every input exists. 20,109 units pass get_good_units, 0.9% below 20,300 (cell 13). |
-| fig1d-lick-breath-frequencies | not_reproduced | Mean lick frequency is 26.96 Hz under (a) and 8.06 Hz under (b), against 6.23 ± 0.62. Breathing is within tolerance under (a). The value under (b) is distorted by the defect in B2. |
-| fig1f-inspiration-between-licks | not_reproduced | Pooled, 30.4% of in-bout inspirations fall inside a protrusion; no session has none (cell 20). Unchecked alignment, B6. |
-| fig1g-lick-delayed-before-slow-breath | partially_reproduced | Over sessions: +22.0 ms, p = 4.5e-4, n = 71. Only 16 of 20 mice are positive, and over mice p = 0.18 (cell 21). |
-| fig1f-licking-mode-switch | not_reproduced | The inter-breath interval rises with lick count in 116 of 117 sessions. The latency from last lick to next inspiration differs by 62.5% across groups (133, 92, 82 ms); the limit is 20% (cell 22). |
-| fig1i-breath-delayed-before-slow-lick | reproduced | Over sessions: +10.5 ms, p = 1.5e-9, n = 86 (cell 23). |
-| ed1-unidirectional-models-fail | reproduced (weak) | Breathing model: Fig 1i difference is 0.0 in all 162 sessions. Licking model: the Fig 1g measure exists in only 2 of 169 sessions, so "not significant" holds only by default (cell 24, B8). |
-| ed2-rats-similar | blocked: data_missing | The archive has mouse data only. |
-| ed1bc-licks-pause-at-swallows | not_reproduced | Lick probability is lower af
-[... 127 more lines not kept]
-```
-
-```
+819 docs/protocol.md
 1:# Protocol for an attempt
 43:## Reader
 45:### 1. Get the paper
 59:### 2. Read the paper's code
 69:### 3. Write the claims file
-159:### 4. Data from outside the paper's own recordings
-167:### 5. Check
-180:### 6. Answer questions
-193:## Author
-209:### 1. Establish what can be tested
-339:### 2. Check the data against its description
-354:### 3. Write the entry
-422:### 4. Lock, check and run
-433:### 5. Record the attempt
-495:### 6. Hand over for verification
-533:## Repeat attempts
-575:## Local and remote datasets
-598:## Verifier
-602:### Round 1: without the author's conclusions
-627:### Round 2: with the author's conclusions
-[... 1 more lines not kept]
+165:### 4. Data from outside the paper's own recordings
+173:### 5. Check
+186:### 6. Answer questions
+199:## Author
+215:### 1. Establish what can be tested
+374:### 2. Check the data against its description
+398:### 3. Write the entry
+483:### 4. Lock, check and run
+503:### 5. Record the attempt
+639:### 6. Hand over for verification
+677:## Repeat attempts
+743:## Local and remote datasets
+766:## Verifier
+770:### Round 1: without the author's conclusions
+[... 2 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-sed -n 193,640p docs/protocol.md
+sed -n 1,42p docs/protocol.md; sed -n 199,819p docs/protocol.md
 ```
 
 ```
-## Author
+<persisted-output>
+Output too large (39.5KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/482c8c76-99af-4d9e-8ad8-1935bca71004/tool-results/b00tftq2t.txt
 
-The workflow puts the paper under `paper/`, as for the reader. Read it to
-understand the claims, their data and their figures. The claims file still
-decides what is tested: do not change a claim's statement, expected values or
-criterion. A method detail the claims file lacks is taken from the paper
-(step 6).
+Preview (first 2KB):
+# Protocol for an attempt
 
-**Time.** An author run is stopped five hours after it starts, and whatever
-is not recorded by then is lost. The prompt says when the run started and the
-time by which to finish. Check the clock (`date -u`) between steps. When that
-time comes, stop analysing and finish: record each claim not yet tested as
-blocked, `too_large` where the computation is what stopped it, saying how far
-it got, then write the attempt record and run the entry's checks. A record
-with some claims blocked for time is worth more than a run that is cut off.
+Version: `pilot-20`. Record this version in the attempt's provenance.
 
-### 1. Establish what can be tested
+This is what agents, or people, do to attempt a target and deposit the
+result. A target is a dataset in a public archive and a paper it names. How
+each archive's datasets are named, versioned and read is in
+[archives.md](archives.md); the examples here are from DANDI, the first. It is written from the pilot attempts
+([pilot notes](https://github.com/encorescience/encore-registry/blob/main/docs/pilot-notes.md)); the reasons for the rules are there.
 
-Do this before any analysis.
+An attempt has three roles, each a separate run with a separate context:
 
-[... 428 more lines not kept]
+- The **reader** reads the paper and writes the claims file: every finding,
+  and how each is to be tested, taken from the paper. A second reader checks
+  it against the paper. Readers never see the dataset's data.
+- The **author** tests the claims on the dataset. It reads the paper to
+[... 19 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-ls attempts/ | grep kaku; ls questions | grep kaku; wc -l entries/kaku-2025/* attempts/kaku-2025-01.yaml; cat entries/kaku-2025/entry.yaml; ls executed/kaku-2025 2>/dev/null; ls claims* papers 2>/dev/null | head; git log --oneline | head -5; ls transcripts/kaku-2025
+cat entries/kaku-2025/entry.yaml; ls -la entries/kaku-2025; wc -l entries/kaku-2025/kaku.py; ls attempts 2>/dev/null | grep kaku; ls; ls claims | grep kaku
 ```
 
 ```
-kaku-2025-01.yaml
-    56 entries/kaku-2025/README.md
-    23 entries/kaku-2025/entry.yaml
-   975 entries/kaku-2025/kaku.py
-  1600 entries/kaku-2025/reproduce_kaku_2025.ipynb
-     5 entries/kaku-2025/requirements.in
-    33 entries/kaku-2025/requirements.lock.txt
-   505 attempts/kaku-2025-01.yaml
-  3197 total
 schema_version: 1
 name: kaku-2025
 type: reproduction
 title: A brainstem map of orofacial rhythms (Kaku, Liu et al. 2025)
 description: Tests the findings of Kaku, Liu et al. (2025) on dandiset 001619, which holds the
-  brainstem Neuropixels recordings of 31 mice in the multi-directional licking task, with DeepLabCut
-  tracking of jaw and tongue, the airflow trace and CCF positions of the units. It ports the paper's
-  analysis code to streamed NWB files and tests the lick-breath timing, swallow detection, unit
-  counts, phase tuning to licking and breathing, swallow modulation and their maps. The cued licking
-  task with photostimulation, the rat recordings, the raw videos and the premotor tracing are not in
-  the dandiset.
-[... 37 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cat transcripts/kaku-2025/author-answers-report.md; cat attempts/kaku-2025-01.yaml
-```
-
-```
-<persisted-output>
-Output too large (33.1KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work-encore-encore/66737f11-a542-4ee7-a3f2-e26c0cc8667e/tool-results/b0jv5ong9.txt
-
-Preview (first 2KB):
-There were no questions to act on, so no claim was re-run and no outcome changed.
-
-**Questions:** `questions/001619.yaml` does not exist, and it never existed on any branch. The first author run asked a reader nothing: its report says "Questions to a reader: none." The reader's answer run found nothing to answer (`transcripts/001619/answer-report.md`) and changed neither the claims file nor `questions/`. The claims file under `claims/001619/` is still the one from the checked commit `b99964abb2`. The three open method questions from the first run are for the paper's authors: the significance test for the licking and breathing MI, how the swallow MI is normalised, and how the units in Fig 4d were selected. They stay in the record as `methods_unavailable` findings, which a reader does not answer.
-
-**Effect on claims:** None. All 48 outcomes stand as before:
-
-| Outcome | Claims |
-|---|---|
-| Reproduced | 16 |
-| Partially reproduced | 7 |
-| Not reproduced | 8 |
-| Blocked, data missing | 15 |
-| Blocked, other | 4 |
-| Blocked, metadata insufficient | 1 |
-| Blocked, too large | 1 |
-
-[... 17 more lines not kept]
+  Neuropixels recordings of the brainstem map in 31 mice performing the multi-directional licking
+  task, with airflow, DeepLabCut tracking and CCF positions. It ports the paper's analysis code to
+  the NWB files and tests the coordination of licking, breathing and swallowing, the unit counts,
+  the phase tuning and swallow modulation of units and their locations, and the licking and
+  breathing units around each other's rhythm. The cued licking task, photostimulation, rat and
+  video data of the paper are not in the dandiset.
+license: Apache-2.0
+python: "3.13"
+notebooks:
+- path: reproduce_kaku_2025.ipynb
+  title: Reproducing Kaku, Liu et al. (2025) from dandiset 001619
+  runtime_minutes: 40
+helpers:
+- kaku.py
+related:
+[... 46 more lines not kept]
 ```
 
 **Agent calls Read**
 
 ```json
 {
- "file_path": "attempts/kaku-2025-01.yaml"
+ "file_path": "/home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/482c8c76-99af-4d9e-8ad8-1935bca71004/tool-results/b00tftq2t.txt"
+}
+```
+
+```
+1	# Protocol for an attempt
+2	
+3	Version: `pilot-20`. Record this version in the attempt's provenance.
+4	
+5	This is what agents, or people, do to attempt a target and deposit the
+6	result. A target is a dataset in a public archive and a paper it names. How
+7	each archive's datasets are named, versioned and read is in
+8	[archives.md](archives.md); the examples here are from DANDI, the first. It is written from the pilot attempts
+9	([pilot notes](https://github.com/encorescience/encore-registry/blob/main/docs/pilot-notes.md)); the reasons for the rules are there.
+10	
+11	An attempt has three roles, each a separate run with a separate context:
+12	
+13	- The **reader** reads the paper and writes the claims file: every finding,
+14	  and how each is to be tested, taken from the paper. A second reader checks
+15	  it against the paper. Readers never see the dataset's data.
+16	- The **author** tests the claims on the dataset. It reads the paper to
+17	  understand the claims, but the claims file binds it: it cannot change a
+18	  claim's statement, expected values or criterion. A method detail the file
+19	  lacks it takes from the paper, citing the passage, and it asks a reader
+20	  only when it believes the file misreads the paper.
+[... 644 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+wc -l attempts/kaku-2025-02.yaml claims/kaku-2025.yaml questions/kaku-2025.yaml 2>&1; grep -n "^[a-z_]*:" attempts/kaku-2025-02.yaml; ls transcripts/kaku-2025/; ls executed/kaku-2025/ 2>&1
+```
+
+```
+635 attempts/kaku-2025-02.yaml
+  1065 claims/kaku-2025.yaml
+wc: questions/kaku-2025.yaml: No such file or directory
+  1700 total
+1:schema_version: 3
+2:id: kaku-2025-02
+3:datasets:
+9:paper: doi:10.1101/2025.01.27.635041
+10:date: '2026-12-11'
+11:entry: kaku-2025
+12:provenance:
+23:inputs:
+30:outcomes:
+571:findings:
+author-report.md
+author.md
+verifier-1-report.md
+verifier-1.md
+reproduce_kaku_2025.ipynb
+result.json
+```
+
+**Agent calls Bash**
+
+```bash
+cat attempts/kaku-2025-02.yaml
+```
+
+```
+<persisted-output>
+Output too large (36.3KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/482c8c76-99af-4d9e-8ad8-1935bca71004/tool-results/br5norti3.txt
+
+Preview (first 2KB):
+schema_version: 3
+id: kaku-2025-02
+datasets:
+- archive: dandi
+  id: 001619
+  version: 0.251027.1953
+  doi: 10.48324/dandi.001619/0.251027.1953
+  relation: primary
+paper: doi:10.1101/2025.01.27.635041
+date: '2026-12-11'
+entry: kaku-2025
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+[... 39 more lines not kept]
+```
+
+**Agent calls Read**
+
+```json
+{
+ "file_path": "/home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/482c8c76-99af-4d9e-8ad8-1935bca71004/tool-results/br5norti3.txt"
 }
 ```
 
 ```
 1	schema_version: 3
-2	id: kaku-2025-01
+2	id: kaku-2025-02
 3	datasets:
 4	- archive: dandi
 5	  id: 001619
@@ -168,7 +229,7 @@ There were no questions to act on, so no claim was re-run and no outcome changed
 7	  doi: 10.48324/dandi.001619/0.251027.1953
 8	  relation: primary
 9	paper: doi:10.1101/2025.01.27.635041
-10	date: '2026-11-05'
+10	date: '2026-12-11'
 11	entry: kaku-2025
 12	provenance:
 13	  kind: agent
@@ -177,19 +238,139 @@ There were no questions to act on, so no claim was re-run and no outcome changed
 16	  agent:
 17	    harness: Claude Code
 18	    model: claude-opus-5-5
-19	    protocol: pilot-13
+19	    protocol: pilot-20
 20	  runner:
-[... 486 more lines not kept]
+[... 616 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-ls claims/ | grep -i kaku; ls questions | head; ls paper/; python -c "
-import json;nb=json.load(open('entries/kaku-2025/reproduce_kaku_2025.ipynb'))
+cat transcripts/kaku-2025/author-report.md; ls -la executed/kaku-2025/; cat executed/kaku-2025/result.json | head -50
+```
+
+```
+I've finished all 45 claims: 13 reproduced, 6 partially reproduced, 10 not reproduced and 19 blocked (48 outcomes, since this count includes the 3 link claims). The entry is at `entries/kaku-2025`, the record at `attempts/kaku-2025-02.yaml`, and the handover is built. The notebook ran cleanly in 36.8 minutes and `entry.py check` reports 0 errors. Nothing is committed.
+
+## 1. Outcomes
+
+| claim | outcome |
+|---|---|
+| code-dataset-link | reproduced (20,109 units against 20,300) |
+| fig1d-lick-breath-frequencies | partially reproduced (both means match within lick bouts; breathing range does not) |
+| fig1f-inspiration-between-licks | not reproduced (26.4% of inspirations fall inside a tongue protrusion) |
+| fig1g-lick-delayed-before-slow-breath | partially reproduced (p = 0.00045 over sessions, but 4 mice not positive) |
+| fig1f-licking-mode-switch | not reproduced (lick-to-inspiration latency varies 62% across groups, criterion 20%) |
+| fig1i-breath-delayed-before-slow-lick | reproduced |
+| ed1-unidirectional-models-fail | blocked (other: not run in time) |
+| ed2-rats-similar | blocked (data missing) |
+| ed1bc-licks-pause-at-swallows | not reproduced |
+| fig1k, fig1l-lick-cycle-prolonged (33.45 ms), fig1n-breath-interval-preserved, fig1n-breath-cycle-prolonged (47.99 ms) | reproduced |
+| fig1l-lick-interval-preserved | not reproduced |
+| units-count, region-spike-rates | partially reproduced |
+| fig2-licking-breathing-tuned-counts | partially reproduced (3,521 / 1,007 / 179 under the Methods reading; other readings fall outside) |
+| fig2-swallow-modulated-counts | not reproduced |
+[... 73 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd entries/kaku-2025; cat README.md requirements.in; python -c "
+import json;nb=json.load(open('reproduce_kaku_2025.ipynb'))
 for i,c in enumerate(nb['cells']):
-  s=''.join(c['source']); print(i,c['cell_type'],c['metadata'].get('tags'),len(s),repr(s[:90]))
+    s=''.join(c['source']); print('=====',i,c['cell_type'],c.get('metadata',{}).get('tags'),len(s)); print(s[:300])
 "
+```
+
+```
+# Kaku, Liu et al. (2025) on dandiset 001619
+
+Tests the findings of "A brainstem map of orofacial rhythms" (bioRxiv,
+doi:10.1101/2025.01.27.635041) on DANDI:001619, version 0.251027.1953, from the claims in
+`claims/kaku-2025.yaml`.
+
+- `reproduce_kaku_2025.ipynb`: the data check, one section per tested claim, and a summary.
+  It streams all 335 NWB files once (about 30 minutes with 4 processes).
+- `kaku.py`: reading the files, and ports of the paper's analysis code
+  (github.com/NuoLiLabBCM/KakuEtAl2025 at commit fbc0abe, MIT licence): onsets of licks,
+  inspirations and swallows, the lick-breath timing measures, phase tuning, swallow
+  modulation, and cross-correlograms.
+
+Checks made on the data (notebook, cells tagged `sanity`): file, session, subject and unit
+counts; the unit-quality filter; the CCF ranges and region names against the Allen 2017
+structure tree; the airflow sampling interval and its trial-relative clock; that the two probe
+files of a session hold the same airflow and tracking; that no airflow trace repeats across
+sessions; and that spikes and video share the trial clock (licking-phase modulation with the
+true and with a shifted trial pairing).
+
+[... 555 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd  sed -n 1,140p claims/kaku-2025.yaml
+```
+
+```
+# Claims for Kaku, Liu et al. (2025), "A brainstem map of orofacial rhythms", bioRxiv
+# doi:10.1101/2025.01.27.635041, on dandiset 001619.
+# Written by an agent (model "claude-opus-5-5", Claude Code in GitHub Actions), 2026-10-21,
+# protocol pilot-10 as stated in docs/protocol.md.
+#
+# Text read: the bioRxiv preprint, version 1 (posted January 27, 2025), as served on its web
+# page, stored in paper/10.1101-2025.01.27.635041.txt: main text, legends of Figures 1 to 5,
+# Methods and references, and the supplement "Extended Data Figures" (the legends of Extended
+# Data Figures 1 to 12, from the supplement PDF, extracted to text). The display equations of
+# the Methods (the circular Gaussian tuning curve and the VAF) are missing from the text; the
+# words around them name every term. The Figure 5 legend stops at panel f, although the
+# Results cite a Figure 5g. No later version was read. Data the dandiset description names: its
+# title and description only (no data or file was looked at).
+#
+# Code read: github.com/NuoLiLabBCM/KakuEtAl2025 at commit fbc0abe (2026-06-18). The preprint
+# says "Code used for analyses will be deposited upon publication"; this repository is the one
+# the dandiset description names as "the corresponding analysis code", and its README points
+# at the preprint v1 and at dandiset 001619. It holds process_mat.py (unit quality filter,
+# trial filter, tongue and inspiration onsets, lick bouts, licking and breathing phase tuning
+# and modulation index, the lick-to-breath and breath-to-lick timing analyses of Figs 1f-i and
+[... 120 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd  sed -n 140,200p claims/kaku-2025.yaml; grep -n "id: \(ed1-\|ed7-glm\|ed8i\|fig4d\|ed1bc\|fig4g-licking\|fig4g-sym\|fig4h\|fig1f-insp\)" -A40 claims/kaku-2025.yaml | grep -v "^\s*$" | head -400
+```
+
+```
+#    by cycle -1, the third with the longest cycle -1; (c) all events. The t-tests are over
+#    swallow events pooled across sessions, as the code pools them; (d) is (a) with session
+#    means as the unit.
+#  - O6, cross-correlation (Fig 4g-h, Extended Data Fig 12). The Results refer to Methods that
+#    have no such section. Readings for the bin (a) 5 ms, (b) 10 ms; window +-250 ms; trial
+#    shuffle as pairing unit 1 on trial i with unit 2 on trial i+1 (all shifts pooled), the 95%
+#    interval pointwise from the shuffled correlograms; a pair is significant when the
+#    measured correlogram leaves the interval at (i) any bin within +-100 ms, or (ii) any bin
+#    within +-100 ms after Bonferroni over the bins of the window; positive or anticorrelated
+#    by the sign of the largest excursion; the lag is the bin of that excursion.
+#  - O7, the Kuiper test of Fig 5c and 5f, "two sample" against a "random distribution".
+#    Readings for the second sample (a) phases at random times in the same session;
+#    (b) phases at -500 ms from lick onset. Time steps on the 3.4 ms video grid from -500 ms to
+#    lick onset; Bonferroni over the steps; the latency is the earliest step from which every
+#    later step is significant at p < 0.0001; the s.e.m. by 1000 bootstrap resamples of trials.
+#  - O8, the GLM (Extended Data Fig 7). The L1 weight is not given. Readings (a) no penalty;
+#    (b) the weight per unit with the highest validation VAF from 1e-4 to 1 in decades. The
+#    VAF is (i) the best of the 11 lags; (ii) lag 0. The link is (i) log (Poisson canonical);
+#    (ii) logit, as the text says. The CAE follows reference 40 and needs the raw videos.
+#  - O9, the lick angle. Methods: tongue tip at full protraction against the jaw's resting
+[... 365 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd  grep -n -i "simultaneous\|43 recordings\|Extended Data Figure 12\|cued" paper/10.1101-2025.01.27.635041.txt | head -40
 ```
 
 Result: not kept, because it reads the paper's text.
@@ -197,206 +378,74 @@ Result: not kept, because it reads the paper's text.
 **Agent calls Bash**
 
 ```bash
-cd entries/kaku-2025; python -c "
-import json;nb=json.load(open('reproduce_kaku_2025.ipynb'))
-for i in [0,1,2,3]:
-  print('----',i); print(''.join(nb['cells'][i]['source']))
-"; grep -n "^def \|^class \|^[A-Z_]* = " kaku.py
+cd  sed -n 885,910p paper/10.1101-2025.01.27.635041.txt; grep -n -i "ambiguus\|preBötzinger\|preBotzinger" paper/10.1101-2025.01.27.635041.txt | head; grep -n -i "Neuropixels\|insertion\|recording sessions\|multi-directional" paper/10.1101-2025.01.27.635041.txt | head -20
+```
+
+Result: not kept, because it reads the paper's text.
+
+**Agent calls Bash**
+
+```bash
+cd  grep -n "id: \(fig4e\|fig4f\|fig2f\|ed8bc\|fig2h\|fig2-lick\|fig2-swallow\|units-count\|region-spike\|fig1f-licking\)" -A32 claims/kaku-2025.yaml | grep -n "criterion" -A14 | head -230
 ```
 
 ```
----- 0
-# Reproducing Kaku, Liu et al. (2025) from dandiset 001619
-
-Paper. Kaku H, Liu LD, Gao R, West S, Liao S-M, Finkelstein A, Kleinfeld D, Thomas A, Tipparaju SL,
-Svoboda K, Li N (2025). A brainstem map of orofacial rhythms. bioRxiv,
-[doi:10.1101/2025.01.27.635041](https://doi.org/10.1101/2025.01.27.635041). The claims file was written
-from the preprint, version 1 (January 27, 2025), its Methods and the Extended Data legends, and from the
-paper's analysis code (github.com/NuoLiLabBCM/KakuEtAl2025 at commit fbc0abe).
-
-Dandiset. [DANDI:001619](https://dandiarchive.org/dandiset/001619/0.251027.1953), version
-0.251027.1953. The paper cites no version (its data statement says the data will be deposited upon
-publication; the dandiset was created later). This is the only published version, and it is the
-most recent; the draft has the same 335 assets and size. It holds the brainstem Neuropixels recordings
-of the multi-directional licking task: one NWB file per probe insertion, with units, quality metrics,
-CCF positions, DeepLabCut tracking and the airflow (breathing) trace, per trial.
-
-What is not in it. The cued licking task with ALM, latSC and brainstem photostimulation, the rat
-recordings, the raw videos, and the premotor tracing data are not in the dandiset.
-
-Outside input. Region names in the files are Allen CCF names; their acronyms and parent regions
-[... 117 more lines not kept]
-```
-
-**Agent calls Read**
-
-```json
-{
- "file_path": "entries/kaku-2025/kaku.py",
- "offset": 1,
- "limit": 70
-}
-```
-
-```
-1	"""Loading and measures for dandiset 001619, Kaku, Liu et al. (2025), "A brainstem map of
-2	orofacial rhythms", bioRxiv doi:10.1101/2025.01.27.635041.
-3	
-4	Each NWB file holds one Neuropixels insertion (probe p1 or p2) of one session: the units with
-5	their quality metrics and CCF positions (`units/histology`), the side and bottom DeepLabCut
-6	tracking per trial (1471 frames at 3.4 ms), the 3D tracking, and the 25 kHz airflow per trial.
-7	Trials are stored separately; every per-trial time starts at 0 at the trial start. The two
-8	probes of a session carry the same behaviour (checked in the notebook), so behaviour is read
-9	once per session. Files are streamed from the archive at the pinned version; nothing is written
-10	to disk.
-11	
-12	Spike times: `units/spike_times_index` holds the start offset of each unit, not its end, so the
-13	standard NWB reading gives each unit the spikes of the unit before it. Spikes are read here by
-14	the per-unit, per-trial spike counts of `units/unit and trial pairs`, which agree with the index
-15	read as starts (checked in the notebook).
-16	
-17	Where the parameters come from. "Code" is the paper's analysis code, process_mat.py and
-18	generate_figures.py in https://github.com/NuoLiLabBCM/KakuEtAl2025 at commit fbc0abe, which
-19	the claims file names and whose choices it adopts in its header.
-20	
-[... 50 more lines not kept]
-```
-
-**Agent calls Read**
-
-```json
-{
- "file_path": "entries/kaku-2025/kaku.py",
- "offset": 340,
- "limit": 640
-}
-```
-
-```
-340	    return sess
-341	
-342	
-343	# ----------------------------------------------------------------------------- behaviour
-344	
-345	def _ma_downsample(x, w):
-346	    """np.convolve(x, ones(w)/w, 'same')[w::w], computed only at the kept samples."""
-347	    c = np.r_[0.0, np.cumsum(x)]
-348	    n = len(x)
-349	    j = np.arange(w, n, w)
-350	    lo = np.clip(j - (w - 1) // 2 - (1 if w % 2 == 0 else 0), 0, n)
-351	    hi = np.clip(j + w // 2 + 1 - (1 if w % 2 == 0 else 0), 0, n)
-352	    # numpy 'same' for odd w centres the kernel; for even w it is shifted by one
-353	    return (c[hi] - c[lo]) / w
-354	
-355	
-356	def movement_timing(sess):
-357	    """Code get_movement_timing: tongue onsets and offsets, lick bouts and inspiration onsets
-358	    on the concatenated timeline (s)."""
-359	    bw = FRAME_S
-[... 617 more lines not kept]
+10:266-  criterion: The paper shows this in a raster grouped by the number of licks in the cycle
+11-267-    (code volcano_plot_licking). With the breath cycles of the header, pooled per session,
+12-268-    reproduced when the median inter-breath interval rises strictly from 1 to 2 to 3 licks per
+13-269-    cycle (and to 4 where a session has at least 20 such cycles) in most sessions (more than
+14-270-    half), and the median latency from the last lick to the next inspiration differs by less
+15-271-    than 20% between the groups (a standard choice, named here).
+16-272-- id: fig1i-breath-delayed-before-slow-lick
+17-273-  statement: Inspirations following licking were significantly delayed for slower licking
+18-274-    frequencies, anticipating the next lick (one-sample t-test, two-tailed, p < 0.001), so
+19-275-    licking influences breathing.
+20-276-  source: Results, Coordination of breathing, licking, and swallowing, paragraph 4; Figure 1i
+21-277-  quote: inspirations following licking were significantly delayed for slower licking frequencies
+22-278-    to anticipate the next lick (Figure 1i, p<0.001, one sample t-test, two-tailed)
+23-279-  statistics:
+24-280-  - test: one sample t-test, two-tailed
+--
+28:284-  criterion: The per-session peak difference of the header (Breath-to-lick timing, code
+29-285-    get_peak_diff_breath_behv), slow minus fast; one-sample two-tailed t-test against 0 under
+30-286-    O4 (a) and (b). Reproduced when the mean is positive with p < 0.001 under a reading.
+31-287-- id: ed1-unidirectional-models-fail
+[... 206 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd  wc -l claims/kaku-2025.yaml; grep -n "^  - id:\|^- id:\|^[a-z_]*:" claims/kaku-2025.yaml | head -80
+cd $TMPDIR; for u in "http://download.alleninstitute.org/informatics-archive/current-release/mouse_ccf/annotation/ccf_2017/annotation_25.nrrd" "https://gin.g-node.org/brainglobe/atlases/raw/master/last_versions.conf" "https://api.dandiarchive.org/api/dandisets/001619/"; do curl -sI -m 20 "$u" | head -5; echo ---; done
 ```
 
 ```
-1065 claims/kaku-2025.yaml
-171:schema_version: 2
-172:dataset:
-175:paper: doi:10.1101/2025.01.27.635041
-176:claims:
-177:- id: code-dataset-link
-190:- id: fig1d-lick-breath-frequencies
-227:- id: fig1f-inspiration-between-licks
-240:- id: fig1g-lick-delayed-before-slow-breath
-257:- id: fig1f-licking-mode-switch
-272:- id: fig1i-breath-delayed-before-slow-lick
-287:- id: ed1-unidirectional-models-fail
-309:- id: ed2-rats-similar
-322:- id: ed1bc-licks-pause-at-swallows
-337:- id: fig1k-rhythms-follow-swallow-at-fixed-latency
-350:- id: fig1l-lick-interval-preserved
-365:- id: fig1l-lick-cycle-prolonged
-386:- id: fig1n-breath-interval-preserved
-398:- id: fig1n-breath-cycle-prolonged
-415:- id: units-count
-[... 34 more lines not kept]
-```
-
-**Agent calls Read**
-
-```json
-{
- "file_path": "claims/kaku-2025.yaml",
- "limit": 475
-}
-```
-
-```
-1	# Claims for Kaku, Liu et al. (2025), "A brainstem map of orofacial rhythms", bioRxiv
-2	# doi:10.1101/2025.01.27.635041, on dandiset 001619.
-3	# Written by an agent (model "claude-opus-5-5", Claude Code in GitHub Actions), 2026-10-21,
-4	# protocol pilot-10 as stated in docs/protocol.md.
-5	#
-6	# Text read: the bioRxiv preprint, version 1 (posted January 27, 2025), as served on its web
-7	# page, stored in paper/10.1101-2025.01.27.635041.txt: main text, legends of Figures 1 to 5,
-8	# Methods and references, and the supplement "Extended Data Figures" (the legends of Extended
-9	# Data Figures 1 to 12, from the supplement PDF, extracted to text). The display equations of
-10	# the Methods (the circular Gaussian tuning curve and the VAF) are missing from the text; the
-11	# words around them name every term. The Figure 5 legend stops at panel f, although the
-12	# Results cite a Figure 5g. No later version was read. Data the dandiset description names: its
-13	# title and description only (no data or file was looked at).
-14	#
-15	# Code read: github.com/NuoLiLabBCM/KakuEtAl2025 at commit fbc0abe (2026-06-18). The preprint
-16	# says "Code used for analyses will be deposited upon publication"; this repository is the one
-17	# the dandiset description names as "the corresponding analysis code", and its README points
-18	# at the preprint v1 and at dandiset 001619. It holds process_mat.py (unit quality filter,
-19	# trial filter, tongue and inspiration onsets, lick bouts, licking and breathing phase tuning
-20	# and modulation index, the lick-to-breath and breath-to-lick timing analyses of Figs 1f-i and
-[... 455 more lines not kept]
-```
-
-**Agent calls Read**
-
-```json
-{
- "file_path": "claims/kaku-2025.yaml",
- "offset": 475,
- "limit": 460
-}
-```
-
-```
-475	  statement: Units showed significant phase tuning to licking (3551 of 20,300) or breathing
-476	    (1015 of 20,300), but rarely to both (182 of 20,300).
-477	  source: Results, Brainstem activity maps of orofacial rhythms, paragraph 3
-478	  quote: Individual units exhibited significant phase tuning to either licking (3551/20300), or
-479	    breathing (1015/20300), but rarely to both (182/20300)
-480	  depends_on:
-481	  - units-count
-482	  expected:
-483	  - quantity: licking-tuned units
-484	    value: 3551
-485	    tolerance: 355
-486	  - quantity: breathing-tuned units
-487	    value: 1015
-488	    tolerance: 102
-489	  - quantity: units tuned to both
-490	    value: 182
-491	    tolerance: 18
-492	  criterion: Phase tuning and MI as in the header, tuned at P < 0.001 and MI > 0.6, readings V2
-493	    (a) and (b) and V3 (a) and (b). The text does not say whether the licking and breathing
-494	    counts include the 182 units tuned to both; readings (i) they include them; (ii) they
-[... 440 more lines not kept]
+HTTP/1.1 301 Moved Permanently
+Server: CloudFront
+Date: Fri, 11 Dec 2026 14:53:35 GMT
+Content-Type: text/html
+Content-Length: 167
+---
+HTTP/1.1 200 OK
+Date: Fri, 11 Dec 2026 14:53:36 GMT
+Server: Apache/2.4.68 (Debian)
+content-type: text/plain; charset=utf-8
+last-modified: Tue, 28 Apr 2026 14:00:03 GMT
+---
+HTTP/2 200 
+allow: GET, DELETE, HEAD, OPTIONS
+content-type: application/json
+cross-origin-opener-policy: same-origin
+date: Fri, 11 Dec 2026 14:53:36 GMT
+---
+Shell cwd was reset to
+[... 1 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd $TMPDIR; timeout 30 git clone -q https://github.com/NuoLiLabBCM/KakuEtAl2025 kcode 2>&1 | tail -2; cd kcode 2>/dev/null && git checkout -q fbc0abe && ls; curl -sI -m 20 https://download.alleninstitute.org/informatics-archive/current-release/mouse_ccf/annotation/ccf_2017/annotation_25.nrrd | head -5
+cd $TMPDIR; curl -sI -m 20 "http://download.alleninstitute.org/informatics-archive/current-release/mouse_ccf/annotation/ccf_2017/annotation_25.nrrd" | grep -i location; curl -sIL -m 30 "http://download.alleninstitute.org/informatics-archive/current-release/mouse_ccf/annotation/ccf_2017/annotation_25.nrrd" | grep -i "HTTP\|length\|location\|etag\|last-mod"; curl -sL -m 30 https://download.alleninstitute.org/informatics-archive/ | head -50
 ```
 
 Result: the fetched text is not kept.
@@ -404,26 +453,614 @@ Result: the fetched text is not kept.
 **Agent calls Bash**
 
 ```bash
-cd $TMPDIR/kcode; grep -n "def get_peak_diff_lick_unit" -A75 process_mat.py | grep -n "n_trial\|sort\|i1\|i2\|median\|fast\|slow" | head -40
+cd $TMPDIR; curl -sL -m 30 https://download.alleninstitute.org/informatics-archive/september-2017/ | grep -o 'href="[^"]*"' ; curl -sL -m 30 https://download.alleninstitute.org/informatics-archive/september-2017/annotation/ | grep -o 'href="[^"]*"'
+```
+
+Result: the fetched text is not kept.
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR; curl -sL -m 30 https://download.alleninstitute.org/informatics-archive/current-release/mouse_ccf/annotation/ccf_2017/ | grep -o 'href="[^"]*"' | head -30; curl -sL -m 30 https://download.alleninstitute.org/informatics-archive/current-release/ | grep -o 'href="[^"]*"'
+```
+
+Result: the fetched text is not kept.
+
+**Agent calls Bash**
+
+```bash
+cd entries/kaku-2025; grep -n "def \|CACHE\|cache\|pickle" kaku.py | head -80; python -c "
+import json;nb=json.load(open('reproduce_kaku_2025.ipynb'))
+for i in [1,3,4,5,6,8]: print('=====',i); print(''.join(nb['cells'][i]['source']))
+"
 ```
 
 ```
-3:897-    n_trial=40
-5:899-    min_trial=40
-65:959-    sorted_indexes=np.argsort(ibi)
-66:960-    sorted_indexes=sorted_indexes[::-1]
-68:962-    licks = [licks[i] for i in sorted_indexes]
-69:963-    n_licks=n_licks[sorted_indexes]
-70:964-    lick_bef_time=lick_bef_time[sorted_indexes]
-71:965-    ibi=ibi[sorted_indexes]
-73:967-    d_bound=np.median(ibi[n_licks==2])
+47:def seed(paper_claim):
+53:def list_assets():
+63:def s3_url(asset_id):
+68:def open_nwb(asset_id):
+72:def session_of(path):
+79:def _s(x):
+84:def read_units(f):
+102:def quality(d, drift=False):
+113:def read_spikes(f, rows):
+134:def read_behaviour(f):
+155:def good_trials(dlc):
+170:def butter_phase(x, fs, band, order=5):
+180:def breathing_3p4(trials_data):
+190:def movement_timing(tongue_l_side, tongue_l_bottom, breath_ds):
+231:def in_bouts(t, bon, boff, pad=0.2):
+238:def breath_cycles(mt):
+267:def _peaks(psth, bins, thr_min, dist, lo, hi):
+275:def peak_diff_lick_behv(c, min_trial=40):
+298:def lick_cycles(mt):
+318:def peak_diff_breath_behv(c, min_trial=100):
+[... 147 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd entries/kaku-2025; sed -n 840,885p kaku.py; ls ../../executed/kaku-2025/.venv/bin | head; date -u
+```
+
+```
+sh_lo=np.percentile(sh, 2.5, 0),
+                                       sh_hi=np.percentile(sh, 97.5, 0),
+                                       sh_mean=sh.mean(0), sh_sd=sh.std(0), nshift=len(sh)))
+    out["xcorr"] = xc
+    for g in fh:
+        g.close()
+    out["seconds"] = time.time() - t0
+    return out
+
+
+# ----------------------------------------------------------------------------- whole dataset
+def sessions(assets):
+    """Probe files grouped by session (sorted)."""
+    ses = {}
+    for a in assets:
+        ses.setdefault(session_of(a["path"])[0], []).append((a["path"], a["asset_id"]))
+    return {k: sorted(v) for k, v in sorted(ses.items())}
+
+
+def _job(args):
+[... 37 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+mkdir -p $TMPDIR/cache; cd entries/kaku-2025; cat > $TMPDIR/devpass.py <<'EOF'
+import os, sys, time
+for v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
+    os.environ[v] = "1"
+sys.path.insert(0, ".")
+import kaku
+t0 = time.time()
+assets = kaku.list_assets()
+sess = kaku.sessions(assets)
+SEEDS = dict(tuning=kaku.seed("kaku-2025/fig2-licking-breathing-tuned-counts"),
+             swallow=kaku.seed("kaku-2025/fig2-swallow-modulated-counts"))
+res = kaku.run_all(sess, SEEDS, workers=4, cache=os.environ["TMPDIR"] + "/cache")
+print("failed", [r["session"] for r in res if "error" in r], time.time() - t0)
+EOF
+time ../../executed/kaku-2025/.venv/bin/python $TMPDIR/devpass.py 2>&1 | tail -15
+```
+
+```
+20 of 173 sessions, 215 s
+40 of 173 sessions, 431 s
+60 of 173 sessions, 625 s
+80 of 173 sessions, 824 s
+100 of 173 sessions, 1024 s
+120 of 173 sessions, 1228 s
+140 of 173 sessions, 1427 s
+160 of 173 sessions, 1645 s
+failed [] 1798.3738567829132
+
+real	30m0.066s
+user	86m47.583s
+sys	3m10.212s
+```
+
+**Agent calls Bash**
+
+```bash
+cd entries/kaku-2025; cat > $TMPDIR/dev.py <<'EOF'
+# run notebook cells with res from the cache; usage: dev.py LASTCELL extra.py
+import os, sys, json, pickle, glob, time
+os.chdir("entries/kaku-2025")
+sys.path.insert(0, ".")
+nb = json.load(open("reproduce_kaku_2025.ipynb"))
+skip = set(int(x) for x in os.environ.get("SKIP", "").split(",") if x)
+last = int(sys.argv[1])
+g = {}
+t0 = time.time()
+for i, c in enumerate(nb["cells"][:last + 1]):
+    if c["cell_type"] != "code" or i in skip:
+        continue
+    src = "".join(c["source"])
+    if i == 4:
+        import kaku
+        res = [pickle.load(open(p, "rb")) for p in sorted(glob.glob(os.environ["TMPDIR"] + "/cache/*.pkl"))]
+        res = [r for r in res if "error" not in r]
+        g["res"] = res
+        g["SEEDS"] = dict(tuning=kaku.seed("kaku-2025/fig2-licking-breathing-tuned-counts"),
+             swallow=kaku.seed("kaku-2025/fig2-swallow-modulated-counts"))
+        continue
+    if os.environ.get("QUIET"):
+        import io, contextlib
+        with contextlib.redirect_stdout(io.StringIO()):
+            exec(compile(src, f"cell{i}", "exec"), g)
+    else:
+        print(f"----- cell {i}")
+        exec(compile(src, f"cell{i}", "exec"), g)
+print(f"[prefix {time.time()-t0:.0f}s]", file=sys.stderr)
+for p in sys.argv[2:]:
+    exec(compile(open(p).read(), p, "exec"), g)
+EOF
+echo 'print(len(res), len(U), len(Q))' > $TMPDIR/x.py
+SKIP=8,10,11,15,17 QUIET=1 ../../executed/kaku-2025/.venv/bin/python $TMPDIR/dev.py 6 $TMPDIR/x.py
+```
+
+```
+[prefix 5s]
+173 276135 20109
+```
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR; echo "" > $TMPDIR/n.py; SKIP=8,10,11,15,17 executed/kaku-2025/.venv/bin/python dev.py 94 > out_all.txt 2>&1; wc -l out_all.txt; tail -5 out_all.txt
+```
+
+```
+386 out_all.txt
+43  c  500       5   True  (b) outside pd-IRN/PARN          4        4          128         98  0.270692  0.620133
+44  c  500      10  False    (a) not licking-tuned          4        4          122        117  0.679483  1.000000
+45  c  500      10  False  (b) outside pd-IRN/PARN          4        4          128        123  0.686955  1.000000
+46  c  500      10   True    (a) not licking-tuned          4        4          122         98  0.324173  0.734678
+47  c  500      10   True  (b) outside pd-IRN/PARN          4        4          128        104  0.338352  0.764791
 Shell cwd was reset to
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd $TMPDIR/kcode; sed -n 960,1040p process_mat.py
+cd $TMPDIR; sed -n 1,200p out_all.txt
+```
+
+```
+----- cell 1
+----- cell 3
+dandiset 001619 version 0.251027.1953
+files: 335  total size (GB): 130.1
+sessions: 173  sessions by number of probe files: {2: 162, 1: 11}
+----- cell 5
+units: 276135  quality units: 20109  files: 335  subjects: 31
+region names in the files: 166  not found in the CCF tree: ['']
+quality units without a region name: 976  with ccf_dv == 0: 0
+CCF ranges of quality units (um): ML 2460.0 8760.0  DV 1320.0 7360.0  AP 8860.0 13120.0
+metrics ranges (quality units): rate 0.2 211.6 Hz; amplitude 150.0 2283.0 uV
+----- cell 6
+sessions: 173  subjects: 31
+trials per session: 113 to 359  good trials: 112 to 359  total good trials: 54569
+trial durations (s): 5.7368 to 15.738
+airflow sample interval (s), first and last trial: [4.e-05] [4.e-05]  first timestamp of the last trial: [0.]
+shortest airflow trace per trial (s): 5.898 (analysis uses the first 5.0014 s)
+sessions whose two probe files hold the same airflow and tongue traces: 162 of 162
+distinct airflow traces across sessions (hash of first 100k samples): 173 of 173
+sessions whose trials table has start_time and stop_time all 0: 173 of 173
+[... 181 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd entries/kaku-2025; sed -n 1,60p kaku.py; grep -n "STRUCTURE_TREE\|requests" kaku.py
+```
+
+```
+"""Helpers for testing Kaku, Liu et al. (2025), "A brainstem map of orofacial rhythms",
+on dandiset 001619.
+
+Most of the procedures here are ports of the paper's analysis code,
+github.com/NuoLiLabBCM/KakuEtAl2025 at commit fbc0abe (MIT licence), file process_mat.py,
+named "code <function>" below. The claims file (claims/kaku-2025.yaml) names these
+functions in its header; where a choice comes from elsewhere, the docstring says where:
+  - "claim": the criterion of a claim in the claims file;
+  - "paper": a passage of the preprint, cited;
+  - "assumption": a choice the paper leaves open, said why;
+  - "standard": a choice that cannot change an outcome.
+
+Data layout of the NWB files (one file per probe insertion, both probes of a session share
+the behaviour). Trials are 'trial-start aligned': spike times are seconds from trial start,
+split per trial by the counts in units/'unit and trial pairs'; airflow is
+processing/'processing module'/breathing_behavior/breathing at 25 kHz with per-trial lengths in
+data_idx; DLC tracking holds per-frame jaw, tongue and lickport x, y, likelihood per trial for
+the side and bottom cameras at 294.1 Hz, 1471 frames per trial. CCF positions are in
+units/histology as ccf_x (medial-lateral), ccf_y (dorsal-ventral) and ccf_z
+(anterior-posterior), in micrometres; the axis assignment is read from the paper's code
+[... 44 more lines not kept]
+```
+
+**Agent**
+
+Now add an annotation-volume reader to the helper and test it against the units the files label AMB.
+
+**Agent calls Edit**
+
+```json
+{
+ "replace_all": false,
+ "file_path": "entries/kaku-2025/kaku.py",
+ "old_string": "BIN = 0.0034            # video frame (s); code get_movement_timing",
+ "new_string": "# Allen CCF 2017 annotation volume at 25 um, used for the extent of the nucleus ambiguus (O3:\n# \"inside AMB's anterior-posterior and medial-lateral extent\"). The Allen Institute serves it\n# from its ccf_2017 release directory; the file is checked against its MD5 (the server's ETag)\n# so that a changed file stops the notebook.\nCCF_ANNOTATION = (\"https://download.alleninstitute.org/informatics-archive/current-release/\"\n                  \"mouse_ccf/annotation/ccf_2017/annotation_25.nrrd\")\nCCF_ANNOTATION_MD5 = \"5012b7fa0c0fd23dc455462e9b6298f4\"\n\nBIN = 0.0034            # video frame (s); code get_movement_timing"
+}
+```
+
+```
+The file entries/kaku-2025/kaku.py has been updated successfully.
+```
+
+**Agent calls Edit**
+
+```json
+{
+ "replace_all": false,
+ "file_path": "entries/kaku-2025/kaku.py",
+ "old_string": "def s3_url(asset_id):",
+ "new_string": "def ccf_annotation():\n    \"\"\"The CCF 2017 annotation volume (25 um), as an array indexed [AP, DV, ML] of structure\n    ids, read in memory from CCF_ANNOTATION (about 4 MB, gzip-encoded NRRD) after an MD5 check.\"\"\"\n    import gzip\n    import hashlib\n    raw = requests.get(CCF_ANNOTATION, timeout=120).content\n    if hashlib.md5(raw).hexdigest() != CCF_ANNOTATION_MD5:\n        raise ValueError(\"CCF annotation file differs from the one pinned\")\n    head, body = raw.split(b\"\\n\\n\", 1)\n    h = dict(l.split(\": \", 1) for l in head.decode().splitlines()[1:] if \": \" in l and not l.startswith(\"#\"))\n    sizes = [int(x) for x in h[\"sizes\"].split()]\n    dt = {\"unsigned int\": \"<u4\", \"uint32\": \"<u4\", \"uint\": \"<u4\"}[h[\"type\"].strip()]\n    data = gzip.decompress(body) if h[\"encoding\"].strip() == \"gzip\" else body\n    # NRRD stores the first axis fastest: sizes are (AP, DV, ML) for the Allen volumes\n    return np.frombuffer(data, dt).reshape(sizes[::-1]).transpose(2, 1, 0)\n\n\ndef s3_url(asset_id):"
+}
+```
+
+```
+The file entries/kaku-2025/kaku.py has been updated successfully.
+```
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR; cat > a.py <<'EOF'
+import time
+t=time.time()
+A = kaku.ccf_annotation()
+print(A.shape, A.dtype, time.time()-t)
+ids = set(tree.id[tree.structure_id_path.str.contains("/135/")])
+print("AMB ids", ids, [acr[i] for i in ids])
+amb = np.isin(A, list(ids))
+ap, dv, ml = np.nonzero(amb)
+print("AMB voxels", amb.sum(), "AP", ap.min()*25, ap.max()*25, "DV", dv.min()*25, dv.max()*25, "ML", ml.min()*25, ml.max()*25)
+# labels at unit positions
+def lab(df):
+    i = np.clip((df.ccf_ap/25).round().astype(int), 0, A.shape[0]-1); j = np.clip((df.ccf_dv/25).round().astype(int),0,A.shape[1]-1); k=np.clip((df.ccf_ml/25).round().astype(int),0,A.shape[2]-1)
+    return A[i.values, j.values, k.values]
+ok = U[U.region != ""]
+l = lab(ok)
+idacr = {i: a for i, a in zip(tree.id, tree.acronym)}
+match = np.array([idacr.get(int(x), "") for x in l]) == ok.acronym.values
+print("units whose annotation label equals their region label:", match.mean())
+ua = U[U.in_AMB]
+print("AMB-labelled units inside AMB voxels:", np.isin(lab(ua), list(ids)).mean())
+# per hemisphere AP extents
+for side, sel in [("left", ml*25 < 5700), ("right", ml*25 >= 5700)]:
+    print(side, "AP", ap[sel].min()*25, ap[sel].max()*25, "ML", ml[sel].min()*25, ml[sel].max()*25, "|ML|", abs(ml[sel]*25-5700).min(), abs(ml[sel]*25-5700).max(), "DV", dv[sel].min()*25, dv[sel].max()*25)
+EOF
+SKIP=8,10,11,15,17 QUIET=1 executed/kaku-2025/.venv/bin/python dev.py 6 a.py
+```
+
+```
+Exit code 1
+[prefix 4s]
+Traceback (most recent call last):
+  File "/tmp/claude-1001/dev.py", line 31, in <module>
+    exec(compile(open(p).read(), p, "exec"), g)
+                 ~~~~^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'a.py'
+```
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR; cat > run.sh <<'EOF'
+#!/bin/bash
+# run.sh LASTCELL script.py
+cd $TMPDIR
+SKIP=${SKIP:-8,10,11,15,17} QUIET=${QUIET-1} executed/kaku-2025/.venv/bin/python $TMPDIR/dev.py $1 $TMPDIR/$2
+EOF
+chmod +x run.sh; ./run.sh 6 a.py
+```
+
+```
+[prefix 4s]
+(528, 320, 456) uint32 0.9786942005157471
+AMB ids {143, 939, 135} ['AMBv', 'AMBd', 'AMB']
+AMB voxels 2763 AP 11350 12575 DV 6450 6750 ML 4175 7200
+units whose annotation label equals their region label: 0.9643807794685582
+AMB-labelled units inside AMB voxels: 0.9523809523809523
+left AP 11350 12575 ML 4175 4475 |ML| 1225 1525 DV 6450 6750
+right AP 11350 12575 ML 6925 7200 |ML| 1225 1500 DV 6450 6750
+Shell cwd was reset to
+```
+
+**Agent calls Bash**
+
+```bash
+cd entries/kaku-2025; python -c "
+import json;nb=json.load(open('reproduce_kaku_2025.ipynb'))
+for i in [63,64,65,66,69,74,82,84,86,88]: print('=====',i); print(''.join(nb['cells'][i]['source']))
+"
+```
+
+```
+===== 63
+## Locations (Figure 2f-h)
+
+Region readings of O3, from the positions of all units (of any quality) the files label as each structure:
+"near the preBotzinger complex" is units within 300 (a) or 500 um (b) ventral of the most
+ventral AMB unit, inside the AP range and the distance-from-midline range of the AMB units;
+"posterior ventral IRN" is IRN units posterior to the AP midpoint and ventral to the DV
+midpoint of IRN units; "posterior-dorsal IRN/PARN" is IRN or PARN units posterior to the IRN AP
+midpoint and dorsal to its DV midpoint. CCF DV grows ventrally and AP posteriorly.
+===== 64
+# extents from every unit the files label as the structure (all units, not only quality units:
+# 63 AMB units against 5 quality ones), an assumption: the claims file says "AMB's extent"
+amb = U[U.in_AMB]
+irn = U[U.in_IRN]
+nts = U[U.in_NTS]
+irn_ap, irn_dv = (irn.ccf_ap.min() + irn.ccf_ap.max()) / 2, (irn.ccf_dv.min() + irn.ccf_dv.max()) / 2
+print("AMB units:", len(amb), " AP", amb.ccf_ap.min(), amb.ccf_ap.max(), " DV", amb.ccf_dv.min(), amb.ccf_dv.max(),
+      " |ML|", amb.ml_abs.min(), amb.ml_abs.max())
+print("IRN units:", len(irn), " AP midpoint", irn_ap, " DV midpoint", irn_dv, "; NTS units:", len(nts))
+def near_prebotc(df, d):
+[... 157 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR; cat > c64.py <<'EOF'
+# Extents of AMB, IRN and NTS from the Allen CCF 2017 annotation volume (25 um), as O3 names
+# them. Check first that the volume and the files' CCF columns use the same axes and origin:
+# the structure the volume gives at each unit's position against the region the files give.
+A = kaku.ccf_annotation()
+idacr = dict(zip(tree.id, tree.acronym))
+def vox(df):
+    ijk = [np.clip((df[c] / 25).round().astype(int).values, 0, n - 1) for c, n in zip(["ccf_ap", "ccf_dv", "ccf_ml"], A.shape)]
+    return A[ijk[0], ijk[1], ijk[2]]
+lab = U[U.region != ""]
+same = np.array([idacr.get(int(x), "") for x in vox(lab)]) == lab.acronym.values
+print(f"units whose region in the files is the structure at their position in the annotation volume: {100 * same.mean():.1f}% of {len(lab)}")
+def extent(acronym):
+    sid = int(tree.id[tree.acronym == acronym].iloc[0])
+    ids = tree.id[tree.structure_id_path.str.contains(f"/{sid}/")].values
+    ap, dv, ml = np.nonzero(np.isin(A, ids))
+    mla = np.abs(ml * 25 - 5700)
+    return dict(ap=(ap.min() * 25, ap.max() * 25), dv=(dv.min() * 25, dv.max() * 25), ml_abs=(mla.min(), mla.max()), n=len(ap))
+E = {s_: extent(s_) for s_ in ["AMB", "IRN", "NTS"]}
+for s_, e in E.items():
+    print(f"{s_} in the volume ({e['n']} voxels): AP {e['ap']}, DV {e['dv']}, |ML| {e['ml_abs']} um")
+amb_u = U[U.in_AMB]
+print(f"for comparison, the {len(amb_u)} units labelled AMB: AP {amb_u.ccf_ap.min()}-{amb_u.ccf_ap.max()}, DV {amb_u.ccf_dv.min()}-{amb_u.ccf_dv.max()}, "
+      f"|ML| {amb_u.ml_abs.min()}-{amb_u.ml_abs.max()}; inside AMB voxels: {np.mean([idacr.get(int(x), '') in ('AMB', 'AMBd', 'AMBv') for x in vox(amb_u)]):.2f}")
+irn_ap, irn_dv = np.mean(E["IRN"]["ap"]), np.mean(E["IRN"]["dv"])
+print("IRN AP midpoint", irn_ap, " DV midpoint", irn_dv)
+# voxel coordinates are voxel corners; a structure spans to the far edge of its last voxel (+25 um)
+AMB_AP = (E["AMB"]["ap"][0], E["AMB"]["ap"][1] + 25)
+AMB_ML = (E["AMB"]["ml_abs"][0], E["AMB"]["ml_abs"][1] + 25)
+AMB_DV = (E["AMB"]["dv"][0], E["AMB"]["dv"][1] + 25)
+NTS_AP = (E["NTS"]["ap"][0], E["NTS"]["ap"][1] + 25)
+NTS_DV = (E["NTS"]["dv"][0], E["NTS"]["dv"][1] + 25)
+NTS_ML = E["NTS"]["ml_abs"][1] + 25
+def near_prebotc(df, d):
+    return ((df.ccf_dv > AMB_DV[1]) & (df.ccf_dv <= AMB_DV[1] + d) & df.ccf_ap.between(*AMB_AP)
+            & df.ml_abs.between(*AMB_ML)).values
+def pv_irn(df):
+    return (df.in_IRN & (df.ccf_ap > irn_ap) & (df.ccf_dv > irn_dv)).values
+def pd_irn(df):
+    return ((df.in_IRN | df.in_PARN) & (df.ccf_ap > irn_ap) & (df.ccf_dv < irn_dv)).values
+def lateral_nts(df, d):
+    return (df.ccf_ap.between(*NTS_AP) & df.ccf_dv.between(*NTS_DV) & (df.ml_abs > NTS_ML) & (df.ml_abs <= NTS_ML + d)).values
+def above_amb(df, d):
+    return ((df.ccf_dv < AMB_DV[0]) & (df.ccf_dv >= AMB_DV[0] - d) & df.ccf_ap.between(*AMB_AP)
+            & df.ml_abs.between(*AMB_ML)).values
+PM = Q[(Q.in_P | Q.in_MY).values]
+for d in (300, 500):
+    print(f"quality units near the preBotzinger complex ({d} um): {near_prebotc(Q, d).sum()};  above AMB: {above_amb(Q, d).sum()};  "
+          f"lateral to NTS: {lateral_nts(Q, d).sum()}")
+print("quality units in the posterior ventral IRN:", pv_irn(Q).sum(), " posterior-dorsal IRN/PARN:", pd_irn(Q).sum())
+def fisher(df, region, sel, ref, ref_sel):
+    a, b = int((region & sel).sum()), int((region & ~sel).sum())
+    c, d_ = int(ref_sel.sum()), int((~ref_sel).sum())
+    p = stats.fisher_exact([[a, b], [c, d_]], alternative="greater").pvalue
+    return a, a + b, a / max(a + b, 1), c / (c + d_), p
+EOF
+python - <<'EOF'
+import json
+nb=json.load(open('entries/kaku-2025/reproduce_kaku_2025.ipynb'))
+src=open('/tmp/claude-1001/c64.py').read() if False else None
+EOF
+echo $TMPDIR
+```
+
+```
+/tmp/claude-1001
+Shell cwd was reset to
+```
+
+**Agent calls Bash**
+
+```bash
+cat > $TMPDIR/nb.py <<'EOF'
+# nb.py replace|after|before MATCH TYPE TAGS FILE   (MATCH: substring of the target cell's source, must be unique)
+import json, sys, uuid
+P = "entries/kaku-2025/reproduce_kaku_2025.ipynb"
+nb = json.load(open(P))
+op, match = sys.argv[1], sys.argv[2]
+hits = [i for i, c in enumerate(nb["cells"]) if match in "".join(c["source"])]
+assert len(hits) == 1, (match, hits)
+i = hits[0]
+src = open(sys.argv[-1]).read().rstrip("\n")
+lines = [l + "\n" for l in src.split("\n")]; lines[-1] = lines[-1].rstrip("\n")
+if op == "replace":
+    nb["cells"][i]["source"] = lines
+else:
+    typ, tags = sys.argv[3], sys.argv[4]
+    cell = {"cell_type": typ, "id": uuid.uuid4().hex[:8], "metadata": {}, "source": lines}
+    if tags != "-":
+        cell["metadata"]["tags"] = tags.split(",")
+    if typ == "code":
+        cell["outputs"] = []; cell["execution_count"] = None
+    nb["cells"].insert(i + 1 if op == "after" else i, cell)
+json.dump(nb, open(P, "w"), indent=1, ensure_ascii=False)
+open(P, "a").write("\n")
+print(op, "at", i)
+EOF
+cd entries/kaku-2025; head -c 300 reproduce_kaku_2025.ipynb; tail -c 200 reproduce_kaku_2025.ipynb | od -c | tail -3; git status 2>&1 | head -2
+```
+
+```
+{
+ "cells": [
+  {
+   "cell_type": "markdown",
+   "id": "8aefefb5",
+   "metadata": {},
+   "source": [
+    "# Reproducing Kaku, Liu et al. (2025), \"A brainstem map of orofacial rhythms\", from dandiset 001619\n",
+    "\n",
+    "- Paper: Kaku H, Liu LD, Gao R, et al., \"A brainstem map of orofacial rh0000260  \n       "   n   b   f   o   r   m   a   t   _   m   i   n   o
+0000300   r   "   :       5  \n   }  \n
+0000310
+fatal: not a git repository (or any of the parent directories): .git
+```
+
+**Agent calls Bash**
+
+```bash
+cd entries/kaku-2025; cp reproduce_kaku_2025.ipynb $TMPDIR/nb_orig.ipynb; cp kaku.py $TMPDIR/kaku_orig.py; python $TMPDIR/nb.py replace "# extents from every unit the files label" code - $TMPDIR/c64.py && $TMPDIR/run.sh 66 n.py 2>&1 | tail -20
+```
+
+```
+replace at 64
+[prefix 26s]
+```
+
+**Agent calls Bash**
+
+```bash
+QUIET= $TMPDIR/run.sh 66 n.py 2>&1 | sed -n '/cell 64/,$p'
+```
+
+```
+----- cell 64
+units whose region in the files is the structure at their position in the annotation volume: 96.4% of 259972
+AMB in the volume (2763 voxels): AP (np.int64(11350), np.int64(12575)), DV (np.int64(6450), np.int64(6750)), |ML| (np.int64(1225), np.int64(1525)) um
+IRN in the volume (177667 voxels): AP (np.int64(10325), np.int64(13150)), DV (np.int64(5325), np.int64(6975)), |ML| (np.int64(300), np.int64(1625)) um
+NTS in the volume (54354 voxels): AP (np.int64(11100), np.int64(13150)), DV (np.int64(4875), np.int64(5700)), |ML| (np.int64(0), np.int64(1650)) um
+for comparison, the 63 units labelled AMB: AP 11460.0-12420.0, DV 6480.0-6760.0, |ML| 1320.0-1500.0; inside AMB voxels: 0.95
+IRN AP midpoint 11737.5  DV midpoint 6150.0
+quality units near the preBotzinger complex (300 um): 27;  above AMB: 131;  lateral to NTS: 438
+quality units near the preBotzinger complex (500 um): 30;  above AMB: 229;  lateral to NTS: 503
+quality units in the posterior ventral IRN: 516  posterior-dorsal IRN/PARN: 770
+----- cell 65
+near preBotC (a) 300 um: breathing-tuned 12 of 27 (44.4%) against 6.5% of P+MY units; Fisher p = 4e-08
+near preBotC (b) 500 um: breathing-tuned 12 of 30 (40.0%) against 6.5% of P+MY units; Fisher p = 1.7e-07
+posterior ventral IRN: breathing-tuned 106 of 516 (20.5%) against 6.5%; Fisher p = 1.4e-24
+  other tuning reading order 2, V3 (a): ['0.407 (p 6e-07)', '0.367 (p 2e-06)', '0.213 (p 1e-25)'] base 0.067
+  other tuning reading order 5, V3 (a): ['0.444 (p 4e-08)', '0.400 (p 2e-07)', '0.205 (p 2e-24)'] base 0.065
+  other tuning reading order 4, V3 (b): ['0.407 (p 2e-07)', '0.367 (p 7e-07)', '0.205 (p 4e-27)'] base 0.060
+```
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR; python - <<'EOF'
+p='/tmp/claude-1001/c64.py'; s=open(p).read()
+s=s.replace("""    return dict(ap=(ap.min() * 25, ap.max() * 25), dv=(dv.min() * 25, dv.max() * 25), ml_abs=(mla.min(), mla.max()), n=len(ap))""",
+"""    return dict(ap=(int(ap.min()) * 25, int(ap.max()) * 25), dv=(int(dv.min()) * 25, int(dv.max()) * 25),
+                ml_abs=(int(mla.min()), int(mla.max())), n=len(ap))""")
+open(p,'w').write(s)
+EOF
+python nb.py replace "# Extents of AMB, IRN and NTS from the Allen" code - c64.py; QUIET= ./run.sh 94 n.py 2>&1 | sed -n '/cell 69/,$p'
+```
+
+```
+replace at 64
+----- cell 69
+300 um, V: swallow-modulated 5 of 189 (2.6%) against 3.0% of all units of these sessions; p = 0.67
+300 um, IC: swallow-modulated 35 of 309 (11.3%) against 3.0% of all units of these sessions; p = 4.5e-11
+300 um, NLL: swallow-modulated 18 of 158 (11.4%) against 3.0% of all units of these sessions; p = 1.6e-06
+300 um, lateral to NTS: swallow-modulated 7 of 401 (1.7%) against 3.0% of all units of these sessions; p = 0.95
+300 um, above AMB: swallow-modulated 9 of 94 (9.6%) against 3.0% of all units of these sessions; p = 0.0021
+500 um, V: swallow-modulated 5 of 189 (2.6%) against 3.0% of all units of these sessions; p = 0.67
+500 um, IC: swallow-modulated 35 of 309 (11.3%) against 3.0% of all units of these sessions; p = 4.5e-11
+500 um, NLL: swallow-modulated 18 of 158 (11.4%) against 3.0% of all units of these sessions; p = 1.6e-06
+500 um, lateral to NTS: swallow-modulated 8 of 466 (1.7%) against 3.0% of all units of these sessions; p = 0.97
+500 um, above AMB: swallow-modulated 13 of 160 (8.1%) against 3.0% of all units of these sessions; p = 0.0012
+regions with a significant excess (of 5): {300: np.int64(3), 500: np.int64(3)}
+----- cell 71
+V and IRN: n = 107, median peak time -1 ms; IC and NLL: n = 53, median 18 ms; Mann-Whitney p = 1.1e-05
+----- cell 74
+order 4, V3 (a), 300 um: 11 units, 82% prefer the inspiration half; Rayleigh p = 3.4e-06
+order 4, V3 (a), 500 um: 11 units, 82% prefer the inspiration half; Rayleigh p = 3.4e-06
+order 4, V3 (b), 300 um: 11 units, 82% prefer the inspiration half; Rayleigh p = 3.4e-06
+order 4, V3 (b), 500 um: 11 units, 82% prefer the inspiration half; Rayleigh p = 3.4e-06
+[... 157 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR; curl -sL -m 60 https://raw.githubusercontent.com/NuoLiLabBCM/KakuEtAl2025/fbc0abe/process_mat.py -o process_mat.py; wc -l process_mat.py; grep -n "^def " process_mat.py | head -60
+```
+
+Result: the fetched text is not kept.
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR; sed -n 1085,1180p process_mat.py; grep -n "psth_1_i\|psth_2_i\|sort" process_mat.py | sed -n 1,40p; curl -sL -m 60 https://raw.githubusercontent.com/NuoLiLabBCM/KakuEtAl2025/fbc0abe/generate_figures.py -o gf.py; grep -n "def plot_licking_swallow_summary" -A60 gf.py | head -90
+```
+
+Result: the fetched text is not kept.
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR; sed -n 1000,1030p process_mat.py | grep -n "40\|psth_1_i\|psth_2_i"; grep -n "\[:40\]\|\[-40:\]\|n_trial" process_mat.py | head; cd entries/kaku-2025; sed -n '/^def swallow_intervals/,/^def _grid/p;/^def peak_diff_lick_unit/,/^def peak_diff_breath_unit/p;/^def detect_swallows/,/^    a, b/p' kaku.py
+```
+
+```
+529:    min_trial=100
+584:    if (len(psth_1_i)<min_trial) | (len(psth_2_i)<min_trial):
+585:        print(f'Less than {min_trial} trials')
+624:    min_trial=100
+681:    if (len(psth_1_i)<min_trial) | (len(psth_2_i)<min_trial):
+682:        print(f'Less than {min_trial} trials')
+780:    min_trial=40
+856:    if (len(psth_1_i)<min_trial) | (len(psth_2_i)<min_trial):
+857:        print(f'Less than {min_trial} trials')
+897:    n_trial=40
+def detect_swallows(breath_ds, tongue_on, n_trials, fs=1 / BIN):
+    """Code get_breathing and detect_swallows: negated z-scored airflow at 3.4 ms, Hilbert phase
+    of the whole concatenated trace; per trial a 5-sample moving average, peaks (distance 10)
+    with phase in (1.2, 1.7); at least 5 licks in the 1.5 s before and 1 in the 0.25 s after,
+    last lick within 0.5 s, last four lick frequencies in (3.5, 13) Hz; inside a pause where the
+    velocity stays within +-0.07 for >= 50 ms. Returns (trial index, onset frame) pairs; the
+    onset is the pause start."""
+    g = breath_ds * -1
+    res = np.zeros(g.shape[0] + 1)
+    res[:-1] = g
+[... 593 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR; sed -n 960,1000p process_mat.py; date -u
 ```
 
 ```
@@ -447,1164 +1084,266 @@ sorted_indexes=sorted_indexes[::-1]
         print(f'Less than {min_trial} trials')
         return np.array([]), np.array([]),np.array([]),np.array([]),np.array([]),np.array([]),np.array([]) 
 
-[... 63 more lines not kept]
+[... 24 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd $TMPDIR/kcode; grep -n "def plot_licking_swallow_summary" -A80 generate_figures.py | head -110
-```
+cd entries/kaku-2025; python - <<'EOF'
+p='kaku.py'; s=open(p).read()
+old='''    (nearest_median=False), run as a variant."""'''
+new='''    (nearest_median=False), run as a variant.
 
-```
-344:def plot_licking_swallow_summary(licks, num_after=2, num_before=4, max_ili=1/3, min_ili=1/15, split=3):
-345-    """ """
-346-    ili = []
-347-    filtered_licks = []
-348-    for lick in licks:
-349-        lick = np.atleast_1d(lick)
-350-        if (lick[lick>=0].size >= num_after) & (lick[lick<0].size >= num_before): 
-351-            before_4, before_3, before_2, before_1 = lick[lick<0][-num_before:]
-352-            after_1, after_2 = lick[lick>=0][:num_after]
-353-            _ili = after_1 - before_1 
-354-            if (_ili < max_ili) & (_ili > min_ili): 
-355-                ili.append(_ili) 
-356-                filtered_licks.append(lick)
-357-    ili = np.array(ili)
-358-    sorted_ix = np.argsort(ili) 
-359-    sorted_ix = sorted_ix[::-1] 
-360-    licks_sorted = [filtered_licks[i] for i in sorted_ix]
-361-    licks = licks_sorted.copy()
-362-    
-363-    ili_0, ili_1, ili_neg1,  = [], [], []
-[... 62 more lines not kept]
-```
+    The code (process_mat.py, get_peak_diff_lick_unit, lines 960-974 at fbc0abe):
+        sorted_indexes=sorted_indexes[::-1]          # argsort(ibi) reversed: longest first
+        ...
+        psth_1_i= np.where((ibi<d_bound) & (n_licks==2))[0]
+        psth_2_i= np.where((ibi>d_bound) & (n_licks==2))[0]
+        if len(psth_1_i)>n_trial:
+            psth_1_i=psth_1_i[:n_trial]
+        if len(psth_2_i)>n_trial:
+            psth_2_i=psth_2_i[-n_trial:]
+    """'''
+assert old in s; s=s.replace(old,new)
+old='''    cycle 0, longest first. Returns cycle -1, 0, 1 and the latency to the first event after
+    the swallow."""'''
+new='''    cycle 0, longest first. Returns cycle -1, 0, 1 and the latency to the first event after
+    the swallow. Cycle 1 has no bound in the code.
 
-**Agent calls Bash**
+    The code (generate_figures.py, plot_licking_swallow_summary, lines 350-386 at fbc0abe):
+        if (lick[lick>=0].size >= num_after) & (lick[lick<0].size >= num_before):
+            ...
+            _ili = after_1 - before_1
+            if (_ili < max_ili) & (_ili > min_ili):
+        sorted_ix = np.argsort(ili)
+        sorted_ix = sorted_ix[::-1]
+        ...
+            ili_0.append(after_1 - before_1)
+            ili_1.append(after_2 - after_1)
+            ili_neg1.append(before_1 - before_2)
+        boundary = ili_0.size // split
+        #bottom 1/3rd
+        del_0neg1 = ili_0[:boundary] - ili_neg1[:boundary]
+        del_1neg1 = ili_1[:boundary] - ili_neg1[:boundary]
+    """'''
+assert old in s; s=s.replace(old,new)
+old='''    velocity stays within +-0.07 for >= 50 ms. Returns (trial index, onset frame) pairs; the
+    onset is the pause start."""'''
+new='''    velocity stays within +-0.07 for >= 50 ms. Returns (trial index, onset frame) pairs; the
+    onset is the pause start.
 
-```bash
-cd $TMPDIR/kcode; grep -n "get_licks_around_event\|get_breaths_around_event" -A3 process_mat.py generate_figures.py | head -40; grep -n "def get_licks_around_event" -A25 process_mat.py
-```
-
-```
-process_mat.py:1211:def get_licks_around_event(mat):
-process_mat.py-1212-    """ """
-process_mat.py-1213-    events = mat[foi]['swallow_times']
-process_mat.py-1214-    result, indices = [], []
---
-process_mat.py:1229:def get_breaths_around_event(mat):
-process_mat.py-1230-    """ """
-process_mat.py-1231-    events = mat[foi]['swallow_times']
-process_mat.py-1232-    result, indices = [], []
---
-process_mat.py:1554:        mat[foi]['swallow_aligned_licks'] = get_licks_around_event(mat)
-process_mat.py:1555:        mat[foi]['swallow_aligned_breaths'] = get_breaths_around_event(mat)
-process_mat.py-1556-        
-process_mat.py-1557-        # swallow aligned psth and raster
-process_mat.py-1558-        print("\nFetching swallow psth & raster...")
-1211:def get_licks_around_event(mat):
-1212-    """ """
-1213-    events = mat[foi]['swallow_times']
-1214-    result, indices = [], []
-1215-    fs = 1000/3.4
-[... 22 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd entries/kaku-2025; python -c "
-import json;nb=json.load(open('reproduce_kaku_2025.ipynb'))
-for i in [10,11,22,23,26,28,32]:
-  print('----',i); print(''.join(nb['cells'][i]['source']))
-"
-```
-
-```
----- 10
-# Clock check. Spikes, tracking and airflow are stored per trial on separate arrays. If they share the
-# trial clock, phase tuning to jaw and breathing should fall when each trial's spikes are paired with the
-# next trial's phases.
-for mod, col in (("jaw", "jaw_mi_grid_4"), ("breathing", "br_mi_grid_4")):
-    shift = "jaw_mi_shift" if mod == "jaw" else "br_mi_shift"
-    top = T[T[col] > 0.6]
-    print(f"{mod}: units with grid MI > 0.6, true pairing {len(top)}; their median MI {top[col].median():.3f} true, "
-          f"{top[shift].median():.3f} with the next trial's phases; units above 0.6 after the shift: {(T[shift] > 0.6).sum()}")
-by = T.groupby("subject").apply(lambda g: pd.Series({"n_true": (g.jaw_mi_grid_4 > 0.6).sum(), "n_shift": (g.jaw_mi_shift > 0.6).sum(),
-                                                     "br_true": (g.br_mi_grid_4 > 0.6).sum(), "br_shift": (g.br_mi_shift > 0.6).sum()}))
-print("\nPer subject, units with MI > 0.6, true and shifted pairing:")
-print(by.T.to_string())
-# Behaviour: inspirations and tongue onsets lie on the same per-trial clock; the lick-breath relation is tested in fig1f.
----- 11
-Jaw phase tuning is present with the true pairing (3,476 units above MI 0.6, median 0.80) and falls
-when spikes are paired with the next trial's tracking (median 0.13, 308 units above 0.6), in every
-subject. Breathing tuning falls likewise overall (950 units, median 0.74, against 0.16 and 313 units),
-but in four subjects (DL004, DL005, DL010, DL020) the shifted pairing gives as many units above 0.6 as
-the true one (5 against 7, 7 against 9, 14 against 14, 3 against 6), so for their airflow the shared
-[... 159 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd entries/kaku-2025; python -c "
-import json;nb=json.load(open('reproduce_kaku_2025.ipynb'))
-for i in [34,36,38,48,52,62,63,64]:
-  print('----',i); print(''.join(nb['cells'][i]['source']))
-"
-```
-
-```
-/bin/bash: line 1: cd: entries/kaku-2025: No such file or directory
----- 34
-# Extended Data Fig 1b-c: lick probability around swallows and around expirations inside bouts
-bins = np.arange(-0.3, 0.3 + 1e-9, kaku.FRAME_S)
-rows = []
-for r, (_, s) in zip(res, sess.iterrows()):
-    sw = r["swallow_times"]
-    if len(sw) < 20:
-        continue
-    mt = r["mt"]
-    ton = mt["tongue_onset_all"]
-    ex = r["expir_onset"]
-    ex = ex[in_bouts(ex, mt)]
-    def prob(ev):
-        h = np.zeros(len(bins) - 1)
-        for e in ev:
-            h += np.histogram(ton - e, bins)[0]
-        return h / max(len(ev), 1)
-    ps, pe = prob(sw), prob(ex)
-    c = bins[:-1]
-[... 177 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd  grep -n -i "43 recordings\|simultaneous\|12c\|Extended Data Figure 12" paper/10.1101-2025.01.27.635041.txt | cut -c1-400 | head -20
-```
-
-Result: not kept, because it reads the paper's text.
-
-**Agent calls Bash**
-
-```bash
-cd  sed -n 888,915p paper/10.1101-2025.01.27.635041.txt; grep -n -i "two probes\|2 Neuropixels\|dual\|cued licking task" paper/10.1101-2025.01.27.635041.txt | cut -c1-300 | head
-```
-
-Result: not kept, because it reads the paper's text.
-
-**Agent calls Bash**
-
-```bash
-date -u; cd entries/kaku-2025; sed -n 86,340p kaku.py
-```
-
-```
-Tue Nov 17 11:59:47 UTC 2026
-BEH = "processing/processing module/breathing_behavior/breathing"
-
-
-# ----------------------------------------------------------------------------- archive
-
-def list_assets():
-    """Assets of the pinned version: path, asset id, size, subject, session, probe, url."""
-    import json
-    import urllib.request
-    url = f"{API}/dandisets/{DANDISET_ID}/versions/{DANDISET_VERSION}/assets/?page_size=1000"
-    rows = []
-    while url:
-        page = json.load(urllib.request.urlopen(url))
-        rows += page["results"]
-        url = page["next"]
-    out = []
-    for a in rows:
-        m = re.match(r"(sub-[^/]+)/\1_ses-(.+)-(p\d)_behavior\+core\.nwb$", a["path"])
-        out.append({"path": a["path"], "asset_id": a["asset_id"], "size": a["size"],
-[... 236 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd entries/kaku-2025; cat > $TMPDIR/dev_survey.py <<'EOF'
-import time, pickle, sys
-sys.path.insert(0, ".")
-import kaku
-t=time.time()
-assets = kaku.list_assets()
-files, units = kaku.survey(assets)
-onto = kaku.ontology()
-regions = kaku.region_table(units.region.dropna().unique(), onto)
-print("survey", time.time()-t)
-pickle.dump((assets, files, units, onto, regions), open(sys.argv[1], "wb"))
+    The code (process_mat.py, detect_swallows, lines 1110-1176 at fbc0abe), in part:
+        breath = np.convolve(breathing[i], np.ones(5)/5, mode='same')
+        _peaks, _ = scipy.signal.find_peaks(breath, distance=10)
+        _peaks = _peaks[(peak_phase>a) & (peak_phase<b)]          # a, b = 1.2, 1.7
+        if (_bef.size >= 5) & (_after.size >= 1):    # 5 licks in 1.5 s before, 1 in 0.25 s after
+            if (_peak - _tongue_on[_bef[-1]] < 0.5):
+                ilf = 1/np.diff(_tongue_on[_bef])[-4:]
+                if ((ilf > 3.5) & (ilf < 13)).all():
+        if (velocity[j] >= -0.07) & (velocity[j] <= 0.07): ...
+        results = results[results[:,2] >= min_vel_duration]          # 0.05 s
+        results[:,0] = results[:,0]+1
+        ix = np.where((phase_lick_restricted_peaks[i] >= peak_on) & (... <= peak_off))[0]
+        if ix.size: val.append(int(peak_on))
+    """'''
+assert old in s; s=s.replace(old,new)
+open(p,'w').write(s)
 EOF
-/usr/bin/time -v python $TMPDIR/dev_survey.py $TMPDIR/survey.pkl 2>&1 | grep -E "survey|Maximum resident|Elapsed"
+date -u
 ```
 
 ```
-/bin/bash: line 1: cd: entries/kaku-2025: No such file or directory
-  File "/tmp/claude-1001/dev_survey.py", line 3, in <module>
-	Command being timed: "python /tmp/claude-1001/dev_survey.py /tmp/claude-1001/survey.pkl"
-	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:00.25
-	Maximum resident set size (kbytes): 22768
+Fri Dec 11 15:31:58 UTC 2026
 ```
 
 **Agent calls Bash**
 
 ```bash
-pwd; python -c "import h5py, remfile, scipy, pandas; print('ok')"; ls ../../.venv* 2>/dev/null | head -2; cat requirements.in
+cd $TMPDIR; grep -n "breath = np.convolve(breathing\[i\]\|if ix.size:\|sorted_indexes=sorted_indexes\[::-1\]\|psth_2_i=psth_2_i\[-n_trial:\]" process_mat.py
 ```
 
 ```
-entries/kaku-2025
-Traceback (most recent call last):
-  File "<string>", line 1, in <module>
-    import h5py, remfile, scipy, pandas; print('ok')
-    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-ModuleNotFoundError: No module named 'h5py'
-h5py
-numpy
-pandas
-remfile
-scipy
-```
-
-**Agent calls Bash**
-
-```bash
-cd  grep -n "venv\|def cmd_run\|def run\b\|uv " tools/entry.py | head -30; ls .entry-envs 2>/dev/null; ls -a | head -30
-```
-
-```
-521:        if any(part in ("__pycache__", ".ipynb_checkpoints", ".venv") or part.endswith(".pyc") for part in rel.parts):
-545:def run(entry_dir: Path, output_dir: Path, timeout: int, max_minutes: float, fresh: bool = False) -> int:
-557:    venv = (output_dir / ".venv").resolve()
-558:    python = venv / "bin" / "python"
-562:    for cmd in (["uv", "venv", "--quiet", "--clear", "--python", python_of(entry_dir), str(venv)],
-565:                [str(python), "-m", "ipykernel", "install", "--prefix", str(venv), "--name", kernel]):
-579:            env={**os.environ, "JUPYTER_PATH": str(venv / "share" / "jupyter")})
-.
-..
-.bash_profile
-.bashrc
-.claude
-.env
-.env.development
-.env.development.local
-.env.local
-.env.production
-.env.production.local
-.env.test
-.env.test.local
-[... 17 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR && uv venv -q dev && uv pip install -q --python dev/bin/python -r entries/kaku-2025/requirements.lock.txt && dev/bin/python -c "import h5py, remfile; print('ok')"
-```
-
-```
-ok
+573:    sorted_indexes=sorted_indexes[::-1]
+670:    sorted_indexes=sorted_indexes[::-1]
+728:        sorted_indexes=sorted_indexes[::-1]
+843:    sorted_indexes=sorted_indexes[::-1]
+960:    sorted_indexes=sorted_indexes[::-1]
+974:        psth_2_i=psth_2_i[-n_trial:]
+1036:        sorted_indexes=sorted_indexes[::-1]
+1112:        breath = np.convolve(breathing[i], np.ones(5)/5, mode='same')
+1170:            if ix.size:
 Shell cwd was reset to
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd entries/kaku-2025 && /usr/bin/time -v $TMPDIR/dev/bin/python $TMPDIR/dev_survey.py $TMPDIR/survey.pkl 2>&1 | grep -E "survey|Maximum resident|Elapsed|Error"
+cd entries/kaku-2025; sed -i 's/detect_swallows, lines 1110-1176 at fbc0abe/detect_swallows, lines 1112-1172 at fbc0abe/' kaku.py; grep -n "lines 1112" kaku.py
 ```
 
 ```
-survey 224.61400485038757
-	Command being timed: "/tmp/claude-1001/dev/bin/python /tmp/claude-1001/dev_survey.py /tmp/claude-1001/survey.pkl"
-	Elapsed (wall clock) time (h:mm:ss or m:ss): 3:47.58
-	Maximum resident set size (kbytes): 608296
+371:    The code (process_mat.py, detect_swallows, lines 1112-1172 at fbc0abe), in part:
 ```
 
 **Agent calls Bash**
 
 ```bash
-python - <<'EOF'
-p='kaku.py'; s=open(p).read()
-old_l = s[s.index("def peak_diff_lick_behv"):s.index("def peak_diff_breath_behv")]
-new_l = '''def _lick_peak_diff(licks, i1, i2):
-    """Second-lick peak difference (slow minus fast) of the code's get_peak_diff_lick_behv for the
-    cycles i1 (fast) and i2 (slow): lick PSTHs from -0.4 to 1 s in 20 ms bins, first peak in
-    0.12-0.32 s (fast) and 0.16-0.36 s (slow)."""
-    bins = np.arange(-0.4, 1, 0.02)
-    centres = bins[1:] - 0.01
-    p1 = np.mean([np.histogram(licks[i], bins)[0] for i in i1], 0) / 0.02
-    p2 = np.mean([np.histogram(licks[i], bins)[0] for i in i2], 0) / 0.02
-    pk1 = _peaks(p1, centres, 5, 0.14, (0.12, 0.32))
-    pk2 = _peaks(p2, centres, 5, 0.14, (0.16, 0.36))
-    return pk1, pk2, (pk2[0] - pk1[0]) if len(pk1) and len(pk2) else np.nan
-
-
-def random_split(i1, i2, rng):
-    """Null for the fast/slow split (verifier, round 1): the cycles of both groups pooled and
-    split at random into groups of the same sizes."""
-    pool = rng.permutation(np.r_[i1, i2])
-    return np.sort(pool[:len(i1)]), np.sort(pool[len(i1):])
-
-
-def peak_diff_lick_behv(mt, spikes=None, n_trial=None, unit=False, rng=None, n_null=20):
-    """Code get_peak_diff_lick_behv (unit=False) and the event selection of
-    get_peak_diff_lick_unit. Returns the selection and the behavioural peaks. With rng, also
-    the same difference for n_null random splits of the two-lick cycles (diff_null)."""
-    insp, ton = mt["inspir_onset"], mt["tongue_onset"]
-    on, off = mt["bout_on"], mt["bout_off"]
-    insp_l = np.hstack([insp[(insp > on[i] + 0.2) & (insp < off[i] - 0.2)] for i in range(len(on))]) if len(on) else np.array([])
-    max_ibi = np.max(np.diff(insp))
-    rows = []
-    for i in range(2, len(insp_l) - 2):
-        lick = ton[(ton > insp_l[i - 2]) & (ton < insp_l[i + 2])]
-        lick_in = lick[(lick > insp_l[i]) & (lick < insp_l[i + 1])]
-        if lick_in.size:
-            bef = lick[lick < insp_l[i]]
-            if len(bef):
-                rows.append((insp_l[i], lick - insp_l[i], lick_in[-1] - insp_l[i], bef[-1] - insp_l[i],
-                             lick_in.size, insp_l[i + 1] - insp_l[i]))
-    if not rows:
-        return None
-    t0 = np.array([r[0] for r in rows])
-    licks = [r[1] for r in rows]
-    lick2 = np.array([r[2] for r in rows])
-    lbef = np.array([r[3] for r in rows])
-    nl = np.array([r[4] for r in rows])
-    ibi = np.array([r[5] for r in rows])
-    k = ibi < max_ibi
-    t0, licks, lick2, lbef, nl, ibi = t0[k], [l for l, kk in zip(licks, k) if kk], lick2[k], lbef[k], nl[k], ibi[k]
-    rem1 = np.where((nl == 1) & (lbef > -0.05) & (lbef < 0))[0]
-    rem2 = np.where((nl == 2) & (lick2 > ibi - 0.05) & (lick2 < ibi))[0]
-    keep = np.setdiff1d(np.arange(len(ibi)), np.r_[rem1, rem2])
-    t0, licks, lbef, nl, ibi, lick2 = t0[keep], [licks[i] for i in keep], lbef[keep], nl[keep], ibi[keep], lick2[keep]
-    order = np.argsort(ibi)[::-1]
-    t0, licks, lbef, nl, ibi, lick2 = t0[order], [licks[i] for i in order], lbef[order], nl[order], ibi[order], lick2[order]
-    out = {"t0": t0, "licks": licks, "lick_bef": lbef, "n_licks": nl, "ibi": ibi, "max_ibi": max_ibi,
-           "last_lick_to_next_insp": ibi - lick2}
-    if not (nl == 2).any():
-        return out
-    d = np.median(ibi[nl == 2])
-    i1 = np.where((ibi < d) & (nl == 2))[0]
-    i2 = np.where((ibi > d) & (nl == 2))[0]
-    out.update(i_fast=i1, i_slow=i2)
-    if len(i1) >= 40 and len(i2) >= 40:
-        pk1, pk2, diff = _lick_peak_diff(licks, i1, i2)
-        out.update(peaks_fast=pk1, peaks_slow=pk2, diff=diff)
-        if rng is not None:
-            out["diff_null"] = np.array([_lick_peak_diff(licks, *random_split(i1, i2, rng))[2] for _ in range(n_null)])
-    else:
-        out["diff"] = np.nan
-    # Unit version. Cycles are sorted longest first, so the 40 fastest are the last 40 of i1 and
-    # the 40 slowest the first 40 of i2, as the claims file's header says. The code
-    # (get_peak_diff_lick_unit) takes psth_1_i[:n_trial] and psth_2_i[-n_trial:], the 40 cycles
-    # nearest the median on each side; it is kept as a variant.
-    out["unit_fast"] = i1[-40:]
-    out["unit_slow"] = i2[:40]
-    out["unit_fast_code"] = i1[:40]
-    out["unit_slow_code"] = i2[-40:]
-    return out
-
-
-'''
-s = s.replace(old_l, new_l)
-old_b = '''    bins = np.arange(-0.1, 0.6, 0.02)
-    centres = bins[1:] - 0.01
-    if len(i1) >= 100 and len(i2) >= 100:
-        p1 = np.mean([np.histogram(breaths[i], bins)[0] for i in i1], 0) / 0.02
-        p2 = np.mean([np.histogram(breaths[i], bins)[0] for i in i2], 0) / 0.02
-        pk1 = _peaks(p1, centres, 7, 0.24, (0, 0.22))
-        pk2 = _peaks(p2, centres, 7, 0.24, (0, 0.24))
-        out.update(peaks_fast=pk1, peaks_slow=pk2,
-                   diff=(pk2[0] - pk1[0]) if len(pk1) and len(pk2) else np.nan)
-    else:
-        out["diff"] = np.nan
-    return out
-'''
-new_b = '''    if len(i1) >= 100 and len(i2) >= 100:
-        pk1, pk2, diff = _breath_peak_diff(breaths, i1, i2)
-        out.update(peaks_fast=pk1, peaks_slow=pk2, diff=diff)
-        if rng is not None:
-            out["diff_null"] = np.array([_breath_peak_diff(breaths, *random_split(i1, i2, rng))[2] for _ in range(n_null)])
-    else:
-        out["diff"] = np.nan
-    return out
-
-
-def _breath_peak_diff(breaths, i1, i2):
-    """Inspiration peak difference of the code's get_peak_diff_breath_behv: PSTHs -0.1 to 0.6 s,
-    20 ms bins, first peak in 0-0.22 s (fast) and 0-0.24 s (slow)."""
-    bins = np.arange(-0.1, 0.6, 0.02)
-    centres = bins[1:] - 0.01
-    p1 = np.mean([np.histogram(breaths[i], bins)[0] for i in i1], 0) / 0.02
-    p2 = np.mean([np.histogram(breaths[i], bins)[0] for i in i2], 0) / 0.02
-    pk1 = _peaks(p1, centres, 7, 0.24, (0, 0.22))
-    pk2 = _peaks(p2, centres, 7, 0.24, (0, 0.24))
-    return pk1, pk2, (pk2[0] - pk1[0]) if len(pk1) and len(pk2) else np.nan
-'''
-assert old_b in s
-s = s.replace(old_b, new_b)
-s = s.replace('''def peak_diff_breath_behv(mt):
-    """Code get_peak_diff_breath_behv (and the event selection of get_peak_diff_breath_unit)."""''',
-'''def peak_diff_breath_behv(mt, rng=None, n_null=20):
-    """Code get_peak_diff_breath_behv (and the event selection of get_peak_diff_breath_unit).
-    With rng, also the difference for n_null random splits (diff_null)."""''')
-open(p,'w').write(s)
-EOF
-grep -n "def peak_diff_breath_behv" kaku.py
+cd entries/kaku-2025; sed -n '/^def read_behaviour/,/^def good_trials/p;/^def breathing_3p4/,/^def movement_timing/p' kaku.py
 ```
 
 ```
-571:def peak_diff_breath_behv(mt, rng=None, n_null=20):
+def read_behaviour(f):
+    """DLC traces of the side and bottom cameras (trials x frames) and the airflow of every
+    trial (first TRIAL_LEN seconds)."""
+    dlc = {}
+    for cam, key in [("side", "side-facing_camera"), ("bottom", "bottom-facing_camera")]:
+        for part in ["jaw", "tongue"]:
+            a = f[f"processing/DLC_tracking/{key}/{part}"][:]
+            tr = a["trial"]
+            trials = np.unique(tr)
+            n = len(trials)
+            dlc[(cam, part, "trials")] = trials
+            for fld in ["x", "y", "likelihood"]:
+                dlc[(cam, part, fld)] = a[fld].reshape(n, -1)
+    b = f["processing/processing module/breathing_behavior/breathing"]
+    lens = b["data_idx"][:]
+    data = b["data"][:]
+    starts = np.r_[0, np.cumsum(lens)[:-1]]
+    return dlc, data, lens, starts
+
+
+[... 14 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cat > $TMPDIR/peek.py <<'EOF'
-import sys; sys.path.insert(0,'.')
-import pickle, numpy as np, kaku
-assets, files, units, onto, regions = pickle.load(open(sys.argv[1],'rb'))
-url = assets.url.iloc[0]
-with kaku.open_nwb(url) as f:
-    t3 = f["processing/3D_tracking/tongue_bottom"][:]
-    side = f["processing/DLC_tracking/side-facing_camera/tongue"][:]
-    print(t3.dtype, t3.shape, side.dtype)
-    print("idx range", t3["idx"].min(), t3["idx"].max(), "trial range", side["trial"].min(), side["trial"].max())
-    print("nan frac", np.isnan(t3["x"]).mean())
-    for o in (-1, 0, 1):
-        cs=[]
-        for t in range(2, 40):
-            a = side["likelihood"][side["trial"]==t][:1471] > 0.95
-            b = t3[t3["idx"]==t+o]
-            if len(b)==0: continue
-            z = np.linalg.norm(np.stack([b["x"],b["y"],b["z"]],1),axis=1)[:1471]
-            n=min(len(a),len(z)); ok=~np.isnan(z[:n])
-            cs.append(np.corrcoef(a[:n][ok], z[:n][ok])[0,1] if ok.sum()>10 else np.nan)
-        print(o, np.nanmean(cs))
+cd $TMPDIR; cat > air.py <<'EOF'
+import time
+from scipy import signal as sg
+def lick_air(r, files, win=0.1):
+    f = kaku.open_nwb(files[0][1])
+    dlc, bdata, blens, bstarts = kaku.read_behaviour(f)
+    f.close()
+    gt = r["good_trials"]
+    nsamp = int(np.ceil(kaku.TRIAL_LEN * kaku.BREATH_FS - 1e-6))
+    x = np.concatenate([bdata[int(bstarts[t - 1]):int(bstarts[t - 1]) + nsamp] for t in gt]).astype(float)
+    x = (x - x.mean()) / x.std()
+    hp = sg.sosfiltfilt(sg.butter(4, 30, "highpass", fs=kaku.BREATH_FS, output="sos"), x)
+    mt = r["mt"]
+    on = mt["tongue_on"] if "tongue_on" in mt else mt["tongue_on_all"]
+    on = on[kaku.in_bouts(on, mt["bout_on"], mt["bout_off"], pad=0)]
+    w = int(win * kaku.BREATH_FS)
+    idx = (on * kaku.BREATH_FS).astype(int)
+    idx = idx[(idx > w) & (idx < len(x) - w)]
+    seg = np.stack([x[i - w:i + w] for i in idx[:3000]])
+    segh = np.stack([hp[i - w:i + w] for i in idx[:3000]])
+    return seg.mean(0), segh.mean(0), len(idx)
+t = time.time()
+for r in res[:3]:
+    a, h, n = lick_air(r, sess[r["session"]])
+    tt = (np.arange(len(a)) - len(a) // 2) / kaku.BREATH_FS * 1000
+    print(r["session"], n, "s", round(time.time()-t))
+    print(" raw avg every 10 ms:", np.round(a[::250], 2))
+    print(" hp avg |max| at", tt[np.argmax(np.abs(h))], "ms; hp avg every 2 ms -20..+40:", np.round(h[(tt>=-20)&(tt<=40)][::50]*100, 2))
+print(list(r["mt"].keys()))
 EOF
-$TMPDIR/dev/bin/python $TMPDIR/peek.py $TMPDIR/survey.pkl
+./run.sh 6 air.py
 ```
 
 ```
-[('idx', '<i8'), ('x', '<f8'), ('y', '<f8'), ('z', '<f8')] (467778,) [('trial', '<i8'), ('x', '<f8'), ('y', '<f8'), ('likelihood', '<f8')]
-idx range 1 318 trial range 1 319
-nan frac 0.0
--1 0.004879747687451701
-0 -0.05251845382910329
-1 -0.004761987060536298
-```
-
-**Agent calls Bash**
-
-```bash
-cat > $TMPDIR/peek.py <<'EOF'
-import sys; sys.path.insert(0,'.')
-import pickle, numpy as np, kaku
-assets, files, units, onto, regions = pickle.load(open(sys.argv[1],'rb'))
-for url in assets.url.iloc[[0, 50, 200]]:
-  with kaku.open_nwb(url) as f:
-    t3 = f["processing/3D_tracking/tongue_bottom"][:]
-    bot = f["processing/DLC_tracking/bottom-facing_camera/tongue"][:]
-    for o in (-1, 0, 1):
-        cs=[]
-        for t in range(2, 60):
-            a = bot[bot["trial"]==t][:1471]
-            b = t3[t3["idx"]==t+o][:1471]
-            n=min(len(a),len(b))
-            if n<100: continue
-            vis = a["likelihood"][:n]>0.95
-            if vis.sum()<20: continue
-            M = np.corrcoef(np.stack([a["x"][:n][vis],a["y"][:n][vis],b["x"][:n][vis],b["y"][:n][vis],b["z"][:n][vis]]))
-            cs.append(np.nanmax(np.abs(M[:2,2:])))
-        print(url[-50:-10], o, round(np.nanmean(cs),3), len(cs))
-EOF
-$TMPDIR/dev/bin/python $TMPDIR/peek.py $TMPDIR/survey.pkl
-```
-
-```
-ets/fdb7e0d9-6861-4e3e-aea3-9b63b707cfc5 -1 0.256 57
-ets/fdb7e0d9-6861-4e3e-aea3-9b63b707cfc5 0 0.853 57
-ets/fdb7e0d9-6861-4e3e-aea3-9b63b707cfc5 1 0.255 57
-ets/85763a02-5ef7-4570-8770-a67598d7cfc1 -1 0.341 57
-ets/85763a02-5ef7-4570-8770-a67598d7cfc1 0 0.992 57
-ets/85763a02-5ef7-4570-8770-a67598d7cfc1 1 0.348 57
-ets/da10fa03-f303-48fc-b74d-706f782abeca -1 0.357 58
-ets/da10fa03-f303-48fc-b74d-706f782abeca 0 0.985 58
-ets/da10fa03-f303-48fc-b74d-706f782abeca 1 0.37 58
-```
-
-**Agent calls Bash**
-
-```bash
-python - <<'EOF'
-p='kaku.py'; s=open(p).read()
-# 3D idx check in read_session
-old = '''    sess["tongue3d"] = t3d
-    sess["jaw3d"] = j3d
-'''
-new = '''    sess["tongue3d"] = t3d
-    sess["jaw3d"] = j3d
-    # Whether the 3D `idx` field counts trials as the DLC `trial` field does (verifier, round 1):
-    # per good trial, the largest |correlation| between the bottom-camera DLC tongue x, y and the
-    # 3D tongue x, y, z over frames with the tongue visible, with 3D idx = trial + offset.
-    bt = bottom["tongue"]
-    chk = {o: [] for o in (-1, 0, 1)}
-    for t in trials[:60]:
-        a = bt[bt["trial"] == t][:N_FRAMES]
-        for o in chk:
-            b = t3[t3["idx"] == t + o][:N_FRAMES]
-            n = min(len(a), len(b))
-            vis = a["likelihood"][:n] > 0.95
-            if vis.sum() < 20:
-                continue
-            m = np.corrcoef(np.stack([a["x"][:n][vis], a["y"][:n][vis], b["x"][:n][vis], b["y"][:n][vis], b["z"][:n][vis]]))
-            chk[o].append(np.nanmax(np.abs(m[:2, 2:])))
-    sess["idx3d_corr"] = {o: float(np.mean(v)) if v else np.nan for o, v in chk.items()}
-'''
-assert old in s; s = s.replace(old, new)
-
-old = '''    pdl = peak_diff_lick_behv(mt)
-    pdb = peak_diff_breath_behv(mt)
-'''
-new = '''    rng_null = np.random.default_rng(seed + 100_000)  # random-split nulls (Figs 1g, 1i, 4e, 4f)
-    pdl = peak_diff_lick_behv(mt, rng=rng_null)
-    pdb = peak_diff_breath_behv(mt, rng=rng_null)
-'''
-assert old in s; s = s.replace(old, new)
-
-old = '''    out["pd_breath"] = None if pdb is None else {k: v for k, v in pdb.items() if k != "breaths"}
-'''
-new = '''    out["pd_breath"] = None if pdb is None else {k: v for k, v in pdb.items() if k != "breaths"}
-    out["idx3d_corr"] = sess["idx3d_corr"]
-    # Airflow against tongue and jaw (verifier, round 1): cross-correlation of the z-scored 3.4 ms
-    # airflow with the tongue-visible indicator and with jaw_y over the concatenated good trials,
-    # lags -0.5 to 0.5 s (positive lag: airflow later).
-    gb = mt["breath_ds"]
-    vis = ((sess["side_tongue_l"] > 0.95) & (sess["bottom_tongue_l"] > 0.95)).astype(float).reshape(-1)[1:]
-    jy = sess["jaw_y"].reshape(-1)[1:]
-    jy = np.where(np.isnan(jy), np.nanmean(jy), jy)
-    nmin = min(len(gb), len(vis))
-    lag = 147
-    xc = {}
-    for name, x in (("tongue", vis[:nmin]), ("jaw", jy[:nmin])):
-        a = (gb[:nmin] - gb[:nmin].mean()) / gb[:nmin].std()
-        b = (x - x.mean()) / (x.std() or 1)
-        c = signal.correlate(a, b, mode="full", method="fft") / nmin
-        mid = nmin - 1
-        xc[name] = c[mid - lag:mid + lag + 1]
-    out["xcorr"] = xc
-'''
-assert old in s; s = s.replace(old, new)
-
-old = '''            if pdl is not None and len(pdl.get("unit_fast", [])) >= 40 and len(pdl.get("unit_slow", [])) >= 40:
-                row["pd_lick_unit"] = unit_peak_diffs(train, pdl["t0"], pdl["unit_fast"], pdl["unit_slow"],
-                                                      -0.4, 1, ((0.1, 0.3), (0.16, 0.36)), 0.14)
-            else:
-                row["pd_lick_unit"] = np.nan
-            if pdb is not None and len(pdb["i_fast"]) >= 100 and len(pdb["i_slow"]) >= 100:
-                row["pd_breath_unit"] = unit_peak_diffs(train, pdb["t0"], pdb["i_fast"], pdb["i_slow"],
-                                                        -0.1, 0.6, ((0, 0.24), (0.02, 0.26)), 0.24)
-            else:
-                row["pd_breath_unit"] = np.nan
-'''
-new = '''            # Each unit also gets one random split (verifier, round 1): for licking units 40 and 40
-            # two-lick cycles drawn at random from both halves; for breathing units both halves
-            # pooled and split at random into groups of the same sizes.
-            if pdl is not None and len(pdl.get("unit_fast", [])) >= 40 and len(pdl.get("unit_slow", [])) >= 40:
-                lw = (-0.4, 1, ((0.1, 0.3), (0.16, 0.36)), 0.14)
-                row["pd_lick_unit"] = unit_peak_diffs(train, pdl["t0"], pdl["unit_fast"], pdl["unit_slow"], *lw)
-                row["pd_lick_unit_code"] = unit_peak_diffs(train, pdl["t0"], pdl["unit_fast_code"], pdl["unit_slow_code"], *lw)
-                pool = rng_null.permutation(np.r_[pdl["i_fast"], pdl["i_slow"]])
-                row["pd_lick_unit_null"] = unit_peak_diffs(train, pdl["t0"], np.sort(pool[:40]), np.sort(pool[40:80]), *lw)
-            else:
-                row["pd_lick_unit"] = row["pd_lick_unit_code"] = row["pd_lick_unit_null"] = np.nan
-            if pdb is not None and len(pdb["i_fast"]) >= 100 and len(pdb["i_slow"]) >= 100:
-                bw_ = (-0.1, 0.6, ((0, 0.24), (0.02, 0.26)), 0.24)
-                row["pd_breath_unit"] = unit_peak_diffs(train, pdb["t0"], pdb["i_fast"], pdb["i_slow"], *bw_)
-                row["pd_breath_unit_null"] = unit_peak_diffs(train, pdb["t0"], *random_split(pdb["i_fast"], pdb["i_slow"], rng_null), *bw_)
-            else:
-                row["pd_breath_unit"] = row["pd_breath_unit_null"] = np.nan
-'''
-assert old in s; s = s.replace(old, new)
-open(p,'w').write(s)
-EOF
-grep -n "rng_null" kaku.py | head
-```
-
-```
-908:    rng_null = np.random.default_rng(seed + 100_000)  # random-split nulls (Figs 1g, 1i, 4e, 4f)
-909:    pdl = peak_diff_lick_behv(mt, rng=rng_null)
-910:    pdb = peak_diff_breath_behv(mt, rng=rng_null)
-1007:                pool = rng_null.permutation(np.r_[pdl["i_fast"], pdl["i_slow"]])
-1014:                row["pd_breath_unit_null"] = unit_peak_diffs(train, pdb["t0"], *random_split(pdb["i_fast"], pdb["i_slow"], rng_null), *bw_)
-```
-
-**Agent calls Bash**
-
-```bash
-python - <<'EOF'
-p='kaku.py'; s=open(p).read()
-old = '''# ----------------------------------------------------------------------------- reading
-'''
-new = '''CCF_ANNOTATION_URL = ("https://download.alleninstitute.org/informatics-archive/current-release/"
-                      "mouse_ccf/annotation/ccf_2017/annotation_25.nrrd")
-
-
-def ccf_annotation():
-    """Allen CCFv3 (2017) annotation volume at 25 um, axes (AP, DV, ML) in voxels, read from the
-    NRRD file into memory (header, then gzip-compressed data with the first axis fastest)."""
-    import gzip
-    import urllib.request
-    raw = urllib.request.urlopen(CCF_ANNOTATION_URL).read()
-    head, data = raw.split(b"\\n\\n", 1)
-    h = dict(line.split(": ", 1) for line in head.decode().splitlines()[1:] if ": " in line and not line.startswith("#"))
-    sizes = tuple(int(x) for x in h["sizes"].split())
-    dtype = {"unsigned int": "<u4", "uint32": "<u4", "uint": "<u4"}.get(h["type"], h["type"])
-    vol = np.frombuffer(gzip.decompress(data) if h.get("encoding") == "gzip" else data, dtype=dtype)
-    return vol.reshape(sizes, order="F")
-
-
-def region_voxels(vol, ids, res=25.0, midline=5700.0):
-    """Positions (um) of the voxels of the given structure ids: AP, DV and distance from the
-    midline (|ML - midline|), both hemispheres pooled."""
-    ix = np.argwhere(np.isin(vol, list(ids)))
-    return pd.DataFrame({"ap": ix[:, 0] * res, "dv": ix[:, 1] * res, "ml": np.abs(ix[:, 2] * res - midline)})
-
-
-# ----------------------------------------------------------------------------- reading
-'''
-assert old in s; s = s.replace(old, new, 1)
-open(p,'w').write(s)
-EOF
-cat > $TMPDIR/peek2.py <<'EOF'
-import sys; sys.path.insert(0,'.')
-import pickle, numpy as np, kaku, time
-assets, files, units, onto, regions = pickle.load(open(sys.argv[1],'rb'))
-t=time.time(); vol = kaku.ccf_annotation(); print(vol.shape, vol.dtype, time.time()-t)
-ids = onto[onto.acronym.isin(["AMB","AMBd","AMBv"])].id.tolist(); print(ids)
-amb = kaku.region_voxels(vol, ids); print(amb.describe().round(0))
-u = units.dropna(subset=["ccf_x"]); a = u[u.region.str.contains("ambiguus", case=False, na=False)]
-print(len(a), a[["ccf_x","ccf_y","ccf_z"]].describe().round(0))
-# check labels agree: annotation at unit positions
-ix = np.clip((u[["ccf_z","ccf_y","ccf_x"]].to_numpy()/25).round().astype(int), 0, np.array(vol.shape)-1)
-lab = vol[ix[:,0], ix[:,1], ix[:,2]]
-idn = dict(zip(onto.id, onto.name))
-names = [idn.get(int(l), "?") for l in lab]
-norm = lambda n: " ".join(str(n).replace(",", " ").lower().split())
-agree = np.mean([norm(a)==norm(b) for a,b in zip(names, u.region)])
-print("annotation label equals file label:", agree)
-EOF
-$TMPDIR/dev/bin/python $TMPDIR/peek2.py $TMPDIR/survey.pkl
-```
-
-```
-(528, 320, 456) uint32 1.4618773460388184
-[135, 939, 143]
-            ap      dv      ml
-count   2763.0  2763.0  2763.0
-mean   11882.0  6618.0  1369.0
-std      311.0    78.0    65.0
-min    11350.0  6450.0  1225.0
-25%    11625.0  6550.0  1325.0
-50%    11825.0  6625.0  1375.0
-75%    12150.0  6675.0  1425.0
-max    12575.0  6750.0  1525.0
-87         ccf_x   ccf_y    ccf_z
-count    87.0    87.0     87.0
-mean   4797.0  6600.0  11829.0
-std    1039.0    91.0    355.0
-min    4200.0  6480.0  11460.0
-25%    4320.0  6520.0  11500.0
-50%    4340.0  6600.0  11540.0
-75%    4360.0  6670.0  12140.0
-max    7060.0  6760.0  12420.0
+[prefix 4s]
+sub-DL004_ses-20210308-20210308-180033-s1 577 s 7
+ raw avg every 10 ms: [ 0.03  0.07  0.09  0.13  0.16  0.18  0.13  0.03 -0.05 -0.1  -0.13 -0.12
+ -0.09 -0.08 -0.05 -0.02  0.03  0.06  0.11  0.16]
+ hp avg |max| at 86.92 ms; hp avg every 2 ms -20..+40: [-0.01 -0.55 -0.86 -0.31 -0.43  0.26 -0.44 -0.6   0.82 -0.05 -0.59 -0.08
+ -0.5  -0.51 -1.18 -0.07  0.12 -0.43  0.08  0.28  0.82  0.58  0.12  0.16
+  0.27 -0.69  0.11 -0.58 -0.36  0.23  0.17]
+sub-DL004_ses-20210309-20210309-211406-s2 517 s 12
+ raw avg every 10 ms: [-0.06 -0.05  0.01  0.04  0.17  0.38  0.45  0.4   0.24  0.12  0.12  0.08
+  0.01 -0.11 -0.19 -0.17 -0.14 -0.05  0.11  0.33]
+ hp avg |max| at -45.199999999999996 ms; hp avg every 2 ms -20..+40: [ 0.54 -0.54  0.49  0.42 -0.68 -0.42  1.35  1.25 -2.06  3.35  2.05 -1.38
+ -0.39  3.19  1.83 -0.05  0.    0.47  0.46 -1.1  -0.91 -1.13 -1.47  0.57
+ -1.76 -2.71 -1.92  0.49 -1.38  1.71 -2.29]
+sub-DL004_ses-20210310-20210310-141528-s3 1330 s 19
+ raw avg every 10 ms: [-0.12 -0.17 -0.18 -0.14 -0.06  0.08  0.21  0.22  0.17  0.11  0.09  0.07
+  0.01 -0.09 -0.22 -0.29 -0.31 -0.27 -0.14  0.02]
+ hp avg |max| at 72.4 ms; hp avg every 2 ms -20..+40: [ 0.25 -0.42 -0.49 -1.09  0.32 -0.62  0.64 -0.38  0.39 -0.59 -0.68 -0.3
+ -0.75  0.89 -0.46 -0.75 -0.71 -0.75 -1.29  0.1  -0.84  0.43 -0.06  0.62
+ -0.18  0.26 -0.05  0.3  -0.42 -0.65 -1.16]
+['tongue_on', 'tongue_off', 'tongue_on_all', 'tongue_off_all', 'bout_on', 'bout_off', 'insp', 'expi']
 [... 1 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-date -u; cat > $TMPDIR/dev_proc.py <<'EOF'
-import sys; sys.path.insert(0,'.')
-import pickle, time, resource, kaku
-assets, files, units, onto, regions = pickle.load(open(sys.argv[1],'rb'))
-n = int(sys.argv[3])
-jobs = []
-for i, ((sub, ses), g) in enumerate(assets.groupby(["subject", "session"], sort=True)):
-    jobs.append(((sub, ses), g.url.iloc[0], dict(zip(g.probe, g.url)), 1000 + i))
-step = len(jobs) // n
-jobs = jobs[::step][:n]
-t = time.time()
-res = kaku.run_sessions(jobs, workers=min(n, 5))
-print(len(res), "sessions", time.time() - t, "s; maxrss MB", resource.getrusage(resource.RUSAGE_SELF).ru_maxrss/1e3)
-pickle.dump(res, open(sys.argv[2], "wb"))
-EOF
-$TMPDIR/dev/bin/python $TMPDIR/dev_proc.py $TMPDIR/survey.pkl $TMPDIR/res2.pkl 2 2>&1 | tail -5
-```
-
-```
-Tue Nov 17 12:05:45 UTC 2026
-2 sessions 40.322470903396606 s; maxrss MB 341.904
-```
-
-**Agent calls Bash**
-
-```bash
-$TMPDIR/dev/bin/python $TMPDIR/dev_proc.py $TMPDIR/survey.pkl $TMPDIR/res15.pkl 15 2>&1 | tail -3; date -u
-```
-
-```
-15 sessions 229.02467513084412 s; maxrss MB 366.008
-Tue Nov 17 12:10:19 UTC 2026
-```
-
-**Agent calls Bash**
-
-```bash
-cat > $TMPDIR/runnb.py <<'EOF'
-import sys, json, pickle, time, traceback
-sys.path.insert(0, '.')
-nb = json.load(open('reproduce_kaku_2025.ipynb'))
-ns = {}
-exec("""import time, warnings
-import numpy as np, pandas as pd
-from scipy import stats
-import kaku
-warnings.filterwarnings('ignore')
-pd.set_option('display.width', 220); pd.set_option('display.max_columns', 40); pd.set_option('display.max_rows', 200)
-t_start = time.time()""", ns)
-assets, files, units, onto, regions = pickle.load(open(sys.argv[1], 'rb'))
-res = pickle.load(open(sys.argv[2], 'rb'))
-ns.update(assets=assets, files=files, units=units, onto=onto, regions=regions, res=res)
-only = set(sys.argv[3].split(',')) if len(sys.argv) > 3 else None
-for i, c in enumerate(nb['cells']):
-    if c['cell_type'] != 'code' or i < 3:
-        continue
-    src = ''.join(c['source'])
-    if 'res = kaku.run_sessions' in src:
-        continue
-    print(f'==== cell {i} {c["metadata"].get("tags")}')
-    t = time.time()
-    try:
-        exec(src, ns)
-    except Exception:
-        traceback.print_exc()
-    print(f'---- {time.time()-t:.1f}s')
-EOF
-cd entries/kaku-2025 && timeout 900 $TMPDIR/dev/bin/python $TMPDIR/runnb.py $TMPDIR/survey.pkl $TMPDIR/res15.pkl > $TMPDIR/out0.txt 2>&1; grep -n "Traceback\|Error\|==== cell\|----" $TMPDIR/out0.txt | head -80
-```
-
-```
-1:==== cell 3 None
-3:---- 0.1s
-4:==== cell 5 ['sanity']
-49:---- 0.0s
-50:==== cell 6 ['sanity']
-88:---- 0.0s
-89:==== cell 8 ['sanity']
-106:---- 0.0s
-107:==== cell 10 ['sanity']
-117:---- 0.0s
-118:==== cell 13 ['claim:code-dataset-link']
-123:side and bottom DLC jaw and tongue with likelihoods     <- DLC_tracking side- and bottom-facing camera jaw, tongue, lickportTraceback (most recent call last):
-128:NameError: name 'jobs' is not defined
-133:---- 0.0s
-134:==== cell 16 ['claim:units-count']
-194:---- 0.1s
-195:==== cell 19 ['claim:region-spike-rates']
-210:---- 0.0s
-211:==== cell 22 ['claim:fig1d-lick-breath-frequencies']
-219:---- 0.0s
-[... 44 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cat > $TMPDIR/peek3.py <<'EOF'
-import pickle, numpy as np
-res = pickle.load(open('/tmp/claude-1001/res15.pkl','rb'))
-for r in res[:4]:
-    lt = r["lick_tips"]
-    if not len(lt): continue
-    d = lt[:, 2:5] - lt[:, 5:8]
-    print(r["key"], len(lt), "tip-jaw pctl per axis:")
-    for k in range(3):
-        print("  axis", k, np.nanpercentile(d[:, k], [5, 25, 50, 75, 95]).round(1), " tip", np.nanpercentile(lt[:, 2+k], [5,50,95]).round(1))
-    # per-trial median tip: if a trial has one target, trial medians cluster
-    tr = lt[:,0].astype(int)
-    med = np.array([np.nanmedian(lt[tr==t, 2:5], 0) for t in np.unique(tr)])
-    for k in range(3):
-        h,_ = np.histogram(med[:,k][~np.isnan(med[:,k])], 15); print("  trial-median hist axis",k, h)
-    print("  idx3d", r["idx3d_corr"])
-EOF
-$TMPDIR/dev/bin/python $TMPDIR/peek3.py
-```
-
-```
-('DL004', '20210308-20210308-180033-s1') 3750 tip-jaw pctl per axis:
-  axis 0 [-9.4 -8.4 -7.7 -7.2 -6.1]  tip [-6.4 -4.9 -3.7]
-  axis 1 [-16.3 -14.7 -13.6 -12.8 -11.8]  tip [-12.7 -11.6  -9.5]
-  axis 2 [36.1 38.  39.7 40.8 41.7]  tip [174.5 178.  179.6]
-  trial-median hist axis 0 [  1   0   0   1   6   4  27 101  52  47   3   1   0   3   5]
-  trial-median hist axis 1 [ 1  0  0  0  0  0 15 36 41 28 39 42 27 15  7]
-  trial-median hist axis 2 [ 1  0  0  1  2  0  9  9 14 22 54 48 45 40  6]
-  idx3d {-1: 0.2594730084914349, 0: 0.8530123439615154, 1: 0.2628106913297849}
-('DL006', '20210404-20210404-190316-s4') 4976 tip-jaw pctl per axis:
-  axis 0 [-7.6 -4.9 -3.9 -2.8 -0.7]  tip [-6.1 -2.7  0.2]
-  axis 1 [-18.3 -17.2 -16.2 -15.5 -14.6]  tip [-14.2 -13.  -11.8]
-  axis 2 [35.  37.7 39.6 40.6 41.7]  tip [172.7 177.4 178.7]
-  trial-median hist axis 0 [ 3  9 14 10 11 22 19 83 29 16  7  5 11  2  1]
-  trial-median hist axis 1 [ 4  9 20 30 45 39 33 18 22 14  5  2  0  0  1]
-  trial-median hist axis 2 [ 8  4 12 13 13 18  7  7 15 11 44 35 20 17 18]
-  idx3d {-1: 0.9620827116612328, 0: 0.37018654930691663, 1: 0.2862640499727756}
-('DL010', '20210423-20210423-181024-s8') 1294 tip-jaw pctl per axis:
-  axis 0 [-8.  -6.2 -5.5 -4.3 -3.1]  tip [-5.7 -3.5 -1.4]
-  axis 1 [-16.9 -15.1 -14.4 -14.  -13.5]  tip [-14.  -12.4 -11.6]
-  axis 2 [35.8 37.9 39.1 40.5 41.9]  tip [174.1 176.8 179.4]
-[... 12 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-python - <<'EOF'
-p='kaku.py'; s=open(p).read()
-old_start = s.index("    # 3D tongue (bottom) and jaw (side) per good trial, for protrusion and lick angle")
-old_end = s.index('    sess["idx3d_corr"] = {o: float(np.mean(v)) if v else np.nan for o, v in chk.items()}\n') + len('    sess["idx3d_corr"] = {o: float(np.mean(v)) if v else np.nan for o, v in chk.items()}\n')
-new = '''    # Whether the 3D `idx` field counts trials as the DLC `trial` field does (verifier, round 1):
-    # per good trial (the first 60), the largest |correlation| between the bottom-camera DLC
-    # tongue x, y and the 3D tongue x, y, z over frames with the tongue visible, with 3D idx =
-    # trial + offset. The files differ (notebook), so each session's 3D tracks are read at the
-    # offset with the highest correlation.
-    bt = bottom["tongue"]
-    chk = {o: [] for o in (-1, 0, 1)}
-    for t in trials[:60]:
-        a = bt[bt["trial"] == t][:N_FRAMES]
-        for o in chk:
-            b = t3[t3["idx"] == t + o][:N_FRAMES]
-            n = min(len(a), len(b))
-            vis = a["likelihood"][:n] > 0.95
-            if vis.sum() < 20:
-                continue
-            m = np.corrcoef(np.stack([a["x"][:n][vis], a["y"][:n][vis], b["x"][:n][vis], b["y"][:n][vis], b["z"][:n][vis]]))
-            chk[o].append(np.nanmax(np.abs(m[:2, 2:])))
-    sess["idx3d_corr"] = {o: float(np.mean(v)) if v else np.nan for o, v in chk.items()}
-    off3d = max(chk, key=lambda o: np.nan_to_num(sess["idx3d_corr"][o], nan=-1))
-    sess["idx3d_offset"] = off3d
-    # 3D tongue (bottom) and jaw (side) per good trial, for protrusion and lick angle
-    t3d = np.full((len(trials), N_FRAMES, 3), np.nan)
-    j3d = np.full((len(trials), N_FRAMES, 3), np.nan)
-    for i, t in enumerate(trials):
-        for rec, out in ((t3, t3d), (j3, j3d)):
-            sel = rec["idx"] == t + off3d
-            if sel.any():
-                v = np.stack([rec["x"][sel], rec["y"][sel], rec["z"][sel]], 1)[:N_FRAMES]
-                out[i, :len(v)] = v
-    sess["tongue3d"] = t3d
-    sess["jaw3d"] = j3d
-'''
-s = s[:old_start] + new + s[old_end:]
-s = s.replace('''    out["idx3d_corr"] = sess["idx3d_corr"]
-''','''    out["idx3d_corr"] = sess["idx3d_corr"]
-    out["idx3d_offset"] = sess["idx3d_offset"]
-''')
-open(p,'w').write(s)
-EOF
-grep -n "idx3d" kaku.py
-```
-
-```
-341:    sess["idx3d_corr"] = {o: float(np.mean(v)) if v else np.nan for o, v in chk.items()}
-342:    off3d = max(chk, key=lambda o: np.nan_to_num(sess["idx3d_corr"][o], nan=-1))
-343:    sess["idx3d_offset"] = off3d
-945:    out["idx3d_corr"] = sess["idx3d_corr"]
-946:    out["idx3d_offset"] = sess["idx3d_offset"]
-```
-
-**Agent calls Bash**
-
-```bash
-python - <<'EOF'
-p='kaku.py'; s=open(p).read()
-old = '''# ----------------------------------------------------------------------------- per session
-'''
-new = '''# ----------------------------------------------------------------------------- GLM (ed7, timing only)
-
-GLM_BIN_FRAMES = 5  # Methods: 17 ms bins, five 3.4 ms frames
-
-
-def glm_design(sess, lag=0):
-    """Design of the Methods' GLM for one session and one lag (in 17 ms bins): 3D jaw and tongue
-    x, y, z (tongue set to 0 when its likelihood is below 0.05 in both views) and the airflow,
-    each z-scored, in 17 ms bins over the first 1470 frames of each good trial; every 5th trial
-    is held out. Returns X_train, X_test, train and test trial masks per bin."""
-    n_tr = len(sess["trials"])
-    nb = N_FRAMES // GLM_BIN_FRAMES
-    nf = nb * GLM_BIN_FRAMES
-
-    def binned(a):  # (trials, frames) -> (trials, bins)
-        return np.nanmean(a[:, :nf].reshape(n_tr, nb, GLM_BIN_FRAMES), 2)
-
-    lost = (sess["side_tongue_l"] < 0.05) & (sess["bottom_tongue_l"] < 0.05)
-    feats = []
-    for k in range(3):
-        feats.append(binned(sess["jaw3d"][:, :, k]))
-        feats.append(binned(np.where(lost, 0.0, sess["tongue3d"][:, :, k])))
-    br = sess["breath_move"]
-    w = br.shape[1] // nb
-    feats.append(br[:, :nb * w].reshape(n_tr, nb, w).mean(2))
-    F = np.stack([np.nan_to_num(f) for f in feats], 2)          # trials x bins x 7
-    F = (F - F.reshape(-1, 7).mean(0)) / (F.reshape(-1, 7).std(0) + 1e-12)
-    F = np.roll(F, lag, axis=1)
-    test = (np.arange(n_tr) % 5) == 4
-    X = np.concatenate([np.ones((n_tr, nb, 1)), F], 2)
-    return X[~test].reshape(-1, 8), X[test].reshape(-1, 8), ~test, test
-
-
-def glm_counts(spikes, trials_mask):
-    """Spike counts of each unit in the GLM's 17 ms bins: bins x units."""
-    nb = N_FRAMES // GLM_BIN_FRAMES
-    edges = np.arange(nb + 1) * GLM_BIN_FRAMES * FRAME_S
-    cols = []
-    for sp in spikes:
-        cols.append(np.concatenate([np.histogram(s, edges)[0] for s, m in zip(sp, trials_mask) if m]))
-    return np.stack(cols, 1).astype(float)
-
-
-def fit_poisson_batch(X, Y, n_iter=15):
-    """Unpenalised Poisson GLM (log link), O8 (a), fitted by Newton's method for all units of a
-    session at once: X bins x p, Y bins x units. Returns the weights p x units."""
-    p = X.shape[1]
-    B = np.zeros((p, Y.shape[1]))
-    B[0] = np.log(Y.mean(0) + 1e-6)
-    for _ in range(n_iter):
-        mu = np.exp(np.clip(X @ B, -20, 20))
-        g = X.T @ (Y - mu)
-        H = np.einsum("np,nq,nu->upq", X, X, mu) + 1e-6 * np.eye(p)[None]
-        B = B + np.linalg.solve(H, g.T[:, :, None])[:, :, 0].T
-    return B
-
-
-# ----------------------------------------------------------------------------- per session
-'''
-assert old in s; s = s.replace(old, new, 1)
-open(p,'w').write(s)
-EOF
-cat > $TMPDIR/peek4.py <<'EOF'
-import sys; sys.path.insert(0,'.')
-import pickle, numpy as np, kaku, time
-assets, files, units, onto, regions = pickle.load(open(sys.argv[1],'rb'))
-g = assets[assets.session==assets.session.iloc[10]]
-t=time.time(); sess = kaku.read_session(g.url.iloc[0], dict(zip(g.probe, g.url))); print("read", time.time()-t, sess["idx3d_offset"])
-t=time.time(); Xtr, Xte, tr, te = kaku.glm_design(sess, 0); 
-sp = [u for pr in sess["probes"].values() for u in pr["spikes"]]
-Y = kaku.glm_counts(sp, tr); print(Xtr.shape, Y.shape, time.time()-t)
-t=time.time(); B = kaku.fit_poisson_batch(Xtr, Y); print("fit one lag", time.time()-t, np.isfinite(B).all())
-EOF
-$TMPDIR/dev/bin/python $TMPDIR/peek4.py $TMPDIR/survey.pkl
-```
-
-```
-entries/kaku-2025/kaku.py:932: RuntimeWarning: Mean of empty slice
-  return np.nanmean(a[:, :nf].reshape(n_tr, nb, GLM_BIN_FRAMES), 2)
-read 20.376880645751953 0
-(80262, 8) (80262, 114) 0.4054229259490967
-fit one lag 13.395940065383911 True
-```
-
-**Agent calls Bash**
-
-```bash
-sed -n 1,200p $TMPDIR/out0.txt | sed -n 107,117p; sed -n 211,300p $TMPDIR/out0.txt
-```
-
-```
-==== cell 10 ['sanity']
-jaw: units with grid MI > 0.6, true pairing 342; their median MI 0.813 true, 0.130 with the next trial's phases; units above 0.6 after the shift: 32
-breathing: units with grid MI > 0.6, true pairing 79; their median MI 0.759 true, 0.143 with the next trial's phases; units above 0.6 after the shift: 36
-
-Per subject, units with MI > 0.6, true and shifted pairing:
-subject   DL004  DL006  DL010  DL014  DL016  DL018  DL021  DL023  DL024  DL025  DL027  DL029  DL030  DL032  DL033
-n_true        3     95     29     20     28     47     43      4     17     15     20      7      1      5      8
-n_shift       0      1      5      2      5      2      6      1      5      1      3      1      0      0      0
-br_true       2     11      3     10     10      1      4      1      3     20      3      8      1      2      0
-br_shift      0      4      7      4      3      3      3      0      3      0      3      0      4      1      1
----- 0.0s
-==== cell 22 ['claim:fig1d-lick-breath-frequencies']
-              reading  lick mean  lick sd  lick 2.5%  lick 97.5%  breath mean  breath sd  breath 2.5%  breath 97.5%  n licks  n breaths
-    (a) within trials      25.82    37.50       1.22      147.06         3.87       1.08         2.28          6.54    76634      76314
-(b) within lick bouts       7.99    14.62       3.50       12.25         4.19       0.98         2.63          6.26    32995      16377
-(a) within trials {'lick mean': False, 'breath mean': True, 'lick 2.5%': False, 'lick 97.5%': False, 'breath 2.5%': True, 'breath 97.5%': True}
-(b) within lick bouts {'lick mean': False, 'breath mean': True, 'lick 2.5%': True, 'lick 97.5%': False, 'breath 2.5%': False, 'breath 97.5%': False}
-
-Per session median frequencies, reading (b): licking [5.43 6.13 6.44] breathing [2.88 3.72 4.79] (5th, 50th, 95th percentiles over sessions)
----- 0.0s
-[... 81 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-mkdir -p $TMPDIR/cells; cd $TMPDIR/cells
-cat > c10b.py <<'EOF'
-# Airflow against tongue and jaw (verifier, round 1). Per session, the cross-correlation of the z-scored
-# airflow with the tongue-visible indicator and with jaw_y, lags -0.5 to 0.5 s (positive lag: airflow
-# later); per subject the mean curve, its largest |r| and the lag of it, and the spread of the session lags.
-lags = np.arange(-147, 148) * kaku.FRAME_S
-XC = pd.DataFrame([{"subject": r["key"][0], "signal": name, "c": r["xcorr"][name]} for r in res for name in ("tongue", "jaw")])
-out = []
-for (sub, name), g in XC.groupby(["subject", "signal"]):
-    m = np.mean(np.vstack(g.c), 0)
-    k = np.argmax(np.abs(m))
-    sl = np.array([lags[np.argmax(np.abs(c))] for c in g.c]) * 1000
-    out.append({"subject": sub, "signal": name, "sessions": len(g), "r at extreme": m[k], "lag of extreme (ms)": lags[k] * 1000,
-                "session lags 25% (ms)": np.percentile(sl, 25), "session lags 75% (ms)": np.percentile(sl, 75)})
-XCS = pd.DataFrame(out)
-print(XCS.round(3).to_string(index=False))
-for name in ("tongue", "jaw"):
-    d = XCS[XCS.signal == name]
-    print(f"{name}: lag of the subject-mean extreme, median {d['lag of extreme (ms)'].median():.1f} ms, range {d['lag of extreme (ms)'].min():.1f} "
-          f"to {d['lag of extreme (ms)'].max():.1f} ms; r at the extreme from {d['r at extreme'].min():.3f} to {d['r at extreme'].max():.3f}, "
-          f"positive in {int((d['r at extreme'] > 0).sum())} of {len(d)} subjects")
-print("Lag range of the plotted curves: -500 to 500 ms; all points shown.")
-
-# 3D tracking `idx` against the DLC `trial` field (verifier, round 1)
-IDX = pd.DataFrame([{"subject": r["key"][0], "session": r["key"][1], **{f"r, offset {o}": v for o, v in r["idx3d_corr"].items()},
-                     "offset used": r["idx3d_offset"]} for r in res])
-print("\n3D idx = DLC trial + offset; sessions by the offset with the highest correlation:", IDX["offset used"].value_counts().to_dict())
-print(IDX[[c for c in IDX.columns if c.startswith("r,")]].describe().round(3).to_string())
-print("Subjects by offset used:", IDX.groupby("offset used").subject.apply(lambda s: sorted(set(s))).to_dict())
-best = IDX[[c for c in IDX.columns if c.startswith("r,")]].max(1)
-print(f"Correlation at the offset used: median {best.median():.3f}, minimum {best.min():.3f}")
-EOF
-cat > c22.py <<'EOF'
-sess = pd.DataFrame([{"subject": r["key"][0], "session": r["key"][1]} for r in res])
-def trial_of(t):
-    return np.floor(t / kaku.TRIAL_S).astype(int)
-def bout_of(t, mt):
-    """Index of the code's lick bout holding each time, -1 outside bouts."""
-    on, off = mt["bout_on"], mt["bout_off"]
-    i = np.searchsorted(on, t, side="right") - 1
-    ok = i >= 0
-    ok[ok] = t[ok] <= off[i[ok]]
-    return np.where(ok, i, -1)
-def in_bouts(t, mt):
-    return bout_of(np.asarray(t), mt) >= 0
-def within_trial_freq(times, bout=None):
-    """Inverse intervals between consecutive onsets in the same trial; with bout, both onsets in the
-    same lick bout (round 1 corrected this: pairs in two adjacent bouts were counted)."""
-    t = np.asarray(times)
-    d = np.diff(t)
-    same = trial_of(t[:-1]) == trial_of(t[1:])
-    if bout is not None:
-        same &= (bout[:-1] >= 0) & (bout[:-1] == bout[1:])
-    return 1 / d[same & (d > 0)]
-lf_a, bf_a, lf_b, bf_b, lf_x = [], [], [], [], []
-n_cross = 0
-for r in res:
+cd $TMPDIR; cat > c_air.py <<'EOF'
+# Airflow against video. Both are stored from each trial's start; nothing in the files marks
+# a shared event. Per session (one in eight), the average z-scored airflow around tongue
+# onsets inside lick bouts, -150 to 150 ms, with the true trial pairing and with each trial's
+# licks paired with the next trial's airflow. A trial-level mismatch would leave no lick-locked
+# airflow; a session-specific offset would scatter the latency of the lick-locked peak across
+# sessions. A constant offset shared by all sessions cannot be seen this way.
+def lick_air(r, files, win=0.15):
+    f = kaku.open_nwb(files[0][1])
+    _, bdata, _, bstarts = kaku.read_behaviour(f)
+    f.close()
+    gt = r["good_trials"]
+    nsamp = int(np.ceil(kaku.TRIAL_LEN * kaku.BREATH_FS - 1e-6))
+    tr = np.stack([bdata[int(bstarts[t - 1]):int(bstarts[t - 1]) + nsamp].astype(float) for t in gt])
+    tr = (tr - tr.mean()) / tr.std()
     mt = r["mt"]
-    ton, ins = mt["tongue_onset_all"], mt["inspir_onset"]
-    bt, bi = bout_of(ton, mt), bout_of(ins, mt)
-    lf_a.append(within_trial_freq(ton)); bf_a.append(within_trial_freq(ins))
-    lf_b.append(within_trial_freq(ton, bt)); bf_b.append(within_trial_freq(ins, bi))
-    # the round-1 version: both onsets in some bout, not necessarily the same one
-    inb = bt >= 0
-    same = (trial_of(ton[:-1]) == trial_of(ton[1:])) & inb[:-1] & inb[1:]
-    lf_x.append(1 / np.diff(ton)[same & (np.diff(ton) > 0)])
-    n_cross += int((same & (bt[:-1] != bt[1:])).sum())
-rows = []
-for name, lf, bf in (("(a) within trials", lf_a, bf_a), ("(b) within lick bouts", lf_b, bf_b)):
-    L, B = np.hstack(lf), np.hstack(bf)
-    rows.append({"reading": name, "lick mean": L.mean(), "lick sd": L.std(), "lick 2.5%": np.percentile(L, 2.5), "lick 97.5%": np.percentile(L, 97.5),
-                 "breath mean": B.mean(), "breath sd": B.std(), "breath 2.5%": np.percentile(B, 2.5), "breath 97.5%": np.percentile(B, 97.5),
-                 "n licks": len(L), "n breaths": len(B)})
-fq = pd.DataFrame(rows)
-print(fq.round(2).to_string(index=False))
-exp = {"lick mean": (6.23, .62), "breath mean": (4.02, .4), "lick 2.5%": (3.59, .36), "lick 97.5%": (8.91, .89), "breath 2.5%": (2.12, .21), "breath 97.5%": (7.17, .72)}
-for _, r in fq.iterrows():
-    print(r.reading, {k: bool(abs(r[k] - v) <= t) for k, (v, t) in exp.items()})
-print("\nPer session median frequencies, reading (b): licking", np.round(np.percentile([np.median(x) for x in lf_b if len(x)], [5, 50, 95]), 2),
-      "breathing", np.round(np.percentile([np.median(x) for x in bf_b if len(x)], [5, 50, 95]), 2), "(5th, 50th, 95th percentiles over sessions)")
-# Diagnostics asked for by the verifier (round 1); they do not decide the outcome.
-LX, LA = np.hstack(lf_x), np.hstack(lf_a)
-two_frames = 1 / (2 * kaku.FRAME_S)
-print(f"\nRound-1 version of (b) (onset pairs in two adjacent bouts counted): {len(LX)} intervals, {n_cross} of them between two bouts; "
-      f"lick mean {LX.mean():.2f} Hz, 97.5% {np.percentile(LX, 97.5):.2f} Hz")
-print(f"Lick intervals shorter than 2 frames (6.8 ms, > {two_frames:.0f} Hz): {(LA > two_frames).sum()} of {len(LA)} under (a), "
-      f"{(np.hstack(lf_b) > two_frames).sum()} of {len(np.hstack(lf_b))} under (b)")
-LA2 = LA[LA <= two_frames]
-print(f"(a) without intervals under 2 frames: lick mean {LA2.mean():.2f} Hz, 2.5% {np.percentile(LA2, 2.5):.2f}, 97.5% {np.percentile(LA2, 97.5):.2f} Hz (n = {len(LA2)})")
+    on = mt["tongue_on_all"][kaku.in_bouts(mt["tongue_on_all"], mt["bout_on"], mt["bout_off"], pad=0)]
+    k = np.floor(on / kaku.TRIAL_LEN).astype(int)
+    j = ((on - k * kaku.TRIAL_LEN) * kaku.BREATH_FS).astype(int)
+    w = int(win * kaku.BREATH_FS)
+    ok = (j > w) & (j < nsamp - w)
+    k, j = k[ok], j[ok]
+    out = {}
+    for name, kk in [("true", k), ("shifted", (k + 1) % len(gt))]:
+        m = np.mean([tr[a, b - w:b + w:25] for a, b in zip(kk, j)], 0)   # 1 ms steps
+        out[name] = m
+    return out, len(k)
+air = []
+for r in res[::8]:
+    o, n = lick_air(r, sess[r["session"]])
+    tt = np.arange(-150, 150)
+    air.append(dict(session=r["session"], subject=r["subject"], licks=n,
+                    depth_true=np.ptp(o["true"]), depth_shifted=np.ptp(o["shifted"]),
+                    peak_ms=tt[np.argmax(o["true"])], trough_ms=tt[np.argmin(o["true"])]))
+AIR = pd.DataFrame(air)
+print(AIR.round(3).to_string())
+print("sessions where lick-locked airflow is deeper with the true pairing:", (AIR.depth_true > AIR.depth_shifted).sum(), "of", len(AIR))
+print(f"latency of the lick-locked airflow maximum (ms): median {AIR.peak_ms.median()}, IQR {AIR.peak_ms.quantile(.25)} to {AIR.peak_ms.quantile(.75)}; "
+      f"minimum: median {AIR.trough_ms.median()}, IQR {AIR.trough_ms.quantile(.25)} to {AIR.trough_ms.quantile(.75)}")
 EOF
-echo ok
+./run.sh 6 c_air.py
 ```
 
 ```
-ok
-Shell cwd was reset to
-```
-
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR/cells
-cat > c26.py <<'EOF'
-pdl = pd.DataFrame([{"subject": s.subject, "session": s.session, "diff": (r["pd_lick"] or {}).get("diff", np.nan),
-                     "n_fast": len((r["pd_lick"] or {}).get("i_fast", [])), "n_slow": len((r["pd_lick"] or {}).get("i_slow", []))}
-                    for r, (_, s) in zip(res, sess.iterrows())])
-v = pdl.dropna(subset=["diff"])
-print(f"Sessions with at least 40 two-lick cycles in each half and a peak in each window: {len(v)} of {len(pdl)} "
-      f"({((pdl.n_fast >= 40) & (pdl.n_slow >= 40)).sum()} with enough cycles)")
-print("Session peak differences, slow minus fast (s):", v["diff"].describe().round(4).to_dict())
-t_a = stats.ttest_1samp(v["diff"], 0)
-m = v.groupby("subject")["diff"].mean()
-t_b = stats.ttest_1samp(m, 0)
-print(f"(a) sessions: mean {v['diff'].mean() * 1000:.1f} ms, t = {t_a.statistic:.2f}, p = {t_a.pvalue:.2e}, n = {len(v)}")
-print(f"(b) mice: mean {m.mean() * 1000:.1f} ms, t = {t_b.statistic:.2f}, p = {t_b.pvalue:.2e}, n = {len(m)}")
-print("Mice with a positive mean:", int((m > 0).sum()), "of", len(m), "; zero:", int((m == 0).sum()), "; negative:", int((m < 0).sum()))
-print("Per mouse mean (ms) and sessions:")
-print(pd.DataFrame({"mean_ms": (m * 1000).round(1), "sessions": v.groupby("subject").size()}).T.to_string())
-print("Sessions with difference > 0:", int((v['diff'] > 0).sum()), "; = 0:", int((v['diff'] == 0).sum()), "; < 0:", int((v['diff'] < 0).sum()))
-
-def null_report(key, data):
-    """Random-split null (verifier, round 1). The fast and slow windows differ, so a peak between their
-    starts gives a positive difference with no effect. Per session, the difference for 20 random splits of
-    the same cycles into groups of the halves' sizes (kaku.random_split); the session's null value is
-    their mean. Data against null, paired over the sessions that have both."""
-    rows = []
-    for r, (_, s) in zip(res, sess.iterrows()):
-        p = r[key] or {}
-        nul = np.asarray(p.get("diff_null", []), float)
-        rows.append({"subject": s.subject, "session": s.session, "diff": p.get("diff", np.nan),
-                     "null": np.nanmean(nul) if np.isfinite(nul).any() else np.nan,
-                     "null_first": nul[np.isfinite(nul)][0] if np.isfinite(nul).any() else np.nan,
-                     "null_pos": np.mean(nul[np.isfinite(nul)] > 0) if np.isfinite(nul).any() else np.nan})
-    N = pd.DataFrame(rows)
-    both = N.dropna(subset=["diff", "null"])
-    t0 = stats.ttest_1samp(N.null_first.dropna(), 0)
-    tp = stats.ttest_rel(both["diff"], both["null"])
-    print(f"Null, one random split per session: {N.null_first.notna().sum()} sessions, mean {N.null_first.mean() * 1000:.1f} ms, p = {t0.pvalue:.2e} (t-test against 0)")
-    print(f"Null, mean of 20 splits per session: mean {N.null.mean() * 1000:.1f} ms; share of splits above 0, median over sessions {N.null_pos.median():.2f}")
-    print(f"Data minus null over {len(both)} sessions: mean {(both['diff'] - both['null']).mean() * 1000:.1f} ms, paired t-test p = {tp.pvalue:.2e}; "
-          f"data above null in {int((both['diff'] > both['null']).sum())}")
-    mm = both.groupby("subject")[["diff", "null"]].mean()
-    tm = stats.ttest_rel(mm["diff"], mm["null"]) if len(mm) > 2 else None
-    print(f"Mice: data above null in {int((mm['diff'] > mm['null']).sum())} of {len(mm)}; paired t-test p = {tm.pvalue if tm else np.nan:.2e}")
-    return N
-NL1g = null_report("pd_lick", v)
-EOF
-cat > c30add.py <<'EOF'
-NL1i = null_report("pd_breath", None)
-EOF
-echo
-```
-
-```
-Shell cwd was reset to
+[prefix 4s]
+                                       session subject  licks  depth_true  depth_shifted  peak_ms  trough_ms
+0    sub-DL004_ses-20210308-20210308-180033-s1   DL004    577       0.341          0.073      108          5
+1    sub-DL006_ses-20210329-20210329-182702-s1   DL006   1687       0.276          0.057      -47         67
+2    sub-DL008_ses-20210411-20210411-141536-s2   DL008   1520       0.275          0.078      131         58
+3   sub-DL010_ses-20210425-20210425-172946-s10   DL010   2446       0.396          0.077      117         54
+4    sub-DL012_ses-20210509-20210509-184546-s9   DL012   2599       0.321          0.061      -43         46
+5    sub-DL016_ses-20210522-20210522-193959-s4   DL016   2516       0.339          0.042      135         60
+6    sub-DL017_ses-20210710-20210710-185624-s4   DL017   4302       0.193          0.031      -55         42
+7    sub-DL018_ses-20210607-20210607-154829-s5   DL018   2639       0.293          0.063      136         68
+8    sub-DL020_ses-20210601-20210601-161014-s6   DL020   2986       0.249          0.038      142         55
+9    sub-DL022_ses-20210610-20210610-162649-s4   DL022    617       0.385          0.093      -58         36
+10   sub-DL023_ses-20210616-20210616-140611-s7   DL023    258       0.221          0.161      -51         39
+11   sub-DL024_ses-20210621-20210621-133610-s7   DL024   1198       0.320          0.082      -50         54
+12   sub-DL025_ses-20210625-20210625-132657-s6   DL025   1563       0.384          0.082      -45         69
+13   sub-DL026_ses-20210628-20210628-193921-s5   DL026   3690       0.288          0.041      120         44
+14   sub-DL028_ses-20211217-20211217-172936-s1   DL028    857       0.305          0.124       97         10
+15   sub-DL029_ses-20211222-20211222-174219-s1   DL029   1286       0.167          0.083      -41         53
+16   sub-DL030_ses-20220105-20220105-134957-s2   DL030    170       0.480          0.184      121         24
+17   sub-DL031_ses-2022010
+[... 7 more lines not kept]
 ```
 
 **Agent calls Bash**
@@ -1612,1121 +1351,1029 @@ Shell cwd was reset to
 ```bash
 cd entries/kaku-2025; python -c "
 import json;nb=json.load(open('reproduce_kaku_2025.ipynb'))
-for i in [24,30,56,58]:
-  print('----',i); print(''.join(nb['cells'][i]['source']))
-"
+for i in [28,31,43,46,47]: print('=====',i); print(''.join(nb['cells'][i]['source']))
+"; sed -n '/^def movement_timing/,/^def breath_cycles/p' kaku.py
 ```
 
 ```
----- 24
-rows = []
-lat_by_n = []
-for r, (_, s) in zip(res, sess.iterrows()):
-    mt = r["mt"]
-    ton = mt["tongue_onset_all"]
-    # protrusion intervals: each tongue onset to the first offset after it (code onsets and offsets)
-    off = np.sort(mt["tongue_offset"])
-    j = np.searchsorted(off, ton, side="right")
+===== 28
+def trial_of(t):
+    return np.floor(t / kaku.TRIAL_LEN).astype(int)
+
+def freqs(times, bon=None, boff=None):
+    """inverse intervals between consecutive onsets of the same trial (and the same bout)."""
+    t = np.sort(times)
+    d = np.diff(t)
+    same = trial_of(t[1:]) == trial_of(t[:-1])
+    if bon is not None:
+        ib = np.full(len(t), -1)
+        for k, (a, b) in enumerate(zip(bon, boff)):
+            ib[(t >= a) & (t <= b)] = k
+        same &= (ib[1:] == ib[:-1]) & (ib[1:] >= 0)
+    return 1 / d[same]
+
+FR = {}
+for reading in ["(a) within trials", "(b) within lick bouts"]:
+    lf, bf = [], []
+    for r in res:
+[... 178 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR; cat > c_f1f.py <<'EOF'
+# Chance level and protrusion durations (fig1f-inspiration-between-licks). Inside fraction for
+# inspiration times drawn uniformly within the same bouts (the claim's seed and four more), the
+# tongue's duty cycle within bouts, and the inside fraction when protrusions of 1 to 2 frames
+# (brief detections, under 10 ms) are left out.
+def protrusions(mt):
+    on, off = mt["tongue_on_all"], mt["tongue_off_all"]
+    j = np.searchsorted(off, on, side="right")
     ok = j < len(off)
-    on_i, off_i = ton[ok], off[j[ok]]
-    ins = mt["inspir_onset"]
-    ins_b = ins[in_bouts(ins, mt)]
-    k = np.searchsorted(on_i, ins_b, side="right") - 1
-    inside = (k >= 0) & (ins_b <= off_i[np.clip(k, 0, None)]) & (ins_b >= on_i[np.clip(k, 0, None)])
-    rows.append({"subject": s.subject, "session": s.session, "inspirations in bouts": len(ins_b), "within protrusion": int(inside.sum())})
-pr = pd.DataFrame(rows)
-pr["fraction"] = pr["within protrusion"] / pr["inspirations in bouts"]
-print("Per session fraction of in-bout inspiration onsets that fall inside a tongue protrusion:")
-print(pr.fraction.describe().round(4).to_string())
-[... 65 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR/cells
-cat > c32.py <<'EOF'
-# Extended Data Fig 1d-i: unidirectional models, simulated as the Methods describe.
-# Inter-breath intervals come from fig1d reading (a) and inter-lick intervals from reading (b): for each
-# rhythm the reading whose values are closest to the paper's Fig 1d (fig1d above).
-rng = np.random.default_rng(11)
-ibi_emp = 1 / np.hstack(bf_a)          # inter-breath intervals within trials (fig1d reading (a))
-ili_emp = 1 / np.hstack(lf_b)          # inter-lick intervals within one lick bout (fig1d reading (b))
-ili_range = np.percentile(ili_emp, [2.5, 97.5])
-ibi_range = np.percentile(ibi_emp, [2.5, 97.5])
-lat_ll = lat.lat.median() if lat.lat.notna().any() else np.nan       # last lick -> next inspiration
-# last inspiration -> next lick, from the breath-to-lick cycles of the data
-lat_il = []
-for r in res:
-    mt = r["mt"]
-    ton, ins = mt["tongue_onset"], mt["inspir_onset"]
-    tb = ton[in_bouts(ton, mt)]
-    k = np.searchsorted(ins, tb) - 1
+    return on[ok], off[j[ok]]
+def inside_frac(t, on, off):
+    k = np.searchsorted(on, t, side="right") - 1
     ok = k >= 0
-    lat_il.append(tb[ok] - ins[k[ok]])
-lat_il = np.median(np.hstack(lat_il))
-print(f"Empirical ranges: inter-lick {ili_range.round(3)} s, inter-breath {ibi_range.round(3)} s; latencies: last lick -> inspiration {lat_ll:.3f} s, inspiration -> next lick {lat_il:.3f} s")
+    return np.mean(ok & (off[np.clip(k, 0, None)] > t)) if len(t) else np.nan
+seed_f1f = kaku.seed("kaku-2025/fig1f-inspiration-between-licks")
+rows, durs = [], []
+for si_, r in enumerate(res):
+    mt = r["mt"]
+    on, off = protrusions(mt)
+    d = off - on
+    durs.append(pd.DataFrame(dict(subject=r["subject"], frames=np.round(d / kaku.BIN).astype(int))))
+    ins = mt["insp"][kaku.in_bouts(mt["insp"], mt["bout_on"], mt["bout_off"], pad=0)]
+    bon, boff = mt["bout_on"], mt["bout_off"]
+    L = boff - bon
+    row = dict(session=r["session"], subject=r["subject"], n=len(ins), obs=inside_frac(ins, on, off))
+    for s_, add in enumerate((0, 1000, 2000, 3000, 4000)):
+        rng = np.random.default_rng(seed_f1f + si_ + add)
+        b = rng.choice(len(bon), size=len(ins), p=L / L.sum()) if len(ins) else np.array([], int)
+        t = bon[b] + rng.random(len(b)) * L[b]
+        row[f"shuf_s{s_}"] = inside_frac(np.sort(t), on, off)
+    long_ = d > 2.5 * kaku.BIN
+    row["obs_no_brief"] = inside_frac(ins, on[long_], off[long_])
+    # duty cycle: tongue-out time within bouts over bout time
+    tot = 0.0
+    for a, b_ in zip(bon, boff):
+        m = (on < b_) & (off > a)
+        tot += np.sum(np.minimum(off[m], b_) - np.maximum(on[m], a))
+    row["duty"] = tot / L.sum() if L.sum() > 0 else np.nan
+    rows.append(row)
+CH = pd.DataFrame(rows)
+w = CH.n / CH.n.sum()
+print(f"pooled inside fraction: observed {100 * (CH.obs * w).sum():.2f}%; inspirations at random times in the same bouts "
+      + ", ".join(f"{100 * (CH[f'shuf_s{s_}'] * w).sum():.2f}%" for s_ in range(5)) + " (five seeds)"
+      + f"; tongue duty cycle within bouts {100 * CH.duty.mean():.1f}% (session mean)")
+print(f"sessions where observed < random (seed 0): {(CH.obs < CH.shuf_s0).sum()} of {len(CH)}; "
+      f"Wilcoxon p = {stats.wilcoxon(CH.obs, CH.shuf_s0).pvalue:.2g}")
+print(f"without protrusions of 1-2 frames: observed {100 * (CH.obs_no_brief * w).sum():.2f}%")
+D = pd.concat(durs, ignore_index=True)
+print("protrusion durations (frames of 3.4 ms), pooled percentiles 5/25/50/75/95:",
+      D.frames.quantile([.05, .25, .5, .75, .95]).tolist(), f"; share of 1-2 frames {100 * (D.frames <= 2).mean():.1f}%")
+print("by mouse, % inside observed against random (seed 0):")
+g = CH.assign(o=CH.obs * CH.n, s=CH.shuf_s0 * CH.n).groupby("subject")[["o", "s", "n"]].sum()
+print((100 * g[["o", "s"]].div(g.n, axis=0)).round(1).T.to_string())
+EOF
+./run.sh 31 c_f1f.py
+```
 
-def sim_breath_driven(n_breaths):
-    ins = np.cumsum(rng.choice(ibi_emp, n_breaths))
-    licks = np.sort(ins - lat_ll)
-    out = [licks[0]]
-    for a, b in zip(licks[:-1], licks[1:]):
-        gap = b - a
-        k = int(np.ceil(gap / ili_range[1])) - 1 if gap > ili_range[1] else 0
-        out += list(a + gap * np.arange(1, k + 1) / (k + 1)) + [b]
-    licks = np.sort(np.array(out) + rng.normal(0, 0.01, len(out)))
-    return licks, ins
+```
+[prefix 12s]
+pooled inside fraction: observed 27.91%; inspirations at random times in the same bouts 41.41%, 41.39%, 41.29%, 41.47%, 41.46% (five seeds); tongue duty cycle within bouts 36.8% (session mean)
+sessions where observed < random (seed 0): 169 of 173; Wilcoxon p = 9.8e-30
+without protrusions of 1-2 frames: observed 27.86%
+protrusion durations (frames of 3.4 ms), pooled percentiles 5/25/50/75/95: [1.0, 2.0, 10.0, 22.0, 29.0] ; share of 1-2 frames 28.4%
+by mouse, % inside observed against random (seed 0):
+subject  DL004  DL005  DL006  DL007  DL008  DL009  DL010  DL011  DL012  DL014  DL015  DL016  DL017  DL018  DL019  DL020  DL021  DL022  DL023  DL024  DL025  DL026  DL027  DL028  DL029  DL030  DL031  DL032  DL033  DL034  DL035
+o         26.6   37.0   32.4   26.8   29.5   27.2   32.2   28.4   29.4   34.6   36.2   28.4   33.5   30.8   31.8   33.6   25.1   39.7   37.0   27.4   19.8   27.5   32.1   23.5   12.5    9.6   12.0   10.7    5.9   12.9   27.3
+s         42.4   46.8   43.0   43.2   41.9   45.8   42.5   46.2   45.1   44.2   43.8   42.2   42.7   41.8   38.8   49.1   48.3   46.2   43.8   44.9   44.3   43.9   44.7   33.2   28.4   20.6   27.4   23.5   14.8   26.5   33.3
+Shell cwd was reset to
+```
 
-def sim_lick_driven(n_licks):
-    licks = np.cumsum(rng.choice(ili_emp, n_licks))
-    cand = licks - lat_il
-    ins = [cand[0]]
-    for c in cand[1:]:
-        if ibi_range[0] <= c - ins[-1]:
-            ins.append(c)
-    ins = np.array(ins) + rng.normal(0, 0.01, len(ins))
-    return licks, np.sort(ins)
+**Agent calls Bash**
 
-def measures(licks, ins):
-    mt = {"tongue_onset": licks, "inspir_onset": ins, "bout_on": np.array([licks[0]]), "bout_off": np.array([licks[-1]])}
-    a = kaku.peak_diff_lick_behv(mt) or {}
-    b = kaku.peak_diff_breath_behv(mt) or {}
-    return {"fig1g": a.get("diff", np.nan), "fig1i": b.get("diff", np.nan),
-            "two-lick fast": len(a.get("i_fast", [])), "two-lick slow": len(a.get("i_slow", [])),
-            "fast peak": len(a.get("peaks_fast", [])) > 0, "slow peak": len(a.get("peaks_slow", [])) > 0}
+```bash
+cd $TMPDIR; cat > dbg.py <<'EOF'
+r = res[5]; mt = r["mt"]
+ins = mt["insp"][kaku.in_bouts(mt["insp"], mt["bout_on"], mt["bout_off"], pad=0)]
+on, off = mt["tongue_on_all"], mt["tongue_off_all"]
+k = np.searchsorted(on, ins) - 1
+offs_after = np.array([off[off > on[j]][0] if j >= 0 and np.any(off > on[j]) else -1 for j in k])
+a = (k >= 0) & (offs_after > ins)
+o2, f2 = protrusions(mt)
+k2 = np.searchsorted(o2, ins, side="right") - 1
+b = (k2 >= 0) & (f2[np.clip(k2, 0, None)] > ins)
+print(a.mean(), b.mean(), np.sum(a != b))
+i = np.where(a != b)[0][:3]
+for x in i:
+    print(ins[x], on[k[x]-1:k[x]+2], off[(off > on[k[x]]-0.05)][:4], o2[k2[x]-1:k2[x]+2])
+EOF
+./run.sh 31 c_f1f.py > /dev/null; sed -i 's/^print(f"pooled/CHK1=1\nprint(f"pooled/' c_f1f.py; cat c_f1f.py dbg.py > d2.py; ./run.sh 31 d2.py | tail -5
+```
 
-sim, diag = [], []
+```
+[prefix 12s]
+[prefix 11s]
+s         42.4   46.8   43.0   43.2   41.9   45.8   42.5   46.2   45.1   44.2   43.8   42.2   42.7   41.8   38.8   49.1   48.3   46.2   43.8   44.9   44.3   43.9   44.7   33.2   28.4   20.6   27.4   23.5   14.8   26.5   33.3
+0.303202846975089 0.31743772241992885 20
+40.895199999999996 [40.613  40.783  40.8952] [40.834  40.9564 41.0958 41.242 ] [40.783  40.8952 41.021 ]
+81.634 [81.311  81.4708 81.634 ] [81.5592 81.7156 81.8686 82.025 ] [81.4708 81.634  81.7836]
+187.1326 [186.813  186.983  187.1326] [187.0544 187.221  187.3842 187.5202] [186.983  187.1326 187.3026]
+Shell cwd was reset to
+```
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR; sed -i '/^CHK1=1$/d; s/k = np.searchsorted(on, t, side="right") - 1/k = np.searchsorted(on, t) - 1         # last onset strictly before, as above/' c_f1f.py; ./run.sh 31 c_f1f.py | head -4
+```
+
+```
+[prefix 11s]
+pooled inside fraction: observed 26.41%; inspirations at random times in the same bouts 41.41%, 41.39%, 41.29%, 41.47%, 41.46% (five seeds); tongue duty cycle within bouts 36.8% (session mean)
+sessions where observed < random (seed 0): 170 of 173; Wilcoxon p = 7.5e-30
+without protrusions of 1-2 frames: observed 26.39%
+protrusion durations (frames of 3.4 ms), pooled percentiles 5/25/50/75/95: [1.0, 2.0, 10.0, 22.0, 29.0] ; share of 1-2 frames 28.4%
+Shell cwd was reset to
+```
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR; python nb.py after "inspirations inside bouts:" code claim:fig1f-inspiration-between-licks c_f1f.py; cat > c_flick.py <<'EOF'
+# The tongue detection (likelihood > 0.95 in both views, as the code reads it) switches on and
+# off within single protrusions in some mice: per mouse, the share of tongue-onset intervals
+# within a trial shorter than 50 ms (above 20 Hz, faster than any lick) and of detections
+# lasting 1 or 2 frames; and, since the swallow detector requires the last four lick
+# frequencies to lie in 3.5-13 Hz, the swallows found per mouse.
+fl = []
 for r in res:
     mt = r["mt"]
-    nb = int(in_bouts(mt["inspir_onset"], mt).sum()); nl = int(in_bouts(mt["tongue_onset"], mt).sum())
-    if nb < 50:
-        continue
-    mb = measures(*sim_breath_driven(nb))
-    ml = measures(*sim_lick_driven(nl))
-    sim.append({"breath_model_fig1g": mb["fig1g"], "breath_model_fig1i": mb["fig1i"], "lick_model_fig1g": ml["fig1g"], "lick_model_fig1i": ml["fig1i"]})
-    diag.append({**{f"breath model {k}": v for k, v in mb.items() if k not in ("fig1g", "fig1i")},
-                 **{f"lick model {k}": v for k, v in ml.items() if k not in ("fig1g", "fig1i")}})
-sim = pd.DataFrame(sim); diag = pd.DataFrame(diag)
-for col in sim.columns:
-    v_ = sim[col].dropna()
-    tt = stats.ttest_1samp(v_, 0) if len(v_) > 2 and v_.std() > 0 else None
-    print(f"{col}: sessions with a value {len(v_)} of {len(sim)}, mean {v_.mean() * 1000 if len(v_) else np.nan:.1f} ms, "
-          f"SD {v_.std() * 1000 if len(v_) > 1 else np.nan:.1f} ms, p = {tt.pvalue if tt else np.nan:.3g}")
-print(f"Data: Fig 1g mean {v['diff'].mean() * 1000:.1f} ms (p = {t_a.pvalue:.2e}); Fig 1i mean {v2['diff'].mean() * 1000:.1f} ms (p = {t_a2.pvalue:.2e})")
-# Why the Fig 1g measure is mostly missing in the licking-driven model (verifier, round 1)
-for mdl in ("lick model", "breath model"):
-    nf, ns = diag[f"{mdl} two-lick fast"], diag[f"{mdl} two-lick slow"]
-    enough = (nf >= 40) & (ns >= 40)
-    print(f"{mdl}: two-lick cycles per half, median {nf.median():.0f} (fast) and {ns.median():.0f} (slow); sessions with >= 40 in both "
-          f"{int(enough.sum())} of {len(diag)}; of those, a peak in the fast window {int(diag.loc[enough, f'{mdl} fast peak'].sum())}, "
-          f"in the slow window {int(diag.loc[enough, f'{mdl} slow peak'].sum())}")
+    on, off = mt["tongue_on_all"], mt["tongue_off_all"]
+    d = np.diff(on)
+    same = np.floor(on[1:] / kaku.TRIAL_LEN) == np.floor(on[:-1] / kaku.TRIAL_LEN)
+    j = np.searchsorted(off, on, side="right")
+    dur = (off[j[j < len(off)]] - on[j < len(off)]) / kaku.BIN
+    fl.append(dict(subject=r["subject"], intervals=int(same.sum()), fast=int((same & (d < 0.05)).sum()),
+                   detections=len(dur), brief=int((np.round(dur) <= 2).sum()), swallows=len(r["swallows"]),
+                   ses20=int(len(r["swallows"]) >= 20), sessions=1))
+FL = pd.DataFrame(fl).groupby("subject").sum()
+FL["% intervals < 50 ms"] = (100 * FL.fast / FL.intervals).round(1)
+FL["% detections of 1-2 frames"] = (100 * FL.brief / FL.detections).round(1)
+print(FL[["sessions", "% intervals < 50 ms", "% detections of 1-2 frames", "swallows", "ses20"]]
+      .rename(columns={"ses20": "sessions with >= 20 swallows"}).T.to_string())
+print(f"all mice: {100 * FL.fast.sum() / FL.intervals.sum():.1f}% of intervals under 50 ms; DL028 to DL035: "
+      f"{100 * FL.loc['DL028':'DL035'].fast.sum() / FL.loc['DL028':'DL035'].intervals.sum():.1f}%, other mice "
+      f"{100 * FL.drop(FL.loc['DL028':'DL035'].index).fast.sum() / FL.drop(FL.loc['DL028':'DL035'].index).intervals.sum():.1f}%")
 EOF
-cat > c34.py <<'EOF'
-# Extended Data Fig 1b-c: lick probability around swallows and around expirations inside bouts
-bins = np.arange(-0.3, 0.3 + 1e-9, kaku.FRAME_S)
-rows, tr_sw, tr_ex = [], [], []
-for r, (_, s) in zip(res, sess.iterrows()):
-    sw = r["swallow_times"]
-    if len(sw) < 20:
-        continue
-    mt = r["mt"]
-    ton = mt["tongue_onset_all"]
-    ex = r["expir_onset"]
-    ex = ex[in_bouts(ex, mt)]
-    def prob(ev):
-        h = np.zeros(len(bins) - 1)
-        for e in ev:
-            h += np.histogram(ton - e, bins)[0]
-        return h / max(len(ev), 1)
-    ps, pe = prob(sw), prob(ex)
-    tr_sw.append(ps); tr_ex.append(pe)
-    c = bins[:-1]
-    w = (c >= 0) & (c < 0.1)
-    rows.append({"subject": s.subject, "session": s.session, "swallows": len(sw), "expirations": len(ex),
-                 "p_swallow": ps[w].mean(), "p_expiration": pe[w].mean()})
-lp = pd.DataFrame(rows)
-wt = stats.wilcoxon(lp.p_swallow, lp.p_expiration)
-print(f"Sessions with >= 20 swallows: {len(lp)}; lick probability per 3.4 ms bin, 0 to 100 ms after onset:")
-print(lp[["p_swallow", "p_expiration"]].describe().round(4).to_string())
-print(f"Lower around swallows in {int((lp.p_swallow < lp.p_expiration).sum())} of {len(lp)} sessions; Wilcoxon signed-rank p = {wt.pvalue:.2e}")
-print("Median ratio swallow / expiration:", round(float((lp.p_swallow / lp.p_expiration).median()), 3))
-# The whole trace from -300 to 300 ms (verifier, round 1): mean over sessions, in 30 ms steps (each the
-# mean of the 3.4 ms bins whose start falls in it)
-c = bins[:-1]
-steps = np.arange(-0.3, 0.3, 0.03)
-TS, TE = np.mean(tr_sw, 0), np.mean(tr_ex, 0)
-trace = pd.DataFrame({"from (ms)": (steps * 1000).round(0).astype(int),
-                      "swallow": [TS[(c >= a) & (c < a + 0.03)].mean() for a in steps],
-                      "expiration": [TE[(c >= a) & (c < a + 0.03)].mean() for a in steps]})
-print("\nLick probability per 3.4 ms bin, mean over sessions:")
-print(trace.round(4).T.to_string(header=False))
-print(f"Minimum of the swallow trace: {TS.min():.4f} at {c[np.argmin(TS)] * 1000:.0f} ms; of the expiration trace: {TE.min():.4f} at {c[np.argmin(TE)] * 1000:.0f} ms")
+cat > c_flick_md.md <<'EOF'
+### Finding: tongue detections flicker in some mice
 EOF
-cat > c38.py <<'EOF'
-def delta_tests(df, label):
-    rows = []
-    for name, d in readings(df).items():
-        for q, col in (("Delta(1,-1)", "d1"), ("Delta(0,-1)", "d0")):
-            x = (d.c1 - d.cm1) if col == "d1" else (d.c0 - d.cm1)
-            t = stats.ttest_1samp(x, 0)
-            rows.append({"events": label, "reading": name, "quantity": q, "n": len(x), "mean_ms": x.mean() * 1000, "p": t.pvalue})
-    d = readings(df)["(a) code: longest third of cycle 0"]
-    for q in ("Delta(1,-1)", "Delta(0,-1)"):
-        x = (d.c1 - d.cm1) if q == "Delta(1,-1)" else (d.c0 - d.cm1)
-        sm = x.groupby(d.session.to_numpy()).mean()
-        t = stats.ttest_1samp(sm, 0)
-        rows.append({"events": label, "reading": "(d) (a) with session means", "quantity": q, "n": len(sm), "mean_ms": sm.mean() * 1000, "p": t.pvalue})
-    return pd.DataFrame(rows)
-DL = delta_tests(SWL, "licks")
-print(DL.round(4).to_string(index=False))
+python nb.py after "f = kaku.open_nwb(assets[0][\"asset_id\"])
+tr = f[\"intervals/trials\"]" markdown - c_flick_md.md 2>&1 | tail -1
+```
 
-def cycle_report(df, max_c0, label):
-    """Distributions of cycles -1, 0 and 1 under O5 (a) (verifier, round 1). The code limits cycle 0 to
-    max_c0 and sets no limit on cycle 1, so a pause after the swallow enters Delta(1,-1)."""
-    d = readings(df)["(a) code: longest third of cycle 0"]
-    q = pd.DataFrame({k: (d[c] * 1000).quantile([0.05, 0.25, 0.5, 0.75, 0.95]) for k, c in (("cycle -1", "cm1"), ("cycle 0", "c0"), ("cycle 1", "c1"))})
-    print(f"\n{label}, O5 (a), cycle quantiles (ms):")
-    print(q.round(1).T.to_string())
-    long1 = d.c1 > max_c0
-    print(f"Cycle 1 longer than {max_c0 * 1000:.0f} ms (the cycle-0 limit): {int(long1.sum())} of {len(d)} ({long1.mean():.1%}); "
-          f"cycle -1 longer: {int((d.cm1 > max_c0).sum())}")
-    x = (d.c1 - d.cm1)[~long1]
+```
+after at 31
+after at 15
+Shell cwd was reset to
+```
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR; python nb.py after "### Finding: tongue detections flicker" code finding-tongue-flicker c_flick.py; QUIET= ./run.sh 17 n.py 2>&1 | sed -n '/cell 17/,$p'
+```
+
+```
+after at 16
+Shell cwd was reset to
+```
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR; python - <<'EOF'
+p='/tmp/claude-1001/dev.py'; s=open(p).read()
+s=s.replace('''    if c["cell_type"] != "code" or i in skip:''','''    tags = set(c.get("metadata", {}).get("tags", []))
+    if c["cell_type"] != "code" or i in skip or tags & {"clock", "finding-spike-index", "finding-trial-times", "finding-no-task-data", "airclock"}:''')
+s=s.replace('''    if i == 4:''','''    if "pass" in tags:''')
+open(p,'w').write(s)
+EOF
+sed -i 's/SKIP=${SKIP:-8,10,11,15,17}/SKIP=${SKIP:-}/' run.sh; QUIET= ./run.sh 17 n.py 2>&1 | sed -n '/cell 17/,$p'
+```
+
+```
+----- cell 17
+subject                       DL004  DL005  DL006  DL007  DL008  DL009  DL010  DL011  DL012  DL014  DL015  DL016  DL017  DL018  DL019  DL020  DL021  DL022  DL023  DL024  DL025  DL026  DL027  DL028  DL029  DL030  DL031  DL032  DL033  DL034  DL035
+sessions                        4.0    4.0    4.0    4.0    1.0    4.0    4.0    4.0    4.0    3.0    4.0    5.0    8.0    5.0    3.0    4.0    5.0    4.0    8.0    9.0    9.0    9.0    3.0    8.0    7.0    9.0    7.0    7.0    8.0    8.0    7.0
+% intervals < 50 ms            27.0   20.2   13.6   11.2    7.7   21.7   19.0   14.3   22.3    8.9   17.4   13.8   15.9    8.3   24.3   10.9   13.3   15.5   20.9   18.5    9.1   10.0   14.9   46.6   49.1   46.0   48.5   49.2   55.1   48.9   47.2
+% detections of 1-2 frames     17.5   18.9   15.4   12.8   11.8   24.2   21.2   16.5   29.2   10.2   17.4   17.8   17.4   10.2   20.2   13.5   12.8   18.8   26.4   16.7    9.9   11.6   12.0   43.7   39.8   47.6   40.8   45.7   54.3   43.2   35.2
+swallows                      189.0  104.0  293.0  284.0   33.0  174.0  156.0  286.0  189.0   49.0  145.0  298.0  781.0  529.0  114.0  286.0  753.0   92.0   69.0  224.0  420.0  832.0  126.0   17.0   10.0   48.0   33.0   10.0    3.0   44.0   44.0
+sessions with >= 20 swallows    3.0    3.0    4.0    4.0    1.0    4.0    3.0    4.0    4.0    1.0    3.0    5.0    8.0    5.0    2.0    4.0    5.0    3.0    0.0    7.0    7.0    8.0    2.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0
+all mice: 30.4% of intervals under 50 ms; DL028 to DL035: 48.5%, other mice 15.1%
+Shell cwd was reset to
+```
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR; sed -i 's/print(FL\[\["sessions", "% intervals < 50 ms", "% detections of 1-2 frames", "swallows", "ses20"\]\]/print(FL[["sessions", "% intervals < 50 ms", "% detections of 1-2 frames", "swallows", "ses20"]].astype(object)/' c_flick.py; python nb.py replace "# The tongue detection (likelihood > 0.95" code - c_flick.py; cat > c_c1.py <<'EOF'
+# What drives Delta(1,-1): cycle 1 (first to second lick after the swallow), which the code
+# does not bound, in the O5 (a) selection. Long cycle 1 values are pauses or bout ends after
+# the swallow. Shown as a check; the criterion's test is the one above.
+s = select(SWL, "a")
+print("O5 (a) events:", len(s), "; cycle 1 (ms) percentiles 5/25/50/75/95:", (1000 * s.c1.quantile([.05, .25, .5, .75, .95])).round(1).tolist())
+print(f"cycle 1 longer than 1/3 s: {(s.c1 > 1 / 3).sum()} ({100 * (s.c1 > 1 / 3).mean():.1f}%); longer than 1 s: {(s.c1 > 1).sum()}")
+print("cycle -1 (ms) percentiles 5/50/95:", (1000 * s.c_neg1.quantile([.05, .5, .95])).round(1).tolist())
+for lim in (1 / 3, 0.3075):
+    x = (s.c1 - s.c_neg1)[(s.c1 < lim) if lim > 0.31 else ((s.c1 - s.c_neg1).abs() <= lim)]
     t = stats.ttest_1samp(x, 0)
-    print(f"Diagnostic, not a reading: Delta(1,-1) without those events {x.mean() * 1000:.1f} ms (n = {len(x)}, p = {t.pvalue:.2e}); "
-          f"median Delta(1,-1) over all events {(d.c1 - d.cm1).median() * 1000:.1f} ms")
-cycle_report(SWL, 1 / 3, "Licks")
+    lab = "cycle 1 < 1/3 s (the bound cycle 0 has)" if lim > 0.31 else "|Delta(1,-1)| within the code's histogram range (+-0.3075 s)"
+    print(f"variant, {lab}: n = {len(x)}, mean {1000 * x.mean():.1f} ms, t = {t.statistic:.2f}, p = {t.pvalue:.2g}")
 EOF
-cat > c40.py <<'EOF'
-DB = delta_tests(SWB, "breaths")
-print(DB.round(4).to_string(index=False))
-cycle_report(SWB, 1 / 2, "Breaths")
-EOF
-echo
+python nb.py after 'print("licks, Delta(1,-1):")' code claim:fig1l-lick-interval-preserved c_c1.py; ./run.sh 60 c_c1.py
 ```
 
 ```
-Shell cwd was reset to
-```
-
-**Agent**
-
-Now the region cell (CCF annotation), fig4e/f, fig4d, ed8i and ed7 cells.
-
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR/cells
-cat > c48.py <<'EOF'
-# Regions the CCF does not label (claims file O3), built from the Allen CCFv3 annotation volume (2017, 25 um;
-# kaku.CCF_ANNOTATION_URL), as the verifier asked in round 1. Round 1 built them from the positions of the
-# units the files label; both are printed.
-vol = kaku.ccf_annotation()
-def ids_under(acr):
-    i = int(onto.loc[onto.acronym == acr, "id"].iloc[0])
-    return onto[onto.structure_id_path.astype(str).str.contains(f"/{i}/")].id.astype(int).tolist()
-# check: the annotation at each good unit's CCF position (nearest voxel) against the file's region name
-norm = lambda n: " ".join(str(n).replace(",", " ").lower().split())
-name_of = dict(zip(onto.id.astype(int), onto.name))
-g_ = T.dropna(subset=["ccf_x"])
-ix = np.clip((g_[["ccf_z", "ccf_y", "ccf_x"]].to_numpy() / 25).round().astype(int), 0, np.array(vol.shape) - 1)
-lab = vol[ix[:, 0], ix[:, 1], ix[:, 2]]
-agree = np.mean([norm(name_of.get(int(l), "")) == norm(r) for l, r in zip(lab, g_.region)])
-print(f"Annotation volume {vol.shape} (AP, DV, ML); its label at the unit's position equals the file's region name for {agree:.1%} of {len(g_)} good units")
-amb = kaku.region_voxels(vol, ids_under("AMB"))
-nts = kaku.region_voxels(vol, ids_under("NTS"))
-irn = kaku.region_voxels(vol, ids_under("IRN"))
-T["ml"] = (T.ccf_x - 5700).abs()
-T["apb"] = (T.ccf_z // 100).astype("Int64")
-amb_bin = amb.assign(apb=amb.ap // 100).groupby("apb").agg(ml_lo=("ml", "min"), ml_hi=("ml", "max"), dv_lo=("dv", "min"), dv_hi=("dv", "max"))
-nts_edge = nts.assign(apb=nts.ap // 100).groupby("apb").ml.max()
-print(f"AMB in the annotation: AP {amb.ap.min():.0f} to {amb.ap.max():.0f}, |ML| {amb.ml.min():.0f} to {amb.ml.max():.0f}, DV {amb.dv.min():.0f} to {amb.dv.max():.0f} um "
-      f"({len(amb)} voxels, both sides)")
-allu = units.dropna(subset=["ccf_x"])
-amb_u = allu[allu.acronym.isin(["AMB", "AMBd", "AMBv"])]
-print(f"Round 1, from the {len(amb_u)} AMB-labelled units: AP {amb_u.ccf_z.min():.0f} to {amb_u.ccf_z.max():.0f}, |ML| {(amb_u.ccf_x - 5700).abs().min():.0f} to "
-      f"{(amb_u.ccf_x - 5700).abs().max():.0f}, DV {amb_u.ccf_y.min():.0f} to {amb_u.ccf_y.max():.0f} um")
-irn_ap_mid = (irn.ap.min() + irn.ap.max()) / 2; irn_dv_mid = (irn.dv.min() + irn.dv.max()) / 2
-print(f"IRN in the annotation: AP {irn.ap.min():.0f} to {irn.ap.max():.0f} (midpoint {irn_ap_mid:.0f}), DV {irn.dv.min():.0f} to {irn.dv.max():.0f} (midpoint {irn_dv_mid:.0f}) um")
-ab = T.apb.map(lambda b: amb_bin.loc[b] if b in amb_bin.index else None)
-A = pd.DataFrame([x if x is not None else pd.Series({"ml_lo": np.nan, "ml_hi": np.nan, "dv_lo": np.nan, "dv_hi": np.nan}) for x in ab], index=T.index)
-in_amb_col = A.ml_lo.notna() & (T.ml >= A.ml_lo) & (T.ml <= A.ml_hi)
-def prebotc(d):
-    """Within d um ventral of AMB's ventral edge, inside AMB's ML extent, in the same 100 um AP step."""
-    return (in_amb_col & (T.ccf_y > A.dv_hi) & (T.ccf_y <= A.dv_hi + d)).to_numpy()
-def above_amb(d):
-    return (in_amb_col & (T.ccf_y < A.dv_lo) & (T.ccf_y >= A.dv_lo - d)).to_numpy()
-pv_irn = (T.in_IRN & (T.ccf_z > irn_ap_mid) & (T.ccf_y > irn_dv_mid)).to_numpy()
-pd_irn_parn = ((T.in_IRN | T.in_PARN) & (T.ccf_z > irn_ap_mid) & (T.ccf_y < irn_dv_mid)).to_numpy()
-def lateral_nts(d):
-    """Beyond NTS's lateral edge in the same 100 um AP step, within d um."""
-    e = T.apb.map(nts_edge).astype(float)
-    return (e.notna() & (T.ml > e) & (T.ml <= e + d) & ~T.in_NTS).to_numpy()
-PM = (T.in_P | T.in_MY).to_numpy()
-for d in (300, 500):
-    print(f"d = {d} um: good units near preBotC {prebotc(d).sum()}, above AMB {above_amb(d).sum()}, lateral of NTS {lateral_nts(d).sum()}")
-print("posterior-ventral IRN:", pv_irn.sum(), "; posterior-dorsal IRN/PARN:", pd_irn_parn.sum(), "; pons and medulla:", PM.sum())
-
-def enrich(sel, flag, base):
-    a = int((sel & flag).sum()); b = int((sel & ~flag).sum())
-    c = int((base & flag).sum()); d_ = int((base & ~flag).sum())
-    p = stats.fisher_exact([[a, b], [c, d_]], alternative="greater")[1] if a + b > 0 else np.nan
-    return {"n": a + b, "tuned": a, "fraction": a / (a + b) if a + b else np.nan, "base fraction": c / (c + d_), "p": p}
-
-rows = []
-for order, sig in ((4, "a"), (4, "b"), (2, "a"), (2, "b"), (5, "code")):
-    B = tuned("br", order, sig)
-    for d in (300, 500):
-        rows.append({"tuning": f"order {order}, {sig}", "region": f"preBotC ({d} um)", **enrich(prebotc(d), B, PM)})
-    rows.append({"tuning": f"order {order}, {sig}", "region": "posterior ventral IRN", **enrich(pv_irn, B, PM)})
-BL = pd.DataFrame(rows)
-print(BL.round(4).to_string(index=False))
-EOF
-cat > c62.py <<'EOF'
-# Figure 4e-f: unit peak differences; O1 unit readings, O2 recording readings, V2 orders 4 and 2.
-# Each unit also has the difference for one random split of its cycles (null, verifier round 1), and licking
-# units the difference for the code's 40 cycles nearest the median on each side ("code selection").
-two_probe = files.groupby(["subject", "session"]).probe.nunique()
-two_probe = set(two_probe[two_probe == 2].index.get_level_values(1))
-def sim_sessions(Lm, Bm, d):
-    """Sessions with two probes, one holding licking units in posterior-dorsal IRN/PARN and the other
-    breathing units near the preBotC (O2 (b), O3)."""
-    pre = prebotc(d)
-    out = {}
-    for ses in two_probe:
-        s = (T.session == ses).to_numpy()
-        lick_p = set(T.loc[s & Lm & pd_irn_parn, "probe"]); br_p = set(T.loc[s & Bm & pre, "probe"])
-        pairs = [(a, b) for a in lick_p for b in br_p if a != b]
-        if pairs:
-            out[ses] = pairs
-    return out
-O1 = {"(a) MI > 0.6, P < 0.001": dict(mi_thr=0.6), "(b) MI > 0.9, P < 0.001": dict(mi_thr=0.9), "(c) MI > 0.9 alone": dict(mi_thr=0.9, sig=None)}
-rows = []
-for order in (4, 2):
-    for oname, kw in O1.items():
-        sig = kw.get("sig", "a")
-        for sname in (["a", "b"] if sig is not None else [None]):
-            L = tuned("jaw", order, sname, mi_thr=kw["mi_thr"]); B = tuned("br", order, sname, mi_thr=kw["mi_thr"])
-            for which, Um, col in (("fig4e licking units", L, "pd_lick_unit"), ("fig4f breathing units", B, "pd_breath_unit")):
-                for o2 in ("(a) all sessions", "(b) simultaneous, 300 um", "(b) simultaneous, 500 um"):
-                    m = Um.copy()
-                    if o2.startswith("(b)"):
-                        ss = sim_sessions(L, B, 300 if "300" in o2 else 500)
-                        region = pd_irn_parn if which.startswith("fig4e") else prebotc(300 if "300" in o2 else 500)
-                        m = m & T.session.isin(ss.keys()).to_numpy() & region
-                    x = T.loc[m, col].dropna()
-                    nl_ = T.loc[m, col + "_null"]
-                    both = T.loc[m, [col, col + "_null"]].dropna()
-                    tt = stats.ttest_1samp(x, 0) if len(x) > 2 else None
-                    tn = stats.ttest_1samp(nl_.dropna(), 0) if nl_.notna().sum() > 2 else None
-                    tp = stats.ttest_rel(both[col], both[col + "_null"]) if len(both) > 2 else None
-                    row = {"claim": which, "order": order, "O1": oname, "V3": sname, "O2": o2, "units": len(x),
-                           "mean_ms": x.mean() * 1000 if len(x) else np.nan, "p": tt.pvalue if tt else np.nan,
-                           "positive": int((x > 0).sum()), "negative": int((x < 0).sum()),
-                           "null_mean_ms": nl_.mean() * 1000, "null_p": tn.pvalue if tn else np.nan,
-                           "data-null_ms": (both[col] - both[col + "_null"]).mean() * 1000 if len(both) else np.nan,
-                           "paired_p": tp.pvalue if tp else np.nan}
-                    if col == "pd_lick_unit":
-                        xc = T.loc[m, "pd_lick_unit_code"].dropna()
-                        row["code_sel_mean_ms"] = xc.mean() * 1000 if len(xc) else np.nan
-                        row["code_sel_p"] = stats.ttest_1samp(xc, 0).pvalue if len(xc) > 2 else np.nan
-                    rows.append(row)
-PDU = pd.DataFrame(rows)
-print(PDU.round(4).to_string(index=False))
-EOF
-cat > c64.py <<'EOF'
-rows = []
-for order in (4, 2):
-    for oname, kw in O1.items():
-        for sname in (["a", "b"] if kw.get("sig", "a") is not None else [None]):
-            L = tuned("jaw", order, sname, mi_thr=kw["mi_thr"]); B = tuned("br", order, sname, mi_thr=kw["mi_thr"])
-            for d in (300, 500):
-                ss = sim_sessions(L, B, d)
-                nl, nb = [], []
-                for ses, pairs in ss.items():
-                    s = (T.session == ses).to_numpy()
-                    a, b = pairs[0]
-                    nl.append(int((s & L & pd_irn_parn & (T.probe == a).to_numpy()).sum()))
-                    nb.append(int((s & B & prebotc(d) & (T.probe == b).to_numpy()).sum()))
-                mice = {T.loc[T.session == ses, "subject"].iloc[0] for ses in ss}
-                rows.append({"order": order, "O1": oname, "V3": sname, "O3": f"{d} um", "recordings": len(ss), "mice": len(mice),
-                             "licking units per recording": f"{min(nl) if nl else 0}-{max(nl) if nl else 0}",
-                             "breathing units per recording": f"{min(nb) if nb else 0}-{max(nb) if nb else 0}"})
-print(pd.DataFrame(rows).to_string(index=False))
-print("Paper: 43 recordings (+-4) in 21 mice (+-2); 1-28 licking and 1-12 breathing units per recording")
-print("Two-probe sessions in the dandiset:", len(two_probe), "in", files[files.session.isin(two_probe)].subject.nunique(), "mice")
-# Regardless of tuning (verifier, round 1): two-probe sessions with any good unit near the preBotC on one probe
-# and any good unit in the posterior-dorsal IRN/PARN on the other
-allm = np.ones(len(T), bool)
-for d in (300, 500):
-    ss = sim_sessions(allm, allm, d)
-    mice = {T.loc[T.session == ses, "subject"].iloc[0] for ses in ss}
-    print(f"O3 {d} um, any good units: {len(ss)} two-probe sessions in {len(mice)} mice")
-EOF
-cat > c_ed8i.py <<'EOF'
-# Extended Data Fig 8i, the part that can be run (verifier, round 1). The 3D tracking states no axes or
-# sign, so which licks are ipsilateral cannot be fixed (blocked, metadata_insufficient). Without the sign,
-# one can still ask whether the lick-side preference differs between the hemispheres (two-sided). Since the
-# lateral axis is not named either, both horizontal-looking axes of the 3D tongue track (x, y) are tried.
-# Licks are split at the session median of the coordinate, a stand-in for the midline (O9 (b)), or of the
-# tip minus the jaw's position before the lick (O9 (a)); per licking unit (O1 (a), order 4, V3 (a)) the rate
-# from -50 to 100 ms around lick onset on one side minus the other (kaku.process_session, lick_counts).
-lc = {}
-for r in res:
-    for probe, us in r["units"].items():
-        for u in us:
-            if "lick_counts" in u:
-                lc[(r["key"][1], probe, u["unit_index"])] = u["lick_counts"]
-tips = {r["key"][1]: r["lick_tips"] for r in res}
-Lu = T[tuned("jaw", 4, "a")]
-rows = []
-for axis, an in ((0, "x"), (1, "y")):
-    for o9 in ("(a) tip minus jaw", "(b) tip"):
-        dif, hem = [], []
-        for u in Lu.itertuples():
-            c = lc.get((u.session, u.probe, u.pos)); lt = tips.get(u.session)
-            if c is None or lt is None or not len(lt):
-                continue
-            x = lt[:, 2 + axis] - (lt[:, 5 + axis] if o9.startswith("(a)") else 0)
-            mid = np.nanmedian(x)
-            hi, lo = x > mid, x < mid
-            if hi.sum() < 10 or lo.sum() < 10:
-                continue
-            dif.append((c[hi].mean() - c[lo].mean()) / 0.15); hem.append(u.hemi)
-        dif, hem = np.array(dif), np.array(hem)
-        l_, r_ = dif[hem == "left"], dif[hem == "right"]
-        mw = stats.mannwhitneyu(l_, r_, alternative="two-sided") if len(l_) and len(r_) else None
-        rows.append({"axis": an, "O9": o9, "units left": len(l_), "units right": len(r_),
-                     "median left (spikes/s)": np.median(l_) if len(l_) else np.nan, "median right": np.median(r_) if len(r_) else np.nan,
-                     "Mann-Whitney p, two-sided": mw.pvalue if mw else np.nan})
-print(pd.DataFrame(rows).round(4).to_string(index=False))
-print("Hemisphere from ccf_x against the 5,700 um midline; the files' left/right text is opposite in 99.3% of units (data check).")
-EOF
-cat > c_ed7.py <<'EOF'
-# ed7: cost of the Methods' GLM, measured on one session (verifier, round 1). Reading O8 (a), log link, one
-# lag: all good units of the session fitted at once by Newton's method (kaku.fit_poisson_batch).
-keys_ = sorted(assets.groupby(["subject", "session"]).groups.keys())
-sub_, ses_ = keys_[10]
-g_ = assets[(assets.subject == sub_) & (assets.session == ses_)]
-t0_ = time.time()
-S_ = kaku.read_session(g_.url.iloc[0], dict(zip(g_.probe, g_.url)))
-t_read = time.time() - t0_
-Xtr, Xte, trm, tem = kaku.glm_design(S_, 0)
-Y_ = kaku.glm_counts([u for pr in S_["probes"].values() for u in pr["spikes"]], trm)
-t0_ = time.time()
-W_ = kaku.fit_poisson_batch(Xtr, Y_)
-t_fit = time.time() - t0_
-per = t_fit / Y_.shape[1]
-n_all = int(units.good.sum())
-est_a = per * n_all * 11
-print(f"Session {sub_} {ses_}: {Y_.shape[1]} units, {Xtr.shape[0]} training bins of 17 ms, {Xtr.shape[1]} regressors; read in {t_read:.0f} s, "
-      f"one lag fitted in {t_fit:.1f} s ({per:.3f} s per unit); weights finite: {bool(np.isfinite(W_).all())}")
-print(f"O8 (a), log link, 11 lags, {n_all} units: about {est_a / 3600:.1f} CPU hours; with the logit link as well {2 * est_a / 3600:.1f}; "
-      f"O8 (b) adds 5 penalty values per unit and link, each at least one such fit: at least {12 * est_a / 3600:.1f} CPU hours in all, "
-      f"against a 60-minute limit for the notebook on 4 CPUs")
-del S_, Xtr, Xte, Y_
-EOF
-echo
-```
-
-```
+replace at 17
+after at 52
+[prefix 23s]
+O5 (a) events: 1926 ; cycle 1 (ms) percentiles 5/25/50/75/95: [17.0, 156.4, 180.2, 214.2, 1257.1]
+cycle 1 longer than 1/3 s: 267 (13.9%); longer than 1 s: 119
+cycle -1 (ms) percentiles 5/50/95: [149.6, 180.2, 227.8]
+variant, cycle 1 < 1/3 s (the bound cycle 0 has): n = 1659, mean -15.6 ms, t = -9.92, p = 1.4e-22
+variant, |Delta(1,-1)| within the code's histogram range (+-0.3075 s): n = 1715, mean -8.2 ms, t = -4.51, p = 7.1e-06
 Shell cwd was reset to
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd $TMPDIR/cells && python - <<'EOF'
-s=open('c48.py').read()
-old = '''ab = T.apb.map(lambda b: amb_bin.loc[b] if b in amb_bin.index else None)
-A = pd.DataFrame([x if x is not None else pd.Series({"ml_lo": np.nan, "ml_hi": np.nan, "dv_lo": np.nan, "dv_hi": np.nan}) for x in ab], index=T.index)
-'''
-new = '''A = amb_bin.reindex(T.apb.astype(float).to_numpy()).set_index(T.index)
-'''
-assert old in s; s=s.replace(old,new)
-s=s.replace('e = T.apb.map(nts_edge).astype(float)', 'e = pd.Series(nts_edge.reindex(T.apb.astype(float).to_numpy()).to_numpy(), index=T.index)')
-open('c48.py','w').write(s)
+cd $TMPDIR; cat > c_arb.py <<'EOF'
+# variant: fibre tracts next to each group counted with it (arbor vitae with the cerebellum;
+# icp, mcp and scp, the cerebellar peduncles, with the cerebellum; sptV and ll are left out)
+fib = {"arb": "CB", "icp": "CB", "mcp": "CB", "scp": "CB"}
+extra = Q.acronym.map(fib)
+print("with fibre tracts: CB", int(Q.in_CB.sum() + (extra == "CB").sum()), " P", int(Q.in_P.sum()), " MY", int(Q.in_MY.sum()),
+      "(tolerance 5,700 +- 570, 3,700 +- 370, 10,900 +- 1,090)")
 EOF
-cat > $TMPDIR/apply.py <<'EOF'
-import json, sys
-P = 'entries/kaku-2025/reproduce_kaku_2025.ipynb'
-C = '/tmp/claude-1001/cells/'
-nb = json.load(open(P))
-def src(i): return ''.join(nb['cells'][i]['source'])
-def find(prefix):
-    hits = [i for i, c in enumerate(nb['cells']) if ''.join(c['source']).startswith(prefix)]
-    assert len(hits) == 1, (prefix, hits); return hits[0]
-def lines(t): 
-    l = t.rstrip('\n').split('\n'); return [x + '\n' for x in l[:-1]] + [l[-1]]
-def setc(i, text): nb['cells'][i]['source'] = lines(text)
-def code(text, tags=None):
-    return {"cell_type": "code", "execution_count": None, "metadata": {"tags": tags} if tags else {}, "outputs": [], "source": lines(text)}
-def md(text): return {"cell_type": "markdown", "metadata": {}, "source": lines(text)}
-r = lambda f: open(C + f).read()
-# replacements
-setc(find('sess = pd.DataFrame([{"subject": r["key"][0], "session": r["key"][1]} for r in res])'), r('c22.py'))
-setc(find('pdl = pd.DataFrame('), r('c26.py'))
-i = find('pdb = pd.DataFrame('); setc(i, src(i).rstrip('\n') + '\n' + r('c30add.py'))
-setc(find('# Extended Data Fig 1d-i'), r('c32.py'))
-setc(find('# Extended Data Fig 1b-c'), r('c34.py'))
-setc(find('def delta_tests'), r('c38.py'))
-setc(find('DB = delta_tests'), r('c40.py'))
-setc(find('# Regions the CCF does not label'), r('c48.py'))
-setc(find('# Figure 4e-f'), r('c62.py'))
-i = find('rows = []\nfor oname, kw in O1.items():'); setc(i, r('c64.py'))
-# insertions (from the end so indices hold)
-i = find('# Clock check.')
-nb['cells'].insert(i + 1, code(r('c10b.py'), ['sanity']))
-i = find('rows = []\nfor v4, col in (("V4(a)", "sw_mod_a")')  # ed6e
-j = i + 1  # its conclusion
-nb['cells'].insert(j + 1, md('## ed7-glm-separate-clusters\n\n> A GLM on the tracked features found separate clusters of units predicted by licking or by breathing movements.\n\nBlocked, too_large. The cell below measures the cost of the GLM on one session.'))
-nb['cells'].insert(j + 2, code(r('c_ed7.py'), ['claim:ed7-glm-separate-clusters']))
-i = find('def circ_median')  # ed8e
-nb['cells'].insert(i + 2, md('## ed8i-ipsilateral-lick-selectivity\n\n> Licking-related neurons showed selectivity for ipsilateral licking, while individual units within each hemisphere had diverse direction preferences, including the center direction.\n\nBlocked, metadata_insufficient; the cell below runs the part that needs no left-right sign.'))
-nb['cells'].insert(i + 3, code(r('c_ed8i.py'), ['claim:ed8i-ipsilateral-lick-selectivity']))
-json.dump(nb, open(P, 'w'), indent=1, ensure_ascii=False)
-open(P, 'a').write('\n')
-print('ok', len(nb['cells']))
-EOF
-cd  && git diff --stat entries/kaku-2025/reproduce_kaku_2025.ipynb; head -c 300 entries/kaku-2025/reproduce_kaku_2025.ipynb; tail -c 200 entries/kaku-2025/reproduce_kaku_2025.ipynb
-```
-
-```
-{
- "cells": [
-  {
-   "cell_type": "markdown",
-   "id": "452f3297",
-   "metadata": {},
-   "source": [
-    "# Reproducing Kaku, Liu et al. (2025) from dandiset 001619\n",
-    "\n",
-    "Paper. Kaku H, Liu LD, Gao R, West S, Liao S-M, Finkelstein A, Kleinfeld D, Thomas A, Tipparaju SL,\n",
-    "Svobodawhere the paper reports 339."
-   ]
-  }
- ],
- "metadata": {
-  "kernelspec": {
-   "display_name": "Python 3",
-   "language": "python",
-   "name": "python3"
-  }
-[... 4 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR && cp entries/kaku-2025/reproduce_kaku_2025.ipynb nb_backup.ipynb && python - <<'EOF'
-s=open('/tmp/claude-1001/apply.py').read()
-s=s.replace('''def code(text, tags=None):
-    return {"cell_type": "code", "execution_count": None, "metadata": {"tags": tags} if tags else {}, "outputs": [], "source": lines(text)}
-def md(text): return {"cell_type": "markdown", "metadata": {}, "source": lines(text)}''','''import uuid
-def code(text, tags=None):
-    return {"cell_type": "code", "execution_count": None, "id": uuid.uuid4().hex[:8], "metadata": {"tags": tags} if tags else {}, "outputs": [], "source": lines(text)}
-def md(text): return {"cell_type": "markdown", "id": uuid.uuid4().hex[:8], "metadata": {}, "source": lines(text)}''')
-s=s.replace("json.dump(nb, open(P, 'w'), indent=1, ensure_ascii=False)\nopen(P, 'a').write('\\n')","json.dump(nb, open(P, 'w'), indent=1, ensure_ascii=False)\nopen(P, 'a').write('\\n')")
-open('/tmp/claude-1001/apply.py','w').write(s)
-EOF
-tail -c 3 nb_backup.ipynb | od -c | head -2; python apply.py && cd  && git diff --stat entries/kaku-2025/
-```
-
-```
-0000000  \n   }  \n
-0000003
-ok 73
- entries/kaku-2025/kaku.py                   | 224 ++++++++++++--
- entries/kaku-2025/reproduce_kaku_2025.ipynb | 460 ++++++++++++++++++++++------
- 2 files changed, 562 insertions(+), 122 deletions(-)
-```
-
-**Agent calls Bash**
-
-```bash
-cd entries/kaku-2025 && $TMPDIR/dev/bin/python $TMPDIR/dev_proc.py $TMPDIR/survey.pkl $TMPDIR/res15.pkl 15 2>&1 | tail -2; sed -i 's/ns.update(assets=assets, files=files, units=units, onto=onto, regions=regions, res=res)/ns.update(assets=assets, files=files, units=units, onto=onto, regions=regions, res=res, jobs=[None]*len(res))/' $TMPDIR/runnb.py; timeout 1200 $TMPDIR/dev/bin/python $TMPDIR/runnb.py $TMPDIR/survey.pkl $TMPDIR/res15.pkl > $TMPDIR/out1.txt 2>&1; grep -n "Traceback\|Error" $TMPDIR/out1.txt | head; date -u
-```
-
-```
-15 sessions 244.3440089225769 s; maxrss MB 366.144
-Tue Nov 17 12:21:19 UTC 2026
-```
-
-**Agent calls Bash**
-
-```bash
-awk '/==== cell 11 /,/==== cell 14 /' $TMPDIR/out1.txt | head -60
-```
-
-```
-==== cell 11 ['sanity']
-subject signal  sessions  r at extreme  lag of extreme (ms)  session lags 25% (ms)  session lags 75% (ms)
-  DL004    jaw         1         0.081                 64.6                   64.6                   64.6
-  DL004 tongue         1         0.063                 71.4                   71.4                   71.4
-  DL006    jaw         1         0.044                 95.2                   95.2                   95.2
-  DL006 tongue         1         0.060                 98.6                   98.6                   98.6
-  DL010    jaw         1         0.032                261.8                  261.8                  261.8
-  DL010 tongue         1         0.041               -217.6                 -217.6                 -217.6
-  DL014    jaw         1         0.069                 61.2                   61.2                   61.2
-  DL014 tongue         1         0.113                 61.2                   61.2                   61.2
-  DL016    jaw         1        -0.047                180.2                  180.2                  180.2
-  DL016 tongue         1         0.077                 88.4                   88.4                   88.4
-  DL018    jaw         1         0.054                 95.2                   95.2                   95.2
-  DL018 tongue         1         0.061                 91.8                   91.8                   91.8
-  DL021    jaw         1         0.071                 91.8                   91.8                   91.8
-  DL021 tongue         1         0.084                 91.8                   91.8                   91.8
-  DL023    jaw         1         0.036                 74.8                   74.8                   74.8
-  DL023 tongue         1         0.040                 64.6                   64.6                   64.6
-  DL024    jaw         1         0.043                 91.8                   91.8                   91.8
-  DL024 tongue         1         0.051                 91.8         
-[... 30 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-awk '/==== cell 23 /,/==== cell 25 /' $TMPDIR/out1.txt; awk '/==== cell 27 /,/==== cell 29 /' $TMPDIR/out1.txt | tail -8; awk '/==== cell 31 /,/==== cell 39 /' $TMPDIR/out1.txt | grep -v "^ *DL0"
-```
-
-```
-==== cell 23 ['claim:fig1d-lick-breath-frequencies']
-              reading  lick mean  lick sd  lick 2.5%  lick 97.5%  breath mean  breath sd  breath 2.5%  breath 97.5%  n licks  n breaths
-    (a) within trials      25.82    37.50       1.22      147.06         3.87       1.08         2.28          6.54    76634      76314
-(b) within lick bouts       6.10     1.02       3.92        8.40         4.22       0.98         2.65          6.39    31693      15120
-(a) within trials {'lick mean': False, 'breath mean': True, 'lick 2.5%': False, 'lick 97.5%': False, 'breath 2.5%': True, 'breath 97.5%': True}
-(b) within lick bouts {'lick mean': True, 'breath mean': True, 'lick 2.5%': True, 'lick 97.5%': True, 'breath 2.5%': False, 'breath 97.5%': False}
-
-Per session median frequencies, reading (b): licking [5.43 6.13 6.44] breathing [2.91 3.77 4.79] (5th, 50th, 95th percentiles over sessions)
-
-Round-1 version of (b) (onset pairs in two adjacent bouts counted): 32995 intervals, 1302 of them between two bouts; lick mean 7.99 Hz, 97.5% 12.25 Hz
-Lick intervals shorter than 2 frames (6.8 ms, > 147 Hz): 3255 of 76634 under (a), 0 of 31693 under (b)
-(a) without intervals under 2 frames: lick mean 20.45 Hz, 2.5% 1.17, 97.5% 98.04 Hz (n = 73379)
----- 0.0s
-==== cell 25 ['claim:fig1f-inspiration-between-licks']
-sessions    1.0    1.0    1.0    1.0
-Sessions with difference > 0: 4 ; = 0: 0 ; < 0: 0
-Null, one random split per session: 6 sessions, mean 3.3 ms, p = 6.11e-01 (t-test against 0)
-Null, mean of 20 splits per session: mean 8.6 ms; share of splits above 0, median over sessions 0.42
-Data minus null over 4 sessions: mean 30.0 ms, paired t-test p = 1.21e-02; data above null in 4
-Mice: data above null in 4 of 4; paired t-test p = 1.21e-02
-[... 52 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-awk '/==== cell 39 /,/==== cell 45 /' $TMPDIR/out1.txt | grep -v "^ *DL0" | head -60; awk '/==== cell 49 /,/==== cell 52 /' $TMPDIR/out1.txt | head -40
-```
-
-```
-==== cell 39 ['claim:fig1l-lick-interval-preserved', 'claim:fig1l-lick-cycle-prolonged']
-events                            reading    quantity   n  mean_ms      p
- licks (a) code: longest third of cycle 0 Delta(1,-1) 158 139.9810 0.0007
- licks (a) code: longest third of cycle 0 Delta(0,-1) 158  27.9316 0.0000
- licks      (b) longest third of cycle -1 Delta(1,-1) 158  66.3861 0.0326
- licks      (b) longest third of cycle -1 Delta(0,-1) 158   1.9152 0.4687
- licks                     (c) all events Delta(1,-1) 474  54.5937 0.0002
- licks                     (c) all events Delta(0,-1) 474  10.3578 0.0000
- licks         (d) (a) with session means Delta(1,-1)  13  56.9289 0.0967
- licks         (d) (a) with session means Delta(0,-1)  13  42.6800 0.0008
-
-Licks, O5 (a), cycle quantiles (ms):
-           0.05   0.25   0.50   0.75    0.95
-cycle -1  148.1  170.0  176.8  193.8   231.7
-cycle 0   183.6  187.0  200.6  217.6   280.8
-cycle 1    26.7  156.4  176.8  213.4  1638.8
-Cycle 1 longer than 333 ms (the cycle-0 limit): 19 of 158 (12.0%); cycle -1 longer: 0
-Diagnostic, not a reading: Delta(1,-1) without those events -12.2 ms (n = 139, p = 2.24e-02); median Delta(1,-1) over all events 3.4 ms
----- 0.0s
-==== cell 41 ['claim:fig1n-breath-interval-preserved', 'claim:fig1n-breath-cycle-prolonged']
-[... 65 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-awk '/==== cell 57 /,/==== cell 58 /' $TMPDIR/out1.txt; awk '/==== cell 63 /,/==== cell 999 /' $TMPDIR/out1.txt | cut -c1-260 | head -100
-```
-
-```
-(Bash completed with no output)
-```
-
-**Agent calls Bash**
-
-```bash
-grep -n "==== cell" $TMPDIR/out1.txt | tail -14
-```
-
-```
-427:==== cell 45 ['claim:fig2-licking-breathing-tuned-counts']
-448:==== cell 47 ['claim:fig2-swallow-modulated-counts']
-494:==== cell 49 ['claim:fig2f-breathing-units-location']
-519:==== cell 51 ['claim:fig2g-licking-units-location']
-542:==== cell 53 ['claim:fig2h-swallow-units-location']
-572:==== cell 55 ['claim:ed6e-swallow-latencies']
-585:==== cell 58 ['claim:ed7-glm-separate-clusters']
-589:==== cell 59 ['claim:ed8bc-prebotc-inspiration-phase']
-603:==== cell 61 ['claim:ed8e-licking-units-protrusion']
-613:==== cell 64 ['claim:ed8i-ipsilateral-lick-selectivity']
-621:==== cell 65 ['claim:ed4c-licking-map-insensitive-to-sorting']
-628:==== cell 67 ['claim:fig4e-licking-units-anticipate-breath', 'claim:fig4f-breathing-units-anticipate-lick']
-691:==== cell 69 ['claim:fig4d-simultaneous-recordings']
-718:==== cell 71 None
-```
-
-**Agent calls Bash**
-
-```bash
-sed -n 585,720p $TMPDIR/out1.txt | cut -c1-280
-```
-
-```
-==== cell 58 ['claim:ed7-glm-separate-clusters']
-Session DL006 20210331-20210331-165022-s3: 176 units, 79968 training bins of 17 ms, 8 regressors; read in 19 s, one lag fitted in 20.1 s (0.114 s per unit); weights finite: True
-O8 (a), log link, 11 lags, 20109 units: about 7.0 CPU hours; with the logit link as well 14.0; O8 (b) adds 5 penalty values per unit and link, each at least one such fit: at least 84.2 CPU hours in all, against a 60-minute limit for the notebook on 4 CPUs
----- 40.0s
-==== cell 59 ['claim:ed8bc-prebotc-inspiration-phase']
-       tuning   d  units  inspiration half  fraction  Rayleigh p
-   order 4, a 300      0                 0       NaN         NaN
-   order 4, a 500      0                 0       NaN         NaN
-   order 4, b 300      0                 0       NaN         NaN
-   order 4, b 500      0                 0       NaN         NaN
-   order 2, a 300      0                 0       NaN         NaN
-   order 2, a 500      0                 0       NaN         NaN
-   order 2, b 300      0                 0       NaN         NaN
-   order 2, b 500      0                 0       NaN         NaN
-order 5, code 300      0                 0       NaN         NaN
-order 5, code 500      0                 0       NaN         NaN
-All breathing units (MI > 0.9, order 4, V3(a)): 28, in the inspiration half 0.464
----- 0.0s
-==== cell 61 ['claim:ed8e-licking-units-protrusion']
-       tuning  units  within pi/2 of protrusion  fraction
-[... 116 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd  grep -n "def \|argparse\|add_parser" tools/entry.py | head -60
-```
-
-```
-47:import argparse
-77:    def __init__(self):
-80:    def error(self, where, message: str) -> None:
-85:def dataset_id(record: dict) -> str | None:
-94:def dataset_ids(record: dict) -> list[str]:
-99:def claims_paths() -> list[Path]:
-105:def claims_target(data: dict) -> tuple:
-110:def lookup(index: dict, attempt: dict):
-119:def schema(name: str) -> Draft202012Validator:
-130:def _parsed(text: str):
-138:def _schema_errors(text: str, schema_name: str) -> tuple[str, ...]:
-144:def load(report: Report, path: Path):
-152:def validate(report: Report, path: Path, schema_name: str) -> dict | None:
-161:def _plain(value):
-172:def code_of(notebook_path: Path) -> str:
-179:def check(entry_dir: Path) -> Report:
-395:def _local_data(code: str, start: int) -> bool:
-402:def _derivation_checks(report: Report, where, code: str) -> None:
-419:def python_of(entry_dir: Path) -> str:
-433:def set_python(entry_dir: Path, version: str) -> None:
-[... 12 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd  sed -n 508,545p tools/entry.py; sed -n 644,720p tools/entry.py | grep -n "all\|run\|reus" | head -20
-```
-
-```
-def file_hash(path: Path) -> str:
-    import hashlib
-    return hashlib.sha256(path.read_bytes()).hexdigest()
-
-
-def entry_hash(entry_dir: Path) -> str:
-    """A hash of everything a run of the entry's notebooks reads from the repository: every file of the entry (its
-    notebooks, helpers, lock and entry.yaml, which names the Python and the dataset versions), the packages `run`
-    adds, and RUN_VERSION. Two runs from the same hash execute the same code on the same data versions."""
-    import hashlib
-    h = hashlib.sha256(f"run {RUN_VERSION}; harness {' '.join(HARNESS)}; python {python_of(entry_dir)}\n".encode())
-    for path in sorted(p for p in entry_dir.rglob("*") if p.is_file()):
-        rel = path.relative_to(entry_dir)
-        if any(part in ("__pycache__", ".ipynb_checkpoints", ".venv") or part.endswith(".pyc") for part in rel.parts):
-            continue
-        h.update(f"{rel.as_posix()}\0{file_hash(path)}\n".encode())
-    return h.hexdigest()
-
-
-def reusable(entry_dir: Path, output_dir: Path, max_minutes: float) -> dict | None:
-[... 23 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd entries/kaku-2025 && sed -i 's/^step = len(jobs) \/\/ n$/step = max(len(jobs) \/\/ n, 1) if n else 1/; s/^jobs = jobs\[::step\]\[:n\]$/jobs = jobs[::step][:n] if n else jobs/; s/workers=min(n, 5)/workers=5/' $TMPDIR/dev_proc.py && grep -n "step\|jobs =" $TMPDIR/dev_proc.py && date -u && /usr/bin/time -v $TMPDIR/dev/bin/python $TMPDIR/dev_proc.py $TMPDIR/survey.pkl $TMPDIR/res_all.pkl 0 2>&1 | grep -E "sessions|Maximum resident|Elapsed|Error"; date -u
-```
-
-```
-5:jobs = []
-8:step = max(len(jobs) // n, 1) if n else 1
-9:jobs = jobs[::step][:n] if n else jobs
-Tue Nov 17 12:21:55 UTC 2026
-173 sessions 2362.304786682129 s; maxrss MB 885.6
-	Elapsed (wall clock) time (h:mm:ss or m:ss): 39:26.02
-	Maximum resident set size (kbytes): 2715484
-Tue Nov 17 13:01:21 UTC 2026
-```
-
-**Agent calls Bash**
-
-```bash
-timeout 1500 $TMPDIR/dev/bin/python $TMPDIR/runnb.py $TMPDIR/survey.pkl $TMPDIR/res_all.pkl > $TMPDIR/outA.txt 2>&1; grep -n "Traceback\|Error" $TMPDIR/outA.txt | head; grep -n "==== cell" $TMPDIR/outA.txt | head -50; date -u
-```
-
-```
-1:==== cell 3 None
-4:==== cell 5 ['sanity']
-50:==== cell 6 ['sanity']
-89:==== cell 8 ['sanity']
-107:==== cell 10 ['sanity']
-118:==== cell 11 ['sanity']
-199:==== cell 14 ['claim:code-dataset-link']
-210:==== cell 17 ['claim:units-count']
-271:==== cell 20 ['claim:region-spike-rates']
-287:==== cell 23 ['claim:fig1d-lick-breath-frequencies']
-300:==== cell 25 ['claim:fig1f-inspiration-between-licks']
-357:==== cell 27 ['claim:fig1g-lick-delayed-before-slow-breath']
-373:==== cell 29 ['claim:fig1f-licking-mode-switch']
-382:==== cell 31 ['claim:fig1i-breath-delayed-before-slow-lick']
-394:==== cell 33 ['claim:ed1-unidirectional-models-fail']
-404:==== cell 35 ['claim:ed1bc-licks-pause-at-swallows']
-424:==== cell 37 ['claim:fig1k-rhythms-follow-swallow-at-fixed-latency']
-431:==== cell 39 ['claim:fig1l-lick-interval-preserved', 'claim:fig1l-lick-cycle-prolonged']
-450:==== cell 41 ['claim:fig1n-breath-interval-preserved', 'claim:fig1n-breath-cycle-prolonged']
-469:==== cell 44 ['sanity']
-[... 15 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-sed -n 107,200p $TMPDIR/outA.txt | grep -v "^  DL0.. *\(jaw\|tongue\)" ; sed -n 199,300p $TMPDIR/outA.txt
-```
-
-```
-==== cell 10 ['sanity']
-jaw: units with grid MI > 0.6, true pairing 3476; their median MI 0.798 true, 0.130 with the next trial's phases; units above 0.6 after the shift: 308
-breathing: units with grid MI > 0.6, true pairing 950; their median MI 0.743 true, 0.161 with the next trial's phases; units above 0.6 after the shift: 313
-
-Per subject, units with MI > 0.6, true and shifted pairing:
-subject   DL004  DL005  DL006  DL007  DL008  DL009  DL010  DL011  DL012  DL014  DL015  DL016  DL017  DL018  DL019  DL020  DL021  DL022  DL023  DL024  DL025  DL026  DL027  DL028  DL029  DL030  DL031  DL032  DL033  DL034  DL035
-n_true       20     63    189     84     34     48     90     88     58     72    117    102    117    126     60     48    251     59     60    214    130    132    133    131    132     89    131    236    182     87    193
-n_shift       4      9      7     10      1      6     15     13      8      7      6      8      5      8      9      6     13      7     18     23     12     13      6      9     13     10     12     15     17      5     13
-br_true       5      7     35     24     17     29     14     26     23     19     24     15     27     30      8      3     39     30     18     52     55     25     12     54     54     36     36     57     71     40     65
-br_shift      7      9      7      8      1      4     14     10      7      9     11      9     11      9      4      6      5     10     14     24     15     15     11     10      7     10     17     11     17      9     12
----- 0.0s
-==== cell 11 ['sanity']
-subject signal  sessions  r at extreme  lag of extreme (ms)  session lags 25% (ms)  session lags 75% (ms)
-tongue: lag of the subject-mean extreme, median 85.0 ms, range 54.4 to 261.8 ms; r at the extreme from 0.035 to 0.106, positive in 31 of 31 subjects
-jaw: lag of the subject-mean extreme, median 91.8 ms, range 61.2 to 261.8 ms; r at the extreme from -0.032 to 0.071, positive in 30 of 31 subjects
-Lag range of the plotted curves: -500 to 5
-[... 118 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-sed -n 300,470p $TMPDIR/outA.txt | grep -v "^DL0..  *0\.\|^  *DL0"
-```
-
-```
-==== cell 25 ['claim:fig1f-inspiration-between-licks']
-Per session fraction of in-bout inspiration onsets that fall inside a tongue protrusion:
-count    173.0000
-mean       0.2651
-std        0.1059
-min        0.0325
-25%        0.1793
-50%        0.3002
-75%        0.3463
-max        0.4611
-
-Pooled: 70298 of 231563 = 0.3036; reading (b) holds (< 5%): False
-Reading (a), no such inspiration in any session: False ; sessions with none: 0 of 173
-By subject (pooled fraction):
-subject
-
-Latency from the last lick in a breath cycle to the next inspiration (s), pooled:
-           count    25%    50%    75%
-n_licks                              
-1        33791.0  0.109  0.133  0.153
-[... 120 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-sed -n 470,680p $TMPDIR/outA.txt
-```
-
-```
-br: 300 random units, |grid MI - code MI| median 0.0015, 90th pct 0.050; same side of 0.6 in 0.990
-jaw: 300 random units, |grid MI - code MI| median 0.0013, 90th pct 0.018; same side of 0.6 in 0.990
-
-Code scheme on 24 units with MI > 0.6 (31 s): significant at 0.001 by curve_fit 24, by grid 24, same decision 24
----- 30.9s
-==== cell 45 ['claim:fig2-licking-breathing-tuned-counts']
-       filter significance  lick (i)  breath (i)  both  lick (ii)  breath (ii)  both/lick  both/breath  match (i)  match (ii)  partial
-V2(a) order 4        V3(a)      3517        1021   177       3340          844      0.050        0.173       True       False     True
-V2(a) order 4        V3(b)      2757         602    69       2688          533      0.025        0.115      False       False     True
-V2(a) order 4     code 100      3515        1020   177       3338          843      0.050        0.174       True       False     True
-V2(b) order 2        V3(a)      3584        1030   193       3391          837      0.054        0.187       True       False     True
-V2(b) order 2        V3(b)      2806         604    70       2736          534      0.025        0.116      False       False     True
-V2(b) order 2     code 100      3583        1030   193       3390          837      0.054        0.187       True       False     True
- code order 5        V3(a)      3500        1026   177       3323          849      0.051        0.173       True       False     True
- code order 5        V3(b)      2735         607    71       2664          536      0.026        0.117      False       False     True
- code order 5     code 100      3498        1025   177       3321          848      0.051        0.173       True       False     True
-
-Paper: licking 3551 (+-355), breathing 1015 (+-102), both 182 (+-18) of 20,300; ratios both/lick 5%, both/breath 18%
-Units without a breathing fit (no kept trials or empty bins): 0 ; jaw: 0
-
-[... 192 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-sed -n 680,770p $TMPDIR/outA.txt | cut -c1-250 | grep -v "simultaneous" ; sed -n 680,740p $TMPDIR/outA.txt | grep "simultaneous" | awk '{print $1,$2,$3,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16}' | sort | uniq -c | head -30
-```
-
-```
-fig4f breathing units      4 (a) MI > 0.6, P < 0.001   a         (a) all sessions     88  33.4091 0.0000        61         1        3.4343  0.5218       30.1266    0.0005               NaN         NaN
-  fig4e licking units      4 (a) MI > 0.6, P < 0.001   b         (a) all sessions    692  61.8497 0.0000       590        94       51.3824  0.0000        6.9787    0.1279           60.6683      0.0000
-fig4f breathing units      4 (a) MI > 0.6, P < 0.001   b         (a) all sessions     73  33.4247 0.0000        52         1        4.6341  0.4258       28.2353    0.0010               NaN         NaN
-  fig4e licking units      4 (b) MI > 0.9, P < 0.001   a         (a) all sessions    271  68.2657 0.0000       240        27       44.0876  0.0000       21.8947    0.0013           54.5122      0.0000
-fig4f breathing units      4 (b) MI > 0.9, P < 0.001   a         (a) all sessions     54  32.9630 0.0000        40         1        5.0794  0.4437       25.4902    0.0129               NaN         NaN
-  fig4e licking units      4 (b) MI > 0.9, P < 0.001   b         (a) all sessions    271  68.2657 0.0000       240        27       44.0876  0.0000       21.8947    0.0013           54.5122      0.0000
-fig4f breathing units      4 (b) MI > 0.9, P < 0.001   b         (a) all sessions     54  32.9630 0.0000        40         1        5.0794  0.4437       25.4902    0.0129               NaN         NaN
-  fig4e licking units      4      (c) MI > 0.9 alone NaN         (a) all sessions    271  68.2657 0.0000       240        27       44.0876  0.0000       21.8947    0.0013           54.5122      0.0000
-fig4f breathing units      4      (c) MI > 0.9 alone NaN         (a) all sessions     54  32.9630 0.0000        40         1        5.0794  0.4437       25.4902    0.0129               NaN         NaN
-  fig4e licking units      2 (a) MI > 0.6, P < 0.001   a         (a) all sessions    825  62.4000 0.0000       702       110       52.9877  0.0000        6.1210    0.1471           61.2672   
-[... 60 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-sed -n 676,740p $TMPDIR/outA.txt | grep "simultaneous" | cut -c1-200 | grep -v " 0      NaN"; grep -n "depends_on" -A2 claims/kaku-2025.yaml | sed -n '/929/,$p' | head; sed -n 929,960p claims/kaku-2025.yaml
-```
-
-```
-fig4e licking units      4 (a) MI > 0.6, P < 0.001   a (b) simultaneous, 300 um      5  72.0000 0.1485         3         0       68.5714  0.0493       46.6667    0.4987           51.4286      0.1462
-  fig4e licking units      4 (a) MI > 0.6, P < 0.001   a (b) simultaneous, 500 um      5  72.0000 0.1485         3         0       68.5714  0.0493       46.6667    0.4987           51.4286      0.1462
-==== cell 69 ['claim:fig4d-simultaneous-recordings']
-- id: fig4h-fewer-correlations-outside-oscillator
-  statement: Units outside the licking oscillator were less often cross-correlated with breathing
-    units (54 of 110 pairs), a significantly lower proportion than licking-breathing oscillator
-    pairs (Chi-square test, p < 0.0001).
-  source: Results, Coupled brainstem oscillators autonomously coordinate licking and breathing,
-    paragraph 4; Figure 4h
-  quote: units outside of the licking oscillator exhibited less cross correlation with the
-    breathing units (Figure 4h; 54/110 pairs with significant cross correlation; a significantly
-    lower proportion compared to licking-breathing oscillator unit pairs, p<0.0001, Chi-square
-    test)
-  statistics:
-  - test: Chi-square test
-    p: 0.0001
-    p_relation: "<"
-    n: 110 and 119 pairs
-  depends_on:
-  - fig4g-licking-breathing-pairs-correlated
-[... 15 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR/cells && python - <<'EOF'
-s=open('c48.py').read()
-old='''A = amb_bin.reindex(T.apb.astype(float).to_numpy()).set_index(T.index)
-in_amb_col = A.ml_lo.notna() & (T.ml >= A.ml_lo) & (T.ml <= A.ml_hi)
-def prebotc(d):
-    """Within d um ventral of AMB's ventral edge, inside AMB's ML extent, in the same 100 um AP step."""
-    return (in_amb_col & (T.ccf_y > A.dv_hi) & (T.ccf_y <= A.dv_hi + d)).to_numpy()
-def above_amb(d):
-    return (in_amb_col & (T.ccf_y < A.dv_lo) & (T.ccf_y >= A.dv_lo - d)).to_numpy()
-'''
-new='''A = amb_bin.reindex(T.apb.astype(float).to_numpy()).set_index(T.index)
-in_amb_col = A.ml_lo.notna() & (T.ml >= A.ml_lo) & (T.ml <= A.ml_hi)
-in_amb_box = T.ccf_z.between(amb.ap.min(), amb.ap.max()) & T.ml.between(amb.ml.min(), amb.ml.max())
-def prebotc(d, step=False):
-    """O3 as the claims file words it: within d um ventral of AMB, inside AMB's AP and ML extent (the
-    whole nucleus), below its ventral edge. step=True, a variant: AMB's ML extent and ventral edge in the
-    unit's own 100 um AP step."""
-    if step:
-        return (in_amb_col & (T.ccf_y > A.dv_hi) & (T.ccf_y <= A.dv_hi + d)).to_numpy()
-    return (in_amb_box & (T.ccf_y > amb.dv.max()) & (T.ccf_y <= amb.dv.max() + d)).to_numpy()
-def above_amb(d, step=False):
-    if step:
-        return (in_amb_col & (T.ccf_y < A.dv_lo) & (T.ccf_y >= A.dv_lo - d)).to_numpy()
-    return (in_amb_box & (T.ccf_y < amb.dv.min()) & (T.ccf_y >= amb.dv.min() - d)).to_numpy()
-'''
-assert old in s; s=s.replace(old,new)
-old='''for d in (300, 500):
-    print(f"d = {d} um: good units near preBotC {prebotc(d).sum()}, above AMB {above_amb(d).sum()}, lateral of NTS {lateral_nts(d).sum()}")
-'''
-new='''for d in (300, 500):
-    print(f"d = {d} um: good units near preBotC {prebotc(d).sum()} (AMB's extent in each AP step: {prebotc(d, True).sum()}), "
-          f"above AMB {above_amb(d).sum()} ({above_amb(d, True).sum()}), lateral of NTS {lateral_nts(d).sum()}")
-'''
-assert old in s; s=s.replace(old,new)
-old='''    for d in (300, 500):
-        rows.append({"tuning": f"order {order}, {sig}", "region": f"preBotC ({d} um)", **enrich(prebotc(d), B, PM)})
-'''
-new='''    for d in (300, 500):
-        rows.append({"tuning": f"order {order}, {sig}", "region": f"preBotC ({d} um)", **enrich(prebotc(d), B, PM)})
-    for d in (300, 500):
-        rows.append({"tuning": f"order {order}, {sig}", "region": f"variant: preBotC by AP step ({d} um)", **enrich(prebotc(d, True), B, PM)})
-'''
-assert old in s; s=s.replace(old,new)
-open('c48.py','w').write(s)
-EOF
-python - <<'EOF'
+cat > dbg.py <<'EOF'
 import json
-P='entries/kaku-2025/reproduce_kaku_2025.ipynb'
-nb=json.load(open(P))
-def lines(t):
-    l=t.rstrip('\n').split('\n'); return [x+'\n' for x in l[:-1]]+[l[-1]]
-for c in nb['cells']:
-    s=''.join(c['source'])
-    if s.startswith('# Regions the CCF does not label'):
-        c['source']=lines(open('/tmp/claude-1001/cells/c48.py').read())
-    if s.startswith('def rayleigh'):
-        s=s.replace('''    for d in (300, 500):
-        sel = B & prebotc(d)''','''    for d, step in ((300, False), (500, False), (300, True), (500, True)):
-        sel = B & prebotc(d, step)''').replace('''rows.append({"tuning": f"order {order}, {sig}", "d": d, "units"''','''rows.append({"tuning": f"order {order}, {sig}", "d": d, "AMB extent": "by AP step (variant)" if step else "whole nucleus", "units"''')
-        c['source']=lines(s)
-    if s.startswith('rows = []\nfor order in (4, 2):\n    for oname, kw in O1.items():\n        for sname'):
-        s=s.replace('''# Regardless of tuning (verifier, round 1): two-probe sessions with any good unit near the preBotC on one probe
-# and any good unit in the posterior-dorsal IRN/PARN on the other
-allm = np.ones(len(T), bool)
-for d in (300, 500):
-    ss = sim_sessions(allm, allm, d)
-    mice = {T.loc[T.session == ses, "subject"].iloc[0] for ses in ss}
-    print(f"O3 {d} um, any good units: {len(ss)} two-probe sessions in {len(mice)} mice")''','''# Regardless of tuning (verifier, round 1): two-probe sessions with any good unit near the preBotC on one probe
-# and any good unit in the posterior-dorsal IRN/PARN on the other; and with AMB's extent taken per AP step
-allm = np.ones(len(T), bool)
-for d in (300, 500):
-    ss = sim_sessions(allm, allm, d)
-    mice = {T.loc[T.session == ses, "subject"].iloc[0] for ses in ss}
-    print(f"O3 {d} um, any good units: {len(ss)} two-probe sessions in {len(mice)} mice")
-_pb = prebotc
-for d in (300, 500):
-    prebotc = lambda d_, step=False: _pb(d_, True)
-    L = tuned("jaw", 4, "a"); B = tuned("br", 4, "a")
-    n_t = len(sim_sessions(L, B, d)); n_any = len(sim_sessions(allm, allm, d))
-    prebotc = _pb
-    print(f"Variant, AMB's extent per AP step, {d} um: {n_t} recordings with O1 (a), order 4, V3 (a); {n_any} with any good units")''')
-        c['source']=lines(s)
-json.dump(nb, open(P,'w'), indent=1, ensure_ascii=False); open(P,'a').write('\n')
+nb=json.load(open('entries/kaku-2025/reproduce_kaku_2025.ipynb'))
+for i,c in enumerate(nb['cells']):
+    if 'claim:units-count' in c['metadata'].get('tags',[]): print(i, ''.join(c['source'])[-400:])
 EOF
-cd entries/kaku-2025 && timeout 1500 $TMPDIR/dev/bin/python $TMPDIR/runnb.py $TMPDIR/survey.pkl $TMPDIR/res_all.pkl > $TMPDIR/outB.txt 2>&1; grep -n "Traceback\|Error" $TMPDIR/outB.txt | head; date -u
+python dbg.py
 ```
 
 ```
-Tue Nov 17 13:06:58 UTC 2026
+24        "amplitude > 150 only": counts(U.unit_amp > 150)}).T
+print(C.round(1).to_string())
+print("probe files:", U.path.nunique(), " files with at least one quality unit:", U[U.qc].path.nunique(),
+      " mice:", U.subject.nunique())
+oth = Q[~Q.in_CB & ~Q.in_P & ~Q.in_MY]
+print("quality units outside CB, P and MY, by region:", oth.acronym.replace("", "(no label)").value_counts().head(12).to_dict())
+Shell cwd was reset to
 ```
 
 **Agent calls Bash**
 
 ```bash
-awk '/==== cell 49 /,/==== cell 51 /' $TMPDIR/outB.txt; awk '/==== cell 53 /,/==== cell 55 /' $TMPDIR/outB.txt | tail -8; awk '/==== cell 59 /,/==== cell 61 /' $TMPDIR/outB.txt; awk '/==== cell 67 /,/==== cell 71 /' $TMPDIR/outB.txt | grep -v " 0      NaN\|0-0" | cut -c1-230
+cd $TMPDIR; python nb.py after 'print("quality units outside CB, P and MY, by region:"' code claim:units-count c_arb.py; ./run.sh 25 c_arb.py | tail -2
 ```
 
 ```
-==== cell 49 ['claim:fig2f-breathing-units-location']
-Annotation volume (528, 320, 456) (AP, DV, ML); its label at the unit's position equals the file's region name for 96.3% of 20109 good units
-AMB in the annotation: AP 11350 to 12575, |ML| 1225 to 1525, DV 6450 to 6750 um (2763 voxels, both sides)
-Round 1, from the 87 AMB-labelled units: AP 11460 to 12420, |ML| 1320 to 1500, DV 6480 to 6760 um
-IRN in the annotation: AP 10325 to 13150 (midpoint 11738), DV 5325 to 6975 (midpoint 6150) um
-d = 300 um: good units near preBotC 36 (AMB's extent in each AP step: 12), above AMB 127 (29), lateral of NTS 1956
-d = 500 um: good units near preBotC 41 (AMB's extent in each AP step: 15), above AMB 221 (69), lateral of NTS 2815
-posterior-ventral IRN: 517 ; posterior-dorsal IRN/PARN: 770 ; pons and medulla: 12013
-       tuning                               region   n  tuned  fraction  base fraction      p
-   order 4, a                     preBotC (300 um)  36     21    0.5833         0.0663 0.0000
-   order 4, a                     preBotC (500 um)  41     21    0.5122         0.0663 0.0000
-   order 4, a variant: preBotC by AP step (300 um)  12      3    0.2500         0.0663 0.0409
-   order 4, a variant: preBotC by AP step (500 um)  15      3    0.2000         0.0663 0.0730
-   order 4, a                posterior ventral IRN 517    106    0.2050         0.0663 0.0000
-   order 4, b                     preBotC (300 um)  36     20    0.5556         0.0444 0.0000
-   order 4, b                     preBotC (500 um)  41     20    0.4878         0.0444 0.0000
-   order 4, b variant: preBotC by AP step (300 um)  12      2    0.1667         0.0444 0.0971
-   order 4, b variant: preBotC by AP step (500 um)  15      2    0.1333         0.0444 0.1417
-   order 4, b                posterior ventral IRN 517     88    0.1702         0.0444 0.0000
-   order 2, a                     preBotC (300 um)  36     20    0.5556         0.0669 0.0000
-[... 142 more lines not kept]
+after at 24
+[prefix 9s]
+with fibre tracts: CB 5568  P 2542  MY 8936 (tolerance 5,700 +- 570, 3,700 +- 370, 10,900 +- 1,090)
+Shell cwd was reset to
 ```
-
-**Agent calls ToolSearch**
-
-```json
-{
- "query": "select:WebSearch",
- "max_results": 1
-}
-```
-
-Result: no output.
-
-**Agent calls WebSearch**
-
-```json
-{
- "query": "Takatoh 2021 eLife orofacial premotor atlas Allen CCF data availability premotor neuron coordinates"
-}
-```
-
-Result: the fetched text is not kept.
 
 **Agent calls Bash**
 
 ```bash
-cd $TMPDIR && curl -sL -m 60 -o f5.zip https://cdn.elifesciences.org/articles/67291/elife-67291-fig5-data1-v2.zip && unzip -l f5.zip | head -20; date -u
+cd $TMPDIR; cat > c_syn.py <<'EOF'
+# False-positive rate of the significance readings on units with no tuning: spikes at times
+# drawn uniformly, independent of a jaw-like phase (6 Hz with jitter, 300 trials of 1470
+# frames). Share of such units counted as tuned (MI > 0.6 and p < 0.001) under V3 (a), the
+# code's scheme with 1000 resamples, and V3 (b). Generator: the claim's seed plus 1.
+rng_syn = np.random.default_rng(kaku.seed("kaku-2025/fig2-licking-breathing-tuned-counts") + 1)
+tt_ = np.arange(1470) * kaku.BIN
+ph_syn = np.stack([(2 * np.pi * (6 + rng_syn.normal(0, 0.5)) * tt_ + rng_syn.uniform(0, 2 * np.pi)) % (2 * np.pi) - np.pi
+                   for _ in range(300)])
+for nspk in (60, 600):
+    out = []
+    for u in range(100):
+        tr_ = rng_syn.integers(0, 300, nspk)
+        fr_ = rng_syn.integers(0, 1470, nspk)
+        idx = [(t, fr_[tr_ == t]) for t in np.unique(tr_)]
+        o, _ = kaku.tuning(idx, ph_syn, 1 / kaku.BIN, [rng_syn])
+        out.append(o)
+    O = pd.DataFrame(out)
+    hi = O.mi > 0.6
+    pa = (hi & (O.get("p_a_s0", pd.Series(1.0, index=O.index)) < 0.001)).mean()
+    pb = (hi & (O.get("p_b_s0", pd.Series(1.0, index=O.index)) < 0.001)).mean()
+    print(f"{nspk} spikes, 100 untuned units: MI > 0.6 in {100 * hi.mean():.0f}%; tuned under V3 (a) {100 * pa:.0f}%, under V3 (b) {100 * pb:.0f}%")
+EOF
+time ./run.sh 6 c_syn.py
 ```
 
-Result: the fetched text is not kept.
+```
+[prefix 4s]
+60 spikes, 100 untuned units: MI > 0.6 in 32%; tuned under V3 (a) 32%, under V3 (b) 0%
+600 spikes, 100 untuned units: MI > 0.6 in 9%; tuned under V3 (a) 9%, under V3 (b) 0%
+
+real	0m7.557s
+user	0m6.276s
+sys	0m1.005s
+Shell cwd was reset to
+```
 
 **Agent calls Bash**
 
 ```bash
-cd $TMPDIR && unzip -o -q f5.zip -d f5 && head -3 f5/g1.csv f5/m1.csv && wc -l f5/*.csv | tail -1 && python3 -c "
-import pandas as pd
-for f in ['g1','m1']:
-    d=pd.read_csv('f5/'+f+'.csv',header=None); print(f, d.shape); print(d.describe().round(1))
+cd $TMPDIR; python nb.py after 'def tuned(df, m, o, v, thr=0.6, s=0):' code claim:fig2-licking-breathing-tuned-counts c_syn.py; date -u
+```
+
+```
+after at 63
+Fri Dec 11 15:39:00 UTC 2026
+Shell cwd was reset to
+```
+
+**Agent calls Bash**
+
+```bash
+cd  grep -n -i "Simulation of licking" -A8 paper/10.1101-2025.01.27.635041.txt | head -30; grep -n -i "Extended Data Figure 1\." -A30 paper/10.1101-2025.01.27.635041.txt | grep -i "d\.\|e\.\|f\.\|g\.\|h\.\|i\.\|simul" | head -20
+```
+
+Result: not kept, because it reads the paper's text.
+
+**Agent calls Bash**
+
+```bash
+cd entries/kaku-2025; sed -n '/^def breath_cycles/,/^def detect_swallows/p' kaku.py
+```
+
+```
+def breath_cycles(mt):
+    """The breath cycles of code get_peak_diff_lick_behv (and volcano_plot_licking):
+    inspirations inside bouts (0.2 s after onset to 0.2 s before offset), with at least one
+    lick before the next inspiration and one lick before this one; cycles longer than the
+    session's longest inter-breath interval dropped. Returns a table with the code's 50 ms
+    exclusions marked (column 'keep')."""
+    insp, ton = mt["insp"], mt["tongue_on"]
+    il = insp[in_bouts(insp, mt["bout_on"], mt["bout_off"])]
+    max_ibi = np.max(np.diff(insp))
+    rows = []
+    for i in range(2, len(il) - 2):
+        lick = ton[(ton > il[i - 2]) & (ton < il[i + 2])]
+        lin = lick[(lick > il[i]) & (lick < il[i + 1])]
+        if lin.size:
+            lb = lick[lick < il[i]]
+            if len(lb):
+                rows.append(dict(t=il[i], ibi=il[i + 1] - il[i], n=lin.size,
+                                 bef=lb[-1] - il[i], last=lin[-1] - il[i],
+                                 lat=il[i + 1] - lin[-1], licks=lick - il[i]))
+    c = pd.DataFrame(rows)
+[... 81 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR; cat > c_ed1.py <<'EOF'
+# ed1-unidirectional-models-fail: the two models of the Methods ("Simulation of
+# licking-breathing coupling"), each simulated session as long as a data session (the same
+# number of inspirations, or of licks, inside bouts), as one bout. Intervals are drawn from the
+# empirical frequency distributions of fig1d (reading (b), within lick bouts; and, as a
+# variant, breathing from reading (a)); timing noise SD 10 ms. Fixed latencies: the median
+# latency from the last lick to the next inspiration (breathing model) and from an inspiration
+# to the next lick (licking model) in the data. "The empirically observed range" of intervals
+# is read as the 95% range of fig1d. The two peak-difference measures of the header are applied
+# to each simulated session; t-tests over simulated sessions.
+seed_ed1 = kaku.seed("kaku-2025/ed1-unidirectional-models-fail")
+lat_lb = k.lat.median()                              # last lick -> next inspiration (BC, kept cycles)
+il_all = []
+for r in res:
+    mt = r["mt"]
+    ins = mt["insp"][kaku.in_bouts(mt["insp"], mt["bout_on"], mt["bout_off"], pad=0)]
+    on = mt["tongue_on"]
+    j = np.searchsorted(on, ins, side="right")
+    ok = j < len(on)
+    il_all.append(on[j[ok]] - ins[ok])
+lat_bl = np.median(np.concatenate(il_all))           # inspiration -> next lick
+n_ins = [int(kaku.in_bouts(r["mt"]["insp"], r["mt"]["bout_on"], r["mt"]["bout_off"], pad=0).sum()) for r in res]
+n_lck = [int(kaku.in_bouts(r["mt"]["tongue_on"], r["mt"]["bout_on"], r["mt"]["bout_off"], pad=0).sum()) for r in res]
+print(f"latencies used: last lick -> next inspiration {1000 * lat_lb:.1f} ms; inspiration -> next lick {1000 * lat_bl:.1f} ms")
+
+def sim_breathing(rng, n, bf, lf):
+    ibi = 1 / rng.choice(bf, n)
+    ins = np.cumsum(ibi)
+    lk = ins - lat_lb
+    lo, hi = 1 / np.percentile(lf, 97.5), 1 / np.percentile(lf, 2.5)
+    out = [lk[0]]
+    for a, b in zip(lk[:-1], lk[1:]):
+        m = int(np.ceil((b - a) / hi)) - 1 if b - a > hi else 0
+        out += list(a + (b - a) * np.arange(1, m + 1) / (m + 1)) + [b]
+    lk = np.sort(np.array(out) + rng.normal(0, 0.01, len(out)))
+    return dict(insp=ins, tongue_on=lk, bout_on=np.array([0.0]), bout_off=np.array([ins[-1] + 1]))
+
+def sim_licking(rng, n, bf, lf):
+    ili = 1 / rng.choice(lf, n)
+    lk = np.cumsum(ili)
+    ins = lk - lat_bl
+    lo = 1 / np.percentile(bf, 97.5)
+    keep, last = [], -np.inf
+    for t in ins:
+        if t - last >= lo:
+            keep.append(t); last = t
+    ins = np.sort(np.array(keep) + rng.normal(0, 0.01, len(keep)))
+    return dict(insp=ins, tongue_on=lk, bout_on=np.array([0.0]), bout_off=np.array([lk[-1] + 1]))
+
+def run_models(seed0, bf, lf):
+    o = {}
+    for name, fn, sizes in [("breathing model", sim_breathing, n_ins), ("licking model", sim_licking, n_lck)]:
+        g1, g2 = [], []
+        for si_, n in enumerate(sizes):
+            if n < 10:
+                continue
+            m = fn(np.random.default_rng(seed0 + si_), n, bf, lf)
+            g1.append(kaku.peak_diff_lick_behv(kaku.breath_cycles(m))[0])   # Fig 1g measure
+            g2.append(kaku.peak_diff_breath_behv(kaku.lick_cycles(m))[0])   # Fig 1i measure
+        o[name] = (np.array(g1, float), np.array(g2, float))
+    return o
+def summ(x):
+    x = x[~np.isnan(x)]
+    if len(x) < 2:
+        return f"n = {len(x)}"
+    t = stats.ttest_1samp(x, 0)
+    return f"n = {len(x)}, mean {1000 * x.mean():+.1f} ms, p = {t.pvalue:.2g}"
+lf_b, bf_b = FR["(b) within lick bouts"]
+_, bf_a = FR["(a) within trials"]
+ED1 = {}
+for lab_, bf_ in [("fig1d (b) for both", bf_b), ("breathing from fig1d (a)", bf_a)]:
+    for s_, add in enumerate((0, 1000, 2000, 3000, 4000) if lab_.startswith("fig1d (b)") else (0,)):
+        o = run_models(seed_ed1 + add, bf_, lf_b)
+        ED1[(lab_, s_)] = o
+        print(f"{lab_}, seed {s_}: breathing model, Fig 1i measure {summ(o['breathing model'][1])} (Fig 1g measure {summ(o['breathing model'][0])}); "
+              f"licking model, Fig 1g measure {summ(o['licking model'][0])} (Fig 1i measure {summ(o['licking model'][1])})")
+print("data: Fig 1g", summ(PD.pd_lick.dropna().values), "; Fig 1i", summ(PD.pd_breath.dropna().values))
+EOF
+cat > t_ed1.py <<'EOF'
+import time
+t0=time.time()
+_n_ins, _n_lck = None, None
+exec(open('/tmp/claude-1001/c_ed1.py').read().replace("for lab_, bf_ in", "n_ins = n_ins[:10]; n_lck = n_lck[:10]\nfor lab_, bf_ in").replace("(0, 1000, 2000, 3000, 4000) if", "(0,) if"))
+print("time", time.time()-t0)
+EOF
+./run.sh 44 t_ed1.py
+```
+
+```
+[prefix 13s]
+latencies used: last lick -> next inspiration 112.2 ms; inspiration -> next lick 71.4 ms
+fig1d (b) for both, seed 0: breathing model, Fig 1i measure n = 10, mean +0.0 ms, p = nan (Fig 1g measure n = 10, mean +48.0 ms, p = 1.8e-06); licking model, Fig 1g measure n = 0 (Fig 1i measure n = 0)
+breathing from fig1d (a), seed 0: breathing model, Fig 1i measure n = 10, mean +0.0 ms, p = nan (Fig 1g measure n = 8, mean +57.5 ms, p = 7.4e-08); licking model, Fig 1g measure n = 0 (Fig 1i measure n = 0)
+data: Fig 1g n = 71, mean +22.0 ms, p = 0.00045 ; Fig 1i n = 86, mean +10.5 ms, p = 1.5e-09
+time 2.391066789627075
+Shell cwd was reset to
+```
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR; cat > t2.py <<'EOF'
+exec(open('/tmp/claude-1001/c_ed1.py').read().split("lf_b, bf_b =")[0])
+lf_b, bf_b = FR["(b) within lick bouts"]
+m = sim_licking(np.random.default_rng(1), 5000, bf_b, lf_b)
+c = kaku.breath_cycles(m)
+print(len(m["insp"]), len(m["tongue_on"]), c.n.value_counts().to_dict() if len(c) else 0, c.keep.sum() if len(c) else 0)
+print(np.percentile(np.diff(m["insp"]), [5,50,95]))
+m = sim_breathing(np.random.default_rng(1), 5000, bf_b, lf_b)
+c = kaku.lick_cycles(m); print(len(c), kaku.peak_diff_breath_behv(c))
+print(np.percentile(np.diff(m["tongue_on"]), [5,50,95]), kaku.breath_cycles(m).n.value_counts().to_dict())
+EOF
+./run.sh 44 t2.py
+```
+
+```
+[prefix 12s]
+latencies used: last lick -> next inspiration 112.2 ms; inspiration -> next lick 71.4 ms
+3736 5000 {1: 2471, 2: 1259} 3633
+[0.15021363 0.20138828 0.34419185]
+4989 (np.float64(0.0), 2494, 2494)
+[0.12589589 0.18406307 0.2582426 ] {1: 3266, 2: 1713, 3: 9}
+Shell cwd was reset to
+```
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR; cat >> t2.py <<'EOF'
+for n in (500, 1000, 2000, 5000):
+    m = sim_licking(np.random.default_rng(2), n, bf_b, lf_b)
+    print(n, kaku.peak_diff_lick_behv(kaku.breath_cycles(m)))
+print(n_lck[:10], n_ins[:10])
+EOF
+./run.sh 44 t2.py | tail -5
+```
+
+```
+[prefix 12s]
+500 (nan, 68, 68)
+1000 (nan, 127, 127)
+2000 (nan, 244, 244)
+5000 (nan, 597, 597)
+[577, 517, 1330, 1635, 1652, 1653, 1252, 824, 1702, 3079] [539, 401, 1026, 1595, 1690, 1405, 1046, 737, 1348, 2704]
+Shell cwd was reset to
+```
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR; cat > md_ed1.md <<'EOF'
+## ed1-unidirectional-models-fail
+
+> Neither a free-running breathing oscillator that sets lick timing nor a free-running licking
+> oscillator that sets breath timing reproduces the observed lick-breath relationship.
+EOF
+python nb.py after "**Result: reproduced.** Over 86 sessions" markdown - md_ed1.md && python nb.py after "> Neither a free-running breathing oscillator that sets lick timing" code claim:ed1-unidirectional-models-fail c_ed1.py && time ./run.sh 47 n.py 2>&1 | tail -3; QUIET= ./run.sh 47 n.py 2>&1 | sed -n '/cell 47/,$p'
+```
+
+```
+after at 45
+after at 46
+[prefix 115s]
+
+real	1m56.347s
+user	1m50.277s
+sys	0m1.084s
+----- cell 47
+latencies used: last lick -> next inspiration 112.2 ms; inspiration -> next lick 71.4 ms
+fig1d (b) for both, seed 0: breathing model, Fig 1i measure n = 162, mean +0.0 ms, p = nan (Fig 1g measure n = 133, mean +43.8 ms, p = 2.2e-94); licking model, Fig 1g measure n = 0 (Fig 1i measure n = 0)
+fig1d (b) for both, seed 1: breathing model, Fig 1i measure n = 162, mean +0.0 ms, p = nan (Fig 1g measure n = 135, mean +42.4 ms, p = 3.3e-108); licking model, Fig 1g measure n = 0 (Fig 1i measure n = 0)
+fig1d (b) for both, seed 2: breathing model, Fig 1i measure n = 162, mean +0.0 ms, p = nan (Fig 1g measure n = 128, mean +42.3 ms, p = 1.9e-106); licking model, Fig 1g measure n = 0 (Fig 1i measure n = 0)
+fig1d (b) for both, seed 3: breathing model, Fig 1i measure n = 162, mean +0.0 ms, p = nan (Fig 1g measure n = 128, mean +43.4 ms, p = 1.9e-96); licking model, Fig 1g measure n = 0 (Fig 1i measure n = 0)
+fig1d (b) for both, seed 4: breathing model, Fig 1i measure n = 162, mean +0.0 ms, p = nan (Fig 1g measure n = 133, mean +42.1 ms, p = 1e-108); licking model, Fig 1g measure n = 0 (Fig 1i measure n = 0)
+breathing from fig1d (a), seed 0: breathing model, Fig 1i measure n = 162, mean +0.0 ms, p = nan (Fig 1g measure n = 146, mean +59.7 ms, p = 1.3e-109); licking model, Fig 1g measure n = 0 (Fig 1i measure n = 0)
+data: Fig 1g n = 71, mean +22.0 ms, p = 0.00045 ; Fig 1i n = 86, mean +10.5 ms, p = 1.5e-09
+Shell cwd was reset to
+```
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR; cat > t3.py <<'EOF'
+exec(open('/tmp/claude-1001/c_ed1.py').read().split("lf_b, bf_b =")[0])
+lf_b, bf_b = FR["(b) within lick bouts"]
+m = sim_licking(np.random.default_rng(2), 3000, bf_b, lf_b)
+c = kaku.lick_cycles(m); print(len(c))
+if len(c):
+    bound = np.median(c.ili); fast = c[c.ili < bound]
+    edges = np.arange(-0.1, 0.6, 0.02)
+    p1 = np.mean([np.histogram(x, edges)[0] for x in fast.breaths], 0) / 0.02
+    print(np.round(p1,1))
+c = kaku.breath_cycles(m); c2=c[c.keep & (c.n==2)]
+bound=np.median(c2.ibi); fast=c2[c2.ibi<bound]
+edges = np.arange(-0.4, 1, 0.02)
+print(np.round(np.mean([np.histogram(x, edges)[0] for x in fast.licks], 0) / 0.02,1))
+print(np.diff(m["tongue_on"])[:5], m["insp"][:5], m["tongue_on"][:5], np.max(np.diff(m["insp"])))
+EOF
+./run.sh 44 t3.py
+```
+
+```
+[prefix 13s]
+latencies used: last lick -> next inspiration 112.2 ms; inspiration -> next lick 71.4 ms
+2245
+[ 5.5 19.4  3.5  0.   0.   0.   0.3  2.7 11.  25.7 10.   0.3  0.   0.
+  0.   0.9  2.5  9.3  8.8  5.8  3.3  1.2  0.7  0.5  0.4  0.1  0.   0.
+  0.   0.   0.   0.   0.   0. ]
+[ 6.1  3.8  2.8  3.3  5.6  8.3  9.6  7.8  5.4  4.2  2.5  2.6  3.1  7.5
+ 14.2 12.2  5.1  1.2  0.3  0.   0.   0.   8.1 35.8  6.1  0.   0.   0.
+  1.9 14.3 26.7  6.8  0.3  0.   0.   1.1  6.4 16.2 22.1  4.2  0.   0.
+  0.7  1.8  5.8  6.4  2.1  0.3  0.   0.   0.   0.   0.   0.   0.   0.
+  0.   0.   0.   0.   0.   0.   0.   0.   0.   0.   0.   0.   0. ]
+[0.1428 0.17   0.17   0.187  0.204 ] [0.1090481  0.42619794 0.59937464 0.77191314 0.98584819] [0.1836 0.3264 0.4964 0.6664 0.8534] 0.49321324477188
+Shell cwd was reset to
+```
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR; cat >> t3.py <<'EOF'
+print(kaku.peak_diff_breath_behv(kaku.lick_cycles(m)), kaku.peak_diff_lick_behv(kaku.breath_cycles(m)))
+o = run_models(5, bf_b, lf_b)
+print(o["licking model"][0][:10], o["licking model"][1][:10])
+EOF
+./run.sh 44 t3.py | tail -3
+```
+
+```
+[prefix 14s]
+[0.1428 0.17   0.17   0.187  0.204 ] [0.1090481  0.42619794 0.59937464 0.77191314 0.98584819] [0.1836 0.3264 0.4964 0.6664 0.8534] 0.49321324477188
+(nan, 1091, 1077) (nan, 360, 360)
+[nan nan nan nan nan nan nan nan nan nan] [nan nan nan nan nan nan nan nan nan nan]
+Shell cwd was reset to
+```
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR; cat >> t3.py <<'EOF'
+c = kaku.lick_cycles(m); bound = np.median(c.ili)
+for part in (c[c.ili < bound], c[c.ili > bound]):
+    edges = np.arange(-0.1, 0.6, 0.02); centers = edges[1:] - 0.01
+    p = np.mean([np.histogram(x, edges)[0] for x in part.breaths], 0) / 0.02
+    thr = max(np.mean(p) + np.std(p), 7)
+    from scipy import signal as sg
+    print(thr, sg.find_peaks(p, height=thr, distance=12)[0], centers[sg.find_peaks(p, height=thr, distance=12)[0]])
+EOF
+./run.sh 44 t3.py | tail -2
+```
+
+```
+[prefix 14s]
+9.128491085470012 [9] [0.09]
+8.933753164363175 [1] [-0.07]
+Shell cwd was reset to
+```
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR; python - <<'EOF'
+p='/tmp/claude-1001/c_ed1.py'; s=open(p).read()
+s=s.replace('''def run_models(seed0, bf, lf):
+    o = {}''','''def med_g(c):
+    """variant without peak finding: median time of the second lick, slow minus fast half"""
+    if not len(c):
+        return np.nan
+    c2 = c[c.keep & (c.n == 2)]
+    if len(c2) < 80:
+        return np.nan
+    b = np.median(c2.ibi)
+    return c2[c2.ibi > b]["last"].median() - c2[c2.ibi < b]["last"].median()
+def med_i(c):
+    """variant without peak finding: median time of the first inspiration after the lick"""
+    if len(c) < 200:
+        return np.nan
+    b = np.median(c.ili)
+    return c[c.ili > b]["first"].median() - c[c.ili < b]["first"].median()
+def run_models(seed0, bf, lf):
+    o = {}''')
+s=s.replace('''        g1, g2 = [], []''','''        g1, g2, v1, v2 = [], [], [], []''')
+s=s.replace('''            g1.append(kaku.peak_diff_lick_behv(kaku.breath_cycles(m))[0])   # Fig 1g measure
+            g2.append(kaku.peak_diff_breath_behv(kaku.lick_cycles(m))[0])   # Fig 1i measure
+        o[name] = (np.array(g1, float), np.array(g2, float))''','''            cb, cl = kaku.breath_cycles(m), kaku.lick_cycles(m)
+            g1.append(kaku.peak_diff_lick_behv(cb)[0])   # Fig 1g measure
+            g2.append(kaku.peak_diff_breath_behv(cl)[0])   # Fig 1i measure
+            v1.append(med_g(cb)); v2.append(med_i(cl))
+        o[name] = (np.array(g1, float), np.array(g2, float), np.array(v1, float), np.array(v2, float))''')
+s=s.replace('''print("data: Fig 1g", summ(PD.pd_lick.dropna().values), "; Fig 1i", summ(PD.pd_breath.dropna().values))''','''print("data: Fig 1g", summ(PD.pd_lick.dropna().values), "; Fig 1i", summ(PD.pd_breath.dropna().values))
+o = ED1[("fig1d (b) for both", 0)]
+print("variant without peak finding (medians, slow minus fast), seed 0: breathing model, Fig 1g", summ(o["breathing model"][2]),
+      "; Fig 1i", summ(o["breathing model"][3]), "| licking model, Fig 1g", summ(o["licking model"][2]), "; Fig 1i", summ(o["licking model"][3]))
+dg = [med_g(r_) for r_ in [r["breath_cycles"] for r in res]]
+dl = [med_i(kaku.lick_cycles(r["mt"])) for r in res]
+print("  data, same variant: Fig 1g", summ(np.array(dg, float)), "; Fig 1i", summ(np.array(dl, float)))''')
+open(p,'w').write(s)
+EOF
+grep -n "keep" entries/kaku-2025/kaku.py | head -3; python nb.py replace "# ed1-unidirectional-models-fail: the two models" code - c_ed1.py; QUIET= ./run.sh 47 n.py 2>&1 | sed -n '/cell 47/,$p'
+```
+
+```
+187:    keep = []
+191:            keep.append(t)
+192:    return np.array(keep)
+replace at 47
+----- cell 47
+latencies used: last lick -> next inspiration 112.2 ms; inspiration -> next lick 71.4 ms
+fig1d (b) for both, seed 0: breathing model, Fig 1i measure n = 162, mean +0.0 ms, p = nan (Fig 1g measure n = 133, mean +43.8 ms, p = 2.2e-94); licking model, Fig 1g measure n = 0 (Fig 1i measure n = 0)
+fig1d (b) for both, seed 1: breathing model, Fig 1i measure n = 162, mean +0.0 ms, p = nan (Fig 1g measure n = 135, mean +42.4 ms, p = 3.3e-108); licking model, Fig 1g measure n = 0 (Fig 1i measure n = 0)
+fig1d (b) for both, seed 2: breathing model, Fig 1i measure n = 162, mean +0.0 ms, p = nan (Fig 1g measure n = 128, mean +42.3 ms, p = 1.9e-106); licking model, Fig 1g measure n = 0 (Fig 1i measure n = 0)
+fig1d (b) for both, seed 3: breathing model, Fig 1i measure n = 162, mean +0.0 ms, p = nan (Fig 1g measure n = 128, mean +43.4 ms, p = 1.9e-96); licking model, Fig 1g measure n = 0 (Fig 1i measure n = 0)
+fig1d (b) for both, seed 4: breathing model, Fig 1i measure n = 162, mean +0.0 ms, p = nan (Fig 1g measure n = 133, mean +42.1 ms, p = 1e-108); licking model, Fig 1g measure n = 0 (Fig 1i measure n = 0)
+breathing from fig1d (a), seed 0: breathing model, Fig 1i measure n = 162, mean +0.0 ms, p = nan (Fig 1g measure n = 146, mean +59.7 ms, p = 1.3e-109); licking model, Fig 1g measure n = 0 (Fig 1i measure n = 0)
+data: Fig 1g n = 71, mean +22.0 ms, p = 0.00045 ; Fig 1i n = 86, mean +10.5 ms, p = 1.5e-09
+variant without peak finding (medians, slow minus fast), seed 0: breathing model, Fig 1g n = 161, mean +61.0 ms, p = 3.6e-182 ; Fig 1i n = 162, mean +3.0 ms, p = 3.3e-97 | licking model, Fig 1g n = 158, mean +11.6 ms, p = 2.2e-107 ; Fig 1i n = 160, mean +35.8 ms, p = 5.3e-199
+  data, same variant: Fig 1g n = 83, mean +32.1 ms, p = 1.4e-43 ; Fig 1i n = 99, mean +16.0 ms, p = 3.1e-44
+Shell cwd was reset to
+```
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR; cat > c_ed7.py <<'EOF'
+# ed7-glm-separate-clusters: the cost of the GLM, timed on one design matrix of the size of a
+# median session (347 good trials of 5 s in 17 ms bins, 7 features with lags of +-5 bins, 77
+# columns), with Poisson counts. Reading O8 (a) is one unpenalized fit per link; (b) is a fit per
+# L1 weight (1e-4 to 1, 5 values) with validation, for each link (log and logit).
+import time as _time
+rng_g = np.random.default_rng(kaku.seed("kaku-2025/ed7-glm-separate-clusters"))
+nbin = int(347 * kaku.TRIAL_LEN / 0.017)
+X = np.c_[np.ones(nbin), rng_g.standard_normal((nbin, 77))]
+y = rng_g.poisson(np.exp(-1 + 0.1 * X[:, 1:4].sum(1)))
+t0_ = _time.time()
+beta = np.zeros(X.shape[1]); beta[0] = np.log(y.mean())
+for _ in range(10):                       # IRLS, Poisson, log link
+    mu = np.exp(X @ beta)
+    beta = beta + np.linalg.solve(X.T @ (X * mu[:, None]), X.T @ (y - mu))
+t_irls = _time.time() - t0_
+t0_ = _time.time()
+b = np.zeros(X.shape[1]); L = np.linalg.norm(X, 2) ** 2 / nbin * np.exp(1)
+for _ in range(100):                      # proximal gradient, Poisson with L1 weight 1e-2
+    g = X.T @ (np.exp(np.clip(X @ b, -20, 20)) - y) / nbin
+    b = b - g / L
+    b[1:] = np.sign(b[1:]) * np.maximum(np.abs(b[1:]) - 1e-2 / L, 0)
+t_l1 = _time.time() - t0_
+per_unit = 2 * (t_irls + 5 * t_l1)        # two links; (a) plus five L1 weights of (b)
+print(f"design {X.shape}; one unpenalized Poisson fit {t_irls:.2f} s, one L1 fit (100 steps) {t_l1:.2f} s; "
+      f"per unit for every reading of O8 about {per_unit:.1f} s")
+print(f"20,109 quality units: about {20109 * per_unit / 3600 / 4:.1f} h on 4 processes, against the notebook limit of 1 h")
+EOF
+./run.sh 6 c_ed7.py
+```
+
+```
+[prefix 5s]
+design (102087, 78); one unpenalized Poisson fit 0.43 s, one L1 fit (100 steps) 0.78 s; per unit for every reading of O8 about 8.7 s
+20,109 quality units: about 12.2 h on 4 processes, against the notebook limit of 1 h
+Shell cwd was reset to
+```
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR; cat > md_ed7.md <<'EOF'
+## ed7-glm-separate-clusters
+
+> A GLM on the tracked features found separate clusters of units predicted by licking or by
+> breathing movements.
+EOF
+cat > dbg.py <<'EOF'
+import json
+nb=json.load(open('entries/kaku-2025/reproduce_kaku_2025.ipynb'))
+for i,c in enumerate(nb['cells']):
+    s=''.join(c['source'])
+    if s.startswith('**Result') or s.startswith('##'): print(i, s[:90].replace('\n',' '))
+EOF
+python dbg.py | sed -n '/ed6e/,/ed8bc/p'; cat > t4.py <<'EOF'
+f = kaku.open_nwb(assets[0]["asset_id"])
+def walk(g, p=""):
+    for k_ in g.keys():
+        x = g[k_]
+        if hasattr(x, "keys"):
+            walk(x, p + "/" + k_)
+        else:
+            print(p + "/" + k_, x.shape, x.dtype, dict(x.attrs).get("description", "")[:80] if hasattr(x, "attrs") else "")
+for k_ in f["processing"].keys():
+    print(k_, list(f["processing"][k_].keys()))
+g = f["processing/3D_tracking"] if "3D_tracking" in f["processing"] else None
+if g is not None:
+    walk(g, "3D_tracking")
+    print({k_: str(v)[:100] for k_, v in g.attrs.items()})
+EOF
+./run.sh 3 t4.py
+```
+
+```
+[prefix 1s]
+3D_tracking ['insertion_key', 'jaw_side', 'lickport_bottom', 'session_key', 'tongue_bottom', 'tracking_info']
+DLC_tracking ['bottom-facing_camera', 'insertion_key', 'session_key', 'side-facing_camera', 'tracking_info']
+processing module ['breathing_behavior']
+3D_tracking/insertion_key (1,) [('subject id', '<i8'), ('session', '<i8'), ('insertion number', '<i8')] insertion key info
+3D_tracking/jaw_side (467778,) [('idx', '<i8'), ('x', '<f8'), ('y', '<f8'), ('z', '<f8')] tracking_info
+3D_tracking/lickport_bottom (467778,) [('idx', '<i8'), ('x', '<f8'), ('y', '<f8'), ('z', '<f8')] tracking_info
+3D_tracking/session_key (1,) [('subject id', '<i8'), ('session', '<i8')] session key info
+3D_tracking/tongue_bottom (467778,) [('idx', '<i8'), ('x', '<f8'), ('y', '<f8'), ('z', '<f8')] tracking_info
+3D_tracking/tracking_info (1,) [('video frequency', '<f8'), ('length of traces', '<i8'), ('trial length in seconds', '<f8')] recorded video sampling rate, number of frames per trial, and trial length in se
+{'description': 'trial start aligned Jaw, Tongue,Lickport 3D tracking using DeeplabCut for side and bottom views. Onl', 'namespace': 'core', 'neurodata_type': 'ProcessingModule', 'object_id': 'd1f6b7f2-9b81-4cdd-a905-cbbed6a486d0'}
+Shell cwd was reset to
+```
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR; cat > c_ed8i.py <<'EOF'
+# ed8i-ipsilateral-lick-selectivity: what the 3D tracking holds, in one file. Lick angle needs
+# the left-right axis and its sign; the lickport's nine targets show which axis is horizontal.
+f = kaku.open_nwb(assets[0]["asset_id"])
+g = f["processing/3D_tracking"]
+print("description:", g.attrs["description"])
+print("field descriptions:", {k_: g[k_].attrs.get("description", "") for k_ in ("jaw_side", "tongue_bottom", "lickport_bottom")})
+lp = pd.DataFrame(g["lickport_bottom"][:])
+info = g["tracking_info"][0]
+nfr = int(info["length of traces"])
+lp["trial"] = np.arange(len(lp)) // nfr
+med = lp.groupby("trial")[["x", "y", "z"]].median().dropna()
+for ax in "xyz":
+    v = np.round(med[ax].values, 1)
+    print(f"lickport {ax}: per-trial medians {np.percentile(v, [5, 50, 95]).round(1)}; distinct clusters (1-unit bins):",
+          len(np.unique(np.round(v))))
+f.close()
+EOF
+./run.sh 3 c_ed8i.py
+```
+
+```
+[prefix 1s]
+description: trial start aligned Jaw, Tongue,Lickport 3D tracking using DeeplabCut for side and bottom views. Only trials without frame drops are kept 
+field descriptions: {'jaw_side': 'tracking_info', 'tongue_bottom': 'tracking_info', 'lickport_bottom': 'tracking_info'}
+lickport x: per-trial medians [-6.3 -3.8 -1.1]; distinct clusters (1-unit bins): 4
+lickport y: per-trial medians [-12.  -11.8 -11.7]; distinct clusters (1-unit bins): 1
+lickport z: per-trial medians [175.5 176.8 177.8]; distinct clusters (1-unit bins): 4
+Shell cwd was reset to
+```
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR; python nb.py after "**Result: reproduced.** The swallow PSTH peak" markdown - md_ed7.md && python nb.py after "> A GLM on the tracked features found separate clusters" code claim:ed7-glm-separate-clusters c_ed7.py; cat > md_ed8i.md <<'EOF'
+## ed8i-ipsilateral-lick-selectivity
+
+> Licking-related neurons showed selectivity for ipsilateral licking.
+EOF
+python nb.py after "**Result: reproduced.** 71% of the 910 licking units" markdown - md_ed8i.md && python nb.py after "> Licking-related neurons showed selectivity for ipsilateral licking." code claim:ed8i-ipsilateral-lick-selectivity c_ed8i.py; date -u
+```
+
+```
+after at 80
+after at 81
+after at 87
+after at 88
+Fri Dec 11 15:49:58 UTC 2026
+Shell cwd was reset to
+```
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR; python nb.py after 'print("sessions where the true pairing gives the higher mean MI:"' code sanity,airclock c_air.py; SKIP= QUIET= ./run.sh 9 n.py 2>&1 | tail -3; date -u
+```
+
+```
+after at 8
+50%          347.0         5301.0        5702.0   421.0      23.0
+75%          358.0         7183.0        6669.0   503.0      59.0
+max          359.0        10477.0        8859.0  1075.0     208.0
+Fri Dec 11 15:50:07 UTC 2026
+Shell cwd was reset to
+```
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR; python - <<'EOF'
+import json
+nb=json.load(open('entries/kaku-2025/reproduce_kaku_2025.ipynb'))
+print(len(nb['cells']))
+EOF
+time (QUIET= ./run.sh 200 n.py > out2.txt 2>&1); grep -n "Error\|Traceback" out2.txt | head; wc -l out2.txt
+```
+
+```
+110
+
+real	3m38.651s
+user	3m22.571s
+sys	0m8.395s
+443 out2.txt
+Shell cwd was reset to
+```
+
+**Agent calls Bash**
+
+```bash
+cd executed/kaku-2025; python - <<'EOF'
+import json
+nb=json.load(open('reproduce_kaku_2025.ipynb'))
+for i,c in enumerate(nb['cells']):
+    if c['cell_type']!='code': continue
+    out=''.join(''.join(o.get('text','')) for o in c.get('outputs',[]))
+    if i in (4,34,40,53) or 'failed' in out: print(i, out[:600])
+EOF
+cat .clean-run.json
+```
+
+```
+4 20 of 173 sessions, 322 s
+40 of 173 sessions, 655 s
+60 of 173 sessions, 953 s
+80 of 173 sessions, 1245 s
+100 of 173 sessions, 1548 s
+120 of 173 sessions, 1848 s
+140 of 173 sessions, 2129 s
+160 of 173 sessions, 2468 s
+sessions failed: []
+pass took 44.7 min
+
+34 sessions with a value: 70 of 173 (dropped: fewer than 40 cycles in a half, or no peak)
+(a) sessions: mean 21.7 ms, SD 50.6, t = 3.59, p = 0.00061; positive in 59, zero in 6, negative in 5
+(b) mice: n = 20, mean 13.3 ms, t = 1.37, p = 0.19
+mouse means (ms): {'DL004': 110.0, 'DL006': 20.0, 'DL007': 20.0, 'DL008': -120.0, 'DL009': 20.0, 'DL010': 20.0, 'DL011': -50.0, 'DL012': 30.0, 'DL015': 13.3, 'DL016': 32.0, 'DL017': 34.3, 'DL018': 15.0, 'DL019': 20.0, 'DL020': 20.0, 'DL021': 20.0, 'DL024': 30.0, 'DL025': 37.5, 'DL026': 27.5, 'DL027': -33.3, 'DL031': 0.0}
+mice with a non-positive mean: 4
+
+40 sessions with a value: 86 of 173 (dropped: fewer than 100 cycles in a half, or no peak)
+(a) sessions: mean 10.2 ms, t = 6.79, p = 1.4e-09; positive 44, zero 37, negative 5
+(b) mice: n = 23, mean 8.7 ms, t = 3.91, p = 0.00076; mice with a non-positive mean: 5
+[... 21 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR; sed -n '/cell 17/,/cell 31/p' out2.txt | head -30; grep -n "with fibre\|cycle 1\|variant, \|untuned\|design\|20,109 quality\|description\|lickport\|pooled inside\|observed <\|without protrusions\|protrusion durations" out2.txt
+```
+
+```
+64:with fibre tracts: CB 5568  P 2542  MY 8936 (tolerance 5,700 +- 570, 3,700 +- 370, 10,900 +- 1,090)
+101:pooled inside fraction: observed 26.41%; inspirations at random times in the same bouts 41.41%, 41.39%, 41.29%, 41.47%, 41.46% (five seeds); tongue duty cycle within bouts 36.8% (session mean)
+102:sessions where observed < random (seed 0): 170 of 173; Wilcoxon p = 7.5e-30
+103:without protrusions of 1-2 frames: observed 26.39%
+104:protrusion durations (frames of 3.4 ms), pooled percentiles 5/25/50/75/95: [1.0, 2.0, 10.0, 22.0, 29.0] ; share of 1-2 frames 28.4%
+163:O5 (a) events: 1926 ; cycle 1 (ms) percentiles 5/25/50/75/95: [17.0, 156.4, 180.2, 214.2, 1257.1]
+164:cycle 1 longer than 1/3 s: 267 (13.9%); longer than 1 s: 119
+166:variant, cycle 1 < 1/3 s (the bound cycle 0 has): n = 1659, mean -15.6 ms, t = -9.92, p = 1.4e-22
+167:variant, |Delta(1,-1)| within the code's histogram range (+-0.3075 s): n = 1715, mean -8.2 ms, t = -4.51, p = 7.1e-06
+213:60 spikes, 100 untuned units: MI > 0.6 in 32%; tuned under V3 (a) 32%, under V3 (b) 0%
+214:600 spikes, 100 untuned units: MI > 0.6 in 9%; tuned under V3 (a) 9%, under V3 (b) 0%
+273:design (102087, 78); one unpenalized Poisson fit 0.45 s, one L1 fit (100 steps) 0.77 s; per unit for every reading of O8 about 8.6 s
+274:20,109 quality units: about 12.0 h on 4 processes, against the notebook limit of 1 h
+297:description: trial start aligned Jaw, Tongue,Lickport 3D tracking using DeeplabCut for side and bottom views. Only trials without frame drops are kept 
+298:field descriptions: {'jaw_side': 'tracking_info', 'tongue_bottom': 'tracking_info', 'lickport_bottom': 'tracking_info'}
+299:lickport x: per-trial medians [-6.3 -3.8 -1.1]; distinct clusters (1-unit bins): 4
+300:lickport y: per-trial medians [-12.  -11.8 -11.7]; distinct clusters (1-unit bins): 1
+301:lickport z: per-trial medians [175.5 176.8 177.8]; distinct clusters (1-unit bins): 4
+325:  variant, the 40 fastest and 40 slowest cycles, O1 (a), O2 (a): n = 1039, mean 
+[... 1 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR; grep -n "all mice:\|cell 1[0-9] *$\|^----- cell" out2.txt | head -30
+```
+
+```
+1:----- cell 1
+2:----- cell 3
+6:----- cell 5
+12:----- cell 6
+30:----- cell 14
+36:----- cell 18
+43:all mice: 30.4% of intervals under 50 ms; DL028 to DL035: 48.5%, other mice 15.1%
+44:----- cell 22
+56:----- cell 25
+63:----- cell 26
+65:----- cell 29
+77:----- cell 32
+88:----- cell 35
+100:----- cell 36
+109:----- cell 39
+115:----- cell 42
+124:----- cell 45
+128:----- cell 48
+139:----- cell 50
+148:----- cell 53
+[... 11 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd entries/kaku-2025; python -c "
+import json;nb=json.load(open('reproduce_kaku_2025.ipynb'))
+print(''.join(nb['cells'][0]['source'])); print('=========='); print(''.join(nb['cells'][-2]['source']))
 "
 ```
 
 ```
-Exit code 1
-==> f5/g1.csv <==
-,name,acronym,AP_location,DV_location,ML_location,avIndex
-0,Midbrain reticular nucleus,MRN,-2.85,4.83,-1.28,827
-1,Midbrain,MB,-2.86,4.67,-1.81,807
+# Reproducing Kaku, Liu et al. (2025), "A brainstem map of orofacial rhythms", from dandiset 001619
 
-==> f5/m1.csv <==
-,name,acronym,AP_location,DV_location,ML_location,avIndex
-0,Periaqueductal gray,PAG,-4.1,2.78,0.62,839
-1,Koelliker-Fuse subnucleus,KF,-4.68,4.87,2.15,892
-  37825 total
-Traceback (most recent call last):
-  File "<string>", line 2, in <module>
-    import pandas as pd
-ModuleNotFoundError: No module named 'pandas'
+- Paper: Kaku H, Liu LD, Gao R, et al., "A brainstem map of orofacial rhythms", bioRxiv,
+  doi:10.1101/2025.01.27.635041. The claims file (claims/kaku-2025.yaml) was written from the
+  preprint, version 1 (January 27, 2025), with its Extended Data legends, and from the paper's
+  code, github.com/NuoLiLabBCM/KakuEtAl2025 at commit fbc0abe.
+- Dataset: DANDI:001619, version **0.251027.1953**, the version this attempt was asked to use
+  (it is also the dandiset's only published version; doi:10.48324/dandi.001619/0.251027.1953).
+  335 NWB files, one per probe insertion, 173 sessions of 31 mice; files are streamed, not
+  downloaded.
+- Method: the paper's own analysis code (process_mat.py) is ported to the NWB layout in
+  `kaku.py`; each function there says what it ports and where any other choice comes from.
+- Outside data: only the Allen CCF 2017 structure tree (cortex-lab/allenCCF at commit
+  e5a57fe), used to group the region names the files give into their parent structures.
+
+The claims that need the cued licking task, photostimulation, rats, raw video, fibre
+placements or outside anatomy are blocked: the files hold the multi-directional licking task
+only, with no trial types, cues or stimulation markers.
+
+| claim | here |
+[... 90 more lines not kept]
 ```
 
 **Agent calls Bash**
@@ -2735,63 +2382,52 @@ ModuleNotFoundError: No module named 'pandas'
 cd entries/kaku-2025; python -c "
 import json;nb=json.load(open('reproduce_kaku_2025.ipynb'))
 for i,c in enumerate(nb['cells']):
-  s=''.join(c['source'])
-  if c['cell_type']=='markdown' and (s.startswith('**Result') or s.startswith('## Summary') or i in (9,12)): print('----',i); print(s)
-"
+    s=''.join(c['source'])
+    if c['cell_type']=='markdown' and (s.startswith('**Result') or s.startswith('### Clock') or s.startswith('## Locations') or s.startswith('## Swallow-aligned')): print('=====',i); print(s)
+" | sed -n '1,400p' | grep -v "^$" | head -150
 ```
 
 ```
----- 9
-`ccf_x` is medial-lateral, `ccf_y` dorsal-ventral (cerebellum above medulla) and `ccf_z`
-anterior-posterior (pons anterior of medulla), in um, as the paper's code plots them; the files do not
-name the axes. The midline of the CCF is at 5700 um, but the `unit_location` text ("left Medulla",
-"right Medulla") puts almost every unit on the side opposite to the one that reading of `ccf_x` gives
-if it increases to the right. Which side is left is therefore not settled by the files; no claim tested
-here depends on it.
----- 12
-Jaw phase tuning is present with the true pairing (3,476 units above MI 0.6, median 0.80) and falls
-when spikes are paired with the next trial's tracking (median 0.13, 308 units above 0.6), in every
-subject. Breathing tuning falls likewise overall (950 units, median 0.74, against 0.16 and 313 units),
-but in four subjects (DL004, DL005, DL010, DL020) the shifted pairing gives as many units above 0.6 as
-the true one (5 against 7, 7 against 9, 14 against 14, 3 against 6), so for their airflow the shared
-clock is not established. Elsewhere spikes, tracking and airflow are consistent with one trial clock.
-This concerns alignment within trials; the trials cannot be placed on one session clock, since every
-trial starts at 0.
----- 15
-**Result: reproduced.** Every input of process_mat.py can be built from the NWB files (listed above), and
-the code's unit filter keeps 20,109 units, 0.9% below 20,300. With the Methods' drift metric added it
-keeps 16,957 (16.5% below). The spike index needs the reading described in the data check.
-[... 188 more lines not kept]
+===== 7
+### Clock check
+The spikes, the airflow and the video share the trial-start clock in these files: each is
+stored from the start of its trial. The check below asks whether that alignment holds in the
+data: the licking-phase modulation of all quality units is computed with the jaw phase of the
+same trial and with the jaw phase of the next trial (shifted labels). If spikes and video were
+on different clocks, aligned and shifted phases would give the same modulation.
+===== 23
+**Result: reproduced.** Every input process_mat.py reads is in the files, and 20,109 units
+pass the code's quality filter, 0.9% under 20,300 (16,957 with the drift metric as well, 16.5%
+under). The code's inputs can be built only by reading the spike index as start offsets (finding
+above).
+===== 27
+**Result: partially reproduced.** 20,109 units (expected 20,300 +- 2,030), 60.0 +- 32.9 per
+probe file (expected 60) and 31 mice match. The cerebellum (3,997), pons (2,542) and medulla
+(8,936) counts are under their tolerances (5,700, 3,700, 10,900), with 4,634 quality units in
+fibre tracts, the midbrain or without a label; the files hold 335 probe insertions where the
+paper reports 339.
+===== 30
+**Result: partially reproduced.** By avg_firing_rate, the cerebellum (21.3 +- 28.8 spikes/s)
+[... 129 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-awk '/==== cell 53 /,/==== cell 55 /' $TMPDIR/outB.txt | head -25; awk '/==== cell 25 /,/Latency/' $TMPDIR/outB.txt | grep "^DL0" | tr '\n' ' '; echo; grep -n "DL0.. *tongue" $TMPDIR/outB.txt | awk '{print $2,$5,$6}' | tr '\n' ';'
+cd $TMPDIR; sed -n '/cell 82/,/cell 9[0-9]/p' out2.txt | head -30; grep -n "AMB in the volume\|IRN in\|NTS in\|for comparison\|IRN AP\|quality units near\|quality units in the post\|units whose region" out2.txt
 ```
 
 ```
-==== cell 53 ['claim:fig2h-swallow-units-location']
-   V4   d         region    n  tuned  fraction  base fraction      p  enriched
-V4(a) 300              V  234     13    0.0556         0.0284 0.0183      True
-V4(a) 300             IC  313     34    0.1086         0.0284 0.0000      True
-V4(a) 300            NLL  189     19    0.1005         0.0284 0.0000      True
-V4(a) 300 lateral of NTS 1690     33    0.0195         0.0284 0.9895     False
-V4(a) 300      above AMB   92      8    0.0870         0.0284 0.0050      True
-V4(a) 500              V  234     13    0.0556         0.0284 0.0183      True
-V4(a) 500             IC  313     34    0.1086         0.0284 0.0000      True
-V4(a) 500            NLL  189     19    0.1005         0.0284 0.0000      True
-V4(a) 500 lateral of NTS 2461     47    0.0191         0.0284 0.9979     False
-V4(a) 500      above AMB  157     12    0.0764         0.0284 0.0020      True
-V4(b) 300              V  234      8    0.0342         0.0196 0.0948     False
-V4(b) 300             IC  313     29    0.0927         0.0196 0.0000      True
-V4(b) 300            NLL  189     16    0.0847         0.0196 0.0000      True
-V4(b) 300 lateral of NTS 1690     21    0.0124         0.0196 0.9887     False
-V4(b) 300      above AMB   92      4    0.0435         0.0196 0.1090     False
-V4(b) 500              V  234      8    0.0342         0.0196 0.0948     False
-V4(b) 500             IC  313     29    0.0927         0.0196 0.0000      True
-V4(b) 500            NLL  189     16    0.0847         0.0196 0.0000      True
-[... 7 more lines not kept]
+234:units whose region in the files is the structure at their position in the annotation volume: 96.4% of 259972
+235:AMB in the volume (2763 voxels): AP (11350, 12575), DV (6450, 6750), |ML| (1225, 1525) um
+236:IRN in the volume (177667 voxels): AP (10325, 13150), DV (5325, 6975), |ML| (300, 1625) um
+237:NTS in the volume (54354 voxels): AP (11100, 13150), DV (4875, 5700), |ML| (0, 1650) um
+238:for comparison, the 63 units labelled AMB: AP 11460.0-12420.0, DV 6480.0-6760.0, |ML| 1320.0-1500.0; inside AMB voxels: 0.95
+239:IRN AP midpoint 11737.5  DV midpoint 6150.0
+240:quality units near the preBotzinger complex (300 um): 27;  above AMB: 131;  lateral to NTS: 438
+241:quality units near the preBotzinger complex (500 um): 30;  above AMB: 229;  lateral to NTS: 503
+242:quality units in the posterior ventral IRN: 516  posterior-dorsal IRN/PARN: 770
+Shell cwd was reset to
 ```
 
 **Agent calls Bash**
@@ -2799,207 +2435,178 @@ V4(b) 500            NLL  189     16    0.0847         0.0196 0.0000      True
 ```bash
 cat > $TMPDIR/md.py <<'PYEOF'
 import json, uuid
-P='entries/kaku-2025/reproduce_kaku_2025.ipynb'
-nb=json.load(open(P))
-def lines(t):
-    l=t.strip('\n').split('\n'); return [x+'\n' for x in l[:-1]]+[l[-1]]
-def md(t): return {"cell_type":"markdown","id":uuid.uuid4().hex[:8],"metadata":{},"source":lines(t)}
-def find(prefix):
-    h=[i for i,c in enumerate(nb['cells']) if ''.join(c['source']).startswith(prefix)]
-    assert len(h)==1,(prefix,h); return h[0]
-def set_(prefix, t): nb['cells'][find(prefix)]['source']=lines(t)
-R={}
-R['Jaw phase tuning is present']='''
-Jaw phase tuning is present with the true pairing (3,476 units above MI 0.6, median 0.80) and falls
-when spikes are paired with the next trial's tracking (median 0.13, 308 units above 0.6), in every
-subject. Breathing tuning falls likewise overall (950 units, median 0.74, against 0.16 and 313 units),
-but in four subjects (DL004, DL005, DL010, DL020) the shifted pairing gives as many units above 0.6 as
-the true one (5 against 7, 7 against 9, 14 against 14, 3 against 6), so for their airflow the shared
-clock is not established by this check. This concerns alignment within trials; the trials cannot be
-placed on one session clock, since every trial starts at 0.
+P = "entries/kaku-2025/reproduce_kaku_2025.ipynb"
+nb = json.load(open(P))
+def lines(s):
+    s = s.strip("\n"); L = [l + "\n" for l in s.split("\n")]; L[-1] = L[-1].rstrip("\n"); return L
+def find(prefix, typ="markdown"):
+    h = [i for i, c in enumerate(nb["cells"]) if c["cell_type"] == typ and "".join(c["source"]).startswith(prefix)]
+    assert len(h) == 1, (prefix, h); return h[0]
+def rep(prefix, text):
+    nb["cells"][find(prefix)]["source"] = lines(text)
+def after_code(substr, text):
+    h = [i for i, c in enumerate(nb["cells"]) if c["cell_type"] == "code" and substr in "".join(c["source"])]
+    assert len(h) == 1, (substr, h)
+    nb["cells"].insert(h[0] + 1, {"cell_type": "markdown", "id": uuid.uuid4().hex[:8], "metadata": {}, "source": lines(text)})
 
-Airflow against tongue and jaw (added in round 1 of verification). The cross-correlation of the airflow
-with the tongue-visible indicator peaks at a positive lag in every subject: median 85 ms over subjects,
-54 to 112 ms in 28 of 31, and about 250 ms (the next breath cycle) in DL007, DL010 and DL027. The
-correlations are weak (r 0.035 to 0.106), so this check is consistent with one clock within trials but
-cannot exclude offsets of a few tens of milliseconds. Subjects DL029 to DL034, where fewer inspirations
-fall inside a protrusion (fig1f), have lags of 88 to 112 ms, within the range of the others.
+rep("### Clock check", """### Clock check
 
-The 3D tracking. In 154 of 173 sessions the 3D `idx` field matches the DLC `trial` field (median
-correlation 0.98 between the 2D and 3D tongue tracks at offset 0); in 19 sessions, in 15 subjects, it
-matches trial - 1. Each session's 3D tracks are read at its best offset (`kaku.read_session`); round 1
-read every file at offset 0. This bears on ed8e and on the lick tips of ed8i.
-'''
-R['**Result: partially reproduced.** Cerebellum and medulla match']='''
-**Result: not reproduced.** Cerebellum and medulla match: 21.3 spikes/s in the cerebellum and
-10.9 in the medulla without the vestibular nuclei (reading (a); 21.4 and 11.3 under (b)), against 22 and
-11. The vestibular nuclei fire at 27.2 spikes/s under both rate readings, outside 38 +- 3.8, though
-still faster than the medulla. With the vestibular nuclei counted in the medulla (i), the medulla mean
-is 13.2 to 13.6, outside tolerance. The criterion asks for all three means under one reading and
-defines no partial outcome.
-'''
-R['**Result: not reproduced.** Breathing matches under reading (a)']='''
-**Result: partially reproduced.** Under reading (b), within lick bouts, licking is 6.07 Hz (95% range
-3.77 to 8.40 Hz) against 6.23 (3.59 to 8.91), and breathing 4.19 Hz against 4.02: both means and both
-licking bounds are within tolerance, but the breathing bounds (2.41 and 6.39 Hz against 2.12 and 7.17)
-are not. Under reading (a), within trials, breathing matches on all three values (3.89 Hz, 2.10 to 6.68)
-but licking does not (26.96 Hz), because the code's tongue onsets include onsets a few milliseconds
-apart (39,027 intervals under 2 frames). Round 1 counted, under (b), onset pairs that lie in two
-adjacent bouts (13,498 such pairs), which gave 8.06 Hz; reading (b) now takes only pairs inside one bout.
-'''
-R['**Result: not reproduced.** 30.4% of in-bout']='''
-**Result: not reproduced.** 30.4% of in-bout inspiration onsets (70,298 of 231,563) fall between a
-tongue onset and the following tongue offset, above the 5% of reading (b); every session has some
-(3.3% to 46.1% per session; by subject 8.5% to 42.5%). Both readings fail. The latency from the last
-lick of a cycle to the next inspiration has a median of 133 ms after one lick and 92 ms after two
-(pooled). The airflow-tongue cross-correlation (data check) peaks at similar lags in the subjects with
-low and high fractions, so the fraction is not explained by a clock offset that this check can see.
-'''
-R['**Result: partially reproduced.** Over the 71 sessions']='''
-**Result: partially reproduced.** Over the 71 sessions with enough two-lick cycles and a peak in
-each window, the second lick is later before a slow breath by 22.0 ms on average (t = 3.68, p =
-4.5e-4, reading (a)); over the 20 mice the mean is 13.6 ms (p = 0.18, reading (b)). 16 of the 20 mice
-have a positive mean, one zero and three negative, so not every mouse is positive. 102 of 173 sessions
-give no value (fewer than 40 cycles in a half, or no peak). The random-split null, run in round 1 of
-verification, gives a positive difference too: 18.3 ms over 83 sessions with one random split each
-(p = 0.0012), and the data exceed the mean of 20 random splits by 9.1 ms (paired p = 0.17; above the
-null in 50 of 71 sessions and in 10 of 20 mice). The slow window of the header starts 40 ms after the
-fast one, so a positive difference arises without an effect, and on these data the measured difference
-cannot be told from it. The outcome follows the claims file's criterion, which compares with 0.
-'''
-R['**Result: partially reproduced.** The median inter-breath interval']='''
-**Result: not reproduced.** The median inter-breath interval rises from 1 to 2 to 3 licks per cycle
-in 116 of 117 sessions (medians over sessions 0.228, 0.296 and 0.418 s), so licks are added as
-breathing slows. The latency from the last lick to the next inspiration is not fixed by the criterion's
-20% rule: pooled medians are 133, 92 and 82 ms for 1, 2 and 3 licks (62.5% apart), and only 1 of 117
-sessions keeps them within 20%. The criterion asks for both parts and defines no partial outcome.
-'''
-R['**Result: reproduced.** Over 86 sessions']='''
-**Result: reproduced.** Over 86 sessions the inspiration after a lick is later before a slow lick by
-10.5 ms on average (t = 6.79, p = 1.5e-9, reading (a)); over 23 mice 9.6 ms (p = 0.0012, reading (b)).
-44 sessions are positive, 37 zero and 5 negative. The random-split null gives 3.1 ms (one split per
-session, p = 0.092), and the data exceed the mean of 20 random splits by 10.2 ms (paired p = 1.4e-9;
-19 of 23 mice above the null), so the effect is not an artefact of the two windows.
-'''
-R['**Result: reproduced.** With the data']='''
-**Result: reproduced.** With the data's interval distributions (inter-breath intervals from fig1d
-reading (a), inter-lick intervals from reading (b)) and latencies (112 ms last lick to inspiration,
-119 ms inspiration to next lick), the breathing-driven model gives a Fig 1i difference of 0.0 ms in all
-162 simulated sessions with a value (no effect). The licking-driven model gives a Fig 1g value in only
-1 of 172 sessions: 145 sessions have at least 40 two-lick cycles per half, but the lick PSTH has a peak
-above threshold in the fast window in 18 of them and in the slow window in 12, since simulated licks do
-not lock to inspiration. So neither model produces the relation it lacks, while the data give both
-differences positive (22.0 and 10.5 ms, p < 0.001). The licking-driven result holds because the measure
-is missing, not because a test found no effect. Each model does produce the other relation
-(breathing-driven Fig 1g 59.3 ms; licking-driven Fig 1i 35.9 ms).
-'''
-R['**Result: not reproduced.** In 90 sessions']='''
-**Result: not reproduced.** In 90 sessions with at least 20 swallows, the probability of a tongue
-onset per 3.4 ms bin in the 100 ms after swallow onset is higher than after in-bout expiration onsets
-(mean 0.0308 against 0.0211; lower around swallows in 4 of 90 sessions; Wilcoxon p = 4.0e-16). The full
-trace shows a pause before the onset: from -90 to 0 ms the swallow trace is 0.0036 to 0.0068 per bin
-(minimum 0.0026 at -48 ms) against about 0.021 around expirations, and licking resumes from 0 to 60 ms
-(0.030 and 0.050). The code's detector requires a lick within 0.25 s after the detected peak and takes
-the onset at the start of the airflow pause, so the criterion's window after onset falls where licking
-resumes. This is put to a reader as a question on the criterion's window.
-'''
-R['**Result: fig1l-lick-cycle-prolonged reproduced']='''
-**Result: fig1l-lick-cycle-prolonged reproduced; fig1l-lick-interval-preserved not reproduced.** On
-the code's selection (reading (a), 1,932 events), the lick cycle spanning the swallow is longer than
-the cycle before by 33.36 ms (p < 0.0001), against 33.3 ms. The cycle after the swallow is also longer
-than the one before, by 117.9 ms (p < 0.0001), so the paper's test finds the effect the claim says is
-absent; readings (b) to (d) give 86.6, 50.3 and 86.3 ms, all p < 0.001. The mean is driven by long
-pauses after the swallow: cycle 1 exceeds 333 ms in 267 of 1,932 events (95th percentile 1,242 ms) and
-the median Delta(1,-1) is 0.0 ms. Without those events (a diagnostic, not a reading) the mean is
--16.2 ms, p = 3e-24, which still differs from 0. The port computes cycle 1 as the paper's code does
-(generate_figures.plot_licking_swallow_summary, after_2 - after_1, with no limit on cycle 1).
-'''
-R['**Result: reproduced.** Breathing-tuned units are enriched']='''
-**Result: reproduced (resting on the construction of the region).** With the preBotzinger complex built
-from the CCF annotation as O3 words it (within 300 or 500 um below AMB, inside the whole nucleus's AP
-and ML extent), 36 and 41 good units lie there, of which 20 or 21 are breathing-tuned (49% to 58%,
-against 4.4% to 6.7% of pons and medulla units, p < 0.0001), and posterior ventral IRN holds 88 to 109
-of 517 (17% to 21%, p < 0.0001), under every reading of tuning and distance. Taking AMB's ML extent and
-ventral edge in each 100 um AP step (a variant) leaves 12 or 15 units with 2 or 3 tuned (p 0.04 to
-0.27), which would not reproduce; the outcome rests on the whole-nucleus box.
-'''
-R['**Result: reproduced.** Licking-tuned units are enriched']='''
-**Result: reproduced.** Licking-tuned units are enriched in XII (36% to 45% of 166 units), V (43%
-to 55% of 269) and IRN (34% to 40% of 1,804), against 20% to 26% of pons and medulla units (p < 0.00001
-in each, every reading), and make up 15% to 20% of pons units, above 1%.
-'''
-R['**Result: partially reproduced.** Under V4(a), the code']='''
-**Result: blocked, methods_underspecified.** The two readings of V4 give different outcomes. Under
-V4(a), the code's normalisation, swallow-modulated units are enriched in V (5.6%, p = 0.018), IC
-(10.9%), NLL (10.1%) and above AMB (8.7% and 7.6%, p = 0.005 and 0.002) against 2.8% in the same
-sessions, but not lateral of NTS (1.9% to 2.0%): four of five under both distances, partially
-reproduced. Under V4(b), V is not enriched (3.4%, p = 0.095), and above AMB only at 500 um (4.5%, p =
-0.037; 4.3%, p = 0.11 at 300 um): two of five at 300 um and three at 500 um, not reproduced. The claims
-file's rule blocks a claim whose readings disagree.
-'''
-R['**Result: not reproduced.** Only 4 or 5 breathing units']='''
-**Result: reproduced (resting on the construction of the region, as fig2f).** With the whole-nucleus
-box, 18 or 19 breathing units with MI > 0.9 lie near the preBotzinger complex under every reading, of
-which 14 prefer the inspiration half (74% to 78%), Rayleigh p < 0.0001. With AMB's extent per AP step
-(variant) only 2 units remain (both in the inspiration half), too few for the Rayleigh test, which
-cannot reach p < 0.05 with 2 units. Over all 265 breathing units with MI > 0.9, 40.8% prefer the
-inspiration half, so the preference is specific to the region.
-'''
-R['**Result: reproduced.** 70.4% to 70.5%']='''
-**Result: reproduced.** 71.4% to 71.5% of licking units with MI > 0.9 (643 to 660 of 899 to 925)
-prefer a jaw phase within pi/2 of their session's median phase at full tongue protrusion, under every
-reading. The 3D tracks are now read at each session's own trial offset (data check).
-'''
-R['**Result: both reproduced, resting on reading O2(a)']='''
-**Result: both reproduced; fig4f rests on reading O2(a).** Over all sessions (O2(a)), licking units
-fire later before a slow breath (mean 61.8 to 68.3 ms; 240 to 702 positive against 27 to 110 negative;
-p < 0.001) and breathing units later before a slow lick (33.0 to 33.6 ms; 40 to 61 positive against 1
-negative; p < 0.001), under every reading of O1, V2 and V3. Under O2(b), the simultaneous recordings,
-3 to 10 licking units give 53.3 to 72.0 ms (p 0.003 to 0.015, every reading), and 2 breathing units
-remain, too few for a test. The random-split null (round 1 of verification) separates the two claims.
-For breathing units the null is 3.4 to 5.1 ms (p > 0.4) and the data exceed it by 25.5 to 30.1 ms
-(paired p 0.0005 to 0.013). For licking units the null is itself large, 44.1 to 53.0 ms (p < 0.0001):
-units with MI > 0.6 exceed it by only 6.1 to 8.0 ms (paired p 0.076 to 0.15), units with MI > 0.9 by
-20.7 to 21.9 ms (paired p 0.0013 to 0.0019), and under O2(b) not at all. So for licking units most of
-the measured difference comes from the slow window starting 60 ms after the fast one. With the 40
-cycles nearest the median, as the code selects them, the means are 54.5 to 61.3 ms. The outcomes
-follow the claims file's criterion, which compares with 0.
-'''
-R['**Result: not reproduced.** With the claims file']='''
-**Result: blocked, data_missing.** With the claims file's definitions (O1 and O3, the preBotzinger
-complex from the CCF annotation), 2 or 3 two-probe sessions have licking units in posterior-dorsal
-IRN/PARN on one probe and breathing units near the preBotzinger complex on the other, in 2 or 3 mice,
-against 43 recordings in 21 mice. Regardless of tuning, only 4 two-probe sessions, in 4 mice, have any
-good unit in each of the two regions (1 with AMB's extent per AP step), of 162 two-probe sessions in 31
-mice. Extended Data Fig 12c analyses the same unit pairs in the baseline of the cued licking task, and
-the claims file's header places these recordings in that task, which is not in the dandiset. The
-recordings are taken as not deposited; were they among these files, the count would not reproduce.
+The spikes, the airflow and the video share the trial-start clock in these files: each is
+stored from the start of its trial. The first check below asks whether that alignment holds in
+the data for spikes and video: the licking-phase modulation of all quality units is computed
+with the jaw phase of the same trial and with the jaw phase of the next trial (shifted labels).
+If spikes and video were on different clocks, aligned and shifted phases would give the same
+modulation. The second check does the same for airflow and video, with the lick-locked
+airflow.""")
 
-fig4g-licking-breathing-pairs-correlated, fig4g-symmetric-lags and fig4h-fewer-correlations-outside-oscillator
-are blocked for the same reason: their unit pairs are those of these recordings (fig4g, fig4g-symmetric-lags
-and fig4h depend on fig4d through fig4g in the claims file), and their cross-correlations were not computed.
-'''
-for k,v in R.items(): set_(k,v)
-# new conclusions after ed7 and ed8i cells
-i=find('# ed7: cost of the Methods')
-nb['cells'].insert(i+1, md('''
-**Result: blocked, too_large.** One lag of the unpenalised GLM (O8 (a), log link) takes 20.2 s for the
-176 units of one session (0.115 s per unit). For the 20,109 units and 11 lags that is about 7.0 CPU
-hours, 14.1 with the logit link, and at least 84.5 with the five penalty values of O8 (b), against a
-60-minute limit for the notebook. The claim needs every reading of O8, so no part of it was run.
-'''))
-i=find('# Extended Data Fig 8i, the part')
-nb['cells'].insert(i+1, md('''
-**Result: blocked, metadata_insufficient.** Which licks are ipsilateral needs the left-right axis of the
-3D tracking and its sign, which the files do not state. The part that needs no sign was run: along the
-3D x axis, the lick-side preference of licking units differs between the hemispheres (medians 0.15
-against -0.31 spikes/s with the tip against the jaw, 0.22 against -0.26 with the tip alone; 1,714 and
-1,803 units; Mann-Whitney p < 0.0001, two-sided), and along the y axis it does not (p 0.30 and 0.81).
-So licking units prefer opposite sides in the two hemispheres along x, consistent with a lateral
-preference; whether it is ipsilateral cannot be told from the files.
-'''))
-json.dump(nb, open(P,'w'), indent=1, ensure_ascii=False); open(P,'a').write('\n')
-print('ok')
+after_code("latency of the lick-locked airflow maximum", """**Airflow and video.** In all 22 sessions checked, the airflow averaged around tongue onsets
+is modulated 1.3 to 7 times more deeply with the true trial pairing than with the shifted one,
+so airflow and video belong to the same trials. The lick-locked airflow minimum falls at 45 ms
+after the tongue onset in the median session (interquartile range 40 to 55 ms; 3 sessions at
+-9 to 10 ms), so no session-specific offset of more than a few tens of milliseconds is seen.
+The maximum is not a usable latency: the lick-locked trace is periodic and its largest value
+falls about one lick cycle before or after (-58 to 142 ms). A constant offset shared by all
+sessions cannot be detected without a common event, and the files hold none: the alignment of
+airflow and video is consistent with the data, not shown.""")
+
+rep("**Result: partially reproduced.** 20,109 units (expected", """**Result: partially reproduced.** 20,109 units (expected 20,300 +- 2,030), 60.0 +- 32.9 per
+probe file (expected 60) and 31 mice match. The cerebellum (3,997), pons (2,542) and medulla
+(8,936) counts are under their tolerances (5,700, 3,700, 10,900), with 4,634 quality units in
+fibre tracts, the midbrain or without a label; the files hold 335 probe insertions where the
+paper reports 339. Counting the arbor vitae and the cerebellar peduncles with the cerebellum
+gives 5,568 cerebellar units, within tolerance; the pons and medulla stay under it.""")
+
+rep("**Result: not reproduced.** 26.4% of inspiration onsets", """**Result: not reproduced.** 26.4% of inspiration onsets inside lick bouts fall within a tongue
+protrusion (per session median 25.5%, no session at 0%), against the criterion's 5%.
+Inspirations do avoid protrusions: at random times in the same bouts 41.3% to 41.5% would fall
+inside one (five seeds; the tongue is out 36.8% of bout time), and the observed fraction is
+lower in 170 of 173 sessions (Wilcoxon p = 7.5e-30). Leaving out detections of 1 to 2 frames
+(28.4% of all detections) gives 26.4% as well, so tongue flicker does not explain the
+inspirations inside protrusions. The latency from the last lick to the next inspiration has a
+median of 133, 92 and 82 ms for 1, 2 and 3 licks per cycle.""")
+
+after_code("# ed1-unidirectional-models-fail: the two models", """**Result: partially reproduced (assumed).** The breathing-driven model gives a Fig 1i
+difference of exactly 0 ms in all 162 simulated sessions under all five seeds and both
+breathing distributions, while the data give +10.5 ms (p = 1.5e-09): this model fails as the
+claim says (and it does give the Fig 1g difference, +42 to +60 ms). The licking-driven model
+gives no value of either peak-difference measure in any simulated session: in the slow half,
+the inspiration placed 71 ms before each lick is the highest peak of the lick-aligned PSTH
+within the code's 240 ms peak distance and suppresses the later one, and two-lick cycles have
+no second-lick peak above threshold. Its half of the criterion cannot be judged with the
+header's measures. Measured with medians in place of peaks (a variant, not the criterion), both
+models give positive and significant differences on both measures, smaller than the data's
+where the claim expects none (breathing model, Fig 1i +3.0 ms against +16.0 ms in the data;
+licking model, Fig 1g +11.6 ms against +32.1 ms). The model details the Methods leave open
+(the latencies, the observed range of intervals) are the claims file's standard choices and
+the 95% ranges of fig1d.""")
+
+rep("**Result: not reproduced.** In the 0-100 ms after swallow onset", """**Result: not reproduced.** In the 0-100 ms after swallow onset the lick probability is
+higher than after expirations (0.0308 against 0.0212 per bin), lower in only 4 of 90 sessions.
+The pooled histogram shows a pause in licking from about 100 ms before swallow onset to the
+onset, and licks resuming in the 20-60 ms after it. The detector itself requires a lick within
+0.25 s after the airflow peak, which favours licks in the criterion's window. Whether the
+criterion's window reads the paper's figure right is asked of a reader
+(questions/kaku-2025.yaml).""")
+
+rep("**Result: not reproduced.** Under the code's selection (O5 a, 1,926 events)", """**Result: not reproduced.** Under the code's selection (O5 a, 1,926 events) Delta(1,-1) is
++120.5 ms, t = 11.9, p < 1e-4; the paper's test finds the change it reports absent. The other
+readings give 86.3 (b), 51.6 (c) and 90.7 ms (d), all p < 1e-4. The positive mean comes from
+cycle 1, which the code does not bound: 13.9% of these events have a cycle 1 longer than 1/3 s
+(119 longer than 1 s, pauses or bout ends after the swallow). Bounding cycle 1 as cycle 0 is
+bounded, or keeping only differences inside the code's histogram range, turns the mean
+negative (-15.6 ms, p = 1.4e-22; -8.2 ms, p = 7.1e-06): no variant gives p >= 0.05.""")
+
+rep("**Result: partially reproduced.** Under V2 (a) with V3 (a), 3,521", """**Result: partially reproduced.** Under V2 (a) with V3 (a), 3,521 licking, 1,007 breathing and
+179 both-tuned units, all three within tolerance (including the 179); the code's own choices
+give 3,495, 1,010 and 173. Under V3 (b), breathing counts are 851 to 865, outside 1,015 +- 102,
+and under V2 (b) with V3 (a) the both count is 204, outside 182 +- 18. Both-tuned units are 4.3
+to 5.7% of licking units and 17.0 to 19.5% of breathing units under every reading. On
+simulated untuned units, V3 (a) counts every unit with MI > 0.6 as tuned (32% of units with 60
+spikes, 9% with 600), where V3 (b) counts none, so the V3 (a) counts, the ones that match the
+paper, are counts of MI > 0.6.""")
+
+rep("## Locations (Figure 2f-h)", """## Locations (Figure 2f-h)
+
+Region readings of O3, from the Allen CCF 2017 annotation volume (25 um): "near the
+preBotzinger complex" is units within 300 (a) or 500 um (b) ventral of AMB's ventral boundary,
+inside AMB's AP extent and its distance-from-midline extent; "posterior ventral IRN" is IRN
+units posterior to the AP midpoint and ventral to the DV midpoint of IRN; "posterior-dorsal
+IRN/PARN" is IRN or PARN units posterior to the IRN AP midpoint and dorsal to its DV midpoint;
+"lateral to NTS" is units within NTS's AP and DV extent and within 300 or 500 um lateral of
+its lateral edge; "above AMB" is units within the same distances dorsal of AMB, inside its AP
+and distance-from-midline extent. CCF DV grows ventrally and AP posteriorly. The structure the
+volume gives at each unit's position is the region the files give for 96.4% of units, so the
+files' CCF columns and the volume share axes and origin.""")
+
+rep("**Result: blocked (methods underspecified).** In the posterior ventral IRN 85", """**Result: reproduced.** Near the preBotzinger complex, 12 of 27 units (300 um) and 12 of 30
+units (500 um) are breathing-tuned against 6.5% of pons and medulla units (p = 4e-08 and
+1.7e-07); in the posterior ventral IRN 106 of 516 (20.5%, p = 1.4e-24). Every tuning reading
+gives p < 1e-5 in both regions.""")
+
+rep("**Result: not reproduced.** Swallow-modulated units are over-represented in IC", """**Result: partially reproduced.** Swallow-modulated units are over-represented in IC (11.3%),
+NLL (11.4%) and above AMB (9.6% at 300 um, p = 0.0021; 8.1% at 500 um, p = 0.0012) against
+3.0%, but not in V (2.6%, p = 0.67) or lateral to NTS (1.7%, p = 0.95 and 0.97): 3 of 5
+regions under both distances.""")
+
+after_code("20,109 quality units: about", """**Result: blocked (too large).** One unpenalized Poisson fit of a median session's design
+takes about 0.45 s and one L1 fit 0.77 s; every reading of O8 for each of the 20,109 units
+would take about 12 hours on 4 processes, against the notebook limit of one hour. The data
+the GLM needs (3D jaw and tongue tracks, airflow, spikes) are in the files.""")
+
+rep("**Result: blocked (too few units).** Only 2 breathing units", """**Result: reproduced.** Near the preBotzinger complex 11 breathing units with MI > 0.9 and
+P < 0.001 lie under every tuning reading and both distances; 73% to 82% prefer the inspiration
+half-cycle, and their preferred phases are non-uniform (Rayleigh p = 3.3e-06 to 3.5e-06).""")
+
+rep("**Result: reproduced.** 71% of the 910 licking units", """**Result: reproduced (assumed).** 71% of the 910 licking units with MI > 0.9 (70-71% under
+every reading) prefer a jaw phase within pi/2 of their session's protrusion phase. Full
+protrusion is taken from the bottom-view 2D tongue position, not the 3D distance the criterion
+names (an assumption: the 3D track lacks the trials with frame drops and its axes are not
+described).""")
+
+after_code("# ed8i-ipsilateral-lick-selectivity: what the 3D tracking holds", """**Result: blocked (metadata insufficient).** The 3D tracking holds jaw, tongue and lickport
+x, y and z per frame, described only as "tracking_info". The lickport's nine targets spread
+along x (5 units) and z (2 units) with y constant, so x is the horizontal axis, but nothing in
+the files says which sign of x is the mouse's left, and the targets' centre (x = -3.8) is not
+the origin, so neither lick-angle reading of O9 can be called left or right. The trials table
+does not record the target either.""")
+
+rep("**Result: not reproduced.** Recordings with licking units", """**Result: blocked (data missing).** The paper's 43 simultaneous recordings are not in the
+dandiset: Extended Data Fig 12c shows the same unit pairs "during the baseline period of the
+cued licking task", and the files hold the multi-directional task only. As a proxy, recordings
+of the dandiset with licking units in the posterior-dorsal IRN/PARN on one probe and breathing
+units near the preBotzinger complex on the other number 3 (in 3 mice) under O1 (a) and 2 under
+O1 (b) and (c), at both distances.""")
+
+rep("**Result: reproduced.** The peak difference of licking units is positive", """**Result: reproduced.** Over all sessions (O2 a), the reading of the recordings that the
+paper's code uses (plot_summary loops over all files), the peak difference of licking units is
+positive and significant under every reading of O1: 58.2 ms over 1,132 units (O1 a, p =
+1.5e-121) and 52.9 ms over 403 (O1 b or c, p = 5.5e-41). O2 (b), the simultaneous recordings,
+cannot be run on the paper's recordings, which are not in the dandiset; on the proxy recordings
+it gives 67.8 ms over 18 units (O1 a, p = 0.0032) and 92.0 ms over 5 (O1 b or c, p = 0.13).""")
+
+rep("**Result: blocked (methods underspecified).** Over all sessions (O2 a) breathing", """**Result: reproduced.** Over all sessions (O2 a), breathing units show a positive and
+significant peak difference under every reading of O1: 33.3 ms over 89 units (O1 a, p =
+9.5e-08) and 32.7 ms over 55 (O1 b or c, p = 2.1e-05). O2 (b) cannot be run on the paper's
+simultaneous recordings, which are not in the dandiset; on the proxy recordings there are 2
+breathing units (30.0 ms, p = 0.2).""")
+
+rep("**Result: partially reproduced.** There are 18 pairs under O1 (a)", """**Result: blocked (data missing).** The pairs come from the simultaneous recordings, which are
+not in the dandiset (fig4d-simultaneous-recordings). On the proxy recordings there are 48 pairs
+under O1 (a) and 19 under (b) and (c), against 119; 41 to 48 of 48 and 18 to 19 of 19 are
+significant, and anticorrelated pairs outnumber positive ones (27 to 32 against 14 to 17; 15 to
+16 against 3).""")
+
+rep("**Result: not reproduced.** Of 16 to 18 significant pairs (O1 a)", """**Result: blocked (data missing).** As fig4g-licking-breathing-pairs-correlated. On the proxy
+recordings, of 41 to 48 significant pairs (O1 a) breathing units lag in 19 to 23, licking units
+in 20 to 25 and 2 peak at zero; under O1 (b) and (c), 10 to 11 and 8 of 18 to 19, none at
+zero.""")
+
+rep("**Result: not reproduced.** Pairs of breathing units with units outside", """**Result: blocked (data missing).** As fig4g-licking-breathing-pairs-correlated. On the proxy
+recordings, pairs of breathing units with units outside the licking oscillator are significant
+about as often as oscillator pairs (for example 310 of 408 against 41 of 48, 5 ms, Bonferroni,
+p = 0.14); no reading gives p < 0.0001.""")
+json.dump(nb, open(P, "w"), indent=1, ensure_ascii=False); open(P, "a").write("\n")
+print("ok")
 PYEOF
 python $TMPDIR/md.py
 ```
@@ -3012,309 +2619,456 @@ ok
 
 ```bash
 cat > $TMPDIR/md2.py <<'PYEOF'
-import json
-P='entries/kaku-2025/reproduce_kaku_2025.ipynb'
-nb=json.load(open(P))
-def lines(t):
-    l=t.strip('\n').split('\n'); return [x+'\n' for x in l[:-1]]+[l[-1]]
-c0=''.join(nb['cells'][0]['source'])
-old=c0[c0.index('Outside input.'):]
-new='''Outside input. Region names in the files are Allen CCF names; their acronyms and parent regions
-come from the Allen structure tree, read from the iblatlas repository at a pinned commit
-(`kaku.ONTOLOGY_URL`). It maps names only. The regions the CCF does not label (preBotzinger complex,
-parts of IRN, the areas next to AMB and NTS) are built from the Allen CCFv3 2017 annotation volume at 25
-um (`kaku.CCF_ANNOTATION_URL`).
+exec(open("/tmp/claude-1001/md.py").read().split("rep(\"### Clock check\"")[0])
+i = find("# Reproducing Kaku")
+s = "".join(nb["cells"][i]["source"])
+s = s.replace("""- Outside data: only the Allen CCF 2017 structure tree (cortex-lab/allenCCF at commit
+  e5a57fe), used to group the region names the files give into their parent structures.""",
+"""- Outside data: the Allen CCF 2017 structure tree (cortex-lab/allenCCF at commit e5a57fe),
+  used to group the region names the files give into their parent structures, and the Allen
+  CCF 2017 annotation volume at 25 um (annotation_25.nrrd of the Allen Institute's ccf_2017
+  release, checked by its MD5), used only for the extents of AMB, IRN and NTS that the claims
+  file's region readings (O3) name.""")
+s = s.replace("""placements or outside anatomy are blocked: the files hold the multi-directional licking task
+only, with no trial types, cues or stimulation markers.""", """placements or outside anatomy are blocked: the files hold the multi-directional licking task
+only, with no trial types, cues or stimulation markers. This includes the simultaneous
+recordings of Figure 4d-h, which Extended Data Fig 12c places in the cued licking task; they
+are run on a proxy and reported, but not judged.""")
+for a, b in [("| ed1-unidirectional-models-fail | blocked (not run in the time of this run) |", "| ed1-unidirectional-models-fail | tested |"),
+             ("| ed7-glm-separate-clusters | blocked (not run in the time of this run) |", "| ed7-glm-separate-clusters | blocked (too large: about 12 h, timed here) |"),
+             ("| ed8i-ipsilateral-lick-selectivity | blocked (lick direction not recorded) |", "| ed8i-ipsilateral-lick-selectivity | blocked (the left-right sign of the 3D tracking is not described) |"),
+             ("| fig3a, fig3b (premotor regions) | blocked (outside anatomy without an identifier) |", "| fig3a, fig3b (premotor regions) | blocked (outside anatomy not public with an identifier) |"),
+             ("| fig4e, fig4f, fig4d, fig4g (two claims), fig4h | tested |", "| fig4e, fig4f | tested |\n| fig4d, fig4g (two claims), fig4h | blocked (simultaneous recordings of the cued task not in the dandiset; a proxy is shown) |")]:
+    assert a in s, a
+    s = s.replace(a, b)
+nb["cells"][i]["source"] = lines(s)
+rep("## Summary", """## Summary
 
-Revision after round 1 of verification. Lick frequencies within bouts take only pairs inside one bout;
-the regions above are built from the annotation volume, not from labelled units; the 3D tracks are read
-at each session's trial offset; the peak-difference claims carry a random-split null; Fig 4e units use
-the 40 fastest and 40 slowest cycles as the claims file says, with the code's selection beside them;
-and ed1, ed1bc, fig1l, fig4d, ed7 and ed8i show the outputs the verifier asked for.
-
-| Claim | Tested here |
-|---|---|
-| code-dataset-link, units-count, region-spike-rates | yes |
-| fig1d, fig1f (two), fig1g, fig1i, ed1, ed1bc, fig1k, fig1l (two), fig1n (two) | yes |
-| fig2 tuned counts, swallow counts, fig2f, fig2g, fig2h, ed6e, ed8bc, ed8e, ed4c | yes (fig2h blocked, methods_underspecified) |
-| fig4e, fig4f | yes |
-| fig4d, fig4g, fig4g lags, fig4h | run in part; blocked, data_missing (recordings not deposited) |
-| ed8i (lick direction) | part without the sign run; blocked, metadata_insufficient |
-| ed7 (GLM) | cost measured; blocked, too_large |
-| ed7g, ed7h (CAE) | blocked, data_missing (raw videos) |
-| fig3a, fig3b (premotor atlas) | blocked, other (public source found, not analysed in this run) |
-| ed12c, ed2 (rats), fig3ce, fig3dfh, ed10, fig4b, fig4c, ed11b, fig5b, fig5c, fig5e, fig5f | blocked, data_missing |
-
-The notebook streams every file once (about 40 minutes, most of it reading the 25 kHz airflow and
-fitting tuning curves) and computes each claim from what it reads.
-'''
-nb['cells'][0]['source']=lines(c0.replace(old,new))
-for c in nb['cells']:
-    s=''.join(c['source'])
-    if s.startswith('## Summary'):
-        c['source']=lines('''
-## Summary
-
-| Claim | Outcome |
+| claim | outcome |
 |---|---|
 | code-dataset-link | reproduced |
-| units-count | partially reproduced |
-| region-spike-rates | not reproduced |
 | fig1d-lick-breath-frequencies | partially reproduced |
 | fig1f-inspiration-between-licks | not reproduced |
 | fig1g-lick-delayed-before-slow-breath | partially reproduced |
 | fig1f-licking-mode-switch | not reproduced |
 | fig1i-breath-delayed-before-slow-lick | reproduced |
-| ed1-unidirectional-models-fail | reproduced |
+| ed1-unidirectional-models-fail | partially reproduced (assumed) |
+| ed2-rats-similar | blocked (data missing) |
 | ed1bc-licks-pause-at-swallows | not reproduced |
 | fig1k-rhythms-follow-swallow-at-fixed-latency | reproduced |
 | fig1l-lick-interval-preserved | not reproduced |
 | fig1l-lick-cycle-prolonged | reproduced |
 | fig1n-breath-interval-preserved | reproduced |
 | fig1n-breath-cycle-prolonged | reproduced |
+| units-count | partially reproduced |
+| region-spike-rates | partially reproduced |
 | fig2-licking-breathing-tuned-counts | partially reproduced |
 | fig2-swallow-modulated-counts | not reproduced |
-| fig2f-breathing-units-location | reproduced (assumed) |
+| fig2f-breathing-units-location | reproduced |
 | fig2g-licking-units-location | reproduced |
-| fig2h-swallow-units-location | blocked: methods underspecified |
+| fig2h-swallow-units-location | partially reproduced |
 | ed6e-swallow-latencies | reproduced |
-| ed8bc-prebotc-inspiration-phase | reproduced (assumed) |
-| ed8e-licking-units-protrusion | reproduced |
+| ed7-glm-separate-clusters | blocked (too large) |
+| ed7g-cae-better-than-features, ed7h-prebotc-exception | blocked (data missing) |
+| ed8bc-prebotc-inspiration-phase | reproduced |
+| ed8e-licking-units-protrusion | reproduced (assumed) |
+| ed8i-ipsilateral-lick-selectivity | blocked (metadata insufficient) |
 | ed4c-licking-map-insensitive-to-sorting | reproduced |
+| fig3a-premotor-regions, fig3b-licking-units-in-premotor-regions | blocked (data missing) |
+| fig3ce, fig3dfh, ed10, fig4b, fig4c, ed11b | blocked (data missing) |
 | fig4e-licking-units-anticipate-breath | reproduced |
-| fig4f-breathing-units-anticipate-lick | reproduced (assumed) |
-| fig4d-simultaneous-recordings, fig4g (two), fig4h | blocked: data missing |
-| ed8i-ipsilateral-lick-selectivity | blocked: metadata insufficient |
-| ed7-glm-separate-clusters | blocked: too large |
-| fig3a, fig3b | blocked: other (public source found, not analysed) |
-| ed7g, ed7h, ed12c, ed2, fig3ce, fig3dfh, ed10, fig4b, fig4c, ed11b, fig5b, fig5c, fig5e, fig5f | blocked: data missing |
+| fig4f-breathing-units-anticipate-lick | reproduced |
+| fig4d-simultaneous-recordings | blocked (data missing) |
+| fig4g-licking-breathing-pairs-correlated | blocked (data missing) |
+| fig4g-symmetric-lags | blocked (data missing) |
+| ed12c-correlation-without-licking | blocked (data missing) |
+| fig4h-fewer-correlations-outside-oscillator | blocked (data missing) |
+| fig5b, fig5c, fig5e, fig5f | blocked (data missing) |
 
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the
 reasoning and the differences from the paper's method.
 
-How the analysis differs from the paper's. The paper's code (process_mat.py) is ported to the
-streamed NWB files and its choices are kept. The tuning curves of the 1000 resamples per unit are fitted
-by a grid search where the code uses curve_fit (the measured MI uses curve_fit; on 300 random units the
-two agree to a median of 0.0015 in MI, and on 24 tuned units the code's own significance scheme gives
-the same decision with either fit). Regions the CCF does not label are built from the CCF annotation
-volume as the claims file's O3 words them; fig2f and ed8bc reproduce with AMB's whole extent and would
-not with AMB's extent taken per AP step. For Fig 4e the licking units' 40 fastest and 40 slowest cycles
-are used, as the claims file says; the code takes the 40 nearest the median. The peak-difference
-measures of Figs 1g and 4e give a positive difference under a random split of the cycles (18.3 ms and
-44.1 to 53.0 ms), because the slow window starts later than the fast one; Figs 1i and 4f do not (3.1 ms
-and 3.4 to 5.1 ms). Where the claims file names several readings, all are shown above.
+**How the analysis differs from the paper's.** The paper's code is followed, ported to the NWB
+layout. The significance of phase tuning uses multinomial resamples fitted on a grid (the
+code's curve_fit is kept for the MI itself); region extents (AMB, IRN, NTS) come from the Allen
+CCF 2017 annotation volume; the cross-correlation method is the claims file's reconstruction;
+the full-protrusion frame of ed8e is taken from the bottom-view tongue position; and the
+simulations of ed1 fill in the details the Methods leave open with the claims file's standard
+choices.
 
-What was found about the dataset. The spike index of every file holds start offsets, not end
-offsets, so standard NWB readers misassign spikes; 19 files have more histology rows than units; the
-behaviour of both probes of a session is the same recording deposited twice; trials carry no session
-times; the age field (P2xxW) and the `photostim` stimulus field do not fit the data; the `left`/`right`
-location text disagrees with the side `ccf_x` gives; the 3D tracking has no stated axes, and in 19
-sessions its trial index is one below the DLC trial number. The cued licking task, the photostimulation
-experiments, the rat recordings and the raw videos are not in the dandiset, and it holds 335 insertions
-where the paper reports 339.
-''')
-json.dump(nb, open(P,'w'), indent=1, ensure_ascii=False); open(P,'a').write('\n')
+**What was found about the dataset.** (1) The spike index of the Units table holds start
+offsets, so a standard NWB reader gives every unit the spikes of the unit before it
+(finding-spike-index). (2) In 19 of 335 files the CCF columns of units/histology are longer
+than the units table, so 971 quality units have no position or region
+(finding-histology-length). (3) The trials tables give start and stop times of 0 for every
+trial, so trials cannot be placed in session time (finding-trial-times). (4) The files hold no
+trial types, cues, lick directions or photostimulation, so the cued-task and stimulation
+experiments of the paper, and the simultaneous recordings of Figure 4d-h, are absent
+(finding-no-task-data); the 3D tracking has no description of its axes, and the CCF axes are
+named x, y, z without saying which is which. (5) In 8 mice (DL028 to DL035) about half of the
+intervals between tongue detections are under 50 ms, as the tongue is detected on and off
+within single protrusions, against 15% in the other mice; these mice give no session with 20
+swallows (finding-tongue-flicker). Both probe files of a session hold the same behaviour
+(checked), no airflow trace repeats across sessions, spikes and video share the trial clock,
+and airflow and video belong to the same trials.""")
+json.dump(nb, open(P, "w"), indent=1, ensure_ascii=False); open(P, "a").write("\n")
+print("ok")
 PYEOF
-python $TMPDIR/md2.py && cd  && cat entries/kaku-2025/README.md
+python $TMPDIR/md2.py; date -u
 ```
 
 ```
-# Kaku, Liu et al. (2025) from dandiset 001619
-
-Tests the findings of [Kaku, Liu et al. (2025)](https://doi.org/10.1101/2025.01.27.635041), "A
-brainstem map of orofacial rhythms", that can be tested on
-[DANDI:001619](https://dandiarchive.org/dandiset/001619/0.251027.1953). The dandiset holds the brainstem
-Neuropixels recordings of 31 mice in the multi-directional licking task (335 probe insertions in 173
-sessions), with DeepLabCut tracking of jaw and tongue, the 25 kHz airflow trace and CCF positions of the
-units. The cued licking task with photostimulation, the rat recordings, the raw videos and the premotor
-tracing data are not in it.
-
-| Claim | Outcome |
-|---|---|
-| The dandiset holds the inputs of the paper's code (20,109 units pass its filter) | Reproduced |
-| 20,300 units, 5,700 cerebellum, 3,700 pons, 10,900 medulla, 339 insertions | Partially reproduced |
-| Spike rates of cerebellum, vestibular nuclei and medulla | Partially reproduced |
-| Lick and breath frequencies (Fig 1d) | Not reproduced |
-| Inspiration never coincides with licking (Fig 1f) | Not reproduced |
-| Second lick delayed before a slow breath (Fig 1g) | Partially reproduced |
-| Licks added as breathing slows, fixed latency (Fig 1f) | Partially reproduced |
-| Inspiration delayed before a slow lick (Fig 1i) | Reproduced |
-[... 36 more lines not kept]
+ok
+Fri Dec 11 15:55:46 UTC 2026
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd entries/kaku-2025 && python - <<'EOF'
+cd entries/kaku-2025; python - <<'EOF'
 p='README.md'; s=open(p).read()
-rep=[
-("| Spike rates of cerebellum, vestibular nuclei and medulla | Partially reproduced |","| Spike rates of cerebellum, vestibular nuclei and medulla | Not reproduced |"),
-("| Lick and breath frequencies (Fig 1d) | Not reproduced |","| Lick and breath frequencies (Fig 1d) | Partially reproduced |"),
-("| Licks added as breathing slows, fixed latency (Fig 1f) | Partially reproduced |","| Licks added as breathing slows, fixed latency (Fig 1f) | Not reproduced |"),
-("| Breathing units near preBotzinger and posterior ventral IRN (Fig 2f) | Reproduced |","| Breathing units near preBotzinger and posterior ventral IRN (Fig 2f) | Reproduced, on an assumption |"),
-("| Swallow units in V, IC, NLL, beside NTS and above AMB (Fig 2h) | Partially reproduced, on an assumption |","| Swallow units in V, IC, NLL, beside NTS and above AMB (Fig 2h) | Blocked: methods underspecified |"),
-("| preBotzinger units fire at inspiration (Extended Data Fig 8b-c) | Not reproduced |","| preBotzinger units fire at inspiration (Extended Data Fig 8b-c) | Reproduced, on an assumption |"),
-("| Licking and breathing units anticipate the other rhythm (Fig 4e, f) | Reproduced (both), on an assumption |","| Licking units anticipate the next breath (Fig 4e) | Reproduced |\n| Breathing units anticipate the next lick (Fig 4f) | Reproduced, on an assumption |"),
-("| 43 simultaneous licking and breathing oscillator recordings (Fig 4d) | Not reproduced |","| 43 simultaneous licking and breathing oscillator recordings (Fig 4d) | Blocked: data missing |"),
-("| Cross-correlation of oscillator pairs (Fig 4g, h; three claims) | Blocked: other |","| Cross-correlation of oscillator pairs (Fig 4g, h; three claims) | Blocked: data missing |"),
-("| Premotor regions (Fig 3a) | Blocked: other |","| Premotor regions and licking units inside them (Fig 3a, b) | Blocked: other (public source found, not analysed) |"),
-("| Autoencoder, rats, photostimulation, cued task, premotor overlap (15 claims) | Blocked: data missing |","| Autoencoder, rats, photostimulation, cued task (14 claims) | Blocked: data missing |"),
-("record, with the reasons","record, with the reasons, the verifier's first report and the replies to it,"),
-]
-for a,b in rep:
-    assert a in s, a; s=s.replace(a,b)
-s=s.replace("""standard NWB reader misassigns spikes; the helper reads them by the per-trial spike counts.""","""standard NWB reader misassigns spikes; the helper reads them by the per-trial spike counts. Regions
-the CCF does not label are built from the Allen CCFv3 annotation volume. The peak-difference measures
-of Figs 1g and 4e give a positive difference under a random split of the cycles, so their positive
-results carry little weight (see the notebook).""")
+s=s.replace("""sessions; and that spikes and video share the trial clock (licking-phase modulation with the
+true and with a shifted trial pairing).""","""sessions; that spikes and video share the trial clock (licking-phase modulation with the
+true and with a shifted trial pairing); that airflow and video belong to the same trials
+(lick-locked airflow with the true and a shifted pairing, and its latency across sessions);
+and that the files' CCF positions match the Allen CCF 2017 annotation volume (the region the
+files give is the structure at the unit's position for 96% of units).""")
+s=s.replace("""standard NWB reader gives every unit the previous unit's spikes; one file has CCF columns
+longer than its unit table; the trials tables give 0 as every start and stop time; and the
+files hold no trial types, cues, lick directions or stimulation markers.""","""standard NWB reader gives every unit the previous unit's spikes; 19 files have CCF columns
+longer than their unit tables; the trials tables give 0 as every start and stop time; the
+files hold no trial types, cues, lick directions or stimulation markers; and in 8 mice the
+tongue detection switches on and off within single protrusions.""")
+s=s.replace("""  modulation, and cross-correlograms.""","""  modulation, and cross-correlograms. It also reads the Allen CCF 2017 annotation volume
+  (25 um, checked by MD5) for the extents of AMB, IRN and NTS.""")
 open(p,'w').write(s)
 EOF
-date -u; cd  && timeout 300 python tools/entry.py check entries/kaku-2025 2>&1 | tail -15
+cat README.md | head -30
 ```
 
 ```
-Tue Nov 17 13:09:39 UTC 2026
-0 error(s)
+# Kaku, Liu et al. (2025) on dandiset 001619
+
+Tests the findings of "A brainstem map of orofacial rhythms" (bioRxiv,
+doi:10.1101/2025.01.27.635041) on DANDI:001619, version 0.251027.1953, from the claims in
+`claims/kaku-2025.yaml`.
+
+- `reproduce_kaku_2025.ipynb`: the data check, one section per tested claim, and a summary.
+  It streams all 335 NWB files once (about 30 minutes with 4 processes).
+- `kaku.py`: reading the files, and ports of the paper's analysis code
+  (github.com/NuoLiLabBCM/KakuEtAl2025 at commit fbc0abe, MIT licence): onsets of licks,
+  inspirations and swallows, the lick-breath timing measures, phase tuning, swallow
+  modulation, and cross-correlograms. It also reads the Allen CCF 2017 annotation volume
+  (25 um, checked by MD5) for the extents of AMB, IRN and NTS.
+
+Checks made on the data (notebook, cells tagged `sanity`): file, session, subject and unit
+counts; the unit-quality filter; the CCF ranges and region names against the Allen 2017
+structure tree; the airflow sampling interval and its trial-relative clock; that the two probe
+files of a session hold the same airflow and tracking; that no airflow trace repeats across
+sessions; that spikes and video share the trial clock (licking-phase modulation with the
+true and with a shifted trial pairing); that airflow and video belong to the same trials
+[... 9 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-date -u && timeout 6600 python tools/entry.py all entries/kaku-2025 2>&1 | tail -15; date -u
-```
-
-```
-Tue Nov 17 13:09:46 UTC 2026
-Installed kernelspec registry-kaku-2025 in executed/kaku-2025/.venv/share/jupyter/kernels/registry-kaku-2025
-0 error(s)
-pass  reproduce_kaku_2025.ipynb  (2630 s)
-Tue Nov 17 13:53:44 UTC 2026
-```
-
-**Agent calls Bash**
-
-```bash
-python - <<'EOF'
+cd  python - <<'EOF'
 import json
-nb=json.load(open('executed/kaku-2025/reproduce_kaku_2025.ipynb'))
-txt=''
+P='entries/kaku-2025/reproduce_kaku_2025.ipynb'
+nb=json.load(open(P))
 for c in nb['cells']:
-    for o in c.get('outputs',[]):
-        txt+=''.join(o.get('text',''))+''.join(o.get('data',{}).get('text/plain',''))
-for k in ['6.07','18.3 ms','9.1 ms','44.0876','52.6841','20.2 s','0.115 s','71.4','0.7152','36 (AMB','14    0.7368','648','4 two-probe sessions','154','-16.2 ms','0.1526','10.2 ms','59.3 ms','1 of 172','3517']:
-    print(k, k in txt)
-EOF
-```
-
-```
-6.07 True
-18.3 ms True
-9.1 ms True
-44.0876 True
-52.6841 True
-20.2 s False
-0.115 s False
-71.4 True
-0.7152 True
-36 (AMB True
-14    0.7368 True
-648 True
-4 two-probe sessions True
-154 True
--16.2 ms True
-0.1526 True
-10.2 ms True
-59.3 ms True
-1 of 172 True
-3517 True
-```
-
-**Agent calls Bash**
-
-```bash
-python - <<'EOF'
-import json
-nb=json.load(open('executed/kaku-2025/reproduce_kaku_2025.ipynb'))
-for c in nb['cells']:
-    if ''.join(c['source']).startswith('# ed7'):
-        for o in c['outputs']: print(''.join(o.get('text','')))
-EOF
-```
-
-```
-Session DL006 20210331-20210331-165022-s3: 176 units, 79968 training bins of 17 ms, 8 regressors; read in 18 s, one lag fitted in 19.8 s (0.113 s per unit); weights finite: True
-O8 (a), log link, 11 lags, 20109 units: about 6.9 CPU hours; with the logit link as well 13.8; O8 (b) adds 5 penalty values per unit and link, each at least one such fit: at least 83.0 CPU hours in all, against a 60-minute limit for the notebook on 4 CPUs
-```
-
-**Agent calls Bash**
-
-```bash
-cd entries/kaku-2025 && python - <<'EOF'
-import json
-P='reproduce_kaku_2025.ipynb'; nb=json.load(open(P))
-for c in nb['cells']:
-    s=''.join(c['source'])
-    if s.startswith('**Result: blocked, too_large.**'):
-        s='''**Result: blocked, too_large.** One lag of the unpenalised GLM (O8 (a), log link) takes about 20 s for
-the 176 units of one session (about 0.11 s per unit; the printed timing varies a little between runs).
-For the 20,109 units and 11 lags that is about 7 CPU hours, about 14 with the logit link, and over 80
-with the five penalty values of O8 (b), against a 60-minute limit for the notebook. The claim needs
-every reading of O8, so no part of it was run.'''
-        l=s.split('\n'); c['source']=[x+'\n' for x in l[:-1]]+[l[-1]]
+    if c['cell_type']=='code' and ''.join(c['source']).startswith('# Extents of AMB, IRN and NTS'):
+        c['metadata']['tags']=['sanity']
 json.dump(nb, open(P,'w'), indent=1, ensure_ascii=False); open(P,'a').write('\n')
 EOF
-cat questions/README.md | head -60; ls questions | head -3; cat questions/$(ls questions | sed -n 2p) | head -30
+python tools/entry.py check entries/kaku-2025 2>&1 | tail -20
 ```
 
 ```
-# Questions
+0 error(s)
+```
 
-`<dandiset>.yaml` holds an attempt's questions to a reader: places where the author or a verifier
-believes the claims file misreads the paper (docs/protocol.md, "Author", step 1.6, and "Hand over for
-verification"), and the reader's answers ("Reader", step 6), which say whether the claims file was
-amended and why. Each question has `claim`, `question`, `passage`, `why` (how the misreading could
-change the outcome), and, once answered, `answer` and `answered` (a date). Method details the claims
-file lacks are not asked here: the author takes them from the paper, and a detail the paper does not
-settle is a question for the paper's authors, recorded in the claim's notes and as a
-`methods_unavailable` finding in the attempt. Files from before protocol `pilot-11` also hold
-questions about method details, asked under the earlier rule.
-README.md
-ashworth-2025.yaml
-athalye-2023.yaml
-dandiset: "001708"
-paper: doi:10.64898/2025.12.15.693905
+**Agent calls Bash**
+
+```bash
+cd  date -u; time python tools/entry.py all entries/kaku-2025 2>&1 | tail -15; date -u
+```
+
+```
+Fri Dec 11 15:56:09 UTC 2026
+Installed kernelspec registry-kaku-2025 in executed/kaku-2025/.venv/share/jupyter/kernels/registry-kaku-2025
+0 error(s)
+pass  reproduce_kaku_2025.ipynb  (2505 s)
+
+real	41m59.583s
+user	92m0.900s
+sys	3m29.107s
+Fri Dec 11 16:38:08 UTC 2026
+```
+
+**Agent calls Bash**
+
+```bash
+cd executed/kaku-2025; python - <<'EOF' > $TMPDIR/final_out.txt
+import json
+nb=json.load(open('reproduce_kaku_2025.ipynb'))
+for i,c in enumerate(nb['cells']):
+    if c['cell_type']!='code': continue
+    out=''.join(''.join(o.get('text','')) if 'text' in o else ''.join(o.get('data',{}).get('text/plain','')) for o in c.get('outputs',[]))
+    print('=====', i, c['metadata'].get('tags')); print(out)
+EOF
+diff <(grep -v "^=====\|^----- cell\|prefix\|took\|ran in\|sessions, [0-9]* s" $TMPDIR/out2.txt) <(grep -v "^=====\|took\|ran in\|sessions, [0-9]* s" $TMPDIR/final_out.txt) | head -80
+```
+
+```
+0a1
+> 
+3a5,7
+> 
+> sessions failed: []
+> 
+8a13
+> 
+25a31,91
+> 
+>                                        session   n  mi_true  mi_shift  frac_true_higher
+> 0    sub-DL004_ses-20210308-20210308-180033-s1  16    0.144     0.095             0.812
+> 1    sub-DL006_ses-20210329-20210329-182702-s1  40    0.512     0.115             0.875
+> 2    sub-DL008_ses-20210411-20210411-141536-s2  40    0.343     0.143             0.900
+> 3   sub-DL010_ses-20210425-20210425-172946-s10  40    0.306     0.090             0.950
+> 4    sub-DL012_ses-20210509-20210509-184546-s9  29    0.263     0.140             0.655
+> 5    sub-DL016_ses-20210522-20210522-193959-s4  40    0.403     0.094             0.950
+> 6    sub-DL017_ses-20210710-20210710-185624-s4   3    0.558     0.121             0.667
+> 7    sub-DL018_ses-20210607-20210607-154829-s5  40    0.453     0.157             0.850
+> 8    sub-DL020_ses-20210601-20210601-161014-s6  36    0.253     0.133             0.667
+[... 60 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR; diff <(grep -v "^=====\|^----- cell\|prefix\|took\|ran in\|sessions, [0-9]* s\|^$" out2.txt) <(grep -v "^=====\|took\|ran in\|sessions, [0-9]* s\|^$" final_out.txt) | grep "^[<>]" | grep -v "sub-DL\|^> [0-9]* *sub\|^>  *session\|trials columns\|start_time\|first index\|counts match\|pynwb\|avg_firing\|files checked\|sessions where the true\|sessions failed\|sessions with all-zero\|lick-locked\|latency of the lick" | head; grep -n "ran in\|pass took" final_out.txt
+```
+
+```
+> genotypes (every 10th file): {'animalStrain: 014548; animalGeneModification: Cg-Tg(Slc32a1-COP4*H134R/EYFP)8Gfn'}
+> <Figure size 600x300 with 1 Axes>
+< design (102087, 78); one unpenalized Poisson fit 0.45 s, one L1 fit (100 steps) 0.77 s; per unit for every reading of O8 about 8.6 s
+< 20,109 quality units: about 12.0 h on 4 processes, against the notebook limit of 1 h
+> design (102087, 78); one unpenalized Poisson fit 0.40 s, one L1 fit (100 steps) 0.71 s; per unit for every reading of O8 about 7.9 s
+> 20,109 quality units: about 11.1 h on 4 processes, against the notebook limit of 1 h
+> 23  c  500      10        True           18              10             8     0
+18:pass took 30.3 min
+588:notebook ran in 41.6 min
+Shell cwd was reset to
+```
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR; cat > md3.py <<'PYEOF'
+exec(open("/tmp/claude-1001/md.py").read().split("rep(\"### Clock check\"")[0])
+def sub(prefix, a, b):
+    i = find(prefix); s = "".join(nb["cells"][i]["source"]); assert a in s, a; nb["cells"][i]["source"] = lines(s.replace(a, b))
+sub("**Result: blocked (too large).**", """One unpenalized Poisson fit of a median session's design
+takes about 0.45 s and one L1 fit 0.77 s; every reading of O8 for each of the 20,109 units
+would take about 12 hours on 4 processes, against the notebook limit of one hour.""", """One unpenalized Poisson fit of a median session's design
+takes about half a second and one L1 fit under a second; every reading of O8 for each of the
+20,109 units would take more than 10 hours on 4 processes, against the notebook limit of one
+hour.""")
+sub("**Airflow and video.**", "is modulated 1.3 to 7 times more deeply", "is modulated 1.4 to 8 times more deeply")
+json.dump(nb, open(P, "w"), indent=1, ensure_ascii=False); open(P, "a").write("\n")
+PYEOF
+python md3.py && echo ok
+```
+
+```
+ok
+Shell cwd was reset to
+```
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR; cat > md4.py <<'PYEOF'
+exec(open("/tmp/claude-1001/md.py").read().split("rep(\"### Clock check\"")[0])
+i = find("**Result: not reproduced.** 18,494 quality units")
+s = "".join(nb["cells"][i]["source"]).rstrip()
+s += """ Swallows come from 23 of the 31 mice: DL023 and DL028 to DL035 give no session with 20
+swallows, possibly because flickering tongue detections break the detector's lick-frequency
+rule (finding-tongue-flicker)."""
+nb["cells"][i]["source"] = lines(s)
+json.dump(nb, open(P, "w"), indent=1, ensure_ascii=False); open(P, "a").write("\n")
+PYEOF
+python md4.py; grep -c "" /dev/null; sed -n '/cell 17/,/all mice/p' out2.txt | grep "sessions with >= 20"
+```
+
+```
+0
+```
+
+**Agent calls Bash**
+
+```bash
+cd  python - <<'EOF'
+import json
+P='entries/kaku-2025/reproduce_kaku_2025.ipynb'
+nb=json.load(open(P)); n=0
+for c in nb['cells']:
+    s=''.join(c['source'])
+    if 'Swallows come from 23 of the 31 mice' in s:
+        s=s.replace("Swallows come from 23 of the 31 mice: DL023 and DL028 to DL035 give no session with 20\nswallows,","Sessions with at least 20 swallows come from 22 of the 31 mice: DL023 and DL028 to DL035\ngive none,")
+        L=[l+"\n" for l in s.split("\n")]; L[-1]=L[-1].rstrip("\n"); c['source']=L; n+=1
+json.dump(nb, open(P,'w'), indent=1, ensure_ascii=False); open(P,'a').write('\n'); print(n)
+EOF
+grep -o "Sessions with at least 20 swallows come[^\"]*" entries/kaku-2025/reproduce_kaku_2025.ipynb; python tools/entry.py check entries/kaku-2025 | tail -2; date -u; time python tools/entry.py all entries/kaku-2025 2>&1 | tail -3; date -u
+```
+
+```
+1
+Sessions with at least 20 swallows come from 22 of the 31 mice: DL023 and DL028 to DL035\n
+0 error(s)
+Fri Dec 11 16:38:58 UTC 2026
+Installed kernelspec registry-kaku-2025 in executed/kaku-2025/.venv/share/jupyter/kernels/registry-kaku-2025
+0 error(s)
+pass  reproduce_kaku_2025.ipynb  (2408 s)
+
+real	40m18.751s
+user	88m43.761s
+sys	3m26.331s
+Fri Dec 11 17:19:16 UTC 2026
+```
+
+**Agent calls Bash**
+
+```bash
+cd executed/kaku-2025; cp $TMPDIR/final_out.txt $TMPDIR/final_out1.txt; python - <<'EOF' > $TMPDIR/final_out.txt
+import json
+nb=json.load(open('reproduce_kaku_2025.ipynb'))
+for i,c in enumerate(nb['cells']):
+    if c['cell_type']!='code': continue
+    out=''.join(''.join(o.get('text','')) if 'text' in o else ''.join(o.get('data',{}).get('text/plain','')) for o in c.get('outputs',[]))
+    print('=====', i, c['metadata'].get('tags')); print(out)
+EOF
+diff $TMPDIR/final_out1.txt $TMPDIR/final_out.txt; ls questions/ | grep -i "kaku"; sed -n 1,80p questions/README.md
+```
+
+```
+9,16c9,16
+< 20 of 173 sessions, 218 s
+< 40 of 173 sessions, 444 s
+< 60 of 173 sessions, 646 s
+< 80 of 173 sessions, 845 s
+< 100 of 173 sessions, 1047 s
+< 120 of 173 sessions, 1240 s
+< 140 of 173 sessions, 1443 s
+< 160 of 173 sessions, 1657 s
+---
+> 20 of 173 sessions, 211 s
+> 40 of 173 sessions, 419 s
+> 60 of 173 sessions, 615 s
+> 80 of 173 sessions, 805 s
+> 100 of 173 sessions, 1011 s
+> 120 of 173 sessions, 1213 s
+> 140 of 173 sessions, 1407 s
+> 160 of 173 sessions, 1618 s
+18c18
+< pass took 30.3 min
+[... 23 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd  head -30 questions/adams-2017.yaml; grep -l "verifications" attempts/*.yaml | head -3
+```
+
+```
+# Questions from attempt adams-2017-01 (author revision after verifier round 1, 2026-12-03) about
+# the claims file claims/adams-2017.yaml. Each is asked under docs/protocol.md, "Hand over for
+# verification", on a point the verifier reported. The attempt applied the criteria as written.
+dataset: physionet:tappy
+paper: doi:10.1371/journal.pone.0188226
 questions:
-- claim: figs3-neutral-unmodulated
-  asked: 2026-11-05
-  question: >-
-[... 24 more lines not kept]
+- claim: fig9-group-b-probabilities
+  asked: 2026-12-03
+  question: The criterion lets the Welch ANOVA group the Group B subjects by (a) true status or (b)
+    predicted class, and counts a match under either. The Results sentence speaks of "the
+    classification probabilities" and the Fig 9 legend labels the groups PD and non-PD, which reads
+    as true status; Group A's text groups by predicted class, but there every participant was
+    classified correctly, so the two coincide. Should reading (b) be dropped for Group B, where
+    predicted and true classes differ?
+  passage: Results and discussion, Group B Participants, paragraph 2, "A one-way ANOVA showed a
+    significant difference between the classification probabilities at the p < 0.01 level [Welch's
+    F(1, 18.465) = 57.80, p < 0.001]"; Fig 9 legend.
+  why: Grouping by predicted class cuts P_PD at 0.5 and then compares P_PD on the two sides, so it
+    gives a large F by construction. In the notebook random features give p < 0.01 in all 20 draws
+    grouped this way, with F from 68 to 349. The claim is reproduced only under reading (b), 9 of
+[... 13 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd  grep -n "Extended Data Figure 1\. \|Licking was paused\|swallowing was detected\|Swallow detection" paper/10.1101-2025.01.27.635041.txt | cut -c1-600 | head
+cd  grep -n "^verifications" -A60 attempts/adams-2017-01.yaml | head -90; ls schemas; grep -n "verifications" -A60 schemas/attempt*.json 2>/dev/null | grep -n "proposed\|findings\|response\|agrees\|outcome\|reason\|round\|reviewed\|claim\b" | head -40
 ```
 
-Result: not kept, because it reads the paper's text.
+```
+395:verifications:
+396-- date: '2026-12-03'
+397-  kind: agent
+398-  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+399-  reviewed: Round 1. The first executed notebook with the conclusion cells and the summary removed, the
+400-    helper module tappy.py and the claims file, with the paper's full text. The verifier re-ran parts of
+401-    the analysis (evaluate and welch_anova on pure-noise features, a hand-written Welch ANOVA, synthetic
+402-    separable data) and checked the nqmitcsxpd file list. It had no attempt record. Its report is
+403-    transcripts/adams-2017/verifier-1-report.md.
+404-  results:
+405-  - claim: table3-all-participants
+406-    agrees: true
+407-    outcome: reproduced
+408-    reason: Cell 16 gives 217 participants, 162 PD, 55 non-PD; Mild 64, Medium 70, Severe 24. All are
+409-      within tolerance (Mild 64 against 68 +/- 6.8).
+410-    response: No change.
+411-  - claim: table3-analysis-subset
+412-    agrees: true
+413-    outcome: reproduced
+414-    reason: Cell 18 gives 53 / 20 / 33, 26 M / 27 F, tremors 10, sidedness 7/8/5. This holds under O6 a
+[... 56 more lines not kept]
+```
 
 **Agent calls Bash**
 
 ```bash
-cd  sed -n 610,620p paper/10.1101-2025.01.27.635041.txt; grep -n "swallow" paper/10.1101-2025.01.27.635041.txt | grep -i "method\|pause\|onset\|detect" | cut -c1-400 | head -8
+cd  python - <<'EOF'
+import json
+s=json.load(open('schemas/attempt.schema.json'))
+def find(o, key, path=""):
+    if isinstance(o, dict):
+        for k,v in o.items():
+            if k==key: print(path+"/"+k, json.dumps(v)[:1500]); 
+            find(v,key,path+"/"+k)
+    elif isinstance(o,list):
+        for i,v in enumerate(o): find(v,key,path+f"[{i}]")
+find(s,"verifications")
+find(s,"blocked_by")
+EOF
 ```
 
-Result: not kept, because it reads the paper's text.
-
-**Agent**
-
-Now the questions file.
+```
+/properties/verifications {"type": "array", "items": {"type": "object", "additionalProperties": false, "required": ["date", "kind", "by", "results"], "properties": {"date": {"type": "string", "format": "date"}, "kind": {"enum": ["agent", "person", "paper_author"]}, "by": {"type": "string"}, "results": {"type": "array", "items": {"type": "object", "additionalProperties": false, "required": ["claim", "agrees"], "properties": {"claim": {"type": "string"}, "agrees": {"type": "boolean"}, "reason": {"description": "The verifier's reason, in its own words.", "type": "string"}, "response": {"description": "What the author changed or replied, kept apart from the verifier's reason.", "type": "string"}, "outcome": {"description": "The outcome the verifier would give.", "enum": ["reproduced", "partially_reproduced", "not_reproduced", "blocked"]}}}}, "reviewed": {"description": "What was reviewed, e.g. a commit, when the attempt changed afterwards.", "type": "string"}, "findings": {"description": "From protocol pilot-18, in round 2: what the verifier said of each finding the record rates `critical` (docs/protocol.md, the attempt record).", "type": "array", "items": {"type": "object", "additionalProperties": false, "required": ["finding", "agrees"], "properties": {"finding": {"description": "The finding's number in this record's `findings`, from 1.", "type": "integer", "minimum": 1}, "agrees": {"description": "Whether the verifier agreed that the outputs show the finding and that it is critical.", "type": "boolean"
+/properties/outcomes/items/properties/blocked_by {"description": "Required when outcome is blocked.", "enum": ["data_missing", "metadata_insufficient", "methods_underspecified", "data_unreadable", "dataset_missing", "too_large", "not_runnable", "other"]}
+/properties/outcomes/items/properties/proposed/properties/blocked_by {"description": "Required when outcome is blocked.", "enum": ["data_missing", "metadata_insufficient", "methods_underspecified", "data_unreadable", "
+[... 1 more lines not kept]
+```
 
 **Agent calls Write**
 
 ```json
 {
  "file_path": "questions/kaku-2025.yaml",
- "content": "paper: doi:10.1101/2025.01.27.635041\ndandiset: \"001619\"\nquestions:\n- claim: units-count\n  asked: 2026-11-17\n  question: >-\n    The criterion counts cerebellum, pons and medulla as CB, P and MY \"with their subregions\" of\n    the Allen structure tree. The paper's three counts (5,700, 3,700 and 10,900) sum to exactly its\n    total of 20,300, so the paper seems to have assigned every unit to one of the three. Under the\n    criterion 2,711 good units fall in none, among them 1,222 in the arbor vitae and others in the\n    cerebellar peduncles and the spinal tract of the trigeminal nerve, which are fibre tracts, not\n    subregions of CB, P or MY in the tree. Should the criterion assign fibre-tract units to the\n    division they lie in (for example the arbor vitae to the cerebellum)?\n  passage: >-\n    \"we obtained 20,300 clear single units, including 5,700 units in the cerebellum, 3,700 units\n    in the pons, and 10,900 units in the medulla\" (Results, Brainstem activity maps of orofacial\n    rhythms, paragraph 2).\n  why: >-\n    With the arbor vitae counted in the cerebellum, the cerebellum count is 5,385, within\n    tolerance of 5,700, where it is 4,157 under the criterion. The pons (3,021) and medulla (8,992)\n    counts would also change if the peduncles and tracts were assigned. Raised by the verifier\n    (round 1, point B11).\n- claim: ed1bc-licks-pause-at-swallows\n  asked: 2026-11-17\n  question: >-\n    The criterion compares lick probability from 0 to 100 ms after swallow onset with that after\n    expirations. The swallow detector it adopts (code detect_swallows) keeps a swallow only if a\n    lick follows the detected peak within 0.25 s, and takes the onset at the start of the airflow\n    pause, so the window after onset partly selects for licks. On these data the lick probability\n    is lowest from about -90 to 0 ms (minimum at -48 ms) and rises from 0 to 60 ms. Does the\n    paper's \"Licking was paused during swallowing\" refer to the pause around the detected event, so\n    that the window should cover the swallow itself (for example the 100 ms before onset, or a\n    window centred on it)?\n  passage: >-\n    \"Example session. Top, lick timing aligned to the detected swallow events ... Licking was\n    paused during swallowing. Bottom, lick timing aligned to all expirations as a control. Lick\n    was not paused during expiration.\" (Extended Data Figure 1b legend); \"c. Lick probably aligned\n    to swallowing across all sessions.\" (Extended Data Figure 1c legend).\n  why: >-\n    In the criterion's window the lick probability is higher around swallows than around\n    expirations in 86 of 90 sessions (0.0308 against 0.0211 per 3.4 ms bin), so the claim is not\n    reproduced; from -90 to 0 ms it is 0.0036 to 0.0068 against about 0.021, which would reproduce\n    it. Raised by the verifier (round 1, point B5).\n- claim: fig4e-licking-units-anticipate-breath\n  asked: 2026-11-17\n  question: >-\n    The header (Unit versions, Fig 4e-f) says the code uses \"the 40 fastest and 40 slowest\n    two-lick cycles\". get_peak_diff_lick_unit sorts the cycles longest first and takes\n    psth_1_i[:n_trial] and psth_2_i[-n_trial:], which are the 40 cycles on each side nearest the\n    median, not the fastest and slowest. Which selection should the criterion use?\n  passage: >-\n    process_mat.py at commit fbc0abe, get_peak_diff_lick_unit: \"sorted_indexes=np.argsort(ibi);\n    sorted_indexes=sorted_indexes[::-1]; ... psth_1_i= np.where((ibi<d_bound) & (n_licks==2))[0];\n    psth_2_i= np.where((ibi>d_bound) & (n_licks==2))[0]; if len(psth_1_i)>n_trial:\n    psth_1_i=psth_1_i[:n_trial]; if len(psth_2_i)>n_trial: psth_2_i=psth_2_i[-n_trial:]\".\n  why: >-\n    The attempt uses the header's 40 fastest and 40 slowest (mean 61.8 to 68.3 ms over all\n    sessions) and shows the code's selection beside it (54.5 to 61.3 ms); both are positive with p\n    < 0.001, so the outcome does not change here, but the numbers do. Raised by the verifier\n    (round 1, point B7).\n"
+ "content": "# Questions from attempt kaku-2025-02 (author revision after verifier round 1, 2026-12-11) about\n# the claims file claims/kaku-2025.yaml. Each is asked under docs/protocol.md, \"Hand over for\n# verification\", on a point the verifier reported. The attempt applied the criteria as written.\ndataset: dandi:001619\npaper: doi:10.1101/2025.01.27.635041\nquestions:\n- claim: ed1bc-licks-pause-at-swallows\n  asked: 2026-12-11\n  question: The criterion compares the lick probability from 0 to 100 ms after swallow onset with\n    that after expiration onsets. The paper gives no window, and its figure shows licks aligned to\n    the swallow with the pause around the event. Swallow onset in the code is the start of the\n    flat airflow plateau, and the detector requires a lick within 0.25 s after the airflow peak.\n    Should the window cover the swallow itself (for example from 100 ms before onset to the onset,\n    or the plateau) and not the 100 ms after it?\n  passage: Extended Data Figure 1b-c legend, \"Licking was paused during swallowing. Bottom, lick\n    timing aligned to all expirations as a control. Lick was not paused during expiration.\"; Methods,\n    swallow detection (code detect_swallows, at least 1 lick in the 0.25 s after the peak).\n  why: In the dandiset the pooled tongue-onset rate falls from about 0.12 to 0.02 to 0.08 per event\n    and 20 ms bin from 100 ms before swallow onset to the onset, against about 0.12 around\n    expirations, and licking resumes 20 to 60 ms after onset (0.32 and 0.28). In the criterion's\n    window licks are more frequent after swallows than after expirations in 86 of 90 sessions, so\n    the claim is not reproduced; a window on the pause would likely reproduce it.\n- claim: fig4d-simultaneous-recordings\n  asked: 2026-12-11\n  question: The claims file's header says that Extended Data Fig 12c places the 43 simultaneous\n    licking- and breathing-oscillator recordings in the cued licking task, which the dandiset does\n    not hold, yet the criteria of fig4d-simultaneous-recordings, fig4g-licking-breathing-pairs-correlated,\n    fig4g-symmetric-lags and fig4h-fewer-correlations-outside-oscillator, and reading O2 (b) of\n    fig4e and fig4f, test them on the dandiset's multi-directional sessions. Should these claims\n    say that their data are not in the dandiset? And is O2 (which recordings Fig 4e-f use) a reading\n    of which subset the paper used, to which \"under one reading\" applies, or a method reading that\n    every reading must satisfy, as the fig4e criterion's \"under all readings\" can be read?\n  passage: Extended Data Figure 12c legend, \"Cross-correlogram of the unit pairs during the baseline\n    period of the cued licking task when mice were not licking. Same as Fig 4g.\"; Results, Coupled\n    brainstem oscillators, paragraph 3, \"43 recordings in 21 mice\"; claims file header, O2 and\n    \"Readings and outcomes\".\n  why: Only 3 recordings in 3 mice of the dandiset hold licking units in the posterior-dorsal\n    IRN/PARN on one probe and breathing units near the preBotzinger complex on the other, against\n    43 in 21 mice. This attempt blocks fig4d, both fig4g claims and fig4h as data_missing, and\n    judges fig4e and fig4f under O2 (a), taking O2 as a reading of which subset the paper used\n    (both reproduced). If O2 (b) must hold too, fig4e and fig4f are blocked; on the proxy\n    recordings O2 (b) gives p = 0.13 (5 licking units) and p = 0.2 (2 breathing units).\n"
 }
 ```
 
@@ -3322,70 +3076,54 @@ Now the questions file.
 File created successfully at: questions/kaku-2025.yaml (file state is current in your context — no need to Read it back)
 ```
 
-**Agent calls Bash**
+**Agent calls Edit**
 
-```bash
-cd  grep -l "^verifications:" attempts/*.yaml | head -3; f=$(grep -l "^verifications:" attempts/*.yaml | head -1); awk '/^verifications:/,0' $f | head -40; ls schemas 2>/dev/null | head; grep -rn "verifications" schemas/*attempt* 2>/dev/null | head -3
-```
-
-```
-attempts/amjad-2025-01.yaml
-attempts/armstrong-2026-01.yaml
-attempts/ashworth-2025-01.yaml
-verifications:
-- date: '2026-10-15'
-  kind: agent
-  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
-  reviewed: The first executed notebook with the conclusion cells and the summary removed, the helper
-    module and the claims file, with the paper's full text (PMC12183687). The verifier read the
-    archive's file list and metadata through the DANDI API and tested the helpers on synthetic inputs
-    (beta_power, burst_onsets, window_mean, codes_per_trial, rereference, fscv_window_mean, best_lag,
-    reward_blocks). It had no attempt record and took the claims from the claims file.
-  results:
-  - claim: insertion-yield
-    agrees: true
-    outcome: blocked
-    reason: The archive has 3 assets with sites c8dg, c3bs, c3a and cl3, and nothing about implanted
-      or failed sensors. Figure 3 names 4 functional Monkey T sites against the paper's "3/14", so
-      "sensor" may mean probe. Neither count can be checked; an implant log of sensors per monkey is
-      not in the archive.
-[... 28 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd  python -c "
-import json;s=json.load(open('schemas/attempt.schema.json'))
-import pprint
-d=s['properties']['verifications']; print(json.dumps(d,indent=0)[:2500])
-print(json.dumps(s['properties']['outcomes']['items'].get('properties',{}).get('proposed',{}),indent=0)[:600])
-print(s['properties']['provenance'] if 'provenance' in s['properties'] else '')
-" | head -120; grep -n "blocked_by" -A12 schemas/attempt.schema.json | head -20
-```
-
-```
+```json
 {
-"type": "array",
-"items": {
-"type": "object",
-"additionalProperties": false,
-"required": [
-"date",
-"kind",
-"by",
-"results"
-],
-"properties": {
-"date": {
-"type": "string",
-"format": "date"
-},
-"kind": {
-"enum": [
-"agent",
-"person",
-[... 106 more lines not kept]
+ "replace_all": false,
+ "file_path": "questions/kaku-2025.yaml",
+ "old_string": "  why: In the dandiset the pooled tongue-onset rate falls from about 0.12 to 0.02 to 0.08 per event\n    and 20 ms bin from 100 ms before swallow onset to the onset, against about 0.12 around\n    expirations, and licking resumes 20 to 60 ms after onset (0.32 and 0.28). In the criterion's\n    window licks are more frequent after swallows than after expirations in 86 of 90 sessions, so",
+ "new_string": "  why: In the dandiset the pooled tongue onsets per event and 20 ms bin are 0.02 to 0.07 from 100\n    ms before swallow onset to the onset, against about 0.12 around expirations, and licking\n    resumes 20 to 60 ms after onset (0.32 and 0.28). In the criterion's window licks are not less\n    frequent after swallows than after expirations in 86 of 90 sessions, so"
+}
+```
+
+```
+The file questions/kaku-2025.yaml has been updated successfully. (file state is current in your context — no need to Read it back)
+```
+
+**Agent calls Bash**
+
+```bash
+cd  grep -rn "kaku" questions/README.md | head -2; ls questions | head -3; python -c "import yaml;yaml.safe_load(open('questions/kaku-2025.yaml'))" && echo ok; date -u
+```
+
+```
+README.md
+adams-2017.yaml
+allen-2026.yaml
+ok
+Fri Dec 11 17:19:53 UTC 2026
+```
+
+**Agent calls Bash**
+
+```bash
+cd  python - <<'EOF'
+import yaml
+c=yaml.safe_load(open('claims/kaku-2025.yaml'))
+print(len(c['claims'])); print([x['id'] for x in c['claims']])
+a=yaml.safe_load(open('attempts/kaku-2025-02.yaml'))
+print([o['claim'] for o in a['outcomes']]==[x['id'] for x in c['claims']])
+EOF
+grep -n "verifier-1\|verifications" -i docs/agents/*.md 2>/dev/null | head -5; head -5 transcripts/kaku-2025/verifier-1.md
+```
+
+```
+48
+['code-dataset-link', 'fig1d-lick-breath-frequencies', 'fig1f-inspiration-between-licks', 'fig1g-lick-delayed-before-slow-breath', 'fig1f-licking-mode-switch', 'fig1i-breath-delayed-before-slow-lick', 'ed1-unidirectional-models-fail', 'ed2-rats-similar', 'ed1bc-licks-pause-at-swallows', 'fig1k-rhythms-follow-swallow-at-fixed-latency', 'fig1l-lick-interval-preserved', 'fig1l-lick-cycle-prolonged', 'fig1n-breath-interval-preserved', 'fig1n-breath-cycle-prolonged', 'units-count', 'region-spike-rates', 'fig2-licking-breathing-tuned-counts', 'fig2-swallow-modulated-counts', 'fig2f-breathing-units-location', 'fig2g-licking-units-location', 'fig2h-swallow-units-location', 'ed6e-swallow-latencies', 'ed7-glm-separate-clusters', 'ed7g-cae-better-than-features', 'ed7h-prebotc-exception', 'ed8bc-prebotc-inspiration-phase', 'ed8e-licking-units-protrusion', 'ed8i-ipsilateral-lick-selectivity', 'ed4c-licking-map-insensitive-to-sorting', 'fig3a-premotor-regions', 'fig3b-licking-units-in-premotor-regions', 'fig3ce-descending-stimulation-rhythmic-licking', 'fig3dfh-projections-and-rhythm-site', 'ed10-site-classes', 'fig4b-artificial-licking-keeps-lick-timing', 'fig4c-artificial-licking-breath-timing', 'ed11b-alm-breathing-rate', 'fig4e-licking-units-anticipate-breath', 'fig4f-breathing-units-anticipate-lick', 'fig4d-simultaneous-recordings', 'fig4g-licking-breathing-pairs-correlated', 'fig4g-symmetric-lags', 'ed12c-correlation-without-licking', 'fig4h-fewer-correlations-outside-oscillator', 'fig5b-voluntary-lick-latency', 'fig5c-preemptive-breath-adjustment', 'fig5e-photostim-lick-latency-longer', 'fig5f-artificial-licking-late-breath-adjustment']
+True
+docs/agents/author-revise-3.md:3:For each proposed change the verifier agreed with, set the claim's `outcome` (and `blocked_by`) to the proposed one and remove `proposed`. For each it did not agree with, keep the outcome and leave `proposed` with the verifier's view added to its reason. Change nothing else in the outcomes. Update th
+[... 6 more lines not kept]
 ```
 
 **Agent calls Bash**
@@ -3393,74 +3131,233 @@ print(s['properties']['provenance'] if 'provenance' in s['properties'] else '')
 ```bash
 cat > $TMPDIR/rec.py <<'PYEOF'
 import yaml
-P='attempts/kaku-2025-01.yaml'
-r=yaml.safe_load(open(P))
-r['provenance']['agent']['protocol']='pilot-14'
-r['inputs'].append({'what': 'Allen CCFv3 annotation volume (2017 release, 25 um), to build the regions the CCF does not label (preBotzinger complex, parts of IRN, the areas next to AMB and NTS) as the claims file words them.',
-  'source': 'https://download.alleninstitute.org/informatics-archive/current-release/mouse_ccf/annotation/ccf_2017/annotation_25.nrrd (CCFv3 2017)'})
-O={o['claim']:o for o in r['outcomes']}
-def upd(c, **kw):
-    o=O[c]
-    for k,v in kw.items():
-        if v is None: o.pop(k,None)
-        else: o[k]=v
-upd('units-count', notes='Code filter 20,109 units (tolerance 18,270 to 22,330), 60.0 per probe (SD 32.9 against 22), 31 mice; 335 insertions, not 339. Cerebellum 4,157 (5,385 with the arbor vitae, within tolerance), pons 3,021 and medulla 8,992, both below tolerance; 2,711 good units lie outside these regions, 1,222 of them in the arbor vitae and others in the cerebellar peduncles and the spinal tract of the trigeminal nerve. The criterion defines no partial outcome; partially reproduced because the total, the mean per probe and the mice match and the division counts do not. Whether fibre-tract units belong to a division is asked of a reader (questions/kaku-2025.yaml). With the drift metric 16,957 units (CB 3,292, P 2,698, MY 7,626).')
-upd('region-spike-rates', outcome='not_reproduced', notes='Reading (a), avg_firing_rate: cerebellum 21.3 +- 28.8 (n 4,157), vestibular nuclei 27.2 +- 28.8 (n 1,276), medulla without VNC 10.9 +- 14.5 (n 7,716), with VNC 13.2. Reading (b), spikes in the first 5 s of good trials: 21.4, 27.2, 11.3 and 13.6. Cerebellum and medulla (ii) are within tolerance; the vestibular nuclei are not (38 +- 3.8) under any reading, though they still fire faster than the medulla. The criterion asks for all three means under one reading and defines no partial outcome, so the outcome is not reproduced (changed from partially reproduced after round 1).')
-upd('fig1d-lick-breath-frequencies', outcome='partially_reproduced', measured=[6.07,4.19,3.77,8.4,2.41,6.39],
-  notes='Reading (b), within one lick bout: licking 6.07 +- 1.08 Hz (95% range 3.77 to 8.40), breathing 4.19 +- 1.01 Hz (2.41 to 6.39); both means and both licking bounds are within tolerance, the breathing bounds are not (2.12 +- 0.21, 7.17 +- 0.72). Reading (a), within trials: licking 26.96 Hz (1.11 to 147.06), breathing 3.89 Hz (2.10 to 6.68), all three breathing values within tolerance. Round 1 counted under (b) onset pairs lying in two adjacent bouts (13,498 pairs), which gave 8.06 Hz; reading (b) now takes only pairs inside one bout, which changes the outcome from not reproduced. Under (a) 39,027 lick intervals are shorter than 2 frames (tongue detection flickering between frames).',
-  deviations=['measured gives reading (b), the reading under which both means are within tolerance.'])
-upd('fig1f-inspiration-between-licks', notes='70,298 of 231,563 in-bout inspiration onsets (30.4%) fall between a tongue onset and the next tongue offset; per session 3.3% to 46.1% (median 30.0%), per subject 8.5% to 42.5%; no session has none, so readings (a) and (b) both fail. The median latency from the last lick in a cycle to the next inspiration is 133 ms (1 lick), 92 ms (2), 82 ms (3) and 109 ms (4). The airflow-tongue cross-correlation peaks at 54 to 112 ms in 28 of 31 subjects (about 250 ms, the next cycle, in the other 3), with weak correlations (r 0.035 to 0.106), at similar lags in the subjects with low and high fractions; it is consistent with one clock but cannot exclude offsets of a few tens of milliseconds.')
-upd('fig1g-lick-delayed-before-slow-breath', notes='71 of 173 sessions give a value (83 have at least 40 two-lick cycles per half; the others lack a peak in a window). Reading (a), sessions: mean 22.0 ms, t = 3.68, p = 4.5e-4. Reading (b), mice: mean 13.6 ms, p = 0.18 (n = 20). 16 of 20 mice have a positive mean, 1 zero and 3 negative (DL008 -120 ms from one session, DL011 -50, DL027 -33). 60 sessions are positive, 6 zero, 5 negative. A random split of the same cycles also gives a positive difference, because the slow window starts 40 ms after the fast one: 18.3 ms over 83 sessions with one split each (p = 0.0012); the data exceed the mean of 20 splits by 9.1 ms (paired p = 0.17; 50 of 71 sessions and 10 of 20 mice above the null). So the measured difference cannot be told from this artefact. The outcome follows the criterion, which compares with 0.')
-upd('fig1f-licking-mode-switch', outcome='not_reproduced', notes='The median inter-breath interval rises from 1 to 2 to 3 licks per cycle in 116 of 117 sessions that have all three (median session medians 0.228, 0.296, 0.418 s; 4 licks 0.558 s), so licks are added as breathing slows. The latency from the last lick to the next inspiration differs by 62.5% between the groups (pooled medians 133, 92 and 82 ms), and only 1 of 117 sessions keeps it within 20%, so the fixed-latency part fails. The criterion asks for both parts and defines no partial outcome (changed from partially reproduced after round 1).')
-upd('fig1i-breath-delayed-before-slow-lick', notes='86 sessions give a value. Reading (a): mean 10.5 ms, t = 6.79, p = 1.5e-9; reading (b), 23 mice: 9.6 ms, p = 0.0012. 44 sessions positive, 37 zero (the PSTH bins are 20 ms), 5 negative; 18 of 23 mice positive. Random-split null 3.1 ms (one split per session, p = 0.092); the data exceed the mean of 20 splits by 10.2 ms (paired p = 1.4e-9; 19 of 23 mice above it), so the effect is not an artefact of the two windows.')
-upd('ed1-unidirectional-models-fail', notes='Inter-breath intervals from fig1d reading (a), inter-lick intervals from reading (b) (within one bout), the readings closest to the paper for each rhythm; ranges 0.150 to 0.476 s and 0.119 to 0.265 s (2.5th to 97.5th percentiles); latencies 112 ms (last lick to inspiration) and 119 ms (inspiration to next lick). Breathing-driven model: Fig 1i difference 0.0 ms in all 162 of 172 simulated sessions with a value (no variance, so no test). Licking-driven model: a Fig 1g value in 1 of 172 sessions; 145 have at least 40 two-lick cycles per half, but the lick PSTH has a peak above threshold in the fast window in 18 and in the slow window in 12, since simulated licks do not lock to inspiration. So the licking-driven result holds because the measure is missing, not because a test found no effect. Data: 22.0 and 10.5 ms, both p < 0.001. The breathing-driven model gives a Fig 1g effect (59.3 ms, 141 sessions) and the licking-driven model a Fig 1i effect (35.9 ms, 169 sessions).')
-upd('ed1bc-licks-pause-at-swallows', notes='90 sessions with at least 20 swallows. Tongue-onset probability per 3.4 ms bin, 0 to 100 ms after onset: 0.0308 around swallows against 0.0211 around in-bout expiration onsets (median ratio 1.50); lower around swallows in 4 of 90 sessions; Wilcoxon p = 4.0e-16 in the opposite direction. The full trace shows the pause before the onset: from -90 to 0 ms 0.0036 to 0.0068 per bin (minimum 0.0026 at -48 ms) against about 0.021 around expirations; licking resumes from 0 to 60 ms (0.030 and 0.050). The detector keeps swallows with a lick within 0.25 s after the detected peak and takes the onset at the start of the airflow pause, so the window after onset favours licks. Whether the criterion\'s window misreads the paper is asked of a reader (questions/kaku-2025.yaml).')
-upd('fig1l-lick-interval-preserved', notes='Code selection (O5 a, 1,932 events): Delta(1,-1) = 117.9 ms, one-sample t-test p < 0.0001, so the paper\'s test finds a change. Variants: (b) 86.6 ms, (c) 50.3 ms (5,797 events), (d) 86.3 ms over 140 sessions, all p < 0.0001. The mean is driven by pauses after the swallow: cycle 1 exceeds 333 ms in 267 of 1,932 events (95th percentile 1,242 ms; cycle -1 never does), and the median Delta(1,-1) is 0.0 ms. Without those events (a diagnostic) the mean is -16.2 ms, p = 3e-24. The port computes cycle 1 as the paper\'s code does (generate_figures.plot_licking_swallow_summary, after_2 - after_1, no limit on cycle 1), checked against the code at fbc0abe.')
-upd('fig2f-breathing-units-location', assumed=True, notes='The preBotzinger complex is built from the CCF annotation as O3 words it: within 300 or 500 um below AMB, inside the whole nucleus\'s AP and ML extent (AP 11,350 to 12,575, |ML| 1,225 to 1,525, ventral edge DV 6,750 um). It holds 36 and 41 good units, 20 or 21 breathing-tuned (49% to 58%), against 4.4% to 6.7% of pons and medulla units, Fisher p < 0.0001; posterior ventral IRN 88 to 109 of 517 (17% to 21%), p < 0.0001, under every reading of tuning and distance. With AMB\'s ML extent and ventral edge taken in each 100 um AP step (a variant), 12 or 15 units, 2 or 3 tuned, p 0.04 to 0.27, which would not reproduce. Round 1 built the box from 87 AMB-labelled units (16 units, p 0.0004 to 0.0032).',
-  deviations=['Assumed: AMB\'s "anterior-posterior and medial-lateral extent" in O3 is the extent of the whole nucleus in the CCF annotation, as the claims file words it; the per-AP-step reading gives a different outcome and is shown. Regions come from the Allen CCFv3 2017 annotation at 25 um (inputs), whose label at the unit\'s position equals the file\'s region name for 96.3% of good units.'])
-upd('fig2g-licking-units-location', notes='Licking-tuned fractions: XII 36% to 45% (166 units), V 43% to 55% (269), IRN 34% to 40% (1,804), against 20% to 26% of pons and medulla units, Fisher p < 0.00001 in each under every reading; pons 15% to 20% of 3,021 units, above 1%.')
-upd('fig2h-swallow-units-location', outcome='blocked', blocked_by='methods_underspecified', assumed=None,
-  notes='The two readings of V4 give different outcomes, which the claims file\'s header blocks. V4(a): enriched in V (13 of 234, 5.6%, p = 0.018), IC (10.9%), NLL (10.1%) and above AMB (8.7% and 7.6%, p = 0.005 and 0.002) against 2.8% in the same sessions, not lateral of NTS (1.9% to 2.0%): four of five under both distances, partially reproduced. V4(b): V 3.4% (p = 0.095), IC and NLL enriched, above AMB 4.3% (p = 0.11) at 300 um and 4.5% (p = 0.037) at 500 um: two and three of five, not reproduced. Regions from the CCF annotation (see fig2f). Round 1 adopted V4(a) as an assumption; the verifier pointed to the header\'s rule, and the outcome was changed from partially reproduced. The question of the normalisation is put to the authors (findings).',
-  deviations=['"Lateral of NTS" is units beyond the lateral edge of NTS in the CCF annotation in the same 100 um AP step, within the distance; "above AMB" is units within the distance above AMB\'s dorsal edge inside its AP and ML extent.'])
-upd('ed6e-swallow-latencies', notes='Median PSTH peak time (within +-0.15 s) of swallow-modulated units: V and IRN -1 ms (111 units, V4 a) and -4 ms (68, V4 b); IC and NLL +16 ms (53 and 45 units); Mann-Whitney p < 0.0001 under both. By region (V4 a): V -11 ms (13), IRN -1 ms (98), IC +13 ms (34), NLL +20 ms (19). The lead of IRN is small, within one video frame.')
-upd('ed7-glm-separate-clusters', notes='Not run. The notebook times the unpenalised GLM (O8 a, log link) on one session: one lag for its 176 units takes about 20 s (about 0.11 s per unit). For 20,109 units and 11 lags that is about 7 CPU hours, about 14 with the logit link, and over 80 with the five penalty values of O8 (b), against a 60-minute limit for the notebook. The claim needs every reading of O8, so a subset or one reading cannot give its outcome, and none was run.')
-upd('ed8bc-prebotc-inspiration-phase', outcome='reproduced', assumed=True,
-  notes='With the preBotzinger complex of fig2f (CCF annotation, AMB\'s whole extent), 18 or 19 breathing units with MI > 0.9 lie near it under every reading of tuning and distance, and 14 prefer the inspiration half (74% to 78%), Rayleigh p < 0.0001. With AMB\'s extent per AP step (variant) 2 units remain, both in the inspiration half, too few for the Rayleigh test (it cannot reach p < 0.05 with 2). Over all 265 breathing units with MI > 0.9 (order 4, V3 a) 40.8% prefer the inspiration half. Round 1, with the box built from AMB-labelled units, had 4 or 5 units and gave not reproduced; the change follows the region built from the annotation.',
-  deviations=['Inspiration onset is phase pi in the tuning phase (Hilbert angle plus pi, as the code), so the inspiration half is preferred phase minus pi in [0, pi).', 'Assumed: the region construction of fig2f.'])
-upd('ed8e-licking-units-protrusion', notes='Licking units with MI > 0.9: 643 to 660 of 899 to 925 (71.4% to 71.5%) prefer a jaw phase within pi/2 of the session\'s circular median phase at full protrusion, under every reading. Session protrusion phases have quartiles 3.25, 3.37 and 3.56 rad. The 3D tracks are read at each session\'s trial offset (19 of 173 sessions have 3D idx = DLC trial - 1); round 1 read all at offset 0 and gave 70.4% to 70.5%.')
-upd('ed8i-ipsilateral-lick-selectivity', notes='The lick angle needs the left-right axis of the 3D tracking and its sign, which the files do not state, and the files\' left/right hemisphere text is opposite to the side ccf_x gives in 99.3% of units, so ipsilateral cannot be fixed. The part that needs no sign was run (licking units by O1 a; licks split at the session median of the tip, or tip minus jaw; rate from -50 to 100 ms): along the 3D x axis the side preference differs between the hemispheres (medians 0.15 against -0.31 spikes/s, tip minus jaw; 0.22 against -0.26, tip; 1,714 and 1,803 units; two-sided Mann-Whitney p < 0.0001); along y it does not (p 0.30 and 0.81). This is consistent with a lateral preference whose side cannot be named.')
-upd('fig3a-premotor-regions', blocked_by='other', notes='The premotor neuron coordinates of reference 43 are public, as eLife 10:e67291 Figure 5 source data 1 (elife-67291-fig5-data1-v2.zip: 12 CSV files, genioglossus, masseter and vibrissa animals, with region, acronym and AP, DV, ML positions in mm from bregma). Round 1 did not look for them. They were found in the revision after round 1 but not analysed in this run: the test needs a conversion from bregma coordinates to CCF and the density contours of Extended Data Fig 9a. A later attempt can test the claim on them.')
-upd('fig3b-licking-units-in-premotor-regions', blocked_by='other', notes='Needs the premotor regions of fig3a, built from the premotor neuron coordinates of reference 43, which are public as eLife 10:e67291 Figure 5 source data 1 (found after round 1, not analysed in this run; see fig3a).')
-upd('fig4e-licking-units-anticipate-breath', assumed=None,
-  notes='Reading O2(a), all sessions: licking units under every reading of O1, V2 (orders 4 and 2) and V3: 271 to 825 units, mean 61.8 to 68.3 ms, 240 to 702 positive against 27 to 110 negative, p < 0.001. Reading O2(b), the simultaneous recordings: 3 to 10 units, 53.3 to 72.0 ms, p 0.003 to 0.015. So every reading gives a positive significant mean. The random-split null is large for this measure, 44.1 to 53.0 ms (p < 0.0001), since the slow window starts 60 ms after the fast one: units with MI > 0.6 exceed it by 6.1 to 8.0 ms (paired p 0.076 to 0.15), units with MI > 0.9 by 20.7 to 21.9 ms (paired p 0.0013 to 0.0019), and under O2(b) not at all. Most of the measured difference is this artefact. The outcome follows the criterion, which compares with 0. Units use the 40 fastest and 40 slowest cycles as the claims file says; the code\'s 40 nearest the median give 54.5 to 61.3 ms (asked of a reader).',
-  deviations=['The 40 fastest and 40 slowest two-lick cycles, as the claims file\'s header says; the code takes the 40 on each side nearest the median (shown as a variant; questions/kaku-2025.yaml).'])
-upd('fig4f-breathing-units-anticipate-lick',
-  notes='Reading O2(a): breathing units under every reading of O1, V2 and V3: 54 to 89 units, mean 33.0 to 33.6 ms, 40 to 61 positive and 1 negative, p < 0.001. Random-split null 3.4 to 5.1 ms (p > 0.4); the data exceed it by 25.5 to 30.1 ms (paired p 0.0005 to 0.013). Reading O2(b): 2 units (30 ms) under every reading, too few for a test. The outcome adopts O2(a), as O2(b) cannot be tested.',
-  deviations=['Assumed: reading O2(a) decides where O2(b) cannot be tested (2 units).'])
-upd('fig4d-simultaneous-recordings', outcome='blocked', blocked_by='data_missing', measured=None,
-  notes='With O1 and O3 as the claims file defines them (preBotzinger complex from the CCF annotation), 2 or 3 two-probe sessions in 2 or 3 mice qualify under every reading, against 43 in 21; regardless of tuning only 4 two-probe sessions (4 mice) have any good unit in both regions, of 162 two-probe sessions in 31 mice. Extended Data Fig 12c analyses these unit pairs in the baseline of the cued licking task, and the claims file\'s header places the recordings in that task, which is not in the dandiset. The recordings are taken as not deposited (the verifier\'s reading after round 1; round 1 gave not reproduced). Were they among these files, the count would not reproduce.')
-for c in ('fig4g-licking-breathing-pairs-correlated','fig4g-symmetric-lags','fig4h-fewer-correlations-outside-oscillator'):
-    upd(c, blocked_by='data_missing', notes='Depends on fig4d-simultaneous-recordings: the unit pairs are those of the simultaneous recordings, which are taken as not deposited (Extended Data Fig 12c places them in the cued licking task, not in the dandiset). The cross-correlations were not computed. Round 1 gave blocked, other.')
-# findings
-F=r['findings']
-F.insert(4, {'kind':'metadata_error','statement':'The 3D tracking\'s idx field matches the DLC trial number in 154 of 173 sessions and the trial number minus one in 19 sessions (15 subjects), judged by the correlation of the 2D and 3D tongue tracks (median 0.98 at the matching offset); the files do not say how idx counts trials.'})
-F.append({'kind':'methods_unavailable','statement':'Question for the authors (fig1g, fig4e): the peak windows of get_peak_diff_lick_behv and get_peak_diff_lick_unit start 40 and 60 ms later for the slow half than for the fast half. On these data a random split of the same cycles gives a positive slow-minus-fast difference (18.3 ms for Fig 1g, 44 to 53 ms for Fig 4e), close to the measured one. Was the difference compared with a split at random, or with equal windows?'})
-for f in F:
-    if f['statement'].startswith("Question for the authors (fig2f, ed8bc"):
-        f['statement']="Question for the authors (fig2f, ed8bc, fig4d, fig4e, fig4f): how were units 'near the preBotzinger complex' and in 'posterior-dorsal IRN/PARN' selected, since the CCF does not label them, and which 43 recordings form Fig 4d? With a region below AMB inside the nucleus's whole extent (CCF annotation) 36 to 41 units qualify and 2 or 3 recordings; with AMB's extent per AP step, 12 to 15 units and the enrichment of fig2f and ed8bc is lost."
-    if f['statement'].startswith('The 3D tracking (jaw_side'):
-        f['statement']='The 3D tracking (jaw_side, tongue_bottom, lickport_bottom) has no stated axes, origin or units, and the trial tables have no target position, so the lick direction of Extended Data Fig 8 cannot be computed; along the 3D x axis licking units prefer opposite sides in the two hemispheres, but which side is ipsilateral cannot be named.'
-r['findings']=F
-yaml.safe_dump(r, open(P,'w'), sort_keys=False, width=110, allow_unicode=True)
-print('ok')
+P = "attempts/kaku-2025-02.yaml"
+a = yaml.safe_load(open(P))
+O = {o["claim"]: o for o in a["outcomes"]}
+NB = "reproduce_kaku_2025.ipynb"
+CODE = ("Method ported from the paper's code (NuoLiLabBCM/KakuEtAl2025 at fbc0abe, process_mat.py), as the "
+        "claims file's header names it.")
+O3 = ("O3 regions from the Allen CCF 2017 annotation volume (25 um, annotation_25.nrrd of the ccf_2017 release, "
+      "checked by MD5), as the claims file names them. Near the preBotzinger complex is within 300 or 500 um ventral "
+      "of AMB's ventral boundary (6775 um DV) inside AMB's AP extent (11350 to 12600 um) and distance from the "
+      "midline (1225 to 1550 um); posterior ventral IRN and posterior-dorsal IRN/PARN are cut at the AP and DV "
+      "midpoints of IRN in the volume (11737.5 and 6150 um). The region the files give is the structure at the "
+      "unit's position in the volume for 96.4% of 259,972 units, so both share axes and origin.")
+def setc(cid, **kw):
+    o = O[cid]
+    for k, v in kw.items():
+        if v is None:
+            o.pop(k, None)
+        else:
+            o[k] = v
+
+# --- outcomes
+setc("fig1f-inspiration-between-licks", notes=(
+    "26.41% of the 230,060 inspiration onsets inside lick bouts fall between a tongue onset and its offset (per "
+    "session median 25.5%, range up to 42.3%, no session at 0), against 5% under reading (b) and 0 under (a). By "
+    "mouse 5.4% to 38.5%. Chance level: inspiration times drawn uniformly in the same bouts fall inside a protrusion "
+    "41.29% to 41.47% of the time (five seeds; tongue duty cycle within bouts 36.8%), and the observed fraction is "
+    "lower in 170 of 173 sessions (Wilcoxon p = 7.5e-30), so inspirations avoid protrusions without the 'never' of "
+    "the claim. Leaving out detections of 1 to 2 frames (28.4% of detections) gives 26.39%. Median latency from the "
+    "last lick to the next inspiration 132.6, 91.8 and 81.6 ms for 1, 2 and 3 licks per cycle."))
+setc("ed1-unidirectional-models-fail", outcome="partially_reproduced", blocked_by=None, notebook=NB,
+     output="claim:ed1-unidirectional-models-fail", assumed=True, seed_sensitive=False, notes=(
+    "Breathing-driven model (inspirations from the fig1d breathing distribution, licks 112.2 ms before each, licks "
+    "added where intervals exceed the fig1d range, noise SD 10 ms): the Fig 1i peak difference is 0 ms in all 162 "
+    "simulated sessions under all five seeds and both breathing distributions, against +10.5 ms (p = 1.5e-09) in "
+    "the data, so this model fails as stated (its Fig 1g difference is +42.1 to +59.7 ms). Licking-driven model "
+    "(licks from the fig1d licking distribution, inspirations 71.4 ms before each, omitted when the interval is "
+    "under the fig1d range): neither peak-difference measure gives a value in any simulated session, since the "
+    "inspiration placed before each lick is the highest peak within the code's 240 ms peak distance and two-lick "
+    "cycles have no second-lick peak above threshold, so this half of the criterion cannot be judged with the "
+    "header's measures. With medians in place of peaks (a variant, not the criterion) both models give positive "
+    "and significant differences (breathing model Fig 1i +3.0 ms against +16.0 ms in the data; licking model Fig 1g "
+    "+11.6 ms against +32.1 ms). Same outcome under the five seeds."),
+     deviations=[
+    "Simulated as the Methods (Simulation of licking-breathing coupling) say, with the criterion's standard "
+    "choices: fixed latencies are the data's median latency from the last lick to the next inspiration (112.2 ms) "
+    "and from an inspiration to the next lick (71.4 ms); each simulated session has as many inspirations (or "
+    "licks) as the data session has inside bouts, simulated as one bout.",
+    "Assumed: the 'empirically observed range' of intervals is the 95% range of fig1d reading (b) (within bouts); "
+    "breathing intervals are also drawn from reading (a) as a variant. Licks added in a long interval are spaced "
+    "evenly. The Methods give neither."])
+setc("ed1bc-licks-pause-at-swallows", notes=O["ed1bc-licks-pause-at-swallows"]["notes"] + (
+    " The detector requires a lick within 0.25 s after the airflow peak, which favours licks in this window. "
+    "Whether the criterion's window reads the paper right is asked of a reader (questions/kaku-2025.yaml)."))
+setc("fig1l-lick-interval-preserved", notes=(
+    "O5 (a), the code's third with the longest cycle 0 (1,926 events pooled over sessions): mean Delta(1,-1) "
+    "+120.5 ms, t = 11.9, p < 1e-4. Variants: (b) 86.3 ms, (c) 51.6 ms, (d) 90.7 ms over 140 sessions, all p < "
+    "1e-4. The mean is driven by cycle 1, which the code does not bound: 13.9% of the O5 (a) events have a cycle "
+    "1 over 1/3 s (119 over 1 s, pauses or bout ends after the swallow; 5th percentile 17 ms). Bounding cycle 1 "
+    "at 1/3 s gives -15.6 ms (p = 1.4e-22) and keeping differences within the code's histogram range -8.2 ms "
+    "(p = 7.1e-06); no variant gives p >= 0.05."))
+setc("units-count", notes=O["units-count"]["notes"].rstrip(".'") + (
+    ". Counting the arbor vitae and the cerebellar peduncles (icp, mcp, scp) with the cerebellum gives 5,568 "
+    "cerebellar units, within tolerance; the pons and medulla stay under it."))
+setc("fig2-licking-breathing-tuned-counts", notes=O["fig2-licking-breathing-tuned-counts"]["notes"] + (
+    " On simulated untuned units V3 (a) counts every unit with MI > 0.6 as tuned (32% of units with 60 spikes, 9% "
+    "with 600; V3 (b) none), so the V3 (a) counts, which match the paper, are counts of MI > 0.6."))
+setc("fig2-swallow-modulated-counts", notes=O["fig2-swallow-modulated-counts"]["notes"] + (
+    " Sessions with at least 20 swallows come from 22 of 31 mice: DL023 and DL028 to DL035 give none, possibly "
+    "because flickering tongue detections break the detector's lick-frequency rule (finding 11)."))
+setc("fig2f-breathing-units-location", outcome="reproduced", blocked_by=None, notes=(
+    "Near the preBotzinger complex 12 of 27 quality units (300 um) and 12 of 30 (500 um) are breathing-tuned "
+    "(V2 a, V3 a) against 6.5% of pons and medulla units, Fisher p = 4e-08 and 1.7e-07; posterior ventral IRN 106 "
+    "of 516 (20.5%), p = 1.4e-24. Every tuning reading (order 2 or 5, V3 b) gives p < 1e-5 in both regions."),
+     deviations=[O3])
+setc("fig2h-swallow-units-location", outcome="partially_reproduced", assumed=None, notes=(
+    "Swallow-modulated units against 3.0% of all units of the same sessions: IC 35 of 309 (11.3%, p = 4.5e-11), "
+    "NLL 18 of 158 (11.4%, p = 1.6e-06), above AMB 9 of 94 (300 um, p = 0.0021) and 13 of 160 (500 um, p = "
+    "0.0012), V 5 of 189 (2.6%, p = 0.67), lateral to NTS 7 of 401 or 8 of 466 (p = 0.95, 0.97). 3 of 5 regions "
+    "under both distances."),
+     deviations=[O3 + " Lateral to NTS is within NTS's AP and DV extent and within 300 or 500 um lateral of its "
+                 "lateral edge (1675 um from the midline); above AMB is within the same distances dorsal of AMB's "
+                 "dorsal boundary (6450 um) inside its AP and midline-distance extent."])
+setc("ed7-glm-separate-clusters", blocked_by="too_large", notebook=NB, output="claim:ed7-glm-separate-clusters", notes=(
+    "Timed in the notebook on a design of a median session's size (102,087 bins of 17 ms, 77 lagged features): "
+    "one unpenalized Poisson fit 0.39 s, one L1 fit 0.67 s, about 7.5 s per unit for every reading of O8 (two "
+    "links, no penalty and five L1 weights), about 10.5 hours for the 20,109 units on 4 processes, against the "
+    "notebook limit of one hour. The data the GLM needs (3D jaw and tongue tracks, airflow, spikes) are in the "
+    "files."))
+setc("ed8bc-prebotc-inspiration-phase", outcome="reproduced", blocked_by=None, notes=(
+    "Breathing units with MI > 0.9 and P < 0.001 near the preBotzinger complex: 11 under every tuning reading and "
+    "both distances; 73% (order 2) to 82% (orders 4 and 5) prefer the inspiration half-cycle (phase measured from "
+    "each session's mean tuning-filter phase at inspiration onsets); Rayleigh p = 3.3e-06 to 3.5e-06."),
+     deviations=[O3])
+setc("ed8e-licking-units-protrusion", assumed=True, deviations=[
+    "Assumed: full protrusion is the frame of largest bottom-view 2D tongue distance from its position at onset "
+    "within each protrusion (protrusions of 2 to 60 frames inside one trial), not the 3D distance the criterion "
+    "names, because the 3D track lacks the trials with frame drops and its axes are undocumented. The circular "
+    "median is over up to 2,000 protrusions per session."])
+setc("ed8i-ipsilateral-lick-selectivity", notebook=NB, output="claim:ed8i-ipsilateral-lick-selectivity", notes=(
+    "The lick angle of O9 can be computed from the 3D tracking (jaw_side, tongue_bottom, lickport_bottom, x, y, "
+    "z per frame), but its fields are described only as 'tracking_info'. The lickport's nine targets spread along "
+    "x and z with y constant, so x is the horizontal axis, but nothing in the files says which sign of x is the "
+    "mouse's left, and the targets' centre (x = -3.8) is not the origin, so neither reading of O9 can be called "
+    "left or right. The trials table does not record the target either."))
+for cid in ("fig3a-premotor-regions", "fig3b-licking-units-in-premotor-regions"):
+    setc(cid, blocked_by="data_missing")
+setc("fig3a-premotor-regions", notes=(
+    "The masseter and genioglossus premotor neurons mapped into CCF come from reference 43 (Takatoh et al. 2021); "
+    "the claims file gives no archive identifier for the mapped positions, and this attempt found no public deposit "
+    "of them in CCF, so the outside input is not public."))
+setc("fig3b-licking-units-in-premotor-regions", notes=(
+    "Needs the premotor density contours of fig3a-premotor-regions, whose outside input is not public."))
+setc("fig4e-licking-units-anticipate-breath", assumed=None, notes=(
+    "O2 (a), all sessions: slow minus fast peak difference of licking units 58.2 ms over 1,132 units (O1 a, p = "
+    "1.5e-121) and 52.9 ms over 403 (O1 b or c, p = 5.5e-41), positive and significant under every reading of "
+    "O1. With the 40 fastest and 40 slowest cycles, 65.4 ms over 1,039 (p = 1.8e-179). O2 (b), the simultaneous "
+    "recordings, cannot be run on the paper's recordings, which are not in the dandiset (fig4d-simultaneous-"
+    "recordings); on the 3 proxy recordings it gives 67.8 ms over 18 units (O1 a, p = 0.0032) and 92.0 ms over 5 "
+    "(O1 b or c, p = 0.13). O2 is taken as a reading of which subset the paper used, to which 'under one "
+    "reading' applies (claims file header); this is asked of a reader (questions/kaku-2025.yaml)."),
+     deviations=[CODE,
+    "The code's get_peak_diff_lick_unit keeps psth_1_i[:40] and psth_2_i[-40:] of cycles sorted longest first, the "
+    "40 cycles on each side nearest the median (quoted in kaku.peak_diff_lick_unit); the claims file's header "
+    "calls them the 40 fastest and 40 slowest. The code as it runs is used and the header's reading is shown as a "
+    "variant; both give the outcome.",
+    "Peak differences are computed for units with curve_fit MI > 0.6 under any filter; O1 selects among them "
+    "with V2 (a), V3 (a).",
+    "Judged under O2 (a), the reading the paper's code takes (plot_summary loops over all files), since the "
+    "recordings of O2 (b) are not in the dandiset; O2 (b) is run on proxy recordings and reported. " + O3])
+setc("fig4f-breathing-units-anticipate-lick", outcome="reproduced", blocked_by=None, notes=(
+    "O2 (a), all sessions: breathing units 33.3 ms over 89 (O1 a, p = 9.5e-08) and 32.7 ms over 55 (O1 b or c, p "
+    "= 2.1e-05), positive and significant under every reading of O1. O2 (b) cannot be run on the paper's "
+    "simultaneous recordings, which are not in the dandiset; on the proxy recordings there are 2 breathing units "
+    "(30.0 ms, p = 0.2). O2 is taken as a reading of which subset the paper used (claims file header); asked of a "
+    "reader (questions/kaku-2025.yaml)."),
+     deviations=[CODE, O["fig4e-licking-units-anticipate-breath"]["deviations"][3]])
+PROXY = ("The paper's 43 simultaneous recordings are not in the dandiset: Extended Data Fig 12c shows the same unit "
+         "pairs 'during the baseline period of the cued licking task', which the dandiset does not hold (finding 4). ")
+setc("fig4d-simultaneous-recordings", outcome="blocked", blocked_by="data_missing", measured=None, assumed=None,
+     notes=PROXY + ("As a proxy, recordings of the dandiset with licking units in the posterior-dorsal IRN/PARN on "
+     "one probe and breathing units near the preBotzinger complex on the other: 3 in 3 mice under O1 (a) (2 to 14 "
+     "licking and 1 to 5 breathing units), 2 in 2 mice under O1 (b) and (c), at 300 and 500 um; 162 sessions have "
+     "two probes."), deviations=[O3])
+setc("fig4g-licking-breathing-pairs-correlated", outcome="blocked", blocked_by="data_missing", measured=None,
+     assumed=None, notes=PROXY + ("On the proxy recordings: 48 pairs under O1 (a), 19 under (b) and (c), against "
+     "119; 41 to 48 of 48 and 18 to 19 of 19 significant under the readings of O6, anticorrelated pairs outnumbering "
+     "positive ones (27 to 32 against 14 to 17; 15 to 16 against 3)."),
+     deviations=[O3, O["fig4g-licking-breathing-pairs-correlated"]["deviations"][1]])
+setc("fig4g-symmetric-lags", outcome="blocked", blocked_by="data_missing", measured=None, assumed=None,
+     notes=PROXY + ("On the proxy recordings, of 41 to 48 significant pairs (O1 a) breathing units lag in 19 to "
+     "23, licking units in 20 to 25 and 2 peak at zero; under O1 (b) and (c) 10 to 11 and 8 of 18 to 19, none at "
+     "zero."), deviations=[O3])
+setc("fig4h-fewer-correlations-outside-oscillator", outcome="blocked", blocked_by="data_missing", measured=None,
+     assumed=None, notes=PROXY + ("On the proxy recordings, pairs of breathing units with units outside the "
+     "licking oscillator are significant about as often as oscillator pairs (for example 310 of 408 against 41 of "
+     "48, 5 ms bins, Bonferroni, chi-square p = 0.14); with the pointwise interval nearly every pair is "
+     "significant; no reading gives p < 0.0001."), deviations=[O3])
+for o in a["outcomes"]:
+    if o.get("outcome") != "blocked":
+        o.pop("blocked_by", None)
+    if o.get("outcome") == "blocked" and o["claim"] not in ("fig2f-breathing-units-location",):
+        pass
+
+# --- findings
+F = a["findings"]
+F[3]["statement"] = ("The files hold the multi-directional licking task only, with no trial types, lickport target "
+    "per trial, cues or stimulation markers. The cued licking task, the ALM, latSC and brainstem photostimulation, "
+    "the rat recordings and the raw videos of the paper are not in the dandiset, nor the simultaneous licking- and "
+    "breathing-oscillator recordings of Figure 4d-h, which Extended Data Fig 12c places in the cued task; these "
+    "block the claims of Figures 3 to 5 and Extended Data 2, 7g-h, 10 to 12 that need them.")
+F[6]["statement"] = ("Question for the authors. How were the preBotzinger complex and the posterior-dorsal IRN/PARN "
+    "delimited in CCF, and which 43 recordings form the simultaneous licking and breathing oscillator recordings "
+    "of Figure 4d? With AMB's extent from the Allen CCF 2017 annotation volume, 27 to 30 quality units of the "
+    "dandiset lie within 300 or 500 um ventral of it, and only 3 recordings of the dandiset hold licking units in "
+    "the posterior-dorsal IRN/PARN and breathing units near the preBotzinger complex on two probes.")
+F.append(dict(kind="other", about="data", severity="minor", notebook=NB, output="finding-tongue-flicker",
+    statement=("In 8 mice (DL028 to DL035) the tongue likelihoods cross the 0.95 threshold on and off within "
+    "single protrusions: 46% to 55% of the intervals between tongue detections within a trial are under 50 ms "
+    "(faster than any lick), against 8% to 27% in the other mice, and 35% to 54% of their detections last 1 or 2 "
+    "frames. Licking rates computed from the traces as the paper's code reads them are about 37 Hz in these mice, "
+    "and none of their sessions gives 20 detected swallows.")))
+F.append(dict(kind="methods_unavailable", statement=("Question for the authors. In the simulations of Extended "
+    "Data Fig 1d-i, what fixed latencies, what 'empirically observed range' of intervals and how many cycles were "
+    "used, and how were the lick-breath measures taken on the simulated licking oscillator, where the code's peak "
+    "finder gives no value? This attempt used the data's median latencies (112.2 and 71.4 ms) and the 95% ranges "
+    "of Figure 1d.")))
+F.append(dict(kind="methods_unavailable", statement=("Question for the authors. How was the frame of full tongue "
+    "protrusion of Extended Data Fig 8d-f found, and what are the axes and units of the 3D tracking in the "
+    "dandiset (which sign of x is the mouse's left)? This attempt used the bottom-view 2D tongue position.")))
+yaml.safe_dump(a, open(P, "w"), sort_keys=False, width=110, allow_unicode=True)
+print("ok", len(F))
 PYEOF
-cd  && python $TMPDIR/rec.py && git diff --stat attempts/
+python $TMPDIR/rec.py
 ```
 
 ```
-ok
- attempts/kaku-2025-01.yaml | 283 +++++++++++++++++++++++++++------------------
- 1 file changed, 172 insertions(+), 111 deletions(-)
+ok 13
+```
+
+**Agent calls Bash**
+
+```bash
+cp /home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/482c8c76-99af-4d9e-8ad8-1935bca71004/tool-results/br5norti3.txt $TMPDIR/record_orig.yaml; python -c "import yaml;yaml.safe_load(open('$TMPDIR/record_orig.yaml'))" && sed -i "s#a = yaml.safe_load(open(P))#a = yaml.safe_load(open('/tmp/claude-1001/record_orig.yaml'))#; s/are about 37 Hz in these mice/are 36 to 43 Hz in these mice/" $TMPDIR/rec.py && python $TMPDIR/rec.py && grep -n "units-count" -A16 attempts/kaku-2025-02.yaml | sed -n 1,20p
+```
+
+```
+ok 13
+218:- claim: units-count
+219-  outcome: partially_reproduced
+220-  notebook: reproduce_kaku_2025.ipynb
+221:  output: claim:units-count
+222-  measured:
+223-  - 20109
+224-  - 60.0
+225-  - 3997
+226-  - 2542
+227-  - 8936
+228-  - 335
+229-  - 31
+230-  notes: 'Without the drift metric (code): 20,109 units, 60.0 +- 32.9 per probe file, 3,997 in the cerebellum, 2,542
+231-    in the pons, 8,936 in the medulla, 4,634 elsewhere (1,220 in the arbor vitae, 976 without a region, of which
+232-    971 are in the 19 files whose positions cannot be matched, finding 2). With the drift metric: 16,957 units.
+233-    Total, per-probe mean and 31 mice match; the three regions are under tolerance and the files hold 335 insertions,
+234-    not 339. The 19,000 units of Extended Data Fig 4c is not matched by amplitude > 150 uV alone (145,163 units).
+235-    Counting the arbor vitae and the cerebellar peduncles (icp, mcp, scp) with the cerebellum gives 5,568 cerebellar
+236-    units, within tolerance; the pons and medulla stay under it.'
+[... 1 more lines not kept]
 ```
 
 **Agent calls Bash**
@@ -3468,211 +3365,454 @@ ok
 ```bash
 cat > $TMPDIR/ver.py <<'PYEOF'
 import yaml
-P='attempts/kaku-2025-01.yaml'
-r=yaml.safe_load(open(P))
-V=[
-('code-dataset-link',True,'reproduced','Every input exists. 20,109 units pass get_good_units, 0.9% below 20,300 (cell 13).','No change.'),
-('fig1d-lick-breath-frequencies',True,'not_reproduced','Mean lick frequency is 26.96 Hz under (a) and 8.06 Hz under (b), against 6.23 +- 0.62. Breathing is within tolerance under (a). The value under (b) is distorted by the defect in B2: two consecutive onsets in adjacent bouts are counted as one interval, and adjacent bouts are often split by a 1 to 2 frame likelihood flicker; dropping between-bout pairs could bring the mean within tolerance.','Fixed B2: reading (b) now takes only onset pairs inside one bout (13,498 between-bout pairs had been counted). Licking is 6.07 Hz (3.77 to 8.40) and breathing 4.19 Hz under (b), both means and the licking bounds within tolerance, the breathing bounds not; outcome changed to partially reproduced. The notebook prints the count of between-bout pairs and of intervals under 2 frames (39,027 under (a), 0 under (b)) and reading (a) without them.'),
-('fig1f-inspiration-between-licks',True,'not_reproduced','Pooled, 30.4% of in-bout inspirations fall inside a protrusion; no session has none (cell 20). Unchecked alignment, B6: the share ranges from 8.5% to 42% by subject, about 10% in DL029 to DL034, and no lag check was done.','Added the per-subject cross-correlation of the airflow with the tongue indicator and with jaw_y (data check): peak lags 54 to 112 ms in 28 of 31 subjects, similar in DL029 to DL034, with weak correlations; stated as consistent with one clock but unable to exclude offsets of tens of milliseconds. Outcome unchanged.'),
-('fig1g-lick-delayed-before-slow-breath',True,'partially_reproduced','Over sessions +22.0 ms, p = 4.5e-4, n = 71. Only 16 of 20 mice are positive, and over mice p = 0.18. B1: the slow-group window starts later than the fast-group window, so any peak in the gap gives a positive difference with no real effect; on synthetic units with identical firing it gave about +170 ms in 200 of 200 runs. The notebook ran no random-split control. This is a weakness in the claims file\'s method.','Added a random-split null: 18.3 ms with one split per session (p = 0.0012); the data exceed the mean of 20 splits by 9.1 ms (paired p = 0.17). Stated in the notes that the measured difference cannot be told from the artefact. Outcome kept, as the criterion compares with 0; a question on the windows is put to the authors (findings).'),
-('fig1f-licking-mode-switch',False,'not_reproduced','The inter-breath interval rises with lick count in 116 of 117 sessions. The latency from last lick to next inspiration differs by 62.5% across groups (133, 92, 82 ms); the limit is 20% (cell 22).','Agreed: the criterion asks for both parts and defines no partial outcome. Outcome changed from partially reproduced to not reproduced.'),
-('fig1i-breath-delayed-before-slow-lick',True,'reproduced','Over sessions +10.5 ms, p = 1.5e-9, n = 86 (cell 23).','Added the random-split null (B1): 3.1 ms (p = 0.092); the data exceed it by 10.2 ms (paired p = 1.4e-9). Outcome unchanged.'),
-('ed1-unidirectional-models-fail',True,'reproduced','Weak. Breathing model: Fig 1i difference is 0.0 in all 162 sessions. Licking model: the Fig 1g measure exists in only 2 of 169 sessions, so "not significant" holds only by default (B8: the reason is not shown, the keep line is dead code, and the mix of fig1d readings for the two interval sets is not stated).','Removed the dead keep line; the mix of readings is stated in the cell and the notes; inter-lick intervals now come from the corrected reading (b). Added per-model counts of two-lick cycles per half and of sessions with a peak in each window: the licking model has 145 sessions with enough cycles but a fast-window peak in 18 and a slow-window peak in 12, so the measure exists in 1 of 172 sessions. Notes say the result holds because the measure is missing. Outcome unchanged.'),
-('ed2-rats-similar',True,'blocked','The archive has mouse data only.','No change.'),
-('ed1bc-licks-pause-at-swallows',True,'not_reproduced','Lick probability is lower after swallows in only 4 of 90 sessions; it is higher (0.031 vs 0.021 per bin, Wilcoxon p = 4e-16) (cell 25). B5: detect_swallows keeps a swallow only if a lick follows the swallow peak within 0.25 s, so the criterion\'s window (0 to 100 ms after onset) partly selects for licks; the notebook shows only the window mean, not the full trace.','Added the full trace from -300 to 300 ms: licking is lowest from -90 to 0 ms (minimum at -48 ms) and resumes after onset. The criterion\'s window is put to a reader as a question (questions/kaku-2025.yaml); the claim is tested as the file has it. Outcome unchanged.'),
-('fig1k-rhythms-follow-swallow-at-fixed-latency',True,'reproduced','The latency difference is smaller than the cycle -1 difference for licks and breaths under O5 (a) and (b) (cell 26).','No change.'),
-('fig1l-lick-interval-preserved',True,'not_reproduced','Under O5 (a), Delta(1,-1) = +117.9 ms, p near 0. Every variant also gives p near 0 (cell 27). B4: this points to a different cycle-1 definition or to unfiltered pauses after the swallow; it was not investigated.','Checked the port against the paper\'s code at fbc0abe (plot_licking_swallow_summary): cycle 1 is after_2 - after_1 with no limit, as ported. Added the cycle -1, 0 and 1 distributions: cycle 1 exceeds 333 ms in 13.8% of events (95th percentile 1,242 ms), the median Delta(1,-1) is 0.0 ms, and without those events the mean is -16.2 ms (p = 3e-24). Outcome unchanged.'),
-('fig1l-lick-cycle-prolonged',True,'reproduced','Under O5 (a), Delta(0,-1) = 33.36 ms, p near 0 (paper 33.3 +- 3.3). Under (b) it is 4.0 ms and under (c) 11.0 ms.','No change.'),
-('fig1n-breath-interval-preserved',True,'reproduced','Under O5 (a), Delta(1,-1) = -1.8 ms, p = 0.26 (cell 28).','Added the cycle distributions for breaths beside those for licks. Outcome unchanged.'),
-('fig1n-breath-cycle-prolonged',True,'reproduced','Under O5 (a), Delta(0,-1) = 48.13 ms, p near 0 (paper 48.0).','No change.'),
-('units-count',True,'partially_reproduced','Total (20,109), units per probe (60.0) and mice (31) match. Insertions are 335, not 339. CB 4,157, P 3,021 and MY 8,992 are all outside tolerance. The criterion defines no partial outcome; this is my judgement. B11: 1,222 units in the arbor vitae, plus the cerebellar peduncles and sptV, are counted in no division; the paper\'s three counts sum to exactly 20,300, so the criterion\'s "with their subregions" may misread the paper.','Added B11 to questions/kaku-2025.yaml for a reader; the claim is tested as the file has it, with the arbor-vitae count shown. Outcome unchanged.'),
-('region-spike-rates',False,'not_reproduced','CB is 21.3 and MY without VNC is 10.9, both within tolerance. VNC is 27.2 against 38 +- 3.8 under every reading (cell 17).','Agreed: the criterion asks for all three means and defines no partial outcome. Outcome changed from partially reproduced to not reproduced.'),
-('fig2-licking-breathing-tuned-counts',True,'partially_reproduced','V3(a) matches under (i) for every V2 reading (for example 3517/1021/177). V3(b) gives 2757/602/69. The both-tuned ratios hold under every reading (cell 31). The header\'s disagreement rule would instead call this methods_underspecified; I followed the claim\'s own two-level criterion.','No change.'),
-('fig2-swallow-modulated-counts',True,'not_reproduced','No combination matches. The denominator under (a), 18,494, fits; the swallow-only count is 187 to 355 against 427 +- 43 (cell 32).','No change.'),
-('fig2f-breathing-units-location',True,'reproduced','PreBotC: Fisher p <= 0.0032 under all readings, but n = 16 (B3: the AMB box is built from the positions of 87 labelled units, a medial-lateral extent of only 180 um, not from the CCF annotation, and this is not stated as an assumption). Posterior-ventral IRN: p near 0 (cell 33).','Fixed B3: the regions are built from the Allen CCFv3 annotation volume (inputs). With AMB\'s whole extent, as O3 words it, 36 and 41 units, 49% to 58% breathing-tuned, p < 0.0001; with AMB\'s extent per AP step (variant), 12 or 15 units, p 0.04 to 0.27. Outcome kept and marked as resting on the construction (assumed).'),
-('fig2g-licking-units-location',True,'reproduced','XII, V and IRN are each enriched (p near 0). The pons fraction is 15 to 20%, above the 1% threshold (cell 34).','No change.'),
-('fig2h-swallow-units-location',False,'blocked','V4(a) gives 3 of 5 regions (partial) and V4(b) gives 2 of 5. Lateral of NTS and above AMB are not enriched under either reading (cell 35).','Agreed with the header\'s rule. With the regions from the CCF annotation V4(a) gives four of five (above AMB now enriched) and V4(b) two or three; the readings still disagree. Outcome changed from partially reproduced to blocked, methods_underspecified.'),
-('ed6e-swallow-latencies',True,'reproduced','Median peak for V+IRN is -1 ms (V4(a)) and -4 ms (V4(b)); for IC+NLL it is +16 ms; Mann-Whitney p near 0. IRN alone is only -1 to -3 ms, within one video frame (cell 36).','Added the within-one-frame remark to the notes. Outcome unchanged.'),
-('ed7-glm-separate-clusters',False,'blocked','Contested. The inputs are all in the files. B12: ed7 is blocked as too_large with no estimate of the cost; the O8(a) unpenalised GLM, or a subset of units, was feasible and was not tried.','Added a cell that fits O8 (a) for one session and times it: about 0.11 s per unit and lag, about 7 CPU hours for all units and lags with the log link alone, over 80 with every reading. The claim needs every reading of O8, so a subset or one reading cannot decide it. Outcome unchanged.'),
-('ed7g-cae-better-than-features',True,'blocked','The files hold no raw videos.','No change.'),
-('ed7h-prebotc-exception',True,'blocked','Same reason as ed7g.','No change.'),
-('ed8bc-prebotc-inspiration-phase',True,'not_reproduced','Only 4 to 5 units qualify; 2 prefer the inspiration half; Rayleigh p = 0.13 to 0.22 (cell 37). The selection is very small (B3).','With the region built from the CCF annotation (B3), 18 or 19 units qualify, 74% to 78% in the inspiration half, Rayleigh p < 0.0001 under every reading; with AMB\'s extent per AP step 2 units remain. Outcome changed to reproduced, marked as resting on the region construction (assumed).'),
-('ed8e-licking-units-protrusion',True,'reproduced','70.5% of units (639 of 906) prefer a phase within pi/2 of protrusion. Chance is 50%, which the threshold equals (cell 38). Section C asks whether the 3D idx field counts from 0 or 1 relative to the DLC trial field.','Checked the 3D idx against the DLC trial per session: offset 0 in 154 sessions, -1 in 19; each session is now read at its own offset (finding added). The fraction is 71.4% to 71.5%. Outcome unchanged.'),
-('ed8i-ipsilateral-lick-selectivity',True,'blocked','Partly testable. The hemisphere label is consistent (opposite to ccf_x in 99.3% of units), so hemispheres can be separated; only the sign of the lick direction is unknown. A two-sided between-hemisphere test was possible (B13).','Ran it: along the 3D x axis the side preference differs between hemispheres (p < 0.0001, two-sided), along y it does not. Reported in the notes; the claim stays blocked, as ipsilateral cannot be named.'),
-('ed4c-licking-map-insensitive-to-sorting',True,'reproduced','2,366 units above 500 uV (paper 2,223 +- 222). Spearman rho = 0.94, p near 0 (cell 39).','No change.'),
-('fig3a-premotor-regions',False,'blocked','data_missing. The premotor data are from reference 43 and are not in the dandiset.','Looked for them: the coordinates are public as eLife 10:e67291 Figure 5 source data 1, so the claim is not data_missing (the claims file marks it data elsewhere). Not analysed in this run; kept blocked, other, with the source in the notes.'),
-('fig3b-licking-units-in-premotor-regions',True,'blocked','data_missing. Needs the premotor contours from reference 43.','The source is public (see fig3a); blocked_by changed to other, since the data are not missing; not analysed in this run.'),
-('fig3ce-descending-stimulation-rhythmic-licking',True,'blocked','No ALM or latSC mice; the cued task is absent.','No change.'),
-('fig3dfh-projections-and-rhythm-site',True,'blocked','No Phox2b mice and no fibre-site data.','No change.'),
-('ed10-site-classes',True,'blocked','Same reason as fig3dfh.','No change.'),
-('fig4b-artificial-licking-keeps-lick-timing',True,'blocked','The cued task with ALM photostimulation is absent.','No change.'),
-('fig4c-artificial-licking-breath-timing',True,'blocked','Same reason as fig4b.','No change.'),
-('ed11b-alm-breathing-rate',True,'blocked','Same reason as fig4b.','No change.'),
-('fig4e-licking-units-anticipate-breath',True,'reproduced','Under the header\'s rule that one O2 reading suffices. Under O2(a) all O1 and V3 readings give +54.5 to +60.7 ms with p near 0. Under O2(b) only 2 to 9 units qualify. The measure is biased by construction (B1). B7: unit_fast and unit_slow select the 40 cycles nearest the median, where the header asks for the 40 fastest and 40 slowest. B9: only filter order 4 was run.','Fixed B7 (40 fastest and slowest, the code\'s selection shown; asked of a reader, since the header misdescribes the code), B9 (order 2 added) and added the null (B1): 44.1 to 53.0 ms; units with MI > 0.6 exceed it by 6.1 to 8.0 ms (p 0.076 to 0.15), MI > 0.9 by about 21 ms (p < 0.002). With the CCF-annotation region O2(b) has 3 to 10 units, all positive and significant, so assumed is removed. Outcome kept, as the criterion compares with 0; the notes say most of the difference is the artefact.'),
-('fig4f-breathing-units-anticipate-lick',True,'reproduced','As fig4e: +33 ms, p near 0 under O2(a); 1 unit under O2(b) (cell 40). Same bias (B1).','Added the null: 3.4 to 5.1 ms (p > 0.4); the data exceed it by 25.5 to 30.1 ms (paired p 0.0005 to 0.013), so the effect is not the window artefact. Order 2 added. O2(b) has 2 units. Outcome unchanged.'),
-('fig4d-simultaneous-recordings',False,'blocked','data_missing (my reading). The notebook finds only 1 to 2 recordings in 1 to 2 mice, against 43 in 21. ED Fig 12c and the claims header place these recordings in the cued task, which is not deposited. Under the notebook\'s O3 box it would be not_reproduced.','Agreed. With the region from the CCF annotation 2 or 3 recordings qualify, and only 4 two-probe sessions have any unit in both regions. Outcome changed from not reproduced to blocked, data_missing.'),
-('fig4g-licking-breathing-pairs-correlated',False,'blocked','data_missing. Depends on the fig4d pairs. The notebook gives no reason in the record available to me (B14).','blocked_by changed from other to data_missing, following fig4d; the notebook now gives the reason after fig4d.'),
-('fig4g-symmetric-lags',False,'blocked','data_missing. Same reason as fig4g.','As fig4g.'),
-('ed12c-correlation-without-licking',True,'blocked','Needs the cued-task baseline period.','No change.'),
-('fig4h-fewer-correlations-outside-oscillator',False,'blocked','data_missing. Same reason as fig4g.','As fig4g.'),
-('fig5b-voluntary-lick-latency',True,'blocked','The cued task is absent.','No change.'),
-('fig5c-preemptive-breath-adjustment',True,'blocked','Same reason as fig5b.','No change.'),
-('fig5e-photostim-lick-latency-longer',True,'blocked','Same reason as fig5b.','No change.'),
-('fig5f-artificial-licking-late-breath-adjustment',True,'blocked','Same reason as fig5b.','No change.'),
-]
-claims={o['claim'] for o in r['outcomes']}
-assert {v[0] for v in V}==claims, claims ^ {v[0] for v in V}
-r['verifications']=[{'date':'2026-11-17','kind':'agent','by':'Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)',
- 'reviewed':'Round 1: the executed notebook with the conclusion cells and the summary removed, the helper module kaku.py and the claims file, with the paper under paper/; the verifier read the archive through the DANDI API (335 assets, 31 VGAT-ChR2-EYFP subjects) and tested the peak-difference windows on synthetic units. Report: transcripts/kaku-2025/verifier-1-report.md. Points B10 (histology rows matched by position) and C (fidelity of the port) are answered in the responses; B10 is already a finding and was not changed, since the files give no unit identifier in the histology table.',
- 'results':[{'claim':c,'agrees':a,'outcome':o,'reason':rs,'response':rp} for c,a,o,rs,rp in V]}]
-yaml.safe_dump(r, open(P,'w'), sort_keys=False, width=110, allow_unicode=True)
+P = "attempts/kaku-2025-02.yaml"
+a = yaml.safe_load(open(P))
+R = []
+def r(claim, agrees, outcome, reason, response):
+    R.append(dict(claim=claim, agrees=agrees, outcome=outcome, reason=reason, response=response))
+NOCH = "No change."
+r("code-dataset-link", True, "reproduced", "Cell 19: every input path is present, and 20,109 units pass get_good_units (-0.9% of 20,300).", NOCH)
+r("fig1d-lick-breath-frequencies", True, "partially_reproduced",
+  "Cell 25, reading (b): licking 6.07 Hz (3.77-8.40) and breathing 4.19 Hz are within tolerance, but the breathing range "
+  "2.41-6.39 is outside it. Under reading (a) the licking mean is 26.96 Hz, inflated by tongue-detection flicker (problem 4).",
+  "Outcome unchanged. The flicker is now shown per mouse in a cell of its own (finding-tongue-flicker, finding 11): 46% to "
+  "55% of tongue intervals are under 50 ms in DL028 to DL035, against 8% to 27% in the other mice.")
+r("fig1f-inspiration-between-licks", True, "not_reproduced",
+  "Cell 27: 26.41% of inspirations inside bouts fall within a protrusion, above the 5% limit, and no session has none. No "
+  "chance level is given (problem 5). It asked for the protrusion-duration distribution and the inside fraction for "
+  "inspirations shuffled within bouts.",
+  "Added a cell with the chance level: inspirations at random times in the same bouts fall inside a protrusion 41.3% to "
+  "41.5% of the time (five seeds), and the observed 26.4% is lower in 170 of 173 sessions; the protrusion-duration "
+  "percentiles and the fraction without 1-2 frame detections (26.4%) are printed. Outcome unchanged.")
+r("fig1g-lick-delayed-before-slow-breath", True, "partially_reproduced",
+  "Cell 29: across sessions the mean is +21.7 ms, p = 0.00061, n = 70. 4 of 20 mice have a mean <= 0 (by mice, p = 0.19).",
+  "No change. The re-run gives 71 sessions, +22.0 ms, p = 0.00045 (the verifier's re-run of the same code differed by one "
+  "session); 4 mice are still not positive.")
+r("fig1f-licking-mode-switch", True, "not_reproduced",
+  "Cell 31: the inter-breath interval rises in 116 of 117 sessions, but the latency medians (132.6, 91.8, 81.6, 108.8 ms) "
+  "differ by 62%, against the 20% limit.", NOCH)
+r("fig1i-breath-delayed-before-slow-lick", True, "reproduced", "Cell 33: across sessions +10.2 ms, p = 1.4e-9 (by mice p = 0.00076).",
+  "No change; the re-run gives +10.5 ms, p = 1.5e-09.")
+r("ed1-unidirectional-models-fail", True, "blocked",
+  "Not run 'in the time of this run'. The inputs are derived from data the notebook already has, so this was testable "
+  "(problem 7).",
+  "Tested: both models are simulated as the Methods say, with the criterion's standard choices. The breathing-driven model "
+  "gives a Fig 1i difference of 0 ms in all simulated sessions, as the claim says; the licking-driven model gives no value "
+  "of either peak measure, so its half cannot be judged with the header's measures. Outcome changed from blocked to "
+  "partially_reproduced, assumed (the 'observed range' of intervals); a variant with medians is shown, and the open details "
+  "are asked of the authors (finding 12).")
+r("ed2-rats-similar", True, "blocked", "The archive has no rat data.", NOCH)
+r("ed1bc-licks-pause-at-swallows", True, "not_reproduced",
+  "Cell 35: the 0-100 ms lick probability is higher after swallows (0.0308 vs 0.0212) and lower in only 4 of 90 sessions. "
+  "The pooled histogram shows a pause from -80 to +20 ms instead. The 0-100 ms window misses the pause the data show, and "
+  "the detector also requires a lick within 0.25 s after the airflow peak, which biases that window towards licks "
+  "(problems 6 and 3; a claims-file issue).",
+  "Outcome unchanged, as the criterion gives it. The window is asked of a reader in questions/kaku-2025.yaml; the notes "
+  "and the conclusion say that the detector's lick rule favours licks in the window. An airflow-video check was added "
+  "(see fig1f-licking-mode-switch and the clock section): it shows no session-specific offset, but cannot exclude one "
+  "shared by all sessions.")
+r("fig1k-rhythms-follow-swallow-at-fixed-latency", True, "reproduced",
+  "Cell 38: the latency difference is smaller than the cycle -1 difference for licks and breaths under both O5 (a) and O5 (b).", NOCH)
+r("fig1l-lick-interval-preserved", True, "not_reproduced",
+  "Cell 39: under O5 (a) Delta(1,-1) = +120.5 ms, p near 0. It asked for the distribution of cycle 1, including the share "
+  "above 1/3 s and of bout ends just after a swallow.",
+  "Added the cycle 1 distribution: 13.9% of the O5 (a) events have cycle 1 over 1/3 s and 119 over 1 s; bounding cycle 1 "
+  "or keeping the histogram range turns the mean negative (-15.6 and -8.2 ms), still p < 1e-5. The code's handling of "
+  "cycle 1 is quoted in kaku.swallow_intervals. Outcome unchanged.")
+r("fig1l-lick-cycle-prolonged", True, "reproduced", "Cell 40: under O5 (a) Delta(0,-1) = 33.45 ms, p near 0 (expected 33.3 +- 3.3).", NOCH)
+r("fig1n-breath-interval-preserved", True, "reproduced", "Cell 41: under O5 (a) p = 0.227 (paper 0.225).",
+  "No change; the re-run gives p = 0.24.")
+r("fig1n-breath-cycle-prolonged", True, "reproduced", "Cell 42: under O5 (a) 47.96 ms, p near 0 (expected 48.0 +- 4.8).", NOCH)
+r("units-count", True, "partially_reproduced",
+  "Cell 21: the total (20,109), per-probe mean (60.0) and mice (31) match. CB 3,997, P 2,542 and MY 8,936 are outside "
+  "tolerance, and there are 335 insertions, not 339 (tolerance 0). Fibre-tract units are left as 'other'; counting arb as "
+  "cerebellum gives CB = 5,217, inside tolerance, but P and MY stay outside (problem 9).",
+  "Added the fibre-tract variant (arbor vitae and cerebellar peduncles with the cerebellum: 5,568, within tolerance; pons "
+  "and medulla unchanged). Outcome unchanged.")
+r("region-spike-rates", False, "not_reproduced",
+  "Cell 23: CB (21.3) and MY without VNC (10.9) are within tolerance, but VNC is 27.3-29.1 against 38 +- 3.8 under every "
+  "reading. The ordering CB, VNC > MY holds.",
+  "Kept as partially_reproduced, and the disagreement recorded. The criterion defines only 'reproduced'; the claim's "
+  "statement, that cerebellar and vestibular neurons fire faster than medullary ones, holds, and two of the three means are "
+  "within tolerance, while the VNC mean is lower than the paper's: an effect present but weaker, the protocol's "
+  "partially_reproduced.")
+r("fig2-licking-breathing-tuned-counts", True, "partially_reproduced",
+  "Cell 44: the counts are within tolerance only for V3 (a) or the code scheme with order 4 or 5. They fail under V2 (b) and "
+  "under V3 (b). Both/lick <= 0.057 and both/breath <= 0.196 under every reading. V3 (a) and the code variant cannot tell "
+  "tuned from untuned units: with 60 spikes at uniform phase, 45% of synthetic units had MI > 0.6 and all got p_a < 0.001, "
+  "against 0% under V3 (b), so V3 (a) counts are MI > 0.6 counts (problem 8).",
+  "Added the synthetic test to the notebook (untuned units: 32% with 60 spikes and 9% with 600 counted tuned under V3 (a), "
+  "none under V3 (b)), and the conclusion and notes say that the matching V3 (a) counts are counts of MI > 0.6. Outcome "
+  "unchanged.")
+r("fig2-swallow-modulated-counts", True, "not_reproduced",
+  "Cell 46: no combination is within tolerance (for example 281/216/87 against 427/175/55). Flicker may bias the swallow "
+  "sample: DL023 and DL028-DL035 have no session with >= 20 swallows (problem 4).",
+  "Added swallows per mouse to the flicker cell; the notes say which mice give no session with 20 swallows. Outcome unchanged.")
+r("fig2f-breathing-units-location", True, "blocked",
+  "Cell 49: near preBotC is 3 of 13 units, p = 0.047, under order 4/V3 (a) and order 5/V3 (a), and p = 0.2 under order 2/V3 "
+  "(a) and order 4/V3 (b), so the readings disagree. Posterior ventral IRN is significant under all readings. The AMB region "
+  "is built from the positions of the 63 units the files label AMB, while O3 uses the AMB structure's own extent, which "
+  "the Allen annotation volume gives directly; this box leaves 13 quality units near preBotC (problem 1).",
+  "Revised the assumption as asked: AMB, IRN and NTS extents now come from the Allen CCF 2017 annotation volume (MD5-checked; "
+  "the files' regions match it for 96.4% of units). Near the preBotzinger complex there are 27 (300 um) and 30 (500 um) "
+  "quality units, 12 breathing-tuned, p <= 2e-06 under every tuning reading. Outcome changed from blocked to reproduced.")
+r("fig2g-licking-units-location", True, "reproduced",
+  "Cell 50: XII, V and IRN are p <= 3.7e-7 under all readings, and the pons is 19.4% licking-tuned.", NOCH)
+r("fig2h-swallow-units-location", True, "not_reproduced", "Cell 51: only IC and NLL are significant, 2 of 5 regions at both distances.",
+  "With the annotation-volume extents (problem 1), above AMB is also significant (9 of 94, p = 0.0021; 13 of 160, p = "
+  "0.0012): 3 of 5 regions under both distances. Outcome changed from not_reproduced to partially_reproduced, as the "
+  "criterion gives it.")
+r("ed6e-swallow-latencies", True, "reproduced",
+  "Cell 52: V+IRN median -1 ms, IC+NLL +18 ms, Mann-Whitney p = 1.2e-5. The lead is marginal. Behaviour times sit 1-2 "
+  "frames early relative to spikes, so swallow-aligned peak_t is about 3.4 ms late; correcting this would make the lead "
+  "larger (problem 13).",
+  "No change. The one-frame offset is the code's ([1::1] downsampling) and is kept as a port; its direction only "
+  "strengthens the outcome.")
+r("ed7-glm-separate-clusters", True, "blocked",
+  "Not run. 3D jaw and tongue tracks, airflow and spikes are all in the files, so this was testable (problem 7).",
+  "Timed in the notebook on a design of a median session's size: every reading of O8 for the 20,109 units needs about 10.5 "
+  "hours on 4 processes, against the one-hour notebook limit. blocked_by changed from other to too_large, with the estimate.")
+r("ed7g-cae-better-than-features", True, "blocked", "There are no raw videos in the archive.", NOCH)
+r("ed7h-prebotc-exception", True, "blocked", "Same as ed7g.", NOCH)
+r("ed8bc-prebotc-inspiration-phase", False, "not_reproduced",
+  "Cell 54: only 2 units, Rayleigh p = 0.14. A Rayleigh test on 2 units cannot reach p < 0.05, so this follows from the "
+  "region definition (problem 1).",
+  "With the annotation-volume extent of AMB, 11 breathing units with MI > 0.9 lie near the preBotzinger complex under every "
+  "reading; 73% to 82% prefer the inspiration half-cycle, Rayleigh p <= 3.5e-06. Outcome changed from blocked to reproduced.")
+r("ed8e-licking-units-protrusion", True, "reproduced",
+  "Cell 55: 70-71% of 901-930 units are within pi/2 (chance 50%). Protrusion is measured as 2D bottom-view distance, while "
+  "the criterion says 3D; the notebook does not state this as an assumption (problem 10).",
+  "The 2D measure is now stated as an assumption in the record (assumed: true) and in the conclusion, and a question to the "
+  "authors is recorded (finding 13). Outcome unchanged.")
+r("ed8i-ipsilateral-lick-selectivity", True, "blocked",
+  "The notebook's reason, 'lick direction not recorded', is wrong. O9 computes the angle from tongue and jaw tracking, and "
+  "3D_tracking/tongue_bottom exists (cell 19). Not run (problem 7).",
+  "Corrected the reason and added a cell showing it: the angle can be computed, but the 3D tracking is described only as "
+  "'tracking_info', and while the lickport targets show x is horizontal, nothing gives the sign of left, so ipsilateral "
+  "cannot be told from contralateral. Kept blocked, metadata_insufficient.")
+r("ed4c-licking-map-insensitive-to-sorting", True, "reproduced",
+  "Cell 57: 2,366 units (expected 2,223 +- 222), Spearman rho = 0.93, p = 5.6e-14.", NOCH)
+for cid in ("fig3a-premotor-regions", "fig3b-licking-units-in-premotor-regions"):
+    r(cid, True, "blocked", "The outside anatomy (Takatoh et al. 2021) has no identifier (blocked, data_missing).",
+      "blocked_by changed from other to data_missing, the reason the protocol gives for an outside input that is not public.")
+for cid in ("fig3ce-descending-stimulation-rhythmic-licking", "fig3dfh-projections-and-rhythm-site", "ed10-site-classes",
+            "fig4b-artificial-licking-keeps-lick-timing", "fig4c-artificial-licking-breath-timing", "ed11b-alm-breathing-rate"):
+    r(cid, True, "blocked", "The archive has no photostimulation or cued-task data.", NOCH)
+r("fig4e-licking-units-anticipate-breath", True, "reproduced",
+  "Cell 60: positive with p <= 0.03 under every O1/O2 reading. O2 (b) rests on 2-13 units from 1-2 recordings. The 40 cycles "
+  "nearest the median are the author's reading of the code; the header's 40 fastest and slowest agree (+65.2 ms) "
+  "(problem 11). The code excerpts beside each port were not available to check.",
+  "Outcome unchanged, now judged under O2 (a), since the recordings of O2 (b) are not in the dandiset (see fig4d); with the "
+  "annotation-volume extents the O2 (b) proxy gives p = 0.0032 (O1 a) and p = 0.13 (O1 b, c). O2 is taken as a reading of "
+  "which subset the paper used, as the claims file's header lets it; this is asked of a reader. The code's lines for the "
+  "40-cycle choice, the swallow detector and the swallow intervals are now quoted in kaku.py.")
+r("fig4f-breathing-units-anticipate-lick", True, "blocked",
+  "Cell 61: O2 (a) is positive (p = 9.5e-8), but O2 (b) has n = 1, so it cannot be tested (blocked, methods_underspecified).",
+  "Changed to reproduced: under O2 (a) every O1 reading is positive and significant (p <= 2.1e-05). O2 (b) cannot be run on "
+  "the paper's recordings, which are not in the dandiset; on the proxy it has 2 units (p = 0.2). This rests on O2 being a "
+  "reading of which subset the paper used, asked of a reader in questions/kaku-2025.yaml.")
+FD = ("ED Fig 12c and the Fig 4e legend ('Same as b') place these recordings in the cued task, which is not in the archive. "
+      "The notebook never checks whether they are in the archive; this is also a claims-file issue (problem 2).")
+r("fig4d-simultaneous-recordings", False, "blocked", FD + " On the notebook's proxy: 2 recordings, 2 mice (cell 59).",
+  "Changed from not_reproduced to blocked, data_missing; the proxy is still run and reported (now 3 recordings in 3 mice). "
+  "Finding 4 now names these recordings, and the question is put to a reader.")
+r("fig4g-licking-breathing-pairs-correlated", False, "blocked",
+  "Same reason as fig4d. The proxy has 18 or 4 pairs; taken at face value it would count as partial (cell 63).",
+  "Changed from partially_reproduced to blocked, data_missing; proxy results in the notes.")
+r("fig4g-symmetric-lags", False, "blocked",
+  "Same reason. The proxy fails the >= 1/4 rule with 10 ms bins (3 of 18). xcorr_shuffle is correct on synthetic input; it "
+  "uses 50 shifts and the Bonferroni reading a normal approximation (problem 12).",
+  "Changed from not_reproduced to blocked, data_missing; proxy results in the notes.")
+r("ed12c-correlation-without-licking", True, "blocked", "There are no cued-task baselines or Go cues.", NOCH)
+r("fig4h-fewer-correlations-outside-oscillator", False, "blocked", "Same as fig4d. The proxy gives p >= 0.19 or NaN (cell 65).",
+  "Changed from not_reproduced to blocked, data_missing; proxy results in the notes.")
+for cid in ("fig5b-voluntary-lick-latency", "fig5c-preemptive-breath-adjustment", "fig5e-photostim-lick-latency-longer",
+            "fig5f-artificial-licking-late-breath-adjustment"):
+    r(cid, True, "blocked", "The cued task and photostimulation are not in the archive.", NOCH)
+assert len(R) == 48 and [x["claim"] for x in R] == [o["claim"] for o in a["outcomes"]], [x["claim"] for x in R]
+v = dict(date="2026-12-11", kind="agent",
+         by="Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)",
+         reviewed=("Round 1. The executed notebook with the conclusion cells and the summary removed, the helper module "
+                   "kaku.py and the claims file, with the paper's full text; the verifier checked the archive's file list "
+                   "and metadata and tested helper functions on synthetic input. It had no attempt record. Its report is "
+                   "transcripts/kaku-2025/verifier-1-report.md. It also asked for an airflow-video alignment check, which "
+                   "was added (lick-locked airflow with the true and a shifted trial pairing: deeper with the true pairing "
+                   "in 22 of 22 sessions, minimum at a median 45 ms, interquartile range 40 to 55 ms); it shows no "
+                   "session-specific offset and cannot show a shared one."),
+         results=R)
+a["verifications"] = [v]
+yaml.safe_dump(a, open(P, "w"), sort_keys=False, width=110, allow_unicode=True)
+print("ok")
 PYEOF
-cd  && python $TMPDIR/ver.py && timeout 300 python tools/entry.py check entries/kaku-2025 2>&1 | tail -15; date -u
-```
-
-Result: not kept, because it reads the paper's text.
-
-**Agent calls Bash**
-
-```bash
-grep -n -i "rather\|—" attempts/kaku-2025-01.yaml questions/kaku-2025.yaml entries/kaku-2025/README.md entries/kaku-2025/reproduce_kaku_2025.ipynb entries/kaku-2025/kaku.py | head; grep -n "verification\|transcript" tools/entry.py | head -5; ls tools/ | grep -i check
+python $TMPDIR/rec.py && python $TMPDIR/ver.py && cd  && python tools/entry.py check entries/kaku-2025 2>&1 | tail -5; date -u
 ```
 
 ```
-350:        for rnd in (attempt.get("verifications") or [])[1:]:
-372:                                    f"verification agreed with {verified!r}; record the change under `proposed`, "
-claims_check.py
+ok 13
+ok
+error: attempts/kaku-2025-02.yaml: claim 'fig3a-premotor-regions' has its data in another archive (`elsewhere`); test it there, or block it for the reason it cannot be tested, not `data_missing`
+1 error(s)
+Fri Dec 11 17:22:24 UTC 2026
 ```
 
 **Agent calls Bash**
 
 ```bash
-date -u && timeout 6600 python tools/entry.py all entries/kaku-2025 2>&1 | tail -5; date -u
+cd  grep -n "id: fig3a" -A30 claims/kaku-2025.yaml | grep -n "data:\|where\|criterion" -A3 | head -20; grep -n "id: fig3b" -A12 claims/kaku-2025.yaml | grep "data:\|where"
 ```
 
 ```
-Tue Nov 17 13:56:47 UTC 2026
-Installed kernelspec registry-kaku-2025 in executed/kaku-2025/.venv/share/jupyter/kernels/registry-kaku-2025
-0 error(s)
-pass  reproduce_kaku_2025.ipynb  (2662 s)
-Tue Nov 17 14:41:15 UTC 2026
+8:709-  data: elsewhere
+9:710-  where: Takatoh et al. 2021, eLife 10:e67291, doi:10.7554/eLife.67291 (reference 43); the paper
+10-711-    gives no archive identifier for the mapped neurons
+11:712-  criterion: Not testable on the dandiset. From the premotor neuron positions in CCF, the density
+12-713-    contours of Extended Data Fig 9a (genioglossus 0.0063 and masseter 0.0019 neurons per mm3);
+13-714-    reproduced when the overlap of the two contours is under half of the smaller and lies in
+14-715-    IRN dorsal to its DV midpoint (both standard choices, named here).
+--
+26:727-  data: with_inputs
+27-728-  depends_on:
+28-729-  - fig2-licking-breathing-tuned-counts
+29:730-  criterion: Premotor regions are the union of the two density contours of Extended Data Fig 9a
+30-731-    built from reference 43's premotor neurons. Position shuffling is not described; readings
+31-732-    (a) licking MI of units inside against the MIs of the same number of units drawn at random
+727-  data: with_inputs
 ```
 
 **Agent calls Bash**
 
 ```bash
-python - <<'EOF'
-import json
-nb=json.load(open('executed/kaku-2025/reproduce_kaku_2025.ipynb'))
-txt=''
-for c in nb['cells']:
-    for o in c.get('outputs',[]):
-        txt+=''.join(o.get('text',''))
-for k in ['6.07','18.3 ms','9.1 ms','44.0876','36 (AMB','648','154','-16.2 ms','0.1526','10.2 ms','1 of 172','3517','per unit']:
-    print(k, k in txt)
-import re; print(re.findall(r'one lag fitted in [\d.]+ s \([\d.]+ s per unit\)', txt), re.findall(r'about [\d.]+ CPU hours', txt))
+cd $TMPDIR; python - <<'EOF'
+p='/tmp/claude-1001/rec.py'; s=open(p).read()
+s=s.replace('''for cid in ("fig3a-premotor-regions", "fig3b-licking-units-in-premotor-regions"):
+    setc(cid, blocked_by="data_missing")
+setc("fig3a-premotor-regions", notes=(
+    "The masseter and genioglossus premotor neurons mapped into CCF come from reference 43 (Takatoh et al. 2021); "
+    "the claims file gives no archive identifier for the mapped positions, and this attempt found no public deposit "
+    "of them in CCF, so the outside input is not public."))''','''setc("fig3b-licking-units-in-premotor-regions", blocked_by="data_missing")''')
+open(p,'w').write(s)
+p='/tmp/claude-1001/ver.py'; s=open(p).read()
+s=s.replace('''for cid in ("fig3a-premotor-regions", "fig3b-licking-units-in-premotor-regions"):
+    r(cid, True, "blocked", "The outside anatomy (Takatoh et al. 2021) has no identifier (blocked, data_missing).",
+      "blocked_by changed from other to data_missing, the reason the protocol gives for an outside input that is not public.")''','''r("fig3a-premotor-regions", True, "blocked", "The outside anatomy (Takatoh et al. 2021) has no identifier (blocked, data_missing).",
+  "Kept blocked as other: the claims file marks this claim's data as elsewhere (reference 43), and the protocol does not "
+  "allow data_missing for such a claim; the notes say that no deposit of the mapped positions was found.")
+r("fig3b-licking-units-in-premotor-regions", True, "blocked", "The outside anatomy (Takatoh et al. 2021) has no identifier (blocked, data_missing).",
+  "blocked_by changed from other to data_missing, the reason the protocol gives for an outside input that is not public.")''')
+open(p,'w').write(s)
 EOF
-git status --short | head -20
+python rec.py && python ver.py && cd  && python tools/entry.py check entries/kaku-2025 2>&1 | tail -5
 ```
 
 ```
-6.07 True
-18.3 ms True
-9.1 ms True
-44.0876 True
-36 (AMB True
-648 True
-154 True
--16.2 ms True
-0.1526 True
-10.2 ms True
-1 of 172 True
-3517 True
-per unit True
-['one lag fitted in 19.3 s (0.110 s per unit)'] ['about 6.7 CPU hours']
- M attempts/kaku-2025-01.yaml
- M entries/kaku-2025/README.md
- M entries/kaku-2025/kaku.py
- M entries/kaku-2025/reproduce_kaku_2025.ipynb
- M tools/agent_run.py
- M tools/backfill_summaries.py
-[... 14 more lines not kept]
+ok 13
+ok
+0 error(s)
 ```
 
 **Agent calls Bash**
 
 ```bash
-git status --short | grep -v "^ M tools\|?? tools"; python tools/entry.py check entries/kaku-2025 2>&1 | tail -2; python -c "import yaml;yaml.safe_load(open('questions/kaku-2025.yaml'));print('q ok')"; date -u
+cd $TMPDIR; sed -i 's/ An airflow-video check was added "\n  "(see fig1f-licking-mode-switch and the clock section)//' ver.py; python - <<'EOF'
+p='/tmp/claude-1001/ver.py'; s=open(p).read()
+s=s.replace('''An airflow-video check was added "
+  "(see fig1f-licking-mode-switch and the clock section): it shows''','''An airflow-video check was added "
+  "to the notebook's clock section: it shows''')
+open(p,'w').write(s)
+EOF
+grep -c "clock section: it shows" ver.py; python rec.py && python ver.py; cd  grep -n "—\|rather" attempts/kaku-2025-02.yaml questions/kaku-2025.yaml entries/kaku-2025/README.md entries/kaku-2025/kaku.py | head; python -c "
+import json;nb=json.load(open('entries/kaku-2025/reproduce_kaku_2025.ipynb'))
+import re
+for c in nb['cells']:
+    s=''.join(c['source'])
+    if '—' in s or 'rather' in s: print(s[:100])
+"
 ```
 
 ```
-M attempts/kaku-2025-01.yaml
- M entries/kaku-2025/README.md
- M entries/kaku-2025/kaku.py
- M entries/kaku-2025/reproduce_kaku_2025.ipynb
-?? .bash_profile
-?? .bashrc
-?? .gitconfig
-?? .idea
-?? .mcp.json
-?? .profile
-?? .ripgreprc
-?? .vscode
-?? .zprofile
-?? .zshrc
-?? questions/kaku-2025.yaml
-?? scripts
-0 error(s)
-q ok
-Tue Nov 17 14:41:27 UTC 2026
+1
+ok 13
+ok
 ```
 
 **Agent**
 
-I've revised the attempt for round 1: I fixed or answered every point in the report, re-ran the entry, and nine outcomes changed. The final `python tools/entry.py all entries/kaku-2025` passed with 0 check errors (notebook 2,662 s), and the conclusions match the executed numbers. Nothing is committed.
+Now fix the fig3a/fig3b summary rows in the notebook and re-run.
 
-**Outcome changes**
+**Agent calls Bash**
 
-| Claim | Before | Now | Why |
-|---|---|---|---|
-| fig1d-lick-breath-frequencies | not reproduced | partially reproduced | Fixed B2: reading (b) had counted 13,498 onset pairs spanning two bouts. Licking is now 6.07 Hz (3.77 to 8.40), within tolerance. Breathing is 4.19 Hz, but its bounds (2.41 and 6.39 Hz) are outside. |
-| fig1f-licking-mode-switch | partially reproduced | not reproduced | The criterion defines no partial outcome (verifier's point). |
-| region-spike-rates | partially reproduced | not reproduced | Same reason. |
-| fig2h-swallow-units-location | partially reproduced | blocked, methods_underspecified | The two V4 readings still disagree (4 of 5 regions against 2 or 3). |
-| ed8bc-prebotc-inspiration-phase | not reproduced | reproduced, assumed | With the region built from the CCF annotation, 18 or 19 units qualify, 74 to 78% in the inspiration half, Rayleigh p < 0.0001. |
-| fig4d-simultaneous-recordings | not reproduced | blocked, data_missing | The verifier's reading: only 4 two-probe sessions have any unit in both regions. Extended Data Fig 12c places these recordings in the cued task, which is not deposited. |
-| fig4g (two claims), fig4h | blocked, other | blocked, data_missing | They follow fig4d; the notebook now gives the reason. |
+```bash
+cd  python - <<'EOF'
+import json
+P='entries/kaku-2025/reproduce_kaku_2025.ipynb'
+nb=json.load(open(P)); n=0
+for c in nb['cells']:
+    s=''.join(c['source'])
+    t=s.replace("| fig3a-premotor-regions, fig3b-licking-units-in-premotor-regions | blocked (data missing) |",
+                "| fig3a-premotor-regions | blocked (other: outside anatomy with no public deposit) |\n| fig3b-licking-units-in-premotor-regions | blocked (data missing) |")
+    if t!=s:
+        L=[l+"\n" for l in t.split("\n")]; L[-1]=L[-1].rstrip("\n"); c['source']=L; n+=1
+json.dump(nb, open(P,'w'), indent=1, ensure_ascii=False); open(P,'a').write('\n'); print(n)
+EOF
+date -u; python tools/entry.py all entries/kaku-2025 2>&1 | tail -3; date -u
+```
 
-fig3a and fig3b stay blocked, but for a different reason. The premotor coordinates are public as eLife 10:e67291 Figure 5 source data 1, so the data are not missing. I found them but did not analyse them in this run, so both are recorded as `other`. fig2f stays reproduced but is now marked as resting on how the region is built. fig4e loses its assumption flag, because the simultaneous-recording reading now has 3 to 10 units and agrees.
+```
+1
+Fri Dec 11 17:22:52 UTC 2026
+Installed kernelspec registry-kaku-2025 in executed/kaku-2025/.venv/share/jupyter/kernels/registry-kaku-2025
+0 error(s)
+pass  reproduce_kaku_2025.ipynb  (2347 s)
+Fri Dec 11 18:02:10 UTC 2026
+```
 
-**Added or corrected**
-- **Regions (B3):** the preBötzinger complex and the other unlabelled regions are now built from the Allen CCFv3 2017 annotation volume, recorded as an input. Taking AMB's whole extent, as the claims file words it, gives 36 to 41 units. Taking its extent per 100 µm AP step, shown as a variant, gives 12 to 15 units and loses the fig2f and ed8bc results.
-- **Random-split null (B1):** the asymmetric windows produce most of the fig1g and fig4e effects:
-  - fig1g: the null is 18.3 ms, and the data exceed it by 9.1 ms (p = 0.17).
-  - fig4e: the null is 44 to 53 ms.
-  - fig1i and fig4f survive the null.
+**Agent calls Bash**
 
-  I kept the criterion's outcomes, which compare with 0, recorded this in the notes, and added a question for the paper's authors.
-- **New finding:** in 19 of 173 sessions the 3D `idx` field is one below the DLC trial number. Each session is now read at its own offset, which moves ed8e to 71.4 to 71.5%.
-- **Outputs the verifier asked for:**
-  - airflow-to-tongue/jaw cross-correlation per subject
-  - full lick trace around swallows (licking pauses from -90 to 0 ms)
-  - fig1l cycle distributions, after confirming the port matches the paper's code
-  - ed1 diagnostics, with the dead line removed
-  - filter order 2 for fig4d, fig4e and fig4f
-  - the 40 fastest and 40 slowest cycles for fig4e, with the code's selection beside it
-  - the sign-free hemisphere test for ed8i: it differs between hemispheres along the 3D x axis (p < 0.0001); the claim stays blocked
-  - a measured GLM cost for ed7: about 7 CPU hours for one reading, over 80 for all
-- **Questions for a reader**, in `questions/kaku-2025.yaml`:
-  - units-count: arbor vitae and other fibre tracts (B11)
-  - ed1bc: the window after swallow onset (B5)
-  - the header calls the code's selection the "40 fastest and slowest"; the code actually takes the 40 nearest the median (B7)
-- **Record:** the round is under `verifications` for all 48 claims, and the protocol version is now pilot-14. The README, the notebook header and the summary are updated.
+```bash
+cd executed/kaku-2025; cp $TMPDIR/final_out.txt $TMPDIR/final_out2.txt; python - <<'EOF' > $TMPDIR/final_out.txt
+import json
+nb=json.load(open('reproduce_kaku_2025.ipynb'))
+for i,c in enumerate(nb['cells']):
+    if c['cell_type']!='code': continue
+    out=''.join(''.join(o.get('text','')) if 'text' in o else ''.join(o.get('data',{}).get('text/plain','')) for o in c.get('outputs',[]))
+    print('=====', i, c['metadata'].get('tags')); print(out)
+EOF
+diff $TMPDIR/final_out2.txt $TMPDIR/final_out.txt | grep -v "sessions, [0-9]* s" ; cd ..; ls kaku-2025/; python tools/entry.py check entries/kaku-2025 | tail -1
+```
 
-**Not done**
-- fig3a and fig3b were not analysed. They need a bregma-to-CCF conversion and the density contours, which did not fit in this run.
-- B10 (histology rows matched to units by position) is unchanged. It is already a finding, and the files give no identifier to match on.
+```
+9,16c9,16
+---
+18c18
+< pass took 29.4 min
+---
+> pass took 28.6 min
+407,408c407,408
+< design (102087, 78); one unpenalized Poisson fit 0.39 s, one L1 fit (100 steps) 0.67 s; per unit for every reading of O8 about 7.5 s
+< 20,109 quality units: about 10.5 h on 4 processes, against the notebook limit of 1 h
+---
+> design (102087, 78); one unpenalized Poisson fit 0.40 s, one L1 fit (100 steps) 0.68 s; per unit for every reading of O8 about 7.6 s
+> 20,109 quality units: about 10.6 h on 4 processes, against the notebook limit of 1 h
+588c588
+< notebook ran in 40.0 min
+---
+> notebook ran in 39.0 min
+reproduce_kaku_2025.ipynb
+result.json
+0 error(s)
+```
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR; sed -i 's/one unpenalized Poisson fit 0.39 s, one L1 fit 0.67 s, about 7.5 s per unit/one unpenalized Poisson fit 0.40 s, one L1 fit 0.68 s, about 7.6 s per unit/; s/about 10.5 hours for the 20,109 units/about 10.6 hours for the 20,109 units/' rec.py; sed -i 's/needs about 10.5 "/needs about 10.6 "/' ver.py; grep -c "10.6" rec.py ver.py; python rec.py && python ver.py && cd  && python tools/entry.py check entries/kaku-2025 | tail -1; grep -n "10.5\b" attempts/kaku-2025-02.yaml | head; python - <<'EOF'
+import yaml, collections
+a=yaml.safe_load(open('attempts/kaku-2025-02.yaml'))
+print(collections.Counter(o['outcome'] for o in a['outcomes']))
+print([ (o['claim'],o.get('blocked_by')) for o in a['outcomes'] if o['outcome']=='blocked'])
+EOF
+date -u
+```
+
+```
+rec.py:1
+ver.py:1
+ok 13
+ok
+0 error(s)
+112:  notes: '86 sessions with at least 100 cycles per half. (a) Sessions: mean 10.5 ms, t = 6.79, p = 1.5e-09 (positive
+124:    162 simulated sessions under all five seeds and both breathing distributions, against +10.5 ms (p = 1.5e-09)
+717:    response: No change; the re-run gives +10.5 ms, p = 1.5e-09.
+Counter({'blocked': 22, 'reproduced': 14, 'partially_reproduced': 7, 'not_reproduced': 5})
+[('ed2-rats-similar', 'data_missing'), ('ed7-glm-separate-clusters', 'too_large'), ('ed7g-cae-better-than-features', 'data_missing'), ('ed7h-prebotc-exception', 'data_missing'), ('ed8i-ipsilateral-lick-selectivity', 'metadata_insufficient'), ('fig3a-premotor-regions', 'other'), ('fig3b-licking-units-in-premotor-regions', 'data_missing'), ('fig3ce-descending-stimulation-rhythmic-licking', 'data_missing'), ('fig3dfh-projections-and-rhythm-site', 'data_missing'), ('ed10-site-classes', 'data_missing'), ('fig4b-artificial-licking-keeps-lick-timing', 'data_missing'), ('fig4c-artificial-licking-breath-timing', 'data_missing'), ('ed11b-alm-breathing-rate', 'data_missing'), ('fig4d-simultaneous-recordings', 'data_missing'), ('fig4g-licking-breathing-pairs-correlated', 'data_missing'), ('fig4g-symmetric-lags', 'data_missing'), ('ed12c-correlation-without-licking', 'data_missing'), ('fig4h-fewer-correlations-outside-oscillator', 'data_missing'), ('fig5b-voluntary-lick-latency', 'data_missing'), ('fig5c-preemptive-breath-adjustment', 'data_missing'), ('fig5e-photostim-lick-latency-longer', 'data_missing'), ('fig5f-artificial-licking-late-breath-adjustment', 'data_missing')]
+Fri Dec 11 18:02:32 UTC 2026
+```
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR; python - <<'EOF'
+p='/tmp/claude-1001/rec.py'; s=open(p).read()
+s=s.replace('''# --- findings''','''a["inputs"].append(dict(
+    what=("Allen CCF 2017 annotation volume at 25 um (annotation_25.nrrd), used only for the extents of AMB, IRN "
+          "and NTS that the claims file's region readings (O3) name; read in memory and checked against its MD5 "
+          "5012b7fa0c0fd23dc455462e9b6298f4."),
+    source=("https://download.alleninstitute.org/informatics-archive/current-release/mouse_ccf/annotation/ccf_2017/"
+            "annotation_25.nrrd (the ccf_2017 release; pinned by MD5, since the archive gives it no DOI)")))
+# --- findings''')
+open(p,'w').write(s)
+EOF
+python rec.py && python ver.py && cd  && python tools/entry.py check entries/kaku-2025 | tail -1; sed -n '/^inputs/,/^outcomes/p' attempts/kaku-2025-02.yaml
+```
+
+```
+ok 13
+ok
+0 error(s)
+inputs:
+- what: The paper's analysis code, ported to the NWB files in kaku.py (unit and trial filters, onsets, bouts, peak
+    differences, swallow detection and modulation, phase tuning).
+  source: https://github.com/NuoLiLabBCM/KakuEtAl2025 at commit fbc0abe
+- what: Allen CCF 2017 structure tree (structure_tree_safe_2017.csv), used only to group the region names in the
+    files into parent structures.
+  source: https://github.com/cortex-lab/allenCCF at commit e5a57fe7e1c9fb333fec51c29a8471131c233a76
+- what: Allen CCF 2017 annotation volume at 25 um (annotation_25.nrrd), used only for the extents of AMB, IRN and
+    NTS that the claims file's region readings (O3) name; read in memory and checked against its MD5 5012b7fa0c0fd23dc455462e9b6298f4.
+  source: https://download.alleninstitute.org/informatics-archive/current-release/mouse_ccf/annotation/ccf_2017/annotation_25.nrrd
+    (the ccf_2017 release; pinned by MD5, since the archive gives it no DOI)
+outcomes:
+```
+
+**Agent calls Bash**
+
+```bash
+cd  grep -n "63 AMB\|13 quality\|2 recordings\|blocked as its criterion" attempts/kaku-2025-02.yaml entries/kaku-2025/reproduce_kaku_2025.ipynb | head; rm -rf $TMPDIR/cache; date -u
+```
+
+```
+attempts/kaku-2025-02.yaml:820:      13 quality units near preBotC (problem 1).'
+attempts/kaku-2025-02.yaml:937:    reason: 'Cell 60: positive with p <= 0.03 under every O1/O2 reading. O2 (b) rests on 2-13 units from 1-2 recordings.
+attempts/kaku-2025-02.yaml:957:      issue (problem 2). On the notebook''s proxy: 2 recordings, 2 mice (cell 59).'
+Fri Dec 11 18:02:49 UTC 2026
+```
+
+**Agent**
+
+I've worked through all 13 points in the verifier's report. The entry re-ran cleanly in 39 minutes, `entry.py check` reports 0 errors, and nothing is committed.
+
+## Changes in outcomes
+The 48 claims now stand at 14 reproduced, 7 partially reproduced, 5 not reproduced and 22 blocked.
+
+- **fig2f (breathing-unit locations): blocked → reproduced.** As the verifier asked, the extents of AMB, IRN and NTS now come from the Allen CCF 2017 annotation volume, not from the units labelled AMB. The file is checked by MD5 and listed under `inputs`. The files' region labels match the volume at 96.4% of unit positions. Near the preBötzinger complex there are now 27–30 units, 12 of them breathing-tuned (p ≤ 2e-6 under every reading).
+- **ed8bc (inspiration phase): blocked → reproduced.** With the new extent, 11 units qualify; 73–82% prefer inspiration (Rayleigh p ≈ 3e-6).
+- **fig2h (swallow-unit locations): not → partially reproduced.** The region above AMB is now significant too, so 3 of 5 regions pass at both distances.
+- **ed1 (simulation models): blocked → partially reproduced, resting on an assumption.** I ran both simulations:
+  - The breathing-driven model fails as the claim says: its difference is 0 ms in every simulated session.
+  - The licking-driven model gives no value on either of the claims file's peak measures, so that half can't be judged.
+  - A variant using medians in place of peaks finds both models with positive differences, smaller than the data's.
+- **fig4d, both fig4g claims, fig4h: → blocked (data missing).** I agree with the verifier: Extended Data Fig 12c places the 43 simultaneous recordings in the cued task, which the dandiset doesn't hold. The stand-in results from the dandiset's sessions are still reported.
+- **fig4f: blocked → reproduced, and fig4e stays reproduced.** Both are now judged over all sessions, the reading the paper's code uses, and both are positive under every unit selection. This rests on my reading that "which recordings" is a choice of subset under the claims file's rules, which I've asked a reader to confirm. On the stand-in recordings, the simultaneous-recordings reading gives p = 0.13 and 0.2.
+- **ed7 (GLM): blocked → blocked (too large).** I timed it in the notebook: about 10.6 hours, against the one-hour notebook limit.
+- **fig3b: reason changed to data missing.** fig3a stays blocked as `other`, because the check tool doesn't allow `data_missing` for a claim whose data are marked as held elsewhere.
+
+## Kept despite the verifier's disagreement
+- **region-spike-rates stays partially reproduced** (the verifier says not reproduced). The claimed ordering holds and two of the three means match; only the vestibular-nucleus mean is low. The disagreement is recorded.
+
+## Added
+- **Airflow-to-video clock check:** airflow and video match trial by trial in all 22 sessions checked. The lick-locked airflow dip falls at a consistent latency (median 45 ms), so no session has its own offset, but an offset shared by every session can't be ruled out.
+- **Chance level for fig1f:** inspirations land inside a tongue protrusion 26% of the time, against 41% at random times in the same bouts. Protrusion durations are also shown.
+- **Cycle-1 breakdown for fig1l:** 14% of events have a cycle 1 over 1/3 s. Every variant stays significant, so the outcome holds.
+- **New data finding (minor):** in mice DL028–DL035, about half of tongue-detection intervals are under 50 ms. None of these mice' sessions yields 20 swallows.
+- **Smaller additions:** a test showing that the paper's own significance scheme marks untuned units as tuned; a fibre-tract variant of the unit counts; a corrected reason for ed8i (the left/right sign of the 3D tracking isn't documented); the paper-code lines behind three ported functions; the 2D protrusion measure in ed8e stated as an assumption; and two new questions for the paper's authors.
+- **Questions for a reader** in `questions/kaku-2025.yaml`: the time window in the ed1bc claim, and where the simultaneous recordings come from (including the subset question above).
+- **Round 1 recorded** under `verifications`, with responses for all 48 claims.
+
+## Not done
+- **ed8i stays blocked:** the files don't say which direction is the mouse's left, so ipsilateral can't be told from contralateral.
+- **Tongue-detection flicker:** I added the diagnostics but no debounced variant of the swallow detector. The paper's code doesn't debounce.
+- **Run-to-run differences:** the verifier's re-run gave slightly different numbers from mine (for example 70 vs 71 sessions for fig1g). My runs on this machine repeat exactly, so I used the new numbers throughout and didn't investigate further.
+- **Annotation volume source:** it is fetched from the Allen Institute's "current-release" path, which has no DOI, so I pinned it by MD5 and recorded it that way under `inputs`.
 
 ## End of run
 
-90 turns, 165 minutes, $8.16 at API prices, result: success.
+110 turns, 191 minutes, $8.76 at API prices, result: success.

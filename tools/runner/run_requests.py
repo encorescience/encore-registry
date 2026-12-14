@@ -4,7 +4,8 @@
     python tools/runner/run_requests.py sweep                 # check every open request that has no state yet,
                                                               # and close those whose dataset was tested since
     python tools/runner/run_requests.py board                 # rewrite the queue-board issue
-    python tools/runner/run_requests.py next                  # take the next request: "FOLDER [VERSION]"
+    python tools/runner/run_requests.py next                  # take the next request: "FOLDER [VERSION]", or
+                                                              # "PAPER [VERSION]" when it names a paper
     python tools/runner/run_requests.py finish FOLDER STATUS  # report a chain's last line on its request
     python tools/runner/run_requests.py order                 # the queued requests, in order, as JSON
 
@@ -95,7 +96,45 @@ def request(body: str) -> tuple[str, str, list[str]]:
         problems.append("Choose a version.")
     if folder and not re.fullmatch(r"[A-Za-z0-9._-]+", folder):
         problems.append("The dataset's folder name has characters the runner does not take.")
+    problems += paper(body)[1]
     return folder, version, problems
+
+
+def paper(body: str) -> tuple[str, list[str]]:
+    """The key of the paper a request names (its DOI or its key in the registry), "" when it names none, and what
+    is wrong with it. The paper must be one main lists for the request's dataset: a dataset several papers use,
+    as one reused by later papers, is otherwise attempted for its own paper."""
+    import paper_records
+    answers = form(body)
+    given = (answers.get("Paper", "").splitlines() or [""])[0].strip()
+    if not given:
+        return "", []
+    text = re.sub(r"^(https?://(dx\.)?doi\.org/|doi:)", "", given, flags=re.I).strip()
+    key = text if text in paper_records.listed() else paper_records.key_of_doi(text)
+    if not key or not re.fullmatch(r"[a-z0-9][a-z0-9-]*", key):
+        return "", [f"`{given[:80]}` is not a paper the registry lists: give its DOI or its key (such as sargolini-2006)."]
+    try:
+        folder = datasets.folder(datasets.parse((answers.get("Dataset", "").splitlines() or [""])[0]))
+    except ValueError:
+        return key, []                                   # the dataset's own problem is reported by request()
+    if folder not in {d["folder"] for d in paper_records.datasets_of(key)}:
+        return "", [f"The registry does not list `{key}` as a paper of this dataset."]
+    return key, []
+
+
+READ_AGAIN = "read the claims again"
+
+
+def read_claims(body: str) -> bool:
+    """Whether a request asks for the paper's claims to be read again, where the runner would keep the claims file
+    main has: after a change of model or of the reader's instructions, say. Only the form's own answer counts."""
+    return form(body).get("Claims", "").strip() == READ_AGAIN
+
+
+def name(body: str) -> str:
+    """What the runner's chain is given, and reports under: the request's paper when it names one, else its
+    dataset's folder (tools/runner/chain.sh takes either)."""
+    return paper(body)[0] or request(body)[0]
 
 
 def last_labeler(events: list[dict], label: str) -> str | None:
@@ -189,8 +228,8 @@ def settled(issue: dict) -> str | None:
     if not folder:
         return None
     key = datasets.key_of_folder(folder)
-    paper = paper_records.paper_of_dataset(key)
-    for path in reversed(paper_records.attempt_paths(paper) if paper else []):
+    of = paper(issue["body"])[0] or paper_records.paper_of_dataset(key)
+    for path in reversed(paper_records.attempt_paths(of) if of else []):
         record = yaml.safe_load(path.read_text()) or {}
         if (key in paper_records.record_dataset_keys(record) and not record.get("deprecated")
                 and str(record.get("date", "")) >= issue["createdAt"][:10]):
@@ -223,12 +262,13 @@ def board() -> None:
     for k, i in enumerate(order(issues), 1):
         folder, version, _ = request(i["body"])
         star = " (priority)" if any(lab["name"] == "priority" for lab in i["labels"]) else ""
-        rows.append(f"| {k}{star} | #{i['number']} | {folder} | {version or 'latest published'} | @{i['author']['login']} |")
+        of = paper(i["body"])[0]
+        rows.append(f"| {k}{star} | #{i['number']} | {folder}{f' ({of})' if of else ''} | {version or 'latest published'} | @{i['author']['login']} |")
     waiting = [f"#{i['number']}" for i in issues if any(lab["name"] == "awaiting-approval" for lab in i["labels"])]
     now = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
     text = "\n".join([
         f"The run queue, as of {now}. It is rewritten whenever a request changes; how it works is in docs/queue.md.",
-        "", "**Running:** " + (", ".join(f"#{i['number']} ({request(i['body'])[0]})" for i in running) or "none"),
+        "", "**Running:** " + (", ".join(f"#{i['number']} ({name(i['body'])})" for i in running) or "none"),
         "", "**Queued, in the order they will run:**", "", *(rows if len(rows) > 2 else ["None."]),
         "", "**Waiting for approval:** " + (", ".join(waiting) or "none"),
         "", f"[Request a run]({SERVER}/{REPO}/issues/new?template=run-request.yml)"])
@@ -240,24 +280,29 @@ def board() -> None:
 
 
 def next_request() -> str:
-    """Mark the first queued request running and return its "FOLDER [VERSION]", re-validated; "" when none."""
+    """Mark the first queued request running and return its "FOLDER [VERSION]", or "PAPER [VERSION]" when it names
+    a paper, re-validated, with " --read-claims" when it asks for the claims to be read again; "" when none."""
     steer = allowed()
     for issue in order(open_requests()):
         new, _, _ = state(issue, events_of(issue["number"]), steer)
         if new != "queued":
             continue
         folder, version, _ = request(issue["body"])
+        folder = name(issue["body"])
         set_state(issue["number"], "running", {lab["name"] for lab in issue["labels"]})
         comment(issue["number"], f"Started {datetime.now(timezone.utc):%Y-%m-%d %H:%M} UTC on `{folder}`"
-                                 f"{f' ({version})' if version else ''}. The runner comments here when the attempt ends.")
-        return f"{folder} {version}".strip()
+                                 f"{f' ({version})' if version else ''}"
+                                 f"{', reading the claims again' if read_claims(issue['body']) else ''}. "
+                                 "The runner comments here when the attempt ends.")
+        return f"{folder} {version}".strip() + (" --read-claims" if read_claims(issue["body"]) else "")
     return ""
 
 
 def finish(folder: str, status: str) -> None:
-    """Report a chain's last line on the running request for this dataset: close it on a merge."""
+    """Report a chain's last line on the running request for this dataset, or this paper when the request names
+    one: close it on a merge."""
     for issue in open_requests():
-        if not any(lab["name"] == "running" for lab in issue["labels"]) or request(issue["body"])[0] != folder:
+        if not any(lab["name"] == "running" for lab in issue["labels"]) or name(issue["body"]) != folder:
             continue
         have = {lab["name"] for lab in issue["labels"]}
         if " MERGED " in f" {status} ":
@@ -283,7 +328,7 @@ def main(argv: list[str]) -> int:
     elif cmd == "finish" and len(rest) == 2:
         finish(*rest)
     elif cmd == "order" and not rest:
-        print(json.dumps([{"number": i["number"], "dataset": request(i["body"])[0]} for i in order(open_requests())]))
+        print(json.dumps([{"number": i["number"], "dataset": request(i["body"])[0], "paper": paper(i["body"])[0]} for i in order(open_requests())]))
     else:
         print(__doc__, file=sys.stderr)
         return 2
