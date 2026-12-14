@@ -184,3 +184,9 @@ def svm_loo_tasks(d, features, seed):
     cells = sorted({r["cell"] for r in S.DATA[d]})
     return [([d], {(d, c)}, [(d, i) for i, r in enumerate(S.DATA[d]) if r["cell"] == c], features, seed + j)
             for j, c in enumerate(cells)]
+
+
+def grid_correlations(recs, gp, factor=4):
+    """Correlation at 40 ms of every grid set on every recording (sets x recordings), undefined
+    values set to -1 as in choose_by_training_cells; used to choose a set on other datasets."""
+    return np.array([np.nan_to_num(S.correlation(gp[g], recs, factor), nan=-1.0) for g in sorted(gp)])

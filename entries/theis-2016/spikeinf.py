@@ -403,6 +403,16 @@ def loo_tasks(d, kind, seed, **kw):
              kind, kw, seed + j, None) for j, c in enumerate(cells)]
 
 
+def geometric_average(starts, n):
+    """Combine the predictions of separately trained starts for one recording of n bins as
+    train_predict combines its num_models (geometric mean, padded with its mean), so that the
+    starts of one training can run as parallel tasks of one model each."""
+    L = n - WINDOW + 1
+    g = np.exp(np.mean([np.log(np.maximum(p[CENTER:CENTER + L], 1e-300)) for p in starts], 0))
+    avg = g.mean()
+    return np.concatenate([np.full(CENTER, avg), g, np.full(n - L - CENTER, avg)])
+
+
 def collect(results, d):
     preds = [None] * len(DATA[d])
     for test_ids, p, _, _ in results:
