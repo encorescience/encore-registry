@@ -34,19 +34,32 @@ outcomes:
   measured: -19
   seed_sensitive: false
   notes: Under the code's reading (19-bin boxcar, +-500 ms PSTHs z-scored on bins outside +-100
-    ms) the population mean of the 29 projectors peaks at -19 ms, but 610 of 5 x 10^6 controls
-    reach the peak (p about 1.2 x 10^-4); under the five seeds 102 to 133 of 10^6. The claims
-    header's four readings peak at -23 or -24 ms with 93 to 484 of 10^6 controls above. The
-    paper's code compares the peak with every bin of 1000 shuffles; by that comparison none of
-    499,000 values reaches it, matching p < 2 x 10^-6. The peak is significant at a weaker level
-    than stated under the comparison the criterion names. Per bird the peak ranges from -65 to -4
-    ms. Asked of a reader (questions/mackevicius-2020.yaml).
+    ms) the population mean of the 29 projectors peaks at -19 ms, but the peak exceeds every
+    control under neither comparison reading. Reading (a), each control's peak, 610 of 5 x 10^6
+    reach it (p about 1.2 x 10^-4; 102 to 133 of 10^6 under the five seeds). Reading (b), every
+    control value, 3,640 of 995 x 10^6 reach it (p about 3.7 x 10^-6, above 2 x 10^-6; 584 to 764
+    of 199 x 10^6 under the five seeds, p 2.9 to 3.8 x 10^-6). The claims header's four smoothing
+    and extent readings peak at -23 or -24 ms, outside tolerance, with p 9.3 x 10^-5 to 4.8 x
+    10^-4 under (a) and 2.2 x 10^-6 to 1.2 x 10^-5 under (b). Only the code's own shuffle, which
+    shifts each unit by any amount over the plotted range, has none of 998,000 values above the
+    peak. Per bird the peak ranges from -65 to -4 ms. What the answer changed. The question asked
+    whether the peak may be compared with every control value, as the paper's code does; the
+    reader added that comparison as reading (b), with at least 5 x 10^5 values. Under the Methods'
+    shifts of -100 to +100 ms, reading (b) gives p about 3.7 x 10^-6, not below 2 x 10^-6, so the
+    outcome stays partially reproduced. The question's expectation that reading (b) would meet the
+    bound came from the code's variant, whose shifts are not the Methods'.
   deviations:
   - Smoothing, PSTH extent and z-score baseline from the paper's code (Figure2_revised.m,
     smoothwin = 19, rasterRange [-.5 .5], indBaseline outside +-100 ms); the claims header's four
     readings are shown too.
-  - The code's pooled comparison and full-range circular shifts (Figure5_revised.m) are shown as a
-    variant, not used for the outcome.
+  - Reading (b) counts every bin in -100 to +100 ms of every control average, with the controls of
+    reading (a), each unit shifted by its own uniform amount in -100 to +100 ms (Methods, Analysis
+    of neural data, "shifting the PSTH of each individual neuron by a different random amount
+    (uniform between -100 and 100 ms)").
+  - The code's comparison (Figure5_revised.m, circshift by randi(size(zscorePSTHs,2)), the peak
+    against the absolute value of every bin of every shuffle) is shown as a variant, with 2000
+    shuffles in place of the code's 1000 to give 998,000 values. Its shifts differ from the
+    Methods', which come first (protocol, reader step 2), so it does not decide the outcome.
 - claim: fig2e-projectors-song-locked
   outcome: reproduced
   notebook: reproduce_mackevicius_2020.ipynb
@@ -107,18 +120,23 @@ outcomes:
     applied as the criterion says, with the code's other choices.
   - Draws shared with fig2e-projectors-song-locked (one generator family for all singing units).
 - claim: fig3-subsong-onset-bursts
-  outcome: partially_reproduced
+  outcome: reproduced
   notebook: reproduce_mackevicius_2020.ipynb
   output: claim:fig3-subsong-onset-bursts
-  measured: 17
-  notes: By the criterion's rule (50 dph or younger) 17 singing units, 6 of them projectors, were
-    recorded, not six; 10 are locked under the code's reading and 11 under the claims' readings,
-    more than half. The spreadsheet's song stage label "subsong" marks exactly 6 units, 4 of them
-    projectors, as the paper states; 5 of them are locked (two of these are 57 dph). Asked of a
-    reader whether the count should use the stage label.
+  measured: 6
+  notes: Under reading (b), the data set's song stage label "subsong" in NIfUnits1.xlsx, there are
+    6 singing units, 4 of them projectors, and 5 have a significant peak under the windows of the
+    two claims the criterion names, with every smoothing and extent reading and under all five
+    seeds (the code's own test also gives 5). Two of the six (rows 151 and 152) were recorded at 57
+    dph; the unlocked one is row 47, a projector. Under reading (a), 50 dph or younger, there are
+    17 units, 6 projectors, 10 or 11 locked. What the answer changed. The criterion now names the
+    song stage of the recording as reading (b) beside the age bin, and is met when either gives
+    six units (four projectors) with five locked; the earlier outcome, partially reproduced on the
+    age rule alone with 17 units, becomes reproduced under reading (b).
   deviations:
-  - Locking under the code's reading and under the readings of the two claims named in the
-    criterion.
+  - Locking under the window readings of the two claims named in the criterion (projectors -50 to
+    +25 ms, Bonferroni 29; others -100 to +25 ms, Bonferroni 60), and under the code's test
+    (Bonferroni 89).
 - claim: fig3c-latencies-before-onset
   outcome: reproduced
   notebook: reproduce_mackevicius_2020.ipynb
@@ -193,15 +211,21 @@ outcomes:
     the only reading that gives 8 neurons from two birds, which the criterion prefers; this is an
     assumption, since the criterion names readings (a) and (b) only.
 - claim: fig4e-example-neuron-singing
-  outcome: not_reproduced
+  outcome: reproduced
   notebook: reproduce_mackevicius_2020.ipynb
   output: claim:fig4e-example-neuron-singing
-  measured: 72.5
-  notes: No unit of the 8 has six labelled syllable types (they have five or two). The nearest F
-    among them is 72.5 (row 17, types O, Y, L, G and B), outside 83.6 +- 8.36. The unit the paper's
-    code plots for Fig. 4d,e (row 31, Figure4_revised.m) has six types, F = 83.7, p = 1.8 x 10^-65,
-    and M above H with t-test p = 8.2 x 10^-34, matching the paper; the spreadsheet marks it as not
-    a putative projector, so it is not among the 8. Asked of a reader.
+  measured: 83.7
+  notes: The example is row 31, the unit Figure4_revised.m plots for Fig. 4d,e (rowstr =
+    'row31_4202_2013-12-02-NIf_s325_s_51dph'). It has six labelled types (S, T, H, L, M, B; 562
+    syllables); counts from -50 to +20 ms give F = 83.7, within 83.6 +- 8.36, p = 1.8 x 10^-65,
+    below 0.05/8, and M above H (19.98 against 8.22 spikes) with t-test p = 8.2 x 10^-34, below
+    4.82 x 10^-33. With counts to +25 ms, F = 89.2 and the M against H p = 2.3 x 10^-32, just above
+    the bound. The spreadsheet marks row 31 as not a putative projector (antidromic hash only),
+    while the statement calls it an NIfHVC neuron; that part is not supported by the data set's
+    labels (finding-example-unit-not-projector). What the answer changed. The criterion took the
+    example from the 8 neurons of Fig. 4f, where no unit has six types and the nearest F is 72.5
+    (row 17); it now takes the unit the paper's code names. The earlier outcome, not reproduced,
+    becomes reproduced.
 - claim: fig5g-tutoring-population-peak
   outcome: partially_reproduced
   notebook: reproduce_mackevicius_2020.ipynb
@@ -210,14 +234,20 @@ outcomes:
   - 14
   - 2
   - 15
-  notes: All 103 units peak at +14 ms and the 74 non-identified at +15 ms, with no control of 5 x
-    10^6 above either. The 29 projectors peak at +2 ms, but 53,837 of 5 x 10^6 controls reach the
-    peak (p about 0.011; 10,624 to 10,972 of 10^6 under the five seeds), short of p < 10^-4. By
-    the code's comparison with every bin of 1000 shuffles, 12 of 499,000 values reach it (p about
-    2.4 x 10^-5). The header's readings put the peaks at 12 or 13, 2 or 4 and 12 or 15 ms. Asked of
-    a reader with fig2e-projector-population-peak.
+  notes: All 103 units peak at +14 ms and the 74 non-identified at +15 ms, with nothing above
+    either under both comparison readings (0 of 5 x 10^6 control peaks, 0 of 995 x 10^6 control
+    values). The 29 projectors peak at +2 ms, but short of p < 10^-4 under both readings. Under
+    (a) 53,837 of 5 x 10^6 control peaks reach it (p about 0.011; 10,624 to 10,972 of 10^6 under
+    the five seeds); under (b) 286,472 of 995 x 10^6 control values (p about 2.9 x 10^-4; 57,248
+    to 58,825 of 199 x 10^6 under the five seeds). The header's other readings put the peaks at 12
+    or 13, 2 or 4 and 12 or 15 ms, with projector p from 4.1 x 10^-4 to 1.1 x 10^-3 under (b).
+    Only the code's own shuffle, with shifts over the full plotted range, gives 14 of 998,000
+    values (p about 1.4 x 10^-5), within the bound. What the answer changed. The reader added
+    reading (b), every control value, as for fig2e-projector-population-peak. Under the Methods'
+    shifts it lowers the projectors' p from 0.011 to 2.9 x 10^-4, still above 10^-4, so the
+    outcome stays partially reproduced.
   deviations:
-  - Readings as in fig2e-projector-population-peak.
+  - Readings as in fig2e-projector-population-peak, the code's shuffle a variant there too.
 - claim: fig5-tutor-locked-neurons
   outcome: reproduced
   notebook: reproduce_mackevicius_2020.ipynb
@@ -374,6 +404,14 @@ findings:
   statement: The Methods state that a peak above all 5 x 10^6 random controls is reported as p < 2 x
     10^-6; 1 in 5 x 10^6 is 2 x 10^-7. The paper's code compares the peak with every bin of 1000
     shuffles, about 5 x 10^5 values, which gives the stated bound.
+- kind: paper_inconsistency
+  about: paper
+  statement: The Methods say each unit's PSTH is shifted by a random amount uniform between -100 and
+    100 ms for the population controls; Figure5_revised.m shifts it by any amount over the plotted
+    range (circshift by randi(size(zscorePSTHs,2))). With the Methods' shifts, comparing with every
+    control value, the projectors' peaks reach p about 3.7 x 10^-6 (singing) and 2.9 x 10^-4
+    (tutoring), above the stated p < 2 x 10^-6 and p < 10^-4; with the code's shifts they meet
+    them.
 - kind: paper_inconsistency
   about: paper
   statement: The six subsong neurons of the Results are the units the data set labels "subsong",

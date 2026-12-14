@@ -420,8 +420,15 @@ def zscore(sm, extent, how="code"):
 def population_test(Z, extent, rng, n=100000, chunk=2000):
     """Peak of the mean z-scored PSTH in (-100,100) ms against circularly shifted controls.
 
-    Returns latency (s), peak, p, controls' peak maxima summary, and the pooled control values'
-    0.5 and 99.5 percentiles within the window (the p = 0.01 two-sided band)."""
+    Each unit's PSTH is shifted by its own uniform integer amount in -100 to +100 ms (Methods,
+    Analysis of neural data, "shifting the PSTH of each individual neuron by a different random
+    amount (uniform between -100 and 100 ms)"). Two comparisons, the claims header's readings:
+    (a) n_exceed, the controls whose peak in the window reaches the true peak; (b) n_exceed_all,
+    the control values, every window bin of every control average, that reach it, out of
+    n_values (as Figure5_revised.m compares the peak with every bin of its shuffles).
+
+    Returns latency (s), peak, both counts, controls' peak maxima summary, and the pooled control
+    values' 0.5 and 99.5 percentiles within the window (the p = 0.01 two-sided band)."""
     c = centres(extent)
     w = np.where((c > -0.1) & (c < 0.1))[0]
     pop = Z.mean(axis=0)
@@ -431,7 +438,7 @@ def population_test(Z, extent, rng, n=100000, chunk=2000):
     shifts = np.arange(-100, 101)
     # rolled[u, k, :] = Z[u] rolled by shifts[k], at window bins
     rolled = np.stack([np.stack([np.roll(Z[u], s)[w] for s in shifts]) for u in range(nu)])
-    cnt = 0
+    cnt = cnt_all = 0
     maxima = []
     band_samples = []
     for s in range(0, n, chunk):
@@ -443,12 +450,14 @@ def population_test(Z, extent, rng, n=100000, chunk=2000):
         acc /= nu
         mx = acc.max(axis=1)
         cnt += int(np.sum(mx >= peak))
+        cnt_all += int(np.sum(acc[mx >= peak] >= peak))   # only a control whose peak reaches it has values that do
         maxima.append(mx)
         if s < 20000:
             band_samples.append(acc)
     maxima = np.concatenate(maxima)
     bs = np.concatenate(band_samples)
     return dict(latency=lat, peak=peak, n_exceed=cnt, n=n, p=max(cnt, 1) / n if cnt else 0.0,
+                n_exceed_all=cnt_all, n_values=n * len(w),
                 ctrl_max=float(maxima.max()), band=(float(np.percentile(bs, 0.5)),
                                                     float(np.percentile(bs, 99.5))), pop=pop)
 
