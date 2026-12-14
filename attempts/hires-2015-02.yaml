@@ -685,6 +685,74 @@ findings:
     an inter-contact interval above 250 ms or within one of the five touch groups, which the Figure 6E
     legend suggests ("as in panels A-D"). Over all such touches no L4 C2 cell matches; within groups
     one cell does under some groupings. Question for the authors - which touches were used?
+- kind: metadata_error
+  about: data
+  severity: major
+  found: on_prompt
+  datasets: ["000013"]
+  notebook: earlier_findings.ipynb
+  output: earlier-finding-1
+  statement: In 36 of the 52 files of DANDI:000013 the CurrentClampSeries timestamps run 10 ms after
+    the SpikeTrain timestamps of the same samples, in every trial, though the two series have one
+    sample for each other; in the other 16 files they agree. In the 36 the voltage starts at the
+    trial start and the spikes 10 ms before it. The median L4 C2 touch-response peak in those files
+    is 21.5 ms under the voltage timestamps and 11.5 ms under the spike timestamps, against 8 ms in
+    the others, so the voltage lies 10 ms late on the clock of the whisker and trial data.
+- kind: metadata_error
+  about: data
+  severity: minor
+  found: on_prompt
+  datasets: ["000013"]
+  notebook: earlier_findings.ipynb
+  output: earlier-finding-2
+  statement: In 38 of the 52 files of DANDI:000013 the CurrentClampSeries data, with the stated
+    conversion of 0.001 to volts, span 1.9 to 26.0 microvolts over the first 10 s, and in the other
+    14 they span 3.2 to 28.4 mV, so the conversion of the 38 is off by a factor of about 1000.
+- kind: metadata_error
+  about: data
+  severity: minor
+  found: on_prompt
+  datasets: ["000013"]
+  notebook: earlier_findings.ipynb
+  output: earlier-finding-3
+  statement: In 38 of the 52 files of DANDI:000013 theta_filt, described as theta_at_base filtered
+    with a 6 to 60 Hz band-pass, is not the signal the stored amplitude and phase come from. It
+    differs from amplitude times cos(phase) by up to 14.8 to 47.5 deg per file (r 0.982 to 0.992),
+    and in 35 of these files the stored phase follows a 6 to 60 Hz Butterworth band-pass of
+    theta_at_base to within 2.5 deg. In the other 14 files theta_filt equals amplitude times
+    cos(phase).
+- kind: metadata_error
+  about: data
+  severity: minor
+  found: on_prompt
+  datasets: ["000013"]
+  notebook: earlier_findings.ipynb
+  output: earlier-finding-4
+  statement: In DANDI:000013 set_point is described as the amplitude of the Hilbert transform of
+    theta_at_base, the description of amplitude, but it follows theta_at_base less its band-passed
+    part (r 0.966 to 0.998 per file) and not the amplitude (r 0.153 to 0.740). In the file of Cell 42
+    it holds 4500 missing values.
+- kind: other
+  about: data
+  severity: minor
+  found: on_prompt
+  datasets: ["000013"]
+  notebook: earlier_findings.ipynb
+  output: earlier-finding-7
+  statement: 30 files of DANDI:000013 are named ogen and declare an optogenetic stimulus site, but
+    no file holds an optogenetic series or any other stimulus series, and stim_present is 0 in every
+    trial of every file.
+- kind: other
+  about: data
+  severity: minor
+  found: on_prompt
+  datasets: ["000013"]
+  notebook: earlier_findings.ipynb
+  output: earlier-finding-8
+  statement: In DANDI:000013 the trial table's first_lick_time and the first lick onset of
+    beam_break_times in the trial differ by more than 100 ms in 102 of 3426 trials, by up to 3.14 s.
+    47 trials have a lick in the series and no first_lick_time, and 136 have a first_lick_time and no
+    lick in the series.
 verifications:
 - date: '2026-12-14'
   kind: agent
@@ -1297,3 +1365,164 @@ verifications:
       major for DANDI users if the tracked whisker is wrong, though the outputs cannot settle it. It
       is now rated major, the highest rating for a problem the data cannot settle, as the whisker
       variables a main analysis needs carry no whisker identity in DANDI.
+reconciliation:
+  earlier: hires-2015-01
+  date: '2026-12-14'
+  blind: true
+  findings:
+  - finding: 1
+    status: still_present
+    now: 15
+    note: 36 files still have CurrentClampSeries timestamps 10 ms after the SpikeTrain timestamps of
+      the same samples, and the L4 C2 touch peak in them is 21.5 ms under the voltage timestamps against
+      8 ms in the other files (earlier_findings.ipynb, finding 1). Finding 1 of hires-2015-02 accounts
+      for part of the residual difference under the spike timestamps, Cell 20 at 23 ms; Cells 20 and 40
+      are the two files without the offset whose voltage and theta_filt are like those of the 36.
+  - finding: 2
+    status: still_present
+    now: 16
+    note: With the stated conversion 38 files span 1.9 to 26.0 microvolts and 14 span 3.2 to 28.4 mV
+      (earlier_findings.ipynb, finding 2).
+  - finding: 3
+    status: still_present
+    now: 17
+    note: In the same 38 files theta_filt differs from amplitude times cos(phase) by up to 47.5 deg,
+      and in 35 of them the stored phase follows the band-pass of theta_at_base to within 2.5 deg; in
+      14 theta_filt equals amplitude times cos(phase) (earlier_findings.ipynb, finding 3).
+  - finding: 4
+    status: still_present
+    now: 18
+    note: set_point still carries the description of amplitude and follows theta_at_base less its
+      band-passed part (r 0.966 to 0.998). It holds missing values in one file (Cell 42, 4500 samples),
+      not 23; the 23 are the files whose theta_at_base has missing values in its first 20 s, which left
+      the earlier correlation undefined (earlier_findings.ipynb, finding 4).
+  - finding: 5
+    status: still_present
+    now: 5
+    note: Finding 5 of hires-2015-02 reports the same field, pole_position labelled mm with values from
+      0 to about 1.4e12, and adds pole-out times past the end of the trial in 504 of 5978 trials.
+  - finding: 6
+    status: still_present
+    now: 3
+    note: Finding 3 of hires-2015-02 reports the same three subjects (anm211295, anm215592, anm217330)
+      with no genotype in DANDI, and its finding 2 the 23 subject ids against 21 mice and the C57BL/6
+      and Ai32 counts that differ from the paper's by one neuron.
+  - finding: 7
+    status: still_present
+    now: 19
+    note: The 30 files named ogen each declare an optogenetic stimulus site, but none holds an
+      optogenetic or other stimulus series, and stim_present is 0 in every trial (earlier_findings.ipynb,
+      finding 7).
+  - finding: 8
+    status: still_present
+    now: 20
+    note: first_lick_time and the lick series still differ by more than 100 ms in 102 of 3426 trials,
+      by up to 3.14 s, and 47 and 136 trials have one and not the other, the earlier counts
+      (earlier_findings.ipynb, finding 8).
+  - finding: 9
+    status: still_present
+    now: 10
+    note: Findings 10 to 14 of hires-2015-02 ask the authors for the touch and phase windows, the
+      whisking time, the Figure 4 decoders and the Figure 6 touch groups that the missing code would
+      fix, and its claims file found that the linked HLab_Whiskers repository, at commit cdbc914, holds
+      none of the paper's analyses.
+  outcomes:
+  - claim: recordings-mice
+    earlier: not_reproduced
+    cause: label
+    note: Both attempts measure 23 subjects, 52 recordings, 22 C57BL/6 neurons from 9 mice and 17
+      PV-ires-cre neurons from 8 mice, against 21, 52, 21 and 17. The criterion states only when the
+      claim is reproduced; the earlier attempt recorded two of four counts matching as not reproduced,
+      this one as partially reproduced.
+    confidence: high
+  - claim: behavior-whisking-bouts
+    earlier: not_reproduced
+    cause: label
+    note: Both find a mean bout of 91.6 ms against 261 +- 26.1 ms, with the amplitude (15.74 deg) and
+      frequency (15.76 or 15.75 Hz) within tolerance. The criterion asks for all three under one reading
+      and gives no rule for a partial match; the earlier attempt changed its outcome to not reproduced
+      after its first verifier, this one kept partially reproduced, which its second verifier accepted.
+    confidence: high
+  - claim: behavior-touches-reaction
+    earlier: not_reproduced
+    cause: label
+    note: Both find a mean reaction time of 190 ms (s.d. 700, 3093 DANDI trials) within 367 +- 234 ms
+      and a touch count outside 2.33 +- 0.233. Under reading (a) the count is 3.00 in the earlier
+      attempt and 3.457 here, as the earlier cell claim:behavior-touches-reaction counts every trial
+      with a lick, those without a touch as 0, and this one only trials with a touch and a lick; both
+      fail, and only the label given to one value of two matching differs.
+    confidence: high
+  - claim: table1-l4-c2
+    earlier: reproduced
+    cause: claims_changed
+    note: The claims file was rewritten under pilot-20 on 2026-12-14. Its earlier criterion called 15
+      of 18 values within tolerance reproduced, and the earlier attempt had exactly 15 under all 64
+      combinations of readings; the current one asks for all 18, and this attempt has 14 to 15. Both
+      miss the medians of spikes per first touch (0.70 against 0.87), modulation depth and whisking rate.
+    supports: partially_reproduced
+    confidence: high
+  - claim: table1-l4-outside
+    earlier: blocked
+    cause: claims_changed
+    note: The earlier criterion counted 17 values with thresholds of 13 and 9; the earlier attempt's
+      readings gave 7 to 9, on both sides of 9, so it blocked the claim. The current criterion counts 18
+      values and calls any partial match partially reproduced, and this attempt has 8 to 9 on DANDI and
+      6 to 7 on CRCNS. Both find more spikes per touch than Table 1 (0.29 to 0.31 against 0.08) and a
+      latency in more than the paper's 4 cells.
+    supports: partially_reproduced
+    confidence: high
+  - claim: latency-determinable
+    earlier: not_reproduced
+    cause: label
+    note: Both find a latency in all 31 L4 C2 cells and in more of the 10 outside cells than the paper's
+      4, 7 (earlier) or 6 (here, DANDI) from first touches and 10 from all touches. The criterion gives
+      no rule for one count of two matching; the earlier attempt recorded not reproduced, this one
+      partially reproduced while saying the claim's main point fails.
+    confidence: high
+  - claim: fig4c-phase-decoding
+    earlier: not_reproduced
+    cause: label
+    note: In neither attempt do held-out cycle counts reach 76% correct. The earlier attempt reaches it
+      in C2 only with test responses drawn as Poisson counts from the very rates the classifier uses
+      (earlier-entry/hires.py, phase_discrimination, model poisson), at 66.0 to 102.8 deg against 24;
+      this one draws test responses from held-out cycles under every reading and never reaches it (best
+      0.56 to 0.59). Both find no reading near the paper's values, and the outcomes differ because the
+      earlier attempt read the criterion's else methods_underspecified as applying only to readings that
+      disagree, while this one applied it as written.
+    supports: blocked
+    confidence: medium
+  - claim: fig5-modulation-correlations
+    earlier: blocked
+    cause: label
+    note: Under reading (a) the earlier attempt found r of 0.618 to 0.788, 0.706 to 0.788 and 0.588 to
+      0.641 over 64 combinations of the fig5c and touch-window readings, the claim holding in 16; this one,
+      with the first touch-window reading only, found 0.76 to 0.77, 0.71 to 0.72 and 0.62 to 0.64 over 4
+      combinations, holding in 2. The earlier attempt blocked the claim because its inherited readings
+      disagree, and this one took the criterion's under one reading to cover them and recorded
+      reproduced, without marking the outcome as resting on an assumption.
+    confidence: medium
+  - claim: fig6s1b-clusters-less-variable
+    earlier: reproduced
+    cause: claims_changed
+    note: Both find the first touch group less variable than random samples in nearly every L4 C2 cell
+      (28 of 31 earlier, 28 of the 28 or 29 cells with enough touches here). The earlier criterion judged
+      the first group only; the current one adds readings for the example cell and for all five groups,
+      which fail (all groups less variable in 2 to 8 cells, and in Cell 23 under none), so it gives
+      partially reproduced.
+    confidence: high
+  protocol: The earlier attempt was made under pilot-10 and this one under pilot-20. pilot-notes.md
+    describes pilot-12 to pilot-14; the later changes are read from the protocol and its history.
+    Repeat attempts became blind and are reconciled here (pilot-11 and pilot-12); a notebook may take 60
+    minutes (pilot-13); records are filed by paper and use every dataset the paper rests on, which is
+    why this attempt also read CRCNS:ssc-5 (pilot-14); a finding says whether it is about the data or
+    the paper (pilot-15); seeds come from the claim, with the spread over five seeds (pilot-16); the
+    paper's authors' notes reach the next attempt (pilot-17); findings about the data carry a severity,
+    and a verifier reviews each critical one (pilot-18); a finding names the cell that shows it and the
+    versions it was seen in (pilot-19); and a check that passed is no longer a finding (pilot-20). The
+    rule for readings changed too. Under pilot-10 an author asked a reader for any method detail the
+    claims file lacked and a claim whose readings gave different outcomes was blocked; under pilot-20
+    the author takes such a detail from the paper and may adopt the best-supported reading as an
+    assumption. The claims file was rewritten under pilot-20, which changed the criteria of
+    table1-l4-c2, table1-l4-outside and fig6s1b-clusters-less-variable; of the outcomes that differ,
+    those three follow from it, and the others from how the two attempts labelled the same or similar
+    numbers.
