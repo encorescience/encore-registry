@@ -28,3 +28,17 @@ questions:
     p-values match (axo-axonic 4.7e-125 against 4.58e-130). Naming that reading would make
     fig4-pyr-theta-peak, fig6a, fig6b, fig6d, fig6e, fig6f-converge-to-pv, fig6g, table5-modulation
     reproduced, and the doubled and halved parts of fig6c match.
+  answered: 2026-12-14
+  answer: The claims file changes. The legends fix 100 um ("pyramidal cells within 100 um of the
+    reference electrode", Figure 6 legend), but the paper's code does not. SimTracker calls
+    NearElectrode without a radius (SimTracker.m line 1074, SDFwalkthru.m), so it keeps cells
+    within the run's MaxEDist of the run's ElectrodePoint ("maxdist = RunArray(ind).MaxEDist"),
+    and MaxEDist is the model's full-contribution LFP radius (ca1 setupfiles/npole_lfp.hoc). Under
+    reader step 2, where the legends and code disagree, the legends stay the main reading and the
+    code's choice is named as a variant. The header's local-cells method now says where the code
+    takes its radius and point, and open detail 4 now has readings (i) 100 um around the Methods'
+    point (200, 500, 120 um) and (ii) the run's own MaxEDist and ElectrodePoint, as the code does,
+    an outcome under (ii) being marked as resting on the code. Detail 4 now applies to every
+    criterion that uses local cells, and the criteria of fig5a and fig6a to fig6e cite it. No
+    expected value or tolerance changed. The variant is taken from the code, not from the values
+    the attempt found; the reader saw neither the run's parameters nor its results.
