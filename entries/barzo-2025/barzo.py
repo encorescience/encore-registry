@@ -17,7 +17,8 @@ for a detail that cannot change a result):
 - Baseline: mean of the pre-step part of the sweep, excluding the last 1 ms before onset (S).
 - Steady state: mean of the last 100 ms of the step (C, O2 "the last 100 ms of the step is used
   as a standard choice").
-- Smoothing for peak deflection and the 63% crossing: 1 ms running mean (S).
+- Smoothing for peak deflection and the 63% crossing: 1 ms running mean centred on each sample
+  (S; a trailing mean would delay the crossing by about 0.5 ms).
 - Series resistance is not in the files. `rs_est` is the voltage 0.1 to 0.3 ms after the onset
   of the -100 pA step, over the current: the drop across an uncompensated series resistance. It
   is a rough estimate made here (A), used only for a variant of the 331-cell set.
@@ -25,7 +26,8 @@ for a detail that cannot change a result):
   computed: `vrest_first` (first sweep of the protocol, the one closest to break-in, A), and
   `vrest_mean` (mean over all sweeps); `vrest_first_raw` without the holding correction.
 - Input resistance (C, O2): `rin_a` mean over hyperpolarizing steps of dV_ss / I; `rin_b`
-  slope of steady-state V against I over the same steps; `rin_c` dV_ss / I on the -100 pA step
+  slope of the steady-state deflection (each sweep against its own baseline, so that drift
+  between sweeps does not enter) against I over the same steps; `rin_c` dV_ss / I on the -100 pA step
   alone (P, Results, Age-dependent differences in intrinsic subthreshold membrane properties,
   paragraph 2: "Input resistance, tau and sag ratio were measured on voltage deflections elicited
   by injecting negative (-100 pA) current steps into the cells").
@@ -35,11 +37,15 @@ for a detail that cannot change a result):
   on the -100 pA step alone (P, the Results passage cited for `rin_c`); `tau_c`, `tau_c100` as
   `tau_a` with the series-resistance jump (`rs_est`, below) taken out of the deflection (A).
 - Sag ratio on the -100 pA step (C, O4): `sag_a` (peak - ss)/peak deflection, `sag_b`
-  (peak - ss)/ss deflection, `sag_c` Vpeak/Vss - 1 in mV.
+  (peak - ss)/ss deflection, `sag_c` Vpeak/Vss - 1 in mV; `sag_ac`, `sag_bc` as `sag_a`, `sag_b`
+  with the series-resistance jump (`rs_est`) taken out of the deflection (A: the traces are not
+  bridge balanced, and input resistance matches Table 1 only with the jump taken out).
 - APs (C, O5): counted at upward crossings of 0 mV inside the step (S, named in the claims file);
   threshold where dV/dt first exceeds 20 mV/ms (`_t20`) or 10 mV/ms (`_t10`), searched back
   over at most 5 ms before the peak (S).
-- Rheobase: smallest step with at least one AP (P, Table 4).
+- Rheobase: smallest step with at least one AP (P, Table 4). `rheo_any`, `lat_any`: rheobase and
+  latency when fast events that stay below 0 mV also count (`spike_events`; a check, S);
+  `n_small` the number of such events per cell.
 - Half-width: width at half of the threshold-to-peak amplitude (P, Table 4); `hw_all` mean over
   all APs (O6 a), `hw_rheo` first AP of the rheobase step (O6 b).
 - Up-stroke: maximum dV/dt between threshold and peak, mean over all APs (P, Table 4).
@@ -131,7 +137,25 @@ def read_meta(h):
                 disease=m.group(1), region_raw=m.group(2), session_id=_s(g["session_id"][()]),
                 start=_s(h["session_start_time"][()]), n_processing=len(h["processing"]),
                 n_analysis=len(h["analysis"]),
-                vm_conversion=float(h["acquisition"][next(iter(h["acquisition"]))]["data"].attrs["conversion"]))
+                vm_conversion=float(h["acquisition"][next(iter(h["acquisition"]))]["data"].attrs["conversion"]),
+                **_free_text(h))
+
+
+def _free_text(h):
+    """The free-text and amplifier fields that could hold a soma depth, a break-in potential or a
+    series resistance (verifier, round 1): the slice and experiment descriptions, the electrode
+    description, and the bias current, bridge balance and capacitance compensation of the
+    first Vm series, with its description and comments."""
+    g = h["general"]
+    a = h["acquisition"][next(iter(h["acquisition"]))]
+    out = dict(slices=_s(g["slices"][()]) if "slices" in g else None,
+               experiment_description=_s(g["experiment_description"][()]) if "experiment_description" in g else None,
+               electrode_description=_s(g["intracellular_ephys/Micropipette/description"][()])
+               if "intracellular_ephys/Micropipette/description" in g else None,
+               vm_description=_s(a.attrs.get("description")), vm_comments=_s(a.attrs.get("comments")))
+    for k in ["bias_current", "bridge_balance", "capacitance_compensation"]:
+        out[k] = float(a[k][()]) if k in a else None
+    return out
 
 
 def read_sweeps(h):
@@ -209,6 +233,40 @@ def detect_aps(v, rate, on, off, thr_dvdt):
     return aps
 
 
+def spike_events(v, rate, on, off, thr_dvdt=20.0):
+    """Fast rising events inside the step, to check what counting APs at 0 mV misses (verifier,
+    round 1): runs where dV/dt, on a 0.2 ms running mean, exceeds `thr_dvdt`, merged when under
+    1 ms apart, kept when the voltage rises by at least 10 mV from the start of the run to its
+    peak within 1 ms after it (S). Runs that start in the first 2 ms of the step, the jump across
+    the series resistance at the onset, are left out. Returns (start time in ms from onset, peak in
+    mV) per event."""
+    n = max(1, int(round(2e-4 * rate)))
+    half = (n - 1) // 2
+    vs = _smooth(v, n)
+    vs = np.concatenate([vs[half:], np.full(half, vs[-1])])
+    dt = 1000.0 / rate
+    end = min(len(v) - 1, off + int(2e-3 * rate))
+    dvdt = np.gradient(vs[on:end], dt)
+    above = np.concatenate([[False], dvdt > thr_dvdt, [False]])
+    starts = np.nonzero(~above[:-1] & above[1:])[0]
+    stops = np.nonzero(above[:-1] & ~above[1:])[0]
+    gap = int(1e-3 * rate)
+    runs = []
+    for a, b in zip(starts, stops):
+        if runs and a - runs[-1][1] < gap:
+            runs[-1][1] = b
+        else:
+            runs.append([a, b])
+    out = []
+    for a, b in runs:
+        if a * dt < 2 or on + a >= off:
+            continue
+        pk = float(np.max(v[on + a:min(len(v), on + b + gap)]))
+        if pk - vs[on + a] >= 10:
+            out.append((a * dt, pk))
+    return out
+
+
 def _expfit(t, v):
     f = lambda t, c, a, tau: c + a * np.exp(-t / tau)
     try:
@@ -230,7 +288,10 @@ def cell_features(sweeps):
         base_all.append(base)
         if s["amp"] < 0:
             ss = float(np.mean(v[off - int(0.1 * s["rate"]):off]))
+            # running mean centred on each sample, so that a crossing found on it is not delayed
+            half = (n1 - 1) // 2
             vs = _smooth(v, n1)
+            vs = np.concatenate([vs[half:], np.full(half, vs[-1])])
             w = vs[on + n1:off - n1]
             ipk = int(np.argmin(w))
             peak = float(w[ipk])
@@ -259,7 +320,11 @@ def cell_features(sweeps):
             # tau (c): as (a), with the series-resistance jump taken out of the deflection
             cross = np.nonzero(vs[j0:off] - base - jump <= 0.63 * (dss - jump))[0]
             tau_c = (j0 - on + cross[0]) * dt if len(cross) and dss < jump else np.nan
+            # sag ratios (a) and (b) with the series-resistance jump taken out of the deflection (A)
+            sag_ac = (peak - ss) / (peak - base - jump) if peak - base < jump else np.nan
+            sag_bc = (peak - ss) / (dss - jump) if dss < jump else np.nan
             hyper.append(dict(amp=s["amp"], base=base, ss=ss, peak=peak, dss=dss, tau_a=tau_a,
+                              sag_ac=sag_ac, sag_bc=sag_bc,
                               tau_b=tau_b, jump=jump, tau_c=tau_c, onset_dv=onset_dv,
                               false_dv=false_dv))
     hyper_ok = [x for x in hyper if x["dss"] < 0]
@@ -272,7 +337,9 @@ def cell_features(sweeps):
     if hyper_ok:
         out["rin_a"] = float(np.mean([x["dss"] / x["amp"] for x in hyper_ok])) * 1000.0  # mV/pA -> MOhm
         if len({x["amp"] for x in hyper_ok}) >= 2:
-            out["rin_b"] = float(np.polyfit([x["amp"] for x in hyper_ok], [x["ss"] for x in hyper_ok], 1)[0]) * 1000.0
+            # deflection of each sweep from its own baseline, so that drift between sweeps does not
+            # enter the slope
+            out["rin_b"] = float(np.polyfit([x["amp"] for x in hyper_ok], [x["dss"] for x in hyper_ok], 1)[0]) * 1000.0
         else:
             out["rin_b"] = np.nan
         out["tau_a"] = float(np.nanmean([x["tau_a"] for x in hyper_ok]))
@@ -285,6 +352,8 @@ def cell_features(sweeps):
             out["sag_a"] = (x["peak"] - x["ss"]) / dpk
             out["sag_b"] = (x["peak"] - x["ss"]) / x["dss"]
             out["sag_c"] = x["peak"] / x["ss"] - 1
+            out["sag_ac"] = x["sag_ac"]
+            out["sag_bc"] = x["sag_bc"]
             out["rin_c"] = x["dss"] / x["amp"] * 1000.0
             out["rs_est"] = x["jump"] / x["amp"] * 1000.0
             out["tau_a100"] = x["tau_a"]
@@ -293,12 +362,12 @@ def cell_features(sweeps):
             out["onset_dv"] = x["onset_dv"]
             out["false_dv"] = x["false_dv"]
         else:
-            for k in ["sag_a", "sag_b", "sag_c", "rin_c", "tau_a100", "tau_b100", "rs_est", "tau_c100",
+            for k in ["sag_a", "sag_b", "sag_c", "sag_ac", "sag_bc", "rin_c", "tau_a100", "tau_b100", "rs_est", "tau_c100",
                       "onset_dv", "false_dv"]:
                 out[k] = np.nan
     else:
         for k in ["rin_a", "rin_b", "rin_c", "tau_a", "tau_b", "tau_a100", "tau_b100", "sag_a",
-                  "sag_b", "sag_c", "rs_est", "tau_c", "tau_c100", "onset_dv", "false_dv"]:
+                  "sag_b", "sag_c", "sag_ac", "sag_bc", "rs_est", "tau_c", "tau_c100", "onset_dv", "false_dv"]:
             out[k] = np.nan
     rin = out["rin_a"]
     hold = sweeps[0]["hold"]
@@ -308,6 +377,14 @@ def cell_features(sweeps):
     out["vrest_first"] = base_all[0] - corr
     out["vrest_mean"] = float(np.mean(base_all)) - corr
     out["base_range"] = float(np.max(base_all) - np.min(base_all))
+    # fast events that never reach 0 mV, and the rheobase and latency when they count as APs
+    ev = [(s["amp"], spike_events(s["v"], s["rate"], s["on"], s["off"])) for s in sweeps if s["amp"] > 0]
+    out["n_events"] = sum(len(e) for _, e in ev)
+    out["n_small"] = sum(sum(pk < 0 for _, pk in e) for _, e in ev)
+    out["n_small_sweeps"] = sum(any(pk < 0 for _, pk in e) for _, e in ev)
+    with_ev = sorted((a, e) for a, e in ev if e)
+    out["rheo_any"] = with_ev[0][0] if with_ev else np.nan
+    out["lat_any"] = with_ev[0][1][0][0] if with_ev else np.nan
     # suprathreshold
     for thr, sfx in [(20.0, "_t20"), (10.0, "_t10")]:
         dep = [s for s in sweeps if s["amp"] > 0]
