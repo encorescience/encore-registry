@@ -1,0 +1,336 @@
+schema_version: 3
+id: neto-2016-01
+datasets:
+- archive: crcns
+  id: spe-2
+  version: unversioned
+  doi: 10.6080/K0CC0XW0
+  relation: primary
+paper: doi:10.1152/jn.00103.2016
+date: 2026-12-14
+entry: neto-2016
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-5
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/49366309728
+inputs:
+- what: The authors' analysis code, read for the method details the claims file takes from it (find_peaks,
+    the snippet and filter of paired_32ch.py and paired_128ch.py, peaktopeak of pairedheatmapps.py,
+    eval_dist of paireddistances.py, the PETH of pairedcrosscorrelation.py) and for the probe adjacency
+    graph of its prb generator (Layouts/Probes/klustakwik_prb_generator.py with
+    neuronexus32chprobe.py), used as reading (c) of fig4d-easy-detection and fig4e-hard-detection.
+    Nothing is imported from it; the helper re-implements what it uses.
+  source: https://github.com/georgedimitriadis/themeaningofbrain at commit f138cf500a3ca6c8d76613c942787d9f073d67a7
+- what: SpikeDetekt, from klusta 3.0.16 on PyPI (Rossant et al. 2016), run with its default parameters,
+    which are the Results' filter band and thresholds.
+  source: https://pypi.org/project/klusta/3.0.16/
+outcomes:
+- claim: calib-zeroing-repeatability
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The eleven zeroings of the pipette with their manipulator coordinates are not in the data set.
+    Its file list (checksums.md5, filelist.txt) holds 34 paired-recording archives and three
+    description files, and no archive holds calibration data (each has a ReadMe, a probe map, a summary
+    page, a Software note and the two recordings). The paper deposits them nowhere else.
+- claim: calib-misalignment
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The fifteen positions of the calibration cube and their re-positioning are not in the data set
+    (file list as for calib-zeroing-repeatability) nor elsewhere.
+- claim: calib-3mm-target-error
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The measurement at 3 mm below the calibration point is not in the data set nor elsewhere.
+- claim: test-pulse-nearest
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The data set holds only the paired-recordings, made after a stable juxtacellular contact; no
+    recording with the 25 mV test pulse near the probe is in it, and the data description lists none.
+    Supplemental Movie S2 is a video, not data.
+- claim: sample-counts
+  outcome: reproduced
+  notebook: reproduce_neto_2016.ipynb
+  output: claim:sample-counts
+  measured: [22, 34, 3, 11]
+  notes: The data set holds 22 neurons (date and pair number) within 200 um (23 +/- 2.3), 34
+    configurations in all (35 +/- 3.5 under reading (b), 35 in all; under reading (a) the 31 within
+    200 um are outside tolerance), 3 pairs beyond 200 um, and 14 recording dates, of which 11 have a pair
+    within 200 um (11 +/- 1.1; 14 does not match). Every difference from Table 1 is its row
+    2014_10_10_Pair2.0, which the data set lacks; with it the counts would be 23, 35, 3 and 12 dates.
+    Insertions and tracks are not identified in the data set, so the statements on insertions per
+    animal and neurons per track are not tested.
+  deviations:
+  - Animals are counted by recording date, as the criterion says; the data set has no animal identifier.
+  - The counts are of the 34 configurations in the data set; Table 1's 35th row is not in it.
+- claim: fig2-example-pair
+  outcome: reproduced
+  notebook: reproduce_neto_2016.ipynb
+  output: claim:fig2-example-pair
+  measured: [51.0, 4.02, 442, 0.958]
+  notes: For 2014_10_17_Pair1.0 the distance is 51.0 um (computed from the coordinates 51.0 um, closest
+    channel 9 as the ReadMe gives), 442 spikes in 461.4 s (0.958 Hz), juxtacellular peak-to-peak 4.02 mV
+    on the average waveform (reading a) and 4.20 mV as the median of single spikes (reading b), positive
+    peak at 0 ms before the trough at 0.43 ms. The JTA is largest on channel 18 (36.3 uV); channel 9 has
+    18.1 uV.
+- claim: negative-first-juxta-pairs
+  outcome: reproduced
+  notebook: reproduce_neto_2016.ipynb
+  output: claim:negative-first-juxta-pairs
+  notes: 2015_09_04_Pair5.0 and 2015_09_03_Pair9.0 have the trough of the average juxtacellular waveform
+    at 0 ms and the peak at 0.70 and 0.77 ms; the 32 other pairs are positive first. Their peak-to-peak
+    amplitudes, 1.37 and 0.41 mV, are below the median of the others, 3.31 mV (range 0.59 to 7.84).
+- claim: table1-p2p-amplitudes
+  outcome: reproduced
+  notebook: reproduce_neto_2016.ipynb
+  output: claim:table1-p2p-amplitudes
+  measured: 34
+  notes: All 34 pairs of the data set match Table 1 (within 10% or 1 uV), against the 32 of 35 the
+    criterion asks; the 35th row is not in the data set. The 32-channel values agree to 0.0001 uV. The
+    128-channel values match at the code's 5,000 Hz (16 of 16, median difference 0.06 uV); at the
+    Methods' 14,250 Hz 13 of 16 match (31 of 34 overall). The measured range is 2.3 to 420.9 uV.
+  deviations:
+  - The JTA is computed as the filtered mean of the raw snippets, which equals the mean of the filtered
+    snippets of the code because the filter is linear and every snippet has the same length.
+  - For the 128-channel probe the maximum is over the 127 channels of the probe map (channel 17 is not
+    on it); over all 128 it is the same.
+  - The eight early recordings (2013 to March 2014) are float32 with no voltage step in their ReadMe;
+    they are read as microvolts, as their Software.docx does (extra_microVolts = extra), and the values
+    then equal Table 1.
+- claim: table1-distances
+  outcome: reproduced
+  notebook: reproduce_neto_2016.ipynb
+  output: claim:table1-distances
+  measured: 33
+  notes: With the reference point the ReadMe drawing marks for each pair and the code's eval_dist, 33 of
+    34 rows are within 10.5 um of Table 1 (the criterion asks for 32 of 35), and the closest channel is
+    the ReadMe's in 32 of 34. The row outside is 2015_09_03_Pair6.1 (54.8 against 68.5 um); with the
+    pipette Z of Pair6.0 of the same neuron it gives 68.5 um. With the Methods' 22.5 um pitch for the
+    128-channel probe 33 of 34 match too. With the code's single reference for all pairs only 27 of 34
+    match, and with the geometric sign (site + IVM - juxta) 13 of 34.
+  deviations:
+  - The reference point is read from the red marker of each ReadMe drawing, by the marker's height in
+    the drawing, as the criterion asks; five distinct drawings mark channel 17, channel 22 or the tip of
+    the 32-channel probe, and the bottom centre of the array or the tip of the 128-channel probe.
+  - The 2013_12_20 drawing marks the 32-channel tip, whose distance below the sites is given nowhere;
+    that row uses the code's reference, site 17 (442.7 um, within 10.5 um of 451.4); the lowest site
+    gives 451.4 um exactly.
+  - Site positions come from the probe map's layout with the spacings of the ReadMe drawings (25 um
+    along a column, 18 um between columns, side columns offset by 12.5 um, the grid of
+    neuronexus32chprobe.py); the 128-channel pitch is the code's 25 um.
+  - The distances use DataSummary's coordinates; the paper's Table 1 holds the same values.
+- claim: table1-juxta-spike-counts
+  outcome: reproduced
+  notebook: reproduce_neto_2016.ipynb
+  output: claim:table1-juxta-spike-counts
+  measured: 34
+  notes: All 34 pairs give exactly Table 1's count with its threshold, ADC channel and gain (the criterion
+    asks 32 of 35 within 10%; the 35th row is not in the data set). With the 128-channel script's gain of
+    50, 9 of the 16 128-channel pairs match.
+- claim: fig3-distance-major-factor
+  outcome: reproduced
+  notebook: reproduce_neto_2016.ipynb
+  output: claim:fig3-distance-major-factor
+  measured: -0.769
+  notes: Spearman rho between distance and P2P is -0.769 (p = 1.1e-07, n = 34) over all configurations
+    and -0.713 (p = 6.8e-06, n = 31) within 200 um, so reading (a) holds for both sets. Reading (b) holds
+    too; |rho| with depth is 0.339 and 0.468, with AP position 0.210 and 0.313. With one configuration per
+    neuron rho is -0.825 (n = 25) and -0.767 (n = 22); with the 14,250 Hz filter for every pair -0.770
+    and -0.706.
+  deviations:
+  - The sets are 34 and 31 configurations, as the data set lacks Table 1's 2014_10_10_Pair2.0.
+- claim: large-spikes-within-50um
+  outcome: reproduced
+  notebook: reproduce_neto_2016.ipynb
+  output: claim:large-spikes-within-50um
+  measured: 47.6
+  notes: Under reading (a), P2P above 50 uV, the four large configurations are at 29.1, 31.0, 43.2 and
+    47.6 um, the farthest 47.6 um (48 +/- 4.8). Under reading (b), above 38 uV, 2014_10_17_Pair1.1 at
+    50.8 um (38.17 uV) is added and the condition of under 50 um fails. Both filters give the same sets.
+- claim: amplitude-range-50-150um
+  outcome: reproduced
+  notebook: reproduce_neto_2016.ipynb
+  output: claim:amplitude-range-50-150um
+  measured: [38.17, 5.0]
+  notes: The 23 configurations at 50 to 150 um range from 38.17 uV (2014_10_17_Pair1.1) to 5.00 uV
+    (2015_09_04_Pair6.1). With the 14,250 Hz filter for the 128-channel pairs the smallest would be
+    7.11 uV, outside tolerance; the 5,000 Hz filter of the code is the one that reproduces Table 1.
+- claim: beyond-150-no-spike
+  outcome: not_reproduced
+  notebook: reproduce_neto_2016.ipynb
+  output: claim:beyond-150-no-spike
+  notes: Of 7 configurations at 150 um or more, 5 meet a reading (4 with P2P under 5 uV, and
+    2014_02_14_Pair1.0 at 6.47 uV with 2.99 uV after removing the mean over channels). 2015_09_09_Pair6.0
+    at 150.2 um, inside the 10.5 um band, has a 23.4 uV spike (20.1 uV without the common signal; 5.1 uV
+    at times shifted by 50 ms). 2014_11_13_Pair3.0 at 171.9 um, outside the band, has 6.56 uV, 5.65 uV
+    without the common signal, against 4.34 uV at shifted times, so neither reading holds and the
+    partial rule does not apply. The criterion's 5 uV threshold is missed by 0.65 uV, near the noise of
+    the average; Table 1 itself lists 6.6 uV for this pair and 23.5 uV for 2015_09_09_Pair6.0.
+- claim: fig4d-easy-detection
+  outcome: reproduced
+  assumed: true
+  notebook: reproduce_neto_2016.ipynb
+  output: claim:fig4d-easy-detection
+  measured: [384, 348]
+  notes: For 2014_11_25_Pair3.0 (348 juxtacellular spikes), under the adjacency graph of the authors' prb
+    generator (reading c) channel 18 has the largest 0 ms count, 384 (383 in the code's +/-0.495 ms
+    bin). Under the claims file's readings (a) and (b) channel 18 has 387 (386), within tolerance and
+    above 348, but channel 13 has 388, so the channel condition fails by one event and the outcome
+    under those readings would be not reproduced. SpikeDetekt finds 76,300 to 77,115 events.
+  deviations:
+  - The probe adjacency graph is the one the authors' prb generator builds for this probe
+    (klustakwik_prb_generator.py, steps 3, called by neuronexus32chprobe.py), a third reading taken from
+    the code; the claims file names only the one-pitch and Delaunay graphs. Assumed because the
+    repository holds the generator but not the .prb file the authors ran; the result under the other two
+    readings is shown.
+  - SpikeDetekt is klusta 3.0.16 with its defaults; the paper gives neither version nor the remaining
+    parameters. np.object is restored for it to run on numpy 2.
+  - Event times are SpikeDetekt's sub-sample times, where the code read the integer times of the .kwik
+    file; the +/-0.5 ms and +/-0.495 ms bins differ by at most one event.
+- claim: fig4e-hard-detection
+  outcome: reproduced
+  notebook: reproduce_neto_2016.ipynb
+  output: claim:fig4e-hard-detection
+  measured: [36, 150, 0.24]
+  notes: For 2014_03_26_Pair2.0 (150 spikes), under readings (a) and (b) channel 9 has 36 events in the
+    0 ms bin (fraction 0.240), the largest count, shared with channels 22, 23, 28 and 29. Under reading
+    (c), the code's graph, channel 9 has 35 (0.233) and channel 22 has 36. The criterion holds under one
+    reading.
+  deviations:
+  - SpikeDetekt version and parameters as in fig4d-easy-detection.
+  - Channel 9 shares the largest count with four channels; the claim's largest is read as not exceeded.
+- claim: fig5c-propagation-velocity
+  outcome: reproduced
+  assumed: true
+  notebook: reproduce_neto_2016.ipynb
+  output: claim:fig5c-propagation-velocity
+  measured: 0.498
+  notes: In 2014_11_25_Pair1.1 the negative JTA peaks fall at -0.13 ms on the sites low on the shank and
+    up to +0.30 ms on the top sites. At sample resolution reading (a) is tied (ten earliest sites, two
+    latest) and the tied pairs give 0.377 to 0.635 m/s (median 0.492). Locating each peak between
+    samples, the earliest site is 29 and the latest 7, 227.9 um over 0.458 ms, 0.498 m/s, inside
+    0.495 to 0.605 by 0.003 m/s. Reading (b) gives 1.387 m/s. A slope fitted over all 32 sites gives
+    0.550 m/s. The result is fragile; which sites the paper used is a question for its authors.
+  deviations:
+  - The tie at sample resolution is broken by locating each negative peak with a parabola through the
+    minimum sample and its neighbours, a standard choice the paper does not make; the velocities of all
+    tied pairs are shown.
+  - The JTA uses 14,250 Hz (M2 for a 32-channel pair).
+- claim: fig5e-localized-signature
+  outcome: reproduced
+  notebook: reproduce_neto_2016.ipynb
+  output: claim:fig5e-localized-signature
+  notes: In 2015_09_04_Pair5.0 the largest P2P is 30.6 uV on channel 82 (5,000 Hz); 9 channels (7.0% of
+    128) exceed half of it, and 5 pairs of neighbouring sites touching that group differ by a factor of 2
+    or more (largest 2.30). At 14,250 Hz, 8 channels (6.2%) and a largest ratio of 2.22.
+  deviations:
+  - Reading (b) is applied to pairs of neighbouring sites (orthogonal, 22.5 um apart) with at least one
+    site in the group; two sites both above half the maximum cannot differ by a factor of 2.
+- claim: fig6-depth-range
+  outcome: partially_reproduced
+  notebook: reproduce_neto_2016.ipynb
+  output: claim:fig6-depth-range
+  measured: [822.1, 4853.2]
+  notes: Both probe types are present, at distances of 29.1 to 509.4 um, and every depth but one lies in
+    720 to 1,980 um (822.1 to 1,815.3 um), for all rows and for those within 200 um. The exception,
+    2015_09_03_Pair6.0 at 4,853.2 um, equals minus the pipette Z of Pair6.1 of the same neuron, a typing
+    error. Two depths are approximate (~1000 and ~1600 um).
+- claim: sensitive-neurons-per-site
+  outcome: reproduced
+  notebook: reproduce_neto_2016.ipynb
+  output: claim:sensitive-neurons-per-site
+  measured: [10.47, 15.71]
+  notes: A half-sphere of radius 50 um is 2.618e-04 mm3; at 40,000 and 60,000 neurons per mm3 it holds
+    10.47 and 15.71 neurons, within 10 +/- 1 and 15 +/- 1.5. A calculation on published densities, with
+    no recorded data.
+findings:
+- kind: data_missing
+  severity: minor
+  statement: The paper's Table 1 lists 35 paired-recordings; the data set holds 34. 2014_10_10_Pair2.0
+    (65.96 um, 12.4 uV, 997 spikes, the only 2014_10_10 neuron within 200 um) is neither among the
+    archives nor in DataSummary.xlsx. The data description says 22 neurons where the paper says 23, but
+    does not name the missing pair.
+  notebook: reproduce_neto_2016.ipynb
+  output: finding-missing-pair
+- kind: metadata_error
+  severity: minor
+  statement: DataSummary.xlsx (and the paper's Table 1) gives a depth of 4,853.2 um for
+    2015_09_03_Pair6.0, which equals minus the pipette Z of Pair6.1 of the same neuron; the other depths
+    are 822 to 1,815 um, and Pair6.1 is at 1,043.2 um.
+  notebook: reproduce_neto_2016.ipynb
+  output: finding-depth-typo
+- kind: metadata_error
+  severity: minor
+  statement: The distance listed for 2015_09_03_Pair6.1 (68.5 um, in DataSummary and its ReadMe) does not
+    follow from its listed coordinates, which give 54.8 um; with the pipette Z of Pair6.0 (-4833.2
+    instead of -4853.2 um) they give 68.5 um. Either the pipette Z or the distance of this row is wrong.
+  notebook: reproduce_neto_2016.ipynb
+  output: finding-distance-6-1
+- kind: metadata_error
+  severity: minor
+  statement: The ReadMe of 2014_10_17_Pair2.0 gives distance_min = 66 um where DataSummary, Table 1 and
+    the coordinates give 97.7 um (66 um is Table 1's distance for the missing 2014_10_10_Pair2.0). The
+    ReadMe's closest electrode differs from the one the coordinates give for 2014_11_25_Pair2.0 (4
+    against 17) and 2013_12_20_Pair1.0 (22 against 29 with the code's reference).
+  notebook: reproduce_neto_2016.ipynb
+  output: finding-readme-distance
+- kind: metadata_insufficient
+  severity: minor
+  statement: The point on the probe that the extracellular coordinates refer to is given only as a red
+    marker on a drawing in each ReadMe, with no coordinates, and it changes between recording dates (a
+    centre site, the lowest site or the tip of the 32-channel probe; the bottom of the array or the tip
+    of the 128-channel probe). The tip's distance from the sites is given nowhere (the authors' code uses
+    310 um for the 128-channel probe). For 2013_12_20_Pair1.0 the drawing marks the tip, but the listed
+    distance is the one computed from the lowest site.
+  notebook: reproduce_neto_2016.ipynb
+  output: finding-reference-marker
+- kind: metadata_insufficient
+  severity: minor
+  statement: The eight recordings of 2013 to March 2014 store the extracellular data as float32 and the
+    ADC as int32, and their ReadMe gives no voltage step; only the code in Software.docx implies that
+    the float32 values are microvolts. Their scale matches that reading (raw standard deviation 285 units
+    against 315 uV for the uint16 recordings).
+  notebook: reproduce_neto_2016.ipynb
+  output: finding-float-units
+- kind: metadata_insufficient
+  severity: minor
+  statement: The 128-channel recordings hold 128 channels, but the probe map shows 127 sites and omits
+    channel 17, which carries a signal like the others; its position is not described.
+  notebook: reproduce_neto_2016.ipynb
+  output: finding-channel-17
+- kind: other
+  about: data
+  severity: minor
+  statement: In 2013_12_20_Pair1.0 and 2015_08_28_Pair2.2 the ADC file holds 60 more samples than the
+    amplifier file, where the data description says the two have the same number.
+  notebook: reproduce_neto_2016.ipynb
+  output: finding-sample-mismatch
+- kind: code_mismatch
+  statement: The 128-channel script (paired_128ch.py) sets amp_gain = 50, where Table 1 and the ReadMes
+    give a juxtacellular gain of 100; Table 1's spike counts follow from 100 (16 of 16 exact) and not
+    from 50 (9 of 16 within 10%). The same script filters at 5,000 Hz, which Table 1's 128-channel
+    amplitudes follow, where the Methods give 14,250 Hz with 5,000 Hz for some unnamed recordings. The
+    distance code uses a 25 um pitch for the 128-channel probe, where the Methods give 22.5 um.
+- kind: paper_inconsistency
+  statement: The Results say that no neuron at 150 um or more showed a spike waveform, but Table 1 lists
+    2015_09_09_Pair6.0 at 150.2 um with a P2P of 23.5 uV, and its JTA shows a 23.4 uV spike against 5.1
+    uV at shifted times; 2014_11_13_Pair3.0 at 171.9 um has 6.6 uV, above the 5 uV of the cross-talk
+    artifact the Fig. 3 legend describes.
+- kind: methods_unavailable
+  statement: The paper does not give the SpikeDetekt version, its probe adjacency graph or its remaining
+    parameters. Whether channel 18 has the largest 0 ms count for 2014_11_25_Pair3.0 (Fig. 4D) depends
+    on the graph by one event. A question for the authors - which .prb file was used for the
+    32-channel SpikeDetekt runs? This attempt assumed the graph of the prb generator in the authors'
+    repository.
+- kind: methods_unavailable
+  statement: The text does not name the two sites of Fig. 5C used for the 0.55 m/s propagation velocity,
+    and at sample resolution many sites tie for the earliest and the latest negative peak (0.38 to 0.64
+    m/s over the tied pairs). A question for the authors - which sites, and was the peak time located
+    between samples? This attempt assumed the earliest and the latest site with peaks located by a
+    parabola (0.498 m/s).
