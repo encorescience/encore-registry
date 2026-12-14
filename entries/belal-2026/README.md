@@ -11,13 +11,14 @@ imaging trials and the four RNAscope count tables, and ports the paper's analysi
 product-function fits with the code's per-recording settings (`belal_settings.py`), Wilcoxon tests
 with Holm adjustment, and mixed models with a cluster bootstrap (`belal.py`).
 
-Of 44 claims, 34 were tested: 30 reproduced, one partially reproduced and three not reproduced
+Of 44 claims, 35 were tested: 30 reproduced, one partially reproduced and four not reproduced
 (fig2e, the slow component larger than the fast one in dSPNs; fig3l, the NGFI slow decay similar to
-the ChI slow decay; figs2, the model's dendritic spike thresholds). Two are blocked because the TH
-images and cylinder-test scores are not in the dandiset. A second notebook,
-`simulations_belal_2026.ipynb`, runs the paper's NEURON model for three of the 11 simulation claims, and for the spike-count part of
-a fourth (figs3), whose recorded outcome stays blocked as too large; the other seven need hundreds of
-runs of 600 to 830 ms of simulated time each and are blocked as too large.
+the ChI slow decay; figs2 and figs3, the model's dendritic spike thresholds and its threshold for the
+inhibition of somatic spiking by GABA synapses). Two are blocked because the TH images and
+cylinder-test scores are not in the dandiset. A second notebook, `simulations_belal_2026.ipynb`,
+runs the paper's NEURON model for four of the 11 simulation claims, figs3 without its impedance
+part, which is too costly to run; the other seven need hundreds of runs of 600 to 830 ms of
+simulated time each and are blocked as too large.
 
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the reasoning
 and the differences from the paper's method.

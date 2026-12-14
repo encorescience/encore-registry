@@ -420,9 +420,9 @@ outcomes:
   outcome: blocked
   blocked_by: too_large
   notes: The model runs here (simulations_belal_2026.ipynb runs it for four other claims), and its
-    synaptic iSPN runs take 0.303 s of process time per simulated ms (0.219 to 0.373), so one run of
+    synaptic iSPN runs take 0.312 s of process time per simulated ms (0.268 to 0.462), so one run of
     600 to 830 ms takes 3 to 4 min. This claim needs 216 runs of 830 ms on the paper's grid,
-    estimated 5.0 h with three workers (too-large-estimate); the 10 ms grid (21 runs, 29.3 min) is
+    estimated 5.2 h with three workers (too-large-estimate); the 10 ms grid (21 runs, 30.2 min) is
     too coarse for the 6 ms tolerance. Not run.
 - claim: figs2-m1-lowers-spike-threshold
   outcome: not_reproduced
@@ -449,30 +449,33 @@ outcomes:
   outcome: blocked
   blocked_by: too_large
   notes: The model runs here (simulations_belal_2026.ipynb runs it for four other claims), and its
-    synaptic iSPN runs take 0.303 s of process time per simulated ms (0.219 to 0.373), so one run of
-    600 to 830 ms takes 3 to 4 min. This claim needs 173 runs of 830 ms, estimated 4.0 h with three
-    workers (too-large-estimate); the paper's 30 ms grid would take 27.9 min, but the claim's ratio
+    synaptic iSPN runs take 0.312 s of process time per simulated ms (0.268 to 0.462), so one run of
+    600 to 830 ms takes 3 to 4 min. This claim needs 173 runs of 830 ms, estimated 4.1 h with three
+    workers (too-large-estimate); the paper's 30 ms grid would take 28.8 min, but the claim's ratio
     part depends on fig4cd-m1-enhances-fast-gaba-window, which is too large. Not run.
 - claim: fig5d-fast-gaba-suppresses-spikes
   outcome: blocked
   blocked_by: too_large
   notes: The model runs here (simulations_belal_2026.ipynb runs it for four other claims), and its
-    synaptic iSPN runs take 0.303 s of process time per simulated ms (0.219 to 0.373), so one run of
-    600 to 830 ms takes 3 to 4 min. This claim needs 406 runs of 600 ms, estimated 6.8 h with three
-    workers (too-large-estimate); the paper's coarse grid 46 runs, 46.4 min. Not run.
+    synaptic iSPN runs take 0.312 s of process time per simulated ms (0.268 to 0.462), so one run of
+    600 to 830 ms takes 3 to 4 min. This claim needs 406 runs of 600 ms, estimated 7.0 h with three
+    workers (too-large-estimate); the paper's coarse grid 46 runs, 47.8 min. Not run.
 - claim: figs3-gaba-synapse-threshold
-  outcome: blocked
-  blocked_by: too_large
+  outcome: not_reproduced
   notebook: simulations_belal_2026.ipynb
   output: claim:figs3-gaba-synapse-threshold
   notes: Run in part in simulations_belal_2026.ipynb (claim:figs3-gaba-synapse-threshold), with sim2411
     (control) and sim2419 (M1) with suprathreshold glutamatergic input and sim2410 (GABA alone),
-    each at the paper's 10 N_GABA values from 0 to 48, 30 runs in 20.3 min. The impedance part was
-    not run. One extended impedance computation (Impedance.compute(freq, 1), as the paper's notebook
-    makes it) took about 91 s in a probe run, and the paper's notebook makes one per ms from 130 to
-    600 ms in each of the 20 GABA-alone runs of sim2410 and sim2418, 9,400 in all, estimated 79 h
-    with three workers. The parts run do not reproduce the claim; the change of outcome is proposed
-    below.
+    each at the paper's 10 N_GABA values from 0 to 48. With glutamate alone the control model fires 3
+    somatic spikes, as with 4 to 20 fast GABA synapses, and 2 with 24 to 48. Spiking is first reduced at
+    24 synapses, outside 20 +/- 2, so the threshold part of the criterion fails whatever the untested
+    impedance does. The other parts run hold. With M1 the count stays at 3 at every N_GABA from 0 to 48,
+    and the GABA-alone somatic PSP rises at every step (2.84 mV at 4 synapses to 16.91 mV at 48). Read as
+    the largest N_GABA without a reduction, the threshold is 20, the paper's value; that reading is put to
+    a reader (questions/belal-2026.yaml). The impedance part was not run. One extended impedance
+    computation (Impedance.compute(freq, 1), as the paper's notebook makes it) took about 49 s in this
+    run, and the paper's notebook makes one per ms from 130 to 600 ms in each of the 20 GABA-alone runs
+    of sim2410 and sim2418, 9,400 in all, estimated 42 h with three workers (printed in the same cell).
   deviations:
   - The paper's model (msNEURON_Belal2026 at commit 003dbfe8) is fetched and run with its own code (sim241x
     downsample.ipynb), under NEURON 9.0.1 in place of 8.2.6, as for the other simulation claims.
@@ -480,50 +483,43 @@ outcomes:
     run falls at 251.5 ms.
   - The impedance is not computed, and the M1 GABA-alone series (sim2418) is not run.
   - The GABA PSP is the somatic peak after the GABA onset at 170 ms over the mean of the 40 ms before
-    it (peak_fun); the paper's sim2410 analysis notebook (cell 30) passes a 40 ms baseline with start
-    time 40 ms.
-  proposed:
-    outcome: not_reproduced
-    reason: With glutamate alone the control model fires 3 somatic spikes, as with 4 to 20 fast GABA synapses,
-      and 2 with 24 to 48. Spiking is first reduced at 24 synapses, outside 20 +/- 2, so the threshold
-      part of the criterion fails whatever the untested impedance does. The other parts run hold. With
-      M1 the count stays at 3 at every N_GABA from 0 to 48, and the GABA-alone somatic PSP rises at
-      every step (2.84 mV at 4 synapses to 16.91 mV at 48). Read as the largest N_GABA without a reduction,
-      the threshold is 20, the paper's value; that reading is put to a reader (questions/belal-2026.yaml).
+    it (peak_fun). The paper's sim2410 analysis notebook (cell 30) calls peak_fun with a 40 ms baseline
+    and start_time 40 ms (stim_time and baseline, both set to 40 in its cell 19 for the impedance traces),
+    so its PSP window starts at 40 ms on the voltage trace and not at the GABA onset.
 - claim: fig5ef-slow-gaba-suppresses-more
   outcome: blocked
   blocked_by: too_large
   notes: The model runs here (simulations_belal_2026.ipynb runs it for four other claims), and its
-    synaptic iSPN runs take 0.303 s of process time per simulated ms (0.219 to 0.373), so one run of
-    600 to 830 ms takes 3 to 4 min. This claim needs 478 runs of 800 ms, estimated 10.7 h with three
-    workers (too-large-estimate); the paper's coarse grid 40 runs, 53.8 min. Not run.
+    synaptic iSPN runs take 0.312 s of process time per simulated ms (0.268 to 0.462), so one run of
+    600 to 830 ms takes 3 to 4 min. This claim needs 478 runs of 800 ms, estimated 11.0 h with three
+    workers (too-large-estimate); the paper's coarse grid 40 runs, 55.4 min. Not run.
 - claim: figs4-dspn-m1-no-effect-fast
   outcome: blocked
   blocked_by: too_large
   notes: The model runs here (simulations_belal_2026.ipynb runs it for four other claims), and its
-    synaptic iSPN runs take 0.303 s of process time per simulated ms (0.219 to 0.373), so one run of
-    600 to 830 ms takes 3 to 4 min. This claim needs 432 dSPN runs of 830 ms, estimated 15.6 h with
-    three workers (too-large-estimate); the paper's coarse grid 42 runs, 90.8 min. Not run. The dSPN
-    estimates scale the iSPN cost by the dSPN/iSPN time ratio of two current-step runs, 1.55 in this
-    run and 0.80 in the previous one, so they are rough.
+    synaptic iSPN runs take 0.312 s of process time per simulated ms (0.268 to 0.462), so one run of
+    600 to 830 ms takes 3 to 4 min. This claim needs 432 dSPN runs of 830 ms, estimated 12.1 h with
+    three workers (too-large-estimate); the paper's coarse grid 42 runs, 70.6 min. Not run. The dSPN
+    estimates scale the iSPN cost by the dSPN/iSPN time ratio of two current-step runs, 1.17 in this
+    run and 1.55 and 0.80 in earlier ones, so they are rough.
 - claim: figs4ef-dspn-fast-gaba-suprathreshold
   outcome: blocked
   blocked_by: too_large
   notes: The model runs here (simulations_belal_2026.ipynb runs it for four other claims), and its
-    synaptic iSPN runs take 0.303 s of process time per simulated ms (0.219 to 0.373), so one run of
-    600 to 830 ms takes 3 to 4 min. This claim needs 406 dSPN runs of 600 ms, estimated 10.6 h with
-    three workers (too-large-estimate); the paper's coarse grid 46 runs, 71.9 min. Not run. The dSPN
-    estimates scale the iSPN cost by the dSPN/iSPN time ratio of two current-step runs, 1.55 in this
-    run and 0.80 in the previous one, so they are rough.
+    synaptic iSPN runs take 0.312 s of process time per simulated ms (0.268 to 0.462), so one run of
+    600 to 830 ms takes 3 to 4 min. This claim needs 406 dSPN runs of 600 ms, estimated 8.2 h with
+    three workers (too-large-estimate); the paper's coarse grid 46 runs, 55.9 min. Not run. The dSPN
+    estimates scale the iSPN cost by the dSPN/iSPN time ratio of two current-step runs, 1.17 in this
+    run and 1.55 and 0.80 in earlier ones, so they are rough.
 - claim: fig6-dspn-slow-gaba
   outcome: blocked
   blocked_by: too_large
   notes: The model runs here (simulations_belal_2026.ipynb runs it for four other claims), and its
-    synaptic iSPN runs take 0.303 s of process time per simulated ms (0.219 to 0.373), so one run of
+    synaptic iSPN runs take 0.312 s of process time per simulated ms (0.268 to 0.462), so one run of
     600 to 830 ms takes 3 to 4 min. This claim needs 824 dSPN runs of 815 ms on average, estimated
-    29.2 h with three workers (too-large-estimate); the paper's coarse grids 80 runs, 169.9 min. Not
+    22.7 h with three workers (too-large-estimate); the paper's coarse grids 80 runs, 132.1 min. Not
     run. The dSPN estimates scale the iSPN cost by the dSPN/iSPN time ratio of two current-step
-    runs, 1.55 in this run and 0.80 in the previous one, so they are rough.
+    runs, 1.17 in this run and 1.55 and 0.80 in earlier ones, so they are rough.
 - claim: figs1-model-rheobase
   outcome: reproduced
   notebook: simulations_belal_2026.ipynb
@@ -1220,3 +1216,31 @@ verifications:
       at 140 pA the iSPN fires and the dSPN does not.
     response: No change of outcome. The NEURON deviation now says why 9.0.1 was used and that 8.2.7, which
       has a Python 3.13 wheel, was not tried.
+- date: '2026-12-14'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: 'Round 3. The one proposed change of outcome (figs3-gaba-synapse-threshold) and the analysis
+    behind it, simulations_belal_2026.ipynb cells 16 to 19, against the claims file and the paper''s
+    simulation notebooks. Its report is transcripts/belal-2026/verifier-3-report.md.'
+  results:
+  - claim: figs3-gaba-synapse-threshold
+    agrees: true
+    outcome: not_reproduced
+    reason: The claims file defines the threshold as the number of fast GABAergic synapses at which somatic
+      spiking is first reduced, 20 +/- 2, and the run gives 24, outside the tolerance. The definition was
+      set before the run and the grid comes from the paper's code, so the choice was not made to reach the
+      result, and the notebook reports the other reading too. The criterion requires every part to hold;
+      the threshold part fails, so the outcome is not_reproduced whatever the untested impedance part would
+      show. It also reports that the notes should quote the printed impedance timing (about 75 s and 66 h,
+      not 91 s and 79 h), that the record and cell 16 describe the paper's PSP baseline differently, and,
+      as a possible misreading in the claims file, that 20 fits the reading largest N without a reduction,
+      that the tolerance is smaller than the grid step, and that the 3rd spike is already delayed at 16 and
+      20 synapses (243 and 251.5 ms against 231 ms), which the Results for Fig. 5c count as inhibition.
+    response: Outcome set to not_reproduced and the proposal removed. The notes now quote the impedance
+      timing printed in this run, about 49 s per computation and 42 h in all (the timing varies between
+      runs, 75 s and 66 h in the one reviewed); the conclusion gives no figure of its own. The run-time
+      estimates in the too_large notes are likewise updated to this run's printed values. The record and cell 16 now give the same account of the paper's PSP
+      baseline (peak_fun with a 40 ms baseline and start time 40 ms, both set in its cell 19). The spike
+      latency at 16 and 20 synapses is stated in the conclusion, and the verifier's points on the reading
+      are added to the question in questions/belal-2026.yaml. The README, both notebooks' summaries and the
+      claim counts now give 35 tested and four not reproduced.
