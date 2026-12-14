@@ -16,9 +16,11 @@ reasoning and the differences from the paper's method.
 | Not reproduced | 3 |
 | Blocked, methods underspecified | 13 (6 where the readings of a method disagree, 7 that depend on one of these) |
 
-The counts of cells, the behaviour, the example cell of Figure 1, the group comparisons of
-Figure 2, the modulation of touch responses (Figure 5) and the Fano factors of Figure 6 are
-reproduced. The whisking bout durations, the example cell's touch window, the whisking rates of
+The counts of cells and the example cell of Figure 1, the group comparisons of Figure 2, the
+modulation of touch responses (Figure 5) and the Fano factors of Figure 6 are reproduced. Of the
+four behaviour claims, the task performance and the sample epoch are reproduced; the whisking
+bouts and the touches before the response are partially reproduced, as is the count of mice. The
+whisking bout durations, the example cell's touch window, the whisking rates of
 the text and the decoding of the time since touch (Figure 4B) are not. The touch- and
 phase-coupled spikes of Figure 3, the touch detection of Figure 4A, the phase decoding of Figure
 4C, the refractory model of Figure 6D, the example cell's counts around touch and the L4 whisking
@@ -32,7 +34,8 @@ band-pass and Hilbert transform of the angle; the clock of spikes against whiske
 touch latency against the authors' metadata; recordings deposited twice; interspike intervals; the
 md5 of the CRCNS tarball. Problems found: DANDI shifts Cell 20's spikes 10 ms later than its whisker data; the
 files name 23 mice where the paper has 21; DANDI leaves three genotypes empty; one CRCNS session
-names its mouse "JFXXXX"; DANDI's pole position is labelled mm but holds values near 6e11.
+names its mouse "JFXXXX"; DANDI's pole position is labelled mm but holds values from 0 to about 1.4e12; CRCNS gives
+the whisker of five L4 C2 cells as C1 or as C1 and C2, and DANDI does not say which whisker it holds.
 
 The attempt record, with the reasons and the differences from the paper's method, is
 [`attempts/hires-2015-02.yaml`](../../attempts/hires-2015-02.yaml).

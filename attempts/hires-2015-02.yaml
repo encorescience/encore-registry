@@ -26,7 +26,6 @@ provenance:
     platform: GitHub Actions
     url: https://github.com/encorescience/encore-registry/actions/runs/49220630478
 outcomes:
-outcomes:
 - claim: recordings-counts
   outcome: reproduced
   notebook: reproduce_hires_2015.ipynb
@@ -146,7 +145,9 @@ outcomes:
     6B legend and the Results describe the example's counts without groups, and the groupings
     themselves rest on OPTICS parameters the paper does not give, so no reading has a better basis.
     Question for the authors - were the counts of Figure 6B taken over all touches with ICI above
-    250 ms, or within one of the five touch groups, and which?
+    250 ms, or within one of the five touch groups, and which? The round-2 verifier reads the
+    criterion as giving reproduced through Cell 11's group; the outcome is kept, and the criterion's
+    acceptance of any group of any cell is asked of a reader (questions/hires-2015.yaml).
 - claim: text-spikes-per-touch
   outcome: reproduced
   notebook: reproduce_hires_2015.ipynb
@@ -237,8 +238,8 @@ outcomes:
   measured: [31, 6]
   notes: All 31 L4 C2 cells have a latency under both PCTH readings, on both datasets. Of the 10
     outside cells, 6 (DANDI) or 8 (CRCNS) have one from first-touch PCTHs and 10 or 9 from all-touch
-    PCTHs, not 4. The search 0 to 50 ms finds crossings in weak cells at 0 to 6 ms, which are not
-    touch responses. The CRCNS metadata's own onsetLatency is given for 4 outside cells, as the
+    PCTHs, not 4, so the claim's main point, that only 4 outside cells have a latency, fails. Many of
+    these latencies are 0 to 6 ms. The CRCNS metadata's own onsetLatency is given for 4 outside cells, as the
     paper says. The criterion gives no rule for one of the two counts matching; the C2 count
     matches and the outside count does not, so the claim holds in part. Whether the search window
     is read as the paper meant is asked of a reader (questions/hires-2015.yaml).
@@ -311,8 +312,9 @@ outcomes:
   output: claim:fig3c-touch-spikes-l4c2
   notes: The readings disagree, and the criterion blocks the claim when they do. The share of spikes
     is within tolerance under all 16 readings (68.0 to 77.0%); the share of time under 12 of 16 on
-    each dataset, falling to 13.0 to 13.3% under two circular-shift readings and rising to 16.6 to
-    17.5% under some 0 to 200 ms readings. Under the first reading (latency from all-touch PCTHs,
+    each dataset. It falls below the band under circular-shift readings (one on DANDI, 13.1%; two
+    on CRCNS, 13.0 and 13.3%) and rises above it under 0 to 200 ms readings (three on DANDI, 16.6 to
+    17.3%; two on CRCNS, 17.3 and 17.5%). Under the first reading (latency from all-touch PCTHs,
     spike times shuffled uniformly over exploration time, nearest onset before the spike, t_i from 0
     to 100 ms) the L4 C2 cells have 73.5% (DANDI) or 72.6% (CRCNS) touch-coupled spikes in 14.9% or
     14.4% of exploration time, against 70.6 +- 20.9% in 14.9%; under the five seeds 73.5 to 73.6%
@@ -428,7 +430,8 @@ outcomes:
     touches (51 to 54% correct) against 0.89 to 0.97 for C2, with the 95% bounds apart. Reading (b)
     fails under one reading, the fraction detected with the non-touch window ending at onset, which
     reaches 95% at 182 (DANDI) or 168 (CRCNS) neurons; in percent correct the outside population
-    never exceeds 63%. Under every reading the claim would be partially reproduced.
+    never exceeds 63%. So (a) and (b) both hold under 7 of the 8 readings on each dataset, and (b)
+    fails under the eighth; taken over all readings the claim would be partially reproduced.
 - claim: fig4b-touch-time-precision
   outcome: not_reproduced
   notebook: reproduce_hires_2015.ipynb
@@ -450,10 +453,10 @@ outcomes:
     classifier's rates estimated from a random half of each drawn neuron's cycles and the test
     responses taken from the other half. No phase difference up to 180 deg reaches 76% correct
     under any reading, for C2 or outside cells; the best percent correct is 0.56 to 0.59 (median of
-    100 runs). The response these readings take, the spikes of one cycle in one 3 deg bin or a
-    Poisson draw from the rate there, holds too few spikes (about 0.1 per cycle per neuron over 120
-    bins) to tell phases apart, so the paper's decoder must have used another response; the
-    criterion blocks the claim when no reading reproduces it. Question for the authors - what
+    100 runs). The response these readings take is the spikes of one cycle in one 3 deg bin or a
+    Poisson draw from the rate there, with about 0.1 spikes per cycle per neuron over 120 bins. The
+    criterion blocks the claim when no reading reproduces it, and gives no path to not reproduced;
+    this is asked of a reader (questions/hires-2015.yaml). Question for the authors - what
     response and likelihood did the phase classifier use?
 - claim: fig5c-modulation-index
   outcome: reproduced
@@ -613,7 +616,7 @@ findings:
     the 5 s trial in 504 of 5978 trials, up to 22.5 s after the pole-in time.
 - kind: metadata_insufficient
   about: data
-  severity: minor
+  severity: major
   datasets: ["000013", crcns-ssc-5]
   notebook: reproduce_hires_2015.ipynb
   output: finding-labels
@@ -666,8 +669,8 @@ findings:
 - kind: methods_unavailable
   about: paper
   statement: For Figure 4C the Methods do not say what the population response to a whisking phase
-    is, nor how phase bins without spikes enter the naive Bayes likelihood; the readings tried give
-    resolutions from 3 deg to none. For Figure 6D the comparison of data and model is shown only in
+    is, nor how phase bins without spikes enter the naive Bayes likelihood; under every reading tried no
+    phase difference reaches 76% correct (best 0.56 to 0.59). For Figure 6D the comparison of data and model is shown only in
     a figure. Question for the authors - what response and likelihood, and what comparison?
 - kind: methods_unavailable
   about: paper
@@ -1010,3 +1013,287 @@ verifications:
     response: No change. Problem 8 (DANDI cells 20, 40 and 45 have spikes about 10 ms late relative to
       the whisker data, and nothing corrects it) does not change an outcome; the DANDI files are
       tested as deposited, the CRCNS results beside them show the effect, and finding 1 reports it.
+- date: '2026-12-14'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 2. The full executed notebook of the first revision, with its conclusions and
+    summary, the helper module hires.py, the claims file, the README and this record, with the
+    paper's full text. Its report is transcripts/hires-2015/verifier-2-report.md. The report says it
+    agrees with 43 of the 45 outcomes and disagrees with two, but names one disagreement,
+    example-cell-ff-around-touch; under the same heading it says phase-mod-l4-vs-l5 is reproduced
+    as the criterion tests it, so that claim is recorded as agreed.
+  results:
+  - claim: recordings-counts
+    agrees: true
+    outcome: reproduced
+    response: No change.
+  - claim: recordings-mice
+    agrees: true
+    outcome: partially_reproduced
+    reason: Now accepts partially reproduced. Two of four expected values are within tolerance (cell
+      25), and the criterion has no rule for a partial match.
+    response: No change.
+  - claim: behavior-performance
+    agrees: true
+    outcome: reproduced
+    response: No change.
+  - claim: behavior-sample-epoch
+    agrees: true
+    outcome: reproduced
+    response: No change.
+  - claim: behavior-whisking-bouts
+    agrees: true
+    outcome: partially_reproduced
+    reason: Now accepts partially reproduced. Two of three expected values are within tolerance (cell
+      34), and the criterion has no rule for a partial match. The README's statement that the
+      behaviour is reproduced is not supported, since two of the four behaviour claims are partially
+      reproduced (cells 35, 38).
+    response: No change of outcome. The README now names the two behaviour claims that are
+      reproduced and the two that are partially reproduced.
+  - claim: behavior-touches-reaction
+    agrees: true
+    outcome: partially_reproduced
+    response: No change; the README now says it is partially reproduced.
+  - claim: example-cell-rates
+    agrees: true
+    outcome: reproduced
+    response: No change.
+  - claim: example-cell-sample-ff
+    agrees: true
+    outcome: reproduced
+    response: No change.
+  - claim: example-cell-touch-window
+    agrees: true
+    outcome: not_reproduced
+    response: No change.
+  - claim: example-cell-ff-around-touch
+    agrees: false
+    outcome: reproduced
+    reason: The criterion says that if the Figure 1 cell does not match, the claim is reproduced only
+      if one cell does, and it has no clause that blocks the claim when the touch readings disagree.
+      Cell 52 shows Cell 11 matching under two of four groupings on both datasets, so by the
+      criterion the outcome is reproduced, with the change of cell recorded. To report about the
+      claims file, that match is 1 group in 422 tested, the pre-touch count is within tolerance in
+      only 9 to 10 of them, and a criterion that accepts any group of any cell is close to passing
+      by chance.
+    response: Kept blocked, methods_underspecified, and the disagreement is recorded; no change is
+      proposed. Cell 11 matches only within the per-group reading of the touches, and there under
+      two of the four groupings and not the other two. The groupings are the criterion-named readings
+      of fig6s1b (OPTICS minimum points, inter-contact interval), whose own criterion counts a result
+      that holds under some of them as holding in part, and the paper gives no basis to prefer one
+      (protocol, author step 1.6). With the pooled touches no cell matches. The criterion's
+      acceptance of any group of any cell, and what it should give when the touch readings
+      disagree, is now asked of a reader (questions/hires-2015.yaml). Cell 53 and the claim's notes
+      give both views.
+  - claim: text-spikes-per-touch
+    agrees: true
+    outcome: reproduced
+    response: No change.
+  - claim: text-whisking-rates
+    agrees: true
+    outcome: not_reproduced
+    response: No change.
+  - claim: example-cell-phase-modulation
+    agrees: true
+    outcome: reproduced
+    response: No change.
+  - claim: table1-l4-c2
+    agrees: true
+    outcome: partially_reproduced
+    reason: Remaining from point 1, the Table 1 depth values (L4 C2 mean 0.69) still rest on depths
+      fitted to a median of 6 to 8 spikes.
+    response: No change. The notebook shows each depth beside that of an untuned cell with the same
+      spikes; the record's notes for the phase claims say how far they rest on the fitted depths.
+  - claim: table1-l4-outside
+    agrees: true
+    outcome: partially_reproduced
+    response: No change.
+  - claim: table1-l5
+    agrees: true
+    outcome: partially_reproduced
+    response: No change.
+  - claim: latency-determinable
+    agrees: true
+    outcome: partially_reproduced
+    reason: Accepts partially reproduced for the same reason. Both PCTH readings give the same outcome
+      (all 31 C2 cells match; 6 to 10 outside cells against 4; cell 75), so the else
+      methods_underspecified clause does not apply. The record should say that the claim's main
+      point, only 4 outside cells, fails. The notes' statement that the crossings at 0 to 6 ms are
+      not touch responses is an interpretation; cell 75 shows only the latency values.
+    response: No change of outcome. The notes and cell 76 now say that the main point fails; the
+      interpretation of the 0 to 6 ms crossings is removed from the notes.
+  - claim: l4-outside-weaker-touch
+    agrees: true
+    outcome: reproduced
+    response: No change.
+  - claim: l5-higher-rates
+    agrees: true
+    outcome: reproduced
+    response: No change.
+  - claim: phase-mod-l4-inside-outside
+    agrees: true
+    outcome: reproduced
+    response: No change.
+  - claim: phase-mod-l4-vs-l5
+    agrees: true
+    outcome: reproduced
+    reason: Reproduced as the criterion tests it, on depths as fitted. With the main mask the
+      bias-corrected variants fail (p = 0.14 to 0.47; cell 86). Only 5 of 28 L4 C2 cells exceed the
+      untuned 95th percentile (cell 84). Point 1 remains, as the result still rests on depths fitted
+      to a median of 6 to 8 spikes.
+    response: No change. The notes and cell 87 already give the bias-corrected variants and say that
+      the result rests on the depths being taken as fitted.
+  - claim: whisking-rate-l4-no-change
+    agrees: true
+    outcome: blocked
+    reason: The assumption of reading (ii) from round 1 was withdrawn, and the claim is now blocked as
+      its criterion requires.
+    response: No change.
+  - claim: whisking-rate-l5-increase
+    agrees: true
+    outcome: reproduced
+    response: No change.
+  - claim: fig3c-touch-spikes-l4c2
+    agrees: true
+    outcome: blocked
+    reason: The single-reading assumption from round 1 was withdrawn, and the claim is now blocked as
+      its criterion requires. Cell 97 and the notes say the time share falls to 13.0 to 13.3% under
+      two circular-shuffle readings on each dataset, but on DANDI only one circular reading fails
+      (13.14%) and its other three failures are high values (16.58, 17.21, 17.26) (cell 96).
+      Remaining from point 12, the cutoff rule gives t_w of 49 to 100 ms (cell 46); this is a
+      claims-file issue, put to a reader.
+    response: No change of outcome. Cell 97 and the notes now give the failing readings per dataset
+      (DANDI one low, 13.1%, and three high, 16.6 to 17.3%; CRCNS two low, 13.0 and 13.3%, and two
+      high, 17.3 and 17.5%). The cutoff rule stays with the reader.
+  - claim: fig3c-touch-spikes-outside
+    agrees: true
+    outcome: blocked
+    reason: Blocked by dependency, which follows protocol step 1.5. It fails under every one of its
+      own readings (cell 99).
+    response: No change.
+  - claim: fig3c-touch-spikes-l5
+    agrees: true
+    outcome: blocked
+    reason: Blocked by dependency, which follows protocol step 1.5.
+    response: No change.
+  - claim: fig3d-touch-phase-l4c2
+    agrees: true
+    outcome: blocked
+    reason: Blocked by dependency, which follows protocol step 1.5. It fails under every one of its
+      own readings (cell 104). The cutoff rule (point 12) gives t_w of 49 to 100 ms (cell 46), which
+      drives the fig3d time shares; a claims-file issue, put to a reader.
+    response: No change.
+  - claim: fig3d-touch-phase-outside
+    agrees: true
+    outcome: blocked
+    reason: Blocked by dependency, which follows protocol step 1.5. It fails under every one of its
+      own readings (cell 106).
+    response: No change.
+  - claim: fig3d-touch-phase-l5
+    agrees: true
+    outcome: blocked
+    reason: Blocked by dependency, which follows protocol step 1.5.
+    response: No change.
+  - claim: fig3d-phase-only
+    agrees: true
+    outcome: blocked
+    reason: Blocked by dependency, which follows protocol step 1.5.
+    response: No change.
+  - claim: fig4a-touch-detection-c2
+    agrees: true
+    outcome: blocked
+    reason: Point 4 is resolved; the time point is now chosen on the training half, and the seeds give
+      16 to 19.
+    response: No change.
+  - claim: fig4a-touch-detection-outside
+    agrees: true
+    outcome: blocked
+    reason: Blocked by dependency, which follows protocol step 1.5. The notes say that under every
+      reading the claim would be partially reproduced, but cell 117 shows (a) and (b) both holding
+      under 7 of the 8 readings per dataset, with only a1/detected failing (b); partially reproduced
+      is the overall outcome, not the outcome per reading.
+    response: No change of outcome. The notes and cell 118 now say that (a) and (b) both hold under 7
+      of the 8 readings on each dataset and (b) fails under the eighth, so that partially reproduced
+      is the outcome over all readings.
+  - claim: fig4b-touch-time-precision
+    agrees: true
+    outcome: not_reproduced
+    response: No change.
+  - claim: fig4c-phase-decoding
+    agrees: true
+    outcome: blocked
+    reason: Now accepts blocked. The criterion says else methods_underspecified, and cell 123 shows no
+      reading reaching 76% correct. To report, not correct, that criterion leaves no path to
+      not_reproduced. Cell 124's so the paper's decoder must have used another goes beyond the
+      outputs, which show only that these readings cannot reach 76%. Finding 11's the readings tried
+      give resolutions from 3 deg to none is left over from the leaking round-1 decoder.
+    response: No change of outcome. Cell 124 and the claim's notes no longer say what the paper's
+      decoder must have used; finding 11 now says that no phase difference reaches 76% correct under
+      any reading. The missing path to not reproduced is asked of a reader (questions/hires-2015.yaml).
+  - claim: fig5c-modulation-index
+    agrees: true
+    outcome: reproduced
+    response: No change.
+  - claim: fig5-modulation-correlations
+    agrees: true
+    outcome: reproduced
+    response: No change.
+  - claim: fig6s1b-clusters-less-variable
+    agrees: true
+    outcome: partially_reproduced
+    reason: Remaining from point 5, the fifth touch group always has p about 1 (median 0.996 to 1.0;
+      cell 132) because of the claims file's reading (3), which is what makes the all-groups reading
+      fail. This is a claims-file issue, now put to a reader.
+    response: No change; the question stays with the reader.
+  - claim: fig6cd-ff-near-binomial
+    agrees: true
+    outcome: reproduced
+    reason: Cell 136 says the mean minimum FF after touch is 0.51 to 0.68; the outputs give 0.494
+      (CRCNS) and 0.501 (DANDI).
+    response: No change of outcome. Cell 136 now says 0.49 to 0.68.
+  - claim: fig6d-not-refractory
+    agrees: true
+    outcome: blocked
+    reason: Point 6 is resolved; the per-group readings are now run (cell 138).
+    response: No change.
+  - claim: fig6e-sample-epoch-ff
+    agrees: true
+    outcome: reproduced
+    response: No change.
+  - claim: fig6e-random-38ms-ff
+    agrees: true
+    outcome: reproduced
+    response: No change.
+  - claim: fig6e-touch-38ms-ff
+    agrees: true
+    outcome: reproduced
+    response: No change.
+  - claim: fig6e-touch-10ms-ff
+    agrees: true
+    outcome: reproduced
+    response: No change.
+  - claim: fig6e-similar-touch-ff
+    agrees: true
+    outcome: reproduced
+    reason: Cell 151 says 0.51 to 0.70; the minimum is 0.494 (CRCNS) and 0.501 (DANDI). The record's
+      0.494 to 0.700 is correct.
+    response: No change of outcome. Cell 151 now says 0.494 to 0.700.
+  - claim: whisk-cycle-spikes
+    agrees: true
+    outcome: reproduced
+    response: No change.
+  findings:
+  - finding: 1
+    agrees: true
+    reason: The named cell, finding-cell20-clock (cell 11), shows a DANDI ephys offset of 0 ms for
+      Cell 20 against -10 ms for Cells 19 and 21, a latency of 18 ms in DANDI against 8 ms in CRCNS
+      and in the metadata, and a PCTH peak at 25 ms against 15 ms. Cell 5 corroborates it, with a
+      median DANDI - CRCNS spike difference of +9.93 ms for Cell 20 and about -0.4 ms for every other
+      cell except 40. The Cell 40 part is stated as unresolved, and correctly so. Critical is the
+      right rating, as the spikes and whisker data are on different clocks and nothing in the DANDI
+      file marks it.
+    response: Kept critical. The verifier also said finding 6 (the whisker of Cells 8 and 25 given as
+      C1 in CRCNS, and DANDI not saying which whisker it holds) might be under-rated, being at least
+      major for DANDI users if the tracked whisker is wrong, though the outputs cannot settle it. It
+      is now rated major, the highest rating for a problem the data cannot settle, as the whisker
+      variables a main analysis needs carry no whisker identity in DANDI.
