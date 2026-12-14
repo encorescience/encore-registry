@@ -336,6 +336,27 @@ findings:
   severity: critical
   notebook: reproduce_ramachandran_2026.ipynb
   output: finding-shared-spikes
+- kind: metadata_error
+  severity: critical
+  found: on_prompt
+  statement: Recordings are deposited more than once under different subjects or conditions. The population
+    spike counts in 5 ms bins of 36 pairs of the 213 files with units correlate at 0.457 to 0.904, against at
+    most 0.254 for the other 22542 pairs. Thirteen files of BH674 match BH678's files of the same condition
+    (0.860 to 0.904), and all 14 of BH677's match BH675's (0.781 to 0.800); the shams of BH674 and BH675 match
+    those of BH703 and BH696 (0.752 and 0.726); BH680's 3000_150_10V matches BH703's 1500_600_10v (0.878), and
+    both correlate with BH703_1500_300_10v (0.496 and 0.511). Among files with trials, BH670's 30_300_40V
+    (2025-06-06) and 30_300_50V (2025-06-09), BH670 and BH673 3000_150_10V, BH670 and BH672 4500_100_10V, and
+    BH672 and BH673 30_300_30V are pairs, each with identical trial start and stop times. The files do not say
+    which label is right.
+  notebook: earlier_findings.ipynb
+  output: finding-duplicate-recordings
+- kind: paper_inconsistency
+  found: on_prompt
+  statement: The Methods give the 30 Hz, 0.6% DC condition a TBD of 300 µs, which at 30 Hz is a 0.9% duty
+    cycle. A 0.6% duty cycle at 30 Hz needs 200 µs, 300 cycles of 1.5 MHz, which is how the 58 files coded
+    30_300 read when the second field is taken as cycles.
+  notebook: earlier_findings.ipynb
+  output: finding-30hz-tbd
 verifications:
 - date: '2026-12-14'
   kind: agent
@@ -931,3 +952,59 @@ verifications:
       rates the worst; units whose trains are another unit's, or that are the ultrasound pulses shared with up
       to 12 other units, are spike trains that hold another unit's spikes, and nothing in the files shows it.
       Finding 5 is kept major, which the verifier found defensible.
+reconciliation:
+  earlier: ramachandran-2026-01
+  date: '2026-12-14'
+  blind: true
+  findings:
+  - finding: 1
+    status: still_present
+    now: 1
+    note: Finding 1 reports the same units tables with spike_times as the only column, for 12696 units in 213
+      files, and raw-trace files with no units.
+  - finding: 2
+    status: still_present
+    now: 2
+    note: Finding 2 names the same 84 files of BH677, BH678, BH694, BH695, BH696 and BH703, with no trials
+      table or other stimulus times.
+  - finding: 3
+    status: still_present
+    now: 13
+    note: Finding 12 of this attempt is about spikes shared by units within one file, not files repeated
+      across subjects. In earlier_findings.ipynb the same pairs correlate at 0.457 to 0.904 (next pair 0.254),
+      and the four pairs with trials have identical trial tables; added as finding 13.
+  - finding: 4
+    status: still_present
+    now: 6
+    note: Finding 6 reports the same pair, sub-BH643_ecephys.nwb and sub-BH643_ses-20241220T195303_ecephys.nwb
+      (BH643_4500_67_50V), with identical samples and trial times.
+  - finding: 5
+    status: still_present
+    now: 4
+    note: Finding 4 reports the same identifier codes, with the second field in microseconds or cycles,
+      1500_600 fitting both and BH677_300_15000_10V neither, no calibration from voltage to pressure and no
+      description of the control recordings.
+  - finding: 6
+    status: still_present
+    now: 5
+    note: Finding 5 reports the same device, A1x32-Poly3-10mm-50-177-A32, in the units files with trials,
+      against the flexible NET electrode of the paper and of the raw files.
+  - finding: 7
+    status: still_present
+    now: 7
+    note: Finding 7 reports the same trial counts against the 505 of the Methods, 346 to 499 mostly in BH672's
+      files of 2025-05-12 and 46 in BH643_30_15000_50V. The part it does not cover also holds in
+      earlier_findings.ipynb, with trials of 2.2 s in all 129 units files with trials, 1.5 s in all 55 raw
+      files, and only start_time and stop_time in the trials tables.
+  - finding: 8
+    status: still_present
+    now: 10
+    note: Finding 10 reports the same 18 subjects against the paper's 10 rats, and the repeats under BH677 and
+      BH678 are in finding 13. The rest also holds in earlier_findings.ipynb, where all 12 subjects with
+      trials are P24W over 2024 and 2025 and the 6 without trials have sex U.
+  - finding: 9
+    status: still_present
+    now: 14
+    note: This attempt does not report it. The Methods still give a TBD of 300 µs for 30 Hz and 0.6% DC, which
+      is 0.9%, and the 58 files coded 30_300 give 0.6% only when read as cycles (earlier_findings.ipynb);
+      added as finding 14.

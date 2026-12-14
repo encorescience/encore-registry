@@ -40,5 +40,7 @@ The attempt record, with what was found about the dataset, is
 - `reproduce_ramachandran_2026.ipynb`: the data check, the flexible half of the artifact claims, and a table
   of all-unit responses by condition that tests no claim. It takes about 13 minutes, most of it streaming
   file metadata, spike times and five whole raw recordings for the spectrum of reading F1.
+- `earlier_findings.ipynb`: the reconcile run's check of the findings of the earlier attempt
+  `ramachandran-2026-01` that this attempt did not report.
 - `nettfus.py`: listing and reading the files, the stimulation parameters from the identifiers, unit
   responses, pulse-phase locking, spikes shared between units and the spectral measures. Other notebooks on this dandiset can import it.
