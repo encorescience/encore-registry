@@ -1,0 +1,372 @@
+schema_version: 3
+id: jercog-2019-01
+datasets:
+- archive: crcns
+  id: hc-22
+  version: unversioned
+  doi: 10.6080/K09W0CP7
+  relation: primary
+paper: doi:10.1038/s41467-019-10139-7
+date: '2026-12-14'
+entry: jercog-2019
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-5
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/49216561882
+outcomes:
+- claim: recorded-and-analysed-neurons
+  outcome: reproduced
+  notebook: reproduce_jercog_2019.ipynb
+  output: claim:recorded-and-analysed-neurons
+  measured:
+  - 1244
+  - 729
+  notes: The file holds 1244 cells over 115 animal-days of 12 mice, the same cells in each environment
+    of a day, matching the paper's 1244 exactly. Analysed neurons are 729 under selection reading (b)
+    (rate above 0.1 Hz, at least 20 used spatial bins, headings over more than 50 degrees) on the main
+    occupancy reading, within 697 +/- 69.7; 703 and 731 under two other occupancy readings. Reading (a)
+    gives 1082 and reading (c) 939, both outside the tolerance. Counted per animal-day, as the paper's
+    1244 is.
+  deviations:
+  - The occupancy rule's level is open in the claims file; the main reading applies it to spatial bins
+    with 500 ms in total over at least 4 visits (Methods, Data analysis, "Inclusion criteria for spatial
+    bins"), and the other readings are shown. A visit is a run of consecutive frames in the bin, which
+    the paper does not define.
+  - Mean rate and spike count are taken over the frames in the file (median 34.1 min), with spike counts
+    recovered as rate times frames over 29.97 (whole numbers in 95% of bins).
+- claim: fig1a-spatial-information
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: reproduce_jercog_2019.ipynb
+  notes: The significance test circularly shifts each spike train against the trajectory (Methods, Data
+    analysis, paragraph 3). hc-22 holds spike counts per (x, y, H) bin, not spike times; the paper's shuffles
+    move spikes and headings frame by frame. The null distribution depends on the spike train's timing,
+    which the file does not hold. Not run.
+- claim: fig1a-place-variance-small
+  outcome: reproduced
+  notebook: reproduce_jercog_2019.ipynb
+  output: claim:fig1a-place-variance-small
+  measured: 10.2
+  notes: 'Reading (a) of the criterion (squared error of r(x, y) as a prediction of r(x, y, H) over used
+    bins). Main reading, selection (a): median 10.2% over 1082 cells, 99.4% below 50%, largest 57.9%.
+    Over all usable occupancy and selection readings the median is 10.2% to 19.2% and at least 96.8% of
+    cells are below 50%; per animal 5.1% to 12.5%. In place of the neurons with significant spatial information,
+    the top 69.5% by spatial information have medians of 9.8% to 21.3%, and the top 10% 12.7% to 31.9%.
+    The reading xyH_visit_dropH keeps a median of 5 spatial bins per cell and gives medians above 90%;
+    it is shown but not usable. Reading (b) of the criterion needs spike counts per frame and was not
+    run.'
+  deviations:
+  - The "most significant neurons" were taken as those with the highest spatial information (bits per
+    spike), since significance (fig1a-spatial-information) cannot be computed without spike times. This
+    is an assumption.
+  - The occupancy rule's level is open in the claims file; the main reading applies it to spatial bins
+    with 500 ms in total over at least 4 visits (Methods, Data analysis, "Inclusion criteria for spatial
+    bins"), and the other readings are shown. A visit is a run of consecutive frames in the bin, which
+    the paper does not define.
+  assumed: true
+- claim: fig1d-hd-tuning
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: reproduce_jercog_2019.ipynb
+  output: claim:fig1d-hd-tuning
+  notes: hc-22 holds spike counts per (x, y, H) bin, not spike times; the paper's shuffles move spikes
+    and headings frame by frame. A surrogate of the heading permutation was drawn per spatial bin from
+    the recovered counts (hc22.shuffle_cell) for every Environment A cell under each occupancy and selection
+    reading. With spikes on separate frames, 8.0% to 98.1% of cells are above the 95th percentile and
+    74.4% to 100% above the shuffle mean (main reading, selection (a), 87.2% and 98.4%); with spikes in
+    frames of two, 47.1% to 68.0% and 69.1% to 82.7%; in frames of three, 25.2% to 37.9% and 46.4% to
+    56.5%. The outcome turns on how spikes share frames, which the file cannot tell. Run under the claim's
+    seed only.
+- claim: supfig3-angular-sampling
+  outcome: not_reproduced
+  notebook: reproduce_jercog_2019.ipynb
+  output: claim:supfig3-angular-sampling
+  measured:
+  - 0.37
+  - 0.423
+  notes: Each cell's used spatial bins ranked by heading uniformity. Mean strength with the most uniform
+    10% of bins is 0.370 (reading (a), one minus resultant length) and 0.341 (reading (b), entropy), against
+    0.423 with all bins (1082 cells); the mean rises with each 10% added (Spearman rho +1.0 under both),
+    so leaving out less uniform bins lowers the tuning. 28.1% and 17.1% of cells are stronger with the
+    top 10%. Ranking the session's bins once gives 0.346 against 0.394 on the same 892 cells.
+  deviations:
+  - The uniformity measure and the ranking are open; both readings of the claims file and a session-level
+    ranking were run, and all give the same direction.
+  - Run on the main occupancy reading only.
+- claim: supfig4-time-shift
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: reproduce_jercog_2019.ipynb
+  output: claim:supfig4-time-shift
+  notes: hc-22 holds spike counts per (x, y, H) bin, not spike times; the paper's shuffles move spikes
+    and headings frame by frame. Spikes were put on random frames of their (x, y, H) bin (pseudo spike
+    trains, which reproduce the stored rates at zero shift, 0.4237 against 0.4234). With spikes on separate
+    frames the mean strength falls from 0.424 to at most 0.356 for shifts of 0.5 s or more; in frames
+    of two, to at most 0.413; in frames of three it rises to as much as 0.451. Whether the shift lowers
+    the tuning depends on the spike timing within bins, which the file does not hold.
+- claim: fig1f-not-behavioural
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: reproduce_jercog_2019.ipynb
+  notes: Uses the heading shuffle of fig1d-hd-tuning (Methods, shuffling procedure 3). hc-22 holds spike
+    counts per (x, y, H) bin, not spike times; the paper's shuffles move spikes and headings frame by
+    frame. Not run.
+- claim: fig2b-rh-tuning
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: reproduce_jercog_2019.ipynb
+  output: claim:fig2b-rh-tuning
+  notes: Uses the heading shuffle of fig1d-hd-tuning. hc-22 holds spike counts per (x, y, H) bin, not
+    spike times; the paper's shuffles move spikes and headings frame by frame. Under the claims file's
+    reading (a) of the RH strength (theta per bin from bin centres) the RH strength equals the HD strength
+    for any reference point (largest difference 3.3e-16), so it would repeat the fig1d-hd-tuning surrogate;
+    reading (b) needs theta per frame with spikes per frame.
+- claim: model-fit
+  outcome: reproduced
+  notebook: reproduce_jercog_2019.ipynb
+  output: claim:model-fit
+  measured: 729
+  notes: 'Fitted to 729 Environment A cells (main reading), all spanning more than 50 degrees under both
+    readings of "responsive"; 538 (73.8%) converged within fminsearch''s default 800 evaluations, and
+    the model is above 0 in every used bin for all. 53.2% of reference points sit on a bin centre, where
+    theta is singular (atan2(0, 0)); the area variant (cosine averaged over 3 by 3 positions in each bin)
+    leaves 4.0% there. Fits on the readings xyH_total_dropH and xyH_total_dropxy: 731 and 593 cells, 78.0%
+    and 75.5% converged.'
+  deviations:
+  - scipy's Nelder-Mead with fminsearch's defaults (initial steps 5% and 0.00025, tolerances 1e-4, 800
+    iterations) in place of MATLAB fminsearch (Methods, Model fitting).
+  - Coordinates in bins of 5 cm, theta from bin centres; the area variant is shown.
+  - The place-field centre of mass used as start is taken from the map of spikes over time in each occupied
+    spatial bin (mean over occupied headings).
+  - The occupancy rule's level is open in the claims file; the main reading applies it to spatial bins
+    with 500 ms in total over at least 4 visits (Methods, Data analysis, "Inclusion criteria for spatial
+    bins"), and the other readings are shown. A visit is a run of consecutive frames in the bin, which
+    the paper does not define.
+- claim: fig2cd-variance-increase
+  outcome: not_reproduced
+  notebook: reproduce_jercog_2019.ipynb
+  output: claim:fig2cd-variance-increase
+  measured:
+  - 0.232
+  - 6.44
+  notes: Reading (a). Mean fractional increase 0.232 (expected 0.12 +/- 0.012), largest 6.44 (expected
+    0.6 +/- 0.06), median 0.116; 10.2% of cells exceed 0.6. Converged fits only, mean 0.193 and largest
+    4.12; area variant 0.236 and 6.44; other occupancy readings 0.218 and 0.219 (largest 3.74 and 4.02).
+    The increase of the mean VE over the mean VE place is 0.166. Reading (b) needs spike counts per frame
+    and was not run.
+  deviations:
+  - The occupancy rule's level is open in the claims file; the main reading applies it to spatial bins
+    with 500 ms in total over at least 4 visits (Methods, Data analysis, "Inclusion criteria for spatial
+    bins"), and the other readings are shown. A visit is a run of consecutive frames in the bin, which
+    the paper does not define.
+- claim: other-environments-similar
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: reproduce_jercog_2019.ipynb
+  notes: Depends on fig1d-hd-tuning and fig2b-rh-tuning, blocked as data missing. The file holds Environments
+    B and C for the same cells.
+- claim: fig3b-preferred-angle-zero
+  outcome: reproduced
+  notebook: reproduce_jercog_2019.ipynb
+  output: claim:fig3b-preferred-angle-zero
+  notes: 461 of 729 preferred angles in the 36 degree bin centred on zero, the most populated; 63.2% within
+    18 degrees; V-test toward zero u = 31.5, p below 1e-16. The same for g > 0 and g < 0 apart, for converged
+    fits, the area variant (382 of 729) and the two other occupancy readings (503 of 731, 369 of 593).
+  deviations:
+  - The occupancy rule's level is open in the claims file; the main reading applies it to spatial bins
+    with 500 ms in total over at least 4 visits (Methods, Data analysis, "Inclusion criteria for spatial
+    bins"), and the other readings are shown. A visit is a run of consecutive frames in the bin, which
+    the paper does not define.
+- claim: fig3a-negative-modulation
+  outcome: not_reproduced
+  notebook: reproduce_jercog_2019.ipynb
+  output: claim:fig3a-negative-modulation
+  measured: 59.0
+  notes: 59.0% of 729 fitted cells have negative g (expected 38 +/- 3.8%); 61.9% of converged fits, 59.1%
+    with the area variant, 59.0% and 60.5% on the other occupancy readings; per animal 44.0% to 70.2%.
+    g and theta_p are not identified apart (g cos(x) = -g cos(x - 180 deg)), so the sign is set by the
+    search from g = 0, theta_p = 0; the paper does not say how it settled this.
+  deviations:
+  - The occupancy rule's level is open in the claims file; the main reading applies it to spatial bins
+    with 500 ms in total over at least 4 visits (Methods, Data analysis, "Inclusion criteria for spatial
+    bins"), and the other readings are shown. A visit is a run of consecutive frames in the bin, which
+    the paper does not define.
+- claim: fig3c-reference-point-locations
+  outcome: not_reproduced
+  notebook: reproduce_jercog_2019.ipynb
+  output: claim:fig3c-reference-point-locations
+  measured:
+  - 77.9
+  - 9.7
+  - 12.3
+  notes: 'Inside, near and distal are 77.9%, 9.7%, 12.3% (distal beyond 150 cm) and 77.9%, 8.2%, 13.9%
+    (beyond 75 cm), against 64%, 7%, 29%. Area variant 74.5%, 13.0%, 12.5%; other occupancy readings 80.4%,
+    9.6%, 10.0% and 78.6%, 10.1%, 11.3%. Among converged fits 0.0% are beyond 150 cm: distal points come
+    from searches stopped at 800 evaluations while the point ran off; 53 lie beyond 1 km.'
+  deviations:
+  - Coordinates taken in bins of 5 cm (a 50 cm box of 10 bins), as the file's positions are in undocumented
+    units.
+  - The occupancy rule's level is open in the claims file; the main reading applies it to spatial bins
+    with 500 ms in total over at least 4 visits (Methods, Data analysis, "Inclusion criteria for spatial
+    bins"), and the other readings are shown. A visit is a run of consecutive frames in the bin, which
+    the paper does not define.
+- claim: significant-cells-same-parameters
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: reproduce_jercog_2019.ipynb
+  notes: Depends on fig1d-hd-tuning and fig2b-rh-tuning (which cells are significant), blocked as data
+    missing.
+- claim: fig3f-distal-south-east
+  outcome: blocked
+  blocked_by: metadata_insufficient
+  notebook: reproduce_jercog_2019.ipynb
+  output: claim:fig3f-distal-south-east
+  notes: On the main fit, the bins at data angles 90 and 126 degrees hold 17 and 21 distal points against
+    an upper limit of 15, under both surrogates and both distal bounds, and the in-box histogram has no
+    bin above the band under surrogate (b) (surrogate (a) finds the 126 degree bin). With +x east (data
+    description), these are bearings 180 and 216 degrees if +y is south, which meets the criterion, and
+    0 and 324 degrees if +y is north, which does not; the file does not document which. On the other occupancy
+    readings the bins above are at 126 and 162 degrees, bearings 216 and 252 or 324 and 288, so the S-E
+    part fails under both orientations there.
+- claim: fig3e-no-central-clustering
+  outcome: not_reproduced
+  notebook: reproduce_jercog_2019.ipynb
+  output: claim:fig3e-no-central-clustering
+  measured: 25
+  notes: A claim of absence; the paper's test finds the effect. With points inside the box (reading (a)),
+    25 of 100 bins of the smoothed density lie above the 95th percentile of uniform surrogates (23 to
+    25 over the five seeds; 21 with the HWHM kernel; 34 with the area fit; 37 and 40 on the other occupancy
+    readings); the largest is 1.09 times the percentile, and central density is 2.09 times edge density.
+    Reading (b), with near points on a 20 by 20 grid, has 125 of 400 bins above.
+  deviations:
+  - Reading (b) uses a grid from -5 to 15 bins (25 cm around the box), a standard choice the paper does
+    not give.
+  - The occupancy rule's level is open in the claims file; the main reading applies it to spatial bins
+    with 500 ms in total over at least 4 visits (Methods, Data analysis, "Inclusion criteria for spatial
+    bins"), and the other readings are shown. A visit is a run of consecutive frames in the bin, which
+    the paper does not define.
+- claim: fig3g-no-place-reference-correlation
+  outcome: not_reproduced
+  notebook: reproduce_jercog_2019.ipynb
+  output: claim:fig3g-no-place-reference-correlation
+  measured:
+  - 0.285
+  - 0.246
+  notes: 'Reading (a), reference points inside the box: r = 0.285 for x (p = 4.5e-12) and 0.246 for y
+    (p = 2.7e-09), outside the index-shuffle band (about -0.08 to 0.08) under all five seeds; area fit
+    0.308 and 0.322; other occupancy readings 0.337 and 0.251, 0.340 and 0.281. Reading (b), all fitted
+    cells: r = -0.003 (p = 0.93) and -0.023 (p = 0.53), inside the band, as the paper reports, with coordinates
+    dominated by distal points up to 1e13 cm away. Asked of the paper''s authors (finding).'
+  deviations:
+  - 'The readings give different outcomes. Reading (a) was adopted: the Results speak of "the location
+    of the reference point within the enclosure", and a Pearson correlation over coordinates reaching
+    1e13 cm is not informative. Reading (b), the legend''s "each neuron", reproduces the claim. This is
+    an assumption.'
+  - The occupancy rule's level is open in the claims file; the main reading applies it to spatial bins
+    with 500 ms in total over at least 4 visits (Methods, Data analysis, "Inclusion criteria for spatial
+    bins"), and the other readings are shown. A visit is a run of consecutive frames in the bin, which
+    the paper does not define.
+  assumed: true
+- claim: supfig9-distal-all-environments
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: reproduce_jercog_2019.ipynb
+  notes: Depends on other-environments-similar (blocked as data missing) and on fig3f-distal-south-east.
+- claim: supfig9c-global-remapping
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: reproduce_jercog_2019.ipynb
+  notes: Depends on other-environments-similar, blocked as data missing.
+- claim: supfig9d-reference-point-stability
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: reproduce_jercog_2019.ipynb
+  notes: Depends on other-environments-similar, blocked as data missing.
+- claim: cutoff-robustness
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: reproduce_jercog_2019.ipynb
+  notes: Depends on fig1d-hd-tuning and fig2b-rh-tuning, blocked as data missing.
+findings:
+- kind: data_missing
+  about: data
+  severity: major
+  statement: The data set holds binned rates r(x, y, H) per cell and the trajectories, but no spike times
+    and no unbinned positions, though the paper's data statement says "All cells raw data are available
+    at CRCNS". Every shuffle of the paper (circular shifts of spike trains, heading permutations, time
+    shifts) needs spikes frame by frame, so its significance tests cannot be repeated; a surrogate from
+    the counts gives 8% to 98% of cells significant depending on how spikes share frames.
+  notebook: reproduce_jercog_2019.ipynb
+  output: finding-no-spike-times
+- kind: metadata_error
+  severity: minor
+  statement: The data description calls the columns of TrajectoryAnglesAnimalDay (xx, yy, aa, lm) bin
+    indices; they are continuous positions, in units it does not give (spans of about 130 by 115 for a
+    50 cm arena), and angles in degrees.
+  notebook: reproduce_jercog_2019.ipynb
+  output: finding-trajectory-not-indices
+- kind: metadata_error
+  severity: minor
+  statement: The data description gives 1326 neurons and 40 min per environment and day; the file holds
+    1244 cells (the paper's count), and 13 of 345 sessions are longer than 40 min (up to 57.5 min).
+  notebook: reproduce_jercog_2019.ipynb
+  output: finding-counts-and-lengths
+- kind: metadata_error
+  severity: minor
+  statement: The data description lists arrays the file does not hold (the ...OS arrays, VarAngleAnimalDay,
+    VarEgoLMAnimalDay) and a time-delay dimension of which the file holds only the zero delay.
+  notebook: reproduce_jercog_2019.ipynb
+  output: finding-no-spike-times
+- kind: other
+  about: data
+  severity: major
+  statement: RateBigBinsXYLMAnimalDay (rates against the angle to a reference point) holds 4008 cells
+    per environment against 1244 in RateBigBinsXYDirectionAnimalDay, and the two differ on 104 of 115
+    animal-days, so its cells cannot be matched to the others. Its reference points are not given.
+  notebook: reproduce_jercog_2019.ipynb
+  output: finding-lm-cell-counts
+- kind: metadata_insufficient
+  severity: major
+  statement: The data description puts heading 0 towards the east and +x, but does not say whether +y
+    is north or south. Claims about compass directions (the south-east concentration of distal reference
+    points) cannot be decided; the occupancy shows no mark of the pellet near the S-E corner that would
+    settle it.
+  notebook: reproduce_jercog_2019.ipynb
+  output: finding-room-orientation
+- kind: selection_undocumented
+  about: data
+  severity: minor
+  statement: The trajectories hold only frames kept by a speed rule (speeds above about 4 file units per
+    s, median 34 min of the 40), which the data description does not state; the frames are at 29.97 Hz
+    (rate times frames over 29.97 gives whole spike counts), where the description and paper give 1/30
+    s.
+  notebook: reproduce_jercog_2019.ipynb
+  output: finding-speed-rule-and-units
+- kind: other
+  about: data
+  severity: minor
+  statement: 48 of 345 trajectories hold frames that are NaN in x, y and heading (432 in all, at most
+    22 in a session).
+  notebook: reproduce_jercog_2019.ipynb
+  output: finding-nan-frames
+- kind: methods_unavailable
+  statement: Question for the authors. The 697 analysed neurons "satisfied a set of minimal response and
+    sampling criteria" that the paper does not list. This attempt counts 729 cells above 0.1 Hz with at
+    least 20 used spatial bins (the model-fitting rule); were these the criteria, and was the occupancy
+    rule (500 ms over at least 4 visits) applied to each spatial bin or to each spatial and heading bin?
+- kind: methods_unavailable
+  statement: Question for the authors. In R = alpha + g cos(theta - theta_p), g and theta_p are not identified
+    apart (g cos(x) = -g cos(x - 180 deg)). How was the sign of g fixed for the 38% of neurons with negative
+    g, and how was theta handled when the reference point fell on a bin centre? Here, from g = 0 and theta_p
+    = 0, 59% of fits end with negative g.
+- kind: methods_unavailable
+  statement: 'Question for the authors. Which neurons enter the correlation of Fig. 3g: those with reference
+    points within the enclosure (Results) or every fitted neuron (legend, Methods procedure 6)? Here the
+    first gives r = 0.29 and 0.25 (p below 1e-8), the second r near 0.'
