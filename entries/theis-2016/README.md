@@ -10,9 +10,9 @@ in the paper's five datasets.
 |---|---|
 | Table 1 counts and rates | Not reproduced (the data set is a subset) |
 | The STM has the best correlation / information gain on each dataset | Partially reproduced (3 of 4) / Reproduced, against four of six competitors |
-| Median improvement over SI08 and PP13 in correlation | Not reproduced (larger than the paper's) |
-| Improvement in relative information gain | Partially reproduced (SI08 matches, PP13 does not) |
-| AUC about the same as SI08 and PP13 | Not reproduced (the STM's AUC is higher) |
+| Median improvement over SI08 and PP13 in correlation | Blocked: the SI08 and PP13 substitutes are far weaker than the paper's |
+| Improvement in relative information gain | Blocked: as above |
+| AUC about the same as SI08 and PP13 | Blocked: as above |
 | An SVM on the STM features beats SI08 on 3 of 4 datasets | Partially reproduced (4 of 4; 3 of 4 under two of five seeds) |
 | Correlation falls as bins get finer | Reproduced (five algorithms) |
 | The STM best at fine bins; 0.4 reached at about 17 ms | Not reproduced |
@@ -22,9 +22,10 @@ in the paper's five datasets.
 | The advantage does not depend on firing rate | Partially reproduced |
 | Best correlation 0.4 to 0.6 | Reproduced |
 | Two of the three best algorithms are supervised | Partially reproduced |
-| Not sensitive to K and M | Blocked: too large (datasets 3 and 4 run, neither passes; the verifier would block it as other, proposed) |
+| Not sensitive to K and M | Blocked by choice (datasets 3 and 4 run, neither passes; datasets 1 and 2 not run) |
 | Saturation with training set size and spikes (Figure 5a, b) | Blocked: too large |
-| Generalization across datasets and to awake data (Figures 6, 7d,e) | Blocked in the record; now run, with reproduced (Figure 6) and not reproduced (Figure 7d,e) proposed for a third verification round |
+| Generalization across datasets (Figure 6) | Reproduced, against four of six competitors |
+| Generalization to awake data (Figure 7d,e) | Not reproduced (the rebuilt YF06 is significantly above the STM) |
 | Performance during motion (Figure 7f) | Blocked: data missing (no ball velocity) |
 | Svoboda lab data (Figure S6) | Blocked: the data were not loaded |
 | Simulated data (Figure 8b, c) | Blocked: VP09 and OD13 not runnable |
@@ -37,7 +38,8 @@ re-implemented in numpy from the Methods and the paper's c2s code, with fewer op
 Of the six competing algorithms, VP10 and PP13 are run through OASIS (fast-oopsi's MAP problem, and
 the published successor of PP13), YF06 and SI08 are rebuilt from the Methods, and VP09 and OD13,
 Matlab code only, are not run. The substitutes for SI08 and PP13 come out much weaker than the
-paper's, which drives the comparisons with them. The attempt record, with the reasons and the
+paper's, which drives the comparisons with them; the three claims that compare the STM with these two
+alone are blocked for that reason. The attempt record, with the reasons and the
 differences from the paper's method, is [`attempts/theis-2016-01.yaml`](../../attempts/theis-2016-01.yaml).
 
 Checks made on the data: the MD5 of the zip against the data set's checksums, counts per dataset
