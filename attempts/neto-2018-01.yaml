@@ -33,7 +33,7 @@ outcomes:
     recordings and their ReadMe and loading scripts, and docs/ holds DataSummary.xlsx,
     ElectrodePattern.xlsx, MapElectrodes.pdf and the data description; none gives an impedance
     (cell finding-no-impedance-data). The paper's data page, http://www.kampff-lab.org/polytrode-impedance/,
-    returned 404 on 2026-12-14, and the authors' code repository (themeaningofbrain, folder
+    returned HTTP 404 when the notebook requested it (cell finding-data-link), and the authors' code repository (themeaningofbrain, folder
     _2018_Impedance_Paper_JN) holds scripts only, as the claims file describes it.
 - claim: fig1e-pedot-impedance-stable
   outcome: blocked
@@ -97,7 +97,10 @@ outcomes:
     mean over channels is 1.98 uV as sigma_Median and 2.05 uV as sigma_RMS, both within
     2.0 +- 0.1 uV. The spread over channels is a standard deviation of 0.29 uV (sigma_Median)
     and 0.28 uV (sigma_RMS), channels 1.56 to 2.91 uV, wider than the paper's 0.1; the criterion
-    judges the mean.
+    judges the mean. The standard error is 0.05 uV, so the paper's 0.1 matches neither and its
+    meaning is not known. The spectrum of the shorted recording shows no amplifier band edge below
+    14.25 kHz, so its stated 30 kHz rests on its ReadMe; read at 20 kHz, its means would be 1.95 uV
+    (sigma_Median) and 2.02 uV (sigma_RMS), also within tolerance.
 - claim: fig2h-urethane-noise-reduced
   outcome: reproduced
   notebook: reproduce_neto_2018.ipynb
@@ -112,7 +115,9 @@ outcomes:
     p = 3.4e-17, below the legend's 0.001 and 0.0001 marks. Each recording shows it (pristine
     against PEDOT 8.31 against 5.76, 8.47 against 5.91, 8.38 against 5.77 uV). The two CA1
     urethane recordings, not in Fig. 2H, give 7.71 against 5.48 uV (29.0%). Without channel 3
-    the reduction is 31.8%.
+    the reduction is 31.8%. The 48 values per type are 16 electrodes measured in three recordings,
+    so the channel-level p-value overstates the evidence; with each electrode counted once (its
+    mean over the recordings) the test gives U = 0, p = 1.5e-06, still below 0.0001.
   deviations:
   - Filter, measure and test as for fig2c-saline-noise.
 - claim: fig2h-ketamine-noise
@@ -127,7 +132,10 @@ outcomes:
     tolerance. The difference of means is 0.53 uV against 1.79 uV in saline, while the recording
     means range from 14.23 to 16.84 uV (pristine) and 13.43 to 16.93 uV (PEDOT); the difference
     is 0.14 uV in animal B and 0.91 uV in animal C, and PEDOT is lower in five of the six
-    recordings. The Mann-Whitney test, reported and not judged, gives U = 3485, p = 0.0036. The
+    recordings. The Mann-Whitney test, reported and not judged, gives U = 3485, p = 0.0036 over the
+    96 channel values and U = 48, p = 0.0027 with each of the 16 electrodes per type counted once;
+    both rest on one probe in two animals, and neither says whether Fig. 2H marks this comparison
+    as significant. The
     statement's reading that the saline reduction is likely preserved but masked is an
     interpretation; the numbers fit it.
   deviations:
@@ -153,16 +161,25 @@ outcomes:
 - claim: units-sorted
   outcome: blocked
   blocked_by: too_large
+  notebook: reproduce_neto_2018.ipynb
+  output: too-large-units-sorted
   notes: The criterion allows two readings. (a) The authors' curated clusters are not in the
     data set, which holds no spike times, templates or cluster labels (cell
     finding-no-spike-sorting), and are not public elsewhere; DataSummary.xlsx gives only the
     count per recording (summing to 103). (b) A fresh sort. The paper's Kilosort (the MATLAB
-    version) needs MATLAB and a CUDA GPU, which the runner lacks. Kilosort4 4.1.7 on the
-    runner's CPUs, timed while preparing (not run in the notebook), took 174 s for the first
-    120 s of amplifier2017-02-02T15_49_35, at 1.9 GB of memory; the 11 in vivo recordings hold
-    8,594 s, so the sort alone is estimated at about 3.5 h, over the 60 minute notebook limit
-    and the time left in the run. Reading (b) would also replace the manual Phy curation, which
+    version) needs MATLAB and a CUDA GPU, which the runner lacks. The notebook times Kilosort4
+    4.1.7 on the runner's four CPUs (cell too-large-units-sorted) on the first 20 s and 60 s of
+    amplifier2014-11-13T14_59_40, the longest ketamine recording; they took 36 s and 98 s, at most
+    4.3 GB of memory for the whole notebook, which is 1.56 s per second of 30 kHz data and a fixed
+    cost of 5 s per run. The 11 in vivo recordings hold 211,984,800 samples per channel (8,594 s),
+    so the sort alone is estimated at 3.1 h, over the 60 minute notebook limit. Reading (b) would also replace the manual Phy curation, which
     cannot be repeated, by thresholds the paper does not give (finding 4).
+  deviations:
+  - The timing uses Kilosort4, the CPU-capable successor of the paper's Kilosort (Methods, Analysis,
+    paragraph 3), with default settings and drift correction off for the short blocks. The electrode
+    positions are read from the data set's MapElectrodes.pdf, a schematic, scaled to the 25 um pitch
+    of the A1x32-Poly3-5mm-25s-177 probe (Methods); this is a standard choice for a timing. The
+    time per sample measured at 30 kHz is applied to the five urethane recordings at 20 kHz too.
 - claim: fig2i-largest-p2p-electrode-type
   outcome: blocked
   blocked_by: too_large
@@ -225,5 +242,130 @@ findings:
 - kind: other
   about: paper
   statement: The paper's Data Availability statement points to
-    http://www.kampff-lab.org/polytrode-impedance/, which returned 404 on 2026-12-14. The
+    http://www.kampff-lab.org/polytrode-impedance/, which returned HTTP 404 on 2026-12-14. The
     recordings are on CRCNS as evi-1 (doi 10.6080/K07M064M), which the paper does not cite.
+  notebook: reproduce_neto_2018.ipynb
+  output: finding-data-link
+verifications:
+- date: '2026-12-14'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: The first executed notebook with the conclusion cells and the summary removed, the helper module
+    and the claims file, with the paper's full text. The verifier listed the CRCNS bucket itself for the
+    blocked claims and tested evi1.noise_per_channel and evi1.bandpass on synthetic white noise. It had no
+    attempt record and took the claims from the claims file. Its report is
+    transcripts/neto-2018/verifier-1-report.md.
+  results:
+  - claim: fig1d-gold-impedance-unstable
+    agrees: true
+    outcome: blocked
+    reason: It listed the bucket itself. evi-1/live holds only the 15 recording tar.gz files, the docs,
+      checksums.md5 and filelist.txt; both xlsx files have one sheet, and orig/ holds only an old
+      description. There are no 1 kHz impedance values anywhere.
+    response: No change to the outcome. The paper's data link is now requested in the notebook (cell
+      finding-data-link), which records HTTP 404 (point B6).
+  - claim: fig1e-pedot-impedance-stable
+    agrees: true
+    outcome: blocked
+    reason: Same as fig1d-gold-impedance-unstable.
+    response: No change.
+  - claim: fig2b-impedance-values
+    agrees: true
+    outcome: blocked
+    reason: Same as fig1d-gold-impedance-unstable; cell 16 also finds no file whose name mentions
+      impedance.
+    response: No change.
+  - claim: fig2c-saline-noise
+    agrees: true
+    outcome: reproduced
+    reason: Pristine 5.61 (paper 5.7 +- 0.4), PEDOT 3.82 (3.9 +- 0.4), reduction 32.0% (30 +- 3),
+      Mann-Whitney p = 6.8e-17 with PEDOT lower. The SD reading (0.44, 0.36) matches the stated +- 0.4;
+      the SEM reading (0.06, 0.05) does not. It noted (B2) that channel 3 on P2 is kept as PEDOT, as the
+      paper's code does, with variants without it, and called this handled well.
+    response: No change. The values are the same in the new run.
+  - claim: fig2c-saline-rms-median-similar
+    agrees: true
+    outcome: reproduced
+    reason: The ratio of mean sigma_RMS to mean sigma_Median is 1.002 (pristine) and 1.007 (PEDOT), well
+      inside the 10% margin; per channel it ranges 0.988 to 1.033.
+    response: No change.
+  - claim: fig2d-thermal-noise
+    agrees: true
+    outcome: blocked
+    reason: There are no impedance spectra in the archive; no part can be tested.
+    response: No change.
+  - claim: electronic-noise
+    agrees: true
+    outcome: reproduced
+    reason: sigma_Median 1.98 uV and sigma_RMS 2.05 uV, both within 2.0 +- 0.1, and all 32 channels are
+      below 4 uV. It noted (B5) that the channel SD of 0.29 uV matches neither the stated spread of 0.1
+      nor the SEM of about 0.05, and that the meaning of the paper's 0.1 is left unexplained. It also
+      noted (B4) that the shorted recording shows no amplifier band edge below 9 kHz, so its stated
+      30 kHz is not confirmed by the spectrum, and asked for a spectrum out to 15 kHz over more than
+      its first second.
+    response: The notebook now prints the standard error (0.051 uV) and the conclusion says the paper's
+      0.1 matches neither it nor the standard deviation, so its meaning is not known. A new data check
+      (cell after the first-second spectrum) gives the shorted recording's spectrum over its whole 23 s
+      out to 14.25 kHz, which shows no sharp edge, and its noise read at 20 kHz, 1.95 and 2.02 uV, still
+      within tolerance. The outcome is unchanged.
+  - claim: fig2h-urethane-noise-reduced
+    agrees: true
+    outcome: reproduced
+    reason: Pristine 8.39 (8.4 +- 0.4), PEDOT 5.81 (5.8 +- 0.5), reduction 30.7%, p = 3.4e-17, below
+      0.0001; the SDs (0.39, 0.47) match the stated spreads. It noted (B3) that the tests treat 48
+      channel values as independent when they are the same 16 electrodes per type re-measured in 3
+      recordings, so the p-values are inflated, but the effect is so large that the outcome stands.
+    response: Added a test with each electrode counted once (its mean over the recordings), U = 0,
+      p = 1.5e-06, still below 0.0001; the conclusion and the notes say why it is shown. The outcome is
+      unchanged.
+  - claim: fig2h-ketamine-noise
+    agrees: true
+    outcome: reproduced
+    reason: Pristine 15.52 (15.4 +- 1.2), PEDOT 15.00 (14.8 +- 1.3). The "likely preserved but masked"
+      part is interpretive and not judged; it is consistent with the output, a 0.53 uV difference
+      against 1.79 uV in saline, with PEDOT lower in 5 of 6 recordings. It added (B3) that the
+      unjudged p = 0.0036 should not be read as evidence that the paper's Fig. 2H marking is right or
+      wrong.
+    response: Added the electrode-level test (U = 48, p = 0.0027), and the conclusion and the notes now
+      say that neither p-value says whether Fig. 2H marks this comparison as significant. The outcome
+      is unchanged.
+  - claim: fig2h-ketamine-noisier-than-urethane
+    agrees: true
+    outcome: reproduced
+    reason: Ketamine is higher for both types (15.52 vs 8.39, 15.00 vs 5.81), and the distributions do
+      not overlap.
+    response: No change.
+  - claim: fig2h-rms-exceeds-median-in-vivo
+    agrees: true
+    outcome: reproduced
+    reason: 4 of 4 groups, and every one of the 288 channel values.
+    response: No change.
+  - claim: units-sorted
+    agrees: true
+    outcome: blocked
+    reason: Blocked, data_missing for reading (a), and reading (b) not run. No sorting files exist in the
+      archive; the 103 is DataSummary.xlsx's copy of Table S1, not a reproduction. Reading (b), a fresh
+      Kilosort run, is possible with the deposited raw data. The notebook calls it too_large but gives
+      no timing, resource estimate or attempted run, so as recorded it is an unsupported statement
+      (B1), and it decides the outcome of three claims.
+    response: The notebook now times Kilosort4 on the runner's four CPUs on the first 20 s and 60 s of
+      the longest ketamine recording (cell too-large-units-sorted), 36 s and 98 s, and estimates the
+      sort of all 11 in vivo recordings at 3.1 h, over the 60 minute notebook limit. The estimate in
+      the record now comes from that cell, in place of the run made while preparing. The outcome stays
+      blocked, too_large.
+  - claim: fig2i-largest-p2p-electrode-type
+    agrees: true
+    outcome: blocked
+    reason: No units; it would be testable under reading (b) of units-sorted.
+    response: Blocked for the same reason as units-sorted, now shown by the timing cell.
+  - claim: fig2i-p2p-similar
+    agrees: true
+    outcome: blocked
+    reason: Same as fig2i-largest-p2p-electrode-type.
+    response: As for fig2i-largest-p2p-electrode-type.
+  - claim: voltage-divider-loss
+    agrees: true
+    outcome: reproduced
+    reason: 7.14%, 0.76% and 18.75%. The 0.76% is outside the +-0.1 tolerance, but the criterion
+      explicitly accepts a value that rounds to the printed one, and it rounds to 1%.
+    response: No change.

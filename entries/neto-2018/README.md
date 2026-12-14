@@ -26,17 +26,19 @@ under ketamine or urethane. It holds no impedance measurements and no spike sort
 | Voltage-divider signal loss of 7%, 1% and 20% | Reproduced |
 
 The spike claims need the authors' curated spike sorting, which is not deposited; sorting the
-eleven recordings again with Kilosort4 on the runner's CPUs was estimated at about 3.5 hours, over
-the time limit. The record, with the reasons and the differences from the paper's method, is
+eleven recordings again with Kilosort4 on the runner's CPUs, timed in the notebook on two blocks of
+one recording, would take about 3 hours, over the time limit. The record, with the reasons and the differences from the paper's method, is
 [`attempts/neto-2018-01.yaml`](../../attempts/neto-2018-01.yaml).
 
 Checks made on the data: the MD5 of every file read against the data set's checksums, DataSummary
 against Supplementary Table S1, the coating pattern against the paper's code and against the noise
 of each channel in saline, the recording parameters of every ReadMe against the values (offset,
-type, rail values, durations), the sampling rates of the saline recordings against the amplifier's
-band edge, and recordings or channels deposited twice.
+type, rail values, durations), the sampling rates of the saline and shorted recordings against the
+amplifier's band edge (it confirms the saline rates; the shorted recording shows no edge), and
+recordings or channels deposited twice.
 
-- `reproduce_neto_2018.ipynb`: the analysis. It takes about ten minutes, nearly all of it
-  streaming and filtering the recordings.
-- `evi1.py`: streaming the recordings from the CRCNS bucket and the noise measures. Other
+- `reproduce_neto_2018.ipynb`: the analysis. It takes about 15 minutes: streaming and filtering
+  the recordings, and about 3 minutes timing Kilosort4.
+- `evi1.py`: streaming the recordings from the CRCNS bucket, the noise measures and the Kilosort4
+  timing. Other
   notebooks on this data set can import it.

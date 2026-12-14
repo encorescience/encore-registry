@@ -20,6 +20,11 @@ Where the parameters come from:
   Analysis, paragraph 2; Noise32chProbe.py, through the claims file). sigma_RMS is computed as
   the root mean square, as the code does, and the standard deviation is also returned; after
   the 250 Hz high-pass the two differ by less than the printed precision.
+- Electrode positions, for the Kilosort timing only (claim units-sorted): the column and order of
+  each channel are read from the data set's MapElectrodes.pdf, a schematic, and scaled so that the
+  vertical pitch within a column is 25 um and the columns are 20 um apart (Methods: "inter-site
+  pitch of 22-25 um", A1x32-Poly3-5mm-25s-177). This is a standard choice: it sets which channels
+  Kilosort treats as neighbours, and so cannot change the run time by much.
 - PEDOT and pristine channel lists come from the data set's ElectrodePattern.xlsx, read live,
   and are compared with the lists of the paper's code (PEDOT_CODE, PRISTINE_CODE, from the
   claims file's opening comment).
@@ -167,6 +172,69 @@ def noise_per_channel(rec: dict) -> pd.DataFrame:
                      "raw_median_value": float(np.median(raw[:, ch])),
                      "at_rail": int(np.sum((raw[:, ch] == np.iinfo(raw.dtype).min) | (raw[:, ch] == np.iinfo(raw.dtype).max)))})
     return pd.DataFrame(rows)
+
+
+def head_raw(name: str, seconds: float, fs: float, dtype=np.uint16, offset: float = 32768) -> np.ndarray:
+    """The first `seconds` of one recording as signed 16-bit values (n_samples x 32), centred by the
+    ReadMe's offset. Only the start of the tar.gz is streamed."""
+    n_bytes = int(seconds * fs) * N_CHANNELS * 2
+    with fsspec.open(BUCKET + f"data/{name}.tar.gz", block_size=2**22) as fh:
+        with tarfile.open(fileobj=fh, mode="r|gz") as tf:
+            for m in tf:
+                if m.name.endswith(".bin"):
+                    b = tf.extractfile(m).read(n_bytes)
+                    break
+    x = np.frombuffer(b, dtype=dtype).astype(np.int32) - int(offset)
+    return x.astype(np.int16).reshape(-1, N_CHANNELS)
+
+
+def probe_geometry() -> dict:
+    """Kilosort4 probe dictionary from MapElectrodes.pdf (see the module docstring)."""
+    import pypdf
+    parts = []
+    page = pypdf.PdfReader(io.BytesIO(read_doc("MapElectrodes.pdf"))).pages[0]
+    page.extract_text(visitor_text=lambda t, cm, tm, fd, fs: parts.append((t.strip(), tm[4], tm[5])) if t.strip().isdigit() else None)
+    ch = np.array([int(p[0]) for p in parts])
+    x, y = np.array([p[1] for p in parts]), np.array([p[2] for p in parts])
+    col = np.digitize(x, [250, 300])                       # left, centre and right columns of the schematic
+    centre_step = np.median(np.diff(np.sort(y[col == 1]))) # one row of the centre column, in points
+    xc, yc = np.zeros(N_CHANNELS), np.zeros(N_CHANNELS)
+    xc[ch], yc[ch] = col * 20.0, (y - y.min()) / centre_step * 25.0
+    assert sorted(ch) == list(range(N_CHANNELS))
+    return {"chanMap": np.arange(N_CHANNELS), "xc": xc, "yc": yc, "kcoords": np.zeros(N_CHANNELS), "n_chan": N_CHANNELS}
+
+
+def time_kilosort(x: np.ndarray, fs: float) -> dict:
+    """Run Kilosort4 on the CPU on a block of raw data (n_samples x 32, int16) and return the
+    wall time and the number of clusters. Default Kilosort4 settings, with drift correction off
+    (nblocks = 0) since the blocks are short. Kilosort reads a binary file, so the block is written
+    to a temporary folder, with the outputs, and the folder is removed."""
+    import contextlib
+    import logging
+    import tempfile
+    import time
+    import warnings
+    from pathlib import Path
+
+    import torch
+    from kilosort import run_kilosort
+
+    with tempfile.TemporaryDirectory() as d:
+        x.tofile(Path(d) / "block.bin")
+        logging.disable(logging.INFO)   # Kilosort4 logs every step, and draws progress bars, on the console
+        t0 = time.time()
+        try:
+            with contextlib.redirect_stderr(io.StringIO()), warnings.catch_warnings():
+                warnings.simplefilter("ignore")
+                res = run_kilosort(settings={"n_chan_bin": N_CHANNELS, "fs": fs, "nblocks": 0}, probe=probe_geometry(),
+                                   filename=Path(d) / "block.bin", data_dtype="int16", results_dir=Path(d) / "out",
+                                   device=torch.device("cpu"), verbose_console=False)
+        finally:
+            wall = time.time() - t0
+            logging.disable(logging.NOTSET)
+        clu = res[2]   # run_kilosort returns ops, spike times, cluster of each spike, ...
+    return {"seconds_of_data": x.shape[0] / fs, "samples": x.shape[0], "wall_s": wall,
+            "clusters": int(len(np.unique(clu)))}
 
 
 def summarise(name: str, first_seconds: float = 1.0) -> dict:
