@@ -1,0 +1,6 @@
+I marked both papers `partial`, and `papers/match/crcns-cai-1.yaml` passes validation. The dataset's description file decided both. It says the data are described in Akerboom 2012 "figure 9" and Chen 2013 "figure 3". It also has three folders: `GCaMP5k_9cells_Akerboom2012`, `GCaMP6f_11cells_Chen2013` and `GCaMP6s_9cells_Chen2013`. All of them hold simultaneous calcium imaging and loose-seal cell-attached recordings in mouse visual cortex.
+
+- **doi:10.1038/nature12354 (Chen et al. 2013): `partial`.** I changed this from the checks verdict of `primary`. The dataset holds only the Fig. 3 recordings of 9 GCaMP6s and 11 GCaMP6f neurons. The rest of the paper's findings come from data that are not in it: the cultured-neuron screen, the zebrafish and fly experiments, and the orientation tuning of spines and dendrites.
+- **doi:10.1523/jneurosci.2601-12.2012 (Akerboom et al. 2012): `partial`.** The dataset holds only the Fig. 9 recordings of 9 GCaMP5k cells. There was no text for this paper under `paper/`, so I judged it from its Europe PMC abstract. The abstract describes many other systems, from cultured neurons and retina to worm, fly and zebrafish. Its electrophysiology result compares GCaMP5 against GCaMP3, and the dataset holds no GCaMP3 cells.
+
+Neither paper names the datasets holding its other data, so `data_in` is left empty for both.
