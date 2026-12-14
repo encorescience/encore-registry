@@ -20,9 +20,9 @@ calibration measurements of the manipulators and the test pulse recording are no
 | Large spikes only within 50 um | Reproduced |
 | 38 to 5 uV at 50 to 150 um | Reproduced |
 | No spike at 150 um or more | Not reproduced |
-| SpikeDetekt finds all spikes of 2014_11_25_Pair3.0 (Fig. 4D) | Reproduced, resting on an assumption |
+| SpikeDetekt finds all spikes of 2014_11_25_Pair3.0 (Fig. 4D) | Not reproduced |
 | SpikeDetekt finds 23% of the spikes of 2014_03_26_Pair2.0 (Fig. 4E) | Reproduced |
-| Propagation velocity of 0.55 m/s (Fig. 5C) | Reproduced, resting on an assumption |
+| Propagation velocity of 0.55 m/s (Fig. 5C) | Reproduced |
 | A localized signature on the 128-channel probe (Fig. 5E) | Reproduced |
 | Depths of 800 to 1,800 um, both probe types | Partially reproduced |
 | 10 to 15 neurons per site | Reproduced (a calculation) |
@@ -33,7 +33,9 @@ reasoning and the differences from the paper's method.
 The spike counts, JTA amplitudes and distances of Table 1 come out of the files exactly, with the
 methods of the authors' code. The data set lacks one row of Table 1 (2014_10_10_Pair2.0); one depth in
 DataSummary.xlsx is a typing error, one distance does not follow from its coordinates, and the point the
-probe coordinates refer to is given only as a marker on a drawing. The attempt record, with the reasons
+probe coordinates refer to is given only as a marker on a drawing. In Fig. 4D, channel 18 is second
+by one event under the claims file's two adjacency graphs, and first under the graph of the authors'
+prb generator, which the claims file does not name. The attempt record, with the reasons
 and the differences from the paper's method, is
 [`attempts/neto-2016-01.yaml`](../../attempts/neto-2016-01.yaml).
 
@@ -41,10 +43,12 @@ Checks of the data against its description made in the notebook: the archives ag
 and the ReadMes (probe type, ADC channel, gain, distance, closest electrode), the formats and scales of
 the files, the sampling rate and the sample counts of the two files of each pair, the probe maps, and the
 shared clock of the juxtacellular and extracellular files (the JTA at the spike times against the same
-times shifted by 50 ms).
+times shifted by 50 ms, and a noise floor from 20 shifts), DataSummary.xlsx against the paper's
+Table 1 (equal in every column of its 34 rows), and a screen of every ADC channel for test pulses (none
+found).
 
 - `reproduce_neto_2016.ipynb`: the analysis. It streams the 80 GB of tar.gz archives once, four at a
-  time, and takes about 16 minutes.
+  time, and takes about 25 to 30 minutes.
 - `neto.py`: streaming the archives, the juxtacellular spike detection, the JTA, the peak-to-peak
   amplitude, the site geometry and distances, and the SpikeDetekt runs, with where each parameter comes
   from. Other notebooks on this data set can import it.

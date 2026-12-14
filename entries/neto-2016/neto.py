@@ -68,11 +68,13 @@ def archive_to_pair(archive: str) -> str:
     return f"{m.group(1)}_Pair{m.group(2)}.{m.group(3)}"
 
 
-def read_summary(path: str | None = None) -> pd.DataFrame:
-    """DataSummary.xlsx (the data set's docs) or the paper's Table 1, as a table with short column names."""
-    src = path or f"{BASE}/docs/DataSummary.xlsx"
-    with fsspec.open(src, "rb") as f:
-        raw = pd.read_excel(io.BytesIO(f.read()), header=None)
+def read_summary(path: str | None = None, blob: bytes | None = None) -> pd.DataFrame:
+    """DataSummary.xlsx (the data set's docs) or the paper's Table 1 (as bytes), as a table with short column
+    names."""
+    if blob is None:
+        with fsspec.open(path or f"{BASE}/docs/DataSummary.xlsx", "rb") as f:
+            blob = f.read()
+    raw = pd.read_excel(io.BytesIO(blob), header=None)
     head = raw.iloc[1, 2:].tolist()
     body = raw.iloc[2:, 2:].copy()
     body.columns = head
@@ -90,6 +92,41 @@ def read_summary(path: str | None = None) -> pd.DataFrame:
         if c not in ("pair", "depth_raw"):
             body[c] = pd.to_numeric(body[c])
     return body.reset_index(drop=True)
+
+
+# The paper's supplement (Europe PMC's supplementary files of PMC5002440, the version of record), read only to
+# compare its Table 1 with DataSummary.xlsx; and the authors' repository at the commit the claims file read.
+SUPPLEMENT = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC5002440/supplementaryFiles"
+REPO = "https://raw.githubusercontent.com/georgedimitriadis/themeaningofbrain/f138cf500a3ca6c8d76613c942787d9f073d67a7"
+
+
+def read_table1() -> pd.DataFrame:
+    """The paper's Supplemental Table 1 (Table_1.xlsx in the supplement's zip), streamed, nothing on disk."""
+    import zipfile
+    with fsspec.open(SUPPLEMENT, "rb") as f:
+        z = zipfile.ZipFile(io.BytesIO(f.read()))
+    return read_summary(blob=z.read("Table_1.xlsx"))
+
+
+def authors_prb_graph():
+    """The adjacency graph that the authors' prb generator builds for the 32-channel probe, by running their
+    function: _generate_adjacency_graph of Layouts/Probes/klustakwik_prb_generator.py on the grid of
+    Layouts/Probes/neuronexus32chprobe.py (electrode_amplifier_index_on_grid, 23 rows of 3), with steps_r=3,
+    steps_c=3 as create_32channels_nn_prb passes them. Returns the undirected edges, the call line of
+    neuronexus32chprobe.py and the generator's generate_prb_file, for the notebook to print."""
+    import ast
+    with fsspec.open(f"{REPO}/Layouts/Probes/klustakwik_prb_generator.py", "rt") as f:
+        gen_src = f.read()
+    with fsspec.open(f"{REPO}/Layouts/Probes/neuronexus32chprobe.py", "rt") as f:
+        probe_src = f.read()
+    ns = {}
+    exec(compile(gen_src, "klustakwik_prb_generator.py", "exec"), ns)   # imports numpy only
+    m = re.search(r"electrode_amplifier_index_on_grid = np.array\((\[.*?\])\)", probe_src, re.S)
+    grid = np.array(ast.literal_eval(m.group(1))).reshape(23, 3)
+    g = ns["_generate_adjacency_graph"](grid, steps_r=3, steps_c=3)
+    edges = {frozenset((int(a), int(b))) for a, ns_ in g.items() for b in ns_}
+    call = re.search(r"prb_gen.generate_prb_file\(.*?\)", probe_src, re.S).group(0)
+    return edges, " ".join(call.split()), ns["generate_prb_file"]
 
 
 def parse_readme(blob: bytes) -> dict:
@@ -143,8 +180,12 @@ def drawing_rgb(blob: bytes) -> np.ndarray:
 
 # --- juxtacellular spikes ----------------------------------------------------------------------------------
 
-def find_peaks(trace: np.ndarray, threshold: float, gain: float, inter_spike=30):
-    """Juxtacellular spike times (samples) and the trace in volts, as find_peaks of the authors' code (M1)."""
+def find_peaks(trace: np.ndarray, threshold: float, gain: float, inter_spike=30, keep="argmax"):
+    """Juxtacellular spike times (samples) and the trace in volts, as find_peaks of the authors' code (M1).
+
+    keep="argmax" keeps the largest value of each chained group, also for a negative threshold, where it is the
+    least negative minimum (the authors' code); keep="extreme" keeps the most negative one for a negative
+    threshold, a variant shown for the two pairs with negative thresholds."""
     v = (trace.astype(np.float64) - trace.mean()) * (10.0 / (65536 * gain))
     d = np.diff(np.sign(np.diff(v)))
     d = d < 0 if threshold > 0 else d > 0
@@ -154,7 +195,8 @@ def find_peaks(trace: np.ndarray, threshold: float, gain: float, inter_spike=30)
     if inter_spike > 0 and len(peaks):
         starts = np.r_[0, np.nonzero(np.diff(peaks) > inter_spike)[0] + 1]
         ends = np.r_[starts[1:], len(peaks)]
-        peaks = np.array([peaks[s:e][np.argmax(v[peaks[s:e]])] for s, e in zip(starts, ends)], dtype=np.int64)
+        pick = np.argmin if (keep == "extreme" and threshold < 0) else np.argmax
+        peaks = np.array([peaks[s:e][pick(v[peaks[s:e]])] for s, e in zip(starts, ends)], dtype=np.int64)
     return peaks, v
 
 
@@ -164,6 +206,30 @@ def juxta_waveforms(v: np.ndarray, peaks: np.ndarray, half=30):
     idx = ok[:, None] + np.arange(-half, half + 1)[None, :]
     w = v[idx]
     return w.mean(0), np.ptp(w, axis=1)
+
+
+def periodic_windows(x: np.ndarray, period_s=0.05, win_s=1.0):
+    """A search for the juxtacellular amplifier's test pulse (25 mV steps at 20 Hz, Methods) in one trace. The
+    trace is cut into windows of win_s; in each, the part that repeats every 20 ms (the 50 Hz mains and all its
+    harmonics) is removed by subtracting the window's mean 20 ms cycle, and the autocorrelation of what is left
+    is computed at a lag of one test-pulse period (50 ms) and at 20 ms. A 20 Hz train of steps gives a value
+    near +1 at 50 ms and a negative one at 20 ms; noise and spikes give about 0 at 50 ms. A window counts when
+    r(50 ms) > 0.5 and r(20 ms) < 0 (a standard choice for a screen; the notebook shows it on made-up traces).
+    Returns the number of windows, the number that count, and the largest r(50 ms)."""
+    n = int(win_s * FS)
+    cyc = int(round(0.02 * FS))
+    nw = len(x) // n
+    if nw == 0:
+        return 0, 0, np.nan
+    w = x[:nw * n].astype(np.float32).reshape(nw, n // cyc, cyc)
+    w = (w - w.mean(1, keepdims=True)).reshape(nw, -1)
+    e = (w * w).sum(1) + 1e-12
+    def r(lag):
+        lag = int(round(lag * FS))
+        return (w[:, :-lag] * w[:, lag:]).sum(1) / e
+    r50, r20 = r(period_s), r(0.02)
+    hit = (r50 > 0.5) & (r20 < 0)
+    return nw, int(hit.sum()), float(r50.max())
 
 
 # --- extracellular -----------------------------------------------------------------------------------------
@@ -253,12 +319,16 @@ def open_archive(archive: str):
 
 def process_pair(archive: str, threshold_V: float, adc_channel: int | None = None, gain: float | None = None,
                  variant_gain: float | None = None, keep_amp: bool = False, shift_s: float = 0.05,
+                 more_shifts_s=tuple(k * 0.05 for k in range(-10, 11) if k not in (0, 1)),
                  chunk_samples: int = 300000) -> dict:
     """Read one pair's archive once and return what the claims need.
 
     threshold_V, adc_channel and gain are Table 1's (adc_channel and gain fall back to the ReadMe's). Returns the
     ReadMe, the probe map, the spike times, the juxtacellular waveform, the summed raw snippets around the spikes
-    (and around the spike times shifted by `shift_s`, a control for the shared clock), the recording's length,
+    (and around the spike times shifted by `shift_s`, a control for the shared clock, and by each of
+    `more_shifts_s`, +/-50 to +/-500 ms in steps of 50 ms, for a noise floor of the JTA; for a negative threshold
+    also around the peaks find_peaks gives with keep="extreme"), a screen of every ADC channel for test pulses
+    (`periodic_windows`), the recording's length,
     and, with keep_amp, the whole extracellular recording (int16 after removing the 32768 offset, or float32 for
     the recordings stored as float32)."""
     t0 = time.time()
@@ -284,12 +354,16 @@ def process_pair(archive: str, threshold_V: float, adc_channel: int | None = Non
                 trace = np.ascontiguousarray(raw[:, ch])
                 out["adc_ranges"] = np.c_[raw.min(0), raw.max(0)]
                 out["adc_std"] = raw.astype(np.float32).std(0)
+                out["test_pulse_scan"] = [periodic_windows(raw[:, k]) for k in range(nj)]
                 del raw
                 out["n_adc"] = len(trace)
                 peaks, v = find_peaks(trace, threshold_V, g)
                 out["peaks"], out["gain_used"], out["adc_channel_used"] = peaks, g, ch
                 out["juxta_mean"], out["juxta_p2p_each"] = juxta_waveforms(v, peaks)
                 out["juxta_mean_wide"], _ = juxta_waveforms(v, peaks, half=90)
+                if threshold_V < 0:
+                    out["peaks_extreme"], _ = find_peaks(trace, threshold_V, g, keep="extreme")
+                    out["juxta_mean_extreme"], _ = juxta_waveforms(v, out["peaks_extreme"])
                 if variant_gain is not None:
                     out["peaks_variant"], _ = find_peaks(trace, threshold_V, variant_gain)
                 del v, trace
@@ -298,17 +372,23 @@ def process_pair(archive: str, threshold_V: float, adc_channel: int | None = Non
                 nc = int(rd["Probe_numChannels"])
                 dt = np.dtype(rd["Probe_dtype"].replace("np.", ""))
                 out["n_amp"] = m.size // (nc * dt.itemsize)
-                out.update(_stream_snippets(tf.extractfile(m), nc, dt, out["peaks"],
-                                            int(round(shift_s * FS)), chunk_samples,
+                starts = {"spk": out["peaks"], "ctl": out["peaks"] + int(round(shift_s * FS))}
+                for k, sh in enumerate(more_shifts_s):
+                    starts[f"ctl{k}"] = out["peaks"] + int(round(sh * FS))
+                if "peaks_extreme" in out:
+                    starts["ext"] = out["peaks_extreme"]
+                out["more_shifts_s"] = list(more_shifts_s)
+                out.update(_stream_snippets(tf.extractfile(m), nc, dt, starts, chunk_samples,
                                             out["n_amp"] if keep_amp else 0))
     out["seconds"] = time.time() - t0
     return out
 
 
-def _stream_snippets(fo, nc, dt, peaks, shift, chunk_samples, keep_n):
-    """Sum raw snippets (spike - 192 to spike + 191, all channels) while the amplifier file streams past."""
+def _stream_snippets(fo, nc, dt, centres, chunk_samples, keep_n):
+    """Sum raw snippets (centre - 192 to centre + 191, all channels) around each set of centres (sorted sample
+    indices, by name) while the amplifier file streams past; returns sum_<name> and n_<name>_used."""
     offset = 32768 if dt == np.uint16 else 0
-    starts = {"spk": peaks - HALF, "ctl": peaks + shift - HALF}
+    starts = {k: np.sort(np.asarray(c)) - HALF for k, c in centres.items()}
     sums = {k: np.zeros((nc, SNIP + PAD)) for k in starts}
     used = {k: 0 for k in starts}
     nxt = {k: 0 for k in starts}
@@ -343,8 +423,9 @@ def _stream_snippets(fo, nc, dt, peaks, shift, chunk_samples, keep_n):
         keep = SNIP + PAD
         carry = buf[-keep:]
         pos = end - len(carry)
-    res = {"sum_spk": sums["spk"], "n_spk_used": used["spk"], "sum_ctl": sums["ctl"], "n_ctl_used": used["ctl"],
-           "amp_std_first_chunks": np.mean(stds, 0) if stds else None}
+    res = {"amp_std_first_chunks": np.mean(stds, 0) if stds else None}
+    for k in starts:
+        res[f"sum_{k}"], res[f"n_{k}_used"] = sums[k], used[k]
     if keep_n:
         res["amp"] = kept[:filled]
     return res
@@ -359,7 +440,9 @@ def adjacency(pos: pd.DataFrame, reading: str) -> dict:
     diagonal neighbours (21.9 um) and the next site of the same column; 'delaunay': the Delaunay triangulation
     of the site positions; 'code': the authors' prb generator (Layouts/Probes/klustakwik_prb_generator.py,
     _generate_adjacency_graph with steps_r=3, steps_c=3, as neuronexus32chprobe.py calls it) on the probe's grid
-    of 12.5 um rows and three columns: every site within rows -3 to +2 and columns -3 to +2 of a site."""
+    of 12.5 um rows and three columns: every site within rows -3 to +2 and columns -3 to +2 of a site. 'pitch'
+    and 'delaunay' are the criterion's readings; 'code' is a variant, which the notebook checks edge by edge
+    against the authors' function (authors_prb_graph)."""
     ch = pos.index.values
     xy = pos[["u", "z"]].values
     graph = {int(c): set() for c in ch}
@@ -390,10 +473,11 @@ def adjacency(pos: pd.DataFrame, reading: str) -> dict:
     return graph
 
 
-def spikedetekt(amp: np.ndarray, graph: dict, tempdir: str):
+def spikedetekt(amp: np.ndarray, graph: dict, tempdir: str, **overrides):
     """Run klusta's SpikeDetekt with its default parameters (filter 500 Hz to 0.475 x 30 kHz = 14,250 Hz,
     third order, forward-backward; strong and weak thresholds 4.5 and 2 SD; the Results' values) on the
-    recording (samples x channels). Returns event times (samples) and masks (events x channels)."""
+    recording (samples x channels). Returns event times (samples) and masks (events x channels). `overrides`
+    replace defaults, for the variants of the notebook (not readings of the criterion)."""
     import os
     import warnings
     os.environ["TQDM_DISABLE"] = "1"            # no progress bars in the notebook
@@ -406,6 +490,7 @@ def spikedetekt(amp: np.ndarray, graph: dict, tempdir: str):
     params["sample_rate"] = FS
     params["probe_channels"] = {0: sorted(graph)}
     params["probe_adjacency_list"] = {k: set(v) for k, v in graph.items()}
+    params.update(overrides)
     sd = SpikeDetekt(tempdir=tempdir, **params)
     out = sd.run_serial(amp)
     times = np.concatenate([np.atleast_1d(x) for x in out.spike_samples[0]])
@@ -428,6 +513,7 @@ def run_pair(task: dict) -> dict:
     The extracellular recording itself is not returned."""
     import tempfile
     readings = task.pop("sd_readings", None)
+    variants = task.pop("sd_variants", {})          # name -> (reading, parameter overrides)
     for attempt in range(3):                     # a network error restarts the archive from its start
         try:
             r = process_pair(**task, keep_amp=bool(readings))
@@ -444,6 +530,9 @@ def run_pair(task: dict) -> dict:
         for reading in readings:
             with tempfile.TemporaryDirectory() as td:
                 r["sd"][reading] = spikedetekt(r["amp"], adjacency(pos, reading), td)
+        for name, (reading, over) in variants.items():
+            with tempfile.TemporaryDirectory() as td:
+                r["sd"][name] = spikedetekt(r["amp"], adjacency(pos, reading), td, **over)
         r["sd_seconds"] = time.time() - t0
         del r["amp"]
     import resource
