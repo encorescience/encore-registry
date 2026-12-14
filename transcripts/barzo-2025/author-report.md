@@ -1,39 +1,43 @@
-I finished steps 1 to 5 and ran the handover (step 6). Lock, check and the clean-environment run all passed with 0 errors, and the notebook runs in 13 min. Nothing is committed. Of the 37 claims, 26 were tested and 11 are blocked because their data are not in the dandiset.
+I've built the entry at `entries/barzo-2025`, written the record as `attempts/barzo-2025-02.yaml`, and run the handover. `python tools/entry.py all` passes with 0 errors, and the notebook runs in 160 s in a clean environment. The run was blind: I did not come across any earlier attempt's results.
 
-**1. Outcomes** (DANDI:001281, pinned at 0.251110.1752, the only published version)
+**(1) Outcomes** (37 claims: 13 reproduced, 9 partially reproduced, 4 not reproduced, 11 blocked)
 
 | Claim | Outcome |
 |---|---|
-| table1-sample-sizes, fig2-subthreshold-kruskal, resting-vm-shift-before-40, fig2b-input-resistance, fig2d-sag-ratio, aging-rin-tau-increase, figs2-2-infant-first-year, fig3-suprathreshold-kruskal, fig3a-rheobase, fig3b-ap-half-width, fig3c-ap-upstroke, fig3d-ap-amplitude, fig3f-umap-infant-separate | reproduced (13) |
-| burst-firing-fraction | reproduced, resting on an assumption |
-| fig1b-cohort, fig1s1-patient-metadata, fig2a-resting-vm-infant, fig2c-tau, fig4d-adaptation, pathology-control-passive, sex-control-active | partially reproduced (7) |
-| sag-increase-with-age | partially reproduced, resting on an assumption |
-| fig4b-fi-slope-no-difference (p=0.013 and 2e-6, paper 0.055), fig4c-first-ap-latency (late childhood mean is above infant), pathology-control-active, sex-control-passive | not reproduced (4) |
-| fig1e-soma-depth, depth-control, the 4 morphology claims, the 5 spine claims | blocked, data_missing (11) |
+| table1-sample-sizes, fig2-subthreshold-kruskal, resting-vm-shift-before-40, fig2b-input-resistance, fig2d-sag-ratio, aging-rin-tau-increase, figs2-2-infant-first-year, fig3-suprathreshold-kruskal, fig3a-rheobase, fig3b-ap-half-width, fig3c-ap-upstroke, fig3d-ap-amplitude | reproduced |
+| burst-firing-fraction | reproduced, rests on an assumption |
+| fig2a-resting-vm-infant, fig2c-tau, fig3f-umap-infant-separate, fig4c-first-ap-latency, fig4d-adaptation, sex-control-active | partially reproduced |
+| sag-increase-with-age, pathology-control-passive | partially reproduced, rest on an assumption |
+| fig1b-cohort, fig1s1-patient-metadata, fig4b-fi-slope-no-difference, pathology-control-active, sex-control-passive | not reproduced |
+| fig1e-soma-depth, depth-control, 4 morphology claims, 5 spine claims | blocked, data_missing |
 
-**2. What was found about the dataset**
-- The 457 files are the 457 analysed recordings. Cells per age group match Table 1 exactly; patients number 98 where the paper says 99.
-- The dandiset does not hold series resistance, the break-in resting potential or holding current, soma depth, the reconstructions, or the spine labels (major finding). Without series resistance the paper's 331-cell set cannot be formed, so the action potential claims were tested on all 457 cells and recorded as a deviation.
-- Smaller problems:
-  - Every voltage series says conversion 1e-12 with unit volts, but the values are already in volts.
-  - Two region names are misspelt.
-  - 61 cells use 10 pA steps, one starts at -300 pA, and five have 1000 ms steps; the Methods mention none of these.
-- Checks that passed: no recording is deposited twice, and every voltage sweep lines up in time with its current step.
+No outcome depends on the random seed; the five UMAP seeds give the same result.
 
-**Assumptions**
-- sag-increase-with-age: the paper's sag readings give different outcomes. I adopted (peak minus steady state) over the steady-state deflection, because it matches the paper's wording and Table 1's scale.
-- burst-firing-fraction: the paper defines no burst, so I used the claims file's readings. Both give about 10% (13.1% and 8.3%).
+**(2) Dataset, assumptions and questions**
+- **Version:** pinned 0.251110.1752. It is the only published version, and the paper cites none.
+- **What matches:** the 457 recordings match Table 1's group sizes exactly. The paper's numbers are close for resting potential, half-width, amplitude, rheobase and latency.
+- **Findings, major:**
+  - The files hold no series resistance, and the traces are not bridge balanced. So the paper's 331-cell set cannot be formed.
+  - Input resistance matches Table 1 (within 3%) only after subtracting the voltage jump at the step onset.
+  - Morphology, spine labels and soma depths are not in the dandiset.
+- **Findings, minor:**
+  - Every Vm series has a conversion factor of 1e-12 on values that are already in volts.
+  - One file stores an empty channel as every other sweep.
+  - The files come from 98 patients, where the paper says 99.
+  - Some files depart from the stated protocol: five use 1000 ms steps, 61 use 10 pA increments, and 37 carry an unstated holding current.
+  - Five files misspell the hemisphere.
+- **Assumptions:**
+  - Sag ratio: I used (peak minus steady state) over the steady-state deflection, the reading whose means match Table 1 best.
+  - Tau: I used the time to 63% of the deflection, following Table 4's wording.
+  - Burst: a first interspike interval under 10 ms.
+- **Questions for the paper's authors** (recorded as `methods_unavailable`): how tau was measured, the sag formula, whether series resistance was compensated, and how a burst is defined.
+- **Questions to a reader:** none.
 
-**Questions for the paper's authors** (one `methods_unavailable` finding in the record): the sag formula, how tau was measured, the input resistance window, how the AP threshold was detected, which steps enter the F-I fit, the adaptation formula, the burst definition, whether Dunn p-values were adjusted, and whether series resistance could be deposited.
+**(3) Protocol points**
+1. The top-level `deviations` block is listed in the protocol, but the schema rejects it. I moved those items into the per-claim deviations and the notebook summary.
+2. `measured` must be a number per expected value, which doesn't fit expected values that can't be tested. I left `measured` out for table1-sample-sizes and gave the values in its notes.
+3. "Do not download to disk": remfile streaming was slow (about 25 min just to read the stimuli for a survey). The helper reads each file into memory with one HTTP request and writes nothing to disk; this is noted in the helper.
+4. Some criteria have no "partially" rule. Where some of a criterion's parts held and others did not, I used `partially_reproduced`, as the protocol defines it ("holds only in part").
+5. The criteria allow outcomes "under one reading", but the protocol does not say whether readings the author adds count. I judged outcomes only on the readings the claims file names plus those taken from the paper. My series-resistance-corrected readings are shown as variants and decide nothing.
 
-**Questions to a reader:** none.
-
-**3. Where the protocol was unclear or missing something**
-1. The `measured` field cannot hold a value for an expected value that cannot be tested (table1-sample-sizes, 10 of 19). I left `measured` out and put the numbers in the notes.
-2. "Run every reading" is not practical for the control claims, which cover 11 features each with 2 or 3 readings. I ran two coherent sets (all first readings, all second readings) and recorded that as a deviation.
-3. The clock check in step 2 is written for spikes and trial tables. For patch-clamp sweeps I checked that the voltage deflects right after the stimulus onset and not before it.
-4. When the cell-selection rule can't be applied (O10, no series resistance), the protocol doesn't say whether to block or test on a substitute set. I tested on all 457 cells as a deviation, not as an assumption.
-5. Nothing says how to keep one open detail consistent across claims when one criterion accepts "any reading" and another must adopt one. I adopted the sag reading for sag-increase-with-age and reused it in the UMAP; fig2d-sag-ratio was judged under any reading, as its criterion says.
-6. "Record the first reading the criterion lists" doesn't cover readings that are listed only in the claims-file header (O1 to O10). I used the first header reading.
-
-**4. Runtime and failures:** the run took about 1 h 45 min (16:51 to 18:36 UTC). One early full extraction failed on 2 files because of a bug in my AP-threshold code; I fixed it before any final run. Nothing failed after that.
+**(4) Runtime and failures:** the run took about one hour (03:19 to 04:19 UTC). The first schema check failed on the top-level deviations (point 1) and passed after the fix. Nothing else failed.
