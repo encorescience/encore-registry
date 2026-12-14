@@ -1,441 +1,320 @@
-# yang-2026-electrophysiological · recorder · run 45949408545
+# yang-2026-electrophysiological · recorder · run 49110171904
 
 Model `claude-opus-5-5`, Claude Code 2.1.284, permission mode `default`. Tools: `Task`, `Bash`, `DesignSync`, `Edit`, `EnterWorktree`, `ExitWorktree`, `Glob`, `Grep`, `ListAgents`, `NotebookEdit`, `Read`, `ReportFindings`, `SendMessage`, `Skill`, `TaskCreate`, `TaskGet`, `TaskList`, `TaskStop`, `TaskUpdate`, `ToolSearch`, `WebFetch`, `WebSearch`, `Write`.
 
 **Agent calls Bash**
 
 ```bash
-git log --diff-filter=A --name-only --format= -- docs/pilot-notes | head -n 5; python tools/readme_row.py yang-2026-electrophysiological; ls transcripts/yang-2026-electrophysiological/; wc -c attempts/yang-2026-electrophysiological-01.yaml claims/yang-2026-electrophysiological.yaml transcripts/yang-2026-electrophysiological/*
+git log --diff-filter=A --name-only --format= -- docs/pilot-notes | head -n 5; python tools/readme_row.py yang-2026-electrophysiological; ls transcripts/yang-2026-electrophysiological/; cat attempts/yang-2026-electrophysiological-02.yaml; cat claims/yang-2026-electrophysiological.yaml; grep -n -A15 '"000020"' targets/dandisets.json
 ```
 
 ```
+<persisted-output>
+Output too large (104.4KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/f8626149-407e-499c-a806-68ac8844c45f/tool-results/b8xbca5nl.txt
+
+Preview (first 2KB):
+docs/pilot-notes/adams-2017-01.md
+docs/pilot-notes/alasfour-2024-01.md
 docs/pilot-notes/allen-2026-01.md
-docs/pilot-notes/amjad-2025-01.md
-docs/pilot-notes/amjad-2025-02.md
-docs/pilot-notes/andreassen-2022-01.md
-docs/pilot-notes/andrews-2024-01.md
-| [000020](https://dandiarchive.org/dandiset/000020) | [Yang et al. 2026](https://doi.org/10.64898/2026.01.08.698522) | 18 | 2 | 1 | 0 | [`yang-2026-electrophysiological`](entries/yang-2026-electrophysiological) |
+docs/pilot-notes/alonso-2020-01.md
+docs/pilot-notes/alvarez-estevez-2022-01.md
+| [000020](https://dandiarchive.org/dandiset/000020) | [Yang et al. 2026](https://doi.org/10.64898/2026.01.08.698522) | 14 | 5 | 2 | 0 | [`yang-2026-electrophysiological`](entries/yang-2026-electrophysiological) |
+attempt-01
 author-report.md
 author-revise-1-report.md
 author-revise-1.md
 author-revise-2-report.md
 author-revise-2.md
 author.md
-claims-check-report.md
-claims-check.md
-claims-report.md
-claims.md
+reconcile-report.md
+reconcile.md
 verifier-1-report.md
-verifier-1.md
-verifier-2-report.md
-verifier-2.md
-[... 17 more lines not kept]
+[... 42 more lines not kept]
+```
+
+**Agent calls Read**
+
+```json
+{
+ "file_path": "/home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/f8626149-407e-499c-a806-68ac8844c45f/tool-results/b8xbca5nl.txt"
+}
+```
+
+```
+1	docs/pilot-notes/adams-2017-01.md
+2	docs/pilot-notes/alasfour-2024-01.md
+3	docs/pilot-notes/allen-2026-01.md
+4	docs/pilot-notes/alonso-2020-01.md
+5	docs/pilot-notes/alvarez-estevez-2022-01.md
+6	| [000020](https://dandiarchive.org/dandiset/000020) | [Yang et al. 2026](https://doi.org/10.64898/2026.01.08.698522) | 14 | 5 | 2 | 0 | [`yang-2026-electrophysiological`](entries/yang-2026-electrophysiological) |
+7	attempt-01
+8	author-report.md
+9	author-revise-1-report.md
+10	author-revise-1.md
+11	author-revise-2-report.md
+12	author-revise-2.md
+13	author.md
+14	reconcile-report.md
+15	reconcile.md
+16	verifier-1-report.md
+17	verifier-1.md
+18	verifier-2-report.md
+19	verifier-2.md
+20	schema_version: 3
+[... 798 more lines not kept]
+```
+
+**Agent calls Read**
+
+```json
+{
+ "file_path": "/home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/f8626149-407e-499c-a806-68ac8844c45f/tool-results/b8xbca5nl.txt",
+ "offset": 819,
+ "limit": 830
+}
+```
+
+```
+819	      version.
+820	    response: The count is corrected (6 of 32, 6 of the 16 with 0 mV detection), and the deviation, the notebook
+821	      result and the summary no longer say the outcome rests on spike detection. Added the X4PS_SupraThresh
+822	      plus C1LSFINEST reading (Slc32a1 highest, Sncg lowest in all 32) and the cell by protocol version. It
+823	      shows that the pooled PC2 separates the versions (median 0.49 for the C1-named files against -1.11, the
+824	      C1 cells higher in every line), so the line order mixes line and version; within the X cells Pvalb is
+825	      highest and Sncg lowest, within the C1 cells Pvalb highest and Vip lowest. These are stated in the notes.
+826	      Outcome unchanged, still resting on the sweep set.
+827	  - claim: fig3a-ramp-variance
+828	    agrees: true
+829	    outcome: partially_reproduced
+830	    reason: Now agrees. In round 1 it gave not reproduced. Reading (b) meets 2 of 3 values (cell 34), the same
+831	      standard accepted for fig1c. The notes' "X7Ramp (stops after a few spikes)" and "C1RP25PR1S (runs to
+832	      800 pA)" are not shown by any output.
+833	    response: Cell sanity now prints, per ramp version, the maximum command, slope, rise time and spikes per
+834	      sweep (C1RP25PR1S to 800 pA over a median 32 s, X7Ramp to a median 227.5 pA over 9.1 s with a median
+835	      of 5 spikes), and the notes cite it. Outcome unchanged.
+836	  - claim: fig3b-ramp-continuous-biased
+837	    agrees: true
+838	    outcome: reproduced
+[... 808 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd docs/pilot-notes; for f in allen-2026-01.md amjad-2025-01.md amjad-2025-02.md andreassen-2022-01.md andrews-2024-01.md; do echo "=== $f"; cat $f; done; cd ../..; ls summaries | head; cat summaries/$(ls summaries | head -1)
+sed -n 395,440p targets/dandisets.json; grep -n -B3 '| Dandiset\|^| ---' README.md | head; cat docs/pilot-notes/adams-2017-01.md docs/pilot-notes/alasfour-2024-01.md docs/pilot-notes/allen-2026-01.md docs/pilot-notes/alonso-2020-01.md docs/pilot-notes/alvarez-estevez-2022-01.md; cat docs/pilot-notes/knierim-2000-02.md | head -3; wc -c transcripts/yang-2026-electrophysiological/*report.md
 ```
 
 ```
 <persisted-output>
-Output too large (30.1KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/1ef6fd2b-3473-4fde-8dd7-48286a224da3/tool-results/bgfr1p436.txt
+Output too large (36.1KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/f8626149-407e-499c-a806-68ac8844c45f/tool-results/benoy5dht.txt
 
 Preview (first 2KB):
-=== allen-2026-01.md
-# allen-2026, Allen et al. 2026
-
-Fifteen claims reproduced on the dataset, one partially, one not reproduced
-and four blocked, all four for missing data; the ten transcriptomic claims,
-whose reads and assembly are in NCBI SRA and TSA (`data: elsewhere`), are
-counted apart, with seven reproduced, two partially and one not reproduced.
-One outcome, `fig4a-pca`, rests on an assumption. The first verification round
-agreed with 28 of the 31 outcomes and gave `fig2g-attack-willingness` as
-reproduced where the record had not reproduced, and
-`sfig3-prey-velocity-unchanged` and `rnaseq-assembly` as partially reproduced
-where it had reproduced; the author took all three. The second round agreed
-with all 31, and nothing was proposed after it, so there was no third round. It
-pins version 439366, the only public version. The paper, Allen, Yan, Kuan et
-al., "Neurometabolic rewiring in squid (Sepioteuthis lessoniana) optic lobes
-drives behavioral plasticity and visual integration under environmental
-[... 14 more lines not kept]
-```
-
-**Agent calls Read**
-
-```json
-{
- "file_path": "/home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/1ef6fd2b-3473-4fde-8dd7-48286a224da3/tool-results/bgfr1p436.txt"
-}
-```
-
-```
-1	=== allen-2026-01.md
-2	# allen-2026, Allen et al. 2026
-3	
-4	Fifteen claims reproduced on the dataset, one partially, one not reproduced
-5	and four blocked, all four for missing data; the ten transcriptomic claims,
-6	whose reads and assembly are in NCBI SRA and TSA (`data: elsewhere`), are
-7	counted apart, with seven reproduced, two partially and one not reproduced.
-8	One outcome, `fig4a-pca`, rests on an assumption. The first verification round
-9	agreed with 28 of the 31 outcomes and gave `fig2g-attack-willingness` as
-10	reproduced where the record had not reproduced, and
-11	`sfig3-prey-velocity-unchanged` and `rnaseq-assembly` as partially reproduced
-12	where it had reproduced; the author took all three. The second round agreed
-13	with all 31, and nothing was proposed after it, so there was no third round. It
-14	pins version 439366, the only public version. The paper, Allen, Yan, Kuan et
-15	al., "Neurometabolic rewiring in squid (Sepioteuthis lessoniana) optic lobes
-16	drives behavioral plasticity and visual integration under environmental
-17	acidification" (Communications Biology 9:229), rears bigfin reef squid at pH
-18	8.2, with 7 days at pH 7.8 after 90 days (acute-OA) or at pH 7.8 from hatching
-19	(chronic-OA), and reports a higher metabolic rate, lower ammonia excretion and
-20	higher blood pH, PCO2 and [HCO3-] under chronic-OA, more time in the upper half
-[... 422 more lines not kept]
-```
-
-**Agent calls Read**
-
-```json
-{
- "file_path": "attempts/yang-2026-electrophysiological-01.yaml"
-}
-```
-
-```
-1	schema_version: 3
-2	id: yang-2026-electrophysiological-01
-3	datasets:
-4	- archive: dandi
-5	  id: '000020'
-6	  version: 0.210913.1639
-7	  doi: 10.48324/dandi.000020/0.210913.1639
-8	  relation: reuses
-9	paper: doi:10.64898/2026.01.08.698522
-10	date: '2026-11-27'
-11	entry: yang-2026-electrophysiological
-12	provenance:
-13	  kind: agent
-14	  accountable:
-15	    name: CatalystNeuro
-16	  agent:
-17	    harness: Claude Code
-18	    model: claude-opus-5-5
-19	    protocol: pilot-18
-20	  runner:
-[... 751 more lines not kept]
-```
-
-**Agent calls Read**
-
-```json
-{
- "file_path": "attempts/yang-2026-electrophysiological-01.yaml",
- "offset": 772
-}
-```
-
-```
-772	      the alternative ramp and long readings, which move long vs ramp r from about 0.88 to about 0.65
-773	      in fig5b, were not run (problem 2).
-774	    response: 'Shared lines are now those of each pair (11 for brief response against gain, 0.795; the
-775	      three-way 8 lines give 0.700, shown as a variant), and the suprathreshold and LP_named long sweeps
-776	      and the 14-feature ramp set are run: over 42 settings every median is positive and at most 3 of
-777	      6 are within tolerance. Outcome unchanged; measured values now from the pairwise lines.'
-778	  - claim: fig5d-f-true-above-shuffle-null
-779	    agrees: true
-780	    outcome: reproduced
-781	    reason: Reproduced (fragile). With the smallest-line count and labels shuffled in both geometries
-782	      all 6 pairs have p < 0.05 for every PC count, and null medians are -0.044 to 0.003. Long vs gain
-783	      is marginal (p 0.034 to 0.048, and 0.051 when only one geometry is shuffled), and it fails with
-784	      20 cells per line (p 0.11 to 0.19). Problems 1 and 2 apply as for fig5c; the null histograms could
-785	      not be inspected (problem 5).
-786	    response: 'Run under the pairwise shared lines and the alternative long-pulse and ramp readings: all
-787	      six pairs hold in 24 of 84 settings and shuffles, including the main setting with both geometries
-788	      shuffled; histograms of all six pairs are now rendered. Outcome unchanged.'
-789	- date: '2026-11-27'
-790	  kind: agent
-791	  by: Independent agent run by CatalystNeuro (verifier-2; same harness, separate context, did not write the notebook)
-[... 178 more lines not kept]
-```
-
-**Agent**
-
-Read the attempt record; now the reports, claims file and dataset entry.
-
-**Agent calls Bash**
-
-```bash
-cd transcripts/yang-2026-electrophysiological; for f in author-report.md verifier-1-report.md author-revise-1-report.md verifier-2-report.md author-revise-2-report.md; do echo "=== $f"; cat $f; done; cd ../..; python -c "
-import json;d=json.load(open('targets/dandisets.json'))
-items=d if isinstance(d,list) else d.get('dandisets',d)
-for x in (items if isinstance(items,list) else items.values()):
-  if '000020' in json.dumps(x)[:200]: print(json.dumps(x,indent=1))
-"
-```
-
-```
-=== author-report.md
-I've done steps 1 to 6 for yang-2026-electrophysiological: the entry is written, locked and run clean with `entry.py all` (it passes, about 23 min), the record `attempts/yang-2026-electrophysiological-01.yaml` is written, the checks report 0 errors, and the handover is built. Nothing is committed.
-
-## 1. Outcomes
-
-| Claim | Outcome | Rests on an assumption |
-|---|---|---|
-| fig1c-cells-per-protocol | partially_reproduced (ramp 3275 and brief pulse 2166 match; no long-pulse reading is within 2270 ± 227: 3276, 1957 or 1881) | yes |
-| fig1d-driver-line-coverage | reproduced (named lines are the 9 and 11 largest; 8 shared) | yes |
-| fig2a-longpulse-low-dimensional | not_reproduced (0 of 24 readings; PC2 is 18.7 to 25.3% against 15 ± 1.5) | no |
-| fig2b-longpulse-continuous-biased | reproduced | yes |
-| fig2d-longpulse-loadings | reproduced | yes |
-| fig2c-longpulse-centroid-distances | reproduced | yes |
-| fig2e-longpulse-pc2-pvalb-high-vip-low | reproduced | yes |
-| fig3a-ramp-variance | reproduced (reading b, dV/dt spikes) | yes |
-| fig3b-ramp-continuous-biased | reproduced | yes |
-| fig3d-ramp-loadings | reproduced | yes |
-| fig3e-ramp-recruitment-current-order | reproduced | no |
-| fig4a-brief-response-variance | reproduced (only with the 50 ms window) | yes |
-| fig4b-brief-continuous-biased | reproduced | yes |
-[... 207 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-grep -n -B3 -A25 '"000020"' targets/dandisets.json | head -60; head -c 600 targets/dandisets.json
-```
-
-```
-{
- "schema_version": 1,
- "generated": "2026-11-17T15:59:44+00:00",
- "source": "https://api.dandiarchive.org/api",
- "counts": {
-  "public_dandisets": 678,
-  "with_a_paper": 302,
-  "with_a_published_version": 260,
-  "papers": 317,
-  "converted_by_catalystneuro": 51
- },
- "targets": [
+   ],
+   "catalystneuro": []
+  },
   {
-   "dandiset": "000003",
-   "name": "Physiological Properties and Behavioral Correlates of Hippocampal Granule Cells and Mossy Cells",
-   "published_version": "0.260218.2052",
-   "asset_count": 101,
-   "size_gb": 1922.23,
+   "dandiset": "000020",
+   "name": "Patch-seq recordings from mouse visual cortex",
+   "published_version": "0.210913.1639",
+   "asset_count": 4435,
+   "size_gb": 141.86,
    "data_standards": [
     "Neurodata Without Borders (NWB)"
-[... 3 more lines not kept]
+   ],
+   "species": [
+    "House mouse"
+   ],
+   "approaches": [],
+[... 44 more lines not kept]
 ```
 
-**Agent calls Bash**
+**Agent calls Read**
 
-```bash
-python -c "
-import json;d=json.load(open('targets/dandisets.json'))
-for x in d['targets']:
-  if x['dandiset']=='000020': print(json.dumps(x,indent=1))
-"
-```
-
-```
-(Bash completed with no output)
-```
-
-**Agent calls Bash**
-
-```bash
-grep -n '000020\|yang-2026\|698522' targets/dandisets.json | head; python -c "
-import json;d=json.load(open('targets/dandisets.json'))
-print([k for k in d]); print(d['targets'][0].keys())"
+```json
+{
+ "file_path": "/home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/f8626149-407e-499c-a806-68ac8844c45f/tool-results/benoy5dht.txt",
+ "offset": 50
+}
 ```
 
 ```
-['schema_version', 'generated', 'source', 'counts', 'targets']
-dict_keys(['dandiset', 'name', 'published_version', 'asset_count', 'size_gb', 'data_standards', 'species', 'approaches', 'papers', 'catalystneuro'])
+50	claims that also use the neuroQWERTY MIT-CSXPD dataset (PhysioNet nqmitcsxpd,
+51	`with_inputs`) are counted apart, with one reproduced and three not
+52	reproduced, and `group-b-subset`, on that dataset alone (`data: elsewhere`),
+53	is blocked as `metadata_insufficient`. Three outcomes rest on an assumption:
+54	`table3-analysis-subset`, that a PD participant with an empty Impact field
+55	counts as Mild, and `individual-features-unreliable` and
+56	`under-400-words-sufficient`, on the readings and cleaning used where the
+57	criterion fixes only the evaluation scheme. The first verification round
+58	agreed with 14 of the 15 outcomes and gave `group-b-subset` as blocked where
+59	the record had not reproduced; the author took it. The second round agreed
+60	with all 15, and nothing was proposed after it, so there was no third round.
+61	It pins version 1.0.0, the only version. The paper, Adams, "High-accuracy
+62	detection of early Parkinson's Disease using multiple characteristics of
+63	finger movement while typing" (PLoS ONE 12(11):e0188226), computes 27 hold
+64	time and latency features from keystrokes that 217 people with and without
+65	PD logged at home with the Tappy app, passes them through LDA and an
+66	ensemble of eight scikit-learn classifiers, and reports 100% sensitivity,
+67	specificity and accuracy (AUC 1.00) on 53 participants with mild PD or none
+68	(Group A), 92%, 95% and 94% (AUC 0.97) on 50 neuroQWERTY subjects (Group B),
+69	and better results than clinicians. The claims were written from the version
+[... 472 more lines not kept]
 ```
 
 **Agent**
 
-DANDI:000020 has no entry in `targets/dandisets.json`, so there is no `catalystneuro` field to read. Now the claims file.
+I have the record, the claims and the example notes. Next I'm reading the reports and checking how the repeat-attempt heading is written.
 
 **Agent calls Bash**
 
 ```bash
-grep -n -v '^\s*- ' claims/yang-2026-electrophysiological.yaml | head -80; grep -n 'id:\|figure\|statement:' claims/yang-2026-electrophysiological.yaml | head -80
+head -5 docs/pilot-notes/knierim-2000-02.md; ls docs/pilot-notes | grep -- '-0[2-9]'; grep -n -m3 'Reproduced\|reproduced |' README.md | head; cd transcripts/yang-2026-electrophysiological; cat author-report.md author-revise-1-report.md author-revise-2-report.md reconcile-report.md
 ```
 
 ```
-1:# Claims for Yang & Xiao (2026), "Electrophysiological response geometries reveal shared and
-2:# protocol-specific cell-type organization", on dandiset 000020.
-3:# Written by an agent (model "claude-opus-5-5", Claude Code, runner "GitHub Actions"),
-4:# 2026-11-27, protocol pilot-18 as stated in docs/protocol.md (Reader).
-5:#
-6:# Text read. The bioRxiv preprint, version 2 (posted 2026-08-20), as text
-7:# (paper/10.64898-2026.01.08.698522.txt): Abstract, Introduction, Results, Discussion, Methods
-8:# (sections 1 to 7), the legends of Figures 1 to 5 and the Data and Code Availability
-9:# statement. The supplement (one PDF, paper/10.64898-2026.01.08.698522.supp.pdf) holds only
-10:# Supplementary Table 1, the list of derived features per protocol; its table body is an image
-11:# and was read from the PDF. Table 1 (feature classes) was read from the main PDF. The text
-12:# reports no number: every value below (cell counts, variance explained, correlations, n) was
-13:# read from the figures in the PDF, and the statistics come from the text printed inside
-14:# Figure 5A, 5B and 4E. Values read off bars or box plots are approximate, and the claims say
-15:# so.
-16:#
-17:# Code read. None. The paper links no code: "The analysis code used in this study will be made
-18:# publicly available upon publication" (Data and Code Availability). No detail below is settled
-19:# by code.
-20:#
-[... 108 more lines not kept]
+# 001754 again, on the fixed draft (2026-10-15)
+
+The first repeat attempt, under the rules added for it (docs/agents/author-again.md).
+The conversion was redone (`mcnaughton2000-to-nwb` at commit `7346882`) and
+the draft re-uploaded on 2026-10-14, and the attempt pins `draft`. Three
+amjad-2025-02.md
+arbabi-2023-02.md
+asari-2009-02.md
+boran-2022-02.md
+calvigioni-2023-02.md
+chen-2026-02.md
+choi-2025-02.md
+churchland-2010-02.md
+churchland-2010-03.md
+churchland-2010-04.md
+churchland-2012-02.md
+dard-2022-02.md
+economo-2018-02.md
+even-chen-2019-03.md
+findley-2021-02.md
+[... 263 more lines not kept]
 ```
 
-**Agent calls Read**
+**Agent calls Bash**
 
-```json
-{
- "file_path": "claims/yang-2026-electrophysiological.yaml",
- "offset": 120,
- "limit": 40
-}
+```bash
+cd transcripts/yang-2026-electrophysiological; cat verifier-1-report.md verifier-2-report.md
 ```
 
 ```
-120	  criterion: Lines are Cre-line labels abbreviated by marker gene (Methods 1; Figure 2 legend).
-121	    The minimum number of cells for a line to be kept and how Cre lines with the same marker
-122	    are pooled are not given (open). The three per-protocol counts are exact. The shared count
-123	    has tolerance 1 because the paper is inconsistent; Figure 1D prints 7, while the lines named
-124	    in Figures 2 to 4 give 8 shared (all long-pulse lines but Slc32a1). Reproduced when the
-125	    per-protocol lines are those named in Figures 2B, 3B and 4D and the shared count is 7 or 8.
-126	- id: fig2a-longpulse-low-dimensional
-127	  statement: A few principal components capture most of the variance of the long-pulse
-128	    features; PC1 explains about 39%, PC2 about 15%, and the first five about 76%.
-129	  source: Results, Long-pulse stimulation defines a sustained-output response geometry,
-130	    paragraph 2; Figure 2A
-131	  quote: A small number of principal components captured most of the variance in long-pulse
-132	    responses (Fig. 2A)
-133	  expected:
-134	  - quantity: variance explained by long-pulse PC1 (read off Figure 2A)
-135	    value: 39
-136	    tolerance: 3.9
-137	    unit: percent
-138	  - quantity: variance explained by long-pulse PC2 (read off Figure 2A)
-139	    value: 15
-[... 20 more lines not kept]
+/bin/bash: line 1: cd: transcripts/yang-2026-electrophysiological: No such file or directory
+**Verifier report, round 1: Yang & Xiao (2026) on DANDI:000020**
+
+The claims file has 21 claims. The notebook tests all 21 and treats none as blocked. My count: 13 reproduced, 4 partially reproduced, 4 not reproduced. Several "reproduced" outcomes hold only under one reading and depend on choices I question below.
+
+### A. Outcomes
+
+| Claim | Outcome | Reason |
+|---|---|---|
+| fig1c-cells-per-protocol | partially_reproduced | Cell 9: ramp 3275 (paper 3220±322) and brief 2166 (2154±215) are within tolerance. Long pulse is outside under both readings: 3278 with all long families, 1878 with X4PS only (paper 2270±227). |
+| fig1d-driver-line-coverage | reproduced | Cell 11: with all long families, the 9 largest lines for long pulse and ramp, and the 11 largest for brief, are exactly the paper's lines. One threshold (at least 3.3–3.5% of a protocol's cells) gives all three sets, and 8 lines are shared. Under the X4PS-only reading the line set does not match (see B1). |
+| fig2a-longpulse-low-dimensional | reproduced | Cell 16: 16 of 32 readings match, all of them X4PS-only. The main reading gives 42.7 / 15.7 / 82.8%, with PC1 at the edge of 39±3.9. No all-families reading matches. |
+| fig2b-longpulse-continuous-biased | reproduced | Cell 18: the embedding overlaps (silhouette −0.21). In the permutation test the observed centroid distance is 1.86 against a null maximum of 0.72, so p < 0.001 for all PCs, 5 PCs and 2 PCs, across 5 seeds. |
+| fig2c-longpulse-centroid-distances | reproduced | Cell 20: the two largest distances are Pvalb–Sncg and Pvalb–Vip in 43 of 48 readings, including the main one (4.54 and 4.11). |
+| fig2d-longpulse-loadings | not_reproduced | Cell 22: no reading has at least 6 of the 8 Figure 2D features in the top 8 of either PC; the best is 5 of 8. In the main reading PC2 is spiking and subthreshold fraction (±0.62) plus peak-response slope (0.42). First-spiking cu
+[... 121 more lines not kept]
 ```
 
-**Agent calls Read**
+**Agent calls Bash**
 
-```json
-{
- "file_path": "claims/yang-2026-electrophysiological.yaml",
- "offset": 540
-}
+```bash
+cd  for f in docs/pilot-notes/zhai-2025-02.md docs/pilot-notes/liu-2026-02.md docs/pilot-notes/yang-2025-02.md docs/pilot-notes/semenov-2026-07.md; do head -12 $f; echo ----; done; grep -n -m2 'Partial\|partial' README.md | head -3; ls summaries | head -3; cat summaries/$(ls summaries | grep -- '-02.md' | head -1)
 ```
 
 ```
-540	    response to Supplementary Table 1; Figure 4C names 10 features, of which maximum
-541	    fast-response mean, lower-quartile peak response and mean peak response are not in the
-542	    table. Reading (b) now lists the 10 features of Figure 4C.
-543	  - fig2b-longpulse-continuous-biased (and so fig3b and fig4b), the label-shuffle test of bias
-544	    and its 5% level are not a method the paper applies to this finding (Methods 6 uses the
-545	    shuffle only for cross-protocol alignment); the criterion now says the test is this file's
-546	    choice.
-547	  - fig3e-ramp-recruitment-current-order, recruitment current as the command at the first spike
-548	    was stated as fact; the Methods do not define it, so it is now marked as a reading.
-549	  - Confirmed by reading the PDF the values the checker could not find in the text, which are
-550	    printed inside figures (Figure 5A p = 0.002, r = 0.883, n = 9; Figure 5B r = 0.707, p <
-551	    0.001, 36 pairs; Figure 4E r values and n = 2154), and checked the figure-read values of
-552	    Figures 1C, 2A, 3A, 4A, 4F and 5C against the plots. No change.
-553	  - Open, not settled by the paper. Figure 1D prints 7 lines shared by all three geometries and
-554	    labels a circle "Short pulse" where the ramp geometry is meant; the lines named in Figures 2
-555	    to 4 give 8 shared. Figure 4B's legend lists 9 lines while Figures 4D and 4F show 11.
-556	  - Open, not settled by the paper. Feature-set membership, QC thresholds, spike detection,
-557	    response windows, number of PCs in the centroid space and all balanced-resampling settings
-558	    are not given and no code is public; the claims carry these as readings.
-559
+# zhai-2025, Zhai et al. 2025, again on the draft (2026-11-15)
+
+The second attempt, made blind to the first (zhai-2025-01) under pilot-15,
+on the draft modified 2026-11-09, with the claims file the first attempt's
+author wrote after a data check. Twenty-five claims reproduced on the
+dandiset, none partially, none not reproduced and seven blocked, the six
+spine claims as `methods_underspecified` and `fig8bc-cdgi-aims` for missing
+data; five of the 25 rest on an assumption. Counted apart, the eight claims
+tested on the paper's per-cell tables on Zenodo (`data: elsewhere`)
+reproduced, and of the five link claims one reproduced, two partially and two
+not. Both verification rounds agreed with all 45 outcomes as they stood, and
+nothing was proposed after the second, so there was no third round. The
+----
+# 001750, Liu et al. 2026
+
+No claim on the dandiset reproduced: all three are blocked, two as methods
+underspecified and one for missing data. Of the 34 claims, one is a link check,
+`na-cell-table-link`, partially reproduced, and 30 have their data elsewhere,
+in the paper's code repository, MetaboLights, other dandisets, GEO,
+NeuroMorpho.org or the model, and are counted apart: three reproduced, one
+[... 37 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+grep -n '^| Dandiset\|^| Data' README.md | head -3; sed -n 1,20p docs/pilot-notes/yang-2025-02.md | tail -8
+```
+
+```
+reports that target stimulation shortens seizures more than non-target
+stimulation, changes the PSD ratio of low bands and gamma, lowers the
+interictal spike (IIS) rate 15 to 45 s after seizures and reduces ictal fast
+ripples. The claims were written from the version of record and its
+supplement; the paper links no code, so Granger causality was computed from OLS
+VAR fits in place of the MVGC toolbox, and the only outside input is the HFO
+App's source at commit 1ccff19, read for its detector defaults. The network
+stability of Table S1 reproduces only when each seizure's self pair (r = 1) is
+```
+
+**Agent calls Bash**
+
+```bash
+grep -n 'Reproduced |\|reproduced |' README.md tools/readme_row.py | head -5; grep -n 'outcome\|blocked' tools/readme_row.py | head -20
+```
+
+```
+28:COLUMNS = ("reproduced", "partially_reproduced", "not_reproduced", "blocked")
+60:        for outcome in COLUMNS:
+61:            mine = [o for o in record["outcomes"] if o["outcome"] == outcome]
 ```
 
 **Agent calls Write**
 
 ```json
 {
- "file_path": "docs/pilot-notes/yang-2026-electrophysiological-01.md",
- "content": "# yang-2026-electrophysiological, Yang et al. 2026\n\nEighteen claims reproduced, two partially, one not reproduced and none\nblocked; all but four outcomes (`fig3e-ramp-recruitment-current-order`,\n`fig4f-brief-gain-vip-cck-high`, `disc-brief-gain-sncg-cck-non-pvalb` and\n`fig5a`'s neighbour `fig5b` aside, see below) rest on an assumption, as the\npaper gives no quality-control thresholds, spike criterion, response windows,\nfeature definitions or resampling settings. The first verification round\nagreed with 20 of the 21 outcomes and gave `fig5b-long-ramp-distance-alignment`\nas reproduced where the record had partially reproduced; the author took it,\nsince the criterion counts a claim as reproduced under a reading and fig3a and\nfig4a had been judged that way. The second round agreed with all 21, and\nnothing was proposed after it, so there was no third round. It pins version\n0.210913.1639, which the paper cites and the only published version: 4435\nfiles, one cell each, from 1040 mice. The paper, Yang and Xiao,\n\"Electrophysiological response geometries reveal shared and protocol-specific\ncell-type organization\" (bioRxiv, doi:10.64898/2026.01.08.698522), builds PCA\ngeometries of long-pulse, ramp and brief-pulse responses of Cre-labelled\nneurons of mouse visual cortex from the Allen Patch-seq resource, and reports\nthat each geometry is low-dimensional and continuous with driver lines in\nbiased regions, that Pvalb cells sit at the high end of long-pulse PC2 and of\nramp recruitment current with Vip and Sncg at the low end, that on\nbrief-pulse gain Vip and Cck are highest and Pvalb low, and that driver-line\ndistances line up across protocols, also under balanced resampling and\nagainst a label-shuffle null. The claims were written from version 2 of the\npreprint and its supplement, which holds only Supplementary Table 1; the text\nreports no number, so every expected value was read off the figures, and the\npaper links no code. The continuity, loading, centroid, recruitment, gain,\nbrief-pulse alignment and shuffle-null claims reproduce. `fig2a-longpulse-low-dimensional`\nis not reproduced: no reading of 24, nor any of 66 threshold, bin and count\nvariants, has all three values within tolerance, with PC2 above tolerance in\nall (main reading PC1 41.9%, PC2 18.8%, PC1 to PC5 85.2% against 39, 15 and\n76%). `fig1c-cells-per-protocol` is partial because the ramp (3275) and brief\npulse (2166) counts match but no long-pulse reading gives about 2270 (3276,\n1957 or 1881), and `fig5c-balanced-correlations-positive` because every\nbalanced median is positive but only 2 of 6 are within tolerance. Several\noutcomes hold under readings that do not hold together: fig3a needs all 14\nramp features and fig3d the 8 of Figure 3D, fig5b holds only on the\nsuprathreshold long-pulse sweeps (r 0.662 over 36 pairs, against 0.881 under\nthe main reading), on which fig2d, fig2e and fig5a fail, and no single chain\nof long-pulse and ramp readings holds more than 5 of the 8 claims on those\ngeometries; under a Mantel test, added as a variant, no fig5b reading within\ntolerance reaches p < 0.001 (0.0088 to 0.0213). The author asked a reader no\nquestions. Round 1 found that the brief response against gain comparison used\nthe 8 lines shared by all three protocols where the pair shares 11, that the\nbalanced comparisons ran only on the main readings, that the readings were not\njointly consistent, that the fast-response window and the long-pulse\nthresholds were never varied and that the scatter plots deciding continuity\nwere not rendered; in reply pairwise lines (0.795), 42 balanced settings, a\nsection on readings that hold together, the variants and the plots were\nadded, and none changed an outcome but fig5b's. Round 2 found sentences the\noutputs did not support, on the fig2e medians, the Mantel range, the fig4e\nPearson range and the fig2a assumption in the summary table, which were\ncorrected, and asked that the main long-pulse reading be marked as context in\nfig5b's deviations. The author's run took about 2 h 15 min (00:34 to 02:49\nUTC); the notebook ran in about 23 min at first, 15 of them streaming in 40\nprocesses with peak memory 0.7 GB, 1214 s after round 1 and 1744 s at the end,\nand nothing failed.\n\nOne recording is deposited twice (critical): sessions 680563483 (sub-673135474,\nVip-IRES-Cre;Ai14) and 680897463 (sub-673135516,\nNdnf-IRES2-dgCre;Slc32a1-IRES2-FlpO;Ai65) hold identical sweeps, at most one\ngenotype can be right and nothing in the files says which, so both were left\nout of the line analyses. The driver line is not a field of the files and must\nbe parsed from the genotype string, where 994 cells carry both a Cre and a Flp\nallele and 213 Sncg cells, 62 Th cells and 9 others a Flp allele only, with\nnothing saying which allele names the cell's group. Many sweeps stop before\nthe end of their series and are filled with exact zeros, not NaN, so 13% of\nlong square and 16% of ramp sweeps fail a complete-trace check. The dandiset\nholds two stimulus sets, 2597 cells with the newer (names beginning X) and\n1837 with only the older (C1), and the paper's brief pulse, X5SP_Search_DA_0,\nis only in the newer, consistent with the paper's 2154 cells. Units, the 50\nkHz sampling rate (127 sweeps at 200 kHz), the 25 pA/s ramp slope and the\nclock shared by command and voltage check out. In the paper, Figure 1D prints\n7 lines shared by all three geometries where the lines of Figures 2 to 4 give\n8, as the data do, it labels the ramp circle Short pulse, and the Figure 4B\nlegend lists 9 lines where Figures 4D and 4F show 11. Four questions are put\nto the paper's authors: which stimulus descriptions, quality-control\nthresholds and line restriction define the long-pulse cells; which spike\ncriterion, response windows and feature lists were used; what the balanced\nresampling and null settings are and what the stars of Figure 5C mean; and how\ndriver lines were chosen.\n\nThe author's points on the protocol: it does not say how \"reproduced under a\nreading\" combines with adopting the best-supported reading when open details\nmultiply across dependent claims (up to 576 combinations for fig5b), and one\nmain reading per geometry was fixed; `depends_on` does not say which upstream\nreading a downstream claim inherits; a value that misses tolerance because the\neffect is stronger than the paper's fits no outcome definition; the suggested\nclock check does not fit icephys data, and the sign of the command against the\nvoltage change was used; there is no cheap check for duplicate recordings\nacross 4435 files, and per-sweep summaries were compared; and there is no\nguidance on caching derived data during development.\n"
+ "file_path": "docs/pilot-notes/yang-2026-electrophysiological-02.md",
+ "content": "# yang-2026-electrophysiological, Yang et al. 2026, second attempt\n\nFourteen claims reproduced, five partially, two not reproduced and none\nblocked. Seven outcomes rest on an assumption, most on taking all long square\ncurrent-step families as the long-pulse sweeps, which the paper does not name,\nand `fig1d-driver-line-coverage` on keeping a line that holds about 3.4% or\nmore of a protocol's cells. The first verification round agreed with 18 of the\n21 outcomes as they stood and gave `fig2e-longpulse-pc2-pvalb-high-vip-low` as\nreproduced, `fig3a-ramp-variance` as not reproduced and\n`fig5d-f-true-above-shuffle-null` as not reproduced where the record had\npartially reproduced for all three. In reply the author adopted one long-pulse\nsweep set for every long-pulse claim (the verifier had found that the\nsuprathreshold family alone contradicts the paper's own line list), which moved\n`fig2a-longpulse-low-dimensional` to not reproduced and `fig5d` to reproduced,\nand kept `fig2e` and `fig3a`. The second round agreed with all 21, and nothing\nwas proposed after it, so there was no third round. It pins version\n0.210913.1639, the version the paper cites and the only published one. The\npaper, Yang and Xiao, \"Electrophysiological response geometries reveal shared\nand protocol-specific cell-type organization\" (bioRxiv preprint, version 2),\nbuilds PCA response geometries from long-pulse, ramp and brief-pulse\ncurrent-clamp responses of Cre-line labelled neurons in the Allen Patch-seq\nresource, and reports continuous geometries in which driver lines occupy\nbiased regions, Pvalb cells at the high end of long-pulse PC2 and of ramp\nrecruitment current, Vip and Cck cells at the high end of brief-pulse gain,\nand driver-line structure aligned across protocols above a label-shuffle null.\nThe claims were written from the preprint and its supplement, a single\nfeature table; the text reports no number, so every value was read off the\nfigures, and no code is public, so quality control, spike detection, the\nlong-pulse and ramp sweep sets, the feature sets, the line inclusion rule and\nthe balanced resampling are all left open. The continuity and bias claims, the\nramp recruitment order, every brief-pulse claim and the cross-protocol\nalignments reproduce (long-pulse PC2 against ramp PC1, Spearman r 0.950\nagainst 0.883). Under the adopted sweep set the long-pulse variance (22.4,\n20.1 and 70.1% against 39, 15 and 76%) and loadings fail, and on PC2 Sncg, not\nVip, is lowest; X4PS_SupraThresh alone matches the variance and is shown as a\nvariant. The long-pulse cell count is about 2270 under no reading, the ramp\nvariance misses PC2 (18.0% against 21), and the balanced correlations are all\npositive but 7 of 36 within tolerance. Round 1 also found that QC had no bound\non voltage, that the fast-response window was not varied and that the\npermutation p-values printed 0; in reply a voltage bound was added, the window\nwas run at three values with no change in outcome, the duplicated recording was\nleft out and p now reads 1/1001. Round 2 asked for a suprathreshold reading\nwith C1LSFINEST and a PCA per protocol version, which were added and changed no\noutcome, and found sentences the outputs did not support, among them the\nstreaming time and finding 4's file counts, which were corrected. A blind\nreconciliation with the first attempt (yang-2026-electrophysiological-01,\nunder pilot-18) found that all four outcomes that differ, `fig2d`, `fig2e`,\n`fig3a` and `fig3d`, trace to errors in this attempt's code: long-pulse\nfeatures took in hyperpolarizing steps and steps that end in zeros, and ramp\nfeatures read the zero-filled ends of truncated sweeps as spikes. With the ramp\ntraces cut where the recording ends, its own code gives 36.0, 20.5 and 84.7% for\n`fig3a`, within tolerance. The notebook ran in about 14 minutes at first (844 s\nand 853 s in two clean runs), 12 of them streaming all 4435 files with 32\nprocesses, and about 18 minutes at the end. Nothing failed.\n\nOne recording is deposited twice, as two cells (critical): the files\nsub-673135516_ses-680897463 and sub-673135474_ses-680563483 share the session\nstart time 2018-03-28T17:17:30.137Z and identical sweeps (C1LSFINEST sweep 13\nthe same in all 1,204,000 samples), under different subjects and genotypes,\nNdnf-IRES2-dgCre with Slc32a1-IRES2-FlpO in one and Vip-IRES-Cre in the other,\nso an analysis by driver line counts the cell twice, once in a wrong line. 8983\nof 71466 long square-step sweeps (12.6%) and 5139 of 14602 ramp sweeps\n(35.2%), in 3823 files, stop recording before their stimulus ends and are\nfilled with exact zeros, not NaN, which a threshold spike detector reads as a\nspike; this finding, from the first attempt, was added on prompt. The dandiset\nholds two versions of the stimulus protocol in different files (1837 files with\nC1-named stimuli, 2597 with X1PS_SubThresh to X7Ramp) with different ramps,\nC1RP25PR1S to 800 pA over 32 s and X7Ramp to a median of 228 pA over 9 s; a PCA\nthat pools them separates them on long-pulse PC2 (median 0.49 against -1.11),\nthe brief-pulse X5SP_Search_DA_0 exists only in the newer files, and the\ndescription mentions none of this. The files have no driver-line field, so the\ndriver is parsed from the genotype: 289 files have no Cre transgene (213 are\nSncg-IRES2-FlpO) and 994 are intersectional. 129 current-clamp sweeps in 114\nfiles hold a voltage trace that is zero at every sample while their command is\nnot, and 23 sweeps in 16 files leave -150 to +100 mV, down to -7713.7 mV, with\nnothing in the files marking either. In the paper, Figure 1D gives 7 driver\nlines shared by all three geometries where the lines named in Figures 2 to 4,\nand the data, give 8. Five questions are put to the paper's authors: which\nstimulus sets and cells enter each geometry and whether the protocol versions\nwere pooled, how spikes were detected and recruitment current and latency\ndefined, what rule kept a driver line, the definitions of the undefined\nfeatures and the QC thresholds, and the balanced resampling settings, the gain\nfeature set and the number of PCs in the centroid space.\n\nThe author's points on the protocol: it does not say whether a dependent claim\nis tested under every reading of its parent or only those where the parent\nmatched, and all were shown and judged on the matching ones; criteria that pass\nor fail on a few values give no rule for partial when some match, and partial\nwas used with the counts; step 1.6 does not say what to do when one open\ndetail decides several claims, and one choice was adopted for all; and readings\nadded beyond the claims file sit uneasily with \"under a reading\", and were\nrecorded as deviations.\n"
 }
 ```
 
 ```
-File created successfully at: docs/pilot-notes/yang-2026-electrophysiological-01.md (file state is current in your context — no need to Read it back)
-```
-
-**Agent calls Edit**
-
-```json
-{
- "replace_all": false,
- "file_path": "docs/pilot-notes/yang-2026-electrophysiological-01.md",
- "old_string": "blocked; all but four outcomes (`fig3e-ramp-recruitment-current-order`,\n`fig4f-brief-gain-vip-cck-high`, `disc-brief-gain-sncg-cck-non-pvalb` and\n`fig5a`'s neighbour `fig5b` aside, see below) rest on an assumption, as the\npaper gives no quality-control thresholds, spike criterion, response windows,\nfeature definitions or resampling settings. The first",
- "new_string": "blocked. All but three outcomes (`fig3e-ramp-recruitment-current-order`,\n`fig4f-brief-gain-vip-cck-high` and `disc-brief-gain-sncg-cck-non-pvalb`)\nrest on an assumption, as the paper gives no quality-control thresholds,\nspike criterion, response windows, feature definitions or resampling\nsettings. The first"
-}
-```
-
-```
-The file docs/pilot-notes/yang-2026-electrophysiological-01.md has been updated successfully. (file state is current in your context — no need to Read it back)
-```
-
-**Agent calls Edit**
-
-```json
-{
- "replace_all": false,
- "file_path": "docs/pilot-notes/yang-2026-electrophysiological-01.md",
- "old_string": "(up to 576 combinations for fig5b)",
- "new_string": "(up to 384 combinations for fig5b)"
-}
-```
-
-```
-The file docs/pilot-notes/yang-2026-electrophysiological-01.md has been updated successfully. (file state is current in your context — no need to Read it back)
-```
-
-**Agent calls Edit**
-
-```json
-{
- "replace_all": false,
- "file_path": "docs/pilot-notes/yang-2026-electrophysiological-01.md",
- "old_string": "added, and none changed an outcome but fig5b's.",
- "new_string": "added, and no outcome changed but fig5b's."
-}
-```
-
-```
-The file docs/pilot-notes/yang-2026-electrophysiological-01.md has been updated successfully. (file state is current in your context — no need to Read it back)
+File created successfully at: docs/pilot-notes/yang-2026-electrophysiological-02.md (file state is current in your context — no need to Read it back)
 ```
 
 **Agent calls Write**
 
 ```json
 {
- "file_path": "summaries/yang-2026-electrophysiological-01.md",
- "content": "Most of the paper's main findings held up in this data: the long-pulse, ramp and brief-pulse response geometries are continuous with driver lines in biased regions, Pvalb cells sit at the high end of long-pulse PC2 and ramp recruitment current with Vip and Sncg low, Vip and Cck have the highest brief-pulse gain, and driver-line distances align across protocols above a shuffled-label null. The low dimensionality of the long-pulse geometry did not reproduce, with PC2 at 18.8% of variance against the paper's 15% under every reading tried, likely because the paper does not say which sweeps and cells form it. Balanced cross-protocol correlations were all positive but mostly off the paper's values. With no code or feature definitions published, several results held only under method choices that do not hold together across claims.\n"
+ "file_path": "summaries/yang-2026-electrophysiological-02.md",
+ "content": "Most of the paper's main findings held up in this data: each protocol's cells form a continuum with driver lines in biased regions, Pvalb cells need the most ramp current to fire and Vip and Sncg the least, Vip and Cck cells have the highest brief-pulse gain, and driver-line structure aligns across protocols above a shuffle null. The long-pulse geometry did not match: its variance and loadings differ, and Sncg, not Vip, sits lowest on PC2. The paper does not say which sweeps form the long-pulse set, and these outcomes turn on that choice. A later check traced part of the long-pulse and ramp mismatches to this attempt's own code, which read the zero-filled ends of truncated sweeps as spikes.\n"
 }
 ```
 
 ```
-File created successfully at: summaries/yang-2026-electrophysiological-01.md (file state is current in your context — no need to Read it back)
+File created successfully at: summaries/yang-2026-electrophysiological-02.md (file state is current in your context — no need to Read it back)
 ```
 
 **Agent calls Bash**
 
 ```bash
-wc -w summaries/yang-2026-electrophysiological-01.md; grep -c '—\|rather\|\*\*' summaries/yang-2026-electrophysiological-01.md docs/pilot-notes/yang-2026-electrophysiological-01.md; git status --short
+cd  wc -w summaries/yang-2026-electrophysiological-02.md; grep -c '—\|rather' summaries/yang-2026-electrophysiological-02.md docs/pilot-notes/yang-2026-electrophysiological-02.md; git status --short
 ```
 
 ```
-133 summaries/yang-2026-electrophysiological-01.md
-summaries/yang-2026-electrophysiological-01.md:0
-docs/pilot-notes/yang-2026-electrophysiological-01.md:0
+120 summaries/yang-2026-electrophysiological-02.md
+summaries/yang-2026-electrophysiological-02.md:0
+docs/pilot-notes/yang-2026-electrophysiological-02.md:0
 ?? .bash_profile
 ?? .bashrc
 ?? .gitconfig
@@ -446,95 +325,76 @@ docs/pilot-notes/yang-2026-electrophysiological-01.md:0
 ?? .vscode
 ?? .zprofile
 ?? .zshrc
-?? docs/pilot-notes/yang-2026-electrophysiological-01.md
+?? docs/pilot-notes/yang-2026-electrophysiological-02.md
 ?? scripts
-?? summaries/yang-2026-electrophysiological-01.md
-```
-
-**Agent calls Write**
-
-```json
-{
- "file_path": "summaries/yang-2026-electrophysiological-01.md",
- "content": "Most of the paper's main findings held up in this data. The long-pulse, ramp and brief-pulse response geometries are continuous with driver lines in biased regions, Pvalb cells need the most ramp current while Vip and Sncg need the least, Vip and Cck have the highest brief-pulse gain, and driver-line distances align across protocols above a shuffled-label null. The low dimensionality of the long-pulse geometry did not reproduce: PC2 explained at least 18.7% of variance against the paper's 15%, perhaps because the paper does not say which sweeps form it. Balanced cross-protocol correlations were all positive but mostly off the paper's values. With no code or feature definitions published, several results held only under method choices that do not agree across claims.\n"
-}
-```
-
-```
-The file summaries/yang-2026-electrophysiological-01.md has been updated successfully. (file state is current in your context — no need to Read it back)
-```
-
-**Agent calls Bash**
-
-```bash
-wc -w summaries/yang-2026-electrophysiological-01.md
-```
-
-```
-122 summaries/yang-2026-electrophysiological-01.md
-```
-
-**Agent calls Write**
-
-```json
-{
- "file_path": "summaries/yang-2026-electrophysiological-01.md",
- "content": "Most of the paper's main findings held up in this data. The long-pulse, ramp and brief-pulse response geometries are continuous with driver lines in biased regions, Pvalb cells need the most ramp current and Vip and Sncg the least, Vip and Cck have the highest brief-pulse gain, and driver-line distances align across protocols above a shuffled-label null. The low dimensionality of the long-pulse geometry did not reproduce: PC2 explained at least 18.7% of variance against the paper's 15%, perhaps because the paper does not say which sweeps form it. Balanced cross-protocol correlations were all positive but mostly off the paper's values. Without published code or feature definitions, several results held only under method choices that disagree across claims.\n"
-}
-```
-
-```
-The file summaries/yang-2026-electrophysiological-01.md has been updated successfully. (file state is current in your context — no need to Read it back)
-```
-
-**Agent calls Bash**
-
-```bash
-wc -w summaries/yang-2026-electrophysiological-01.md; cat docs/pilot-notes/yang-2026-electrophysiological-01.md
-```
-
-```
-118 summaries/yang-2026-electrophysiological-01.md
-# yang-2026-electrophysiological, Yang et al. 2026
-
-Eighteen claims reproduced, two partially, one not reproduced and none
-blocked. All but three outcomes (`fig3e-ramp-recruitment-current-order`,
-`fig4f-brief-gain-vip-cck-high` and `disc-brief-gain-sncg-cck-non-pvalb`)
-rest on an assumption, as the paper gives no quality-control thresholds,
-spike criterion, response windows, feature definitions or resampling
-settings. The first verification round
-agreed with 20 of the 21 outcomes and gave `fig5b-long-ramp-distance-alignment`
-as reproduced where the record had partially reproduced; the author took it,
-since the criterion counts a claim as reproduced under a reading and fig3a and
-fig4a had been judged that way. The second round agreed with all 21, and
-nothing was proposed after it, so there was no third round. It pins version
-0.210913.1639, which the paper cites and the only published version: 4435
-files, one cell each, from 1040 mice. The paper, Yang and Xiao,
-"Electrophysiological response geometries reveal shared and protocol-specific
-cell-type organization" (bioRxiv, doi:10.64898/2026.01.08.698522), builds PCA
-geometries of long-pulse, ramp and brief-pulse responses of Cre-labelled
-neurons of mouse visual cortex from the Allen Patch-seq resource, and reports
-[... 74 more lines not kept]
+?? summaries/yang-2026-electrophysiological-02.md
 ```
 
 **Agent**
 
-I wrote both files and changed nothing else; nothing is committed. One thing to know: DANDI:000020 has no entry in `targets/dandisets.json`, so I couldn't read a `catalystneuro` field. The notes therefore don't open the second paragraph with a CatalystNeuro sentence. The record's `accountable: CatalystNeuro` only says who ran the attempt, not who converted the data.
+The summary came out at exactly 120 words, so I'm trimming it below the limit and correcting one runtime phrase in the notes.
 
-## docs/pilot-notes/yang-2026-electrophysiological-01.md
+**Agent calls Edit**
 
-# yang-2026-electrophysiological, Yang et al. 2026
+```json
+{
+ "replace_all": false,
+ "file_path": "summaries/yang-2026-electrophysiological-02.md",
+ "old_string": "need the most ramp current to fire and",
+ "new_string": "need the most ramp current and"
+}
+```
 
-Eighteen claims reproduced, two partially, one not reproduced and none blocked. All but three outcomes (`fig3e-ramp-recruitment-current-order`, `fig4f-brief-gain-vip-cck-high` and `disc-brief-gain-sncg-cck-non-pvalb`) rest on an assumption, as the paper gives no quality-control thresholds, spike criterion, response windows, feature definitions or resampling settings. The first verification round agreed with 20 of the 21 outcomes and gave `fig5b-long-ramp-distance-alignment` as reproduced where the record had partially reproduced; the author took it, since the criterion counts a claim as reproduced under a reading and fig3a and fig4a had been judged that way. The second round agreed with all 21, and nothing was proposed after it, so there was no third round. It pins version 0.210913.1639, which the paper cites and the only published version: 4435 files, one cell each, from 1040 mice. The paper, Yang and Xiao, "Electrophysiological response geometries reveal shared and protocol-specific cell-type organization" (bioRxiv, doi:10.64898/2026.01.08.698522), builds PCA geometries of long-pulse, ramp and brief-pulse responses of Cre-labelled neurons of mouse visual cortex from the Allen Patch-seq resource, and reports that each geometry is low-dimensional and continuous with driver lines in biased regions, that Pvalb cells sit at the high end of long-pulse PC2 and of ramp recruitment current with Vip and Sncg at the low end, that on brief-pulse gain Vip and Cck are highest and Pvalb low, and that driver-line distances line up across protocols, also under balanced resampling and against a label-shuffle null. The claims were written from version 2 of the preprint and its supplement, which holds only Supplementary Table 1; the text reports no number, so every expected value was read off the figures, and the paper links no code. The continuity, loading, centroid, recruitment, gain, brief-pulse alignment and shuffle-null claims reproduce. `fig2a-longpulse-low-dimensional` is not reproduced: no reading of 24, nor any of 66 threshold, bin and count variants, has all three values within tolerance, with PC2 above tolerance in all (main reading PC1 41.9%, PC2 18.8%, PC1 to PC5 85.2% against 39, 15 and 76%). `fig1c-cells-per-protocol` is partial because the ramp (3275) and brief pulse (2166) counts match but no long-pulse reading gives about 2270 (3276, 1957 or 1881), and `fig5c-balanced-correlations-positive` because every balanced median is positive but only 2 of 6 are within tolerance. Several outcomes hold under readings that do not hold together: fig3a needs all 14 ramp features and fig3d the 8 of Figure 3D, fig5b holds only on the suprathreshold long-pulse sweeps (r 0.662 over 36 pairs, against 0.881 under the main reading), on which fig2d, fig2e and fig5a fail, and no single chain of long-pulse and ramp readings holds more than 5 of the 8 claims on those geometries; under a Mantel test, added as a variant, no fig5b reading within tolerance reaches p < 0.001 (0.0088 to 0.0213). The author asked a reader no questions. Round 1 found that the brief response against gain comparison used the 8 lines shared by all three protocols where the pair shares 11, that the balanced comparisons ran only on the main readings, that the readings were not jointly consistent, that the fast-response window and the long-pulse thresholds were never varied and that the scatter plots deciding continuity were not rendered; in reply pairwise lines (0.795), 42 balanced settings, a section on readings that hold together, the variants and the plots were added, and no outcome changed but fig5b's. Round 2 found sentences the outputs did not support, on the fig2e medians, the Mantel range, the fig4e Pearson range and the fig2a assumption in the summary table, which were corrected, and asked that the main long-pulse reading be marked as context in fig5b's deviations. The author's run took about 2 h 15 min (00:34 to 02:49 UTC); the notebook ran in about 23 min at first, 15 of them streaming in 40 processes with peak memory 0.7 GB, 1214 s after round 1 and 1744 s at the end, and nothing failed.
+```
+The file summaries/yang-2026-electrophysiological-02.md has been updated successfully. (file state is current in your context — no need to Read it back)
+```
 
-One recording is deposited twice (critical): sessions 680563483 (sub-673135474, Vip-IRES-Cre;Ai14) and 680897463 (sub-673135516, Ndnf-IRES2-dgCre;Slc32a1-IRES2-FlpO;Ai65) hold identical sweeps, at most one genotype can be right and nothing in the files says which, so both were left out of the line analyses. The driver line is not a field of the files and must be parsed from the genotype string, where 994 cells carry both a Cre and a Flp allele and 213 Sncg cells, 62 Th cells and 9 others a Flp allele only, with nothing saying which allele names the cell's group. Many sweeps stop before the end of their series and are filled with exact zeros, not NaN, so 13% of long square and 16% of ramp sweeps fail a complete-trace check. The dandiset holds two stimulus sets, 2597 cells with the newer (names beginning X) and 1837 with only the older (C1), and the paper's brief pulse, X5SP_Search_DA_0, is only in the newer, consistent with the paper's 2154 cells. Units, the 50 kHz sampling rate (127 sweeps at 200 kHz), the 25 pA/s ramp slope and the clock shared by command and voltage check out. In the paper, Figure 1D prints 7 lines shared by all three geometries where the lines of Figures 2 to 4 give 8, as the data do, it labels the ramp circle Short pulse, and the Figure 4B legend lists 9 lines where Figures 4D and 4F show 11. Four questions are put to the paper's authors: which stimulus descriptions, quality-control thresholds and line restriction define the long-pulse cells; which spike criterion, response windows and feature lists were used; what the balanced resampling and null settings are and what the stars of Figure 5C mean; and how driver lines were chosen.
+**Agent calls Edit**
 
-The author's points on the protocol: it does not say how "reproduced under a reading" combines with adopting the best-supported reading when open details multiply across dependent claims (up to 384 combinations for fig5b), and one main reading per geometry was fixed; `depends_on` does not say which upstream reading a downstream claim inherits; a value that misses tolerance because the effect is stronger than the paper's fits no outcome definition; the suggested clock check does not fit icephys data, and the sign of the command against the voltage change was used; there is no cheap check for duplicate recordings across 4435 files, and per-sweep summaries were compared; and there is no guidance on caching derived data during development.
+```json
+{
+ "replace_all": false,
+ "file_path": "summaries/yang-2026-electrophysiological-02.md",
+ "old_string": "this attempt's own code",
+ "new_string": "this attempt's code"
+}
+```
 
-## summaries/yang-2026-electrophysiological-01.md
+```
+The file summaries/yang-2026-electrophysiological-02.md has been updated successfully. (file state is current in your context — no need to Read it back)
+```
 
-Most of the paper's main findings held up in this data. The long-pulse, ramp and brief-pulse response geometries are continuous with driver lines in biased regions, Pvalb cells need the most ramp current and Vip and Sncg the least, Vip and Cck have the highest brief-pulse gain, and driver-line distances align across protocols above a shuffled-label null. The low dimensionality of the long-pulse geometry did not reproduce: PC2 explained at least 18.7% of variance against the paper's 15%, perhaps because the paper does not say which sweeps form it. Balanced cross-protocol correlations were all positive but mostly off the paper's values. Without published code or feature definitions, several results held only under method choices that disagree across claims.
+**Agent calls Edit**
+
+```json
+{
+ "replace_all": false,
+ "file_path": "docs/pilot-notes/yang-2026-electrophysiological-02.md",
+ "old_string": "processes, and about 18 minutes at the end. Nothing failed.",
+ "new_string": "processes, and the entry's full check took about 18 minutes after the second\nrevision. Nothing failed."
+}
+```
+
+```
+The file docs/pilot-notes/yang-2026-electrophysiological-02.md has been updated successfully. (file state is current in your context — no need to Read it back)
+```
+
+**Agent**
+
+I wrote both files, and nothing is committed. They are `docs/pilot-notes/yang-2026-electrophysiological-02.md` and `summaries/yang-2026-electrophysiological-02.md`; the summary is 117 words. A blind comparison with the first attempt traced all four outcomes that differ to errors in this attempt's code, so the notes and the summary both say so.
+
+# yang-2026-electrophysiological, Yang et al. 2026, second attempt
+
+Fourteen claims reproduced, five partially, two not reproduced and none blocked. Seven outcomes rest on an assumption, most on taking all long square current-step families as the long-pulse sweeps, which the paper does not name, and `fig1d-driver-line-coverage` on keeping a line that holds about 3.4% or more of a protocol's cells. The first verification round agreed with 18 of the 21 outcomes as they stood and gave `fig2e-longpulse-pc2-pvalb-high-vip-low` as reproduced, `fig3a-ramp-variance` as not reproduced and `fig5d-f-true-above-shuffle-null` as not reproduced where the record had partially reproduced for all three. In reply the author adopted one long-pulse sweep set for every long-pulse claim (the verifier had found that the suprathreshold family alone contradicts the paper's own line list), which moved `fig2a-longpulse-low-dimensional` to not reproduced and `fig5d` to reproduced, and kept `fig2e` and `fig3a`. The second round agreed with all 21, and nothing was proposed after it, so there was no third round. It pins version 0.210913.1639, the version the paper cites and the only published one. The paper, Yang and Xiao, "Electrophysiological response geometries reveal shared and protocol-specific cell-type organization" (bioRxiv preprint, version 2), builds PCA response geometries from long-pulse, ramp and brief-pulse current-clamp responses of Cre-line labelled neurons in the Allen Patch-seq resource, and reports continuous geometries in which driver lines occupy biased regions, Pvalb cells at the high end of long-pulse PC2 and of ramp recruitment current, Vip and Cck cells at the high end of brief-pulse gain, and driver-line structure aligned across protocols above a label-shuffle null. The claims were written from the preprint and its supplement, a single feature table; the text reports no number, so every value was read off the figures, and no code is public, so quality control, spike detection, the long-pulse and ramp sweep sets, the feature sets, the line inclusion rule and the balanced resampling are all left open. The continuity and bias claims, the ramp recruitment order, every brief-pulse claim and the cross-protocol alignments reproduce (long-pulse PC2 against ramp PC1, Spearman r 0.950 against 0.883). Under the adopted sweep set the long-pulse variance (22.4, 20.1 and 70.1% against 39, 15 and 76%) and loadings fail, and on PC2 Sncg, not Vip, is lowest; X4PS_SupraThresh alone matches the variance and is shown as a variant. The long-pulse cell count is about 2270 under no reading, the ramp variance misses PC2 (18.0% against 21), and the balanced correlations are all positive but 7 of 36 within tolerance. Round 1 also found that QC had no bound on voltage, that the fast-response window was not varied and that the permutation p-values printed 0; in reply a voltage bound was added, the window was run at three values with no change in outcome, the duplicated recording was left out and p now reads 1/1001. Round 2 asked for a suprathreshold reading with C1LSFINEST and a PCA per protocol version, which were added and changed no outcome, and found sentences the outputs did not support, among them the streaming time and finding 4's file counts, which were corrected. A blind reconciliation with the first attempt (yang-2026-electrophysiological-01, under pilot-18) found that all four outcomes that differ, `fig2d`, `fig2e`, `fig3a` and `fig3d`, trace to errors in this attempt's code: long-pulse features took in hyperpolarizing steps and steps that end in zeros, and ramp features read the zero-filled ends of truncated sweeps as spikes. With the ramp traces cut where the recording ends, its own code gives 36.0, 20.5 and 84.7% for `fig3a`, within tolerance. The notebook ran in about 14 minutes at first (844 s and 853 s in two clean runs), 12 of them streaming all 4435 files with 32 processes, and the entry's full check took about 18 minutes after the second revision. Nothing failed.
+
+One recording is deposited twice, as two cells (critical): the files sub-673135516_ses-680897463 and sub-673135474_ses-680563483 share the session start time 2018-03-28T17:17:30.137Z and identical sweeps (C1LSFINEST sweep 13 the same in all 1,204,000 samples), under different subjects and genotypes, Ndnf-IRES2-dgCre with Slc32a1-IRES2-FlpO in one and Vip-IRES-Cre in the other, so an analysis by driver line counts the cell twice, once in a wrong line. 8983 of 71466 long square-step sweeps (12.6%) and 5139 of 14602 ramp sweeps (35.2%), in 3823 files, stop recording before their stimulus ends and are filled with exact zeros, not NaN, which a threshold spike detector reads as a spike; this finding, from the first attempt, was added on prompt. The dandiset holds two versions of the stimulus protocol in different files (1837 files with C1-named stimuli, 2597 with X1PS_SubThresh to X7Ramp) with different ramps, C1RP25PR1S to 800 pA over 32 s and X7Ramp to a median of 228 pA over 9 s; a PCA that pools them separates them on long-pulse PC2 (median 0.49 against -1.11), the brief-pulse X5SP_Search_DA_0 exists only in the newer files, and the description mentions none of this. The files have no driver-line field, so the driver is parsed from the genotype: 289 files have no Cre transgene (213 are Sncg-IRES2-FlpO) and 994 are intersectional. 129 current-clamp sweeps in 114 files hold a voltage trace that is zero at every sample while their command is not, and 23 sweeps in 16 files leave -150 to +100 mV, down to -7713.7 mV, with nothing in the files marking either. In the paper, Figure 1D gives 7 driver lines shared by all three geometries where the lines named in Figures 2 to 4, and the data, give 8. Five questions are put to the paper's authors: which stimulus sets and cells enter each geometry and whether the protocol versions were pooled, how spikes were detected and recruitment current and latency defined, what rule kept a driver line, the definitions of the undefined features and the QC thresholds, and the balanced resampling settings, the gain feature set and the number of PCs in the centroid space.
+
+The author's points on the protocol: it does not say whether a dependent claim is tested under every reading of its parent or only those where the parent matched, and all were shown and judged on the matching ones; criteria that pass or fail on a few values give no rule for partial when some match, and partial was used with the counts; step 1.6 does not say what to do when one open detail decides several claims, and one choice was adopted for all; and readings added beyond the claims file sit uneasily with "under a reading", and were recorded as deviations.
+
+**Summary**
+
+Most of the paper's main findings held up in this data: each protocol's cells form a continuum with driver lines in biased regions, Pvalb cells need the most ramp current and Vip and Sncg the least, Vip and Cck cells have the highest brief-pulse gain, and driver-line structure aligns across protocols above a shuffle null. The long-pulse geometry did not match: its variance and loadings differ, and Sncg, not Vip, sits lowest on PC2. The paper does not say which sweeps form the long-pulse set, and these outcomes turn on that choice. A later check traced part of the long-pulse and ramp mismatches to this attempt's code, which read the zero-filled ends of truncated sweeps as spikes.
 
 ## End of run
 
-23 turns, 3 minutes, $1.06 at API prices, result: success.
+17 turns, 2 minutes, $1.21 at API prices, result: success.

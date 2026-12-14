@@ -1,0 +1,28 @@
+# Questions from attempt heiser-2025-02 (author revision after verifier round 1, 2026-12-12) about
+# the claims file claims/heiser-2025.yaml. Each is asked under docs/protocol.md, "Hand over for
+# verification", on a point the verifier reported. The attempt applied the criteria as written.
+dandiset: "001184"
+paper: doi:10.1038/s41467-025-58688-4
+questions:
+- claim: fig3de-decoder-early-loss
+  asked: 2026-12-12
+  question: The header (Bayesian decoder) says the reward-zone sensitivity uses zone borders widened
+    by one bin and that chance is 43.75%. With the Methods' 40 cm zones centred at 30, 137, 243 and
+    350 cm, widened by one bin, 42 of 80 bins are in a zone and chance is 52.5%, so the two cannot
+    both hold, as the verifier reported. The paper's code computes the zones from
+    hheise_behav.CorridorPattern ('training', VR borders -6 to 4, 26 to 36, 58 to 68 and 90 to 100
+    on a -10 to 110 scale), which are 33.3 cm wide, and widens them as floats; this gives 35 of 80
+    bins, 43.75%, and the files' reward_zones epochs are entered and left at these borders. Should
+    the header say that the decoder's zones are the code's 33.3 cm zones, and should the criteria of
+    fig1e-expert-licking and the fig5g claims, which use the Methods' 40 cm zones, name the 33.3 cm
+    zones as a reading?
+  passage: Figure 3E legend, "Dashed line indicates chance level (43.75%)"; Methods, Virtual
+    environment and task (40 cm reward zones); code hheise_decoder.quantify_error and
+    hheise_behav.CorridorPattern.rescale_borders at commit 2bc9f98.
+  why: The attempt took the code's zones as the method detail the claims file lacks, since they
+    give the paper's chance and match the files. With them the early sensitivities are 87.95%, 76.45%
+    and 72.7% (three of six decoder values within tolerance); with the Methods' zones widened they are
+    88.1%, 78.6% and 75.9% (two within tolerance), so the zone definition decides values near the
+    tolerance edges of fig3de-decoder-early-loss and fig3de-decoder-recovery-late. For fig1e the
+    33.3 cm zones give 85.3% of licks in zones against 88.8%, and for fig5g-sham-reward-zones,
+    reading a gives 21.46% far (just outside tolerance) with them against 15.9% with the 40 cm zones.
