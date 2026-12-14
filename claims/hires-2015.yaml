@@ -1,7 +1,9 @@
 # Claims for Hires, Gutnisky, Yu, O'Connor & Svoboda (2015), eLife 4, e06619, "Low-noise encoding
-# of active touch by layer 4 in the somatosensory cortex", on dandiset 000013.
-# Written by an agent (model "claude-opus-5-5", Claude Code in GitHub Actions), 2026-10-21, protocol
-# pilot-10 as stated in docs/protocol.md (Reader).
+# of active touch by layer 4 in the somatosensory cortex", on its two datasets, DANDI:000013 and
+# CRCNS:ssc-5 (folders 000013 and crcns-ssc-5).
+# Written by an agent (model "claude-opus-5-5", Claude Code, runner "GitHub Actions"), 2026-12-14,
+# protocol pilot-20 as stated in docs/protocol.md (Reader). This revises the file first written
+# 2026-10-21 under protocol pilot-10; claim ids are kept, as every finding is the same.
 #
 # Text read: the version of record (PMC4525079) as served by Europe PMC
 # (paper/10.7554-elife.06619.txt): Introduction, Results, Discussion, Materials and methods, Table 1,
@@ -16,7 +18,8 @@
 #
 # Code read: the paper links the Janelia Whisker Tracker (openwiki.janelia.org, not code for the
 # analyses) and https://github.com/hireslab/HLab_Whiskers for the detection of contact periods.
-# Read at HEAD, commit cdbc9148da6c505ba940b971fbe419b11cb80049 (2020-12-11); the last commit
+# Read at HEAD, commit cdbc9148da6c505ba940b971fbe419b11cb80049 (2020-12-11, still HEAD on
+# 2026-12-14); the last commit
 # before publication is 0eb360a (2014-11-19). It holds MATLAB classes for behaviour trials (+Solo),
 # whisker tracking output and curvature (+Whisker), ephys sweeps and trial arrays (+LCA) and the
 # semi-automatic contact detector and curation GUI (Contacts/autoContactAnalyzerSi.m,
@@ -26,9 +29,20 @@
 # by the contact detection. Its WhiskerSignalTrial.get_whisk_peaks uses a 10 to 25 Hz filter; the
 # paper does not use it, and the Methods' 6 to 60 Hz filter is followed.
 #
-# The dandiset's archive description: data from a study of the precision of cortical spike trains
-# during active tactile behaviour in mice performing whisker-based object localization, with
-# recordings from excitatory neurons of layer 4 of barrel cortex (this paper).
+# The datasets, from their titles and descriptions on the archives (no data were looked at).
+#   - 000013 (DANDI): data from a study of the precision of cortical spike trains during active
+#     tactile behaviour in mice performing whisker-based object localization, with recordings
+#     from excitatory neurons of layer 4 of barrel cortex (this paper). The description names L4
+#     only; whether it also holds the 11 L5 cells is the author's to find.
+#   - crcns-ssc-5 (CRCNS): "Juxtacellular recordings from primary somatosensory cortex (vS1)
+#     neurons of adult mice performing whisker-mediated object localization", 52 sessions from 21
+#     mice, citing this paper. Its descriptor (paper/ssc-5.data-description.txt, read for this
+#     alone) says the data set also carries precomputed analysis structures and MATLAB scripts
+#     that rebuild Figures 1, 2, 3 and 5 and the Figure 3 supplements. These are part of the
+#     dataset, not code the paper links, and were not read; no claim or method below comes from
+#     the descriptor.
+# Both deposits are of the same 52 recordings, so every claim lists both datasets; the author
+# tests each claim on the ones that hold its data.
 #
 # The data the paper used, as it reports them:
 #   - 21 mice (7 C57BL/6, 3 VGAT-ChR2(H134R), 8 PV-ires-cre, 3 PV-ires-cre x Ai32), trimmed to the
@@ -66,9 +80,6 @@
 # spread (protocol, Reader, step 3); otherwise 10% of the value. Counts of animals, sessions and
 # cells are given tolerance 0, as they are counts the dataset either holds or does not.
 schema_version: 2
-dataset:
-  archive: dandi
-  id: "000013"
 paper: doi:10.7554/elife.06619
 claims:
 - id: recordings-counts
@@ -93,6 +104,9 @@ claims:
     value: 115
     tolerance: 60
     unit: trials
+  datasets:
+  - "000013"
+  - crcns-ssc-5
   criterion: Cells are assigned to the three groups by the paper's rules (Methods,
     Electrophysiology), L4 or L5 by manipulator depth and pipette shank, inside C2 when the DiI
     track midpoint is <160 um from the C2 centre and outside when >200 um, or by whatever labels
@@ -119,6 +133,9 @@ claims:
   - quantity: neurons from PV-ires-cre mice
     value: 17
     tolerance: 0
+  datasets:
+  - "000013"
+  - crcns-ssc-5
   criterion: Counted from the subject identifiers and genotypes. Reproduced when the counts of
     mice and recordings match and, where genotypes are given, the counts per line match (7, 3, 8
     and 3 mice; 21, 6, 17 and 8 neurons).
@@ -132,6 +149,9 @@ claims:
     quantity: fraction of trials correct, mean over sessions
     value: 0.740
     tolerance: 0.086
+  datasets:
+  - "000013"
+  - crcns-ssc-5
   criterion: Per session, correct trials (hits and correct rejections) over trials. The trials can
     be read as (a) all trials of the session or (b) the performing trials analysed (Figure 1,
     figure supplement 1A); the paper does not say how performing trials were chosen, so under (b)
@@ -155,6 +175,9 @@ claims:
     value: 4.05
     tolerance: 0.405
     unit: s
+  datasets:
+  - "000013"
+  - crcns-ssc-5
   criterion: The sample epoch is the period the pole is in reach (Figure 1C legend, Figure 6E
     legend). Open detail, the unit of the range and mean, read as (a) over all trials pooled or
     (b) over per-session means. Both are shown; reproduced when all three values are within
@@ -179,6 +202,9 @@ claims:
     value: 15.4
     tolerance: 1.54
     unit: Hz
+  datasets:
+  - "000013"
+  - crcns-ssc-5
   criterion: Whisking epochs as defined in the Methods (6 to 60 Hz band-pass, Hilbert amplitude
     >2.5 deg); a bout is a contiguous whisking epoch. As in Figure 1, figure supplement 1E-G, the
     amplitude is the maximum amplitude of each bout, the duration that of each bout, and the
@@ -201,6 +227,9 @@ claims:
     value: 367
     tolerance: 234
     unit: ms
+  datasets:
+  - "000013"
+  - crcns-ssc-5
   criterion: Reaction time is the time from the first touch onset to the first lick, for every
     trial with licks (Methods, Whisker analysis), pooled over all sessions (Figure 1, figure
     supplement 1D). The number of touches is counted before the response time per trial (figure
@@ -231,6 +260,9 @@ claims:
   - quantity: fold increase
     value: 2.6
     tolerance: 0.26
+  datasets:
+  - "000013"
+  - crcns-ssc-5
   criterion: The paper does not identify the example cell. It is one of the 31 L4 C2 cells; the
     values are computed for every L4 C2 cell, and the claim holds when one cell matches all three
     within tolerance and its per-trial baseline and sample-epoch rates differ by a Wilcoxon rank
@@ -249,6 +281,9 @@ claims:
     quantity: Fano factor of sample-epoch spike counts
     value: 7.51
     tolerance: 0.751
+  datasets:
+  - "000013"
+  - crcns-ssc-5
   criterion: The variance over the mean of the per-trial spike count in the sample epoch (pole in
     reach), across trials. The paragraph follows the example cell but does not say whose FF this
     is, and the L4 C2 population mean for the same count is 6.57 (fig6e-sample-epoch-ff).
@@ -280,6 +315,9 @@ claims:
     value: 15.3
     tolerance: 1.53
     unit: '%'
+  datasets:
+  - "000013"
+  - crcns-ssc-5
   criterion: As fig3c-touch-spikes-l4c2, for the cell identified in example-cell-rates. Since a
     window end is a whole number of ms, the tolerance on 8 and 40 ms is read as at least 1 ms.
 - id: example-cell-ff-around-touch
@@ -299,6 +337,9 @@ claims:
   - quantity: mean 10 ms spike count around the touch-response peak
     value: 0.7
     tolerance: 0.07
+  datasets:
+  - "000013"
+  - crcns-ssc-5
   criterion: Figure 6A and B call this neuron "an example neuron" and do not say it is the cell of
     Figures 1, 3 and 5. Readings, (a) the cell identified in example-cell-rates; (b) any L4 C2
     cell, the number of cells that match being reported. Spike counts in 10 ms windows slid in
@@ -328,6 +369,9 @@ claims:
     unit: ms
   depends_on:
   - example-cell-rates
+  datasets:
+  - "000013"
+  - crcns-ssc-5
   criterion: The sentence cites Table 1, whose L4 C2 values (mean 1.36 and 0.74, median 0.87 and
     0.33, median latency 8 ms) do not match 1.51 and 0.31, and it sits in the paragraph on the
     example cell. Readings, (a) the example cell identified in example-cell-rates; (b) the L4 C2
@@ -352,6 +396,9 @@ claims:
     unit: spikes/s
   depends_on:
   - example-cell-rates
+  datasets:
+  - "000013"
+  - crcns-ssc-5
   criterion: Whisking and non-whisking periods as in the Methods (Whisker analysis). The sentence
     does not say whose rates these are, and Table 1 (L4 C2 means 1.39 and 1.31, medians 0.33 and
     0.32) does not give them. Readings, (a) the example cell identified in example-cell-rates;
@@ -371,6 +418,9 @@ claims:
     quantity: phase modulation depth, example cell
     value: 1
     tolerance: 0.1
+  datasets:
+  - "000013"
+  - crcns-ssc-5
   criterion: Methods, Spike analysis, and Figure 1G-H legends. For the cell identified in
     example-cell-rates, spikes in whisking bouts (amplitude >2.5 deg) of exploration periods
     excluding touch, assigned a phase by linear interpolation, in a 12-bin histogram of rate
@@ -452,6 +502,9 @@ claims:
     value: 2.3
     tolerance: 0.23
     unit: ms
+  datasets:
+  - "000013"
+  - crcns-ssc-5
   criterion: Each measure per cell as defined in the Methods (see the opening comment), then the
     mean, s.d. and median over the 31 cells. Spikes per touch, mean count in the touch spike
     window, first touches of trials and later touches apart. Spikes evoked, as
@@ -460,9 +513,11 @@ claims:
     squares with A, B > 0 (the fitting method is not given; least squares is the standard choice
     and is not expected to change the outcome). Rates in whisking and non-whisking periods. The
     minimum ISI is the shortest interspike interval of the cell (Figure 2, figure supplement 1C).
-    Latency tolerance for the median is 1 ms, the bin size. Reproduced when at least 15 of the 18
-    values are within tolerance, partially reproduced for 10 to 14, not reproduced below 10; the
-    medians, which carry the tighter tolerances, are reported apart. Open detail for latency, the
+    Latency tolerance for the median is 1 ms, the bin size. The paper gives no rule for judging a
+    table row as a whole, so the claim is judged on its expected values as the protocol sets
+    them, reproduced when all 18 are within tolerance and partially reproduced when only some
+    are, the number within tolerance being given; the medians, which carry the tighter
+    tolerances, are reported apart. Open detail for latency, the
     PCTH used, read as (a) first touches or (b) all touches (Figure 3, figure supplement 1A shows
     both); both are shown.
 - id: table1-l4-outside
@@ -530,12 +585,15 @@ claims:
     value: 2.8
     tolerance: 0.28
     unit: ms
+  datasets:
+  - "000013"
+  - crcns-ssc-5
   criterion: As table1-l4-c2, over the 10 cells. The medians of spikes per touch (0 and 0) are
     checked as exact. Latency is over the cells for which one can be determined (four, Figure 2,
     figure supplement 1A). The Results give 8.4 +- 13.3% for touch-evoked spikes of this group
     where Table 1 gives 9.2 +- 13.7%; both are within each other's tolerance, and the Table 1
-    value is used here (fig3c-touch-spikes-outside uses the text). Reproduced when at least 13 of
-    the 17 values are within tolerance, partially for 9 to 12, not reproduced below 9.
+    value is used here (fig3c-touch-spikes-outside uses the text). Judged as table1-l4-c2,
+    reproduced when all 17 values are within tolerance, partially when only some are.
 - id: table1-l5
   statement: For the 11 L5 cells near C2 Table 1 gives, as mean +- s.d. (median), spikes per first
     touch 1.95 +- 2.96 (0.98), per later touch 1.28 +- 1.88 (0.42), touch-evoked spikes 24.0 +-
@@ -612,9 +670,12 @@ claims:
     value: 2.7
     tolerance: 0.27
     unit: ms
+  datasets:
+  - "000013"
+  - crcns-ssc-5
   criterion: As table1-l4-c2, over the 11 cells (latency over the cells for which it can be
-    determined, see latency-determinable). Reproduced when at least 15 of the 18 values are within
-    tolerance, partially for 10 to 14, not reproduced below 10.
+    determined, see latency-determinable). Judged as table1-l4-c2, reproduced when all 18 values
+    are within tolerance, partially when only some are.
 - id: latency-determinable
   statement: A touch-response latency could be determined for all 31 L4 C2 cells but for only four
     of the 10 L4 cells outside C2, for lack of a touch response.
@@ -629,6 +690,9 @@ claims:
   - quantity: L4 outside C2 cells with a latency
     value: 4
     tolerance: 0
+  datasets:
+  - "000013"
+  - crcns-ssc-5
   criterion: Latency as in the Methods (Spike analysis), the first 1 ms PCTH bin after touch onset
     above the pre-touch mean (-50 to 0 ms) plus two standard deviations; a cell has no latency
     when no bin crosses. The legend contradicts itself for L5 (eleven plotted, one undetermined,
@@ -654,6 +718,9 @@ claims:
     test: Wilcoxon rank sum
     p: 6.32e-6
     n: 31 and 10 cells
+  datasets:
+  - "000013"
+  - crcns-ssc-5
   criterion: Spikes per touch per cell as in table1-l4-c2. Reproduced when both rank-sum tests
     give p < 0.05 with the C2 median higher; partially when one does. Open detail, the measure
     tested, read as (a) spikes per touch (Table 1 columns 1 and 2) or (b) the peak touch rate
@@ -665,6 +732,9 @@ claims:
   source: Results, L4 responses are temporally precise, paragraph 6; Figure 2B-D; Table 1
   quote: Layer 5 neurons near C2 had much higher firing rates, with touch responses that were more
     diverse
+  datasets:
+  - "000013"
+  - crcns-ssc-5
   criterion: The paper reports no test. From Table 1, the L5 median non-whisking and whisking
     rates (12.8 and 13.5 spikes/s) are many times those of L4 C2 (0.32 and 0.33) and of L4
     outside C2 (1.10 and 1.31). The sentence compares L5 with the L4 neurons of the paragraph,
@@ -683,6 +753,9 @@ claims:
   - test: Wilcoxon rank sum
     p: 0.68
     n: 31 and 10 cells
+  datasets:
+  - "000013"
+  - crcns-ssc-5
   criterion: A claim of absence, judged on the paper's test, a Wilcoxon rank sum of per-cell
     modulation depth (as in table1-l4-c2) between the 31 L4 C2 and 10 L4 outside cells. The
     paper states no alpha; 0.05 is used, the conventional level and consistent with the p values
@@ -703,6 +776,9 @@ claims:
     test: Wilcoxon rank sum
     p: 0.012
     n: 10 and 11 cells
+  datasets:
+  - "000013"
+  - crcns-ssc-5
   criterion: Modulation depth per cell as in table1-l4-c2. Reproduced when both rank-sum tests give
     p < 0.05 with the L4 median higher; partially when one does.
 - id: whisking-rate-l4-no-change
@@ -720,6 +796,9 @@ claims:
     test: Wilcoxon signed rank
     p: 0.92
     n: 10 cells
+  datasets:
+  - "000013"
+  - crcns-ssc-5
   criterion: A claim of absence, judged on the paper's test, a Wilcoxon signed-rank test of
     per-cell whisking against non-whisking rate (the test named for L5 in the same sentence),
     each group apart, at alpha 0.05 (not stated; see phase-mod-l4-inside-outside). Reproduced
@@ -736,6 +815,9 @@ claims:
   - test: Wilcoxon signed rank
     p: 0.019
     n: 11 cells
+  datasets:
+  - "000013"
+  - crcns-ssc-5
   criterion: As whisking-rate-l4-no-change, for the 11 L5 cells. Reproduced when p < 0.05 with the
     median of the per-cell differences (whisking minus non-whisking) positive, under both readings
     of whisking periods; the increase is the direction of the paired signed-rank test. The group
@@ -756,6 +838,9 @@ claims:
     value: 14.9
     tolerance: 1.49
     unit: '%'
+  datasets:
+  - "000013"
+  - crcns-ssc-5
   criterion: Methods, Spikes accounted by active sensation. Exploration time is whisking epochs
     with touch epochs, leaving out touches >100 ms, within the sample epoch (Results, paragraph
     7, "during whisking or touch in the sample epoch (exploration time)"). Each spike in exploration time is indexed by
@@ -800,6 +885,9 @@ claims:
     unit: '%'
   depends_on:
   - fig3c-touch-spikes-l4c2
+  datasets:
+  - "000013"
+  - crcns-ssc-5
   criterion: As fig3c-touch-spikes-l4c2, with its readings. The paper does not say how the touch
     window is placed for the six cells without a touch latency (latency-determinable). Table 1
     gives this group a median of 3.6% and a range of 0 to 41.0%, so at most four of the 10 cells
@@ -831,6 +919,9 @@ claims:
     unit: '%'
   depends_on:
   - fig3c-touch-spikes-l4c2
+  datasets:
+  - "000013"
+  - crcns-ssc-5
   criterion: As fig3c-touch-spikes-outside, for the 11 L5 cells.
 - id: fig3d-touch-phase-l4c2
   statement: In L4 C2 neurons 75.2 +- 19.0% of exploration spikes are coupled to touch or to
@@ -849,6 +940,9 @@ claims:
     unit: '%'
   depends_on:
   - fig3c-touch-spikes-l4c2
+  datasets:
+  - "000013"
+  - crcns-ssc-5
   criterion: After fig3c-touch-spikes-l4c2, the spikes not attributed to touch are indexed by the
     time to the closest preferred phase of a whisk cycle (preferred phase from the cosine fit;
     whisking epochs including those with non-monotonic phase, phase circular), y_whisk(t_i) built
@@ -879,6 +973,9 @@ claims:
     unit: '%'
   depends_on:
   - fig3d-touch-phase-l4c2
+  datasets:
+  - "000013"
+  - crcns-ssc-5
   criterion: As fig3d-touch-phase-l4c2, with its readings; reproduced when both values are within
     tolerance and the rank-sum test gives p < 0.05 with the outside median lower.
 - id: fig3d-touch-phase-l5
@@ -902,6 +999,9 @@ claims:
     unit: '%'
   depends_on:
   - fig3d-touch-phase-l4c2
+  datasets:
+  - "000013"
+  - crcns-ssc-5
   criterion: As fig3d-touch-phase-outside, for the 11 L5 cells.
 - id: fig3d-phase-only
   statement: Spikes coupled to whisking phase alone are 4.6 +- 8.7% in L4 C2, 23.8 +- 27.9% in L4
@@ -924,6 +1024,9 @@ claims:
     unit: '%'
   depends_on:
   - fig3d-touch-phase-l4c2
+  datasets:
+  - "000013"
+  - crcns-ssc-5
   criterion: Per cell, the touch or phase fraction less the touch fraction (fig3d-touch-phase-l4c2
     and fig3c-touch-spikes-l4c2, same readings), then mean and s.d. per group. Reproduced when all
     three means are within tolerance and the L4 outside mean is the largest of the three.
@@ -938,6 +1041,9 @@ claims:
     value: 15
     tolerance: 1.5
     unit: neurons
+  datasets:
+  - "000013"
+  - crcns-ssc-5
   criterion: Methods, Population decoding. Per neuron, touch-aligned responses from 30 ms before
     to 50 ms after each touch, leaving out touches with a second touch within 50 ms. For a
     population of N neurons drawn at random, 1000 responses per neuron drawn with replacement,
@@ -964,11 +1070,19 @@ claims:
     was poor
   depends_on:
   - fig4a-touch-detection-c2
+  datasets:
+  - "000013"
+  - crcns-ssc-5
   criterion: As fig4a-touch-detection-c2, sampling from the 10 L4 outside cells (with
-    replacement, as for C2). Reproduced when, under every reading, performance with 15 neurons is
-    below that of C2 and its 95% bound excludes 95% detection; the Methods' note of "several-fold
-    more information about touch in C2" is shown as the ratio of the population sizes needed for
-    equal performance.
+    replacement, as for C2), with its readings. The paper says only "poor" and shows the curve
+    (Figure 4A); no threshold for it is given. Open detail, what "poor" means, read as (a) at 15
+    neurons, the population size at which C2 reaches 95%, the outside performance lies below
+    that of C2 with the two 95% bounds (Figure 4A shading) not overlapping, or (b) the outside
+    performance does not reach 95% detection at any population size up to N = 200 (the largest in
+    the Methods). Reproduced when (a) and (b) both hold under every reading of
+    fig4a-touch-detection-c2, partially when only one does. The Methods' "several-fold more
+    information about touch in C2" is shown as the ratio of the population sizes needed for equal
+    performance, and not judged.
 - id: fig4b-touch-time-precision
   statement: A naive Bayes decoder reading 200 L4 C2 neurons integrated over 10 ms decodes the time
     elapsed since touch with high precision, a minimum uncertainty of 0.55 ms (95% confidence) at
@@ -982,6 +1096,9 @@ claims:
     value: 0.55
     tolerance: 0.055
     unit: ms
+  datasets:
+  - "000013"
+  - crcns-ssc-5
   criterion: Methods, Population decoding. Responses sampled as fig4a-touch-detection-c2, each
     neuron's spike train integrated in a 10 ms sliding window; a multinomial naive Bayes
     classifier reports the most likely time since onset at each 1 ms time point, with the RMS
@@ -1014,6 +1131,9 @@ claims:
     value: 33
     tolerance: 3.3
     unit: deg
+  datasets:
+  - "000013"
+  - crcns-ssc-5
   criterion: Methods, Population decoding. Per neuron, spikes aligned to the phase of each whisk
     cycle with peak amplitude >2.5 deg, binned in 120 bins over -pi to pi; the cycles are the
     whisking cycles of Methods, Whisker analysis, as for phase tuning (whisking epochs lie outside
@@ -1047,6 +1167,9 @@ claims:
   - quantity: modulation index by maximum curvature, mean
     value: 0.72
     tolerance: 0.23
+  datasets:
+  - "000013"
+  - crcns-ssc-5
   criterion: Figure 5 legend. Per L4 C2 cell, touches sorted by the property and split into 10
     bins with equal numbers of touches; the mean spikes per touch in the cell's spike integration
     window (touch spike window) per bin; modulation index (max bin - min bin)/(max bin + min bin).
@@ -1073,14 +1196,17 @@ claims:
     test: correlation
     statistic: r = 0.80
     p: 4.3e-8
+    n: 31 L4 C2 cells (Figure 5B-C)
   - about: touch order against velocity
     test: correlation
     statistic: r = 0.70
     p: 1.0e-5
+    n: 31 L4 C2 cells (Figure 5B-C)
   - about: touch order against curvature
     test: correlation
     statistic: r = 0.65
     p: 8.2e-5
+    n: 31 L4 C2 cells (Figure 5B-C)
   expected:
   - quantity: correlation, velocity and curvature responsiveness
     value: 0.80
@@ -1093,6 +1219,9 @@ claims:
     tolerance: 0.065
   depends_on:
   - fig5c-modulation-index
+  datasets:
+  - "000013"
+  - crcns-ssc-5
   criterion: The paper does not say what is correlated. Readings, (a) Pearson correlation across
     the 31 L4 C2 cells of the modulation indices of fig5c-modulation-index (the reported p values
     are those of Pearson r with 29 degrees of freedom, e.g. r = 0.70 gives p near 1e-5); (b)
@@ -1105,6 +1234,9 @@ claims:
   source: Figure 6, figure supplement 1B legend
   quote: The procedure finds subset of points with significantly less behavioral variability than
     in the full dataset
+  datasets:
+  - "000013"
+  - crcns-ssc-5
   criterion: Methods, Analysis of spike count variance. Per L4 C2 cell, touches with inter-contact
     interval >250 ms; z-scored pre-touch velocity and maximum curvature change 0 to 20 ms after
     touch; OPTICS ordering; the run of N consecutive ordered touches with the smallest sum of
@@ -1114,9 +1246,16 @@ claims:
     unbounded radius (the scikit-learn default) or (b) minimum points N; (2) inter-contact
     interval, read as (a) time since the previous touch offset or (b) since the previous onset;
     (3) N, read as 20% of the selected touches at the start, fixed for all five groups. The
-    standard deviation of z-scored velocity in each group is compared with that of 1000 random
-    samples of N touches; reproduced when, under all readings, the group standard deviation is
-    below the 5th percentile of the random ones for the first group in most (>50%) cells.
+    standard deviation of z-scored velocity (the legend's black curve) in each group is compared
+    with that of random samples of N touches from the full set (Figure 6, figure supplement 1B).
+    The legend does not say how many random samples, nor what "significantly less" means; read as
+    1000 samples (the Methods' resampling count for FF intervals) and a group standard deviation
+    below their 5th percentile. The paper shows the test for one example neuron only, which it
+    does not identify. Open details, (4) the cells judged, read as (a) the cell identified in
+    example-cell-rates or (b) every L4 C2 cell, the claim holding for more than half of them; (5)
+    the groups judged, read as (a) all five or (b) the first group, the one OPTICS finds in the
+    full set. Every combination is run; reproduced when the test holds under all, partially when
+    under some, with each shown.
 - id: fig6cd-ff-near-binomial
   statement: Across L4 C2 neurons, the Fano factor following touch drops below one, lying close to
     the binomial limit (the theoretical minimum) for most cells.
@@ -1125,6 +1264,9 @@ claims:
     the FF lying close to the binomial limit for most cells
   depends_on:
   - fig6s1b-clusters-less-variable
+  datasets:
+  - "000013"
+  - crcns-ssc-5
   criterion: Figure 6C legend and Methods. Per cell and per touch group (fig6s1b, same readings),
     FF of spike counts in 10 ms windows starting 0 to 20 ms after touch in 1 ms steps; the
     minimum over windows per group, and the minimum across the five groups. Open details, (1)
@@ -1143,6 +1285,9 @@ claims:
     precision could not be explained by the refractory period alone
   depends_on:
   - fig6cd-ff-near-binomial
+  datasets:
+  - "000013"
+  - crcns-ssc-5
   criterion: Methods, last paragraph, and Figure 6D. Per L4 C2 cell, spike trains simulated as a
     Poisson process with an absolute refractory period of 2.3 ms (the median minimum ISI) whose
     average touch response is matched to the data (Methods, "with average touch response matched
@@ -1168,6 +1313,9 @@ claims:
     quantity: sample-epoch FF, mean over L4 C2 cells
     value: 6.57
     tolerance: 5.41
+  datasets:
+  - "000013"
+  - crcns-ssc-5
   criterion: Figure 6E legend, condition 1. Per L4 C2 cell, FF across trials of the spike count
     while the pole is within reach; mean and s.d. over the 31 cells. Reproduced when the mean is
     within tolerance and above 1.
@@ -1181,6 +1329,9 @@ claims:
     quantity: random 38 ms window FF, mean over L4 C2 cells
     value: 1.59
     tolerance: 0.49
+  datasets:
+  - "000013"
+  - crcns-ssc-5
   criterion: Figure 6E legend, condition 2. Per cell, in each trial as many 38 ms windows at random
     times as the trial has touches; FF across all windows of the cell; mean over the 31 cells.
     Open detail, where windows are drawn, read as (a) within the sample epoch or (b) anywhere in
@@ -1196,6 +1347,9 @@ claims:
     quantity: touch-aligned 38 ms window FF, mean over L4 C2 cells
     value: 1.37
     tolerance: 0.74
+  datasets:
+  - "000013"
+  - crcns-ssc-5
   criterion: Figure 6E legend, condition 3. Per cell, spike counts in the window 6 to 44 ms after
     each touch onset; FF across touches; mean over the 31 cells. Open detail, the touches, read
     as (a) all touches or (b) touches with inter-contact interval >250 ms; both are run, and the
@@ -1208,6 +1362,9 @@ claims:
     quantity: minimum 10 ms window FF after touch, mean over L4 C2 cells
     value: 0.73
     tolerance: 0.19
+  datasets:
+  - "000013"
+  - crcns-ssc-5
   criterion: Figure 6E legend, condition 4. Per cell, the minimum over 10 ms windows starting 0 to
     20 ms after touch onset (1 ms steps) of the FF across touches; mean over the 31 cells. Open
     details, (1) the touches, as fig6e-touch-38ms-ff; (2) the window starts, read as (a) 0 to 20
@@ -1224,6 +1381,9 @@ claims:
     quantity: minimum 10 ms window FF within touch groups, mean over L4 C2 cells
     value: 0.54
     tolerance: 0.27
+  datasets:
+  - "000013"
+  - crcns-ssc-5
   criterion: Figure 6E legend, condition 5. As fig6e-touch-10ms-ff, within each of the five touch
     groups of fig6s1b-clusters-less-variable (same readings). Open detail, the per-cell value,
     read as (a) the minimum across the five groups (Figure 6C blue circles) or (b) the mean over
@@ -1236,6 +1396,9 @@ claims:
   source: Discussion, paragraph 7; Figure 4
   quote: their low spike rates during whisker movements (mean <0.15 spikes/whisk cycle) hinders
     efficient decoding of whisking phase from population activity
+  datasets:
+  - "000013"
+  - crcns-ssc-5
   criterion: Per L4 cell (inside and outside C2), spikes per whisk cycle over the whisking cycles
     used for phase analysis (amplitude >2.5 deg, monotonic phase, not during licking or within 70
     ms after touch). Open detail, the population, read as (a) L4 C2 cells or (b) all 41 L4 cells,
