@@ -98,7 +98,10 @@ def trimmed(k):
 class Session:
     """One NWB file: units, behaviour and sleep states, read once."""
 
-    def __init__(self, path):
+    def __init__(self, path, behaviour_shift=0.0):
+        """behaviour_shift: seconds subtracted from the position and speed timestamps (0 in every
+        main analysis; 6 for the check of sub-M05 20240731, whose behaviour clock runs about 6 s
+        ahead of the spikes, see the finding in maze_subspaces.ipynb)."""
         self.path = path
         f = open_file(path)
         self.subject = path.split("/")[0].replace("sub-", "")
@@ -122,9 +125,9 @@ class Session:
         if "processing/behavior" in f:
             b = f["processing/behavior"]
             self.pos = b["AnimalPosition/Position/data"][:]
-            self.pos_t = b["AnimalPosition/Position/timestamps"][:]
+            self.pos_t = b["AnimalPosition/Position/timestamps"][:] - behaviour_shift
             self.speed = b["Speed/data"][:]
-            self.speed_t = b["Speed/timestamps"][:]
+            self.speed_t = b["Speed/timestamps"][:] - behaviour_shift
         self.states = None
         if "intervals/SleepStates" in f:
             g = f["intervals/SleepStates"]
@@ -682,10 +685,19 @@ def burst_measures(spikes, intervals, isi_ms):
 
 def hill_fp(spikes, duration, tau=0.0015):
     """Refractory violation rate by Hill et al. (2011), low-contamination form with no censor
-    period: fp = r T / (2 N^2 tau)."""
+    period: fp = r T / (2 N^2 tau). Assumption: the paper names Hill's method with a 1.5 ms
+    threshold (Methods, Sorting quality metrics) but not its form; this is SpikeInterface's
+    isi_violations_ratio at its defaults (isi_threshold_ms=1.5, min_isi_ms=0; version 0.102.3,
+    qualitymetrics/misc_metrics.py), which cites Hill et al. (2011)."""
     r = np.sum(np.diff(spikes) < tau)
     N = len(spikes)
     return r * duration / (2 * N ** 2 * tau) if N else np.nan
+
+
+def isi_violation_fraction(spikes, tau=0.0015):
+    """Fraction of inter-spike intervals shorter than tau, a variant of the refractory measure
+    (assumption: the paper does not give the form of Hill's measure)."""
+    return np.mean(np.diff(spikes) < tau) if len(spikes) > 1 else np.nan
 
 
 def presence_ratio(spikes, t_end, bin_s=500):
@@ -814,6 +826,7 @@ def analyse_maze(ses, span, rng_surr, rng_sub, regions=("CA1", "CA3", "RSC"), sl
     R["midplane"] = {(a, s): ses.y[pyr_all[a]][(ses.x[pyr_all[a]] // 250).astype(int) == s].mean()
                      for a in regions for s in np.unique((ses.x[pyr_all[a]] // 250).astype(int))}
     R["hill"] = np.array([hill_fp(ses.spikes[u], ses.t_end) for u in units])
+    R["isi_frac"] = np.array([isi_violation_fraction(ses.spikes[u]) for u in units])
     R["presence"] = np.array([presence_ratio(ses.spikes[u], ses.t_end) for u in units])
     R["amp"] = np.array([np.ptp(ses.waveforms[u]) for u in units])
     return R
@@ -918,7 +931,7 @@ def summary_row(ses):
     return row
 
 
-def session_job(path, index, mode, seeds):
+def session_job(path, index, mode, seeds, behaviour_shift=0.0):
     """One file's analysis, for a worker process. mode: maze, sleep, ref (maze fits only), lags
     or odor.
 
@@ -927,7 +940,7 @@ def session_job(path, index, mode, seeds):
     nthreads = os.environ.get("SUBSPACE_THREADS")
     if nthreads:
         set_threads(int(nthreads))
-    ses = Session(path)
+    ses = Session(path, behaviour_shift)
     row = summary_row(ses)
     if mode in ("maze", "odor"):
         row["clock"] = clock_checks(ses)
