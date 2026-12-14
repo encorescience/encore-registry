@@ -38,13 +38,23 @@ BIN = 0.010           # s, online decoding bin [paper]
 
 
 # ----------------------------------------------------------------------------- streaming
-def _stream_tar(path, want):
-    """Yield (name, bytes) for members of a remote tar.gz whose name satisfies want(name)."""
+MEMBERS = {}   # archive path -> [(member name, size)] of every member read, for the listings asked for
+
+
+def _stream_tar(path, want, stop=None):
+    """Yield (name, bytes) for members of a remote tar.gz whose name satisfies want(name); every
+    member name read is kept in MEMBERS[path]. stop(names_found) ends the stream early."""
+    names = MEMBERS.setdefault(path, [])
+    found = []
     with fsspec.open(BUCKET + path, block_size=2**22) as f:
         tf = tarfile.open(fileobj=f, mode="r|gz")
         for m in tf:
+            names.append((m.name, m.size))
             if m.isfile() and want(m.name):
+                found.append(m.name)
                 yield m.name, tf.extractfile(m).read()
+                if stop is not None and stop(found):
+                    return
 
 
 class _Segment:  # stand-in for fklab.segments.Segment, whose pickles hold an (n, 2) array in _data
@@ -192,6 +202,24 @@ def set_arms(feat, content_nodes):
     for k, (a0, a1) in enumerate(content_nodes):
         arm[(feat["imap"] >= a0) & (feat["imap"] <= a1)] = k
     feat["arm"] = arm
+
+
+RAW = {1: "2017-08-23_09-42-01", 2: "2017-08-24_09-36-44", 3: "2017-08-25_09-50-43"}
+
+
+def load_raw_events(session, events=True):
+    """Events.nev (when events) and info.yaml of a session from its raw Neuralynx archive (12 to
+    16 GB), read as a stream until they are found (the members are in no fixed order); the
+    preprocessed archive holds Events.nev for session 1 only."""
+    path = f"data/dataset_{SESSIONS[session]}/{RAW[session]}.tar.gz"
+    ends = ("/Events.nev", "/info.yaml") if events else ("/info.yaml",)
+    want = lambda n: n.endswith(ends)
+    out = {}
+    for name, b in _stream_tar(path, want, stop=lambda found: len(found) >= len(ends)):
+        out[name.split("/")[-1]] = b
+    return {"nev": read_nev(out["Events.nev"]) if "Events.nev" in out else None,
+            "info": yaml.safe_load(out["info.yaml"]) if "info.yaml" in out else None,
+            "members_read": len(MEMBERS[path]), "archive": path}
 
 
 def load_falcon(session, synch=True):
@@ -418,13 +446,15 @@ def score_part(P, arms, rng, renorm=False, with_corr=False, nshuffle=2000):
 
 
 def classify_burst(P, duration, arms, rng, renorm=False, split_rule="both", with_corr=False,
-                   nshuffle=2000, bms_thr=3.0, lf_thr=0.1):
+                   nshuffle=2000, bms_thr=3.0, lf_thr=0.1, compare="bias_max"):
     """Replay label of one burst [paper, Offline detection, last two paragraphs]:
     full and half events (central bin in both halves when odd) have replay when bias max score > 3
     and line fit score > 0.1; bursts > 100 ms are split when a half has replay and the full
     event's bias max is lower than that of the halves. split_rule: 'both' (lower than both halves,
     the text's 'the partial events') or 'replay_half' (lower than the half with replay) [assumed,
-    both run]. The bias max scores are compared, as the claims file says the code does."""
+    both run]. compare: 'bias_max' compares the bias max itself, as the Methods say (the main
+    reading, Methods first, reader step 2); 'bias_max_score' compares the bias max scores, as the
+    claims file says the code does (a variant)."""
     full = score_part(P, arms, rng, renorm, with_corr, nshuffle)
     full["replay"] = full["bias_max_score"] > bms_thr and full["line_fit"] > lf_thr
     res = {"full": full, "halves": None, "split": False}
@@ -440,9 +470,9 @@ def classify_burst(P, duration, arms, rng, renorm=False, split_rule="both", with
         res["halves"] = hs
         if any(s["replay"] for s in hs):
             if split_rule == "both":
-                lower = all(full["bias_max_score"] < s["bias_max_score"] for s in hs)
+                lower = all(full[compare] < s[compare] for s in hs)
             else:
-                lower = all(full["bias_max_score"] < s["bias_max_score"] for s in hs if s["replay"])
+                lower = all(full[compare] < s[compare] for s in hs if s["replay"])
             res["split"] = bool(lower)
     # single content: the full event has replay and is not split; joint: no single content and a
     # half has replay ([claims] replay-fraction, the code's is_joint); joint events are scored as
@@ -687,3 +717,125 @@ def hellinger(x, y, edges):
     p /= max(p.sum(), 1)
     q /= max(q.sum(), 1)
     return float(np.sqrt(max(0.0, 1 - np.sum(np.sqrt(p * q)))))
+
+
+# ----------------------------------------------------------------------------- threshold grid, compiled
+def _grid_kernel():
+    import numba
+
+    @numba.njit(cache=False)
+    def kernel(t, arm, z, sm, mua_grid, sharp_grid, lockout, b0, b1, rep, joint, farm, h0r, h1r, h0a, h1a):
+        nm, ns, nb = len(mua_grid), len(sharp_grid), len(b0)
+        out = np.zeros((nm, ns, 6), np.int64)        # TP, FN, FP_burst, TN, TPacc, FP_non_burst
+        first_t = np.empty(nb)
+        first_a = np.empty(nb, np.int64)
+        for a in range(nm):
+            for c in range(ns):
+                tm, ts = mua_grid[a], sharp_grid[c]
+                for k in range(nb):
+                    first_t[k] = np.nan
+                last = -1e30
+                j = 0
+                fp_nb = 0
+                for i in range(len(t)):
+                    if z[i] > tm and sm[i] > ts and t[i] - last >= lockout:
+                        last = t[i]
+                        while j < nb and b1[j] < t[i]:
+                            j += 1
+                        if j < nb and b0[j] <= t[i]:
+                            if np.isnan(first_t[j]):
+                                first_t[j] = t[i]
+                                first_a[j] = arm[i]
+                        else:
+                            fp_nb += 1
+                TP = FN = FPb = TN = TPacc = 0
+                for k in range(nb):
+                    det = not np.isnan(first_t[k])
+                    if joint[k]:
+                        if not det:
+                            FN += 1
+                        else:
+                            rel = (first_t[k] - b0[k]) / (b1[k] - b0[k])
+                            half = 0 if rel < 0.5 else 1
+                            if half == 1:
+                                if h0r[k]:
+                                    FN += 1
+                                else:
+                                    TN += 1
+                            hr = h0r[k] if half == 0 else h1r[k]
+                            ha = h0a[k] if half == 0 else h1a[k]
+                            if hr:
+                                TP += 1
+                                if first_a[k] - 1 == ha:
+                                    TPacc += 1
+                            else:
+                                FPb += 1
+                    elif rep[k]:
+                        if det:
+                            TP += 1
+                            if first_a[k] - 1 == farm[k]:
+                                TPacc += 1
+                        else:
+                            FN += 1
+                    else:
+                        if det:
+                            FPb += 1
+                        else:
+                            TN += 1
+                out[a, c, 0] = TP; out[a, c, 1] = FN; out[a, c, 2] = FPb
+                out[a, c, 3] = TN; out[a, c, 4] = TPacc; out[a, c, 5] = fp_nb
+        return out
+    return kernel
+
+
+_KERNEL = None
+
+
+def candidates(n, sharp, arm, mua_mean, mua_sd, hw_s, nbins=N_BINS, binsize=BIN):
+    """Per 10 ms bin, the quantities the online criteria compare with the thresholds (as in
+    playback): the MUA z-score of the mean rate over the last N bins, the smaller of the
+    sharpness of the last bin and its mean over the N bins, and whether the MAP of each of the
+    last N bins is on the same arm. Returns the bins where the arms agree, with detection time
+    (end of the bin), arm (1-3), z and sharpness."""
+    rate = n / binsize
+    k = np.ones(nbins) / nbins
+    mrate = np.convolve(rate, k)[: len(rate)]
+    msharp = np.convolve(sharp, k)[: len(rate)]
+    arm = arm.astype(int)
+    same = arm >= 0
+    for j in range(1, nbins):
+        same &= np.concatenate([np.zeros(j, bool), arm[j:] == arm[:-j]])
+    same[: nbins - 1] = False
+    i = np.where(same)[0]
+    return (hw_s[i] + binsize, arm[i] + 1, (mrate[i] - mua_mean) / mua_sd, np.minimum(sharp[i], msharp[i]))
+
+
+def grid_confusion(cand, bursts, labels, mua_grid, sharp_grid, lockout=LOCKOUT):
+    """Confusion counts (TP, FN, FP_burst, TN, TPacc, FP_non_burst) of the online algorithm at every
+    point of a threshold grid, with the 75 ms lock-out and the scoring of score_epoch, compiled
+    with numba; same result as playback followed by score_epoch (checked in the notebook)."""
+    global _KERNEL
+    if _KERNEL is None:
+        _KERNEL = _grid_kernel()
+    t, arm, z, sm = cand
+    lab = labels
+    h = [l["halves"] if l["halves"] is not None else [{"replay": False, "arm": -1}] * 2 for l in lab]
+    return _KERNEL(np.asarray(t, float), np.asarray(arm, np.int64), np.asarray(z, float), np.asarray(sm, float),
+                   np.asarray(mua_grid, float), np.asarray(sharp_grid, float), float(lockout),
+                   np.ascontiguousarray(bursts[:, 0], float), np.ascontiguousarray(bursts[:, 1], float),
+                   np.array([l["replay"] for l in lab]), np.array([l["joint"] for l in lab]),
+                   np.array([l["full"]["arm"] for l in lab], np.int64),
+                   np.array([x[0]["replay"] for x in h]), np.array([x[1]["replay"] for x in h]),
+                   np.array([x[0]["arm"] for x in h], np.int64), np.array([x[1]["arm"] for x in h], np.int64))
+
+
+def metrics_grid(C):
+    """metrics() over an array of confusion counts (..., 6)."""
+    TP, FN, FPb, TN, TPacc = (C[..., i].astype(float) for i in range(5))
+    with np.errstate(invalid="ignore", divide="ignore"):
+        sens, spec = TP / (TP + FN), TN / (TN + FPb)
+        FOR, FDR = FN / (FN + TN), FPb / (FPb + TP)
+        inf, mark = sens + spec - 1, 1 - FOR - FDR
+        mcc = np.where(inf * mark >= 0, np.sign(inf) * np.sqrt(np.abs(inf * mark)), np.nan)
+        acc = TPacc / TP
+    return dict(sensitivity=sens, specificity=spec, FOR=FOR, FDR=FDR, informedness=inf, markedness=mark, MCC=mcc, accuracy=acc)
