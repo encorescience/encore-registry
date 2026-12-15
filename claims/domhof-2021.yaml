@@ -1,0 +1,715 @@
+# Claims for Domhof, Jung, Eickhoff & Popovych (2021), "Parcellation-induced variation of empirical
+# and simulated brain connectomes at group and subject levels", Network Neuroscience 5(3) 798-830,
+# doi:10.1162/netn_a_00202, tested on EBRAINS:3PMM-FPW and EBRAINS:F9DP-WCQ.
+# Written by an agent (model "claude-opus-5-5", Claude Code, runner "GitHub Actions"), 2026-12-15,
+# protocol as stated in docs/protocol.md (version pilot-20, Reader).
+#
+# Text read. The version of record, open access JATS from Europe PMC (PMC8567834), in
+# paper/10.1162-netn_a_00202.txt: main text, Methods, figure legends 1 to 10, Tables 1 and 2, and the
+# three supplements as extracted from their PDFs (s001 Supplementary Data Sheet, s002 Supplementary
+# Method, s003 Supplementary Results, Figures S1 to S10). The equations are not in the text; their
+# definitions were read from the code. Numbers shown only in figures (the R2 values of Figure 4, 9
+# and 10, the bars of Figure 8A) could not be read: no main-text PDF was supplied, and the supplement
+# PDFs are figure legends only. Claims on them carry the text's statements and criteria, not values.
+#
+# Code read. jugit.fz-juelich.de/inm7/public/parcellation-modelling at commit 92db808 (2021-06-25).
+# 1GeneralCode holds the SC reconstruction shell scripts, the BOLD extraction and natural frequency
+# code (DetermineOscillationFrequencies.py), the two model simulations (PhaseOscillator.py,
+# ElectricalModel-CouplingDelay.py, with C++ integration in SupportLibraries), the grid maxima
+# (ExtractMaxima.py) and the graph analysis (GraphAnalysis.py, GraphTheoryMetrics.py,
+# LouvainFunctions.py). 3AnalysisVisualization holds the figure code (FigureCode.py, Figures.ipynb),
+# the data loading (AtlasResultsDefinition.py) and the group dataset builder (DatasetBuilders.py).
+# 2Data holds only a ReadMe; it says the paper's derived data (simulated FCs, grid results, graph
+# analysis tables) "can be distributed by the authors on request". They are in neither dataset.
+#
+# Method fixed by the code where the Methods are silent (cited in criteria as "the code"):
+# - Diagonals of SC, PL and every FC are set to 0 before the graph analysis (GraphAnalysis.py).
+# - Degree = row sum. SC uses raw streamline counts; FC uses arctanh of the positive elements
+#   (negative set to 0). A gamma distribution is fitted by scipy.stats.gamma.fit with loc fixed at 0
+#   to the nonzero degrees; the KS statistic is computed on all degrees (degree_gamma_fit).
+# - Closeness centrality of PL = 1 / mean shortest path length (NetworkX weighted Dijkstra, PL as
+#   edge weight), gamma fit as above; global efficiency = mean of 1 / shortest path length;
+#   characteristic path length = mean shortest path length. For FC the edge lengths are
+#   1 / arctanh(positive FC) (graph_analyse_all).
+# - Clustering = networkx.average_clustering with weight (Onnela form, weights over the max).
+# - Modularity = Rubinov and Sporns (2011) signed modularity maximized with the authors' Louvain
+#   implementation (modified_louvain, LouvainFunctions.py), applied to the raw SC and to the raw
+#   signed FC matrix.
+# - rho_SC,FC and the goodness-of-fit = Pearson correlation of the upper triangles (k = 1) of raw
+#   SC counts and FC, or of simulated and empirical FC (determine_similarity).
+# - Empirical FC per session = Pearson correlation of linearly detrended, z-scored parcel BOLD time
+#   series; four sessions (REST1-LR, REST1-RL, REST2-LR, REST2-RL) per subject.
+# - Group value per parcellation = median over subjects for SC and PL metrics (200 values) and
+#   median over subject-session pairs for FC metrics, rho_SC,FC and goodness-of-fit (800 values;
+#   build_paper_dataset). Figure 6 (maxima_correlations) takes the median over all five FCs per
+#   subject, the four sessions and the concatenated one (1000 values); this is named where it
+#   matters.
+# - The neural mass model's goodness-of-fit is that of its Balloon-Windkessel BOLD output
+#   (bold_results in the code).
+# - Granularity regression = least squares fit of y = a/N + b over the 19 parcellations (numpy
+#   polyfit on 1/N), residuals kept.
+#
+# The data the paper used. 200 unrelated healthy HCP S1200 subjects (96 male, 28.5 +- 3.5 years;
+# subject list in the code, SubjectIDList.txt), each with one dwMRI-based whole-brain tractography
+# (10M streamlines) giving an SC (streamline counts) and a PL (mean streamline length) matrix per
+# parcellation, and four ICA-FIX resting-state fMRI sessions of 1200 volumes at TR 720 ms giving four
+# empirical FCs per parcellation. 19 cortical parcellations (Table 1), with N from 31 to 210 parcels.
+# Two models (Kuramoto phase oscillators; Wilson-Cowan neural mass with Balloon-Windkessel BOLD)
+# simulated per subject, session FC, parcellation and model over a 64 x 48 grid of global coupling
+# and delay.
+#
+# The datasets, from their archive descriptions. EBRAINS:3PMM-FPW (v1.2, 2025), "Parcellation-based
+# structural and resting-state functional brain connectomes of a healthy cohort", holds individual
+# SC and FC connectomes of 200 HCP subjects for 20 parcellations (the paper's 19 and one more). The
+# paper names its connectome data as doi:10.25493/81EV-ZVT, the first version of this dataset; v1.2
+# may differ in detail. EBRAINS:F9DP-WCQ (v1.0, 2022), "Parcellation-based resting-state
+# blood-oxygen-level-dependent (BOLD) signals of a healthy cohort", holds the parcel BOLD time series
+# of the same 200 subjects for 20 parcellations. Claims on SC and PL rest on ebrains-3pmm-fpw. Claims
+# on empirical FC rest on either: the FC matrices in ebrains-3pmm-fpw, or FC computed from the BOLD
+# signals in ebrains-f9dp-wcq as the Methods say; both are listed. Claims on the models need SC and
+# PL (3pmm-fpw), the BOLD signals for the natural frequencies of the phase model (f9dp-wcq) and the
+# empirical FC, and a rerun of the simulations with the paper's code (19 x 200 x 4 x 2 grid searches
+# of 3072 points); no simulated output is deposited.
+#
+# Open details that apply to many claims. (1) Whether the empirical FC is taken from the deposited
+# FC matrices or recomputed from the BOLD signals; both readings, which should agree. (2) The
+# Louvain optimization is stochastic in node order; the code's modified_louvain is used as is.
+# (3) Model noise seeds; the code uses random_seed = 1; a standard choice that cannot be matched
+# exactly, as the C++ noise generator is platform-specific.
+schema_version: 2
+paper: doi:10.1162/netn_a_00202
+claims:
+- id: table1-parcel-counts
+  kind: link
+  statement: The datasets hold, for the 200 subjects, connectomes and BOLD signals for the 19
+    parcellations of Table 1, with the parcel counts the paper gives after its image processing.
+  source: Table 1; Supplementary Method; Materials and Methods, Extraction of Empirical Connectomes,
+    paragraph 1
+  quote: Empirical connectomes were extracted for 200 (96 males, age 28.5 ± 3.5 years) healthy,
+    unrelated subjects from the HCP S1200 release dataset
+  datasets:
+  - ebrains-3pmm-fpw
+  - ebrains-f9dp-wcq
+  expected:
+  - {quantity: parcels in atlas 1 MIST, value: 31, tolerance: 0}
+  - {quantity: parcels in atlas 2 MIST, value: 56, tolerance: 0}
+  - {quantity: parcels in atlas 3 MIST, value: 103, tolerance: 0}
+  - {quantity: parcels in atlas 4 MIST, value: 167, tolerance: 0}
+  - {quantity: parcels in atlas 5 Craddock, value: 38, tolerance: 0}
+  - {quantity: parcels in atlas 6 Craddock, value: 56, tolerance: 0}
+  - {quantity: parcels in atlas 7 Craddock, value: 108, tolerance: 0}
+  - {quantity: parcels in atlas 8 Craddock, value: 160, tolerance: 0}
+  - {quantity: parcels in atlas 9 Shen 2013, value: 79, tolerance: 0}
+  - {quantity: parcels in atlas 10 Shen 2013, value: 156, tolerance: 0}
+  - {quantity: parcels in atlas 11 Schaefer, value: 100, tolerance: 0}
+  - {quantity: parcels in atlas 12 Schaefer, value: 200, tolerance: 0}
+  - {quantity: parcels in atlas 13 Harvard-Oxford, value: 48, tolerance: 0}
+  - {quantity: parcels in atlas 14 Harvard-Oxford, value: 96, tolerance: 0}
+  - {quantity: parcels in atlas 15 Desikan-Killiany, value: 70, tolerance: 0}
+  - {quantity: parcels in atlas 16 von Economo-Koskinas, value: 86, tolerance: 0}
+  - {quantity: parcels in atlas 17 AAL v2, value: 92, tolerance: 0}
+  - {quantity: parcels in atlas 18 Destrieux, value: 150, tolerance: 0}
+  - {quantity: parcels in atlas 19 Brainnetome, value: 210, tolerance: 0}
+  criterion: Parcel counts are integers fixed by the atlas images, so the tolerance is 0. Reproduced
+    when each of the 19 parcellations is present in both datasets with the matrix size or number of
+    time series of Table 1, for 200 subjects, with four resting-state sessions of 1200 volumes per
+    subject in the BOLD dataset. The twentieth parcellation of the datasets is not used. The
+    subjects are matched to the code's SubjectIDList.txt where the datasets give HCP identifiers.
+- id: gamma-better-than-gaussian
+  statement: On average the gamma distribution fits the degree and closeness centrality
+    distributions better than the Gaussian distribution.
+  source: Results, Parcellation-Induced Heterogeneity of Empirical Connectomes, paragraph 1;
+    Supplementary Data Sheet
+  quote: Nevertheless, we on average obtained better fit with the gamma distribution for all
+    approximated network metrics than with the Gaussian distribution.
+  datasets:
+  - ebrains-3pmm-fpw
+  - ebrains-f9dp-wcq
+  depends_on:
+  - table1-parcel-counts
+  criterion: As in the Supplementary Data Sheet and its code (3AnalysisVisualization/DataSheetAtlas.py),
+    per parcellation the SC degrees, PL closeness centralities and FC degrees (arctanh of positive
+    FC) are pooled across the 200 subjects (and the sessions for FC), the positive values are kept,
+    and scipy gamma.fit (loc fixed at 0) and scipy norm.fit are fitted; the fit quality is the KS
+    statistic of scipy kstest against each fitted distribution. "On average" is not defined; read
+    here as the mean KS over the 19 parcellations. Reproduced when the mean gamma KS is lower than
+    the mean normal KS for each of the three metrics. The number of parcellations in which gamma
+    wins, and the same comparison per subject (per subject and session for FC) as a variant, are
+    reported, not judged.
+- id: fig2a-sc-degree-shape-range
+  statement: The median shape parameter of the SC degree distribution ranges across parcellations
+    from 1.1 for the von Economo-Koskinas atlas (16) to 8.1 for Craddock with 56 parcels (6).
+  source: Results, Parcellation-Induced Heterogeneity of Empirical Connectomes, paragraph 2; Figure 2A
+  quote: The shape parameter of the degree distribution of the empirical SC, for instance, had a
+    median value ranging from 1.1 for the von Economo-Koskinas atlas (atlas index 16) to 8.1 for the
+    Craddock parcellation with 56 parcels (atlas index 6)
+  datasets:
+  - ebrains-3pmm-fpw
+  depends_on:
+  - table1-parcel-counts
+  expected:
+  - quantity: median SC degree shape, atlas 16
+    value: 1.1
+    tolerance: 0.11
+  - quantity: median SC degree shape, atlas 6
+    value: 8.1
+    tolerance: 0.81
+  criterion: Shape from the gamma fit to the nonzero SC degrees with loc fixed at 0, as in the code;
+    median over the 200 subjects. Reproduced when both values are within tolerance and atlases 16
+    and 6 have the lowest and highest medians of the 19.
+- id: fig2-sc-pl-shape-scale-opposing
+  statement: Across parcellations the scale parameter moves opposite to the shape parameter, both
+    for the SC degree distribution and for the PL closeness centrality distribution.
+  source: Results, Parcellation-Induced Heterogeneity of Empirical Connectomes, paragraph 2; Figure
+    2A-B, 2E-F
+  quote: Its scale parameters exhibited an opposing trend with respect to the variation of the
+    parcellation when compared with the shape parameters ... This opposing trend was also observed
+    for the shape parameter and scale parameters describing the closeness centrality distribution of
+    the empirical PL matrix
+  datasets:
+  - ebrains-3pmm-fpw
+  depends_on:
+  - table1-parcel-counts
+  criterion: The paper gives no test. Over the 19 parcellations, the Pearson correlation of the
+    median shape with the median scale (medians over subjects). Fixed here as a standard choice,
+    reproduced when the correlation is negative for both SC degree and PL closeness centrality;
+    shown also with Spearman correlation.
+- id: fig2cd-sc-modularity-clustering-granularity
+  statement: The modularity of the empirical SC increases with the number of parcels while its
+    clustering coefficient decreases.
+  source: Results, Parcellation-Induced Heterogeneity of Empirical Connectomes, paragraph 2; Figure
+    2C-D
+  quote: The modularities derived from the empirical SC matrix showed an increasing trend when the
+    number of parcels grew ( Figure 2C ). On the other hand, the clustering coefficients showed an
+    opposing trend
+  datasets:
+  - ebrains-3pmm-fpw
+  depends_on:
+  - table1-parcel-counts
+  criterion: Median over subjects per parcellation. Reproduced when, across the 19 parcellations,
+    the median SC modularity correlates positively and the median SC clustering coefficient
+    negatively with N (the Pearson correlation with 1/N, as in Figures 4 and 7A, has the opposite
+    signs). Figure 7A reports both as significant with 1/N; see fig7a-granularity-correlations.
+- id: fig2gh-pl-efficiency-pathlength-opposing
+  statement: The global efficiency and the characteristic path length of the PL matrix vary in
+    opposite directions across parcellations, and neither these nor the SC degree distribution
+    parameters depend simply on granularity.
+  source: Results, Parcellation-Induced Heterogeneity of Empirical Connectomes, paragraphs 2 and 3;
+    Figure 2A-B, 2E-H
+  quote: Simple dependencies on the granularity were found neither for the parameters of the degree
+    distribution ( Figure 2A – B ) nor for the graph-theoretical metrics derived from the empirical PL
+    matrix ( Figure 2E – H ) ... the global efficiency and characteristic path length of the PL
+    matrix also exhibited opposing trends
+  datasets:
+  - ebrains-3pmm-fpw
+  depends_on:
+  - table1-parcel-counts
+  criterion: Medians over subjects per parcellation. Reproduced when the Pearson correlation across
+    the 19 parcellations of median PL global efficiency with median PL characteristic path length is
+    negative, and none of SC degree shape, SC degree scale, PL closeness shape, PL closeness scale,
+    PL global efficiency and PL characteristic path length correlates with 1/N significantly at the
+    Bonferroni level of Figure 7A (two-sided p < 0.05/136, 17 degrees of freedom, as in
+    maxima_measure_correlations).
+- id: fig3-fc-granularity
+  statement: For the empirical FC, the degree scale parameter, the modularity and the clustering
+    coefficient depend mostly on granularity, with modularity and clustering in opposite
+    directions, while the characteristic path length shows no general trend.
+  source: Results, Parcellation-Induced Heterogeneity of Empirical Connectomes, paragraph 4; Figure
+    3B-E
+  quote: The scale parameter, on the other hand, seemed to mostly depend on the granularity (number
+    of brain regions) of the parcellations ( Figure 3B ). Just as with the SC matrix, the modularity
+    and the clustering coefficient of the FC matrix exhibited opposing trends, and again appeared to
+    mostly depend on the granularity ( Figure 3C – D ). The characteristic path length calculated
+    from the empirical FC did not exhibit such a general trend
+  datasets:
+  - ebrains-3pmm-fpw
+  - ebrains-f9dp-wcq
+  depends_on:
+  - table1-parcel-counts
+  criterion: Medians over the 800 subject-session values per parcellation. Reproduced when FC degree
+    scale, FC modularity and FC clustering each correlate with 1/N at the Bonferroni level of Figure
+    7A (two-sided p < 0.05/136, 17 degrees of freedom), modularity and clustering with opposite
+    signs, and FC characteristic path length does not.
+- id: fig3a-fc-shape-atlases-5-11
+  statement: The FC degree shape parameter varies across parcellations much as for SC, with notably
+    larger values for Craddock 38 (5) and Schaefer 100 (11).
+  source: Results, Parcellation-Induced Heterogeneity of Empirical Connectomes, paragraph 4; Figure 3A
+  quote: though using the Craddock parcellation with 38 parcels (atlas index 5) and the Schaefer
+    parcellation with 100 parcels (atlas index 11) did result in some notably larger values for this
+    statistic
+  datasets:
+  - ebrains-3pmm-fpw
+  - ebrains-f9dp-wcq
+  depends_on:
+  - table1-parcel-counts
+  criterion: Medians over the 800 subject-session values. Reproduced when atlases 5 and 11 have the
+    two largest median FC degree shapes of the 19; partially reproduced when they are both among the
+    largest four. The comparison with SC ("similar variations") is reported as the Pearson
+    correlation of SC and FC median shapes across parcellations, not judged.
+- id: fig4-granularity-inverse-better
+  statement: Modelling the granularity effect as linear in the number of parcels does not explain
+    more variance than the inverse relationship, and for many measures explains less.
+  source: Results, Parcellation-Induced Heterogeneity of Empirical Connectomes, paragraph 5; Figure 4
+  quote: 'A linear treatment of the granularity effect did not lead to higher explained variances,
+    and for many measures it even resulted in lower coefficients of determination.'
+  datasets:
+  - ebrains-3pmm-fpw
+  - ebrains-f9dp-wcq
+  depends_on:
+  - table1-parcel-counts
+  criterion: For the 14 empirical measures of Figure 4A-N (medians over subjects, or subject-session
+    pairs for FC measures), the R2 of a least squares line on 1/N against that on N. "Many" is not
+    defined; fixed here as at least half. Reproduced when the R2 on N exceeds that on 1/N for none
+    of the 14 measures and is lower for at least 7 of 14; partially reproduced when it exceeds it
+    for at most 3 (a margin fixed here) and is lower for at least 7.
+- id: fig4-granularity-residuals
+  statement: After regressing out granularity, the modularity and clustering residuals vary less
+    across parcellations than the raw values, while the other measures keep differences of the same
+    magnitude.
+  source: Results, Parcellation-Induced Heterogeneity of Empirical Connectomes, paragraph 6; Figures
+    S3 to S5
+  quote: As expected, the residuals of the modularities and clustering coefficients exhibited
+    differences between brain atlases that had a lower scale than the raw data ... The other
+    residuals still exhibited differences across parcellations of the same magnitude
+  datasets:
+  - ebrains-3pmm-fpw
+  - ebrains-f9dp-wcq
+  depends_on:
+  - table1-parcel-counts
+  criterion: Residuals of y = a/N + b fitted to the 19 medians, as in the code. Ratio of the
+    standard deviation of the residuals to that of the raw medians, per measure. The paper gives no
+    threshold; fixed here, reproduced when the ratio is below 0.5 for SC and FC modularity and
+    clustering and above 0.7 for at least 7 of the other 10 measures. The ratios are reported.
+- id: fig5-subject-correlations-across-parcellations
+  statement: Across subjects, the correlation of a metric between pairs of parcellations is highest
+    for PL global efficiency and characteristic path length, FC modularity, clustering and path
+    length and rho_SC,FC, and lower for the degree and closeness distribution parameters and SC
+    modularity and clustering.
+  source: Results, Parcellation-Induced Heterogeneity of Empirical Connectomes, paragraph 7; Figure 5
+  quote: We found that these correlations were highest for the global efficiency and characteristic
+    path length of the empirical PL matrix ( Figure 5D ), for the modularity, clustering coefficient,
+    and characteristic path length of the empirical FC matrices ( Figure 5F , G ), and for the
+    correlation between empirical SC and FC ( Figure 5G ). Such correspondences were generally lower
+    for the parameters of the degree and closeness centrality distributions
+  datasets:
+  - ebrains-3pmm-fpw
+  - ebrains-f9dp-wcq
+  depends_on:
+  - table1-parcel-counts
+  criterion: Per metric, the Pearson correlation across subjects between each pair of the 19
+    parcellations (Methods, Analysis of interparcellation variations). The vectors for FC metrics and
+    rho_SC,FC hold the 800 subject-session values (four sessions, concatenated FC excluded), as in
+    the Figure 5 code (emp_correlations); SC and PL vectors hold the 200 subject values. The summary
+    by the median of the 171 pair correlations and the decision rule are fixed here; the paper
+    gives none. Reproduced when every metric of the high group (PL efficiency, PL path length, FC modularity, FC
+    clustering, FC path length, rho_SC,FC) has a higher median than every metric of the low group
+    (SC degree shape and scale, PL closeness shape and scale, FC degree shape and scale, SC
+    modularity, SC clustering); partially reproduced when the mean of the high group exceeds that of
+    the low group.
+- id: fig5ef-craddock38-lower
+  statement: For the empirical FC, the Craddock 38 parcellation (5) stands out with lower
+    across-subject correlations with the other parcellations.
+  source: Results, Parcellation-Induced Heterogeneity of Modeling Results, paragraph 3; Figure 5E-F
+  quote: For the empirical FC matrices, the Craddock atlas with 38 parcels could however be
+    distinguished in this respect ( Figure 5E – F , atlas index 5)
+  datasets:
+  - ebrains-3pmm-fpw
+  - ebrains-f9dp-wcq
+  depends_on:
+  - fig5-subject-correlations-across-parcellations
+  criterion: As in fig5-subject-correlations-across-parcellations. For each of FC degree shape, FC
+    degree scale, FC modularity and FC clustering, the mean correlation of atlas 5 with the other
+    18. Reproduced when atlas 5 has the lowest mean of the 19 for at least three of the four metrics.
+- id: fig6a-gof-heterogeneity-top-atlases
+  statement: The goodness-of-fit varies strongly across parcellations, and MIST 31, Desikan-Killiany,
+    von Economo-Koskinas and AAL give the highest fits for both models.
+  source: Results, Parcellation-Induced Heterogeneity of Modeling Results, paragraph 1; Figure 6A
+  quote: Here, the MIST parcellation with 31 parcels, the Desikan-Killiany atlas, the von
+    Economo-Koskinas atlas, and the AAL atlas yielded the highest goodness-of-fits independently of
+    the model type ( Figure 6A , atlas indices 1, 16, 17, and 18, respectively)
+  datasets:
+  - ebrains-3pmm-fpw
+  - ebrains-f9dp-wcq
+  depends_on:
+  - table1-parcel-counts
+  criterion: Goodness-of-fit per subject and session FC is the maximum over the 64 x 48 grid of the
+    Pearson correlation of simulated and empirical FC upper triangles, with the grids, durations and
+    steps of the Methods (Implementation, simulation, and parameter variation) and Table 2, run with
+    the paper's code. Median per parcellation and model, over 800 subject-session values (Figure 7
+    code) or over 1000 values including the concatenated FC (Figure 6 code). The text names the
+    atlases and gives indices that disagree with Table 1 (Desikan-Killiany is 15, von
+    Economo-Koskinas 16, AAL 17, Destrieux 18); readings (a) atlases 1, 15, 16, 17 by name, (b)
+    atlases 1, 16, 17, 18 by index. Reproduced when, under one reading, the four atlases are the four
+    highest medians for both models; partially reproduced when at least three of the four are in
+    the top four for both models.
+- id: fig6c-model-agreement
+  statement: Across parcellations, the median goodness-of-fit of the phase oscillator model
+    regressed on that of the neural mass model gives a coefficient of determination of 0.88.
+  source: Results, Parcellation-Induced Heterogeneity of Modeling Results, paragraph 2; Figure 6C
+  quote: This resulted in a regression with a coefficient of determination of 0.88 ( Figure 6C ),
+    suggesting a model-independent impact of a given brain parcellation on the (group-averaged)
+    goodness-of-fit
+  datasets:
+  - ebrains-3pmm-fpw
+  - ebrains-f9dp-wcq
+  depends_on:
+  - fig6a-gof-heterogeneity-top-atlases
+  expected:
+  - quantity: R2 of phase against neural mass median goodness-of-fit across 19 parcellations
+    value: 0.88
+    tolerance: 0.088
+  criterion: Goodness-of-fit as in fig6a-gof-heterogeneity-top-atlases. R2 of the least squares
+    line over the 19 parcellations. The medians are taken over 1000 values per parcellation, as in
+    the Figure 6 code (maxima_correlations), or over the 800 session values; reproduced when R2 is
+    within tolerance under either.
+- id: fig4op-gof-granularity
+  statement: The median goodness-of-fit correlates only moderately with 1/N, much less for the phase
+    model than for the neural mass model, and after removing granularity the residuals vary as much
+    as the original data while the agreement between models increases.
+  source: Results, Parcellation-Induced Heterogeneity of Modeling Results, paragraph 2; Figure 4O-P,
+    Figures S5O-P and S6C
+  quote: The corresponding plots exhibited moderate correlations ( Figure 4O – P ), where the impact
+    of granularity on the fitting results for the phase model is much smaller than that for the
+    neural mass model ... In addition, the agreement between models was further enhanced
+  datasets:
+  - ebrains-3pmm-fpw
+  - ebrains-f9dp-wcq
+  depends_on:
+  - fig6c-model-agreement
+  criterion: Medians as in fig6c-model-agreement. Reproduced when the R2 of median goodness-of-fit on
+    1/N is lower for the phase model than for the neural mass model, the neural mass R2 is below 0.7
+    ("moderate" is not defined; 0.7 is fixed here), and after removing a/N + b from both models'
+    medians the R2 between the two models' residuals exceeds 0.88 (or the value found in
+    fig6c-model-agreement). The ratio of residual to raw standard deviation is reported.
+- id: fig6b-subject-gof-correlations
+  statement: Subject goodness-of-fit patterns correlate relatively highly across many parcellation
+    pairs, within and across models, but less for the Schaefer and Harvard-Oxford atlases.
+  source: Results, Parcellation-Induced Heterogeneity of Modeling Results, paragraph 3; Figure 6B
+  quote: The results showed relatively high correspondence of the fitting patterns across individual
+    subjects for many of the parcellation combinations for the same as well as for different models
+    ... Nevertheless, we also observed generally lower correlations for the Schaefer and also the
+    Harvard-Oxford atlases, both within and across models ( Figure 6B , atlas indices 11–14)
+  datasets:
+  - ebrains-3pmm-fpw
+  - ebrains-f9dp-wcq
+  depends_on:
+  - fig6a-gof-heterogeneity-top-atlases
+  criterion: The 38 x 38 Pearson correlation matrix of goodness-of-fit vectors across subjects for
+    every parcellation and model, as in maxima_correlations (vectors of 1000 values with the
+    concatenated FC, or 800 without; both shown). The paper gives no threshold for "relatively high"
+    or "generally lower"; the rule is fixed here. Reproduced when, for each model, the mean
+    correlation of each of atlases 11 to 14 with the other 37 vectors is below the median of
+    those means over the other 15 atlases, and the median off-diagonal correlation among the other
+    15 atlases is positive.
+- id: fig7a-granularity-correlations
+  statement: Across parcellations, 1/N correlates significantly with the median modularity and
+    clustering coefficient of both SC and FC, the FC degree scale parameter and rho_SC,FC.
+  source: Results, Interparcellation Variations of Empirical Connectomes and Modeling Results,
+    paragraph 1; Figure 7A
+  quote: This in particular concerned the correlations of the inverted number of parcels with the
+    subject medians of the modularities and clustering coefficients of both the empirical SC and FC,
+    the scale parameters of the degree distributions of the empirical FC, and the correlations
+    between empirical SC and FC
+  statistics:
+  - test: Pearson correlation across parcellations, two-sided
+    p: 0.05
+    p_relation: "<"
+    corrected: Bonferroni
+    n: 19 parcellations
+  datasets:
+  - ebrains-3pmm-fpw
+  - ebrains-f9dp-wcq
+  depends_on:
+  - table1-parcel-counts
+  criterion: The 15 group medians of build_paper_dataset (1/N, 13 metrics, rho_SC,FC; SC and PL
+    medians over subjects with SC values repeated per session, FC over subject-session pairs). The
+    significance bound of maxima_measure_correlations is used, two-sided p < 0.05 Bonferroni
+    corrected over 136 pairs of 17 variables (with the two goodness-of-fit medians), 17 degrees of
+    freedom. Reproduced when all six correlations pass; partially reproduced for four or five.
+- id: fig7a-metric-gof-correlations
+  statement: The SC degree scale parameter and rho_SC,FC correlate significantly with the median
+    goodness-of-fit of both models across parcellations, and FC modularity anticorrelates
+    significantly with the neural mass fit but not with the phase fit.
+  source: Results, Interparcellation Variations of Empirical Connectomes and Modeling Results,
+    paragraph 1; Figure 7A
+  quote: Furthermore, the scale parameters of the degree distributions of the empirical SC and the
+    structure-function relationship between the empirical SC and FC exhibited significant
+    correlations with the fitting results for both models. Interestingly, the modularity of the
+    empirical FC significantly anticorrelated with fitting results for the neural mass model (i.e.,
+    smaller modularity implies better fitting), but not for the phase model
+  statistics:
+  - test: Pearson correlation across parcellations, two-sided
+    p: 0.05
+    p_relation: "<"
+    corrected: Bonferroni
+    n: 19 parcellations
+  datasets:
+  - ebrains-3pmm-fpw
+  - ebrains-f9dp-wcq
+  depends_on:
+  - fig6a-gof-heterogeneity-top-atlases
+  - fig7a-granularity-correlations
+  criterion: As in fig7a-granularity-correlations, with the median goodness-of-fit over 800
+    subject-session values (build_paper_dataset). Reproduced when the four correlations of SC degree
+    scale and rho_SC,FC with both models pass the bound, FC modularity with the neural mass fit is
+    negative and passes, and FC modularity with the phase fit does not pass (judged on the paper's
+    bound as a claim of absence; its size is reported).
+- id: fig7d-pc1-variance
+  statement: The first principal component of the 15 z-scored group-level measures explains 48% of
+    their variance across parcellations, and the second a further 35%.
+  source: Results, Interparcellation Variations of Empirical Connectomes and Modeling Results,
+    paragraphs 2 and 3; Figure 7D
+  quote: The first principal component (PC1) extracted from the group-averaged graph-theoretical
+    statistics was found to explain 48% of the variance in the data variables across parcellations
+    ... The second principal component (PC2) explained an additional 35% of the variance
+  datasets:
+  - ebrains-3pmm-fpw
+  - ebrains-f9dp-wcq
+  depends_on:
+  - fig7a-granularity-correlations
+  expected:
+  - quantity: variance explained by PC1
+    value: 48
+    tolerance: 4.8
+    unit: '%'
+  - quantity: additional variance explained by PC2
+    value: 35
+    tolerance: 3.5
+    unit: '%'
+  criterion: The 19 x 15 matrix of medians, z-scored per column with the population standard
+    deviation (numpy std, as in between_atlas_correlations), decomposed by numpy.linalg.svd; variance
+    fraction s_k^2 / sum s^2.
+- id: fig7c-pc1-explains-gof
+  statement: PC1 scores explain about 19% of the interparcellation variance of the median
+    goodness-of-fit for the phase oscillators and 49% for the neural mass model.
+  source: Results, Interparcellation Variations of Empirical Connectomes and Modeling Results,
+    paragraph 2; Figure 7C
+  quote: We found that this PC explained about 19% and 49% of the interparcellation variance in the
+    goodness-of-fit for the phase oscillators and the neural mass models, respectively
+  datasets:
+  - ebrains-3pmm-fpw
+  - ebrains-f9dp-wcq
+  depends_on:
+  - fig7d-pc1-variance
+  - fig6a-gof-heterogeneity-top-atlases
+  expected:
+  - quantity: R2 of PC1 scores against median phase goodness-of-fit
+    value: 19
+    tolerance: 1.9
+    unit: '%'
+  - quantity: R2 of PC1 scores against median neural mass goodness-of-fit
+    value: 49
+    tolerance: 4.9
+    unit: '%'
+  criterion: Squared Pearson correlation of PC1 scores with the 19 median goodness-of-fit values
+    (800 subject-session values per parcellation), as in between_atlas_correlations. Reproduced when
+    both are within tolerance; partially reproduced when the neural mass value exceeds the phase
+    value but one is outside tolerance.
+- id: fig7e-two-pcs-explain-gof
+  statement: With PC1 and PC2 as regressors the explained variance of the median goodness-of-fit
+    rises to 77% for the phase oscillator and 81% for the neural mass model, and more PCs explain
+    more.
+  source: Results, Interparcellation Variations of Empirical Connectomes and Modeling Results,
+    paragraph 3; Figure 7E
+  quote: This improved the association between the data variables and the goodness-of-fit to 77% and
+    81% of explained variance for the phase oscillator and neural mass model, respectively
+  datasets:
+  - ebrains-3pmm-fpw
+  - ebrains-f9dp-wcq
+  depends_on:
+  - fig7c-pc1-explains-gof
+  expected:
+  - quantity: R2 of two-PC regression, phase
+    value: 77
+    tolerance: 7.7
+    unit: '%'
+  - quantity: R2 of two-PC regression, neural mass
+    value: 81
+    tolerance: 8.1
+    unit: '%'
+  criterion: Least squares on the first k PC scores without intercept, R2 as the squared correlation
+    of fitted and observed medians, as in between_atlas_correlations. Reproduced when both two-PC
+    values are within tolerance and R2 does not decrease with k from 1 to 5.
+- id: figs7-granularity-removed-pc1
+  statement: After regressing granularity out of all quantities, PC1 alone gives about the same
+    association with the goodness-of-fit as two PCs did before, and the difference between models is
+    inverted and reduced.
+  source: Results, Interparcellation Variations of Empirical Connectomes and Modeling Results,
+    paragraph 3; Figure S7
+  quote: they demonstrate that after the removal of the granularity effect already the first
+    principal component sufficed to get approximately the same associations between the data
+    variables and the goodness-of-fit as observed in Figure 7 for two PCs. Also the difference
+    between models was inverted and reduced.
+  datasets:
+  - ebrains-3pmm-fpw
+  - ebrains-f9dp-wcq
+  depends_on:
+  - fig7e-two-pcs-explain-gof
+  criterion: As in between_atlas_correlations with regress_granularities, 1/N dropped and a/N + b
+    removed from the other 14 medians and both goodness-of-fit medians before z-scoring and SVD. The
+    text says the effect was regressed out of all the quantities; the code's loop starts at the
+    second column and so leaves SC degree shape unadjusted. The text's reading (all 14 adjusted) is
+    the main one, the code's a variant; both are shown. "Approximately the same" is not defined;
+    fixed here as within 10 percentage points. Reproduced when the PC1-only R2 is within 10 points
+    of the two-PC values (the paper's 77% and 81%, or those found in fig7e-two-pcs-explain-gof) for
+    both models, and the phase R2 exceeds the neural mass R2 (inverted) with a gap smaller than
+    before removal. Which gap "before" means is open; readings (a) the PC1 gap of Figure 7C (49 -
+    19 = 30 points), (b) the two-PC gap of Figure 7E (81 - 77 = 4 points), each also as found in
+    the attempt.
+- id: fig7b-pc2-shape-loadings
+  statement: In the group-level PCA, all three gamma shape parameters (SC degree, PL closeness
+    centrality, FC degree) load negatively on PC2, so that a small shape parameter goes with a high
+    goodness-of-fit, and the PL global efficiency loads positively on PC2.
+  source: Discussion, Important Factors With Respect to Model Fitting, paragraph 1; Figure 7B
+  quote: Here, the shape parameters of all the fitted gamma distributions exhibited negative
+    loadings, implying that a small shape parameter leads to a high goodness-of-fit
+  datasets:
+  - ebrains-3pmm-fpw
+  - ebrains-f9dp-wcq
+  depends_on:
+  - fig7d-pc1-variance
+  - fig6a-gof-heterogeneity-top-atlases
+  criterion: PCA as in fig7d-pc1-variance (between_atlas_correlations). The sign of a principal
+    component is arbitrary in the SVD (the code has a sign_inverse switch), and the paper does not
+    say which sign Figure 7B shows. Read here as the sign under which the PC2 scores have a positive
+    least squares coefficient in the two-PC regression on the median goodness-of-fit, the reading
+    under which the paper's inference (negative loading, so small shape gives high fit) holds; the
+    model whose coefficient sets the sign is open, readings (a) phase, (b) neural mass. Reproduced
+    when, under a reading, the PC2 loadings of SC degree shape, PL closeness shape and FC degree
+    shape are all negative and that of PL global efficiency is positive. The loadings are reported.
+- id: figs8-subject-rho-negative
+  statement: Within parcellations, individual metrics show no clear correlation with the subjects'
+    goodness-of-fit except rho_SC,FC, which correlates negatively with it for most parcellations.
+  source: Results, Interindividual Differences of Empirical Connectomes and Modeling Results,
+    paragraph 1; Figure S8
+  quote: found no clear correspondences except for the structure-function relationship ρ SC , FC
+    (Figure S8). It is interesting to observe here that ρ SC , FC correlated negatively with the
+    goodness-of-fit of the models to the empirical data for most of the considered parcellations
+  datasets:
+  - ebrains-3pmm-fpw
+  - ebrains-f9dp-wcq
+  depends_on:
+  - fig6a-gof-heterogeneity-top-atlases
+  criterion: Per parcellation and model, the Pearson correlation over the 800 subject-session pairs
+    of each of the 14 metrics with goodness-of-fit. The paper gives no test or threshold for "clear
+    correspondences" or "most"; the rule is fixed here. Reproduced when rho_SC,FC correlates negatively
+    for at least 10 of 19 parcellations in each model and has the largest median absolute
+    correlation of the 14 metrics in each model.
+- id: figs9a-subject-pc1-weak
+  statement: Within each parcellation, PC1 of the subjects' z-scored metrics explains less than 3% of
+    the between-subject variance of the goodness-of-fit.
+  source: Results, Interindividual Differences of Empirical Connectomes and Modeling Results,
+    paragraph 2; Figure S9A
+  quote: The obtained results showed that the amount of variance in the modeling results across
+    subjects explained by PC1 was low (<3%; see Figure S9A in the Supplementary Results )
+  datasets:
+  - ebrains-3pmm-fpw
+  - ebrains-f9dp-wcq
+  depends_on:
+  - fig6a-gof-heterogeneity-top-atlases
+  criterion: Per parcellation, the 800 x 14 matrix (Methods, Detection of within-parcellation,
+    between-subject correlations; SC metrics repeated over sessions), z-scored, PC1 by SVD as in
+    within_atlas_supplemental, R2 of PC1 scores with goodness-of-fit. Reproduced when R2 is below 3%
+    for all 19 parcellations and both models, with the 10% tolerance (below 3.3%).
+- id: fig8a-multivariate-subject-regression
+  statement: Multivariate regression of subject goodness-of-fit on the z-scored metrics explains a
+    variable amount of variance, highest for von Economo-Koskinas, AAL and Brainnetome but below 40%,
+    practically none for Schaefer and Harvard-Oxford, and in most cases more for the phase model.
+  source: Results, Interindividual Differences of Empirical Connectomes and Modeling Results,
+    paragraph 3; Figure 8A
+  quote: The strongest influences of the empirical connectomes on the interindividual variations in
+    the goodness-of-fit were observed for the von Economo-Koskinas, AAL, and Brainnetome atlases
+    (indices 16, 17, and 19 in Figure 8A , respectively), which however still did not exceed 40% of
+    explained variance
+  datasets:
+  - ebrains-3pmm-fpw
+  - ebrains-f9dp-wcq
+  depends_on:
+  - fig6a-gof-heterogeneity-top-atlases
+  criterion: Per parcellation and model, OLS of z-scored goodness-of-fit on the 14 z-scored metrics
+    over 800 subject-session pairs without intercept, R2 as the squared correlation of fitted and
+    observed values, as in within_atlas_correlations. "Practically none" is not defined; fixed here
+    as R2 below 5%. Reproduced when the maximum R2 over parcellations and models is below 40%
+    (with tolerance, 44%), the three highest R2 per model include at least two of atlases 16, 17 and
+    19, atlases 11 to 14 have R2 below 5% in both models, and the phase R2 exceeds the neural mass R2
+    for at least 10 of 19 parcellations. Partially reproduced when the bound and two of the three
+    other parts hold.
+- id: fig8d-coefficients-inconsistent
+  statement: The regression coefficients of the subject-level regressions are little consistent
+    between parcellations and between models.
+  source: Results, Interindividual Differences of Empirical Connectomes and Modeling Results,
+    paragraph 3; Figure 8B-D
+  quote: We observed low consistency between parcellations and between models regarding the
+    regression coefficients assigned to the corresponding data variable by this multivariate
+    regression analysis
+  datasets:
+  - ebrains-3pmm-fpw
+  - ebrains-f9dp-wcq
+  depends_on:
+  - fig8a-multivariate-subject-regression
+  criterion: The 38 x 38 Pearson correlation matrix of the 14-coefficient vectors from
+    fig8a-multivariate-subject-regression, as in within_atlas_correlations. "Low consistency" is not
+    defined; fixed here, reproduced when the median off-diagonal correlation is below 0.5 and the
+    median correlation between the two models for the same parcellation is below 0.5.
+- id: fig9-simulated-empirical-fc-group
+  statement: Across parcellations the median network properties of the best-fit simulated FC relate
+    to those of the empirical FC, except the characteristic path length, which has low R2 for both
+    models; the FC degree scale is explained better with the phase model, and modularity and path
+    length better with the neural mass model.
+  source: Results, Network Properties of Simulated Functional Connectomes, paragraph 2; Figure 9
+  quote: only the characteristic path length exhibited low coefficients of determinations for both
+    models ( Figure 9E – H , M – P ) ... More variance in the scale parameters of the degree
+    distributions of the simulated FC across parcellations could be explained by that of the
+    empirical FC when the phase oscillators ... The
+    opposite is true for the modularity and characteristic path length
+  datasets:
+  - ebrains-3pmm-fpw
+  - ebrains-f9dp-wcq
+  depends_on:
+  - fig6a-gof-heterogeneity-top-atlases
+  criterion: The simulated FC at the grid maximum per subject and session (ExtractMaxSimFCs.py),
+    analysed like the empirical FC; medians over 800 values per parcellation; R2 of the least
+    squares line of simulated on empirical medians across the 19 parcellations for degree shape,
+    degree scale, modularity and characteristic path length. "Low" is not defined; fixed here as R2
+    below 0.3. Reproduced when path length R2 is below 0.3 for both models, shape, scale and
+    modularity have R2 of at least 0.3 for at least one model, scale R2 is higher for phase than
+    for neural mass, and modularity and path length R2 are higher for neural mass.
+- id: fig10-simulated-empirical-fc-subjects
+  statement: Within parcellations, across subjects, the simulated FC corresponds best to the
+    empirical FC in modularity and characteristic path length, no model is generally better, and
+    the models can differ by around 20% of explained variance for a parcellation.
+  source: Results, Network Properties of Simulated Functional Connectomes, paragraph 3; Figure 10
+  quote: revealed that the highest correspondences between the network properties of the empirical
+    and simulated FC could be found for the modularity and characteristic path length ( Figure 10G
+    – H ). No general patterns could be found as to which model led to higher explained variances
+  datasets:
+  - ebrains-3pmm-fpw
+  - ebrains-f9dp-wcq
+  depends_on:
+  - fig9-simulated-empirical-fc-group
+  expected:
+  - quantity: largest difference in R2 between models for one parcellation and metric
+    value: 20
+    tolerance: 2
+    unit: percentage points
+  criterion: Per parcellation, model and metric, R2 of simulated on empirical values over 800
+    subject-session pairs. Reproduced when the median R2 over parcellations and models of modularity
+    and of path length both exceed those of degree shape and scale, the phase R2 exceeds the
+    neural mass R2 in between 25% and 75% of the 76 parcellation and metric cases (a band fixed here
+    for "no general pattern"), and the largest model difference is within tolerance of 20 points.
+checks:
+- date: 2026-12-15
+  kind: agent
+  model: claude-opus-5-5
+  ready: true
+  changes:
+  - gamma-better-than-gaussian. The criterion said the code has no normal fit and used scipy norm.fit as a standard choice. The code read (3AnalysisVisualization/DataSheetAtlas.py, commit 92db808) fits gamma (loc 0) and normal to the positive values pooled across subjects and scores both with scipy kstest, as the Supplementary Data Sheet describes. The criterion now follows it; "on average" is named as read (mean KS over 19 parcellations) and the per-subject fit is a reported variant.
+  - fig5-subject-correlations-across-parcellations. The FC vectors were left open between 800 subject-session values and 200 subject means; the Figure 5 code (emp_correlations) settles them as 800 values over the four sessions, concatenated FC excluded. The open reading was removed and the median summary is now marked as fixed here.
+  - fig5ef-craddock38-lower and fig6b-subject-gof-correlations. Source said paragraph 4 of Parcellation-Induced Heterogeneity of Modeling Results; the quoted sentences are in paragraph 3.
+  - fig6b-subject-gof-correlations and figs8-subject-rho-negative. The decision rules are not the paper's; the criteria now say they are fixed here.
+  - fig4-granularity-inverse-better. The paper says the linear treatment "did not lead to higher explained variances", but the criterion let R2 on N exceed R2 on 1/N for up to 3 of 14 measures and still count as reproduced. Reproduced now needs none; up to 3 is partial.
+  - figs7-granularity-removed-pc1. The code (between_atlas_correlations, regress_granularities) starts its loop at the second column after dropping 1/N, so SC degree shape is not adjusted, while the text says the effect was regressed out of all the quantities. The text is the main reading and the code a variant. The comparison values now include the paper's 77% and 81%, and the gap that must shrink is named as open with two readings (PC1 gap of Figure 7C, two-PC gap of Figure 7E).
+  - fig7b-pc2-shape-loadings. Added. The Discussion's finding from Figure 7B (all three shape parameters load negatively on PC2, global efficiency positively) had no claim; the PC sign is arbitrary, so the criterion fixes it by the sign of the PC2 regression coefficient and names the model as open.
+  - Code. The cited functions (build_paper_dataset, maxima_measure_correlations bound with 136 tests and 17 degrees of freedom, between_atlas_correlations, within_atlas_correlations, within_atlas_supplemental, simfc_characteristics, empfc_simfc_comparison, degree_gamma_fit, closeness_centrality_fit) were read at 92db808 and match the other criteria.
+  - Open. Numbers shown only in figures (R2 values of Figures 4, 9 and 10, the bars of Figure 8A, the Figure 6A medians) cannot be read from the text; no main-text PDF is under paper/. Claims on them rest on thresholds fixed here (0.3, 0.5, 0.7, 5%, 10 points), each labelled in its criterion; outcomes on them rest on those choices.
+  - Open. Claims on the models need a rerun of all 19 x 200 x 4 x 2 grid searches with the paper's code; no simulated output is deposited, and the C++ noise generator means the paper's values can only be approached, not matched.
