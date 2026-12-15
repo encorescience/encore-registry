@@ -1,7 +1,7 @@
 # Erb, Armendariz, De Martino, Goebel, Vanduffel & Formisano (2019) from EBRAINS 10.25493/1CC5-0BE
 
 Tests the findings of [Erb et al. (2019)](https://doi.org/10.1093/cercor/bhy243) on the EBRAINS
-dataset [10.25493/1CC5-0BE](https://doi.org/10.25493/1CC5-0BE) (v1, the only version), which holds
+dataset [10.25493/1CC5-0BE](https://doi.org/10.25493/1CC5-0BE) (v1), which holds
 the functional MRI runs of three macaques (M1 to M3) listening to 168 natural sounds.
 
 | Claims | Outcome |
