@@ -16,8 +16,9 @@ Where parameters come from:
   all 384 channels subtracted at each sample; bits to microvolts by 2.34375. Here the filter runs
   on overlapping blocks (``PAD`` samples of margin on each side, a standard choice: the filter's
   transient has decayed long before 100 ms), as second-order sections, in float32. The code
-  stores the filtered data as int16 and truncates the median to an integer; that rounding (under
-  one bit, 2.3 uV, per sample, averaged over hundreds of spikes) is not repeated.
+  stores the filtered data as int16 (truncation towards zero) and truncates the median to an
+  integer. The PSTAs here use the unrounded data; the threshold detection uses the data rounded
+  to whole bits (main) and, as a variant, truncated as the code does (``code_trunc``).
 - Patch spike times in probe samples: int(patch sample / m), m = patch length / probe length
   (code file 1; Methods, Synchronization). The archive's ``extracellular_spikes.npy`` holds these
   shifted by a constant that differs between cells (it marks the extracellular peak). While the
@@ -134,7 +135,7 @@ class RangeReader(io.RawIOBase):
         self.block = block
         self.ahead = ahead
         self.retries = retries
-        self.pool = concurrent.futures.ThreadPoolExecutor(1)
+        self.pool = concurrent.futures.ThreadPoolExecutor(ahead)
         self.futures = {}
         self.next_block = 0
         self.buf = b""
@@ -229,6 +230,8 @@ class _Accum:
         self.n_shift = 0
         self.snips = np.full((len(self.spikes), len(self.block), 2 * W + 1), np.nan, np.float32)
         self.traces = np.zeros((len(self.trace_chans), n_total), np.int16)
+        # the code's truncated values minus the rounded ones (code file 1; a few bits at most)
+        self.traces_code_diff = np.zeros((len(self.trace_chans), n_total), np.int8)
         self.hist_chans = None
         self.hist = None
         self.used = np.zeros(len(self.spikes), bool)
@@ -236,17 +239,29 @@ class _Accum:
 
 
 def _preprocess(raw):
-    """raw: (L, NCH) int16 -> (NCH, L) float32, filtered and median-referenced."""
+    """raw: (L, NCH) int16 -> (NCH, L) float32, filtered and median-referenced; also the median
+    subtracted (med) and the code's median (med_code, see ``code_trunc``)."""
     x = np.ascontiguousarray(raw.T, dtype=np.float32)
     y = signal.sosfiltfilt(HP_SOS, x, axis=1).astype(np.float32)
     # median over the 384 channels: mean of the 192nd and 193rd values (as np.median, faster)
     p = np.partition(y, NCH // 2, axis=0)
-    med = 0.5 * (p[:NCH // 2].max(axis=0) + p[NCH // 2])
+    lo, hi = p[:NCH // 2].max(axis=0), p[NCH // 2]
+    med = 0.5 * (lo + hi)
+    # code file 1 writes the filtfilt output into its int16 memmap (truncation towards zero),
+    # then subtracts np.median(...).astype(int) of the truncated data; truncation is monotonic,
+    # so that median is the mean of the truncated 192nd and 193rd values, truncated
+    med_code = np.trunc(0.5 * (np.trunc(lo) + np.trunc(hi)))
     y -= med
-    return y
+    return y, med, med_code
 
 
-def stream_cell(cell, central_guess, max_seconds=None, block_rows=8, trace_rows=2,
+def code_trunc(y_rows, med, med_code):
+    """The code's integer data (code file 1) for some channels: trunc(filtered) - med_code, from
+    the median-referenced rows y_rows and the medians of ``_preprocess``."""
+    return np.trunc(y_rows + med) - med_code
+
+
+def stream_cell(cell, central_guess, max_seconds=None, block_rows=2, trace_rows=1,
                 shift=1500, chunk_seconds=4.0, read_patch=True, skip_probe=False, spikes=None):
     """Stream one cell's archive and return what the analyses need.
 
@@ -292,6 +307,10 @@ def stream_cell(cell, central_guess, max_seconds=None, block_rows=8, trace_rows=
             acc = _Accum(spikes, block, trace_chans, n_read, shift)
             hist_chans, _ = code_block30(central_guess)
             hist = np.zeros((len(hist_chans), 65536), np.int64)
+            hist_code = np.zeros((len(hist_chans), 65536), np.int64)
+            keep_chans = np.union1d(trace_chans, hist_chans)
+            t_idx = np.searchsorted(keep_chans, trace_chans)
+            h_idx = np.searchsorted(keep_chans, hist_chans)
             fh = tf.extractfile(m)
             chunk = int(chunk_seconds * FS)
             buf = np.zeros((0, NCH), np.int16)
@@ -307,7 +326,7 @@ def stream_cell(cell, central_guess, max_seconds=None, block_rows=8, trace_rows=
                 pos += arr.shape[0]
                 buf = np.concatenate([buf, arr])
                 last = pos >= n_read
-                y = _preprocess(buf)
+                y, med, med_code = _preprocess(buf)
                 # valid output: from out_next to (end - PAD) unless last block
                 o0 = out_next - buf_start
                 o1 = y.shape[1] if last else y.shape[1] - PAD
@@ -315,10 +334,14 @@ def stream_cell(cell, central_guess, max_seconds=None, block_rows=8, trace_rows=
                     # start 2*W+2 samples back, for windows that straddle blocks
                     w0 = max(0, o0 - 2 * W - 2)
                     acc_out = y[:, w0:o1]
-                    seg = np.rint(y[:, o0:o1]).astype(np.int16)
-                    acc.traces[:, buf_start + o0: buf_start + o1] = seg[trace_chans]
-                    for j, c in enumerate(hist_chans):
-                        hist[j] += np.bincount(seg[c].astype(np.int64) + 32768, minlength=65536)
+                    seg = np.rint(y[keep_chans, o0:o1]).astype(np.int16)
+                    segc = code_trunc(y[keep_chans, o0:o1], med[o0:o1], med_code[o0:o1]).astype(np.int16)
+                    acc.traces[:, buf_start + o0: buf_start + o1] = seg[t_idx]
+                    acc.traces_code_diff[:, buf_start + o0: buf_start + o1] = \
+                        np.clip(segc[t_idx].astype(np.int32) - seg[t_idx], -127, 127).astype(np.int8)
+                    for j in range(len(hist_chans)):
+                        hist[j] += np.bincount(seg[h_idx[j]].astype(np.int64) + 32768, minlength=65536)
+                        hist_code[j] += np.bincount(segc[h_idx[j]].astype(np.int64) + 32768, minlength=65536)
                     _add_windows(acc, acc_out, buf_start + w0)
                     out_next = buf_start + o1
                 # keep PAD samples of margin before the windows of the next block
@@ -336,6 +359,8 @@ def stream_cell(cell, central_guess, max_seconds=None, block_rows=8, trace_rows=
             res["traces_bits"] = acc.traces
             res["hist_chans"] = hist_chans
             res["hist"] = hist
+            res["hist_code"] = hist_code
+            res["traces_code_diff"] = acc.traces_code_diff
             res["t_probe"] = time.time() - t0
             if max_seconds is not None and n_read < n_total:
                 break
@@ -431,6 +456,28 @@ def spike_features_adaptive(cell, samprate=30000.0, delta=5, fallback=False):
     pk = cell[np.argmax(cell)] - cell[np.argmin(cell)]
     return dict(pk2pk=pk, half_width=half_width, symmetry=symmetry_r, trough_peak=tro_pk_t,
                 ratio=tro_pk_r, fallback=used_fallback)
+
+
+def methods_features(w):
+    """Half-width as the Methods define it ("duration at the half-amplitude of the negative peak",
+    Materials and Methods, Spike features): the time the waveform stays at or below half the
+    negative peak, measured from the baseline (median of the first third of the window, as in the
+    code's function), with the two crossings interpolated linearly; and trough-to-peak, from the
+    minimum to the maximum after it. Times in ms. No threshold loop, so it runs on any waveform."""
+    w = np.asarray(w, dtype=float)
+    base = np.median(w[:len(w) // 3])
+    i = int(np.argmin(w))
+    half = base + (w[i] - base) / 2.0
+    a = i
+    while a > 0 and w[a - 1] <= half:
+        a -= 1
+    b = i
+    while b < len(w) - 1 and w[b + 1] <= half:
+        b += 1
+    left = a - (w[a] - half) / (w[a] - w[a - 1]) if a > 0 else float(a)
+    right = b + (w[b] - half) / (w[b] - w[b + 1]) if b < len(w) - 1 else float(b)
+    return dict(half_width=(right - left) * 1000 / FS,
+                trough_peak=int(np.argmax(w[i:])) * 1000 / FS)
 
 
 def canonical_shape(w):
@@ -588,7 +635,9 @@ def classify_waveform(recording, Tm=3):
             Tneg[:] = -sd * 0.5
             negsub = fd - Tneg
             j = int(np.argmin(negsub))
-            going_down = j - 10 + np.where(np.diff(np.sign(negsub[max(j - 10, 0):j + 10])) < 0)[0]
+            # as written in the code: negsub[j-10:j+10] with Python's slicing, which is empty
+            # when j < 10 (a negative start counts from the end)
+            going_down = j - 10 + np.where(np.diff(np.sign(negsub[j - 10:j + 10])) < 0)[0]
             allcrosses = code(going_up, going_down)
         elif allcrosses[0] == -1:
             T[60:] = 10 * sd * 0.1
@@ -694,16 +743,23 @@ def process_cell(cell, central_guess, max_seconds=None, vclamp=True, two_pass=Fa
         out["n_wc"] = len(r["wc_spike_samples"])
         patch_npx = conv
     out["n_patch_spikes_used"] = len(patch_npx)
-    det = {}
+    # variant: the code's truncated integer data (code file 1) in place of the rounded data
+    out["thr_block_bits_code"] = np.array([hist_mad_threshold(h) for h in r["hist_code"]])
+    det, det_code = {}, {}
     tch = list(r["trace_chans"])
     for c in {hi, code_block30(hi)[1], central_guess, code_block30(central_guess)[1]}:
         if c is not None and c in tch and len(patch_npx):
             x = r["traces_bits"][tch.index(c)]
-            thr = mad_threshold(x)
-            sp = detect_npx(x, thr)
-            ratio, h = detection_ratio(sp, patch_npx)
-            det[c] = dict(thr_bits=float(thr), n_detected=len(sp), ratio=float(ratio), hist=h)
+            for d, xx in ((det, x), (det_code, x.astype(np.int32) + r["traces_code_diff"][tch.index(c)])):
+                thr = mad_threshold(xx)
+                sp = detect_npx(xx, thr)
+                ratio, h = detection_ratio(sp, patch_npx)
+                d[c] = dict(thr_bits=float(thr), n_detected=len(sp), ratio=float(ratio), hist=h)
     out["detection"] = det
+    out["detection_code"] = det_code
+    # free the full traces before the patch trace is filtered (memory)
+    r.pop("traces_bits", None)
+    r.pop("traces_code_diff", None)
     if "patch" in r:
         fs_patch = r["n_patch"] / float(r["n_npx"]) * FS
         out["fs_patch"] = fs_patch

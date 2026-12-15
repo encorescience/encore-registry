@@ -58,29 +58,26 @@ outcomes:
     and c39 deeper.
 - claim: inclusion-21-of-43
   outcome: reproduced
-  notebook: reproduce_marques_smith_2018.ipynb
+  notebook: reproduce_marques_smith_2018_inclusion.ipynb
   output: claim:inclusion-21-of-43
   measured:
   - 21
   - 16
   - 2
   - 4
-  notes: Reproduced under reading (b). The table's JTA Peak-Peak Amplitude puts 16 cells below 10 uV;
-    the PSTAs computed here put the other 27 at 11.7 uV or more (median difference from the table 3.8%).
-    Two of the 27 have fewer than 200 patch spikes (c17 117, c43 186). Taking the six excluded cells
-    of Supplement to Figure 4-1A (reading b) leaves 21 included, the set of Supplement to Figure
-    4-1B. Reading (a), the claims file's rule on the global minimum and maximum of the highest
-    channel's PSTA, marks only c20 non-canonical and would include 24 cells (c6, c13, c41 in
-    addition), so the shape rule as operationalized does not give the paper's split.
+  notes: Reproduced under reading (b). The PSTAs computed for the 22 cells outside the 21 included
+    ones put exactly 16 below 10 uV, the same 16 as the table; the largest is c8 at 9.8 uV, and c32
+    (9.4 uV in the table) is at 7.0 uV. Of the 6 cells at 10 uV or more, c17 (117) and c43 (186) have
+    200 patch spikes or fewer. The main notebook shows that the 21 included cells meet all three
+    criteria (amplitudes 11.0 uV or more, 601 patch spikes or more, all canonical under reading a).
+    Reading (b) takes the four non-canonical cells (c6, c13, c20, c41) from Supplement to Figure
+    4-1A, so that count is not tested on the data. Reading (a), the claims file's shape rule on the
+    global minimum and maximum, marks only c20 non-canonical and would include 24 cells (c6, c13, c41
+    in addition), counts (24, 16, 2, 1).
   deviations:
-  - Amplitudes for the 16 cells below 10 uV are the table's (the code's route, file 3); those cells
-    were not streamed, as the whole data set (296 GB compressed) does not fit the time limit.
-  - The PSTAs of the six excluded cells come from the first 270 s of their probe data, centred on the
-    patch spikes of their cXX_wc_spike_samples.npy (read in a first pass through each archive).
-  - The PSTAs of 11 included cells (c2, c4, c7, c12, c15, c16, c18, c22, c29, c42, c44) come from the
-    first 270 s of probe data, centred on cXX_extracellular_spikes.npy plus 5 samples, not on the
-    patch spikes (the shift is not known for them; it is 3 to 15 samples in the cells where it was
-    measured).
+  - The PSTAs of the six excluded cells come from the first 270 s of their probe data (c17 and c43,
+    shorter, in full), centred on the patch spikes of their cXX_wc_spike_samples.npy, read in a first
+    pass through each archive. The 16 cells below 10 uV and the 21 included cells are read in full.
 - claim: clear-eap-vs-undetected-depth
   outcome: reproduced
   notebook: reproduce_marques_smith_2018.ipynb
@@ -98,7 +95,6 @@ outcomes:
     0.0115 and p differs from the paper's 0.464; the inputs are the table's columns, as in file 3.
 - claim: interneurons-5-of-21
   outcome: reproduced
-  assumed: true
   notebook: reproduce_marques_smith_2018.ipynb
   output: claim:interneurons-5-of-21
   measured:
@@ -106,39 +102,27 @@ outcomes:
   - 23.8
   notes: The rule of file 3 (half-width < 0.3 ms and trough-to-peak < 0.4 ms on the highest channel's
     PSTA) labels exactly c7, c12, c16, c18 and c22 as interneurons; the labels agree with the table's
-    Cell Type in all 21 cells. Half-widths of the five are 0.067 to 0.2 ms and trough-to-peak 0.2 to
-    0.3 ms; the closest pyramidal cell is c14 (half-width 0.300 ms, trough-to-peak 0.900 ms). For c16,
-    c18 and c22, the code's extracellular_spike_features_adaptive fails on the PSTAs computed here
-    (its threshold loop reaches a level the waveform never crosses); their features use the fallback
-    below. The question is recorded for the authors (findings). All five interneurons are among the
-    cells whose PSTA comes from the first 270 s.
-  deviations:
-  - 'Assumption: where the code''s adaptive threshold loop finds no crossing, the threshold is kept at
-    the last step the waveform still crosses. This is the smallest change that lets the code''s
-    function run; the code as written raises an error on three of the 21 PSTAs.'
-  - Eleven PSTAs come from the first 270 s of probe data (see inclusion-21-of-43).
+    Cell Type in all 21 cells. On the full recordings the code's extracellular_spike_features_adaptive
+    runs as written on all 21 PSTAs. Half-widths of the five are 0.100 to 0.200 ms and trough-to-peak
+    0.200 to 0.333 ms; the closest pyramidal cells are c14, c15, c24, c27 and c42 (half-width 0.300
+    ms) and c44 (trough-to-peak 0.500 ms). The same five are labelled with the threshold at the
+    code's starting step and with the Methods' half-width (duration at half the negative peak).
 - claim: interneurons-lower-amplitude
-  outcome: partially_reproduced
-  assumed: true
+  outcome: reproduced
   notebook: reproduce_marques_smith_2018.ipynb
   output: claim:interneurons-lower-amplitude
   measured:
   - 66.0
-  - 176.2
-  - 16.7
-  - 15.6
+  - 180.9
+  - 13.0
+  - 9.8
   notes: Medians from the PSTAs computed here, pyramidal 66.0 uV (within 64.4 +- 6.44) and interneuron
-    16.7 uV (outside 12.7 +- 1.27); with the table's amplitudes 66.7 and 14.1 uV (also outside). IQRs
-    with the (n+1) quantiles 176.2 and 15.6 uV here, 185.8 and 10.7 uV with the table (numpy's
-    linear quantiles 127.3 and 13.3 here). The direction holds; the interneuron median does not
-    match. Rests on the cell types of interneurons-5-of-21.
-  deviations:
-  - The interneurons' PSTAs come from the first 270 s of their recordings, which raises small
-    amplitudes through residual noise; with the table's amplitudes (whole recordings) the median is
-    14.1 uV, still outside tolerance.
+    13.0 uV (within 12.7 +- 1.27). IQRs with the (n+1) quantiles 180.9 and 9.8 uV (expected 179.3 and
+    9.7), with numpy's linear quantiles 132.2 and 5.3 uV. With the table's amplitudes the medians are
+    66.7 and 14.1 uV (the interneuron median outside tolerance) and the (n+1) IQRs 185.8 and 10.7 uV.
+    Rests on the cell types of interneurons-5-of-21.
 - claim: distance-not-different-pc-in
   outcome: reproduced
-  assumed: true
   notebook: reproduce_marques_smith_2018.ipynb
   output: claim:distance-not-different-pc-in
   measured:
@@ -149,10 +133,8 @@ outcomes:
   - 31
   notes: Mann-Whitney U = 31, exact two-sided p = 0.495 (normal approximation p = 0.483), the paper's
     values. Medians 67.6 and 72.2 um; IQRs 57.2 and 35.6 um with the (n+1) quantiles (50.8 and 25.7
-    with numpy's linear ones). Rests on the cell types of interneurons-5-of-21.
-  deviations:
-  - Rests on the assumption of interneurons-5-of-21 (the fallback threshold for c16, c18 and c22);
-    the cell types it gives equal the table's Cell Type.
+    with numpy's linear ones). Rests on the cell types of interneurons-5-of-21, which equal the
+    table's Cell Type.
 - claim: distance-major-factor
   outcome: not_reproduced
   assumed: true
@@ -168,7 +150,9 @@ outcomes:
     the same for <= 50 and < 50) and within 60 um 13 (expected 12 +- 1.2); under reading (b),
     amplitude below 10 uV, 10 and 10. Three cells at 60 to 100 um exceed 200 uV (c37, c45, c46). The
     outcome rests on the claims file's choice of the correlation test, which it marks as an
-    assumption; the paper reports no test.
+    assumption; the paper reports no test. A question to a reader asks whether a correlation over all
+    43 cells, which counts the nearby cells with small EAPs that the paper names as exceptions, is the
+    paper's statement (questions/marques-smith-2018.yaml).
   deviations:
   - 'Assumption of the claims file: the paper gives no test of "distance is the major factor"; the
     criterion fixes a Spearman correlation over all 43 cells. Amplitudes are the table''s for all 43
@@ -192,23 +176,31 @@ outcomes:
     and c41. The paper's seven include c2 and c15, which Supplement to Figure 4-1B lists among the 21
     included cells, so no reading of "clear EAP" as the inclusion set can give its list (findings).
     Session 6 (c16 included, c17 excluded for its 117 spikes though at 22.2 uV) counts as clear then
-    undetected here; the paper may count c17 as a clear EAP.
+    undetected here; the paper may count c17 as a clear EAP. A question to a reader asks whether the
+    criterion's "clear EAP" as the 21 included cells reads the paper correctly
+    (questions/marques-smith-2018.yaml).
 - claim: predicted-channel-accuracy
-  outcome: not_reproduced
+  outcome: reproduced
   assumed: true
   notebook: reproduce_marques_smith_2018.ipynb
   output: claim:predicted-channel-accuracy
-  measured: 10
-  notes: With the Methods' formula, 10 of 21 included cells have the predicted channel within 5 of the
-    highest channel; with the table's chan_predicted (variant), 13 of 21; expected 15 +- 1.5. The
-    formula reproduces the table's chan_predicted within 8.8 channels over all 43 cells (median
-    difference 4), so the table was computed from a different targeted depth. The highest channel
-    computed here equals the table's chan_highest in 17 of the 21 (it differs by 2 or 3 in c4, c7,
-    c22 and c44).
+  measured: 14
+  notes: With the table's chan_predicted, the authors' own output of the Methods' formula, 14 of 21
+    included cells have the predicted channel within 5 of the highest channel (expected 15 +- 1.5).
+    The highest channel computed here equals the table's chan_highest in all 21 cells. The formula
+    with targeted depths reconstructed from the table gives 11 of 21 (distance from the probe
+    insertion point to the targeted channel), 8 (the cell's position projected on the probe) and 3
+    (the first with the 137 um between the tip and the deepest channel taken off the insertion
+    length); the closest of them matches the table's chan_predicted within one channel in 17 of 43
+    cells (median difference 4.0), so the depth the authors used is not any of these. The question is
+    recorded for the authors (findings).
   deviations:
-  - 'Assumption: the targeted channel depth, which the formula needs and the table does not give, is
-    taken as the distance from the probe insertion point (Probe Insert x, y, z) to the targeted channel
-    (Chan x, y, z). The question is recorded for the authors (findings).'
+  - 'Assumption: the targeted channel depth that the formula needs is not in the table, which gives
+    the formula''s result (chan_predicted). The table''s chan_predicted is taken as the predicted
+    channel, the authors'' value; the depths reconstructed here are variants. Round 1 of verification
+    found the earlier main reading (the distance from the insertion point to the targeted channel)
+    unsupported, as it does not reproduce chan_predicted for 8 of the 21 cells and ignores the 137 um
+    tip offset the Methods mention.'
 - claim: fig3-c46-example
   outcome: reproduced
   notebook: reproduce_marques_smith_2018.ipynb
@@ -232,12 +224,12 @@ outcomes:
     footnote 3 says c27 was replaced by c24 in the Figure 6 set. c28, c45 and c46 exceed 1 (1.001,
     1.090, 1.048 in reading b; 1.033, 1.002, 1.048 in reading a), but c37 has 0.952 (0.960), not 1 or
     more, so only the count matches. Thresholds are 7 MAD of the preprocessed trace, -32.8 to -114.8
-    uV.
+    uV. On the data truncated as the code's int16 data were (variant), the counts are the same, 10
+    and 9, and c37 has 0.970 (a) and 0.947 (b). All 21 cells are read in full.
   deviations:
-  - Eleven included cells (c2, c4, c7, c12, c15, c16, c18, c22, c29, c42, c44) were read for their
-    first 270 s only; their ratios (0.009 to 0.207) are from those spikes and thresholds.
   - The trace is rounded to whole bits before the threshold and detection, as the code's int16 data
-    were; the MAD is then a whole number of bits.
+    were; the MAD is then a whole number of bits. The code truncates (filtfilt output written into
+    int16, the median truncated); that variant is shown and gives the same outcome.
 - claim: fig5-below-threshold-undetected
   outcome: not_reproduced
   notebook: reproduce_marques_smith_2018.ipynb
@@ -245,9 +237,11 @@ outcomes:
   notes: In microvolts (main reading), 14 cells have their most negative PSTA value below the median
     threshold of their 30 channels, and 3 of them have detection ratios above 0.5 (c19 0.597, c21
     0.728, c27 0.563), more than the one exception the partial outcome allows. c21 and c14 are above
-    0.5 (0.728, 0.977); c22 has 0.207, not below the 0.1 fixed by the claims file. In the code's mixed
-    units (variant), 9 cells are below 0 and none of them reaches 0.5, so only the c22 bound would
-    fail.
+    0.5 (0.728, 0.977); c22 has 0.123, not below the 0.1 fixed by the claims file. In the code's mixed
+    units (variant), 10 cells are below 0 and none of them reaches 0.5, so only the c22 bound would
+    fail. On the truncated data the same holds (14 below 0 in microvolts with the same three
+    exceptions, 9 in mixed units with none, c22 0.117). The 30-channel block is centred on the table's
+    chan_highest, which equals the computed highest channel in all 21 cells.
 - claim: fig6-spikes-retained
   outcome: not_reproduced
   notebook: reproduce_marques_smith_2018.ipynb
@@ -359,12 +353,10 @@ findings:
   about: data
   severity: minor
   statement: The data descriptor says cXX_extracellular_spikes.npy holds the probe samples
-    "corresponding to the peaks of spikes detected in the patch-clamp recording". In every one of the
-    10 cells where both files were read, it equals int(patch sample / m) shifted by a constant that
-    differs between cells, 3 to 15 samples earlier (c14 3, c19 3, c21 8, c24 12, c26 6, c27 15, c28 3,
-    c37 5, c45 9, c46 4); it appears to mark the extracellular trough on the closest channel. Used as
-    patch spike times, it shifts the spike-triggered average by up to 0.5 ms; the shift is not
-    documented.
+    "corresponding to the peaks of spikes detected in the patch-clamp recording". In each of the 21
+    cells that have the file, it equals int(patch sample / m), the paper's conversion, minus a constant
+    that differs between cells, from -14 samples (c2) to 15 (c27, c42); it is 0 only in c12. Used as patch spike times, it shifts the
+    spike-triggered average by up to 0.5 ms either way; the shift is not documented.
   notebook: reproduce_marques_smith_2018.ipynb
   output: sanity
 - kind: metadata_insufficient
@@ -384,20 +376,256 @@ findings:
   statement: The distance of c46 is 65 um in the Results text on Figure 3 and 45 um in the Figure 4D
     legend; the data set's table gives 65.2 um.
 - kind: methods_unavailable
-  statement: Question for the authors. The code's extracellular_spike_features_adaptive (file 3) raises
-    its threshold until the five samples after the crossing are all below it; on the PSTAs of c16, c18
-    and c22 computed from the shared data with the code's preprocessing, no threshold satisfies this
-    and the function raises an error. This attempt keeps the last threshold the waveform crosses.
-    How were the half-width and trough-to-peak of these three cells measured for Figure 4C?
+  statement: The code's extracellular_spike_features_adaptive (file 3) raises its threshold until the
+    five samples after the crossing are all below it, and raises an error when no threshold does, as
+    on a trough narrower than five samples. On the full-recording PSTAs of the 21 included cells it
+    runs, but on PSTAs of c16, c18 and c22 averaged over the first 270 s (an earlier run of this
+    attempt) it failed, so the cell-type rule depends on PSTAs averaged over many spikes; the paper
+    does not say how such failures would be handled.
 - kind: methods_unavailable
   statement: Question for the authors. The predicted-channel formula of the Methods needs the targeted
     channel depth, which the table does not give. Taken as the distance from the probe insertion
     point to the targeted channel's coordinates, the formula differs from the table's chan_predicted
-    by up to 8.8 channels (median 4) and gives 10 of 21 cells within 5 channels; the table's values
-    give 13 of 21, against the paper's 15. Which depth was used, and which highest channel?
+    by up to 8.8 channels (median 4) and gives 11 of 21 cells within 5 channels; with the 137 um tip
+    offset 3, and with the cell's position projected on the probe 8. The table's values give 14 of 21,
+    against the paper's 15. Which targeted depth was used, and how was the 137 um offset applied?
 - kind: code_mismatch
   statement: The code's patch-clamp high-pass (file 1) builds its sixth-order Butterworth for a 30 kHz
     sampling rate and applies it to the 50.02 kHz patch trace, a 167 Hz cutoff, not the 100 Hz of the
-    Methods. The archive's cXX_wc_spike_samples.npy matches the code's filter exactly in all 16 cells
-    whose patch files were read; the Methods' 100 Hz gives up to 13% more spikes (c24 2,690 against
-    2,378).
+    Methods. The archive's cXX_wc_spike_samples.npy matches the code's filter exactly in 42 of the 43
+    cells (in c5, 3,588 of the 3,589 spikes detected are in the file's list); the Methods' 100 Hz
+    gives up to 13% more spikes (c24 2,690 against 2,378).
+verifications:
+- date: '2026-12-15'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 1. The executed notebook reproduce_marques_smith_2018.ipynb with the conclusion cells
+    and the summary removed, the helper module spe1.py and the claims file, with the paper's full
+    text. The verifier tested helpers on synthetic waveforms, compared the code repository's table
+    with Data_Summary.xlsx and listed the archive itself for the blocked claim. It had no attempt
+    record. Its report is transcripts/marques-smith-2018/verifier-1-report.md.
+  results:
+  - claim: dataset-43-cells-patch-modes
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 13: 43 archives and 43 table rows; 30 cell-attached voltage-clamp, 8 cell-attached
+      current-clamp, 5 whole-cell.'
+    response: No change.
+  - claim: distance-range
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 15: mean 59.59 um, sample SD 33.98 um, min 10.07 um, max 143.98 um. All are within
+      tolerance.'
+    response: No change.
+  - claim: depth-mostly-layer-5
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 17: 36 of 43 cells lie at 700 to 1,500 um.'
+    response: No change.
+  - claim: inclusion-21-of-43
+    agrees: false
+    outcome: partially_reproduced
+    reason: Reading (a) gives 24 included cells and 1 non-canonical cell (only c20), both outside
+      tolerance. Reading (b) gives 21/16/2/4, but its 4 non-canonical cells are copied from the figure.
+      Its 16 cells below 10 uV are table values, not computed PSTAs, and two of them are at 9.4 uV.
+      Only the 2 cells with fewer than 200 spikes (c17 with 117, c43 with 186) are confirmed from the
+      data. (Problem 2) Either 9.4 uV cell could cross 10 uV, given the computed-against-table
+      differences of +22% to +93% in the partially read cells; reading (b) cannot test the count of 4.
+    response: Added a second notebook, reproduce_marques_smith_2018_inclusion.ipynb, that streams the
+      16 cells below 10 uV in full and computes their PSTAs. Exactly the table's 16 are below 10 uV
+      (c8 9.8 uV, c32 7.0 uV), so the count of 16 now comes from the data, as do the 2 cells with 200
+      spikes or fewer; the 21 included cells are now read in full and meet all three criteria (11.0 uV
+      or more). The outcome is kept as reproduced, with the disagreement recorded. The criterion names
+      reading (b), the six cells of Supplement to Figure 4-1A, as a reading under which the four counts
+      decide the claim, and under it all four match. The notes and the conclusion now say that reading
+      (b) does not test the count of 4 on the data, and that reading (a) gives 24, 16, 2 and 1.
+  - claim: clear-eap-vs-undetected-depth
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 21: Mann-Whitney p=0.743, Kolmogorov-Smirnov p=0.866; depth against distance Spearman
+      p=0.884.'
+    response: No change.
+  - claim: firing-rate-not-correlated-with-amplitude
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Cell 23: r=0.183, p=0.241. The p-value is >= 0.05, but r is outside 0.115 +- 0.0115.
+      (Problem 7) The cell has a leftover comment with no code under it; the table in the paper''s
+      code repository has the same MD5 as the CRCNS Data_Summary.xlsx, and the paper''s own spearmanr
+      line on it gives r=0.183, so the 0.115 cannot come from this table.'
+    response: Removed the leftover comment. Outcome unchanged.
+  - claim: interneurons-5-of-21
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 25: exactly c7, c12, c16, c18 and c22 (23.8%), and 21 of 21 agree with the table''s
+      Cell Type. Caveats: 11 of the PSTAs come from the first 270 s only, and 3 cells needed the
+      fallback (problem 5). The fallback fires only for troughs narrower than about 5 samples and its
+      half-widths match the true width on synthetic waveforms, so the labels are not an artefact of it;
+      the PSTAs here probably differ from the paper''s (partial reads). The c16, c18 and c22 half-widths
+      under the Methods'' definition, or at the code''s starting threshold, were not printed.'
+    response: All 21 included cells are now read in full, with every PSTA centred on the patch spikes.
+      The code's feature function then runs as written on all 21 (no fallback), and the same five
+      interneurons are found. Added the half-width by the Methods' definition and the features at the
+      code's starting threshold for every cell; both give the same five. The outcome no longer rests on
+      an assumption (assumed removed).
+  - claim: interneurons-lower-amplitude
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Cell 27: the pyramidal-cell median (66.0 computed, 66.7 from the table) matches 64.4. The
+      interneuron median (16.7 computed, 14.1 from the table) misses 12.7 +- 1.27. Interneurons are
+      still the lower group. (Problem 1) The computed interneuron median rests on PSTAs from the first
+      270 s.'
+    response: 'Changed to reproduced. With the five interneurons read in full and their PSTAs centred
+      on the patch spikes, the interneuron median is 13.0 uV (within 12.7 +- 1.27) and the pyramidal
+      median 66.0 uV; the (n+1) IQRs are 180.9 and 9.8 uV, also within tolerance. The partial reads had
+      raised the small amplitudes (c22 32.1 uV against 17.2 uV now).'
+  - claim: distance-not-different-pc-in
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 29: exact test U=31, p=0.495. Medians 67.6 and 72.2 um; GraphPad-method IQRs 57.2 and
+      35.6 um match exactly.'
+    response: No change in outcome; assumed removed, as the cell types no longer need the fallback.
+  - claim: distance-major-factor
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Cell 31: Spearman of amplitude against distance over 43 cells gives r=-0.005, p=0.98, so
+      the criterion''s correlation fails. The 3 cells at 60 to 100 um above 200 uV match. Within 50 um
+      the count is 12 (tolerance 14 +- 1.4); within 60 um it is 13, which matches. (Problem 12) Judging
+      "major factor" with a Spearman test over all 43 cells, including the 12 to 14 nearby cells with
+      small EAPs that the paper itself names as exceptions, is the reader''s own test. It arguably
+      misreads the paper''s qualitative statement; the outcome rests on it.'
+    response: Added the question to questions/marques-smith-2018.yaml for a reader; the claim is not
+      changed and the outcome stays as the claims file's test gives it. The notebook and the notes say
+      that the question is asked.
+  - claim: sessions-classified
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Cell 33: mixed 6 and clear-only 3 match, but clear-then-undetected is 3 (claim 2) and
+      undetected-only is 3 (claim 4). The candidates are 5, not the named 7. This criterion cannot be
+      met as written (problem 3): the paper''s seven candidates include c2 and c15, which are among the
+      21 included cells, and the criterion defines "clear EAP" as the inclusion set. This is a
+      misreading in the claims file, or an inconsistency in the paper, and the notebook does not flag
+      it.'
+    response: Added the question to questions/marques-smith-2018.yaml for a reader; the claim is not
+      changed. The conclusion and the notes now say that the criterion cannot give the paper's seven
+      and that the question is asked. The record's finding 3 (paper_inconsistency) already states it.
+  - claim: predicted-channel-accuracy
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Cell 35: 10 of 21 by the Methods formula (main reading) and 13 of 21 by the table''s
+      chan_predicted. Both miss 15 +- 1.5. The variant is borderline: with the table''s own chan_highest
+      it gives 14, which is within tolerance (problem 1; c44, 172 here against 175 in the table, flips
+      it). (Problem 4) Reconstructing the targeted channel depth as the distance from the insertion
+      point to the Chan coordinates is the notebook''s own assumption; it does not reproduce the
+      table''s chan_predicted for 8 of the 21 cells (differences of 4 to 6 channels), and the Methods''
+      137 um offset between the probe tip and the deepest channel is not addressed. The main-reading
+      result rests on this assumption.'
+    response: 'Changed to reproduced, resting on an assumption. All 21 cells are now read in full, and
+      the computed highest channel equals the table''s chan_highest in all 21 (c44 is 175). The
+      reconstruction is revised: as the targeted depth is not in the table, the table''s chan_predicted,
+      the authors'' own output of the formula, is taken as the predicted channel, giving 14 of 21
+      (within 15 +- 1.5). The notebook shows three reconstructed depths as variants: the distance to
+      the targeted channel (11 of 21), the same with the 137 um tip offset (3) and the cell''s position
+      projected on the probe (8); none matches chan_predicted (the closest within one channel in 17 of
+      43 cells).'
+  - claim: fig3-c46-example
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 37: 6,805 spikes with the Methods'' 100 Hz filter (6,803 in the file); highest channel
+      181.'
+    response: No change.
+  - claim: fig5-detection-nine-cells
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Cell 39: reading (a) finds 10 cells, outside 9 +- 0.9. Reading (b) finds 9 (with c27 in
+      place of c24), but c37''s ratio is 0.952, not >= 1, so only the count matches. (Problem 6) The
+      paper''s file 1 writes the filtfilt output into the int16 memmap (truncation) and truncates the
+      common median; the helper rounds instead, which can change the 7 x MAD threshold by a few bits.
+      Detection under the code''s rounding could not be confirmed.'
+    response: Added the code's truncation as a variant (spe1.code_trunc) for the thresholds and
+      detection ratios. It changes some thresholds by one MAD step (c29 -49.2 to -32.8 uV) but not the
+      outcome; the counts stay 10 and 9 and c37 has 0.970 and 0.947. All 21 cells are now read in full.
+      Outcome unchanged.
+  - claim: fig5-below-threshold-undetected
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Cell 41, main reading (both in uV): 3 of the 14 cells below 0 (c19, c21, c27) have ratio
+      >= 0.5, and c22''s ratio is 0.207, not < 0.1. Under the code''s mixed-unit variant the first part
+      holds (0 exceptions), which would be partial. (Problem 9) The thresholds come from the 30-channel
+      block around the table''s chan_highest, not the computed highest channel; the two differ for 4
+      partially read cells.'
+    response: With full reads the computed highest channel equals the table's in all 21 cells, so the
+      block is the same; the notebook prints this. c22's ratio is now 0.123, still above 0.1; the three
+      exceptions remain. Added the truncated-data variant (same result). Outcome unchanged.
+  - claim: fig6-spikes-retained
+    agrees: false
+    outcome: partially_reproduced
+    reason: 'Cell 43: the main reading (reference = the PSTA''s features) retains 53.6%, far from 85.4 +-
+      8.5. The code''s reference (mean of per-spike features) gives 85.1% (mixed units) and 85.4% (uV).'
+    response: Kept as not reproduced, with the disagreement recorded. The criterion's main reading, the
+      PSTA's features, gives 53.6%; the code's reference is the criterion's variant. A reader already
+      answered a question on this (questions/marques-smith-2018.yaml) and kept the PSTA reference as
+      the main reading, so the outcome is the one the main reading gives; the variant's match is
+      reported in the notes.
+  - claim: fig6b-feature-cv
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 45: under the main reading 6 of 7 CVs are within tolerance (half-width 21.2 misses
+      24.8). Peak-peak amplitude is lowest and symmetry highest.'
+    response: No change.
+  - claim: fig6b-sd-under-20-and-30-percent
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 47: under the main reading the four features are below 20% and half-width and ratio
+      below 30%.'
+    response: No change.
+  - claim: fig6c-amplitude-decline
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 49: slopes are negative in 7, 7 and 6 of 9 cells for the three amplitude features.
+      None of the other four reaches 8 of 9 with one sign (all sign tests p >= 0.18).'
+    response: No change.
+  - claim: fig6-c14-amplitude-drift
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Cell 51: with the main retention the start is 106.5 uV (tolerance 108 to 132) and the end
+      88.5 uV matches. With the code''s retention both match (118.8 and 94.0 uV).'
+    response: No change.
+  - claim: fig7-waveform-classes
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 53: 194 waveforms without a spike, 707 classified; mean shares 45.5%, 47.6% and 7.0%.
+      All are within tolerance. (Problem 8) In classify_waveform the fallback branch offsets its indices
+      by j-10 while slicing from max(j-10, 0), which is wrong when j < 10; the original code uses
+      negative slicing.'
+    response: classify_waveform now slices as the code does (negsub[j-10:j+10]). The counts and shares
+      are unchanged (194, 707; 45.5, 47.6 and 7.0%). No change in outcome.
+  - claim: fig7-waveform-locations
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Cell 55: 62% of biphasic-negative waveforms lie between 8 rows below and 4 above, and the
+      triphasic median offset is 4 rows; both hold. But 14 biphasic-positive waveforms lie at +25 rows,
+      more than 24 rows above. (Problem 11) The test fails only on row +25, the last row in the window
+      (500 um).'
+    response: No change; the conclusion already says the 24-row bound tests only the top row.
+  - claim: fig7ab-c21-early-negative-below-soma
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 57: the earliest minimum is on channel 181, 4 rows below the soma row, at -0.433 ms
+      against -0.267 ms on the highest channel. The margin is one sample (problem 10): channel 181 is
+      earlier than rows -6 to -10 by 0.033 ms.'
+    response: No change; the table of minima the conclusion rests on is printed, including the -0.400
+      ms of rows -6 to -10.
+  - claim: fig7a-c24-waveform-progression
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 59: highest channel 218, its waveform is biphasic negative, and above it the triphasic
+      median offset (5) is below the biphasic-positive one (19).'
+    response: No change.
+  - claim: rig-alignment-in-air
+    agrees: true
+    outcome: blocked
+    reason: The verifier listed the archive. It holds only data/c*.tar.gz, Data_Summary.xlsx,
+      Recording_Catalogue.pdf (one page of figures per cell, according to the data description), the
+      descriptor, the checksums and the file list. No calibration measurements are there, and no part
+      of this claim can be tested.
+    response: No change.
