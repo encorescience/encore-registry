@@ -41,7 +41,7 @@ PROXY = f"https://data-proxy.ebrains.eu/api/v1/public/datasets/{KG_ID}"
 MONKEYS = ("m1", "m2", "m3")
 DESCRIPTOR = "DataDescriptor-MonkeyAuditory.pdf"
 
-NAME = re.compile(r"(m\d)/m\d_(\d{6})_run(\d+)_(train\d|test\d)_(\d+)_d(\d+)\.nii$")
+NAME = re.compile(r"(m\d)/\1_(\d{6})_run(\d+)_(train\d|test\d)_(\d+)_d(\d+)\.nii$")
 
 
 def list_objects() -> pd.DataFrame:
@@ -65,6 +65,8 @@ def zip_members(monkey: str) -> pd.DataFrame:
 
 
 def parse_name(member: str) -> dict | None:
+    """The fields of a run's name, or None when it does not match. The monkey in the file name
+    must be the zip folder's."""
     m = NAME.search(member)
     if not m:
         return None
