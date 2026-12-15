@@ -28,9 +28,17 @@ Where parameters come from:
   (Wave_BaselineBegin/Width, Wave_AmpBegin/Width, in samples); the second response is taken
   100 ms (10 Hz) after the first. Per-sweep amplitude is the sweep's mean over 1 ms around the
   time of the mean uEPSP's peak minus the sweep's baseline mean (a standard choice).
+- CV (epsp_measures) is left undefined (NaN) when the mean per-sweep amplitude is not positive,
+  as SD over mean has no meaning there (a standard choice; one connection in ACh has a mean of
+  -0.01 mV and would give a CV of -856).
+- Peak bias (epsp_measures, noise_amp): the amplitude measure (maximum of the mean trace in the
+  stored amplitude window minus the baseline mean) applied to the baseline window itself, where
+  there is no response. It estimates how much the maximum adds on noise alone.
 - Wilcoxon signed-rank test (wilcoxon_readings): Methods, Statistical Tests. Sidedness is not
   stated; the claims file's readings are exact two-sided, exact one-sided in the stated
-  direction, and the normal approximation.
+  direction, and the normal approximation, given here two-sided and one-sided in the stated
+  direction (without continuity correction, scipy's default).
+- Apple Numbers files (read_numbers) are read with numbers-parser from memory.
 """
 
 import io
@@ -47,6 +55,8 @@ import pandas as pd
 from scipy import optimize, stats
 
 import igor2.packed as _packed
+import numbers_parser
+import numbers_parser.document as _numbers_document
 from igor2.record.base import UnusedRecord
 
 # igor2 fails on the variables records of these files; they hold Igor's numeric variables, which
@@ -123,6 +133,31 @@ def read_excel(path):
     return pd.read_excel(io.BytesIO(read_bytes(path)), sheet_name=None, header=None)
 
 
+class _NumbersBytes(io.BytesIO):
+    """An in-memory .numbers file, with the few path methods numbers-parser calls."""
+    suffix = ".numbers"
+
+    def exists(self):
+        return True
+
+    def is_dir(self):
+        return False
+
+    def is_file(self):
+        return True
+
+
+_path = _numbers_document.Path
+_numbers_document.Path = lambda p: p if isinstance(p, _NumbersBytes) else _path(p)
+
+
+def read_numbers(path):
+    """All tables of an Apple Numbers file: {sheet name: list of rows (cell values)}, first table
+    of each sheet."""
+    doc = numbers_parser.Document(_NumbersBytes(read_bytes(path)))
+    return {s.name: s.tables[0].rows(values_only=True) for s in doc.sheets}
+
+
 # --- membrane potential -------------------------------------------------------------------
 
 def bins_mv(trace, dx, bin_s=1.0):
@@ -151,15 +186,19 @@ def vm_response(ctrl, drug, wash, dx, bin_s=5, base_s=60, steady_s=10, wash_s=18
 def wilcoxon_readings(x, y, direction):
     """Wilcoxon signed-rank test of y against x (paired). direction is 'greater' when y is
     expected above x, 'less' when below. Returns the p of the exact two-sided test, the exact
-    one-sided test in that direction, and the normal approximation (two-sided)."""
+    one-sided test in that direction, and the normal approximation two-sided (p_norm) and
+    one-sided in that direction (p_norm_one). n counts the pairs; n_test the pairs with a nonzero
+    difference, which are the ones the test ranks (zeros are dropped)."""
     d = np.asarray(y, float) - np.asarray(x, float)
     d = d[np.isfinite(d)]
-    out = {"n": int(len(d)), "mean_diff": float(d.mean()) if len(d) else np.nan}
+    out = {"n": int(len(d)), "n_test": int(np.sum(d != 0)), "mean_diff": float(d.mean()) if len(d) else np.nan}
     if len(d) == 0 or np.all(d == 0):
-        return {**out, "p_two": 1.0, "p_one": 1.0, "p_norm": 1.0}
+        return {**out, "p_two": 1.0, "p_one": 1.0, "p_norm": 1.0, "p_norm_one": 1.0}
+    d = d[d != 0]
     out["p_two"] = float(stats.wilcoxon(d, alternative="two-sided", method="exact").pvalue)
     out["p_one"] = float(stats.wilcoxon(d, alternative=direction, method="exact").pvalue)
     out["p_norm"] = float(stats.wilcoxon(d, alternative="two-sided", method="approx").pvalue)
+    out["p_norm_one"] = float(stats.wilcoxon(d, alternative=direction, method="approx").pvalue)
     return out
 
 
@@ -214,7 +253,8 @@ def epsp_measures(waves, ppr_delay_s=0.1, avg_ms=1.0):
         per_base = sw[:, b0:b0 + bw].mean(axis=1)
         per = sw[:, max(ip - half, 0):ip + half + 1].mean(axis=1) - per_base
         noise_sd = np.median(sw[:, b0:b0 + bw].std(axis=1))
-        return {"amp": amp, "per_sweep": per, "noise_sd": noise_sd, "peak_idx": ip}
+        bias = mean[b0:b0 + min(aw, bw)].max() - base
+        return {"amp": amp, "per_sweep": per, "noise_sd": noise_sd, "peak_idx": ip, "noise_amp": bias}
 
     first = one(0)
     second = one(lag)
@@ -224,8 +264,10 @@ def epsp_measures(waves, ppr_delay_s=0.1, avg_ms=1.0):
         "n_sweeps": len(names),
         "amp_mV": first["amp"],
         "ppr": (second["amp"] / first["amp"]) if second is not None and first["amp"] != 0 else np.nan,
-        "cv": per.std(ddof=1) / per.mean() if per.mean() != 0 else np.nan,
+        "cv": per.std(ddof=1) / per.mean() if per.mean() > 0 else np.nan,
         "failure_pct": 100.0 * fail.mean(),
+        "noise_amp": first["noise_amp"],
+        "amp2_mV": second["amp"] if second is not None else np.nan,
     }
 
 

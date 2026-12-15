@@ -6,7 +6,7 @@ folder of patch-clamp recordings from layer 6 of rat barrel cortex. The dataset 
 Igor analysis files, summary workbooks, per-cell lab notebooks and raw HEKA recordings, with no
 index that ties them to the paper's figures. This attempt tests the claims whose analysis files can
 be tied to an experiment: the nicotinic responses (Figure 3), the dose-response curves (Figures 1J
-and 3C), the mEPSC changes (Figure 4) and the paired recordings (Figures 5 to 7 and Supplementary
+and 3C), the mEPSC changes (Figure 4, Supplementary Figure 4) and the paired recordings (Figures 5 to 7 and Supplementary
 Table 1).
 
 | Claim | Outcome |
@@ -21,17 +21,19 @@ Table 1).
 | mEPSC amplitude of CC PCs unchanged (Fig 4C) | Reproduced |
 | ACh raises mEPSC frequency of CT PCs, reversed by DHbE (Fig 4E) | Reproduced |
 | mEPSC amplitude of CT PCs unchanged by ACh and DHbE (Fig 4F) | Not reproduced |
+| DHbE lowers mEPSC frequency of CC PCs in ACh and TRO (Supp Fig 4) | Reproduced, on an assumption |
 | ACh lowers uEPSP amplitude at CC-presynaptic connections (Fig 5) | Reproduced |
 | ACh raises PPR at CC-presynaptic connections (Fig 5) | Reproduced, on an assumption |
-| ACh raises CV and failure rate (Fig 5E) | Partially reproduced |
+| ACh raises CV and failure rate (Fig 5E) | Reproduced, on an assumption |
 | Rise time, latency and decay time unchanged (Supp Table 1) | Reproduced |
 | ACh enhances CT-presynaptic connections (Fig 6) | Partially reproduced |
 | TRO reverses the ACh effect at CC-presynaptic connections (Fig 7A,B) | Reproduced, on an assumption |
-| PPR with ACh and TRO below control (Fig 7B) | Partially reproduced |
+| PPR with ACh and TRO below control (Fig 7B) | Reproduced, on an assumption |
 | One CC-CT pair recovers with PIR and TRO, not PIR alone (Supp Fig 5) | Reproduced |
-| Morphology, class counts and the response-span correlation (Fig 2A,B,D) | Blocked: data missing |
+| Morphology, class counts and the response-span correlation (Fig 2A,B,D); FoxP2 staining (Supp Fig 3) | Blocked: data missing |
 | Responses of CC and CT PCs to 30 uM ACh (Fig 2C) | Blocked: metadata insufficient |
-| Figure 1 single-cell experiments, Supp Figs 2 to 4, atropine on mEPSCs, DHbE at CT pairs (Fig 7C) | Blocked: other |
+| Figure 1 single-cell experiments, intrinsic properties (Supp Fig 2) | Blocked: metadata insufficient |
+| Atropine on mEPSCs, DHbE at CT-presynaptic pairs (Fig 7C) | Blocked: data missing |
 
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the
 reasoning and the differences from the paper's method.
@@ -40,16 +42,16 @@ Checks made on the data: the nicotinic traces' sampling (10 kHz, volts) and appl
 (50 to 70 s); the agreement of the membrane potentials measured here with the values the authors
 stored in each file and in the summary files; the agreement of the uEPSP amplitudes and PPRs
 recomputed from the sweeps with the summary workbook (amplitudes match closely; CV and failure
-rate less so); and the counts of cells and connections against the paper. Several experiments hold
+rate less so); the agreement of the folder's several mEPSC summary files with each other and with the Numbers sheets; the counts of cells and connections against the paper; and inventories of the FoxP2 folder and of the conditions named in the lab notebooks beside the raw recordings. Several experiments hold
 fewer cells or connections than the paper, there are no morphological reconstructions, the cell
 classes are given only in file names, a workbook column and lab notebooks, and the workbook's TRO
-column holds the values of ACh with PIR and TRO for two connections.
+column holds the values of ACh with PIR and TRO for two connections, with the other columns of that condition headed "washout". The dataset holds no immunofluorescence images, and four files whose names contain "?" cannot be fetched.
 
 The attempt record, with the reasons and the differences from the paper's method, is
 [`attempts/yang-2019-01.yaml`](../../attempts/yang-2019-01.yaml).
 
-- `reproduce_yang_2019.ipynb`: the analysis. It takes about nine minutes, most of it streaming
-  about 1.7 GB of analysis files from the EBRAINS data proxy.
-- `l6ach.py`: listing and streaming the dataset's files, reading Igor packed experiments, the
+- `reproduce_yang_2019.ipynb`: the analysis. It takes about twelve minutes, most of it streaming
+  about 2 GB of analysis files from the EBRAINS data proxy.
+- `l6ach.py`: listing and streaming the dataset's files, reading Igor packed experiments and Apple Numbers files, the
   membrane-potential, Hill-fit and uEPSP measures, and the map from the paired-recording workbook to
   the analysis files. Other notebooks on this dataset can import it.
