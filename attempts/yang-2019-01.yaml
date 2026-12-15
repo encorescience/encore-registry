@@ -97,22 +97,16 @@ outcomes:
     an L4 cell and L6B cells. Nothing ties any cell to the 11 CC and 9 CT cells of Supplementary Figure 2.
 - claim: supp3-foxp2
   outcome: blocked
-  blocked_by: data_missing
+  blocked_by: metadata_insufficient
   notes: 'Not tested. The dataset holds no image identified as FoxP2 or M4 immunostaining. The 68 images of the
     FoxP2 folder are named by cell and kind (small 29, large 20, 4X 6, 10X 6, middle 3, in between 2, two with no
-    kind), one of them cannot be fetched, and no file in the dataset has a name that refers to FoxP2, M4, Alexa,
-    fluorescence or staining. Seen while preparing (not run in the notebook, and not the basis of the block): the
-    images opened were rig infrared views and bright-field biocytin views. The notebook shows only that no file
-    name refers to a stain; the content of the images could not be checked in it, as the registry''s checks do not
-    let an entry decode image files. On what the outputs show, the reason is metadata_insufficient, and a change
-    of reason is proposed (verifier, round 2).'
-  proposed:
-    outcome: blocked
-    blocked_by: metadata_insufficient
-    reason: The notebook shows only that no file name in the dataset refers to FoxP2, M4, a fluorescent dye or staining
-      (the image inventory of the FoxP2 folder and the search of all file names). It does not show that no image
-      holds the staining, as the image contents are not examined in the notebook. So what the outputs show is that
-      no file is identified as the immunostaining, which is metadata_insufficient, as the round-2 verifier said.
+    kind), one of them cannot be fetched, and no file in the dataset has a name of its own that refers to FoxP2,
+    M4, Alexa, fluorescence or staining (the folder holding them is named for FoxP2). Seen while preparing (not
+    run in the notebook, and not the basis of the block): the images opened were rig infrared views and bright-field
+    biocytin views. The notebook shows only that no file name refers to a stain; the content of the images could
+    not be checked in it, as the registry''s checks do not let an entry decode image files. So the images may hold
+    the staining, but none is identified as it, and the reason is metadata_insufficient (verifiers, rounds 2 and
+    3).'
 - claim: fig2c-cc-hyperpolarized-30um
   outcome: blocked
   blocked_by: metadata_insufficient
@@ -405,7 +399,7 @@ outcomes:
   - The CC-CT and CT-presynaptic groups have only 2 to 4 connections with values (the paper's table has 5 and 7),
     so these comparisons have little power.
 - claim: fig6-ct-uepsp-enhanced
-  outcome: partially_reproduced
+  outcome: reproduced
   notebook: reproduce_yang_2019.ipynb
   output: claim:fig6-ct-uepsp-enhanced
   measured:
@@ -418,21 +412,13 @@ outcomes:
     4, and PPR 3.35 +- 1.97 to 0.58 +- 0.64, lower in 4 of 4; all four means within tolerance; exact one-sided Wilcoxon
     p = 0.0625 for each, the smallest possible with n = 4, and normal approximation one-sided 0.034. Reading R,
     PPR 2.57 to 0.68, lower in 4 of 4, but amplitude 0.133 to 0.165 mV, higher in 3 of 4 (0.190 to 0.188 mV in 03082016
-    AB, whose second response in ACh is below baseline). The effect holds in the 4 connections the dataset has.
-    The rating of partially reproduced is a judgment of this attempt, not the criterion's. Under the criterion's
-    reading (b), every connection changing in the stated direction, with the four means within tolerance, reading
-    W meets its condition for reproduced (all four checks print True); reading R does not (amplitude up in 3 of
-    4). The outcome was rated partial only because the dataset holds 4 of the paper's 7 connections. A change to
-    reproduced is proposed for the next round, as the verified outcome cannot change in round 2.
-  proposed:
-    outcome: reproduced
-    reason: The criterion decides the outcome, and under its reading (b) (every connection changes in the stated
-      direction) with the four means within tolerance, the workbook's values (reading W) meet its condition for reproduced
-      on the 4 connections in the dataset (cell claim:fig6-ct-uepsp-enhanced prints True for all four checks). The
-      partial rating rested only on the dataset holding 4 of the paper's 7 connections, which the criterion does not
-      make a condition. The proposed outcome rests on reading W, as fig5-cc-ppr-up and fig7ab-tropicamide-blocks-cc
-      do, and would carry assumed true; on the recomputed values (reading R) the amplitude rises in 3 of 4 connections
-      only. The missing connections stay recorded as a deviation and in finding-missing-cells.
+    AB, whose second response in ACh is below baseline; pooled, exact one-sided p = 0.125 and normal approximation
+    one-sided 0.072). Under the criterion's reading (b), every connection changing in the stated direction, with
+    the four means within tolerance, reading W meets its condition for reproduced (all four checks print True);
+    reading R does not (amplitude up in 3 of 4). The outcome rests on reading W, as for fig5-cc-ppr-up and fig7ab-tropicamide-blocks-cc.
+    It was rated partially reproduced until round 3, only because the dataset holds 4 of the paper's 7 connections,
+    which the criterion does not make a condition; the round-3 verifier agreed with the change to reproduced. The
+    paper's statement covers 7 connections, and the 3 missing ones cannot be checked.
   deviations:
   - The uEPSP measures are tested two ways. Reading R recomputes them from the aligned sweeps in the authors' Igor
     analysis files, with the Methods' definitions (amplitude as the peak of the mean uEPSP minus the baseline mean;
@@ -443,7 +429,11 @@ outcomes:
     are matched to the workbook's connections in l6ach.PAIRS by folder and file name; for the four connections that
     share a folder with another (names ending in 2 and their partners), the files named 'rec' and 'pre' are assigned
     by name, an assumption.
+  - Where readings R and W give different outcomes, the outcome is taken on W, as an assumption, as for fig7ab-tropicamide-blocks-cc;
+    W holds the authors' own measurements of these sweeps with their Igor macro, and the workbook's 38 connections
+    match the analysis files one to one. Here the amplitude rises in 4 of 4 connections on W and in 3 of 4 on R.
   - The dataset holds 4 of the paper's 7 connections (finding-missing-cells).
+  assumed: true
 - claim: fig7ab-tropicamide-blocks-cc
   outcome: reproduced
   notebook: reproduce_yang_2019.ipynb
@@ -1116,3 +1106,40 @@ verifications:
       B and 09012019 A are not accounted for.
     response: The cell now classes each of the 18 (15 mEPSC recordings naming TTX, among them 22022019 B, 28022019
       D and 13032019 B, and 3 applications of 1 mM ACh in atropine, 09012019 A, C and D); the notes give this.
+- date: '2026-12-15'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: 'Round 3. Only the two changes of outcome proposed after round 2 (supp3-foxp2 and fig6-ct-uepsp-enhanced),
+    in the re-executed notebook, with the helper module l6ach.py, the claims file and the attempt record. Its report
+    is transcripts/yang-2019/verifier-3-report.md. It agreed with both. It found no place where the claims file misreads
+    the paper for these two claims. Its small points, and the replies: the comment of the FoxP2 image cell said
+    no name refers to "green" or "red", which the search does not test; the comment now lists only the words searched.
+    The proposed reason for supp3-foxp2 said no file name refers to FoxP2, which holds for file names but not for
+    the top folder''s path; the notes now say so. The conclusion of fig6 and the summary table said partially reproduced
+    with a change proposed; both now say reproduced.'
+  results:
+  - claim: supp3-foxp2
+    agrees: true
+    outcome: blocked
+    reason: The images exist, and the top folder is named for FoxP2, so the staining could be among them. What the
+      outputs establish is that no file is identified as the FoxP2 or M4 immunostaining. That is metadata_insufficient.
+      data_missing would need the image contents to be checked in the notebook, and they are not. Nothing in this
+      choice was made to reach the result, and the criterion (positivity judged by eye from images of recorded, classed
+      cells) cannot be applied either way.
+    response: Reason changed from data_missing to metadata_insufficient, as proposed. The notes now say that the
+      folder holding the images is named for FoxP2, and the cell's comment lists only the words searched.
+  - claim: fig6-ct-uepsp-enhanced
+    agrees: true
+    outcome: reproduced
+    reason: 'All four "within tolerance" and "every connection" checks print True for reading W. That meets the criterion
+      as written (reading (b)). The criterion has no rule for a partial outcome, and it does not make the number of
+      connections a condition, so the downgrade to partially reproduced was outside the criterion. Other claims with
+      fewer cells than the paper were rated reproduced (fig3a, fig7ab, supp4). Reading W is the same choice accepted
+      in round 2 for fig5-cc-ppr-up and fig7ab; it was not chosen for this claim to reach the result, the dependence
+      on it is stated, and the proposal marks it as assumed. The record should keep that on reading R the amplitude
+      rises in only 3 of 4 connections (03082016 AB, 0.190 to 0.188 mV) and the pooled test fails (exact one-sided
+      p = 0.125, normal approximation one-sided p = 0.072), and that the 3 missing connections of the paper''s 7 cannot
+      be checked.'
+    response: Outcome changed from partially_reproduced to reproduced, with assumed true and a deviation saying the
+      outcome is taken on reading W. The notes keep the reading-R result with its p values and the 3 connections
+      that cannot be checked, and the deviation on the 4 of 7 connections stays.

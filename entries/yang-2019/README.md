@@ -26,12 +26,12 @@ Table 1).
 | ACh raises PPR at CC-presynaptic connections (Fig 5) | Reproduced, on an assumption |
 | ACh raises CV and failure rate (Fig 5E) | Reproduced, on an assumption |
 | Rise time, latency and decay time unchanged (Supp Table 1) | Reproduced |
-| ACh enhances CT-presynaptic connections (Fig 6) | Partially reproduced (a change to reproduced is proposed) |
+| ACh enhances CT-presynaptic connections (Fig 6) | Reproduced, on an assumption |
 | TRO reverses the ACh effect at CC-presynaptic connections (Fig 7A,B) | Reproduced, on an assumption |
 | PPR with ACh and TRO below control (Fig 7B) | Reproduced, on an assumption |
 | One CC-CT pair recovers with PIR and TRO, not PIR alone (Supp Fig 5) | Reproduced |
-| Morphology, class counts and the response-span correlation (Fig 2A,B,D); FoxP2 staining (Supp Fig 3) | Blocked: data missing |
-| Responses of CC and CT PCs to 30 uM ACh (Fig 2C) | Blocked: metadata insufficient |
+| Morphology, class counts and the response-span correlation (Fig 2A,B,D) | Blocked: data missing |
+| FoxP2 staining (Supp Fig 3); responses of CC and CT PCs to 30 uM ACh (Fig 2C) | Blocked: metadata insufficient |
 | Figure 1 single-cell experiments, intrinsic properties (Supp Fig 2) | Blocked: metadata insufficient |
 | Atropine on mEPSCs, DHbE at CT-presynaptic pairs (Fig 7C) | Blocked: data missing |
 
