@@ -1,0 +1,473 @@
+# Claims for Hjorth, Kozlov, Carannante, Frost Nylen, Lindroos, Johansson, Tokarska, Dorst,
+# Suryanarayana, Silberberg, Hellgren Kotaleski & Grillner (2020), "The microcircuits of striatum
+# in silico", PNAS 117(17):9554-9565, doi:10.1073/pnas.2000671117, tested on EBRAINS:3NTS-Q0B,
+# EBRAINS:487V-4AQ, EBRAINS:5GE0-6MF and EBRAINS:MZE0-BH5.
+# Written by an agent (model "claude-opus-5-5", Claude Code, runner "GitHub Actions"), 2026-12-15,
+# protocol as stated in docs/protocol.md (version pilot-20, Reader).
+#
+# Text read. The version of record as served by Europe PMC (PMC7197017, open access JATS),
+# paper/10.1073-pnas.2000671117.txt: Significance, introduction, Results, figure legends,
+# Discussion and the short Materials and Methods of the main text, and the SI Appendix
+# (pnas.2000671117.sapp.pdf, 39 pages, extracted into the same text file): the full Materials and
+# Methods, Figs. S1 to S9 legends, Tables S1 to S11 and the SI references. The main-text reference
+# list is not in the extracted text; references are named here by the paper's numbers. No PDF page
+# was opened; the figures themselves were not read. This is a modelling paper: it reports no
+# statistical tests, and most of its findings are properties of its model.
+#
+# Code read. github.com/Hjorthmedh/Snudda at commit ff6e2bad22af4122c1190b450a0ba4104f439c3a
+# (30 April 2020, the last commit before publication). It holds the network builder (init.py,
+# place.py, detect.py, prune.py), input generation (input.py), the simulator (simulate.py,
+# NrnSimulatorParallel.py), the virtual slice experiments (model_current_injections.py: Chuhma
+# 2011 and Straub 2016 replications), analysis of connectivity (analyse.py, analyse_striatum.py),
+# the synapse fitting (SynapticFitting/: OptimiseSynapses.py and OptimiseSynapsesFull.py for the
+# cortical and thalamic data, Planert2010.py and Planert2010part2.py for the intrastriatal
+# surrogate data) and the fitted results (data/synapses/v2), and the optimized single-cell models
+# (data/cellspecs-var: parameters.json, mechanisms.json, modulation.json per model). It does not
+# hold the BluePyOpt and eFEL single-cell optimization setup (feature list, protocols, feature
+# extraction), so the definitions of the single-cell features are not fixed by any code the paper
+# links.
+#
+# Data the paper used, as it reports them (SI Appendix, Materials and Methods). Mice P30 to P60,
+# D1-Cre, D2-Cre, SOM-Cre, PV-Cre, ChAT-Cre or DAT-Cre crossed with the Ai9 tdTomato reporter, on
+# C57BL/6J. Parasagittal slices 250 um thick; whole-cell current clamp at 35 C, filtered at 5 kHz
+# and digitized at 10 to 20 kHz (Igor Pro); the liquid junction potential (estimated 9.5 mV) was
+# not corrected in the recordings and is subtracted during feature extraction and model fitting;
+# recordings with access resistance above 30 MOhm were discarded. Intrinsic properties came from
+# hyperpolarizing and depolarizing current steps and ramps.
+# - EBRAINS:MZE0-BH5 (folder ebrains-mze0-bh5), "Electrophysiological recordings of striatal
+#   projection neurons": the somatic voltage responses to square current steps of the SPNs to
+#   which the four dSPN and four iSPN models were fitted (SI, Optimization, SPN). The model names
+#   in Snudda give the recorded cells: dSPN e150602_c1, e150917_c6, e150917_c9, e150917_c10; iSPN
+#   e150908_c4, e150917_c11, e151123_c1, e160118_c10.
+# - EBRAINS:5GE0-6MF (ebrains-5ge0-6mf), "Electrophysiological recordings of striatal low
+#   threshold-spiking interneuron": the LTS recordings; one cell (Snudda model LTS_Experiment-9862)
+#   was used for the model, and Fig. 4C shows nine experiments on that cell.
+# - EBRAINS:3NTS-Q0B (ebrains-3nts-q0b), "Electrophysiological recordings of striatal cholinergic
+#   interneuron": the ChIN recordings; the model cell is e170614_cell6 (Snudda model name).
+# - EBRAINS:487V-4AQ (ebrains-487v-4aq), "Recordings of excitatory postsynaptic potentials from
+#   striatal neurons": optogenetic (AAV2-CamKIIa-ChR2-YFP) activation of ipsilateral M1,
+#   contralateral M1, S1 and thalamic (parafascicular) inputs, recorded in SPN, FS, LTS and ChIN in
+#   10 uM gabazine; 2 ms light pulses, eight pulses at 20 Hz and a recovery pulse, at least eight
+#   sweeps at 0.1 Hz; cells held at -75 +/- 2 mV; a 2 ms hyperpolarizing pulse gives the membrane
+#   time constant and input resistance. The code reads four files (M1LH_Analysis_191001.h5,
+#   M1RH_Analysis_190925.h5, S1_Analysis_191001.h5, TH_Analysis_191001.h5), data type
+#   "GBZ_CC_H20", cell type labels from the "w_cell" field. Which of M1LH and M1RH is ipsilateral
+#   is not stated in the paper or the code read.
+# Other deposits the paper names, not among this paper's listed datasets: FS recordings and models
+# (doi:10.25493/E883-NFA), SPN morphologies (10.25493/YP8N-HD2), FS morphologies
+# (10.25493/3FNQ-5KG), LTS morphology (10.25493/DVPH-RDE), ChIN morphologies (10.25493/3EV4-TDG,
+# 10.25493/ADRK-VJP). The model itself is in Snudda and on EBRAINS (Model a6458de3).
+#
+# Method fixed by the code where the Methods are silent (cited as "code"). PSP amplitudes of the
+# cortical and thalamic trains (OptimiseSynapses.py, the script optimiseAll.sh runs): pulses at
+# 0.1 s + k/20 s (k = 0 to 7) and a recovery pulse 0.55 s after the eighth; each peak is the
+# maximum voltage within half an inter-pulse interval (25 ms; 125 ms for the recovery pulse) after
+# the pulse; the first amplitude is the peak minus the mean voltage between 30% and 80% of the time
+# to the first peak; each later amplitude is the peak minus the single-exponential decay of the
+# previous PSP extrapolated to the time of the peak (fitted from 10% to 90% of the interval, and
+# over the last half of the interval for the recovery pulse). OptimiseSynapsesFull.py places the
+# first pulse at 0.4 s; which timing the deposited traces need is for the author to see.
+#
+# Details the paper leaves open, and the readings named (in the criteria): the measure of
+# facilitation and depression (second to first PSP, or eighth to first); the cells counted as
+# dSPN in the input data (D1-labelled only, or all SPNs as the fitted files "-MS" pool them); the
+# reference population of the optimizer's 2 SD acceptance rule (sweeps of the same cell, or the
+# recorded cells of the type); the full single-cell feature list; the definition of rheobase
+# (step amplitude alone, or with the holding current) and which SPNs enter it; what "high" input
+# resistance, membrane time constant and variability are compared with; the sag measure and its
+# threshold; the windows that define activity before, during and after the dopamine signal in
+# Fig. 10; and what "similar" to in vivo rates means.
+schema_version: 2
+paper: doi:10.1073/pnas.2000671117
+claims:
+- id: fig2bc-dspn-model-fit
+  statement: The four dSPN models, each optimized to one recorded dSPN, reproduce the sub- and
+    suprathreshold responses of their recorded cells to somatic current steps, in their
+    voltage-current and frequency-current relations.
+  source: Results, Simulations of Striatal Projection Neurons, paragraph 2; Figure 2B and C
+  quote: In Fig. 2 C , the response to current steps is shown for several pairs of experimental and
+    simulated cells. The control and the simulated traces establish, in each case, the close
+    similarity in the membrane responses over the physiological range.
+  data: with_inputs
+  datasets:
+  - ebrains-mze0-bh5
+  criterion: The recorded cells are the four dSPNs whose identifiers the Snudda model names give
+    (e150602_c1, e150917_c6, e150917_c9, e150917_c10; code, data/cellspecs-var/dspn); the models
+    are the parameter sets in those folders at the Snudda commit read. Voltages are corrected by
+    the 9.5 mV liquid junction potential (SI, Ex vivo experiments). For each cell and each current
+    step of the recorded protocol, the steady-state subthreshold voltage and the firing frequency
+    over the step are measured in the recording and in the model given the same step and holding
+    current. The paper's acceptance rule (SI, Optimization of multi-compartmental neurons) is that
+    the model features lie less than 2 standard deviations from the population average. Open,
+    with two readings of the population, both run, the population is (a) the repeated sweeps of
+    the same cell at that step, or (b) the four recorded dSPNs. The full feature list is not
+    given (the paper names baseline voltage, action potential width and height and mean firing
+    rate); these four plus the steady-state voltage and firing frequency per step are used.
+    Reproduced when, for each of the four cells, at least one of the model's parameter sets has
+    every feature within 2 SD under a reading; partly reproduced when this holds for some cells.
+- id: figs3c-ispn-model-fit
+  statement: The four iSPN models, each optimized to one recorded iSPN, reproduce the sub- and
+    suprathreshold responses of their recorded cells to somatic current steps.
+  source: Results, Simulations of Striatal Projection Neurons, paragraph 3; SI Appendix, Fig. S3B
+    and C
+  quote: Population behavior for models and experiment ... shown for 4 iSPN models optimized to
+    corresponding data
+  data: with_inputs
+  datasets:
+  - ebrains-mze0-bh5
+  criterion: As fig2bc-dspn-model-fit, for the iSPNs e150908_c4, e150917_c11, e151123_c1 and
+    e160118_c10 (code, data/cellspecs-var/ispn), with the population of reading (b) the four
+    recorded iSPNs.
+- id: figs3c-ispn-lower-rheobase
+  statement: iSPNs are on average more excitable than dSPNs, with a lower rheobase.
+  source: Results, Simulations of Striatal Projection Neurons, paragraph 3; SI Appendix, Fig. S3C
+    compared with Figure 2C
+  quote: They show on average higher excitability ( 42 ), as is evident from the lower rheobase in
+    SI Appendix , Fig. S3 C (compare with Fig. 2 C )
+  datasets:
+  - ebrains-mze0-bh5
+  criterion: Tested on the recordings. Rheobase of a cell is the smallest depolarizing step of its
+    current-step protocol that evokes at least one action potential (the standard definition; the
+    paper gives none). Open, with two readings of the current, both run, (a) the step amplitude
+    alone, or (b) the step plus the holding current. Open, with two readings of the cells, both
+    run, (i) the four dSPNs and four iSPNs the models were fitted to (as fig2bc-dspn-model-fit and
+    figs3c-ispn-model-fit), or (ii) every dSPN and iSPN recording in the dataset with a
+    suprathreshold step. The paper reports no test. Reproduced when the mean iSPN rheobase is
+    lower than the mean dSPN rheobase; the medians and a Mann-Whitney U test are shown as a
+    variant.
+- id: fig4bc-lts-high-input-resistance
+  statement: The recorded LTS interneuron has a high input resistance and a large membrane time
+    constant.
+  source: Results, Simulations of LTS Interneurons, paragraph 3; Figure 4B
+  quote: A characteristic electrophysiological feature of the LTS cells is their high input
+    resistance and large membrane time constant ( Fig. 4 B )
+  datasets:
+  - ebrains-5ge0-6mf
+  - ebrains-mze0-bh5
+  - ebrains-3nts-q0b
+  criterion: The paper gives no value and no comparison group. Input resistance is the steady-state
+    voltage deflection over the injected current for hyperpolarizing steps (the slope of the
+    subthreshold voltage-current relation as a variant); the membrane time constant is a single
+    exponential fitted to the onset of the response to the smallest hyperpolarizing step (standard
+    choices, named as such). Open, with two readings of "high" and "large", both run, the LTS
+    values are larger than (a) those of the SPNs recorded in the same study (ebrains-mze0-bh5),
+    or (b) those of both the SPNs and the ChIN (ebrains-3nts-q0b). Reproduced when the LTS input
+    resistance and time constant both exceed the mean of the comparison cells under a reading.
+    The values are reported in MOhm and ms.
+- id: fig4c-lts-subthreshold-variability
+  statement: Nine experiments on the same LTS cell show high variability of the subthreshold
+    membrane potential in response to nearly the same injected current.
+  source: Results, Simulations of LTS Interneurons, paragraph 3; Figure 4C
+  quote: Set of nine experiments performed on the same cell (red dots) emphasize the high membrane
+    potential variability in response to similar current amplitude (the difference in the current
+    injection is in the order of a few hundredths of picoampères)
+  expected:
+  - quantity: experiments on the same LTS cell
+    value: 9
+    tolerance: 0
+  datasets:
+  - ebrains-5ge0-6mf
+  criterion: The nine experiments are the repeated subthreshold step series of the LTS cell the
+    model was fitted to (Snudda model LTS_Experiment-9862; code). The measure is the steady-state
+    voltage over the last 100 ms of each step (a standard choice). The paper does not quantify
+    "high". Reproduced when the dataset holds nine such series and, at currents that differ by
+    less than 1 pA across series, the range of steady-state voltage across the series is larger
+    than the voltage change between neighbouring current steps of one series, so that the
+    voltage-current relations of different experiments overlap, as Fig. 4C shows. The range and
+    standard deviation at each current are reported.
+- id: fig4bd-lts-model-fit
+  statement: The LTS model reproduces the sub- and suprathreshold responses of the recorded LTS
+    cell to somatic current injection.
+  source: Results, Simulations of LTS Interneurons, paragraph 3; Figure 4B and D
+  quote: The model and the data show similar membrane responses during both subthreshold ( Fig. 4 B
+    ) and suprathreshold ( Fig. 4 D ) activation.
+  data: with_inputs
+  datasets:
+  - ebrains-5ge0-6mf
+  depends_on:
+  - fig4c-lts-subthreshold-variability
+  criterion: As fig2bc-dspn-model-fit, for the LTS model in data/cellspecs-var/lts at the Snudda
+    commit read and its recorded cell. Only one cell was modelled, so the population of the 2 SD
+    rule is (a) the repeated sweeps of that cell (the nine experiments of
+    fig4c-lts-subthreshold-variability for subthreshold steps), or (b) every LTS recording in the
+    dataset.
+- id: fig5b-chin-ih-sag
+  statement: The recorded ChIN shows a prominent Ih-mediated sag in its responses to
+    hyperpolarizing current steps.
+  source: Results, Simulation of ChINs, paragraph 2; Figure 5B
+  quote: which largely reproduces the biological counterpart (red trace) with a prominent I h
+    current characteristic of ChINs
+  datasets:
+  - ebrains-3nts-q0b
+  criterion: The cell is the ChIN the model was fitted to (e170614_cell6; code). Sag ratio is the
+    peak hyperpolarization minus the steady state (last 100 ms of the step), over the peak minus
+    the baseline, at the largest hyperpolarizing step (a standard measure; the paper gives none).
+    The paper does not quantify "prominent". Open, with two readings, both run, reproduced when
+    (a) the sag ratio exceeds 0.1, or (b) the peak lies below the steady state by more than two
+    standard deviations of the steady-state voltage. The sag ratio at each hyperpolarizing step is
+    reported.
+- id: fig5bd-chin-model-fit
+  statement: The ChIN model reproduces the subthreshold responses (with Ih) and the spiking
+    responses to suprathreshold current steps of the recorded ChIN.
+  source: Results, Simulation of ChINs, paragraph 2; Figure 5B and D
+  quote: The spiking responses produced by suprathreshold current steps in both the experimental
+    and the simulated cells are similar ( Fig. 5 D ).
+  data: with_inputs
+  datasets:
+  - ebrains-3nts-q0b
+  criterion: As fig2bc-dspn-model-fit, for the ChIN model in data/cellspecs-var/chin at the Snudda
+    commit read and its recorded cell e170614_cell6, with the population of the 2 SD rule (a) the
+    repeated sweeps of that cell or (b) every ChIN recording in the dataset. The sag ratio of
+    fig5b-chin-ih-sag is added to the features.
+- id: fig9a-cortical-depressing-thalamic-facilitating
+  statement: Cortical inputs to dSPNs (ipsilateral and contralateral M1, S1) are depressing during
+    20 Hz trains, while thalamic input to dSPNs is facilitating.
+  source: Results, Properties of the Dynamic Models of Intra- and Extrastriatal Synapses,
+    paragraph 2; Figure 9A
+  quote: Whereas the afferent input to dSPNs from several sources are depressing, including the
+    contralateral M1, they are facilitating from thalamus and other dSPNs.
+  datasets:
+  - ebrains-487v-4aq
+  criterion: Tested on the recordings, data type GBZ_CC_H20 (gabazine, current clamp, 20 Hz; code)
+    of the four input files. PSP amplitudes as the code computes them (opening comment). Fig. 9A
+    shows example traces, and the paper defines no index. Open, with two readings of the measure,
+    both run, (a) the second over the first PSP amplitude, or (b) the eighth over the first.
+    Open, with two readings of the cells, both run, (i) cells labelled as D1 or dSPN, or (ii) all
+    SPNs (the fitted parameter files pool them as "MS"). Per input source the median over cells of
+    the per-cell ratio is taken (the ratio of mean amplitudes as a variant). Reproduced when, under
+    a reading, the median ratio is below 1 for contralateral M1 and for at least one other cortical
+    source, and above 1 for thalamus; the paper's "several sources" allows either two or all three
+    cortical sources, and both are reported. The ratio for each source and cell type is reported.
+- id: fig9b-dspn-dspn-facilitating
+  statement: Synaptic input from other dSPNs to dSPNs is facilitating, in the surrogate data drawn
+    from Planert et al. and in the fitted model.
+  source: Results, Properties of the Dynamic Models of Intra- and Extrastriatal Synapses,
+    paragraph 2; Figure 9B
+  quote: Whereas the afferent input to dSPNs from several sources are depressing, including the
+    contralateral M1, they are facilitating from thalamus and other dSPNs.
+  data: elsewhere
+  where: Planert et al. 2010 (paper ref. 43, SI ref. 20), Table 1, as used in GitHub
+    Hjorthmedh/Snudda at commit ff6e2bad22af4122c1190b450a0ba4104f439c3a
+    (snudda/SynapticFitting/Planert2010.py, data/synapses/v2/PlanertFitting-DD-tmgaba-fit.json)
+  criterion: Surrogate peak sequences are generated as the SI describes (Synaptic dynamics) and the
+    code implements (Planert2010.py, Planert2010part2.py), and the fitted Tsodyks-Markram model in
+    PlanertFitting-DD-tmgaba-fit.json is run on the eight-pulse 20 Hz protocol. Reproduced when
+    the second over first peak (reading a) or the eighth over first peak (reading b) exceeds 1 in
+    both the surrogate data and the model.
+- id: figs8-input-models-match-data
+  statement: The fitted Tsodyks-Markram models of cortical and thalamic synapses match the
+    short-term dynamics recorded in each striatal cell type (SPN, FS, LTS, ChIN).
+  source: Results, Properties of the Dynamic Models of Intra- and Extrastriatal Synapses,
+    paragraph 2; SI Appendix, Fig. S8
+  quote: In conclusion, we have for each of the many types of synapses adapted the dynamic
+    properties to make the model synapse match its biological counterpart for each of the many
+    input synapses.
+  data: with_inputs
+  datasets:
+  - ebrains-487v-4aq
+  depends_on:
+  - fig9a-cortical-depressing-thalamic-facilitating
+  criterion: The fitted parameters are those in data/synapses/v2 (*-parameters-MS, -FS, -LTS,
+    -CHAT.json) at the Snudda commit read, run with the code's single-compartment model
+    (RunLittleSynapseRun.py) for each recorded cell, with the cell's membrane time constant and
+    input resistance from the 2 ms hyperpolarizing pulse (SI, Synaptic dynamics). PSP amplitudes as
+    the code computes them, on the recording and on the model trace. The paper gives no tolerance
+    for "match". Reproduced when, for every source and target cell type in Fig. S8, the median over
+    cells of the model's second over first and eighth over first amplitude ratios falls on the same
+    side of 1 as the recordings'; the code's error (absolute amplitude differences, first and last
+    weighted three times) and the median relative amplitude error are reported.
+- id: fig3c-fs-model-fit
+  statement: The four FS models reproduce the subthreshold voltage-current and suprathreshold
+    frequency-current responses of the four recorded parvalbumin-positive cells.
+  source: Results, Simulation of FS Interneurons, paragraph 2; Figure 3B and C
+  quote: Fig. 3 C , Left shows the subthreshold current–voltage response for four experimental
+    neurons (red traces) and the corresponding data for the model neurons, which are very close to
+    each other.
+  data: elsewhere
+  where: EBRAINS doi:10.25493/E883-NFA (FS recordings and models), with the FS models in GitHub
+    Hjorthmedh/Snudda at commit ff6e2bad22af4122c1190b450a0ba4104f439c3a (data/cellspecs-var/fs)
+  expected:
+  - quantity: recorded and modelled FS cells
+    value: 4
+    tolerance: 0
+  criterion: As fig2bc-dspn-model-fit, for the four FS models (e160628_FS2, e161024_FS16,
+    e161205_FS1, e180418_FS5; code) and their recordings, with 1 s steps in 40 pA increments
+    (Figure 3B legend).
+- id: figs2-terminal-branches-80-percent
+  statement: Terminal dendritic branches make up about 80% of the total dendritic length of SPNs.
+  source: Results, Simulations of Striatal Projection Neurons, paragraph 2; SI Appendix, Fig. S2D
+  quote: The terminal branches of the dendrites represent 80% of the dendritic length
+  data: elsewhere
+  where: NeuroMorpho.Org SPN reconstructions (n = 499, SI Appendix Fig. S2C); the paper gives no
+    list of the reconstructions
+  expected:
+  - quantity: terminal branches, percent of total dendritic length
+    value: 80
+    tolerance: 8
+    unit: percent
+  criterion: Per reconstruction, the length of sections of topological degree 1 (Strahler order as
+    defined in the Fig. S2 legend) over total dendritic length, averaged over the 499 SPN
+    reconstructions.
+- id: fig2d-spn-plateau-potentials
+  statement: Clustered sequential synaptic input to distal dendrites (90 to 120 um from the soma)
+    triggers NMDA-dependent plateau potentials at the soma in the dSPN models as in experiments,
+    and iSPN models share this ability.
+  source: Results, Simulations of Striatal Projection Neurons, paragraphs 2 and 3; Figure 2D; SI
+    Appendix, Fig. S3D
+  quote: In Fig. 2 D , a dendritic plateau potential is produced by clustered synaptic inputs to the
+    distal dendrites (90- to 120-μm somatic distance) leading to an activation of the
+    voltage-dependent NMDA receptors that provide the long-lasting response in model neurons as in
+    experiments ( 18 ).
+  data: elsewhere
+  where: GitHub Hjorthmedh/Snudda at commit ff6e2bad22af4122c1190b450a0ba4104f439c3a (SPN models);
+    experimental plateaus digitized from Du et al. 2017 (paper ref. 18)
+  criterion: Protocol from the SI (Optimization, SPN), 16 glutamatergic synapses at 90 to 120 um
+    activated sequentially 1 ms apart, NMDA maximal conductance 1880 pS (dSPN) or 1400 pS (iSPN),
+    AMPA to NMDA ratio 1 to 5, a constant somatic current holding about -75 mV. Open, with two
+    readings, both run, reproduced when (a) the models' mean plateau midpoint (half duration, half
+    amplitude; Figure 2D legend) lies within the spread of the experimental midpoints of Du et al.,
+    or (b) the somatic depolarization is long-lasting and is abolished when the NMDA conductance is
+    set to zero, in every dSPN and iSPN model.
+- id: fig2e-bap-calcium-falloff
+  statement: Calcium entry from a backpropagating action potential falls off within about 100 um of
+    the soma in dSPN models as in experiments, and decays more slowly with distance in iSPNs than in
+    dSPNs.
+  source: Results, Simulations of Striatal Projection Neurons, paragraphs 2 and 3; Figure 2E; SI
+    Appendix, Fig. S3E
+  quote: it falls off within ∼100 μm from the soma in both the experimental and the simulated cell
+    ... Backpropagating action potentials elicit a transient influx of calcium which decays
+    noticeably more slowly with distance from the soma in the dendrites of the iSPNs than in dSPNs
+  data: elsewhere
+  where: GitHub Hjorthmedh/Snudda at commit ff6e2bad22af4122c1190b450a0ba4104f439c3a (SPN models);
+    experimental data from Day et al. 2008 (paper ref. 41)
+  criterion: Protocol from the SI (Optimization, SPN), one action potential triggered by a 2 ms
+    somatic current (2.5 nA for dSPN, 2.0 nA for iSPN per the Fig. S3 legend), dendritic calcium
+    normalized to the response at 30 to 40 um (dSPN) or 40 to 50 um (iSPN), more proximal points
+    discarded, and an exponential fitted against somatic distance. Open, with two readings of
+    "falls off within 100 um", both run, (a) the fitted normalized response at 100 um is below
+    0.5, or (b) the fitted length constant is below 100 um. Reproduced when this holds for the dSPN
+    models and the mean iSPN length constant exceeds the mean dSPN length constant.
+- id: fig5ce-chin-rebound-pause
+  statement: The ChIN model fires spontaneously, shows postinhibitory rebound spiking after
+    hyperpolarizing current, and pauses after a depolarizing current pulse during activity.
+  source: Results, Simulation of ChINs, paragraph 2; Figure 5C and E; SI Appendix, Optimization,
+    ChIN
+  quote: Additionally, the model also reproduces other behaviors like postinhibitory rebound
+    spiking, illustrated in the simulated cell in Fig. 5 C , as well as the pause response ( Fig. 5
+    E ) reported in several experiments as noted above.
+  data: elsewhere
+  where: GitHub Hjorthmedh/Snudda at commit ff6e2bad22af4122c1190b450a0ba4104f439c3a
+    (data/cellspecs-var/chin)
+  criterion: Pause protocol from the Figure 5E legend, 100 pA for 300 ms during spontaneous
+    activity. The hyperpolarizing amplitude and duration of Fig. 5C are not given; the largest
+    hyperpolarizing step of the recorded protocol is used (open). Reproduced when the model fires
+    with no injected current, fires at a higher rate in the 300 ms after the end of the
+    hyperpolarizing step than before it, and has an interspike interval after the depolarizing
+    pulse longer than its mean spontaneous interval.
+- id: fig6-dopamine-modulation
+  statement: Simulated dopamine increases the excitability of dSPN and FS models, decreases that of
+    iSPN models, increases the time to spike of ChIN models after a burst-pause protocol, and
+    depolarizes LTS models, in line with experiments.
+  source: Results, Dopaminergic Modulation of SPNs, FSs, LTSs, and ChINs; Figure 6A and B; SI
+    Appendix, Dopamine modulation of ion channels and receptors
+  quote: Fig. 6 A shows the increased activity of dSPNs and FSs when dopamine is applied (gray
+    trace) and the opposite effect with decreased activity for iSPNs and ChINs.
+  data: elsewhere
+  where: GitHub Hjorthmedh/Snudda at commit ff6e2bad22af4122c1190b450a0ba4104f439c3a (models and
+    modulation.json files in data/cellspecs-var)
+  criterion: Static modulation with the accepted factor sets in modulation.json (SI). dSPN, iSPN
+    and FS, spike counts for step depolarizing currents, four protocols per model and four models
+    per type (Figure 6 legend). ChIN, time to spike after 800 ms of 50 pA (SI). LTS, membrane
+    potential and spiking under a constant -16.5 pA (about -60 mV) with transient dopamine (SI).
+    Reproduced when the mean spike count rises with dopamine for dSPN and FS and falls for iSPN, the
+    ChIN time to spike increases, and the LTS depolarizes; the relative activity is compared with
+    the experimental values of refs. 42 and 110 as a variant. The step amplitudes are not given
+    (open); the models' optimization step protocols are used.
+- id: fig8a-connection-probabilities-match
+  statement: After pruning, the model's pairwise connection probabilities onto dSPNs, iSPNs, FS,
+    LTS and ChINs as a function of distance match the experimental connection probabilities
+    within their Wilson score intervals.
+  source: Results, Distributing Cells and Predicting Intrastriatal Synapse Statistics, paragraphs 9
+    and 10; Figure 8A; SI Appendix, Figs. S4A to S7A
+  quote: All these steps are probability based, and together they allow the pairwise connection
+    probability as shown in Fig. 8 A
+  data: elsewhere
+  where: GitHub Hjorthmedh/Snudda at commit ff6e2bad22af4122c1190b450a0ba4104f439c3a; experimental
+    probabilities from refs. 43, 81, 112, 80 and SI refs. 32, 45 to 48
+  criterion: Network of a 1 mm3 cube with 80,500 neurons, pruning parameters of Table S11,
+    probabilities computed for about 10 million pairs with the presynaptic neuron in the center
+    and binned by distance (SI, Analyzing the network connectivity). The experimental values the
+    text gives are dSPN-dSPN 26%, dSPN-iSPN 6%, iSPN-dSPN 36%, iSPN-iSPN 28% within 50 um (ref.
+    81); dSPN-dSPN 7%, dSPN-iSPN 4.5%, iSPN-iSPN 23%, iSPN-dSPN 13% within 100 um (ref. 43);
+    FS-dSPN 89%, FS-iSPN 67% within 100 um (ref. 43); FS-LTS 2 of 12 pairs (SI ref. 32); ChIN
+    from SPN about 0.7% (Fig. S7A). Reproduced when the model's probability over each experimental
+    distance range lies within the 95% Wilson score interval of the experimental proportion, with
+    the pair counts taken from the cited papers; partly reproduced when this holds for most pairs.
+    The LTS-dSPN probability was tuned up to match ref. 90 (Results, same section, paragraph 10) and is reported
+    apart.
+- id: figs7-chin-spn-probability-estimate
+  statement: From the finding that 75% of nearby ChINs respond when about 10% of SPNs are
+    activated, with about 2000 SPNs in range of each ChIN, the SPN to ChIN connection probability is
+    estimated at about 0.7%.
+  source: SI Appendix, Fig. S7A legend
+  quote: we have (1-p)200 = 0.25, i.e. an estimated connection probability of around 0.7%
+  data: elsewhere
+  where: Chuhma et al. 2011 (SI ref. 31), as summarized in the Fig. S7 legend
+  expected:
+  - quantity: SPN to ChIN connection probability
+    value: 0.7
+    tolerance: 0.07
+    unit: percent
+  criterion: Solve (1 - p) to the power 200 = 0.25 for p.
+- id: fig10-network-6-46-million-synapses
+  statement: The 10,000-neuron network simulated in Figure 10 holds 6.46 million synapses after
+    pruning.
+  source: Results, Simulation of the Striatal Microcircuit, paragraph 1
+  quote: with altogether 10,000 neurons, representing dSPNs, iSPNs, FSs, LTSs, and ChINs in
+    proportion ... (after pruning 6.46 million synapses)
+  data: elsewhere
+  where: GitHub Hjorthmedh/Snudda at commit ff6e2bad22af4122c1190b450a0ba4104f439c3a
+  expected:
+  - quantity: synapses after pruning
+    value: 6460000
+    tolerance: 646000
+  criterion: A 10,000-neuron striatal network built with snudda init, detect and prune at the commit
+    read, cell proportions 47.5% dSPN, 47.5% iSPN, 1.3% FS, 1.1% ChIN, 0.8% LTS. The random seed is
+    not given (a standard choice is used; it cannot change the count beyond the tolerance).
+- id: fig10-dopamine-network-response
+  statement: In the network simulation, a dopamine signal further activates dSPNs and FS
+    interneurons and inhibits iSPNs, ChINs and LTS interneurons, and ChINs fire more at the end of
+    the dopamine signal (postinhibitory rebound).
+  source: Results, Simulation of the Striatal Microcircuit, paragraph 1; Figure 10A and B
+  quote: During this signal, the dSPN and FS populations expressing D1R were further activated,
+    while iSPNs and ChINs that express D2Rs were inhibited, as were LTSs. ChINs marked the end of
+    the dopaminergic signal with increased activity (postinhibitory rebound).
+  data: elsewhere
+  where: GitHub Hjorthmedh/Snudda at commit ff6e2bad22af4122c1190b450a0ba4104f439c3a
+  depends_on:
+  - fig10-network-6-46-million-synapses
+  criterion: Network of fig10-network-6-46-million-synapses; baseline cortical input 1 to 5 Hz and
+    thalamic 1 to 2 Hz (SI, Simulating the microcircuit), a cortical command to all types except
+    ChINs, and transient dopamine modulation with maximal effects set to 50% (SI). The timing and
+    rates of the command and dopamine signals are not given (open); the input configuration in the
+    repository is used. Population firing rate in the dopamine window is compared with (a) the
+    equal-length window just before dopamine onset, and (b) the same window of a run without
+    dopamine. Reproduced when, under a reading, the rate rises for dSPN and FS and falls for iSPN,
+    ChIN and LTS, and the ChIN rate in the window after dopamine ends exceeds that in the dopamine
+    window.
+- id: si-network-rates-similar-in-vivo
+  statement: With baseline cortical input at 1 to 5 Hz and thalamic input at 1 to 2 Hz, the
+    average firing of SPNs, FS interneurons and ChINs in the simulated microcircuit is similar to
+    rates recorded in vivo.
+  source: SI Appendix, Materials and Methods, Simulating the microcircuit
+  quote: When simulated with these values for the cortical and thalamic inputs, the average activity
+    of SPN, FS and ChIN in our striatal microcircuit simulation was similar to frequencies recorded
+    in vivo (39).
+  data: elsewhere
+  where: GitHub Hjorthmedh/Snudda at commit ff6e2bad22af4122c1190b450a0ba4104f439c3a; in vivo rates
+    from Bakhurin et al. 2016 (SI ref. 39)
+  depends_on:
+  - fig10-network-6-46-million-synapses
+  criterion: The paper gives neither the simulated rates nor a tolerance. Open, with two readings,
+    both run, the mean rate of each type in the baseline period lies (a) within the range of rates
+    reported for that type in SI ref. 39, or (b) within a factor of two of the mean reported there.
