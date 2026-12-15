@@ -12,9 +12,11 @@ written to disk):
   notebook shows that the three blocks have the same sequence of reward probabilities and that
   values in the same row are correlated, which a different order would not give).
 - `motion_discrimination_d_prime.csv`: d-prime per bin of 100 trials, by monkey, visual field,
-  round and pairing phase. The file does not say which coherence it holds; the paper's
-  parathreshold levels are 12% for M1 and 6% for M2 (Methods, "Experiment 2 partitioning of
-  d-prime data").
+  round and pairing phase. Neither the file, the README nor the data descriptor says which
+  coherence it holds; the paper's parathreshold levels are 12% for M1 and 6% for M2 (Methods,
+  "Experiment 2 partitioning of d-prime data"), and `PARATHRESHOLD` takes them from there. The
+  notebook's cross-check against the c-criterion table does not confirm them (the two tables
+  cannot come from the same bins and rates at any coherence), so this is unverified.
 - `motion_discrimination_c_criterion.csv`: c-criterion per bin of 100 trials, by monkey, visual
   field, coherence (0 to 25%), round and pairing phase.
 
@@ -38,6 +40,10 @@ Where the parameters come from:
   2017, J Stat Softw 82(13)): the asymptotic covariance of (theta, sigma) is twice the inverse
   Hessian of the REML deviance, and the gradient of the contrast's variance is taken by
   central differences. Step sizes for the numerical derivatives are a standard choice.
+- `Lmm.fit` minimizes with L-BFGS-B by default. With `optimizer="bobyqa"` it uses BOBYQA
+  (NLopt), the optimizer lme4's `lmer` uses by default (`nloptwrap`); the tolerances (1e-8 on
+  theta and on the deviance) and the initial step (0.2) are standard choices. Every start's
+  deviance is kept in `start_devs`, so that fits from several starts can be compared.
 - AIC is reported both for the REML fit (lme4's `AIC()` of a REML fit) and for the ML refit
   (what lme4's `anova()` uses to compare models); the paper does not say which it printed.
 """
@@ -64,6 +70,18 @@ def read_text(name: str) -> str:
     """One file of the dataset, streamed into memory."""
     with fsspec.open(f"{BASE}/{name}", "rb") as f:
         return f.read().decode("utf-8")
+
+
+def read_bytes(name: str) -> bytes:
+    with fsspec.open(f"{BASE}/{name}", "rb") as f:
+        return f.read()
+
+
+def descriptor_text() -> str:
+    """Text of the dataset's DataDescriptor.pdf."""
+    from pypdf import PdfReader
+    pages = PdfReader(io.BytesIO(read_bytes("DataDescriptor.pdf"))).pages
+    return "\n".join(p.extract_text() for p in pages)
 
 
 def list_files() -> pd.DataFrame:
@@ -222,12 +240,32 @@ class Lmm:
         m = self.n - self.p
         return ldL + ldRX + m * np.log(2 * np.pi * sigma ** 2) + r2 / sigma ** 2
 
-    def fit(self, reml=True, starts=None):
+    def _bobyqa(self, start, reml):
+        import nlopt
+        o = nlopt.opt(nlopt.LN_BOBYQA, self.ntheta)
+        o.set_lower_bounds(np.where(np.isfinite(self.lower), self.lower, -1e6))
+        o.set_upper_bounds(np.full(self.ntheta, 1e6))
+        o.set_min_objective(lambda x, grad: float(self.deviance(np.asarray(x), reml)))
+        o.set_xtol_abs(1e-8)
+        o.set_ftol_abs(1e-8)
+        o.set_maxeval(100000)
+        o.set_initial_step(np.full(self.ntheta, 0.2))
+        x = o.optimize(np.asarray(start, float))
+        return optimize.OptimizeResult(x=x, fun=o.last_optimum_value())
+
+    def fit(self, reml=True, starts=None, optimizer="lbfgsb"):
         best = None
         starts = starts or [np.where(np.isfinite(self.lower), 1.0, 0.0),
                             np.where(np.isfinite(self.lower), 0.1, 0.0)]
         bounds = [(lo if np.isfinite(lo) else None, None) for lo in self.lower]
+        self.start_devs = []
         for s in starts:
+            if optimizer == "bobyqa":
+                r = self._bobyqa(s, reml)
+                self.start_devs.append(r.fun)
+                if best is None or r.fun < best.fun:
+                    best = r
+                continue
             r = optimize.minimize(self.deviance, s, args=(reml,), method="L-BFGS-B", bounds=bounds)
             # Polish with Nelder-Mead (bounded) for small models; with many parameters it is too
             # slow (over 15 min for 30), and a second L-BFGS-B pass is used.
@@ -240,6 +278,7 @@ class Lmm:
                                        bounds=bounds, options={"maxiter": 5000, "ftol": 1e-12})
             if r2.fun < r.fun:
                 r = r2
+            self.start_devs.append(r.fun)
             if best is None or r.fun < best.fun:
                 best = r
         self.reml = reml
