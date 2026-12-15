@@ -44,8 +44,8 @@ outcomes:
     cell's number of events, gives 0.9% (GCaMP6s), 1.9% (GCaMP6f) and 2.5% (GCaMP5K) on average across
     cells, and 12.0% for the GCaMP5K cell with one isolated spike. Less this floor (a variant, not a
     reading of the criterion), isolation (a) gives 26.5, 17.2 and 4.4%, GCaMP6f and GCaMP5K within
-    tolerance and GCaMP6s 0.3 above its upper bound; the floor over-corrects somewhat, as a response fixes
-    where the maximum falls. Isolation reading (b) is asked of a reader as a possible misreading of the
+    tolerance and GCaMP6s 0.3 above its upper bound. The floor may over-correct, as a response fixes
+    where the maximum falls, but no output measures this. Isolation reading (b) is asked of a reader as a possible misreading of the
     Methods (questions/chen-2013.yaml).
   deviations:
   - F0 is the mean of the 10 frames before each spike (reading (a)); reading (b) cannot be computed
@@ -68,7 +68,9 @@ outcomes:
     with isolation (b), below 6 and below 5.4 under every reading. The GCaMP5K amplitude (6.9% against the
     paper's 3.6%) is the main source of the difference. With each cell's noise floor subtracted from peak
     (a) (a variant, not a reading of the criterion) the ratio is 6.02 and 6.10 under isolation (a) and
-    7.94 and 9.08 under isolation (b), so the shortfall rests on the noise in the small GCaMP5K averages.
+    7.94 and 9.08 under isolation (b), so the shortfall may rest on the noise in the small GCaMP5K
+    averages. This is not shown, as the subtracted ratios under isolation (a) are barely above 6 and the
+    subtraction is a variant.
   deviations:
   - F0 reading (a) only, as for fig3-single-ap-amplitude.
 - claim: fig3-detection-6s
@@ -81,7 +83,7 @@ outcomes:
   - 309
   - 9
   notes: With isolation (a), per-cell thresholds and the sensor template the detection efficiency at 1%
-    false positives is 98.44 +/- 0.81% (s.e.m., 9 cells; 6 cells at 100%, the others 94.1 to 96.9%) with
+    false positives is 98.44 +/- 0.8% (s.e.m., 9 cells; 6 cells at 100%, the others 94.1 to 96.9%) with
     noise (a) and 98.66% with noise (b), just outside 99 +/- 0.2%. With each cell's own template (the
     variant used in the first round) it is 99.06%, within, and with isolation (b), noise (b) and the
     sensor template 99.17%, within. The isolated single spikes number 309 (488 under isolation (b)),
@@ -223,7 +225,10 @@ outcomes:
     subtraction in 17 of 20 cells (GCaMP6s 7 of 9, GCaMP6f 10 of 11). Reading (b), the correlation with the
     spike train convolved with the cell's 1 AP response, is higher in 15 of 20 (7 of 9 and 8 of 11). Two
     example recordings, and the first 60 s of every one of the 20 cells, are plotted with raw, neuropil and
-    corrected traces for the reading by eye; the outcome rests on the two numeric measures.
+    corrected traces for the reading by eye. Read by eye, raw-trace transients that follow the neuropil
+    and have no spikes are reduced after subtraction in the GCaMP6s cells where they occur (for example
+    20120416_cell1, 20120417_cell3 and 20120515_cell1); most GCaMP6f cells have little such signal to
+    judge. The outcome rests on the two numeric measures.
   deviations:
   - The claims file reads (a) by eye. Assumed a measure for it so that the outcome rests on printed
     numbers. It is the amplitude of the cell's mean 1 AP response divided by the SD of F in frames with no spike
@@ -370,7 +375,8 @@ verifications:
   reviewed: Round 1. The first executed notebook with the conclusion cells and the summary removed, the helper
     module cai1.py and the claims file, with the paper's full text. The verifier tested the helper functions
     on synthetic inputs and checked the archive's S3 listing and filelist.txt. It had no attempt record. Its
-    report is transcripts/chen-2013/verifier-1-report.md.
+    report is transcripts/chen-2013/verifier-1-report.md. The cell numbers in its reasons refer to that
+    first notebook; in the revised notebook they point at different cells.
   results:
   - claim: fig3-single-ap-amplitude
     agrees: true
@@ -378,7 +384,9 @@ verifications:
     reason: The criterion fixes isolation to the Methods' rule ("nearby APs at least 1 s away", reading (a))
       and leaves only F0, peak and the per-cell summary open. Under (a), only GCaMP6f is within tolerance (6s
       27.4, 6f 19.0, 5K 6.9%, cell 18). All three are within tolerance only under isolation (b), which this
-      criterion does not name (problem 2). F0 (b) could not be run. (Problem 3) The criterion's peak reading
+      criterion does not name (problem 2, a claims-file misreading. Isolation reading (b) accepts spikes
+      with another AP 0.17 to 1 s before them, which contradicts the Methods' "nearby APs at least 1 s
+      away", and gives 488 GCaMP6s events against the paper's 250, while (a) gives 309). F0 (b) could not be run. (Problem 3) The criterion's peak reading
       takes the maximum of a noisy cell average; the 5K averages have a +/-5% baseline and one cell has n = 1
       (12.9%). The maximum over 60 noisy frames is biased upward, which inflates the 5K amplitude (6.9%
       against 3.6%) and pulls the 6s/5K ratio down. The notebook follows the criterion but has no noise-floor
@@ -601,4 +609,192 @@ verifications:
     outcome: blocked
     reason: The archive holds only the Figure 3 cells, as processed .mat files and raw TIFF stacks. No part of
       these claims can be tested.
+    response: No change.
+- date: '2026-12-15'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 2. The full executed notebook of the first revision, with its conclusions and summary, the
+    attempt record, the README, the helper module cai1.py, the claims file and the paper's full text. Its
+    report is transcripts/chen-2013/verifier-2-report.md. The cell numbers in its reasons refer to that
+    notebook; the second revision changed only text, so they still point at the same cells.
+  results:
+  - claim: fig3-single-ap-amplitude
+    agrees: true
+    outcome: not_reproduced
+    reason: Under isolation (a), at most 1 of 3 values is within tolerance (cell 20, 27.4 / 19.0 / 6.9). The
+      assumption is isolation (a), the Methods' 1 s rule, which the criterion fixes; F0 (b) could not be
+      run, and the record says so. The claims-file misreading of isolation (problem 2) still stands, and
+      under (b) the claim would be reproduced (3 of 3, cell 20); the record refers it to a reader. Whether
+      F0 (b) would change the outcome is unknown. The outcome is borderline, as less the noise floor
+      GCaMP6s is 0.3 above its bound. Cell 23 and the notes say "The floor over-corrects somewhat, since a
+      response fixes where the maximum falls"; no printed output measures this, so it is argument, not
+      result.
+    response: No change of outcome. The sentence on the floor now says that the floor may over-correct and
+      that no output measures it, in cell 23 and the notes. The question on isolation (b) stays in
+      questions/chen-2013.yaml for a reader.
+  - claim: fig3-6s-six-fold-5k
+    agrees: true
+    outcome: not_reproduced
+    reason: The ratio is at most 3.97 under isolation (a) and 5.38 under (b) (cell 25). Cell 26 and the notes
+      say "so the shortfall rests on the noise in the small GCaMP5K averages". The floor-subtracted ratio is
+      6.02 / 6.10, barely above 6, and cell 23 says the floor over-corrects, which makes the subtracted ratio
+      an upper bound, not evidence that the shortfall is noise. "May rest on" is what the numbers support.
+    response: No change of outcome. Cell 26 and the notes now say the shortfall may rest on the noise, and
+      that this is not shown, as the subtracted ratios under isolation (a) are barely above 6 and the
+      subtraction is a variant.
+  - claim: fig3-detection-6s
+    agrees: true
+    outcome: partially_reproduced
+    reason: Efficiency is 98.44 / 98.66%, and the count is 309 against 250 +/- 25 under every reading (cell
+      29). The sensor template under per-cell thresholds follows the Methods' "average of all 1 AP traces".
+      The notes and cell 30 give "98.44 +/- 0.81%" where cell 28 prints the s.e.m. as 0.8 (minor). The
+      summary's "GCaMP6s detection is 98.4 to 99.1%" holds only for per-cell thresholds under isolation (a);
+      pooled thresholds give 97.4 / 97.7% (cell 29), and isolation (b) gives 98.26 to 99.17%.
+    response: No change of outcome. The s.e.m. is now given as 0.8 in cell 30 and the notes. The summary
+      now says 98.4 to 99.1% with per-cell thresholds and 97.4 and 97.7% with pooled thresholds.
+  - claim: fig3-detection-6f-5k
+    agrees: true
+    outcome: reproduced
+    reason: With the sensor template and per-cell thresholds, GCaMP6f is 84.86 / 81.76% and GCaMP5K 10.14 to
+      16.34%, both in, and the order holds in 24 of 24 readings (cell 31). It also holds with noise (b),
+      where 1% false positives are resolved. Caveat, GCaMP5K is 5 cells at 0%, two at 42.9% and one at 5.6%,
+      and the mean passes on a wide tolerance. The README's sentence that the GCaMP6f and GCaMP5K detection
+      efficiencies match the paper's is true only with per-cell thresholds; with pooled thresholds GCaMP6f is
+      77.3 / 77.7%, outside tolerance (cell 31).
+    response: No change of outcome. The README now says the efficiencies match with a threshold set per
+      cell, and that with pooled thresholds GCaMP6f detects 77.3 to 77.7%, outside the paper's spread. The
+      notes already give the GCaMP5K per-cell spread in cell 31.
+  - claim: fig3-kinetics-6s-6f-5k
+    agrees: true
+    outcome: not_reproduced
+    reason: The best reading has 4 of 6 values in, but the decay order fails. No reading has 4 or more values
+      in with both orders holding (cell 34). The interpolation and frame-offset choices are stated as
+      deviations and do not change the outcome. Whether F0 (b) would change the outcome is unknown.
+    response: No change.
+  - claim: fig3e-peak-vs-ap-count
+    agrees: true
+    outcome: partially_reproduced
+    reason: Peak dF/F0 rises from 1 to 3 APs under every bin mode, peak reading and summary, and no 1 AP count
+      is within 10% (cells 38, 39).
+    response: No change.
+  - claim: supfig10-burst-resolution
+    agrees: true
+    outcome: partially_reproduced
+    reason: GCaMP6s 75-100 ms, GCaMP6f 50-75 ms (cell 42), which agrees with the verifier's by-eye reading. The
+      step rule is stated, varied over three thresholds, and agrees with the figure.
+    response: No change.
+  - claim: supfig15-neuropil-needed
+    agrees: true
+    outcome: reproduced
+    reason: 17 of 20 cells on the proxy and 15 of 20 on the correlation (cell 45). By eye in the cell 46
+      figure, raw-trace transients that follow the neuropil are reduced after subtraction in the GCaMP6s
+      cells where they occur (for example 20120416_cell1, 20120417_cell3, 20120515_cell1). Most GCaMP6f
+      cells have little neuropil-driven signal to judge. Problem 6 is partly resolved, as the figure of all
+      20 cells was added but the conclusion states no by-eye judgement.
+    response: No change of outcome. Looked at the cell 46 figure and found the same; cell 47 and the notes now
+      state the by-eye reading.
+  - claim: fig3-6m-values
+    agrees: true
+    outcome: blocked
+    reason: Cell 49 lists only three folders.
+    response: No change.
+  - claim: fig1-screen-improved-mutants
+    agrees: true
+    outcome: blocked
+    reason: Cell 49 lists only three folders.
+    response: No change.
+  - claim: fig1-6s-sensitivity-culture
+    agrees: true
+    outcome: blocked
+    reason: Cell 49 lists only three folders.
+    response: No change.
+  - claim: fig1-6f-kinetics-culture
+    agrees: true
+    outcome: blocked
+    reason: Cell 49 lists only three folders.
+    response: No change.
+  - claim: suptable2-6s-affinity
+    agrees: true
+    outcome: blocked
+    reason: Cell 49 lists only three folders.
+    response: No change.
+  - claim: supfig3-5-other-systems
+    agrees: true
+    outcome: blocked
+    reason: Cell 49 lists only three folders.
+    response: No change.
+  - claim: fig2e-fraction-responding
+    agrees: true
+    outcome: blocked
+    reason: Cell 49 lists only three folders.
+    response: No change.
+  - claim: supfig9-orientation-tuning-similar
+    agrees: true
+    outcome: blocked
+    reason: Cell 49 lists only three folders.
+    response: No change.
+  - claim: fig2d-6f-tracks-stimulus
+    agrees: true
+    outcome: blocked
+    reason: Cell 49 lists only three folders.
+    response: No change.
+  - claim: supfig6-chronic-stability
+    agrees: true
+    outcome: blocked
+    reason: Cell 49 lists only three folders.
+    response: No change.
+  - claim: supfig7-nuclear-filling
+    agrees: true
+    outcome: blocked
+    reason: Cell 49 lists only three folders.
+    response: No change.
+  - claim: fig4f-spines-responsive
+    agrees: true
+    outcome: blocked
+    reason: Cell 49 lists only three folders.
+    response: No change.
+  - claim: fig4-spine-distance-tuning
+    agrees: true
+    outcome: blocked
+    reason: Cell 49 lists only three folders.
+    response: No change.
+  - claim: fig4h-no-bleaching
+    agrees: true
+    outcome: blocked
+    reason: Cell 49 lists only three folders.
+    response: No change.
+  - claim: fig4ik-persistent-spines
+    agrees: true
+    outcome: blocked
+    reason: Cell 49 lists only three folders.
+    response: No change.
+  - claim: fig5-spine-tuning-predicts-soma
+    agrees: true
+    outcome: blocked
+    reason: Cell 49 lists only three folders.
+    response: No change.
+  - claim: methods-bap-removed-spine-osi
+    agrees: true
+    outcome: blocked
+    reason: Cell 49 lists only three folders.
+    response: No change.
+  - claim: fig6-interneuron-dendrite-domains
+    agrees: true
+    outcome: blocked
+    reason: Cell 49 lists only three folders.
+    response: No change.
+  - claim: fig6-dendrite-osi
+    agrees: true
+    outcome: blocked
+    reason: Cell 49 lists only three folders.
+    response: No change.
+  - claim: supfig13-domain-size
+    agrees: true
+    outcome: blocked
+    reason: Cell 49 lists only three folders.
+    response: No change.
+  - claim: supfig2-a317e-kinetics
+    agrees: true
+    outcome: blocked
+    reason: Cell 49 lists only three folders.
     response: No change.
