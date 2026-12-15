@@ -13,8 +13,10 @@ Where parameters come from:
 - Map geometry: the aligned maps are 85 x 85 bins of 2 cm (Firing rate maps and
   spatial information, STAR Methods). The bin coordinates of doors, box centres and
   dummy doors are derived in the notebook from the dataset's ``positions_map`` and
-  ``epoly`` columns (outer frame 156 cm, boxes 60 cm); dummy doors at the middle of
-  each box's two outer walls is an assumption (the paper gives no coordinates).
+  ``epoly`` columns (outer frame 156 cm, boxes 60 cm). Box centres, door centres and dummy
+  doors are also computed as the paper's code does (``make_epoly2``, a port of
+  makeEPOLY2.m, with the vertex indices of analyseQUAD.m): the code puts each dummy door
+  at its outer face, 4.5 bins (9 cm) outside the middle of each box's two outer walls.
 - 25 cm radius regions around doors (Firing rate maps and spatial information;
   Place field overrepresentation), i.e. 12.5 bins.
 - Pearson correlations kept only when one map peaks above 1 Hz (Rate map
@@ -190,9 +192,17 @@ def anovan_rm(groups, subject=True):
             for j in range(a.shape[1]):
                 rows.append((a[i, j], g, j, i))
     d = pd.DataFrame(rows, columns=["y", "b", "w", "s"]).dropna()
-    f = "y ~ C(b) * C(w)" + (" + C(s) + C(b):C(s) + C(w):C(s)" if subject else "")
+    if subject:
+        f = "y ~ C(b) * C(w) + C(s) + C(b):C(s) + C(w):C(s)"
+    else:
+        # runANOVAN.m: anovan's default type III sums of squares, which assume sum-to-zero
+        # contrasts (anovan's own coding); statsmodels' default treatment coding would give
+        # other main effects on the unbalanced design
+        f = "y ~ C(b, Sum) * C(w, Sum)"
     m = smf.ols(f, d).fit()
     t = anova_lm(m, typ=2 if subject else 3)
+    if not subject:
+        t = t.rename(index={"C(b, Sum)": "C(b)", "C(w, Sum)": "C(w)", "C(b, Sum):C(w, Sum)": "C(b):C(w)"})
     ms = t.sum_sq / t.df
     err, dfe = ms["Residual"], t.df["Residual"]
 
@@ -276,3 +286,99 @@ def fuhs_compare_maps(m1, m2):
     a = a - np.nanmean(a)
     b = b - np.nanmean(a)
     return float(np.nansum(np.abs(a - b)) / np.nansum(np.abs(a) + np.abs(b)))
+
+
+def make_epoly2(epoly, c):
+    """Port of the paper's Code/analyseQUAD_dependencies/makeEPOLY2.m (maze outline with the dummy doors)."""
+    e = np.asarray(epoly, float)
+    E = lambda i: e[i - 1]
+    M = lambda i, j: e[[i - 1, j - 1]].mean(0)
+    return np.array([
+        E(40),
+        M(40, 39)-np.array([0, c]),
+        M(40, 39)-np.array([c, c]),
+        M(40, 39)-np.array([c, -c]),
+        M(40, 39)-np.array([0, -c]),
+        E(39),
+        M(38, 39)-np.array([c, 0]),
+        M(21, 22)-np.array([c, 0]),
+        E(21),
+        M(21, 24)-np.array([0, c]),
+        M(21, 24)-np.array([c, c]),
+        M(21, 24)-np.array([c, -c]),
+        M(21, 24)-np.array([0, -c]),
+        E(24),
+        M(24, 23)-np.array([c, 0]),
+        M(24, 23)-np.array([c, -c]),
+        M(24, 23)+np.array([c, c]),
+        M(24, 23)+np.array([c, 0]),
+        E(23),
+        M(23, 22)+np.array([0, c]),
+        M(30, 29)+np.array([0, c]),
+        E(29),
+        M(29, 28)-np.array([c, 0]),
+        M(29, 28)-np.array([c, -c]),
+        M(29, 28)+np.array([c, c]),
+        M(29, 28)+np.array([c, 0]),
+        E(28),
+        M(27, 28)+np.array([0, c]),
+        M(27, 28)+np.array([c, c]),
+        M(27, 28)-np.array([-c, c]),
+        M(27, 28)-np.array([0, c]),
+        E(27),
+        M(27, 30)+np.array([c, 0]),
+        M(33, 34)+np.array([c, 0]),
+        E(33),
+        M(33, 32)+np.array([0, c]),
+        M(33, 32)+np.array([c, c]),
+        M(33, 32)-np.array([-c, c]),
+        M(33, 32)-np.array([0, c]),
+        E(32),
+        M(31, 32)+np.array([c, 0]),
+        M(31, 32)+np.array([c, -c]),
+        M(31, 32)+np.array([-c, -c]),
+        M(31, 32)+np.array([-c, 0]),
+        E(31),
+        M(31, 34)-np.array([0, c]),
+        M(38, 37)-np.array([0, c]),
+        E(37),
+        M(37, 36)+np.array([c, 0]),
+        M(37, 36)+np.array([c, -c]),
+        M(37, 36)+np.array([-c, -c]),
+        M(37, 36)+np.array([-c, 0]),
+        E(36),
+        (np.nan, np.nan),
+        E(38),
+        M(38, 39)+np.array([c, 0]),
+        M(21, 22)+np.array([c, 0]),
+        E(22),
+        M(23, 22)-np.array([0, c]),
+        M(30, 29)-np.array([0, c]),
+        E(26),
+        M(27, 30)-np.array([c, 0]),
+        M(33, 34)-np.array([c, 0]),
+        E(34),
+        M(31, 34)+np.array([0, c]),
+        M(38, 37)+np.array([0, c]),
+        E(38),
+    ])
+
+
+def code_geometry(epoly_map):
+    """Box centres, door centres and dummy doors in map bins as the paper's
+    Code/analyseQUAD.m defines them (b1..b4, d1..d4, f1..f8), from the maze polygon in map
+    bins (the dataset's ``epoly`` converted with the map frame) and makeEPOLY2 with 4.5 bins."""
+    e = np.asarray(epoly_map, float)
+    e2 = make_epoly2(e, 4.5)
+    b = np.array([np.nanmean(e2[[i - 1 for i in ix]], 0) for ix in ([1, 6, 55, 48], [9, 14, 19, 58], [22, 27, 32, 61], [64, 45, 40, 35])])
+    d = np.array([e[[i - 1 for i in ix]].mean(0) for ix in ([38, 39, 21, 22], [23, 22, 30, 29], [27, 30, 33, 34], [31, 34, 38, 37])])
+    f = np.array([e2[[i - 1 for i in ix]].mean(0) for ix in ([11, 12], [16, 17], [24, 25], [29, 30], [37, 38], [42, 43], [50, 51], [3, 4])])
+    return b, d, f
+
+
+def code_lines(path, lines):
+    """Print the given lines (1-based) of a text file of the dataset, such as the paper's
+    MATLAB code under Code/, so that a passage cited in the notebook can be read in its output."""
+    txt = read_bytes(path).getvalue().decode("utf-8", "replace").split("\n")
+    for i in lines:
+        print(f"{path.split('/')[-1]}:{i}: {txt[i - 1].strip()}")

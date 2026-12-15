@@ -78,17 +78,19 @@ outcomes:
   output: claim:fig1de-one-way-learned-better
   notes: Locked-side rates in C1 are 0.119 (One-Way) and 0.229 (Closed-Door) per minute, a difference of
     -0.111, but the Tukey-Kramer post hoc of the paper's runANOVAN design gives p = 0.44 (paper p = 0.0016).
-    The sequence type effect is F(1, 140) = 5.40, p = 0.022 with anovan's type III sums of squares (0.26 with
-    type II), session 11.1, interaction 3.11, p = 0.017, against the paper's 7.9, 32.5 and 7.5. A Welch t
-    test on C1 alone gives p = 1.5e-05, and no other session differs by it (p 0.11 to 0.62). On the closed
-    minus open difference, a variant, the interaction is F(4, 140) = 7.54 (paper 7.5), the C1 post hoc p =
-    0.0026 and every other session p >= 0.14, the pattern of Table 1; the sequence type and session effects
-    (5.44, 7.04) still differ from the paper's. Whether the claim's variable should be that difference is
-    asked in questions/duvelle-2021.yaml.
+    With anovan's type III sums of squares and sum-to-zero contrasts the sequence type effect is F(1, 140) =
+    0.26, p = 0.61, session 29.6, interaction 3.11, p = 0.017, against the paper's 7.9, 32.5 and 7.5. A Welch
+    t test on C1 alone gives p = 1.5e-05, and no other session differs by it (p 0.11 to 0.62). On the closed
+    minus open difference, a variant, the same design gives F(1, 140) = 7.94, F(4, 140) = 32.53 and F(4,
+    140) = 7.54, the three F values of Table 1 row D versus E, the C1 post hoc p = 0.0026 (paper 0.0016) and
+    every other session p >= 0.14 ("All other p > 0.13"), so the paper most likely tested that difference.
+    Whether the claim's variable should be the difference is asked in questions/duvelle-2021.yaml. In round 2
+    the helper used treatment contrasts with type III sums of squares, which gave main effects of 5.40 and
+    11.1 (5.44 and 7.04 on the difference).
   deviations:
   - The ANOVA follows the paper's runANOVAN.m (anovan on sequence type and session with interaction, no
-    subject term, 150 values, error df 140 as in Table 1), with type III sums of squares, anovan's default,
-    and multcompare Tukey-Kramer over the ten cells.
+    subject term, 150 values, error df 140 as in Table 1), with type III sums of squares and sum-to-zero
+    contrasts, anovan's default, and multcompare Tukey-Kramer over the ten cells.
 - claim: fig1fg-first-quarter
   outcome: reproduced
   notebook: reproduce_duvelle_2021.ipynb
@@ -172,7 +174,8 @@ outcomes:
   notes: Distance 1 is above 1/3 in every session (0.70 to 0.80, Holm p < 1e-04). Distance 3 is not (C1 0.38,
     C2 0.33, p = 1). Distance 2 is not in O3 (p = 0.077), C1 (0.31) and C2 (1.0) but is in O2 (0.508, Holm
     p = 0.029), where the paper finds no effect. O1 distance 2 is significant (0.490, p = 0.015), as in the
-    paper. Seven of the eight conditions the criterion judges at distance 2 or 3 hold. The paper's own test
+    paper. Five of the six conditions the criterion judges at distance 2 or 3 (O2, O3, C1 and C2 at distance 2,
+    C1 and C2 at distance 3) hold. The paper's own test
     (fig_behaviour_performance.m, panel J; two-tailed t tests of the deposited per-session
     prop_corr_dist_push against 0.33, Holm) gives the same pattern, O2 distance 2 p = 0.025.
   deviations:
@@ -263,7 +266,9 @@ outcomes:
     with at least 10 place cells enter it (min_p_cells = 10, tot_p_cells >= min_p_cells; this gives the 12 and
     9 sequences the criterion names), a cell remaps at a step when its correlation is at or below the 95th
     percentile (ovals<=p95), and a step without a correlation (neither map above 1 Hz) counts as not
-    remapping, as a comparison with NaN is false in MATLAB.
+    remapping, as a comparison with NaN is false in MATLAB. The Methods (Individual remapping between
+    sessions) and the criterion say "more than 10" place cells and "lower than" the 95th percentile, but give
+    the 9 One-Way sequences that only "at least 10" gives (findings); the code's rules are followed.
   - Which fields make a cell "near the locked door" is not stated; fields in O2 and fields in any session are
     both shown, and O2 matches the paper's 56.
 - claim: fig2fl-rate-remapping
@@ -318,17 +323,23 @@ outcomes:
     weighted centroid is within 12.5 bins (25 cm), and its side is the box its centroid lies in.
 - claim: fig3dh-no-door-overrepresentation
   outcome: reproduced
-  assumed: true
   notebook: reproduce_duvelle_2021.ipynb
   output: claim:fig3dh-no-door-overrepresentation
-  notes: No area has significantly more fields than expected. Doors have fewer than expected in O2 (Closed-Door
-    288 against 336.3, Holm p = 0.0056; One-Way 166 against 195.0, p = 0.042) and not in C1 (p 0.43, 0.67);
-    centres and dummy doors do not differ (p 0.083 to 0.93). Omnibus chi2(2) = 9.94, p = 0.0069 (Closed-Door
-    O2), 2.71, p = 0.26 (C1), 6.03, p = 0.049 (One-Way O2), 1.90, p = 0.39 (C1). N is 1180, 1208, 684 and
-    697, against the paper's 951 and 560.
+  notes: With the dummy doors where the paper's code puts them, no area has significantly more fields than
+    expected (N 1001, 1040, 584 and 595; every Holm p >= 0.050, the smallest being fewer fields at doors in
+    Closed-Door O2, 288 against 323.4). Omnibus chi2(2) = 6.26, p = 0.044 (Closed-Door O2), 4.71, p = 0.095
+    (C1), 4.58, p = 0.10 (One-Way O2), 3.15, p = 0.21 (C1). With the dummy doors at the middle of the outer
+    walls (round 1, N 1180, 1208, 684 and 697), doors have fewer fields than expected in O2 (Holm p = 0.0056
+    and 0.042) and no area more. The code's own procedure (20 cm radius, rotated foraging dwell maps of all
+    sessions) gives N 617, 613, 358 and 360, omnibus chi2 2.14, 1.12, 3.55 and 1.98 (p 0.17 to 0.57; the
+    paper's 3.59, 5.14, 6.10 and 8.19) and no area more. The paper's N, 951 and 560, equals the number of O3
+    fields inside the maze frame (951 and 560 here), which the code leaves over from panel C (findings). In
+    rounds 1 and 2 the outcome rested on the assumption that the dummy doors are at the wall midpoints.
   deviations:
-  - Dummy doors are assumed at the middle of each box's two outer walls; the paper gives no positions. Box
-    centres are the centres of the 60 cm boxes.
+  - Box centres, door centres and dummy doors are those of the paper's Code/analyseQUAD.m (b1..b4, d1..d4,
+    f1..f8, with makeEPOLY2.m), computed from the dataset's maze polygon; the dummy doors are at their outer
+    face, 4.5 bins (9 cm) outside the middle of each box's outer walls. The radius is the criterion's 25 cm;
+    the code uses 20 cm, shown as a variant.
   - The expected areas use the median of the all-data dwell maps of the sequences of the type and session.
 - claim: fig3jkmn-field-area-rate
   outcome: reproduced
@@ -416,7 +427,7 @@ outcomes:
     0.00079. With foraging box maps, median 0.070 and 2-field p 0.0034. One-Way O2 median 0.120, and only
     the 2-field shuffle does not differ (p = 0.16). The deposited code computes the figure on O1, which gives
     median 0.101, and builds its shuffles from random cells' maps; in that variant the 2-field p is 0.0075
-    (Closed-Door) and 0.31 (One-Way).
+    (Closed-Door) and 0.31 (One-Way), so O1 does not meet the criterion either.
   deviations:
   - The Methods' shuffles are used as the claim gives them; the code's variant is shown (findings).
 - claim: fig4e-repetition-subpopulation
@@ -493,7 +504,7 @@ findings:
   output: finding-push-rate-units
 - kind: other
   about: data
-  severity: major
+  severity: minor
   statement: The waveform height of place cells by the paper's definition (the largest of the four channel
     amplitudes, waveform_max_1..4, equal to waveform_params_1, in the session with the highest rate) averages
     85.0 uV in Closed-Door and 73.7 uV in One-Way sequences, and by the paper's own code (dat_ephys_summary.m,
@@ -526,7 +537,8 @@ findings:
   statement: The text and legend of Figure 4D describe cross-box correlations in session O2, but the deposited
     code (Code/analyseQUAD_dependencies/fig_ephys_field_repetition.m) takes them from session a (O1), and its
     repetition shuffles draw the non-repeated boxes from random place cells, where the Methods describe the
-    cell's own O1 maps. O1 gives the reported median of 0.10 and O2 gives 0.075.
+    cell's own O1 maps. O1 gives the reported median of 0.10 and O2 gives 0.075; in O1 the data still differ
+    from the 2-field shuffle (Holm p = 0.0075).
 - kind: paper_inconsistency
   about: paper
   statement: The paper reports chi2(1) = 0.021, p = 0.89 for 261 of 325 against 161 of 232 place cells; these
@@ -536,11 +548,14 @@ findings:
   statement: The text says O2-C1 map correlations "were not different" from O1-O2, while Table 2 row C gives
     F(1, 509) = 6.0, p = 0.015, which the data reproduce (O2-C1 higher); Table 2 row I repeats row C, which
     cannot hold for the 161 One-Way cells.
-- kind: methods_unavailable
+- kind: code_mismatch
   about: paper
-  statement: For Figure 3D and 3H, where are the dummy doors and box centres taken to be, and which fields
-    form N (951 and 560)? With dummy doors at the middle of each outer box wall this attempt counts 1180 and
-    684 fields in O2.
+  statement: For Figure 3D and 3H the Methods (Place field overrepresentation) count fields within 25 cm of
+    each door, box centre and dummy door, but the code (Code/analyseQUAD_dependencies/fig_ephys_fields.m,
+    test_radius = 20 / 2 bins) uses 20 cm. The N printed in Table 3 rows D and H (951 and 560) is not the
+    total of the test; the code stores a variable N left over from panel C, the number of O3 fields inside
+    the maze (951 and 560 here), where the test's totals are 617 and 358 in O2 with the code's procedure.
+    That procedure gives chi2 values of 2.14 to 3.55, not the paper's 3.59 to 8.19.
 - kind: methods_unavailable
   about: paper
   statement: For Figure S5D the paper does not say which fields enter the t test of distance to locked
@@ -566,6 +581,13 @@ findings:
     sequences only; that design reproduces the row's F values and degrees of freedom exactly (F(3, 216) =
     1.25, F(4, 216) = 1.15, F(12, 216) = 1.02), and both types together give F(3, 348), F(4, 348) and F(12,
     348).
+- kind: code_mismatch
+  about: paper
+  statement: The Methods (Individual remapping between sessions) use sequences "with more than 10
+    simultaneously recorded place cells (12 sequences for Closed-Door, 9 for One-Way)" and call a cell
+    remapped when its correlation is "lower than the 95th percentile". More than 10 gives 8 One-Way
+    sequences; the code (fig_ephys_connectivity_index.m) uses at least 10 (tot_p_cells >= min_p_cells),
+    which gives the 9, and remapping at or below the 95th percentile (ovals<=p95).
 verifications:
 - date: '2026-12-15'
   kind: agent
@@ -853,3 +875,280 @@ verifications:
       the median 48.4 and 43.3; these are shown, and the finding now says that either the table used another
       reading than the Methods and code or the scale differs. The criterion names the largest channel, so the
       outcome is unchanged.
+- date: '2026-12-15'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: The full executed notebook of the round-1 revision, the helper module, the claims file, the
+    attempt record and the README, with the paper's full text. The verifier read the helper's code but could
+    not run it (no numpy in its environment) and could not open the archive's code files. Its report is
+    transcripts/duvelle-2021/verifier-2-report.md. It also corrects its round-1 headline counts, which its
+    table there gave as 25 reproduced, 8 partially reproduced and 2 not reproduced.
+  results:
+  - claim: sample-counts
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agrees with the stated outcome. (Point 9, unchanged and with no effect on a conclusion) The
+      derived columns are the authors' processed outputs, not recomputed.
+    response: No change; the deviations say which deposited derived columns are used.
+  - claim: fig1d-closed-door-pushes
+    agrees: true
+    outcome: reproduced
+    reason: Agrees. fig1d is now reproduced under the paper's own design (runRMANOVA), and the F values and
+      post hoc p values match Table 1 (cell 21). The summary's statement that the code takes the Figure 1D O2
+      post hoc p from the wrong pair of cells rests only on reading the code, which the verifier cannot open;
+      nothing printed shows row 10 against row 18.
+    response: A new cell in this section prints the lines of fig_behaviour_performance.m that read the push
+      panels' post hoc p from rows 1, 10, 31, 40 and 45 and the bell panels' from rows 1, 18, 31, 40 and 45,
+      and lists which cells multcompare's rows 1, 10, 18, 31, 40 and 45 compare (row 10 is O1 group 2 against
+      O2 group 1). Outcome unchanged.
+  - claim: fig1e-one-way-pushes
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with the stated outcome. The conclusion sentences, notes and README sentences for this
+      claim match the printed outputs.
+    response: No change; the code lines printed in the fig1d section cover the Figure 1E post hoc too.
+  - claim: fig1de-one-way-learned-better
+    agrees: true
+    outcome: not_reproduced
+    reason: Agrees with not reproduced. (Point a) fourroom.anovan_rm with subject=False calls anova_lm(typ=3)
+      on C(b) * C(w) with statsmodels' default treatment coding; type III main effects are only meaningful
+      with sum-to-zero contrasts, which anovan uses, so the main effects (5.40 and 11.14, and 5.44 and 7.04 on
+      the difference) are not anovan's. The C1 post hoc p (0.44) uses only the residual mean square and the
+      interaction is unaffected, so the outcome stands, but the statement that the type and session effects
+      still differ from the paper's for the difference is not established. The summary's row list wrongly
+      includes row D versus E, which uses the deposited CTRL_closed_push_prop and does not reproduce (F = 5.40
+      / 11.14 / 3.11 against 7.9 / 32.5 / 7.5, C1 p = 0.44 against 0.0016). The claims file does not clearly
+      misread the paper; Table 1 labels the post hoc a Closed-Door versus One-Way difference and the closed
+      minus open variant reproduces the interaction and post hoc pattern, an ambiguity already asked in the
+      questions file.
+    response: anovan_rm now uses sum-to-zero contrasts for its type III sums of squares. On the locked-side
+      rate the main effects become F = 0.26 and 29.6 (interaction 3.11, C1 p = 0.44 unchanged), and on the
+      closed minus open difference F = 7.94, 32.53 and 7.54, the three F values of Table 1, so the paper most
+      likely tested the difference. The result, notes, summary, README and the question's reasoning say so.
+      The summary and README now list the Table 1 rows reproduced (D, E, F, G and J; I under the
+      Closed-Door-only design; D versus E only on the difference). Outcome unchanged; the question to a reader
+      stands.
+  - claim: fig1fg-first-quarter
+    agrees: true
+    outcome: reproduced
+    reason: Agrees. fig1fg is now reproduced under the paper's own design, and the F values and post hoc p
+      values match Table 1 (cell 30).
+    response: No change.
+  - claim: fig1i-time-per-box
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with the stated outcome. The summary says Table 1 row I is reproduced where the inputs are
+      the deposited ones, but row I reproduces only under the Closed-Door-only design (cell 33).
+    response: The summary and README now say row I is reproduced under the code's Closed-Door-only design.
+      Outcome unchanged.
+  - claim: fig1j-speed-after-bell
+    agrees: true
+    outcome: reproduced
+    reason: Agrees. fig1j is now reproduced under the paper's own design, and the F values and post hoc p
+      values match Table 1 (cell 36). (Point 10, resolved) There are 1807 flags, one with a trailing space,
+      all 1719 trials start at a flag, and the deposited speeds were tested.
+    response: No change.
+  - claim: fig1k-door-push-after-bell
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with the stated outcome. The conclusion sentences, notes and README sentences for this
+      claim match the printed outputs.
+    response: No change.
+  - claim: fig1l-optimal-first-door
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with the stated outcome. The conclusion sentences, notes and README sentences for this
+      claim match the printed outputs.
+    response: No change.
+  - claim: fig1m-correct-first-foraging
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agrees. The criterion defines only reproduced, and O2 distance 2 fails it; partially reproduced is
+      a reasonable label, but the criterion does not define it. The record's sentence "Seven of the eight
+      conditions the criterion judges at distance 2 or 3 hold" is wrong; the criterion judges six conditions
+      at distance 2 or 3 (O2 d2, O3 d2, C1 d2, C1 d3, C2 d2 and C2 d3), and five of them hold (cell 46).
+    response: The notes now say five of the six conditions hold and name them. Outcome unchanged.
+  - claim: figs3-goal-directed-faster
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with the stated outcome. The conclusion sentences, notes and README sentences for this
+      claim match the printed outputs.
+    response: No change.
+  - claim: figs3-no-task-remapping
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with reproduced, seed sensitive. The Closed-Door O2 fraction is 0.609, and one of the four
+      further seeds gives 0.574; the fraction not above the shuffle (39.1%) is also over the legend's 37%
+      bound (cell 52). The record states all of this.
+    response: No change.
+  - claim: fig2c-session-correlations-closed-door
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with the stated outcome. The conclusion sentences, notes and README sentences for this
+      claim match the printed outputs.
+    response: No change.
+  - claim: fig2i-session-correlations-one-way
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with the stated outcome. The conclusion sentences, notes and README sentences for this
+      claim match the printed outputs.
+    response: No change.
+  - claim: fig2dj-correlations-decline-with-time
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with the stated outcome. The conclusion sentences, notes and README sentences for this
+      claim match the printed outputs.
+    response: No change.
+  - claim: fig2ek-doorway-correlations
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with the stated outcome. The conclusion sentences, notes and README sentences for this
+      claim match the printed outputs.
+    response: No change.
+  - claim: fig2n-individual-remapping
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with reproduced, seed sensitive. It passes only under the claim's seed (13 connectivity
+      cells, 201 stable, 55 near the door with 3 remapping); the four further seeds each give 10 connectivity
+      cells, outside 13 +- 1.3 (cell 67). Reproduced is accepted because the authors' own deposited shuffle
+      gives 13, with 205 stable, but the outcome is fragile. (Point b) The notebook departs from the
+      criterion's literal "more than 10 place cells" and "lower than" the 95th percentile and follows the code
+      (at least 10, at or below p95), as the deviation states, but the paper-versus-code mismatch is not
+      recorded as a finding, although the Methods say "more than 10" alongside 9 One-Way sequences, which only
+      "at least 10" gives.
+    response: Added a code_mismatch finding (the last in the record) for the Methods' "more than 10" and
+      "lower than" against the code's at least 10 and at or below the 95th percentile. The section's text
+      quotes the Methods passage, and a new cell prints the code's lines (min_p_cells = 10, tot_p_cells >=
+      min_p_cells, ovals<=p95). Outcome unchanged, still marked seed sensitive.
+  - claim: fig2fl-rate-remapping
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with the stated outcome. (Point 12, resolved) The deposited matrices follow compare_maps.m
+      exactly.
+    response: No change.
+  - claim: figs4-non-place-cells
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with the stated outcome. The conclusion sentences, notes and README sentences for this
+      claim match the printed outputs.
+    response: No change.
+  - claim: fig3bf-field-counts
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with the stated outcome. The conclusion sentences, notes and README sentences for this
+      claim match the printed outputs.
+    response: No change.
+  - claim: fig3cg-fields-near-locked-doors
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with the stated outcome. The conclusion sentences, notes and README sentences for this
+      claim match the printed outputs.
+    response: No change.
+  - claim: fig3dh-no-door-overrepresentation
+    agrees: true
+    outcome: reproduced
+    reason: Agrees. The only assumption (dummy doors at the middle of each outer wall) is stated in the
+      deviations and in cell 7, and it is reasonable. The paper's N (951/560) is not reached (1180/684 here),
+      so the region definitions probably differ. (Point c, unresolved) The deposited code for this figure was
+      not read, although it is available, and the outcome rests on the assumed dummy-door positions.
+    response: Read fig_ephys_fields.m, analyseQUAD.m and makeEPOLY2.m. The code's box and door centres are the
+      notebook's; its dummy doors lie at their outer face, 4.5 bins outside the wall midpoints. The main test
+      now uses those positions with the criterion's 25 cm (no area over-represented, every Holm p >= 0.050).
+      The wall midpoints and the code's own procedure (20 cm radius, which differs from the Methods' 25 cm)
+      are variants, and neither finds an area over-represented. The paper's N (951, 560) is the number of O3
+      fields in the maze, a variable the code leaves over from panel C, which the notebook shows (951 and 560
+      here). The finding on this figure now records these differences. The outcome stays reproduced and no
+      longer rests on an assumption, so `assumed` is removed.
+  - claim: fig3jkmn-field-area-rate
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with the stated outcome. The conclusion sentences, notes and README sentences for this
+      claim match the printed outputs.
+    response: No change.
+  - claim: fig3rt-bridge-index
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with the stated outcome. The conclusion sentences, notes and README sentences for this
+      claim match the printed outputs.
+    response: No change.
+  - claim: figs5-field-shift
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with the stated outcome. (Point 4, resolved) The code's selection gives t(196) = -1.92, p =
+      0.056. (Unchanged, with no effect on a conclusion) Column 8 is not verified as the k-means result, which
+      the deviations say.
+    response: No change.
+  - claim: figs4mn-box-entry
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with the stated outcome. (Point 8, unchanged and with no effect on a conclusion) The test
+      is weak.
+    response: No change.
+  - claim: fig4a-few-fields
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with the stated outcome. The conclusion sentences, notes and README sentences for this
+      claim match the printed outputs.
+    response: No change.
+  - claim: fig4b-box-self-similarity
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with the stated outcome. The equal means are a coincidence; the printed matrices differ.
+    response: No change.
+  - claim: fig4c-adjacent-vs-diagonal
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with the stated outcome. The conclusion sentences, notes and README sentences for this
+      claim match the printed outputs.
+    response: No change.
+  - claim: fig4d-limited-repetition
+    agrees: true
+    outcome: not_reproduced
+    reason: Agrees with the stated outcome. The README's "the paper's code computes that figure on O1, which
+      gives 0.10" implies more than it shows; the O1 median is 0.101 (cell 108), and in that same O1 code
+      variant the 2-field KS test is still significant (Holm p = 0.0075), so O1 would not reproduce the claim
+      either. The quotation from fig_ephys_field_repetition.m cannot be checked from the outputs.
+    response: The README, result, notes and finding now say that O1 gives a median of 0.101 but still differs
+      from the 2-field shuffle (Holm p = 0.0075), so O1 does not meet the criterion either. The cell prints
+      lines 134 and 135 of fig_ephys_field_repetition.m. Outcome unchanged.
+  - claim: fig4e-repetition-subpopulation
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with the stated outcome. The conclusion sentences, notes and README sentences for this
+      claim match the printed outputs.
+    response: No change.
+  - claim: figs6cd-repetition-independent-of-connectivity
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with the stated outcome. The conclusion sentences, notes and README sentences for this
+      claim match the printed outputs.
+    response: No change.
+  - claim: fig4gh-decoding-global
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with the stated outcome. (Point 7, resolved) The training-session prior gives identical
+      results.
+    response: No change.
+  - claim: fig4h-decoding-unchanged
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with the stated outcome. The conclusion sentences, notes and README sentences for this
+      claim match the printed outputs.
+    response: No change.
+  - claim: tables2-cluster-quality
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agrees with the stated outcome. (Point 5, resolved) Several readings were explored. The summary's
+      "about 1.75 times Table S2's heights" does not match the ratios, 85.0/48.4 = 1.76 (Closed-Door) and
+      73.7/45.5 = 1.62 (One-Way) (cell 123).
+    response: The summary now gives the heights (85.0 and 73.7 uV against 48.4 and 45.5) in place of a single
+      ratio. Outcome unchanged.
+  findings:
+  - finding: 2
+    agrees: false
+    severity: minor
+    reason: No finding is rated critical. Finding 2 (waveform height, rated major) is shown by cells 14 and
+      123, but would be minor, as Table S2 is descriptive, no main analysis depends on it, and the scale
+      difference shows as soon as the values are compared with the paper.
+    response: Changed to minor. The mean over the four channels comes near Table S2, so the outputs do not
+      show that the data are wrong, and no main analysis rests on the height.
