@@ -1,0 +1,315 @@
+schema_version: 3
+id: domhof-2021-01
+datasets:
+- archive: ebrains
+  id: 3PMM-FPW
+  version: v1.2
+  doi: 10.25493/3PMM-FPW
+  relation: primary
+- archive: ebrains
+  id: F9DP-WCQ
+  version: v1.0
+  doi: 10.25493/F9DP-WCQ
+  relation: primary
+paper: doi:10.1162/netn_a_00202
+date: 2026-12-15
+entry: domhof-2021
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-5
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/49492271147
+inputs:
+- what: Definitions of the graph measures, the group medians, the significance bound and the PCA (the
+    paper's analysis code, read for methods only; no data or values were taken from it).
+  source: https://jugit.fz-juelich.de/inm7/public/parcellation-modelling at commit
+    92db8083424c98bec852166ef8d1f56cd36c2e4e
+outcomes:
+- claim: table1-parcel-counts
+  outcome: reproduced
+  notebook: bold_check_domhof_2021.ipynb
+  output: claim:table1-parcel-counts
+  measured: [31, 56, 103, 167, 38, 56, 108, 160, 79, 156, 100, 200, 48, 96, 70, 86, 92, 150, 210]
+  notes: All 19 parcellations of Table 1 are in both datasets with the paper's parcel count, for 200
+    subjects with the same folder names (000 to 199) in both. Every subject has four BOLD sessions of
+    1200 x N and no BOLD file is deposited twice. Each of the 15200 session FCs recomputed from the BOLD
+    series as the Methods describe (linear detrend, z-score, Pearson correlation) equals the deposited FC
+    of the same folder to 5.0e-09, as does the concatenated FC, while subject 000's FC differs from
+    subject 001's by up to 0.860, so a folder name marks the same subject in both datasets. Across
+    parcellations the per-subject total streamline count correlates at 0.799 to 0.990 and the mean FC at
+    0.982 to 0.999 (shuffled null 0.015 and 0.138), consistent with the same subject in each folder
+    throughout. The criterion's match to the code's SubjectIDList.txt cannot be made, as neither dataset
+    gives HCP identifiers; the counts it rests on all match.
+  deviations:
+  - Subjects are matched across the two datasets by folder name, shown by the identical FC; they cannot
+    be matched to the paper's HCP subject list, which the criterion asks for where the datasets give HCP
+    identifiers (they do not).
+- claim: gamma-better-than-gaussian
+  outcome: reproduced
+  notebook: reproduce_domhof_2021.ipynb
+  output: claim:gamma-better-than-gaussian
+  notes: Mean KS over the 19 parcellations, gamma against normal, is 0.0640 against 0.0702 for SC degree,
+    0.0453 against 0.0613 for PL closeness and 0.0284 against 0.0700 for FC degree. Gamma is better in 10,
+    19 and 18 of 19 parcellations. In the per-subject variant gamma is better in 54.8% of SC fits, 91.2%
+    of PL fits and 2.2% of per-session FC fits, so for FC the pooled result does not hold subject by
+    subject.
+  deviations:
+  - The KS statistic is computed with the fitted distribution passed as a callable, as the installed
+    scipy no longer accepts a location and scale for the normal distribution by name; the statistic is
+    the same. SC degrees are not divided by 1000 as in DataSheetAtlas.py, which does not change a KS
+    statistic against a fitted distribution.
+- claim: fig2a-sc-degree-shape-range
+  outcome: reproduced
+  notebook: reproduce_domhof_2021.ipynb
+  output: claim:fig2a-sc-degree-shape-range
+  measured: [1.065, 8.07]
+  notes: Median SC degree shape 1.065 for von Economo-Koskinas (16) and 8.070 for Craddock 56 (6), the
+    lowest and highest of the 19 medians. Interquartile ranges over subjects 1.028 to 1.100 and 7.449 to
+    8.911.
+- claim: fig2-sc-pl-shape-scale-opposing
+  outcome: reproduced
+  notebook: reproduce_domhof_2021.ipynb
+  output: claim:fig2-sc-pl-shape-scale-opposing
+  notes: Across the 19 parcellations median shape and scale correlate at Pearson r = -0.717 (Spearman
+    -0.765) for the SC degree distribution and r = -0.913 (Spearman -0.935) for the PL closeness
+    distribution.
+- claim: fig2cd-sc-modularity-clustering-granularity
+  outcome: reproduced
+  notebook: reproduce_domhof_2021.ipynb
+  output: claim:fig2cd-sc-modularity-clustering-granularity
+  notes: Median SC modularity correlates with N at r = 0.878 and median SC clustering at r = -0.695; with
+    1/N the correlations are -0.962 and 0.934, both beyond the Bonferroni bound of Figure 7A.
+- claim: fig2gh-pl-efficiency-pathlength-opposing
+  outcome: reproduced
+  notebook: reproduce_domhof_2021.ipynb
+  output: claim:fig2gh-pl-efficiency-pathlength-opposing
+  notes: Median PL efficiency and PL characteristic path length correlate at r = -0.989. None of SC degree
+    shape and scale, PL closeness shape and scale, PL efficiency and PL path length correlates with 1/N
+    beyond the bound |r| > 0.7319 (136 tests, 17 df); the largest is SC degree scale, r = 0.602.
+- claim: fig3-fc-granularity
+  outcome: reproduced
+  notebook: reproduce_domhof_2021.ipynb
+  output: claim:fig3-fc-granularity
+  notes: Correlations with 1/N are -0.780 for FC degree scale, -0.839 for FC modularity and +0.908 for FC
+    clustering, all beyond |r| > 0.7319 and modularity and clustering with opposite signs; FC
+    characteristic path length gives -0.565 and does not pass.
+  deviations:
+  - The FC is the deposited FC; the BOLD notebook shows it equals the FC recomputed from the BOLD
+    dataset to 5e-9, so the two readings the claims file allows give the same result. This holds for
+    every claim on empirical FC.
+- claim: fig3a-fc-shape-atlases-5-11
+  outcome: reproduced
+  notebook: reproduce_domhof_2021.ipynb
+  output: claim:fig3a-fc-shape-atlases-5-11
+  notes: The two largest median FC degree shapes are Craddock 38 (5, 11.60) and Schaefer 100 (11, 10.45);
+    the third is Craddock 56 (6, 7.71). SC and FC median shapes correlate at r = 0.610 across
+    parcellations.
+- claim: fig4-granularity-inverse-better
+  outcome: not_reproduced
+  notebook: reproduce_domhof_2021.ipynb
+  output: claim:fig4-granularity-inverse-better
+  notes: The R2 of a line on N exceeds that on 1/N for 7 of the 14 measures (SC degree shape and scale, PL
+    closeness scale, PL efficiency, FC degree scale, FC modularity, rho SC,FC), by at most 0.095 (FC
+    degree scale, 0.704 against 0.609), and is lower for the other 7, by up to 0.389 (SC clustering, 0.483
+    against 0.872). The criterion asks that it exceed for none (and for at most 3 for partial). The part
+    that the linear form explains less for many measures holds; the part that it never explains more
+    does not. The paper's code fits only 1/N (granularity_dependence), so the paper's linear comparison
+    could not be checked against its code. The medians and the R2 of the 1/N fits follow the code.
+- claim: fig4-granularity-residuals
+  outcome: partially_reproduced
+  notebook: reproduce_domhof_2021.ipynb
+  output: claim:fig4-granularity-residuals
+  notes: The ratio of residual to raw standard deviation across parcellations is 0.272 for SC modularity,
+    0.358 for SC clustering, 0.419 for FC clustering and 0.544 for FC modularity, which misses the
+    criterion's 0.5. Of the other 10 measures 8 keep a ratio above 0.7 (the criterion asks for 7); FC
+    degree scale (0.625) and rho SC,FC (0.653) do not. The FC modularity ratio is still lower than any
+    of the other 10, so the effect is present but holds only in part by the criterion's thresholds,
+    which the claims file fixed, not the paper.
+- claim: fig5-subject-correlations-across-parcellations
+  outcome: reproduced
+  notebook: reproduce_domhof_2021.ipynb
+  output: claim:fig5-subject-correlations-across-parcellations
+  notes: Median between-parcellation correlations across subjects are 0.816 to 0.972 for the high group
+    (rho SC,FC lowest, FC modularity highest) and 0.178 to 0.785 for the low group (FC degree scale
+    highest, PL closeness shape lowest). Every high-group median exceeds every low-group one; means 0.906
+    and 0.466.
+- claim: fig5ef-craddock38-lower
+  outcome: reproduced
+  notebook: reproduce_domhof_2021.ipynb
+  output: claim:fig5ef-craddock38-lower
+  notes: Craddock 38 (5) has the lowest mean correlation with the other 18 parcellations for FC degree
+    scale (0.545), FC modularity (0.941) and FC clustering (0.903), 3 of 4 metrics. For FC degree shape
+    it ranks 8th (0.675) and MIST 31 is lowest (0.421).
+- claim: fig6a-gof-heterogeneity-top-atlases
+  outcome: blocked
+  blocked_by: too_large
+  notebook: reproduce_domhof_2021.ipynb
+  output: blocked:simulations
+  notes: Needs the goodness-of-fit of both models, which neither dataset holds (no simulated FC or grid
+    results in any zip; finding 1). Rerunning the grid searches means 46,694,400 simulations per model (19
+    parcellations x 200 subjects x 4 session FCs x 3072 grid points). A numpy Euler loop of the delay-coupled
+    phase model at N = 100 takes 270 us per step, 18.9 s per 4200 s simulation, and with the neural mass
+    model's 255,000 steps at the same cost per step the estimate is about 1.14 million CPU hours, nearly
+    12,000 days on the runner's 4 CPUs, against a 5-hour run. The estimate times the integration loop only
+    and so is a lower bound. Nothing was simulated.
+- claim: fig6c-model-agreement
+  outcome: blocked
+  blocked_by: too_large
+  notebook: reproduce_domhof_2021.ipynb
+  output: blocked:simulations
+  notes: Depends on fig6a-gof-heterogeneity-top-atlases, blocked as too large (the model simulations,
+    estimated at about 1.14 million CPU hours).
+- claim: fig4op-gof-granularity
+  outcome: blocked
+  blocked_by: too_large
+  notebook: reproduce_domhof_2021.ipynb
+  output: blocked:simulations
+  notes: Depends on fig6c-model-agreement and so on the model simulations, blocked as too large.
+- claim: fig6b-subject-gof-correlations
+  outcome: blocked
+  blocked_by: too_large
+  notebook: reproduce_domhof_2021.ipynb
+  output: blocked:simulations
+  notes: Depends on fig6a-gof-heterogeneity-top-atlases, blocked as too large (the model simulations).
+- claim: fig7a-granularity-correlations
+  outcome: reproduced
+  notebook: reproduce_domhof_2021.ipynb
+  output: claim:fig7a-granularity-correlations
+  notes: All six correlations with 1/N pass |r| > 0.7319 (two-sided 0.05 Bonferroni over 136 pairs, 17
+    df) - SC modularity -0.962, SC clustering 0.934, FC modularity -0.839, FC clustering 0.908, FC
+    degree scale -0.780, rho SC,FC 0.757. No other measure passes; the largest is SC degree scale at
+    0.602.
+- claim: fig7a-metric-gof-correlations
+  outcome: blocked
+  blocked_by: too_large
+  notebook: reproduce_domhof_2021.ipynb
+  output: blocked:simulations
+  notes: Needs the median goodness-of-fit of both models (fig6a-gof-heterogeneity-top-atlases), blocked as
+    too large (the model simulations).
+- claim: fig7d-pc1-variance
+  outcome: reproduced
+  notebook: reproduce_domhof_2021.ipynb
+  output: claim:fig7d-pc1-variance
+  measured: [47.98, 35.64]
+  notes: PC1 explains 47.98% and PC2 35.64% of the variance of the 19 x 15 z-scored group medians. With FC
+    measures taken as medians of subject means over sessions, 48.20% and 35.40%.
+- claim: fig7c-pc1-explains-gof
+  outcome: blocked
+  blocked_by: too_large
+  notebook: reproduce_domhof_2021.ipynb
+  output: blocked:simulations
+  notes: Needs the median goodness-of-fit of both models, blocked as too large (the model simulations).
+    The PC1 scores themselves are computed in fig7d-pc1-variance.
+- claim: fig7e-two-pcs-explain-gof
+  outcome: blocked
+  blocked_by: too_large
+  notebook: reproduce_domhof_2021.ipynb
+  output: blocked:simulations
+  notes: Depends on fig7c-pc1-explains-gof and so on the model simulations, blocked as too large.
+- claim: figs7-granularity-removed-pc1
+  outcome: blocked
+  blocked_by: too_large
+  notebook: reproduce_domhof_2021.ipynb
+  output: blocked:simulations
+  notes: Depends on fig7e-two-pcs-explain-gof and so on the model simulations, blocked as too large.
+- claim: fig7b-pc2-shape-loadings
+  outcome: blocked
+  blocked_by: too_large
+  notebook: reproduce_domhof_2021.ipynb
+  output: blocked:simulations
+  notes: The criterion sets the sign of PC2 by its regression coefficient on the median goodness-of-fit,
+    which needs the model simulations (blocked as too large). Not judged - in the PCA of
+    fig7d-pc1-variance the PC2 loadings of SC degree shape (+0.357), PL closeness shape (+0.351) and FC
+    degree shape (+0.329) share one sign and PL efficiency (-0.315) has the other, so under one of the
+    two signs the pattern of the claim appears; which sign the criterion picks cannot be computed.
+- claim: figs8-subject-rho-negative
+  outcome: blocked
+  blocked_by: too_large
+  notebook: reproduce_domhof_2021.ipynb
+  output: blocked:simulations
+  notes: Needs the per-subject goodness-of-fit, blocked as too large (the model simulations).
+- claim: figs9a-subject-pc1-weak
+  outcome: blocked
+  blocked_by: too_large
+  notebook: reproduce_domhof_2021.ipynb
+  output: blocked:simulations
+  notes: Needs the per-subject goodness-of-fit, blocked as too large (the model simulations).
+- claim: fig8a-multivariate-subject-regression
+  outcome: blocked
+  blocked_by: too_large
+  notebook: reproduce_domhof_2021.ipynb
+  output: blocked:simulations
+  notes: Needs the per-subject goodness-of-fit, blocked as too large (the model simulations).
+- claim: fig8d-coefficients-inconsistent
+  outcome: blocked
+  blocked_by: too_large
+  notebook: reproduce_domhof_2021.ipynb
+  output: blocked:simulations
+  notes: Depends on fig8a-multivariate-subject-regression and so on the model simulations, blocked as too
+    large.
+- claim: fig9-simulated-empirical-fc-group
+  outcome: blocked
+  blocked_by: too_large
+  notebook: reproduce_domhof_2021.ipynb
+  output: blocked:simulations
+  notes: Needs the simulated FC at each grid maximum, which is not deposited; blocked as too large (the
+    model simulations).
+- claim: fig10-simulated-empirical-fc-subjects
+  outcome: blocked
+  blocked_by: too_large
+  notebook: reproduce_domhof_2021.ipynb
+  output: blocked:simulations
+  notes: Depends on fig9-simulated-empirical-fc-group and so on the model simulations, blocked as too
+    large.
+findings:
+- kind: data_missing
+  about: data
+  severity: major
+  datasets:
+  - ebrains-3pmm-fpw
+  - ebrains-f9dp-wcq
+  notebook: reproduce_domhof_2021.ipynb
+  output: finding-no-simulations
+  statement: Neither dataset holds the simulated FCs, the goodness-of-fit grids or the graph measures of
+    the simulated FC on which 15 of the paper's main findings rest (Figures 6 to 10 and S6 to S10). The
+    connectome zips hold only 0ImageProcessing, 1StructuralConnectivity and 2FunctionalConnectivity; the
+    paper's code repository says these derived data can be distributed by the authors on request.
+    Rerunning the grid searches is estimated at over a million CPU hours.
+- kind: identifier_missing
+  about: data
+  severity: minor
+  datasets:
+  - ebrains-3pmm-fpw
+  - ebrains-f9dp-wcq
+  notebook: bold_check_domhof_2021.ipynb
+  output: finding-no-hcp-ids
+  statement: Subjects are named 000 to 199 in both datasets, with no HCP subject identifier. They cannot be
+    matched to the paper's subject list (SubjectIDList.txt in its code) or to HCP data such as sex and
+    age. The two datasets can be matched to each other by folder name, which the identical FC shows to be
+    the same subject.
+- kind: other
+  about: data
+  severity: minor
+  datasets:
+  - ebrains-f9dp-wcq
+  notebook: bold_check_domhof_2021.ipynb
+  output: finding-listing-names
+  statement: The data proxy lists every file of EBRAINS:F9DP-WCQ v1.0 with a v1.0/ prefix (v1.0/031-MIST.zip),
+    but a file cannot be read under that name, as the proxy redirects into the bucket's v1.0 folder and
+    adds the prefix again; the same file opens without the prefix.
+- kind: paper_inconsistency
+  statement: The Results (Parcellation-Induced Heterogeneity of Modeling Results, paragraph 1) name the
+    Desikan-Killiany, von Economo-Koskinas and AAL atlases as atlas indices 16, 17 and 18, which Table 1
+    gives as 15, 16 and 17 (18 is Destrieux).
+- kind: methods_unavailable
+  statement: The Results compare a linear and an inverse dependence on the number of parcels (Figure 4),
+    but the published code fits only the inverse (granularity_dependence), so how the linear fits were
+    made is not available. With the group medians the code uses, the linear fit gives the higher R2 for 7
+    of 14 measures, by at most 0.095. Question for the authors - were the linear fits made on the same
+    medians, and which measures did the statement cover?
