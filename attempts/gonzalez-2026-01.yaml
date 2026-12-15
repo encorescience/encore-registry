@@ -324,7 +324,7 @@ outcomes:
   - Projections use all NREM bins of each epoch (the claims file's main reading); cells silent in a sleep epoch get weight
     0.
 - claim: fig5b-pre-sleep-near-zero
-  outcome: partially_reproduced
+  outcome: not_reproduced
   notebook: sleep_membership.ipynb
   output: claim:fig5b-pre-sleep-near-zero
   measured:
@@ -340,13 +340,6 @@ outcomes:
     outcome, partially reproduced, was judged on it. Session counts differ from the paper's degrees of freedom (9 and 11).
     With sub-M05 20240731 refitted after correcting its 6 s clock offset, reading (a) CA1-RSC ripples p = 0.051; without it
     p = 0.053.
-  proposed:
-    outcome: not_reproduced
-    reason: The round-2 verifier found that reading (a) was applied to both pairs where the claims file applies it to CA1-CA3
-      only. Under reading (a) as the claims file gives it, and under (b), the CA1-RSC ripple test gives t = 2.09, p = 0.061,
-      so the significance pattern fails, and only one t value is within tolerance; neither the reproduced nor the partial
-      clause of the criterion holds (sleep_membership.ipynb, claim:fig5b-pre-sleep-near-zero). The same holds with sub-M05
-      20240731 corrected for its clock offset (p = 0.051, cell clock-offset-check).
 - claim: ed17c-weights-stable-ca1-rsc
   outcome: reproduced
   notebook: sleep_membership.ipynb
@@ -354,25 +347,19 @@ outcomes:
   notes: Per-session r of absolute first-dimension CA1 weights pre against post; CA1-RSC 0.696 against CA1-CA3 0.379, 10/12,
     p = 0.0049; with partner weights 0.817 against 0.428, 10/12, p = 0.0093.
 - claim: ed17d-ca1-ca3-aligns-after-maze
-  outcome: reproduced
+  outcome: partially_reproduced
   notebook: sleep_membership.ipynb
   output: claim:ed17d-ca1-ca3-aligns-after-maze
   notes: Smallest angle to the maze subspace; CA1-CA3 CA1 weights post 51.3 against pre 58.1 degrees (8/12, p = 0.042), partner
     38.0 against 43.1 (9/12, p = 0.034); CA1-RSC p = 0.68 and 0.27. With sub-M05 20240731 refitted after correcting its 6
     s clock offset, CA1-CA3 CA1 weights post smaller in 8/12, p = 0.052, partner weights 9/12, p = 0.034, CA1-RSC p = 0.68
-    and 0.27; without the session p = 0.083 and 0.054.
+    and 0.27; without the session p = 0.083 and 0.054. The outcome is judged on the corrected fit; the CA1-CA3 change holds
+    only in the partner-weight variant.
   deviations:
   - Assumption; the sleep subspaces keep the maze subspace's number of significant dimensions, as no surrogate test was run
     on the sleep epochs (it would have doubled the notebook's run time). The paper does not say how the sleep subspaces' dimensions
     were chosen.
   assumed: true
-  proposed:
-    outcome: partially_reproduced
-    reason: The recorded outcome rests on sub-M05 20240731, whose position and speed are about 6 s off the spike clock (finding
-      10). Refitted with its behaviour timestamps moved by 6 s, which brings its spatial information peak to no shift, the
-      main test (CA1 weights) gives p = 0.052, just above 0.05, while the partner-weight variant the criterion names still
-      holds (p = 0.034) and CA1-RSC shows no change (p = 0.68 and 0.27); without the session p = 0.083 and 0.054. The effect
-      is in the stated direction but holds only in the variant (sleep_membership.ipynb, cell clock-offset-check).
 - claim: fig5d-replay-and-subspace-correlation
   outcome: blocked
   blocked_by: other
@@ -999,3 +986,41 @@ verifications:
     response: Kept as critical. The check now also refits the session with its position and speed timestamps moved by 6 s;
       the CA1 spatial information then peaks at no shift (0.543 bits per spike). That speed carries the same offset as position
       is not shown separately. The finding is about the one version published, 0.260319.2023, now given under versions.
+- date: '2026-12-15'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebooks)
+  reviewed: Round 3. The two proposed changes of outcome, for fig5b-pre-sleep-near-zero and ed17d-ca1-ca3-aligns-after-maze,
+    and the analysis behind them in the executed notebooks of the final revision (sleep_membership.ipynb, the claim cells
+    and the cell clock-offset-check; maze_subspaces.ipynb, the clock checks), with the helper module subspace.py and the claims
+    file.
+  results:
+  - claim: fig5b-pre-sleep-near-zero
+    agrees: true
+    outcome: not_reproduced
+    reason: S20 tests the per-session pre-maze values from S17's table, which comes from the sleep covariance matrices of the
+      maze fits. The readings now follow the claims file; (a) drops sessions with no significant dimension for CA1-CA3 only,
+      and (b) keeps all 12 sessions for both pairs. The old (a') is kept but labelled as a variant against the claims file.
+      Both readings fail the criterion. Only one t value of four is within tolerance (CA1-RSC NREM, 1.94 against 1.95), so
+      the reproduced clause fails. The signs match, but the significance pattern does not; CA1-RSC ripples give t = 2.09,
+      p = 0.061. The partial clause therefore fails too. With sub-M05 20240731 corrected for its offset, CA1-RSC ripples give
+      p = 0.051. Without the session they give p = 0.053. The outcome is the same either way. The change lowers the outcome
+      and follows my round-2 point. Reading (a) gives n = 11 for CA1-CA3, where the paper's S(9) implies 10. The record reports
+      this, and it does not change the outcome.
+    response: The outcome is set to not_reproduced and the proposal removed; the notebook's result cell and summary and the
+      README now give it.
+  - claim: ed17d-ca1-ca3-aligns-after-maze
+    agrees: true
+    outcome: partially_reproduced
+    reason: M8 shows the session's spatial information peaking at +6 s. M47 refits it with the behaviour timestamps moved 6
+      s earlier (subspace.py:128-130), and spatial information then peaks at 0 s (0.543). I accept the corrected fit; the correction
+      is made on the data, not chosen for a result, it is applied to every claim in S35, and per S36 it changes no other outcome
+      in this notebook. With the corrected session the main test (CA1 weights) gives post smaller in 8 of 12 sessions, p =
+      0.052, so it fails p < 0.05. The partner-weight variant named in the criterion holds; 9 of 12, p = 0.034. The CA1-RSC
+      part holds; p = 0.68 and 0.27. The angle code in S35 matches S26's. The criterion defines only a reproduced clause. My
+      stated rule from round 1 is to use partially_reproduced when a multi-part criterion holds in some parts. Here the CA1-RSC
+      part holds and the CA1-CA3 part holds only in the variant, so partial fits that rule. Without the session, both CA1-CA3
+      tests fail (p = 0.083 and 0.054, n = 11). The outcome sits at the 0.05 boundary either way (0.042 as given, 0.052 corrected).
+      The sleep subspaces' number of dimensions is still an assumption, so assumed true remains correct.
+    response: The outcome is set to partially_reproduced, with assumed kept, and the proposal removed; the notes say the outcome
+      is judged on the corrected fit and holds only in the partner-weight variant, and the notebook's result cells, summary
+      and the README now give it.

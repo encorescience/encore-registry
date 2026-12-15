@@ -25,9 +25,9 @@ recordings of DG, CA3, CA2 and CA1 in 3 head-fixed sessions.
 | Navigation recruits deep, odor superficial CA1 cells (Fig. 3d) | Partially reproduced |
 | Odor and maze subspaces comparable (ED Fig. 10b) | Reproduced |
 | Post-maze reactivation of maze subspaces (Fig. 5b) | Reproduced |
-| Pre-maze t statistics (Fig. 5b) | Partially reproduced (not reproduced proposed for round 3) |
+| Pre-maze t statistics (Fig. 5b) | Not reproduced |
 | Sleep weights more stable for CA1-RSC (ED Fig. 17c) | Reproduced |
-| CA1-CA3 sleep subspace aligns after the maze (ED Fig. 17d) | Reproduced (assumption; partially reproduced proposed for round 3) |
+| CA1-CA3 sleep subspace aligns after the maze (ED Fig. 17d) | Partially reproduced (assumption) |
 | RSC rates stable across sleep (ED Fig. 17g) | Reproduced |
 | Members not worse isolated (ED Fig. 15) | Not reproduced (assumption) |
 | RNN, UMAP, place fields, peer prediction, replay, cross-correlograms, bin sizes, spike subsampling, remapping, spatial weights (12 claims) | Blocked: not attempted in the run's time |
@@ -54,10 +54,10 @@ the probe depth axis. The claims built on the novel-maze fits are repeated with 
 refitted after correcting its offset, and without it.
 
 - `maze_subspaces.ipynb`: cell counts, maze pCCA, weight overlap and inequality, rotations, CCA,
-  variance, and the two-maze claims. About 26 minutes.
+  variance, and the two-maze claims. About 36 minutes.
 - `sleep_membership.ipynb`: subspace members, sleep projections and sleep subspaces, and sorting
-  quality. About 12 minutes.
-- `odor_sessions.ipynb`: the odor sessions against the novel-maze fits. About 22 minutes.
+  quality. About 21 minutes.
+- `odor_sessions.ipynb`: the odor sessions against the novel-maze fits. About 40 minutes.
 - `subspace.py`: loading, binning, pCCA from a covariance matrix, surrogate tests, principal
   angles, trials from position, clock checks and the per-session analyses. Other notebooks on
   this dandiset can import it.
