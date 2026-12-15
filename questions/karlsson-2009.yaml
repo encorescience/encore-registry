@@ -1,0 +1,38 @@
+# Questions from attempt karlsson-2009-01 (author revision after verifier round 1, 2026-12-14) about
+# the claims file claims/karlsson-2009.yaml. Each is asked under docs/protocol.md, "Hand over for
+# verification", on a point the verifier reported. The attempt applied the criteria as written.
+dataset: crcns:hc-6
+paper: doi:10.1038/nn.2344
+questions:
+- claim: supp11-five-spike-local-rate
+  asked: 2026-12-14
+  question: The claim takes the first and last of five evenly spaced spikes per event, and the legend
+    defines the five as the first spike, the last spike and three spikes between, so the comparison of
+    the first and last cells is the same as in fig5-first-cell-higher-local-rate-e2. The paper prints
+    p < 0.01 here and p < 0.002 in the main text for E2. Does the claims file read the five-spike
+    comparison as the paper means it, or does Supplementary Fig. 11 compare something else (for example
+    all five spikes, or a different set of events)?
+  passage: Supplementary Figure 11 legend, "We chose, for each replay event, the first spike, the last
+    spike, and three evenly spaced spikes in between ... We found that the first cell (the cell that
+    fired the first spike) tended to have a higher local spatial rates in E2 (Rank-sum, p < 0.01)";
+    Results, Local spatial input, "the first cell had a higher local firing rate than the last cell
+    (Rank-sum, p < 0.002)".
+  why: Under the claims file's reading the test repeats Figure 5 exactly (E2 p = 0.46 here), so the
+    claim adds nothing; if the paper compared all five spike positions, the test and possibly the
+    outcome would differ. The verifier reported it as a possible misreading.
+- claim: e1-local-replay-first-run
+  asked: 2026-12-14
+  question: The header's replay significance says "p is the fraction of shuffled R2 above the event's".
+    A shuffle that reverses the bin order always ties the event's R2, so the tie rule matters for events
+    of few decoded bins. The Supplementary Fig. 14 legend counts an event significant if its R2 "was
+    greater than 95% of the R2 values from the shuffled distributions", under which ties count against
+    the event. Should the header say that a tied shuffle counts against the event (p is the fraction of
+    shuffled R2 at least the event's)?
+  passage: Methods, Analysis of neural data, paragraph 5, "The p-value for the event was the proportion
+    of the shuffled R2 values that was greater than the R2 value of the actual event"; Supplementary
+    Figure 14 legend; Results, Awake replay in E1, "much greater than the 5% expected by chance".
+  why: With ties counted for the event, events of 3 or 4 decoded bins pass far more often than 5% under
+    the test's own null (the verifier found 0.30 and 0.073 on random posteriors), and the first-run
+    fraction is 0.488, within tolerance; with ties counted against it is 0.408, outside, and the outcome
+    is partially reproduced. The attempt uses ties against the event as an assumption and shows the
+    strict rule as a variant. The same rule applies to every replay-fraction claim.
