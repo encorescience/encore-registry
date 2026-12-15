@@ -10,9 +10,9 @@ series, ICA components and landmark files for the template alignment.
 |---|---|
 | Point spread function ranges (S1 Data, data elsewhere) | Reproduced |
 | Global Delta F/F correlated with walking, R2 = 0.37 +/- 0.19 | Reproduced |
-| Photobleaching after 30 s, 13% (GCaMP6) and 20% (ArcLight) | Blocked: too large (ArcLight half measured) |
+| Photobleaching after 30 s, 13% (GCaMP6) and 20% (ArcLight) | Blocked: too large (verified outcome); now measured on both halves, 14.5% and 11.7%, and a change to reproduced is proposed for a third verification round |
 | Turning components, Pearson R 0.63 and 0.59 | Reproduced, resting on an assumption |
-| V-shaped components lead by 68 ms (GCaMP6f) | Reproduced, resting on assumptions (2 of the paper's 6 pairs) |
+| V-shaped components lead by 68 ms (GCaMP6f) | Reproduced, resting on assumptions (2 of the paper's 6 pairs, labels by the code's colour order); the verifier would rate it partially reproduced |
 | Fourteen claims on brain regions or activity-related components | Blocked: metadata insufficient |
 | norpA, Cha-Gal4, TH-Gal4 and TH and DDC claims (seven) | Blocked: data missing |
 | Two-photon comparison | Blocked: other |
@@ -22,11 +22,11 @@ in a brain region, and the deposited components carry no activity-related labels
 blocked for that. The attempt record, with the reasons and the differences from the paper's
 method, is [`attempts/aimon-2019-01.yaml`](../../attempts/aimon-2019-01.yaml).
 
-- `reproduce_aimon_2019.ipynb`: the analysis. It takes about fifteen minutes, most of it streaming
+- `reproduce_aimon_2019.ipynb`: the analysis. It takes seven to ten minutes, most of it streaming
   the preprocessed volumes of six flies (38 GB compressed) to take their global mean.
-- `photobleaching.ipynb`: the ArcLight half of the photobleaching claim. It streams the first 36 s
-  of the first raw recording of six ArcLight flies (about 32 GB compressed). The GCaMP6 half (about
-  200 GB) did not fit in the 60 minutes allowed.
+- `photobleaching.ipynb`: the photobleaching claim. It streams the first 36 s of the first raw
+  recording of 26 flies (6 ArcLight, 20 GCaMP6; about 230 GB compressed), which took about ten
+  minutes.
 - `fly1.py`: listing and streaming the bucket's files, the per-frame means of a volume series and
   of time windows of a raw series, the component maps, and the turning-component rule and lag of
   the paper's code.

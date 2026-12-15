@@ -58,31 +58,42 @@ outcomes:
 - claim: methods-photobleaching
   outcome: blocked
   blocked_by: too_large
-  notes: The criterion needs the raw reconstructed volumes before detrending, and a gzip stream cannot be entered
-    in the middle, so the first 36 s of each first recording must be decompressed (the whole file for the files
-    that store time before the layers). For the 26 GCaMP6 and ArcLight flies with a frame rate in the Renaming notes
-    this is about 230 GB. A run of the whole in photobleaching.ipynb timed out at 3600 s (the run that was kept
-    stops at the ArcLight flies); development runs, not kept, took 20 and 49 minutes, as the archive's rate varies.
-    So the GCaMP6 half (20 flies, 197 GB to decompress) is blocked as too large, and the ArcLight half (6 flies,
-    32 GB) is measured, as the verifier asked. ArcLight decrease after 30 s, reading (a) with 1 s means 11.7% (SD
-    1.3, 5 flies), inside 20 +/- 13; reading (a) with single frames -2.7% (5 flies; the first frame of AOL3 and
-    AOL6 is dim, 0.71 and 0.63 of the second); reading (b) from 5 s 6.2% (single frames) and 5.7% (1 s means), 6
-    flies, below 7. AOL1a starts with frames of zero intensity (excitation light off), so reading (a) is not defined
-    for it and it is left out of that reading.
+  notes: The verified outcome, blocked as too large, is kept, as round 2 may not change it; the claim was then
+    run in full and the change to reproduced is proposed. The criterion needs the raw reconstructed volumes before
+    detrending, and a gzip stream cannot be entered in the middle, so the first 36 s of each first recording are
+    decompressed (the whole file for the files that store time before the layers), about 230 GB for the 26 flies
+    with a frame rate in the Renaming notes. photobleaching.ipynb now reads all of it in about ten minutes (ArcLight
+    32 GB in 1.6 min, GCaMP6 197 GB in 8.2 min). Under reading (a) with 1 s means the decrease after 30 s is 14.5%
+    (SD 9.0, 18 GCaMP6 flies), inside 13 +/- 9, and 11.7% (SD 1.3, 5 ArcLight flies), inside 20 +/- 13; the 20x
+    GCaMP6 set (GOL1 to GOL5 and GSB1 to GSB7) gives 19.4% (SD 6.4, 11 flies), also inside. Under the other readings
+    the GCaMP6 means are inside (11.2% and 14.8% from single frames at the start, 6.1% to 8.0% from 5 s) and the
+    ArcLight means are not (-2.7% from single frames, as the first frame of AOL3 and AOL6 is dim, 0.71 and 0.63
+    of the second; 6.2% and 5.7% from 5 s, below 7). The 20x set by folder alone (GOL1 to GOL5, 4 flies under reading
+    a) gives 22.6% with 1 s means, just outside. AOL1a, GOL5a and GOL7 start with the excitation light off and are
+    left out of reading (a); GOL1a lasts 31.7 s and has no value under reading (b). The paper's N are 12 and 6.
   notebook: photobleaching.ipynb
   output: claim:methods-photobleaching
   deviations:
-  - Only the ArcLight flies are run; the GCaMP6 half did not fit in the time allowed for a notebook.
-  - 'AOL1a, whose first second holds frames of zero intensity, is left out of reading (a): its first frame holds
-    no fluorescence.'
+  - 'AOL1a, GOL5a and GOL7, whose first second holds no fluorescence (the excitation light off), are left out of
+    reading (a), a case the criterion does not foresee.'
+  - The behaving flies GSB1 to GSB7 are taken as 20x for the claims file's 20x reading, from the S5 Fig legend
+    ("All the data was recorded with a 20x NA = 1.0 objective unless noted otherwise"); the folders give the objective
+    of the odor and light flies only. The reading over all GCaMP6 flies, which meets the criterion too, does not
+    depend on it.
+  - TGSB1 and TGSB2 are left out, as the Renaming notes give no frame rate for them.
+  proposed:
+    outcome: reproduced
+    reason: Both halves now run in about ten minutes (photobleaching.ipynb), so the claim is not too large. Under
+      reading (a) with 1 s means, GCaMP6 14.5% (18 flies) and ArcLight 11.7% (5 flies) are both within the paper's
+      SDs, which is the criterion; the 20x GCaMP6 set gives 19.4% (11 flies), also inside.
 - claim: fig2c-stimulus-regions
   outcome: blocked
   blocked_by: metadata_insufficient
   notes: The measure is averaged in the template's large regions using the data set's template alignment. The TemplateAlignment
-    folders hold only the landmark coordinates in each fly's background volume and that volume (34 to 37 layers);
+    folders hold only the landmark coordinates in each fly's background volume and that volume (30 to 37 layers);
     the template's landmark coordinates, the transform and the region masks in the fly's space are not deposited,
-    and the background volume's layers do not match the 9 to 12 layers of the preprocessed volumes, with no mapping
-    given. No voxel can be assigned to a region, so no region response can be computed. Building a registration
+    and the background volume's layers do not match the 9 to 11 layers of the same flies' preprocessed volumes,
+    with no mapping given. No voxel can be assigned to a region, so no region response can be computed. Building a registration
     from guessed template landmarks would be a method of this attempt, not the paper's. The stimulus files (FlashOdor.mat)
     and preprocessed volumes are present. GOL8/TemplateAlignment.tar.gz holds the same two files as the other folders
     (background volume and its landmark points), and TDGSB2_psfproj_dff_kfAvROI.mat holds one series per component
@@ -182,17 +193,18 @@ outcomes:
   notebook: reproduce_aimon_2019.ipynb
   output: claim:fig5-turning-components-r
   measured:
-  - 0.633
-  - 0.649
+  - 0.622
+  - 0.61
   notes: 'Six behaving pan-neuronal flies (GSB1 to GSB5, GSB7). Four have shape colours in the paper''s code, and
     each code selection is the one the deposited data give: GSB2 (claw-like 4 and 5, inverted V 8 and 3, 0-based),
-    GSB1 (claw-like 2, 4 and 6, V 1), GSB4 (claw-like 37 and 6, V 4) and GSB7 (claw-like 7 and 4, V 2). Over the
-    9 claw-like components mean R 0.633 (SD 0.185) and over the 5 inverted V ones 0.649 (SD 0.128), inside 0.63
-    +/- 0.16 and 0.59 +/- 0.20. Reading (b), the top one of each shape per side per fly, 0.622 (8) and 0.649 (5);
-    reading (a), the labelled components the 0.85 rule takes (code columns, components 1 to 3 excluded), 0.622 (8)
-    and 0.610 (3). All inside. Without shapes, the 0.85 rule takes 19 components, mean R 0.629, and the other selection
-    readings 0.567 to 0.595. The paper counts 12 and 8 components; 9 and 5 have colours here, and GSB3 and GSB5
-    have none. The measured values are those over all labelled components.'
+    GSB1 (claw-like 2, 4 and 6, V 1), GSB4 (claw-like 37 and 6, V 4) and GSB7 (claw-like 7 and 4, V 2). Reading
+    (a), the labelled components the 0.85 rule takes (code columns, components 1 to 3 excluded), mean R 0.622 over
+    8 claw-like components and 0.610 over 3 inverted V ones, inside 0.63 +/- 0.16 and 0.59 +/- 0.20; these are
+    the measured values. Reading (b), the top one of each shape per side per fly, 0.622 (8) and 0.649 (5). Over all
+    labelled components, which include some that only the code''s 0.8 rule takes and so are neither reading, 0.633
+    (9, SD 0.185) and 0.649 (5, SD 0.128). All inside. Without shapes, the 0.85 rule takes 19 components, mean R
+    0.629, and the other selection readings 0.567 to 0.595. The paper counts 12 and 8 components; 9 and 5 have colours
+    here, and GSB3 and GSB5 have none.'
   deviations:
   - 'Assumption. The shapes (inverted V, claw-like) could not be judged from the maps here; the maps of the taken
     and labelled components are shown in the notebook. They are taken from the colours the paper''s code gives the
@@ -221,7 +233,9 @@ outcomes:
     ms, GSB1 30 and 70 ms); over all six pairs, the criterion read without the statement''s GCaMP6f restriction,
     the mean is 93.5 ms, outside (106.2 ms with GSB1''s top claw-like component only). That restriction is asked
     of a reader (questions/aimon-2019.yaml). The cross-correlations are flat near their peaks (10 to 33 samples
-    within 1% of the maximum), so each lag is poorly fixed.'
+    within 1% of the maximum), so each lag is poorly fixed. The result holds on 2 of the paper''s 6 pairs, with the
+    labels taken from the code''s colour order; in both pairs the V component is the one of lower index in that
+    order, so with the labels swapped the claw-like component would lead.'
   deviations:
   - Assumption. The shapes are the colours of the paper's code (see fig5-turning-components-r).
   - Assumption. Sample interval 0.01 s for GSB4, whose series has as many frames as its 100 Hz behaviour video and
@@ -314,8 +328,8 @@ findings:
   output: finding-template-alignment
   statement: The TemplateAlignment folders hold the landmark coordinates in each fly's background volume and that
     volume, but not the template's landmarks, the transform or the region masks in the fly's space, and the background
-    volume (34 to 37 layers) does not match the layers of the preprocessed volumes and component maps (9 to 12),
-    with no mapping given. No voxel or component can be assigned to a brain region, which blocks 14 of the paper's
+    volumes (30 to 37 layers) do not match the layers of the same flies' preprocessed volumes (9 to 11), with no
+    mapping given. No voxel or component can be assigned to a brain region, which blocks 14 of the paper's
     claims (a fifteenth, fig6b-ppl1-match, also lacks the TH-Gal4 flies' components).
 - kind: metadata_insufficient
   about: data
@@ -351,7 +365,7 @@ findings:
   output: finding-missing-groups
   statement: Recordings the paper analyses are not in the data set. The norpA fly, the Cha-Gal4 behaving fly, the
     GFP controls, the TH-Gal4 and DDC-Gal4 ArcLight flies and the bead recordings are not deposited, and the two
-    TH-Gal4-only flies have neither behaviour nor components. Six claims are blocked for this.
+    TH-Gal4-only flies have neither behaviour nor components. Seven claims are blocked for this.
 - kind: metadata_error
   about: data
   severity: minor
@@ -382,9 +396,10 @@ findings:
   severity: minor
   notebook: photobleaching.ipynb
   output: claim:methods-photobleaching
-  statement: The raw recording AOL1a begins with frames of zero intensity (the excitation light off) for at least
-    its first second, which the data set does not mention; a measure taken from the first frame is undefined for
-    it.
+  statement: The raw recordings AOL1a, GOL5a and GOL7 begin with the excitation light off, which the data set does
+    not mention. In AOL1a and GOL7 every frame of the first second is below half the intensity at 5 s (a few are
+    exactly zero; the first-second mean of AOL1a is -0.012), and in GOL5a the first 86 frames (0.86 s) are. A measure
+    taken from the first frame is undefined for them.
 - kind: metadata_insufficient
   about: data
   severity: minor
@@ -584,3 +599,142 @@ verifications:
     outcome: blocked
     reason: All ArcLight flies are pan-neuronal.
     response: No change.
+- date: '2026-12-15'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: 'The full executed notebooks of the first revision (reproduce_aimon_2019.ipynb and photobleaching.ipynb), the helper module, the claims file, the paper and the attempt record. Its report is transcripts/aimon-2019/verifier-2-report.md. No finding in the record is rated critical; the verifier names finding 1 (the descriptor''s column order) as the nearest to critical and keeps it at major, as the evidence is only co-occurrence, the order cannot be told in GSB1 and the correlations are mixed. Its other points: finding 8 said six claims where seven are data_missing (now seven); the background volume layer range 34 to 37 was not shown (all twenty are now printed, 30 to 37); cell 15 said 9 to 11 layers while GOL1 has 12 (GOL1 has no alignment folder; the text now says 9 to 11 in the same flies, and cell 14 prints the layers of the flies without one); the README said fifteen minutes where the run took 9.6 (now seven to ten minutes); finding 14 said zero intensity where only 2 frames are zero (reworded).'
+  results:
+  - claim: s2-psf-resolution
+    agrees: true
+    outcome: reproduced
+    reason: 'Agrees (cell 28).'
+    response: 'No change.'
+  - claim: methods-photobleaching
+    agrees: false
+    reason: 'Does not fully agree. The record''s own notes say that development runs of the whole set took 20 and 49 minutes, inside the 60-minute limit, and the only failed run, the 3600 s timeout, appears in no printed output. The kept run read 32 GB in 3.0 min at 179 MB/s, so the 197 GB GCaMP6 half would take about 18 minutes. The 20x GCaMP6 reading (about 71 GB), one of the claims file''s readings, was not tried. So too large is not shown; ArcLight passes only under reading a_1s (11.7%), so the outcome is open.'
+    response: 'photobleaching.ipynb now reads both halves, all 26 flies with a rate (about 230 GB), in about ten minutes (ArcLight 1.6 min, GCaMP6 8.2 min), and gives every reading for all GCaMP6 flies, the 20x set (GOL1 to GOL5 and GSB1 to GSB7, from the S5 Fig legend) and the 20x set by folder alone. Under reading (a) with 1 s means GCaMP6 gives 14.5% (18 flies; 19.4% for the 20x set) and ArcLight 11.7% (5 flies), both inside, so the criterion is met. As round 2 may not change the outcome, blocked (too_large) is kept and the change to reproduced is proposed. The unshown timeout and development-run times are removed from the notes and the notebook; the zero-frame wording of finding 14 is corrected and GOL5a and GOL7, which also start with the light off, are added to it.'
+  - claim: fig2c-stimulus-regions
+    agrees: true
+    outcome: blocked
+    reason: 'Agrees with all 14 metadata_insufficient blocks (cells 14, 15, 17 and 21); the GOL8 archive and the AvROI file are now shown to add nothing.'
+    response: 'No change to the outcome. The layer counts of every background volume are now printed (cell 14), 30 to 37 against 9 to 11 in the same flies'' preprocessed volumes, and the notes, finding 4 and cell 15 say so.'
+  - claim: s9-calcium-voltage-similar
+    agrees: true
+    outcome: blocked
+    reason: 'Agrees with all 14 metadata_insufficient blocks (cells 14, 15, 17 and 21); the GOL8 archive and the AvROI file are now shown to add nothing.'
+    response: 'No change to the outcome. The layer counts of every background volume are now printed (cell 14), 30 to 37 against 9 to 11 in the same flies'' preprocessed volumes, and the notes, finding 4 and cell 15 say so.'
+  - claim: fig2a-walk-global-increase
+    agrees: true
+    outcome: blocked
+    reason: 'Agrees with all 14 metadata_insufficient blocks (cells 14, 15, 17 and 21); the GOL8 archive and the AvROI file are now shown to add nothing.'
+    response: 'No change to the outcome. The layer counts of every background volume are now printed (cell 14), 30 to 37 against 9 to 11 in the same flies'' preprocessed volumes, and the notes, finding 4 and cell 15 say so.'
+  - claim: walk-global-r2
+    agrees: true
+    outcome: reproduced
+    reason: 'Agrees (cells 33 and 35). Reading (a) gives 0.379 at zero shift and 0.434 at each fly''s best shift.'
+    response: 'No change.'
+  - claim: norpa-walk-increase
+    agrees: true
+    outcome: blocked
+    reason: 'Agrees with all 7 data_missing blocks (cells 12 and 25); fig6b is now data_missing.'
+    response: 'No change to the outcome. Finding 8 said six claims are blocked for this; it now says seven.'
+  - claim: groom-local-activation
+    agrees: true
+    outcome: blocked
+    reason: 'Agrees with all 14 metadata_insufficient blocks (cells 14, 15, 17 and 21); the GOL8 archive and the AvROI file are now shown to add nothing.'
+    response: 'No change to the outcome. The layer counts of every background volume are now printed (cell 14), 30 to 37 against 9 to 11 in the same flies'' preprocessed volumes, and the notes, finding 4 and cell 15 say so.'
+  - claim: cha-walk-r2
+    agrees: true
+    outcome: blocked
+    reason: 'Agrees with all 7 data_missing blocks (cells 12 and 25); fig6b is now data_missing.'
+    response: 'No change to the outcome. Finding 8 said six claims are blocked for this; it now says seven.'
+  - claim: th-walk-locked
+    agrees: true
+    outcome: blocked
+    reason: 'Agrees with all 7 data_missing blocks (cells 12 and 25); fig6b is now data_missing.'
+    response: 'No change to the outcome. Finding 8 said six claims are blocked for this; it now says seven.'
+  - claim: thddc-background-activity
+    agrees: true
+    outcome: blocked
+    reason: 'Agrees with all 7 data_missing blocks (cells 12 and 25); fig6b is now data_missing.'
+    response: 'No change to the outcome. Finding 8 said six claims are blocked for this; it now says seven.'
+  - claim: fig2b-turning-antisymmetric
+    agrees: true
+    outcome: blocked
+    reason: 'Agrees with all 14 metadata_insufficient blocks (cells 14, 15, 17 and 21); the GOL8 archive and the AvROI file are now shown to add nothing.'
+    response: 'No change to the outcome. The layer counts of every background volume are now printed (cell 14), 30 to 37 against 9 to 11 in the same flies'' preprocessed volumes, and the notes, finding 4 and cell 15 say so.'
+  - claim: fig4-components-match-anatomy
+    agrees: true
+    outcome: blocked
+    reason: 'Agrees with all 14 metadata_insufficient blocks (cells 14, 15, 17 and 21); the GOL8 archive and the AvROI file are now shown to add nothing.'
+    response: 'No change to the outcome. The layer counts of every background volume are now printed (cell 14), 30 to 37 against 9 to 11 in the same flies'' preprocessed volumes, and the notes, finding 4 and cell 15 say so.'
+  - claim: s14-stimulus-components
+    agrees: true
+    outcome: blocked
+    reason: 'Agrees with all 14 metadata_insufficient blocks (cells 14, 15, 17 and 21); the GOL8 archive and the AvROI file are now shown to add nothing.'
+    response: 'No change to the outcome. The layer counts of every background volume are now printed (cell 14), 30 to 37 against 9 to 11 in the same flies'' preprocessed volumes, and the notes, finding 4 and cell 15 say so.'
+  - claim: s14c-pn-components
+    agrees: true
+    outcome: blocked
+    reason: 'Agrees with all 14 metadata_insufficient blocks (cells 14, 15, 17 and 21); the GOL8 archive and the AvROI file are now shown to add nothing.'
+    response: 'No change to the outcome. The layer counts of every background volume are now printed (cell 14), 30 to 37 against 9 to 11 in the same flies'' preprocessed volumes, and the notes, finding 4 and cell 15 say so.'
+  - claim: s17-walking-components
+    agrees: true
+    outcome: blocked
+    reason: 'Agrees with all 14 metadata_insufficient blocks (cells 14, 15, 17 and 21); the GOL8 archive and the AvROI file are now shown to add nothing.'
+    response: 'No change to the outcome. The layer counts of every background volume are now printed (cell 14), 30 to 37 against 9 to 11 in the same flies'' preprocessed volumes, and the notes, finding 4 and cell 15 say so.'
+  - claim: fig5-turning-components-r
+    agrees: true
+    outcome: reproduced
+    reason: 'Agrees. The shapes come from the colours the paper''s code gives in index order, in checkpoint copies whose file names do not match the fly they load, which is weak evidence about shape, but the outcome does not depend on it: every selection lands inside both wide tolerances (pooled 0.85-rule readings 0.567 to 0.629, cell 40; reading (a) 0.622 and 0.610; reading (b) 0.622 and 0.649, cell 42). The recorded measured values (0.633, 0.649) are over all labelled components, which is neither criterion reading, as it includes components only the code''s 0.8 rule takes; reading (a) or (b) should be reported.'
+    response: 'measured is now reading (a), 0.622 and 0.610, the first reading the criterion lists; the notes and the result cell (cell 45) lead with it and say why the all-labelled values are neither reading.'
+  - claim: fig5-v-precedes-lag
+    agrees: false
+    outcome: partially_reproduced
+    reason: 'Agrees only with reservations. The sample interval assumption is reasonable (cells 8 and 23), but the result depends entirely on the label assumption: in both GCaMP6f pairs the V is simply the lower-index component of the code''s colour order, and with the labels swapped the V component would lag in every pair. The evidence is thin: 2 of the paper''s 6 pairs, with lags of 100 and 51 ms and SEM 24.5 ms; the cross-correlation peaks are flat (10 to 18 samples within 1% of the maximum, cell 47); the 57 to 79 ms window is the paper''s SEM applied to a mean of only 2 pairs. Would rate it partially_reproduced; if reproduced is kept, it should go with the explicit 2 of 6 pairs, labels by code colour order qualifier that the README already gives.'
+    response: 'Kept reproduced, with the disagreement recorded. The criterion, applied to the GCaMP6f pairs that could be identified, is met, and the outcome is already marked assumed; the thin evidence is a matter of how far the test reaches, which the notes state, not an effect found weaker. The qualifier is now in the notes, the result cell (cell 49) and the summary: 2 of 6 pairs, labels by the code''s colour order, and with the labels swapped the claw-like component would lead.'
+  - claim: s18-cha-turning-lag
+    agrees: true
+    outcome: blocked
+    reason: 'Agrees with all 7 data_missing blocks (cells 12 and 25); fig6b is now data_missing.'
+    response: 'No change to the outcome. Finding 8 said six claims are blocked for this; it now says seven.'
+  - claim: fig6b-ppl1-match
+    agrees: true
+    outcome: blocked
+    reason: 'Agrees with all 7 data_missing blocks (cells 12 and 25); fig6b is now data_missing.'
+    response: 'No change to the outcome. Finding 8 said six claims are blocked for this; it now says seven.'
+  - claim: s22-component-counts
+    agrees: true
+    outcome: blocked
+    reason: 'Agrees with all 14 metadata_insufficient blocks (cells 14, 15, 17 and 21); the GOL8 archive and the AvROI file are now shown to add nothing.'
+    response: 'No change to the outcome. The layer counts of every background volume are now printed (cell 14), 30 to 37 against 9 to 11 in the same flies'' preprocessed volumes, and the notes, finding 4 and cell 15 say so.'
+  - claim: s23-arclight-components-similar
+    agrees: true
+    outcome: blocked
+    reason: 'Agrees with all 14 metadata_insufficient blocks (cells 14, 15, 17 and 21); the GOL8 archive and the AvROI file are now shown to add nothing.'
+    response: 'No change to the outcome. The layer counts of every background volume are now printed (cell 14), 30 to 37 against 9 to 11 in the same flies'' preprocessed volumes, and the notes, finding 4 and cell 15 say so.'
+  - claim: fig8-nodulus-pb-switches
+    agrees: true
+    outcome: blocked
+    reason: 'Agrees with all 14 metadata_insufficient blocks (cells 14, 15, 17 and 21); the GOL8 archive and the AvROI file are now shown to add nothing.'
+    response: 'No change to the outcome. The layer counts of every background volume are now printed (cell 14), 30 to 37 against 9 to 11 in the same flies'' preprocessed volumes, and the notes, finding 4 and cell 15 say so.'
+  - claim: s25-spontaneous-spectra
+    agrees: true
+    outcome: blocked
+    reason: 'Agrees with all 14 metadata_insufficient blocks (cells 14, 15, 17 and 21); the GOL8 archive and the AvROI file are now shown to add nothing.'
+    response: 'No change to the outcome. The layer counts of every background volume are now printed (cell 14), 30 to 37 against 9 to 11 in the same flies'' preprocessed volumes, and the notes, finding 4 and cell 15 say so.'
+  - claim: s28-fast-activity
+    agrees: true
+    outcome: blocked
+    reason: 'Kept as metadata_insufficient; the stated reason is acceptable.'
+    response: 'No change.'
+  - claim: s27-two-photon-comparison
+    agrees: true
+    outcome: blocked
+    reason: 'Agrees, blocked (other).'
+    response: 'No change.'
+  - claim: s26-thddc-arclight-spikes
+    agrees: true
+    outcome: blocked
+    reason: 'Agrees with all 7 data_missing blocks (cells 12 and 25); fig6b is now data_missing.'
+    response: 'No change to the outcome. Finding 8 said six claims are blocked for this; it now says seven.'
