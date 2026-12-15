@@ -31,6 +31,10 @@ cited by name):
   -100 to +100 ms, wrapped circularly within the raster extent (code; Fig. 2e legend). p is
   max(1/n, fraction of controls >= the true statistic) (code); significant when
   p <= 0.05 / number of units tested (Bonferroni; code ``SONGSIG>=(1-.05/sum(TestMe))``).
+  Controls are counted in float64, and a control equal to the true statistic up to a relative
+  rounding error of 1e-9 (``TIE``) counts as reaching it, as an exact tie does in the code. (The
+  first version stored control histograms as float32, which rounded some ties below the true
+  value and made p too small; the round-1 verifier found it.)
   Singing statistic in the code: the maximum of the unsmoothed PSTH over bins strictly inside
   -50 to +25 ms, against the same in controls. Tutoring statistic in the code: spikes in
   [0, 25] ms per syllable / 25 ms, upper tail for an increase, lower tail for a dip.
@@ -55,6 +59,7 @@ from scipy.ndimage import convolve1d
 DATASET = "crcns:am-4/unversioned"     # CRCNS data sets are not versioned; data.tar.gz MD5 c3b518f1afbf380800b607ca35ba0726
 URL = "https://crcnsarchive.s3-us-west-2.amazonaws.com/am-4/live/"
 DT = 0.001
+TIE = 1e-9    # relative tolerance: a control equal to the true statistic up to rounding counts as reaching it
 
 
 # ---------------------------------------------------------------- loading
@@ -284,7 +289,7 @@ def _control_hists(t, ids, nsyl, extent, rng, n, b0, b1, chunk=500):
     """Histograms (counts) over bins b0..b1 of n control rasters."""
     nb_win = b1 - b0 + 1
     L = 2 * extent
-    out = np.empty((n, nb_win), np.float32)
+    out = np.empty((n, nb_win), np.float64)     # float64: float32 rounds ties below the true value
     for s in range(0, n, chunk):
         m = min(chunk, n - s)
         sh = rng.uniform(-0.1, 0.1, size=(m, nsyl))
@@ -324,7 +329,7 @@ def singing_test(t, ids, nsyl, rng, n=10000, extent=0.5, how="code", window="a",
     if sm_how != "none":
         H = smooth(H, sm_how)
     ctrl = H[:, (w - b0)].max(axis=1)
-    p = max(1.0 / n, np.mean(ctrl >= stat))
+    p = max(1.0 / n, np.mean(ctrl >= stat - TIE * abs(stat)))
     return p, stat
 
 
@@ -361,8 +366,8 @@ def tutoring_test(t, ids, nsyl, rng, n=10000, extent=0.5, how="code", stat="coun
         real = red(smooth(psth(t, nsyl, extent), how)[w])
         H = smooth(_control_hists(tt, ii, nsyl, extent, rng, n, b0, b1) / max(nsyl, 1) / DT, how)
         ctrl = red(H[:, w - b0], axis=1)
-    p_up = max(1.0 / n, np.mean(ctrl >= real))
-    p_dn = max(1.0 / n, np.mean(ctrl <= real))
+    p_up = max(1.0 / n, np.mean(ctrl >= real - TIE * abs(real)))
+    p_dn = max(1.0 / n, np.mean(ctrl <= real + TIE * abs(real)))
     return p_up, p_dn, float(real), float(np.mean(ctrl))
 
 
