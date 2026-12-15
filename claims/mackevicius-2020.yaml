@@ -72,9 +72,16 @@
 #   PSTHs in that window. One-sided (Fig. 2e and Fig. 5 legends).
 # - Population test. Each unit's PSTH is z-scored (mean subtracted, divided by its standard
 #   deviation) and averaged over units. Controls shift each unit's PSTH by its own random amount,
-#   uniform from -100 to +100 ms (circularly, Fig. 2e legend); the population peak is compared with
-#   control peaks; with 5 x 10^6 controls, a peak above all of them is reported as p < 2 x 10^-6.
-#   Shaded bands are the p = 0.01 two-sided extremes.
+#   uniform from -100 to +100 ms (circularly, Fig. 2e legend). What the population peak is compared
+#   with is not stated ("Random controls are also used to assess the p-value of the peak
+#   population response"). Readings (a) each control population average's peak; (b) every value
+#   (every time bin) of the control population averages, as the paper's figure code does
+#   (Figure5_revised.m, about 1000 shuffles). p is the fraction of controls, or of control values,
+#   at or above the true peak. The paper's bound, "exceeded all 5 x 10 6 random controls; here
+#   p-values are stated as p < 2 x 10 -6", fits neither count exactly (1 in 5 x 10^6 is 2 x
+#   10^-7), so a peak above every control under either reading is taken as p < 2 x 10^-6. Both are
+#   run; a claim holds when any reading meets its bound. Shaded bands are the p = 0.01 two-sided
+#   extremes.
 # - Syllable selectivity. One-way ANOVA of spike counts from 50 ms before to 20 ms after syllable
 #   onset across syllable types; significance at 0.05 Bonferroni corrected (Fig. 4f, 6e legends).
 #
@@ -114,10 +121,11 @@ claims:
     unit: ms
   criterion: Population test as in the header, over the 29 identified projectors recorded during
     singing; latency is the time of the population mean's maximum in -100 to +100 ms. Reproduced
-    when the latency is within tolerance and the peak exceeds every control under the paper's 5 x
-    10^6 controls; if that many cannot be run, with as many as can (at least 10^5), the claim
-    holds when the peak exceeds all of them, recorded as a deviation. Run under the smoothing and
-    extent readings of the header; reproduced when any reading gives both.
+    when the latency is within tolerance and the peak exceeds every control under the header's
+    comparison readings, (a) every control peak, with the paper's 5 x 10^6 controls, or if that
+    many cannot be run, as many as can (at least 10^5), recorded as a deviation; (b) every value
+    of the control population averages, with at least 5 x 10^5 values. Run under the smoothing,
+    extent and comparison readings of the header; reproduced when any reading gives both.
 - id: fig2e-projectors-song-locked
   statement: Of the 29 identified NIfHVC neurons, 19 (66%) have a significant firing-rate peak in
     a window from 50 ms before to 25 ms after syllable onset during singing.
@@ -220,16 +228,21 @@ claims:
     value: 6
     tolerance: 0
     unit: neurons
-  criterion: Subsong is singing at 50 dph or younger (Fig. 3c legend). Each such unit gets the
-    single-unit singing test of the header (window readings of fig2e-projectors-song-locked for
+  criterion: The sentence that gives the count does not say how a recording was assigned to
+    subsong. Readings (a) singing at 50 dph or younger, the age bin of the Fig. 3c legend; (b) the
+    song stage of the recording, judged from the song itself ("subsong, the earliest stage of vocal
+    development", Fig. 3a legend; stages in ref. 40 are defined from syllable duration
+    distributions, Fig. 3d legend), as the dataset's annotation gives it. Each subsong unit gets
+    the single-unit singing test of the header (window readings of fig2e-projectors-song-locked for
     projectors and figs2-nonidentified-song-locked for the others, Bonferroni over the group as
-    there). The count of units is a count, so its tolerance is zero. Reproduced when six units (four
-    projectors) are found at that stage and at least five of them have a significant peak;
-    partially reproduced when the count differs but at least half of the subsong units are
-    song-locked. The paper gives no count of locked subsong units. The five is read from Fig. 3c,
-    whose 80% for subsong is a whole fraction of six or fewer neurons only as 4 of 5; a sixth
-    locked unit may fall outside the Fig. 3c set (see fig3c-latencies-before-onset, reading b).
-    The "at least half" of the partial outcome is set here.
+    there). The count of units is a count, so its tolerance is zero. Reproduced when, under either
+    reading, six units (four projectors) are found at that stage and at least five of them have a
+    significant peak; partially reproduced when the count differs under both readings but at
+    least half of the subsong units are song-locked. The paper gives no count of locked subsong
+    units. The five is read from Fig. 3c, whose 80% for subsong is a whole fraction of six or fewer
+    neurons only as 4 of 5; a sixth locked unit may fall outside the Fig. 3c set (see
+    fig3c-latencies-before-onset, reading b). The "at least half" of the partial outcome is set
+    here.
 - id: fig3c-latencies-before-onset
   statement: The latencies of song-locked NIf neurons are clustered before syllable onset at all
     stages of song learning; 80%, 79% and 83% of them peak before onset in the subsong,
@@ -409,9 +422,12 @@ claims:
   - quantity: ANOVA F across syllable types
     value: 83.6
     tolerance: 8.36
-  criterion: The example is not named by bird or unit. Among the 8 neurons of
-    fig4-singing-syllable-selectivity, the one recorded with six labelled syllable types whose
-    ANOVA F (counts -50 to +20 ms) is nearest 83.6. Reproduced when that F is within tolerance,
+  criterion: The legend does not name the example by bird or unit, nor say it is among the 8
+    neurons of Fig. 4f (panel a calls it "a NIf neuron"). The example is the unit the paper's
+    figure code (Figure4_revised.m, in the analysis code posted with the data) plots for Fig. 4d,e;
+    only when the code names none, the singing unit recorded with six labelled syllable types
+    whose ANOVA F (counts -50 to +20 ms) is nearest 83.6, preferring the 8 neurons of
+    fig4-singing-syllable-selectivity. Reproduced when that F is within tolerance,
     its p is below the Fig. 4f Bonferroni threshold (0.05/8), and some pair of types, read as H
     and M, differs in a two-sample t-test at the legend's bound, p < 4.82e-33, with more firing
     for the type read as M. The legend's t-test p is printed "p < 48.2e−34", recorded here as
@@ -457,8 +473,8 @@ claims:
     tolerance: 1.5
     unit: ms
   criterion: Population test of the header on PSTHs aligned to tutor syllable onsets. Reproduced
-    when the three peaks reach their p bounds (with fewer controls, as in
-    fig2e-projector-population-peak) and the latencies are within tolerance; partially reproduced
+    when the three peaks reach their p bounds under one of the header's comparison readings (with
+    control counts as in fig2e-projector-population-peak) and the latencies are within tolerance; partially reproduced
     when the peaks are significant but a latency is out of tolerance. The 10% tolerance on 2 ms is
     under one 1 ms bin, so the projector latency is taken within 1 ms (one bin), a tolerance set
     here for that reason.
