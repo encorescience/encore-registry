@@ -25,8 +25,8 @@ empirical contrast ratio are compared across depth.
 | The model puts the 50% in-focus depth at 600 to 700 um | Reproduced (resting on an assumption) |
 | Three-photon excitation almost free of out-of-focus fluorescence (model) | Reproduced |
 | Direction preference and trial responses (Figure 3G to 3J) | Blocked: data missing |
-| Depth limit equals the balance depth | Blocked: needs the direction match (change to reproduced proposed) |
-| Mouse-to-mouse variability at 500 to 650 um | Blocked: needs the direction match (change to not reproduced proposed) |
+| Depth limit equals the balance depth | Blocked: needs the direction match |
+| Mouse-to-mouse variability at 500 to 650 um | Not reproduced |
 | Figure 1 and the cubic power law | Blocked: data missing |
 
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the

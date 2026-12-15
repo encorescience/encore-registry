@@ -310,12 +310,17 @@ outcomes:
   outcome: blocked
   blocked_by: data_missing
   notes: Depends on fig3j-direction-match-decline, blocked for want of the stimulus record. The other
-    two measures are computed (cell claim:depth-limit-equals-balance-depth). The deepest depth still at
-    80% of the 200 to 350 um mean is 350 or 450 um for the ROI match and 400 to 650 um for the correlation,
-    by reading; the balance depth is 395.3 to 419.8 um. Over the 768 combinations of match, correlation
+    two measures are computed (cell claim:depth-limit-equals-balance-depth), and the outcome turns on
+    how "still" in the criterion is read. Read as any depth at or above 80% of the 220 to 350 um mean,
+    the deepest such depth is 350 or 450 um for the ROI match and 400 to 650 um for the correlation,
+    by reading, and the balance depth is 395.3 to 419.8 um; over the 768 combinations of match, correlation
     and balance readings, with the direction depth taken as any plane from 220 to 650 um, 80 hold whatever
-    the direction depth, 120 fail whatever it is and 568 are left open. Blocked as verified in round 1;
-    see proposed.
+    the direction depth, 120 fail whatever it is and 568 are left open. The 80 rest on the match at 450
+    um (68.0 and 69.9%), just above the threshold after it has fallen to 48.6 and 47.6% at 400 um. Read
+    as the depth before the measure first falls below 80%, which is what "still" says, the match depth
+    is 350 um under every reading and the correlation depth 250 to 650 um; then none hold, 256 fail whatever
+    the direction depth (correlation depth 250 um) and 512 are left open, so the claim cannot be decided
+    without the direction match. See proposed.
   output: claim:depth-limit-equals-balance-depth
   notebook: reproduce_takasaki_2020.ipynb
   proposed:
@@ -327,6 +332,12 @@ outcomes:
       hold for every direction depth (cell claim:depth-limit-equals-balance-depth). The criterion is met
       under one set of readings whatever the missing measure gives, the reasoning that decided measures-deteriorate-400-550.
       The round-2 verifier found this. The balance depth rests on the assumed dark level (fig4a-balance-depth).
+      The round-3 verifier did not agree, and withdrew its round-2 recommendation. The 80 combinations all
+      take a match depth of 450 um, where the match has risen back above the threshold after falling well
+      below it at 400 um; "still" means the measure has not yet fallen below 80%, and read so the match
+      depth is 350 um under every reading and no combination is decided by the data at hand. The pass
+      also rests on 450 um values only 1.6 and 1.8 points above the threshold. The claim should stay blocked
+      (data_missing).
 - claim: measures-deteriorate-400-550
   outcome: not_reproduced
   notes: The criterion needs every measure's first deteriorated depth to be deeper than 350 um. The two-photon
@@ -378,26 +389,19 @@ outcomes:
     the intensity, NA 0.8 and delta 40 um; the in-focus term is P_z0^3 times the integral of the cubed
     Gaussian beam (2 pi n^2 / (3 lambda^2 zR)), the form of this attempt, as the paper gives none.
 - claim: mouse-variability-deep
-  outcome: blocked
-  blocked_by: data_missing
-  notes: Depends on fig3j-direction-match-decline, blocked for want of the stimulus record. A range
-    across experiments is defined only where more than one experiment was imaged, so the 200 to 350 um
-    range is that at 350 um (reading i). Under it the ECR half fails under every reading, the mean range
-    at 500 to 650 um is 0.82 to 1.45 times that at 200 to 350 um with dark current subtracted (0.41 to
-    0.62 on the stored values). Counting the single-experiment depths (220, 250, 300 um) as range 0 (reading
-    ii, ratio 3.3 to 5.8) is not a measure of variability and is shown only for comparison; the blocked
-    outcome verified in round 1 rested on it. Which experiments share a mouse is not in the data; experiments
-    stand for mice. See proposed.
+  outcome: not_reproduced
+  notes: Decided although fig3j-direction-match-decline, on which it depends, is blocked for want of
+    the stimulus record, because the criterion needs both measures and the ECR half fails. A range across
+    experiments is defined only where more than one experiment was imaged, so the 200 to 350 um range
+    is that at 350 um (reading i). Under it the ECR half fails under every reading, the mean range at
+    500 to 650 um is 0.82 to 1.45 times that at 200 to 350 um with dark current subtracted (0.41 to 0.62
+    on the stored values), short of twice (cell claim:mouse-variability-deep). Counting the single-experiment
+    depths (220, 250, 300 um) as range 0 (reading ii, ratio 3.3 to 5.8) is not a measure of variability
+    and is shown only for comparison; the blocked outcome verified in round 1 rested on it, and the change
+    to not_reproduced was proposed after round 2 and agreed in round 3. Which experiments share a mouse
+    is not in the data; experiments stand for mice.
   notebook: reproduce_takasaki_2020.ipynb
   output: claim:mouse-variability-deep
-  proposed:
-    outcome: not_reproduced
-    reason: The round-2 verifier found that counting a depth imaged in one experiment as range 0 is not
-      reasonable, since a range across one experiment is undefined and setting it to 0 makes the shallow
-      variability small by construction. Under the defined reading (i), the ECR mean range at 500 to 650
-      um is 0.82 to 1.45 times that at 200 to 350 um under every dark-subtracted reading, short of twice
-      (cell claim:mouse-variability-deep). The claim needs both measures, so it fails whatever the direction
-      match gives.
 findings:
 - kind: data_missing
   statement: The data set holds no record of the visual stimuli. The paper presented drifting gratings
@@ -797,3 +801,43 @@ verifications:
       (ii).
     response: Agreed that reading (ii) is not reasonable; it is now printed only for comparison. The outcome
       stays blocked as verified in round 1, and the change to not_reproduced is proposed.
+- date: '2026-12-15'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 3. Only the two changes of outcome proposed after round 2, on depth-limit-equals-balance-depth
+    and mouse-variability-deep, with the analysis behind them in cells 29, 51, 55, 58, 61, 64 and 65 of
+    the full executed notebook, the claims file and this record. Nothing else was reviewed. Its report
+    is transcripts/takasaki-2020/verifier-3-report.md. In reply the revision set mouse-variability-deep
+    to not_reproduced, kept depth-limit-equals-balance-depth blocked with the proposal and the verifier's
+    view on it, and added to cell claim:depth-limit-equals-balance-depth the depths and verdicts under
+    the reading of "still" as before the first fall below 80%.
+  results:
+  - claim: depth-limit-equals-balance-depth
+    agrees: false
+    outcome: blocked
+    reason: The numbers in cell 61 are computed correctly from the data. But all 80 combinations that
+      "hold for every direction depth" use a ROI-match depth of 450 um. That is the match value bouncing
+      back up after it has already fallen well below the 80% threshold at 400 um. Read as "the deepest
+      depth before the match falls below 80%", the match depth is 350 um under every reading, and the result
+      then depends on the direction match, which cannot be computed. The pass is also fragile, resting
+      on 450 um values only 1.6 and 1.8 points above the threshold. My round-2 report recommended reproduced;
+      that recommendation missed this non-contiguous reading, and I withdraw it. The claim should stay
+      blocked. The notes should name the reading of "still" and say that the outcome turns on it.
+    response: Kept blocked (data_missing), with the proposal left on the outcome and the verifier's view
+      added to its reason. The cell now also prints the depths before the first fall below 80% (match
+      350 um under every reading, correlation 250 to 650 um) and the verdicts under that reading (none
+      hold, 256 fail and 512 are open of 768), and the notes, conclusion and summary name the reading of "still"
+      and say that the outcome turns on it.
+  - claim: mouse-variability-deep
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Cell 64: under the only reading where a range across experiments is defined (reading i), the
+      ECR half fails under every reading. For own registration, partial subregions dropped and dark level
+      lo the ratio is 1.31; over the dark-subtracted readings it runs from 0.816 to 1.447, and 0.41 to 0.62
+      without dark subtraction. Reading (ii) is rightly set aside. A second defined reading also fails:
+      averaging each experiment''s ECR over its own planes and taking the range across experiments gives
+      0.219 at 200 to 350 um and 0.114 at 500 to 650 um, a ratio of about 0.52. The claim needs both measures,
+      so it is not reproduced whatever the direction match gives. Experiments stand in for mice, and dark
+      levels are assumed for 20 of the 23 pairs; the fail holds under both dark levels.'
+    response: Outcome set to not_reproduced and the proposal removed; the notes, conclusion, summary and
+      README say so.
