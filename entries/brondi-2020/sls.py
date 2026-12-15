@@ -202,12 +202,25 @@ def read_sls(folder: str, xml: dict, leading_only: bool = True) -> np.ndarray:
 
 # ---------------------------------------------------------------- reference segmentation (.mat)
 
+def _rois_from_inside(ri: np.ndarray, n: int) -> list[np.ndarray]:
+    """ROI pixels from a (cells, 2, max points) rois_inside array padded with zeros: the columns
+    whose two coordinates are both above 0 (coordinates are 1-based, so 0 is padding)."""
+    return [ri[c][:, (ri[c] > 0).all(0)].T.astype(int) for c in range(n)]
+
+
 def read_mat(path: str) -> dict | None:
     """The reference segmentation of one SLS trajectory (.mat, MATLAB 5 or 7.3).
 
-    Fields used: numero_neuronas (cells), numero_puntos (ROI pixels per cell), rois_inside
-    (ROI pixel coordinates, row then column, 1-based; checked against the A masks in the
-    notebook), reference_image, scanlinePeriod. Returns None for a file with no segmentation."""
+    Fields used: numero_neuronas (cells), rois_inside (ROI pixel coordinates, row then column,
+    1-based; checked against the A masks and the trajectories in the notebook), reference_image
+    (or imagen in the older files of the awake mice m16 and m17, which have no reference_image),
+    scanlinePeriod. The ROI pixels of a cell are the non-zero columns of rois_inside. Three
+    layouts occur: (i) numero_puntos holds the ROI pixel count per cell and equals the non-zero
+    columns; (ii) in the older GUI files (m16, m17) numero_puntos counts the outline points of the
+    field roi, not the ROI pixels; (iii) in the file of m15 numero_puntos is a single 0. The
+    notebook prints which layout each file has. movie_doc, where present, holds a raster movie
+    (movie_ruido, frames x image pixels); its shape is returned, not its data.
+    Returns None for a file with no segmentation."""
     b = read_bytes(path)
     if b[:19] == b"MATLAB 7.3 MAT-file":
         with h5py.File(io.BytesIO(b), "r") as h:
@@ -215,30 +228,47 @@ def read_mat(path: str) -> dict | None:
             if "numero_neuronas" not in d:
                 return None
             n = int(np.ravel(d["numero_neuronas"][()])[0])
-            npts = np.ravel(d["numero_puntos"][()]).astype(int)
-            ri = d["rois_inside"][()]  # h5py: (max pts, 2, cells)
-            rois = [ri[:npts[c], :, c].astype(int) for c in range(n)]
+            npts_field = np.ravel(d["numero_puntos"][()]).astype(int)
+            ri = np.transpose(d["rois_inside"][()], (2, 1, 0))  # h5py gives (max pts, 2, cells)
+            rois = _rois_from_inside(ri, n)
             ref = np.asarray(d["reference_image"][()]).T
-            out = {"n_cells": n, "n_pixels": npts, "rois": rois, "reference_image": ref,
+            movie = None
+            if "movie_doc" in d:
+                md = d["movie_doc"]
+                movie = {k: (tuple(md[k].shape[::-1]), str(md[k].dtype)) for k in md if isinstance(md[k], h5py.Dataset)}
+            out = {"n_cells": n, "rois": rois, "reference_image": ref, "npts_field": npts_field,
                    "line_period": float(np.ravel(d["scanlinePeriod"][()])[0]) if "scanlinePeriod" in d else np.nan,
-                   "has_movie": "movie_doc" in d, "format": "7.3"}
+                   "has_movie": "movie_doc" in d, "movie": movie, "format": "7.3"}
             if "A" in d:
                 out["A_counts"] = (np.asarray(d["A"][()]) > 0).sum(1) if d["A"].shape[0] == n else (np.asarray(d["A"][()]) > 0).sum(0)
-            return out
-    m = sio.loadmat(io.BytesIO(b), squeeze_me=True, struct_as_record=False)
-    if "data" not in m or not hasattr(m["data"], "numero_neuronas"):
-        return None
-    d = m["data"]
-    n = int(d.numero_neuronas)
-    npts = np.atleast_1d(d.numero_puntos).astype(int)
-    ri = np.asarray(d.rois_inside)
-    if ri.ndim == 2:
-        ri = ri[None]
-    rois = [ri[c, :, :npts[c]].T.astype(int) for c in range(n)]
-    A = np.asarray(d.A)
-    return {"n_cells": n, "n_pixels": npts, "rois": rois, "reference_image": np.asarray(d.reference_image, float),
-            "line_period": float(d.scanlinePeriod), "has_movie": False, "format": "5",
-            "A_counts": (A > 0).sum(0) if A.ndim == 2 else None}
+    else:
+        m = sio.loadmat(io.BytesIO(b), squeeze_me=True, struct_as_record=False)
+        if "data" not in m or not hasattr(m["data"], "numero_neuronas"):
+            return None
+        d = m["data"]
+        n = int(d.numero_neuronas)
+        ri = np.asarray(d.rois_inside)
+        if ri.ndim == 2:
+            ri = ri[None]
+        rois = _rois_from_inside(ri, n)
+        A = np.asarray(d.A) if hasattr(d, "A") else None
+        ref = d.reference_image if hasattr(d, "reference_image") else d.imagen
+        movie = None
+        if hasattr(d, "movie_doc"):
+            md = d.movie_doc
+            movie = {k: (np.shape(getattr(md, k)), str(getattr(getattr(md, k), "dtype", type(getattr(md, k)).__name__)))
+                     for k in md._fieldnames}
+        out = {"n_cells": n, "rois": rois, "reference_image": np.asarray(ref, float),
+               "npts_field": np.atleast_1d(d.numero_puntos).astype(int),
+               "line_period": float(d.scanlinePeriod), "has_movie": hasattr(d, "movie_doc"), "movie": movie, "format": "5",
+               "ref_field": "reference_image" if hasattr(d, "reference_image") else "imagen",
+               # A: (trajectory pixels x cells) in the m15 file; (image pixels x cells) elsewhere
+               "A_counts": (A > 0).sum(0) if A is not None and A.ndim == 2 else None}
+    out["n_pixels"] = np.array([len(r) for r in out["rois"]])
+    f = out["npts_field"]
+    out["npts_layout"] = ("pixel count" if len(f) >= n and np.array_equal(f[:n], out["n_pixels"]) else
+                          "single value" if len(f) == 1 and n > 1 else "other count")
+    return out
 
 
 # ---------------------------------------------------------------- pixel classes along the trajectory
@@ -285,6 +315,106 @@ def classify_pixels(traj: np.ndarray, rois: list[np.ndarray]) -> tuple[np.ndarra
             kind[i] = 1 if in_roi else 2
             cell[i] = (in_roi or in_sur)[0]
     return kind, cell
+
+
+# ---------------------------------------------------------------- reference patch (Figure 3F)
+
+def reference_box(traj: np.ndarray, min_rows: int = 5) -> np.ndarray:
+    """Indices of the trajectory points of the reference patch, or an empty array.
+
+    The dataset does not describe the patch; data_summary.csv flags it ("reference box") and the
+    paper names it ("NoRMCorre on the reference patch", Figure 3F legend). In the trajectories it
+    is a small raster scanned back and forth at the end of the trajectory: rows at whole-pixel y,
+    y rising row by row, within the x range of the last row. The suffix of the trajectory with
+    these properties is taken; it is a patch when it spans at least min_rows rows (a standard
+    choice; the notebook compares the detection with the "reference box" column)."""
+    x, y = traj[:, 0], traj[:, 1]
+    onrow = np.abs(y - np.round(y)) < 0.05
+    i = len(traj) - 1
+    ry = np.round(y[i])
+    while i > 0 and onrow[i - 1] and np.round(y[i - 1]) == ry:
+        i -= 1
+    xmin, xmax = x[i:].min(), x[i:].max()
+    j = i
+    while j > 0 and y[j - 1] <= y[j] + 0.05 and xmin - 1.5 <= x[j - 1] <= xmax + 1.5:
+        j -= 1
+    idx = np.arange(j, len(traj))
+    rows = np.unique(np.round(y[idx][onrow[idx]]))
+    return idx if len(rows) >= min_rows and xmax - xmin >= 4 else np.array([], int)
+
+
+def patch_grid(traj: np.ndarray, box: np.ndarray) -> tuple[np.ndarray, np.ndarray, tuple[int, int]]:
+    """Map the patch points that lie on its rows to an image grid: (points used, flat grid index,
+    grid shape). Points between rows are left out; several points on one grid pixel are averaged."""
+    p = traj[box]
+    onrow = np.abs(p[:, 1] - np.round(p[:, 1])) < 0.05
+    r = np.round(p[onrow, 1]).astype(int)
+    c = np.round(p[onrow, 0]).astype(int)
+    r -= r.min()
+    c -= c.min()
+    shape = (r.max() + 1, c.max() + 1)
+    return box[onrow], r * shape[1] + c, shape
+
+
+def patch_movie(X: np.ndarray, line_period: float, traj: np.ndarray, box: np.ndarray, rate_hz: float) -> np.ndarray:
+    """The reference patch as a movie downsampled to rate_hz: lines averaged in bins of
+    1 / rate_hz s (Figure 3F legend: "Data from the reference patch were downsampled in time
+    before applying NoRMCorre"), each bin's points placed on the patch grid. Grid pixels
+    without a point take the mean of the frame. Returns (frames, rows, columns)."""
+    pts, flat, shape = patch_grid(traj, box)
+    k = max(int(round(1.0 / (rate_hz * line_period))), 1)
+    T = (X.shape[0] // k) * k
+    B = X[:T, pts].astype(np.float32).reshape(-1, k, len(pts)).mean(1)
+    npix = shape[0] * shape[1]
+    cnt = np.bincount(flat, minlength=npix)
+    M = np.zeros((B.shape[0], npix), np.float32)
+    for j in range(len(pts)):
+        M[:, flat[j]] += B[:, j]
+    filled = cnt > 0
+    M[:, filled] /= cnt[filled]
+    M[:, ~filled] = M[:, filled].mean(1, keepdims=True)
+    return M.reshape(-1, *shape)
+
+
+def _xcorr_shift(frame: np.ndarray, tmpl: np.ndarray, max_shift: int) -> tuple[float, float]:
+    """Shift (dy, dx) of the content of frame relative to tmpl that maximises their normalised
+    correlation over the overlap, for whole-pixel shifts up to max_shift, refined to subpixel by a
+    parabola through the peak and its neighbours."""
+    H, W = tmpl.shape
+    best = np.full((2 * max_shift + 1, 2 * max_shift + 1), -np.inf)
+    for i, dy in enumerate(range(-max_shift, max_shift + 1)):
+        for j, dx in enumerate(range(-max_shift, max_shift + 1)):
+            a = frame[max(dy, 0):H + min(dy, 0), max(dx, 0):W + min(dx, 0)].ravel()
+            b = tmpl[max(-dy, 0):H + min(-dy, 0), max(-dx, 0):W + min(-dx, 0)].ravel()
+            a, b = a - a.mean(), b - b.mean()
+            den = np.sqrt((a @ a) * (b @ b))
+            best[i, j] = a @ b / den if den > 0 else -np.inf
+    i, j = np.unravel_index(np.argmax(best), best.shape)
+
+    def sub(v0, v1, v2):
+        den = v0 - 2 * v1 + v2
+        return 0.5 * (v0 - v2) / den if np.isfinite(den) and den < 0 else 0.0
+    oy = sub(best[i - 1, j], best[i, j], best[i + 1, j]) if 0 < i < best.shape[0] - 1 else 0.0
+    ox = sub(best[i, j - 1], best[i, j], best[i, j + 1]) if 0 < j < best.shape[1] - 1 else 0.0
+    return i - max_shift + oy, j - max_shift + ox
+
+
+def rigid_shifts(M: np.ndarray, max_shift: int = 3, iterations: int = 2) -> np.ndarray:
+    """Rigid motion of a movie (frames, rows, columns): per frame the (dy, dx) displacement of
+    its content relative to a template, in pixels, positive along increasing row and column.
+    Deviation from the paper, which ran NoRMCorre: a reimplementation of NoRMCorre's rigid step
+    (Pnevmatikakis and Giovannucci 2017: cross-correlation of each frame with a template, peak
+    refined to subpixel, template rebuilt from the aligned frames), since NoRMCorre is MATLAB
+    and its Python port (CaImAn) is distributed through conda. Template: the mean frame, then the
+    mean of the frames moved back by their whole-pixel shifts (standard choices). max_shift of 3
+    pixels: the surround is at most 3 pixels, and SLS assumes smaller motion (Results)."""
+    tmpl = M.mean(0)
+    for it in range(iterations):
+        sh = np.array([_xcorr_shift(f, tmpl, max_shift) for f in M])
+        if it < iterations - 1:
+            r = np.round(sh).astype(int)
+            tmpl = np.mean([np.roll(f, (-dy, -dx), (0, 1)) for f, (dy, dx) in zip(M, r)], 0)
+    return sh
 
 
 # ---------------------------------------------------------------- PCA (MATLAB pca convention)
@@ -388,9 +518,14 @@ def artifact_scan(score: np.ndarray, line_period: float, window_s: float = 10.0,
     pred = ar2_fit_global(score)
     ca = rolling_corr(score[2:], pred[2:], w)
     cb = ar2_window_corr(score, w)
+    sec = max(int(round(1.0 / line_period)), 1)
     return {"window": w, "min_corr_global": float(np.nanmin(ca)), "min_corr_window": float(np.nanmin(cb)),
             "artifact_global": bool(np.nanmin(ca) < thr), "artifact_window": bool(np.nanmin(cb) < thr),
-            "first_global_s": float(np.argmax(ca < thr) * line_period) if np.nanmin(ca) < thr else np.nan}
+            "first_global_s": float(np.argmax(ca < thr) * line_period) if np.nanmin(ca) < thr else np.nan,
+            "frac_below_global": float(np.mean(ca < thr)), "frac_below_window": float(np.mean(cb < thr)),
+            "p05_corr_global": float(np.nanpercentile(ca, 5)), "median_corr_global": float(np.nanmedian(ca)),
+            # the correlation trace of reading (a), one value per second (window start), for plotting
+            "corr_trace_global": ca[::sec].astype(np.float32)}
 
 
 # ---------------------------------------------------------------- neuropil strategies (Figure 4)
@@ -487,31 +622,51 @@ def window_pixel_snr(Y: np.ndarray, w: int, step: int) -> np.ndarray:
         return mx / sd
 
 
-def reassignment(Xf: np.ndarray, kind: np.ndarray, cell: np.ndarray, ids: list, gnp: np.ndarray | None,
-                 line_period: float, step_s: float = 5.0) -> dict:
+def dff_snr(f: np.ndarray) -> float:
+    """Signal SNR on dF/F0 (open detail S, reading b): F0 is the mean of the no-activity values,
+    those below the 25th percentile of the trace (Methods, Calcium activity extraction: events
+    "on dF/F0 (F0 from the no-activity periods)")."""
+    f = np.asarray(f, float)
+    f0 = f[f < np.percentile(f, 25)].mean() if f.size else np.nan
+    return signal_snr((f - f0) / f0) if np.isfinite(f0) and f0 != 0 else np.nan
+
+
+def reassignment(Xf: np.ndarray, kind: np.ndarray, cell: np.ndarray, ids: list, np_of: dict | None,
+                 line_period: float, step_s: float = 5.0, traj: np.ndarray | None = None,
+                 rngs: list | None = None, all_px: np.ndarray | None = None) -> dict:
     """Pixel reassignment (Methods, Motion correction, last paragraph): "If N pixels were originally
     identified ... we searched for the N pixels with highest SNR within the ROI + surround region
-    in a sliding window of 10 s ... and we considered only these reassigned pixels". Done after
-    the global neuropil subtraction (0.7 times the global PC1, reading a). Deviation: the window
-    is moved by step_s seconds, not one frame, for run time. Per ROI: (a) distinct pixels outside
-    the original ROI that are ever among the N best, (b) the mean over windows of such pixels; and
-    the signal SNR of the ROI trace before and after (after: at each line, the mean of the pixels
-    chosen in the window whose centre is nearest)."""
+    in a sliding window of 10 s ... and we considered only these reassigned pixels". Done "after
+    the neuropil decontamination": np_of maps each ROI to the neuropil trace subtracted from its
+    pixels (the strategy is open detail S; the notebook runs global, local and weighted PC1). ROIs
+    missing from np_of are left out. Deviation: the window is moved by step_s seconds, not one
+    frame, for run time. Per ROI: (a) distinct pixels outside the original ROI that are ever among
+    the N best, (b) the mean over windows of such pixels; and the signal SNR of the ROI trace
+    before and after, on the trace (S reading a) and on dF/F0 (S reading b). After: at each line,
+    the mean of the pixels chosen in the window whose centre is nearest.
+
+    With traj (Figure 3F), the mean x and y position of the chosen pixels in each window,
+    averaged over ROIs, and of two random controls, drawn with each generator of rngs (the
+    claim's seed and four more): (a) N pixels from the ROI plus surround, (b) N pixels from
+    all_px, the whole SLS without the reference patch."""
     w = int(round(10.0 / line_period))
     step = max(int(round(step_s / line_period)), 1)
     T = Xf.shape[0]
     if T < w + step:
         return {}
-    res = {"count_a": [], "count_b": [], "snr_before": [], "snr_after": []}
+    res = {"count_a": [], "count_b": [], "snr_before": [], "snr_after": [], "dff_snr_before": [], "dff_snr_after": []}
+    pos, pos_ra, pos_rb = [], [], []
     for c in ids:
+        if np_of is not None and c not in np_of:
+            continue
         roi = np.flatnonzero((kind == 1) & (cell == c))
         sur = np.flatnonzero((kind == 2) & (cell == c))
         if len(sur) == 0 or len(roi) == 0:
             continue
         pool = np.r_[roi, sur]
         Y = Xf[:, pool].astype(np.float32)
-        if gnp is not None:
-            Y = Y - 0.7 * gnp[:, None].astype(np.float32)
+        if np_of is not None:
+            Y = Y - np.asarray(np_of[c], np.float32)[:, None]
         snr = window_pixel_snr(Y, w, step)
         N = len(roi)
         top = np.argsort(-np.nan_to_num(snr, nan=-np.inf), axis=1)[:, :N]
@@ -526,7 +681,51 @@ def reassignment(Xf: np.ndarray, kind: np.ndarray, cell: np.ndarray, ids: list, 
         after = (Y * sel[nearest]).sum(1) / N
         res["snr_before"].append(signal_snr(before))
         res["snr_after"].append(signal_snr(after))
+        res["dff_snr_before"].append(dff_snr(before))
+        res["dff_snr_after"].append(dff_snr(after))
+        if traj is not None:
+            P = traj[pool]
+            W = top.shape[0]
+            pos.append(P[top].mean(1))  # (windows, 2): x, y
+            pos_ra.append([[P[g.choice(len(pool), N, replace=False)].mean(0) for _ in range(W)] for g in rngs])
+            pos_rb.append([[traj[all_px[g.choice(len(all_px), N, replace=False)]].mean(0) for _ in range(W)] for g in rngs])
+    if traj is not None and pos:
+        res["win_start"] = np.arange(len(pos[0])) * step
+        res["win_len"] = w
+        # averaged over ROIs: pos (windows, 2); random controls (seeds, windows, 2)
+        res["pos"], res["pos_rand_a"], res["pos_rand_b"] = (np.mean(np.asarray(v, float), 0) for v in (pos, pos_ra, pos_rb))
     return res
+
+
+def fig3f_corr(X: np.ndarray, line_period: float, traj: np.ndarray, box: np.ndarray, re: dict,
+               rates=(0.5, 1.0, 2.0, 5.0)) -> dict:
+    """Figure 3F: per downsampling rate, rigid shifts of the reference patch (rigid_shifts), their
+    mean over each reassignment window (assumption: the window's chosen pixels reflect the
+    motion during that window), and the Pearson correlation of the X and Y shifts with the mean x
+    and y position of the reassigned pixels and of the random controls."""
+    out = {}
+    starts, w = re["win_start"], re["win_len"]
+    for rate in rates:
+        M = patch_movie(X, line_period, traj, box, rate)
+        if len(M) < 10:
+            continue
+        sh = rigid_shifts(M)
+        k = max(int(round(1.0 / (rate * line_period))), 1)
+        t_bin = np.arange(len(M)) * k + k / 2  # bin centres, in lines
+        win = np.array([sh[(t_bin >= s) & (t_bin < s + w)].mean(0) if ((t_bin >= s) & (t_bin < s + w)).any()
+                        else [np.nan, np.nan] for s in starts])
+        ok = np.isfinite(win).all(1)
+        for axis, name in [(1, "x"), (0, "y")]:
+            col = 0 if name == "x" else 1  # positions are (x, y)
+            good = ok.sum() > 3
+            out[f"r_{name}_reassigned_{rate}"] = corr(re["pos"][ok, col], win[ok, axis]) if good else np.nan
+            for key in ["random_a", "random_b"]:
+                # one value per seed
+                out[f"r_{name}_{key}_{rate}"] = [corr(P[ok, col], win[ok, axis]) if good else np.nan for P in re["pos_" + key.replace("random", "rand")]]
+        out[f"shift_sd_y_{rate}"], out[f"shift_sd_x_{rate}"] = float(sh[:, 0].std()), float(sh[:, 1].std())
+        out[f"shift_maxabs_{rate}"] = float(np.abs(sh).max())
+        out[f"n_windows_{rate}"] = int(ok.sum())
+    return out
 
 
 def corr(a, b) -> float:
@@ -536,12 +735,20 @@ def corr(a, b) -> float:
     return float(np.corrcoef(a, b)[0, 1])
 
 
-def process(folder: str, xml: dict, X: np.ndarray, seg: dict | None) -> dict:
+def process(folder: str, xml: dict, X: np.ndarray, seg: dict | None, seeds: list | None = None,
+            fine_step: bool = False, reassign: bool = True) -> dict:
     """Every measure of one SLS acquisition: PC1 of all pixels and the AR(2) artifact scan
-    (fig3b, methods-pc1-variance), and, when the trajectory has a reference segmentation, the
-    pixel classes, PC1 of the pixel groups (fig4cd, methods-pc1-variance) and the pairwise ROI
-    correlations before and after each neuropil subtraction (fig4f)."""
+    (fig3b, methods-pc1-variance), with and without the reference patch; and, when the trajectory
+    has a reference segmentation, the pixel classes (the patch excluded from every class), PC1 of
+    the pixel groups (fig4cd, methods-pc1-variance), the pairwise ROI correlations before and
+    after each neuropil subtraction (fig4f), pixel reassignment after each neuropil strategy
+    (fig3de), and, where the trajectory has a reference patch, the comparison of reassigned pixel
+    positions with the patch's rigid motion (fig3f; random controls under each of seeds).
+    fine_step also runs the global-strategy reassignment with a window step of 1 s. reassign=False
+    skips pixel reassignment and Figure 3F (the notebook passes it for surround-0 acquisitions,
+    which those claims do not use, to save run time)."""
     lp = xml["line_period"]
+    traj = xml["trajectory"]
     out = {"folder": folder, "lines_used": X.shape[0], "pixels": X.shape[1], "line_period": lp}
     if X.shape[0] < 50:
         out["skipped"] = "fewer than 50 lines"
@@ -550,22 +757,36 @@ def process(folder: str, xml: dict, X: np.ndarray, seg: dict | None) -> dict:
     sc, ve = pc1(Xf)
     out["pc1_ve_all"] = ve
     out.update(artifact_scan(sc, lp))
+    box = reference_box(traj)
+    out["box_px"] = len(box)
+    if len(box):
+        out["box_shape"] = patch_grid(traj, box)[2]
+        keep = np.setdiff1d(np.arange(X.shape[1]), box)
+        sc2, ve2 = pc1(Xf[:, keep])
+        out["pc1_ve_nobox"] = ve2
+        out.update({k + "_nobox": v for k, v in artifact_scan(sc2, lp).items() if k in
+                    ("min_corr_global", "min_corr_window", "artifact_global", "artifact_window")})
     if seg is None:
         return out
-    kind, cell = classify_pixels(xml["trajectory"], seg["rois"])
+    kind, cell = classify_pixels(traj, seg["rois"])
+    kind[box] = 4  # reference patch: in no class
+    cell[box] = -1
     out.update({"n_roi_px": int((kind == 1).sum()), "n_sur_px": int((kind == 2).sum()),
                 "n_bg_px": int((kind == 3).sum()), "n_unassigned_px": int((kind == 0).sum()),
                 "n_cells_seg": seg["n_cells"]})
     nm = neuropil_measures(Xf, kind, cell, seg["n_cells"])
     ids = nm["roi_ids"]
     out["n_rois_on_traj"] = len(ids)
+    out["roi_ids"] = ids
     out["global_ve"] = nm.get("global_ve", np.nan)
     out["roi_raster_ve"] = nm.get("roi_raster_ve", np.nan)
     out["local_ve_mean"] = float(np.mean(list(nm["local_ve"].values()))) if nm["local_ve"] else np.nan
     out["local_ve_all"] = list(nm["local_ve"].values())
     g = nm.get("global_pc1")
     out["r_local_global"] = [corr(nm["local_pc1"][c], g) for c in nm["local_pc1"]] if g is not None else []
+    out["r_local_global_ids"] = list(nm["local_pc1"])
     out["r_roi_global"] = [corr(nm["roi_pc1"][c], g) for c in nm["roi_pc1"]] if g is not None else []
+    out["r_roi_global_ids"] = list(nm["roi_pc1"])
     F = nm["F"]
     out["pairs_raw"] = pair_corr(F)
     if g is not None:
@@ -577,9 +798,46 @@ def process(folder: str, xml: dict, X: np.ndarray, seg: dict | None) -> dict:
         out["pairs_raw_localset"] = pair_corr(Fl)
         out["pairs_local_a"] = pair_corr(Fl - 0.7 * np.stack([nm["local_np_a"][ids[i]] for i in loc], 1))
         out["pairs_local_b"] = pair_corr(Fl - 0.7 * np.stack([nm["local_np_b"][ids[i]] for i in loc], 1))
-    if (kind == 2).any():
-        out.update({"reassign_" + k: v for k, v in
-                    reassignment(Xf, kind, cell, ids, nm.get("global_np_a"), lp).items()})
     if "roi_weights" in nm:
         out["pairs_weighted"] = pair_corr(F - np.outer(nm["roi_raster_pc1"], nm["roi_weights"]))
+    if reassign and (kind == 2).any():
+        # neuropil before reassignment, open detail S: global (scale reading a), local, weighted
+        strategies = {}
+        if g is not None:
+            strategies["global"] = {c: 0.7 * nm["global_np_a"] for c in ids}
+        strategies["local"] = {c: 0.7 * nm["local_np_a"][c] for c in ids if c in nm["local_np_a"]}
+        if "roi_weights" in nm:
+            strategies["weighted"] = {c: nm["roi_weights"][i] * nm["roi_raster_pc1"] for i, c in enumerate(ids)}
+        with_box = len(box) > 0 and "global" in strategies and seeds is not None
+        for name, npo in strategies.items():
+            if not npo:
+                continue
+            fig3f = with_box and name == "global"
+            r = reassignment(Xf, kind, cell, ids, npo, lp,
+                             traj=traj if fig3f else None,
+                             rngs=[np.random.default_rng(s) for s in seeds] if fig3f else None,
+                             all_px=np.flatnonzero(kind != 4) if fig3f else None)
+            prefix = "reassign_" if name == "global" else f"reassign_{name}_"
+            out.update({prefix + k: v for k, v in r.items() if not k.startswith(("pos", "win_"))})
+            if fig3f and "pos" in r:
+                out.update(fig3f_corr(Xf, lp, traj, box, r))
+        if fine_step and "global" in strategies:
+            r = reassignment(Xf, kind, cell, ids, strategies["global"], lp, step_s=1.0)
+            out.update({"reassign_fine_" + k: v for k, v in r.items()})
     return out
+
+
+# ---------------------------------------------------------------- electrophysiology (.abf)
+
+def read_abf(path: str, load_data: bool = True):
+    """One .abf file with pyabf. pyabf reads only from a path, so the bytes are put in an
+    anonymous in-memory file (memfd, Linux), not on disk."""
+    import os
+    import pyabf
+    b = read_bytes(path)
+    fd = os.memfd_create("abf")
+    try:
+        os.write(fd, b)
+        return pyabf.ABF(f"/proc/self/fd/{fd}", loadData=load_data)
+    finally:
+        os.close(fd)
