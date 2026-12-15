@@ -45,20 +45,22 @@ record, with the reasons and the differences from the paper's method, is
 [`attempts/mackevicius-2020-01.yaml`](../../attempts/mackevicius-2020-01.yaml). Three questions
 this attempt asked of a reader were answered and the claims file amended
 ([`questions/mackevicius-2020.yaml`](../../questions/mackevicius-2020.yaml)); the four claims they
-bear on were re-run under the amended criteria. Round 1 of verification is recorded in the attempt
-record, with what changed in reply.
+bear on were re-run under the amended criteria. Rounds 1 and 2 of verification are recorded in the
+attempt record, with what changed in reply; round 2 changed no outcome.
 
 Checks made on the data: counts of units, projectors, birds and units in both contexts against the
 paper; folder names against the spreadsheet; audio, neural and annotation file counts per folder;
 sampling rates; spikes and segments inside their files; duplicate spike trains (none); syllable
-locking with true and displaced onsets (54 against 4 units); the authors' per-unit results.
+locking with true and displaced onsets (52 units against 2 of 89); rows that share a recording
+site, for shared spikes (two pairs, two units each); the HVC spike events of am-3 (one sorted
+event per neuron); the authors' per-unit results.
 
 - `reproduce_mackevicius_2020.ipynb`: the analysis of the recordings, with the HVC comparison
-  from CRCNS am-3. It takes 45 to 60 minutes, of which 15 to 30
+  from CRCNS am-3. It takes 40 to 60 minutes, of which 10 to 30
   stream the 16.7 GB data.tar.gz once to read the annotation files.
 - `nif.py`: streaming and reading the annotation files (MATLAB 5 and 7.3), syllable selection,
   rasters, PSTHs, the single-unit and population tests and the ANOVA counts. Other notebooks on
   this data set can import it.
 - `models_mackevicius_2020.ipynb` and `nifmodel.py`: the model claims, from a Python port of
   Supplementary Code 1 (streamed from the publisher and checked against its sha256), checked
-  against the saved runs the code ships. It takes about 15 minutes.
+  against the saved runs the code ships. It takes 15 to 25 minutes.
