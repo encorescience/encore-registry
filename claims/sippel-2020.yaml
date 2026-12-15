@@ -1,0 +1,776 @@
+# Claims for Sippel, Schwabedal, Snyder, Oyanedel, Bernas, Garthe, Tröndle, Storch, Kempermann
+# & Brandt (2020), Sci Rep 10, 16374, on EBRAINS A2KP-FKD (doi:10.25493/A2KP-FKD).
+# Written by an agent (model "claude-opus-5-5", Claude Code, runner "GitHub Actions"), 2026-12-15,
+# protocol pilot-20 (docs/protocol.md, Reader).
+#
+# Text read: the version of record as served by Europe PMC (PMC7536189, open access JATS,
+# flattened to paper/10.1038-s41598-020-72362-3.txt), with Materials and methods, Results,
+# Discussion, the figure legends, and the supplement (41598_2020_72362_MOESM1_ESM.docx, from the
+# publisher's site, appended to the same text file), which holds Supplementary Figures 1 and 2
+# (legends only) and a note on pooling days 1 to 3. No PDF was available, so the figures were not
+# seen; values and significance stars shown only in figures are not recorded. Two oddities of the
+# text: the Results cite "Suppl. Figure 1" for SO and spindle density, but the supplement's
+# Figure 1 shows water maze readouts (latency, time in target quadrant, swim speed) and its
+# Figure 2 the per-day sleep parameters; and the day 1 strategy ranking is printed as "0.7 ± 0.04
+# for WT; 0.13 ± 0.06" (see mwm-day1-similar).
+#
+# Code read. (1) https://github.com/MedPsych/LongTermMemory_Sleep, commit e543705 (2018-09-19),
+# linked for SO and spindle detection; MATLAB functions SODetection.m, SpindleDetection.m,
+# SmoothFilteredEEGEnvelope.m, SleepArchFunc.m and RippleDetection.m, written for rat EEG/LFP in
+# the Born lab. It differs from the Methods in places (named under the claims below); the Methods
+# are followed and the code's choices are variants. It settles what the Methods leave open: SOs
+# and spindles are detected only in artefact-free NREM samples, the spindle threshold is the mean
+# plus 1.5 SD of the smoothed envelope over artefact-free NREM samples of the signal passed in,
+# a spindle's length is the span above threshold, the SO amplitude thresholds are percentiles of
+# the candidates of the signal passed in (one recording and channel per call), and density uses
+# the artefact-free NREM time (out.sleeptimeinsec). (2) https://github.com/jusjusjus/phac-python,
+# tag v0.0.1 (commit 355c2b9), the modulation index; phac.pac.phase_amplitude_coupling filters
+# with a fourth-order Butterworth band-pass applied forward and backward (filtfilt), takes the
+# slow phase as angle(hilbert) + pi/2, the fast envelope as abs(hilbert) computed in overlapping
+# segments of 8192 samples, bins the phase into 12 equal bins, takes the median envelope per bin,
+# and returns MI = 1 - H(P)/log(12) with P the normalized bin medians. (3)
+# https://github.com/jusjusjus/edfView, tag v0.1.8 (commit beb7ffe), the C++ viewer used for
+# manual scoring; it holds no analysis. No code is published for sleep macrostructure, the
+# arousal index, route efficiency, search strategy, or the statistics (SPSS 25.0 and SciPy 1.2.0).
+#
+# Data the paper used. 20 male mice aged 9 to 12 weeks, 10 Cyclin D2 -/- (KO) and 10 wild-type
+# littermates (WT), after excluding 4 of 24 (2 for EEG/EMG quality, 2 for floating). Each was
+# implanted with 2 EEG channels (EEG1 at AP -4 mm, ML 1.5 mm; EEG2 at AP +2 mm, ML 1.5 mm) and 1
+# EMG channel, all sampled at 400 Hz, and recorded continuously for 96 h: a 24 h baseline, then
+# three 24 h learning days (days 1 to 3), each starting with the water maze at lights on (6 a.m.).
+# The recordings were scored manually in 4 s epochs as NREM, REM or Wake, each epoch flagged as
+# artefact-free or artefact-contaminated. Measures per 24 h recording: total sleep time (TST,
+# NREM plus REM), NREM and REM duration in minutes, the NREM to REM ratio, the arousal index
+# (arousals per minute of TST), SO count and density, spindle count and density (per minute),
+# and the modulation index (MI) of SO-spindle phase-amplitude coupling. The learning value is
+# the mean of days 1 to 3. Morris water maze: pool 200 cm across, hidden platform, 6 trials a day
+# for 3 days, up to 120 s each, start position fixed within a day and changed between days;
+# EthoVision XT 7 tracks (time-tagged xy). Measures: route efficiency (direct path from the
+# drop position to the platform over the path swum, in %), search strategy (seven classes scored
+# 0 for classes 1 to 4, 1 directed search, 2 focal search, 3 direct swimming), latency, time in
+# the target quadrant and swim speed. Histology after the recordings: Ki67+ cells per dentate
+# gyrus, counted on every sixth 40 um section. The dataset's description on EBRAINS lists the
+# water maze raw data, the EDF recordings and TXT scoring files for the 20 animals; it does not
+# mention the Ki67 counts.
+#
+# Open details common to many claims, with the readings named. (a) The EEG channel for SOs,
+# spindles and MI is not named ("the EEG signal", "the respective channel"); readings are EEG1,
+# EEG2, and the mean of the two channels' values. (b) The pool over which the SO percentiles and
+# the spindle SD threshold are computed; readings are each 24 h recording (as the code is called)
+# and each animal's four recordings together ("the animal's NREM epochs", Methods). (c) Density
+# denominator; readings are artefact-free NREM minutes (the code) and all NREM minutes.
+# Group comparisons are two-sided unpaired t-tests and baseline-learning comparisons two-sided
+# paired t-tests within each group, n = 10 each, as the Statistical analysis and Fig. 4 and 5
+# legends give them.
+schema_version: 2
+paper: doi:10.1038/s41598-020-72362-3
+claims:
+- id: fig2-ki67-reduced
+  statement: Cyclin D2 -/- mice have far fewer Ki67+ proliferating cells per dentate gyrus than WT
+    mice (166 ± 56 against 3,577 ± 951).
+  source: Results, Attenuation of adult hippocampal neurogenesis in Cyclin D2 -/- mice, paragraph 1;
+    Figure 2
+  quote: The WT mice revealed 3,577 ± 951 Ki67 + cells per DG ... In Cyclin D2 −/− mice only very
+    few cells were Ki67 + (166 ± 56), indicating that the genetic suppression of neurogenesis was
+    equally effective for all animals in the Cyclin D2 −/− group (p < 0.001)
+  statistics:
+  - test: two-sided t-test
+    p: 0.001
+    p_relation: "<"
+    n: 10 WT and 10 Cyclin D2 -/- mice
+  expected:
+  - quantity: WT Ki67+ cells per dentate gyrus, mean
+    value: 3577
+    tolerance: 951
+  - quantity: Cyclin D2 -/- Ki67+ cells per dentate gyrus, mean
+    value: 166
+    tolerance: 56
+  criterion: Tolerances are the paper's stated spread (± after each mean; the text does not say
+    whether SD or SEM). Reproduced when both means are within tolerance and an unpaired
+    two-sided t-test gives p < 0.001 with WT higher. The counts come from histology (Methods,
+    Tissue preparation and immunohistochemistry), which the dataset description does not list.
+- id: mwm-day1-similar
+  statement: On day 1 of the water maze, route efficiency and search strategy ranking did not
+    differ between the groups (route efficiency 11.2 ± 1.4% WT, 13.8 ± 1.5% KO).
+  source: Results, Impaired performance of Cyclin D2 -/- mice in the Morris water maze learning
+    task, paragraph 2; Figure 3A and 3D
+  quote: >-
+    On day 1, the route in the water maze was on average eight times longer than optimal with no
+    significant difference between the groups (route efficiency: 11.2 ± 1.4% for WT; 13.8 ± 1.5%
+    for Cyclin D2 −/− ; p = 0.212; Fig. 3 A). Mostly undirected search strategies were observed
+    independently of the group on the first day (strategy ranking: 0.7 ± 0.04 for WT; 0.13 ± 0.06
+    for Cyclin D2 −/− ; p = 0.333; Fig. 3 D)
+  statistics:
+  - about: route efficiency, WT against KO, day 1
+    p: 0.212
+    n: 10 WT and 10 KO mice, 6 trials each
+  - about: strategy ranking, WT against KO, day 1
+    p: 0.333
+    n: 10 WT and 10 KO mice, 6 trials each
+  expected:
+  - quantity: WT mean route efficiency, day 1
+    value: 11.2
+    tolerance: 1.4
+    unit: "%"
+  - quantity: KO mean route efficiency, day 1
+    value: 13.8
+    tolerance: 1.5
+    unit: "%"
+  - quantity: KO mean strategy ranking, day 1
+    value: 0.13
+    tolerance: 0.06
+    unit: points
+  criterion: Tolerances are the SEM (Fig. 3 legend, data as mean ± 1 SEM). Route efficiency per
+    trial is the straight-line distance from the drop position to the platform over the length
+    of the tracked path, times 100 (Methods, Morris water maze task); a mouse's day value is the
+    mean of its 6 trials. Strategy points per trial are 0 for thigmotaxis, random search,
+    scanning and chaining, 1 for directed search, 2 for focal search, 3 for direct swimming
+    (Methods; Fig. 3B); the classification follows Garthe et al. 2009 and 2014 (refs 9 and 31),
+    which the paper cites and does not restate, so its parameters come from those papers. The WT
+    day 1 ranking is printed as 0.7 ± 0.04, which an SEM of 0.04 and p = 0.333 against 0.13 make
+    unlikely; readings are 0.07 and 0.7, each with tolerance 0.04. The between-group test for a
+    single day is not named; readings are an unpaired two-sided t-test, and the same with
+    Bonferroni adjustment over the 3 days (Fig. 3 legend). A claim of absence, judged at p <
+    0.05; reproduced when neither measure differs between groups on day 1.
+- id: mwm-learning-within-group
+  statement: Over the three days both groups found the platform more efficiently and used more
+    directed search strategies.
+  source: Results, Impaired performance of Cyclin D2 -/- mice in the Morris water maze learning
+    task, paragraph 2; Figure 3A and 3D
+  quote: >-
+    On the following days, both groups found the platform more efficiently (repeated-measure
+    ANOVA: p < 0.001 for WT; p = 0.001 for Cyclin D2 −/− ; Fig. 3 A), and were using more directed
+    search strategies (repeated-measure ANOVA: p < 0.001 for both groups)
+  statistics:
+  - about: route efficiency across days, WT
+    test: one-way repeated-measure ANOVA
+    p: 0.001
+    p_relation: "<"
+    n: 10 WT mice
+  - about: route efficiency across days, KO
+    test: one-way repeated-measure ANOVA
+    p: 0.001
+    n: 10 KO mice
+  - about: strategy ranking across days, each group
+    test: one-way repeated-measure ANOVA
+    p: 0.001
+    p_relation: "<"
+    n: 10 mice per group
+  criterion: Per group, a one-way repeated-measure ANOVA over days 1 to 3 of each mouse's daily
+    mean, with the Greenhouse-Geisser correction where Mauchly's test rejects sphericity
+    (Methods, Statistical analysis). Reproduced when all four ANOVAs give p < 0.05 with day 3
+    above day 1; partially reproduced when the route efficiency ANOVAs hold and a strategy ANOVA
+    does not.
+- id: fig3a-route-efficiency-days2-3
+  statement: Routes of Cyclin D2 -/- mice were less efficient than those of WT mice on day 2
+    (by 6.2%) and day 3 (by 8.7%).
+  source: Results, Impaired performance of Cyclin D2 -/- mice in the Morris water maze learning
+    task, paragraph 2; Figure 3A
+  quote: Compared with WT mice, routes of Cyclin D2 −/− mice were 6.2% less efficient on day 2 (p =
+    0.045), and 8.7% on day 3 (p = 0.033)
+  statistics:
+  - about: day 2
+    p: 0.045
+    n: 10 WT and 10 KO mice
+  - about: day 3
+    p: 0.033
+    n: 10 WT and 10 KO mice
+  expected:
+  - quantity: WT minus KO route efficiency, day 2
+    value: 6.2
+    tolerance: 0.62
+  - quantity: WT minus KO route efficiency, day 3
+    value: 8.7
+    tolerance: 0.87
+  criterion: Route efficiency as in mwm-day1-similar. "6.2% less efficient" can be read as (a) a
+    difference of group means in percentage points, or (b) a difference relative to the WT mean.
+    The test is read as in mwm-day1-similar (unpaired two-sided t-test, or Bonferroni-adjusted
+    over 3 days). Reproduced when, under one reading, both differences are within tolerance with
+    WT higher and both tests give p < 0.05; partially reproduced when WT is higher on both days
+    with p < 0.05 but a difference is outside tolerance.
+- id: fig3d-strategy-ranking-days2-3
+  statement: WT mice had a higher search strategy ranking than Cyclin D2 -/- mice on day 2 (p =
+    0.055) and day 3 (p = 0.011).
+  source: Results, Impaired performance of Cyclin D2 -/- mice in the Morris water maze learning
+    task, paragraph 2; Figure 3C and 3D
+  quote: WT mice showed a higher strategy ranking on day 2 (p = 0.055) and day 3 (p = 0.011)
+  statistics:
+  - about: day 2
+    p: 0.055
+    n: 10 WT and 10 KO mice
+  - about: day 3
+    p: 0.011
+    n: 10 WT and 10 KO mice
+  criterion: Strategy points as in mwm-day1-similar, a mouse's day value the mean over its 6
+    trials. Test read as in mwm-day1-similar. Reproduced when the WT mean exceeds the KO mean on
+    both days and the day 3 test gives p < 0.05; the day 2 p-value is reported against 0.055.
+- id: fig3c-fewer-hippocampal-strategies
+  statement: Cyclin D2 -/- mice rarely used the most efficient hippocampus-dependent search
+    strategies.
+  source: Discussion, paragraph 1; Figure 3C
+  quote: Cyclin D2 −/− mice were not generally impaired in learning the spatial memory task, but
+    rarely used the most efficient hippocampus-dependent search strategies
+  criterion: From the proportions of trials in each strategy over all 18 trials (Fig. 3C), which
+    the paper shows without a test. The paper does not say which strategies are "the most
+    efficient"; readings are (a) focal search and direct swimming, the two highest ranked
+    (Methods, point system), and (b) direct swimming alone, "the most advanced search strategy"
+    (Methods). Reproduced when, under one reading, the share of trials in those strategies is
+    lower in KO than in WT; the shares of all seven strategies are reported. Classification as
+    in mwm-day1-similar.
+- id: suppfig1a-latency
+  statement: Both groups reduced their latency to find the platform over the three days, but only
+    WT mice shortened it significantly between day 1 and day 2.
+  source: Supplementary Figure 1A
+  quote: Both, WT (red) and Cyclin D2-/- (blue) showed a reduction in latency to find the platform
+    during the 3-day learning period, whereas only WT animals significantly shorten latency
+    between day 1 and 2
+  criterion: Latency per trial is the time to reach the platform, 120 s for a trial without it
+    (Methods, Morris water maze task); a mouse's day value is the mean of 6 trials. Per group, a
+    one-way repeated-measure ANOVA over days with post-hoc Bonferroni-adjusted two-sided paired
+    t-tests (Supplementary Figure 1 legend). Reproduced when both ANOVAs give p < 0.05 with
+    latency falling, and the day 1 against day 2 post-hoc test gives p < 0.05 in WT and p >=
+    0.05 in KO.
+- id: suppfig1b-target-quadrant
+  statement: WT mice spent more time in the target quadrant than Cyclin D2 -/- mice on days 2 and
+    3.
+  source: Supplementary Figure 1B
+  quote: WT animals spend more time in the target quadrant during learning trails at day 2 and 3
+    compared to Cyclin D2-/- mice
+  criterion: Time in the target quadrant per trial, a mouse's day value the mean of 6 trials. The
+    quadrant boundaries are not given (EthoVision, Methods); readings are the quadrant of the
+    pool's fixed quadrant grid that contains the platform, and the 90 degree sector centred on
+    the platform. Test as in mwm-day1-similar. Reproduced when, under one reading, WT is higher
+    on days 2 and 3 with p < 0.05 on each.
+- id: suppfig1c-swim-speed
+  statement: Swimming speed differs slightly but significantly between WT and Cyclin D2 -/- mice.
+  source: Supplementary Figure 1C
+  quote: Swimming speed slightly but significantly differ between WT and Cyclin D2-/-
+  criterion: Speed per trial is the tracked path length over the trial duration, a standard
+    choice, as the paper says only that swim paths were analysed in EthoVision; a mouse's day
+    value the mean of 6 trials. The legend does not say on which days the difference holds or in
+    which direction. Test as in mwm-day1-similar. Reproduced when the groups differ at p < 0.05
+    on at least one day; the direction and days are reported.
+- id: fig4ab-baseline-tst-nrem
+  statement: At baseline, Cyclin D2 -/- mice had 11% shorter total sleep time and 12% less NREM
+    sleep than WT mice.
+  source: Results, Differences in sleep macrostructure of Cyclin D2 -/- mice under baseline and
+    learning conditions, paragraph 2; Figure 4A and 4B
+  quote: Prior to the learning stimulus (baseline), Cyclin D2 −/− mice showed a significantly
+    shorter total sleep time (TST) of 11% (p = 0.021), and 12% less NREM sleep duration (p =
+    0.021) compared to WT animals (Fig. 4 A,B)
+  statistics:
+  - about: TST, baseline
+    test: two-sided unpaired t-test
+    p: 0.021
+    n: 10 WT and 10 KO mice
+  - about: NREM duration, baseline
+    test: two-sided unpaired t-test
+    p: 0.021
+    n: 10 WT and 10 KO mice
+  expected:
+  - quantity: KO TST shorter than WT at baseline, relative to WT
+    value: 11
+    tolerance: 1.1
+    unit: "%"
+  - quantity: KO NREM duration shorter than WT at baseline, relative to WT
+    value: 12
+    tolerance: 1.2
+    unit: "%"
+  criterion: Minutes of NREM and of REM in the 24 h baseline recording from the 4 s epoch scores,
+    TST their sum (Methods, Sleep scoring; artefact flags exclude epochs from spectral analyses
+    only). Reproduced when both relative differences, (WT mean minus KO mean) over WT mean, are
+    within tolerance and both tests give p < 0.05.
+- id: fig4cd-baseline-rem-ratio-similar
+  statement: At baseline, REM sleep duration and the NREM to REM sleep ratio were similar in the
+    two groups.
+  source: Results, Differences in sleep macrostructure of Cyclin D2 -/- mice under baseline and
+    learning conditions, paragraph 2; Figure 4C and 4D
+  quote: while REM sleep duration and NREM to REM sleep ratio was similar in both groups (Fig. 4
+    C,D)
+  criterion: A claim of absence. Baseline REM minutes and NREM minutes over REM minutes per
+    mouse, two-sided unpaired t-test (Fig. 4 legend). Reproduced when neither gives p < 0.05;
+    the group differences are reported either way.
+- id: fig4e-baseline-arousal-index
+  statement: At baseline the arousal index was about 30% higher in Cyclin D2 -/- mice than in WT
+    mice, indicating more fragmented sleep.
+  source: Results, Differences in sleep macrostructure of Cyclin D2 -/- mice under baseline and
+    learning conditions, paragraph 2; Figure 4E
+  quote: The arousal index was about 30% higher in Cyclin D2 −/− mice (p = 0.001) at baseline,
+    representing a higher sleep fragmentation in Cyclin D2 −/− compared to WT animals
+  statistics:
+  - test: two-sided unpaired t-test
+    p: 0.001
+    n: 10 WT and 10 KO mice
+  expected:
+    quantity: KO arousal index higher than WT at baseline, relative to WT
+    value: 30
+    tolerance: 3
+    unit: "%"
+  criterion: The paper defines the arousal index as arousals per minute (Fig. 4 legend), the
+    rate of arousals during total sleep time (Results), and does not define an arousal or give
+    its code. The denominator is TST in minutes, as the Results define the index as a rate
+    during total sleep time. An arousal is read as every transition from a NREM or REM epoch to
+    a Wake epoch; a definition by brief wake bouts would need a maximum length the paper does not
+    give, so the outcome rests on this reading. Reproduced when the relative difference is
+    within tolerance and the test gives p < 0.05 with KO higher; partially reproduced when KO is
+    higher at p < 0.05 but outside tolerance.
+- id: fig4a-learning-tst
+  statement: During learning, only Cyclin D2 -/- mice increased their mean total sleep time per
+    24 h over baseline, which abolished the baseline group difference in TST.
+  source: Results, Differences in sleep macrostructure of Cyclin D2 -/- mice under baseline and
+    learning conditions, paragraph 3; Figure 4A
+  quote: During learning (MWM days 1–3), only Cyclin D2 −/− mice showed an increase in the mean TST
+    per 24 h during the learning period (p = 0.034; Fig. 4 A), abolishing the group difference of
+    TST at baseline
+  statistics:
+  - about: KO, learning against baseline
+    test: two-sided paired t-test
+    p: 0.034
+    n: 10 KO mice
+  criterion: Learning value is the mean of the three learning-day recordings (Fig. 4 legend;
+    supplement). Reproduced when the KO paired test gives p < 0.05 with TST higher during
+    learning, the WT paired test gives p >= 0.05, and the unpaired WT against KO test during
+    learning gives p >= 0.05.
+- id: fig4b-learning-nrem
+  statement: Both groups increased their mean NREM sleep duration per 24 h during the learning
+    days.
+  source: Results, Differences in sleep macrostructure of Cyclin D2 -/- mice under baseline and
+    learning conditions, paragraph 3; Figure 4B
+  quote: Both, WT and Cyclin D2 −/− mice, exhibit an increase of mean NREM sleep duration per 24 h
+    during the learning days (p = 0.018 for Cyclin D2 −/− ; p = 0.025 for WT; Fig. 4 B)
+  statistics:
+  - about: KO, learning against baseline
+    test: two-sided paired t-test
+    p: 0.018
+    n: 10 KO mice
+  - about: WT, learning against baseline
+    test: two-sided paired t-test
+    p: 0.025
+    n: 10 WT mice
+  criterion: Reproduced when both paired tests give p < 0.05 with NREM higher during learning;
+    partially reproduced when one does.
+- id: fig4c-learning-rem
+  statement: WT mice decreased their mean REM sleep duration during learning, while REM duration
+    in Cyclin D2 -/- mice remained unchanged.
+  source: Results, Differences in sleep macrostructure of Cyclin D2 -/- mice under baseline and
+    learning conditions, paragraph 3; Figure 4C
+  quote: The WT group showed a decrease in mean REM sleep duration compared to baseline (p =
+    0.005), while the mean REM sleep duration in the Cyclin D2 −/− group remained unchanged (Fig.
+    4 C)
+  statistics:
+  - about: WT, learning against baseline
+    test: two-sided paired t-test
+    p: 0.005
+    n: 10 WT mice
+  criterion: Reproduced when the WT paired test gives p < 0.05 with REM lower during learning
+    and the KO paired test gives p >= 0.05; partially reproduced when only one part holds.
+- id: fig4d-learning-nrem-rem-ratio
+  statement: The NREM to REM sleep ratio increased during learning in both groups, and was higher
+    in WT than in Cyclin D2 -/- mice during learning.
+  source: Results, Differences in sleep macrostructure of Cyclin D2 -/- mice under baseline and
+    learning conditions, paragraph 3; Figure 4D
+  quote: The NREM to REM sleep ratio increased in both groups (p = 0.01 for Cyclin D2 −/− ; p <
+    0.001 for WT). However, the WT group showed a significantly higher NREM to REM sleep ratio
+    during the learning period as compared to Cyclin D2 −/− (p = 0.008; Fig. 4 D)
+  statistics:
+  - about: KO, learning against baseline
+    test: two-sided paired t-test
+    p: 0.01
+    n: 10 KO mice
+  - about: WT, learning against baseline
+    test: two-sided paired t-test
+    p: 0.001
+    p_relation: "<"
+    n: 10 WT mice
+  - about: WT against KO, learning
+    test: two-sided unpaired t-test
+    p: 0.008
+    n: 10 WT and 10 KO mice
+  criterion: The learning ratio can be read as (a) the mean of the three daily ratios or (b)
+    mean NREM minutes over mean REM minutes across the three days. Reproduced when, under one
+    reading, all three tests give p < 0.05 in the stated directions; partially reproduced when
+    two do.
+- id: arousal-index-learning
+  statement: The difference in arousal index between Cyclin D2 -/- and WT mice fell from 30% at
+    baseline to 19% during the learning period.
+  source: Results, Differences in sleep macrostructure of Cyclin D2 -/- mice under baseline and
+    learning conditions, paragraph 5; Figure 4E
+  quote: Cyclin D2 −/– induced differences of the arousal index abated from 30% at baseline to 19%
+    during the learning period (p = 0.042)
+  statistics:
+  - p: 0.042
+  expected:
+    quantity: KO arousal index higher than WT during learning, relative to WT
+    value: 19
+    tolerance: 1.9
+    unit: "%"
+  depends_on:
+  - fig4e-baseline-arousal-index
+  criterion: Arousal index read as in fig4e-baseline-arousal-index. The test behind p = 0.042 is
+    not named; readings are (a) the unpaired WT against KO test during learning, so that a 19%
+    difference remains significant, and (b) a test of the change in the group difference, such
+    as an unpaired test on each mouse's learning minus baseline value. Reproduced when, under one
+    reading of the index and of the test, the learning difference is within tolerance and the
+    test gives p < 0.05.
+- id: fig5ab-baseline-so-spindle-count
+  statement: At baseline Cyclin D2 -/- mice had fewer slow oscillations and fewer spindles than
+    WT mice.
+  source: Results, Differences in sleep microstructure in Cyclin D2 -/- mice under baseline and
+    learning conditions, paragraph 2; Figure 5A and 5B
+  quote: At baseline, Cyclin D2 −/− mice showed a reduced count of SOs (p = 0.041) and spindles (p
+    = 0.023) compared to WT animals (Fig. 5 A, B)
+  statistics:
+  - about: SO count
+    test: two-sided unpaired t-test
+    p: 0.041
+    n: 10 WT and 10 KO mice
+  - about: spindle count
+    test: two-sided unpaired t-test
+    p: 0.023
+    n: 10 WT and 10 KO mice
+  criterion: Counts per 24 h baseline recording. SOs (Methods, EEG event detection) are found in
+    the EEG filtered at 0.4 to 4.5 Hz with a fourth-order Butterworth filter applied forward and
+    backward, cut at negative-to-positive zero crossings; a segment counts when it lasts 0.4 to
+    2.0 s, is in the top 35% by negative peak amplitude, and of those in the top 45% by
+    peak-to-peak amplitude; only artefact-free NREM samples are used, as the code does.
+    Spindles are found in the EEG filtered at 10 to 16 Hz the same way, as the Hilbert envelope
+    smoothed with a 200 ms moving average, above the mean plus 1.5 SD of the smoothed envelope
+    over artefact-free NREM samples for 0.4 to 2.0 s, in artefact-free NREM. Channel and
+    threshold pool are read as in the opening comment (a, b). Variants from the linked code,
+    shown alongside, are third-order Butterworth low-pass 4.5 Hz and high-pass 0.3 Hz for SOs and
+    low-pass 16 and high-pass 10 Hz for spindles; SO segments cut at positive-to-negative
+    crossings; SO thresholds at the 36.9th percentile of negative peaks and 46.9th percentile of
+    peak-to-peak amplitudes, applied jointly to all candidates; a 200-sample (0.5 s at 400 Hz)
+    moving average; and fixed thresholds of -80 uV and 120 uV that the Methods say the criteria
+    gave. Reproduced when, under one reading, both counts are lower in KO with p < 0.05.
+- id: fig5c-baseline-density-similar
+  statement: At baseline SO and spindle densities were similar in both groups, which the paper
+    takes to mean that the lower counts in Cyclin D2 -/- mice were most likely due to their
+    shorter NREM sleep.
+  source: Results, Differences in sleep microstructure in Cyclin D2 -/- mice under baseline and
+    learning conditions, paragraph 2; Figure 5C
+  quote: This was most likely due to a shorter NREM sleep duration as the SO and spindle density
+    was similar in both groups (Fig. 5 C, Suppl. Figure 1 )
+  depends_on:
+  - fig5ab-baseline-so-spindle-count
+  criterion: A claim of absence. Density is count per minute of NREM, with the denominator read
+    as in the opening comment (c); events as in fig5ab-baseline-so-spindle-count. Two-sided
+    unpaired t-test at p < 0.05 (Fig. 5 legend). Reproduced when neither density differs; the
+    SO density is shown in no figure the text has, as the cited Suppl. Figure 1 shows water maze
+    readouts.
+- id: fig5d-baseline-pac-reduced
+  statement: At baseline the modulation index of SO-spindle phase-amplitude coupling was lower in
+    Cyclin D2 -/- mice than in WT mice.
+  source: Results, Differences in sleep microstructure in Cyclin D2 -/- mice under baseline and
+    learning conditions, paragraph 2; Figure 5D
+  quote: PAC analysis revealed a reduction of the modulation index in Cyclin D2 −/− mice (p =
+    0.001; Fig. 5 D)
+  statistics:
+  - test: two-sided unpaired t-test
+    p: 0.001
+    n: 10 WT and 10 KO mice
+  criterion: MI as in the Methods (Cross-frequency coupling) and phac-python v0.0.1, run on each
+    consecutive stretch of artefact-free NREM EEG; slow band 0.4 to 4.5 Hz, fast band 10 to 20
+    Hz, 12 phase bins, median envelope per bin. How the stretches combine into one value per
+    recording is not stated; readings are (a) filtering each stretch, then pooling phase and
+    envelope samples of all stretches into one MI, (b) one MI per stretch, averaged weighted by
+    stretch length, and (c) the unweighted mean over stretches. Stretches too short for the
+    filter are kept, a standard choice. Channel read as in the opening comment (a). Reproduced
+    when, under one reading, MI is lower in KO with p < 0.05.
+- id: fig5a-learning-so
+  statement: During learning the SO count increased in Cyclin D2 -/- mice while SO density stayed
+    unchanged, and WT SO count did not change from baseline.
+  source: Results, Differences in sleep microstructure in Cyclin D2 -/- mice under baseline and
+    learning conditions, paragraph 3; Figure 5A
+  quote: During the learning period, the SO count increased in the Cyclin D2 −/− group (p = 0.029),
+    while SO density remained unchanged (see Suppl. Figure 1 ). There was no difference in SO
+    count in the WT group compared to baseline (Fig. 5 A)
+  statistics:
+  - about: KO SO count, learning against baseline
+    test: two-sided paired t-test
+    p: 0.029
+    n: 10 KO mice
+  depends_on:
+  - fig5ab-baseline-so-spindle-count
+  criterion: SOs and readings as in fig5ab-baseline-so-spindle-count, learning value the mean of
+    days 1 to 3. Reproduced when the KO paired test of count gives p < 0.05 with an increase, and
+    the paired tests of KO SO density and of WT SO count give p >= 0.05.
+- id: fig5b-learning-spindle-count
+  statement: Spindle count increased during learning in both groups but remained higher in WT
+    than in Cyclin D2 -/- mice.
+  source: Results, Differences in sleep microstructure in Cyclin D2 -/- mice under baseline and
+    learning conditions, paragraph 3; Figure 5B
+  quote: Spindle count increased in both groups (p = 0.01 for WT; p = 0.018 for Cyclin D2 −/− ),
+    but remained higher in WT animals during the learning period (p = 0.007; Fig. 5 B)
+  statistics:
+  - about: WT, learning against baseline
+    test: two-sided paired t-test
+    p: 0.01
+    n: 10 WT mice
+  - about: KO, learning against baseline
+    test: two-sided paired t-test
+    p: 0.018
+    n: 10 KO mice
+  - about: WT against KO, learning
+    test: two-sided unpaired t-test
+    p: 0.007
+    n: 10 WT and 10 KO mice
+  depends_on:
+  - fig5ab-baseline-so-spindle-count
+  criterion: Spindles and readings as in fig5ab-baseline-so-spindle-count. Reproduced when, under
+    one reading, all three tests give p < 0.05 in the stated directions; partially reproduced
+    when two do.
+- id: fig5c-learning-spindle-density
+  statement: Spindle density increased over the learning period only in WT mice, so that it was
+    lower in Cyclin D2 -/- than in WT mice during learning.
+  source: Results, Differences in sleep microstructure in Cyclin D2 -/- mice under baseline and
+    learning conditions, paragraph 3; Figure 5C
+  quote: Spindle density, however, increased progressively over the course of the learning period
+    only in the WT group (Fig. 5 C, Suppl. Figure 1 ). This resulted in a lower spindle density
+    during the learning days for Cyclin D2 −/− mice compared to WT animals (p = 0.004; Fig. 5 C)
+  statistics:
+  - about: WT against KO, learning
+    test: two-sided unpaired t-test
+    p: 0.004
+    n: 10 WT and 10 KO mice
+  depends_on:
+  - fig5ab-baseline-so-spindle-count
+  criterion: Density and readings as in fig5c-baseline-density-similar. Reproduced when, under one
+    reading, the unpaired learning test gives p < 0.05 with WT higher, the WT paired test of
+    learning against baseline gives p < 0.05 with an increase, and the KO paired test gives p >=
+    0.05. Partially reproduced when the group difference during learning holds alone.
+- id: fig5d-learning-pac-unchanged
+  statement: Phase-amplitude coupling did not change with learning in either group.
+  source: Results, Differences in sleep microstructure in Cyclin D2 -/- mice under baseline and
+    learning conditions, paragraph 3; Figure 5D
+  quote: There were no learning-induced changes of PAC in both groups (Fig. 5 D)
+  depends_on:
+  - fig5d-baseline-pac-reduced
+  criterion: A claim of absence. MI as in fig5d-baseline-pac-reduced; per group a two-sided paired
+    t-test of the learning mean against baseline (Fig. 5 legend). Reproduced when neither gives
+    p < 0.05; the changes are reported either way.
+- id: fig5e-spindles-arousal-correlation
+  statement: Spindle count per 24 h correlated inversely with the arousal index (r = -0.612).
+  source: Results, Differences in sleep microstructure in Cyclin D2 -/- mice under baseline and
+    learning conditions, paragraph 5; Figure 5E
+  quote: The mean count of spindles per 24 h of sleep inversely correlated with the arousal index
+    (r = − 0.612; p = 0.004; Fig. 5 E)
+  statistics:
+  - test: Pearson's correlation coefficient, two-sided test
+    statistic: r = -0.612
+    p: 0.004
+  expected:
+    quantity: Pearson r, spindle count against arousal index
+    value: -0.612
+    tolerance: 0.0612
+  depends_on:
+  - fig5ab-baseline-so-spindle-count
+  - fig4e-baseline-arousal-index
+  criterion: The sample is not stated. The three p-values of Fig. 5E to 5G match r with n = 20
+    (both groups pooled, one value per mouse) and not n = 40, so the mice of both groups are
+    pooled. Which recording is not stated; readings are (a) baseline, (b) the learning mean, (c)
+    the mean of all four recordings. Spindles and arousal index read as in the claims they
+    depend on. Reproduced when, under one reading, r is within tolerance and p < 0.05.
+- id: fig5f-arousal-nrem-correlation
+  statement: A lower arousal index went with longer NREM sleep (r = -0.573).
+  source: Results, Differences in sleep microstructure in Cyclin D2 -/- mice under baseline and
+    learning conditions, paragraph 5; Figure 5F
+  quote: A lower arousal index was associated with an increased NREM sleep duration (r = − 0.573; p
+    = 0.008; Fig. 5 F)
+  statistics:
+  - test: Pearson's correlation coefficient, two-sided test
+    statistic: r = -0.573
+    p: 0.008
+  expected:
+    quantity: Pearson r, arousal index against NREM duration
+    value: -0.573
+    tolerance: 0.0573
+  depends_on:
+  - fig4e-baseline-arousal-index
+  criterion: Sample and readings as in fig5e-spindles-arousal-correlation. Reproduced when, under
+    one reading, r is within tolerance and p < 0.05.
+- id: fig5g-arousal-ratio-correlation
+  statement: A lower arousal index went with a higher NREM to REM sleep ratio (r = -0.722).
+  source: Results, Differences in sleep microstructure in Cyclin D2 -/- mice under baseline and
+    learning conditions, paragraph 5; Figure 5G
+  quote: NREM to REM sleep ratio (r = − 0.722; p < 0.001; Fig. 5 G)
+  statistics:
+  - test: Pearson's correlation coefficient, two-sided test
+    statistic: r = -0.722
+    p: 0.001
+    p_relation: "<"
+  expected:
+    quantity: Pearson r, arousal index against NREM to REM ratio
+    value: -0.722
+    tolerance: 0.0722
+  depends_on:
+  - fig4e-baseline-arousal-index
+  criterion: Sample and readings as in fig5e-spindles-arousal-correlation. Reproduced when, under
+    one reading, r is within tolerance and p < 0.05.
+- id: fig6b-ki67-nrem-rem-ratio
+  statement: In WT mice the number of Ki67+ cells correlated with the NREM to REM sleep ratio
+    during the learning period (r = 0.837).
+  source: Results, Correlation of adult neurogenesis rate with NREM sleep in WT mice, paragraph 2;
+    Figure 6B
+  quote: The number of Ki67 + labelled cells, indicating actively dividing precursor cells,
+    strongly correlated with a shift towards a higher NREM sleep and, consecutively, smaller REM
+    sleep fraction (higher NREM to REM sleep ratio) during the learning period (r = 0.837; p =
+    0.003; Fig. 6 )
+  statistics:
+  - test: Pearson's correlation coefficient, two-sided test
+    statistic: r = 0.837
+    p: 0.003
+    n: 10 WT mice
+  expected:
+    quantity: Pearson r, Ki67+ cells against NREM to REM ratio, WT, learning
+    value: 0.837
+    tolerance: 0.0837
+  depends_on:
+  - fig2-ki67-reduced
+  criterion: Learning ratio read as in fig4d-learning-nrem-rem-ratio. Reproduced when, under one
+    reading, r is within tolerance and p < 0.05. Needs the Ki67 counts.
+- id: fig6a-ki67-nrem-rem-fraction
+  statement: In WT mice, more Ki67+ cells went with a higher NREM and a lower REM sleep fraction
+    during learning.
+  source: Figure 6A
+  quote: Correlation of Ki67 + cell number with NREM and REM sleep fraction
+  depends_on:
+  - fig2-ki67-reduced
+  criterion: Shown without r or p. The fraction's denominator is not stated; readings are TST and
+    the 24 h recording. Reproduced when, under one reading, Pearson r is positive for the NREM
+    fraction and negative for the REM fraction across the 10 WT mice; p is reported.
+- id: fig7a-nrem-route-efficiency
+  statement: In WT mice, mean NREM sleep duration during learning correlated strongly with route
+    efficiency on days 2 and 3 (r = 0.936), while in Cyclin D2 -/- mice there was no correlation
+    (r = -0.036).
+  source: Results, Missing association of sleep and Morris water maze performance in Cyclin D2 -/-
+    mice, paragraph 1; Figure 7A
+  quote: >-
+    Correlation of NREM sleep duration in min with route efficiency in % (WT: r = 0.936; p <
+    0.001; Cyclin D2 −/− : r = − 0.036; p = 0.922)
+  statistics:
+  - about: WT
+    test: Pearson's correlation coefficient, two-sided test
+    statistic: r = 0.936
+    p: 0.001
+    p_relation: "<"
+    n: 10 WT mice
+  - about: KO
+    test: Pearson's correlation coefficient, two-sided test
+    statistic: r = -0.036
+    p: 0.922
+    n: 10 KO mice
+  expected:
+  - quantity: Pearson r, WT
+    value: 0.936
+    tolerance: 0.0936
+  - quantity: Pearson r, KO
+    value: -0.036
+    tolerance: 0.0036
+  criterion: NREM minutes as the mean of the three learning-day recordings and route efficiency as
+    the mean over days 2 and 3 (Fig. 7 legend), route efficiency as in mwm-day1-similar. 10% of
+    the KO r is 0.0036, too narrow to be a useful test of a near-zero value, so the KO part is
+    judged as a claim of absence by its test at p < 0.05, with r reported. Reproduced when the WT
+    r is within tolerance with p < 0.05 and the KO test gives p >= 0.05.
+- id: nrem-search-strategy-correlation
+  statement: In WT mice, mean NREM sleep duration during learning correlated with search strategy
+    (r = 0.686).
+  source: Results, Missing association of sleep and Morris water maze performance in Cyclin D2 -/-
+    mice, paragraph 1 (not shown in a figure)
+  quote: as well as between mean NREM sleep duration and search strategy (r = 0.686; p = 0.029; not
+    shown)
+  statistics:
+  - test: Pearson's correlation coefficient, two-sided test
+    statistic: r = 0.686
+    p: 0.029
+    n: 10 WT mice
+  expected:
+    quantity: Pearson r, WT
+    value: 0.686
+    tolerance: 0.0686
+  criterion: Strategy ranking as in mwm-day1-similar. The days of the strategy measure are not
+    stated; readings are the mean over days 2 and 3, as for route efficiency in Fig. 7, and the
+    mean over days 1 to 3. Reproduced when, under one reading, r is within tolerance and p <
+    0.05.
+- id: fig7b-spindles-route-efficiency
+  statement: In WT mice, spindle count during learning correlated with route efficiency on days 2
+    and 3 (r = 0.876), while in Cyclin D2 -/- mice there was no correlation (r = -0.071).
+  source: Results, Missing association of sleep and Morris water maze performance in Cyclin D2 -/-
+    mice, paragraph 1; Figure 7B
+  quote: >-
+    Correlation of sleep spindles count with route efficiency in % (WT: r = 0.876; p = 0.001;
+    Cyclin D2 −/ : r = − 0.071; p = 0.846)
+  statistics:
+  - about: WT
+    test: Pearson's correlation coefficient, two-sided test
+    statistic: r = 0.876
+    p: 0.001
+    n: 10 WT mice
+  - about: KO
+    test: Pearson's correlation coefficient, two-sided test
+    statistic: r = -0.071
+    p: 0.846
+    n: 10 KO mice
+  expected:
+  - quantity: Pearson r, WT
+    value: 0.876
+    tolerance: 0.0876
+  - quantity: Pearson r, KO
+    value: -0.071
+    tolerance: 0.0071
+  depends_on:
+  - fig5ab-baseline-so-spindle-count
+  criterion: Spindle count as the mean of the three learning-day recordings, readings as in
+    fig5ab-baseline-so-spindle-count; route efficiency as in fig7a-nrem-route-efficiency. The KO
+    part is judged as a claim of absence at p < 0.05, for the reason given in
+    fig7a-nrem-route-efficiency. Reproduced when, under one reading, the WT r is within
+    tolerance with p < 0.05 and the KO test gives p >= 0.05.
+- id: no-other-sleep-mwm-correlations
+  statement: No other correlations between sleep parameters and water maze performance were found,
+    and none in Cyclin D2 -/- mice.
+  source: Results, Missing association of sleep and Morris water maze performance in Cyclin D2 -/-
+    mice, paragraph 1
+  quote: There were no associations between sleep parameters and MWM performance in the Cyclin D2
+    −/− mice lacking adult neurogenesis. No other correlations between sleep parameters and MWM
+    performance were found
+  criterion: A claim of absence. The paper does not list the parameters tested. Taken here as the
+    learning means of the parameters of Fig. 4 and 5 (TST, NREM and REM duration, NREM to REM
+    ratio, arousal index, SO count, spindle count, spindle density, MI) against route efficiency
+    (days 2 and 3 mean) and strategy ranking (days read as in nrem-search-strategy-correlation),
+    per group, Pearson two-sided at p < 0.05 without
+    correction, as the paper reports its correlations. Reproduced when no pair other than WT
+    NREM and spindle count against route efficiency and WT NREM against strategy reaches p <
+    0.05; the pairs that do are listed. Because the set of parameters is a reading of the text,
+    the outcome rests on it.
+- id: suppfig2-daily-sleep
+  statement: Day by day, the NREM to REM ratio changed promptly after the first learning day,
+    while spindles increased with a delay, on days 2 and 3.
+  source: Supplementary Figure 2
+  quote: The finer resolution of sleep parameters revealed a prompt change of sleep macrostructure
+    (NREM-REM ratio) after the first learning day and a delayed increase of sleep microstructure
+    (spindles) at day 2 and 3
+  depends_on:
+  - fig5ab-baseline-so-spindle-count
+  criterion: Per group, a one-way repeated-measure ANOVA over baseline and days 1 to 3 with
+    post-hoc Bonferroni-adjusted two-sided paired t-tests (Supplementary Figure 2 legend). The
+    legend does not say which group or whether spindle count or density; readings are spindle
+    count and spindle density, in WT. Reproduced when, in WT, the NREM to REM ratio on day 1
+    differs from baseline at p < 0.05, and under one spindle reading day 1 does not differ from
+    baseline while day 2 or day 3 is higher at p < 0.05.
+checks:
+- date: 2026-12-15
+  kind: agent
+  model: claude-opus-5-5
+  ready: true
+  changes:
+  - fig5c-baseline-density-similar. The statement said the lower counts "follow from" shorter NREM sleep; the paper says "most likely due to" (Results, microstructure, paragraph 2). The statement now gives the paper's hedge.
+  - fig3c-fewer-hippocampal-strategies. The criterion also required a lower share of all three hippocampus-dependent strategies, which the Discussion sentence ("the most efficient") does not say. It now names the readings the Methods allow (focal search and direct swimming; direct swimming alone) and judges on those.
+  - fig4e-baseline-arousal-index. Reading (b), arousals over the whole 24 h, is dropped; the Results define the index as "the rate of arousals that occur during total sleep time", so the denominator is TST. The definition of an arousal stays a stated reading the outcome rests on.
+  - suppfig1c-swim-speed. Speed as path length over trial duration is not in the paper; the criterion now says it is a standard choice.
+  - no-other-sleep-mwm-correlations. The days of the strategy ranking were unstated; they now follow the readings of nrem-search-strategy-correlation.
+  - Checked, no change. Quotes, sources and paragraph numbers; all p-values and r values against the text; the n = 20 pooling for Fig. 5E to 5G and n = 10 for Fig. 6B and 7 and the strategy correlation (recomputed from r and p); the opening comment's account of MedPsych/LongTermMemory_Sleep e543705 (third-order filters, 0.3 to 4.5 Hz and 10 to 16 Hz, 36.9 and 46.9 percentiles, 200-sample smoothing, mean plus 1.5 SD over artefact-free NREM, artefact-free NREM time as density denominator) and phac-python v0.0.1 (commit 355c2b9, angle plus pi/2, median per bin, 8192-sample Hilbert segments).
+  - Open. The between-group test for a single water maze day is not named (Fig. 3 legend and Statistical analysis give an RM ANOVA with Bonferroni-adjusted post-hoc t-tests); mwm-day1-similar, a claim of absence, keeps the unadjusted and Bonferroni readings, and if they disagree the outcome rests on the reading.
+  - Open. The WT day 1 strategy ranking is printed as 0.7 ± 0.04; 0.07 fits p = 0.333 against 0.13 ± 0.06 (t about 0.8) and 0.7 does not, but the paper does not correct it, so both readings stay.
+  - Open. The EEG channel, the pool for the SO percentiles and spindle SD, the density denominator, the MI pooling over NREM stretches, the recording used for the Fig. 5E to 5G correlations, and the definition of an arousal are not fixed by the paper or its code; the readings are named in the claims.
+  - Open. no-other-sleep-mwm-correlations rests on a parameter set the paper does not list, and runs many uncorrected tests, as the paper did.
+  - Open. The Ki67 counts (fig2, fig6a, fig6b) come from histology that the dataset description does not mention; whether they are in the dataset is for the author to find.
