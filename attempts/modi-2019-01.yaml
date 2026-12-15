@@ -1,0 +1,401 @@
+schema_version: 3
+id: modi-2019-01
+datasets:
+- archive: ebrains
+  id: by0j-9p9
+  version: v1
+  doi: 10.25493/BY0J-9P9
+  relation: primary
+- archive: ebrains
+  id: 9wbs-pk4
+  version: v1
+  doi: 10.25493/9WBS-PK4
+  relation: primary
+paper: doi:10.3389/fpsyt.2019.00513
+date: 2026-12-15
+entry: modi-2019
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-5
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/49631176216
+inputs:
+- what: Default detection settings of wave_clus, the spike detector the paper names (set_parameters.m
+    and amp_detect.m; elliptic band-pass ellip(4, 0.1, 40) applied forwards and backwards, threshold
+    5 times median(|x|)/0.6745, 1.5 ms dead time, positive threshold crossings by default). Used for
+    method details only, no data.
+  source: https://github.com/csn-le/wave_clus at commit 3cbc9e7a747353dde2b97984eef48bbbd7991928
+outcomes:
+- claim: fig1b-control-sociability
+  outcome: blocked
+  blocked_by: data_unreadable
+  notes: 9WBS-PK4 holds only the 54 three-chamber videos, in ANY-maze's proprietary .szv format (no
+    known open container signature in their headers; no open decoder exists), and no exploration
+    times, scores or tracks. The data descriptor says the videos were scored by hand (head of the
+    test mouse within 1 cm of the cup); those scores are not deposited.
+- claim: fig1b-ko-no-sociability
+  outcome: blocked
+  blocked_by: data_unreadable
+  notes: As fig1b-control-sociability; only .szv videos, no scores.
+- claim: fig1b-ko-less-mouse-exploration
+  outcome: blocked
+  blocked_by: data_unreadable
+  notes: As fig1b-control-sociability; only .szv videos, no scores.
+- claim: fig1d-control-social-novelty
+  outcome: blocked
+  blocked_by: data_unreadable
+  notes: As fig1b-control-sociability; the 18 trial 3 videos are .szv with no scores.
+- claim: fig1d-ko-no-social-novelty
+  outcome: blocked
+  blocked_by: data_unreadable
+  notes: As fig1d-control-social-novelty.
+- claim: figs2-open-field-locomotion
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Neither dataset holds open field data, and the paper deposited them nowhere (Data
+    Availability points to the manuscript and its supplement).
+- claim: figs2-open-field-no-anxiety
+  outcome: blocked
+  blocked_by: data_missing
+  notes: As figs2-open-field-locomotion.
+- claim: fig2d-ca2-sta-reduced
+  outcome: partially_reproduced
+  notebook: reproduce_modi_2019.ipynb
+  output: claim:fig2d-ca2-sta-reduced
+  measured:
+  - 1.561
+  - -0.00194
+  notes: Measured is reading (a) negative threshold, (i) one value per file, all files, in the files'
+    units; the control mean is dominated by the pA file 16217001_CA2 (18.3 in its units). The KO
+    post-spike STA is less negative than control by median under all readings (control medians
+    -0.046 to -0.051 mV, KO -0.007 to -0.010 mV). With all files the Mann-Whitney (two-sided
+    Wilcoxon rank sum) p is 0.042 under (a) by file, 0.053 under (b) by file and 0.064 by animal;
+    with the four pA files left out p is 0.017 to 0.027 under all four readings. With mV files only
+    the control mean is -0.047 to -0.052 mV, outside -0.034 +/- 0.001; the KO mean is -0.0106 to
+    -0.0108 mV by file (within -0.006 +/- 0.006) and -0.012 by animal (just outside). So the test
+    holds and the control mean is not within tolerance under any reading. After excluding MUA below
+    1 Hz, n is 12 controls and 11 KO under (b) by file (paper 12 and 12), 11 and 11 under (a).
+  deviations:
+  - The STA filters are zero-phase Butterworth of order 3 (high-pass 500 Hz, band-pass 0.2 to 50 Hz),
+    a standard choice; the criterion leaves type and order open.
+  - MUA events are threshold crossings at least 1 ms apart, a standard choice.
+  - Four files are stored in pA with a scale unlike the others (finding); results are shown with and
+    without them. The paper does not say how it treated them.
+- claim: fig2e-ca3-sta-no-difference
+  outcome: reproduced
+  notebook: reproduce_modi_2019.ipynb
+  output: claim:fig2e-ca3-sta-no-difference
+  measured:
+  - -0.8394
+  - 0.00425
+  notes: Measured is reading (a)(i) with all files (the control mean includes the pA file
+    16217002_CA3, -9.76 in its units). No reading finds a difference (p 0.12 to 0.46). With mV
+    files only the control mean is -0.023 to -0.032 mV and the KO mean -0.008 mV (paper -0.014 and
+    +0.02). Under (b) by file n is 14 controls and 8 KO, the paper's n.
+  deviations:
+  - As fig2d-ca2-sta-reduced.
+- claim: fig3b-ca2-gamma-power-reduced
+  outcome: not_reproduced
+  notebook: reproduce_modi_2019.ipynb
+  output: claim:fig3b-ca2-gamma-power-reduced
+  measured:
+  - 0.00976
+  - 0.0177
+  - 0.00375
+  - 0.00284
+  notes: Measured is reading (a), variance ratio, by file (17 controls, 14 KO). Under (a) and (b) KO
+    low gamma is higher (p = 0.16) and high gamma does not differ (p = 0.86); under (c) the means
+    are dominated by the pA files (low gamma p = 0.31, high gamma p = 0.065); under (d) Welch
+    fractions low gamma 0.184 against 0.167 (p = 0.42) and high gamma 0.034 against 0.023 (p =
+    0.065). By animal no test is below 0.18. Plain EMD gives the same pattern (p 0.20 and 0.71). On
+    the first 10 s of every file the claim's seed and the four further seeds give low gamma p 0.26
+    to 0.29 and high gamma p 0.77 to 1.0, KO higher in both; 100 realizations and EEMD the same.
+    No mean is near the paper's (0.08 and 0.06 for low gamma).
+  deviations:
+  - CEEMDAN is run with 20 realizations (noise 0.2) on consecutive 5 s segments of the signal
+    decimated to 1 kHz, where the criterion names 100 realizations on the raw signal. 100
+    realizations on whole 10 kHz files would take about 60 CPU hours (10.7 s for 10 s of 1 kHz
+    signal with 100 realizations); 100 realizations, other seeds and EEMD were run on the first
+    10 s of each file and give the same pattern.
+  - IMFs are assigned to bands segment by segment, by the mean of the instantaneous frequency of
+    their analytic signal; the paper cites Lopes-dos-Santos et al. (2018) without details.
+  - The raw LFP variance used to normalize is that of the whole 10 kHz file. Reading (d) divides by
+    the Welch power over all frequencies to 5 kHz.
+- claim: fig3b-ca2-theta-power-no-difference
+  outcome: reproduced
+  notebook: reproduce_modi_2019.ipynb
+  output: claim:fig3b-ca2-theta-power-no-difference
+  measured:
+  - 0.01067
+  - 0.01744
+  notes: No reading finds a difference (smallest p 0.0995, reading (c) by file); (a) 0.0107 against
+    0.0174 (p = 0.26), (d) 0.140 against 0.152 (p = 0.12). KO theta is the higher one under (a), (b)
+    and (d). The 10 s checks give p 0.18 to 0.21 under all five seeds. The means are far from the
+    paper's 0.045 and 0.033.
+  deviations:
+  - As fig3b-ca2-gamma-power-reduced.
+- claim: fig3d-ca3-power-reduced
+  outcome: partially_reproduced
+  notebook: reproduce_modi_2019.ipynb
+  output: claim:fig3d-ca3-power-reduced
+  measured:
+  - 0.0231
+  - 0.01765
+  - 0.02938
+  - 0.01686
+  - 0.01435
+  - 0.00402
+  notes: Measured is reading (a) by file (14 controls, 11 KO). High gamma is lower in KO under every
+    reading, by file p = 0.031 under (a) and (b) and 0.0067 under (c) and (d), KO 0.28 of control
+    under (a) and 0.61 under (d). Low gamma is lower at p < 0.05 only under (c) and (d) by animal
+    (p = 0.048 and 0.033), and theta under none (KO higher under (d)). All means are outside
+    tolerance. On the first 10 s the high gamma p under the five seeds is 0.0057 to 0.0127; with 100
+    realizations it is 0.067 and with EEMD 0.009.
+  deviations:
+  - As fig3b-ca2-gamma-power-reduced. The paper has 15 control CA3 recordings, the dataset 14.
+- claim: figs3-high-gamma-occurrence-increased
+  outcome: not_reproduced
+  notebook: reproduce_modi_2019.ipynb
+  output: claim:figs3-high-gamma-occurrence-increased
+  measured:
+  - 7.135
+  - 7.06
+  notes: Measured is reading (a), CA2 by file. High gamma occurrence is not higher in KO in either
+    region under any reading (CA2 p 0.12 to 0.46, CA3 p 0.25 to 0.82; KO lower in CA2 under (a)).
+    The mean rates, 6.9 to 8.0 Hz under (a) and (b), 13.3 to 14.5 under the variant (c) that also
+    counts troughs, and 4.9 to 6.6 with plain EMD, are far below the paper's 22 and 25.4 Hz, so the count
+    differs from the paper's.
+  deviations:
+  - Occurrence counts peaks of the z-scored band (from the CEEMDAN bands of
+    fig3b-ca2-gamma-power-reduced) above 2, as readings (a) and (b) of the criterion; (c), peaks and
+    troughs beyond 2, is a variant the criterion does not name.
+- claim: figs3-theta-low-gamma-occurrence-unchanged
+  outcome: not_reproduced
+  notebook: reproduce_modi_2019.ipynb
+  output: claim:figs3-theta-low-gamma-occurrence-unchanged
+  measured:
+  - 4.505
+  - 4.75
+  notes: Measured is low gamma under reading (a), CA2 by file. Low gamma occurrence is higher in KO
+    at p < 0.05 in CA2 (p = 0.041 under (a), 0.016 under (b)) and CA3 (0.027 and 0.046), by file;
+    the differences are 5 to 8% (CA2 4.51 against 4.75 Hz). By animal, and under variant (c) and
+    plain EMD, no test is below 0.05. Theta does not differ under any reading (p > 0.13). The low
+    gamma rates are about half the paper's 11.01 and 10.5 Hz.
+  deviations:
+  - As figs3-high-gamma-occurrence-increased.
+- claim: fig4a-ca2-power-before-spikes-reduced
+  outcome: partially_reproduced
+  notebook: reproduce_modi_2019.ipynb
+  output: claim:fig4a-ca2-power-before-spikes-reduced
+  measured:
+  - 0.00323
+  - 0.00789
+  - 0.00309
+  - 0.00855
+  - 0.00143
+  - 0.00143
+  notes: Measured is the positive threshold (wave_clus's default), normalization (i), mean of the 10
+    pre-spike bins (10535 control and 23813 KO spikes; paper 15535 and 26092). No reading gives all
+    three bands lower in KO. Under normalization (ii) theta and high gamma are lower in KO at p < 0.05
+    in 5 of 6 polarity and bin readings (theta 0.90 to 0.96 of control, high gamma 0.53 to 0.72),
+    while low gamma is higher in KO under every reading (1.17 to 1.29 of control under (ii)). Under
+    (i) theta and low gamma are higher in KO, and high gamma is lower only in the last bin. No mean
+    is within tolerance (control theta 0.19 to 0.21 under (ii) and 0.003 to 0.011 under (i), paper
+    0.04). Spike counts differ from the paper's under every polarity (CA2 control 10629 to 24030
+    detected, KO 24172 to 49125).
+  deviations:
+  - The threshold polarity is not given by the paper; wave_clus's default (positive) is the main
+    reading, with negative and both signs shown. Spikes are not sorted; all detected events are
+    used, as the criterion's reading.
+  - Band signals are those of fig3b-ca2-gamma-power-reduced at 1 kHz; normalization (ii) uses the
+    variance of the decimated raw LFP in the bin. Spikes within 1 s of either end are left out.
+- claim: fig4b-ca3-power-before-spikes-reduced
+  outcome: partially_reproduced
+  notebook: reproduce_modi_2019.ipynb
+  output: claim:fig4b-ca3-power-before-spikes-reduced
+  measured:
+  - 0.00939
+  - 0.01402
+  - 0.01522
+  - 0.01467
+  - 0.00568
+  - 0.00303
+  notes: Measured is the positive threshold, normalization (i), mean of 10 bins (19025 control and
+    11650 KO spikes; paper 34804 and 10875). Under (i) with negative or both-sign thresholds all three
+    bands are lower in KO at p < 0.05 for both bin readings (theta 0.91 to 1.0 of control, low gamma
+    0.87 to 0.91, high gamma 0.25); under the positive threshold one or two bands hold (theta is
+    higher in KO), and under (ii) two (low and high gamma). All means are outside tolerance (control
+    theta 0.009 to 0.018 under (i), paper 0.05).
+  deviations:
+  - As fig4a-ca2-power-before-spikes-reduced.
+- claim: fig5c-ca2-firing-increased
+  outcome: blocked
+  blocked_by: data_missing
+  notes: BY0J-9P9 holds only field recordings (56 gap-free files labelled CA2 or CA3, whose counts
+    match the paper's LFP n); its data descriptor lists only Figures 2 to 4. The juxtacellular
+    recordings of Figure 5 are in neither dataset.
+- claim: fig5b-ca2-half-width-similar
+  outcome: blocked
+  blocked_by: data_missing
+  notes: As fig5c-ca2-firing-increased.
+- claim: fig5-ca2-intraburst-frequency-unchanged
+  outcome: blocked
+  blocked_by: data_missing
+  notes: As fig5c-ca2-firing-increased.
+- claim: fig5f-ca3-firing-unchanged
+  outcome: blocked
+  blocked_by: data_missing
+  notes: As fig5c-ca2-firing-increased.
+- claim: fig6b-sepsc-frequency-increased
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The slice recordings are in neither dataset and the paper deposited them nowhere.
+- claim: fig6c-sepsc-amplitude-unchanged
+  outcome: blocked
+  blocked_by: data_missing
+  notes: As fig6b-sepsc-frequency-increased.
+- claim: fig6e-sipsc-frequency-decreased
+  outcome: blocked
+  blocked_by: data_missing
+  notes: As fig6b-sepsc-frequency-increased.
+- claim: fig6f-sipsc-amplitude-unchanged
+  outcome: blocked
+  blocked_by: data_missing
+  notes: As fig6b-sepsc-frequency-increased.
+- claim: eipsc-kinetics-unchanged
+  outcome: blocked
+  blocked_by: data_missing
+  notes: As fig6b-sepsc-frequency-increased.
+- claim: fig7b-cck-component-reduced
+  outcome: blocked
+  blocked_by: data_missing
+  notes: As fig6b-sepsc-frequency-increased.
+- claim: fig7d-pv-component-unchanged
+  outcome: blocked
+  blocked_by: data_missing
+  notes: As fig6b-sepsc-frequency-increased.
+- claim: figs4-short-term-depression-unchanged
+  outcome: blocked
+  blocked_by: data_missing
+  notes: As fig6b-sepsc-frequency-increased.
+- claim: fig8c-cck-puncta-trend
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The immunohistochemistry images and counts are in neither dataset and were deposited
+    nowhere.
+- claim: fig8f-pv-puncta-unchanged
+  outcome: blocked
+  blocked_by: data_missing
+  notes: As fig8c-cck-puncta-trend.
+- claim: figs1-no-nlg3-protein
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The western blot is in neither dataset and was deposited nowhere.
+findings:
+- kind: data_missing
+  statement: The three-chamber dataset holds only the 54 videos, in ANY-maze's proprietary .szv
+    format, which no open tool reads (no known container signature in their headers). The exploration
+    times behind Figure 1, which the data descriptor says were scored by hand, and any ANY-maze
+    results are not deposited, so none of the paper's behavioural results can be checked.
+  severity: major
+  datasets:
+  - ebrains-9wbs-pk4
+  notebook: reproduce_modi_2019.ipynb
+  output: finding-szv-videos-only
+- kind: other
+  about: data
+  statement: The data descriptor says the videos were analysed by hand, timing the head of the test
+    mouse within 1 cm of the cup, where the paper says the interaction time was recorded by the
+    ANY-maze video-tracking system.
+  severity: minor
+  datasets:
+  - ebrains-9wbs-pk4
+- kind: metadata_insufficient
+  statement: Genotype is given only by the folder. Seven of the nine control animals are named
+    nl3ko... (nl3ko3 to nl3ko86), the same prefix as five of the KO animals, and some KO files carry
+    a _KO suffix while others do not; no table lists animals with their genotype.
+  severity: minor
+  datasets:
+  - ebrains-9wbs-pk4
+  notebook: reproduce_modi_2019.ipynb
+  output: finding-szv-videos-only
+- kind: data_missing
+  statement: The juxtacellular single-neuron recordings of Figure 5 are not in the dataset, which
+    holds only the 56 field recordings of Figures 2 to 4, so four of the paper's in vivo findings
+    cannot be tested.
+  severity: major
+  datasets:
+  - ebrains-by0j-9p9
+  notebook: reproduce_modi_2019.ipynb
+  output: finding-no-juxtacellular
+- kind: metadata_error
+  statement: Four files are stored in pA with a scale unlike the others, where the rest give the
+    field potential in mV (SD 0.1 to 4). The two of control animal 16217 have a channel named
+    Current in a voltage-clamp protocol (SD 450 and 1737), and the two of KO animal 16601 are
+    I_MTest 0 in pA (SD 4.4 and 9.5). Their amplitudes cannot be put on the others' scale, so any
+    absolute measure (the spike-triggered LFP in mV, unnormalized power) mixes scales.
+  severity: major
+  datasets:
+  - ebrains-by0j-9p9
+  notebook: reproduce_modi_2019.ipynb
+  output: finding-units-differ
+- kind: data_missing
+  statement: The control folder holds 14 CA3 recordings where the paper's power analysis has 15
+    (Figure 3C, D legend); the other three counts match the paper (CA2 17 and 14, CA3 KO 11).
+  severity: minor
+  datasets:
+  - ebrains-by0j-9p9
+  notebook: reproduce_modi_2019.ipynb
+  output: finding-ca3-control-count
+- kind: other
+  about: data
+  statement: The depth note in three files fits the other region. CA2 files are noted at -1.2 to
+    -1.6 mm and CA3 at -1.9 to -2.2 mm, but 16525002_CA2 is noted at -1.97 mm (the same animal's
+    other CA2 file at -1.20), 16530003_CA3 at -1.59 mm, and 16n02000_CA2 carries two notes, -1.95 and
+    -1.29 mm. The data cannot settle whether the region labels are wrong.
+  severity: minor
+  datasets:
+  - ebrains-by0j-9p9
+  notebook: reproduce_modi_2019.ipynb
+  output: finding-depth-vs-region
+- kind: identifier_missing
+  statement: The descriptor says each date is a separate animal, but the date codes 19212 and 19213
+    are used in both the control and the KO folder (different animals recorded on the same day), and
+    control animal 19211 has four CA2 and four CA3 files from two tracks. No animal identifier is
+    given.
+  severity: minor
+  datasets:
+  - ebrains-by0j-9p9
+  notebook: reproduce_modi_2019.ipynb
+  output: finding-shared-dates
+- kind: other
+  about: paper
+  statement: The data of the open field, slice electrophysiology, immunohistochemistry and western
+    blot experiments (13 of the paper's findings) are deposited nowhere; the paper's Data Availability
+    points to the manuscript and its supplement.
+- kind: methods_unavailable
+  statement: How was the average relative power computed so that it reaches values such as 0.08
+    (low gamma) printed in mV2? The Methods define a band z-scored by the raw LFP SD, squared and
+    divided by the signal length. Run here on CEEMDAN bands, that variance ratio is about 0.01 to
+    0.03 for low gamma, the Welch band fraction about 0.18, and neither shows the reported KO
+    reduction in CA2. Which length (samples or seconds), which raw signal (filtered, detrended, 10 kHz
+    or decimated), whether the decomposition ran on whole recordings, which CEEMDAN settings, and
+    how IMFs were assigned to bands would settle it; the analysis scripts are available only on
+    request.
+- kind: methods_unavailable
+  statement: What is a cycle in the band occurrence count? Counting peaks of the z-scored band above
+    2 SD gives about 7 Hz for high gamma and 4.5 Hz for low gamma, against the paper's 22 to 25 and
+    10.5 to 11 Hz; counting peaks and troughs gives about 14 and 9 Hz.
+- kind: methods_unavailable
+  statement: For Figure 4, which threshold sign was used in wave_clus, were spikes sorted and some
+    clusters kept, and which pre-spike bins and normalization make up the power before spikes? The
+    numbers of spikes detected here (CA2 10629 to 24030 control and 24172 to 49125 KO, CA3 19210 to
+    41629 and 11870 to 32071, depending on the sign) do not match the paper's 15535, 26092, 34804
+    and 10875. For Figure 2, which threshold sign was used for the MUA, and how were the recordings
+    stored in pA treated?
