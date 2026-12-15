@@ -12,7 +12,8 @@ Where each parameter comes from:
 - Event vectors of 10 frames before and 60 frames after a spike, the template (mean of the 1 AP
   vectors, mean-subtracted, unit length), the projection, the 99th percentile threshold and the
   detection efficiency: Methods, Image analysis, paragraph 3, as the claims file's opening comment
-  gives them.
+  gives them. With per-cell thresholds the notebook uses one template per sensor, the average of all its 1 AP
+  vectors ("The average of all 1 AP traces was used as a template vector", same paragraph).
 - Single APs "with nearby APs at least 1 s away": same paragraph. The two isolation readings
   (1 s either side, or no AP in the 70-frame window) are the claims file's.
 - F0 for dF/F0: the claims file's reading (a), the mean of the 10 pre-spike frames. Reading (b), the

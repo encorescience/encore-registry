@@ -10,8 +10,8 @@ experiments are not in it.
 |---|---|
 | Single-spike dF/F0 of 23%, 19% and 3.6% for GCaMP6s, 6f and 5K | Not reproduced (rests on an assumption) |
 | GCaMP6s single-spike response more than 6 times GCaMP5K | Not reproduced |
-| GCaMP6s detects 99% of isolated spikes at 1% false positives (250 spikes) | Partially reproduced |
-| Detection lower for GCaMP6f (84%) and GCaMP5K (19%) | Partially reproduced |
+| GCaMP6s detects 99% of isolated spikes at 1% false positives (250 spikes) | Partially reproduced (rests on an assumption) |
+| Detection lower for GCaMP6f (84%) and GCaMP5K (19%) | Reproduced (rests on an assumption) |
 | Half decay and rise times of the three sensors | Not reproduced |
 | Peak response grows with the number of spikes in 250 ms | Partially reproduced |
 | Spikes in a burst resolvable at 100-150 ms (6s) and 50-75 ms (6f) | Partially reproduced (rests on an assumption) |
@@ -21,8 +21,12 @@ experiments are not in it.
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the
 reasoning and the differences from the paper's method.
 
-The GCaMP6 values agree with the paper more closely than the GCaMP5K ones. The files hold no stimulus
-times, so dF/F0 uses the 10 frames before each spike in place of the paper's 2 s before the grating. The
+The GCaMP6 values agree with the paper more closely than the GCaMP5K ones. When the detection template is
+the average of all of a sensor's single-spike traces, as the Methods say, the GCaMP6f and GCaMP5K detection
+efficiencies match the paper's and GCaMP6s detects 98.4 to 98.7% of single spikes (isolation as in the Methods). The
+GCaMP5K amplitude and kinetics rest on 1 to 18 isolated spikes per cell, and noise raises the peak of such small
+averages. The files hold no stimulus times, so dF/F0 uses the 10 frames before each spike in place of the
+paper's 2 s before the grating. The
 attempt record, with the reasons and the differences from the paper's method, is
 [`attempts/chen-2013-01.yaml`](../../attempts/chen-2013-01.yaml).
 
@@ -32,7 +36,10 @@ imaging by the ephys; spike heights against ephys noise; recordings deposited tw
 clock of fluorescence and spikes (the response to isolated spikes, with spike times shifted by -1 to +1 s,
 is largest within one frame of zero lag).
 
-- `reproduce_chen_2013.ipynb`: the analysis. It takes about two to three minutes, most of it streaming the
-  three processed archives (2.6 GB).
+Checks made on the raw data: the GCaMP5K raw archive is listed in full, and the ScanImage headers of the first
+GCaMP5K and GCaMP6s stacks are searched for stimulus times (there are none; the GCaMP5K header gives 50 Hz).
+
+- `reproduce_chen_2013.ipynb`: the analysis. It takes about five to six minutes, most of it streaming the
+  three processed archives (2.6 GB) and the GCaMP5K raw archive (0.2 GB).
 - `cai1.py`: streaming the archives, neuropil correction, isolated spikes, event and noise vectors, the
   template-projection detection and the kinetics. Other notebooks on this data set can import it.

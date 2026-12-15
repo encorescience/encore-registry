@@ -39,7 +39,14 @@ outcomes:
     median), all within tolerance. Per-cell GCaMP6s values range from 12.3 to 64.4% (peak (a), mean). One
     GCaMP5K cell (080311_cell2) has a single isolated spike. F0 reading (b), the 2 s before the grating,
     could not be run, as the files hold no stimulus times; whether it would change the outcome is not
-    known. Question for the paper's authors (finding 4) on how F0 and the peak were taken.
+    known. Question for the paper's authors (finding 4) on how F0 and the peak were taken. The peak
+    readings are raised by noise. The same peak (a) measure on spike-free segments, in blocks of each
+    cell's number of events, gives 0.9% (GCaMP6s), 1.9% (GCaMP6f) and 2.5% (GCaMP5K) on average across
+    cells, and 12.0% for the GCaMP5K cell with one isolated spike. Less this floor (a variant, not a
+    reading of the criterion), isolation (a) gives 26.5, 17.2 and 4.4%, GCaMP6f and GCaMP5K within
+    tolerance and GCaMP6s 0.3 above its upper bound; the floor over-corrects somewhat, as a response fixes
+    where the maximum falls. Isolation reading (b) is asked of a reader as a possible misreading of the
+    Methods (questions/chen-2013.yaml).
   deviations:
   - F0 is the mean of the 10 frames before each spike (reading (a)); reading (b) cannot be computed
     because the files hold no stimulus times.
@@ -59,47 +66,67 @@ outcomes:
   notes: No reading of fig3-single-ap-amplitude reproduces it under the criterion's isolation, so every
     reading is taken. The GCaMP6s to GCaMP5K ratio is 3.03 to 3.97 with isolation (a) and 3.46 to 5.38
     with isolation (b), below 6 and below 5.4 under every reading. The GCaMP5K amplitude (6.9% against the
-    paper's 3.6%) is the main source of the difference.
+    paper's 3.6%) is the main source of the difference. With each cell's noise floor subtracted from peak
+    (a) (a variant, not a reading of the criterion) the ratio is 6.02 and 6.10 under isolation (a) and
+    7.94 and 9.08 under isolation (b), so the shortfall rests on the noise in the small GCaMP5K averages.
   deviations:
   - F0 reading (a) only, as for fig3-single-ap-amplitude.
 - claim: fig3-detection-6s
   outcome: partially_reproduced
+  assumed: true
   notebook: reproduce_chen_2013.ipynb
   output: claim:fig3-detection-6s
   measured:
-  - 99.06
+  - 98.44
   - 309
   - 9
-  notes: With isolation (a) and per-cell thresholds the detection efficiency at 1% false positives is
-    99.06 +/- 0.5% (s.e.m., 9 cells; 6 cells at 100%, the others 96.7 to 98.0%), within 99 +/- 0.2%, under
-    both noise readings. The isolated single spikes number 309, outside 250 +/- 25. Pooled thresholds give
-    97.4 to 97.7% (isolation (a)) and 96.5 to 97.5% (isolation (b)); per-cell with isolation (b) 91.3 to
-    92.2% with 488 spikes. The efficiency is at least 95% under one reading and the count matches under
-    none, so the claim is partially reproduced under every reading.
+  notes: With isolation (a), per-cell thresholds and the sensor template the detection efficiency at 1%
+    false positives is 98.44 +/- 0.81% (s.e.m., 9 cells; 6 cells at 100%, the others 94.1 to 96.9%) with
+    noise (a) and 98.66% with noise (b), just outside 99 +/- 0.2%. With each cell's own template (the
+    variant used in the first round) it is 99.06%, within, and with isolation (b), noise (b) and the
+    sensor template 99.17%, within. The isolated single spikes number 309 (488 under isolation (b)),
+    outside 250 +/- 25 under every reading. Pooled thresholds give 97.4 to 97.7% (isolation (a)) and 96.5
+    to 97.5% (isolation (b)); per cell with each cell's own template and isolation (b), 91.3 and 92.2%.
+    The efficiency is at least 95% under every reading but those two, and the count matches under none,
+    so the claim is partially reproduced under the adopted reading and under every reading that meets
+    the 95% bound. The realised false-positive rate of the per-cell thresholds is 1.03 to 1.90% with
+    noise (a) (105 to 575 noise vectors per cell) and 1.00 to 1.01% with noise (b).
   deviations:
   - F0 reading (a) only (no stimulus times).
   - Noise vectors take dF/F0 with the mean of their own first 10 frames as F0, as the event vectors do; the
     paper does not say how noise segments were normalised.
-  - The per-cell reading uses each cell's own template; the pooled reading the sensor's template.
+  - Assumed, as best supported by the Methods (Image analysis, paragraph 3, "The average of all 1 AP traces
+    was used as a template vector"), that under per-cell thresholds the template is the sensor's, the
+    average of all its isolated 1 AP vectors. Each cell's own template, which scores a cell's events
+    against a template built from them, is shown as a variant. The pooled reading uses the sensor's
+    template.
 - claim: fig3-detection-6f-5k
-  outcome: partially_reproduced
+  outcome: reproduced
+  assumed: true
   notebook: reproduce_chen_2013.ipynb
   output: claim:fig3-detection-6f-5k
   measured:
-  - 89.17
-  - 42.24
-  notes: The order GCaMP6s > GCaMP6f > GCaMP5K holds under all 16 readings. No reading puts both values
-    within tolerance. With isolation (a) and per-cell thresholds GCaMP6f is 89.2% (noise (a)) or 87.0%
-    (noise (b)), within 84 +/- 6%, while GCaMP5K is 32.4 to 42.2%, above 19 +/- 12%. The readings that put
-    GCaMP5K within tolerance (per cell 25.8 or 28.3% with isolation (b) and noise (a); pooled 1.2 to 12.35%)
-    put GCaMP6f outside it (77.6%; pooled 66.3 to 77.7%). Closest is per cell with isolation (b) and noise
-    (b), GCaMP6f 80.71% and GCaMP5K 31.17% (windows (b)), 0.17 above the bound of 31%. GCaMP5K per-cell
-    values range from 0 to 100%, on 1 to 18 isolated spikes per cell (81 in all), and with non-overlapping
-    noise segments the fewest noise vectors in a cell is 11, so its 99th percentile threshold is close to
-    the largest noise value.
+  - 84.86
+  - 10.14
+  notes: With isolation (a), per-cell thresholds and the sensor template, GCaMP6f detects 84.86% (noise
+    (a)) or 81.76% (noise (b)) of isolated single spikes, within 84 +/- 6%, and GCaMP5K 10.14% or 12.26%
+    (windows (a)) and 11.05% or 16.34% (windows (b)), within 19 +/- 12%, with GCaMP6s at 98.44% and
+    98.66%, so both values are within tolerance and the order holds. With isolation (b), noise (b) and the
+    sensor template it also holds (GCaMP6f 80.68%, GCaMP5K 15.66% or 19.75%). The order GCaMP6s > GCaMP6f
+    > GCaMP5K holds under all 24 readings. In round 1 the per-cell reading used each cell's own template
+    and gave GCaMP6f 89.2% or 87.0% and GCaMP5K 32.4 to 42.2% under isolation (a), and no reading put both
+    values within tolerance (partially reproduced). The verifier showed that the own template scores the
+    GCaMP5K cells with 1 and 3 isolated spikes at 100% by construction; with the sensor template they score
+    0%. Pooled thresholds put GCaMP6f outside tolerance (66.3 to 77.7%). The realised false-positive rate
+    of the per-cell thresholds is 1.00 to 1.13% in every cell with noise (b); with noise (a) six GCaMP5K
+    cells have fewer than 100 noise vectors and one (080511_cell7, 11 vectors) has 9.1%, so 1% is resolved
+    only with noise (b), under which the result holds. GCaMP5K rests on 1 to 18 isolated spikes per cell
+    (81 in all).
   deviations:
   - F0 reading (a) only (no stimulus times).
   - GCaMP5K windows run as frame counts and as times (50 Hz data).
+  - Assumed the sensor template under per-cell thresholds, as for fig3-detection-6s (Methods, Image
+    analysis, paragraph 3). With each cell's own template the claim is partially reproduced.
 - claim: fig3-kinetics-6s-6f-5k
   outcome: not_reproduced
   notebook: reproduce_chen_2013.ipynb
@@ -116,8 +143,16 @@ outcomes:
     two GCaMP5K values are not (decay 96 ms against 268 +/- 20, rise 131 ms against 60 +/- 20); the decay
     order 6s > 5K > 6f fails, so not even the partial rule holds (4 of 6 within, but one order fails).
     With half decay from the spike both orders hold, with 2 of 6 within (GCaMP6s decay 674 ms, GCaMP6f 186
-    ms, GCaMP5K 227 ms). Median traces and isolation (b) give 1 or 2 of 6 within. The rise order holds
-    under every reading. The GCaMP5K averages rest on 1 to 18 isolated spikes per cell.
+    ms, GCaMP5K 227 ms). Median traces give 2 of 6 within, and isolation (b) 1 to 3 of 6 (3 with the mean
+    trace and decay from the spike, where the decay order holds with GCaMP5K windows (a) and fails with
+    windows (b)). The rise order holds under every reading. The GCaMP5K averages rest on 1 to 18 isolated
+    spikes per cell, and the failing values are noisy. In 3 of 9 GCaMP5K cells the half decay from the
+    peak is 16 to 25 ms, one or two frames after the peak, and the peak latencies range from 53 to 268 ms.
+    On the average of all 81 GCaMP5K events pooled across cells (a variant, not a reading of the
+    criterion) the rise is 71 ms and the half decay from the peak 213 ms, and the decay order holds, but
+    with the pooled average for every sensor only 2 of 6 values are within tolerance (GCaMP6s decay 638 ms
+    and rise 141 ms, GCaMP6f 177 and 42 ms, GCaMP5K 213 and 71 ms), so this variant is not partially
+    reproduced either.
   deviations:
   - F0 reading (a) only (no stimulus times).
   - Sample times are measured from the spike using the mean delay of the spike's first frame; the half
@@ -148,13 +183,18 @@ outcomes:
     measured values are the counts under bins (b-1s), the nearest to the legend (GCaMP6s 308, 78, 22, 6, 4
     against 250, 60, 20, 5, 4; GCaMP6f 453, 155, 64, 16, 7 against 366, 120, 50, 15, 7; GCaMP5K 81, 24, 9,
     2 against 161, 65, 22, 4). Tiling bins (a) give 946, 1875 and 482 single-AP bins, bins (b) 666, 1172
-    and 218.
+    and 218. With the per-cell summary the criterion names (each cell's peak, then the mean across the
+    cells that have such events) the rise from 1 to 3 APs also holds under every bin and peak reading
+    (bins (b-1s), peak (a), GCaMP6s 27.4, 67.8 and 129.5%, GCaMP6f 19.0, 38.6 and 101.0%, GCaMP5K 6.9, 14.0
+    and 19.1%). Without the requirement of no spike in the 1 s after the bin (b-1s-pre) the 1 AP counts are
+    456, 706 and 122, and the rise holds.
   deviations:
   - F0 is the mean of the 10 frames before the bin start; the peak is taken within 60 frames after it.
   - For bins (b-1s), no spike within 1 s after the bin's last spike is also required, so that a 1 AP bin
     is an isolated single AP as in the Methods; this is this attempt's reading of "(or 1 s, as for single
     APs)".
-  - Events are pooled across cells, as the legend counts events.
+  - Events are pooled across cells, as the legend counts events; the per-cell summary of the criterion is
+    also shown, with the same result.
 - claim: supfig10-burst-resolution
   outcome: partially_reproduced
   assumed: true
@@ -166,10 +206,11 @@ outcomes:
     GCaMP6s 50-75 ms bin rises continuously (ratio 1.70 on 8 doublets and 1.13 on 13). The GCaMP6s bin is
     longer than the GCaMP6f bin, so the partial rule holds. At a ratio threshold of 1.5 the GCaMP6s 25-50 ms
     bin (ratios 1.51 and 1.59) would count, which would not reproduce. Doublets per bin are 6 to 47
-    (isolation (a)) and 12 to 101 (isolation (b)).
+    (isolation (a)) and 12 to 101 (isolation (b)). Read by eye, the averaged traces show the same bins as
+    the rule at thresholds 2 and 3, as the verifier also found.
   deviations:
   - The paper judges by eye. Assumed a numeric rule to state the judgement, since the record must rest on
-    printed numbers - a step is read where the averaged trace has reached 0.2 of its peak by the second
+    printed numbers. A step is read where the averaged trace has reached 0.2 of its peak by the second
     spike and the slope over the 3 frames after it is at least twice the slope over the 2 frame intervals
     before it. The traces are plotted, and the threshold is varied (1.5, 2, 3).
   - F0 is the mean of the 10 frames before the first spike.
@@ -181,10 +222,11 @@ outcomes:
   notes: Reading (a), as a number, the 1 AP response divided by the SD of spike-free frames is larger after
     subtraction in 17 of 20 cells (GCaMP6s 7 of 9, GCaMP6f 10 of 11). Reading (b), the correlation with the
     spike train convolved with the cell's 1 AP response, is higher in 15 of 20 (7 of 9 and 8 of 11). Two
-    example recordings are plotted with raw, neuropil and corrected traces.
+    example recordings, and the first 60 s of every one of the 20 cells, are plotted with raw, neuropil and
+    corrected traces for the reading by eye; the outcome rests on the two numeric measures.
   deviations:
   - The claims file reads (a) by eye. Assumed a measure for it so that the outcome rests on printed
-    numbers - the amplitude of the cell's mean 1 AP response divided by the SD of F in frames with no spike
+    numbers. It is the amplitude of the cell's mean 1 AP response divided by the SD of F in frames with no spike
     in the 2 s before or 0.2 s after. Reading (b) is the claims file's and is itself not in the paper.
 - claim: fig1-screen-improved-mutants
   outcome: blocked
@@ -278,7 +320,9 @@ findings:
   statement: The files hold no stimulus times. The trial fields of every file (trialStartTimes,
     trialPropertiesHash) are empty, and the five time series are fluorescence, ephys and spikes only. The
     paper's F0, the 2 s before the onset of the grating, cannot be computed, nor can responses be
-    related to the stimulus; this attempt used the 10 frames before each spike.
+    related to the stimulus; this attempt used the 10 frames before each spike. The raw TIFF stacks do not
+    supply them either. The ScanImage headers of the first GCaMP5K and GCaMP6s stacks read hold
+    acquisition settings and trigger times only, and the GCaMP5K raw archive holds TIFF stacks only.
   notebook: reproduce_chen_2013.ipynb
   output: finding-no-stimulus-times
 - kind: data_missing
@@ -295,7 +339,8 @@ findings:
   about: data
   severity: minor
   statement: The data set's script plot_spike_ca_traces.m, in every processed archive, says imaging was at
-    60 Hz; the GCaMP5K recordings are at 50 Hz (frame interval 20.0 ms), and the GCaMP6 ones at 60.06 Hz.
+    60 Hz; the GCaMP5K recordings are at 50 Hz (frame interval 20.0 ms; the ScanImage header of the first
+    GCaMP5K raw stack also says frameRate=50), and the GCaMP6 ones at 60.06 Hz.
   notebook: reproduce_chen_2013.ipynb
   output: finding-5k-frame-rate
 - kind: methods_unavailable
@@ -306,7 +351,8 @@ findings:
     under the second all three match. (3) Is the 1 AP peak the maximum of the average trace or the
     average of per-event maxima? (4) How were rise time and half decay time defined in vivo, and was half
     decay measured from the peak or the spike? (5) Were the noise segments non-overlapping, and was the
-    detection threshold set per cell or pooled? (6) How were the 250 ms bins of Figure 3e placed?
+    detection threshold set per cell or pooled, and with per-cell thresholds was the template the
+    cell's own average or the sensor's? (6) How were the 250 ms bins of Figure 3e placed?
 - kind: selection_undocumented
   about: paper
   statement: The counts of isolated single spikes cannot be matched to the paper. With no other AP within 1
@@ -317,3 +363,242 @@ findings:
   severity: minor
   statement: The data set's description (version 0.6, 2015) gives a placeholder citation for the data set,
     with authors "TBD" and DOI 10.6080/TBD, though the data set has the DOI 10.6080/K02R3PMN.
+verifications:
+- date: '2026-12-15'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 1. The first executed notebook with the conclusion cells and the summary removed, the helper
+    module cai1.py and the claims file, with the paper's full text. The verifier tested the helper functions
+    on synthetic inputs and checked the archive's S3 listing and filelist.txt. It had no attempt record. Its
+    report is transcripts/chen-2013/verifier-1-report.md.
+  results:
+  - claim: fig3-single-ap-amplitude
+    agrees: true
+    outcome: not_reproduced
+    reason: The criterion fixes isolation to the Methods' rule ("nearby APs at least 1 s away", reading (a))
+      and leaves only F0, peak and the per-cell summary open. Under (a), only GCaMP6f is within tolerance (6s
+      27.4, 6f 19.0, 5K 6.9%, cell 18). All three are within tolerance only under isolation (b), which this
+      criterion does not name (problem 2). F0 (b) could not be run. (Problem 3) The criterion's peak reading
+      takes the maximum of a noisy cell average; the 5K averages have a +/-5% baseline and one cell has n = 1
+      (12.9%). The maximum over 60 noisy frames is biased upward, which inflates the 5K amplitude (6.9%
+      against 3.6%) and pulls the 6s/5K ratio down. The notebook follows the criterion but has no noise-floor
+      control.
+    response: Added the noise-floor control the verifier asked for, the same peak measures on spike-free
+      segments, in blocks of each cell's number of events, per sensor and per GCaMP5K cell. The floor of peak
+      (a) is 0.9, 1.9 and 2.5% on average (12.0% for the GCaMP5K cell with one spike); less the floor, a
+      variant that is not a reading of the criterion, gives 26.5, 17.2 and 4.4%, with GCaMP6s still outside
+      tolerance. Outcome unchanged. Isolation reading (b) is put to a reader as a possible misreading of the
+      Methods (questions/chen-2013.yaml), and the claim stays tested on the claims file.
+  - claim: fig3-6s-six-fold-5k
+    agrees: true
+    outcome: not_reproduced
+    reason: No reading reproduces the parent claim, so any reading counts. The highest ratio is 5.38
+      (isolation (b), peakA_mean), below the 5.4 needed for partial. Under isolation (a) the ratios are 3.0 to
+      4.0 (cell 21).
+    response: No change of outcome. The ratio with each cell's noise floor subtracted is now printed as a
+      variant (6.02 and 6.10 under isolation (a), 7.94 and 9.08 under isolation (b)), and the notes and
+      conclusion say that the shortfall rests on the noise in the small GCaMP5K averages.
+  - claim: fig3-detection-6s
+    agrees: true
+    outcome: partially_reproduced
+    reason: Isolation (a), per cell, 99.06% (within 99 +/- 0.2), but 309 isolated spikes against 250 +/- 25.
+      No reading brings the count within 10%, so it is partial because efficiency is at least 95% (cell 24).
+    response: Outcome unchanged. Following problem 1, the per-cell reading now uses the sensor template, as
+      the Methods say ("The average of all 1 AP traces was used as a template vector"), recorded as an
+      assumption; GCaMP6s is then 98.44% (noise (a)) or 98.66% (noise (b)), just outside 99 +/- 0.2, and
+      99.17% with isolation (b) and noise (b). The own-template result (99.06%) is kept as a variant. The
+      count is 309, so the outcome is partial under every reading that reaches 95%. The measured value is now
+      98.44. Per-recording counts of isolated GCaMP6s spikes under both isolation readings are printed.
+  - claim: fig3-detection-6f-5k
+    agrees: true
+    outcome: partially_reproduced
+    reason: The order 6s > 6f > 5K holds under all 16 readings. No reading puts both values within tolerance,
+      per cell, 6f is in but 5K is out (42%); pooled, 5K is in but 6f is out (77%) (cell 25). One reading that
+      could change this was never run (problem 1). (Problem 1) Each cell is scored against a template built
+      from its own events. The Methods say "the average of all 1 AP traces"; the claims file's reading (a)
+      fixes per-cell thresholds but not per-cell templates. With in-sample templates, the GCaMP5K cells with 1
+      and 3 events (080311_cell2, 082611_cell2) score 100% by construction, lifting the 5K mean to 42%. The
+      combination of a pooled sensor template with per-cell thresholds and per-cell efficiencies was not run,
+      and it could make fig3-detection-6f-5k reproduced.
+    response: Ran the reading the verifier named, the sensor template with per-cell thresholds and per-cell
+      efficiencies averaged over cells, adopted as an assumption from the Methods passage. GCaMP6f is 84.86%
+      (noise (a)) or 81.76% (noise (b)) and GCaMP5K 10.14 to 16.34% across noise and window readings, both
+      within tolerance, with the order holding; the same holds with isolation (b) and noise (b). Outcome
+      changed to reproduced (assumed), as the criterion counts a match under one reading. The own-template
+      result is kept as a variant, under which the claim is partially reproduced. The realised false-positive
+      rate of each per-cell threshold is now printed (1.00 to 1.13% with noise (b); up to 9.1% with noise (a)
+      in a GCaMP5K cell with 11 noise vectors), and the result holds under noise (b).
+  - claim: fig3-kinetics-6s-6f-5k
+    agrees: true
+    outcome: not_reproduced
+    reason: The best reading (isolation (a), mean trace, decay from the peak) has 4 of 6 values in, but the
+      decay order fails because GCaMP5K decays in 96 ms, faster than 6f at 141 ms. The decay-from-spike
+      readings keep both orders but have at most 3 of 6 in (cell 27). (Problem 4) Half decay and rise are read
+      from single unsmoothed samples of averages built from 1 to 18 events. A 5K half decay from the peak of
+      96 ms, shorter than its 131 ms rise, points to noise crossings. The failure of the decay order rests
+      entirely on 5K, and per-cell 5K values were not printed.
+    response: Printed the per-cell GCaMP5K kinetics with n and peak latency, in 3 of 9 cells the half decay
+      from the peak is 16 to 25 ms, one or two frames after the peak, which confirms noise crossings. Added,
+      as a variant that is not a reading of the criterion, the kinetics of each sensor's average pooled across
+      cells, GCaMP5K rise 71 ms and half decay from the peak 213 ms, with the decay order holding, but only 2
+      of 6 values within tolerance when every sensor is measured this way. The outcome is kept as the
+      criterion gives it, and the notes say that the failing values are noisy. Corrected a note that said
+      isolation (b) gives at most 2 of 6 within (it gives up to 3).
+  - claim: fig3e-peak-vs-ap-count
+    agrees: true
+    outcome: partially_reproduced
+    reason: Peak dF/F0 rises from 1 to 2 to 3 APs for all sensors under every bin and peak reading. No 1-AP
+      count is within 10%; the closest are 308/250 (6s), 453/366 (6f) and 81/161 (5K) under b-1s (cell 29).
+      (Problem 5) Events are pooled across cells, while the criterion says "peak and F0 readings as in
+      fig3-single-ap-amplitude" (per-cell summary, then mean across cells). The b-1s mode also adds a
+      requirement of no spike within 1 s after the bin, which the claims file does not name.
+    response: Added the per-cell summary (each cell's peak, then the mean across cells) and the b-1s bins
+      without the requirement after the bin (b-1s-pre). The rise from 1 to 3 APs holds under every bin and
+      peak reading in both summaries, and no 1 AP count is within 10% (b-1s-pre gives 456, 706 and 122).
+      Outcome unchanged.
+  - claim: supfig10-burst-resolution
+    agrees: true
+    outcome: partially_reproduced
+    reason: Judging the cell 31 figure by eye, the shortest ISI bin with a visible step is 75-100 ms for
+      GCaMP6s (one bin below the paper's 100-150) and 50-75 ms for GCaMP6f (the paper's bin), and 6s's bin is
+      the longer one. The numeric rule gives the same bins at thresholds 2 and 3. (Problem 7) The step rule
+      and its thresholds are the author's own. At threshold 1.5 it calls 25-50 ms for GCaMP6s, which the
+      figure does not support.
+    response: No change of outcome. The conclusion and notes now say that the traces read by eye give the same
+      bins as the rule at thresholds 2 and 3.
+  - claim: supfig15-neuropil-needed
+    agrees: true
+    outcome: reproduced
+    reason: Reading (a), done as a numeric proxy, the ratio is larger after subtraction in 17 of 20 cells (7/9
+      for 6s, 10/11 for 6f). Reading (b), correlation, higher in 15 of 20 cells (7/9, 8/11) (cell 33). Reading
+      (b) is an assumption the claims file itself flags. (Problem 6) The claims file asks for reading (a) by
+      eye in each cell. The notebook replaces it with its own numeric proxy and plots only 2 cells.
+    response: Added a figure of the first 60 s of every one of the 20 cells, with raw, neuropil and corrected
+      traces and spikes, for the reading by eye. The outcome still rests on the two numeric measures and stays
+      reproduced (assumed).
+  - claim: fig3-6m-values
+    agrees: true
+    outcome: blocked
+    reason: My own S3 listing and filelist.txt show only three folders (GCaMP5k, 6f, 6s). There are no GCaMP6m
+      cells.
+    response: No change.
+  - claim: fig1-screen-improved-mutants
+    agrees: true
+    outcome: blocked
+    reason: The archive holds only the Figure 3 cells, as processed .mat files and raw TIFF stacks. No part of
+      these claims can be tested.
+    response: No change.
+  - claim: fig1-6s-sensitivity-culture
+    agrees: true
+    outcome: blocked
+    reason: The archive holds only the Figure 3 cells, as processed .mat files and raw TIFF stacks. No part of
+      these claims can be tested.
+    response: No change.
+  - claim: fig1-6f-kinetics-culture
+    agrees: true
+    outcome: blocked
+    reason: The archive holds only the Figure 3 cells, as processed .mat files and raw TIFF stacks. No part of
+      these claims can be tested.
+    response: No change.
+  - claim: suptable2-6s-affinity
+    agrees: true
+    outcome: blocked
+    reason: The archive holds only the Figure 3 cells, as processed .mat files and raw TIFF stacks. No part of
+      these claims can be tested.
+    response: No change.
+  - claim: supfig3-5-other-systems
+    agrees: true
+    outcome: blocked
+    reason: The archive holds only the Figure 3 cells, as processed .mat files and raw TIFF stacks. No part of
+      these claims can be tested.
+    response: No change.
+  - claim: fig2e-fraction-responding
+    agrees: true
+    outcome: blocked
+    reason: The archive holds only the Figure 3 cells, as processed .mat files and raw TIFF stacks. No part of
+      these claims can be tested.
+    response: No change.
+  - claim: supfig9-orientation-tuning-similar
+    agrees: true
+    outcome: blocked
+    reason: The archive holds only the Figure 3 cells, as processed .mat files and raw TIFF stacks. No part of
+      these claims can be tested.
+    response: No change.
+  - claim: fig2d-6f-tracks-stimulus
+    agrees: true
+    outcome: blocked
+    reason: The archive holds only the Figure 3 cells, as processed .mat files and raw TIFF stacks. No part of
+      these claims can be tested.
+    response: No change.
+  - claim: supfig6-chronic-stability
+    agrees: true
+    outcome: blocked
+    reason: The archive holds only the Figure 3 cells, as processed .mat files and raw TIFF stacks. No part of
+      these claims can be tested.
+    response: No change.
+  - claim: supfig7-nuclear-filling
+    agrees: true
+    outcome: blocked
+    reason: The archive holds only the Figure 3 cells, as processed .mat files and raw TIFF stacks. No part of
+      these claims can be tested.
+    response: No change.
+  - claim: fig4f-spines-responsive
+    agrees: true
+    outcome: blocked
+    reason: The archive holds only the Figure 3 cells, as processed .mat files and raw TIFF stacks. No part of
+      these claims can be tested.
+    response: No change.
+  - claim: fig4-spine-distance-tuning
+    agrees: true
+    outcome: blocked
+    reason: The archive holds only the Figure 3 cells, as processed .mat files and raw TIFF stacks. No part of
+      these claims can be tested.
+    response: No change.
+  - claim: fig4h-no-bleaching
+    agrees: true
+    outcome: blocked
+    reason: The archive holds only the Figure 3 cells, as processed .mat files and raw TIFF stacks. No part of
+      these claims can be tested.
+    response: No change.
+  - claim: fig4ik-persistent-spines
+    agrees: true
+    outcome: blocked
+    reason: The archive holds only the Figure 3 cells, as processed .mat files and raw TIFF stacks. No part of
+      these claims can be tested.
+    response: No change.
+  - claim: fig5-spine-tuning-predicts-soma
+    agrees: true
+    outcome: blocked
+    reason: The archive holds only the Figure 3 cells, as processed .mat files and raw TIFF stacks. No part of
+      these claims can be tested.
+    response: No change.
+  - claim: methods-bap-removed-spine-osi
+    agrees: true
+    outcome: blocked
+    reason: The archive holds only the Figure 3 cells, as processed .mat files and raw TIFF stacks. No part of
+      these claims can be tested.
+    response: No change.
+  - claim: fig6-interneuron-dendrite-domains
+    agrees: true
+    outcome: blocked
+    reason: The archive holds only the Figure 3 cells, as processed .mat files and raw TIFF stacks. No part of
+      these claims can be tested.
+    response: No change.
+  - claim: fig6-dendrite-osi
+    agrees: true
+    outcome: blocked
+    reason: The archive holds only the Figure 3 cells, as processed .mat files and raw TIFF stacks. No part of
+      these claims can be tested.
+    response: No change.
+  - claim: supfig13-domain-size
+    agrees: true
+    outcome: blocked
+    reason: The archive holds only the Figure 3 cells, as processed .mat files and raw TIFF stacks. No part of
+      these claims can be tested.
+    response: No change.
+  - claim: supfig2-a317e-kinetics
+    agrees: true
+    outcome: blocked
+    reason: The archive holds only the Figure 3 cells, as processed .mat files and raw TIFF stacks. No part of
+      these claims can be tested.
+    response: No change.
