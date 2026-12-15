@@ -1,0 +1,1034 @@
+# Claims for Duvelle, Grieves, Liu, Jedidi-Ayoub, Holeniewska, Harris, Nyberg, Donnarumma, Lefort,
+# Jeffery, Summerfield, Pezzulo & Spiers (2021), "Hippocampal place cells encode global location but
+# not connectivity in a complex space", Current Biology 31, 1221-1233, on EBRAINS dataset
+# 10.25493/7NJQ-ANH ("Hippocampal place cell recordings in a Four-Room navigation task", v1).
+# Written by an agent (model "claude-opus-5-5", Claude Code, runner "GitHub Actions"), 2026-12-15,
+# protocol as stated in docs/protocol.md (pilot-20).
+#
+# Text read: the version of record (open access), as served by Europe PMC (PMC7988036, JATS),
+# in paper/10.1016-j.cub.2021.01.005.txt: Summary, Results with Tables 1 to 3, Discussion, STAR
+# Methods. Supplement read: Document S1 (Figures S1 to S7, Tables S1 to S4, mmc1.pdf) and Document
+# S2 (article plus supplement, mmc4.pdf), both extracted into the same text file. Equations lost in
+# the JATS text (bridge index, decoder, confusion matrix) were read from the mmc4 text. Figure panels
+# were read from rendered PDF pages: Figure 1 and 2 (mmc4 pages 3 and 6), Figure 4 (page 11), and
+# Figures S3, S5 and S6 (mmc1 pages 6, 9 and 10). Videos S1 and S2 were not read.
+#
+# Code: the paper's MATLAB code is deposited inside the same EBRAINS dataset (Data and code
+# availability; Key Resources Table). It was not read: the reader may not open the dataset's files,
+# and the code is among them. No other repository is linked. Every method below is from the STAR
+# Methods, the legends and the tables; the author may read the deposited code and should say where it
+# settles a detail named open here.
+#
+# Data the paper used, as it reports them. Five male Lister-Hooded rats (r35, r37, r38, r39, r44),
+# tetrodes (two Axona drives of 8 tetrodes, one per hemisphere) in dorsal CA1. Four 60 x 60 cm boxes
+# (A, B, C, D) in a square, joined by four pushable 16 x 16 cm doors; each box has two dummy doors and
+# a bell. A sequence is five sessions in one day (O1, O2, C1, C2, O3), each of 12 trials (a bell rung
+# at a goal box, then foraging there for at least 30 s), about 23 min, with 5 to 10 min rests. In
+# Closed-Door sequences one door is locked both ways in C1 and C2; in One-Way sequences all four doors
+# are locked one way in C1 and C2. 19 Closed-Door and 11 One-Way sequences (Table S1 per rat). Head
+# position from one LED at 50 Hz, interpolated with smoothn; maze boundary and doorways from a
+# wire-frame fitted by hand per sequence. Event flags typed during recording mark door pushes
+# (pushed door side) and bell sounds. Units sorted with KlustaKwik and Tint; 261 place cells of 325
+# neurons (Closed-Door) and 161 of 232 (One-Way); the same cell may recur across sequences. Measured
+# variables: position, speed, door pushes, bell times, goal box per trial, spike times, waveforms.
+#
+# Shared methods, from the STAR Methods, used by many criteria below. Behaviour: a box visit is
+# foraging when the distance covered (summed in non-overlapping 1 s windows) exceeds 120 cm and the
+# rat covers more than 20% of the box's 100 unsmoothed bins; goal-directed otherwise, and within 1 s
+# before to 1 s after a door crossing and 2 s before to 1 s after a door push (Behavior
+# discrimination). Rate maps: 2 cm bins, speed above 5 cm/s, Gaussian smoothing of spike and dwell
+# maps (sd 2.5 bins, 9 x 9 kernel), bins with under 0.05 s dwell empty; box maps cut to each box's
+# minimum enclosing rectangle and smoothed separately; doorway regions are 25 cm radius (Firing rate
+# maps and spatial information). Place cells: mean rate above 0.1 Hz in at least 2 sessions and, in
+# the session with the highest rate, rate 0.1 to 5 Hz, spatial information above 0.5 bits/s and above
+# the 95th percentile of 100 circular spike shuffles (shift 20 s to duration minus 20 s), and
+# peak-to-trough width above 300 us (Unit classification). Map correlations: Pearson, only when at
+# least one map's peak exceeds 1 Hz (Rate map correlations). Place fields: foraging maps thresholded
+# at 20% of maximum, regions over 9 contiguous bins with peak above 1 Hz (Place fields). Statistics:
+# MATLAB anovan, repeated-measures as animal random; post hoc on estimated marginal means with
+# Tukey-Kramer; tests two-sided; Holm-Bonferroni for sets of t or chi-square tests against chance
+# (Quantification and statistical analysis).
+#
+# Details the paper leaves open, named in the criteria that use them: the connectivity of place
+# field regions (4 or 8 neighbours); which cells and sessions enter Figure 4A; the denominator of
+# 13 cells being 4.5%; whether the Table 2 row I (One-Way) is a copy of row C; the test behind "above
+# chance" decoding; how the per-door push rate is normalised; the omnibus design of Figure 1I; which
+# units count as pyramidal non-place cells in Figure S4; the test behind the field shifts of Figure
+# S5B and S5E.
+schema_version: 2
+paper: doi:10.1016/j.cub.2021.01.005
+claims:
+- id: sample-counts
+  statement: Data come from 5 rats in 19 Closed-Door and 11 One-Way sequences; 261 of 325 neurons
+    (80.3%) in Closed-Door and 161 of 232 (69.4%) in One-Way sequences were place cells, proportions
+    not statistically different.
+  source: Results, Place cell activity in the four-room environment, paragraph 1; Table S1
+  quote: We recorded 261 place cells in Closed-Door (out of 325 neurons, 80.3%) and 161 place cells in
+    One-Way (out of 232 neurons, 69.4%) sequences; these proportions were not statistically different
+  statistics:
+  - test: chi-square test of expected proportions
+    statistic: χ2(1) = 0.021
+    p: 0.89
+  expected:
+  - quantity: Closed-Door sequences
+    value: 19
+    tolerance: 0
+  - quantity: One-Way sequences
+    value: 11
+    tolerance: 0
+  - quantity: Closed-Door place cells
+    value: 261
+    tolerance: 26
+  - quantity: Closed-Door neurons
+    value: 325
+    tolerance: 32
+  - quantity: One-Way place cells
+    value: 161
+    tolerance: 16
+  - quantity: One-Way neurons
+    value: 232
+    tolerance: 23
+  criterion: Sequence counts are exact (Table S1 gives them per rat). Place cells are selected by
+    the Unit classification criteria of the STAR Methods (opening comment), on all speed-filtered
+    data, cells counted separately in each sequence type. The proportions are compared with a
+    chi-square test of the two place-cell fractions; reproduced when the counts are within tolerance
+    and the test gives p >= 0.05. The paper's chi-square value is small for these counts (80.3%
+    against 69.4% of 325 and 232 gives a larger statistic); the test is run as written and both the
+    statistic and the per-rat counts of Table S1 are reported.
+- id: fig1d-closed-door-pushes
+  statement: In Closed-Door sequences rats pushed all doors equally in O1 and O2 but pushed the
+    locked door less in C1 and C2, and still less on it in O3 after it reopened.
+  source: Results, Rats rapidly learned spatial connectivity changes, paragraph 1; Figure 1D; Table 1
+    row D
+  quote: In both sequences, rats pushed on all doors equally in the first (O1) and second (O2)
+    control sessions but significantly less on locked doors in the third and fourth sessions (C1 and
+    C2) ... Although all doors reopened in the 5th session (O3), rats still pushed less on the
+    previously locked doors
+  statistics:
+  - about: group (closed/control against open doors) by session interaction
+    test: two-way repeated-measures ANOVA
+    statistic: F(4, 72) = 27.9
+    p: 0.001
+    p_relation: "<"
+  - about: closed/control against open, C1
+    test: post hoc on estimated marginal means
+    p: 0.001
+    p_relation: "<"
+    corrected: Tukey-Kramer
+  - about: closed/control against open, C2
+    test: post hoc on estimated marginal means
+    p: 0.001
+    p_relation: "<"
+    corrected: Tukey-Kramer
+  - about: closed/control against open, O3
+    test: post hoc on estimated marginal means
+    p: 0.021
+    corrected: Tukey-Kramer
+  criterion: Pushes per door side per minute from the door-push event flags, for the door sides
+    locked in C1 and C2 (closed/control) and all others (open), per session, in Closed-Door
+    sequences (Figure 1D legend; Event flags). A two-way repeated-measures ANOVA (group, session,
+    their interaction; animal as random repeated measure) with Tukey-Kramer post hoc between groups
+    per session (Quantification and statistical analysis). Reproduced when the interaction has
+    p < 0.05, closed/control is significantly lower in C1 and C2 and in O3, and no difference is
+    significant in O1 or O2. Partially reproduced when C1 and C2 hold but O3 does not. The
+    paper says pushes are "normalized" without saying how; readings (a) pushes per door side per
+    minute averaged over the door sides of each group, (b) the same per session then averaged over
+    sessions, as the legend says "averaged over sessions"; both are run.
+- id: fig1e-one-way-pushes
+  statement: In One-Way sequences rats pushed all door sides equally in O1 and O2, pushed the locked
+    door sides less in C1 and C2, and still less in O3.
+  source: Results, Rats rapidly learned spatial connectivity changes, paragraph 1; Figure 1E; Table 1
+    row E
+  quote: In both sequences, rats pushed on all doors equally in the first (O1) and second (O2)
+    control sessions but significantly less on locked doors in the third and fourth sessions (C1 and
+    C2)
+  statistics:
+  - about: group by session interaction
+    test: two-way repeated-measures ANOVA
+    statistic: F(4, 40) = 21.4
+    p: 0.001
+    p_relation: "<"
+  - about: closed/control against open, C1 and C2
+    test: post hoc on estimated marginal means
+    p: 0.001
+    p_relation: "<"
+    corrected: Tukey-Kramer
+  - about: closed/control against open, O3
+    test: post hoc on estimated marginal means
+    p: 0.006
+    p_relation: "<"
+    corrected: Tukey-Kramer
+  depends_on:
+  - fig1d-closed-door-pushes
+  criterion: As fig1d-closed-door-pushes, for One-Way sequences, with the locked side of each door
+    as closed/control and the other side as open (Rate map correlations, paragraph 3, defines the
+    sides the same way). Reproduced when the interaction has p < 0.05, closed/control is
+    significantly lower in C1, C2 and O3, and no difference is significant in O1 or O2 (Table 1 row
+    E, all other p > 0.15); partially reproduced when C1 and C2 hold but O3 does not.
+- id: fig1de-one-way-learned-better
+  statement: In C1, rats pushed less on locked door sides in One-Way sequences than in Closed-Door
+    sequences.
+  source: Results, Rats rapidly learned spatial connectivity changes, paragraph 1; Table 1 row D
+    versus E
+  quote: Rats pushed significantly less on locked door sides in the C1 session in One-Way sequences
+    compared to Closed-Door sequences, suggesting better knowledge of connectivity in One-Way
+    sequences
+  statistics:
+  - about: Closed-Door against One-Way, C1
+    test: two-way repeated-measures ANOVA, post hoc on estimated marginal means
+    p: 0.0016
+    corrected: Tukey-Kramer
+  - about: sequence type main effect
+    test: two-way repeated-measures ANOVA
+    statistic: F(1, 140) = 7.9
+    p: 0.0056
+  depends_on:
+  - fig1d-closed-door-pushes
+  - fig1e-one-way-pushes
+  criterion: Locked-side push rates (closed/control group) of both sequence types, two-way
+    repeated-measures ANOVA on sequence type and session with Tukey-Kramer post hoc per session, as
+    Table 1 row "D versus E". Reproduced when the One-Way rate in C1 is significantly lower than the
+    Closed-Door rate and no other session differs.
+- id: fig1fg-first-quarter
+  statement: Rats discriminated locked from open doors from the first quarter of C1 and C2, and not
+    in O1 or O2.
+  source: Results, Rats rapidly learned spatial connectivity changes, paragraph 1; Figure 1F and 1G;
+    Table 1 rows F and G
+  quote: Rats discriminated between locked and open doors from the first time quarter of sessions,
+    indicating fast learning
+  statistics:
+  - about: Closed-Door C1, group effect over quarters
+    test: two-way repeated-measures ANOVA
+    statistic: F(1, 54) = 53.5
+    p: 0.001
+    p_relation: "<"
+  - about: Closed-Door C1, first quarter
+    test: post hoc on estimated marginal means
+    p: 0.044
+    corrected: Tukey-Kramer
+  - about: Closed-Door C2, group effect over quarters
+    test: two-way repeated-measures ANOVA
+    statistic: F(1, 54) = 102.1
+    p: 0.001
+    p_relation: "<"
+  - about: One-Way C1, group effect over quarters
+    test: two-way repeated-measures ANOVA
+    statistic: F(1, 30) = 40.4
+    p: 0.001
+    p_relation: "<"
+  - about: One-Way C2, group effect over quarters
+    test: two-way repeated-measures ANOVA
+    statistic: F(1, 30) = 97.4
+    p: 0.001
+    p_relation: "<"
+  depends_on:
+  - fig1d-closed-door-pushes
+  - fig1e-one-way-pushes
+  criterion: Each session divided into four equal time quarters; push rates per door side as in
+    fig1d-closed-door-pushes; per session and sequence type a two-way repeated-measures ANOVA on
+    group and quarter with Tukey-Kramer post hoc per quarter (Table 1 rows F, G). Reproduced when in
+    C1 and C2 of both sequence types the closed/control rate is significantly lower in the first
+    quarter, and the group effect is not significant in O1 and O2. Partially reproduced when this
+    holds in three of the four C sessions.
+- id: fig1i-time-per-box
+  statement: Session duration and the time spent in each box did not vary significantly with
+    session.
+  source: Results, Rats associated the bell with a change in goal, paragraph 1; Figure 1I; Table 1
+    row I
+  quote: Session duration and time per box did not significantly vary with session (p > 0.05 in all
+    cases, univariate ANOVA)
+  statistics:
+  - about: effect of box
+    test: ANOVA
+    statistic: F(3, 216) = 1.2
+    p: 0.3
+  - about: effect of session
+    test: ANOVA
+    statistic: F(4, 216) = 1.2
+    p: 0.34
+  - about: box by session interaction
+    test: ANOVA
+    statistic: F(12, 216) = 1.0
+    p: 0.43
+  expected:
+  - quantity: mean session duration
+    value: 23
+    tolerance: 2.3
+    unit: min
+  criterion: A claim of absence. Time spent in each box (A to D) in each session, in seconds and not
+    as a proportion of session time (Table 1 row I, "Time per box in every session"; Figure 1 legend,
+    "Average time spent in each box in each session"; a proportion sums to one in every session and
+    could not give the session term F(4, 216) = 1.2), sessions of both sequence types combined
+    (Figure 1 legend, "For (I)-(M)"). The design is open; Table 1 row I gives
+    box, session and interaction terms with 216 error degrees of freedom, so reading (a) is a
+    two-way ANOVA on box and session with interaction, one value per box per session per sequence;
+    the text says "univariate ANOVA", so reading (b) is a one-way ANOVA on session for each box and
+    for session duration. The text says "p > 0.05 in all cases", so reproduced when every term
+    tested (box, session and interaction under (a); session for each box and for duration under
+    (b)) has p >= 0.05; the effect sizes are reported. The mean session duration is checked against
+    23 min.
+- id: fig1j-speed-after-bell
+  statement: Rats ran faster in the second after a bell sound than in the second before it, in every
+    session.
+  source: Results, Rats associated the bell with a change in goal, paragraph 1; Figure 1J; Table 1 row
+    J
+  quote: Rats ran faster and were more likely to push on a door after a bell sound
+  statistics:
+  - about: before against after
+    test: two-way repeated-measures ANOVA
+    statistic: F(1, 116) = 46.9
+    p: 0.001
+    p_relation: "<"
+  - about: before against after, each session
+    test: post hoc on estimated marginal means
+    p: 0.001
+    p_relation: "<"
+    corrected: Tukey-Kramer
+  criterion: Instantaneous speed (distance over time per position sample) averaged over 1 s before
+    and 1 s after each bell sound (Response to bell sounds), averaged per session, both sequence
+    types combined. Two-way repeated-measures ANOVA on period and session, Tukey-Kramer post hoc per
+    session. Reproduced when the period effect has p < 0.05 with speed higher after the bell, and
+    the post hoc test has p < 0.05 in all five sessions (Table 1 row J, all p < 0.001).
+- id: fig1k-door-push-after-bell
+  statement: The time from a bell sound to the next door push was shorter than expected from random
+    times, in every session.
+  source: Results, Rats associated the bell with a change in goal, paragraph 1; Figure 1K; Table 1 row
+    K
+  quote: Rats ran faster and were more likely to push on a door after a bell sound
+  statistics:
+  - about: actual against shuffle
+    test: two-way repeated-measures ANOVA
+    statistic: F(1, 116) = 183.6
+    p: 0.001
+    p_relation: "<"
+  - about: actual against shuffle, each session
+    test: post hoc on estimated marginal means
+    p: 0.001
+    p_relation: "<"
+    corrected: Tukey-Kramer
+  criterion: Time from each bell sound to the next door push, against the time to the next of N
+    random time points drawn uniformly over the session, N the number of door pushes (Response to
+    bell sounds). The number of shuffle repetitions is not given; a standard choice of 1000 is used
+    and said to be one. Two-way repeated-measures ANOVA on actual or shuffle and session.
+    Reproduced when the effect has p < 0.05 with actual times shorter, and the post hoc test has
+    p < 0.05 in all five sessions (Table 1 row K, all p < 0.001).
+- id: fig1l-optimal-first-door
+  statement: The first door pushed after a bell tended to lie on the optimal path to the goal, but
+    not significantly in all conditions.
+  source: Results, Rats associated the bell with a change in goal, paragraph 1; Figure 1L; Table 1 row
+    L
+  quote: The first door that rats interacted with following a bell sound tended to be the optimal
+    one, but this was not statistically significant for all conditions
+  statistics:
+  - test: independent one-sample t tests against 1/2
+    p: 0.001
+    p_relation: "<"
+    corrected: Holm-Bonferroni
+  criterion: For each bell, whether the first door pushed belongs to an optimal path on the
+    session's directed graph of open door sides, by start-to-goal distance; trials at distance 2 in
+    open sessions are discarded (Correct door pushes and correct foraging); trials where the rat is
+    in the goal box at the bell are rejected (Event flags). Per session and distance, the proportion
+    correct is tested against 0.5 by one-sample t tests over sessions with Holm-Bonferroni
+    correction (Table 1 row L). Reproduced when the mean proportion is above 0.5 in most of the nine
+    conditions (open sessions at distance 1; C1 and C2 at distances 1, 2 and 3), significantly so in
+    at least one and not in at least one other. Figure 1L marks O1 distance 1, C1 distance 3, C2
+    distances 2 and 3 not significant and the other five significant; the per-condition result is
+    reported against this. Table 1 row L lists ten p-values for the nine plotted conditions, so the
+    table's order is not used.
+- id: fig1m-correct-first-foraging
+  statement: The first box rats foraged in after a bell was the goal box above chance only when the
+    goal was adjacent to the start box.
+  source: Results, Rats associated the bell with a change in goal, paragraph 1; Figure 1M; Table 1 row
+    M
+  quote: The first box rats foraged in following a bell sound was the correct one only when adjacent
+    to the start
+  criterion: First box classed as foraging after each bell (Behavior discrimination), correct when it
+    is the goal box; per session and start-to-goal distance (1, 2, 3), the proportion correct
+    against chance 1/3 by one-sample t tests over sessions, Holm-Bonferroni corrected (Table 1 row
+    M). Distance 3 exists only in C1 and C2, so there are twelve conditions; Figure 1M and Table 1
+    row M mark distance 1 significant in every session, and distances 2 and 3 not significant except
+    O1 distance 2 (p = 0.002). Reproduced when the proportion is significantly above chance at
+    distance 1 in every session and not significantly above chance at distance 2 or 3 in O2, C1, C2
+    and O3; O1 distance 2 is reported and not used to judge, as the paper's own result is
+    significant there.
+- id: figs3-goal-directed-faster
+  statement: Running speed was higher during goal-directed movement than during foraging in every
+    session of both sequence types.
+  source: Figure S3B; Table S4 rows B
+  quote: Although the firing rate of cells generally increased in the goal-directed phase ( Figure S3
+    C) this was likely linked to an increase in movement speed ( Figure S3 B)
+  statistics:
+  - about: Closed-Door, phase effect
+    test: two-way repeated-measures ANOVA
+    statistic: F(1,72) = 156.2
+    p: 0.001
+    p_relation: "<"
+  - about: One-Way, phase effect
+    test: two-way repeated-measures ANOVA
+    statistic: F(1,40) = 47.5
+    p: 0.001
+    p_relation: "<"
+  criterion: Mean speed in foraging and in goal-directed epochs per session (Behavior
+    discrimination), two-way repeated-measures ANOVA on phase and session per sequence type, with
+    Tukey-Kramer post hoc per session (Table S4). Reproduced when the phase effect has p < 0.05 in
+    both sequence types with goal-directed faster, and the post hoc difference is significant in
+    every session.
+- id: figs3-no-task-remapping
+  statement: Place cell maps were more similar between foraging and goal-directed epochs than chance
+    in every session; more than 60% of cells were more stable than chance in O2.
+  source: Results, Place cells did not respond to spatial connectivity changes, paragraph 1; Figure
+    S3E
+  quote: There was no global spatial remapping between the two task phases ( Figures S3 D and S3E)
+  criterion: Per place cell and session, the correlation between its foraging and goal-directed rate
+    maps; the shuffle correlates foraging maps with goal-directed maps of random cells of the same
+    session (Foraging versus goal-directed remapping). Reproduced when, in all five sessions of both
+    sequence types, the median observed correlation exceeds the 95th percentile of the shuffle, and
+    in O2 more than 60% of cells exceed the shuffle's 95th percentile in each sequence type (the
+    Figure S3E legend also gives fewer than 37% below it in Closed-Door and fewer than 30% in
+    One-Way; these fractions are reported against those bounds). The
+    number of shuffles is not given for this analysis; 1000 is used, as in Individual remapping
+    between sessions.
+- id: fig2c-session-correlations-closed-door
+  statement: In Closed-Door sequences, place cell map correlations between O2 and C1, where
+    connectivity changed, were not lower than between O1 and O2, which had the same connectivity.
+  source: Results, Place cells did not respond to spatial connectivity changes, paragraph 2; Figure
+    2C; Table 2 row C
+  quote: Correlations between consecutive sessions were high and correlations between sessions O2-C1,
+    where connectivity changed, were not different from O1-O2, which had identical connectivity
+  statistics:
+  - test: one-way ANOVA
+    statistic: F(1, 509) = 6.0
+    p: 0.015
+  criterion: Foraging rate maps of the whole environment (speed-filtered), per place cell the Pearson
+    correlation O1 against O2 and O2 against C1, a pair kept when one map peaks above 1 Hz (Rate map
+    correlations); a one-way ANOVA (anova1) on comparison. The text says "not different" but Table
+    2 prints p = 0.015, and Figure 2C shows O2-C1 no lower than O1-O2 with no significance mark. The
+    claim tested is the one the text and figure make, that connectivity change did not lower
+    correlations; reproduced when the ANOVA gives p >= 0.05, or p < 0.05 with O2-C1 higher;
+    not reproduced when O2-C1 is significantly lower. Means of both comparisons and the F value are
+    reported against Table 2.
+- id: fig2i-session-correlations-one-way
+  statement: In One-Way sequences, map correlations between O2 and C1 were not lower than between O1
+    and O2.
+  source: Results, Place cells did not respond to spatial connectivity changes, paragraph 2; Figure
+    2I; Table 2 row I
+  quote: Correlations between consecutive sessions were high and correlations between sessions O2-C1,
+    where connectivity changed, were not different from O1-O2, which had identical connectivity
+  statistics:
+  - test: one-way ANOVA
+    statistic: F(1, 509) = 6.0
+    p: 0.015
+  depends_on:
+  - fig2c-session-correlations-closed-door
+  criterion: As fig2c-session-correlations-closed-door, for One-Way sequences. Table 2 row I repeats
+    row C exactly, and F(1, 509) needs 511 values where 161 One-Way cells give at most 322, so row I
+    is likely a copy of row C; the F value is not used as a target. Reproduced when O2-C1
+    correlations are not significantly lower than O1-O2 by a one-way ANOVA.
+- id: fig2dj-correlations-decline-with-time
+  statement: Map correlations decreased as the number of sessions between two maps grew, in both
+    sequence types.
+  source: Results, Place cells did not respond to spatial connectivity changes, paragraph 2; Figure
+    2D and 2J; Table 2 rows D and J
+  quote: Instead, correlations significantly decreased with time ( Figures 2 D and 2J), coherent with
+    past findings
+  statistics:
+  - about: Closed-Door
+    test: one-way ANOVA
+    statistic: F(3, 1017) = 30.4
+    p: 0.001
+    p_relation: "<"
+  - about: One-Way
+    test: one-way ANOVA
+    statistic: F(3, 602) = 13.8
+    p: 0.001
+    p_relation: "<"
+  criterion: Correlations of foraging maps for every pair of sessions grouped by the number of
+    sessions between them (0 to 3; Figure 2D legend). The degrees of freedom (1021 and 606 values
+    for 261 and 161 cells over 4 lags) imply one value per cell per lag, the mean over that lag's
+    pairs; that is reading (a); reading (b) pools all pairs. One-way ANOVA on lag, Tukey-Kramer post
+    hoc. Reproduced when, in both sequence types, the lag effect has p < 0.05 and mean correlation
+    falls from lag 0 to lag 3.
+- id: fig2ek-doorway-correlations
+  statement: Correlations of activity within 25 cm of doors did not differ between O1-O2 and O2-C1,
+    for locked or open doors, in either sequence type.
+  source: Results, Place cells did not respond to spatial connectivity changes, paragraph 2; Figure
+    2E and 2K; Table 2 rows E and K
+  quote: There were no significant differences between O1-O2 and O2-C1 correlations, either for
+    Closed-Door ( Figure 2 E) or One-Way ( Figure 2 K) sequences
+  statistics:
+  - about: Closed-Door, comparison effect
+    test: two-way ANOVA
+    statistic: F(2, 1238) = 1.7
+    p: 0.19
+  - about: Closed-Door, door group by comparison interaction
+    test: two-way ANOVA
+    statistic: F(2, 1238) = 0.9
+    p: 0.4
+  - about: One-Way, comparison effect
+    test: two-way ANOVA
+    statistic: F(2, 774) = 4.2
+    p: 0.015
+  - about: One-Way, door group by comparison interaction
+    test: two-way ANOVA
+    statistic: F(2, 774) = 0.2
+    p: 0.849
+  criterion: A claim of absence. Box-specific foraging maps, 25 cm regions at each side of each door,
+    correlated between sessions; door sides grouped as closed/control (locked in C1 and C2) or open,
+    averaged per cell within group (Rate map correlations, paragraph 3). Comparisons O1-O2, O2-C1 and
+    O2-C2 as Figure 2E plots. Two-way ANOVA on group and comparison with Tukey-Kramer post hoc
+    (Table 2). Reproduced when, for each sequence type and door group, the post hoc O1-O2 against
+    O2-C1 difference is not significant and the interaction has p >= 0.05; not reproduced when
+    either is significant. The One-Way comparison effect (p = 0.015 in the paper) is reported but is
+    not the test of this claim.
+- id: fig2fl-rate-remapping
+  statement: Rate remapping, by the Fuhs metric on stable cells, did not increase from O1-O2 to O2-C1;
+    in Closed-Door sequences it decreased.
+  source: Results, Place cells did not respond to spatial connectivity changes, paragraph 2; Figure
+    2F and 2L; Table 2 rows F and L
+  quote: Rate remapping did not increase when comparing O2-C1 to O1-O2 ( Figures 2 F and 2L)
+  statistics:
+  - about: Closed-Door, comparison effect
+    test: one-way ANOVA
+    statistic: F(2, 598) = 11.0
+    p: 0.001
+    p_relation: "<"
+  - about: Closed-Door, O1-O2 against O2-C1
+    test: post hoc on estimated marginal means
+    p: 0.004
+    corrected: Tukey-Kramer
+  - about: One-Way, comparison effect
+    test: one-way ANOVA
+    statistic: F(2, 330) = 0.2
+    p: 0.78
+  depends_on:
+  - fig2n-individual-remapping
+  criterion: The Fuhs metric (Firing rate remapping; mean-subtracted maps; 0 identical, 1 different)
+    between foraging maps for O1-O2, O2-C1 and C1-C2, only for cells that did not remap between any
+    sessions (pattern 0000 in fig2n-individual-remapping). One-way ANOVA on comparison with
+    Tukey-Kramer post hoc. Reproduced when, in both sequence types, O2-C1 is not significantly
+    higher than O1-O2, and in Closed-Door O2-C1 is significantly lower.
+- id: fig2n-individual-remapping
+  statement: In Closed-Door sequences only 13 place cells (4.5%) remapped in a pattern pointing to
+    connectivity, no more than remapped between O1 and O2, and 203 (77.8%) were stable throughout;
+    near the locked door 3 of 56 cells (5.4%) did so; One-Way was similar.
+  source: Results, Individual place cells did not remap with connectivity changes, paragraph 1;
+    Figure 2N and 2O
+  quote: In Closed-Door sequences, only 13 place cells (4.5%) had a pattern indicative of
+    connectivity remapping ... Most cells were significantly more stable than chance (203, 77.8%).
+    Similar results were found for cells with a field near locked doors ( Figure 2 O) with 3 out of
+    56 (5.4%) connectivity-remapping cells
+  expected:
+  - quantity: Closed-Door connectivity-remapping cells
+    value: 13
+    tolerance: 1.3
+  - quantity: Closed-Door stable cells (pattern 0000)
+    value: 203
+    tolerance: 20.3
+  - quantity: Closed-Door stable fraction
+    value: 77.8
+    tolerance: 7.8
+    unit: "%"
+  - quantity: Closed-Door cells with a field near the locked door
+    value: 56
+    tolerance: 5.6
+  - quantity: connectivity-remapping cells among them
+    value: 3
+    tolerance: 0.3
+  criterion: Per cell, correlations of foraging maps for O1-O2, O2-C1, C1-C2 and C2-O3; a cell
+    remaps at a step when its correlation is below the 95th percentile of a shuffle that correlates
+    random cells' maps between the two sessions, 1000 times in each sequence with more than 10
+    place cells (12 Closed-Door, 9 One-Way), the shuffles pooled per step (Individual remapping
+    between sessions). Connectivity remapping is the patterns marked red in Figure 2N, 0100 and 0101
+    (read from the figure, which gives 12 and 1 Closed-Door cells, and 14 cells with 1000).
+    Reproduced when the counts are within tolerance and connectivity-remapping cells do not exceed
+    those with pattern 1000, in both sequence types. 13 of 261 cells is 5.0%, not 4.5%; the
+    percentage is read as (a) of 261 place cells, or (b) of another total the paper does not give;
+    the count is the target. For One-Way the figure gives 115 stable cells, 7 with 0100 or 0101 and
+    12 with 1000 of 161, and 2 of 66 near locked door sides; these are reported. "Near" is a field
+    centroid within 25 cm of the locked door (Figure 2O legend), fields as in Place fields.
+- id: fig3bf-field-counts
+  statement: The number of active place fields did not change across sessions in either sequence
+    type.
+  source: Results, Spatial connectivity changes did not alter place field properties, paragraph 1;
+    Figure 3B and 3F; Table 3 rows B and F
+  quote: The number of fields active ( Figures 3 B and 3F) or close to locked doors ( Figures 3 C and
+    3G) did not change across sessions
+  statistics:
+  - about: Closed-Door
+    test: chi-square test of equal proportions
+    statistic: Χ2(4, n = 4,898) = 1.58
+    p: 0.81
+  - about: One-Way
+    test: chi-square test of equal proportions
+    statistic: Χ2(4, n = 2,811) = 3.24
+    p: 0.52
+  expected:
+  - quantity: Closed-Door place fields over five sessions
+    value: 4898
+    tolerance: 490
+  - quantity: One-Way place fields over five sessions
+    value: 2811
+    tolerance: 281
+  criterion: A claim of absence. Place fields detected per session (Place fields; opening comment),
+    counted over all place cells; chi-square test of equal proportions over the five sessions.
+    Reproduced when p >= 0.05 in both sequence types. Region connectivity is open; readings (a)
+    8-connected (the MATLAB default for regionprops on a logical image), (b) 4-connected; both are
+    run, and counts are compared with the totals.
+- id: fig3cg-fields-near-locked-doors
+  statement: The proportion of fields near locked doors, against open doors, did not change across
+    sessions.
+  source: Results, Spatial connectivity changes did not alter place field properties, paragraph 1;
+    Figure 3C and 3G; Table 3 rows C and G
+  quote: The number of fields active ( Figures 3 B and 3F) or close to locked doors ( Figures 3 C and
+    3G) did not change across sessions
+  statistics:
+  - test: chi-square test of equal proportions (chance 50%)
+    p: 0.99
+    p_relation: ">"
+    corrected: Holm-Bonferroni
+  depends_on:
+  - fig3bf-field-counts
+  criterion: A claim of absence. Per session, fields with centroid within 25 cm of the locked door
+    against the mean over the three open doors (Closed-Door), or of the locked against the open
+    door sides (One-Way); a chi-square test against 50% per session, Holm-Bonferroni corrected over
+    sessions (Place field overrepresentation, paragraph 1). Reproduced when no session is
+    significant in either sequence type.
+- id: fig3dh-no-door-overrepresentation
+  statement: Place fields did not significantly over-represent doors, dummy doors or box centres
+    relative to the numbers expected from their area.
+  source: Results, Spatial connectivity changes did not alter place field properties, paragraph 1;
+    Figure 3D and 3H; Table 3 rows D and H
+  quote: We compared the density of place fields around doors, peripheral "dummy" doors, and inside
+    boxes to numbers expected from a uniform distribution and found that place fields did not
+    significantly overrepresent any of these locations
+  statistics:
+  - about: Closed-Door O2
+    test: chi-square test of equal proportions (compared to expected)
+    statistic: Χ2(2, n = 951) = 3.59
+    p: 0.17
+  - about: Closed-Door C1
+    test: chi-square test of equal proportions (compared to expected)
+    statistic: Χ2(2, n = 951) = 5.14
+    p: 0.077
+  - about: One-Way O2
+    test: chi-square test of equal proportions (compared to expected)
+    statistic: Χ2(2, n = 560) = 6.10
+    p: 0.047
+  - about: One-Way C1
+    test: chi-square test of equal proportions (compared to expected)
+    statistic: Χ2(2, n = 560) = 8.19
+    p: 0.017
+  - about: each area against expected, post hoc
+    test: individual chi-square tests of equal proportions
+    p: 0.99
+    p_relation: ">"
+    corrected: Holm-Bonferroni
+  criterion: A claim of absence. In O2 and C1, fields with centroid within 25 cm of any door, any box
+    centre or any dummy door, as proportions of their total N; expected counts from the area of each
+    region in the median dwell map over sessions, bins under 0.01 s discarded (Place field
+    overrepresentation, paragraph 2). The claim is judged on the paper's post hoc tests, chi-square
+    tests of each area against its expectation, Holm-Bonferroni corrected (Table 3 footnote);
+    reproduced when no area has significantly more fields than expected, in both sequence types and
+    both sessions. The omnibus chi-square is reported; the paper's One-Way omnibus is significant.
+- id: fig3jkmn-field-area-rate
+  statement: Place field area and in-field firing rate did not change across sessions, and fields
+    next to locked doors did not change more than those next to open doors.
+  source: Results, Spatial connectivity changes did not alter place field properties, paragraph 2;
+    Figure 3J, 3K, 3M and 3N; Table 3
+  quote: Place field size ( STAR methods , "Place field firing rate and area") also did not
+    significantly change across sessions and fields next to locked doors did not change in size more
+    than those next to unchanged doors ... Similarly, there was no difference in local firing rate
+  statistics:
+  - about: Closed-Door area, all fields, session
+    test: one-way ANOVA
+    statistic: F(4, 4893) = 0.7
+    p: 0.59
+  - about: Closed-Door area, door fields, interaction
+    test: two-way ANOVA
+    statistic: F(4, 1537) = 1.4
+    p: 0.23
+  - about: Closed-Door rate, all fields, session
+    test: one-way ANOVA
+    statistic: F(4, 4893) = 1.4
+    p: 0.227
+  - about: Closed-Door rate, door fields, interaction
+    test: two-way ANOVA
+    statistic: F(4, 1537) = 0.8
+    p: 0.51
+  - about: One-Way area, all fields, session
+    test: one-way ANOVA
+    statistic: F(4, 2806) = 0.9
+    p: 0.47
+  - about: One-Way area, door fields, interaction
+    test: two-way ANOVA
+    statistic: F(4, 887) = 1.9
+    p: 0.11
+  - about: One-Way rate, all fields, session
+    test: one-way ANOVA
+    statistic: F(4, 2806) = 0.7
+    p: 0.61
+  - about: One-Way rate, door fields, interaction
+    test: two-way ANOVA
+    statistic: F(4, 887) = 0.9
+    p: 0.44
+  depends_on:
+  - fig3bf-field-counts
+  criterion: A claim of absence. Field area (bins) and mean in-field rate (regionprops), all fields
+    by session with a one-way ANOVA; fields with centroid within 25 cm of a locked or of an open door
+    (or door side) by session and group with a two-way ANOVA (Place field firing rate and area;
+    Table 3). Reproduced when every session effect of the one-way tests and every group by session
+    interaction of the two-way tests has p >= 0.05, in both sequence types.
+- id: fig3rt-bridge-index
+  statement: Most fields near a changed door did not extend through it, and the bridge index did not
+    differ between sessions; the share of fields with index zero did not differ between O2 and C1.
+  source: Results, Spatial connectivity changes did not alter place field properties, paragraph 3;
+    Figure 3P to 3U
+  quote: "We first found that most place fields did not extend through doors, as indicated by a
+    majority of zero values ( Figures 3 P and 3Q). There were no significant differences in bridge
+    index between sessions (Closed-Door: χ 2 (4,406) = 1.6, p > 0.80; One-Way: χ 2 (4,917) = 1.7, p >
+    0.70; Kruskal-Wallis tests)"
+  statistics:
+  - about: Closed-Door, sessions
+    test: Kruskal-Wallis test
+    statistic: χ2(4,406) = 1.6
+    p: 0.8
+    p_relation: ">"
+  - about: One-Way, sessions
+    test: Kruskal-Wallis test
+    statistic: χ2(4,917) = 1.7
+    p: 0.7
+    p_relation: ">"
+  - about: Closed-Door, zero-index share O2 against C1
+    test: Z-score test of two population proportions
+    statistic: z = −0.39
+    p: 0.7
+  - about: One-Way, zero-index share O2 against C1
+    test: Z-score test of two population proportions
+    statistic: z = 1.06
+    p: 0.29
+  criterion: Fields with centroid within 25 cm of a door locked in C1, from maps including
+    goal-directed data (Figure 3 legend); bins on each side of the door, a and b; bridge index 1 -
+    |a - b|/(a + b) (equation in Place field extent across doors, from the PDF). Kruskal-Wallis over
+    the five sessions; z test of the proportion of zero indices in O2 against C1. Reproduced when
+    more than half of the indices are zero and no test has p < 0.05, in both sequence types. The
+    side of the door a bin lies on is taken from the fitted doorway line; how bins on the door line
+    itself are assigned is not given, and they are left out as a standard choice.
+- id: figs5-field-shift
+  statement: Place fields shifted more between O1 and O2 than between O2 and C1, and fields were not
+    closer to or further from the locked door in C1 than to open doors.
+  source: Results, Spatial connectivity changes did not alter place field properties, paragraph 2;
+    Figure S5B, S5D, S5E and S5G
+  quote: Fields shifted more between O1 versus O2 than between O2 and C1, indicating that
+    connectivity changes do not specifically induce field displacement
+  criterion: Fields tracked across sessions by k-means on weighted centroids (evalclusters, gap
+    criterion, 1 to N clusters), shifts over 60 cm excluded (Field distance to doorway); absolute
+    centroid shift for each consecutive session pair. Reproduced when the mean shift O1-O2 exceeds
+    O2-C1 in both sequence types, and the C1 two-sample t-tests of distance to locked against open
+    doors give p >= 0.05. Figure S5D and S5G print t(196) = -1.9, p = 0.056 (Closed-Door)
+    and t(115) = 1.1, p = 0.288 (One-Way), read from the figure images. Figure S5B and S5E mark the
+    O1-O2 shift as significantly larger than O2-C1 (*** Closed-Door, * One-Way), but the test is not
+    named in the legend, Table S4 or the Methods; the shift comparison is judged on the means, and
+    a one-way ANOVA on session pair with Tukey-Kramer post hoc, the design the paper uses for other
+    per-pair comparisons (Table 2 rows F and L), is shown as a variant.
+- id: figs4mn-box-entry
+  statement: Average place cell firing on entering a box did not depend on the number of
+    connections available from that box.
+  source: Results, Spatial connectivity changes did not alter place field properties, paragraph 3;
+    Figure S4M and S4N
+  quote: Finally, an analysis of average place cell firing when entering a box found no effect of the
+    number of available connections in that box
+  criterion: A claim of absence. Per place cell, firing rate z-scored, in 0.2 s bins from -4 s to +4 s
+    around each box entry, averaged over cells, all data, for entries into boxes of increased,
+    equal or decreased connectedness in Closed-Door C1 and C2 (Figure S4 legend). The paper's test
+    is the difference between the increased and equivalent profiles in z units, significant beyond
+    +-1.96. Reproduced when no bin of that difference exceeds 1.96 in absolute value. How the
+    z-score is taken (over the session, or over the window) is open; both are run.
+- id: figs4-non-place-cells
+  statement: Pyramidal non-place cells also showed no connectivity effect, and unlike place cells
+    their correlations did not decline with time.
+  source: Results, Place cells did not respond to spatial connectivity changes, paragraph 2; Figure
+    S4A to S4L
+  quote: Similar results were found when analyzing pyramidal non-place cells, with the exception of
+    the time effect
+  statistics:
+  - about: Closed-Door, O1-O2 against O2-C1
+    statistic: F(1,54) = 0.0
+    p: 0.89
+  - about: Closed-Door, time
+    statistic: F(3,115) = 1.7
+    p: 0.16
+  - about: Closed-Door, rate remapping
+    statistic: F(2,98) = 0.2
+    p: 0.85
+  - about: One-Way, O1-O2 against O2-C1
+    statistic: F(1,51) = 1.8
+    p: 0.19
+  - about: One-Way, time
+    statistic: F(3,118) = 1.4
+    p: 0.26
+  - about: One-Way, rate remapping
+    statistic: F(2,102) = 4.5
+    p: 0.014
+  criterion: Units kept at spike sorting as putative pyramidal cells (Neural activity analyses) that
+    fail the place cell criteria (Unit classification), analysed as in
+    fig2c-session-correlations-closed-door, fig2dj-correlations-decline-with-time and
+    fig2fl-rate-remapping. Reproduced when O2-C1 correlations are not significantly lower than
+    O1-O2, the lag effect has p >= 0.05, and O2-C1 rate remapping is not significantly higher than
+    O1-O2, in both sequence types. The paper does not say which of these units enter Figure S4, nor
+    which cells the rate remapping uses; readings (a) every sorted unit that is not a place cell
+    (325 - 261 = 64 Closed-Door, 232 - 161 = 71 One-Way), (b) those of them with waveform width
+    above 300 us; both are run.
+- id: fig4a-few-fields
+  statement: More than half of the place cells had three or fewer detected place fields.
+  source: Results, Place cells encoded position mainly in a global reference frame, paragraph 1;
+    Figure 4A
+  quote: more than 50% of cells had 3 or less detected place fields ( Figure 4 A) suggesting that
+    place field repetition was uncommon
+  depends_on:
+  - fig3bf-field-counts
+  criterion: Fields per cell from foraging maps (Place fields). Figure 4A shows the distribution per
+    session and sequence type; readings (a) in every session of both types, (b) pooled over sessions
+    and types. Reproduced when more than 50% of cells have 3 or fewer fields under reading (a), or
+    under (b) when (a) fails, as both readings are allowed. Region connectivity as in
+    fig3bf-field-counts.
+- id: fig4b-box-self-similarity
+  statement: Each box's map was highly self-similar across sessions but not similar to the other
+    boxes.
+  source: Results, Place cells encoded position mainly in a global reference frame, paragraph 1;
+    Figure 4B
+  quote: "Diagonal bands of high correlations indicated that box representations were highly
+    self-similar across sessions but not between different boxes (self versus other boxes,
+    Closed-Door: t(182) = 58.7, p < 0.001; One-Way: t(182) = 58.4, p < 0.001, two-sample t tests)"
+  statistics:
+  - about: Closed-Door, self against other boxes
+    test: two-sample t test
+    statistic: t(182) = 58.7
+    p: 0.001
+    p_relation: "<"
+  - about: One-Way, self against other boxes
+    test: two-sample t test
+    statistic: t(182) = 58.4
+    p: 0.001
+    p_relation: "<"
+  criterion: Box-specific maps (all data, speed-filtered, boxes smoothed separately) for the 20 box
+    and session combinations; per cell, correlations for every pair, averaged over cells into a
+    20 x 20 matrix (Figure 4B legend). Self is the same box in different sessions, other is
+    different boxes. t(182) means 184 values; the 20 x 20 matrix without its diagonal has 380
+    entries, 190 above it, of which 40 self and 150 other pairs give 188, so the paper's unit is
+    open; readings (a) the off-diagonal entries of the averaged matrix, upper triangle, (b) the same
+    with same-session pairs of different boxes only for other. Reproduced when under a reading the
+    self mean exceeds the other mean with p < 0.001 in both sequence types.
+- id: fig4c-adjacent-vs-diagonal
+  statement: Correlations between adjacent boxes were not higher than between diagonally opposite
+    boxes.
+  source: Results, Place cells encoded position mainly in a global reference frame, paragraph 1;
+    Figure 4C
+  quote: Correlations were also not higher for adjacent boxes than diagonally opposite ones
+  statistics:
+  - about: Closed-Door O2
+    test: one-way ANOVA
+    statistic: F(1, 506) = 0.1
+    p: 0.78
+  - about: Closed-Door C1
+    test: one-way ANOVA
+    statistic: F(1,502) = 0
+    p: 0.84
+  - about: One-Way O2
+    test: one-way ANOVA
+    statistic: F(1,290) = 0
+    p: 0.93
+  - about: One-Way C1
+    test: one-way ANOVA
+    statistic: F(1,301) = 0.6
+    p: 0.46
+  criterion: A claim of absence. Per cell and session, the mean correlation of box maps over the four
+    adjacent pairs and over the two diagonal pairs (Figure 4C), a pair kept when one map peaks above
+    1 Hz; a one-way ANOVA adjacent against diagonal per session (O2, C1) and sequence type.
+    Reproduced when all four tests give p >= 0.05; the differences are reported.
+- id: fig4d-limited-repetition
+  statement: Cross-box correlations in O2 of Closed-Door sequences were low (median 0.10), differed
+    from shuffles simulating no repetition or repetition in 3 or 4 boxes, and did not differ from
+    repetition in 2 boxes.
+  source: Results, Place cells encoded position mainly in a global reference frame, paragraph 2;
+    Figure 4D
+  quote: It was skewed toward low values (median 0.10) in contrast to experiments reporting place
+    field repetition (median correlations >0.5) ... Data differed significantly from all shuffle
+    distributions except for 2 repeating fields ( Figure 4 D) (p > 0.05, p < 0.001 in all other
+    cases, two-sample Kolmogorov-Smirnov tests, Holm-Bonferroni corrected)
+  statistics:
+  - about: data against 2-repeating-fields shuffle
+    test: two-sample Kolmogorov-Smirnov test
+    p: 0.05
+    p_relation: ">"
+    corrected: Holm-Bonferroni
+  - about: data against no-repetition, 3- and 4-repeating-fields shuffles
+    test: two-sample Kolmogorov-Smirnov test
+    p: 0.001
+    p_relation: "<"
+    corrected: Holm-Bonferroni
+  expected:
+  - quantity: median cross-box correlation, Closed-Door O2
+    value: 0.1
+    tolerance: 0.01
+  criterion: Per cell, the mean correlation over all six pairs of box maps in O2 (Place field
+    repetition). Shuffles per the Methods; no repetition, box maps of random cells of the same
+    session; 2, 3 or 4 repeating fields, the cell's four O1 box maps with a random box duplicated
+    by its maps from other sessions. Two-sample KS tests of data against each shuffle,
+    Holm-Bonferroni over the four. Reproduced when the median is within tolerance and only the
+    2-field shuffle is not significant. Partially reproduced when the KS pattern holds and the
+    median does not. One-Way (Figure S6A) is reported as well.
+- id: fig4e-repetition-subpopulation
+  statement: Among cells with more than one field, cross-box correlations were bimodal, showing a
+    small subpopulation of cells with correlations above 0.5, that is repeating fields.
+  source: Results, Place cells encoded position mainly in a global reference frame, paragraph 2;
+    Figure 4E and S6B
+  quote: When cells were classified by place field number, all correlation distributions with more
+    than one field presented a bimodality, revealing a small subpopulation of cells with high (>0.5)
+    correlation values indicative of repeating fields
+  depends_on:
+  - fig4d-limited-repetition
+  - fig4a-few-fields
+  criterion: O2 cross-box correlations grouped by number of fields (1, 2, 3, 4, 5 or more). The paper
+    names no test for bimodality; it is shown by violin plots. Reproduced when, in Closed-Door O2,
+    each group with more than one field has at least one cell above 0.5 while most cells lie below
+    0.5. Whether the 1-field group has such cells is reported.
+- id: figs6cd-repetition-independent-of-connectivity
+  statement: Cross-box correlation distributions did not differ between sessions, so field
+    repetition did not change with connectivity.
+  source: Results, Place cells encoded position mainly in a global reference frame, paragraph 2;
+    Figure S6C and S6D
+  quote: This pattern did not change with connectivity ( Figures S6 C and S6D)
+  statistics:
+  - test: two-sample Kolmogorov-Smirnov tests
+    p: 0.05
+    p_relation: ">"
+  depends_on:
+  - fig4d-limited-repetition
+  criterion: A claim of absence. Cross-box correlation distributions per session, KS tests between
+    sessions (Figure S6 legend). The pairs tested are not given; readings (a) all ten pairs of
+    sessions, (b) O2 against C1 only. Reproduced when no tested pair has p < 0.05, in both sequence
+    types; under (a) both uncorrected and Holm-Bonferroni results are shown.
+- id: fig4gh-decoding-global
+  statement: Bayesian decoding of box quadrants from place cell activity was accurate to box and
+    quadrant, above chance on the diagonal, while the correct quadrant in a wrong box and a wrong
+    quadrant in the correct box were not above chance.
+  source: Results, Place cells encoded position mainly in a global reference frame, paragraph 3;
+    Figure 4G and 4H
+  quote: The average decoding values on the diagonal were above chance, whereas other categories
+    (decoding of correct quadrant in wrong box, or incorrect quadrant in correct box) were not
+  criterion: Sessions with at least 15 simultaneous place cells (9 Closed-Door, 3 One-Way); rate maps
+    from all data of O1 decode O2 and of O2 decode C1; 300 ms windows, those with speed under 5
+    cm/s removed; Poisson independent likelihood, uniform prior, decoded position the argmax
+    (Bayesian decoding of box quadrants). Positions to 16 quadrants; 16 x 16 confusion matrix,
+    rows normalised. The paper names no test for "above chance" (1/16); the Methods' rule for
+    grouped values against chance is one-sample t tests with Holm-Bonferroni, used here over
+    sessions per category (correct quadrant correct box; correct quadrant wrong box; wrong quadrant
+    correct box; wrong quadrant wrong box). Reproduced when the diagonal is significantly above
+    1/16 for Closed-Door and the two off-box categories are not. The Methods give the quadrant
+    boundaries only as linear inequalities centred on the box centroids; Figure 4F draws them as the
+    two box diagonals (quadrants 1 to 4 top, left, right, bottom), and these are used.
+  expected:
+  - quantity: Closed-Door sessions with at least 15 place cells
+    value: 9
+    tolerance: 0
+  - quantity: One-Way sessions with at least 15 place cells
+    value: 3
+    tolerance: 0
+- id: fig4h-decoding-unchanged
+  statement: In Closed-Door sequences decoding accuracy did not drop when O2 maps decoded C1 compared
+    with O1 maps decoding O2.
+  source: Results, Place cells encoded position mainly in a global reference frame, paragraph 3;
+    Figure 4H
+  quote: instead, we found no significant difference (t(8) = −1.60, p = 0.147, paired t test)
+  statistics:
+  - test: paired t test
+    statistic: t(8) = −1.60
+    p: 0.147
+    n: 9 Closed-Door sequences
+  depends_on:
+  - fig4gh-decoding-global
+  criterion: A claim of absence. Mean diagonal probability per sequence, O1-to-O2 against O2-to-C1,
+    paired t test over the 9 Closed-Door sequences. Reproduced when p >= 0.05; the difference is
+    reported. One-Way was not tested in the paper and is shown only.
+- id: tables2-cluster-quality
+  statement: Putative place cells had mean isolation distances of 23.6 (Closed-Door) and 20.2
+    (One-Way), L ratios of 0.03 and 0.04, waveform heights of 48.4 and 45.5 uV, widths of 485.1 and
+    481.9 us, and mean rates of 0.73 and 0.65 Hz.
+  source: Table S2
+  inferred: Numbers from Table S2; no sentence of the text states them.
+  expected:
+  - quantity: Closed-Door isolation distance, mean
+    value: 23.6
+    tolerance: 2.36
+  - quantity: One-Way isolation distance, mean
+    value: 20.2
+    tolerance: 2.02
+  - quantity: Closed-Door waveform width, mean
+    value: 485.1
+    tolerance: 48.5
+    unit: us
+  - quantity: One-Way waveform width, mean
+    value: 481.9
+    tolerance: 48.2
+    unit: us
+  - quantity: Closed-Door waveform height, mean
+    value: 48.4
+    tolerance: 4.84
+    unit: uV
+  - quantity: One-Way waveform height, mean
+    value: 45.5
+    tolerance: 4.55
+    unit: uV
+  - quantity: Closed-Door mean firing rate
+    value: 0.73
+    tolerance: 0.073
+    unit: Hz
+  - quantity: One-Way mean firing rate
+    value: 0.65
+    tolerance: 0.065
+    unit: Hz
+  criterion: Measures per Cluster quality measures (isolation distance and L ratio on 8 features,
+    peak amplitude and peak-to-trough width from the largest channel, in the session with the
+    highest rate). The L ratios (0.03 and 0.04) are reported, not targeted, as they need the spike
+    features of every cluster on the tetrode. Reproduced when the measures the dataset allows are
+    within tolerance. Which session's rate enters the mean firing rate is open; readings (a) the
+    session with the highest rate, (b) the mean over sessions.
+checks:
+- date: "2026-12-15"
+  kind: agent
+  model: claude-opus-5-5
+  ready: true
+  changes:
+  - Opening comment. Added the two details named open below (Figure S4 cell selection, Figure S5 shift
+    test) to the list of open details.
+  - fig1e-one-way-pushes. Statement and criterion left out the equal pushing in O1 and O2 that the quote
+    states and Table 1 row E supports (all other p > 0.15); added to both.
+  - fig1i-time-per-box. Criterion judged only the session effect; the text says p > 0.05 in all cases and
+    Table 1 row I gives box, session and interaction terms, so every term tested must be non-significant.
+  - fig1j-speed-after-bell. Criterion allowed one session in five to fail; Table 1 row J gives all post hoc
+    p < 0.001 and the statement says every session, so all five are required.
+  - fig1k-door-push-after-bell. Same change as fig1j, from Table 1 row K (all p < 0.001).
+  - fig1l-optimal-first-door. Criterion passed with a single significant condition, which does not test
+    "tended to"; it now also requires the proportion above 0.5 in most of the nine conditions, and gives
+    the Figure 1L pattern. Noted that Table 1 row L lists ten p-values for nine plotted conditions.
+  - fig1m-correct-first-foraging. Criterion required no significance at distance 2 in every session, but the
+    paper's own O1 distance 2 is significant (Figure 1M, Table 1 row M, p = 0.002); O1 distance 2 is now
+    reported and not used to judge.
+  - figs3-no-task-remapping. Added the legend's bounds on the remapping fractions in O2 (under 37%
+    Closed-Door, under 30% One-Way) to the criterion.
+  - figs5-field-shift. Criterion said the shift comparison has no test; Figure S5B and S5E mark it
+    significant though the test is unnamed. Kept judgement on means and named a variant test.
+  - figs4-non-place-cells. Criterion selected non-place cells by a 5 Hz rate cap and 300 us width that the
+    paper does not apply to them; replaced with the paper's definition (sorted pyramidal units that fail
+    the place cell criteria) and two readings.
+  - fig4gh-decoding-global. Quadrant boundaries were named open with two readings; Figure 4F draws them as
+    the box diagonals, which are now used.
+  - Not settled. sample-counts, the reported chi-square (0.021, p = 0.89) does not fit the printed counts;
+    kept as written in the criterion.
+  - Not settled. fig2c and fig2i, the text says O2-C1 correlations "were not different" from O1-O2 while
+    Table 2 prints p = 0.015, and row I repeats row C; the criteria handle this and it stays open.
+  - Not settled. fig2n-individual-remapping, 13 cells as 4.5% matches no total the paper gives.
+  - Not settled. tables2-cluster-quality uses 10% tolerances; Table S2 gives standard deviations across
+    cells, which describe spread and not the uncertainty of the mean, so they were not used.
+  - Not settled. The deposited MATLAB code was not read (it sits in the dataset); the author should check it
+    against each detail named open.
