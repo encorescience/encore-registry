@@ -16,8 +16,9 @@ LouvainFunctions.py), as the claims file's opening comment cites them:
 - Degree: row sum; SC raw counts, FC arctanh of the positive elements (degree_gamma_fit). Gamma
   fitted with scipy.stats.gamma.fit(floc=0) on the nonzero degrees.
 - Closeness centrality of PL: 1 / mean weighted shortest path length, PL as edge length, gamma fit
-  as above (closeness_centrality_fit). Unreachable pairs are NaN and left out of the means, as in
-  the code. Characteristic path length = nanmean of the shortest paths, global efficiency =
+  as above (closeness_centrality_fit). Unreachable pairs are NaN and left out of the means, and
+  isolated nodes are dropped, as in the code (closeness_centrality_fit sets infinite paths to NaN,
+  takes 1 / np.nanmean and fits the non-NaN values). Characteristic path length = nanmean of the shortest paths, global efficiency =
   nanmean of their inverses; for FC the edge length is 1 / arctanh(positive FC). The code uses
   NetworkX Dijkstra; scipy.sparse.csgraph Dijkstra gives the same shortest paths (standard choice,
   checked against NetworkX in the notebook).
@@ -28,6 +29,10 @@ LouvainFunctions.py), as the claims file's opening comment cites them:
   SC counts and the raw signed FC. Written here with the change in modularity in its simplified
   closed form (2 k_in / nu - 2 Sigma_tot k / nu^2, the code's expression after its Sigma_in terms
   cancel); this can only differ from the code on exact floating point ties (standard choice).
+  The Q* returned is, as in the code, the one optimize_modularity returns for the last level,
+  Q_star_calc(A_compressed, coms), on the compressed matrix. For signed FC this differs from Q* of
+  the same partition on the original FC (positive and negative weights net out in the compression);
+  the notebook runs the code itself on test matrices and reports the variant on the original FC.
 - rho_SC,FC: Pearson correlation of the upper triangles (k = 1) of SC counts and FC
   (determine_similarity).
 """
@@ -165,6 +170,19 @@ def path_measures(L):
     return cc, np.nanmean(D), np.nanmean(1.0 / D)
 
 
+def closeness_nx(L):
+    """Variant, not the code's: networkx.closeness_centrality(G, distance='weight') (Wasserman-Faust
+    form), 1 / mean over reachable nodes scaled by (n_r - 1) / (n - 1), 0 for isolated nodes. Returns
+    the closeness of every node and the number of isolated nodes."""
+    D = shortest_paths(L)
+    n = D.shape[0]
+    reach = np.isfinite(D).sum(axis=1)
+    s = np.nansum(D, axis=1)
+    with np.errstate(invalid="ignore", divide="ignore"):
+        cc = np.where(reach > 0, reach / s * reach / (n - 1), 0.0)
+    return cc, int((reach == 0).sum())
+
+
 def clustering(A):
     """networkx.average_clustering(G, weight='weight') for a symmetric matrix with zero diagonal."""
     m = A.max()
@@ -263,7 +281,13 @@ def subject_measures(sc, pl, fcs):
     k, th = gamma_fit(cc)
     out["PL closeness shape"], out["PL closeness scale"] = k, th
     out["PL efficiency"], out["PL char. path length"] = ge, cpl
+    # Variant (verifier round 1): NetworkX closeness, gamma fitted on its nonzero values.
+    cnx, n_iso = closeness_nx(pl)
+    k, th = gamma_fit(cnx[cnx > 0])
+    out["_pl_closeness_nx_shape"], out["_pl_closeness_nx_scale"] = k, th
+    out["_pl_isolated"] = n_iso
     ses = {m: [] for m in MEASURES[8:]}
+    fc_mod_orig = []
     fc_deg = []
     for FC in fcs:
         FC = zero_diag(FC)
@@ -273,7 +297,10 @@ def subject_measures(sc, pl, fcs):
         k, th = gamma_fit(d[d != 0])
         ses["FC degree shape"].append(k)
         ses["FC degree scale"].append(th)
-        ses["FC modularity"].append(modularity(FC)[0])
+        q, labs = modularity(FC)
+        ses["FC modularity"].append(q)
+        # Variant (verifier round 1): Q* of the final partition on the original FC, not the compressed one.
+        fc_mod_orig.append(signed_modularity(FC, labs))
         ses["FC clustering"].append(clustering(W))
         with np.errstate(divide="ignore"):
             _, cpl_fc, _ = path_measures(1.0 / W)
@@ -284,6 +311,7 @@ def subject_measures(sc, pl, fcs):
     out["_sc_degrees"] = degrees(sc)
     out["_pl_closeness"] = cc
     out["_fc_degrees"] = np.concatenate(fc_deg)
+    out["_fc_modularity_orig"] = np.array(fc_mod_orig)
     return out
 
 

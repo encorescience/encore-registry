@@ -18,7 +18,7 @@ version the paper cites.
 | FC degree scale, modularity and clustering depend on granularity, path length does not | Reproduced |
 | FC degree shape is largest for Craddock 38 and Schaefer 100 | Reproduced |
 | A linear granularity model never explains more than the inverse one | Not reproduced |
-| Granularity residuals vary less for modularity and clustering | Partially reproduced |
+| Granularity residuals vary less for modularity and clustering | Not reproduced |
 | Between-parcellation correlations are highest for PL integration and FC measures | Reproduced |
 | Craddock 38 stands out with lower FC correlations | Reproduced |
 | 1/N correlates with modularity, clustering, FC degree scale and rho SC,FC | Reproduced |
@@ -28,8 +28,8 @@ version the paper cites.
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the
 reasoning and the differences from the paper's method.
 
-No simulated output is deposited, and rerunning the paper's grid searches is estimated at over a
-million CPU hours, so every claim on the models is blocked. The attempt record, with the reasons and
+No simulated output is deposited, and rerunning the paper's grid searches is estimated at over
+200,000 CPU hours, so every claim on the models is blocked. The attempt record, with the reasons and
 the differences from the paper's method, is
 [`attempts/domhof-2021-01.yaml`](../../attempts/domhof-2021-01.yaml).
 
@@ -38,12 +38,15 @@ symmetry, integer streamline counts, PL nonzero exactly where SC is, FC range an
 duplicate matrices or BOLD files, for every parcellation and subject; that subject folders mark the
 same subject across parcellations (per-subject totals correlate) and across the two datasets (FC
 recomputed from BOLD equals the deposited FC to 5e-9); four BOLD sessions of 1200 volumes for every
-subject; and the helper's graph measures against the NetworkX calls of the paper's code.
+subject; the helper's graph measures against the NetworkX calls of the paper's code, and its
+modularity against the paper's own `modified_louvain`, run unchanged. Two readings of the code's
+methods that a verifier raised (FC modularity on the original FC, NetworkX closeness) are run as
+sensitivity analyses and change no outcome.
 
 - `reproduce_domhof_2021.ipynb`: the graph measures of every subject and parcellation and the
-  claims on them. It takes about 16 minutes, most of it the modularity of 19,000 matrices.
+  claims on them. It takes about 13 minutes, most of it the modularity of 19,000 matrices.
 - `bold_check_domhof_2021.ipynb`: the BOLD dataset, the link claim and the FC recomputed from BOLD.
-  It takes about 25 minutes, most of it streaming 11 GB of BOLD series.
+  It takes about 17 minutes, most of it streaming 11 GB of BOLD series.
 - `connectomes.py`: loading from the EBRAINS data proxy and the paper's graph measures (gamma fits,
   closeness, efficiency, path length, weighted clustering and the code's deterministic signed
   Louvain modularity). Other notebooks on these datasets can import it.
