@@ -19,12 +19,12 @@ Where parameters come from:
   Place field overrepresentation), i.e. 12.5 bins.
 - Pearson correlations kept only when one map peaks above 1 Hz (Rate map
   correlations).
-- Fuhs metric on mean-subtracted maps (Firing rate remapping).
-- Statistics: repeated-measures ANOVA with the sequence as subject (statsmodels
-  AnovaRM) stands for MATLAB anovan with a random term; Tukey HSD over the
-  group x session cells stands for the Tukey-Kramer post hoc on estimated marginal
-  means (Quantification and statistical analysis). Both are approximations, stated
-  as deviations in the record.
+- Fuhs metric on mean-subtracted maps (Firing rate remapping); ``fuhs_compare_maps``
+  is the formula of the paper's compare_maps.m, which the deposited matrices follow.
+- Statistics: ``anovan_rm`` is the paper's runRMANOVA.m and runANOVAN.m
+  (Code/analyseQUAD_dependencies in the dataset): anovan with a random subject and
+  multcompare (Tukey-Kramer). ``rm_anova`` (statsmodels AnovaRM), ``tukey_pairs``
+  and ``tukey_model`` are the round-1 approximations, kept for the variants.
 """
 import io
 import time
@@ -166,6 +166,57 @@ def tukey_model(df, dv, subject, factor, by):
     return out
 
 
+def anovan_rm(groups, subject=True):
+    """The authors' runRMANOVA.m (subject=True) and runANOVAN.m (subject=False), from
+    Code/analyseQUAD_dependencies in the dataset. ``groups`` is a list of arrays, one per
+    level of the between factor, each n x k (rows are subjects, here sequences; columns the
+    within levels, here sessions or quarters). As in the MATLAB code, subject is the row
+    index within each array (so row i of every group is the same subject), and anovan fits
+    model 'interaction' (all main effects and two-way interactions) with subject random.
+    F tests follow anovan's expected mean squares for a random subject: between against
+    between x subject, within against within x subject, between x within against the error.
+    The post hoc is multcompare on dimensions [1 2], Tukey-Kramer over all between x within
+    cells with the model's error mean square and degrees of freedom. Rows with a NaN are
+    dropped, as anovan does.
+    Returns (table of effects with the error df the paper prints as df2, posthoc dict
+    {within level index: (mean of group 2 - group 1, p)})."""
+    import statsmodels.formula.api as smf
+    from statsmodels.stats.anova import anova_lm
+
+    rows = []
+    for g, a in enumerate(groups):
+        a = np.asarray(a, float)
+        for i in range(a.shape[0]):
+            for j in range(a.shape[1]):
+                rows.append((a[i, j], g, j, i))
+    d = pd.DataFrame(rows, columns=["y", "b", "w", "s"]).dropna()
+    f = "y ~ C(b) * C(w)" + (" + C(s) + C(b):C(s) + C(w):C(s)" if subject else "")
+    m = smf.ols(f, d).fit()
+    t = anova_lm(m, typ=2 if subject else 3)
+    ms = t.sum_sq / t.df
+    err, dfe = ms["Residual"], t.df["Residual"]
+
+    def ftest(term, den):
+        if den is None:
+            F, dfd = ms[term] / err, dfe
+        else:
+            F, dfd = ms[term] / ms[den], t.df[den]
+        return dict(F=F, df1=t.df[term], df2_test=dfd, df2_printed=dfe, p=stats.f.sf(F, t.df[term], dfd))
+
+    eff = pd.DataFrame({
+        "between": ftest("C(b)", "C(b):C(s)" if subject else None),
+        "within": ftest("C(w)", "C(w):C(s)" if subject else None),
+        "interaction": ftest("C(b):C(w)", None),
+    }).T
+    k = d.b.nunique() * d.w.nunique()
+    post = {}
+    for j in sorted(d.w.unique()):
+        g0, g1 = d[(d.w == j) & (d.b == 0)].y, d[(d.w == j) & (d.b == 1)].y
+        q = abs(g1.mean() - g0.mean()) / np.sqrt(err / 2 * (1 / len(g0) + 1 / len(g1)))
+        post[j] = (float(g1.mean() - g0.mean()), float(stats.studentized_range.sf(q, k, dfe)))
+    return eff, post
+
+
 def holm(p):
     """Holm-Bonferroni adjusted p-values."""
     from statsmodels.stats.multitest import multipletests
@@ -212,3 +263,16 @@ def detect_fields(rmap, connectivity=8, thresh=0.2, min_bins=9, min_peak=1.0):
             w = v / v.sum()
             out.append((int(sel.sum()), float(v.mean()), float((xx[sel] * w).sum()) + 1, float((yy[sel] * w).sum()) + 1))
     return out
+
+
+def fuhs_compare_maps(m1, m2):
+    """The Fuhs index as the paper's Code/analyseQUAD_dependencies/compare_maps.m computes it (and as the
+    deposited session_fuhs_mat_* hold it): NaN unless one map peaks above 1 Hz; the first map is centred, then the
+    mean of the centred first map (about 0) is subtracted from the second, so the second is not centred; sums
+    skip NaN in each term separately."""
+    a, b = np.asarray(m1, float).ravel(), np.asarray(m2, float).ravel()
+    if not (np.nanmax(a) > 1 or np.nanmax(b) > 1):
+        return np.nan
+    a = a - np.nanmean(a)
+    b = b - np.nanmean(a)
+    return float(np.nansum(np.abs(a - b)) / np.nansum(np.abs(a) + np.abs(b)))
