@@ -1,0 +1,1175 @@
+# Claims for Brondi, Moroni, Vecchia, Molano-Mazón, Panzeri & Fellin (2020), Cell Reports 30,
+# "High-Accuracy Detection of Neuronal Ensemble Activity in Two-Photon Functional Microscopy Using
+# Smart Line Scanning", doi:10.1016/j.celrep.2020.01.105, on EBRAINS 74DX-JVC
+# (doi:10.25493/74DX-JVC, "Recordings of mice layer IV barrel cortex activity using two-photon
+# functional microscopy and Smart Line Scanning").
+# Written by an agent (model "claude-opus-5-5", Claude Code, runner "GitHub Actions"), 2026-12-15,
+# protocol pilot-20 as stated in docs/protocol.md (Reader, steps 1 to 4).
+#
+# Text read. The version of record: the open access JATS text from Europe PMC (PMC7043026; Summary,
+# Introduction, Results, Discussion, STAR Methods, figure legends of Figures 1 to 7), and the
+# Supplemental Information, Document S1 (mmc1.pdf, legends of Figures S1 to S9), as extracted into
+# the same text file after the main text. Document S2 (mmc2.pdf) is the article plus supplement and
+# added nothing. No figure page was opened (no renderer was available); no number below is read
+# from a figure. The statistics of Figures S2 and S5 to S9 are from the supplementary legends.
+#
+# Code read. None. The paper links no analysis code; its Data and Code Availability statement says
+# "The dataset/code supporting the current study are available from the corresponding author on
+# request." Analyses used a custom MATLAB GUI (unpublished), NoRMCorre, CaImAn-MATLAB, FluoroSNNAP
+# (Miller et al., 2014, ensembles) and a genetic-algorithm travelling salesman solver (Key Resources
+# Table). Every method detail below is from the STAR Methods, the figure legends or the supplement,
+# and the details they leave open are named in the criteria.
+#
+# Data the paper used, as it reports them. Scnn1a-cre mice (crossed with C57BL/6J, or with a
+# tdTomato reporter line for Figure S1), AAV1.Syn.Flex.GCaMP6s injected in barrel cortex at P30 to
+# P33, imaged 10 to 20 days later in layer IV; 16 animals in total, both sexes. Anesthetized
+# (urethane) and awake head-fixed mice free to run on a wheel. Bruker Ultima II, 920 nm, dwell time
+# 4.4 us, pixel 0.77 um, 16 bit. Raster t-series (reference series of 60 to 100 frames for SLS
+# design; 16 raster t-series from 8 animals, frame period 0.79 +/- 0.17 s, 700 +/- 288 s long) and
+# smart line scans (SLS) with surround regions of 0 to 3 pixels, saved with their .xml
+# trajectories. Whisker stimulation by air puff (trains of 4 puffs of 200 ms, 1.5 psi, duty cycle
+# 0.5, 4 trains at 0.5 Hz per trial) or spontaneous activity. Simultaneous juxtasomal recordings
+# (MultiClamp 700B, filtered at 8 kHz, digitized at 10 kHz, Digidata 1440A, pClamp) with raster at
+# 10 or 30 Hz and SLS at 30 or 62.5 Hz (16 acquisitions, 8 FOVs, 4 animals), aligned by TTL. Galvo
+# command and feedback signals, a pollen grain and a fluorescent grid for the precision tests, and
+# a cortical slice for Figure S6A to S6C. Measured variables are pixel fluorescence over time (raster
+# frames, SLS lines), stimulus times, and spike times. The archive description says it holds "an
+# example of a raster acquisition and multiple SLS acquisitions", with ABF files; the comparisons
+# of SLS with raster scanning may therefore rest on few raster series.
+#
+# Methods common to the claims (STAR Methods), cited in each criterion that uses them.
+#   Pixel SNR (Semi-automatic FOV segmentation): the maximum of a pixel's fluorescence over the
+#   series divided by the standard deviation of its values below their 25th percentile. ROI SNR:
+#   the maximum of the ROI's mean trace divided by the standard deviation of the values below the
+#   25th percentile of the pooled fluorescence of its pixels.
+#   Signal SNR (Calcium activity extraction): the absolute maximum fluorescence of a ROI divided by
+#   the standard deviation of the fluorescence in its no-activity periods, these being the values
+#   below the 25th percentile of the mean trace.
+#   Events (Calcium activity extraction): on dF/F0 (F0 from the no-activity periods), outside
+#   baseline, above the 50th percentile of the ROI signal, with a time to peak compatible with
+#   GCaMP6s; timed at the peak. Evoked events in a 2 s window after a stimulus, with baseline from a
+#   7 s no-activity period before it. Small and large events split at the 50th percentile of their
+#   amplitude distribution.
+#   Neuropil (Motion correction and neuropil decontamination): raster, minus 0.7 times a visually
+#   chosen neuropil region; SLS, three ways (0.7 times PC1 of global neuropil pixels, 0.7 times PC1
+#   of the local surround pixels, or the ROI-weighted PC1 of the ROI raster), then pixel
+#   reassignment within ROI plus surround in a 10 s sliding window.
+#   Statistics (Quantification and Statistical Analysis): normality by Kolmogorov-Smirnov; paired t
+#   or Wilcoxon signed-rank for paired data, unpaired t, two-sample KS or Wilcoxon rank-sum for
+#   unpaired data; two-sided; alpha 0.05. Each claim uses the test its legend names.
+# Open details shared by several claims (each criterion says which it uses):
+#   S. Which trace the signal SNR is taken on. Readings: (a) the raw ROI fluorescence after the
+#      neuropil subtraction of its modality; (b) dF/F0 of that trace. For SLS, which of the three
+#      neuropil strategies; readings: global PC1, local PC1 (surround of 2 or more pixels only), and
+#      weighted ROI PC1. The outcome is the one all readings give.
+#   T. "Time to peak compatible with GCaMP6s dynamics" has no number. Readings chosen here, as the
+#      paper gives none: a rise from the last baseline sample to the peak of at most 0.5 s, and of
+#      at most 1 s.
+#   E. Ensembles (Ensembles detection): CaImAn NMF-denoised traces, a frame active when above 3 s.d.
+#      above 0, 1000 surrogates per ROI by shuffling active and inactive frames, threshold the
+#      coactive count exceeded by 5% of surrogates. Open: (a) the s.d. is that of the NMF trace, or
+#      (b) the noise level CaImAn estimates for the ROI; and the ensemble rate counts (c) every frame
+#      above threshold, or (d) runs of consecutive frames above threshold once, per minute of
+#      recording. Downsampled data are binned at 0.5 s after event detection (Methods).
+schema_version: 2
+paper: doi:10.1016/j.celrep.2020.01.105
+claims:
+- id: intro-sls-gain
+  statement: Compared with raster scanning, SLS increased the SNR of calcium signals by about 60% on
+    average and the probability of detecting calcium events over the population by about 36%.
+  source: Introduction, paragraph 3
+  quote: "Compared to raster scanning, SLS increased the SNR of calcium signals (average increase: ∼60%)
+    and led to a higher probability of detecting calcium events over population of neurons (average
+    probability increase: ∼36%)"
+  expected:
+  - quantity: average SNR increase, SLS over raster
+    value: 60
+    tolerance: 6
+    unit: percent
+  - quantity: average increase in event detection probability, SLS over raster
+    value: 36
+    tolerance: 3.6
+    unit: percent
+  depends_on:
+  - fig5d-sls-higher-snr
+  - fig5e-more-responsive-cells
+  criterion: The paper does not say which data or which average these numbers come from. Readings
+    (a) the 360 cells of Figure 5D and 5E, as the ratio of the mean SLS value to the mean raster
+    value minus 1; (b) the same cells, as the mean of per-cell ratios minus 1; (c) for detection,
+    the difference of the fractions of responsive cells, in percentage points. Signal SNR and
+    responsiveness as in the Methods (open detail S for the trace). Reproduced when, under one
+    reading, both values are within tolerance; partially reproduced when one is.
+- id: fig2b-cytoplasm-higher-snr
+  statement: Pixel SNR is low in nuclear regions and high in the cytoplasm (1.4 +/- 0.4 against 3.6
+    +/- 1.5, 8 FOVs from 8 mice).
+  source: Results, SLS Samples Only the Pixels with the Most Information, paragraph 2; Figure 2B
+  quote: "nuclear regions associated with low average SNR and cytoplasmic compartments with high
+    average SNR ( Figure 2 B; average SNR in nuclear region: 1.4 ± 0.4; average SNR in cytoplasm: 3.6
+    ± 1.5; n = 8 FOVs from 8 mice)"
+  expected:
+  - quantity: average SNR in nuclear region
+    value: 1.4
+    tolerance: 0.4
+  - quantity: average SNR in cytoplasm
+    value: 3.6
+    tolerance: 1.5
+  criterion: Pixel SNR as defined in the Methods (Semi-automatic FOV segmentation) on raster
+    reference t-series of anesthetized mice. Nuclear and cytoplasmic regions were drawn by hand in
+    Fiji (Methods, Colocalization analysis); the drawings are needed or must be redrawn, which is
+    stated as an assumption. The "average SNR" of a region is open; readings (a) the mean of its
+    pixel SNRs, (b) the ROI SNR of the Methods over its pixels. Per FOV the mean over cells, then
+    mean and SD over FOVs. Reproduced when both means are within tolerance and the cytoplasm mean
+    exceeds the nuclear mean in every FOV.
+- id: fig2c-pixel-snr-heterogeneous
+  statement: Within the cytoplasm, pixel SNR is heterogeneous, its distribution differing from a
+    uniform distribution.
+  source: Results, SLS Samples Only the Pixels with the Most Information, paragraph 2; Figure 2C
+  quote: Within the cytoplasm, SNR values of individual pixels were variable, reflecting
+    non-homogeneous GCaMP6s staining inside cells
+  statistics:
+  - test: two-sample Kolmogorov-Smirnov, observed against uniform distribution
+    p: 3.0e-13
+    n: 164 cells from 8 mice
+  depends_on:
+  - fig2b-cytoplasm-higher-snr
+  criterion: Pixel SNR of cytoplasmic pixels pooled over the 164 cells. The uniform reference is not
+    specified; readings (a) a sample of the same size drawn uniformly between the observed minimum
+    and maximum, compared by two-sample KS (the paper's test; seed fixed, a standard choice); (b) a
+    one-sample KS test against the continuous uniform on that range; and the pooling, (c) all pixels
+    together, (d) per-cell SNR normalised to the cell's range. Reproduced when p < 0.05 under the
+    readings run.
+- id: fig2e-snr-peak
+  statement: In 94% of cells (571 of 604) the ROI SNR rises with the number of pixels added in order
+    of SNR and peaks (5.0 +/- 1.8) at 48 +/- 32 pixels, out of a box of 182 +/- 36 pixels about 11.8
+    um wide.
+  source: Results, SLS Samples Only the Pixels with the Most Information, paragraph 3; Figure 2E
+  quote: "In the majority of the cells (94%, 571 out of 604 cells from 8 mice), we observed that the
+    average SNR within a ROI was an increasing function of the number of pixels ( n ) that reached a
+    peak (average peak value: 5.0 ± 1.8, n = 571 cells from 8 mice) for n = 48 ± 32 pixels per cell
+    (average total ROI surface: 182 ± 36 pixels"
+  expected:
+  - quantity: fraction of cells with a peaked SNR curve
+    value: 94
+    tolerance: 9.4
+    unit: percent
+  - quantity: peak ROI SNR
+    value: 5.0
+    tolerance: 1.8
+  - quantity: number of pixels at the peak
+    value: 48
+    tolerance: 32
+    unit: pixels
+  - quantity: box surface
+    value: 182
+    tolerance: 36
+    unit: pixels
+  - quantity: box side
+    value: 11.8
+    tolerance: 0.7
+    unit: um
+  criterion: Per cell, pixels of the box ranked by pixel SNR, and the SNR computed for the first n
+    pixels for every n (Methods, Semi-automatic FOV segmentation). The mean of ranked pixel SNRs
+    cannot rise, so the curve is read as the ROI SNR of the Methods; its noise term is open,
+    readings (a) the SD of the pooled values below the 25th percentile of the n pixels' values, as
+    printed, (b) the SD of the values below the 25th percentile of the mean trace. A curve "peaks"
+    when its maximum lies at an n below the box size. Box centres and sizes were set by hand (Methods);
+    the SLS .xml trajectories or the GUI files are needed to recover them, else boxes of the reported
+    side are centred by hand, an assumption. Reproduced when, under one reading, all values are within
+    tolerance.
+- id: fig2-semiauto-beats-manual
+  statement: SNR-selected ROIs have a higher SNR than hand-drawn whole-cell ROIs (5.0 +/- 1.8 against
+    3.1 +/- 1.5) with fewer pixels (48 +/- 32 against 75 +/- 27).
+  source: Results, SLS Samples Only the Pixels with the Most Information, paragraph 3
+  quote: "(average SNR in semiautomatic segmentation: 5.0 ± 1.8; average SNR of manual ROIs: 3.1 ±
+    1.5; n = 571 cells from 8 mice; two-sample KS test, p = 2E-50)"
+  statistics:
+  - about: SNR, semiautomatic against manual ROIs
+    test: two-sample KS test
+    p: 2.0e-50
+    n: 571 cells from 8 mice
+  - about: pixel number, semiautomatic against manual ROIs
+    test: two-sample KS test
+    p: 2.0e-46
+    n: 571 cells from 8 mice
+  expected:
+  - quantity: SNR of manual ROIs
+    value: 3.1
+    tolerance: 1.5
+  - quantity: pixels in manual ROIs
+    value: 75
+    tolerance: 27
+    unit: pixels
+  depends_on:
+  - fig2e-snr-peak
+  criterion: Manual ROIs cover cytoplasm and nucleus, drawn in Fiji (Methods, Colocalization
+    analysis); if the drawings are not in the dataset they are redrawn by hand, an assumption. ROI
+    SNR as in fig2e-snr-peak. Reproduced when both KS tests give p < 0.05 with semiautomatic SNR
+    higher and pixel number lower, and the manual values are within tolerance.
+- id: figs2-pixel-selection-stable
+  statement: Pixel selection is stable over time; trajectories computed on quarter-length t-series
+    select as many pixels as on the whole series (6,513 +/- 1,113 against 6,547 +/- 1,190; ratio
+    1.03 +/- 0.25), 74.0% of pixels co-localize in all four quarters, and few non-colocalized pixels
+    fall in ROIs (0.21 +/- 0.08).
+  source: Results, Stability of Trajectory Computation and Precision of SLS, paragraph 1; Figure S2
+  quote: "the average number of pixels was not different when SLS trajectory was computed on the
+    long versus short t-series (6,513 ± 1,113 pixels for the 8 long t-series versus 6,547 ± 1,190
+    pixels for 32 short t-series, F-test, p = 0.23)"
+  statistics:
+  - about: pixel number, long against short t-series
+    test: F-test
+    p: 0.23
+    n: 8 long and 32 short t-series
+  - about: non-colocalized pixels inside against outside ROIs
+    test: two-sample KS test
+    p: 2.0e-4
+    n: 8 groups of 4 short t-series
+  expected:
+  - quantity: ratio of selected pixels, short over long t-series
+    value: 1.03
+    tolerance: 0.25
+  - quantity: pixels with 100% colocalization
+    value: 74.0
+    tolerance: 0.3
+    unit: percent
+  - quantity: fraction of non-colocalized pixels inside ROIs
+    value: 0.21
+    tolerance: 0.08
+  criterion: Reference raster t-series cut into four 62.5 s quarters (Figure S2) and segmented with
+    the semiautomatic method; colocalization as the Methods (Colocalization analysis) define it. The
+    absence of a difference in pixel number is judged on the paper's F-test (variance ratio, as named)
+    at 0.05; the means and the difference are reported. Reproduced when the F-test is not significant,
+    the KS test is, and the three values are within tolerance; partially reproduced when the tests
+    agree and a value is out of tolerance. The box placement is by hand (as fig2e-snr-peak).
+- id: figs2-scan-duration-stable
+  statement: Line scan duration does not differ between trajectories computed on long and short
+    t-series (0.049 +/- 0.019 s against 0.048 +/- 0.004 s).
+  source: Results, Stability of Trajectory Computation and Precision of SLS, paragraph 1
+  quote: "We found no difference in scan duration under the different conditions (average line scan
+    duration for 8 long t-series: 0.049 ± 0.019 s; average line scan duration for 32 short t-series:
+    0.048 ± 0.004 s; paired t test, p = 0.77)"
+  statistics:
+  - test: paired t test
+    p: 0.77
+    n: 8 long and 32 short t-series
+  depends_on:
+  - figs2-pixel-selection-stable
+  criterion: A claim of absence, judged on the paper's paired t test at 0.05. The pairing of 8 long
+    with 32 short series is not stated; reading, each long series paired with the mean of its four
+    quarters, the only pairing the numbers allow. Duration from the trajectory length (from the
+    genetic algorithm, Key Resources Table) at 4.4 us per pixel, or as recorded. Reproduced when the
+    test is not significant; the effect size is reported.
+- id: figs4-mirror-lag-and-position
+  statement: The lag between galvo command and feedback signals is largely independent of trajectory
+    angle (20 to 160 degrees), similar for SLS and raster scanning, and the mirror positioning error
+    of SLS against raster is below 1 um.
+  source: Results, Stability of Trajectory Computation and Precision of SLS, paragraphs 2 and 3;
+    Figure S4D and S4H
+  quote: We found that the time lag was largely independent on the trajectory angle and was similar
+    to the one observed during raster scanning ... We found this value to be <1 μm
+  criterion: Lag as the time of the peak of the command-feedback cross-correlogram, per polygon
+    trajectory, SLS and raster; positioning error as the distance at the peak of the cross-correlation
+    of SLS and raster intensity profiles across a pollen grain (Results, paragraphs 2 and 3). The
+    paper gives no test or bound for "largely independent"; readings (a) the range of lags across
+    angles within the spread of the SLS lags, (b) no significant linear trend of lag on angle at
+    0.05. Reproduced when under one reading lag is independent of angle, the SLS and raster lags are
+    within each other's spread, and the positioning error is below 1 um. Needs the galvo signals and
+    the pollen grain scans, which may not be in the dataset.
+- id: figs4jk-dwell-time-limit
+  statement: SLS signals acquired at dwell times of 3.6 to 4.4 us are highly correlated, while
+    correlation falls at 1.6 to 3.2 us, so mirror positioning becomes less accurate below 3.6 us.
+  source: Results, Stability of Trajectory Computation and Precision of SLS, paragraph 4; Figure S4J
+    and S4K
+  quote: Fluorescence signals acquired in the range 3.6 μs–4.4 μs were highly correlated, whereas
+    correlation decreased from those SLS acquired in the range 1.6 μs–3.2 μs
+  criterion: SLS on a fluorescent grid at dwell times 4.4 to 1.6 us in 0.4 us steps; Pearson
+    correlation of the signals between dwell times (Figure S4K). "Highly correlated" has no number;
+    readings (a) every pairwise r among 3.6, 4.0 and 4.4 us above every r involving a dwell of 3.2 us
+    or less with 4.4 us, (b) r with 4.4 us of at least 0.9 for 3.6 and 4.0 us and lower for each
+    shorter dwell. Reproduced under either reading.
+- id: figs5-repeated-scans-reliable
+  statement: Repeated SLS on a fluorescent grid show sharp transitions between fluorescent and dark
+    regions, so mirror movements are reliable across repetitions.
+  source: Results, Stability of Trajectory Computation and Precision of SLS, paragraph 5; Figure S5C
+  quote: We performed repetitive SLS on a grid ( Figure S5 ) and found that transitions between
+    fluorescent and non-fluorescent regions of the grid were sharp
+  statistics:
+  - about: SLS above noise, 0 against 0.77 um from the fluorescent region
+    test: paired t-test
+    p: 1.0e-7
+    n: 4 sequences of 10,000 SLS
+  - about: 0.77 against 1.54 um
+    test: paired t-test
+    p: 2.0e-8
+    n: 4 sequences of 10,000 SLS
+  - about: 1.54 against 2.31 um
+    test: paired t-test
+    p: 6.0e-9
+    n: 4 sequences of 10,000 SLS
+  - about: 2.31 against 3.08 um
+    test: paired t-test
+    p: 7.0e-12
+    n: 4 sequences of 10,000 SLS
+  - about: 3.08 against 3.85 um
+    test: paired t-test
+    p: 2.0e-8
+    n: 4 sequences of 10,000 SLS
+  criterion: Per border region (100 regions), the number of repetitions with intensity above noise as
+    a function of distance from the fluorescent region, averaged within each of the 4 sequences
+    (Figure S5C legend). The noise level is not given (the legend points to the STAR Methods, which
+    do not define it); readings (a) mean plus 3 SD of pixels in dark grid regions, (b) mean plus 2 SD.
+    Reproduced when the count falls with each 0.77 um step, each step significant by paired t at 0.05
+    across the 4 sequences. Needs the grid acquisitions.
+- id: figs6abc-rate-vs-cells-surround
+  statement: SLS duration rises linearly with the number of scanned cells, more steeply for larger
+    surrounds, the fraction of raster pixels scanned falls with cell number, and the acquisition rate
+    falls as the surround grows.
+  source: Results, Acquisition Rate versus Number of Imaged Cells in SLS, paragraph 1; Figure S6A to
+    S6C
+  quote: SLS duration was a linearly increasing function of the number of scanned cells and the slope
+    of the linear fit was higher for SLS with increasing surround
+  statistics:
+  - about: acquisition rate, surround 0 against 1
+    test: paired t-test
+    p: 0.009
+    n: 8 SLS acquisitions from 8 FOVs
+  - about: surround 0 against 2
+    test: paired t-test
+    p: 6.0e-4
+    n: 8 SLS acquisitions from 8 FOVs
+  - about: surround 0 against 3
+    test: paired t-test
+    p: 6.0e-4
+    n: 8 SLS acquisitions from 8 FOVs
+  criterion: For S6A and S6B, trajectories for subsets of 1 to 292 cells with surrounds 0 to 3, a
+    linear fit of duration on cell number per surround (slice data). Reproduced for A when every fit
+    has R2 of at least 0.9 (a standard choice, the paper gives none) and slopes increase with
+    surround; for B when the ratio falls with cell number. For S6C, acquisition rate by surround over
+    8 in vivo SLS; reproduced when surround 0 is faster than 1, 2 and 3 by paired t at 0.05. The
+    claim is reproduced when A, B and C hold, partially when some do.
+- id: figs6d-expression-level
+  statement: Low-expressing FOVs have fewer segmented cells (39 +/- 19 against 135 +/- 51) but need
+    more pixels per cell to maximise SNR (58 +/- 11 against 36 +/- 6), and their SLS acquisition
+    rate is higher.
+  source: Results, Acquisition Rate versus Number of Imaged Cells in SLS, paragraph 2; Figure S6D
+  quote: The number of segmented cells in low-expressing mice was lower than in high-expressing ones
+    (39 ± 19 cells, N = 4 experiments versus 135 ± 51 cells, N = 4 experiments; unpaired t test, p =
+    0.026) ... the number of pixels required to maximize the SNR in each cell in low-expressing cells
+    was higher than that in high-expressing animals (58 ± 11 pixels versus 36 ± 6 pixels,
+    respectively; N = 4 experiments; unpaired t test, p = 4E-4). The acquisition rate was higher for
+    low-expressing animals than in high-expressing animals
+  statistics:
+  - about: segmented cells, low against high expression
+    test: unpaired t test
+    p: 0.026
+    n: 4 and 4 experiments
+  - about: pixels per cell, low against high expression
+    test: unpaired t test
+    p: 4.0e-4
+    n: 4 and 4 experiments
+  - about: acquisition rate, low against high expression
+    test: paired t-test
+    p: 0.003
+    n: 16 SLS acquisitions from 4 FOVs each
+  expected:
+  - quantity: segmented cells, low expression
+    value: 39
+    tolerance: 19
+  - quantity: segmented cells, high expression
+    value: 135
+    tolerance: 51
+  - quantity: pixels per cell, low expression
+    value: 58
+    tolerance: 11
+  - quantity: pixels per cell, high expression
+    value: 36
+    tolerance: 6
+  depends_on:
+  - fig2e-snr-peak
+  criterion: FOVs split by mean fluorescence of the reference raster t-series, the 4 highest of 8 as
+    high (Methods, Image analysis). Reproduced when the three tests give p < 0.05 in the stated
+    direction and the four values are within tolerance; partially when the tests hold only.
+- id: fig3a-running-displacement
+  statement: Running awake mice show sudden large (3 um or more) displacements of the field of view,
+    while displacements in quiet wakefulness are small (below 3 um) and comparable to anesthesia.
+  source: Results, Motion Artifacts in SLS, paragraph 1; Figure 3A
+  quote: Sudden and large (≥3 μm) displacements of the FOV were observed upon running in awake
+    animals, whereas during quite wakefulness displacements were small (<3 μm) and comparable to those
+    observed under anesthesia
+  criterion: Raster t-series aligned offline by maximising frame-wise correlation (Results), per frame
+    X and Y displacement, 3 mice per state. Running periods are not defined and no wheel signal is
+    described; readings (a) states as labelled in the dataset, (b) frames with displacement of 3 um
+    or more taken as running. Reproduced when awake running series contain displacements of 3 um or
+    more and quiet and anesthetized series stay below 3 um. Needs raster series in all three states.
+- id: fig3b-large-artifacts-discarded
+  statement: A drop of the AR(2) fit to PC1 below a correlation of 0.3 flags large motion artifacts;
+    5 of 26 line scans in 3 awake mice and none of 22 in 3 anesthetized mice were discarded, and none
+    with a surround of 3 pixels.
+  source: Results, Motion Artifacts in SLS, paragraph 1; Figure 3B
+  quote: All SLS acquisitions with AR(2)-PC1 correlation values below 0.3 (5 out of 26 line scans in 3
+    awake mice and 0 out of 22 line scans in 3 anesthetized animals) were discarded
+  expected:
+  - quantity: discarded SLS, awake
+    value: 5
+    tolerance: 0.5
+  - quantity: discarded SLS, anesthetized
+    value: 0
+    tolerance: 0
+  - quantity: discarded SLS with surround 3, awake
+    value: 0
+    tolerance: 0
+  criterion: Per SLS, PC1 time vector of the [pixels x frames] raster by SVD (MATLAB pca), an AR(2)
+    fit, and the correlation of PC1 with its fit in a sliding window of about 10 s moved one frame at
+    a time; an artifact when it drops below 0.3 (Methods, Motion correction). Open, how the AR(2) is
+    fitted; readings (a) one fit over the whole series, one-step predictions compared in each window,
+    (b) a fit within each window. Pixel signals before neuropil subtraction. Reproduced when under one
+    reading the counts match (tolerance 10% of 5 rounds to exactly 5).
+- id: fig3de-pixel-reassignment
+  statement: Reassigning pixels by SNR in a 10 s sliding window (10 +/- 8 pixels per ROI) improves the
+    signal quality of SLS ROIs.
+  source: Results, Motion Artifacts in SLS, paragraph 2; Figure 3D and 3E
+  quote: "(average number of reassigned pixels per ROI: 10 ± 8, n = 48 line scans from 3 awake and 3
+    anesthetized mice ... We observed that reassigning a limited number of pixels based on SNR values
+    within each ROI along the SLS improved signal quality"
+  expected:
+    quantity: reassigned pixels per ROI
+    value: 10
+    tolerance: 8
+    unit: pixels
+  criterion: Reassignment as in the Methods (Motion correction, paragraph 2), after neuropil
+    subtraction; a pixel counts as reassigned when it is among the N best in any window and was not in
+    the original ROI (an open detail; reading (b) counts the mean per window). The paper shows SNR
+    gain for one ROI only; judged here per ROI with the Methods' paired test (paired t or Wilcoxon
+    signed-rank per KS normality) on signal SNR (open detail S) after against before reassignment.
+    Reproduced when the count is within tolerance and SNR is higher after, p < 0.05.
+- id: fig3f-reassignment-tracks-y
+  statement: The Y position of reassigned ROI pixels correlates with the Y motion that NoRMCorre finds
+    on the reference patch more than random pixels do, at every downsampling rate.
+  source: Results, Motion Artifacts in SLS, paragraph 3; Figure 3F right
+  quote: Correlation values between the average Y position of ROI pixels selected with pixel
+    reassignment and the Y shifts obtained by NoRMCorre on the reference patch were higher than
+    correlation values between the average Y position of randomly selected pixels
+  statistics:
+  - about: downsampling 0.5 Hz
+    test: paired t test
+    p: 2.0e-6
+    n: 13 SLS acquisitions
+  - about: downsampling 1 Hz
+    test: paired t test
+    p: 2.0e-4
+    n: 13 SLS acquisitions
+  - about: downsampling 2 Hz
+    test: paired t test
+    p: 2.0e-5
+    n: 13 SLS acquisitions
+  - about: downsampling 5 Hz
+    test: paired t test
+    p: 8.0e-9
+    n: 13 SLS acquisitions
+  depends_on:
+  - fig3de-pixel-reassignment
+  criterion: Reference patch data downsampled to 0.5, 1, 2 and 5 Hz, NoRMCorre shifts, and per
+    acquisition the Pearson correlation with the mean Y position of the reassigned ROI pixels (Figure
+    3F legend). The random control is not specified; readings (a) the same number of pixels drawn at
+    random from ROI plus surround in each window, (b) drawn at random from the whole SLS. Reproduced
+    when, under one reading, the paired t test across the 13 acquisitions gives p < 0.05 with
+    reassigned higher at all four rates; partially at one to three.
+- id: fig3f-x-not-significant
+  statement: For the X direction, reassigned ROI pixels tend to correlate more with NoRMCorre shifts
+    than random pixels, without reaching significance.
+  source: Results, Motion Artifacts in SLS, paragraph 3; Figure 3F left
+  quote: For the X direction, correlation of ROI pixels tended to be higher than those for randomly
+    selected pixels, but the effect did not reach significance
+  statistics:
+  - about: downsampling 0.5 Hz
+    test: paired t test
+    p: 0.08
+    n: 13 SLS acquisitions
+  - about: downsampling 1 Hz
+    test: paired t test
+    p: 0.18
+    n: 13 SLS acquisitions
+  - about: downsampling 2 Hz
+    test: paired t test
+    p: 0.06
+    n: 13 SLS acquisitions
+  - about: downsampling 5 Hz
+    test: paired t test
+    p: 0.32
+    n: 13 SLS acquisitions
+  depends_on:
+  - fig3f-reassignment-tracks-y
+  criterion: A claim of absence, judged on the paper's paired t test at 0.05 at each of the four
+    rates, with the random control of fig3f-reassignment-tracks-y reading (a). Reproduced when no rate
+    is significant; the mean differences are reported.
+- id: fig4cd-neuropil-pc1-correlation
+  statement: PC1 of local neuropil correlates strongly with PC1 of global neuropil for all surround
+    sizes, and PC1 of the ROIs correlates highly with global neuropil, so local and global neuropil
+    carry similar information.
+  source: Results, Neuropil Decontamination in SLS, paragraph 1; Figure 4C and 4D
+  quote: We observed a strong correlation between the two principal components ( Figures 4 B and 4C)
+    for all values of surround regions investigated ... Similarly, we observed a high correlation
+    between PC1 of the ROIs and the global neuropil
+  statistics:
+  - about: local against global PC1 correlation, surround 1 against 2 pixels
+    test: paired t test
+    p: 1.0e-11
+    n: 172 ROIs from 11 SLS
+  - about: surround 2 against 3 pixels
+    test: paired t test
+    p: 0.04
+    n: 172 ROIs from 11 SLS
+  - about: surround 3 against 4 pixels (as printed)
+    test: paired t test
+    p: 2.0e-9
+    n: 172 ROIs from 11 SLS
+  - about: ROI against global PC1 correlation, surround 0 against 1
+    test: paired t test
+    p: 0.1
+    n: 90 ROIs from 5 SLS
+  - about: surround 1 against 2
+    test: paired t test
+    p: 0.1
+    n: 90 ROIs from 5 SLS
+  - about: surround 2 against 3
+    test: paired t test
+    p: 0.96
+    n: 90 ROIs from 5 SLS
+  criterion: Pixel groups as in the Methods (Segmentation and ROIs detection; ROI within 1 pixel,
+    surround 2 to 4 pixels, background beyond 4); PC1 time vectors by SVD; per ROI the Pearson
+    correlation of its local neuropil PC1 (C) or ROI PC1 (D) with the global PC1, per surround value.
+    The legend for C prints a comparison of surround 3 against 4 although the panel spans 0 to 3, so
+    which surround values C holds is open; the readings are the four values 0 to 3 and the values
+    present in the data. "Strong" and "high" have no number; readings (a) mean r of at least 0.7, (b)
+    mean r of at least 0.5, at every surround. Reproduced when, under one reading, C and D hold at
+    every surround; the paired t tests between surrounds are reported.
+- id: fig4f-neuropil-reduces-correlation
+  statement: Each neuropil decontamination strategy (global, local and weighted PC1 subtraction)
+    reduces the pairwise correlation between SLS ROIs compared with raw signals.
+  source: Results, Neuropil Decontamination in SLS, paragraph 1; Figure 4F
+  quote: After this procedure was performed, we found that the correlation between the signals of
+    different ROIs was reduced
+  statistics:
+  - about: raw against global np subtraction
+    test: Wilcoxon rank-sum test
+    p: 0.02
+    n: 3,656 ROI pairs from 11 SLS
+  - about: raw against local np subtraction
+    test: Wilcoxon rank-sum test
+    p: 2.0e-4
+    n: 3,656 ROI pairs from 11 SLS
+  - about: raw against PC1 of the global np
+    test: Wilcoxon rank-sum test
+    p: 0.02
+    n: 3,656 ROI pairs from 11 SLS
+  criterion: The three strategies of the Methods (Motion correction and neuropil decontamination).
+    The scale of an SVD time vector is arbitrary, so what is multiplied by 0.7 is open; readings (a)
+    the rank-one reconstruction of the neuropil pixels averaged over pixels, in fluorescence units,
+    (b) the PC score (time vector times singular value) divided by the square root of the pixel
+    count. Pearson correlation of every ROI pair within each SLS, pooled. Reproduced when, under one
+    reading, each strategy lowers the correlation with Wilcoxon rank-sum p < 0.05; partially when one
+    or two do.
+- id: methods-pc1-variance
+  statement: The first principal component explains 15.5 +/- 9.2% of the variance of SLS pixel data,
+    12.4 +/- 7.7% of global neuropil pixels, 33.4 +/- 15.1% of local neuropil pixels and 55.9 +/-
+    12.1% of the ROI raster.
+  source: STAR Methods, Motion correction and neuropil decontamination
+  quote: PC1 accounted, on average across sessions, for 15.5 ± 9.2% of the variance of the data
+  expected:
+  - quantity: variance explained by PC1, all SLS pixels
+    value: 15.5
+    tolerance: 9.2
+    unit: percent
+  - quantity: variance explained by PC1, global neuropil pixels
+    value: 12.4
+    tolerance: 7.7
+    unit: percent
+  - quantity: variance explained by PC1, local neuropil pixels
+    value: 33.4
+    tolerance: 15.1
+    unit: percent
+  - quantity: variance explained by PC1, ROI raster
+    value: 55.9
+    tolerance: 12.1
+    unit: percent
+  criterion: MATLAB pca convention (mean-centred per pixel or ROI) on each SLS session; mean and SD
+    over sessions. For local neuropil the mean over ROIs within a session is taken first (open; the
+    pooled reading over all ROIs is run too). Reproduced when all four means are within tolerance.
+- id: fig5d-sls-higher-snr
+  statement: In the same 360 cells imaged by both methods during whisker stimulation, the SNR of
+    fluorescence events is higher with SLS (about 49 Hz) than with raster scanning (about 1 Hz).
+  source: Results, Population Imaging with Single AP Resolution Using SLS, paragraph 1; Figure 5D
+  quote: The SNR of fluorescence transients ( Figure 5 D) and the fraction of responsive neurons (
+    Figure 5 E) were higher for SLS than for raster scanning
+  statistics:
+  - test: paired t test
+    p: 5.0e-4
+    n: 360 cells from 4 animals
+  expected:
+  - quantity: SLS acquisition rate
+    value: 49
+    tolerance: 2
+    unit: Hz
+  - quantity: raster acquisition rate
+    value: 1.0
+    tolerance: 0.1
+    unit: Hz
+  criterion: Signal SNR as in the Methods (Calcium activity extraction), open detail S, per cell in
+    raster and SLS series of the same cells in anesthetized mice. Reproduced when, under the readings
+    of S, the paired t test gives p < 0.05 with SLS higher. Needs raster and SLS series of the same
+    cells; the archive describes one raster example.
+- id: fig5e-more-responsive-cells
+  statement: A larger fraction of cells respond to whisker stimulation with SLS than with raster
+    scanning.
+  source: Results, Population Imaging with Single AP Resolution Using SLS, paragraph 1; Figure 5E
+  quote: The SNR of fluorescence transients ( Figure 5 D) and the fraction of responsive neurons (
+    Figure 5 E) were higher for SLS than for raster scanning
+  statistics:
+  - test: paired t test
+    p: 4.0e-12
+    n: 360 cells from 4 animals
+  depends_on:
+  - fig5d-sls-higher-snr
+  criterion: A cell is responsive when at least one event is detected in the 2 s window after at
+    least one puff of a train (Methods), events as in the Methods with open detail T. A fraction
+    tested over 360 cells with a paired t test is open; readings (a) per cell, the fraction of trains
+    (or puffs) with a response, paired across methods; (b) per FOV, the fraction of responsive cells.
+    Reproduced when, under one reading, SLS is higher with p < 0.05 (paired t test).
+- id: fig5h-isolated-ap-snr
+  statement: For events from isolated APs, SNR is lower with raster at 10 Hz than at 30 Hz, similar
+    between raster and SLS at 30 Hz, and higher with SLS at 62.5 Hz than at 30 Hz.
+  source: Results, Population Imaging with Single AP Resolution Using SLS, paragraph 2; Figure 5H
+  quote: We found that the SNR of fluorescence events recorded with SLS at 30 Hz had a similar SNR of
+    fluorescence transients recorded in the raster scanning at the same acquisition frequency of 30
+    Hz ... Raster scanning at 10 Hz reduced the SNR associated with fluorescence transients compared
+    to 30 Hz. In contrast, SLS at 62.5 Hz increased the SNR of fluorescence signals compared to that
+    of events recorded at 30 Hz
+  statistics:
+  - about: raster 10 Hz against raster 30 Hz
+    test: Wilcoxon rank-sum test
+    p: 5.0e-4
+    n: 16 acquisitions from 8 FOVs in 4 animals
+  - about: raster 30 Hz against SLS 30 Hz
+    test: Wilcoxon rank-sum test
+    p: 0.12
+    n: 16 acquisitions from 8 FOVs in 4 animals
+  - about: SLS 30 Hz against SLS 62.5 Hz
+    test: Wilcoxon rank-sum test
+    p: 7.0e-3
+    n: 16 acquisitions from 8 FOVs in 4 animals
+  criterion: Isolated APs have no AP 0.4 s before and 1 s after; APs from the juxtasomal trace
+    high-passed at 100 Hz with a threshold of 2 SD of a 10 s quiet period (Methods); SNR of the
+    associated events per open detail S, averaged per acquisition. Tests as the legend names them
+    (rank-sum; Wilcoxon signed-rank shown as a variant). Reproduced when the two differences are
+    significant in the stated direction at 0.05 and raster 30 Hz against SLS 30 Hz is not (absence on
+    the paper's test); partially when two of the three hold.
+- id: fig5i-single-ap-accuracy
+  statement: Accuracy of single AP detection rises with acquisition rate in both methods, is higher
+    with SLS than raster at 30 Hz, and reaches 0.9 with SLS at 62.5 Hz.
+  source: Results, Population Imaging with Single AP Resolution Using SLS, paragraph 2; Figure 5I
+  quote: Importantly, the accuracy in detecting a single AP in SLS over a large group of cells was
+    higher than that recorded in raster scanning ( Figure 5 I), and it reached the value of 0.9 at
+    62.5 Hz
+  statistics:
+  - about: raster 10 Hz against raster 30 Hz
+    test: Wilcoxon rank-sum test
+    p: 2.0e-3
+    n: 16 acquisitions from 8 FOVs in 4 animals
+  - about: raster 30 Hz against SLS 30 Hz
+    test: Wilcoxon rank-sum test
+    p: 0.01
+    n: 16 acquisitions from 8 FOVs in 4 animals
+  - about: SLS 30 Hz against SLS 62.5 Hz
+    test: Wilcoxon rank-sum test
+    p: 2.0e-3
+    n: 16 acquisitions from 8 FOVs in 4 animals
+  expected:
+    quantity: single AP detection accuracy, SLS at 62.5 Hz
+    value: 0.9
+    tolerance: 0.09
+  depends_on:
+  - fig5h-isolated-ap-snr
+  criterion: Isolated APs as in fig5h-isolated-ap-snr; events per the Methods with open detail T. The
+    Methods define accuracy as the number of isolated APs over the number of corresponding events,
+    which can exceed 1; readings (a) the fraction of isolated APs with a detected event in a window
+    after the AP (window open; 1 s, the isolation interval, and the 2 s response window are run), (b)
+    the ratio as printed. Reproduced when, under one reading, the three comparisons are significant in
+    the stated direction (rank-sum at 0.05) and the SLS 62.5 Hz accuracy is within tolerance.
+- id: figs7-temporal-downsampling
+  statement: Temporal downsampling mildly but significantly lowers SNR and single AP accuracy; halving
+    the SLS rate lowers SNR by about 7% and accuracy by about 6%, and raster at 30 Hz downsampled to a
+    third still beats raster at 10 Hz.
+  source: Results, Population Imaging with Single AP Resolution Using SLS, paragraph 3; Figure S7C,
+    S7C1, S7D, S7D1
+  quote: In SLS, downsampling the acquisition rate to half reduced the SNR by ∼7% and the accuracy by
+    ∼6% ( Figures S7 C and S7D). In raster scanning, downsampling to one-third data from series
+    acquired at 30 Hz led to SNR and accuracy values higher than those obtained by raster scanning a
+    larger FOV containing the same cell at 10 Hz
+  statistics:
+  - about: SNR, SLS 62.5 Hz against 50% of lines
+    test: paired sample Wilcoxon signed rank test
+    p: 4.8e-4
+    n: 16 cells from 8 FOV in 4 animals
+  - about: accuracy, SLS 62.5 Hz against 50% of lines
+    test: paired sample Wilcoxon signed rank test
+    p: 4.8e-4
+    n: 16 cells from 8 FOV in 4 animals
+  - about: SNR, raster 33% of 30 Hz frames against raster 10 Hz
+    test: paired sample Wilcoxon signed rank test
+    p: 4.8e-4
+    n: 16 cells from 8 FOV in 4 animals
+  - about: accuracy, raster 33% of 30 Hz frames against raster 10 Hz
+    test: paired sample Wilcoxon signed rank test
+    p: 4.8e-4
+    n: 16 cells from 8 FOV in 4 animals
+  expected:
+  - quantity: SNR reduction, SLS at half rate
+    value: 7
+    tolerance: 0.7
+    unit: percent
+  - quantity: accuracy reduction, SLS at half rate
+    value: 6
+    tolerance: 0.6
+    unit: percent
+  depends_on:
+  - fig5i-single-ap-accuracy
+  criterion: SLS lines or raster frames removed to keep 75, 50, 33 and 25% (Figure S7A); which lines
+    are removed is open, readings (a) regular decimation, (b) random removal (seed fixed). Reduction
+    as 1 minus the ratio of means across the 16 cells (or the mean of per-cell ratios, both run).
+    Reproduced when, under one reading, the two reductions are within tolerance and the four tests
+    give p < 0.05 in the stated direction; partially when the tests hold only.
+- id: figs7-spatial-downsampling
+  statement: Halving the pixels per cell lowers SNR by about 31% and accuracy by about 33% in SLS, and
+    by about 22% and 15% in raster scanning, a stronger dependence than on acquisition rate.
+  source: Results, Population Imaging with Single AP Resolution Using SLS, paragraph 3; Figure S7G,
+    S7G1, S7H, S7H1
+  quote: In SLS, decreasing the number of pixels to half reduced the SNR by ∼31% and the accuracy by
+    ∼33% ( Figures S7 G and S7H). In raster scanning mode, decreasing the number of pixels to half
+    reduced the SNR by ∼22% and the accuracy by ∼15%
+  statistics:
+  - about: SNR, SLS all pixels at 62.5 Hz against 50%
+    test: paired sample Wilcoxon signed rank test
+    p: 4.8e-4
+    n: 16 cells from 8 FOV in 4 animals
+  - about: accuracy, SLS all pixels at 62.5 Hz against 50%
+    test: paired sample Wilcoxon signed rank test
+    p: 4.8e-4
+    n: 16 cells from 8 FOV in 4 animals
+  - about: SNR, raster all pixels at 30 Hz against 50%
+    test: paired sample Wilcoxon signed rank test
+    p: 4.8e-4
+    n: 16 cells from 8 FOV in 4 animals
+  - about: accuracy, raster all pixels at 30 Hz against 50%
+    test: paired sample Wilcoxon signed rank test
+    p: 4.8e-4
+    n: 16 cells from 8 FOV in 4 animals
+  expected:
+  - quantity: SNR reduction, SLS at half pixels
+    value: 31
+    tolerance: 3.1
+    unit: percent
+  - quantity: accuracy reduction, SLS at half pixels
+    value: 33
+    tolerance: 3.3
+    unit: percent
+  - quantity: SNR reduction, raster at half pixels
+    value: 22
+    tolerance: 2.2
+    unit: percent
+  - quantity: accuracy reduction, raster at half pixels
+    value: 15
+    tolerance: 1.5
+    unit: percent
+  depends_on:
+  - fig5i-single-ap-accuracy
+  criterion: Pixels of the cell removed at random to keep 75, 50, 33 and 25% (Figure S7E); one random
+    draw per cell with a fixed seed, and the mean over 100 draws as a variant (the number of draws is
+    not given). Reductions as in figs7-temporal-downsampling. Reproduced when the four reductions are
+    within tolerance and the four tests give p < 0.05; partially when the tests hold and the SLS
+    reductions exceed the SLS temporal ones.
+- id: photodamage-none
+  statement: Repeated SLS over 4 h causes no photodamage; firing rate (0.29 Hz) and the numbers of
+    identified and filled cells do not change between the first and fourth hour.
+  source: Results, Population Imaging with Single AP Resolution Using SLS, paragraph 4
+  quote: "We found that the firing rate of imaged cells recorded in juxtasomal configuration did not
+    change between the first and the 4th h of imaging sessions (average firing rate estimated in 120
+    s: 0.29 ± 0.13 Hz during the first hour versus 0.29 ± 0.08 Hz during the 4th h of the imaging
+    session; paired t test, p = 0.85 from 4 FOVs in 4 anesthetized animals)"
+  statistics:
+  - about: firing rate, first against fourth hour
+    test: paired t test
+    p: 0.85
+    n: 4 FOVs in 4 anesthetized animals
+  - about: total and filled cells, first against fourth hour
+    test: paired t test
+    p: 1
+    n: 4 FOVs in 4 anesthetized mice
+  expected:
+  - quantity: firing rate, first hour
+    value: 0.29
+    tolerance: 0.13
+    unit: Hz
+  - quantity: firing rate, fourth hour
+    value: 0.29
+    tolerance: 0.08
+    unit: Hz
+  criterion: A claim of absence, judged on the paper's paired t tests at 0.05. Firing rate over 120 s
+    of juxtasomal recording (spikes as in fig5h-isolated-ap-snr) in each hour; which 120 s is open,
+    readings the first and the last 120 s of the hour's recordings. Cell counts by the semiautomatic
+    segmentation, filled cells by eye. Reproduced when no test is significant and the rates are within
+    tolerance; the differences are reported.
+- id: fig6bc-ensemble-rate
+  statement: Ensemble rate is higher with SLS than with raster scanning during spontaneous and
+    air-puff evoked activity, in anesthetized mice at every SLS rate class and in awake mice.
+  source: Results, High-Accuracy Mapping of Neural Ensembles in Awake Mice, paragraph 1; Figure 6B
+    and 6C
+  quote: Indeed, ensemble rate was higher for SLS than for raster scanning during spontaneous and
+    sensory-evoked activities in both anesthetized ( Figure 6 B) and awake mice ( Figure 6 C)
+  statistics:
+  - about: anesthetized, spontaneous, raster against SLS 0 to 20 Hz
+    test: paired t test
+    p: 0.01
+    n: 6 raster and 6 SLS from 6 mice
+  - about: anesthetized, spontaneous, raster against SLS 20 to 40 Hz
+    test: paired t test
+    p: 3.0e-7
+    n: 6 raster and 6 SLS from 6 mice
+  - about: anesthetized, spontaneous, raster against SLS above 40 Hz
+    test: unpaired t test
+    p: 6.0e-8
+    n: 6 raster and 3 SLS from 6 mice
+  - about: anesthetized, air puff, raster against SLS 0 to 20 Hz
+    test: unpaired t test
+    p: 1.0e-7
+    n: 20 raster and 15 SLS from 6 mice
+  - about: anesthetized, air puff, raster against SLS 20 to 40 Hz
+    test: unpaired t test
+    p: 6.0e-8
+    n: 20 raster and 13 SLS from 6 mice
+  - about: anesthetized, air puff, raster against SLS above 40 Hz
+    test: unpaired t test
+    p: 6.0e-7
+    n: 20 raster and 7 SLS from 6 mice
+  - about: awake, spontaneous, raster against SLS 0 to 20 Hz
+    test: unpaired t test
+    p: 4.0e-9
+    n: 5 raster and 4 SLS from 2 mice
+  - about: awake, air puff, raster against SLS 0 to 20 Hz
+    test: unpaired t test
+    p: 4.0e-9
+    n: 7 raster and 8 SLS from 2 mice
+  criterion: Ensembles per open detail E, on the original acquisition rate. SLS acquisitions grouped
+    by rate into 0 to 20, 20 to 40 and above 40 Hz (Results). Each comparison with the test the
+    legend names, at 0.05. Reproduced when, under the readings of E, SLS is higher in every
+    comparison the data allow; partially when in at least half. Needs raster series of the same
+    animals; the archive describes one raster example, and comparisons without raster data are
+    reported as untestable.
+- id: fig6de-ensemble-rate-downsampled
+  statement: Ensemble rate stays higher with SLS than raster scanning after SLS is downsampled to the
+    raster acquisition rate, in anesthetized and awake mice.
+  source: Results, High-Accuracy Mapping of Neural Ensembles in Awake Mice, paragraph 1; Figure 6D
+    and 6E
+  quote: We found that the ensemble rate of spontaneous and sensory-evoked activities was still higher
+    in downsampled SLS than in raster scanning in both anesthetized ( Figure 6 D) and awake mice (
+    Figure 6 E)
+  statistics:
+  - about: anesthetized, spontaneous, raster against SLS 0 to 20 Hz
+    test: paired t test
+    p: 0.01
+  - about: anesthetized, spontaneous, raster against SLS 20 to 40 Hz
+    test: paired t test
+    p: 1.0e-4
+  - about: anesthetized, spontaneous, raster against SLS above 40 Hz
+    test: unpaired t test
+    p: 5.0e-5
+  - about: anesthetized, air puff, raster against SLS 0 to 20 Hz
+    test: unpaired t test
+    p: 2.0e-6
+  - about: anesthetized, air puff, raster against SLS 20 to 40 Hz
+    test: unpaired t test
+    p: 7.0e-7
+  - about: anesthetized, air puff, raster against SLS above 40 Hz
+    test: unpaired t test
+    p: 3.0e-5
+  - about: awake, spontaneous
+    test: unpaired t test
+    p: 2.0e-7
+  - about: awake, air puff
+    test: t test
+    p: 3.0e-7
+  depends_on:
+  - fig6bc-ensemble-rate
+  criterion: As fig6bc-ensemble-rate, after events are detected on the original traces and binned at
+    0.5 s for both raster and SLS (Methods, Ensembles detection). The Results say SLS was downsampled
+    to match the raster rate (about 1 Hz) while the Methods give 0.5 s bins for both; readings (a)
+    0.5 s bins for both, (b) SLS binned to the raster frame period of the session. Reproduced when,
+    under one reading, SLS is higher in every testable comparison at 0.05; partially in at least half.
+- id: fig7ab-event-rate
+  statement: The rate of detected calcium events is higher with SLS than raster scanning, at the
+    original rate and after downsampling, in anesthetized and awake mice, except at the original rate
+    for spontaneous activity with SLS at 0 to 20 Hz in anesthetized mice.
+  source: Results, High-Accuracy Mapping of Neural Ensembles in Awake Mice, paragraph 1; Figure 7A and
+    7B
+  quote: we observed that the rate of detected calcium events for spontaneous and sensory-evoked
+    activities was higher for SLS than for raster scanning in both anesthetized ( Figure 7 A, left)
+    and awake mice ( Figure 7 B, left). The higher calcium event rate in SLS was still observed when
+    SLS acquisitions were downsampled
+  statistics:
+  - about: anesthetized, spontaneous, original rate, raster against SLS 0 to 20 Hz
+    test: paired t test
+    p: 0.32
+  - about: anesthetized, spontaneous, original rate, raster against SLS 20 to 40 Hz
+    test: paired t test
+    p: 4.0e-3
+  - about: anesthetized, spontaneous, original rate, raster against SLS above 40 Hz
+    test: unpaired t test
+    p: 1.0e-4
+  - about: anesthetized, spontaneous, downsampled, raster against SLS 0 to 20 Hz
+    test: paired t test
+    p: 0.02
+  - about: anesthetized, spontaneous, downsampled, raster against SLS 20 to 40 Hz
+    test: paired t test
+    p: 1.0e-4
+  - about: anesthetized, spontaneous, downsampled, raster against SLS above 40 Hz
+    test: unpaired t test
+    p: 1.0e-4
+  - about: anesthetized, air puff, original rate, raster against SLS 0 to 20 Hz
+    test: unpaired t test
+    p: 0.01
+  - about: anesthetized, air puff, original rate, raster against SLS 20 to 40 Hz and above 40 Hz
+    test: unpaired t test
+    p: 1.0e-4
+  - about: anesthetized, air puff, downsampled, raster against SLS 0 to 20 Hz
+    test: unpaired t test
+    p: 1.0e-4
+  - about: anesthetized, air puff, downsampled, raster against SLS 20 to 40 Hz
+    test: unpaired t test
+    p: 3.0e-6
+  - about: anesthetized, air puff, downsampled, raster against SLS above 40 Hz
+    test: unpaired t test
+    p: 6.0e-8
+  - about: awake, spontaneous, original rate
+    test: unpaired t test
+    p: 4.0e-6
+  - about: awake, spontaneous, downsampled
+    test: unpaired t test
+    p: 9.0e-6
+  - about: awake, air puff, original rate
+    test: unpaired t test
+    p: 2.0e-8
+  - about: awake, air puff, downsampled
+    test: unpaired t test
+    p: 6.0e-8
+  criterion: Events per the Methods (open detail T) on dF/F0 of each ROI; rate as events per ROI per
+    minute, averaged over ROIs per acquisition (the paper gives no unit; events per acquisition per
+    minute is run as a variant). Downsampling as in fig6de-ensemble-rate-downsampled. Each comparison
+    with the legend's test at 0.05. Reproduced when SLS is higher in every testable comparison the
+    legend reports significant and the anesthetized spontaneous SLS 0 to 20 Hz comparison at the
+    original rate is not significant; partially when at least half hold.
+- id: figs8ab-coactivity-threshold
+  statement: The coactivity threshold for ensemble detection is lower with SLS than with raster
+    scanning, in anesthetized and awake mice, during spontaneous and evoked activity.
+  source: Results, High-Accuracy Mapping of Neural Ensembles in Awake Mice, paragraph 1; Figure S8A
+    and S8B, left panels
+  quote: The coactivity threshold (left panels in Figures S8 A and S8B) was lower
+  statistics:
+  - about: anesthetized, spontaneous, raster against SLS 0 to 20 Hz
+    test: paired t-test
+    p: 1.0e-4
+  - about: anesthetized, spontaneous, raster against SLS 20 to 40 Hz
+    test: paired t-test
+    p: 1.0e-5
+  - about: anesthetized, spontaneous, raster against SLS above 40 Hz
+    test: paired t-test
+    p: 1.0e-4
+  - about: anesthetized, air puff, raster against each SLS rate class
+    test: paired t-test
+    p: 6.0e-8
+  - about: awake, spontaneous
+    test: paired t-test
+    p: 1.0e-4
+  - about: awake, air puff
+    test: paired t-test
+    p: 4.0e-5
+  depends_on:
+  - fig6bc-ensemble-rate
+  criterion: The coactivity threshold is the surrogate-based count of open detail E, per acquisition,
+    at the original rate. Since thresholds count cells, readings (a) the count, (b) the count over
+    the number of ROIs (the paper does not say which it plots). Reproduced when, under one reading,
+    SLS is lower in every testable comparison at 0.05 by the legend's test.
+- id: figs8cd-time-to-peak
+  statement: The time to peak of isolated calcium events is shorter with SLS than with raster
+    scanning, in anesthetized and awake mice.
+  source: Results, High-Accuracy Mapping of Neural Ensembles in Awake Mice, paragraph 1; Figure S8C
+    and S8D
+  quote: the time to peak of calcium events ( Figures S8 C and S8D) was smaller in SLS than in raster
+    scanning
+  statistics:
+  - about: anesthetized, each comparison of raster against an SLS rate class, spontaneous and air puff
+    test: paired t-test
+    p: 6.0e-8
+  - about: awake, spontaneous
+    test: paired t-test
+    p: 2.0e-6
+  - about: awake, air puff
+    test: paired t-test
+    p: 8.0e-8
+  criterion: Events per the Methods with open detail T (whose bound limits time to peak, so both
+    readings are run); "isolated" events in imaging-only data are not defined, readings (a) events
+    with no other event in the preceding 0.4 s and following 1 s, as for isolated APs, (b) all
+    events. Time to peak from the last baseline sample before the event to the peak. Reproduced when,
+    under one reading, SLS is shorter in every testable comparison at 0.05. Raster frame periods near
+    1 s bound time to peak from below; this is reported.
+- id: fig7cd-small-event-amplitude
+  statement: The normalized amplitude of small calcium events is smaller with SLS than with raster
+    scanning, in anesthetized and awake mice.
+  source: Results, High-Accuracy Mapping of Neural Ensembles in Awake Mice, paragraph 1; Figure 7C and
+    7D; Figure S9B
+  quote: The amplitude of these small events was smaller in SLS than in raster scanning
+  statistics:
+  - about: anesthetized, each comparison of raster against an SLS rate class, spontaneous and air puff
+    test: paired or unpaired t test, as in the legend
+    p: 6.0e-8
+  - about: awake, spontaneous
+    test: unpaired t test
+    p: 2.0e-6
+  - about: awake, air puff
+    test: unpaired t test
+    p: 1.0e-7
+  depends_on:
+  - fig7ab-event-rate
+  criterion: Small events are those below the 50th percentile of the event amplitude distribution
+    (Methods); whether that distribution is per ROI, per acquisition or pooled is open, and all three
+    are run. The normalization of amplitude is not given; readings (a) amplitude over the ROI's
+    maximum dF/F0, (b) amplitude over the median event amplitude of the ROI. Reproduced when, under
+    one reading, SLS is lower in every testable comparison at 0.05 by the legend's test.
+- id: figs9de-nmf-modules
+  statement: More NMF modules, relative to the number of ROIs, are needed to reach a given VAF with SLS
+    than with raster scanning, and the difference disappears when SLS is downsampled to the raster
+    rate.
+  source: Results, High-Accuracy Mapping of Neural Ensembles in Awake Mice, paragraph 2; Figure S9D
+    and S9E
+  quote: We found that higher numbers of modules were needed to reach a given VAF level for SLS than
+    for raster scanning ( Figures S9 D and S9E) ... Upon downsampling of SLS (SLS binned in Figures S9
+    D and S9E), this difference in VAF was no longer observed
+  statistics:
+  - about: anesthetized, VAF 10%
+    test: paired t-test
+    p: 3.0e-12
+  - about: anesthetized, VAF 20%
+    test: paired t-test
+    p: 1.0e-12
+  - about: anesthetized, VAF 30%
+    test: paired t-test
+    p: 1.0e-12
+  - about: anesthetized, VAF 40%
+    test: paired t-test
+    p: 2.0e-12
+  - about: anesthetized, VAF 50%
+    test: paired t-test
+    p: 2.0e-11
+  - about: anesthetized, VAF 60%
+    test: paired t-test
+    p: 4.0e-8
+  - about: anesthetized, VAF 70%
+    test: paired t-test
+    p: 0.025
+  - about: anesthetized, VAF 80%
+    test: paired t-test
+    p: 0.072
+  - about: anesthetized, VAF 90%
+    test: paired t-test
+    p: 0.003
+  - about: awake, VAF 10%
+    test: paired t-test
+    p: 7.0e-5
+  - about: awake, VAF 20%
+    test: paired t-test
+    p: 1.0e-4
+  - about: awake, VAF 30%
+    test: paired t-test
+    p: 2.0e-4
+  - about: awake, VAF 40%
+    test: paired t-test
+    p: 0.001
+  - about: awake, VAF 50%
+    test: paired t-test
+    p: 0.078
+  - about: awake, VAF 60%
+    test: paired t-test
+    p: 0.88
+  - about: awake, VAF 70%
+    test: paired t-test
+    p: 0.12
+  - about: awake, VAF 80%
+    test: paired t-test
+    p: 0.008
+  - about: awake, VAF 90%
+    test: paired t-test
+    p: 0.01
+  depends_on:
+  - fig6bc-ensemble-rate
+  criterion: Spatial NMF of the normalized activity at ensemble frames (Figure S9D legend, "from
+    ensemble activity"), modules from 1 to the number of ROIs, VAF as in the Methods; the normalized
+    number of modules to reach each VAF level, 10 to 100%. Open, the normalization of activity
+    (readings, each ROI divided by its maximum, or z-scored then shifted to be non-negative) and the
+    NMF initialisation (a standard choice, multiplicative updates with a fixed seed). Reproduced when
+    SLS needs more modules at 10 to 40% VAF in both states at 0.05 by paired t, and SLS binned does
+    not differ from raster at any level; partially when only the first part holds.
+- id: figs9f-module-sparseness
+  statement: Functional modules from ensemble activity are spatially sparser with SLS than with raster
+    scanning, in anesthetized and awake mice.
+  source: Results, High-Accuracy Mapping of Neural Ensembles in Awake Mice, paragraph 2; Figure S9F
+  quote: the spatial sparseness of functional modules (computed in each FOV using the number of modules
+    giving 50% of VAF) was higher in SLS than in raster scanning
+  statistics:
+  - about: anesthetized raster against anesthetized SLS
+    test: two sample KS test
+    p: 6.0e-14
+    n: 38 raster and 31 SLS modules or acquisitions in total
+  - about: awake raster against awake SLS
+    test: two sample KS test
+    p: 2.0e-7
+    n: 38 raster and 31 SLS modules or acquisitions in total
+  depends_on:
+  - figs9de-nmf-modules
+  criterion: Modules at the number giving 50% VAF per FOV. The sparseness formula as extracted reads
+    sum of squared weights over sum of weights, while the text says it is 1 when one ROI takes part;
+    readings (a) sum of w squared over the square of the sum of w, (b) the printed form with weights
+    scaled to a maximum of 1. Reproduced when, under one reading, both KS tests give p < 0.05 with SLS
+    higher.
+- id: svm-decoding
+  statement: A support vector machine decodes the presence of the whisker stimulus above chance more
+    accurately from SLS than from raster data (0.09 +/- 0.02 against 0.01 +/- 0.03 above chance).
+  source: Results, High-Accuracy Mapping of Neural Ensembles in Awake Mice, paragraph 3
+  quote: "We found that SVM decoded the presence/absence of the sensory stimulus with higher accuracy
+    in SLS acquisitions than raster scanning (see STAR Methods ; accuracy above chance level for SLS:
+    0.09 ± 0.02, n = 30; accuracy above chance level for raster scan: 0.01 ± 0.03, n = 20; Wilcoxon
+    rank-sum test, p = 3E-8)"
+  statistics:
+  - test: Wilcoxon rank-sum test
+    p: 3.0e-8
+    n: 30 SLS and 20 raster acquisitions
+  expected:
+  - quantity: accuracy above chance, SLS
+    value: 0.09
+    tolerance: 0.02
+  - quantity: accuracy above chance, raster
+    value: 0.01
+    tolerance: 0.03
+  criterion: Methods, Support vector machine. Per series, frames labelled stimulus or baseline, chance
+    the fraction of baseline frames, 50% train and 50% test, 10-fold cross-validation on the training
+    half to choose parameters, series kept when at least half of ROIs show events in at least half of
+    the stimuli. Open; which frames are "stimulus" (readings, the puff train frames, or the 2 s
+    response windows), the input trace (dF/F0, or NMF-denoised traces), the split (random frames, or
+    first and second half), and the kernel and grid (readings, linear with C over 10^-3 to 10^3, and
+    RBF over the same C and gamma). Reproduced when, under one reading, both values are within
+    tolerance and the rank-sum test gives p < 0.05 with SLS higher; partially when only the test holds.
+- id: figs1-layer4-expression
+  statement: GCaMP6s expression in Scnn1a-cre mice is dense, deep and confined to layer IV principal
+    neurons of the barrel cortex.
+  source: Results, SLS Samples Only the Pixels with the Most Information, paragraph 2; Figure S1
+  quote: To test SLS, we used a dense and deep GCaMP6s staining in the mouse cortical layer IV
+  criterion: Histology (coronal sections, Figure S1A to S1H) is needed; the claim is judged by the
+    fluorescence profile over depth peaking within layer IV (Figure S1B, 4 FOVs) and, when the
+    tdTomato sections are present, most GCaMP6s cells also tdTomato-positive (the paper gives no
+    number; at least 80%, a standard choice). Not testable from in vivo functional data alone.
