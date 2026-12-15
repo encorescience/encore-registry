@@ -104,9 +104,15 @@ outcomes:
     PSTA) labels exactly c7, c12, c16, c18 and c22 as interneurons; the labels agree with the table's
     Cell Type in all 21 cells. On the full recordings the code's extracellular_spike_features_adaptive
     runs as written on all 21 PSTAs. Half-widths of the five are 0.100 to 0.200 ms and trough-to-peak
-    0.200 to 0.333 ms; the closest pyramidal cells are c14, c15, c24, c27 and c42 (half-width 0.300
-    ms) and c44 (trough-to-peak 0.500 ms). The same five are labelled with the threshold at the
+    0.200 to 0.333 ms. The pyramidal cells closest to the half-width bound from above are c14, c15,
+    c24, c27 and c42 (0.300 ms); c28 and c46 (0.200 ms), c37 (0.233 ms) and c26, c44 and c45 (0.267
+    ms) have shorter half-widths and are separated by trough-to-peak alone (0.500 ms in c44, 0.567 ms
+    or more in the others). The same five are labelled with the threshold at the
     code's starting step and with the Methods' half-width (duration at half the negative peak).
+  deviations:
+  - The patch spikes are those of cXX_wc_spike_samples.npy, which the code's filter (167 Hz at the
+    patch rate, file 1) reproduces, not the Methods' 100 Hz high-pass, which finds up to 13% more
+    (c24 2,690 against 2,378); the PSTAs and spike features were not recomputed with the 100 Hz spikes.
 - claim: interneurons-lower-amplitude
   outcome: reproduced
   notebook: reproduce_marques_smith_2018.ipynb
@@ -121,6 +127,10 @@ outcomes:
     9.7), with numpy's linear quantiles 132.2 and 5.3 uV. With the table's amplitudes the medians are
     66.7 and 14.1 uV (the interneuron median outside tolerance) and the (n+1) IQRs 185.8 and 10.7 uV.
     Rests on the cell types of interneurons-5-of-21.
+  deviations:
+  - The patch spikes are those of cXX_wc_spike_samples.npy, which the code's filter (167 Hz at the
+    patch rate, file 1) reproduces, not the Methods' 100 Hz high-pass, which finds up to 13% more
+    (c24 2,690 against 2,378); the PSTAs and spike features were not recomputed with the 100 Hz spikes.
 - claim: distance-not-different-pc-in
   outcome: reproduced
   notebook: reproduce_marques_smith_2018.ipynb
@@ -193,7 +203,9 @@ outcomes:
     (the first with the 137 um between the tip and the deepest channel taken off the insertion
     length); the closest of them matches the table's chan_predicted within one channel in 17 of 43
     cells (median difference 4.0), so the depth the authors used is not any of these. The question is
-    recorded for the authors (findings).
+    recorded for the authors (findings). The criterion says the targeted depth is in
+    Data_Summary.xlsx, which it is not; a question to a reader asks how the criterion should then be
+    read (questions/marques-smith-2018.yaml).
   deviations:
   - 'Assumption: the targeted channel depth that the formula needs is not in the table, which gives
     the formula''s result (chan_predicted). The table''s chan_predicted is taken as the predicted
@@ -225,11 +237,16 @@ outcomes:
     1.090, 1.048 in reading b; 1.033, 1.002, 1.048 in reading a), but c37 has 0.952 (0.960), not 1 or
     more, so only the count matches. Thresholds are 7 MAD of the preprocessed trace, -32.8 to -114.8
     uV. On the data truncated as the code's int16 data were (variant), the counts are the same, 10
-    and 9, and c37 has 0.970 (a) and 0.947 (b). All 21 cells are read in full.
+    and 9, and c37 has 0.970 (a) and 0.947 (b). All 21 cells are read in full. With the patch spikes
+    of the Methods' 100 Hz high-pass (variant), the counts are 10 and 9 with the same cells, and c37
+    has 0.957 (a) and 0.952 (b).
   deviations:
   - The trace is rounded to whole bits before the threshold and detection, as the code's int16 data
     were; the MAD is then a whole number of bits. The code truncates (filtfilt output written into
     int16, the median truncated); that variant is shown and gives the same outcome.
+  - The patch spikes are those of cXX_wc_spike_samples.npy, which the code's filter (167 Hz at the
+    patch rate, file 1) reproduces, not the Methods' 100 Hz high-pass. The ratios with the 100 Hz
+    spikes are shown as a variant and give the same outcome.
 - claim: fig5-below-threshold-undetected
   outcome: not_reproduced
   notebook: reproduce_marques_smith_2018.ipynb
@@ -241,7 +258,13 @@ outcomes:
     units (variant), 10 cells are below 0 and none of them reaches 0.5, so only the c22 bound would
     fail. On the truncated data the same holds (14 below 0 in microvolts with the same three
     exceptions, 9 in mixed units with none, c22 0.117). The 30-channel block is centred on the table's
-    chan_highest, which equals the computed highest channel in all 21 cells.
+    chan_highest, which equals the computed highest channel in all 21 cells. With the Methods' 100 Hz
+    patch spikes (variant) the same three exceptions remain (c19 0.587, c21 0.722, c27 0.571), none of
+    the 10 cells in mixed units reaches 0.5, and c22 has 0.123.
+  deviations:
+  - The patch spikes are those of cXX_wc_spike_samples.npy, which the code's filter (167 Hz at the
+    patch rate, file 1) reproduces, not the Methods' 100 Hz high-pass. The ratios with the 100 Hz
+    spikes are shown as a variant and give the same outcome; the PSTAs were not recomputed with them.
 - claim: fig6-spikes-retained
   outcome: not_reproduced
   notebook: reproduce_marques_smith_2018.ipynb
@@ -255,6 +278,10 @@ outcomes:
     answered that the claim stands, since the Results name the PSTA, the average waveform, as the
     reference; the answer changed nothing, the claims file is unchanged and the outcome stays not
     reproduced, with the code's reference reported as a variant.
+  deviations:
+  - The patch spikes are those of cXX_wc_spike_samples.npy, which the code's filter (167 Hz at the
+    patch rate, file 1) reproduces, not the Methods' 100 Hz high-pass, which finds up to 13% more
+    (c24 2,690 against 2,378); the PSTAs and spike features were not recomputed with the 100 Hz spikes.
 - claim: fig6b-feature-cv
   outcome: reproduced
   notebook: reproduce_marques_smith_2018.ipynb
@@ -273,6 +300,10 @@ outcomes:
     6.7, 14.3). The code's variant (mixed units, mean reference) puts all seven within 10% (12.3,
     14.1, 17.6, 18.7, 21.7, 24.2, 61.5%). The reader's answer on fig6-spikes-retained kept the PSTA
     reference as the main reading, so this outcome is unchanged.
+  deviations:
+  - The patch spikes are those of cXX_wc_spike_samples.npy, which the code's filter (167 Hz at the
+    patch rate, file 1) reproduces, not the Methods' 100 Hz high-pass, which finds up to 13% more
+    (c24 2,690 against 2,378); the PSTAs and spike features were not recomputed with the 100 Hz spikes.
 - claim: fig6b-sd-under-20-and-30-percent
   outcome: reproduced
   notebook: reproduce_marques_smith_2018.ipynb
@@ -282,15 +313,25 @@ outcomes:
     and reference; with microvolts and the mean reference the positive peak is 20.4%. The reader's
     answer on fig6-spikes-retained kept the PSTA reference as the main reading, so this outcome is
     unchanged.
+  deviations:
+  - The patch spikes are those of cXX_wc_spike_samples.npy, which the code's filter (167 Hz at the
+    patch rate, file 1) reproduces, not the Methods' 100 Hz high-pass, which finds up to 13% more
+    (c24 2,690 against 2,378); the PSTAs and spike features were not recomputed with the 100 Hz spikes.
 - claim: fig6c-amplitude-decline
   outcome: reproduced
   notebook: reproduce_marques_smith_2018.ipynb
   output: claim:fig6c-amplitude-decline
   notes: Negative slopes in 7 (peak-peak), 7 (negative peak) and 6 (positive peak) of 9 cells; for
     duration, half-width, symmetry and ratio 3, 3, 4 and 5 negative, sign tests p >= 0.508. The same
-    holds in the three variants (amplitude features 6 to 7 cells, others at most 6 of one sign). The
+    holds in the three variants; the amplitude features decline in 6 or 7 cells, and the other four
+    reach at most 7 of one sign (symmetry with 2 negative slopes under the code's units and reference,
+    p = 0.180), below the 8 the criterion needs. The
     reader's answer on fig6-spikes-retained kept the PSTA reference as the main reading, so this
     outcome is unchanged.
+  deviations:
+  - The patch spikes are those of cXX_wc_spike_samples.npy, which the code's filter (167 Hz at the
+    patch rate, file 1) reproduces, not the Methods' 100 Hz high-pass, which finds up to 13% more
+    (c24 2,690 against 2,378); the PSTAs and spike features were not recomputed with the 100 Hz spikes.
 - claim: fig6-c14-amplitude-drift
   outcome: partially_reproduced
   notebook: reproduce_marques_smith_2018.ipynb
@@ -303,6 +344,10 @@ outcomes:
     120 +- 12. On the 4,628 spikes the code's reference retains, 118.8 to 94.0 uV, both within
     tolerance. The reader's answer on fig6-spikes-retained kept the PSTA reference as the main
     reading, so this outcome stays partially reproduced, with the code's reference a variant.
+  deviations:
+  - The patch spikes are those of cXX_wc_spike_samples.npy, which the code's filter (167 Hz at the
+    patch rate, file 1) reproduces, not the Methods' 100 Hz high-pass, which finds up to 13% more
+    (c24 2,690 against 2,378); the PSTAs and spike features were not recomputed with the 100 Hz spikes.
 - claim: fig7-waveform-classes
   outcome: reproduced
   notebook: reproduce_marques_smith_2018.ipynb
@@ -317,6 +362,10 @@ outcomes:
     with no spike, 707 in the three classes, 99 with other strings. Shares per cell 45.5, 47.6 and
     7.0% with SDs 11.8, 10.3 and 6.6 (paper 11.9, 10.0, 6.4). All 10 cells were read in full and their
     PSTAs centred on the patch spikes.
+  deviations:
+  - The patch spikes are those of cXX_wc_spike_samples.npy, which the code's filter (167 Hz at the
+    patch rate, file 1) reproduces, not the Methods' 100 Hz high-pass, which finds up to 13% more
+    (c24 2,690 against 2,378); the PSTAs and spike features were not recomputed with the 100 Hz spikes.
 - claim: fig7-waveform-locations
   outcome: partially_reproduced
   notebook: reproduce_marques_smith_2018.ipynb
@@ -326,6 +375,10 @@ outcomes:
     lie above the soma (holds) but 14 lie on the window's top row, 25 rows (500 um) above, against the
     criterion's 24-row bound. The window (code file 7) ends at 25 rows, so that bound tests only the
     top row.
+  deviations:
+  - The patch spikes are those of cXX_wc_spike_samples.npy, which the code's filter (167 Hz at the
+    patch rate, file 1) reproduces, not the Methods' 100 Hz high-pass, which finds up to 13% more
+    (c24 2,690 against 2,378); the PSTAs and spike features were not recomputed with the 100 Hz spikes.
 - claim: fig7ab-c21-early-negative-below-soma
   outcome: reproduced
   notebook: reproduce_marques_smith_2018.ipynb
@@ -334,6 +387,10 @@ outcomes:
     PSTA minimum is on channel 181, 4 rows below the highest channel 189, at -0.433 ms (189 at -0.267
     ms; channels 169 to 177, 6 to 10 rows below, at -0.400 ms). On rows more than 480 um above, the
     largest value before the patch spike is 1.8 uV, reported, not judged.
+  deviations:
+  - The patch spikes are those of cXX_wc_spike_samples.npy, which the code's filter (167 Hz at the
+    patch rate, file 1) reproduces, not the Methods' 100 Hz high-pass, which finds up to 13% more
+    (c24 2,690 against 2,378); the PSTAs and spike features were not recomputed with the 100 Hz spikes.
 - claim: fig7a-c24-waveform-progression
   outcome: reproduced
   notebook: reproduce_marques_smith_2018.ipynb
@@ -342,6 +399,10 @@ outcomes:
   notes: Highest channel 218 (101.9 uV), class biphasic negative; above it in the column the triphasic
     waveforms have median offset 5 rows and the biphasic positive ones 19 rows. The PSTA minimum moves
     from -0.400 ms at 218 to +0.467 ms 24 rows above.
+  deviations:
+  - The patch spikes are those of cXX_wc_spike_samples.npy, which the code's filter (167 Hz at the
+    patch rate, file 1) reproduces, not the Methods' 100 Hz high-pass, which finds up to 13% more
+    (c24 2,690 against 2,378); the PSTAs and spike features were not recomputed with the 100 Hz spikes.
 - claim: rig-alignment-in-air
   outcome: blocked
   blocked_by: data_missing
@@ -352,11 +413,14 @@ findings:
 - kind: metadata_insufficient
   about: data
   severity: minor
-  statement: The data descriptor says cXX_extracellular_spikes.npy holds the probe samples
-    "corresponding to the peaks of spikes detected in the patch-clamp recording". In each of the 21
-    cells that have the file, it equals int(patch sample / m), the paper's conversion, minus a constant
-    that differs between cells, from -14 samples (c2) to 15 (c27, c42); it is 0 only in c12. Used as patch spike times, it shifts the
-    spike-triggered average by up to 0.5 ms either way; the shift is not documented.
+  statement: The data descriptor describes cXX_extracellular_spikes.npy in two ways that differ. Its
+    file listing says the file holds the probe samples "corresponding to the peak of extracellular
+    spikes in the channel closest to patched cell's soma"; its file details say the samples
+    "corresponding to the peaks of spikes detected in the patch-clamp recording". The files hold the
+    first. In all 21 cells that have the file, it equals int(patch sample / m), the paper's
+    conversion, plus the lag of the PSTA's negative peak on the highest channel, from -15 samples
+    (c27, c42) to 14 (c2); the notebook prints int(patch sample / m) minus the file, -14 to 15. Read under the second description, as patch spike times, it shifts the
+    spike-triggered average by up to 0.5 ms.
   notebook: reproduce_marques_smith_2018.ipynb
   output: sanity
 - kind: metadata_insufficient
@@ -378,10 +442,9 @@ findings:
 - kind: methods_unavailable
   statement: The code's extracellular_spike_features_adaptive (file 3) raises its threshold until the
     five samples after the crossing are all below it, and raises an error when no threshold does, as
-    on a trough narrower than five samples. On the full-recording PSTAs of the 21 included cells it
-    runs, but on PSTAs of c16, c18 and c22 averaged over the first 270 s (an earlier run of this
-    attempt) it failed, so the cell-type rule depends on PSTAs averaged over many spikes; the paper
-    does not say how such failures would be handled.
+    on a trough narrower than five samples (the notebook shows it on a synthetic trough three samples
+    wide, while one eight samples wide runs). On the full-recording PSTAs of the 21 included cells it
+    runs; the paper does not say how a failure would be handled.
 - kind: methods_unavailable
   statement: Question for the authors. The predicted-channel formula of the Methods needs the targeted
     channel depth, which the table does not give. Taken as the distance from the probe insertion
@@ -629,3 +692,198 @@ verifications:
       descriptor, the checksums and the file list. No calibration measurements are there, and no part
       of this claim can be tested.
     response: No change.
+- date: '2026-12-15'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 2. The full executed notebooks reproduce_marques_smith_2018.ipynb and
+    reproduce_marques_smith_2018_inclusion.ipynb with their conclusions and summaries, the helper
+    module spe1.py, the claims file, the README and this record after round 1, with the paper's full
+    text. Its report is transcripts/marques-smith-2018/verifier-2-report.md. In reply, the README run
+    times and sync residuals were corrected, finding 1 was recast and finding 5 shown on a synthetic
+    trough, and the entry was run again; every outcome is as in round 2.
+  results:
+  - claim: dataset-43-cells-patch-modes
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with the stated outcome; the conclusions match the printed numbers.
+    response: No change.
+  - claim: distance-range
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with the stated outcome; the conclusions match the printed numbers.
+    response: No change.
+  - claim: depth-mostly-layer-5
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with the stated outcome; the conclusions match the printed numbers.
+    response: No change.
+  - claim: inclusion-21-of-43
+    agrees: true
+    outcome: reproduced
+    reason: Now agrees; in round 1 it rated the claim partially reproduced. The criterion accepts any
+      reading under which all four counts fall within tolerance. The counts of 16 and 2 are now
+      computed from the data (I-9, the computed set equals the table's 16, c8 at 9.8 uV, c32 at 7.0
+      uV). Under reading (b) the count of 4 is taken from the figure, so it is still not tested; the
+      notes and the conclusion say so.
+    response: No change.
+  - claim: clear-eap-vs-undetected-depth
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with the stated outcome; the conclusions match the printed numbers.
+    response: No change.
+  - claim: firing-rate-not-correlated-with-amplitude
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agrees with the stated outcome; the conclusions match the printed numbers.
+    response: No change.
+  - claim: interneurons-5-of-21
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with the outcome. The sentence "the closest pyramidal cells are c14, c15, c24, c27
+      and c42 (half-width 0.300 ms)" is not supported by M-31, where c28 and c46 (0.200), c37 (0.233)
+      and c26, c44 and c45 (0.267) have shorter half-widths and are separated from the interneurons
+      only by trough-to-peak; it holds only as "closest from above on half-width". Separately, the
+      header makes the Methods' 100 Hz patch spikes the main reading, but all PSTAs, detection ratios
+      and spike features use cXX_wc_spike_samples.npy, the code's 167 Hz filter, a deviation the
+      record does not state.
+    response: The conclusion and the notes now name c14, c15, c24, c27 and c42 as closest from above on
+      half-width and list the six pyramidal cells with shorter half-widths, separated by trough-to-peak
+      (0.500 ms or more). The use of cXX_wc_spike_samples.npy in place of the Methods' 100 Hz spikes is
+      now a deviation on this and every outcome that rests on the PSTAs or the per-spike features.
+  - claim: interneurons-lower-amplitude
+    agrees: true
+    outcome: reproduced
+    reason: Agrees. The criterion takes amplitudes "as in the header", meaning the computed PSTA, which
+      gives an interneuron median of 13.0 uV, within 12.7 +- 1.27 (M-34).
+    response: Added the deviation on the patch spikes (cXX_wc_spike_samples.npy, not the Methods' 100
+      Hz). Outcome unchanged.
+  - claim: distance-not-different-pc-in
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with the stated outcome; the conclusions match the printed numbers.
+    response: No change.
+  - claim: distance-major-factor
+    agrees: true
+    outcome: not_reproduced
+    reason: The assumption is stated, and it is the claims file's own, which fixes the Spearman test and
+      marks it as an assumption; it is reasonable to leave this to the reader's question. Round-1 point
+      12 remains and depends on the reader's answer to the open question.
+    response: No change; the question to a reader stays open.
+  - claim: sessions-classified
+    agrees: true
+    outcome: not_reproduced
+    reason: Agrees with the stated outcome. Round-1 point 3 is now flagged, with a question to the
+      reader, and depends on the reader's answer.
+    response: No change; the question to a reader stays open.
+  - claim: predicted-channel-accuracy
+    agrees: true
+    outcome: reproduced
+    reason: Accepts the stated assumption with a caveat. The criterion makes the formula the main reading
+      and the table's chan_predicted a variant; the attempt reverses that. The reversal is justified, as
+      the targeted depth is not in the table and no reconstruction reproduces chan_predicted (M-46,
+      within one channel in 17 of 43 cells at best). The reconstructed readings give 11, 8 and 3 of 21,
+      so the outcome rests entirely on the authors' own values. The criterion's statement that the
+      targeted depth is "in Data_Summary.xlsx" is a misreading in the claims file; it is not there (the
+      column list in M-1).
+    response: Added a question to questions/marques-smith-2018.yaml for a reader on the misreading; the
+      claim is not changed. The notes already say that the outcome rests on chan_predicted and give the
+      three reconstructions (11, 8 and 3 of 21); they now also point to the question. Outcome unchanged.
+  - claim: fig3-c46-example
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with the stated outcome; the conclusions match the printed numbers.
+    response: No change.
+  - claim: fig5-detection-nine-cells
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agrees with the stated outcome. The unstated deviation (PSTAs, detection ratios and spike
+      features from cXX_wc_spike_samples.npy, the code's 167 Hz filter, not the Methods' 100 Hz)
+      applies; rescaling by the printed counts in M-8 (c24 2,690 against 2,378 spikes gives about 0.73,
+      still above 0.5; c37 about 0.94) changes no fig5 outcome.
+    response: Stated the deviation and added a cell that computes the detection ratios with the Methods'
+      100 Hz patch spikes (the helper now keeps the detected probe spikes and the 100 Hz spike times).
+      The counts stay 10 (reading a) and 9 (reading b) with the same cells; c24 is 0.822 (a) and 0.258
+      (b), c37 0.957 and 0.952. Outcome unchanged.
+  - claim: fig5-below-threshold-undetected
+    agrees: true
+    outcome: not_reproduced
+    reason: Agrees with the stated outcome. The unstated deviation on the patch spikes (the code's 167
+      Hz filter, not the Methods' 100 Hz) applies; rescaling by the printed counts changes no fig5
+      outcome.
+    response: Stated the deviation; with the 100 Hz patch spikes the same three exceptions remain (c19
+      0.587, c21 0.722, c27 0.571), none of the 10 cells in mixed units reaches 0.5, and c22 has 0.123.
+      Outcome unchanged.
+  - claim: fig6-spikes-retained
+    agrees: true
+    outcome: not_reproduced
+    reason: Now agrees; in round 1 it rated the claim partially reproduced. The criterion's main
+      reading gives 53.6% (M-58), the criterion defines no partial outcome, and the reader has kept
+      that main reading.
+    response: Added the deviation on the patch spikes. Outcome unchanged.
+  - claim: fig6b-feature-cv
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with the stated outcome; the conclusions match the printed numbers.
+    response: Added the deviation on the patch spikes. Outcome unchanged.
+  - claim: fig6b-sd-under-20-and-30-percent
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with the stated outcome; the conclusions match the printed numbers.
+    response: Added the deviation on the patch spikes. Outcome unchanged.
+  - claim: fig6c-amplitude-decline
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with the outcome. The notes' "The same holds in the three variants (... others at
+      most 6 of one sign)" is not supported, as in M-67 under code/mean symmetry has 2 negative slopes,
+      so 7 of 9 share one sign (p = 0.180). The outcome is unchanged, because the bound is 8.
+    response: The notes and the conclusion now say that in the variants the other four features reach
+      at most 7 of one sign (symmetry under the code's units and reference, p = 0.180), below the 8 the
+      criterion needs. Added the deviation on the patch spikes. Outcome unchanged.
+  - claim: fig6-c14-amplitude-drift
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agrees with the stated outcome; the conclusions match the printed numbers.
+    response: Added the deviation on the patch spikes. Outcome unchanged.
+  - claim: fig7-waveform-classes
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with the stated outcome; the conclusions match the printed numbers.
+    response: Added the deviation on the patch spikes. Outcome unchanged.
+  - claim: fig7-waveform-locations
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agrees with the stated outcome; the conclusions match the printed numbers.
+    response: Added the deviation on the patch spikes. Outcome unchanged.
+  - claim: fig7ab-c21-early-negative-below-soma
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with the stated outcome. Round-1 point 10 remains, not bearing on a conclusion; c21's
+      margin is still one sample.
+    response: No change; the notes give the margin (channel 181 at -0.433 ms against -0.400 ms on rows
+      6 to 10 below). Added the deviation on the patch spikes.
+  - claim: fig7a-c24-waveform-progression
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with the stated outcome; the conclusions match the printed numbers.
+    response: Added the deviation on the patch spikes. Outcome unchanged.
+  - claim: rig-alignment-in-air
+    agrees: true
+    outcome: blocked
+    reason: Agrees with the stated outcome.
+    response: No change.
+  findings:
+  - finding: 1
+    agrees: false
+    reason: No finding is rated critical. Finding 1 is rated minor, but the outputs explain it. For every
+      one of the 21 cells, code_minus_ex in M-8 equals minus the PSTA trough time on the highest channel
+      in M-22, in samples, so the file holds the times of the extracellular negative peaks, as the data
+      description's first file listing says ("corresponding to the peak of extracellular spikes in the
+      channel closest to patched cell's soma"). The offset is documented and is not a data defect; only
+      the second, looser description is ambiguous. It would withdraw the finding, or recast it as a note
+      that the descriptor's two descriptions of the file differ.
+    response: Recast as the verifier proposed, kept as metadata_insufficient and minor, as the two
+      descriptions in the descriptor differ and the second would mislead a user. A new sanity cell after
+      the clock check prints, for each cell, the file's shift from the patch spikes and the PSTA's trough
+      lag (equal in 21 of 21 cells). The README and the Summary no longer call the offset undocumented.
+      Finding 5 no longer cites an earlier run with no output; a cell now shows the code's function
+      failing on a synthetic trough three samples wide.

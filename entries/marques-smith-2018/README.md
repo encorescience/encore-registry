@@ -40,22 +40,26 @@ The whole data set cannot be streamed within one notebook's time limit, so the e
 notebooks. The main one reads the 21 included cells in full and tests every claim but one; the
 second reads the 16 cells below 10 uV in full and the 6 excluded cells at 10 uV or more for the first
 270 s of probe data, and tests the inclusion counts. Claims over all 43 cells that need no PSTA use
-the table, as the paper's code does. The attempt record, with the reasons and the differences from the
+the table, as the paper's code does. The patch spikes are those of
+`cXX_wc_spike_samples.npy`, which the code's 167 Hz high-pass reproduces, not the Methods' 100 Hz; the
+detection ratios with the 100 Hz spikes are shown as a variant and give the same outcomes. The attempt record, with the reasons and the differences from the
 paper's method, is [`attempts/marques-smith-2018-01.yaml`](../../attempts/marques-smith-2018-01.yaml).
 
 Checks made of the data against their description (all in the notebook's data check): the 43
 archives against the table's rows; probe recording lengths, patch sampling rates and patch spike
-counts against the table; the sync pulses of the two systems (same counts, residuals within 3 probe
+counts against the table; the sync pulses of the two systems (same counts, residuals within 3.2 probe
 samples after the paper's conversion); the code's patch spike detection against the archive's spike
 files (identical in 42 of 43 cells); the PSTA's highest channel and amplitude against the table; and a control PSTA 50
 ms after each patch spike, which shows the patch spikes and probe data share a clock. Found:
-`cXX_extracellular_spikes.npy` is offset from the patch spike times by an undocumented constant that
-differs between cells (-14 to 15 samples), and several table columns are undescribed.
+the descriptor describes `cXX_extracellular_spikes.npy` in two ways, as the extracellular peak on the
+channel closest to the soma and as the patch spike times; the files hold the first (the patch spike
+times plus the PSTA's trough lag, -15 to 14 samples), and several table columns are
+undescribed.
 
 - `reproduce_marques_smith_2018.ipynb`: the analysis of the 21 included cells and every claim but
-  inclusion-21-of-43. It takes about 40 minutes, almost all of it streaming and filtering the probe
-  data, four cells at a time.
-- `reproduce_marques_smith_2018_inclusion.ipynb`: the 22 other cells and inclusion-21-of-43, about
-  37 minutes.
+  inclusion-21-of-43. It took 45 to 52 minutes in the runs so far, almost all of it streaming and
+  filtering the probe data, four cells at a time.
+- `reproduce_marques_smith_2018_inclusion.ipynb`: the 22 other cells and inclusion-21-of-43, 40 to 45
+  minutes.
 - `spe1.py`: streaming a cell's archive, the preprocessing and PSTA, and the paper's measures (patch
   and extracellular spike detection, spike features, waveform classes) ported from the paper's code.

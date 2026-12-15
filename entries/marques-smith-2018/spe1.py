@@ -754,7 +754,8 @@ def process_cell(cell, central_guess, max_seconds=None, vclamp=True, two_pass=Fa
                 thr = mad_threshold(xx)
                 sp = detect_npx(xx, thr)
                 ratio, h = detection_ratio(sp, patch_npx)
-                d[c] = dict(thr_bits=float(thr), n_detected=len(sp), ratio=float(ratio), hist=h)
+                d[c] = dict(thr_bits=float(thr), n_detected=len(sp), ratio=float(ratio), hist=h,
+                            spikes=np.asarray(sp, dtype=np.int64))
     out["detection"] = det
     out["detection_code"] = det_code
     # free the full traces before the patch trace is filtered (memory)
@@ -766,6 +767,7 @@ def process_cell(cell, central_guess, max_seconds=None, vclamp=True, two_pass=Fa
         for name, cut in (("methods_100Hz", 100.0), ("code_167Hz", 100.0 * fs_patch / FS)):
             s, thr = patch_spikes(r["patch"], fs_patch, vclamp, cut)
             out[f"patch_{name}_n"] = len(s)
+            out[f"patch_{name}_samples"] = s
             if "wc_spike_samples" in r:
                 out[f"patch_{name}_match"] = int(np.isin(s, r["wc_spike_samples"]).sum())
         ne, pe = r["npx_sync_edges"], r["patch_sync_edges"]
