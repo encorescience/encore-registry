@@ -7,8 +7,8 @@ four-room maze whose doors were locked both ways (Closed-Door) or one way (One-W
 
 | Outcome | Claims |
 |---|---|
-| Reproduced | 24 |
-| Partially reproduced | 9 |
+| Reproduced | 25 |
+| Partially reproduced | 8 |
 | Not reproduced | 2 |
 | Blocked | 0 |
 
