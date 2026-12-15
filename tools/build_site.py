@@ -2282,7 +2282,7 @@ def shell(data: dict, title: str, root: str, active: str, body: str, scripts: st
 <link rel="preload" href="{root}assets/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{root}{asset("app.css")}"></head><body>
 {banner}<nav class="top" aria-label="Site"><div class="wrap">
-  <a class="brand" href="{home}">{ENCORE_MARK}<span>{SITE_NAME}</span></a><a class="by" href="{CN_URL}">by CatalystNeuro</a><div class="tabrow" id="tabrow">{nav}
+  <a class="brand" href="{home}">{ENCORE_MARK}<span>{SITE_NAME}</span></a><div class="tabrow" id="tabrow">{nav}
   <a class="tab icon" href="{REPO_URL}" aria-label="The registry on GitHub" title="The registry on GitHub">{GITHUB_MARK}</a>
   <a class="tab quiet" href="{root}check/"{' aria-current="page"' if active == "check" else ""} title="Run the same check on your own data with the encore command">Check your data</a>
   <a class="tab cta" href="{contact(root)}"{' aria-current="page"' if active == "contact" else ""}>Contact us</a></div>
@@ -2771,7 +2771,7 @@ def page_home(data: dict) -> str:
         note = (f' Of the {counts["blocked"]:,} claims that could not be tested, {missing:,} were blocked because data '
                 f'they need are not in the dataset.' if missing else "")
         record = f'''<section class="band alt" id="record"><div class="wrap">
-  <h2>The registry so far</h2>
+  <h2>The registry</h2>
   <p class="band-lede">The registry is the public record of these checks on published papers and their datasets in
   {e(", ".join(names[:-1]) + " and " + names[-1] if len(names) > 1 else (names[0] if names else "public archives"))}.{note}</p>
   <div class="record">
