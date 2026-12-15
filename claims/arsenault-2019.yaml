@@ -1,0 +1,587 @@
+# Claims for Arsenault & Vanduffel (2019), Nature Communications 10:3591, "Ventral midbrain
+# stimulation induces perceptual learning and cortical plasticity in primates",
+# doi:10.1038/s41467-019-11527-9, on EBRAINS dataset 12x0-nby (doi:10.25493/12X0-NBY).
+# Written by an agent (model "claude-opus-5-5", Claude Code, runner "GitHub Actions"), 2026-12-15,
+# protocol as stated in docs/protocol.md (Reader), version pilot-20.
+#
+# Text read: the version of record as served by Europe PMC (PMC6689065, open access JATS XML
+# flattened to text), in paper/10.1038-s41467-019-11527-9.txt, with its Results, figure legends
+# and Methods, and the Supplementary Information (41467_2019_11527_MOESM1_ESM.pdf, from the
+# publisher's site, as extracted text appended to the same file): Supplementary Figures 1 to 5
+# and Supplementary Tables 1 to 4. The supplement's figure panels and the layout of
+# Supplementary Table 2 are garbled in the extracted text, and no PDF renderer was available
+# in this run, so no page image was read. In Supplementary Table 2 the first test (accuracy,
+# pre-association, chi-squared 4.570, p = 0.206) is placed; the other five Friedman results
+# (p from 0.448 to 0.950) cannot be assigned to their phase and measure from the text. The
+# paper links no code. Its Data availability says the data "will be available upon reasonable
+# request", and that a Source Data file published with the paper holds the data behind Figs.
+# 1a, b, 4f, g, Supplementary Fig. 4a, b and Supplementary Tables 1, 2a, b and 3a, b. Software
+# named: Plexon Offline Sorter (spike sorting), SPM5 (GLM), JIP (registration), CoSMoMVPA
+# (searchlight naive Bayes), lme4 in R (mixed models).
+#
+# The dataset's archive title is "Ventral midbrain electrical microstimulation induces
+# perceptual learning in primates"; its description is the paper's abstract, and its file
+# names point to the VTA multi-unit recordings (Fig. 1) and the Experiment 2 motion
+# discrimination d-prime and c-criterion (Fig. 4f, g). The fMRI claims (Experiments 1 and 3)
+# and the color task claims are included as the paper's main findings; whether the dataset
+# holds those data is the author's to find.
+#
+# Data the paper used, as it reports them. Two male rhesus monkeys (M1, M2; 5 to 7 kg, 4 to 6
+# years), each with a chronic 34-wire Pt/Ir micro-brush array in the VTA. VTA-EM was unipolar,
+# 200 ms trains of biphasic pulses (0.2 ms each phase) at 100 Hz, 150 to 400 uA, two
+# electrodes at once.
+# - VTA recordings (Fig. 1, Supplementary Table 1): M1 only, seven sessions of a classical
+#   conditioning task; five abstract stimuli (500 ms) with reward probabilities 0, 25, 50, 75
+#   and 100%, juice at 400 ms. Signals filtered 500 to 5000 Hz, digitized at 12,207 Hz (TDT
+#   PZ5), thresholded and sorted by hand, kept spikes pooled as MUA. Eight of 34 electrodes had
+#   enough SNR; one representative electrode is shown. PSTHs from -300 to +400 ms in 10 ms bins,
+#   normalized to the mean of the baseline (-1000 to 0 ms). Trials per probability: 0%, 4823;
+#   25%, 4706; 50%, 4669; 75%, 4672; 100%, 4668 (23,538 in all). Windows: 50 to 100 ms
+#   (detection) and 200 to 300 ms (reward probability); Supplementary Table 1 uses a baseline of
+#   -100 to 0 ms.
+# - Experiment 1 (fMRI, gratings): noisy (60% noise pixels), 10% contrast gratings at 45 or 135
+#   degrees, 3 degrees wide, 2.12 degrees below and 2.12 degrees left or right of fixation (L45,
+#   L135, R45, R135), shown for 500 ms with a color target 7.5 degrees above fixation; the
+#   monkey reported the color by hand. L45 was paired with VTA-EM (onset 300 ms into the
+#   grating) in mock scanner sessions (M1, 23 sessions, 10555 events; M2, 40 sessions, 16648
+#   events). fMRI at 3 T, contrast agent, TR 2 s, 1.25 mm voxels, resampled to 1 mm. Runs per
+#   phase: M1, 104; M2, 78 in the figure legends and 74 in the Methods. Localizer at 50%
+#   contrast, M1 65 runs, M2 26 runs.
+# - Experiment 2 (behavior, motion): random dots (4 degrees, 7.5 degrees left or right, 5
+#   deg/s), up or down, coherence 0, 2, 6, 12, 25 or 50%, 500 ms, reported by saccade. Three
+#   rounds per monkey; each round a pre-association test (4000 trials, 40 bins of 100), a
+#   cue-VTA-EM association phase (color task with a 2% coherence stimulus in one field and 0%
+#   in the other; one direction in one field paired), and a post-association test (2000 trials,
+#   20 bins of 100). d-prime and c-criterion per bin, per visual field, per coherence. M1 had
+#   downward LVF paired and M2 upward RVF paired (stated for Experiment 3; Supplementary Table 4
+#   lists the Experiment 2 rounds, 3 per monkey). Color task during association, 334 runs.
+# - Experiment 3 (fMRI, motion): the Experiment 2 association design without VTA-EM, plus a 0%
+#   coherence condition, scanned before and after an association phase; runs M1 77 pre, 47 or
+#   48 post; M2 48 or 47 pre, 43 post (the legend and Methods differ). M1's hemispheres flipped.
+#
+# Inconsistencies in the text, left as found: Experiment 1 runs for M2 are 78 in the legends of
+# Figs. 2 and 3 and 74 in the Methods and Supplementary Fig. 2; Experiment 3 runs are "M1-77
+# runs pre, 48 runs post; M2-47 runs pre, 43 runs post" in Fig. 5 and "pre- (M1-77 runs; M2-48
+# runs) and post-association (M1-47 runs; M2-43 runs)" in the Methods. Fig. 3 legend gives the
+# searchlight voxel threshold as "p < 0.05" cluster-corrected; Results give p < 0.005 (the
+# voxel-wise threshold, Methods).
+schema_version: 2
+paper: doi:10.1038/s41467-019-11527-9
+claims:
+- id: fig1-detection-response
+  statement: In the VTA multi-unit activity of M1, all stimuli evoked a detection response 50 to
+    100 ms after stimulus onset.
+  source: Results, Confirmation of prediction error responses, paragraph 1; Methods, Statistical
+    analysis, paragraph 1
+  quote: A stimulus detection response (50–100 ms, two-tailed signed-rank, n = 23,538, z = 17.79, p
+    = 8.51 × 10 –71 ) was first measured after stimulus presentation
+  statistics:
+  - test: two-tailed signed-rank
+    statistic: z = 17.79
+    p: 8.51e-71
+    n: 23,538 trials
+  expected:
+  - quantity: signed-rank z
+    value: 17.79
+    tolerance: 1.779
+  - quantity: trials
+    value: 23538
+    tolerance: 0
+  criterion: From the Methods, each trial's data point is the mean MUA 50 to 100 ms after
+    stimulus onset, all five reward probabilities pooled, on the representative electrode. The
+    paper names a two-tailed signed-rank test but not what the response is compared with. The
+    readings are (a) each trial's 50 to 100 ms mean against the same trial's baseline mean over
+    -1000 to 0 ms (the normalization window, Methods); (b) the same against -100 to 0 ms (the
+    baseline of Supplementary Table 1); (c) the normalized 50 to 100 ms mean against 1.
+    Reproduced when, under one reading, the response exceeds baseline with p < 0.001 and z is
+    within tolerance; partially reproduced when the response is significant with z outside
+    tolerance. Which electrode is the representative one is not stated beyond "higher SNR"; if
+    the data hold several, the one the dataset marks as shown is used, and otherwise each is
+    reported.
+- id: fig1-detection-no-reward-difference
+  statement: The 50 to 100 ms detection response did not differ between reward probabilities.
+  source: Results, Confirmation of prediction error responses, paragraph 1
+  quote: without a significant difference between reward probabilities (50–100 ms,
+    Kruskal-Wallis, Chi-square = 5.14, df = 4, p = 0.2731)
+  statistics:
+  - test: Kruskal-Wallis
+    statistic: Chi-square = 5.14, df = 4
+    p: 0.2731
+    n: 0%, 4823; 25%, 4706; 50%, 4669; 75%, 4672; 100%, 4668 trials
+  expected:
+  - quantity: Kruskal-Wallis chi-square
+    value: 5.14
+    tolerance: 0.514
+  depends_on:
+  - fig1-detection-response
+  criterion: A claim of absence, judged on the paper's test, a Kruskal-Wallis test across the
+    five reward probabilities of the per-trial mean MUA 50 to 100 ms after onset (Methods,
+    Statistical analysis). Reproduced when p >= 0.05, not reproduced when p < 0.05; the
+    chi-square and the group medians are reported either way.
+- id: fig1b-reward-probability-effect
+  statement: 200 to 300 ms after stimulus onset, VTA MUA differed with reward probability, higher
+    for higher probabilities.
+  source: Results, Confirmation of prediction error responses, paragraph 1; Figure 1b
+  quote: Analysis of the time window 200–300 ms after stimulus response revealed a significant
+    effect of reward probability (Kruskal-Wallis, Chi-square = 1211.4, df = 4, p = 5.36 × 10 –261 )
+  statistics:
+  - test: Kruskal-Wallis
+    statistic: Chi-square = 1211.4, df = 4
+    p: 5.36e-261
+    n: 0%, 4823; 25%, 4706; 50%, 4669; 75%, 4672; 100%, 4668 trials
+  expected:
+  - quantity: Kruskal-Wallis chi-square
+    value: 1211.4
+    tolerance: 121.14
+  criterion: Per-trial mean normalized MUA 200 to 300 ms after onset (Methods, Statistical
+    analysis), Kruskal-Wallis across the five probabilities. Reproduced when p < 0.001, the
+    chi-square is within tolerance and the five means rise with reward probability (0 < 25 < 50
+    < 75 < 100%); partially reproduced when the effect is significant and ordered but the
+    chi-square is outside tolerance.
+- id: fig1b-all-pairs-differ
+  statement: Every pair of reward probabilities differed in MUA 200 to 300 ms after onset.
+  source: Results, Confirmation of prediction error responses, paragraph 1; Figure 1b
+  quote: a significant difference between all reward probabilities (multiple comparison test,
+    Tukey’s HSD, p < 0.01, Fig. 1b )
+  statistics:
+  - test: multiple comparison test, Tukey's HSD
+    p: 0.01
+    p_relation: "<"
+  depends_on:
+  - fig1b-reward-probability-effect
+  criterion: All ten pairs of the five probabilities, per-trial mean MUA 200 to 300 ms. The
+    paper does not say on what scale the Tukey test runs after a Kruskal-Wallis. The readings are
+    (a) Tukey-Kramer on mean ranks, as MATLAB multcompare does on Kruskal-Wallis output; (b)
+    Tukey's HSD on the raw per-trial means. Reproduced when, under one reading, all ten pairs
+    have p < 0.01; partially reproduced when 8 or 9 do.
+- id: fig1-all-sessions
+  statement: The effect of reward probability on MUA 200 to 300 ms after onset was found in each
+    of the seven recording sessions.
+  source: Results, Confirmation of prediction error responses, paragraph 1; Methods, Statistical
+    analysis, paragraph 1
+  quote: The effect of reward probability on the MUA responses (200–300 ms) was found during all
+    sessions (Kruskal-Wallis, p < 2.05 × 10 –10 , Bonferroni corrected for multiple comparisons
+    across 7 sessions)
+  statistics:
+  - test: Kruskal-Wallis, per session
+    p: 2.05e-10
+    p_relation: "<"
+    corrected: Bonferroni, across 7 sessions
+    n: 7 sessions
+  criterion: A Kruskal-Wallis test across the five probabilities within each session, p
+    multiplied by 7. Reproduced when all seven sessions have corrected p < 2.05e-10 (the
+    paper's bound); partially reproduced when all seven are below 0.05 corrected but one or more
+    exceeds the bound.
+- id: supptable1-prediction-error-sign
+  statement: 200 to 300 ms after onset, MUA fell below baseline for the 0 and 25% reward
+    probabilities and rose above it for 50, 75 and 100%, each change significant.
+  source: Results, Confirmation of prediction error responses, paragraph 1; Supplementary Table 1
+  quote: lower reward probabilities (0 and 25%) exhibited decreased MUA relative to baseline
+    activity, while MUA was increased for higher probabilities (50, 75, and 100%) during this
+    time period
+  statistics:
+  - about: 0%, baseline against response
+    test: sign rank
+    p: 5.738e-18
+    corrected: Bonferroni
+    n: 4823 trials
+  - about: 25%, baseline against response
+    test: sign rank
+    p: 5.9e-3
+    corrected: Bonferroni
+    n: 4706 trials
+  - about: 50%, baseline against response
+    test: sign rank
+    p: 4.671e-44
+    corrected: Bonferroni
+    n: 4669 trials
+  - about: 75%, baseline against response
+    test: sign rank
+    p: 1.120e-119
+    corrected: Bonferroni
+    n: 4672 trials
+  - about: 100%, baseline against response
+    test: sign rank
+    p: 4.182e-176
+    corrected: Bonferroni
+    n: 4668 trials
+  expected:
+  - quantity: mean response MUA 200-300 ms, 0%
+    value: 0.9767
+    tolerance: 0.0977
+  - quantity: mean response MUA 200-300 ms, 25%
+    value: 0.9906
+    tolerance: 0.0991
+  - quantity: mean response MUA 200-300 ms, 50%
+    value: 1.0338
+    tolerance: 0.1034
+  - quantity: mean response MUA 200-300 ms, 75%
+    value: 1.0582
+    tolerance: 0.1058
+  - quantity: mean response MUA 200-300 ms, 100%
+    value: 1.0762
+    tolerance: 0.1076
+  - quantity: mean baseline MUA -100-0 ms, 0%
+    value: 1.0004
+    tolerance: 0.1
+  - quantity: mean baseline MUA -100-0 ms, 25%
+    value: 0.9972
+    tolerance: 0.0997
+  - quantity: mean baseline MUA -100-0 ms, 50%
+    value: 0.998
+    tolerance: 0.0998
+  - quantity: mean baseline MUA -100-0 ms, 75%
+    value: 0.9956
+    tolerance: 0.0996
+  - quantity: mean baseline MUA -100-0 ms, 100%
+    value: 0.9953
+    tolerance: 0.0995
+  criterion: From Supplementary Table 1, per trial the mean normalized MUA over -100 to 0 ms
+    (baseline) and 200 to 300 ms (response), compared by a sign rank test per probability,
+    Bonferroni corrected; the table does not say over how many tests, read as the five
+    probabilities. The 10% tolerances on values near 1 do not test the effect, so the claim
+    also needs the sign. Reproduced when the response is below baseline for 0 and 25% and above
+    it for 50, 75 and 100%, each with corrected p < 0.01 (the table's threshold), and the
+    response means are within tolerance; partially reproduced when the signs hold for four of
+    the five.
+- id: exp1-color-task-no-difference
+  statement: In Experiment 1, color task accuracy and reaction times did not differ across the
+    four concurrent grating stimuli in any phase.
+  source: Results, VTA-EM enhances representation of grating stimulus, paragraph 4;
+    Supplementary Table 2
+  quote: no differences in accuracy (Friedman’s test, all phases p > 0.2, see Supplementary Table
+    2a ) or reaction times (Friedman’s test, all phases p > 0.4, see Supplementary Table 2b ) on
+    the color task were observed across conditions
+  statistics:
+  - about: accuracy, pre-association
+    test: Friedman
+    statistic: chi-squared = 4.570, df = 3
+    p: 0.206
+    n: 182 runs
+  - about: accuracy, all phases
+    test: Friedman
+    p: 0.2
+    p_relation: ">"
+    n: pre 182, association 402, post 182 runs
+  - about: reaction time, all phases
+    test: Friedman
+    p: 0.4
+    p_relation: ">"
+    n: pre 182, association 402, post 182 runs
+  criterion: A claim of absence, judged on the paper's test, a Friedman test across the four
+    grating conditions of per-run mean percent correct and of per-run mean reaction time,
+    separately for the pre-association, association and post-association phases (Methods,
+    Statistical analysis, paragraph 2). Reproduced when all six tests have p >= 0.05, not
+    reproduced when any has p < 0.05; each chi-squared is reported. How runs form the Friedman
+    blocks across the two monkeys is not stated; runs of both monkeys are pooled as blocks, as
+    the n of 182 (104 + 78) implies.
+- id: fig2d-control-vf-no-change
+  statement: In Experiment 1, pairing did not change the orientation response for gratings in
+    the control (unpaired) visual field.
+  source: Results, VTA-EM enhances representation of grating stimulus, paragraph 4; Figure 2d
+  quote: No significant changes in the orientation response after pairing were found for the
+    control VF (Fig. 2d ).
+  criterion: A claim of absence, judged on the paper's test (Methods, Experiment 1 fMRI analysis),
+    per monkey a second-level t-test of per-run (R45 vs R135) contrasts, post- against
+    pre-association, followed by a conjunction across monkeys at p < 0.0025 with a cluster size
+    of 40 mm2. Reproduced when no cluster survives; not reproduced when one does. The cluster
+    rule (voxels of 1 mm3 adjacent by faces, edges or corners) and the conjunction method
+    (minimum statistic) are not stated; the standard SPM choices (18-connectivity, minimum
+    statistic) are used.
+- id: fig2e-paired-vf-increase
+  statement: In Experiment 1, pairing increased the response to the paired orientation (L45
+    against L135) for gratings in the paired visual field, in the hemisphere contralateral to it,
+    overlapping the stimulus representation in dorsal V3 and PITv.
+  source: Results, VTA-EM enhances representation of grating stimulus, paragraph 4; Figure 2e
+  quote: cue-VTA-EM associations significantly increased the orientation response to the paired
+    orientation when stimuli were presented in the paired VF (Fig. 2e ). Enhanced activity was
+    restricted to the hemisphere contralateral to the paired VF and overlapped in dorsal area V3
+    and PITv with the paired VF stimulus representation
+  statistics:
+  - test: t-test, conjunction of M1 and M2
+    p: 0.0025
+    p_relation: "<"
+    n: M1 104 runs per phase, M2 78 runs per phase
+  criterion: As in fig2d-control-vf-no-change, for (L45 vs L135). Reproduced when a cluster of at
+    least 40 mm2 survives with post greater than pre, all surviving clusters lie in the right
+    hemisphere, and they overlap V3d and PITv as defined by the retinotopic atlas (Janssens et
+    al. 2014, ref. 72) intersected with the localizer map; partially reproduced when the increase
+    survives in the right hemisphere but overlaps only one of the two areas.
+- id: suppfig2-pitv-interaction
+  statement: Within the localizer-defined ROIs, the interaction of pairing and visual field
+    representation for paired-field presentations was significant only in PITv.
+  source: Results, VTA-EM enhances representation of grating stimulus, paragraph 4;
+    Supplementary Figure 2
+  quote: When stimuli were presented in the paired VF we found a trend for an interaction between
+    VF representation and pairing in all visual regions. Although this interaction only reached
+    significance in area PITv (Supplementary Fig. 2 , three-way ANOVA, p < 0.005, Bonferroni
+    corrected).
+  statistics:
+  - about: PITv, paired VF presentations
+    test: three-way ANOVA, factors subject, pairing and visual field
+    p: 0.0014
+    corrected: Bonferroni, across 6 ROIs and both presentation fields
+  expected:
+  - quantity: corrected p, PITv interaction, paired VF presentations
+    value: 0.0014
+    tolerance: 0.00014
+  criterion: Per run, the beta of (paired minus control orientation) averaged within each ROI
+    (V1, V2, V3, V4, V4A, PITv, each the localizer map at p < 0.001 intersected with the atlas,
+    separately for the paired and control field representations); a three-way ANOVA with
+    factors subject, pairing and visual field representation; p for the pairing by
+    representation interaction multiplied by 12 (6 ROIs and two presentation fields). Reproduced
+    when PITv is the only ROI with corrected p < 0.005 for paired-field presentations and no ROI
+    reaches it for control-field presentations; partially reproduced when PITv is significant
+    and one other ROI is. Whether the ANOVA includes interactions with subject is not stated;
+    the readings are (a) the full factorial model and (b) subject as a main effect only. The
+    supplement prints p = 0.0014 without saying whether it is the corrected value; the claim
+    reads it as corrected.
+- id: fig3-searchlight-pitv-post
+  statement: Before pairing no region classified grating orientation in either visual field;
+    after pairing, orientation was classified only in PITv contralateral to the paired visual
+    field, for paired-field stimuli, and not for control-field stimuli.
+  source: Results, VTA-EM enhances representation of grating stimulus, paragraph 5; Figure 3a, b
+  quote: Before cue-VTA-EM association, searchlight analyses for both the paired and control VFs
+    did not reveal any regions with the capacity to classify the noisy, low contrast, irrelevant
+    grating stimuli. After cue-VTA-EM association, we found significant orientation
+    classification restricted to area PITv, contralateral to the paired VF, for stimuli that
+    were presented in the paired VF
+  statistics:
+  - test: permutation test, conjunction of M1 and M2, cluster size 25 voxels
+    p: 0.005
+    p_relation: "<"
+  - about: cluster-corrected threshold, paired VF post-association
+    test: cluster-corrected permutation test
+    p: 0.0225
+  criterion: From the Methods (Experiment 1 searchlight multi-voxel pattern analysis), per monkey
+    and for each of the four analyses, per-run beta maps of the paired and control orientation
+    against fixation, a CoSMoMVPA naive Bayes searchlight with spheres of 20 voxels over the
+    atlas areas V1 to PITv, leave-one-run-out cross-validation; voxel p from 10000 label
+    permutations; conjunction across monkeys at p < 0.005; clusters of at least 25 voxels,
+    significant at cluster-corrected p < 0.05. Reproduced when the paired VF post-association
+    analysis gives a cluster in right PITv only and the other three give none; partially
+    reproduced when the post-association paired cluster lies in right PITv but one other
+    analysis also yields a cluster. Mean accuracy in the cluster per monkey is reported (Fig.
+    3b, no value in the text). Whether labels were permuted within or across runs is not stated;
+    labels are shuffled across all runs of the analysis, a choice that could change the null;
+    run-wise shuffling (swapping the two labels within a run) is shown as a variant.
+- id: exp2-color-task-no-difference
+  statement: During the Experiment 2 association phase, color task accuracy and reaction time did
+    not differ across the four concurrent 2% motion stimuli.
+  source: Results, VTA-EM improves discrimination of motion stimuli, paragraph 4; Supplementary
+    Table 3
+  quote: No significant differences in accuracy (Supplementary Table 3a , Friedman’s test, n =
+    334 runs, Chi-square = 4.05, df = 3, p = 0.256) or reaction time (Supplementary Table 3b , n
+    = 334 runs, Chi-square = 2.29, df = 3, p = 0.514) were found
+  statistics:
+  - about: accuracy
+    test: Friedman
+    statistic: Chi-square = 4.05, df = 3
+    p: 0.256
+    n: 334 runs
+  - about: reaction time
+    test: Friedman
+    statistic: Chi-square = 2.29, df = 3
+    p: 0.514
+    n: 334 runs
+  expected:
+  - quantity: Friedman chi-square, accuracy
+    value: 4.05
+    tolerance: 0.405
+  - quantity: Friedman chi-square, reaction time
+    value: 2.29
+    tolerance: 0.229
+  criterion: A claim of absence, judged on the paper's test, a Friedman test across the four
+    motion conditions (paired direction and control direction in the paired and control fields)
+    of per-run mean percent correct and reaction time, 334 runs as blocks. Reproduced when both
+    have p >= 0.05; not reproduced when either has p < 0.05; chi-squares reported either way.
+- id: exp2-parathreshold-dprime-level
+  statement: The parathreshold coherences used for the d-prime analysis, 12% for M1 and 6% for
+    M2, were the lowest coherences above 0% at which both monkeys' mean pre-association d-prime
+    lay between 3 and 4.
+  source: Methods, Experiment 2 partitioning of d-prime data
+  quote: Parathreshold coherence levels of 12% and the 6% motion coherence level were utilized for
+    M1 and M2, respectively. These motion coherences represented the lowest signal strength
+    above 0% coherence levels where comparable pre-association motion discrimination
+    sensitivity was found for both monkeys (mean pre-association d-prime value between 3 and 4)
+  expected:
+  - quantity: mean pre-association d-prime, M1 at 12% and M2 at 6%, range
+    value: 3.5
+    tolerance: 0.9
+  criterion: A reported range of 3 to 4, widened by 10% of each bound to 2.7 to 4.4 (the
+    expected entry gives its centre and half-width). Mean over the pre-association bins of all
+    three rounds. The paper does not say whether the two visual fields are pooled; the readings
+    are (a) both fields pooled and (b) each field separately. Reproduced when, under one
+    reading, M1 at 12% and M2 at 6% both lie in 2.7 to 4.4 and the next lower coherence (M1 at
+    6%, M2 at 2%) does not; partially reproduced when the two values lie in range but a lower
+    coherence does too.
+- id: fig4f-dprime-interaction
+  statement: Pairing improved parathreshold motion discrimination (d-prime) in the paired visual
+    field relative to the control visual field, a significant interaction of pairing and visual
+    field.
+  source: Results, VTA-EM improves discrimination of motion stimuli, paragraph 4; Figure 4f;
+    Methods, Experiment 2 analysis of d-prime data
+  quote: A significant interaction of pairing and VF (linear mixed effect model, F (1, 698) =
+    5.512, p = 0.019, see Methods) was observed demonstrating that cue-VTA-EM association
+    improved motion discrimination in the paired VF relative to the control VF (Fig. 4f ).
+  statistics:
+  - about: random intercepts model, selected by AIC
+    test: linear mixed effects model, interaction of visual field and pairing
+    statistic: F(1,698) = 5.512
+    p: 0.01917
+  - about: random slopes model
+    test: linear mixed effects model, interaction of visual field and pairing
+    statistic: F(1,14.098) = 4.679
+    p: 0.0482
+  expected:
+  - quantity: F, interaction, random intercepts model
+    value: 5.512
+    tolerance: 0.551
+  - quantity: denominator df, random intercepts model
+    value: 698
+    tolerance: 69.8
+  - quantity: AIC, random intercepts model
+    value: 3249.44
+    tolerance: 324.94
+  - quantity: AIC, random slopes model
+    value: 3257.83
+    tolerance: 325.78
+  depends_on:
+  - exp2-parathreshold-dprime-level
+  criterion: From the Methods (d-prime and c-criterion calculation; partitioning; analysis of
+    d-prime data). Per round and visual field, d-prime per bin of 100 trials, hit rate the
+    proportion correct for the paired direction and false-alarm rate the proportion incorrect
+    for the control direction, d' = z(H) - z(FA); 40 pre bins and 20 post bins per round; M1 at
+    12% and M2 at 6% coherence. A linear mixed model (lme4) with fixed effects visual field,
+    pairing and their interaction and random effects monkey and round within monkey, random
+    intercepts (the model the AIC selected). Reproduced when the interaction has p < 0.05 with
+    (post - pre) d' larger in the paired than the control field, and F within tolerance;
+    partially reproduced when the interaction is significant and in that direction but F is
+    outside tolerance. Open details, each run as readings. (1) The F-test's denominator degrees
+    of freedom, which lme4 does not give; the fractional df of the slopes model point to
+    Satterthwaite (lmerTest, the default) and Kenward-Roger is the other reading. (2) The
+    random slopes model's slopes are not named; the readings are slopes for visual field,
+    pairing and their interaction on monkey and on round, or for pairing alone; the AIC
+    comparison is reported under each. (3) Bins with a hit or false-alarm rate of 0 or 1 have no
+    finite z; the paper gives no correction. The readings are (a) dropping such bins, which
+    could explain 698 residual df against about 714 from 720 points, (b) replacing 0 and 1 by
+    1/(2N) and 1 - 1/(2N), (c) the log-linear correction (add 0.5 to counts). If the dataset
+    holds the per-bin d-prime values, those are used as given and readings (3) do not apply.
+- id: suppfig4a-sensitivity-index-all-rounds
+  statement: The sensitivity index (paired-field d-prime minus control-field d-prime) increased
+    after pairing in all six rounds, three per monkey.
+  source: Results, VTA-EM improves discrimination of motion stimuli, paragraph 4; Supplementary
+    Figure 4a
+  quote: This index increased after pairing in all rounds for both monkeys confirming the
+    consistency of behavioral improvements for stimuli presented in the paired VF
+  depends_on:
+  - fig4f-dprime-interaction
+  criterion: Per round, the mean over bins of paired-field d' minus control-field d' at the
+    parathreshold coherence (M1 12%, M2 6%), pre (40 bins) and post (20 bins), as in the
+    Supplementary Figure 4a legend. Reproduced when post exceeds pre in all six rounds;
+    partially reproduced in five; not reproduced in four or fewer. Whether the difference is
+    taken bin by bin and then averaged, or between field means, gives the same value when both
+    fields have the same bins; where bins were dropped (fig4f-dprime-interaction, open detail 3)
+    both are reported.
+- id: fig4g-c-criterion-interaction
+  statement: Pairing increased the bias to report the paired direction for stimuli in the paired
+    visual field (lower c-criterion), a significant interaction of pairing and visual field over
+    coherences 0 to 25%.
+  source: Results, VTA-EM improves discrimination of motion stimuli, paragraph 5; Figure 4g;
+    Methods, Experiment 2 analysis of c-criterion data
+  quote: We found a significant interaction between pairing and VF (linear mixed effects model, F
+    (1,47.40) = 16.688, p = 1.7 × 10 –4 , see Methods) demonstrating that the bias to report the
+    paired motion direction for stimuli presented in the paired VF increased after cue-VTA-EM
+    association (Fig. 4g ).
+  statistics:
+  - about: random slopes model, selected by AIC
+    test: linear mixed effects model, interaction of visual field and pairing
+    statistic: F(1,47.402) = 16.688
+    p: 0.000169
+  - about: random intercepts model
+    test: linear mixed effects model, interaction of visual field and pairing
+    statistic: F(1,3462.8) = 22.954
+    # Printed "p = 1.73*10 –6" (Methods, Experiment 2 analysis of c-criterion data); confirmed by
+    # reading, a form the quote checker does not parse.
+    p: 1.73e-6
+  expected:
+  - quantity: F, interaction, random slopes model
+    value: 16.688
+    tolerance: 1.669
+  - quantity: denominator df, random slopes model
+    value: 47.402
+    tolerance: 4.74
+  - quantity: AIC, random slopes model
+    value: 11862.86
+    tolerance: 1186.29
+  - quantity: AIC, random intercepts model
+    value: 11911.05
+    tolerance: 1191.1
+  criterion: From the Methods (d-prime and c-criterion calculation; partitioning of c-criterion
+    data; analysis of c-criterion data). Per round, visual field and coherence (0, 2, 6, 12 and
+    25%; 50% excluded), c = -(z(H) + z(FA))/2 per bin of 100 trials, H and FA as in
+    fig4f-dprime-interaction; 40 pre and 20 post bins per round. A linear mixed model (lme4)
+    with fixed effects visual field, pairing and their interaction and random effects monkey,
+    round and coherence level, with random slopes (the model the AIC selected). Reproduced when
+    the interaction has p < 0.001 with (post - pre) c lower in the paired than the control
+    field, and F within tolerance; partially reproduced when the interaction is significant in
+    that direction with F outside tolerance. Open details, each run as readings. (1) Denominator
+    df, Satterthwaite or Kenward-Roger, as in fig4f-dprime-interaction. (2) The random slopes are
+    not named; readings are slopes for visual field, pairing and their interaction on each
+    grouping factor, or for the interaction alone; and the nesting of coherence level, (a)
+    within round within monkey or (b) crossed. (3) Rates of 0 or 1, as in
+    fig4f-dprime-interaction. (4) At 0% coherence there is no signal; "paired direction" is read
+    as the direction label the trial was assigned, as the Methods treat all coherences alike.
+- id: suppfig4b-bias-index-all-rounds
+  statement: The bias index (paired-field c minus control-field c) decreased after pairing in all
+    six rounds.
+  source: Results, VTA-EM improves discrimination of motion stimuli, paragraph 5; Supplementary
+    Figure 4b
+  quote: We found that this bias index decreased during all rounds for both subjects indicating a
+    consistent increase in bias to report the paired motion direction in the paired VF
+  depends_on:
+  - fig4g-c-criterion-interaction
+  criterion: Per round, the mean over bins and over coherences 0 to 25% of paired-field c minus
+    control-field c, pre (40 bins) and post (20 bins), as in the Supplementary Figure 4b legend.
+    Reproduced when post is below pre in all six rounds; partially reproduced in five; not
+    reproduced in four or fewer.
+- id: fig5a-exp3-control-vf-no-change
+  statement: In Experiment 3, pairing did not change the fMRI direction response to 2% motion in
+    the control visual field.
+  source: Results, VTA-EM enhances representation of motion stimulus, paragraph 1; Figure 5a
+  quote: For presentations of the 2% coherent motion stimulus in the control VF, no significant
+    changes in direction response were found (Fig. 5a ).
+  criterion: A claim of absence, judged on the paper's test (Methods, Experiment 3 fMRI analysis),
+    per-run direction contrasts (paired against control direction) for control-field
+    presentations, M1's hemispheres flipped, a second-level linear regression with factors
+    pairing and monkey, main effect of pairing at p < 0.001 with clusters of 30 mm2 (Fig. 5
+    legend). Reproduced when no cluster survives; not reproduced when one does. The cluster
+    connectivity is not stated; SPM's 18-connectivity is used.
+- id: fig5b-exp3-paired-vf-increase
+  statement: In Experiment 3, pairing increased the fMRI response to the paired motion direction
+    in the paired visual field, in inferotemporal cortex medial to PITv.
+  source: Results, VTA-EM enhances representation of motion stimulus, paragraph 1; Figure 5b
+  quote: In contrast, a significant increase in the paired direction of motion was found after
+    cue-VTA-EM association within inferotemporal cortex, medial to PITv (Fig. 5b ).
+  statistics:
+  - test: second-level linear model, main effect of pairing
+    p: 0.001
+    p_relation: "<"
+    n: M1 77 runs pre, 48 post; M2 47 runs pre, 43 post (Fig. 5 legend)
+  criterion: As in fig5a-exp3-control-vf-no-change, for paired-field presentations. Reproduced
+    when a cluster of at least 30 mm2 with post greater than pre survives in the hemisphere
+    contralateral to the paired field (after flipping), in inferotemporal cortex medial to the
+    atlas PITv; partially reproduced when the cluster survives elsewhere in visual cortex.
+- id: no-frontoparietal-or-valence-changes
+  statement: Pairing did not enhance fMRI responses in fronto-parietal cortex, the superior
+    colliculus, the nucleus accumbens or orbitofrontal cortex.
+  source: Discussion, paragraph 3
+  quote: with the sensitivity of fMRI, we did not find enhanced responses in fronto-parietal
+    cortex, nor in subcortical regions such as the colliculus superior and typical
+    valence-related regions, such as the nucleus accumbens and orbitofrontal cortex
+  criterion: A claim of absence, judged on the paper's whole-brain tests, the Experiment 1
+    conjunction (t-test, p < 0.0025, 40 mm2) and the Experiment 3 second-level model (p < 0.001,
+    30 mm2), for both presentation fields. Reproduced when no surviving cluster with post
+    greater than pre lies in these regions; not reproduced when one does. The paper gives no
+    boundaries for these regions and names no atlas for them; this is open, and the atlas used
+    is stated as an assumption.
