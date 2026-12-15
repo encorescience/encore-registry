@@ -38,9 +38,10 @@ outcomes:
   deviations:
   - Trials are paired across the time windows by their row order in the file, which the dataset and its
     data descriptor do not document. The notebook shows that the three windows hold the same sequence
-    of reward probabilities and that same-row values are correlated (r = 0.48, 0.41 one row apart). The
-    uncorrected signed-rank p for 50, 75 and 100% (supptable1-prediction-error-sign) are 0.92 to 1.17
-    times Supplementary Table 1's printed values, which another pairing would not give.
+    of reward probabilities and that same-row values are correlated (r = 0.48, 0.41 one row apart). Supplementary
+    Table 1's printed p for 50, 75 and 100% are 1.17, 1.11 and 0.92 times the uncorrected signed-rank
+    p (supptable1-prediction-error-sign), which is consistent with this pairing; for 0 and 25% they are
+    15.7 and 7.1 times.
   - The dataset holds one electrode, taken as the representative electrode of Fig. 1.
   - The signed-rank z follows MATLAB's signrank normal approximation (tie-corrected, zeros dropped). The
     paper names the test, not its software; its Kruskal-Wallis and Tukey's HSD match MATLAB's kruskalwallis
@@ -81,6 +82,7 @@ outcomes:
     test cannot be run. The pooled test is under fig1b-reward-probability-effect.
 - claim: supptable1-prediction-error-sign
   outcome: reproduced
+  assumed: true
   notebook: reproduce_arsenault_2019.ipynb
   output: claim:supptable1-prediction-error-sign
   measured:
@@ -103,11 +105,12 @@ outcomes:
     multiplied by 5 is not settled. As a variant, the response against 1 (the -1000 to 0 ms normalization)
     is not below it for 0% (z = -0.29).
   deviations:
-  - Trials are paired across the time windows by their row order in the file, which the dataset and its
+  - Assumed, the pairing. Trials are paired across the time windows by their row order in the file, which the dataset and its
     data descriptor do not document. The notebook shows that the three windows hold the same sequence
-    of reward probabilities and that same-row values are correlated (r = 0.48, 0.41 one row apart). The
-    uncorrected signed-rank p for 50, 75 and 100% (supptable1-prediction-error-sign) are 0.92 to 1.17
-    times Supplementary Table 1's printed values, which another pairing would not give.
+    of reward probabilities and that same-row values are correlated (r = 0.48, 0.41 one row apart). Supplementary
+    Table 1's printed p for 50, 75 and 100% are 1.17, 1.11 and 0.92 times the uncorrected signed-rank
+    p (supptable1-prediction-error-sign), which is consistent with this pairing; for 0 and 25% they are
+    15.7 and 7.1 times.
   - Bonferroni over the five probabilities, as the claims file reads it. The outcome is the same without
     the correction.
 - claim: exp1-color-task-no-difference
@@ -214,10 +217,11 @@ outcomes:
     on 47.42 Satterthwaite df, p = 0.000169, REML AIC 11862.86. Its random intercepts model gives F =
     22.954 on 3462.8 df, p = 1.7e-6, AIC 11911.05. These are the paper's numbers for both models, to the
     printed precision. Refitted from four starts with BOBYQA, the slopes model gives F = 16.69 to 16.85
-    on 47.3 to 55.3 df, p = 1.3e-4 to 1.7e-4, and the start with the lowest deviance gives F = 16.69 on
-    47.42 df. Under the claims file's readings, separate random terms for monkey, round within monkey
+    on 47.29 to 55.32 df, p = 1.3e-4 to 1.7e-4, and the two starts with the lowest deviance give F = 16.69
+    on 47.29 and 47.43 df. The last digits of these slope fits differ between machines (47.39 df for the
+    first fit in the run the round-2 verifier read). Under the claims file's readings, separate random terms for monkey, round within monkey
     and coherence (nested or crossed), the slopes models give singular fits. Over the L-BFGS-B fit and
-    the four BOBYQA starts they give F = 2.68 to 4.41, p = 0.10 to 0.39, on 0.7 to 4.0 df, with Hessians
+    the four BOBYQA starts they give F = 2.68 to 4.41, p = 0.10 to 0.39, on 0.75 to 3.98 df, with Hessians
     often not positive definite; none has p below 0.05. The intercepts models give F = 22.87 to 22.95,
     p = 1.7e-6 to 1.8e-6. So the outcome depends on the random-effects structure. (post - pre) c is 0.457
     lower in the paired than the control field (M1 0.243, M2 0.685), the direction the claim states. Whether
@@ -231,7 +235,7 @@ outcomes:
   - 'Fitted with the Python implementation of lme4 and lmerTest described under fig4f-dprime-interaction;
     Kenward-Roger df were not computed. The multi-term slope fits are singular and their deviance is flat
     near the optimum: from different starts the deviance differs by 0.01 to 1.0, and F, df and p differ
-    (F 2.68 to 4.41, df 0.7 to 4.0). Their p is above 0.05 from every start, so no fit of the claims file''s
+    (F 2.68 to 4.41, df 0.75 to 3.98, p 0.10 to 0.39). Their p is above 0.05 from every start, so no fit of the claims file''s
     readings supports the claim.'
   - ML AIC was computed for the intercept models only; the paper's AICs match the REML values.
 - claim: suppfig4b-bias-index-all-rounds
@@ -302,7 +306,7 @@ findings:
     The printed AIC, F and df of both c-criterion models, and the AICs of the d-prime models, are reproduced
     to the printed precision by a single grouping factor (round within monkey for d', each coherence of
     each round of each monkey for c). Separate terms for monkey, round and coherence give different AICs
-    and, for the c-criterion random slopes model, a non-significant interaction (p = 0.11 to 0.31). Question
+    and, for the c-criterion random slopes model, a non-significant interaction (p = 0.10 to 0.39 over all fits). Question
     for the authors, was the model fitted with one grouping factor such as (VF*pairing | monkey:round:snr),
     and which terms had random slopes?
 - kind: methods_unavailable
@@ -460,7 +464,8 @@ verifications:
       The nested and crossed fits do vary with the start (F 2.68 to 4.41, df 0.7 to 4.0, p 0.10 to 0.39
       over all fits) but none reaches p < 0.05; the single-factor model gives F 16.69 to 16.85, p <= 1.7e-4
       from every start. Linear-algebra threads are now limited to one, since threaded solves changed the
-      fits'' last digits between runs; the slopes df is now 47.42 (was 47.39). An lme4 fit was not possible,
+      fits'' last digits between runs. (Corrected in round 2: the last digits still differ between machines;
+      the run the round-2 verifier read gave the slopes df as 47.39 and the round-2 re-run gives 47.42.) An lme4 fit was not possible,
       as R is not available.'
   - claim: suppfig4b-bias-index-all-rounds
     agrees: true
@@ -481,4 +486,140 @@ verifications:
     agrees: true
     outcome: blocked
     reason: No fMRI files.
+    response: No change.
+- date: '2026-12-15'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 2. The full executed notebook with conclusions and summary, the helper module vta_em.py,
+    the claims file, the attempt record, the question file and the README, with the paper's full text.
+    No finding is rated critical; the verifier checked finding 9 (rated major) against cell 21 and found
+    major acceptable. Its report is transcripts/arsenault-2019/verifier-2-report.md.
+  results:
+  - claim: fig1-detection-response
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agree. z is 22.74 under reading (b) and 36.83 under (c), both outside 17.79 +/- 1.78 (cell
+      24). The pairing deviation's "which another pairing would not give" is inferred, not shown; at 0%
+      and 25% the paper's p are 15.7 and 7.1 times the notebook's (cell 36).
+    response: No change of outcome. The pairing deviation now gives the ratios for all five probabilities
+      and drops the clause about another pairing.
+  - claim: fig1-detection-no-reward-difference
+    agrees: true
+    outcome: reproduced
+    reason: Agree, as with the other MUA outcomes; figures are in cells 27, 30, 33 and 36.
+    response: No change.
+  - claim: fig1b-reward-probability-effect
+    agrees: true
+    outcome: reproduced
+    reason: Agree, as with the other MUA outcomes; figures are in cells 27, 30, 33 and 36.
+    response: No change.
+  - claim: fig1b-all-pairs-differ
+    agrees: true
+    outcome: reproduced
+    reason: Agree, as with the other MUA outcomes; figures are in cells 27, 30, 33 and 36.
+    response: No change.
+  - claim: fig1-all-sessions
+    agrees: true
+    outcome: blocked
+    reason: Agree. The file list in cell 17 and the descriptor text in cell 5 support the blocked outcomes.
+    response: No change.
+  - claim: supptable1-prediction-error-sign
+    agrees: true
+    outcome: reproduced
+    reason: 'Agree. "Each change significant" rests on pairing trials across windows by row order. The
+      record lists this as a deviation but does not set assumed true. The evidence for it is good at 50
+      to 100%: the paper''s p are 1.17, 1.11 and 0.92 times the uncorrected p (cell 36). I would flag
+      it as assumed, but the outcome stands either way. The deviation''s "which another pairing would
+      not give" is inferred, not shown.'
+    response: No change of outcome. The outcome is now flagged assumed, the pairing deviation says so,
+      and it gives the ratios at 0 and 25% (15.7 and 7.1) in place of the clause about another pairing.
+      The conclusion cell no longer says another pairing would change z.
+  - claim: exp1-color-task-no-difference
+    agrees: true
+    outcome: blocked
+    reason: Agree. The file list in cell 17 and the descriptor text in cell 5 support the blocked outcomes.
+    response: No change.
+  - claim: fig2d-control-vf-no-change
+    agrees: true
+    outcome: blocked
+    reason: Agree. The file list in cell 17 and the descriptor text in cell 5 support the blocked outcomes.
+    response: No change.
+  - claim: fig2e-paired-vf-increase
+    agrees: true
+    outcome: blocked
+    reason: Agree. The file list in cell 17 and the descriptor text in cell 5 support the blocked outcomes.
+    response: No change.
+  - claim: suppfig2-pitv-interaction
+    agrees: true
+    outcome: blocked
+    reason: Agree. The file list in cell 17 and the descriptor text in cell 5 support the blocked outcomes.
+    response: No change.
+  - claim: fig3-searchlight-pitv-post
+    agrees: true
+    outcome: blocked
+    reason: Agree. The file list in cell 17 and the descriptor text in cell 5 support the blocked outcomes.
+    response: No change.
+  - claim: exp2-color-task-no-difference
+    agrees: true
+    outcome: blocked
+    reason: Agree. The file list in cell 17 and the descriptor text in cell 5 support the blocked outcomes.
+    response: No change.
+  - claim: exp2-parathreshold-dprime-level
+    agrees: true
+    outcome: blocked
+    reason: Agree. The file list in cell 17 and the descriptor text in cell 5 support the blocked outcomes.
+    response: No change.
+  - claim: fig4f-dprime-interaction
+    agrees: true
+    outcome: reproduced
+    reason: 'Agree (cell 42). Claims-file gap, to report and not correct: the claims file''s random-effects
+      readings leave out the single grouping factor that reproduces the paper''s numbers; the AIC of 3249.44
+      comes from monkey:round, while the claims file''s monkey/round gives 3251.44.'
+    response: No change. The gap is already asked of a reader in questions/arsenault-2019.yaml.
+  - claim: suppfig4a-sensitivity-index-all-rounds
+    agrees: true
+    outcome: reproduced
+    reason: Agree. The assumption is stated and reasonable. An sem across bins of a paired-minus-control
+      index needs a value per bin, which only the bin-by-bin reading gives. Both readings are shown, 6/6
+      and 5/6 (cell 45).
+    response: No change.
+  - claim: fig4g-c-criterion-interaction
+    agrees: true
+    outcome: reproduced
+    reason: 'Agree. The assumption is stated and reasonable. The single grouping factor monkey:round:coh
+      reproduces F, df and AIC for both the slopes and the intercepts models (cells 48 and 49). Under
+      the claims file''s readings (a) and (b) the slopes model has p > 0.05 from every fit. But the text
+      is not supported by the numbers: the slopes df of 47.42 appears in no output (cell 48 prints 47.394,
+      and the BOBYQA starts give 47.402, 55.250, 54.578 and 47.409); the lowest-deviance start ties with
+      start 0.1 (47.402); the round-1 response says the df is now 47.42 while cell 48 prints 47.394; the
+      BOBYQA df range is 47.40 to 55.25, not 47.3 to 55.3; and the nested and crossed ranges look carried
+      over from an earlier run (printed, F 2.700 to 4.409, p 0.1107 to 0.5411, df 0.378 to 3.631). The
+      conclusion does not change, since no fit has p < 0.05.'
+    response: No change of outcome. The run the verifier read and this round's re-run differ in the last
+      digits of the slope fits; two re-runs on one machine give identical outputs, so the difference is
+      between machines. Cell 49 now prints the F, df and p ranges over the L-BFGS-B fits and the BOBYQA
+      starts, and cell 50, the record's notes, deviation, finding 6, the round-1 response and the question
+      file now quote this run's printed values (slopes df 47.42 from 47.417; BOBYQA 47.29 to 55.32 df
+      with the two lowest-deviance starts at 47.29 and 47.43; nested and crossed F 2.68 to 4.41, p 0.10
+      to 0.39, df 0.75 to 3.98). The text says the last digits differ between machines. Still no lme4
+      fit and no Kenward-Roger df, as R is not available.
+  - claim: suppfig4b-bias-index-all-rounds
+    agrees: true
+    outcome: reproduced
+    reason: Agree (cell 52).
+    response: No change.
+  - claim: fig5a-exp3-control-vf-no-change
+    agrees: true
+    outcome: blocked
+    reason: Agree. The file list in cell 17 and the descriptor text in cell 5 support the blocked outcomes.
+    response: No change.
+  - claim: fig5b-exp3-paired-vf-increase
+    agrees: true
+    outcome: blocked
+    reason: Agree. The file list in cell 17 and the descriptor text in cell 5 support the blocked outcomes.
+    response: No change.
+  - claim: no-frontoparietal-or-valence-changes
+    agrees: true
+    outcome: blocked
+    reason: Agree. The file list in cell 17 and the descriptor text in cell 5 support the blocked outcomes.
     response: No change.
