@@ -58,7 +58,7 @@ outcomes:
   deviations:
   - >-
     Events.nev of sessions 2 and 3 is read from the raw archives (14.2 and 12.5 GB), streamed until it
-    is found (118 members, about 17 min); the preprocessed archive holds it for session 1 only.
+    is found (118 members; the loading of all data, these archives included, took 818 s and 1949 to 1970 s in the runs of this attempt); the preprocessed archive holds it for session 1 only.
   - >-
     The Falcon hardware time of a 10 ms bin is taken as that of its first sample, so the first sample
     after the N bins is that time plus 10 ms. This is assumed from the data (TTLs follow the Falcon time
@@ -73,8 +73,7 @@ outcomes:
     The stress-test recordings (artificial square-wave spikes from test boards, Methods, Stress tests
     of closed-loop system) are not in hc-19. The bucket's file list (checksums.md5, filelist.txt) holds
     three sessions, each with a raw Neuralynx archive, a video archive and falcon_files.tar.gz, plus PreprocessedDatasets.tar.gz
-    and the documentation. The notebook lists every member of the three Falcon archives (348 to 361 members
-    each): config_files, encodingmodel_precomputations, log, and output runs prerun, sleep (sleep1 and
+    and the documentation. The notebook lists every member of the three Falcon archives (457, 361 and 348 members): config_files, encodingmodel_precomputations, log, and output runs prerun, sleep (sleep1 and
     sleep2 in session 1) and postrun of the rat's sessions; no member name holds 'stress', 'test' or 'board'.
     The paper names no other archive for them.
   output: sanity
@@ -347,8 +346,7 @@ outcomes:
     6 of 12 values are within tolerance under the main reading and 4, 5 and 6 of 12 under the other split
     readings, below the 9 for a partial outcome. Replay counts are within tolerance in RUN2 of all sessions
     and REST of session 3; REST of sessions 1 and 2 has more (50 against 42, 97 against 68). Joint counts
-    in RUN2 are lower (main reading 49, 34, 24 against 85, 77, 62). Over the five seeds 5 or 6 of 12 values
-    are within tolerance (main reading).
+    in RUN2 are lower (main reading 49, 34, 24 against 85, 77, 62). Over the five seeds 5 or 6 of 12 values are within tolerance (main reading). Checks of the labels (output replay-label-diagnostics) do not find the cause: rolling each time bin's posterior over the whole grid, the other reading of the Methods' shuffle, gives 0 of 12 (REST 131, 155 and 210 replay bursts); a bias max score threshold of 3.5 or 4 lowers the REST and RUN2 counts together (1 and 0 of 12). Of the long RUN2 bursts with a half that has replay, 98 of 147, 138 of 172 and 144 of 168 have replay as a whole and a bias max not lower than that of both halves, and are kept as single content; this is where the joint events are missing.
 - claim: fig4b-sensitivity-specificity
   outcome: reproduced
   notebook: reproduce_ciliberti_2018.ipynb
@@ -362,7 +360,7 @@ outcomes:
     the widened ranges. Comparing the bias max scores with both halves gives the same; comparing with
     the half with replay only gives a median sensitivity of 0.668 (bias max) or 0.693 (scores), below
     0.702, so the outcome depends on that reading. With the labels of the five seeds the median sensitivity
-    is 0.707 to 0.725 and specificity 0.701 to 0.707, all within tolerance.
+    is 0.707 to 0.725 and specificity 0.701 to 0.707, all within tolerance. The margin is thin: 0.707 against a lower bound of 0.702.
   deviations:
   - >-
     The outcome rests on the split rule of the main reading (the full burst's bias max lower than that
@@ -441,7 +439,7 @@ outcomes:
     25 of 42 values within tolerance under the main reading, 15, 25 and 23 under the other split readings,
     and 25 to 28 over the five seeds; the criterion needs 34 for a partial outcome. Specificity and FDR
     mostly agree with Table 3; REST sensitivity of sessions 1 and 2 is lower (0.79 and 0.72 against 0.95
-    and 0.86) and FOR is higher in every epoch, so informedness and MCC are lower in four epochs.
+    and 0.86) and FOR is higher in every epoch, so informedness is lower in all six epochs (outside tolerance in four) and MCC lower in five (outside tolerance in two).
 - claim: fig4b-unbiased-measures-above-chance
   outcome: partially_reproduced
   notebook: reproduce_ciliberti_2018.ipynb
@@ -463,8 +461,7 @@ outcomes:
   - 0.975
   notes: >-
     Under reading (a), medians over epochs, the median content accuracy is 0.922 (REST 0.895, RUN2 0.975),
-    every epoch between 0.769 and 0.982; within the criterion under both split readings (other reading
-    0.942, 0.919, 0.990). Under reading (b), pooled, REST is 0.842 under the main reading, outside tolerance.
+    every epoch between 0.769 and 0.982; within the criterion under all four split readings (medians 0.922, 0.977, 0.922 and 0.942). Under reading (b), pooled, REST is 0.842 under the main reading, outside tolerance.
     Over the five seeds the median is 0.922 to 0.926 and the lowest epoch 0.756 to 0.771, inside the widened
     range.
 - claim: table2-content-accuracy-per-epoch
@@ -705,8 +702,7 @@ outcomes:
     The median sensitivity per size rises with size (Spearman 0.881 in REST, 0.560 in RUN2) and the median
     FDR and FOR fall (REST -0.947 and -0.908, RUN2 -0.903 and -0.679). From 1 to 14 tetrodes the median
     sensitivity changes by 0.168 in REST and 0.108 in RUN2 and the false-positive rate by -0.035 and -0.106,
-    so the change in sensitivity is the larger, in RUN2 by a small margin. The criterion holds under all
-    five seeds.
+    so the change in sensitivity is the larger, in RUN2 by a small margin. The criterion holds under all five seeds. That margin rests on the size-14 end point, a single subset (all tetrodes), whose RUN2 sensitivity is 0.504 against 0.727 at size 12; with size 12 or 13 as the end point the RUN2 changes are 0.330 or 0.269 in sensitivity against 0.049 or -0.017 in false-positive rate (REST 0.179 or 0.171 against -0.021 or -0.029).
   notebook: subsampling_ciliberti_2018.ipynb
   output: claim:figs6-1-sensitivity-drives-mcc
   assumed: true
@@ -793,7 +789,10 @@ findings:
     252 or 253 bins) belong to each arm, and how were the bias max shuffles drawn? With the arms taken
     from the gaps in the posterior mass and a per-bin circular shift of the three arm masses, REST has
     more replay bursts than Table 1 (0.216 against 0.185) and fewer joint events, which carries into sensitivity,
-    FOR and the Table 3 and 4 values.
+    FOR and the Table 3 and 4 values. The other reading of the shuffle, rolling each time bin's posterior
+    over the whole grid, gives far more replay bursts (REST 131, 155 and 210 against 42, 68 and 134), and
+    no bias max score threshold fits REST and RUN2 together (output replay-label-diagnostics of
+    reproduce_ciliberti_2018.ipynb), so neither explains the difference.
 - kind: methods_unavailable
   statement: >-
     Question for the authors. In Table 4, which live MCC is compared with the optimum (Table 3 or the
@@ -805,7 +804,7 @@ findings:
   statement: >-
     Events.nev, which holds the detection TTLs of the closed loop, is in PreprocessedDatasets.tar.gz for
     session 1 only. For sessions 2 and 3 it is only inside the raw Neuralynx archives (14.2 and 12.5 GB),
-    as member 118 of each, so a user needs about 17 min of streaming to read the hits of those sessions.
+    as member 118 of each, so a user must stream the start of a 12.5 or 14.2 GB archive to read the hits of those sessions.
     The info.yaml files with the epochs are likewise only in the raw archives.
 inputs: []
 verifications:
@@ -818,7 +817,7 @@ verifications:
     the conclusion cells and the summary removed, the helper module hc19.py and the claims file, with
     the paper's full text. The verifier ran synthetic checks of detect_bursts, line_fit, bias_measures,
     classify_burst, metrics and playback, and read the archive's file list. It had no attempt record.
-    Its report is transcripts/ciliberti-2018/verifier-1-report.md.
+    Its report is transcripts/ciliberti-2018/verifier-1-report.md. The cell numbers in the reasons are those of the notebooks it read in round 1, not of the re-executed ones.
   results:
   - claim: fig1c-compression-run-decoding
     agrees: true
@@ -977,7 +976,8 @@ verifications:
   - claim: table1-replay-per-epoch
     agrees: true
     outcome: not_reproduced
-    reason: 'Cell 40: 5-6 of 12 (9 needed).'
+    reason: >-
+      Cell 40: 5-6 of 12 (9 needed). (Problem 2) The paper's reading of the split rule (the full event's bias max lower than the halves') was never run; it bears on the joint counts.
     response: No change of outcome; 6 of 12 under the new main reading, 4 to 6 under the others.
   - claim: fig4b-sensitivity-specificity
     agrees: true
@@ -994,8 +994,7 @@ verifications:
     agrees: false
     outcome: not_reproduced
     reason: >-
-      Cell 49: 3 of 6 under every reading. Median FOR is 0.151 against 0.11, and REST FOR is about 0.05
-      against 0.02.
+      Cell 49: 3 of 6 under every reading. Median FOR is 0.151 against 0.11, and REST FOR is about 0.05 against 0.02. (Problem 2) The paper's reading of the split rule (the full event's bias max lower than the halves') was never run; it bears on the split-event scoring behind this claim.
     response: >-
       Kept as partially_reproduced: FDR exceeds FOR in both epoch types and the three FDR values are within
       tolerance, while the FOR values are not; the criterion gives no rule for a partial outcome, so the
@@ -1004,14 +1003,15 @@ verifications:
   - claim: table3-performance-per-epoch
     agrees: true
     outcome: not_reproduced
-    reason: 'Cell 51: 23-25 of 42 (seeds give up to 28); 34 needed.'
+    reason: >-
+      Cell 51: 23-25 of 42 (seeds give up to 28); 34 needed. (Problem 2) The paper's reading of the split rule (the full event's bias max lower than the halves') was never run; it bears on the split-event scoring behind this claim.
     response: No change of outcome; 25 of 42 under the new main reading, 15 to 25 under the others.
   - claim: fig4b-unbiased-measures-above-chance
     agrees: false
     outcome: not_reproduced
     reason: >-
       Cell 53: all measures are positive (the paper's chance level is 0, a random classifier), but the
-      minimum chi2 is 45.0 (seeds 44-48), below 50, in 3 epochs under every reading.
+      minimum chi2 is 45.0 (seeds 44-48), below 50, in 3 epochs under every reading. (Problem 2) The paper's reading of the split rule (the full event's bias max lower than the halves') was never run; it bears on the split-event scoring behind this claim.
     response: >-
       Kept as partially_reproduced: the measures are positive and every epoch is significant (p at most
       2.0e-11), but the stated bound chi2 > 50 and p < 2e-12 holds in 3 of 6 epochs; the criterion gives
@@ -1144,3 +1144,388 @@ verifications:
       Decoding cell 10, both epochs: SD rho about -0.95; all Hellinger distances and sharpness rise with
       size (rho >= 0.99).
     response: No change.
+- date: '2026-12-15'
+  kind: agent
+  by: >-
+    Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebooks)
+  reviewed: >-
+    Round 2. The full executed notebooks reproduce_ciliberti_2018.ipynb, decoding_ciliberti_2018.ipynb
+    and subsampling_ciliberti_2018.ipynb with their conclusions and summaries, the helper module
+    hc19.py, the claims file, the attempt record and the README, with the paper's full text. It agreed
+    with every outcome. No finding in the record is rated critical, so it reviewed none; it found the
+    minor ratings supported by the outputs. Its report is
+    transcripts/ciliberti-2018/verifier-2-report.md. The cell numbers in the reasons are those of the
+    notebooks it read, before the two cells of replay-label-diagnostics were added after table1-replay-
+    per-epoch.
+  results:
+  - claim: fig1c-compression-run-decoding
+    agrees: true
+    outcome: blocked
+    reason: >-
+      Agrees that it is blocked, with the reason stated plainly: the method was not implemented. The
+      data are present. fig1c and fig1d remain blocked without an attempt, although the data are
+      present.
+    response: >-
+      Kept blocked as other. A reimplementation of the compressed kernel density estimator would be an
+      analysis not yet run, and a change of outcome that needs one waits for a new attempt
+      (docs/protocol.md, Hand over for verification). The notes say that the inputs are in the data set.
+  - claim: fig1d-compression-map-changes
+    agrees: true
+    outcome: blocked
+    reason: >-
+      Same as fig1c: blocked, the method was not implemented, and the data are present.
+    response: >-
+      Kept blocked as other, for the same reason as fig1c-compression-run-decoding.
+  - claim: fig1e-added-latency
+    agrees: true
+    outcome: partially_reproduced
+    reason: >-
+      Cell 88 pools 2123 detections: median 1.000 ms (within tolerance), 95th percentile 1.750 ms (not
+      within). The assumption that the Falcon time stamp marks the bin's first sample is stated in cell
+      9 and is reasonable: no TTL comes less than 10.4 ms after its Falcon time. The deviation's
+      "streamed until it is found (118 members, about 17 min)" is not supported: cell 1 prints that all
+      loading took 818 s, about 13.6 min; the finding about Events.nev and the README say the same.
+    response: >-
+      Corrected the deviation, finding 8 and the README: the loading of all data, these archives
+      included, took 818 s in the reviewed run and 1949 to 1970 s in this revision's runs, and the
+      README gives these times. Outcome unchanged.
+  - claim: figs1-2-stress-test-scaling
+    agrees: true
+    outcome: blocked
+    reason: >-
+      Cell 6 lists the three Falcon archives and finds no stress-test members. The notes' "348 to 361
+      members each" is wrong: cell 6 prints 457, 361 and 348; session 1 has 457.
+    response: >-
+      Corrected the notes to 457, 361 and 348 members. Outcome unchanged.
+  - claim: figs1-3-run1-decoding
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      Agrees; the outcome matches its cell.
+    response: >-
+      No change.
+  - claim: figs1-4-few-laps
+    agrees: true
+    outcome: not_reproduced
+    reason: >-
+      Agrees; the outcome matches its cell.
+    response: >-
+      No change.
+  - claim: reference-burst-counts
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      Agrees; the outcome matches its cell.
+    response: >-
+      No change.
+  - claim: reference-burst-durations
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      Agrees; the outcome matches its cell.
+    response: >-
+      No change.
+  - claim: table1-bursts-per-epoch
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      Agrees; the outcome matches its cell.
+    response: >-
+      No change.
+  - claim: run2-bursts-at-reward
+    agrees: true
+    outcome: partially_reproduced
+    reason: >-
+      Cell 30 gives 0.676 of bursts with a known position, 0.497 when the 975 unknown bursts are placed
+      from the tracking around them, and 0.374 when they are left out.
+    response: >-
+      No change.
+  - claim: online-hits-in-bursts
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      Agrees; the outcome matches its cell.
+    response: >-
+      No change.
+  - claim: fig2a-detections-after-onset
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      Agrees; the outcome matches its cell.
+    response: >-
+      No change.
+  - claim: table2-out-of-burst-rate
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      Agrees; the outcome matches its cell.
+    response: >-
+      No change.
+  - claim: run2-false-positives-moving
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      Agrees; the outcome matches its cell.
+    response: >-
+      No change.
+  - claim: fig2bd-detected-bursts-higher-scores
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      With the corrected random model (random sets of 1632 bursts), cell 53 shows 5 of 5 measures below
+      both bands, under all seeds. The assumption (random sets of the detected size, and posterior-
+      weighted |r|) is stated and reasonable. The record has it as assumed, but cell 55 and the README
+      say plain "reproduced".
+    response: >-
+      The result cell, the notebook's summary and the README now say "reproduced, resting on an
+      assumption". Outcome unchanged.
+  - claim: replay-fraction
+    agrees: true
+    outcome: partially_reproduced
+    reason: >-
+      In round 1 the verifier rated it not reproduced. The criteria give no rule for a partial outcome;
+      the record now applies the protocol's general rule, and some stated parts hold while others fail
+      (cell 47). It accepts partially reproduced. Still open and bearing on a conclusion: problem 7, the
+      replay labels. REST has more replay bursts than Table 1 (50 against 42, 97 against 68) and there
+      are fewer joint events. Arms taken from the content nodes change only 5 labels, the line-fit
+      reading changes none, and no labels are deposited, so the cause is still unknown.
+    response: >-
+      Added the output replay-label-diagnostics, which narrows the cause without finding it: the other
+      reading of the Methods' shuffle (each time bin's posterior rolled over the whole grid) gives 0 of
+      12 Table 1 counts within tolerance (REST 131, 155 and 210 replay bursts); a bias max score
+      threshold of 3.5 or 4 lowers REST and RUN2 counts together (1 and 0 of 12); and the missing joint
+      events are long RUN2 bursts that have replay as a whole and in a half and whose bias max is not
+      lower than that of both halves (98 of 147, 138 of 172, 144 of 168), which the split rule keeps as
+      single content. The labels of the paper are not deposited, so the cause stays unknown; the outcome
+      is unchanged and the notes and finding 6 say this.
+  - claim: table1-replay-per-epoch
+    agrees: true
+    outcome: not_reproduced
+    reason: >-
+      Agrees; the outcome matches its cell. Still open and bearing on a conclusion: problem 7, the
+      replay labels. REST has more replay bursts than Table 1 (50 against 42, 97 against 68) and there
+      are fewer joint events. Arms taken from the content nodes change only 5 labels, the line-fit
+      reading changes none, and no labels are deposited, so the cause is still unknown.
+    response: >-
+      Added the output replay-label-diagnostics, which narrows the cause without finding it: the other
+      reading of the Methods' shuffle (each time bin's posterior rolled over the whole grid) gives 0 of
+      12 Table 1 counts within tolerance (REST 131, 155 and 210 replay bursts); a bias max score
+      threshold of 3.5 or 4 lowers REST and RUN2 counts together (1 and 0 of 12); and the missing joint
+      events are long RUN2 bursts that have replay as a whole and in a half and whose bias max is not
+      lower than that of both halves (98 of 147, 138 of 172, 144 of 168), which the split rule keeps as
+      single content. The labels of the paper are not deposited, so the cause stays unknown; the outcome
+      is unchanged and the notes and finding 6 say this.
+  - claim: fig4b-sensitivity-specificity
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      The median sensitivity is 0.707 against a lower bound of 0.702, so the margin is thin. The
+      assumption (split rule: the full burst's bias max lower than that of both halves) is stated and
+      follows the Methods' wording. Listed among the fragile outcomes.
+    response: >-
+      The notes now say that the margin is thin (0.707 against 0.702). Outcome unchanged.
+  - claim: fig4b-for-fdr
+    agrees: true
+    outcome: partially_reproduced
+    reason: >-
+      Rated not reproduced in round 1. Some stated parts hold while others fail (cell 62); with the
+      protocol's general rule it accepts partially reproduced. Still open and bearing on a conclusion:
+      problem 7, the replay labels. REST has more replay bursts than Table 1 (50 against 42, 97 against
+      68) and there are fewer joint events. Arms taken from the content nodes change only 5 labels, the
+      line-fit reading changes none, and no labels are deposited, so the cause is still unknown.
+    response: >-
+      Added the output replay-label-diagnostics, which narrows the cause without finding it: the other
+      reading of the Methods' shuffle (each time bin's posterior rolled over the whole grid) gives 0 of
+      12 Table 1 counts within tolerance (REST 131, 155 and 210 replay bursts); a bias max score
+      threshold of 3.5 or 4 lowers REST and RUN2 counts together (1 and 0 of 12); and the missing joint
+      events are long RUN2 bursts that have replay as a whole and in a half and whose bias max is not
+      lower than that of both halves (98 of 147, 138 of 172, 144 of 168), which the split rule keeps as
+      single content. The labels of the paper are not deposited, so the cause stays unknown; the outcome
+      is unchanged and the notes and finding 6 say this.
+  - claim: table3-performance-per-epoch
+    agrees: true
+    outcome: not_reproduced
+    reason: >-
+      Agrees; the outcome matches its cell. The notes' "informedness and MCC are lower in four epochs"
+      is not supported: cell 65 shows informedness lower in all 6 epochs and outside tolerance in 4; MCC
+      is lower in 5 and outside tolerance in 2. Still open and bearing on a conclusion: problem 7, the
+      replay labels. REST has more replay bursts than Table 1 (50 against 42, 97 against 68) and there
+      are fewer joint events. Arms taken from the content nodes change only 5 labels, the line-fit
+      reading changes none, and no labels are deposited, so the cause is still unknown.
+    response: >-
+      Corrected the notes to the counts of cell 65. Added the output replay-label-diagnostics, which
+      narrows the cause without finding it: the other reading of the Methods' shuffle (each time bin's
+      posterior rolled over the whole grid) gives 0 of 12 Table 1 counts within tolerance (REST 131, 155
+      and 210 replay bursts); a bias max score threshold of 3.5 or 4 lowers REST and RUN2 counts
+      together (1 and 0 of 12); and the missing joint events are long RUN2 bursts that have replay as a
+      whole and in a half and whose bias max is not lower than that of both halves (98 of 147, 138 of
+      172, 144 of 168), which the split rule keeps as single content. The labels of the paper are not
+      deposited, so the cause stays unknown; the outcome is unchanged and the notes and finding 6 say
+      this.
+  - claim: fig4b-unbiased-measures-above-chance
+    agrees: true
+    outcome: partially_reproduced
+    reason: >-
+      Rated not reproduced in round 1. Some stated parts hold while others fail (cell 68); with the
+      protocol's general rule it accepts partially reproduced.
+    response: >-
+      No change.
+  - claim: content-accuracy
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      Agrees; the outcome matches its cell. The notes' "under both split readings" is not supported: the
+      notebook runs four readings, and all four pass (cell 71).
+    response: >-
+      Corrected the notes: within the criterion under all four split readings (medians 0.922, 0.977,
+      0.922 and 0.942).
+  - claim: table2-content-accuracy-per-epoch
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      Agrees; the outcome matches its cell.
+    response: >-
+      No change.
+  - claim: fig4cd-detection-latency
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      Agrees; the outcome matches its cell. The markdown before the latency cells, "Session 1 uses the
+      TTL times; sessions 2 and 3 the end of the triggering bin", is stale: cells 17 and 79 use TTL
+      times in all sessions.
+    response: >-
+      Corrected that markdown cell: a detection is timed by its TTL in all three sessions.
+  - claim: latency-replay-bursts
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      Agrees; the outcome matches its cell. The README's "the latencies exactly" is not supported for
+      replay bursts: the median is 52.7 ms against 51.0 (cell 80).
+    response: >-
+      Corrected the README: the latencies of all detected bursts match exactly, those of replay and long
+      bursts within tolerance (52.7 ms against 51.0, 62.0 ms against 58.3).
+  - claim: latency-long-bursts
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      Agrees; the outcome matches its cell. The README's "the latencies exactly" is not supported for
+      long bursts: 62.0 ms against 58.3 (cell 81).
+    response: >-
+      Corrected the README, as for latency-replay-bursts.
+  - claim: table2-latency-per-epoch
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      Agrees; the outcome matches its cell. The latencies are exact only for all detected bursts (cells
+      79 and 82).
+    response: >-
+      No change.
+  - claim: figs5-thresholds-tradeoff
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      Agrees that the criterion is met. But the deciding RUN2 FDR correlation is -0.021, effectively
+      zero, and the other three split readings give +0.009, +0.003 and +0.199 (cell 96). The outcome is
+      knife-edge, and it rests on a main reading that was adopted in this round. The record says this.
+      The README's "the playback at the live thresholds against the live detections (one for one)" is
+      not supported: cell 92 shows a near match, 120 simulated against 119 live, and 198 of 199.
+    response: >-
+      Corrected the README to a near match with the counts of cell 92. The notes already say that the
+      deciding correlation is near zero. Outcome unchanged.
+  - claim: table4-rest-suboptimal
+    agrees: true
+    outcome: not_reproduced
+    reason: >-
+      Agrees; the outcome matches its cell. Still open and bearing on a conclusion: problem 7, the
+      replay labels. REST has more replay bursts than Table 1 (50 against 42, 97 against 68) and there
+      are fewer joint events. Arms taken from the content nodes change only 5 labels, the line-fit
+      reading changes none, and no labels are deposited, so the cause is still unknown.
+    response: >-
+      Added the output replay-label-diagnostics, which narrows the cause without finding it: the other
+      reading of the Methods' shuffle (each time bin's posterior rolled over the whole grid) gives 0 of
+      12 Table 1 counts within tolerance (REST 131, 155 and 210 replay bursts); a bias max score
+      threshold of 3.5 or 4 lowers REST and RUN2 counts together (1 and 0 of 12); and the missing joint
+      events are long RUN2 bursts that have replay as a whole and in a half and whose bias max is not
+      lower than that of both halves (98 of 147, 138 of 172, 144 of 168), which the split rule keeps as
+      single content. The labels of the paper are not deposited, so the cause stays unknown; the outcome
+      is unchanged and the notes and finding 6 say this.
+  - claim: table4-run2-lower-mua
+    agrees: true
+    outcome: partially_reproduced
+    reason: >-
+      Rated not reproduced in round 1. Some stated parts hold while others fail (cell 102); with the
+      protocol's general rule it accepts partially reproduced. Still open and bearing on a conclusion:
+      problem 7, the replay labels. REST has more replay bursts than Table 1 (50 against 42, 97 against
+      68) and there are fewer joint events. Arms taken from the content nodes change only 5 labels, the
+      line-fit reading changes none, and no labels are deposited, so the cause is still unknown.
+    response: >-
+      Added the output replay-label-diagnostics, which narrows the cause without finding it: the other
+      reading of the Methods' shuffle (each time bin's posterior rolled over the whole grid) gives 0 of
+      12 Table 1 counts within tolerance (REST 131, 155 and 210 replay bursts); a bias max score
+      threshold of 3.5 or 4 lowers REST and RUN2 counts together (1 and 0 of 12); and the missing joint
+      events are long RUN2 bursts that have replay as a whole and in a half and whose bias max is not
+      lower than that of both halves (98 of 147, 138 of 172, 144 of 168), which the split rule keeps as
+      single content. The labels of the paper are not deposited, so the cause stays unknown; the outcome
+      is unchanged and the notes and finding 6 say this.
+  - claim: figs5-accuracy-latency-unaffected
+    agrees: true
+    outcome: not_reproduced
+    reason: >-
+      Agrees; the outcome matches its cell.
+    response: >-
+      No change.
+  - claim: figs5-3-window-tradeoff
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      Now agrees. The variant with the threshold scaled to 20 ms bins leaves the MCC correlations at
+      0.334 and 0.035 (cell 108), and the criterion needs only positive correlations under one reading.
+      That RUN2 correlation of 0.035 is effectively zero.
+    response: >-
+      No change; the notes say that the MCC correlation is weak.
+  - claim: fig6a-tetrodes-improve-detection
+    agrees: true
+    outcome: partially_reproduced
+    reason: >-
+      Agrees (subsampling notebook, cell 11). The assumptions are stated and reasonable: an uncompressed
+      decoder, and the subset MUA threshold set from the subset's own RUN1 statistics. For context, the
+      uncompressed decoder at 14 tetrodes gives a REST MCC of 0.529, against 0.415 for the Falcon-
+      posterior optimum in cell 94, so the subsets are not the paper's online model.
+    response: >-
+      The result cell and the notebook's summary now say "resting on an assumption", as the record does.
+      Outcome unchanged.
+  - claim: fig6a-latency-and-nonburst
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      Agrees (subsampling notebook, cell 14). The assumptions are stated and reasonable.
+    response: >-
+      No change.
+  - claim: figs6-1-sensitivity-drives-mcc
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      Agrees (subsampling notebook, cell 17). In RUN2 sensitivity changes by 0.108 against a false-
+      positive-rate change of 0.106. The size-14 end point is a single subset whose sensitivity drops
+      from 0.727 at size 12 to 0.504, so the margin is fragile. The record has it as assumed, but cell
+      18 and the README say plain "reproduced".
+    response: >-
+      Added to the cell the changes with size 12 or 13 as the end point: in RUN2 0.330 or 0.269 in
+      sensitivity against 0.049 or -0.017 in false-positive rate, so the criterion's comparison does not
+      depend on the single size-14 subset; the notes say this. The result cell, the summary and the
+      README now say "reproduced, resting on an assumption". Outcome unchanged.
+  - claim: figs6-2-mua-sharpness-separation
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      Agrees; the outcome matches its cell.
+    response: >-
+      No change.
+  - claim: fig6bc-run-decoding-weak-predictor
+    agrees: true
+    outcome: partially_reproduced
+    reason: >-
+      Agrees (subsampling notebook, cell 20). The assumptions are stated and reasonable.
+    response: >-
+      The result cell and the notebook's summary now say "resting on an assumption", as the record does.
+      Outcome unchanged.

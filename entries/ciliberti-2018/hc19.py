@@ -359,17 +359,31 @@ def _arm_mass(P, arms):
     return np.stack([P[:, s].sum(1) for s in arms], 1)   # (T, 3)
 
 
-def bias_measures(P, arms, rng, nshuffle=2000):
+def bias_measures(P, arms, rng, nshuffle=2000, shuffle="arms"):
     """Bias per arm, bias max scaled to [0, 1], and its z-score against shuffles that circularly
-    shift the arm masses of each time bin independently [paper, Bias]."""
+    shift the arm masses of each time bin independently [paper, Bias]. shuffle='grid' is the other
+    reading of "a random circular shift of positions across the three arms": each time bin's
+    posterior is rolled by a random number of grid bins over the whole linearised grid [assumed,
+    a diagnostic variant]."""
     M = _arm_mass(P, arms)
     bias = M.mean(0)
     k = int(np.argmax(bias))
     bmax = (bias[k] - 1 / 3) / (2 / 3)
-    sh = rng.integers(0, 3, size=(nshuffle, len(M)))
-    idx = (np.arange(3)[None, None, :] + sh[:, :, None]) % 3
-    Ms = np.take_along_axis(np.broadcast_to(M, (nshuffle,) + M.shape), idx, 2)
-    null = (Ms.mean(1).max(1) - 1 / 3) / (2 / 3)
+    if shuffle == "grid":
+        T, X = P.shape
+        cs = np.concatenate([np.zeros((T, 1)), np.cumsum(np.concatenate([P, P], 1), 1)], 1)
+        sh = rng.integers(0, X, size=(nshuffle, T))
+        ti = np.arange(T)[None, :]
+        nb = np.zeros((nshuffle, 3))
+        for a, s in enumerate(arms):
+            lo = (s.start - sh) % X          # rolled by sh, the arm holds the mass that was at lo..
+            nb[:, a] = (cs[ti, lo + (s.stop - s.start)] - cs[ti, lo]).mean(1)
+        null = (nb.max(1) - 1 / 3) / (2 / 3)
+    else:
+        sh = rng.integers(0, 3, size=(nshuffle, len(M)))
+        idx = (np.arange(3)[None, None, :] + sh[:, :, None]) % 3
+        Ms = np.take_along_axis(np.broadcast_to(M, (nshuffle,) + M.shape), idx, 2)
+        null = (Ms.mean(1).max(1) - 1 / 3) / (2 / 3)
     sd = null.std()
     z = (bmax - null.mean()) / sd if sd > 0 else (np.inf if bmax > null.mean() else 0.0)
     return bias, k, bmax, z
@@ -436,8 +450,8 @@ def correlation_measures(P, arms, k, rng, nshuffle=2000):
     return r, float((r - null.mean()) / sd) if sd > 0 else 0.0
 
 
-def score_part(P, arms, rng, renorm=False, with_corr=False, nshuffle=2000):
-    bias, k, bmax, z = bias_measures(P, arms, rng, nshuffle)
+def score_part(P, arms, rng, renorm=False, with_corr=False, nshuffle=2000, shuffle="arms"):
+    bias, k, bmax, z = bias_measures(P, arms, rng, nshuffle, shuffle)
     lf, _ = line_fit(P[:, arms[k]], renorm=renorm)
     out = {"arm": k, "bias_max": bmax, "bias_max_score": z, "line_fit": lf}
     if with_corr:
@@ -446,7 +460,7 @@ def score_part(P, arms, rng, renorm=False, with_corr=False, nshuffle=2000):
 
 
 def classify_burst(P, duration, arms, rng, renorm=False, split_rule="both", with_corr=False,
-                   nshuffle=2000, bms_thr=3.0, lf_thr=0.1, compare="bias_max"):
+                   nshuffle=2000, bms_thr=3.0, lf_thr=0.1, compare="bias_max", shuffle="arms"):
     """Replay label of one burst [paper, Offline detection, last two paragraphs]:
     full and half events (central bin in both halves when odd) have replay when bias max score > 3
     and line fit score > 0.1; bursts > 100 ms are split when a half has replay and the full
@@ -455,7 +469,7 @@ def classify_burst(P, duration, arms, rng, renorm=False, split_rule="both", with
     both run]. compare: 'bias_max' compares the bias max itself, as the Methods say (the main
     reading, Methods first, reader step 2); 'bias_max_score' compares the bias max scores, as the
     claims file says the code does (a variant)."""
-    full = score_part(P, arms, rng, renorm, with_corr, nshuffle)
+    full = score_part(P, arms, rng, renorm, with_corr, nshuffle, shuffle)
     full["replay"] = full["bias_max_score"] > bms_thr and full["line_fit"] > lf_thr
     res = {"full": full, "halves": None, "split": False}
     T = len(P)
@@ -464,7 +478,7 @@ def classify_burst(P, duration, arms, rng, renorm=False, split_rule="both", with
         halves = [P[:h], P[T - h:]]
         hs = []
         for Ph in halves:
-            s = score_part(Ph, arms, rng, renorm, with_corr, nshuffle)
+            s = score_part(Ph, arms, rng, renorm, with_corr, nshuffle, shuffle)
             s["replay"] = s["bias_max_score"] > bms_thr and s["line_fit"] > lf_thr
             hs.append(s)
         res["halves"] = hs
