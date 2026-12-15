@@ -103,8 +103,17 @@ REPO = "https://raw.githubusercontent.com/georgedimitriadis/themeaningofbrain/f1
 def read_table1() -> pd.DataFrame:
     """The paper's Supplemental Table 1 (Table_1.xlsx in the supplement's zip), streamed, nothing on disk."""
     import zipfile
-    with fsspec.open(SUPPLEMENT, "rb") as f:
-        z = zipfile.ZipFile(io.BytesIO(f.read()))
+    # Europe PMC answers HEAD requests slowly and GETs at times with 500 or 503: a plain GET (no HEAD), tried
+    # again after a pause; this runs in a thread beside the archive pass, so the waits cost no time
+    for attempt in range(30):
+        try:
+            blob = fsspec.filesystem("http").cat_file(SUPPLEMENT)
+            z = zipfile.ZipFile(io.BytesIO(blob))
+            break
+        except Exception:
+            if attempt == 29:
+                raise
+            time.sleep(60)
     return read_summary(blob=z.read("Table_1.xlsx"))
 
 

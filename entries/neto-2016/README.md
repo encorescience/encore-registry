@@ -30,12 +30,14 @@ calibration measurements of the manipulators and the test pulse recording are no
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the
 reasoning and the differences from the paper's method.
 
-The spike counts, JTA amplitudes and distances of Table 1 come out of the files exactly, with the
-methods of the authors' code. The data set lacks one row of Table 1 (2014_10_10_Pair2.0); one depth in
+With the methods of the authors' code, the spike counts of Table 1 come out of the files exactly, the
+JTA amplitudes to the fourth decimal (32-channel probe) and within 0.59 uV (128-channel probe), and the
+distances within 10.5 um in 33 of 34 rows, most of them exactly. The data set lacks one row of Table 1 (2014_10_10_Pair2.0); one depth in
 DataSummary.xlsx is a typing error, one distance does not follow from its coordinates, and the point the
 probe coordinates refer to is given only as a marker on a drawing. In Fig. 4D, channel 18 is second
 by one event under the claims file's two adjacency graphs, and first under the graph of the authors'
-prb generator, which the claims file does not name. The attempt record, with the reasons
+prb generator, which the claims file does not name, and under some SpikeDetekt settings the paper does
+not give. The attempt record, with the reasons
 and the differences from the paper's method, is
 [`attempts/neto-2016-01.yaml`](../../attempts/neto-2016-01.yaml).
 
@@ -48,7 +50,7 @@ Table 1 (equal in every column of its 34 rows), and a screen of every ADC channe
 found).
 
 - `reproduce_neto_2016.ipynb`: the analysis. It streams the 80 GB of tar.gz archives once, four at a
-  time, and takes about 25 to 30 minutes.
+  time, and takes about 35 minutes.
 - `neto.py`: streaming the archives, the juxtacellular spike detection, the JTA, the peak-to-peak
   amplitude, the site geometry and distances, and the SpikeDetekt runs, with where each parameter comes
   from. Other notebooks on this data set can import it.

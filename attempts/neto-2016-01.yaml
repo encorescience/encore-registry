@@ -107,8 +107,9 @@ outcomes:
   output: claim:table1-p2p-amplitudes
   measured: 34
   notes: All 34 pairs of the data set match Table 1 (within 10% or 1 uV), against the 32 of 35 the
-    criterion asks; the 35th row is not in the data set. The 32-channel values agree to 0.0001 uV. The
-    128-channel values match at the code's 5,000 Hz (16 of 16, median difference 0.06 uV); at the
+    criterion asks; the 35th row is not in the data set. The 32-channel values agree to the fourth
+    decimal (largest difference 0.0000 uV). The 128-channel values match at the code's 5,000 Hz (16 of
+    16, median difference 0.06 uV, largest 0.59 uV, 2015_08_21_Pair3.1 at 18.79 against 19.38 uV); at the
     Methods' 14,250 Hz 13 of 16 match (31 of 34 overall). The measured range is 2.3 to 420.9 uV.
   deviations:
   - The JTA is computed as the filtered mean of the raw snippets, which equals the mean of the filtered
@@ -125,7 +126,8 @@ outcomes:
   measured: 33
   notes: With the reference point the ReadMe drawing marks for each pair and the code's eval_dist, 33 of
     34 rows are within 10.5 um of Table 1 (the criterion asks for 32 of 35), and the closest channel is
-    the ReadMe's in 32 of 34. The row outside is 2015_09_03_Pair6.1 (54.8 against 68.5 um); with the
+    the ReadMe's in 32 of 34. 24 of the 34 rows equal Table 1 to 0.05 um; the other rows within 10.5 um
+    differ by at most 2.69 um, apart from 2013_12_20_Pair1.0 (8.67 um). The row outside is 2015_09_03_Pair6.1 (54.8 against 68.5 um); with the
     pipette Z of Pair6.0 of the same neuron it gives 68.5 um. With the Methods' 22.5 um pitch for the
     128-channel probe 33 of 34 match too. With the code's single reference for all pairs only 27 of 34
     match, and with the geometric sign (site + IVM - juxta) 13 of 34.
@@ -205,9 +207,11 @@ outcomes:
     grid and gets the same 135 edges. The claims file says the repository gives no graph; whether (c)
     should be a reading is asked of a reader (questions/neto-2016.yaml). The largest channel is not
     stable under SpikeDetekt's other settings, which the paper does not give. With a threshold per
-    channel channel 18 ties with 13 (385, graph a) or is second (381 against 383, graph c); with a
-    16-sample extraction window it is second (387 against 388, graph a) or first (384, graph c).
-    SpikeDetekt finds 76,300 to 77,640 events.
+    channel channel 18 ties with 13 (385, graph a) or is second (381 against 383, graph c); with
+    components joined across gaps of up to 3 samples (connected_component_join_size 3, default 1) it is
+    largest alone (375 against 373, graph a; 370 against 368, graph c), and under graph (a) the claim's
+    condition would then hold. These are variants, not the criterion's readings, which fix the klusta
+    defaults, so the outcome stays. SpikeDetekt finds 74,206 to 77,640 events.
   deviations:
   - SpikeDetekt is klusta 3.0.16 with its defaults; the paper gives neither version nor the remaining
     parameters. np.object is restored for it to run on numpy 2.
@@ -215,6 +219,7 @@ outcomes:
     file; the +/-0.5 ms and +/-0.495 ms bins differ by at most one event.
 - claim: fig4e-hard-detection
   outcome: reproduced
+  assumed: true
   notebook: reproduce_neto_2016.ipynb
   output: claim:fig4e-hard-detection
   measured: [36, 150, 0.24]
@@ -222,11 +227,15 @@ outcomes:
     0 ms bin (fraction 0.240), the largest count, shared with channels 22, 23, 28 and 29. Under the
     variant (c), the authors' prb generator graph, channel 9 has 35 (0.233) and channel 22 has 36. With
     a threshold per channel channel 9 has 32 (0.213) and is largest alone under graphs (a) and (c); with
-    a 16-sample extraction window the counts are those of the defaults. The criterion holds under
-    reading (a).
+    components joined across 3 samples it has 35 (0.233), the largest count shared with four channels
+    under (a), and second under (c) (35 against 36). The criterion holds under reading (a) with the
+    largest read as not exceeded; if the largest had to be unique, the channel condition would fail,
+    the partial rule would not apply (all values are within tolerance) and the claim would not be
+    reproduced.
   deviations:
   - SpikeDetekt version and parameters as in fig4d-easy-detection.
-  - Channel 9 shares the largest count with four channels; the claim's largest is read as not exceeded.
+  - Channel 9 shares the largest count with four channels; the claim's largest is read as not exceeded,
+    the reading also applied to fig4d-easy-detection. The outcome rests on this reading.
 - claim: fig5c-propagation-velocity
   outcome: reproduced
   notebook: reproduce_neto_2016.ipynb
@@ -248,6 +257,7 @@ outcomes:
   - The JTA uses 14,250 Hz (M2 for a 32-channel pair).
 - claim: fig5e-localized-signature
   outcome: reproduced
+  assumed: true
   notebook: reproduce_neto_2016.ipynb
   output: claim:fig5e-localized-signature
   notes: In 2015_09_04_Pair5.0 the largest P2P is 30.6 uV on channel 82 (5,000 Hz); 9 channels (7.0% of
@@ -261,7 +271,8 @@ outcomes:
     result is the same.
   deviations:
   - Reading (b) is applied to pairs of neighbouring sites (orthogonal, 22.5 um apart) with at least one
-    site in the group; two sites both above half the maximum cannot differ by a factor of 2.
+    site in the group; two sites both above half the maximum cannot differ by a factor of 2. The outcome
+    rests on this reading, which is asked of a reader.
 - claim: fig6-depth-range
   outcome: partially_reproduced
   notebook: reproduce_neto_2016.ipynb
@@ -355,7 +366,7 @@ findings:
 - kind: methods_unavailable
   statement: The paper does not give the SpikeDetekt version, its probe adjacency graph or its remaining
     parameters. Whether channel 18 has the largest 0 ms count for 2014_11_25_Pair3.0 (Fig. 4D) depends
-    on the graph by one event, and on the threshold and extraction settings. A question for the authors -
+    on the graph by one event, and on the threshold and component-joining settings. A question for the authors -
     which .prb file and parameters were used for the 32-channel SpikeDetekt runs? Under the graph of the
     prb generator in the authors' repository channel 18 is first; under the claims file's two graphs it
     is second.
@@ -546,3 +557,149 @@ verifications:
     outcome: reproduced
     reason: 10.47 and 15.71 neurons, both within tolerance.
     response: No change.
+- date: '2026-12-15'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 2. The full re-executed notebook, the attempt record, the README, the helper module and
+    the claims file, with the paper's full text (not its figures). Its report is
+    transcripts/neto-2016/verifier-2-report.md.
+  results:
+  - claim: calib-zeroing-repeatability
+    agrees: true
+    outcome: blocked
+    reason: Agrees with the stated outcome.
+    response: No change.
+  - claim: calib-misalignment
+    agrees: true
+    outcome: blocked
+    reason: Agrees with the stated outcome.
+    response: No change.
+  - claim: calib-3mm-target-error
+    agrees: true
+    outcome: blocked
+    reason: Agrees with the stated outcome.
+    response: No change.
+  - claim: test-pulse-nearest
+    agrees: true
+    outcome: blocked
+    reason: Agrees with the stated outcome. Its request for output is resolved, as cell 18 now screens the
+      ADC channels for test pulses.
+    response: No change.
+  - claim: sample-counts
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with the stated outcome. The animal count (B6) is stated and asked of a reader, and
+      DataSummary is compared with Table 1 column by column in cell 16 (B8).
+    response: No change.
+  - claim: fig2-example-pair
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with the stated outcome.
+    response: No change.
+  - claim: negative-first-juxta-pairs
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with the stated outcome. The find_peaks variant is shown in cell 38 (B7).
+    response: No change.
+  - claim: table1-p2p-amplitudes
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with the stated outcome. Cell 28 and the notes say the 32-channel values "agree to
+      within 0.0001 uV", but only the median is printed (0.0000), so the maximum is not shown. The Summary
+      and the README say JTA amplitudes are recovered exactly, but the 128-channel values differ by a
+      median of 0.06 uV and by up to 0.59 uV (2015_08_21_Pair3.1, 18.79 against 19.38 uV).
+    response: Cell 27 now prints the largest difference for both probes (32-channel 0.0000 uV;
+      128-channel 0.59 uV, 2015_08_21_Pair3.1). Cell 28, the notes, the Summary and the README give these
+      instead of "exactly" and "within 0.0001 uV". Outcome unchanged.
+  - claim: table1-distances
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with the stated outcome. Cell 32 says the six August 2015 pairs "differ by 11 to 170 um"
+      under the code's reference; cell 30 gives 10.7 to 182.0 um (2015_08_28_Pair2.2 is 265.4 against 83.4
+      um). The Summary and the README say distances are recovered exactly, but 33 of 34 match within 10.5
+      um, with offsets of up to 2.7 um and 8.7 um for 2013_12_20, and one miss at 54.8 against 68.5 um.
+    response: Cell 30 now prints the range for the August 2015 rows (10.6 to 182.0 um from unrounded
+      values) and the differences of the matching rows (24 of 34 equal to 0.05 um; at most 2.69 um apart
+      from 2013_12_20 at 8.67 um). Cell 32, the notes, the Summary and the README are corrected. Outcome
+      unchanged.
+  - claim: table1-juxta-spike-counts
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with the stated outcome; only the spike counts are exact (cell 24, 34 of 34).
+    response: No change.
+  - claim: fig3-distance-major-factor
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with the stated outcome.
+    response: No change.
+  - claim: large-spikes-within-50um
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with the stated outcome.
+    response: No change.
+  - claim: amplitude-range-50-150um
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with the stated outcome.
+    response: No change.
+  - claim: beyond-150-no-spike
+    agrees: true
+    outcome: not_reproduced
+    reason: Agrees with the stated outcome. Cells 15 and 49 now use 20 shifted controls (B4 and B9).
+    response: No change.
+  - claim: fig4d-easy-detection
+    agrees: true
+    outcome: not_reproduced
+    reason: Agrees; B1 is resolved, as graph (c) is a variant and cell 54 shows it equals the authors'
+      function. Cell 57 and the notes say that over four SpikeDetekt variants channel 18 is largest alone
+      once, ties once and is second twice; this is literally true but misleading. Each 16-sample-window
+      variant reproduces its default run exactly, since the extraction window does not change detection or
+      masks, so it is not a stability test. The one informative variant, a threshold per channel, puts
+      channel 18 tied (graph a) or second (graph c), never first alone. This does not change the outcome.
+    response: The 16-sample-window variants are replaced by one that changes detection, components joined
+      across gaps of up to 3 samples (connected_component_join_size 3, default 1). Under it channel 18 is
+      largest alone under graphs (a) and (c) (375 against 373; 370 against 368), so under graph (a) the
+      claim's condition would hold. Cell 57, the notes, the Summary, the README and finding 11 say so. The
+      criterion's readings fix the klusta defaults, under which channel 18 is second, so no change of
+      outcome is proposed. Outcome unchanged.
+  - claim: fig4e-hard-detection
+    agrees: true
+    outcome: reproduced
+    reason: Agrees. The outcome rests on reading "largest" as "not exceeded"; channel 9 ties with channels
+      22, 23, 28 and 29 at 36. If largest must be unique, the channel condition fails and, as all values
+      are within tolerance, the partial rule cannot apply, so the outcome would be not_reproduced. The
+      choice is stated as a deviation, is reasonable and is applied to fig4d consistently, but it should
+      be flagged.
+    response: Marked assumed true; the deviation and the notes say the outcome rests on this reading and
+      what it would be otherwise. The notes give the new variant (35, shared largest under graph a).
+      Outcome unchanged.
+  - claim: fig5c-propagation-velocity
+    agrees: true
+    outcome: reproduced
+    reason: Agrees. Reading Fig. 5B's asterisks as sites 29 and 21 is the criterion's own definition, so
+      not really an assumption; it could not check the figure, but the legend ("the indicated
+      electrodes") is consistent with it, and 200 um over 0.367 ms gives 0.545 m/s. Cell 60 now prints the
+      per-site peak times.
+    response: No change.
+  - claim: fig5e-localized-signature
+    agrees: true
+    outcome: reproduced
+    reason: Agrees. The outcome rests on reading (b) applied to neighbour pairs with at least one site in
+      the group; read literally (b) fails, with a largest ratio of 1.65 in cell 64, which gives
+      partially_reproduced. The choice is reasonable, stated and asked of a reader, but because it decides
+      the outcome it should be marked assumed true. The flaw is in the claims file's criterion.
+    response: Marked assumed true, and the deviation says the outcome rests on this reading. The question
+      is already in questions/neto-2016.yaml. Outcome unchanged.
+  - claim: fig6-depth-range
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agrees. Cell 69 says "(822.1 to 1,815.3 um) under both sets", but under set (b) the range is
+      917.0 to 1,815.3 um (cell 67).
+    response: Cell 69 now gives 822.1 to 1,815.3 um over all rows and 917.0 to 1,815.3 um within 200 um.
+      Outcome unchanged.
+  - claim: sensitive-neurons-per-site
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with the stated outcome.
+    response: No change.
+  findings: []
