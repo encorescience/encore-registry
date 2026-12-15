@@ -6,10 +6,10 @@
 #
 # Text read: the version of record (PMC3777791, open access), as JATS XML flattened to text under
 # paper/: main text, figure legends and Methods. Supplementary Information (supp_info_2_revised_
-# 20130705.pdf, Supplementary Figures 1 to 15 and Tables 1 to 5): its extracted text is garbled
-# (font encoding), so its tables and legends were read from the rendered PDF pages. Claims that
-# rest on these tables have no quote from the supplement, as the checker cannot find text in it;
-# they quote the main text where a sentence states the finding, and use `inferred` otherwise.
+# 20130705.pdf, Supplementary Figures 1 to 15 and Tables 1 to 5), whose extracted text is in the
+# same file: Supplementary Tables 1 to 4 extract readably (pages 17 to 20); the supplementary
+# figure legends are glyph-encoded, and those of Supplementary Figures 10 and 15 were decoded as
+# a letter substitution. Claims whose numbers are only in a table use `inferred`.
 # Supplementary Table 5 (the 447 screened variants) was not needed for any claim.
 # The data set's description (paper/cai-1.data-description.txt) was read only to know what it
 # holds; no claim comes from it.
@@ -155,8 +155,8 @@ claims:
     for GCaMP6f and 268 +/- 20 ms for GCaMP5K, and the rise time to peak is 179 +/- 23, 45 +/- 4
     and 60 +/- 20 ms.
   source: Supplementary Table 3, columns decay and rise; Figure 3f middle and right
-  inferred: The numbers are only in Supplementary Table 3, whose text is garbled in the extraction
-    and was read from the PDF. The main text states only that GCaMP6f and GCaMP6m are faster.
+  inferred: The numbers are only in Supplementary Table 3 (supplement page 19). The main text
+    states only that GCaMP6f and GCaMP6m are faster.
   expected:
   - quantity: GCaMP6s half decay time, 1 AP
     value: 550
@@ -193,8 +193,8 @@ claims:
   statement: For GCaMP6m in vivo (10 cells), the single-AP dF/F0 is 13 +/- 0.9%, half decay 270 +/-
     23 ms, rise time 80 +/- 7 ms and detection efficiency 94 +/- 0.5%.
   source: Supplementary Table 3, row GCaMP6m; Figure 3d, f
-  inferred: Numbers only in Supplementary Table 3, read from the PDF. The data set holds no GCaMP6m
-    cells.
+  inferred: Numbers only in Supplementary Table 3 (supplement page 19). The data set holds no
+    GCaMP6m cells.
   expected:
   - quantity: GCaMP6m peak dF/F0 to 1 AP
     value: 13
@@ -276,19 +276,26 @@ claims:
     averaged, aligned to the second spike. Isolation of the doublet from other spikes is open
     (readings as for single APs). The paper judges resolution by eye; the averaged traces are
     shown and judged the same way, a step being a visible rise after the first spike that levels
-    before a second rise at the second spike. Reproduced when the shortest ISI bin with a visible
-    step is 100-150 ms (GCaMP6s) and 50-75 ms (GCaMP6f), within one bin either way.
+    before a second rise at the second spike. Bins, alignment and peak normalization are from the
+    Supplementary Figure 10 legend and axis labels. The paper's ranges widened by 10% of each bound
+    (90 to 165 ms, 45 to 82.5 ms) select only the paper's bin, so reproduced when the shortest ISI
+    bin with a visible step is 100-150 ms (GCaMP6s) and 50-75 ms (GCaMP6f); partially reproduced
+    when each is within one bin of that and the GCaMP6s bin is longer than the GCaMP6f bin.
 - id: supfig15-neuropil-needed
   statement: Neuropil subtraction is required for somatic fluorescence to reflect the cell's own
     spikes; fluorescence changes not related to spikes are removed by it.
   source: Supplementary Figure 15; Methods, Image analysis, paragraph 1
   quote: Cell-attached recordings confirmed that neuropil-compensated fluorescence changes reflect
     action potentials in single neurons
-  criterion: The paper shows one example cell. Tested as the paper's figure argues it, on the
-    GCaMP6s and GCaMP6f cells, with r = 0.7 and the neuropil region of the Methods. Reproduced
-    when, in most cells, the correlation between dF/F0 and the spike train smoothed with the
-    cell's average 1 AP response is higher after subtraction than before. The comparison measure
-    is not in the paper and is a standard choice; the outcome rests on it.
+  criterion: The paper shows one example cell; the legend says only that fluorescence changes not
+    related to spikes (arrows) were removed after neuropil subtraction. It gives no measure. Tested
+    on the GCaMP6s and GCaMP6f cells, with r = 0.7 and the neuropil region of the Methods, under
+    two readings. (a) As the figure shows it, by eye on the raw, neuropil and corrected traces with
+    the spikes, in each cell. (b) The correlation between dF/F0 and the spike train convolved with
+    the cell's average 1 AP response, before against after subtraction. Reading (b) is not in the
+    paper; an outcome resting on it rests on an assumption. Reproduced when, in most cells,
+    transients without spikes in the raw trace are reduced after subtraction (a), and the
+    correlation rises (b).
 - id: fig1-screen-improved-mutants
   statement: In the neuronal culture screen, 43 of 348 point mutants had a larger response to one
     action potential than GCaMP3 (p < 0.01, Wilcoxon rank sum test), and 447 variants were screened
@@ -327,7 +334,9 @@ claims:
   criterion: The range 1.1 to 1.6 widened by 10% of each bound (0.99 to 1.76) is encoded as 1.35
     +/- 0.36 (rounded). Supplementary Table 1 gives dynamic range 1085 +/- 66% (5G), 1680 +/- 48%
     (6s), 1177 +/- 30% (6m), 1314 +/- 56% (6f), and baseline F0 relative to GCaMP3 of 72, 74, 54
-    and 67%.
+    and 67%; its 6m ratio (1.08) is below the text's 1.1 and inside the widened range. The
+    GCaMP6s to GCaMP3 ratio for small AP numbers holds when above 10, a bound the text states
+    (">10-fold"), with no tolerance.
 - id: fig1-6f-kinetics-culture
   statement: In cultured neurons GCaMP6f has a 2-fold faster rise time and 1.7-fold faster decay
     time than GCaMP5G, with sensitivity comparable to OGB1-AM.
@@ -388,7 +397,7 @@ claims:
     test: Wilcoxon rank sum test
     p: 0.01
     p_relation: "<"
-    n: 38, 21, 34 and 23 FOVs for GCaMP6f, 6m, 6s and OGB1-AM
+    n: 21, 34 and 23 FOVs for GCaMP6m, 6s and OGB1-AM
   expected:
   - quantity: GCaMP6s over GCaMP5G fraction responding
     value: 3
@@ -509,6 +518,9 @@ claims:
     value: 201
     tolerance: 20.1
     unit: spines
+  criterion: The Figure 5g legend gives the spines sampled per cell as 298, 166, 137, 278 and 116
+    (mean 199, range 116 to 298), which differs slightly from the text (201, 120 to 298); both are
+    within tolerance, and the text's numbers are kept.
 - id: methods-bap-removed-spine-osi
   statement: After removal of back-propagating action potential signals, spines are sharply tuned
     (OSI 0.84 +/- 0.14, n = 190), comparable to V1 excitatory neurons, including spines preferring
@@ -577,6 +589,11 @@ claims:
     value: 0.44
     tolerance: 0.044
     unit: OSI
+  criterion: The paper reports mean +/- s.d.; the tolerance is 10% of the mean, as the s.d. is a
+    spread of single segments and not an uncertainty of the mean. The tests behind the two
+    p-values are not named. The rise of dendritic OSI and of the fraction of selective sites with
+    distance from the soma is shown only in Supplementary Figure 13a, with no test or distance
+    bins in the text; how the trend is measured is open.
 - id: supfig13-domain-size
   statement: Interneuron dendritic domains are 12 +/- 7 um wide (FWHM, n = 107), much larger than
     the spacing of excitatory synapses on these dendrites.
@@ -589,3 +606,37 @@ claims:
     value: 12
     tolerance: 1.2
     unit: um
+  criterion: The paper reports mean +/- s.d.; the tolerance is 10% of the mean, as the s.d. is a
+    spread of single domains and not an uncertainty of the mean.
+- id: supfig2-a317e-kinetics
+  statement: In the culture screen, the M13/CaM interface mutation A317E accelerated kinetics
+    4-fold and reduced response amplitude 2-fold compared to the parent GCaMP variants.
+  source: Results, GCaMP protein engineering, paragraph 4; Supplementary Figure 2
+  quote: one mutation at the M13/CaM interface (A317E) accelerated kinetics (4-fold), but also
+    reduced response amplitude (2-fold), compared to parent GCaMP variants
+  expected:
+  - quantity: kinetics speed-up by A317E
+    value: 4
+    tolerance: 0.4
+    unit: fold
+  - quantity: amplitude reduction by A317E
+    value: 2
+    tolerance: 0.2
+    unit: fold
+checks:
+- date: 2026-12-15
+  kind: agent
+  model: claude-opus-5-5
+  ready: true
+  changes:
+  - Header. It said the supplement's extracted text is garbled throughout and its tables were read from the PDF; Supplementary Tables 1 to 4 are readable in paper/10.1038-nature12354.txt (pages 17 to 20), and only the figure legends are glyph-encoded. Corrected, and noted that the Supplementary Figure 10 and 15 legends were decoded.
+  - fig3-kinetics-6s-6f-5k, fig3-6m-values. The `inferred` notes repeated the garbled-text claim; they now cite Supplementary Table 3, page 19. Values checked against the table, all match.
+  - fig2e-fraction-responding. The n listed GCaMP6f (38 FOVs), which is not part of the test against OGB1-AM; n now lists 6m, 6s and OGB1-AM only (Figure 2e legend).
+  - supfig15-neuropil-needed. The criterion used a correlation measure the paper does not give and called it a standard choice, though it could change the outcome. The decoded legend shows one cell and says only that changes not related to spikes were removed; the criterion now names reading (a), by eye as in the figure, and reading (b), the correlation, marked as an assumption.
+  - supfig10-burst-resolution. The decoded legend and axis labels confirm the ISI bins, the alignment to the second spike and the peak normalization; the criterion now says so. Its one-bin tolerance had no reason; the paper's ranges widened by 10% of each bound select only the paper's bin, so that is now required for reproduced and one bin off is partial.
+  - fig1-6s-sensitivity-culture. The statement's >10-fold over GCaMP3 had no criterion; added as a bound. Noted that Supplementary Table 1 gives 1.08 for GCaMP6m, below the text's 1.1.
+  - fig5-spine-tuning-predicts-soma. Added a criterion noting that the Figure 5g legend counts (mean 199, range 116 to 298) differ from the text (201, 120 to 298).
+  - fig6-dendrite-osi, supfig13-domain-size. Tolerance of 10% of the mean in place of the stated s.d. had no reason; added the reason used in methods-bap-removed-spine-osi. fig6-dendrite-osi also says the distance trend of Supplementary Figure 13a has no measure in the text and is open.
+  - Added supfig2-a317e-kinetics. The A317E result (4-fold faster, 2-fold smaller) is a reported finding of the Results with no claim.
+  - Open. The tolerances for Supplementary Table 3 are read as s.e.m. from the Figure 3d and 3f legends; the table itself does not name its spread.
+  - Open. The partial thresholds in the Figure 3 criteria (efficiency at least 95%, two of three amplitudes) are the writer's, not the paper's; left as judgment rules for partial outcomes.
