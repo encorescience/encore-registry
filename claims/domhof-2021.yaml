@@ -127,13 +127,15 @@ claims:
   - ebrains-f9dp-wcq
   depends_on:
   - table1-parcel-counts
-  criterion: Per subject (and session for FC) and parcellation, the KS statistic of the gamma fit
-    (scipy gamma.fit, loc 0, as in degree_gamma_fit and closeness_centrality_fit) and of a normal fit
-    (scipy norm.fit; the code read has no normal fit, so this is a standard choice) for SC degree,
-    PL closeness centrality and FC degree. The Data Sheet fits the distributions pooled across the
-    200 subjects; the per-subject fit is the other reading. Reproduced when, under either reading,
-    the gamma KS is lower than the normal KS on average over parcellations for each of the three
-    metrics.
+  criterion: As in the Supplementary Data Sheet and its code (3AnalysisVisualization/DataSheetAtlas.py),
+    per parcellation the SC degrees, PL closeness centralities and FC degrees (arctanh of positive
+    FC) are pooled across the 200 subjects (and the sessions for FC), the positive values are kept,
+    and scipy gamma.fit (loc fixed at 0) and scipy norm.fit are fitted; the fit quality is the KS
+    statistic of scipy kstest against each fitted distribution. "On average" is not defined; read
+    here as the mean KS over the 19 parcellations. Reproduced when the mean gamma KS is lower than
+    the mean normal KS for each of the three metrics. The number of parcellations in which gamma
+    wins, and the same comparison per subject (per subject and session for FC) as a variant, are
+    reported, not judged.
 - id: fig2a-sc-degree-shape-range
   statement: The median shape parameter of the SC degree distribution ranges across parcellations
     from 1.1 for the von Economo-Koskinas atlas (16) to 8.1 for Craddock with 56 parcels (6).
@@ -257,8 +259,9 @@ claims:
   - table1-parcel-counts
   criterion: For the 14 empirical measures of Figure 4A-N (medians over subjects, or subject-session
     pairs for FC measures), the R2 of a least squares line on 1/N against that on N. "Many" is not
-    defined; fixed here as at least half. Reproduced when the R2 on N exceeds that on 1/N for few
-    measures (at most 3 of 14, a margin fixed here) and is lower for at least 7 of 14.
+    defined; fixed here as at least half. Reproduced when the R2 on N exceeds that on 1/N for none
+    of the 14 measures and is lower for at least 7 of 14; partially reproduced when it exceeds it
+    for at most 3 (a margin fixed here) and is lower for at least 7.
 - id: fig4-granularity-residuals
   statement: After regressing out granularity, the modularity and clustering residuals vary less
     across parcellations than the raw values, while the other measures keep differences of the same
@@ -294,10 +297,11 @@ claims:
   depends_on:
   - table1-parcel-counts
   criterion: Per metric, the Pearson correlation across subjects between each pair of the 19
-    parcellations (Methods, Analysis of interparcellation variations), summarized by the median of
-    the 171 pair correlations. The vectors for FC metrics and rho_SC,FC are open; readings (a) 800
-    subject-session values, (b) the 200 subject means over sessions. Reproduced when, under either
-    reading, every metric of the high group (PL efficiency, PL path length, FC modularity, FC
+    parcellations (Methods, Analysis of interparcellation variations). The vectors for FC metrics and
+    rho_SC,FC hold the 800 subject-session values (four sessions, concatenated FC excluded), as in
+    the Figure 5 code (emp_correlations); SC and PL vectors hold the 200 subject values. The summary
+    by the median of the 171 pair correlations and the decision rule are fixed here; the paper
+    gives none. Reproduced when every metric of the high group (PL efficiency, PL path length, FC modularity, FC
     clustering, FC path length, rho_SC,FC) has a higher median than every metric of the low group
     (SC degree shape and scale, PL closeness shape and scale, FC degree shape and scale, SC
     modularity, SC clustering); partially reproduced when the mean of the high group exceeds that of
@@ -305,7 +309,7 @@ claims:
 - id: fig5ef-craddock38-lower
   statement: For the empirical FC, the Craddock 38 parcellation (5) stands out with lower
     across-subject correlations with the other parcellations.
-  source: Results, Parcellation-Induced Heterogeneity of Modeling Results, paragraph 4; Figure 5E-F
+  source: Results, Parcellation-Induced Heterogeneity of Modeling Results, paragraph 3; Figure 5E-F
   quote: For the empirical FC matrices, the Craddock atlas with 38 parcels could however be
     distinguished in this respect ( Figure 5E – F , atlas index 5)
   datasets:
@@ -380,7 +384,7 @@ claims:
 - id: fig6b-subject-gof-correlations
   statement: Subject goodness-of-fit patterns correlate relatively highly across many parcellation
     pairs, within and across models, but less for the Schaefer and Harvard-Oxford atlases.
-  source: Results, Parcellation-Induced Heterogeneity of Modeling Results, paragraph 4; Figure 6B
+  source: Results, Parcellation-Induced Heterogeneity of Modeling Results, paragraph 3; Figure 6B
   quote: The results showed relatively high correspondence of the fitting patterns across individual
     subjects for many of the parcellation combinations for the same as well as for different models
     ... Nevertheless, we also observed generally lower correlations for the Schaefer and also the
@@ -392,7 +396,8 @@ claims:
   - fig6a-gof-heterogeneity-top-atlases
   criterion: The 38 x 38 Pearson correlation matrix of goodness-of-fit vectors across subjects for
     every parcellation and model, as in maxima_correlations (vectors of 1000 values with the
-    concatenated FC, or 800 without; both shown). Reproduced when, for each model, the mean
+    concatenated FC, or 800 without; both shown). The paper gives no threshold for "relatively high"
+    or "generally lower"; the rule is fixed here. Reproduced when, for each model, the mean
     correlation of each of atlases 11 to 14 with the other 37 vectors is below the median of
     those means over the other 15 atlases, and the median off-diagonal correlation among the other
     15 atlases is positive.
@@ -541,11 +546,37 @@ claims:
   depends_on:
   - fig7e-two-pcs-explain-gof
   criterion: As in between_atlas_correlations with regress_granularities, 1/N dropped and a/N + b
-    removed from the other 14 medians and both goodness-of-fit medians before z-scoring and SVD.
-    "Approximately the same" is not defined; fixed here as within 10 percentage points. Reproduced
-    when the PC1-only R2 is within 10 points of the two-PC values found in
-    fig7e-two-pcs-explain-gof for both models, and the phase R2 is at least the neural mass R2 with
-    a gap smaller than the gap before removal.
+    removed from the other 14 medians and both goodness-of-fit medians before z-scoring and SVD. The
+    text says the effect was regressed out of all the quantities; the code's loop starts at the
+    second column and so leaves SC degree shape unadjusted. The text's reading (all 14 adjusted) is
+    the main one, the code's a variant; both are shown. "Approximately the same" is not defined;
+    fixed here as within 10 percentage points. Reproduced when the PC1-only R2 is within 10 points
+    of the two-PC values (the paper's 77% and 81%, or those found in fig7e-two-pcs-explain-gof) for
+    both models, and the phase R2 exceeds the neural mass R2 (inverted) with a gap smaller than
+    before removal. Which gap "before" means is open; readings (a) the PC1 gap of Figure 7C (49 -
+    19 = 30 points), (b) the two-PC gap of Figure 7E (81 - 77 = 4 points), each also as found in
+    the attempt.
+- id: fig7b-pc2-shape-loadings
+  statement: In the group-level PCA, all three gamma shape parameters (SC degree, PL closeness
+    centrality, FC degree) load negatively on PC2, so that a small shape parameter goes with a high
+    goodness-of-fit, and the PL global efficiency loads positively on PC2.
+  source: Discussion, Important Factors With Respect to Model Fitting, paragraph 1; Figure 7B
+  quote: Here, the shape parameters of all the fitted gamma distributions exhibited negative
+    loadings, implying that a small shape parameter leads to a high goodness-of-fit
+  datasets:
+  - ebrains-3pmm-fpw
+  - ebrains-f9dp-wcq
+  depends_on:
+  - fig7d-pc1-variance
+  - fig6a-gof-heterogeneity-top-atlases
+  criterion: PCA as in fig7d-pc1-variance (between_atlas_correlations). The sign of a principal
+    component is arbitrary in the SVD (the code has a sign_inverse switch), and the paper does not
+    say which sign Figure 7B shows. Read here as the sign under which the PC2 scores have a positive
+    least squares coefficient in the two-PC regression on the median goodness-of-fit, the reading
+    under which the paper's inference (negative loading, so small shape gives high fit) holds; the
+    model whose coefficient sets the sign is open, readings (a) phase, (b) neural mass. Reproduced
+    when, under a reading, the PC2 loadings of SC degree shape, PL closeness shape and FC degree
+    shape are all negative and that of PL global efficiency is positive. The loadings are reported.
 - id: figs8-subject-rho-negative
   statement: Within parcellations, individual metrics show no clear correlation with the subjects'
     goodness-of-fit except rho_SC,FC, which correlates negatively with it for most parcellations.
@@ -560,7 +591,8 @@ claims:
   depends_on:
   - fig6a-gof-heterogeneity-top-atlases
   criterion: Per parcellation and model, the Pearson correlation over the 800 subject-session pairs
-    of each of the 14 metrics with goodness-of-fit. Reproduced when rho_SC,FC correlates negatively
+    of each of the 14 metrics with goodness-of-fit. The paper gives no test or threshold for "clear
+    correspondences" or "most"; the rule is fixed here. Reproduced when rho_SC,FC correlates negatively
     for at least 10 of 19 parcellations in each model and has the largest median absolute
     correlation of the 14 metrics in each model.
 - id: figs9a-subject-pc1-weak
@@ -665,3 +697,19 @@ claims:
     and of path length both exceed those of degree shape and scale, the phase R2 exceeds the
     neural mass R2 in between 25% and 75% of the 76 parcellation and metric cases (a band fixed here
     for "no general pattern"), and the largest model difference is within tolerance of 20 points.
+checks:
+- date: 2026-12-15
+  kind: agent
+  model: claude-opus-5-5
+  ready: true
+  changes:
+  - gamma-better-than-gaussian. The criterion said the code has no normal fit and used scipy norm.fit as a standard choice. The code read (3AnalysisVisualization/DataSheetAtlas.py, commit 92db808) fits gamma (loc 0) and normal to the positive values pooled across subjects and scores both with scipy kstest, as the Supplementary Data Sheet describes. The criterion now follows it; "on average" is named as read (mean KS over 19 parcellations) and the per-subject fit is a reported variant.
+  - fig5-subject-correlations-across-parcellations. The FC vectors were left open between 800 subject-session values and 200 subject means; the Figure 5 code (emp_correlations) settles them as 800 values over the four sessions, concatenated FC excluded. The open reading was removed and the median summary is now marked as fixed here.
+  - fig5ef-craddock38-lower and fig6b-subject-gof-correlations. Source said paragraph 4 of Parcellation-Induced Heterogeneity of Modeling Results; the quoted sentences are in paragraph 3.
+  - fig6b-subject-gof-correlations and figs8-subject-rho-negative. The decision rules are not the paper's; the criteria now say they are fixed here.
+  - fig4-granularity-inverse-better. The paper says the linear treatment "did not lead to higher explained variances", but the criterion let R2 on N exceed R2 on 1/N for up to 3 of 14 measures and still count as reproduced. Reproduced now needs none; up to 3 is partial.
+  - figs7-granularity-removed-pc1. The code (between_atlas_correlations, regress_granularities) starts its loop at the second column after dropping 1/N, so SC degree shape is not adjusted, while the text says the effect was regressed out of all the quantities. The text is the main reading and the code a variant. The comparison values now include the paper's 77% and 81%, and the gap that must shrink is named as open with two readings (PC1 gap of Figure 7C, two-PC gap of Figure 7E).
+  - fig7b-pc2-shape-loadings. Added. The Discussion's finding from Figure 7B (all three shape parameters load negatively on PC2, global efficiency positively) had no claim; the PC sign is arbitrary, so the criterion fixes it by the sign of the PC2 regression coefficient and names the model as open.
+  - Code. The cited functions (build_paper_dataset, maxima_measure_correlations bound with 136 tests and 17 degrees of freedom, between_atlas_correlations, within_atlas_correlations, within_atlas_supplemental, simfc_characteristics, empfc_simfc_comparison, degree_gamma_fit, closeness_centrality_fit) were read at 92db808 and match the other criteria.
+  - Open. Numbers shown only in figures (R2 values of Figures 4, 9 and 10, the bars of Figure 8A, the Figure 6A medians) cannot be read from the text; no main-text PDF is under paper/. Claims on them rest on thresholds fixed here (0.3, 0.5, 0.7, 5%, 10 points), each labelled in its criterion; outcomes on them rest on those choices.
+  - Open. Claims on the models need a rerun of all 19 x 200 x 4 x 2 grid searches with the paper's code; no simulated output is deposited, and the C++ noise generator means the paper's values can only be approached, not matched.
