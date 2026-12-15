@@ -1,0 +1,1069 @@
+# Claims for Erb, Armendariz, De Martino, Goebel, Vanduffel & Formisano (2019), "Homology and
+# Specificity of Natural Sound-Encoding in Human and Monkey Auditory Cortex", Cerebral Cortex 29(9),
+# 3636-3650 (doi:10.1093/cercor/bhy243), tested on EBRAINS dataset 10.25493/1CC5-0BE.
+# Written by an agent (model "claude-opus-5-5", Claude Code, runner "GitHub Actions"), 2026-12-15,
+# protocol as stated in docs/protocol.md (pilot-20).
+#
+# Text read: the version of record, from the PDF supplied by a person, as extracted to
+# paper/10.1093-cercor-bhy243.txt: main text, Materials and Methods, figure legends, and the
+# supplement (bhy243_supplementary_material.pdf, the figures and legends of Supplementary Figures
+# S1 to S8). The supplement holds figures and legends only; it adds no methods or statistics.
+#
+# Code: the paper links no analysis code. It names the software used: BrainVoyager QX and
+# BrainVoyager 20 (preprocessing, cortex-based alignment, surface maps), the NSL Tools package
+# (http://www.isr.umd.edu/Labs/NSL/Software.htm) and "customized Matlab code" (not provided) for the
+# sound features, and GLMdenoise (Kay et al. 2013) for denoising. No repository was read.
+#
+# Data the paper used. Macaque: three adult rhesus monkeys (M1 to M3; 2 females; 6 to 8 years),
+# awake, passive fixation, contrast-agent (MION) fMRI at 3 T with implanted 8-channel coils, TR 2600
+# ms, TA 1200 ms, TE 30 ms, 33 slices, 0.75 mm isotropic voxels, sounds in the 1400 ms silent gap.
+# Runs collected over 4 days (M1 60, M2 80, M3 57; about 10 min each); runs with too much movement
+# were discarded; in M2 the 20 runs with the lowest t-values to sounds were excluded, leaving 60.
+# Stimuli: 168 natural sounds (speech and vocal sounds, animal cries including 5 monkey calls, music,
+# tool and environmental sounds), 1000 ms, 16 kHz, RMS-equalized; 144 train sounds (a set of 6 train
+# runs, each sound 3 times per set) and 24 test sounds (a set of 2 test runs, each sound 6 times per
+# set); zero trials 6% (train) and 5% (test). Anatomy: T1-weighted MPRAGE at 0.4 mm, 12 to 15 volumes
+# averaged per session, acquired before coil implantation. Measured variables: the functional
+# volumes, sound onsets and identities, and the anatomy. Human: 7 T fMRI of the same stimuli and
+# paradigm from Santoro et al. 2014 (maps, Figs 1C, 2D, 2E) and Santoro et al. 2017 (5 subjects,
+# 10 hemispheres, reanalyzed here with the macaque sound decomposition, Fig. 3B, Figs S6B, S8).
+#
+# The EBRAINS dataset is described as holding "fMRI nifti files for three monkey subjects". The human
+# data are not in it, and the paper names no archive for them: claims on human data alone are
+# data: elsewhere, and the cross-species comparisons are data: with_inputs. The stimulus sounds, from
+# which every sound feature is computed, are the paper's own deposit at Dryad
+# (dx.doi.org/10.5061/dryad.np4hs, Methods, Stimuli and Experimental Procedure); every macaque claim
+# needs them, so those claims are data: with_inputs as well. The author pins both.
+#
+# Common method (Materials and Methods unless stated). Preprocessing: slice scan-time correction
+# (sinc), 3D motion correction, high-pass filter of 5 (M1), 10 (M2) or 15 (M3) cycles per time course,
+# manual coregistration to the anatomy. Responses: a voxel-wise GLM with one predictor per sound,
+# with the HRF estimated by deconvolution of all sounds as one condition for M1 and a canonical HRF
+# for M2 and M3, its sign inverted for MION; GLMdenoise noise regressors for M1 only. Voxels kept:
+# t > 3 (M1) or t > 1 (M2, M3) for all sounds against baseline, inside an anatomically defined mask of
+# auditory core and belt. Sound features (Chi et al. 2005 model, NSL Tools): 128 log-spaced filters
+# over 180 to 7040 Hz (Q10dB = 3), hair-cell band-pass, midbrain derivative, half-wave rectification
+# and 4 ms integration, then 2D modulation filters, magnitude averaged over time and over upward and
+# downward directions. Encoding features: spectral modulation 0.5, 1, 2, 4 cyc/oct, temporal
+# modulation 1, 3, 9, 27 Hz, frequency 232 to 5746 Hz in 8 constant-octave bands (128 features); the
+# tonotopy model uses the 128-channel spectrogram averaged over time. Encoding: z-scored features and
+# responses, kernel ridge regression per voxel with lambda chosen by generalized cross-validation over
+# 32 values from 10^0.5 to 10^11 (log step 0.33), repeated 5 times leaving 10 random training sounds
+# out, coefficients averaged. Identification: predicted test patterns correlated with all measured
+# test patterns, score m = 1 - (rank - 1)/(Ntest - 1), mean over test sounds; null from 200
+# permutations of the stimulus labels, the same for all voxels, lambda fixed. Preferred features:
+# argmax of the marginal sums of the coefficients (CF, CTM, CSM). Decoding features: 7 spectral
+# modulations (0.3, 0.5, 0.7, 1.1, 1.7, 2.6, 4 cyc/oct) x 12 temporal modulations (1, 1.5, 2.4, 3.7,
+# 5.7, 8.8, 13.6, 21, 32.5, 50.3, 77.7, 120 Hz) x 60 frequencies = 5040 features. Decoding: per
+# feature, kernel ridge regression of the feature on the multivoxel pattern with a bias, lambda by
+# generalized cross-validation over 42 values from 10^4.4 to 10^8.5 (log step 0.1), trained on train
+# runs, tested on test runs; accuracy is Pearson's r between decoded and actual feature over test
+# sounds; Fisher z for statistics; per-feature null from 500 label permutations. Marginal profiles
+# average the MTF over the other two dimensions; ROIs CM/CL, A1 and R/RT from the reversals of each
+# monkey's tonotopic map. Post hoc tests compare pooled bins with a Wilcoxon signed-rank test across
+# hemispheres; species comparisons use 2-way ANOVAs (species x bin).
+#
+# Details the paper leaves open, with the readings it allows (referred to as O1 to O12 below).
+# O1 Per-sound responses. The paper does not say whether betas are estimated once over all train (or
+#   test) runs or per run or per set of runs and averaged; "the features' predictions from the test
+#   sets were concatenated" suggests several test sets. Readings: (a) one beta per sound over all
+#   train runs and one over all test runs; (b) one beta per sound per set of runs (6 train or 2 test
+#   runs), training on all train sets and concatenating predictions over test sets.
+# O2 HRF. The deconvolution length for M1 and the canonical HRF for M2 and M3 are not given. Standard
+#   choices: a deconvolution over the 2 to 4 TR interstimulus interval plus a few TRs (state the lags),
+#   and the BrainVoyager two-gamma HRF with default parameters. These may shift accuracies slightly.
+# O3 Run selection. The movement criterion for discarding runs is not given. Readings: (a) the runs as
+#   deposited, if the dataset holds only the analysed runs; (b) a stated motion threshold. For M2 the
+#   20 runs with the lowest t inside a bilateral auditory mask are dropped as the Methods say.
+# O4 Auditory core and belt mask. Not given or cited. Readings: (a) a mask in the dataset, if any; (b) a
+#   mask of the superior temporal plane drawn on each anatomy, with the drawing stated. This can change
+#   the outcome and is recorded as an assumption.
+# O5 ROIs. CM/CL, A1, R/RT are drawn from each monkey's tonotopic reversals (Fig. 1B, Fig. S3, Fig. S7A);
+#   the borders are judged by eye. Readings: (a) ROIs in the dataset, if any; (b) ROIs drawn from the
+#   reproduced CF maps at the reversals, stated with figures.
+# O6 The 60 decoding frequencies. How the 128 channels become 60 is not said. Readings: (a) 60
+#   constant-octave bands over 180 to 7040 Hz, averaging channels as in the encoding (Santoro et al.
+#   2014); (b) every second or so channel, subsampled to 60 log-spaced centres. The 8 low (0.3 to
+#   0.5 kHz), mid (0.7 to 1 kHz) and high (2.1 to 3.2 kHz) bins of the post hoc tests are then the 8
+#   frequencies nearest each range.
+# O7 Unit and summary of whole-cortex decoding. The Methods test "across all hemispheres"; the Fig.
+#   S6 legend gives the macaque profile as "the median of the three monkeys", the Results and Methods
+#   give group profiles as means. Readings: per hemisphere decoders over all kept voxels, the group
+#   profile as (a) the mean or (b) the median over hemispheres (or monkeys).
+# O8 Whole-cortex temporal profile. The Methods define the rate bins separately below and above 2 kHz;
+#   the whole-cortex result (Fig. S6A) does not say which frequencies enter. Readings: (a) the marginal
+#   over all 60 frequencies; (b) over frequencies below 2 kHz only.
+# O9 Fisher z. Correlations are Fisher-transformed "and pooled"; whether before or after averaging into
+#   marginal profiles is open. Readings: (a) average r, then transform; (b) transform, then average.
+# O10 Pairing of the signed-rank tests. The paper gives no n. The reported z values fit pairs formed
+#   by hemisphere and matched bin: for the macaque temporal tests, 6 hemispheres x 3 rate pairs = 18
+#   pairs, whose largest possible z is 3.72, the CM/CL value; for the human tests 10 x 3 = 30; for
+#   spectral scales 6 x 2 = 12; for frequency 6 x 8 = 48. Bins are paired in ascending order (2.4 with
+#   32.5, 3.7 with 50.3, 5.7 with 77.7 Hz; 1 with 50.3, 1.5 with 77.7, 2.4 with 120 Hz; 0.3 with 2.6,
+#   0.5 with 4 cyc/oct). This reading is taken from the reported statistics, not stated in the paper.
+# O11 The 2-way ANOVAs. The paper reports F[1,95] and F[1,255]: 16 hemispheres (6 macaque, 10 human)
+#   x 6 rate bins = 96 values and x 16 frequency bins = 256 values, so the reported df equals N - 1,
+#   not the error df N - 4. Read as an ordinary between-groups ANOVA on hemisphere x bin values; type
+#   II and type III sums of squares are both shown.
+# O12 Map correlations and topography. The voxel correlations of CF, CTM and CSM are per monkey, over
+#   kept voxels of both hemispheres (reading a) or over surface vertices after projection (reading b).
+#   The topography claims are judged by eye in the paper (no test); the criteria below fix a measure.
+#
+# Not in the paper: the acquisition of the T2-weighted images used for the myelin maps (Fig. S4)
+# is not described; only T1-weighted acquisition is.
+schema_version: 2
+paper: doi:10.1093/cercor/bhy243
+claims:
+- id: fig1a-modulation-model-above-chance
+  statement: >-
+    The sound identification accuracy of the frequency-specific modulation model on held-out test
+    sounds is above chance in each monkey (P < 0.005 for M1, P = 0.04 for M2 and M3, permutation test).
+  source: Results, Single-Voxel MTFs, paragraph 3; Figure 1A
+  quote: >-
+    The sound identification accuracy of the modulation model was significantly higher than chance
+    for each individual monkey (Fig. 1A, P < 0.005 for monkey M1, P = 0.04 for M2 and M3;
+    permutation test)
+  statistics:
+  - about: M1
+    test: permutation test
+    p: 0.005
+    p_relation: "<"
+  - about: M2 and M3
+    test: permutation test
+    p: 0.04
+  data: with_inputs
+  criterion: >-
+    Encoding and identification as the Methods give them (opening comment), under readings O1 to
+    O4. The p-value is the fraction of 200 label permutations (the same permutation for all voxels,
+    lambda fixed at its unpermuted value) with accuracy at or above the observed one. The paper gives
+    accuracies per hemisphere (Fig. 1A) and p per monkey; readings for the per-monkey test are (a)
+    identification over the kept voxels of both hemispheres together, (b) the mean of the two
+    hemispheres' accuracies against the same mean under each permutation. Reproduced when, under one
+    reading, p < 0.05 in all three monkeys; partially reproduced in two.
+- id: fig1a-tonotopy-model-above-chance
+  statement: >-
+    The tonotopy model identifies test sounds above chance in M1 (P = 0.02) and M3 (P < 0.005), with a
+    trend in M2 (P = 0.07).
+  source: Results, Single-Voxel MTFs, paragraph 3; Figure 1A
+  quote: >-
+    The tonotopy model performed significantly above chance for monkeys M1 (P = 0.02) and M3
+    (P < 0.005) and showed a trend for performance above chance for monkey M2 (P = 0.07; permutation
+    test)
+  statistics:
+  - about: M1
+    test: permutation test
+    p: 0.02
+  - about: M3
+    test: permutation test
+    p: 0.005
+    p_relation: "<"
+  - about: M2
+    test: permutation test
+    p: 0.07
+  data: with_inputs
+  criterion: >-
+    As fig1a-modulation-model-above-chance, with the 128-channel time-averaged spectrogram as features
+    (Methods, Extraction of the Sounds' Frequency Content). Reproduced when, under one reading, p < 0.05
+    in M1 and M3; the M2 value is reported.
+- id: fig1a-modulation-beats-tonotopy
+  statement: >-
+    Across the 6 hemispheres the modulation model identifies sounds better than the tonotopy model
+    (median 0.56, range 0.52 to 0.69, against 0.54, range 0.47 to 0.68; z = 2.21, P = 0.028).
+  source: Results, Single-Voxel MTFs, paragraph 3; Figure 1A
+  quote: >-
+    The modulation model (median [range] = 0.56 [0.52 0.69]) had significantly higher sound
+    identification accuracies than the tonotopy model (median [range] = 0.54 [0.47 0.68]; z = 2.21;
+    P = 0.028)
+  statistics:
+  - test: 2-tailed Wilcoxon signed-rank test
+    statistic: z = 2.21
+    p: 0.028
+    n: 6 hemispheres of 3 monkeys
+  data: with_inputs
+  depends_on:
+  - fig1a-modulation-model-above-chance
+  - fig1a-tonotopy-model-above-chance
+  expected:
+  - quantity: median identification accuracy, modulation model
+    value: 0.56
+    tolerance: 0.056
+  - quantity: median identification accuracy, tonotopy model
+    value: 0.54
+    tolerance: 0.054
+  criterion: >-
+    Accuracies per hemisphere (identification over that hemisphere's kept voxels), under O1 to O4.
+    A two-tailed Wilcoxon signed-rank test (normal approximation, as the reported z implies) over the
+    6 hemispheres. With 6 pairs, z = 2.21 is the largest possible value, so the paper's result means
+    the modulation model was higher in every hemisphere. Reproduced when the modulation model is
+    higher in all 6 hemispheres (p about 0.03), both medians are within tolerance, and the ranges
+    fall within 0.52 to 0.69 and 0.47 to 0.68 widened by 10% of each bound; partially reproduced
+    when the model is higher in 5 of 6 or the medians miss tolerance.
+- id: fig1b-mirror-symmetric-tonotopy
+  statement: >-
+    Best-frequency maps show the mirror-symmetric tonotopic pattern with several reversals of the
+    frequency gradient along the anterior-posterior axis in all 3 monkeys, a high-to-low gradient in
+    A1 running anterolaterally to a low-frequency A1/R border, a high-frequency R/RT border anterior to
+    it and a high-frequency region posterior to A1.
+  source: Results, Preferred Feature Maps, paragraphs 2 and 3; Figure 1B; Figure S3
+  quote: >-
+    Maps of best frequency confirmed the presence of the typical mirror-symmetric tonotopic pattern
+    with multiple reversals of the frequency gradient along the anterior-posterior axis in all 3
+    monkeys
+  data: with_inputs
+  criterion: >-
+    CF per kept voxel as the argmax of the frequency marginal of the encoding coefficients (Methods,
+    Topographic Maps of Feature Preference). The paper judges the maps by eye. Measure fixed here, a
+    standard choice: per hemisphere, the median log CF of kept voxels in bins of the anterior-posterior
+    coordinate along the superior temporal plane (readings 1.5 mm and 3 mm bins). Reproduced when, in
+    each monkey, the profile in at least one hemisphere shows a high-low-high sequence (two reversals)
+    with the low-frequency minimum between the posterior and anterior high-frequency regions;
+    partially reproduced in two monkeys. Figures of the individual maps are shown.
+- id: fig1b-posterior-low-frequency-area
+  statement: >-
+    An additional low-frequency area lies at the posteromedial end of the lateral fissure in 2 of
+    the 3 monkeys.
+  source: Results, Preferred Feature Maps, paragraph 3; Figure 1B; Figure S3
+  quote: >-
+    We observed an additional low frequency area at the posteromedial end of the lateral fissure in
+    2 monkeys
+  data: with_inputs
+  depends_on:
+  - fig1b-mirror-symmetric-tonotopy
+  criterion: >-
+    On the CF profiles of fig1b-mirror-symmetric-tonotopy, a further low-CF minimum posterior to the
+    posterior high-frequency region, in the medial part of the plane. Reproduced when it is present
+    in 2 monkeys; partially reproduced in 1 or 3. Judged on the profiles and shown on the maps.
+- id: figs4-myelin-a1
+  statement: >-
+    The highest myelin content, estimated as the T1w/T2w ratio, lies in the posterior lateral sulcus
+    at the high-to-low frequency gradient that presumably delineates A1.
+  source: Results, Preferred Feature Maps, paragraph 4; Supplementary Figure S4
+  quote: >-
+    The highest myelin content was indeed localized in the posterior region of the lateral sulcus at
+    the high-to-low frequency gradient presumably delineating A1
+  data: dataset
+  depends_on:
+  - fig1b-mirror-symmetric-tonotopy
+  criterion: >-
+    The T1w/T2w ratio per voxel (Glasser and Van Essen 2011), thresholded at 85% of its maximum within
+    an auditory cortex mask (Fig. S4 legend). The paper does not describe the T2-weighted acquisition;
+    the claim needs T2-weighted images in the dataset. Reproduced when the supra-threshold voxels fall
+    mainly (more than half) within the A1 ROI (O5) in the posterior lateral sulcus.
+- id: fig2b-temporal-modulation-topography
+  statement: >-
+    Preferences for fast temporal modulations (high CTM) cluster in posterior auditory cortex, with
+    maxima at the high-frequency part of A1 in both hemispheres, and preferences for slow temporal
+    modulations lie in anterior-lateral regions; individual maps vary more than the group map.
+  source: Results, Preferred Feature Maps, paragraph 5; Figure 2B; Figure S5A
+  quote: >-
+    preferences for high temporal modulations (high CTM, purple) consistently clustered in the
+    posterior auditory cortex with maxima at the high frequency part of the putative primary field
+    A1 in both hemispheres. Preference for low temporal modulations (low CTM, yellow) was located in
+    anterior-lateral auditory regions
+  data: with_inputs
+  criterion: >-
+    CTM per kept voxel as the argmax of the temporal marginal (1, 3, 9, 27 Hz). The paper judges the
+    group map by eye. Readings for a measure, fixed here as standard choices: (a) per hemisphere, the
+    Spearman correlation of CTM with the anterior-posterior coordinate (expected sign, higher CTM
+    posterior); (b) median CTM in CM/CL against R/RT (O5). Reproduced when, under one reading, the
+    direction holds in the median over the 3 monkeys and in at least 2 monkeys; partially reproduced
+    when it holds in the median only. Group maps by cortex-based alignment need BrainVoyager; if not
+    available, individual results only are shown and that is recorded.
+- id: fig2c-spectral-modulation-topography
+  statement: >-
+    Coarse spectral modulations (low CSM) are preferred in posterior-medial auditory regions and fine
+    spectral modulations (high CSM) in anterior-lateral regions.
+  source: Results, Preferred Feature Maps, paragraph 5; Figure 2C; Figure S5B
+  quote: >-
+    best-spectral-modulation maps indicated that coarse spectral information (low CSM, yellow) was
+    preferably encoded in posterior-medial auditory regions, as opposed to fine spectral information
+    (high CSM, purple) in anterior-lateral auditory regions
+  data: with_inputs
+  criterion: >-
+    CSM per kept voxel as the argmax of the spectral marginal (0.5, 1, 2, 4 cyc/oct). Readings as for
+    fig2b-temporal-modulation-topography, with the expected sign reversed (higher CSM anterior), and
+    for reading (a) also the medial-lateral coordinate (higher CSM lateral). Reproduced under the same
+    rule.
+- id: ctm-csm-negative-correlation
+  statement: >-
+    Voxels' characteristic spectral and temporal modulations correlate negatively in all 3 monkeys
+    (Fisher-transformed Spearman correlation, median -0.12, range -0.11 to -0.15, P < 0.001).
+  source: Results, Preferred Feature Maps, paragraph 6
+  quote: >-
+    we found a negative correlation between voxels' characteristic spectral and temporal modulation
+    for all 3 monkeys (Fishertransformed Spearman's rank correlation coefficient: median [range] =
+    -0.12 [-0.11 -0.15], P < 0.001)
+  statistics:
+  - test: Spearman's rank correlation, Fisher-transformed
+    statistic: median rho = -0.12
+    p: 0.001
+    p_relation: "<"
+    n: voxels of each of 3 monkeys
+  data: with_inputs
+  expected:
+  - quantity: median over monkeys of Fisher-transformed Spearman rho, CTM against CSM
+    value: -0.12
+    tolerance: 0.012
+  criterion: >-
+    Per monkey, Spearman's rho between CTM and CSM over kept voxels (O12, readings a and b), Fisher
+    transformed. Reproduced when, under one reading, all three values are negative with p < 0.001,
+    each lies within -0.099 to -0.165 (the range widened by 10% of each bound) and the median is
+    within tolerance; partially reproduced when all three are negative and significant but outside
+    those values.
+- id: cf-ctm-positive-correlation
+  statement: >-
+    Characteristic frequency and characteristic temporal modulation correlate positively, so low
+    temporal modulations tend to be preferred in low-frequency regions (median 0.19, range 0.18 to
+    0.26, P < 0.001).
+  source: Results, Preferred Feature Maps, paragraph 6
+  quote: >-
+    sensitivity for low temporal modulations tended ... to be observed in low frequency regions of
+    auditory cortex (Fisher-transformed Spearman's rank correlation coefficient: median [range] =
+    0.19 [0.18 0.26], P < 0.001
+  statistics:
+  - test: Spearman's rank correlation, Fisher-transformed
+    statistic: median rho = 0.19
+    p: 0.001
+    p_relation: "<"
+    n: voxels of each of 3 monkeys
+  data: with_inputs
+  expected:
+  - quantity: median over monkeys of Fisher-transformed Spearman rho, CF against CTM
+    value: 0.19
+    tolerance: 0.019
+  criterion: >-
+    As ctm-csm-negative-correlation, for CF against CTM, with all three values positive and within
+    0.162 to 0.286.
+- id: cf-csm-negative-correlation
+  statement: >-
+    Characteristic frequency and characteristic spectral modulation correlate negatively, so coarse
+    spectral modulations tend to be preferred in high-frequency regions (median -0.38, range -0.29 to
+    -0.44, P < 0.001).
+  source: Results, Preferred Feature Maps, paragraph 6
+  quote: >-
+    sensitivity to low spectral modulations in high frequency regions (Fisher-transformed Spearman's
+    rank correlation coefficient: median [range] = -0.38 [-0.29 -0.44], P < 0.001)
+  statistics:
+  - test: Spearman's rank correlation, Fisher-transformed
+    statistic: median rho = -0.38
+    p: 0.001
+    p_relation: "<"
+    n: voxels of each of 3 monkeys
+  data: with_inputs
+  expected:
+  - quantity: median over monkeys of Fisher-transformed Spearman rho, CF against CSM
+    value: -0.38
+    tolerance: 0.038
+  criterion: >-
+    As ctm-csm-negative-correlation, for CF against CSM, with all three values negative and within
+    -0.261 to -0.484.
+- id: maps-homologous-to-human
+  statement: >-
+    The macaque best-frequency and best-modulation maps match the topography of the human maps
+    obtained with the same stimuli (high-low-high tonotopy, fast temporal and coarse spectral
+    modulations posterior, slow temporal and fine spectral anterior).
+  source: Results, Preferred Feature Maps, paragraphs 4 and 5; Figures 1C, 2D and 2E
+  quote: >-
+    On a qualitative level, best-modulation maps confirmed the systematic organization of fMRI
+    responses to temporal and spectral modulations consistent with the topographic representation
+    observed previously in human data (Fig. 2D,E)
+  data: with_inputs
+  depends_on:
+  - fig1b-mirror-symmetric-tonotopy
+  - fig2b-temporal-modulation-topography
+  - fig2c-spectral-modulation-topography
+  criterion: >-
+    The human maps are those of Santoro et al. 2014 (doi:10.1371/journal.pcbi.1003412), reproduced as
+    figures; the paper compares them qualitatively. Reproduced when the three macaque claims it
+    depends on are reproduced and their directions are those the paper reports for humans (Results,
+    Preferred Feature Maps, paragraph 4, for tonotopy; Discussion, paragraph 3, for the posterior-to-
+    anterior high-to-low rate gradient); partially reproduced when one of the three is not.
+- id: figs6a-macaque-temporal-highpass
+  statement: >-
+    Decoding from the whole macaque auditory cortex is most accurate for temporal modulations above
+    30 Hz, peaking at 77.5 Hz, with a trough at low rates and a local minimum at 3.7 Hz; accuracies at
+    32.5 to 77.5 Hz exceed those at 2.4 to 5.7 Hz (z = 3.07, P = 0.002).
+  source: Results, Multivoxel Marginal Profiles for Temporal Modulation, paragraph 1; Supplementary Figure S6A, left
+  quote: >-
+    decoding accuracies for temporal modulations were highest at rates >30 Hz, peaking at 77.5 Hz in
+    the macaque (Supplemental Fig. S6A, left). The profile showed a trough at low modulation rates
+    with a local minimum at 3.7 Hz. Post hoc analyses of the marginal MTF for temporal modulations
+    confirmed that decoding accuracies at 32.5-77.5 Hz were significantly higher than accuracies at
+    2.4-5.7 Hz (z = 3.07, P = 0.002, Wilcoxon signed-rank test)
+  statistics:
+  - test: Wilcoxon signed-rank test
+    statistic: z = 3.07
+    p: 0.002
+    n: all macaque hemispheres (6), pooled over 3 rates
+  data: with_inputs
+  expected:
+  - quantity: temporal modulation rate of the peak of the group marginal profile
+    value: 77.7
+    tolerance: 0
+    unit: Hz
+  - quantity: temporal modulation rate of the local minimum
+    value: 3.7
+    tolerance: 0
+    unit: Hz
+  - quantity: Wilcoxon z, 32.5 to 77.7 Hz against 2.4 to 5.7 Hz
+    value: 3.07
+    tolerance: 0.31
+  criterion: >-
+    Decoding as the Methods give it, per hemisphere over all kept voxels, under O1 to O4, O6, O7, O8
+    and O9; the 77.5 Hz of the text is the 77.7 Hz bin of the Methods. The test pairs bins by
+    hemisphere (O10, 18 pairs). The peak and the minimum are rate bins of the grid, so their
+    tolerance is the bin itself. Reproduced when, under one reading, the peak is at 77.7 Hz (or the
+    group profile is highest above 30 Hz with the peak in an adjacent bin, then partially), the
+    minimum below 10 Hz is at 3.7 Hz, and the test gives p < 0.05 in the stated direction; z within
+    tolerance is reported.
+- id: figs6b-human-temporal-peak
+  statement: >-
+    In human auditory cortex the temporal modulation decoding profile peaks at 3.7 Hz and accuracies
+    at 2.4 to 5.7 Hz exceed those at 32.5 to 77.5 Hz (z = 4.7, P < 0.001).
+  source: Results, Multivoxel Marginal Profiles for Temporal Modulation, paragraph 1; Supplementary Figure S6B, left
+  quote: >-
+    in the human auditory cortex, the decoding profile for temporal modulations peaked at 3.7 Hz.
+    Accuracies at low modulation rates (2.4-5.7 Hz) were significantly higher than at high rates
+    (32.5-77.5 Hz; z = 4.7, P < 0.001, Wilcoxon signed-rank test
+  statistics:
+  - test: Wilcoxon signed-rank test
+    statistic: z = 4.7
+    p: 0.001
+    p_relation: "<"
+    n: 10 human hemispheres of 5 subjects
+  data: elsewhere
+  where: >-
+    Human 7 T fMRI of Santoro et al. 2017 (doi:10.1073/pnas.1617622114), reanalyzed with the macaque
+    decomposition; the paper names no archive for it.
+  expected:
+  - quantity: temporal modulation rate of the peak of the human profile
+    value: 3.7
+    tolerance: 0
+    unit: Hz
+  - quantity: Wilcoxon z, 2.4 to 5.7 Hz against 32.5 to 77.7 Hz
+    value: 4.7
+    tolerance: 0.47
+  criterion: >-
+    As figs6a-macaque-temporal-highpass on the human data (O10, 30 pairs). Reproduced when the peak
+    is at 3.7 Hz and the test gives p < 0.001 with low rates higher.
+- id: species-rate-interaction-whole-cortex
+  statement: >-
+    Species (human, macaque) and modulation rate (2.4 to 5.7 Hz against 32.5 to 77.5 Hz) interact on
+    whole-cortex decoding accuracy (F[1,95] = 10.53, P = 0.001).
+  source: Results, Multivoxel Marginal Profiles for Temporal Modulation, paragraph 1
+  quote: >-
+    A 2-way ANOVA confirmed a significant interaction of species (human, macaque) and modulation rate
+    (pooled at rates of 2.4-5.7 Hz and 32.5-77.5 Hz) on accuracy (F[1, 95] = 10.53, P = 0.001)
+  statistics:
+  - test: 2-way ANOVA, species x modulation rate interaction
+    statistic: F[1, 95] = 10.53
+    p: 0.001
+  data: with_inputs
+  depends_on:
+  - figs6a-macaque-temporal-highpass
+  - figs6b-human-temporal-peak
+  expected:
+  - quantity: F of the species x rate interaction
+    value: 10.53
+    tolerance: 1.05
+  criterion: >-
+    Human data as in figs6b-human-temporal-peak (Santoro et al. 2017, no archive named). An ANOVA as
+    O11 on hemisphere x rate-bin values (6 macaque and 10 human hemispheres, 3 low and 3 high bins),
+    under the readings of figs6a-macaque-temporal-highpass. Reproduced when the interaction has
+    p < 0.05 with macaques relatively better at high rates and humans at low rates; F within
+    tolerance is reported.
+- id: fig3a-macaque-roi-low-frequency-temporal
+  statement: >-
+    In all three macaque ROIs, for frequencies below 2 kHz, temporal modulation decoding is highest at
+    32.5 to 77.5 Hz and lowest at 2.4 to 5.7 Hz (CM/CL z = 3.72, P < 0.001; A1 z = 2.68, P = 0.007;
+    R/RT z = 3.07, P = 0.002).
+  source: Results, Multivoxel Marginal Profiles for Temporal Modulation, paragraph 2; Figure 3A, red profiles
+  quote: >-
+    Post hoc analyses confirmed that decoding accuracies at 32.5-77.5 Hz were significantly higher
+    than accuracies at 2.4-5.7 Hz in all 3 macaque ROIs (CM/CL: z = 3.72, P < 0.001; A1: z = 2.68,
+    P = 0.007; R/RT: z = 3.07, P = 0.002; Wilcoxon signed-rank test)
+  statistics:
+  - about: CM/CL
+    test: Wilcoxon signed-rank test
+    statistic: z = 3.72
+    p: 0.001
+    p_relation: "<"
+  - about: A1
+    test: Wilcoxon signed-rank test
+    statistic: z = 2.68
+    p: 0.007
+  - about: R/RT
+    test: Wilcoxon signed-rank test
+    statistic: z = 3.07
+    p: 0.002
+  data: with_inputs
+  expected:
+  - quantity: Wilcoxon z, CM/CL
+    value: 3.72
+    tolerance: 0.37
+  - quantity: Wilcoxon z, A1
+    value: 2.68
+    tolerance: 0.27
+  - quantity: Wilcoxon z, R/RT
+    value: 3.07
+    tolerance: 0.31
+  criterion: >-
+    Decoders per ROI (O5) and hemisphere, the temporal marginal averaged over spectral scales and
+    over the decoding frequencies below 2 kHz, under O1 to O4, O6, O7 and O9; the test pairs bins by
+    hemisphere (O10, 18 pairs). Reproduced when, under one reading, the test gives p < 0.05 with the
+    high rates higher in all three ROIs; partially reproduced in two.
+- id: fig3b-human-roi-low-frequency-temporal
+  statement: >-
+    In human PT, HG and PP, for frequencies below 2 kHz, the temporal profile peaks at 3.7 Hz and is
+    lowest above 21 Hz (2.4 to 5.7 Hz against 32.5 to 77.5 Hz, z = 3 to 4.6, P < 0.005 in all ROIs).
+  source: Results, Multivoxel Marginal Profiles for Temporal Modulation, paragraph 2; Figure 3B, red profiles
+  quote: >-
+    in humans, the profile for temporal modulations at frequencies <2 kHz peaked at 3.7 Hz and was
+    lowest at high rates >21 Hz in PT, HG, and PP
+  statistics:
+  - test: Wilcoxon signed-rank test
+    statistic: z = [3-4.6]
+    p: 0.005
+    p_relation: "<"
+    n: 10 human hemispheres per ROI
+  data: elsewhere
+  where: >-
+    Human 7 T fMRI of Santoro et al. 2017 (doi:10.1073/pnas.1617622114), with its anatomical ROIs HG,
+    PP and PT (Kim et al. 2000); the paper names no archive for it.
+  criterion: >-
+    As fig3a-macaque-roi-low-frequency-temporal on the human ROIs (O10, 30 pairs). Reproduced when
+    each ROI's profile peaks at 3.7 Hz and the test gives p < 0.005 with low rates higher, z between
+    2.7 and 5.06 (the range 3 to 4.6 widened by 10% of each bound).
+- id: fig3-macaque-human-temporal-profiles-anticorrelated
+  statement: >-
+    For frequencies below 2 kHz the temporal rate profile of each macaque ROI correlates negatively
+    with that of the corresponding human ROI (CM/CL-PT rho = -0.59, P = 0.05; A1-HG rho = -0.73,
+    P = 0.009; R/RT-PP rho = -0.85, P < 0.001).
+  source: Results, Multivoxel Marginal Profiles for Temporal Modulation, paragraph 2; Figure 3
+  quote: >-
+    The temporal rate profile in macaque ROIs correlated negatively with the profile in all
+    corresponding ROIs on the human temporal plane (Spearman's rho over the 12 modulation rates:
+    CM/CL-PT: -0.59, P = 0.05; A1-HG: -0.73, P = 0.009; R/RT-PP: -0.85, P < 0.001)
+  statistics:
+  - about: CM/CL against PT
+    test: Spearman's rho over the 12 modulation rates
+    statistic: rho = -0.59
+    p: 0.05
+  - about: A1 against HG
+    test: Spearman's rho over the 12 modulation rates
+    statistic: rho = -0.73
+    p: 0.009
+  - about: R/RT against PP
+    test: Spearman's rho over the 12 modulation rates
+    statistic: rho = -0.85
+    p: 0.001
+    p_relation: "<"
+  data: with_inputs
+  depends_on:
+  - fig3a-macaque-roi-low-frequency-temporal
+  - fig3b-human-roi-low-frequency-temporal
+  expected:
+  - quantity: Spearman rho, CM/CL against PT
+    value: -0.59
+    tolerance: 0.059
+  - quantity: Spearman rho, A1 against HG
+    value: -0.73
+    tolerance: 0.073
+  - quantity: Spearman rho, R/RT against PP
+    value: -0.85
+    tolerance: 0.085
+  criterion: >-
+    Spearman's rho over the 12 rates between the group profiles (below 2 kHz, Fig. 3 red profiles),
+    group as mean or median over hemispheres (O7). Reproduced when, under one reading, all three
+    rho are negative and within tolerance; partially reproduced when all three are negative but one or
+    more miss tolerance.
+- id: fig3-species-rate-interaction-rois
+  statement: >-
+    In every pair of corresponding human and macaque ROIs, species and modulation rate (2.4 to 5.7 Hz
+    against 32.5 to 77.5 Hz) interact on decoding accuracy (CM/CL-PT F = 12.23, P = 0.001; A1-HG
+    F = 4.41, P = 0.038; R/RT-PP F = 20.46, P < 0.001), so tuning to the 3 to 5 Hz speech timescale is
+    characteristic of humans and not of monkeys.
+  source: Results, Multivoxel Marginal Profiles for Temporal Modulation, paragraph 2; Figure 3
+  quote: >-
+    Comparisons between corresponding human and macaque ROIs using 2-way ANOVAs confirmed a
+    significant interaction of species (human, macaque) and modulation rate (low [2.4-5.7 Hz] or high
+    [32.5-77.5 Hz] rates) on decoding accuracy in all corresponding ROIs
+  statistics:
+  - about: CM/CL against PT
+    test: 2-way ANOVA, species x rate interaction
+    statistic: F[1,95] = 12.23
+    p: 0.001
+  - about: A1 against HG
+    test: 2-way ANOVA, species x rate interaction
+    statistic: F[1,95] = 4,41
+    p: 0.038
+  - about: R/RT against PP
+    test: 2-way ANOVA, species x rate interaction
+    statistic: F(1,95) = 20.46
+    p: 0.001
+    p_relation: "<"
+  data: with_inputs
+  depends_on:
+  - fig3a-macaque-roi-low-frequency-temporal
+  - fig3b-human-roi-low-frequency-temporal
+  expected:
+  - quantity: F of the interaction, CM/CL against PT
+    value: 12.23
+    tolerance: 1.22
+  - quantity: F of the interaction, A1 against HG
+    value: 4.41
+    tolerance: 0.44
+  - quantity: F of the interaction, R/RT against PP
+    value: 20.46
+    tolerance: 2.05
+  criterion: >-
+    Per ROI pair, an ANOVA as O11 on hemisphere x rate-bin values below 2 kHz (6 macaque, 10 human
+    hemispheres; 3 low and 3 high bins). The A1-HG value is printed "4,41" and read as 4.41.
+    Reproduced when, under one reading, the interaction has p < 0.05 in all three pairs with humans
+    relatively better at low rates; partially reproduced in two.
+- id: fig3-species-main-effect
+  statement: >-
+    Humans have overall higher decoding accuracies than monkeys, a main effect of species in all ROI
+    pairs (F[1,95] = 51.58 to 65.03, P < 0.001).
+  source: Results, Multivoxel Marginal Profiles for Temporal Modulation, paragraph 4
+  quote: >-
+    ANOVAs also showed a significant main effect of species in all ROIs (F[1,95] = [51.58-65.03],
+    P < 0.001), indicating that humans had overall higher decoding accuracies than monkeys
+  statistics:
+  - test: 2-way ANOVA, main effect of species
+    statistic: F[1,95] = [51.58-65.03]
+    p: 0.001
+    p_relation: "<"
+  data: with_inputs
+  depends_on:
+  - fig3-species-rate-interaction-rois
+  criterion: >-
+    The ANOVAs of fig3-species-rate-interaction-rois. Reproduced when, in all three pairs, the
+    species effect has p < 0.001 with humans higher and F within 46.4 to 71.5 (the range widened by
+    10% of each bound); partially reproduced when it is significant with humans higher but F falls
+    outside.
+- id: human-speech-removed-control
+  statement: >-
+    Removing speech sounds leaves the human decoding results largely unchanged; the temporal profile
+    still peaks near 3 Hz in all human ROIs (correlation with the original profile HG 0.99, PT 0.99,
+    PP 0.98).
+  source: Results, Multivoxel Marginal Profiles for Temporal Modulation, paragraph 3
+  quote: >-
+    When removing speech sounds from the analysis, decoding results remained largely unchanged and
+    the peak of the MTF profile for temporal modulations at ~3 Hz was still observed in all human ROIs
+    (Pearson's r with the original marginal MTF: HG = 0.99, PT = 0.99, PP = 0.98, Santoro et al. 2017)
+  data: elsewhere
+  where: >-
+    Human 7 T fMRI of Santoro et al. 2017 (doi:10.1073/pnas.1617622114); the result is cited from that
+    paper and the paper names no archive for the data.
+  expected:
+  - quantity: Pearson r with the original profile, HG
+    value: 0.99
+    tolerance: 0.099
+  - quantity: Pearson r with the original profile, PT
+    value: 0.99
+    tolerance: 0.099
+  - quantity: Pearson r with the original profile, PP
+    value: 0.98
+    tolerance: 0.098
+  criterion: >-
+    Decoders retrained without the speech and vocal sounds (Fig. S1B reduced set); the procedure is
+    Santoro et al. 2017's, not described here. Reproduced when the three r are within tolerance and
+    each ROI's profile still peaks at 2.4 to 3.7 Hz.
+- id: fig3-high-frequency-highpass-macaque
+  statement: >-
+    For frequencies above 2 kHz the temporal profile is high-pass in the macaque; accuracies at 1 to
+    2.4 Hz are lower than at 50 to 120 Hz in CM/CL (z = -3.382, P < 0.001) and A1 (z = -2.80,
+    P = 0.005).
+  source: Results, Multivoxel Marginal Profiles for Temporal Modulation, paragraph 5; Figure 3A, blue profiles
+  quote: >-
+    Decoding accuracies at low temporal modulations of 1-2.4 Hz were significantly lower than
+    accuracies at high temporal modulations of 50-120 Hz in monkey CM/CL (z = -3.382, P < 0.001) and
+    A1(z = -2.80, P = 0.005)
+  statistics:
+  - about: CM/CL
+    test: Wilcoxon signed-rank test
+    statistic: z = -3.382
+    p: 0.001
+    p_relation: "<"
+  - about: A1
+    test: Wilcoxon signed-rank test
+    statistic: z = -2.80
+    p: 0.005
+  data: with_inputs
+  expected:
+  - quantity: Wilcoxon z, CM/CL
+    value: -3.382
+    tolerance: 0.338
+  - quantity: Wilcoxon z, A1
+    value: -2.8
+    tolerance: 0.28
+  criterion: >-
+    As fig3a-macaque-roi-low-frequency-temporal, on the frequencies above 2 kHz, comparing 1, 1.5,
+    2.4 Hz with 50.3, 77.7, 120 Hz (O10, 18 pairs). Reproduced when p < 0.05 with high rates higher in
+    CM/CL and A1; R/RT, for which the paper reports no test, is shown.
+- id: fig3-high-frequency-highpass-human
+  statement: >-
+    For frequencies above 2 kHz the human temporal profile is also high-pass, with accuracies at 1 to
+    2.4 Hz lower than at 50 to 120 Hz in PT (z = -4.6), HG (z = -4.58) and PP (z = -3.14).
+  source: Results, Multivoxel Marginal Profiles for Temporal Modulation, paragraph 5; Figure 3B, blue profiles
+  quote: >-
+    all human ROIs (PT: z = -4.6, P < 0.001, HG: -4.58, P < 0.001, PP: z = -3.14, P = 0.002,
+    Wilcoxon signed-rank test)
+  statistics:
+  - about: PT
+    test: Wilcoxon signed-rank test
+    statistic: z = -4.6
+    p: 0.001
+    p_relation: "<"
+  - about: HG
+    test: Wilcoxon signed-rank test
+    statistic: z = -4.58
+    p: 0.001
+    p_relation: "<"
+  - about: PP
+    test: Wilcoxon signed-rank test
+    statistic: z = -3.14
+    p: 0.002
+  data: elsewhere
+  where: >-
+    Human 7 T fMRI of Santoro et al. 2017 (doi:10.1073/pnas.1617622114); the paper names no archive
+    for it.
+  expected:
+  - quantity: Wilcoxon z, PT
+    value: -4.6
+    tolerance: 0.46
+  - quantity: Wilcoxon z, HG
+    value: -4.58
+    tolerance: 0.46
+  - quantity: Wilcoxon z, PP
+    value: -3.14
+    tolerance: 0.31
+  criterion: >-
+    As fig3-high-frequency-highpass-macaque on the human ROIs (O10, 30 pairs). Reproduced when p < 0.05
+    with high rates higher in all three ROIs.
+- id: fig3-high-frequency-profiles-correlated
+  statement: >-
+    Above 2 kHz the macaque temporal profiles correlate positively with those of the corresponding
+    human ROIs (CM/CL-PT rho = 0.93, P < 0.001; A1-HG rho = 0.8, P = 0.003).
+  source: Results, Multivoxel Marginal Profiles for Temporal Modulation, paragraph 5; Figure 3, blue profiles
+  quote: >-
+    The profiles in the macaque ROIs correlated positively with the profiles in the corresponding
+    human ROIs for the pairs CM/CL-PT (Spearman's rho = 0.93, P < 0.001) and A1-HG (Spearman's rho =
+    0.8, P = 0.003)
+  statistics:
+  - about: CM/CL against PT
+    test: Spearman's rho
+    statistic: rho = 0.93
+    p: 0.001
+    p_relation: "<"
+  - about: A1 against HG
+    test: Spearman's rho
+    statistic: rho = 0.8
+    p: 0.003
+  data: with_inputs
+  depends_on:
+  - fig3-high-frequency-highpass-macaque
+  - fig3-high-frequency-highpass-human
+  expected:
+  - quantity: Spearman rho, CM/CL against PT, above 2 kHz
+    value: 0.93
+    tolerance: 0.093
+  - quantity: Spearman rho, A1 against HG, above 2 kHz
+    value: 0.8
+    tolerance: 0.08
+  criterion: >-
+    As fig3-macaque-human-temporal-profiles-anticorrelated, on the profiles above 2 kHz. Reproduced
+    when both rho are positive with p < 0.05 and within tolerance; partially reproduced when positive
+    and significant but outside tolerance. The R/RT-PP value, which the paper does not report, is
+    shown.
+- id: fig3-caudal-faster-modulations
+  statement: >-
+    The caudal fields CM/CL have higher decoding accuracies for fast temporal modulations than the
+    rostral fields, consistent with a posterior-to-anterior high-to-low rate gradient.
+  source: Discussion, Homologies in Natural Sound-Encoding, paragraph 2; Figure 3A
+  quote: >-
+    although the general pattern of profiles was similar in caudal and rostral areas, the caudal
+    fields CM/CL had higher decoding accuracies for fast temporal modulations (Fig. 3A)
+  data: with_inputs
+  depends_on:
+  - fig3a-macaque-roi-low-frequency-temporal
+  criterion: >-
+    The paper reports no test. Measure fixed here: per hemisphere, the mean accuracy of the fast bins
+    used in the post hoc tests (32.5 to 77.7 Hz below 2 kHz; 50.3 to 120 Hz above 2 kHz), CM/CL against
+    R/RT. Reproduced when the group profile of CM/CL is higher than R/RT in both frequency ranges and
+    CM/CL is higher in at least 4 of 6 hemispheres; a Wilcoxon signed-rank test over hemisphere x bin
+    pairs is shown as a variant.
+- id: figs6a-spectral-lowpass
+  statement: >-
+    For the whole macaque auditory cortex the spectral modulation profile is low-pass; accuracies at
+    0.3 to 0.5 cyc/oct exceed those at 2.6 to 4 cyc/oct (z = 1.96, P = 0.05), as in humans.
+  source: Results, Multivoxel Marginal Profiles for Spectral Modulation and Frequency, paragraph 1; Supplementary Figure S6A, middle
+  quote: >-
+    For the whole macaque auditory cortex, the profile for spectral modulations was low-pass
+    (Supplemental Fig. S6A, middle panel). Decoding accuracies at low spectral scales (0.3-0.5
+    cyc/oct) were significantly higher than accuracies at high spectral scales (2.6-4 cyc/oct;
+    Supplemental Fig. S6A, middle panel) according to a Wilcoxon signed-rank test (z = 1.96, P = 0.05)
+  statistics:
+  - test: Wilcoxon signed-rank test
+    statistic: z = 1.96
+    p: 0.05
+    n: all macaque hemispheres (6)
+  data: with_inputs
+  expected:
+  - quantity: Wilcoxon z, 0.3 to 0.5 against 2.6 to 4 cyc/oct
+    value: 1.96
+    tolerance: 0.2
+  criterion: >-
+    Whole-cortex decoding as in figs6a-macaque-temporal-highpass; the spectral marginal over all
+    rates and frequencies; bins 0.3 and 0.5 against 2.6 and 4 cyc/oct (the Methods print 2.7 to 4; the
+    grid has 2.6), paired by hemisphere (O10, 12 pairs). The paper reports P = 0.05 as significant.
+    Reproduced when the low scales are higher and p is at most 0.05; partially reproduced when they
+    are higher in the group profile with p up to 0.1.
+- id: figs8a-spectral-a1-only
+  statement: >-
+    In the macaque the low-pass spectral result is driven by A1; only in A1, not CM/CL or R/RT, are
+    accuracies at 0.3 to 0.5 cyc/oct higher than at 2.6 to 4 cyc/oct (z = 2.2, P = 0.03).
+  source: Results, Multivoxel Marginal Profiles for Spectral Modulation and Frequency, paragraph 2; Supplementary Figure S8A
+  quote: >-
+    In macaques, this result was driven by voxels in A1: Only in A1, but not CM/CL and R/RT, decoding
+    accuracies at low spectral modulations (0.3-0.5 cyc/oct) were significantly higher than accuracies
+    at high spectral modulations (2.6-4 cyc/oct; Supplemental Fig. S8A; z = 2.2, P = 0.03)
+  statistics:
+  - about: A1
+    test: Wilcoxon signed-rank test
+    statistic: z = 2.2
+    p: 0.03
+  data: with_inputs
+  expected:
+  - quantity: Wilcoxon z, A1
+    value: 2.2
+    tolerance: 0.22
+  criterion: >-
+    Per ROI, the spectral marginal and the test of figs6a-spectral-lowpass. Fig. S8A shows profiles
+    split below and above 2 kHz, the text gives one test per ROI; readings (a) all frequencies, (b)
+    below 2 kHz, (c) above 2 kHz. Reproduced when, under one reading, A1 gives p < 0.05 with low
+    scales higher and neither CM/CL nor R/RT does; partially reproduced when A1 is significant and one
+    other ROI is too.
+- id: figs8a-human-spectral-lowpass
+  statement: >-
+    In human PT, HG and PP accuracies at low spectral modulations exceed those at high spectral
+    modulations (z = 2.87 to 3.85, P < 0.005).
+  source: Results, Multivoxel Marginal Profiles for Spectral Modulation and Frequency, paragraph 2; Supplementary Figure S8A
+  quote: >-
+    similar to human PT, HG, and PP (z = [2.87-3.85]; P < 0.005, Wilcoxon signed-rank test
+  statistics:
+  - test: Wilcoxon signed-rank test
+    statistic: z = [2.87-3.85]
+    p: 0.005
+    p_relation: "<"
+    n: 10 human hemispheres per ROI
+  data: elsewhere
+  where: >-
+    Human 7 T fMRI of Santoro et al. 2017 (doi:10.1073/pnas.1617622114); the paper names no archive
+    for it.
+  criterion: >-
+    As figs8a-spectral-a1-only on the human ROIs (20 pairs). Reproduced when all three ROIs give
+    p < 0.005 with low scales higher and z within 2.58 to 4.24 (the range widened by 10% of each
+    bound).
+- id: spectral-no-species-interaction
+  statement: There is no significant interaction of species and spectral modulation (high, low).
+  source: Results, Multivoxel Marginal Profiles for Spectral Modulation and Frequency, paragraph 2
+  quote: We did not find a significant interaction of species and spectral modulation (high, low)
+  data: with_inputs
+  depends_on:
+  - figs8a-spectral-a1-only
+  - figs8a-human-spectral-lowpass
+  criterion: >-
+    A claim of absence. The paper does not name the test; the only species comparison test in its
+    Methods is the 2-way ANOVA (species x bin) of the corresponding ROI pairs, read as O11 on
+    hemisphere x scale-bin values (0.3, 0.5 against 2.6, 4 cyc/oct), at p < 0.05, for CM/CL-PT, A1-HG
+    and R/RT-PP. Reproduced when no pair shows a significant interaction; not reproduced when any
+    does. F and p for each pair are reported, and the whole-cortex ANOVA as a variant.
+- id: accuracy-follows-stimulus-energy
+  statement: >-
+    The macaque spectral modulation accuracy profile correlates positively with the stimuli's
+    acoustic energy (rho = 0.89, P = 0.01), while the temporal modulation (rho = -0.65, P = 0.02)
+    and frequency profiles (rho = -0.48, P < 0.001) correlate negatively with it.
+  source: Results, Multivoxel Marginal Profiles for Spectral Modulation and Frequency, paragraph 3; Supplementary Figure S1
+  quote: >-
+    the median accuracy profile in the whole macaque auditory cortex correlated positively with the
+    acoustic energy in the stimuli (Spearman's rho over the 7 spectral scales = 0.89, P = 0.01)
+  statistics:
+  - about: spectral modulation
+    test: Spearman's rho over the 7 spectral scales
+    statistic: rho = 0.89
+    p: 0.01
+  - about: temporal modulation
+    test: Spearman's rho over the 12 modulation rates
+    statistic: rho = -0.65
+    p: 0.02
+  - about: frequency
+    test: Spearman's rho over the 60 frequencies
+    statistic: rho = -0.48
+    p: 0.001
+    p_relation: "<"
+  data: with_inputs
+  expected:
+  - quantity: Spearman rho, spectral accuracy profile against stimulus energy
+    value: 0.89
+    tolerance: 0.089
+  - quantity: Spearman rho, temporal accuracy profile against stimulus energy
+    value: -0.65
+    tolerance: 0.065
+  - quantity: Spearman rho, frequency accuracy profile against stimulus energy
+    value: -0.48
+    tolerance: 0.048
+  criterion: >-
+    The accuracy profile is the "median accuracy profile" of the whole cortex (Fig. S6A, median of the
+    three monkeys; reading of O7 b, with the mean as a variant); the stimulus energy is the marginal
+    profile of the median energy over all 168 sounds of the decoding features (Fig. S1B, complete set;
+    readings all sounds or the 144 train sounds). Reproduced when, under one reading, the three rho
+    have the reported signs with p < 0.05 and are within tolerance; partially reproduced when the
+    signs and significance hold but a value misses tolerance.
+- id: figs6a-frequency-trough
+  statement: >-
+    The whole-cortex macaque frequency profile is highest above 2 kHz and lowest at mid frequencies;
+    accuracies at 0.7 to 1 kHz are lower than at 2.1 to 3.2 kHz (z = -4.2, P < 0.001) and at 0.3 to
+    0.5 kHz (z = -3.91, P < 0.001).
+  source: Results, Multivoxel Marginal Profiles for Spectral Modulation and Frequency, paragraph 4; Supplementary Figure S6A, right
+  quote: >-
+    Post hoc analyses of the frequency profile in the whole macaque auditory cortex confirmed that
+    decoding accuracies at mid frequencies (0.7-1 kHz) were significantly lower than accuracies at high
+    frequencies (2.1-3.2 kHz; z = -4.2, P < 0.001, Wilcoxon signed-rank test) and accuracies at low
+    frequencies (0.3-0.5 kHz; z = -3.91, P < 0.001)
+  statistics:
+  - about: mid against high frequencies
+    test: Wilcoxon signed-rank test
+    statistic: z = -4.2
+    p: 0.001
+    p_relation: "<"
+  - about: mid against low frequencies
+    test: Wilcoxon signed-rank test
+    statistic: z = -3.91
+    p: 0.001
+    p_relation: "<"
+  data: with_inputs
+  expected:
+  - quantity: Wilcoxon z, mid against high
+    value: -4.2
+    tolerance: 0.42
+  - quantity: Wilcoxon z, mid against low
+    value: -3.91
+    tolerance: 0.39
+  criterion: >-
+    Whole-cortex decoding as in figs6a-macaque-temporal-highpass; the frequency marginal over rates and
+    scales; 8 frequency bins in each range (O6), paired by hemisphere and bin order (O10, 48 pairs).
+    Reproduced when, under one reading, both tests give p < 0.001 with mid frequencies lower;
+    partially reproduced when one does, or both at p < 0.05 only.
+- id: figs8b-roi-frequency-trough
+  statement: >-
+    In every macaque ROI accuracies at 2.1 to 3.2 kHz exceed those at 0.7 to 1 kHz (z = 4.62 to 4.77,
+    P < 0.001), and accuracies at 0.3 to 0.5 kHz exceed mid frequencies in CM/CL (z = 2.78, P = 0.005)
+    and R/RT (z = 4.03, P = 0.001).
+  source: Results, Multivoxel Marginal Profiles for Spectral Modulation and Frequency, paragraph 5; Supplementary Figure S8B
+  quote: >-
+    In all macaque ROIs, decoding accuracies at high frequencies (2.1-3.2 kHz) were significantly
+    higher than in mid the frequency range (0.7-1 kHz, z = [4.62-4.77], P < 0.001, Wilcoxon
+    signed-rank test). Decoding accuracies at low frequencies (0.3-0.5 kHz) were also higher than in
+    the mid frequency range in CM/CL (z = 2.78, P = 0.005) and R/RT (z = 4.03, P = 0.001)
+  statistics:
+  - about: high against mid, all three ROIs
+    test: Wilcoxon signed-rank test
+    statistic: z = [4.62-4.77]
+    p: 0.001
+    p_relation: "<"
+  - about: low against mid, CM/CL
+    test: Wilcoxon signed-rank test
+    statistic: z = 2.78
+    p: 0.005
+  - about: low against mid, R/RT
+    test: Wilcoxon signed-rank test
+    statistic: z = 4.03
+    p: 0.001
+  data: with_inputs
+  expected:
+  - quantity: Wilcoxon z, low against mid, CM/CL
+    value: 2.78
+    tolerance: 0.28
+  - quantity: Wilcoxon z, low against mid, R/RT
+    value: 4.03
+    tolerance: 0.4
+  criterion: >-
+    As figs6a-frequency-trough per ROI. Reproduced when, under one reading, high exceeds mid with
+    p < 0.001 and z within 4.16 to 5.25 (the range widened by 10% of each bound) in all three ROIs, and
+    low exceeds mid with p < 0.05 in CM/CL and R/RT; partially reproduced when the high-against-mid
+    tests hold and one low-against-mid test does not. The A1 low-against-mid test, not reported, is
+    shown.
+- id: figs8b-human-frequency-profile
+  statement: >-
+    In human PT, PP and HG accuracies at high frequencies (z = 3.05 to 6.59, P < 0.005) and at low
+    frequencies (z = 4.24 to 5.42, P < 0.001) exceed those at mid frequencies.
+  source: Results, Multivoxel Marginal Profiles for Spectral Modulation and Frequency, paragraph 5; Supplementary Figure S8B
+  quote: >-
+    Post hoc analyses of the human spectral profile in PT, PP and HG confirmed that decoding accuracies
+    at high frequencies were significantly higher than accuracies at mid frequencies (z = [3.05-6.59],
+    P < 0.005, Wilcoxon signed-rank test). Accuracies at low frequencies were also significantly higher
+    than at mid frequencies (z = [4.24-5.42], P < 0.001
+  statistics:
+  - about: high against mid
+    test: Wilcoxon signed-rank test
+    statistic: z = [3.05-6.59]
+    p: 0.005
+    p_relation: "<"
+  - about: low against mid
+    test: Wilcoxon signed-rank test
+    statistic: z = [4.24-5.42]
+    p: 0.001
+    p_relation: "<"
+  data: elsewhere
+  where: >-
+    Human 7 T fMRI of Santoro et al. 2017 (doi:10.1073/pnas.1617622114); the paper names no archive
+    for it.
+  criterion: >-
+    As figs8b-roi-frequency-trough on the human ROIs (80 pairs). Reproduced when both comparisons are
+    significant at the reported levels in all three ROIs, with z within 2.75 to 7.25 and 3.82 to 5.96.
+- id: species-frequency-interaction
+  statement: >-
+    Species and frequency (0.3 to 0.5 kHz against 2.1 to 3.2 kHz) interact on decoding accuracy in all
+    ROI pairs (CM/CL-PT F = 11.81, P < 0.001; A1-HG F = 11.61, P < 0.001; R/RT-PP F = 4.95, P = 0.03),
+    macaques decoding high frequencies better and low frequencies worse than humans.
+  source: Results, Multivoxel Marginal Profiles for Spectral Modulation and Frequency, paragraph 5; Supplementary Figure S8B
+  quote: >-
+    We observed a significant interaction of species (macaque, human) and frequency (low [0.3-0.5 kHz]
+    or high [2.1-3.2 kHz]) on decoding accuracy in all corresponding ROIs ... where macaques had better
+    decoding ... accuracies for high frequencies and poorer accuracies for low frequencies compared with
+    humans
+  statistics:
+  - about: CM/CL against PT
+    test: 2-way ANOVA, species x frequency interaction
+    statistic: F[1, 255] = 11.81
+    p: 0.001
+    p_relation: "<"
+  - about: A1 against HG
+    test: 2-way ANOVA, species x frequency interaction
+    statistic: F[1, 255] = 11.61
+    p: 0.001
+    p_relation: "<"
+  - about: R/RT against PP
+    test: 2-way ANOVA, species x frequency interaction
+    statistic: F[1255] = 4.95
+    p: 0.03
+  data: with_inputs
+  depends_on:
+  - figs8b-roi-frequency-trough
+  - figs8b-human-frequency-profile
+  expected:
+  - quantity: F of the interaction, CM/CL against PT
+    value: 11.81
+    tolerance: 1.18
+  - quantity: F of the interaction, A1 against HG
+    value: 11.61
+    tolerance: 1.16
+  - quantity: F of the interaction, R/RT against PP
+    value: 4.95
+    tolerance: 0.5
+  criterion: >-
+    Per ROI pair, an ANOVA as O11 on hemisphere x frequency-bin values (8 low and 8 high bins, O6; 6
+    macaque and 10 human hemispheres, 256 values). Reproduced when, under one reading, the interaction
+    has p < 0.05 in all three pairs with the stated direction; partially reproduced in two.
