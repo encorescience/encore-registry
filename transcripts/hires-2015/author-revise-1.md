@@ -1,160 +1,424 @@
-# 000013 · author-revise-1 · run 39628535140
+# hires-2015 · author-revise-1 · run 49252274571
 
 Model `claude-opus-5-5`, Claude Code 2.1.284, permission mode `default`. Tools: `Task`, `Bash`, `DesignSync`, `Edit`, `EnterWorktree`, `ExitWorktree`, `Glob`, `Grep`, `ListAgents`, `NotebookEdit`, `Read`, `ReportFindings`, `SendMessage`, `Skill`, `TaskCreate`, `TaskGet`, `TaskList`, `TaskStop`, `TaskUpdate`, `ToolSearch`, `WebFetch`, `WebSearch`, `Write`.
 
 **Agent calls Bash**
 
 ```bash
-cat docs/protocol.md; echo ----; cat transcripts/000013/verifier-1-report.md; ls entries/000013-hires-2015 entries/000013-hires-2015/*
+date -u; ls; ls entries/hires-2015 transcripts/hires-2015 questions 2>/dev/null; cat transcripts/hires-2015/verifier-1-report.md
 ```
 
 ```
-<persisted-output>
-Output too large (39.3KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work-reproduction-registry-reproduction-registry/b640eb03-9419-4c8d-9761-818f051f77a3/tool-results/bsc3domqm.txt
-
-Preview (first 2KB):
-# Protocol for an attempt
-
-Version: `pilot-10`. Record this version in the attempt's provenance.
-
-This is what agents, or people, do to attempt a target and deposit the
-result. A target is a dataset in a public archive and a paper it names. How
-each archive's datasets are named, versioned and read is in
-[archives.md](archives.md); the examples here are from DANDI, the first. It is written from the pilot attempts
-([pilot notes](pilot-notes.md)); the reasons for the rules are there.
-
-An attempt has three roles, each a separate run with a separate context:
-
-- The **reader** reads the paper and writes the claims file: every finding,
-  and how each is to be tested, taken from the paper. A second reader checks
-  it against the paper. Readers never see the dataset's data.
-- The **author** tests the claims on the dataset. It reads the paper to
-[... 23 more lines not kept]
-```
-
-**Agent calls Read**
-
-```json
-{
- "file_path": "/home/runner/.claude/projects/-home-runner-work-reproduction-registry-reproduction-registry/b640eb03-9419-4c8d-9761-818f051f77a3/tool-results/bsc3domqm.txt"
-}
-```
-
-```
-1	# Protocol for an attempt
-2	
-3	Version: `pilot-10`. Record this version in the attempt's provenance.
-4	
-5	This is what agents, or people, do to attempt a target and deposit the
-6	result. A target is a dataset in a public archive and a paper it names. How
-7	each archive's datasets are named, versioned and read is in
-8	[archives.md](archives.md); the examples here are from DANDI, the first. It is written from the pilot attempts
-9	([pilot notes](pilot-notes.md)); the reasons for the rules are there.
-10	
-11	An attempt has three roles, each a separate run with a separate context:
-12	
-13	- The **reader** reads the paper and writes the claims file: every finding,
-14	  and how each is to be tested, taken from the paper. A second reader checks
-15	  it against the paper. Readers never see the dataset's data.
-16	- The **author** tests the claims on the dataset. It reads the paper to
-17	  understand the claims, but the claims file binds it: it cannot change a
-18	  claim, and it asks a reader for any method detail the file lacks.
-19	- The **verifier** checks the author's work and must not be the author.
-20	
-[... 566 more lines not kept]
+Mon Dec 14 09:21:00 UTC 2026
+LICENSE
+LICENSE-data
+README.md
+attempts
+bunfig.toml
+claims
+docs
+entries
+executed
+n-desk.png
+n-phone.png
+n-phone2.png
+node_modules
+ov-papers-rows.png
+package-lock.json
+package.json
+paper
+papers
+pnpm-lock.yaml
+[... 359 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-ls attempts/ | grep 000013; ls claims/000013 questions/ | head; wc -l entries/000013-hires-2015/hires.py attempts/000013-hires-2015-01.yaml claims/000013/*; ls executed/000013-hires-2015/ 2>/dev/null; ls transcripts/000013
+cd  wc -l docs/protocol.md; grep -n "^#" docs/protocol.md | head -80
 ```
 
 ```
-000013-hires-2015-01.yaml
-claims/000013:
-10.7554-elife.06619.yaml
-
-questions/:
-000005.yaml
-000008.yaml
-000009.yaml
-000010.yaml
-000013.yaml
-000061.yaml
-  1058 entries/000013-hires-2015/hires.py
-   572 attempts/000013-hires-2015-01.yaml
-  1264 claims/000013/10.7554-elife.06619.yaml
-  2894 total
-answer-report.md
-answer.md
-author-answers-report.md
-author-answers.md
-author-report.md
-[... 7 more lines not kept]
+819 docs/protocol.md
+1:# Protocol for an attempt
+43:## Reader
+45:### 1. Get the paper
+59:### 2. Read the paper's code
+69:### 3. Write the claims file
+165:### 4. Data from outside the paper's own recordings
+173:### 5. Check
+186:### 6. Answer questions
+199:## Author
+215:### 1. Establish what can be tested
+374:### 2. Check the data against its description
+398:### 3. Write the entry
+483:### 4. Lock, check and run
+503:### 5. Record the attempt
+639:### 6. Hand over for verification
+677:## Repeat attempts
+743:## Local and remote datasets
+766:## Verifier
+770:### Round 1: without the author's conclusions
+[... 2 more lines not kept]
 ```
 
 **Agent calls Read**
 
 ```json
 {
- "file_path": "attempts/000013-hires-2015-01.yaml"
+ "file_path": "docs/protocol.md",
+ "offset": 199,
+ "limit": 620
 }
 ```
 
 ```
-1	schema_version: 2
-2	id: 000013-hires-2015-01
-3	dataset:
-4	  archive: dandi
+199	## Author
+200	
+201	The workflow puts the paper under `paper/`, as for the reader. Read it to
+202	understand the claims, their data and their figures. The claims file still
+203	decides what is tested: do not change a claim's statement, expected values or
+204	criterion. A method detail the claims file lacks is taken from the paper
+205	(step 6).
+206	
+207	**Time.** An author run is stopped five hours after it starts, and whatever
+208	is not recorded by then is lost. The prompt says when the run started and the
+209	time by which to finish. Check the clock (`date -u`) between steps. When that
+210	time comes, stop analysing and finish: record each claim not yet tested as
+211	blocked, `too_large` where the computation is what stopped it, saying how far
+212	it got, then write the attempt record and run the entry's checks. A record
+213	with some claims blocked for time is worth more than a run that is cut off.
+214	
+215	### 1. Establish what can be tested
+216	
+217	Do this before any analysis.
+218	
+[... 600 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd  ls attempts | grep hires; ls -la executed/hires-2015/ 2>/dev/null; cat entries/hires-2015/entry.yaml; wc -l entries/hires-2015/*; cat questions/hires-2015.yaml 2>/dev/null | head -50
+```
+
+```
+hires-2015-02.yaml
+total 524
+drwxr-xr-x 3 runner runner   4096 Dec 14 08:59 .
+drwxr-xr-x 3 runner runner   4096 Dec 14 09:20 ..
+-rw-r--r-- 1 runner runner    315 Dec 14 08:59 .clean-run.json
+drwxr-xr-x 5 runner runner   4096 Dec 14 08:33 .venv
+-rw-r--r-- 1 runner runner 515528 Dec 14 08:59 reproduce_hires_2015.ipynb
+-rw-r--r-- 1 runner runner    169 Dec 14 08:59 result.json
+schema_version: 1
+name: hires-2015
+type: reproduction
+title: Low-noise encoding of active touch by layer 4 (Hires et al. 2015)
+description: Tests the findings of Hires, Gutnisky, Yu, O'Connor and Svoboda (2015) on both of the
+  paper's datasets, DANDI:000013 and CRCNS:ssc-5, which hold the same 52 juxtacellular recordings
+  from barrel cortex of mice localizing a pole with one whisker. Every claim is computed on both
+  datasets side by side (recording counts, behaviour, touch-evoked spikes and their timing, phase
+  modulation, population decoding of touch, and spike count variability), and the two deposits
+  are compared with each other.
+license: Apache-2.0
+python: "3.13"
+[... 20 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd  cat executed/hires-2015/.clean-run.json executed/hires-2015/result.json; echo; wc -l attempts/hires-2015-02.yaml; cat transcripts/hires-2015/author-report.md
+```
+
+```
+{
+ "entry": "hires-2015",
+ "hash": "d490e74b0c8c5f3c4afce57c9c56a0c7bdb28ae9a6ec26c3bd4ed9435cb89c0a",
+ "finished": 1797238746,
+ "results": [
+  {
+   "notebook": "reproduce_hires_2015.ipynb",
+   "ok": true,
+   "seconds": 1519,
+   "sha256": "ed20a4c7bcef459f701f00b5d99814d94e46c9da7eb8fd654fa7f38c35775fd7"
+  }
+ ]
+}
+{
+ "entry": "hires-2015",
+ "python": "3.13",
+ "results": [
+  {
+   "notebook": "reproduce_hires_2015.ipynb",
+   "ok": true,
+[... 46 more lines not kept]
+```
+
+**Agent**
+
+Starting: I've read the protocol and verifier report. This is the round-1 revision, so outcomes may still change. Reading the record and code next.
+
+**Agent calls Read**
+
+```json
+{
+ "file_path": "attempts/hires-2015-02.yaml"
+}
+```
+
+```
+1	schema_version: 3
+2	id: hires-2015-02
+3	datasets:
+4	- archive: dandi
 5	  id: "000013"
 6	  version: 0.220126.2143
 7	  doi: 10.48324/dandi.000013/0.220126.2143
-8	paper: doi:10.7554/elife.06619
-9	date: 2026-10-21
-10	entry: 000013-hires-2015
-11	provenance:
-12	  kind: agent
-13	  accountable:
-14	    name: CatalystNeuro
-15	  agent:
-16	    harness: Claude Code (GitHub Actions)
-17	    model: claude-opus-5-5
-18	    protocol: pilot-10
-19	  runner:
-20	    platform: GitHub Actions
-[... 553 more lines not kept]
+8	  relation: primary
+9	- archive: crcns
+10	  id: ssc-5
+11	  version: unversioned
+12	  doi: 10.6080/K0MG7MDV
+13	  relation: primary
+14	paper: doi:10.7554/elife.06619
+15	date: 2026-12-14
+16	entry: hires-2015
+17	provenance:
+18	  kind: agent
+19	  accountable:
+20	    name: CatalystNeuro
+[... 604 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd entries/hires-2015; grep -n "^def \|^class \|^[A-Z_]* = " hires.py; cat requirements.in README.md
+```
+
+```
+26:DANDISET = "000013"
+27:DANDI_VERSION = "0.220126.2143"
+28:CRCNS_ID = "ssc-5"
+29:CRCNS_VERSION = "unversioned"  # crcns:ssc-5/unversioned; CRCNS data sets have no versions
+30:CRCNS_BASE = "https://crcnsarchive.s3-us-west-2.amazonaws.com/ssc-5/live/"
+32:PAPER_KEY = "hires-2015"
+34:GROUPS = ("L4C2", "L4out", "L5")
+37:def seed(claim_id, k=0):
+46:def dandi_assets():
+57:def _asset_url(asset_id):
+63:def _parse_location(s):
+68:def _group(layer, subregion):
+77:def _cell(meta, trials, beh, spikes_ms):
+88:def load_dandi_cell(path, asset_id):
+137:def load_dandi(n_threads=4, cells=None, log=print):
+149:def crcns_metadata():
+171:def _row(M, i):
+179:def _crcns_cell(c, name, meta_row):
+244:def load_crcns(log=print, cells=None):
+294:def _runs(mask):
+[... 91 more lines not kept]
 ```
 
 **Agent calls Read**
 
 ```json
 {
- "file_path": "transcripts/000013/author-answers-report.md"
+ "file_path": "entries/hires-2015/hires.py",
+ "offset": 290,
+ "limit": 480
 }
 ```
 
 ```
-1	I re-ran the claims each answer bears on, then updated the notebook, helper, README and attempt record. The entry passes `lock` and `all` (0 errors, the notebook runs in 8.7 min), and the handover is in `executed/000013-hires-2015/handover/`. Nothing is committed and nothing was verified.
-2	
-3	Four outcomes changed. The record now has 22 reproduced, 5 partially reproduced, 4 not reproduced and 14 blocked, against 20, 5, 5 and 15 before.
-4	
-5	**Q1: where the cutoff search starts.** The answer is the transition where the curve levels off; the literal search from 1 ms is now a variant only.
-6	
-7	| Claim | Before | Now |
-8	|---|---|---|
-9	| table1-l4-c2 | blocked | reproduced: 15 of 18 values in all 64 reading combinations |
-10	| table1-l5 | blocked | partially reproduced: 11 to 13 of 18 in every combination |
-11	| table1-l4-outside | blocked | blocked: 7 to 9 of 17, which straddles its threshold of 9 |
-12	| fig3c-touch-spikes-l4c2 | blocked | blocked, now only on the curve's range (Q2) |
-13	| fig3c-touch-spikes-outside, fig3c-touch-spikes-l5, the four fig3d claims | blocked | blocked: they depend on a blocked claim, and their own readings disagree or fail |
-14	| fig5c-modulation-index | reproduced | reproduced: means 0.677, 0.713, 0.672 (before 0.853, 0.857, 0.827, from the literal cutoff) |
-15	| fig5-modulation-correlations | blocked | blocked: holds in 16 of 64 combinations |
-16	| example-cell-touch-window | partially | partially: cell 23 gets the same window under either start |
-17	| text-spikes-per-touch | reproduced | reproduced |
-18	| l4-outside-weaker-touch | reproduced | reproduced |
-19	
-20	For table1-l4-c2, the 15 rests on reading whisking periods as outside touch epochs. The Table 1 criterion doesn't name this reading. I took it from the claims file's own definitions, which the Q5 answer also quotes. With touch epochs counted in, the count is 14, which is partially reproduced. A verifier may question this choice.
+290	# ----------------------------------------------------------------------------------------------
+291	# Epochs and events (Methods, Whisker analysis)
+292	# ----------------------------------------------------------------------------------------------
+293	
+294	def _runs(mask):
+295	    """Start and stop (exclusive) of runs of True in a 1-D boolean array."""
+296	    m = np.concatenate([[False], mask, [False]])
+297	    d = np.diff(m.astype(np.int8))
+298	    return np.flatnonzero(d == 1), np.flatnonzero(d == -1)
+299	
+300	
+301	def touches(c):
+302	    """Touch events: DataFrame of trial, onset and offset (ms), first-of-trial flag, intervals.
+303	
+304	    Onsets and offsets are the dataset's touch_onset / touch_offset samples, paired in order
+305	    within a trial [paper: "Touch epochs were periods where the whisker was in contact with the
+306	    pole"; contact detection is taken as given, claims file opening comment].
+307	    """
+308	    rows = []
+309	    for k in range(c["K"]):
+[... 460 more lines not kept]
+```
+
+**Agent calls Read**
+
+```json
+{
+ "file_path": "entries/hires-2015/hires.py",
+ "offset": 770,
+ "limit": 570
+}
+```
+
+```
+770	    for j, (lat_from, shuffle, nearest, tmax) in enumerate(readings or grid_readings()):
+771	        if lat_from == "all":
+772	            lat_a, lat_b = lat_all, lat_all
+773	        else:
+774	            lat_a, lat_b = lat_first, (lat_first if lat_first is not None else lat_all)
+775	        for no_lat in ("a", "b"):
+776	            lat = lat_a if no_lat == "a" else lat_b
+777	            if no_lat == "b" and lat_b == lat_a:
+778	                continue  # same as (a)
+779	            rng = np.random.default_rng(base_seed + j)
+780	            r = touch_coupling(c, ep, tt, lat, rng, shuffle, nearest, tmax, nsurr,
+781	                               phase_pref=phi if np.isfinite(phi) else None)
+782	            r.pop("y", None)
+783	            rows.append(dict(lat_from=lat_from, shuffle=shuffle, nearest=nearest, tmax=tmax,
+784	                             no_lat=no_lat, lat=lat, lat_missing=(lat_a is None), **r))
+785	    df = pd.DataFrame(rows)
+786	    # reading (a) and (b) coincide where the latency exists: duplicate rows for (b)
+787	    dup = df[df.no_lat == "a"].copy()
+788	    have_b = set(map(tuple, df[df.no_lat == "b"][["lat_from", "shuffle", "nearest", "tmax"]].values))
+789	    dup = dup[[tuple(x) not in have_b for x in dup[["lat_from", "shuffle", "nearest", "tmax"]].values]]
+[... 547 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd  ls claims | grep hires; wc -l claims/hires-2015*; grep -n "^- id:\|^  - id:\|^    id:\| id: " claims/hires-2015.yaml | head -60
+```
+
+```
+hires-2015.yaml
+1468 claims/hires-2015.yaml
+85:- id: recordings-counts
+116:- id: recordings-mice
+142:- id: behavior-performance
+159:- id: behavior-sample-epoch
+185:- id: behavior-whisking-bouts
+215:- id: behavior-touches-reaction
+239:- id: example-cell-rates
+272:- id: example-cell-sample-ff
+293:- id: example-cell-touch-window
+323:- id: example-cell-ff-around-touch
+356:- id: text-spikes-per-touch
+385:- id: text-whisking-rates
+414:- id: example-cell-phase-modulation
+436:- id: table1-l4-c2
+530:- id: table1-l4-outside
+614:- id: table1-l5
+696:- id: latency-determinable
+723:- id: l4-outside-weaker-touch
+[... 27 more lines not kept]
+```
+
+**Agent calls Read**
+
+```json
+{
+ "file_path": "claims/hires-2015.yaml",
+ "offset": 1,
+ "limit": 140
+}
+```
+
+```
+1	# Claims for Hires, Gutnisky, Yu, O'Connor & Svoboda (2015), eLife 4, e06619, "Low-noise encoding
+2	# of active touch by layer 4 in the somatosensory cortex", on its two datasets, DANDI:000013 and
+3	# CRCNS:ssc-5 (folders 000013 and crcns-ssc-5).
+4	# Written by an agent (model "claude-opus-5-5", Claude Code, runner "GitHub Actions"), 2026-12-14,
+5	# protocol pilot-20 as stated in docs/protocol.md (Reader). This revises the file first written
+6	# 2026-10-21 under protocol pilot-10; claim ids are kept, as every finding is the same.
+7	#
+8	# Text read: the version of record (PMC4525079) as served by Europe PMC
+9	# (paper/10.7554-elife.06619.txt): Introduction, Results, Discussion, Materials and methods, Table 1,
+10	# the legends of Figures 1 to 6 and of their figure supplements (Figure 1, supplements 1 and 2;
+11	# Figure 2, supplement 1; Figure 3, supplements 1 and 2; Figure 4, supplement 1; Figure 6,
+12	# supplement 1), the decision letter and the author response. eLife has no supplement beyond
+13	# these figure supplements, whose legends are in the text. No PDF was supplied, so the figure
+14	# images were not read. Table 1 came through as one run of text; its columns were read in order
+15	# (9 measures, rows of mean +- s.d., median and range for each of three populations). One cell of
+16	# it is garbled, the L5 "Spikes evoked (touch)" mean printed "24.0-18.6%", read as 24.0 +- 18.6%
+17	# from Results, paragraph on Figure 3C.
+18	#
+19	# Code read: the paper links the Janelia Whisker Tracker (openwiki.janelia.org, not code for the
+20	# analyses) and https://github.com/hireslab/HLab_Whiskers for the detection of contact periods.
+[... 120 more lines not kept]
+```
+
+**Agent calls Read**
+
+```json
+{
+ "file_path": "claims/hires-2015.yaml",
+ "offset": 185,
+ "limit": 260
+}
+```
+
+```
+185	- id: behavior-whisking-bouts
+186	  statement: Mice whisked in bouts with a mean duration of 261 ms, a peak-to-peak amplitude of
+187	    15.7 deg and a frequency of 15.4 Hz, separated by rest.
+188	  source: Results, L4 responses are temporally precise, paragraph 1; Figure 1, figure supplement
+189	    1E-G
+190	  quote: Mice whisked in bouts (mean bout duration, 261 ms; peak-to-peak amplitude, 15.7°;
+191	    frequency, 15.4 Hz) interspersed with periods of rest
+192	  expected:
+193	  - quantity: mean whisking bout duration
+194	    value: 261
+195	    tolerance: 26.1
+196	    unit: ms
+197	  - quantity: mean peak-to-peak amplitude of bouts
+198	    value: 15.7
+199	    tolerance: 1.57
+200	    unit: deg
+201	  - quantity: mean whisking frequency
+202	    value: 15.4
+203	    tolerance: 1.54
+204	    unit: Hz
+[... 240 more lines not kept]
+```
+
+**Agent calls Read**
+
+```json
+{
+ "file_path": "claims/hires-2015.yaml",
+ "offset": 500,
+ "limit": 40
+}
+```
+
+```
+500	    value: 8
+501	    tolerance: 1
+502	    unit: ms
+503	  - quantity: minimum ISI, mean
+504	    value: 2.9
+505	    tolerance: 1.9
+506	    unit: ms
+507	  - quantity: minimum ISI, median
+508	    value: 2.3
+509	    tolerance: 0.23
+510	    unit: ms
+511	  datasets:
+512	  - "000013"
+513	  - crcns-ssc-5
+514	  criterion: Each measure per cell as defined in the Methods (see the opening comment), then the
+515	    mean, s.d. and median over the 31 cells. Spikes per touch, mean count in the touch spike
+516	    window, first touches of trials and later touches apart. Spikes evoked, as
+517	    fig3c-touch-spikes-l4c2 and fig3d-touch-phase-l4c2. Modulation depth from the cosine fit to
+518	    the 12-bin phase histogram of spike rate (Figure 3, figure supplement 1C), fitted by least
+519	    squares with A, B > 0 (the fitting method is not given; least squares is the standard choice
 [... 20 more lines not kept]
 ```
 
@@ -162,307 +426,122 @@ author-report.md
 
 ```json
 {
- "file_path": "claims/000013/10.7554-elife.06619.yaml"
+ "file_path": "claims/hires-2015.yaml",
+ "offset": 696,
+ "limit": 480
 }
 ```
 
 ```
-1	# Claims for Hires, Gutnisky, Yu, O'Connor & Svoboda (2015), eLife 4, e06619, "Low-noise encoding
-2	# of active touch by layer 4 in the somatosensory cortex", on dandiset 000013.
-3	# Written by an agent (model "claude-opus-5-5", Claude Code in GitHub Actions), 2026-10-21, protocol
-4	# pilot-10 as stated in docs/protocol.md (Reader).
-5	#
-6	# Text read: the version of record (PMC4525079) as served by Europe PMC
-7	# (paper/10.7554-elife.06619.txt): Introduction, Results, Discussion, Materials and methods, Table 1,
-8	# the legends of Figures 1 to 6 and of their figure supplements (Figure 1, supplements 1 and 2;
-9	# Figure 2, supplement 1; Figure 3, supplements 1 and 2; Figure 4, supplement 1; Figure 6,
-10	# supplement 1), the decision letter and the author response. eLife has no supplement beyond
-11	# these figure supplements, whose legends are in the text. No PDF was supplied, so the figure
-12	# images were not read. Table 1 came through as one run of text; its columns were read in order
-13	# (9 measures, rows of mean +- s.d., median and range for each of three populations). One cell of
-14	# it is garbled, the L5 "Spikes evoked (touch)" mean printed "24.0-18.6%", read as 24.0 +- 18.6%
-15	# from Results, paragraph on Figure 3C.
-16	#
-17	# Code read: the paper links the Janelia Whisker Tracker (openwiki.janelia.org, not code for the
-18	# analyses) and https://github.com/hireslab/HLab_Whiskers for the detection of contact periods.
-19	# Read at HEAD, commit cdbc9148da6c505ba940b971fbe419b11cb80049 (2020-12-11); the last commit
-20	# before publication is 0eb360a (2014-11-19). It holds MATLAB classes for behaviour trials (+Solo),
-[... 908 more lines not kept]
+696	- id: latency-determinable
+697	  statement: A touch-response latency could be determined for all 31 L4 C2 cells but for only four
+698	    of the 10 L4 cells outside C2, for lack of a touch response.
+699	  source: Figure 2, figure supplement 1A legend
+700	  quote: Latency from touch onset to onset of spiking response for 31 L4 cells in C2 (red), four L4
+701	    outside C2 (grey) and eleven L5 near C2 (yellow). Latencies could not be determined for six L4
+702	    outside cells and one L5 cell due to lack of touch response
+703	  expected:
+704	  - quantity: L4 C2 cells with a latency
+705	    value: 31
+706	    tolerance: 0
+707	  - quantity: L4 outside C2 cells with a latency
+708	    value: 4
+709	    tolerance: 0
+710	  datasets:
+711	  - "000013"
+712	  - crcns-ssc-5
+713	  criterion: Latency as in the Methods (Spike analysis), the first 1 ms PCTH bin after touch onset
+714	    above the pre-touch mean (-50 to 0 ms) plus two standard deviations; a cell has no latency
+715	    when no bin crosses. The legend contradicts itself for L5 (eleven plotted, one undetermined,
+[... 460 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd  grep -n "depends_on\|proposed\|verifications\|agrees" tools/*.py | head -60; ls tools
+```
+
+```
+tools/agent_run.py:6:    python tools/agent_run.py proposals ROLE PAPER        # "true" if the attempt has proposed changes
+tools/agent_run.py:16:author-revise-3, the third round that settles changes proposed after the second. A repeat attempt
+tools/agent_run.py:367:    """The claims of the paper's latest attempt that carry a proposed change of outcome."""
+tools/agent_run.py:369:    return [o["claim"] for o in (found[0]["outcomes"] if found else []) if o.get("proposed")]
+tools/build_site.py:45:The trust tier of an attempt is derived from its verifications: the latest
+tools/build_site.py:46:verification decides, and it counts only if it agrees with every outcome.
+tools/build_site.py:165:    "code_mismatch": "Published code disagrees",
+tools/build_site.py:187:        said = [x for v in record.get("verifications") or [] for x in v.get("findings") or [] if x["finding"] == n]
+tools/build_site.py:188:        agreed, note = (said[-1]["agrees"], said[-1].get("reason")) if said else (False, None)
+tools/build_site.py:213:    verifications = attempt.get("verifications") or []
+tools/build_site.py:214:    if not verifications:
+tools/build_site.py:216:    latest = verifications[-1]
+tools/build_site.py:218:    agreed = {r["claim"] for r in latest.get("results", []) if r.get("agrees")}
+tools/build_site.py:380:        verifications = a.get("verifications") or []
+tools/build_site.py:381:        disagreed = {r["claim"] for v in verifications for r in v["results"] if not r.get("agrees")}
+tools/build_site.py:428:                "proposed": o.get("proposed"),
+tools/build_site.py:443:            "verifications": [{
+tools/build_site.py:446:                "agreed": sum(1 for r in v["results"] if r.get("agrees")),
+tools/build_site.py:450:                                  for r in v["results"] if not r.get("agrees")],
+tools/build_site.py:451:            } for v in verifications],
+[... 81 more lines not kept]
 ```
 
 **Agent calls Read**
 
 ```json
 {
- "file_path": "claims/000013/10.7554-elife.06619.yaml",
- "offset": 928
+ "file_path": "tools/entry.py",
+ "offset": 250,
+ "limit": 220
 }
 ```
 
 ```
-928	    and fig3c-touch-spikes-l4c2, same readings), then mean and s.d. per group. Reproduced when all
-929	    three means are within tolerance and the L4 outside mean is the largest of the three.
-930	- id: fig4a-touch-detection-c2
-931	  statement: Pooling the activity of only 15 L4 C2 neurons, integrated over 10 ms, is enough to
-932	    detect 95% of touches.
-933	  source: Results, Decoding touch, paragraph 1; Figure 4A
-934	  quote: Pooling activity from only fifteen L4 neurons (out of approximately 1600 [ Lefort et al.,
-935	    2009 ]) in C2 was sufficient to detect 95% of touches (integration time, 10 ms)
-936	  expected:
-937	    quantity: L4 C2 population size reaching 95% touch detection
-938	    value: 15
-939	    tolerance: 1.5
-940	    unit: neurons
-941	  criterion: Methods, Population decoding. Per neuron, touch-aligned responses from 30 ms before
-942	    to 50 ms after each touch, leaving out touches with a second touch within 50 ms. For a
-943	    population of N neurons drawn at random, 1000 responses per neuron drawn with replacement,
-944	    each spike train causally integrated over 10 ms and pooled across neurons; at each time point
-945	    a one-dimensional threshold decoder separates the pooled response from that in epochs without
-946	    touch, the threshold chosen on half the data and performance measured on the other half;
-947	    repeated to give 95% bounds. Open details, (1) the non-touch epochs, read as (a) the 30 ms
-[... 318 more lines not kept]
+250	    for name in helpers:
+251	        if (entry_dir / name).is_file():
+252	            _derivation_checks(report, rel / name, (entry_dir / name).read_text())
+253	
+254	    # Claims and attempts that go with this entry.
+255	    claims_by_target, labels_used, kinds_by_target, claims_checked = {}, {}, {}, {}
+256	    for path in claims_paths():
+257	        data = validate(report, path, "claims") or {}
+258	        ids = {c["id"] for c in data.get("claims", [])}
+259	        claims_by_target[claims_target(data)] = ids
+260	        claims_checked[claims_target(data)] = max((str(c.get("date") or "") for c in data.get("checks") or []),
+261	                                                  default="")
+262	        kinds_by_target[claims_target(data)] = {
+263	            c["id"]: c.get("data", "dataset") for c in data.get("claims", [])}
+264	        labels_used[claims_target(data)] = any(
+265	            c.get("data") == "with_labels" for c in data.get("claims", []))
+266	        for c in data.get("claims", []):
+267	            for other in c.get("depends_on", []):
+268	                if other not in ids:
+269	                    report.error(path.relative_to(ROOT), f"claim {c['id']!r} depends on {other!r}, which is not in the file")
+[... 200 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd entries/000013-hires-2015; cat entry.yaml README.md requirements.in; python -c "
-import json;nb=json.load(open('reproduce_hires_2015.ipynb'))
-for i,c in enumerate(nb['cells']):
-  s=''.join(c['source']); print(i,c['cell_type'],c.get('metadata',{}).get('tags'),len(s.splitlines()),repr(s[:100]))
-"; ls ../../executed/ ; ls ../../tools
+cd  ls schemas; python3 - <<'EOF'
+import json,glob
+for f in glob.glob('schemas/*attempt*'):
+    print(f)
+    s=json.load(open(f)) if f.endswith('json') else None
+    if s:
+        v=s['properties']['verifications']
+        print(json.dumps(v,indent=1)[:4000])
+        print(json.dumps(s['properties']['outcomes']['items']['properties'].get('proposed'),indent=1))
+EOF
 ```
 
 ```
-schema_version: 1
-name: 000013-hires-2015
-type: reproduction
-title: Low-noise encoding of active touch by layer 4 (Hires et al. 2015)
-description: Tests the findings of Hires, Gutnisky, Yu, O'Connor and Svoboda (2015) on dandiset
-  000013, which holds the 52 loose-seal recordings of the paper (31 L4 cells in C2, 10 L4 cells
-  outside C2, 11 L5 cells) with millisecond whisker tracking during pole localization. It covers
-  the behaviour, the example cell, Table 1, the touch and phase coupled spikes of Figure 3, the
-  population decoders of Figure 4, the modulation indices of Figure 5 and the Fano factors of
-  Figure 6.
-license: Apache-2.0
-notebooks:
-- path: reproduce_hires_2015.ipynb
-  title: Reproducing Hires et al. (2015) from dandiset 000013
-  runtime_minutes: 10
-helpers:
-- hires.py
-related:
-- id: dandi:000013/0.220126.2143
-  relation: uses_data
-[... 223 more lines not kept]
-```
-
-**Agent calls Read**
-
-```json
-{
- "file_path": "entries/000013-hires-2015/hires.py"
-}
-```
-
-```
-1	"""Loading and measures for dandiset 000013, Hires, Gutnisky, Yu, O'Connor & Svoboda (2015), eLife
-2	4, e06619, "Low-noise encoding of active touch by layer 4 in the somatosensory cortex".
-3	
-4	Each NWB file holds one loose-seal recording (one cell, one session): a 10 kHz spike train
-5	(`SpikeTrain`, 0 or 1 per sample) with the voltage it was detected from, 1 kHz whisker tracking
-6	(azimuthal angle `theta_at_base`, the 6 to 60 Hz Hilbert `amplitude` and `phase`, curvature change
-7	`delta_kappa`, touch onset and offset, lick onsets `beam_break_times`, `pole_available`), and a
-8	trials table. Trials are 4.5 s windows, stored one after another with gaps between them. Files are
-9	streamed from the archive at the pinned version; nothing is written to disk.
-10	
-11	Times. Every per-trial quantity is kept in "virtual milliseconds": trial k, sample j of its
-12	behaviour segment is at ``k * TRIAL_STRIDE_MS + j``, so that a search for the nearest event never
-13	crosses into another trial. Spikes are placed on the same axis from their own timestamps. In 36
-14	files the `SpikeTrain` timestamps are 10 ms earlier than those of the voltage the spikes were
-15	detected from (the samples themselves line up); ``CLOCKS`` names the two readings, and the notebook shows which
-16	one agrees with the touch response.
-17	
-18	Where the parameters come from (the claims file, claims/000013/10.7554-elife.06619.yaml, cites the
-19	paper for each):
-20	
-[... 1039 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd entries/000013-hires-2015; python -c "
-import json;nb=json.load(open('reproduce_hires_2015.ipynb'))
-for i in [0,1,2,12,13,14,15,16,17,18,19]:
-  c=nb['cells'][i]; print('=====',i,c['cell_type']); print(''.join(c['source']))
-"
-```
-
-```
-/bin/bash: line 1: cd: entries/000013-hires-2015: No such file or directory
-===== 0 markdown
-# Hires et al. (2015) from dandiset 000013
-
-Paper. Hires, Gutnisky, Yu, O'Connor & Svoboda (2015), "Low-noise encoding of active touch by
-layer 4 in the somatosensory cortex", eLife 4, e06619, [doi:10.7554/eLife.06619](https://doi.org/10.7554/eLife.06619).
-
-Dataset. [DANDI:000013](https://dandiarchive.org/dandiset/000013/0.220126.2143), version
-`0.220126.2143` ([doi:10.48324/dandi.000013/0.220126.2143](https://doi.org/10.48324/dandi.000013/0.220126.2143)).
-The paper (2015) cites no version of the dandiset, which was created in 2020. This is its only
-published version, and so the most recent one; the draft holds the same 52 files (the same
-blobs, checked through the API when the attempt was prepared), so no other version could match
-the claims file better.
-
-Claims. `claims/000013/10.7554-elife.06619.yaml`, written by a reader from the version of
-record (PMC4525079, as served by Europe PMC), its figure legends and figure supplements, and
-checked by a second reader. The claims file decides what is tested and how; where it leaves a
-method detail open, every reading it lists is run, and where it lists none for a detail that
-can change a result, the question is asked in `questions/000013.yaml` and the readings this
-notebook can see are all shown.
-[... 222 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-python -c "
-import json;nb=json.load(open('reproduce_hires_2015.ipynb'))
-for i in [50,51,52,53,54,55,57,58,59,60,61,71,79,80]:
-  c=nb['cells'][i]; print('=====',i,c['cell_type']); print(''.join(c['source']))
-"
-```
-
-```
-===== 50 markdown
-## text-whisking-rates
-
-> Spike rates were low in both whisking (0.67 spikes/s) and non-whisking (0.23 spikes/s)
-> periods.
-
-Readings: (a) the example cell; (b) the L4 C2 mean; (c) the L4 C2 median; (d) all L4 C2 spikes
-over all L4 C2 time pooled; whisking read without and with touch epochs.
-===== 51 code
-rows = []
-tot = {}
-for no in G["L4C2"]:
-    c = by_no[no]
-    T = D[no]["T"]
-    s = D[no]["s"]
-    si = hires.spike_samples(c, s)
-    for wt in (False, True):
-        m = hires.whisk_mask(c, T, wt)
-        tot.setdefault(("w", wt), [0, 0])
-        tot[("w", wt)][0] += m[si].sum()
-[... 216 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-python -c "
-import json;nb=json.load(open('reproduce_hires_2015.ipynb'))
-for i in [101,102,103,104,105,106,111,112,113,114,126,127,128,148,149,150]:
-  c=nb['cells'][i]; print('=====',i,c['cell_type']); print(''.join(c['source']))
-"
-```
-
-```
-===== 101 markdown
-## Figure 4A: fig4a-touch-detection-c2 and fig4a-touch-detection-outside
-
-> Pooling the activity of only 15 L4 C2 neurons, integrated over 10 ms, is enough to detect
-> 95% of touches.
-
-> Touch detection by neurons from surrounding barrels, outside C2, is poor.
-
-Touch-aligned responses from -30 to +50 ms, leaving out touches with another onset within 50
-ms; N neurons drawn with replacement, 1000 responses each with replacement, 10 ms causal
-integration, pooled; one threshold per post-touch time point, chosen on half the samples to
-maximise percent correct, tested on the other half. Open details from the claims file: (1)
-the non-touch epochs, (a) the 30 ms before touch in the same responses, or (b) 10 ms windows of
-exploration time away from touch; (2) the measure at the best post-touch time point, (a)
-fraction of touches detected or (b) percent correct, both with the threshold that maximises
-percent correct on the training half. Within (1a), after the answer to the question, the
-criterion lists three samples: (a1) the window ending at onset (`pre_end`, -10 to 0 ms), (a2)
-the earliest (`pre_start`, -30 to -20 ms) and (a3) every pre-touch window pooled (`pre_all`, the
-21 windows from -30 to -20 ms through -10 to 0 ms). Reading (1b) uses windows with no touch
-onset from 60 ms before to 100 ms after them (a standard choice).
-[... 227 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-python -c "
-import json;nb=json.load(open('reproduce_hires_2015.ipynb'))
-for i in [5,6,8,9,84,85,86,87,88,151]:
-  c=nb['cells'][i]; print('=====',i,c['cell_type']); print(''.join(c['source']))
-"; grep -l "verifications:" ../../attempts/*.yaml | head
-```
-
-```
-===== 5 code
-# Units and ranges of every series used, pooled over files
-def rng_of(x):
-    x = np.asarray(x, float)
-    return f"{np.nanmin(x):.3g} to {np.nanmax(x):.3g}"
-
-print("theta_at_base (deg):", rng_of(np.concatenate([c.theta for c in cells])))
-print("amplitude (described a.u., read as deg):", rng_of(np.concatenate([c.amp for c in cells])))
-print("phase (rad):", rng_of(np.concatenate([c.phase for c in cells])))
-print("delta_kappa (a.u.):", rng_of(np.concatenate([c.dkappa for c in cells])))
-seglen = np.concatenate([np.diff(np.r_[c.seg_start, len(c.vt)]) for c in cells])
-print("behaviour samples per trial:", np.unique(seglen, return_counts=True))
-print("spike samples per trial block:", meta.spike_block.value_counts().to_dict(), "(10 kHz)")
-pp = pd.concat([c.trials.pole_position for c in cells], ignore_index=True)
-print("pole_position range per file:", sorted({(float(c.trials.pole_position.min()), float(c.trials.pole_position.max())) for c in cells}))
-print("pole_position, described as mm:", sorted(pp.unique())[:6], "... values per file:",
-      sorted({len(c.trials.pole_position.unique()) for c in cells}))
-resp = pd.concat([c.trials.assign(cell=c.cell_no) for c in cells], ignore_index=True)
-print("trial outcomes:", resp.response.value_counts().to_dict(), "| types:", resp.type.value_counts().to_dict())
-print("stim_present values:", resp.stim_present.value_counts().to_dict())
-[... 239 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-grep -n "verifications:" -A40 ../../attempts/000010-li-2015-01.yaml | head -70; grep -rn "verifications" ../../tools/entry.py | head; ls ../../schemas 2>/dev/null; ls ../../docs
-```
-
-```
-447:verifications:
-448-- date: '2026-10-21'
-449-  kind: agent
-450-  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the
-451-    notebook)
-452-  reviewed: The handover of the author-answers run (commit 1071cc9f), the executed notebook with the
-453-    conclusions and summary removed, the helper module and the claims file. The verifier also checked
-454-    the archive for the blocked claims and read the paper.
-455-  results:
-456-  - claim: behaviour-performance
-457-    agrees: true
-458-    outcome: reproduced
-459-    reason: Under reading (b), per cent correct is 75.8% (x) or 76.5% (y) over sessions without the
-460-      tagging-light trials, inside 70.56 to 86.24, and early licks are 11.6%, under 14.3%; readings
-461-      (a) and (c) fail on early licks (14.5% and 14.7%). behaviour() does not apply the 2.6 s timing
-462-      filter used everywhere else (66 trials); this does not affect the conclusion.
-463-    response: The timing filter is now run as a variant (103 trials without an early lick whose go cue
-464-      is missing or not 2.6 s after the sample event); it gives 75.8% and 76.5% correct and 11.7% early
-465-      licks over sessions, the same outcome.
-466-  - claim: fig1d-delay-inhibition-ipsi-bias
-[... 33 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd ../..; python -c "
-import json;s=json.load(open('schemas/attempt.schema.json'));print(json.dumps(s['properties']['verifications'],indent=1)); print(json.dumps(s.get('\$defs',s.get('definitions',{})).get('proposed',''),indent=1))" | head -120; git log --format=%H -n 3 -- executed 2>/dev/null|head -2; git log --oneline -1 dfd53645; cat questions/000013.yaml | head -40
-```
-
-```
+attempt.schema.json
+claims.schema.json
+entry.schema.json
+paper-match.schema.json
+record.schema.json
+schemas/attempt.schema.json
 {
  "type": "array",
  "items": {
@@ -477,1267 +556,1750 @@ import json;s=json.load(open('schemas/attempt.schema.json'));print(json.dumps(s[
   "properties": {
    "date": {
     "type": "string",
-    "format": "date"
-   },
-   "kind": {
-    "enum": [
-     "agent",
-     "person",
-[... 91 more lines not kept]
+[... 131 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd entries/000013-hires-2015 && python - <<'EOF'
-import re
-p='hires.py'; s=open(p).read()
-old_wm='''def whisk_mask(cell: Cell, T: Touches, with_touch: bool) -> np.ndarray:
-    """Whisking, amplitude > 2.5 deg; read with touch epochs added, or with them left out."""
-    touch = touch_mask(cell, T)
-    w = cell.amp > WHISK_AMP
-    return (w | touch) if with_touch else (w & ~touch)
-'''
-new_wm='''def post_touch_mask(cell: Cell, T: Touches) -> np.ndarray:
-    """Touch samples and the samples within 70 ms after the end of each touch, inside its trial
-    (Methods: whisking cycles within 70 ms after touch are excluded)."""
-    after = touch_mask(cell, T)
-    for b in T.off:
-        k = cell.trial_of[min(b, len(after) - 1)]
-        e = min(b + AFTER_TOUCH_MS, len(after))
-        seg_end = cell.seg_start[k + 1] if k + 1 < len(cell.seg_start) else len(after)
-        after[b:min(e, seg_end)] = True
-    return after
-
-
-def lick_cycle_mask(cell: Cell) -> np.ndarray:
-    """Samples of the whisk cycles that hold a lick onset, and the lick onset samples themselves
-    (Methods: whisking cycles during licking are excluded; the files give lick onsets only, so a
-    cycle is "during licking" when a lick onset falls in it, a standard choice)."""
-    m = cell.lick.copy()
-    lc = np.r_[0, np.cumsum(cell.lick)]
-    for a, b in cycles(cell):
-        if lc[b] > lc[a]:
-            m[a:b] = True
-    return m
-
-
-def whisk_mask(cell: Cell, T: Touches, with_touch: bool, exclude: bool = True) -> np.ndarray:
-    """Whisking, amplitude > 2.5 deg, leaving out licking cycles and the 70 ms after each touch
-    (claims file, opening comment, from the Methods); read with touch epochs added, or with them
-    left out. exclude=False drops the licking and after-touch exclusions (the earlier run's mask,
-    a variant only)."""
-    touch = touch_mask(cell, T)
-    w = cell.amp > WHISK_AMP
-    if exclude:
-        w &= ~post_touch_mask(cell, T) & ~lick_cycle_mask(cell)
-    return (w | touch) if with_touch else (w & ~touch)
-'''
-assert old_wm in s; s=s.replace(old_wm,new_wm)
-old_ct='''    touch = touch_mask(cell, T)
-    # samples within 70 ms after the end of a touch (or in it)
-    after = touch.copy()
-    for b in T.off:
-        k = cell.trial_of[min(b, len(after) - 1)]
-        e = min(b + AFTER_TOUCH_MS, len(after))
-        seg_end = cell.seg_start[k + 1] if k + 1 < len(cell.seg_start) else len(after)
-        after[b:min(e, seg_end)] = True
-'''
-new_ct='''    touch = touch_mask(cell, T)
-    after = post_touch_mask(cell, T)   # touch samples and the 70 ms after each touch
-'''
-assert old_ct in s; s=s.replace(old_ct,new_ct)
-old_td='''                cand = np.unique(np.r_[p[:h], q[:h]]) + 0.5
-                cand = np.r_[cand.min() - 1, cand]
-                hit = (p[:h, None] > cand[None, :]).mean(0)
-                cr = (q[:h, None] < cand[None, :]).mean(0)
-                th = cand[np.argmax((hit + cr) / 2)]
-                hit_t = (p[h:] > th).mean()
-                cr_t = (q[h:] < th).mean()
-                res[j] = hit_t, (hit_t + cr_t) / 2
-'''
-new_td='''                cand = np.unique(np.r_[p[:h], q[:h]]) + 0.5
-                cand = np.r_[cand.min() - 1, cand]
-                hit = (p[:h, None] > cand[None, :]).mean(0)
-                cr = (q[:h, None] < cand[None, :]).mean(0)
-                pc = (hit + cr) / 2
-                tied = np.flatnonzero(pc >= pc.max() - 1e-12)
-                for ti, th in enumerate((cand[tied[len(tied) // 2]], cand[tied[0]])):
-                    hit_t = (p[h:] > th).mean()
-                    cr_t = (q[h:] < th).mean()
-                    res[j, 2 * ti:2 * ti + 2] = hit_t, (hit_t + cr_t) / 2
-'''
-assert old_td in s; s=s.replace(old_td,new_td)
-s=s.replace("            res = np.empty((P.shape[1], 2))\n","            res = np.empty((P.shape[1], 4))\n")
-old_doc='''    performance on the second half. Returns {reading: (reps, n_post_bins, 2)} with the hit rate
-    and percent correct at each post-touch bin."""'''
-new_doc='''    performance on the second half. Returns {reading: (reps, n_post_bins, 4)} with the hit rate
-    and percent correct at each post-touch bin, first with the middle of the thresholds that tie
-    for the best training percent correct, then with the lowest of them (the earlier run's rule,
-    which classifies every sample as touch when no threshold beats chance; a variant only). How
-    ties are broken is not given in the paper; the middle one is a standard choice, and both are
-    shown."""'''
-assert old_doc in s; s=s.replace(old_doc,new_doc)
-open(p,'w').write(s)
-EOF
-grep -n "whisk_mask\|in_sample\|touch_detection\|\[:, :, mi\]" reproduce_hires_2015.ipynb | head -30
-```
-
-```
-406:    "    phase_cyc = cyc[cyc.phase_ok & cyc.in_sample]\n",
-411:    "    nw = hires.nonwhisk_mask(c, T)\n",
-417:    "        rate_whisk_no_touch=hires.rate_in(c, s, hires.whisk_mask(c, T, False)),\n",
-418:    "        rate_whisk_with_touch=hires.rate_in(c, s, hires.whisk_mask(c, T, True)),\n",
-883:    "                            in_sample=int(in_pole.sum())))\n",
-892:    "nb_ = np.where(RT.lick, RT.before_lick, RT.in_sample)[RT.n_touch > 0]\n",
-1170:    "        m = hires.whisk_mask(c, T, wt)\n",
-1174:    "    m = hires.nonwhisk_mask(c, T)\n",
-2187:    "        res = hires.touch_detection(I_list, Q_list, N, rng4a, reps=20)\n",
-2190:    "                best = arr[:, :, mi].max(axis=1)\n",
-2402:    "        cp = cyc[cyc.phase_ok & cyc.in_sample]                  # the cycles of phase tuning (criterion)\n",
-3271:    "    for rd, cc in ((\"exploration\", cyc[cyc.phase_ok & cyc.in_sample]), (\"any time (variant)\", cyc[cyc.phase_ok])):\n",
-```
-
-**Agent calls Bash**
-
-```bash
-cd ../..; grep -o "notebook run time[^\"]\{0,40\}" transcripts/000013/*.md | head; grep -n "touch responses per cell" transcripts/000013/author-answers.md | head -3
-```
-
-```
-transcripts/000013/author.md:notebook run time: {(time.time() - T_START) / 60:.1f} min
-transcripts/000013/author.md:notebook run time: 8.6 min
-transcripts/000013/author.md:notebook run time: 8.7 min
-```
-
-**Agent calls Bash**
-
-```bash
-cd entries/000013-hires-2015 && python - <<'EOF'
+cd  python3 - <<'EOF'
 import json
-p='reproduce_hires_2015.ipynb'; nb=json.load(open(p))
-C=nb['cells']
-def get(i): return ''.join(C[i]['source'])
-def put(i,s):
-    C[i]['source']=s.splitlines(keepends=True)
-def rep(i,old,new,count=1):
-    s=get(i); assert s.count(old)==count,(i,old,s.count(old)); put(i,s.replace(old,new))
-
-# cell 9: per-file peaks
-rep(9,'CLOCK = "spike"','''print("L4 C2 touch-peak latency per file under the spike clock, by the file's spike-clock offset (ms):")
-print(l4[l4.clock == "spike"].groupby("offset_ms").peak_ms.apply(lambda x: sorted(x.tolist())).to_string())
-CLOCK = "spike"''')
-
-# cell 13: phase tuning over all phase-analysis cycles; sample-epoch tuning kept for the example cell
-rep(13,'''    phase_cyc = cyc[cyc.phase_ok & cyc.in_sample]
-    cen, rate, cnt, occ = hires.phase_tuning(c, s, phase_cyc, E & ~touch)
-    A, B, phi, depth = hires.cos_fit(cen, np.nan_to_num(rate))
-    if cnt.sum() == 0:
-        phi, depth = np.nan, np.nan
-''','''    phase_cyc = cyc[cyc.phase_ok]
-    cen, rate, cnt, occ = hires.phase_tuning(c, s, phase_cyc, ~touch)
-    A, B, phi, depth = hires.cos_fit(cen, np.nan_to_num(rate))
-    if cnt.sum() == 0:
-        phi, depth = np.nan, np.nan
-    # the same cycles, only their samples in exploration time (pole in reach): example-cell-phase-modulation's
-    # "exploration periods", and a variant elsewhere
-    _, rate_x, cnt_x, occ_x = hires.phase_tuning(c, s, phase_cyc, E & ~touch)
-    depth_x = hires.cos_fit(cen, np.nan_to_num(rate_x))[3] if cnt_x.sum() else np.nan
-''')
-rep(13,'''D[c.cell_no] = dict(T=T, s=s, E=E, touch=touch, cyc=cyc, phi=phi, phase_rate=rate, phase_cnt=cnt, phase_occ=occ)''',
- '''D[c.cell_no] = dict(T=T, s=s, E=E, touch=touch, cyc=cyc, phi=phi, phase_rate=rate, phase_cnt=cnt, phase_occ=occ,
-                        phase_rate_x=rate_x, phase_cnt_x=cnt_x)''')
-rep(13,'''        phase_time_s=float(occ.sum()),
-        rate_whisk_no_touch=hires.rate_in(c, s, hires.whisk_mask(c, T, False)),
-        rate_whisk_with_touch=hires.rate_in(c, s, hires.whisk_mask(c, T, True)),''','''        phase_time_s=float(occ.sum()), depth_mod_x=depth_x, phase_spikes_x=int(cnt_x.sum()), phase_time_x_s=float(occ_x.sum()),
-        rate_whisk_no_touch=hires.rate_in(c, s, hires.whisk_mask(c, T, False)),
-        rate_whisk_with_touch=hires.rate_in(c, s, hires.whisk_mask(c, T, True)),
-        rate_whisk_no_touch_noexcl=hires.rate_in(c, s, hires.whisk_mask(c, T, False, exclude=False)),
-        rate_whisk_with_touch_noexcl=hires.rate_in(c, s, hires.whisk_mask(c, T, True, exclude=False)),''')
-rep(13,'''print("cells with fewer than 10 spikes in the phase-analysis cycles:"''','''print("phase-analysis spikes per cell, median by group:", base.groupby("group").phase_spikes.median().to_dict(),
-      "| restricted to exploration time (variant):", base.groupby("group").phase_spikes_x.median().to_dict())
-print("cells with a depth of exactly 1 (> 0.999), of those with a fit:", {g: f"{int((x.dropna() > 0.999).sum())} of {x.notna().sum()}" for g, x in base.groupby("group").depth_mod})
-print("cells with fewer than 10 spikes in the phase-analysis cycles:"''')
-
-# cell 51: text-whisking-rates with the exclusions, earlier mask as variant
-s=get(51)
-s=s.replace('''    for wt in (False, True):
-        m = hires.whisk_mask(c, T, wt)
-        tot.setdefault(("w", wt), [0, 0])
-        tot[("w", wt)][0] += m[si].sum()
-        tot[("w", wt)][1] += m.sum() / 1000''','''    for wt in (False, True):
-        for ex in (True, False):
-            m = hires.whisk_mask(c, T, wt, exclude=ex)
-            tot.setdefault(("w", wt, ex), [0, 0])
-            tot[("w", wt, ex)][0] += m[si].sum()
-            tot[("w", wt, ex)][1] += m.sum() / 1000''')
-s=s.replace('''for wt in (False, True):
-    col = "rate_whisk_with_touch" if wt else "rate_whisk_no_touch"
-    for rd, w_, n_ in [("(a) example", b4.loc[EXC, col], b4.loc[EXC, "rate_nonwhisk"]),
-                       ("(b) mean", b4[col].mean(), b4.rate_nonwhisk.mean()),
-                       ("(c) median", b4[col].median(), b4.rate_nonwhisk.median()),
-                       ("(d) pooled", tot[("w", wt)][0] / tot[("w", wt)][1], tot[("n",)][0] / tot[("n",)][1])]:
-        rows.append(dict(whisking_with_touch=wt, reading=rd, whisking=w_, nonwhisking=n_,
-                         ok=within(w_, 0.67, 0.067) and within(n_, 0.23, 0.023)))
-TW = pd.DataFrame(rows)
-print(TW.round(3).to_string(index=False))''','''for ex in (True, False):
-    for wt in (False, True):
-        col = ("rate_whisk_with_touch" if wt else "rate_whisk_no_touch") + ("" if ex else "_noexcl")
-        for rd, w_, n_ in [("(a) example", b4.loc[EXC, col], b4.loc[EXC, "rate_nonwhisk"]),
-                           ("(b) mean", b4[col].mean(), b4.rate_nonwhisk.mean()),
-                           ("(c) median", b4[col].median(), b4.rate_nonwhisk.median()),
-                           ("(d) pooled", tot[("w", wt, ex)][0] / tot[("w", wt, ex)][1], tot[("n",)][0] / tot[("n",)][1])]:
-            rows.append(dict(exclusions=("licking and 70 ms after touch left out" if ex else "none (earlier run, variant)"),
-                             whisking_with_touch=wt, reading=rd, whisking=w_, nonwhisking=n_,
-                             ok=within(w_, 0.67, 0.067) and within(n_, 0.23, 0.023)))
-TW = pd.DataFrame(rows)
-print(TW.round(3).to_string(index=False))''')
-put(51,s)
-
-# cell 54: example cell, exploration-time tuning (criterion) and whole-trial tuning (as Table 1)
-put(54,'''r = base.loc[EXC]
-cen = np.linspace(-np.pi, np.pi, 13)[:-1] + np.pi / 12
-print(f"cell {EXC}, phase-analysis cycles in exploration time (pole in reach): modulation depth {r.depth_mod_x:.3f}, from {int(r.phase_spikes_x)} spikes")
-print(f"cell {EXC}, phase-analysis cycles over the whole trial (as Table 1): modulation depth {r.depth_mod:.3f}, preferred phase {np.degrees(r.phi_pref):.0f} deg, "
-      f"from {int(r.phase_spikes)} spikes in {r.phase_time_s:.1f} s")
-print("rate per 30 deg bin (spikes/s), bin centres in deg:")
-print(pd.DataFrame({"exploration": D[EXC]["phase_rate_x"], "whole trial": D[EXC]["phase_rate"]}, index=np.round(np.degrees(cen)).astype(int)).round(2).to_string())
-print("spike counts per bin, exploration:", D[EXC]["phase_cnt_x"].tolist(), "| whole trial:", D[EXC]["phase_cnt"].tolist())
-print("within 1 +- 0.1: exploration", within(r.depth_mod_x, 1, 0.1), "| whole trial", within(r.depth_mod, 1, 0.1))
-fig, ax = plt.subplots(figsize=(4, 2.5))
-ax.bar(np.degrees(cen), D[EXC]["phase_rate_x"], width=28, color="0.6", label="exploration")
-ax.step(np.degrees(cen), D[EXC]["phase_rate"], where="mid", color="k", lw=0.8, label="whole trial")
-ax.set_xlabel("whisking phase (deg)"); ax.set_ylabel("spikes/s"); ax.set_title(f"cell {EXC}"); ax.legend(fontsize=7)
-plt.tight_layout(); plt.show()
-both = np.r_[D[EXC]["phase_rate_x"], D[EXC]["phase_rate"]]
-print("plotted range: %.2f to %.2f spikes/s, none outside the axes" % (np.nanmin(both), np.nanmax(both)))
-''')
-
-# cell 57: Table 1 zero medians counted; depth variants
-rep(57,'''# the L4 outside row of the claims file lists 17 values; its expected list above has the 15 of them that
-# are numbers with a tolerance, and its two medians of spikes per touch (0 and 0) are checked as exact
-EXPECT["L4out"] = EXPECT["L4out"][:2] + EXPECT["L4out"][2:]
-''','''# the L4 outside row of the claims file lists 17 values; its expected list above has the 15 of them that
-# are numbers with a tolerance, and its two medians of spikes per touch (0 and 0) are checked as exact and
-# counted as the other two
-ZERO_MEDIANS = {"L4out": ["spt_first", "spt_later"]}
-''')
-rep(57,'''                if g == "L4out":
-                    row["spt_medians_zero"] = (np.nanmedian(vals["spt_first"]) == 0) and (np.nanmedian(vals["spt_later"]) == 0)
-''','''                for m in ZERO_MEDIANS.get(g, []):
-                    v = msm(vals[m])["median"]
-                    row[f"{m}_median"] = v
-                    row[f"ok_{m}_median"] = bool(v == 0)
-                    n_ok += bool(v == 0)
-                if g == "L4out":
-                    row["spt_medians_zero"] = row["ok_spt_first_median"] and row["ok_spt_later_median"]
-''')
-rep(57,'''    print(f"\\n{g}: {len(t)} reading combinations; values within tolerance: min {t.n_ok.min()}, max {t.n_ok.max()} (of {len(EXPECT[g])} numeric values)")''',
- '''    print(f"\\n{g}: {len(t)} reading combinations; values within tolerance: min {t.n_ok.min()}, max {t.n_ok.max()} (of {THRESH[g][2]} values)")''')
-s=get(57)+'''
-print("\\nmodulation depth, variants (the criterion's values use every phase-analysis cycle of the trial):")
-for g in GROUP_ORDER:
-    b = base.loc[G[g]]
-    v20 = b.depth_mod[b.phase_spikes >= 20]
-    print(f"  {g}: all cells with a fit mean {b.depth_mod.mean():.3f} median {b.depth_mod.median():.3f} (n {b.depth_mod.notna().sum()});"
-          f" cells with >= 20 phase spikes mean {v20.mean():.3f} median {v20.median():.3f} (n {len(v20)});"
-          f" exploration time only mean {b.depth_mod_x.mean():.3f} median {b.depth_mod_x.median():.3f} (n {b.depth_mod_x.notna().sum()})")
-print("whisking rate, variant without the licking and after-touch exclusions (whisking outside touch epochs): medians",
-      {g: round(base.loc[G[g], "rate_whisk_no_touch_noexcl"].median(), 3) for g in GROUP_ORDER},
-      "means", {g: round(base.loc[G[g], "rate_whisk_no_touch_noexcl"].mean(), 3) for g in GROUP_ORDER})
-'''
-put(57,s)
-
-# cells 74, 76: depth variants
-put(74,get(74)+'''
-for name, col, keep in (("cells with >= 20 phase spikes (variant)", "depth_mod", base.phase_spikes >= 20),
-                        ("exploration time only (variant)", "depth_mod_x", base.phase_spikes_x > 0)):
-    a_, b_ = base.loc[G["L4C2"]], base.loc[G["L4out"]]
-    a_, b_ = a_.loc[keep[a_.index], col], b_.loc[keep[b_.index], col]
-    print(f"{name}: L4 C2 n {a_.notna().sum()} median {a_.median():.3f}, L4 outside n {b_.notna().sum()} median {b_.median():.3f}, rank sum p = {ranksum(a_, b_):.3g}")
-''')
-put(76,get(76)+'''
-for name, col, keep in (("cells with >= 20 phase spikes (variant)", "depth_mod", base.phase_spikes >= 20),
-                        ("exploration time only (variant)", "depth_mod_x", base.phase_spikes_x > 0)):
-    l5 = base.loc[G["L5"]]
-    l5 = l5.loc[keep[l5.index], col]
-    for g in ("L4C2", "L4out"):
-        a_ = base.loc[G[g]]
-        a_ = a_.loc[keep[a_.index], col]
-        print(f"{name}: {g} n {a_.notna().sum()} median {a_.median():.3f} vs L5 n {l5.notna().sum()} median {l5.median():.3f}, rank sum p = {ranksum(a_, l5):.3g}")
-''')
-
-# cell 79: whisking-rate tests with exclusions, earlier mask as variant
-put(79,'''WR = []
-for g in GROUP_ORDER:
-    for ex in (True, False):
-        for wt in (False, True):
-            col = ("rate_whisk_with_touch" if wt else "rate_whisk_no_touch") + ("" if ex else "_noexcl")
-            b = base.loc[G[g]]
-            diff = b[col] - b.rate_nonwhisk
-            p = stats.wilcoxon(b[col], b.rate_nonwhisk).pvalue
-            WR.append(dict(group=g, exclusions=ex, whisking_with_touch=wt, median_whisk=b[col].median(), median_nonwhisk=b.rate_nonwhisk.median(),
-                           median_difference=diff.median(), n_higher=int((diff > 0).sum()), n=len(b), p=p))
-WR = pd.DataFrame(WR)
-print("exclusions True: licking cycles and the 70 ms after touch left out of whisking (the criterion's); False: the earlier run's mask, a variant")
-print(WR.to_string(index=False, float_format="{:.3g}".format))
-print("per-cell rates, spikes/s (whisking outside touch epochs, with the exclusions):")
-print(base[["group", "rate_nonwhisk", "rate_whisk_no_touch", "rate_whisk_with_touch", "rate_whisk_no_touch_noexcl"]].round(3).to_string())
-''')
-rep(81,'print(WR[WR.group == "L5"]','print(WR[(WR.group == "L5")]')
-
-# cells 87, 89: per-cell windows
-for i in (87,89):
-    grp = "L4out" if i==87 else "L5"
-    put(i,get(i)+f'''print("per cell, first reading of each detail (uniform, before, 100 ms, cross, latency reading a): latency, t_on, fractions, and whether the increment rose above chance:")
-print(W[(W.group == "{grp}") & (W.lat_reading == "a") & (W.shuffle == "uniform") & (W.nearest == "before") & (W.tmax == 100) & (W.start == "cross")]
-      [["cell", "latency", "t_on", "frac_spikes", "frac_time", "crossed", "n_explore_spikes"]].assign(has_first_latency=lambda x: base.loc[x.cell, "lat_first"].notna().to_numpy()).round(3).to_string(index=False))
-''')
-open(p,'w').write(json.dumps(nb,indent=1,ensure_ascii=False)+"\n")
+nb=json.load(open('entries/hires-2015/reproduce_hires_2015.ipynb'))
+for i,c in enumerate(nb['cells']):
+    src=''.join(c['source'])
+    print(i,c['cell_type'][:2],c.get('metadata',{}).get('tags',[]),len(src.splitlines()),repr(src[:90]))
 EOF
-python -c "
-import json;nb=json.load(open('reproduce_hires_2015.ipynb'));print(''.join(nb['cells'][81]['source']))"; head -c 300 reproduce_hires_2015.ipynb; git diff --stat
 ```
 
 ```
-print(WR[(WR.group == "L5")].to_string(index=False, float_format="{:.3g}".format))
-for r in WR[WR.group == "L5"].itertuples():
-    print(f"whisking with touch epochs {r.whisking_with_touch}: p < 0.05 {r.p < 0.05}, median of the per-cell differences positive {r.median_difference > 0}")
-{
- "cells": [
-  {
-   "cell_type": "markdown",
-   "id": "35b7c0db",
-   "metadata": {},
-   "source": [
-    "# Hires et al. (2015) from dandiset 000013\n",
-    "\n",
-    "Paper. Hires, Gutnisky, Yu, O'Connor & Svoboda (2015), \"Low-noise encoding of active touch by\n",
-    "layer 4 in the somatosensory entries/000013-hires-2015/hires.py                 |  61 ++++++---
- .../000013-hires-2015/reproduce_hires_2015.ipynb   | 137 +++++++++++++++------
- 2 files changed, 142 insertions(+), 56 deletions(-)
+0 ma [] 50 '# Reproducing Hires et al. (2015) from DANDI:000013 and CRCNS:ssc-5\n\nPaper. Hires SA, Gutn'
+1 co [] 17 'import os\nos.environ.setdefault("OMP_NUM_THREADS", "1")\nos.environ.setdefault("OPENBLAS_NU'
+2 ma [] 5 '## Loading\n\nBoth datasets are read at once: DANDI with four threads, CRCNS as one stream o'
+3 co [] 7 'with ThreadPoolExecutor(2) as ex:\n    fut_d = ex.submit(hires.load_dandi, 3)\n    fut_c = e'
+4 ma [] 6 '## Data check\n\nWhat was loaded, by dataset, cell group, subject and genotype, and the rang'
+5 co ['sanity'] 53 'def inventory(cells):\n    rows = []\n    for c in cells:\n        m = c["meta"]\n        rows'
+6 ma [] 4 'The amplitude and phase in the files are said to be the Hilbert transform of the 6 to 60 H'
+7 co [] 10 'from scipy import signal\nb_, a_ = signal.butter(2, [6, 60], btype="band", fs=1000)  # 2nd '
+8 ma [] 10 '### Clocks\n\nThe trial table, the whisker variables and the spikes must share one clock. Th'
+9 co ['finding-cell20-clock'] 20 'PREP = {k: [hires.prepare(c) for c in v] for k, v in DS.items()}\nlat_tab = []\nfor cd, cc, '
+10 ma [] 7 '### Recordings deposited more than once?\n\nTwo pairs of cells share an internal cell identi'
+11 co ['finding-shared-cell-ids'] 9 'for a, b in [(9, 28), (18, 19)]:\n    ca, cb = CRC[a - 1], CRC[b - 1]\n    print(f"Cells {a}'
+12 ma [] 1 '### Labels and units'
+13 co ['finding-labels'] 21 'print("DANDI genotype per subject:")\nprint(INV["dandi"].groupby("subject").genotype.first('
+14 ma [] 4 '### Interspike intervals\n\nTable 1 gives minimum ISIs of 2.9, 3.3 and 3.7 ms on average. In'
+15 co ['finding-short-isi'] 8 'isi_rows = []\nfor c in DAN:\n    isis = np.concatenate([np.diff(np.sort(s)) for s in c["spi'
+16 ma [] 6 '## Per-cell measures\n\nEvery per-cell measure is computed once per dataset, in four process'
+17 co [] 23 't = time.time()\nRES = hires.run_pool(DS, PREP, n_proc=4)\nERR = [(r["ds"], r["cell"], r["er'
+18 ma [] 8 '## recordings-counts\n\n> The study holds 52 single-unit recording
+[... 134 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd entries/000013-hires-2015 && python - <<'EOF'
+cd  sed -n 139,141p claims/hires-2015.yaml; sed -n 1252,1331p claims/hires-2015.yaml; grep -n "depends_on" -A3 claims/hires-2015.yaml | grep -v "^--$" | head -80
+```
+
+```
+criterion: Counted from the subject identifiers and genotypes. Reproduced when the counts of
+    mice and recordings match and, where genotypes are given, the counts per line match (7, 3, 8
+    and 3 mice; 21, 6, 17 and 8 neurons).
+- id: fig6s1b-clusters-less-variable
+  statement: The clustering of touches into five groups finds subsets with significantly less
+    variability in touch properties than random samples of touches.
+  source: Figure 6, figure supplement 1B legend
+  quote: The procedure finds subset of points with significantly less behavioral variability than
+    in the full dataset
+  datasets:
+  - "000013"
+  - crcns-ssc-5
+  criterion: Methods, Analysis of spike count variance. Per L4 C2 cell, touches with inter-contact
+    interval >250 ms; z-scored pre-touch velocity and maximum curvature change 0 to 20 ms after
+    touch; OPTICS ordering; the run of N consecutive ordered touches with the smallest sum of
+    pairwise distances is the first group, removed, and repeated for five groups, N being 20% of
+    the touches (Figure 6, figure supplement 1A) and at least 20. Open details, (1) OPTICS
+    parameters (minimum points, maximum radius), not given, read as (a) minimum points 5 with
+    unbounded radius (the scikit-learn default) or (b) minimum points N; (2) inter-contact
+    interval, read as (a) time since the previous touch offset or (b) since the previous onset;
+[... 131 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd  python3 - <<'EOF'
 import json
-p='reproduce_hires_2015.ipynb'; nb=json.load(open(p))
-C=nb['cells']
-def get(i): return ''.join(C[i]['source'])
-def put(i,s): C[i]['source']=s.splitlines(keepends=True)
-def rep(i,old,new,count=1):
-    s=get(i); assert s.count(old)==count,(i,old,s.count(old)); put(i,s.replace(old,new))
-
-put(81,'''print(WR[(WR.group == "L5")].to_string(index=False, float_format="{:.3g}".format))
-for r in WR[WR.group == "L5"].itertuples():
-    print(f"exclusions {r.exclusions}, whisking with touch epochs {r.whisking_with_touch}: p < 0.05 {r.p < 0.05}, median of the per-cell differences positive {r.median_difference > 0}")
-''')
-
-rep(102,'''        res = hires.touch_detection(I_list, Q_list, N, rng4a, reps=20)
-        for rd, arr in res.items():
-            for mi, measure in enumerate(("detected", "percent_correct")):
-                best = arr[:, :, mi].max(axis=1)
-                det_rows.append(dict(group=g, N=N, nontouch=rd, measure=measure, mean=best.mean(),
-                                     lo=np.percentile(best, 2.5), hi=np.percentile(best, 97.5)))''','''        res = hires.touch_detection(I_list, Q_list, N, rng4a, reps=REPS4A)
-        for rd, arr in res.items():
-            for tie, off in (("middle", 0), ("lowest", 2)):
-                hit, pc = arr[:, :, off], arr[:, :, off + 1]
-                tb = pc.argmax(axis=1)          # the best post-touch time point, by percent correct
-                for measure, best in (("detected", hit[np.arange(len(tb)), tb]), ("percent_correct", pc.max(axis=1))):
-                    det_rows.append(dict(group=g, N=N, nontouch=rd, tie=tie, measure=measure, mean=best.mean(),
-                                         lo=np.percentile(best, 2.5), hi=np.percentile(best, 97.5)))''')
-rep(102,'rng4a = np.random.default_rng(4100)','REPS4A = 50\nrng4a = np.random.default_rng(4100)')
-rep(102,'''DET = pd.DataFrame(det_rows)''','''DET_ALL = pd.DataFrame(det_rows)
-DET = DET_ALL[DET_ALL.tie == "middle"].drop(columns="tie")''')
-
-put(103,'''d4 = DET[DET.group == "L4C2"]
-n95 = d4[d4["mean"] >= 0.95].groupby(["nontouch", "measure"]).N.min().reindex(pd.MultiIndex.from_product([["pre_end", "pre_start", "pre_all", "explore"], ["detected", "percent_correct"]]))
-print(f"{REPS4A} repetitions per population size; the fraction detected is the hit rate at the time point of best percent correct;")
-print("thresholds tied for the best training percent correct are broken at the middle one")
-print("smallest N whose mean performance reaches 95%:")
-print(n95.to_string())
-print("within 15 +- 1.5:", {k: within(v, 15, 1.5) for k, v in n95.items()})
-print(d4[d4.N.isin([1, 5, 10, 13, 14, 15, 16, 17, 20, 30])].pivot_table(index="N", columns=["nontouch", "measure"], values="mean").round(3).to_string())
-print("95% bounds at N = 13 to 17 (lo, hi):")
-print(d4[d4.N.isin([13, 14, 15, 16, 17])].pivot_table(index="N", columns=["nontouch", "measure"], values=["lo", "hi"]).round(3).to_string())
-dv = DET_ALL[(DET_ALL.group == "L4C2") & (DET_ALL.tie == "lowest")]
-print("variant, ties broken at the lowest threshold (the earlier run's rule), smallest N reaching 95%:")
-print(dv[dv["mean"] >= 0.95].groupby(["nontouch", "measure"]).N.min().to_string())
-''')
-rep(105,"d15 = DET[DET.N == 15]","print('performance at N = 1:'); print(DET[DET.N == 1].pivot_table(index=['nontouch', 'measure'], columns='group', values='mean').round(3).to_string())\nd15 = DET[DET.N == 15]")
-
-# fig4c: phase-tuning cycles over the whole trial; the exploration-only cycles of the earlier run as a variant
-rep(112,'''        cp = cyc[cyc.phase_ok & cyc.in_sample]                  # the cycles of phase tuning (criterion)''',
- '''        cp = cyc[cyc.phase_ok]                                  # the cycles of phase tuning (criterion)''')
-rep(112,'''CB, CB_all = {}, {}
-for g in ("L4C2", "L4out"):
-    Cl, Ca, pref = [], [], []''','''CB, CB_all, CB_x = {}, {}, {}
-for g in ("L4C2", "L4out"):
-    Cl, Ca, Cx, pref = [], [], [], []''')
-rep(112,'''        Ca.append(hires.cycle_bin_counts(by_no[no], D[no]["s"], ca))''','''        Ca.append(hires.cycle_bin_counts(by_no[no], D[no]["s"], ca))
-        cx = cyc[cyc.phase_ok & cyc.in_sample]                  # phase-tuning cycles inside the sample epoch (earlier run, variant)
-        Cx.append(hires.cycle_bin_counts(by_no[no], D[no]["s"], cx))''')
-rep(112,'''    CB_all[g] = (Ca, np.array(pref))
-    for name, L in (("phase-tuning cycles", Cl), ("all cycles > 2.5 deg (variant)", Ca)):''','''    CB_all[g] = (Ca, np.array(pref))
-    CB_x[g] = (Cx, np.array(pref))
-    for name, L in (("phase-tuning cycles", Cl), ("phase-tuning cycles in the sample epoch (variant)", Cx), ("all cycles > 2.5 deg (variant)", Ca)):''')
-rep(112,'''    # variant: the earlier run's cycles and smoothing, Poisson rates, random shifts''','''    # variant: the phase-tuning cycles inside the sample epoch, as the earlier run, Poisson rates, add-one, random shifts
-    rng4c = np.random.default_rng([4300, 8, 0, GROUP_ORDER.index(g)])
-    res, cur = hires.phase_discrimination(CB_x[g][0], CB_x[g][1], rng4c, N=1000, reps=100, model="poisson", shifts="random", smooth="add_one")
-    pd_rows.append(dict(cycles="phase tuning, sample epoch (variant)", group=g, model="poisson", smooth="add_one", shifts="random",
-                        median_deg=np.nanmedian(res) if np.isfinite(res).any() else np.nan, runs_reaching=int(np.isfinite(res).sum()),
-                        lo=np.nanpercentile(res, 2.5) if np.isfinite(res).any() else np.nan,
-                        hi=np.nanpercentile(res, 97.5) if np.isfinite(res).any() else np.nan, pc_at_180=cur[:, -1].mean()))
-    # variant: the earlier run's cycles and smoothing, Poisson rates, random shifts''')
-
-# ff around touch: matching rows and counts
-rep(127,'''print("L4 C2 cells matching under pooled touches:"''','''gr = FFP[FFP.touches == "group"]
-print("units tested: pooled, %d (31 cells x 2 interval readings); grouped, %d cell x group units over the 4 clustering readings, from %d cells" %
-      ((FFP.touches == "pooled").sum(), len(gr), gr.cell.nunique()))
-print("rows that match:")
-print(FFP[FFP.ok].round(4).to_string(index=False))
-print("L4 C2 cells matching under pooled touches:"''')
-
-# whisk-cycle-spikes: every phase-analysis cycle (criterion), sample-epoch ones a variant
-rep(149,'''    for rd, cc in (("exploration", cyc[cyc.phase_ok & cyc.in_sample]), ("any time (variant)", cyc[cyc.phase_ok])):''',
- '''    for rd, cc in (("phase-analysis cycles", cyc[cyc.phase_ok]), ("in the sample epoch (variant)", cyc[cyc.phase_ok & cyc.in_sample])):''')
-rep(149,'''print("cells above 0.15 spikes/cycle (exploration):", WCS[(WCS.cycles == "exploration") & (WCS.per_cycle > 0.15)].cell.tolist())''',
- '''print("cells above 0.15 spikes/cycle (phase-analysis cycles):", WCS[(WCS.cycles == "phase-analysis cycles") & (WCS.per_cycle > 0.15)].cell.tolist())''')
-open(p,'w').write(json.dumps(nb,indent=1,ensure_ascii=False)+"\n")
-EOF
-grep -n "phase_ok\|depth_mod\b" reproduce_hires_2015.ipynb | head -30
-```
-
-```
-/bin/bash: line 1: cd: entries/000013-hires-2015: No such file or directory
-408:    "    phase_cyc = cyc[cyc.phase_ok]\n",
-422:    "        lat_first=lat_first, lat_all=lat_all, depth_mod=depth, phi_pref=phi, phase_spikes=int(cnt.sum()),\n",
-435:    "print(\"cells with a depth of exactly 1 (> 0.999), of those with a fit:\", {g: f\"{int((x.dropna() > 0.999).sum())} of {x.notna().sum()}\" for g, x in base.groupby(\"group\").depth_mod})\n",
-1246:    "print(f\"cell {EXC}, phase-analysis cycles over the whole trial (as Table 1): modulation depth {r.depth_mod:.3f}, preferred phase {np.degrees(r.phi_pref):.0f} deg, \"\n",
-1251:    "print(\"within 1 +- 0.1: exploration\", within(r.depth_mod_x, 1, 0.1), \"| whole trial\", within(r.depth_mod, 1, 0.1))\n",
-1341:    "                            depth=b.depth_mod, nonwhisk=b.rate_nonwhisk,\n",
-1389:    "    v20 = b.depth_mod[b.phase_spikes >= 20]\n",
-1390:    "    print(f\"  {g}: all cells with a fit mean {b.depth_mod.mean():.3f} median {b.depth_mod.median():.3f} (n {b.depth_mod.notna().sum()});\"\n",
-1717:    "dm = {g: base.loc[G[g], \"depth_mod\"] for g in GROUP_ORDER}\n",
-1723:    "for name, col, keep in ((\"cells with >= 20 phase spikes (variant)\", \"depth_mod\", base.phase_spikes >= 20),\n",
-1761:    "for name, col, keep in ((\"cells with >= 20 phase spikes (variant)\", \"depth_mod\", base.phase_spikes >= 20),\n",
-2459:    "        cp = cyc[cyc.phase_ok & cyc.in_sample]                  # the cycles of phase tuning (criterion)\n",
-3328:    "    for rd, cc in ((\"exploration\", cyc[cyc.phase_ok & cyc.in_sample]), (\"any time (variant)\", cyc[cyc.phase_ok])):\n",
-```
-
-**Agent**
-
-The working directory was already the entry; rerunning part 2 there.
-
-**Agent calls Bash**
-
-```bash
-pwd; grep -c "REPS4A" reproduce_hires_2015.ipynb
-```
-
-```
-entries/000013-hires-2015
-0
-```
-
-**Agent calls Bash**
-
-```bash
-python - <<'EOF'
-import json
-p='reproduce_hires_2015.ipynb'; nb=json.load(open(p))
-C=nb['cells']
-def get(i): return ''.join(C[i]['source'])
-def put(i,s): C[i]['source']=s.splitlines(keepends=True)
-def rep(i,old,new,count=1):
-    s=get(i); assert s.count(old)==count,(i,old,s.count(old)); put(i,s.replace(old,new))
-
-put(81,'''print(WR[(WR.group == "L5")].to_string(index=False, float_format="{:.3g}".format))
-for r in WR[WR.group == "L5"].itertuples():
-    print(f"exclusions {r.exclusions}, whisking with touch epochs {r.whisking_with_touch}: p < 0.05 {r.p < 0.05}, median of the per-cell differences positive {r.median_difference > 0}")
-''')
-
-rep(102,'''        res = hires.touch_detection(I_list, Q_list, N, rng4a, reps=20)
-        for rd, arr in res.items():
-            for mi, measure in enumerate(("detected", "percent_correct")):
-                best = arr[:, :, mi].max(axis=1)
-                det_rows.append(dict(group=g, N=N, nontouch=rd, measure=measure, mean=best.mean(),
-                                     lo=np.percentile(best, 2.5), hi=np.percentile(best, 97.5)))''','''        res = hires.touch_detection(I_list, Q_list, N, rng4a, reps=REPS4A)
-        for rd, arr in res.items():
-            for tie, off in (("middle", 0), ("lowest", 2)):
-                hit, pc = arr[:, :, off], arr[:, :, off + 1]
-                tb = pc.argmax(axis=1)          # the best post-touch time point, by percent correct
-                for measure, best in (("detected", hit[np.arange(len(tb)), tb]), ("percent_correct", pc.max(axis=1))):
-                    det_rows.append(dict(group=g, N=N, nontouch=rd, tie=tie, measure=measure, mean=best.mean(),
-                                         lo=np.percentile(best, 2.5), hi=np.percentile(best, 97.5)))''')
-rep(102,'rng4a = np.random.default_rng(4100)','REPS4A = 50\nrng4a = np.random.default_rng(4100)')
-rep(102,'''DET = pd.DataFrame(det_rows)''','''DET_ALL = pd.DataFrame(det_rows)
-DET = DET_ALL[DET_ALL.tie == "middle"].drop(columns="tie")''')
-
-put(103,'''d4 = DET[DET.group == "L4C2"]
-n95 = d4[d4["mean"] >= 0.95].groupby(["nontouch", "measure"]).N.min().reindex(pd.MultiIndex.from_product([["pre_end", "pre_start", "pre_all", "explore"], ["detected", "percent_correct"]]))
-print(f"{REPS4A} repetitions per population size; the fraction detected is the hit rate at the time point of best percent correct;")
-print("thresholds tied for the best training percent correct are broken at the middle one")
-print("smallest N whose mean performance reaches 95%:")
-print(n95.to_string())
-print("within 15 +- 1.5:", {k: within(v, 15, 1.5) for k, v in n95.items()})
-print(d4[d4.N.isin([1, 5, 10, 13, 14, 15, 16, 17, 20, 30])].pivot_table(index="N", columns=["nontouch", "measure"], values="mean").round(3).to_string())
-print("95% bounds at N = 13 to 17 (lo, hi):")
-print(d4[d4.N.isin([13, 14, 15, 16, 17])].pivot_table(index="N", columns=["nontouch", "measure"], values=["lo", "hi"]).round(3).to_string())
-dv = DET_ALL[(DET_ALL.group == "L4C2") & (DET_ALL.tie == "lowest")]
-print("variant, ties broken at the lowest threshold (the earlier run's rule), smallest N reaching 95%:")
-print(dv[dv["mean"] >= 0.95].groupby(["nontouch", "measure"]).N.min().to_string())
-''')
-rep(105,"d15 = DET[DET.N == 15]","print('performance at N = 1:'); print(DET[DET.N == 1].pivot_table(index=['nontouch', 'measure'], columns='group', values='mean').round(3).to_string())\nd15 = DET[DET.N == 15]")
-
-rep(112,'''        cp = cyc[cyc.phase_ok & cyc.in_sample]                  # the cycles of phase tuning (criterion)''',
- '''        cp = cyc[cyc.phase_ok]                                  # the cycles of phase tuning (criterion)''')
-rep(112,'''CB, CB_all = {}, {}
-for g in ("L4C2", "L4out"):
-    Cl, Ca, pref = [], [], []''','''CB, CB_all, CB_x = {}, {}, {}
-for g in ("L4C2", "L4out"):
-    Cl, Ca, Cx, pref = [], [], [], []''')
-rep(112,'''        Ca.append(hires.cycle_bin_counts(by_no[no], D[no]["s"], ca))''','''        Ca.append(hires.cycle_bin_counts(by_no[no], D[no]["s"], ca))
-        cx = cyc[cyc.phase_ok & cyc.in_sample]                  # phase-tuning cycles inside the sample epoch (earlier run, variant)
-        Cx.append(hires.cycle_bin_counts(by_no[no], D[no]["s"], cx))''')
-rep(112,'''    CB_all[g] = (Ca, np.array(pref))
-    for name, L in (("phase-tuning cycles", Cl), ("all cycles > 2.5 deg (variant)", Ca)):''','''    CB_all[g] = (Ca, np.array(pref))
-    CB_x[g] = (Cx, np.array(pref))
-    for name, L in (("phase-tuning cycles", Cl), ("phase-tuning cycles in the sample epoch (variant)", Cx), ("all cycles > 2.5 deg (variant)", Ca)):''')
-rep(112,'''    # variant: the earlier run's cycles and smoothing, Poisson rates, random shifts''','''    # variant: the phase-tuning cycles inside the sample epoch, as the earlier run, Poisson rates, add-one, random shifts
-    rng4c = np.random.default_rng([4300, 8, 0, GROUP_ORDER.index(g)])
-    res, cur = hires.phase_discrimination(CB_x[g][0], CB_x[g][1], rng4c, N=1000, reps=100, model="poisson", shifts="random", smooth="add_one")
-    pd_rows.append(dict(cycles="phase tuning, sample epoch (variant)", group=g, model="poisson", smooth="add_one", shifts="random",
-                        median_deg=np.nanmedian(res) if np.isfinite(res).any() else np.nan, runs_reaching=int(np.isfinite(res).sum()),
-                        lo=np.nanpercentile(res, 2.5) if np.isfinite(res).any() else np.nan,
-                        hi=np.nanpercentile(res, 97.5) if np.isfinite(res).any() else np.nan, pc_at_180=cur[:, -1].mean()))
-    # variant: the earlier run's cycles and smoothing, Poisson rates, random shifts''')
-
-rep(127,'''print("L4 C2 cells matching under pooled touches:"''','''gr = FFP[FFP.touches == "group"]
-print("units tested: pooled, %d (31 cells x 2 interval readings); grouped, %d cell x group units over the 4 clustering readings, from %d cells" %
-      ((FFP.touches == "pooled").sum(), len(gr), gr.cell.nunique()))
-print("rows that match:")
-print(FFP[FFP.ok].round(4).to_string(index=False))
-print("L4 C2 cells matching under pooled touches:"''')
-
-rep(149,'''    for rd, cc in (("exploration", cyc[cyc.phase_ok & cyc.in_sample]), ("any time (variant)", cyc[cyc.phase_ok])):''',
- '''    for rd, cc in (("phase-analysis cycles", cyc[cyc.phase_ok]), ("in the sample epoch (variant)", cyc[cyc.phase_ok & cyc.in_sample])):''')
-rep(149,'''print("cells above 0.15 spikes/cycle (exploration):", WCS[(WCS.cycles == "exploration") & (WCS.per_cycle > 0.15)].cell.tolist())''',
- '''print("cells above 0.15 spikes/cycle (phase-analysis cycles):", WCS[(WCS.cycles == "phase-analysis cycles") & (WCS.per_cycle > 0.15)].cell.tolist())''')
-open(p,'w').write(json.dumps(nb,indent=1,ensure_ascii=False)+"\n")
-print("ok")
-EOF
-```
-
-```
-ok
-```
-
-**Agent calls Bash**
-
-```bash
-python - <<'EOF'
-import numpy as np, hires
-rng=np.random.default_rng(0)
-I=[hires.causal_integrate((rng.random((300,80))<0.003).astype(np.int32)) for _ in range(5)]
-Q=[{"x": Ii[:,9:30].ravel()} for Ii in I]
-r=hires.touch_detection(I,Q,5,rng,reps=10)["x"]
-for off in (0,2):
-    hit,pc=r[:,:,off],r[:,:,off+1]; tb=pc.argmax(1)
-    print(off, "detected at best pc", hit[np.arange(10),tb].mean().round(3), "max hit over time", hit.max(1).mean().round(3), "pc", pc.max(1).mean().round(3))
-EOF
-```
-
-```
-Exit code 1
-Traceback (most recent call last):
-  File "<stdin>", line 1, in <module>
-ModuleNotFoundError: No module named 'numpy'
-```
-
-**Agent calls Bash**
-
-```bash
-sed -n 1,80p ../../tools/entry.py | grep -n "venv\|def \|uv" | head -30; ls ../../.venv* 2>/dev/null | head; ls -a ../.. | head -30
-```
-
-```
-36:Requires `uv` on PATH, and `pyyaml`, `jsonschema` and `nbformat` to run this
-68:    def __init__(self):
-71:    def error(self, where, message: str) -> None:
-76:def dataset_id(record: dict) -> str | None:
-80:def schema(name: str) -> Draft202012Validator:
-.
-..
-.bash_profile
-.bashrc
-.claude
-.env
-.env.development
-.env.development.local
-.env.local
-.env.production
-.env.production.local
-.env.test
-.env.test.local
-.git
-.gitconfig
-[... 15 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-uv run --no-project --with-requirements requirements.lock.txt python - <<'EOF'
-import numpy as np, hires
-rng=np.random.default_rng(0)
-I=[hires.causal_integrate((rng.random((300,80))<0.003).astype(np.int32)) for _ in range(5)]
-Q=[{"x": Ii[:,9:30].ravel()} for Ii in I]
-r=hires.touch_detection(I,Q,5,rng,reps=10)["x"]
-for off in (0,2):
-    hit,pc=r[:,:,off],r[:,:,off+1]; tb=pc.argmax(1)
-    print(off, "detected at best pc", hit[np.arange(10),tb].mean().round(3), "max hit over time", hit.max(1).mean().round(3), "pc", pc.max(1).mean().round(3))
-EOF
-```
-
-```
-Downloading pillow (6.8MiB)
-Downloading pandas (10.3MiB)
-Downloading matplotlib (9.4MiB)
-Downloading scipy (33.7MiB)
-Downloading scikit-learn (8.7MiB)
-Downloading kiwisolver (1.4MiB)
-Downloading h5py (5.2MiB)
-Downloading numpy (15.9MiB)
-Downloading fonttools (5.1MiB)
- Downloaded kiwisolver
- Downloaded h5py
- Downloaded pillow
- Downloaded fonttools
- Downloaded matplotlib
- Downloaded scikit-learn
- Downloaded pandas
- Downloaded numpy
- Downloaded scipy
-Installed 25 packages in 70ms
-0 detected at best pc 0.152 max hit over time 0.168 pc 0.521
-[... 1 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd ../.. && python tools/entry.py all entries/000013-hires-2015 2>&1 | tail -30
-```
-
-```
-~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^
-  File "/opt/hostedtoolcache/Python/3.13.16/x64/lib/python3.13/asyncio/base_events.py", line 726, in run_until_complete
-    return future.result()
-           ~~~~~~~~~~~~~^^
-  File "executed/000013-hires-2015/.venv/lib/python3.13/site-packages/nbclient/client.py", line 1062, in async_execute_cell
-    await self._check_raise_for_error(cell, cell_index, exec_reply)
-  File "executed/000013-hires-2015/.venv/lib/python3.13/site-packages/nbclient/client.py", line 918, in _check_raise_for_error
-    raise CellExecutionError.from_cell_and_msg(cell, exec_reply_content)
-nbclient.exceptions.CellExecutionError: An error occurred while executing the following cell:
-------------------
-t = F3[F3.group == "L4out"]
-print(t.drop(columns=["group"]).round(3).to_string(index=False, formatters={"p_vs_c2": "{:.3g}".format}))
-print("readings meeting the criterion: %d of %d" % (t.ok.sum(), len(t)))
-print(t.groupby(["start", "lat_reading", "tmax"]).agg(ok=("ok", "sum"), n=("ok", "size"), touch_min=("touch_mean", "min"), touch_max=("touch_mean", "max"),
-                                                      time_min=("time_mean", "min"), time_max=("time_mean", "max"), p_max=("p_vs_c2", "max")).round(3).to_string())print("per cell, first reading of each detail (uniform, before, 100 ms, cross, latency reading a): latency, t_on, fractions, and whether the increment rose above chance:")
-print(W[(W.group == "L4out") & (W.lat_reading == "a") & (W.shuffle == "uniform") & (W.nearest == "before") & (W.tmax == 100) & (W.start == "cross")]
-      [["cell", "latency", "t_on", "frac_spikes", "frac_time", "crossed", "n_explore_spikes"]].assign(has_first_latency=lambda x: base.loc[x.cell, "lat_first"].notna().to_numpy()).round(3).to_string(index=False))
-
-------------------
-
-[... 11 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd entries/000013-hires-2015 && python - <<'EOF'
-import json
-p='reproduce_hires_2015.ipynb'; nb=json.load(open(p))
-for i in (87,89):
-    s=''.join(nb['cells'][i]['source'])
-    s=s.replace('.to_string())print("per cell','.to_string())\nprint("per cell')
-    nb['cells'][i]['source']=s.splitlines(keepends=True)
-open(p,'w').write(json.dumps(nb,indent=1,ensure_ascii=False)+"\n")
-EOF
-cd ../.. && python tools/entry.py all entries/000013-hires-2015 2>&1 | tail -30
-```
-
-```
-Installed kernelspec registry-000013-hires-2015 in executed/000013-hires-2015/.venv/share/jupyter/kernels/registry-000013-hires-2015
-0 error(s)
-pass  reproduce_hires_2015.ipynb  (735 s)
-```
-
-**Agent calls Bash**
-
-```bash
-ls executed/000013-hires-2015/; cat > $TMPDIR/out.py <<'EOF'
-import json,sys
-nb=json.load(open('executed/000013-hires-2015/reproduce_hires_2015.ipynb'))
-for i in map(int,sys.argv[1:]):
+nb=json.load(open('executed/hires-2015/reproduce_hires_2015.ipynb'))
+for i in [3,9,17,109,111,113,116,119,128,134,152]:
     c=nb['cells'][i]
-    print('=====',i, c.get('metadata',{}).get('tags'))
-    for o in c.get('outputs',[]):
-        if o.get('name')=='stdout' or 'text' in o: print(''.join(o.get('text','')))
-        elif 'data' in o and 'text/plain' in o['data'] and 'image/png' not in o['data']: print(''.join(o['data']['text/plain']))
+    out=''.join(''.join(o.get('text','')) if 'text' in o else str(o.get('data',{}).get('text/plain',''))[:300] for o in c.get('outputs',[]))
+    print('-----',i); print(''.join(c['source'])[:1500]); print('>>>',out[-2500:])
 EOF
-python $TMPDIR/out.py 9 13 | cut -c1-250
 ```
 
 ```
-reproduce_hires_2015.ipynb
-result.json
-===== 9 ['sanity']
-                   count       mean   50%   min   max
-clock   offset_ms                                    
-spike   -10.0       16.0  13.000000  11.5   7.0  23.0
-         0.0        15.0  10.466667   8.0   7.0  25.0
-voltage -10.0       16.0  23.000000  21.5  17.0  33.0
-         0.0        15.0  10.466667   8.0   7.0  25.0
-spike clock: L4 C2 touch peak, files without offset median 8 ms (n=15), files with the 10 ms offset median 12 ms (n=16); rank sum p = 0.0157
-voltage clock: L4 C2 touch peak, files without offset median 8 ms (n=15), files with the 10 ms offset median 22 ms (n=16); rank sum p = 2.14e-05
-peak over pre-touch rate, L4 C2 cells, spike clock: median 15.3-fold, min 2.9
+----- 3
+with ThreadPoolExecutor(2) as ex:
+    fut_d = ex.submit(hires.load_dandi, 3)
+    fut_c = ex.submit(hires.load_crcns)
+    DAN = fut_d.result()
+    CRC, INTER, CMETA, MD5_OK = fut_c.result()
+DS = {"dandi": DAN, "crcns": CRC}
+print(f"loaded in {time.time() - T0:.0f} s; peak memory {resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1e6:.1f} GB")
+>>> CRCNS:ssc-5: 52 sessions loaded; datafiles.tar.gz md5 matches checksums.md5: True
+DANDI:000013/0.220126.2143: 52 files loaded
+loaded in 782 s; peak memory 2.8 GB
 
-L4 C2, rate 0-30 ms after over 50 ms before touch: true onsets median 3.72, shifted onsets median 0.99
-L4 C2 touch-peak latency per file under the spike clock, by the file's spike-clock offset (ms):
-offset_ms
--10.0    [7, 10, 10, 10, 11, 11, 11, 11, 12, 13, 14, 14...
- 0.0     [7, 7, 7, 8, 8, 8, 8, 8, 10, 10, 10, 11, 13, 1...
-
-===== 13 None
-[... 58 more lines not kept]
+----- 9
+PREP = {k: [hires.prepare(c) for c in v] for k, v in DS.items()}
+lat_tab = []
+for cd, cc, (ttd, _), (ttc, _) in zip(DAN, CRC, PREP["dandi"], PREP["crcns"]):
+    m = cc["meta"]
+    lat_tab.append(dict(cell=m["cell"], internal_id=m["internal_id"], group=m["group"],
+                        dandi_ephys_offset_ms=round(cd["meta"]["ephys_start_offset_ms"]),
+                        crcns_whisker_minus_ephys_ms=-round(cc["meta"]["ephys_start_offset_ms"]),
+[... 335 more lines not kept]
 ```
 
-**Agent calls Bash**
+**Agent calls Read**
 
-```bash
-python $TMPDIR/out.py 51 54 57 58 60 62 | cut -c1-260
-```
-
-```
-===== 51 ['claim:text-whisking-rates']
-                            exclusions  whisking_with_touch     reading  whisking  nonwhisking    ok
-licking and 70 ms after touch left out                False (a) example     0.777        0.227 False
-licking and 70 ms after touch left out                False    (b) mean     1.462        1.303 False
-licking and 70 ms after touch left out                False  (c) median     0.376        0.315 False
-licking and 70 ms after touch left out                False  (d) pooled     1.475        1.406 False
-licking and 70 ms after touch left out                 True (a) example     2.195        0.227 False
-licking and 70 ms after touch left out                 True    (b) mean     3.698        1.303 False
-licking and 70 ms after touch left out                 True  (c) median     2.270        0.315 False
-licking and 70 ms after touch left out                 True  (d) pooled     3.436        1.406 False
-           none (earlier run, variant)                False (a) example     1.257        0.227 False
-           none (earlier run, variant)                False    (b) mean     2.402        1.303 False
-           none (earlier run, variant)                False  (c) median     0.860        0.315 False
-           none (earlier run, variant)                False  (d) pooled     2.634        1.406 False
-           none (earlier run, variant)                 True (a) example     2.373        0.227 False
-           none (earlier run, variant)                 True    (b) mean     3.977        1.303 False
-           none (earlier run, variant)                 True  (c) median     2.284        0.315 False
-           none (earlier run, variant)                 True  (d) pooled     3.970        1.406 False
-L4 C2 cells with both rates within tolerance (whisking without / with touch): [] []
-
-[... 377 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-python $TMPDIR/out.py 65 69 71 74 76 79 81 | cut -c1-220
+```json
+{
+ "file_path": "entries/hires-2015/hires.py",
+ "offset": 1,
+ "limit": 150
+}
 ```
 
 ```
-===== 65 ['claim:latency-determinable']
-lat_first: cells with a latency {'L4C2': 31, 'L4out': 7, 'L5': 10}; within (31, 4): False
-lat_all: cells with a latency {'L4C2': 31, 'L4out': 10, 'L5': 9}; within (31, 4): False
-      group  lat_first  lat_all
-cell                           
-32    L4out        NaN     23.0
-33    L4out       16.0     16.0
-34    L4out        NaN     16.0
-35    L4out       20.0      3.0
-36    L4out        5.0      0.0
-37    L4out        3.0      0.0
-38    L4out        4.0      0.0
-39    L4out        8.0      7.0
-40    L4out        1.0     33.0
-41    L4out        NaN      2.0
-42       L5        3.0     12.0
-43       L5       11.0     15.0
-44       L5       10.0     10.0
-45       L5        4.0      9.0
-46       L5        0.0      9.0
-[... 125 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-python $TMPDIR/out.py 85 87 89 93 95 97 99 | cut -c1-200
-```
-
-```
-===== 85 ['claim:fig3c-touch-spikes-l4c2']
- shuffle nearest  tmax start  touch_mean  touch_sd  touch_median  time_mean  ok_values    ok
-circular  before   100 cross       70.86     17.36         77.48      14.60       True  True
-circular  before   100 first       40.77     37.06         55.10       8.53      False False
-circular  before   200 cross       73.89     12.99         78.09      16.01       True  True
-circular  before   200 first       61.37     32.34         76.90      11.89      False False
-circular  either   100 cross       66.88     15.46         68.00      14.92       True  True
-circular  either   100 first       38.62     34.63         47.33       8.89      False False
-circular  either   200 cross       68.86     14.16         71.85      16.50      False False
-circular  either   200 first       59.24     29.21         71.85      12.60      False False
- uniform  before   100 cross       73.81     14.89         79.98      16.27       True  True
- uniform  before   100 first       42.84     37.69         57.63       9.51      False False
- uniform  before   200 cross       75.80     13.20         80.34      17.48      False False
- uniform  before   200 first       64.47     31.00         80.34      13.34      False False
- uniform  either   100 cross       68.56     15.64         71.31      16.00       True  True
- uniform  either   100 first       40.60     34.75         47.92       9.60      False False
- uniform  either   200 cross       70.28     14.30         71.85      17.58      False False
- uniform  either   200 first       60.37     29.72         71.85      13.36      False False
-readings within both tolerances: 5 of 16
-by start and longest window (cross is the criterion's start, first a variant):
-[... 277 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-python $TMPDIR/out.py 102 103 105 113 127 149 152 | cut -c1-230
-```
-
-```
-===== 102 None
-L4C2 touch responses per cell: [207, 102, 157, 263, 130, 114, 61, 164, 574, 1146, 532, 866, 343, 1274, 256, 561, 1214, 245, 404, 1013, 444, 69, 797, 408, 512, 1085, 1585, 431, 157, 410, 804] | non-touch windows per cell (1b): [245
-L4out touch responses per cell: [1244, 569, 411, 659, 564, 777, 650, 636, 320, 1245] | non-touch windows per cell (1b): [9135, 7650, 6259, 10925, 2757, 5082, 6426, 3009, 1983, 6563]
-
-90 s
-
-===== 103 ['claim:fig4a-touch-detection-c2']
-50 repetitions per population size; the fraction detected is the hit rate at the time point of best percent correct;
-thresholds tied for the best training percent correct are broken at the middle one
-smallest N whose mean performance reaches 95%:
-pre_end    detected           19
-           percent_correct    19
-pre_start  detected           30
-           percent_correct    25
-pre_all    detected           25
-           percent_correct    25
-explore    detected           14
-           percent_correct    12
-within 15 +- 1.5: {('pre_end', 'detected'): False, ('pre_end', 'percent_correct'): False, ('pre_start', 'detected'): False, ('pre_start', 'percent_correct'): False, ('pre_all', 'detected'): False, ('pre_all', 'percent_correct'): F
-nontouch  explore                  pre_all                  pre_end                 pre_start                
-[... 132 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-python $TMPDIR/out.py 25 31 33 36 39 42 45 48 109 117 120 124 131 135 138 140 142 144 146 | cut -c1-200 | grep -v "^\s*$" | head -150
-```
-
-```
-===== 25 None
-===== 31 None
-===== 33 ['claim:behavior-whisking-bouts']
-whisking cycles 67406: frequency mean 15.76 Hz, median 14.29; within 15.4 +- 1.54: True
- touch_breaks               bouts   p2p  n_bouts  dur_ms  median_dur  amp_deg  dur_ok  amp_ok
-        False            all runs  2amp   102986   91.64        49.0    15.74   False    True
-        False            all runs range   102986   91.64        49.0    10.92   False   False
-        False >=1 cycle (variant)  2amp    26372  238.31       178.0    33.91    True   False
-        False >=1 cycle (variant) range    26372  238.31       178.0    25.62    True   False
-         True            all runs  2amp   124654   69.71        38.0    16.82   False    True
-         True            all runs range   124654   69.71        38.0    10.77   False   False
-         True >=1 cycle (variant)  2amp    23108  213.78       165.0    35.66   False   False
-         True >=1 cycle (variant) range    23108  213.78       165.0    25.56   False   False
-bout duration range 1 to 2477 ms; bouts of 1 to 10 ms: 0.10 of all runs
-===== 36 ['claim:behavior-touches-reaction']
-reaction time, trials with a lick and a touch: n 3093, mean 190 ms, s.d. 700; negative (lick before first touch) 544; within 367 +- 234: True
-variant, first lick after the first touch: n 2549, mean 420 ms, s.d. 411
-variant, first lick from the lick series: n 3108, mean 168 ms, s.d. 644
-touches before the response: (a) 3.00 over 3562 trials with a lick; (b) 3.51 over 3875 trials with a touch; within 2.33 +- 0.233: False, False
-variant, trials whose first lick follows the first touch: 4.20 touches over 2549 trials
+1	"""Loading and measures for Hires et al. (2015), eLife 4:e06619, on DANDI:000013 and CRCNS:ssc-5.
+2	
+3	Both datasets hold the same 52 juxtacellular recordings, one cell per session. Each loader
+4	reduces a session to the same structure (a dict per cell, see ``_cell``): per-trial arrays of
+5	the whisker variables at 1 kHz (trials x ms), the spike times of the cell in ms from the trial
+6	start, the trial table and the cell's labels. Nothing is written to disk; the files are streamed.
+7	
+8	Where a parameter comes from is said where it is defined:
+9	  [claim]    the claim's criterion in claims/hires-2015.yaml, which cites the paper;
+10	  [paper]    a passage of the paper, quoted (author, step 1.6);
+11	  [assumed]  an assumption, with the reason;
+12	  [standard] a standard choice for a detail that cannot change a result.
+13	"""
+14	import io
+15	import re
+16	import tarfile
+17	import zlib
+18	from concurrent.futures import ThreadPoolExecutor
+19	
+20	import numpy as np
 [... 130 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-python $TMPDIR/out.py 117 120 124 131 135 138 140 142 144 146 | cut -c1-200 | grep -iv "^\s*$" | grep -i "reading\|combination\|mean\|holds\|of 64\|of 16\|=====\|fraction\|cells" | head -60
-```
-
-```
-===== 117 ['claim:fig5c-modulation-index']
-prop      reading              
-prop      reading start           
-range of the means by start of the cutoff search:
-first reading of each open detail (uniform, before, 100 ms, transition cutoff; ranks, onset, whole touch): {'order': 0.677, 'velocity': 0.713, 'curvature': 0.672}
-cells with an undefined index (no spikes in any bin): {}
-===== 120 ['claim:fig5-modulation-correlations']
-reading     start                                          
-reading     start           
-===== 124 ['claim:fig6s1b-clusters-less-variable']
-                 cells_with_groups  five_groups  less   n  median_selected
-('offset', '5') fraction of the 31 cells with the first group below the 5th percentile: 0.90
-('offset', 'N') fraction of the 31 cells with the first group below the 5th percentile: 0.90
-('onset', '5') fraction of the 31 cells with the first group below the 5th percentile: 0.90
-('onset', 'N') fraction of the 31 cells with the first group below the 5th percentile: 0.90
-===== 131 ['claim:fig6cd-ff-near-binomial']
-ici_from minpts            minimum   close  n_units  mean_min_ff  fraction_close   ok
-combinations meeting the criterion: 16 of 16
-===== 135 ['claim:fig6d-not-refractory']
-        model ici_from touches minpts  units  start_of_min  data_ff  model_ff  sem_sum  a_ok  cells_below   n  sign_p  b_ok
-[... 29 more lines not kept]
+cd entries/hires-2015; date -u; /usr/bin/time -v ../../executed/hires-2015/.venv/bin/python -c "
+import pickle, os, time, hires
+t=time.time()
+D = hires.load_dandi(4)
+pickle.dump(D, open(os.environ['TMPDIR']+'/dandi.pkl','wb'), protocol=5)
+print('done', time.time()-t)
+" 2>&1 | grep -E "done|loaded|Maximum resident|Elapsed|Error|error" ; date -u
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd entries/000013-hires-2015; python -c "
-import json;nb=json.load(open('reproduce_hires_2015.ipynb'))
-for i in [32,34,35,37,44,46,56,63,73,75,77,78,82,83,90,91,94,96,98,100]:
-  c=nb['cells'][i]; print('=====',i); print(''.join(c['source']))
-"
+cd  ls paper; grep -n -i "population decoding\|naive bayes\|naïve bayes\|76%\|120 bins\|optimal threshold\|half of the data\|trained" paper/*.txt | head -40
 ```
 
 ```
-===== 32
-## behavior-whisking-bouts
+Mon Dec 14 09:23:15 UTC 2026
+DANDI:000013/0.220126.2143: 52 files loaded
+done 483.1677396297455
+print('done', time.time()-t)
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 8:04.37
+	Maximum resident set size (kbytes): 1692272
+Mon Dec 14 09:31:20 UTC 2026
+```
 
-> Mice whisked in bouts with a mean duration of 261 ms, a peak-to-peak amplitude of 15.7 deg
-> and a frequency of 15.4 Hz, separated by rest.
+Result: not kept, because it reads the paper's text.
 
-A bout is a contiguous run of amplitude > 2.5 deg in one trial. Open details from the claims
-file: (1) peak-to-peak as twice the bout's maximum Hilbert amplitude (`2amp`) or the largest
-range of band-passed theta within a cycle of the bout (`range`); (2) whether touch breaks a
-bout. Frequency is 1/cycle length over every whisking cycle (amplitude > 2.5 deg throughout),
-pooled. As a variant not in the claims file, bouts holding at least one complete cycle.
-===== 34
-**Result: partially reproduced.** The amplitude and the frequency match: twice the maximum
-Hilbert amplitude averages 15.74 deg over bouts that touch does not break (15.7 in the paper)
-and the whisking frequency 15.76 Hz (15.4). The mean bout duration does not: 91.6 ms with touch
-not breaking bouts and 69.7 ms with it, against 261 ms, so no reading puts all three values in
-tolerance. Most runs of amplitude above 2.5 deg are short; counting only bouts that hold a
-complete cycle (not a reading of the claims file) gives 213.8 to 238.3 ms, but then the
-amplitude is 33.9 to 35.7 deg.
-===== 35
+**Agent calls Bash**
+
+```bash
+cd  python3 - <<'EOF'
+t=open('paper/10.7554-elife.06619.txt').read()
+for key in ['Population decoding','Phase discrimination','phase discrimination','120 bins','Analysis of spike count variance']:
+    i=t.find(key)
+    while i!=-1 and key in ('Population decoding','120 bins'):
+        print('=====',key,i); print(t[i:i+2500]); break
+EOF
+```
+
+Result: not kept, because it reads the paper's text.
+
+**Agent calls Bash**
+
+```bash
+cd  python3 - <<'EOF'
+import json
+nb=json.load(open('entries/hires-2015/reproduce_hires_2015.ipynb'))
+for i in [0,1,16,18,19,42,43,45,47,48,56,57,59,60,62,79,80,82]:
+    print('-----',i); print(''.join(nb['cells'][i]['source']))
+EOF
+```
+
+```
+----- 0
+# Reproducing Hires et al. (2015) from DANDI:000013 and CRCNS:ssc-5
+
+Paper. Hires SA, Gutnisky DA, Yu J, O'Connor DH, Svoboda K (2015). Low-noise encoding of active
+touch by layer 4 in the somatosensory cortex. eLife 4:e06619. doi:10.7554/elife.06619.
+
+Claims. `claims/hires-2015.yaml`, written from the version of record (PMC4525079) with its
+figure supplements, the decision letter and the author response.
+
+Datasets. Both hold the paper's 52 juxtacellular recordings, one cell per session.
+
+- DANDI:000013, version `0.220126.2143` (doi:10.48324/dandi.000013/0.220126.2143), 52 NWB files,
+  streamed with remfile and h5py. The paper cites no version of either dataset. This is the only
+  published version and the most recent one; the draft (modified 2026-02-12) has the same 52
+  assets and size, and is not pinned because a draft can change.
+- CRCNS:ssc-5 (doi:10.6080/K0MG7MDV), unversioned. The files are read from the public bucket
+  `crcnsarchive` under `ssc-5/live/`: `datafiles.tar.gz` (one MATLAB file per session and the
+  dataset's `intermediateAnalysisStructures.mat`), streamed once through `tarfile` and read in
+  memory, and `matadata.tar.gz` (per-cell metadata). MD5 sums from `ssc-5/live/checksums.md5`:
+  `datafiles.tar.gz` 1045f4192b2a7e1fe1755f493c41bee9 (checked as the file streams, below),
+[... 238 more lines not kept]
+```
+
+**Agent**
+
+Data cached for development (8 min). Now editing the helper for the verifier's problems 1–7.
+
+**Agent calls Edit**
+
+```json
+{
+ "replace_all": false,
+ "file_path": "entries/hires-2015/hires.py",
+ "old_string": "def min_isi(c):\n    isis = np.concatenate([np.diff(np.sort(s)) for s in c[\"spikes\"] if len(s) > 1] or [np.array([])])\n    isis = isis[isis > 0]\n    return float(isis.min()) if len(isis) else np.nan",
+ "new_string": "def min_isi(c, floor=0.0):\n    \"\"\"Shortest interspike interval (ms) above ``floor``. With floor=1, intervals under 1 ms, which\n    one neuron cannot fire and which are taken as double detections (finding-short-isi), are\n    left out [assumed: no cortical neuron has an absolute refractory period under 1 ms].\"\"\"\n    isis = np.concatenate([np.diff(np.sort(s)) for s in c[\"spikes\"] if len(s) > 1] or [np.array([])])\n    isis = isis[isis > max(floor, 0)] if floor > 0 else isis[isis > 0]\n    return float(isis.min()) if len(isis) else np.nan"
+}
+```
+
+```
+The file entries/hires-2015/hires.py has been updated successfully.
+```
+
+**Agent calls Edit**
+
+```json
+{
+ "replace_all": false,
+ "file_path": "entries/hires-2015/hires.py",
+ "old_string": "    isis = isis[isis > max(floor, 0)] if floor > 0 else isis[isis > 0]",
+ "new_string": "    isis = isis[isis >= floor] if floor > 0 else isis[isis > 0]"
+}
+```
+
+```
+The file entries/hires-2015/hires.py has been updated successfully.
+```
+
+**Agent calls Edit**
+
+```json
+{
+ "replace_all": false,
+ "file_path": "entries/hires-2015/hires.py",
+ "old_string": "    rate = np.where(occ > 0, cnt / np.maximum(occ, 1) * 1000.0, np.nan)\n    ctr = (edges[:-1] + edges[1:]) / 2\n    f = lambda x, A, phi, B: A * (1 + np.cos(x - phi)) + B\n    ok = ~np.isnan(rate)\n    res = dict(rate=rate, centres=ctr, n_spikes=int(cnt.sum()), time_s=occ.sum() / 1000)\n    if ok.sum() < 4 or cnt.sum() == 0:\n        res.update(A=np.nan, B=np.nan, phi=np.nan, md=np.nan)\n        return res\n    best = None\n    for phi0 in np.linspace(-np.pi, np.pi, 8, endpoint=False):\n        try:\n            p, _ = curve_fit(f, ctr[ok], rate[ok], p0=[max(np.nanmax(rate) - np.nanmin(rate), 1e-3) / 2, phi0,\n                                                        max(np.nanmin(rate), 1e-3)],\n                             bounds=([0, -2 * np.pi, 0], [np.inf, 2 * np.pi, np.inf]), maxfev=5000)\n        except RuntimeError:\n            continue\n        sse = np.sum((f(ctr[ok], *p) - rate[ok]) ** 2)\n        if best is None or sse < best[0]:\n            best = (sse, p)\n    A, phi, B = best[1]\n    res.update(A=A, B=B, phi=float(np.angle(np.exp(1j * phi))), md=A / (A + B) if A + B > 0 else np.nan)\n    return res",
+ "new_string": "    rate = np.where(occ > 0, cnt / np.maximum(occ, 1) * 1000.0, np.nan)\n    ctr = (edges[:-1] + edges[1:]) / 2\n    res = dict(rate=rate, centres=ctr, n_spikes=int(cnt.sum()), time_s=occ.sum() / 1000, occ=occ)\n    if (occ > 0).sum() < 4 or cnt.sum() == 0:\n        res.update(A=np.nan, B=np.nan, phi=np.nan, md=np.nan)\n        return res\n    A, phi, B = _cosine_fit(rate, ctr)\n    res.update(A=A, B=B, phi=float(np.angle(np.exp(1j * phi))), md=A / (A + B) if A + B > 0 else np.nan)\n    return res\n\n\ndef _cosine_fit(rate, ctr, starts=8):\n    \"\"\"Least-squares fit of A[1 + cos(x - phi)] + B, A, B >= 0, best of ``starts`` starting phases.\"\"\"\n    from scipy.optimize import curve_fit\n    f = lambda x, A, phi, B: A * (1 + np.cos(x - phi)) + B\n    ok = ~np.isnan(rate)\n    best = None\n    for phi0 in np.linspace(-np.pi, np.pi, starts, endpoint=False):\n        try:\n            p, _ = curve_fit(f, ctr[ok], rate[ok], p0=[max(np.nanmax(rate) - np.nanmin(rate), 1e-3) / 2, phi0,\n                                                        max(np.nanmin(rate), 1e-3)],\n                             bounds=([0, -2 * np.pi, 0], [np.inf, 2 * np.pi, np.inf]), maxfev=5000)\n        except RuntimeError:\n            continue\n        sse = np.sum((f(ctr[ok], *p) - rate[ok]) ** 2)\n        if best is None or sse < best[0]:\n            best = (sse, p)\n    return best[1]\n\n\ndef phase_null(pt, rng, nsim=200):\n    \"\"\"Modulation depth of an untuned cell with the same number of spikes in the same phase mask:\n    the spikes are spread over the 12 bins in proportion to the time spent in each (multinomial),\n    and fitted as phase_tuning does [added at the verifier's request, round 1, problem 1: the\n    depth of a cell with few spikes is biased upwards]. Returns the median and 95th percentile of\n    ``nsim`` draws, or NaN when the cell has no depth. A reference only; the claims are judged on\n    the depth itself.\"\"\"\n    n, occ = pt[\"n_spikes\"], pt[\"occ\"]\n    if not np.isfinite(pt[\"md\"]) or n == 0:\n        return np.nan, np.nan\n    p = occ / occ.sum()\n    mds = []\n    for _ in range(nsim):\n        cnt = rng.multinomial(n, p)\n        rate = np.where(occ > 0, cnt / np.maximum(occ, 1) * 1000.0, np.nan)\n        A, _, B = _cosine_fit(rate, pt[\"centres\"], starts=4)\n        mds.append(A / (A + B) if A + B > 0 else np.nan)\n    return float(np.nanmedian(mds)), float(np.nanpercentile(mds, 95))"
+}
+```
+
+```
+The file entries/hires-2015/hires.py has been updated successfully.
+```
+
+**Agent calls Edit**
+
+```json
+{
+ "replace_all": false,
+ "file_path": "entries/hires-2015/hires.py",
+ "old_string": "    Spike phase by linear interpolation of the phase at the spike time [paper].\"\"\"\n    from scipy.optimize import curve_fit\n    mask = ep[\"phase\"]",
+ "new_string": "    Spike phase by linear interpolation of the phase at the spike time [paper].\"\"\"\n    mask = ep[\"phase\"]"
+}
+```
+
+```
+The file entries/hires-2015/hires.py has been updated successfully.
+```
+
+**Agent**
+
+Now the phase-coupling fix (problem 2): each remaining spike is indexed to the preferred-phase time of its own whisk cycle, so counted spikes and the truncated windows agree.
+
+**Agent calls Edit**
+
+```json
+{
+ "replace_all": false,
+ "file_path": "entries/hires-2015/hires.py",
+ "old_string": "    # phase coupling of the remaining spikes\n    cyc = ep[\"cycles\"]\n    cyc = cyc[cyc.amp > 2.5]\n    pref_g, cyc_lo, cyc_hi = [], [], []\n    for r in cyc.itertuples():\n        ph = c[\"phase\"][r.trial, r.start:r.stop]\n        i = int(np.argmin(np.abs(np.angle(np.exp(1j * (ph - phase_pref))))))\n        pref_g.append(r.trial * (T + 10000) + r.start + i)\n        cyc_lo.append(r.start)\n        cyc_hi.append(r.stop)\n    pref_g = np.array(pref_g)\n    order = np.argsort(pref_g)\n    pref_g = pref_g[order]\n    cyc_lo, cyc_hi = np.array(cyc_lo)[order], np.array(cyc_hi)[order]\n    rest = g_spk[~coupled]\n    space = np.setdiff1d(gE, _gidx(c, win & E))\n    trialS = space // (T + 10000)\n    dw = _elapsed(rest, pref_g, \"either\")\n    yw = _curve(dw, tmax, absolute=True)\n    surw = _surrogates(rest, space, trialS, shuffle, rng, nsurr) if len(rest) else np.zeros((nsurr, 0), int)\n    dws = _elapsed(surw.ravel(), pref_g, \"either\").reshape(surw.shape)\n    yws = _curve(dws, tmax, absolute=True)\n    dyw = _poly_increments(yw[:, None].astype(float))[:, 0]\n    thrw = np.percentile(_poly_increments(yws.T.astype(float)), 95, axis=1)\n    t_w = _cutoff(dyw, thrw, literal=literal) if len(rest) else None\n    tw = 0 if t_w is None else t_w\n    out[\"t_w\"] = t_w\n    for width in (\"pm\", \"total\"):\n        half = tw if width == \"pm\" else tw / 2.0\n        pcoupled = (np.abs(dw) <= half) if t_w is not None else np.zeros(len(rest), bool)\n        pwin = np.zeros_like(E)\n        if t_w is not None:\n            for g, lo, hi in zip(pref_g, cyc_lo, cyc_hi):\n                kk, tc = divmod(int(g), T + 10000)\n                a, b = max(int(np.ceil(tc - half)), lo), min(int(np.floor(tc + half)) + 1, hi)\n                pwin[kk, a:b] = True\n        out[f\"phase_frac_{width}\"] = pcoupled.sum() / N\n        out[f\"touch_phase_frac_{width}\"] = (coupled.sum() + pcoupled.sum()) / N\n        out[f\"touch_phase_time_{width}\"] = ((win | pwin) & E).sum() / E.sum()\n    return out",
+ "new_string": "    # phase coupling of the remaining spikes. Each spike is indexed by the time to the preferred\n    # phase of the whisk cycle it falls in, and a spike outside every whisk cycle is not phase\n    # coupled, so that the spikes counted are those inside the windows, which stop at the\n    # cycle's margins [claim: \"truncated at cycle margins (Figure 3B legend)\"; round 1 revision,\n    # verifier problem 2: indexing to the nearest preferred phase of any cycle counted spikes\n    # outside every cycle]\n    cyc = ep[\"cycles\"]\n    cyc = cyc[cyc.amp > 2.5]\n    pref_g, cyc_lo, cyc_hi = [], [], []\n    for r in cyc.itertuples():\n        ph = c[\"phase\"][r.trial, r.start:r.stop]\n        i = int(np.argmin(np.abs(np.angle(np.exp(1j * (ph - phase_pref))))))\n        pref_g.append(r.trial * (T + 10000) + r.start + i)\n        cyc_lo.append(r.trial * (T + 10000) + r.start)\n        cyc_hi.append(r.trial * (T + 10000) + r.stop)\n    pref_g, cyc_lo, cyc_hi = np.array(pref_g, np.int64), np.array(cyc_lo, np.int64), np.array(cyc_hi, np.int64)\n    order = np.argsort(cyc_lo)\n    pref_g, cyc_lo, cyc_hi = pref_g[order], cyc_lo[order], cyc_hi[order]\n\n    def own_cycle(g):\n        g = np.asarray(g)\n        j = np.searchsorted(cyc_lo, g, side=\"right\") - 1\n        inside = (j >= 0) & (g < cyc_hi[np.clip(j, 0, None)]) if len(cyc_lo) else np.zeros(g.shape, bool)\n        d = np.where(inside, g - pref_g[np.clip(j, 0, None)] if len(cyc_lo) else 0, np.nan).astype(float)\n        return d\n\n    rest = g_spk[~coupled]\n    space = np.setdiff1d(gE, _gidx(c, win & E))\n    trialS = space // (T + 10000)\n    dw = own_cycle(rest)\n    yw = _curve(dw, tmax, absolute=True)\n    surw = _surrogates(rest, space, trialS, shuffle, rng, nsurr) if len(rest) else np.zeros((nsurr, 0), int)\n    dws = own_cycle(surw.ravel()).reshape(surw.shape)\n    yws = _curve(dws, tmax, absolute=True)\n    dyw = _poly_increments(yw[:, None].astype(float))[:, 0]\n    thrw = np.percentile(_poly_increments(yws.T.astype(float)), 95, axis=1)\n    t_w = _cutoff(dyw, thrw, literal=literal) if len(rest) else None\n    tw = 0 if t_w is None else t_w\n    out[\"t_w\"] = t_w\n    # what the earlier rule (nearest preferred phase of any cycle) would add: remaining spikes\n    # outside every whisk cycle within t_w of a preferred-phase time [verifier, could not check]\n    d_near = _elapsed(rest, np.sort(pref_g), \"either\")\n    out[\"rest_spikes\"], out[\"rest_outside_cycles\"] = len(rest), int(np.isnan(dw).sum())\n    out[\"outside_cycles_within_tw\"] = int((np.isnan(dw) & (np.abs(d_near) <= tw)).sum()) if t_w is not None else 0\n    for width in (\"pm\", \"total\"):\n        half = tw if width == \"pm\" else tw / 2.0\n        pcoupled = (np.abs(dw) <= half) if t_w is not None else np.zeros(len(rest), bool)\n        pwin = np.zeros_like(E)\n        if t_w is not None:\n            for g, lo, hi in zip(pref_g, cyc_lo, cyc_hi):\n                kk, tc = divmod(int(g), T + 10000)\n                lo_, hi_ = int(lo) - kk * (T + 10000), int(hi) - kk * (T + 10000)\n                a, b = max(int(np.ceil(tc - half)), lo_), min(int(np.floor(tc + half)) + 1, hi_)\n                pwin[kk, a:b] = True\n        out[f\"phase_frac_{width}\"] = pcoupled.sum() / N\n        out[f\"touch_phase_frac_{width}\"] = (coupled.sum() + pcoupled.sum()) / N\n        out[f\"touch_phase_time_{width}\"] = ((win | pwin) & E).sum() / E.sum()\n    return out"
+}
+```
+
+```
+The file entries/hires-2015/hires.py has been updated successfully.
+```
+
+**Agent calls Edit**
+
+```json
+{
+ "replace_all": false,
+ "file_path": "entries/hires-2015/hires.py",
+ "old_string": "            half = ndraw // 2\n            best_d, best_p = 0.0, 0.0\n            ytr, yte = Y[:half], Y[half:]\n            for m in range(len(post)):\n                xtr, xte = X[:half, m], X[half:, m]\n                thr = _best_threshold(xtr, ytr)\n                d = np.mean(xte > thr)\n                p = (d + np.mean(yte <= thr)) / 2\n                best_d, best_p = max(best_d, d), max(best_p, p)\n            det[rep, n] = best_d\n            pcs[rep, n] = best_p\n    return det, pcs",
+ "new_string": "            half = ndraw // 2\n            ytr, yte = Y[:half], Y[half:]\n            tr_d, tr_p, te_d, te_p = [], [], [], []\n            for m in range(len(post)):\n                xtr, xte = X[:half, m], X[half:, m]\n                thr = _best_threshold(xtr, ytr)\n                tr_d.append(np.mean(xtr > thr))\n                tr_p.append((tr_d[-1] + np.mean(ytr <= thr)) / 2)\n                te_d.append(np.mean(xte > thr))\n                te_p.append((te_d[-1] + np.mean(yte <= thr)) / 2)\n            # the best post-touch time point is chosen on the training half, and its performance\n            # read on the test half [paper: \"We used half of the data to find the optimal threshold\n            # and the other half of the data to predict the performance of the decoder\"; round 1\n            # revision, verifier problem 4: choosing it on the test half biased detection upwards]\n            det[rep, n] = te_d[int(np.argmax(tr_d))]\n            pcs[rep, n] = te_p[int(np.argmax(tr_p))]\n    return det, pcs"
+}
+```
+
+```
+The file entries/hires-2015/hires.py has been updated successfully.
+```
+
+**Agent calls Edit**
+
+```json
+{
+ "replace_all": false,
+ "file_path": "entries/hires-2015/hires.py",
+ "old_string": "    (reps x nmax) of (a) fraction of touches detected and (b) percent correct, each at the best\n    post-touch time point of the test half.\"\"\"",
+ "new_string": "    (reps x nmax) of (a) fraction of touches detected and (b) percent correct on the test half,\n    each at the post-touch time point best on the training half.\"\"\""
+}
+```
+
+```
+The file entries/hires-2015/hires.py has been updated successfully.
+```
+
+**Agent calls Edit**
+
+```json
+{
+ "replace_all": false,
+ "file_path": "entries/hires-2015/hires.py",
+ "old_string": "    usable = [r for r in resp if len(r) > 1]\n    nb = usable[0].shape[1]\n    out = []\n    for run in range(runs):\n        pick = rng.integers(0, len(usable), n_neurons)\n        sh = rng.integers(0, nb, n_neurons) if shifts == \"random\" else (np.arange(n_neurons) * nb // n_neurons)\n        lam = np.empty((n_neurons, nb))\n        for j, (p, s) in enumerate(zip(pick, sh)):\n            R = usable[p]\n            tot = R.sum(0)\n            if smoothing == \"laplace\":\n                l_ = (tot + 1.0) / (len(R) + nb)\n            else:\n                l_ = np.maximum(tot / len(R), 1e-4)\n            lam[j] = np.roll(l_, s)\n        b1 = int(rng.integers(0, nb))\n        pcs = []\n        for d in range(1, nb // 2 + 1):\n            b2 = (b1 + d) % nb\n            w = np.log(lam[:, b1] / lam[:, b2])\n            cst = (lam[:, b1] - lam[:, b2]).sum()\n            corr = 0\n            for true_b, sign in ((b1, 1), (b2, -1)):\n                if response == \"cycle\":\n                    X = np.empty((n_test, n_neurons))\n                    for j, (p, s) in enumerate(zip(pick, sh)):\n                        R = usable[p]\n                        X[:, j] = R[rng.integers(0, len(R), n_test), (true_b - s) % nb]\n                else:\n                    X = rng.poisson(lam[:, true_b], size=(n_test, n_neurons))\n                llr = X @ w - cst\n                corr += np.sum(sign * llr > 0) + 0.5 * np.sum(llr == 0)\n            pcs.append(corr / (2 * n_test))",
+ "new_string": "    usable = [r for r in resp if len(r) > 3]\n    nb = usable[0].shape[1]\n    out = []\n    for run in range(runs):\n        pick = rng.integers(0, len(usable), n_neurons)\n        sh = rng.integers(0, nb, n_neurons) if shifts == \"random\" else (np.arange(n_neurons) * nb // n_neurons)\n        # each drawn neuron's cycles are split at random into a training half, from which the\n        # classifier's rates are estimated, and a test half, from which the test responses come\n        # [paper: \"We trained a naive Bayes classifier ... We tested the performance\"; round 1\n        # revision, verifier problem 3: training and testing on the same cycles leaked]\n        lam = np.empty((n_neurons, nb))\n        Xte = np.empty((n_test, n_neurons, nb), np.float32)\n        for j, (p, s) in enumerate(zip(pick, sh)):\n            R = usable[p]\n            perm = rng.permutation(len(R))\n            Rtr, Rte = R[perm[:len(R) // 2]], R[perm[len(R) // 2:]]\n            tot = Rtr.sum(0)\n            if smoothing == \"laplace\":\n                l_ = (tot + 1.0) / (len(Rtr) + nb)\n            else:\n                l_ = np.maximum(tot / len(Rtr), 1e-4)\n            lam[j] = np.roll(l_, s)\n            if response == \"cycle\":\n                Xte[:, j] = np.roll(Rte[rng.integers(0, len(Rte), n_test)], s, axis=1)\n            else:\n                Xte[:, j] = rng.poisson(np.roll(Rte.mean(0), s), size=(n_test, nb))\n        b1 = int(rng.integers(0, nb))\n        pcs = []\n        for d in range(1, nb // 2 + 1):\n            b2 = (b1 + d) % nb\n            w = np.log(lam[:, b1] / lam[:, b2])\n            cst = (lam[:, b1] - lam[:, b2]).sum()\n            corr = 0\n            for true_b, sign in ((b1, 1), (b2, -1)):\n                llr = Xte[:, :, true_b] @ w - cst\n                corr += np.sum(sign * llr > 0) + 0.5 * np.sum(llr == 0)\n            pcs.append(corr / (2 * n_test))"
+}
+```
+
+```
+The file entries/hires-2015/hires.py has been updated successfully.
+```
+
+**Agent calls Edit**
+
+```json
+{
+ "replace_all": false,
+ "file_path": "entries/hires-2015/hires.py",
+ "old_string": "    population response at two phases with ``level`` correct; median over runs. ``response``:\n    (a) \"cycle\", the counts in the phase bin of one cycle drawn from the data, or (b) \"mean\", a\n    Poisson draw from the cycle-averaged rate. ``shifts``: random uniform circular shifts, or",
+ "new_string": "    population response at two phases with ``level`` correct; median over runs. The classifier's\n    rates come from half of each drawn neuron's cycles and the test responses from the other half.\n    ``response``: (a) \"cycle\", the counts in the phase bin of one test cycle, or (b) \"mean\", a\n    Poisson draw from the test half's cycle-averaged rate. ``shifts``: random uniform circular shifts, or"
+}
+```
+
+```
+The file entries/hires-2015/hires.py has been updated successfully.
+```
+
+**Agent calls Bash**
+
+```bash
+cd entries/hires-2015; python3 - <<'EOF'
+p='hires.py'; s=open(p).read()
+old='''    out.update(md=pt["md"], phi=pt["phi"], phase_spikes=pt["n_spikes"], phase_rate=pt["rate"],
+               md_loose=pt2["md"], phase_spikes_loose=pt2["n_spikes"], phase_rate_loose=pt2["rate"])'''
+new='''    out.update(md=pt["md"], phi=pt["phi"], phase_spikes=pt["n_spikes"], phase_rate=pt["rate"],
+               md_loose=pt2["md"], phase_spikes_loose=pt2["n_spikes"], phase_rate_loose=pt2["rate"])
+    # depth of an untuned cell with the same spikes and phase occupancy (verifier problem 1)
+    rngn = np.random.default_rng(seed("phase-mod-l4-vs-l5") + cell)
+    out["md_null"], out["md_null95"] = phase_null(pt, rngn)
+    out["md_loose_null"], out["md_loose_null95"] = phase_null(pt2, rngn)'''
+assert old in s; s=s.replace(old,new)
+old='''    out["min_isi"] = min_isi(c)
+'''
+new='''    out["min_isi"] = min_isi(c)
+    out["min_isi_1ms"] = min_isi(c, floor=1.0)
+'''
+assert old in s; s=s.replace(old,new)
+old='''        N = max(20, int(round(0.2 * len(sel))))'''
+new='''        # 20% of the touches, rounded down so that five groups fit whenever there are 100 touches
+        # or more [claim, open detail (3); round 1 revision, verifier problem 5: rounding to the
+        # nearest left too few touches for the fifth group]
+        N = max(20, int(0.2 * len(sel)))'''
+assert old in s; s=s.replace(old,new)
+old='''            for refname, refms in (("2.3", 2.3), ("own", out["min_isi"])):'''
+new='''            for refname, refms in (("2.3", 2.3), ("own", out["min_isi_1ms"])):'''
+assert old in s; s=s.replace(old,new)
+old='''    out["refractory"] = ref
+    return out'''
+new='''    out["refractory"] = ref
+    # per touch group (reading (1)(b) of fig6d and the per-group touches of
+    # example-cell-ff-around-touch): FF around touch, and the refractory model matched to the
+    # group's own PSTH [round 1 revision, verifier problem 6]
+    out["ff_slide_groups"], out["refractory_groups"] = {}, {}
+    for ki, (key, grp) in enumerate(out["groups"].items()):
+        slides, refs = [], []
+        for gi, g_ in enumerate(grp):
+            gtt = tt.iloc[g_["idx"]]
+            scw = sliding_counts(c, gtt, range(-50, 51))
+            scw = scw[~np.isnan(scw).any(1)]
+            slides.append(ff_windows(scw) if len(scw) > 1 else (np.full(101, np.nan), np.full(101, np.nan)))
+            win = sliding_counts(c, gtt, range(-50, 61), width=1)
+            win = win[~np.isnan(win).any(1)]
+            sc_d = sliding_counts(c, gtt, range(0, 21))
+            sc_d = sc_d[~np.isnan(sc_d).any(1)]
+            ffd, _ = ff_windows(sc_d) if len(sc_d) > 1 else (np.full(21, np.nan), None)
+            rg = {}
+            if len(win) > 1 and np.isfinite(ffd).any():
+                j = int(np.nanargmin(ffd))
+                for refname, refms in (("2.3", 2.3), ("own", out["min_isi_1ms"])):
+                    vals = []
+                    for off in SEED_OFFSETS:
+                        rgs = np.random.default_rng(seed("fig6d-not-refractory") + off + cell * 1000 + ki * 10 + gi)
+                        sim = simulate_refractory(win.mean(0), len(win), refms, rgs)
+                        cs = np.lib.stride_tricks.sliding_window_view(sim[:, 50:], 10, axis=1)[:, :21].sum(2)
+                        vals.append(ff_windows(cs)[0][j])
+                    rg[refname] = dict(ff_data=ffd[j], ff_model=vals[0], ff_model_seeds=vals, window=j, n=len(win))
+            refs.append(rg)
+        out["ff_slide_groups"][key], out["refractory_groups"][key] = slides, refs
+    return out'''
+assert old in s; s=s.replace(old,new)
+open(p,'w').write(s)
+EOF
+grep -n "out\[\"groups\"\]\[(ici_kind" hires.py
+```
+
+```
+1296:            out["groups"][(ici_kind, ms_name)] = res
+```
+
+**Agent calls Bash**
+
+```bash
+cd entries/hires-2015; cat > $TMPDIR/t1.py <<'EOF'
+import pickle, os, time, numpy as np, resource
+import hires
+D = pickle.load(open(os.environ['TMPDIR']+'/dandi.pkl','rb'))
+sub = [c for c in D if c["meta"]["cell"] in (23, 40, 47)]
+prep = [hires.prepare(c) for c in sub]
+hires._POOL["DS"], hires._POOL["PREP"] = {"dandi": sub}, {"dandi": prep}
+for i, c in enumerate(sub):
+    t = time.time()
+    r = hires._cell_worker(("dandi", i))
+    print(c["meta"]["cell"], c["meta"]["group"], "n_spikes", c["meta"]["n_spikes"], f"{time.time()-t:.1f}s")
+    print("  md", r["md"], r["phase_spikes"], "null", r["md_null"], r["md_null95"], "loose", r["md_loose"], r["phase_spikes_loose"], r["md_loose_null"])
+    print("  min_isi", r["min_isi"], r["min_isi_1ms"])
+    g = r["grid"]; m = g[(g.lat_from=="all")&(g.shuffle=="uniform")&(g.nearest=="before")&(g.tmax==100)&(g.no_lat=="a")].iloc[0]
+    print("  main:", {k: m[k] for k in ["lat","t_on","touch_frac","touch_time","t_w","touch_phase_frac_pm","touch_phase_time_pm","touch_phase_frac_total","touch_phase_time_total","rest_spikes","rest_outside_cycles","outside_cycles_within_tw"]})
+    print("  groups", {k: len(v) for k, v in r["groups"].items()}, [round(x["p_rand"],3) for x in r["groups"].get(("off","ms5"),[])])
+    print("  refr groups", {k: [ (round(float(x["2.3"]["ff_data"]),3), round(float(x["2.3"]["ff_model"]),3)) for x in v if "2.3" in x] for k, v in r["refractory_groups"].items()})
+print("peak GB", resource.getrusage(resource.RUSAGE_SELF).ru_maxrss/1e6)
+EOF
+../../executed/hires-2015/.venv/bin/python $TMPDIR/t1.py 2>&1 | grep -v Warning | grep -v "^  ret\|nanmax\|out\[\"rate"
+```
+
+```
+Traceback (most recent call last):
+  File "/tmp/claude-1001/t1.py", line 2, in <module>
+    import hires
+ModuleNotFoundError: No module named 'hires'
+```
+
+**Agent calls Bash**
+
+```bash
+cd entries/hires-2015; PYTHONPATH=. ../../executed/hires-2015/.venv/bin/python $TMPDIR/t1.py 2>&1 | grep -v Warning | grep -v "^  ret\|nanmax\|out\[\"rate"
+```
+
+```
+23 L4C2 n_spikes 664 9.8s
+  md 0.9999999999999896 15 null 0.4499747439517955 0.9043243321453386 loose 1.0 119 0.16636693899468097
+  min_isi 2.6999999998906787 2.6999999998906787
+  main: {'lat': np.int64(9), 't_on': np.int64(26), 'touch_frac': np.float64(0.8333333333333334), 'touch_time': np.float64(0.17743195139796614), 't_w': np.float64(5.0), 'touch_phase_frac_pm': np.float64(0.8706467661691543), 'touch_phase_time_pm': np.float64(0.27226839634662653), 'touch_phase_frac_total': np.float64(0.8557213930348259), 'touch_phase_time_total': np.float64(0.22774393502190873), 'rest_spikes': np.int64(67), 'rest_outside_cycles': np.int64(1), 'outside_cycles_within_tw': np.int64(0)}
+  groups {('off', 'ms5'): 5, ('off', 'msN'): 5, ('on', 'ms5'): 5, ('on', 'msN'): 5} [0.0, 0.0, 0.0, 0.0, 1.0]
+  refr groups {('off', 'ms5'): [(0.733, 1.025), (0.536, 0.924), (0.9, 0.967), (0.8, 0.9), (0.833, 0.967)], ('off', 'msN'): [(0.733, 0.759), (0.536, 0.671), (0.9, 1.193), (1.0, nan), (0.667, 0.667)], ('on', 'ms5'): [(0.757, 0.865), (0.865, 0.919), (0.64, 0.877), (0.703, 0.676), (0.946, 0.919)], ('on', 'msN'): [(0.865, 0.892), (0.703, 0.703), (0.795, 0.834), (0.784, 0.757), (0.946, 0.919)]}
+40 L4out n_spikes 769 5.8s
+  md 0.66288017142084 17 null 0.40203267547109484 0.8062068982192608 loose 0.5161523962940896 117 0.17091651774866326
+  min_isi 2.7000000000043656 2.7000000000043656
+  main: {'lat': np.int64(32), 't_on': np.int64(22), 'touch_frac': np.float64(0.3515625), 'touch_time': np.float64(0.12587724894730126), 't_w': np.int64(10), 'touch_phase_frac_pm': np.float64(0.6171875), 'touch_phase_time_pm': np.float64(0.34715665007868657), 'touch_phase_frac_total': np.float64(0.5), 'touch_phase_time_total': np.float64(0.2423546425077623), 'rest_spikes': np.int64(83), 'rest_outside_cycles': np.int64(1), 'outside_cycles_within_tw': np.int64(0)}
+  groups {('off', 'ms5'): 3, ('off', 'msN'): 3, ('on', 'ms5'): 4, ('on', 'msN'): 4} [0.0, 0.0, 0.006]
+  refr groups {('off', 'ms5'): [(1.0, 1.0), (0.895, 1.0),
+[... 7 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd entries/hires-2015; cat > $TMPDIR/t2.py <<'EOF'
+import pickle, os, time, numpy as np
+import hires
+D = pickle.load(open(os.environ['TMPDIR']+'/dandi.pkl','rb'))
+t=time.time()
+P = [hires.prepare(c) for c in D]
+print("prepare", time.time()-t)
+L4C2=[c["meta"]["cell"] for c in D if c["meta"]["group"]=="L4C2"]
+L4OUT=[c["meta"]["cell"] for c in D if c["meta"]["group"]=="L4out"]
+RESP={c["meta"]["cell"]: hires.touch_responses(c, tt, ep) for c,(tt,ep) in zip(D,P)}
+PRESP={c["meta"]["cell"]: hires.phase_responses(c, ep) for c,(tt,ep) in zip(D,P)}
+pickle.dump((RESP,PRESP,L4C2,L4OUT), open(os.environ['TMPDIR']+'/resp.pkl','wb'))
+t=time.time()
+for nt in ("a1","b"):
+    rng=np.random.default_rng(hires.seed("fig4a-touch-detection-c2"))
+    det,pc=hires.detection_curve([RESP[c] for c in L4C2], rng, nmax=200, reps=50, nontouch=nt)
+    print(nt, "N95", hires.first_reaching(det.mean(0)), hires.first_reaching(pc.mean(0)), det.mean(0)[14], time.time()-t)
+t=time.time()
+for g,cl in (("C2",L4C2),("out",L4OUT)):
+    rng=np.random.default_rng(hires.seed("fig4c-phase-decoding"))
+    r=hires.phase_discrimination([PRESP[c] for c in cl], rng, runs=10, response="cycle", shifts="random", smoothing="laplace")
+    print(g, r, time.time()-t)
+EOF
+PYTHONPATH=. ../../executed/hires-2015/.venv/bin/python $TMPDIR/t2.py 2>&1 | grep -v Warn
+```
+
+```
+prepare 3.8287556171417236
+a1 N95 17 19 0.93384 15.404152631759644
+b N95 12 14 0.9626399999999998 30.733745574951172
+C2 {'median_deg': None, 'reached': 0, 'runs': 10} 1.0444471836090088
+out {'median_deg': None, 'reached': 0, 'runs': 10} 2.167877197265625
+```
+
+**Agent calls Bash**
+
+```bash
+cd entries/hires-2015; python3 - <<'EOF'
+p='hires.py'; s=open(p).read()
+old='''        pcs = np.array(pcs)
+        i = np.flatnonzero(pcs >= level)
+        out.append((i[0] + 1) * 360.0 / nb if len(i) else np.nan)
+    out = np.array(out)
+    return dict(median_deg=float(np.nanmedian(out)) if np.isfinite(out).any() else None,
+                reached=int(np.isfinite(out).sum()), runs=runs)'''
+new='''        pcs = np.array(pcs)
+        i = np.flatnonzero(pcs >= level)
+        out.append((i[0] + 1) * 360.0 / nb if len(i) else np.nan)
+        best.append(pcs.max())
+    out = np.array(out)
+    return dict(median_deg=float(np.nanmedian(out)) if np.isfinite(out).any() else None,
+                reached=int(np.isfinite(out).sum()), runs=runs, best_pc=float(np.median(best)))'''
+assert old in s; s=s.replace(old,new)
+old='''    usable = [r for r in resp if len(r) > 3]
+    nb = usable[0].shape[1]
+    out = []'''
+new='''    usable = [r for r in resp if len(r) > 3]
+    nb = usable[0].shape[1]
+    out, best = [], []'''
+assert old in s; s=s.replace(old,new)
+s=s.replace('''    or "floor"). None when no difference reaches it."""''','''    or "floor"). None when no difference reaches it; ``best_pc`` is the median over runs of the
+    highest percent correct over all differences."""''')
+open(p,'w').write(s)
+EOF
+grep -n 'best_pc\|None when no difference' hires.py
+cat > $TMPDIR/t3.py <<'EOF'
+import pickle, os, time, numpy as np
+import hires
+RESP,PRESP,L4C2,L4OUT = pickle.load(open(os.environ['TMPDIR']+'/resp.pkl','rb'))
+t=time.time()
+for resp in ("cycle","mean"):
+  for sm in ("laplace","floor"):
+    for g,cl in (("C2",L4C2),("out",L4OUT)):
+        rng=np.random.default_rng(hires.seed("fig4c-phase-decoding"))
+        r=hires.phase_discrimination([PRESP[c] for c in cl], rng, runs=10, response=resp, shifts="random", smoothing=sm)
+        print(resp, sm, g, r, round(time.time()-t,1))
+EOF
+PYTHONPATH=. ../../executed/hires-2015/.venv/bin/python $TMPDIR/t3.py 2>&1 | grep -v Warn
+```
+
+```
+1385:    or a floor of 1e-4 spikes per bin and cycle ("floor"). None when no difference reaches it."""
+1429:                reached=int(np.isfinite(out).sum()), runs=runs, best_pc=float(np.median(best)))
+cycle laplace C2 {'median_deg': None, 'reached': 0, 'runs': 10, 'best_pc': 0.565} 1.0
+cycle laplace out {'median_deg': None, 'reached': 0, 'runs': 10, 'best_pc': 0.57} 2.1
+cycle floor C2 {'median_deg': None, 'reached': 0, 'runs': 10, 'best_pc': 0.57} 3.1
+cycle floor out {'median_deg': None, 'reached': 0, 'runs': 10, 'best_pc': 0.57} 4.1
+mean laplace C2 {'median_deg': None, 'reached': 0, 'runs': 10, 'best_pc': 0.5575000000000001} 6.1
+mean laplace out {'median_deg': None, 'reached': 0, 'runs': 10, 'best_pc': 0.5662499999999999} 8.2
+mean floor C2 {'median_deg': None, 'reached': 0, 'runs': 10, 'best_pc': 0.56875} 10.1
+mean floor out {'median_deg': None, 'reached': 0, 'runs': 10, 'best_pc': 0.5662499999999999} 12.3
+```
+
+**Agent calls Bash**
+
+```bash
+cd entries/hires-2015; sed -n 1378,1390p hires.py
+```
+
+```
+smoothing="laplace", n_test=200, level=0.76):
+    """Phase difference (deg) at which a naive Bayes (Poisson) classifier discriminates the
+    population response at two phases with ``level`` correct; median over runs. The classifier's
+    rates come from half of each drawn neuron's cycles and the test responses from the other half.
+    ``response``: (a) "cycle", the counts in the phase bin of one test cycle, or (b) "mean", a
+    Poisson draw from the test half's cycle-averaged rate. ``shifts``: random uniform circular shifts, or
+    "even" spacing of preferred phases. ``smoothing``: add-one on the summed counts ("laplace")
+    or a floor of 1e-4 spikes per bin and cycle ("floor"). None when no difference reaches it."""
+    usable = [r for r in resp if len(r) > 3]
+    nb = usable[0].shape[1]
+    out, best = [], []
+    for run in range(runs):
+        pick = rng.integers(0, len(usable), n_neurons)
+```
+
+**Agent calls Edit**
+
+```json
+{
+ "replace_all": false,
+ "file_path": "entries/hires-2015/hires.py",
+ "old_string": "    or a floor of 1e-4 spikes per bin and cycle (\"floor\"). None when no difference reaches it.\"\"\"\n    usable",
+ "new_string": "    or a floor of 1e-4 spikes per bin and cycle (\"floor\"). None when no difference reaches it;\n    ``best_pc`` is the median over runs of the highest percent correct over all differences.\"\"\"\n    usable"
+}
+```
+
+```
+The file entries/hires-2015/hires.py has been updated successfully. (note: the file had been modified on disk since you last read it — the edit applied cleanly, but the file contains other changes not in your context. Read it before edits that depend on surrounding content.)
+```
+
+**Agent calls Bash**
+
+```bash
+date -u; cd  python3 - <<'EOF'
+import json
+nb=json.load(open('entries/hires-2015/reproduce_hires_2015.ipynb'))
+for i,c in enumerate(nb['cells']):
+    s=''.join(c['source'])
+    if 'trialRange' in s or 'trial id' in s: print(i, c['cell_type'], s[:1500]); print('---')
+EOF
+```
+
+```
+Mon Dec 14 09:35:40 UTC 2026
+18 markdown ## recordings-counts
+
+> The study holds 52 single-unit recordings, 31 L4 cells in the C2 barrel, 10 L4 cells outside
+> C2 and 11 L5 cells near C2, with 115 +- 60 (mean +- s.d.) trials per neuron.
+
+Groups from each dataset's labels (see the data check). Trials (a) all trials in the files;
+(b) the trials the CRCNS `intermediateAnalysisStructures.mat` marks as used (`r.trialRange`,
+"valid trial indices for each neuron", descriptor), which DANDI does not hold.
+---
+19 code def trial_range_counts(inter):
+    tr_ = np.atleast_1d(inter.trialRange)
+    return np.array([np.size(np.atleast_1d(x)) for x in tr_])
+
+n_used = trial_range_counts(INTER)
+print("r.trialRange entries:", len(n_used))
+for k in DS:
+    inv = INV[k]
+    print(f"== {k}")
+    for g, e in (("L4C2", 31), ("L4out", 10), ("L5", 11)):
+[... 37 more lines not kept]
+```
+
+**Agent**
+
+Helper changes test cleanly. Notable: with a held-out split, the Figure 4C phase decoder never reaches 76% correct under any reading (best about 57%). Now editing the notebook.
+
+**Agent calls Bash**
+
+```bash
+cd  python3 - <<'EOF'
+import json
+p='entries/hires-2015/reproduce_hires_2015.ipynb'
+nb=json.load(open(p))
+C=nb['cells']
+def src(i): return ''.join(C[i]['source'])
+def setsrc(i, s): C[i]['source']=s.splitlines(keepends=True)
+def rep(i, old, new):
+    s=src(i); assert old in s, (i, old[:60]); setsrc(i, s.replace(old,new))
+def mk(kind, s, tags=None):
+    c={'cell_type':kind,'metadata':{},'source':s.splitlines(keepends=True)}
+    if tags: c['metadata']['tags']=tags
+    if kind=='code': c['outputs']=[]; c['execution_count']=None
+    return c
+# keep references to cells by identity before inserting
+ids={i:C[i] for i in range(len(C))}
+def idx(i): return C.index(ids[i])
+
+rep(0, "| fig4c-phase-decoding | blocked (see its section) |", "| fig4c-phase-decoding | yes |")
+rep(0, "| whisking-rate-l4-no-change | yes | | whisk-cycle-spikes | yes |",
+ "| whisking-rate-l4-no-change | yes | | whisk-cycle-spikes | yes |")
+s=src(0)
+s+='''
+Revised after verification round 1 (`transcripts/hires-2015/verifier-1-report.md`). The phase
+window of Figure 3D now indexes each spike to the preferred phase of its own whisk cycle; the
+Figure 4A decoder picks its time point on the training half; the Figure 4C decoder trains and
+tests on separate halves of each neuron's cycles, with 100 runs; the touch groups take N as 20%
+rounded down; the per-group touch readings of example-cell-ff-around-touch and
+fig6d-not-refractory are run; the minimum ISI is shown without intervals under 1 ms; and each
+modulation depth is shown beside that of an untuned cell with the same spikes.
+'''
+setsrc(0,s)
+
+# loader semantics after cell 7
+i=idx(7)+1
+C.insert(i, mk('markdown', '''### Loader semantics
+
+One trial of Cell 23 (DANDI), every event variable the analysis uses: whether it marks onsets or
+durations (runs of set samples and their lengths), and the pole-in-reach run against the trial
+table. Over all cells, the lengths of the runs of each event variable.'''))
+C.insert(i+1, mk('code', '''c_ = [x for x in DAN if x["meta"]["cell"] == 23][0]
+k_ = int(np.flatnonzero([c_["touch_on"][kk].any() and c_["lick"][kk].any() for kk in range(c_["K"])])[0])
+print(f"Cell 23, trial index {k_}:", c_["trials"].iloc[k_][["type", "response", "pole_in", "pole_out", "first_lick"]].to_dict())
+for nm in ("pole", "lick", "touch_on", "touch_off"):
+    s_, e_ = hires._runs(np.asarray(c_[nm][k_]).astype(bool))
+    print(f"  {nm}: {int((e_ - s_).sum())} samples set in {len(s_)} runs; (start ms, length ms):", list(zip(s_.tolist(), (e_ - s_).tolist()))[:10])
+print("  amplitude (deg) and phase (rad) at 1000 to 1010 ms:", np.round(c_["amp"][k_, 1000:1010], 2).tolist(), np.round(c_["phase"][k_, 1000:1010], 2).tolist())
+for k in DS:
+    lens = {nm: np.concatenate([np.diff(np.vstack(hires._runs(np.asarray(c[nm][kk]).astype(bool))), axis=0).ravel()
+                                for c in DS[k] for kk in range(c["K"])]) for nm in ("pole", "lick", "touch_on", "touch_off")}
+    print(f"== {k}: run lengths (ms) over all trials: " + "; ".join(
+        f"{nm} {len(v)} runs, {np.mean(v == 1) * 100:.1f}% of length 1, median {np.median(v):.0f}, max {v.max()}" for nm, v in lens.items()))'''))
+
+rep(idx(16), "factors, touch groups and the refractory model. Seeds come from the claims (`hires.seed`).",
+ "factors, touch groups and the refractory model, pooled and per touch group, and the modulation\ndepth of an untuned cell with the same spikes. Seeds come from the claims (`hires.seed`).")
+i=idx(17)+1
+C.insert(i, mk('code', '''for k in DS:
+    cd = CELLS[k]
+    print(f"== {k}")
+    print("  L4 C2 cells without a modulation depth (no spike in the phase mask):", [c for c in L4C2 if not np.isfinite(cd.loc[c, "md"])],
+          "; with the loose mask:", [c for c in L4C2 if not np.isfinite(cd.loc[c, "md_loose"])])
+    for kind in ("off", "on"):
+        print(f"  L4 C2 cells without touch groups (fewer than 20 touches with ICI > 250 ms, ICI from previous {kind}set):",
+              [r["cell"] for r in RES[k] if r["cell"] in L4C2 and not any(kk[0] == kind for kk in r["groups"])])
+    nb_ = cd[cd.rate_base.isna()]
+    print("  cells with no baseline rate (no trial's sample epoch starts 500 ms or more into the trial):",
+          [(c, nb_.loc[c, "group"]) for c in nb_.index])'''))
+
+rep(idx(24), "`r.trialRange` holds trial numbers; they are matched to the session's trial ids (`trialIds`)\nwhere they can be, else read as indices.",
+ "`r.trialRange` holds trial numbers, read as 1-based indices into the session's trials; a session\nwhose numbers do not fit its trials is left out (counted below).")
+
+# touch windows cell 43: phase-coupling bookkeeping
+s=src(idx(43))
+s+='''    print("  phase window: t_w of the L4 C2 cells (first reading):", m.loc[L4C2, "t_w"].tolist())
+    print("  remaining spikes (not touch coupled), and of them outside every whisk cycle, which are never phase coupled, by group:",
+          {gr: (int(m.loc[cl].rest_spikes.sum()), int(m.loc[cl].rest_outside_cycles.sum())) for gr, cl in (("L4C2", L4C2), ("L4out", L4OUT), ("L5", L5))})
+    print("  of those outside every cycle, within t_w of the nearest preferred-phase time (the spikes the earlier rule counted):",
+          {gr: int(m.loc[cl].outside_cycles_within_tw.sum()) for gr, cl in (("L4C2", L4C2), ("L4out", L4OUT), ("L5", L5))})
+'''
+setsrc(idx(43), s)
+
+# example-cell-ff-around-touch
+rep(idx(47), "(reading (a) of the touches). \"Before touch\" is the windows ending before onset (starts -50 to\n-10 ms). The per-group reading (b) uses the touch groups of fig6s1b (first reading).",
+ "(reading (a) of the touches), for (a) the example cell and (b) every L4 C2 cell. \"Before touch\" is\nthe windows ending before onset (starts -50 to -10 ms). The per-group reading of the touches\n(each of the groups of fig6s1b, under its four readings) follows.")
+C.insert(idx(48)+1, mk('code', '''def ff_around_fm(ff, m):
+    pre = starts <= -10
+    if not np.isfinite(m).any():
+        return dict(m_pre=np.nan, ff_pre=np.nan, m_peak=np.nan, ff_peak=np.nan, peak_start=None)
+    j = int(np.nanargmax(m))
+    return dict(m_pre=np.nanmean(m[pre]), ff_pre=np.nanmean(ff[pre]) if np.isfinite(ff[pre]).any() else np.nan,
+                m_peak=m[j], ff_peak=ff[j], peak_start=int(starts[j]))
+for k in DS:
+    rows = []
+    for r in RES[k]:
+        if r["cell"] not in L4C2:
+            continue
+        for key, sl in r["ff_slide_groups"].items():
+            for gi, (ff, m) in enumerate(sl):
+                d_ = ff_around_fm(ff, m)
+                d_.update(cell=r["cell"], ici=key[0], optics=key[1], group=gi + 1)
+                d_["match"] = bool(within(d_["m_pre"], 0.03, 0.003) and within(d_["m_peak"], 0.7, 0.07) and within(d_["ff_pre"], 1, 0.1)
+                                   and d_["ff_peak"] < 1)
+                rows.append(d_)
+    fg = pd.DataFrame(rows)
+    print(f"== {k}: per-group touches. Example cell {EX[k]}:")
+    print(fg[fg.cell == EX[k]].round(3).to_string(index=False))
+    print("  L4 C2 cells with a matching group, by grouping:",
+          {f"{a}/{b}": sorted(set(v.cell)) for (a, b), v in fg[fg.match].groupby(["ici", "optics"])} or "none")
+    print(f"  groups with a mean pre-touch count within 0.03 +- 0.003: {int(fg.m_pre.between(0.027, 0.033).sum())} of {len(fg)};"
+          f" with a peak count within 0.7 +- 0.07: {int(fg.m_peak.between(0.63, 0.77).sum())}")''', ['claim:example-cell-ff-around-touch']))
+
+# text-spikes-per-touch: example cell across readings
+s=src(idx(51))
+s+='''for k in DS:
+    g = GRID[k]
+    e = g[(g.cell == EX[k]) & (g.no_lat == "a")]
+    print(f"== {k}: example cell {EX[k]}, spikes per first and later touch under every window reading")
+    print(e[["lat_from", "shuffle", "nearest", "tmax", "lat", "t_on", "spt_first", "spt_later"]].round(3).to_string(index=False))
+'''
+setsrc(idx(51), s)
+
+# example phase modulation: null
+rep(idx(57), '''    check("modulation depth", r["md"], 1, 0.1)''', '''    check("modulation depth", r["md"], 1, 0.1)
+    print(f"  an untuned cell with the same spikes and phase occupancy: depth median {r['md_null']:.3f}, 95th percentile {r['md_null95']:.3f};"
+          f" loose mask {r['md_loose_null']:.3f}, {r['md_loose_null95']:.3f}")''')
+
+# table 1: minimum ISI readings
+rep(idx(59), "minimum ISI. Mean, s.d. and median per group, and the count of the 18 expected values within\ntolerance under each combination of the whisking and latency readings.",
+ "minimum ISI, (a) over all intervals and (b) leaving out intervals under 1 ms (finding-short-isi).\nMean, s.d. and median per group, and the count of the 18 expected values within tolerance under\neach combination of the whisking, latency and ISI readings.")
+rep(idx(60), 'def table1(k, cells, whisk="rate_whisk", lat="lat_first"):', 'def table1(k, cells, whisk="rate_whisk", lat="lat_first", isi="min_isi"):')
+rep(idx(60), "cd.rate_nowhisk, cd[whisk], cd[lat].dropna(), cd.min_isi]", "cd.rate_nowhisk, cd[whisk], cd[lat].dropna(), cd[isi]]")
+rep(idx(60), '''        for lat in ("lat_first", "lat_all"):
+            t1 = table1(k, cells, whisk, lat)''', '''        for lat, isi in [(a, b) for a in ("lat_first", "lat_all") for b in ("min_isi", "min_isi_1ms")]:
+            t1 = table1(k, cells, whisk, lat, isi)''')
+rep(idx(60), "out.append(dict(whisking=whisk, latency=lat, within=", "out.append(dict(whisking=whisk, latency=lat, isi=isi, within=")
+
+# phase-mod
+rep(idx(79), "Rank-sum tests of per-cell modulation depth (main mask; the loose mask as a variant). Cells\nwith no spike in the mask have no depth and are dropped (counted below).",
+ '''Rank-sum tests of per-cell modulation depth (main mask; the loose mask as a variant). Cells
+with no spike in the mask have no depth and are dropped (counted below). A depth fitted to few
+spikes is biased upwards, so each cell's depth is shown beside that of an untuned cell with the
+same spikes and phase occupancy (median of 200 multinomial draws), and two variants are tested:
+the depth less that null median, and the depth over the cells with at least 30 spikes in the
+mask.''')
+s=src(idx(80))
+s+='''    for col, n_col, null in (("md", "phase_spikes", "md_null"), ("md_loose", "phase_spikes_loose", "md_loose_null")):
+        print(f"  {col}: spikes in the mask per cell, by group (median, min, max, cells under 30):",
+              {g: (float(cd.loc[cl, n_col].median()), int(cd.loc[cl, n_col].min()), int(cd.loc[cl, n_col].max()), int((cd.loc[cl, n_col] < 30).sum()))
+               for g, cl in (("L4C2", L4C2), ("L4out", L4OUT), ("L5", L5))})
+        print(f"     median depth / untuned-cell median / cells above the untuned 95th percentile:",
+              {g: (round(float(cd.loc[cl, col].median()), 3), round(float(cd.loc[cl, null].median()), 3),
+                   f"{int((cd.loc[cl, col] > cd.loc[cl, null + '95']).sum())}/{int(cd.loc[cl, col].notna().sum())}")
+               for g, cl in (("L4C2", L4C2), ("L4out", L4OUT), ("L5", L5))})
+        ex_ = cd[col] - cd[null]
+        a, b = ex_.loc[L4C2].dropna(), ex_.loc[L4OUT].dropna()
+        print(f"     depth less untuned median: C2 median {a.median():.3f}, outside {b.median():.3f}, rank-sum p = {stats.ranksums(a, b).pvalue:.3f}")
+        big = cd[cd[n_col] >= 30]
+        a, b = big.loc[big.index.intersection(L4C2), col].dropna(), big.loc[big.index.intersection(L4OUT), col].dropna()
+        if len(a) > 1 and len(b) > 1:
+            print(f"     cells with >= 30 spikes: C2 n={len(a)} median {a.median():.3f}, outside n={len(b)} median {b.median():.3f}, rank-sum p = {stats.ranksums(a, b).pvalue:.3f}")
+        else:
+            print(f"     cells with >= 30 spikes: C2 n={len(a)}, outside n={len(b)}; too few to test")
+'''
+setsrc(idx(80), s)
+s=src(idx(82))
+s+='''    for col, n_col, null in (("md", "phase_spikes", "md_null"), ("md_loose", "phase_spikes_loose", "md_loose_null")):
+        ex_ = cd[col] - cd[null]
+        big = cd[cd[n_col] >= 30]
+        for g, cl in (("L4C2", L4C2), ("L4out", L4OUT)):
+            a, b = ex_.loc[cl].dropna(), ex_.loc[L5].dropna()
+            p = stats.ranksums(a, b).pvalue
+            msg = f"  {col} less untuned median: {g} {a.median():.3f} vs L5 {b.median():.3f}, p = {p:.2g} -> {'holds' if p < 0.05 and a.median() > b.median() else 'fails'}"
+            a2, b2 = big.loc[big.index.intersection(cl), col].dropna(), big.loc[big.index.intersection(L5), col].dropna()
+            if len(a2) > 1 and len(b2) > 1:
+                p2 = stats.ranksums(a2, b2).pvalue
+                msg += f"; cells with >= 30 spikes: {g} n={len(a2)} {a2.median():.3f} vs L5 n={len(b2)} {b2.median():.3f}, p = {p2:.2g} -> {'holds' if p2 < 0.05 and a2.median() > b2.median() else 'fails'}"
+            else:
+                msg += f"; cells with >= 30 spikes: {g} n={len(a2)}, too few to test"
+            print(msg)
+'''
+setsrc(idx(82), s)
+
+# fig4a reps
+rep(idx(111), "nmax=200, reps=20, nontouch=nt)", "nmax=200, reps=50, nontouch=nt)")
+rep(idx(111), "nmax=40, reps=20, nontouch=\"a1\")", "nmax=40, reps=50, nontouch=\"a1\")")
+# fig4c runs
+rep(idx(119), "rng, runs=20, response=resp", "rng, runs=100, response=resp")
+open(p,'w').write(json.dumps(nb, indent=1, ensure_ascii=False)+"\n")
+EOF
+grep -n "reps=\|runs=1" entries/hires-2015/reproduce_hires_2015.ipynb | head
+```
+
+```
+2045:    "            DET[(k, nt, g)] = hires.detection_curve([RESP[k][c] for c in cl], rng, nmax=200, reps=50, nontouch=nt)\n",
+2062:    "    det, pc = hires.detection_curve([RESP[\"dandi\"][c] for c in L4C2], rng, nmax=40, reps=50, nontouch=\"a1\")\n",
+2146:    "                df = hires.time_decoding([RESP[k][c] for c in L4C2], rng, n_neurons=200, runs=100, split=split, classes=classes, alpha=alpha)\n",
+2211:    "                    r = hires.phase_discrimination([PRESP[k][c] for c in cl], rng, runs=100, response=resp, shifts=shifts, smoothing=sm)\n",
+```
+
+**Agent calls Bash**
+
+```bash
+cd  python3 - <<'EOF'
+import json
+p='entries/hires-2015/reproduce_hires_2015.ipynb'
+nb=json.load(open(p)); C=nb['cells']
+def find(tag):
+    return [i for i,c in enumerate(C) if tag in c.get('metadata',{}).get('tags',[])]
+def src(i): return ''.join(C[i]['source'])
+def setsrc(i, s): C[i]['source']=s.splitlines(keepends=True)
+def rep(i, old, new):
+    s=src(i); assert old in s, (i, old[:60]); setsrc(i, s.replace(old,new))
+i=find('claim:fig6s1b-clusters-less-variable')[0]
+rep(i, "        per_cell_all, per_cell_first, n_groups = [], [], []", "        per_cell_all, per_cell_first, per_cell_first4, n_groups, p_fifth = [], [], [], [], []")
+rep(i, "            per_cell_first.append(sig[0])", "            per_cell_first.append(sig[0])\n            per_cell_first4.append(all(sig[:4]))\n            if len(gr) == 5:\n                p_fifth.append(gr[4][\"p_rand\"])")
+rep(i, "cells_first_group=int(np.sum(per_cell_first)),", "cells_first_group=int(np.sum(per_cell_first)), cells_first4=int(np.sum(per_cell_first4)),\n                         cells_5_groups=int(np.sum(np.array(n_groups) == 5)), fifth_p_median=np.median(p_fifth) if p_fifth else np.nan,")
+i=find('claim:fig6d-not-refractory')[0]
+s=src(i)
+s+='''# per touch group (reading (1)(b)): per cell, the mean over its groups of the data FF and the model FF, each at the
+# window of the group's data minimum
+for k in DS:
+    for key in (("off", "ms5"), ("off", "msN"), ("on", "ms5"), ("on", "msN")):
+        for refname in ("2.3", "own"):
+            rows = []
+            for r in RES[k]:
+                if r["cell"] not in L4C2:
+                    continue
+                gs = [g_[refname] for g_ in r["refractory_groups"].get(key, []) if refname in g_ and np.isfinite(g_[refname]["ff_model"])]
+                if gs:
+                    rows.append(dict(cell=r["cell"], ff_data=np.mean([g_["ff_data"] for g_ in gs]), ff_model=np.mean([g_["ff_model"] for g_ in gs]),
+                                     ff_model_seeds=np.mean([g_["ff_model_seeds"] for g_ in gs], axis=0)))
+            rr = pd.DataFrame(rows).set_index("cell")
+            sem = rr.ff_data.std() / np.sqrt(len(rr)) + rr.ff_model.std() / np.sqrt(len(rr))
+            a = rr.ff_model.mean() - rr.ff_data.mean() > sem
+            n_below = int((rr.ff_data < rr.ff_model).sum())
+            p_sign = stats.binomtest(n_below, len(rr), 0.5, alternative="greater").pvalue
+            b = n_below > len(rr) / 2 and p_sign < 0.05
+            seeds_m = np.stack(rr.ff_model_seeds.values).mean(0)
+            print(f"== {k}, groups {key[0]}/{key[1]}, refractory {refname} ms: {len(rr)} cells; mean FF data {rr.ff_data.mean():.3f}, model {rr.ff_model.mean():.3f}"
+                  f" (five seeds {np.round(seeds_m, 3).tolist()}), sum of s.e.m. {sem:.3f} -> (a) {a}; data below model in {n_below} cells, sign test p = {p_sign:.3g} -> (b) {b}")
+'''
+setsrc(i,s)
+open(p,'w').write(json.dumps(nb, indent=1, ensure_ascii=False)+"\n")
+EOF
+date -u
+```
+
+```
+Mon Dec 14 09:37:05 UTC 2026
+```
+
+**Agent calls Bash**
+
+```bash
+cd  cat > $TMPDIR/runsub.py <<'EOF'
+import json, os, pickle, sys, time, traceback
+sys.path.insert(0, "entries/hires-2015")
+nb = json.load(open("entries/hires-2015/reproduce_hires_2015.ipynb"))
+C = nb["cells"]
+ns = {}
+def tagged(t): return [i for i, c in enumerate(C) if t in c.get("metadata", {}).get("tags", [])]
+def run(i):
+    s = "".join(C[i]["source"])
+    t = time.time()
+    print(f"######## cell {i}", s.splitlines()[0][:80], flush=True)
+    try:
+        exec(compile(s, f"cell{i}", "exec"), ns)
+    except Exception:
+        traceback.print_exc()
+    print(f"######## {time.time()-t:.0f}s", flush=True)
+run(1)
+exec("""
+import pickle, os
+DAN = pickle.load(open(os.environ['TMPDIR'] + '/dandi.pkl', 'rb'))
+DS = {"dandi": DAN}
+PREP = {k: [hires.prepare(c) for c in v] for k, v in DS.items()}
+""", ns)
+want = [int(x) for x in sys.argv[1:]]
+for i in want:
+    run(i)
+EOF
+python3 - <<'EOF'
+import json
+nb=json.load(open('entries/hires-2015/reproduce_hires_2015.ipynb'))
+for i,c in enumerate(nb['cells']):
+    if c['cell_type']=='code': print(i, c['metadata'].get('tags',[]), ''.join(c['source'])[:60].replace('\n',' '))
+EOF
+```
+
+```
+1 [] import os os.environ.setdefault("OMP_NUM_THREADS", "1") os.e
+3 [] with ThreadPoolExecutor(2) as ex:     fut_d = ex.submit(hire
+5 ['sanity'] def inventory(cells):     rows = []     for c in cells:     
+7 [] from scipy import signal b_, a_ = signal.butter(2, [6, 60], 
+9 [] c_ = [x for x in DAN if x["meta"]["cell"] == 23][0] k_ = int
+11 ['finding-cell20-clock'] PREP = {k: [hires.prepare(c) for c in v] for k, v in DS.item
+13 ['finding-shared-cell-ids'] for a, b in [(9, 28), (18, 19)]:     ca, cb = CRC[a - 1], CR
+15 ['finding-labels'] print("DANDI genotype per subject:") print(INV["dandi"].grou
+17 ['finding-short-isi'] isi_rows = [] for c in DAN:     isis = np.concatenate([np.di
+19 [] t = time.time() RES = hires.run_pool(DS, PREP, n_proc=4) ERR
+20 [] for k in DS:     cd = CELLS[k]     print(f"== {k}")     prin
+22 ['claim:recordings-counts'] def trial_range_counts(inter):     tr_ = np.atleast_1d(inter
+25 ['claim:recordings-mice'] def line(gt):     g = str(gt).lower()     if "ai32" in g:   
+28 ['claim:behavior-performance'] def perf(c, idx=None):     t_ = c["trials"]     if idx is no
+31 ['claim:behavior-sample-epoch'] for k in DS:     durs, means, inout = [], [], []     for c i
+34 ['claim:behavior-whisking-bouts'] rows = [] for brk in ("touch breaks bouts", "touch does not 
+37 ['claim:behavior-touches-reaction'] for k in DS:     rt, n_a, n_b = [], [], []     for c, (tt_, 
+40 ['claim:example-cell-rates'] EX = {} for k in DS:     cd = CELLS[k].loc[L4C2, ["rate_base
+43 ['claim:example-cell-sample-ff'] for k in DS:     ff = CELLS[k].ff_sample     print(f"== {k}"
+46 [] def group_means(g, cells, cols):     sub = g[g.cell.isin(cel
+[... 42 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd  date -u; timeout 3000 executed/hires-2015/.venv/bin/python $TMPDIR/runsub.py 9 19 20 40 46 48 51 52 55 61 64 66 69 72 84 86 94 96 99 101 104 106 108 110 113 115 117 123 132 135 138 > $TMPDIR/sub.out 2>&1; date -u; grep -c Traceback $TMPDIR/sub.out; grep "######## [0-9]" $TMPDIR/sub.out | tr '\n' ' '
+```
+
+```
+Mon Dec 14 09:37:22 UTC 2026
+Mon Dec 14 09:46:49 UTC 2026
+5
+######## 2s ######## 0s ######## 173s ######## 0s ######## 0s ######## 0s ######## 0s ######## 0s ######## 0s ######## 0s ######## 0s ######## 0s ######## 0s ######## 0s ######## 0s ######## 0s ######## 0s ######## 0s ######## 0s ######## 0s ######## 0s ######## 0s ######## 0s ######## 0s ######## 0s ######## 0s ######## 139s ######## 0s ######## 248s ######## 0s ######## 0s ######## 0s
+```
+
+**Agent calls Bash**
+
+```bash
+cd  grep -v "Warning\|^  ret = \|^  out\[\|^  k_all\|^  k_20\|warnings.warn" $TMPDIR/sub.out | head -300
+```
+
+```
+######## cell 1 import os
+DANDI version 0.220126.2143
+######## 2s
+######## cell 9 c_ = [x for x in DAN if x["meta"]["cell"] == 23][0]
+Cell 23, trial index 0: {'type': 'Nogo', 'response': 'FA', 'pole_in': 0.079015, 'pole_out': 6.85831, 'first_lick': 1.65799}
+  pole: 3741 samples set in 1 runs; (start ms, length ms): [(759, 3741)]
+  lick: 1 samples set in 1 runs; (start ms, length ms): [(1657, 1)]
+  touch_on: 9 samples set in 9 runs; (start ms, length ms): [(1390, 1), (1440, 1), (1546, 1), (1603, 1), (1704, 1), (2074, 1), (2143, 1), (2353, 1), (2480, 1)]
+  touch_off: 9 samples set in 9 runs; (start ms, length ms): [(1398, 1), (1452, 1), (1565, 1), (1625, 1), (1715, 1), (2091, 1), (2155, 1), (2364, 1), (2494, 1)]
+  amplitude (deg) and phase (rad) at 1000 to 1010 ms: [0.6100000143051147, 0.6399999856948853, 0.6800000071525574, 0.7099999785423279, 0.7400000095367432, 0.7699999809265137, 0.800000011920929, 0.8199999928474426, 0.8500000238418579, 0.8700000047683716] [-2.0, -1.9299999475479126, -1.840000033378601, -1.7599999904632568, -1.659999966621399, -1.5700000524520874, -1.4800000190734863, -1.3899999856948853, -1.2999999523162842, -1.2100000381469727]
+== dandi: run lengths (ms) over all trials: pole 5978 runs, 0.0% of length 1, median 2118, max 4049; lick 28527 runs, 100.0% of length 1, median 1, max 2; touch_on 41428 runs, 100.0% of length 1, median 1, max 1; touch_off 41428 runs, 100.0% of length 1, median 1, max 1
+######## 0s
+######## cell 19 t = time.time()
+cells whose measures failed: []
+per-cell measures in 172 s; peak memory 1.4 GB
+cells per group: 31 10 11
+######## 173s
+######## cell 20 for k in DS:
+== dandi
+  L4 C2 cells without a modulation depth (no spike in the phase mask): [4, 5, 22] ; with the loose mask: []
+[... 280 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd  grep -v "Warning\|^  ret = \|^  out\[\|^  k_all\|^  k_20\|warnings.warn" $TMPDIR/sub.out | sed -n 300,600p
+```
+
+```
+b         28.2808  23.6559    19.0225  11     True     True   0.0000           True   True
+                          200  a         29.0089  23.9589    20.2310  11     True     True   0.0000           True   True
+                               b         29.0089  23.9589    20.2310  11     True     True   0.0000           True   True
+                  either  100  a         23.8075  18.4029    17.9981  11     True     True   0.0000           True   True
+                               b         23.8075  18.4029    17.9981  11     True     True   0.0000           True   True
+                          200  a         24.5374  19.4075    19.3845  11     True     True   0.0000           True   True
+                               b         24.5374  19.4075    19.3845  11     True     True   0.0000           True   True
+  readings where the claim holds: 18 of 32
+######## 0s
+######## cell 104 for k in DS:
+== dandi, phase window pm
+                                 frac_mean  frac_sd  time_mean   n  frac_ok  time_ok
+lat_from shuffle  nearest tmax                                                     
+all      circular before  100       80.95    14.09      38.22  31     True    False
+                          200       86.23    13.49      49.04  31     True    False
+                  either  100       78.90    14.00      35.73  31     True    False
+                          200       84.71    13.22      48.43  31     True    False
+         uniform  before  100       80.13    13.20      32.40  31     True    False
+                          200       87.24    12.74      49.23  31     True    False
+                  either  100       80.43    14.22      36.64  31     True    False
+[... 281 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd  grep -v "Warning\|^  ret = \|^  out\[\|^  k_all\|^  k_20\|warnings.warn" $TMPDIR/sub.out | sed -n 600,700p
+```
+
+```
+== dandi
+     ici optics        minimum close  mean_ff  frac_close  holds
+0   off    ms5      per group     a    0.643       0.823   True
+1   off    ms5      per group     b    0.643       0.906   True
+2   off    ms5  across groups     a    0.501       0.679   True
+3   off    ms5  across groups     b    0.501       0.964   True
+4   off    msN      per group     a    0.660       0.859   True
+5   off    msN      per group     b    0.660       0.869   True
+6   off    msN  across groups     a    0.508       0.750   True
+7   off    msN  across groups     b    0.508       0.964   True
+8    on    ms5      per group     a    0.668       0.832   True
+9    on    ms5      per group     b    0.668       0.953   True
+10   on    ms5  across groups     a    0.532       0.724   True
+11   on    ms5  across groups     b    0.532       0.966   True
+12   on    msN      per group     a    0.683       0.852   True
+13   on    msN      per group     b    0.683       0.907   True
+14   on    msN  across groups     a    0.560       0.793   True
+15   on    msN  across groups     b    0.560       0.966   True
+  combinations where it holds: 16 of 16
+######## 0s
+[... 13 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd  python3 - <<'EOF'
+import json
+p='entries/hires-2015/reproduce_hires_2015.ipynb'
+nb=json.load(open(p)); C=nb['cells']
+def src(i): return ''.join(C[i]['source'])
+def setsrc(i, s): C[i]['source']=s.splitlines(keepends=True)
+fixes=[')    print("  phase window: t_w', ')for k in DS:\n    g = GRID[k]\n    e = g[(g.cell == EX[k])', '.median())    for col, n_col, null in', '\'fails\'}")    for col, n_col, null in']
+n=0
+for i,c in enumerate(C):
+    s=src(i)
+    for f in fixes:
+        if f in s:
+            j=s.index(f)+1
+            s=s[:j]+"\n"+s[j:].lstrip(' ') if not f.startswith(')for') else s[:j]+"\n"+s[j:]
+            # restore indentation for lines that were inside a for loop
+            n+=1
+    setsrc(i,s)
+print(n)
+EOF
+python3 - <<'EOF'
+import json
+nb=json.load(open('entries/hires-2015/reproduce_hires_2015.ipynb'))
+for i in (46,55,84,86):
+    print('-----',i); print(''.join(nb['cells'][i]['source'])[-1800:])
+EOF
+```
+
+```
+4
+----- 46
+def group_means(g, cells, cols):
+    sub = g[g.cell.isin(cells)]
+    return sub.groupby(["lat_from", "shuffle", "nearest", "tmax", "no_lat"])[cols].mean()
+
+for k in DS:
+    g = GRID[k]
+    print(f"== {k}: touch window of each L4 C2 cell, first reading")
+    m = g[(g.lat_from == "all") & (g.shuffle == "uniform") & (g.nearest == "before") & (g.tmax == 100) & (g.no_lat == "a")].set_index("cell")
+    print(m.loc[L4C2, ["lat", "t_on", "touch_frac", "touch_time", "t_w"]].T.round(3).to_string())
+    print("  cells without a touch cutoff (curve never above chance), by group:",
+          {gr: int(m.loc[cl].t_on.isna().sum()) for gr, cl in (("L4C2", L4C2), ("L4out", L4OUT), ("L5", L5))})
+    sc = pd.concat([r["seedcheck"].assign(cell=r["cell"]) for r in RES[k]])
+    sm = sc[sc.cell.isin(L4C2)].groupby("offset")[["touch_frac", "touch_time", "tp_frac", "tp_time"]].mean()
+    print("  L4 C2 means of the first reading under the five seeds:\n", sm.round(4).to_string())    print("  phase window: t_w of the L4 C2 cells (first reading):", m.loc[L4C2, "t_w"].tolist())
+    print("  remaining spikes (not touch coupled), and of them outside every whisk cycle, which are never phase coupled, by group:",
+          {gr: (int(m.loc[cl].rest_spikes.sum()), int(m.loc[cl].rest_outside_cycles.sum())) for gr, cl in (("L4C2", L4C2), ("L4out", L4OUT), ("L5", L5))})
+    print("  of those outside every cycle, within t_w of the nearest preferred-phase time (the spikes the earlier rule counted):",
+          {gr: int(m.loc[cl].outside_cycles_within_tw.sum()) for gr, cl in (("L4C2", L4C2), ("L4out", L4OUT), ("L5", L5))})
+[... 66 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd  python3 - <<'EOF'
+import json
+p='entries/hires-2015/reproduce_hires_2015.ipynb'
+nb=json.load(open(p)); C=nb['cells']
+pairs=[('to_string())    print("  phase window: t_w', 'to_string())\n    print("  phase window: t_w'),
+       ('"(median)")for k in DS:', '"(median)")\nfor k in DS:'),
+       ('.median())    for col, n_col, null in', '.median())\n    for col, n_col, null in'),
+       ('\'fails\'}")    for col, n_col, null in', '\'fails\'}")\n    for col, n_col, null in'),
+       ('rows.append(dict(ds=k, group=g, response=resp, shifts=shifts, smoothing=sm, **r))',
+        'rows.append(dict(ds=k, group=g, response=resp, shifts=shifts, smoothing=sm, **{kk: (np.nan if vv is None else vv) for kk, vv in r.items()}))'),
+       ('ff_model_seeds=np.mean([g_["ff_model_seeds"] for g_ in gs], axis=0)))', 'ff_model_seeds=np.nanmean([g_["ff_model_seeds"] for g_ in gs], axis=0)))'),
+       ('seeds_m = np.stack(rr.ff_model_seeds.values).mean(0)', 'seeds_m = np.nanmean(np.stack(rr.ff_model_seeds.values), 0)')]
+n=0
+for c in C:
+    s=''.join(c['source'])
+    for a,b in pairs:
+        if a in s: s=s.replace(a,b); n+=1
+    c['source']=s.splitlines(keepends=True)
+print(n)
+open(p,'w').write(json.dumps(nb, indent=1, ensure_ascii=False)+"\n")
+EOF
+grep -n "wide\[\"C2_ok\"\]" -A2 entries/hires-2015/reproduce_hires_2015.ipynb
+```
+
+```
+7
+```
+
+**Agent calls Bash**
+
+```bash
+cd  python3 - <<'EOF'
+import json
+p='entries/hires-2015/reproduce_hires_2015.ipynb'
+nb=json.load(open(p)); C=nb['cells']
+for c in C:
+    s=''.join(c['source'])
+    if 'wide = F4C.pivot_table' in s:
+        old='wide = F4C.pivot_table(index=["ds", "response", "shifts", "smoothing"], columns="group", values="median_deg", aggfunc="first")'
+        new='wide = F4C.set_index(["ds", "response", "shifts", "smoothing", "group"]).median_deg.astype(float).unstack("group")'
+        assert old in s; s=s.replace(old,new)
+        old='wide["C2_ok"] = [within(v, 24, 2.4) if v == v and v is not None else False for v in wide.get("L4C2")]\nwide["out_ok"] = [within(v, 33, 3.3) if v == v and v is not None else False for v in wide.get("L4out")]'
+        assert old in s
+        s=s.replace(old,'wide["C2_ok"] = [within(v, 24, 2.4) for v in wide["L4C2"]]\nwide["out_ok"] = [within(v, 33, 3.3) for v in wide["L4out"]]')
+        c['source']=s.splitlines(keepends=True); print(s)
+open(p,'w').write(json.dumps(nb, indent=1, ensure_ascii=False)+"\n")
+EOF
+```
+
+```
+t = time.time()
+PRESP = {k: {c["meta"]["cell"]: hires.phase_responses(c, ep_) for c, (tt_, ep_) in zip(DS[k], PREP[k])} for k in DS}
+rows = []
+for k in DS:
+    j = 0
+    for g, cl in (("L4C2", L4C2), ("L4out", L4OUT)):
+        for resp in ("cycle", "mean"):
+            for shifts in ("random", "even"):
+                for sm in ("laplace", "floor"):
+                    rng = np.random.default_rng(hires.seed("fig4c-phase-decoding") + j)
+                    j += 1
+                    r = hires.phase_discrimination([PRESP[k][c] for c in cl], rng, runs=100, response=resp, shifts=shifts, smoothing=sm)
+                    rows.append(dict(ds=k, group=g, response=resp, shifts=shifts, smoothing=sm, **{kk: (np.nan if vv is None else vv) for kk, vv in r.items()}))
+F4C = pd.DataFrame(rows)
+print(f"phase decoders in {time.time() - t:.0f} s")
+print(F4C.to_string())
+wide = F4C.set_index(["ds", "response", "shifts", "smoothing", "group"]).median_deg.astype(float).unstack("group")
+wide["C2_ok"] = [within(v, 24, 2.4) for v in wide["L4C2"]]
+wide["out_ok"] = [within(v, 33, 3.3) for v in wide["L4out"]]
+wide["C2_better"] = wide.L4C2 < wide.L4out
+[... 3 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd  cat > $TMPDIR/patch.py <<'EOF'
+import hires
+_pd = hires.phase_discrimination
+hires.phase_discrimination = lambda *a, **k: _pd(*a, **{**k, "runs": 3})
+EOF
+sed -i 's/^run(1)$/run(1)\nexec(open(os.environ["TMPDIR"] + "\/patch.py").read(), ns) if os.environ.get("PATCH") else None/' $TMPDIR/runsub.py
+date -u; PATCH=1 timeout 3000 executed/hires-2015/.venv/bin/python $TMPDIR/runsub.py 19 40 46 55 84 86 123 138 > $TMPDIR/sub2.out 2>&1; date -u; grep -c Traceback $TMPDIR/sub2.out; grep -v "Warning\|^  ret = \|^  out\[\|^  k_all\|^  k_20\|warnings.warn" $TMPDIR/sub2.out | grep -A300 "cell 46" | head -150
+```
+
+```
+Mon Dec 14 09:47:32 UTC 2026
+Mon Dec 14 09:50:39 UTC 2026
+0
+######## cell 46 def group_means(g, cells, cols):
+== dandi: touch window of each L4 C2 cell, first reading
+cell              1         2         3         4         5         6         7         8         9         10        11        12        13        14        15        16        17        18        19        20        21        22        23        24        25        26        27        28        29        30        31
+lat              4.0       5.0       4.0       6.0       5.0       2.0       4.0       5.0       8.0       8.0       8.0       7.0       8.0       8.0       7.0       8.0      10.0       6.0      10.0      18.0      11.0       5.0       9.0       7.0       5.0      11.0       8.0      10.0      13.0      18.0      13.0
+t_on            20.0      11.0      15.0       8.0      18.0      22.0      11.0      13.0      39.0      32.0      10.0      12.0      35.0      14.0      14.0      11.0      65.0      68.0      14.0      36.0      36.0      16.0      26.0      23.0      28.0      28.0      20.0      14.0      19.0      45.0      58.0
+touch_frac   0.81203  0.453125  0.791667  0.720588  0.876712      0.84     0.625  0.810811  0.594886  0.934316  0.612813  0.385185  0.691535  0.787313    0.5875  0.415194  0.792256  0.677298  0.916667  0.846774  0.780335  0.858824  0.833333       0.6  0.800983  0.872659  0.882166  0.520408       0.8  0.864286  0.787165
+touch_time  0.092581  0.054559  0.095441  0.061376  0.088081  0.122331  0.031993   0.09928  0.245835  0.206585  0.078612  0.102093  0.189314   0.11572  0.067863  0.075693  0.291264  0.313253  0.106424  0.217275  0.228657  0.062176  0.177432  0.168531  0.199423  0.191166  0.141791  0.097358  0.114239  0.186103   0.40973
+t_w             None         4         6       NaN       NaN       NaN       4.0       100       NaN      10.0         7        31       NaN       4.0       NaN       5.0        12       NaN         4       NaN      71.0       N
+[... 109 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd  date -u; timeout 6000 python tools/entry.py all entries/hires-2015 > $TMPDIR/run1.log 2>&1; echo exit $?; date -u; tail -30 $TMPDIR/run1.log
+```
+
+```
+Mon Dec 14 09:50:53 UTC 2026
+exit 0
+Mon Dec 14 10:20:15 UTC 2026
+/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/nbformat/validator.py:434: MissingIDFieldWarning: Cell is missing an id field, this will become a hard error in future nbformat versions. You may want to use `normalize()` on your notebooks before validations (available since nbformat 5.1.4). Previous versions of nbformat are fixing this issue transparently, and will stop doing so in the future.
+  _validate(nbdict, ref, version, version_minor, relax_add_props)
+Installed kernelspec registry-hires-2015 in executed/hires-2015/.venv/share/jupyter/kernels/registry-hires-2015
+0 error(s)
+pass  reproduce_hires_2015.ipynb  (1752 s)
+```
+
+**Agent calls Bash**
+
+```bash
+cd  python3 - <<'EOF' > $TMPDIR/ex1.txt
+import json
+nb=json.load(open('executed/hires-2015/reproduce_hires_2015.ipynb'))
+for i,c in enumerate(nb['cells']):
+    if c['cell_type']!='code': continue
+    out=''
+    for o in c.get('outputs',[]):
+        if 'text' in o: out+=''.join(o['text'])
+        elif 'data' in o and 'text/plain' in o['data']: out+=''.join(o['data']['text/plain'])+'\n'
+        elif o.get('output_type')=='error': out+='ERROR '+o.get('ename','')+' '+o.get('evalue','')
+    out='\n'.join(l for l in out.splitlines() if 'Warning' not in l and not l.startswith('  ret =') and not l.startswith('  out[') and not l.startswith('  k_all') and not l.startswith('  k_20'))
+    print(f'######## cell {i} {c["metadata"].get("tags",[])}'); print(out)
+EOF
+wc -l $TMPDIR/ex1.txt; grep -n "ERROR" $TMPDIR/ex1.txt | head; sed -n 1,140p $TMPDIR/ex1.txt
+```
+
+```
+1689 /tmp/claude-1001/ex1.txt
+######## cell 1 []
+DANDI version 0.220126.2143
+######## cell 3 []
+CRCNS:ssc-5: 52 sessions loaded; datafiles.tar.gz md5 matches checksums.md5: True
+DANDI:000013/0.220126.2143: 52 files loaded
+loaded in 488 s; peak memory 3.1 GB
+######## cell 5 ['sanity']
+== dandi: 52 cells, 23 subjects, 5978 trials
+       cells  trials  spikes  touches
+group                                
+L4C2      31    3036   34202    20396
+L4out     10    1552   14243     8536
+L5        11    1390   92440    12496
+               cells  mice
+genotype                  
+                   6     3
+Ai32 x PV-Cre      7     3
+C57BL6            22     9
+PV-Cre            17     8
+[... 121 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+sed -n 140,420p $TMPDIR/ex1.txt | cut -c1-400
+```
+
+```
+CRCNS sessions with two tracked whiskers: [2, 5, 13] ; DANDI holds one whisker for them, equal to CRCNS's first (theta identical: [True, True, True] )
+
+Pole position: DANDI unit '(mm)' values [ 0.    5.95 11.9  12.9  13.89] x 1e11; CRCNS PolePos (microsteps, 0.0992 um each by the descriptor) [0.  2.  5.5 6. ]
+
+CRCNS time vectors, unit as read from the sample spacing, and the timeUnit field (2 = second):
+whisker_time  ephys_time  timeUnit  whisker_t0  ephys_t0
+ms            ms          (1, 1)    11.0        0.1         [9, 10, 11, 12, 14, 16, 17, 18, 19, 20, 21, 23...
+s             s           (2, 2)    0.0         0.0          [1, 2, 3, 4, 5, 6, 7, 8, 13, 15, 22, 24, 25, 29]
+######## cell 17 ['finding-short-isi']
+     group  spikes  isi_lt_1ms  isi_lt_0_5ms  min_isi_ms
+cell                                                    
+9     L4C2    9796           1             0         0.9
+42      L5   22298           5             5         0.1
+43      L5    3515           3             1         0.3
+46      L5    7341           2             1         0.1
+cells with an ISI < 1 ms: 4 of 52; intervals < 1 ms in all: 11
+######## cell 19 []
+cells whose measures failed: []
+per-cell measures in 370 s; peak memory 3.4 GB
+cells per group: 31 10 11
+[... 261 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd  python3 - <<'EOF'
+t=open('paper/10.7554-elife.06619.txt').read()
+import re
+for key in ['Figure 6.','∼0.03','Spike count variability for an example']:
+    for m in re.finditer(re.escape(key), t):
+        print('=====',key,m.start()); print(t[max(0,m.start()-300):m.start()+1500]); print()
+EOF
+```
+
+Result: not kept, because it reads the paper's text.
+
+**Agent calls Bash**
+
+```bash
+sed -n 420,700p $TMPDIR/ex1.txt | cut -c1-330
+```
+
+```
+<persisted-output>
+Output too large (29.6KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/6b77c0d7-7b46-484c-a2f4-07ccf480d7ae/tool-results/b98ryy9n9.txt
+
+Preview (first 2KB):
+ 0.008   1.000   0.806    1.027          13    23 off    ms5      2  False
+ 0.008   1.000   0.484    1.498          13    23 off    ms5      3  False
+ 0.000     NaN   0.871    1.588          12    23 off    ms5      4  False
+ 0.000     NaN   0.710    1.991          10    23 off    ms5      5  False
+ 0.000     NaN   0.516    1.146          10    23 off    msN      1  False
+ 0.008   1.000   0.806    0.613          15    23 off    msN      2  False
+ 0.008   1.000   0.419    1.236          12    23 off    msN      3  False
+ 0.000     NaN   0.290    1.652          10    23 off    msN      4  False
+ 0.000     NaN   1.323    1.280          10    23 off    msN      5  False
+ 0.000     NaN   0.447    1.172          10    23  on    ms5      1  False
+ 0.000     NaN   0.132    1.303           8    23  on    ms5      2  False
+ 0.006   1.000   0.763    1.022          13    23  on    ms5      3  False
+ 0.006   1.000   1.211    1.347          10    23  on    ms5      4  False
+ 0.006   1.000   0.316    1.730           8    23  on    ms5      5  False
+ 0.000     NaN   0.289    1.477          14    23  on    msN      1  False
+ 0.000     NaN   0.632    1.149          10    23  on    msN      2  False
+[... 12 more lines not kept]
+```
+
+**Agent calls Read**
+
+```json
+{
+ "file_path": "/tmp/claude-1001/ex1.txt",
+ "offset": 444,
+ "limit": 200
+}
+```
+
+```
+444	  (a) example cell, latency from first touches: first 1.454, later 0.302, latency 8.0 ms -> [np.True_, np.True_, np.True_]
+445	  (b) L4 C2 mean: first 1.189, later 0.650, latency 8.1 ms -> [np.False_, np.False_, np.True_]
+446	  (c) L4 C2 median: first 0.704, later 0.314, latency 8.0 ms -> [np.False_, np.True_, np.True_]
+447	  over all readings, L4 C2 mean and median: first 1.101 to 1.263 (mean), 0.704 to 0.714 (median); later 0.604 to 0.672 (mean), 0.314 to 0.317 (median)
+448	== crcns
+449	  (a) example cell: first 1.433, later 0.300, latency 10.0 ms -> [np.True_, np.True_, np.False_]
+450	  (a) example cell, latency from first touches: first 1.433, later 0.300, latency 8.0 ms -> [np.True_, np.True_, np.True_]
+451	  (b) L4 C2 mean: first 1.187, later 0.652, latency 8.5 ms -> [np.False_, np.False_, np.True_]
+452	  (c) L4 C2 median: first 0.704, later 0.314, latency 8.0 ms -> [np.False_, np.True_, np.True_]
+453	  over all readings, L4 C2 mean and median: first 1.114 to 1.277 (mean), 0.696 to 0.75 (median); later 0.596 to 0.68 (mean), 0.314 to 0.33 (median)
+454	== dandi: example cell 23, spikes per first and later touch under every window reading
+455	lat_from  shuffle nearest  tmax  lat  t_on  spt_first  spt_later
+456	     all  uniform  before   100  9.0  26.0      1.454      0.302
+457	     all  uniform  before   200  9.0  27.0      1.474      0.305
+458	     all  uniform  either   100  9.0  26.0      1.454      0.302
+459	     all  uniform  either   200  9.0  29.0      1.495      0.307
+460	     all circular  before   100  9.0  25.0      1.443      0.301
+461	     all circular  before   200  9.0  26.0      1.454      0.302
+462	     all circular  either   100  9.0  25.0      1.443      0.301
+463	     all circular  either   200  9.0  27.0      1.474      0.305
+[... 180 more lines not kept]
+```
+
+**Agent calls Read**
+
+```json
+{
+ "file_path": "/tmp/claude-1001/ex1.txt",
+ "offset": 643,
+ "limit": 180
+}
+```
+
+```
+643	    L4 C2: 31 (paper 31, tolerance 0) -> within
+644	    L4 outside: 6 (paper 4, tolerance 0) -> outside
+645	== dandi, latency from all-touch PCTHs: cells with a latency {'L4C2': 31, 'L4out': 10, 'L5': 11}
+646	    L4 C2: 31 (paper 31, tolerance 0) -> within
+647	    L4 outside: 10 (paper 4, tolerance 0) -> outside
+648	  latencies of the L4 outside cells (first, all): {32: [nan, 23.0], 33: [16.0, 15.0], 34: [nan, 9.0], 35: [20.0, 3.0], 36: [5.0, 3.0], 37: [0.0, 0.0], 38: [3.0, 3.0], 39: [nan, 6.0], 40: [1.0, 32.0], 41: [nan, 3.0]}
+649	== crcns, latency from first-touch PCTHs: cells with a latency {'L4C2': 31, 'L4out': 8, 'L5': 11}
+650	    L4 C2: 31 (paper 31, tolerance 0) -> within
+651	    L4 outside: 8 (paper 4, tolerance 0) -> outside
+652	== crcns, latency from all-touch PCTHs: cells with a latency {'L4C2': 31, 'L4out': 9, 'L5': 11}
+653	    L4 C2: 31 (paper 31, tolerance 0) -> within
+654	    L4 outside: 9 (paper 4, tolerance 0) -> outside
+655	  latencies of the L4 outside cells (first, all): {32: [nan, 23.0], 33: [16.0, 15.0], 34: [10.0, nan], 35: [21.0, 3.0], 36: [6.0, 3.0], 37: [6.0, 0.0], 38: [4.0, 1.0], 39: [7.0, 7.0], 40: [13.0, 23.0], 41: [nan, 1.0]}
+656	CRCNS metadata onsetLatency present: {'L4C2': 31, 'L4out': 4, 'L5': 10}
+657	######## cell 78 ['claim:l4-outside-weaker-touch']
+658	== dandi
+659	  (a) spikes per first touch: C2 median 0.704, outside median 0.102, rank-sum p = 0.0014 -> holds
+660	  (a) spikes per later touch: C2 median 0.314, outside median 0.039, rank-sum p = 0.00043 -> holds
+661	  (b) peak rate, first-touch PCTH: C2 median 142.857, outside median 21.572, rank-sum p = 7.9e-05 -> holds
+662	  (b) peak rate, later-touch PCTH: C2 median 47.228, outside median 5.142, rank-sum p = 1.9e-05 -> holds
 [... 160 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd ../..; python $TMPDIR/out.py 112 | cut -c1-250
+cd $TMPDIR; awk '/######## cell 101/,0' ex1.txt | grep -E "########|readings|== |holds:|combinations|seed|decoders|N95|^ *[0-9]+ +(dandi|crcns)|^dandi|^crcns|a1|a2|a3| b |example|cells_|fifth|ff_|mean|cycles per" | cut -c1-260 | head -230
 ```
 
 ```
-===== 112 None
-L4C2 phase-tuning cycles | cycles per cell: median 494, range 92 to 1778; spikes per cycle, mean over cells 0.107; cells with no spike 4 of 31
-L4C2 phase-tuning cycles in the sample epoch (variant) | cycles per cell: median 137, range 23 to 804; spikes per cycle, mean over cells 0.100; cells with no spike 6 of 31
-L4C2 all cycles > 2.5 deg (variant) | cycles per cell: median 2869, range 680 to 8697; spikes per cycle, mean over cells 0.245; cells with no spike 0 of 31
-L4out phase-tuning cycles | cycles per cell: median 966, range 461 to 1481; spikes per cycle, mean over cells 0.163; cells with no spike 0 of 10
-L4out phase-tuning cycles in the sample epoch (variant) | cycles per cell: median 283, range 84 to 710; spikes per cycle, mean over cells 0.158; cells with no spike 0 of 10
-L4out all cycles > 2.5 deg (variant) | cycles per cell: median 4170, range 2089 to 6651; spikes per cycle, mean over cells 0.179; cells with no spike 0 of 10
-
-128 s
+######## cell 101 ['claim:fig3c-touch-spikes-l5']
+== dandi
+                                        frac_mean  frac_sd  time_mean   n  frac_ok  time_ok  p_vs_C2  lower_than_C2  holds
+                               b         30.3252  23.0853    20.7829  11     True     True   0.0001           True   True
+                               b         33.2382  20.4675    24.9711  11     True    False   0.0000           True  False
+                               b         25.0266  18.7862    19.3342  11     True     True   0.0000           True   True
+                               b         27.2295  18.0855    24.4569  11     True    False   0.0000           True  False
+                               b         27.0766  23.3377    17.7387  11     True     True   0.0000           True   True
+                               b         27.8871  23.5279    18.9020  11     True     True   0.0000           True   True
+                               b         20.8906  19.5865    12.9052  11     True    False   0.0000           True  False
+                               b         22.7427  18.8171    16.6904  11     True    False   0.0000           True  False
+                               b         26.4434  21.4731    17.4446  11     True     True   0.0000           True   True
+                               b         29.9523  21.1635    22.3896  11     True    False   0.0000           True  False
+                               b         22.3041  17.6206    15.9286  11     True    False   0.0000           True  False
+                               b         22.8601  18.7860    17.0696  11     True    False   0.0000           True  False
+                               b         28.2808  23.6559    19.0225  11     True     True   0.0000           True   True
+                               b         29.0089  23.9589    20.2310  11     True     True   0.0000           True   True
+                               b         23.8075  18.4029    17.9981  11     True     True   0.0000           
+[... 213 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd entries/000013-hires-2015 && python - <<'EOF'
+cd $TMPDIR; awk '/######## cell 104/,/######## cell 106/' ex1.txt | grep -vE "^\s*$" | awk '{print}' | grep -E "==|[0-9]+\.[0-9]+ +[0-9]" | awk '{n=NF; print $(n-5), $(n-3)}' | head -80 | paste -sd' ' | fold -w 300; echo; awk '/######## cell 115/,/######## cell 126/' ex1.txt | cut -c1-250
+```
+
+```
+== dandi, phase window pm dandi, 80.95 38.22 86.23 49.04 78.90 35.73 84.71 48.43 80.13 32.40 87.24 49.23 80.43 36.64 84.03 44.40 80.90 37.29 86.62 49.75 78.68 35.36 82.80 44.29 84.58 42.94 87.54 50.28 80.04 35.70 82.95 43.90 == dandi, phase window total dandi, 76.40 29.63 82.09 39.42 73.96 27.28 80.
+40 38.97 77.23 26.25 83.23 40.32 76.31 28.65 79.77 35.23 77.32 29.68 82.69 40.81 74.64 27.81 78.87 36.17 80.67 34.81 83.38 40.66 76.22 28.37 79.58 36.60 == crcns, phase window pm crcns, 82.47 40.66 84.05 42.49 80.38 38.80 81.35 37.67 83.00 37.63 87.55 51.37 81.66 36.73 84.18 45.96 83.89 44.28 85.79 
+46.61 80.39 35.78 80.10 37.02 85.33 41.06 87.18 50.45 83.63 41.39 82.79 42.71 == crcns, phase window total crcns, 76.99 30.67 79.68 32.88 75.09 29.06 77.77 29.90 78.00 29.22 83.45 41.83 76.72 28.23 80.27 37.21 77.60 33.26 81.84 37.41 74.54 27.10 76.78 29.58 79.88 32.31 83.30 40.77 77.83 31.60 79.04 
+34.17
+
+######## cell 115 ['claim:fig4a-touch-detection-c2']
+decoders in 246 s
+== dandi: L4 C2, number of neurons where mean performance first reaches 95%
+  nontouch  N95_detected  N95_percent_correct  detected_at_15  pc_at_15  det_ok  pc_ok
+0       a1            17                   19           0.934     0.934   False  False
+1       a2            25                   27           0.906     0.893   False  False
+2       a3            21                   23           0.925     0.917   False  False
+3        b            11                   12           0.966     0.967   False  False
+== crcns: L4 C2, number of neurons where mean performance first reaches 95%
+  nontouch  N95_detected  N95_percent_correct  detected_at_15  pc_at_15  det_ok  pc_ok
+0       a1            17                   19           0.934     0.934   False  False
+1       a2            25                   26           0.910     0.897   False  False
+2       a3            21                   22           0.926     0.917   False  False
+3        b            11                   12           0.969     0.969   False  Fal
+[... 102 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR; awk '/######## cell 126/,0' ex1.txt | cut -c1-250 | grep -v "^\s*$" | head -150
+```
+
+```
+######## cell 126 ['claim:fig5c-modulation-index']
+== dandi: mean +- s.d. over 31 L4 C2 cells
+       order_a  order_b   vel_a   vel_b  kappa_a  kappa_b
+mean     0.683    0.686   0.635   0.675    0.667    0.693
+std      0.228    0.235   0.238   0.282    0.245    0.229
+count   31.000   31.000  31.000  31.000   31.000   31.000
+  combinations with all three within tolerance: 8 of 8
+== crcns: mean +- s.d. over 31 L4 C2 cells
+       order_a  order_b   vel_a   vel_b  kappa_a  kappa_b
+mean     0.690    0.700   0.642   0.682    0.668    0.694
+std      0.235    0.247   0.245   0.291    0.245    0.228
+count   31.000   31.000  31.000  31.000   31.000   31.000
+  combinations with all three within tolerance: 8 of 8
+######## cell 129 ['claim:fig5-modulation-correlations']
+== dandi
+  (a) order_a, vel_a, kappa_a (n=31): r velocity-curvature 0.76 (p 6.1e-07), order-velocity 0.71 (p 7.2e-06), order-curvature 0.62 (p 0.00021) -> holds
+  (a) order_a, vel_b, kappa_b (n=31): r velocity-curvature 0.75 (p 1.1e-06), order-velocity 0.80 (p 7.3e-08), order-curvature 0.61 (p 0.00026) -> fails
+  (a) order_b, vel_b, kappa_a (n=31): r velocity-curvature 0.62 (p 0.00019), order-velocity 0.81 (p 2.5e-08), order-curvature 0.64 (p 9.5e-05) -> fails
+  (a) order_b, vel_a, kappa_b (n=31): r velocity-curvature 0.84 (p 2.6e-09), order-velocity 0.73 (p 3.3e-06), order-curvature 0.63 (p 0.00013) -> holds
+  (b) pooled normalized curves: r velocity-curvature 0.47, order-velocity -0.07, order-curvature 0.10
+[... 131 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR; awk '/######## cell 150/,0' ex1.txt | cut -c1-200 | sed -n 14,80p
+```
+
+```
+10   on    ms5    0-10     (a) min across groups  0.553    True   True  0.708
+11   on    ms5    0-10  (b) mean of group minima  0.683    True   True  0.708
+12   on    msN    0-20     (a) min across groups  0.560    True   True  0.699
+13   on    msN    0-20  (b) mean of group minima  0.671    True   True  0.699
+14   on    msN    0-10     (a) min across groups  0.587    True   True  0.708
+15   on    msN    0-10  (b) mean of group minima  0.700    True   True  0.708
+  combinations with the mean within tolerance and the five in order: 16 of 16
+== crcns: conditions 1 to 3: 6.58, 1.57, 1.33
+     ici optics windows                  per_cell   mean  within  order     c4
+0   off    ms5    0-20     (a) min across groups  0.494    True   True  0.692
+1   off    ms5    0-20  (b) mean of group minima  0.621    True   True  0.692
+2   off    ms5    0-10     (a) min across groups  0.531    True   True  0.702
+3   off    ms5    0-10  (b) mean of group minima  0.650    True   True  0.702
+4   off    msN    0-20     (a) min across groups  0.504    True   True  0.692
+5   off    msN    0-20  (b) mean of group minima  0.634    True   True  0.692
+6   off    msN    0-10     (a) min across groups  0.538    True   True  0.702
+7   off    msN    0-10  (b) mean of group minima  0.656    True   True  0.702
+8    on    ms5    0-20     (a) min across groups  0.522    True   True  0.692
+9    on    ms5    0-20  (b) mean of group minima  0.653    True   True  0.692
+10   on    ms5    0-10     (a) min across groups  0.551    True   True  0.702
+[... 14 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR; awk '/######## cell 110/,/######## cell 113/' ex1.txt | grep -E "==|\(all, uniform, before, 100\)|holds:"; for c in 104 106 108; do awk "/######## cell $c/,/######## cell $((c+2))/" ex1.txt | grep -E "==|^all +uniform +before +100|^ +uniform +before +100" | head -12; done
+```
+
+```
+== dandi, phase window pm
+4      (all, uniform, before, 100)   6.67  57.96  19.53  False
+  readings where the claim holds: 0 of 16
+== dandi, phase window total
+4      (all, uniform, before, 100)  3.77  40.38  11.26   True
+  readings where the claim holds: 8 of 16
+== crcns, phase window pm
+4      (all, uniform, before, 100)  10.37  44.98  34.63  False
+  readings where the claim holds: 0 of 16
+== crcns, phase window total
+4      (all, uniform, before, 100)  5.38  30.85  20.13   True
+  readings where the claim holds: 11 of 16
+== dandi, phase window pm
+         uniform  before  100       80.13    13.20      32.40  31     True    False
+         uniform  before  100       84.58    12.57      42.94  31     True    False
+== dandi, phase window total
+         uniform  before  100       77.23    13.36      26.25  31     True    False
+         uniform  before  100       80.67    12.82      34.81  31     True    False
+== crcns, phase window pm
+         uniform  before  100       83.00    12.88      37.63  31     True    False
+[... 29 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd  cat questions/README.md | head -60; head -40 questions/wang-2019.yaml
+```
+
+```
+# Questions
+
+`<dandiset>.yaml` holds an attempt's questions to a reader: places where the author or a verifier
+believes the claims file misreads the paper (docs/protocol.md, "Author", step 1.6, and "Hand over for
+verification"), and the reader's answers ("Reader", step 6), which say whether the claims file was
+amended and why. Each question has `claim`, `question`, `passage`, `why` (how the misreading could
+change the outcome), and, once answered, `answer` and `answered` (a date). Method details the claims
+file lacks are not asked here: the author takes them from the paper, and a detail the paper does not
+settle is a question for the paper's authors, recorded in the claim's notes and as a
+`methods_unavailable` finding in the attempt. Files from before protocol `pilot-11` also hold
+questions about method details, asked under the earlier rule.
+questions:
+- claim: fig8e-rabbit-sim-apd-shortening-cat
+  asked: 2026-11-18
+  question: The claims file gives the four simulation claims (fig8e-rabbit-sim-apd-shortening-cat,
+    fig8f-mouse-sim-transient-prolongation-cat, fig8ij-current-clamp and fig9-ical-mechanism) as data
+    elsewhere, at the Bers and Grandi lab pages, behind a registration form. SPARC dataset 212, the
+    dataset the claims are tested on, holds both models itself, in files/code/mouse (Morotti et al.
+    2014) and files/code/rabbit (Bartos et al. 2017), with the AP-clamp voltage inputs
+    (exp_APc_data_5Hz.mat, AP_2Hz.mat) and files instructions_mouse.txt and instructions_rabbit.txt
+[... 11 more lines not kept]
+```
+
+**Agent calls Write**
+
+```json
+{
+ "file_path": "questions/hires-2015.yaml",
+ "content": "questions:\n- claim: fig3c-touch-spikes-l4c2\n  asked: 2026-12-14\n  question: The criterion places the touch response cutoff t_on at the first t_i where the smoothed\n    increment of y_ton falls below the surrogates' 95th percentile after having been above it at an\n    earlier t_i. The verifier of hires-2015-02 (round 1, point 12) found that this rule gives windows\n    of 2 to 40 ms on spike trains with no touch response, since a degree-11 polynomial of a noisy\n    curve crosses the 95th percentile at some t_i by chance. Does the paper's \"these curves rise\n    steeply and then plateau\" mean a rise that has to be sustained, or significant against the\n    surrogates' own chance of crossing, before the cutoff is taken? The same rule sets t_w for the\n    phase windows (fig3d-touch-phase-l4c2), and the claims that depend on these two claims follow it.\n  passage: Methods, Spikes accounted by active sensation (\"these curves rise steeply and then\n    plateau\"; the cutoff where the increment falls below the 95th percentile of 1000 shuffles);\n    Results, paragraph 7 (\"At some window size, the curve levels off\"); Table 1, L4 outside C2,\n    touch-evoked spikes median 3.6%, range 0 to 41.0%.\n  why: The weak L4 outside C2 cells reach a cutoff under this rule in 7 to 8 of 10 cells, and their\n    touch windows then take 10 to 31% of exploration time against the paper's 3.5%\n    (fig3c-touch-spikes-outside); several phase cutoffs t_w reach 49 to 100 ms, so the phase window\n    takes whole whisk cycles (fig3d claims). A rule that asks for a sustained or significant rise\n    would leave weak cells without a window and could bring both closer to the paper's values.\n- claim: fig6s1b-clusters-less-variable\n  asked: 2026-12-14\n  question: Open detail (3) fixes N at 20% of the selected touches for all five groups. When five\n    groups of N take every touch (N = n / 5), the fifth group is simply the touches left after the\n    first four, the most scattered ones, and it is never less variable than random samples (the\n    fifth group's p is about 1 in the 15 L4 C2 cells with five groups in hires-2015-02). Does the\n    paper's \"N, number of points per group; minimum, 20\" with Figure 6, figure supplement 1A (\"20%\")\n    mean that the five groups leave touches over, so that the test of open detail (5)(a), all five\n    groups, can be passed at all?\n  passage: Methods, Analysis of spike count variance (\"We divided the remaining touch events into\n    five groups (N, number of points per group; minimum, 20)\"; \"We repeated the procedure until\n    obtaining five data bins\"); Figure 6, figure supplement 1A and 1B legends.\n  why: Under reading (5)(a) the claim fails for most cells, and for the example cell under every\n    combination, because of the fifth group alone; the first four groups are less variable in 12 to\n    20 of 28 or 29 cells. If N is meant to leave touches over, reading (5)(a) would likely hold for\n    more cells and the outcome could move from partially reproduced to reproduced.\n- claim: latency-determinable\n  asked: 2026-12-14\n  question: Open detail (3) reads the window searched for the latency as 0 to 50 ms after onset, and\n    the rule (the first bin above the pre-touch mean plus two standard deviations) has no control\n    for chance crossings over 51 bins. The verifier of hires-2015-02 (round 1, point 12) notes that\n    the CRCNS metadata's own onsetLatency is given for exactly 4 L4 outside C2 cells and 10 L5 cells,\n    as the legend has it. Should the search window be shorter, or the crossing required to last\n    more than one bin, as a reading of the paper's rule?\n  passage: Methods, Spike analysis (latency where the PCTH rises above the pre-touch mean by two\n    standard deviations); Figure 2, figure supplement 1A legend (\"Latencies could not be determined\n    for six L4 outside cells and one L5 cell due to lack of touch response\").\n  why: Over 51 bins a cell with no touch response crosses mean + 2 s.d. by chance, and 6 to 10 of the\n    10 outside cells get a latency, many at 0 to 6 ms. A narrower or sustained crossing could give\n    the paper's 4, and would change the window of these cells in fig3c-touch-spikes-outside and\n    table1-l4-outside.\n"
+}
+```
+
+```
+File created successfully at: questions/hires-2015.yaml (file state is current in your context — no need to Read it back)
+```
+
+**Agent calls Bash**
+
+```bash
+cd  date -u; python3 - <<'EOF'
 import json
-p='reproduce_hires_2015.ipynb'; nb=json.load(open(p))
-C=nb['cells']
-def get(i): return ''.join(C[i]['source'])
-def put(i,s): C[i]['source']=s.rstrip("\n").splitlines(keepends=True)
-def rep(i,old,new,count=1):
-    s=get(i); assert s.count(old)==count,(i,old,s.count(old)); put(i,s.replace(old,new))
-
-# code fixes
-rep(9,'''print(l4[l4.clock == "spike"].groupby("offset_ms").peak_ms.apply(lambda x: sorted(x.tolist())).to_string())''',
-'''for off, x in l4[l4.clock == "spike"].groupby("offset_ms").peak_ms:
-    print(f"  offset {off:+.0f} ms, {len(x)} files:", " ".join(str(v) for v in sorted(x)))''')
-rep(76,'''for name, col, keep in (("cells with >= 20 phase spikes (variant)", "depth_mod", base.phase_spikes >= 20),
-                        ("exploration time only (variant)", "depth_mod_x", base.phase_spikes_x > 0)):
-    l5 = base.loc[G["L5"]]''','''for name, col, keep in (("exploration time only (variant)", "depth_mod_x", base.phase_spikes_x > 0),):
-    l5 = base.loc[G["L5"]]''')
-
-rep(0,'''increase is the median of the per-cell differences (whisking-rate-l5-increase).''','''increase is the median of the per-cell differences (whisking-rate-l5-increase).
-
-Verification, round 1. An independent verifier found three problems that bear on conclusions,
-and this run corrects them. Whisking periods now leave out licking cycles and the 70 ms after
-each touch, as the claims file's definitions say (they were left in before). Phase tuning now
-uses every phase-analysis cycle of the trial, as the criteria say, and not only the cycles
-inside the sample epoch, a restriction the criteria do not give; the sample-epoch cycles are
-kept for example-cell-phase-modulation, whose criterion names exploration periods, and as a
-variant elsewhere. The touch detector's fraction of touches detected is now read at the
-time point of best percent correct, with ties between thresholds broken at the middle one; the
-earlier rule took the highest hit rate over time points, which rewards a threshold that calls
-everything a touch. Touch detection now runs 50 repetitions per population size (20 before).
-The outputs the verifier asked for are added: per-file touch peaks against the clock offset,
-per-cell touch windows for the L4 outside and L5 cells, the matching rows of
-example-cell-ff-around-touch, the detector at N = 1, and phase depths with at least 20
-spikes.''')
-
-put(12,'''## Measures shared by the claims
-
-Computed once per cell, on the `SpikeTrain` clock, with every reading the claims file lists.
-
-- Touches: onset and offset series paired within each trial. Exploration time: whisking
-  (amplitude > 2.5 deg) or touch, leaving out touches > 100 ms, while the pole is in reach.
-- Onset latency: first 1 ms bin of the PCTH 0 to 50 ms after onset above the pre-touch mean
-  (-50 to 0 ms) plus two s.d.; from first touches (`lat_first`) and from all touches (`lat_all`).
-- Phase tuning: spikes in the phase-analysis cycles of the whole trial (cycles with amplitude
-  > 2.5 deg throughout, monotonic phase, no lick, not within 70 ms after a touch), 12-bin rate
-  histogram, cosine fit, depth A / (A + B). The same cycles counted only in exploration time
-  (`depth_mod_x`) serve example-cell-phase-modulation and a variant elsewhere.
-- Rates: whisking (amplitude > 2.5 deg, leaving out the whisk cycles that hold a lick onset and
-  the 70 ms after each touch, read with and without touch epochs) and non-whisking (>= 100 ms
-  with amplitude < 1.25 deg, no touch, no lick), over all tracked time. The whisking rate without
-  the licking and after-touch exclusions, the earlier run's, is kept as a variant
-  (`_noexcl`). The files give lick onsets only, so a cycle counts as "during licking" when a lick
-  onset falls in it, a standard choice.
-- Minimum ISI: the shortest interval between two spikes of one trial.''')
-
-put(34,'''**Result: not reproduced.** The amplitude and the frequency match: twice the maximum
-Hilbert amplitude averages 15.74 deg over bouts that touch does not break (15.7 in the paper)
-and the whisking frequency 15.76 Hz (15.4). The mean bout duration does not: 91.6 ms with touch
-not breaking bouts and 69.7 ms with it, against 261 +- 26.1 ms, so no reading puts all three
-values in tolerance, which the criterion requires. Most runs of amplitude above 2.5 deg are
-short; counting only bouts that hold a complete cycle (not a reading of the claims file) gives
-213.8 to 238.3 ms, but then the amplitude is 33.9 to 35.7 deg.''')
-put(37,'''**Result: not reproduced.** The number of touches before the response is 3.00 under reading
-(a) and 3.51 under (b), outside 2.33 +- 0.233 under both. The reaction time is 190 ms on average
-over 3093 trials with a lick and a touch, inside the claim's tolerance only because the tolerance
-is the paper's s.d. (367 +- 234 ms); its s.d. here is 700 ms, as 544 trials have their first
-lick before the first touch. Counting only trials whose first lick follows the first touch (a
-variant) gives 420 +- 411 ms.''')
-put(46,'''**Result: not reproduced.** The window covers 19.0 to 20.2% of exploration time under every
-reading, against 15.3 +- 1.53%, so no reading puts the values in tolerance. For cell 23 the
-transition cutoff and the literal one give the same window under every reading: it starts at
-the 8 ms latency and ends at 36 to 38 ms (paper 8 to 40 ms, within tolerance). The fraction of
-exploration spikes in it is 78.4 to 79.1% when the closest onset is read on either side (within
-74.4 +- 7.44%) and 83.6 to 84.6% when it is read as the onset before the spike (outside).''')
-
-put(50,'''## text-whisking-rates
-
-> Spike rates were low in both whisking (0.67 spikes/s) and non-whisking (0.23 spikes/s)
-> periods.
-
-Readings: (a) the example cell; (b) the L4 C2 mean; (c) the L4 C2 median; (d) all L4 C2 spikes
-over all L4 C2 time pooled; whisking read without and with touch epochs. Whisking leaves out
-licking cycles and the 70 ms after each touch; the earlier run's mask without these exclusions
-is shown as a variant.''')
-put(52,'''**Result: not reproduced.** No reading puts both rates in tolerance. The example cell's
-non-whisking rate is 0.227 spikes/s (paper 0.23), but its whisking rate is 0.777 spikes/s with
-touch epochs left out and 2.195 with them in, against 0.67 +- 0.067. The L4 C2 means (1.462 or
-3.698 and 1.303), medians (0.376 or 2.270 and 0.315) and pooled rates (1.475 or 3.436 and 1.406)
-are further off. Leaving out the 70 ms after touch and the licking cycles lowers the example
-cell's whisking rate from 1.257 (the earlier mask, a variant) to 0.777.''')
-put(53,'''## example-cell-phase-modulation
-
-> During exploration the example neuron's spikes are coupled to whisking phase, with a
-> modulation depth close to 1 and near zero spiking at phase 0.
-
-The criterion takes spikes in whisking of exploration periods outside touch, so the
-phase-analysis cycles are counted in exploration time (pole in reach). The fit over the same
-cycles in the whole trial, as Table 1 uses, is shown too.''')
-put(55,'''**Result: reproduced.** Cell 23's modulation depth is 1.000 in exploration time and 1.000
-over the whole trial. In exploration time it fired no spike in the five 30 deg bins centred from
--75 to 45 deg, around phase 0, as the claim states; over the whole trial one spike falls in them
-(0.19 spikes/s in the bin centred at -15 deg). The exploration-time fit rests on 14 spikes, so it
-is not precise; the whole-trial fit rests on 92.''')
-
-rep(56,'''Whisking periods are read here as the claims file defines them, outside touch epochs ("Touch
-epochs are periods of contact. For other epochs theta is band-passed ... whisking epochs have
-amplitude >2.5 deg"; the answer about fig4c-phase-decoding quotes the Methods to the same
-effect). Whisking with touch epochs, which the whisking-rate claims list as a reading of their
-own, is shown here as a variant.''','''Whisking periods are read here as the claims file defines them, outside touch epochs ("Touch
-epochs are periods of contact. For other epochs theta is band-passed ... whisking epochs have
-amplitude >2.5 deg"; the answer about fig4c-phase-decoding quotes the Methods to the same
-effect), leaving out licking cycles and the 70 ms after touch. Whisking with touch epochs, which
-the whisking-rate claims list as a reading of their own, is shown here as a variant. Modulation
-depth uses every phase-analysis cycle of the trial. For L4 outside C2 the two medians of spikes
-per touch (0 and 0) are checked as exact and counted among the 17 values.''')
-put(59,'''**Result: reproduced.** Under the criterion's readings, the transition
-cutoff with whisking periods outside touch epochs, 15 of the 18 values are within tolerance in
-all 64 combinations of the other readings (the 100 and 200 ms curves, the shuffle, the closest
-onset, the phase window width and the latency PCTH), at the threshold for reproduced. The three
-outside tolerance are medians: spikes per first touch (0.704 under the first reading of each
-detail, against 0.87 +- 0.087), modulation depth (0.859 against 0.70 +- 0.07) and whisking rate
-(0.376 against 0.33 +- 0.033). Spikes evoked by touch are 73.8% (median 80.0%) and by touch or
-phase 81.1% (83.3%) under the first reading. With touch epochs in the whisking rate (a variant)
-the count is also 15 of 18 in every combination; with the literal cutoff (a variant) it is 10 to
-14. Twelve of the 27 cells with a phase fit have a depth of 1; with only the 11 cells that have
-at least 20 phase spikes, a variant, the depth median is 0.444.''')
-put(61,'''**Result: blocked (methods_underspecified).** Under the criterion's
-readings the count of values within tolerance is 7 to 9 of 17, which falls on both sides of the
-threshold for partially reproduced (9): 52 combinations give not reproduced and 12 partially,
-the difference coming from the touch-window readings. The medians of spikes per touch, now
-counted among the 17, are not 0 under any reading; the means of spikes per touch (0.31 and 0.15
-under the first reading, against 0.08 and 0.02), the touch-evoked fraction (26.2%, median
-23.8%, against 9.2% and 3.6%), the median modulation depth (0.548 against 0.61 +- 0.061), the
-median whisking rate (1.464 against 1.31 +- 0.131) and the latency mean (8.1 ms over the cells
-with a latency, against 18.5) are outside tolerance. Rates, mean depth and the minimum ISI are
-within it. The literal cutoff, a variant, gives 10 to 11.''')
-put(63,'''**Result: partially reproduced.** Under the criterion's readings 11 to
-13 of the 18 values are within tolerance in every combination, partially reproduced throughout.
-Rates, mean depth (0.182), the median whisking rate (12.82 against 13.5 +- 1.35), the means of
-spikes per touch and the touch-evoked fraction (27.2%, median 22.1% under the first reading) are
-within tolerance. The medians of spikes per first and later touch (0.227 and 0.188 against 0.98
-and 0.42), the median depth (0.106 against 0.13 +- 0.013), the median latency (4 against 8 ms)
-and the median minimum ISI (1.5 against 2.7 ms) are not. The literal cutoff, a variant, gives 8
-to 11.''')
-put(73,'''## phase-mod-l4-inside-outside and phase-mod-l4-vs-l5
-
-> Modulation by whisking phase does not differ between L4 neurons inside and outside C2.
-
-> L4 neurons, inside and outside C2, are more modulated by whisking phase than L5 neurons.
-
-Rank-sum tests of the per-cell modulation depth, from every phase-analysis cycle of the trial;
-cells without spikes in those cycles have no depth and are left out (their numbers are
-printed). Variants: only cells with at least 20 phase spikes, and the cycles counted only in
-exploration time (the earlier run's).''')
-put(75,'''**Result: reproduced.** The rank-sum test of modulation depth
-between L4 C2 (27 cells with a fit, median 0.859) and L4 outside C2 (10 cells, median 0.548)
-gives p = 0.584, so the paper's test finds no difference (paper p = 0.68). With only cells that
-have at least 20 phase spikes (11 and 8 cells, medians 0.444 and 0.496) p = 0.934, and with the
-cycles counted only in exploration time p = 0.971.''')
-put(77,'''**Result: reproduced.** L4 C2 (median 0.859) and L4 outside C2 (0.548)
-are both more phase modulated than L5 (0.106): p = 8.05e-5 and 0.00918 (paper 4.3e-5 and 0.012).
-With only cells that have at least 20 phase spikes (11, 8 and 11 cells), p = 0.00428 and 0.0318;
-with the cycles counted only in exploration time, p = 2.9e-4 and 0.0031.''')
-put(78,'''## whisking-rate-l4-no-change and whisking-rate-l5-increase
-
-> Across L4 neurons, inside and outside C2, spike rate does not change between whisking and
-> non-whisking periods.
-
-> L5 neurons fire modestly but significantly more during whisking than during non-whisking
-> periods.
-
-Wilcoxon signed-rank test of per-cell whisking against non-whisking rate, each group apart,
-whisking read with and without touch epochs. Whisking leaves out licking cycles and the 70 ms
-after each touch (`exclusions` True); the earlier run's mask without them is shown as a
-variant.''')
-put(80,'''**Result: blocked (methods_underspecified).** The two readings of whisking periods give
-different outcomes. With touch epochs left out, neither group changes: L4 C2 p = 0.595 (18 of 31
-cells higher when whisking, median difference +0.074 spikes/s) and L4 outside C2 p = 0.625, so
-the claim is reproduced (paper 0.75 and 0.92). With touch epochs in, L4 C2 changes (p = 1.28e-7,
-29 of 31 higher, +1.18 spikes/s) and L4 outside C2 does not (p = 0.695), which is partially
-reproduced. The earlier mask without the licking and after-touch exclusions, a variant, gives a
-change in L4 C2 under both readings (p = 5.0e-5 and 2.8e-9).''')
-put(82,'''**Result: reproduced.** The signed-rank test is
-significant under both readings of whisking periods (p = 0.0186 without touch epochs and 0.0322
-with them, paper 0.019), and the median of the per-cell differences, the measure the answered
-criterion names, is positive under both (+2.10 and +2.43 spikes/s), with 9 of the 11 cells
-firing more when whisking under each. The group medians, shown only for comparison, are 12.8
-and 11.5 spikes/s when whisking against 12.9 outside whisking (Table 1 gives 13.5 and 12.8). The
-earlier mask, a variant, also gives p < 0.05 under both readings (0.0244 and 0.0137).''')
-put(88,'''**Result: blocked (methods_underspecified).** The claim depends
-on fig3c-touch-spikes-l4c2, which is blocked. Under every one of its 16 readings with the
-transition cutoff the time fraction is outside tolerance: 18.8 to 31.7% of spikes in 17.5 to
-26.3% of exploration time (paper 8.4 +- 13.3% in 3.5%), with the rank-sum test against L4 C2 at
-p < 0.001. Per cell, under the first reading, five cells (34, 36, 37, 39, 40) have windows of 51
-to 86 ms covering 23 to 49% of exploration time; three of them (36, 37, 40) have latencies of 1
-to 5 ms, and cell 34 has no first-touch latency. The literal cutoff, a variant, gives 1.5 to 7.4%
-in 1.2 to 2.6%.''')
-put(94,'''**Result: blocked (methods_underspecified).** The claim depends on
-fig3c-touch-spikes-l4c2. Under the transition cutoff 74.9 to 81.4% of spikes are touch or phase
-coupled in 22.5 to 28.5% of exploration time, and 1 of the 16 readings puts both values in
-tolerance (75.2 +- 19.0% in 22.0 +- 2.2%): circular shuffle, onset before, 100 ms curve, window
-t_w wide in total, 76.4% in 22.5%. The literal cutoff, a variant, gives 41.9 to 67.5% in 10.3 to
-17.7%. With the preferred phase now fitted over the whole trial, the count of readings that
-meet the criterion fell from 4 to 1.''')
-put(96,'''**Result: blocked (methods_underspecified).** The claim depends on
-fig3d-touch-phase-l4c2. None of the 32 readings with the transition cutoff meets the criterion:
-the touch or phase fraction is 42.4 to 65.1% (within 33.0 +- 30.2%), but the time fraction is 28.0
-to 42.8% against 16.9 +- 1.69%. The rank-sum test against L4 C2 gives p = 9.0e-5 to 0.0029. None
-of the literal variant meets it either (5.9 to 12.8% of time).''')
-put(98,'''**Result: blocked (methods_underspecified).** The claim depends on
-fig3d-touch-phase-l4c2. Under the transition cutoff 12 of the 32 readings meet the criterion,
-6 under each latency reading: all 4 with the 100 ms curve and the phase window t_w wide in total,
-1 with the 100 ms curve and +-t_w, and 1 with the 200 ms curve and the total width. Over the 32
-the fraction is 32.9 to 48.9% in 23.6 to 36.4% of time (paper 31.5 +- 16.4% in 26.1 +- 2.61%),
-p against L4 C2 below 2.4e-4. None of the literal variant does (6.7 to 16.1% of time).''')
-put(100,'''**Result: blocked (methods_underspecified).** The claim depends on
-fig3d-touch-phase-l4c2, which is blocked. Under the transition cutoff the phase-only fractions
-meet the criterion in all 16 readings under both latency readings (L4 C2 4.9 to 10.2%, L4
-outside 18.6 to 37.1%, L5 8.3 to 21.4%, the outside mean the largest in each), and so do all 16
-of the literal variant.''')
-rep(101,'''20 repetitions per population size give the mean and the 95% bounds.''','''The fraction of touches detected is the hit rate at the time point of best percent correct (the
-same time point as measure (2b)); thresholds that tie for the best training percent correct are
-broken at the middle one, a standard choice, and the lowest one (the earlier run's rule) is shown
-as a variant. 50 repetitions per population size give the mean and the 95% bounds.''')
-put(104,'''**Result: blocked (methods_underspecified).** The smallest
-population whose mean performance reaches 95% depends on the readings: 14 (fraction detected)
-or 12 (percent correct) neurons with non-touch windows from exploration time; 19, 25 and 25 with
-percent correct and the pre-touch windows (a1), (a2) and (a3); 19, 30 and 25 with the fraction
-detected and the same windows. Only the exploration windows with the fraction detected (14) is
-within 15 +- 1.5. Breaking threshold ties at the lowest threshold, a variant, changes only the
-(a2) fraction-detected value (25). With one neuron, percent correct is 0.618 to 0.642.''')
-put(106,'''**Result: blocked (methods_underspecified).** The claim depends
-on fig4a-touch-detection-c2, which is blocked. Its own criterion holds under every reading: with
-15 outside neurons percent correct is 0.522 to 0.541 (upper bound 0.557 to 0.583) and the
-fraction of touches detected 0.196 to 0.351 (upper bound 0.455 to 0.481), against 0.897 to 0.969
-in C2, and no outside population up to 200 reaches C2's level at 15. One outside neuron performs
-at 0.510 to 0.514 percent correct.''')
-put(111,'''## fig4c-phase-decoding
-
-> Even 1000 L4 neurons give only a rough estimate of whisking phase, a resolution of 24 deg in
-> C2 and 33 deg outside C2 at d' = 1 (76% correct discrimination).
-
-Per cell, spike counts in 120 phase bins for every whisk cycle used for phase tuning, as the
-answered criterion says: complete cycles with amplitude above 2.5 deg throughout, monotonic
-phase, no lick and not within 70 ms after a touch, over the whole trial. 1000 neurons drawn
-with replacement and circularly shifted to uniformly distributed preferred phases (from the
-cosine fit; 0 for the cells without phase spikes); a Poisson naive Bayes decision between two
-phases, 50 test samples per phase and phase difference, phase differences of 6 to 180 deg in 6
-deg steps, 100 runs, median. Open details from the claims file: (1) responses, (a) counts of
-held-out cycles or (b) Poisson counts with the cycle-averaged rates; (2) shifts, (a) random or
-(b) even; (3) empty bins, add-one smoothing of the counts, or under (1b) a floor rate, here one
-spike over all of a cell's cycles and bins (the paper gives no value). Two variants: the same
-cycles inside the sample epoch only (the earlier run's), and every cycle peaking above 2.5 deg
-with one spike spread over the 120 bins (the first run's).''')
-put(114,'''**Result: not reproduced.** Under every reading C2 is worse than outside C2 and far from
-24 deg. With held-out cycle counts and add-one smoothing, neither group reaches 76% correct in
-any run (0.53 and 0.58 at 180 deg). With Poisson rates and add-one smoothing, C2 reaches it at
-102.8 deg (random shifts) or 98.2 deg (even shifts) and outside C2 at 90.0 deg; with a floor
-rate, C2 at 72.0 or 66.0 deg and outside C2 at 41.2 or 36.0 deg. Only the outside value with the
-floor rate and even shifts (36.0) is within 33 +- 3.3. The readings no longer straddle the
-paper's value, as they did when the cycles were restricted to the sample epoch; that
-restriction, now a variant, gives 60.0 deg in C2 and 47.1 outside. The phase-tuning cycles hold
-0.107 spikes per cycle in C2 (median 494 cycles per cell, 4 of 31 cells with no spike).''')
-put(128,'''**Result: blocked (methods_underspecified).** The Figure 1 cell
-(23) matches under no reading: its mean 10 ms count before touch is 0.000 to 0.008 (paper about
-0.03), its peak mean count 0.15 to 1.36, and its FF at the peak 0.61 to 1.82. With pooled touches
-no L4 C2 cell matches (62 units); with grouped touches cell 11 does, in 2 of 394 cell and group
-units (groups of 20 touches: mean counts 0.0305 and 0.0280 before touch and 0.65 and 0.70 at the
-peak, FF 0.99 and 1.00 before and 0.37 and 0.32 at the peak). The two readings of the touches
-give different outcomes under the criterion's rule for other cells.''')
-put(148,'''## whisk-cycle-spikes
-
-> L4 neurons fire few spikes during whisker movements, on average fewer than 0.15 spikes per
-> whisk cycle, which hinders decoding of whisking phase.
-
-Spikes per whisk cycle over the cycles used for phase analysis (amplitude > 2.5 deg, monotonic
-phase, no lick, not within 70 ms after touch), over the whole trial. Readings: L4 C2 or all 41
-L4 cells; mean over cells or over all cycles pooled. As a variant, the same cycles inside the
-sample epoch only (the earlier run's).''')
-put(150,'''**Result: reproduced.** L4 cells fire 0.107 (L4 C2, mean over cells) to
-0.121 (all L4) spikes per phase-analysis whisk cycle, 0.116 and 0.124 pooled, all below 0.15;
-eleven cells are above 0.15. Inside the sample epoch only, a variant, the values are 0.092 to
-0.114.''')
-open(p,'w').write(json.dumps(nb,indent=1,ensure_ascii=False)+"\n")
-print("ok")
+nb=json.load(open('entries/hires-2015/reproduce_hires_2015.ipynb'))
+for i,c in enumerate(nb['cells']):
+    s=''.join(c['source'])
+    if c['cell_type']=='markdown' and (s.startswith('**Result') or s.startswith('## Summary')):
+        print(i, s); print()
 EOF
+```
+
+```
+Mon Dec 14 10:21:58 UTC 2026
+23 **Result: Reproduced on both datasets.** Each dataset's own labels give 31 L4 C2, 10 L4 outside and 11 L5 cells, and the 52 sessions hold 115 trials per neuron on average (s.d. 60.6, 19 to 302); the trials CRCNS marks as used give 114.5 (s.d. 60.0).
+
+26 **Result: Partially reproduced on both datasets.** The 52 recordings and the 17 PV-ires-cre neurons match, but the files name 23 subjects (DANDI; 24 in CRCNS, where Cell 49's file says 'JFXXXX' and its metadata ANM106213), not 21, and the C57BL/6 line has 9 mice and 22 neurons, not 7 and 21; the PV-ires-cre x Ai32 line has 7 neurons, not 8. DANDI leaves the genotype of the 3 VGAT-ChR2 mice empty.
+
+29 **Result: Reproduced on both datasets.** The mean fraction correct over the 52 sessions is 0.741 (s.d. 0.085) over all trials, and the same over the trials CRCNS marks as used, against 0.740 +- 0.086.
+
+32 **Result: Reproduced on both datasets under reading (a), trials pooled.** The pole is in reach for 2.394 s on average, 1.543 s at the shortest and 4.049 s at the longest. Under (b), session means, the range is 1.93 to 3.13 s, outside tolerance.
+
+35 **Result: Partially reproduced.** The peak-to-peak amplitude (twice the bout's maximum Hilbert amplitude, touch not breaking bouts) is 15.74 deg and the frequency 15.75 Hz, both within tolerance, but the bouts last 69.7 to 91.6 ms on average under every reading, far from 261 ms. The two datasets hold identical whisker data.
+
+38 **Result: Partially reproduced on both datasets.** The reaction time is within tolerance (190 ms over all trials with a touch and a lick, 418 to 420 ms when the first lick follows the first touch, against 367 +- 234 ms), but the mice touched the pole 3.46 times before the first lick (3.45 to 3.51 under reading (b)), not 2.33.
+
+41 **Result: Reproduced on both datasets.** Cell 23 is the one L4 C2 cell that matches, 0.727 spikes/s before the sample epoch and 1.754 spikes/s during it, a 2.41-fold increase, with a rank-sum p 
+[... 162 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR; python3 - <<'EOF'
+import re
+t=open('ex1.txt').read()
+cells=re.split(r'######## cell (\d+) ', t)
+d={int(cells[i]):cells[i+1] for i in range(1,len(cells),2)}
+for c in (99,101,104,106,108):
+    for part in re.split(r'== ', d[c])[1:]:
+        head=part.splitlines()[0]
+        fr=[];tm=[];ps=[]
+        for l in part.splitlines()[1:]:
+            m=re.search(r'(\d+\.\d+)\s+(\d+\.\d+)\s+(\d+\.\d+)\s+(\d+)\s+(True|False)\s+(True|False)(\s+(\d+\.\d+))?',l)
+            if m: fr.append(float(m.group(1))); tm.append(float(m.group(3))); 
+            if m and m.group(8): ps.append(float(m.group(8)))
+        print(c, head, 'frac %.1f-%.1f time %.1f-%.1f'%(min(fr),max(fr),min(tm),max(tm)), 'p %.4f-%.4f'%(min(ps),max(ps)) if ps else '')
+part=d[110]
+for l in part.splitlines():
+    if '==' in l or 'holds' in l: print(l)
+import numpy as np
+vals=[ [float(x) for x in re.findall(r'\)\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)',l)[0]] for l in part.splitlines() if re.search(r'\)\s+[\d.]+\s+[\d.]+\s+[\d.]+',l)]
+v=np.array(vals); print('phase-only ranges C2 %.1f-%.1f out %.1f-%.1f L5 %.1f-%.1f'%(v[:,0].min(),v[:,0].max(),v[:,1].min(),v[:,1].max(),v[:,2].min(),v[:,2].max()))
+EOF
+```
+
+```
+Exit code 1
+99 dandi frac 16.7-41.0 time 10.0-31.1 p 0.0000-0.0001
+99 crcns frac 20.0-37.8 time 15.0-29.8 p 0.0000-0.0001
+101 dandi frac 20.9-33.2 time 12.9-25.0 p 0.0000-0.0001
+101 crcns frac 21.6-29.3 time 13.5-21.3 p 0.0000-0.0001
+104 dandi, phase window pm frac 78.7-87.5 time 32.4-50.3 
+104 dandi, phase window total frac 74.0-83.4 time 26.2-40.8 
+104 crcns, phase window pm frac 80.1-87.5 time 35.8-51.4 
+104 crcns, phase window total frac 74.5-83.5 time 27.1-41.8 
+106 dandi, phase window pm frac 50.5-83.8 time 37.9-71.7 p 0.0001-0.9637
+106 dandi, phase window total frac 40.1-68.9 time 29.8-57.0 p 0.0000-0.0950
+106 crcns, phase window pm frac 52.8-80.8 time 37.8-65.4 p 0.0032-0.7614
+106 crcns, phase window total frac 40.8-62.9 time 29.1-50.6 p 0.0001-0.0485
+108 dandi, phase window pm frac 44.6-68.7 time 35.0-63.8 p 0.0000-0.0331
+108 dandi, phase window total frac 33.7-57.1 time 25.0-52.3 p 0.0000-0.0069
+108 crcns, phase window pm frac 53.5-65.2 time 45.8-59.9 p 0.0001-0.0535
+108 crcns, phase window total frac 40.4-51.1 time 33.0-44.8 p 0.0000-0.0053
+== dandi, phase window pm
+                            reading   L4C2  L4out     L5  holds
+  readings where the claim holds: 0 of 16
+[... 12 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd  cat > $TMPDIR/concl.py <<'PYEOF'
+import json
+p='entries/hires-2015/reproduce_hires_2015.ipynb'
+nb=json.load(open(p)); C=nb['cells']
+R={}
+R[53]="""**Result: Blocked, methods underspecified.** With the touches with ICI > 250 ms pooled (reading (a) of the touches), Cell 23's mean 10 ms count before touch is 0.003, not 0.03, and its FF at the window of peak count (mean 0.635) is 1.43 to 1.47, above 1; no L4 C2 cell matches. With the touches split into the groups of fig6s1b (reading (b)), no group of Cell 23 matches, but one group of Cell 11 matches under two of the four groupings (ICI from the offset with OPTICS minimum points N, ICI from the onset with minimum points 5) on both datasets, of 422 groups tested; the pre-touch count is within 0.03 +- 0.003 in only 9 to 10 of them. The two readings of the touches give different outcomes, and within the per-group reading the groupings disagree too, so no reading has a better basis (see the record)."""
+R[62]="""**Result: Reproduced on both datasets.** Cell 23's modulation depth is 1.000 (15 spikes in the phase mask; 1.000 with the loose mask, 118 to 119 spikes), and the rate is 0 in the bins around phase 0. An untuned cell with the same spikes would give a depth of 0.45 (95th percentile 0.90) in the main mask and 0.17 (95th percentile 0.31 to 0.32) in the loose mask, so the depth of 1 is above chance under both masks."""
+R[67]="""**Result: Partially reproduced on both datasets.** 14 to 15 of the 18 values are within tolerance (all 9 means), the medians of spikes per first touch (0.70), modulation depth (0.81 to 0.82) and whisking rate (0.86 or 0.39) being outside, and the median latency too when it is read from first touches. The touch or phase share is 80.1% (DANDI) or 83.0% (CRCNS), within 75.2 +- 19.0%. Leaving out intervals under 1 ms does not change the minimum ISI (median 2.3 ms)."""
+R[70]="""**Result: Partially reproduced.** 8 to 9 of 18 values on DANDI and 6 to 7 on CRCNS are within tolerance. Spikes per touch (0.29 to 0.31 per first touch), the touch-coupled share (22.9 to 25.6%) and the touch or phase share (80.8% DANDI, 70.6% CRCNS, against 33.0 +- 30.2%) are all higher than Table 1 gives, and a latency is found for 6 to 10 cells, not 4."""
+R[73]="""**Result: Partially reproduced.** 10 to 12 of the 18 values are within tolerance on both datasets: all 9 means on DANDI and 8 on CRCNS (the touch or phase share, 62.1% against 31.5 +- 16.4%, is not), and 1 to 3 (DANDI) or 2 to 4 (CRCNS) of the 9 medians. The median minimum ISI is 1.5 ms (DANDI) or 1.3 ms (CRCNS) against 2.7, with or without the intervals under 1 ms, so those intervals do not set it."""
+R[85]="""**Result: Reproduced on both datasets.** The modulation depths of L4 C2 (median 0.81 to 0.82) and L4 outside (0.60 to 0.68) cells do not differ (rank-sum p = 0.34 on DANDI, 0.86 on CRCNS; 0.35 to 0.40 with the loose mask). The test has little power: the L4 C2 cells have a median of 6 to 8 spikes in the main mask (24 of 31 under 30), and an untuned cell with their spikes would have a median depth of 0.52 to 0.59. The variants agree: the depth less that of an untuned cell (p = 0.085 to 0.36) and the cells with at least 30 spikes (p = 0.37 to 0.93) show no difference either."""
+R[87]="""**Result: Reproduced on both datasets.** L4 C2 (p = 0.0002 to 0.0003) and L4 outside (p = 0.006) cells are more phase modulated than L5 (median 0.08 to 0.11), and with the loose mask too (p = 5.8e-5 to 8.4e-5 and 0.017 to 0.02). Part of the L4 depth is small-sample bias: with the main mask, the depth less that of an untuned cell with the same spikes does not differ from L5 (p = 0.14 to 0.47), nor does it over the 7 L4 C2 and 5 L4 outside cells with at least 30 spikes (p = 0.079 to 0.26). With the loose mask, which holds more spikes, the L4 C2 and outside cells with at least 30 spikes (15 to 16 and 10) are more modulated than L5 (p = 0.0022 to 0.004 and 0.017 to 0.02)."""
+R[90]="""**Result: Blocked, methods underspecified.** The two readings of whisking time give different outcomes, and the criterion blocks the claim when they do. With whisking read as (ii), leaving out cycles during licking or within 70 ms after touch, the signed-rank test finds no change in L4 C2 (p = 0.68, median difference 0.06 to 0.08 spikes/s) or L4 outside (p = 0.70). With whisking read as (i), the L4 C2 cells fire more during whisking (median difference 0.62 to 0.63 spikes/s, p = 2.8e-5 to 7.8e-5); the outside cells do not (p = 0.43)."""
+R[97]="""**Result: Blocked, methods underspecified.** The readings disagree, and the criterion blocks the claim when they do. The touch-coupled share is within tolerance under all 16 readings (68.0 to 77.0%), but the time share is within tolerance under 12 of the 16 readings on each dataset, falling to 13.0 to 13.3% under two circular-shuffle readings and rising to 16.6 to 17.5% under some readings with the 0 to 200 ms range. Under the first reading (all-touch latency, uniform shuffle, nearest onset before, 0 to 100 ms) the values are 73.5% in 14.9% of time (DANDI) and 72.6% in 14.4% (CRCNS), against 70.6% in 14.9%."""
+R[100]="""**Result: Blocked, methods underspecified, as the claim depends on fig3c-touch-spikes-l4c2.** Under every reading the claim fails: the share of exploration time in touch windows is 10.0 to 31.1%, far from 3.5 +- 0.35%, and the touch-coupled share (16.7 to 41.0%) is within tolerance under only a few readings. The rank-sum test against L4 C2 gives p < 0.001 with the outside median lower under every reading."""
+R[102]="""**Result: Blocked, methods underspecified, as the claim depends on fig3c-touch-spikes-l4c2.** The readings disagree here too: both values are within tolerance under 18 of the 32 readings on DANDI and 16 on CRCNS (touch-coupled share 20.9 to 33.2%, time share 12.9 to 25.0%, against 24.0% in 19.0%). Under the first reading the L5 cells have 27.1% (DANDI) and 27.5% (CRCNS) touch-coupled spikes in 17.7% and 17.8% of exploration time, below L4 C2 (p < 0.001)."""
+R[105]="""**Result: Blocked, methods underspecified, as the claim depends on fig3c-touch-spikes-l4c2.** With each spike indexed to the preferred phase of its own whisk cycle, no reading gives both values on either dataset: the touch or phase share is within tolerance under every reading (74.0 to 87.6%), but the share of exploration time is 26.2 to 51.4%, against 22.0 +- 2.2%. Under the first reading it is 80.1% in 32.4% (DANDI, +-t_w) or 77.2% in 26.2% (t_w in total). The phase cutoffs t_w reach 49 to 100 ms in several cells, so their phase windows take whole cycles."""
+R[107]="""**Result: Blocked, methods underspecified, as the claim depends on fig3d-touch-phase-l4c2.** Under no reading do both values match on either dataset (touch or phase share 40.1 to 83.8%, time share 29.1 to 71.7%, against 33.0% in 16.9%)."""
+R[109]="""**Result: Blocked, methods underspecified, as the claim depends on fig3d-touch-phase-l4c2.** Both values match under 2 of the 32 readings on DANDI (window t_w in total) and none on CRCNS; the time share is 25.0 to 63.8%, against 26.1%, and the touch or phase share 33.7 to 68.7%, against 31.5 +- 16.4%."""
+R[111]="""**Result: Blocked, methods underspecified, as the claim depends on fig3d-touch-phase-l4c2.** The readings disagree: with the window t_w in total the claim holds under 8 of 16 readings on DANDI and 11 on CRCNS, with +-t_w under none. Under the first reading the phase-only shares are 6.7, 58.0 and 19.5% (DANDI, +-t_w) or 3.8, 40.4 and 11.3% (t_w in total), against 4.6, 23.8 and 7.6%."""
+R[116]="""**Result: Blocked, methods underspecified.** The number of L4 C2 neurons that detects 95% of touches, with the time point chosen on the training half and 50 repetitions, is 17 (fraction detected) or 19 (percent correct) with the non-touch window ending at onset, 25 to 27 with the window -30 to -20 ms, 21 to 23 with all pre-touch windows and 11 to 12 with exploration windows away from touch, on both datasets; none is within 13.5 to 16.5, and the criterion blocks the claim unless all are. Under the five seeds the first reading gives 18, 19, 17, 18 and 16. At 15 neurons 0.91 to 0.97 of touches are detected."""
+R[118]="""**Result: Blocked, methods underspecified, as the claim depends on fig4a-touch-detection-c2.** Reading (a) holds under every reading on both datasets: at 15 neurons the outside population detects 0.28 to 0.38 of touches (51 to 54% correct) against 0.91 to 0.97 for C2, with the 95% bounds apart. Reading (b) fails under one reading: with the fraction detected and the non-touch window ending at onset the outside population reaches 95% at 182 (DANDI) or 168 (CRCNS) neurons; in percent correct it never exceeds 62%."""
+R[124]="""**Result: Blocked, methods underspecified.** With the classifier trained on half of each neuron's cycles and tested on the other half, no phase difference reaches 76% correct under any of the 8 readings on either dataset, for C2 or outside cells: the best percent correct, at any difference up to 180 deg, is 0.56 to 0.59 (median of 100 runs). The response these readings take, the spikes of one 3 deg bin, holds too few spikes to tell phases apart, so the paper's decoder must have used another; the paper does not say what the population response to a phase is."""
+R[133]="""**Result: Partially reproduced on both datasets.** The first group is less variable than random samples in Cell 23 under every reading and in 28 of the 28 or 29 L4 C2 cells with enough touches. All of a cell's groups are so in only 2 to 8 of the 28 or 29 cells, and in Cell 23 under no reading, because the fifth group, in the 15 cells that have five, holds the touches left over and has p of 0.996 to 1.0 (median); the first four groups are less variable in 12 to 20 of the cells."""
+R[139]="""**Result: Blocked, methods underspecified.** The readings disagree. With the touches pooled and a 2.3 ms refractory period the model's mean FF (0.76 to 0.77) is above the data's (0.69 to 0.70) by less than the sum of the s.e.m. on DANDI (0.066 against 0.083) and on CRCNS (0.080 against 0.080), and the sign test gives p = 0.09 on DANDI and 0.002 on CRCNS; with each cell's own minimum ISI (intervals under 1 ms left out), (b) holds on both and (a) on CRCNS only. With the touches per group, both comparisons hold under all 8 combinations on DANDI (data 0.62 to 0.66, model 0.72 to 0.76) and under 6 of 8 on CRCNS, (a) failing with the groups of ICI from the offset and OPTICS minimum points 5."""
+for i,s in R.items():
+    assert ''.join(C[i]['source']).startswith('**Result'), i
+    C[i]['source']=s.splitlines(keepends=True)
+open(p,'w').write(json.dumps(nb, indent=1, ensure_ascii=False)+"\n")
+print("ok")
+PYEOF
+python3 $TMPDIR/concl.py
 ```
 
 ```
@@ -1747,1037 +2309,627 @@ ok
 **Agent calls Bash**
 
 ```bash
-python - <<'EOF'
+cd  python3 - <<'EOF'
 import json
-p='reproduce_hires_2015.ipynb'; nb=json.load(open(p))
-C=nb['cells']
-s=''.join(C[151]['source'])
-old_tab=s[s.index('| Claim | Outcome |'):s.index('How the analysis differs')]
-new_tab='''| Claim | Outcome |
-|---|---|
-| recordings-counts | reproduced |
-| recordings-mice | not reproduced |
-| behavior-performance | reproduced |
-| behavior-sample-epoch | reproduced |
-| behavior-whisking-bouts | not reproduced |
-| behavior-touches-reaction | not reproduced |
-| example-cell-rates | reproduced |
-| example-cell-sample-ff | reproduced |
-| example-cell-touch-window | not reproduced |
-| example-cell-ff-around-touch | blocked: methods underspecified |
-| text-spikes-per-touch | reproduced |
-| text-whisking-rates | not reproduced |
-| example-cell-phase-modulation | reproduced |
-| table1-l4-c2 | reproduced |
-| table1-l4-outside | blocked: methods underspecified |
-| table1-l5 | partially reproduced |
-| latency-determinable | not reproduced |
-| l4-outside-weaker-touch | reproduced |
-| l5-higher-rates | reproduced |
-| phase-mod-l4-inside-outside | reproduced |
-| phase-mod-l4-vs-l5 | reproduced |
-| whisking-rate-l4-no-change | blocked: methods underspecified |
-| whisking-rate-l5-increase | reproduced |
-| fig3c-touch-spikes-l4c2, fig3c-touch-spikes-outside, fig3c-touch-spikes-l5 | blocked: methods underspecified |
-| fig3d-touch-phase-l4c2, fig3d-touch-phase-outside, fig3d-touch-phase-l5, fig3d-phase-only | blocked: methods underspecified |
-| fig4a-touch-detection-c2, fig4a-touch-detection-outside | blocked: methods underspecified |
-| fig4b-touch-time-precision | not reproduced |
-| fig4c-phase-decoding | not reproduced |
-| fig5c-modulation-index | reproduced |
-| fig5-modulation-correlations | blocked: methods underspecified |
-| fig6s1b-clusters-less-variable | reproduced |
-| fig6cd-ff-near-binomial | reproduced |
-| fig6d-not-refractory | blocked: methods underspecified |
-| fig6e-sample-epoch-ff, fig6e-random-38ms-ff, fig6e-touch-38ms-ff, fig6e-touch-10ms-ff, fig6e-similar-touch-ff | reproduced |
-| whisk-cycle-spikes | reproduced |
+p='entries/hires-2015/reproduce_hires_2015.ipynb'
+nb=json.load(open(p)); C=nb['cells']
+def rep(i,a,b):
+    s=''.join(C[i]['source']); assert a in s,(i,a); C[i]['source']=s.replace(a,b).splitlines(keepends=True)
+rep(118,"against 0.91 to 0.97 for C2","against 0.89 to 0.97 for C2")
+rep(118,"in percent correct it never exceeds 62%.","in percent correct it never exceeds 63%.")
+rep(87,"With the loose mask, which holds more spikes, the L4 C2","With the loose mask, which holds more spikes, the depth less that of an untuned cell is higher than L5 for the outside cells (p = 0.035) but not for the C2 cells (p = 0.057 to 0.12), and the L4 C2")
+# table1 cells: print the ISI reading (b)
+for i in (66,69,72):
+    s=''.join(C[i]['source'])
+    cl = {66:"L4C2",69:"L4OUT",72:"L5"}[i]
+    s=s.rstrip('\n')+f'\n    isi_b = CELLS[k].loc[{cl}, "min_isi_1ms"]\n    print(f"  minimum ISI leaving out intervals under 1 ms: mean {{isi_b.mean():.3f}}, median {{isi_b.median():.3f}} ms")\n'
+    C[i]['source']=s.splitlines(keepends=True)
+    print(s[-400:])
+open(p,'w').write(json.dumps(nb, indent=1, ensure_ascii=False)+"\n")
+EOF
+```
 
-Of the 45 claims, 22 are reproduced, 1 partially reproduced, 8 not reproduced and 14 blocked as
-methods underspecified. After the first verification round five outcomes changed.
-behavior-whisking-bouts, behavior-touches-reaction and example-cell-touch-window go from
-partially reproduced to not reproduced: their criteria require every value within tolerance
-and give no partial rule, and the bout duration, the touch count and the time fraction fail
-under every reading. whisking-rate-l4-no-change goes from partially reproduced to blocked: with
-whisking leaving out licking and the 70 ms after touch, as the claims file defines it, L4 C2
-shows no change when touch epochs are left out (p = 0.595) and a change when they are in (p =
-1.28e-7). fig4c-phase-decoding goes from blocked to not reproduced: with the phase-tuning cycles
-of the whole trial every reading puts C2 at 66 deg or more (or never at 76% correct) and worse
-than outside C2.
+```
+for k in DS:
+    print(f"== {k}, 31 L4 C2 cells (whisking (i), latency from first touches)")
+    print(table1(k, L4C2).round(3).to_string())
+    print(table1_judge(k, "L4C2", L4C2).to_string())
+    isi_b = CELLS[k].loc[L4C2, "min_isi_1ms"]
+    print(f"  minimum ISI leaving out intervals under 1 ms: mean {isi_b.mean():.3f}, median {isi_b.median():.3f} ms")
+
+for k in DS:
+    print(f"== {k}, 10 L4 cells outside C2")
+    print(table1(k, L4OUT).round(3).to_string())
+    print(table1_judge(k, "L4out", L4OUT).to_string())
+    isi_b = CELLS[k].loc[L4OUT, "min_isi_1ms"]
+    print(f"  minimum ISI leaving out intervals under 1 ms: mean {isi_b.mean():.3f}, median {isi_b.median():.3f} ms")
+
+for k in DS:
+    print(f"== {k}, 11 L5 cells")
+    print(table1(k, L5).round(3).to_string())
+    print(table1_judge(k, "L5", L5).to_string())
+    isi_b = CELLS[k].loc[L5, "min_isi_1ms"]
+    print(f"  minimum ISI leaving out intervals under 1 ms: mean {isi_b.mean():.3f}, median {isi_b.median():.3f} ms")
+```
+
+**Agent calls Bash**
+
+```bash
+cd  cat > $TMPDIR/summ.py <<'PYEOF'
+import json
+p='entries/hires-2015/reproduce_hires_2015.ipynb'
+nb=json.load(open(p)); C=nb['cells']
+i=155
+assert ''.join(C[i]['source']).startswith('## Summary')
+rows = """recordings-counts | reproduced
+recordings-mice | partially reproduced
+behavior-performance | reproduced
+behavior-sample-epoch | reproduced
+behavior-whisking-bouts | partially reproduced
+behavior-touches-reaction | partially reproduced
+example-cell-rates | reproduced
+example-cell-sample-ff | reproduced
+example-cell-touch-window | not reproduced
+example-cell-ff-around-touch | blocked (methods underspecified)
+text-spikes-per-touch | reproduced
+text-whisking-rates | not reproduced
+example-cell-phase-modulation | reproduced
+table1-l4-c2 | partially reproduced
+table1-l4-outside | partially reproduced
+table1-l5 | partially reproduced
+latency-determinable | partially reproduced
+l4-outside-weaker-touch | reproduced
+l5-higher-rates | reproduced
+phase-mod-l4-inside-outside | reproduced
+phase-mod-l4-vs-l5 | reproduced
+whisking-rate-l4-no-change | blocked (methods underspecified)
+whisking-rate-l5-increase | reproduced
+fig3c-touch-spikes-l4c2 | blocked (methods underspecified)
+fig3c-touch-spikes-outside | blocked (depends on fig3c-touch-spikes-l4c2; fails under every reading)
+fig3c-touch-spikes-l5 | blocked (depends on fig3c-touch-spikes-l4c2)
+fig3d-touch-phase-l4c2 | blocked (depends on fig3c-touch-spikes-l4c2; fails under every reading)
+fig3d-touch-phase-outside | blocked (depends on fig3d-touch-phase-l4c2; fails under every reading)
+fig3d-touch-phase-l5 | blocked (depends on fig3d-touch-phase-l4c2)
+fig3d-phase-only | blocked (depends on fig3d-touch-phase-l4c2)
+fig4a-touch-detection-c2 | blocked (methods underspecified)
+fig4a-touch-detection-outside | blocked (depends on fig4a-touch-detection-c2)
+fig4b-touch-time-precision | not reproduced
+fig4c-phase-decoding | blocked (methods underspecified)
+fig5c-modulation-index | reproduced
+fig5-modulation-correlations | reproduced
+fig6s1b-clusters-less-variable | partially reproduced
+fig6cd-ff-near-binomial | reproduced
+fig6d-not-refractory | blocked (methods underspecified)
+fig6e-sample-epoch-ff | reproduced
+fig6e-random-38ms-ff | reproduced
+fig6e-touch-38ms-ff | reproduced
+fig6e-touch-10ms-ff | reproduced
+fig6e-similar-touch-ff | reproduced
+whisk-cycle-spikes | reproduced"""
+table = "| Claim | Outcome |\n|---|---|\n" + "\n".join(f"| {r.split(' | ')[0]} | {r.split(' | ')[1]} |" for r in rows.splitlines())
+text = f"""## Summary
+
+A failure to reproduce here may be a failure of this attempt, not of the paper: see the
+reasoning and the differences from the paper's method.
+
+The two datasets give the same outcome on every claim. Where a criterion runs several readings
+and blocks the claim when they disagree, the claim is blocked, with every reading shown; a claim
+that depends on a blocked claim is blocked for the same reason, and its section says what every
+reading gave. 21 claims are reproduced, 8 partially reproduced, 3 not reproduced and 13 blocked.
+
+{table}
+
+How the analysis differs from the paper's. Touch onsets, whisker angle, Hilbert amplitude and
+phase are taken from the files. Whisking cycles run between phase wraps; "during licking" is read
+as a cycle holding a lick onset. Every reading of the touch windows that the claims file names is
+run; the first (all-touch latency, nearest onset before the spike, spike times shuffled uniformly
+over exploration time, a 0 to 100 ms range) is the one used where a single window is needed. The
+phase window indexes each spike to the preferred phase of its own whisk cycle. The touch
+detector picks its time point on the training half; the phase decoder trains and tests on
+separate halves of each neuron's cycles. The decoders' thresholds (middle of tied optima) and the
+refractory model follow the claims file's readings, which the paper does not settle. The touch
+groups take N as 20% of the touches rounded down. Each modulation depth is shown beside that of
+an untuned cell with the same spikes, as a reference only.
+
+What was found about the datasets.
+
+- DANDI:000013 shifts the spikes of Cell 20 (`AA1050`, sub-anm226694) 10 ms later than the
+  whisker data: its touch latency is 18 ms in DANDI, 8 ms in CRCNS and 8 ms in the authors'
+  metadata. The other Hires-lab sessions were shifted by the conversion; this one was not. The
+  analysis takes the files as they are, and the CRCNS results beside them show the effect.
+- In CRCNS:ssc-5 the whisker time vectors of the Hires-lab sessions start 10 ms after the ephys
+  ones (in ms, as their `timeUnit` says); the loader uses that offset, as the dataset's
+  `S1datasetWrapper.m` does. For Cell 40 (`JY0941`) the time vectors give the 10 ms offset but
+  the wrapper and DANDI give none, and its weak touch response cannot settle which is right.
+- Spike times differ between the two datasets by about 0.4 to 0.5 ms (median), up to 5 ms in some
+  trials, and 12 sessions differ in the number of spikes in a few trials.
+- The subject identifiers give 23 mice (24 in CRCNS, where Cell 49's file says "JFXXXX"), not
+  21; the C57BL/6 and PV x Ai32 neuron counts differ by one from the paper's; DANDI leaves the
+  genotype of the three VGAT-ChR2 mice empty.
+- Two pairs of distinct recordings share an internal cell identifier (Cells 9 and 28, Cells 18
+  and 19); no recording is deposited twice.
+- DANDI's pole position, labelled mm, holds values near 6e11; the CRCNS metadata gives the whisker
+  of two L4 C2 cells as C1 and of three as C1 and C2, and three CRCNS sessions hold two whiskers,
+  of which DANDI keeps the first without saying which whisker it is.
+- A few cells have interspike intervals under 1 ms (11 in 4 cells, one L4 C2 and three L5).
+"""
+C[i]['source']=text.splitlines(keepends=True)
+open(p,'w').write(json.dumps(nb, indent=1, ensure_ascii=False)+"\n")
+PYEOF
+python3 $TMPDIR/summ.py && echo ok
+```
+
+```
+ok
+```
+
+**Agent calls Bash**
+
+```bash
+cd  python3 - <<'EOF'
+import json, uuid
+p='entries/hires-2015/reproduce_hires_2015.ipynb'
+nb=json.load(open(p))
+print(nb['nbformat'], nb['nbformat_minor'], sum('id' in c for c in nb['cells']), len(nb['cells']))
+n=0
+for c in nb['cells']:
+    if nb['nbformat_minor']>=5 and 'id' not in c:
+        c['id']=uuid.uuid4().hex[:8]; n+=1
+    if c['cell_type']=='code':
+        c['outputs']=[]; c['execution_count']=None
+print('ids added', n)
+open(p,'w').write(json.dumps(nb, indent=1, ensure_ascii=False)+"\n")
+EOF
+date -u
+```
+
+```
+4 5 153 157
+ids added 4
+Mon Dec 14 10:23:39 UTC 2026
+```
+
+**Agent calls Bash**
+
+```bash
+cd entries/hires-2015; python3 - <<'EOF'
+s=open('README.md').read()
+old=s[s.index('| Outcome | Claims |'):s.index('Checks made:')]
+new='''| Outcome | Claims |
+|---|---|
+| Reproduced | 21 |
+| Partially reproduced | 8 |
+| Not reproduced | 3 |
+| Blocked, methods underspecified | 13 (6 where the readings of a method disagree, 7 that depend on one of these) |
+
+The counts of cells, the behaviour, the example cell of Figure 1, the group comparisons of
+Figure 2, the modulation of touch responses (Figure 5) and the Fano factors of Figure 6 are
+reproduced. The whisking bout durations, the example cell's touch window, the whisking rates of
+the text and the decoding of the time since touch (Figure 4B) are not. The touch- and
+phase-coupled spikes of Figure 3, the touch detection of Figure 4A, the phase decoding of Figure
+4C, the refractory model of Figure 6D, the example cell's counts around touch and the L4 whisking
+rate comparison are blocked: the readings of the method that the claims file names give
+different outcomes, or, for Figure 4C, none reaches the paper's result.
 
 '''
-s=s.replace(old_tab,new_tab)
-s=s.replace('''  cycles and bins) and the smaller pseudocount of the time decoder (0.01). Whisking periods for
-  Table 1 are read as the claims file defines them, outside touch epochs. Standard choices that
-  are not expected to change a result: the polynomial's conditioning, the guard around touches
-  for non-touch windows, the random seeds.''','''  cycles and bins) and the smaller pseudocount of the time decoder (0.01). Whisking periods for
-  Table 1 are read as the claims file defines them, outside touch epochs, leaving out licking
-  cycles and the 70 ms after each touch. Standard choices that are not expected to change a
-  result: the polynomial's conditioning, the guard around touches for non-touch windows, the
-  random seeds. Choices that are shown both ways: how ties between thresholds of the touch
-  detector are broken (the middle one, the lowest as a variant), and the cycle holding a lick
-  onset standing for "during licking", as the files hold lick onsets only.''')
-s=s.replace('''- Fewer repetitions than a reader might expect where the paper does not give a number: 20 per
-  population size for touch detection.''','''- Fewer repetitions than a reader might expect where the paper does not give a number: 50 per
-  population size for touch detection.''')
-assert '50 per' in s and 'middle one' in s
-C[151]['source']=s.rstrip("\n").splitlines(keepends=True)
-open(p,'w').write(json.dumps(nb,indent=1,ensure_ascii=False)+"\n")
+s=s.replace(old,new)
+s=s.replace("Checks made: the group labels,","Checks made: the group labels, whether each event variable marks onsets or durations,")
+open('README.md','w').write(s)
+e=open('entry.yaml').read().replace("runtime_minutes: 25","runtime_minutes: 30")
+open('entry.yaml','w').write(e)
 EOF
-grep -n "—\|rather" reproduce_hires_2015.ipynb hires.py | head
+cat README.md | sed -n 8,40p
 ```
 
 ```
-(Bash completed with no output)
+A failure to reproduce here may be a failure of this attempt, not of the paper: see the
+reasoning and the differences from the paper's method.
+
+| Outcome | Claims |
+|---|---|
+| Reproduced | 21 |
+| Partially reproduced | 8 |
+| Not reproduced | 3 |
+| Blocked, methods underspecified | 13 (6 where the readings of a method disagree, 7 that depend on one of these) |
+
+The counts of cells, the behaviour, the example cell of Figure 1, the group comparisons of
+Figure 2, the modulation of touch responses (Figure 5) and the Fano factors of Figure 6 are
+reproduced. The whisking bout durations, the example cell's touch window, the whisking rates of
+the text and the decoding of the time since touch (Figure 4B) are not. The touch- and
+phase-coupled spikes of Figure 3, the touch detection of Figure 4A, the phase decoding of Figure
+4C, the refractory model of Figure 6D, the example cell's counts around touch and the L4 whisking
+rate comparison are blocked: the readings of the method that the claims file names give
+different outcomes, or, for Figure 4C, none reaches the paper's result.
+
+Checks made: the group labels, whether each event variable marks onsets or durations, subjects, trial counts, spike counts and whisker arrays of the two
+[... 9 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd  && python tools/entry.py all entries/000013-hires-2015 2>&1 | tail -5
+cd entries/hires-2015; python3 - <<'EOF'
+s=open('README.md').read()
+a=s[s.index('Checks made:'):s.index('Problems found:')]
+b='''Checks made: the group labels, subjects, trial counts, spike counts and whisker arrays of the two
+datasets were compared cell by cell; each event variable (pole in reach, licks, touch onsets and
+offsets) was checked to mark onsets or durations; the stored Hilbert amplitude and phase against a
+band-pass and Hilbert transform of the angle; the clock of spikes against whiskers, by each cell's
+touch latency against the authors' metadata; recordings deposited twice; interspike intervals; the
+md5 of the CRCNS tarball. '''
+s=s.replace(a,b); open('README.md','w').write(s)
+EOF
+date -u; cd  timeout 6500 python tools/entry.py all entries/hires-2015 > $TMPDIR/run2.log 2>&1; echo exit $?; date -u; tail -5 $TMPDIR/run2.log
 ```
 
 ```
-Installed kernelspec registry-000013-hires-2015 in executed/000013-hires-2015/.venv/share/jupyter/kernels/registry-000013-hires-2015
+Mon Dec 14 10:23:53 UTC 2026
+exit 0
+Mon Dec 14 10:52:23 UTC 2026
+Installed kernelspec registry-hires-2015 in executed/hires-2015/.venv/share/jupyter/kernels/registry-hires-2015
 0 error(s)
-pass  reproduce_hires_2015.ipynb  (741 s)
+pass  reproduce_hires_2015.ipynb  (1700 s)
 ```
 
 **Agent calls Bash**
 
 ```bash
-python $TMPDIR/out.py 9 76 | tail -20; python $TMPDIR/out.py 58 60 62 79 103 105 113 127 149 | grep -n "within tolerance\|p = \|smallest\|explore \|  0.5\|median_deg\|deg (24\|mean over cells\|rows that match" | head -40
-```
-
-```
-0.0        15.0  10.466667   8.0   7.0  25.0
-spike clock: L4 C2 touch peak, files without offset median 8 ms (n=15), files with the 10 ms offset median 12 ms (n=16); rank sum p = 0.0157
-voltage clock: L4 C2 touch peak, files without offset median 8 ms (n=15), files with the 10 ms offset median 22 ms (n=16); rank sum p = 2.14e-05
-peak over pre-touch rate, L4 C2 cells, spike clock: median 15.3-fold, min 2.9
-
-L4 C2, rate 0-30 ms after over 50 ms before touch: true onsets median 3.72, shifted onsets median 0.99
-L4 C2 touch-peak latency per file under the spike clock, by the file's spike-clock offset (ms):
-  offset -10 ms, 16 files: 7 10 10 10 11 11 11 11 12 13 14 14 17 17 17 23
-  offset +0 ms, 15 files: 7 7 7 8 8 8 8 8 10 10 10 11 13 17 25
-
-===== 76 ['claim:phase-mod-l4-vs-l5']
-L4C2 vs L5: medians 0.859 vs 0.106, rank sum p = 8.05e-05, holds: True
-L4out vs L5: medians 0.548 vs 0.106, rank sum p = 0.00918, holds: True
-variant, cells with >= 20 phase spikes: {'L4C2': 11, 'L4out': 8, 'L5': 11}
-  L4C2 0.444 vs L4out 0.496: p = 0.934
-  L4C2 0.444 vs L5 0.106: p = 0.00428
-  L4out 0.496 vs L5 0.106: p = 0.0318
-exploration time only (variant): L4C2 n 25 median 1.000 vs L5 n 11 median 0.141, rank sum p = 0.000291
-exploration time only (variant): L4out n 10 median 0.980 vs L5 n 11 median 0.141, rank sum p = 0.0031
-
-[... 41 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-python - <<'EOF'
-import re
-p='attempts/000013-hires-2015-01.yaml'; s=open(p).read()
-def block(cid, new):
-    global s
-    i=s.index(f"- claim: {cid}\n")
-    j=s.find("\n- claim: ", i+5)
-    if j<0: j=s.index("\nfindings:", i)
-    s=s[:i]+new.rstrip("\n")+s[j:]
-block("behavior-whisking-bouts",'''- claim: behavior-whisking-bouts
-  outcome: not_reproduced
-  notebook: reproduce_hires_2015.ipynb
-  output: claim:behavior-whisking-bouts
-  measured:
-  - 91.6
-  - 15.74
-  - 15.76
-  notes: Measured values are for peak-to-peak as twice the Hilbert amplitude with touch not
-    breaking bouts. Amplitude 15.74 deg and frequency 15.76 Hz match; the mean bout duration is
-    91.6 ms (69.7 ms when touch breaks bouts) against 261 +- 26.1 ms, so no reading puts all three
-    in tolerance, which the criterion requires; it gives no rule for a partial match. Bouts holding
-    a complete cycle (a variant outside the claims file) last 213.8 to 238.3 ms but then have
-    amplitudes of 33.9 to 35.7 deg. Partially reproduced before the first verification round.''')
-block("behavior-touches-reaction",'''- claim: behavior-touches-reaction
-  outcome: not_reproduced
-  notebook: reproduce_hires_2015.ipynb
-  output: claim:behavior-touches-reaction
-  measured:
-  - 3.0
-  - 190
-  notes: Touches before the response are 3.00 under reading (a) and 3.51 under (b), outside 2.33 +-
-    0.233 under both. The reaction time is 190 +- 700 ms over 3093 trials, within the tolerance of
-    234 ms only because the tolerance is the paper's s.d.; 544 trials have the first lick before
-    the first touch, and with those left out it is 420 +- 411 ms. Partially reproduced before the
-    first verification round.''')
-block("example-cell-touch-window",'''- claim: example-cell-touch-window
-  outcome: not_reproduced
-  notebook: reproduce_hires_2015.ipynb
-  output: claim:example-cell-touch-window
-  measured:
-  - 84.6
-  - 8
-  - 37
-  - 19.6
-  notes: Measured values are for the uniform shuffle, the onset before, 100 ms and the transition
-    cutoff. For cell 23 the window runs from 8 ms to 36 to 38 ms under all 8 readings of the
-    transition cutoff, within tolerance. The spike fraction is 78.4 to 79.1% with the closest onset
-    on either side and 83.6 to 84.6% with the onset before; the time fraction is 19.0 to 20.2%
-    under every reading, against 15.3 +- 1.53%, so no reading meets the criterion (as
-    fig3c-touch-spikes-l4c2, all values within tolerance). Partially reproduced before the first
-    verification round.''')
-block("example-cell-ff-around-touch",'''- claim: example-cell-ff-around-touch
-  outcome: blocked
-  blocked_by: methods_underspecified
-  notebook: reproduce_hires_2015.ipynb
-  output: claim:example-cell-ff-around-touch
-  notes: Cell 23 matches under no reading; its mean 10 ms count before touch is 0.000 to 0.008
-    against about 0.03, its peak mean count 0.15 to 1.36 and its FF at the peak 0.61 to 1.82. With
-    pooled touches no L4 C2 cell matches (62 units); with grouped touches cell 11 matches in 2 of
-    394 cell and group units (groups of 20 touches, mean counts 0.0305 and 0.0280 before touch and
-    0.65 and 0.70 at the peak, FF 0.99 and 1.00 before and 0.37 and 0.32 at the peak). The criterion
-    lets another cell decide the claim, and the two readings of the touches then give different
-    outcomes. With about 400 units tried under the grouped reading, a match in two may come by
-    chance.
-  deviations:
-  - The pre-touch windows are those ending at or before onset (starts -50 to -10 ms), a choice
-    the claims file does not fix; the example cell's pre-touch rate is far from the paper's under
-    any window.''')
-block("text-whisking-rates",'''- claim: text-whisking-rates
-  outcome: not_reproduced
-  notebook: reproduce_hires_2015.ipynb
-  output: claim:text-whisking-rates
-  measured:
-  - 0.777
-  - 0.227
-  notes: Whisking leaves out licking cycles and the 70 ms after each touch, as the claims file
-    defines it. No reading puts both rates in tolerance. The example cell's non-whisking rate is
-    0.227 spikes/s; its whisking rate 0.777 (2.195 with touch epochs), against 0.67 +- 0.067. The L4
-    C2 means (1.462 or 3.698), medians (0.376 or 2.270) and pooled rates (1.475 or 3.436) are
-    further off. Without the exclusions (the earlier run's mask, a variant) the example cell's
-    whisking rate is 1.257.''')
-block("example-cell-phase-modulation",'''- claim: example-cell-phase-modulation
-  outcome: reproduced
-  notebook: reproduce_hires_2015.ipynb
-  output: claim:example-cell-phase-modulation
-  measured: 1.0
-  notes: Depth 1.000 from 14 spikes in the phase-analysis cycles counted in exploration time,
-    the criterion's exploration periods, with no spikes in the five bins centred from -75 to 45
-    deg, around phase 0. Over the same cycles in the whole trial, as Table 1, the depth is also
-    1.000, from 92 spikes, with one spike in those five bins (0.19 spikes/s at -15 deg).''')
-block("table1-l4-c2",'''- claim: table1-l4-c2
-  outcome: reproduced
-  notebook: reproduce_hires_2015.ipynb
-  output: claim:table1-l4-c2
-  measured:
-  - 1.24
-  - 0.704
-  - 0.66
-  - 0.314
-  - 73.8
-  - 80.0
-  - 81.1
-  - 83.3
-  - 0.685
-  - 0.859
-  - 1.303
-  - 0.315
-  - 1.462
-  - 0.376
-  - 7.29
-  - 7.0
-  - 2.768
-  - 2.3
-  notes: Measured values are for the first reading of each open detail (uniform shuffle, onset
-    before, 100 ms, transition cutoff, phase window +-t_w, latency from first touches, whisking
-    outside touch epochs). Under the transition cutoff, the criterion's after the answer, 15 of
-    18 values are within tolerance in all 64 combinations of the other readings, at the threshold
-    for reproduced. The three outside are medians, spikes per first touch (0.70 to 0.73 against
-    0.87), modulation depth (0.859 against 0.70) and whisking rate (0.376 against 0.33); 12 of the
-    27 cells with a phase fit have depth 1, and with only the 11 cells of at least 20 phase spikes
-    (a variant) the depth median is 0.444. Whisking periods are read as the claims file defines
-    them, outside touch epochs and leaving out licking cycles and the 70 ms after touch; with touch
-    epochs in, a variant, the count is also 15. Modulation depth uses every phase-analysis cycle of
-    the trial. What the answer changed, the earlier run was blocked because the literal cutoff
-    gave 9 to 14 values and the transition one 14 or 15; the literal cutoff is now a variant only
-    (10 to 14). The 100 and 200 ms curves give 15 alike.''')
-block("table1-l4-outside",'''- claim: table1-l4-outside
-  outcome: blocked
-  blocked_by: methods_underspecified
-  notebook: reproduce_hires_2015.ipynb
-  output: claim:table1-l4-outside
-  notes: Under the transition cutoff, the criterion's after the answer, 7 to 9 of 17 values are
-    within tolerance, 52 of the 64 combinations of readings below the threshold of 9 (not
-    reproduced) and 12 at it (partially); the readings of the touch window decide which. The
-    medians of spikes per touch, counted among the 17, are never 0; the means of spikes per touch
-    (0.31 and 0.15 under the first reading, against 0.08 and 0.02), the touch-evoked fraction
-    (26.2%, median 23.8%, against 9.2% and 3.6%), the median depth (0.548 against 0.61), the median
-    whisking rate (1.464 against 1.31) and the latency mean (8.1 ms against 18.5) are outside
-    tolerance. Rates, mean depth and minimum ISI match. The literal cutoff, a variant, gives 10 to
-    11 (partially); the outcome stays blocked because the transition cutoff's own readings
-    straddle the threshold.''')
-block("table1-l5",'''- claim: table1-l5
-  outcome: partially_reproduced
-  notebook: reproduce_hires_2015.ipynb
-  output: claim:table1-l5
-  measured:
-  - 2.046
-  - 0.227
-  - 1.313
-  - 0.188
-  - 27.2
-  - 22.1
-  - 45.0
-  - 38.1
-  - 0.182
-  - 0.106
-  - 12.04
-  - 12.9
-  - 16.66
-  - 12.82
-  - 4.9
-  - 4.0
-  - 2.627
-  - 1.5
-  notes: Measured values are for the first reading of each open detail, as for table1-l4-c2.
-    Under the transition cutoff 11 to 13 of 18 values are within tolerance in every combination of
-    readings, partially reproduced throughout. Rates (median whisking rate 12.82 against 13.5),
-    mean depth (0.182), the means of spikes per touch and the touch-evoked fraction match; the
-    medians of spikes per first and later touch (0.23 and 0.19 against 0.98 and 0.42), the median
-    depth (0.106 against 0.13), the median latency (4 against 8 ms) and the median minimum ISI (1.5
-    against 2.7 ms) do not. The literal cutoff, a variant, gives 8 to 11.''')
-block("l5-higher-rates",'''- claim: l5-higher-rates
-  outcome: reproduced
-  notebook: reproduce_hires_2015.ipynb
-  output: claim:l5-higher-rates
-  notes: L5 medians 12.90 (non-whisking) and 12.82 or 11.52 (whisking, without or with touch
-    epochs) spikes/s against 0.32 and 0.38 or 2.27 in L4 C2 and 1.09 and 1.46 or 1.54 in L4 outside
-    C2; all four rank-sum tests p < 0.05 under both readings (largest 0.0092). Diversity is not
-    judged.''')
-block("phase-mod-l4-inside-outside",'''- claim: phase-mod-l4-inside-outside
-  outcome: reproduced
-  notebook: reproduce_hires_2015.ipynb
-  output: claim:phase-mod-l4-inside-outside
-  notes: Rank-sum p = 0.584 between L4 C2 (27 cells with a fit, median 0.859) and L4 outside C2 (10
-    cells, median 0.548), depth from every phase-analysis cycle of the trial. Four L4 C2 cells have
-    no phase-analysis spikes and no depth. With cells of at least 20 phase spikes only (a variant,
-    11 and 8 cells) p = 0.934; with the cycles counted only in exploration time (the earlier run's,
-    a variant) p = 0.971.''')
-block("phase-mod-l4-vs-l5",'''- claim: phase-mod-l4-vs-l5
-  outcome: reproduced
-  notebook: reproduce_hires_2015.ipynb
-  output: claim:phase-mod-l4-vs-l5
-  notes: L4 C2 against L5 p = 8.05e-5 and L4 outside against L5 p = 0.0092, L4 medians higher
-    (0.859 and 0.548 against 0.106). With cells of at least 20 phase spikes only (a variant) p =
-    0.0043 and 0.032; with the cycles counted only in exploration time p = 2.9e-4 and 0.0031.''')
-block("whisking-rate-l4-no-change",'''- claim: whisking-rate-l4-no-change
-  outcome: blocked
-  blocked_by: methods_underspecified
-  notebook: reproduce_hires_2015.ipynb
-  output: claim:whisking-rate-l4-no-change
-  notes: Whisking leaves out licking cycles and the 70 ms after each touch, as the claims file
-    defines it. With touch epochs left out of whisking neither group changes, L4 C2 p = 0.595 (18 of
-    31 cells higher, median difference +0.074 spikes/s) and L4 outside C2 p = 0.625, reproduced;
-    with touch epochs in, L4 C2 changes (p = 1.28e-7, 29 of 31 higher, +1.18 spikes/s) and L4 outside
-    C2 does not (p = 0.695), partially reproduced. The criterion's two readings give different
-    outcomes. Without the exclusions (the earlier run's mask, a variant) L4 C2 changes under both
-    readings (p = 5.0e-5 and 2.8e-9); the earlier run recorded partially reproduced.''')
-block("whisking-rate-l5-increase",'''- claim: whisking-rate-l5-increase
-  outcome: reproduced
-  notebook: reproduce_hires_2015.ipynb
-  output: claim:whisking-rate-l5-increase
-  notes: Signed-rank p = 0.0186 without touch epochs and 0.0322 with them, 9 of 11 cells higher
-    when whisking under each, median of the per-cell differences +2.10 and +2.43 spikes/s,
-    positive under both readings, with whisking leaving out licking cycles and the 70 ms after
-    touch. The group medians are 12.8 and 11.5 spikes/s against 12.9, shown only for comparison.
-    Without the exclusions (a variant) p = 0.0244 and 0.0137. What the answer changed, the
-    criterion now names the median of the per-cell differences as the measure of the increase; the
-    earlier run read it as the group medians and recorded partially reproduced.''')
-block("fig3c-touch-spikes-outside",'''- claim: fig3c-touch-spikes-outside
-  outcome: blocked
-  blocked_by: methods_underspecified
-  notebook: reproduce_hires_2015.ipynb
-  output: claim:fig3c-touch-spikes-outside
-  notes: Blocked as it depends on fig3c-touch-spikes-l4c2. Every one of its 16 readings with the
-    transition cutoff is outside tolerance on the time fraction (18.8 to 31.7% of spikes in 17.5 to
-    26.3% of time, against 8.4 +- 13.3% in 3.5%), with the rank-sum test against L4 C2 at p < 0.001.
-    Per cell, under the first reading, five cells (34, 36, 37, 39, 40) have windows of 51 to 86 ms
-    covering 23 to 49% of exploration time; three of them have latencies of 1 to 5 ms. With the
-    answer the literal cutoff (1.5 to 7.4% in 1.2 to 2.6%) is a variant only.''')
-block("fig3d-touch-phase-l4c2",'''- claim: fig3d-touch-phase-l4c2
-  outcome: blocked
-  blocked_by: methods_underspecified
-  notebook: reproduce_hires_2015.ipynb
-  output: claim:fig3d-touch-phase-l4c2
-  notes: Depends on fig3c-touch-spikes-l4c2. Under the transition cutoff, which the answer makes
-    the rule for t_w too, 74.9 to 81.4% in 22.5 to 28.5% of time, and 1 of 16 readings meets both
-    tolerances (circular shuffle, onset before, 100 ms curve, total width, 76.4% in 22.5%). The
-    preferred phase now comes from the fit over every phase-analysis cycle of the trial; with the
-    sample-epoch fit of the earlier run 4 of 16 met it. The literal cutoff (41.9 to 67.5% in 10.3
-    to 17.7%, none) is a variant only.''')
-block("fig3d-touch-phase-outside",'''- claim: fig3d-touch-phase-outside
-  outcome: blocked
-  blocked_by: methods_underspecified
-  notebook: reproduce_hires_2015.ipynb
-  output: claim:fig3d-touch-phase-outside
-  notes: Depends on fig3d-touch-phase-l4c2. None of the 32 readings with the transition cutoff
-    meets the criterion; the fraction is 42.4 to 65.1% (within tolerance) but the time fraction 28.0
-    to 42.8% against 16.9 +- 1.69%, with the rank-sum test against L4 C2 at p = 9.0e-5 to 0.0029.
-    None of the literal variant meets it.''')
-block("fig3d-touch-phase-l5",'''- claim: fig3d-touch-phase-l5
-  outcome: blocked
-  blocked_by: methods_underspecified
-  notebook: reproduce_hires_2015.ipynb
-  output: claim:fig3d-touch-phase-l5
-  notes: Depends on fig3d-touch-phase-l4c2. 12 of the 32 readings with the transition cutoff meet
-    the criterion, 6 under each latency reading (all 4 with the 100 ms curve and the total-width
-    phase window, 1 with 100 ms and +-t_w, 1 with 200 ms and the total width); over the 32 the
-    fraction is 32.9 to 48.9% in 23.6 to 36.4% of time. None of the literal variant does.''')
-block("fig3d-phase-only",'''- claim: fig3d-phase-only
-  outcome: blocked
-  blocked_by: methods_underspecified
-  notebook: reproduce_hires_2015.ipynb
-  output: claim:fig3d-phase-only
-  notes: Blocked as it depends on fig3d-touch-phase-l4c2. Its own criterion holds in all 16
-    readings with the transition cutoff under both latency readings (L4 C2 4.9 to 10.2%, outside
-    18.6 to 37.1%, L5 8.3 to 21.4%, outside the largest), and in all 16 of the literal variant. With
-    the sample-epoch phase fit of the earlier run it held in 11 of 16.''')
-block("fig4a-touch-detection-c2",'''- claim: fig4a-touch-detection-c2
-  outcome: blocked
-  blocked_by: methods_underspecified
-  notebook: reproduce_hires_2015.ipynb
-  output: claim:fig4a-touch-detection-c2
-  notes: With 50 repetitions per population size, the population reaching 95% is 14 (fraction
-    detected) or 12 (percent correct) neurons with exploration non-touch windows; 19, 25 and 25
-    with percent correct and the pre-touch windows (a1), (a2) and (a3); 19, 30 and 25 with the
-    fraction detected and the same windows. Only 14 is within 15 +- 1.5, so the readings disagree.
-    The fraction detected is now the hit rate at the time point of best percent correct, with
-    ties between thresholds broken at the middle one; the earlier run took the highest hit rate
-    over time points, which with ties broken at the lowest threshold counted every sample as a
-    touch and gave 1 to 4 neurons. Breaking ties at the lowest threshold, a variant, changes only
-    the (a2) fraction-detected value (25). One neuron gives 0.618 to 0.642 percent correct.
-  deviations:
-  - Reading (1b) leaves out windows within 60 ms before or 100 ms after a touch onset, a standard
-    choice.
-  - Ties between thresholds of equal training percent correct are broken at the middle one, a
-    choice the claims file does not fix; the lowest one is shown as a variant.''')
-block("fig4a-touch-detection-outside",'''- claim: fig4a-touch-detection-outside
-  outcome: blocked
-  blocked_by: methods_underspecified
-  notebook: reproduce_hires_2015.ipynb
-  output: claim:fig4a-touch-detection-outside
-  notes: Blocked as it depends on fig4a-touch-detection-c2. Its own criterion now holds under every
-    reading. 15 outside neurons reach 0.522 to 0.541 percent correct (upper bound 0.557 to 0.583)
-    and detect 0.196 to 0.351 of touches (upper bound 0.455 to 0.481), against 0.897 to 0.969 in C2,
-    and no outside population up to 200 reaches C2's level at 15. The earlier run's fraction
-    detected (0.91 to 0.94, upper bound 1.000) came from the threshold rule corrected in
-    fig4a-touch-detection-c2.''')
-block("fig4c-phase-decoding",'''- claim: fig4c-phase-decoding
-  outcome: not_reproduced
-  notebook: reproduce_hires_2015.ipynb
-  output: claim:fig4c-phase-decoding
-  measured:
-  - 102.75
-  - 90.0
-  notes: Measured values are for held-out counts never reaching 76%, so the first reading that
-    gives a value, Poisson rates with add-one smoothing and random shifts. On the phase-tuning
-    cycles of the whole trial (median 494 per C2 cell, 0.107 spikes per cycle, 4 of 31 C2 cells
-    with none), held-out cycle counts with add-one smoothing never reach 76% correct in either
-    group. Poisson rates with add-one smoothing reach it at 102.8 or 98.2 deg in C2 (random or even
-    shifts) and 90.0 deg outside; with a floor rate at 72.0 or 66.0 deg in C2 and 41.2 or 36.0 deg
-    outside. Under every reading C2 is far from 24 +- 2.4 deg and worse than outside, so all
-    readings give the same failing result; the criterion's "else methods_underspecified" is read
-    as its rule for readings that disagree, which they no longer do. With the cycles restricted
-    to the sample epoch, as the earlier run did and the criterion does not, the floor rate put C2
-    at 12 to 15 deg and the claim was blocked; that restriction, now a variant, gives 60.0 deg in
-    C2 and 47.1 outside with add-one smoothing.
-  deviations:
-  - The floor rate, one spike over all of a cell's training cycles and bins, is a value of our
-    choosing, as the paper gives none. Cells without a phase fit take preferred phase 0. Tests
-    use 50 samples per phase and phase differences in 6 deg steps.''')
-block("whisk-cycle-spikes",'''- claim: whisk-cycle-spikes
-  outcome: reproduced
-  notebook: reproduce_hires_2015.ipynb
-  output: claim:whisk-cycle-spikes
-  notes: 0.107 (L4 C2) and 0.121 (all L4) spikes per cycle as means over cells, 0.116 and 0.124
-    pooled, over the phase-analysis cycles of the whole trial (17669 and 27769 cycles); 11 cells are
-    above 0.15. Inside the sample epoch only, the earlier run's cycles and a variant here, 0.092 to
-    0.114.''')
-open(p,'w').write(s)
-EOF
-grep -n ": [^ ]*: " attempts/000013-hires-2015-01.yaml | grep -v "^\S*:\s*-\? \?[a-z_]*: " | head
-```
-
-```
-(Bash completed with no output)
-```
-
-**Agent calls Bash**
-
-```bash
-python - <<'EOF'
-p='attempts/000013-hires-2015-01.yaml'; s=open(p).read()
-s=s.replace('''  notes: Measured values are for held-out counts never reaching 76%, so the first reading that
-    gives a value, Poisson rates with add-one smoothing and random shifts. On the phase-tuning''','''  notes: Measured values are from Poisson rates with add-one smoothing and random shifts, the first
-    reading that reaches 76% correct (held-out counts never do). On the phase-tuning''')
-open(p,'w').write(s)
-EOF
-sed -n 1,30p transcripts/000013/verifier-1.md | cut -c1-300
-```
-
-````
-# 000013 · verifier-1 · run 39625737606
-
-Model `claude-opus-5-5`, Claude Code 2.1.284, permission mode `default`. Tools: `Task`, `Bash`, `DesignSync`, `Edit`, `EnterWorktree`, `ExitWorktree`, `Glob`, `Grep`, `ListAgents`, `NotebookEdit`, `Read`, `ReportFindings`, `SendMessage`, `Skill`, `TaskCreate`, `TaskGet`, `TaskList`, `TaskStop`, `Tas
-
-**Agent calls Bash**
-
-```bash
-cd  ls -la; ls paper docs 2>/dev/null
-```
-
-```
-Exit code 2
-total 672
-drwxr-xr-x 6 runner runner    4096 Oct 21 15:38 .
-drwxr-xr-x 7 runner runner    4096 Oct 21 15:38 ..
-crw-rw-rw- 1 nobody nogroup   1, 3 Oct 21 15:25 .bash_profile
-crw-rw-rw- 1 nobody nogroup   1, 3 Oct 21 15:25 .bashrc
-drwxr-xr-x 5 runner runner    4096 Oct 21 15:38 .claude
--rw-r--r-- 1 runner runner       0 Oct 21 15:38 .env
--rw-r--r-- 1 runner runner       0 Oct 21 15:38 .env.development
-[... 10 more lines not kept]
-````
-
-**Agent**
-
-Now the verifications block.
-
-**Agent calls Bash**
-
-```bash
-cat >> attempts/000013-hires-2015-01.yaml <<'EOF'
-verifications:
-- date: '2026-10-21'
-  kind: agent
-  by: Independent agent run by CatalystNeuro (verifier-1, run 39625737606; same harness, separate
-    context, did not write the notebook)
-  reviewed: The handover of the author-answers run (commit dfd53645), the executed notebook with the
-    conclusions and summary removed, the helper module and the claims file. The verifier also
-    checked the archive's asset list for the blocked claims and read the paper.
-  results:
-  - claim: recordings-counts
-    agrees: true
-    outcome: reproduced
-    reason: Gives 31/10/11 cells and 115.0 +- 60.6 trials.
-    response: No change.
-  - claim: recordings-mice
-    agrees: true
-    outcome: not_reproduced
-    reason: Finds 23 subjects, not 21; the archive API also lists 23 sub-* folders. C57BL6 has 9
-      mice and 22 neurons (paper 7 and 21) and Ai32 x PV 3 and 7 (paper 3 and 8). Recordings (52)
-      and PV-Cre (8 and 17) match.
-    response: No change.
-  - claim: behavior-performance
-    agrees: true
-    outcome: reproduced
-    reason: 0.741 +- 0.085.
-    response: No change.
-  - claim: behavior-sample-epoch
-    agrees: true
-    outcome: reproduced
-    reason: Reading (a), 2.394 s mean, 1.543 to 4.049 s, all within tolerance.
-    response: No change.
-  - claim: behavior-whisking-bouts
-    agrees: false
-    outcome: not_reproduced
-    reason: Mean bout duration is 70 to 92 ms against 261 under all four claimed combinations. Only
-      the non-claim variant of bouts with at least one cycle reaches the duration, and its amplitude
-      then fails.
-    response: Outcome changed to not_reproduced. The criterion requires all three values within
-      tolerance under one reading and gives no rule for a partial match; the duration fails under
-      every reading.
-  - claim: behavior-touches-reaction
-    agrees: false
-    outcome: not_reproduced
-    reason: Touches before the response are 3.00 (reading a) and 3.51 (reading b), against 2.33 +-
-      0.233. The reaction time of 190 ms passes only because its s.d. is 700. The pooled reaction
-      time includes 544 negative values (lick before first touch); the claim fails on the touch
-      counts regardless (does not affect the conclusion).
-    response: Outcome changed to not_reproduced, as the touch count fails under both readings and
-      the reaction time passes only through the paper's wide s.d. The negative reaction times were
-      already counted and shown with a variant that leaves them out (420 +- 411 ms).
-  - claim: example-cell-rates
-    agrees: true
-    outcome: reproduced
-    reason: Cell 23, 0.727 and 1.754 spikes/s, 2.41-fold, p = 1.4e-7. Its pooled rates give 1.909
-      and 2.63.
-    response: No change.
-  - claim: example-cell-sample-ff
-    agrees: true
-    outcome: reproduced
-    reason: Reading (a), cell 23, FF = 7.51.
-    response: No change.
-  - claim: example-cell-touch-window
-    agrees: false
-    outcome: not_reproduced
-    reason: Time fraction is 19.0 to 20.2% against 15.3 +- 1.53 in all 8 criterion readings.
-    response: Outcome changed to not_reproduced. The criterion is that of fig3c-touch-spikes-l4c2,
-      every value within tolerance, and the time fraction fails under every reading.
-  - claim: example-cell-ff-around-touch
-    agrees: false
-    outcome: reproduced
-    reason: Reproduced, weakly. Cell 23 fails, its pre-touch mean count is 0.003 against 0.03. Under
-      reading (b) one cell (cell 11, one touch group) matches out of about 600 cell x group tries,
-      which is what the criterion asks. The verifier also reports, as a question about the claims
-      file, that reading (b) accepts any of about 600 tries, which invites a match by chance, and
-      could not check the row in which cell 11 matches or how many units were tested.
-    response: Outcome kept as blocked, and the disagreement is recorded. The criterion leaves the
-      touches open, pooled or grouped, and says both are shown; under the protocol's rule for open
-      details the outcome is the one both give, and under pooled touches no cell matches (62 units)
-      while under grouped touches cell 11 does in 2 of 394 units. The notebook now prints the two
-      matching rows (groups of 20 touches, mean counts 0.0305 and 0.0280 before touch, 0.65 and
-      0.70 at the peak) and the number of units tested. The concern about matches by chance is
-      noted in the record; the claim is not changed here.
-  - claim: text-spikes-per-touch
-    agrees: true
-    outcome: reproduced
-    reason: Reading (a), cell 23, 1.47 to 1.51, 0.302 to 0.307, latency 8 ms.
-    response: No change.
-  - claim: text-whisking-rates
-    agrees: true
-    outcome: not_reproduced
-    reason: Provisional. Cell 23's non-whisking rate of 0.227 matches 0.23. Its whisking rate is
-      1.26 against 0.67, but the whisking mask is not the Methods' (problem 1, hires.whisk_mask
-      treats every sample with amplitude above 2.5 deg as whisking and does not apply the exclusion
-      of time during licking or within 70 ms after touch that the claims file's definitions
-      include).
-    response: Fixed. whisk_mask now leaves out the whisk cycles that hold a lick onset and the 70 ms
-      after each touch, and the earlier mask is a variant. The example cell's whisking rate falls to
-      0.777 spikes/s, still outside 0.67 +- 0.067, and no reading matches; outcome unchanged.
-  - claim: example-cell-phase-modulation
-    agrees: true
-    outcome: reproduced
-    reason: Depth 1.000 and zero rate at phase 0, but from only 13 spikes (problem 3, phase tuning
-      keeps only cycles lying wholly inside the pole-in-reach time, and cos_fit with B >= 0 is
-      biased upward on sparse counts).
-    response: The phase-analysis cycles are no longer restricted to those wholly inside the sample
-      epoch. For this claim, whose criterion names exploration periods, the spikes are counted in
-      exploration time (14 spikes, depth 1.000); over the whole trial, as Table 1, the depth is
-      1.000 from 92 spikes, with one spike in the five bins around phase 0. Outcome unchanged.
-  - claim: table1-l4-c2
-    agrees: true
-    outcome: reproduced
-    reason: Reproduced, marginally. Exactly 15 of 18 under the criterion readings, the threshold.
-      The failures are the spt_first median, the depth median (1.0, problem 3) and the whisking
-      median (0.86, problem 1).
-    response: With problems 1 and 3 fixed the count is still 15 of 18 in all 64 combinations; the
-      depth median is 0.859 and the whisking median 0.376, both still outside, and with touch epochs
-      in the whisking rate the count is now 15 as well (14 before). Outcome unchanged.
-  - claim: table1-l4-outside
-    agrees: false
-    outcome: not_reproduced
-    reason: 7 to 9 of 17 values under the criterion readings; 52 of 64 combinations fall below 9.
-      Latency is 8.1 against 18.5, and the spikes-per-touch medians are never 0. In the Table 1
-      cell, the line meant to add the zero-median check does nothing and the check is not added to
-      n_ok, so n_ok counts out of 15 against thresholds set out of 17; this does not change the
-      outcome, because the medians are never 0.
-    response: The zero-median check now counts as two of the 17 values (it adds nothing, as the
-      medians are never 0). The count stays 7 to 9 after the fixes. Outcome kept as blocked, and the
-      disagreement is recorded. The criterion's readings put the count on both sides of its
-      threshold (52 not reproduced, 12 partially), and the protocol blocks a claim whose readings
-      give different outcomes; a majority of readings does not decide.
-  - claim: table1-l5
-    agrees: true
-    outcome: partially_reproduced
-    reason: 11 to 13 of 18.
-    response: No change; after the fixes still 11 to 13. The median whisking rate (12.82) now
-      matches and the median depth (0.106) no longer does.
-  - claim: latency-determinable
-    agrees: true
-    outcome: not_reproduced
-    reason: L4 outside cells with a latency, 7 (first touches) or 10 (all touches), against 4. The
-      verifier reports, as a question about the claims file, that the latency rule (mean + 2 s.d.
-      over sparse 1 ms bins) returns noise latencies of 0 to 3 ms in several cells, which bears on
-      this claim.
-    response: No change. The concern about the latency rule is recorded; the rule is the criterion's
-      and is not changed here.
-  - claim: l4-outside-weaker-touch
-    agrees: true
-    outcome: reproduced
-    reason: 32 of 32 readings give p < 0.05 with C2 higher; peak rate p = 1.6e-5 and 1.1e-5.
-    response: No change.
-  - claim: l5-higher-rates
-    agrees: true
-    outcome: reproduced
-    reason: All four comparisons p < 0.01 with the L5 median higher.
-    response: Whisking rates now use the corrected mask; all four comparisons still hold (largest p
-      0.0092). No change of outcome.
-  - claim: phase-mod-l4-inside-outside
-    agrees: true
-    outcome: reproduced
-    reason: p = 0.94, but the depths sit at a ceiling of 1.0 (problem 3).
-    response: With every phase-analysis cycle of the trial, medians are 0.859 and 0.548 and p =
-      0.584; with cells of at least 20 phase spikes, a variant, p = 0.934. Outcome unchanged.
-  - claim: phase-mod-l4-vs-l5
-    agrees: true
-    outcome: reproduced
-    reason: Reproduced, but fragile. p = 2.6e-4 and 0.0039. Restricted to cells with at least 20
-      phase-analysis spikes, p = 0.051 and 0.050 (problem 3).
-    response: With problem 3 fixed, p = 8.05e-5 and 0.0092, and with cells of at least 20 phase
-      spikes p = 0.0043 and 0.032, so the variant now agrees. Outcome unchanged.
-  - claim: whisking-rate-l4-no-change
-    agrees: true
-    outcome: partially_reproduced
-    reason: Provisional. L4 outside p = 0.43. L4 C2 p = 5e-5 and 3e-9, with 26 of 31 cells higher.
-      Likely caused by problem 1.
-    response: Outcome changed to blocked (methods_underspecified). With the corrected whisking mask,
-      L4 C2 shows no change with touch epochs left out (p = 0.595) and a change with them in (p =
-      1.28e-7), L4 outside C2 none under either (p = 0.625 and 0.695), so the criterion's two readings
-      give reproduced and partially reproduced.
-  - claim: whisking-rate-l5-increase
-    agrees: true
-    outcome: reproduced
-    reason: p = 0.024 and 0.014, median difference positive.
-    response: With the corrected mask p = 0.0186 and 0.0322, median differences +2.10 and +2.43
-      spikes/s. Outcome unchanged.
-  - claim: fig3c-touch-spikes-l4c2
-    agrees: true
-    outcome: blocked
-    reason: Blocked, methods_underspecified. 5 of 8 criterion readings pass. The r200 readings put
-      the time fraction at 16.0 to 17.6% against a ceiling of 16.39.
-    response: No change.
-  - claim: fig3c-touch-spikes-outside
-    agrees: false
-    outcome: not_reproduced
-    reason: Time fraction is 17.5 to 26.3% against 3.5 +- 0.35 under every criterion reading. The
-      verifier also reports, as a question about the claims file, that the "cross" cutoff rule says
-      nothing about cells with no real rise; for L4 outside and L5 cells noise crossings place long
-      windows, 17 to 26% of exploration time where the paper gives 3.5%, and the literal-start
-      variant gives 1.3 to 2.6%. It asked for per-cell t_on and time fraction for these cells.
-    response: Outcome kept as blocked, and the disagreement is recorded. The claim depends on
-      fig3c-touch-spikes-l4c2, which is blocked, and the protocol blocks a claim that depends on a
-      blocked claim; its notes say that every reading fails. The per-cell windows are now printed
-      for the L4 outside and L5 cells (five outside cells have windows of 51 to 86 ms covering 23 to
-      49% of time). The concern about the cutoff rule is recorded; the rule is the criterion's.
-  - claim: fig3c-touch-spikes-l5
-    agrees: true
-    outcome: blocked
-    reason: Blocked, methods_underspecified. 8 of 16 criterion readings pass.
-    response: No change; per-cell windows added.
-  - claim: fig3d-touch-phase-l4c2
-    agrees: true
-    outcome: blocked
-    reason: Blocked, methods_underspecified. 4 of 16 criterion readings pass, only "total" width
-      with r100.
-    response: No change of outcome. With the preferred phase from the whole-trial fit, 1 of 16
-      readings passes.
-  - claim: fig3d-touch-phase-outside
-    agrees: false
-    outcome: not_reproduced
-    reason: Time fraction is 27 to 42% against 16.9 +- 1.69 under every criterion reading.
-    response: Outcome kept as blocked, and the disagreement is recorded. The claim depends on
-      fig3d-touch-phase-l4c2, which is blocked; after the fixes every reading still fails (28.0 to
-      42.8% of time), as its notes say.
-  - claim: fig3d-touch-phase-l5
-    agrees: true
-    outcome: blocked
-    reason: Blocked, methods_underspecified. 8 of 32 criterion readings pass.
-    response: No change of outcome; 12 of 32 pass after the fixes.
-  - claim: fig3d-phase-only
-    agrees: true
-    outcome: blocked
-    reason: Blocked, methods_underspecified. 11 of 16 criterion readings pass; the readings
-      disagree, under the same rule as the parent claims.
-    response: No change of outcome. After the fixes all 16 readings meet its own criterion, but it
-      depends on fig3d-touch-phase-l4c2, which is blocked.
-  - claim: fig4a-touch-detection-c2
-    agrees: true
-    outcome: blocked
-    reason: Blocked, methods_underspecified. Percent-correct readings give N95 = 13, 17, 25 and 30;
-      none lies in 15 +- 1.5. The "detected" readings (1 to 11) are invalid (problem 2, when no
-      threshold beats chance the arg-max of percent correct falls on the lowest candidate, which
-      classifies everything as touch, and the maximum of hit rate over time points is taken; a
-      synthetic neuron with identical touch and non-touch responses gives detected = 1.000 with
-      percent correct 0.515). Only 20 repetitions per population size, and the mean is not
-      monotonic in N (does not affect the conclusion).
-    response: Fixed. The fraction detected is now the hit rate at the time point of best percent
-      correct, and tied thresholds are broken at the middle one, the lowest shown as a variant; the
-      same synthetic test now gives 0.15. Repetitions raised to 50 and the performance at N = 1
-      printed. N95 is 12 to 30 across readings, 14 under one; still blocked.
-  - claim: fig4a-touch-detection-outside
-    agrees: false
-    outcome: partially_reproduced
-    reason: Provisional. The criterion holds under all four percent-correct readings, 0.53 to 0.55,
-      upper bound below 0.60, near the 50% chance level. It fails under the "detected" readings,
-      which problem 2 invalidates.
-    response: With problem 2 fixed the criterion holds under every reading (fraction detected 0.196
-      to 0.351, upper bound below 0.49). Outcome kept as blocked, and the disagreement is recorded,
-      as the claim depends on fig4a-touch-detection-c2, which is blocked.
-  - claim: fig4b-touch-time-precision
-    agrees: true
-    outcome: not_reproduced
-    reason: Minimum RMS error is 1.09 to 1.48 ms, the 95% half-width 2.0 and 1.96 x RMS at least
-      2.14, against 0.55 +- 0.055, in every combination.
-    response: No change.
-  - claim: fig4c-phase-decoding
-    agrees: true
-    outcome: blocked
-    reason: Blocked, methods_underspecified. C2 ranges from 12 to 84 deg depending on smoothing. C2
-      is never better than outside under any criterion reading. The single-cycle reading never
-      reaches 76% and stays at about 50% even at 180 deg. Its cycles are cut to a third by the
-      restriction to pole-in-reach time (problem 3; 5,377 against 17,669).
-    response: Outcome changed to not_reproduced. With the phase-tuning cycles of the whole trial
-      (problem 3), C2 reaches 76% at 66 to 103 deg or never, against 24 +- 2.4, and is worse than
-      outside C2 under every reading, so the readings no longer straddle the paper's value. The
-      sample-epoch cycles are a variant (60.0 deg in C2).
-  - claim: fig5c-modulation-index
-    agrees: true
-    outcome: reproduced
-    reason: All means lie in 0.66 to 0.74 under every criterion reading.
-    response: No change.
-  - claim: fig5-modulation-correlations
-    agrees: false
-    outcome: partially_reproduced
-    reason: Reading (a), 16 of 64 sub-readings match. Reading (b), 0 match. r_vc ranges from 0.62 to
-      0.79 and is often not the largest.
-    response: Outcome kept as blocked, and the disagreement is recorded. The 64 combinations are the
-      open readings of fig5c-modulation-index, and the claim holds in 16 and fails in 48 of them, so
-      the readings give different outcomes, which the protocol blocks as methods_underspecified.
-  - claim: fig6s1b-clusters-less-variable
-    agrees: true
-    outcome: reproduced
-    reason: 0.90 of cells under all 4 readings. Only 8 of 31 cells yield five touch groups, because
-      N >= 20 and the median number of selected touches is 84 to 96, so fig6cd and fig6e-similar
-      use 1 to 4 groups for most cells (does not affect the conclusion).
-    response: No change; the number of cells with five groups was already printed and is in the
-      notes.
-  - claim: fig6cd-ff-near-binomial
-    agrees: true
-    outcome: reproduced
-    reason: 16 of 16 combinations.
-    response: No change.
-  - claim: fig6d-not-refractory
-    agrees: true
-    outcome: blocked
-    reason: Blocked, methods_underspecified. For the compensated model, comparison (a) fails in 6 of
-      6 combinations and (b) holds in 4 of 6.
-    response: No change.
-  - claim: fig6e-sample-epoch-ff
-    agrees: true
-    outcome: reproduced
-    reason: 6.58 +- 5.40.
-    response: No change.
-  - claim: fig6e-random-38ms-ff
-    agrees: true
-    outcome: reproduced
-    reason: 1.56 and 1.59.
-    response: No change.
-  - claim: fig6e-touch-38ms-ff
-    agrees: true
-    outcome: reproduced
-    reason: 1.34 to 1.39.
-    response: No change.
-  - claim: fig6e-touch-10ms-ff
-    agrees: true
-    outcome: reproduced
-    reason: 0.70 to 0.86.
-    response: No change.
-  - claim: fig6e-similar-touch-ff
-    agrees: true
-    outcome: reproduced
-    reason: 16 of 16 combinations, 0.50 to 0.69, conditions in order.
-    response: No change.
-  - claim: whisk-cycle-spikes
-    agrees: true
-    outcome: reproduced
-    reason: 0.092 to 0.124 spikes per cycle under all readings. The cycles are cut to a third by
-      the restriction to pole-in-reach time (problem 3).
-    response: The cycles are now every phase-analysis cycle of the trial, 0.107 to 0.124 spikes per
-      cycle, all below 0.15; the sample-epoch cycles are a variant. Outcome unchanged.
-EOF
-python tools/entry.py check entries/000013-hires-2015 2>&1 | tail -5
-```
-
-```
-0 error(s)
-```
-
-**Agent calls Bash**
-
-```bash
-python - <<'EOF'
-p='attempts/000013-hires-2015-01.yaml'; s=open(p).read()
-old='''    reason: Reading (a), cell 23, 1.47 to 1.51, 0.302 to 0.307, latency 8 ms.
-    response: No change.'''
-new='''    reason: Reading (a), cell 23, 1.47 to 1.51, 0.302 to 0.307, latency 8 ms. On the choice of
-      clock, under the spike clock files with the 10 ms offset still peak 4 ms later than the others
-      (12 against 8 ms, p = 0.016), so the alignment is not fully settled; cell 23's latency of 8 ms
-      supports the clock the notebook chose (does not affect a conclusion).
-    response: No change of outcome. The data check now lists each L4 C2 file's touch-peak latency by
-      its clock offset (7 to 23 ms with the offset, 7 to 25 without), and the finding on the clocks
-      now states the residual 4 ms as unexplained.'''
-assert old in s; s=s.replace(old,new)
-old=s[s.index("- kind: metadata_error\n  statement: In 36 files the SpikeTrain"):s.index("- kind: metadata_error\n  statement: In 38 files the CurrentClampSeries")]
-s=s.replace(old,'''- kind: metadata_error
-  statement: In 36 files the SpikeTrain timestamps run 10 ms before the CurrentClampSeries
-    timestamps of the same samples (the spike samples line up with the voltage one for one); in 16
-    files they agree. Under the spike timestamps the median L4 C2 touch-response peak is 8 ms in
-    the files without the offset and 12 ms in those with it (rank sum p = 0.016); under the voltage
-    timestamps it is 8 and 22 ms. The data are consistent with the voltage timestamps of the 36
-    files being 10 ms late, and a residual 4 ms difference under the spike timestamps is not
-    explained.
-''')
-open(p,'w').write(s)
-EOF
-python - <<'EOF'
+cd  python3 - <<'EOF' > $TMPDIR/ex2.txt
 import json
-p='entries/000013-hires-2015/reproduce_hires_2015.ipynb'; nb=json.load(open(p))
-c=nb['cells'][151]; s=''.join(c['source'])
-old='''- Spikes are placed on the `SpikeTrain` timestamps, which agree with the touch response across
-  both kinds of file; the voltage timestamps would move 36 files 10 ms later.'''
-assert old in s
-s=s.replace(old,'''- Spikes are placed on the `SpikeTrain` timestamps, which put the L4 C2 touch-response peak at a
-  median of 8 ms in the files without the offset and 12 ms in those with it; the voltage
-  timestamps would put it at 8 and 22 ms. The residual 4 ms is not explained.''')
-c['source']=s.splitlines(keepends=True)
-open(p,'w').write(json.dumps(nb,indent=1,ensure_ascii=False)+"\n")
+nb=json.load(open('executed/hires-2015/reproduce_hires_2015.ipynb'))
+for i,c in enumerate(nb['cells']):
+    if c['cell_type']!='code': continue
+    out=''
+    for o in c.get('outputs',[]):
+        if 'text' in o: out+=''.join(o['text'])
+        elif 'data' in o and 'text/plain' in o['data']: out+=''.join(o['data']['text/plain'])+'\n'
+        elif o.get('output_type')=='error': out+='ERROR '+o.get('ename','')+' '+o.get('evalue','')
+    out='\n'.join(l for l in out.splitlines() if 'Warning' not in l and not l.startswith('  ret =') and not l.startswith('  out[') and not l.startswith('  k_all') and not l.startswith('  k_20') and not l.startswith('  return dict') and not l.startswith('  ff_model_seeds'))
+    print(f'######## cell {i} {c["metadata"].get("tags",[])}'); print(out)
 EOF
-grep -n "SpikeTrain\|Partially\|Not reproduced\|Blocked\|Reproduced" entries/000013-hires-2015/README.md
+diff <(grep -v "loaded in\|measures in\|decoders in\|notebook ran" $TMPDIR/ex1.txt) <(grep -v "loaded in\|measures in\|decoders in\|notebook ran" $TMPDIR/ex2.txt); grep -n "ERROR" $TMPDIR/ex2.txt
 ```
 
 ```
-11:| Recording counts, behavioural performance, sample epoch | Reproduced |
-12:| The Figure 1 example cell: rates, sample-epoch Fano factor, spikes per touch, phase modulation | Reproduced (cell 23) |
-13:| Table 1 for L4 C2; the L5 rate increase with whisking | Reproduced |
-14:| Touch responses weaker outside C2; L5 rates higher; phase modulation L4 vs L5 and inside vs outside | Reproduced |
-15:| Modulation indices of Figure 5C; touch clusters; Fano factor near the binomial limit | Reproduced |
-16:| Fano factors of Figure 6E (five conditions); spikes per whisk cycle | Reproduced |
-17:| Whisking bouts; touches and reaction time; example cell's touch window; rate change with whisking in L4; Table 1 for L5 | Partially reproduced |
-18:| Mice and lines; whisking rates in the text; how many cells have a latency; time decoding (Figure 4B) | Not reproduced |
-19:| Table 1 for L4 outside C2; touch and phase coupled spikes (Figure 3C, 3D); touch detection (Figure 4A); phase decoding (Figure 4C); Figure 5 correlations; refractory model (Figure 6D); Figure 6B example | Blocked: methods underspecified |
+388,389d387
+<   return dict(m_pre=np.nanmean(m[pre]), ff_pre=np.nanmean(ff[pre]), m_peak=m[j], ff_peak=ff[j], peak_start=int(starts[j]))
+<   return dict(m_pre=np.nanmean(m[pre]), ff_pre=np.nanmean(ff[pre]), m_peak=m[j], ff_peak=ff[j], peak_start=int(starts[j]))
+536a535
+>   minimum ISI leaving out intervals under 1 ms: mean 2.781, median 2.300 ms
+556a556
+>   minimum ISI leaving out intervals under 1 ms: mean 2.781, median 2.300 ms
+577a578
+>   minimum ISI leaving out intervals under 1 ms: mean 3.110, median 2.600 ms
+597a599
+>   minimum ISI leaving out intervals under 1 ms: mean 3.110, median 2.600 ms
+618a621
+>   minimum ISI leaving out intervals under 1 ms: mean 2.982, median 1.600 ms
+638a642
+>   minimum ISI leaving out intervals under 1 ms: mean 2.827, median 1.500 ms
+1606d1609
+<   ff_model_seeds=np.nanmean([g_["ff_model_seeds"] for g_ in gs], axis=0)))
 ```
 
 **Agent calls Bash**
 
 ```bash
-python - <<'EOF'
-p='entries/000013-hires-2015/README.md'; s=open(p).read()
-s=s.replace('''| Whisking bouts; touches and reaction time; example cell's touch window; rate change with whisking in L4; Table 1 for L5 | Partially reproduced |
-| Mice and lines; whisking rates in the text; how many cells have a latency; time decoding (Figure 4B) | Not reproduced |
-| Table 1 for L4 outside C2; touch and phase coupled spikes (Figure 3C, 3D); touch detection (Figure 4A); phase decoding (Figure 4C); Figure 5 correlations; refractory model (Figure 6D); Figure 6B example | Blocked: methods underspecified |''','''| Table 1 for L5 | Partially reproduced |
-| Mice and lines; whisking bouts; touches and reaction time; example cell's touch window; whisking rates in the text; how many cells have a latency; time decoding (Figure 4B); phase decoding (Figure 4C) | Not reproduced |
-| Table 1 for L4 outside C2; rate change with whisking in L4; touch and phase coupled spikes (Figure 3C, 3D); touch detection (Figure 4A); Figure 5 correlations; refractory model (Figure 6D); Figure 6B example | Blocked: methods underspecified |''')
-s=s.replace('''the cutoff curve (100 or 200 ms), which the paper does not give.
-''','''the cutoff curve (100 or 200 ms), which the paper does not give.
-
-After the first verification round, whisking periods leave out licking and the 70 ms after
-touch, phase tuning uses every phase-analysis cycle of the trial, and the touch detector's
-fraction detected is read at the time point of best percent correct. Five outcomes changed:
-whisking bouts, touches and reaction time, and the example cell's touch window are now not
-reproduced (their criteria have no partial rule), the L4 rate change with whisking is blocked
-(its two readings of whisking disagree), and phase decoding is not reproduced (C2 is far from
-24 deg and worse than outside C2 under every reading).
-''')
-open(p,'w').write(s)
+cd  python3 - <<'EOF'
+import json
+p='entries/hires-2015/reproduce_hires_2015.ipynb'
+nb=json.load(open(p)); C=nb['cells']
+i=[k for k,c in enumerate(C) if ''.join(c['source']).startswith('**Result: Partially reproduced.** 10 to 12')][0]
+s=''.join(C[i]['source'])
+a="The median minimum ISI is 1.5 ms (DANDI) or 1.3 ms (CRCNS) against 2.7, with or without the intervals under 1 ms, so those intervals do not set it."
+b="The median minimum ISI is 1.5 ms (DANDI) or 1.3 ms (CRCNS) against 2.7, and 1.6 or 1.5 ms leaving out the intervals under 1 ms, so those intervals do not explain the difference."
+assert a in s; C[i]['source']=s.replace(a,b).splitlines(keepends=True)
+j=[k for k,c in enumerate(C) if ''.join(c['source']).startswith('**Result: Partially reproduced on both datasets.** 14 to 15')][0]
+s=''.join(C[j]['source'])
+a="Leaving out intervals under 1 ms does not change the minimum ISI (median 2.3 ms)."
+b="Leaving out intervals under 1 ms leaves the median minimum ISI at 2.3 ms (mean 2.78 against 2.77)."
+assert a in s; C[j]['source']=s.replace(a,b).splitlines(keepends=True)
+open(p,'w').write(json.dumps(nb, indent=1, ensure_ascii=False)+"\n")
+print(i,j)
 EOF
-grep -n "After the first" entries/000013-hires-2015/README.md; python tools/entry.py all entries/000013-hires-2015 2>&1 | tail -3
 ```
 
 ```
-30:After the first verification round, whisking periods leave out licking and the 70 ms after
-Installed kernelspec registry-000013-hires-2015 in executed/000013-hires-2015/.venv/share/jupyter/kernels/registry-000013-hires-2015
-0 error(s)
-pass  reproduce_hires_2015.ipynb  (735 s)
+73 67
 ```
 
 **Agent calls Bash**
 
 ```bash
-python $TMPDIR/out.py 152; grep -c '"outputs": \[\]' entries/000013-hires-2015/reproduce_hires_2015.ipynb; grep -c '"execution_count": null' entries/000013-hires-2015/reproduce_hires_2015.ipynb; sed -i 's/  runtime_minutes: 10/  runtime_minutes: 13/' entries/000013-hires-2015/entry.yaml; sed -i 's/It takes about ten minutes, two of them streaming/It takes about twelve minutes, two of them streaming/' entries/000013-hires-2015/README.md; grep -n "runtime\|twelve" entries/000013-hires-2015/entry.yaml entries/000013-hires-2015/README.md; git status --short
+cd  grep -l "^verifications:" attempts/*.yaml | head -3; f=$(grep -l "^verifications:" attempts/*.yaml | head -1); awk '/^verifications:/,0' $f | head -40; head -30 transcripts/hires-2015/verifier-1.md
 ```
 
 ```
-===== 152 None
-notebook run time: 12.1 min
-
-69
-69
-entries/000013-hires-2015/entry.yaml:15:  runtime_minutes: 13
-entries/000013-hires-2015/README.md:44:- `reproduce_hires_2015.ipynb`: the analysis. It takes about twelve minutes, two of them streaming
- M attempts/000013-hires-2015-01.yaml
- M entries/000013-hires-2015/README.md
- M entries/000013-hires-2015/entry.yaml
- M entries/000013-hires-2015/hires.py
- M entries/000013-hires-2015/reproduce_hires_2015.ipynb
-?? .bash_profile
-?? .bashrc
-?? .gitconfig
-?? .idea
-?? .mcp.json
-?? .profile
-?? .ripgreprc
-?? .vscode
-[... 3 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-python tools/entry.py check entries/000013-hires-2015 2>&1 | tail -2; grep -n "—\| rather" attempts/000013-hires-2015-01.yaml entries/000013-hires-2015/README.md | head
-```
-
-```
-0 error(s)
+attempts/adams-2017-01.yaml
+attempts/alasfour-2024-01.yaml
+attempts/allen-2026-01.yaml
+verifications:
+- date: '2026-12-03'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 1. The first executed notebook with the conclusion cells and the summary removed, the
+    helper module tappy.py and the claims file, with the paper's full text. The verifier re-ran parts of
+    the analysis (evaluate and welch_anova on pure-noise features, a hand-written Welch ANOVA, synthetic
+    separable data) and checked the nqmitcsxpd file list. It had no attempt record. Its report is
+    transcripts/adams-2017/verifier-1-report.md.
+  results:
+  - claim: table3-all-participants
+    agrees: true
+    outcome: reproduced
+    reason: Cell 16 gives 217 participants, 162 PD, 55 non-PD; Mild 64, Medium 70, Severe 24. All are
+      within tolerance (Mild 64 against 68 +/- 6.8).
+    response: No change.
+  - claim: table3-analysis-subset
+[... 53 more lines not kept]
 ```
 
 **Agent**
 
-I've revised the attempt for verifier round 1. The entry re-ran cleanly with `python tools/entry.py all entries/000013-hires-2015` (0 errors, 12.1 min) and every conclusion now matches the new numbers. Nothing is committed.
+Final run matches the first exactly (deterministic). Now rewriting the attempt record with new outcomes, the round-1 verification block and new findings.
 
-**Outcomes changed (5).** The record now has 22 reproduced, 1 partially reproduced, 8 not reproduced and 14 blocked, against 22, 5, 4 and 14 before.
+**Agent calls Bash**
 
-| Claim | Before | Now | Why |
-|---|---|---|---|
-| behavior-whisking-bouts | partially | not reproduced | The verifier was right: these criteria need every value within tolerance and have no partial rule. Bout duration fails under every reading. |
-| behavior-touches-reaction | partially | not reproduced | Same reason: the touch count fails under every reading. |
-| example-cell-touch-window | partially | not reproduced | Same reason: the time fraction fails under every reading. |
-| whisking-rate-l4-no-change | partially | blocked (methods_underspecified) | With the corrected whisking periods, L4 C2 shows no change with touch epochs left out (p = 0.595) but does change with them in (p = 1.3e-7). The criterion's two readings now disagree. |
-| fig4c-phase-decoding | blocked | not reproduced | Using phase cycles from the whole trial, C2 comes out at 66 to 103 deg (or never reaches 76% correct) against 24 deg, and is worse than outside C2 under every reading. The criterion ends with "else methods_underspecified"; I read that as its rule for readings that disagree, which they no longer do. The verifier may question this in round 2. |
+```bash
+cd  sed -n 1,28p attempts/hires-2015-02.yaml > $TMPDIR/head.yaml; awk '/^findings:/,0' attempts/hires-2015-02.yaml > $TMPDIR/findings.yaml; wc -l $TMPDIR/head.yaml $TMPDIR/findings.yaml
+```
 
-**What I fixed or added**
-- **Whisking periods (problem 1):** they now leave out licking cycles and the 70 ms after each touch, as the claims file defines them. The files hold only lick onsets, so a whisk cycle counts as "during licking" when it contains one; this is my own choice and is labelled as such. The old mask is shown as a variant.
-- **Phase tuning (problem 3):** it now uses every phase-analysis cycle in the trial, not only those inside the sample epoch. The sample-epoch version is kept for example-cell-phase-modulation (its criterion says "exploration periods") and as a variant elsewhere. Effects:
-  - The L4 vs L5 tests now also hold for cells with at least 20 phase spikes (p = 0.0043 and 0.032).
-  - fig3d-touch-phase-l4c2 now passes in 1 of 16 readings instead of 4.
-- **Touch detector (problem 2):** the fraction detected is now read at the time point of best percent correct, and tied thresholds are broken at the middle one. The tie rule is not in the claims file, so I recorded it as a deviation and show the old lowest-threshold rule as a variant. Repetitions went from 20 to 50.
-  - The verifier's synthetic test (a neuron with no touch information) now scores 0.15 detected, not 1.
-  - Across readings, the population needed for 95% is 12 to 30 neurons, and only one reading (14) falls within 15 ± 1.5.
-- **Zero-median check (problem 4):** the two zero medians in the L4 outside C2 row of Table 1 now count among its 17 values. Neither median is ever 0, so the count is unchanged.
-- **Outputs the verifier asked for:**
-  - each L4 C2 file's touch-peak latency by clock offset;
-  - per-cell touch windows for the L4 outside and L5 cells;
-  - the two rows where cell 11 matches, and the number of units tested;
-  - percent correct with one neuron;
-  - phase depths for cells with at least 20 spikes.
-- **Clock finding:** corrected to say that a residual 4 ms difference between the two batches of files is not explained.
-- **Record:**
-  - `verifications` round 1 now lists all 45 claims, each with the verifier's reason and my response.
-  - The notebook summary, README and runtime (13 min) are updated.
+```
+28 /tmp/claude-1001/head.yaml
+ 107 /tmp/claude-1001/findings.yaml
+ 135 total
+```
 
-**Disagreements I kept**
-- **Kept blocked by dependency:** fig3c-touch-spikes-outside, fig3d-touch-phase-outside and fig4a-touch-detection-outside. The protocol blocks a claim that depends on a blocked claim. Their notes say how each fares under its own criterion: fig4a-outside now holds under every reading, and the other two fail under every reading.
-- **Kept blocked because readings disagree:**
-  - **table1-l4-outside:** its count straddles the threshold.
-  - **fig5-modulation-correlations:** it holds in 16 of 64 readings.
-  - **example-cell-ff-around-touch:** no cell matches with pooled touches, but cell 11 matches in 2 of 394 grouped units.
+**Agent calls Write**
 
-**Not done**
-- I did not change the claims file and filed no new questions. The verifier's three concerns about it are recorded in the verifications responses for a reader to take up:
-  - the cutoff rule for cells with no real rise;
-  - the risk of a chance match when about 400 units are tried;
-  - noise latencies from the latency rule.
-- I did not rebuild the handover package. For round 2 the full executed notebook is handed over, which is in `executed/000013-hires-2015/`.
+```json
+{
+ "file_path": "/tmp/claude-1001/outcomes.yaml",
+ "content": "outcomes:\n- claim: recordings-counts\n  outcome: reproduced\n  notebook: reproduce_hires_2015.ipynb\n  output: claim:recordings-counts\n  measured: [31, 10, 11, 115]\n  notes: On both datasets the labels give 31 L4 C2, 10 L4 outside and 11 L5 cells (DANDI electrode\n    location, CRCNS per-cell metadata). Trials per neuron are 115 on average (s.d. 60.6, 19 to 302)\n    over all trials, and 114.5 (s.d. 60.0) over the trials the CRCNS intermediateAnalysisStructures.mat\n    marks as used (r.trialRange), which DANDI does not hold.\n  deviations:\n  - Groups are read from the datasets' own labels; the DiI track distances behind them are not in\n    either dataset.\n- claim: recordings-mice\n  outcome: partially_reproduced\n  notebook: reproduce_hires_2015.ipynb\n  output: claim:recordings-mice\n  measured: [23, 52, 22, 17]\n  notes: The 52 recordings and the 17 neurons from 8 PV-ires-cre mice match on both datasets. The\n    files name 23 subjects in DANDI and 24 in CRCNS (Cell 49's file says JFXXXX where its metadata\n    file says ANM106213), not 21. The C57BL/6 line has 9 subjects and 22 neurons (paper 7 and 21),\n    the PV-ires-cre x Ai32 line 3 mice and 7 neurons (paper 8 neurons), the VGAT-ChR2 line 3 mice and\n    6 neurons as in the paper. DANDI leaves the genotype of the three VGAT-ChR2 mice empty; CRCNS\n    names them. Whether two subject ids belong to one mouse cannot be told from the files. The\n    criterion gives no rule for a claim whose counts match in part; as two of the four expected\n    values and two of the four lines match, the claim holds in part.\n- claim: behavior-performance\n  outcome: reproduced\n  notebook: reproduce_hires_2015.ipynb\n  output: claim:behavior-performance\n  measured: 0.741\n  notes: Mean fraction correct over the 52 sessions 0.741 (s.d. 0.085, 0.579 to 0.935) over all\n    trials on both datasets; the same over the trials of r.trialRange in CRCNS, read as 1-based\n    indices into each session's trials, which leaves out few trials (114.5 against 115 per neuron).\n- claim: behavior-sample-epoch\n  outcome: reproduced\n  notebook: reproduce_hires_2015.ipynb\n  output: claim:behavior-sample-epoch\n  measured: [2.394, 1.543, 4.049]\n  notes: Under reading (a), all 5978 trials pooled, the pole is in reach (pole_available) for 2.394 s\n    on average, 1.543 s at the shortest and 4.049 s at the longest, on both datasets. Under reading\n    (b), session means, the range is 1.93 to 3.13 s, outside tolerance. pole_available is one run of\n    set samples per trial (5978 runs, median 2118 ms), so it marks the duration of the epoch. The\n    trial table's pole in to pole out interval averages 2.78 s, and in 504 trials exceeds the 5 s\n    trial (up to 22.5 s).\n- claim: behavior-whisking-bouts\n  outcome: partially_reproduced\n  notebook: reproduce_hires_2015.ipynb\n  output: claim:behavior-whisking-bouts\n  measured: [91.6, 15.74, 15.75]\n  notes: With touch not breaking bouts and the peak-to-peak amplitude read as twice the bout's maximum\n    Hilbert amplitude, the amplitude is 15.74 deg and the frequency 15.75 Hz, both within tolerance;\n    the mean bout lasts 91.6 ms (median 49 ms), far from 261 ms. With touch breaking bouts, 69.7 ms,\n    16.8 deg and 15.8 Hz. The amplitude read as the range of the band-passed angle within a cycle is\n    26.4 to 26.5 deg. The datasets hold identical whisker data, so one computation serves both. The\n    criterion gives no rule for some of the three values matching; two of three match under one\n    reading, so the claim holds in part.\n  deviations:\n  - A bout is a run of Hilbert amplitude above 2.5 deg, as the criterion says; how the paper joined\n    the many short runs into bouts of 261 ms is not stated.\n- claim: behavior-touches-reaction\n  outcome: partially_reproduced\n  notebook: reproduce_hires_2015.ipynb\n  output: claim:behavior-touches-reaction\n  measured: [3.457, 189.9]\n  notes: Reaction time over 3093 (DANDI) or 3126 (CRCNS) trials with a touch and a lick is 190 ms\n    (s.d. 700), and 417 to 420 ms when the first lick follows the first touch (541 to 544 trials have\n    a lick before the first touch), within 367 +- 234 ms either way. The number of touches is 3.46\n    before the first lick (reading a) and 3.45 to 3.51 under reading (b), outside 2.33 +- 0.233.\n    Licks are single 1 ms samples (28527 runs, all of length 1 or 2), so they mark onsets.\n  deviations:\n  - The first lick is the trial table's first_lick_time (DANDI) or the first LickTime (CRCNS), which\n    differ in a few trials.\n- claim: example-cell-rates\n  outcome: reproduced\n  notebook: reproduce_hires_2015.ipynb\n  output: claim:example-cell-rates\n  measured: [0.727, 1.754, 2.41]\n  notes: Cell 23 (sub-jf35892, AH0007) is the only L4 C2 cell within tolerance on all three values,\n    0.727 spikes/s in the 500 ms before the pole comes into reach, 1.754 spikes/s during the sample\n    epoch and a 2.41-fold increase, rank-sum p below 0.0001 over its 121 trials, on both datasets.\n    The next nearest cell (Cell 8) is 5.4 tolerance units away. Cell 23 is the example cell for the\n    claims that depend on this one. Two cells (17, L4 C2, and 32, L4 outside) have no baseline rate,\n    as no trial's sample epoch starts 500 ms or more into the trial, and cannot be the example cell.\n- claim: example-cell-sample-ff\n  outcome: reproduced\n  notebook: reproduce_hires_2015.ipynb\n  output: claim:example-cell-sample-ff\n  measured: 7.514\n  notes: Reading (a), Cell 23's sample-epoch Fano factor is 7.514 on both datasets (paper 7.51).\n    Reading (c), the mean over all 52 cells, is 7.889 and also matches; reading (b), the mean over\n    the 41 L4 cells, is 6.31 and does not.\n- claim: example-cell-touch-window\n  outcome: not_reproduced\n  notebook: reproduce_hires_2015.ipynb\n  output: claim:example-cell-touch-window\n  measured: [83.3, 9, 35, 17.7]\n  notes: For Cell 23, under every reading of fig3c-touch-spikes-l4c2, the window starts 8 to 10 ms\n    and ends 34 to 38 ms after onset, but holds 82 to 85% of exploration spikes in 16 to 20% of\n    exploration time, against 74.4 +- 7.44% and 15.3 +- 1.53%. No reading meets all four values.\n    Measured values are those of the first reading on DANDI.\n- claim: example-cell-ff-around-touch\n  outcome: blocked\n  blocked_by: methods_underspecified\n  notebook: reproduce_hires_2015.ipynb\n  output: claim:example-cell-ff-around-touch\n  notes: The readings of the touches give different outcomes. With the touches of ICI above 250 ms\n    pooled (reading a), Cell 23's mean 10 ms count before touch is 0.003 (paper about 0.03) and the\n    FF there 1.0; at the window of peak count (starting 12 to 13 ms, mean 0.635, within tolerance) the\n    FF is 1.43 to 1.47, not below 1, and no L4 C2 cell matches (the nearest, Cell 31, has 0.025 and\n    0.50 to 0.51). With the touches split into the groups of fig6s1b (reading b), no group of Cell 23\n    matches (pre-touch counts 0 to 0.013), but one group of Cell 11 matches under two of the four\n    groupings (ICI from the offset with OPTICS minimum points N, ICI from the onset with minimum\n    points 5), on both datasets, of 422 groups tested; the pre-touch count is within 0.03 +- 0.003 in\n    only 9 to 10 of them. The criterion would count a match by any cell, which the per-group reading\n    gives under some groupings and the pooled reading under none. The Figure 6E legend (\"touches were\n    divided into five groups (as in panels A-D)\") supports groups for panels A to D, but the Figure\n    6B legend and the Results describe the example's counts without groups, and the groupings\n    themselves rest on OPTICS parameters the paper does not give, so no reading has a better basis.\n    Question for the authors - were the counts of Figure 6B taken over all touches with ICI above\n    250 ms, or within one of the five touch groups, and which?\n- claim: text-spikes-per-touch\n  outcome: reproduced\n  notebook: reproduce_hires_2015.ipynb\n  output: claim:text-spikes-per-touch\n  measured: [1.454, 0.302, 8]\n  notes: Under reading (a), Cell 23 fires 1.454 (CRCNS 1.433) spikes per first touch and 0.302\n    (0.300) per later touch in its touch window, with a latency of 8 ms from its first-touch PCTH\n    on both datasets. Over the 16 window readings it fires 1.443 to 1.515 per first touch and 0.298\n    to 0.307 per later touch, all within tolerance. From its all-touch PCTH the latency is 9 ms on\n    DANDI and 10 ms on CRCNS, outside tolerance on CRCNS. The L4 C2 mean (1.19, 0.65) and median\n    (0.70, 0.31) do not match both spike counts.\n  deviations:\n  - The latency is read from the first-touch or the all-touch PCTH, the open detail of table1-l4-c2;\n    the claim matches on both datasets only with the first-touch PCTH.\n- claim: text-whisking-rates\n  outcome: not_reproduced\n  notebook: reproduce_hires_2015.ipynb\n  output: claim:text-whisking-rates\n  measured: [0.795, 0.227]\n  notes: No reading gives both rates on either dataset. Cell 23's non-whisking rate is 0.227\n    spikes/s, within tolerance, but its whisking rate is 1.26 to 1.27 with all whisking (i) and 0.79\n    to 0.80 without the cycles during licking or within 70 ms after touch (ii). The L4 C2 means are\n    2.40 (i) or 1.43 (ii) and 1.30, the medians 0.86 or 0.39 and 0.32, and the pooled rates 2.63 or\n    1.45 and 1.41 spikes/s.\n- claim: example-cell-phase-modulation\n  outcome: reproduced\n  notebook: reproduce_hires_2015.ipynb\n  output: claim:example-cell-phase-modulation\n  measured: 1.0\n  notes: Cell 23's modulation depth is 1.000 on both datasets, from 15 spikes in the phase mask, and\n    1.000 with the loose mask (118 to 119 spikes). The rate is 0 in the six bins around phase 0. An\n    untuned cell with the same spikes and phase occupancy gives a depth of 0.45 (95th percentile\n    0.90) in the main mask and 0.17 (95th percentile 0.31 to 0.32) in the loose mask, so the depth\n    of 1 is above what small samples give, most clearly with the loose mask.\n  deviations:\n  - The phase mask is whisking in the sample epoch, outside touch, in monotonic cycles, without the\n    cycles during licking (read as a cycle holding a lick onset) or within 70 ms after touch. It\n    leaves few spikes in L4 cells; a loose mask (no monotonic or sample-epoch restriction) is shown\n    as a variant.\n  - The depth of an untuned cell (200 multinomial draws over the cell's phase occupancy, fitted as\n    the cell is) is a reference added at the verifier's request; it is drawn under one seed only.\n- claim: table1-l4-c2\n  outcome: partially_reproduced\n  notebook: reproduce_hires_2015.ipynb\n  output: claim:table1-l4-c2\n  measured: [1.189, 0.704, 0.650, 0.314, 73.46, 79.17, 80.13, 83.70, 0.694, 0.823, 1.303, 0.315, 2.396, 0.860, 6.61, 5, 2.768, 2.3]\n  notes: 14 to 15 of the 18 values are within tolerance on both datasets, depending on the readings\n    of whisking time and of the latency PCTH, and the same with the minimum ISI taken over intervals\n    of 1 ms or more. All 9 means are within tolerance, the touch or phase share at 80.1% (DANDI) or\n    83.0% (CRCNS). The medians of spikes per first touch (0.70, paper 0.87), modulation depth (0.81\n    to 0.82, paper 0.70) and whisking rate (0.86 or 0.39, paper 0.33) are outside, and the median\n    latency too (5 to 6 ms) when it is read from first touches; from all touches it is 8 ms. The\n    L4 C2 cells have a median of 6 to 8 spikes in the phase mask, and an untuned cell with their\n    spikes would have a median depth of 0.52 to 0.59, so the depth median is biased upwards.\n    Measured values are DANDI's, whisking (i), latency from first touches.\n  deviations:\n  - Spikes per touch and the touch-coupled shares use the first reading of fig3c-touch-spikes-l4c2;\n    modulation depth comes from 28 cells, Cells 4, 5 and 22 having no spike in the phase mask.\n  - The minimum ISI is also shown leaving out intervals under 1 ms, taken as double detections\n    (finding 9); the median stays 2.3 ms.\n- claim: table1-l4-outside\n  outcome: partially_reproduced\n  notebook: reproduce_hires_2015.ipynb\n  output: claim:table1-l4-outside\n  measured: [0.307, 0.102, 0.148, 0.039, 22.89, 15.55, 80.85, 82.62, 0.589, 0.601, 2.184, 1.091, 2.616, 1.756, 7.5, 4.0, 3.11, 2.6]\n  notes: 8 to 9 of 18 values are within tolerance on DANDI and 6 to 7 on CRCNS. The rates, the\n    minimum ISI and the modulation depth mostly match; spikes per first and later touch (0.29 to\n    0.31 and 0.15), the touch-coupled share (22.9 to 25.6%) and the touch or phase share (80.8% DANDI,\n    70.6% CRCNS, against 33.0 +- 30.2%) are higher than Table 1, and a latency is found for 6 to 10\n    cells, not 4, so the latency row is over other cells.\n  deviations:\n  - Cells without a latency take a latency of 0 ms for the touch window (reading (a) of\n    fig3c-touch-spikes-outside).\n- claim: table1-l5\n  outcome: partially_reproduced\n  notebook: reproduce_hires_2015.ipynb\n  output: claim:table1-l5\n  measured: [2.013, 0.672, 1.276, 0.307, 27.08, 21.46, 46.61, 45.36, 0.191, 0.108, 12.04, 12.90, 18.48, 10.99, 6.45, 5, 2.63, 1.5]\n  notes: 10 to 12 of the 18 values are within tolerance on both datasets. All 9 means are on DANDI\n    and 8 on CRCNS (the touch or phase share, 62.1% against 31.5 +- 16.4%, is not); 1 to 3 (DANDI)\n    or 2 to 4 (CRCNS) of the 9 medians are. The minimum ISI median is 1.5 ms (DANDI) or 1.3 ms\n    (CRCNS), and 1.6 or 1.5 ms leaving out the intervals under 1 ms of three L5 cells, against 2.7\n    ms; those intervals do not explain the difference.\n- claim: latency-determinable\n  outcome: partially_reproduced\n  notebook: reproduce_hires_2015.ipynb\n  output: claim:latency-determinable\n  measured: [31, 6]\n  notes: All 31 L4 C2 cells have a latency under both PCTH readings, on both datasets. Of the 10\n    outside cells, 6 (DANDI) or 8 (CRCNS) have one from first-touch PCTHs and 10 or 9 from all-touch\n    PCTHs, not 4. The search 0 to 50 ms finds crossings in weak cells at 0 to 6 ms, which are not\n    touch responses. The CRCNS metadata's own onsetLatency is given for 4 outside cells, as the\n    paper says. The criterion gives no rule for one of the two counts matching; the C2 count\n    matches and the outside count does not, so the claim holds in part. Whether the search window\n    is read as the paper meant is asked of a reader (questions/hires-2015.yaml).\n- claim: l4-outside-weaker-touch\n  outcome: reproduced\n  notebook: reproduce_hires_2015.ipynb\n  output: claim:l4-outside-weaker-touch\n  notes: Spikes per first touch, C2 median 0.704 against 0.102 (DANDI) or 0.132 (CRCNS) outside,\n    rank-sum p = 0.0014 or 0.0029; per later touch 0.314 against 0.039 or 0.049, p = 0.00043 or\n    0.0013. Reading (b), peak touch rates, gives p from 1.1e-5 to 1.0e-4. The paper's p values are\n    1.4e-5 and 6.32e-6.\n- claim: l5-higher-rates\n  outcome: reproduced\n  notebook: reproduce_hires_2015.ipynb\n  output: claim:l5-higher-rates\n  notes: L5 median non-whisking rate 12.9 spikes/s against 0.32 (L4 C2, p = 0.00012) and 1.09 to 1.10\n    (L4 outside, p = 0.0092); whisking 11.0 (i) or 13.3 (ii) against 0.86 or 0.39 (p at most 0.00013)\n    and 1.76 to 1.78 or 1.35 to 1.38 (p = 0.0049 to 0.006), on both datasets. The touch PCTHs are\n    shown; diversity is not judged.\n- claim: phase-mod-l4-inside-outside\n  outcome: reproduced\n  notebook: reproduce_hires_2015.ipynb\n  output: claim:phase-mod-l4-inside-outside\n  notes: Modulation depth, L4 C2 median 0.823 (DANDI) or 0.810 (CRCNS) over 28 cells against 0.601 or\n    0.679 outside; rank-sum p = 0.34 or 0.86 (paper 0.68). With the loose mask p = 0.35 or 0.40. The\n    test has little power. L4 C2 cells have a median of 6 to 8 spikes in the phase mask (24 of 31\n    under 30; 28 to 33 with the loose mask), and an untuned cell with their spikes would have a\n    median depth of 0.52 to 0.59. The variants agree with the outcome, the depth less that of an\n    untuned cell (p = 0.085 to 0.36) and the cells with at least 30 spikes (7 and 5 cells in the\n    main mask, 15 to 16 and 10 in the loose, p = 0.37 to 0.93).\n- claim: phase-mod-l4-vs-l5\n  outcome: reproduced\n  notebook: reproduce_hires_2015.ipynb\n  output: claim:phase-mod-l4-vs-l5\n  notes: L4 C2 against L5, medians 0.81 to 0.82 against 0.08 to 0.11, p = 0.0002 to 0.0003 (paper\n    4.3e-5); L4 outside against L5, p = 0.006 (paper 0.012), on both datasets; with the loose mask\n    p = 5.8e-5 to 8.4e-5 and 0.017 to 0.02. Part of the L4 depth is small-sample bias. With the main\n    mask, the depth less that of an untuned cell with the same spikes does not differ from L5 (p =\n    0.14 to 0.47), nor does the depth over the 7 L4 C2 and 5 L4 outside cells with at least 30\n    spikes (p = 0.26 and 0.079). With the loose mask the L4 C2 and outside cells with at least 30\n    spikes are more modulated than L5 (p = 0.0022 to 0.004 and 0.017 to 0.02), and the depth less\n    that of an untuned cell is higher than L5 for the outside cells (p = 0.035) but not for the C2\n    cells (p = 0.057 to 0.12). The claim holds as the criterion tests it; it rests on the depths\n    being taken as fitted.\n- claim: whisking-rate-l4-no-change\n  outcome: blocked\n  blocked_by: methods_underspecified\n  notebook: reproduce_hires_2015.ipynb\n  output: claim:whisking-rate-l4-no-change\n  notes: The two readings of whisking time give different outcomes, and the criterion blocks the\n    claim when they do. With whisking read as (ii), leaving out the whisk cycles during licking or\n    within 70 ms after touch, the signed-rank test gives p = 0.68 for L4 C2 (median difference 0.06\n    to 0.08 spikes/s) and 0.70 for L4 outside, on both datasets (paper 0.75 and 0.92), which would\n    reproduce the claim. With whisking read as (i), all whisking outside touch, L4 C2 cells fire\n    more in whisking (median difference 0.62 to 0.63 spikes/s, p = 2.8e-5 to 7.8e-5), and outside\n    cells do not (p = 0.43), which would reproduce it in part. Question for the authors - were\n    whisking-period rates computed after leaving out the whisk cycles during licking and within 70\n    ms after touch, as the Methods do for whisking cycles?\n- claim: whisking-rate-l5-increase\n  outcome: reproduced\n  notebook: reproduce_hires_2015.ipynb\n  output: claim:whisking-rate-l5-increase\n  notes: L5 whisking minus non-whisking rate, median 1.80 to 1.85 spikes/s under (i) and 2.07 to 2.11\n    under (ii), signed-rank p = 0.024 and 0.014, on both datasets (paper 0.019). The group medians\n    are 11.0 (whisking i) and 12.9 (non-whisking) spikes/s, shown for comparison only.\n- claim: fig3c-touch-spikes-l4c2\n  outcome: blocked\n  blocked_by: methods_underspecified\n  notebook: reproduce_hires_2015.ipynb\n  output: claim:fig3c-touch-spikes-l4c2\n  notes: The readings disagree, and the criterion blocks the claim when they do. The share of spikes\n    is within tolerance under all 16 readings (68.0 to 77.0%); the share of time under 12 of 16 on\n    each dataset, falling to 13.0 to 13.3% under two circular-shift readings and rising to 16.6 to\n    17.5% under some 0 to 200 ms readings. Under the first reading (latency from all-touch PCTHs,\n    spike times shuffled uniformly over exploration time, nearest onset before the spike, t_i from 0\n    to 100 ms) the L4 C2 cells have 73.5% (DANDI) or 72.6% (CRCNS) touch-coupled spikes in 14.9% or\n    14.4% of exploration time, against 70.6 +- 20.9% in 14.9%; under the five seeds 73.5 to 73.6%\n    and 14.9 to 15.0% (DANDI). The literal cutoff from t_i = 1 ms gives 63.0 to 65.2%. Question for\n    the authors - over which range of t_i were the curves built and fitted, how were spike times\n    shuffled, and was the closest onset the one before the spike? Whether the cutoff rule is read as\n    the paper meant is asked of a reader (questions/hires-2015.yaml).\n  deviations:\n  - The cutoff is the first t_i where the smoothed increment falls below the surrogates' 95th\n    percentile after having been above it, as the criterion says.\n- claim: fig3c-touch-spikes-outside\n  outcome: blocked\n  blocked_by: methods_underspecified\n  notebook: reproduce_hires_2015.ipynb\n  output: claim:fig3c-touch-spikes-outside\n  notes: Blocked as it depends on fig3c-touch-spikes-l4c2, which is blocked (protocol, author step\n    1.5). Under every one of its 32 readings, on both datasets, the claim fails. The share of\n    exploration time in touch windows is 10.0 to 31.1%, against 3.5 +- 0.35%; the touch-coupled\n    share is 16.7 to 41.0%, within 8.4 +- 13.3% under few readings. The rank-sum test against L4 C2\n    gives p below 0.001 with the outside median lower under every reading (paper 6.53e-6). The weak\n    outside cells mostly reach a touch cutoff by the shuffle rule (3 of 10 on DANDI and 2 on CRCNS\n    do not), which makes their windows, and the time they cover, longer than the paper's. Setting\n    the cells without a latency to 0% is shown as a variant.\n- claim: fig3c-touch-spikes-l5\n  outcome: blocked\n  blocked_by: methods_underspecified\n  notebook: reproduce_hires_2015.ipynb\n  output: claim:fig3c-touch-spikes-l5\n  notes: Blocked as it depends on fig3c-touch-spikes-l4c2, which is blocked; its own readings\n    disagree as well. Both values are within tolerance under 18 of the 32 readings on DANDI and 16\n    on CRCNS (touch-coupled share 20.9 to 33.2%, all within tolerance; time share 12.9 to 25.0%,\n    against 19.0 +- 1.9%). Under the first reading the L5 cells have 27.1% (DANDI) or 27.5% (CRCNS)\n    touch-coupled spikes in 17.7% or 17.8% of exploration time (paper 24.0% in 19.0%), lower than L4\n    C2 (rank-sum p below 0.001).\n- claim: fig3d-touch-phase-l4c2\n  outcome: blocked\n  blocked_by: methods_underspecified\n  notebook: reproduce_hires_2015.ipynb\n  output: claim:fig3d-touch-phase-l4c2\n  notes: Blocked as it depends on fig3c-touch-spikes-l4c2, which is blocked. Under every one of its\n    32 readings, on both datasets, the claim fails. Each remaining spike is indexed by the time to\n    the preferred phase of the whisk cycle it falls in, so that the spikes counted lie in the\n    windows, which stop at the cycle's margins. The touch or phase share is within tolerance under\n    every reading (74.0 to 87.6%), but the share of exploration time is 26.2 to 51.4%, against 22.0\n    +- 2.2%. Under the first reading it is 80.1% in 32.4% (DANDI) or 83.0% in 37.6% (CRCNS) with the\n    window +-t_w, and 77.2% in 26.2% or 78.0% in 29.2% with t_w in total. The phase cutoffs t_w are\n    49 to 100 ms in several cells, more than half a cycle, so their +-t_w windows take whole cycles.\n    Of the spikes left after the touch windows, 148 to 152 (L4 C2) lie outside every whisk cycle and\n    are not phase coupled; the earlier rule, which indexed spikes to the nearest preferred phase of\n    any cycle, would have counted 2 to 4 of them. Question for the authors - was the phase window\n    +-t_w around the preferred phase, and over which range was y_whisk built?\n  deviations:\n  - The preferred-phase time of a cycle is its sample nearest the preferred phase, and a spike is\n    indexed to that of its own cycle (Figure 3B legend, windows \"truncated at cycle margins\").\n- claim: fig3d-touch-phase-outside\n  outcome: blocked\n  blocked_by: methods_underspecified\n  notebook: reproduce_hires_2015.ipynb\n  output: claim:fig3d-touch-phase-outside\n  notes: Blocked as it depends on fig3d-touch-phase-l4c2, which is blocked. Under none of its 32\n    readings on either dataset are both values within tolerance; the touch or phase share is 40.1 to\n    83.8% and the share of time 29.1 to 71.7%, against 33.0% in 16.9%.\n- claim: fig3d-touch-phase-l5\n  outcome: blocked\n  blocked_by: methods_underspecified\n  notebook: reproduce_hires_2015.ipynb\n  output: claim:fig3d-touch-phase-l5\n  notes: Blocked as it depends on fig3d-touch-phase-l4c2, which is blocked. Both values are within\n    tolerance under 2 of the 32 readings on DANDI (window t_w in total) and none on CRCNS; the\n    touch or phase share is 33.7 to 68.7% and the time share 25.0 to 63.8%, against 31.5 +- 16.4% in\n    26.1%. Under the first reading the L5 cells have 46.6% (+-t_w) or 38.3% (t_w in total) of spikes\n    in 39.4% or 31.0% of exploration time on DANDI.\n- claim: fig3d-phase-only\n  outcome: blocked\n  blocked_by: methods_underspecified\n  notebook: reproduce_hires_2015.ipynb\n  output: claim:fig3d-phase-only\n  notes: Blocked as it depends on fig3d-touch-phase-l4c2, which is blocked; its own readings disagree\n    too. With the window t_w in total the claim holds under 8 of 16 readings on DANDI and 11 on\n    CRCNS, with +-t_w under none. Under the first reading the phase-only shares are 6.7, 58.0 and\n    19.5% for L4 C2, L4 outside and L5 with +-t_w, or 3.8, 40.4 and 11.3% with t_w in total (DANDI),\n    against 4.6, 23.8 and 7.6%.\n- claim: fig4a-touch-detection-c2\n  outcome: blocked\n  blocked_by: methods_underspecified\n  notebook: reproduce_hires_2015.ipynb\n  output: claim:fig4a-touch-detection-c2\n  notes: The criterion holds the claim reproduced only when every reading is within tolerance, else\n    methods_underspecified. With the best post-touch time point chosen on the training half and\n    performance read on the test half, and 50 repetitions per population size, the number of L4 C2\n    neurons whose pooled 10 ms response first detects 95% of touches is 17 (fraction detected) or\n    19 (percent correct) with the non-touch window ending at onset, 25 to 27 with the window -30 to\n    -20 ms, 21 to 23 with all pre-touch windows, and 11 to 12 with exploration windows away from\n    touch, on both datasets; none is within 13.5 to 16.5. At 15 neurons 0.91 to 0.97 of touches\n    are detected. Under the five seeds the first reading gives 18, 19, 17, 18 and 16 (percent\n    correct 19, 19, 18, 19, 18), one of them within tolerance. Question for the authors - which\n    epochs without touch did the detector use, and was its performance the fraction of touches\n    detected or percent correct?\n  deviations:\n  - Ties of the training-optimal threshold are broken at the middle of the tied thresholds; the\n    paper does not say how its optimal threshold was chosen.\n  - The best post-touch time point is chosen on the training half, from the Methods (\"We used half\n    of the data to find the optimal threshold and the other half of the data to predict the\n    performance of the decoder\").\n  - 50 repetitions per population size; the paper does not give the number.\n- claim: fig4a-touch-detection-outside\n  outcome: blocked\n  blocked_by: methods_underspecified\n  notebook: reproduce_hires_2015.ipynb\n  output: claim:fig4a-touch-detection-outside\n  notes: Blocked as it depends on fig4a-touch-detection-c2, which is blocked. Reading (a) holds under\n    every reading on both datasets; at 15 neurons the outside population detects 0.28 to 0.38 of\n    touches (51 to 54% correct) against 0.89 to 0.97 for C2, with the 95% bounds apart. Reading (b)\n    fails under one reading, the fraction detected with the non-touch window ending at onset, which\n    reaches 95% at 182 (DANDI) or 168 (CRCNS) neurons; in percent correct the outside population\n    never exceeds 63%. Under every reading the claim would be partially reproduced.\n- claim: fig4b-touch-time-precision\n  outcome: not_reproduced\n  notebook: reproduce_hires_2015.ipynb\n  output: claim:fig4b-touch-time-precision\n  measured: 1.64\n  notes: With 200 L4 C2 neurons and 100 bootstrap runs, the smallest uncertainty 5 to 15 ms after\n    onset is an RMS error of 1.31 to 1.66 ms, a 95% half width of 2.5 to 3.0 ms, or 2.6 to 3.3 ms as\n    1.96 x RMS, under all 8 combinations of split, classes and smoothing, on both datasets, against\n    0.55 ms. The error falls with population size (9.8 ms at 25 neurons, 5.5 at 50, 3.1 at 100, 1.65\n    at 200). Measured value is the RMS error under the first reading on DANDI.\n  deviations:\n  - The seed check was not run for the time decoder.\n- claim: fig4c-phase-decoding\n  outcome: blocked\n  blocked_by: methods_underspecified\n  notebook: reproduce_hires_2015.ipynb\n  output: claim:fig4c-phase-decoding\n  notes: All 8 readings were run on both datasets, with 1000 neurons and 100 runs each, the\n    classifier's rates estimated from a random half of each drawn neuron's cycles and the test\n    responses taken from the other half. No phase difference up to 180 deg reaches 76% correct\n    under any reading, for C2 or outside cells; the best percent correct is 0.56 to 0.59 (median of\n    100 runs). The response these readings take, the spikes of one cycle in one 3 deg bin or a\n    Poisson draw from the rate there, holds too few spikes (about 0.1 per cycle per neuron over 120\n    bins) to tell phases apart, so the paper's decoder must have used another response; the\n    criterion blocks the claim when no reading reproduces it. Question for the authors - what\n    response and likelihood did the phase classifier use?\n- claim: fig5c-modulation-index\n  outcome: reproduced\n  notebook: reproduce_hires_2015.ipynb\n  output: claim:fig5c-modulation-index\n  measured: [0.683, 0.635, 0.667]\n  notes: Mean modulation indices over the 31 L4 C2 cells are 0.68 to 0.70 for touch order, 0.64 to\n    0.68 for velocity and 0.67 to 0.69 for curvature (s.d. 0.23 to 0.29), within tolerance under all\n    8 combinations of readings on both datasets.\n  deviations:\n  - Velocity is taken as its magnitude, as the sign gives the direction of motion; the touch window\n    is the first reading of fig3c-touch-spikes-l4c2.\n- claim: fig5-modulation-correlations\n  outcome: reproduced\n  notebook: reproduce_hires_2015.ipynb\n  output: claim:fig5-modulation-correlations\n  measured: [0.76, 0.71, 0.62]\n  notes: Under reading (a), with the first reading of each index, r = 0.76 to 0.77 between velocity\n    and curvature, 0.71 to 0.72 between order and velocity and 0.62 to 0.64 between order and\n    curvature, all p below 0.00025, velocity and curvature the largest, on both datasets. Two of\n    the four combinations of the indices' readings hold. Reading (b), pooled normalized curves,\n    gives 0.47, -0.07 to -0.05 and 0.10 to 0.15.\n- claim: fig6s1b-clusters-less-variable\n  outcome: partially_reproduced\n  notebook: reproduce_hires_2015.ipynb\n  output: claim:fig6s1b-clusters-less-variable\n  notes: The first group is less variable than random samples of touches in Cell 23 and in 28 of the\n    28 or 29 L4 C2 cells with at least 20 touches, under every combination of OPTICS and interval\n    readings, on both datasets. All of a cell's groups are so in 2 to 8 of the 28 or 29 cells, and\n    in Cell 23 under no combination. With N as 20% of the touches rounded down, 15 cells have five\n    groups, and the fifth, which holds the touches left after the first four, has a median p of\n    0.996 to 1.0; the first four groups are less variable in 12 to 20 of the cells. Cells 2, 7 and\n    22 (ICI from the offset) or 2 and 7 (from the onset) have fewer than 20 touches. Under the five\n    seeds Cell 23's p values are unchanged. Whether the reading of N is the paper's is asked of a\n    reader (questions/hires-2015.yaml).\n  deviations:\n  - A trial's first touch, which has no inter-contact interval, is kept with the touches over 250 ms.\n  - N is 20% of the touches rounded down (at least 20), so that five groups fit whenever there are\n    100 touches or more.\n- claim: fig6cd-ff-near-binomial\n  outcome: reproduced\n  notebook: reproduce_hires_2015.ipynb\n  output: claim:fig6cd-ff-near-binomial\n  notes: The mean minimum FF after touch is 0.49 to 0.68 under the 16 combinations, below 1, and 68\n    to 100% of cells (or groups) are close to the binomial limit by either reading of close, on\n    both datasets.\n  deviations:\n  - The seed check of the resampling interval was not run.\n- claim: fig6d-not-refractory\n  outcome: blocked\n  blocked_by: methods_underspecified\n  notebook: reproduce_hires_2015.ipynb\n  output: claim:fig6d-not-refractory\n  notes: The readings give different outcomes. With the touches pooled and a 2.3 ms refractory\n    period the model's mean FF (0.762 DANDI, 0.768 CRCNS) exceeds the data's (0.696, 0.688) by 0.066\n    and 0.080, not more than the sum of the s.e.m. (0.083, 0.080); data below model in 18 of 28 cells\n    (sign test p = 0.09) on DANDI and 22 of 28 (p = 0.002) on CRCNS. With each cell's minimum ISI\n    (intervals under 1 ms left out) both comparisons hold on CRCNS and only the sign test on DANDI.\n    With the touches per group (the groups of fig6s1b), both comparisons hold under all 8\n    combinations of grouping and refractory period on DANDI (data 0.62 to 0.66, model 0.72 to 0.76,\n    data below model in 19 to 25 cells) and under 6 of 8 on CRCNS, (a) failing with the groups of\n    ICI from the offset and OPTICS minimum points 5. Under the five seeds the pooled model's mean FF\n    is 0.756 to 0.768 (DANDI) and 0.723 to 0.772 (CRCNS). The comparisons are the claim writer's, as\n    the paper shows the model only in a figure, so no reading has a better basis. Question for the\n    authors - how were data and model compared in Figure 6D, and over which touches?\n- claim: fig6e-sample-epoch-ff\n  outcome: reproduced\n  notebook: reproduce_hires_2015.ipynb\n  output: claim:fig6e-sample-epoch-ff\n  measured: 6.58\n  notes: Mean sample-epoch FF over the 31 L4 C2 cells 6.58 (s.d. 5.40, median 4.50, 1.41 to 21.78)\n    on both datasets, above 1, against 6.57 +- 5.41.\n- claim: fig6e-random-38ms-ff\n  outcome: reproduced\n  notebook: reproduce_hires_2015.ipynb\n  output: claim:fig6e-random-38ms-ff\n  measured: 1.574\n  notes: 1.574 (windows in the sample epoch) and 1.578 (anywhere in the trial) on DANDI, 1.573 and\n    1.577 on CRCNS, against 1.59 +- 0.49; 1.563 to 1.589 under the five seeds.\n- claim: fig6e-touch-38ms-ff\n  outcome: reproduced\n  notebook: reproduce_hires_2015.ipynb\n  output: claim:fig6e-touch-38ms-ff\n  measured: 1.393\n  notes: 1.393 to 1.394 with all touches and 1.335 to 1.338 with ICI above 250 ms, against 1.37 +-\n    0.74, on both datasets.\n- claim: fig6e-touch-10ms-ff\n  outcome: reproduced\n  notebook: reproduce_hires_2015.ipynb\n  output: claim:fig6e-touch-10ms-ff\n  measured: 0.853\n  notes: 0.844 to 0.861 with all touches and 0.692 to 0.708 with ICI above 250 ms, for window starts\n    0 to 20 or 0 to 10 ms, against 0.73 +- 0.19, on both datasets.\n- claim: fig6e-similar-touch-ff\n  outcome: reproduced\n  notebook: reproduce_hires_2015.ipynb\n  output: claim:fig6e-similar-touch-ff\n  measured: 0.501\n  notes: 0.494 to 0.700 under the 16 combinations on both datasets, against 0.54 +- 0.27, and the\n    five conditions fall in order (6.58, 1.57, 1.33 to 1.34, 0.69 to 0.71, then the within-group\n    value) under every combination.\n- claim: whisk-cycle-spikes\n  outcome: reproduced\n  notebook: reproduce_hires_2015.ipynb\n  output: claim:whisk-cycle-spikes\n  measured: 0.099\n  notes: 0.099 spikes per cycle over L4 C2 cells (0.091 pooled, 5376 cycles), 0.113 over all 41 L4\n    cells (0.114 pooled, 8625 cycles), on both datasets, below 0.15.\n"
+}
+```
+
+```
+File created successfully at: /tmp/claude-1001/outcomes.yaml (file state is current in your context — no need to Read it back)
+```
+
+**Agent calls Write**
+
+```json
+{
+ "file_path": "/tmp/claude-1001/verif.yaml",
+ "content": "verifications:\n- date: '2026-12-14'\n  kind: agent\n  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)\n  reviewed: Round 1. The first executed notebook with the conclusion cells and the summary removed, the\n    helper module hires.py and the claims file, with the paper's full text. The verifier tested\n    helper functions on synthetic inputs (untuned Poisson cells for phase_tuning, pure noise for the\n    cutoff rule) and checked the DANDI API for fig4c. It had no attempt record. Its report is\n    transcripts/hires-2015/verifier-1-report.md.\n  results:\n  - claim: recordings-counts\n    agrees: true\n    outcome: reproduced\n    reason: 31/10/11 cells; 115 +- 60.6 trials, or 114.5 under trialRange (cell 19).\n    response: No change of outcome. The markdown of behavior-performance said trialRange is matched to\n      trial ids while the code reads it only as indices (problem 10); it now says the numbers are read\n      as 1-based indices.\n  - claim: recordings-mice\n    agrees: false\n    outcome: not_reproduced\n    reason: 23 (DANDI) or 24 (CRCNS) subject ids, against 21. C57BL/6 has 22 neurons from 9 to 10 mice\n      (paper 21 from 7); Ai32 has 7 neurons, not 8 (cell 21).\n    response: Kept partially reproduced, and the disagreement is recorded. The criterion gives no rule\n      for counts that match in part; the 52 recordings and the PV-ires-cre count (17 neurons, 8 mice)\n      match, as do the VGAT-ChR2 counts, so the claim holds in part. The notes now say so.\n  - claim: behavior-performance\n    agrees: true\n    outcome: reproduced\n    reason: 0.741 +- 0.085 (cell 23).\n    response: No change.\n  - claim: behavior-sample-epoch\n    agrees: true\n    outcome: reproduced\n    reason: Reading (a) gives 2.394 / 1.543 / 4.049 s (cell 25).\n    response: No change. A new cell (Loader semantics) shows that pole_available is one run per trial,\n      a duration, as the verifier could not check.\n  - claim: behavior-whisking-bouts\n    agrees: false\n    outcome: not_reproduced\n    reason: Bout duration is 70 to 92 ms against 261 under all 4 readings; amplitude and frequency\n      match (cell 27).\n    response: Kept partially reproduced, and the disagreement is recorded. Two of the three values\n      (amplitude 15.74 deg, frequency 15.75 Hz) are within tolerance under one reading and the\n      criterion gives no rule for a partial match; the notes say the duration fails under every\n      reading.\n  - claim: behavior-touches-reaction\n    agrees: true\n    outcome: partially_reproduced\n    reason: Reaction time is within the wide tolerance (190 or 420 ms; the s.d. is 700 against 234).\n      Touches are 3.46/3.51, against 2.33 (cell 29).\n    response: No change. The new Loader semantics cell shows that licks are 1 ms events (onsets).\n  - claim: example-cell-rates\n    agrees: true\n    outcome: reproduced\n    reason: Cell 23 gives 0.727, 1.754, 2.41-fold, p < 0.05 (cell 31).\n    response: No change. A new cell lists the cells with no baseline rate (Cells 17 and 32), which the\n      verifier noted can never be the example cell (problem 11); the notes say so.\n  - claim: example-cell-sample-ff\n    agrees: true\n    outcome: reproduced\n    reason: Cell 23 gives 7.514 (reading a); reading c also matches (cell 33).\n    response: No change.\n  - claim: example-cell-touch-window\n    agrees: true\n    outcome: not_reproduced\n    reason: No reading meets all four. Spike share is 82 to 85% (one reading 81.8), window end 34 to\n      38 ms, time 16 to 20% (cell 37).\n    response: No change.\n  - claim: example-cell-ff-around-touch\n    agrees: true\n    outcome: not_reproduced\n    reason: Cell 23 fails, with pre-touch mean count 0.003 (needs 0.03) and peak FF 1.47 (needs < 1).\n      No L4 C2 cell matches. The per-group touch reading (b) was not run (problem 6, the markdown says\n      the per-group reading is used but the code only uses pooled ff_slide).\n    response: Changed to blocked, methods_underspecified. The per-group reading of the touches is now\n      run for every L4 C2 cell and every grouping. No group of Cell 23 matches, but one group of Cell\n      11 matches under two of the four groupings on both datasets, so the pooled reading (no match)\n      and the per-group reading (a match) give different outcomes, and the groupings disagree among\n      themselves. The markdown now describes what the code does. A methods_unavailable finding asks\n      the authors which touches Figure 6B used.\n  - claim: text-spikes-per-touch\n    agrees: true\n    outcome: reproduced\n    reason: Reading (a), Cell 23 gives 1.454 and 0.302, latency 8 to 9 ms (DANDI). CRCNS matches with\n      the first-touch latency of 8 ms, not the all-touch 10 ms (cell 41).\n    response: No change. The example cell's spikes per touch are now printed under all 16 window\n      readings (1.443 to 1.515 and 0.298 to 0.307), as the verifier asked.\n  - claim: text-whisking-rates\n    agrees: true\n    outcome: not_reproduced\n    reason: Under every reading, whisking is 0.79 to 2.6 spikes/s against 0.67 (cell 43).\n    response: No change.\n  - claim: example-cell-phase-modulation\n    agrees: true\n    outcome: reproduced\n    reason: Depth 1.000 with zero rate at phase 0. The main mask holds only 15 spikes, which is weak\n      evidence (problem 1). The loose mask (119 spikes) also gives 1.000.\n    response: No change of outcome. Each cell's depth is now shown beside that of an untuned cell with\n      the same spikes and phase occupancy; for Cell 23 that is 0.45 (95th percentile 0.90) in the\n      main mask and 0.17 (0.31 to 0.32) in the loose mask, both below the measured 1.000.\n  - claim: table1-l4-c2\n    agrees: true\n    outcome: partially_reproduced\n    reason: 14 to 15 of 18 values within tolerance (cell 49).\n    response: No change of outcome. The touch or phase column was recomputed with the phase fix\n      (problem 2), the minimum ISI is shown also without intervals under 1 ms (problem 7), and the\n      cells without a depth are named (Cells 4, 5 and 22).\n  - claim: table1-l4-outside\n    agrees: true\n    outcome: partially_reproduced\n    reason: 6 to 9 of 18 (cell 51).\n    response: No change of outcome; the touch or phase share was recomputed (80.8% DANDI, 70.6%\n      CRCNS).\n  - claim: table1-l5\n    agrees: true\n    outcome: partially_reproduced\n    reason: 9 to 12 of 18 (cell 53). Problem 7 says min_isi keeps intervals of 0.1 to 0.3 ms, which\n      gives an L5 median minimum ISI of 1.3 to 1.5 ms against 2.7.\n    response: No change of outcome. Leaving out intervals under 1 ms gives an L5 median of 1.6 (DANDI)\n      or 1.5 ms (CRCNS), still far from 2.7, so those intervals do not explain the difference; 10 to\n      12 of 18 values are now within tolerance with the recomputed touch or phase column.\n  - claim: latency-determinable\n    agrees: false\n    outcome: not_reproduced\n    reason: 6, 8, 9 or 10 L4-outside cells have a latency, against 4, under both PCTH readings (cell\n      55).\n    response: Kept partially reproduced, and the disagreement is recorded. The 31 C2 cells match under\n      both readings and the outside count does not; the criterion gives no rule for one count of two\n      matching. The verifier's point 12 on the search window is asked of a reader\n      (questions/hires-2015.yaml).\n  - claim: l4-outside-weaker-touch\n    agrees: true\n    outcome: reproduced\n    reason: All four rank-sum tests give p <= 0.003 with the C2 median higher (cell 57).\n    response: No change.\n  - claim: l5-higher-rates\n    agrees: true\n    outcome: reproduced\n    reason: All comparisons give p <= 0.0092 with the L5 median higher (cell 59).\n    response: No change.\n  - claim: phase-mod-l4-inside-outside\n    agrees: true\n    outcome: reproduced\n    reason: p = 0.34 or 0.86 (main mask), 0.35 or 0.40 (loose) (cell 61). The test has low power on\n      biased depths (problem 1, L4 C2 cells have a median of 6 spikes in the mask and untuned cells\n      give a median depth of 0.84 at about 6 spikes).\n    response: No change of outcome. The spike counts per cell by group under both masks, the depth of\n      an untuned cell with the same spikes, and two variants (depth less that of an untuned cell,\n      cells with at least 30 spikes) are now shown; none finds a difference (p = 0.085 to 0.93).\n  - claim: phase-mod-l4-vs-l5\n    agrees: true\n    outcome: reproduced\n    reason: p <= 0.02 under both masks (cell 62). The loose mask is less affected by problem 1.\n    response: No change of outcome. With the main mask the bias-corrected variants fail (p = 0.079 to\n      0.47); with the loose mask the cells with at least 30 spikes hold (p = 0.0022 to 0.02). The\n      notes and the conclusion say how far the result rests on the fitted depths.\n  - claim: whisking-rate-l4-no-change\n    agrees: false\n    outcome: blocked\n    reason: Whisking reading (i) gives L4 C2 p = 7.8e-5 (partial). Reading (ii) gives both p >= 0.43\n      (reproduced). The criterion says disagreement gives methods_underspecified (cell 64).\n    response: Changed to blocked, methods_underspecified, as the criterion says. The assumption of\n      reading (ii) is withdrawn; both readings are reported, and the methods_unavailable finding\n      still asks the authors.\n  - claim: whisking-rate-l5-increase\n    agrees: true\n    outcome: reproduced\n    reason: p = 0.024 or 0.014 with a positive median difference (cell 65).\n    response: No change.\n  - claim: fig3c-touch-spikes-l4c2\n    agrees: false\n    outcome: blocked\n    reason: 12 of 16 readings pass. The other 4 fail on time (13.1% to 17.3%) (cell 69).\n    response: Changed to blocked, methods_underspecified, as the criterion says when the readings\n      disagree. The assumption is withdrawn. The cutoff rule (point 12) is asked of a reader.\n  - claim: fig3c-touch-spikes-outside\n    agrees: true\n    outcome: not_reproduced\n    reason: 0 of 32 readings in each dataset. Time is 10 to 31% against 3.5 +- 0.35 (cell 71).\n    response: Changed to blocked, methods_underspecified, because it depends on\n      fig3c-touch-spikes-l4c2, now blocked (protocol, author step 1.5, \"A claim that depends on a\n      blocked claim is blocked for the same reason\"). The notes say the claim fails under every\n      reading.\n  - claim: fig3c-touch-spikes-l5\n    agrees: false\n    outcome: blocked\n    reason: 18 of 32 readings pass in DANDI, 16 of 32 in CRCNS (cell 72).\n    response: Changed to blocked, methods_underspecified; its own readings disagree and it depends on\n      fig3c-touch-spikes-l4c2.\n  - claim: fig3d-touch-phase-l4c2\n    agrees: false\n    outcome: blocked\n    reason: 2 of 32 DANDI readings pass (time 23.1% and 23.7%, at the edge); 0 of 32 in CRCNS; time\n      otherwise 24 to 52%. The numbers are unreliable (problem 2, spikes count as phase-coupled when\n      |dw| <= t_w with no cycle-margin truncation, while time windows are truncated, and t_w often\n      exceeds half a cycle).\n    response: Changed to blocked, methods_underspecified, as it depends on fig3c-touch-spikes-l4c2.\n      Problem 2 is fixed in the helper. Each remaining spike is indexed to the preferred phase of\n      its own whisk cycle, and spikes outside every cycle are not phase coupled. The notebook now\n      counts them (148 to 152 in L4 C2, of which the earlier rule counted 2 to 4). After the fix no\n      reading passes on either dataset (time 26.2 to 51.4%). Long t_w (49 to 100 ms) remain and are\n      reported; they come from the claims file's cutoff rule, asked of a reader.\n  - claim: fig3d-touch-phase-outside\n    agrees: true\n    outcome: not_reproduced\n    reason: 0 of 64 readings; time 29 to 59% against 16.9 (cell 75).\n    response: Changed to blocked, methods_underspecified, as it depends on fig3d-touch-phase-l4c2.\n      After the phase fix it still fails under every reading (time 29.1 to 71.7%).\n  - claim: fig3d-touch-phase-l5\n    agrees: true\n    outcome: not_reproduced\n    reason: 0 of 64 readings (cell 76).\n    response: Changed to blocked, methods_underspecified, as it depends on fig3d-touch-phase-l4c2.\n      After the phase fix 2 of 32 DANDI readings pass and none on CRCNS.\n  - claim: fig3d-phase-only\n    agrees: false\n    outcome: blocked\n    reason: 3 of 32 readings pass in DANDI, 8 of 32 in CRCNS (cell 77). It inherits problem 2.\n    response: Changed to blocked, methods_underspecified; after the phase fix 8 of 16 readings with\n      the window t_w in total pass on DANDI and 11 on CRCNS, none with +-t_w.\n  - claim: fig4a-touch-detection-c2\n    agrees: false\n    outcome: blocked\n    reason: N95 is 10 to 26 depending on the non-touch reading. (a1) gives 17, but 14 to 17 across\n      seeds (cell 81). Problem 4 says the best post-touch time point is chosen on test-half\n      performance, which biases detection upward, and with 20 repetitions reading (a1) moves across\n      the tolerance band between seeds.\n    response: Changed to blocked, methods_underspecified, as the criterion says unless every reading\n      is within tolerance. The time point is now chosen on the training half and read on the test\n      half, with 50 repetitions; N95 is 11 to 27 across readings, and the first reading gives 16 to\n      19 across the five seeds.\n  - claim: fig4a-touch-detection-outside\n    agrees: true\n    outcome: partially_reproduced\n    reason: (a) no overlap holds everywhere. (b) fails where outside cells do reach 95%, N = 200\n      (DANDI a1), 138 and 156 (CRCNS a1, a3) (cell 82).\n    response: Changed to blocked, methods_underspecified, as it depends on fig4a-touch-detection-c2.\n      With the time point chosen on the training half, (a) holds everywhere and (b) fails only under\n      reading (a1), at 182 (DANDI) and 168 (CRCNS) neurons; the notes say the claim would be partially\n      reproduced under every reading.\n  - claim: fig4b-touch-time-precision\n    agrees: true\n    outcome: not_reproduced\n    reason: Minimum RMS is 1.31 to 1.66 ms, half-95% 2.5 to 3 ms, 1.96 x RMS 2.6 to 3.3 ms; none near\n      0.55 (cell 84).\n    response: No change.\n  - claim: fig4c-phase-decoding\n    agrees: false\n    outcome: not_reproduced\n    reason: C2 gives 9 to 19.5 deg, outside 3 to 6 deg; outside is better in all 12 readings. The\n      intro table calls this claim blocked, but it was run. The decoder leaks (problem 3, the rate\n      model is fit on all of a cell's cycles and test responses are drawn from those same cycles or\n      from the model itself, and it uses 20 runs, not 100).\n    response: Kept blocked, methods_underspecified, and the disagreement is recorded. The criterion\n      says \"Reproduced when both values are within tolerance and C2 is better than outside under all\n      readings, else methods_underspecified\". The leak is fixed (rates from half of each neuron's\n      cycles, test responses from the other half) and 100 runs are used; no reading then reaches 76%\n      correct at any phase difference (best 0.56 to 0.59), which shows the response these readings\n      take is not the paper's. The intro table now says the claim is tested.\n  - claim: fig5c-modulation-index\n    agrees: true\n    outcome: reproduced\n    reason: All 8 reading combinations pass (cell 88).\n    response: No change.\n  - claim: fig5-modulation-correlations\n    agrees: true\n    outcome: reproduced\n    reason: Reading (a) gives r = 0.76/0.71/0.62 with velocity-curvature largest. It holds in 2 of 4\n      window-reading combinations (cell 90).\n    response: No change.\n  - claim: fig6s1b-clusters-less-variable\n    agrees: true\n    outcome: partially_reproduced\n    reason: The first group is significant for the example cell and for 28/28 cells. \"All groups\"\n      fails for most cells, and for the example cell under the \"off\" readings (cell 92). Problem 5\n      says N = max(20, round(0.2n)) rounds up so the fifth group is often dropped, and when five\n      groups exist the fifth is the leftover touches with p about 1, an artefact that partly comes\n      from the claims file's reading (3).\n    response: No change of outcome. N is now 20% rounded down, so that five groups fit whenever there\n      are 100 touches; 15 cells now have five groups, and the fifth has a median p of 0.996 to 1.0,\n      so all groups hold in 2 to 8 cells and in Cell 23 under no combination. The first four groups\n      are shown apart (12 to 20 cells). Reading (3) is asked of a reader (questions/hires-2015.yaml).\n  - claim: fig6cd-ff-near-binomial\n    agrees: true\n    outcome: reproduced\n    reason: 16 of 16 combinations hold (cell 94).\n    response: No change; still 16 of 16 with the new groups.\n  - claim: fig6d-not-refractory\n    agrees: true\n    outcome: blocked\n    reason: Results are mixed, DANDI 2.3 ms fails both comparisons and CRCNS \"own\" passes both. The\n      per-group touch reading was not run (cell 96, problem 6). Problem 7 says cell 9's 0.9 ms feeds\n      the \"own\" refractory reading.\n    response: No change of outcome. The per-group reading is now run; it passes both comparisons under\n      all 8 combinations on DANDI and 6 of 8 on CRCNS, while the pooled reading stays mixed. The\n      \"own\" refractory period leaves out intervals under 1 ms.\n  - claim: fig6e-sample-epoch-ff\n    agrees: true\n    outcome: reproduced\n    reason: 6.58 +- 5.40 (cell 98).\n    response: No change.\n  - claim: fig6e-random-38ms-ff\n    agrees: true\n    outcome: reproduced\n    reason: 1.57 to 1.58, stable across seeds (cell 99).\n    response: No change.\n  - claim: fig6e-touch-38ms-ff\n    agrees: true\n    outcome: reproduced\n    reason: 1.34 to 1.39 (cell 100).\n    response: No change.\n  - claim: fig6e-touch-10ms-ff\n    agrees: true\n    outcome: reproduced\n    reason: 0.69 to 0.86 under all readings (cell 101).\n    response: No change.\n  - claim: fig6e-similar-touch-ff\n    agrees: true\n    outcome: reproduced\n    reason: 16 of 16 within tolerance and in order (cell 103).\n    response: No change; 16 of 16 with the new groups (0.494 to 0.700).\n  - claim: whisk-cycle-spikes\n    agrees: true\n    outcome: reproduced\n    reason: 0.091 to 0.114 spikes per cycle under all readings (cell 105).\n    response: No change. Problem 8 (DANDI cells 20, 40 and 45 have spikes about 10 ms late relative to\n      the whisker data, and nothing corrects it) does not change an outcome; the DANDI files are\n      tested as deposited, the CRCNS results beside them show the effect, and finding 1 reports it.\n"
+}
+```
+
+```
+File created successfully at: /tmp/claude-1001/verif.yaml (file state is current in your context — no need to Read it back)
+```
+
+**Agent calls Bash**
+
+```bash
+cd  cat >> $TMPDIR/findings.yaml <<'EOF'
+- kind: methods_unavailable
+  about: paper
+  statement: For Figure 4A the Methods do not say which epochs without touch the threshold decoder
+    was trained against, nor whether its performance is the fraction of touches detected or percent
+    correct. The readings the claims file names give 11 to 27 L4 C2 neurons for 95% detection.
+    Question for the authors - which epochs and which measure were used?
+- kind: methods_unavailable
+  about: paper
+  statement: The Figure 6B legend and the Results give the mean 10 ms counts of the example neuron
+    (about 0.03 before touch, 0.7 at the peak) without saying whether they are over all touches with
+    an inter-contact interval above 250 ms or within one of the five touch groups, which the Figure 6E
+    legend suggests ("as in panels A-D"). Over all such touches no L4 C2 cell matches; within groups
+    one cell does under some groupings. Question for the authors - which touches were used?
+EOF
+cat $TMPDIR/head.yaml $TMPDIR/outcomes.yaml $TMPDIR/findings.yaml $TMPDIR/verif.yaml > attempts/hires-2015-02.yaml
+python3 - <<'EOF'
+import yaml,re
+d=yaml.safe_load(open('attempts/hires-2015-02.yaml'))
+print(len(d['outcomes']), len(d['findings']), len(d['verifications'][0]['results']))
+from collections import Counter
+print(Counter(o['outcome'] for o in d['outcomes']))
+# check ": " in plain scalars: scan raw lines
+for n,l in enumerate(open('attempts/hires-2015-02.yaml'),1):
+    s=l.strip()
+    m=re.match(r'^(- )?[a-z_]+: (.*)$', s)
+    rest = m.group(2) if m else s
+    if ': ' in rest and not rest.startswith(("'",'"')): print(n, l.rstrip()[:120])
+    if '—' in l or 'rather' in l: print('STYLE', n, l.rstrip()[:100])
+EOF
+```
+
+```
+45 14 45
+Counter({'reproduced': 21, 'blocked': 13, 'partially_reproduced': 8, 'not_reproduced': 3})
+```
+
+**Agent calls Bash**
+
+```bash
+cd  grep -n "—\|rather" entries/hires-2015/README.md entries/hires-2015/hires.py questions/hires-2015.yaml attempts/hires-2015-02.yaml; python3 -c "
+import json;nb=json.load(open('entries/hires-2015/reproduce_hires_2015.ipynb'))
+for i,c in enumerate(nb['cells']):
+    s=''.join(c['source'])
+    if '—' in s or 'rather' in s: print(i)
+"; python3 -c "import yaml;yaml.safe_load(open('questions/hires-2015.yaml'))"; python tools/entry.py check entries/hires-2015 2>&1 | tail -15; date -u
+```
+
+```
+0 error(s)
+Mon Dec 14 10:56:05 UTC 2026
+```
+
+**Agent calls Bash**
+
+```bash
+cd  python3 - <<'EOF'
+import json
+nb=json.load(open('entries/hires-2015/reproduce_hires_2015.ipynb'))
+for i in (93,98,103,112,114,119,122,131,137):
+    print('-----',i); print(''.join(nb['cells'][i]['source']))
+EOF
+```
+
+```
+----- 93
+## Figure 3: touch- and phase-coupled spikes
+
+Group means under every reading. For the cells without a latency (by the PCTH of the reading),
+(a) latency 0 and (b) the all-touch latency where the first-touch PCTH has none, then 0.
+----- 98
+### fig3c-touch-spikes-outside and fig3c-touch-spikes-l5
+----- 103
+### fig3d-touch-phase-l4c2, -outside, -l5 and fig3d-phase-only
+
+The phase window read as +-t_w (`pm`) or t_w wide in total (`total`).
+----- 112
+## Figure 4: population decoding
+
+Touch-aligned responses (-30 to +50 ms, touches without a second touch in the 50 ms after
+onset), integrated causally over 10 ms. Detection: N neurons drawn with replacement, 1000
+responses each drawn with replacement and pooled; at each post-touch time a threshold, chosen on
+half the draws to maximize percent correct, is tested on the other half; 20 repetitions per
+reading. Non-touch epochs: (a1) the 10 ms window ending at onset, (a2) -30 to -20 ms, (a3) all
+pre-touch windows, (b) 10 ms windows of exploration time at least 50 ms from any touch.
+[... 56 more lines not kept]
+```
+
+**Agent**
+
+Several section descriptions are stale (20 repetitions/runs, test-half choice, per-group not run, N rounding, phase indexing). Fixing them before the last run.
+
+**Agent calls Bash**
+
+```bash
+cd  python3 - <<'EOF'
+import json
+p='entries/hires-2015/reproduce_hires_2015.ipynb'
+nb=json.load(open(p)); C=nb['cells']
+def rep(i,a,b):
+    s=''.join(C[i]['source']); assert a in s,(i,a); C[i]['source']=s.replace(a,b).splitlines(keepends=True)
+rep(103,"The phase window read as +-t_w (`pm`) or t_w wide in total (`total`).",
+ "The phase window read as +-t_w (`pm`) or t_w wide in total (`total`). Each spike left after the\ntouch windows is indexed by the time to the preferred phase of the whisk cycle it falls in, and a\nspike outside every whisk cycle is not phase coupled, so that the spikes counted are those in the\nwindows, which stop at the cycle's margins.")
+rep(112,"at each post-touch time a threshold, chosen on\nhalf the draws to maximize percent correct, is tested on the other half; 20 repetitions per\nreading.",
+ "at each post-touch time a threshold, chosen on\nhalf the draws to maximize percent correct, is tested on the other half, at the post-touch time\nthat is best on the training half; 50 repetitions per reading.")
+rep(122,"a Poisson\nnaive Bayes classifier discriminates the population response at two phases; the phase difference\nreaching 76% correct, median over 20 runs (the paper uses 100; 20 to fit the time). Readings: (1)\nthe response, (a) the counts of one cycle drawn from the data, (b) a Poisson draw from the\ncycle-averaged rate;",
+ "a Poisson\nnaive Bayes classifier, its rates estimated from a random half of each drawn neuron's cycles,\ndiscriminates the population response at two phases, the test responses coming from the other\nhalf; the phase difference reaching 76% correct, median over 100 runs. Readings: (1) the\nresponse, (a) the counts of one test cycle, (b) a Poisson draw from the test half's\ncycle-averaged rate;")
+rep(131,"five groups of N = max(20, 20% of the\ntouches);","five groups of N = max(20, 20% of the\ntouches rounded down);")
+rep(137,"The per-group reading of the touches was not run (see the record).",
+ "Then the per-group reading: per cell, the same model matched to each touch group's own PSTH\n(the groups of fig6s1b, under its four groupings), the data and model FF averaged over the\ncell's groups. The cell's minimum ISI leaves out intervals under 1 ms.")
+open(p,'w').write(json.dumps(nb, indent=1, ensure_ascii=False)+"\n")
+print('ok')
+EOF
+grep -n "20 runs\|20 repetitions\|not run" entries/hires-2015/reproduce_hires_2015.ipynb | head
+```
+
+```
+ok
+```
+
+**Agent calls Bash**
+
+```bash
+cd  python3 - <<'EOF'
+import json,re
+nb=json.load(open('entries/hires-2015/reproduce_hires_2015.ipynb'))
+for i,c in enumerate(nb['cells']):
+    s=''.join(c['source'])
+    if c['cell_type']=='markdown':
+        for m in re.finditer(r'[^.\n]*(adopt|assum|reading adopted|test half|loose mask)[^.\n]*', s):
+            print(i, m.group(0)[:200])
+EOF
+```
+
+```
+62 000 with the loose mask, 118 to 119 spikes), and the rate is 0 in the bins around phase 0
+62 32) in the loose mask, so the depth of 1 is above chance under both masks
+83 Rank-sum tests of per-cell modulation depth (main mask; the loose mask as a variant)
+85 40 with the loose mask)
+87 11), and with the loose mask too (p = 5
+87  With the loose mask, which holds more spikes, the depth less that of an untuned cell is higher than L5 for the outside cells (p = 0
+122 response, (a) the counts of one test cycle, (b) a Poisson draw from the test half's
+```
+
+**Agent calls Bash**
+
+```bash
+cd  date -u; timeout 6500 python tools/entry.py all entries/hires-2015 > $TMPDIR/run3.log 2>&1; echo exit $?; date -u; tail -4 $TMPDIR/run3.log
+```
+
+```
+Mon Dec 14 10:56:25 UTC 2026
+exit 0
+Mon Dec 14 11:25:09 UTC 2026
+Installed kernelspec registry-hires-2015 in executed/hires-2015/.venv/share/jupyter/kernels/registry-hires-2015
+0 error(s)
+pass  reproduce_hires_2015.ipynb  (1714 s)
+```
+
+**Agent calls Bash**
+
+```bash
+cd  python3 - <<'EOF' > $TMPDIR/ex3.txt
+import json
+nb=json.load(open('executed/hires-2015/reproduce_hires_2015.ipynb'))
+for i,c in enumerate(nb['cells']):
+    if c['cell_type']!='code': continue
+    out=''
+    for o in c.get('outputs',[]):
+        if 'text' in o: out+=''.join(o['text'])
+        elif 'data' in o and 'text/plain' in o['data']: out+=''.join(o['data']['text/plain'])+'\n'
+        elif o.get('output_type')=='error': out+='ERROR '+o.get('ename','')+' '+o.get('evalue','')
+    out='\n'.join(l for l in out.splitlines() if 'Warning' not in l and not l.startswith('  ret =') and not l.startswith('  out[') and not l.startswith('  k_all') and not l.startswith('  k_20') and not l.startswith('  return dict') and not l.startswith('  ff_model_seeds'))
+    print(f'######## cell {i} {c["metadata"].get("tags",[])}'); print(out)
+EOF
+diff <(grep -v "loaded in\|measures in\|decoders in\|notebook ran" $TMPDIR/ex2.txt) <(grep -v "loaded in\|measures in\|decoders in\|notebook ran" $TMPDIR/ex3.txt) && echo identical; grep "notebook ran" $TMPDIR/ex3.txt; python tools/entry.py check entries/hires-2015 2>&1 | tail -2; python tools/entry.py handover entries/hires-2015 2>&1 | tail -3; date -u
+```
+
+```
+identical
+notebook ran in 28.5 min; peak memory 4.0 GB
+0 error(s)
+wrote executed/hires-2015/handover
+Mon Dec 14 11:25:34 UTC 2026
+```
+
+**Agent**
+
+I've revised the attempt for every point in the round-1 report. The final run of `python tools/entry.py all entries/hires-2015` passed in 28.5 min with a 4.0 GB peak, and its outputs match the previous full run exactly. `check` reports 0 errors and the handover is rebuilt. Nothing was committed.
+
+**What changed in the outcomes** (now 21 reproduced, 8 partially reproduced, 3 not reproduced, 13 blocked):
+- **Now blocked, methods underspecified, because the readings disagree** (the criteria say to block in that case, as the verifier pointed out): `whisking-rate-l4-no-change`, `fig3c-touch-spikes-l4c2` and `fig4a-touch-detection-c2`. I withdrew the assumptions I had used to pick one reading.
+- **`example-cell-ff-around-touch` is now blocked.** I ran the per-group touch reading that had been skipped. Over all pooled touches no cell matches, but one group of Cell 11 matches under 2 of the 4 groupings, on both datasets.
+- **Blocked because they depend on a blocked claim** (protocol step 1.5): `fig3c-touch-spikes-outside`, `fig3c-touch-spikes-l5`, all four `fig3d` claims and `fig4a-touch-detection-outside`. Each claim's notes give what every reading produced; several fail under every reading.
+- **Kept, with the verifier's disagreement recorded:**
+  - `recordings-mice`, `behavior-whisking-bouts` and `latency-determinable` stay partially reproduced, since some of their expected values match and the criteria give no rule for that.
+  - `fig4c-phase-decoding` stays blocked, since its criterion says "else methods_underspecified".
+
+**Fixes, and the outputs the verifier asked for:**
+- **Phase window (problem 2):** each spike is now indexed to the preferred phase of its own whisk cycle. The notebook counts the spikes that fall outside every cycle (148 to 152 in L4 C2; the old rule had counted 2 to 4 of them).
+- **Figure 4A detector (problem 4):** the time point is now chosen on the training half, with 50 repetitions per population size.
+- **Figure 4C decoder (problem 3):** it now trains and tests on separate halves of each neuron's whisk cycles, with 100 runs. No reading then reaches 76% correct at any phase difference; the best is 0.56 to 0.59.
+- **Touch groups (problem 5):** group size is now 20% rounded down. The fifth group still always fails, because it holds the leftover touches.
+- **Refractory model (problem 6):** the per-group reading of `fig6d-not-refractory` now runs. It holds under 8 of 8 combinations on DANDI and 6 of 8 on CRCNS, but the pooled reading stays mixed, so the claim stays blocked.
+- **Minimum ISI (problem 7):** also shown without intervals under 1 ms. This does not explain the gap: the L5 median becomes 1.6 or 1.5 ms, against the paper's 2.7.
+- **Phase modulation depth (problem 1):** each cell's depth is now shown beside that of an untuned cell with the same spikes, plus two bias-corrected tests. `phase-mod-l4-vs-l5` stays reproduced on the criterion, but with the main phase mask the corrected tests fail; with the looser mask the cells with at least 30 spikes hold. The notes say this.
+- **Other added outputs:**
+  - a check of whether each event variable marks onsets or durations;
+  - which cells lack a modulation depth, touch groups or a baseline rate;
+  - the example cell's spikes per touch under every window reading.
+- **Corrected text:** the intro table entry for fig4c, the trialRange description, all stale section descriptions, the conclusions, the summary and the README.
+
+**Other additions:**
+- I created `questions/hires-2015.yaml` with three questions for a reader: the cutoff rule, the touch-group size, and the latency search window.
+- I added two findings asking the paper's authors about Figure 4A and Figure 6B, at the end of the list so the existing numbers still point at the same findings.
+- Round 1 is recorded under `verifications`.
+
+**What I did not do:** I did not correct the 10 ms spike shift of DANDI Cell 20 (problem 8). The files are tested as deposited, the CRCNS results beside them show the effect, and finding 1 reports it. The two short seed checks noted in the record were not added.
 
 ## End of run
 
-47 turns, 57 minutes, result: success.
+89 turns, 125 minutes, $8.89 at API prices, result: success.
