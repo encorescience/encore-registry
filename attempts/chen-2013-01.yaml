@@ -1,0 +1,319 @@
+schema_version: 3
+id: chen-2013-01
+datasets:
+- archive: crcns
+  id: cai-1
+  version: unversioned
+  doi: 10.6080/K02R3PMN
+  relation: primary
+paper: doi:10.1038/nature12354
+date: 2026-12-15
+entry: chen-2013
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-5
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/49450779290
+outcomes:
+- claim: fig3-single-ap-amplitude
+  outcome: not_reproduced
+  assumed: true
+  notebook: reproduce_chen_2013.ipynb
+  output: claim:fig3-single-ap-amplitude
+  measured:
+  - 27.4
+  - 19.0
+  - 6.9
+  notes: With isolation as in the Methods (no other AP within 1 s) and F0 (a), the across-cell means are,
+    for peak (a) with the cell mean trace, GCaMP6s 27.4 +/- 5.4%, GCaMP6f 19.0 +/- 3.0% and GCaMP5K 6.9 +/-
+    1.0% (s.e.m. over 9, 11 and 9 cells); the other peak and summary readings give GCaMP6s 27.6 to 34.8%,
+    GCaMP6f 18.4 to 24.6% and GCaMP5K 7.1 to 11.5%. Only GCaMP6f is within tolerance, and only under
+    peak (a), so at most one of three values matches under any reading. With isolation reading (b) (no AP
+    in the 70-frame window), peak (a) gives 24.8, 21.0 and 4.7% (cell mean) or 25.8, 17.8 and 5.4% (cell
+    median), all within tolerance. Per-cell GCaMP6s values range from 12.3 to 64.4% (peak (a), mean). One
+    GCaMP5K cell (080311_cell2) has a single isolated spike. F0 reading (b), the 2 s before the grating,
+    could not be run, as the files hold no stimulus times; whether it would change the outcome is not
+    known. Question for the paper's authors (finding 4) on how F0 and the peak were taken.
+  deviations:
+  - F0 is the mean of the 10 frames before each spike (reading (a)); reading (b) cannot be computed
+    because the files hold no stimulus times.
+  - Assumed, as best supported by the paper, that single APs are those with no other AP within 1 s
+    before or after (Methods, Image analysis, paragraph 3, "single AP events with nearby APs at least 1 s
+    away"). This also gives a spike count nearer the paper's (309 against 488 under reading (b), for the
+    paper's 250). Reading (b), which the claims file's opening comment names, reproduces the claim and is
+    shown.
+  - GCaMP5K is imaged at 50 Hz; its windows are run as 10 and 60 frames and as 0.17 and 1 s (8 and 50
+    frames); both give the same outcome.
+  - The spike's frame is the first frame at or after the spike (a standard choice, within one frame).
+- claim: fig3-6s-six-fold-5k
+  outcome: not_reproduced
+  notebook: reproduce_chen_2013.ipynb
+  output: claim:fig3-6s-six-fold-5k
+  measured: 3.97
+  notes: No reading of fig3-single-ap-amplitude reproduces it under the criterion's isolation, so every
+    reading is taken. The GCaMP6s to GCaMP5K ratio is 3.03 to 3.97 with isolation (a) and 3.46 to 5.38
+    with isolation (b), below 6 and below 5.4 under every reading. The GCaMP5K amplitude (6.9% against the
+    paper's 3.6%) is the main source of the difference.
+  deviations:
+  - F0 reading (a) only, as for fig3-single-ap-amplitude.
+- claim: fig3-detection-6s
+  outcome: partially_reproduced
+  notebook: reproduce_chen_2013.ipynb
+  output: claim:fig3-detection-6s
+  measured:
+  - 99.06
+  - 309
+  - 9
+  notes: With isolation (a) and per-cell thresholds the detection efficiency at 1% false positives is
+    99.06 +/- 0.5% (s.e.m., 9 cells; 6 cells at 100%, the others 96.7 to 98.0%), within 99 +/- 0.2%, under
+    both noise readings. The isolated single spikes number 309, outside 250 +/- 25. Pooled thresholds give
+    97.4 to 97.7% (isolation (a)) and 96.5 to 97.5% (isolation (b)); per-cell with isolation (b) 91.3 to
+    92.2% with 488 spikes. The efficiency is at least 95% under one reading and the count matches under
+    none, so the claim is partially reproduced under every reading.
+  deviations:
+  - F0 reading (a) only (no stimulus times).
+  - Noise vectors take dF/F0 with the mean of their own first 10 frames as F0, as the event vectors do; the
+    paper does not say how noise segments were normalised.
+  - The per-cell reading uses each cell's own template; the pooled reading the sensor's template.
+- claim: fig3-detection-6f-5k
+  outcome: partially_reproduced
+  notebook: reproduce_chen_2013.ipynb
+  output: claim:fig3-detection-6f-5k
+  measured:
+  - 89.17
+  - 42.24
+  notes: The order GCaMP6s > GCaMP6f > GCaMP5K holds under all 16 readings. No reading puts both values
+    within tolerance. With isolation (a) and per-cell thresholds GCaMP6f is 89.2% (noise (a)) or 87.0%
+    (noise (b)), within 84 +/- 6%, while GCaMP5K is 32.4 to 42.2%, above 19 +/- 12%. The readings that put
+    GCaMP5K within tolerance (per cell 25.8 or 28.3% with isolation (b) and noise (a); pooled 1.2 to 12.35%)
+    put GCaMP6f outside it (77.6%; pooled 66.3 to 77.7%). Closest is per cell with isolation (b) and noise
+    (b), GCaMP6f 80.71% and GCaMP5K 31.17% (windows (b)), 0.17 above the bound of 31%. GCaMP5K per-cell
+    values range from 0 to 100%, on 1 to 18 isolated spikes per cell (81 in all), and with non-overlapping
+    noise segments the fewest noise vectors in a cell is 11, so its 99th percentile threshold is close to
+    the largest noise value.
+  deviations:
+  - F0 reading (a) only (no stimulus times).
+  - GCaMP5K windows run as frame counts and as times (50 Hz data).
+- claim: fig3-kinetics-6s-6f-5k
+  outcome: not_reproduced
+  notebook: reproduce_chen_2013.ipynb
+  output: claim:fig3-kinetics-6s-6f-5k
+  measured:
+  - 502
+  - 141
+  - 96
+  - 172
+  - 45
+  - 131
+  notes: With isolation (a), the cell mean trace and half decay from the peak, the four GCaMP6 values are
+    within tolerance (GCaMP6s decay 502 ms and rise 172 ms, GCaMP6f decay 141 ms and rise 45 ms), and the
+    two GCaMP5K values are not (decay 96 ms against 268 +/- 20, rise 131 ms against 60 +/- 20); the decay
+    order 6s > 5K > 6f fails, so not even the partial rule holds (4 of 6 within, but one order fails).
+    With half decay from the spike both orders hold, with 2 of 6 within (GCaMP6s decay 674 ms, GCaMP6f 186
+    ms, GCaMP5K 227 ms). Median traces and isolation (b) give 1 or 2 of 6 within. The rise order holds
+    under every reading. The GCaMP5K averages rest on 1 to 18 isolated spikes per cell.
+  deviations:
+  - F0 reading (a) only (no stimulus times).
+  - Sample times are measured from the spike using the mean delay of the spike's first frame; the half
+    decay crossing is linearly interpolated between frames (a standard choice, within one frame).
+  - The cell's average is the mean trace, as the criterion says; the median trace is shown as a variant.
+- claim: fig3-6m-values
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The data set holds no GCaMP6m cells; its three folders are GCaMP6s, GCaMP6f and GCaMP5K. The
+    paper names no other deposit of them.
+- claim: fig3e-peak-vs-ap-count
+  outcome: partially_reproduced
+  notebook: reproduce_chen_2013.ipynb
+  output: claim:fig3e-peak-vs-ap-count
+  measured:
+  - 308
+  - 78
+  - 22
+  - 453
+  - 155
+  - 64
+  - 81
+  - 24
+  - 9
+  notes: Under every bin and peak reading the mean peak dF/F0 rises from 1 to 2 to 3 APs for all three
+    sensors; for bins (b-1s) and peak (a), GCaMP6s 24.7, 53.2 and 101.8%, GCaMP6f 17.3, 31.0 and 58.0%,
+    GCaMP5K 4.6, 9.4 and 15.6%. The 1 AP counts are not within 10% of the legend under any reading. The
+    measured values are the counts under bins (b-1s), the nearest to the legend (GCaMP6s 308, 78, 22, 6, 4
+    against 250, 60, 20, 5, 4; GCaMP6f 453, 155, 64, 16, 7 against 366, 120, 50, 15, 7; GCaMP5K 81, 24, 9,
+    2 against 161, 65, 22, 4). Tiling bins (a) give 946, 1875 and 482 single-AP bins, bins (b) 666, 1172
+    and 218.
+  deviations:
+  - F0 is the mean of the 10 frames before the bin start; the peak is taken within 60 frames after it.
+  - For bins (b-1s), no spike within 1 s after the bin's last spike is also required, so that a 1 AP bin
+    is an isolated single AP as in the Methods; this is this attempt's reading of "(or 1 s, as for single
+    APs)".
+  - Events are pooled across cells, as the legend counts events.
+- claim: supfig10-burst-resolution
+  outcome: partially_reproduced
+  assumed: true
+  notebook: reproduce_chen_2013.ipynb
+  output: claim:supfig10-burst-resolution
+  notes: In the averaged, peak-normalised doublet traces aligned to the second spike, the shortest ISI bin
+    with a step is 50-75 ms for GCaMP6f (the paper's bin; slope ratio 18.9 with isolation (a), 9.5 with
+    (b)) and 75-100 ms for GCaMP6s (ratio 7.6 and 4.5), one bin shorter than the paper's 100-150 ms. The
+    GCaMP6s 50-75 ms bin rises continuously (ratio 1.70 on 8 doublets and 1.13 on 13). The GCaMP6s bin is
+    longer than the GCaMP6f bin, so the partial rule holds. At a ratio threshold of 1.5 the GCaMP6s 25-50 ms
+    bin (ratios 1.51 and 1.59) would count, which would not reproduce. Doublets per bin are 6 to 47
+    (isolation (a)) and 12 to 101 (isolation (b)).
+  deviations:
+  - The paper judges by eye. Assumed a numeric rule to state the judgement, since the record must rest on
+    printed numbers - a step is read where the averaged trace has reached 0.2 of its peak by the second
+    spike and the slope over the 3 frames after it is at least twice the slope over the 2 frame intervals
+    before it. The traces are plotted, and the threshold is varied (1.5, 2, 3).
+  - F0 is the mean of the 10 frames before the first spike.
+- claim: supfig15-neuropil-needed
+  outcome: reproduced
+  assumed: true
+  notebook: reproduce_chen_2013.ipynb
+  output: claim:supfig15-neuropil-needed
+  notes: Reading (a), as a number, the 1 AP response divided by the SD of spike-free frames is larger after
+    subtraction in 17 of 20 cells (GCaMP6s 7 of 9, GCaMP6f 10 of 11). Reading (b), the correlation with the
+    spike train convolved with the cell's 1 AP response, is higher in 15 of 20 (7 of 9 and 8 of 11). Two
+    example recordings are plotted with raw, neuropil and corrected traces.
+  deviations:
+  - The claims file reads (a) by eye. Assumed a measure for it so that the outcome rests on printed
+    numbers - the amplitude of the cell's mean 1 AP response divided by the SD of F in frames with no spike
+    in the 2 s before or 0.2 s after. Reading (b) is the claims file's and is itself not in the paper.
+- claim: fig1-screen-improved-mutants
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The culture screen is not in the data set, which holds only the Figure 3 in vivo recordings; the
+    paper names no public deposit of it.
+- claim: fig1-6s-sensitivity-culture
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Culture data not in the data set (see fig1-screen-improved-mutants).
+- claim: fig1-6f-kinetics-culture
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Culture data not in the data set (see fig1-screen-improved-mutants).
+- claim: suptable2-6s-affinity
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Purified protein measurements are not in the data set, nor deposited elsewhere that the paper
+    names.
+- claim: supfig3-5-other-systems
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The Drosophila and zebrafish imaging is not in the data set, nor deposited elsewhere that the
+    paper names.
+- claim: fig2e-fraction-responding
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The population imaging of Figure 2 is not in the data set, nor deposited elsewhere that the paper
+    names.
+- claim: supfig9-orientation-tuning-similar
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Population imaging not in the data set (see fig2e-fraction-responding).
+- claim: fig2d-6f-tracks-stimulus
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Population imaging not in the data set (see fig2e-fraction-responding).
+- claim: supfig6-chronic-stability
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The chronic imaging is not in the data set, nor deposited elsewhere that the paper names.
+- claim: supfig7-nuclear-filling
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The chronic imaging is not in the data set (see supfig6-chronic-stability).
+- claim: fig4f-spines-responsive
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The dendritic spine imaging is not in the data set, nor deposited elsewhere that the paper names.
+- claim: fig4-spine-distance-tuning
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Spine imaging not in the data set (see fig4f-spines-responsive).
+- claim: fig4h-no-bleaching
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Spine imaging not in the data set (see fig4f-spines-responsive).
+- claim: fig4ik-persistent-spines
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Spine imaging not in the data set (see fig4f-spines-responsive).
+- claim: fig5-spine-tuning-predicts-soma
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Spine imaging not in the data set (see fig4f-spines-responsive).
+- claim: methods-bap-removed-spine-osi
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Spine imaging not in the data set (see fig4f-spines-responsive).
+- claim: fig6-interneuron-dendrite-domains
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The GABAergic dendrite imaging is not in the data set, nor deposited elsewhere that the paper
+    names.
+- claim: fig6-dendrite-osi
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Interneuron dendrite imaging not in the data set (see fig6-interneuron-dendrite-domains).
+- claim: supfig13-domain-size
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Interneuron dendrite imaging not in the data set (see fig6-interneuron-dendrite-domains).
+- claim: supfig2-a317e-kinetics
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Culture data not in the data set (see fig1-screen-improved-mutants).
+findings:
+- kind: data_missing
+  about: data
+  severity: major
+  statement: The files hold no stimulus times. The trial fields of every file (trialStartTimes,
+    trialPropertiesHash) are empty, and the five time series are fluorescence, ephys and spikes only. The
+    paper's F0, the 2 s before the onset of the grating, cannot be computed, nor can responses be
+    related to the stimulus; this attempt used the 10 frames before each spike.
+  notebook: reproduce_chen_2013.ipynb
+  output: finding-no-stimulus-times
+- kind: data_missing
+  about: data
+  severity: minor
+  statement: In five recordings the electrophysiology stops before the imaging (data_20120417_cell5_002
+    and data_20120502_cell1_005 at 150 s, data_20120510_cell1_002 at 120 s, data_20120627_cell2_002 at
+    200 s, data_20120521_cell1_001 at 188 s, against about 240 s or 217 s of imaging). The frames after the
+    ephys have no spike information, which the documentation does not say; treated as spike-free they
+    would add spikes to the noise segments.
+  notebook: reproduce_chen_2013.ipynb
+  output: finding-ephys-shorter
+- kind: metadata_error
+  about: data
+  severity: minor
+  statement: The data set's script plot_spike_ca_traces.m, in every processed archive, says imaging was at
+    60 Hz; the GCaMP5K recordings are at 50 Hz (frame interval 20.0 ms), and the GCaMP6 ones at 60.06 Hz.
+  notebook: reproduce_chen_2013.ipynb
+  output: finding-5k-frame-rate
+- kind: methods_unavailable
+  statement: Questions for the paper's authors on Figure 3 and Supplementary Table 3. (1) Which F0 was used
+    for the single-spike dF/F0, the 2 s before the grating or a baseline just before the spike? (2) Was a
+    single AP one with no other AP within 1 s before and after, or within the 70-frame window? Under the
+    first, the GCaMP6s and GCaMP5K amplitudes here (27.4% and 6.9%) are above the paper's (23% and 3.6%);
+    under the second all three match. (3) Is the 1 AP peak the maximum of the average trace or the
+    average of per-event maxima? (4) How were rise time and half decay time defined in vivo, and was half
+    decay measured from the peak or the spike? (5) Were the noise segments non-overlapping, and was the
+    detection threshold set per cell or pooled? (6) How were the 250 ms bins of Figure 3e placed?
+- kind: selection_undocumented
+  about: paper
+  statement: The counts of isolated single spikes cannot be matched to the paper. With no other AP within 1
+    s, the data set gives 309 (GCaMP6s), 453 (GCaMP6f) and 81 (GCaMP5K) against the paper's 250, 366 and 161
+    (Figure 3e legend, text); the paper does not say which recordings, or which parts of them, were used.
+- kind: metadata_insufficient
+  about: data
+  severity: minor
+  statement: The data set's description (version 0.6, 2015) gives a placeholder citation for the data set,
+    with authors "TBD" and DOI 10.6080/TBD, though the data set has the DOI 10.6080/K02R3PMN.
