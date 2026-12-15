@@ -21,12 +21,19 @@ Where each parameter comes from:
   (GSB2) and the 100 Hz of the behaviour camera (Methods, Behavior), since the
   preprocessed series of these flies have the length of the behaviour series
   (assumption checked in the notebook against frame counts).
+- Photobleaching windows (the first second, and 30 s, 5 s and 35 s on): the claims
+  file (methods-photobleaching criterion, readings a and b). Frame rates of the raw
+  volumes: Renaming_notes.txt (the headers give none).
+- Sample interval of GSB7: 1/98 s, its acquisition rate in Renaming_notes.txt, as
+  its preprocessed series has as many frames as its raw volumes and the paper's
+  code names it without `int` (not interpolated, Methods, Analysis, paragraph 3).
 - Block size for streaming: a standard choice that cannot change a result.
 """
 import gzip
 import io
 import re
 import time
+import zlib
 from concurrent.futures import ThreadPoolExecutor
 
 import fsspec
@@ -138,6 +145,70 @@ def stream_many(keys, workers=3, **kw):
     with ThreadPoolExecutor(workers) as ex:
         res = dict(zip(keys, ex.map(lambda k: stream_frame_stats(k, **kw), keys)))
     return res, time.time() - t0
+
+
+def raw_window_means(key, hz, windows_s, chunk=2**22):
+    """Per-frame mean over all voxels of a raw reconstructed volume series, for
+    the frames inside the given time windows (seconds, [start, end)) only.
+
+    The gzip stream is decompressed from the start up to the last byte needed
+    (a gzip stream cannot be entered in the middle); bytes outside the windows
+    are decompressed and dropped, so memory stays at one frame. Handles both
+    layouts found in the raw files: (x, y, z, t) and (x, y, t, z) with the 40
+    layers last (the latter needs the whole file). Returns {frame: mean}."""
+    r = requests.get(BUCKET + key, stream=True, timeout=120)
+    r.raise_for_status()
+    try:
+        return window_means_from_chunks(r.iter_content(chunk), hz, windows_s)
+    finally:
+        r.close()
+
+
+def window_means_from_chunks(it, hz, windows_s):
+    """raw_window_means on an iterator of gzip-compressed chunks."""
+    d = zlib.decompressobj(31)
+    head = b""
+    while len(head) < 352:
+        head += d.decompress(next(it))
+    hdr = nib.Nifti1Header.from_fileobj(io.BytesIO(head[:352]))
+    shape = hdr.get_data_shape()
+    dt = hdr.get_data_dtype()
+    off = int(hdr["vox_offset"])
+    nx, ny = shape[0], shape[1]
+    t_axis = 2 if (shape[3] == 40 and shape[2] != 40) else 3
+    nt, nz = (shape[2], shape[3]) if t_axis == 2 else (shape[3], shape[2])
+    frames = sorted({f for a, b in windows_s for f in range(int(round(a * hz)), int(round(b * hz))) if f < nt})
+    isz = dt.itemsize
+    pieces = []   # (start byte in the decompressed stream, length, frame)
+    if t_axis == 3:
+        for f in frames:
+            pieces.append((off + f * nx * ny * nz * isz, nx * ny * nz * isz, f))
+    else:
+        for z in range(nz):
+            for f in frames:
+                pieces.append((off + (z * nt + f) * nx * ny * isz, nx * ny * isz, f))
+    pieces.sort()
+    sums = dict.fromkeys(frames, 0.0)
+    buf, pos, i, cur = head, 0, 0, bytearray()
+    while i < len(pieces):
+        start, length, f = pieces[i]
+        end = pos + len(buf)
+        if end <= start + len(cur):
+            pos, buf = end, d.decompress(next(it))
+            continue
+        a = max(start + len(cur) - pos, 0)
+        take = buf[a: a + length - len(cur)]
+        cur += take
+        if len(cur) == length:
+            sums[f] += float(np.frombuffer(bytes(cur), dtype=dt).sum(dtype=np.float64))
+            cur = bytearray()
+            i += 1
+            # the remainder of buf may hold the next piece: keep buf and pos
+            continue
+        pos, buf = end, d.decompress(next(it))
+    nvox = nx * ny * nz
+    return {"shape": shape, "t_axis": t_axis, "n_frames": nt,
+            "means": {f: s / nvox for f, s in sums.items()}}
 
 
 def load_maps(key, components):

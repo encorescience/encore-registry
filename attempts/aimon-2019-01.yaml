@@ -21,13 +21,16 @@ provenance:
     platform: GitHub Actions
     url: https://github.com/encorescience/encore-registry/actions/runs/49445871270
 inputs:
-- what: S1 Data of the paper (spreadsheet of the numbers behind S2, S7, S8, S14, S22 and S23 Figs),
-    streamed from the journal. Sheet Figure S2 holds the bead widths tested by s2-psf-resolution;
-    sheet Figure S22 is compared with the deposited component counts.
+- what: S1 Data of the paper (spreadsheet of the numbers behind S2, S7, S8, S14, S22 and S23 Figs), streamed from
+    the journal. Sheet Figure S2 holds the bead widths tested by s2-psf-resolution; sheet Figure S22 is compared
+    with the deposited component counts.
   source: doi:10.1371/journal.pbio.2006732.s037
-- what: The paper's code, read for method details (turning-component rule, regressor columns,
-    exclusion of components 1 to 3, shape colours of the GSB2 components, cross-correlation lag,
-    sample interval). Nothing from it is run.
+- what: The paper's code, read for method details (turning-component rule, regressor columns, exclusion of components
+    1 to 3, shape colours of the turning components, cross-correlation lag, sample interval, the interpolation of
+    the fluorescence to the behaviour video in MatlabFiles/Preprocess/Interpolate2vid.m). The shape colours are
+    from Notebooks/Utils/100106_for_turning_components.ipynb (GSB2) and the saved copies Notebooks/.ipynb_checkpoints/100234_for_turning_components-checkpoint.ipynb
+    (GSB1), 100160_for_turning_components-checkpoint.ipynb (GSB4) and 100499_100500_for_turning_components-checkpoint.ipynb
+    (GSB7). Nothing from it is run.
   source: https://github.com/sophie63/FlyLFM at commit bd25fcf49cab49a668227d2619ca4c85d23e4301
 outcomes:
 - claim: s2-psf-resolution
@@ -37,329 +40,547 @@ outcomes:
   measured:
   - 3.42
   - 11.52
-  - 6.70
+  - 6.7
   - 31.13
   - 2.07
   - 6.97
   - 4.09
-  - 20.90
-  notes: Tested on the bead widths of S1 Data (sheet Figure S2), as the claims file gives for this
-    data-elsewhere claim; fly-1 holds no bead recordings. Smallest and largest widths, 20x lateral
-    3.42 to 11.52 um (13 beads), axial 6.70 to 31.13 um (12), 40x lateral 2.07 to 6.97 um (14),
-    axial 4.09 to 20.90 um (14), all inside the ranges widened by 10% of each bound. Width grows
-    with distance from the focal plane for every objective and axis (Spearman rho 0.92 to 0.99).
-    This checks the paper's statement against its own supplementary numbers, not a recomputation
+  - 20.9
+  notes: Tested on the bead widths of S1 Data (sheet Figure S2), as the claims file gives for this data-elsewhere
+    claim; fly-1 holds no bead recordings. Smallest and largest widths, 20x lateral 3.42 to 11.52 um (13 beads),
+    axial 6.70 to 31.13 um (12), 40x lateral 2.07 to 6.97 um (14), axial 4.09 to 20.90 um (14), all inside the ranges
+    widened by 10% of each bound. Width grows with distance from the focal plane for every objective and axis (Spearman
+    rho 0.92 to 0.99). This checks the paper's statement against its own supplementary numbers, not a recomputation
     from bead images.
   deviations:
-  - The widths are the paper's FWHM values from S1 Data; the bead recordings themselves are not
-    public, so the FWHM was not measured here.
+  - The widths are the paper's FWHM values from S1 Data; the bead recordings themselves are not public, so the FWHM
+    was not measured here.
 - claim: methods-photobleaching
   outcome: blocked
   blocked_by: too_large
-  notes: The criterion needs the raw reconstructed volumes before detrending. A gzip stream cannot
-    be entered in the middle, so the volume 30 to 36 s in needs all data before it decompressed,
-    and the whole file for the four raw files that store time before the layers. For the first
-    recording of each of 22 GCaMP6 and ArcLight flies this is 215 GB of compressed data. In the
-    executed notebook, reading 150 frames of three raw files at once ran at 66 MB/s, so the whole
-    would take about 55 min; with the rest of the notebook (10.9 min) that is beyond the 60 min
-    allowed, and alone it is close to that limit (earlier runs, not kept, measured 48 and 63 MB/s,
-    about 75 and 57 min). Not started beyond that timing.
+  notes: The criterion needs the raw reconstructed volumes before detrending, and a gzip stream cannot be entered
+    in the middle, so the first 36 s of each first recording must be decompressed (the whole file for the files
+    that store time before the layers). For the 26 GCaMP6 and ArcLight flies with a frame rate in the Renaming notes
+    this is about 230 GB. A run of the whole in photobleaching.ipynb timed out at 3600 s (the run that was kept
+    stops at the ArcLight flies); development runs, not kept, took 20 and 49 minutes, as the archive's rate varies.
+    So the GCaMP6 half (20 flies, 197 GB to decompress) is blocked as too large, and the ArcLight half (6 flies,
+    32 GB) is measured, as the verifier asked. ArcLight decrease after 30 s, reading (a) with 1 s means 11.7% (SD
+    1.3, 5 flies), inside 20 +/- 13; reading (a) with single frames -2.7% (5 flies; the first frame of AOL3 and
+    AOL6 is dim, 0.71 and 0.63 of the second); reading (b) from 5 s 6.2% (single frames) and 5.7% (1 s means), 6
+    flies, below 7. AOL1a starts with frames of zero intensity (excitation light off), so reading (a) is not defined
+    for it and it is left out of that reading.
+  notebook: photobleaching.ipynb
+  output: claim:methods-photobleaching
+  deviations:
+  - Only the ArcLight flies are run; the GCaMP6 half did not fit in the time allowed for a notebook.
+  - 'AOL1a, whose first second holds frames of zero intensity, is left out of reading (a): its first frame holds
+    no fluorescence.'
 - claim: fig2c-stimulus-regions
   outcome: blocked
   blocked_by: metadata_insufficient
-  notes: The measure is averaged in the template's large regions using the data set's template
-    alignment. The TemplateAlignment folders hold only the landmark coordinates in each fly's
-    background volume and that volume (34 to 37 layers); the template's landmark coordinates, the
-    transform and the region masks in the fly's space are not deposited, and the background
-    volume's layers do not match the 9 to 12 layers of the preprocessed volumes, with no mapping
-    given. No voxel can be assigned to a region, so no region response can be computed. Building a
-    registration from guessed template landmarks would be a method of this attempt, not the
-    paper's. The stimulus files (FlashOdor.mat) and preprocessed volumes are present.
+  notes: The measure is averaged in the template's large regions using the data set's template alignment. The TemplateAlignment
+    folders hold only the landmark coordinates in each fly's background volume and that volume (34 to 37 layers);
+    the template's landmark coordinates, the transform and the region masks in the fly's space are not deposited,
+    and the background volume's layers do not match the 9 to 12 layers of the preprocessed volumes, with no mapping
+    given. No voxel can be assigned to a region, so no region response can be computed. Building a registration
+    from guessed template landmarks would be a method of this attempt, not the paper's. The stimulus files (FlashOdor.mat)
+    and preprocessed volumes are present. GOL8/TemplateAlignment.tar.gz holds the same two files as the other folders
+    (background volume and its landmark points), and TDGSB2_psfproj_dff_kfAvROI.mat holds one series per component
+    (Av, 10134 x 220) with no region labels, so neither supplies the missing alignment.
 - claim: s9-calcium-voltage-similar
   outcome: blocked
   blocked_by: metadata_insufficient
-  notes: Depends on fig2c-stimulus-regions, blocked for the same reason (no usable template
-    alignment or region masks).
+  notes: Depends on fig2c-stimulus-regions, blocked for the same reason (no usable template alignment or region
+    masks).
 - claim: fig2a-walk-global-increase
   outcome: blocked
   blocked_by: metadata_insufficient
-  notes: The criterion averages the walk minus rest and groom minus rest maps in the twelve large
-    regions, which needs the template alignment that cannot be applied (see fig2c-stimulus-regions).
-    As a variant not used for the outcome, the whole-brain mean Delta F/F is higher during walk than
-    rest in four of five flies with hand annotation (GSB1 +0.035, GSB2 +0.036, GSB3 +0.021, GSB4
-    +0.028, GSB7 -0.006), with walk and groom taken above half of each column's maximum.
+  notes: The criterion averages the walk minus rest and groom minus rest maps in the twelve large regions, which
+    needs the template alignment that cannot be applied (see fig2c-stimulus-regions). As a variant not used for
+    the outcome, the whole-brain mean Delta F/F is higher during walk than rest in four of five flies with hand
+    annotation (GSB7 is lower) at each of four walk thresholds, 0.1, 0.25, 0.5 and 0.75 of each column's maximum;
+    at 0.5, GSB1 +0.035, GSB2 +0.036, GSB3 +0.021, GSB4 +0.028, GSB7 -0.006. The annotated columns are convolved
+    with a kernel, so no single value separates their levels; the script's threshold is chosen per file.
 - claim: walk-global-r2
   outcome: reproduced
   notebook: reproduce_aimon_2019.ipynb
   output: claim:walk-global-r2
   measured: 0.379
-  notes: Six pan-neuronal behaving flies have a behaviour file (GSB1 to GSB5, GSB7; GSB6 has none).
-    Reading (a), the hand-annotated walk column, five flies (GSB5 has no annotation) gives mean R2
-    0.379 (SD 0.207; 0.341, 0.498, 0.489, 0.534, 0.033), inside 0.37 +/- 0.19. Reading (c), the
-    sum of the three ball columns, six flies, 0.373 (SD 0.193), also inside. Reading (b), forward
-    speed, gives 0.174 with the descriptor's column 1 (outside) and 0.186 with column 3, which the
-    data suggest is forward speed (inside). The mean over all voxels gives the same R2. R2 against
-    a time shift peaks within 0.6 s of zero in GSB1 to GSB4; in GSB5 and GSB7 R2 is below 0.15 at
-    every shift, so the shared clock is not established there.
+  notes: Six pan-neuronal behaving flies have a behaviour file (GSB1 to GSB5, GSB7; GSB6 has none). Reading (a),
+    the hand-annotated walk column, five flies (GSB5 has no annotation) gives mean R2 0.379 (SD 0.207; 0.341, 0.498,
+    0.489, 0.534, 0.033), inside 0.37 +/- 0.19. Reading (c), the sum of the three ball columns, six flies, 0.373
+    (SD 0.193), also inside. Reading (b), forward speed, gives 0.174 with the descriptor's column 1 (outside) and
+    0.186 with column 3, which the data suggest is forward speed (inside). The brain voxels (nonzero in the first
+    frame) are 0.64 to 0.79 of the volume, and all of it in GSB7. R2 against a time shift peaks within 0.6 s of
+    zero in GSB1 to GSB4 (GSB2 at +0.6 s) and at +2.3 s in GSB7; with each fly's R2 at its best shift, reading (a)
+    gives 0.434 (SD 0.174), still inside. In GSB5 and GSB7 R2 is below 0.15 at every shift, so the shared clock
+    is not established there.
   deviations:
-  - Brain voxels are those nonzero in the first frame of the deposited preprocessed volume; the
-    paper does not say which voxels its average covers (Methods, Analysis, paragraph 2 masks the
-    brain). R2 is the same with all voxels.
+  - Brain voxels are those nonzero in the first frame of the deposited preprocessed volume; the paper does not say
+    which voxels its average covers (Methods, Analysis, paragraph 2 masks the brain). Voxels outside that set are
+    zero in every frame, so the mean over all voxels would give the same R2 and is not shown as a check.
   - Reading (a) has five flies, the paper six; the flies of the paper's N = 6 are not named.
 - claim: norpa-walk-increase
   outcome: blocked
   blocked_by: data_missing
-  notes: No norpA fly is in fly-1; the Renaming notes list the genotypes of every fly, and none is
-    norpA. Also depends on fig2a-walk-global-increase, blocked for lack of region masks.
+  notes: No norpA fly is in fly-1; the Renaming notes list the genotypes of every fly, and none is norpA. Also depends
+    on fig2a-walk-global-increase, blocked for lack of region masks.
 - claim: groom-local-activation
   outcome: blocked
   blocked_by: metadata_insufficient
-  notes: Needs the groom minus rest map averaged in the template's small regions (SAD, WED, AMMC),
-    which needs the template alignment that cannot be applied (see fig2c-stimulus-regions). Hand
-    annotation of grooming is present in GSB1, GSB3, GSB4 and GSB7 (GSB2's groom column is all zero).
+  notes: Needs the groom minus rest map averaged in the template's small regions (SAD, WED, AMMC), which needs the
+    template alignment that cannot be applied (see fig2c-stimulus-regions). Hand annotation of grooming is present
+    in GSB1, GSB3, GSB4 and GSB7 (GSB2's groom column is all zero).
 - claim: cha-walk-r2
   outcome: blocked
   blocked_by: data_missing
-  notes: No Cha-Gal4 behaving fly is in fly-1. The behaving GCaMP6 flies are nsyb-Gal4 (GSB1, 2, 4
-    to 7) or GMR57C10-Gal4 (GSB3) by the Renaming notes; Cha-Gal4 appears only with GMR57C10-Gal4 in
-    the odor and light flies, which have no behaviour.
+  notes: No Cha-Gal4 behaving fly is in fly-1. The behaving GCaMP6 flies are nsyb-Gal4 (GSB1, 2, 4 to 7) or GMR57C10-Gal4
+    (GSB3) by the Renaming notes; Cha-Gal4 appears only with GMR57C10-Gal4 in the odor and light flies, which have
+    no behaviour.
 - claim: th-walk-locked
   outcome: blocked
   blocked_by: data_missing
-  notes: The two TH-Gal4-only flies (TGSB1, TGSB2) have raw and preprocessed volumes but no behaviour
-    file and no components, so no part of the criterion can be computed. Parts (1) and the
-    mushroom body exception would also need the region masks.
+  notes: The two TH-Gal4-only flies (TGSB1, TGSB2) have raw and preprocessed volumes but no behaviour file and no
+    components, so no part of the criterion can be computed. Parts (1) and the mushroom body exception would also
+    need the region masks.
 - claim: thddc-background-activity
   outcome: blocked
   blocked_by: data_missing
-  notes: Depends on th-walk-locked, whose behaviour data are missing; the comparison of R2 with the
-    TH-Gal4 flies cannot be made. Of the TH and DDC flies, TDGSB1 and TDGSB2 have a three-column
-    behaviour file with no hand annotation, and TDGSB3 and TDGSB4 have none. The walk minus rest
-    part also needs region masks.
+  notes: Depends on th-walk-locked, whose behaviour data are missing; the comparison of R2 with the TH-Gal4 flies
+    cannot be made. Of the TH and DDC flies, TDGSB1 and TDGSB2 have a three-column behaviour file with no hand annotation,
+    and TDGSB3 and TDGSB4 have none. The walk minus rest part also needs region masks.
 - claim: fig2b-turning-antisymmetric
   outcome: blocked
   blocked_by: metadata_insufficient
-  notes: Needs the left minus right turning map averaged in small regions of each hemisphere (PS,
-    GNG, SLP), which needs the template alignment that cannot be applied (see
-    fig2c-stimulus-regions).
+  notes: Needs the left minus right turning map averaged in small regions of each hemisphere (PS, GNG, SLP), which
+    needs the template alignment that cannot be applied (see fig2c-stimulus-regions).
 - claim: fig4-components-match-anatomy
   outcome: blocked
   blocked_by: metadata_insufficient
-  notes: Sorting components by main region needs the template alignment, which cannot be applied
-    (see fig2c-stimulus-regions), and the deposited components carry no activity-related labels,
-    so "more than half of activity-related components" cannot be counted. The visual match to
-    protocerebral bridge glomeruli and other structures was not attempted without the alignment.
+  notes: Sorting components by main region needs the template alignment, which cannot be applied (see fig2c-stimulus-regions),
+    and the deposited components carry no activity-related labels, so "more than half of activity-related components"
+    cannot be counted. The visual match to protocerebral bridge glomeruli and other structures was not attempted
+    without the alignment.
 - claim: s14-stimulus-components
   outcome: blocked
   blocked_by: metadata_insufficient
-  notes: Counting components per large region by main region needs the region masks (see
-    fig2c-stimulus-regions). The component time series and stimulus files are present.
+  notes: Counting components per large region by main region needs the region masks (see fig2c-stimulus-regions).
+    The component time series and stimulus files are present.
 - claim: s14c-pn-components
   outcome: blocked
   blocked_by: metadata_insufficient
-  notes: Finding components whose maps lie in AL, MB calyx and LH needs the region masks (see
-    fig2c-stimulus-regions). Depends on s14-stimulus-components.
+  notes: Finding components whose maps lie in AL, MB calyx and LH needs the region masks (see fig2c-stimulus-regions).
+    Depends on s14-stimulus-components.
 - claim: s17-walking-components
   outcome: blocked
   blocked_by: metadata_insufficient
-  notes: Sorting the most walking-related components by main small region needs the region masks
-    (see fig2c-stimulus-regions), and the activity-related selection is not deposited.
+  notes: Sorting the most walking-related components by main small region needs the region masks (see fig2c-stimulus-regions),
+    and the activity-related selection is not deposited.
 - claim: fig5-turning-components-r
   outcome: reproduced
   assumed: true
   notebook: reproduce_aimon_2019.ipynb
   output: claim:fig5-turning-components-r
   measured:
-  - 0.518
-  - 0.524
-  notes: Six behaving pan-neuronal flies (GSB1 to GSB5, GSB7). With the code's regressors (behaviour
-    columns 1 and 2) and its exclusion of components 1 to 3, the 0.85 rule takes 19 components,
-    mean R 0.629 (SD 0.161); the other readings (descriptor's columns, or no exclusion) give 0.567
-    to 0.595 over 20 to 25 components, all inside both tolerances. Shapes are labelled only for
-    GSB2, from the code's colours; there the claw-like components (5 and 6, 1-based) have mean R
-    0.518 and the inverted V ones (4 and 9) 0.524, inside 0.63 +/- 0.16 and 0.59 +/- 0.20 (given
-    as measured). With the descriptor's columns the GSB2 claw-like mean is 0.587 and the one
-    V-shaped component taken 0.774. The paper's N of 12 and 8 cannot be checked, and reading (b)
-    of the criterion (top component of each shape per side per fly) reduces to the same four GSB2
-    components.
+  - 0.633
+  - 0.649
+  notes: 'Six behaving pan-neuronal flies (GSB1 to GSB5, GSB7). Four have shape colours in the paper''s code, and
+    each code selection is the one the deposited data give: GSB2 (claw-like 4 and 5, inverted V 8 and 3, 0-based),
+    GSB1 (claw-like 2, 4 and 6, V 1), GSB4 (claw-like 37 and 6, V 4) and GSB7 (claw-like 7 and 4, V 2). Over the
+    9 claw-like components mean R 0.633 (SD 0.185) and over the 5 inverted V ones 0.649 (SD 0.128), inside 0.63
+    +/- 0.16 and 0.59 +/- 0.20. Reading (b), the top one of each shape per side per fly, 0.622 (8) and 0.649 (5);
+    reading (a), the labelled components the 0.85 rule takes (code columns, components 1 to 3 excluded), 0.622 (8)
+    and 0.610 (3). All inside. Without shapes, the 0.85 rule takes 19 components, mean R 0.629, and the other selection
+    readings 0.567 to 0.595. The paper counts 12 and 8 components; 9 and 5 have colours here, and GSB3 and GSB5
+    have none. The measured values are those over all labelled components.'
   deviations:
-  - Assumption. The shapes (inverted V, claw-like) could not be judged from the maps here; the maps
-    of the taken components are shown in the notebook. The labels are taken from the paper's code
-    (100106_for_turning_components.ipynb plots components 5 and 6 in cyan and yellow and 9 and 4
-    in blue and red; the Figure 5 legend gives cyan and yellow as claw-like, blue and red as
-    inverted V), which covers GSB2 (fly 100106) only. The pooled mean over all taken components is
-    shown for the other flies.
-  - The regressors are behaviour columns 1 and 2, as the paper's code uses them, with column 1 as
-    left (the code draws its components in cyan and blue, the left colours of Figure 5); the data
-    support these being the turning columns (finding 1). The descriptor's columns are run as a
-    reading.
-  - Components 1 to 3 are excluded before the 0.85 rule, as the code does (Betas[:,0:3] = 0); the
-    selection without that exclusion is run as a reading.
+  - 'Assumption. The shapes (inverted V, claw-like) could not be judged from the maps here; the maps of the taken
+    and labelled components are shown in the notebook. They are taken from the colours the paper''s code gives the
+    components, read as the Figure 5 legend reads them (cyan and yellow claw-like, blue and red inverted V): 100106_for_turning_components.ipynb
+    plots GSB2''s components 5, 9, 6 and 4 (1-based) in cyan, blue, yellow and red; the saved checkpoint copies
+    of the turning notebooks for GSB1, GSB4 and GSB7 (file names that do not match the fly loaded) select components
+    above 0.8 of the largest coefficient and colour them in order (Python 2 integer division). The colours follow
+    component order, not a judgement written in the code, so the labels assume that Figure 5 was drawn from these
+    selections.'
+  - The regressors are behaviour columns 1 and 2, as the paper's code uses them, each component's R taken with the
+    column of its colour's side (column 1 for blue and cyan in GSB1, GSB2 and GSB4, column 2 in GSB7); the descriptor's
+    columns are run as a reading for the pooled selection.
+  - Components 1 to 3 are excluded before the 0.85 rule, as the GSB2 code does (Betas[:,0:3] = 0); the selection
+    without that exclusion is run as a reading.
 - claim: fig5-v-precedes-lag
-  outcome: not_reproduced
+  outcome: reproduced
   assumed: true
   notebook: reproduce_aimon_2019.ipynb
   output: claim:fig5-v-precedes-lag
-  measured: 155
-  notes: The two pairs the paper's code labels in GSB2 (left claw 5 with V 9, right claw 6 with V 4,
-    1-based). The V-shaped component leads in both, by 25 samples (250 ms) and 6 samples (60 ms),
-    mean 155 ms, outside 57 to 79 ms; with the code's convention (one sample less) 240 and 50 ms,
-    mean 145 ms. Demeaning first gives the same lags. The left pair's cross-correlation is flat
-    near its peak (0.970 to 0.994 of the maximum from 3 samples before to 12 after zero lag). The
-    paper has six pairs; only two can be labelled here. Variant without shape labels, the two
-    components with the largest coefficient on each side in each of six flies, 12 pairs, median
-    lag magnitude 70 ms (10 to 380 ms), 2 of 12 inside 57 to 79 ms, with the leading component
-    changing from pair to pair.
+  measured: 75.5
+  notes: 'The GCaMP6f pairs with both shapes on one side among the code''s colours (fig5-turning-components-r):
+    GSB4 (V 4, claw-like 6, 0-based) and GSB7 (V 2, claw-like 4). The V component leads in both, by 10 samples (100
+    ms) and 5 samples (51 ms at 98 Hz), mean 75.5 ms, inside 57 to 79 ms (65.4 ms with the code''s one-sample-shorter
+    convention, also inside; 75.0 ms at 0.01 s per sample for both). The paper has six GCaMP6f pairs; two could
+    be identified. The V component also leads in the four pairs of the GCaMP6m and GCaMP6s flies (GSB2 250 and 60
+    ms, GSB1 30 and 70 ms); over all six pairs, the criterion read without the statement''s GCaMP6f restriction,
+    the mean is 93.5 ms, outside (106.2 ms with GSB1''s top claw-like component only). That restriction is asked
+    of a reader (questions/aimon-2019.yaml). The cross-correlations are flat near their peaks (10 to 33 samples
+    within 1% of the maximum), so each lag is poorly fixed.'
   deviations:
-  - Assumption. Sample interval 0.01 s, the code's for this fly, since the preprocessed series and
-    component time series have the length of the 100 Hz behaviour series; the Renaming notes give
-    50 Hz acquisition, under which the lags would double and stay outside the tolerance.
-  - Assumption. Only the two GSB2 pairs labelled by the code's colours are used (see
-    fig5-turning-components-r).
-  - The code's lag is argmax minus the series length, one sample less than the lag of a 'full'
-    correlation; the zero-lag-correct value is used and the code's shown.
+  - Assumption. The shapes are the colours of the paper's code (see fig5-turning-components-r).
+  - Assumption. Sample interval 0.01 s for GSB4, whose series has as many frames as its 100 Hz behaviour video and
+    was interpolated to it (Methods, Analysis, paragraph 3, Interpolate2vid; the code's file name carries int),
+    and 1/98 s for GSB7, whose series has as many frames as its 98 Hz raw volumes and is named without int in the
+    code. The video time stamps are not deposited.
+  - Only the GCaMP6f pairs are the test, as the statement gives the 68 ms for GCaMP6f; the criterion's literal reading
+    over all pairs is shown and asked of a reader.
+  - The code's lag is argmax minus the series length, one sample less than the lag of a 'full' correlation; the
+    zero-lag-correct value is used and the code's shown.
 - claim: s18-cha-turning-lag
   outcome: blocked
   blocked_by: data_missing
   notes: No Cha-Gal4 behaving fly is in fly-1 (see cha-walk-r2).
 - claim: fig6b-ppl1-match
   outcome: blocked
-  blocked_by: metadata_insufficient
-  notes: The TH-Gal4 flies (TGSB1, TGSB2) have no deposited components and no template alignment
-    folder, so components cannot be matched to mushroom body compartments against the alignment
-    as the criterion asks. Extracting components anew would still leave no alignment.
+  blocked_by: data_missing
+  notes: The TH-Gal4 flies (TGSB1, TGSB2) have no deposited components and no TemplateAlignment folder, so the components
+    the paper matched and the alignment it judged them against are not in the data set. Extracting components anew
+    from their preprocessed volumes would still leave no alignment, and the region masks are missing for every fly
+    (see fig2c-stimulus-regions).
 - claim: s22-component-counts
   outcome: blocked
   blocked_by: metadata_insufficient
-  notes: The deposited component sets are every ICA component (ArcLight 118 to 236 per fly, GCaMP6
-    100 to 799), while S1 Data gives 28 to 77 activity-related components per ArcLight fly and 58
-    to 180 per GCaMP6 fly, so reading (a) does not apply. Reading (b), the automatic filter, counts
-    regions per component and needs the region masks, which cannot be built (see
-    fig2c-stimulus-regions).
+  notes: The deposited component sets are every ICA component (ArcLight 118 to 236 per fly, GCaMP6 100 to 799),
+    while S1 Data gives 28 to 77 activity-related components per ArcLight fly and 58 to 180 per GCaMP6 fly, so reading
+    (a) does not apply. Reading (b), the automatic filter, counts regions per component and needs the region masks,
+    which cannot be built (see fig2c-stimulus-regions).
 - claim: s23-arclight-components-similar
   outcome: blocked
   blocked_by: metadata_insufficient
-  notes: Depends on s14-stimulus-components; the region masks are missing for the ArcLight flies
-    too.
+  notes: Depends on s14-stimulus-components; the region masks are missing for the ArcLight flies too.
 - claim: fig8-nodulus-pb-switches
   outcome: blocked
   blocked_by: metadata_insufficient
-  notes: Finding components that cover one nodulus and the contralateral protocerebral bridge needs
-    the region masks or alignment, which cannot be applied. The GFP controls the claim compares
-    with are not in fly-1 either.
+  notes: Finding components that cover one nodulus and the contralateral protocerebral bridge needs the region masks
+    or alignment, which cannot be applied. The GFP controls the claim compares with are not in fly-1 either.
 - claim: s25-spontaneous-spectra
   outcome: blocked
   blocked_by: metadata_insufficient
-  notes: Selecting the AL and LH components and the PB and EB components of the GMR57C10-Gal4 and
-    Cha-Gal4 ArcLight flies (AOL1, AOL2, AOL5) needs the region masks, which cannot be applied.
+  notes: Selecting the AL and LH components and the PB and EB components of the GMR57C10-Gal4 and Cha-Gal4 ArcLight
+    flies (AOL1, AOL2, AOL5) needs the region masks, which cannot be applied.
 - claim: s28-fast-activity
   outcome: blocked
   blocked_by: metadata_insufficient
-  notes: The activity-related filter of s22-component-counts needs region masks, which cannot be
-    built. Re-running PCA and ICA on the high-pass filtered preprocessed volumes of 14 flies was
-    not attempted.
+  notes: The activity-related filter of s22-component-counts needs region masks, which cannot be built. Re-running
+    PCA and ICA on the high-pass filtered preprocessed volumes of 14 flies was not attempted. The criterion replaces
+    the paper's hand judgement with the automatic filter of s22-component-counts and a map in neuropil, so the method
+    is fixed; the filter counts regions per component, which needs the masks.
 - claim: s27-two-photon-comparison
   outcome: blocked
   blocked_by: other
-  notes: The two-photon data of Mann and colleagues (reference 26) cannot be identified; the
-    supplied text has no reference list, and the paper names no archive or identifier for them.
+  notes: The two-photon data of Mann and colleagues (reference 26) cannot be identified; the supplied text has no
+    reference list, and the paper names no archive or identifier for them.
 - claim: s26-thddc-arclight-spikes
   outcome: blocked
   blocked_by: data_missing
-  notes: All six ArcLight flies in fly-1 are pan-neuronal (nsyb-Gal4, or Cha-Gal4 with
-    GMR57C10-Gal4); no TH-Gal4 and DDC-Gal4 ArcLight recording is deposited.
+  notes: All six ArcLight flies in fly-1 are pan-neuronal (nsyb-Gal4, or Cha-Gal4 with GMR57C10-Gal4); no TH-Gal4
+    and DDC-Gal4 ArcLight recording is deposited.
 findings:
 - kind: metadata_error
   about: data
   severity: major
   notebook: reproduce_aimon_2019.ipynb
   output: finding-behaviour-columns
-  statement: The descriptor gives the ball columns of the behaviour files as forward speed, right
-    turning and left turning. In GSB2 to GSB5 and GSB7, columns 1 and 2 are almost never high
-    together (0 to 3.4% of samples) while column 3 is high with either, which is what two turning
-    directions and forward speed do; the paper's code also uses columns 1 and 2 as left and right
-    turning. The data are consistent with columns 1 and 2 being turning and column 3 forward speed,
-    not with the descriptor's order.
+  statement: The descriptor gives the ball columns of the behaviour files as forward speed, right turning and left
+    turning. In GSB2 to GSB5 and GSB7, columns 1 and 2 are almost never high together (0 to 3.4% of samples) while
+    column 3 is high with either, which is what two turning directions and forward speed do; the paper's code also
+    uses columns 1 and 2 as left and right turning. The data are consistent with columns 1 and 2 being turning and
+    column 3 forward speed, not with the descriptor's order.
 - kind: data_missing
   about: data
   severity: major
   notebook: reproduce_aimon_2019.ipynb
   output: finding-behaviour-files
-  statement: Five behaving flies have no behaviour file (GSB6, TDGSB3, TDGSB4, TGSB1, TGSB2), three
-    have no hand annotation (GSB5, TDGSB1, TDGSB2, three columns only), and in GSB2 the groom and
-    rest columns are all zero, against the six columns the descriptor promises.
+  statement: Five behaving flies have no behaviour file (GSB6, TDGSB3, TDGSB4, TGSB1, TGSB2), three have no hand
+    annotation (GSB5, TDGSB1, TDGSB2, three columns only), and in GSB2 the groom and rest columns are all zero,
+    against the six columns the descriptor promises.
 - kind: metadata_insufficient
   about: data
   severity: minor
   notebook: reproduce_aimon_2019.ipynb
   output: finding-behaviour-files
-  statement: GSB1 to GSB4 have eight behaviour columns; columns 7 and 8 are signed series that the
-    descriptor does not describe.
+  statement: GSB1 to GSB4 have eight behaviour columns; columns 7 and 8 are signed series that the descriptor does
+    not describe.
 - kind: metadata_insufficient
   about: data
   severity: major
   notebook: reproduce_aimon_2019.ipynb
   output: finding-template-alignment
-  statement: The TemplateAlignment folders hold the landmark coordinates in each fly's background
-    volume and that volume, but not the template's landmarks, the transform or the region masks in
-    the fly's space, and the background volume (34 to 37 layers) does not match the layers of the
-    preprocessed volumes and component maps (9 to 12), with no mapping given. No voxel or component
-    can be assigned to a brain region, which blocks 15 of the paper's claims.
+  statement: The TemplateAlignment folders hold the landmark coordinates in each fly's background volume and that
+    volume, but not the template's landmarks, the transform or the region masks in the fly's space, and the background
+    volume (34 to 37 layers) does not match the layers of the preprocessed volumes and component maps (9 to 12),
+    with no mapping given. No voxel or component can be assigned to a brain region, which blocks 14 of the paper's
+    claims (a fifteenth, fig6b-ppl1-match, also lacks the TH-Gal4 flies' components).
 - kind: metadata_insufficient
   about: data
   severity: major
   notebook: reproduce_aimon_2019.ipynb
   output: finding-component-sets
-  statement: The deposited component sets hold every ICA component (118 to 236 per ArcLight fly)
-    with no label for which are activity-related and which are artifacts, while the paper's counts
-    of activity-related components are 28 to 77 per ArcLight fly (S1 Data). The paper's selection
-    cannot be recovered from the files.
+  statement: The deposited component sets hold every ICA component (118 to 236 per ArcLight fly) with no label for
+    which are activity-related and which are artifacts, while the paper's counts of activity-related components
+    are 28 to 77 per ArcLight fly (S1 Data). The paper's selection cannot be recovered from the files.
 - kind: metadata_insufficient
   about: data
   severity: major
   notebook: reproduce_aimon_2019.ipynb
   output: finding-sample-rate
-  statement: For the behaving flies GSB1 to GSB5 the preprocessed series and component time series
-    hold 1.8 to 2.9 times as many frames as the deposited raw volumes, as many as the behaviour
-    series; they have been resampled, likely to the 100 Hz of the behaviour camera. The resampling
-    and the sample rate are not documented, and the headers give none, while the Renaming notes give
-    acquisition rates of 33 to 50 Hz. Any timing measure (lags, spectra) depends on it.
+  statement: For the behaving flies GSB1 to GSB5 the preprocessed series and component time series hold 1.8 to 2.9
+    times as many frames as the deposited raw volumes, as many as the behaviour series. The paper's Methods (Analysis,
+    paragraph 3) and Interpolate2vid.m say the fluorescence of the early data sets was interpolated onto the behaviour
+    video's time stamps, which accounts for this, but the data set does not say so, the headers give no rate, the
+    Renaming notes give acquisition rates of 33 to 50 Hz, and the video time stamps are not deposited. Any timing
+    measure (lags, spectra) depends on it.
 - kind: format_error
   about: data
   severity: minor
   notebook: reproduce_aimon_2019.ipynb
   output: finding-nifti-axes
-  statement: Four raw volume files (AOL1a, AOL1b, GOL5a, GOL7) store time in the third axis and the
-    40 layers in the fourth, while the others store (x, y, z, t); every header gives voxel size 1
-    and time step 0 or 1, so neither the spatial sampling nor the frame rate can be read from the
-    files.
+  statement: Four raw volume files (AOL1a, AOL1b, GOL5a, GOL7) store time in the third axis and the 40 layers in
+    the fourth, while the others store (x, y, z, t); every header gives voxel size 1 and time step 0 or 1, so neither
+    the spatial sampling nor the frame rate can be read from the files.
 - kind: data_missing
   about: data
   severity: major
   notebook: reproduce_aimon_2019.ipynb
   output: finding-missing-groups
-  statement: Recordings the paper analyses are not in the data set. The norpA fly, the Cha-Gal4
-    behaving fly, the GFP controls, the TH-Gal4 and DDC-Gal4 ArcLight flies and the bead recordings
-    are not deposited, and the two TH-Gal4-only flies have neither behaviour nor components. Six
-    claims are blocked for this.
+  statement: Recordings the paper analyses are not in the data set. The norpA fly, the Cha-Gal4 behaving fly, the
+    GFP controls, the TH-Gal4 and DDC-Gal4 ArcLight flies and the bead recordings are not deposited, and the two
+    TH-Gal4-only flies have neither behaviour nor components. Six claims are blocked for this.
 - kind: metadata_error
   about: data
   severity: minor
-  statement: The Renaming notes head the first GCaMP6 odor and light group "20X_NA1.5", while the
-    folder is 20x_NA1.0 and the paper uses a 20x NA 1.0 objective. The descriptor calls the
-    preprocessed files .nii; they are .nii.gz.
+  statement: The Renaming notes head the first GCaMP6 odor and light group "20X_NA1.5", while the folder is 20x_NA1.0
+    and the paper uses a 20x NA 1.0 objective. The descriptor calls the preprocessed files .nii; they are .nii.gz.
 - kind: methods_unavailable
-  statement: Question for the authors. Which deposited components of each behaving fly are the
-    inverted V and the claw-like turning components of Figure 5 (N = 12 and 8), and which six pairs
-    give the 68 ms lag? The code labels them only for fly 100106 (GSB2), and the shapes could not
-    be judged here from the maps; the attempt used those two pairs and got 250 and 60 ms.
+  statement: Question for the authors. Which deposited components of each behaving fly are the inverted V and the
+    claw-like turning components of Figure 5 (N = 12 and 8), and which six GCaMP6f pairs give the 68 ms lag? The
+    code colours them for four flies (GSB1, GSB2, GSB4, GSB7; 9 claw-like and 5 V components), in order of component
+    index, and the shapes could not be judged here from the maps; the two GCaMP6f pairs found give 100 and 51 ms.
 - kind: code_mismatch
-  statement: In 100106_for_turning_components.ipynb the lag is the argmax of np.correlate(a, b,
-    'full') minus the series length (Center = 10608), one sample less than the lag, as zero lag
-    sits at the length minus one; at 0.01 s per sample this shortens every lag by 10 ms. The sample
-    interval of 0.01 s is also not stated in the paper.
+  statement: In 100106_for_turning_components.ipynb the lag is the argmax of np.correlate(a, b, 'full') minus the
+    series length (Center = 10608), one sample less than the lag, as zero lag sits at the length minus one; at 0.01
+    s per sample this shortens every lag by 10 ms. The sample interval of 0.01 s is also not stated in the paper.
 - kind: methods_unavailable
-  statement: Question for the authors. To place voxels and components in the template's regions,
-    the template-side landmark coordinates (or the transform) and the mapping from the background
-    volume's layers to the preprocessed volume's layers are needed. Could these, or the region masks
-    in each fly's space, be published?
+  statement: Question for the authors. To place voxels and components in the template's regions, the template-side
+    landmark coordinates (or the transform) and the mapping from the background volume's layers to the preprocessed
+    volume's layers are needed. Could these, or the region masks in each fly's space, be published?
+- kind: other
+  about: paper
+  statement: 'The saved copies of the turning notebooks in the paper''s repository (Notebooks/.ipynb_checkpoints/)
+    carry names that do not match the fly they load: 100234_for_turning_components-checkpoint.ipynb loads fly 981
+    (GSB1), 100160_... loads 100148 (GSB4), 100499_100500_... loads 100609 (GSB7), 100148_... loads 100133 and 100609_...
+    loads 981. Only 100106_for_turning_components.ipynb is outside the checkpoint folder, so which code made Figure
+    5 is unclear.'
+- kind: metadata_insufficient
+  about: data
+  severity: minor
+  notebook: photobleaching.ipynb
+  output: claim:methods-photobleaching
+  statement: The raw recording AOL1a begins with frames of zero intensity (the excitation light off) for at least
+    its first second, which the data set does not mention; a measure taken from the first frame is undefined for
+    it.
+- kind: metadata_insufficient
+  about: data
+  severity: minor
+  statement: TDGSB2_psfproj_dff_kfAvROI.mat is not described in the descriptor. It holds one array Av (10134 x 220),
+    one column per TDGSB2 component, whose columns correlate with the component time series of the same index (median
+    0.83), as an average inside each component's map would.
+verifications:
+- date: '2026-12-15'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: 'The first executed notebook with the conclusion cells and the summary removed, the helper module and
+    the claims file, with the paper''s full text. The verifier checked the CRCNS bucket listing for the blocked
+    claims, tested the helpers xcorr_peak_lag and r2_ols on synthetic inputs and re-parsed S1 Data. It had no attempt
+    record. Its report is transcripts/aimon-2019/verifier-1-report.md. Other points of the report: the 0.01 s sample
+    interval matches the code for GSB2 (problem 9; the notebook now cites Methods, Analysis, paragraph 3 and Interpolate2vid.m
+    for the interpolation, and takes GSB7 at 98 Hz); TDGSB2_psfproj_dff_kfAvROI.mat was missed by the inventory
+    (problem 4; its contents are now printed, finding 15).'
+  results:
+  - claim: s2-psf-resolution
+    agrees: true
+    outcome: reproduced
+    reason: The S1 Data bead widths fall inside the widened ranges for both objectives and both axes, and width
+      rises with distance (rho 0.92 to 0.99). These are the paper's own numbers, not CRCNS data.
+    response: No change.
+  - claim: methods-photobleaching
+    agrees: true
+    outcome: blocked
+    reason: Blocked as too large, but partly testable. The cost estimate uses a 36 s window for every recording,
+      the worst case, and is extrapolated from 150 frames and only marginally over 60 min. The ArcLight half (6
+      files, about 32 GB) and the 20x GCaMP6 reading both fit and were not run (problem 3).
+    response: 'A streaming reader that decompresses only up to the frames needed was added (fly1.raw_window_means)
+      and a second notebook, photobleaching.ipynb. A run of all 26 flies with a rate (about 230 GB) timed out at
+      60 min, so the GCaMP6 half stays blocked as too large; the 20x subset (about 71 GB) was not tried in the time
+      left. The ArcLight half is now measured under every reading: 11.7% with 1 s means from the start (inside 20
+      +/- 13), -2.7% from single frames, 6.2% and 5.7% from 5 s. Outcome unchanged.'
+  - claim: fig2c-stimulus-regions
+    agrees: true
+    outcome: blocked
+    reason: There are only fly landmarks and a background tif, with a different number of z-layers and no transform
+      or region masks. GOL8/TemplateAlignment.tar.gz was not opened (problem 4).
+    response: 'The GOL8 archive is now listed in the notebook: it holds the same background tif and landmark points
+      as the other folders. Outcome unchanged.'
+  - claim: s9-calcium-voltage-similar
+    agrees: true
+    outcome: blocked
+    reason: Depends on fig2c.
+    response: No change.
+  - claim: fig2a-walk-global-increase
+    agrees: true
+    outcome: blocked
+    reason: Needs the 12 region averages. The variant without regions gives global walk minus rest positive in 4
+      of 5 flies (GSB7 -0.006), which is not the criterion. (Problem 8) The variant uses half of each column's maximum
+      as the walk threshold instead of a value separating the annotated levels.
+    response: The variant now runs four thresholds (0.1 to 0.75 of each column's maximum), as the annotated columns
+      are convolved and no single value separates their levels; walk minus rest is positive in 4 of 5 flies at each.
+      Outcome unchanged.
+  - claim: walk-global-r2
+    agrees: true
+    outcome: reproduced
+    reason: Reading (a) gives mean R2 0.379 (SD 0.207, N = 5) and reading (c) 0.373 (SD 0.193, N = 6), both within
+      0.37 +/- 0.19. (Problem 5) The all-voxel R2 is not an independent check, as it is the masked mean times a
+      constant, and in GSB7 the mask covers every voxel. (Problem 7) R2 peaks at +0.6 s in GSB2 and +2.3 s in GSB7,
+      which suggests misalignment; the readings stay within tolerance anyway.
+    response: The all-voxel R2 is removed and the notebook says why; the brain-voxel fraction is printed per fly
+      (1.0 in GSB7). The notebook now gives reading (a) with each fly's R2 at its best shift, 0.434 (SD 0.174),
+      still inside, and the conclusion names the GSB2 and GSB7 offsets. Outcome unchanged.
+  - claim: norpa-walk-increase
+    agrees: true
+    outcome: blocked
+    reason: No norpA fly in Renaming_notes or anywhere in the bucket listing.
+    response: No change.
+  - claim: groom-local-activation
+    agrees: true
+    outcome: blocked
+    reason: Needs the small-region masks.
+    response: No change.
+  - claim: cha-walk-r2
+    agrees: true
+    outcome: blocked
+    reason: There is no Cha-Gal4-only behaving fly; Cha+GMR57C10 appears only in the odor and light flies.
+    response: No change.
+  - claim: th-walk-locked
+    agrees: true
+    outcome: blocked
+    reason: TGSB1/2 hold only raw and preprocessed volumes, plus a CombinedStacks movie each.
+    response: No change.
+  - claim: thddc-background-activity
+    agrees: true
+    outcome: blocked
+    reason: The comparison needs the TH flies, and walk minus rest needs regions (data_missing or metadata_insufficient).
+      TDGSB1/2 have ball-only behaviour, so their R2 was computable but would not decide the claim.
+    response: No change.
+  - claim: fig2b-turning-antisymmetric
+    agrees: true
+    outcome: blocked
+    reason: Needs small regions per hemisphere.
+    response: No change.
+  - claim: fig4-components-match-anatomy
+    agrees: true
+    outcome: blocked
+    reason: Region sorting needs masks. The visual part of the criterion could have been attempted on the deposited
+      maps.
+    response: 'Not attempted: the criterion counts activity-related components sorted by region, and neither the
+      regions nor the activity-related labels are deposited, so a visual check alone could not decide it. Outcome
+      unchanged.'
+  - claim: s14-stimulus-components
+    agrees: true
+    outcome: blocked
+    reason: Main-region assignment needs masks.
+    response: No change.
+  - claim: s14c-pn-components
+    agrees: true
+    outcome: blocked
+    reason: Same reason (masks).
+    response: No change.
+  - claim: s17-walking-components
+    agrees: true
+    outcome: blocked
+    reason: Same reason (masks).
+    response: No change.
+  - claim: fig5-turning-components-r
+    agrees: false
+    outcome: partially_reproduced
+    reason: 'The mean R over all components taken by the 0.85 rule is 0.567 to 0.629 under the four variants, inside
+      both tolerances, but the split by shape the criterion asks for exists only for GSB2, from the code''s colours:
+      claw 0.518 and V 0.524, N = 2 each against the paper''s 12 and 8. Reading (b) was never computed. (Problem
+      2) Maps of the other flies were plotted but not judged, and the in-tolerance pooled mean mixes both shapes,
+      so it is not the criterion''s quantity.'
+    response: Kept reproduced (assumed), with the shape split now over four flies. The paper's repository holds
+      saved copies of the turning notebooks that colour the selected components of GSB1, GSB4 and GSB7; each code
+      selection is shown to be what the deposited data give, and a per-fly table of the labelled components is printed.
+      Over 9 claw-like and 5 inverted V components the means are 0.633 and 0.649; reading (b) gives 0.622 and 0.649
+      and reading (a) 0.622 and 0.610, all inside. The shapes are still not judged from the maps; the assumption
+      that the code's colours are the legend's shapes is stated.
+  - claim: fig5-v-precedes-lag
+    agrees: false
+    outcome: blocked
+    reason: Blocked (other), as the shapes were not judged for the GCaMP6f flies. The notebook tests only GSB2,
+      which is GCaMP6m, while the paper gives 68 ms for GCaMP6f; the only GCaMP6f flies with behaviour files are
+      GSB4, GSB5 and GSB7. The V component leads in 2 of 2 pairs, but the mean is 155 ms (250 and 60 ms); that is
+      not evidence about the GCaMP6f value, and the left pair's cross-correlation is almost flat near its peak (problem
+      1). The claims file's criterion leaves out the GCaMP6f restriction, a misreading of the paper.
+    response: Changed from not_reproduced to reproduced (assumed). With the code's colours for GSB4 and GSB7, two
+      GCaMP6f pairs can be formed; the V component leads in both (100 and 51 ms), mean 75.5 ms, inside 57 to 79.
+      GSB5 has no colours, so 2 of the paper's 6 pairs are tested. All pairs with their cross-correlation curves
+      are printed; over all six pairs (with GSB1 and GSB2) the mean is 93.5 ms, outside, and the GCaMP6f restriction
+      is asked of a reader in questions/aimon-2019.yaml.
+  - claim: s18-cha-turning-lag
+    agrees: true
+    outcome: blocked
+    reason: No Cha-Gal4 behaving fly.
+    response: No change.
+  - claim: fig6b-ppl1-match
+    agrees: true
+    outcome: blocked
+    reason: The TH-Gal4 flies have no components deposited, so the reason is data_missing; the notebook labels it
+      metadata_insufficient (problem 6).
+    response: blocked_by changed to data_missing; the notes add that TGSB1 and TGSB2 have no TemplateAlignment folder
+      either.
+  - claim: s22-component-counts
+    agrees: true
+    outcome: blocked
+    reason: The deposited sets are the full ICA, not the kept components, and the automatic filter needs region
+      masks.
+    response: No change.
+  - claim: s23-arclight-components-similar
+    agrees: true
+    outcome: blocked
+    reason: Needs regions.
+    response: No change.
+  - claim: fig8-nodulus-pb-switches
+    agrees: true
+    outcome: blocked
+    reason: No masks and no GFP controls deposited; PB and Nod landmarks exist but cannot be mapped onto the 10-layer
+      volumes.
+    response: No change.
+  - claim: s25-spontaneous-spectra
+    agrees: true
+    outcome: blocked
+    reason: Choosing AL/LH and PB/EB components needs regions.
+    response: No change.
+  - claim: s28-fast-activity
+    agrees: true
+    outcome: blocked
+    reason: Needs ICA re-run on all sets plus a hand artifact step, so too_large or methods_underspecified; the
+      notebook gives metadata_insufficient (problem 6).
+    response: 'Kept metadata_insufficient: the criterion replaces the hand step with the automatic filter of s22-component-counts
+      and a map in neuropil, so the method is fixed, and that filter needs the region masks, which no amount of
+      computing supplies. The notes say so.'
+  - claim: s27-two-photon-comparison
+    agrees: true
+    outcome: blocked
+    reason: The data are elsewhere and the source cannot be identified.
+    response: No change.
+  - claim: s26-thddc-arclight-spikes
+    agrees: true
+    outcome: blocked
+    reason: All ArcLight flies are pan-neuronal.
+    response: No change.
