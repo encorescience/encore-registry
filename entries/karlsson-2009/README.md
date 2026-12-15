@@ -6,42 +6,68 @@ and LFP of nine rats on two W-tracks. The paper's three animals are Con, Bon and
 whose days follow the paper's schedule (Rest 1, E1, Rest 2, E1, Rest 3, E2, Rest 4) and whose
 recorded days match Supplementary Fig. 2. Fra's last recorded day is not in the data set.
 
-| Claim group | Outcome |
+| Claim | Outcome |
 |---|---|
-| Place fields stable within E1 and different between E1 and E2 | Reproduced |
-| Local replay of E1 in the E1 runs (first and second run) | Partially reproduced (first run) / reproduced (second) |
-| Awake replay of E1 in the rest box, and no difference from the E1 runs | Reproduced |
-| Awake replay above chance in every animal | Reproduced, only when decoding on the arms laid end to end |
-| Quiescent replay less frequent than awake (5 s and 60 s), more spiking in quiescent SWRs | Not reproduced |
-| Fewer cells active in quiescent SWRs | Reproduced with all SWRs, not with candidate events |
-| Pairwise sequence structure stronger awake than quiescent | Partially reproduced (direction holds, values differ) |
-| Remote replay of E1 in E2, and replay of E2 in E2 | Reproduced |
-| Pairwise E1 structure in E2, stronger in CA3 than CA1 | Not reproduced / reproduced |
-| Joint E1 and E2 replay: 24 joint events | Not reproduced (8) |
-| Independence of joint replay (p-values, cell counts, direction) | Reproduced |
-| Direction of replay in E1 and in E2 | Reproduced in E1, not in E2 |
-| Final rest: replay of both tracks | Reproduced under one reading; decline and quiescent effects not reproduced |
-| First rest: minimal replay | Partially reproduced |
-| Local spatial input to the first cell of remote replay (Fig. 5, Suppl. Figs. 11, 12) | Not reproduced |
-| Controls: physically possible trajectories | Not reproduced |
-| Controls: no replay outside SWRs, timing asymmetry, instability, theta/delta | Reproduced or partially reproduced |
-| Isolation distance control | Blocked: data missing |
+| behavior-alternation | Partially reproduced |
+| figs3-distinct-representations | Reproduced |
+| e1-local-replay-first-run | Partially reproduced |
+| e1-local-replay-second-run | Reproduced |
+| choice-point-replay | Reproduced |
+| rest-awake-e1-replay | Reproduced (seed sensitive) |
+| rest-awake-e1-replay-per-animal | Reproduced, only when decoding on the arms laid end to end |
+| rest-awake-equals-e1-run | Reproduced |
+| fig3a-quiescent-less-replay | Not reproduced |
+| quiescent-60s-less-replay | Not reproduced |
+| fig3b-quiescent-higher-swr-rates | Not reproduced |
+| fig3c-fewer-cells-quiescent | Reproduced with all SWRs, not with candidate events |
+| fig3d-pairwise-awake-gt-quiescent | Partially reproduced (direction holds, values differ) |
+| supp-table1-rest2-rest3 | Not reproduced |
+| decay-control | Partially reproduced |
+| e2-remote-replay-of-e1 | Reproduced |
+| e2-local-replay-of-e2 | Reproduced, only when decoding on the arms laid end to end |
+| e2-immobility-cutoffs | Partially reproduced |
+| fig4m-pairwise-e1-in-e2 | Not reproduced |
+| ca3-gt-ca1-pairwise | Reproduced |
+| ca3-ca1-awake-gt-quiescent | Reproduced |
+| joint-replay-counts | Not reproduced (8 joint events against 24) |
+| joint-replay-pvalues-uncorrelated | Reproduced |
+| e1-pvalue-vs-e2-cells | Reproduced |
+| e1-replay-direction-in-e1 | Reproduced |
+| e1-replay-direction-in-e2 | Not reproduced |
+| joint-replay-direction-uncorrelated | Reproduced |
+| rest4-replay-both-environments | Reproduced under one reading of 36 |
+| rest4-e1-decline | Not reproduced |
+| rest4-pairwise-no-decline | Not reproduced |
+| rest4-quiescent-lower | Not reproduced |
+| rest1-minimal-replay | Partially reproduced |
+| fig5-first-cell-higher-local-rate-e2 | Not reproduced |
+| fig5-first-cell-rest4-awake-not-quiescent | Not reproduced |
+| supp12-e2-replay-first-cell-rest4 | Not reproduced |
+| supp11-five-spike-local-rate | Not reproduced |
+| first-spike-asymmetry-control | Reproduced |
+| physically-possible-trajectories | Not reproduced |
+| no-remote-replay-outside-swr | Reproduced |
+| supp15-replay-low-theta | Partially reproduced |
+| rest4-independence | Reproduced |
+| isolation-distance-control | Blocked: data missing |
+| instability-control | Partially reproduced |
+| different-tetrode-control | Partially reproduced |
 
 Most outcomes rest on assumptions about methods the paper leaves open (which tetrodes are in the
 cell layer, the interneuron cut-off, how the shuffle test treats ties, and the readings listed in
-the claims file); the record says which. The candidate events are about half the paper's in every
-condition, for a reason not found, and on events with shuffled cell identities 15% to 18% pass the
+the claims file); the record says which. The candidate events are 24% to 63% of the paper's (about 25% in
+Rest 4, 37% for E2 events in E2), for a reason not found, and on events with shuffled cell identities 15% to 18% pass the
 paper's shuffle test, against the 5% the paper takes as chance.
 
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the
 reasoning and the differences from the paper's method.
 
 The data set's files are one tar.gz per animal, which cannot be read at random, so the notebook
-streams each animal's file twice (about 15 minutes in all, in parallel across animals) and reduces
+streams each animal's file twice (about 20 minutes in all, in parallel across animals) and reduces
 it in memory. The record, with the reasons and the differences from the paper's method, is
 [`attempts/karlsson-2009-01.yaml`](../../attempts/karlsson-2009-01.yaml).
 
-- `reproduce_karlsson_2009.ipynb`: the analysis, about 25 minutes.
+- `reproduce_karlsson_2009.ipynb`: the analysis, about 27 minutes.
 - `replay.py`: streaming the tar files, linear positions, SWR detection, rate maps, the Bayesian
   decoder and its shuffle test, and the pairwise measure. Other notebooks on hc-6 can import it.
 
