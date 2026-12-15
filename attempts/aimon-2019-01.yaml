@@ -56,21 +56,26 @@ outcomes:
   - The widths are the paper's FWHM values from S1 Data; the bead recordings themselves are not public, so the FWHM
     was not measured here.
 - claim: methods-photobleaching
-  outcome: blocked
-  blocked_by: too_large
-  notes: The verified outcome, blocked as too large, is kept, as round 2 may not change it; the claim was then
-    run in full and the change to reproduced is proposed. The criterion needs the raw reconstructed volumes before
-    detrending, and a gzip stream cannot be entered in the middle, so the first 36 s of each first recording are
-    decompressed (the whole file for the files that store time before the layers), about 230 GB for the 26 flies
-    with a frame rate in the Renaming notes. photobleaching.ipynb now reads all of it in about ten minutes (ArcLight
-    32 GB in 1.6 min, GCaMP6 197 GB in 8.2 min). Under reading (a) with 1 s means the decrease after 30 s is 14.5%
+  outcome: reproduced
+  measured:
+  - 14.5
+  - 11.7
+  notes: The verified outcome after round 2 was blocked as too large; the claim was then run in full, the change
+    to reproduced was proposed, and the third verification round agreed with it. The criterion needs the raw
+    reconstructed volumes before detrending, and a gzip stream cannot be entered in the middle, so the first 36 s
+    of each first recording are decompressed (the whole file for the files that store time before the layers),
+    about 230 GB for the 26 flies with a frame rate in the Renaming notes. The read time depends on the download
+    speed from the archive. In the run reviewed in round 3 it took 4.3 min for ArcLight (32 GB) and 69.0 min for
+    GCaMP6 (197 GB), 73.4 min for the notebook, over the 60-minute limit; in the run kept with this record it took
+    2.6 and 10.5 min, 13.2 min for the notebook. Under reading (a) with 1 s means the decrease after 30 s is 14.5%
     (SD 9.0, 18 GCaMP6 flies), inside 13 +/- 9, and 11.7% (SD 1.3, 5 ArcLight flies), inside 20 +/- 13; the 20x
     GCaMP6 set (GOL1 to GOL5 and GSB1 to GSB7) gives 19.4% (SD 6.4, 11 flies), also inside. Under the other readings
     the GCaMP6 means are inside (11.2% and 14.8% from single frames at the start, 6.1% to 8.0% from 5 s) and the
     ArcLight means are not (-2.7% from single frames, as the first frame of AOL3 and AOL6 is dim, 0.71 and 0.63
-    of the second; 6.2% and 5.7% from 5 s, below 7). The 20x set by folder alone (GOL1 to GOL5, 4 flies under reading
-    a) gives 22.6% with 1 s means, just outside. AOL1a, GOL5a and GOL7 start with the excitation light off and are
-    left out of reading (a); GOL1a lasts 31.7 s and has no value under reading (b). The paper's N are 12 and 6.
+    of the second; 6.2% and 5.7% from 5 s, below 7). ArcLight is thus inside under one reading of four, at about
+    half the paper's value. The 20x set by folder alone (GOL1 to GOL5, 4 flies under reading a) gives 22.6% with
+    1 s means, just outside. AOL1a, GOL5a and GOL7 start with the excitation light off and are left out of reading
+    (a); GOL1a lasts 31.7 s and has no value under reading (b). The paper's N are 12 and 6, here 18 and 5.
   notebook: photobleaching.ipynb
   output: claim:methods-photobleaching
   deviations:
@@ -81,11 +86,6 @@ outcomes:
     of the odor and light flies only. The reading over all GCaMP6 flies, which meets the criterion too, does not
     depend on it.
   - TGSB1 and TGSB2 are left out, as the Renaming notes give no frame rate for them.
-  proposed:
-    outcome: reproduced
-    reason: Both halves now run in about ten minutes (photobleaching.ipynb), so the claim is not too large. Under
-      reading (a) with 1 s means, GCaMP6 14.5% (18 flies) and ArcLight 11.7% (5 flies) are both within the paper's
-      SDs, which is the criterion; the 20x GCaMP6 set gives 19.4% (11 flies), also inside.
 - claim: fig2c-stimulus-regions
   outcome: blocked
   blocked_by: metadata_insufficient
@@ -738,3 +738,40 @@ verifications:
     outcome: blocked
     reason: 'Agrees with all 7 data_missing blocks (cells 12 and 25); fig6b is now data_missing.'
     response: 'No change to the outcome. Finding 8 said six claims are blocked for this; it now says seven.'
+- date: '2026-12-15'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: 'The one proposed change of outcome, methods-photobleaching from blocked (too_large) to reproduced, and
+    the analysis behind it in the executed photobleaching.ipynb and the helper fly1.raw_window_means, with the claims
+    file and the paper. Its report is transcripts/aimon-2019/verifier-3-report.md. It notes that the README''s
+    statement that the verifier would rate fig5-v-precedes-lag partially reproduced is not a proposed change in the
+    record, so it did not review it.'
+  results:
+  - claim: methods-photobleaching
+    agrees: true
+    outcome: reproduced
+    reason: 'Agrees, with one correction to the stated reason. The numbers come from the data: fly1.raw_window_means
+      sums every voxel of each frame of the decompressed raw stream before any detrending, as the criterion requires,
+      and the a_1s means recomputed from the per-fly values of cell 7 are 11.73% for ArcLight and 14.47% for all 18
+      GCaMP6 flies, matching the record, as does the 20x set at 19.42%. Reading (a) with 1 s means and all GCaMP6
+      recordings are among the readings the claims file lists in advance, and both means are within tolerance under
+      that one reading, so the claim passes; the pass does not depend on taking GSB1 to GSB7 as 20x. ArcLight fails
+      the other three readings and the 20x-by-folder set fails a_1s, all reported openly. The only choice outside
+      the criterion, leaving AOL1, GOL5 and GOL7 out of reading (a), is justified by their dark first second; with
+      GOL5 put back at its light-on value of -32.8% all GCaMP6 becomes about 12.0% and the 20x set about 15.1%, both
+      still inside, and ArcLight would leave tolerance only if AOL1 were below about -16.7%, which its 5 s readings
+      (+8.6% and +9.5%) make unlikely. The 0.5 cut-off is far from the values it separates. Correction: the reason
+      says both halves run in about ten minutes, but the re-executed notebook shows 4.3 min for ArcLight, 69.0 min
+      for GCaMP6 and 73.4 min in all; the README, the outcome notes and cell 9 repeat the unsupported times and
+      should give the time the run took and say that it depends on download speed. Reproduced still holds, as the
+      full run finished and produced every value the criterion needs, though if the 60-minute limit applies to the
+      re-execution itself, that run went over it. Caveats to keep in the record: the N here (18 GCaMP6 and 5 ArcLight)
+      differ from the paper''s 12 and 6, and ArcLight passes under only one of the four readings, at about half the
+      paper''s value. The claims file''s quote and expected values match the Methods, Imaging setup, paragraph 1.'
+    response: 'Outcome set to reproduced, blocked_by and proposed removed, and measured added (14.5 and 11.7, reading
+      a with 1 s means). The unsupported ten-minute figure is gone from the notes, the README and both notebooks: the
+      result cell now says the read times printed above depend on the download speed, the README gives the 73-minute
+      run the verifier reviewed and says it went over the limit, and the notes give both that run and the one kept
+      with this record (2.6 and 10.5 min, 13.2 min for the notebook), which gives the same values. The notes, the
+      README and the main notebook''s summary now say that ArcLight is inside under one reading of four, at about half
+      the paper''s value, and give the N.'
