@@ -15,7 +15,9 @@ Where parameters come from:
   current release, 1.1.0, is used, with its defaults. Spike deconvolution is switched off, as no
   claim uses it (it cannot change a result). The built-in cell classifier is run so that reading
   (b) of the ROI claims ("those Suite2p classifies as cells") can be shown; it does not change the
-  ROIs. The torch device is the CPU (a standard choice; the runner has no GPU).
+  ROIs. The torch device is the CPU (a standard choice; the runner has no GPU), with one thread per
+  CPU (torch's default is one per physical core; on one movie both gave identical shifts, mean image
+  and traces).
 - Neuropil subtraction with r = 1 (Methods, Image analysis, paragraph 3).
 - "traces were extracted from two-photon and three-photon movies using regions of interest
   segmented from three-photon movies" (Methods, Image analysis, paragraph 4).
@@ -38,8 +40,9 @@ Where parameters come from:
   measured in the other experiments, as two readings. The stored values without subtraction are
   shown as a variant.
 - Frames without illumination are not part of the image: every movie pair is cut to the longest
-  run of frames illuminated in both movies (keep_frames) before Suite2p. The full movies of the
-  three pairs with blank frames are also run, to show what the blank frames do.
+  run of frames illuminated in both movies (keep_frames) before Suite2p. The full three-photon
+  movies of the three pairs with blank frames are also run, with the two-photon traces under
+  registration (b), to show what the blank frames do.
 - "each movie was normalized to the same mean brightness" (Methods, Image analysis, paragraph 1):
   every measure used here (contrast, contrast ratio, motion, Suite2p detection, Pearson
   correlation) is unchanged by scaling a movie, so the normalization is not applied (a choice that
@@ -150,10 +153,13 @@ def stream_to_disk(expt, tmp):
     import threading
 
     q = queue.Queue()
+    stop = threading.Event()
 
     def work():
         try:
             for name, depth, mod, arr, tags in iter_movies(expt):
+                if stop.is_set():
+                    return
                 wd = f"{tmp}/{depth}_{mod}"
                 os.makedirs(wd, exist_ok=True)
                 fm, fsd = frame_stats(arr)
@@ -167,14 +173,21 @@ def stream_to_disk(expt, tmp):
             q.put(e)
         q.put(None)
 
-    threading.Thread(target=work, daemon=True).start()
-    while True:
-        item = q.get()
-        if item is None:
-            return
-        if isinstance(item, BaseException):
-            raise item
-        yield item
+    threading.Thread(target=work, daemon=True).start()  # starts at once, before the first item is asked for
+
+    def items():
+        try:
+            while True:
+                item = q.get()
+                if item is None:
+                    return
+                if isinstance(item, BaseException):
+                    raise item
+                yield item
+        finally:
+            stop.set()
+
+    return items()
 
 
 def suite2p_settings():
@@ -198,7 +211,9 @@ def run_suite2p(arr, workdir):
     """Run Suite2p on one movie; return its outputs and the path of its registered binary."""
     import suite2p
     import tifffile
+    import torch
 
+    torch.set_num_threads(os.cpu_count())
     os.makedirs(f"{workdir}/in", exist_ok=True)
     tifffile.imwrite(f"{workdir}/in/m.tif", arr)
     db = suite2p.default_db()
@@ -336,17 +351,37 @@ def summarize(out, raw):
     return keep
 
 
-def process_experiment(expt, log=print):
+def process_all(experiments, log=print):
+    """process_experiment for each experiment in turn; the next experiment's archive is streamed
+    while the current one is processed. Returns {expt: result}."""
+    tmps = {e: tempfile.mkdtemp(prefix=f"pvc13_{e}_") for e in experiments}
+    res = {}
+    try:
+        nxt = stream_to_disk(experiments[0], tmps[experiments[0]])
+        for i, e in enumerate(experiments):
+            cur = nxt
+            if i + 1 < len(experiments):
+                nxt = stream_to_disk(experiments[i + 1], tmps[experiments[i + 1]])
+            res[e] = process_experiment(e, log, stream=cur, tmp=tmps[e])
+    finally:
+        for t in tmps.values():
+            shutil.rmtree(t, ignore_errors=True)
+    return res
+
+
+def process_experiment(expt, log=print, stream=None, tmp=None):
     """Run Suite2p on every movie of an experiment and extract two-photon traces with the
     three-photon ROIs, under both registrations. The two movies of a plane are cut to the frames
     illuminated in both (keep_frames) once both have arrived. Returns {depth: {'2p': ..., '3p': ...,
-    'pair': ...}}, with 'full' holding the same for the uncut movies of a pair with blank frames."""
-    tmp = tempfile.mkdtemp(prefix=f"pvc13_{expt}_")
+    'pair': ...}}, with 'full' holding, for a pair with blank frames, the uncut three-photon movie
+    and the two-photon traces under registration (b)."""
+    tmp = tmp or tempfile.mkdtemp(prefix=f"pvc13_{expt}_")
+    stream = stream or stream_to_disk(expt, tmp)
     res = {}
     pending = {}  # depth -> (modality, raw movie path, frame information)
     t0 = time.time()
     try:
-        for name, depth, mod, rawp, info in stream_to_disk(expt, tmp):
+        for name, depth, mod, rawp, info in stream:
             if depth not in pending:
                 pending[depth] = (mod, rawp, info)
                 continue
@@ -368,14 +403,15 @@ def process_experiment(expt, log=print):
             res[depth]["pair"] = pair_traces(outs["2p"], outs["3p"], raw2p)
             del raw2p
             if cut:
-                # the uncut movies, to show what the blank frames do
-                full = {}
-                for m in ["2p", "3p"]:
-                    movie = np.load(paths[m])
-                    outs[m] = run_suite2p(movie, f"{tmp}/{depth}_{m}/full")
-                    full[m] = summarize(outs[m], movie)
-                    del movie
-                full["pair"] = pair_traces(outs["2p"], outs["3p"], np.load(paths["2p"], mmap_mode="r"))
+                # the uncut three-photon movie, to show what the blank frames do
+                movie = np.load(paths["3p"])
+                o3 = run_suite2p(movie, f"{tmp}/{depth}_3p/full")
+                full = {"3p": summarize(o3, movie)}
+                del movie
+                shifted = shift_with(np.load(paths["2p"]), o3)
+                Fb, Nb = extract(shifted, masks_from_stat(o3["stat"], o3["Ly"], o3["Lx"]), len(o3["stat"]))
+                del shifted
+                full["pair"] = {"F2b": Fb, "N2b": Nb}
                 res[depth]["full"] = full
                 log(f"{expt} {depth} um, uncut movies: {len(full['3p']['stat'])} 3p ROIs, {time.time() - t0:.0f} s")
             shutil.rmtree(f"{tmp}/{depth}_2p", ignore_errors=True)

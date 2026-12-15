@@ -24,7 +24,9 @@ empirical contrast ratio are compared across depth.
 | Measures robust to about 400 um, deteriorating between 400 and 550 um | Not reproduced |
 | The model puts the 50% in-focus depth at 600 to 700 um | Reproduced (resting on an assumption) |
 | Three-photon excitation almost free of out-of-focus fluorescence (model) | Reproduced |
-| Direction preference and trial responses (Figure 3G to 3J), and two claims that depend on them | Blocked: data missing |
+| Direction preference and trial responses (Figure 3G to 3J) | Blocked: data missing |
+| Depth limit equals the balance depth | Blocked: needs the direction match (change to reproduced proposed) |
+| Mouse-to-mouse variability at 500 to 650 um | Blocked: needs the direction match (change to not reproduced proposed) |
 | Figure 1 and the cubic power law | Blocked: data missing |
 
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the
@@ -32,8 +34,8 @@ reasoning and the differences from the paper's method.
 
 The data set holds the movies only: there is no record of the visual stimuli, so the
 direction-preference analyses cannot be repeated, and no frame rate, pixel size, or mouse for each
-experiment. Three movie pairs hold unmarked frames with both lasers off, which distort Suite2p's
-results on them unless they are cut (the analysis cuts them and uses them to measure the dark
+experiment. Three movie pairs hold unmarked frames without illumination (most of them dark in both movies of
+the pair), which distort Suite2p's results on them unless they are cut (the analysis cuts them and uses them to measure the dark
 level); the other 20 pairs hold none, so their dark level is assumed. The attempt record, with the reasons and the differences from
 the paper's method, is [`attempts/takasaki-2020-01.yaml`](../../attempts/takasaki-2020-01.yaml).
 
@@ -42,8 +44,9 @@ description; equal frame counts of the two movies of each plane; the two movies'
 best at lag 0 in all 23 pairs (a shared clock); no movie duplicates another; value ranges of every
 movie; frames without illumination, by their spatial SD.
 
-- `reproduce_takasaki_2020.ipynb`: the analysis. It takes 57 to 61 minutes, most of it running
-  Suite2p on the 46 movies (and again on the uncut movies of the three pairs with blank frames).
+- `reproduce_takasaki_2020.ipynb`: the analysis. It takes about an hour, most of it running
+  Suite2p on the 46 movies (and again on the uncut three-photon movies of the three pairs with blank
+  frames); the processing cell prints its run time.
 - `pvc13.py`: streaming the archives, the Suite2p settings, trace extraction with the three-photon
   ROIs, the contrast, motion, match and contrast-ratio measures, blank-frame detection and dark levels, and the
   paper's model of in-focus and out-of-focus fluorescence. Other notebooks on this data
