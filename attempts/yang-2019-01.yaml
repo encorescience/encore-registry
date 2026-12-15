@@ -25,10 +25,11 @@ outcomes:
   outcome: blocked
   blocked_by: metadata_insufficient
   notes: Not tested. No analysis file of the dataset holds the bath application of 100 uM ACh in current clamp.
-    Of the 200 lab notebooks beside the raw HEKA files (OG data), 8 name 100 uM ACh without mecamylamine or 1 mM
-    (BC 16062019 A to D and BC 19062019 A to D; 3 CC, 3 CT, one FS and one cell without a type), against the paper's
-    29 cells; the other 25 naming 100 uM ACh are dose-response series. Their recordings are raw HEKA files (.dat),
-    which this attempt did not read (no HEKA reader is used), and no file ties them to the paper's figures.
+    Of the 200 lab notebooks beside the raw HEKA files (OG data), 33 name 100 uM ACh. 25 are dose-response series,
+    and 8 (BC 16062019 A to D and BC 19062019 A to D) record control, 100 uM ACh and wash in one cell each, with
+    the cell types FS, CC, CT, CT, none, CC, CC and CT (3 CC, 3 CT, one FS and one cell without a type), against
+    the paper's 29 cells. Their recordings are raw HEKA files (.dat), which this attempt did not read (no HEKA reader
+    is used), and no file ties them to the paper's figures.
 - claim: fig1ab-firing-change
   outcome: blocked
   blocked_by: metadata_insufficient
@@ -43,17 +44,23 @@ outcomes:
 - claim: fig1cdg-atropine-block
   outcome: blocked
   blocked_by: metadata_insufficient
-  notes: Not tested. No analysis file holds the voltage-clamp ACh currents with 20 uM atropine. None of the 200
-    lab notebooks under OG data uses the words voltage clamp or VC; the 55 that name atropine are the 1 mM ACh experiments
-    in 200 nM atropine and dose-response series. Their recordings are raw HEKA files (.dat), which this attempt
-    did not read (no HEKA reader is used), and no file ties them to the paper's figures.
+  notes: Not tested. No analysis file holds the voltage-clamp ACh currents with 20 uM atropine. Of the 200 lab
+    notebooks under OG data, the 55 that name atropine are 30 applications of 1 mM ACh, 20 dose-response series,
+    one paired recording and 4 others (an L5 neuron given 30 uM ACh in atropine, and three interneurons given 30
+    uM ACh and then ACh with atropine). The only atropine concentration written beside the word is 200 nM (42 times);
+    none names 20 uM. The notebooks do not state the recording mode (the words voltage clamp and VC appear in none,
+    not even the mEPSC notebooks, which are voltage-clamp recordings), so that search shows nothing about it. The
+    recordings are raw HEKA files (.dat), which this attempt did not read (no HEKA reader is used), and no file ties
+    them to the paper's figures.
 - claim: fig1efh-m4-m1-block
   outcome: blocked
   blocked_by: metadata_insufficient
   notes: Not tested. No analysis file holds the puff responses with TRO or PIR, and none of the 200 lab notebooks
-    under OG data names a puff application; those naming TRO or PIR are paired recordings and mEPSC recordings.
-    Their recordings are raw HEKA files (.dat), which this attempt did not read (no HEKA reader is used), and no
-    file ties them to the paper's figures.
+    under OG data names a puff application. Those naming TRO or PIR are 31 paired recordings, 10 mEPSC recordings
+    and 8 bath applications of 30 uM ACh in mecamylamine followed by ACh with PIR (7) or TRO (1), in BC 04062019
+    B to D, BC 06062019 AB, CD and EF and BC 29052019 A and B. Those 8 are bath applications, and the claim's experiment
+    is a puff application (Methods and Figure 1 legend). Their recordings are raw HEKA files (.dat), which this attempt
+    did not read (no HEKA reader is used), and no file ties them to the paper's figures.
 - claim: fig1ij-muscarinic-ec50
   outcome: reproduced
   notebook: reproduce_yang_2019.ipynb
@@ -95,7 +102,17 @@ outcomes:
     FoxP2 folder are named by cell and kind (small 29, large 20, 4X 6, 10X 6, middle 3, in between 2, two with no
     kind), one of them cannot be fetched, and no file in the dataset has a name that refers to FoxP2, M4, Alexa,
     fluorescence or staining. Seen while preparing (not run in the notebook, and not the basis of the block): the
-    images opened were rig infrared views and bright-field biocytin views.'
+    images opened were rig infrared views and bright-field biocytin views. The notebook shows only that no file
+    name refers to a stain; the content of the images could not be checked in it, as the registry''s checks do not
+    let an entry decode image files. On what the outputs show, the reason is metadata_insufficient, and a change
+    of reason is proposed (verifier, round 2).'
+  proposed:
+    outcome: blocked
+    blocked_by: metadata_insufficient
+    reason: The notebook shows only that no file name in the dataset refers to FoxP2, M4, a fluorescent dye or staining
+      (the image inventory of the FoxP2 folder and the search of all file names). It does not show that no image
+      holds the staining, as the image contents are not examined in the notebook. So what the outputs show is that
+      no file is identified as the immunostaining, which is metadata_insufficient, as the round-2 verifier said.
 - claim: fig2c-cc-hyperpolarized-30um
   outcome: blocked
   blocked_by: metadata_insufficient
@@ -230,9 +247,10 @@ outcomes:
     gives p = 0.062 for this comparison, and control against ACh with DHbE gives p = 0.69. The file does not matter:
     ''CT DHßE.pxp'', ''Amplitude CT (DH).pxp'' and ''Amplitude.pxp'' hold the same 7 per-cell values, the first
     two label their waves control, ACh and DHbE in that order, and the Summary sheet of ''spon 20190225 CT.numbers''
-    lists the same values under the same headings; ''Amplitude CT DHE.pxp'' holds pooled events only. The paper
-    prints P = 0.4258 and 0.0781; the dataset''s control against ACh gives 0.0781, and no comparison gives 0.4258
-    (see the findings).'
+    lists the same values under the same headings; ''Amplitude CT DHE.pxp'' holds pooled events only. The Figure
+    4F legend prints P = 0.4258 for control against ACh and P = 0.0781 for ACh against ACh with DHbE. Here 0.0781
+    is the value of control against ACh, a different comparison from the one the paper gives it to, and no comparison
+    of these values gives 0.4258 (finding-ct-amplitude-tests).'
   deviations:
   - The amplitudes are the authors' per-cell values from 'CT DHßE.pxp' (the same values as the folder's two other
     CT amplitude files and the Numbers summary).
@@ -241,7 +259,7 @@ outcomes:
   blocked_by: data_missing
   notes: 'Not tested. No analysis file holds mEPSCs with atropine: the files of ''SPon analysis DHßE TRO'' cover
     control, ACh, TRO and DHbE only. None of the 200 lab notebooks under OG data names both TTX and atropine; the
-    mEPSC notebooks (those naming TTX) name DHbE, TRO or mecamylamine.'
+    29 naming TTX are 24 mEPSC recordings and 5 dose-response series.'
 - claim: supp4-cc-mepsc-dhbe
   outcome: reproduced
   notebook: reproduce_yang_2019.ipynb
@@ -377,8 +395,8 @@ outcomes:
   output: claim:supp-table1-kinetics-unchanged
   notes: On the workbook's values, the only comparison with exact two-sided p < 0.05 is CC-CC rise time, 1.55 to
     1.24 ms (n = 16, p = 0.0076), which the criterion sets aside; this agrees with Supplementary Table 1 (P < 0.01)
-    and not with the text. All other comparisons give p >= 0.15 (CC-CC latency 0.94, decay 0.30; CC-interneuron
-    latency 0.15). With 5 or fewer pairs the exact two-sided test cannot reach P < 0.05 (smallest p 0.0625 at n
+    and not with the text. All other comparisons give p > 0.14 (CC-CC latency 0.94, decay 0.30; CC-interneuron
+    latency 0.148, the smallest). With 5 or fewer pairs the exact two-sided test cannot reach P < 0.05 (smallest p 0.0625 at n
     = 5, 0.125 at n = 4), so in the CC-CT and CT-presynaptic groups the absence cannot fail, and the outcome rests
     on CC-CC and CC-interneuron.
   deviations:
@@ -401,6 +419,20 @@ outcomes:
     p = 0.0625 for each, the smallest possible with n = 4, and normal approximation one-sided 0.034. Reading R,
     PPR 2.57 to 0.68, lower in 4 of 4, but amplitude 0.133 to 0.165 mV, higher in 3 of 4 (0.190 to 0.188 mV in 03082016
     AB, whose second response in ACh is below baseline). The effect holds in the 4 connections the dataset has.
+    The rating of partially reproduced is a judgment of this attempt, not the criterion's. Under the criterion's
+    reading (b), every connection changing in the stated direction, with the four means within tolerance, reading
+    W meets its condition for reproduced (all four checks print True); reading R does not (amplitude up in 3 of
+    4). The outcome was rated partial only because the dataset holds 4 of the paper's 7 connections. A change to
+    reproduced is proposed for the next round, as the verified outcome cannot change in round 2.
+  proposed:
+    outcome: reproduced
+    reason: The criterion decides the outcome, and under its reading (b) (every connection changes in the stated
+      direction) with the four means within tolerance, the workbook's values (reading W) meet its condition for reproduced
+      on the 4 connections in the dataset (cell claim:fig6-ct-uepsp-enhanced prints True for all four checks). The
+      partial rating rested only on the dataset holding 4 of the paper's 7 connections, which the criterion does not
+      make a condition. The proposed outcome rests on reading W, as fig5-cc-ppr-up and fig7ab-tropicamide-blocks-cc
+      do, and would carry assumed true; on the recomputed values (reading R) the amplitude rises in 3 of 4 connections
+      only. The missing connections stay recorded as a deviation and in finding-missing-cells.
   deviations:
   - The uEPSP measures are tested two ways. Reading R recomputes them from the aligned sweeps in the authors' Igor
     analysis files, with the Methods' definitions (amplitude as the peak of the mean uEPSP minus the baseline mean;
@@ -502,7 +534,8 @@ outcomes:
   notes: Not tested. No analysis file holds CT-presynaptic connections with DHbE or MLA, and the workbook lists
     no such connection. The one CT-presynaptic connection with a later condition, BC 19122017 CD, has ACh with PIR
     and ACh with PIR and mecamylamine. Of the 200 lab notebooks under OG data, none names MLA, and the 18 naming
-    DHbE are mEPSC recordings and 1 mM ACh experiments, none a paired recording.
+    DHbE are 15 mEPSC recordings (naming TTX) and 3 applications of 1 mM ACh in atropine (BC 09012019 A, C and D),
+    none a paired recording.
 findings:
 - kind: data_missing
   about: data
@@ -549,12 +582,16 @@ findings:
 - kind: metadata_insufficient
   about: data
   severity: minor
+  notebook: reproduce_yang_2019.ipynb
+  output: finding-sweep0
   statement: In the Igor EPSP analysis files the wave 'sweep0' is not a sweep, in 84 of 86 files it equals the stored
     average 'EPSPWave_Average', and every file holds one more sweepN wave than per-sweep amplitudes. Nothing documents
     this; an analysis that averages all sweepN waves includes the average.
 - kind: metadata_insufficient
   about: data
   severity: minor
+  notebook: reproduce_yang_2019.ipynb
+  output: finding-wave-names
   statement: Wave names in the nicotinic analysis files do not always name the condition. In '21092018 E CTlike
     1mM.pxp' the 1 mM application is the wave 'Vmem' (its baseline equals the stored baseline), and a wave '30µM'
     is present though 'nicotinic analysis.xls' lists only 1 mM for this cell; in '13092018 A CTlike.pxp' a 510 s
@@ -573,17 +610,11 @@ findings:
     (9 connections), neither is significant under exact tests: Wilcoxon two-sided p = 0.25 for CV and 0.11 for failures,
     one-sided 0.125 and 0.055 (paired t-test 0.19 and 0.11). Only the normal approximation one-sided brings the
     failure rate below 0.05 (p = 0.045).'
-- kind: other
-  about: paper
-  statement: The text and Supplementary Table 1 report a significant increase of CV and failure rate at CC-interneuron
-    connections (the table marks the failure rate P < 0.05). On the authors' own per-connection values in the workbook
-    (9 connections), neither is significant, Wilcoxon two-sided p = 0.25 for CV and 0.11 for failures (paired t-test
-    0.19 and 0.11).
 - kind: paper_inconsistency
   statement: The text says ACh does not affect rise time, while Supplementary Table 1 marks the CC-CC rise time
     as changed (1.5 to 1.2 ms, P < 0.01). The workbook's values agree with the table (1.55 to 1.24 ms, n = 16, Wilcoxon
     p = 0.0076).
-- kind: code_mismatch
+- kind: methods_unavailable
   statement: Questions for the paper's authors on the uEPSP measures and tests. (1) How were the per-sweep amplitudes
     behind CV and failure rate measured (which window, and which noise window and SD for the 1.5 SD failure threshold)?
     Recomputed here with a 1 ms mean at the mean uEPSP's peak and each sweep's baseline SD, CV and failure rate
@@ -593,14 +624,6 @@ findings:
     and one- or two-sided? This attempt adopted the workbook's values where the recomputed ones gave a different
     outcome (fig5-cc-ppr-up, fig5e-cc-cv-failure-up, fig7ab-tropicamide-blocks-cc, fig7b-tropicamide-ppr-below-control),
     and the one-sided normal approximation for fig5e-cc-cv-failure-up and supp4-cc-mepsc-dhbe.
-- kind: methods_unavailable
-  statement: Questions for the paper's authors on the uEPSP measures. (1) How were the per-sweep amplitudes behind
-    CV and failure rate measured (which window, and which noise window and SD for the 1.5 SD failure threshold)?
-    Recomputed here with a 1 ms mean at the mean uEPSP's peak and each sweep's baseline SD, CV and failure rate
-    differ from the workbook's (Spearman r 0.60 and 0.76 in ACh). (2) How was the second response for the PPR measured,
-    and why do 3 CC-CC and 2 CC-interneuron connections have no PPR? (3) Were the two connections recorded with
-    PIR and TRO counted in the TRO group of Figure 7A,B? This attempt adopted the workbook's values where the recomputed
-    ones gave a different outcome (fig5-cc-ppr-up, fig7ab-tropicamide-blocks-cc).
 - kind: other
   about: data
   severity: minor
@@ -609,6 +632,18 @@ findings:
   statement: 'Four files whose names contain ''?'' are listed by the archive but cannot be fetched from the EBRAINS
     data proxy: in the FoxP2 folder, ''BC 250918 E continu?.eps'', ''BC 271118 A large-deep L6A?.jpg'', ''BC 291118
     B continu_DA?.eps'' and ''BC 291118 B continu_DA?.pxp'' (12.7 MB).'
+- kind: other
+  about: data
+  severity: major
+  notebook: reproduce_yang_2019.ipynb
+  output: finding-ct-amplitude-tests
+  statement: The CT mEPSC amplitudes of Figure 4F in 'CT DHßE.pxp' (the same 7 per-cell values as 'Amplitude CT (DH).pxp',
+    'Amplitude.pxp' and the Numbers sheet, labelled control, ACh, DHbE) do not give the P values the figure legend
+    prints. The legend gives P = 0.4258 for control against ACh and 0.0781 for ACh against ACh with DHbE. The files
+    give exact two-sided Wilcoxon p = 0.0781 for control against ACh and 0.0156 for ACh against ACh with DHbE (higher
+    in 7 of 7 cells), and no comparison gives 0.4258. An analysis of these files finds DHbE raising the amplitude,
+    where the paper reports no change. The files do not show whether their values or labels differ from those behind
+    the figure, or whether the legend has the values in the wrong place.
 verifications:
 - date: '2026-12-15'
   kind: agent
@@ -850,3 +885,234 @@ verifications:
     reason: No DHbE or MLA paired-analysis file. Pair BC 19122017 has Ach PIR.pxp (loaded but not reported) and
       Ach PIR Mec.pxp, so the PIR part has n = 1 at most. Blocked as data_missing.
     response: Reason changed to data_missing. No notebook names MLA, and those naming DHbE are mEPSC and 1 mM experiments.
+- date: '2026-12-15'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: 'Round 2. The full executed notebook after the round-1 revision, with its conclusion cells and summary,
+    the helper module l6ach.py, the claims file and the attempt record, with the paper''s full text. Its report
+    is transcripts/yang-2019/verifier-2-report.md. It agreed with 32 of the 33 outcomes, and with fig6 on substance
+    with one reservation. No finding is rated critical, so it reviewed none; it would keep finding 4 (finding-tro-column)
+    at major. Its points not tied to one claim, and the replies. (1) The summary said the peak reading matches the
+    stored values within about 1 mV, which holds for the 1 mM applications only; it now gives 0.43 mV (CT) and 0.82
+    mV (CC) at 1 mM and 2.64 mV at 30 uM. (2) The summary and README said the dataset holds no immunofluorescence
+    images, where the outputs show only that no file name refers to a stain; both now say that. (3) Notes on fig1ab,
+    fig1cdg, fig1efh and fig7c gave details no output showed; the lab-notebook cell now classifies each notebook
+    by the series it records (dose-response, mEPSC, paired, 1 mM ACh, ACh in mecamylamine, other), prints the counts
+    per condition, the atropine concentrations named and the series of the notebooks outside those kinds, and the
+    notes now give only what it prints. This corrected two notes: the notebooks naming TRO or PIR include 8 bath
+    applications of 30 uM ACh in mecamylamine (fig1efh), and those naming atropine include 4 other recordings (fig1cdg);
+    of the 4 DHbE notebooks the verifier could not place, 3 are mEPSC recordings and 09012019 A a 1 mM ACh application. (4) The README runtime is now 15 minutes
+    (the run took 15.2). (5) Findings 9 and 12 were stale duplicates of findings 8 and 11 and are removed, so the
+    former findings 10, 11 and 13 are now 9, 10 and 11; finding 10 (the questions for the authors) is now of kind
+    methods_unavailable and gives the Spearman r of cell 12 (0.72). (6) Finding 5 (sweep0) now names a cell of its
+    own, finding-sweep0, and finding 6 (wave names) one too, finding-wave-names. (7) A new finding 12, with its cell
+    finding-ct-amplitude-tests, records that the CT mEPSC amplitudes do not give the P values of the Figure 4F legend.
+    The analysis code of the claims is unchanged and every number in the claim cells is as before.'
+  results:
+  - claim: fig1ab-ach100-hp-dp
+    agrees: true
+    outcome: blocked
+    reason: Agrees with all 14 blocked claims. The notes give a breakdown of the 8 notebooks (3 CC, 3 CT, one FS
+      and one cell without a type) and say the other 25 are dose-response series, details not shown in any output.
+    response: The lab-notebook cell now prints the 8 notebooks with their cell types and series and classes the other
+      25 as dose-response series; the notes give what it prints.
+  - claim: fig1ab-firing-change
+    agrees: true
+    outcome: blocked
+    reason: Agrees with all 14 blocked claims.
+    response: No change.
+  - claim: fig1-persistent-monophasic
+    agrees: true
+    outcome: blocked
+    reason: Agrees with all 14 blocked claims.
+    response: No change.
+  - claim: fig1cdg-atropine-block
+    agrees: true
+    outcome: blocked
+    reason: Cell 23 finds 0 notebooks with voltage clamp or VC. The 29 mEPSC notebooks (those naming TTX) are voltage-clamp
+      recordings, so this search cannot detect such experiments. The block still stands, but this is not evidence
+      for it. The notes' statement that the 55 naming atropine are the 1 mM and dose-response series is not shown
+      in any output.
+    response: The notes no longer use the voltage-clamp search as evidence, and the cell's comment says it shows nothing
+      about the recording mode. The cell now classes the 55 atropine notebooks (30 of 1 mM ACh, 20 dose-response,
+      one paired, 4 others, printed in full) and prints the atropine concentrations named (200 nM, 42 times; none
+      20 uM); the notes give these.
+  - claim: fig1efh-m4-m1-block
+    agrees: true
+    outcome: blocked
+    reason: Agrees with all 14 blocked claims. The notes' statement that those naming TRO or PIR are paired recordings
+      and mEPSC recordings is not shown in any output.
+    response: The cell now classes them (31 paired, 10 mEPSC, 8 bath applications of 30 uM ACh in mecamylamine with
+      PIR or TRO); the notes are corrected to say so and that the 8 are bath, not puff, applications.
+  - claim: fig1ij-muscarinic-ec50
+    agrees: true
+    outcome: reproduced
+    reason: Agrees.
+    response: No change.
+  - claim: fig2-class-counts
+    agrees: true
+    outcome: blocked
+    reason: Agrees with all 14 blocked claims.
+    response: No change.
+  - claim: fig2b-cc-ct-morphology
+    agrees: true
+    outcome: blocked
+    reason: Agrees with all 14 blocked claims.
+    response: No change.
+  - claim: supp2-cc-ct-intrinsic
+    agrees: true
+    outcome: blocked
+    reason: Agrees with all 14 blocked claims.
+    response: No change.
+  - claim: supp3-foxp2
+    agrees: true
+    outcome: blocked
+    reason: The notebook shows only that no file name refers to a stain (cell 22). The image viewing is not run in
+      the notebook, and not the basis of the block. On what the outputs show, the reason is metadata_insufficient.
+      To keep data_missing, the image check needs to be in the notebook.
+    response: An image check (the colour of every image, which would show a coloured signal on a dark background)
+      was written but cannot be part of the entry, as the registry's checks do not let an entry decode image files.
+      The verified outcome (blocked, data_missing) is kept, as round 2 may not change it, and a change of reason to
+      metadata_insufficient is proposed under proposed. The notes, the summary and the README now say only that no
+      file name refers to a stain.
+  - claim: fig2c-cc-hyperpolarized-30um
+    agrees: true
+    outcome: blocked
+    reason: Agrees with all 14 blocked claims.
+    response: No change.
+  - claim: fig2c-ct-depolarized-30um
+    agrees: true
+    outcome: blocked
+    reason: Agrees with all 14 blocked claims.
+    response: No change.
+  - claim: fig2d-response-vs-axon-span
+    agrees: true
+    outcome: blocked
+    reason: Agrees with all 14 blocked claims.
+    response: No change.
+  - claim: fig3a-atropine-30um-no-effect
+    agrees: true
+    outcome: reproduced
+    reason: Agrees. The CC part cannot fail at its n, and the notes now say so.
+    response: No change.
+  - claim: fig3b-ct-depolarized-1mm
+    agrees: true
+    outcome: reproduced
+    reason: Agrees.
+    response: No change.
+  - claim: fig3b-cc-no-response-1mm
+    agrees: true
+    outcome: reproduced
+    reason: Agrees. It cannot fail at its n, and the notes now say so.
+    response: No change.
+  - claim: fig3c-nicotinic-ec50
+    agrees: true
+    outcome: reproduced
+    reason: Agrees.
+    response: No change.
+  - claim: fig3d-dhbe-blocks-nicotinic
+    agrees: true
+    outcome: reproduced
+    reason: Agrees.
+    response: No change.
+  - claim: fig4b-cc-mepsc-frequency-down
+    agrees: true
+    outcome: reproduced
+    reason: Agrees.
+    response: No change.
+  - claim: fig4c-cc-mepsc-amplitude-unchanged
+    agrees: true
+    outcome: reproduced
+    reason: Agrees.
+    response: No change.
+  - claim: fig4e-ct-mepsc-frequency-up
+    agrees: true
+    outcome: reproduced
+    reason: Agrees.
+    response: No change.
+  - claim: fig4f-ct-mepsc-amplitude-unchanged
+    agrees: true
+    outcome: not_reproduced
+    reason: ACh against ACh with DHbE gives exact two-sided p = 0.0156, with all 7 cells rising (cell 56). The criterion
+      requires neither comparison to reach P < 0.05. The sentence that the paper's printed P = 0.0781 equals the control
+      against ACh value has the right numbers, but the paper prints 0.0781 for ACh against ACh with DHbE and 0.4258
+      for control against ACh (Fig. 4F legend), so the match is with a different comparison than the paper's, and
+      the sentence reads as agreement. The notes say see the findings, but no finding covers this mismatch.
+    response: The conclusion cell and the notes now say that 0.0781 here is the value of control against ACh, a
+      different comparison from the one the paper gives it to, and that no comparison gives 0.4258. A new finding
+      (12) with its own cell, finding-ct-amplitude-tests, records the mismatch.
+  - claim: ct-mepsc-atropine-no-effect
+    agrees: true
+    outcome: blocked
+    reason: Agrees with all 14 blocked claims.
+    response: The notes now give the classification of the 29 notebooks naming TTX (24 mEPSC recordings, 5 dose-response
+      series), which the cell prints.
+  - claim: supp4-cc-mepsc-dhbe
+    agrees: true
+    outcome: reproduced
+    reason: Agrees, and the assumption is stated. One-sided is consistent with its exact one-sided reading of the
+      normal approximation. The result is fragile, with 4 cells, exact one-sided p = 0.0625 (its floor at n = 4)
+      and p = 0.0502 with a continuity correction (cell 59). The amplitude half is an absence test that cannot fail
+      at n = 4, and uses only the first 30 to 61 listed events; this is stated.
+    response: No change; the notes already give these values and the assumption.
+  - claim: fig5-cc-uepsp-amplitude-down
+    agrees: true
+    outcome: reproduced
+    reason: Agrees.
+    response: No change.
+  - claim: fig5-cc-ppr-up
+    agrees: true
+    outcome: reproduced
+    reason: Agrees. It rests on reading W, which is stated. The noise-bias analysis (cell 68) and the column matching
+      (cell 80) make W a reasonable choice. The noise bias accounts for the PPR differences between R and W.
+    response: No change.
+  - claim: fig5e-cc-cv-failure-up
+    agrees: true
+    outcome: reproduced
+    reason: Agrees within the letter of the claims file. It rests on two stacked assumptions, both stated, reading
+      W and the one-sided normal approximation for the CC-interneuron failure rate (p = 0.0455, against exact one-sided
+      0.0547 and continuity-corrected 0.0542, cell 71). On the values recomputed from the sweeps (reading R), neither
+      set of changes holds, and the noise bias does not account for the R and W differences in CV and failure rate.
+    response: No change; the notes already give both assumptions and the reading-R result.
+  - claim: supp-table1-kinetics-unchanged
+    agrees: true
+    outcome: reproduced
+    reason: Agrees; the groups with 5 or fewer connections cannot fail at their n, and the notes now say so. The
+      sentence that all other comparisons give p >= 0.15 is wrong, as the CC-interneuron latency has p = 0.1484 (cell
+      74).
+    response: The conclusion and the notes now say p > 0.14, with the CC-interneuron latency at 0.148 the smallest.
+  - claim: fig6-ct-uepsp-enhanced
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agrees on substance. The criterion's reading (b) is that every connection changes in the stated direction,
+      and under reading W, with the means within tolerance, that is the condition for reproduced (cell 77, all four
+      True). So the downgrade rests only on the dataset holding 4 of the paper's 7 connections. The record does not
+      state this as the reason and does not mark it as a judgment, and should do one or the other.
+    response: The conclusion cell and the notes now state that the partial rating is a judgment of this attempt
+      resting only on the 4 of 7 connections. As the criterion decides the outcome, a change to reproduced (on reading
+      W, assumed) is proposed under proposed for a third round; the verified outcome is kept.
+  - claim: fig7ab-tropicamide-blocks-cc
+    agrees: true
+    outcome: reproduced
+    reason: Agrees. It rests on reading W, which is stated. The match is weak for the failure column (the washout
+      failure values lie 5.7% from the recomputed third condition against 6.9% from control) and clear for CV (0.12
+      against 0.32). CV and failure rate still differ between R and W, which the noise bias does not account for.
+    response: No change; the notes already give these distances.
+  - claim: fig7b-tropicamide-ppr-below-control
+    agrees: true
+    outcome: reproduced
+    reason: Agrees. It rests on reading W, which is stated; for the PPR column the match is clear, 0.040 against 0.23.
+    response: No change.
+  - claim: supp5-cc-ct-pair-pir-tro
+    agrees: true
+    outcome: reproduced
+    reason: Agrees.
+    response: No change.
+  - claim: fig7c-dhbe-blocks-ct-enhancement
+    agrees: true
+    outcome: blocked
+    reason: Agrees with all 14 blocked claims. The notes say the 18 naming DHbE are mEPSC recordings and 1 mM ACh
+      experiments, none a paired recording, but cell 23 lists the 18 names only; 22022019 B, 28022019 D, 13032019
+      B and 09012019 A are not accounted for.
+    response: The cell now classes each of the 18 (15 mEPSC recordings naming TTX, among them 22022019 B, 28022019
+      D and 13032019 B, and 3 applications of 1 mM ACh in atropine, 09012019 A, C and D); the notes give this.

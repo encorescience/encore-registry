@@ -26,7 +26,7 @@ Table 1).
 | ACh raises PPR at CC-presynaptic connections (Fig 5) | Reproduced, on an assumption |
 | ACh raises CV and failure rate (Fig 5E) | Reproduced, on an assumption |
 | Rise time, latency and decay time unchanged (Supp Table 1) | Reproduced |
-| ACh enhances CT-presynaptic connections (Fig 6) | Partially reproduced |
+| ACh enhances CT-presynaptic connections (Fig 6) | Partially reproduced (a change to reproduced is proposed) |
 | TRO reverses the ACh effect at CC-presynaptic connections (Fig 7A,B) | Reproduced, on an assumption |
 | PPR with ACh and TRO below control (Fig 7B) | Reproduced, on an assumption |
 | One CC-CT pair recovers with PIR and TRO, not PIR alone (Supp Fig 5) | Reproduced |
@@ -42,15 +42,15 @@ Checks made on the data: the nicotinic traces' sampling (10 kHz, volts) and appl
 (50 to 70 s); the agreement of the membrane potentials measured here with the values the authors
 stored in each file and in the summary files; the agreement of the uEPSP amplitudes and PPRs
 recomputed from the sweeps with the summary workbook (amplitudes match closely; CV and failure
-rate less so); the agreement of the folder's several mEPSC summary files with each other and with the Numbers sheets; the counts of cells and connections against the paper; and inventories of the FoxP2 folder and of the conditions named in the lab notebooks beside the raw recordings. Several experiments hold
+rate less so); the agreement of the folder's several mEPSC summary files with each other and with the Numbers sheets; the counts of cells and connections against the paper; and inventories of the FoxP2 folder and of the conditions and kinds of recording named in the lab notebooks beside the raw recordings. Several experiments hold
 fewer cells or connections than the paper, there are no morphological reconstructions, the cell
 classes are given only in file names, a workbook column and lab notebooks, and the workbook's TRO
-column holds the values of ACh with PIR and TRO for two connections, with the other columns of that condition headed "washout". The dataset holds no immunofluorescence images, and four files whose names contain "?" cannot be fetched.
+column holds the values of ACh with PIR and TRO for two connections, with the other columns of that condition headed "washout". No file has a name that identifies it as an immunofluorescence image (FoxP2, M4, Alexa, fluorescence or staining). The CT mEPSC amplitudes give P values that differ from those printed for Figure 4F, the folder's EPSP analysis files hold the average as their first sweep, and four files whose names contain "?" cannot be fetched.
 
 The attempt record, with the reasons and the differences from the paper's method, is
 [`attempts/yang-2019-01.yaml`](../../attempts/yang-2019-01.yaml).
 
-- `reproduce_yang_2019.ipynb`: the analysis. It takes about twelve minutes, most of it streaming
+- `reproduce_yang_2019.ipynb`: the analysis. It takes about 15 minutes, most of it streaming
   about 2 GB of analysis files from the EBRAINS data proxy.
 - `l6ach.py`: listing and streaming the dataset's files, reading Igor packed experiments and Apple Numbers files, the
   membrane-potential, Hill-fit and uEPSP measures, and the map from the paired-recording workbook to
