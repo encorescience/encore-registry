@@ -918,7 +918,8 @@ def test_the_bars_menu_lists_the_audiences_and_marks_the_page_being_read(built):
     assert "nav.top .menu-items{position:absolute" in wide and "nav.top .menu-items{position:static" in narrow
     assert "html:not(.js) nav.top .tabrow{display:flex}" in narrow
     assert 'document.documentElement.classList.add("js")' in home and "if(m)m.open=o" in site.THEME_JS
-    assert "@media (max-width:1080px){nav.top .by{display:none}" in css
+    # The bar has the site's name alone: who develops it is said in the home page's header and at its foot.
+    assert "by CatalystNeuro" not in home[home.index('<nav class="top"'):home.index("</nav>")] and "nav.top .by" not in css
 
 
 def test_the_home_page_says_what_encore_does_and_shows_the_registrys_own_numbers(built):
