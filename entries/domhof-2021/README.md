@@ -28,8 +28,8 @@ version the paper cites.
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the
 reasoning and the differences from the paper's method.
 
-No simulated output is deposited, and rerunning the paper's grid searches is estimated at over
-200,000 CPU hours, so every claim on the models is blocked. The attempt record, with the reasons and
+No simulated output is deposited, and rerunning the paper's grid searches is estimated at well over
+100,000 CPU hours (the exact figure follows the timing of a numpy loop and varies between runs), so every claim on the models is blocked. The attempt record, with the reasons and
 the differences from the paper's method, is
 [`attempts/domhof-2021-01.yaml`](../../attempts/domhof-2021-01.yaml).
 
