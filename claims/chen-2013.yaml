@@ -1,0 +1,591 @@
+# Claims for Chen, Wardill, Sun, Pulver, Renninger, Baohan, Schreiter, Kerr, Orger, Jayaraman,
+# Looger, Svoboda & Kim (2013), Nature 499:295-300, "Ultrasensitive fluorescent proteins for imaging
+# neuronal activity", doi:10.1038/nature12354, on CRCNS data set cai-1.
+# Written by an agent (model "claude-opus-5-5", Claude Code, runner "GitHub Actions"), 2026-12-15,
+# protocol as stated in docs/protocol.md (Reader), version pilot-20.
+#
+# Text read: the version of record (PMC3777791, open access), as JATS XML flattened to text under
+# paper/: main text, figure legends and Methods. Supplementary Information (supp_info_2_revised_
+# 20130705.pdf, Supplementary Figures 1 to 15 and Tables 1 to 5): its extracted text is garbled
+# (font encoding), so its tables and legends were read from the rendered PDF pages. Claims that
+# rest on these tables have no quote from the supplement, as the checker cannot find text in it;
+# they quote the main text where a sentence states the finding, and use `inferred` otherwise.
+# Supplementary Table 5 (the 447 screened variants) was not needed for any claim.
+# The data set's description (paper/cai-1.data-description.txt) was read only to know what it
+# holds; no claim comes from it.
+#
+# Code read: none. The paper links no analysis code. Its Methods name software only (TurboReg in
+# ImageJ, MATLAB, ScanImage, Psychophysics Toolbox, Simple neurite tracer, MetaMorph, Ephus).
+#
+# Data the paper used, as it reports them. The data set holds only the Figure 3 experiments:
+# simultaneous two-photon imaging and loose-seal cell-attached recording of layer 2/3 neurons in
+# mouse V1 (anesthetized, 0.5% isoflurane and chlorprothixene), GCaMP6s (9 cells, 250 isolated
+# single spikes) and GCaMP6f (11 cells), with GCaMP5K (9 cells) from ref. 16 (Akerboom et al.
+# 2012); the paper's GCaMP6m cells (10) are not in it. Imaging for Figure 3 was at 60 Hz (256 x 256
+# pixels, 30 x 30 um); electrophysiology filtered at 5 kHz, digitized at 10 kHz, frames
+# synchronized through ScanImage frame triggers. The stimulus was the optimal drifting grating, 2 s
+# on and 4 s blank, with contrast adjusted online to keep spike rates moderate. Measured variables:
+# somatic fluorescence (ring-shaped cytosolic ROI, neuropil corrected with r = 0.7) and spike times.
+# The other experiments (dissociated culture screen, Figure 1; population imaging, Figure 2;
+# dendritic spines, Figures 4 and 5; GABAergic dendrites, Figure 6; Drosophila and zebrafish,
+# Supplementary Figures 3 to 5; purified protein, Supplementary Table 2) are not in the data set;
+# their claims are listed to cover the paper's main findings.
+#
+# Method of Figure 3, from the Methods (Image analysis, paragraphs 1 and 3): F_cell_true(t) =
+# F_cell_measured(t) - 0.7 F_neuropil(t), the neuropil being all pixels within 20 um of the cell
+# centre excluding selected cells; dF/F0 = (F - F0)/F0. Single-AP events are spikes with nearby APs
+# at least 1 s away; each event is a 70-frame vector (10 frames, 0.17 s, before and 60 frames, 1 s,
+# after the spike); noise vectors come from periods without APs; the template is the mean of all
+# 1 AP vectors, mean-subtracted and normalized to unit length; each event and noise vector is
+# projected on it; the threshold is the 99th percentile of the noise projections, and detection
+# efficiency is the percentage of event projections above it.
+#
+# Details the paper leaves open, with the readings named in the criteria:
+# - F0 for the Figure 3 dF/F0 (the Methods define F0 as the 2 s before visual stimulation, for
+#   the grating experiments): (a) the mean of the 10 frames (0.17 s) before each spike, the
+#   pre-spike part of the detection vector; (b) the mean of the 2 s before the onset of the
+#   grating in which the spike fell.
+# - The peak of a 1 AP response: (a) the maximum of the cell's average 1 AP trace within the 1 s
+#   after the spike; (b) the per-event maximum within that 1 s, then averaged; and how cells are
+#   summarized, per cell by mean or median (Figure 3d says "Median"), then the mean across cells.
+# - Rise and decay times in vivo (Supplementary Table 3) are not defined: rise is the time from the
+#   spike to the peak; half decay is (a) from the peak, or (b) from the spike, to half the peak,
+#   both on the cell's average 1 AP trace, then averaged across cells.
+# - Isolation of single APs: (a) no other AP within 1 s before or after; (b) no other AP within the
+#   70-frame window. Noise vectors: 70-frame segments with no AP in them and none within 1 s
+#   before, taken (a) non-overlapping, (b) at every frame offset. The threshold: (a) per cell, the
+#   efficiency averaged over cells; (b) pooled over cells of one sensor, on dF/F0 traces.
+# - The GCaMP5K data come from ref. 16; their frame rate is not given here, so the 10 and 60 frame
+#   windows are (a) kept as frame counts, or (b) kept as 0.17 s and 1 s.
+# - Figure 3e "number of action potentials in a 250 ms bin": (a) non-overlapping 250 ms bins
+#   tiling the recording; (b) bins starting at the first spike of a burst, with no spike in the
+#   preceding 250 ms (or 1 s, as for single APs).
+# - The temporal resolution of Supplementary Figure 10 is judged by eye in the paper.
+schema_version: 2
+paper: doi:10.1038/nature12354
+claims:
+- id: fig3-single-ap-amplitude
+  statement: In mouse V1 in vivo, the somatic fluorescence change to one action potential is
+    23 +/- 3.2% for GCaMP6s, 19 +/- 2.8% for GCaMP6f and 3.6 +/- 1.9% for GCaMP5K.
+  source: Supplementary Table 3, column dF/F0 1 AP; Figure 3c, d; Results, Imaging neuronal
+    populations in the mouse visual cortex, paragraph 4
+  quote: GCaMP6s produced large fluorescence transients even in response to single action
+    potentials (> 6 times larger than for GCaMP5K
+  expected:
+  - quantity: GCaMP6s peak dF/F0 to 1 AP
+    value: 23
+    tolerance: 3.2
+    unit: percent
+  - quantity: GCaMP6f peak dF/F0 to 1 AP
+    value: 19
+    tolerance: 2.8
+    unit: percent
+  - quantity: GCaMP5K peak dF/F0 to 1 AP
+    value: 3.6
+    tolerance: 1.9
+    unit: percent
+  criterion: Tolerances are the spread Supplementary Table 3 gives (s.e.m., as in the Figure 3f
+    legend). Isolated single-AP events and neuropil-corrected dF/F0 as in the Methods (opening
+    comment). The paper does not fix F0, the peak, or the per-cell summary; the readings are F0
+    (a) or (b), peak (a) or (b), per-cell mean or median, then the mean across cells (9 GCaMP6s,
+    11 GCaMP6f, 9 GCaMP5K cells). Reproduced when, under one reading, all three values are within
+    tolerance; partially reproduced when two are.
+- id: fig3-6s-six-fold-5k
+  statement: The single-AP fluorescence change of GCaMP6s is more than 6 times that of GCaMP5K.
+  source: Results, Imaging neuronal populations in the mouse visual cortex, paragraph 4; Figure 3d
+  quote: GCaMP6s produced large fluorescence transients even in response to single action
+    potentials (> 6 times larger than for GCaMP5K
+  depends_on:
+  - fig3-single-ap-amplitude
+  expected:
+  - quantity: ratio of GCaMP6s to GCaMP5K mean 1 AP dF/F0
+    value: 6
+    unit: ratio
+  criterion: The ratio of the across-cell means from fig3-single-ap-amplitude, under the same
+    readings. Reproduced when the ratio exceeds 6 under the reading that reproduces that claim (or
+    under any reading if none does); partially reproduced when it exceeds 5.4 (6 less 10%).
+- id: fig3-detection-6s
+  statement: GCaMP6s detects isolated single spikes in vivo with 99 +/- 0.2% efficiency at a 1%
+    false-positive rate (9 cells, 250 spikes).
+  source: Results, Imaging neuronal populations in the mouse visual cortex, paragraph 4; Figure 3f
+    left; Supplementary Table 3
+  quote: yielding high detection rates for single spikes (99 ± 0.2%; at 1% false-positive rate,
+    n=9 cells, 250 spikes)
+  expected:
+  - quantity: GCaMP6s single-AP detection efficiency at 1% false positives
+    value: 99
+    tolerance: 0.2
+    unit: percent
+  - quantity: GCaMP6s isolated single spikes
+    value: 250
+    tolerance: 25
+    unit: spikes
+  - quantity: GCaMP6s cells
+    value: 9
+    unit: cells
+  criterion: The template-projection method of the Methods (Image analysis, paragraph 3; opening
+    comment). Open, with readings named in the opening comment, are the isolation of single APs,
+    the choice of noise segments, per-cell or pooled thresholds, and F0. Reproduced when, under
+    one reading, the efficiency is within tolerance (the paper's spread) and the spike count is
+    within 10%; partially reproduced when the efficiency is at least 95%.
+- id: fig3-detection-6f-5k
+  statement: Single-spike detection efficiency at 1% false positives is lower for GCaMP6f (84 +/-
+    6%) than for GCaMP6s, and much lower for GCaMP5K (19 +/- 12%).
+  source: Supplementary Table 3, column detection efficiency; Figure 3f left; Results, Imaging
+    neuronal populations in the mouse visual cortex, paragraph 4
+  quote: GCaMP6f and GCaMP6m showed slightly lower spike detection efficiencies, but with faster
+    kinetics
+  depends_on:
+  - fig3-detection-6s
+  expected:
+  - quantity: GCaMP6f single-AP detection efficiency at 1% false positives
+    value: 84
+    tolerance: 6
+    unit: percent
+  - quantity: GCaMP5K single-AP detection efficiency at 1% false positives
+    value: 19
+    tolerance: 12
+    unit: percent
+  criterion: Same method and readings as fig3-detection-6s, with the frame-window readings for
+    GCaMP5K named in the opening comment. Reproduced when, under one reading, both values are
+    within tolerance and GCaMP6s > GCaMP6f > GCaMP5K; partially reproduced when the order holds
+    but a value is outside tolerance.
+- id: fig3-kinetics-6s-6f-5k
+  statement: In vivo, the single-AP half decay time is 550 +/- 52 ms for GCaMP6s, 142 +/- 11 ms
+    for GCaMP6f and 268 +/- 20 ms for GCaMP5K, and the rise time to peak is 179 +/- 23, 45 +/- 4
+    and 60 +/- 20 ms.
+  source: Supplementary Table 3, columns decay and rise; Figure 3f middle and right
+  inferred: The numbers are only in Supplementary Table 3, whose text is garbled in the extraction
+    and was read from the PDF. The main text states only that GCaMP6f and GCaMP6m are faster.
+  expected:
+  - quantity: GCaMP6s half decay time, 1 AP
+    value: 550
+    tolerance: 52
+    unit: ms
+  - quantity: GCaMP6f half decay time, 1 AP
+    value: 142
+    tolerance: 11
+    unit: ms
+  - quantity: GCaMP5K half decay time, 1 AP
+    value: 268
+    tolerance: 20
+    unit: ms
+  - quantity: GCaMP6s rise time to peak, 1 AP
+    value: 179
+    tolerance: 23
+    unit: ms
+  - quantity: GCaMP6f rise time to peak, 1 AP
+    value: 45
+    tolerance: 4
+    unit: ms
+  - quantity: GCaMP5K rise time to peak, 1 AP
+    value: 60
+    tolerance: 20
+    unit: ms
+  criterion: The paper does not define rise and decay times in vivo. Readings (opening comment)
+    rise from the spike to the peak of the cell's average 1 AP trace; half decay from (a) the peak
+    or (b) the spike to half the peak; under each F0 reading; then mean across cells. At 60 Hz a
+    frame is 16.7 ms, so the GCaMP6f rise time cannot be resolved more finely than one frame; a
+    value within one frame of 45 ms counts as within tolerance. Reproduced when, under one reading,
+    all six values are within tolerance; partially reproduced when the order of each measure
+    (decay 6s > 5K > 6f; rise 6s > 5K > 6f) holds and at least four values are within tolerance.
+- id: fig3-6m-values
+  statement: For GCaMP6m in vivo (10 cells), the single-AP dF/F0 is 13 +/- 0.9%, half decay 270 +/-
+    23 ms, rise time 80 +/- 7 ms and detection efficiency 94 +/- 0.5%.
+  source: Supplementary Table 3, row GCaMP6m; Figure 3d, f
+  inferred: Numbers only in Supplementary Table 3, read from the PDF. The data set holds no GCaMP6m
+    cells.
+  expected:
+  - quantity: GCaMP6m peak dF/F0 to 1 AP
+    value: 13
+    tolerance: 0.9
+    unit: percent
+  - quantity: GCaMP6m half decay time, 1 AP
+    value: 270
+    tolerance: 23
+    unit: ms
+  - quantity: GCaMP6m rise time to peak, 1 AP
+    value: 80
+    tolerance: 7
+    unit: ms
+  - quantity: GCaMP6m detection efficiency
+    value: 94
+    tolerance: 0.5
+    unit: percent
+  criterion: Same methods and readings as the GCaMP6s and GCaMP6f claims of Figure 3.
+- id: fig3e-peak-vs-ap-count
+  statement: For each sensor the peak fluorescence change grows with the number of action
+    potentials in a 250 ms bin, from 1 to 5 APs (1 to 4 for GCaMP5K), over the event counts in the
+    legend.
+  source: Figure 3e and legend
+  quote: Peak fluorescence change as a function of number of action potentials in a 250 ms bin
+  expected:
+  - quantity: GCaMP6s events with 1 AP
+    value: 250
+    tolerance: 25
+    unit: events
+  - quantity: GCaMP6s events with 2 APs
+    value: 60
+    tolerance: 6
+    unit: events
+  - quantity: GCaMP6s events with 3 APs
+    value: 20
+    tolerance: 2
+    unit: events
+  - quantity: GCaMP6f events with 1 AP
+    value: 366
+    tolerance: 36.6
+    unit: events
+  - quantity: GCaMP6f events with 2 APs
+    value: 120
+    tolerance: 12
+    unit: events
+  - quantity: GCaMP6f events with 3 APs
+    value: 50
+    tolerance: 5
+    unit: events
+  - quantity: GCaMP5K events with 1 AP
+    value: 161
+    tolerance: 16.1
+    unit: events
+  - quantity: GCaMP5K events with 2 APs
+    value: 65
+    tolerance: 6.5
+    unit: events
+  - quantity: GCaMP5K events with 3 APs
+    value: 22
+    tolerance: 2.2
+    unit: events
+  criterion: The legend also gives 5, 4 (GCaMP6s), 15, 7 (GCaMP6f) and 4 (GCaMP5K) events for the
+    higher counts; these small counts are reported but not used to judge. The paper does not say
+    how bins are placed; readings (a) and (b) of the opening comment, with peak and F0 readings as
+    in fig3-single-ap-amplitude. Reproduced when, under one reading, the mean peak dF/F0 rises
+    with each added AP from 1 to 3 for all three sensors and the 1 AP counts are within 10%;
+    partially reproduced when the rise holds and the counts do not match.
+- id: supfig10-burst-resolution
+  statement: Individual spikes within a burst give stepwise fluorescence increases, resolvable when
+    separated by about the sensor's rise time or more, 100 to 150 ms for GCaMP6s and 50 to 75 ms
+    for GCaMP6f.
+  source: Results, Imaging neuronal populations in the mouse visual cortex, paragraph 4; Figure 3b;
+    Supplementary Figure 10
+  quote: Individual spikes within a burst resulted in step-wise fluorescence increases ( Fig. 3b ),
+    which were resolvable if they were separated by an interval on the order of the rise time of
+    the sensor or more (100-150 ms, GCaMP6s; 75-100 ms, GCaMP6m; 50-75 ms, GCaMP6f
+  criterion: As in Supplementary Figure 10, 2 AP events are sorted by inter-spike interval into
+    bins of <25, 25-50, 50-75, 75-100, 100-150 and 150-200 ms, and their peak-normalized responses
+    averaged, aligned to the second spike. Isolation of the doublet from other spikes is open
+    (readings as for single APs). The paper judges resolution by eye; the averaged traces are
+    shown and judged the same way, a step being a visible rise after the first spike that levels
+    before a second rise at the second spike. Reproduced when the shortest ISI bin with a visible
+    step is 100-150 ms (GCaMP6s) and 50-75 ms (GCaMP6f), within one bin either way.
+- id: supfig15-neuropil-needed
+  statement: Neuropil subtraction is required for somatic fluorescence to reflect the cell's own
+    spikes; fluorescence changes not related to spikes are removed by it.
+  source: Supplementary Figure 15; Methods, Image analysis, paragraph 1
+  quote: Cell-attached recordings confirmed that neuropil-compensated fluorescence changes reflect
+    action potentials in single neurons
+  criterion: The paper shows one example cell. Tested as the paper's figure argues it, on the
+    GCaMP6s and GCaMP6f cells, with r = 0.7 and the neuropil region of the Methods. Reproduced
+    when, in most cells, the correlation between dF/F0 and the spike train smoothed with the
+    cell's average 1 AP response is higher after subtraction than before. The comparison measure
+    is not in the paper and is a standard choice; the outcome rests on it.
+- id: fig1-screen-improved-mutants
+  statement: In the neuronal culture screen, 43 of 348 point mutants had a larger response to one
+    action potential than GCaMP3 (p < 0.01, Wilcoxon rank sum test), and 447 variants were screened
+    in total.
+  source: Results, GCaMP protein engineering, paragraph 4; Figure 1c
+  quote: The assay revealed 43/348 point mutants with improved sensitivity compared to GCaMP3
+    (ΔF/F 0 in response to one action potential; p < 0.01; Wilcoxon rank sum test)
+  expected:
+  - quantity: point mutants improved over GCaMP3
+    value: 43
+    unit: variants
+  - quantity: point mutants screened
+    value: 348
+    unit: variants
+  - quantity: total variants screened
+    value: 447
+    unit: variants
+- id: fig1-6s-sensitivity-culture
+  statement: In cultured neurons, for small numbers of action potentials GCaMP6s gives 7-fold larger
+    signals than GCaMP5G and more than 10-fold larger than GCaMP3, and the GCaMP6 sensors have a
+    1.1 to 1.6 fold larger dynamic range than GCaMP5G with similar baseline brightness.
+  source: Results, GCaMP protein engineering, paragraph 5; Figure 1b-e; Supplementary Table 1
+  quote: Compared to GCaMP5G, the GCaMP6 sensors have similar baseline brightness and a 1.1-1.6
+    fold increase in dynamic range (ΔF/F0 at 160 action potentials). For small numbers of action
+    potentials the most sensitive sensor, GCaMP6s, produced 7-fold larger signals (>10-fold larger
+    than GCaMP3
+  expected:
+  - quantity: GCaMP6s over GCaMP5G signal for small AP numbers
+    value: 7
+    tolerance: 0.7
+    unit: fold
+  - quantity: dynamic range of GCaMP6 sensors over GCaMP5G, range
+    value: 1.35
+    tolerance: 0.36
+    unit: fold
+  criterion: The range 1.1 to 1.6 widened by 10% of each bound (0.99 to 1.76) is encoded as 1.35
+    +/- 0.36 (rounded). Supplementary Table 1 gives dynamic range 1085 +/- 66% (5G), 1680 +/- 48%
+    (6s), 1177 +/- 30% (6m), 1314 +/- 56% (6f), and baseline F0 relative to GCaMP3 of 72, 74, 54
+    and 67%.
+- id: fig1-6f-kinetics-culture
+  statement: In cultured neurons GCaMP6f has a 2-fold faster rise time and 1.7-fold faster decay
+    time than GCaMP5G, with sensitivity comparable to OGB1-AM.
+  source: Results, GCaMP protein engineering, paragraph 5; Figure 1f, g; Supplementary Table 1
+  quote: The fastest sensor, GCaMP6f, had 2-fold faster rise time and 1.7-fold faster decay time
+    than GCaMP5G ( Fig. 1f, g ) ( Supplementary Table 1 ). GCaMP6f is the fastest
+    genetically-encoded calcium indicator for cytoplasmic free calcium in neurons, with sensitivity
+    comparable to OGB1-AM
+  expected:
+  - quantity: GCaMP5G over GCaMP6f rise time, 10 AP
+    value: 2
+    tolerance: 0.2
+    unit: fold
+  - quantity: GCaMP5G over GCaMP6f half decay time, 10 AP
+    value: 1.7
+    tolerance: 0.17
+    unit: fold
+- id: suptable2-6s-affinity
+  statement: Purified GCaMP6s has 3-fold higher apparent calcium affinity and 1.3-fold higher
+    saturated fluorescence than GCaMP5G, with similar baseline fluorescence, and is 27% brighter
+    than EGFP when calcium-saturated.
+  source: Results, GCaMP protein engineering, paragraph 5; Supplementary Table 2
+  quote: Compared to GCaMP5G, GCaMP6s exhibited 3-fold higher apparent affinity for calcium and
+    1.3-fold higher saturated fluorescence, with similar baseline fluorescence. Calcium-saturated
+    GCaMP6s is 27% brighter than enhanced GFP (EGFP)
+  expected:
+  - quantity: GCaMP5G Kd over GCaMP6s Kd
+    value: 3
+    tolerance: 0.3
+    unit: fold
+  - quantity: GCaMP6s saturated fluorescence over GCaMP5G
+    value: 1.3
+    tolerance: 0.13
+    unit: fold
+  - quantity: GCaMP6s brightness over EGFP, calcium-saturated
+    value: 27
+    tolerance: 2.7
+    unit: percent
+- id: supfig3-5-other-systems
+  statement: GCaMP6 indicators were more sensitive or faster than other GCaMP variants at the
+    Drosophila larval neuromuscular junction, in Drosophila antennal lobe projection neurons and in
+    the zebrafish tectum.
+  source: Results, GCaMP protein engineering, paragraph 5; Supplementary Figures 3 to 5;
+    Supplementary Table 4
+  quote: GCaMP6 indicators were more sensitive and/or faster than other GCaMP variants in
+    presynaptic boutons of the Drosophila larval neuromuscular junction
+- id: fig2e-fraction-responding
+  statement: The fraction of V1 neurons scored as visually responsive is 3-fold higher with GCaMP6s
+    than with GCaMP5G and 5-fold higher than with GCaMP3, and higher with GCaMP6s and GCaMP6m than
+    with OGB1-AM.
+  source: Results, Imaging neuronal populations in the mouse visual cortex, paragraph 2; Figure 2e
+  quote: The fraction of responding neurons detected with GCaMP6s was 3-fold higher than for
+    GCaMP5G (5-fold higher than GCaMP3) ( Fig. 2e ). Notably, the fractions of active neurons
+    detected with GCaMP6s and GCaMP6m were also significantly higher than for OGB1-AM ( Fig. 2e, f ,
+    p<0.01, Wilcoxon rank sum test)
+  statistics:
+  - about: GCaMP6s and GCaMP6m against OGB1-AM, fraction of responding cells per FOV
+    test: Wilcoxon rank sum test
+    p: 0.01
+    p_relation: "<"
+    n: 38, 21, 34 and 23 FOVs for GCaMP6f, 6m, 6s and OGB1-AM
+  expected:
+  - quantity: GCaMP6s over GCaMP5G fraction responding
+    value: 3
+    tolerance: 0.3
+    unit: fold
+  - quantity: GCaMP6s over GCaMP3 fraction responding
+    value: 5
+    tolerance: 0.5
+    unit: fold
+- id: supfig9-orientation-tuning-similar
+  statement: Orientation tuning of V1 neurons is similar measured with GCaMP5G, GCaMP6f, GCaMP6m and
+    OGB1-AM.
+  source: Results, Imaging neuronal populations in the mouse visual cortex, paragraph 1;
+    Supplementary Figure 9
+  quote: Orientation tuning was similar for GCaMP5G, GCaMP6f, GCaMP6m, and bulk-loaded OGB1-AM
+- id: fig2d-6f-tracks-stimulus
+  statement: Fluorescence transients are faster with GCaMP6f than with other sensors and follow
+    the 1 Hz modulation of drifting gratings.
+  source: Results, Imaging neuronal populations in the mouse visual cortex, paragraph 1; Figure 2d
+  quote: Fluorescence transients were faster with GCaMP6f compared to other sensors and faithfully
+    tracked dynamic sensory stimuli
+- id: supfig6-chronic-stability
+  statement: Over weeks of chronic imaging with GCaMP6s, responses and orientation tuning are
+    largely stable, and the orientation preference of neurons responding in all sessions (about 56%
+    of first-session responders) is stable.
+  source: Results, Imaging neuronal populations in the mouse visual cortex, paragraph 3;
+    Supplementary Figure 6c-e
+  quote: The orientation preference of the neurons responding in all imaging sessions (∼56% of cells
+    that responded in the first session) was remarkably stable
+  expected:
+    quantity: fraction of first-session responders responding in all sessions
+    value: 56
+    tolerance: 5.6
+    unit: percent
+- id: supfig7-nuclear-filling
+  statement: Over months of expression a small fraction of highly expressing neurons acquire nuclear
+    fluorescence and eventually develop aberrant responses.
+  source: Results, Imaging neuronal populations in the mouse visual cortex, paragraph 3;
+    Supplementary Figure 7
+  quote: Over months of expression a small fraction of highly expressing neurons acquired nuclear
+    fluorescence; these neurons eventually also developed aberrant responses
+- id: fig4f-spines-responsive
+  statement: Of 228 dendritic spines (15 dendrites, 4 mice) imaged with GCaMP6s, 27% (62) were
+    visually responsive and close to 40% were active during the session.
+  source: Results, Calcium transients in dendritic spines, paragraph 1; Figure 4f
+  quote: Overall, 27% of spines (62/228, 15 dendrites, 4 mice) were visually responsive, and most
+    were orientation-tuned ( Fig. 4f, g ). Furthermore, close to 40% of spines were active at some
+    time during the imaging session
+  expected:
+  - quantity: visually responsive spines
+    value: 62
+    tolerance: 6.2
+    unit: spines
+  - quantity: active spines
+    value: 40
+    tolerance: 4
+    unit: percent of 228
+- id: fig4-spine-distance-tuning
+  statement: The correlation between the orientation tuning of spines and the distance between them
+    is weak and not significant.
+  source: Results, Calcium transients in dendritic spines, paragraph 1
+  quote: The correlation between orientation tuning and distance between spines was weak (R=0.08;
+    p>0.05)
+  statistics:
+  - test: correlation
+    statistic: R = 0.08
+    p: 0.05
+    p_relation: ">"
+- id: fig4h-no-bleaching
+  statement: Bleaching of GCaMP6s in spines is negligible over 40 trials (320 s of continuous
+    imaging).
+  source: Results, Calcium transients in dendritic spines, paragraph 1; Figure 4h
+  quote: Bleaching of GCaMP6 was negligible over 40 imaging trials (320 s of continuous imaging
+- id: fig4ik-persistent-spines
+  statement: Among persistent spines the fraction responding was stable over a week (37/139 on day
+    1, 34/139 on day 8); 65% of responders responded again a week later, mostly with the same
+    orientation tuning.
+  source: Results, Calcium transients in dendritic spines, paragraph 2; Figure 4i-k
+  quote: The percentage of spines that responded to visual stimulation was stable over a week
+    (37/139 on day 1; 34/139 on day 8). Spines that responded during one imaging session were also
+    likely to respond a week later (65%)
+  expected:
+  - quantity: responsive persistent spines, day 1
+    value: 37
+    unit: spines of 139
+  - quantity: responsive persistent spines, day 8
+    value: 34
+    unit: spines of 139
+  - quantity: responders on one day responding a week later
+    value: 65
+    tolerance: 6.5
+    unit: percent
+- id: fig5-spine-tuning-predicts-soma
+  statement: For each of 5 tuned neurons (OSI 0.91 +/- 0.04), orientation tuning averaged over its
+    spines (mean 201 spines, range 120 to 298) is biased towards the neuron's own preferred
+    orientation, with smaller modulation depth than the soma.
+  source: Results, Calcium transients in dendritic spines, paragraph 3; Figure 5e, f
+  quote: For individual neurons, the orientation tuning averaged across all spines was biased
+    towards the orientation tuning of the parent neurons ( Fig. 5e, f ) (p < 0.01, Wilcoxon rank sum
+    test), although the modulation depth for spines was smaller (p < 0.01, Wilcoxon rank sum test)
+  statistics:
+  - about: spine-averaged tuning biased towards the parent's preferred orientation
+    test: Wilcoxon rank sum test
+    p: 0.01
+    p_relation: "<"
+    n: 5 neurons
+  - about: modulation depth, spines against soma
+    test: Wilcoxon rank sum test
+    p: 0.01
+    p_relation: "<"
+    n: 5 neurons
+  expected:
+  - quantity: somatic OSI of the 5 neurons
+    value: 0.91
+    tolerance: 0.04
+    unit: OSI
+  - quantity: mean spines per neuron
+    value: 201
+    tolerance: 20.1
+    unit: spines
+- id: methods-bap-removed-spine-osi
+  statement: After removal of back-propagating action potential signals, spines are sharply tuned
+    (OSI 0.84 +/- 0.14, n = 190), comparable to V1 excitatory neurons, including spines preferring
+    the orientation orthogonal to the soma (0.82 +/- 0.16, n = 24).
+  source: Methods, Image analysis, paragraph 6
+  quote: First, BAP removed spine signals showed sharp orientation tuning (OSI = 0.84 ± 0.14, mean ±
+    s.d., n=190 spines) comparable to V1 excitatory neurons ( Supplementary Fig. 9 , p>>0.05,
+    Wilcoxon rank sum)
+  statistics:
+  - about: spine OSI against V1 excitatory neuron OSI
+    test: Wilcoxon rank sum
+    p: 0.05
+    p_relation: ">"
+    n: 190 spines
+  expected:
+  - quantity: OSI of BAP-removed spines
+    value: 0.84
+    tolerance: 0.084
+    unit: OSI
+  - quantity: OSI of spines preferring the orthogonal orientation
+    value: 0.82
+    tolerance: 0.082
+    unit: OSI
+  criterion: The paper reports means +/- s.d.; the tolerance is 10% of the mean, as the s.d. is a
+    spread of single spines and not an uncertainty of the mean.
+- id: fig6-interneuron-dendrite-domains
+  statement: Somata of GABAergic interneurons are broadly tuned, but their dendrites have
+    orientation-tuned domains; along 104 dendrites (6.3 mm), responses were found over 5.7 mm (90%)
+    and significant tuning over 1.79 mm (28%), and 33 of 54 dendrites longer than 50 um had
+    several domains with different preferences.
+  source: Results, Calcium transients in GABAergic dendrites, paragraphs 1 and 2; Figure 6
+  quote: Visually-evoked GCaMP6s responses were detected in 5.7 mm (90 %) of dendritic length, with
+    1.79 mm (28%) showing significant orientation-tuning (p < 0.01, ANOVA across 8 conditions). The
+    majority of imaged dendrites (33/54; longer than 50 μm) had multiple domains preferring
+    different orientations
+  expected:
+  - quantity: fraction of dendritic length with responses
+    value: 90
+    tolerance: 9
+    unit: percent
+  - quantity: fraction of dendritic length orientation tuned
+    value: 28
+    tolerance: 2.8
+    unit: percent
+  - quantity: dendrites with multiple domains
+    value: 33
+    unit: of 54 dendrites
+- id: fig6-dendrite-osi
+  statement: Tuned interneuron dendritic segments have OSI 0.44 +/- 0.15, higher than interneuron
+    somata and lower than typical pyramidal neurons, and dendritic OSI and the fraction of
+    selective sites increase with distance from the soma.
+  source: Results, Calcium transients in GABAergic dendrites, paragraph 2; Supplementary Figures 12
+    and 13a
+  quote: The OSI (0.44 ± 0.15; mean ± s.d.) of tuned dendritic segments was higher than for
+    interneuron somata (p < 0.005, Supplementary Fig. 12 ), but lower than for typical pyramidal
+    neurons (p < 0.001, Supplementary Fig. 9 )
+  statistics:
+  - about: dendritic segments against interneuron somata
+    p: 0.005
+    p_relation: "<"
+  - about: dendritic segments against pyramidal neurons
+    p: 0.001
+    p_relation: "<"
+  expected:
+    quantity: OSI of tuned interneuron dendritic segments
+    value: 0.44
+    tolerance: 0.044
+    unit: OSI
+- id: supfig13-domain-size
+  statement: Interneuron dendritic domains are 12 +/- 7 um wide (FWHM, n = 107), much larger than
+    the spacing of excitatory synapses on these dendrites.
+  source: Results, Calcium transients in GABAergic dendrites, paragraph 3; Supplementary Figure 13b,
+    c
+  quote: The sizes of individual domains (12 ± 7 μm, mean ± s.d. FWHM, n=107 domains) were
+    considerably larger than the spacing between excitatory synapses on interneuron dendrites
+  expected:
+    quantity: mean domain size, FWHM
+    value: 12
+    tolerance: 1.2
+    unit: um
