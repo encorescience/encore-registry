@@ -1,0 +1,946 @@
+# Claims for Obermayer, Heistek et al. (2018), Nature Communications 9, 4101,
+# doi:10.1038/s41467-018-06628-w, tested on EBRAINS dataset AXTS-EN0 (doi:10.25493/AXTS-EN0).
+#
+# Provenance. Written by an agent (model "claude-opus-5-5", Claude Code, runner "GitHub Actions"),
+# 2026-12-16, following docs/protocol.md, version pilot-20, Reader section.
+#
+# Text read. The version of record as open access JATS from Europe PMC (PMC6173769), flattened to
+# paper/10.1038-s41467-018-06628-w.txt: main text, figure legends and Methods. The Supplementary
+# Information (Supplementary Figures 1 to 3 with legends) was read from the publisher's PDF
+# (41467_2018_6628_MOESM1_ESM.pdf). The main text PDF was not available, so values shown only in
+# figures (Fig. 3 and Fig. 9 group means) could not be read and are not used. The quotes are from
+# the main text; numbers that appear only in the supplement are noted under each claim.
+#
+# Code. The paper links no code. Analysis used Clampfit 10.4 and custom Igor Pro 7 scripts, K-means
+# in MATLAB R2017b, statistics in Prism 6 (Methods, Analysis and statistics; Cluster analysis). The
+# Data availability statement says the data are available from the corresponding author on request.
+#
+# Data the paper used, as it reports them. Whole-cell recordings of up to four cells at once in
+# acute slices, at 32 C, cells held near -60 mV, no junction potential correction (estimated
+# 16.3 mV). Mouse: coronal mPFC (L5) and parasagittal S1 (L2/3) slices from P14 to P25 male or
+# female C57Bl/6, GIN (GFP in SOM+ Martinotti cells) and GIN x Chat-ChR2-EYFP F1 mice. Human:
+# L2/3 of temporal cortex from five patients (three female, two male, 32 to 52 years) operated for
+# mesotemporal epilepsy. Protocols: presynaptic pyramidal cell (Pre-PC) driven with 2 nA, 2 ms
+# pulses to fire 15 APs at 100 Hz (or 40 to 150 Hz), trains every 7 s; in multi-cell recordings
+# each cell stimulated in turn every 60 s; light OFF and ON trials alternating every 60 s, ON
+# being five 470 nm pulses at 25 Hz (10 ms each, Results) with the first pulse 100 ms before the
+# first presynaptic AP; bath ACh 1 mM (15 min wash-in, with atropine 400 nM in mouse), atropine
+# 400 nM, DHbE 10 uM, then washout; PC to MC and MC to PC pairs driven with 8 APs at 30 Hz
+# (Fig. 5). Measured: postsynaptic disynaptic IPSP onset delay, duration and amplitude; MC
+# membrane potential; EPSP and IPSP amplitudes along trains; MC AP latency, number, threshold
+# and frequency. The dataset's title on EBRAINS is "Lateral Inhibition by Martinotti
+# Interneurons is Facilitated by cholinergic Inputs in Human Neocortex", and its description
+# speaks of recordings of up to four cells, pyramidal cell to Martinotti cell connections and
+# lateral inhibition; whether it holds the mouse experiments as well is for the author to find.
+#
+# Method fixed by the paper for all IPSP and EPSP measures (Methods, Electrophysiology).
+# Responses averaged over 5 to 20 traces; amplitude is peak minus the mean of the 100 ms
+# baseline before stimulation onset; onset latency runs from the start of presynaptic
+# stimulation to the point where the response reaches 20% of its maximum; duration runs from
+# that onset threshold to the offset threshold at 20% of the maximum. Data are mean +/- s.e.m.,
+# p < 0.05 significant; normality checked with the D'Agostino-Pearson test (Methods, Analysis
+# and statistics). Fast and delayed disynaptic IPSPs are told apart by K-means on delay and time
+# to peak (Methods, Cluster analysis; claim supfig1-two-ipsp-clusters).
+#
+# Open details that apply to many claims, with the readings the paper allows.
+# O1 Baseline in light ON trials. "100 ms before the stimulation onset" can be (a) the 100 ms
+#    before the first presynaptic pulse, which in ON trials falls during the light train, or
+#    (b) the 100 ms before the first light pulse. Both are run where amplitude is a measure.
+# O2 Time to peak (cluster analysis) is not defined. Readings: (a) from the start of presynaptic
+#    stimulation, as the onset latency is; (b) from the response onset.
+# O3 Which sweeps form the bath conditions. Not given. Readings: (a) the last 5 to 20 sweeps of
+#    each period (control, end of 15 min wash-in, end of 15 min washout); (b) all sweeps of each
+#    period after the first 5 min of wash-in or washout. A standard choice; shown both ways.
+# O4 MC AP measures (Fig. 6, Fig. 10). Delay runs from the start of Pre-PC firing to the first
+#    MC AP (Results). The window for the number of APs, and the definitions of AP threshold and
+#    firing frequency, are not given. Readings for the count: (a) the 150 ms presynaptic train;
+#    (b) from train onset to the end of the disynaptic response window (500 ms). Threshold: a
+#    standard dV/dt criterion (20 V/s), named as a standard choice. Frequency: (a) (number of
+#    APs - 1) over the time from first to last AP; (b) the mean instantaneous frequency.
+# Tolerances are the paper's stated s.e.m. where a value is given as mean +/- s.e.m., and 10% of
+# the value otherwise.
+schema_version: 2
+paper: doi:10.1038/s41467-018-06628-w
+claims:
+- id: supfig1-two-ipsp-clusters
+  statement: Disynaptic IPSPs between pyramidal cells fall into two clusters by onset delay and
+    time to peak, fast lateral inhibition (delay near 5.6 ms) and delayed lateral inhibition.
+  source: Results, Delayed lateral inhibition is selectively enhanced, paragraph 1; Methods,
+    Cluster analysis; Supplementary Figure 1
+  quote: Fast and delayed inhibitory responses were identified with K-means cluster analysis on
+    onset latency and latency to peak
+  expected:
+  - quantity: centroid of the fast cluster, delay
+    value: 5.582
+    tolerance: 0.558
+    unit: ms
+  - quantity: centroid of the fast cluster, time to peak
+    value: 15.01
+    tolerance: 1.5
+    unit: ms
+  criterion: The centroid values and "sumd = 43.3525" are read from the Supplementary Figure 1
+    legend (C = 5.582, 15,01), as the fast cluster's centroid, which the scatter places near the
+    origin. Per Pre-PC to Post-PC pair with a disynaptic IPSP in the light OFF condition, the
+    onset delay (Methods definition) and time to peak (open, O2); K-means with k = 2 on these
+    two variables (MATLAB kmeans defaults, squared Euclidean distance). Reproduced when the two
+    clusters separate fast responses (delay below 20 ms) from delayed ones with no pair in an
+    ambiguous place, and the fast centroid is within tolerance under one reading of O2.
+    Partially reproduced when the two clusters form but the centroid is out of tolerance. The
+    pairs pooled (all layers and areas, or L5 mPFC only) are not stated; both are run.
+- id: methods-ipsp-incidence
+  statement: Among recordings of layer 5 pyramidal neurons, delayed disynaptic inhibition was
+    found in 23.36% and fast disynaptic inhibition in 0.4%.
+  source: Methods, Electrophysiology, paragraph 1
+  quote: Following electrical stimulation in 23.36% and in 0.4% of the recordings were respectively
+    delayed disynaptic inhibitory loops or fast disynaptic inhibitory loops observed between layer
+    5 pyramidal neurons
+  expected:
+  - quantity: fraction of L5 recordings with delayed disynaptic inhibition
+    value: 23.36
+    tolerance: 2.34
+    unit: percent
+  - quantity: fraction of L5 recordings with fast disynaptic inhibition
+    value: 0.4
+    tolerance: 0.04
+    unit: percent
+  criterion: The denominator is not stated. Readings are (a) tested ordered Pre-PC to Post-PC
+    pairs (each direction counted); (b) unordered pairs of simultaneously recorded L5 pyramidal
+    cells; (c) recording sessions (slices). Classification as in supfig1-two-ipsp-clusters.
+    Reproduced when both fractions are within tolerance under one reading. A dataset that holds
+    only connected recordings cannot test this; the author says so.
+  depends_on:
+  - supfig1-two-ipsp-clusters
+- id: fig1e-delayed-ipsp-enhanced
+  statement: In mPFC L5, optogenetic activation of cholinergic inputs shortens the onset delay
+    (104 to 87 ms), lengthens the duration (141 to 274 ms) and increases the amplitude (1.01 to
+    1.40 mV) of delayed disynaptic IPSPs between pyramidal cells (n = 10).
+  source: Figure 1e; Results, Delayed lateral inhibition is selectively enhanced, paragraph 1
+  quote: Optogenetic activation of cholinergic inputs resulted in a shorter onset latency of
+    delayed, but not fast disynaptic IPSPs in postsynaptic L5 pyramidal cells of the mPFC ...
+    increasing both the time course ... and the amplitude
+  statistics:
+  - about: onset delay, light OFF against ON
+    test: paired t-test, two-tailed
+    statistic: t = 4.8, df = 9
+    p: 0.0009
+    n: 10 pairs
+  - about: duration, light OFF against ON
+    test: Wilcoxon signed-rank test
+    p: 0.002
+    n: 10 pairs
+  - about: amplitude, light OFF against ON
+    test: paired t-test, two-tailed
+    statistic: t = 5.9, df = 9
+    p: 0.0002
+    n: 10 pairs
+  expected:
+  - quantity: delay, light OFF
+    value: 104
+    tolerance: 9
+    unit: ms
+  - quantity: delay, light ON
+    value: 87
+    tolerance: 8
+    unit: ms
+  - quantity: duration, light OFF
+    value: 141
+    tolerance: 16
+    unit: ms
+  - quantity: duration, light ON
+    value: 274
+    tolerance: 41
+    unit: ms
+  - quantity: amplitude, light OFF
+    value: 1.01
+    tolerance: 0.16
+    unit: mV
+  - quantity: amplitude, light ON
+    value: 1.4
+    tolerance: 0.19
+    unit: mV
+  criterion: Pairs of L5 mPFC pyramidal cells with a delayed disynaptic IPSP (cluster 2 of
+    supfig1-two-ipsp-clusters) in Chat-ChR2 slices, 15 APs at 100 Hz, light OFF and ON trials
+    averaged separately; recordings with light-evoked feedforward IPSPs are excluded (Results).
+    Measures as in the Methods (opening comment), amplitude under O1 (a) and (b). The three
+    tests as the legend names them. Reproduced when all three tests give p < 0.05 in the
+    reported direction and the six means are within tolerance; partially reproduced when the
+    tests hold and some means are out of tolerance.
+  depends_on:
+  - supfig1-two-ipsp-clusters
+- id: fig1f-fast-ipsp-unaffected
+  statement: In mPFC L5, fast disynaptic inhibition is not affected by optogenetic activation of
+    cholinergic inputs in delay, duration or amplitude (n = 7).
+  source: Figure 1f; Results, Delayed lateral inhibition is selectively enhanced, paragraph 1
+  quote: In contrast, cholinergic inputs did not affect the duration (Fig. 1d, f ) or amplitude
+    (Fig. 1d, f ) of fast disynaptic inhibition
+  statistics:
+  - about: delay
+    test: paired t-test, two-tailed
+    statistic: t = 1.783, df = 6
+    p: 0.1249
+    n: 7 pairs
+  - about: duration
+    test: paired t-test, two-tailed
+    statistic: t = 0.3014, df = 6
+    p: 0.7733
+    n: 7 pairs
+  - about: amplitude
+    test: paired t-test, two-tailed
+    statistic: t = 0.4885, df = 6
+    p: 0.6425
+    n: 7 pairs
+  expected:
+  - quantity: delay, light OFF
+    value: 5.58
+    tolerance: 0.356
+    unit: ms
+  - quantity: delay, light ON
+    value: 5.88
+    tolerance: 0.3
+    unit: ms
+  - quantity: duration, light OFF
+    value: 140
+    tolerance: 29.12
+    unit: ms
+  - quantity: duration, light ON
+    value: 136.9
+    tolerance: 28.3
+    unit: ms
+  - quantity: amplitude, light OFF
+    value: 1.316
+    tolerance: 0.26
+    unit: mV
+  - quantity: amplitude, light ON
+    value: 1.36
+    tolerance: 0.24
+    unit: mV
+  criterion: A claim of absence, judged on the paper's tests, two-tailed paired t-tests of light
+    OFF against ON for delay, duration and amplitude at p < 0.05, on the fast pairs (cluster 1).
+    Reproduced when none of the three is significant; not reproduced when any is. Effect sizes
+    and the means against tolerance are reported either way. Only 0.4% of L5 recordings showed
+    fast inhibition (Methods), so the n of 7 may pool areas or layers; the pairs used are said.
+  depends_on:
+  - supfig1-two-ipsp-clusters
+- id: supfig2-s1-opto-enhanced
+  statement: In L2/3 of S1, optogenetic activation of cholinergic inputs also shortens the delay
+    (81 to 56 ms), lengthens the duration (171 to 284 ms) and increases the amplitude (1.27 to
+    1.56 mV) of delayed disynaptic IPSPs (n = 6).
+  source: Results, Delayed lateral inhibition is selectively enhanced, paragraph 1; Supplementary
+    Figure 2B to 2D
+  quote: In L2/3 of the primary sensory cortex (S1) we observed qualitatively and quantitatively
+    similar modulation of delayed disynaptic IPSPs following optogenetic activation of cholinergic
+    projections
+  statistics:
+  - about: delay
+    test: paired t-test, two-tailed
+    statistic: t = 4.5, df = 5
+    p: 0.05
+    p_relation: "<"
+    n: 6 pairs
+  - about: duration
+    test: Wilcoxon signed-rank test
+    p: 0.01
+    p_relation: "<"
+    n: 6 pairs
+  - about: amplitude
+    test: paired t-test, two-tailed
+    statistic: t = 2.8, df = 5
+    p: 0.05
+    p_relation: "<"
+    n: 6 pairs
+  expected:
+  - quantity: delay, light OFF
+    value: 81
+    tolerance: 7
+    unit: ms
+  - quantity: delay, light ON
+    value: 56
+    tolerance: 8
+    unit: ms
+  - quantity: duration, light OFF
+    value: 171
+    tolerance: 23
+    unit: ms
+  - quantity: duration, light ON
+    value: 284
+    tolerance: 18
+    unit: ms
+  - quantity: amplitude, light OFF
+    value: 1.27
+    tolerance: 0.42
+    unit: mV
+  - quantity: amplitude, light ON
+    value: 1.56
+    tolerance: 0.46
+    unit: mV
+  criterion: The numbers and tests are from the Supplementary Figure 2 legend (PDF), not the
+    main text. Same selection, measures and rule as fig1e-delayed-ipsp-enhanced, on S1 L2/3
+    pairs.
+  depends_on:
+  - supfig1-two-ipsp-clusters
+- id: supfig2-bath-ach-ipsp
+  statement: Bath application of ACh (1 mM, with atropine) shortens the onset delay (96 to 77
+    ms) and lengthens the duration (148 to 223 ms) of disynaptic IPSPs, both returning after
+    washout, while the amplitude is not changed (n = 6).
+  source: Results, Delayed lateral inhibition is selectively enhanced, paragraph 4; Supplementary
+    Figure 2B to 2D
+  quote: Upon application of ACh (1 mM, atropine 400 nM) we observed a decrease in the onset delay
+    of the disynaptic IPSPs ... as well as an increase in the time course of disynaptic IPSPs ...
+    IPSP amplitude was not modulated by bath application of ACh
+  statistics:
+  - about: delay, control against ACh
+    test: paired t-test, two-tailed
+    statistic: t = 2.895, df = 5
+    p: 0.05
+    p_relation: "<"
+    n: 6 pairs
+  - about: duration, control against ACh
+    test: Wilcoxon signed-rank test
+    p: 0.05
+    p_relation: "<"
+    n: 6 pairs
+  - about: amplitude, control against ACh
+    test: paired t-test, two-tailed
+    statistic: t = 0.9963, df = 5
+    p: 0.3648
+    n: 6 pairs
+  expected:
+  - quantity: delay, control
+    value: 96
+    tolerance: 11
+    unit: ms
+  - quantity: delay, ACh
+    value: 77
+    tolerance: 6
+    unit: ms
+  - quantity: delay, wash
+    value: 90
+    tolerance: 8
+    unit: ms
+  - quantity: duration, control
+    value: 148
+    tolerance: 24
+    unit: ms
+  - quantity: duration, ACh
+    value: 223
+    tolerance: 50
+    unit: ms
+  - quantity: duration, wash
+    value: 145
+    tolerance: 18
+    unit: ms
+  criterion: Numbers and tests from the Supplementary Figure 2 legend (PDF); its figure labels
+    these pairs mPFC, its panel A says S1, so both areas are searched. Sweeps per condition
+    under O3. Control against ACh by a two-tailed paired t-test (delay, amplitude) and a
+    Wilcoxon signed-rank test (duration). Reproduced when delay and duration differ at p < 0.05
+    in the reported direction, the amplitude test gives p >= 0.05, and the six means are within
+    tolerance; partially reproduced when the tests hold and some means are out of tolerance.
+    The amplitude part is judged as an absence on the paper's paired t-test alone.
+  depends_on:
+  - supfig1-two-ipsp-clusters
+- id: fig2c-frequency-independent
+  statement: Cholinergic activation shortens the delay, lengthens the duration and increases the
+    amplitude of disynaptic IPSPs at presynaptic firing of 40, 60, 80 and 100 Hz, and the size of
+    the facilitation (ON over OFF ratio) does not depend on the frequency (n = 7).
+  source: Figure 2c; Results, Delayed lateral inhibition is selectively enhanced, paragraph 2
+  quote: Independent from the firing frequency of presynaptic pyramidal neurons, optogenetic
+    activation of cholinergic projections led to a shorter onset delay ... an increased duration
+    ... and a larger amplitude ... was not different between applied frequencies
+  statistics:
+  - about: delay, effect of light
+    test: one-way ANOVA
+    statistic: F(3, 22) = 22.80
+    p: 0.05
+    p_relation: "<"
+    n: 7 pairs
+  - about: duration, effect of light
+    test: one-way ANOVA
+    statistic: F(3, 22) = 11.60
+    p: 0.01
+    p_relation: "<"
+    n: 7 pairs
+  - about: amplitude, effect of light
+    test: one-way ANOVA
+    statistic: F(3, 22) = 11.53
+    p: 0.05
+    p_relation: "<"
+    n: 7 pairs
+  - about: delay, ratio across frequencies
+    test: one-way ANOVA
+    statistic: F(3, 22) = 1.622
+    p: 0.2105
+    n: 7 pairs
+  - about: duration, ratio across frequencies
+    test: one-way ANOVA
+    statistic: F(3, 22) = 1.466
+    p: 0.251
+    n: 7 pairs
+  - about: amplitude, ratio across frequencies
+    test: one-way ANOVA
+    statistic: F(3, 22) = 1260 as printed (likely 1.260)
+    p: 0.3125
+    n: 7 pairs
+  criterion: L5 mPFC delayed-IPSP pairs, 15 APs at 40, 60, 80 and 100 Hz, light OFF and ON.
+    The effect of light. The legend's one-way ANOVA with df (3, 22) has the four frequencies
+    as groups, and the paper does not say what it compares; readings are (a) two-tailed paired
+    t-tests of OFF against ON at each frequency, (b) a two-way repeated-measures ANOVA of light
+    by frequency, main effect of light. This part holds when, under one reading, light shortens
+    the delay and increases duration and amplitude at p < 0.05 (at all four frequencies for
+    reading a). The ratio. ON over OFF for each pair and frequency, one-way ANOVA across the four
+    frequencies; a claim of absence, judged on that test at p < 0.05 for each measure.
+    Reproduced when both parts hold; partially reproduced when one does. The df (3, 22) imply
+    26 values, so up to two pair and frequency values were missing in the paper; the author
+    says which are missing in the data.
+  depends_on:
+  - supfig1-two-ipsp-clusters
+- id: fig3-nicotinic-not-muscarinic
+  statement: The cholinergic facilitation of lateral inhibition (delay, duration, amplitude)
+    persists in atropine and is abolished by the heteromeric nAChR antagonist DHbE (n = 13).
+  source: Figure 3b to 3d; Results, Delayed lateral inhibition is selectively enhanced, paragraph 3
+  quote: Atropine (400 nM) did not affect the modulation of disynaptic inhibition by optogenetic
+    activation of cholinergic projections ... the nAChR antagonist DHßE (10 µM) abolished the
+    modulatory effects of endogenous ACh on onset delay, duration, and amplitude
+  statistics:
+  - about: delay
+    test: one-way ANOVA
+    statistic: F(12, 24) = 2.068
+    p: 0.01
+    p_relation: "<"
+    n: 13 pairs
+  - about: duration
+    test: one-way ANOVA
+    statistic: F(12, 24) = 2.355
+    p: 0.0082
+    n: 13 pairs
+  - about: amplitude
+    test: one-way ANOVA
+    statistic: F(12, 24) = 2.288
+    p: 0.0012
+    n: 13 pairs
+  criterion: L5 mPFC delayed-IPSP pairs, light OFF and ON in control, atropine, and atropine
+    plus DHbE. The legend's one-way ANOVA has df (12, 24), which fits no six-group design of 13
+    pairs (it fits 13 groups of 3, a pair-by-condition layout); the paper names no post hoc
+    test. Readings are (a) a one-way ANOVA across the six condition groups, then two-tailed
+    paired t-tests of OFF against ON within each drug condition; (b) a repeated-measures
+    two-way ANOVA (light by drug) with the light by drug interaction. Reproduced when, under one
+    reading, light shortens delay and increases duration and amplitude at p < 0.05 in control
+    and in atropine, and not in atropine plus DHbE (p >= 0.05) for all three measures; partially
+    reproduced when this holds for one or two measures. The group means appear only in the
+    figure, which was not read, so no expected values are set.
+  depends_on:
+  - supfig1-two-ipsp-clusters
+- id: fig4d-opto-depolarizes-mc
+  statement: Optogenetic release of ACh depolarizes L5 mPFC Martinotti cells (-60.68 to -58.00
+    mV), and DHbE abolishes the depolarization (-60.60 mV; n = 23).
+  source: Figure 4c, 4d left; Results, Cholinergic inputs directly depolarize Martinotti Cells,
+    paragraph 1
+  quote: Optogenetic activation of cholinergic projections resulted in a depolarization of the
+    membrane potential in the MCs ... The depolarization was completely abolished by bath
+    application of DHßE (10 µM)
+  statistics:
+  - test: one-way ANOVA
+    statistic: F(2, 52) = 3.488
+    p: 0.038
+    n: 23 MCs
+  expected:
+  - quantity: MC membrane potential, light OFF
+    value: -60.68
+    tolerance: 0.82
+    unit: mV
+  - quantity: MC membrane potential, light ON
+    value: -58.0
+    tolerance: 0.76
+    unit: mV
+  - quantity: MC membrane potential, DHbE
+    value: -60.6
+    tolerance: 1.0
+    unit: mV
+  criterion: GFP+ L5 MCs in GIN x Chat-ChR2 mPFC slices, five 10 ms light pulses at 25 Hz.
+    The legend calls the measure the maximum amplitude of the nAChR-EPSP but reports absolute
+    potentials. Readings are (a) OFF as the mean baseline potential and ON as the peak potential
+    after light onset, in the same sweeps; (b) OFF and ON as the peak potential in the same
+    window of no-light and light sweeps. One-way ANOVA across OFF, ON and DHbE (df 52 implies
+    55 values, so not every cell has all three). Reproduced when the ANOVA gives p < 0.05, ON is
+    more depolarized than OFF and DHbE, and the three means are within tolerance under one
+    reading; partially reproduced when the ordering and test hold but means are out of
+    tolerance.
+- id: fig4d-bath-ach-depolarizes-mc
+  statement: Bath ACh (1 mM) depolarizes L2/3 S1 Martinotti cells from -61.8 to -57.2 mV,
+    reversing on washout (-61.0 mV; n = 12).
+  source: Figure 4d right; Results, Cholinergic inputs directly depolarize Martinotti Cells,
+    paragraph 1
+  quote: Bath application of ACh (1 mM) depolarized MCs to a similar degree (Fig. 4d ), which was
+    reversed following washout
+  statistics:
+  - test: paired t-test, two-tailed
+    statistic: t = 8.288, df = 11
+    p: 0.0005
+    n: 12 MCs
+  expected:
+  - quantity: MC membrane potential, control
+    value: -61.8
+    tolerance: 0.75
+    unit: mV
+  - quantity: MC membrane potential, ACh
+    value: -57.2
+    tolerance: 0.94
+    unit: mV
+  - quantity: MC membrane potential, wash
+    value: -61.0
+    tolerance: 1.48
+    unit: mV
+  criterion: Resting or holding potential per MC per condition under O3, with no current change
+    between conditions. Two-tailed paired t-test, control against ACh. Reproduced when p < 0.05
+    with ACh depolarized, the washout value is below the ACh value, and the three means are
+    within tolerance; partially reproduced when the test holds and the means are not all
+    within tolerance.
+- id: fig4e-combined-mc-depolarization
+  statement: In PC to MC pairs, the MC depolarization during a 100 Hz presynaptic train is larger
+    with optogenetic ACh release (3.30 against 1.54 mV), and DHbE blocks the increase (1.07 mV;
+    n = 6).
+  source: Figure 4e; Results, Cholinergic inputs directly depolarize Martinotti Cells, paragraph 2
+  quote: MC depolarizations were strongly increased by combined optogenetic activation of
+    cholinergic projections and EPSPs received from Pre-PCs
+  statistics:
+  - test: one-way ANOVA
+    statistic: F(2, 13) = 16.81
+    p: 0.0002
+    n: 6 pairs
+  expected:
+  - quantity: MC depolarization, light OFF
+    value: 1.54
+    tolerance: 0.154
+    unit: mV
+  - quantity: MC depolarization, light ON
+    value: 3.3
+    tolerance: 0.33
+    unit: mV
+  - quantity: MC depolarization, DHbE
+    value: 1.07
+    tolerance: 0.107
+    unit: mV
+  criterion: L5 mPFC PC to MC pairs, 15 APs at 100 Hz with light OFF, ON, and ON in DHbE. The
+    s.e.m. is not printed, so tolerances are 10%. Depolarization is peak minus the 100 ms
+    baseline (Methods), baseline under O1. One-way ANOVA across the three conditions. Reproduced
+    when p < 0.05 with ON the largest and the three means within tolerance; partially
+    reproduced when the test and ordering hold.
+- id: fig4f-linear-summation
+  statement: The MC depolarization when glutamatergic EPSPs and cholinergic input coincide
+    (2.88 mV) does not differ from the linear sum of each alone (2.54 mV; n = 6).
+  source: Figure 4f; Results, Cholinergic inputs directly depolarize Martinotti Cells, paragraph 2
+  quote: We observed no significant difference between the recorded (green trace) and expected
+    amplitude (purple trace) of depolarizations
+  statistics:
+  - test: paired t-test, two-tailed
+    statistic: t = 1.221, df = 5
+    p: 0.2766
+    n: 6 pairs
+  expected:
+  - quantity: expected (summed) depolarization
+    value: 2.54
+    tolerance: 0.254
+    unit: mV
+  - quantity: recorded combined depolarization
+    value: 2.88
+    tolerance: 0.288
+    unit: mV
+  criterion: A claim of absence, judged on the paper's test, a two-tailed paired t-test of
+    recorded combined against summed amplitude at p < 0.05. The summed amplitude is the
+    presynaptic-only response plus the light-only response, aligned in time; the light-only
+    response needs light sweeps without presynaptic firing, and if the data lack them the
+    claim cannot be tested. Reproduced when p >= 0.05; not reproduced when p < 0.05. Means are
+    reported against 10% tolerances (s.e.m. not printed).
+- id: fig5b-pc-mc-epsp-unaffected
+  statement: Bath ACh does not change the amplitude or facilitation of EPSPs from pyramidal cells
+    onto Martinotti cells in L2/3 S1 (n = 6).
+  source: Figure 5b; Results, ACh does not affect synaptic strength, paragraph 1
+  quote: We observed no difference in EPSP amplitudes, kinetics or facilitation of EPSPs in
+    postsynaptic MCs between control, ACh wash-in and washout conditions
+  statistics:
+  - test: one-way ANOVA
+    statistic: F(2, 21) = 0.2511
+    p: 0.7802
+    n: 6 pairs
+  criterion: A claim of absence, judged on the paper's one-way ANOVA across control, ACh and
+    wash at p < 0.05. Pre-PC driven with 8 APs at 30 Hz; EPSP amplitudes normalized to the last
+    EPSP (legend). The df (2, 21) fit 24 values; readings are (a) the eight per-AP mean
+    normalized amplitudes in each of three conditions, which matches the df; (b) per-pair mean
+    normalized amplitudes. Reproduced when the test under reading (a) gives p >= 0.05; not
+    reproduced when it gives p < 0.05. Reading (b) and the effect sizes are shown as variants.
+- id: fig5d-mc-pc-ipsp-unaffected
+  statement: Bath ACh does not change the amplitude of IPSPs from Martinotti cells onto pyramidal
+    cells in L2/3 S1 (n = 7).
+  source: Figure 5d; Results, ACh does not affect synaptic strength, paragraph 1
+  quote: Similarly, the IPSP amplitudes recorded in postsynaptic pyramidal cells that were induced
+    by presynaptic MC stimulation were not significantly affected by ACh application
+  statistics:
+  - test: one-way ANOVA
+    statistic: F(2, 21) = 0.2705
+    p: 0.7656
+    n: 7 pairs
+  criterion: A claim of absence, judged on the paper's one-way ANOVA across control, ACh and
+    wash at p < 0.05. MC driven at 30 Hz; IPSP amplitudes normalized to the first IPSP
+    (legend). The number of APs is not given for this direction; the 8 APs of Fig. 5a are
+    assumed. Readings for the ANOVA values as in fig5b-pc-mc-epsp-unaffected. Reproduced when
+    p >= 0.05 under reading (a); not reproduced when p < 0.05.
+- id: supfig3-opto-pc-mc-epsp-unaffected
+  statement: Optogenetic ACh release does not change EPSP amplitudes along a 100 Hz train from
+    pyramidal cells onto Martinotti cells in L5 mPFC (n = 7).
+  source: Results, ACh does not affect synaptic strength, paragraph 1; Supplementary Figure 3B
+  quote: Combining presynaptic electrical stimulation with optogenetic induced ACh release did not
+    affect the synaptic strength between the pyramidal neurons and MCs
+  statistics:
+  - test: two-way ANOVA
+    statistic: F(14, 180) = 1.627
+    p: 0.0756
+    n: 7 pairs
+  criterion: Test and normalization from the Supplementary Figure 3B legend (PDF). Per pair,
+    EPSP amplitudes for APs 1 to 15 in light OFF and ON trials, normalized to the EPSP with
+    the largest average amplitude. The df (14, 180) fit an ordinary two-way ANOVA of AP number
+    (15) by light (2) on 7 pairs, with F the interaction. A claim of absence judged on that
+    test at p < 0.05. Reproduced when p >= 0.05 for the interaction and the light main effect;
+    not reproduced when either is p < 0.05. How EPSPs are measured within a 100 Hz train (peak
+    above the pre-AP level) is not given; the author says the choice.
+- id: fig6-presynaptic-vm-unchanged
+  statement: Neither optogenetic ACh release (n = 11) nor bath ACh (n = 28) changes the membrane
+    potential of presynaptic pyramidal cells.
+  source: Figure 6a, 6b legend
+  quote: However, we observed no change of the presynaptic membrane potential following activation
+    of cholinergic fibers ... Bath application of ACh did not lead to a depolarization of the
+    presynaptic pyramidal neuron
+  statistics:
+  - about: light OFF against ON, mPFC
+    test: paired t-test, two-tailed
+    statistic: t = 0.6406, df = 10
+    p: 0.536
+    n: 11 cells
+  - about: control against ACh, S1
+    test: paired t-test, two-tailed
+    statistic: t = 0.8729, df = 27
+    p: 0.3904
+    n: 28 cells
+  expected:
+  - quantity: Pre-PC potential, light OFF
+    value: -69.5
+    tolerance: 4.47
+    unit: mV
+  - quantity: Pre-PC potential, light ON
+    value: -68.89
+    tolerance: 3.6
+    unit: mV
+  - quantity: Pre-PC potential, control
+    value: -59.85
+    tolerance: 5.422
+    unit: mV
+  - quantity: Pre-PC potential, ACh
+    value: -59.56
+    tolerance: 5.067
+    unit: mV
+  criterion: A claim of absence, judged on the paper's two-tailed paired t-tests at p < 0.05.
+    The light ON value is printed without a sign (68.89) and is read as -68.89 mV. ON potential
+    as the mean over the light train before the first presynaptic AP; bath values under O3.
+    Reproduced when neither test is significant; not reproduced when either is.
+- id: fig6c-mc-ap-delay
+  statement: Cholinergic input shortens the delay to the first Martinotti cell AP during
+    presynaptic firing, with light in mPFC L5 (102.1 to 85.73 ms, n = 6) and with bath ACh in
+    S1 L2/3 (99 to 69 ms, n = 8).
+  source: Figure 6c left; Results, Cholinergic inputs advance and prolong Martinotti cell AP
+    firing, paragraph 1
+  quote: Combining presynaptic stimulation with light-evoked activation of cholinergic projections
+    resulted in shortening of the latency to post-MC AP firing ... bath application of ACh in L2/3
+    of the somatosensory cortex led to a significant decrease of the delay time
+  statistics:
+  - about: light OFF against ON
+    test: paired t-test, two-tailed
+    statistic: t = 3.131, df = 5
+    p: 0.026
+    n: 6 pairs
+  - about: control against ACh
+    test: paired t-test, two-tailed
+    statistic: t = 3.4, df = 7
+    p: 0.01
+    n: 8 pairs
+  expected:
+  - quantity: first MC AP delay, light OFF
+    value: 102.1
+    tolerance: 10.79
+    unit: ms
+  - quantity: first MC AP delay, light ON
+    value: 85.73
+    tolerance: 10.18
+    unit: ms
+  - quantity: first MC AP delay, control
+    value: 99
+    tolerance: 9.9
+    unit: ms
+  - quantity: first MC AP delay, ACh
+    value: 69
+    tolerance: 6.9
+    unit: ms
+  criterion: PC to MC pairs with 15 presynaptic APs at 100 Hz, only pairs whose MC fired in all
+    conditions (Results). Delay from the start of Pre-PC firing to the first MC AP, averaged
+    over sweeps, bath sweeps under O3. The bath s.e.m. is printed as 1 ms for both means,
+    implausibly small for n = 8, so 10% tolerances are used for those two. Reproduced when both
+    tests give p < 0.05 with shorter delays and the four means are within tolerance; partially
+    reproduced when the tests hold and some means are out of tolerance, or when one test holds.
+- id: fig6c-mc-ap-number
+  statement: Cholinergic input increases the number of Martinotti cell APs during presynaptic
+    firing, with light in mPFC L5 (3.4 to 7.6, n = 7) and with bath ACh in S1 L2/3 (2.1 to 3.8,
+    n = 8).
+  source: Figure 6c right; Results, Cholinergic inputs advance and prolong Martinotti cell AP
+    firing, paragraph 1
+  quote: an increased number of APs in Post-MCs compared to Pre-PC stimulation alone without
+    cholinergic projection activation ... the number of APs fired by the postsynaptic MC following
+    ACh application increased significantly
+  statistics:
+  - about: light OFF against ON
+    test: paired t-test
+    statistic: t = 2.573, df = 6
+    p: 0.042
+    n: 7 pairs
+  - about: control against ACh
+    test: paired t-test, two-tailed
+    statistic: t = 4.1, df = 7
+    p: 0.0045
+    n: 8 pairs
+  expected:
+  - quantity: MC APs, light OFF
+    value: 3.429
+    tolerance: 0.9724
+  - quantity: MC APs, light ON
+    value: 7.571
+    tolerance: 1.744
+  - quantity: MC APs, control
+    value: 2.1
+    tolerance: 0.4
+  - quantity: MC APs, ACh
+    value: 3.8
+    tolerance: 0.6
+  criterion: Same pairs as fig6c-mc-ap-delay. AP count per sweep averaged over sweeps, window
+    under O4 (a) and (b). Reproduced when both paired t-tests (two-tailed) give p < 0.05 with
+    more APs and the four means are within tolerance under one reading; partially reproduced
+    when the tests hold and some means are out of tolerance, or when one test holds.
+- id: fig6c-mc-threshold-frequency-unchanged
+  statement: Optogenetic ACh release does not change the Martinotti cell AP threshold (n = 8)
+    or firing frequency (n = 4) during presynaptic firing.
+  source: Figure 6c legend; Results, Cholinergic inputs advance and prolong Martinotti cell AP
+    firing, paragraph 1
+  quote: However, we observed no change of the AP threshold potential or of the frequency of AP
+    firing
+  statistics:
+  - about: AP threshold
+    test: paired t-test, two-tailed
+    statistic: t = 0.2348, df = 7
+    p: 0.82
+    n: 8 pairs
+  - about: AP frequency
+    test: paired t-test, two-tailed
+    statistic: t = 0.1842, df = 3
+    p: 0.8656
+    n: 4 pairs
+  expected:
+  - quantity: AP threshold, light OFF
+    value: -50.08
+    tolerance: 4.127
+    unit: mV
+  - quantity: AP threshold, light ON
+    value: -50.23
+    tolerance: 4.562
+    unit: mV
+  - quantity: AP frequency, light OFF
+    value: 20.76
+    tolerance: 10.28
+    unit: Hz
+  - quantity: AP frequency, light ON
+    value: 20.97
+    tolerance: 8.938
+    unit: Hz
+  criterion: A claim of absence, judged on the paper's two-tailed paired t-tests at p < 0.05.
+    The ON threshold is printed without a sign (50.23) and read as -50.23 mV. Threshold and
+    frequency under O4; frequency needs at least two APs per sweep, which may explain n = 4.
+    Reproduced when neither test is significant; not reproduced when either is.
+- id: fig7-human-lateral-inhibition
+  statement: Disynaptic lateral inhibition exists between L2/3 pyramidal neurons of human
+    temporal cortex; with higher presynaptic firing frequency (50 to 150 Hz) its onset delay
+    decreases and its duration and amplitude increase.
+  source: Figure 7b, 7c; Results, Lateral inhibition in human temporal cortex, paragraph 1
+  quote: With increasing AP frequency fired by Pre-PCs, the onset delay decreased, the duration of
+    the inhibition increased as well as the amplitude
+  expected:
+  - quantity: amplitude, 50 Hz
+    value: 0.14
+    tolerance: 0.05
+    unit: mV
+  - quantity: amplitude, 100 Hz
+    value: 0.29
+    tolerance: 0.06
+    unit: mV
+  - quantity: amplitude, 150 Hz
+    value: 0.52
+    tolerance: 0.09
+    unit: mV
+  - quantity: onset delay, 50 Hz
+    value: 277.2
+    tolerance: 66.98
+    unit: ms
+  - quantity: onset delay, 100 Hz
+    value: 131.5
+    tolerance: 17.83
+    unit: ms
+  - quantity: onset delay, 150 Hz
+    value: 102.1
+    tolerance: 15.08
+    unit: ms
+  - quantity: duration, 50 Hz
+    value: 76.04
+    tolerance: 9.36
+    unit: ms
+  - quantity: duration, 100 Hz
+    value: 189.2
+    tolerance: 26.21
+    unit: ms
+  - quantity: duration, 150 Hz
+    value: 254.1
+    tolerance: 18.63
+    unit: ms
+  criterion: Human L2/3 Pre-PC to Post-PC pairs with a disynaptic IPSP, 15 APs at 50 to 150 Hz;
+    n is 4 at 50 Hz, 5 at 60 to 100 Hz and 6 at 120 to 150 Hz (legend). The paper reports no
+    test. Measures as in the Methods. Reproduced when the group means at 50, 100 and 150 Hz
+    are ordered as stated (delay falling, duration and amplitude rising) and at least seven of
+    the nine means are within tolerance; partially reproduced when the ordering holds for two
+    of the three measures or fewer means are within tolerance.
+- id: fig8-human-putative-mc
+  statement: Human L2/3 contains low-threshold spiking interneurons with Martinotti-like features
+    (sag, rebound spike, accommodation, facilitating EPSPs from pyramidal cells) that mediate
+    disynaptic inhibition between pyramidal neurons.
+  source: Figure 8; Results, Lateral inhibition in human temporal cortex, paragraph 2
+  quote: Our findings show that disynaptic lateral inhibition exists in the human neocortex and is
+    mediated by low-threshold spiking interneurons that share several features with rodent MCs
+  criterion: Morphology (L1 axon) needs reconstructions, which the paper shows as examples
+    only; the test here is physiological. Reproduced when the human recordings hold at least
+    one interneuron that shows a sag and a rebound spike to hyperpolarizing steps and receives
+    facilitating EPSPs from a pyramidal cell (later EPSPs in the 100 Hz train larger than the
+    first), and at least one recording of a PC, such an interneuron and a second PC in which
+    interneuron APs evoked by the presynaptic train are followed by time-locked IPSPs in the
+    second PC (Fig. 8e). Partially reproduced when the interneuron features are found without
+    a complete loop.
+- id: fig9-human-ach-lateral-inhibition
+  statement: In human L2/3, bath ACh shortens the onset delay and lengthens the duration of
+    disynaptic IPSPs without changing their amplitude; DHbE blocks these effects and atropine
+    adds nothing (n = 6).
+  source: Figure 9b; Results, Acetylcholine enhances lateral inhibition by activating nAChRs in
+    human temporal cortex, paragraph 1
+  quote: Following wash-in of ACh (1 mM), the onset delay time of disynaptic IPSPs in Post-PCs was
+    reduced and the duration of inhibition increased, while the amplitude was not affected
+  statistics:
+  - about: onset delay
+    test: two-way ANOVA
+    statistic: F(5, 15) = 24.37
+    p: 0.001
+    n: 6 pairs
+  - about: duration
+    test: two-way ANOVA
+    statistic: F(5, 15) = 4.669
+    p: 0.009
+    n: 6 pairs
+  - about: amplitude
+    test: two-way ANOVA
+    statistic: F(5, 15) = 7.153
+    p: 0.09
+    n: 6 pairs
+  criterion: Human L2/3 delayed-IPSP pairs, 15 APs at 100 Hz, in ACSF, ACh, ACh with DHbE, and
+    ACh with DHbE and atropine (legend; sweeps under O3). The two-way ANOVA's factors are not
+    named and its df (5, 15) fit a condition by pair layout with missing cells; readings are
+    (a) a two-way ANOVA of condition by pair (repeated measures), the condition effect, with
+    two-tailed paired t-tests of ACSF against each drug condition; (b) the paired t-tests
+    alone. Reproduced when, under one reading, ACh shortens the delay and lengthens the
+    duration at p < 0.05, the ACh with DHbE conditions do not differ from ACSF (p >= 0.05), and
+    the amplitude effect of ACh is not significant. The amplitude part is an absence judged on
+    reading (a) at p < 0.05. The Discussion says, against this figure, that the human IPSP
+    amplitude was increased in ACh; the Results and legend are followed. Means are only in the
+    figure, which was not read, so no expected values are set.
+  depends_on:
+  - fig7-human-lateral-inhibition
+- id: fig10e-human-mc-depolarized
+  statement: Bath ACh depolarizes human putative Martinotti cells (-63.54 to -60.15 mV, n = 8),
+    and in 2 of 8 recordings induces spontaneous firing.
+  source: Figure 10c, 10e; Results, ACh depolarizes human putative Martinotti cells, paragraph 1
+  quote: Bath application of ACh (1 mM) for 15 min depolarized these neurons (Fig. 10c, e ). In 2
+    out of 8 recordings, ACh application induced spontaneous AP firing in putative MC
+  statistics:
+  - test: paired t-test, two-tailed
+    statistic: t = 3.699, df = 7
+    p: 0.03
+    n: 8 cells
+  expected:
+  - quantity: membrane potential, control
+    value: -63.54
+    tolerance: 0.85
+    unit: mV
+  - quantity: membrane potential, ACh
+    value: -60.15
+    tolerance: 0.88
+    unit: mV
+  - quantity: cells firing spontaneously in ACh
+    value: 2
+    tolerance: 0
+  criterion: Human L2/3 putative MCs (identified as in fig8-human-putative-mc), membrane
+    potential per condition under O3. Two-tailed paired t-test. Reproduced when p < 0.05 with
+    ACh depolarized and both means within tolerance; partially reproduced when the test holds
+    and a mean is out of tolerance. The count of spontaneously firing cells is reported; it
+    matches when 2 of the 8 fire APs without presynaptic stimulation during ACh.
+  depends_on:
+  - fig8-human-putative-mc
+- id: fig10e-human-mc-firing
+  statement: In human PC to putative MC pairs, ACh shortens the delay to the first MC AP (76.12
+    to 51.43 ms) and increases the number of MC APs (1.71 to 2.53) during presynaptic firing,
+    without changing AP threshold or firing frequency.
+  source: Figure 10d, 10e; Results, ACh depolarizes human putative Martinotti cells, paragraph 2
+  quote: Presynaptic stimulation combined with ACh application (1 mM) led to a shorter latency of
+    the first AP ... and more APs in the postsynaptic interneuron compared to presynaptic
+    stimulation alone ... The AP threshold potential and frequency of APs in the postsynaptic
+    interneuron was not changed
+  statistics:
+  - about: first AP delay
+    test: paired t-test, two-tailed
+    statistic: t = 2.89, df = 7
+    p: 0.023
+    n: 8 pairs
+  - about: number of APs
+    test: paired t-test, two-tailed
+    statistic: t = 2.427, df = 7
+    p: 0.045
+    n: 8 pairs
+  - about: AP threshold
+    test: paired t-test, two-tailed
+    statistic: t = 0.8199, df = 7
+    p: 0.439
+    n: 8 pairs
+  - about: AP frequency
+    test: paired t-test, two-tailed
+    statistic: t = 2.185, df = 4
+    p: 0.094
+    n: 5 pairs
+  expected:
+  - quantity: first AP delay, control
+    value: 76.12
+    tolerance: 17.51
+    unit: ms
+  - quantity: first AP delay, ACh
+    value: 51.43
+    tolerance: 12.21
+    unit: ms
+  - quantity: MC APs, control
+    value: 1.713
+    tolerance: 0.48
+  - quantity: MC APs, ACh
+    value: 2.531
+    tolerance: 0.41
+  criterion: Human L2/3 PC to putative MC pairs, 15 APs at 100 Hz, only pairs whose MC fired in
+    all conditions (Results); measures under O3 and O4. Reproduced when delay and number
+    differ at p < 0.05 in the stated direction, threshold and frequency do not (p >= 0.05, an
+    absence judged on the paper's paired t-tests), and the four means are within tolerance
+    under one reading of O4; partially reproduced when the delay and number tests hold but
+    other parts fail.
+  depends_on:
+  - fig8-human-putative-mc
