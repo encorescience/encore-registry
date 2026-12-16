@@ -35,20 +35,27 @@ outcomes:
     2 to 5 0.645 and -0.099 mV). Of all 80 ordered pairs, 13 are connected and 2 facilitate, H114_cell1
     ch3 to ch1 (-0.051 against 0.650 mV; ch1 sag 0.03) and H115_cell2 ch0 to ch1 (1.490 against 2.750
     mV, with the 4 of 71 windows in which ch1 fires left out). H115_cell2 ch1 also fires during ch0''s
-    train (0.82 APs per sweep in 6 of 11 sweeps, against 0.11 spontaneously), as the paper describes for
-    human putative MCs, but has no step recording, so its sag, rebound and accommodation cannot be measured.
-    Its spike-triggered average in ch3 (-0.726 mV, 1 to 15 ms) is below shift predictors (-0.005, SD 0.083)
-    but not below averages triggered 15 to 50 ms before its APs (-0.138, SD 0.677, z -0.87); the average
-    falls before the AP, and driving ch1 evokes nothing in ch3 (+0.051 mV, null SD 0.079). No time-locked
-    IPSP is found in any third cell. The intrinsic features are found in some cells and a facilitating
-    input that drives firing in another, but no recorded cell is shown to carry all four features and
-    no complete loop is found. This is taken as the criterion''s partial outcome, reading ''the interneuron
-    features are found'' as the features being present in the recordings; a reading that requires one
-    cell to carry all four would give not_reproduced. The statement''s claim that such cells mediate disynaptic
-    inhibition is not supported by these data; the morphology (L1 axon) is not in the dataset. Question
-    for the paper''s authors: how were human putative MCs identified physiologically (the sag, rebound
-    and accommodation criteria, and the AP threshold definition), and which recordings in AXTS-EN0 are
-    the pyramidal cells and putative MCs of Fig. 8 and 10?'
+    train (0.82 APs per sweep from 200 to 845 ms in 6 of 11 sweeps, against 0.11 in the baseline of other
+    sweeps), but in the same sweeps it fires 0.27 APs per sweep from 1200 to 1845 ms, so the excess tied
+    to the train is 0.55 APs per sweep (0.64 within the 150 ms train), and 9 of the 18 APs used below
+    fall after 845 ms. This excess is as the paper describes for human putative MCs, but the cell has
+    no step recording, so its sag, rebound and accommodation cannot be measured. Its spike-triggered average
+    in ch3 (-0.726 mV, 1 to 15 ms) is below shift predictors (-0.005, SD 0.083) but not below averages
+    triggered 15 to 50 ms before its APs (-0.138, SD 0.677, z -0.87), and driving ch1 evokes nothing in
+    ch3 (+0.051 mV, null SD 0.079). With only the APs the train evokes, the average is -0.037 mV (9 APs,
+    200 to 845 ms) and -0.102 mV (7 APs, 200 to 350 ms), within the shift predictors (z -0.17 and -0.41).
+    No time-locked IPSP is found in any third cell under any trigger set. The intrinsic features are found
+    in some cells and a facilitating input that drives firing in another, but under every threshold setting
+    0 candidates receive a facilitating input or are driven to fire, so no recorded cell is shown to carry
+    all four features, and no complete loop is found. This is taken as the criterion''s partial outcome,
+    reading ''the interneuron features are found'' as the features being present in the recordings; a
+    reading that requires one cell to carry all four gives not_reproduced. The verifier''s second round
+    reads the criterion that way, and not_reproduced is proposed for a third round (see proposed). The
+    statement''s claim that such cells mediate disynaptic inhibition is not supported by these data; the
+    morphology (L1 axon) is not in the dataset. Question for the paper''s authors: how were human putative
+    MCs identified physiologically (the sag, rebound and accommodation criteria, and the AP threshold
+    definition), and which recordings in AXTS-EN0 are the pyramidal cells and putative MCs of Fig. 8 and
+    10?'
   deviations:
   - Assumption. The paper does not define sag, rebound spike or accommodation. Sag ratio (peak minus steady
     state over peak minus baseline, at the most negative step down to -250 pA, the range both step protocols
@@ -67,6 +74,21 @@ outcomes:
   - Cells are matched across the step and connectivity files of a cluster by channel, an assumption. In
     H115_cell2, whose files are 57 min apart and whose channels 1 and 2 hold a cell in one file only,
     no cell is matched.
+  - Assumption. The outcome reads the criterion's partial clause ("the interneuron features are found
+    without a complete loop") as the features being present in the recordings, though in different cells.
+    The other reading, that one cell must carry the intrinsic features and a facilitating input, finds
+    0 such cells under every threshold setting and gives not_reproduced (notebook, the cell after fig8-loop-sta).
+  proposed:
+    outcome: not_reproduced
+    reason: The criterion's partial clause most naturally refers to one interneuron that shows a sag,
+      a rebound spike, accommodation and facilitating EPSPs, as the verifier's second round reads it.
+      Under every threshold setting (main, lenient, strict) 0 candidates receive a facilitating input
+      or are driven to fire. The one cell that receives a facilitating input and fires during the train,
+      H115_cell2 ch1, has no step recording, its excess firing tied to the train is 0.55 APs per sweep
+      (0.82 from 200 to 845 ms against 0.27 from 1200 to 1845 ms), and with only its train-evoked APs
+      its spike-triggered average in ch3 is within the shift predictors (-0.037 mV, z -0.17, 200 to 845
+      ms; -0.102 mV, z -0.41, 200 to 350 ms). No recorded cell is shown to be such an interneuron, and
+      no loop is found, so neither the full nor the partial outcome holds under this reading.
 - claim: fig7-human-lateral-inhibition
   outcome: blocked
   blocked_by: data_missing
@@ -80,9 +102,10 @@ outcomes:
     above 3 SDs of the smoothed baseline, delay of 20 ms or more) lists 44 of 80 ordered pairs at 100
     Hz with mean amplitude 0.40 mV, delay 253.9 ms and duration 198.5 ms (10 still above 20% at 845 ms);
     the rule picks up slow fluctuations and selects pairs differently from the paper (n = 5), so these
-    values are not evidence and not comparable with Fig. 7. Clear delayed hyperpolarizations are present
-    in some pairs (H115_cell1 ch0 to ch1 1.095 mV, ch1 to ch0 1.492 mV), consistent with the statement's
-    first part, which the criterion does not test alone.
+    values are not evidence and not comparable with Fig. 7. The largest listed responses, H115_cell1 ch1
+    to ch0 (1.492 mV) and ch0 to ch1 (1.095 mV), begin 35.2 ms after the train start, during the train,
+    and 137.5 ms after it; the second is still above 20% at 845 ms and may be slow drift. The statement's
+    first part, which the criterion does not test alone, is therefore neither supported nor excluded.
 - claim: fig9-human-ach-lateral-inhibition
   outcome: blocked
   blocked_by: data_missing
@@ -569,3 +592,175 @@ verifications:
       human temporal cortex only and has no mouse or optogenetic records. Nothing in these claims can
       be tested.'
     response: No change.
+- date: '2026-12-16'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 2. The full executed notebook of the round-1 revision, with its conclusions and summary,
+    the helper module lateral.py, the claims file, the attempt record and the paper's full text. No finding
+    was rated critical, so none was reviewed under findings; the verifier agreed with the ratings and
+    would raise none. Its report is transcripts/obermayer-2018/verifier-2-report.md.
+  results:
+  - claim: fig8-human-putative-mc
+    agrees: false
+    outcome: not_reproduced
+    reason: 'I disagree; I would rate it not_reproduced. My round-1 ''partial (weak)'' rested on one lenient-setting
+      candidate with a facilitating input, H114_cell1 ch1; with sag measured at -250 pA it drops out (sag
+      0.03, cell 21). Under every setting no candidate receives any detected connection, let alone a facilitating
+      one (cell 24: ''receiving a connection 0'' under main and strict; under lenient, 1 cell with depressing
+      inputs). The one facilitating input to a firing cell goes to H115_cell2 ch1, which has no step recording
+      (cell 31). So no recorded cell is shown to be ''such an interneuron''. The criterion''s partial
+      clause (''the interneuron features are found without a complete loop'') most naturally refers back
+      to that interneuron. The record''s reading (features scattered across different cells count) is
+      stated in the notes and in cell 33 but is not listed among the deviations, though it is the assumption
+      the outcome turns on. The other assumptions (feature thresholds, ''no excitatory output'' as the
+      interneuron proxy, channel matching across files) are stated and reasonable as disclosed choices.
+      The claims file does not misread the paper here; the partial clause is ambiguous. Remaining: the
+      ch1 firing claim overstates train-driven firing (the 0.11 is from the 0 to 190 ms baseline only,
+      while ch1 fires often after the 845 ms window ends, 9 APs in ch0-drive sweeps and 7 in ch3-drive
+      sweeps, and its baseline rises 5.46 mV across the file); ''not grouped in the train'' holds only
+      for the full set of 18 triggers (7 of the 9 in-window APs fall 38 to 150 ms after train onset);
+      ''The average already falls before the AP'' shows only in the figure, not in the printed trend control;
+      spike_triggered averages every AP of the firing cell across the 2 s sweep, so about half of the
+      18 triggers are not interneuron APs evoked by the presynaptic train, which dilutes the loop test
+      and weakens the ''no loop'' result as a test, without creating a false loop. Point 3 of round 1
+      (the interneuron proxy) is now disclosed but inherent to the data and still limits fig8. README:
+      ''per cluster a current-step recording'', though H116_cell1 has none (cell 17).'
+    response: 'Kept partially_reproduced, as a round-2 revision may not change an outcome, and proposed
+      not_reproduced under proposed for a third round. Added a cell after fig8-loop-sta that compares
+      the firing cells'' APs from 200 to 845 ms with a late window of the same sweeps (H115_cell2 ch1
+      0.82 against 0.27 APs per sweep, an excess of 0.55, 0.64 within the 150 ms train), repeats the spike-triggered
+      averages with only the APs from 200 to 845 ms and from 200 to 350 ms (H115_cell2 ch1 to ch3 -0.037
+      and -0.102 mV, z -0.17 and -0.41; no time-locked IPSP under any trigger set), and counts candidates
+      that receive a facilitating input, are driven to fire and precede a time-locked IPSP (0 under every
+      setting). The outcome reading is now listed as an assumption among the deviations. The conclusion,
+      the Summary, the README and the notes now give the late-window comparison in place of 0.82 against
+      0.11 alone; ''not grouped in the train'' and ''The average already falls before the AP'' are removed,
+      and the conclusion says that 9 of the 18 triggers fall after 845 ms. The README and the notebook
+      header now say that H116_cell1 has no step recording. Not done: the baseline rise of H115_cell2
+      ch1 is not removed from the firing counts; the late-window comparison within the same sweeps is
+      the control used.'
+  - claim: fig7-human-lateral-inhibition
+    agrees: true
+    outcome: blocked
+    reason: 'Blocked: I agree. All 1884 pulse epochs have a 10 ms period and 15 pulses, and no file sets
+      an increment or a user list (cell 6). Cell 36: ''Clear delayed hyperpolarizations after the train
+      ... H115_cell1 ... ch1 to ch0, 1.492 mV'' (repeated in the fig7 notes): cell 35 gives that response''s
+      onset as 35.2 ms after train start, which is during the 150 ms train, not after it, and ch0 to ch1
+      is flagged truncated (still above 20% at 845 ms, duration 507.5 ms), so it may be slow drift.'
+    response: 'No change of outcome. The conclusion (now cell 38) and the notes no longer call these clear
+      delayed hyperpolarizations after the train: they give the onsets (35.2 ms, during the train, and
+      137.5 ms) and say that ch0 to ch1 is still above 20% at 845 ms and may be slow drift.'
+  - claim: fig9-human-ach-lateral-inhibition
+    agrees: true
+    outcome: blocked
+    reason: 'Blocked (data_missing): I agree. Cell 4 shows no tags, and the longest file is 12.5 min.
+      Cell 38 shows unlabelled drift.'
+    response: No change.
+  - claim: fig10e-human-mc-depolarized
+    agrees: true
+    outcome: blocked
+    reason: 'Blocked (data_missing): I agree. Cell 4 shows no tags, and the longest file is 12.5 min.
+      Cell 38 shows unlabelled drift.'
+    response: No change.
+  - claim: fig10e-human-mc-firing
+    agrees: true
+    outcome: blocked
+    reason: 'Blocked (data_missing): I agree. Cell 4 shows no tags, and the longest file is 12.5 min.
+      Cell 38 shows unlabelled drift.'
+    response: No change.
+  - claim: supfig1-two-ipsp-clusters
+    agrees: true
+    outcome: blocked
+    reason: 'Blocked (data_missing): I agree. Cell 1 lists only human ABF files.'
+    response: No change of outcome. The Summary and the README said 18 mouse claims; they now say 19.
+  - claim: methods-ipsp-incidence
+    agrees: true
+    outcome: blocked
+    reason: 'Blocked (data_missing): I agree. Cell 1 lists only human ABF files.'
+    response: No change of outcome. The Summary and the README said 18 mouse claims; they now say 19.
+  - claim: fig1e-delayed-ipsp-enhanced
+    agrees: true
+    outcome: blocked
+    reason: 'Blocked (data_missing): I agree. Cell 1 lists only human ABF files.'
+    response: No change of outcome. The Summary and the README said 18 mouse claims; they now say 19.
+  - claim: fig1f-fast-ipsp-unaffected
+    agrees: true
+    outcome: blocked
+    reason: 'Blocked (data_missing): I agree. Cell 1 lists only human ABF files.'
+    response: No change of outcome. The Summary and the README said 18 mouse claims; they now say 19.
+  - claim: supfig2-s1-opto-enhanced
+    agrees: true
+    outcome: blocked
+    reason: 'Blocked (data_missing): I agree. Cell 1 lists only human ABF files.'
+    response: No change of outcome. The Summary and the README said 18 mouse claims; they now say 19.
+  - claim: supfig2-bath-ach-ipsp
+    agrees: true
+    outcome: blocked
+    reason: 'Blocked (data_missing): I agree. Cell 1 lists only human ABF files.'
+    response: No change of outcome. The Summary and the README said 18 mouse claims; they now say 19.
+  - claim: fig2c-frequency-independent
+    agrees: true
+    outcome: blocked
+    reason: 'Blocked (data_missing): I agree. Cell 1 lists only human ABF files.'
+    response: No change of outcome. The Summary and the README said 18 mouse claims; they now say 19.
+  - claim: fig3-nicotinic-not-muscarinic
+    agrees: true
+    outcome: blocked
+    reason: 'Blocked (data_missing): I agree. Cell 1 lists only human ABF files.'
+    response: No change of outcome. The Summary and the README said 18 mouse claims; they now say 19.
+  - claim: fig4d-opto-depolarizes-mc
+    agrees: true
+    outcome: blocked
+    reason: 'Blocked (data_missing): I agree. Cell 1 lists only human ABF files.'
+    response: No change of outcome. The Summary and the README said 18 mouse claims; they now say 19.
+  - claim: fig4d-bath-ach-depolarizes-mc
+    agrees: true
+    outcome: blocked
+    reason: 'Blocked (data_missing): I agree. Cell 1 lists only human ABF files.'
+    response: No change of outcome. The Summary and the README said 18 mouse claims; they now say 19.
+  - claim: fig4e-combined-mc-depolarization
+    agrees: true
+    outcome: blocked
+    reason: 'Blocked (data_missing): I agree. Cell 1 lists only human ABF files.'
+    response: No change of outcome. The Summary and the README said 18 mouse claims; they now say 19.
+  - claim: fig4f-linear-summation
+    agrees: true
+    outcome: blocked
+    reason: 'Blocked (data_missing): I agree. Cell 1 lists only human ABF files.'
+    response: No change of outcome. The Summary and the README said 18 mouse claims; they now say 19.
+  - claim: fig5b-pc-mc-epsp-unaffected
+    agrees: true
+    outcome: blocked
+    reason: 'Blocked (data_missing): I agree. Cell 1 lists only human ABF files.'
+    response: No change of outcome. The Summary and the README said 18 mouse claims; they now say 19.
+  - claim: fig5d-mc-pc-ipsp-unaffected
+    agrees: true
+    outcome: blocked
+    reason: 'Blocked (data_missing): I agree. Cell 1 lists only human ABF files.'
+    response: No change of outcome. The Summary and the README said 18 mouse claims; they now say 19.
+  - claim: supfig3-opto-pc-mc-epsp-unaffected
+    agrees: true
+    outcome: blocked
+    reason: 'Blocked (data_missing): I agree. Cell 1 lists only human ABF files.'
+    response: No change of outcome. The Summary and the README said 18 mouse claims; they now say 19.
+  - claim: fig6-presynaptic-vm-unchanged
+    agrees: true
+    outcome: blocked
+    reason: 'Blocked (data_missing): I agree. Cell 1 lists only human ABF files.'
+    response: No change of outcome. The Summary and the README said 18 mouse claims; they now say 19.
+  - claim: fig6c-mc-ap-delay
+    agrees: true
+    outcome: blocked
+    reason: 'Blocked (data_missing): I agree. Cell 1 lists only human ABF files.'
+    response: No change of outcome. The Summary and the README said 18 mouse claims; they now say 19.
+  - claim: fig6c-mc-ap-number
+    agrees: true
+    outcome: blocked
+    reason: 'Blocked (data_missing): I agree. Cell 1 lists only human ABF files.'
+    response: No change of outcome. The Summary and the README said 18 mouse claims; they now say 19.
+  - claim: fig6c-mc-threshold-frequency-unchanged
+    agrees: true
+    outcome: blocked
+    reason: 'Blocked (data_missing): I agree. Cell 1 lists only human ABF files.'
+    response: No change of outcome. The Summary and the README said 18 mouse claims; they now say 19.
+  findings: []

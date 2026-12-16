@@ -307,13 +307,14 @@ def spontaneous_aps(Y, t, ch):
     return n / len(sw) / 190.0 * 645.0
 
 
-def spike_triggered(Y, t, drive, cell, target, shift=0, pre_ms=10.0, post_ms=50.0, offset_ms=0.0):
+def spike_triggered(Y, t, drive, cell, target, shift=0, pre_ms=10.0, post_ms=50.0, offset_ms=0.0, window=None):
     """Average of `target` around the APs of `cell` in the sweeps that drive `drive`, each
     segment referred to its mean over the pre_ms before the AP. With shift k the AP times
     of sweep j are applied to sweep j+k of the same condition (the shift predictor, which
     keeps the relation to the train and breaks the locking to the APs). With offset_ms the
     trigger is moved that far from each AP (negative: before it), a control for a slow
-    trend that is not locked to the AP. Returns the time
+    trend that is not locked to the AP. With window (start, end) in ms, only the APs of
+    `cell` in that part of the sweep are used. Returns the time
     base (ms from the AP), the average, and the number of APs."""
     fs = int(round(1.0 / (t[1] - t[0])))
     sw = list(np.arange(drive, Y.shape[0], 4))
@@ -321,6 +322,8 @@ def spike_triggered(Y, t, drive, cell, target, shift=0, pre_ms=10.0, post_ms=50.
     for j, s in enumerate(sw):
         src = sw[(j + shift) % len(sw)]
         for ts in ap_peaks(Y[src, cell], t):
+            if window is not None and not (window[0] <= ts < window[1]):
+                continue
             i = int(np.searchsorted(t, ts + offset_ms))
             if i - int(pre_ms * fs) < 0 or i + int(post_ms * fs) > Y.shape[2]:
                 continue
