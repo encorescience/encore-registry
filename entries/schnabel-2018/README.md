@@ -30,11 +30,15 @@ receptive field mapping (Figure 3D) are not in it.
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the reasoning
 and the differences from the paper's method.
 
-The partial outcomes come from the claims file's readings of the Methods (per-channel SNR of 2,
-channels averaged per layer, d' per recording site). The authors' code deposited with the data
-departs from the Methods in places (SNR threshold 3, d' on layer averages, an interpolated depth
-grid, missing layers filled with the mean) and, run as a variant, gives the paper's laminar
-statistics and d' values. The attempt record, with the reasons and the differences from the
+The outcomes for the laminar figure-ground and edge modulation (partial) and for d' (not
+reproduced) come from the claims file's readings of the Methods (per-channel SNR of 2, channels
+averaged per layer, d' per recording site). The authors' code deposited with the data departs from
+the Methods in places (SNR threshold 3, d' on layer averages, an interpolated depth grid, missing
+layers filled with the mean) and, run as a variant, gives the paper's statistics for those two
+laminar claims and its d' values; for the hole response by layer it gives L2/3 against L4 at
+p = 0.05. The two partial outcomes of Figure 3B have another source: the early-window effects the
+paper reports as absent are present under every reading, and for the edge under the authors' code
+too (p = 0.0033), so their cause is not known. The attempt record, with the reasons and the differences from the
 paper's method, is [`attempts/schnabel-2018-01.yaml`](../../attempts/schnabel-2018-01.yaml).
 
 Checks made on the data: counts of penetrations, conditions and single units against the paper;
@@ -43,7 +47,7 @@ and a shuffled control; duplicate penetrations and sorted clusters; the stored a
 the stored trials (they match after an undocumented moving average of about 11 samples); the
 variables of the FG and UnitData files (no receptive field data); sampling rate and time base.
 
-- `reproduce_schnabel_2018.ipynb`: the analysis. It takes about 20 minutes, most of it the
+- `reproduce_schnabel_2018.ipynb`: the analysis. It takes about 13 minutes, most of it the
   latency bootstraps.
 - `fg.py`: streaming the files, the per-penetration reductions, SNR and normalization, layers,
   d', the latency fit of the authors' code, the CSD and the cluster test, and the single-unit

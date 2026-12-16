@@ -217,19 +217,22 @@ outcomes:
   deviations: *id002
 - claim: fig4ab-single-units
   outcome: reproduced
+  assumed: true
   notebook: reproduce_schnabel_2018.ipynb
   output: claim:fig4ab-single-units
   notes: 85 single units, 59 with the edge, the paper's counts. Early, figure vs ground t(84) = 1.17, p = 0.25;
     edge vs ground t(58) = 2.13, p = 0.037. Late, edge vs ground t(58) = 5.61, p = 6e-07; figure vs ground t(84)
     = 5.02, p = 2.8e-06. All match the paper to the first decimal. Without the two hand exclusions the early edge
-    effect is t(60) = 1.95, p = 0.056. Late figure minus ground is positive in 24 of 25 Douwe units but 8 of 17
+    effect is t(60) = 1.95, p = 0.056, so the outcome rests on the exclusions, which the paper does not mention
+    and which are kept because they give the paper's 85 and 59 units. Late figure minus ground is positive in 24 of 25 Douwe units but 8 of 17
     Luigi units.
   deviations: &id003
   - Baseline is the 100 ms before onset that the files hold; the Methods (Normalization and statistics) give a 200
     ms pre-stimulus window.
   - Single units are selected with the Methods' rules as SUA_analysis.m computes them (SNR from testSUResponse.m,
     ISI share below 3 ms, maximum of the smoothed evoked rate above 2 Hz), including the code's hand exclusion of
-    clusters 363 and 388; without it 87 units (61 with edge) are shown as a variant.
+    clusters 363 and 388, which the paper does not mention and which is kept because it gives the paper's 85 and
+    59 units; without it 87 units (61 with edge) are shown as a variant.
   - Firing rates are the means of the deposited PSTH (spikes/s) over each window.
 - claim: fig4cd-single-unit-hole
   outcome: reproduced
@@ -269,7 +272,8 @@ outcomes:
     0.16 and L5 < L4 from 0.028 to 0.15, never both below 0.05; uncorrected they are 0.014 to 0.027 and 0.0047 to
     0.025. The authors' code variant gives F(1.36, 38.1) = 6.38, p = 0.0094, L5 < L2/3 p = 0.017 and L5 < L4 p =
     0.025, the paper's numbers exactly, so the difference lies in the code's channel and layer handling, which departs
-    from the Methods' SNR of 2.
+    from the Methods' SNR of 2. The criterion defines only a reproduced outcome; partially reproduced is this attempt's
+    judgement, as the layer effect holds and the post hoc tests do not.
   deviations: &id004
   - Baseline is the 100 ms before onset that the files hold; the Methods (Normalization and statistics) give a 200
     ms pre-stimulus window.
@@ -348,7 +352,7 @@ outcomes:
 findings:
 - kind: metadata_error
   about: data
-  severity: major
+  severity: critical
   notebook: reproduce_schnabel_2018.ipynb
   output: finding-channeldepth-sign
   statement: SUA/channeldepth.mat and MUA_LFP/channeldepth.mat, described as the channel depth information, apply
@@ -423,7 +427,8 @@ findings:
     it computes d' on the layer-averaged trial signal of each penetration (Results, individual MUA recording sites);
     its Figure 6 CSD uses a 100 um spacing (justCSD with 32 rows of a 481-row grid; Methods, h = 0.2 mm); and its
     L2/3 rows run to 350 um (Methods, the shallowest 200 um above L4). With these choices the code gives the paper's
-    laminar statistics and d' values, which the Methods' own rules do not.
+    statistics for the laminar figure-ground and edge modulation and its d' values, which the Methods' own rules
+    do not.
 - kind: selection_undocumented
   about: paper
   statement: SUA_analysis.m excludes two clusters that pass the Methods' single-unit rules by hand (clusters 363
@@ -491,7 +496,7 @@ verifications:
     agrees: false
     outcome: not_reproduced
     reason: The late ANOVA holds (p = 2.7e-12, or 1.3e-10 under the paired reading), and so does edge > figure.
-      But figure > ground fails Bonferroni under both readings (p x 6 = 0.17 and 0.20; 0.013 to 0.26 across seeds).
+      But figure > ground fails Bonferroni under both readings (p x 6 = 0.17 and 0.20; 0.13 to 0.26 across seeds).
       An early comparison is also significant, edge vs figure p = 0.0086, ANOVA of the three p = 0.027. The criterion's
       partial outcome needs every late result to hold, so it does not apply. The site itself is confirmed, exactly
       66 figure and 66 ground trials, which fits F(3,195). (Problem 8) The early-window comparisons were run only
@@ -623,3 +628,168 @@ verifications:
       the sinks merge, as the verifier says. With h = 100 um they are separate, and the L2/3 cluster's lower edge
       moves from 200 um at 80 to 90 ms to 25 to 50 um at 100 to 130 ms, followed by a deep sink from 119 ms. Notes
       and conclusion say so. Outcome unchanged.
+- date: '2026-12-16'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 2. The full executed notebook of the revision after round 1, with its conclusions and summary,
+    the helper module fg.py, the claims file and this attempt record, with the paper's full text. Its report is
+    transcripts/schnabel-2018/verifier-2-report.md.
+  results:
+  - claim: beh-stage1-learning
+    agrees: true
+    outcome: blocked
+    reason: Agreed. Cell 12 lists the variables in an FG file and a UnitData file, and the fields of a unit; none
+      of them holds the behavioural data.
+    response: No change.
+  - claim: beh-stage2-no-cost
+    agrees: true
+    outcome: blocked
+    reason: Agreed, as for beh-stage1-learning.
+    response: No change.
+  - claim: beh-stage3-no-immediate-transfer
+    agrees: true
+    outcome: blocked
+    reason: Agreed, as for beh-stage1-learning.
+    response: No change.
+  - claim: beh-stage3-sessions-to-criterion
+    agrees: true
+    outcome: blocked
+    reason: Agreed, as for beh-stage1-learning.
+    response: No change.
+  - claim: beh-size-generalization
+    agrees: true
+    outcome: blocked
+    reason: Agreed, as for beh-stage1-learning.
+    response: No change.
+  - claim: beh-position-generalization
+    agrees: true
+    outcome: blocked
+    reason: Agreed, as for beh-stage1-learning.
+    response: No change.
+  - claim: beh-phase-generalization
+    agrees: true
+    outcome: blocked
+    reason: Agreed, as for beh-stage1-learning.
+    response: No change.
+  - claim: rf-size-and-centering
+    agrees: true
+    outcome: blocked
+    reason: Agreed. Cell 12 now lists the variables in an FG file and a UnitData file, and the fields of a unit.
+      None of them holds receptive-field data.
+    response: No change.
+  - claim: fig2e-example-site
+    agrees: true
+    outcome: not_reproduced
+    reason: Agreed (cell 22). Figure > ground has Bonferroni p = 0.17 and 0.2, and 0.13 to 0.26 across the five
+      draws. Corrected over only two comparisons it is still 0.058 and 0.068. One early comparison is significant
+      under both readings. The round-1 reason in the record, copied from the round-1 report, gives 0.013 to 0.26
+      across seeds; cell 22 shows 0.13 to 0.26, and the error is the verifier's.
+    response: The round-1 reason now reads 0.13 to 0.26, as the verifier corrects it. Outcome unchanged.
+  - claim: fig3b-edge-late
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agreed (cells 26 and 27). The early-window effects remain under every reading and under the authors'
+      code for the edge (p = 0.0033); the cause of the difference from the paper (p = 0.058 and 0.144) is now unknown.
+      The README sentence that the partial outcomes come from the claims file's readings of the Methods does not
+      hold here, since the authors' code also gives a significant early effect.
+    response: The README now says that the two partial outcomes of Figure 3B do not come from the claims file's readings,
+      that the early effect is present under every reading and for the edge under the authors' code (p = 0.0033),
+      and that its cause is not known. Outcome unchanged.
+  - claim: fig3b-figure-late
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agreed (cells 26 and 27). The early-window effects remain under every reading.
+    response: README corrected as for fig3b-edge-late. Outcome unchanged.
+  - claim: fig3e-dprime
+    agrees: true
+    outcome: not_reproduced
+    reason: Agreed (cell 30). The claims file follows the paper's text ("MUA sites"), so it does not misread the
+      paper. The match from the authors' code is correctly reported as a variant only. The README lists the d' outcome
+      among the partial outcomes, but it is not reproduced, not partial.
+    response: The README now names the d' outcome as not reproduced. Outcome unchanged.
+  - claim: fig3a-hole-delayed-response
+    agrees: true
+    outcome: reproduced
+    reason: Agreed (cell 39). The tie shares and tie-rule p values check out.
+    response: No change.
+  - claim: latency-visual-before-modulation
+    agrees: true
+    outcome: reproduced
+    reason: Agreed (cell 34).
+    response: No change.
+  - claim: latency-edge-equals-figure
+    agrees: true
+    outcome: reproduced
+    reason: Agreed (cell 36). The claims file leaves the resampling unit to the author. Both units agree, so no assumption
+      is needed. No tie rule gives p < 0.05; the lowest is p = 0.051.
+    response: No change.
+  - claim: fig4ab-single-units
+    agrees: true
+    outcome: reproduced
+    reason: Agreed (cell 42), but "reproduced" depends on the code's hand exclusion of clusters 363 and 388, which
+      the paper does not mention. Without it, the early edge test gives p = 0.056 and that part fails. The exclusion
+      is stated in the deviations and is reasonable, because it gives the paper's 85 and 59 units. Since the outcome
+      depends on it, it should be marked assumed.
+    response: The outcome is now marked assumed, and its notes, deviation and conclusion (cell 43) say that it rests
+      on the two exclusions and why they are kept. Outcome unchanged.
+  - claim: fig4cd-single-unit-hole
+    agrees: true
+    outcome: reproduced
+    reason: Agreed (cell 44). The label "60 units, no hand exclusions" heads lines that print 61 units; this is cosmetic.
+    response: The label is now computed from the unit list and reads 61 units. Outcome unchanged.
+  - claim: fig5a-sustained-deep
+    agrees: true
+    outcome: reproduced
+    reason: Agreed (cell 48).
+    response: No change.
+  - claim: fig5b-laminar-figure-ground
+    agrees: true
+    outcome: partially_reproduced
+    reason: The criterion defines only "reproduced"; it has no partial clause. "Partially reproduced" is the author's
+      own judgement (the layer effect holds, the post hoc tests fail). It is reasonable, but the record should say
+      that the criterion does not define it.
+    response: The notes and the conclusion (cell 51) now say that the criterion defines only a reproduced outcome
+      and that partially reproduced is this attempt's judgement. Outcome unchanged.
+  - claim: fig5b-laminar-edge
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agreed (cell 52).
+    response: No change.
+  - claim: fig5a-laminar-hole
+    agrees: true
+    outcome: reproduced
+    reason: Agreed (cell 54). The README's statement that the authors'-code variant gives the paper's laminar statistics
+      is overstated here, as under that variant L2/3 vs L4 is p = 0.05, against the paper's all p < 0.05.
+    response: The README and finding 9 now say the code gives the paper's statistics for the laminar figure-ground
+      and edge modulation, and the README gives the hole variant's L2/3 against L4 p = 0.05. Outcome unchanged.
+  - claim: fig6a-csd-feedforward
+    agrees: true
+    outcome: reproduced
+    reason: Agreed (cell 58). The cluster table confirms that the L5 sink is part of one cluster, and the conclusion
+      now says so.
+    response: No change.
+  - claim: fig6b-figure-sink-l23
+    agrees: true
+    outcome: reproduced
+    reason: Agreed (cell 60).
+    response: No change.
+  - claim: fig6d-hole-csd
+    agrees: true
+    outcome: reproduced
+    reason: Agreed (cell 62). Under the primary h = 200 um the lower-edge test passes only literally. The outcome
+      rests on the h = 100 um variant, which the claims file names; with it the L2/3 sink is its own cluster and its
+      lower edge goes from 200 um to 25 to 50 um.
+    response: No change; the notes and conclusion already say this. The README gave the run as about 20 minutes, against
+      14.4 min printed; it now says about 13 minutes (12.4 min in this run).
+  findings:
+  - finding: 1
+    agrees: false
+    severity: critical
+    reason: Cell 7 shows that channeldepth.mat equals (c - 8.5) x 100 + (sinkmax - sinkmax(1)) x 3.125 for all 29
+      penetrations, the opposite sign to the Shiftby slicing alignment (cell 19). With channeldepth.mat depths the
+      early background sink scatters more than with no alignment at all (SD 208.5 um, against 134.1 unaligned and
+      91.9 with the code's alignment, cell 6), and sinkmax correlates +0.73 with the channel of the sink. The depth
+      error reaches about 540 um. This is depth or layer labelling filed wrong in a file described as the channel-depth
+      information, and nothing in the files shows it; any laminar or single-unit layer analysis that takes the file
+      as given would come out wrong, which fits the definition of critical.
+    response: Changed the severity from major to critical, as the verifier rates it.
