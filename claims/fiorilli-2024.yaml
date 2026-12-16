@@ -50,7 +50,13 @@
 #   form with p0 in the standard error gives 2.71. That form is taken as the paper's. What p0 is
 #   for each analysis, and the size of the Bonferroni family, are open where a claim says so.
 #   Several printed P values exceed 1 (P = 3.995), which suggests p values multiplied by the
-#   family size and not capped.
+#   family size and not capped. The printed pairs of Z and P bear this out and show the test is
+#   one-sided (P = upper-tail p of Z times the family size, uncapped). Families: 4 for Fig. 2
+#   (Z = -3.06 gives 0.999 x 4 = 3.995; Z = 1.24 and 2.02 give 0.426 and 0.086), Fig. 3e (all four
+#   pairs) and Fig. 5f (Z = 2.34, P = 0.04); 8 for Fig. 4c (three of its four pairs; V2L T > V,
+#   Z = 2.22 with P = 0.152, fits none); about 7 for Fig. 3d HPC (Z = 2.98, P = 0.010); 1 for
+#   Fig. 10f, whose printed P values are uncorrected one-sided p values though the text says
+#   Bonferroni corrected.
 # - GLM: Poisson regression (Statsmodels) on binary trial variables, fitted independently at each
 #   time point; significance of a predictor by a Z-statistic against a fit without that
 #   predictor; p values over time Benjamini-Hochberg corrected per cell (Methods, Generalized
@@ -176,10 +182,11 @@ claims:
   quote: Multisensory sampling improved task performance regardless of the number of touches
   criterion: Performance as a function of the number of touch epochs during sampling, for tactile
     and multisensory trials, with linear fits and 95% CIs (Fig. 1e legend). The binning of touch
-    counts and the unit (trials pooled or per session) are not given; a standard choice is made
-    (performance per touch count, trials pooled, counts with at least 10 trials). Reproduced when
-    the multisensory fit lies above the tactile fit over the whole range of touch counts. No test
-    is reported.
+    counts and the unit are not given and could change the outcome; the readings are (a)
+    fraction correct per touch count with trials pooled over sessions, (b) fraction correct per
+    touch count per session. The range of touch counts fitted is open; the attempt reports the
+    trials per count. Reproduced when, under one reading, the multisensory fit lies above the
+    tactile fit over the range of touch counts shared by both. No test is reported.
 - id: fig2d-per-no-sampling-preference
   statement: PER cells did not preferentially discharge during object sampling (6.7% of cells
     peaked then, not above chance).
@@ -206,7 +213,13 @@ claims:
     is the epoch's share of the warped time axis (uniformly distributed events, Fig. 2d legend).
     The extent of the warped axis is not given; the readings are (a) from 8 s before to 5 s after
     the NPR, the window of the firing-rate criterion, and (b) the axis shown in Fig. 2c, from the
-    start of sampling to the end of the analysed post-NPR period. The paper reports Z = -3.06
+    start of sampling to the end of the analysed post-NPR period. The reported Z values, with the
+    single-unit counts as n and the observed proportion in the standard error, imply chance
+    levels of about 0.125 for the 1 s after the NPR (all four areas of Fig. 2e), 0.12 for
+    sampling (PER) and 0.10 to 0.11 for the choice phase (S1BF, V2L), so an axis of about 8 s;
+    reading (a) gives 1/13 = 0.077 for the 1 s after the NPR and does not fit. Reading (b) is
+    taken, with an axis whose epoch shares match these implied chance levels, and (a) is shown as
+    a variant. The chance levels used are reported. The paper reports Z = -3.06
     with a Bonferroni-corrected P = 3.995 (not a probability; left out of statistics). A claim of
     absence on the paper's test, the proportion z-test with Bonferroni correction over the 4
     areas; reproduced when the PER fraction is not significantly above chance and within
@@ -349,9 +362,12 @@ claims:
     without touch (V > T) and 31.0% with touch (VT > T). V2L values within 10% of either pair
     count. Open details, with readings. p0, (a) 0.05, the one-sided test level; (b) the mean
     fraction of cells significant in the surrogate distributions. Denominator, (a) all single
-    units of the area; (b) units with trials of all three modalities in their session. Bonferroni
-    family, (a) the 4 areas; (b) 4 areas times 2 contrasts. Whether the rate is the raw spike
-    count or the convolved rate is not stated; the raw count in the window is a standard choice.
+    units of the area; (b) units with trials of all three modalities in their session. With
+    p0 = 0.05 the reported Z values imply n of about 240 to 250 for V2L, 140 for HPC and PER and
+    70 for S1BF, fewer than the single-unit counts, which favours denominator (b). Bonferroni
+    family, (a) the 4 areas; (b) 4 areas times 2 contrasts; the HPC pair (Z = 2.98, P = 0.010)
+    fits a one-sided p times about 7, closer to (b). The rate, (a) the spike count in the window;
+    (b) the mean of the convolved rate over the window; the paper does not say which.
     Reproduced when, under one combination of readings, V2L and HPC are significantly above
     chance for both contrasts and the percentages are within tolerance.
 - id: fig3d-light-onset-absent-s1bf-per
@@ -443,7 +459,8 @@ claims:
     window, with 1000 label permutations; suppressed when below and enhanced when above the
     two-sided 95% CI of the surrogate distribution (Methods, Light and touch onset modulation
     indices; Fig. 3e legend). p0 readings, (a) 0.025 per direction, the two-sided level, (b) the
-    surrogate fraction; Bonferroni family readings as in fig3d-light-onset-v2l-hpc. Reproduced
+    surrogate fraction. Bonferroni family of 4 (V2L and HPC, suppressed and enhanced), one-sided, as
+    each of the four printed P values is the upper-tail p of its Z times 4. Reproduced
     when V2L suppression is significant (p < 0.05 corrected) and the other three are not, under
     one combination of readings, with the percentages within tolerance.
   depends_on:
@@ -500,8 +517,9 @@ claims:
     stated two ways; the readings are (a) from the first to the last touch (Methods), with the
     sampling epoch for V trials, which have no touches; (b) from the start of sampling up to
     retraction (Results, paragraph 4; Fig. 4a and c legends). The paper prints "P < 0.000" for HPC,
-    recorded as p < 0.001. p0, denominator and Bonferroni family readings as in
-    fig3d-light-onset-v2l-hpc. Reproduced when, under one combination of readings, S1BF and HPC
+    recorded as p < 0.001. p0 and denominator readings as in fig3d-light-onset-v2l-hpc. Bonferroni
+    family of 8 (4 areas times 2 contrasts), one-sided, as three of the four printed S1BF and V2L
+    P values are the upper-tail p of their Z times 8. Reproduced when, under one combination of readings, S1BF and HPC
     are significantly above chance for both contrasts and the percentages are within tolerance.
 - id: fig4c-touch-absent-v2l-per
   statement: On the coarse time scale, V2L and PER cells were not modulated by whisker touch above
@@ -596,7 +614,9 @@ claims:
     onset; 100 permutations of the pre and post labels per touch; significant when outside the 95%
     CI of the surrogate distribution (Methods, Light and touch onset modulation indices; Fig. 4d
     and e legends). "Outside" is read as two-sided (2.5% and 97.5%). p0 readings, (a) 0.05, (b) the
-    surrogate fraction; denominator, the cells of the selected sessions. For PER and HPC a value
+    surrogate fraction; with p0 = 0.05 the reported Z values give n of about 90 (S1BF), 180 (PER)
+    and 180 (HPC), close to the single-unit counts, which favours (a). Denominator, the cells of
+    the selected sessions. For PER and HPC a value
     within 10% of either the Results or the legend number counts. Reproduced when S1BF is
     significantly above chance (p < 0.05, Bonferroni over 4 areas) and the other areas are not,
     with the percentages within tolerance.
@@ -650,11 +670,15 @@ claims:
     5 legend). Open details, with readings. The significance test, (a) the Wald z of the object
     coefficient; (b) a comparison of the full fit with one without the object predictor. The
     span of time points over which BH runs, (a) the 0.5 s window; (b) the whole aligned trace.
-    Trials, (a) all trials of the modality; (b) correct trials only. p0, (a) 0.05; (b) the
-    fraction significant with shuffled labels. Denominator, (a) all V2L single units (279); (b)
-    the 237 V2L cells of the Fig. 5d heatmap. Reproduced when, under one combination of readings,
-    the visual V2L proportion is within tolerance and significantly above chance (p < 0.05,
-    Bonferroni over 4 areas) and the tactile one is not.
+    Trials, all trials of the modality, correct and incorrect, as each object is tied to one side,
+    so in correct trials alone object and choice side coincide and the GLM cannot separate them.
+    p0, (a) 0.05; (b) the fraction significant with shuffled labels. The reported Z values fit
+    p0 = 0.05 with the single-unit counts as n (implied p0 0.048 to 0.052 for all four areas),
+    which favours (a). Denominator, (a) all V2L single units (279); (b) the 237 V2L cells of the
+    Fig. 5d heatmap. The test is one-sided, Bonferroni over 4 (Z = 2.34 gives 0.0096 x 4 =
+    0.04). Reproduced when, under one combination of readings, the visual V2L proportion is
+    within tolerance and significantly above chance (p < 0.05, Bonferroni over 4 areas) and the
+    tactile one is not.
 - id: v2l-object-a-preference
   statement: Of the object-coding V2L cells, 69.8% fired preferentially for object A.
   source: Results, Neural correlates of object identity, paragraph 1
@@ -758,7 +782,8 @@ claims:
     with readings. The statistic compared, (a) the maximum mean accuracy in the first 2 s after
     the start of sampling against the 95th percentile of shuffled accuracies pooled over bins
     (Fig. 6c legend); (b) the same against the 95th percentile of the per-shuffle maximum over
-    bins. Trials, (a) correct and incorrect; (b) correct only. Reproduced when, under one reading,
+    bins. Trials are correct and incorrect, as within one choice side both objects occur only when
+    error trials are included, since each object is tied to one side. Reproduced when, under one reading,
     V2L visual decoding is above chance and V2L tactile decoding is not.
 - id: fig6b-s1bf-population-tactile-object
   statement: S1BF populations briefly decoded object identity after sampling onset in tactile
@@ -863,8 +888,10 @@ claims:
   criterion: As the trial-type decoder (Methods, Population decoding), but trained on tactile
     trials only and tested on visual trials, left and right choices counterbalanced in training and
     test sets, aligned on the NPR and extended through the 12 s ITI. Open details, with readings.
-    Trials, (a) correct trials only, as the extension to the next trial after 12 s implies; (b)
-    all trials. Trials per object and choice side per session, (a) 2, as in the trial-type
+    Trials, (a) all trials, correct and incorrect, as counterbalancing choice sides within each
+    object requires (each object is tied to one side in correct trials); (b) correct trials only,
+    as the Fig. 7b legend's next trial at 12 s suggests, in which object and choice side coincide
+    and an object code cannot be told from a choice code. Trials per object and choice side per session, (a) 2, as in the trial-type
     decoder; (b) 3, as in the within-modality decoder. Reproduced when, under one combination,
     HPC accuracy exceeds the shuffled 95% CI at time points after the NPR, at none before it, and
     at significant time points spread over the ITI (some after 6 s post-NPR).
@@ -878,9 +905,11 @@ claims:
     p: 0.05
     p_relation: ">"
   criterion: A claim of absence on the paper's test as in fig7b-hpc-crossmodal-object, with the
-    same readings. Reproduced when no time bin is above the shuffled 95% CI for PER, S1BF and V2L;
-    a few isolated bins expected by chance over many bins are reported and do not count when no
-    two consecutive bins are significant, which is a standard choice stated here.
+    same readings. The paper does not say how isolated significant bins, expected by chance over
+    the many 10 ms steps, are treated. Readings, (a) any bin above the shuffled 95% CI counts; (b)
+    only runs of consecutive significant bins spanning at least one 300 ms decoding bin count.
+    Reproduced when, under one reading, PER, S1BF and V2L show no significant decoding; the
+    significant bins are reported under both.
   depends_on:
   - fig7b-hpc-crossmodal-object
 - id: per-no-object-multisensory
@@ -997,9 +1026,11 @@ claims:
     occurred in 95% of trials (Methods, Lick-rate analysis; Fig. 9a legend). Its duration is not
     reported. Readings for the trials, (a) all trials of all sessions pooled; (b) per session.
     Lick PETHs for rewarded and unrewarded pokes; reproduced when the two lick rates do not
-    differ before the end of the IOP and do after it. The test is not given; the reading is a
-    per-bin comparison of session mean lick rates, paired t-test at p < 0.05, in 50 ms bins (a
-    standard choice).
+    differ before the end of the IOP and do after it. No test, bin or lick-rate estimate is given
+    (Fig. 9a shows lick PETHs only). Readings, (a) per-bin paired t-test of session mean lick
+    rates between rewarded and unrewarded pokes, p < 0.05, in 50 ms bins; (b) the same with
+    trials pooled and a two-sample test per bin. Both are the attempt's choices, not the paper's,
+    and the outcome rests on them.
 - id: fig10d-per-outcome-earliest
   statement: Outcome coefficient magnitudes rose earliest in PER after the NPR; PER outcome
     magnitudes during the IOP were higher than at a pre-poke baseline.
@@ -1078,10 +1109,13 @@ claims:
   criterion: Among cells with a significant outcome coefficient (GLM of fig10d-per-outcome-earliest),
     the share whose peak outcome coefficient magnitude falls in the IOP; chance is the IOP's share
     of the analysed window (uniformly distributed events), one-sided z-test of proportions
-    (Fig. 10f legend), Bonferroni corrected. The analysed window is not given; the readings are
-    (a) NPR to 5 s after; (b) 8 s before to 5 s after the NPR. Reproduced when, under one
-    combination with the GLM readings, PER is significantly above chance (p < 0.05) and the
-    others are not, with the percentages within tolerance.
+    (Fig. 10f legend). The Results say Bonferroni corrected, but all four printed P values are the
+    uncorrected upper-tail p of their Z (Z = 2.08 gives 0.019, printed 0.02; Bonferroni over 4
+    would give 0.075, not significant). The claim is judged at the printed level, one-sided
+    uncorrected p < 0.05, and the Bonferroni-corrected result is reported alongside. The analysed
+    window is not given; the readings are (a) NPR to 5 s after; (b) 8 s before to 5 s after the
+    NPR. Reproduced when, under one combination with the GLM readings, PER is significantly above
+    chance and the others are not, with the percentages within tolerance.
   depends_on:
   - fig10d-per-outcome-earliest
 - id: fig10g-per-omission-majority
@@ -1130,3 +1164,23 @@ claims:
   depends_on:
   - fig10d-per-outcome-earliest
   - fig9a-licking-defines-iop
+checks:
+- date: 2026-12-16
+  kind: agent
+  model: claude-opus-5-5
+  ready: true
+  changes:
+  - Header, z-test for proportions. Added that the printed pairs of Z and P show a one-sided test with P equal to the upper-tail p times the family size, uncapped, and gave the family each figure implies (4 for Figs. 2, 3e and 5f; 8 for Fig. 4c; about 7 for Fig. 3d HPC; 1 for Fig. 10f).
+  - fig2d-per-no-sampling-preference (and so fig2c-sensory-choice-phase, fig2e-per-post-npr-preference). The reported Z values with the single-unit counts imply chance of about 0.125 for the 1 s after the NPR, an axis of about 8 s; reading (a), 13 s, gives 0.077 and does not fit. Reading (b) is now taken and (a) kept as a variant.
+  - fig3d-light-onset-v2l-hpc. The rate in the window was fixed by a "standard choice" (raw count) that could change the outcome; now two readings. Added the denominators the reported Z values imply with p0 = 0.05 (smaller than the single-unit counts) and the HPC Bonferroni factor, as evidence on the open readings.
+  - fig3e-v2l-touch-suppresses-light. Bonferroni family settled as 4 from the four printed Z and P pairs.
+  - fig4c-touch-s1bf-hpc (and fig4c-touch-absent-v2l-per). Bonferroni family settled as 8 from three of the four printed S1BF and V2L pairs.
+  - fig4e-touch-onset-s1bf-only. Noted that p0 = 0.05 fits the reported Z values with n near the single-unit counts.
+  - fig5f-v2l-visual-object-cells (and fig5f-no-object-cells-other-areas). Removed the correct-trials-only reading, under which object and choice side coincide (each object is tied to one side) and the GLM cannot separate them. Noted that the reported Z values fit p0 = 0.05 and a one-sided test with Bonferroni over 4.
+  - fig6a-v2l-population-visual-object (and claims that use its readings). Removed the correct-only reading; within one choice side both objects occur only in error trials.
+  - fig7b-hpc-crossmodal-object. The trial readings now say that counterbalancing choice sides within objects needs error trials and that under correct trials only object and choice side coincide.
+  - fig7c-no-crossmodal-object-other-areas. The rule ignoring isolated significant bins was a "standard choice" that can change the outcome; now two named readings.
+  - fig1e-multisensory-regardless-of-touches. The binning, unit and 10-trial minimum were a "standard choice" that can change the outcome; now readings, judged over the touch counts shared by both trial types.
+  - fig9a-licking-defines-iop. The paired t-test in 50 ms bins was presented as a standard choice; the paper gives no test, so two readings are named and the outcome is marked as resting on them.
+  - fig10f-per-outcome-in-iop. The printed P values are uncorrected one-sided p values although the text says Bonferroni (PER Z = 2.08 would give 0.075 corrected); the claim is now judged at the printed level, with the corrected result reported.
+  - Open, not settled. The axis of Fig. 2 is fixed only through the implied chance levels; the paper gives no extent. The Fig. 4c V2L T > V pair (Z = 2.22, P = 0.152) fits no family size. The Fig. 3d denominators are implied, not stated. The 620 values of the Fig. 5 AUROC t-test remain unexplained. Figs. S1 to S5 were not supplied.
