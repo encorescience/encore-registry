@@ -39,7 +39,9 @@ BEHAVIOR_VERSION = "v1"
 GENOTYPE_FOLDERS = {"NLG3 KO controls": "control", "NLG3 KO": "KO"}
 
 FS = 10_000            # [paper] "Raw LFPs data were sampled at 10 kHz"
-BAND_FS = 1_000        # [standard] bands (up to 120 Hz) are extracted at 1 kHz after anti-alias decimation
+BAND_FS = 1_000        # [assumption] bands (up to 120 Hz) are extracted at 1 kHz after anti-alias decimation, where the
+                       # paper decomposes the 10 kHz signal; the IMF ladder depends on the rate, so rate_check compares
+                       # the first 10 s decomposed whole at 10 kHz with the same 10 s at 1 kHz
 BANDS = {"theta": (5, 14), "low_gamma": (25, 55), "high_gamma": (56, 120)}  # [paper] Unsupervised Decomposition
 
 # Spike-triggered average [paper] Spike-Triggered Average LFP Analysis: "high-passed version ... (cut
@@ -52,7 +54,7 @@ STA_SD = 5
 STA_LFP = (0.2, 50)
 STA_MIN_RATE = 1.0
 STA_HALF = 1.0
-FILTER_ORDER = 3       # [criterion] filter type and order are open; zero-phase Butterworth as a standard choice
+FILTER_ORDER = 3       # [assumption] the criterion leaves filter type and order open; zero-phase Butterworth of order 3
 DEAD_MS = 1.0          # [standard] one event per threshold crossing, at least 1 ms apart
 
 # Spike extraction for Figure 4 [paper] Spike Time Extraction: wave_clus "filters raw signals using
@@ -64,6 +66,10 @@ DEAD_MS = 1.0          # [standard] one event per threshold crossing, at least 1
 WC_BAND = (300, 4500)
 WC_SD = 5
 WC_REF_MS = 1.5
+# wave_clus's artifact ceiling (amp_detect.m): an event is dropped when the filtered signal reaches stdmax (50) noise
+# SDs within w_pre (20) samples before and w_post (44) samples after it.
+WC_SDMAX = 50
+WC_PRE, WC_POST = 20, 44
 
 # CEEMDAN [criterion]: "standard values used, 100 realizations and noise 0.2 SD". Run here with fewer
 # realizations on 5 s segments, as 100 on whole files does not fit the run (see the record's deviations).
@@ -71,17 +77,25 @@ CEEMDAN_EPS = 0.2
 SEGMENT_S = 5
 
 
-def list_files(kg_id):
-    """Every object the data proxy lists for a dataset version: name and size."""
-    objs = requests.get(f"{PROXY}/{kg_id}?limit=500", timeout=60).json()["objects"]
-    return [(o["name"], o["bytes"]) for o in objs]
+def list_files(kg_id, tries=8):
+    """Every object the data proxy lists for a dataset version: name and size (retried as read_bytes is)."""
+    for attempt in range(tries):
+        try:
+            r = requests.get(f"{PROXY}/{kg_id}?limit=500", timeout=60)
+            r.raise_for_status()
+            return [(o["name"], o["bytes"]) for o in r.json()["objects"]]
+        except requests.RequestException:
+            if attempt == tries - 1:
+                raise
+            time.sleep(10 * (attempt + 1))
 
 
-def read_bytes(kg_id, name, nbytes=None, tries=4):
+def read_bytes(kg_id, name, nbytes=None, tries=8):
     """Stream a file, or its first nbytes, into memory.
 
     The proxy sometimes fails a request (on 2026-12-15 one file was reported missing once and read the next
-    time), so a failed read is tried again, up to `tries` times, before the error is raised.
+    time; on 2026-12-16 one was reported missing four times in a row), so a failed read is tried again, up to
+    `tries` times over about five minutes, before the error is raised.
     """
     for attempt in range(tries):
         try:
@@ -90,7 +104,7 @@ def read_bytes(kg_id, name, nbytes=None, tries=4):
         except (FileNotFoundError, OSError):
             if attempt == tries - 1:
                 raise
-            time.sleep(5 * (attempt + 1))
+            time.sleep(10 * (attempt + 1))
 
 
 def ephys_files():
@@ -177,7 +191,10 @@ def wave_clus_spikes(x, fs=FS, polarity="neg"):
     """Spike times (samples) as wave_clus detects them: band-pass 300 to 4500 Hz, threshold 5 noise SDs."""
     y = signal.sosfiltfilt(signal.ellip(4, 0.1, 40, WC_BAND, "bandpass", fs=fs, output="sos"), x)
     noise = np.median(np.abs(y)) / 0.6745
-    return threshold_events(y, WC_SD * noise, polarity, fs, WC_REF_MS)
+    ev = threshold_events(y, WC_SD * noise, polarity, fs, WC_REF_MS)
+    ev = ev[(ev >= WC_PRE) & (ev < len(y) - WC_POST)]
+    peak = np.array([np.abs(y[i - WC_PRE:i + WC_POST + 1]).max() for i in ev])
+    return ev[peak < WC_SDMAX * noise] if len(ev) else ev
 
 
 def decimate(x):
@@ -194,9 +211,10 @@ def mean_inst_freq(imf, fs=BAND_FS):
 def segment_bands(args):
     """Decompose one segment and sum its IMFs into bands by mean instantaneous frequency.
 
-    args = (segment, method, trials, seed). method is "ceemdan", "eemd" or "emd".
+    args = (segment, method, trials, seed[, fs]). method is "ceemdan", "eemd" or "emd".
     """
-    seg, method, trials, seed = args
+    seg, method, trials, seed, *rest = args
+    fs = rest[0] if rest else BAND_FS
     from PyEMD import CEEMDAN, EEMD, EMD
     if method == "ceemdan":
         dec = CEEMDAN(trials=trials, epsilon=CEEMDAN_EPS, parallel=False)
@@ -209,7 +227,7 @@ def segment_bands(args):
     else:
         imfs = EMD().emd(seg)
     out = np.zeros((len(BANDS), len(seg)), dtype=np.float32)
-    freqs = [mean_inst_freq(m) for m in imfs]
+    freqs = [mean_inst_freq(m, fs) for m in imfs]
     for k, (lo, hi) in enumerate(BANDS.values()):
         for m, f in zip(imfs, freqs):
             if lo <= f <= hi:
@@ -322,13 +340,15 @@ def process_file(f, pool, seed, trials=20, check_s=10, check_seeds=(1000, 2000, 
     # The check on the first check_s seconds: the claim's seed and four more, 100 realizations, EEMD.
     n = check_s * BAND_FS
     out["check"] = {"seed+0": relative_power(bands[:, :n], raw_var)["a"]}
-    for s in check_seeds:
-        b, _ = band_signals(x1k, pool, "ceemdan", trials, seed + s, max_s=check_s)
-        out["check"][f"seed+{s}"] = relative_power(b, raw_var)["a"]
-    b, _ = band_signals(x1k, pool, "ceemdan", check_trials, seed, max_s=check_s)
-    out["check"][f"trials={check_trials}"] = relative_power(b, raw_var)["a"]
-    b, _ = band_signals(x1k, pool, "eemd", trials, seed, max_s=check_s)
-    out["check"]["eemd"] = relative_power(b, raw_var)["a"]
+    # All check decompositions in one map, so that the pool's workers stay busy (segment i uses seed + i, as in
+    # band_signals).
+    variants = ([(f"seed+{s}", "ceemdan", trials, seed + s) for s in check_seeds]
+                + [(f"trials={check_trials}", "ceemdan", check_trials, seed), ("eemd", "eemd", trials, seed)])
+    segs = segments(x1k[:n])
+    done = pool.map(segment_bands, [(sg, m, t, sd + i) for _, m, t, sd in variants for i, sg in enumerate(segs)])
+    for j, (name, *_) in enumerate(variants):
+        b = np.concatenate([done[j * len(segs) + i][0] for i in range(len(segs))], axis=1)
+        out["check"][name] = relative_power(b, raw_var)["a"]
     return out
 
 
@@ -338,3 +358,42 @@ def szv_header(name, nbytes=4096):
     signatures = {"AVI (RIFF)": b"RIFF", "MP4/MOV (ftyp)": b"ftyp", "Matroska": b"\x1aE\xdf\xa3",
                   "JPEG": b"\xff\xd8\xff", "MPEG-1/2": b"\x00\x00\x01\xb3", "H.264 NAL": b"\x00\x00\x00\x01\x67"}
     return b, {k: (v in b) for k, v in signatures.items()}
+
+
+def band_freqs(freqs):
+    """Mean of the mean instantaneous frequencies of the IMFs assigned to each band (one list of IMF frequencies
+    per segment), and the number of IMFs per band per segment."""
+    out = {}
+    for b, (lo, hi) in BANDS.items():
+        f = [v for seg in freqs for v in seg if lo <= v <= hi]
+        out[b] = (np.mean(f) if f else np.nan, len(f) / len(freqs))
+    return out
+
+
+def rate_check(args, rate_s=5, segment_s=10, trials=20):
+    """Two checks of the main analysis's choices, with the same seed and number of realizations.
+
+    Rate: the first rate_s seconds (one 5 s segment) decomposed at 10 kHz, the paper's rate, and at 1 kHz as in
+    the main analysis. Segmenting: the first segment_s seconds at 1 kHz decomposed whole and in 5 s segments (the
+    main analysis). Each gives relative power (reading a, by the whole file's raw variance), occurrence (readings
+    a and b) and the band IMF frequencies. The 10 kHz band signals are decimated to 1 kHz before power and
+    occurrence, so that only the decomposition differs. Runs in a worker process: args = (file, seed).
+    """
+    f, seed = args
+    x, _ = load_abf(f["path"])
+    raw_var = x.var()
+    x1k = decimate(x)
+    segs = [segment_bands((s, "ceemdan", trials, seed + i)) for i, s in enumerate(segments(x1k[:segment_s * BAND_FS]))]
+    runs = {"rate: 10 kHz": segment_bands((x[:rate_s * FS], "ceemdan", trials, seed, FS)),
+            "rate: 1 kHz": segs[0],
+            "segmenting: whole": segment_bands((x1k[:segment_s * BAND_FS], "ceemdan", trials, seed)),
+            "segmenting: 5 s segments": (np.concatenate([r[0] for r in segs], axis=1), [r[1] for r in segs])}
+    out = {"path": f["path"]}
+    for k, (bands, freqs) in runs.items():
+        if k == "rate: 10 kHz":
+            bands = np.stack([decimate(b.astype(np.float64)) for b in bands])
+        freqs = freqs if isinstance(freqs[0], list) else [freqs]
+        occ = occurrence(bands)
+        out[k] = {"power": relative_power(bands, raw_var)["a"], "occ_a": occ["a"], "occ_b": occ["b"],
+                  "freqs": band_freqs(freqs)}
+    return out
