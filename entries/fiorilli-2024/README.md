@@ -17,7 +17,7 @@ lick events.
 | fig2e-per-post-npr-preference | Not reproduced |
 | fig3d-light-onset-v2l-hpc | Partially reproduced |
 | fig3d-light-onset-absent-s1bf-per | Not reproduced |
-| fig3e-v2l-touch-suppresses-light | Partially reproduced (rests on an assumption) |
+| fig3e-v2l-touch-suppresses-light | Not reproduced (rests on an assumption) |
 | fig4c-touch-s1bf-hpc | Partially reproduced |
 | fig4c-touch-absent-v2l-per | Not reproduced |
 | fig4e-touch-onset-s1bf-only | Partially reproduced |
@@ -32,6 +32,11 @@ lick events.
 
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the
 reasoning and the differences from the paper's method.
+
+The light responses (fig3d, fig3e) are measured in the 200 ms after the light onset, with
+multisensory trials aligned on it, as the Results and the Fig. 3 legend say. The Methods put the
+window after the start of sampling, which in most multisensory trials comes before the light; that
+reading would make fig3e partially reproduced, and leaves fig3d as it is.
 
 The attempt record, with the reasons and the differences from the paper's method, is
 [`attempts/fiorilli-2024-01.yaml`](../../attempts/fiorilli-2024-01.yaml).
