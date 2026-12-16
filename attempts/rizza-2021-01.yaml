@@ -1,0 +1,363 @@
+schema_version: 3
+id: rizza-2021-01
+datasets:
+- archive: ebrains
+  id: m1aq-3ac
+  version: v1
+  doi: 10.25493/M1AQ-3AC
+  relation: primary
+paper: doi:10.1038/s41598-021-83209-w
+date: 2026-12-16
+entry: rizza-2021
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-5
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/49873729405
+outcomes:
+- claim: passive-properties
+  outcome: not_reproduced
+  notebook: reproduce_rizza_2021.ipynb
+  output: claim:passive-properties
+  measured:
+  - 11.56
+  - 19.94
+  - 1.21
+  - 0.755
+  notes: Over the 12 IV cells only the input resistance is within tolerance (1.211 GOhm). The
+    capacitance is 11.56 pF (7.25 pF without the two cells whose input resistance is 59 and 318
+    MOhm). The series resistance is 19.94 MOhm with the fast time constant of a biexponential fit
+    (reading a, given as measured) and 31.61 MOhm with a single exponential (reading b), both
+    outside 24.0 to 30.2. fVC is 0.755 and 1.509 kHz (reading a, printed and single formula) and
+    0.476 and 0.951 kHz (reading b), none within 1.1 to 1.3. With the steady state at the end of
+    the pulse in place of just after the transient, Cm is 14.23 pF and Rin 1.356 GOhm. The fast time
+    constant is 0.042 to 0.412 ms, 1 to 8 samples at 20 kHz. The paper's own Rs and Cm give a time
+    constant of 0.18 ms and so an fVC of 0.44 kHz by its printed formula, not 1.2 (see findings).
+  deviations:
+  - 12 cells, where the paper has 23. All 12 are used; the paper gives no exclusion rule. The two
+    leaky cells are left out only in a variant.
+  - The steady state is the current 10 to 20 ms after the pulse onset, the Methods' "steady-state
+    current flowing after termination of the transient"; the charge is integrated over the first 10
+    ms. The window is a standard choice; the end of the pulse is shown and gives the same outcome.
+  - The test pulse is the -10 mV epoch at the start of each IV sweep, averaged over the 8 sweeps.
+- claim: spike-shape
+  outcome: reproduced
+  notebook: reproduce_rizza_2021.ipynb
+  output: claim:spike-shape
+  measured:
+  - 0.909
+  - 37.71
+  notes: Reading (a), eFEL defaults, gives a half-width of 0.909 +- 0.130 ms and an amplitude of
+    37.71 +- 4.89 mV over 8 cells (eFEL returns no amplitude for Subject03 cell B). Reading (b), the
+    Methods' definitions, gives 0.913 +- 0.122 ms and 35.13 +- 3.71 mV over 9 cells. Both are within
+    tolerance. Per cell the amplitude ranges from 18.8 to 55.6 mV and two cells' spikes peak below 0
+    mV (-8.0 and -11.1 mV), so not every cell overshoots.
+  deviations:
+  - The 9 cells are the gap-free recordings that are in mV and hold spikes, one per cell (the
+    longest file), which gives the paper's n; the dataset does not say which cells the paper used.
+  - First 10 s of each recording; eFEL version 5 with the threshold at -20 mV, as the claims file
+    fixes, in place of the paper's unstated eFEL settings.
+- claim: supp-table45-features
+  outcome: partially_reproduced
+  notebook: reproduce_rizza_2021.ipynb
+  output: claim:supp-table45-features
+  measured:
+  - -51.05
+  - -30.62
+  - 25.07
+  - -44.11
+  - 32.96
+  - -47.7
+  - -29.74
+  - 0.78
+  - 91.3
+  notes: Six of nine values are within tolerance under some reading. Spontaneous AHP -50.38 (eFEL)
+    and -51.05 mV (Methods) match the Clampfit column (-50.4) only; spontaneous threshold -30.62 mV
+    (Methods) matches the eFEL column (-31.8) and -33.61 mV (eFEL) the Clampfit column (-34.2);
+    spontaneous frequency 25.07 Hz; 16 pA amplitude 32.96, AHP -47.70 and threshold -29.74 mV. Not
+    within tolerance are the spontaneous Vm (-44.11 mV as the mean potential, -51.05 as the mean
+    interspike minimum, against -41.2), the 16 pA half-width (0.78 ms against 0.98; eFEL returns no
+    half-width at the 4 kHz sampling of the step files) and the 16 pA frequency (91.30 Hz against
+    79.4). Measured values are those of the Methods' reading, the only one complete for all nine.
+  deviations:
+  - The 16 pA step files are sampled at 4 kHz (0.25 ms per sample), coarse for a half-width near 1
+    ms.
+- claim: spontaneous-firing
+  outcome: partially_reproduced
+  notebook: reproduce_rizza_2021.ipynb
+  output: claim:spontaneous-firing
+  measured:
+  - 25.07
+  - 2.6
+  - 53.2
+  notes: Over the first 10 s the mean is 25.07 +- 4.63 Hz (n = 9), within 24.2 +- 2.1, but the cells
+    range from 2.6 to 53.2 Hz, and two (Subject05 at 2.6 Hz, Subject07 at 53.2 Hz) lie outside 14.4 to
+    39.6 Hz. Over the whole recordings the mean is 27.06 Hz and Subject07 reaches 84.3 Hz. The 7 cells
+    inside the range give 24.26 Hz.
+  deviations:
+  - The 9 cells were selected by a rule of this attempt (mV recordings that fire), which gives the
+    paper's n; the two cells outside the paper's range suggest that the paper's 9 were not these 9.
+- claim: fig2b-isi-peak
+  outcome: not_reproduced
+  notebook: reproduce_rizza_2021.ipynb
+  output: claim:fig2b-isi-peak
+  measured: 93.8
+  notes: Reading (a), the mean of per-cell ISI modes, gives 93.8 ms; (b), the mean of per-cell mean
+    ISIs, 80.0 ms; (c), the pooled mode, 18.5 ms (1 ms bins; 2 and 5 ms bins agree). The pooled
+    histogram has second local maxima holding more than 10% of the ISIs (41.5 ms, 22.7%). The
+    Subject05 cell (mode 529.5 ms) and the Subject07 cell (18.5 ms) drive this; the other 7 cells
+    give 42.4, 43.7 and 40.5 ms, within tolerance, but their pooled histogram still has a second
+    maximum above 10% (28.5 ms, 17.4%), as each cell has its own ISI.
+- claim: fig2c-no-amplitude-threshold-correlation
+  outcome: reproduced
+  notebook: reproduce_rizza_2021.ipynb
+  output: claim:fig2c-no-amplitude-threshold-correlation
+  notes: Over cells, Pearson r = -0.203, p = 0.600 (Methods' reading, 9 cells) and r = -0.677, p =
+    0.065 (eFEL, 8 cells); the Spearman variant gives p = 0.460 and p = 0.037. Within each cell the
+    amplitude and threshold of single spikes are negatively correlated (r = -0.42 to -0.88), and all
+    2255 spikes pooled give r = -0.127, p = 1.2e-09.
+- claim: fig3a-sag-rebound
+  outcome: reproduced
+  notebook: reproduce_rizza_2021.ipynb
+  output: claim:fig3a-sag-rebound
+  notes: All 5 cells show a sag on the -16 pA step and a rebound, the first five spikes after the step
+    at 41.4 to 48.7 Hz against 21.9 to 35.1 Hz before the step, with the rate in the last 500 ms
+    back closer to the pre-step rate. With the cell's gap-free rate as reference the rebound holds in
+    4 of 5 (Subject07 fires at 53.2 Hz in its gap-free recording).
+  deviations:
+  - The sweeps hold 228 ms before the step, where the criterion asks for a 1 s pre-step window; the
+    228 ms are used, and the gap-free rate is shown as a variant.
+- claim: fig3b-sag-delay-isi
+  outcome: partially_reproduced
+  notebook: reproduce_rizza_2021.ipynb
+  output: claim:fig3b-sag-delay-isi
+  measured:
+  - 6.59
+  - 18.85
+  - 20.8
+  notes: On the -16 pA step (reading s1) the sag is 6.59 +- 1.20 mV, below 10.3 +- 2.0, while the
+    first spike delay (18.85 +- 2.45 ms) and first ISI (20.80 +- 1.39 ms) are within tolerance.
+    Neither correlates with the sag (r = 0.57, p = 0.312; r = -0.39, p = 0.516). Reading (s2), the
+    mean over the hyperpolarizing steps without firing, gives 6.15 mV, 14.96 ms and 20.95 ms and no
+    significant correlation. With every hyperpolarizing step included, firing or not, sag and first
+    ISI correlate (r = -0.93, p = 0.021), a variant outside the criterion.
+  deviations:
+  - Reading (s2) leaves out the -4 and -8 pA steps in which a cell fired during the step (7 of 20),
+    since a sag and a rebound delay are not defined there.
+- claim: fig3d-fi-slope
+  outcome: not_reproduced
+  notebook: reproduce_rizza_2021.ipynb
+  output: claim:fig3d-fi-slope
+  measured: 3.749
+  notes: The relation is linear (R2 0.993 to 0.996 on the mean curve) but the slope is 3.749 Hz/pA
+    over 0 to 20 pA and 3.762 over 4 to 20 pA on the mean curve, and 3.749 and 3.763 as the mean of
+    per-cell slopes, all above 2.79 +- 0.279. Per-cell slopes are 2.22 to 5.45 Hz/pA; over the whole
+    -16 to 20 pA range the mean curve gives 3.134.
+- claim: fig3d-pause-increases
+  outcome: reproduced
+  notebook: reproduce_rizza_2021.ipynb
+  output: claim:fig3d-pause-increases
+  notes: Spearman rho = 0.533, p = 0.006 (pause from the end of the step) and rho = 0.510, p = 0.0092
+    (from the last spike), over 25 cell and step pairs. The mean pause is 56.5 ms at 4 pA and 697.8
+    ms at 20 pA, longer than the 80.0 ms mean spontaneous ISI of the 9 gap-free cells. Subject07 does
+    not lengthen its pause (rho 0.0 and -0.2).
+- claim: fig4-epsc-facilitation-depression
+  outcome: partially_reproduced
+  notebook: reproduce_rizza_2021.ipynb
+  output: claim:fig4-epsc-facilitation-depression
+  notes: Facilitation and depression hold at 50, 100 and 200 Hz under both base readings. With the
+    base just before each stimulus (reading a) the ranking 200 > 100 > 50 Hz holds for the maximum
+    (22.32, 5.13, 3.20) and the drop (22.10, 6.43, 1.95) but the floor fails at 100 and 200 Hz (last
+    pulse -1.31 and 0.22); with the pre-train base (b) the floor holds and the ranking fails (maximum
+    45.88, 6.08, 23.47). The data are 4 cells (2 at 50 Hz) with one sweep per train. The means are
+    dominated by Subject15, whose first EPSCs are 9.6 and 2.8 pA (normalized amplitudes up to 86),
+    and Subject06's amplitudes are its stimulus artefacts (ratios near 1.0); without Subject06 the
+    verdicts are the same.
+  deviations:
+  - 4 cells where the paper has 6, and single sweeps where the paper averaged 10; Subject14's
+    repeated trains (three at 200 Hz, two at 50 Hz) are averaged.
+  - The frequency of each train is taken from its stimulus artefacts; the Subject06 file named 100 Hz
+    holds a 200 Hz train.
+  - The EPSC peak is sought from 1 ms after each stimulus, past the artefact, with a 0.3 ms running
+    mean; both are standard choices.
+- claim: fig6b-burst-delay
+  outcome: not_reproduced
+  assumed: true
+  notebook: reproduce_rizza_2021.ipynb
+  output: claim:fig6b-burst-delay
+  measured: 12.2
+  notes: In the one 10-pulse, 100 Hz EPSP sweep (Subject04) the cell fires 2.4 ms after the first
+    stimulus. The delay is 12.2 ms by reading (a), and 20.0 ms by (b) and (c), the centre of the first
+    40 ms bin, all outside 30 to 70 ms. In the five other EPSP sweeps (2 to 5 pulses, three cells) the
+    first spike follows the train onset by 2.3 to 15.0 ms. The outcome rests on one sweep of one
+    cell, where the paper used PSTHs of 5 cells.
+  deviations:
+  - The sweep's spikes peak at -25.1 to -16.4 mV, so the claims file's -20 mV threshold finds none in
+    the train; spikes are taken as upward crossings of -30 mV away from the stimulus artefacts. This
+    is an assumption (the paper gives no detection rule); see the finding for the paper's authors.
+  - The basal rate and its spread come from the same cell's gap-free recording (first 10 s), as the
+    sweep holds 158 ms before the train where the criterion asks for 1 s; the 158 ms window is shown
+    and gives the same verdict.
+- claim: fig6a-burst-frequency-increase
+  outcome: blocked
+  blocked_by: other
+  notebook: reproduce_rizza_2021.ipynb
+  output: claim:fig6a-burst-frequency-increase
+  notes: Only one cell has a 10-pulse, 100 Hz EPSP sweep, so the criterion's paired t-test over cells
+    cannot be run. For that cell the increase over the gap-free rate (22.2 Hz) is 350.5% (peak 40 ms
+    bin), 147.7% (onset to 200 ms, within 154.5 +- 40.5) and 355.1% (instantaneous frequency).
+- claim: fig4b-model-stp-fit
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the simulated EPSC trains of the four SC models. The paper gives no identifier for its
+    models. ModelDB 2018019 (github.com/ModelDBRepository/2018019 at commit
+    ecc0debbcec1dd8cc21050666c537831d887c2d0) holds one stellate cell model on one morphology, not
+    the four, and no simulated outputs. The EBRAINS dataset holds recordings only.
+- claim: model-matches-pacemaking
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the spontaneous firing of the four SC models; only one model is public (ModelDB 2018019,
+    see fig4b-model-stp-fit), and an unpaired test against four models cannot be made from it.
+- claim: model-matches-hyperpolarization
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the four models' responses to the -16 pA step; only one model is public (ModelDB
+    2018019).
+- claim: model-matches-fi
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the four models' responses to current steps; only one model is public (ModelDB
+    2018019).
+- claim: supp-table45-model-amplitude
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs eFEL features of the four models; only one model is public (ModelDB 2018019).
+- claim: morphology
+  outcome: blocked
+  blocked_by: other
+  notes: The four Neurolucida reconstructions are not in the dataset and the paper gives no identifier
+    for them. ModelDB 2018019 holds one morphology (stellate.ASC), not the four. The claims file marks
+    the claim data elsewhere, but no archive holds the four; blocked as other, since the registry's
+    check does not allow data_missing on a claim marked elsewhere.
+- claim: fig5c-gain-curves
+  outcome: blocked
+  blocked_by: other
+  notes: Needs the four SC models and the PC model with the paper's synapses and stimulation scripts.
+    ModelDB 2018019 holds one SC model and a script for AMPA and NMDA currents, not the four models,
+    the PC model or the train simulations. No other public source was found. Blocked as other, as the
+    data are not public, and the registry's check does not allow data_missing on a claim marked
+    elsewhere.
+- claim: fig6cd-sc-gain-sigmoid
+  outcome: blocked
+  blocked_by: other
+  notes: Needs the four SC models with PF synapses and the STF switch-off; not public (see
+    fig5c-gain-curves).
+- claim: fig7-nmda-gaba-regulation
+  outcome: blocked
+  blocked_by: other
+  notes: Needs the four SC models with NMDA block and SC to SC GABAA synapses; not public (see
+    fig5c-gain-curves).
+- claim: fig8-sc-low-pass-pc
+  outcome: blocked
+  blocked_by: other
+  notes: Needs the PF-SC-PC circuit simulation; the circuit and the PC model wiring are not public
+    (see fig5c-gain-curves).
+- claim: fig8-sc-sc-band-pass
+  outcome: blocked
+  blocked_by: other
+  notes: Needs the SC-SC-PC circuit simulation; not public (see fig5c-gain-curves).
+- claim: fig8-pause-and-delay
+  outcome: blocked
+  blocked_by: other
+  notes: Needs the PF-SC-PC circuit simulation; not public (see fig5c-gain-curves).
+findings:
+- kind: metadata_error
+  severity: major
+  notebook: reproduce_rizza_2021.ipynb
+  output: finding-subject13-units
+  statement: Subject13's gap-free and CC step recordings label the voltage channel pA and hold values
+    from -2079 to +353 (median -731 and -1345), which are no membrane potential in mV. Their scale
+    cannot be read off the values, so this cell's current clamp data cannot be used.
+- kind: data_missing
+  severity: major
+  notebook: reproduce_rizza_2021.ipynb
+  output: finding-counts
+  statement: The dataset holds fewer cells than the paper reports for three protocols. IV, 12 cells
+    against 23 for the passive properties; 20-pulse EPSC trains, 4 cells against 6 (2 at 50 Hz);
+    10-pulse 100 Hz EPSP sweeps, 1 cell against 5 in Figure 6D. The gap-free (9) and CC step (5)
+    counts match.
+- kind: data_missing
+  severity: major
+  notebook: reproduce_rizza_2021.ipynb
+  output: finding-single-sweeps
+  statement: Every EPSC and EPSP file holds one sweep. The paper's EPSC traces are averages of 10
+    sweeps and its burst analysis builds PSTHs over sweeps; neither the sweeps nor the averages are
+    deposited. Single sweeps are noisy (SD 3 to 6 pA) and several first EPSCs are near failures (2.8
+    and 9.6 pA), which makes amplitudes normalized to the first EPSC unstable.
+- kind: selection_undocumented
+  about: data
+  severity: major
+  notebook: reproduce_rizza_2021.ipynb
+  output: claim:spontaneous-firing
+  statement: Nothing in the dataset says which recordings form the paper's groups. Taking the firing
+    gap-free recordings gives the paper's 9 cells, but two of them fire at 2.6 and 53.2 Hz, outside
+    the paper's 16 to 36 Hz, which changes the ISI distribution of Figure 2B; the paper's 9 may be a
+    different set.
+- kind: metadata_insufficient
+  severity: minor
+  notebook: reproduce_rizza_2021.ipynb
+  output: finding-holding-current
+  statement: Four CC step files (Subject04 ccstep2, Subject05, Subject09 1610008, Subject11) start
+    from -66 to -85 mV, so a hyperpolarizing holding current was applied, while the stored holding
+    command is 0 pA and the Methods state 0 pA. Neither the files nor the descriptor give the holding
+    current or say which files follow the paper's protocol.
+- kind: metadata_error
+  severity: minor
+  notebook: reproduce_rizza_2021.ipynb
+  output: finding-subject06-frequency
+  statement: The Subject06 file named "EPSC_20 pulses100Hz" holds a 200 Hz train (stimuli 5 ms apart,
+    protocol "20 pulsi-200Hz"), and the file named "EPSC_20 pulses" holds the 100 Hz train.
+- kind: metadata_error
+  severity: minor
+  notebook: reproduce_rizza_2021.ipynb
+  output: finding-folder-dates
+  statement: Folder names carry a date that differs from the recording date of some files. Subject08
+    (folder 160518) has an IV file recorded on 2018-05-15 and EPSC files on 2018-05-16, and Subject12
+    (folder 180518) a file recorded on 2018-05-17. Whether Subject08's files come from one animal is
+    not stated.
+- kind: metadata_error
+  severity: minor
+  notebook: reproduce_rizza_2021.ipynb
+  output: finding-descriptor
+  statement: The data descriptor disagrees with the paper and with itself. It gives mice 16 to 24 days
+    old (paper P18 to P25), pipettes of 5 to 8 MOhm with a K-gluconate solution (paper 7 to 10 MOhm,
+    and 4 to 6 MOhm with a Cs-based solution for EPSCs), and repeats its acquisition and modelling
+    sections with a Digidata 1540A in one and a 1550 in the other, and both a model description and
+    "No model simulations were performed".
+- kind: other
+  about: data
+  severity: minor
+  notebook: reproduce_rizza_2021.ipynb
+  output: finding-leaky-cells
+  statement: Two IV recordings (Subject08, Subject12) hold -162 and -329 pA at -70 mV and have input
+    resistances of 318 and 59 MOhm, against about 1 to 3 GOhm in the others. Nothing marks them, and
+    they raise the mean capacitance from 7.25 to 11.56 pF.
+- kind: paper_inconsistency
+  statement: The passive values are not consistent with the formulas the Methods give. Rs = tau/Cm
+    with Rs 27.1 MOhm and Cm 6.7 pF gives tau 0.18 ms, and fVC = 1/(2 pi 2 tau) then gives 0.44 kHz,
+    not the reported 1.2; the reported fVC needs tau near 0.066 ms.
+- kind: methods_unavailable
+  statement: The four SC models, the four reconstructions, the PC model and the circuit simulations
+    are not public. The paper says they would be on the HBP Brain Simulation Platform, the Knowledge
+    Graph and ModelDB; ModelDB 2018019 holds one model on one morphology. Twelve claims cannot be
+    tested. Could the authors deposit the four models and the circuit scripts?
+- kind: methods_unavailable
+  statement: For the burst delay of Figure 6B, how were spikes detected? In the deposited 100 Hz EPSP
+    sweep the spikes peak at -25 to -16 mV, below the -20 mV used elsewhere; this attempt assumed
+    crossings of -30 mV. Which threshold, and which sweeps and cells, did the PSTH use?
