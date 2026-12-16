@@ -10,7 +10,7 @@ receptive field mapping (Figure 3D) are not in it.
 |---|---|
 | Behaviour: learning, transfer, size, position and phase generalization (seven claims) | Blocked: data missing |
 | Receptive field size and centring on the figure | Blocked: data missing |
-| Example L2/3 site: late edge > figure > ground, similar early responses, delayed hole response | Partially reproduced |
+| Example L2/3 site: late edge > figure > ground, similar early responses, delayed hole response | Not reproduced |
 | Figure > background in the late window, not early | Partially reproduced |
 | Edge > background in the late window, not early | Partially reproduced |
 | Mean late d' of MUA sites, 0.79 (edge) and 0.31 (figure) | Not reproduced |
@@ -40,9 +40,10 @@ paper's method, is [`attempts/schnabel-2018-01.yaml`](../../attempts/schnabel-20
 Checks made on the data: counts of penetrations, conditions and single units against the paper;
 the depth alignment against the CSD sink; stimulus onset against an edge-minus-background contrast
 and a shuffled control; duplicate penetrations and sorted clusters; the stored averages against
-the stored trials; sampling rate and time base.
+the stored trials (they match after an undocumented moving average of about 11 samples); the
+variables of the FG and UnitData files (no receptive field data); sampling rate and time base.
 
-- `reproduce_schnabel_2018.ipynb`: the analysis. It takes about 15 minutes, most of it the
+- `reproduce_schnabel_2018.ipynb`: the analysis. It takes about 20 minutes, most of it the
   latency bootstraps.
 - `fg.py`: streaming the files, the per-penetration reductions, SNR and normalization, layers,
   d', the latency fit of the authors' code, the CSD and the cluster test, and the single-unit
