@@ -29,7 +29,7 @@ reasoning and the differences from the paper's method.
 The record, with the reasons and the differences from the paper's method, is
 [`attempts/rizza-2021-01.yaml`](../../attempts/rizza-2021-01.yaml).
 
-- `reproduce_rizza_2021.ipynb`: the analysis, about four minutes, most of it streaming the 64 MB of
+- `reproduce_rizza_2021.ipynb`: the analysis, about three minutes, most of it streaming the 64 MB of
   files from the EBRAINS data proxy.
 - `scs.py`: loading the ABF files in memory, spike features (eFEL and the Methods' definitions),
   passive properties from the IV test pulse, stimulus onsets and EPSC amplitudes (tested on a
@@ -38,7 +38,7 @@ The record, with the reasons and the differences from the paper's method, is
 Checks made in the notebook: units, sampling rates and ranges of every file; the command epochs
 against the responses (IV transient, step onset, stimulus artefacts at the train times); duplicate
 recordings (none); the counts of cells per protocol against the paper; the stored holding command
-and amplifier telegraphs; spikes missed by the -20 mV rule (none in the cells used); the stimulus
+and amplifier telegraphs; spikes missed by the -20 mV rule (1 or 2 of 2256 in the cells used); the stimulus
 onsets against the protocol's train epochs. Problems found: Subject13's
 voltage recordings labelled pA with values that are not mV, a file whose name gives the wrong train
 frequency, single sweeps where the paper averaged 10, fewer cells than the paper for three
