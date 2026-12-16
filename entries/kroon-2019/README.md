@@ -9,11 +9,15 @@ of 2018-06-14 (Hodge et al., 2018), which the paper cites.
 
 | Claim | Outcome |
 |---|---|
-| SST interneurons strongly express GRM1 and GRM5 (Allen data) | Partially reproduced |
-| L1 interneurons express GRM5 but rarely GRM1 (Allen data) | Not reproduced |
+| SST interneurons strongly express GRM1 and GRM5 (Allen data) | Partially reproduced (assumed CPM) |
+| L1 interneurons express GRM5 but rarely GRM1 (Allen data) | Not reproduced (assumed CPM) |
 | PV interneurons express GRM5 more than GRM1 (Allen data) | Reproduced |
-| Most L2/3 pyramidal neurons express GRM1 and GRM5 (Allen data) | Reproduced |
+| Most L2/3 pyramidal neurons express GRM1 and GRM5 (Allen data) | Reproduced (assumed CPM) |
 | The 23 claims on DHPG recordings, pyramidal neurons and immunohistochemistry | Blocked: data missing |
+
+The paper does not say which read counts its CPM uses. The outcomes marked "assumed CPM" use exon
+plus intron counts, the release's own CPM measure; with exon-only counts they become not reproduced,
+reproduced and partially reproduced, in that order. The PV claim holds under both.
 
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the
 reasoning and the differences from the paper's method.
@@ -28,9 +32,10 @@ command against the recorded command current where it is recorded; holding curre
 overview; dates in file names, the overview and the files; recordings deposited twice (none);
 the overview's patients against the paper's Table 1; and a description of the cells' firing.
 For the Allen release: its sha256, the count of nuclei and layers, and the genes detected per
-nucleus against the release's own count.
+nucleus against the release's own count, and the cluster each inhibitory nucleus is pooled by.
 
 - `reproduce_kroon_2019.ipynb`: the analysis. It takes about four minutes, most of it streaming the
   Allen count matrices.
 - `kroon2019.py`: reading the ABF files from the EBRAINS data proxy into memory, step protocols and
-  cell features, and streaming the Allen matrices for GRM1, GRM5 and library sizes.
+  cell features, and streaming the Allen matrices for GRM1, GRM5 and library sizes, with exon plus
+  intron and exon-only counts.

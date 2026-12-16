@@ -25,7 +25,8 @@ Where the parameters come from:
   only describe what the dataset holds.
 - CPM is counts per million of exon plus intron reads, as the Allen release's readme defines
   its CPM criterion ("intron and exon counts included"). The paper plots CPM (Methods,
-  Quantification of GRM1 and GRM5 Expression) without defining it.
+  Quantification of GRM1 and GRM5 Expression) without defining it, so CPM of exon reads over the
+  exon library size is computed too, as a second reading (columns ending `_cpm_exon`).
 - Nuclei are pooled into SST, PVALB, PAX6/LAMP5 and excitatory types by the marker in the
   cluster name, as the Methods say ("pooled to represent higher-order hierarchical clusters
   (SST, PVALB, PAX6/LAMP5, and excitatory types)"). Nuclei without a cluster ("no class") are
@@ -194,14 +195,17 @@ def allen_zip():
 def allen_expression(z, genes=("GRM1", "GRM5")):
     """Per nucleus: the sample table, the library size (exon plus intron reads over all genes),
     the number of genes with any read (to check against `genes_detected_cpm_criterion`), and the
-    exon plus intron counts and CPM of `genes`. The two matrices are streamed row by row."""
+    exon plus intron counts and CPM of `genes`; also the exon library size and the exon-only
+    counts and CPM of `genes`. The two matrices are streamed row by row."""
     samples = pd.read_csv(z.open(ALLEN_PREFIX + "samples-columns.csv"))
     rows = pd.read_csv(z.open(ALLEN_PREFIX + "genes-rows.csv"))
     want = {int(rows.index[rows.gene == g][0]): g for g in genes}
     n = len(samples)
     lib = np.zeros(n)
+    lib_exon = np.zeros(n)
     detected = np.zeros(n, dtype=int)
     counts = {}
+    counts_exon = {}
     ids_ok = True
     with z.open(ALLEN_PREFIX + "exon-matrix.csv") as fe, z.open(ALLEN_PREFIX + "intron-matrix.csv") as fi:
         he, hi = fe.readline(), fi.readline()
@@ -212,20 +216,26 @@ def allen_expression(z, genes=("GRM1", "GRM5")):
             ke, ki = le.index(b","), li.index(b",")
             if le[:ke] != li[:ki]:
                 raise ValueError(f"row {r}: exon and intron matrices are not aligned")
-            x = np.fromstring(le[ke + 1:], sep=",") + np.fromstring(li[ki + 1:], sep=",")
+            xe = np.fromstring(le[ke + 1:], sep=",")
+            x = xe + np.fromstring(li[ki + 1:], sep=",")
             lib += x
+            lib_exon += xe
             detected += x > 0
             if r in want:
                 ids_ok &= int(le[:ke].strip(b'"')) == int(rows.entrez_id[r])
                 counts[want[r]] = x
+                counts_exon[want[r]] = xe
         if r + 1 != len(rows):
             raise ValueError(f"{r + 1} matrix rows, {len(rows)} genes")
     out = samples.copy()
     out["library_size"] = lib
+    out["library_size_exon"] = lib_exon
     out["genes_detected_check"] = detected
     for g in genes:
         out[g + "_count"] = counts[g]
         out[g + "_cpm"] = counts[g] / lib * 1e6
+        out[g + "_count_exon"] = counts_exon[g]
+        out[g + "_cpm_exon"] = counts_exon[g] / lib_exon * 1e6
     out.attrs["entrez_ids_match"] = bool(ids_ok)
     parts = out.cluster.str.split()
     out["marker"] = np.where(out["class"].isin(["GABAergic"]), parts.str[2], None)
@@ -233,9 +243,11 @@ def allen_expression(z, genes=("GRM1", "GRM5")):
     return out
 
 
-def group_summary(df, genes=("GRM1", "GRM5")):
+def group_summary(df, genes=("GRM1", "GRM5"), cpm="_cpm"):
+    """Median CPM and fraction of nuclei with CPM above zero; `cpm` is "_cpm" (exon plus
+    intron) or "_cpm_exon" (exon only)."""
     row = {"n": len(df)}
     for g in genes:
-        row[g + "_median_cpm"] = float(np.median(df[g + "_cpm"])) if len(df) else np.nan
-        row[g + "_frac_gt0"] = float(np.mean(df[g + "_cpm"] > 0)) if len(df) else np.nan
+        row[g + "_median_cpm"] = float(np.median(df[g + cpm])) if len(df) else np.nan
+        row[g + "_frac_gt0"] = float(np.mean(df[g + cpm] > 0)) if len(df) else np.nan
     return row
