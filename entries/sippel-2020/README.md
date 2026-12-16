@@ -57,7 +57,8 @@ written in volts. The attempt
 record, with the reasons and the differences from the paper's method, is
 [`attempts/sippel-2020-01.yaml`](../../attempts/sippel-2020-01.yaml).
 
-Checks made in the notebook: file counts and groups against the folders and the table; TST, NREM and REM
+Checks made in the notebook: the bucket's files against the file list of the v1 Knowledge Graph record (all 524
+addresses in the bucket, sizes agree); file counts and groups against the folders and the table; TST, NREM and REM
 from the scoring files against the table (all 80 recordings equal); latency, speed, quadrant time and route
 efficiency from the tracks against the table; track headers against folder names; EDF sampling rate,
 duration, units and start times against the scoring files; recordings made together compared for

@@ -18,7 +18,7 @@ import io
 import os
 import time
 from concurrent.futures import ThreadPoolExecutor
-from urllib.parse import quote
+from urllib.parse import quote, unquote
 
 import aiohttp
 import fsspec
@@ -34,7 +34,8 @@ DATASET = f"https://data-proxy.ebrains.eu/api/v1/public/datasets/{KG_ID}"
 # The storage bucket that the KG record of version v1 names for its files. On 2026-12-16 the
 # versioned endpoint above answered 504 for hours while the bucket served the same 630 files (same
 # names and sizes, 17.31 GB). The endpoint is tried once at import, and the bucket is used when it
-# does not answer; the notebook prints which one was read.
+# does not answer; the notebook prints which one was read, and checks the bucket against the file
+# list of the v1 KG record (kg_v1_files), whose file addresses are in this bucket.
 BUCKET = "https://data-proxy.ebrains.eu/api/v1/buckets/p4791e-ext-d000040_EEG_and_MWM_CyclinD2-KO_vs_WT_pub"
 
 
@@ -75,6 +76,26 @@ def list_files() -> pd.DataFrame:
     r.raise_for_status()
     obj = r.json()["objects"]
     return pd.DataFrame([(o["name"], o.get("bytes", 0)) for o in obj], columns=["name", "bytes"])
+
+
+KG_FILES = ("https://search.kg.ebrains.eu/api/groups/public/repositories/"
+            "f6ccdaf3-f982-4af9-bdf6-77d4e69bfdba/files")  # the file repository of v1 in its KG record
+
+
+def kg_v1_files() -> pd.DataFrame:
+    """The files the Knowledge Graph lists for version v1: the path of each in the bucket (None for an
+    address outside it) and its size as the KG gives it, in KiB or MiB rounded to a whole number."""
+    r = requests.get(f"{KG_FILES}?from=0&size=1000", timeout=120)
+    r.raise_for_status()
+    d = r.json()
+    assert d["total"] == len(d["data"])
+    rows = []
+    for o in d["data"]:
+        iri = o["iri"]["value"]
+        path = unquote(iri[len(BUCKET) + 1:]) if iri.startswith(BUCKET + "/") else None
+        v, unit = o["size"]["value"].split()
+        rows.append((path, iri, float(v), {"bytes": 0, "KB": 1, "MB": 2, "GB": 3}[unit]))
+    return pd.DataFrame(rows, columns=["name", "iri", "size", "power"])
 
 
 def read_bytes(path: str, attempts: int = 4) -> bytes:
