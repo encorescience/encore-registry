@@ -1,0 +1,380 @@
+schema_version: 3
+id: masoli-2020-01
+datasets:
+- archive: ebrains
+  id: CHJG-7QC
+  version: v1
+  doi: 10.25493/CHJG-7QC
+  relation: primary
+paper: doi:10.1038/s42003-020-0953-x
+date: '2026-12-16'
+entry: masoli-2020
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-5
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/49757799143
+inputs:
+- what: The four optimized granule cell models of the live paper (regular firing, mild adapting, strong
+    adapting, accelerating; HBP Model Catalog 12564edc-2199-421b-85f2-aa954250b35a, 70b01e7d-7cec-48f1-8934-76eb6edbb53f,
+    a222f243-2bf9-491b-93a1-8810505df71e, dae51b52-2229-446c-bb48-8176e2e66e7d, instance V1.0 or 1.0),
+    used for fig6b and fig7b. The bucket has no versions; each zip is checked against its md5 (196bcae4c55c26592e44ffed86f28284,
+    b89907051f458d9c512e5a081c748dea, 7ae13cfd926332dcf6afb2d46b0278fd, 34f771e9aad46a84a34ed853b0530dbd).
+  source: https://data-proxy.ebrains.eu/api/v1/buckets/pc0a33-cerebellum_circuits?prefix=BlueNaaS_models/live_paper_grc/
+- what: The live paper's original recording '101018_0012 CC step.abf' (the mild adapting example, not
+    in the dataset), md5 0f108375b97b91bb840cef3dae419ec6, used for fig1d; and the bucket's listing of
+    its traces, whose md5s link the live paper's examples to the dataset's files.
+  source: https://data-proxy.ebrains.eu/api/v1/buckets/pc0a33-cerebellum_circuits?prefix=BlueNaaS_models/live_paper_grc/trace/
+outcomes:
+- claim: passive-properties
+  outcome: not_reproduced
+  notebook: reproduce_masoli_2020.ipynb
+  output: claim:passive-properties
+  measured:
+  - 3.17
+  - 1.55
+  - 43.5
+  - 1.87
+  notes: Over the 20 cells with the IV protocol, reading (a) gives Cm 3.17 ± 0.17 pF (within 3.1 ± 0.1),
+    Rm 1.55 ± 0.14 GOhm, Rs 43.50 ± 5.08 MOhm and f VC 1.87 ± 0.38 kHz with 2 pi (5.87 kHz with the printed
+    formula), so one of four means is within tolerance. Reading (b) gives Cm 3.51, Rm 1.55, Rs 39.23 and
+    f VC 1.87, none within tolerance. Leaving out the one fit with a time constant at its bound changes
+    little (Cm 3.25, Rs 44.42). The 14 files sampled at 20 kHz have a mean fast time constant of 164 us
+    and Rs 49.46 MOhm, the 6 at 50 kHz 76 us and 29.58 MOhm, so at 20 kHz the fast transient (about 70
+    us for the paper's Rs and Cm) is not resolved by the fit. How the paper derived Cm, Rm and Rs from
+    its fit is not stated; it may have used another procedure (question for the authors, in the findings).
+  deviations:
+  - 20 cells with the IV protocol, against the paper's 63.
+  - The 10 mV step is taken as the IV protocol's first step, -10 mV for 100 ms from the holding potential,
+    the only 10 mV step in the files (Methods, 'a 10 mV step from a holding potential of -70 mV').
+  - The bi-exponential is fitted from the peak of the mean transient over the sweeps to the end of the
+    step and referred back to the step onset; the fit window and the averaging of sweeps are choices made
+    here, as the Methods give only 'fitted with a bi-exponential function'.
+- claim: fig1-subtype-proportions
+  outcome: not_reproduced
+  notebook: reproduce_masoli_2020.ipynb
+  output: claim:fig1-subtype-proportions
+  measured:
+  - 17.9
+  - 64.3
+  - 17.9
+  notes: At -20 mV under accelerating reading (a), raw features, 17.9% of 28 cells are non-adapting, 64.3%
+    adapting and 17.9% accelerating; the adapting fraction is within tolerance and the non-adapting and
+    accelerating fractions are equal, so the ordering does not hold. Reading (b) gives 10.7/46.4/42.9%
+    (z-scored 14.3/42.9/42.9%). At 0 mV the fractions are 15.4/69.2/15.4% and 7.7/53.8/38.5%. No reading
+    at either threshold gives the ordering, so the outcome does not rest on the threshold.
+  deviations:
+  - The dataset holds 29 of the paper's 63 cells with the step protocol (28 fire at 10 pA at -20 mV, 26
+    at 0 mV).
+  - Spikes are counted as upward crossings of -20 mV, an assumption; the paper does not say how spikes
+    were detected, and the claims file's standard choice of 0 mV misses action potentials that peak below
+    0 mV (cell 'Spike detection'). Results at 0 mV are shown for every claim.
+- claim: fig1-early-stable-late-diverse
+  outcome: not_reproduced
+  notebook: reproduce_masoli_2020.ipynb
+  output: claim:fig1-early-stable-late-diverse
+  notes: No cell fires before the step or in the 0 pA sweep, at either threshold, and the change over
+    2000 ms exceeds 80% in 10 cells (-20 mV, both readings). The 500 ms bound fails; at -20 mV |Delta
+    f 0-500| is at most 22% in 9 of 26 cells under reading (a) (first against last ISI) and in 10 of 22
+    under reading (b) (windows), medians 42.1% and 50.0%; at 0 mV in 8 of 24 and 8 of 21. Under reading
+    (y), none of the three example cells is within the bound. The partial outcome allows at most 10% of
+    cells to fail; 55% to 67% fail. Cells with fewer than three spikes in the window have no Delta f under
+    reading (a), and cells with no spike in 0 to 100 ms none under reading (b).
+  deviations:
+  - The dataset holds 29 of the paper's 63 cells with the step protocol (28 fire at 10 pA at -20 mV, 26
+    at 0 mV).
+  - Spikes are counted as upward crossings of -20 mV, an assumption; the paper does not say how spikes
+    were detected, and the claims file's standard choice of 0 mV misses action potentials that peak below
+    0 mV (cell 'Spike detection'). Results at 0 mV are shown for every claim.
+  - The live paper's example recordings found in the dataset (200918_0001 regular, 180116_0005 strong
+    adapting, 111018_0001 accelerating) stand for the exemplar cells of Figure 1 (reading y of the criterion).
+- claim: fig1c-finitial-linear
+  outcome: reproduced
+  assumed: true
+  notebook: reproduce_masoli_2020.ipynb
+  output: claim:fig1c-finitial-linear
+  measured: 0.836
+  notes: At -20 mV, the three example cells pooled (reading b) give R2 = 0.836 with a positive slope (p
+    < 1e-4), within 0.90 ± 0.09, and the class means (reading c) give R2 0.842 (accelerating), 0.935 (adapting)
+    and 0.865 (non-adapting) under classes (a, raw), all with p below 0.003; reading (c) passes under
+    all four class readings. Reading (a) fails on the accelerating example (R2 0.777) and reading (d)
+    on the class medians (0.354 to 0.835). At 0 mV no reading passes; the regular and accelerating examples
+    give R2 0.117 and 0.251, as f initial falls at high currents where the spikes peak below 0 mV and
+    are not counted. The outcome therefore rests on the spike threshold. The statement's p = 0.0007 cannot
+    be compared, as the paper does not say which fit it is from.
+  deviations:
+  - The dataset holds 29 of the paper's 63 cells with the step protocol (28 fire at 10 pA at -20 mV, 26
+    at 0 mV).
+  - Spikes are counted as upward crossings of -20 mV, an assumption; the paper does not say how spikes
+    were detected, and the claims file's standard choice of 0 mV misses action potentials that peak below
+    0 mV (cell 'Spike detection'). Results at 0 mV are shown for every claim.
+  - The paper does not state which data the fit was run on; the criterion's four readings are run, and
+    (b) is the first that matches.
+- claim: fig1d-accelerating-ifc-peak
+  outcome: reproduced
+  notebook: reproduce_masoli_2020.ipynb
+  output: claim:fig1d-accelerating-ifc-peak
+  notes: The accelerating example 111018_0001 has IFC 87.5% at 10 pA, its maximum over currents. The regular
+    (200918_0001), strong adapting (180116_0005) and mild adapting (101018_0012) examples have negative
+    IFC at 7 of 8, 7 of 8 and 9 of 9 of the currents that evoke firing at -20 mV, and at 6 of 8, 7 of
+    8 and 9 of 9 at 0 mV. The fallback on subtype means agrees; the accelerating mean peaks at 10 pA (89.6%
+    at -20 mV, 99.5% at 0 mV) and the other subtypes' means are negative at 8 to 11 of their currents.
+    The live paper's 18gen16_0005 and 18gen16_0004 are byte for byte the dataset's 180116_0005 and 180116_0004
+    (same md5), and its originals of 200918_0001 and 111018_0001 are the dataset's files.
+  deviations:
+  - The mild adapting example 101018_0012 is not in the dataset; it was read from the live paper's copy
+    (an input, checked against the md5 the bucket lists).
+  - Spikes are counted as upward crossings of -20 mV, an assumption; the paper does not say how spikes
+    were detected, and the claims file's standard choice of 0 mV misses action potentials that peak below
+    0 mV (cell 'Spike detection'). Results at 0 mV are shown for every claim.
+- claim: fig2-mf-sfc-sign
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The dataset's EPSP files hold 5 mossy fiber pulses at 50 Hz in a 1.7 s sweep (15 cells). The
+    paper's protocol, 1 s of background at 5 to 80 Hz followed by 250 ms at 100 Hz, is not in the dataset,
+    nor anywhere public the paper names (cell finding-mf-protocol).
+- claim: fig2-mf-sn-adapting
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The dataset's EPSP files hold 5 mossy fiber pulses at 50 Hz in a 1.7 s sweep (15 cells). The
+    paper's protocol, 1 s of background at 5 to 80 Hz followed by 250 ms at 100 Hz, is not in the dataset,
+    nor anywhere public the paper names (cell finding-mf-protocol).
+- claim: epsc-amplitude
+  outcome: blocked
+  blocked_by: data_missing
+  notes: No voltage-clamp recordings of MF-evoked EPSCs are in the dataset; its files are the IV, CC step
+    and current-clamp EPSP protocols only (cell finding-partial-deposit). The paper names no other deposit.
+- claim: ppr-adapting-vs-accelerating
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the voltage-clamp EPSC trains, which are not in the dataset (see epsc-amplitude).
+- claim: fig3a-kmeans-three-clusters
+  outcome: partially_reproduced
+  notebook: reproduce_masoli_2020.ipynb
+  output: claim:fig3a-kmeans-three-clusters
+  measured:
+  - 8
+  - 10
+  - 5
+  notes: Under every reading at both thresholds, k = 3 gives three clusters ordered by IFC whose IFC and
+    f initial differ (one-way ANOVA, p from 3.4e-11 to 0.0084). The silhouette (squared Euclidean, Matlab's
+    default) selects k = 3 only at 0 mV under reading (b, raw), where the sizes are 9/5/2 of 16 (56.2/31.2/12.5%,
+    one fraction within tolerance); at -20 mV it selects 6, 4, 4 and 5 for readings (a, raw), (a, z),
+    (b, raw), (b, z), and the Euclidean silhouette selects 3 only for (a, raw). At -20 mV with k = 3 imposed,
+    (a, raw) gives 8/10/5 of 23 (34.8/43.5/21.7%, non-adapting within tolerance), (b, raw) 7/6/3 (43.8/37.5/18.8%,
+    two within), and (b, z) 7/5/4 of 16 (43.8/31.2/25.0%, all three within). At 0 mV (a, raw) gives 10/8/4
+    of 22 (45.5/36.4/18.2%). All five seeds give the same clusters and the same k. The same outcome holds
+    under every reading at both thresholds.
+  deviations:
+  - The dataset holds 29 of the paper's 63 cells with the step protocol (28 fire at 10 pA at -20 mV, 26
+    at 0 mV).
+  - Spikes are counted as upward crossings of -20 mV, an assumption; the paper does not say how spikes
+    were detected, and the claims file's standard choice of 0 mV misses action potentials that peak below
+    0 mV (cell 'Spike detection'). Results at 0 mV are shown for every claim.
+  - scikit-learn's KMeans (20 initializations, data shuffled with the claim's seed) stands for Matlab's
+    kmeans with 20 replicates (Methods, Statistics and reproducibility).
+  - The silhouette uses the squared Euclidean distance, Matlab's default for silhouette, as the Methods
+    name the Matlab function; the Euclidean silhouette is shown too.
+- claim: fig3a-accelerating-own-cluster
+  outcome: not_reproduced
+  notebook: reproduce_masoli_2020.ipynb
+  output: claim:fig3a-accelerating-own-cluster
+  measured: 5
+  notes: No reading reproduced fig3a-kmeans-three-clusters, so every reading was run. On all firing cells
+    the silhouette selects 2 or 3 clusters, never 4. With k = 4 imposed, the highest-IFC cluster holds
+    only cell 191018, one of 5 (reading a) or 12 (reading b) accelerating cells at -20 mV, and 5 to 15
+    of the other cells change subtype (4 to 14 at 0 mV). The accelerating count is 5 or 12 of 28 at -20
+    mV (17.9% or 42.9%) and 4 or 10 of 26 at 0 mV (15.4% or 38.5%), against 8 of 63 (12.7%). All five
+    seeds give the same result.
+  deviations:
+  - The dataset holds 29 of the paper's 63 cells with the step protocol (28 fire at 10 pA at -20 mV, 26
+    at 0 mV).
+  - Spikes are counted as upward crossings of -20 mV, an assumption; the paper does not say how spikes
+    were detected, and the claims file's standard choice of 0 mV misses action potentials that peak below
+    0 mV (cell 'Spike detection'). Results at 0 mV are shown for every claim.
+- claim: fig3b-ifc-by-subtype
+  outcome: reproduced
+  notebook: reproduce_masoli_2020.ipynb
+  output: claim:fig3b-ifc-by-subtype
+  notes: Both parts hold under all four readings at both thresholds. At -20 mV (classes a, raw) the mean
+    IFC at 10 pA is -96, -42, -14 and 90% for strong, mild, non-adapting and accelerating cells, the accelerating
+    mean peaks at 10 pA, and at 20 pA the range of the four means falls from 185.8 to 46.9 points, with
+    the accelerating mean (-73%) inside the others' range ± SEM (-80 to -16%). Under accelerating reading
+    (a) the accelerating cells are chosen by IFC above 0 at 10 pA, so their place at 10 pA holds by construction;
+    under reading (b) their mean at 10 pA is 16%, still the highest. Some means rest on few cells (2 non-adapting
+    cells at 20 pA under (a, raw), 1 under (b)).
+  deviations:
+  - The dataset holds 29 of the paper's 63 cells with the step protocol (28 fire at 10 pA at -20 mV, 26
+    at 0 mV).
+  - Spikes are counted as upward crossings of -20 mV, an assumption; the paper does not say how spikes
+    were detected, and the claims file's standard choice of 0 mV misses action potentials that peak below
+    0 mV (cell 'Spike detection'). Results at 0 mV are shown for every claim.
+  - The subtypes come from fig3a-kmeans-three-clusters with k = 3 imposed, as the silhouette did not select
+    3 (that claim is partially reproduced).
+- claim: fig3c-sfc-by-subtype
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The dataset's EPSP files hold 5 mossy fiber pulses at 50 Hz in a 1.7 s sweep (15 cells). The
+    paper's protocol, 1 s of background at 5 to 80 Hz followed by 250 ms at 100 Hz, is not in the dataset,
+    nor anywhere public the paper names (cell finding-mf-protocol).
+- claim: fig3d-ifc-sfc-correlation
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs SFC at 20 Hz from the paper's MF trains. The dataset's EPSP files hold 5 mossy fiber pulses
+    at 50 Hz in a 1.7 s sweep (15 cells). The paper's protocol, 1 s of background at 5 to 80 Hz followed
+    by 250 ms at 100 Hz, is not in the dataset, nor anywhere public the paper names (cell finding-mf-protocol).
+- claim: fig3e-sn-progressive
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The dataset's EPSP files hold 5 mossy fiber pulses at 50 Hz in a 1.7 s sweep (15 cells). The
+    paper's protocol, 1 s of background at 5 to 80 Hz followed by 250 ms at 100 Hz, is not in the dataset,
+    nor anywhere public the paper names (cell finding-mf-protocol).
+- claim: fig4-trpm4-currents-accelerating
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The separate voltage-clamp set with the five-step depolarizing protocol, with and without 9-Phenanthrol,
+    is not in the dataset; it holds only the IV, CC step and EPSP protocols (cell finding-partial-deposit).
+    The paper names no other deposit.
+- claim: fig4-trpm4-blocked
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the TRPM4 voltage-clamp set (see fig4-trpm4-currents-accelerating).
+- claim: fig4-trpm4-ifc-accelerating
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the current-clamp steps recorded after the TRPM4 protocol in the same cells; the dataset
+    has no TRPM4 recordings and nothing marks any of its step files as belonging to that set.
+- claim: fig4-trpm4-absent-nonaccelerating
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the TRPM4 voltage-clamp set (see fig4-trpm4-currents-accelerating).
+- claim: fig5-trpm4-protein
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The confocal images are not in the dataset, and the paper names no deposit of them.
+- claim: fig6b-models-late-adaptation
+  outcome: not_reproduced
+  notebook: reproduce_masoli_2020.ipynb
+  output: claim:fig6b-models-late-adaptation
+  notes: The four catalog models at 10 pA give IFC -27.3% (regular), -94.1% (mild adapting), -91.7% (strong
+    adapting) and +18.2% (accelerating), the same at -20 and 0 mV. The three non-accelerating models are
+    at or below 0 and the accelerating model is above 0, but the mild adapting model adapts more than
+    the strong adapting one, so the order regular > mild > strong fails. Over the first 500 ms the strong
+    adapting model's frequency changes by 75.2% (reading a) or 75.0% (reading b), and the mild adapting
+    model's by 26.0% or 25.0%, outside the 22% bound; the regular model's by 6.2% or 20.0%. The criterion
+    tests the four published models, which stand for the paper's 150; the paper's statement is about the
+    population.
+  deviations:
+  - The models are the four in the HBP Model Catalog linked from the live paper, now listed under new
+    ids (12564edc, 70b01e7d, a222f243, dae51b52); the ids in the claims file return 404. Their zips were
+    read from the live paper's bucket and checked against its md5s.
+  - NEURON 8.2.7 in place of the paper's 7.6; NEURON 9 cannot compile the models' cdp5_CR.mod. The model
+    files are unpacked and compiled in a temporary directory, as NEURON needs them on disk.
+  - Step at the soma, 100 ms delay, 2000 ms, v_init -70 mV, 32 C, 2.2 s (Methods and the catalog's instructions);
+    dt 0.025 ms, NEURON's default, as the paper gives only 'fixed time step'.
+- claim: fig7a-cav22-ifc-correlation
+  outcome: blocked
+  blocked_by: other
+  notes: Needs the 150 analysed models. They are not deposited; the live paper and the Model Catalog hold
+    only the four optimized models, and the paper gives no other source. The claims file marks the claim
+    data elsewhere, which the registry does not allow to be blocked as data_missing; the reason is that
+    the models are not public.
+- claim: fig7b-potassium-current-adaptation
+  outcome: not_reproduced
+  notebook: reproduce_masoli_2020.ipynb
+  output: claim:fig7b-potassium-current-adaptation
+  measured:
+  - 1.97
+  - 7.06
+  notes: At 10 pA, the spike nearest 1700 ms after the step onset peaks 7.06 mV higher in the strong adapting
+    model than in the regular one (within 4.5 to 11 mV; 6.98 mV averaged over all spikes). In the following
+    ISI the total K+ current of the strong adapting model is larger by 1.97 pA at the soma at the AHP
+    minimum (reading c1, a), by 0.61 pA averaged over the ISI (c1, b), and smaller by 53.72 pA and 37.29
+    pA summed over all segments (c2, a and b); none is within 8 ± 0.8 pA. The peak Ca2+ (Cav2.2) current
+    is larger in the strong adapting model summed over all segments (-769.83 against -262.45 pA) but smaller
+    at the soma (-16.08 against -28.86 pA). Reading 1700 ms as simulation time gives the same (K+ differences
+    1.94, 0.57, -70.64, -39.31 pA; upstroke 6.94 mV).
+  deviations:
+  - The regular firing catalog model stands for the non-adapting model of Figure 7b.
+  - The spike upstroke is read as the somatic peak of the spike; the paper does not define it.
+  - The ISI is the one after the spike nearest 1700 ms, from 2 ms after that spike to 1 ms before the
+    next (or to the end of the step); the Ca2+ current is the peak inward current from 1 ms before to
+    3 ms after the spike. These windows are choices made here.
+  - Model setup as for fig6b-models-late-adaptation (NEURON 8.2.7, new catalog ids).
+- claim: fig8b-ppr-release-probability
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Depends on ppr-adapting-vs-accelerating, whose EPSC trains are not in the dataset; the model
+    PPR/p curve would also need the synapse model, which the deposited models do not hold.
+- claim: fig8cd-model-sfc-sn
+  outcome: blocked
+  blocked_by: not_runnable
+  notes: The simulations need the MF-GrC synapse (Tsodyks and Markram scheme as in ref. 16) attached to
+    the four models. The catalog zips hold the cell morphology, the template and the ionic channel mechanisms
+    only, with no synapse mechanism or parameters, so the paper's synaptic simulations cannot be run from
+    them. The four models themselves were compiled and run here (fig6b).
+findings:
+- kind: data_missing
+  severity: major
+  notebook: reproduce_masoli_2020.ipynb
+  output: finding-partial-deposit
+  statement: The dataset holds part of the paper's recordings; 29 cells with the 2 s step protocol of
+    the paper's 63, 20 with the IV protocol, and no voltage-clamp EPSC trains or TRPM4 recordings (its
+    only protocols are IV, CC step and EPSP). Of the four example recordings named by the paper's live
+    paper, the mild adapting 101018_0012 (and its IV run 101018_0011) is not in the dataset, though the
+    live paper's bucket holds it; the other three are, byte for byte, one of them under another name (18gen16_0005
+    as 180116_0005).
+- kind: data_missing
+  severity: major
+  notebook: reproduce_masoli_2020.ipynb
+  output: finding-mf-protocol
+  statement: The 15 EPSP files hold 5 mossy fiber pulses at 50 Hz in 1.7 s sweeps, as the dataset's description
+    says. The paper's mossy fiber protocol (1 s of background at 5 to 80 Hz followed by 250 ms at 100
+    Hz, n = 26), on which all its SFC and S/N results rest, is not in the dataset.
+- kind: metadata_error
+  severity: minor
+  notebook: reproduce_masoli_2020.ipynb
+  output: finding-channel-units
+  statement: In the two-channel step files the second channel, 'leak1', is labelled pA but holds the membrane
+    potential with an offset of about -60 (slope 1.002 and intercept -60.5 against channel 0, r = 1.00000);
+    the injected current is recorded on no channel and is only in the protocol's epoch table. In the IV
+    files 'leak1' is the current channel scaled by 0.1. Neither channel is described.
+- kind: metadata_error
+  severity: minor
+  notebook: reproduce_masoli_2020.ipynb
+  output: finding-descriptor-temperature
+  statement: The data descriptor gives the recording temperature as 30 C and the ages as p18 to p25 (and
+    p18-p24 in its summary); the paper says 32 C and 18 to 24 days. The files carry neither.
+- kind: methods_unavailable
+  statement: The paper does not say how spikes were detected. In this dataset many action potentials peak
+    between -20 and 0 mV (with median upstrokes of 50 to 70 V/s and an afterhyperpolarization, in five
+    of six cells checked), so a 0 mV threshold and a -20 mV threshold give different spike counts in 129
+    of 481 sweeps, in 28 cells, including 6 cells at 10 pA (050918; 15 against 132 spikes). The linearity
+    of f initial (fig1c-finitial-linear) holds at -20 mV and not at 0 mV. This attempt adopted -20 mV.
+    Question for the authors, how were spikes detected in pClamp, and was a threshold used?
+- kind: methods_unavailable
+  statement: The paper says the current relaxation was fitted with a bi-exponential function but not how
+    Cm, Rm and Rs were derived from the fit, nor which sampling rate the IV files had. In this dataset
+    14 of 20 IV files are sampled at 20 kHz, too slow for the fast transient (about 70 us for the paper's
+    Rs and Cm); the fits give Rs 43.5 MOhm on average against the paper's 22.8. Question for the authors,
+    were Cm and Rs taken from the fit, from the amplifier's membrane test, or otherwise?
+- kind: methods_unavailable
+  statement: The k-means details that decide the clusters are not given; whether IFC and f initial were
+    scaled, how the silhouette was computed (Matlab's default is squared Euclidean), which numbers of
+    clusters were tried, and the rule that identified the accelerating cells set aside before the k-means
+    ('peculiar electrophysiological behavior'). In this dataset the silhouette's choice of k changes with
+    each of these (2 to 6). Question for the authors, which settings and which rule for accelerating cells
+    were used?
+- kind: other
+  about: paper
+  statement: Of the paper's models, only the four optimized ones are public (HBP Model Catalog, now under
+    the ids 12564edc, 70b01e7d, a222f243 and dae51b52; the ids the live paper gives return 404). The 150
+    models analysed for Figure 7a and the MF-GrC synapse model used for Figures 6c and 8 are not deposited,
+    and the catalog zips hold no synapse. The models' cdp5_CR.mod does not compile under NEURON 9 ('cao'
+    declared as a CONSTANT); NEURON 8.2.7 compiles it.
