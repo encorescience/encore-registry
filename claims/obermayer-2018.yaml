@@ -54,7 +54,8 @@
 # O4 MC AP measures (Fig. 6, Fig. 10). Delay runs from the start of Pre-PC firing to the first
 #    MC AP (Results). The window for the number of APs, and the definitions of AP threshold and
 #    firing frequency, are not given. Readings for the count: (a) the 150 ms presynaptic train;
-#    (b) from train onset to the end of the disynaptic response window (500 ms). Threshold: a
+#    (b) from train onset until the MC stops firing after the train, the APs "during lateral
+#    inhibition" of the Fig. 6c legend. Threshold: a
 #    standard dV/dt criterion (20 V/s), named as a standard choice. Frequency: (a) (number of
 #    APs - 1) over the time from first to last AP; (b) the mean instantaneous frequency.
 # Tolerances are the paper's stated s.e.m. where a value is given as mean +/- s.e.m., and 10% of
@@ -80,11 +81,13 @@ claims:
     unit: ms
   criterion: The centroid values and "sumd = 43.3525" are read from the Supplementary Figure 1
     legend (C = 5.582, 15,01), as the fast cluster's centroid, which the scatter places near the
-    origin. Per Pre-PC to Post-PC pair with a disynaptic IPSP in the light OFF condition, the
-    onset delay (Methods definition) and time to peak (open, O2); K-means with k = 2 on these
-    two variables (MATLAB kmeans defaults, squared Euclidean distance). Reproduced when the two
-    clusters separate fast responses (delay below 20 ms) from delayed ones with no pair in an
-    ambiguous place, and the fast centroid is within tolerance under one reading of O2.
+    origin. Per Pre-PC to Post-PC pair with a disynaptic IPSP, the onset delay (Methods
+    definition) and time to peak (open, O2); which condition's responses were clustered is not
+    given, and light OFF or control responses are used as a standard choice. K-means with k = 2
+    on these two variables (MATLAB kmeans defaults, squared Euclidean distance, a standard
+    choice). Reproduced when one cluster lies near the origin and the other holds the delayed
+    responses, as in Supplementary Figure 1, and the fast centroid is within tolerance under
+    one reading of O2.
     Partially reproduced when the two clusters form but the centroid is out of tolerance. The
     pairs pooled (all layers and areas, or L5 mPFC only) are not stated; both are run.
 - id: methods-ipsp-incidence
@@ -329,8 +332,9 @@ claims:
     value: 145
     tolerance: 18
     unit: ms
-  criterion: Numbers and tests from the Supplementary Figure 2 legend (PDF); its figure labels
-    these pairs mPFC, its panel A says S1, so both areas are searched. Sweeps per condition
+  criterion: Numbers and tests from the Supplementary Figure 2 legend (PDF). Its panel A says
+    S1, while the Discussion places the bath-applied ACh experiment in the mPFC ("but not bath
+    applied ACh in the mPFC"), so both areas are searched. Sweeps per condition
     under O3. Control against ACh by a two-tailed paired t-test (delay, amplitude) and a
     Wilcoxon signed-rank test (duration). Reproduced when delay and duration differ at p < 0.05
     in the reported direction, the amplitude test gives p >= 0.05, and the six means are within
@@ -419,8 +423,10 @@ claims:
     n: 13 pairs
   criterion: L5 mPFC delayed-IPSP pairs, light OFF and ON in control, atropine, and atropine
     plus DHbE. The legend's one-way ANOVA has df (12, 24), which fits no six-group design of 13
-    pairs (it fits 13 groups of 3, a pair-by-condition layout); the paper names no post hoc
-    test. Readings are (a) a one-way ANOVA across the six condition groups, then two-tailed
+    pairs; it fits a two-way layout of 13 pairs by 3 conditions without replication, in which
+    F(12, 24) is the pair factor. The printed p values also do not follow from the F values
+    and df (F(12, 24) = 2.068, 2.355 and 2.288 give p near 0.063, 0.036 and 0.041, against the
+    printed p < 0.01, 0.0082 and 0.0012). The paper names no post hoc test. Readings are (a) a one-way ANOVA across the six condition groups, then two-tailed
     paired t-tests of OFF against ON within each drug condition; (b) a repeated-measures
     two-way ANOVA (light by drug) with the light by drug interaction. Reproduced when, under one
     reading, light shortens delay and increases duration and amplitude at p < 0.05 in control
@@ -598,8 +604,8 @@ claims:
     EPSP amplitudes for APs 1 to 15 in light OFF and ON trials, normalized to the EPSP with
     the largest average amplitude. The df (14, 180) fit an ordinary two-way ANOVA of AP number
     (15) by light (2) on 7 pairs, with F the interaction. A claim of absence judged on that
-    test at p < 0.05. Reproduced when p >= 0.05 for the interaction and the light main effect;
-    not reproduced when either is p < 0.05. How EPSPs are measured within a 100 Hz train (peak
+    test at p < 0.05. Reproduced when the interaction gives p >= 0.05; not reproduced when it
+    gives p < 0.05. The light main effect is shown as a variant. How EPSPs are measured within a 100 Hz train (peak
     above the pre-AP level) is not given; the author says the choice.
 - id: fig6-presynaptic-vm-unchanged
   statement: Neither optogenetic ACh release (n = 11) nor bath ACh (n = 28) changes the membrane
@@ -637,8 +643,9 @@ claims:
     tolerance: 5.067
     unit: mV
   criterion: A claim of absence, judged on the paper's two-tailed paired t-tests at p < 0.05.
-    The light ON value is printed without a sign (68.89) and is read as -68.89 mV. ON potential
-    as the mean over the light train before the first presynaptic AP; bath values under O3.
+    The light ON value is printed without a sign (68.89) and is read as -68.89 mV. The window
+    for the ON potential is not given; the mean over the 100 ms from the first light pulse to
+    the first presynaptic AP is used, as a standard choice; bath values under O3.
     Reproduced when neither test is significant; not reproduced when either is.
 - id: fig6c-mc-ap-delay
   statement: Cholinergic input shortens the delay to the first Martinotti cell AP during
@@ -716,8 +723,10 @@ claims:
   - quantity: MC APs, ACh
     value: 3.8
     tolerance: 0.6
-  criterion: Same pairs as fig6c-mc-ap-delay. AP count per sweep averaged over sweeps, window
-    under O4 (a) and (b). Reproduced when both paired t-tests (two-tailed) give p < 0.05 with
+  criterion: Same selection as fig6c-mc-ap-delay, though the light n is 7 here against 6 for the
+    delay. AP count per sweep averaged over sweeps, window under O4 (a) and (b). The legend
+    does not say whether the light test is two-tailed; two-tailed is used, as for every other
+    test in the legend. Reproduced when both paired t-tests give p < 0.05 with
     more APs and the four means are within tolerance under one reading; partially reproduced
     when the tests hold and some means are out of tolerance, or when one test holds.
 - id: fig6c-mc-threshold-frequency-unchanged
@@ -806,9 +815,9 @@ claims:
   criterion: Human L2/3 Pre-PC to Post-PC pairs with a disynaptic IPSP, 15 APs at 50 to 150 Hz;
     n is 4 at 50 Hz, 5 at 60 to 100 Hz and 6 at 120 to 150 Hz (legend). The paper reports no
     test. Measures as in the Methods. Reproduced when the group means at 50, 100 and 150 Hz
-    are ordered as stated (delay falling, duration and amplitude rising) and at least seven of
-    the nine means are within tolerance; partially reproduced when the ordering holds for two
-    of the three measures or fewer means are within tolerance.
+    are ordered as stated (delay falling, duration and amplitude rising) and the nine means are
+    within tolerance; partially reproduced when the ordering holds for all three measures and
+    some means are out of tolerance, or the ordering holds for one or two measures.
 - id: fig8-human-putative-mc
   statement: Human L2/3 contains low-threshold spiking interneurons with Martinotti-like features
     (sag, rebound spike, accommodation, facilitating EPSPs from pyramidal cells) that mediate
@@ -818,7 +827,8 @@ claims:
     mediated by low-threshold spiking interneurons that share several features with rodent MCs
   criterion: Morphology (L1 axon) needs reconstructions, which the paper shows as examples
     only; the test here is physiological. Reproduced when the human recordings hold at least
-    one interneuron that shows a sag and a rebound spike to hyperpolarizing steps and receives
+    one interneuron that shows a sag and a rebound spike to hyperpolarizing steps, AP
+    accommodation to depolarizing steps (Fig. 8c), and receives
     facilitating EPSPs from a pyramidal cell (later EPSPs in the 100 Hz train larger than the
     first), and at least one recording of a PC, such an interneuron and a second PC in which
     interneuron APs evoked by the presynaptic train are followed by time-locked IPSPs in the
@@ -850,7 +860,10 @@ claims:
     n: 6 pairs
   criterion: Human L2/3 delayed-IPSP pairs, 15 APs at 100 Hz, in ACSF, ACh, ACh with DHbE, and
     ACh with DHbE and atropine (legend; sweeps under O3). The two-way ANOVA's factors are not
-    named and its df (5, 15) fit a condition by pair layout with missing cells; readings are
+    named. Its df (5, 15) fit a complete layout of 6 pairs by 4 conditions without replication,
+    in which F(5, 15) is the pair factor and the condition effect would be F(3, 15). The
+    amplitude p of 0.09 does not follow from F(5, 15) = 7.153, which gives p near 0.001; the
+    delay and duration p values agree with their F values. Readings are
     (a) a two-way ANOVA of condition by pair (repeated measures), the condition effect, with
     two-tailed paired t-tests of ACSF against each drug condition; (b) the paired t-tests
     alone. Reproduced when, under one reading, ACh shortens the delay and lengthens the
@@ -944,3 +957,23 @@ claims:
     other parts fail.
   depends_on:
   - fig8-human-putative-mc
+checks:
+- date: 2026-12-16
+  kind: agent
+  model: claude-opus-5-5
+  ready: true
+  changes:
+  - Opening comment O4, reading (b) of the MC AP count window ended at a 500 ms response window the paper never gives; now from train onset until the MC stops firing, the APs "during lateral inhibition" of the Fig. 6c legend.
+  - supfig1-two-ipsp-clusters, removed the invented 20 ms delay cut and the "ambiguous place" condition from the rule; the rule now asks for the two clusters of Supplementary Figure 1. The clustered condition (light OFF) and the kmeans defaults are now named as standard choices, since the paper gives neither.
+  - supfig2-bath-ach-ipsp, the claim that the figure labels these pairs mPFC could not be checked against the text; the reason to search both areas is now the Discussion sentence placing bath ACh in the mPFC, against panel A's S1.
+  - fig3-nicotinic-not-muscarinic, corrected the df arithmetic (13 groups of 3 give df (12, 26), not (12, 24)); df (12, 24) fit 13 pairs by 3 conditions without replication with F the pair factor. Added that the printed p values do not follow from the F values and df.
+  - supfig3-opto-pc-mc-epsp-unaffected, the absence was judged on the interaction and the light main effect, but the legend reports one F, the interaction; the rule now uses the interaction alone and shows the light main effect as a variant.
+  - fig6-presynaptic-vm-unchanged, the window for the light ON potential was stated as if from the paper; now named as a standard choice the paper does not give.
+  - fig6c-mc-ap-number, "same pairs as fig6c-mc-ap-delay" was wrong for light (n = 7 against 6); said so. Noted that the legend does not say the light test is two-tailed.
+  - fig7-human-lateral-inhibition, the "seven of nine means" threshold was invented; reproduced now needs all nine means within tolerance, as for the other claims.
+  - fig8-human-putative-mc, the statement lists AP accommodation (Fig. 8c) but the criterion did not test it; added.
+  - fig9-human-ach-lateral-inhibition, corrected the df reading (6 pairs by 4 conditions is complete, with F(5, 15) the pair factor, not a layout with missing cells). Added that the amplitude p of 0.09 does not follow from F(5, 15) = 7.153 (p near 0.001).
+  - Open, fig3 and fig9, the reported F values appear to be the pair factor of a two-way layout, so the paper's own tests do not test the drug or light effect; the readings in the criteria stand, and the fig9 amplitude absence rests on a test whose printed p conflicts with its F.
+  - Open, supfig2-bath-ach-ipsp, which area (S1 or mPFC) the bath ACh pairs come from is not settled by the paper.
+  - Open, AP threshold definition (O4) is not given and could shift the threshold absence tests in fig6c and fig10e; the 20 V/s criterion stays a standard choice.
+  - Open, supfig1 centroid (5.582, 15.01) is read as the fast cluster's; the legend does not say which cluster it is.
