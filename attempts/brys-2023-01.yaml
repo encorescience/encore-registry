@@ -1,0 +1,630 @@
+schema_version: 3
+id: brys-2023-01
+datasets:
+- archive: ebrains
+  id: mv16-7tc
+  version: v1
+  doi: 10.25493/MV16-7TC
+  relation: primary
+paper: doi:10.1038/s42003-023-05093-6
+date: '2026-12-16'
+entry: brys-2023
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-5
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/49884081536
+inputs:
+- what: The comment of FieldTrip's IRASA function on the sub-windows of the original IRASA implementation,
+    read for that method detail only; no data.
+  source: https://github.com/fieldtrip/fieldtrip at commit ca6a597b6c6039c3032ac7ed72e754727d73ce35 (specest/ft_specest_irasa.m)
+outcomes:
+- claim: fig1c-nmda-hyperlocomotion-ataxia
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The dataset holds no video, tracking or behaviour scores (cell finding-no-behaviour); the files
+    are LFPs, spike times and tables only. The paper names no other public archive for them.
+- claim: fig1c-5ht2a-head-twitch
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The dataset holds no accelerometer signals, video or head-twitch counts (cell finding-no-behaviour).
+    The paper names no other public archive for them.
+- claim: fig1c-amphetamine-hyperlocomotion-stereotypy
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The dataset holds no video, tracking or behaviour scores (cell finding-no-behaviour). The paper
+    names no other public archive for them.
+- claim: fig1-no-shared-psychedelic-behavior
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The dataset holds no behaviour data (cell finding-no-behaviour); the claim also depends on two
+    blocked claims. The paper names no other public archive for them.
+- claim: fig2-fraction-modulated-units
+  outcome: not_reproduced
+  notebook: reproduce_brys_2023.ipynb
+  output: claim:fig2-fraction-modulated-units
+  measured:
+  - 57.6
+  - 9.4
+  - 22.4
+  - 50.0
+  - 19.0
+  - 61.9
+  notes: 5-HT2A inhibited 57.6% and excited 9.4% of 139 units, NMDA 22.4% and 50.0% of 152, amphetamine
+    19.0% and 61.9% of 42. All six are outside tolerance and the NMDA response is not balanced (27.6 points
+    apart), so the partial condition fails; the 5-HT2A and amphetamine orderings hold. At alpha 0.001
+    or 0.05 the NMDA fractions stay unbalanced (23.7 and 44.7; 32.9 and 47.4). With the 5 extra amphetamine
+    sessions, amphetamine gives 17.5% and 60.3% of 63. Per drug, DOI inhibits 45.5% and excites 22.7%.
+  deviations:
+  - The paper's 71 sessions (Table S5); the 5 amphetamine sessions it does not list are a variant.
+  - 354 units in the dataset (333 in the paper's sessions) against 365 in the paper.
+  - A unit whose drug and baseline medians are equal but whose rank sum is significant is classed by its
+    mean (a standard choice).
+- claim: fig2g-5ht2a-inhibition-each-structure
+  outcome: partially_reproduced
+  notebook: reproduce_brys_2023.ipynb
+  output: claim:fig2g-5ht2a-inhibition-each-structure
+  notes: 'Reading (a), structures pooled over cells: 4 of 7 have a negative mean standardized rate and
+    more down- than up-modulated cells; SMC (mean 0.048, 2 down and 1 up), iTh (mean 0.583, median -0.227,
+    4 down and 2 up) and vStr (mean 0.124, median -0.371, 22 down and 2 up) do not, iTh and vStr through
+    a few strongly excited units. Reading (b), cell-type populations: 11 of 16 show inhibition, more than
+    half, the criterion''s partial outcome. Binomial tests find more down-modulated cells than chance
+    in every structure (p <= 0.0002); mixed-model p for the mean rate is 0.007 in OC and OFC and 0.08
+    to 0.92 elsewhere.'
+  deviations:
+  - The paper's 71 sessions (Table S5); the 5 amphetamine sessions it does not list are a variant.
+  - Per-unit standardized rates are averaged over the drug window before the mixed model, so the Time
+    factor of the Methods' model is not used.
+  - The nested ANOVA (Matlab anovan) is read as a linear mixed model with random intercepts for animal
+    and for session within animal (claims file, open detail 2).
+  - Populations of every size are counted under reading (b), including single cells; the criterion gives
+    no minimum.
+  - Binomial chance level 0.005 per direction (half the 0.01 alpha), a choice; the paper gives none.
+- claim: fig2g-nmda-in-excited-pc-inhibited
+  outcome: reproduced
+  assumed: true
+  notebook: reproduce_brys_2023.ipynb
+  output: claim:fig2g-nmda-in-excited-pc-inhibited
+  notes: 'Dataset labels: IN mean standardized rate positive in 5 of 5 structures with INs, PC mean negative
+    in 5 of 6. Re-clustered waveforms: standardized features per group give 5 of 5 and 6 of 6, over all
+    units 6 of 6 and 5 of 6 (criterion met); raw features give PC negative in 3 of 6 in both groupings
+    (not met). The fuzzy k-means outcome is the same under all five seeds of each reading, and the re-clustered
+    labels agree with the dataset''s for 59 to 66% of units. The Figure 2i legend''s opposite pattern
+    (IN inhibited, PC excited) is not seen: IN negative in 0 of 5. Question for the authors (finding):
+    were the waveform features standardized, and were units clustered per region group (Figure S4)?'
+  deviations:
+  - The paper's 71 sessions (Table S5); the 5 amphetamine sessions it does not list are a variant.
+  - 'Assumption: the dataset''s cell-type labels are used as the classes, since the data descriptor says
+    they are the authors'' fuzzy k-means output; the criterion''s four re-clustering readings are run
+    as variants and split two against two, so the outcome rests on this choice.'
+  - Waveform half widths are measured from zero; Neuralynx waveforms are 32 samples (1 ms), so some peaks
+    are cut at the end of the window. Nine units without measurable features are left out of the re-clustering.
+  - Fuzzy k-means with fuzzifier 2 (a standard choice), seeded from the claim.
+- claim: fig2-thalamus-psychedelic-vs-amphetamine
+  outcome: not_reproduced
+  notebook: reproduce_brys_2023.ipynb
+  output: claim:fig2-thalamus-psychedelic-vs-amphetamine
+  measured:
+  - 0.311
+  - 0.941
+  notes: 'Integrative thalamus: mean standardized rate 0.311 in the psychedelic state (32 units, median
+    -0.249) and 0.941 on amphetamine (3 units, median 0.914). Mixed model p = 0.638, rank sum p = 0.059;
+    vStr differs by rank sum (p = 0.0025, means 0.691 and 1.406). With all dataset sessions (6 amphetamine
+    thalamus units), thalamus differs (p = 0.030 and 0.020, amphetamine mean 23.2 from one strongly excited
+    unit) but mPFC and vStr also differ by rank sum (p = 0.029 and 0.0001).'
+  deviations:
+  - The paper's 71 sessions (Table S5); the 5 amphetamine sessions it does not list are a variant.
+  - Per-unit standardized rates are averaged over the drug window before the mixed model, so the Time
+    factor of the Methods' model is not used.
+  - The nested ANOVA (Matlab anovan) is read as a linear mixed model with random intercepts for animal
+    and for session within animal (claims file, open detail 2).
+  - Only 3 amphetamine units in integrative thalamus in the paper's sessions, all from animal EA.
+- claim: fig2i-bhattacharyya-distances
+  outcome: not_reproduced
+  assumed: true
+  notebook: reproduce_brys_2023.ipynb
+  output: claim:fig2i-bhattacharyya-distances
+  notes: 'With the dataset''s labels, 5-HT2A and NMDA each have 5 structures with both a PC and an IN
+    mean, amphetamine 2 (mPFC, vStr), so the distances with amphetamine cannot be computed; 5-HT2A to
+    NMDA is 2.136 against 6.6. With re-clustered labels, 5-HT2A to NMDA is 1.644 to 2.397, NMDA to amphetamine
+    0.705 to 1.394, 5-HT2A to amphetamine 1.161 to 1.306; the paper''s order holds only with raw features
+    over all units (2.231, 0.705, 1.306). With all dataset sessions and the dataset''s labels: 2.136,
+    1.237, 2.523. No reading puts any value within tolerance.'
+  deviations:
+  - The paper's 71 sessions (Table S5); the 5 amphetamine sessions it does not list are a variant.
+  - Cell classes are the dataset's labels, which the data descriptor says come from the authors' fuzzy
+    k-means; re-clustering the waveforms is shown as a variant (see fig2g-nmda-in-excited-pc-inhibited).
+  - 'Assumption: the class labels of fig2g-nmda-in-excited-pc-inhibited (the dataset''s). A structure
+    enters a class''s cluster only when it has at least one PC and one IN in that class''s sessions.'
+- claim: fig3-hfo-increase-psychedelics-not-amphetamine
+  outcome: reproduced
+  assumed: true
+  notebook: reproduce_brys_2023.ipynb
+  output: claim:fig3-hfo-increase-psychedelics-not-amphetamine
+  notes: 'Per hemisphere: detection rate 0.058 to 0.189 with 5-HT2A (p = 4.7e-17), 0.055 to 0.195 with
+    NMDA (p = 2.8e-15); amplitude over detected windows p = 3.9e-4 and 1.8e-5, over all windows p = 8.2e-6
+    and 0.014; amphetamine rate 0.048 to 0.027 (p = 0.21). Hemispheres pooled: the same except 5-HT2A
+    amplitude over detected windows (6.44 to 6.96 dB, p = 0.057). Per drug, PCP''s rate does not rise
+    (0.076 to 0.132, p = 0.11). Question for the authors (finding): was a structure taken per hemisphere?'
+  deviations:
+  - The paper's 71 sessions (Table S5); the 5 amphetamine sessions it does not list are a variant.
+  - 'HFO detection by the claims file''s readings of the dropped equations (open details 3 to 5): dB fractal
+    as 10 log10(S/S_fractal), the Gaussian peak of the Figure S7 legend plus a linear background, the
+    Methods'' detection limits, fit range 60 to 250 Hz.'
+  - For run time, up to four wires per structure and hemisphere (the lowest wire ids, 6 bipolar pairs)
+    in place of all wires; IRASA with 9 resampling factors (1.1 to 1.9 in steps of 0.1) and 5 sub-windows
+    per 8-s window in place of 17 factors and 10 sub-windows; one 8-s window every 24 s in place of 50%
+    overlap; OpenEphys LFPs decimated from 2000 to 1000 Hz.
+  - 'Assumption: within each 8-s window, power is averaged over sub-windows of 2^floor(log2(0.9 n)) samples,
+    as the original IRASA code does (FieldTrip ft_specest_irasa.m, commit ca6a597, says so); a single
+    8-s periodogram was too noisy to reach the paper''s R2 > 0.2 even on clear HFOs. The paper''s ''0.12
+    Hz resolution'' fits a full 8-s window, so the paper may have done otherwise.'
+  - The nested ANOVA (Matlab anovan) is read as a linear mixed model with random intercepts for animal
+    and for session within animal (claims file, open detail 2).
+  - 'Assumption: each hemisphere is taken apart (reading a), as the Methods'' model has a Hemisphere factor;
+    with hemispheres pooled one of the four amplitude and rate tests is not significant.'
+  - Hemispheres are pooled by averaging the two hemispheres' pair-averaged spectra (within-hemisphere
+    pairs only).
+- claim: fig3-amphetamine-gamma
+  outcome: not_reproduced
+  notebook: reproduce_brys_2023.ipynb
+  output: claim:fig3-amphetamine-gamma
+  notes: The amphetamine spectrum's bootstrapped 95% interval lies above the baseline's over 0% of 30
+    to 80 Hz under all five seeds (claim seed and +1000 to +4000), and over 0 to 2% against the amphetamine
+    sessions' own baselines; mean dB fractal over 30 to 80 Hz 1.175 on amphetamine (10 sessions) and 1.031
+    at baseline (67 sessions). Amphetamine's HFO detection rate does not rise (p = 0.21). The bands of
+    40 to 50 and 70 to 80 Hz are 0.35 and 0.18 dB higher on amphetamine.
+  deviations:
+  - The paper's 71 sessions (Table S5); the 5 amphetamine sessions it does not list are a variant.
+  - 'HFO detection by the claims file''s readings of the dropped equations (open details 3 to 5): dB fractal
+    as 10 log10(S/S_fractal), the Gaussian peak of the Figure S7 legend plus a linear background, the
+    Methods'' detection limits, fit range 60 to 250 Hz.'
+  - For run time, up to four wires per structure and hemisphere (the lowest wire ids, 6 bipolar pairs)
+    in place of all wires; IRASA with 9 resampling factors (1.1 to 1.9 in steps of 0.1) and 5 sub-windows
+    per 8-s window in place of 17 factors and 10 sub-windows; one 8-s window every 24 s in place of 50%
+    overlap; OpenEphys LFPs decimated from 2000 to 1000 Hz.
+  - 'Assumption: within each 8-s window, power is averaged over sub-windows of 2^floor(log2(0.9 n)) samples,
+    as the original IRASA code does (FieldTrip ft_specest_irasa.m, commit ca6a597, says so); a single
+    8-s periodogram was too noisy to reach the paper''s R2 > 0.2 even on clear HFOs. The paper''s ''0.12
+    Hz resolution'' fits a full 8-s window, so the paper may have done otherwise.'
+  - Spectra are averaged over a session's structures (hemispheres pooled), then the sessions are resampled;
+    baseline is all sessions' baselines, the amphetamine sessions' baselines a variant.
+- claim: figs8-no-difference-between-psychedelics
+  outcome: not_reproduced
+  notebook: reproduce_brys_2023.ipynb
+  output: claim:figs8-no-difference-between-psychedelics
+  notes: 'Paper''s model with Hemisphere and Structure: drug-window detection rate is higher with DOI
+    than LSD (0.247 against 0.160, p = 0.046); the other five pairs do not differ (p 0.13 to 0.59). Percent
+    change from baseline: LSD-PCP, DOI-PCP and ketamine-PCP differ (p = 0.0006, 0.0058, 0.035), with 80
+    to 256 groups per pair left out for a zero baseline. With hemispheres pooled, no pair differs on drug-window
+    rates (smallest p = 0.10); on percent change DOI-ketamine and DOI-PCP do (p = 0.030 and 0.036).'
+  deviations:
+  - The paper's 71 sessions (Table S5); the 5 amphetamine sessions it does not list are a variant.
+  - 'HFO detection by the claims file''s readings of the dropped equations (open details 3 to 5): dB fractal
+    as 10 log10(S/S_fractal), the Gaussian peak of the Figure S7 legend plus a linear background, the
+    Methods'' detection limits, fit range 60 to 250 Hz.'
+  - For run time, up to four wires per structure and hemisphere (the lowest wire ids, 6 bipolar pairs)
+    in place of all wires; IRASA with 9 resampling factors (1.1 to 1.9 in steps of 0.1) and 5 sub-windows
+    per 8-s window in place of 17 factors and 10 sub-windows; one 8-s window every 24 s in place of 50%
+    overlap; OpenEphys LFPs decimated from 2000 to 1000 Hz.
+  - 'Assumption: within each 8-s window, power is averaged over sub-windows of 2^floor(log2(0.9 n)) samples,
+    as the original IRASA code does (FieldTrip ft_specest_irasa.m, commit ca6a597, says so); a single
+    8-s periodogram was too noisy to reach the paper''s R2 > 0.2 even on clear HFOs. The paper''s ''0.12
+    Hz resolution'' fits a full 8-s window, so the paper may have done otherwise.'
+  - The nested ANOVA (Matlab anovan) is read as a linear mixed model with random intercepts for animal
+    and for session within animal (claims file, open detail 2).
+  - Percent change is undefined where the baseline rate is 0; those groups are left out.
+- claim: fig3g-identical-prevalence-pattern
+  outcome: partially_reproduced
+  assumed: true
+  notebook: reproduce_brys_2023.ipynb
+  output: claim:fig3g-identical-prevalence-pattern
+  notes: 'Per hemisphere (session rate the mean of its hemispheres): 5-HT2A and NMDA classes agree in
+    9 of 10 structures under both bounds (TAA absent under 5-HT2A, occasional under NMDA), the criterion''s
+    partial outcome; amphetamine differs from baseline in 5 of 10 (baseline occasional where amphetamine
+    is absent in OFC, SMC, aTh, dStr and mPFC). vStr is prevalent under both classes and occasional at
+    baseline and on amphetamine; every other structure is occasional or absent. Hemispheres pooled: 5-HT2A
+    and NMDA differ in 5 of 10, with NMDA prevalent or persistent in OC, OFC, SMC, dStr and vStr.'
+  deviations:
+  - The paper's 71 sessions (Table S5); the 5 amphetamine sessions it does not list are a variant.
+  - 'HFO detection by the claims file''s readings of the dropped equations (open details 3 to 5): dB fractal
+    as 10 log10(S/S_fractal), the Gaussian peak of the Figure S7 legend plus a linear background, the
+    Methods'' detection limits, fit range 60 to 250 Hz.'
+  - For run time, up to four wires per structure and hemisphere (the lowest wire ids, 6 bipolar pairs)
+    in place of all wires; IRASA with 9 resampling factors (1.1 to 1.9 in steps of 0.1) and 5 sub-windows
+    per 8-s window in place of 17 factors and 10 sub-windows; one 8-s window every 24 s in place of 50%
+    overlap; OpenEphys LFPs decimated from 2000 to 1000 Hz.
+  - 'Assumption: within each 8-s window, power is averaged over sub-windows of 2^floor(log2(0.9 n)) samples,
+    as the original IRASA code does (FieldTrip ft_specest_irasa.m, commit ca6a597, says so); a single
+    8-s periodogram was too noisy to reach the paper''s R2 > 0.2 even on clear HFOs. The paper''s ''0.12
+    Hz resolution'' fits a full 8-s window, so the paper may have done otherwise.'
+  - 'Assumption: each hemisphere apart, as for fig3-hfo-increase-psychedelics-not-amphetamine; the pooled
+    reading gives not reproduced.'
+  - Baseline condition is the baseline of all the paper's sessions.
+- claim: intro-hfo-structures
+  outcome: not_reproduced
+  notebook: reproduce_brys_2023.ipynb
+  output: claim:intro-hfo-structures
+  notes: 'Per hemisphere, only vStr is prevalent under both classes; mPFC, OFC and OC are occasional (median
+    session detection rates 0.247, 0.173, 0.327 under 5-HT2A and 0.107, 0.107, 0.033 under NMDA for OC,
+    OFC, mPFC). None of the four is prevalent or persistent at baseline or on amphetamine. Pooled hemispheres:
+    vStr prevalent or persistent under both, OC and OFC only under NMDA, mPFC occasional. dStr is occasional
+    per hemisphere and prevalent under NMDA pooled.'
+  deviations:
+  - The paper's 71 sessions (Table S5); the 5 amphetamine sessions it does not list are a variant.
+  - 'HFO detection by the claims file''s readings of the dropped equations (open details 3 to 5): dB fractal
+    as 10 log10(S/S_fractal), the Gaussian peak of the Figure S7 legend plus a linear background, the
+    Methods'' detection limits, fit range 60 to 250 Hz.'
+  - For run time, up to four wires per structure and hemisphere (the lowest wire ids, 6 bipolar pairs)
+    in place of all wires; IRASA with 9 resampling factors (1.1 to 1.9 in steps of 0.1) and 5 sub-windows
+    per 8-s window in place of 17 factors and 10 sub-windows; one 8-s window every 24 s in place of 50%
+    overlap; OpenEphys LFPs decimated from 2000 to 1000 Hz.
+  - 'Assumption: within each 8-s window, power is averaged over sub-windows of 2^floor(log2(0.9 n)) samples,
+    as the original IRASA code does (FieldTrip ft_specest_irasa.m, commit ca6a597, says so); a single
+    8-s periodogram was too noisy to reach the paper''s R2 > 0.2 even on clear HFOs. The paper''s ''0.12
+    Hz resolution'' fits a full 8-s window, so the paper may have done otherwise.'
+- claim: hfo-frequency-5ht2a-lower
+  outcome: reproduced
+  notebook: reproduce_brys_2023.ipynb
+  output: claim:hfo-frequency-5ht2a-lower
+  measured:
+  - 130.0
+  - 146.7
+  - 143.2
+  notes: 'Reading (a), detected windows: 5-HT2A 130.0 +/- 14.4 Hz (n = 3520), NMDA 146.7 +/- 9.2 (4388),
+    baseline 143.2 +/- 16.2 (2707); 5-HT2A lower than NMDA by 14.4 Hz (p = 2.2e-5) and than its own baseline
+    by 10.9 Hz (p printed as 0). Reading (b), group medians: 131.4, 143.8, 136.5 Hz, p = 5.8e-5 and 5.4e-7.
+    Both readings reproduce. Per drug: LSD 127.3, DOI 137.1, ketamine 141.6, PCP 152.5 Hz.'
+  deviations:
+  - The paper's 71 sessions (Table S5); the 5 amphetamine sessions it does not list are a variant.
+  - 'HFO detection by the claims file''s readings of the dropped equations (open details 3 to 5): dB fractal
+    as 10 log10(S/S_fractal), the Gaussian peak of the Figure S7 legend plus a linear background, the
+    Methods'' detection limits, fit range 60 to 250 Hz.'
+  - For run time, up to four wires per structure and hemisphere (the lowest wire ids, 6 bipolar pairs)
+    in place of all wires; IRASA with 9 resampling factors (1.1 to 1.9 in steps of 0.1) and 5 sub-windows
+    per 8-s window in place of 17 factors and 10 sub-windows; one 8-s window every 24 s in place of 50%
+    overlap; OpenEphys LFPs decimated from 2000 to 1000 Hz.
+  - 'Assumption: within each 8-s window, power is averaged over sub-windows of 2^floor(log2(0.9 n)) samples,
+    as the original IRASA code does (FieldTrip ft_specest_irasa.m, commit ca6a597, says so); a single
+    8-s periodogram was too noisy to reach the paper''s R2 > 0.2 even on clear HFOs. The paper''s ''0.12
+    Hz resolution'' fits a full 8-s window, so the paper may have done otherwise.'
+  - The nested ANOVA (Matlab anovan) is read as a linear mixed model with random intercepts for animal
+    and for session within animal (claims file, open detail 2).
+  - Baseline is all the paper's sessions' baseline windows; the test against baseline uses the 5-HT2A
+    sessions' own baselines (145.0 Hz in reading a).
+- claim: fig5d-frequency-comodulation
+  outcome: reproduced
+  notebook: reproduce_brys_2023.ipynb
+  output: claim:fig5d-frequency-comodulation
+  notes: '9019 pairs of simultaneous detections in two structures (42 structure pairs, 51 sessions): median
+    absolute frequency difference 0.89 Hz, against 14.96 Hz for the same structure pairs drawn from different
+    sessions under the claim''s seed (ratio 0.060) and 14.75 to 15.49 Hz under the five seeds; the outcome
+    is the same under all five. Session median frequencies have an SD of 14.7 Hz.'
+  deviations:
+  - The paper's 71 sessions (Table S5); the 5 amphetamine sessions it does not list are a variant.
+  - 'HFO detection by the claims file''s readings of the dropped equations (open details 3 to 5): dB fractal
+    as 10 log10(S/S_fractal), the Gaussian peak of the Figure S7 legend plus a linear background, the
+    Methods'' detection limits, fit range 60 to 250 Hz.'
+  - For run time, up to four wires per structure and hemisphere (the lowest wire ids, 6 bipolar pairs)
+    in place of all wires; IRASA with 9 resampling factors (1.1 to 1.9 in steps of 0.1) and 5 sub-windows
+    per 8-s window in place of 17 factors and 10 sub-windows; one 8-s window every 24 s in place of 50%
+    overlap; OpenEphys LFPs decimated from 2000 to 1000 Hz.
+  - 'Assumption: within each 8-s window, power is averaged over sub-windows of 2^floor(log2(0.9 n)) samples,
+    as the original IRASA code does (FieldTrip ft_specest_irasa.m, commit ca6a597, says so); a single
+    8-s periodogram was too noisy to reach the paper''s R2 > 0.2 even on clear HFOs. The paper''s ''0.12
+    Hz resolution'' fits a full 8-s window, so the paper may have done otherwise.'
+  - Detections per structure and hemisphere; pairs within one structure (across hemispheres) are left
+    out.
+- claim: fig4-entrained-fraction
+  outcome: not_reproduced
+  notebook: reproduce_brys_2023_coupling.ipynb
+  output: claim:fig4-entrained-fraction
+  measured:
+  - 6.4
+  - 1.8
+  notes: 'Of 283 units with another streamed wire in their structure, entrained (Rayleigh p < 0.001) in
+    the drug window and at baseline: band 110-190 Hz, readings (i) 6.4 and 1.8%, (ii) 6.7 and 2.5%, (iii)
+    11.6 and 7.1%; band f0 +/- 5 Hz (248 units), 3.9 and 0.0%, 3.4 and 1.2%, 9.1 and 4.1%; against 37
+    and 28%. Spikes shifted by 0.5033 s give 0.7% (band a, reading ii) in the drug window, so the coupling
+    found depends on alignment. At alpha 0.05, 16.9 and 12.1%. Measured gives reading (a)(i), the first
+    listed.'
+  deviations:
+  - 57 of the 61 5-HT2A and NMDA sessions, as 4 have no LFP files; up to four wires per structure, hemisphere
+    and bulb flag; the session HFO frequency is the median a2 of detected drug-window windows over OC,
+    OFC, mPFC, vStr and dStr only, and is used for both periods.
+  - The other wires of the unit's structure in either hemisphere, among the streamed wires (at most four
+    per structure and hemisphere).
+- claim: fig4g-preferred-phase
+  outcome: not_reproduced
+  notebook: reproduce_brys_2023_coupling.ipynb
+  output: claim:fig4g-preferred-phase
+  notes: 'In no reading (two bands, three phase readings, kappa above 0.1 with or without entrainment)
+    do two or three of PC, IN and X have a Rayleigh p below 0.05 and a circular mean 1.5 to 2.5 rad before
+    the trough in the drug window. With kappa above 0.1, band a, reading ii: PC n = 41, mean -0.17 rad
+    from the trough, p = 0.012; IN n = 6, -0.66, p = 0.14; X n = 31, -0.50, p = 0.048. Means over all
+    drug-window rows lie between -1.95 and 0.71 rad. At baseline one class meets the criterion in four
+    readings.'
+  deviations:
+  - 57 of the 61 5-HT2A and NMDA sessions, as 4 have no LFP files; up to four wires per structure, hemisphere
+    and bulb flag; the session HFO frequency is the median a2 of detected drug-window windows over OC,
+    OFC, mPFC, vStr and dStr only, and is used for both periods.
+  - Zero at the trough is taken as the Hilbert phase pi (phase 0 at the peak); 'before the trough' is
+    a negative phase relative to it.
+- claim: fig4g-kappa-increase
+  outcome: partially_reproduced
+  notebook: reproduce_brys_2023_coupling.ipynb
+  output: claim:fig4g-kappa-increase
+  measured: 89.8
+  notes: 'Mean kappa rises in every reading: band a, reading i, all 265 units 0.0571 to 0.1083 (89.8%,
+    mixed p = 5.2e-9); over all readings and neuron sets 85.7 to 357.2%, mixed p 1.4e-9 to 0.024. The
+    rise is significant and far above 17%. Measured gives the first listed reading.'
+  deviations:
+  - 57 of the 61 5-HT2A and NMDA sessions, as 4 have no LFP files; up to four wires per structure, hemisphere
+    and bulb flag; the session HFO frequency is the median a2 of detected drug-window windows over OC,
+    OFC, mPFC, vStr and dStr only, and is used for both periods.
+  - The nested ANOVA (Matlab anovan) is read as a linear mixed model with random intercepts for animal
+    and for session within animal (claims file, open detail 2). Neuron is a further random intercept;
+    samples are one kappa per unit and period.
+  - Sets (b) and (c) take units with kappa above 0.1, or entrained, in either period.
+- claim: fig4g-kappa-no-class-difference
+  outcome: reproduced
+  notebook: reproduce_brys_2023_coupling.ipynb
+  output: claim:fig4g-kappa-no-class-difference
+  notes: 'No reading finds a difference in drug-window kappa between 5-HT2A and NMDA sessions (p 0.0705
+    to 0.883; NMDA minus 5-HT2A -0.049 to 0.155). With the first listed reading (band a, reading i, all
+    units): 0.0913 and 0.1231, p = 0.22.'
+  deviations:
+  - 57 of the 61 5-HT2A and NMDA sessions, as 4 have no LFP files; up to four wires per structure, hemisphere
+    and bulb flag; the session HFO frequency is the median a2 of detected drug-window windows over OC,
+    OFC, mPFC, vStr and dStr only, and is used for both periods.
+  - The nested ANOVA (Matlab anovan) is read as a linear mixed model with random intercepts for animal
+    and for session within animal (claims file, open detail 2).
+- claim: table-s3-vstr-taa-pc-kappa
+  outcome: not_reproduced
+  notebook: reproduce_brys_2023_coupling.ipynb
+  output: claim:table-s3-vstr-taa-pc-kappa
+  measured:
+  - 0.181
+  - 0.147
+  notes: 'Band a, reading i: vStr PC 0.181 (21 units), TAA PC 0.147 (22); across readings vStr PC 0.089
+    to 0.200 and TAA PC 0.120 to 0.175, against 0.27 +/- 0.06 and 0.24 +/- 0.04. The highest population
+    is dStr X (4 units), mPFC PC or mPFC IN depending on the reading, never vStr PC.'
+  deviations:
+  - 57 of the 61 5-HT2A and NMDA sessions, as 4 have no LFP files; up to four wires per structure, hemisphere
+    and bulb flag; the session HFO frequency is the median a2 of detected drug-window windows over OC,
+    OFC, mPFC, vStr and dStr only, and is used for both periods.
+  - Cell classes are the dataset's labels, which the data descriptor says come from the authors' fuzzy
+    k-means; re-clustering the waveforms is shown as a variant (see fig2g-nmda-in-excited-pc-inhibited).
+- claim: fig5b-spindle-length
+  outcome: not_reproduced
+  notebook: reproduce_brys_2023_coupling.ipynb
+  output: claim:fig5b-spindle-length
+  measured: 72.3
+  notes: '219 channels with median amplitude above 15 uV in 42 sessions: FWHM 72.3 +/- 17.4 ms (median
+    71.7, range 29 to 124), above 50 +/- 18 ms; 5-HT2A 73.0 and NMDA 71.8 ms; per animal 57.4 to 82.3
+    ms. Channels above 5 uV: 66.6 +/- 25.7 ms.'
+  deviations:
+  - 57 of the 61 5-HT2A and NMDA sessions, as 4 have no LFP files; up to four wires per structure, hemisphere
+    and bulb flag; the session HFO frequency is the median a2 of detected drug-window windows over OC,
+    OFC, mPFC, vStr and dStr only, and is used for both periods.
+  - Autocorrelation as the correlation coefficient with the mean removed (claims file), in non-overlapping
+    60-s windows, averaged; FWHM by linear interpolation of the half-height crossing.
+- claim: fig5c-amplitude-correlation-within-between
+  outcome: not_reproduced
+  notebook: reproduce_brys_2023_coupling.ipynb
+  output: claim:fig5c-amplitude-correlation-within-between
+  measured:
+  - 0.69
+  - 0.617
+  notes: 'Channels above 15 uV, pairs: within 0.690, between 0.617 (704 pairs, rank sum p = 0.0067); structure
+    combinations: 0.668 and 0.551 (p = 0.040). Channels above 5 uV, pairs: 0.454 and 0.419 (6532 pairs,
+    p = 8.4e-8); combinations 0.484 and 0.425 (p = 0.064). Within is above between in every reading, but
+    no reading puts both medians in tolerance.'
+  deviations:
+  - 57 of the 61 5-HT2A and NMDA sessions, as 4 have no LFP files; up to four wires per structure, hemisphere
+    and bulb flag; the session HFO frequency is the median a2 of detected drug-window windows over OC,
+    OFC, mPFC, vStr and dStr only, and is used for both periods.
+  - Amplitudes decimated to 100 Hz and the cross-correlogram peak taken within +/- 50 ms (standard choices;
+    the paper gives no lag range).
+  - Pairs of channels in the same session only, both above the amplitude threshold.
+- claim: fig5c-strong-between-structure-pairs
+  outcome: not_reproduced
+  notebook: reproduce_brys_2023_coupling.ipynb
+  output: claim:fig5c-strong-between-structure-pairs
+  notes: 'Channels above 15 uV: mPFC-vStr 0.726 (41 pairs) is the only named pair above 0.7; OC-vStr 0.680,
+    OC-OFC 0.616, OFC-vStr 0.603. Also above 0.7: SMC-TAA (1 pair), TAA-dStr (2), SMC-dStr (16), dStr-mPFC
+    (21), SMC-mPFC (24), aTh-dStr (5). Channels above 5 uV: no combination above 0.7 (named pairs 0.425
+    to 0.492).'
+  deviations:
+  - 57 of the 61 5-HT2A and NMDA sessions, as 4 have no LFP files; up to four wires per structure, hemisphere
+    and bulb flag; the session HFO frequency is the median a2 of detected drug-window windows over OC,
+    OFC, mPFC, vStr and dStr only, and is used for both periods.
+  - As fig5c-amplitude-correlation-within-between.
+- claim: fig5f-near-zero-phase
+  outcome: partially_reproduced
+  notebook: reproduce_brys_2023_coupling.ipynb
+  output: claim:fig5f-near-zero-phase
+  measured:
+  - 53.8
+  - 34.7
+  - 45.0
+  - 86.6
+  notes: 'Reading (a), both channels above 5 uV, 6532 pairs: kappa above 1 in 53.8% (drug) and 34.7% (baseline),
+    median kappa 0.747 to 1.083 (+45.0%, signed rank p printed as 0), 86.6% of kappa > 1 pairs within
+    pi/4. The last two are within tolerance, the first two are not, so the effect holds in part; the criterion
+    names no partial outcome, and partially reproduced is used as the protocol defines it. Reading (b):
+    41.2%, 25.1%, +56.9%, 85.0%. Per animal, kappa > 1 in 12.4 to 88.9% of pairs.'
+  deviations:
+  - 57 of the 61 5-HT2A and NMDA sessions, as 4 have no LFP files; up to four wires per structure, hemisphere
+    and bulb flag; the session HFO frequency is the median a2 of detected drug-window windows over OC,
+    OFC, mPFC, vStr and dStr only, and is used for both periods.
+  - Phase differences over every second sample of the analytic signals (standard); kappa from the resultant
+    length by circ_kappa without small-sample correction.
+- claim: fig5f-phase-inversion
+  outcome: not_reproduced
+  notebook: reproduce_brys_2023_coupling.ipynb
+  output: claim:fig5f-phase-inversion
+  measured: 1.17
+  notes: 'Reading (a): 1.17% of 855 intrastructural pairs with both channels above 5 uV are inverted (1.12%
+    of 1156 with the pair-mean selection); reading (b): 5.78% of 3513 pairs with kappa above 1. Intrastructural
+    inversions are in OC, vStr, TAA and iTh, two of the five named structures (no bulb pair inverted).
+    Without the amplitude selection, 1.83% of intrastructural pairs, and 2.10% of intrastructural pairs
+    with kappa above 1.'
+  deviations:
+  - 57 of the 61 5-HT2A and NMDA sessions, as 4 have no LFP files; up to four wires per structure, hemisphere
+    and bulb flag; the session HFO frequency is the median a2 of detected drug-window windows over OC,
+    OFC, mPFC, vStr and dStr only, and is used for both periods.
+- claim: fig5g-ob-phase-lags-small
+  outcome: reproduced
+  assumed: true
+  notebook: reproduce_brys_2023_coupling.ipynb
+  output: claim:fig5g-ob-phase-lags-small
+  measured:
+  - 0.131
+  - 0.474
+  notes: '260 pairs of a bulb wire with a wire in OC (80), OFC (80), dStr (40) or vStr (60), from 5 sessions;
+    no mPFC wire was streamed in a session with bulb wires. Medians 0.474, 0.131, 0.301, 0.467 rad, all
+    positive (the structure leads), delays 0.14 to 0.63 ms, Wilcoxon p 0.0002 or below. Only pairs with
+    r >= 0.5: OC 0.642 and vStr 0.558 fall outside 0.0009 to 0.495, delays under 1 ms (partial). Measured
+    gives the smallest and largest medians of all pairs.'
+  deviations:
+  - 57 of the 61 5-HT2A and NMDA sessions, as 4 have no LFP files; up to four wires per structure, hemisphere
+    and bulb flag; the session HFO frequency is the median a2 of detected drug-window windows over OC,
+    OFC, mPFC, vStr and dStr only, and is used for both periods.
+  - 'Assumption: all pairs, as Figure 5g plots (n = 1686); the Methods'' exclusion of pairs with r < 0.5
+    from averages gives a partial outcome.'
+  - Bulb wires are those labelled EPl, Gl, GrO or Mi; at most four per hemisphere were streamed, so fewer
+    bulb pairs than the paper's 1686.
+- claim: fig5i-granger-peak-shift
+  outcome: not_reproduced
+  notebook: reproduce_brys_2023_coupling.ipynb
+  output: claim:fig5i-granger-peak-shift
+  notes: 'Pairs with a peak above 0.2: baseline 44 gamma, 5 HFO, 7 other; drug 30 gamma, 24 HFO, 14 other,
+    so gamma still leads in the psychedelic state. Above 0.05: baseline 56 and 20, drug 55 and 43. Without
+    a threshold: baseline 107 gamma and 120 HFO, drug 121 and 163. The shift toward the HFO band is present,
+    short of the criterion.'
+  deviations:
+  - 57 of the 61 5-HT2A and NMDA sessions, as 4 have no LFP files; up to four wires per structure, hemisphere
+    and bulb flag; the session HFO frequency is the median a2 of detected drug-window windows over OC,
+    OFC, mPFC, vStr and dStr only, and is used for both periods.
+  - Granger causality by a bivariate AR(5) fitted by least squares over non-overlapping, demeaned 500-ms
+    trials and Geweke's spectral measure, in place of BSMART one_bi_ga, which fits Morf's lattice (armorf);
+    one_bi_ga itself could not be found, so its windowing is assumed as in the claims file.
+  - One bipolar series per structure and hemisphere (its first two wires), in OC, OFC, mPFC, vStr and
+    dStr only.
+  - Spectra at 1-Hz steps up to the Nyquist frequency; Neuralynx LFPs are hardware filtered above 300
+    Hz, and many highest peaks lie above 300 Hz.
+- claim: fig5-granger-hfo-increase
+  outcome: partially_reproduced
+  notebook: reproduce_brys_2023_coupling.ipynb
+  output: claim:fig5-granger-hfo-increase
+  measured: 77.5
+  notes: 'Reading (i) all pairs: HFO-band mean +77.5% (band average, p = 1.9e-4) and +86.3% (peak, p =
+    1.7e-4), 1002 directed pairs per period, gamma -27.1% (p = 0.495, not significant). Reading (ii) peak
+    above 0.2: +163.3% and +176.6% (p = 1.2e-4 and 2.3e-5), gamma -48.3% (p = 3.5e-5). The HFO rise is
+    significant and out of tolerance with gamma unchanged under reading (i). Measured gives reading (a)(i).'
+  deviations:
+  - 57 of the 61 5-HT2A and NMDA sessions, as 4 have no LFP files; up to four wires per structure, hemisphere
+    and bulb flag; the session HFO frequency is the median a2 of detected drug-window windows over OC,
+    OFC, mPFC, vStr and dStr only, and is used for both periods.
+  - Granger method as fig5i-granger-peak-shift.
+- claim: fig5k-vstr-to-mpfc-strongest
+  outcome: partially_reproduced
+  notebook: reproduce_brys_2023_coupling.ipynb
+  output: claim:fig5k-vstr-to-mpfc-strongest
+  notes: 'Drug window, median HFO-band Granger peak per directed structure pair: OC to vStr 0.0052 (33
+    pairs), vStr to mPFC 0.0037 (104), mPFC to vStr 0.0031 (104). vStr to mPFC is second of 20.'
+  deviations:
+  - 57 of the 61 5-HT2A and NMDA sessions, as 4 have no LFP files; up to four wires per structure, hemisphere
+    and bulb flag; the session HFO frequency is the median a2 of detected drug-window windows over OC,
+    OFC, mPFC, vStr and dStr only, and is used for both periods.
+  - Granger method as fig5i-granger-peak-shift.
+- claim: summary-hfo-network
+  outcome: not_reproduced
+  notebook: reproduce_brys_2023_coupling.ipynb
+  output: claim:fig5f-near-zero-phase
+  notes: 'Decided by the criterion from the claims it depends on: fig5f-near-zero-phase is partially reproduced,
+    fig5g-ob-phase-lags-small reproduced, fig5-granger-hfo-increase and fig5k-vstr-to-mpfc-strongest partially
+    reproduced. The partial outcome needs fig5f-near-zero-phase reproduced, so the outcome is not reproduced.
+    Phase locking, small lags to the bulb and a significant HFO-band Granger rise are each found.'
+findings:
+- kind: data_missing
+  about: data
+  severity: major
+  notebook: reproduce_brys_2023.ipynb
+  output: finding-no-behaviour
+  statement: 'The dataset holds no behaviour data: no video, tracking, behaviour scores or head accelerometer
+    signals, which the paper''s Figure 1 and Figure S2 rest on. Its files are LFPs, time axes, spike times
+    with waveforms, and seven tables.'
+- kind: data_missing
+  about: data
+  severity: major
+  notebook: reproduce_brys_2023.ipynb
+  output: finding-sessions-without-lfp
+  statement: 'Nine sessions in sessions.csv have no LFP file: sessions 73, 86 and 90 (ketamine) and 100
+    (LSD), which the paper lists in Table S5, and the five amphetamine sessions of animal EA that the
+    paper does not list. Six of them have units. The data descriptor does not say that LFPs are missing.'
+- kind: metadata_error
+  about: data
+  severity: minor
+  notebook: reproduce_brys_2023.ipynb
+  output: finding-extra-sessions
+  statement: The dataset holds 15 amphetamine sessions where the paper and the data descriptor's summary
+    report 10; the five extra are sessions 10, 12, 13, 14 and 15 of animal EA (days 34 to 38), which Table
+    S5 does not list and which carry 21 units. The descriptor's Methods say 15, its summary 10, and nothing
+    marks which sessions the paper used.
+- kind: data_missing
+  about: data
+  severity: minor
+  notebook: reproduce_brys_2023.ipynb
+  output: finding-unit-count
+  statement: The dataset holds 354 units on 167 wires, 333 of them in the paper's 71 sessions, where the
+    paper reports 365 units from 169 recording sites.
+- kind: metadata_insufficient
+  about: data
+  severity: minor
+  notebook: reproduce_brys_2023.ipynb
+  output: finding-dose
+  statement: sessions.csv has no dose; ketamine was given at 25 or 50 mg/kg (Table S5 of the paper), which
+    only the paper records.
+- kind: metadata_insufficient
+  about: data
+  severity: minor
+  notebook: reproduce_brys_2023.ipynb
+  output: finding-waveform-units
+  statement: In neurons.mat the waveform time axes are in microseconds for Neuralynx units and in seconds
+    for OpenEphys units, and the waveform amplitudes are on different scales (peak to peak 1734 to 50592
+    against 39 to 464); the data descriptor gives neither unit.
+- kind: methods_unavailable
+  statement: 'Question for the authors: how were HFOs detected exactly? The text available drops the equations
+    of the dB fractal measure and of the peak model; the background terms a4 and a5, the IRASA settings
+    (resampling factors, sub-windows, the 0.12 Hz resolution), the frequency range of the fit, and whether
+    a structure''s spectra were averaged per hemisphere are not stated, and the code is not public. This
+    attempt used 10 log10(S/S_fractal), a linear background, sub-windows as in the original IRASA code,
+    60 to 250 Hz, and each hemisphere apart; with hemispheres pooled the prevalence classes of 5-HT2A
+    and NMDA differ in 5 of 10 structures in place of 1.'
+- kind: methods_unavailable
+  statement: 'Question for the authors: were the waveform features standardized before the fuzzy k-means,
+    and were units clustered per region group (Figure S4)? Re-clustering the dataset''s waveforms with
+    standardized features reproduces the NMDA pattern of Figure 2g, with raw features it does not; this
+    attempt used the dataset''s labels.'
+- kind: methods_unavailable
+  statement: 'Question for the authors: how was one spike phase obtained from several electrodes of a
+    structure, in which band, and over which state were preferred phases and Table S3 computed? Under
+    every reading tried, 3 to 12% of units are entrained in the drug window, against 37%, and kappa rises
+    by 86 to 357%, against 17%.'
+- kind: methods_unavailable
+  statement: 'Question for the authors: how was one_bi_ga applied to the 30-min recordings (500-ms windows
+    as trials or sliding windows, which bipolar pairs, which frequencies)? This attempt treated non-overlapping
+    500-ms segments as trials of one AR(5) model; the HFO-band rise is 78 to 86% over all pairs, against
+    97%.'
+- kind: paper_inconsistency
+  statement: The Figure 2i legend says NMDA antagonists and amphetamine cause IN inhibition and PC excitation;
+    the Results say three times that INs were excited and PCs inhibited. The dataset shows the Results'
+    pattern for NMDA (IN mean rate positive in 5 of 5 structures, PC negative in 5 of 6).
