@@ -10,7 +10,7 @@ Ki67 counts.
 |---|---|
 | Far fewer Ki67+ cells in KO | Reproduced |
 | Water maze: groups similar on day 1 | Reproduced |
-| Water maze: both groups improve over days | Partially reproduced |
+| Water maze: both groups improve over days | Reproduced (resting on the drop position) |
 | Water maze: KO routes less efficient on days 2 and 3 | Not reproduced |
 | Water maze: WT higher strategy ranking on days 2 and 3 | Not reproduced |
 | Water maze: KO rarely use the most efficient strategies | Reproduced |
@@ -28,7 +28,7 @@ Ki67 counts.
 | Baseline: fewer SOs and spindles in KO | Not reproduced |
 | Baseline: SO and spindle densities similar | Reproduced |
 | Baseline: lower modulation index in KO | Reproduced |
-| Learning: SO count rises in KO only | Reproduced |
+| Learning: SO count rises in KO only | Not reproduced |
 | Learning: spindle count rises in both, higher in WT | Partially reproduced |
 | Learning: spindle density rises only in WT, lower in KO | Not reproduced |
 | Learning: modulation index unchanged | Reproduced (assuming EEG2) |
@@ -50,8 +50,10 @@ Every measure the raw files allow is recomputed from them, and the authors' tabl
 Three reasons account for most outcomes that differ from the paper. The water maze group tests here use one
 value per mouse, as the paper's n = 10 states, while the paper's p-values are those of tests over trials.
 The arousal index is read as every sleep to wake transition, as the claims file reads it; the table's index,
-whose definition is not given, reproduces the paper's arousal results. Spindles follow the Methods' 200 ms
-smoothing; the table's spindle counts match the linked code's 200-sample smoothing on EEG2. The attempt
+whose definition is not given, reproduces the paper's arousal results. SOs and spindles follow the Methods
+(200 ms smoothing, exact percentiles); the table's spindle counts match the linked code's 200-sample smoothing on
+EEG2, and its SO counts match the linked code on EEG2 with its thresholds read from histograms whose bin edges are
+written in volts. The attempt
 record, with the reasons and the differences from the paper's method, is
 [`attempts/sippel-2020-01.yaml`](../../attempts/sippel-2020-01.yaml).
 
@@ -59,11 +61,15 @@ Checks made in the notebook: file counts and groups against the folders and the 
 from the scoring files against the table (all 80 recordings equal); latency, speed, quadrant time and route
 efficiency from the tracks against the table; track headers against folder names; EDF sampling rate,
 duration, units and start times against the scoring files; recordings made together compared for
-duplicates (none); and the clock shared by scoring, EEG and EMG (delta power higher and EMG power lower in
-NREM than in Wake, with the contrast falling when the labels are shifted).
+duplicates (none); the clock shared by scoring, EEG and EMG (delta power higher and EMG power lower in
+NREM than in Wake, with the contrast falling when the labels are shifted), including the four baselines that span
+the change to daylight saving time, whose scoring is aligned only when read as plain wall time; the drop
+position of the water maze tracks; the deposited strategy script ported with platform N against the table's
+points (two thirds agree); and the padding of the phac-python filter against its source.
 
-- `reproduce_sippel_2020.ipynb`: the analysis. It takes about 25 minutes, most of it streaming and
+- `reproduce_sippel_2020.ipynb`: the analysis. It takes about 30 minutes, most of it streaming and
   filtering the 80 EDF files (17 GB), two mice at a time.
-- `sippel.py`: reading the EDF, scoring, track and table files from the EBRAINS data proxy, the sleep
-  measures, SO and spindle detection (Methods and the linked code), a port of phac-python v0.0.1 for the
+- `sippel.py`: reading the EDF, scoring, track and table files from the EBRAINS data proxy (the
+  versioned endpoint of v1, or the storage bucket its record names when the endpoint does not answer), the sleep
+  measures, SO and spindle detection (Methods and the linked code), a port of the deposited strategy script, a port of phac-python v0.0.1 for the
   modulation index, and the statistics. Other notebooks on this dataset can import it.

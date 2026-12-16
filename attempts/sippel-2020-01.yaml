@@ -22,8 +22,8 @@ provenance:
     url: https://github.com/encorescience/encore-registry/actions/runs/49672079049
 inputs:
 - what: SO and spindle detection parameters, ported as the variant the claims file names (third-order filters, positive-to-negative
-    crossings, 36.9th and 46.9th percentiles, 200-sample smoothing), from SODetection.m, SpindleDetection.m and
-    SmoothFilteredEEGEnvelope.m.
+    crossings, 36.9th and 46.9th percentiles, 200-sample smoothing), and the SO thresholds as the code reads them
+    from histograms with edges in volts, from SODetection.m, SpindleDetection.m and SmoothFilteredEEGEnvelope.m.
   source: https://github.com/MedPsych/LongTermMemory_Sleep at commit e543705648e1cef70aa532ea00742790a541893b
 - what: The modulation index computation (phac/pac.py, util.py, hilbert.py, metrics.py), ported line by line.
   source: https://github.com/jusjusjus/phac-python at tag v0.0.1 (commit 355c2b9)
@@ -45,46 +45,75 @@ outcomes:
   notebook: reproduce_sippel_2020.ipynb
   output: claim:mwm-day1-similar
   measured:
-  - 10.52
-  - 12.9
+  - 10.53
+  - 12.96
   - 0.133
-  notes: Day 1 route efficiency from the tracks is 10.52% (SEM 1.15) in WT and 12.90% (SEM 1.34) in KO, p = 0.193
-    (Bonferroni 0.579); the table's route efficiency gives 11.17% and 13.76%, p = 0.188. Strategy points are 0.067
-    (SEM 0.037) and 0.133 (SEM 0.065), p = 0.383. The WT strategy value fits the reading 0.07 and not 0.7. Over
-    trials as units p = 0.223 and 0.333 (paper 0.212 and 0.333).
+  notes: Day 1 route efficiency from the tracks is 10.53% (SEM 1.15) in WT and 12.96% (SEM 1.36) in KO, p = 0.188
+    (Bonferroni 0.565); with each trial's first tracked point 10.52% and 12.90%, p = 0.193; the table's route efficiency
+    gives 11.17% and 13.76%, p = 0.188. Strategy points are 0.067 (SEM 0.037) and 0.133 (SEM 0.065), p = 0.383.
+    The WT strategy value fits the reading 0.07 and not 0.7. Over trials as units p = 0.214 and 0.333 (paper 0.212
+    and 0.333).
   deviations:
-  - Route efficiency is the straight line from the first tracked point to the platform over the tracked path; the
-    platform position (-14.23, 42.69) is the one the deposited strategy script gives for platform N, the target
-    of all 360 trials (the median end point of trials reaching the platform is -16.5, 42.1). It agrees with the
-    table's route efficiency at r = 0.998 (mean difference 0.7 points).
+  - Route efficiency is the straight line from the drop position to the platform over the tracked path. The Methods
+    say the starting position "was kept constant during the day", so the drop position of a day is taken as the
+    median first tracked point of the 120 trials from it (E 89.3, 32.3; S 39.0, -88.4; W -87.9, -39.9 cm); each
+    trial's first tracked point and the compass point on the wall of a 200 cm pool are run as variants. The platform
+    position (-14.23, 42.69) is the one the deposited strategy script gives for platform N, the target of all 360
+    trials. The median start agrees with the table's route efficiency at r = 0.9994 (first tracked point 0.9984,
+    wall 0.9903).
   - Strategy points per trial are taken from All_Data.xlsx; the deposited script is set to another platform and
     the classes are not deposited.
 - claim: mwm-learning-within-group
-  outcome: partially_reproduced
+  outcome: reproduced
   notebook: reproduce_sippel_2020.ipynb
   output: claim:mwm-learning-within-group
-  notes: On mouse means, KO route efficiency (p = 0.014), WT strategy (p = 0.036, Greenhouse-Geisser) and KO strategy
-    (p = 0.019, Greenhouse-Geisser) rise over the days at p < 0.05. WT route efficiency rises from 10.5% to 27.7%,
-    but Mauchly's test rejects sphericity (p = 0.006) and the corrected p is 0.054 (uncorrected 0.026). The criterion's
-    partial case (route efficiency holds, strategy fails) does not apply; the outcome is partial because three of
-    four ANOVAs hold. With each mouse-and-trial as a subject all four give p < 0.002 (WT route efficiency 2.5e-04).
+  notes: 'With the drop position of each day at the median first tracked point of its trials, all four ANOVAs on
+    mouse means give p < 0.05 with day 3 above day 1: route efficiency WT p = 0.049 (Greenhouse-Geisser; Mauchly
+    p = 0.006; uncorrected 0.022) and KO p = 0.015; strategy WT p = 0.036 and KO p = 0.019 (Greenhouse-Geisser).
+    The WT route efficiency result sits at the threshold and rests on the drop position: with each trial''s first
+    tracked point it is p = 0.054 (round 1, partially reproduced), with the table''s route efficiency 0.043, with
+    the compass point on the pool wall 0.022. With each mouse-and-trial as a subject all four give p < 0.002 (WT
+    route efficiency 2.4e-04).'
   deviations:
+  - Route efficiency is the straight line from the drop position to the platform over the tracked path. The Methods
+    say the starting position "was kept constant during the day", so the drop position of a day is taken as the
+    median first tracked point of the 120 trials from it (E 89.3, 32.3; S 39.0, -88.4; W -87.9, -39.9 cm); each
+    trial's first tracked point and the compass point on the wall of a 200 cm pool are run as variants. The platform
+    position (-14.23, 42.69) is the one the deposited strategy script gives for platform N, the target of all 360
+    trials. The median start agrees with the table's route efficiency at r = 0.9994 (first tracked point 0.9984,
+    wall 0.9903).
+  - The outcome rests on the drop position. The Methods define the direct path from "the drop position" and say
+    the starting position was constant within a day; the median first tracked point estimates that fixed position,
+    matches the table's route efficiency best, and with it the trial-level p-values (0.214, 0.045, 0.033) and the
+    Fig. 7A correlations (0.936, -0.036) equal the paper's. The readings differ in outcome (first tracked point
+    p = 0.054), so this is an assumption.
   - The tests use one value per mouse and day (mean of 6 trials), as the criterion says and the paper's n = 10 per
     group states; the paper's p-values are reproduced by tests over the 60 trials per group, shown as a variant.
+    Whether trials should be a reading is asked in questions/sippel-2020.yaml.
+  assumed: true
 - claim: fig3a-route-efficiency-days2-3
   outcome: not_reproduced
   notebook: reproduce_sippel_2020.ipynb
   output: claim:fig3a-route-efficiency-days2-3
   measured:
-  - 6.25
-  - 8.4
-  notes: WT minus KO route efficiency is 6.25 points on day 2 and 8.40 on day 3 (table 6.22 and 8.64), within tolerance
-    under reading (a); relative to WT 37.1% and 30.4%. The unpaired tests on mouse means give p = 0.092 and 0.216
-    (Bonferroni 0.275 and 0.647), so the criterion fails. Over the 60 trials per group p = 0.044 and 0.031 (paper
-    0.045 and 0.033).
+  - 6.12
+  - 8.18
+  notes: WT minus KO route efficiency is 6.12 points on day 2 and 8.18 on day 3 (table 6.22 and 8.64), within tolerance
+    under reading (a); relative to WT 36.5% and 29.9%. The unpaired tests on mouse means give p = 0.093 and 0.211
+    (Bonferroni 0.279 and 0.634), so the criterion fails. The drop position cannot change these tests, as all trials
+    of a day start from one position (first tracked point p = 0.092 and 0.216). Over the 60 trials per group p =
+    0.045 and 0.033, the paper's values.
   deviations:
   - The tests use one value per mouse and day (mean of 6 trials), as the criterion says and the paper's n = 10 per
     group states; the paper's p-values are reproduced by tests over the 60 trials per group, shown as a variant.
+    Whether trials should be a reading is asked in questions/sippel-2020.yaml.
+  - Route efficiency is the straight line from the drop position to the platform over the tracked path. The Methods
+    say the starting position "was kept constant during the day", so the drop position of a day is taken as the
+    median first tracked point of the 120 trials from it (E 89.3, 32.3; S 39.0, -88.4; W -87.9, -39.9 cm); each
+    trial's first tracked point and the compass point on the wall of a 200 cm pool are run as variants. The platform
+    position (-14.23, 42.69) is the one the deposited strategy script gives for platform N, the target of all 360
+    trials. The median start agrees with the table's route efficiency at r = 0.9994 (first tracked point 0.9984,
+    wall 0.9903).
 - claim: fig3d-strategy-ranking-days2-3
   outcome: not_reproduced
   notebook: reproduce_sippel_2020.ipynb
@@ -95,6 +124,7 @@ outcomes:
   deviations:
   - The tests use one value per mouse and day (mean of 6 trials), as the criterion says and the paper's n = 10 per
     group states; the paper's p-values are reproduced by tests over the 60 trials per group, shown as a variant.
+    Whether trials should be a reading is asked in questions/sippel-2020.yaml.
   - Strategy points from All_Data.xlsx.
 - claim: fig3c-fewer-hippocampal-strategies
   outcome: reproduced
@@ -103,6 +133,10 @@ outcomes:
   notes: Reading (a), focal search or direct swimming, 2.8% of KO trials (5 of 180) against 10.0% of WT trials (18
     of 180); reading (b), direct swimming, 0.0% against 3.3%. Shares by points (0, 1, 2, 3) are 73.9, 23.3, 2.8,
     0.0% in KO and 67.8, 22.2, 6.7, 3.3% in WT. Per mouse Mann-Whitney (a variant) p = 0.067 (a) and 0.034 (b).
+    The deposited strategy script, ported with platform N, agrees with the table's points in 240 of 360 trials (66.7%)
+    and assigns no trial to direct swimming; its class shares are thigmotaxis 18.3 and 6.7%, random search 12.8
+    and 11.7%, scanning 18.9 and 17.8%, chaining 23.9 and 30.0%, directed search 13.3 and 21.1%, focal search 12.8
+    and 12.2% (WT and KO), so they are not the classification behind the table and are shown only as a variant.
   deviations:
   - The seven classes are not in the dataset; the table's points separate directed search, focal search and direct
     swimming but not the four undirected classes, so only those shares are reported.
@@ -127,6 +161,7 @@ outcomes:
   deviations:
   - The tests use one value per mouse and day (mean of 6 trials), as the criterion says and the paper's n = 10 per
     group states; the paper's p-values are reproduced by tests over the 60 trials per group, shown as a variant.
+    Whether trials should be a reading is asked in questions/sippel-2020.yaml.
   - Reading (a) uses EthoVision's quadrant zone in the track files, which reproduces the table's Relative Time in
     Target Quadrant (r = 1.000).
 - claim: suppfig1c-swim-speed
@@ -177,11 +212,13 @@ outcomes:
   output: claim:fig4a-learning-tst
   notes: KO TST rises from 508.8 to 551.4 min during learning (p = 0.034); WT from 570.2 to 596.5 (p = 0.084); during
     learning WT 596.5 and KO 551.4 min, p = 0.055.
+  deviations: []
 - claim: fig4b-learning-nrem
   outcome: reproduced
   notebook: reproduce_sippel_2020.ipynb
   output: claim:fig4b-learning-nrem
   notes: NREM rises by 45.8 min in KO (p = 0.018) and by 37.2 min in WT (p = 0.025), the paper's p-values.
+  deviations: []
 - claim: fig4c-learning-rem
   outcome: reproduced
   notebook: reproduce_sippel_2020.ipynb
@@ -214,110 +251,149 @@ outcomes:
   outcome: not_reproduced
   notebook: reproduce_sippel_2020.ipynb
   output: claim:fig5ab-baseline-so-spindle-count
-  notes: Under the six Methods readings KO have 6.7 to 17.7% fewer SOs (p = 0.108 to 0.232) and 7.1 to 31.0% fewer
-    spindles (p = 0.178 to 0.438) at baseline. The linked code's detection gives spindle p = 0.020 to 0.049 and
-    SO p = 0.104 to 0.162. The table gives p = 0.041 (SO) and 0.023 (spindles), the paper's values. The Methods'
-    200 ms smoothing finds 3 to 6 times fewer spindles than the table; the code's 200-sample smoothing on EEG2 reproduces
-    the table's spindle counts (r = 0.999). No detection tried reproduces the table's SO counts (r <= 0.74; median
-    ratio 0.33 for the Methods and 0.76 for the code).
+  notes: 'Under the six Methods readings KO have 6.4 to 14.5% fewer SOs (p = 0.110 to 0.331) and 9.2 to 29.3% fewer
+    spindles (p = 0.202 to 0.337) at baseline. Variants: the linked code''s spindles give p = 0.021 to 0.053; its
+    SOs give p = 0.101 to 0.169 with exact percentiles, and on EEG2 p = 0.042 (17.1% fewer) when its thresholds
+    are read from its histograms, whose bin edges are written in volts (code_volts); the fixed -80 and 120 uV thresholds
+    give p = 0.061 (Methods'' segments) and 0.027 (code''s segments) on EEG2, and almost no SOs on EEG1, whose per-recording
+    thresholds are -10 to -51 uV. The table gives p = 0.041 (SO) and 0.023 (spindles). The code_volts SOs on EEG2
+    reproduce the table''s SO counts (r = 1.000, median ratio 1.009) and the code''s spindles on EEG2 its spindle
+    counts (r = 1.000, median ratio 1.011); the Methods'' detection gives about a third of the SOs and 17 to 30%
+    of the spindles.'
   deviations:
   - 'Readings run as the claims file names them (opening comment a, b and c): EEG1, EEG2 and the mean of the two
     channels'' values; thresholds per recording or over the animal''s four recordings; density per minute of artefact-free
     NREM or of all NREM. Detection follows the Methods (EEG event detection), restricted to artefact-free NREM samples
-    as the linked code does; the linked code''s parameters are shown as a variant.'
+    as the linked code does; the linked code''s parameters and the fixed -80 and 120 uV thresholds are shown as
+    variants.'
+  - Epochs are placed in the EEG by the plain difference of the scoring file's wall time and the EDF start. The
+    scoring clock runs without daylight saving time; in the four baselines that span 2016-03-27 the EEG matches
+    the stages after 02:00 only on this reading (clock check). Round 1 read the files as local time, which misaligned
+    the last four hours of those baselines.
 - claim: fig5c-baseline-density-similar
   outcome: reproduced
   notebook: reproduce_sippel_2020.ipynb
   output: claim:fig5c-baseline-density-similar
-  notes: No SO or spindle density differs at baseline under any reading (smallest p = 0.060, SO density on EEG2
-    with thresholds per recording; spindle densities p >= 0.32). The code variant (p >= 0.080) and the table (SO
-    p = 0.389, spindles p = 0.986) agree.
+  notes: No SO or spindle density differs at baseline under any reading (smallest p = 0.0545, SO density on EEG2
+    with thresholds per recording, KO higher; spindle densities p >= 0.37). The variants (p >= 0.085) and the table
+    (SO p = 0.389, spindles p = 0.986) agree. The absence rests on p = 0.0545 for one reading.
   deviations:
   - 'Readings run as the claims file names them (opening comment a, b and c): EEG1, EEG2 and the mean of the two
     channels'' values; thresholds per recording or over the animal''s four recordings; density per minute of artefact-free
     NREM or of all NREM. Detection follows the Methods (EEG event detection), restricted to artefact-free NREM samples
-    as the linked code does; the linked code''s parameters are shown as a variant.'
+    as the linked code does; the linked code''s parameters and the fixed -80 and 120 uV thresholds are shown as
+    variants.'
+  - Epochs are placed in the EEG by the plain difference of the scoring file's wall time and the EDF start. The
+    scoring clock runs without daylight saving time; in the four baselines that span 2016-03-27 the EEG matches
+    the stages after 02:00 only on this reading (clock check). Round 1 read the files as local time, which misaligned
+    the last four hours of those baselines.
 - claim: fig5d-baseline-pac-reduced
   outcome: reproduced
   notebook: reproduce_sippel_2020.ipynb
   output: claim:fig5d-baseline-pac-reduced
-  notes: On EEG2 the MI is lower in KO under all three combinations of stretches, pooled 60.5% lower (p = 0.00017),
-    length-weighted 31.7% (p = 0.0011) and unweighted mean 16.5% (p = 0.028); on the mean of channels under two
-    (p = 0.0018 and 0.021); on EEG1 under none (p >= 0.287). EEG2 with the length-weighted mean reproduces the table's
+  notes: On EEG2 the MI is lower in KO under all three combinations of stretches, pooled 59.4% lower (p = 0.00019),
+    length-weighted 31.2% (p = 0.0012) and unweighted mean 16.0% (p = 0.033); on the mean of channels under two
+    (p = 0.0023 and 0.023); on EEG1 under none (p >= 0.33). EEG2 with the length-weighted mean reproduces the table's
     MI (r = 1.000, median ratio 0.98), and the table gives 31.0% lower, p = 0.0012.
   deviations:
   - 'Readings run as the claims file names them (opening comment a, b and c): EEG1, EEG2 and the mean of the two
     channels'' values; thresholds per recording or over the animal''s four recordings; density per minute of artefact-free
     NREM or of all NREM. Detection follows the Methods (EEG event detection), restricted to artefact-free NREM samples
-    as the linked code does; the linked code''s parameters are shown as a variant.'
+    as the linked code does; the linked code''s parameters and the fixed -80 and 120 uV thresholds are shown as
+    variants.'
   - The MI is a line-by-line port of phac-python v0.0.1 (fourth-order Butterworth filtfilt, angle + pi/2, segmented
     Hilbert transform of 8192 samples, 12 bins, medians).
+  - Epochs are placed in the EEG by the plain difference of the scoring file's wall time and the EDF start. The
+    scoring clock runs without daylight saving time; in the four baselines that span 2016-03-27 the EEG matches
+    the stages after 02:00 only on this reading (clock check). Round 1 read the files as local time, which misaligned
+    the last four hours of those baselines.
 - claim: fig5a-learning-so
-  outcome: reproduced
+  outcome: not_reproduced
   notebook: reproduce_sippel_2020.ipynb
   output: claim:fig5a-learning-so
-  notes: With thresholds pooled over the animal's four recordings, the KO SO count rises during learning (p = 0.049,
-    0.043 and 0.017 on EEG1, EEG2 and the mean), the KO density does not change (p >= 0.31 for both denominators)
-    and the WT count does not change (p >= 0.56). With thresholds per recording the WT count also rises (p = 0.020
-    to 0.032), and on EEG2 the KO density rises (p = 0.0011), so those readings fail. The table gives KO count p
-    = 0.029, KO density p = 0.067, WT count p = 0.156.
+  notes: No Methods reading meets all three parts. With thresholds per recording the KO SO count rises (p = 0.023,
+    0.037 and 0.028 on EEG1, EEG2 and the mean) but the WT count rises too (p = 0.020, 0.032 and 0.025), and on
+    EEG2 the KO density rises (p = 0.0004). With thresholds pooled over the animal's recordings the KO count change
+    is not significant (p = 0.23, 0.23 and 0.17). In round 1 the pooled readings passed (KO p = 0.049, 0.043, 0.017);
+    they fail now that the last four hours of the four baselines spanning 2016-03-27 (all KO) are aligned with the
+    EEG. The code_volts SOs on EEG2, which reproduce the table's counts, meet all three (KO count p = 0.024, KO
+    density p = 0.078, WT count p = 0.147), as the table does (0.029, 0.067, 0.156).
   deviations:
   - 'Readings run as the claims file names them (opening comment a, b and c): EEG1, EEG2 and the mean of the two
     channels'' values; thresholds per recording or over the animal''s four recordings; density per minute of artefact-free
     NREM or of all NREM. Detection follows the Methods (EEG event detection), restricted to artefact-free NREM samples
-    as the linked code does; the linked code''s parameters are shown as a variant.'
-  - The criterion holds under three of the six readings (thresholds pooled per animal) and fails under the other
-    three; by the criterion one reading suffices.
+    as the linked code does; the linked code''s parameters and the fixed -80 and 120 uV thresholds are shown as
+    variants.'
+  - Epochs are placed in the EEG by the plain difference of the scoring file's wall time and the EDF start. The
+    scoring clock runs without daylight saving time; in the four baselines that span 2016-03-27 the EEG matches
+    the stages after 02:00 only on this reading (clock check). Round 1 read the files as local time, which misaligned
+    the last four hours of those baselines.
 - claim: fig5b-learning-spindle-count
   outcome: partially_reproduced
   notebook: reproduce_sippel_2020.ipynb
   output: claim:fig5b-learning-spindle-count
-  notes: Under the Methods' detection with thresholds per recording, spindles increase in WT and KO on EEG2 (p =
-    0.014 and 0.0045) and on the mean of channels (p = 0.011 and 0.0095), but during learning WT and KO do not differ
-    under any reading (p >= 0.385). Two of the three tests hold. The code's detection on EEG2 satisfies all three
-    (WT p = 0.011, KO p = 0.017, learning p = 0.0064), as does the table (0.010, 0.018, 0.0066).
+  notes: Under the Methods' detection with thresholds per recording, spindles increase in WT and KO on EEG1 (p =
+    0.0095 and 0.027), EEG2 (p = 0.014 and 0.0009) and the mean of channels (p = 0.011 and 0.0025), but during learning
+    WT and KO do not differ under any reading (p >= 0.385). Two of the three tests hold. The code's detection on
+    EEG2 satisfies all three (WT p = 0.011, KO p = 0.019, learning p = 0.0064), as does the table (0.010, 0.018,
+    0.0066).
   deviations:
   - 'Readings run as the claims file names them (opening comment a, b and c): EEG1, EEG2 and the mean of the two
     channels'' values; thresholds per recording or over the animal''s four recordings; density per minute of artefact-free
     NREM or of all NREM. Detection follows the Methods (EEG event detection), restricted to artefact-free NREM samples
-    as the linked code does; the linked code''s parameters are shown as a variant.'
+    as the linked code does; the linked code''s parameters and the fixed -80 and 120 uV thresholds are shown as
+    variants.'
+  - Epochs are placed in the EEG by the plain difference of the scoring file's wall time and the EDF start. The
+    scoring clock runs without daylight saving time; in the four baselines that span 2016-03-27 the EEG matches
+    the stages after 02:00 only on this reading (clock check). Round 1 read the files as local time, which misaligned
+    the last four hours of those baselines.
 - claim: fig5c-learning-spindle-density
   outcome: not_reproduced
   notebook: reproduce_sippel_2020.ipynb
   output: claim:fig5c-learning-spindle-density
-  notes: Under no Methods reading is spindle density lower in KO during learning (p >= 0.379), so the criterion's
+  notes: Under no Methods reading is spindle density lower in KO during learning (p >= 0.52), so the criterion's
     required group difference fails. WT density rises with thresholds per recording (EEG1 all-NREM p = 0.025, EEG2
-    p = 0.012, mean p = 0.010), and KO density on EEG2 rises too (p = 0.037). The code's detection on EEG2 satisfies
-    all three tests (WT p = 0.012, KO p = 0.440, learning p = 0.0027 with WT higher), as does the table (0.0041,
+    p = 0.012, mean p = 0.010), and KO density on EEG2 rises too (p = 0.0006). The code's detection on EEG2 satisfies
+    all three tests (WT p = 0.012, KO p = 0.50, learning p = 0.0027 with WT higher), as does the table (0.0041,
     0.408, 0.004).
   deviations:
   - 'Readings run as the claims file names them (opening comment a, b and c): EEG1, EEG2 and the mean of the two
     channels'' values; thresholds per recording or over the animal''s four recordings; density per minute of artefact-free
     NREM or of all NREM. Detection follows the Methods (EEG event detection), restricted to artefact-free NREM samples
-    as the linked code does; the linked code''s parameters are shown as a variant.'
+    as the linked code does; the linked code''s parameters and the fixed -80 and 120 uV thresholds are shown as
+    variants.'
+  - Epochs are placed in the EEG by the plain difference of the scoring file's wall time and the EDF start. The
+    scoring clock runs without daylight saving time; in the four baselines that span 2016-03-27 the EEG matches
+    the stages after 02:00 only on this reading (clock check). Round 1 read the files as local time, which misaligned
+    the last four hours of those baselines.
 - claim: fig5d-learning-pac-unchanged
   outcome: reproduced
   notebook: reproduce_sippel_2020.ipynb
   output: claim:fig5d-learning-pac-unchanged
   notes: On EEG2 and on the mean of channels, neither group's MI changes with learning under any combination of
-    stretches (p >= 0.061; WT changes -2.6 to -11.6%, KO -2.4 to +8.6%). On EEG1 the KO MI rises under the pooled
-    (+23.6%, p = 0.019) and length-weighted (+9.6%, p = 0.039) combinations. The table gives WT p = 0.086 and KO
+    stretches (p >= 0.061; WT changes -2.6 to -11.6%, KO -5.0 to +4.6%). On EEG1 the KO MI rises under the pooled
+    (+16.0%, p = 0.029) and length-weighted (+8.0%, p = 0.049) combinations. The table gives WT p = 0.086 and KO
     p = 0.594.
   deviations:
   - 'Readings run as the claims file names them (opening comment a, b and c): EEG1, EEG2 and the mean of the two
     channels'' values; thresholds per recording or over the animal''s four recordings; density per minute of artefact-free
     NREM or of all NREM. Detection follows the Methods (EEG event detection), restricted to artefact-free NREM samples
-    as the linked code does; the linked code''s parameters are shown as a variant.'
+    as the linked code does; the linked code''s parameters and the fixed -80 and 120 uV thresholds are shown as
+    variants.'
   - The paper does not name the channel. The readings differ in outcome, so the outcome rests on the assumption
     that the paper used EEG2, the channel whose length-weighted MI reproduces the table's MI for all 80 recordings
     (r = 1.000).
+  - Epochs are placed in the EEG by the plain difference of the scoring file's wall time and the EDF start. The
+    scoring clock runs without daylight saving time; in the four baselines that span 2016-03-27 the EEG matches
+    the stages after 02:00 only on this reading (clock check). Round 1 read the files as local time, which misaligned
+    the last four hours of those baselines.
   assumed: true
 - claim: fig5e-spindles-arousal-correlation
   outcome: not_reproduced
   notebook: reproduce_sippel_2020.ipynb
   output: claim:fig5e-spindles-arousal-correlation
-  notes: With the claims reading of the arousal index, spindle count correlates with it at r = -0.41 to 0.24 (p
-    >= 0.074) over the six readings and the three recording readings; the code's spindles give -0.28 to -0.15. With
+  notes: With the claims reading of the arousal index, spindle count correlates with it at r = -0.40 to 0.24 (p
+    >= 0.081) over the six readings and the three recording readings; the code's spindles give -0.28 to -0.13. With
     both variables from the table the learning means give r = -0.614 (p = 0.004), the paper's value, and baseline
     r = -0.342.
   deviations:
@@ -326,7 +402,12 @@ outcomes:
   - 'Readings run as the claims file names them (opening comment a, b and c): EEG1, EEG2 and the mean of the two
     channels'' values; thresholds per recording or over the animal''s four recordings; density per minute of artefact-free
     NREM or of all NREM. Detection follows the Methods (EEG event detection), restricted to artefact-free NREM samples
-    as the linked code does; the linked code''s parameters are shown as a variant.'
+    as the linked code does; the linked code''s parameters and the fixed -80 and 120 uV thresholds are shown as
+    variants.'
+  - Epochs are placed in the EEG by the plain difference of the scoring file's wall time and the EDF start. The
+    scoring clock runs without daylight saving time; in the four baselines that span 2016-03-27 the EEG matches
+    the stages after 02:00 only on this reading (clock check). Round 1 read the files as local time, which misaligned
+    the last four hours of those baselines.
   assumed: true
 - claim: fig5f-arousal-nrem-correlation
   outcome: not_reproduced
@@ -377,9 +458,18 @@ outcomes:
   notebook: reproduce_sippel_2020.ipynb
   output: claim:fig7a-nrem-route-efficiency
   measured:
-  - 0.941
-  - -0.043
-  notes: WT r = 0.941 (p < 0.0001), KO r = -0.043 (p = 0.906); with the table's route efficiency 0.934 and -0.036.
+  - 0.936
+  - -0.036
+  notes: WT r = 0.936 (p = 0.0001), KO r = -0.036 (p = 0.921), the paper's values; with each trial's first tracked
+    point 0.941 and -0.043, with the table's route efficiency 0.934 and -0.036.
+  deviations:
+  - Route efficiency is the straight line from the drop position to the platform over the tracked path. The Methods
+    say the starting position "was kept constant during the day", so the drop position of a day is taken as the
+    median first tracked point of the 120 trials from it (E 89.3, 32.3; S 39.0, -88.4; W -87.9, -39.9 cm); each
+    trial's first tracked point and the compass point on the wall of a 200 cm pool are run as variants. The platform
+    position (-14.23, 42.69) is the one the deposited strategy script gives for platform N, the target of all 360
+    trials. The median start agrees with the table's route efficiency at r = 0.9994 (first tracked point 0.9984,
+    wall 0.9903).
 - claim: nrem-search-strategy-correlation
   outcome: reproduced
   notebook: reproduce_sippel_2020.ipynb
@@ -394,32 +484,42 @@ outcomes:
   notebook: reproduce_sippel_2020.ipynb
   output: claim:fig7b-spindles-route-efficiency
   measured:
-  - 0.746
-  - -0.163
-  notes: Under the Methods' detection the WT correlation is 0.746 (p = 0.013) on EEG1 with thresholds per recording
-    and 0.04 to 0.49 under the other five readings, all outside 0.876 +- 0.088. KO r = -0.11 to -0.21 (p >= 0.57).
-    The code's spindles give WT r = 0.92, 0.89 and 0.91 (EEG1, EEG2, mean) and the table's r = 0.889, KO r = -0.08.
+  - 0.747
+  - -0.154
+  notes: Under the Methods' detection the WT correlation is 0.747 (p = 0.013) on EEG1 with thresholds per recording
+    and 0.03 to 0.47 under the other five readings, all outside 0.876 +- 0.088. KO r = -0.09 to -0.15 (p >= 0.67).
+    The code's spindles give WT r = 0.92, 0.88 and 0.91 (EEG1, EEG2, mean) and the table's r = 0.879, KO r = -0.07.
   deviations:
   - 'Readings run as the claims file names them (opening comment a, b and c): EEG1, EEG2 and the mean of the two
     channels'' values; thresholds per recording or over the animal''s four recordings; density per minute of artefact-free
     NREM or of all NREM. Detection follows the Methods (EEG event detection), restricted to artefact-free NREM samples
-    as the linked code does; the linked code''s parameters are shown as a variant.'
+    as the linked code does; the linked code''s parameters and the fixed -80 and 120 uV thresholds are shown as
+    variants.'
+  - Epochs are placed in the EEG by the plain difference of the scoring file's wall time and the EDF start. The
+    scoring clock runs without daylight saving time; in the four baselines that span 2016-03-27 the EEG matches
+    the stages after 02:00 only on this reading (clock check). Round 1 read the files as local time, which misaligned
+    the last four hours of those baselines.
 - claim: no-other-sleep-mwm-correlations
   outcome: not_reproduced
   notebook: reproduce_sippel_2020.ipynb
   output: claim:no-other-sleep-mwm-correlations
   notes: Of 156 pairs, besides the 9 reported ones, WT TST correlates with route efficiency on days 2 and 3 (r =
-    0.899, p = 0.0004) and KO arousal index (claims reading) with route efficiency (r = 0.758, p = 0.011); these
-    two hold under every EEG reading. Under the EEG readings, up to three further WT SO count correlations reach
-    p < 0.05 (r = 0.64 to 0.80).
+    0.895, p = 0.0005) and KO arousal index (claims reading) with route efficiency (r = 0.750, p = 0.0125); these
+    two hold under every EEG reading. Under the EEG readings, none to three further WT SO count correlations reach
+    p < 0.05 (r = 0.63 to 0.79).
   deviations:
   - The arousal index is read as the claims file reads it (every transition from a NREM or REM epoch to a Wake epoch,
     per minute of TST); the paper does not define an arousal, and the outcome rests on this reading.
   - 'Readings run as the claims file names them (opening comment a, b and c): EEG1, EEG2 and the mean of the two
     channels'' values; thresholds per recording or over the animal''s four recordings; density per minute of artefact-free
     NREM or of all NREM. Detection follows the Methods (EEG event detection), restricted to artefact-free NREM samples
-    as the linked code does; the linked code''s parameters are shown as a variant.'
+    as the linked code does; the linked code''s parameters and the fixed -80 and 120 uV thresholds are shown as
+    variants.'
   - The parameter set is the claims file's reading; the outcome rests on it, as the criterion says.
+  - Epochs are placed in the EEG by the plain difference of the scoring file's wall time and the EDF start. The
+    scoring clock runs without daylight saving time; in the four baselines that span 2016-03-27 the EEG matches
+    the stages after 02:00 only on this reading (clock check). Round 1 read the files as local time, which misaligned
+    the last four hours of those baselines.
   assumed: true
 - claim: suppfig2-daily-sleep
   outcome: reproduced
@@ -427,15 +527,21 @@ outcomes:
   output: claim:suppfig2-daily-sleep
   notes: WT NREM to REM ratio 4.19 at baseline and 5.66 on day 1 (Bonferroni over 6 pairs p = 0.0038). Spindle density
     on EEG2 with thresholds per recording does not differ from baseline on day 1 (unadjusted p = 0.053) and is higher
-    on day 2 (Bonferroni p = 0.041 over 6 pairs, 0.021 over 3). Spindle counts under the Methods readings do not
-    show the pattern; the table's spindle density does (day 1 p = 0.133 unadjusted, day 2 p = 0.005).
+    on day 2 (unadjusted p = 0.0069, Bonferroni 0.041 over 6 pairs, 0.021 over 3). This is the only Methods reading
+    that shows the pattern; spindle counts under the Methods readings do not. The table's spindle density shows
+    it (day 1 p = 0.133 unadjusted, day 2 p = 0.005).
   deviations:
   - 'Readings run as the claims file names them (opening comment a, b and c): EEG1, EEG2 and the mean of the two
     channels'' values; thresholds per recording or over the animal''s four recordings; density per minute of artefact-free
     NREM or of all NREM. Detection follows the Methods (EEG event detection), restricted to artefact-free NREM samples
-    as the linked code does; the linked code''s parameters are shown as a variant.'
+    as the linked code does; the linked code''s parameters and the fixed -80 and 120 uV thresholds are shown as
+    variants.'
   - The number of post-hoc comparisons is not stated; all 6 pairs are used and the 3 comparisons with baseline are
     shown; the outcome is the same.
+  - Epochs are placed in the EEG by the plain difference of the scoring file's wall time and the EDF start. The
+    scoring clock runs without daylight saving time; in the four baselines that span 2016-03-27 the EEG matches
+    the stages after 02:00 only on this reading (clock check). Round 1 read the files as local time, which misaligned
+    the last four hours of those baselines.
 findings:
 - kind: metadata_insufficient
   about: data
@@ -452,10 +558,13 @@ findings:
   severity: minor
   notebook: reproduce_sippel_2020.ipynb
   output: finding-scoring-files
-  statement: The scoring files use two layouts (start, duration and label with ISO times in all baseline and day
-    1 files; MM/DD/YYYY time and label in most day 2 and day 3 files). The gk-3977 baseline has 20699 epochs with
-    a gap of 3604 s, so one hour of its 24 h recording is unscored and its TST covers 23 h, and gk-0985 day 3 lists
-    one epoch twice (21601 epochs).
+  statement: 'The scoring files use two layouts (start, duration and label with ISO times in all baseline and day
+    1 files; MM/DD/YYYY time and label in most day 2 and day 3 files), and their clock, undocumented, runs without
+    daylight saving time: of the four baselines recorded over 2016-03-27, three (gk-3142, gk-3976, gk-3978) list
+    900 epochs between 02:00 and 03:00, an hour that does not exist in local time, and gk-3977 skips that hour (20699
+    epochs, a step of 3604 s), so one hour of its EEG is unscored and its TST covers 23 h. Read as local time, the
+    epochs after 02:00 of these four baselines fall an hour off the EEG (delta contrast -0.28 to 0.11); read as
+    plain wall time they match it (1.55 to 1.79). gk-0985 day 3 lists one epoch twice (21601 epochs).'
 - kind: metadata_error
   about: data
   severity: minor
@@ -471,26 +580,33 @@ findings:
   notebook: reproduce_sippel_2020.ipynb
   output: finding-strategy-script
   statement: The deposited Matlab_Strategy_Analyzer.m computes each trial's strategy relative to the platform position
-    written in the script, which is set to platform S (20.70, -46.57), while all 360 tracks name target N. The per-trial
-    strategy classes are not deposited; All_Data.xlsx holds only the points (0 to 3), so the seven classes of Fig.
-    3C cannot be recovered and the points cannot be recomputed with the script as deposited.
+    written in the script, which is set to platform S (20.70, -46.57), while all 360 tracks name target N. Ported
+    with the commented-out platform N line, it agrees with the table's points in 240 of 360 trials (66.7%) and assigns
+    no trial to direct swimming. The per-trial strategy classes are not deposited; All_Data.xlsx holds only the
+    points (0 to 3), so the seven classes of Fig. 3C cannot be recovered and the points cannot be recomputed with
+    the deposited script.
 - kind: code_mismatch
   about: paper
   notebook: reproduce_sippel_2020.ipynb
   output: finding-event-counts
-  statement: The Methods describe spindle detection with a moving average of 200 ms; the linked code (SmoothFilteredEEGEnvelope.m,
-    commit e543705) averages over 200 samples, 500 ms at 400 Hz. The deposited spindle counts match the code applied
-    to EEG2 (r = 0.999, median ratio 1.01), while the Methods' 200 ms finds 3 to 6 times fewer spindles, and with
-    it the group differences in spindle count (Fig. 5B) and the WT correlation with route efficiency (Fig. 7B) are
-    not reproduced.
+  statement: The Methods describe spindle detection with a moving average of 200 ms and SO selection by the top
+    35% and 45% of candidates; the linked code (commit e543705) averages over 200 samples, 500 ms at 400 Hz, and
+    reads its SO percentiles (36.9 and 46.9) from histograms whose bin edges are written in volts (-1e-4 to 0 and
+    0 to 2e-4), so that candidates beyond -100 uV or 200 uV peak-to-peak are left out of the percentiles. The deposited
+    spindle and SO counts match the code applied to EEG2 (r = 1.000 for both, median ratios 1.011 and 1.009), the
+    SO counts only with the histograms in volts. The Methods' detection finds about a third of the SOs and 17 to
+    30% of the spindles, and with it the group differences in SO and spindle count (Fig. 5A, 5B) and the WT correlation
+    with route efficiency (Fig. 7B) are not reproduced.
 - kind: methods_unavailable
   about: paper
   statement: Questions for the authors. (1) What is an arousal in the arousal index (Fig. 4E), and from which signal
-    is it detected? (2) Which EEG channel were SOs, spindles and the MI computed on? The deposited spindle counts
-    and MIs match EEG2 (frontal). (3) How were the MI values of the stretches of NREM combined? The deposited MIs
-    match a mean weighted by stretch length. (4) How were SOs selected? Neither the Methods' percentiles nor the
-    code's (36.9 and 46.9) reproduce the deposited SO counts (about 29 per NREM minute, against 9 and 19 here).
-    (5) Were the water maze group tests run with each trial as a unit? (see the next finding).
+    is it detected? (2) Which EEG channel were SOs, spindles and the MI computed on? The deposited counts and MIs
+    match EEG2 (frontal). (3) How were the MI values of the stretches of NREM combined? The deposited MIs match
+    a mean weighted by stretch length. (4) Were SOs and spindles detected with the linked code as written (200-sample
+    smoothing; SO percentiles read from histograms in volts), as the deposited counts suggest, and not as the Methods
+    describe? (5) Were the water maze group tests run with each trial as a unit? (see the next finding). (6) Which
+    drop position does route efficiency use? A fixed position per day, estimated from the tracks, gives the paper's
+    trial-level p-values and Fig. 7A correlations.
 - kind: paper_inconsistency
   about: paper
   notebook: reproduce_sippel_2020.ipynb
@@ -506,3 +622,252 @@ findings:
   output: claim:mwm-day1-similar
   statement: The day 1 WT strategy ranking is printed as 0.7 +- 0.04; the deposited points give 0.067 +- 0.037,
     so the printed value lacks a zero.
+verifications:
+- date: '2026-12-16'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: 'Round 1. The first executed notebook with the conclusion cells and the summary removed, the helper
+    module sippel.py and the claims file, with the paper''s full text. The verifier ran synthetic tests of spindle_count,
+    so_select, so_candidates and the MI port, which passed. Its report is transcripts/sippel-2020/verifier-1-report.md.
+    Its general requests (C) were answered in the notebook: a per-recording listing of the lowest delta and weakest
+    EMG contrasts (lowest delta contrast 0.08, gk-1682 baseline), the alignment of the four baselines spanning the
+    change to daylight saving time, the SO thresholds per recording beside -80 and 120 uV with counts under the
+    fixed thresholds, the route efficiency ANOVA with nominal drop positions and the trials that differ from the
+    table by more than 2 points, and the phac padding against its source. Files are read from the storage bucket
+    the v1 record names, as the versioned endpoint answered 504 during the revision; the listing is the same 630
+    files and 17.31 GB.'
+  results:
+  - claim: fig2-ki67-reduced
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 26: WT 3577.2, KO 165.6, both inside tolerance; p = 1.3e-9. The counts come only from the authors''
+      All_Data.xlsx, so this checks their table, not raw histology.'
+    response: No change; the record already says the counts are used as deposited.
+  - claim: mwm-day1-similar
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 28: route efficiency WT 10.52, KO 12.90 (both inside tolerance), p = 0.193. Strategy WT 0.067
+      (fits the 0.07 reading), KO 0.133, p = 0.383. (Problem 5) Route efficiency takes the first tracked point as
+      the drop position; the notebook never tries the nominal drop coordinates.'
+    response: Route efficiency now takes a fixed drop position per day, the median first tracked point of its trials
+      (the Methods keep the start constant within a day), with the first tracked point and the compass point on
+      the wall as variants. Day 1 gives 10.53% and 12.96%, p = 0.188. Outcome unchanged.
+  - claim: mwm-learning-within-group
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Cell 30: KO route efficiency p = 0.014, strategy WT 0.037, KO 0.019. WT route efficiency fails at p
+      = 0.054 after Greenhouse-Geisser. The criterion has no outcome for this case, so I chose partial. With the
+      table''s route efficiency, WT gives 0.043 and all four hold. (Problem 5) For mwm-learning, WT p is 0.054 recomputed
+      against 0.043 from the table; the notebook never tries the nominal drop coordinates.'
+    response: Ran the drop position readings the verifier asked for. The per-label release points are not at compass
+      points (E 89.3, 32.3; S 39.0, -88.4; W -87.9, -39.9 cm). With the fixed drop position per day (median first
+      tracked point), which matches the table best (r = 0.9994) and gives the paper's trial-level p-values and Fig.
+      7A correlations, WT route efficiency gives p = 0.049 and all four ANOVAs hold, so the outcome is changed to
+      reproduced, marked as assumed; the first tracked point gives 0.054 and the wall 0.022, as the notes say. The
+      48 trials that differ from the table by more than 2 points are listed in the data check.
+  - claim: fig3a-route-efficiency-days2-3
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Cell 32: differences of 6.25 and 8.40 points are inside tolerance, but per-mouse p = 0.092 and 0.216.
+      Treating trials as units gives 0.044 and 0.031, matching the paper''s 0.045 and 0.033. (Problem 1) The trial-level
+      variant gives the paper''s exact p values; the paper evidently tested trials. The claims file did not offer
+      it as a reading.'
+    response: Kept not reproduced, as the criterion tests mouse means; the question whether trials should be a reading
+      is added to questions/sippel-2020.yaml. With the new drop position the differences are 6.12 and 8.18 (p =
+      0.093 and 0.211), and the trial-level p-values are 0.045 and 0.033, the paper's.
+  - claim: fig3d-strategy-ranking-days2-3
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Cell 34: WT is higher, but day 3 per-mouse p = 0.205. Trial-level p values are exactly the paper''s:
+      0.333, 0.055, 0.011. (Problem 1)'
+    response: Kept; the question on the test unit is in questions/sippel-2020.yaml.
+  - claim: fig3c-fewer-hippocampal-strategies
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 36: focal or direct swimming in WT 10.0% of trials, KO 2.8%; direct swimming WT 3.3%, KO 0%. Points
+      come from the table, and the seven classes cannot be shown. (Problem 6) The deposited strategy script could
+      have been run with the platform set to N; without that, the seven-class shares the fig3c criterion asks for
+      are missing.'
+    response: Ported the deposited script with platform N (sippel.strategy_class). It agrees with the table's points
+      in 240 of 360 trials (66.7%) and assigns no trial to direct swimming, so it is not the classification behind
+      the table; its seven-class shares are now printed as a variant, and finding 4 says so. Outcome unchanged,
+      from the table's points.
+  - claim: suppfig1a-latency
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 38: both ANOVAs p < 0.001 with latency falling. Day 1 vs 2 Bonferroni p is 0.012 in WT and 0.110
+      in KO.'
+    response: No change.
+  - claim: suppfig1b-target-quadrant
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Cell 40: day 2 p = 0.086 under reading (a) and 0.058 under (b). Day 3 is significant only unadjusted.
+      (Problem 1)'
+    response: Kept; the question on the test unit is in questions/sippel-2020.yaml.
+  - claim: suppfig1c-swim-speed
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 42: WT faster on all three days by 2.2 to 2.9 cm/s, p = 0.0015 to 0.0099.'
+    response: No change.
+  - claim: fig4ab-baseline-tst-nrem
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 44: TST 10.77% shorter (p = 0.019), NREM 12.17% less (p = 0.021).'
+    response: No change.
+  - claim: fig4cd-baseline-rem-ratio-similar
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 46: REM p = 0.434, ratio p = 0.275.'
+    response: No change.
+  - claim: fig4e-baseline-arousal-index
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Cell 48: under the claims reading KO is 7.7% higher, p = 0.24. The table''s index gives 30.7%, p =
+      0.0012, but cell 8 shows it cannot be derived from the scoring files. (Problem 4) Four claims fail on a definition
+      the paper never gives; I would also accept blocked (methods_underspecified) for these; under the criterion
+      they are not_reproduced.'
+    response: Kept not reproduced, as the criterion fixes the reading of an arousal and the outcome is marked as
+      resting on it; the open definition is finding 1 and question 1 of finding 6.
+  - claim: fig4a-learning-tst
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 50: KO p = 0.034 (increase), WT p = 0.084, learning group test p = 0.055.'
+    response: No change.
+  - claim: fig4b-learning-nrem
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 52: KO p = 0.018, WT p = 0.025, both increases.'
+    response: No change.
+  - claim: fig4c-learning-rem
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 54: WT p = 0.005 (decrease), KO p = 0.34.'
+    response: No change.
+  - claim: fig4d-learning-nrem-rem-ratio
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 56, reading (a): KO p = 0.010, WT p = 0.0004, group test p = 0.0077.'
+    response: No change.
+  - claim: arousal-index-learning
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Cell 58: under the claims reading the learning difference is 9.7%, p = 0.22 or 0.60. The table gives
+      19.4%, p = 0.039. (Problem 4)'
+    response: Kept, for the reason given under fig4e-baseline-arousal-index.
+  - claim: fig5ab-baseline-so-spindle-count
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Cell 60: under every Methods reading SO p >= 0.11 and spindle p >= 0.18. The code variant reaches p
+      < 0.05 for spindles only (SO p >= 0.10). (Problem 3) SO detection matches neither reading; the notebook does
+      not explain the gap or show its thresholds, and omits the fixed -80 / 120 uV threshold variant that the claims
+      file lists. (Problem 2) Under the code variant spindles match the table.'
+    response: 'Added the fixed -80 and 120 uV variant (p = 0.061 and 0.027 on EEG2) and the per-recording thresholds
+      beside -80 and 120 uV. The gap is explained: the linked code reads its SO percentiles from histograms whose
+      bin edges are in volts, which leaves large candidates out of the percentiles; run that way on EEG2 it reproduces
+      the table''s SO counts (r = 1.000) and gives SO p = 0.042, with code spindles p = 0.021. These remain variants
+      under the claims file, so the outcome stays not reproduced; whether the code''s detection should be a reading
+      is asked in questions/sippel-2020.yaml, and finding 5 is extended.'
+  - claim: fig5c-baseline-density-similar
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 62: no density differs under any reading; the smallest p is 0.060.'
+    response: No change in outcome; after the clock fix the smallest p is 0.0545, and the notes say the absence
+      rests on it.
+  - claim: fig5d-baseline-pac-reduced
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 64: EEG2 length-weighted MI is lower in KO, p = 0.0011. This reading matches the table''s MI (cell
+      22, r = 1.000). EEG1 readings are not significant. (C) The phac port''s padding was not compared with the
+      repository source.'
+    response: Added a cell that fetches phac/util.py at commit 355c2b9 and prints its filtfilt call, padtype='constant',
+      method='pad', as the port uses. Now p = 0.0012 after the clock fix. Outcome unchanged.
+  - claim: fig5a-learning-so
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 66: holds only with thresholds pooled over the animal''s recordings. KO count p = 0.049, 0.043,
+      0.017; KO density p >= 0.31; WT count p >= 0.56. With per-recording thresholds the WT count also rises, so
+      the claim fails there. (Problem 7) The reproduced outcome is fragile. (Problem 9) epoch_samples turns ambiguous
+      daylight-saving times into NaT.'
+    response: 'Checking the daylight saving handling found a larger error: the scoring clock runs without daylight
+      saving time, and reading it as local time misaligned the last four hours of the four baselines spanning 2016-03-27
+      (all KO). With the scoring placed by plain wall time (the clock check shows only this aligns), the pooled
+      readings give KO count p = 0.23, 0.23 and 0.17, and no reading meets the criterion, so the outcome is changed
+      to not reproduced. No recording spans the autumn change. The code_volts SOs on EEG2, which match the table,
+      meet all three parts.'
+  - claim: fig5b-learning-spindle-count
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Cell 68, EEG2 or mean with per-recording thresholds: WT and KO increase (p <= 0.014), but the learning
+      group test fails (p >= 0.42). The code variant passes all three. (Problem 2)'
+    response: Kept partially reproduced under the claims file's Methods readings; the question whether the code's
+      detection should be a reading is in questions/sippel-2020.yaml.
+  - claim: fig5c-learning-spindle-density
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Cell 70: the learning group test is p >= 0.38 under every Methods reading, so the claim does not reach
+      partial either. The EEG2 code variant passes all three parts. (Problem 2)'
+    response: Kept, as for fig5b-learning-spindle-count; after the clock fix the learning test gives p >= 0.52.
+  - claim: fig5d-learning-pac-unchanged
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 72: under EEG2 weighted (the reading that reproduces the baseline claim and the table), WT p =
+      0.092 and KO p = 0.45. EEG1 pooled and EEG1 weighted show a KO change (p = 0.019 and 0.039). (Problem 7) The
+      reproduced outcome is fragile.'
+    response: Kept, assuming EEG2 as the record says; after the clock fix EEG2 gives p >= 0.061 and EEG1 shows a
+      KO change (p = 0.029 and 0.049).
+  - claim: fig5e-spindles-arousal-correlation
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Cell 76: with recomputed values r runs from -0.41 to +0.24, all p > 0.07. Spindles and arousal both
+      from the table give r = -0.614, p = 0.004.'
+    response: No change in outcome; r now runs from -0.40 to 0.24.
+  - claim: fig5f-arousal-nrem-correlation
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Cell 78: r = -0.13 to -0.22, p > 0.34. The table''s arousal during learning gives r = -0.574.'
+    response: No change.
+  - claim: fig5g-arousal-ratio-correlation
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Cell 80: the best r is -0.605, outside -0.722 +- 0.072, although p < 0.05.'
+    response: No change.
+  - claim: fig6b-ki67-nrem-rem-ratio
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 82: reading (b) r = 0.837, p = 0.0025. Reading (a) r = 0.771 is also inside tolerance.'
+    response: No change.
+  - claim: fig6a-ki67-nrem-rem-fraction
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 84: as a fraction of TST, NREM r = +0.818 and REM r = -0.818, p = 0.004.'
+    response: No change.
+  - claim: fig7a-nrem-route-efficiency
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 86: WT r = 0.941, p < 0.001; KO r = -0.043, p = 0.91.'
+    response: With the fixed drop position per day, WT r = 0.936 and KO r = -0.036 (p = 0.921), the paper's values.
+      Outcome unchanged.
+  - claim: nrem-search-strategy-correlation
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 88: days 2 and 3, WT r = 0.686, p = 0.029. Strategy comes from the table.'
+    response: No change.
+  - claim: fig7b-spindles-route-efficiency
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Cell 90: the best Methods reading gives WT r = 0.746, outside 0.876 +- 0.088. The code variant gives
+      0.89 to 0.92 with KO not significant. (Problem 2)'
+    response: Kept; WT r = 0.747 after the clock fix; the question on the code's detection is in questions/sippel-2020.yaml.
+  - claim: no-other-sleep-mwm-correlations
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Cell 92: under every EEG reading, two scoring-only pairs reach p < 0.05: WT TST vs route efficiency
+      (r = 0.90) and KO arousal vs route efficiency (p = 0.011).'
+    response: No change in outcome; the two pairs give r = 0.895 (p = 0.0005) and r = 0.750 (p = 0.0125).
+  - claim: suppfig2-daily-sleep
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 94: WT ratio day 1 vs baseline p = 0.0038 (x6). EEG2 spindle density, per-recording thresholds:
+      day 1 p = 0.32 (x6), day 2 p = 0.041 (x6). Spindle-count readings fail. (Problem 7) Only EEG2 per-recording
+      thresholds pass; the outcome is fragile.'
+    response: No change in outcome; the notes now say this is the only Methods reading that shows the pattern.

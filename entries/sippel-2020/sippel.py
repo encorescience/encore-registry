@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import asyncio
 import io
+import os
 import time
 from concurrent.futures import ThreadPoolExecutor
 from urllib.parse import quote
@@ -29,7 +30,27 @@ import scipy.signal as ss
 from scipy import stats
 
 KG_ID = "830f33f1-cb6e-45ac-9203-11f23e97c273"  # EBRAINS A2KP-FKD, version v1
-BASE = f"https://data-proxy.ebrains.eu/api/v1/public/datasets/{KG_ID}"
+DATASET = f"https://data-proxy.ebrains.eu/api/v1/public/datasets/{KG_ID}"
+# The storage bucket that the KG record of version v1 names for its files. On 2026-12-16 the
+# versioned endpoint above answered 504 for hours while the bucket served the same 630 files (same
+# names and sizes, 17.31 GB). The endpoint is tried once at import, and the bucket is used when it
+# does not answer; the notebook prints which one was read.
+BUCKET = "https://data-proxy.ebrains.eu/api/v1/buckets/p4791e-ext-d000040_EEG_and_MWM_CyclinD2-KO_vs_WT_pub"
+
+
+def _pick_base() -> str:
+    try:
+        r = requests.get(f"{DATASET}?limit=1", timeout=90)
+        if r.ok:
+            return DATASET
+    except requests.RequestException:
+        pass
+    return BUCKET
+
+
+# worker processes inherit the choice through the environment
+BASE = os.environ.get("SIPPEL_BASE") or _pick_base()
+os.environ["SIPPEL_BASE"] = BASE
 RECS = ["baseline", "wm-day1", "wm-day2", "wm-day3"]
 DAY = {"baseline": "bl", "wm-day1": "d1", "wm-day2": "d2", "wm-day3": "d3"}
 FS = 400.0  # Methods: "All EEG and EMG time series were sampled at 400 Hz"; checked against each EDF header
@@ -142,14 +163,23 @@ def wake_bouts_after_sleep(sc: pd.DataFrame, max_epochs: int) -> int:
 
 
 def epoch_samples(sc: pd.DataFrame, edf_start: pd.Timestamp, n_samples: int) -> np.ndarray:
-    """Sample index of each epoch's start. Both clocks are local wall time in Dresden; they are
-    converted to UTC so that a change to daylight saving time inside a recording keeps the real
-    elapsed time (it falls inside the baseline of 2016-03-26/27)."""
+    """Sample index of each epoch's start: the difference of the scoring file's wall time and the
+    EDF start time. The scoring clock runs without daylight saving time: three of the four baselines
+    that span 2016-03-27 list epochs between 02:00 and 03:00, an hour that does not exist in local
+    time, and in all four the EEG delta power and EMG power after 02:00 match the stages only on this
+    reading (notebook, clock check). The gk-3977 file skips 02:00 to 03:00, so that hour of its EEG is
+    unscored."""
+    sec = (sc.time - pd.Timestamp(edf_start)).dt.total_seconds()
+    return np.round(sec.to_numpy() * FS).astype(np.int64)
+
+
+def epoch_samples_local(sc: pd.DataFrame, edf_start: pd.Timestamp) -> np.ndarray:
+    """A variant for the clock check: the file read as local time with daylight saving, converted to
+    UTC, epochs in the skipped hour moved to its end (the conversion used in round 1 of the attempt)."""
     tz = "Europe/Berlin"
     t = sc.time.dt.tz_localize(tz, ambiguous="NaT", nonexistent="shift_forward").dt.tz_convert("UTC")
     t0 = pd.Timestamp(edf_start).tz_localize(tz).tz_convert("UTC")
-    idx = np.round((t - t0).dt.total_seconds().to_numpy() * FS).astype(np.int64)
-    return idx
+    return np.round((t - t0).dt.total_seconds().to_numpy() * FS).astype(np.int64)
 
 
 def af_nrem_mask(sc: pd.DataFrame, edf_start, n_samples: int) -> np.ndarray:
@@ -268,16 +298,41 @@ def so_select(neg: np.ndarray, p2p: np.ndarray, ref_neg=None, ref_p2p=None, vari
     methods: top 35% by negative peak amplitude, and of those the top 45% by peak-to-peak
       (Methods). The thresholds are percentiles of the pool, applied to the candidates.
     code: negative peak below the 36.9th percentile and peak-to-peak above the 46.9th percentile of
-      all candidates, applied jointly (SODetection.m)."""
+      all candidates, applied jointly (SODetection.m).
+    fixed: negative peak at or below -80 uV and peak-to-peak at or above 120 uV (Methods).
+    code_volts: the code's thresholds as its histograms compute them on a signal in volts (below).
+    Returns the count and the two thresholds in uV."""
     ref_neg = neg if ref_neg is None else ref_neg
     ref_p2p = p2p if ref_p2p is None else ref_p2p
     if variant == "methods":
         tn = np.percentile(ref_neg, 35)
         tp = np.percentile(ref_p2p[ref_neg <= tn], 55)
         return int(((neg <= tn) & (p2p >= tp)).sum()), tn, tp
+    if variant == "fixed":
+        # Methods: "The criteria resulted in the detection of SOs with downstate peak amplitudes
+        # exceeding - 80 uV and peak-to-peak amplitudes exceeding 120 uV" (claims, fig5ab variant)
+        return int(((neg <= -80) & (p2p >= 120)).sum()), -80.0, 120.0
+    if variant == "code_volts":
+        # SODetection.m as written: the percentiles are read from histograms with edges
+        # -1e-4:1e-6:0 (negative peaks) and 0:1e-6:2e-4 (peak-to-peak), in volts, and the
+        # threshold is the left edge of the first bin at which the cumulative share reaches the
+        # percentile. histcounts ignores values outside the edges, so candidates deeper than
+        # -100 uV or larger than 200 uV peak-to-peak do not enter the percentiles, but are kept
+        # by the selection. Run here on the signal in volts.
+        tn = _hist_threshold(ref_neg * 1e-6, np.arange(-100, 1) * 1e-6, 36.9) * 1e6
+        tp = _hist_threshold(ref_p2p * 1e-6, np.arange(0, 201) * 1e-6, 46.9) * 1e6
+        return int(((neg < tn) & (p2p > tp)).sum()), tn, tp
     tn = np.percentile(ref_neg, 36.9)
     tp = np.percentile(ref_p2p, 46.9)
     return int(((neg < tn) & (p2p > tp)).sum()), tn, tp
+
+
+def _hist_threshold(v, edges, perc):
+    """SODetection.m: [N, E] = histcounts(v, edges); the first i with sum(N(1:i))/sum(N)*100 >=
+    perc gives the threshold E(i). histcounts bins are [E(k), E(k+1)), the last one closed."""
+    n, e = np.histogram(v, edges)  # numpy bins match histcounts: half-open, last closed
+    cum = np.cumsum(n) / n.sum() * 100
+    return float(e[np.flatnonzero(cum >= perc)[0]])
 
 
 def spindle_envelope(x: np.ndarray, variant: str = "methods") -> np.ndarray:
@@ -401,14 +456,15 @@ def process_animal(group: str, aid: str, scoring_texts: dict) -> dict:
         r["delta_s"] = (d ** 2).mean(1).astype(np.float32)
         r["emg_s"] = e.var(1).astype(np.float32)
         r["epoch_idx"] = epoch_samples(sc, hd["start"], n)
+        r["epoch_idx_local"] = epoch_samples_local(sc, hd["start"])
         r["stage"] = sc.stage.to_numpy()
         r["start"], r["patient"] = hd["start"], hd["patient"]
         del d, e, emg
         for ch, x in eeg.items():
             c = {}
             c["so_neg"], c["so_p2p"] = so_candidates(x, valid, "methods")
-            neg_c, p2p_c = so_candidates(x, valid, "code")
-            c["so_code"] = so_select(neg_c, p2p_c, variant="code")[0]
+            c["so_neg_c"], c["so_p2p_c"] = so_candidates(x, valid, "code")
+            c["so_code"] = so_select(c["so_neg_c"], c["so_p2p_c"], variant="code")[0]
             env = spindle_envelope(x, "methods")
             ev = env[valid]
             env_store[(rec, ch)] = (ev, seg_id)
@@ -490,7 +546,8 @@ def track_measures(tr: pd.DataFrame, platform: tuple, target: str) -> dict:
 
     Route efficiency: straight line from the drop position to the platform over the length of the
     path swum, times 100 (Methods, Morris water maze task). The drop position is the first tracked
-    point; the path is the tracked points in order.
+    point; the path is the tracked points in order. `route_eff_from` gives the variants with a
+    nominal drop position.
     Latency: the recording time of the last tracked point (the trial ends at the platform or at
     120 s; Methods). Speed: path length over the tracked duration (claims, suppfig1c, a standard
     choice). Time in target quadrant: share of tracked samples in EthoVision's zone "In zone 2(<target>)"
@@ -510,7 +567,75 @@ def track_measures(tr: pd.DataFrame, platform: tuple, target: str) -> dict:
     return {"route_eff": direct / path * 100, "path_cm": path, "direct_cm": direct,
             "latency": float(rt[-1]), "dur": float(dur), "speed": path / dur if dur > 0 else np.nan,
             "quad_a": quad_a, "quad_b": quad_b, "x0": x[0], "y0": y[0], "x_end": x[-1],
-            "y_end": y[-1], "n_pts": int(ok.sum()), "n_rows": len(tr)}
+            "y_end": y[-1], "t_first": float(rt[0]), "n_pts": int(ok.sum()), "n_rows": len(tr)}
+
+
+def route_eff_from(tr: pd.DataFrame, platform: tuple, drop: tuple) -> float:
+    """Route efficiency with the direct path measured from a given drop position (a variant;
+    the path swum is still the tracked path)."""
+    ok = tr["X center"].notna() & tr["Y center"].notna()
+    x, y = tr.loc[ok, "X center"].to_numpy(float), tr.loc[ok, "Y center"].to_numpy(float)
+    path = float(np.sum(np.hypot(np.diff(x), np.diff(y))))
+    return float(np.hypot(platform[0] - drop[0], platform[1] - drop[1])) / path * 100
+
+
+STRATEGY_NAMES = {0: "unclassified", 1: "thigmotaxis", 2: "random search", 3: "scanning", 4: "chaining",
+                  5: "directed search", 6: "focal search", 7: "direct swimming", 8: "perseverance"}
+STRATEGY_POINTS = {5: 1, 6: 2, 7: 3}  # Methods: directed search 1, focal search 2, direct swimming 3, others 0
+
+
+def strategy_class(buf: bytes, platform: tuple) -> int:
+    """Search strategy class of one trial, a port of the deposited Matlab_Strategy_Analyzer.m with the
+    platform set to N, the line the script carries commented out ("% Platform Position N"). The port
+    keeps the script's arithmetic as written, including its quirks: the track is read from cells
+    C43:D4000 (xlsread trims rows with no number at the start and end); missing samples become 0 and
+    then the pool centre (0.5, 0.5) after normalisation, while the last as many rows are dropped;
+    zone shares are taken over all rows read; the distances to the centre and to the goal add |dx|
+    and dy^2; the heading angle mixes the [-1, 1] and [0, 1] coordinates. Its classes: 7 direct
+    swimming, 6 focal search, 5 directed search, 4 chaining, 3 scanning, 1 thigmotaxis, 2 random
+    search, 0 none (8, perseverance at an old goal, cannot occur, as the old goal is set to 1000)."""
+    raw = pd.read_excel(io.BytesIO(buf), header=None, usecols="C:D", skiprows=42, nrows=3958)
+    v = raw.apply(pd.to_numeric, errors="coerce").to_numpy(float)
+    has = np.flatnonzero(~np.isnan(v).all(1))
+    v = v[has[0]:has[-1] + 1]
+    n_rows = len(v)
+    v = np.nan_to_num(v, nan=0.0)
+    x, y = v[:, 0], v[:, 1]
+    n = int((x != 0).sum())  # rows_real
+    x2, y2 = (x[:n] + 100) / 200, (y[:n] + 100) / 200
+    xb, yb = x[:n] / 100, y[:n] / 100
+    gx, gy = (platform[0] + 100) / 200, (platform[1] + 100) / 200
+    d = np.hypot(xb, yb)
+    wall = (d > 0.75).sum() / n_rows
+    annulus = ((d < 0.7) & (d > 0.3)).sum() / n_rows
+    pogx, pogy = x2.mean(), y2.mean()
+    cov = (x2.max() - x2.min()) * (y2.max() - y2.min())  # pi * xdist * ydist over pi * 1 * 1
+    dt_pog = np.mean(np.hypot(x2 - pogx, y2 - pogy))
+    dt_center = np.mean(np.abs(xb) + yb ** 2)
+    dt_goal = np.mean(np.abs(x2 - gx) + (y2 - gy) ** 2)
+    with np.errstate(divide="ignore", invalid="ignore"):
+        ang = np.degrees(np.arctan((gy - y2[0]) / (gx - x2[0]))) - np.degrees(np.arctan(np.diff(y2) / np.diff(x2)))
+        outliers_rel = 1 - (np.abs(ang) > 22.5).sum() / n
+        m1 = np.diff(xb) / np.diff(yb)
+        m2 = (gx - xb[:-1]) / (gy - yb[:-1])
+        alpha = np.r_[np.degrees(np.arctan((m2 - m1) / (1 + m1 * m2))), 0.0]
+    mean_alpha = np.nanmean(np.abs(alpha))
+    eff = (np.abs(alpha) < 15).sum() / n * 100
+    if mean_alpha < 20 and eff > 80:
+        return 7
+    if dt_pog < 0.2 and dt_goal < 0.25:
+        return 6
+    if outliers_rel < 0.25 and dt_goal < 0.3:
+        return 5
+    if annulus > 0.45 and dt_center > 0.5:
+        return 4
+    if cov < 0.75 and wall < 0.75 and dt_center < 0.75:
+        return 3
+    if wall > 0.6 and dt_center > 0.58:
+        return 1
+    if cov > 0.6 and wall < 0.6:
+        return 2
+    return 0
 
 
 # ----------------------------------------------------------------------------------------------
