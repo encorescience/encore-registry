@@ -1,0 +1,54 @@
+questions:
+- claim: fig3a-route-efficiency-days2-3
+  question: Should the water maze group comparisons allow each trial as a unit (60 trials per group) as a reading,
+    beside one mean per mouse and day? The criteria of mwm-day1-similar, mwm-learning-within-group,
+    fig3a-route-efficiency-days2-3, fig3d-strategy-ranking-days2-3 and suppfig1b-target-quadrant test one value per
+    mouse and day, following the stated n = 10. Unpaired t-tests over trials give the paper's p-values to the third
+    decimal (strategy days 1 to 3 0.333, 0.055, 0.011, identical to the paper; route efficiency 0.214, 0.045, 0.033
+    against 0.212, 0.045, 0.033), while tests on mouse means give 0.383, 0.200, 0.205 and 0.188, 0.093, 0.211.
+  passage: 'Statistical analysis, "The swimming metrics for each group (n = 10) from days 1, 2, and 3 (6 trials per
+    day) were compared using one way repeated-measure ANOVA with post-hoc Bonferroni-adjusted two-sided t-test as
+    appropriate." Results, "routes of Cyclin D2 -/- mice were 6.2% less efficient on day 2 (p = 0.045), and 8.7% on
+    day 3 (p = 0.033). WT mice showed a higher strategy ranking on day 2 (p = 0.055) and day 3 (p = 0.011)."'
+  why: The verifier of sippel-2020-01 (round 1, problem 1) found that the paper evidently tested trials. Read that
+    way, fig3a-route-efficiency-days2-3, fig3d-strategy-ranking-days2-3 and suppfig1b-target-quadrant are
+    reproduced (trial-level p 0.045 and 0.033; 0.011 on day 3; 0.011 and 0.0006 on days 2 and 3), and the
+    repeated-measure ANOVAs of mwm-learning-within-group give p < 0.002 in all four; on mouse means the first three
+    are not reproduced and the last is reproduced at the threshold (WT route efficiency p = 0.049). The verifier
+    of round 2 repeated the point.
+- claim: fig5ab-baseline-so-spindle-count
+  question: Should the spindle detection of the linked code (200-sample moving average, third-order filters) be a
+    reading, and not only a variant, for fig5ab-baseline-so-spindle-count and the claims that take spindles from it
+    (fig5b-learning-spindle-count, fig5c-learning-spindle-density, fig7b-spindles-route-efficiency,
+    suppfig2-daily-sleep)? The Methods say 200 ms; the code averages over 200 samples, 500 ms at 400 Hz. The
+    deposited spindle counts in All_Data.xlsx match the code's detection on EEG2 (r = 1.000, median ratio 1.011;
+    density r = 0.991), while the Methods' 200 ms finds 17 to 30% of them. A 200 ms written for 200 samples would
+    be a misprint in the Methods.
+  passage: 'Methods, EEG event detection, "Then, the Hilbert transform was calculated for the filtered signal and
+    smoothed with a moving average of 200 ms." SmoothFilteredEEGEnvelope.m (MedPsych/LongTermMemory_Sleep, commit
+    e543705), "MovingAverages = 200;".'
+  why: The verifier of sippel-2020-01 (round 1, problem 2) noted that under the code's detection
+    fig5b-learning-spindle-count, fig5c-learning-spindle-density and fig7b-spindles-route-efficiency would be
+    reproduced; under the Methods' detection they are partially reproduced, not reproduced and not reproduced.
+    fig5ab-baseline-so-spindle-count also needs the SO count; see the next question.
+- claim: fig5ab-baseline-so-spindle-count
+  question: Should the SO detection of the linked code as written be a reading, and not only a variant, for
+    fig5ab-baseline-so-spindle-count, fig5a-learning-so and fig5c-baseline-density-similar? The Methods select
+    the top 35% of candidates by negative peak and of these the top 45% by peak-to-peak amplitude, and say this
+    gave thresholds beyond -80 and 120 uV. SODetection.m reads its percentiles (36.9 and 46.9) from histograms
+    whose bin edges are written in volts (-1e-4 to 0 and 0 to 2e-4), so candidates beyond -100 uV or 200 uV
+    peak-to-peak are left out of the percentiles. Run that way on EEG2 it reproduces the deposited SO counts (r =
+    1.000, median ratio 1.009; density r = 0.999); the Methods' selection finds about a third of them. Its
+    thresholds per recording never fall below -80 uV, so the Methods' description of the thresholds fits neither
+    detection.
+  passage: 'Methods, EEG event detection, "it had to belong to the top 35% in terms of their highest negative peak
+    amplitude, and of this selection (iii) the top 45% in terms of their highest negative-to-positive peak-to-peak
+    amplitude were selected. The criteria resulted in the detection of SOs with downstate peak amplitudes exceeding
+    - 80 uV and peak-to-peak amplitudes exceeding 120 uV." SODetection.m (MedPsych/LongTermMemory_Sleep, commit
+    e543705), histcounts with edges -1e-4:1e-6:0 and 0:1e-6:2e-4.'
+  why: The verifier of sippel-2020-01 (round 2) reported that the claims file treats the linked code as a variant
+    while the code reproduces the deposited SO and spindle counts on EEG2. Under the code's SO detection on EEG2,
+    KO has fewer SOs at baseline (p = 0.042; with the code's spindles, p = 0.021, fig5ab-baseline-so-spindle-count
+    would be reproduced), the KO SO count rises during learning while KO density and WT count do not (p = 0.024,
+    0.078, 0.147, fig5a-learning-so would be reproduced), and SO density does not differ at baseline (p = 0.39).
+    Under the Methods' detection fig5ab-baseline-so-spindle-count and fig5a-learning-so are not reproduced.
