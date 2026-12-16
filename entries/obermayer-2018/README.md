@@ -17,18 +17,20 @@ a current-step recording and a connectivity recording with 100 Hz presynaptic tr
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the
 reasoning and the differences from the paper's method.
 
-Cells with a sag, a rebound AP and accommodation are present, but none receives a detected
-facilitating input from a pyramidal cell, and no complete pyramidal cell to interneuron to
-pyramidal cell loop through such a cell is found. The files do not say which cells are
-interneurons, so candidates rest on feature thresholds the paper does not give.
+Cells with a sag, a rebound AP and accommodation are present, and one cell without a step
+recording receives a facilitating input that drives it to fire, but no recorded cell is shown to
+carry all of these features, and no complete pyramidal cell to interneuron to pyramidal cell
+loop is found. The files do not say which cells are interneurons, so candidates rest on feature
+thresholds the paper does not give.
 
 Checks made on the data: patient and cluster counts, the stimulus (15 pulses at 100 Hz from
 200 ms) from the DAC epochs and the driven cells' APs, the rotation of the driven channel (sweep
 index modulo 4), a shared clock (driven cells fire within 4 ms of each pulse), and which channels
-hold a cell. The attempt record, with the reasons and the differences from the paper's method, is
+hold a cell, the command of every sweep, and the baseline potential of every cell over each
+file. The attempt record, with the reasons and the differences from the paper's method, is
 [`attempts/obermayer-2018-01.yaml`](../../attempts/obermayer-2018-01.yaml).
 
-- `reproduce_obermayer_2018.ipynb`: the analysis. It takes about a minute, most of it streaming
+- `reproduce_obermayer_2018.ipynb`: the analysis. It takes about two minutes, most of it streaming
   the files.
 - `lateral.py`: streaming the ABF files into memory, the step features, per-AP PSPs, the slow
   IPSP measures of the Methods and spike-triggered averages. Other notebooks on this dataset can
