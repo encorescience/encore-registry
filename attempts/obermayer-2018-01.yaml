@@ -22,7 +22,7 @@ provenance:
     url: https://github.com/encorescience/encore-registry/actions/runs/49735102358
 outcomes:
 - claim: fig8-human-putative-mc
-  outcome: partially_reproduced
+  outcome: not_reproduced
   assumed: true
   notebook: reproduce_obermayer_2018.ipynb
   output: claim:fig8-human-putative-mc
@@ -35,8 +35,8 @@ outcomes:
     2 to 5 0.645 and -0.099 mV). Of all 80 ordered pairs, 13 are connected and 2 facilitate, H114_cell1
     ch3 to ch1 (-0.051 against 0.650 mV; ch1 sag 0.03) and H115_cell2 ch0 to ch1 (1.490 against 2.750
     mV, with the 4 of 71 windows in which ch1 fires left out). H115_cell2 ch1 also fires during ch0''s
-    train (0.82 APs per sweep from 200 to 845 ms in 6 of 11 sweeps, against 0.11 in the baseline of other
-    sweeps), but in the same sweeps it fires 0.27 APs per sweep from 1200 to 1845 ms, so the excess tied
+    train (0.82 APs per sweep from 200 to 845 ms in 6 of 11 sweeps, against 0.31 per 645 ms in the 0 to 190 ms baseline
+    of the same sweeps), but in the same sweeps it fires 0.27 APs per sweep from 1200 to 1845 ms, so the excess tied
     to the train is 0.55 APs per sweep (0.64 within the 150 ms train), and 9 of the 18 APs used below
     fall after 845 ms. This excess is as the paper describes for human putative MCs, but the cell has
     no step recording, so its sag, rebound and accommodation cannot be measured. Its spike-triggered average
@@ -47,11 +47,11 @@ outcomes:
     No time-locked IPSP is found in any third cell under any trigger set. The intrinsic features are found
     in some cells and a facilitating input that drives firing in another, but under every threshold setting
     0 candidates receive a facilitating input or are driven to fire, so no recorded cell is shown to carry
-    all four features, and no complete loop is found. This is taken as the criterion''s partial outcome,
-    reading ''the interneuron features are found'' as the features being present in the recordings; a
-    reading that requires one cell to carry all four gives not_reproduced. The verifier''s second round
-    reads the criterion that way, and not_reproduced is proposed for a third round (see proposed). The
-    statement''s claim that such cells mediate disynaptic inhibition is not supported by these data; the
+    all four features, and no complete loop is found. The criterion''s partial clause refers back to such
+    an interneuron, one cell with a sag, a rebound spike, accommodation and facilitating EPSPs, as the
+    verifier''s second and third rounds read it, so neither the full nor the partial outcome holds. Reading
+    the clause as the features being present in the recordings, though in different cells, would give
+    partially_reproduced. The statement''s claim that such cells mediate disynaptic inhibition is not supported by these data; the
     morphology (L1 axon) is not in the dataset. Question for the paper''s authors: how were human putative
     MCs identified physiologically (the sag, rebound and accommodation criteria, and the AP threshold
     definition), and which recordings in AXTS-EN0 are the pyramidal cells and putative MCs of Fig. 8 and
@@ -74,21 +74,10 @@ outcomes:
   - Cells are matched across the step and connectivity files of a cluster by channel, an assumption. In
     H115_cell2, whose files are 57 min apart and whose channels 1 and 2 hold a cell in one file only,
     no cell is matched.
-  - Assumption. The outcome reads the criterion's partial clause ("the interneuron features are found
-    without a complete loop") as the features being present in the recordings, though in different cells.
-    The other reading, that one cell must carry the intrinsic features and a facilitating input, finds
-    0 such cells under every threshold setting and gives not_reproduced (notebook, the cell after fig8-loop-sta).
-  proposed:
-    outcome: not_reproduced
-    reason: The criterion's partial clause most naturally refers to one interneuron that shows a sag,
-      a rebound spike, accommodation and facilitating EPSPs, as the verifier's second round reads it.
-      Under every threshold setting (main, lenient, strict) 0 candidates receive a facilitating input
-      or are driven to fire. The one cell that receives a facilitating input and fires during the train,
-      H115_cell2 ch1, has no step recording, its excess firing tied to the train is 0.55 APs per sweep
-      (0.82 from 200 to 845 ms against 0.27 from 1200 to 1845 ms), and with only its train-evoked APs
-      its spike-triggered average in ch3 is within the shift predictors (-0.037 mV, z -0.17, 200 to 845
-      ms; -0.102 mV, z -0.41, 200 to 350 ms). No recorded cell is shown to be such an interneuron, and
-      no loop is found, so neither the full nor the partial outcome holds under this reading.
+  - The outcome reads the criterion's partial clause ("the interneuron features are found without a complete
+    loop") as referring to one cell that carries the intrinsic features and a facilitating input, as the
+    verifier reads it. Under every threshold setting 0 such cells are found (notebook, the cell after
+    fig8-loop-sta). Reading the clause as the features being present in different cells would give partially_reproduced.
 - claim: fig7-human-lateral-inhibition
   outcome: blocked
   blocked_by: data_missing
@@ -764,3 +753,36 @@ verifications:
     reason: 'Blocked (data_missing): I agree. Cell 1 lists only human ABF files.'
     response: No change of outcome. The Summary and the README said 18 mouse claims; they now say 19.
   findings: []
+- date: '2026-12-16'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 3. The proposed change of outcome for fig8-human-putative-mc and the analysis behind
+    it (cells 21 to 35 of the executed notebook of the final revision), with the attempt record and
+    the claims file. Its report is transcripts/obermayer-2018/verifier-3-report.md.
+  results:
+  - claim: fig8-human-putative-mc
+    agrees: true
+    outcome: not_reproduced
+    reason: 'In the claims file, "the interneuron features" in the partial clause refers back to "such
+      an interneuron", one cell with a sag, a rebound spike, accommodation and facilitating EPSPs from
+      a pyramidal cell; a partial outcome needs at least one cell that carries all four features, and
+      only the loop may be missing. No candidate carries the four features. Cell 24, under main and strict
+      no candidate receives any detected connection; under lenient H114_cell2 ch2 does, with depressing
+      inputs (1.101 to 0.645 mV and 1.006 to -0.099 mV). Cell 34, under main, lenient and strict 0 candidates
+      have a facilitating input, 0 are driven to fire, and 0 have all of these. The unmatched candidate
+      H115_cell2 ch0 receives no detected connection in the connectivity file (cell 28). The two facilitating
+      pairs go to cells without the intrinsic features. H114_cell1 ch1 has a sag ratio of 0.03, and its
+      facilitation is weak (-0.051 mV, responses 6 to 15 average -0.071 mV); H115_cell2 ch1 has no step
+      recording (cell 31). Sag at -250 pA was asked for in round 1 and was not chosen to reach this result.
+      Recounted from the AP times of cell 32, the counts for H115_cell2 ch1 match cell 34 (0.82, 0.64
+      and 0.27 per sweep, excess 0.55, 9 APs after 845 ms). With only the train-window APs, the spike-triggered
+      averages in ch3 are -0.037 mV (z -0.17) and -0.102 mV (z -0.41), not below the shift predictors,
+      and none of the 8 window-restricted averages shows a time-locked IPSP. This resolves round-2 points
+      (b) and (c). Minor text issue that does not change the outcome: cell 35 and the record compare 0.82
+      with 0.11, the baseline from other sweeps (cell 30), where cell 34 gives 0.31 per 645 ms within
+      ch0''s own drive sweeps. The claims file does not misread the paper here; it tests physiology only
+      and says so.'
+    response: 'The outcome is set to not_reproduced and the proposal removed. The notes, the deviation
+      on the reading of the partial clause, the result cell and summary of the notebook and the README
+      now state not reproduced. The baseline compared with 0.82 APs per sweep in the result cell and the
+      notes is now 0.31 per 645 ms in the 0 to 190 ms baseline of the same sweeps, as cell 34 prints.'

@@ -8,7 +8,7 @@ recording.
 
 | Claim | Outcome |
 |---|---|
-| Human L2/3 holds Martinotti-like interneurons that mediate disynaptic inhibition between pyramidal cells | Partially reproduced (rests on assumptions; not reproduced proposed for a third verification round) |
+| Human L2/3 holds Martinotti-like interneurons that mediate disynaptic inhibition between pyramidal cells | Not reproduced (rests on assumptions) |
 | Human lateral inhibition depends on presynaptic frequency, 50 to 150 Hz | Blocked: data missing |
 | ACh shortens and lengthens human lateral inhibition, blocked by DHbE | Blocked: data missing |
 | ACh depolarizes human putative Martinotti cells | Blocked: data missing |
@@ -22,8 +22,8 @@ Cells with a sag, a rebound AP and accommodation are present, and one cell witho
 recording receives a facilitating input and fires more during the train than late in the same
 sweeps (0.55 APs per sweep in excess), but no cell with the intrinsic features receives a
 facilitating input or is driven to fire, and no complete pyramidal cell to interneuron to
-pyramidal cell loop is found. The verifier's second round reads the criterion as requiring one
-such cell, which gives not reproduced; that change is proposed for a third round. The files do
+pyramidal cell loop is found. The criterion asks for one cell that carries all four features,
+and none is found. The files do
 not say which cells are interneurons, so candidates rest on feature thresholds the paper does
 not give.
 
