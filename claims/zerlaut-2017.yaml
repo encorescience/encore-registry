@@ -140,6 +140,19 @@ claims:
     (plot_data.py). Reproduced when the ratio of the largest to the smallest is between 5 and 11
     (one order of magnitude, approached from below, widened by 10% above); the lower bound 5 is
     a reading of "almost", as the paper gives no number. The ratio is reported.
+- id: fig2c-input-resistance-range-firing-dataset
+  statement: The input resistance of the 30 cells of the firing response dataset almost spans
+    one order of magnitude.
+  source: Results, Estimating the passive properties, paragraph 4; Figure 2C, bottom
+  quote: their input resistance almost spans one order of magnitude (both in the present n = 13
+    cells, see the low frequency modulus values in Fig 2A , as well as in the firing response
+    dataset, see bottom in Fig 2C )
+  data: elsewhere
+  where: GitHub yzerlaut/diverse_coupling_to_synaptic_activity at commit e98d61f5913caf284a2de0c1911b8b02b621282f
+    (data_firing_response/cell1.npz to cell30.npz, input resistance as 1/Gl)
+  criterion: Each cell's input resistance from its firing response file, as in
+    fig2c-synapse-number. Reproduced when the ratio of the largest to the smallest is between 5
+    and 11, read as in fig2a-input-resistance-range. The ratio is reported.
 - id: fig2b-power-law-exponent
   statement: The modulus of the mean somatic input impedance falls with frequency as a power law
     with exponent near -0.7, against -1 for a single compartment, showing the dendritic
@@ -213,7 +226,9 @@ claims:
     point is a different answer. Leak conductance under the two readings of the opening
     comment; it matches when the second of the five grid points is selected. Reproduced when
     all seven parameters are selected; partially reproduced when C_m and at least four others
-    are. The grid of the Methods (B from 2 to 7) is run as a variant.
+    are. The Methods print B in 2 to 7 with five points per dimension, which no integer grid
+    satisfies; the code's B from 2 to 6 is one reading and B from 2 to 7 (six values) the
+    other, and the claim is reproduced under either.
 - id: fig2b-size-trend
   statement: Varying the size of the model partially reproduces the variability of the recorded
     impedances; large cells (low input resistance) tend to have lower modulus and lower phase
@@ -238,11 +253,15 @@ claims:
     high frequencies (f>20Hz)
   depends_on:
   - table1-mean-model-fit
-  criterion: For each of the 13 cells, the model resized to its input resistance with
-    adjust_model_prop (get_calib.py). In each bin with a centre above 20 Hz and below 450 Hz,
-    the SD over cells of the data phase and of the model phase. Reproduced when the data SD
-    exceeds the model SD in every such bin, partially when in most. "Strongly" has no number in
-    the paper; the ratio of the SDs is reported.
+  criterion: The paper compares the spread of the phases in Fig 2A with that of the resized
+    models in Fig 2B and names no measure; the measure is open, with two readings. (a) For each
+    of the 13 cells, the model resized to its input resistance with adjust_model_prop
+    (get_calib.py); in each bin with a centre above 20 Hz and below 450 Hz, the SD over cells of
+    the data phase and of the model phase. (b) As the Fig 2B code, the models resized to 250,
+    350, 600 and 800 MOhm; in the same bins, the range (largest minus smallest) of the data
+    phase over the 13 cells and of the model phase over the four models. Reproduced when the
+    data spread exceeds the model spread in every such bin under one reading, partially when in
+    most. "Strongly" has no number in the paper; the ratio of the spreads is reported.
 - id: fig2c-synapse-number
   statement: Combining the fitted morphologies of the 30 cells of the firing response dataset
     with physiological synaptic densities gives 3953 +/- 1748 synapses per cell, with an
@@ -286,6 +305,13 @@ claims:
   - quantity: synchrony correction
     value: 0.18
     tolerance: 0.018
+  criterion: On the medium-size model, each of the five variables varied around the baseline
+    configuration with the others fixed (Fig 3B legend). The shift is the mean of numerical
+    minus analytical sigma_V over the scans; the correction is the synchrony increment that
+    brings the analytical sigma_V onto the numerical one, found with a Newton method (Fig 3B
+    legend). The trends are kept when mu_V, sigma_V and tau_V change in the same direction in
+    both over each scan. Reproduced when both values are within tolerance and the trends are
+    kept.
 - id: fig4-fluctuations-per-protocol
   statement: On the medium-size model, from a baseline with input conductance about 1.7 times
     leak, unbalanced activity raises the conductance ratio close to 4, halves the normalised
@@ -318,6 +344,16 @@ claims:
     value: 3
     tolerance: 0.3
     unit: mV
+  criterion: The four protocols as defined in the Results (unbalanced, excitation from 0.05 to
+    0.5 Hz and balance moved linearly from -55 to -52 mV; proximal excitation to 1.7 Hz; distal
+    excitation to 0.7 Hz; synchrony increased with rates fixed) and in
+    coupling_model/simple_synaptic_integration.py get_fluct_var, on the medium-size model.
+    Expected values within tolerance (10% of the reported values). Qualitative parts, sigma_V
+    monotonic for unbalanced and distal activity and with an interior maximum for proximal
+    activity; for synchrony, conductance ratio, mu_V and tau_V constant and sigma_V near linear.
+    "Barely changes" and "near linear" have no number in the paper; the standard choices used
+    are a distal rise in conductance ratio below a tenth of the proximal rise, and an R2 of 0.95
+    or more for a linear fit of sigma_V against synchrony. Reproduced when all parts hold.
 - id: fig5-example-cells
   statement: Four example cells respond differently to the same inputs; cell 1 has a baseline
     rate near 0.01 Hz while cells 2 and 3 exceed 1 Hz, cell 1 prefers unbalanced activity, cells
@@ -334,7 +370,8 @@ claims:
     (data_firing_response/, coupling_model/simple_coupling.py)
   criterion: The four cells are those indexed 0, 2, 27 and 1 in coupling_model/nice_plot.py
     (INDEXES, highlighted cells 1 to 4). Responses from simple_coupling.single_experiment.
-    Reproduced when cell 1's baseline is below 0.1 Hz and those of cells 2 and 3 above 1 Hz,
+    Reproduced when cell 1's baseline is below 0.1 Hz (a reading of "about 1e-2 Hz" as within
+    an order of magnitude; the paper gives no bound) and those of cells 2 and 3 above 1 Hz,
     each cell's largest mean response over the four protocols is the one stated, and the sign
     of the proximal change is as stated for all four.
 - id: fig6a-baseline-excitability
@@ -349,12 +386,18 @@ claims:
   data: elsewhere
   where: GitHub yzerlaut/diverse_coupling_to_synaptic_activity at commit e98d61f5913caf284a2de0c1911b8b02b621282f
     (data_firing_response/, coupling_model/simple_coupling.py and nice_plot.py)
-  criterion: Cells with baseline above 1e-4 Hz (nice_plot.py; the Methods remove 3 of 30).
-    Pearson correlation of log10 baseline response with each of the four firing response
-    measures. The Fig 6A values are not in the text; the paper's own bound for no strong impact
-    (c < 0.4 and p > 0.01, Results paragraph 4) is used for both sides. Reproduced when the
-    excitability correlation has |c| of 0.4 or more with p below 0.01, the three others do not,
-    and log10 baseline spans 2 to 3.3 decades (range widened by 10%).
+  criterion: The Methods remove the 3 of 30 cells of too low excitability, and the S3 Fig legend
+    describes them as having responses below 1e-3 Hz; nice_plot.py keeps cells with baseline
+    (the first point of the baseline response) above 1e-4 Hz, with the 1e-3 Hz cut commented
+    out. Readings, (a) baseline above 1e-3 Hz (legend), (b) above 1e-4 Hz (code); the number
+    removed under each is reported against the Methods' 3. Pearson correlation of log10
+    baseline response (nice_plot.py uses the mean of the baseline response) with each of the
+    four firing response measures. The Fig 6A values are not in the text; the paper's own bound
+    for no strong impact (c < 0.4 and p > 0.01, Results paragraph 4) is used for the absent
+    correlations, and its complement (|c| of 0.4 or more with p below 0.01) as the reading of
+    "very strong". Reproduced when the excitability correlation reaches that level, each of the
+    three others has c < 0.4 and p > 0.01, and log10 baseline spans 1.8 to 3.3 decades (2 to 3,
+    each bound widened by 10%).
 - id: fig6bde-excitability-controls-response
   statement: Unbalanced activity, distal activity and increased synchrony raise firing in all 30
     cells, with responses spanning two orders of magnitude that are highly correlated with
@@ -386,9 +429,10 @@ claims:
     default) as a variant. Increase counted over all 30 cells. Correlations as in
     fig6a-baseline-excitability, Pearson on log10 response over the kept cells. The absence part
     is judged on the paper's test as written, Pearson with c < 0.4 and p > 0.01 for each of the
-    nine sensitivity pairs. Reproduced when all 30 increase, excitability has |c| of 0.4 or more
-    with p below 0.01 for all three protocols, and none of the nine sensitivity pairs breaks the
-    bound.
+    nine sensitivity pairs. Reproduced when all 30 increase, the log10 response of each
+    protocol spans 1.8 to 2.2 decades over the kept cells (two orders of magnitude, 10%),
+    excitability has |c| of 0.4 or more with p below 0.01 for all three protocols, and none of
+    the nine sensitivity pairs breaks the bound.
 - id: fig6c-proximal-speed-sensitivity
   statement: The response to proximal activity can be suppression or increase; it is independent
     of excitability and correlated with the sensitivity to the speed of the fluctuations.
@@ -405,8 +449,8 @@ claims:
     rescaled by the baseline response (100 (PROX - NU0) / NU, as the Fig 6C legend says).
     Pearson correlations with excitability and with the speed sensitivity. Reproduced when
     some cells have negative and some positive changes, the speed sensitivity correlation has
-    |c| of 0.4 or more with p below 0.01, and excitability does not (c < 0.4 or p > 0.01, the
-    paper's bound).
+    |c| of 0.4 or more with p below 0.01, and excitability does not (c < 0.4 and p > 0.01, the
+    paper's bound in Results paragraph 4, as written).
 - id: s3-all-cells
   statement: Re-including the 3 cells of very low excitability does not affect the strong
     correlations of Fig 6.
@@ -430,6 +474,12 @@ claims:
   data: elsewhere
   where: GitHub yzerlaut/diverse_coupling_to_synaptic_activity at commit e98d61f5913caf284a2de0c1911b8b02b621282f
     (active_ball_and_rall_tree/, numerical_simulations/); a model result with no recorded data
+  criterion: The NEURON simulations of S4 and S5 Figs, passive against NMDA and Ca2+ currents
+    (Larkum et al. mechanisms, numerical_simulations/), for each protocol. Following the S5 Fig
+    legend, qualitative means the direction of change of mu_V, sigma_V and tau_V with each
+    protocol, and of the spiking probability with a Hodgkin-Huxley soma. Reproduced when the
+    directions agree for all protocols except unbalanced excitation and synchrony of 0.4 or
+    more.
 - id: discussion-two-relevant-properties
   statement: Of the four measures of the firing response, only excitability and the sensitivity
     to the speed of the fluctuations shape the couplings to presynaptic activity.
@@ -446,3 +496,23 @@ claims:
   - fig6c-proximal-speed-sensitivity
   criterion: Reproduced when the three Fig 6 claims are reproduced; this claim adds no test of
     its own.
+checks:
+- date: 2026-12-16
+  kind: agent
+  model: claude-opus-5-5
+  ready: true
+  changes:
+  - Added fig2c-input-resistance-range-firing-dataset; the sentence of fig2a-input-resistance-range also states the range for the firing response dataset (Fig 2C, bottom), and no claim covered it.
+  - table1-mean-model-fit, the Methods grid B in 2 to 7 with five points cannot be built on integers, so the code's 2 to 6 and the six values 2 to 7 are both readings and the claim is reproduced under either (protocol, readings rule); before, the Methods grid was only a variant.
+  - fig2b-phase-variation-underestimated, the SD comparison per cell was not from the paper; it is now named as one reading, with the range over the four model sizes of the Fig 2B code (get_calib.py, 250 to 800 MOhm) as the other.
+  - fig3-analytical-vs-numerical, added a criterion from the Fig 3B legend (one variable varied at a time, Newton method for the synchrony correction) for the trend part, which the expected values do not settle.
+  - fig4-fluctuations-per-protocol, added a criterion with the protocol ranges of the Results and the qualitative parts; the bounds for "barely changes" and "near linear" are named as standard choices.
+  - fig5-example-cells, the 0.1 Hz bound for a baseline "about 1e-2 Hz" is now named as a reading.
+  - fig6a-baseline-excitability, the cell selection now follows the S3 Fig legend (responses below 1e-3 Hz removed) with the code's 1e-4 Hz (nice_plot.py, where the 1e-3 cut is commented out) as the other reading; the range of 2 to 3 decades is widened by 10% at both bounds (1.8 to 3.3, protocol), not only the upper; absence for the three sensitivities is judged on the paper's bound c < 0.4 and p > 0.01, where before any failure to reach the strong level counted.
+  - fig6bde-excitability-controls-response, added the stated span of two orders of magnitude (1.8 to 2.2 decades) to the criterion; the statement claimed it and nothing tested it.
+  - fig6c-proximal-speed-sensitivity, absence of the excitability correlation is judged on the paper's bound as written (c < 0.4 and p > 0.01); the file had "or".
+  - s5-active-dendrites, added a criterion from the S5 Fig legend (directions of change of mu_V, sigma_V, tau_V and spiking probability, outside unbalanced excitation and synchrony of 0.4 or more).
+  - Code claims checked against the repository at commit e98d61f (nice_plot.py indices and selection, simple_coupling.py coupling definitions and -54 mV default, plot_data.py and minimization.py bins, grid and single-compartment fit, get_calib.py model sizes); they hold.
+  - Open, the Fig 6 correlation values and p-values are printed only in the figure, not supplied as a PDF; the strong-correlation level (|c| of 0.4 or more, p below 0.01) is a reading built as the complement of the paper's absence bound.
+  - Open, the lower bound 5 for "almost spans one order of magnitude" (fig2a and fig2c range claims) and the 50 to 200 Hz window for "around 100Hz" are readings with no number in the paper.
+  - Open, the leak conductance unit (325 against 32.5 uS/cm2) and the method of the time constant in Methods remain as the opening comment names them.
