@@ -1,0 +1,254 @@
+schema_version: 3
+id: kroon-2019-01
+datasets:
+- archive: ebrains
+  id: H38T-5C2
+  version: v1
+  doi: 10.25493/H38T-5C2
+  relation: primary
+paper: doi:10.3389/fncel.2019.00315
+date: '2026-12-16'
+entry: kroon-2019
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-5
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/49851014830
+inputs:
+- what: Allen Institute for Brain Science, human middle temporal gyrus single-nucleus RNA-seq,
+    release of 2018-06-14 (Hodge et al., 2018), file human_MTG_gene_expression_matrices_2018-06-14.zip
+    (exon and intron count matrices, sample and gene tables), read for the GRM1 and GRM5 claims. The
+    release has no DOI; it is pinned by its fixed download id and the file's sha256
+    (cf5207902880df44e1271b38f577b0a28061971712f0e780fe08f113115b6eab), which the notebook checks.
+  source: https://celltypes.brain-map.org/api/v2/well_known_file_download/694416044
+outcomes:
+- claim: fig1d-pyr-sipsc-frequency
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The dataset holds one current-clamp step recording per interneuron (15 in layer 1, 14 in
+    layer 2/3), at most 80 s each. It holds no voltage-clamp sIPSC recordings of pyramidal neurons
+    and no recording made before, during and after DHPG. The paper's Data Availability statement
+    says the raw data are available from the authors on request; no other public deposit of them
+    was found (the registry's list of anonymously readable EBRAINS datasets has one other dataset
+    of this group, AXTS-EN0, which belongs to Obermayer et al. 2018).
+- claim: fig1e-pyr-sipsc-amplitude-unchanged
+  outcome: blocked
+  blocked_by: data_missing
+  notes: No sIPSC recordings of pyramidal neurons under DHPG in the dataset (see
+    fig1d-pyr-sipsc-frequency).
+- claim: fig1f-pyr-sipsc-rise-slower
+  outcome: blocked
+  blocked_by: data_missing
+  notes: No sIPSC recordings of pyramidal neurons under DHPG in the dataset (see
+    fig1d-pyr-sipsc-frequency).
+- claim: fig1g-pyr-sipsc-decay-slower
+  outcome: blocked
+  blocked_by: data_missing
+  notes: No sIPSC recordings of pyramidal neurons under DHPG in the dataset (see
+    fig1d-pyr-sipsc-frequency).
+- claim: results-pyr-tau-unchanged
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The dataset holds no pyramidal neuron recordings, and no cell is recorded at the start and
+    the end of an experiment; each cell has one step protocol.
+- claim: fig2b-mc-depolarized
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The layer 2/3 folder holds step recordings of 14 interneurons, 6 of them with broader
+    spikes and slower firing and 4 of those with rebound spikes, consistent with Martinotti cells
+    being among them, but no recording during DHPG.
+- claim: fig2c-mc-fire
+  outcome: blocked
+  blocked_by: data_missing
+  notes: No recording of Martinotti cells during DHPG in the dataset (see fig2b-mc-depolarized).
+- claim: fig2f-mc-unitary-ipsp
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Every file holds one cell; the connected Martinotti cell and pyramidal neuron pair is not
+    in the dataset.
+- claim: fig2g-mglur1a-in-sst
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The immunohistochemistry (images or counts) is not in the dataset, and the paper gives no
+    other public source for it.
+- claim: fig2h-grm-in-sst
+  outcome: partially_reproduced
+  notebook: reproduce_kroon_2019.ipynb
+  output: claim:fig2h-grm-in-sst
+  notes: In SST nuclei of layers 2 and 3 (501) the median CPM is 1.9 for GRM1 and 837 for GRM5, both
+    above zero, so (a) holds. GRM1 is higher in SST than in PVALB (0.45) and layer 1 PAX6/LAMP5 nuclei
+    (0.97), but GRM5 is lower in SST than in PVALB (1298) and layer 1 PAX6/LAMP5 nuclei (990), so (b)
+    fails for GRM5. Layers 1 to 3 (860 SST nuclei; GRM1 1.4, GRM5 922) and the all-inhibitory layer 1
+    group (GRM1 1.2, GRM5 724) give the same outcome. GRM1 is detected in 76% of layer 2/3 SST nuclei,
+    but its median of 1.9 CPM is far below the 325 CPM of layer 2/3 excitatory nuclei; SST nuclei of
+    all layers have a GRM1 median of 125 CPM, from deeper SST types.
+  deviations:
+  - The paper does not give the Allen release. The human MTG release of 2018-06-14 is the one Hodge
+    et al. (2018) describe, the source the Methods cite ("human temporal cortical tissue, postmortem
+    or surgically resected, sectioned and dissected per layer (Hodge et al., 2018)").
+  - CPM is exon plus intron counts per million, the release's own measure (its readme defines its
+    CPM criterion with "intron and exon counts included"); the paper says only CPM (Methods,
+    Quantification of GRM1 and GRM5 Expression). The genes detected per nucleus computed this way
+    equal the release's count in every nucleus.
+  - SST, PVALB and PAX6/LAMP5 nuclei are taken by the marker in the cluster name (the Methods pool
+    "SST, PVALB, PAX6/LAMP5, and excitatory types"); nuclei without a cluster are left out. The
+    criterion does not give the layers of the PVALB comparison; the same layers as the SST nuclei
+    are used, and PVALB nuclei of all layers (GRM5 median 1221) give the same result.
+- claim: fig3c-l1-sipsc-frequency
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The layer 1 folder holds a current-clamp step recording for each of 15 interneurons, the
+    paper's count of recorded layer 1 cells, but no sIPSC recording before, during or after DHPG.
+- claim: fig3d-l1-sipsc-amplitude-unchanged
+  outcome: blocked
+  blocked_by: data_missing
+  notes: No sIPSC recordings of layer 1 interneurons under DHPG in the dataset (see
+    fig3c-l1-sipsc-frequency).
+- claim: fig3e-l1-holding-current
+  outcome: blocked
+  blocked_by: data_missing
+  notes: No voltage-clamp recording under DHPG in the dataset; the overview's holding currents are
+    the bias currents of the step recordings.
+- claim: fig3f-l1-no-firing
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The layer 1 step recordings are made without DHPG; the 3 current-clamp recordings during
+    DHPG are not in the dataset.
+- claim: fig3g-grm-in-l1
+  outcome: not_reproduced
+  notebook: reproduce_kroon_2019.ipynb
+  output: claim:fig3g-grm-in-l1
+  notes: GRM5 is detected (CPM above zero) in 94.8% of layer 1 inhibitory nuclei (727) and in all 148
+    layer 1 PAX6/LAMP5 nuclei, but GRM1 is detected in 72.4% and 73.0% of them, not below one half,
+    under both readings. GRM1 levels are low (medians 1.2 and 1.0 CPM against 724 and 990 for GRM5);
+    with a detection threshold of 1 CPM the GRM1 fractions are 0.532 and 0.486, and with 10 CPM 0.414
+    and 0.304. These thresholds are variants the criterion does not use; under the criterion's CPM
+    above zero the claim's "rarely" does not hold.
+  deviations:
+  - The Allen release, the CPM and the grouping are as for fig2h-grm-in-sst.
+- claim: fig4c-fs-depolarized-no-firing
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The layer 2/3 folder holds step recordings of 8 narrow-spiking, fast-firing cells (by a
+    0.45 ms half-width and 100 Hz cut; 7 with 0.4 ms), consistent with fast-spiking interneurons,
+    but no recording during DHPG.
+- claim: fig4d-grm-in-pv
+  outcome: reproduced
+  notebook: reproduce_kroon_2019.ipynb
+  output: claim:fig4d-grm-in-pv
+  notes: In PVALB nuclei of layers 2 and 3 (289) the median CPM is 1298 for GRM5 and 0.45 for GRM1,
+    and GRM5 is detected in 100% of nuclei against 52.6% for GRM1. PVALB nuclei of all layers (702)
+    give 1221 against 0.44 and 100% against 53.6%.
+  deviations:
+  - The Allen release, the CPM and the grouping are as for fig2h-grm-in-sst.
+- claim: fig4f-fs-ipsp-frequency
+  outcome: blocked
+  blocked_by: data_missing
+  notes: No recording of fast-spiking interneurons during DHPG in the dataset (see
+    fig4c-fs-depolarized-no-firing).
+- claim: fig4g-fs-ipsp-amplitude
+  outcome: blocked
+  blocked_by: data_missing
+  notes: No recording of fast-spiking interneurons during DHPG in the dataset (see
+    fig4c-fs-depolarized-no-firing).
+- claim: results-fs-no-correlation
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Depends on fig4c-fs-depolarized-no-firing and fig4f-fs-ipsp-frequency, both blocked for
+    missing data.
+- claim: fig5b-pyr-firing
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The dataset holds no pyramidal neuron recordings.
+- claim: fig5c-grm-in-pyr
+  outcome: reproduced
+  notebook: reproduce_kroon_2019.ipynb
+  output: claim:fig5c-grm-in-pyr
+  notes: Of 3423 excitatory nuclei dissected from layers 2 and 3, 99.0% have GRM1 CPM above zero
+    (threshold one half) and 100% have GRM5 CPM above zero (threshold 0.9); the medians are 325 and
+    1124 CPM. Layer 2 and layer 3 separately, and each of the four donors, give fractions above both
+    thresholds.
+  deviations:
+  - The Allen release and the CPM are as for fig2h-grm-in-sst; excitatory nuclei are those of the
+    Glutamatergic class.
+- claim: results-sepsc-subset-increase
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The dataset holds no sEPSC recordings.
+- claim: fig5f-sepsc-frequency-unchanged
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The dataset holds no sEPSC recordings.
+- claim: fig5g-sepsc-unchanged-anova
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The dataset holds no sEPSC recordings.
+- claim: fig5j-eepsc-depression
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The dataset holds no evoked EPSC recordings.
+- claim: discussion-mc-mediate-inhibition
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Depends on eight claims, all blocked for missing data.
+findings:
+- kind: data_missing
+  severity: major
+  statement: The dataset holds one current-clamp step recording (24 to 80 s) for each of 15 layer 1 and
+    14 layer 2/3 interneurons, used to identify cell types. It holds none of the paper's DHPG
+    experiments (voltage-clamp sIPSCs, sEPSCs and evoked EPSCs, current-clamp recordings during DHPG),
+    no pyramidal neuron recordings, not the connected Martinotti cell and pyramidal neuron pair, and
+    not the immunohistochemistry. 23 of the paper's 27 claims cannot be tested; the paper says the
+    raw data are available from the authors on request.
+  notebook: reproduce_kroon_2019.ipynb
+  output: finding-no-dhpg
+- kind: metadata_error
+  severity: minor
+  statement: The overview spreadsheet names 2016_10_05_s6c1_0000.abf, which is not in the dataset; the
+    deposited file of that cell is 2016_10_05_s6c1_0003.abf. The row's holding current, -60 pA, does
+    not match the deposited file, whose recorded command current is about -3 pA before the step, so
+    the row likely describes another recording of the cell.
+  notebook: reproduce_kroon_2019.ipynb
+  output: finding-overview-filename
+- kind: other
+  about: data
+  severity: minor
+  statement: The 16 patients of the overview match the paper's Table 1 only in part. 9 have a patient
+    of the same sex and age in Table 1 and 14 one within a year; two (a 53-year-old and a
+    19-year-old woman) have none. Patient H0094 (a 22-year-old man) matches only Table 1's patient 25,
+    whose tissue is occipital, while the descriptor says all tissue came from the middle temporal
+    gyrus. Either the ages are counted differently or some cells come from patients outside the
+    paper.
+  notebook: reproduce_kroon_2019.ipynb
+  output: finding-donors-table1
+- kind: metadata_error
+  severity: minor
+  statement: The data descriptor's author contributions name people (T.S.H., A.K., H.C.B., G.T-S.,
+    J.J.C.) who are not among its authors and give the conceptualization to J.O., T.S.H. and H.D.M.;
+    the section appears to be copied from another dataset's descriptor.
+  notebook: reproduce_kroon_2019.ipynb
+  output: finding-descriptor
+- kind: other
+  about: data
+  severity: minor
+  statement: The overview and the descriptor give one high-chloride intracellular solution (70
+    K-gluconate, 70 KCl) and CNQX and D-APV for every cell, layer 2/3 interneurons included. The paper
+    used that solution only for its sIPSC recordings of pyramidal neurons and layer 1 interneurons,
+    and a 148 mM K-gluconate solution for its current-clamp recordings, which include its Martinotti
+    and fast-spiking cells. The step recordings cannot tell the two apart, so either the metadata are
+    wrong or these cells were recorded under conditions the paper does not report.
+  notebook: reproduce_kroon_2019.ipynb
+  output: finding-descriptor
+- kind: methods_unavailable
+  statement: The paper does not give the Allen Institute release it used, how CPM was computed, or
+    which layers form each group beyond "selected cortical layers of interest", and its statements on
+    expression ("strong", "rarely", "most", "virtually all") have no stated measure. Which release,
+    normalization and layers did the authors use, and what measure supports "only rarely express
+    GRM1" for layer 1 interneurons, given that GRM1 reads are found in about 72% of layer 1
+    interneuron nuclei of the 2018 MTG release?
