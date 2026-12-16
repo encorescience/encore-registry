@@ -1,0 +1,1132 @@
+# Claims for Fiorilli, Marchesi, Ruikes, Huis in 't Veld, Buckton, Quintero, Reiten, Bjaalie &
+# Pennartz (2024), "Neural correlates of object identity and reward outcome in the sensory
+# cortical-hippocampal hierarchy: coding of motivational information in perirhinal cortex",
+# Cerebral Cortex 34, bhae002, on EBRAINS dataset 10.25493/AM91-2D.
+# Written by an agent (model "claude-opus-5-5", Claude Code, runner "GitHub Actions"), 2026-12-16,
+# protocol as stated in docs/protocol.md (pilot-20).
+#
+# Text read: the version of record (open access), as served by Europe PMC (PMC10847907, JATS
+# flattened to paper/10.1093-cercor-bhae002.txt): main text, Materials and methods, figure legends,
+# and Supplementary Table 1 (unit counts per rat and area, from the PMC open-data files). No PDF
+# was supplied. The other supplementary files (Supplementary Figures S1 to S5, their legends and
+# the SI video) were not supplied. No claim rests on them alone; claims that cite Figs. S3 to S5
+# alongside a main figure are taken from the main figure and the Results text.
+# The formula of the z-test for proportions (Methods, Statistical significance of proportions of
+# neurons) is missing from the text (an image in the original); only its symbols are described.
+#
+# Code read: none. The paper links no analysis code; it names the tools used (Klusta and Phy for
+# spike sorting, DeepLabCut for tracking, Statsmodels for the GLM). Every method below is from the
+# Methods, the Results and the figure legends.
+#
+# Data the paper used (as it reports them). 4 male Lister Hooded rats, 28 to 44 weeks old, trained
+# on a two-alternative forced-choice object discrimination task: two LEGO objects (A and B), each
+# associated with one of two reward ports (left, right), counterbalanced over rats. Trial types
+# chosen at random: visual (V, object lit by an LED, out of whisker reach at 22 to 23 cm), tactile
+# (T, dark, object in whisker reach at 15 to 16 cm), multisensory (VT, lit and in reach) and catch
+# (dark, out of reach). The modality was repeated after an error. ITI 12 s after a correct trial,
+# 20 s after an error; 15% sucrose delivered at nose poke entry on correct trials. Events: start of
+# object sampling, light onset, whisker touches (DeepLabCut on 500 frames/s video), retraction from
+# the object (start of the choice), nose poke for reward (NPR), licks (IR phototransistors), poke
+# exit. 27 sessions from 4 rats. 36-tetrode drive, right hemisphere, targeting S1BF, V2L, PER
+# (areas 35/36, central-caudal) in all 4 rats and dorsal HPC (CA1, CA3, DG) in 2 rats; 32 kHz
+# Neuralynx. Single units (less than 0.5% of spikes in a 1.2 ms refractory period, isolation
+# distance above 5, mean rate above 0.5 Hz from 8 s before to 5 s after the NPR) per Results: S1BF
+# 91, V2L 279, PER 191, HPC 179 (CA1 59, CA3 88, DG 32). All curated units, used for population
+# decoding: S1BF 203, V2L 488, PER 257, HPC 307. Supplementary Table 1 gives these per rat; its
+# HPC single units sum to 180 and its V2L units to 489, one more than the text.
+#
+# Methods shared by many claims, as the paper gives them:
+# - Firing rates: spikes aligned to the event of interest and convolved with an alpha kernel
+#   (sigma 100 ms, step 10 ms) unless stated otherwise (Methods, Surgical procedures and
+#   electrophysiology).
+# - Linear time warping between start of sampling, retraction and NPR, to the median event times
+#   across all trials (Results, Tactile and visual stimulation, paragraph 1; Fig. 2c legend).
+# - Proportions of cells are tested against chance with a z-test for proportions, Bonferroni
+#   corrected (Methods, Statistical significance of proportions of neurons; Results). The formula
+#   is missing from the text. The symbols described are the observed proportion, p0 (the
+#   proportion of significant cells in chance-level distributions) and n (the total number of
+#   cells). The reported Z of Fig. 10g (18 of 23 cells against 0.5, Z = 3.285) is reproduced by
+#   Z = (p - p0) / sqrt(p (1 - p) / n), with the observed proportion p in the standard error; the
+#   form with p0 in the standard error gives 2.71. That form is taken as the paper's. What p0 is
+#   for each analysis, and the size of the Bonferroni family, are open where a claim says so.
+#   Several printed P values exceed 1 (P = 3.995), which suggests p values multiplied by the
+#   family size and not capped.
+# - GLM: Poisson regression (Statsmodels) on binary trial variables, fitted independently at each
+#   time point; significance of a predictor by a Z-statistic against a fit without that
+#   predictor; p values over time Benjamini-Hochberg corrected per cell (Methods, Generalized
+#   linear model). Whether the Z-statistic is the Wald z of the coefficient or a comparison of the
+#   full and reduced fits is open; both readings are named where a claim uses the GLM.
+# - Population decoding: random forest, 200 trees, pseudo-populations of 100 units drawn from all
+#   sessions, all curated units, spikes in 300 ms bins advanced by 10 ms, 3 x 3 cross-validation,
+#   100 repetitions drawing trials and cells anew, significance by the 95% CI of decoding on
+#   shuffled labels (Methods, Population decoding). The number of shuffles and whether the 3 x 3
+#   cross-validation is 3-fold repeated 3 times are not stated.
+schema_version: 2
+paper: doi:10.1093/cercor/bhae002
+claims:
+- id: unit-counts
+  statement: Single units were recorded in 27 sessions from 4 rats, 91 in S1BF, 279 in V2L and 191
+    in PER, and 179 in HPC from 2 of the rats (CA1 59, CA3 88, DG 32).
+  source: Results, Behavioral results and multi-area electrophysiology, paragraph 2; Table S1
+  quote: We simultaneously recorded the activity of neuronal ensembles in multiple regions along
+    the cortico-hippocampal hierarchy during 27 sessions from 4 well-trained rats ... S1BF ( n =
+    91), V2L ( n = 279), and PER ( n = 191
+  expected:
+  - quantity: sessions
+    value: 27
+    tolerance: 0
+  - quantity: S1BF single units
+    value: 91
+    tolerance: 9.1
+  - quantity: V2L single units
+    value: 279
+    tolerance: 27.9
+  - quantity: PER single units
+    value: 191
+    tolerance: 19.1
+  - quantity: HPC single units
+    value: 179
+    tolerance: 17.9
+  - quantity: all curated units used for decoding, S1BF
+    value: 203
+    tolerance: 20.3
+  - quantity: all curated units used for decoding, V2L
+    value: 488
+    tolerance: 48.8
+  - quantity: all curated units used for decoding, PER
+    value: 257
+    tolerance: 25.7
+  - quantity: all curated units used for decoding, HPC
+    value: 307
+    tolerance: 30.7
+  criterion: Single units are those meeting the Methods' criteria (refractory violations below
+    0.5% at 1.2 ms, isolation distance above 5, mean rate above 0.5 Hz from 8 s before to 5 s
+    after the NPR). Reproduced when the session count is 27 and every unit count is within
+    tolerance; the per-rat counts of Table S1 are reported alongside. Where the dataset holds
+    units already selected, their counts are compared as they are, and the selection is not
+    redone.
+- id: fig1d-above-chance
+  statement: Rats discriminated the objects above chance in visual, tactile and multisensory
+    trials, but not in catch trials without object information.
+  source: Results, Behavioral results and multi-area electrophysiology, paragraph 1; Figure 1d
+  quote: 'Rats learned to discriminate between objects with an above-chance accuracy in all trial
+    types, except for catch trials'
+  statistics:
+  - about: visual trials
+    test: 1-sample t-test
+    statistic: T (27) = 14.80
+    p: 0.001
+    p_relation: "<"
+    corrected: Bonferroni
+  - about: tactile trials
+    test: 1-sample t-test
+    statistic: T (27) = 16.33
+    p: 0.001
+    p_relation: "<"
+    corrected: Bonferroni
+  - about: multisensory trials
+    test: 1-sample t-test
+    statistic: T (27) = 26.93
+    p: 0.001
+    p_relation: "<"
+    corrected: Bonferroni
+  - about: catch trials
+    test: 1-sample t-test
+    statistic: T (27) = 0.34
+    p: 1.00
+    corrected: Bonferroni
+  criterion: Per session, the fraction of correct trials of each type; a 1-sample t-test per trial
+    type, Bonferroni corrected over the 4 types. The value tested against is not stated; the
+    readings are (a) 0.5, the chance level of a two-choice task, and (b) the mean catch-trial
+    performance, as the Fig. 1d legend calls catch trials the chance-level comparison (under (b)
+    catch trials are not tested). The 27 degrees of freedom imply 28 values, one more than the 27
+    recording sessions; the readings of the unit are (a) recording sessions, (b) all sessions with
+    behaviour. Reproduced when, under one reading, V, T and VT are significantly above the
+    reference (p < 0.05 corrected) and catch trials are not.
+- id: fig1d-multisensory-better
+  statement: Performance was higher in multisensory trials than in visual (P = 0.001) and tactile
+    (P = 0.034) trials.
+  source: Results, Behavioral results and multi-area electrophysiology, paragraph 1; Figure 1d
+  quote: Discrimination performance was significantly higher in multisensory than unisensory
+    trials, indicating that rats used both visual and somatosensory information to guide their
+    decisions
+  statistics:
+  - about: effect of trial type
+    test: 1-way ANOVA
+    statistic: F = 31.37
+    p: 0.001
+    p_relation: "<"
+  - about: multisensory against visual
+    test: post hoc Tukey test
+    p: 0.001
+  - about: multisensory against tactile
+    test: post hoc Tukey test
+    p: 0.034
+  criterion: Per session fraction correct, 1-way ANOVA over trial types with Tukey post hoc tests.
+    Whether catch trials are among the ANOVA's groups is open; the readings are (a) V, T, VT and
+    catch, (b) V, T and VT. Reproduced when, under one reading, VT is significantly above both V
+    and T (Tukey p < 0.05).
+  depends_on:
+  - fig1d-above-chance
+- id: fig1e-multisensory-regardless-of-touches
+  statement: Multisensory sampling improved performance over tactile sampling regardless of the
+    number of touches during sampling.
+  source: Figure 1e legend; Results, Behavioral results and multi-area electrophysiology,
+    paragraph 1
+  quote: Multisensory sampling improved task performance regardless of the number of touches
+  criterion: Performance as a function of the number of touch epochs during sampling, for tactile
+    and multisensory trials, with linear fits and 95% CIs (Fig. 1e legend). The binning of touch
+    counts and the unit (trials pooled or per session) are not given; a standard choice is made
+    (performance per touch count, trials pooled, counts with at least 10 trials). Reproduced when
+    the multisensory fit lies above the tactile fit over the whole range of touch counts. No test
+    is reported.
+- id: fig2d-per-no-sampling-preference
+  statement: PER cells did not preferentially discharge during object sampling (6.7% of cells
+    peaked then, not above chance).
+  source: Results, Tactile and visual stimulation during object sampling, paragraph 1; Figure 2d
+  quote: 'We found no preferential firing during object sampling in PER (peak firing rate
+    probability tested against chance level of uniformly distributed events, PER probability:
+    0.067'
+  expected:
+  - quantity: fraction of PER cells peaking during sampling
+    value: 0.067
+    tolerance: 0.0067
+  - quantity: fraction of S1BF cells peaking during sampling
+    value: 0.118
+    tolerance: 0.0118
+  - quantity: fraction of V2L cells peaking during sampling
+    value: 0.119
+    tolerance: 0.0119
+  - quantity: fraction of HPC cells peaking during sampling
+    value: 0.093
+    tolerance: 0.0093
+  criterion: Per cell, the time of peak firing of the time-warped rate (start of sampling,
+    retraction and NPR warped to their median times); the fraction of cells whose peak falls in
+    the sampling epoch (start of sampling to the start of locomotion, that is retraction). Chance
+    is the epoch's share of the warped time axis (uniformly distributed events, Fig. 2d legend).
+    The extent of the warped axis is not given; the readings are (a) from 8 s before to 5 s after
+    the NPR, the window of the firing-rate criterion, and (b) the axis shown in Fig. 2c, from the
+    start of sampling to the end of the analysed post-NPR period. The paper reports Z = -3.06
+    with a Bonferroni-corrected P = 3.995 (not a probability; left out of statistics). A claim of
+    absence on the paper's test, the proportion z-test with Bonferroni correction over the 4
+    areas; reproduced when the PER fraction is not significantly above chance and within
+    tolerance.
+- id: fig2c-sensory-choice-phase
+  statement: Most cells in S1BF (0.40) and V2L (0.39) discharged most strongly during the choice
+    phase, above chance.
+  source: Results, Tactile and visual stimulation during object sampling, paragraph 1; Figure 2c
+  quote: 'In contrast, most cells in sensory regions S1BF and V2L discharged most strongly during
+    the choice phase (S1BF probability: 0.40, Z = 5.65, P < 0.001; V2L probability: 0.39, Z =
+    9.79, P < 0.001'
+  statistics:
+  - about: S1BF
+    test: proportions z-test
+    statistic: Z = 5.65
+    p: 0.001
+    p_relation: "<"
+    corrected: Bonferroni
+  - about: V2L
+    test: proportions z-test
+    statistic: Z = 9.79
+    p: 0.001
+    p_relation: "<"
+    corrected: Bonferroni
+  expected:
+  - quantity: fraction of S1BF cells peaking in the choice phase
+    value: 0.40
+    tolerance: 0.04
+  - quantity: fraction of V2L cells peaking in the choice phase
+    value: 0.39
+    tolerance: 0.039
+  criterion: As in fig2d-per-no-sampling-preference, with the choice phase from retraction to the
+    NPR (Results, Tactile and visual stimulation, paragraph 1). Reproduced when both fractions
+    are within tolerance and significantly above the choice phase's share of the warped axis
+    (p < 0.05, Bonferroni corrected), under one reading of the axis.
+  depends_on:
+  - fig2d-per-no-sampling-preference
+- id: fig2e-per-post-npr-preference
+  statement: PER cells preferentially discharged in the second after the NPR (28.1% of cells),
+    above chance, while S1BF (17.6%), V2L (17.2%) and HPC (11.3%) did not.
+  source: Results, Perirhinal neural correlates of choice side, paragraph 2; Figure 2e
+  quote: 'we did in fact observe that PER cells preferentially discharge after the NPR ( Figs. 2c
+    and e and S3 ; probabilities, S1BF: 0.176, Z = 1.24, P = 0.426; V2L: 0.172, Z = 2.02, P =
+    0.086; PER: 0.281, Z = 4.63, P < 0.001; HPC: 0.113, Z = −0.50, P = 1.00'
+  statistics:
+  - about: PER
+    test: proportion z-test
+    statistic: Z = 4.63
+    p: 0.001
+    p_relation: "<"
+    corrected: Bonferroni
+  - about: S1BF
+    test: proportion z-test
+    statistic: Z = 1.24
+    p: 0.426
+    corrected: Bonferroni
+  - about: V2L
+    test: proportion z-test
+    statistic: Z = 2.02
+    p: 0.086
+    corrected: Bonferroni
+  - about: HPC
+    test: proportion z-test
+    statistic: Z = −0.50
+    p: 1.00
+    corrected: Bonferroni
+  expected:
+  - quantity: fraction of PER cells peaking within 1 s after the NPR
+    value: 0.281
+    tolerance: 0.0281
+  - quantity: fraction of S1BF cells peaking within 1 s after the NPR
+    value: 0.176
+    tolerance: 0.0176
+  - quantity: fraction of V2L cells peaking within 1 s after the NPR
+    value: 0.172
+    tolerance: 0.0172
+  - quantity: fraction of HPC cells peaking within 1 s after the NPR
+    value: 0.113
+    tolerance: 0.0113
+  criterion: Peak times as in fig2d-per-no-sampling-preference; the epoch is from the NPR to 1 s
+    after it, regardless of reward (Fig. 2e legend). An earlier paragraph gives PER 0.294 with
+    Z = 9.79 for the same test (Results, Tactile and visual stimulation, paragraph 1); a PER value
+    within 10% of either 0.281 or 0.294 counts. Reproduced when the PER fraction is significantly
+    above chance (p < 0.05, Bonferroni corrected) and the other three are not, under one reading
+    of the warped axis, with the four fractions within tolerance.
+  depends_on:
+  - fig2d-per-no-sampling-preference
+- id: fig3d-light-onset-v2l-hpc
+  statement: Significant proportions of V2L and HPC cells responded to light onset during object
+    sampling, both without touch (V > T) and with touch (VT > T).
+  source: Results, Tactile and visual stimulation during object sampling, paragraph 3; Figure 3d
+  quote: We found significant proportions of cells in area V2L and HPC that were modulated during
+    visual object sampling
+  statistics:
+  - about: V2L, light onset without touch
+    test: proportions z-test
+    statistic: Z = 10.75
+    p: 0.001
+    p_relation: "<"
+    corrected: Bonferroni
+  - about: HPC, light onset without touch
+    test: proportions z-test
+    statistic: Z = 2.98
+    p: 0.010
+    corrected: Bonferroni
+  - about: V2L, light onset with touch
+    test: proportions z-test
+    statistic: Z = 8.84
+    p: 0.001
+    p_relation: "<"
+    corrected: Bonferroni
+  - about: HPC, light onset with touch
+    test: proportions z-test
+    statistic: Z = 2.98
+    p: 0.010
+    corrected: Bonferroni
+  expected:
+  - quantity: V2L cells modulated by light onset, VT > T (Fig. 3d legend)
+    value: 34.0
+    tolerance: 3.4
+    unit: percent
+  - quantity: V2L cells modulated by light onset, V > T (Fig. 3d legend)
+    value: 30.9
+    tolerance: 3.09
+    unit: percent
+  - quantity: HPC cells modulated by light onset, VT > T
+    value: 13.7
+    tolerance: 1.37
+    unit: percent
+  - quantity: HPC cells modulated by light onset, V > T
+    value: 13.7
+    tolerance: 1.37
+    unit: percent
+  criterion: Per cell, the mean firing rate in the 200 ms after the start of sampling (light onset)
+    in each trial; AUROC of V against T and of VT against T; 1000 permutations of the modality
+    labels; a cell is modulated when its AUROC is above the one-sided 95% bound of the surrogate
+    distribution (Methods, Light and touch onset modulation indices). Proportions per area against
+    chance with the proportion z-test, Bonferroni corrected. The paper's V2L values disagree. The
+    Fig. 3d legend gives VT > T 34.0% and V > T 30.9%; the Results give 39.0% for light onset
+    without touch (V > T) and 31.0% with touch (VT > T). V2L values within 10% of either pair
+    count. Open details, with readings. p0, (a) 0.05, the one-sided test level; (b) the mean
+    fraction of cells significant in the surrogate distributions. Denominator, (a) all single
+    units of the area; (b) units with trials of all three modalities in their session. Bonferroni
+    family, (a) the 4 areas; (b) 4 areas times 2 contrasts. Whether the rate is the raw spike
+    count or the convolved rate is not stated; the raw count in the window is a standard choice.
+    Reproduced when, under one combination of readings, V2L and HPC are significantly above
+    chance for both contrasts and the percentages are within tolerance.
+- id: fig3d-light-onset-absent-s1bf-per
+  statement: S1BF and PER cells were not modulated by light onset above chance (S1BF 6.8%, PER
+    5.9% for VT > T).
+  source: Results, Tactile and visual stimulation during object sampling, paragraph 3; Figure 3d
+  quote: 'Individual cells in S1BF and PER were not modulated by light onset ( Fig. 3b to d ; S1BF:
+    6.8%, Z = 0.60, P = 1.00; PER: 5.9%, Z = 0.456, P = 1.00'
+  statistics:
+  - about: S1BF
+    test: proportions z-test
+    statistic: Z = 0.60
+    p: 1.00
+    corrected: Bonferroni
+  - about: PER
+    test: proportions z-test
+    statistic: Z = 0.456
+    p: 1.00
+    corrected: Bonferroni
+  expected:
+  - quantity: S1BF cells modulated by light onset, VT > T
+    value: 6.8
+    tolerance: 0.68
+    unit: percent
+  - quantity: PER cells modulated by light onset, VT > T
+    value: 5.9
+    tolerance: 0.59
+    unit: percent
+  - quantity: S1BF cells modulated by light onset, V > T
+    value: 8.1
+    tolerance: 0.81
+    unit: percent
+  - quantity: PER cells modulated by light onset, V > T
+    value: 6.7
+    tolerance: 0.67
+    unit: percent
+  criterion: A claim of absence, on the paper's test as in fig3d-light-onset-v2l-hpc (same AUROC
+    method and readings). Reproduced when neither S1BF nor PER is significantly above chance
+    (p < 0.05, Bonferroni corrected) for either contrast; the percentages are reported against
+    the expected values either way.
+  depends_on:
+  - fig3d-light-onset-v2l-hpc
+- id: fig3e-v2l-touch-suppresses-light
+  statement: Among light-responsive V2L cells, a significant proportion (10.9%) had light responses
+    suppressed by concurrent touch; enhancement in V2L (4.4%) and suppression (21.1%) or
+    enhancement (10.5%) in HPC were not significant.
+  source: Results, Tactile and visual stimulation during object sampling, paragraph 3; Figure 3e
+  quote: Responses to light onset were suppressed in multisensory trials compared with visual-only
+    trials in a significant proportion of V2L cells
+  statistics:
+  - about: V2L suppressed
+    test: proportions z-test
+    statistic: Z = 2.58
+    p: 0.020
+    corrected: Bonferroni
+  - about: V2L enhanced
+    test: proportions z-test
+    statistic: Z = 0.87
+    p: 0.780
+    corrected: Bonferroni
+  - about: HPC suppressed
+    test: proportions z-test
+    statistic: Z = 1.98
+    p: 0.095
+    corrected: Bonferroni
+  - about: HPC enhanced
+    test: proportions z-test
+    statistic: Z = 1.14
+    p: 0.509
+    corrected: Bonferroni
+  expected:
+  - quantity: V2L light-responsive cells suppressed by touch
+    value: 10.9
+    tolerance: 1.09
+    unit: percent
+  - quantity: V2L light-responsive cells enhanced by touch
+    value: 4.4
+    tolerance: 0.44
+    unit: percent
+  - quantity: HPC light-responsive cells suppressed by touch
+    value: 21.1
+    tolerance: 2.11
+    unit: percent
+  - quantity: HPC light-responsive cells enhanced by touch
+    value: 10.5
+    tolerance: 1.05
+    unit: percent
+  criterion: Among cells significant for V > T, the AUROC of VT against V in the same 200 ms
+    window, with 1000 label permutations; suppressed when below and enhanced when above the
+    two-sided 95% CI of the surrogate distribution (Methods, Light and touch onset modulation
+    indices; Fig. 3e legend). p0 readings, (a) 0.025 per direction, the two-sided level, (b) the
+    surrogate fraction; Bonferroni family readings as in fig3d-light-onset-v2l-hpc. Reproduced
+    when V2L suppression is significant (p < 0.05 corrected) and the other three are not, under
+    one combination of readings, with the percentages within tolerance.
+  depends_on:
+  - fig3d-light-onset-v2l-hpc
+- id: fig4c-touch-s1bf-hpc
+  statement: On the coarse time scale of the sampling epoch, significant proportions of S1BF and
+    HPC cells responded to whisker touch, with and without light.
+  source: Results, Tactile and visual stimulation during object sampling, paragraph 4; Figure 4c
+  quote: On this time scale a significant proportion of S1BF and HPC neurons responded to whisker
+    touch
+  statistics:
+  - about: S1BF, touch without light (T > V)
+    test: proportions z-test
+    statistic: Z = 2.87
+    p: 0.016
+    corrected: Bonferroni
+  - about: HPC, touch without light (T > V)
+    test: proportions z-test
+    statistic: Z = 5.78
+    p: 0.001
+    p_relation: "<"
+    corrected: Bonferroni
+  - about: S1BF, touch with light (VT > V)
+    test: proportions z-test
+    statistic: Z = 2.65
+    p: 0.032
+    corrected: Bonferroni
+  - about: HPC, touch with light (VT > V)
+    test: proportions z-test
+    statistic: Z = 6.08
+    p: 0.001
+    p_relation: "<"
+    corrected: Bonferroni
+  expected:
+  - quantity: S1BF cells modulated by touch, T > V
+    value: 19.3
+    tolerance: 1.93
+    unit: percent
+  - quantity: HPC cells modulated by touch, T > V
+    value: 28.1
+    tolerance: 2.81
+    unit: percent
+  - quantity: S1BF cells modulated by touch, VT > V
+    value: 18.0
+    tolerance: 1.8
+    unit: percent
+  - quantity: HPC cells modulated by touch, VT > V
+    value: 29.5
+    tolerance: 2.95
+    unit: percent
+  criterion: AUROC of T against V and of VT against V on the mean firing rate per trial, with 1000
+    label permutations and the one-sided 95% bound, as for light onset; tactile trials with fewer
+    than 3 touches excluded (Methods, Light and touch onset modulation indices). The window is
+    stated two ways; the readings are (a) from the first to the last touch (Methods), with the
+    sampling epoch for V trials, which have no touches; (b) from the start of sampling up to
+    retraction (Results, paragraph 4; Fig. 4a and c legends). The paper prints "P < 0.000" for HPC,
+    recorded as p < 0.001. p0, denominator and Bonferroni family readings as in
+    fig3d-light-onset-v2l-hpc. Reproduced when, under one combination of readings, S1BF and HPC
+    are significantly above chance for both contrasts and the percentages are within tolerance.
+- id: fig4c-touch-absent-v2l-per
+  statement: On the coarse time scale, V2L and PER cells were not modulated by whisker touch above
+    chance.
+  source: Results, Tactile and visual stimulation during object sampling, paragraph 4; Figure 4c
+  quote: We found no marked responses to whisker touch in PER and V2L when tested on this coarse
+    time scale
+  statistics:
+  - about: V2L, T > V
+    statistic: Z = 2.22
+    p: 0.152
+  - about: PER, T > V
+    statistic: Z = 0.41
+    p: 1.00
+  - about: V2L, VT > V
+    statistic: Z = 1.23
+    p: 0.873
+  - about: PER, VT > V
+    statistic: Z = −1.15
+    p: 1.00
+  expected:
+  - quantity: V2L cells modulated by touch, T > V
+    value: 10.2
+    tolerance: 1.02
+    unit: percent
+  - quantity: PER cells modulated by touch, T > V
+    value: 6.1
+    tolerance: 0.61
+    unit: percent
+  - quantity: V2L cells modulated by touch, VT > V
+    value: 7.7
+    tolerance: 0.77
+    unit: percent
+  - quantity: PER cells modulated by touch, VT > V
+    value: 2.4
+    tolerance: 0.24
+    unit: percent
+  criterion: A claim of absence on the paper's test as in fig4c-touch-s1bf-hpc (proportion z-test,
+    Bonferroni corrected, the same readings). Reproduced when neither V2L nor PER is significantly
+    above chance for either contrast; percentages reported either way.
+  depends_on:
+  - fig4c-touch-s1bf-hpc
+- id: fig4e-touch-onset-s1bf-only
+  statement: In the 50 ms after individual whisker touches, S1BF cells were modulated above chance
+    (22.2%), but V2L, PER and HPC cells were not.
+  source: Results, Tactile and visual stimulation during object sampling, paragraph 5; Figure 4e
+  quote: 'At this fine time scale, cells in S1BF were significantly modulated by touch, whereas
+    cells in other regions were not ( Fig. 4d and e ; S1BF: 22.2%, Z = 3.93, P < 0.001; V2L: 5.0%,
+    Z = 0.014, P = 1.00; PER: 5.3%, Z = 0.179, P = 1.00; HPC: 2.7%, Z = −1.904, P = 1.00'
+  statistics:
+  - about: S1BF
+    test: proportions z-test
+    statistic: Z = 3.93
+    p: 0.001
+    p_relation: "<"
+    corrected: Bonferroni
+  - about: V2L
+    test: proportions z-test
+    statistic: Z = 0.014
+    p: 1.00
+    corrected: Bonferroni
+  - about: PER
+    test: proportions z-test
+    statistic: Z = 0.179
+    p: 1.00
+    corrected: Bonferroni
+  - about: HPC
+    test: proportions z-test
+    statistic: Z = −1.904
+    p: 1.00
+    corrected: Bonferroni
+  expected:
+  - quantity: S1BF cells modulated by touch onset
+    value: 22.2
+    tolerance: 2.22
+    unit: percent
+  - quantity: V2L cells modulated by touch onset
+    value: 5.0
+    tolerance: 0.5
+    unit: percent
+  - quantity: PER cells modulated by touch onset (Results 5.3, Fig. 4e legend 5.0)
+    value: 5.3
+    tolerance: 0.53
+    unit: percent
+  - quantity: HPC cells modulated by touch onset (Results 2.7, Fig. 4e legend 2.5)
+    value: 2.7
+    tolerance: 0.27
+    unit: percent
+  criterion: Touch onsets of left and right whiskers combined with at least 60% of video frames in
+    the next 50 ms showing a touch and at most 30% in the previous 50 ms; sessions with at least 30
+    such onsets; per cell, AUROC of spike counts in the 50 ms after against the 50 ms before each
+    onset; 100 permutations of the pre and post labels per touch; significant when outside the 95%
+    CI of the surrogate distribution (Methods, Light and touch onset modulation indices; Fig. 4d
+    and e legends). "Outside" is read as two-sided (2.5% and 97.5%). p0 readings, (a) 0.05, (b) the
+    surrogate fraction; denominator, the cells of the selected sessions. For PER and HPC a value
+    within 10% of either the Results or the legend number counts. Reproduced when S1BF is
+    significantly above chance (p < 0.05, Bonferroni over 4 areas) and the other areas are not,
+    with the percentages within tolerance.
+- id: hpc-subfields-pooled
+  statement: CA1, CA3 and DG did not differ in their proportions of cells responsive to touch or
+    light onset, so HPC cells were pooled.
+  source: Results, Tactile and visual stimulation during object sampling, paragraph 5
+  quote: Subdividing HPC cells into the different subregions of origin (CA1, CA3, DG) did not
+    reveal significantly different proportions of responsive cells between subregions for touch or
+    light onsets
+  statistics:
+  - test: proportions z-test
+    p: 1.00
+    corrected: Bonferroni
+  criterion: A claim of absence on the paper's test, a proportions z-test between subregions,
+    Bonferroni corrected. The comparisons are not listed; the reading taken is every pair of
+    subregions for each of the light-onset (VT > T, V > T) and touch (T > V, VT > V, touch onset)
+    measures, two-proportion z-tests, Bonferroni over all of them. Reproduced when no comparison
+    has corrected p < 0.05; the subregion percentages are reported.
+  depends_on:
+  - fig3d-light-onset-v2l-hpc
+  - fig4c-touch-s1bf-hpc
+  - fig4e-touch-onset-s1bf-only
+- id: fig5f-v2l-visual-object-cells
+  statement: A significant proportion of V2L cells (9.2%) coded object identity during visual
+    sampling, but not during tactile sampling.
+  source: Results, Neural correlates of object identity, paragraph 1; Figure 5f
+  quote: 'V2L cells expressed significantly different responses depending on object identity
+    during visual, but not tactile sampling ( Fig. 5d and f ; visual: 9.2%, Z = 2.34, P = 0.04;
+    tactile: P = 1.00'
+  statistics:
+  - about: V2L, visual trials
+    test: proportions z-test
+    statistic: Z = 2.34
+    p: 0.04
+    corrected: Bonferroni
+  - about: V2L, tactile trials
+    test: proportions z-test
+    p: 1.00
+    corrected: Bonferroni
+  expected:
+    quantity: V2L cells with significant object coefficient in visual trials
+    value: 9.2
+    tolerance: 0.92
+    unit: percent
+  criterion: Per cell and per modality (visual trials, tactile trials), a Poisson GLM of the
+    convolved rate aligned on the start of sampling, with object identity and choice side as
+    predictors, fitted at each 10 ms time point; a cell codes object when its object predictor is
+    significant (Benjamini-Hochberg corrected over time, p < 0.05) at any time point in the first
+    0.5 s after the start of sampling (Methods, Object coding and Generalized linear model; Fig.
+    5 legend). Open details, with readings. The significance test, (a) the Wald z of the object
+    coefficient; (b) a comparison of the full fit with one without the object predictor. The
+    span of time points over which BH runs, (a) the 0.5 s window; (b) the whole aligned trace.
+    Trials, (a) all trials of the modality; (b) correct trials only. p0, (a) 0.05; (b) the
+    fraction significant with shuffled labels. Denominator, (a) all V2L single units (279); (b)
+    the 237 V2L cells of the Fig. 5d heatmap. Reproduced when, under one combination of readings,
+    the visual V2L proportion is within tolerance and significantly above chance (p < 0.05,
+    Bonferroni over 4 areas) and the tactile one is not.
+- id: v2l-object-a-preference
+  statement: Of the object-coding V2L cells, 69.8% fired preferentially for object A.
+  source: Results, Neural correlates of object identity, paragraph 1
+  quote: From these object encoding V2L neurons, 69.8% preferentially fired in response to object
+    A, whereas the remaining cells preferentially responded to object B
+  expected:
+    quantity: object-coding V2L cells preferring object A
+    value: 69.8
+    tolerance: 6.98
+    unit: percent
+  criterion: Among the visual object-coding V2L cells of fig5f-v2l-visual-object-cells, the
+    preferred object is not defined; the readings are (a) the sign of the object coefficient at
+    its peak magnitude in the 0.5 s window, (b) the higher mean rate in the window. Object A and B
+    must be the paper's labels, which the dataset must name. Reproduced when the fraction is
+    within tolerance under one reading.
+  depends_on:
+  - fig5f-v2l-visual-object-cells
+- id: fig5f-no-object-cells-other-areas
+  statement: S1BF (5.1%), PER (3.6%) and HPC (3.5%) did not have above-chance proportions of
+    object-coding cells during visual sampling, and no area did during tactile-only sampling.
+  source: Results, Neural correlates of object identity, paragraph 1; Figure 5e and f
+  quote: 'In contrast, S1BF, PER, and HPC cells were not encoding the object identity during visual
+    sampling behavior at all ( Fig. 5e and f , S1BF: 5.1%, Z = 0.05, P = 1.00; PER: 3.6%, Z =
+    −0.93, P = 1.00; HPC: 3.5%, Z = −0.96, P = 1.00). We did not find above-chance proportions of
+    cells that encoded objects during tactile-only trials in any of the recorded regions'
+  statistics:
+  - about: S1BF, visual
+    test: proportions z-test
+    statistic: Z = 0.05
+    p: 1.00
+    corrected: Bonferroni
+  - about: PER, visual
+    test: proportions z-test
+    statistic: Z = −0.93
+    p: 1.00
+    corrected: Bonferroni
+  - about: HPC, visual
+    test: proportions z-test
+    statistic: Z = −0.96
+    p: 1.00
+    corrected: Bonferroni
+  - about: all regions, tactile
+    test: proportions z-test
+    p: 0.05
+    p_relation: ">"
+    corrected: Bonferroni
+  expected:
+  - quantity: S1BF visual object cells
+    value: 5.1
+    tolerance: 0.51
+    unit: percent
+  - quantity: PER visual object cells
+    value: 3.6
+    tolerance: 0.36
+    unit: percent
+  - quantity: HPC visual object cells
+    value: 3.5
+    tolerance: 0.35
+    unit: percent
+  criterion: A claim of absence on the paper's test, as in fig5f-v2l-visual-object-cells, with the
+    same readings and the same denominator rule (all single units of the area). Reproduced when
+    none of S1BF, PER and HPC is significantly above chance in visual trials and no area is in
+    tactile trials; percentages reported either way.
+  depends_on:
+  - fig5f-v2l-visual-object-cells
+- id: v2l-object-auroc-control
+  statement: V2L cells with significant GLM object predictors had higher AUROC values for object
+    identity than for choice side.
+  source: Results, Neural correlates of object identity, paragraph 1
+  quote: Additional control analysis confirmed that V2L cells with significant GLM object
+    predictors tended to have higher AUROC values for object identity than for choice side
+  statistics:
+  - test: independent t-test
+    statistic: T (618) = −5.16
+    p: 0.001
+    p_relation: "<"
+  criterion: AUROC of object identity and of choice side on the mean firing rate in the 0.5 s
+    analysis window (Methods, Object coding). The paper does not say what the 620 values of the
+    t-test are, and the number exceeds twice the count of object-coding V2L cells. Readings, (a)
+    per object-coding cell, the AUROC values computed at each time bin of the window, pooled; (b)
+    per cell, over the object-coding V2L cells in visual and tactile analyses, with AUROC taken
+    as |AUROC - 0.5|. The AUROC is read as its distance from 0.5 in both. Reproduced when, under
+    one reading, object AUROC exceeds choice AUROC with independent t-test p < 0.05.
+  depends_on:
+  - fig5f-v2l-visual-object-cells
+- id: fig6a-v2l-population-visual-object
+  statement: V2L populations decoded object identity within visual trials, but not within tactile
+    trials.
+  source: Results, Neural correlates of object identity, paragraph 2; Figure 6a and c
+  quote: In line with the single-unit GLM analysis results, we found a population code for the
+    object identity in V2L during visual object sampling, but not during tactile sampling
+  statistics:
+  - test: tested against permutation-based surrogate distribution
+    p: 0.05
+    p_relation: "<"
+  criterion: Pseudo-populations of 100 units per area (all curated units), spikes in 300 ms bins
+    advanced by 10 ms, aligned on the start of sampling; within each modality and choice side, 3
+    trials of each object drawn, a random forest of 200 trees, 3 x 3 cross-validation; accuracies
+    averaged over the two choice sides; 100 repetitions (Methods, Population decoding). Above
+    chance when the accuracy exceeds the 95% CI of the shuffled-label distribution. Open details,
+    with readings. The statistic compared, (a) the maximum mean accuracy in the first 2 s after
+    the start of sampling against the 95th percentile of shuffled accuracies pooled over bins
+    (Fig. 6c legend); (b) the same against the 95th percentile of the per-shuffle maximum over
+    bins. Trials, (a) correct and incorrect; (b) correct only. Reproduced when, under one reading,
+    V2L visual decoding is above chance and V2L tactile decoding is not.
+- id: fig6b-s1bf-population-tactile-object
+  statement: S1BF populations briefly decoded object identity after sampling onset in tactile
+    trials, but not in visual trials.
+  source: Results, Neural correlates of object identity, paragraph 2; Figure 6b and c
+  quote: Conversely, neural populations in S1BF briefly coded for the object identity after
+    sampling onset only in the tactile trials, but not in the visual trials
+  statistics:
+  - test: tested against permutation-based surrogate distribution
+    p: 0.05
+    p_relation: "<"
+  criterion: As in fig6a-v2l-population-visual-object, with the same readings. Reproduced when,
+    under one reading, S1BF tactile decoding is above chance at some time in the first 2 s after
+    sampling onset and S1BF visual decoding is not.
+  depends_on:
+  - fig6a-v2l-population-visual-object
+- id: fig6c-per-hpc-no-object-decoding
+  statement: PER and HPC populations did not decode object identity within visual or tactile
+    trials in the first 2 s after the start of sampling.
+  source: Results, Neural correlates of object identity, paragraph 2; Figure 6c
+  quote: PER and HPC did not represent object identity during the first 2 s following the start of
+    object sampling
+  criterion: A claim of absence, on the paper's test as in fig6a-v2l-population-visual-object.
+    Reproduced when, under reading (a) of the statistic, neither PER nor HPC exceeds the shuffled
+    95% CI in either modality in the first 2 s; the maximum accuracies are reported either way,
+    with reading (b) as a variant.
+  depends_on:
+  - fig6a-v2l-population-visual-object
+- id: fig6f-hpc-amodal-object-after-npr
+  statement: A decoder trained on all trial types decoded object identity regardless of modality
+    from HPC populations after the NPR, but not from PER or sensory cortex populations.
+  source: Results, Neural correlates of object identity, paragraph 3; Figure 6f
+  quote: The classifier failed to extract object identity based on PER or sensory cortex population
+    activity, but revealed above-chance classification accuracies for the HPC after the NPR
+  statistics:
+  - test: tested against permutation-based surrogate distribution
+    p: 0.05
+    p_relation: "<"
+  criterion: Per session, 2 trials drawn for each of the 8 combinations of modality (V, T), choice
+    side and object; 100 units drawn across sessions; random forest of 200 trees with at most 4
+    splits per tree, 3 x 3 cross-validation, 100 repetitions; object accuracy scored from the
+    contingency matrix over all trials of each object; aligned on the NPR (Methods, Population
+    decoding; Fig. 6d and f legends). "At most 4 splits" is read as at most 4 split nodes per tree
+    (max_leaf_nodes 5); a depth of 4 is shown as a variant. The time range after the NPR is not
+    given; the readings are (a) up to 2 s, (b) up to 5 s, the end of the firing-rate window.
+    Reproduced when, under one reading, HPC object accuracy exceeds the shuffled 95% CI at some
+    time after the NPR and S1BF, V2L and PER do not at any time.
+- id: fig6e-modality-decoding
+  statement: The trial-type decoder classified sensory modality above chance from S1BF, V2L and HPC
+    populations, but not from PER.
+  source: Results, Neural correlates of object identity, paragraph 3; Figure 6e
+  quote: The population decoding additionally replicated the earlier single unit analysis on
+    sensory modulations by demonstrating a high accuracy in classifying the sensory modality based
+    on the population activity within regions S1BF, V2L, or HPC
+  statistics:
+  - about: S1BF, V2L and HPC
+    test: tested against permutation-based surrogate distribution
+    p: 0.05
+    p_relation: "<"
+  - about: PER
+    test: tested against permutation-based surrogate distribution
+    p: 0.05
+    p_relation: ">"
+  criterion: The trial-type decoder of fig6f-hpc-amodal-object-after-npr, aligned on the start of
+    sampling, modality accuracy scored from the contingency matrix. The time range is not stated;
+    the reading is the first 2 s after the start of sampling, as for Fig. 6c. Reproduced when
+    modality accuracy exceeds the shuffled 95% CI at some time for S1BF, V2L and HPC and at no
+    time for PER.
+  depends_on:
+  - fig6f-hpc-amodal-object-after-npr
+- id: fig6e-choice-decoding-all-areas
+  statement: The chosen side was decoded above chance from every region's population, in both
+    tactile and visual trials; in PER this decoding was weaker, later, and concentrated around the
+    NPR.
+  source: Results, Neural correlates of object identity, paragraph 3; Figure 6e
+  quote: The decoder additionally demonstrated a high accuracy in predicting the chosen side based
+    on the population activity patterns within each of the regions during both tactile and visual
+    trials ... Choice side decoding based on PER population activity was comparatively less robust
+    and manifested at a later stage than in the other regions
+  statistics:
+  - test: tested against permutation-based surrogate distribution
+    p: 0.05
+    p_relation: "<"
+  criterion: The trial-type decoder of fig6f-hpc-amodal-object-after-npr, choice accuracy from
+    the contingency matrix, over the trial from the start of sampling to after the NPR. Reproduced
+    when choice accuracy exceeds the shuffled 95% CI at some time in every area, and the first
+    significant time bin in PER is later than in S1BF, V2L and HPC. The per-modality time courses
+    are in Fig. S4, which was not supplied; per-modality significance is reported as a variant.
+  depends_on:
+  - fig6f-hpc-amodal-object-after-npr
+- id: fig7b-hpc-crossmodal-object
+  statement: A decoder trained on tactile trials and tested on visual trials classified object
+    identity from HPC populations after the NPR but not before, and this persisted, with
+    interruptions, through the ITI after correct trials.
+  source: Results, Neural correlates of object identity, paragraph 4; Figure 7b
+  quote: Decoding based on the neural data in the HPC revealed significant decoding accuracies for
+    cross-modal object classification after the NPR, but not before
+  statistics:
+  - test: tested against permutation-based surrogate distribution
+    p: 0.05
+    p_relation: "<"
+  criterion: As the trial-type decoder (Methods, Population decoding), but trained on tactile
+    trials only and tested on visual trials, left and right choices counterbalanced in training and
+    test sets, aligned on the NPR and extended through the 12 s ITI. Open details, with readings.
+    Trials, (a) correct trials only, as the extension to the next trial after 12 s implies; (b)
+    all trials. Trials per object and choice side per session, (a) 2, as in the trial-type
+    decoder; (b) 3, as in the within-modality decoder. Reproduced when, under one combination,
+    HPC accuracy exceeds the shuffled 95% CI at time points after the NPR, at none before it, and
+    at significant time points spread over the ITI (some after 6 s post-NPR).
+- id: fig7c-no-crossmodal-object-other-areas
+  statement: Cross-modal object decoding failed for PER, S1BF and V2L populations.
+  source: Results, Neural correlates of object identity, paragraph 4; Figure 7c
+  quote: The decoder failed to classify the object across sensory conditions based on population
+    activity in the PER, or in the sensory cortices
+  statistics:
+  - test: tested against permutation-based surrogate distribution
+    p: 0.05
+    p_relation: ">"
+  criterion: A claim of absence on the paper's test as in fig7b-hpc-crossmodal-object, with the
+    same readings. Reproduced when no time bin is above the shuffled 95% CI for PER, S1BF and V2L;
+    a few isolated bins expected by chance over many bins are reported and do not count when no
+    two consecutive bins are significant, which is a standard choice stated here.
+  depends_on:
+  - fig7b-hpc-crossmodal-object
+- id: per-no-object-multisensory
+  statement: Decoding within multisensory trials only did not reveal an object population code in
+    PER.
+  source: Results, Neural correlates of object identity, paragraph 4
+  quote: Decoding within only multisensory trials did not reveal a population code for object
+    identity in PER
+  statistics:
+  - test: tested against permutation-based surrogate distribution
+    p: 0.05
+    p_relation: ">"
+  criterion: A claim of absence. The within-modality object decoder of
+    fig6a-v2l-population-visual-object applied to VT trials of PER. Reproduced when, under reading
+    (a) of that claim's statistic, PER accuracy does not exceed the shuffled 95% CI in the first
+    2 s after the start of sampling.
+  depends_on:
+  - fig6a-v2l-population-visual-object
+- id: fig8b-per-no-choice-at-turn
+  statement: PER firing rates were not affected by choice side when rats retracted and turned
+    toward the goal (0 to 1 s from sample start), unlike HPC and the sensory regions.
+  source: Results, Perirhinal neural correlates of choice side, paragraph 1; Figure 8b
+  quote: We found that PER firing rates were not affected by choice side when rats initiated a turn
+    toward the goal locations for reward when they retracted from the object (interval
+    ... 0 to 1 s from sample start
+  criterion: Per cell, AUROC of left against right choice trials on firing rates aligned on the
+    start of sampling, over time from 0 to 1 s; the percentage of significant cells over time
+    (Fig. 8b legend). The paper gives no test for the percentages. Significance of a cell is read
+    as for the sensory AUROC analyses (1000 permutations of the choice labels, outside the
+    two-sided 95% CI). The bin is the 10 ms step of the convolved rate. Readings for the area-level
+    judgement, (a) the percentage at each time bin against 5% with the proportion z-test,
+    Bonferroni over 4 areas; (b) cells significant at any bin in 0 to 1 s, with a time-shuffled
+    p0. Reproduced when, under one reading, PER never exceeds chance in 0 to 1 s while S1BF, V2L
+    and HPC do at some time.
+- id: fig8c-per-choice-decoding-after-npr
+  statement: Choice side was decoded from S1BF, V2L and HPC populations as soon as the choice
+    began, in light and darkness; in PER decoding was lower during locomotion and peaked after the
+    NPR.
+  source: Results, Perirhinal neural correlates of choice side, paragraph 2; Figure 8c
+  quote: The choice side of the animal was accurately decoded from the population responses from
+    S1BF, V2L, and HPC as soon as the animals initiated their choice response, both in darkness
+    and light. In PER, decoding accuracy of choice side was generally lower during locomotion, but
+    peaked after the first NPR
+  criterion: Per session, 10 left and 10 right trials drawn separately for visual and tactile
+    trials (sessions with fewer excluded); firing rates linearly warped to align retraction and
+    NPR to their median times (per modality); random forest of 200 trees without a split limit;
+    100 units, 3 x 3 cross-validation, 100 repetitions (Methods, Population decoding). Reproduced
+    when, in both modalities, S1BF, V2L and HPC choice accuracy is above the shuffled 95% CI from
+    retraction onward, and PER accuracy reaches its maximum after the NPR and is lower during
+    locomotion (retraction to NPR) than the other three areas' mean accuracy there.
+- id: fig8d-choice-peaks-after-npr-in-per
+  statement: The choice side coefficients of PER cells peaked after the NPR, whereas other regions
+    peaked during the preceding locomotion; the fractions of choice cells preferring left were
+    S1BF 0.557, V2L 0.378, PER 0.622, HPC 0.527.
+  source: Results, Perirhinal neural correlates of choice side, paragraph 3; Figure 8d
+  quote: PER choice side coefficients preferentially peaked following the NPR, whereas cells in
+    other regions differentiated between sides most prominently during the preceding locomotion
+    toward the goal location
+  expected:
+  - quantity: S1BF choice cells preferring left
+    value: 0.557
+    tolerance: 0.0557
+  - quantity: V2L choice cells preferring left
+    value: 0.378
+    tolerance: 0.0378
+  - quantity: PER choice cells preferring left
+    value: 0.622
+    tolerance: 0.0622
+  - quantity: HPC choice cells preferring left
+    value: 0.527
+    tolerance: 0.0527
+  criterion: Per cell, a Poisson GLM with choice side, object identity, sensory modality and trial
+    outcome as predictors, fitted at each time point of NPR-aligned rates; choice cells have a
+    significant choice coefficient (BH corrected) at any time; the time of maximal choice
+    coefficient magnitude per cell (Fig. 8d legend; Results, paragraph 3). Open details, with
+    readings. The window, (a) 8 s before to 5 s after the NPR, the firing-rate window; (b) 3 s
+    before to 3 s after. The preference, (a) the sign of the coefficient at its peak; (b) the
+    sign of its mean over significant bins. Reproduced when, under one combination, the median
+    peak time of PER choice cells is after the NPR, those of S1BF, V2L and HPC are before it, and
+    the four left fractions are within tolerance.
+- id: per-choice-cells-around-npr
+  statement: 12.2% of PER cells encoded choice side within 1 s after the NPR, against 8.0% in the
+    second before it.
+  source: Results, Perirhinal neural correlates of choice side, paragraph 3
+  quote: In total, 12.2% of PER cells encoded the choice side within 1 s after the NPR, as opposed
+    to 8.0% in the second just before NPR entry
+  expected:
+  - quantity: PER cells encoding choice within 1 s after the NPR
+    value: 12.2
+    tolerance: 1.22
+    unit: percent
+  - quantity: PER cells encoding choice in the 1 s before the NPR
+    value: 8.0
+    tolerance: 0.8
+    unit: percent
+  criterion: The GLM of fig8d-choice-peaks-after-npr-in-per; a cell encodes choice in a window
+    when its choice coefficient is significant (BH corrected) at some time point in it. Readings,
+    (a) significant at any point in the window, all PER single units as denominator; (b) peak
+    choice coefficient within the window, all PER single units as denominator. Neither 12.2% nor
+    8.0% is a whole number of the 191 PER units, so the denominator may be a subset; the
+    denominator used is reported. Reproduced when, under one reading, both values are within
+    tolerance.
+  depends_on:
+  - fig8d-choice-peaks-after-npr-in-per
+- id: fig9a-licking-defines-iop
+  statement: Rats began licking after the NPR in rewarded and unrewarded trials alike, and lick
+    rates adapted to reward delivery only after the initial outcome period (IOP), when 95% of
+    trials had a first lick.
+  source: Results, PER encodes choice and trial outcome during reward sampling, paragraph 1;
+    Figure 9a
+  quote: Importantly, lick rate adjustments to the availability of reward (delivery vs. omission)
+    occurred subsequently to this epoch
+  criterion: The IOP runs from the NPR to the time by which a first lick after the NPR has
+    occurred in 95% of trials (Methods, Lick-rate analysis; Fig. 9a legend). Its duration is not
+    reported. Readings for the trials, (a) all trials of all sessions pooled; (b) per session.
+    Lick PETHs for rewarded and unrewarded pokes; reproduced when the two lick rates do not
+    differ before the end of the IOP and do after it. The test is not given; the reading is a
+    per-bin comparison of session mean lick rates, paired t-test at p < 0.05, in 50 ms bins (a
+    standard choice).
+- id: fig10d-per-outcome-earliest
+  statement: Outcome coefficient magnitudes rose earliest in PER after the NPR; PER outcome
+    magnitudes during the IOP were higher than at a pre-poke baseline.
+  source: Results, PER encodes choice and trial outcome during reward sampling, paragraph 1;
+    Figure 10d
+  quote: During the IOP, outcome coefficient magnitudes increased earliest in PER ( Fig. 10d ). PER
+    cells had higher outcome magnitudes during the IOP compared with a pre-poke baseline
+  statistics:
+  - about: groups of the ANOVA
+    test: 1-way ANOVA
+    statistic: F = 8.385
+    p: 0.001
+    p_relation: "<"
+  - about: PER IOP against pre-poke baseline
+    test: post hoc Tukey test
+    p: 0.001
+  criterion: Per cell, a Poisson GLM on NPR-aligned rates with trial outcome, photic condition and
+    object identity as predictors (Results, paragraph 1); whether choice side is also a predictor
+    is open, as Fig. 10h shows choice coefficients from the reward phase, readings (a) without and
+    (b) with choice side. Cells with a significant outcome coefficient at any time bin; the
+    cumulative sum of outcome coefficient magnitude from the NPR, averaged over cells (Fig. 10d
+    legend). Open details, with readings. The baseline, (a) a window of the IOP's duration
+    ending at the NPR; (b) the GLM baseline epoch, 8 to 3 s before the poke (Methods, Generalized
+    linear model). The ANOVA groups, (a) per-cell cumulative sums at the end of the IOP for the 4
+    areas plus the PER baseline; (b) IOP and baseline for every area. IOP as in
+    fig9a-licking-defines-iop. Reproduced when, under one combination, PER has the highest mean
+    cumulative sum at the end of the IOP and PER IOP exceeds PER baseline in the Tukey test
+    (p < 0.05).
+  depends_on:
+  - fig9a-licking-defines-iop
+- id: fig10f-per-outcome-in-iop
+  statement: Only in PER was the share of outcome-coding cells peaking during the IOP above chance
+    (30.3%); in S1BF (7.9%), V2L (10.9%) and HPC (1.6%) it was not.
+  source: Results, PER encodes choice and trial outcome during reward sampling, paragraph 1;
+    Figure 10f
+  quote: Similarly, the number of cells that preferentially encoded the outcome during the IOP was
+    higher than expected by chance only in the PER
+  statistics:
+  - about: S1BF
+    test: proportion z-test
+    statistic: Z = −2.46
+    p: 0.99
+    corrected: Bonferroni
+  - about: V2L
+    test: proportion z-test
+    statistic: Z = −1.72
+    p: 0.96
+    corrected: Bonferroni
+  - about: PER
+    test: proportion z-test
+    statistic: Z = 2.08
+    p: 0.02
+    corrected: Bonferroni
+  - about: HPC
+    test: proportion z-test
+    statistic: Z = −10.52
+    p: 1.00
+    corrected: Bonferroni
+  expected:
+  - quantity: S1BF outcome cells peaking in the IOP
+    value: 7.9
+    tolerance: 0.79
+    unit: percent
+  - quantity: V2L outcome cells peaking in the IOP
+    value: 10.9
+    tolerance: 1.09
+    unit: percent
+  - quantity: PER outcome cells peaking in the IOP
+    value: 30.3
+    tolerance: 3.03
+    unit: percent
+  - quantity: HPC outcome cells peaking in the IOP
+    value: 1.6
+    tolerance: 0.16
+    unit: percent
+  criterion: Among cells with a significant outcome coefficient (GLM of fig10d-per-outcome-earliest),
+    the share whose peak outcome coefficient magnitude falls in the IOP; chance is the IOP's share
+    of the analysed window (uniformly distributed events), one-sided z-test of proportions
+    (Fig. 10f legend), Bonferroni corrected. The analysed window is not given; the readings are
+    (a) NPR to 5 s after; (b) 8 s before to 5 s after the NPR. Reproduced when, under one
+    combination with the GLM readings, PER is significantly above chance (p < 0.05) and the
+    others are not, with the percentages within tolerance.
+  depends_on:
+  - fig10d-per-outcome-earliest
+- id: fig10g-per-omission-majority
+  statement: During the IOP most outcome-coding PER cells fired more on unrewarded trials (18
+    error-up cells against 5 correct-up cells).
+  source: Results, PER encodes choice and trial outcome during reward sampling, paragraph 1;
+    Figure 10g
+  quote: During the IOP, the firing rate of individual PER cells did not correlate to the delivery
+    of reward itself, because the majority coded for the omission of reward
+  statistics:
+  - test: proportion z-test
+    statistic: Z = 3.285
+    p: 0.001
+    p_relation: "<"
+    n: 18 error-up and 5 correct-up PER cells
+  expected:
+  - quantity: error-up PER cells in the IOP
+    value: 18
+    tolerance: 1.8
+  - quantity: correct-up PER cells in the IOP
+    value: 5
+    tolerance: 0.5
+  criterion: The PER cells of the IOP selection; a negative outcome coefficient means a higher
+    rate on unrewarded trials (Fig. 10g legend). Readings of the selection, (a) outcome cells whose
+    peak magnitude falls in the IOP, as in fig10f-per-outcome-in-iop (23 cells would be 30.3% of
+    76); (b) cells with a significant outcome coefficient at some bin in the IOP. Sign of the
+    coefficient at its peak in the IOP. Test, a one-sample z-test of the error-up proportion
+    against 0.5 with the observed proportion in the standard error (which gives Z = 3.285 for 18
+    of 23). Reproduced when, under one reading, error-up cells are the significant majority
+    (p < 0.05) and both counts are within tolerance.
+  depends_on:
+  - fig10f-per-outcome-in-iop
+- id: fig10h-per-choice-and-outcome-in-iop
+  statement: PER encoded trial outcome and choice side simultaneously during the IOP, whereas HPC
+    and sensory regions encoded outcome after rats exited the reward port.
+  source: Results, PER encodes choice and trial outcome during reward sampling, paragraph 2;
+    Figure 10h
+  quote: Overlaid densities of preferential choice side and trial outcome encoding revealed that
+    the PER simultaneously encoded the trial outcome and choice side in the IOP, when rats sampled
+    for reward delivery
+  criterion: Densities of NPR-aligned peak times of choice and outcome coefficient magnitudes, over
+    cells significant for each predictor (Fig. 10h legend), from the reward-phase GLM with choice
+    side included (reading (b) of fig10d-per-outcome-earliest). No test is given. Reproduced when
+    the modes of both PER densities fall within the IOP and the modes of the outcome densities of
+    S1BF, V2L and HPC fall after it.
+  depends_on:
+  - fig10d-per-outcome-earliest
+  - fig9a-licking-defines-iop
