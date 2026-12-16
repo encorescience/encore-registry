@@ -35,9 +35,13 @@ the reasons and the differences from the paper's method, is
 
 Checks made on the data: the file inventory and protocols; the step currents, timing and holding
 potential against the Methods; that the voltage response starts at the command onset (step files)
-and that the capacitive transient peaks at it (IV files); that no recording is deposited twice;
-the units of every channel; the spike threshold; and the identity of the live paper's example
-recordings with the dataset's files, by md5.
+and that the capacitive transient peaks at it (IV files); that every sweep of an IV file has the
+same first step; the amplifier mode of every file (the EPSP files are current clamp); that no
+recording is deposited twice; the units of every channel; the spike threshold, with raw traces of
+the events only a -20 mV threshold counts and the step claims run without cell 22118; the passive
+fit on synthetic transients; the identity of the live paper's example recordings with the
+dataset's files, by md5; and the identity of the four models with the live paper's, through the
+Model Catalog's records.
 
 - `reproduce_masoli_2020.ipynb`: the analysis. It takes about 15 minutes: about 4 to stream the
   files and about 9 to simulate the models.

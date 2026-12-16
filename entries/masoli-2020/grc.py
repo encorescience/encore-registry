@@ -79,6 +79,13 @@ def read_abf(path, load_data=True):
     return _abf_from(io.BytesIO(fetch(f"{BASE}/{path}")), path, load_data)
 
 
+def clamp_mode(abf):
+    """The amplifier mode of channel 0 as the MultiClamp telegraph recorded it in the ABF header:
+    0 voltage clamp, 1 current clamp (None when the telegraph was off)."""
+    a = abf._adcSection
+    return int(a.nTelegraphMode[0]) if a.nTelegraphEnable[0] else None
+
+
 # ---------------------------------------------------------------------------
 # File inventory
 # ---------------------------------------------------------------------------
@@ -205,25 +212,33 @@ def delta_f_window(t_rel, which):
 # Voltage-clamp IV protocol: passive properties
 # ---------------------------------------------------------------------------
 
-def iv_transient(abf):
-    """Mean current (pA) around the first command step of the IV protocol, over all sweeps.
-    Returns (t from step onset in s, current, holding current, step in mV, onset s, step end s)."""
-    abf.setSweep(0, 0)
-    c = abf.sweepC
-    fs = abf.sampleRate
+def first_epoch(c):
+    """(holding level, onset sample, end sample, step in mV) of the first command step of a sweep."""
     nz = np.nonzero(c != c[0])[0]
     i0 = nz[0]
     i1 = i0 + np.nonzero(c[i0:] != c[i0])[0][0]
-    dv = float(c[i0] - c[0])
+    return float(c[0]), int(i0), int(i1), float(c[i0] - c[0])
+
+
+def iv_transient(abf):
+    """Mean current (pA) around the first command step of the IV protocol, over all sweeps.
+    The step's timing and size are taken from sweep 0; the first epoch of every sweep is returned
+    too, so that the notebook can show they are the same.
+    Returns (t from step onset in s, current, holding current, step in mV, onset s, step end s,
+    [first_epoch per sweep])."""
+    abf.setSweep(0, 0)
+    fs = abf.sampleRate
+    _, i0, i1, dv = first_epoch(abf.sweepC)
     pre = int(0.01 * fs)
-    seg = []
+    seg, epochs = [], []
     for s in abf.sweepList:
         abf.setSweep(s, 0)
+        epochs.append(first_epoch(abf.sweepC))
         seg.append(abf.sweepY[i0 - pre: i1])
     y = np.mean(seg, axis=0)
     hold = float(np.median(y[:pre]))
     t = (np.arange(len(y)) - pre) / fs
-    return t, y, hold, dv, i0 / fs, i1 / fs
+    return t, y, hold, dv, i0 / fs, i1 / fs, epochs
 
 
 def fit_biexp(t, y, hold):
@@ -275,6 +290,39 @@ def passive_from_fit(fit, dv_mv):
                     "fVC_kHz_2pi": 1 / (2 * np.pi * rs * cm) * 1e-3,
                     "fVC_kHz_printed": 1 / (2 * rs * cm) * 1e-3}
     return out
+
+
+def passive_from_charge(t, y, hold, fit, dv_mv):
+    """A variant of claim passive-properties that does not use the fit's amplitudes: Cm = the charge
+    of the transient (current above the fitted steady state, integrated from the step onset to the
+    end of the step) / step; Rs = tau_fast / Cm; Rm as in (a). The integral is not changed by the
+    amplifier's low-pass filter, which the fitted amplitudes are. Not a reading of the criterion;
+    shown to judge the fit. Units as in passive_from_fit."""
+    dv = dv_mv * 1e-3
+    k = t >= 0
+    q = np.sum(y[k] - hold - fit["i_ss"]) * (t[1] - t[0]) * 1e-12
+    cm = q / dv
+    rs = fit["tau_fast"] / cm
+    rm = dv / (fit["i_ss"] * 1e-12) - rs
+    return {"Cm_pF": cm * 1e12, "Rs_MOhm": rs * 1e-6, "Rm_GOhm": rm * 1e-9,
+            "fVC_kHz_2pi": 1 / (2 * np.pi * rs * cm) * 1e-3, "fVC_kHz_printed": 1 / (2 * rs * cm) * 1e-3}
+
+
+def synthetic_iv(cm_pf, rs_mohm, rm_gohm, fs, dv_mv=-10.0, filter_hz=10000.0, hold_pa=-8.0):
+    """A synthetic current response to a 100 ms voltage step through Rs into Rm parallel to Cm, as
+    iv_transient returns it (10 ms before the onset). It is computed at 1 MHz, passed through a
+    4-pole Bessel low-pass at `filter_hz` (the Methods: 'filtered at 10 kHz'; the files' telegraph
+    gives the same) and sampled at `fs`. Used to test fit_biexp and the readings on known values."""
+    from scipy.signal import bessel, lfilter
+    f_hi = 1_000_000
+    cm, rs, rm, dv = cm_pf * 1e-12, rs_mohm * 1e6, rm_gohm * 1e9, dv_mv * 1e-3
+    tau = rs * cm * rm / (rs + rm)
+    th = np.arange(int(0.110 * f_hi)) / f_hi - 0.010
+    i = np.where(th >= 0, dv / (rs + rm) + (dv / rs - dv / (rs + rm)) * np.exp(-np.clip(th, 0, None) / tau), 0.0)
+    b, a = bessel(4, filter_hz, fs=f_hi, norm="mag")
+    yh = lfilter(b, a, i * 1e12) + hold_pa
+    step = f_hi // int(fs)
+    return th[::step], yh[::step], hold_pa
 
 
 # ---------------------------------------------------------------------------
@@ -331,6 +379,35 @@ MODELS = {
     "accelerating": ("dae51b52-2229-446c-bb48-8176e2e66e7d", "SM_GrC2019_accellerating",
                      "SMGrC2019_accelerating", "34f771e9aad46a84a34ed853b0530dbd"),
 }
+
+# The live paper at the commit the claims file read (hbp-bsp-live-papers ef2fd6a) and the Model Catalog's
+# records, to show that the ids above are the models the live paper links.
+LIVE_PAPER = ("https://raw.githubusercontent.com/HumanBrainProject/hbp-bsp-live-papers/ef2fd6a/"
+              "2019/masoli_et_al_2019/masoli_et_al_2019.html")
+CATALOG = "https://model-validation-api.apps.ebrains.eu/models/"
+
+
+def catalog_record(model_id):
+    """(HTTP status, record) of a Model Catalog id; the record is None unless the status is 200."""
+    import json
+    import urllib.error
+    import urllib.request
+    try:
+        with urllib.request.urlopen(CATALOG + model_id, timeout=60) as r:
+            return r.status, json.loads(r.read())
+    except urllib.error.HTTPError as e:
+        return e.code, None
+
+
+def model_zip_names(name):
+    """The files in a model's zip (fetched from the live paper's bucket and checked against its md5)."""
+    import zipfile
+    _, zname, _, md5 = MODELS[name]
+    blob = fetch(f"{MODEL_BUCKET}/{MODEL_PREFIX}{zname}.zip")
+    if hashlib.md5(blob).hexdigest() != md5:
+        raise ValueError(f"{zname}.zip does not match its md5")
+    return zipfile.ZipFile(io.BytesIO(blob)).namelist()
+
 
 _SIM_SCRIPT = r'''
 import json, sys
