@@ -1,0 +1,49 @@
+# Questions from attempt masoli-2020-01 (author revision after verifier round 1, 2026-12-16) about
+# the claims file claims/masoli-2020.yaml. Each is asked under docs/protocol.md, "Hand over for
+# verification", on a point the verifier reported as a defect or gap in the claims file. The attempt
+# applied the claims file as written.
+dataset: ebrains:CHJG-7QC
+paper: doi:10.1038/s42003-020-0953-x
+questions:
+- claim: fig1c-finitial-linear
+  asked: 2026-12-16
+  question: The opening comment says spike detection is not described and that an upward crossing of
+    0 mV, as a standard choice, should not change the outcome. In this dataset many action potentials
+    peak between -20 and 0 mV, and the outcome of fig1c-finitial-linear changes with the threshold.
+    Should the claims file name spike detection as an open detail with readings (for example 0 mV
+    and -20 mV, or a dV/dt criterion), in place of a standard choice said not to matter?
+  passage: Methods, Patch-clamp recordings and analysis, paragraph 3 (f initial and f final from the
+    action potential frequency, with no detection method given); claims file, opening comment.
+  why: At -20 mV readings (b) and (c) of fig1c-finitial-linear pass (pooled examples R2 0.836); at 0 mV
+    no reading passes (example R2 0.117 and 0.251), as f initial falls at high currents where spikes
+    peak below 0 mV. The attempt adopted -20 mV as an assumption, which the verifier judged reasonable.
+- claim: fig3a-accelerating-own-cluster
+  asked: 2026-12-16
+  question: The expected value is 8 ± 1 accelerating cells of the paper's 63, with no fallback for a
+    dataset holding fewer cells, while the parent claim fig3a-kmeans-three-clusters compares fractions
+    when the dataset is smaller. Should this claim compare the accelerating fraction (12.7%) instead?
+  passage: Results, Average properties of GrC subtypes, paragraph 1, "The accelerating GrCs ( n = 8)
+    were already well indentified by their peculiar electrophysiological behavior".
+  why: The dataset has 28 firing cells, so a count of 8 would be 28.6%, far from the paper's 12.7%.
+    The outcome here rests on the cluster test, which fails, so it would not change; a later attempt
+    on a dataset of another size would be judged on a count that does not apply.
+- claim: fig3b-ifc-by-subtype
+  asked: 2026-12-16
+  question: Part (i) of the criterion requires the means at 10 pA to be ordered strong < mild <
+    non-adapting < accelerating. The three clusters are named by their IFC centroid at 10 pA (claim
+    fig3a-kmeans-three-clusters), and under accelerating reading (a) the accelerating cells are those
+    with IFC above 0 at 10 pA, so this ordering holds by construction. Should part (i) be judged at the
+    other low currents (below 14 pA, as the statement says) or dropped, so that the claim tests the data?
+  passage: Results, Average properties of GrC subtypes, paragraph 2, "non-adapting, mild-adapting and
+    strong-adapting GrCs showed differential adaptation at low-current injection (<14 pA)".
+  why: As written, reproduced rests on part (ii) alone, and partially reproduced (part (i) without
+    part (ii)) can be reached by any data.
+- claim: fig1-early-stable-late-diverse
+  asked: 2026-12-16
+  question: Reading (b) compares the firing rate in 0 to 100 ms with that in 400 to 500 ms. At 10 pA
+    these windows hold 0 to 6 spikes, so the change moves in steps of 50 to 100% and cannot test a
+    bound of about 20%. Should reading (b) use longer windows, or be dropped?
+  passage: Results, Different electroresponsive properties in cerebellar GrCs, paragraph 1, "While
+    changes in the initial 500 ms were less than about ±20%"; Figure 1 legend.
+  why: Reading (b) gives |Delta f 0-500| within 22% in 10 of 22 cells at -20 mV, mostly where the two
+    windows hold the same count. Reading (a) also fails (9 of 26), so the outcome here would not change.
