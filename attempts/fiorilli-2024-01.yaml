@@ -1,0 +1,418 @@
+schema_version: 3
+id: fiorilli-2024-01
+datasets:
+- archive: ebrains
+  id: AM91-2D
+  version: v1
+  doi: 10.25493/AM91-2D
+  relation: primary
+paper: doi:10.1093/cercor/bhae002
+date: '2026-12-16'
+entry: fiorilli-2024
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-5
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/49728063082
+outcomes:
+- claim: unit-counts
+  outcome: not_reproduced
+  notebook: reproduce_fiorilli_2024.ipynb
+  output: claim:unit-counts
+  measured: [25, 88, 129, 302, 124, 177, 250, 477, 220]
+  notes: The dataset holds 25 sessions (7, 10, 4 and 4 per rat), not 27. Single units by the
+    Methods' criteria, computed from the spikes, are S1BF 88, V2L 129, PER 302 and HPC 124 under the
+    files' area labels; only S1BF is within 10% of the paper. All units are 177, 250, 477 and 220
+    against 203, 488, 257 and 307. Counting rat-27's units on tetrodes named per or peri (area
+    'unkown' in the files) as V2L, which Supplementary Table S1 suggests, gives 243 V2L and 188 PER
+    single units and 456 and 271 units in all, so that PER and the all-unit counts of V2L and PER
+    are within tolerance, while V2L single units and HPC (124 single, CA1 40, CA3 47, DG 21) are
+    not. The files' own good_unit flag marks 317 units.
+  deviations:
+  - Single units were selected from the spikes by the Methods' criteria (ISI violations under
+    1.2 ms below 0.5%, the files' isolation_distance above 5, mean rate above 0.5 Hz from 8 s
+    before to 5 s after the NPR), as the files do not mark the paper's selection.
+  - Areas come from the files' tetrode_area (rat-14, rat-26), area (rat-16, whose CA1 Ventral,
+    HC_DV, LEC, TEA and MTPa units are left out) and, for rat-27's 'unkown' units, the tetrode name.
+    HPC is kept for rat-14 and rat-16 only, as the paper recorded HPC in 2 rats (Results, Behavioral
+    results and multi-area electrophysiology, paragraph 2) and Table S1 gives 0 HPC units for two
+    rats; this leaves out 10 units of rat-26 and 31 of rat-27 on hippocampal tetrodes.
+- claim: fig1d-above-chance
+  outcome: reproduced
+  notebook: reproduce_fiorilli_2024.ipynb
+  output: claim:fig1d-above-chance
+  notes: Per session fraction correct, V 0.718, T 0.734, VT 0.851 and catch 0.528. Against 0.5,
+    T(24) = 14.03, 15.29 and 26.07 (corrected p below 1e-11) for V, T and VT, and T(20) = 0.61 for
+    catch trials (corrected p 1). Against the mean catch performance V, T and VT are also above
+    (T = 12.2 to 24.0). The test has 24 degrees of freedom (25 sessions) where the paper has 27;
+    rat-27's 4 sessions have no catch trials, so catch performance rests on 21 sessions.
+  deviations:
+  - 25 sessions, against 28 values implied by the paper's 27 degrees of freedom.
+- claim: fig1d-multisensory-better
+  outcome: reproduced
+  notebook: reproduce_fiorilli_2024.ipynb
+  output: claim:fig1d-multisensory-better
+  notes: With catch trials among the groups, F = 28.63 (p 3.6e-13), Tukey VT against V p = 0.0008
+    and against T p = 0.0043; without catch trials, F = 23.95 and both p below 0.001. V and T do
+    not differ (p 0.96 and 0.71).
+- claim: fig1e-multisensory-regardless-of-touches
+  outcome: reproduced
+  notebook: reproduce_fiorilli_2024.ipynb
+  output: claim:fig1e-multisensory-regardless-of-touches
+  notes: Touch epochs (runs of consecutive touch frames) between sample start and retraction. Over
+    0 to 21 touches, the range shared by T and VT trials, the VT linear fit lies above the T fit at
+    every count, by 0.092 to 0.188 with trials pooled (1181 T, 756 VT trials) and by 0.113 to 0.179
+    with per-session fractions. Few VT trials have more than 12 touches (under 10 per count).
+- claim: fig2d-per-no-sampling-preference
+  outcome: not_reproduced
+  notebook: reproduce_fiorilli_2024.ipynb
+  output: claim:fig2d-per-no-sampling-preference
+  measured: [0.139, 0.114, 0.14, 0.266]
+  notes: Under axis (b), 8 s from sample start (sampling chance 0.040), PER cells peak during
+    sampling in 13.9% of 302 (Z = 4.98, corrected p below 0.001); under axis (a), 8 s before to 5 s
+    after the NPR (chance 0.025), in 8.9% (Z = 3.95, p = 0.0002). Both are above chance, and the
+    claim of absence fails under both axes and both area variants (10.1% and 15.4% for PER under
+    variant B). S1BF and V2L are 11.4% and 14.0% under (b), near the paper's 11.8 and 11.9; HPC
+    26.6%. The median sampling epoch is 0.32 s, so no 8 s axis gives the 0.12 sampling chance that
+    the paper's Z implies. Measured values are reading (b), in the order PER, S1BF, V2L, HPC.
+  deviations:
+  - Trials are V, T and VT trials with sample start, retraction and poke in that order (2974 of
+    3554); warping to the median times over all of them (Results, Tactile and visual stimulation,
+    paragraph 1; Fig. 2c legend). Times before sample start and after the NPR are shifted with the
+    nearest anchor, a standard choice.
+  - The convolved rate uses an alpha kernel as elephant defines it, centred on its median
+    (elephant's default); the paper names an alpha kernel with sigma 100 ms (Methods, Surgical
+    procedures and electrophysiology) but not its centring, a detail that only shifts rates by a
+    few tens of ms.
+- claim: fig2c-sensory-choice-phase
+  outcome: partially_reproduced
+  notebook: reproduce_fiorilli_2024.ipynb
+  output: claim:fig2c-sensory-choice-phase
+  measured: [0.511, 0.512]
+  notes: S1BF and V2L cells peak in the choice phase above chance under every reading (axis b
+    0.511 and 0.512, chance 0.158, Z = 6.63 and 8.03; axis a 0.420 and 0.457, chance 0.097). Under
+    axis (a) S1BF is within 0.40 plus or minus 0.04 and V2L is above 0.39 plus or minus 0.039;
+    under (b) both are above; under area variant B with axis (a) V2L is 0.350, just below. No
+    reading puts both within tolerance.
+- claim: fig2e-per-post-npr-preference
+  outcome: partially_reproduced
+  notebook: reproduce_fiorilli_2024.ipynb
+  output: claim:fig2e-per-post-npr-preference
+  measured: [0.232, 0.25, 0.178, 0.089]
+  notes: PER cells peak in the second after the NPR above chance (axis b 23.2%, chance 0.125,
+    Z = 4.40; axis a 19.2%, chance 0.077, Z = 5.08), below 28.1 (or 29.4) within 10%. S1BF is also
+    above chance (25.0%, corrected p 0.014; 23.9%, p 0.0007), against the claim. V2L is above
+    chance under axis (a) (16.3%, p 0.017) and not under (b) (17.8%, p 0.23); HPC under neither
+    (8.9%, 8.1%). Measured values are axis (b), in the order PER, S1BF, V2L, HPC.
+- claim: fig3d-light-onset-v2l-hpc
+  outcome: partially_reproduced
+  notebook: reproduce_fiorilli_2024.ipynb
+  output: claim:fig3d-light-onset-v2l-hpc
+  measured: [15.5, 25.6, 10.5, 10.5]
+  notes: V2L is above chance for V > T and VT > T under every reading (spike count 25.6% and
+    15.5%; convolved rate 28.7% and 17.8%; corrected p at most 0.004). HPC is above chance for both
+    with the convolved rate (12.9%, p x8 0.035; 16.9%, p x8 0.0016) and not with the spike count
+    (10.5% for both, p x4 0.092). With the convolved rate V2L V > T (28.7%) and HPC V > T (12.9%)
+    are within tolerance, V2L VT > T (17.8% against 34.0 or 31.0) and HPC VT > T (16.9% against
+    13.7) are not; no combination puts all four within. HPC V > T with the convolved rate depends
+    on the seed (p x4 0.017, 0.054, 0.017, 0.031, 0.031 over the five seeds); the outcome does not.
+    Surrogate false-positive rates are 0.039 to 0.049, so p0 = 0.05 and the surrogate p0 agree.
+    Every session has V, T and VT trials, so the two denominator readings are the same units.
+    Measured values are the spike-count reading, in the order V2L VT > T, V2L V > T, HPC VT > T,
+    HPC V > T.
+- claim: fig3d-light-onset-absent-s1bf-per
+  outcome: not_reproduced
+  notebook: reproduce_fiorilli_2024.ipynb
+  output: claim:fig3d-light-onset-absent-s1bf-per
+  measured: [8.0, 7.0, 6.8, 14.2]
+  notes: S1BF is not above chance under any reading (5.7 to 9.1%, corrected p at least 0.36). PER
+    is above chance for V > T under both rate readings (14.2% and 16.2%, Z = 4.59 and 5.29,
+    corrected p below 0.001) and for VT > T with the convolved rate (11.3%, p x4 0.0012), under
+    all five seeds. PER VT > T by spike count is 7.0% (p x4 0.36). Per rat, PER V > T is 3.1%
+    (rat-14), 12.7% (rat-16), 30.4% (rat-26) and 11.4% (rat-27).
+- claim: fig3e-v2l-touch-suppresses-light
+  outcome: partially_reproduced
+  notebook: reproduce_fiorilli_2024.ipynb
+  output: claim:fig3e-v2l-touch-suppresses-light
+  measured: [33.3, 0.0, 30.8, 0.0]
+  notes: Among V2L light cells, suppression by touch is significant (spike count 11 of 33, 33.3%,
+    Z = 3.76, p x4 0.0003; convolved rate 15 of 37, 40.5%) and enhancement is not (0% and 2.7%).
+    In HPC neither is (suppressed 4 of 13, 30.8%, p x4 0.054; 3 of 16, 18.8%, p x4 0.19; enhanced
+    0%). The pattern of significance holds under all five seeds and both p0 readings; the
+    percentages are not within tolerance (V2L suppressed 33 to 41% against 10.9). Measured values
+    are the spike-count reading.
+- claim: fig4c-touch-s1bf-hpc
+  outcome: partially_reproduced
+  notebook: reproduce_fiorilli_2024.ipynb
+  output: claim:fig4c-touch-s1bf-hpc
+  measured: [46.6, 37.1, 47.7, 41.1]
+  notes: S1BF and HPC are above chance for T > V and VT > V under both windows (S1BF 46.5 to
+    48.9%, HPC 37.1 to 43.5%, corrected p below 0.001, all five seeds), at about twice the paper's
+    19.3, 18.0, 28.1 and 29.5%. Sampling lasts longer in T and VT trials (medians 0.44 and 0.40 s)
+    than in V trials (0.21 s). Measured values are window (a).
+- claim: fig4c-touch-absent-v2l-per
+  outcome: not_reproduced
+  notebook: reproduce_fiorilli_2024.ipynb
+  output: claim:fig4c-touch-absent-v2l-per
+  measured: [31.8, 45.4, 21.8, 25.1]
+  notes: V2L (21.8 to 31.8%) and PER (25.1 to 45.7%) are above chance for both contrasts under
+    both windows (Z 4.5 to 14.2, corrected p below 0.001, all five seeds). Measured values are
+    window (a).
+- claim: fig4e-touch-onset-s1bf-only
+  outcome: partially_reproduced
+  notebook: reproduce_fiorilli_2024.ipynb
+  output: claim:fig4e-touch-onset-s1bf-only
+  measured: [36.4, 10.1, 7.6, 5.6]
+  notes: All 25 sessions have at least 30 touch onsets (48 to 500). S1BF units are modulated above
+    chance (32 of 88, 36.4%, Z = 6.12, corrected p below 0.001; 37.5% under the other four seeds);
+    PER (7.6%, p x4 0.17) and HPC (5.6%) are not. V2L is not under the claim's seed (10.1%, p x4
+    0.11) but is under seeds +1000, +2000 and +3000 (12.4 to 14.0%, p x4 0.007 to 0.022). S1BF is
+    above chance and the percentages outside tolerance under every seed, so the outcome does not
+    change. Half the significant S1BF units fire less after touch onset (16 of 32 with AUROC above
+    0.5).
+- claim: hpc-subfields-pooled
+  outcome: reproduced
+  notebook: reproduce_fiorilli_2024.ipynb
+  output: claim:hpc-subfields-pooled
+  notes: Only rat-16's HPC units carry subregion labels (40 CA1, 47 CA3, 21 DG single units);
+    rat-14's are labelled HPC. No pair of subregions differs on any of the 5 measures after
+    Bonferroni over 15 tests (smallest corrected p 0.33, V > T in CA1 20.0% against CA3 4.3%).
+  deviations:
+  - Tested on rat-16's units only, as rat-14's HPC units have no subregion label.
+- claim: fig5f-v2l-visual-object-cells
+  outcome: blocked
+  blocked_by: methods_underspecified
+  notebook: reproduce_fiorilli_2024.ipynb
+  output: claim:fig5f-v2l-visual-object-cells
+  notes: The analysis ran under both tests of the criterion, both BH spans and two units of the
+    rate. With the rate in Hz, 60.5 to 75.2% of V2L units code object in visual trials; with
+    spikes per 100 ms, 0.8 to 1.6%; the paper reports 9.2%. The paper's chance level for this
+    selection is about 0.05 (its Z values fit p0 = 0.05, claims file). With shuffled object labels
+    this procedure selects about 40 to 60% of units with the rate in Hz and under 1% with spikes per
+    100 ms, so it is not the paper's procedure (protocol, chance levels). The Methods say neither in
+    what unit the rate enters the Poisson model nor how the Z statistic "comparing the explained
+    variance against a model fit in which the tested predictor had no relation to the firing
+    rates" is formed, and the Poisson test depends on both. Question for the paper's authors (see
+    findings).
+- claim: v2l-object-a-preference
+  outcome: blocked
+  blocked_by: metadata_insufficient
+  notes: The files code the objects as -1 and 1 (and -2 and 2 in two rat-27 sessions) and do not
+    say which is the paper's object A; the claim needs those labels. It also depends on the
+    selection of fig5f-v2l-visual-object-cells, which is blocked.
+- claim: fig5f-no-object-cells-other-areas
+  outcome: blocked
+  blocked_by: methods_underspecified
+  notebook: reproduce_fiorilli_2024.ipynb
+  output: claim:fig5f-no-object-cells-other-areas
+  notes: Same GLM test as fig5f-v2l-visual-object-cells, blocked for the same reason. With the
+    rate in Hz, 42 to 73% of S1BF, PER and HPC units code object in either modality; with spikes
+    per 100 ms, 0 to 1.6%.
+- claim: v2l-object-auroc-control
+  outcome: blocked
+  blocked_by: methods_underspecified
+  notes: Depends on the object-coding V2L cells of fig5f-v2l-visual-object-cells, which is blocked.
+    Not run.
+- claim: fig6a-v2l-population-visual-object
+  outcome: blocked
+  blocked_by: too_large
+  notebook: reproduce_fiorilli_2024.ipynb
+  output: decoding-estimate
+  notes: One random-forest fit of 200 trees on data of the method's size takes about 0.25 s here. This
+    claim alone needs about 5.8 million fits (4 areas, 2 modalities, 2 choice sides, 200 steps,
+    9 folds, 100 repetitions, and as many for 100 shuffles), of the order of 100 h on 4 cores (98 h in the executed run). Not run.
+- claim: fig6b-s1bf-population-tactile-object
+  outcome: blocked
+  blocked_by: too_large
+  notes: The decoder of fig6a-v2l-population-visual-object (of the order of 100 h on 4 cores). Not run.
+- claim: fig6c-per-hpc-no-object-decoding
+  outcome: blocked
+  blocked_by: too_large
+  notes: The decoder of fig6a-v2l-population-visual-object (of the order of 100 h on 4 cores). Not run.
+- claim: fig6f-hpc-amodal-object-after-npr
+  outcome: blocked
+  blocked_by: too_large
+  notes: A trial-type decoder of the same cost per fit as fig6a's, over 4 areas, the NPR-aligned
+    steps and 100 repetitions with shuffles; tens of hours at the measured 0.25 s per fit. Not run.
+- claim: fig6e-modality-decoding
+  outcome: blocked
+  blocked_by: too_large
+  notes: Depends on the trial-type decoder of fig6f-hpc-amodal-object-after-npr, too large. Not
+    run.
+- claim: fig6e-choice-decoding-all-areas
+  outcome: blocked
+  blocked_by: too_large
+  notes: Depends on the trial-type decoder of fig6f-hpc-amodal-object-after-npr, too large. Not
+    run.
+- claim: fig7b-hpc-crossmodal-object
+  outcome: blocked
+  blocked_by: too_large
+  notebook: reproduce_fiorilli_2024.ipynb
+  output: decoding-estimate
+  notes: The cross-modal decoder through the 12 s ITI needs about 10 million fits (4 areas, about
+    1400 steps, 9 folds, 100 repetitions and shuffles), of the order of 170 h on 4 cores (172 h in the executed run). Not run.
+- claim: fig7c-no-crossmodal-object-other-areas
+  outcome: blocked
+  blocked_by: too_large
+  notes: The decoder of fig7b-hpc-crossmodal-object (of the order of 170 h on 4 cores). Not run.
+- claim: per-no-object-multisensory
+  outcome: blocked
+  blocked_by: too_large
+  notes: The within-modality decoder of fig6a-v2l-population-visual-object on VT trials, of the
+    same order of cost. Not run.
+- claim: fig8b-per-no-choice-at-turn
+  outcome: not_reproduced
+  notebook: reproduce_fiorilli_2024.ipynb
+  output: claim:fig8b-per-no-choice-at-turn
+  notes: In the first second after sample start the percentage of choice-significant PER cells
+    exceeds 5% (corrected) at 93 of 100 steps, up to 25.5%, and 59.6% of PER cells are significant
+    at some step against a surrogate rate of 38.4% (Z = 7.52, corrected p 1e-13). The result holds
+    under all five seeds (93 to 99 steps) and in each rat (52.6 to 69.6% of PER cells). S1BF, V2L
+    and HPC also exceed chance (80, 90 and 72 steps).
+- claim: fig8c-per-choice-decoding-after-npr
+  outcome: blocked
+  blocked_by: too_large
+  notes: A random-forest decoder of 200 trees over warped time steps, 4 areas, 2 modalities and
+    100 repetitions with shuffles, of the order of fig6a-v2l-population-visual-object (tens of
+    hours at 0.25 s per fit). Not run.
+- claim: fig8d-choice-peaks-after-npr-in-per
+  outcome: blocked
+  blocked_by: methods_underspecified
+  notebook: reproduce_fiorilli_2024.ipynb
+  output: claim:fig8d-choice-peaks-after-npr-in-per
+  notes: Rests on the GLM test of fig5f-v2l-visual-object-cells, whose chance level is far from
+    the paper's under both rate units, so the choice-cell selection is not the paper's. With the
+    rate in Hz almost every unit is a choice cell (288 to 302 of 302 PER units). None of the 16
+    combinations of test, rate unit, window and preference reading satisfies the criterion; the
+    median peak of PER choice cells is before the NPR under window (a) (-0.37 s) and after under
+    (b) (0.24 s, where V2L and HPC also peak after it), and the PER left fraction is 0.42 to 0.46
+    against 0.622 (rate in Hz).
+- claim: per-choice-cells-around-npr
+  outcome: blocked
+  blocked_by: methods_underspecified
+  notebook: reproduce_fiorilli_2024.ipynb
+  output: claim:per-choice-cells-around-npr
+  notes: Same GLM selection as fig8d-choice-peaks-after-npr-in-per. PER choice cells within 1 s
+    after and before the NPR are 83.8 to 94.7% and 86.1 to 95.0% with the rate in Hz, and 5.6 to
+    7.9% and 8.9 to 12.3% with spikes per 100 ms (reading a); 1.0 to 17.9% and 5.6 to 18.5% by the
+    peak (reading b). None matches 12.2% and 8.0%.
+- claim: fig9a-licking-defines-iop
+  outcome: not_reproduced
+  assumed: true
+  notebook: reproduce_fiorilli_2024.ipynb
+  output: claim:fig9a-licking-defines-iop
+  notes: First licks at the chosen port follow the poke at the same median latency in rewarded and
+    unrewarded trials (0.305 and 0.314 s). The IOP is 1.92 s with trials pooled and 0.52 s as the
+    median of the sessions' 95th percentiles (one session's is 1284 s, as its chosen-port licks are
+    missing in over 5% of trials). Lick rates already differ before the end of the IOP, from
+    0.275 s with sessions paired (2 of 10 bins before 0.52 s, 27 of 38 before 1.92 s) and from
+    0.075 s with trials pooled, and differ in nearly every bin after it (47 of 50, 22 of 22). The
+    outcome rests on the tests the claims file names as the attempt's choice.
+  deviations:
+  - Licks are the beam-break onsets of the lick sensor at the chosen port (lick_L or lick_R,
+    state 'broken', channels marked valid), as the files give no description of the states.
+- claim: fig10d-per-outcome-earliest
+  outcome: blocked
+  blocked_by: methods_underspecified
+  notebook: reproduce_fiorilli_2024.ipynb
+  output: claim:fig10d-per-outcome-earliest
+  notes: Rests on the GLM outcome-cell selection, whose test is blocked under
+    fig5f-v2l-visual-object-cells. In none of the 64 combinations of test, rate unit, model, IOP,
+    baseline and ANOVA groups does PER have the highest cumulative outcome magnitude (HPC is highest
+    in all) with PER's IOP above its baseline in the Tukey test.
+- claim: fig10f-per-outcome-in-iop
+  outcome: blocked
+  blocked_by: methods_underspecified
+  notebook: reproduce_fiorilli_2024.ipynb
+  output: claim:fig10f-per-outcome-in-iop
+  notes: Same GLM selection. In none of the 32 combinations is PER alone above chance; with the
+    rate in Hz, model (a), IOP 1.92 s and window (b), PER is 25.2% (p below 0.001) but S1BF, V2L and
+    HPC are also above chance (23.9, 22.5, 35.5%).
+- claim: fig10g-per-omission-majority
+  outcome: blocked
+  blocked_by: methods_underspecified
+  notebook: reproduce_fiorilli_2024.ipynb
+  output: claim:fig10g-per-omission-majority
+  notes: Same GLM selection. No combination gives a significant error-up majority near 18 to 5;
+    with the rate in Hz correct-up cells are the majority (for example 45 error-up against 76
+    correct-up), with spikes per 100 ms the counts are 0 to 14 against 1 to 6.
+- claim: fig10h-per-choice-and-outcome-in-iop
+  outcome: blocked
+  blocked_by: methods_underspecified
+  notebook: reproduce_fiorilli_2024.ipynb
+  output: claim:fig10h-per-choice-and-outcome-in-iop
+  notes: Same GLM selection. The mode of the PER outcome peak times is 4.45 s after the NPR (rate
+    in Hz) or before the NPR (spikes per 100 ms), never in the IOP; the PER choice mode is 0.15 s
+    (Hz), inside both IOP readings.
+findings:
+- kind: data_missing
+  about: data
+  severity: major
+  statement: The dataset holds 25 sessions (rat-14 7, rat-16 10, rat-26 4, rat-27 4); the paper
+    reports 27 sessions from the same 4 rats. Which two are missing is not said.
+  notebook: reproduce_fiorilli_2024.ipynb
+  output: finding-sessions
+  versions: [v1]
+- kind: metadata_insufficient
+  about: data
+  severity: major
+  statement: Most of rat-27's units (247 of 288) have tetrode_area 'unkown' and area 'unkown' or
+    'no_data', with only a tetrode name (per, peri, vis, Hipc); rat-16's units have no
+    tetrode_area and give their area in a different field, which includes areas outside the
+    paper's four (CA1 Ventral, HC_DV, LEC, TEA, MTPa). The units' recording areas, which every
+    per-area analysis needs, cannot be read from the files for rat-27, and the tetrode names give
+    counts unlike the paper's (next finding).
+  notebook: reproduce_fiorilli_2024.ipynb
+  output: finding-area-labels
+  versions: [v1]
+- kind: other
+  about: data
+  severity: major
+  statement: Unit counts per rat and area differ from the paper's Supplementary Table S1. Under the
+    files' labels the rats have 252, 496, 177 and 288 units (Table S1 252, 556, 245 and 203 in its
+    rat order, which is not named), and the areas 177 S1BF, 250 V2L, 477 PER and 220 HPC against
+    203, 488, 257 and 307. For rat-14 the totals agree (252) but the areas do not (V2L 48, PER 92,
+    HPC 40 against 57, 45 and 78 for Table S1's rat 1). Counting rat-27's per/peri tetrodes as V2L
+    brings the area totals close to the paper's, which suggests that the tetrode names do not give
+    the areas the paper assigned from histology.
+  notebook: reproduce_fiorilli_2024.ipynb
+  output: finding-unit-counts
+  versions: [v1]
+- kind: metadata_insufficient
+  about: data
+  severity: major
+  statement: The trial table's object column holds -2, -1, 1 and 2 (the values -2 and 2 in 74
+    trials of rat-27's sessions 191128 and 191204), with no description; the paper has two objects,
+    A and B, and the files do not say which code is which object. In correct trials -2 goes with
+    the side of -1 and 2 with that of 1.
+  notebook: reproduce_fiorilli_2024.ipynb
+  output: finding-object-codes
+  versions: [v1]
+- kind: other
+  about: data
+  severity: minor
+  statement: The session files are Python pickles of neo 0.8 objects, which current neo (0.14)
+    cannot unpickle (a reconstructor's signature changed); the dataset's own loader needs Python
+    3.7 and neo 0.8. This attempt read them with an unpickler that replaces the neo classes.
+- kind: methods_unavailable
+  about: paper
+  statement: Question for the paper's authors. In the GLM (Methods, Generalized linear model), in
+    what unit did the convolved rate enter the Poisson regression (spikes per second, or spikes per
+    time bin), and how was the Z statistic that compares "the explained variance against a model
+    fit in which the tested predictor had no relation to the firing rates" formed (the Wald z of
+    the coefficient, a likelihood-ratio comparison with the reduced fit, or a comparison with fits
+    on permuted labels)? With the rate in Hz about half the units are significant with shuffled
+    labels, with spikes per 100 ms under 1%, while the reported Z values imply about 5%; this
+    attempt blocked the nine GLM claims on it.
+- kind: methods_unavailable
+  about: paper
+  statement: Question for the paper's authors. What was the extent of the time-warped axis of
+    Fig. 2c to 2e on which chance levels were computed? The median sampling epoch in the data is
+    0.32 s, so the sampling chance of about 0.12 that the reported Z values imply would need an axis
+    of under 3 s, while the 0.125 implied for the 1 s after the NPR needs an 8 s axis.
