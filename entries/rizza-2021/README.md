@@ -19,7 +19,7 @@ folders. The paper's models, reconstructions and circuit simulations are not in 
 | Pause after steps lengthens with current | Reproduced |
 | EPSC facilitation then depression, stronger at higher frequency | Partially reproduced |
 | Burst delay of about 50 ms at 100 Hz | Not reproduced |
-| Burst frequency increase at 100 Hz | Blocked: one cell |
+| Burst frequency increase at 100 Hz | Blocked: the other cells' sweeps are not deposited |
 | Model comparisons (five claims) | Blocked: the four models are not public |
 | Morphology and circuit simulations (seven claims) | Blocked: not public |
 
@@ -32,12 +32,16 @@ The record, with the reasons and the differences from the paper's method, is
 - `reproduce_rizza_2021.ipynb`: the analysis, about four minutes, most of it streaming the 64 MB of
   files from the EBRAINS data proxy.
 - `scs.py`: loading the ABF files in memory, spike features (eFEL and the Methods' definitions),
-  passive properties from the IV test pulse, and EPSC amplitudes.
+  passive properties from the IV test pulse, stimulus onsets and EPSC amplitudes (tested on a
+  synthetic train in the notebook), and spike detection by rate of rise.
 
 Checks made in the notebook: units, sampling rates and ranges of every file; the command epochs
 against the responses (IV transient, step onset, stimulus artefacts at the train times); duplicate
-recordings (none); the counts of cells per protocol against the paper. Problems found: Subject13's
+recordings (none); the counts of cells per protocol against the paper; the stored holding command
+and amplifier telegraphs; spikes missed by the -20 mV rule (none in the cells used); the stimulus
+onsets against the protocol's train epochs. Problems found: Subject13's
 voltage recordings labelled pA with values that are not mV, a file whose name gives the wrong train
 frequency, single sweeps where the paper averaged 10, fewer cells than the paper for three
 protocols, current step files recorded with an unstated holding current, two very leaky cells,
-folder dates that differ from recording dates, and a data descriptor that disagrees with the paper.
+folder dates that differ from recording dates, a data descriptor that disagrees with the paper, and
+a cell (Subject04) whose spikes shrink below -20 mV in its later recordings with nothing to mark it.

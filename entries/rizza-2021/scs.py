@@ -135,8 +135,13 @@ def efel_features(v, sr, t_start_ms, t_end_ms, threshold=SPIKE_THRESHOLD):
     """eFEL features with default settings except the threshold (reading (a)).
 
     Feature names as the claims file lists them: AP_amplitude, AP_duration_half_width,
-    AHP_depth_abs, AP_begin_voltage, mean_frequency, Spikecount.
+    AHP_depth_abs, AP_begin_voltage, mean_frequency, Spikecount. Pass only the segment to be
+    analysed (the 10 s, or the 2 s step) with the stimulus window covering it: eFEL finds peaks
+    over the whole trace but spike onsets only inside the stimulus window, and when the counts
+    differ it returns no AP_amplitude or AP_duration_half_width. eFEL's reason for each feature
+    it does not return is kept under "errors".
     """
+    import warnings
     import efel
     efel.reset()
     efel.set_setting("Threshold", threshold)
@@ -144,8 +149,11 @@ def efel_features(v, sr, t_start_ms, t_end_ms, threshold=SPIKE_THRESHOLD):
     trace = {"T": t, "V": v, "stim_start": [t_start_ms], "stim_end": [t_end_ms]}
     names = ["AP_amplitude", "AP_duration_half_width", "AHP_depth_abs", "AP_begin_voltage",
              "mean_frequency", "Spikecount"]
-    r = efel.get_feature_values([trace], names, raise_warnings=False)[0]
-    out = {}
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always")
+        r = efel.get_feature_values([trace], names, raise_warnings=True)[0]
+    out = {"errors": sorted({str(w.message).split("feature is not found. ")[-1][:160]
+                             for w in caught if "Error while calculating" in str(w.message)})}
     for n in names:
         x = r[n]
         out[n] = np.nan if x is None or len(x) == 0 else float(np.mean(x))
@@ -174,11 +182,14 @@ def passive(abf, dv_mv=-10.0, transient_ms=10.0, ss_ms=(10.0, 20.0)):
     The pulse is the IV protocol's first epoch (100 ms at -10 mV, identical in the 8 sweeps,
     which are averaged). Baseline: the holding segment before the pulse. Steady state: the
     current "after termination of the transient" (Methods), taken as the mean from 10 to 20 ms
-    after onset (standard choice: the slow time constant is 2 to 5 ms, so the transient has
-    ended; some cells drift slowly later in the pulse, so the end of the pulse is shown as a
-    variant, `ss_ms=(80, 100)`). Charge: the integral of the current above the steady state
-    over the transient, onset to 10 ms (criterion: "charge above the steady-state current").
-    Fits from the transient's peak to 10 ms (standard choice).
+    after onset (standard choice; the slow time constant is 0.7 to 6.4 ms, so in the cells with
+    the slowest relaxation the transient has not fully ended by 10 ms, and some cells drift
+    later in the pulse: the end of the pulse, `ss_ms=(80, 100)`, and a 30 ms charge window,
+    `transient_ms=30`, are shown as variants). Charge: the integral of the current above the
+    steady state over the transient, onset to `transient_ms` (criterion: "charge above the
+    steady-state current"). Fits from the transient's peak to `transient_ms` (standard
+    choice); the fitted parameters are returned (`fit1`, `fit2`, from `fit_start_ms`) so that
+    the notebook can draw them.
     """
     y = sweeps(abf).mean(axis=0)
     sr = abf.dataRate
@@ -193,10 +204,11 @@ def passive(abf, dv_mv=-10.0, transient_ms=10.0, ss_ms=(10.0, 20.0)):
     pk = int(np.argmax(np.abs(seg[:int(0.002 * sr)])))
     tt = np.arange(len(seg) - pk) / sr * 1000  # ms
     yy = seg[pk:pk + len(tt)]
-    res = dict(base=base, iss=iss, cm_pF=cm, rin_MOhm=rin, peak_pA=seg[pk])
+    res = dict(base=base, iss=iss, cm_pF=cm, rin_MOhm=rin, peak_pA=seg[pk], fit_start_ms=pk / sr * 1000,
+               fit1=None, fit2=None)
     try:
         p1, _ = curve_fit(_exp1, tt, yy, p0=[yy[0], 0.3, 0], maxfev=20000)
-        res["tau1_ms"] = abs(p1[1])
+        res["tau1_ms"] = abs(p1[1]); res["fit1"] = p1
     except RuntimeError:
         res["tau1_ms"] = np.nan
     try:
@@ -204,6 +216,7 @@ def passive(abf, dv_mv=-10.0, transient_ms=10.0, ss_ms=(10.0, 20.0)):
                           maxfev=50000)
         taus = sorted([abs(p2[1]), abs(p2[3])])
         res["tau_fast_ms"], res["tau_slow_ms"] = taus
+        res["fit2"] = p2
     except RuntimeError:
         res["tau_fast_ms"] = res["tau_slow_ms"] = np.nan
     for key, lab in [("tau_fast_ms", "a"), ("tau1_ms", "b")]:
@@ -234,7 +247,15 @@ def step_levels(abf):
 # ---------------------------------------------------------------- EPSCs
 
 def stim_times(y, sr, n_expected):
-    """Stimulus artefact onsets: the largest jumps of the current, grouped 1 ms apart."""
+    """Stimulus artefact onsets: the first sample of each artefact.
+
+    The largest jumps of the trace, grouped 1 ms apart, locate the artefacts. Each stimulus is
+    a 0.2 ms pulse (Methods, "0.2 ms") whose artefact has a leading and a trailing edge of
+    similar size; the onset is the earliest jump within the 0.3 ms before the largest one that
+    is at least half its size, so that the leading edge is returned whichever edge is larger
+    (standard choice; checked on a synthetic square artefact in the notebook, and on the real
+    traces against the protocol's train epoch).
+    """
     d = np.abs(np.diff(y))
     order = np.argsort(d)[::-1]
     picked = []
@@ -243,29 +264,79 @@ def stim_times(y, sr, n_expected):
             picked.append(i)
         if len(picked) == n_expected:
             break
-    return np.sort(np.array(picked))
+    back = int(round(0.0003 * sr))
+    onsets = []
+    for j in picked:
+        lo = max(0, j - back)
+        onsets.append(lo + int(np.argmax(d[lo:j + 1] >= 0.5 * d[j])) + 1)
+    return np.sort(np.array(onsets))
 
 
-def epsc_amplitudes(y, sr, stims, base_reading="a", blank_ms=1.0, pre_ms=0.3):
+def epsc_amplitudes(y, sr, stims, base_reading="a", blank_ms=0.5, pre_ms=0.3, smooth_ms=0.3,
+                    shift_ms=0.0, return_times=False):
     """EPSC amplitudes along a train (Methods: "EPSC amplitude value was calculated as the
     difference between peak and base").
 
-    Peak: the most negative current from `blank_ms` after each stimulus to the next
-    stimulus (or 10 ms for the last), after a 0.3 ms running mean (standard choice); the
-    artefact is blanked for 1 ms (standard choice, the artefacts last under 1 ms).
-    Base: reading (a) the mean of the `pre_ms` before each stimulus; (b) the mean of the 100 ms
-    before the train (criterion).
+    `stims` are artefact onsets (`stim_times`). Each artefact is blanked from 1 sample before
+    its onset to `blank_ms` after it (standard choice: the 0.2 ms pulse and its recovery are
+    over by 0.5 ms in every train but Subject06's, whose recovery is outward; 1 ms is shown as
+    a variant). Peak: the most negative current, after a 0.3 ms running mean (standard choice),
+    in the window from `shift_ms` after a stimulus to `shift_ms` after the next one (the last:
+    one interval, at least 10 ms). Window readings (an assumption the notebook shows both ways):
+    (w1) `shift_ms` = 0, the interval that follows each stimulus; (w2) `shift_ms` set from the
+    cell's response latency (`response_latency`), so that a response that peaks after the next
+    stimulus, as at 200 Hz with a latency above 5 ms, is still given to its own stimulus.
+    Base: reading (a) the mean of the `pre_ms` of unblanked current just before the window
+    (just before each stimulus under w1); (b) the mean of the 100 ms before the train
+    (criterion).
     """
-    k = max(1, int(round(0.0003 * sr)))
+    k = max(1, int(round(smooth_ms * sr / 1000)))
     ys = np.convolve(y, np.ones(k) / k, mode="same")
-    blank = int(blank_ms * sr / 1000)
-    pre = int(pre_ms * sr / 1000)
-    train_base = y[max(0, stims[0] - int(0.1 * sr)):stims[0] - pre].mean()
-    isi = int(np.median(np.diff(stims)))
-    amps = []
-    for k_, s in enumerate(stims):
-        end = stims[k_ + 1] - 2 if k_ + 1 < len(stims) else s + max(isi, int(0.01 * sr))
-        pk = ys[s + blank:end].min()
-        b = y[s - pre - 2:s - 2].mean() if base_reading == "a" else train_base
-        amps.append(b - pk)
-    return np.array(amps)
+    blank = int(round(blank_ms * sr / 1000))
+    pre = int(round(pre_ms * sr / 1000))
+    shift = int(round(shift_ms * sr / 1000))
+    clean = np.ones(len(y), bool)
+    for s in stims:
+        clean[max(0, s - 1 - k // 2):s + blank + k // 2] = False
+    train_base = y[max(0, stims[0] - int(0.1 * sr)):stims[0] - 1].mean()
+    isi = int(np.median(np.diff(stims))) if len(stims) > 1 else int(0.01 * sr)
+    amps, tpk = [], []
+    for j, s in enumerate(stims):
+        w0 = s + shift
+        w1 = stims[j + 1] + shift if j + 1 < len(stims) else w0 + max(isi, int(0.01 * sr))
+        idx = np.arange(w0, min(w1, len(y)))
+        idx = idx[clean[idx]]
+        i = idx[int(np.argmin(ys[idx]))]
+        if base_reading == "a":
+            back = np.arange(max(0, w0 - 20 * pre), w0)
+            b = y[back[clean[back]][-pre:]].mean()
+        else:
+            b = train_base
+        amps.append(b - ys[i])
+        tpk.append((i - s) / sr * 1000)
+    return (np.array(amps), np.array(tpk)) if return_times else np.array(amps)
+
+
+def response_latency(y, sr, stims):
+    """A cell's response latency: the median, over the pulses of a train, of the time from the
+    stimulus onset to the most negative current before the next stimulus (window w1). Taken
+    from the cell's lowest-frequency train, where the interval is longest (standard choice)."""
+    _, t = epsc_amplitudes(y, sr, stims, "a", return_times=True)
+    return float(np.median(t))
+
+
+def spike_indices_dvdt(v, sr, dvdt=10.0, min_rise=10.0, window_ms=2.0):
+    """Spikes by their rate of rise, as a check on the -20 mV rule: upward crossings of
+    `dvdt` mV/ms (eFEL's default DerivativeThreshold), each followed within `window_ms` by a
+    peak at least `min_rise` mV above the potential at the crossing, at most one per
+    `window_ms` (standard choices)."""
+    d = np.diff(v) * sr / 1000.0
+    up = np.where((d[:-1] < dvdt) & (d[1:] >= dvdt))[0] + 1
+    w = int(round(window_ms * sr / 1000))
+    out = []
+    for i in up:
+        if out and i - out[-1] < w:
+            continue
+        if v[i:i + w].max() - v[i] >= min_rise:
+            out.append(i)
+    return np.array(out, dtype=int)
