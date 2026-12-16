@@ -59,7 +59,7 @@ outcomes:
   blocked_by: data_missing
   notes: Needs 8 long reference t-series from 4 mice cut into quarters and segmented by hand-set boxes,
     or the trajectories the paper computed from them. Neither the quarter-series trajectories nor 8 reference
-    t-series are in the dataset (raster movies for 5 FOVs only, see fig2b-cytoplasm-higher-snr).
+    t-series are in the dataset (raster movies for 7 FOVs from 5 mice only, see fig2b-cytoplasm-higher-snr).
 - claim: figs2-scan-duration-stable
   outcome: blocked
   blocked_by: data_missing
@@ -85,13 +85,17 @@ outcomes:
   output: claim:figs6abc-rate-vs-cells-surround
   notes: Part C holds. In the 9 trajectory folders with acquisitions at all four surrounds (all anesthetized,
     6 mice), the rate is 58.7 Hz at surround 0 against 38.6, 28.9 and 21.8 Hz at 1, 2 and 3 (paired t
-    p = 0.0012, 0.0016 and 0.0013; 9 of 9 FOVs each), and falls at every step (p from 0.0018 to 0.0039).
-    Parts A and B need trajectories for subsets of 1 to 292 cells of a cortical slice, which are not in
-    the dataset, so the outcome is partial for want of A and B, not because they fail.
+    p = 0.0012, 0.0016 and 0.0013; 9 of 9 FOVs each), and falls at every step (consecutive steps p = 0.0012,
+    0.0029 and 0.0039). Parts A and B need trajectories for subsets of 1 to 292 cells of a cortical slice,
+    which are not in the dataset, so the outcome is partial for want of A and B, not because they fail.
+    After verification round 2, in 5 of the 25 FOV-surround groups with several acquisitions the rates
+    differ (up to 121%), as 5 acquisitions run at the rate of another surround label of their folder;
+    with the median rate per FOV and surround, surround 0 is faster than 1, 2 and 3 (58.7 against 37.8,
+    27.9 and 21.8 Hz, p = 0.00086, 0.0012 and 0.0013, 9 of 9 each).
   deviations:
   - 9 FOVs qualify where the legend of Figure S6C has 8; all are used, since the paper does not name its
-    8. Where a FOV has several acquisitions at one surround, their rates are averaged (they share a trajectory
-    and differ by less than 0.1%).
+    8. Where a FOV has several acquisitions at one surround, their rates are averaged; the median is shown
+    as a variant, since in 5 groups the rates differ.
 - claim: figs6d-expression-level
   outcome: not_reproduced
   assumed: true
@@ -108,21 +112,20 @@ outcomes:
     Hz paired (p = 0.15) and 24.2 against 40.2 Hz over all acquisitions (unpaired p = 1.2e-05). Reading
     (ii), all 20 anesthetized mice, one FOV each, 10 against 10. Cells 62.7 +/- 29.4 against 58.9 +/-
     18.6, p = 0.73; pixels 74.2 against 56.4, p = 0.28; rate 32.1 against 39.2 Hz paired (p = 0.25), 30.5
-    against 35.8 Hz unpaired (p = 0.018). Under neither reading do low-expressing FOVs have fewer cells
-    or a higher rate, and none of the four values is within tolerance under either reading. The outcome
-    rests on the choice of FOVs and on the fluorescence measure. Under reading (i) the low group has nominally
-    fewer cells (61.0 against 66.3, not significant); the notebook''s conclusion sentence says it does
-    not, which is wrong as worded. Pixel size varies (0.30 um in m22 to m26): in um2 per cell and without
-    those mice (reading ii, 7 against 7), cells 52.4 against 66.6 (p = 0.17) and area per cell 44.8 against
-    28.9 um2 (p = 0.21).'
+    against 35.8 Hz unpaired (p = 0.018). Low-expressing FOVs have fewer cells under reading (i) and more
+    under reading (ii), not significantly under either; their rate is lower, not higher, under both; and
+    none of the four values is within tolerance under either reading. The outcome rests on the choice of
+    FOVs and on the fluorescence measure. Pixel size varies (0.30 um in m22 to m26): in um2 per cell and
+    without those mice (reading ii, 7 against 7), the low group has fewer cells, not significantly (52.4
+    against 66.6, p = 0.17), and area per cell 44.8 against 28.9 um2 (p = 0.21).'
   deviations:
   - Assumed, as the paper does not settle it, that the 8 FOVs of Figure S6D are anesthetized FOVs with
     acquisitions at surrounds 0 to 3 (the legend's 16 acquisitions from 4 FOVs fit four surrounds per
     FOV), one per mouse (Methods, Image analysis, "N = 8 t-series from 8 anesthetized animals"); all anesthetized
     FOVs are run as reading (ii). Only 6 such mice exist.
   - Assumed that the mean of the segmentation file's reference_image stands for the average fluorescence
-    of the reference t-series (Methods, Image analysis), since the t-series are in the dataset for 5 FOVs
-    only.
+    of the reference t-series (Methods, Image analysis), since raster movies are in the dataset for 7
+    FOVs from 5 mice only.
   - The pairing of the legend's paired t-test on rates is not stated; assumed low and high FOVs paired
     by fluorescence rank and surround. The unpaired test over all their acquisitions is shown.
 - claim: fig3a-running-displacement
@@ -174,7 +177,11 @@ outcomes:
     and the local-strategy count is higher because that strategy is run on surround 2 and 3 only, so the
     count depends on which acquisitions are used. A 1 s window step gives the same counts as the 5 s step
     on three acquisitions (reading b 6.0, 16.4, 37.2). Changed from reproduced after verification round
-    1, since the count does not hold under every reading of S.'
+    1, since the count does not hold under every reading of S. After round 2 (point 4: on surround 1 trajectories
+    the candidates 2 to 4 pixels from a ROI are path pixels), on the 65 acquisitions with a surround of
+    2 or more alone the SNR rise holds under all 6 readings (63% to 96% of ROIs, p of 3.3e-91 or less)
+    and the count under reading (b) is 22.1, 22.5 and 21.9, outside tolerance under every strategy; the
+    outcome is partial under either set.'
   deviations:
   - The 10 s window is moved by 5 s, not by one frame, for run time; on three acquisitions a 1 s step
     gives the same counts.
@@ -193,9 +200,16 @@ outcomes:
     none of the five seeds is reassigned higher at p < 0.05 at any rate (p from 0.0056 to 0.98, the small
     values with reassigned lower). Anesthetized and awake alone give no significant difference either.
     Caveat: the patch shifts are small and noisy (median SD of the Y shift 0.22 pixel at 0.5 Hz, 1.15
-    at 5 Hz) and reach the 3 pixel bound in 36 to 70 of 71 acquisitions, so the reimplemented registration
-    may not measure the motion that NoRMCorre found. Tested after verification round 1 (point 1), which
-    found the block on NoRMCorre unjustified.'
+    at 5 Hz) and reach the 3 pixel bound in 36 to 70 of 71 acquisitions. Tested after verification round
+    1 (point 1), which found the block on NoRMCorre unjustified. After round 2, the registration is checked
+    on each patch with known shifts: without noise Y shifts are recovered (median r 0.94 to 0.97); with
+    the data''s noise, Y shifts of SD 1 pixel give median r 0.77, 0.66, 0.46 and 0.29 at 0.5, 1, 2 and
+    5 Hz (r of at least 0.5 in 50, 46, 32 and 14 of 71 acquisitions), and shifts of SD 0.25 pixel, the
+    measured size, are not recovered (median r 0.30 to 0.09). On the acquisitions where Y shifts of SD
+    1 pixel are recovered, p = 0.50, 0.91, 0.72 and 0.55. So the result at 0.5 and 1 Hz tests the data
+    for motion of about a pixel; at 5 Hz and for motion well below a pixel the registration cannot tell.
+    With NoRMCorre''s sign convention (the correcting shift) every mean difference changes sign and no
+    p value changes.'
   assumed: true
   notebook: sls_pixel_analysis.ipynb
   output: claim:fig3f-reassignment-tracks-y
@@ -206,7 +220,10 @@ outcomes:
   - 0.86
   deviations:
   - NoRMCorre is not run; its rigid step (cross-correlation with a template, subpixel peak, template rebuilt
-    once) is reimplemented in sls.rigid_shifts, with shifts up to 3 pixels.
+    once) is reimplemented in sls.rigid_shifts, with shifts up to 3 pixels. The paper ran non-rigid motion
+    correction ("non-rigid motion correction computed with NoRMCorre", Results). sls.rigid_shifts returns
+    the displacement of the content, the opposite sign of NoRMCorre's correcting shift; the notebook shows
+    both signs.
   - The reference patch is identified in the trajectory as the raster at its end (sls.reference_box);
     it matches the reference box column of data_summary.csv in 189 of 192 flagged acquisitions and none
     of the 94 unflagged.
@@ -218,11 +235,15 @@ outcomes:
   outcome: not_reproduced
   notes: Same 71 acquisitions as fig3f-reassignment-tracks-y. Under control (a) and the claim's seed,
     the paired t test is significant at 0.5 Hz (p = 0.041, measured in rate order with 0.72, 0.62 and
-    1.00 at 1, 2 and 5 Hz), with reassigned pixels lower, not higher (mean differences -0.083, -0.016,
-    0.023, 0.000). The criterion counts any significant rate. Over the five seeds the 0.5 Hz p ranges
-    from 0.0039 to 0.087, so the outcome is seed sensitive; the other rates are not significant under
-    any seed (p 0.36 to 1). The paper's tendency for reassigned pixels to correlate more is not seen.
-    Rests on the same reimplemented registration and window assumption as fig3f-reassignment-tracks-y.
+    1.00 at 1, 2 and 5 Hz). With the sign of sls.rigid_shifts (content displacement) the mean differences
+    are -0.083, -0.016, 0.023 and 0.000; with NoRMCorre's sign (correcting shift) they change sign, so
+    at 0.5 Hz reassigned pixels correlate more, the paper's tendency, and the p values are unchanged.
+    The criterion counts any significant rate. Over the five seeds the 0.5 Hz p ranges from 0.0039 to
+    0.087, so the outcome is seed sensitive; the other rates are not significant under any seed (p 0.36
+    to 1). Rests on the same reimplemented registration and window assumption as fig3f-reassignment-tracks-y.
+    After round 2, the check with known shifts shows that X shifts are not recovered at the data's noise
+    (median r 0.22 at 0.5 Hz, 0.04 or less at 1 to 5 Hz, against 0.70 to 0.80 without noise); a change
+    to blocked is proposed.
   assumed: true
   seed_sensitive: true
   notebook: sls_pixel_analysis.ipynb
@@ -235,6 +256,17 @@ outcomes:
   deviations:
   - As fig3f-reassignment-tracks-y (reimplemented rigid registration, window-mean shift, all qualifying
     acquisitions).
+  proposed:
+    outcome: blocked
+    blocked_by: not_runnable
+    reason: The claim needs the X shifts that NoRMCorre (MATLAB, run non-rigid in the paper) finds on the
+      reference patch; NoRMCorre is not run here, and the check of its reimplemented rigid step with known
+      shifts on each patch (sls_pixel_analysis.ipynb, the registration check cell under claim:fig3f-x-not-significant)
+      shows that X shifts of SD 1 pixel are not recovered at the data's noise (median r 0.22 at 0.5 Hz,
+      27 of 71 acquisitions with r of at least 0.5; 0.04 or less at 1 to 5 Hz), though they are without
+      noise (0.70 to 0.80). The significant difference at 0.5 Hz (p = 0.041, seed sensitive) that makes
+      the outcome not reproduced therefore comes from a measure that does not track X motion, and a claim
+      of absence cannot be judged with it.
 - claim: fig4cd-neuropil-pc1-correlation
   outcome: reproduced
   notebook: sls_pixel_analysis.ipynb
@@ -252,6 +284,12 @@ outcomes:
     ROIs correlate less (C 0.251, D 0.516 at surround 0). C rises with the surround (paired t between
     consecutive surrounds, p from 3.3e-58 to 1.6e-42). The outcome rests on the same-ROI set. Changed
     from partially reproduced after verification round 1 (point 3), which asked for the same-ROI run.
+    After round 2 (point 4), at surrounds 0 and 1 the local neuropil is the few path pixels 2 to 4 pixels
+    from a ROI (median 4 and 7 per ROI, against 22 and 60 at surrounds 2 and 3), and the Methods allow
+    local neuropil only with surround above 1. Judged at surrounds 2 and 3 alone, C holds under reading
+    (b) on every ROI set (0.687 and 0.809 on the same 480 ROIs, 0.675 and 0.760 on the 658 ROIs present
+    at both, 0.696 and 0.755 pooled), so the outcome does not rest on the construction at surrounds 0
+    and 1.
   deviations:
   - Each PC1 is signed so that its pixel loadings sum to a positive value (a standard choice); the mean
     absolute r is shown as a variant.
@@ -270,7 +308,8 @@ outcomes:
     subtraction (reading a) and 0.155 (b), 0.099 and 0.078 after local subtraction (645028 pairs of ROIs
     with local pixels, raw median 0.644), 0.052 after the weighted ROI PC1; Wilcoxon rank-sum p printed
     as 0 for each (below double precision). The global and weighted subtractions lower the median in both
-    states (awake 0.569 raw).
+    states (awake 0.569 raw). On the 65 acquisitions with a surround of 2 or more alone, where the Methods
+    allow local neuropil, the local subtraction lowers the median from 0.678 to 0.165 (a) or 0.135 (b).
   deviations:
   - All acquisitions with a segmentation are used, as the paper's 11 SLS are not identified.
 - claim: methods-pc1-variance
@@ -287,7 +326,7 @@ outcomes:
     session means and 62.8 +/- 13.9% of the ROI raster (284 acquisitions with a segmentation). All four
     are within the paper's SDs. The pooled reading for local neuropil gives 34.7 +/- 15.2% over 17956
     ROIs, and sessions with surround 2 or more alone 22.6 +/- 7.8% (65 sessions), both within tolerance.
-    The awake segmentations are read since verification round 1 (24 more acquisitions), and the reference
+    The awake segmentations are read since verification round 1 (21 more acquisitions), and the reference
     patch is excluded from the background.
   deviations:
   - Sessions are taken to be acquisitions, all of them, as the paper does not say which it used.
@@ -305,9 +344,11 @@ outcomes:
   blocked_by: data_missing
   notes: Needs simultaneous juxtasomal recordings and raster series at 10 and 30 Hz. The 44 .abf files
     (survey_and_rates.ipynb) hold the air puff TTL (IN 4), a periodic channel that follows the SLS line
-    rate (IN 5), cmdY and IN 7 (0 to 5.2), and in 19 files I_MTest 2, with no spike train (at most 0.44
-    transients per second above 8 robust SD after a 100 Hz high-pass); no juxtasomal recording or raster
-    series is identified.
+    rate (IN 5), cmdY and IN 7 (0 to 5.2), and in 19 files I_MTest 2, which stays near zero except in
+    s0-puff7-438, where it spans -10 to 7.44 mV at 0.44 transients per second (above 8 robust SD after
+    a 100 Hz high-pass); that rate does not by itself exclude a juxtasomal recording (the paper's juxtasomal
+    firing rate is 0.29 +/- 0.13 Hz), but no channel is described as one, and the raster series at 10
+    and 30 Hz of the same cells are not in the dataset.
 - claim: fig5i-single-ap-accuracy
   outcome: blocked
   blocked_by: data_missing
@@ -401,7 +442,7 @@ findings:
   statement: The acquisition anesthetized/m11_2018_01_28/902_reference_post/l1-puff-s0-902 holds stub
     files (a 290-byte .xml that is not PrairieView metadata, .tif files under 3 kB), and the segmentation
     of its folder, 902_reference_post.mat (1,182 bytes), is not a readable MATLAB file, so the folder's
-    other acquisition has no segmentation.
+    two readable acquisitions have no segmentation.
   notebook: survey_and_rates.ipynb
   output: finding-summary-table
 - kind: metadata_error
@@ -436,6 +477,8 @@ findings:
     and others, named partly in Spanish) and the channels of the .abf files (IN 4, IN 5, cmdY, IN 7) are
     not described, nor the column "reference ROIs" of data_summary.csv. The ROI pixel coordinates were
     identified here from the values (rows and columns, 1-based).
+  notebook: survey_and_rates.ipynb
+  output: sanity
 - kind: methods_unavailable
   about: paper
   statement: Questions for the authors. Which acquisitions were used for Figure 3B (26 awake, 22 anesthetized),
@@ -462,6 +505,19 @@ findings:
     trajectory.
   notebook: survey_and_rates.ipynb
   output: sanity
+- kind: metadata_error
+  about: data
+  severity: major
+  statement: In 5 of the 25 groups of acquisitions that share a trajectory folder and a surround label
+    (data_summary.csv and the acquisition name) among the 9 FOVs with all four surrounds, the line rates
+    differ by up to 121%. Five acquisitions run at exactly the line rate and pixel count of another surround
+    label of their folder (m02 lshort1surr1-168 and lshort5surr2-169 at 57.65 Hz and 3873 pixels, the
+    rate of the folder's surround 0; m01 ls7stim7surr2-150 at the surround 1 rate; m05 L1-S2-baseline-311
+    and m14 lfield4 S2 baseline secondo-388 at the surround 3 rate). Their surround label may not match
+    the trajectory scanned; an analysis by surround that takes the labels as given mixes trajectories.
+    The data could not settle which label is right.
+  notebook: survey_and_rates.ipynb
+  output: claim:figs6abc-rate-vs-cells-surround
 verifications:
 - date: '2026-12-15'
   kind: agent
@@ -718,3 +774,193 @@ verifications:
     outcome: blocked
     reason: There is no histology.
     response: No change.
+- date: '2026-12-16'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: 'Round 2. The full executed notebooks of the revision after round 1, with their conclusions and summaries, the helper module sls.py, the claims file and the attempt record, with the paper''s full text. Its report is transcripts/brondi-2020/verifier-2-report.md. No finding is rated critical, so none was reviewed as one; the verifier would not rate any finding critical, noted that finding 8 named no notebook or output cell (response: it now names the survey sanity cell that prints the fields and channels), would accept major for finding 11 though minor is defensible (kept minor, as rois_inside reveals the difference), and agreed that minor is right for finding 6. It noted that round-1 point 4 was filed only under methods-pc1-variance though it also bore on fig4cd C at surrounds 0 and 1, fig4f local and the fig3de pool (response: each of these now shows the result on surround 2 or more alone). Text corrections that bear on no single claim: finding 4 now says the folder''s two readable acquisitions lack a segmentation; the README gives 289 folders of which 288 are readable and the run time of 58 minutes; sls cell 7 no longer says some trajectories hold fewer ROIs than the segmentation; the fig3de header says three acquisitions for the 1 s step.'
+  results:
+  - claim: intro-sls-gain
+    agrees: true
+    outcome: blocked
+    reason: 'I agree with all 28 blocks. The new outputs back them (movie_doc contents, per-cell pixel counts, .abf channels, the raster example''s shifts).'
+    response: 'No change.'
+  - claim: fig2b-cytoplasm-higher-snr
+    agrees: true
+    outcome: blocked
+    reason: 'I agree with all 28 blocks. The new outputs back them (movie_doc contents, per-cell pixel counts, .abf channels, the raster example''s shifts).'
+    response: 'No change.'
+  - claim: fig2c-pixel-snr-heterogeneous
+    agrees: true
+    outcome: blocked
+    reason: 'I agree with all 28 blocks. The new outputs back them (movie_doc contents, per-cell pixel counts, .abf channels, the raster example''s shifts).'
+    response: 'No change.'
+  - claim: fig2e-snr-peak
+    agrees: true
+    outcome: blocked
+    reason: 'I agree with all 28 blocks. The per-cell pixel counts are printed (cell 20).'
+    response: 'No change.'
+  - claim: fig2-semiauto-beats-manual
+    agrees: true
+    outcome: blocked
+    reason: 'I agree with all 28 blocks. The new outputs back them (movie_doc contents, per-cell pixel counts, .abf channels, the raster example''s shifts).'
+    response: 'No change.'
+  - claim: figs2-pixel-selection-stable
+    agrees: true
+    outcome: blocked
+    reason: 'I agree with all 28 blocks. The new outputs back them: movie_doc holds 7 raster movies and 2 SLS movies (survey cell 19). The notes ("raster movies for 5 FOVs only") contradict cell 19 and the fig2e notes, which give 7 FOVs; the 7 FOVs come from 5 mice.'
+    response: 'Notes corrected to 7 FOVs from 5 mice. Outcome unchanged.'
+  - claim: figs2-scan-duration-stable
+    agrees: true
+    outcome: blocked
+    reason: 'I agree with all 28 blocks. The new outputs back them (movie_doc contents, per-cell pixel counts, .abf channels, the raster example''s shifts).'
+    response: 'No change.'
+  - claim: figs4-mirror-lag-and-position
+    agrees: true
+    outcome: blocked
+    reason: 'I agree with all 28 blocks. The new outputs back them (movie_doc contents, per-cell pixel counts, .abf channels, the raster example''s shifts).'
+    response: 'No change.'
+  - claim: figs4jk-dwell-time-limit
+    agrees: true
+    outcome: blocked
+    reason: 'I agree with all 28 blocks. The new outputs back them (movie_doc contents, per-cell pixel counts, .abf channels, the raster example''s shifts).'
+    response: 'No change.'
+  - claim: figs5-repeated-scans-reliable
+    agrees: true
+    outcome: blocked
+    reason: 'I agree with all 28 blocks. The new outputs back them (movie_doc contents, per-cell pixel counts, .abf channels, the raster example''s shifts).'
+    response: 'No change.'
+  - claim: figs6abc-rate-vs-cells-surround
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'I agree. Part C holds 9/9 at p = 0.0012, 0.0016 and 0.0013 (survey cell 25). In the notes, "falls at every step (p from 0.0018 to 0.0039)": the consecutive steps give 0.0012, 0.0029 and 0.0039, and 0.0018 is S1 vs S3; and "differ by less than 0.1%" (deviations): no output shows this.'
+    response: 'Notes corrected to the consecutive-step p values. The rate spread is now printed: the claim was wrong, as 5 of the 25 FOV-surround groups differ by up to 121% (5 acquisitions run at another surround label''s rate; new finding 12). A median-rate variant gives the same result (p = 0.00086, 0.0012, 0.0013, 9 of 9). Outcome unchanged.'
+  - claim: figs6d-expression-level
+    agrees: true
+    outcome: not_reproduced
+    reason: 'I agree (survey cells 29 and 30). The assumptions are stated and reasonable: which FOVs, reference_image as the FOV fluorescence, and the rate pairing. Survey cell 31 has three errors: "Under neither reading do low-expressing FOVs have fewer cells" (reading i gives 61.0 against 66.3, and cell 29 prints fewer cells in low True); "under both readings low-expressing FOVs do not have fewer cells" (the flag is True for reading i); and "without the 0.30 um mice, the low group still does not have fewer cells (52.4 against 66.6)", where 52.4 is lower. The record admits only the first and leaves the cell uncorrected.'
+    response: 'The conclusion cell and the notes are rewritten: fewer cells in the low group under reading (i) and without the 0.30 um mice, more under reading (ii), never significantly. The deviation now says raster movies exist for 7 FOVs from 5 mice. Outcome unchanged.'
+  - claim: fig3a-running-displacement
+    agrees: true
+    outcome: blocked
+    reason: 'I agree with all 28 blocks. The raster example''s largest shift is 0.70 um (cell 22).'
+    response: 'No change.'
+  - claim: fig3b-large-artifacts-discarded
+    agrees: true
+    outcome: not_reproduced
+    reason: 'I agree. Awake is 1/28 under both readings at thresholds 0.2 to 0.4; anesthetized is 21/260 under (a) and 13/260 under (b) (sls cells 9 and 10).'
+    response: 'No change.'
+  - claim: fig3de-pixel-reassignment
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'I agree. The SNR rise holds in 6 of 6 readings of S. Count reading (b) is 15.4 (global) and 15.3 (weighted), but 22.5 (local) (sls cell 24). The local count is high because of the acquisition set (surround 2 or more only), not of the strategy, and the record says so. Round-1 point 4 also bears on the fig3de pool (on surround 0 and 1 trajectories the 2 to 4 px pixels are path segments).'
+    response: 'Added the run on acquisitions with a surround of 2 or more alone: the SNR rise holds under all 6 readings and the count (b) is 22.1, 22.5 and 21.9, outside tolerance under every strategy. Outcome unchanged (partial under either set).'
+  - claim: fig3f-reassignment-tracks-y
+    agrees: true
+    outcome: not_reproduced
+    reason: 'I agree with the label only with a strong reservation. The reimplemented registration reaches its +/-3 px bound in 36, 53, 64 and 70 of the 71 acquisitions at the four rates (sls cell 28); its Y-shift SD is 0.22 px at 0.5 Hz. No output shows that rigid_shifts recovers a known shift on a patch of this size and noise, so the null result may come from the measurement, not the data. The paper used non-rigid NoRMCorre; the deviation names only NoRMCorre''s rigid step and should say that the paper''s method was non-rigid. The sign convention is unstated. The assumption about the window-mean shift is stated and reasonable.'
+    response: 'Added a check of rigid_shifts with known shifts on each patch, with the data''s own noise. Y shifts of SD 1 px are recovered at 0.5 and 1 Hz (median r 0.77 and 0.66), less at 2 Hz (0.46) and poorly at 5 Hz (0.29); shifts of 0.25 px are not. On the acquisitions where they are recovered the result is still null (p 0.50 to 0.91). The deviation now says the paper''s correction was non-rigid and states the sign (content displacement; NoRMCorre''s is opposite, which changes no p value). Outcome kept: at 0.5 and 1 Hz the null is a test of the data for motion of about a pixel, so the claim cannot be reproduced at all four rates; at 5 Hz the registration cannot tell, as the notes say.'
+  - claim: fig3f-x-not-significant
+    agrees: true
+    outcome: not_reproduced
+    reason: 'I agree under the criterion. With control (a) and the claim''s seed, p = 0.041 at 0.5 Hz; over the five seeds it ranges from 0.0039 to 0.087 (cells 28 and 29). The registration reservation of fig3f-reassignment-tracks-y applies here too. "reassigned pixels lower, not higher" and "the paper''s tendency is not seen" depend on the shift sign: rigid_shifts returns content displacement while NoRMCorre returns the correcting shift, likely the opposite sign; with the sign flipped, X at 0.5 Hz is reassigned higher, matching the paper''s tendency. The p value and both outcomes are unchanged.'
+    response: 'Notes and conclusion now give both signs: with NoRMCorre''s sign reassigned pixels correlate more at 0.5 Hz, the paper''s tendency, still at p = 0.041. The check with known shifts shows that X shifts are not recovered at the data''s noise (median r 0.22 at 0.5 Hz, 0.04 or less at 1 to 5 Hz), so the outcome is kept as verified and a change to blocked (not_runnable) is proposed under proposed, with the analysis in the registration check cell.'
+  - claim: fig4cd-neuropil-pc1-correlation
+    agrees: true
+    outcome: reproduced
+    reason: 'I agree, but it is fragile. The same-ROI assumption is stated and follows from the legend''s n = 172 ROIs at every surround. C at surround 0 is 0.507 against the 0.5 bound (cell 18). It fails pooled (0.463) and in anesthetized ROIs pooled (0.493). Point 4 bears on it directly: local neuropil at surrounds 0 and 1 is still built from other cells'' path segments, and the Methods allow local neuropil only for surround > 1.'
+    response: 'Printed the local pixels per ROI (median 4 at surround 0, 7 at 1, 22 at 2, 60 at 3) and judged C at surrounds 2 and 3 alone, where the Methods define local neuropil: it holds under reading (b) on the same 480 ROIs (0.687, 0.809), on the 658 ROIs present at both (0.675, 0.760) and pooled (0.696, 0.755). The outcome does not rest on the construction at surrounds 0 and 1. Outcome unchanged.'
+  - claim: fig4f-neuropil-reduces-correlation
+    agrees: true
+    outcome: reproduced
+    reason: 'I agree (cell 21). Round-1 point 4 also bears on fig4f local.'
+    response: 'Added the local subtraction on acquisitions with a surround of 2 or more alone: median 0.678 to 0.165 (a) or 0.135 (b). Outcome unchanged.'
+  - claim: methods-pc1-variance
+    agrees: true
+    outcome: reproduced
+    reason: 'I agree. The four values are 15.8, 13.0, 34.5 and 62.8%, all within tolerance (cell 14). "24 more acquisitions": no output shows this; awake went from 7 to 28 acquisitions, which is 21.'
+    response: 'Notes corrected to 21 more acquisitions. Outcome unchanged.'
+  - claim: fig5d-sls-higher-snr
+    agrees: true
+    outcome: blocked
+    reason: 'I agree with all 28 blocks. The new outputs back them (movie_doc contents, per-cell pixel counts, .abf channels, the raster example''s shifts).'
+    response: 'No change.'
+  - claim: fig5e-more-responsive-cells
+    agrees: true
+    outcome: blocked
+    reason: 'I agree with all 28 blocks. The new outputs back them (movie_doc contents, per-cell pixel counts, .abf channels, the raster example''s shifts).'
+    response: 'No change.'
+  - claim: fig5h-isolated-ap-snr
+    agrees: true
+    outcome: blocked
+    reason: 'I agree with all 28 blocks. The sentence "I_MTest 2 ... shows no spike train (at most 0.44 transients per second). None is a juxtasomal recording." is not supported: in s0-puff7-438 I_MTest 2 spans -10 to 7.44 mV, against about +/-0.2 in the other 18 files, at 0.44 events/s, and the paper''s juxtasomal firing rate is 0.29 +/- 0.13 Hz, so this rate does not exclude a juxtasomal recording. The blocks still hold, because the raster series at 10 and 30 Hz are absent.'
+    response: 'Survey cell, notes and README corrected: the rate does not by itself exclude a juxtasomal recording; the block rests on the missing raster series and on no channel being described as juxtasomal. Outcome unchanged.'
+  - claim: fig5i-single-ap-accuracy
+    agrees: true
+    outcome: blocked
+    reason: 'I agree with all 28 blocks. The new outputs back them (movie_doc contents, per-cell pixel counts, .abf channels, the raster example''s shifts).'
+    response: 'No change.'
+  - claim: figs7-temporal-downsampling
+    agrees: true
+    outcome: blocked
+    reason: 'I agree with all 28 blocks. The new outputs back them (movie_doc contents, per-cell pixel counts, .abf channels, the raster example''s shifts).'
+    response: 'No change.'
+  - claim: figs7-spatial-downsampling
+    agrees: true
+    outcome: blocked
+    reason: 'I agree with all 28 blocks. The new outputs back them (movie_doc contents, per-cell pixel counts, .abf channels, the raster example''s shifts).'
+    response: 'No change.'
+  - claim: photodamage-none
+    agrees: true
+    outcome: blocked
+    reason: 'I agree with all 28 blocks. The new outputs back them (movie_doc contents, per-cell pixel counts, .abf channels, the raster example''s shifts).'
+    response: 'No change.'
+  - claim: fig6bc-ensemble-rate
+    agrees: true
+    outcome: blocked
+    reason: 'I agree with all 28 blocks. The new outputs back them (movie_doc contents, per-cell pixel counts, .abf channels, the raster example''s shifts).'
+    response: 'No change.'
+  - claim: fig6de-ensemble-rate-downsampled
+    agrees: true
+    outcome: blocked
+    reason: 'I agree with all 28 blocks. The new outputs back them (movie_doc contents, per-cell pixel counts, .abf channels, the raster example''s shifts).'
+    response: 'No change.'
+  - claim: fig7ab-event-rate
+    agrees: true
+    outcome: blocked
+    reason: 'I agree with all 28 blocks. The new outputs back them (movie_doc contents, per-cell pixel counts, .abf channels, the raster example''s shifts).'
+    response: 'No change.'
+  - claim: figs8ab-coactivity-threshold
+    agrees: true
+    outcome: blocked
+    reason: 'I agree with all 28 blocks. The new outputs back them (movie_doc contents, per-cell pixel counts, .abf channels, the raster example''s shifts).'
+    response: 'No change.'
+  - claim: figs8cd-time-to-peak
+    agrees: true
+    outcome: blocked
+    reason: 'I agree with all 28 blocks. The new outputs back them (movie_doc contents, per-cell pixel counts, .abf channels, the raster example''s shifts).'
+    response: 'No change.'
+  - claim: fig7cd-small-event-amplitude
+    agrees: true
+    outcome: blocked
+    reason: 'I agree with all 28 blocks. The new outputs back them (movie_doc contents, per-cell pixel counts, .abf channels, the raster example''s shifts).'
+    response: 'No change.'
+  - claim: figs9de-nmf-modules
+    agrees: true
+    outcome: blocked
+    reason: 'I agree with all 28 blocks. The new outputs back them (movie_doc contents, per-cell pixel counts, .abf channels, the raster example''s shifts).'
+    response: 'No change.'
+  - claim: figs9f-module-sparseness
+    agrees: true
+    outcome: blocked
+    reason: 'I agree with all 28 blocks. The new outputs back them (movie_doc contents, per-cell pixel counts, .abf channels, the raster example''s shifts).'
+    response: 'No change.'
+  - claim: svm-decoding
+    agrees: true
+    outcome: blocked
+    reason: 'I agree with all 28 blocks. The new outputs back them (movie_doc contents, per-cell pixel counts, .abf channels, the raster example''s shifts).'
+    response: 'No change.'
+  - claim: figs1-layer4-expression
+    agrees: true
+    outcome: blocked
+    reason: 'I agree with all 28 blocks. The new outputs back them (movie_doc contents, per-cell pixel counts, .abf channels, the raster example''s shifts).'
+    response: 'No change.'

@@ -26,6 +26,7 @@ import h5py
 import numpy as np
 import pandas as pd
 import scipy.io as sio
+from scipy import ndimage
 import tifffile
 from scipy.sparse.linalg import LinearOperator, svds
 from scipy.spatial import cKDTree
@@ -376,27 +377,35 @@ def patch_movie(X: np.ndarray, line_period: float, traj: np.ndarray, box: np.nda
     return M.reshape(-1, *shape)
 
 
-def _xcorr_shift(frame: np.ndarray, tmpl: np.ndarray, max_shift: int) -> tuple[float, float]:
-    """Shift (dy, dx) of the content of frame relative to tmpl that maximises their normalised
-    correlation over the overlap, for whole-pixel shifts up to max_shift, refined to subpixel by a
-    parabola through the peak and its neighbours."""
-    H, W = tmpl.shape
-    best = np.full((2 * max_shift + 1, 2 * max_shift + 1), -np.inf)
+def _xcorr_shift(frames: np.ndarray, tmpl: np.ndarray, max_shift: int) -> np.ndarray:
+    """Shift (dy, dx) of the content of each frame (frames, rows, columns) relative to tmpl that
+    maximises their normalised correlation over the overlap, for whole-pixel shifts up to
+    max_shift, refined to subpixel by a parabola through the peak and its neighbours. Returns
+    (frames, 2). Computed for all frames at once."""
+    T, H, W = frames.shape
+    n = 2 * max_shift + 1
+    best = np.full((T, n, n), -np.inf)
     for i, dy in enumerate(range(-max_shift, max_shift + 1)):
         for j, dx in enumerate(range(-max_shift, max_shift + 1)):
-            a = frame[max(dy, 0):H + min(dy, 0), max(dx, 0):W + min(dx, 0)].ravel()
-            b = tmpl[max(-dy, 0):H + min(-dy, 0), max(-dx, 0):W + min(-dx, 0)].ravel()
-            a, b = a - a.mean(), b - b.mean()
-            den = np.sqrt((a @ a) * (b @ b))
-            best[i, j] = a @ b / den if den > 0 else -np.inf
-    i, j = np.unravel_index(np.argmax(best), best.shape)
+            a = frames[:, max(dy, 0):H + min(dy, 0), max(dx, 0):W + min(dx, 0)].reshape(T, -1).astype(np.float64)
+            b = tmpl[max(-dy, 0):H + min(-dy, 0), max(-dx, 0):W + min(-dx, 0)].ravel().astype(np.float64)
+            a, b = a - a.mean(1, keepdims=True), b - b.mean()
+            den = np.sqrt((a * a).sum(1) * (b @ b))
+            with np.errstate(invalid="ignore", divide="ignore"):
+                best[:, i, j] = np.where(den > 0, (a @ b) / den, -np.inf)
+    k = best.reshape(T, -1).argmax(1)
+    i, j = np.divmod(k, n)
+    t = np.arange(T)
 
-    def sub(v0, v1, v2):
+    def sub(v0, v1, v2, inner):
         den = v0 - 2 * v1 + v2
-        return 0.5 * (v0 - v2) / den if np.isfinite(den) and den < 0 else 0.0
-    oy = sub(best[i - 1, j], best[i, j], best[i + 1, j]) if 0 < i < best.shape[0] - 1 else 0.0
-    ox = sub(best[i, j - 1], best[i, j], best[i, j + 1]) if 0 < j < best.shape[1] - 1 else 0.0
-    return i - max_shift + oy, j - max_shift + ox
+        ok = inner & np.isfinite(den) & (den < 0)
+        with np.errstate(invalid="ignore", divide="ignore"):
+            return np.where(ok, 0.5 * (v0 - v2) / np.where(ok, den, -1.0), 0.0)
+    iy, jx = (i > 0) & (i < n - 1), (j > 0) & (j < n - 1)
+    oy = sub(best[t, np.clip(i - 1, 0, n - 1), j], best[t, i, j], best[t, np.clip(i + 1, 0, n - 1), j], iy)
+    ox = sub(best[t, i, np.clip(j - 1, 0, n - 1)], best[t, i, j], best[t, i, np.clip(j + 1, 0, n - 1)], jx)
+    return np.c_[i - max_shift + oy, j - max_shift + ox]
 
 
 def rigid_shifts(M: np.ndarray, max_shift: int = 3, iterations: int = 2) -> np.ndarray:
@@ -410,11 +419,32 @@ def rigid_shifts(M: np.ndarray, max_shift: int = 3, iterations: int = 2) -> np.n
     pixels: the surround is at most 3 pixels, and SLS assumes smaller motion (Results)."""
     tmpl = M.mean(0)
     for it in range(iterations):
-        sh = np.array([_xcorr_shift(f, tmpl, max_shift) for f in M])
+        sh = _xcorr_shift(M, tmpl, max_shift)
         if it < iterations - 1:
             r = np.round(sh).astype(int)
             tmpl = np.mean([np.roll(f, (-dy, -dx), (0, 1)) for f, (dy, dx) in zip(M, r)], 0)
     return sh
+
+
+def synthetic_shift_test(M: np.ndarray, rng: np.random.Generator, sd: float, max_shift: int = 3,
+                         noise: bool = True) -> dict:
+    """Check of rigid_shifts on a patch movie of the data (verifier round 2): the mean frame moved
+    by known shifts (content displacement, drawn per frame from a normal of SD sd pixels, clipped
+    to +/- 2.5), plus the frames' residuals from the mean in shuffled order, so that the image, the
+    patch size and the noise are those of the acquisition. Returns, per axis, the Pearson r and the
+    least-squares slope of the estimated on the true shift (1 when recovered, positive when the sign
+    convention is the content displacement), and the fraction of frames at the bound. noise=False
+    leaves the residuals out (a check that the method recovers shifts on the patch's image)."""
+    tmpl = M.mean(0)
+    resid = M - tmpl
+    true = np.clip(rng.normal(0, sd, (len(M), 2)), -2.5, 2.5)
+    S = np.stack([ndimage.shift(tmpl, t, order=1, mode="nearest") for t in true]) + resid[rng.permutation(len(M))] * noise
+    est = rigid_shifts(S, max_shift)
+    out = {"at_bound": float((np.abs(est) >= max_shift - 1e-3).any(1).mean())}
+    for k, name in [(0, "y"), (1, "x")]:
+        out[f"r_{name}"] = corr(true[:, k], est[:, k])
+        out[f"slope_{name}"] = float(np.polyfit(true[:, k], est[:, k], 1)[0])
+    return out
 
 
 # ---------------------------------------------------------------- PCA (MATLAB pca convention)
@@ -698,11 +728,13 @@ def reassignment(Xf: np.ndarray, kind: np.ndarray, cell: np.ndarray, ids: list, 
 
 
 def fig3f_corr(X: np.ndarray, line_period: float, traj: np.ndarray, box: np.ndarray, re: dict,
-               rates=(0.5, 1.0, 2.0, 5.0)) -> dict:
+               rates=(0.5, 1.0, 2.0, 5.0), rng: np.random.Generator | None = None) -> dict:
     """Figure 3F: per downsampling rate, rigid shifts of the reference patch (rigid_shifts), their
     mean over each reassignment window (assumption: the window's chosen pixels reflect the
     motion during that window), and the Pearson correlation of the X and Y shifts with the mean x
-    and y position of the reassigned pixels and of the random controls."""
+    and y position of the reassigned pixels and of the random controls. With rng, rigid_shifts is
+    also checked on the patch movie with known shifts of SD 0.25 and 1 pixel, and of SD 1 pixel
+    without noise (synthetic_shift_test)."""
     out = {}
     starts, w = re["win_start"], re["win_len"]
     for rate in rates:
@@ -725,6 +757,9 @@ def fig3f_corr(X: np.ndarray, line_period: float, traj: np.ndarray, box: np.ndar
         out[f"shift_sd_y_{rate}"], out[f"shift_sd_x_{rate}"] = float(sh[:, 0].std()), float(sh[:, 1].std())
         out[f"shift_maxabs_{rate}"] = float(np.abs(sh).max())
         out[f"n_windows_{rate}"] = int(ok.sum())
+        if rng is not None:
+            for sd, noise, lab in [(0.25, True, "0.25"), (1.0, True, "1.0"), (1.0, False, "clean")]:
+                out.update({f"synth_{k}_{lab}_{rate}": v for k, v in synthetic_shift_test(M, rng, sd, noise=noise).items()})
     return out
 
 
@@ -785,6 +820,8 @@ def process(folder: str, xml: dict, X: np.ndarray, seg: dict | None, seeds: list
     g = nm.get("global_pc1")
     out["r_local_global"] = [corr(nm["local_pc1"][c], g) for c in nm["local_pc1"]] if g is not None else []
     out["r_local_global_ids"] = list(nm["local_pc1"])
+    # local neuropil pixels per ROI (surround band 2 to 4 pixels from the ROI), for the same ROIs
+    out["local_npx"] = [int(((kind == 2) & (cell == c)).sum()) for c in nm["local_pc1"]]
     out["r_roi_global"] = [corr(nm["roi_pc1"][c], g) for c in nm["roi_pc1"]] if g is not None else []
     out["r_roi_global_ids"] = list(nm["roi_pc1"])
     F = nm["F"]
@@ -820,7 +857,8 @@ def process(folder: str, xml: dict, X: np.ndarray, seg: dict | None, seeds: list
             prefix = "reassign_" if name == "global" else f"reassign_{name}_"
             out.update({prefix + k: v for k, v in r.items() if not k.startswith(("pos", "win_"))})
             if fig3f and "pos" in r:
-                out.update(fig3f_corr(Xf, lp, traj, box, r))
+                # second generator of the claim fig3f-reassignment-tracks-y: its seed + 1
+                out.update(fig3f_corr(Xf, lp, traj, box, r, rng=np.random.default_rng(seeds[0] + 1)))
         if fine_step and "global" in strategies:
             r = reassignment(Xf, kind, cell, ids, strategies["global"], lp, step_s=1.0)
             out.update({"reassign_fine_" + k: v for k, v in r.items()})
