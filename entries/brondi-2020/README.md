@@ -19,7 +19,7 @@ blocked.
 | PC1 of local neuropil and of ROIs correlate with global neuropil at every surround (Figure 4C and 4D) | Reproduced (assumed) |
 | Each neuropil strategy lowers pairwise ROI correlation (Figure 4F) | Reproduced |
 | Reassigned pixels track the Y motion of the reference patch (Figure 3F right) | Not reproduced (assumed) |
-| X motion: reassigned pixels not significantly better than random (Figure 3F left) | Not reproduced (assumed, seed sensitive); blocked proposed, as the registration does not recover X shifts at the data's noise |
+| X motion: reassigned pixels not significantly better than random (Figure 3F left) | Blocked: not runnable (the registration does not recover X shifts at the data's noise, so a claim of absence cannot be judged) |
 | Figures 2, 3A, 5, 6, 7, S1, S2, S4, S5, S7, S8, S9, the Introduction's gains, SVM decoding, photodamage (28 claims) | Blocked: data missing |
 
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the

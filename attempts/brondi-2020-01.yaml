@@ -232,20 +232,23 @@ outcomes:
   - The paper's 13 acquisitions are not identified; every acquisition with a patch, a segmentation and
     a surround of 1 or more is used.
 - claim: fig3f-x-not-significant
-  outcome: not_reproduced
-  notes: Same 71 acquisitions as fig3f-reassignment-tracks-y. Under control (a) and the claim's seed,
-    the paired t test is significant at 0.5 Hz (p = 0.041, measured in rate order with 0.72, 0.62 and
-    1.00 at 1, 2 and 5 Hz). With the sign of sls.rigid_shifts (content displacement) the mean differences
-    are -0.083, -0.016, 0.023 and 0.000; with NoRMCorre's sign (correcting shift) they change sign, so
-    at 0.5 Hz reassigned pixels correlate more, the paper's tendency, and the p values are unchanged.
-    The criterion counts any significant rate. Over the five seeds the 0.5 Hz p ranges from 0.0039 to
-    0.087, so the outcome is seed sensitive; the other rates are not significant under any seed (p 0.36
-    to 1). Rests on the same reimplemented registration and window assumption as fig3f-reassignment-tracks-y.
-    After round 2, the check with known shifts shows that X shifts are not recovered at the data's noise
-    (median r 0.22 at 0.5 Hz, 0.04 or less at 1 to 5 Hz, against 0.70 to 0.80 without noise); a change
-    to blocked is proposed.
-  assumed: true
-  seed_sensitive: true
+  outcome: blocked
+  blocked_by: not_runnable
+  notes: Same 71 acquisitions as fig3f-reassignment-tracks-y. The claim needs the X shifts that NoRMCorre
+    (run non-rigid in the paper) finds on the reference patch. NoRMCorre is not run here, and the check
+    of its reimplemented rigid step with known shifts on each patch, with the patch's own noise (sls_pixel_analysis.ipynb,
+    the registration check cell under claim:fig3f-x-not-significant), shows that X shifts of SD 1 pixel
+    are not recovered at the data's noise (median r 0.22 at 0.5 Hz, 27 of 71 acquisitions with r of at
+    least 0.5; 0.04 or less at 1 to 5 Hz), though they are without noise (0.70 to 0.80). Y shifts, measured
+    on the same patches by the same code, are recovered at 0.5 and 1 Hz. A claim of absence cannot be
+    judged with a measure that does not track X motion, so neither not reproduced nor reproduced can be
+    supported. As measured, under control (a) and the claim's seed the paired t test is significant at
+    0.5 Hz (p = 0.041, and 0.72, 0.62 and 1.00 at 1, 2 and 5 Hz), the 0.5 Hz p ranging from 0.0039 to
+    0.087 over the five seeds; with NoRMCorre's sign reassigned pixels correlate more at 0.5 Hz, the paper's
+    tendency. Restricting to the acquisitions where X is recovered is possible only at 0.5 Hz (27 acquisitions;
+    8, 5 and 2 at 1, 2 and 5 Hz), so the four-rate criterion cannot be judged that way either. NoRMCorre
+    itself is available in Python (CaImAn) and was not run; no output shows whether it would do better.
+    Changed from not reproduced after verification round 3, which agreed with the proposed block.
   notebook: sls_pixel_analysis.ipynb
   output: claim:fig3f-x-not-significant
   measured:
@@ -256,17 +259,6 @@ outcomes:
   deviations:
   - As fig3f-reassignment-tracks-y (reimplemented rigid registration, window-mean shift, all qualifying
     acquisitions).
-  proposed:
-    outcome: blocked
-    blocked_by: not_runnable
-    reason: The claim needs the X shifts that NoRMCorre (MATLAB, run non-rigid in the paper) finds on the
-      reference patch; NoRMCorre is not run here, and the check of its reimplemented rigid step with known
-      shifts on each patch (sls_pixel_analysis.ipynb, the registration check cell under claim:fig3f-x-not-significant)
-      shows that X shifts of SD 1 pixel are not recovered at the data's noise (median r 0.22 at 0.5 Hz,
-      27 of 71 acquisitions with r of at least 0.5; 0.04 or less at 1 to 5 Hz), though they are without
-      noise (0.70 to 0.80). The significant difference at 0.5 Hz (p = 0.041, seed sensitive) that makes
-      the outcome not reproduced therefore comes from a measure that does not track X motion, and a claim
-      of absence cannot be judged with it.
 - claim: fig4cd-neuropil-pc1-correlation
   outcome: reproduced
   notebook: sls_pixel_analysis.ipynb
@@ -964,3 +956,42 @@ verifications:
     outcome: blocked
     reason: 'I agree with all 28 blocks. The new outputs back them (movie_doc contents, per-cell pixel counts, .abf channels, the raster example''s shifts).'
     response: 'No change.'
+- date: '2026-12-16'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: 'Round 3. The one proposed change of outcome, on fig3f-x-not-significant, with the analysis
+    behind it in cells 33 and 34 of sls_pixel_analysis.ipynb (the registration check and the conclusion),
+    sls.synthetic_shift_test and sls.rigid_shifts, the claims file and this record. Nothing else was reviewed.
+    Its report is transcripts/brondi-2020/verifier-3-report.md. The verifier found that the claims file
+    reads the paper correctly for this claim (Figure 3F left gives p = 0.08, 0.18, 0.06 and 0.32 with n
+    = 13).'
+  results:
+  - claim: fig3f-x-not-significant
+    agrees: true
+    outcome: blocked
+    reason: 'The numbers come from the data: synthetic_shift_test moves each acquisition''s own mean frame
+      by known shifts and adds back its own residuals in shuffled order. Without noise X shifts are recovered
+      (median r_x 0.80, 0.72, 0.70 and 0.72 at 0.5, 1, 2 and 5 Hz); with the data''s noise and shifts
+      of SD 1 pixel median r_x falls to 0.22, 0.042, 0.002 and 0.001, the slope to 0.40, 0.09, 0.004 and
+      0.002, and only 27, 8, 5 and 2 of 71 acquisitions reach r_x of at least 0.5. Y is recovered with
+      noise at 0.5 and 1 Hz (median r_y 0.77 and 0.66), so the code works and the failure is specific to
+      X. The check was asked for in round 2, is run the same way on both axes, and the author kept the
+      unfavourable not reproduced outcome for the Y claim; the X result rests on the data''s own noise,
+      not on a tuned parameter. The criterion is a claim of absence; at 1, 2 and 5 Hz the measured X shift
+      is essentially unrelated to true X motion, so not significant there says nothing, and the one significant
+      rate, 0.5 Hz (p = 0.041; 0.0039 to 0.087 over five seeds), is where X is only weakly recovered. Neither
+      not reproduced nor reproduced can be supported, so blocked is right. Remarks that do not change the
+      outcome: "NoRMCorre is not run" is a choice, as a Python port exists (CaImAn), and the block really
+      rests on the check with known shifts; the subset test restricts to acquisitions where Y is recovered,
+      while the direct analogue restricts by X, possible only at 0.5 Hz (27 acquisitions), so the four-rate
+      criterion still cannot be judged.'
+    response: The outcome is changed from not reproduced to blocked (not_runnable) and the proposal removed.
+      The notes, the conclusion of cell 34, the summary of sls_pixel_analysis.ipynb and the README now give
+      the blocked outcome, and say that the block rests on the check with known shifts, that NoRMCorre itself
+      (CaImAn) was not run, and that restricting by X recovery is possible only at 0.5 Hz. The assumed flag
+      is dropped, as the schema does not allow it on a blocked outcome, and seed_sensitive is dropped, as
+      the block does not depend on the seed; the measured values and the deviation are kept. Only markdown
+      cells changed, so the code and numbers are those of the round-2 run. The re-run with tools/entry.py
+      all did not complete. survey_and_rates.ipynb passed (2135 s, against 337 to 494 s before), but the
+      streaming cell of sls_pixel_analysis.ipynb hit the 3600 s cell limit, and the EBRAINS data proxy then
+      answered HTTP 504 to every request from 03:08 to 04:13 UTC, too late to run it again.
