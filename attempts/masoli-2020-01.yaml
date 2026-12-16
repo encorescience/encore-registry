@@ -48,8 +48,9 @@ outcomes:
   notes: Over the 20 cells with the IV protocol, reading (a) gives Cm 3.17 ± 0.17 pF (within 3.1 ± 0.1),
     Rm 1.55 ± 0.14 GOhm, Rs 43.50 ± 5.08 MOhm and f VC 1.87 ± 0.38 kHz with 2 pi (5.87 kHz with the printed
     formula), so one of four means is within tolerance. Reading (b) gives Cm 3.51, Rm 1.55, Rs 39.23 and
-    f VC 1.87, none within tolerance. Leaving out the one fit with a time constant at its bound changes
-    little (Cm 3.25, Rs 44.42). The 14 files sampled at 20 kHz have a mean fast time constant of 164 us
+    f VC 1.87, none within tolerance. Leaving out the one fit with a time constant at its bound moves
+    Cm to 3.25 pF, outside tolerance, so reading (a) then has none of four within it (Rm 1.60, Rs 44.42,
+    f VC 1.77). The 14 files sampled at 20 kHz have a mean fast time constant of 164 us
     and Rs 49.46 MOhm, the 6 at 50 kHz 76 us and 29.58 MOhm, so at 20 kHz the fast transient (about 70
     us for the paper's Rs and Cm) is not resolved by the fit; in the 20 kHz file plotted, one sample lies
     between the onset and the peak. The in-tolerance Cm of reading (a) is not evidence for the paper's value. On a synthetic transient
@@ -425,7 +426,8 @@ verifications:
   reviewed: Round 1. The executed notebook with the conclusion cells and the summary removed, the helper module
     grc.py and the claims file, with the paper's full text. The verifier checked the EBRAINS data-proxy listing
     (93 objects, 64 ABF files) and ran the helper functions on synthetic inputs. It had no attempt record.
-    Its report is transcripts/masoli-2020/verifier-1-report.md. General points answered here, not tied to one
+    Its report is transcripts/masoli-2020/verifier-1-report.md. The cell numbers in the reasons below are
+    those of the round-1 notebook, not of the current one. General points answered here, not tied to one
     claim - problem 1 (the -20 mV threshold) was judged reasonable and stays an assumption, and the claims
     file's statement that 0 mV should not change an outcome is put to a reader; problem 2 (22118) and the request
     for raw traces are answered by the traces and the run without 22118; problem 9 and the IV fit overlay by
@@ -631,3 +633,172 @@ verifications:
     response: 'The notebook now lists the .mod files of each zip: ionic channels, the calcium buffer and, in
       the accelerating model, UBC_TRP; none is a synapse. The claim is data elsewhere, so blocked_by stays
       not_runnable as the protocol requires for such claims.'
+- date: '2026-12-16'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 2. The full executed notebook after the round-1 revision, the attempt record, the helper
+    module grc.py and the claims file, with the paper's full text; it was not given questions/masoli-2020.yaml.
+    Its report is transcripts/masoli-2020/verifier-2-report.md. The cell numbers in the reasons below are
+    those of the round-2 notebook; this revision inserts two cells after cell 13, so cells from 14 on are
+    now two higher. No finding is rated critical, so none was reviewed as such; the verifier agreed with
+    the two major and two minor ratings, each shown by the cell it names. General points answered here,
+    not tied to one claim - the README's run time (about 15 minutes, 4 to stream and 9 to simulate) did
+    not match cell 69 (simulations 904 s) and cell 2 (172 s); it now says about 18 minutes, 2 to 3 to stream
+    and about 15 to simulate, from this run (123 s and 870 s). Cell 11's 'within one or two samples' held
+    only for the 20 kHz files; cell 10 now prints the latency in samples per sampling rate (1 or 2 at 20
+    kHz, 4 at 50 kHz) and cell 11 says so. Cell 29's 'the raw traces below' now reads 'above'. The cell
+    numbers of the round-1 reasons are now marked as round-1 numbers. The ABF parsing, not checked directly
+    before, is now checked in a new cell, which reads one step, one IV and one EPSP file both with grc.read_abf
+    and with pyabf from a file on disk; channels, units, sample rate and every sample are equal (largest
+    difference 0).
+  results:
+  - claim: passive-properties
+    agrees: true
+    outcome: not_reproduced
+    reason: Cells 32-36. Only Cm is in tolerance under reading (a), at 3.17 pF; Rm 1.55 GΩ, Rs 43.50 MΩ and
+      f VC 1.87 kHz are outside it, and Rm is 1.55-1.61 GΩ in every variant. The notes' "Leaving out the
+      one fit with a time constant at its bound changes little (Cm 3.25, Rs 44.42)" understates this, since
+      cell 33 marks Cm 3.25 "out", so leaving out that fit moves the only in-tolerance quantity out of tolerance
+      and reading (a) drops to 0 of 4. The outcome does not change.
+    response: The notes now say that leaving out that fit moves Cm to 3.25 pF, outside tolerance, so reading
+      (a) has none of four within it. Outcome unchanged.
+  - claim: fig1-subtype-proportions
+    agrees: true
+    outcome: not_reproduced
+    reason: Cell 47. The ordering adapting > non-adapting > accelerating fails in all 8 readings.
+    response: No change.
+  - claim: fig1-early-stable-late-diverse
+    agrees: true
+    outcome: not_reproduced
+    reason: Cell 50. Between 55% and 67% of cells fail the 500 ms bound; the criterion's "partially" allows
+      at most 10%.
+    response: No change.
+  - claim: fig1c-finitial-linear
+    agrees: true
+    outcome: reproduced
+    reason: Cell 53. The assumption, the -20 mV spike threshold, is stated in the notes, deviations and summary,
+      and is reasonable given cells 25-29 (median upstrokes of about 50-70 V/s and an AHP on events that
+      peak below 0 mV). The outcome rests on a single fit, reading (b), the three examples pooled, R² 0.836
+      against a lower bound of 0.81. Reading (c) passes only over the currents the author chose; over all
+      currents it fails (accelerating mean R² 0.289). The criterion's "every fit the reading makes, in each
+      of the three classes" fits a pooled single fit only loosely; the verifier accepts it, but the result
+      is thin. At 0 mV no reading passes, so a reader who rejects the threshold change gets not reproduced.
+    response: No change of outcome. The notes already say the outcome rests on reading (b) and on the -20
+      mV threshold (assumed true), and the threshold is put to a reader in questions/masoli-2020.yaml.
+  - claim: fig1d-accelerating-ifc-peak
+    agrees: true
+    outcome: reproduced
+    reason: Cell 57. The mild adapting example comes from the live paper's bucket; it is declared as an input
+      and its md5 is checked.
+    response: No change.
+  - claim: fig2-mf-sfc-sign
+    agrees: true
+    outcome: blocked
+    reason: The blocks are confirmed by cells 16, 17, 20 and 67.
+    response: No change.
+  - claim: fig2-mf-sn-adapting
+    agrees: true
+    outcome: blocked
+    reason: The blocks are confirmed by cells 16, 17, 20 and 67.
+    response: No change.
+  - claim: epsc-amplitude
+    agrees: true
+    outcome: blocked
+    reason: The blocks are confirmed by cells 16, 17, 20 and 67; EPSP units and amplifier mode are printed
+      in cell 17, and all files are current clamp.
+    response: No change.
+  - claim: ppr-adapting-vs-accelerating
+    agrees: true
+    outcome: blocked
+    reason: The blocks are confirmed by cells 16, 17, 20 and 67.
+    response: No change.
+  - claim: fig3a-kmeans-three-clusters
+    agrees: true
+    outcome: partially_reproduced
+    reason: Cells 39-40. This matches the criterion's "k = 3 has to be imposed". Cell 42's "the silhouette
+      selects k = 3 only at 0 mV under reading (b, raw), where the sizes (9/5/2) are outside tolerance" is
+      loose, as in cell 39 one of the three fractions (31.2%) is in tolerance; the attempt record states
+      this correctly.
+    response: Cell 42 now gives the sizes as 9/5/2 of 16 (56.2/31.2/12.5%, one fraction within tolerance).
+      Outcome unchanged.
+  - claim: fig3a-accelerating-own-cluster
+    agrees: true
+    outcome: not_reproduced
+    reason: Cell 44.
+    response: No change.
+  - claim: fig3b-ifc-by-subtype
+    agrees: true
+    outcome: reproduced
+    reason: Cell 60. Only part (ii) tests the data, and the record now says so.
+    response: No change.
+  - claim: fig3c-sfc-by-subtype
+    agrees: true
+    outcome: blocked
+    reason: The blocks are confirmed by cells 16, 17, 20 and 67.
+    response: No change.
+  - claim: fig3d-ifc-sfc-correlation
+    agrees: true
+    outcome: blocked
+    reason: The blocks are confirmed by cells 16, 17, 20 and 67.
+    response: No change.
+  - claim: fig3e-sn-progressive
+    agrees: true
+    outcome: blocked
+    reason: The blocks are confirmed by cells 16, 17, 20 and 67.
+    response: No change.
+  - claim: fig4-trpm4-currents-accelerating
+    agrees: true
+    outcome: blocked
+    reason: The blocks are confirmed by cells 16, 17, 20 and 67.
+    response: No change.
+  - claim: fig4-trpm4-blocked
+    agrees: true
+    outcome: blocked
+    reason: The blocks are confirmed by cells 16, 17, 20 and 67.
+    response: No change.
+  - claim: fig4-trpm4-ifc-accelerating
+    agrees: true
+    outcome: blocked
+    reason: The blocks are confirmed by cells 16, 17, 20 and 67.
+    response: No change.
+  - claim: fig4-trpm4-absent-nonaccelerating
+    agrees: true
+    outcome: blocked
+    reason: The blocks are confirmed by cells 16, 17, 20 and 67.
+    response: No change.
+  - claim: fig5-trpm4-protein
+    agrees: true
+    outcome: blocked
+    reason: The blocks are confirmed by cells 16, 17, 20 and 67.
+    response: No change.
+  - claim: fig6b-models-late-adaptation
+    agrees: true
+    outcome: not_reproduced
+    reason: Cells 69-70. Cell 67 shows that the live paper at ef2fd6a plays the same four zips that the catalog's
+      records under the new ids point to.
+    response: No change.
+  - claim: fig7a-cav22-ifc-correlation
+    agrees: true
+    outcome: blocked
+    reason: The verifier accepts other, for the protocol reason the author gives (the claims file marks the
+      claim as data elsewhere).
+    response: No change.
+  - claim: fig7b-potassium-current-adaptation
+    agrees: true
+    outcome: not_reproduced
+    reason: Cell 73. It compares a 340 ms ISI in the strong adapting model (1453-1794 ms) with a 31 ms ISI
+      in the regular model. This follows from how the model fires and does not threaten the outcome, as every
+      reading fails the 8 ± 0.8 pA test. The .mod lists in cell 67 show no synapse mechanism, and GRC_CA is
+      the only Ca²⁺ channel.
+    response: No change.
+  - claim: fig8b-ppr-release-probability
+    agrees: true
+    outcome: blocked
+    reason: The blocks are confirmed by cells 16, 17, 20 and 67.
+    response: No change.
+  - claim: fig8cd-model-sfc-sn
+    agrees: true
+    outcome: blocked
+    reason: The verifier accepts not_runnable, for the protocol reason the author gives (the claims file marks
+      the claim as data elsewhere); cell 67 lists the .mod files, with no synapse mechanism.
+    response: No change.

@@ -33,7 +33,8 @@ so the attempt counts spikes at -20 mV and shows every result at 0 mV too. The a
 the reasons and the differences from the paper's method, is
 [`attempts/masoli-2020-01.yaml`](../../attempts/masoli-2020-01.yaml).
 
-Checks made on the data: the file inventory and protocols; the step currents, timing and holding
+Checks made on the data: the file inventory and protocols; that the in-memory ABF reader gives
+the same samples as pyabf reading the file from disk; the step currents, timing and holding
 potential against the Methods; that the voltage response starts at the command onset (step files)
 and that the capacitive transient peaks at it (IV files); that every sweep of an IV file has the
 same first step; the amplifier mode of every file (the EPSP files are current clamp); that no
@@ -43,8 +44,8 @@ fit on synthetic transients; the identity of the live paper's example recordings
 dataset's files, by md5; and the identity of the four models with the live paper's, through the
 Model Catalog's records.
 
-- `reproduce_masoli_2020.ipynb`: the analysis. It takes about 15 minutes: about 4 to stream the
-  files and about 9 to simulate the models.
+- `reproduce_masoli_2020.ipynb`: the analysis. It takes about 18 minutes: about 2 to 3 to stream
+  the files and about 15 to simulate the models.
 - `grc.py`: reading the ABF files in memory, the firing measures (f initial, f final, IFC), the
   passive fit, the k-means, and the model simulations. Other notebooks on this dataset can import
   it.
