@@ -1,0 +1,304 @@
+schema_version: 3
+id: obermayer-2018-01
+datasets:
+- archive: ebrains
+  id: AXTS-EN0
+  version: v1
+  doi: 10.25493/AXTS-EN0
+  relation: primary
+paper: doi:10.1038/s41467-018-06628-w
+date: '2026-12-16'
+entry: obermayer-2018
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-5
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/49735102358
+outcomes:
+- claim: fig8-human-putative-mc
+  outcome: partially_reproduced
+  assumed: true
+  notebook: reproduce_obermayer_2018.ipynb
+  output: claim:fig8-human-putative-mc
+  notes: 'Of 36 cells with a step recording, 5 show a sag ratio of at least 0.10, a rebound AP in excess
+    of their spontaneous APs and a last over first ISI ratio of at least 1.5 (2 under strict thresholds,
+    8 under lenient), in four of five patients. Two of the 5 evoke EPSPs in another cell and so are pyramidal
+    cells (H114_cell1 ch2, H115_cell2 ch0), leaving 3 candidate interneurons (H116_cell2 ch2 and ch3,
+    H119_cell3 ch1). None of the 5 receives an input above 3 null SDs; under lenient thresholds one candidate
+    (H114_cell1 ch1) receives an input whose responses 2 to 5 exceed the first (0.650 against -0.051 mV).
+    Two cells fire more during another cell''s train than spontaneously, H115_cell2 ch1 (0.82 and 0.70
+    APs per sweep against 0.11) and H119_cell4 ch3 (0.40 in 2 of 5 sweeps). H115_cell2 ch1 has no step
+    recording, so its features cannot be tested; its spike-triggered average in ch3 during ch0 trains
+    is -0.726 mV against shift predictors of -0.005 (SD 0.083) and a pre-spike control of -0.352 mV, but
+    driving ch1 itself evokes no hyperpolarization in ch3 (+0.051 mV, null SD 0.079) or ch0 (+0.128 mV),
+    and its driver ch0 is a feature candidate that is excitatory. H119_cell4 ch3 has a sag of 0.04 and
+    its APs are followed by a depolarization in ch0. The features are found and no complete loop through
+    a cell with them is found, the criterion''s partial outcome. The statement''s claim that such cells
+    mediate disynaptic inhibition is not supported by these data; the morphology (L1 axon) is not in the
+    dataset. Question for the paper''s authors: how were human putative MCs identified physiologically
+    (the sag, rebound and accommodation criteria, and the AP threshold definition), and which recordings
+    in AXTS-EN0 are the pyramidal cells and putative MCs of Fig. 8 and 10? The Results name the features
+    (Lateral inhibition in human temporal cortex, paragraph 2) without values; the outcome is the same
+    under the three threshold settings shown. If a candidate had to show an inhibitory output, the outcome
+    would be lower: none of the 3 candidates without an excitatory output evokes a hyperpolarization in
+    another cell that starts within 15 ms of its train (onset delays 73.3 to 540.7 ms), a reading the
+    paper''s text does not ask for.'
+  deviations:
+  - Assumption. The paper does not define sag, rebound spike or accommodation. Sag ratio (peak minus steady
+    state over peak minus baseline, most negative step) of at least 0.10, a rebound AP within 300 ms of
+    a hyperpolarizing step in excess of the APs in the 300 ms before the steps, and an ISI ratio of at
+    least 1.5 at the first step with 5 APs were used; 0.05 and 1.2, and 0.15 and 2.0, are shown as variants.
+  - Assumption. The files do not label cell types. A cell with the features and no excitatory output is
+    taken as a candidate interneuron; the paper also used morphology (Results, Lateral inhibition in human
+    temporal cortex, paragraph 2), which is not in the dataset.
+  - Connections, facilitation and time-locked IPSPs are detected with rules of this attempt (per-AP response
+    0.5 to 5 ms after each presynaptic AP peak against 3 SDs of the same measure in the baseline; facilitation
+    as responses 2 to 5 above the first; spike-triggered averages against shift predictors and a 15 ms
+    pre-spike control); the paper gives none.
+  - Cells are matched across the step and connectivity files of a cluster by channel, an assumption; in
+    H115_cell2 channel 1 holds a cell only in the connectivity file.
+  - H114_cell1 has steps down to -1000 pA (protocol Step_Antonio), the other clusters to -250 pA, so rebound
+    and sag are measured at different current amplitudes.
+- claim: fig7-human-lateral-inhibition
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: reproduce_obermayer_2018.ipynb
+  output: claim:fig7-human-lateral-inhibition
+  notes: The criterion compares means at 50, 100 and 150 Hz. Every connectivity file uses 15 pulses at
+    100 Hz (DAC epochs; median inter-AP interval of the driven cells 10.04 ms), so the frequency series
+    is not in the dataset and not public elsewhere. For context, a liberal rule (amplitude above 3 SDs
+    of the smoothed baseline, delay of 20 ms or more) lists 44 of 80 ordered pairs at 100 Hz with mean
+    amplitude 0.40 mV, delay 253.9 ms and duration 216.2 ms (paper, n = 5, 0.29 mV, 131.5 ms, 189.2 ms);
+    the rule picks up slow fluctuations, so this is not evidence. Clear delayed hyperpolarizations are
+    present in some pairs (H115_cell1 ch0 to ch1 1.095 mV, ch1 to ch0 1.492 mV), consistent with the statement's
+    first part, which the criterion does not test alone.
+- claim: fig9-human-ach-lateral-inhibition
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The claim compares ACSF with 1 mM ACh washed in for 15 min, then DHbE and atropine. No file has
+    a tag, comment or condition label; connectivity files last 5 to 12.5 min, so none spans a control
+    period and a 15 min wash-in; the descriptor lists only a cell-properties and a connectivity recording
+    per cluster. The one cluster with two connectivity files (H116_cell1, 43 min apart) has no label saying
+    what was in the bath. The ACh recordings are not in the dataset and not public elsewhere.
+- claim: fig10e-human-mc-depolarized
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The claim compares ACSF with 1 mM ACh washed in for 15 min. No file has a tag, comment or condition
+    label; connectivity files last 5 to 12.5 min, so none spans a control period and a 15 min wash-in;
+    the descriptor lists only a cell-properties and a connectivity recording per cluster. The one cluster
+    with two connectivity files (H116_cell1, 43 min apart) has no label saying what was in the bath. The
+    ACh recordings are not in the dataset and not public elsewhere.
+- claim: fig10e-human-mc-firing
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The claim compares ACSF with 1 mM ACh washed in for 15 min. No file has a tag, comment or condition
+    label; connectivity files last 5 to 12.5 min, so none spans a control period and a 15 min wash-in;
+    the descriptor lists only a cell-properties and a connectivity recording per cluster. The one cluster
+    with two connectivity files (H116_cell1, 43 min apart) has no label saying what was in the bath. The
+    ACh recordings are not in the dataset and not public elsewhere.
+- claim: supfig1-two-ipsp-clusters
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The claim rests on mouse recordings (mPFC L5 or S1 L2/3 slices). The dataset holds human recordings
+    only, 26 ABF files from five patients (H114, H115, H116, H118, H119), as its title says. The paper's
+    data statement says the data are available from the corresponding author on request. The registry's
+    target lists and a DataCite search for the paper's title words found no other public deposit of these
+    data.
+- claim: methods-ipsp-incidence
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The claim rests on mouse recordings (mPFC L5 or S1 L2/3 slices). The dataset holds human recordings
+    only, 26 ABF files from five patients (H114, H115, H116, H118, H119), as its title says. The paper's
+    data statement says the data are available from the corresponding author on request. The registry's
+    target lists and a DataCite search for the paper's title words found no other public deposit of these
+    data.
+- claim: fig1e-delayed-ipsp-enhanced
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The claim rests on mouse recordings (mPFC L5 or S1 L2/3 slices). The dataset holds human recordings
+    only, 26 ABF files from five patients (H114, H115, H116, H118, H119), as its title says. The paper's
+    data statement says the data are available from the corresponding author on request. The registry's
+    target lists and a DataCite search for the paper's title words found no other public deposit of these
+    data.
+- claim: fig1f-fast-ipsp-unaffected
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The claim rests on mouse recordings (mPFC L5 or S1 L2/3 slices). The dataset holds human recordings
+    only, 26 ABF files from five patients (H114, H115, H116, H118, H119), as its title says. The paper's
+    data statement says the data are available from the corresponding author on request. The registry's
+    target lists and a DataCite search for the paper's title words found no other public deposit of these
+    data.
+- claim: supfig2-s1-opto-enhanced
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The claim rests on mouse recordings (mPFC L5 or S1 L2/3 slices). The dataset holds human recordings
+    only, 26 ABF files from five patients (H114, H115, H116, H118, H119), as its title says. The paper's
+    data statement says the data are available from the corresponding author on request. The registry's
+    target lists and a DataCite search for the paper's title words found no other public deposit of these
+    data.
+- claim: supfig2-bath-ach-ipsp
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The claim rests on mouse recordings (mPFC L5 or S1 L2/3 slices). The dataset holds human recordings
+    only, 26 ABF files from five patients (H114, H115, H116, H118, H119), as its title says. The paper's
+    data statement says the data are available from the corresponding author on request. The registry's
+    target lists and a DataCite search for the paper's title words found no other public deposit of these
+    data.
+- claim: fig2c-frequency-independent
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The claim rests on mouse recordings (mPFC L5 or S1 L2/3 slices). The dataset holds human recordings
+    only, 26 ABF files from five patients (H114, H115, H116, H118, H119), as its title says. The paper's
+    data statement says the data are available from the corresponding author on request. The registry's
+    target lists and a DataCite search for the paper's title words found no other public deposit of these
+    data.
+- claim: fig3-nicotinic-not-muscarinic
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The claim rests on mouse recordings (mPFC L5 or S1 L2/3 slices). The dataset holds human recordings
+    only, 26 ABF files from five patients (H114, H115, H116, H118, H119), as its title says. The paper's
+    data statement says the data are available from the corresponding author on request. The registry's
+    target lists and a DataCite search for the paper's title words found no other public deposit of these
+    data.
+- claim: fig4d-opto-depolarizes-mc
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The claim rests on mouse recordings (mPFC L5 or S1 L2/3 slices). The dataset holds human recordings
+    only, 26 ABF files from five patients (H114, H115, H116, H118, H119), as its title says. The paper's
+    data statement says the data are available from the corresponding author on request. The registry's
+    target lists and a DataCite search for the paper's title words found no other public deposit of these
+    data.
+- claim: fig4d-bath-ach-depolarizes-mc
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The claim rests on mouse recordings (mPFC L5 or S1 L2/3 slices). The dataset holds human recordings
+    only, 26 ABF files from five patients (H114, H115, H116, H118, H119), as its title says. The paper's
+    data statement says the data are available from the corresponding author on request. The registry's
+    target lists and a DataCite search for the paper's title words found no other public deposit of these
+    data.
+- claim: fig4e-combined-mc-depolarization
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The claim rests on mouse recordings (mPFC L5 or S1 L2/3 slices). The dataset holds human recordings
+    only, 26 ABF files from five patients (H114, H115, H116, H118, H119), as its title says. The paper's
+    data statement says the data are available from the corresponding author on request. The registry's
+    target lists and a DataCite search for the paper's title words found no other public deposit of these
+    data.
+- claim: fig4f-linear-summation
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The claim rests on mouse recordings (mPFC L5 or S1 L2/3 slices). The dataset holds human recordings
+    only, 26 ABF files from five patients (H114, H115, H116, H118, H119), as its title says. The paper's
+    data statement says the data are available from the corresponding author on request. The registry's
+    target lists and a DataCite search for the paper's title words found no other public deposit of these
+    data.
+- claim: fig5b-pc-mc-epsp-unaffected
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The claim rests on mouse recordings (mPFC L5 or S1 L2/3 slices). The dataset holds human recordings
+    only, 26 ABF files from five patients (H114, H115, H116, H118, H119), as its title says. The paper's
+    data statement says the data are available from the corresponding author on request. The registry's
+    target lists and a DataCite search for the paper's title words found no other public deposit of these
+    data.
+- claim: fig5d-mc-pc-ipsp-unaffected
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The claim rests on mouse recordings (mPFC L5 or S1 L2/3 slices). The dataset holds human recordings
+    only, 26 ABF files from five patients (H114, H115, H116, H118, H119), as its title says. The paper's
+    data statement says the data are available from the corresponding author on request. The registry's
+    target lists and a DataCite search for the paper's title words found no other public deposit of these
+    data.
+- claim: supfig3-opto-pc-mc-epsp-unaffected
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The claim rests on mouse recordings (mPFC L5 or S1 L2/3 slices). The dataset holds human recordings
+    only, 26 ABF files from five patients (H114, H115, H116, H118, H119), as its title says. The paper's
+    data statement says the data are available from the corresponding author on request. The registry's
+    target lists and a DataCite search for the paper's title words found no other public deposit of these
+    data.
+- claim: fig6-presynaptic-vm-unchanged
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The claim rests on mouse recordings (mPFC L5 or S1 L2/3 slices). The dataset holds human recordings
+    only, 26 ABF files from five patients (H114, H115, H116, H118, H119), as its title says. The paper's
+    data statement says the data are available from the corresponding author on request. The registry's
+    target lists and a DataCite search for the paper's title words found no other public deposit of these
+    data.
+- claim: fig6c-mc-ap-delay
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The claim rests on mouse recordings (mPFC L5 or S1 L2/3 slices). The dataset holds human recordings
+    only, 26 ABF files from five patients (H114, H115, H116, H118, H119), as its title says. The paper's
+    data statement says the data are available from the corresponding author on request. The registry's
+    target lists and a DataCite search for the paper's title words found no other public deposit of these
+    data.
+- claim: fig6c-mc-ap-number
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The claim rests on mouse recordings (mPFC L5 or S1 L2/3 slices). The dataset holds human recordings
+    only, 26 ABF files from five patients (H114, H115, H116, H118, H119), as its title says. The paper's
+    data statement says the data are available from the corresponding author on request. The registry's
+    target lists and a DataCite search for the paper's title words found no other public deposit of these
+    data.
+- claim: fig6c-mc-threshold-frequency-unchanged
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The claim rests on mouse recordings (mPFC L5 or S1 L2/3 slices). The dataset holds human recordings
+    only, 26 ABF files from five patients (H114, H115, H116, H118, H119), as its title says. The paper's
+    data statement says the data are available from the corresponding author on request. The registry's
+    target lists and a DataCite search for the paper's title words found no other public deposit of these
+    data.
+findings:
+- kind: data_missing
+  about: data
+  severity: major
+  notebook: reproduce_obermayer_2018.ipynb
+  output: finding-human-100hz-only
+  statement: 'The dataset holds only part of the paper''s human data: a step recording and a 100 Hz connectivity
+    recording per cluster. The 50 to 150 Hz trains of Fig. 7 and the ACh, DHbE and atropine conditions
+    of Fig. 9 and 10 are not in it (all trains are at 100 Hz, files last at most 12.5 min, and no file
+    has a tag, comment or condition label), and neither are the mouse recordings of Fig. 1 to 6, which
+    the title does not promise.'
+- kind: metadata_insufficient
+  about: data
+  severity: major
+  notebook: reproduce_obermayer_2018.ipynb
+  output: finding-no-cell-type-labels
+  statement: Nothing in the files or the descriptor says which channel is a pyramidal cell or a Martinotti
+    cell, though the dataset is about connections between them, and 16 of 56 channels in the connectivity
+    files hold no cell (reading near 0 mV or clipped at +/-200 mV) without being marked.
+- kind: metadata_error
+  about: data
+  severity: minor
+  notebook: reproduce_obermayer_2018.ipynb
+  output: finding-h116-cell1-0001-not-steps
+  statement: H116_cell1_0001.abf is a second connectivity recording (protocol Martinotti_Cell_Stim, 20
+    sweeps, 43 min before H116_cell1_0002.abf), not the cell-properties recording the descriptor's naming
+    scheme says a _0001 file holds, so cluster H116_cell1 has no step recording.
+- kind: identifier_missing
+  about: data
+  severity: minor
+  notebook: reproduce_obermayer_2018.ipynb
+  output: finding-channel-cell-mismatch
+  statement: No identifier links a cell across the two files of a cluster. In H115_cell2, recorded 57
+    min apart, channel 1 holds a cell only in the connectivity file and channel 2 only in the step file,
+    so the channel number does not always name the same cell.
+- kind: other
+  about: data
+  severity: minor
+  notebook: reproduce_obermayer_2018.ipynb
+  output: finding-pulse-amplitude
+  statement: Presynaptic pulses are 2.5 nA (H118) and 3 nA (H119) in five connectivity files, where the
+    Methods and the descriptor give 2 nA pulses.
+- kind: methods_unavailable
+  about: paper
+  statement: 'The paper does not say how human putative Martinotti cells were identified physiologically:
+    no values for sag, rebound spike, accommodation or a low threshold, and no AP threshold definition;
+    nor how a disynaptic IPSP was detected. Question for the authors: which criteria were used, and which
+    recordings in AXTS-EN0 are the pyramidal cells and putative MCs of Fig. 8 and 10?'
