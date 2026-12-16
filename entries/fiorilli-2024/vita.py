@@ -450,8 +450,10 @@ def glm_perm_pvalues(X, Y, col, n_shuffle, rng):
     relation to the firing rates". The explained variance (R2 of fitted against actual rates) of
     the full fit at each time point is compared with its distribution over n_shuffle fits in which
     the tested predictor's trial labels are permuted: Z = (R2 - mean) / sd, one-sided p from the
-    normal. n_shuffle is the attempt's choice (the paper gives none).
-    Returns (coef (T,), Z (T,), p (T,))."""
+    normal. Also the empirical permutation p, (1 + number of surrogates at or above R2) /
+    (n_shuffle + 1), a variant that does not assume the surrogates are normal. The permutations
+    are those of `rng` (a generator, or an (n_shuffle, n) array of index permutations).
+    Returns (coef (T,), Z (T,), p (T,), empirical p (T,))."""
     from scipy.stats import norm
 
     def r2(Xm):
@@ -463,16 +465,40 @@ def glm_perm_pvalues(X, Y, col, n_shuffle, rng):
 
     B, r_full = r2(X)
     sur = []
-    for _ in range(n_shuffle):
+    perms = rng if isinstance(rng, np.ndarray) else [rng.permutation(len(X)) for _ in range(n_shuffle)]
+    for pm in perms:
         Xs = X.copy()
-        Xs[:, col] = rng.permutation(X[:, col])
+        Xs[:, col] = X[pm, col]
         sur.append(r2(Xs)[1])
     sur = np.array(sur)
     with np.errstate(divide="ignore", invalid="ignore"):
         z = (r_full - sur.mean(0)) / sur.std(0, ddof=1)
     p = norm.sf(z)
     p[~np.isfinite(z)] = np.nan
-    return B[:, col], z, p
+    p_emp = (1 + (sur >= r_full).sum(0)) / (len(sur) + 1)
+    p_emp[~np.isfinite(r_full)] = np.nan
+    return B[:, col], z, p, p_emp
+
+
+def _perm_job(job):
+    X, Y, cols, perms = job
+    out = []
+    for col in cols:
+        c, z, p, pe = glm_perm_pvalues(X, Y, col, len(perms), perms)
+        out.append((c.astype(np.float32), p.astype(np.float32), pe.astype(np.float32)))
+    return out
+
+
+def glm_perm_many(jobs, n_proc=4):
+    """Runs glm_perm_pvalues over many units in parallel processes, one thread each.
+    jobs: list of (X, Y, cols, perms), perms an (n_shuffle, n_trials) array of trial permutations
+    drawn in the notebook from the claim's generator, so that the result does not depend on the
+    number of processes. Returns, per job, a list of (coef, p, empirical p) per tested column."""
+    import multiprocessing as mp
+    from threadpoolctl import threadpool_limits
+    with threadpool_limits(1):
+        with mp.get_context("fork").Pool(n_proc) as pool:
+            return pool.map(_perm_job, jobs, chunksize=4)
 
 
 # ---------------------------------------------------------------------------------------------
@@ -538,10 +564,18 @@ def licks(d):
 # Sensory modulation (Methods, Light and touch onset modulation indices)
 # ---------------------------------------------------------------------------------------------
 
+EXCLUDE_NOISE = False  # set by the notebook for the variant without the noise trials of Io.py
+
+
 def sampling_trials(trials, data, sid):
-    """V, T and VT trials of a session with sample start and retraction, with their touches."""
+    """V, T and VT trials of a session with sample start and retraction, with their touches.
+    With EXCLUDE_NOISE, trials flagged `noise_trial` (the rule of the dataset's code/Io.py: over
+    0.1 s of noise epochs between sample start and poke, or over 5 s from one to the other) are left
+    out; the paper does not mention such an exclusion, so it is a variant."""
     T = trials[sid]
     T = T[T["mod"].isin(["V", "T", "VT"]) & T.sample_start.notna() & T.retraction.notna()].copy()
+    if EXCLUDE_NOISE and "noise_trial" in T:
+        T = T[~T.noise_trial.astype(bool)]
     n, first, last = touches_per_trial(data[sid], T)
     T["n_touch"], T["first_touch"], T["last_touch"] = n, first, last
     return T
@@ -589,6 +623,28 @@ def light_count(T, sp):
 def light_conv(T, sp):
     """Mean convolved rate over the 200 ms after the start of sampling, reading (b)."""
     return rates_aligned(sp, T.sample_start.to_numpy(), 0, 0.2).mean(1), np.ones(len(T), bool)
+
+
+def light_onset(T):
+    """Light onset per trial: `visual_start` in VT trials, which in this dataset follows the start of
+    sampling by 0 to 0.73 s (notebook, data check), and the start of sampling in V and T trials (in
+    V trials the two coincide). The Fig. 3 legend says "Multisensory trials are aligned to the light
+    onset" and that the values were measured "during the first 0.2 s after the light onset"."""
+    vs = T.visual_start.to_numpy()
+    return np.where((T["mod"].to_numpy() == "VT") & np.isfinite(vs), vs, T.sample_start.to_numpy())
+
+
+def light_count_onset(T, sp):
+    """Spike count in the 200 ms after the light onset (light_onset), reading (a) with VT trials
+    aligned on the light."""
+    on = light_onset(T)
+    return counts_in(sp, on, on + 0.2).astype(float), np.ones(len(T), bool)
+
+
+def light_conv_onset(T, sp):
+    """Mean convolved rate in the 200 ms after the light onset (light_onset), reading (b) with VT
+    trials aligned on the light."""
+    return rates_aligned(sp, light_onset(T), 0, 0.2).mean(1), np.ones(len(T), bool)
 
 
 def touch_window_a(T, sp):
