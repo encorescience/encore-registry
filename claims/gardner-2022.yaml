@@ -156,7 +156,10 @@ claims:
     followed by a sharp drop in the 7 th PC, in all modules
   criterion: PCA as in the Methods (Preprocessing of population activity), the 15,000 most active
     population vectors (50 ms samples of rates smoothed with sigma 50 ms, speed above 2.5 cm/s),
-    z-scored. "Sharp drop" is not quantified; the readings are (a) the largest decrease in explained
+    z-scored. The Methods section Visualization of toroidal manifold cites Extended Data Fig. 4a-d
+    for its own PCA as well (10 ms bins smoothed with sigma 50 ms, speed above 2.5 cm/s, each cell
+    z-scored, every 25th bin), so which preprocessing the panel shows is open; both are run, and
+    the claim holds under either. "Sharp drop" is not quantified; the readings are (a) the largest decrease in explained
     variance between consecutive components from PC2 to PC15 is the one from PC6 to PC7; (b) the
     largest ratio of explained variance of consecutive components in that range is PC6 to PC7.
     Reproduced when, under one reading, it holds in all six modules in OF; partially reproduced in
@@ -245,12 +248,14 @@ claims:
     brain states and environments, with a constant scale relationship between modules
   depends_on:
   - fig2a-hexagonal-torus
-  criterion: Per module and condition among the 27 combinations with a toroidal barcode, the
+  criterion: Per module and condition, among the 27 combinations those with a toroidal barcode (24,
+    leaving out S1 in REM and SWS and R1 in SWS, by fig1e, fig1f and fig3a; the R1 SWS rhombus of
+    bursty cells, SWS* in the Extended Data Fig. 5f legend, is shown as a variant), the
     parametrization of that condition decodes the OF activity and the rhombus is fitted as in
-    fig2a-hexagonal-torus. The paper gives no number for "consistent"; the Methods' detection
-    heuristic (angle between 50 and 70 degrees, side lengths within 25% of each other) is used, and
-    across conditions each side length within 25% of the module's OF value is the reading of
-    "retained", by the same 25% bound. Reproduced when every combination passes; partially
+    fig2a-hexagonal-torus. The paper gives no number for "consistent"; as an assumption, the
+    Methods' detection heuristic (angle between 50 and 70 degrees, side lengths within 25% of each
+    other) is used, and across conditions each side length within 25% of the module's OF value is
+    the reading of "retained", by the same 25% bound. Reproduced when every combination passes; partially
     reproduced when all but one or two do. The scale relationship between modules is reported (mean
     side length per module and condition) and not judged.
 - id: ed4f-single-toroidal-field
@@ -265,11 +270,15 @@ claims:
     cell's 50 x 50 toroidal rate map stacked 3 x 3 into 150 x 150 bins, Gaussian smoothing of 0 to 10
     bins (scipy gaussian_filter, mode constant), neighbours within 5 bins, peaks whose centroid falls
     in the centre tile; 2,727 cell maps pooled across modules and conditions (Extended Data Fig. 4f).
-    The smoothing width marked in Extended Data Fig. 4f is not given in the text or code; the readings
-    are each width from 1 to 10 bins, and the paper's "vast majority" is read as at least 80% of maps
-    single-peaked, "majority" (the legend's word) as above 50%. Reproduced when at least 80% are
-    single-peaked at some width at which no cell has zero peaks; partially reproduced when the
-    largest share is between 50% and 80%. The share at every width is shown.
+    In the authors' code (Analysis - Number of peaks in ratemaps.ipynb) a cluster counts as a peak
+    when more than half of its points fall in a central 50 x 50 window, the count being the maximum
+    over five such windows (the centre tile and four shifted by half a tile). The smoothing width
+    marked in Extended Data Fig. 4f is not given in the text; the code draws that line at 2.75 bins,
+    the smoothing of the toroidal rate maps (get_corr_dist in utils.py), and 2.75 bins is the main
+    reading, with each width from 0 to 10 bins shown. The paper gives no number for "vast majority";
+    as an assumption it is read as at least 80% of maps single-peaked, "majority" (the legend's
+    word) as above 50%. Reproduced when at least 80% are single-peaked at 2.75 bins; partially
+    reproduced when the share there is between 50% and 80%. The share at every width is shown.
 - id: fig2c-information-torus-over-space
   statement: The information carried per spike is higher for position on the torus than for position
     in the environment in five of six modules in OF and four of six in WW (R2, R3, Q1, Q2 in both, R1
@@ -311,12 +320,15 @@ claims:
     decoded with the parametrization of the other environment and without the cell itself, with
     Gaussian noise of sd 1.5 cm over the grid spacing added to them. Per module, the authors' code
     runs a one-sided Wilcoxon signed-rank test of the per-cell differences (torus minus space). A
-    module counts when P < 0.05. Reproduced when the counts are 5 of 6 in OF and 4 of 6 in WW, with
+    module counts when P < 0.05, a standard threshold the paper does not state (its P values are
+    below 0.001 or above 0.5). Reproduced when the counts are 5 of 6 in OF and 4 of 6 in WW, with
     S1 failing in both and R1 failing in WW; partially reproduced when the counts match but the
     modules differ, or a count is off by one.
 - id: fig2d-deviance-torus-over-space
   statement: Cross-validated Poisson GLMs explain grid-cell activity better with toroidal position
-    than with position in the environment in five of six modules in both OF and WW (S1 in OF only).
+    than with position in the environment in five of six modules in both OF and WW, as the sentence
+    says; the statistics it lists give all six modules in OF (S1 P < 0.001) and five in WW (S1 P =
+    1.000).
   source: Results, Tori persist despite grid distortions, paragraph 3; Figure 2d
   quote: For both environments (OF and WW), the toroidal covariate was closer to a perfectly fitted
     model of the data than was the physical position covariate in five out of six grid-cell modules
@@ -352,7 +364,9 @@ claims:
     counts at P < 0.05. The text says five of six in both environments while its own statistics
     list S1 as P < 0.001 in OF and P = 1.000 in WW, which makes six of six in OF; the readings are
     (a) 5 of 6 in each environment as the sentence says, (b) 6 of 6 in OF and 5 of 6 in WW as the
-    listed statistics give. Reproduced when the counts match one reading, with S1 failing in WW.
+    listed statistics give. The expected OF count of 5 is reading (a); a count of 6 in OF matches
+    reading (b) and is not a failure of that expected value. Reproduced when the counts match one
+    reading, with S1 failing in WW.
     How the three folds are formed (contiguous thirds or interleaved samples) is not given; both are
     run.
 - id: fig2f-preserved-field-distance-of-ww
@@ -493,8 +507,12 @@ claims:
     unit: percent
   depends_on:
   - fig3a-sleep-barcodes
-  criterion: Information and deviance as in fig2c and fig2d, with each sleep state's own toroidal
-    decoding, without the cell itself, in the modules with a toroidal barcode (five in REM, four in
+  criterion: Information and deviance as in fig2c and fig2d, without the cell itself in the decoding.
+    Which parametrization decodes the sleep activity is open; the text speaks of fields "on the
+    REM and SWS tori" (each state's own parametrization, the main reading), while the Methods
+    (Toroidal versus spatial description) decode with a different condition's parametrization to
+    avoid overfitting (the OF parametrization of the same day, a second reading). The authors'
+    information and GLM notebooks do not compute the sleep values. In the modules with a toroidal barcode (five in REM, four in
     SWS; the Extended Data Fig. 6C legend says "all grid modules", a second reading). "Better than a
     null model" is explained deviance above 0, as the Extended Data Fig. 6C legend says. The shuffle
     for information is not described in the Methods, nor found in the authors' code; the readings
@@ -590,8 +608,10 @@ claims:
     largest channels averaged, cubic-spline interpolated from 61 to 1,000 points, trough to following
     peak. The paper reports no test. The criterion, an assumption, is a Kruskal-Wallis test across
     the three classes at P < 0.05 (the test the paper uses for class comparisons in Extended Data
-    Fig. 8e) followed by Dunn tests with Bonferroni correction; reproduced when every pair of classes
-    differs; partially reproduced when the overall test holds but a pair does not. Templates may
+    Fig. 8e) followed by Dunn tests with Bonferroni correction, run on spike width and, in the same
+    way, on the latency of the first autocorrelogram peak (from the autocorrelograms of
+    fig4bd-three-cell-classes; Fig. 4g legend); reproduced when every pair of classes differs on
+    both measures; partially reproduced when the overall tests hold but a pair does not. Templates may
     not be in the dataset; the claim is then blocked for missing data.
 - id: class-t-conjunctive
   statement: Class T holds 80% of all conjunctive grid cells and only 11% of all pure grid cells.
@@ -619,7 +639,10 @@ claims:
     classes
   depends_on:
   - fig4bd-three-cell-classes
-  criterion: Pairwise Pearson r of SWS firing rates in R1 (n = 111) and S1 (n = 73). The binning of the
+  criterion: Pairwise Pearson r of SWS firing rates in R1 and S1. The Extended Data Fig. 8b legend
+    gives n = 111 (R1) and n = 73 (S1), while the pair counts of the Fig. 8c legend imply 189 cells
+    in R1 (69 B, 92 T, 28 N) and 140 in S1 (28 B, 60 T, 52 N), pure and conjunctive cells; both
+    cell sets are readings and both are run. The binning of the
     rates is not given; the readings are the SWS preprocessing of the Methods (spikes smoothed with
     sigma 25 ms, sampled every 50 ms) and 10 ms bins smoothed with sigma 50 ms (the visualization
     step). The paper reports no test. The criterion, an assumption, is that in each module the
@@ -636,10 +659,11 @@ claims:
   - fig4bd-three-cell-classes
   criterion: Barcodes as in fig3a-sleep-barcodes on R1 day 2 SWS, for all 111 pure cells and for each
     class separately. Reproduced when the bursty cells give a toroidal count under one reading of
-    fig1e-barcodes-of and neither T nor N cells, nor all pure cells together, do. The 69 bursty cells
-    are pure R1 cells; the text does not say whether conjunctive bursty cells are included, the
-    readings being pure only (Methods leave conjunctive cells out of topological analysis) and pure
-    with conjunctive, with 69 as a check of the count.
+    fig1e-barcodes-of and neither T nor N cells, nor all pure cells together, do. Whether the 69
+    bursty cells are pure only is not stated. The Methods leave conjunctive cells out of
+    topological analysis, but the Extended Data Fig. 8c pair counts give 69 B cells among all 189
+    pure and conjunctive R1 cells. The readings are pure bursty cells only and pure with conjunctive
+    bursty cells, with 69 as a check of the count.
 - id: ed8d-class-preservation-of-sws
   statement: Toroidal tuning locations are preserved between OF and SWS in each cell class (bursty 26.4
     degrees and r 0.85; theta-modulated 43.6 degrees and r 0.74; non-bursty 29.9 degrees and r 0.80),
@@ -747,7 +771,7 @@ claims:
   quote: Note that approximately 60 cells were needed for the probability of detecting toroidal
     structure exceed 50%
   expected:
-    quantity: smallest subsample size with detection above 50%, R2 OF
+  - quantity: smallest subsample size with detection above 50%, R2 OF
     value: 60
     tolerance: 10
     unit: cells
@@ -771,9 +795,30 @@ claims:
   data: with_inputs
   criterion: Simulations as in the Methods (Simulated CAN models; Idealized torus models), the Couey
     model driven by the first 1,000 s of rat R's OF trajectory, the Guanella twisted torus from the
-    implementation by Santos Pata (ref. 65, grid_gain 0.04, 5,000 steps) and the authors' code
+    implementation by Santos Pata (ref. 65, grid_gain 0.04, 5,000 steps; 100 of its 400 cells
+    sampled at random, Extended Data Fig. 7b legend) and the authors' code
     (Simulate CANN and idealized Tori.ipynb), 50 x 50 noisy angle meshes for the tori. Reproduced
     when each of the four gives one 0D, two 1D and one 2D bar clearly longer than the others (the
     longest bar of each count exceeding twice the next, an assumption, as the paper gives no
     threshold for noiseless data) and the decoded stripes of the CAN models and the hexagonal torus
     meet at 60 degrees within 10 degrees. Only the trajectory comes from the recordings.
+checks:
+- date: 2026-12-17
+  kind: agent
+  model: claude-opus-5-5
+  ready: true
+  changes:
+  - ed4a-six-principal-components. The criterion took the persistence preprocessing as the only one, but the Methods section Visualization of toroidal manifold also cites Extended Data Fig. 4a-d for its own PCA (10 ms bins, every 25th bin); both preprocessings are now named as readings.
+  - ed5c-rhombus-consistent. "The 27 combinations with a toroidal barcode" read as if all 27 had one; three do not (S1 REM and SWS, R1 SWS, Results paragraphs on sleep), so the criterion now names the 24 and the R1 SWS* bursty rhombus as a variant, and marks the 50 to 70 degree and 25% bounds as assumptions.
+  - ed4f-single-toroidal-field. The criterion said the smoothing width marked in Extended Data Fig. 4f is in neither text nor code; the authors' peak notebook draws it at 2.75 bins (checked at commit ce920c1), so 2.75 bins is now the main reading. The code's peak rule (more than half of a cluster's points in a central window, maximum over five windows) is added; the made-up condition that no cell has zero peaks is dropped; the 80% reading of "vast majority" is marked as an assumption.
+  - fig2d-deviance-torus-over-space. The statement said five of six modules in both environments "(S1 in OF only)", which contradicts itself (S1 significant in OF makes six). It now gives the sentence's count and the listed statistics' count; the criterion says that 6 in OF matches reading (b) despite the expected value of 5.
+  - fig3b-sleep-toroidal-tuning. The criterion fixed each sleep state's own parametrization for decoding without saying so is a choice; the Methods (Toroidal versus spatial description) decode with another condition's parametrization, so both are now named as readings.
+  - fig4fg-class-spike-width. The statement includes the latency of the first autocorrelogram peak (Fig. 4g legend), but the criterion tested spike width only; the same test is now run on latency.
+  - ed8b-sws-correlation-within-classes. The criterion used n = 111 and 73 (Extended Data Fig. 8b legend), but the pair counts of the Fig. 8c legend imply 189 and 140 pure and conjunctive cells; both cell sets are now readings.
+  - fig4c-bursty-torus-in-sws. The criterion asserted the 69 bursty cells are pure cells, which the paper does not say; the Extended Data Fig. 8c pair counts give 69 B cells among all 189 R1 cells. Restated as open, with both readings.
+  - ed4e-cells-needed. Expected was a single mapping where the schema and every other claim use a list; made a list.
+  - fig2c-information-torus-over-space. P < 0.05 for counting a module is now marked as a standard threshold the paper does not state.
+  - ed7-simulated-tori. Added the sampling of 100 of the 400 Guanella cells (Extended Data Fig. 7b legend).
+  - Open. The authors' GitHub code (erikher/GridCellTorus) is not the code the paper links (figshare 16764508, which holds data only); details taken from it (one-sided Wilcoxon, seed 47, k = 1,000, maxdim = 1, R1 SWS bursty files, sigma 2.75) were checked at ce920c1 and are as stated, but rest on a source the paper does not cite.
+  - Open. Extended Data Fig. 4f gives 2,727 cell maps; the pure-cell counts of the 24 toroidal module and condition combinations add to 2,729, so which maps form the 2,727 is not settled.
+  - Open. The shuffle for "higher information content than shuffled data" (fig3b) is described neither in the Methods nor in the code; its readings stay as written.
