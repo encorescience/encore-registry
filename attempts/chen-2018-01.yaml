@@ -44,7 +44,8 @@ outcomes:
     and 14.53 +- 4.11 in the 90 cm VR (4 mice), Student's t = -1.40, p = 0.194. With raw VR units 12.86
     and 10.87 cm/s, p = 0.370; both values within tolerance under both unit readings. Reading (a), all
     VR training trials, which the criterion names as the main one, cannot be run, as the dataset holds
-    no training trials.
+    no training trials. With mouse 864's VR positions rescaled by its own extent (finding-vr-extent-864,
+    factor 1.48), 11.89 and 14.53 cm/s, p = 0.206.
   deviations:
   - Only reading (b) of the trials could be run; the outcome rests on it.
   - 'The unit of VR positions is assumed: every VR trial spans 0 to 67.33 file units in both the 60 cm
@@ -72,7 +73,7 @@ outcomes:
   notes: Needs the fading beacon training trials and their reward times and locations; the dataset holds
     no fading beacon trials and no reward data.
 - claim: ca1-cell-counts
-  outcome: partially_reproduced
+  outcome: not_reproduced
   notebook: reproduce_chen_2018.ipynb
   output: claim:ca1-cell-counts
   measured:
@@ -86,6 +87,9 @@ outcomes:
     (182 to 183 in both). The authors' stored classification with the 2 Hz rule gives 206, 214, 185; without
     the 2 Hz rule 229, 230, 219. Own spatial information matches the stored values (r = 0.997, median
     ratio 0.996). Of the 25 place cells the OSF file lists for mouse 987, 24 are place cells in both here.
+    The criterion requires the counts within tolerance; the VR and both counts are outside it under every
+    reading and seed, so the outcome is not reproduced (changed from partially reproduced after verifier
+    round 1).
   deviations:
   - CA1 and dmEC cells are separated by the undocumented third column of cellidx (0 for cells the file
     scores by spatial information, 1 for those scored by gridness), giving 242 CA1 and 130 dmEC cells;
@@ -93,7 +97,7 @@ outcomes:
     and 141.
   - The shuffle offsets run from 4 s to the trial length minus 4 s (claims file reading).
 - claim: dmec-cell-counts
-  outcome: partially_reproduced
+  outcome: not_reproduced
   notebook: reproduce_chen_2018.ipynb
   output: claim:dmec-cell-counts
   measured:
@@ -109,25 +113,35 @@ outcomes:
     pooled over the dmEC cells 38, 41, 25 under all five seeds, and with per-cell shuffles 68 to 72, 80
     to 86, 47 to 54, against 16, 20, 12. A fixed Rayleigh threshold of 0.25 gives 18, 18, 11 and of 0.3
     gives 14, 13, 10, but the paper states none. The OSF file's 14 grid cells of mouse 987 include all
-    13 found here in that mouse.
+    13 found here in that mouse. With own gridness and own shuffles (claim seed of dmec-cell-counts and
+    four more) grid cells in R, VR and both are 61 to 63, 46 to 47 and 36 to 38 under reading (a) and
+    71 to 72, 55 to 57 and 50 to 52 under reading (b), none within tolerance. Reading b of the regions
+    gives the paper's 141 cells but puts dmEC cells in 9 mice, against the paper's 8. No reading puts
+    all counts within tolerance (changed from partially reproduced after verifier round 1).
   deviations:
   - CA1 and dmEC cells are separated by the undocumented third column of cellidx (0 for cells the file
     scores by spatial information, 1 for those scored by gridness), giving 242 CA1 and 130 dmEC cells;
     reading b moves the 11 cells on tetrodes 5 to 8 of mouse 969 to dmEC, which gives the paper's 231
     and 141.
-  - Grid cells are classified with the gridness and the 99th percentile of 1000 shuffled gridness scores
-    stored in the file for each cell (the authors' own shuffles), with the 2 Hz peak rule computed here;
-    new grid shuffles took 13 s per cell and trial on a subset, about an hour under one seed, and were
-    not run.
+  - 'Grid cells are classified with the gridness and the 1000 shuffled gridness scores stored in the file
+    for each cell (the authors'' own; isspatial is 1 exactly when the stored score exceeds the stored
+    threshold, and the threshold has 99.0% of the stored shuffles below it), with the 2 Hz peak rule computed
+    here. This is an assumption for the claims that use grid cells: own gridness with own shuffles (offsets
+    of at least 4 s, claims file readings a and b) gives fewer grid cells, and its shuffled scores run
+    far above the stored ones (99th percentiles median 0.51 and 0.62 against 0.13), so own gridness is
+    not the authors'' measure. Own classification is shown as a variant (cell variant-grid-own-classification).'
   - 'Head-direction shuffles are those of the claims file''s reading (a): spikes offset by at least 4
     s; ''population shuffling'' read as (a) pooled over all dmEC cells of the trial type and (b) per cell.'
+  - Seeds after the first recompute the grid shuffles only for cells within 0.2 of their first threshold;
+    thresholds moved by at most 0.156 (a) and 0.180 (b) between seeds among the recomputed cells (a standard
+    choice to save time).
 - claim: fig3c-place-rates-similar
   outcome: reproduced
   notebook: reproduce_chen_2018.ipynb
   output: claim:fig3c-place-rates-similar
   notes: 183 place cells in both; mean rate 2.28 Hz in R and 1.99 in VR, t = 1.71, p = 0.088 (p = 0.074
     to 0.088 over the five place-cell sets; 0.107 on the stored classification's 185 cells). The difference
-    is 0.29 Hz, higher in R.
+    is 0.29 Hz, higher in R. On the 175 place cells of region reading b, p = 0.11.
   deviations:
   - 183 place cells in both, where the paper has 154 (see ca1-cell-counts).
 - claim: fig3d-place-spatial-info-lower-vr
@@ -136,6 +150,7 @@ outcomes:
   output: claim:fig3d-place-spatial-info-lower-vr
   notes: Spatial information 0.92 bits/spike in R and 0.60 in VR, t = 8.52, p < 0.001 (n = 183); lower
     in VR in all 7 mice; the same with raw VR units, with the stored values, and under all five seeds.
+    On the 175 place cells of region reading b, p < 0.001.
   deviations:
   - 183 place cells in both, where the paper has 154.
 - claim: fig3e-place-more-directional-vr
@@ -144,7 +159,8 @@ outcomes:
   output: claim:fig3e-place-more-directional-vr
   notes: Directional information higher in VR with standard binning (0.25 against 0.41 bits/spike, t =
     -6.21, p < 0.001) and with the pxd model (0.21 against 0.39, t = -7.32, p < 0.001), n = 183, under
-    all five seeds; higher in VR in 6 of 7 mice with each method.
+    all five seeds; higher in VR in 6 of 7 mice with each method. On the 175 place cells of region reading
+    b, p < 0.001 with both methods.
   deviations:
   - Direction bins of 6 degrees and directional information as Skaggs information over them (claims file
     readings); the pxd model fitted by the alternating maximum likelihood updates of Burgess et al. 2005
@@ -156,14 +172,18 @@ outcomes:
   output: claim:fig3f-place-fields-larger-vr
   measured: 1.15
   assumed: true
-  notes: As a proportion of the visited environment (the Figure 3F legend's measure), VR fields are not
-    significantly larger (0.113 against 0.129, p = 0.18; ratio of means 1.15, median ratio 1.14, mean
+  notes: 'As a proportion of the visited environment (the Figure 3F legend''s measure), VR fields are
+    not significantly larger (0.113 against 0.129, p = 0.18; ratio of means 1.15, median ratio 1.14, mean
     ratio 2.50); the contiguous field gives p = 0.17. As absolute area VR fields are larger (376 against
     636 cm2, t = 4.51, p < 0.001; contiguous field p = 0.0009), with factor 1.69 (ratio of means) or 1.73
     (median ratio), outside 1.44 +- 0.144. With raw VR units the proportion differs at p = 0.0033 (factor
     1.29), the contiguous field at p = 0.010 (factor 1.36). No reading gives both the test and the factor;
     the test holds under the area reading. The 90 cm VR has 2.25 times the area of R, which lowers the
-    VR proportion in that group.
+    VR proportion in that group. Split by VR size, the proportion is larger in the 60 cm VR (ratio of
+    means 1.57, p = 0.0011, 97 cells) and smaller in the 90 cm VR (0.75, p = 0.062, 86 cells); the area
+    factors are 1.65 and 1.72. Per-cell ratios are skewed (median 1.14, 95th percentile 13.1, 18 cells
+    above 5), which is why the mean of ratios is 2.50. Region reading b (175 cells): proportion p = 0.054,
+    area factor 1.77.'
   deviations:
   - 'The unit of VR positions is assumed: every VR trial spans 0 to 67.33 file units in both the 60 cm
     and the 90 cm squares, so 67.33 units is taken as the arena width (60 or 90 virtual cm). This reading
@@ -178,11 +198,13 @@ outcomes:
   - 0.75
   - 1.57
   assumed: true
-  notes: Per-cell VR over R field size as a proportion of the environment differs between the 60 cm (97
+  notes: 'Per-cell VR over R field size as a proportion of the environment differs between the 60 cm (97
     cells) and 90 cm (86 cells) groups, ratio of means 1.57 against 0.75, t = 4.88, p < 0.001. The contiguous
     field gives p = 0.0015; raw VR units p = 0.0010, and the contiguous field in raw units p = 0.095.
     As absolute area the ratios of means are 1.65 and 1.72 (p = 0.0096 on per-cell ratios). The difference
-    follows from the 90 cm VR being 2.25 times the area of R.
+    follows from the 90 cm VR being 2.25 times the area of R. Whether field size here may be read as area,
+    as fig3f''s factor may, is asked of a reader (questions/chen-2018.yaml); under area the outcome would
+    not change. Region reading b: 1.57 against 0.82, p < 0.001.'
   deviations:
   - 'The unit of VR positions is assumed: every VR trial spans 0 to 67.33 file units in both the 60 cm
     and the 90 cm squares, so 67.33 units is taken as the arena width (60 or 90 virtual cm). This reading
@@ -198,7 +220,8 @@ outcomes:
     directional information higher (p = 0.00019 and p < 0.001), field size larger in the 60 cm group (p
     = 0.0011); in the 90 cm group the proportion is 0.122 in R and 0.091 in VR (p = 0.062, the other direction).
     With absolute area all six hold (90 cm 410 against 707 cm2, p = 0.0044); with raw VR units five of
-    six.'
+    six. Whether field size here may be read as area is asked of a reader (questions/chen-2018.yaml);
+    under area all six tests hold.'
   deviations:
   - 'The unit of VR positions is assumed: every VR trial spans 0 to 67.33 file units in both the 60 cm
     and the 90 cm squares, so 67.33 units is taken as the arena width (60 or 90 virtual cm). This reading
@@ -211,10 +234,16 @@ outcomes:
   notes: 'Away from the walls VR is more directional: for the 91 cells farther than the median distance,
     0.25 against 0.43 bits/spike (peak position) and 0.21 against 0.38 (centroid), p < 0.001 under both.
     Directional information does not fall with distance in VR (peak r = 0.088, p = 0.24; centroid r =
-    -0.092, p = 0.22) and in R only with the centroid (r = -0.194, p = 0.0086; peak r = -0.069, p = 0.35).'
+    -0.092, p = 0.22) and in R only with the centroid (r = -0.194, p = 0.0086; peak r = -0.069, p = 0.35).
+    With the walls at the extreme positions, so that no distance is negative, the results are the same
+    (VR peak r = 0.092, p = 0.22; centroid r = -0.092, p = 0.21; R centroid r = -0.198, p = 0.0072). Splitting
+    by the R or the VR distance alone, the far cells differ at p <= 0.00013. One of the claim''s two parts
+    holds.'
   deviations:
-  - Walls are taken at the 0.5th and 99.5th percentiles of each trial's positions (a standard choice);
-    the correlation, the median split and the tests are the criterion's assumptions.
+  - Walls are taken at the 0.5th and 99.5th percentiles of each trial's positions (a standard choice),
+    which gives distances down to -1.6%; walls at the extreme positions are shown as a variant. The median
+    split uses the mean of a cell's R and VR distances, with each alone as variants. The correlation,
+    the median split and the tests are the criterion's assumptions.
 - claim: figs3-2b-place-cylinder
   outcome: blocked
   blocked_by: data_missing
@@ -234,15 +263,21 @@ outcomes:
     gridness, the score the authors classified with, is 0.70 in R and 0.65 in VR (t = 1.76, p = 0.082).
     Own gridness differs significantly under both readings of Burgess et al. 2005 (reading a 0.80 against
     0.65, p = 0.0022; reading b 0.99 against 0.83, p < 0.001); own gridness correlates with the stored
-    scores at r = 0.90 (a) and 0.96 (b).
+    scores at r = 0.90 (a) and 0.96 (b). On the grid cells of own gridness (36 under reading a, 50 under
+    b), mean rate p = 0.062 and 0.14; gridness (a) p = 0.062 and 0.072; gridness (b) p = 0.010 and 0.00066;
+    stored gridness p = 0.94 and 0.54. Classifying and scoring with reading (a) throughout gives no difference;
+    with reading (b) throughout the gridness differs.
   deviations:
   - 'Gridness is taken as stored in the file, as an assumption: the paper does not spell out its gridness,
     and the stored score is the one its authors classified grid cells with. Both readings of the claims
     file are shown and give p < 0.01.'
-  - Grid cells are classified with the gridness and the 99th percentile of 1000 shuffled gridness scores
-    stored in the file for each cell (the authors' own shuffles), with the 2 Hz peak rule computed here;
-    new grid shuffles took 13 s per cell and trial on a subset, about an hour under one seed, and were
-    not run.
+  - 'Grid cells are classified with the gridness and the 1000 shuffled gridness scores stored in the file
+    for each cell (the authors'' own; isspatial is 1 exactly when the stored score exceeds the stored
+    threshold, and the threshold has 99.0% of the stored shuffles below it), with the 2 Hz peak rule computed
+    here. This is an assumption for the claims that use grid cells: own gridness with own shuffles (offsets
+    of at least 4 s, claims file readings a and b) gives fewer grid cells, and its shuffled scores run
+    far above the stored ones (99th percentiles median 0.51 and 0.62 against 0.13), so own gridness is
+    not the authors'' measure. Own classification is shown as a variant (cell variant-grid-own-classification).'
 - claim: fig4e-grid-scale-larger-vr
   outcome: reproduced
   notebook: reproduce_chen_2018.ipynb
@@ -252,13 +287,21 @@ outcomes:
   notes: Grid scale 30.6 cm in R and 43.7 in VR, t = 14.36, p < 0.001 (n = 70). Factor over mice 1.32
     under reading (a) and 1.32 under (b); over cells mean ratio 1.45, median 1.40. With raw VR units 1.39
     and 1.39 (p < 0.001). The cells come from 8 mice, where the paper gives 6; 3 mice have 2 grid cells
-    each.
+    each. With mouse 864 rescaled by its own VR extent the factor over mice is 1.375. On the grid cells
+    of own gridness the factor over mice is 1.32 under either reading.
   deviations:
   - 'The unit of VR positions is assumed: every VR trial spans 0 to 67.33 file units in both the 60 cm
     and the 90 cm squares, so 67.33 units is taken as the arena width (60 or 90 virtual cm). This reading
     makes the VR speeds (11.46 and 14.53 cm/s) and the grid expansion of both groups agree with the paper''s
     numbers; the raw units are shown as a variant.'
   - Grid scale is the median distance to the six nearest autocorrelogram peaks (claims file reading).
+  - 'Grid cells are classified with the gridness and the 1000 shuffled gridness scores stored in the file
+    for each cell (the authors'' own; isspatial is 1 exactly when the stored score exceeds the stored
+    threshold, and the threshold has 99.0% of the stored shuffles below it), with the 2 Hz peak rule computed
+    here. This is an assumption for the claims that use grid cells: own gridness with own shuffles (offsets
+    of at least 4 s, claims file readings a and b) gives fewer grid cells, and its shuffled scores run
+    far above the stored ones (99th percentiles median 0.51 and 0.62 against 0.13), so own gridness is
+    not the authors'' measure. Own classification is shown as a variant (cell variant-grid-own-classification).'
 - claim: grid-expansion-60-vs-90
   outcome: reproduced
   notebook: reproduce_chen_2018.ipynb
@@ -267,41 +310,81 @@ outcomes:
   - 1.31
   - 1.39
   assumed: true
-  notes: Per-cell factors 1.48 (60 cm, 49 cells) and 1.39 (90 cm, 21 cells), t = 1.13, p = 0.26; per mouse
-    (reading a of fig4e) 1.31 and 1.39, all within tolerance. With raw VR units the 90 cm factor is 1.05
-    and the groups differ (p < 0.001), so the outcome rests on the unit of VR positions.
+  notes: 'Per-cell factors 1.48 (60 cm, 49 cells) and 1.39 (90 cm, 21 cells), t = 1.13, p = 0.26; per
+    mouse (reading a of fig4e) 1.31 and 1.39, all within tolerance. With raw VR units the 90 cm factor
+    is 1.05 and the groups differ (p < 0.001), so the outcome rests on the unit of VR positions. The paper''s
+    numbers fit the size reading of the VR units: VR speeds 11.46 and 14.53 against 12.01 and 14.33 (raw
+    12.86 and 10.87), 90 cm grid expansion 1.39 against 1.36 (raw 1.05). With mouse 864 rescaled by its
+    own extent, 1.49 and 1.39 (p = 0.157); on own-gridness grid cells p = 0.60 (a) and 0.72 (b).'
   deviations:
   - 'The unit of VR positions is assumed: every VR trial spans 0 to 67.33 file units in both the 60 cm
     and the 90 cm squares, so 67.33 units is taken as the arena width (60 or 90 virtual cm). This reading
     makes the VR speeds (11.46 and 14.53 cm/s) and the grid expansion of both groups agree with the paper''s
     numbers; the raw units are shown as a variant.'
   - Groups of 49 and 21 cells, where the paper has 43 and 18.
+  - 'Grid cells are classified with the gridness and the 1000 shuffled gridness scores stored in the file
+    for each cell (the authors'' own; isspatial is 1 exactly when the stored score exceeds the stored
+    threshold, and the threshold has 99.0% of the stored shuffles below it), with the 2 Hz peak rule computed
+    here. This is an assumption for the claims that use grid cells: own gridness with own shuffles (offsets
+    of at least 4 s, claims file readings a and b) gives fewer grid cells, and its shuffled scores run
+    far above the stored ones (99th percentiles median 0.51 and 0.62 against 0.13), so own gridness is
+    not the authors'' measure. Own classification is shown as a variant (cell variant-grid-own-classification).'
 - claim: fig4f-grid-spatial-info-lower-vr
   outcome: partially_reproduced
   notebook: reproduce_chen_2018.ipynb
   output: claim:fig4f-grid-spatial-info-lower-vr
   notes: Spatial information 0.494 bits/spike in R and 0.420 in VR, t = 3.28, p = 0.0017 (n = 70); lower
-    in VR in 7 of 8 mice. The criterion asks p < 0.001; with raw VR units p = 0.0010.
+    in VR in 7 of 8 mice. The criterion asks p < 0.001; with raw VR units p = 0.0010. The effect is present
+    but weaker than the criterion's p < 0.001. On the grid cells of own gridness p = 0.033 (reading a,
+    36 cells) and 0.0059 (reading b, 50 cells), R higher in both.
   deviations:
   - 70 grid cells in both, where the paper has 61.
+  - 'Grid cells are classified with the gridness and the 1000 shuffled gridness scores stored in the file
+    for each cell (the authors'' own; isspatial is 1 exactly when the stored score exceeds the stored
+    threshold, and the threshold has 99.0% of the stored shuffles below it), with the 2 Hz peak rule computed
+    here. This is an assumption for the claims that use grid cells: own gridness with own shuffles (offsets
+    of at least 4 s, claims file readings a and b) gives fewer grid cells, and its shuffled scores run
+    far above the stored ones (99th percentiles median 0.51 and 0.62 against 0.13), so own gridness is
+    not the authors'' measure. Own classification is shown as a variant (cell variant-grid-own-classification).'
 - claim: fig4gh-grid-directionality
   outcome: reproduced
   notebook: reproduce_chen_2018.ipynb
   output: claim:fig4gh-grid-directionality
-  notes: Standard binning 0.090 in R and 0.078 in VR, t = 2.50, p = 0.015 (lower in VR, as the Results
+  notes: 'Standard binning 0.090 in R and 0.078 in VR, t = 2.50, p = 0.015 (lower in VR, as the Results
     text says); pxd 0.077 and 0.069, p = 0.071; per-field pxd reading (a) p = 0.25 (n = 70), reading (b)
-    p = 0.36 (n = 69, one cell without a field holding 10 spikes).
+    p = 0.36 (n = 69, one cell without a field holding 10 spikes). The outcome rests on the stored grid
+    classification: on the grid cells of own gridness reading (a) (36) neither binning differs (p = 0.30
+    standard, 0.34 pxd), and on reading (b)''s 50 cells both do (p = 0.049 and 0.014).'
   deviations:
   - 'Fields for Figure 4H: reading (a) bins above 20% of the peak assigned to the nearest local maximum
     above 50% of the peak, reading (b) contiguous bins above 50% of the peak; fields with fewer than 10
     spikes are skipped (standard choices).'
+  - 'Grid cells are classified with the gridness and the 1000 shuffled gridness scores stored in the file
+    for each cell (the authors'' own; isspatial is 1 exactly when the stored score exceeds the stored
+    threshold, and the threshold has 99.0% of the stored shuffles below it), with the 2 Hz peak rule computed
+    here. This is an assumption for the claims that use grid cells: own gridness with own shuffles (offsets
+    of at least 4 s, claims file readings a and b) gives fewer grid cells, and its shuffled scores run
+    far above the stored ones (99th percentiles median 0.51 and 0.62 against 0.13), so own gridness is
+    not the authors'' measure. Own classification is shown as a variant (cell variant-grid-own-classification).'
+  assumed: true
 - claim: figs4-1cd-grid-by-vr-size
   outcome: reproduced
   notebook: reproduce_chen_2018.ipynb
   output: claim:figs4-1cd-grid-by-vr-size
   notes: 'All six tests hold under both unit readings: 60 cm (49 cells) mean rate lower in VR (p = 0.013),
     grid scale larger (p < 0.001), spatial information lower (p < 0.001); 90 cm (21 cells) grid scale
-    larger (p < 0.001), directional information lower with standard (p = 0.016) and pxd binning (p < 0.001).'
+    larger (p < 0.001), directional information lower with standard (p = 0.016) and pxd binning (p < 0.001).
+    On the grid cells of own gridness, six of six hold under reading (b) and five of six under reading
+    (a).'
+  assumed: true
+  deviations:
+  - 'Grid cells are classified with the gridness and the 1000 shuffled gridness scores stored in the file
+    for each cell (the authors'' own; isspatial is 1 exactly when the stored score exceeds the stored
+    threshold, and the threshold has 99.0% of the stored shuffles below it), with the 2 Hz peak rule computed
+    here. This is an assumption for the claims that use grid cells: own gridness with own shuffles (offsets
+    of at least 4 s, claims file readings a and b) gives fewer grid cells, and its shuffled scores run
+    far above the stored ones (99th percentiles median 0.51 and 0.62 against 0.13), so own gridness is
+    not the authors'' measure. Own classification is shown as a variant (cell variant-grid-own-classification).'
 - claim: figs4-2ab-place-trial-order
   outcome: blocked
   blocked_by: data_missing
@@ -324,7 +407,8 @@ outcomes:
   notes: 25 head-direction cells in both (reading a), 8 of them grid cells in both. Peak rate p = 0.28,
     directional information p = 0.72, Rayleigh vector p = 0.49, tuning width p = 0.28. Reading b (52 cells)
     p = 0.077 to 0.60. The set is twice the paper's 12 cells (see dmec-cell-counts), so the test is on
-    different cells.
+    different cells. 13 of the 25 cells are from mouse 864, whose VR positions span an unusual range (finding-vr-extent-864);
+    head direction does not depend on the position scale.
   deviations:
   - Tuning width is the width of the polar plot at half its peak (claims file reading).
 - claim: figs4-1e-hd-60cm
@@ -346,7 +430,8 @@ outcomes:
     have all cells within 45 degrees of the mouse's mean shift; mouse 864 has 13 cells with shifts over
     the whole circle (largest deviation 149 degrees), 987 and 1014 deviate by 57 and 71 degrees. The best
     matching of mouse means (1015, 864, 987, means 358.8, 149.7, 179.6) misses 337.71, 138.0, 258.0 by
-    21, 12 and 78 degrees. Reading b gives the same.
+    21, 12 and 78 degrees. Reading b gives the same. Without mouse 864, mice 987 and 1014 still deviate
+    by 57 and 71 degrees, and the best matching misses by 21, 31 and 78 degrees.
   deviations:
   - Mice are not identified in the paper; the matching takes the best assignment over mice with two or
     more cells.
@@ -372,7 +457,8 @@ outcomes:
     p = 0.020, n = 183), grid cells p = 0.74 (n = 70), CA1 speed cells p = 0.18 (n = 68), dmEC speed cells
     p = 0.13 (n = 39). One class of four differs. Over the five seeds the place-cell p is 0.020 to 0.022
     and the speed-cell p 0.086 to 0.18 (CA1) and 0.13 to 0.14 (dmEC). With raw VR units the place (p =
-    0.0016) and dmEC speed classes (p = 0.020) differ.'
+    0.0016) and dmEC speed classes (p = 0.020) differ. On the 175 place cells of region reading b, p =
+    0.030.'
   deviations:
   - Speed bins with less than 1 s of data are left out (a standard choice).
   - 'The unit of VR positions is assumed: every VR trial spans 0 to 67.33 file units in both the 60 cm
@@ -451,7 +537,8 @@ findings:
   statement: The region of a cell is not documented. The third column of cellidx separates cells scored
     by spatial information (0) from cells scored by gridness (1), giving 242 CA1 and 130 dmEC cells where
     the paper has 231 and 141; the difference is the 11 cells on tetrodes 5 to 8 of mouse 969 (implant
-    code CO), flagged 0. The implant codes (EE, CE, CC, EO, CO) are not explained.
+    code CO), flagged 0. The implant codes (EE, CE, CC, EO, CO) are not explained. Reading the 11 cells
+    as dmEC gives the paper's totals but puts dmEC cells in 9 mice, where the paper has 8.
 - kind: selection_undocumented
   about: data
   severity: major
@@ -461,7 +548,8 @@ findings:
     and 185 place cells in R, VR and both, and 84, 73 and 70 grid cells, where the paper reports 179,
     185 and 154, and 82, 65 and 61. Own spatial information matches the stored values (r = 0.997). The
     selection that leads from the file to the paper's cells is not documented, so the paper's cell sets
-    cannot be rebuilt.
+    cannot be rebuilt. In the file, isspatial is 1 exactly when the stored score exceeds the stored threshold,
+    and the threshold is the 99th percentile of the cell's 1000 stored shuffles (data check).
 - kind: metadata_error
   severity: minor
   notebook: reproduce_chen_2018.ipynb
@@ -485,7 +573,8 @@ findings:
   output: finding-osf-duplicate
   statement: 'The paper''s OSF deposit (yvmf4, 2dVR_data.mat) is the session of mouse 987 in this file:
     the spike counts of every tetrode and all positions are identical. Neither deposit says so; someone
-    pooling the two would count the session twice.'
+    pooling the two would count the session twice. The OSF file holds one LFP channel per trial at 250
+    Hz; the EBRAINS file holds none.'
 - kind: methods_unavailable
   statement: 'Question for the authors: in what unit are the VR positions, and were the 90 cm VR maps
     binned in virtual cm (so that 67.33 file units are 90 cm)? Field size is defined as a proportion of
@@ -501,3 +590,313 @@ findings:
   statement: 'Question for the authors: for speed cells, which shuffle was used, and did a cell have to
     pass in R, in VR or in both? Every reading tried here (both, either, R) gives more cells than the
     55 in CA1 and 26 in dmEC of Figure 7E and 7F.'
+- kind: metadata_insufficient
+  severity: major
+  notebook: reproduce_chen_2018.ipynb
+  output: finding-vr-extent-864
+  statement: The VR positions of mouse 864 fill a square of about 45 units (4 to 49 in x, 2.5 to 47 in
+    y), where every other VR trial, 60 cm or 90 cm, spans 0 to about 66.5 units, and its visited area
+    is about half that of the other 60 cm mice. The file does not say whether this VR used another scale
+    or the mouse kept to part of the square. Its speed, field areas and grid scales depend on which; rescaled
+    by its own extent (factor 1.48) its VR speed goes from 6.3 to 9.3 cm/s.
+- kind: methods_unavailable
+  statement: 'Question for the authors: how was gridness computed (the ring of the autocorrelogram, how
+    the central peaks were found, and how shuffled maps were scored)? The gridness stored with the data
+    has shuffled scores with medians near -0.11 and 99th percentiles of 0.04 to 0.23, while the readings
+    of Burgess et al. 2005 tried here give 99th percentiles of 0.39 to 0.82 for the same kind of shuffle,
+    fewer grid cells (36 to 52 in both, against 61), and a significant R against VR difference in gridness
+    on the stored grid cells.'
+verifications:
+- date: '2026-12-17'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 1. The executed notebook of commit ad8472b1 with the conclusion cells and the summary
+    removed, the helper module vrnav.py and the claims file.
+  results:
+  - claim: fig1h-running-speed-increases
+    agrees: true
+    outcome: blocked
+    reason: 'The .mat has one R and one VR trial per mouse (cell 8), so there are no training trials.
+      The EBRAINS file list confirms the notebook: one .mat file, the descriptor, two histology TIFFs
+      and a licence. Nothing in the archive allows any part of the 17 blocked claims to be tested.'
+    response: No change.
+  - claim: speed-60-vs-90-vr
+    agrees: true
+    outcome: reproduced
+    reason: Tested on reading (b) only, because reading (a) (training trials) is missing. Under the size
+      VR units 11.46+-3.13 against 12.01+-2.77, and 14.53+-4.11 against 14.33+-4.19 cm/s, p=0.19. Under
+      the raw units p=0.37, both means within tolerance (cell 23).
+    response: No change of outcome. Added the variant with mouse 864 rescaled by its own VR extent (11.89
+      and 14.53 cm/s, p = 0.206) and a cell that sets the paper's VR numbers beside both unit readings
+      (vr-units-evidence).
+  - claim: fig1k-directionality
+    agrees: true
+    outcome: blocked
+    reason: 'No training trials. The EBRAINS file list confirms the notebook: one .mat file, the descriptor,
+      two histology TIFFs and a licence. Nothing in the archive allows any part of the 17 blocked claims
+      to be tested.'
+    response: No change.
+  - claim: fig1n-straighter-paths
+    agrees: true
+    outcome: blocked
+    reason: 'No training trials. The EBRAINS file list confirms the notebook: one .mat file, the descriptor,
+      two histology TIFFs and a licence. Nothing in the archive allows any part of the 17 blocked claims
+      to be tested.'
+    response: No change.
+  - claim: fig2b-quadrant-bias
+    agrees: true
+    outcome: blocked
+    reason: 'No fading beacon trials. The EBRAINS file list confirms the notebook: one .mat file, the
+      descriptor, two histology TIFFs and a licence. Nothing in the archive allows any part of the 17
+      blocked claims to be tested.'
+    response: No change.
+  - claim: fig2d-performance-improves
+    agrees: true
+    outcome: blocked
+    reason: 'No fading beacon trials. The EBRAINS file list confirms the notebook: one .mat file, the
+      descriptor, two histology TIFFs and a licence. Nothing in the archive allows any part of the 17
+      blocked claims to be tested.'
+    response: No change.
+  - claim: ca1-cell-counts
+    agrees: false
+    outcome: not_reproduced
+    reason: Cells in both environments are 174 to 183 under every seed and both region readings; the limit
+      is 169 or less. VR is 211 to 212 under reading (a) (limit 203) and 203 to 204 under reading (b).
+      Total and R counts are within tolerance (cell 17). The authors' own stored classification also gives
+      185 or 178 in both.
+    response: 'Changed to not reproduced: the criterion requires the counts within tolerance, and the
+      VR and both counts are outside it under every reading.'
+  - claim: dmec-cell-counts
+    agrees: false
+    outcome: not_reproduced
+    reason: Grid cells VR 73 (limit 71.5) and both 70 (limit 67); R 84 is within. Head-direction cells
+      38/41/25 with the pooled shuffle and about 70/84/52 per cell, against 16/20/12 (cell 19). The total
+      of 130 and more grid cells in R hold. (Problem 2) The claim's gridness readings (a)/(b) with the
+      4 s shuffle were never run, so dmec-cell-counts was not tested under the readings its criterion
+      names.
+    response: 'Changed to not reproduced. Own gridness shuffles under readings (a) and (b) now run for
+      all five seeds (a faster ring correlation made them fit): 61 to 63, 46 to 47, 36 to 38 (a) and 71
+      to 72, 55 to 57, 50 to 52 (b), none within tolerance. A data check shows isspatial equals stored
+      value above stored threshold for every cell, with the threshold at the 99th percentile of the stored
+      shuffles. The 9-mice conflict of region reading b is now printed and stated.'
+  - claim: fig3c-place-rates-similar
+    agrees: true
+    outcome: reproduced
+    reason: t=1.71, p=0.088, R higher, n=183 (the paper has 154) (cell 27).
+    response: No change of outcome; the reading-b region set (175 cells) gives p = 0.11 (new variant cell).
+  - claim: fig3d-place-spatial-info-lower-vr
+    agrees: true
+    outcome: reproduced
+    reason: t=8.52, p<1e-5, R higher (cell 29).
+    response: No change; reading-b region set added as a variant (p < 0.001).
+  - claim: fig3e-place-more-directional-vr
+    agrees: true
+    outcome: reproduced
+    reason: Standard binning t=-6.21, pxd t=-7.32, both p<1e-5, VR higher (cell 31).
+    response: No change; reading-b region set added as a variant (p < 0.001).
+  - claim: fig3f-place-fields-larger-vr
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Field size as a proportion: VR is not significantly larger (p=0.18 size, 0.003 to 0.01 raw).
+      As absolute area p<0.001, but the factor is 1.67 to 1.80, outside 1.44+-0.144. Only raw, contiguous
+      field, ratio of means gives 1.36, and there the test p is 0.010 (cell 33). (Problem 3) With size
+      VR units the proportion in the 90 cm VR is taken over a 2.25x larger arena, which shrinks VR fields
+      in the 90 cm mice.'
+    response: No change of outcome. Added the field-size table split by VR size (proportion 1.57 in 60
+      cm, 0.75 in 90 cm; area 1.65 and 1.72) and the distribution of per-cell ratios (median 1.14, 95th
+      percentile 13.1); the conclusion now states the effect of the 90 cm arena's area.
+  - claim: place-expansion-60-vs-90
+    agrees: true
+    outcome: not_reproduced
+    reason: 'p<0.05 in 6 of 8 readings. No reading puts both factors near 1.43/1.44: size proportion gives
+      1.57 against 0.75 (cell 35). (Problem 3) As a claims-file issue, ''as a proportion of the environment''
+      is ambiguous for a 90 cm VR against a 60 cm R, and the claims file allows area only for fig3f''s
+      factor.'
+    response: No change of outcome. The claims-file point is added to questions/chen-2018.yaml for a reader;
+      under area the groups also differ (p = 0.0096).
+  - claim: figs4-1ab-place-by-vr-size
+    agrees: true
+    outcome: partially_reproduced
+    reason: 5 of 6 tests hold on proportion field size; the 90 cm field test runs the wrong way (p=0.06).
+      With field size as area, 6 of 6 hold (cell 37).
+    response: No change of outcome; the field-size reading is asked of a reader in questions/chen-2018.yaml.
+  - claim: figs3-1-directionality-near-walls
+    agrees: false
+    outcome: not_reproduced
+    reason: Directional information against wall distance is never negative and significant in both environments.
+      Peak r = -0.07 (R) and +0.09 (VR), p >= 0.24. Centroid R r=-0.19, p=0.009; VR p=0.22. The far-from-wall
+      VR>R test holds, p=1e-5 (cell 39).
+    response: 'Kept as partially reproduced and the disagreement recorded: the claim has two parts, and
+      the second (extra directionality in VR away from the walls) holds under every reading, so the claim
+      holds in part. Added walls at the extreme positions (no negative distances) and median splits on
+      the R or VR distance alone as variants; the results are the same.'
+  - claim: figs3-2b-place-cylinder
+    agrees: true
+    outcome: blocked
+    reason: 'No cylinder trials. The EBRAINS file list confirms the notebook: one .mat file, the descriptor,
+      two histology TIFFs and a licence. Nothing in the archive allows any part of the 17 blocked claims
+      to be tested.'
+    response: No change.
+  - claim: figs3-2c-grid-cylinder
+    agrees: true
+    outcome: blocked
+    reason: 'No cylinder trials. The EBRAINS file list confirms the notebook: one .mat file, the descriptor,
+      two histology TIFFs and a licence. Nothing in the archive allows any part of the 17 blocked claims
+      to be tested.'
+    response: No change.
+  - claim: fig4-grid-rates-gridness-similar
+    agrees: false
+    outcome: partially_reproduced
+    reason: 'Mean rate p=0.10 holds. Gridness differs under both claim readings: (a) p=0.002, (b) p=1e-5.
+      Only the stored gridness gives p=0.08 (cell 42). (Problem 7) Own gridness runs systematically above
+      the stored values; the fig4 gridness test is significant with own gridness and not with the stored
+      values, so that outcome depends on the implementation.'
+    response: Kept as reproduced, resting on the stored gridness, and the disagreement recorded. The data
+      check now shows the stored gridness is the score the authors classified grid cells with (isspatial
+      equals stored value above the 99th percentile of its stored shuffles), and own gridness's shuffled
+      scores run far above the stored ones, so own gridness is not the authors' measure. On the cells
+      own gridness classifies, reading (a) used throughout gives no difference (rate p = 0.062, gridness
+      p = 0.062), reading (b) throughout does (p = 0.00066); both are shown.
+  - claim: fig4e-grid-scale-larger-vr
+    agrees: true
+    outcome: reproduced
+    reason: t=14.36, p<1e-5. The factor over mice is 1.322 (a) or 1.318 (b), within 1.42+-0.142 (8 mice,
+      not 6) (cell 44).
+    response: No change; added the variant with mouse 864 rescaled (1.375) and on own-gridness grid cells
+      (1.32).
+  - claim: grid-expansion-60-vs-90
+    agrees: true
+    outcome: reproduced
+    reason: Under size units p=0.26; factors 1.48/1.39 over cells and 1.31/1.39 over mice, all within
+      tolerance. Under raw units p<1e-4, but that reading is contradicted by the data (problem 4). The
+      90 cm group is a single mouse (cell 46). (Problem 4) The notebook keeps the size and raw readings
+      without weighing the evidence; the paper's own numbers support size.
+    response: No change of outcome. Added a cell that sets the paper's VR speeds and grid expansion factors
+      beside both unit readings, and the conclusion and deviation now say the size reading is adopted
+      because the paper's numbers fit it.
+  - claim: fig4f-grid-spatial-info-lower-vr
+    agrees: false
+    outcome: not_reproduced
+    reason: R is higher but p=0.0017 (raw 0.00104), above the criterion's p<0.001 (cell 48). A narrow
+      miss on 70 cells, not 61.
+    response: 'Kept as partially reproduced and the disagreement recorded: the effect is present in the
+      stated direction (lower in VR in 7 of 8 mice, p = 0.0017) but weaker than the criterion asks, which
+      is the protocol''s partially reproduced. On own-gridness grid cells p = 0.033 and 0.0059.'
+  - claim: fig4gh-grid-directionality
+    agrees: true
+    outcome: reproduced
+    reason: Standard p=0.015; pxd p=0.071; per-field pxd p=0.25 (a) and 0.36 (b) (cell 50).
+    response: 'No change of outcome, now marked assumed: on own-gridness grid cells the pattern does not
+      hold (reading a neither binning differs; reading b both differ), so the outcome rests on the stored
+      grid classification.'
+  - claim: figs4-1cd-grid-by-vr-size
+    agrees: true
+    outcome: reproduced
+    reason: 6 of 6 tests hold under both units readings (cell 52).
+    response: 'No change of outcome, now marked assumed: own-gridness grid cells give 6 of 6 under reading
+      (b) and 5 of 6 under reading (a).'
+  - claim: figs4-2ab-place-trial-order
+    agrees: true
+    outcome: blocked
+    reason: 'No trial-order recordings. The EBRAINS file list confirms the notebook: one .mat file, the
+      descriptor, two histology TIFFs and a licence. Nothing in the archive allows any part of the 17
+      blocked claims to be tested.'
+    response: No change.
+  - claim: figs4-2cd-grid-trial-order
+    agrees: true
+    outcome: blocked
+    reason: 'No trial-order recordings. The EBRAINS file list confirms the notebook: one .mat file, the
+      descriptor, two histology TIFFs and a licence. Nothing in the archive allows any part of the 17
+      blocked claims to be tested.'
+    response: No change.
+  - claim: older-mice-age
+    agrees: true
+    outcome: blocked
+    reason: The Knowledge Graph gives only '2 - 6 month' per subject, and the additional-experiment mice
+      are not in the dataset.
+    response: No change.
+  - claim: fig5-hd-cells-similar
+    agrees: true
+    outcome: reproduced
+    reason: All four measures p >= 0.28 on 25 cells, and p >= 0.077 on reading (b)'s 52 cells (cell 54).
+      The cell set is twice the paper's.
+    response: No change.
+  - claim: figs4-1e-hd-60cm
+    agrees: true
+    outcome: reproduced
+    reason: The same 25 cells (all from 60 cm mice; the paper has n=10), all p >= 0.28 (cell 55).
+    response: No change.
+  - claim: figs5-1d-hd-relative-tuning
+    agrees: true
+    outcome: not_reproduced
+    reason: 'No mouse keeps its cells within 45 degrees: maximum deviation 149 degrees (mouse 864) under
+      reading (a). No matching of mice puts all three means within tolerance under either reading (cell
+      57). (Problem 5) Mouse 864''s VR positions span only 4 to 49.7 units; it affects 13 of the 25 head-direction
+      cells.'
+    response: No change of outcome. Added a finding cell for mouse 864's VR extent (finding-vr-extent-864,
+      a new finding) and the test without mouse 864, which still fails (987 and 1014 deviate by 57 and
+      71 degrees).
+  - claim: fig6-rotation-followed
+    agrees: true
+    outcome: blocked
+    reason: 'No rotation trials. The EBRAINS file list confirms the notebook: one .mat file, the descriptor,
+      two histology TIFFs and a licence. Nothing in the archive allows any part of the 17 blocked claims
+      to be tested.'
+    response: No change.
+  - claim: figs6-1-nonrotating-low-info
+    agrees: true
+    outcome: blocked
+    reason: 'Depends on fig6. The EBRAINS file list confirms the notebook: one .mat file, the descriptor,
+      two histology TIFFs and a licence. Nothing in the archive allows any part of the 17 blocked claims
+      to be tested.'
+    response: No change.
+  - claim: fig7-theta-speed-slope-reduced-vr
+    agrees: true
+    outcome: blocked
+    reason: eegData.exists=0 in all 22 trials (cell 8). The OSF deposit (mouse 987, said to include LFP)
+      could at most give a one-animal descriptive check, which does not meet the criterion. (C) The claim
+      that the deposit has LFP channels is printed nowhere.
+    response: 'No change of outcome. The OSF cell now prints the LFP: one channel with data per trial,
+      at 250 Hz.'
+  - claim: fig7-rate-speed-slope-similar
+    agrees: true
+    outcome: partially_reproduced
+    reason: Place cells differ (p=0.020); grid p=0.74, CA1 speed cells 0.18, dmEC speed cells 0.13 (cell
+      59). The place-cell difference holds across seeds (p about 0.02, cell 63).
+    response: No change; region reading b gives p = 0.030 for place cells.
+  - claim: speed-cell-counts
+    agrees: true
+    outcome: not_reproduced
+    reason: 'CA1: 67 to 71 (both), 112 to 114 (R), 147 (either), against 55+-5.5. dmEC: 38 to 40, 60 to
+      61, 89 to 90, against 26+-2.6 (cell 21).'
+    response: No change.
+  - claim: grid-scale-theta-uncorrelated
+    agrees: true
+    outcome: blocked
+    reason: 'No LFP. The EBRAINS file list confirms the notebook: one .mat file, the descriptor, two histology
+      TIFFs and a licence. Nothing in the archive allows any part of the 17 blocked claims to be tested.'
+    response: No change; the OSF LFP is now printed (one session).
+  - claim: figs7-1-field-size-by-speed
+    agrees: true
+    outcome: not_reproduced
+    reason: For place cells the speed effect is non-significant (p=0.62 or 0.11) and the interaction is
+      significant (p=0.011 or 0.003) under both readings (cell 61).
+    response: No change.
+  - claim: fig8a-theta-cells-faster-than-lfp
+    agrees: true
+    outcome: blocked
+    reason: No LFP. The OSF deposit could at most give a one-animal descriptive check of fig8de for that
+      mouse's cells, which does not meet criteria that need tests over animals or counts over all cells.
+    response: No change.
+  - claim: fig8de-phase-precession-slope
+    agrees: true
+    outcome: blocked
+    reason: No LFP. The OSF deposit could at most give a one-animal descriptive check of fig8de for that
+      mouse's cells, which does not meet criteria that need tests over animals or counts over all cells.
+    response: No change.
+  - claim: fig8-slope-field-size-correlation
+    agrees: true
+    outcome: blocked
+    reason: No LFP. The OSF deposit could at most give a one-animal descriptive check of fig8de for that
+      mouse's cells, which does not meet criteria that need tests over animals or counts over all cells.
+    response: No change.

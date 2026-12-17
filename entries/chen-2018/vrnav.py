@@ -17,6 +17,9 @@ Where each parameter comes from:
   head-direction cells, upper bound the trial length minus 4 s).
 - Classification thresholds: 99th percentile of the shuffle, peak rate above 2 Hz for place and
   grid cells (Methods, same section).
+- Grid shuffles (``grid_shuffle=True``): the dmec-cell-counts generator's offsets; seeds after the
+  first recompute only cells within ``GRID_NEAR`` of their first threshold (a standard choice to
+  save time; thresholds move by less than that between seeds, as the notebook prints).
 - Gridness: Burgess et al. 2005 / Sargolini et al. 2006 as read in the claims file, reading (a)
   the ring holding the six central peaks, reading (b) the maximum over expanding rings. The
   autocorrelogram is the standard Pearson autocorrelogram over overlapping visited bins
@@ -33,8 +36,9 @@ Where each parameter comes from:
   200 iterations (the stopping rule is not stated; a standard choice that does not change the
   fitted factors once converged).
 - Speed: ``posData.speed``, the file's post-processed speed (it equals the displacement of
-  ``posData.xy`` per 0.02 s sample). Speed cells: Pearson r of speed and spikes per 0.02 s
-  position sample (Methods, McNaughton et al. 1983).
+  ``posData.xy`` per 0.02 s sample, and ``xy`` is the LED positions smoothed with a boxcar of
+  about 400 ms, as the Methods' "Behavioral analyses" say; checked in the notebook). Speed cells:
+  Pearson r of speed and spikes per 0.02 s position sample (Methods, McNaughton et al. 1983).
 - Units of position: R positions are taken as cm. VR positions span 0 to 67.33 units in both the
   60 cm and the 90 cm virtual squares; the file does not state their unit. Two readings are kept:
   ``vr_scale='size'`` (units converted to virtual cm so that 67.33 units is the arena width) and
@@ -87,12 +91,14 @@ def reduce(res_out):
             n = len(p.times)
             spikes = {}
             tet_counts = {}
+            clipped = 0
             for s in np.atleast_1d(t.spikeData):
                 tet_counts[int(s.trode_id)] = int(np.size(s.cut))
                 if not np.size(s.cut):
                     continue
                 cut = np.asarray(s.cut).astype(int)
                 ps = np.asarray(s.pos_sample).astype(np.int64) - 1  # 1-based in the file
+                clipped += int(((ps < 0) | (ps > n - 1)).sum())
                 ps = np.clip(ps, 0, n - 1)
                 for c in np.unique(cut):
                     if c == 0:
@@ -101,7 +107,10 @@ def reduce(res_out):
             ci = np.atleast_2d(t.cellidx).astype(int)
             sh = np.atleast_1d(t.shuffle)
             stored = {(int(r[0]), int(r[1])): dict(flag=int(r[2]), value=float(s.value),
-                                                  threshold=float(s.threshold), isspatial=int(s.isspatial))
+                                                  threshold=float(s.threshold), isspatial=int(s.isspatial),
+                                                  n_shuffle=int(np.size(s.vshuffle)),
+                                                  pct_below_thr=float(np.mean(np.asarray(s.vshuffle, float) < float(s.threshold)) * 100),
+                                                  shuffle_median=float(np.median(s.vshuffle)))
                       for r, s in zip(ci, sh)}
             an["trials"].append(dict(
                 kind="R" if j == 0 else "VR", trialtype=an["trialtype"][j],
@@ -109,6 +118,7 @@ def reduce(res_out):
                 xy=np.asarray(p.xy, float), speed=np.asarray(p.speed, float),
                 hd=np.asarray(p.dir, float), dir_disp=np.asarray(p.dir_disp, float),
                 eeg_exists=int(t.eegData.exists) if hasattr(t.eegData, "exists") else -1,
+                led=np.asarray(p.led_pos, float), spikes_clipped=clipped,
                 spikes=spikes, tet_counts=tet_counts, cells=[(int(r[0]), int(r[1])) for r in ci], stored=stored))
         animals.append(an)
     return animals
@@ -256,16 +266,45 @@ def _ring_corr(acs, ringmask, ang):
         return cov / np.sqrt(va * vb)
 
 
+def _ring_corrs(acs, masks):
+    """Pearson correlation of each autocorrelogram with its rotations by 30 to 150 degrees within
+    each of several ring masks at once (sums over the masks as one matrix product); returns
+    {angle: (n, nmasks)}. Gives the same values as _ring_corr mask by mask."""
+    sz = acs.shape[-1]
+    M = np.stack([m.ravel() for m in masks], 1).astype(float)
+    sel = M.any(1)
+    M = M[sel]
+    a0 = acs.reshape(len(acs), -1)[:, sel]
+    out = {}
+    for ang in (30, 60, 90, 120, 150):
+        yi, xi, ok = _rot_index(sz, ang)
+        b0 = acs[:, yi, xi].reshape(len(acs), -1)[:, sel]
+        inb = ok.ravel()[sel][None]
+        good = ~np.isnan(a0) & ~np.isnan(b0) & inb
+        # an infinite autocorrelation (zero variance in the overlap) makes its ring's correlation
+        # undefined, as in _ring_corr; it is zeroed here so that it does not reach other rings
+        bad = ((np.isinf(a0) | np.isinf(b0)) & good).astype(float) @ M > 0
+        good &= np.isfinite(a0) & np.isfinite(b0)
+        a = np.where(good, a0, 0); b = np.where(good, b0, 0)
+        k = good.astype(float) @ M
+        with np.errstate(invalid="ignore", divide="ignore"):
+            ma = (a @ M) / k; mb = (b @ M) / k
+            cov = ((a * b) @ M) / k - ma * mb
+            va = ((a * a) @ M) / k - ma ** 2; vb = ((b * b) @ M) / k - mb ** 2
+            r = cov / np.sqrt(va * vb)
+        r[bad] = np.nan
+        out[ang] = r
+    return out
+
+
 def _gridness_from_rings(acs, rings):
     """Gridness for each autocorrelogram (n, sz, sz) under per-map ring masks (n, sz, sz) or a
     list of shared masks (maximum taken)."""
     sz = acs.shape[-1]
     if isinstance(rings, list):
-        best = np.full(len(acs), -np.inf)
-        for rm_ in rings:
-            g = _gridness_one(acs, rm_)
-            best = np.fmax(best, g)
-        return best
+        c = _ring_corrs(acs, rings)
+        g = np.fmin(c[60], c[120]) - np.fmax(np.fmax(c[30], c[90]), c[150])
+        return np.where(np.isnan(g), -np.inf, g).max(1)
     out = np.full(len(acs), np.nan)
     for i in range(len(acs)):
         if rings[i] is not None:
@@ -470,7 +509,7 @@ def paired(a, b):
 
 
 # ---------------------------------------------------------------- per-cell table
-GRID_NEAR = 0.15
+GRID_NEAR = 0.2  # thresholds move by up to about 0.1 between seeds (see the notebook)
 R_WIDTH = 67.5  # R positions span about 2 to 66 file units; bins cover all of them
 
 
@@ -559,7 +598,7 @@ def cell_table(animals, vr_scale="size", seeds=(0,), grid_readings=("a", "b"), n
                     row[f"rv_thr_{si_}"] = float(np.nanpercentile(rr, 99))
                     shuffled_rv[(an["animal"], cell, tr["kind"], si_)] = rr
                     if regions[cell] == "dmEC" and grid_shuffle and len(ps) > 0:
-                        sh = shuf[("si", si_)]
+                        sh = shuf[("rv", si_)]  # the dmec-cell-counts generator
                         # seeds after the first: only cells within GRID_NEAR of the first seed's
                         # threshold are recomputed; the others cannot change class
                         need = [rd for rd in grid_readings if si_ == 0 or

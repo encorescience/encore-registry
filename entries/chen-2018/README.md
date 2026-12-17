@@ -8,8 +8,8 @@ recordings, the ages and the LFP are not in it, so 17 of the 39 claims are block
 
 | Claim | Outcome |
 |---|---|
-| Counts of CA1 cells and place cells | Partially reproduced |
-| Counts of dmEC cells, grid cells and head-direction cells | Partially reproduced |
+| Counts of CA1 cells and place cells | Not reproduced |
+| Counts of dmEC cells, grid cells and head-direction cells | Not reproduced |
 | Counts of speed cells | Not reproduced |
 | Running speed similar in the 60 and 90 cm VR | Reproduced (recording trials only) |
 | Place cells: similar rates, lower spatial information, more directional in VR | Reproduced |
@@ -20,8 +20,8 @@ recordings, the ages and the LFP are not in it, so 17 of the 39 claims are block
 | Grid cells: similar rates and gridness | Reproduced (stored gridness) |
 | Grid scale larger in VR by 1.42; similar in 60 and 90 cm VR | Reproduced (assumed VR units) |
 | Grid cell spatial information lower in VR | Partially reproduced |
-| Grid cell directionality with standard and pxd binning | Reproduced |
-| Grid cell differences in each VR size | Reproduced |
+| Grid cell directionality with standard and pxd binning | Reproduced (stored grid classification) |
+| Grid cell differences in each VR size | Reproduced (stored grid classification) |
 | Head-direction cells similar in R and VR (all, and 60 cm VR) | Reproduced, on 25 cells not 12 |
 | Head-direction tuning shifts kept within mice | Not reproduced |
 | Firing rate against speed similar in R and VR | Partially reproduced |
@@ -33,16 +33,21 @@ reasoning and the differences from the paper's method.
 
 The unit of VR positions is not given: every VR trial spans 0 to 67.33 units in both arena sizes.
 The analysis assumes this range is the arena width (60 or 90 virtual cm) and shows the raw units as
-a variant; several grid and field-size outcomes rest on this. Grid cells are classified with the
-gridness shuffles stored in the file. The attempt record, with the reasons and the differences from
+a variant; several grid and field-size outcomes rest on this. The paper's VR speeds and 90 cm grid
+expansion fit this reading. Grid cells are classified with the gridness and shuffles stored in the
+file, the authors' own classification; own gridness with own shuffles gives fewer grid cells and is
+shown as a variant for every grid claim. Mouse 864's VR positions span about 45 units, not 67.33,
+which is shown as a finding and as a variant where it matters. The attempt record, with the reasons and the differences from
 the paper's method, is [`attempts/chen-2018-01.yaml`](../../attempts/chen-2018-01.yaml).
 
 Checks made on the data: counts of mice, trials, trial lengths and VR sizes; position, speed and
-head-direction ranges; the 50 Hz position clock and the spikes' position-sample index; own spatial
-information against the values stored in the file (r = 0.997); own gridness against the stored
-gridness; the cell lists of R and VR; the OSF deposit against the file.
+head-direction ranges; the 50 Hz position clock and the spikes' position-sample index; positions
+against the LED positions smoothed with a 400 ms boxcar, and speed against the displacement of the
+positions; own spatial information against the values stored in the file (r = 0.997); own gridness
+against the stored gridness; the stored classification against the 99th percentile of its stored
+shuffles; the cell lists of R and VR; the OSF deposit against the file, and its LFP.
 
-- `reproduce_chen_2018.ipynb`: the analysis. It takes about eight minutes, most of it the shuffles.
+- `reproduce_chen_2018.ipynb`: the analysis. It takes about 27 minutes, most of it the own grid shuffles.
 - `vrnav.py`: loading the file from the EBRAINS data proxy, rate maps, spatial and directional
   information, gridness, grid scale, the pxd model, shuffles and the per-cell table. Other notebooks
   on this dataset can import it.
