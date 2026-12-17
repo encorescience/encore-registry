@@ -11,11 +11,11 @@
 # followed by the text extracted from the supplement (Document S1, mmc1, with Tables S1 and S2)
 # and from Document S2 (mmc2, the article plus supplement as typeset). The supplement's Figures
 # S1 to S4 and their legends are images in mmc1 (pages 2 to 5) and do not appear in the text.
-# PDF pages could not be rendered in this run, so the values from those legends and panels
-# (Figure S2A statistics, values printed in Figures S3B and S4) and from the main figures (pie
-# charts of Figures 3 and 4, values printed in Figure 5C) are carried over from the reading of the
-# PDF recorded in the check of 2026-11-15, and are marked as read from figures. The quote checker
-# cannot find the p-values 0.0036 and 0.0317 (Figure S2A legend) for that reason.
+# The values from those legends and panels (Figure S2A statistics, values printed in Figures
+# S3B and S4) and from the main figures (Figure 2A, pie charts of Figures 3 and 4, values printed
+# in Figure 5C) were read from the PDF, and checked again from rendered pages in the check of
+# 2026-12-17; they are marked as read from figures. The quote checker cannot find the p-values
+# 0.0036 and 0.0317 (Figure S2A legend) for that reason.
 #
 # Code: the paper reports no original code ("This paper does not report original code"). The
 # STAR Methods say the electrophysiology was analysed "with custom Python code ... as reported
@@ -226,9 +226,14 @@ claims:
   criterion: The legend of Figure S2A (read from the PDF; the supplement's legends are not in
     the text) says spread is "calculated based on the number of sections in which rabies-positive
     cells were observed", leaving out the ventral hippocampus; sections are 40 um sagittal
-    sections (STAR Methods, Histology). Spread in um is read as that number of sections times
-    40 um. Reproduced when Spearman r is within tolerance and p < 0.05 over the same 27 animals
-    as fig2b-rabies-cells-increase-with-time.
+    sections (STAR Methods, Histology). How the count becomes um is open. The panel plots 0 um for
+    an inconclusive animal at 23 days (Table S1 gives one with a single rabies cell, 59975) and
+    about 80 um for the 22-day inconclusive animal with three cells, so a single section counts as
+    zero spread. Readings (a) (number of sections with rabies-positive cells minus one) times
+    40 um; (b) the distance from the first to the last such section, in sections of 40 um. The two
+    differ only when sections without rabies cells lie between them; reading (a) gives the same
+    ranks as the plain count of sections. Reproduced when Spearman r is within tolerance and
+    p < 0.05 over the same 27 animals as fig2b-rabies-cells-increase-with-time.
   datasets:
   - "000230"
   - ebrains-ph62-jrd
@@ -260,9 +265,11 @@ claims:
     input cells labeled in the more distant MEC (Figure S2B)
   criterion: The paper reports no test for this panel. Counts of rabies-positive cells in the
     ipsilateral MEC against days with rabies over the 27 animals of fig2b-rabies-cells-increase-
-    with-time. Readings (a) Spearman's rank correlation positive with p < 0.05, the test the
-    paper uses for the parallel panels Figures 2B and S2A; (b) no animal below 22 days has MEC
-    cells, as the panel shows. Reproduced when a reading holds. Table S1 gives entorhinal cortex
+    with-time. Readings (a) Spearman's rank correlation positive, the measure the paper uses for
+    the parallel panels Figures 2B and S2A, with its p-value reported but not required, since the
+    paper gives none (the EC counts of Table S1 give rho 0.29 over these 27 animals, p about
+    0.14); (b) no animal below 22 days has MEC cells, as the panel shows. Reproduced when both
+    hold, as the statement makes both points. Table S1 gives entorhinal cortex
     counts (EC), and Figure S2B MEC counts; the two are taken to be the same cells, which the
     paper does not state.
   datasets:
@@ -309,7 +316,7 @@ claims:
   - ebrains-ph62-jrd
 - id: figs1a-no-expression-without-tva
   statement: Without Cre and helper virus, RABV-tdTomato alone produces no tdTomato expression
-    in the hippocampus, so unpseudotyped rabies virus does not contribute to the labelling.
+    in the hippocampus, so unpseudotyped rabies virus does not seem to be an issue.
   source: Results, A virus-based method for targeting a single cell and identifying its inputs,
     paragraph 5; Figure S1A, left
   quote: This can be due to the presence of unpseudotyped RABVs ... The former does not seem to be
@@ -392,7 +399,7 @@ claims:
     unit: um
   criterion: Animal 60047 (Table S1, 20 days, 1 granule cell starter, 2 rabies cells). Reproduced
     when the one input is a granule cell more than 320 um from the starter along the
-    longitudinal axis, as the legend states ("more than 320 mm away", um garbled in the text).
+    longitudinal axis, as the legend states ("more than 320 μm away").
   datasets:
   - "000230"
   - ebrains-ph62-jrd
@@ -746,8 +753,9 @@ claims:
     can be determined with optogenetics in vivo, paragraph 3
   quote: In these experiments, input cells could be detected in the MEC from approximately 2 weeks
     after the rabies injection.
-  criterion: The sentence does not say whether detection was by recording or by histology. Read
-    as detection by recording, the test available in the dandiset; reproduced when the earliest
+  criterion: The sentence does not say whether detection was by recording or by histology.
+    Readings (a) by recording, (b) by histology of the two mice; (b) has no deposited data
+    (opening comment), so the claim is judged on (a). Reproduced when the earliest
     session holding a responsive unit (R-a) is about 14 days after the rabies
     injection, within 10% of 14 days (12.6 to 15.4 days). Figure S3 shows such a unit at day
     14.
@@ -822,3 +830,16 @@ checks:
   - Checked against the PDF and confirmed, the Figure S2A legend values (r = 0.54, p = 0.0036, p = 0.0317, n = 27, 5 and 4), the x-axis label Conclusive (days 26-30), the pie chart values of Figures 3B, 3D, 4B and 4C, the values printed in Figures 5C, S3B and S4, and the Table S1 counts used in every claim.
   - Open, responsiveness has one reading (R-a), whose fidelity floor is taken from the lowest example in Figure 5C; the paper gives no threshold and no comparison with chance, so a fast-firing unit could pass by chance. The author shows the pre-pulse comparison as a variant.
   - Open, cell classes (grid, head direction, border) rest on Rowland et al. (2018), which the Methods cite but neither reader has read; the author takes scores and thresholds from it.
+- date: 2026-12-17
+  kind: agent
+  model: claude-opus-5-5
+  ready: true
+  changes:
+  - figs2b-mec-inputs-increase-with-time, reading (a) no longer requires p < 0.05; the paper reports no test for Figure S2B, and the EC counts of Table S1 give Spearman rho 0.29 over the 27 animals (p about 0.14), so that threshold was not the paper's. Both readings are now required, since reading (b) alone does not test an increase and the statement makes both points.
+  - figs2a-spread-increases-with-time, the conversion of sections to um (number of sections times 40 um) was made up and conflicts with the panel, which plots 0 um for the animal with one rabies cell (59975); the criterion now names it open, with readings (sections minus one) times 40 um and first-to-last section distance.
+  - figs1a-no-expression-without-tva, statement softened to the paper's "does not seem to be an issue"; it said unpseudotyped virus does not contribute, which is more than the paper claims.
+  - fig4a-distant-granule-input, removed the note that um is garbled in the text; the text reads "more than 320 μm away".
+  - mec-inputs-from-two-weeks, the histology reading of "detected" is now named as a reading, untestable for lack of deposited histology, alongside the recording reading.
+  - Opening comment, the PDF was rendered in this check. Confirmed from the rendered pages, the Figure S2A legend (r = 0.54, p = 0.0036, p = 0.0317, n = 27, 5 and 4, Conclusive days 26-30), Figure 2A (counts 4, 5, 2, 2, 2; pie 48.4%), the pie values of Figures 3B, 3D, 4B and 4C, the values printed in Figures 5C, S3B and S4, and the S1A, S1B and S1C legends. Table S1 tallies (4, 5, 2, 2, 2 and 16 inconclusive; five conclusive animals at 26 to 30 days) and Table S1 hippocampal counts with starters included give Spearman R 0.583 over 27 animals, matching Figure 2B.
+  - Open, responsiveness (R-a) still rests on a fidelity floor taken from the lowest example of Figure 5C, a threshold the paper does not give.
+  - Open, cell classes still rest on Rowland et al. (2018), unread by either reader.
