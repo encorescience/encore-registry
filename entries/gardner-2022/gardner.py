@@ -87,6 +87,8 @@ def load_session(relpath, keep_wv=False):
         "start": float(_s(ses["startTime"])),
         "end": float(_s(ses["endTime"])),
         "session_name": str(_s(ses["name"])),
+        "sessions": [(str(n), float(a), float(b)) for n, a, b in
+                     zip(np.ravel(ses["name"]), np.ravel(ses["startTime"]), np.ravel(ses["endTime"]))],
         "units": [],
     }
     U = D["units"][0, 0]
@@ -131,8 +133,72 @@ def load_sleep(relpath):
         "total": {k: float(_s(D["totalTime"][0, 0][k])) for k in ("sws", "rem")},
         "ranges": np.atleast_2d(D["sessionTimeRanges"]).astype(float),
         "units": {str(_s(u["id"])): np.ravel(u["spikeTimes"]).astype(float) for u in D["units"].ravel()},
+        "params": _params(D["params"]) if "params" in D.dtype.names else {},
     }
     del D
+    return out
+
+
+def _params(P):
+    """Flatten a MATLAB parameter struct into {name: value} for printing."""
+    out = {}
+    P = P[0, 0] if isinstance(P, np.ndarray) and P.dtype.names else P
+    for k in getattr(P, "dtype", np.dtype([])).names or ():
+        v = P[k]
+        if isinstance(v, np.ndarray) and v.dtype.names:
+            for k2, v2 in _params(v).items():
+                out[f"{k}.{k2}"] = v2
+        else:
+            a = np.ravel(v)
+            out[k] = (a.tolist() if a.dtype.kind in "fiub" else [str(x) for x in a])[:6]
+    return out
+
+
+def match_figshare(units, fs_cells, t0, t1, tol=2e-4):
+    """For each cell of the paper's figshare deposit, the dataset unit sharing the most spikes
+    (within 0.2 ms) in [t0, t1] (claim recording-link). Returns {figshare cell: (unit, shared
+    spikes, fraction of the figshare cell's spikes in [t0, t1] shared)}."""
+    sp_all = [u["spikes"][(u["spikes"] >= t0 - 1) & (u["spikes"] <= t1 + 1)] for u in units]
+    lab = np.repeat(np.arange(len(units)), [len(x) for x in sp_all])
+    allsp = np.concatenate(sp_all)
+    o = np.argsort(allsp, kind="stable")
+    allsp, lab = allsp[o], lab[o]
+    out = {}
+    for c, sp in fs_cells.items():
+        sp = sp[(sp >= t0) & (sp <= t1)]
+        lo = np.searchsorted(allsp, sp - tol, "left")
+        hi = np.searchsorted(allsp, sp + tol, "right")
+        n = hi - lo
+        if n.sum() == 0:
+            out[c] = (None, 0, 0.0)
+            continue
+        idx = np.repeat(lo, n) + (np.arange(n.sum()) - np.repeat(np.cumsum(n) - n, n))
+        # each figshare spike counts once per unit
+        pairs = np.unique(np.c_[np.repeat(np.arange(len(sp)), n), lab[idx]], axis=0)
+        cnt = np.bincount(pairs[:, 1], minlength=len(units))
+        j = int(np.argmax(cnt))
+        out[c] = (units[j], int(cnt[j]), cnt[j] / max(len(sp), 1))
+    return out
+
+
+FIGSHARE_MODULES = {"Q": ("rat_q_grid_modules_1_2.npz", ["Q1", "Q2"]),
+                    "R day 1": ("rat_r_day1_grid_modules_1_2_3.npz", ["R1", "R2", "R3"]),
+                    "R day 2": ("rat_r_day2_grid_modules_1_2_3.npz", ["R1", "R2", "R3"]),
+                    "S": ("rat_s_grid_modules_1.npz", ["S1"])}
+
+
+def figshare_matched_ids(FS, rec, ses):
+    """Dataset unit ids matched to each paper module's figshare cells in recording rec (OF
+    session ses), in figshare order, without repeats: {module: [ids]}."""
+    npz, mods = FIGSHARE_MODULES[rec]
+    out = {}
+    for mi, mname in enumerate(mods):
+        m = match_figshare(ses["units"], FS[npz][f"spikes_mod{mi+1}"], ses["start"], ses["end"])
+        ids = []
+        for c, (u, n, f) in m.items():
+            if u is not None and u["id"] not in ids:
+                ids.append(u["id"])
+        out[mname] = ids
     return out
 
 
@@ -554,7 +620,10 @@ def fit_cosine(x, y, theta, box=1.5, nbin=100, rng=None):
     """Fit cos(omega t + k) on a grid rotated by angle th to cos of the mean decoded angle in
     100 x 100 bins of the box, smoothed with sd 1 bin (Methods, Toroidal alignment): grid
     search over omega in [1, 6], phase in [0, 360), angle in [0, 180), 10 steps each, then
-    SLSQP. Returns omega, phase, angle (degrees), mse and the orientation sign."""
+    SLSQP. The grid t is the bin centres in units of the box side, so omega is cycles per box
+    and the period 1.5 m / omega. Orientation (Methods, Toroidal alignment): sign +1 when
+    omega t + k fits the circular mean of the coordinate better than 360 - (omega t + k), else
+    -1. Returns omega, phase, angle (degrees), mse, period and sign."""
     from scipy.optimize import minimize
     e = np.linspace(-box / 2, box / 2, nbin + 1)
     S = np.histogram2d(x, y, [e, e], weights=np.sin(theta))[0]
@@ -563,27 +632,67 @@ def fit_cosine(x, y, theta, box=1.5, nbin=100, rng=None):
     C = ndimage.gaussian_filter(C, 1)
     occ = np.histogram2d(x, y, [e, e])[0]
     ok = ndimage.gaussian_filter(occ, 1) > 0
-    target = np.cos(np.arctan2(S, C))[ok]
-    g = np.linspace(0, 1, nbin)  # box in units of its side; 1.5 m / omega period
+    mean_ang = np.arctan2(S, C)[ok]
+    target = np.cos(mean_ang)
+    g = (np.arange(nbin) + 0.5) / nbin  # bin centres, box in units of its side
     X, Y = np.meshgrid(g, g, indexing="ij")
     X, Y = X[ok], Y[ok]
 
-    best = None
-    for sign in (1, -1):
-        tg = target  # cos is even, so orientation is tested on the sine below
-        def f(p):
-            om, ph, th = p
-            u = X * np.cos(np.radians(th)) + Y * np.sin(np.radians(th))
-            return np.mean((np.cos(2 * np.pi * om * u + np.radians(ph)) - tg) ** 2)
-        grid = [(om, ph, th) for om in np.linspace(1, 6, 10) for ph in np.linspace(0, 360, 10, endpoint=False)
-                for th in np.linspace(0, 180, 10, endpoint=False)]
-        p0 = min(grid, key=f)
-        r = minimize(f, p0, method="SLSQP")
-        if best is None or r.fun < best[1]:
-            best = (r.x, r.fun)
-        break
-    om, ph, th = best[0]
-    return dict(omega=abs(om), phase=ph, angle=th % 180, mse=best[1], period=box / abs(om))
+    def phase(p):
+        om, ph, th = p
+        u = X * np.cos(np.radians(th)) + Y * np.sin(np.radians(th))
+        return 2 * np.pi * om * u + np.radians(ph)
+
+    def f(p):
+        return np.mean((np.cos(phase(p)) - target) ** 2)
+    grid = [(om, ph, th) for om in np.linspace(1, 6, 10) for ph in np.linspace(0, 360, 10, endpoint=False)
+            for th in np.linspace(0, 180, 10, endpoint=False)]
+    p0 = min(grid, key=f)
+    r = minimize(f, p0, method="SLSQP")
+    for _ in range(3):  # SLSQP can stop early on this surface; restart it from where it stopped
+        r2 = minimize(f, r.x, method="SLSQP")
+        if r2.fun >= r.fun - 1e-6:
+            break
+        r = r2
+    om, ph, th = r.x
+    ps = phase(r.x)
+    sign = 1 if np.mean(np.cos(mean_ang - ps)) >= np.mean(np.cos(mean_ang + ps)) else -1
+    # the wave's direction is reported as an angle in [0, 180) with a positive omega; a negative
+    # omega, or an angle moved by an odd multiple of 180 degrees, reverses it
+    if om < 0:
+        sign = -sign
+    if int(np.floor(th / 180)) % 2:
+        sign = -sign
+    return dict(omega=abs(om), phase=ph, angle=th % 180, mse=r.fun, period=box / abs(om), sign=sign)
+
+
+def canonical_map(f1, f2):
+    """The Methods' realignment of a parametrization from the cosine fits of its two coordinates
+    (Methods, Toroidal alignment): each coordinate reoriented to the same (clockwise) orientation,
+    the coordinate with the larger cos(theta) taken as the first, and when the two directions
+    differ by more than 90 degrees the second replaced by the sum of the two (the 60 degree
+    partner). Returns the integer matrix M with canonical coordinates = (theta @ M.T) mod 2 pi."""
+    M = np.diag([f1["sign"], f2["sign"]]).astype(int)
+    a = [f1["angle"], f2["angle"]]
+    if np.cos(np.radians(a[1])) > np.cos(np.radians(a[0])):
+        M = M[::-1]
+        a = a[::-1]
+    if abs(a[0] - a[1]) > 90:
+        M = np.array([M[0], M[1] + M[0]])
+    return M
+
+
+def methods_align(ref_on_data, own_on_data, M_ref, M_own):
+    """Origin of a parametrization's canonical coordinates aligned to the reference OF
+    parametrization by subtracting the mean angular difference between the two decoded from the
+    same activity (Methods, Toroidal alignment). Returns the transforms of the reference and of
+    the other parametrization's coordinates into the common frame, and the mean residual
+    1 - cos."""
+    r = (ref_on_data @ M_ref.T) % (2 * np.pi)
+    o = (own_on_data @ M_own.T) % (2 * np.pi)
+    off = np.angle(np.mean(np.exp(1j * (r - o)), 0))
+    res = float(np.mean(1 - np.cos(r - o - off)))
+    return (lambda x: (x @ M_ref.T) % (2 * np.pi)), (lambda x: (x @ M_own.T + off) % (2 * np.pi)), res
 
 
 def rhombus(fit1, fit2):
@@ -633,6 +742,14 @@ def temporal_acorr(spikes, window=0.2, bin=0.001, sigma_ms=4.0):
     return h
 
 
+def first_peak(a):
+    """Latency (ms, 1 ms bins) of the first local maximum of an autocorrelogram after lag 0
+    (Fig. 4g, 'latency of first autocorrelogram peak'); the global maximum when there is none."""
+    d = np.diff(a[1:])
+    k = np.where((d[:-1] > 0) & (d[1:] <= 0))[0]
+    return float(k[0] + 2) if k.size else float(np.argmax(a[1:]) + 1)
+
+
 # ----------------------------------------------------------------------------- parallel barcodes
 _JOBS = {}
 
@@ -643,22 +760,21 @@ def _run_job(args):
     t = _t.time()
     R = _JOBS[key]
     if shuffle_seed is not None:
-        R = roll_shuffle(R, np.random.default_rng(shuffle_seed))
+        R = roll_shuffle(R, np.random.default_rng(list(shuffle_seed) if isinstance(shuffle_seed, tuple) else shuffle_seed))
     L = lifetimes(barcode(R, maxdim=maxdim))
     return key, shuffle_seed, L, _t.time() - t
 
 
-def run_barcodes(jobs, shuffle_seeds, workers=4):
-    """Barcode of each job's rate matrix (dimensions 0 to 2) and of one rolled shuffle per
-    seed, in parallel processes (fork). The first seed's shuffle is run to dimension 2; the
-    other seeds' shuffles to dimension 1 only, for time (a dimension-2 run takes about 75 s, a
-    dimension-1 run about 8 s). Returns {key: {"real": lifetimes, seed: lifetimes}} and run
-    times."""
+def run_barcodes(jobs, shuffles, workers=4):
+    """Barcode of each job's rate matrix (dimensions 0 to 2) and of its rolled shuffles, in
+    parallel processes (fork). shuffles[key] is a list of (seed, maxdim): each shuffle rolls
+    every cell by a length drawn from np.random.default_rng(seed) and is run to maxdim (2, or 1
+    for time: a dimension-2 run takes about 70 s, a dimension-1 run about 10 s). Returns
+    {key: {"real": lifetimes, seed: lifetimes}} and run times."""
     import multiprocessing as mp
     _JOBS.clear()
     _JOBS.update(jobs)
-    tasks = [(k, None, 2) for k in jobs] + [(k, s, 2 if i == 0 else 1) for k in jobs
-                                            for i, s in enumerate(shuffle_seeds[k])]
+    tasks = [(k, None, 2) for k in jobs] + [(k, s, d) for k in jobs for s, d in shuffles[k]]
     tasks.sort(key=lambda x: -x[2])
     out = {k: {} for k in jobs}
     times = []
@@ -749,3 +865,60 @@ def align(ref, th):
             best = (res, M, off)
     res, M, off = best
     return (lambda x: (x @ M.T + off) % (2 * np.pi)), res
+
+
+# ----------------------------------------------------------------------------- cell classes
+def class_cells(OF, mods):
+    """Cells of the classification (Methods, Classification of grid cells): the pure and
+    conjunctive grid cells of the six modules in the OF of day 2 for rat R and the OF of rats Q
+    and S. mods: {module: (recording, cluster)}. Returns [(module, recording, unit)]."""
+    return [(mname, rec, u) for mname, (rec, m) in mods.items() for u in OF[rec]["units"]
+            if u["module"] == m and u["isGrid"]]
+
+
+def tomato_classes(A, k=80, n_clusters=None, symmetric=False):
+    """ToMATo (Gudhi) on autocorrelograms A (Methods, Classification of grid cells): cosine
+    distances, the 80 nearest neighbours as graph, density exp(-sum of neighbour distances).
+    The number of clusters is at the largest gap of the prominence diagram (criterion) unless
+    given. symmetric: the k-NN graph made symmetric (each edge in both lists), a variant.
+    Returns labels, number of clusters, prominences and the number of raw modes."""
+    from gudhi.clustering.tomato import Tomato
+    D = cdist(A, A, "cosine")
+    nn = np.argsort(D, 1)[:, 1:k + 1]
+    dens = np.exp(-np.take_along_axis(D, nn, 1).sum(1))
+    graph = [list(r) for r in nn]
+    if symmetric:
+        sets = [set(r) for r in graph]
+        for i, r in enumerate(graph):
+            for j in r:
+                sets[j].add(i)
+        graph = [sorted(s) for s in sets]
+    tm = Tomato(graph_type="manual", density_type="manual")
+    tm.fit(graph, weights=dens)
+    dg = tm.diagram_
+    prom = np.sort(dg[:, 0] - dg[:, 1])[::-1] if len(dg) else np.array([])
+    n_raw = int(tm.n_leaves_)
+    if n_clusters is None:
+        n_clusters = int(np.argmax(-np.diff(prom)) + 2) if len(prom) > 1 else 1 + len(prom)
+    tm.n_clusters_ = min(n_clusters, n_raw)
+    return tm.labels_, n_clusters, prom, n_raw
+
+
+def name_classes(A, lab, window):
+    """T: the cluster with the highest theta modulation (mean at 100-140 ms over mean at 50-80 ms;
+    85-100 over 50-70 ms for the 100 ms window); B: of the others, the highest short-lag peak
+    (mean of lags 1-10 ms over the mean of the autocorrelogram); N: any remaining one (standard
+    choice: the classes are named from their autocorrelograms, Fig. 4e)."""
+    lags = np.arange(A.shape[1])
+    k = sorted(set(lab))
+    burst = {c: A[lab == c][:, 1:11].mean() / A[lab == c].mean() for c in k}
+    if window >= 0.14:
+        hi, lo = (lags >= 100) & (lags <= 140), (lags >= 50) & (lags <= 80)
+    else:
+        hi, lo = (lags >= 85) & (lags <= 100), (lags >= 50) & (lags <= 70)
+    theta = {c: A[lab == c][:, hi].mean() / A[lab == c][:, lo].mean() for c in k}
+    tcl = max(k, key=theta.get)
+    rest = [c for c in k if c != tcl]
+    b = max(rest, key=burst.get) if rest else None
+    names = {c: "T" if c == tcl else ("B" if c == b else "N") for c in k}
+    return names, burst, theta
