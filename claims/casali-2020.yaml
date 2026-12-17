@@ -225,7 +225,6 @@ claims:
     p: 3.54e-5
     n: 67 cells
   - about: no-change cells, control
-    test: unpaired t-test
     p: 0.1
     n: 47 cells
   expected:
@@ -284,7 +283,6 @@ claims:
     p: 4.72e-9
     n: 51 cells
   - about: no-change cells, gabazine
-    test: unpaired t-test
     p: 0.1
     n: 108 cells
   expected:
@@ -380,10 +378,18 @@ claims:
     model; simulation outputs are not deposited)
   criterion: Simulations of 2, 5, 10, 20, 50 and 120 contiguous glomeruli (Supplementary Data 1, sheet
     Fig.3), 10 pulses at 50 Hz, inhibition ON and OFF, with E-I computed from average membrane
-    potential as for the recordings (Methods, Data analysis). Reproduced when the surround (E-I < 0)
-    area is a minor part at 10 glomeruli or fewer and both centre and surround areas are larger at 50
-    and 120 than at 20 glomeruli. How glomeruli are chosen as contiguous is not stated beyond the
-    code's spot of radius 27.7 um; the code's spot selection is used.
+    potential as for the recordings (Methods, Data analysis). The source data give centre and
+    surround areas (sagittal; coronal) of 199 and 0 (204 and 0) at 2 glomeruli, 19.8 and 61.4 (23.4
+    and 43.4) at 5, 4.1 and 120.4 (2.5 and 110.9) at 10, 41.6 and 96.0 (31.4 and 136.6) at 20, 53.9
+    and 189.1 (60.2 and 242.6) at 50, and 136.5 and 248.7 (112.3 and 314.5) at 120. So below 20
+    glomeruli either the surround or the centre is missing or nearly so. The paper gives no rule for
+    when a C/S structure has emerged; the reading taken here is that both areas are present and the
+    centre is at least a fifth of the surround (true at 20, 50 and 120, false at 2 and 10, borderline
+    at 5 with 0.32 sagittal and 0.54 coronal), a choice fixed here. Reproduced when at 2 glomeruli
+    there is no surround, at 10 the centre is less than a fifth of the surround, at 20, 50 and 120
+    both are present with the centre at least a fifth of the surround, and both areas are larger at
+    50 and 120 than at 20. How glomeruli are chosen as contiguous is not stated beyond the code's spot
+    of radius 27.7 um; the code's spot selection is used.
 - id: fig4-model-unit-matches-imaging
   statement: Activating about 50 contiguous glomeruli in the model gives response units matching the
     SLM-2PM maps, with E-I > 0 and E-I < 0 activity similar in sagittal and coronal sections (p = 0.75
@@ -419,7 +425,10 @@ claims:
   data: elsewhere
   where: GitHub dbbs-lab/Cerebellum-granular-layer-model-NEURON-Python, commit 89feae7
   criterion: 50 glomeruli, 10 pulses at 50 Hz. The paper reports no test; Spearman correlation of
-    first-spike delay and of spike number with distance from the unit centre, with inhibition ON.
+    first-spike delay and of spike number with distance from the unit centre, with inhibition ON, is
+    a standard choice made here. The direction for spike number is from Supplementary Note 1 (1 to 5
+    spikes in the centre, decreasing from core to periphery); the direction for delay is not stated
+    and is taken here as rising with distance.
     Reproduced when, with inhibition ON, delay rises and spike number falls with distance (p <
     0.05), and with inhibition OFF the spread (interquartile range) of first-spike delays is smaller
     and the median spike number larger than with inhibition ON (Supplementary Figure s3, delays over
@@ -448,7 +457,9 @@ claims:
   criterion: On the deposited network structure, glomeruli chosen by the code's spot (radius 27.7 um
     at the network centre), stimulated with 10 pulses at 50 Hz, inhibition ON. The note gives 48
     glomeruli, Supplementary Figure s2 42 and the main text 50; each count is reported for the
-    number the spot selects. Reproduced when the three counts are within tolerance.
+    number the spot selects. The same note also gives 330 granule cells responding with spikes, and
+    Supplementary Figure s2 gives 300; the firing count is reproduced within 10% of either 300 or 330.
+    Reproduced when the three counts are within tolerance.
 - id: fig6a-model-ltp-core-ltd-periphery
   statement: In simulations with the Bear-Lisman rule, LTP dominates in the core of the unit and LTD
     in the periphery, and turning inhibition OFF raises the LTP/LTD ratio and extends LTP towards the
@@ -460,6 +471,19 @@ claims:
   data: elsewhere
   where: GitHub dbbs-lab/Cerebellum-granular-layer-model-NEURON-Python, commit 89feae7
     (plastDistroFinal.npy holds a plasticity distribution)
+  expected:
+  - quantity: fraction of cells with LTP, inhibition ON (Supplementary Data 1, sheet Fig.6)
+    value: 0.368
+    tolerance: 0.037
+  - quantity: fraction of cells with LTD, inhibition ON
+    value: 0.632
+    tolerance: 0.063
+  - quantity: fraction of cells with LTP, inhibition OFF
+    value: 0.638
+    tolerance: 0.064
+  - quantity: fraction of cells with LTD, inhibition OFF
+    value: 0.361
+    tolerance: 0.036
   criterion: Plasticity from the rule of Supplementary Note 1 (W_pre 0.5, P_pre 0.42, P_post = 0.42
     W_post / 0.5) on the voltage traces of 100 spikes at 100 Hz to 50 glomeruli. LTP is P_post >
     P_pre and LTD P_post < P_pre. Reproduced when the median distance from the unit centre of LTP
@@ -475,10 +499,14 @@ claims:
   data: elsewhere
   where: GitHub dbbs-lab/Cerebellum-granular-layer-model-NEURON-Python, commit 89feae7
   criterion: Test bursts of 5 pulses at 10 Hz and 100 Hz (Figure 6b legend), before and after the
-    plasticity of fig6a-model-ltp-core-ltd-periphery, inhibition ON. Reproduced when the post/pre
-    ratio exceeds 1 for firing cells, spike frequency and spike number and is below 1 for first-spike
-    delay at both frequencies, and the frequency and delay changes are larger within the inner than
-    the outer half of the unit radius. The radial bins of the gain plot are not stated; halves of
+    plasticity of fig6a-model-ltp-core-ltd-periphery, inhibition ON. The source data (Supplementary
+    Data 1, sheet Fig.6) give post/pre ratios at 10 Hz of 1.67 (firing cells), 1.23 (spike
+    frequency), 1.42 (spike number) and 0.57 (first-spike delay), and at 100 Hz of 1.00, 1.08, 1.37
+    and 0.82; each is matched within 10%. Reproduced when these ratios are within tolerance, the
+    ratio exceeds 1 for spike frequency and spike number and is below 1 for first-spike delay at
+    both frequencies, firing cells exceed 1 at 10 Hz (at 100 Hz the paper's own value is 1.00), and
+    the frequency and delay changes are larger within the inner than the outer half of the unit
+    radius; partially reproduced when the directions hold and a ratio is out of tolerance. The radial bins of the gain plot are not stated; halves of
     the radius are a standard choice.
   depends_on:
   - fig6a-model-ltp-core-ltd-periphery
@@ -500,10 +528,13 @@ claims:
     value: 0.5
     tolerance: 0.05
   criterion: Five-pulse bursts at 10 and 100 Hz. The core is not given a radius here; readings (a)
-    the inner half of the unit radius, (b) within 20 um of the centre (the dotted core of Figure 7b is
-    not dimensioned). Whether the figures are before or after plasticity is not stated; both are
-    shown. Reproduced when both ratios are within tolerance and the spike frequency and number ratios
-    are between 1 and 1.5 under one reading.
+    the inner half of the unit radius, (b) within 20 um of the centre; both radii are choices made
+    here, since the dotted core of Figure 7b is not dimensioned. Whether the figures are before or
+    after plasticity is not stated; both are shown. The text cites Figure 6b, whose bars give post/pre
+    gains at 10 and 100 Hz for the whole unit, not 100 Hz against 10 Hz values, so the numbers are
+    read from Supplementary Figure s4b (values against input frequency) restricted to the core.
+    Reproduced when both ratios are within tolerance and the spike frequency and number ratios are
+    between 1 and 1.5 under one reading; the bound of 1.5 for "only slightly" is a choice made here.
 - id: fig6d-excitation-core-inhibition-periphery
   statement: In simulations, excitatory (NMDA and AMPA) currents prevail over GABA-A currents in the
     core and inhibitory currents prevail in the periphery, and the changes after plasticity are
@@ -663,10 +694,32 @@ claims:
     granular layer network
   data: elsewhere
   where: GitHub dbbs-lab/Cerebellum-granular-layer-model-NEURON-Python, commit 89feae7
-  criterion: The mechanisms switched off one at a time are not listed in the legend; readings are the
-    connections the Methods name as new in this model (ascending axon to Golgi cell, Golgi-Golgi
-    inhibition, Golgi gap junctions). Reproduced when each single removal changes the LTP/LTD count
-    ratio by less than a quarter of the change produced by switching off all inhibition. The quarter
-    is a standard choice; the paper gives no measure of "not much".
+  criterion: The mechanisms switched off one at a time are the bars of Supplementary Figure s5a,
+    AA-OFF, PF-OFF, GoCGoC-OFF, GJ-OFF and GLOM-GoC OFF, against Control (LTP/LTD ratio about 0.58,
+    which matches 0.368/0.632 of Supplementary Data 1, sheet Fig.6). The last bar, GrC-GoC OFF (about
+    1.85), is read as the full switch-off of inhibition, since it matches the inhibition OFF ratio of
+    the source data (0.638/0.361 = 1.77). How each mechanism is switched off in the code is not
+    stated. Reproduced when each single removal changes the LTP/LTD count ratio by less than a
+    quarter of the change produced by switching off all inhibition. The quarter is a choice made
+    here; the paper gives no measure of "not much". In the figure the largest single change (AA-OFF,
+    to about 0.65) is well inside it.
   depends_on:
   - fig6a-model-ltp-core-ltd-periphery
+checks:
+- date: 2026-12-17
+  kind: agent
+  model: claude-opus-5-5
+  ready: true
+  changes:
+  - fig2-control-carp-card and fig2-gabazine-carp-card. Removed "unpaired t-test" from the no-change statistics; the paper gives only "p = 0.1, N.S." there and names no test.
+  - fig3c-model-cs-needs-10-glomeruli. The criterion required the surround to be a minor part at 10 glomeruli or fewer, but Supplementary Data 1 (sheet Fig.3) gives a surround of 120 against a centre of 4 at 10 glomeruli, so the paper's own data would fail it. The criterion now lists the source values and judges emergence by both areas being present, with a centre to surround threshold of one fifth labelled as a choice made here.
+  - fig4b-firing-patterns-by-position. Marked the Spearman test as a standard choice, took the direction for spike number from Supplementary Note 1, and named the delay direction as not stated.
+  - model-unit-size. Supplementary Note 1 also gives 330 spiking granule cells; the criterion now accepts 300 or 330.
+  - fig6a-model-ltp-core-ltd-periphery. Added the LTP and LTD fractions of Supplementary Data 1 (sheet Fig.6, 0.368 and 0.632 ON, 0.638 and 0.361 OFF) as expected values, with 10% tolerance.
+  - fig6b-plasticity-speeds-and-boosts-firing. The criterion required the firing-cell ratio to exceed 1 at 100 Hz, but the source data give 1.00. It now gives the eight post/pre ratios of Supplementary Data 1 (sheet Fig.6) and requires the firing-cell increase at 10 Hz only.
+  - discussion-core-10-to-100-hz. Labelled the 20 um core radius and the 1.5 bound as choices made here, and noted that Figure 6b gives post/pre gains, so the 10 against 100 Hz comparison is read from Supplementary Figure s4b.
+  - supp-s5-inhibition-mechanisms-ltp-ltd. The criterion said the mechanisms are not listed, but Supplementary Figure s5a names them (AA, PF, GoC-GoC, gap junctions, GLOM-GoC). The criterion now uses those bars, and reads GrC-GoC OFF as the full inhibition switch-off because its ratio matches the source data.
+  - Verified without change. The E-I equation (E_norm - I_norm)/E_norm and the gain function were checked against the PMC version of record. The Fig. 2 means equal the means over post-HFS time points in Supplementary Data 1. The Fig. 2c fractions and Fig. 2d radial extents match sheet Fig. 2.
+  - Open. The SLM-2PM criteria rest on choices the paper does not make, and the criteria name them as readings. These are the rule for a responding cell, what "persistently" beyond 20% means, what the unpaired t-tests of Figure 2 compare, and the centre used for the radial profiles.
+  - Open. Several model criteria depend on unstated simulation details (unit positions, input durations, core radius, projection depth, what n = 50 counts in the VSDi comparison), as each criterion says.
+  - Open. Figure 5 (voltage, NMDA current and calcium during induction mapped over the unit) has no claim of its own; it is the mechanism behind fig6a and is not a separate main finding.
