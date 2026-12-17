@@ -1,0 +1,336 @@
+schema_version: 3
+id: lohuis-2022-01
+datasets:
+- archive: ebrains
+  id: q8r8-24v
+  version: v1.0
+  doi: 10.25493/Q8R8-24V
+  relation: primary
+paper: doi:10.1523/jneurosci.2150-21.2022
+date: 2026-12-17
+entry: lohuis-2022
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-5
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/50104906384
+outcomes:
+- claim: behavior-reaction-times
+  outcome: reproduced
+  notebook: reproduce_lohuis_2022.ipynb
+  output: claim:behavior-reaction-times
+  measured:
+  - 334.6
+  - 437.8
+  notes: Over 83 MST sessions of 16 mice after the paper's exclusions, the median reaction time is 334.6 ms over
+    7528 auditory hits and 437.8 ms over 6677 visual hits (reading a); on control trials only (reading b) 330.1
+    and 443.2 ms. All four are within tolerance. Per-mouse medians range from 246 to 636 ms (auditory) and 361 to
+    697 ms (visual).
+  deviations:
+  - The dataset holds only recording sessions of trained mice; the paper's median may pool behaviour-only
+    sessions, which are not in the dataset.
+  - Reaction time is the trial's responseLatency field, the latency of the first response lick, as the
+    dataset's documentation defines it.
+- claim: behavior-lateralized-licks
+  outcome: not_reproduced
+  notebook: reproduce_lohuis_2022.ipynb
+  output: claim:behavior-lateralized-licks
+  measured:
+  - 23.9
+  - 18.4
+  notes: No reading gives either value within tolerance. Reading (a) gives 23.9% errors at the visual spout and
+    18.4% at the auditory spout, reading (b) 16.0% and 12.8%, reading (d) 28.4% and 22.5%; control trials only
+    change these by at most 1.4 points. Per mouse, reading (a) ranges from 13.6% to 35.3% at the visual spout
+    and 3.7% to 29.8% at the auditory spout.
+  deviations:
+  - Reading (c), psychometric sessions only, could not be run; the dataset holds no psychometric sessions of
+    trained mice.
+  - Only the recording sessions are in the dataset (83 MST sessions after exclusions).
+- claim: fig1a-performance-increases-with-change
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: reproduce_lohuis_2022.ipynb
+  output: finding-ppc-opto-sessions
+  notes: The dataset holds no session of a trained mouse with more than two levels of change (the data check
+    counts 0); the psychometric sessions of Figure 1A are not deposited.
+- claim: fig1e-more-responsive-in-trained
+  outcome: partially_reproduced
+  notebook: reproduce_lohuis_2022.ipynb
+  output: claim:fig1e-more-responsive-in-trained
+  measured:
+  - 6.5
+  - 31.5
+  - 34.6
+  - 40.7
+  notes: With 428 MST and 214 NE neurons from 22 and 10 sessions of 11 and 3 mice (paper 453 and 218, 32
+    sessions, 14 mice), reading (a) with r = 0.707 (the first reading, recorded as measured) gives NE visual
+    6.5%, MST visual 31.5%, NE auditory 34.6%, MST auditory 40.7%; with r = 1, 5.6%, 29.7%, 31.3% and 39.5%.
+    Three fractions are within tolerance; the NE visual fraction is outside tolerance under every reading (5 +/-
+    0.5%; reading b gives 10.3% and 8.4%). The visual increase from NE to MST holds (chi-square p < 0.0001 under
+    every reading), the condition the criterion names for a partial reproduction. Per mouse, MST visual
+    fractions range from 16.7% to 47.1% and NE from 1.8% to 10.4%.
+  deviations:
+  - Trials with photostimulation are left out of the responsiveness tests (a standard choice; the paper does not
+    say).
+  - The 100 presence bins span the session's trials, from the first trial start to the last trial end; the paper
+    says "the entire session". Using the session's t_start and t_stop gives the same neuron counts.
+  - The dataset's QM_ISI_FA is documented as a percentage, so the 0.1% threshold is QM_ISI_FA < 0.1; no unit is
+    removed by it.
+- claim: fig1e-chi2-tests
+  outcome: reproduced
+  notebook: reproduce_lohuis_2022.ipynb
+  output: claim:fig1e-chi2-tests
+  notes: Under reading (a) of the responsive set with prior r = 1, the visual increase (23.4% MST against 4.7%
+    NE, p < 0.0001), visual decrease (6.3% against 0.9%, p = 0.0020) and auditory increase (27.6% against 19.6%,
+    p = 0.028) are significant with MST higher, and the auditory decrease is not (11.9% against 11.7%, p = 0.93),
+    with and without the Yates correction. The auditory increase depends on the reading; with r = 0.707 it is
+    28.0% against 22.9% (p = 0.16), and under reading (b) it is not significant at either prior (p = 0.66 and
+    0.95). The visual increase and the absent auditory decrease hold under every reading.
+  deviations:
+  - The outcome rests on reading (a) with r = 1, one of the readings the claims file names; the criterion
+    accepts a match under one reading.
+- claim: fig1f-modulation-amplitude
+  outcome: reproduced
+  notebook: reproduce_lohuis_2022.ipynb
+  output: claim:fig1f-modulation-amplitude
+  notes: The mean z-scored rate from 0 to 0.5 s is further from zero in MST than in NE for all four sets under
+    all four readings of the responsive set. Under reading (a), r = 0.707, visual increase 0.442 against 0.159
+    (104 and 11 neurons), visual decrease -0.179 against -0.122 (31 and 3), auditory increase 0.602 against 0.305
+    (120 and 49), auditory decrease -0.257 against -0.239 (54 and 25). The auditory decrease difference is small
+    and the NE visual decrease rests on 2 to 4 neurons.
+  deviations:
+  - The z-score uses the mean and SD over all baseline bins of all trials of the neuron and modality, then
+    averages over trials (Methods, Neural data processing); trials with photostimulation are left out.
+- claim: fig2-no-laterality
+  outcome: partially_reproduced
+  notebook: reproduce_lohuis_2022.ipynb
+  output: claim:fig2-no-laterality
+  measured: 0.453
+  notes: The laterality comparison finds no effect; contralateral against ipsilateral rises give BF 0.45 (paired,
+    reading a, r = 0.707), 0.37 (paired, r = 1, within tolerance of 0.35) and 0.44 to 0.55 unpaired, all below 3.
+    Of the six chi-square results that should be significant, five hold under reading (a); in the group with the
+    auditory spout contralateral (mice 2009 to 2023, 324 neurons) the auditory increase is 24.7% against 22.9% in
+    NE (p = 0.63) at r = 0.707 and 24.1% against 19.6% (p = 0.23) at r = 1. Under reading (b) four hold. The
+    auditory decreases are not significant in either group under every reading. The visual-contralateral group
+    (mice 2003, 2030, 2031) has 104 neurons.
+- claim: fig3-encoding-model-fit
+  outcome: blocked
+  blocked_by: too_large
+  notebook: reproduce_lohuis_2022.ipynb
+  output: blocked
+  notes: The encoding model of the Methods (a cross-validated Poisson elastic net per neuron with about 225
+    predictors over 100 bins per trial, and 1000 trial shuffles per predictor group for the encoding labels of
+    fig3e) was built and timed while the entry was prepared (glum, not run in the notebook). On session
+    20122018081421 (24 neurons, 247 trials) it took 138 s on the runner's 4 CPUs. The 428 neurons and their
+    trials (131411 neuron-trials, printed in the notebook) scale this to about 51 minutes for one seed; the
+    folds and shuffles are random, so the five seeds the protocol asks for make it about 4.2 hours, over the
+    60-minute limit of a notebook. The data the model needs are in the dataset, including pupil area for 14 of
+    the 22 sessions (videoData.mat, MATLAB 7.3).
+- claim: fig3d-variance-by-predictor
+  outcome: blocked
+  blocked_by: too_large
+  notes: Depends on fig3-encoding-model-fit, blocked as too large.
+- claim: fig3e-mixed-selectivity
+  outcome: blocked
+  blocked_by: too_large
+  notes: Depends on fig3-encoding-model-fit, blocked as too large.
+- claim: fig3h-joint-encoding-above-chance
+  outcome: blocked
+  blocked_by: too_large
+  notes: Depends on fig3-encoding-model-fit, blocked as too large.
+- claim: fig4-decoding-sessions
+  outcome: blocked
+  blocked_by: too_large
+  notebook: reproduce_lohuis_2022.ipynb
+  output: blocked
+  notes: 12 MST PPC sessions have at least 15 neurons. One 5 x 5 cross-validation of the paper's random forest
+    (200 trees) on one session took about 3.5 s on the runner's 4 CPUs while the entry was prepared (timed on
+    session 20032018020818, 117 trials, 17 neurons; not run in the notebook). With 6 contrasts and 300
+    permutations, the bin from 0 to 0.5 s alone needs about 12 x 6 x 301 x 3.5 s, or 21 hours, over the 60-minute
+    limit of a notebook.
+- claim: table1-decoding-accuracy
+  outcome: blocked
+  blocked_by: too_large
+  notes: Depends on fig4-decoding-sessions; the shuffled medians need the same 300 permutations per session and
+    contrast.
+- claim: fig4i-decision-before-response
+  outcome: blocked
+  blocked_by: too_large
+  notes: Depends on fig4-decoding-sessions; the sliding 100 ms windows multiply its cost by the number of time
+    points.
+- claim: fig5-tca-components
+  outcome: partially_reproduced
+  notebook: reproduce_lohuis_2022.ipynb
+  output: claim:fig5-tca-components
+  seed_sensitive: true
+  notes: Over 12 sessions with at least 15 neurons, under the claim's seed, auditory components are significant
+    in 58% to 83% of sessions and hit components in 83% to 100%, but visual components in only 25% to 33%, below
+    half, under all four readings. The peaks are in the stated order in three readings (nonnegative CP with the
+    mean threshold, auditory 0.11 s, visual 0.51 s, hit 0.64 s; unconstrained CP 0.11, 0.26 and 1.31 s); with
+    nonnegative CP and the 10% threshold the hit peak (0.41 s) precedes the visual one. Over the five seeds the
+    whole criterion is met with nonnegative CP under the seed plus 2000 (both thresholds) and plus 3000 (mean
+    threshold), where visual components reach 50% of sessions; it is met under no seed with unconstrained CP.
+  deviations:
+  - Nonnegative CP from tensorly in place of the tensortools package of Williams et al. 2018.
+  - Rates in 25 ms bins from -0.5 to 1.5 s, smoothed with a Gaussian of 50 ms SD and divided by each neuron's
+    maximum, on trials without photostimulation (standard choices; the paper gives no tensor details).
+  - Correct against incorrect uses visual and auditory trials, correct by the trial's correctResponse field.
+- claim: fig6-ppc-silencing-effective
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: reproduce_lohuis_2022.ipynb
+  output: blocked
+  notes: The dataset has 4 sessions with PPC photostimulation (mice 2009, 2011, 2013), holding 40 PPC units and
+    76 V1 units that pass the quality criteria. The paper counts 134 PPC neurons (95 inhibited, 39 excited) and
+    213 V1 neurons, so most of the recordings behind Figure 6 are not deposited.
+- claim: fig7a-v1-inactivation-impairs-vision
+  outcome: partially_reproduced
+  notebook: reproduce_lohuis_2022.ipynb
+  output: claim:fig7a-v1-inactivation-impairs-vision
+  assumed: true
+  measured:
+  - 1.232
+  - 0.942
+  notes: Over 25 sessions of 7 mice with light from the change (paper 19 sessions), under maximum likelihood
+    and r = 0.707, V1 photostimulation lowers visual d' at threshold (0.799 to 0.019, Cohen's d 1.232, BF = 8268)
+    and at maximal changes (1.338 to 0.444, d 0.942, BF = 304). Auditory d' at maximal changes is unaffected
+    (BF = 0.30) but at threshold drops from 0.890 to 0.697 with BF = 3.13, just above 3. The criterion is met
+    only under maximum likelihood with r = 1 (auditory BF 2.63 and 0.23); with least squares the auditory
+    threshold BF is 4.67 (r = 0.707) and 3.99 (r = 1). The visual threshold d is within tolerance of 1.162; the
+    maximal d (0.942) is below 1.251 - 0.125. The visual impairment holds under every reading.
+  deviations:
+  - Assumed maximum likelihood on counts and prior r = 0.707. Maximum likelihood is the fit of the
+    authors' code deposited in the dataset (matlab_code/Utils/Psychometrics/MLE_4ADC.m, called by
+    MOL_Fit_2ADC_Full_Session.m). The prior scale is not stated (Methods, Statistics cites Rouder et al. 2009);
+    recomputing the paper's own Bayes factors from its Cohen's d and n (Figure 7A, PPC, 15 sessions; d =
+    -0.197, -0.110, -0.178 give BF 0.338, 0.284, 0.323 at r = 0.707 against the reported 0.34, 0.30, 0.27, and
+    0.256, 0.212, 0.243 at r = 1) fits r = 0.707 better. The outcome rests on these choices; under r = 1 the
+    claim would be reproduced.
+  - Sessions with PhotostimArea V1 in MST mice after exclusions; 7 sessions with light only from about 200 ms
+    after the change are left out, and in the others only trials with light onset within 50 ms of the change
+    are compared with control trials (Methods, Optogenetics, "Photostimulation started at stimulus onset"). The
+    paper does not say which 19 sessions it used.
+  - The model is fit per difficulty with four free parameters (Methods, Behavior, analysis of performance), and
+    empty cells of the 3 x 3 table are set to 1, as in MOL_Fit_2ADC_Full_Session.m.
+- claim: fig7a-ppc-inactivation-no-effect
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: reproduce_lohuis_2022.ipynb
+  output: finding-ppc-opto-sessions
+  notes: The test needs the 15 PPC inactivation sessions; the dataset holds 4 sessions with PPC photostimulation
+    (mice 2009, 2011, 2013, with 17 to 47 photostimulated trials each). Three more sessions name PPC as the
+    photostimulated area but have no photostimulated trial. Mice 2010 and 2012 have none.
+- claim: fig7d-reaction-times-unchanged
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Rests on the hits of the 15 PPC inactivation sessions (1454 and 915 auditory, 1115 and 735 visual
+    trials); the dataset holds 128 photostimulated trials in 4 sessions after the last 20 trials are dropped.
+- claim: fig7f-no-relation-to-criterion
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Rests on the 15 PPC inactivation sessions; 4 are in the dataset.
+- claim: fig8-psychometric-unaffected
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Rests on 9 psychometric PPC inactivation sessions (four levels of change); the dataset has no session
+    of a trained mouse with more than two levels.
+- claim: fig9b-history-predicts-choice
+  outcome: partially_reproduced
+  notebook: reproduce_lohuis_2022.ipynb
+  output: claim:fig9b-history-predicts-choice
+  measured:
+  - 2.76
+  - 0.87
+  - 0.77
+  - 0.82
+  - 0.46
+  notes: Over 16 animals and 18016 trials (paper 17 animals, 58652 trials), under the claim's seed and reading
+    (a), the current-stimulus model has the largest gain over the null (Cohen's d 2.76, BF = 9.0e5); trial number
+    (d 0.82, BF = 9.9), reward history (d 0.77, BF = 6.8) and choice history (d 0.87, BF = 13.4) improve on the
+    null with BF > 3; sensory history does not (d 0.46, BF = 0.99). Reading (b) gives the same pattern. Over the
+    five seeds, sensory history stays below 3 (BF 0.26 to 0.99, d 0.04 to 0.46), the current stimulus has the
+    largest gain under every seed, and reward and choice history range from BF 2.1 to 13.2 and 1.5 to 13.4. None
+    of the five Cohen's d is within tolerance of the paper's (4.25, 3.51, 1.27, 0.67, 1.34). The paper's own text
+    says choice was "not" influenced by sensory history, while its Figure 9B legend gives BF = 4.10 for that model.
+  deviations:
+  - The dataset holds only the recording sessions (83 MST sessions, 16 of the 17 mice; mouse 2007 has none);
+    the paper fits about 7.2 sessions per animal.
+  - scikit-learn's multinomial logistic regression with elastic net (l1 ratio 0.95, saga solver) on standardized
+    predictors in place of glmnet, over a grid of 12 penalties.
+  - Trials without photostimulation only (Figure 9B is "without photoinactivation"; in the V1 cohort the
+    photostimulated trials silence V1); visual, auditory and catch trials; the first trial of each session is
+    dropped for lack of history.
+  - The amount of change is log-transformed as log(1 + x / x_min), x_min the animal's smallest change (the paper
+    says only log-transformed).
+  - Last-lick side is the side of the last lick before the change in the current trial, or the last lick of the
+    previous trial when there is none.
+- claim: fig9c-choice-weights
+  outcome: reproduced
+  notebook: reproduce_lohuis_2022.ipynb
+  output: claim:fig9c-choice-weights
+  notes: Mean weights over 16 animals have every stated sign. Trial number -0.172 (auditory) and -0.195 (visual);
+    current auditory stimulus 1.123 on the auditory choice (15 of 16 positive) and current visual stimulus 0.519
+    on the visual choice (15 of 16); previous reward 0.092 at the auditory spout on the auditory choice and 0.051
+    at the visual spout on the visual choice; the last-lick regressor (1 = visual spout) 0.151 on the visual
+    choice and -0.171 on the auditory choice, so mice repeat the last spout. Sensory history weights are slightly
+    negative (-0.007 to -0.047).
+  deviations:
+  - As fig9b-history-predicts-choice; weights are the difference of the symmetric multinomial coefficients for a
+    lick choice and for no lick, on standardized predictors, with model 8 refit on all trials at the penalty of
+    reading (a).
+- claim: fig9d-h-history-not-ppc-dependent
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Rests on photostimulated trials of the 5 PPC inactivation animals; the dataset holds them for 3 animals
+    in 4 sessions (128 trials after the last 20 of each session are dropped).
+- claim: fig10-conflict-choice-unchanged
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Rests on 15 PPC sessions with conflict trials; the dataset holds 4 sessions with PPC photostimulation,
+    all with conflict trials.
+findings:
+- kind: data_missing
+  about: data
+  severity: major
+  statement: The dataset holds the recording sessions only. None of the trained mice's psychometric sessions (four
+    or five levels of change) is in it, and of the PPC inactivation experiments it holds 4 sessions with
+    photostimulated trials (mice 2009, 2011, 2013), against 15 sessions in the paper's Figures 7 and 10 and 9
+    psychometric sessions in Figure 8. These sessions hold 40 PPC units against the 134 of Figure 6. Eleven of
+    the paper's claims cannot be tested on it.
+  notebook: reproduce_lohuis_2022.ipynb
+  output: finding-ppc-opto-sessions
+- kind: metadata_error
+  about: data
+  severity: minor
+  statement: The t_unit field of 147 of 186 session tables says s, while t_start and t_stop hold microseconds, on
+    the scale of the trial and spike timestamps (sessions of 1044 to 6159 s when read as microseconds). The
+    documentation says all timestamps are microseconds.
+  notebook: reproduce_lohuis_2022.ipynb
+  output: finding-t-unit
+- kind: metadata_insufficient
+  about: data
+  severity: minor
+  statement: Mice 2037, 2044 and 2045 (31 sessions, 25 with spikes) are in the dataset but in none of the cohorts
+    its documentation lists, and five of their sessions carry an Experiment value, ChangeDetectionConflict2, that
+    the documentation does not describe.
+  notebook: reproduce_lohuis_2022.ipynb
+  output: finding-undocumented-mice
+- kind: paper_inconsistency
+  about: paper
+  statement: In the Figure 9B legend the trial number model has Cohen's d 0.67 with BF 41.92 and the sensory
+    history model d 1.34 with BF 4.10, over the same 17 animals. A paired JZS t-test gives the larger factor to
+    the larger effect (BF about 4 and 560 at r = 0.707), so the two pairs look swapped; the Results text also says
+    choice was not influenced by sensory history.
+- kind: methods_unavailable
+  about: paper
+  statement: The Statistics section does not give the scale of the Cauchy prior of its Bayesian t-tests, which
+    decides fig7a-v1-inactivation-impairs-vision here (auditory threshold BF 3.13 at r = 0.707, 2.63 at r = 1),
+    and the paper does not say which 19 V1 inactivation sessions enter Figure 7A (25 sessions in the dataset have
+    light from the change after the exclusions). Question for the authors - which prior scale was used, and
+    which sessions?
