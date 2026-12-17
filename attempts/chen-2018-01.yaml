@@ -1,0 +1,503 @@
+schema_version: 3
+id: chen-2018-01
+datasets:
+- archive: ebrains
+  id: r6zz-400
+  version: v1
+  doi: 10.25493/R6ZZ-400
+  relation: primary
+paper: doi:10.7554/elife.34789
+date: '2026-12-17'
+entry: chen-2018
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-5
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/49994634787
+inputs:
+- what: The paper's own deposit, one session (2dVR_data.mat) with lists of place and grid cells (idx4pcells,
+    idx4gcells), used to check for a duplicated session and to compare cell lists for mouse 987. The paper
+    should be listed on this deposit (OSF:yvmf4).
+  source: https://osf.io/yvmf4/ (OSF:yvmf4, file 2dVR_data.mat version 1, SHA-256 4b9ba2fbeb3236774f8c22aef2eaabb9c51ff5cc24f0a44fb1c6a88328382c8c)
+outcomes:
+- claim: fig1h-running-speed-increases
+  outcome: blocked
+  blocked_by: data_missing
+  notes: 'The dataset holds no training trials: each of the 11 mice has one R and one VR recording trial
+    (finding-no-lfp-or-other-trials). The paper''s OSF deposit holds one recording session and no training
+    trials either.'
+- claim: speed-60-vs-90-vr
+  outcome: reproduced
+  notebook: reproduce_chen_2018.ipynb
+  output: claim:speed-60-vs-90-vr
+  measured:
+  - 11.46
+  - 14.53
+  assumed: true
+  notes: Reading (b), the VR recording trials. Mean speed 11.46 +- 3.13 cm/s in the 60 cm VR (7 mice)
+    and 14.53 +- 4.11 in the 90 cm VR (4 mice), Student's t = -1.40, p = 0.194. With raw VR units 12.86
+    and 10.87 cm/s, p = 0.370; both values within tolerance under both unit readings. Reading (a), all
+    VR training trials, which the criterion names as the main one, cannot be run, as the dataset holds
+    no training trials.
+  deviations:
+  - Only reading (b) of the trials could be run; the outcome rests on it.
+  - 'The unit of VR positions is assumed: every VR trial spans 0 to 67.33 file units in both the 60 cm
+    and the 90 cm squares, so 67.33 units is taken as the arena width (60 or 90 virtual cm). This reading
+    makes the VR speeds (11.46 and 14.53 cm/s) and the grid expansion of both groups agree with the paper''s
+    numbers; the raw units are shown as a variant.'
+- claim: fig1k-directionality
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the first five and last five training trials in R and VR; the dataset holds only one R
+    and one VR recording trial per mouse.
+- claim: fig1n-straighter-paths
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the first five and last five training trials in R and VR; the dataset holds only one R
+    and one VR recording trial per mouse.
+- claim: fig2b-quadrant-bias
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the fading beacon training trials and their reward times and locations; the dataset holds
+    no fading beacon trials and no reward data.
+- claim: fig2d-performance-improves
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the fading beacon training trials and their reward times and locations; the dataset holds
+    no fading beacon trials and no reward data.
+- claim: ca1-cell-counts
+  outcome: partially_reproduced
+  notebook: reproduce_chen_2018.ipynb
+  output: claim:ca1-cell-counts
+  measured:
+  - 242
+  - 206
+  - 212
+  - 183
+  notes: CA1 cells in the R lists 242 (reading b 231), from 7 mice. Place cells under the claim seed in
+    R, VR and both 206, 212, 183 (reading b 195, 204, 175) against 179 +- 18, 185 +- 18, 154 +- 15; only
+    the R count of reading b is within tolerance. The five seeds give the same counts within one cell
+    (182 to 183 in both). The authors' stored classification with the 2 Hz rule gives 206, 214, 185; without
+    the 2 Hz rule 229, 230, 219. Own spatial information matches the stored values (r = 0.997, median
+    ratio 0.996). Of the 25 place cells the OSF file lists for mouse 987, 24 are place cells in both here.
+  deviations:
+  - CA1 and dmEC cells are separated by the undocumented third column of cellidx (0 for cells the file
+    scores by spatial information, 1 for those scored by gridness), giving 242 CA1 and 130 dmEC cells;
+    reading b moves the 11 cells on tetrodes 5 to 8 of mouse 969 to dmEC, which gives the paper's 231
+    and 141.
+  - The shuffle offsets run from 4 s to the trial length minus 4 s (claims file reading).
+- claim: dmec-cell-counts
+  outcome: partially_reproduced
+  notebook: reproduce_chen_2018.ipynb
+  output: claim:dmec-cell-counts
+  measured:
+  - 130
+  - 84
+  - 73
+  - 70
+  - 38
+  - 41
+  - 25
+  notes: dmEC cells 130 (reading b 141), from 8 mice. Grid cells in R, VR and both 84, 73, 70 against
+    82 +- 8, 65 +- 6.5, 61 +- 6; more in R than in VR as claimed. Head-direction cells with the shuffle
+    pooled over the dmEC cells 38, 41, 25 under all five seeds, and with per-cell shuffles 68 to 72, 80
+    to 86, 47 to 54, against 16, 20, 12. A fixed Rayleigh threshold of 0.25 gives 18, 18, 11 and of 0.3
+    gives 14, 13, 10, but the paper states none. The OSF file's 14 grid cells of mouse 987 include all
+    13 found here in that mouse.
+  deviations:
+  - CA1 and dmEC cells are separated by the undocumented third column of cellidx (0 for cells the file
+    scores by spatial information, 1 for those scored by gridness), giving 242 CA1 and 130 dmEC cells;
+    reading b moves the 11 cells on tetrodes 5 to 8 of mouse 969 to dmEC, which gives the paper's 231
+    and 141.
+  - Grid cells are classified with the gridness and the 99th percentile of 1000 shuffled gridness scores
+    stored in the file for each cell (the authors' own shuffles), with the 2 Hz peak rule computed here;
+    new grid shuffles took 13 s per cell and trial on a subset, about an hour under one seed, and were
+    not run.
+  - 'Head-direction shuffles are those of the claims file''s reading (a): spikes offset by at least 4
+    s; ''population shuffling'' read as (a) pooled over all dmEC cells of the trial type and (b) per cell.'
+- claim: fig3c-place-rates-similar
+  outcome: reproduced
+  notebook: reproduce_chen_2018.ipynb
+  output: claim:fig3c-place-rates-similar
+  notes: 183 place cells in both; mean rate 2.28 Hz in R and 1.99 in VR, t = 1.71, p = 0.088 (p = 0.074
+    to 0.088 over the five place-cell sets; 0.107 on the stored classification's 185 cells). The difference
+    is 0.29 Hz, higher in R.
+  deviations:
+  - 183 place cells in both, where the paper has 154 (see ca1-cell-counts).
+- claim: fig3d-place-spatial-info-lower-vr
+  outcome: reproduced
+  notebook: reproduce_chen_2018.ipynb
+  output: claim:fig3d-place-spatial-info-lower-vr
+  notes: Spatial information 0.92 bits/spike in R and 0.60 in VR, t = 8.52, p < 0.001 (n = 183); lower
+    in VR in all 7 mice; the same with raw VR units, with the stored values, and under all five seeds.
+  deviations:
+  - 183 place cells in both, where the paper has 154.
+- claim: fig3e-place-more-directional-vr
+  outcome: reproduced
+  notebook: reproduce_chen_2018.ipynb
+  output: claim:fig3e-place-more-directional-vr
+  notes: Directional information higher in VR with standard binning (0.25 against 0.41 bits/spike, t =
+    -6.21, p < 0.001) and with the pxd model (0.21 against 0.39, t = -7.32, p < 0.001), n = 183, under
+    all five seeds; higher in VR in 6 of 7 mice with each method.
+  deviations:
+  - Direction bins of 6 degrees and directional information as Skaggs information over them (claims file
+    readings); the pxd model fitted by the alternating maximum likelihood updates of Burgess et al. 2005
+    on the 1.5 cm position bins, until the largest relative change is below 1e-6 (the stopping rule is
+    not stated).
+- claim: fig3f-place-fields-larger-vr
+  outcome: partially_reproduced
+  notebook: reproduce_chen_2018.ipynb
+  output: claim:fig3f-place-fields-larger-vr
+  measured: 1.15
+  assumed: true
+  notes: As a proportion of the visited environment (the Figure 3F legend's measure), VR fields are not
+    significantly larger (0.113 against 0.129, p = 0.18; ratio of means 1.15, median ratio 1.14, mean
+    ratio 2.50); the contiguous field gives p = 0.17. As absolute area VR fields are larger (376 against
+    636 cm2, t = 4.51, p < 0.001; contiguous field p = 0.0009), with factor 1.69 (ratio of means) or 1.73
+    (median ratio), outside 1.44 +- 0.144. With raw VR units the proportion differs at p = 0.0033 (factor
+    1.29), the contiguous field at p = 0.010 (factor 1.36). No reading gives both the test and the factor;
+    the test holds under the area reading. The 90 cm VR has 2.25 times the area of R, which lowers the
+    VR proportion in that group.
+  deviations:
+  - 'The unit of VR positions is assumed: every VR trial spans 0 to 67.33 file units in both the 60 cm
+    and the 90 cm squares, so 67.33 units is taken as the arena width (60 or 90 virtual cm). This reading
+    makes the VR speeds (11.46 and 14.53 cm/s) and the grid expansion of both groups agree with the paper''s
+    numbers; the raw units are shown as a variant.'
+  - The environment's size is its visited bins (a standard choice).
+- claim: place-expansion-60-vs-90
+  outcome: not_reproduced
+  notebook: reproduce_chen_2018.ipynb
+  output: claim:place-expansion-60-vs-90
+  measured:
+  - 0.75
+  - 1.57
+  assumed: true
+  notes: Per-cell VR over R field size as a proportion of the environment differs between the 60 cm (97
+    cells) and 90 cm (86 cells) groups, ratio of means 1.57 against 0.75, t = 4.88, p < 0.001. The contiguous
+    field gives p = 0.0015; raw VR units p = 0.0010, and the contiguous field in raw units p = 0.095.
+    As absolute area the ratios of means are 1.65 and 1.72 (p = 0.0096 on per-cell ratios). The difference
+    follows from the 90 cm VR being 2.25 times the area of R.
+  deviations:
+  - 'The unit of VR positions is assumed: every VR trial spans 0 to 67.33 file units in both the 60 cm
+    and the 90 cm squares, so 67.33 units is taken as the arena width (60 or 90 virtual cm). This reading
+    makes the VR speeds (11.46 and 14.53 cm/s) and the grid expansion of both groups agree with the paper''s
+    numbers; the raw units are shown as a variant.'
+  - Groups of 97 and 86 cells, where the paper has 87 and 67.
+- claim: figs4-1ab-place-by-vr-size
+  outcome: partially_reproduced
+  notebook: reproduce_chen_2018.ipynb
+  output: claim:figs4-1ab-place-by-vr-size
+  assumed: true
+  notes: 'Five of six tests hold: spatial information lower in VR (60 cm p < 0.001, 90 cm p < 0.001),
+    directional information higher (p = 0.00019 and p < 0.001), field size larger in the 60 cm group (p
+    = 0.0011); in the 90 cm group the proportion is 0.122 in R and 0.091 in VR (p = 0.062, the other direction).
+    With absolute area all six hold (90 cm 410 against 707 cm2, p = 0.0044); with raw VR units five of
+    six.'
+  deviations:
+  - 'The unit of VR positions is assumed: every VR trial spans 0 to 67.33 file units in both the 60 cm
+    and the 90 cm squares, so 67.33 units is taken as the arena width (60 or 90 virtual cm). This reading
+    makes the VR speeds (11.46 and 14.53 cm/s) and the grid expansion of both groups agree with the paper''s
+    numbers; the raw units are shown as a variant.'
+- claim: figs3-1-directionality-near-walls
+  outcome: partially_reproduced
+  notebook: reproduce_chen_2018.ipynb
+  output: claim:figs3-1-directionality-near-walls
+  notes: 'Away from the walls VR is more directional: for the 91 cells farther than the median distance,
+    0.25 against 0.43 bits/spike (peak position) and 0.21 against 0.38 (centroid), p < 0.001 under both.
+    Directional information does not fall with distance in VR (peak r = 0.088, p = 0.24; centroid r =
+    -0.092, p = 0.22) and in R only with the centroid (r = -0.194, p = 0.0086; peak r = -0.069, p = 0.35).'
+  deviations:
+  - Walls are taken at the 0.5th and 99.5th percentiles of each trial's positions (a standard choice);
+    the correlation, the median split and the tests are the criterion's assumptions.
+- claim: figs3-2b-place-cylinder
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the additional experiment's VR and R cylinder and square trials; the dataset holds none
+    of them.
+- claim: figs3-2c-grid-cylinder
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the additional experiment's VR and R cylinder and square trials; the dataset holds none
+    of them.
+- claim: fig4-grid-rates-gridness-similar
+  outcome: reproduced
+  notebook: reproduce_chen_2018.ipynb
+  output: claim:fig4-grid-rates-gridness-similar
+  assumed: true
+  notes: 70 grid cells in both. Mean rate 2.92 Hz in R and 2.74 in VR (t = 1.66, p = 0.10). The stored
+    gridness, the score the authors classified with, is 0.70 in R and 0.65 in VR (t = 1.76, p = 0.082).
+    Own gridness differs significantly under both readings of Burgess et al. 2005 (reading a 0.80 against
+    0.65, p = 0.0022; reading b 0.99 against 0.83, p < 0.001); own gridness correlates with the stored
+    scores at r = 0.90 (a) and 0.96 (b).
+  deviations:
+  - 'Gridness is taken as stored in the file, as an assumption: the paper does not spell out its gridness,
+    and the stored score is the one its authors classified grid cells with. Both readings of the claims
+    file are shown and give p < 0.01.'
+  - Grid cells are classified with the gridness and the 99th percentile of 1000 shuffled gridness scores
+    stored in the file for each cell (the authors' own shuffles), with the 2 Hz peak rule computed here;
+    new grid shuffles took 13 s per cell and trial on a subset, about an hour under one seed, and were
+    not run.
+- claim: fig4e-grid-scale-larger-vr
+  outcome: reproduced
+  notebook: reproduce_chen_2018.ipynb
+  output: claim:fig4e-grid-scale-larger-vr
+  measured: 1.32
+  assumed: true
+  notes: Grid scale 30.6 cm in R and 43.7 in VR, t = 14.36, p < 0.001 (n = 70). Factor over mice 1.32
+    under reading (a) and 1.32 under (b); over cells mean ratio 1.45, median 1.40. With raw VR units 1.39
+    and 1.39 (p < 0.001). The cells come from 8 mice, where the paper gives 6; 3 mice have 2 grid cells
+    each.
+  deviations:
+  - 'The unit of VR positions is assumed: every VR trial spans 0 to 67.33 file units in both the 60 cm
+    and the 90 cm squares, so 67.33 units is taken as the arena width (60 or 90 virtual cm). This reading
+    makes the VR speeds (11.46 and 14.53 cm/s) and the grid expansion of both groups agree with the paper''s
+    numbers; the raw units are shown as a variant.'
+  - Grid scale is the median distance to the six nearest autocorrelogram peaks (claims file reading).
+- claim: grid-expansion-60-vs-90
+  outcome: reproduced
+  notebook: reproduce_chen_2018.ipynb
+  output: claim:grid-expansion-60-vs-90
+  measured:
+  - 1.31
+  - 1.39
+  assumed: true
+  notes: Per-cell factors 1.48 (60 cm, 49 cells) and 1.39 (90 cm, 21 cells), t = 1.13, p = 0.26; per mouse
+    (reading a of fig4e) 1.31 and 1.39, all within tolerance. With raw VR units the 90 cm factor is 1.05
+    and the groups differ (p < 0.001), so the outcome rests on the unit of VR positions.
+  deviations:
+  - 'The unit of VR positions is assumed: every VR trial spans 0 to 67.33 file units in both the 60 cm
+    and the 90 cm squares, so 67.33 units is taken as the arena width (60 or 90 virtual cm). This reading
+    makes the VR speeds (11.46 and 14.53 cm/s) and the grid expansion of both groups agree with the paper''s
+    numbers; the raw units are shown as a variant.'
+  - Groups of 49 and 21 cells, where the paper has 43 and 18.
+- claim: fig4f-grid-spatial-info-lower-vr
+  outcome: partially_reproduced
+  notebook: reproduce_chen_2018.ipynb
+  output: claim:fig4f-grid-spatial-info-lower-vr
+  notes: Spatial information 0.494 bits/spike in R and 0.420 in VR, t = 3.28, p = 0.0017 (n = 70); lower
+    in VR in 7 of 8 mice. The criterion asks p < 0.001; with raw VR units p = 0.0010.
+  deviations:
+  - 70 grid cells in both, where the paper has 61.
+- claim: fig4gh-grid-directionality
+  outcome: reproduced
+  notebook: reproduce_chen_2018.ipynb
+  output: claim:fig4gh-grid-directionality
+  notes: Standard binning 0.090 in R and 0.078 in VR, t = 2.50, p = 0.015 (lower in VR, as the Results
+    text says); pxd 0.077 and 0.069, p = 0.071; per-field pxd reading (a) p = 0.25 (n = 70), reading (b)
+    p = 0.36 (n = 69, one cell without a field holding 10 spikes).
+  deviations:
+  - 'Fields for Figure 4H: reading (a) bins above 20% of the peak assigned to the nearest local maximum
+    above 50% of the peak, reading (b) contiguous bins above 50% of the peak; fields with fewer than 10
+    spikes are skipped (standard choices).'
+- claim: figs4-1cd-grid-by-vr-size
+  outcome: reproduced
+  notebook: reproduce_chen_2018.ipynb
+  output: claim:figs4-1cd-grid-by-vr-size
+  notes: 'All six tests hold under both unit readings: 60 cm (49 cells) mean rate lower in VR (p = 0.013),
+    grid scale larger (p < 0.001), spatial information lower (p < 0.001); 90 cm (21 cells) grid scale
+    larger (p < 0.001), directional information lower with standard (p = 0.016) and pxd binning (p < 0.001).'
+- claim: figs4-2ab-place-trial-order
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the additional trial-order recordings (R before VR and VR before R on two days); the dataset
+    holds one R and one VR trial per mouse, R first in its lists, and none of the three additional mice.
+- claim: figs4-2cd-grid-trial-order
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the additional trial-order recordings (R before VR and VR before R on two days); the dataset
+    holds one R and one VR trial per mouse, R first in its lists, and none of the three additional mice.
+- claim: older-mice-age
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The dataset gives no ages or dates of birth (Res_out has AnimalN, Day, ImplantType, trial names
+    and types only), and the additional experiment's mice are not in it.
+- claim: fig5-hd-cells-similar
+  outcome: reproduced
+  notebook: reproduce_chen_2018.ipynb
+  output: claim:fig5-hd-cells-similar
+  notes: 25 head-direction cells in both (reading a), 8 of them grid cells in both. Peak rate p = 0.28,
+    directional information p = 0.72, Rayleigh vector p = 0.49, tuning width p = 0.28. Reading b (52 cells)
+    p = 0.077 to 0.60. The set is twice the paper's 12 cells (see dmec-cell-counts), so the test is on
+    different cells.
+  deviations:
+  - Tuning width is the width of the polar plot at half its peak (claims file reading).
+- claim: figs4-1e-hd-60cm
+  outcome: reproduced
+  notebook: reproduce_chen_2018.ipynb
+  output: claim:figs4-1e-hd-60cm
+  notes: All 25 head-direction cells in both come from mice with the 60 cm VR (paper n = 10); peak rate,
+    directional information, Rayleigh vector and tuning width p = 0.28 to 0.72. Reading b (44 cells) p
+    = 0.058 to 0.91.
+- claim: figs5-1d-hd-relative-tuning
+  outcome: not_reproduced
+  notebook: reproduce_chen_2018.ipynb
+  output: claim:figs5-1d-hd-relative-tuning
+  measured:
+  - 358.8
+  - 149.7
+  - 179.6
+  notes: Of 6 mice with two or more head-direction cells in both, 3 (1015, 1060, 1061, each with 2 cells)
+    have all cells within 45 degrees of the mouse's mean shift; mouse 864 has 13 cells with shifts over
+    the whole circle (largest deviation 149 degrees), 987 and 1014 deviate by 57 and 71 degrees. The best
+    matching of mouse means (1015, 864, 987, means 358.8, 149.7, 179.6) misses 337.71, 138.0, 258.0 by
+    21, 12 and 78 degrees. Reading b gives the same.
+  deviations:
+  - Mice are not identified in the paper; the matching takes the best assignment over mice with two or
+    more cells.
+- claim: fig6-rotation-followed
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the cue rotation recordings (baseline and rotated VR trials); the dataset holds none.
+- claim: figs6-1-nonrotating-low-info
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Depends on fig6-rotation-followed; the rotation recordings are not in the dataset.
+- claim: fig7-theta-speed-slope-reduced-vr
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the LFP; eegData.exists is 0 in all 22 trials of the dataset. The paper's OSF file holds
+    LFP for one session (mouse 987), too few for the per-animal test over 6 and 5 animals.
+- claim: fig7-rate-speed-slope-similar
+  outcome: partially_reproduced
+  notebook: reproduce_chen_2018.ipynb
+  output: claim:fig7-rate-speed-slope-similar
+  assumed: true
+  notes: 'Slopes of rate on speed (Hz per cm/s) R against VR: place cells 0.0236 and 0.0145 (t = 2.35,
+    p = 0.020, n = 183), grid cells p = 0.74 (n = 70), CA1 speed cells p = 0.18 (n = 68), dmEC speed cells
+    p = 0.13 (n = 39). One class of four differs. Over the five seeds the place-cell p is 0.020 to 0.022
+    and the speed-cell p 0.086 to 0.18 (CA1) and 0.13 to 0.14 (dmEC). With raw VR units the place (p =
+    0.0016) and dmEC speed classes (p = 0.020) differ.'
+  deviations:
+  - Speed bins with less than 1 s of data are left out (a standard choice).
+  - 'The unit of VR positions is assumed: every VR trial spans 0 to 67.33 file units in both the 60 cm
+    and the 90 cm squares, so 67.33 units is taken as the arena width (60 or 90 virtual cm). This reading
+    makes the VR speeds (11.46 and 14.53 cm/s) and the grid expansion of both groups agree with the paper''s
+    numbers; the raw units are shown as a variant.'
+  - Speed cells are those passing in both environments (reading a of speed-cell-counts); the either reading
+    is shown as a variant.
+- claim: speed-cell-counts
+  outcome: not_reproduced
+  notebook: reproduce_chen_2018.ipynb
+  output: claim:speed-cell-counts
+  measured:
+  - 68
+  - 39
+  notes: Speed cells in both environments 68 in CA1 and 39 in dmEC (67 to 71 and 38 to 40 over five seeds);
+    in either 147 and 90; in R 113 and 60; against 55 +- 5.5 and 26 +- 2.6. All speed cells in both have
+    positive r.
+  deviations:
+  - CA1 and dmEC cells are separated by the undocumented third column of cellidx (0 for cells the file
+    scores by spatial information, 1 for those scored by gridness), giving 242 CA1 and 130 dmEC cells;
+    reading b moves the 11 cells on tetrodes 5 to 8 of mouse 969 to dmEC, which gives the paper's 231
+    and 141.
+  - Shuffles offset spikes by at least 4 s (claims file reading); the Methods say only 'spike shuffled
+    data'.
+- claim: grid-scale-theta-uncorrelated
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the theta frequency of the dmEC LFP; the dataset holds no LFP.
+- claim: figs7-1-field-size-by-speed
+  outcome: not_reproduced
+  notebook: reproduce_chen_2018.ipynb
+  output: claim:figs7-1-field-size-by-speed
+  notes: 'Place cells (183): speed effect p = 0.62 (terciles) and 0.11 (equal ranges), speed x environment
+    interaction p = 0.011 and 0.0035. Grid cells (70): speed effect p = 0.096 and 0.038, interaction p
+    = 0.28 and 0.057. Mean place field size changes monotonically in both environments under terciles
+    (R rising 0.078 to 0.094, VR falling 0.078 to 0.068). No cell was dropped.'
+  deviations:
+  - Field size in each speed range is a proportion of the bins visited in that range (a standard choice).
+- claim: fig8a-theta-cells-faster-than-lfp
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the LFP (theta frequency and phase); the dataset holds no LFP in any trial.
+- claim: fig8de-phase-precession-slope
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the LFP (theta frequency and phase); the dataset holds no LFP in any trial. Depends on
+    fig8a.
+- claim: fig8-slope-field-size-correlation
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the LFP (theta frequency and phase); the dataset holds no LFP in any trial. Depends on
+    fig8a.
+findings:
+- kind: data_missing
+  severity: major
+  notebook: reproduce_chen_2018.ipynb
+  output: finding-no-lfp-or-other-trials
+  statement: The dataset holds only the main experiment's recording trials, one R and one VR random-foraging
+    trial for each of 11 mice. eegData.exists is 0 in all 22 trials, so there is no LFP, and the training
+    trials, fading beacon trials, cue rotation, cylinder and trial-order recordings and the mice's ages
+    are not in it. 17 of the paper's 39 findings cannot be tested. The paper's OSF deposit holds one of
+    these sessions with its LFP.
+- kind: metadata_insufficient
+  severity: major
+  notebook: reproduce_chen_2018.ipynb
+  output: finding-vr-units
+  statement: 'VR positions span 0 to 67.33 units in both the 60 cm and the 90 cm virtual squares, and
+    no unit is given; the headers that would hold the scale are MATLAB objects (mTintHeader) that cannot
+    be read outside MATLAB. Speeds, field areas and grid scales in VR depend on the unit: with 67.33 units
+    read as the arena width the 90 cm group''s grid expansion is 1.39, with units read as cm it is 1.05.'
+- kind: metadata_insufficient
+  severity: major
+  notebook: reproduce_chen_2018.ipynb
+  output: finding-cell-lists
+  statement: The region of a cell is not documented. The third column of cellidx separates cells scored
+    by spatial information (0) from cells scored by gridness (1), giving 242 CA1 and 130 dmEC cells where
+    the paper has 231 and 141; the difference is the 11 cells on tetrodes 5 to 8 of mouse 969 (implant
+    code CO), flagged 0. The implant codes (EE, CE, CC, EO, CO) are not explained.
+- kind: selection_undocumented
+  about: data
+  severity: major
+  notebook: reproduce_chen_2018.ipynb
+  output: claim:ca1-cell-counts
+  statement: The classification stored in the file (isspatial, with the 2 Hz peak rule) gives 206, 214
+    and 185 place cells in R, VR and both, and 84, 73 and 70 grid cells, where the paper reports 179,
+    185 and 154, and 82, 65 and 61. Own spatial information matches the stored values (r = 0.997). The
+    selection that leads from the file to the paper's cells is not documented, so the paper's cell sets
+    cannot be rebuilt.
+- kind: metadata_error
+  severity: minor
+  notebook: reproduce_chen_2018.ipynb
+  output: finding-vr-30min
+  statement: The data descriptor says each session has a 40 min VR trial, but the VR trials of mice 449
+    and 598 last 30 min. The descriptor also names variables idx4gcells and idx4pcells, which the EBRAINS
+    file does not hold (they are in the OSF file), and describes the data as hippocampal cells, where
+    130 or 141 cells are from the entorhinal cortex.
+- kind: other
+  about: data
+  severity: minor
+  notebook: reproduce_chen_2018.ipynb
+  output: finding-cell-lists
+  statement: The cell lists of the R and VR trials differ in five mice (864, 987, 1015, 1060, 1061; 6
+    cells listed only in R and 3 only in VR), and no spike waveforms are stored, so whether a cell number
+    names the same unit in both trials cannot be checked; it is assumed here.
+- kind: other
+  about: data
+  severity: minor
+  notebook: reproduce_chen_2018.ipynb
+  output: finding-osf-duplicate
+  statement: 'The paper''s OSF deposit (yvmf4, 2dVR_data.mat) is the session of mouse 987 in this file:
+    the spike counts of every tetrode and all positions are identical. Neither deposit says so; someone
+    pooling the two would count the session twice.'
+- kind: methods_unavailable
+  statement: 'Question for the authors: in what unit are the VR positions, and were the 90 cm VR maps
+    binned in virtual cm (so that 67.33 file units are 90 cm)? Field size is defined as a proportion of
+    the test environment (Figure 3F legend); was the 90 cm environment''s full area the denominator? As
+    a proportion of the visited area the 90 cm fields are not larger than in R here, while absolute areas
+    are (factor 1.69). This attempt assumed 67.33 units is the arena width.'
+- kind: methods_unavailable
+  statement: 'Question for the authors: how was the ''population shuffling'' threshold for head-direction
+    cells built (which cells were pooled, which shuffle, and any other criterion such as a peak rate)?
+    With spikes offset by at least 4 s and the shuffle pooled over the dmEC cells, 38, 41 and 25 cells
+    pass in R, VR and both, against 16, 20 and 12; per-cell shuffles give more.'
+- kind: methods_unavailable
+  statement: 'Question for the authors: for speed cells, which shuffle was used, and did a cell have to
+    pass in R, in VR or in both? Every reading tried here (both, either, R) gives more cells than the
+    55 in CA1 and 26 in dmEC of Figure 7E and 7F.'
