@@ -48,19 +48,20 @@ outcomes:
     0.482 against 0.495). The classes are the same under all five seeds for both readings. Over the five
     seeds the T4 C50 border threshold is 0.221 to 0.276 under (b) and 0.494 to 0.497 under (a); the
     grid thresholds are 0.539 to 0.654 (T1 C50) and 0.526 to 0.567 (T1 C89) under (b), and the T4 C16
-    mean vector length threshold 0.204 to 0.225. No shuffle of T4 C50 had a NaN score under either
-    reading, and at most 2 of 200 shuffles of any unit were dropped, so the low border threshold under
-    (b) is not set by dropped shuffles. The two grid cells' autocorrelograms give r60 and r120 of 0.69
+    mean vector length threshold 0.204 to 0.225. Under the claim seed no shuffle of T4 C50 had a NaN
+    score under either reading, and at most 2 of 200 shuffles of any unit were dropped, so the low
+    border threshold under (b) is not set by dropped shuffles. The two grid cells' autocorrelograms give r60 and r120 of 0.69
     to 0.72 and r30, r90 and r150 of -0.34 to -0.16. The datasets hold only seven curated cells,
     the examples of the figures, so the test shows that the three types are among them, not that
     the network as a whole is unaffected, which the statement also says and the data cannot test.
   deviations:
   - Assumed, the shuffle's shift. Rowland et al. (2018), Methods, "Shuffling", shift the spike train
     "by a random interval between ± 20 s". Taken literally (reading a) the shifts include values near
-    zero, which leave the spike train close to its own, so the upper tail of the shuffled scores comes
-    largely from the smallest shifts. Under (a) the median shuffled mean vector length of T4 C16 is
-    0.470 for shifts under 5 s and 0.116 for 5 to 20 s (Spearman rho -0.94), and the median border
-    score of T4 C50 0.474 against 0.407 (rho -0.29). Reading (b), shifts of 20 s to the session length
+    zero, which leave the spike train close to its own. Under (a) the median shuffled mean vector
+    length of T4 C16 is 0.470 for shifts under 5 s and 0.116 for 5 to 20 s (Spearman rho -0.94), and
+    the median border score of T4 C50 falls weakly, 0.474 against 0.407 (rho -0.29). The grid scores
+    do not fall (T1 C89 -0.107 against 0.239, rho 0.18; T1 C50 0.019 against 0.065, rho -0.12), and
+    only medians are printed, so the output does not show where the upper tail comes from. Reading (b), shifts of 20 s to the session length
     minus 20 s, is the usual practice of the Moser lab (Sargolini et al. 2006, Solstad et al. 2008)
     and gives a chance level; it is adopted. The linked archdata code has no shuffling routine that
     could settle it. The outcome under (a) would be not reproduced (no border cell).
@@ -81,7 +82,8 @@ outcomes:
   outcome: reproduced
   notebook: reproduce_jacobsen_2022.ipynb
   output: claim:fig5c-responsive-grid-cell
-  notes: Under the onset reading nine of the twelve units are responsive (R-a, 1.8 to 4.4 ms). T1 C89
+  notes: Under the onset reading nine of the twelve unit-sessions (four of the seven cells) are
+    responsive (R-a, 1.8 to 4.4 ms). T1 C89
     (day 19, latency 2.75 ms, fidelity 40.73%) is responsive and a grid cell under both shuffle readings.
     Under the offset reading its latency is 1.70 ms and it is not responsive. As a variant, 0.00% of
     pulses are preceded by a T1 C89 spike in the 10 ms before, against 40.73% followed by one within
@@ -198,8 +200,9 @@ outcomes:
     tolerance. The 60-bin unsmoothed curve gives 0.912 (0.917 with a 5 cm/s speed filter). The mean
     vector length of the spikes' head directions without binning, a measure neither paper names, is
     0.880, within 0.81 +/- 0.081 (0.902 with the speed filter). So the six values can all fall within
-    tolerance only by mixing measures and binnings that neither paper nor the linked code gives; four
-    of the six values and the absence of a response hold under every reading.
+    tolerance only by mixing measures and binnings that neither paper nor the linked code gives. The
+    three rates and the absence of a response hold under every reading; the mean vector length is
+    within 0.81 to 0.99 in 30 of the 32 choices (36 bins with sigma 3 give 0.794 and 0.797).
   deviations:
   - The paper prints a head direction score (0.81) and a mean vector length (0.90) for T4 C16, while
     Rowland et al. (2018), whose method the STAR Methods cite for both, define one as the other. The
@@ -225,6 +228,10 @@ outcomes:
   notes: Under the onset reading the earliest session with a responsive unit is day 14 (mouse 70375,
     latency 2.83 ms, fidelity 27.64%), within 12.6 to 15.4 days. Under the offset reading the day 14
     latencies are 1.81 and 1.99 ms, below R-a's 2 ms, and the earliest is day 17 (T1 C57, 3.74 ms).
+    With the 1.8 to 4.4 ms band that the criteria of fig5c-responsive-grid-cell and
+    figs3-stable-input-cell use, day 14 is the earliest under both pulse readings, so there the
+    outcome would not rest on the pulse reading; this claim's criterion names R-a unwidened, and a
+    reader is asked about it (questions/jacobsen-2022.yaml).
     Day 14 is the earliest session in the datasets, so they cannot show whether input cells were
     detectable earlier. The histology reading of the claim has no deposited data.
   deviations:
@@ -365,14 +372,15 @@ findings:
   notebook: reproduce_jacobsen_2022.ipynb
   output: finding-position-extent
 - kind: format_error
-  severity: major
+  severity: minor
   datasets:
   - "000230"
   - ebrains-ph62-jrd
   statement: In every file the LFP timestamps restart at 0 two to four times (backward jumps after
     sample 449999 or 450249 and later), so they run only from 0 to about 1800 s while the samples at
     250 Hz span 2041 to 3263 s. The LFP after the first 1800 s cannot be placed on the clock of the
-    spikes and laser events. No claim here uses the LFP.
+    spikes and laser events from its timestamps. No claim here uses the LFP. Rated minor after verifier
+    round 2, as the backward jumps show in the timestamps themselves.
   notebook: reproduce_jacobsen_2022.ipynb
   output: finding-lfp-timestamps
 - kind: metadata_insufficient
@@ -666,4 +674,177 @@ verifications:
     agrees: true
     outcome: blocked
     reason: Two-photon imaging of mice 58253 and 60388; neither subject is in either archive.
+    response: No change needed.
+- date: '2026-12-17'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: 'Round 2. The full executed notebook of the revision after round 1, the helper module
+    optotag.py, the claims file and the attempt record, with the paper''s full text. Its report is
+    transcripts/jacobsen-2022/verifier-2-report.md. It agreed with all 29 outcomes. Sentences it found
+    the outputs do not support, each corrected in this revision, were the shift-size sentence of cell
+    25 and of the fig5c-functional-cell-types deviation (now limited to T4 C16, and weakly T4 C50, with
+    the grid cells'' reversed medians stated and the note that only medians are printed); "four of the
+    six values ... hold under every reading" in the figs4 notes (the mean vector length is within 0.81
+    to 0.99 in 30 of 32 choices; now stated); the NaN counts (now said to be for the claim seed); the
+    README run time (now 6 to 8 min, the 5.9 to 7.7 min printed in the runs so far, with 310 to 409 s of shuffles); the trains of six in cell
+    6 (cell 5 now prints the trains per epoch, 45 of six and one of five, 68 in day 14 session 2, one
+    of three as well in day 15 session 1, gaps 2.10 s); "twelve units" (now twelve unit-sessions of seven
+    cells, in cell 28 and the record); "many times" in cell 9 (now 2.3 to 5.8 times for T1 C57 and at
+    least 30 times for the others). It corrected its own round-1 range for the MVLs of the 8 choices
+    with the peak within tolerance, 0.857 to 0.915, to the printed 0.897 to 0.910; the round-1 entry
+    keeps its words as given. Still open in its view and bearing on conclusions, recorded on the
+    outcomes as assumptions, are the shuffle reading (problem 1), the epoch per cell (problem 2), the 1800 s
+    window and the identity of the S3 cell (problem 5), and the pulse reading for mec-inputs-from-two-weeks.
+    Not resolved and with no bearing on a conclusion, the SHA-256 equality still rests on the cell 5
+    output (not changed; the hashes are computed from the EBRAINS bytes in optotag.load_session and
+    compared with the DANDI asset hashes). On the findings it reviewed none as critical, as none is
+    rated so; it said finding 4 (LFP timestamps) could be minor, not major, since the backward jumps
+    show in the timestamps (cell 14) and no claim uses the LFP, and it is now minor; it said major or
+    minor are both defensible for finding 3 (day 17 position extent), which stays major, as a scale that
+    cannot be read off the values is major in the protocol''s table.'
+  results:
+  - claim: fig5c-functional-cell-types
+    agrees: true
+    outcome: reproduced
+    reason: 'I agree. The assumption is stated: the shuffle shift is at least 20 s (reading b). It is reasonable and the outcome depends on it. Under reading (a), T4 C50 scores 0.482 against a threshold of 0.494 to 0.497 (cell 21), so no border cell is found. The deviation now says this. Still open, the shuffle reading (problem 1); the supporting argument is overstated. The sentence that under reading (a) the upper tail comes largely from shifts that leave the spike train close to its own is shown clearly only for T4 C16 (rho -0.94), weakly for T4 C50 (0.474 against 0.407, rho -0.29), and reversed for the grid cells (T1 C89 -0.107 against 0.239, rho +0.18; T1 C50 0.019 against 0.065, rho -0.12); only medians are printed, so nothing shows where the upper tail comes from. The NaN counts in cell 22 are for the claim seed only.'
+    response: Outcome kept. The sentence in cell 25 and in the deviation is limited to T4 C16 and, weakly, T4 C50, states the grid cells' medians and says that only medians are printed. The NaN sentence in cell 25 and the notes now says it is for the claim seed. The reading (b) assumption stays as stated.
+  - claim: fig5c-responsive-grid-cell
+    agrees: true
+    outcome: reproduced
+    reason: I agree. T1 C89 is a grid cell under both shuffle readings, and the criterion accepts either pulse reading (cells 21 and 27), so no assumption is needed. Cell 28 says nine of the twelve units; these are 12 unit-sessions of 7 cells.
+    response: Cell 28 and the notes now say nine of the twelve unit-sessions (four of the seven cells).
+  - claim: fig5c-example-cells
+    agrees: true
+    outcome: reproduced
+    reason: 'I agree. The assumption, that each cell gets its own day-17 laser epoch, is stated and reasonable. With one epoch for both cells, 7 or 8 of the 9 values match (cell 30). Still open, problem 2; the epoch choice per cell decides between reproduced and partially reproduced.'
+    response: No change; the assumption stays stated on the outcome.
+  - claim: figs3-stable-input-cell
+    agrees: true
+    outcome: reproduced
+    reason: 'I agree. Both assumptions are stated and reasonable: the open field is the first 1800 s, and the six units are one cell (waveform correlations 0.918 to 0.998). Over the whole tracked period 17 of 18 values match (cell 33). Still open, problem 5 and the identity of the cell; the 1800 s window and the assumption that the six units are one cell decide between reproduced and partially reproduced.'
+    response: No change; both assumptions stay stated on the outcome.
+  - claim: figs4-nonresponsive-cells
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'I agree (cell 36). The notes sentence "four of the six values and the absence of a response hold under every reading" is wrong for the mean vector length; cell 36 prints it within 0.81 to 0.99 in only 30 of 32 choices, 36 bins with sigma 3 giving 0.794 and 0.797. My round-1 range for the MVLs of the 8 choices with the peak within tolerance, 0.857 to 0.915, was wrong; cell 36 prints 0.897 to 0.910, and the conclusion does not change.'
+    response: The notes now say the three rates and the absence of a response hold under every reading, and that the mean vector length is within 0.81 to 0.99 in 30 of 32 choices (0.794 and 0.797 with 36 bins and sigma 3).
+  - claim: responsive-cells-at-19-days
+    agrees: true
+    outcome: reproduced
+    reason: I agree (cell 39).
+    response: No change needed.
+  - claim: mec-inputs-from-two-weeks
+    agrees: true
+    outcome: reproduced
+    reason: 'I agree. The assumption is stated and reasonable: pulse time is the TTL onset. The assumption is only needed because cell 42 uses R-a with its unwidened 2 to 4 ms band, as this claim''s criterion is worded. With the 1.8 to 4.4 ms band used for fig5c-responsive-grid-cell and figs3, the offset readings on day 14 also count as responsive (1.81 and 1.99 ms; R_a_wide is True in cell 18). Under that band the outcome would not depend on the pulse reading. This is an inconsistency in the claims file, which I report and do not correct.'
+    response: Outcome kept, with the criterion as written. Cell 42 now also prints the earliest responsive session under the 1.8 to 4.4 ms band (day 14 under both pulse readings), and cell 43 and the notes say so. The inconsistency is asked of a reader in questions/jacobsen-2022.yaml; the claim is not changed.
+  - claim: fig2a-four-or-fewer-starters
+    agrees: true
+    outcome: blocked
+    reason: The 22 blocked claims. I agree. Cells 5 and 16 show nine NWB files holding only electrophysiology from subjects 58313 and 70375.
+    response: No change needed.
+  - claim: fig2a-starter-count-distribution
+    agrees: true
+    outcome: blocked
+    reason: The 22 blocked claims. I agree. Cells 5 and 16 show nine NWB files holding only electrophysiology from subjects 58313 and 70375.
+    response: No change needed.
+  - claim: fig2a-single-starter-rate
+    agrees: true
+    outcome: blocked
+    reason: The 22 blocked claims. I agree. Cells 5 and 16 show nine NWB files holding only electrophysiology from subjects 58313 and 70375.
+    response: No change needed.
+  - claim: no-starter-cells-in-mec
+    agrees: true
+    outcome: blocked
+    reason: The 22 blocked claims. I agree. Cells 5 and 16 show nine NWB files holding only electrophysiology from subjects 58313 and 70375.
+    response: No change needed.
+  - claim: fig2b-rabies-cells-increase-with-time
+    agrees: true
+    outcome: blocked
+    reason: The 22 blocked claims. I agree. Cells 5 and 16 show nine NWB files holding only electrophysiology from subjects 58313 and 70375.
+    response: No change needed.
+  - claim: fig2b-conclusive-more-than-control
+    agrees: true
+    outcome: blocked
+    reason: The 22 blocked claims. I agree. Cells 5 and 16 show nine NWB files holding only electrophysiology from subjects 58313 and 70375.
+    response: No change needed.
+  - claim: figs2a-spread-increases-with-time
+    agrees: true
+    outcome: blocked
+    reason: The 22 blocked claims. I agree. Cells 5 and 16 show nine NWB files holding only electrophysiology from subjects 58313 and 70375.
+    response: No change needed.
+  - claim: figs2a-conclusive-spread-more-than-control
+    agrees: true
+    outcome: blocked
+    reason: The 22 blocked claims. I agree. Cells 5 and 16 show nine NWB files holding only electrophysiology from subjects 58313 and 70375.
+    response: No change needed.
+  - claim: figs2b-mec-inputs-increase-with-time
+    agrees: true
+    outcome: blocked
+    reason: The 22 blocked claims. I agree. Cells 5 and 16 show nine NWB files holding only electrophysiology from subjects 58313 and 70375.
+    response: No change needed.
+  - claim: fig2b-inconclusive-similar-trend
+    agrees: true
+    outcome: blocked
+    reason: The 22 blocked claims. I agree. Cells 5 and 16 show nine NWB files holding only electrophysiology from subjects 58313 and 70375.
+    response: No change needed.
+  - claim: controls-no-mec-spread
+    agrees: true
+    outcome: blocked
+    reason: The 22 blocked claims. I agree. Cells 5 and 16 show nine NWB files holding only electrophysiology from subjects 58313 and 70375.
+    response: No change needed.
+  - claim: figs1a-no-expression-without-tva
+    agrees: true
+    outcome: blocked
+    reason: The 22 blocked claims. I agree. Cells 5 and 16 show nine NWB files holding only electrophysiology from subjects 58313 and 70375.
+    response: No change needed.
+  - claim: figs1b-sparse-cre
+    agrees: true
+    outcome: blocked
+    reason: The 22 blocked claims. I agree. Cells 5 and 16 show nine NWB files holding only electrophysiology from subjects 58313 and 70375.
+    response: No change needed.
+  - claim: fig3-inputs-reflect-starter-identity
+    agrees: true
+    outcome: blocked
+    reason: The 22 blocked claims. I agree. Cells 5 and 16 show nine NWB files holding only electrophysiology from subjects 58313 and 70375.
+    response: No change needed.
+  - claim: fig4a-distant-granule-input
+    agrees: true
+    outcome: blocked
+    reason: The 22 blocked claims. I agree. Cells 5 and 16 show nine NWB files holding only electrophysiology from subjects 58313 and 70375.
+    response: No change needed.
+  - claim: fig4b-granule-inputs-dominate
+    agrees: true
+    outcome: blocked
+    reason: The 22 blocked claims. I agree. Cells 5 and 16 show nine NWB files holding only electrophysiology from subjects 58313 and 70375.
+    response: No change needed.
+  - claim: fig4-subgranular-inputs
+    agrees: true
+    outcome: blocked
+    reason: The 22 blocked claims. I agree. Cells 5 and 16 show nine NWB files holding only electrophysiology from subjects 58313 and 70375.
+    response: No change needed.
+  - claim: fig4c-dg-starter-local-and-mec-inputs
+    agrees: true
+    outcome: blocked
+    reason: The 22 blocked claims. I agree. Cells 5 and 16 show nine NWB files holding only electrophysiology from subjects 58313 and 70375.
+    response: No change needed.
+  - claim: cytotoxicity-after-30-days
+    agrees: true
+    outcome: blocked
+    reason: The 22 blocked claims. I agree. Cells 5 and 16 show nine NWB files holding only electrophysiology from subjects 58313 and 70375.
+    response: No change needed.
+  - claim: population-targeting-mec-labelling
+    agrees: true
+    outcome: blocked
+    reason: The 22 blocked claims. I agree. Cells 5 and 16 show nine NWB files holding only electrophysiology from subjects 58313 and 70375.
+    response: No change needed.
+  - claim: fig6b-imaged-input-cells
+    agrees: true
+    outcome: blocked
+    reason: The 22 blocked claims. I agree. Cells 5 and 16 show nine NWB files holding only electrophysiology from subjects 58313 and 70375.
+    response: No change needed.
+  - claim: fig7b-dual-labelled-input-cell
+    agrees: true
+    outcome: blocked
+    reason: The 22 blocked claims. I agree. Cells 5 and 16 show nine NWB files holding only electrophysiology from subjects 58313 and 70375.
     response: No change needed.

@@ -32,8 +32,9 @@ rates; spikes and laser pulses on one clock (responses to the pulses, not to shi
 spatial tuning of the grid, head direction and border cells against shuffled spike trains, with
 the number of shuffles that had no score; the stored speed against the speed from the positions.
 
-- `reproduce_jacobsen_2022.ipynb`: the analysis. It takes about eight minutes, seven of them for the
-  shuffles of the cell classification.
+- `reproduce_jacobsen_2022.ipynb`: the analysis. It takes 6 to 8 minutes (5.9 to 7.7 min in the runs
+  so far), most of it for the shuffles of the cell classification (310 to 409 s); the notebook
+  prints both times.
 - `optotag.py`: loading the files from both deposits, latency and fidelity, open-field rate, rate
   maps, grid, border and head direction scores and their shuffles. Its docstring says where each
   parameter comes from.
