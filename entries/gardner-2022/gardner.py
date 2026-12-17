@@ -491,16 +491,18 @@ def toroidal_count(L, thr):
 
 
 # ----------------------------------------------------------------------------- decoding
-def decode_coords(res, info, n_points=1200, coeff=47):
+def decode_coords(res, info, n_points=1200, coeff=47, bars=(0, 1)):
     """Cohomological decoding of the two longest H1 bars (Methods, Cohomological decoding):
     the complex at birth + 0.99 lifetime of the second longest bar, cocycles lifted to
     integers, smoothed by least squares (lsmr), giving circular coordinates on the 1,200
-    points."""
+    points. bars: the ranks of the two bars decoded (0 the longest); another pair than the
+    two longest is a variant only (the verifier's question whether the third bar was the
+    torus's), with the complex taken at the shorter bar of the pair."""
     from scipy.sparse.linalg import lsmr
     d = info["dist"]
     dg = res["dgms"][1]
     L = dg[:, 1] - dg[:, 0]
-    order = np.argsort(L)[::-1][:2]
+    order = np.argsort(L)[::-1][list(bars)]
     thr = dg[order[1], 0] + 0.99 * (dg[order[1], 1] - dg[order[1], 0])
     coords = np.zeros((2, n_points))
     iu = np.triu_indices(n_points, 1)
@@ -717,6 +719,83 @@ def skaggs_info(cov, counts, edges, dt=0.01):
     return float(np.nansum(term))
 
 
+
+# ----------------------------------------------------------------------------- deviance explained
+def bin_index(cov, edges, nb=15):
+    """Bin of each sample on an nb x nb grid (Methods, Deviance explained: 15 x 15 bins of the
+    covariate), samples on or outside the edges put in the border bins."""
+    i = np.clip(np.digitize(cov[:, 0], edges) - 1, 0, nb - 1)
+    j = np.clip(np.digitize(cov[:, 1], edges) - 1, 0, nb - 1)
+    return i * nb + j
+
+
+def grid_pairs(nb=15, periodic=False):
+    """Neighbour pairs of the nb x nb bins (4-neighbourhood) for the smoothness penalty; on the
+    torus the grid wraps (assumption: the torus has no edge, so its border bins are neighbours)."""
+    idx = np.arange(nb * nb).reshape(nb, nb)
+    if periodic:
+        a = np.r_[idx.ravel(), idx.ravel()]
+        b = np.r_[np.roll(idx, -1, 0).ravel(), np.roll(idx, -1, 1).ravel()]
+    else:
+        a = np.r_[idx[:-1].ravel(), idx[:, :-1].ravel()]
+        b = np.r_[idx[1:].ravel(), idx[:, 1:].ravel()]
+    return a, b
+
+
+def glm_fit(K, n, gamma, pairs):
+    """Poisson GLM on one-hot bins with a smoothness penalty (Methods, Deviance explained):
+    minimizes sum_t (mu_t - k_t log mu_t) + gamma * sum over neighbour pairs (beta_i - beta_j)^2,
+    mu_t = exp(beta of the sample's bin). With one-hot bins the likelihood depends on the data
+    only through each bin's spike count K and sample count n, so the fit uses those. Initialized
+    at zero and fitted with L-BFGS-B (gtol 1e-5), as the Methods say; the two gradient-descent
+    iterations before and after are left out (a standard choice: the cost is convex, so they do
+    not move the optimum)."""
+    from scipy.optimize import minimize
+    a, b = pairs
+
+    def f(beta):
+        e = np.exp(beta)
+        d = beta[a] - beta[b]
+        cost = np.sum(n * e - K * beta) + gamma * np.sum(d * d)
+        g = n * e - K
+        g = g + 2 * gamma * (np.bincount(a, d, len(beta)) - np.bincount(b, d, len(beta)))
+        return cost, g
+
+    r = minimize(f, np.zeros(len(K)), jac=True, method="L-BFGS-B", options=dict(gtol=1e-5, maxiter=2000))
+    return r.x
+
+
+def cv_loglik(bins, k, folds, gammas, pairs, nbins=225):
+    """Cross-validated Poisson log likelihoods (summed over the held-out folds) of the fitted
+    model for each gamma, of the null model (training mean) and of the saturated model (mu = k).
+    folds: fold number of each sample (three folds, Methods)."""
+    from scipy.special import gammaln
+    k = k.astype(float)
+    lf = gammaln(k + 1)
+    ll_p = np.zeros(len(gammas))
+    ll_0 = 0.0
+    for f_ in np.unique(folds):
+        tr, te = folds != f_, folds == f_
+        K = np.bincount(bins[tr], k[tr], nbins)
+        n = np.bincount(bins[tr], minlength=nbins).astype(float)
+        Kt = np.bincount(bins[te], k[te], nbins)
+        nt = np.bincount(bins[te], minlength=nbins).astype(float)
+        for gi, g in enumerate(gammas):
+            beta = glm_fit(K, n, g, pairs)
+            ll_p[gi] += np.sum(Kt * beta - nt * np.exp(beta))
+        m0 = max(k[tr].mean(), 1e-12)
+        ll_0 += k[te].sum() * np.log(m0) - te.sum() * m0
+    with np.errstate(divide="ignore", invalid="ignore"):
+        ll_s = np.sum(np.where(k > 0, k * np.log(np.where(k > 0, k, 1)), 0) - k)
+    s_lf = lf.sum()
+    return ll_p - s_lf, ll_0 - s_lf, ll_s - s_lf
+
+
+def deviance_explained(ll_p, ll_0, ll_s):
+    """(ll_p - ll_0) / (ll_s - ll_0) (Methods, Deviance explained)."""
+    return (ll_p - ll_0) / (ll_s - ll_0)
+
+
 # ----------------------------------------------------------------------------- spike trains
 def temporal_acorr(spikes, window=0.2, bin=0.001, sigma_ms=4.0):
     """Temporal autocorrelogram of lags 0..window in 1 ms bins, divided by the zero-lag bin
@@ -787,18 +866,31 @@ def run_barcodes(jobs, shuffles, workers=4):
 
 
 # ----------------------------------------------------------------------------- parametrizations
-def parametrize(R, n_active=15000):
+def parametrize(R, n_active=15000, bars=(0, 1)):
     """Toroidal parametrization of one module and condition: the persistence pipeline with
     cocycles up to dimension 1 (the decoding uses only the H1 bars, as the authors' decoding
     notebook does, maxdim = 1), cohomological decoding of the two longest H1 bars, and each
     cell's cos and sin sums over the 1,200 points weighted by its z-scored rate there
     (Methods, Cohomological decoding)."""
     res, info = barcode(R, n_active=n_active, maxdim=1, cocycles=True, return_all=True)
-    coords = decode_coords(res, info)
+    coords = decode_coords(res, info, bars=bars)
     Zsel = zscore(R[info["active"]][info["ind"]])
     Cc, Cs = decode_matrices(coords, Zsel)
     L = lifetimes(res["dgms"])
     return dict(Cc=Cc, Cs=Cs, h1=L[1][:3])
+
+
+def parametrize_pairs(R, pairs, n_active=15000):
+    """As parametrize, from one persistence run, for each pair of H1 bar ranks in pairs
+    (variant: whether another pair than the two longest bars gives the torus)."""
+    res, info = barcode(R, n_active=n_active, maxdim=1, cocycles=True, return_all=True)
+    Zsel = zscore(R[info["active"]][info["ind"]])
+    L = lifetimes(res["dgms"])
+    out = {}
+    for bars in pairs:
+        Cc, Cs = decode_matrices(decode_coords(res, info, bars=bars), Zsel)
+        out[tuple(bars)] = dict(Cc=Cc, Cs=Cs, h1=L[1][:3])
+    return out
 
 
 def epoch_decode_rates(spikes_list, epochs, sigma=0.015):
