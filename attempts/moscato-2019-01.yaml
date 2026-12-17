@@ -1,0 +1,297 @@
+schema_version: 3
+id: moscato-2019-01
+datasets:
+- archive: ebrains
+  id: yfq9-mcp
+  version: v1
+  doi: 10.25493/YFQ9-MCP
+  relation: primary
+paper: doi:10.3389/fncel.2019.00084
+date: 2026-12-17
+entry: moscato-2019
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-5
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/50176091990
+outcomes:
+- claim: spontaneous-rate
+  outcome: reproduced
+  notebook: reproduce_moscato_2019.ipynb
+  output: claim:spontaneous-rate
+  measured: 8.49
+  notes: Over the four units the dataset holds, the mean rate in the 1 s before each control puff
+    is 8.49 Hz (SEM 1.95; 9.00, 8.18, 13.13 and 3.63 Hz), within 8.19 +/- 0.99 Hz. With 2 s before
+    each puff it is 8.40 Hz, and over the whole first third 8.40 Hz. All four units fire
+    spontaneously, and their range (3.62 to 13.13 Hz) is inside the paper's 2 to 27 Hz.
+  deviations:
+  - The dataset has no 5 min spontaneous period; the pre-stimulus parts of the control trials are
+    used, as the criterion provides.
+  - Four units in place of 51.
+- claim: fig2a-response-categories
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: reproduce_moscato_2019.ipynb
+  output: units
+  notes: The counts of 26 burst-first and 25 pause-first units need the paper's 51 units; the
+    dataset holds 4 (one per mouse, all from the optogenetics experiments). On these four, the
+    categories computed by the criterion's rule are, with the 1 s pre-stimulus window, burst-first
+    for mice 1, 2 and 4 and pause-first for mouse 3; with the 2 s window, burst-first for mice 1
+    and 2 and pause-first for mice 3 and 4. The same rule applied at times 0.5 or 0.75 s away from
+    the puffs finds a response in 7 of 24 cases, and only mice 1 and 2 have a puff-locked response
+    that stands out from those (largest bin 8.5 and 5.8 SD from the pre-stimulus mean against at
+    most 2.9 at shifted times; mice 3 and 4, 2.3 against up to 2.8).
+- claim: fig2b-burst-latencies
+  outcome: partially_reproduced
+  assumed: true
+  notebook: reproduce_moscato_2019.ipynb
+  output: claim:fig2b-burst-latencies
+  measured:
+  - 15.0
+  - 10.0
+  - 15.0
+  - 25.0
+  - 5.0
+  - 10.0
+  - 1
+  - 1
+  notes: Values are those of the 2 s pre-stimulus window (reading b), the only reading under which
+    any of them match; latency to the first bin and to the peak bin are equal here. Mouse 1 has a
+    single peak at 15 ms (17.5 ms at the bin centre) lasting 10 ms, within 14.27 +/- 4.07 and 11.80
+    +/- 2.51 ms. Mouse 2 has two peaks at 15 and 25 ms lasting 5 and 10 ms, outside 9.87 +/- 1.99,
+    33 +/- 3.7, 8.12 +/- 1.31 and 15 +/- 3.27 ms. With the 1 s window mouse 4 is also burst-first,
+    with a single 5 ms bin at 95 ms, and the single-peak means (55.0 and 7.5 ms) fall outside. With
+    the initial response looked for up to 200 ms (a variant), later bins over threshold make every
+    unit double-peaked and no mean matches. The counts of 18 and 8 cannot be tested on two or three
+    units, and k-means was not run, having two or three points. The single-peak part of the claim
+    holds in one unit, the double-peak part does not.
+  deviations:
+  - The window after the puff in which the initial response and a second peak are looked for is
+    not given by the paper; 0 to 100 ms is assumed (Results, Bursts and Pauses, paragraphs 2 and 4
+    give initial latencies below about 80 ms), and 0 to 200 ms is shown.
+  - Latency is the left edge of the bin; the bin centre is shown as well.
+  - Two or three burst-first units in place of 26; fig2a-response-categories is blocked for its
+    counts only, and its rule was applied to the units held.
+- claim: fig3a-blockers-abolish-burst
+  outcome: blocked
+  blocked_by: data_missing
+  notes: No recording with NBQX and D-APV is in the dataset; every block is 300 puffs at 0.5 Hz
+    with no injection recorded, and the description names only the optogenetics experiments.
+- claim: pause-first-latency
+  outcome: partially_reproduced
+  assumed: true
+  notebook: reproduce_moscato_2019.ipynb
+  output: claim:pause-first-latency
+  measured:
+  - 32.5
+  - 15.0
+  notes: Values are those of the 2 s pre-stimulus window (reading b), under which mice 3 and 4 are
+    pause-first, with pauses at 55 and 10 ms; the mean, 32.5 ms, is within 28.8 +/- 5.2 ms (40.0
+    ms at bin centres, outside). With the 1 s window only mouse 3 is pause-first, at 50 ms. The mean
+    duration is 15.0 ms (one 15 ms bin) under every reading, outside 25.0 +/- 3.8 ms. Neither unit
+    has a puff-locked response that stands out from the same detection at shifted times, and one or
+    two units are a small sample of the paper's 25.
+  deviations:
+  - The window for the initial response (0 to 100 ms) is assumed, as for fig2b-burst-latencies.
+  - One or two pause-first units in place of 25.
+- claim: fig3b-opto-modifies-pause
+  outcome: partially_reproduced
+  assumed: true
+  notebook: reproduce_moscato_2019.ipynb
+  output: claim:fig3b-opto-modifies-pause
+  measured:
+  - 1
+  - 2
+  notes: Light is assumed to be on in the second third of each block (see deviations). With the 1 s
+    pre-stimulus window, two units have a pause to compare (reading b of the units; mouse 1, the
+    pause after its burst, and mouse 3, pause-first). The pause area of mouse 1 falls by 100% (no
+    bin under threshold during light), beyond three SD of the stability controls (67.1%); mouse 3
+    falls by 20.2%. So 1 of 2 units changes, a decrease, with no increase; under reading a of the
+    units (pause-first only) 0 of 1. With the 2 s window, mice 1, 3 and 4 have a pause and one of
+    them decreases beyond the threshold (mouse 4, -100%). The initial peaks of mice 1, 2 and 4
+    change by -8.5, 7.1 and 3.5%, within 92.9%, and no peak change exceeds it under any reading.
+    With light in the third third, mouse 1 falls by 100% and mouse 3 rises by 87.9% (one up, one
+    down); with light in both, mouse 3 rises by 160.2% and mouse 1 falls by 53.6%. So under every
+    reading one or two units change beyond the threshold and no peak does; the outcome is the same
+    under all three light readings. As the criterion provides, the threshold comes from the paper's
+    stability controls, which are not in the dataset, and the claim is at most partially
+    reproduced. A reference from the data does not support the changes as effects of light; when
+    control and light trials are shuffled, changes as large arise in 17 to 38% of shuffles for mouse
+    1 and 29 to 88% for mouse 3 (five seeds, three light readings; under the assumed reading 21 to
+    25% and 81 to 88%). The count of 6 of 8 cannot be tested; the dataset holds 4 of the 8 units.
+  deviations:
+  - Nothing in the files or the data descriptor says when the laser was on. The light epoch is
+    assumed to be the second of the three equal thirds into which the authors split each recording
+    in SpikeTrain (file names "Epoc1of3"), a before, during and after design, with the first third
+    as control (Figure 3B legend, "before" and "during"). The third third and the second and third
+    together are shown and give the same outcome.
+  - The criterion's two readings of the periods (whole blocks, or 15 min windows) coincide here,
+    as each third is about 3.4 min with about 100 puffs.
+  - The threshold uses the paper's reported stability controls (SD = SEM times the square root of
+    n), as the criterion provides.
+  - Spikes in the second and third thirds, which SpikeTrain's file does not cover, are threshold
+    crossings at SpikeTrain's own threshold kept by a linear discriminant trained on its labels in
+    the first third (cross-validated accuracy 0.989 to 0.997), and the same rule is used for the
+    first third in this comparison.
+  - When the light PSTH has no bin under the threshold, the pause area is 0 and the depth is read
+    over the control pause bins; this choice is the author's.
+- claim: burst-pause-delayed-pause
+  outcome: blocked
+  blocked_by: other
+  notebook: reproduce_moscato_2019.ipynb
+  output: claim:burst-pause-delayed-pause
+  notes: Too few units under the claim's own rule. Only mouse 1 has a pause after its initial
+    burst (at 50 ms with the 1 s window, 70 ms with the 2 s window), against 58.17 +/- 5.52 ms in
+    the paper, and the unpaired t-test against initial pause latencies needs at least two units
+    in each group. The 21 of 26 count needs the paper's units.
+- claim: fig2c-pause-burst-rebound
+  outcome: blocked
+  blocked_by: other
+  notebook: reproduce_moscato_2019.ipynb
+  output: claim:burst-pause-delayed-pause
+  notes: Too few units under the claim's own rule. No unit is pause-burst with the 1 s window; with
+    the 2 s window mouse 4 is, with a rebound bin at 95 ms. A regression of rebound amplitude on
+    pause depth over 8 units cannot be formed from one.
+- claim: fig4c-two-oscillation-clusters
+  outcome: blocked
+  blocked_by: other
+  notebook: reproduce_moscato_2019.ipynb
+  output: claim:fig4f-opto-changes-oscillation
+  notes: Too few units. K-means on four units cannot form the paper's two clusters of 51, and the
+    mean of a low-frequency cluster of 34 cannot be judged on them. The autocorrelation side peaks
+    of the four control thirds (15 ms bins, whole sweep) are at 33.3, 16.7, 22.2 and 33.3 Hz with
+    magnitudes -0.040, -0.037, 0.209 and -0.058, none above the 95th percentile of PSTHs whose
+    spikes were shifted at random within each trial (0.125 to 0.314 over five seeds), so no unit
+    shows a stimulus-induced oscillation above chance in its 100 control trials.
+- claim: fig4de-oscillation-not-spontaneous
+  outcome: blocked
+  blocked_by: other
+  notes: Depends on the low-frequency cluster of fig4c-two-oscillation-clusters, which is blocked
+    (too few units); a regression over 34 units cannot be formed from four.
+- claim: fig4ce-burst-first-pause-first-classes
+  outcome: blocked
+  blocked_by: other
+  notes: Depends on fig4c-two-oscillation-clusters, which is blocked (too few units); t-tests of 15
+    against 19 low-frequency units cannot be formed from four.
+- claim: blockers-no-oscillation-change
+  outcome: blocked
+  blocked_by: data_missing
+  notes: No pharmacology recordings and no stability controls are in the dataset.
+- claim: fig4f-opto-changes-oscillation
+  outcome: blocked
+  blocked_by: other
+  notebook: reproduce_moscato_2019.ipynb
+  output: claim:fig4f-opto-changes-oscillation
+  notes: The claim is on the oscillation units of Figure 4C to E (Figure 4F legend, "in the same
+    units reported in (C-E)") and depends on fig4c-two-oscillation-clusters, which is blocked (too
+    few units). The values are shown under every reading. Frequency changes from the control third
+    to the light epoch range from -80% to +100%, and depending on the bin, segment and light
+    reading 2 to 4 of 4 units exceed three SD of the paper's stability controls (4.7%), with
+    increases and decreases in most readings (for example 15 ms bins, after the initial response,
+    second third, 2 up and 2 down). The control side peaks are not above the within-trial shuffle
+    reference in any unit, so these frequencies are those of noise peaks, and the 2 up and 4 down
+    of the paper cannot be formed from four units.
+- claim: fig5a-tss-burst-changes
+  outcome: blocked
+  blocked_by: data_missing
+  notes: No TSS is in the dataset. Every block holds 300 puffs at 2.00 s intervals (shortest 1.998
+    s; TSS would be 100 puffs at 0.25 s) and lasts about 10 min, against 20 min before and at least
+    40 min after TSS in the paper.
+- claim: fig5b-tss-pause-changes
+  outcome: blocked
+  blocked_by: data_missing
+  notes: No TSS is in the dataset (see fig5a-tss-burst-changes).
+- claim: stability-controls
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The 12 stability-control recordings of at least 60 min are not in the dataset; its four
+    blocks last about 10 min each.
+- claim: fig5c-time-course
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs TSS recordings and stability controls, neither of which is in the dataset.
+- claim: linear-change-frequency
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the TSS-induced changes of the 18 control TSS units, which are not in the dataset.
+- claim: fig6a-lorentzian-burst-first
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the TSS-induced changes of the control TSS units, which are not in the dataset.
+- claim: fig6b-lorentzian-pause-first
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the TSS-induced changes of the control TSS units, which are not in the dataset.
+- claim: fig7-opto-shifts-tss-changes
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs TSS paired with light and the control Lorentzian fits; no TSS is in the dataset.
+- claim: figs1-chr2-expression
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The acute slice recordings and confocal images are not in the dataset, which holds only
+    the in vivo tank recordings.
+findings:
+- kind: metadata_insufficient
+  about: data
+  severity: major
+  statement: Nothing in the files or the data descriptor says when the laser was on. No tank store
+    carries a laser trigger; the only stimulus store, Stm1, holds the same pulses (a 24 to 29 ms
+    pulse, the puff, and in most trials a 2.6 ms pulse) in all three thirds of every block, and no
+    50 ms pulse. The comparison of light with control, the purpose of the dataset, rests on an
+    assumption about which trials had light.
+  notebook: reproduce_moscato_2019.ipynb
+  output: finding-no-light-marker
+- kind: data_missing
+  about: data
+  severity: major
+  statement: The dataset holds four units, one per mouse, each a single block of about 605 s with
+    300 puffs at 0.5 Hz. The paper reports 51 units (eight with optogenetics), with 5 min of
+    spontaneous activity, 20 min of control puffs, TSS and at least 40 min after it, pharmacology
+    and stability controls; none of these are in the dataset, and it holds 4 of the 8
+    optogenetics units.
+  notebook: reproduce_moscato_2019.ipynb
+  output: finding-units-and-protocol-missing
+- kind: other
+  about: data
+  severity: minor
+  statement: The SpikeTrain files hold the sorted spikes and the trace of only the first third of
+    each block ("Epoc1of3"); the other two thirds have only the raw tank data, so a user has to
+    sort them again.
+  notebook: reproduce_moscato_2019.ipynb
+  output: finding-sorting-first-third
+- kind: metadata_error
+  about: data
+  severity: minor
+  statement: The data descriptor gives the recording site as -5.8 AP from Bregma, the optical fibre
+    at 300 um from the surface and the AAV injection at three weeks after birth; the paper gives
+    -7.8 mm AP, about 250 um and 30 days old.
+  notebook: reproduce_moscato_2019.ipynb
+  output: finding-descriptor-coordinates
+- kind: metadata_insufficient
+  about: data
+  severity: minor
+  statement: The data descriptor names none of the tank's stores (SPK1, SPK2, pNeu, eNeu, Stm1,
+    Rate, Numx, Tick, Cycl), which channel holds the unit, or which Stm1 pulse is the puff. The
+    unit is on SPK1 channel 14 (from the SpikeTrain file), and the long Stm1 pulse, 0.5025 s
+    after each Rate event, is followed by the response in mice 1 and 2.
+- kind: methods_unavailable
+  about: paper
+  statement: Question for the authors. The paper does not say how many puffs were given before and
+    during light in the optogenetics experiments, or whether light continued to the end. The
+    recordings are 300 puffs split into three equal thirds; this attempt assumed light in the
+    second third. Which trials had light?
+- kind: methods_unavailable
+  about: paper
+  statement: Question for the authors. The Methods do not say in which window after the puff the
+    first burst or pause is looked for, the length of the pre-stimulus window for the 2 SD
+    threshold, or how the oscillation side peak is picked from the autocorrelation. This attempt
+    used 0 to 100 ms, 1 s or 2 s, and the first local maximum after the first minimum. With about
+    100 trials the 2 SD rule finds a response at times without a stimulus in 7 of 24 cases. What
+    windows, and how many trials per PSTH, did the analysis use?
