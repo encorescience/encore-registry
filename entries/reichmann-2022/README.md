@@ -32,14 +32,16 @@ The F0 sex comparison finds a difference (Mann-Whitney P = 0.040) on the 39 fish
 file 2; the paper states 40, and with the missing male at 14.5 s or less the difference is not
 significant. The HAZ correlations in F3 and F4 are significant but positive, as the paper's reading
 (aggressive HAZ are less anxious) implies, where its text says negative.
-HAZ have the higher 2D stripe grayscale values; the stripes score far below the whole body, so
-higher values are lighter and HAZ 2D stripes lighter, against the paper's "darker". The paper
-does not state the scale, so this rests on an assumption. Additional file 2 also holds the paper's
+HAZ have the higher 2D stripe grayscale values; the dorsal stripes (1D and 2D) score far below
+the whole body, so higher values were taken as lighter and HAZ 2D stripes as lighter, against the
+paper's "darker". The 2V stripe panel (S9h) scores above the whole body, which weakens this
+inference. The paper does not state the scale, so this rests on an assumption. Additional file 2 also holds the paper's
 RNAseq tables, including normalized counts for cohort 2; they are not used, as the claims file
 has the RNAseq claims use the dataset, and this is asked of a reader.
 
 Checks made on the dataset: the file list against the descriptor (48 samples, a read 1 and a read
-2 file each, two sequencing batches on one flowcell lane each), 150 bp reads with paired headers (every read of the smallest sample, so the reads are untrimmed),
+2 file each, two sequencing batches on one flowcell lane each), 150 bp reads with paired headers in the first records of every file (every read of the
+smallest sample, F0_LAZ7, so that sample's files are untrimmed),
 no two samples sharing reads at the start of their files, every sample sheet row matched to a
 FASTQ pair, and the batch 1 sample sheet's mirror times equal to the paper's Additional file 2.
 
