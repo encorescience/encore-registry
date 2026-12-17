@@ -12,12 +12,12 @@ and 7) are in neither.
 |---|---|
 | Grid, head direction and border cells are among the recorded MEC cells | Reproduced (assumed) |
 | A laser-responsive cell with a 2 to 4 ms latency is a grid cell | Reproduced |
-| Rates, latencies and fidelities of the three example cells of Figure 5C | Reproduced |
-| One input cell stays stable over six sessions (Figure S3B) | Partially reproduced (assumed) |
+| Rates, latencies and fidelities of the three example cells of Figure 5C | Reproduced (assumed) |
+| One input cell stays stable over six sessions (Figure S3B) | Reproduced (assumed) |
 | Three spatially tuned cells did not respond to the laser (Figure S4) | Partially reproduced |
 | Responsive cells with spatial firing at 19 days | Reproduced |
 | Input cells detected from about 2 weeks | Reproduced (assumed) |
-| Histology and imaging (20 claims) | Blocked: data missing |
+| Histology and imaging (22 claims) | Blocked: data missing |
 
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the
 reasoning and the differences from the paper's method.
@@ -29,9 +29,10 @@ Checks made in the notebook: the DANDI and EBRAINS files have the same SHA-256 a
 arrays; subjects, days and sessions agree with Table S2 and the figures; unit ids decode to the
 tetrode of their electrode; units of position, head direction and speed; pulse durations and
 rates; spikes and laser pulses on one clock (responses to the pulses, not to shifted times); the
-spatial tuning of the grid, head direction and border cells against shuffled spike trains.
+spatial tuning of the grid, head direction and border cells against shuffled spike trains, with
+the number of shuffles that had no score; the stored speed against the speed from the positions.
 
-- `reproduce_jacobsen_2022.ipynb`: the analysis. It takes about six minutes, four of them for the
+- `reproduce_jacobsen_2022.ipynb`: the analysis. It takes about eight minutes, seven of them for the
   shuffles of the cell classification.
 - `optotag.py`: loading the files from both deposits, latency and fidelity, open-field rate, rate
   maps, grid, border and head direction scores and their shuffles. Its docstring says where each

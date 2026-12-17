@@ -27,9 +27,13 @@ Where the parameters come from:
   epoch's start time and lasts 45 ms to 1.9 s; it is left out by this rule.
 - Responsiveness (R-a): latency within 2 to 4 ms (widened to 1.8 to 4.4 ms where a claim says
   so) and fidelity of at least 11.64%, as printed: claims file, opening comment.
-- Open-field rate: spikes over the duration of the open-field part, claims file. The open-field
-  part is taken as the tracked period, from 0 s to the end of the position series; the files
-  do not mark it in `epochs`, which hold only the laser epochs.
+- Open-field rate: spikes over the duration of the open-field part, claims file. The files do
+  not mark the open-field part in `epochs`, which hold only the laser epochs. It is taken as
+  the first 1800 s of the position series (an assumption): the STAR Methods, "In vivo
+  electrophysiology", say the mouse "explored an open field environment ... for approximately
+  30 min", and eight of the nine position series last 1800 or 1801 s, while one (sub-70375 day
+  14 session 2) runs 2722 s. The spatial scores use the same 1800 s. `OPEN_FIELD_S = None`
+  gives the whole tracked period, the other reading.
 - Rate maps: 2.5 cm bins (Rowland et al. 2018, eLife 7, e36664, Methods, "Gridness score":
   "steps of 1 bin (2.5 cm)"); Gaussian smoothing of spike and time maps with sigma 2 bins and a
   speed filter of 5 cm/s, from the code Rowland et al. (2018) link
@@ -91,6 +95,7 @@ SIGMA_BINS = 2.0
 SPEED_CUTOFF = 5.0  # cm/s
 TRACKING_HZ = 50.0
 N_SHUFFLES = 200
+OPEN_FIELD_S = 1800.0  # s, STAR Methods "approximately 30 min" (assumption, see above)
 
 
 def list_assets():
@@ -240,19 +245,25 @@ def responsive(lat, fid, lo=2.0, hi=4.0, floor=FIDELITY_FLOOR):
     return bool(np.isfinite(lat) and lo <= lat <= hi and round(fid, 2) >= floor)
 
 
-def open_field_rate(st, s):
-    """Spikes over the open-field duration (Hz)."""
+def open_field_end(s, max_s=OPEN_FIELD_S):
+    """End of the open-field part (s): the end of the tracking, or `max_s` after its start."""
     end = tracking_end(s)
+    return end if max_s is None else min(end, s["pos_start"] + max_s)
+
+
+def open_field_rate(st, s, max_s=OPEN_FIELD_S):
+    """Spikes over the open-field duration (Hz)."""
+    end = open_field_end(s, max_s)
     return float(np.sum((st >= s["pos_start"]) & (st < end)) / (end - s["pos_start"]))
 
 
 # --- spatial measures ------------------------------------------------------------------------
 
-def open_field(s):
+def open_field(s, max_s=OPEN_FIELD_S):
     """Position, head direction, speed and their times over the open-field part."""
-    n = len(s["pos"])
+    n = len(s["pos"]) if max_s is None else min(len(s["pos"]), int(round(max_s * s["pos_rate"])))
     t = s["pos_start"] + np.arange(n) / s["pos_rate"]
-    return t, s["pos"][:, 0], s["pos"][:, 1], s["hd"], s["speed"]
+    return t, s["pos"][:n, 0], s["pos"][:n, 1], s["hd"][:n], s["speed"][:n]
 
 
 def spike_samples(st, t):
@@ -306,8 +317,11 @@ def autocorr(rm, min_overlap=20):
     return ac
 
 
-def grid_score(rm, bin_cm=BIN_CM):
-    """Gridness score of Rowland et al. (2018), Methods (expanding circular samples)."""
+def grid_score(rm, bin_cm=BIN_CM, detail=False):
+    """Gridness score of Rowland et al. (2018), Methods (expanding circular samples).
+
+    With `detail`, also returns the autocorrelogram, the central peak's radius, and the outer
+    radius and the five rotation correlations of the sample that gives the score."""
     ac = autocorr(rm)
     cy, cx = (np.array(ac.shape) - 1) / 2
     yy, xx = np.indices(ac.shape)
@@ -322,13 +336,14 @@ def grid_score(rm, bin_cm=BIN_CM):
             peak = radii[i]
             break
     if peak is None:
-        return float("nan")
+        return (float("nan"), {"ac": ac}) if detail else float("nan")
     rots = {}
     for ang in (30, 60, 90, 120, 150):
         rots[ang] = ndimage.rotate(np.nan_to_num(ac, nan=np.nan), ang, reshape=False, order=1,
                                    mode="constant", cval=np.nan)
-    scores = []
-    for outer in np.arange(peak + 10.0, rmax + 1e-9, bin_cm):
+    scores, corrs = [], []
+    outers = np.arange(peak + 10.0, rmax + 1e-9, bin_cm)
+    for outer in outers:
         ring = (dist > peak) & (dist <= outer)
         c = {}
         for ang, rot in rots.items():
@@ -338,8 +353,15 @@ def grid_score(rm, bin_cm=BIN_CM):
             else:
                 c[ang] = np.corrcoef(ac[m], rot[m])[0, 1]
         scores.append(min(c[60], c[120]) - max(c[30], c[90], c[150]))
+        corrs.append(c)
     scores = np.array(scores, dtype=float)
-    return float(np.nanmax(scores)) if np.isfinite(scores).any() else float("nan")
+    score = float(np.nanmax(scores)) if np.isfinite(scores).any() else float("nan")
+    if not detail:
+        return score
+    best = int(np.nanargmax(scores)) if np.isfinite(scores).any() else None
+    return score, {"ac": ac, "peak_cm": float(peak),
+                   "outer_cm": float(outers[best]) if best is not None else float("nan"),
+                   "corr": corrs[best] if best is not None else {}}
 
 
 def border_score(rm, bin_cm=BIN_CM, frac=0.2, min_area_cm2=200.0):
@@ -412,8 +434,13 @@ def scores(s, st, shift=0.0):
             "hd_peak": float(r.max())}
 
 
-def shuffle_thresholds(s, st, rng, reading="a", n=N_SHUFFLES, q=95):
-    """95th percentile of shuffled scores; reading (a) shifts in -20..20 s, (b) in 20..T-20 s."""
+def shuffle_thresholds(s, st, rng, reading="a", n=N_SHUFFLES, q=95, return_scores=False):
+    """95th percentile of shuffled scores; reading (a) shifts in -20..20 s, (b) in 20..T-20 s.
+
+    Shuffles whose score is NaN (no field of 200 cm2 for the border score, no central peak or
+    too little overlap for the grid score) are left out of the percentile; with
+    `return_scores`, the shifts and the shuffled scores are returned too, so that the number
+    left out can be reported."""
     t = open_field(s)[0]
     T = len(t) / TRACKING_HZ
     if reading == "a":
@@ -421,4 +448,8 @@ def shuffle_thresholds(s, st, rng, reading="a", n=N_SHUFFLES, q=95):
     else:
         shifts = rng.uniform(20, T - 20, n)
     sh = [scores(s, st, d) for d in shifts]
-    return {k: float(np.nanpercentile([d[k] for d in sh], q)) for k in ("grid", "border", "mvl")}
+    keys = ("grid", "border", "mvl")
+    th = {k: float(np.nanpercentile([d[k] for d in sh], q)) for k in keys}
+    if return_scores:
+        return th, {"shift": shifts, **{k: np.array([d[k] for d in sh]) for k in keys}}
+    return th
