@@ -27,7 +27,8 @@ Where each parameter comes from:
   (matlab_code/Utils/Psychometrics/MLE_4ADC.m and MOL_Fit_2ADC_Full_Session.m, in the dataset):
   respond at the location whose evidence minus criterion is largest and positive, unit normal
   noise, empty cells of the contingency table set to 1, fit per difficulty with four free
-  parameters (d'vis, d'aud, cvis, caud).
+  parameters (d'vis, d'aud, cvis, caud). The deposited PsychometricCurves_V1PPC_Inhibition.m
+  first sets response rates of 0 and 1 to 1/50 and 49/50 (fit_adc2, clamp="rates").
 """
 import io
 import json
@@ -99,7 +100,7 @@ def load_session_table(files):
         d = p.rsplit("/", 1)[0]
         r = {k: getattr(s, k, None) for k in
              ["mousename", "Experiment", "session_ID", "Probe1_Area", "Probe2_Area", "Probe3_Area",
-              "UseOpto", "PhotostimArea", "MuscimolArea", "auChangeUnit", "UseConflictTrials",
+              "UseOpto", "PhotostimArea", "Photostimpower", "MuscimolArea", "auChangeUnit", "UseConflictTrials",
               "VisualLeftCorrectSide", "EyeFilmed", "t_start", "t_stop", "t_unit"]}
         r["folder_experiment"] = p.split("/")[2]
         r["folder_mouse"] = p.split("/")[3]
@@ -173,10 +174,11 @@ def session_performance(t):
     return perf
 
 
-def load_units(d, t_first, t_last):
+def load_units(d, t_first, t_last, t_start=None, t_stop=None):
     """Units of one session folder: area, quality metrics, depth, layer, waveform trough-to-peak
     delay, and spike times in seconds. Presence counts the bins, of 100 between t_first and
-    t_last (microseconds), with at least one spike."""
+    t_last (microseconds), with at least one spike; when t_start and t_stop are given, the same
+    count over the session's t_start to t_stop is added as present_bins_session."""
     s = load_mat(d + "/spikeData.mat")["spikeData"]
     area = _arr(s.area)
     n = len(area)
@@ -187,11 +189,15 @@ def load_units(d, t_first, t_last):
     for i in range(n):
         ts = np.sort(np.atleast_1d(ts_all[i]).astype(float))
         h = np.histogram(ts, edges)[0]
-        rows.append(dict(cell_ID=_arr(s.cell_ID)[i], session_ID=_arr(s.session_ID)[i], area=area[i],
+        extra = {}
+        if t_start is not None:
+            extra["present_bins_session"] = int((np.histogram(ts, np.linspace(t_start, t_stop, 101))[0] > 0).sum())
+        rows.append(dict(**extra, cell_ID=_arr(s.cell_ID)[i], session_ID=_arr(s.session_ID)[i], area=area[i],
                          iso=float(_arr(s.QM_IsolationDistance)[i]), isi_fa=float(_arr(s.QM_ISI_FA)[i]),
                          coverage=float(_arr(s.coverage)[i]), present_bins=int((h > 0).sum()),
                          depth=float(_arr(s.ChannelY)[i]), layer=_arr(s.Layer)[i],
                          ptt_ms=trough_to_peak_ms(np.atleast_1d(wf_all[i]).astype(float)),
+                         wf_samples=int(np.size(wf_all[i])),
                          ts=ts / 1e6))
     return pd.DataFrame(rows)
 
@@ -247,16 +253,21 @@ def bf_ttest_t(t, n, r=0.707, alternative="two-sided", n2=None):
         df, neff = n + n2 - 2, n * n2 / (n + n2)
     if alternative == "two-sided":
         return _bf_two_sided(t, df, neff, r)
-    sign = 1 if alternative == "greater" else -1
-    if abs(t) > 8:
-        return 2 * _bf_two_sided(t, df, neff, r) if np.sign(t) == sign else 0.0
-    a, b = (0, np.inf) if sign > 0 else (-np.inf, 0)
+    if alternative == "less":   # by symmetry; integrating over the negative half underflows
+        return bf_ttest_t(-t, n, r, "greater", n2)
+    if t < -8:
+        return 0.0
+    if t > 8:
+        return 2 * _bf_two_sided(t, df, neff, r)
+    a, b = 0, np.inf
 
     def f(delta):
         nc = delta * np.sqrt(neff)
         try:
             p = stats.nct.pdf(t, df, nc)
-        except OverflowError:  # large df: the noncentral t is close to N(nc, 1 + nc^2 / 2df)
+        except OverflowError:
+            p = np.nan
+        if not np.isfinite(p):  # the noncentral t is close to N(nc, 1 + nc^2 / 2df) where scipy fails
             p = stats.norm.pdf(t, nc, np.sqrt(1 + nc ** 2 / (2 * df)))
         return p * 2 * stats.cauchy.pdf(delta, 0, r)
     mode = t / np.sqrt(neff)
@@ -265,7 +276,7 @@ def bf_ttest_t(t, n, r=0.707, alternative="two-sided", n2=None):
     num = sum(integrate.quad(f, lo, hi, limit=200)[0] for lo, hi in zip(edges[:-1], edges[1:]))
     out = num / stats.t.pdf(t, df)
     if not np.isfinite(out):
-        return 2 * _bf_two_sided(t, df, neff, r) if np.sign(t) == sign else 0.0
+        return 2 * _bf_two_sided(t, df, neff, r) if t > 0 else 0.0
     return out
 
 
@@ -326,12 +337,21 @@ def adc2_probs(dv, da, cv, ca):
     return P
 
 
-def fit_adc2(counts, method="ml", seed=0):
+def fit_adc2(counts, method="ml", clamp="cells", full=False):
     """Fit d'vis, d'aud, cvis, caud to a 3 x 3 table of counts (rows visual, auditory, catch
-    trials; columns visual, auditory, no response). Zero cells are set to 1, as in the deposited
-    MOL_Fit_2ADC_Full_Session.m. method 'ml': maximum likelihood on counts; 'ls': least squares
-    on response rates (the two readings of the claims file)."""
+    trials; columns visual, auditory, no response). method 'ml': maximum likelihood on counts;
+    'ls': least squares on response rates (the two readings of the claims file). clamp 'cells':
+    zero cells are set to 1, as in the deposited MOL_Fit_2ADC_Full_Session.m; 'rates': response
+    rates of 0 and 1 in a row are first set to 1/50 and 49/50 and the counts recomputed, as the
+    deposited PsychometricCurves_V1PPC_Inhibition.m does before calling it. With full=True the
+    scipy result is returned, with its convergence status."""
     C = np.asarray(counts, float).copy()
+    if clamp == "rates":
+        n = C.sum(1, keepdims=True)
+        R = C / n
+        R[R == 0] = 1 / 50
+        R[R == 1] = 1 - 1 / 50
+        C = R * n
     C[C == 0] = 1
     rates = C / C.sum(1, keepdims=True)
 
@@ -347,5 +367,5 @@ def fit_adc2(counts, method="ml", seed=0):
                                 options=dict(xatol=1e-4, fatol=1e-6, maxiter=4000))
         if best is None or res.fun < best.fun:
             best = res
-    return best.x
+    return best if full else best.x
 
