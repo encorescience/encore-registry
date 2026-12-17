@@ -442,6 +442,30 @@ findings:
     offset. The printed latencies and fidelities are reproduced exactly from the onset, leaving out the
     first event of each laser epoch. Question for the authors, which fidelity or statistical test made a
     cell responsive, and is the onset the pulse time?
+- kind: other
+  about: data
+  severity: minor
+  found: on_prompt
+  datasets:
+  - "000230"
+  - ebrains-ph62-jrd
+  statement: The STAR Methods describe "1 ms light pulses at 10 Hz continuously", but in every laser
+    epoch the 1 ms TTL pulses come in trains of six, 0.100 s apart, one train every 2.60 s. A 120 s
+    epoch holds 45 trains of six and one of five (275 pulses); sub-70375 day 14 session 2 holds 68 of six
+    and one of five (413 pulses), and day 15 session 1 one train of three as well (278 pulses).
+  notebook: earlier_findings.ipynb
+  output: finding-earlier-5
+- kind: metadata_error
+  severity: minor
+  found: on_prompt
+  datasets:
+  - "000230"
+  - ebrains-ph62-jrd
+  statement: The waveform_mean column of the units table carries the unit volts, but its values have a
+    peak-to-trough of 30.6 to 41.0 for the six units of sub-70375 and 33.7 to 243.3 for the six units of
+    sub-58313, which cannot be volts. The files do not state the scale.
+  notebook: earlier_findings.ipynb
+  output: finding-earlier-7
 verifications:
 - date: '2026-12-17'
   kind: agent
@@ -848,3 +872,104 @@ verifications:
     outcome: blocked
     reason: The 22 blocked claims. I agree. Cells 5 and 16 show nine NWB files holding only electrophysiology from subjects 58313 and 70375.
     response: No change needed.
+reconciliation:
+  earlier: jacobsen-2022-01
+  date: '2026-12-17'
+  blind: true
+  findings:
+  - finding: 1
+    status: still_present
+    now: 1
+    note: Finding 1 reports the same curated subset of the optrode recordings of mice 58313 and 70375 and the same
+      missing histology and two-photon imaging. It counts 22 of 29 claims blocked where the earlier statement counts
+      21 of 28, as the claims file now has one more histology claim.
+  - finding: 2
+    status: still_present
+    now: 2
+    note: Finding 2 reports the same epochs table holding only the laser epochs, so that the open field must be
+      inferred from the position series, and adds the 2722 s of tracking of sub-70375 day 14 session 2.
+  - finding: 3
+    status: still_present
+    now: 6
+    note: Finding 6 reports the same two laser epochs of sub-58313 day 17 described as N/A, against 10 Hz, 20 mW in
+      the other files, and that the paper's two day 17 example cells use different epochs.
+  - finding: 4
+    status: still_present
+    now: 5
+    note: Finding 5 reports the same first event of every laser epoch, starting at the epoch's start time and
+      lasting 45 ms to 1.9 s against 1.00 to 1.13 ms for the others, as metadata_insufficient where the earlier
+      record has format_error.
+  - finding: 5
+    status: still_present
+    now: 12
+    note: In all 10 laser epochs the 1 ms pulses come in trains of six 0.100 s apart, one train every 2.60 s, 275
+      pulses in the 120 s epochs (earlier_findings.ipynb, Earlier finding 5). This attempt printed the trains in its
+      notebook but recorded no finding.
+  - finding: 6
+    status: still_present
+    now: 4
+    note: Finding 4 reports the same backward jumps of the LFP timestamps, two to four per file. The earlier
+      statement says they end at 120 to 180 s and finding 4 that they run from 0 to about 1800 s; both hold, as the
+      last timestamp is 119.996 to 179.996 s and the largest 1799.996 to 1800.996 s (read in this reconcile run).
+  - finding: 7
+    status: still_present
+    now: 13
+    note: waveform_mean still carries the unit volts with peak-to-trough values of 30.6 to 41.0 (sub-70375) and 33.7
+      to 243.3 (sub-58313), the earlier 31 to 41 and 34 to 243 (earlier_findings.ipynb, Earlier finding 7). Rated
+      minor under the protocol's rule for a wrong unit, where the earlier review rated it major.
+  - finding: 8
+    status: still_present
+    now: 10
+    note: Finding 10 reports the same session, sub-70375 day 14 session 2, with 2722 s of tracking and 413 pulses,
+      whose printed 1.06 Hz, 2.95 ms and 48.00% are the values of the first 1800 s and the first 275 pulses (1.064
+      Hz; 3.05 ms and 46.49% over all 413).
+  - finding: 9
+    status: fixed
+    note: Version 0.220506.1516 holds nine assets under subjects 58313 and 70375, nine distinct sessions with nine
+      distinct SHA-256, while 0.220426.0814 holds 18 (earlier_findings.ipynb, Earlier finding 9). The earlier record
+      already gave it as fixed in this version, the one both attempts read.
+  - finding: 10
+    status: still_present
+    now: 3
+    note: Finding 3 reports the same positions of sub-58313 day 17, about 75 by 74 cm against 92 to 97 cm in the
+      other sessions (the earlier 76 x 75 cm against about 94 x 95 cm), and that the files do not tell a smaller
+      arena from a different scale.
+  - finding: 11
+    status: still_present
+    now: 8
+    note: Finding 8 asks the same question on the head direction score of 0.81 and mean vector length of 0.90 of
+      T4 C16, with the same mean vector length (0.912) and peak rate (10.62 Hz) from the archdata tuning curve.
+  - finding: 12
+    status: still_present
+    now: 6
+    note: Finding 6 states that the paper's two day 17 example cells use different laser epochs, which the files
+      label only N/A, and the outcome notes of fig5c-example-cells give the same matches (T1 C57 on the second
+      epoch, 3.90 ms and 35.64%; T1 C52 on the first, 2.65 ms and 11.64%). It does not put the question to the
+      paper's authors.
+  - finding: 13
+    status: still_present
+    now: 9
+    note: Finding 9 asks the same question on the shift of the shuffle, with the same consequence for T4 C50, a
+      border cell only with shifts of at least 20 s. Its border score and thresholds differ from the earlier ones
+      (0.482 against 0.495 and 0.223, where the earlier record has 0.656 against 0.663 and 0.555).
+  outcomes:
+  - claim: figs3-stable-input-cell
+    earlier: partially_reproduced
+    cause: reading
+    choice: When a session's tracking runs longer than 30 min, is its open-field rate taken over the whole tracked
+      period (earlier) or over the first 1800 s, the "approximately 30 min" of the STAR Methods (this attempt)?
+    note: Both attempts measure the same values under each reading and differ only on the rate of sub-70375 day 14
+      session 2, whose tracking runs 2722 s, 0.899 Hz over the whole period against 1.064 Hz over the first 1800 s
+      (expected 1.06 +/- 0.106). The earlier attempt showed the 1800 s reading and did not adopt it because it was
+      found from the expected values; this attempt adopted it after verifier round 1, citing the Methods and the
+      1800 or 1801 s of tracking in the other eight files.
+    supports: reproduced
+    confidence: high
+  protocol: docs/pilot-notes.md has no section after pilot-14, so the changes are taken from docs/protocol.md,
+    which names three. From pilot-18 an attempt rates the severity of each finding (the earlier record has ratings
+    from a later review, under findings_review); from pilot-19 a finding names the notebook output that shows it
+    and its versions; from pilot-20 a check that passed is no longer recorded as a finding rated none. These
+    changed how findings are recorded and rated, and none of them bears on the one outcome that differs. The claims
+    file was also brought up to pilot-20 on 2026-12-17; it now holds 29 claims against the earlier record's 28, and
+    the added one, fig2b-inconclusive-similar-trend, is blocked. The criterion of figs3-stable-input-cell is the
+    same in both.
