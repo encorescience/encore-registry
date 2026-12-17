@@ -1,0 +1,402 @@
+schema_version: 3
+id: jacobsen-2022-02
+datasets:
+- archive: dandi
+  id: "000230"
+  version: 0.220506.1516
+  doi: 10.48324/dandi.000230/0.220506.1516
+  relation: primary
+- archive: ebrains
+  id: PH62-JRD
+  version: v1
+  doi: 10.25493/PH62-JRD
+  relation: primary
+paper: doi:10.1016/j.crmeth.2022.100221
+date: '2026-12-17'
+entry: jacobsen-2022
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-5
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/49948827433
+inputs:
+- what: Definitions of the grid score, mean vector length (head direction score), border score, the
+    inter-trial stability of head direction cells and the shuffling criterion, from the Methods of
+    Rowland et al. (2018), which the STAR Methods cite for the analysis.
+  source: doi:10.7554/eLife.36664
+- what: Rate map bins, smoothing and speed filter, and the head direction tuning curve (180 bins,
+    smoothing of 2 bins), from the code Rowland et al. (2018) link, analysis_helpers/spatial_maps.py and
+    parameters/params_davidcr.
+  source: https://github.com/davidcrowland/archdata at commit 945226315bafe6ce68fcbd4c75a589fba0a8eca1
+outcomes:
+- claim: fig5c-functional-cell-types
+  outcome: reproduced
+  assumed: true
+  notebook: reproduce_jacobsen_2022.ipynb
+  output: claim:fig5c-functional-cell-types
+  notes: Twelve unit-sessions (six cells of mouse 58313, one cell of mouse 70375 in six sessions) were
+    scored. Under shuffle reading (b) there are grid cells (T1 C50 1.014 and T1 C89 0.881, day 19), head
+    direction cells (T4 C16, mean vector length 0.912, stability 0.972; the 70375 cell on day 15 session
+    2, 0.123 against a threshold of 0.080, stability 0.675) and a border cell (T4 C50, 0.482 against
+    0.223). Under reading (a) the grid and head direction cells pass but no border cell does (T4 C50
+    0.482 against 0.495). The classes are the same under all five seeds for both readings. Over the five
+    seeds the T4 C50 border threshold is 0.223 to 0.283 under (b) and 0.494 to 0.497 under (a); the
+    grid thresholds are 0.539 to 0.654 (T1 C50) and 0.526 to 0.567 (T1 C89) under (b), and the T4 C16
+    mean vector length threshold 0.204 to 0.225. The datasets hold only seven curated cells,
+    the examples of the figures, so the test shows that the three types are among them, not that
+    the network as a whole is unaffected, which the statement also says and the data cannot test.
+  deviations:
+  - Assumed, the shuffle's shift. Rowland et al. (2018), Methods, "Shuffling", shift the spike train
+    "by a random interval between ± 20 s". Taken literally (reading a) the shifts include values near
+    zero, which leave the spike train almost unchanged, so the shuffled distribution sits near the
+    cell's own score and cannot serve as chance. Reading (b), shifts of 20 s to the session length minus
+    20 s, is the usual practice of the Moser lab and gives a chance level; it is adopted. The outcome
+    under (a) would be not reproduced (no border cell).
+  - Scores and thresholds from Rowland et al. (2018), Methods ("Gridness score", "Mean vector length
+    (head-direction score)", "Border score", "Shuffling"), and rate map and tuning curve parameters
+    (2.5 cm bins from the Methods; smoothing sigma 2 bins and a 5 cm/s speed filter from the archdata
+    code), as the STAR Methods say the analysis followed Rowland et al. (2018). The border score's
+    normalisation of the distance to the wall is Solstad et al. (2008), which Rowland et al. cite.
+  - The autocorrelogram needs at least 20 overlapping bins, a standard choice.
+  - Each session of the 70375 cell is classified on its own.
+- claim: fig5c-responsive-grid-cell
+  outcome: reproduced
+  notebook: reproduce_jacobsen_2022.ipynb
+  output: claim:fig5c-responsive-grid-cell
+  notes: Under the onset reading nine of the twelve units are responsive (R-a, 1.8 to 4.4 ms). T1 C89
+    (day 19, latency 2.75 ms, fidelity 40.73%) is responsive and a grid cell under both shuffle readings.
+    Under the offset reading its latency is 1.70 ms and it is not responsive. As a variant, 0.00% of
+    pulses are preceded by a T1 C89 spike in the 10 ms before, against 40.73% followed by one within
+    10 ms. The responsive units are T1 C52, T1 C57, T1 C89 and the 70375 cell in all six sessions;
+    besides the grid cell, the 70375 cell on day 15 session 2 is classed as a head direction cell
+    under reading (b).
+  deviations:
+  - Pulses are the TTL events of 0.5 to 2 ms, from the STAR Methods ("1 ms light pulses at 10 Hz").
+    This leaves out the first event of every laser epoch, which starts at the epoch's start time and
+    lasts 45 ms to 1.9 s; fidelities are over 275 pulses per epoch (278 and 413 in two sessions).
+  - The two laser epochs of day 17 are computed one at a time and pooled.
+- claim: fig5c-example-cells
+  outcome: reproduced
+  notebook: reproduce_jacobsen_2022.ipynb
+  output: claim:fig5c-example-cells
+  measured:
+  - 1.098
+  - 2.75
+  - 40.73
+  - 12.67
+  - 3.90
+  - 35.64
+  - 0.303
+  - 2.65
+  - 11.64
+  notes: The units were found by their labels (unit id 1089 is T1 C89, 1057 T1 C57, 1052 T1 C52), so no
+    rate was used to choose them. Under the onset reading all nine values equal the printed ones to the
+    printed precision. T1 C57 matches with the second laser epoch of day 17 (the first gives 4.65 ms and
+    29.45%; the pooled epochs 4.24 ms and 32.55%, also within tolerance), and T1 C52 with the first (the
+    second gives 2.11 ms and 13.45%). Under the offset reading the latencies are 1.70, 3.00 and 1.67 ms,
+    and no cell matches all three values.
+  deviations:
+  - The claim's "each of the day's sessions is tried" is applied to the two laser epochs of the one day
+    17 session, and the paper used a different epoch for each of the two day 17 cells; the files do not
+    say how the epochs differ (both have the description N/A).
+  - Pulses as in fig5c-responsive-grid-cell (1 ms TTL events, STAR Methods).
+- claim: figs3-stable-input-cell
+  outcome: partially_reproduced
+  assumed: true
+  notebook: reproduce_jacobsen_2022.ipynb
+  output: claim:figs3-stable-input-cell
+  measured:
+  - 0.885
+  - 0.899
+  - 0.279
+  - 1.613
+  - 0.950
+  - 1.841
+  - 2.83
+  - 3.05
+  - 2.77
+  - 2.77
+  - 2.58
+  - 2.50
+  - 27.64
+  - 46.49
+  - 68.71
+  - 64.36
+  - 76.73
+  - 81.82
+  notes: The cell is found in all six sessions and is responsive in each under the onset reading,
+    with latencies of 2.50 to 3.05 ms. All six latencies and fidelities are within tolerance (day 14
+    session 2, 3.05 ms against 2.95 and 46.49% against 48.00; the other ten values are equal to the
+    printed ones). With the open-field rate over the tracked period, 17 of 18 values match; the day 14
+    session 2 rate is 0.899 Hz against 1.06 +/- 0.106, because that session's tracking runs 2722 s.
+    Over its first 1800 s the rate is 1.064 Hz and all 18 values match. Under the offset reading the
+    latencies are 1.44 to 1.99 ms, and 12 of 18 values match at most.
+  deviations:
+  - Assumed, the open-field duration. The claims file reads the rate as spikes over the session
+    duration, and the files do not mark the open-field part; it is taken as the tracked period (0 s to
+    the end of the position series), which is 1800 to 1801 s in eight sessions and 2722 s in day 14
+    session 2. The STAR Methods say the mouse explored the open field "for approximately 30 min"; a
+    30-min reading gives full reproduction. Asked of the paper's authors (findings).
+  - The cell has a different cluster id in each session (3043, 3020, 3017, 3024, 3009, 3031), so no
+    label is kept across sessions, and each unit has a single-channel mean waveform, so the
+    criterion's four-channel waveform match cannot be run. Each session holds one unit, on tetrode
+    3, and the EBRAINS description says one cell "was recorded across six consecutive open field
+    sessions"; the six units are taken as that cell. Their single-channel waveforms correlate at 0.918
+    to 0.998.
+  - Pulses as in fig5c-responsive-grid-cell.
+- claim: figs4-nonresponsive-cells
+  outcome: partially_reproduced
+  notebook: reproduce_jacobsen_2022.ipynb
+  output: claim:figs4-nonresponsive-cells
+  measured:
+  - 0.912
+  - 0.912
+  - 10.62
+  - 1.047
+  - 1.692
+  - 0.776
+  notes: T4 C16, T4 C50 and T1 C50 are not responsive under either pulse reading in any epoch (fidelity
+    at most 1.82%), and are classed as head direction, border and grid cells under reading (b). Their
+    open-field rates (1.047, 1.692 and 0.776 Hz) and the mean vector length of T4 C16 (0.912) are within
+    tolerance. The head direction score, read as the mean vector length as Rowland et al. (2018) name it
+    ("Mean vector length (head-direction score)"), is 0.912 against 0.81 +/- 0.081. The peak of the
+    tuning curve with the archdata code's 2-degree bins and 2-bin smoothing is 10.62 Hz against 9.02 +/-
+    0.90. Over 32 binning, smoothing and speed filter choices the peak ranges from 4.58 to 13.92 Hz (8
+    within tolerance) and the mean vector length from 0.794 to 0.920; no choice gives a value within both
+    the 0.81 and the 0.90 tolerances together with a peak within tolerance (0 of 32). The mean vector
+    length of the spikes' head directions, without binning, is 0.880. So four of the six values and the
+    absence of a response hold under every reading.
+  deviations:
+  - The paper prints a head direction score (0.81) and a mean vector length (0.90) for T4 C16, while
+    Rowland et al. (2018), whose method the STAR Methods cite for both, define one as the other. The
+    paper's head direction score is not defined; asked of the paper's authors (findings).
+  - The tuning curve follows the archdata code (180 bins, sigma 2 bins, no speed filter); the papers'
+    text gives no bins or smoothing.
+  - Units found by label (T4 C16 is unit 4016, T4 C50 4050, T1 C50 1050).
+- claim: responsive-cells-at-19-days
+  outcome: reproduced
+  notebook: reproduce_jacobsen_2022.ipynb
+  output: claim:responsive-cells-at-19-days
+  notes: At day 19 (mouse 58313), T1 C89 is responsive under the onset reading (2.75 ms, 40.73%) and a
+    grid cell under both shuffle readings; T1 C50, also a grid cell, is not responsive. Under the offset
+    reading T1 C89's latency is 1.70 ms, outside 2 to 4 ms. Day 19 is the last session in the datasets.
+- claim: mec-inputs-from-two-weeks
+  outcome: reproduced
+  assumed: true
+  notebook: reproduce_jacobsen_2022.ipynb
+  output: claim:mec-inputs-from-two-weeks
+  measured: 14
+  notes: Under the onset reading the earliest session with a responsive unit is day 14 (mouse 70375,
+    latency 2.83 ms, fidelity 27.64%), within 12.6 to 15.4 days. Under the offset reading the day 14
+    latencies are 1.81 and 1.99 ms, below R-a's 2 ms, and the earliest is day 17 (T1 C57, 3.74 ms).
+    Day 14 is the earliest session in the datasets, so they cannot show whether input cells were
+    detectable earlier. The histology reading of the claim has no deposited data.
+  deviations:
+  - Assumed, the pulse time is the TTL onset (reading a), which the claims file calls the plain reading
+    of the STAR Methods' "time between a laser pulse ... and the first spike". It also reproduces the
+    printed latencies of Figures 5C and S3B exactly, which the offset reading does not.
+- claim: fig2a-four-or-fewer-starters
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Starter cell counts come from histology, which is in neither dataset. Both hold the same nine
+    NWB files of tetrode recordings, a licence and a data descriptor (cell sanity and
+    finding-curated-subset), and the paper deposits only the electrophysiology (Data and code
+    availability). Table S1 prints the counts, but no images or cell annotations are public.
+- claim: fig2a-starter-count-distribution
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Histology; not in either dataset and not deposited elsewhere. See fig2a-four-or-fewer-starters.
+- claim: fig2a-single-starter-rate
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Histology; not in either dataset. It also depends on fig2a-four-or-fewer-starters, which is
+    blocked.
+- claim: no-starter-cells-in-mec
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Histology of the entorhinal sections; not in either dataset.
+- claim: fig2b-rabies-cells-increase-with-time
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Counts of rabies-positive cells from histology; not in either dataset.
+- claim: fig2b-conclusive-more-than-control
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Histology of single-cell and control animals; not in either dataset.
+- claim: figs2a-spread-increases-with-time
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Section counts from histology; not in either dataset.
+- claim: figs2a-conclusive-spread-more-than-control
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Histology; not in either dataset.
+- claim: figs2b-mec-inputs-increase-with-time
+  outcome: blocked
+  blocked_by: data_missing
+  notes: MEC cell counts from histology; not in either dataset.
+- claim: fig2b-inconclusive-similar-trend
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Histology; not in either dataset. It also depends on two blocked claims.
+- claim: controls-no-mec-spread
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Histology of the control animals; not in either dataset.
+- claim: figs1a-no-expression-without-tva
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Histology of mouse 72359; not in either dataset.
+- claim: figs1b-sparse-cre
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Histology of mice 58482 and 58483; not in either dataset.
+- claim: fig3-inputs-reflect-starter-identity
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Input cell types from histology; not in either dataset.
+- claim: fig4a-distant-granule-input
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Histology of animal 60047; not in either dataset.
+- claim: fig4b-granule-inputs-dominate
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Histology of animal 60652; not in either dataset.
+- claim: fig4-subgranular-inputs
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Histology; not in either dataset.
+- claim: fig4c-dg-starter-local-and-mec-inputs
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Histology of animal 60259; not in either dataset.
+- claim: cytotoxicity-after-30-days
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Histology images; not in either dataset.
+- claim: population-targeting-mec-labelling
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Histology of mice 58313, 58253, 58695 and 70375; the datasets hold the recordings of 58313 and
+    70375 but none of their histology.
+- claim: fig6b-imaged-input-cells
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Two-photon imaging of mouse 58253; in neither dataset and not deposited elsewhere.
+- claim: fig7b-dual-labelled-input-cell
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Two-photon miniscope imaging of mouse 60388; in neither dataset and not deposited elsewhere.
+findings:
+- kind: data_missing
+  severity: major
+  datasets:
+  - "000230"
+  - ebrains-ph62-jrd
+  statement: The datasets hold only the optogenetic tagging recordings, and of these a curated subset,
+    as each session description says ("Only a curated subset of tasks and/or units are exported"); seven
+    cells in nine sessions, the example cells of Figures 5C, S3 and S4. The histology behind Figures 2 to
+    4, S1 and S2 and Tables S1 and S2, and the two-photon imaging of Figures 6 and 7, are in neither and
+    are not deposited elsewhere. Twenty of the 27 claims cannot be tested, and the population of
+    recorded cells behind "several functional cell types" is not available.
+  notebook: reproduce_jacobsen_2022.ipynb
+  output: finding-curated-subset
+- kind: metadata_insufficient
+  severity: major
+  datasets:
+  - "000230"
+  - ebrains-ph62-jrd
+  statement: No file marks the open-field part of the session; the epochs table holds only the laser
+    epochs, and the open field must be inferred from the position series. In eight files the tracking
+    lasts 1800 or 1801 s, but in sub-70375 day 14 session 2 it lasts 2722 s, with the mouse moving
+    throughout. The cell's rate over the tracked period is 0.899 Hz, and over the first 1800 s 1.064
+    Hz, the value Figure S3B prints (1.06). Spikes also occur between the end of the tracking and the
+    laser epochs, and after the last laser epoch, in periods no epoch describes.
+  notebook: reproduce_jacobsen_2022.ipynb
+  output: finding-open-field-epoch
+- kind: metadata_insufficient
+  severity: major
+  datasets:
+  - "000230"
+  - ebrains-ph62-jrd
+  statement: The positions of sub-58313 day 17 span about 75 by 74 cm, against 92 to 97 cm in each of
+    the other eight sessions, including the same mouse on days 18 and 19. The paper describes a 1 by 1 m
+    open field, and the files give no open-field arena size. Either day 17 was recorded in a smaller
+    arena or its positions are on a different scale; the files cannot tell which.
+  notebook: reproduce_jacobsen_2022.ipynb
+  output: finding-position-extent
+- kind: format_error
+  severity: major
+  datasets:
+  - "000230"
+  - ebrains-ph62-jrd
+  statement: In every file the LFP timestamps restart at 0 two to four times (backward jumps after
+    sample 449999 or 450249 and later), so they run only from 0 to about 1800 s while the samples at
+    250 Hz span 2041 to 3263 s. The LFP after the first 1800 s cannot be placed on the clock of the
+    spikes and laser events. No claim here uses the LFP.
+  notebook: reproduce_jacobsen_2022.ipynb
+  output: finding-lfp-timestamps
+- kind: metadata_insufficient
+  severity: minor
+  datasets:
+  - "000230"
+  - ebrains-ph62-jrd
+  statement: The first onset event of every laser epoch falls on the epoch's start time and lasts 45 ms
+    to 1.9 s, while all the others last 1.00 to 1.13 ms; it is not a light pulse, and the files do not
+    say what it is. The paper's fidelities are reproduced only when it is left out (for example 112 of
+    275 pulses for T1 C89, 40.73%, against 40.58% with it).
+  notebook: reproduce_jacobsen_2022.ipynb
+  output: finding-first-ttl-event
+- kind: metadata_insufficient
+  severity: minor
+  datasets:
+  - "000230"
+  - ebrains-ph62-jrd
+  statement: Unit ids encode the tetrode and the cell ID of the paper's figures (tetrode times 1000 plus
+    cell, so 1089 is T1 C89), which no field states; each unit is linked to one electrode (the first of
+    its tetrode) and has one mean waveform channel. The two laser epochs of sub-58313 day 17 carry the
+    description N/A, while the other files give the stimulation as 10 Hz, 20 mW; the paper's two day 17
+    example cells use different epochs.
+  notebook: reproduce_jacobsen_2022.ipynb
+  output: finding-unit-labels
+- kind: identifier_missing
+  severity: minor
+  datasets:
+  - "000230"
+  - ebrains-ph62-jrd
+  statement: The cell of Figure S3, recorded in six sessions of sub-70375, has a different unit id in
+    each session (3043, 3020, 3017, 3024, 3009, 3031) and nothing in the files links them; only the
+    EBRAINS description says that one cell was recorded across six sessions.
+  notebook: reproduce_jacobsen_2022.ipynb
+  output: finding-unit-labels
+- kind: methods_unavailable
+  statement: The head direction score of Figure S4 is not defined. The STAR Methods say the head
+    direction score and mean vector length were calculated as in Rowland et al. (2018), whose Methods
+    call the mean vector length the head direction score, but Figure S4 prints 0.81 and 0.90 for T4 C16.
+    The mean vector length here is 0.912, and the peak of the tuning curve depends on bins and smoothing
+    (4.58 to 13.92 Hz over 32 choices; 10.62 Hz with the archdata code). Question for the authors, what
+    is the head direction score, and which bins and smoothing give the 9.02 Hz peak?
+- kind: methods_unavailable
+  statement: The shuffle used to classify cells is described by Rowland et al. (2018) as a shift "by a
+    random interval between ± 20 s". Taken literally, the T4 C50 border score (0.482) falls below the
+    shuffled 95th percentile (0.495) and no border cell is found; with shifts of at least 20 s (threshold
+    0.223) it is a border cell. Question for the authors, were the spike trains shifted by at least 20 s,
+    and were the cells of Figures 5C and S4 classified by these scores?
+- kind: methods_unavailable
+  statement: The open-field duration is not given beyond "approximately 30 min". In sub-70375 day 14
+    session 2 the tracking runs 2722 s; the rate of Figure S3B (1.06 Hz) matches the first 1800 s (1.064
+    Hz) and not the whole tracked period (0.899 Hz). Question for the authors, were open-field rates
+    computed over the first 30 min of each session?
+- kind: methods_unavailable
+  statement: The paper gives no criterion for a responsive cell beyond the 2 to 4 ms latency and
+    "robust and reliable responses", and does not say whether latency is measured from the TTL onset or
+    offset. The printed latencies and fidelities are reproduced exactly from the onset, leaving out the
+    first event of each laser epoch. Question for the authors, which fidelity or statistical test made a
+    cell responsive, and is the onset the pulse time?
