@@ -29,10 +29,11 @@ Where each parameter comes from:
   which dV/dt stays at or above a derivative threshold for 3 samples, as eFEL's
   AP_begin_voltage does (eFEL settings DerivativeThreshold, default 10 mV/ms, and
   DerivativeWindow, default 3). The paper used the eFEL-based EBRAINS tool (Figure 2B legend);
-  the claims file names 10 and 20 mV/ms as the readings.
+  the claims file names 10 and 20 mV/ms as the readings. The notebook compares the first AP's
+  onset with eFEL's AP_begin_voltage at both settings.
 - Liquid junction potential: -10 mV for laboratory 2 (Methods, "All traces reported in all
   figures include a -10-mV liquid junction potential correction"). The deposited traces are
-  uncorrected (their pre-step mean is -67.6 mV, the Methods' uncorrected -67.4 mV, and the data
+  uncorrected (their pre-step mean is -68.0 mV, near the Methods' uncorrected -67.4 mV, and the data
   descriptor gives -74 to -62 mV as "-84 to -72 mV when corrected"); `LJP` is added where an
   absolute level is compared with the paper's figures.
 - Resting potential: the mean voltage over the 95 ms before the step onset (claims file, a
@@ -110,7 +111,9 @@ def load_all() -> dict:
 
 def step_window(data: dict) -> tuple[int, int]:
     """Step onset and end (sample indices), from the mean over all files of sweep 1 minus sweep 0
-    (50 pA, no spike): the start of its largest rise and of its largest fall over 0.5 ms."""
+    (50 pA, no spike): the start of its largest rise and of its largest fall over 0.5 ms. On an
+    ideal synthetic step this lands 4 samples (0.4 ms) before the edge; on these files it gives
+    samples 1001 and 6001, a 500 ms step from 100.1 ms."""
     d = np.mean([x["V"][1] - x["V"][0] for x in data.values()], axis=0)
     g = d[5:] - d[:-5]
     return int(np.argmax(g)) + 1, int(np.argmin(g)) + 1

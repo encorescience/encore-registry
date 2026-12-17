@@ -14,7 +14,7 @@ not public.
 | The DBL reaches up to 60 mV above rest | Reproduced |
 | First AP amplitude unchanged between 0.15 and 0.4 nA | Reproduced |
 | The spike threshold rises with current | Reproduced |
-| The two modeled cells differ in DBL range, with firing frequency | Reproduced (with ModelDB traces) |
+| The two modeled cells differ in DBL range, with firing frequency | Partially reproduced (with ModelDB traces; assumed reading of the currents) |
 | The dynamic model fits the spike counts and DBL of cell 203030003_R | Partially reproduced |
 | Model DBL within a few mV of the experiment | Reproduced |
 | Predicted shifts of reversal potentials and kinetics | Reproduced |
