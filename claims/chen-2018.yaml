@@ -1,0 +1,1215 @@
+# Claims for Chen, Lu, King, Cacucci & Burgess (2018), "Spatial cell firing during virtual
+# navigation of open arenas by head-restrained mice", eLife 7, e34789, doi:10.7554/elife.34789.
+# Tested on EBRAINS dataset 10.25493/R6ZZ-400.
+# Written by an agent (model "claude-opus-5-5", Claude Code, runner "GitHub Actions"), 2026-12-17,
+# protocol as stated in docs/protocol.md (pilot-20).
+#
+# Text read: the version of record (open access), from Europe PMC (PMC6029848, JATS XML flattened),
+# as stored in paper/10.7554-elife.34789.txt: main text, figure legends, figure supplements (Figure
+# 1 supplements 1 to 3, Figure 3 supplements 1 and 2, Figure 4 supplements 1 and 2, Figure 5
+# supplement 1, Figure 6 supplement 1, Figure 7 supplement 1) and Materials and methods. The only
+# other supplementary item is a video of the fading beacon task, which no claim needs. No PDF was
+# opened; no figure or table was garbled in the text.
+#
+# Code read: none. The paper links no analysis code. It names the spike-sorting viewer (waveform,
+# http://d1manson.github.io/waveform/) and cites published methods it follows (Burgess et al. 2005
+# for gridness and the pxd model; Climer et al. 2015 for theta index and 2-d phase precession;
+# McNaughton et al. 1983 for speed cells), without code. The data availability statement gives
+# the paper's own deposit as OSF (https://osf.io/yvmf4/).
+#
+# The dataset is described on EBRAINS as "Spatial navigation in virtual reality" (v1, released
+# 2020-03-25, MATLAB and TIFF): electrophysiology recordings of hippocampal cells while mice
+# navigated virtual environments, each session one 40 min random-foraging VR trial and one 20 min
+# real trial, spikes sorted with KlustaKwik and waveform, place and grid cells identified. Whether
+# it holds the training trials, the dmEC cells, the LFP, the rotation, cylinder and trial-order
+# recordings, and the mice's ages is the author's to find.
+#
+# Data the paper used (as it reports them). 14 male C57Bl/6 mice, 11 to 14 weeks old at surgery.
+# Tetrodes: 2 mice with eight tetrodes in CA1, 3 with eight in dorsomedial entorhinal cortex (dmEC),
+# 9 with four in right CA1 and four in left dmEC. Main experiment, 11 mice: training (narrow and
+# wide virtual linear tracks, then random foraging and the fading beacon task in a virtual square,
+# 40 min VR trials, one per day), then recording sessions of at least one 40 min random-foraging VR
+# trial in a virtual square (60 x 60 cm for 7 mice, 90 x 90 cm for 4), followed by a 20 min trial
+# in a real 60 x 60 cm square (R). Cue rotation: 4 mice (two 60 cm, two 90 cm), a baseline VR trial,
+# a VR trial with all cues and the entry point rotated 180 degrees, and one R trial. Additional
+# experiment: 4 mice (3 new), R before VR on one day and VR before R on the next (60 cm VR square),
+# and on one day VR cylinder, VR square, R cylinder and R square in that order (VR 40 min, R 20 min).
+# Samples: 231 CA1 cells from 7 mice (154 place cells in both R and VR); 141 dmEC cells from 8 mice
+# (61 grid cells in both, 12 head-direction cells in both). Measured variables: spike times of
+# sorted units, LFP, position and head direction from two LEDs at 50 Hz (in R), head direction from
+# the LEDs and virtual position from the VR log at 50 Hz (in VR), reward times and locations.
+#
+# Methods shared by many claims, with their sources.
+#
+# Position and speed (Methods, Behavioral analyses). LED gaps under 500 ms linearly interpolated per
+# LED, each LED smoothed with a 400 ms boxcar; in VR the path, speed and running direction come from
+# the VR log at 50 Hz. For Figure 1I to 1N positions were sampled at 2.5 Hz with 400 ms boxcar
+# smoothing (Figure 1 legend).
+#
+# Rate maps (Methods, Firing rate map construction). Positions binned in 1.5 x 1.5 cm bins, spike
+# and position maps smoothed separately with a 5 x 5 boxcar, then divided. The Methods state no
+# speed filter, so none is applied. Open, cannot change an outcome much: bins never visited are left
+# out (a standard choice). Spatial information in bits/spike is not defined in the paper; the
+# standard Skaggs measure is used.
+#
+# Cell classes (Methods, Firing rate map construction and spatial cell classification). Place cells:
+# spatial information above the 99th percentile of 1000 scores from rate maps with spike times
+# offset by at least 4 s, and peak rate above 2 Hz. Grid cells: gridness above the 99th percentile
+# of 1000 shuffled gridness scores (Burgess et al. 2005), peak rate above 2 Hz. Head-direction cells:
+# Rayleigh vector length above the 99th percentile of "population shuffling". Speed cells: Pearson r
+# between running speed and instantaneous rate (spikes per 0.02 s position sample) over all samples
+# of a trial, above the 99th percentile of 1000 shuffled r values. Classification is in each
+# environment's trial; "both" means classified in R and in VR. Open details, with readings: the
+# shuffle for grid and speed cells is not described, reading (a) the same time offset of at least 4
+# s as for place cells, circular within the trial; the upper bound of the offset is not given,
+# reading the trial length minus 4 s. The head-direction shuffle reads as (a) one distribution
+# pooled over all recorded cells ("population"), or (b) one per cell. Gridness follows Burgess et
+# al. 2005, which the paper does not spell out; readings (a) the minimum correlation of the
+# autocorrelogram at 60 and 120 degrees rotation minus the maximum at 30, 90 and 150 degrees, over
+# the ring holding the six central peaks, (b) the same over a set of expanding rings, the maximum
+# taken. Grid scale is not defined; reading the median distance from the autocorrelogram centre to
+# the six nearest peaks, in cm of the environment (virtual cm in VR). Direction bin width for polar
+# plots, Rayleigh vector and directional information is not given; a standard 6 degree bin is used.
+# Directional information is not defined; reading the Skaggs information over direction bins in
+# bits/spike. Tuning width of head-direction cells is not defined; reading the width of the polar
+# plot at half its peak rate.
+#
+# The pxd model (Methods, paragraph on directional modulation; Burgess et al. 2005): a joint model
+# of place and direction factors fitted by maximum likelihood; the iteration and its stopping rule
+# are not given here and follow Burgess et al. 2005.
+#
+# Field size (Figure 3F legend): bins with rate above 50% of the peak, as a proportion of the
+# environment. Open: (a) all such bins in the map, or (b) only the contiguous field around the peak.
+#
+# Tests. The paper names few tests. Comparisons of cells between R and VR report t with n - 1 degrees
+# of freedom for n cells, so they read as paired t-tests over cells; comparisons over the 11 mice
+# report F(1,10) or F(3,30), so they read as repeated-measures ANOVAs over mice. These readings come
+# from the degrees of freedom and are used below where the paper names no test.
+schema_version: 2
+paper: doi:10.7554/elife.34789
+claims:
+- id: fig1h-running-speed-increases
+  statement: Running speed increased from the first five to the last five training trials, in both
+    the real and the virtual environments (n = 11 mice).
+  source: Figure 1F to 1H; Results, Navigation in VR, paragraph 1
+  quote: Comparisons of the average running speeds between the first five trials and the last five
+    trials in both VR and R environments, showing a significant increase in both (n = 11, p<0.001,
+    F(1,10)=40.11)
+  statistics:
+  - test: ANOVA over mice (not named; read from F(1,10) as repeated measures)
+    statistic: F(1,10)=40.11
+    p: 0.001
+    p_relation: "<"
+    n: 11 mice
+  criterion: All training trials in the VR square and the R square of the 11 mice (Methods,
+    Behavioral analyses). Per mouse, mean running speed over its first five and its last five trials
+    in each environment. A two-way repeated-measures ANOVA (environment by first or last five) over
+    mice. Reproduced when the main effect of first against last has p < 0.001 with higher speed in
+    the last five trials, and the last five are faster in both environments. The sampling for speed
+    is not given for Figure 1F to 1H; readings (a) 50 Hz with the 400 ms boxcar of the Methods, (b)
+    2.5 Hz as for Figure 1I to 1N.
+- id: speed-60-vs-90-vr
+  statement: Running speeds did not differ between the 60 cm and the 90 cm virtual environments
+    (12.01 against 14.33 cm/s, p = 0.29).
+  source: Results, Navigation in VR, paragraph 1
+  quote: Running speeds did not differ between the 60 cm and 90 cm virtual environments used for
+    recording in seven and four of the mice, respectively (12.01 ± 2.77 in 60 cm VR, 14.33 ± 4.19 cm/s
+    in 90 cm VR, p=0.29)
+  statistics:
+  - test: not named
+    p: 0.29
+    n: 7 mice (60 cm) and 4 mice (90 cm)
+  expected:
+  - quantity: mean running speed, 60 cm VR
+    value: 12.01
+    tolerance: 2.77
+    unit: cm/s
+  - quantity: mean running speed, 90 cm VR
+    value: 14.33
+    tolerance: 4.19
+    unit: cm/s
+  criterion: Tolerances are the spread the paper gives. A claim of absence; the paper names no test.
+    Per mouse, mean running speed in the VR square; the two groups of mice compared by an unpaired
+    two-sample t-test (Student's), the paper's t-tests elsewhere being t-tests. Reproduced when p >=
+    0.05; the difference is reported either way. Which trials are meant is open; readings (a) all VR
+    square training trials, as the paragraph says all training trials are in the behavioral
+    analyses, (b) the VR recording trials. Reading (a) is the main one, (b) a variant.
+- id: fig1k-directionality
+  statement: Running direction was marginally more unimodal in VR than in R (p = 0.053) and did not
+    change significantly with experience.
+  source: Figure 1I to 1K
+  quote: Directionality was marginally higher in VR than in R (n = 11, p=0.053, F(1,10)=4.82) and did
+    not change significantly with experience
+  statistics:
+  - about: VR against R
+    test: ANOVA over mice (not named; read from F(1,10) as repeated measures)
+    statistic: F(1,10)=4.82
+    p: 0.053
+    n: 11 mice
+  criterion: Positions at 2.5 Hz with 400 ms boxcar smoothing (Figure 1 legend); running direction
+    between successive samples; per trial the Rayleigh vector length of running directions; per mouse
+    the mean over its first five and last five trials in each environment. Two-way repeated-measures
+    ANOVA (environment by first or last five). Reproduced when the environment effect has p between
+    0.01 and 0.1 with VR higher (a band set here around the paper's p = 0.053 to judge "marginally";
+    the paper sets none), and the experience effect has p >= 0.05. Whether the Rayleigh
+    vector is taken over raw directions or over a binned direction histogram is open; a standard 6
+    degree bin is used, and raw directions shown as a variant.
+- id: fig1n-straighter-paths
+  statement: Mice took straighter paths in VR than in R, and paths became straighter with experience.
+  source: Figure 1L to 1N; Results, Navigation in VR, paragraph 1
+  quote: Animals took straighter paths in VR than R (n = 11, p<0.001, F(1,10)=300.93), and paths
+    became straighter with experience (n = 11, p<0.001, F(1,10)=26.82)
+  statistics:
+  - about: VR against R
+    test: ANOVA over mice (not named; read from F(1,10) as repeated measures)
+    statistic: F(1,10)=300.93
+    p: 0.001
+    p_relation: "<"
+    n: 11 mice
+  - about: first five against last five trials
+    test: ANOVA over mice (not named; read from F(1,10) as repeated measures)
+    statistic: F(1,10)=26.82
+    p: 0.001
+    p_relation: "<"
+    n: 11 mice
+  criterion: Change of running direction is the absolute difference in direction between position
+    samples (Figure 1 legend), positions at 2.5 Hz with 400 ms boxcar smoothing; per trial its mean;
+    per mouse the mean over the first five and last five trials in each environment. Two-way
+    repeated-measures ANOVA. Reproduced when both main effects have p < 0.001, with smaller changes
+    in VR and in the last five trials.
+- id: fig2b-quadrant-bias
+  statement: In the fading beacon task mice spent more time in the quadrant of the fixed, unmarked
+    reward than in the other quadrants.
+  source: Figure 2A and 2B
+  quote: Average time spent (as % of total time) in each quadrant of the VR square (numbered in A)
+    showed a clear bias (n = 11, p<0.001, F(3,30)=39.03), with time spent in the first quadrant was
+    significantly higher than in the others
+  statistics:
+  - test: ANOVA over mice (not named; read from F(3,30) as one-way repeated measures)
+    statistic: F(3,30)=39.03
+    p: 0.001
+    p_relation: "<"
+    n: 11 mice
+  criterion: Time in each quadrant as % of the total time, quadrant 1 holding the fixed reward. What
+    "total time" covers is open; readings (a) the time between the third and the fourth reward of
+    each set, as in the Figure 2A heat map, (b) the whole trial. A one-way repeated-measures
+    ANOVA over the 11 mice on quadrant. Reproduced when p < 0.001 and quadrant 1 exceeds each other
+    quadrant by a paired t-test at p < 0.01 (the legend marks the post hoc results at p < 0.01 and p
+    < 0.001; the post hoc test is not named, so the paired t-test is an assumption). Which trials are pooled is open; readings (a) the
+    trials with the fixed reward unmarked (faded), (b) all fading beacon trials.
+- id: fig2d-performance-improves
+  statement: Performance in the fading beacon task improved over 2 to 3 weeks of training (path excess
+    ratio from the third to the fourth reward, Figure 2D), and mice approached the fixed reward
+    location even after it was fully unmarked.
+  source: Figure 2C and 2D; Results, Navigation in VR, paragraph 2
+  quote: In the fading beacon task, performance steadily improved across 2–3 weeks of training (
+    Figure 2D , one trial per day)
+  criterion: Path excess ratio is path length from the third to the fourth reward over the straight
+    distance between them (Methods, Behavioral analyses). The paper gives no test. Readings (a) per
+    mouse, mean ratio over its first five against its last five fading beacon trials, paired t-test
+    over mice, as in the Figure 1 comparisons; (b) the mean over mice in each trial correlated with
+    trial number (Pearson). Reproduced when the ratio falls with training at p < 0.05 under the
+    reading the author adopts, all readings shown.
+- id: ca1-cell-counts
+  statement: Of 231 CA1 cells from seven mice, 179 were place cells in R, 185 in VR and 154 in both.
+  source: Results, Electrophysiology, paragraph 1
+  quote: We recorded a total of 231 CA1 cells from seven mice ... 179 cells were classified as place
+    cells in the real environment, 185 cells in the virtual environment, and 154 cells were
+    classified as place cells in both real and virtual environments
+  expected:
+  - quantity: CA1 cells recorded
+    value: 231
+    tolerance: 23
+  - quantity: place cells in R
+    value: 179
+    tolerance: 18
+  - quantity: place cells in VR
+    value: 185
+    tolerance: 18
+  - quantity: place cells in both
+    value: 154
+    tolerance: 15
+  criterion: Place-cell criteria as in the opening comment, on the main-experiment recording trials
+    (one VR trial and the following R trial per session). Shuffles are random; the counts must fall
+    within tolerance under one of the readings named for the shuffle.
+- id: dmec-cell-counts
+  statement: Of 141 dmEC cells from eight mice, 82 were grid cells in R, 65 in VR and 61 in both; 16
+    were head-direction cells in R, 20 in VR and 12 in both.
+  source: Results, Electrophysiology, paragraph 2
+  quote: We recorded 141 cells in dorsomedial Entorhinal Cortex (dmEC) from eight mice, 82 of them
+    were classified as grid cells in the real environment, 65 of them grid cells in the virtual
+    environment, and 61 were classified as grid cells in both real and virtual environments. Among
+    these 141 recorded cells, 16 cells were quantified as head-direction cells (HDCs) in R, 20 cells
+    were HDCs in VR, with 12 cells classified as HDCs in both
+  expected:
+  - quantity: dmEC cells recorded
+    value: 141
+    tolerance: 14
+  - quantity: grid cells in R
+    value: 82
+    tolerance: 8
+  - quantity: grid cells in VR
+    value: 65
+    tolerance: 6.5
+  - quantity: grid cells in both
+    value: 61
+    tolerance: 6
+  - quantity: head-direction cells in R
+    value: 16
+    tolerance: 1.6
+  - quantity: head-direction cells in VR
+    value: 20
+    tolerance: 2
+  - quantity: head-direction cells in both
+    value: 12
+    tolerance: 1.2
+  criterion: Grid and head-direction criteria as in the opening comment, on the main-experiment
+    recording trials. Counts within tolerance under one of the readings named for gridness and the
+    shuffles. More grid cells in R than in VR is also part of the claim (Discussion, paragraph 5).
+- id: fig3c-place-rates-similar
+  statement: Place cell mean firing rates were similar in VR and R (higher in R, not significantly).
+  source: Figure 3C
+  quote: Mean firing rates, higher in R than VR but not significantly so (n = 154, t(153)=1.67,
+    p=0.10)
+  statistics:
+  - test: t-test (paired, from t(153) with n = 154)
+    statistic: t(153)=1.67
+    p: 0.1
+    n: 154 place cells
+  criterion: A claim of absence. Mean rate over the trial (spikes over trial duration), for the 154
+    cells classified as place cells in both environments, compared by a paired t-test. Reproduced
+    when p >= 0.05; the difference is reported either way.
+  depends_on:
+  - ca1-cell-counts
+- id: fig3d-place-spatial-info-lower-vr
+  statement: Place cell spatial information was lower in VR than in R.
+  source: Figure 3D; Results, Electrophysiology, paragraph 3
+  quote: Spatial information, significantly higher in R than in VR (n = 154, t(153)=8.90, p<0.001)
+  statistics:
+  - test: t-test (paired, from t(153) with n = 154)
+    statistic: t(153)=8.90
+    p: 0.001
+    p_relation: "<"
+    n: 154 place cells
+  criterion: Spatial information (bits/spike) of the 154 place cells in both, paired t-test.
+    Reproduced when p < 0.001 with R higher.
+  depends_on:
+  - ca1-cell-counts
+- id: fig3e-place-more-directional-vr
+  statement: Place cell firing was more directional in VR than in R, with standard binning and after
+    fitting the pxd model.
+  source: Figure 3E; Results, Electrophysiology, paragraphs 3 and 4
+  quote: Directional information rates using standard (solid bars) and pxd binning (open bars),
+    greater in VR than in R (standard n = 154, t(153)=6.45, p<0.001; pxd, n = 154, t(153)=7.61,
+    p<0.001)
+  statistics:
+  - about: standard binning
+    test: t-test (paired, from t(153) with n = 154)
+    statistic: t(153)=6.45
+    p: 0.001
+    p_relation: "<"
+    n: 154 place cells
+  - about: pxd binning
+    test: t-test (paired, from t(153) with n = 154)
+    statistic: t(153)=7.61
+    p: 0.001
+    p_relation: "<"
+    n: 154 place cells
+  criterion: Directional information as read in the opening comment, from the binned polar plot and
+    from the direction factor of the pxd model, for the 154 place cells. Paired t-tests. Reproduced
+    when both have p < 0.001 with VR higher; partially reproduced when only one does.
+  depends_on:
+  - ca1-cell-counts
+- id: fig3f-place-fields-larger-vr
+  statement: Place fields were larger in VR than in R, by a factor of 1.44.
+  source: Figure 3F; Results, Electrophysiology, paragraph 3
+  quote: Place cells had larger firing fields in VR than in R, by a factor 1.44 (field size in
+    VR/field size in R)
+  statistics:
+  - test: t-test (paired, from t(153) with n = 154)
+    statistic: t(153)=4.38
+    p: 0.001
+    p_relation: "<"
+    n: 154 place cells
+  expected:
+    quantity: place field size ratio, VR over R
+    value: 1.44
+    tolerance: 0.144
+  criterion: Field size as in the opening comment (bins above 50% of peak, as a proportion of the
+    environment), readings (a) all bins and (b) the contiguous field, for the 154 place cells; paired
+    t-test with p < 0.001 and VR larger. The factor 1.44 is open; readings (a) the ratio of mean VR
+    to mean R size, (b) the mean over cells of each cell's ratio, (c) the median of the ratios; and
+    size as (a) a proportion of the environment, as the legend says, or (b) absolute area. Reproduced
+    when the test holds and the factor is within tolerance under one reading; partially reproduced
+    when only the test holds.
+  depends_on:
+  - ca1-cell-counts
+- id: place-expansion-60-vs-90
+  statement: The place field expansion factor was similar in the 90 cm and 60 cm VR environments
+    (1.44 against 1.43, p = 0.66).
+  source: Results, Electrophysiology, paragraph 3
+  quote: the place field expansion factor being 1.44 in 90 cm, 1.43 in 60 cm, p=0.66
+  statistics:
+  - test: not named
+    p: 0.66
+  expected:
+  - quantity: place field expansion factor, 90 cm VR
+    value: 1.44
+    tolerance: 0.144
+  - quantity: place field expansion factor, 60 cm VR
+    value: 1.43
+    tolerance: 0.143
+  criterion: A claim of absence; the paper names no test. Per cell, VR over R field size (as a
+    proportion of the environment); cells of mice with the 60 cm VR (87, Figure 4, figure supplement
+    1A) against those with the 90 cm VR (67), unpaired two-sample t-test. Reproduced when p >= 0.05.
+    The factors are judged under the readings of fig3f-place-fields-larger-vr.
+  depends_on:
+  - fig3f-place-fields-larger-vr
+- id: figs4-1ab-place-by-vr-size
+  statement: Place cells in both the 60 cm and the 90 cm VR had lower spatial information, higher
+    directional information and larger fields than in the 60 cm R square.
+  source: Figure 4, figure supplement 1A and 1B
+  quote: Place cell properties in 60 cm VR compared to 60 cm R square. Spatial information was lower
+    (n = 87, t(86)=7.31, p<0.001), directional information higher (n = 87, t(86)=-4.71, p<0.001) and
+    field size larger (n = 87, t(86)=-3.06, p<0.001)
+  statistics:
+  - about: 60 cm VR, spatial information
+    test: t-test (paired)
+    statistic: t(86)=7.31
+    p: 0.001
+    p_relation: "<"
+    n: 87 place cells
+  - about: 60 cm VR, directional information
+    test: t-test (paired)
+    statistic: t(86)=-4.71
+    p: 0.001
+    p_relation: "<"
+    n: 87 place cells
+  - about: 60 cm VR, field size
+    test: t-test (paired)
+    statistic: t(86)=-3.06
+    p: 0.001
+    p_relation: "<"
+    n: 87 place cells
+  - about: 90 cm VR, spatial information
+    test: t-test (paired)
+    statistic: t(66)=5.20
+    p: 0.001
+    p_relation: "<"
+    n: 67 place cells
+  - about: 90 cm VR, directional information
+    test: t-test (paired)
+    statistic: t(66)=-4.52
+    p: 0.001
+    p_relation: "<"
+    n: 67 place cells
+  - about: 90 cm VR, field size
+    test: t-test (paired)
+    statistic: t(66)=-3.13
+    p: 0.01
+    p_relation: "<"
+    n: 67 place cells
+  criterion: The 154 place cells split by the mouse's VR size. Paired t-tests per measure and group
+    (directional information with standard binning). Reproduced when all six tests have p < 0.05 in
+    the stated directions; partially reproduced for four or five. Note t(86)=-3.06 is printed with p
+    < 0.001, which such a t does not give; p < 0.01 is accepted for it.
+  depends_on:
+  - ca1-cell-counts
+- id: figs3-1-directionality-near-walls
+  statement: Place cell directionality increased near the walls in both R and VR, and the extra
+    directionality in VR was present away from the walls too.
+  source: Figure 3, figure supplement 1; Results, Electrophysiology, paragraph 4
+  quote: Further analyses showed that firing directionality increased near to the boundaries in both
+    virtual and real environments (where sampling of direction is particularly inhomogeneous), but
+    that the additional directionality in VR compared to R was apparent also away from the
+    boundaries
+  criterion: The paper gives no test or definition of a cell's distance from the wall. Distance as
+    % of the environment's width, per cell from (a) the peak of its rate map, or (b) the centroid of
+    its field. Directional information (standard binning) of the 154 place cells. Reproduced when
+    directional information correlates negatively with distance in both R and VR (Pearson, p <
+    0.05), and for cells farther from the wall than the median distance VR exceeds R by a paired
+    t-test at p < 0.05. The correlation, the median split and both tests are assumptions, as the
+    paper reports none.
+  depends_on:
+  - fig3e-place-more-directional-vr
+- id: figs3-2b-place-cylinder
+  statement: In cylinder and square environments, place cells had lower spatial information in VR
+    (more so in the square), larger fields in VR (more so in the square), and higher directional
+    information in VR irrespective of shape.
+  source: Figure 3, figure supplement 2B; Results, Electrophysiology, paragraph 4
+  quote: The increased directionality of place cells but not grid cells in VR was present in both
+    cylinder and square environments, supporting the generality of the result
+  statistics:
+  - about: spatial information, main effect of VR
+    test: two-way ANOVA (VR vs R, cylinder vs square)
+    statistic: F(1,89)=25.20
+    p: 0.001
+    p_relation: "<"
+    n: 90 place cells
+  - about: spatial information, interaction
+    test: two-way ANOVA
+    statistic: F(1,89)=34.99
+    p: 0.001
+    p_relation: "<"
+    n: 90 place cells
+  - about: field size, main effect of VR
+    test: two-way ANOVA
+    statistic: F(1,89)=22.11
+    p: 0.001
+    p_relation: "<"
+    n: 90 place cells
+  - about: field size, interaction
+    test: two-way ANOVA
+    statistic: F(1,89)=4.24
+    p: 0.05
+    p_relation: "<"
+    n: 90 place cells
+  - about: directional information, main effect of VR
+    test: two-way ANOVA
+    statistic: F(1,89)=12.16
+    p: 0.001
+    p_relation: "<"
+    n: 90 place cells
+  - about: directional information, interaction
+    test: two-way ANOVA
+    statistic: F(1,90)=1.10
+    p: 0.3
+    n: 90 place cells
+  criterion: The additional experiment (4 mice, VR cylinder, VR square, R cylinder, R square on one
+    day; Methods, Recording spatial cell activity). Place cells (n = 90 in the paper; classified as
+    in the opening comment, readings (a) classified in all four trials, (b) in at least one).
+    Two-way repeated-measures ANOVA over cells (the degrees of freedom F(1,89) read so) per measure.
+    Reproduced when the VR main effects have p < 0.05 in the stated directions for all three
+    measures, the interactions for spatial information and field size have p < 0.05 with the larger
+    VR effect in the square, and the interaction for directional information has p >= 0.05.
+    Partially reproduced when the three main effects hold and an interaction does not.
+- id: figs3-2c-grid-cylinder
+  statement: In cylinder and square environments grid scale was larger in VR irrespective of shape,
+    and gridness was lower in the VR square but higher in the VR cylinder than in R.
+  source: Figure 3, figure supplement 2C
+  quote: Grid cells had larger grid scale in VR irrespective of environment shape (main effect, n =
+    9, F(1,8)=63.74, p<0.001; interaction, n = 9, F(1,8)=3.47, p=0.10)
+  statistics:
+  - about: grid scale, main effect of VR
+    test: two-way ANOVA
+    statistic: F(1,8)=63.74
+    p: 0.001
+    p_relation: "<"
+    n: 9 grid cells
+  - about: grid scale, interaction
+    test: two-way ANOVA
+    statistic: F(1,8)=3.47
+    p: 0.1
+    n: 9 grid cells
+  - about: gridness, interaction
+    test: two-way ANOVA
+    statistic: F(1,8)=13.35
+    p: 0.01
+    p_relation: "<"
+    n: 9 grid cells
+  - about: gridness, VR against R in the square
+    test: t-test
+    statistic: t(8)=-2.87
+    p: 0.05
+    p_relation: "<"
+    n: 9 grid cells
+  - about: gridness, VR against R in the cylinder
+    test: t-test
+    statistic: t(8)=2.33
+    p: 0.05
+    n: 9 grid cells
+  criterion: The additional experiment's grid cells (n = 9 in the paper). Two-way repeated-measures
+    ANOVA over cells per measure, paired t-tests within shape. Reproduced when the grid-scale main
+    effect has p < 0.05 with VR larger and its interaction p >= 0.05, and the gridness interaction
+    has p < 0.05 with VR lower in the square and higher in the cylinder; partially reproduced when
+    only the grid-scale part holds.
+- id: fig4-grid-rates-gridness-similar
+  statement: Grid cells had similar mean firing rates and gridness scores in VR and R (higher in R,
+    not significantly).
+  source: Figure 4C and 4D; Results, Electrophysiology, paragraph 5
+  quote: Grid cells recorded in dmEC, showed similar grid-like firing patterns in VR as in R, with
+    similar firing rates and ‘gridness’ scores
+  statistics:
+  - about: mean firing rate
+    test: t-test (paired, from t(60) with n = 61)
+    statistic: t(60)=1.71
+    p: 0.09
+    n: 61 grid cells
+  - about: gridness
+    test: t-test (paired, from t(60) with n = 61)
+    statistic: t(60)=1.67
+    p: 0.1
+    n: 61 grid cells
+  criterion: A claim of absence. The 61 grid cells in both environments; paired t-tests on mean rate
+    and gridness. Reproduced when both have p >= 0.05; partially reproduced when one does. The
+    difference is reported either way.
+  depends_on:
+  - dmec-cell-counts
+- id: fig4e-grid-scale-larger-vr
+  statement: Grid scale was larger in VR than in R, by an average factor of 1.42 (n = 6 mice).
+  source: Figure 4E; Results, Electrophysiology, paragraph 5
+  quote: The spatial scale of the grids was larger in VR than in R, with an average increase of 1.42
+    (grid scale in VR/grid scale in R, n = 6 mice)
+  statistics:
+  - test: t-test (paired, from t(60) with n = 61)
+    statistic: t(60)=15.52
+    p: 0.001
+    p_relation: "<"
+    n: 61 grid cells
+  expected:
+    quantity: grid scale ratio, VR over R, mean over mice
+    value: 1.42
+    tolerance: 0.142
+  criterion: Grid scale as read in the opening comment, for the 61 grid cells; paired t-test with p
+    < 0.001 and VR larger. The factor is given over 6 mice, though grid cells came from 8; readings
+    (a) per mouse the mean of its cells' ratios, then the mean over mice, (b) per mouse the ratio of
+    its mean scales, then the mean over mice; a mean over cells is shown as a variant only, as the
+    paper gives the factor over mice. The paper does not say which
+    six mice. Reproduced when the test holds and the factor is within tolerance under one reading.
+  depends_on:
+  - dmec-cell-counts
+- id: grid-expansion-60-vs-90
+  statement: The grid scale expansion factor was similar in the 60 cm and 90 cm VR environments (1.43
+    against 1.36, p = 0.78).
+  source: Results, Electrophysiology, paragraph 5
+  quote: the grid scale expansion factor being 1.43 in 60 cm, 1.36 in 90 cm, p=0.78
+  statistics:
+  - test: not named
+    p: 0.78
+  expected:
+  - quantity: grid scale expansion factor, 60 cm VR
+    value: 1.43
+    tolerance: 0.143
+  - quantity: grid scale expansion factor, 90 cm VR
+    value: 1.36
+    tolerance: 0.136
+  criterion: A claim of absence; the paper names no test. Per-cell VR over R grid scale, cells of
+    60 cm VR mice (43, Figure 4, figure supplement 1C) against 90 cm VR mice (18), unpaired
+    two-sample t-test; reproduced when p >= 0.05. The factors are judged under the readings of
+    fig4e-grid-scale-larger-vr.
+  depends_on:
+  - fig4e-grid-scale-larger-vr
+- id: fig4f-grid-spatial-info-lower-vr
+  statement: Grid cell spatial information was lower in VR than in R.
+  source: Figure 4F
+  quote: Spatial information in bits/spike, higher in R than VR (n = 61, t(60)=4.12, p<0.001)
+  statistics:
+  - test: t-test (paired, from t(60) with n = 61)
+    statistic: t(60)=4.12
+    p: 0.001
+    p_relation: "<"
+    n: 61 grid cells
+  criterion: Spatial information of the 61 grid cells, paired t-test. Reproduced when p < 0.001 with
+    R higher.
+  depends_on:
+  - dmec-cell-counts
+- id: fig4gh-grid-directionality
+  statement: Grid cell directional information differed slightly between VR and R with standard
+    binning, but not with pxd binning, nor within individual firing fields.
+  source: Figure 4G and 4H; Results, Electrophysiology, paragraphs 5 and 6
+  quote: Grid cell firing was slightly more directional in VR than in R (n = 61, t(60)=2.04, p<0.05),
+    but the difference disappeared when calculated using pxd plots (open bars, n = 61, t(60)=0.32,
+    p=0.75)
+  statistics:
+  - about: standard binning
+    test: t-test (paired, from t(60) with n = 61)
+    statistic: t(60)=2.04
+    p: 0.05
+    p_relation: "<"
+    n: 61 grid cells
+  - about: pxd binning
+    test: t-test (paired, from t(60) with n = 61)
+    statistic: t(60)=0.32
+    p: 0.75
+    n: 61 grid cells
+  - about: individual firing fields, pxd
+    test: t-test (paired, from t(60) with n = 61)
+    statistic: t(60)=0.53
+    p: 0.6
+    n: 61 grid cells
+  criterion: The 61 grid cells, paired t-tests. Reproduced when standard binning gives p < 0.05 and
+    pxd binning p >= 0.05, and the per-field pxd directional information gives p >= 0.05. The
+    direction of the standard-binning difference is reported but not judged, as the legend says
+    more directional in VR and the Results say "a slight decrease in directionality from R to VR".
+    How fields are separated for Figure 4H is not given; readings (a) the regions around peaks of
+    the smoothed rate map as in the Figure 8B legend, (b) contiguous bins above 50% of the peak,
+    with the per-cell value the mean over fields.
+  depends_on:
+  - dmec-cell-counts
+- id: figs4-1cd-grid-by-vr-size
+  statement: Grid scale was larger in VR in both the 60 cm and 90 cm groups; in the 60 cm group firing
+    rate and spatial information were lower in VR, and in the 90 cm group directional information
+    was lower in VR.
+  source: Figure 4, figure supplement 1C and 1D; Results, Electrophysiology, paragraph 5
+  quote: Grid cell properties in 60 cm VR compared to 60 cm R square. Mean firing rates were lower (n
+    = 43, t(42)=3.19, p<0.01), grid scale larger (n = 43, t(42)=-11.53, p<0.001) and spatial
+    information lower (n = 43, t(42)=2.41, p<0.05)
+  statistics:
+  - about: 60 cm, mean firing rate
+    test: t-test (paired)
+    statistic: t(42)=3.19
+    p: 0.01
+    p_relation: "<"
+    n: 43 grid cells
+  - about: 60 cm, grid scale
+    test: t-test (paired)
+    statistic: t(42)=-11.53
+    p: 0.001
+    p_relation: "<"
+    n: 43 grid cells
+  - about: 60 cm, spatial information
+    test: t-test (paired)
+    statistic: t(42)=2.41
+    p: 0.05
+    p_relation: "<"
+    n: 43 grid cells
+  - about: 90 cm, grid scale
+    test: t-test (paired)
+    statistic: t(17)=-22.72
+    p: 0.001
+    p_relation: "<"
+    n: 18 grid cells
+  - about: 90 cm, directional information, standard binning
+    test: t-test (paired)
+    statistic: t(17)=2.62
+    p: 0.05
+    p_relation: "<"
+    n: 18 grid cells
+  - about: 90 cm, directional information, pxd binning
+    test: t-test (paired)
+    statistic: t(17)=2.76
+    p: 0.05
+    p_relation: "<"
+    n: 18 grid cells
+  criterion: The 61 grid cells split by VR size; paired t-tests. Reproduced when the six listed
+    tests have p < 0.05 in the stated directions; partially reproduced for four or five.
+  depends_on:
+  - dmec-cell-counts
+- id: figs4-2ab-place-trial-order
+  statement: In the additional recordings, irrespective of trial order and of using the whole VR
+    trial or its first 20 min, place cells had lower spatial information, larger fields and higher
+    directional information in VR, the directional difference being greater when VR preceded R.
+  source: Figure 4, figure supplement 2A and 2B; Results, Electrophysiology, paragraph 7
+  quote: Under these conditions, the differences in firing properties between R and VR are similar
+    to those shown in Figures 3 and 4 , again indicating generality
+  statistics:
+  - about: 40 min VR, spatial information, main effect
+    test: two-way ANOVA (environment by trial order)
+    statistic: F(1,84)=72.61
+    p: 0.001
+    p_relation: "<"
+    n: 85 place cells
+  - about: 40 min VR, field size, main effect
+    test: two-way ANOVA
+    statistic: F(1,84)=38.5
+    p: 0.001
+    p_relation: "<"
+    n: 85 place cells
+  - about: 40 min VR, directional information standard, main effect
+    test: two-way ANOVA
+    statistic: F(1,84)=33.25
+    p: 0.001
+    p_relation: "<"
+    n: 85 place cells
+  - about: 40 min VR, directional information pxd, main effect
+    test: two-way ANOVA
+    statistic: F(1,84)=25.90
+    p: 0.001
+    p_relation: "<"
+    n: 85 place cells
+  - about: 40 min VR, directional information standard, interaction
+    test: two-way ANOVA
+    statistic: F(1,84)=6.44
+    p: 0.05
+    p_relation: "<"
+    n: 85 place cells
+  - about: 40 min VR, directional information pxd, interaction
+    test: two-way ANOVA
+    statistic: F(1,84)=17.95
+    p: 0.001
+    p_relation: "<"
+    n: 85 place cells
+  - about: first 20 min VR, spatial information, main effect
+    test: two-way ANOVA
+    statistic: F(1,84)=47.04
+    p: 0.001
+    p_relation: "<"
+    n: 85 place cells
+  - about: first 20 min VR, field size, main effect
+    test: two-way ANOVA
+    statistic: F(1,84)=20.74
+    p: 0.001
+    p_relation: "<"
+    n: 85 place cells
+  - about: first 20 min VR, directional information standard, main effect
+    test: two-way ANOVA
+    statistic: F(1,84)=44.82
+    p: 0.001
+    p_relation: "<"
+    n: 85 place cells
+  - about: first 20 min VR, directional information pxd, main effect
+    test: two-way ANOVA
+    statistic: F(1,84)=36.50
+    p: 0.001
+    p_relation: "<"
+    n: 85 place cells
+  - about: first 20 min VR, directional information standard, interaction
+    test: two-way ANOVA
+    statistic: F(1,84)=3.92
+    p: 0.051
+    n: 85 place cells
+  - about: first 20 min VR, directional information pxd, interaction
+    test: two-way ANOVA
+    statistic: F(1,84)=13.01
+    p: 0.001
+    p_relation: "<"
+    n: 85 place cells
+  criterion: The additional trial-order recordings (4 mice, R before VR on one day, VR before R on
+    the next). Two-way repeated-measures ANOVAs over cells (environment by trial order, read from
+    F(1,84) with n = 85). Reproduced when all eight main effects have p < 0.05 in the stated
+    directions (spatial information lower, field size and directional information higher in VR) and
+    the directional-information interactions for the 40 min trials have p < 0.05 with the larger
+    difference when VR came first, and the four interactions for spatial information and field
+    size have p >= 0.05 ("irrespective of trial order"; legend p = 0.85, 0.49, 0.66, 0.47);
+    partially reproduced when the main effects hold and an interaction does not. How a cell enters
+    both orders (same cell tracked over two days, or the order as a between-cell factor) is open;
+    readings (a) order as a between-cell factor, cells from the two days pooled, (b) order within
+    cell, for cells matched across days. The error degrees of freedom, 84 for 85 cells, fit (b);
+    (a) would give 83.
+- id: figs4-2cd-grid-trial-order
+  statement: In the additional recordings, the 20 grid cells had lower gridness and larger grid scale
+    in VR irrespective of trial order, and 43 cells were grid cells in R but only 24 in VR.
+  source: Figure 4, figure supplement 2C and 2D; Results, Electrophysiology, paragraph 7
+  quote: However, the 20 grid cells in this group did show lower gridness scores in VR than R, and 43
+    cells were classified as grid cells in R but only 24 as grid cells in VR
+  statistics:
+  - about: 40 min VR, gridness, main effect
+    test: two-way ANOVA (environment by trial order)
+    statistic: F(1,19)=34.82
+    p: 0.001
+    p_relation: "<"
+    n: 20 grid cells
+  - about: 40 min VR, grid scale, main effect
+    test: two-way ANOVA
+    statistic: F(1,19)=74.41
+    p: 0.001
+    p_relation: "<"
+    n: 20 grid cells
+  - about: first 20 min VR, gridness, main effect
+    test: two-way ANOVA
+    statistic: F(1,19)=102.90
+    p: 0.001
+    p_relation: "<"
+    n: 20 grid cells
+  - about: first 20 min VR, grid scale, main effect
+    test: two-way ANOVA
+    statistic: F(1,19)=75.91
+    p: 0.001
+    p_relation: "<"
+    n: 20 grid cells
+  expected:
+  - quantity: grid cells in R, additional experiment
+    value: 43
+    tolerance: 4.3
+  - quantity: grid cells in VR, additional experiment
+    value: 24
+    tolerance: 2.4
+  - quantity: grid cells analysed, additional experiment
+    value: 20
+    tolerance: 2
+  criterion: As figs4-2ab-place-trial-order, for grid cells. Reproduced when the four gridness and
+    grid-scale main effects have p < 0.05 with gridness lower and scale larger in VR, and the counts
+    are within tolerance; partially reproduced when only the tests or only the counts hold. Which
+    cells form the 20 is open; readings (a) grid cells in both R and VR, (b) grid cells in R.
+- id: older-mice-age
+  statement: The mice of the additional experiment were older at test than the grid-cell mice of the
+    main experiment (40.1 against 25.4 weeks).
+  source: Results, Electrophysiology, paragraph 7
+  quote: mice with grid cells, main experiment ... n = 8, age = 25.4 ± 4.3 weeks; additional
+    experiment ... n = 3, age = 40.1 ± 11.2 weeks; t(9)=-3.34, p<0.01
+  statistics:
+  - test: t-test (unpaired, from t(9) with 8 and 3 mice)
+    statistic: t(9)=-3.34
+    p: 0.01
+    p_relation: "<"
+    n: 8 and 3 mice
+  expected:
+  - quantity: age, main experiment grid-cell mice
+    value: 25.4
+    tolerance: 4.3
+    unit: weeks
+  - quantity: age, additional experiment mice
+    value: 40.1
+    tolerance: 11.2
+    unit: weeks
+  criterion: Tolerances are the spread the paper gives. Unpaired Student's t-test; reproduced when p
+    < 0.01 with the additional mice older and both means within tolerance.
+- id: fig5-hd-cells-similar
+  statement: Head-direction cells had similar peak rates, directional information, Rayleigh vector
+    lengths and tuning widths in VR and R.
+  source: Figure 5C to 5F; Results, Electrophysiology, paragraph 8
+  quote: There were no significant differences in peak firing rates (t(11)=0.65, p=0.53; ( C );
+    directional information (t(11)=1.38, p=0.19; D ); Rayleigh vector length (t(11)=1.69, p=0.12; E
+    ); and tuning width (t(11)=0.48, p=0.64; F )
+  statistics:
+  - about: peak firing rate
+    test: t-test (paired, from t(11) with 12 cells)
+    statistic: t(11)=0.65
+    p: 0.53
+    n: 12 head-direction cells
+  - about: directional information
+    test: t-test (paired)
+    statistic: t(11)=1.38
+    p: 0.19
+    n: 12 head-direction cells
+  - about: Rayleigh vector length
+    test: t-test (paired)
+    statistic: t(11)=1.69
+    p: 0.12
+    n: 12 head-direction cells
+  - about: tuning width
+    test: t-test (paired)
+    statistic: t(11)=0.48
+    p: 0.64
+    n: 12 head-direction cells
+  criterion: A claim of absence. The 12 cells classified as head-direction cells in both; paired
+    t-tests on the four measures (tuning width as read in the opening comment). Reproduced when all
+    four have p >= 0.05; partially reproduced when three do. Differences are reported either way.
+  depends_on:
+  - dmec-cell-counts
+- id: figs4-1e-hd-60cm
+  statement: Head-direction cells recorded with the 60 cm VR showed no significant difference between
+    R and VR on any measure (n = 10).
+  source: Figure 4, figure supplement 1E
+  quote: Head direction cell properties in 60 cm VR and 60 cm R square. None of the measures showed
+    significant difference between R and VR (n = 10)
+  criterion: A claim of absence. Head-direction cells in both, from mice with the 60 cm VR; paired
+    t-tests on peak rate, directional information, Rayleigh vector length and tuning width.
+    Reproduced when all have p >= 0.05.
+  depends_on:
+  - fig5-hd-cells-similar
+- id: figs5-1d-hd-relative-tuning
+  statement: The relative tuning directions of simultaneously recorded head-direction cells were kept
+    between R and VR, though the absolute direction shifted, by 337.71, 138.0 and 258.00 degrees in
+    three mice.
+  source: Figure 5, figure supplement 1D; Results, Electrophysiology, paragraph 8
+  quote: The relative differences in the tuning directions of simultaneously recorded directional
+    cells was maintained between R and VR, even though the absolute tuning direction was not
+  expected:
+  - quantity: mean VR minus R tuning shift, mouse 1
+    value: 337.71
+    tolerance: 8.28
+    unit: degrees
+  - quantity: mean VR minus R tuning shift, mouse 2
+    value: 138.0
+    tolerance: 13.8
+    unit: degrees
+  - quantity: mean VR minus R tuning shift, mouse 3
+    value: 258.0
+    tolerance: 16.97
+    unit: degrees
+  criterion: Per directional cell, the VR minus R preferred direction (mean direction of the polar
+    plot, a standard choice), in 0 to 360 degrees. Tolerances are the spread the legend gives, and
+    10% for mouse 2 whose stated spread is 0. Mice are not identified; the three shifts are matched to
+    the mice with two or more head-direction cells in both environments, in any order. Reproduced
+    when within each mouse the cells' shifts lie within 45 degrees of their circular mean (a bound
+    set here, the paper giving none; its largest spread is 16.97 degrees), and the
+    three means are within tolerance under one matching; partially reproduced when only the first
+    part holds. Which cells enter is open; readings (a) the 12 head-direction cells in both, (b) the
+    eleven directional cells of the supplement, conjunctive cells included.
+  depends_on:
+  - dmec-cell-counts
+- id: fig6-rotation-followed
+  statement: When the virtual cues and entry point were rotated 180 degrees, place, grid and
+    head-direction cell firing rotated with them; all grid and head-direction cells followed, and
+    7 of 141 place cells (5%) did not.
+  source: Figure 6D to 6F; Results, Electrophysiology, paragraph 9
+  quote: While all the grid and head direction cells followed the rotation of VR cues (and entry
+    point), a small percentage of place cells (7/141; 5%) did not
+  statistics:
+  - about: place cells
+    test: t-test (paired, from t(122) with n = 123)
+    statistic: t(122)=19.44
+    p: 0.001
+    p_relation: "<"
+    n: 123 place cells
+  - about: grid cells
+    test: t-test (paired)
+    statistic: t(17)=9.41
+    p: 0.001
+    p_relation: "<"
+    n: 18 grid cells
+  - about: head-direction cells
+    test: t-test (paired)
+    statistic: t(16)=24.77
+    p: 0.001
+    p_relation: "<"
+    n: 17 head-direction cells
+  expected:
+    quantity: place cells not following the rotation
+    value: 7
+    tolerance: 7
+  criterion: The cue rotation recordings (4 mice). Per cell, the correlation between the baseline
+    VR map and the rotated-trial map, with the rotated map turned by 180 degrees and unturned; paired
+    t-tests per cell class. For head-direction cells the paper says spatial correlations; readings
+    (a) the rate maps, (b) the polar plots, turned by 180 degrees. Reproduced when all three tests
+    have p < 0.001 with the turned correlation higher, and no grid or head-direction cell
+    correlates better unturned. A cell that did not follow is open; reading a cell whose unturned
+    correlation exceeds its turned one. The count is judged loosely (within 0 to 14 cells, 0 to 10%)
+    as 7 of 141 is a small count and the paper's 141 differs from the 123 place cells tested; a
+    count outside that is partially reproduced. The tolerance of 7 is this, in place of 10% (0.7),
+    which for a count of 7 would ask for an exact match.
+  depends_on:
+  - ca1-cell-counts
+  - dmec-cell-counts
+- id: figs6-1-nonrotating-low-info
+  statement: The place cells that did not follow the rotation had low spatial information in R and in
+    VR.
+  source: Figure 6, figure supplement 1; Results, Electrophysiology, paragraph 9
+  quote: These place cells show much lower spatial information scores in both the R and VR
+    conditions ... indicating that their lack of rotation might be the result of their weaker or
+    less stable spatial tuning
+  expected:
+  - quantity: spatial information of non-rotating place cells, R
+    value: 0.32
+    tolerance: 0.23
+    unit: bits/spike
+  - quantity: spatial information of non-rotating place cells, VR control
+    value: 0.14
+    tolerance: 0.07
+    unit: bits/spike
+  - quantity: spatial information of non-rotating place cells, VR rotated
+    value: 0.15
+    tolerance: 0.07
+    unit: bits/spike
+  criterion: Tolerances are the spread the legend gives. The legend lists a fourth value, 0.16 ±
+    0.09, also as VR control; it is compared with the baseline VR trial as a variant. "Much lower" is
+    judged against the other place cells of the rotation recordings; reproduced when the means are
+    within tolerance and the non-rotating cells' mean spatial information is below that of the
+    rotating cells in both R and VR.
+  depends_on:
+  - fig6-rotation-followed
+- id: fig7-theta-speed-slope-reduced-vr
+  statement: The increase of LFP theta frequency with running speed was smaller in VR than in R, in
+    CA1 and in dmEC, and theta frequency was lower overall in VR.
+  source: Figure 7A and 7B; Results, Electrophysiology, paragraph 10; Figure 8A
+  quote: We found that the slope of the relationship between theta frequency and running speed was
+    reduced within the VR compared to R
+  criterion: The paper reports no test and does not say how instantaneous theta frequency is
+    computed. Readings for theta frequency (a) the derivative of the Hilbert phase of LFP filtered in
+    a standard theta band (6 to 12 Hz), the Hilbert transform being what the Methods use for theta
+    phase, (b) the same in 4 to 12 Hz. Running speed binned from 2.5 to 30 cm/s (Figure 7 legend),
+    in 2.5 cm/s bins (a standard choice). Per animal (6 for CA1, 5 for dmEC), slope of a linear fit
+    of mean theta frequency on speed bin in R and VR. Reproduced when the slope is lower in VR in
+    each region by a paired t-test over animals at p < 0.05 (an assumption, as the paper names no
+    test) and mean theta frequency is lower in VR;
+    partially reproduced when the slope is lower in VR for most animals of both regions but a test
+    fails.
+- id: fig7-rate-speed-slope-similar
+  statement: The increase in firing rate with running speed was similar in VR and R for place, grid
+    and speed-modulated cells.
+  source: Figure 7C to 7F; Results, Electrophysiology, paragraph 10; Discussion, paragraph 4
+  quote: However, there was no change in the increasing firing rates of place, grid and speed cells
+    with running speed in VR
+  criterion: A claim of absence with no test reported. Per cell, firing rate in each 2.5 cm/s speed
+    bin from 2.5 to 30 cm/s, slope of a linear fit, in R and VR; paired t-test over cells per class
+    (154 place cells, 61 grid cells, speed cells of CA1 and of dmEC), the paper's usual test. This
+    test is an assumption, as the paper names none. Reproduced when no class shows a slope
+    difference at p < 0.05; partially reproduced when one class does. Slopes are reported either
+    way.
+  depends_on:
+  - speed-cell-counts
+- id: speed-cell-counts
+  statement: 55 speed-modulated cells were found in CA1 and 26 in dmEC.
+  source: Figure 7E and 7F legend
+  inferred: The counts are the n of Figure 7E and 7F; no sentence states them as counts of speed
+    cells.
+  expected:
+  - quantity: speed-modulated cells, CA1
+    value: 55
+    tolerance: 5.5
+  - quantity: speed-modulated cells, dmEC
+    value: 26
+    tolerance: 2.6
+  criterion: Speed-cell criterion as in the opening comment (Methods, Firing rate map construction
+    and spatial cell classification). Whether a cell must pass in R, in VR or in both is open;
+    readings (a) both, (b) either, (c) R.
+- id: grid-scale-theta-uncorrelated
+  statement: Across animals, the change in grid scale and the change in theta frequency between VR and
+    R were not significantly correlated.
+  source: Results, Electrophysiology, paragraph 10
+  quote: However, the changes in grid scale and theta frequency in virtual versus real environments
+    did not correlate with each other significantly across animals
+  criterion: A claim of absence with no test reported. Per mouse with grid cells and dmEC LFP, the VR
+    over R grid scale ratio (mean over its cells) and the change in theta frequency; readings for
+    the theta change (a) VR minus R mean frequency, (b) VR minus R slope on speed. Pearson
+    correlation over mice (the paper reports r elsewhere); reproduced when p >= 0.05 under the
+    reading the author adopts.
+  depends_on:
+  - fig4e-grid-scale-larger-vr
+  - fig7-theta-speed-slope-reduced-vr
+- id: figs7-1-field-size-by-speed
+  statement: Place and grid field sizes varied with running speed in a similar way in R and VR, with
+    no interaction of speed and environment, and the relation was not monotonic.
+  source: Figure 7, figure supplement 1; Results, Electrophysiology, paragraph 10
+  quote: There was an effect of running speed on the sizes of place and grid fields that was similar
+    in R and VR, but was not the monotonic relationship that would be predicted
+  statistics:
+  - about: grid fields, speed
+    test: two-way ANOVA
+    statistic: F(2, 120)=7.06
+    p: 0.01
+    p_relation: "<"
+    n: 61 grid cells
+  - about: grid fields, environment
+    test: two-way ANOVA
+    statistic: F(1, 60)=21.28
+    p: 0.001
+    p_relation: "<"
+    n: 61 grid cells
+  - about: grid fields, interaction
+    test: two-way ANOVA
+    statistic: F(2, 120)=0.52
+    p: 0.6
+    n: 61 grid cells
+  - about: place fields, speed
+    test: two-way ANOVA
+    statistic: F(2, 306)=11.13
+    p: 0.001
+    p_relation: "<"
+    n: 154 place cells
+  - about: place fields, environment
+    test: two-way ANOVA
+    statistic: F(1,153)=3.50
+    p: 0.06
+    n: 154 place cells
+  - about: place fields, interaction
+    test: two-way ANOVA
+    statistic: F(2, 306)=1.98
+    p: 0.14
+    n: 154 place cells
+  criterion: Field size (as a percentage of the environment) from rate maps of the position samples in
+    each of three speed ranges, per cell and environment. The ranges are not given; readings (a)
+    terciles of each trial's speed distribution, (b) equal ranges over 2.5 to 30 cm/s (Figure 7
+    legend). Two-way repeated-measures ANOVA (speed by environment) over cells. Reproduced when for
+    both classes the speed effect has p < 0.05 and the interaction p >= 0.05, and in neither class
+    does the mean field size change monotonically over the three ranges in both environments;
+    partially reproduced when the tests hold and the monotonic part does not.
+  depends_on:
+  - ca1-cell-counts
+  - dmec-cell-counts
+- id: fig8a-theta-cells-faster-than-lfp
+  statement: Theta-modulated cells (175, including 20 grid and 38 place cells) fired rhythmically at a
+    frequency slightly above LFP theta in both R and VR, consistent with phase precession.
+  source: Figure 8A; Results, Electrophysiology, paragraph 11
+  quote: This analysis shows that, despite the lower overall frequencies in VR, theta modulated firing
+    frequency is slightly higher than the LFP frequency in both R and VR, consistent with theta
+    phase precession
+  expected:
+  - quantity: theta-modulated cells
+    value: 175
+    tolerance: 17.5
+  - quantity: theta-modulated grid cells
+    value: 20
+    tolerance: 2
+  - quantity: theta-modulated place cells
+    value: 38
+    tolerance: 3.8
+  criterion: Theta index and firing modulation frequency by maximum likelihood fit of the lag
+    distribution (Methods, following Climer et al. 2015), cells with theta index above the 95%
+    confidence interval. Reproduced when the counts are within tolerance and the cells' modulation
+    frequency exceeds the LFP theta frequency (readings of fig7-theta-speed-slope-reduced-vr) by a
+    paired t-test at p < 0.05 in both R and VR (an assumption, as the paper reports no test). Whether cells must be theta-modulated in R, in VR or
+    in both is open; readings (a) both, (b) either.
+- id: fig8de-phase-precession-slope
+  statement: Place and grid cells showed 2-d theta phase precession in both VR and R, with a shallower
+    precession slope in VR and similar phase-distance correlation strength.
+  source: Figure 8D and 8E; Results, Electrophysiology, paragraph 11
+  quote: Precession slope is lower in absolute value in VR than in R (n = 20, t(19)=-2.55, p<0.05).
+    Phase-pdcd correlation strengths were comparable in VR and in R (n = 20, t(19)=0.02, p=0.98)
+  statistics:
+  - about: grid cells, slope
+    test: t-test (paired, from t(19) with n = 20)
+    statistic: t(19)=-2.55
+    p: 0.05
+    p_relation: "<"
+    n: 20 grid cells
+  - about: grid cells, correlation strength
+    test: t-test (paired)
+    statistic: t(19)=0.02
+    p: 0.98
+    n: 20 grid cells
+  - about: place cells, slope
+    test: t-test (paired, from t(37) with n = 38)
+    statistic: t(37)=-2.19
+    p: 0.05
+    p_relation: "<"
+    n: 38 place cells
+  - about: place cells, correlation strength
+    test: t-test (paired)
+    statistic: t(37)=-0.24
+    p: 0.82
+    n: 38 place cells
+  criterion: Theta-modulated place and grid cells (fig8a). Phase of each spike from the Hilbert
+    transform of the smoothed LFP, against pdcd computed as in Climer et al. (2015) (Methods);
+    slope and strength from circular-linear regression as in Climer et al. 2015. LFP smoothing and
+    filter band are open (readings of fig7-theta-speed-slope-reduced-vr). Paired t-tests on the
+    absolute slope and on correlation strength. Fields are separated around peaks of the smoothed
+    rate map (Figure 8B legend). The paper gives no test that precession is present; here the mean
+    slope must be negative in R and in VR for both classes (an assumption). Reproduced when that
+    holds and for both classes the absolute slope
+    is lower in VR at p < 0.05 and correlation strength differs at p >= 0.05; partially reproduced
+    when one class holds.
+  depends_on:
+  - fig8a-theta-cells-faster-than-lfp
+- id: fig8-slope-field-size-correlation
+  statement: Phase precession slope correlated with field size only for place cells in R (r = 0.46);
+    the other correlations were not significant.
+  source: Results, Electrophysiology, paragraph 11; Figure 8B to 8E
+  quote: correlations between slope and field size only reached significance for place cells in R (n
+    = 38, r = 0.46, p<0.01; all other p>0.3
+  statistics:
+  - about: place cells in R
+    test: Pearson correlation
+    statistic: r = 0.46
+    p: 0.01
+    p_relation: "<"
+    n: 38 place cells
+  - about: place cells in VR, grid cells in R and VR
+    test: Pearson correlation
+    p: 0.3
+    p_relation: ">"
+  expected:
+    quantity: correlation of slope and field size, place cells in R
+    value: 0.46
+    tolerance: 0.046
+  criterion: Per cell and environment, precession slope (fig8de) against field size (opening
+    comment). Whether the slope is signed or absolute is open; readings (a) absolute, (b) signed,
+    with r compared in absolute value. Reproduced when the place-cell R correlation has p < 0.01 and
+    r within tolerance, and the other three have p >= 0.05; partially reproduced when the place R
+    correlation is significant but r is out of tolerance or another correlation is significant.
+  depends_on:
+  - fig8de-phase-precession-slope
+checks:
+- date: 2026-12-17
+  kind: agent
+  model: claude-opus-5-5
+  ready: true
+  changes:
+  - fig1k-directionality, criterion says the p band 0.01 to 0.1 is set by the reader; the paper sets none.
+  - fig2b-quadrant-bias, criterion names "total time" as open (inter-reward time or whole trial), as the Figure 2B legend does not fix it; the paired post hoc t-test is marked an assumption.
+  - fig2d-performance-improves, statement no longer says the path became more direct after the beacon faded; the paper says only that mice approached the fixed location even when unmarked.
+  - dmec-cell-counts, quote extended to the head-direction counts the statement gives; Discussion paragraph corrected from 4 to 5, where more grid cells in R than VR is stated.
+  - figs3-1-directionality-near-walls, criterion marks the correlation, median split and tests as assumptions; the paper reports none.
+  - fig4e-grid-scale-larger-vr, mean over cells moved from a reading to a variant, as the paper gives the 1.42 over 6 mice.
+  - figs4-2ab-place-trial-order, added the first-20-min directional interactions (F=3.92 p=0.051, F=13.01 p<0.001) from the legend; criterion now tests the absent interactions for spatial information and field size that "irrespective of trial order" states; noted that df 84 for 85 cells fits order within cell.
+  - figs4-2cd-grid-trial-order, removed the directional information statistic, which is not part of the statement.
+  - figs5-1d-hd-relative-tuning, criterion says the 45 degree bound is set by the reader.
+  - fig6-rotation-followed, expected tolerance set to 7 to agree with the criterion's 0 to 14 cell range and its stated reason (was 0.7).
+  - fig7-theta-speed-slope-reduced-vr, paired t-test over animals marked an assumption.
+  - fig7-rate-speed-slope-similar, source corrected to Discussion paragraph 4, where the quoted sentence is.
+  - fig8a-theta-cells-faster-than-lfp, paired t-test marked an assumption.
+  - fig8de-phase-precession-slope, criterion now tests the presence of precession the statement claims (mean slope negative, an assumption) and cites the Figure 8B legend for field separation.
+  - Open, the paper gives the 154 place cells as from seven mice (Results) and from 11 animals (Figure 3, figure supplement 1); claims use 154 cells and leave the mouse count to the data.
+  - Open, the wall-parallel running bias in VR that fades with experience (Figure 1, figure supplement 2) has no claim; the paper gives no measure or test for it and it is a minor finding.
+  - Open, many tests are not named in the paper (paired t-tests and repeated-measures ANOVAs read from degrees of freedom; unpaired tests for the 60 against 90 cm comparisons); these remain readings.
