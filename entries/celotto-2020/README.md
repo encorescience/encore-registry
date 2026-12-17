@@ -32,7 +32,7 @@ differences from the paper's method.
 The attempt record, with the reasons and the differences from the paper's method, is
 [`attempts/celotto-2020-01.yaml`](../../attempts/celotto-2020-01.yaml).
 
-- `reproduce_celotto_2020.ipynb`: the analysis. It takes about six minutes; it streams the 16 RAR archives
+- `reproduce_celotto_2020.ipynb`: the analysis. It takes six to eight minutes; it streams the 16 RAR archives
   (about 17 MB each) from the EBRAINS data proxy and decompresses them in memory.
 - `slowwaves.py`: loading, the pipeline (mask, macro-pixels, spectrum, filter, minima, WaveHunt, speeds, origins)
   and the Toy Model. Other notebooks on this dataset can import it.
