@@ -1,0 +1,751 @@
+"""Loading and measures for testing Gardner et al. (2022) on EBRAINS:R5FR-EDG.
+
+Where each parameter comes from is said beside it:
+- "criterion" : the claim's criterion in claims/gardner-2022.yaml, which cites the paper;
+- "Methods, <section>" : a passage of the paper (Gardner et al. 2022, Nature 602:123),
+  taken by the author where the claims file does not give the detail (protocol, author 1.6);
+- "assumption" : a choice the paper leaves open, stated as such;
+- "standard choice" : a detail that cannot change an outcome.
+
+Data are streamed from the EBRAINS data proxy into memory; MATLAB string objects (MCOS) in
+the files are decoded with mat-io, which needs a path, so each file is written into an
+anonymous in-memory file (memfd), never to disk.
+"""
+import io
+import os
+import zipfile
+
+import fsspec
+import numpy as np
+from matio import load_from_mat
+from scipy import ndimage, sparse
+from scipy.spatial.distance import cdist, pdist, squareform
+
+KG_ID = "4080b78d-edc5-4ae4-8144-7f6de79930ea"  # EBRAINS:R5FR-EDG v1
+BASE = f"https://data-proxy.ebrains.eu/api/v1/public/datasets/{KG_ID}/"
+FIGSHARE_ZIP = "https://ndownloader.figshare.com/files/35078602"  # figshare 16764508 v6
+
+# The paper's recordings in the dataset, found by the session start and end times that the
+# paper's own deposit (figshare 16764508, *_sessions.txt) lists (claim recording-link).
+RECORDINGS = {
+    "Q": {"of": "navigation/of/25691_1.mat", "ww": "navigation/ww/25691_1.mat", "sleep": "sleep/25691_1.mat"},
+    "R day 1": {"of": "navigation/of/25843_1.mat", "ww": "navigation/ww/25843_1.mat"},
+    "R day 2": {"of": "navigation/of/25843_2.mat", "sleep": "sleep/25843_2.mat"},
+    "S": {"of": "navigation/of/25953_5.mat", "sleep": "sleep/25953_5.mat"},
+}
+# Paper module -> dataset cluster name, from the link claim (majority of matched cells).
+MODULES = {"R1": ("R", "grid_1"), "R2": ("R", "grid_2"), "R3": ("R", "grid_3"),
+           "Q1": ("Q", "grid_1"), "Q2": ("Q", "grid_2"), "S1": ("S", "grid_1")}
+
+
+# ----------------------------------------------------------------------------- loading
+def read_bytes(url, tries=5):
+    """Read a whole file into memory; the data proxy sometimes fails a request, so retry."""
+    import time as _t
+    for i in range(tries):
+        try:
+            with fsspec.open(url, "rb", block_size=2**22) as fh:
+                return fh.read()
+        except (FileNotFoundError, OSError) as e:
+            if i == tries - 1:
+                raise
+            print(f"retrying {url.split('/')[-1]} after: {type(e).__name__}")
+            _t.sleep(10 * (i + 1))
+
+
+def load_mat(relpath):
+    """Stream one .mat file of the dataset into memory and decode it (mat-io)."""
+    buf = read_bytes(BASE + "sharing_v4/" + relpath)
+    fd = os.memfd_create("mat")
+    mv = memoryview(buf)
+    n = 0
+    while n < len(buf):
+        n += os.write(fd, mv[n:])
+    del mv, buf
+    try:
+        return load_from_mat(f"/proc/self/fd/{fd}")
+    finally:
+        os.close(fd)
+
+
+def _s(x, default=""):
+    x = np.ravel(x)
+    return x[0] if x.size else default
+
+
+def load_session(relpath, keep_wv=False):
+    """Reduce a navigation file to what the analyses use."""
+    D = load_mat(relpath)["Dsession"][0, 0]
+    ses = D["sessions"][0, 0]
+    out = {
+        "file": relpath,
+        "t": D["t"].ravel().astype(float),
+        "x": D["x"].ravel().astype(float),
+        "y": D["y"].ravel().astype(float),
+        "hd": D["hd"].ravel().astype(float),
+        "speed": D["speed"].ravel().astype(float),
+        "start": float(_s(ses["startTime"])),
+        "end": float(_s(ses["endTime"])),
+        "session_name": str(_s(ses["name"])),
+        "units": [],
+    }
+    U = D["units"][0, 0]
+    for loc in U.dtype.names:
+        for u in U[loc].ravel():
+            names = u.dtype.names
+            rec = {
+                "id": str(_s(u["id"])),
+                "location": loc,
+                "ks2": str(_s(u["ks2Label"])),
+                "meanRate": float(_s(u["meanRate"])),
+                "nSpikes": int(_s(u["nSpikes"])),
+                "shank": int(_s(u["shank"])),
+                "spikes": np.ravel(u["spikeTimes"]).astype(float),
+                "module": str(_s(u["acorrClu"])) if "acorrClu" in names else "",
+                "isGrid": bool(_s(u["isGrid"], False)) if "isGrid" in names else False,
+                "cellType": str(_s(u["cellType"])) if "cellType" in names else "",
+            }
+            if keep_wv:
+                w = u["wv"]
+                rec["wv"] = np.asarray(w, dtype=float) if isinstance(w, np.ndarray) and w.dtype != object else None
+                rec["wv_class"] = type(w).__name__ if not isinstance(w, np.ndarray) else str(w.dtype)
+            out["units"].append(rec)
+    try:
+        g = D["unitAcorrClus"][0, 0]["grid"].ravel()
+        out["clusters"] = {str(_s(c["name"])): {"nUnits": int(_s(c["nUnits"])),
+                                                "spacing": float(_s(c["gridSpacingMeters"])),
+                                                "gridScore": float(_s(c["gridScore"]))} for c in g}
+    except Exception:
+        out["clusters"] = {}
+    del D
+    return out
+
+
+def load_sleep(relpath):
+    D = load_mat(relpath)["Dsleep"][0, 0]
+    tt = D["times"][0, 0]
+    out = {
+        "file": relpath,
+        "sws": np.atleast_2d(tt["sws"]).astype(float),
+        "rem": np.atleast_2d(tt["rem"]).astype(float),
+        "total": {k: float(_s(D["totalTime"][0, 0][k])) for k in ("sws", "rem")},
+        "ranges": np.atleast_2d(D["sessionTimeRanges"]).astype(float),
+        "units": {str(_s(u["id"])): np.ravel(u["spikeTimes"]).astype(float) for u in D["units"].ravel()},
+    }
+    del D
+    return out
+
+
+def load_figshare():
+    """The paper's own deposit (figshare 16764508, version 6): spike times of each module's
+    cells, pure and conjunctive, and the session lists. Read into memory."""
+    z = zipfile.ZipFile(io.BytesIO(read_bytes(FIGSHARE_ZIP)))
+    out = {}
+    for name in z.namelist():
+        key = name.split("/")[-1]
+        if key.endswith(".txt"):
+            out[key] = z.read(name).decode()
+        elif key.endswith(".npz"):
+            d = np.load(io.BytesIO(z.read(name)), allow_pickle=True)
+            out[key] = {m: {c: np.asarray(s, float) for c, s in d[m].item().items()}
+                        for m in d.files if m.startswith("spikes_mod")}
+    return out
+
+
+# ----------------------------------------------------------------------------- tuning
+def mvl(hd, hd_t, spikes, t):
+    """Head-direction mean vector length: 6 degree bins, smoothed with sigma 2 bins, wrapped
+    (Methods, Spatial position and direction tuning)."""
+    edges = np.linspace(-np.pi, np.pi, 61)
+    occ = np.histogram(hd, edges)[0] * 0.01
+    idx = np.clip(np.searchsorted(t, spikes), 0, len(t) - 1)
+    cnt = np.histogram(hd_t[idx], edges)[0]
+    with np.errstate(invalid="ignore", divide="ignore"):
+        f = np.where(occ > 0, cnt / occ, 0.0)
+    f = ndimage.gaussian_filter1d(f, 2, mode="wrap")
+    a = (edges[:-1] + edges[1:]) / 2
+    return float(np.abs(np.sum(f * np.exp(1j * a))) / np.sum(f)) if f.sum() > 0 else np.nan
+
+
+def spike_samples(t, spikes):
+    """Index of the tracking sample each spike falls in (spikes are kept by the dataset only
+    within the speed-filtered samples)."""
+    i = np.searchsorted(t, spikes - 0.005)
+    i = np.clip(i, 0, len(t) - 1)
+    ok = np.abs(t[i] - spikes) <= 0.0051
+    return i[ok]
+
+
+def rate_map(x, y, spk_idx, edges, dt=0.01, smooth=2.75, mask=None):
+    """Rate map with the closing and smoothing of Methods, Spatial position and direction
+    tuning: M1 holds visited rates, M2 ones; one closing on M2 with a disk; both smoothed with
+    a Gaussian of 2.75 bins; rate = M1 / M2."""
+    occ = np.histogram2d(x, y, [edges, edges])[0] * dt
+    cnt = np.histogram2d(x[spk_idx], y[spk_idx], [edges, edges])[0]
+    vis = occ > 0
+    if mask is not None:
+        vis = vis & mask
+    rm = np.zeros_like(occ)
+    rm[vis] = cnt[vis] / occ[vis]
+    m2 = np.pad(vis.astype(float), 1)
+    disk = np.array([[0, 1, 0], [1, 1, 1], [0, 1, 0]], bool)
+    m2 = ndimage.binary_closing(m2, structure=disk).astype(float)[1:-1, 1:-1]
+    m1 = rm.copy()
+    m1s = ndimage.gaussian_filter(m1, smooth, mode="constant")
+    m2s = ndimage.gaussian_filter(m2, smooth, mode="constant")
+    with np.errstate(invalid="ignore", divide="ignore"):
+        out = m1s / m2s
+    out[m2 == 0] = np.nan
+    return out
+
+
+def autocorr2d(rm):
+    """Spatial autocorrelogram (Pearson r at each lag, over overlapping valid bins), as in
+    Sargolini et al. 2006 (ref. 28)."""
+    v = np.isfinite(rm).astype(float)
+    r = np.where(np.isfinite(rm), rm, 0.0)
+    from scipy.signal import fftconvolve
+    fl = lambda a: a[::-1, ::-1]
+    n = fftconvolve(v, fl(v))
+    sx = fftconvolve(r, fl(v))
+    sy = fftconvolve(v, fl(r))
+    sxy = fftconvolve(r, fl(r))
+    sxx = fftconvolve(r * r, fl(v))
+    syy = fftconvolve(v, fl(r * r))
+    with np.errstate(invalid="ignore", divide="ignore"):
+        num = n * sxy - sx * sy
+        den = np.sqrt(np.clip(n * sxx - sx ** 2, 0, None)) * np.sqrt(np.clip(n * syy - sy ** 2, 0, None))
+        ac = num / den
+    ac[n < 20] = np.nan
+    return ac
+
+
+def grid_score(ac, mode="peaks"):
+    """Grid score of an autocorrelogram (Sargolini et al. 2006): min(r60, r120) minus
+    max(r30, r90, r150) of the correlation of the annulus with its rotations.
+    mode 'peaks': the annulus spans the six inner peaks (inner radius from the central peak's
+    edge, outer radius 1.25 times the mean peak distance, standard choice);
+    mode 'sweep': the maximum over annuli of outer radius from 0.4 to 1.0 of the map's half
+    width, inner radius from the central field (the expanding-annulus variant)."""
+    from scipy.ndimage import rotate
+    n = ac.shape[0]
+    c = (n - 1) / 2
+    yy, xx = np.mgrid[:n, :n]
+    rr = np.hypot(xx - c, yy - c)
+    acf = np.where(np.isfinite(ac), ac, 0)
+    # central field radius: first radius where the mean of the ring drops below 0.1... or minimum
+    prof = np.array([np.nanmean(ac[(rr >= k) & (rr < k + 1)]) for k in range(int(c))])
+    below = np.where(prof < 0.1)[0]
+    r_in = below[0] if below.size else 2
+    rots = {a: rotate(acf, a, reshape=False, order=1) for a in (30, 60, 90, 120, 150)}
+
+    def score(r_out):
+        m = (rr >= r_in) & (rr <= r_out) & np.isfinite(ac)
+        if m.sum() < 20:
+            return np.nan
+        rs = {a: np.corrcoef(acf[m], rots[a][m])[0, 1] for a in rots}
+        return min(rs[60], rs[120]) - max(rs[30], rs[90], rs[150])
+
+    if mode == "peaks":
+        mx = ndimage.maximum_filter(acf, size=5)
+        pk = np.argwhere((acf == mx) & (rr > r_in) & (acf > 0))
+        if len(pk) < 3:
+            return np.nan
+        d = np.sort(np.hypot(pk[:, 1] - c, pk[:, 0] - c))[:6]
+        return score(min(1.25 * d.mean(), c))
+    s = [score(f * c) for f in np.linspace(0.4, 1.0, 13) if f * c > r_in + 2]
+    return np.nanmax(s) if len(s) else np.nan
+
+
+# ----------------------------------------------------------------------------- population rates
+def smoothed_rates(spikes_list, t0, t1, sigma, dt=0.01):
+    """Spike counts in dt bins from t0 to t1, convolved with a Gaussian of sd sigma (s)."""
+    nb = int(np.ceil((t1 - t0) / dt))
+    R = np.zeros((nb, len(spikes_list)), np.float32)
+    for j, s in enumerate(spikes_list):
+        s = s[(s >= t0) & (s < t1)]
+        R[:, j] = np.bincount(((s - t0) / dt).astype(int), minlength=nb)[:nb]
+    if sigma > 0:
+        R = ndimage.gaussian_filter1d(R, sigma / dt, axis=0, mode="constant")
+    return R / dt
+
+
+def awake_rates(ses, units, sigma=0.05, step=5):
+    """Population vectors of awake data: 10 ms bins over the session, smoothed with sigma
+    (Methods, Preprocessing of population activity: 50 ms), kept where the dataset has a
+    tracking sample (speed above 5 cm/s, the dataset's own filter), sampled every `step`th
+    kept 10 ms bin (5 -> 50 ms)."""
+    t = ses["t"]
+    t0 = t[0] - 0.005
+    R = smoothed_rates([u["spikes"] for u in units], t0, t[-1] + 0.01, sigma)
+    idx = np.clip(np.round((t - t[0]) / 0.01).astype(int), 0, len(R) - 1)
+    keep = idx[::step]
+    return R[keep], keep
+
+
+def epoch_rates(spikes_list, epochs, sigma, step_s=0.05):
+    """Sleep population vectors: per epoch, smoothed with sigma and sampled every 50 ms,
+    epochs of a type concatenated (Methods, Preprocessing of population activity)."""
+    out = []
+    for a, b in epochs:
+        R = smoothed_rates(spikes_list, a, b, sigma)
+        out.append(R[::int(round(step_s / 0.01))])
+    return np.concatenate(out) if out else np.zeros((0, len(spikes_list)))
+
+
+# ----------------------------------------------------------------------------- topology
+def zscore(X):
+    X = np.asarray(X, float)
+    sd = X.std(0)
+    sd[sd == 0] = 1
+    return (X - X.mean(0)) / sd
+
+
+def pca(X, dim=6):
+    Xc = X - X.mean(0)
+    U, S, Vt = np.linalg.svd(Xc, full_matrices=False)
+    ev = S ** 2 / np.sum(S ** 2)
+    return Xc @ Vt[:dim].T, ev, Vt[:dim]
+
+
+def _knn_cosine(X, k, block=2000):
+    """k nearest neighbours by cosine distance, each point included as its own first
+    neighbour (as the authors' argsort over the full matrix gives)."""
+    Xn = X / np.linalg.norm(X, axis=1, keepdims=True)
+    n = len(X)
+    idx = np.zeros((n, k), np.int64)
+    dst = np.zeros((n, k), np.float64)
+    for a in range(0, n, block):
+        D = 1 - Xn[a:a + block] @ Xn.T
+        D[np.arange(D.shape[0]), np.arange(a, a + D.shape[0])] = 0
+        np.clip(D, 0, None, out=D)
+        p = np.argpartition(D, k - 1, axis=1)[:, :k]
+        dp = np.take_along_axis(D, p, 1)
+        o = np.argsort(dp, 1)
+        idx[a:a + block] = np.take_along_axis(p, o, 1)
+        dst[a:a + block] = np.take_along_axis(dp, o, 1)
+    return idx, dst
+
+
+def _fuzzy(knn_idx, knn_dst, n):
+    """UMAP fuzzy membership strengths, symmetrized (Methods, Preprocessing of population
+    activity; the formula given there, with local connectivity 0 as in the authors' code)."""
+    from umap.umap_ import smooth_knn_dist, compute_membership_strengths
+    sig, rho = smooth_knn_dist(knn_dst.astype(np.float32), float(knn_idx.shape[1]), local_connectivity=0)
+    r = compute_membership_strengths(knn_idx.astype(np.int32), knn_dst.astype(np.float32), sig, rho)
+    rows, cols, vals = r[0], r[1], r[2]
+    M = sparse.coo_matrix((vals, (rows, cols)), shape=(n, n)).tocsr()
+    M.eliminate_zeros()
+    Mt = M.T.tocsr()
+    return (M + Mt - M.multiply(Mt)).tocsr()
+
+
+def sample_denoising(X, k=1500, n_points=1200):
+    """Iteratively pick the point with the strongest summed membership of the remaining
+    points' neighbourhoods (Methods, Preprocessing of population activity; k = 1,500,
+    1,200 points; cosine distance)."""
+    n = len(X)
+    idx, dst = _knn_cosine(X, k)
+    M = _fuzzy(idx, dst, n)
+    F = np.asarray(M.sum(1)).ravel()
+    left = np.ones(n, bool)
+    inds = np.zeros(n_points, int)
+    for j in range(n_points):
+        Fm = np.where(left, F, -np.inf)
+        i = int(np.argmax(Fm))
+        inds[j] = i
+        left[i] = False
+        row = M.getrow(i)
+        F[row.indices] -= row.data
+    return inds
+
+
+def fuzzy_distance(Y, nbs=800):
+    """Distance matrix of the reduced cloud: negative log of the fuzzy membership at
+    k = 800 (Methods, Preprocessing of population activity)."""
+    n = len(Y)
+    D = squareform(pdist(Y, "cosine"))
+    knn = np.argsort(D, 1)[:, :nbs]
+    kd = np.take_along_axis(D, knn, 1)
+    M = _fuzzy(knn, kd, n).toarray()
+    with np.errstate(divide="ignore"):
+        d = -np.log(M)
+    np.fill_diagonal(d, 0)
+    return d
+
+
+def barcode(R, n_active=15000, dim=6, k=1500, n_points=1200, nbs=800, maxdim=2, cocycles=False,
+            return_all=False):
+    """The persistence pipeline of the Methods (Preprocessing of population activity;
+    Persistent cohomology): the n_active vectors of highest mean rate, z-scored, six PCs,
+    denoised to 1,200 points, fuzzy distances, Ripser with Z47 coefficients."""
+    from ripser import ripser
+    act = np.sort(np.argsort(R.mean(1))[-n_active:])
+    Z = zscore(R[act])
+    Y, ev, _ = pca(Z, dim)
+    ind = sample_denoising(Y, k, n_points)
+    d = fuzzy_distance(Y[ind], nbs)
+    fin = d[np.isfinite(d)]
+    d[~np.isfinite(d)] = fin.max() * 2
+    res = ripser(d, maxdim=maxdim, coeff=47, do_cocycles=cocycles, distance_matrix=True,
+                 thresh=fin.max())
+    if return_all:
+        return res, dict(active=act, ind=ind, dist=d, Z=Z, ev=ev)
+    return res["dgms"]
+
+
+def lifetimes(dgms):
+    out = []
+    for D in dgms:
+        L = D[:, 1] - D[:, 0]
+        L = np.where(np.isfinite(L), L, np.inf)
+        out.append(np.sort(L)[::-1])
+    return out
+
+
+def roll_shuffle(R, rng):
+    """Each cell's rate array rolled by an independent random length (Methods, Persistent
+    cohomology)."""
+    n = len(R)
+    S = np.empty_like(R)
+    for j in range(R.shape[1]):
+        S[:, j] = np.roll(R[:, j], rng.integers(0, n))
+    return S
+
+
+def toroidal_count(L, thr):
+    """Readings of fig1e: (a) exactly two H1 bars and one H2 bar above the shuffle threshold
+    (a single 0D bar being the infinite one); (b) at least the two longest H1 and the longest
+    H2 bar above it."""
+    n1 = int(np.sum(L[1] > thr[1]))
+    n2 = int(np.sum(L[2] > thr[2])) if len(L) > 2 else 0
+    a = (n1 == 2) and (n2 == 1)
+    b = (n1 >= 2) and (n2 >= 1)
+    return n1, n2, a, b
+
+
+# ----------------------------------------------------------------------------- decoding
+def decode_coords(res, info, n_points=1200, coeff=47):
+    """Cohomological decoding of the two longest H1 bars (Methods, Cohomological decoding):
+    the complex at birth + 0.99 lifetime of the second longest bar, cocycles lifted to
+    integers, smoothed by least squares (lsmr), giving circular coordinates on the 1,200
+    points."""
+    from scipy.sparse.linalg import lsmr
+    d = info["dist"]
+    dg = res["dgms"][1]
+    L = dg[:, 1] - dg[:, 0]
+    order = np.argsort(L)[::-1][:2]
+    thr = dg[order[1], 0] + 0.99 * (dg[order[1], 1] - dg[order[1], 0])
+    coords = np.zeros((2, n_points))
+    iu = np.triu_indices(n_points, 1)
+    for c, o in enumerate(order):
+        cyc = np.array(res["cocycles"][1][o], dtype=np.int64)
+        v = cyc[:, 2].copy()
+        v[coeff - v < v] -= coeff
+        E = {}
+        for (a, b), val in zip(cyc[:, :2], v):
+            E[(min(a, b), max(a, b))] = val if a > b else -val  # orientation as authors' d[i1,i0]
+        ii, jj = iu
+        ok = (d[ii, jj] <= thr) & (d[ii, jj] > 0)
+        ii, jj = ii[ok], jj[ok]
+        vals = np.array([E.get((a, b), 0) for a, b in zip(ii, jj)], float)
+        ne = len(ii)
+        A = sparse.coo_matrix((np.r_[-np.ones(ne), np.ones(ne)], (np.r_[np.arange(ne), np.arange(ne)], np.r_[ii, jj])),
+                              shape=(ne, n_points)).tocsr()
+        f = lsmr(A, vals)[0] % 1
+        coords[c] = f
+    return coords * 2 * np.pi
+
+
+def decoder_weights(coords, Zsel):
+    """Each cell's distribution over the 1,200 toroidal coordinates, weighted by its z-scored
+    rate at those points (Methods, Cohomological decoding)."""
+    return np.cos(coords)[None] * Zsel.T[:, None], np.sin(coords)[None] * Zsel.T[:, None]
+
+
+def decode(Zt, wc, ws, leave_out=None):
+    """Toroidal coordinates of z-scored activity vectors Zt (time x cells): the mass centre of
+    the summed distributions weighted by the activity."""
+    C = np.einsum("tn,nck->tc", Zt, wc)
+    S = np.einsum("tn,nck->tc", Zt, ws)
+    return np.arctan2(S, C) % (2 * np.pi)
+
+
+def decode_matrices(coords, Zsel):
+    """Per-cell sums of cos and sin of the 1,200 coordinates, weighted by the cell's z-scored
+    rate; decoding is then a matrix product."""
+    Cc = Zsel.T @ np.cos(coords).T  # cells x 2
+    Cs = Zsel.T @ np.sin(coords).T
+    return Cc, Cs
+
+
+def decode_fast(Zt, Cc, Cs, drop=None):
+    C = Zt @ Cc
+    S = Zt @ Cs
+    if drop is not None:
+        C = C - Zt[:, [drop]] * Cc[drop]
+        S = S - Zt[:, [drop]] * Cs[drop]
+    return np.arctan2(S, C) % (2 * np.pi)
+
+
+def decode_rates(ses, units, sigma=0.015):
+    """Activity for decoding: 15 ms Gaussian, 10 ms samples, z-scored, bins with no spike
+    from any cell excluded (Methods, Cohomological decoding). Returns z-scored rates, the
+    tracking-sample index of each kept bin, and raw counts."""
+    t = ses["t"]
+    t0 = t[0] - 0.005
+    nb = int(np.ceil((t[-1] + 0.01 - t0) / 0.01))
+    C = np.zeros((nb, len(units)), np.float32)
+    for j, u in enumerate(units):
+        s = u["spikes"]
+        s = s[(s >= t0) & (s < t0 + nb * 0.01)]
+        C[:, j] = np.bincount(((s - t0) / 0.01).astype(int), minlength=nb)[:nb]
+    R = ndimage.gaussian_filter1d(C, sigma / 0.01, axis=0, mode="constant")
+    idx = np.clip(np.round((t - t[0]) / 0.01).astype(int), 0, nb - 1)
+    R, C = R[idx], C[idx]
+    keep = C.sum(1) > 0
+    return zscore(R[keep]), np.where(keep)[0], C[keep]
+
+
+# ----------------------------------------------------------------------------- toroidal maps
+def torus_map(th, counts, nb=50, smooth=2.75):
+    """Toroidal rate map: nb x nb bins of the two angles, 'straightened' by shifting rows by
+    (y mod 2)/2 bins (Methods, Toroidal rate map visualization), tiled 3 x 3, smoothed with a
+    Gaussian of 2.75 bins (the authors' code, as the claims file gives), centre tile cut out."""
+    e = np.linspace(0, 2 * np.pi, nb + 1)
+    occ = np.histogram2d(th[:, 0], th[:, 1], [e, e])[0]
+    cnt = np.histogram2d(th[:, 0], th[:, 1], [e, e], weights=counts)[0]
+    with np.errstate(invalid="ignore", divide="ignore"):
+        m = np.where(occ > 0, cnt / occ, 0)
+    v = (occ > 0).astype(float)
+    T = np.tile(m, (3, 3))
+    V = np.tile(v, (3, 3))
+    Ts = ndimage.gaussian_filter(T, smooth)
+    Vs = ndimage.gaussian_filter(V, smooth)
+    with np.errstate(invalid="ignore", divide="ignore"):
+        out = (Ts / Vs)[nb:2 * nb, nb:2 * nb]
+    return np.nan_to_num(out)
+
+
+def centre_of_mass(th, counts, nb=50):
+    """Preferred toroidal location: the circular mean of the binned toroidal coordinates
+    weighted by the cell's mean spike count in each bin (Methods, Preservation of toroidal
+    tuning)."""
+    e = np.linspace(0, 2 * np.pi, nb + 1)
+    c = (e[:-1] + e[1:]) / 2
+    occ = np.histogram2d(th[:, 0], th[:, 1], [e, e])[0]
+    cnt = np.histogram2d(th[:, 0], th[:, 1], [e, e], weights=counts)[0]
+    y = np.where(occ > 0, cnt / np.maximum(occ, 1), 0)
+    a1 = np.angle(np.sum(y.sum(1) * np.exp(1j * c)))
+    a2 = np.angle(np.sum(y.sum(0) * np.exp(1j * c)))
+    return np.array([a1, a2]) % (2 * np.pi)
+
+
+def torus_distance(c1, c2):
+    """L2 norm of the wrapped angular differences (Methods, Preservation of toroidal
+    tuning; get_corr_dist in the authors' code), in degrees."""
+    d = np.abs(c1 - c2) % (2 * np.pi)
+    d = np.minimum(d, 2 * np.pi - d)
+    return np.degrees(np.sqrt(np.sum(d ** 2, axis=-1)))
+
+
+# ----------------------------------------------------------------------------- alignment
+def fit_cosine(x, y, theta, box=1.5, nbin=100, rng=None):
+    """Fit cos(omega t + k) on a grid rotated by angle th to cos of the mean decoded angle in
+    100 x 100 bins of the box, smoothed with sd 1 bin (Methods, Toroidal alignment): grid
+    search over omega in [1, 6], phase in [0, 360), angle in [0, 180), 10 steps each, then
+    SLSQP. Returns omega, phase, angle (degrees), mse and the orientation sign."""
+    from scipy.optimize import minimize
+    e = np.linspace(-box / 2, box / 2, nbin + 1)
+    S = np.histogram2d(x, y, [e, e], weights=np.sin(theta))[0]
+    C = np.histogram2d(x, y, [e, e], weights=np.cos(theta))[0]
+    S = ndimage.gaussian_filter(S, 1)
+    C = ndimage.gaussian_filter(C, 1)
+    occ = np.histogram2d(x, y, [e, e])[0]
+    ok = ndimage.gaussian_filter(occ, 1) > 0
+    target = np.cos(np.arctan2(S, C))[ok]
+    g = np.linspace(0, 1, nbin)  # box in units of its side; 1.5 m / omega period
+    X, Y = np.meshgrid(g, g, indexing="ij")
+    X, Y = X[ok], Y[ok]
+
+    best = None
+    for sign in (1, -1):
+        tg = target  # cos is even, so orientation is tested on the sine below
+        def f(p):
+            om, ph, th = p
+            u = X * np.cos(np.radians(th)) + Y * np.sin(np.radians(th))
+            return np.mean((np.cos(2 * np.pi * om * u + np.radians(ph)) - tg) ** 2)
+        grid = [(om, ph, th) for om in np.linspace(1, 6, 10) for ph in np.linspace(0, 360, 10, endpoint=False)
+                for th in np.linspace(0, 180, 10, endpoint=False)]
+        p0 = min(grid, key=f)
+        r = minimize(f, p0, method="SLSQP")
+        if best is None or r.fun < best[1]:
+            best = (r.x, r.fun)
+        break
+    om, ph, th = best[0]
+    return dict(omega=abs(om), phase=ph, angle=th % 180, mse=best[1], period=box / abs(om))
+
+
+def rhombus(fit1, fit2):
+    """Angle between the two decoded axes and the side lengths (periods). An angle above 90
+    degrees is mapped to its 60 degree partner (Methods, Toroidal alignment)."""
+    d = abs(fit1["angle"] - fit2["angle"]) % 180
+    d = min(d, 180 - d)
+    return d, fit1["period"], fit2["period"]
+
+
+# ----------------------------------------------------------------------------- information
+def skaggs_info(cov, counts, edges, dt=0.01):
+    """Information per spike over 15 x 15 bins (Methods, Information content; Skaggs)."""
+    occ = np.histogram2d(cov[:, 0], cov[:, 1], edges)[0]
+    cnt = np.histogram2d(cov[:, 0], cov[:, 1], edges, weights=counts)[0]
+    p = occ / occ.sum()
+    with np.errstate(invalid="ignore", divide="ignore"):
+        f = np.where(occ > 0, cnt / (occ * dt), 0)
+    fm = counts.sum() / (len(counts) * dt)
+    with np.errstate(invalid="ignore", divide="ignore"):
+        term = np.where(f > 0, p * f / fm * np.log2(f / fm), 0)
+    return float(np.nansum(term))
+
+
+# ----------------------------------------------------------------------------- spike trains
+def temporal_acorr(spikes, window=0.2, bin=0.001, sigma_ms=4.0):
+    """Temporal autocorrelogram of lags 0..window in 1 ms bins, divided by the zero-lag bin
+    which is then set to zero, Gaussian smoothed (Methods, Classification of grid cells)."""
+    s = np.sort(spikes)
+    nb = int(round(window / bin))
+    h = np.zeros(nb + 1)
+    for k in range(1, 200):
+        if k >= len(s):
+            break
+        d = s[k:] - s[:-k]
+        d = d[d <= window + bin / 2]
+        if d.size == 0:
+            break
+        h += np.bincount(np.round(d / bin).astype(int), minlength=nb + 1)[:nb + 1]
+    # zero-lag bin: the paper divides by it then sets it to zero; with distinct spikes the
+    # zero-lag count is the number of spikes (each spike with itself).
+    h[0] = len(s)
+    h = h / h[0]
+    h[0] = 0
+    if sigma_ms > 0:
+        h = ndimage.gaussian_filter1d(h, sigma_ms * 0.001 / bin, mode="nearest")
+    return h
+
+
+# ----------------------------------------------------------------------------- parallel barcodes
+_JOBS = {}
+
+
+def _run_job(args):
+    key, shuffle_seed, maxdim = args
+    import time as _t
+    t = _t.time()
+    R = _JOBS[key]
+    if shuffle_seed is not None:
+        R = roll_shuffle(R, np.random.default_rng(shuffle_seed))
+    L = lifetimes(barcode(R, maxdim=maxdim))
+    return key, shuffle_seed, L, _t.time() - t
+
+
+def run_barcodes(jobs, shuffle_seeds, workers=4):
+    """Barcode of each job's rate matrix (dimensions 0 to 2) and of one rolled shuffle per
+    seed, in parallel processes (fork). The first seed's shuffle is run to dimension 2; the
+    other seeds' shuffles to dimension 1 only, for time (a dimension-2 run takes about 75 s, a
+    dimension-1 run about 8 s). Returns {key: {"real": lifetimes, seed: lifetimes}} and run
+    times."""
+    import multiprocessing as mp
+    _JOBS.clear()
+    _JOBS.update(jobs)
+    tasks = [(k, None, 2) for k in jobs] + [(k, s, 2 if i == 0 else 1) for k in jobs
+                                            for i, s in enumerate(shuffle_seeds[k])]
+    tasks.sort(key=lambda x: -x[2])
+    out = {k: {} for k in jobs}
+    times = []
+    with mp.get_context("fork").Pool(workers) as pool:
+        for key, s, L, dt in pool.imap_unordered(_run_job, tasks):
+            out[key]["real" if s is None else s] = L
+            times.append(dt)
+    _JOBS.clear()
+    return out, times
+
+
+# ----------------------------------------------------------------------------- parametrizations
+def parametrize(R, n_active=15000):
+    """Toroidal parametrization of one module and condition: the persistence pipeline with
+    cocycles up to dimension 1 (the decoding uses only the H1 bars, as the authors' decoding
+    notebook does, maxdim = 1), cohomological decoding of the two longest H1 bars, and each
+    cell's cos and sin sums over the 1,200 points weighted by its z-scored rate there
+    (Methods, Cohomological decoding)."""
+    res, info = barcode(R, n_active=n_active, maxdim=1, cocycles=True, return_all=True)
+    coords = decode_coords(res, info)
+    Zsel = zscore(R[info["active"]][info["ind"]])
+    Cc, Cs = decode_matrices(coords, Zsel)
+    L = lifetimes(res["dgms"])
+    return dict(Cc=Cc, Cs=Cs, h1=L[1][:3])
+
+
+def epoch_decode_rates(spikes_list, epochs, sigma=0.015):
+    """Sleep activity for decoding: 15 ms Gaussian, 10 ms samples within each epoch, epochs
+    concatenated, z-scored, bins with no spike from any cell excluded. Returns z-scored rates
+    and raw counts."""
+    Rs, Cs = [], []
+    for a, b in epochs:
+        nb = int(np.ceil((b - a) / 0.01))
+        C = np.zeros((nb, len(spikes_list)), np.float32)
+        for j, s in enumerate(spikes_list):
+            s = s[(s >= a) & (s < a + nb * 0.01)]
+            C[:, j] = np.bincount(((s - a) / 0.01).astype(int), minlength=nb)[:nb]
+        Rs.append(ndimage.gaussian_filter1d(C, sigma / 0.01, axis=0, mode="constant"))
+        Cs.append(C)
+    R = np.concatenate(Rs)
+    C = np.concatenate(Cs)
+    keep = C.sum(1) > 0
+    return zscore(R[keep]), C[keep]
+
+
+def leave_one_out_coords(Z, P, j):
+    """Decoded coordinates without cell j (Methods, Cohomological decoding)."""
+    C = Z @ P["Cc"] - Z[:, [j]] * P["Cc"][j]
+    S = Z @ P["Cs"] - Z[:, [j]] * P["Cs"][j]
+    return np.arctan2(S, C) % (2 * np.pi)
+
+
+def _torus_maps():
+    out = []
+    for swap in (False, True):
+        for s1 in (1, -1):
+            for s2 in (1, -1):
+                for k in (-1, 0, 1):
+                    for kpos in (0, 1):
+                        M = np.array([[0, 1], [1, 0]]) if swap else np.eye(2, dtype=int)
+                        M = np.diag([s1, s2]) @ M
+                        Sh = np.eye(2, dtype=int)
+                        Sh[kpos, 1 - kpos] = k
+                        out.append(Sh @ M)
+    uniq = []
+    for M in out:
+        if not any((M == U).all() for U in uniq):
+            uniq.append(M)
+    return uniq
+
+
+TORUS_MAPS = _torus_maps()
+
+
+def align(ref, th):
+    """Alignment of one parametrization's coordinates to a reference frame (assumption; the
+    Methods align origins by the mean angular difference to the reference OF parametrization
+    applied to the same data, Toroidal alignment): over the automorphisms of the torus that
+    swap the axes, reverse them and shear one by the other, and a translation, choose the one
+    that best matches the reference coordinates of the same activity. Returns a function and
+    the mean residual 1 - cos."""
+    best = None
+    for M in TORUS_MAPS:
+        t2 = (th @ M.T) % (2 * np.pi)
+        off = np.angle(np.mean(np.exp(1j * (ref - t2)), 0))
+        res = float(np.mean(1 - np.cos(ref - t2 - off)))
+        if best is None or res < best[0]:
+            best = (res, M, off)
+    res, M, off = best
+    return (lambda x: (x @ M.T + off) % (2 * np.pi)), res
