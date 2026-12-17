@@ -1,0 +1,528 @@
+schema_version: 3
+id: reichmann-2022-01
+datasets:
+- archive: ebrains
+  id: VTP5-8J9
+  version: v1
+  doi: 10.25493/VTP5-8J9
+  relation: primary
+paper: doi:10.1186/s12915-022-01298-z
+date: '2026-12-17'
+entry: reichmann-2022
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-5
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/50106199044
+inputs:
+- what: The paper's Additional file 2 (12915_2022_1298_MOESM2_ESM.xlsx, 'Supporting data underlying Fig.
+    1-9 and Fig. S1-9'), the behavioural and morphometric values per fish, streamed from https://static-content.springer.com/esm/art%3A10.1186%2Fs12915-022-01298-z/MediaObjects/12915_2022_1298_MOESM2_ESM.xlsx
+  source: doi:10.1186/s12915-022-01298-z
+outcomes:
+- claim: sequencing-depth
+  outcome: blocked
+  blocked_by: too_large
+  notebook: reproduce_reichmann_2022.ipynb
+  output: claim:sequencing-depth
+  notes: The dataset has 48 samples, each with a read 1 and a read 2 file, as the claim states; the other
+    three values were not computed. Counting the raw reads means streaming and decompressing 181.5 GB;
+    at the measured 4.2 MB/s that is about 12 h for one stream and about 3 h for four, beyond the 60 minute
+    notebook limit and the time left in the run. From the reads per compressed byte in the first 32 MB
+    of three files, the notebook estimates 2.54e+09 reads over all read 1 and read 2 files (53.0 million
+    per sample), a rough estimate that decides nothing. The trimmed mean and mapping rate need Trim Galore
+    and STAR on every read (not runnable here). The dataset's descriptor gives trimmed and mapped values
+    (51.2 million, 70.3%) that differ from the paper's (42.9 million, 67.5%).
+- claim: figs3-cohort1-similar-aggression
+  outcome: reproduced
+  notebook: reproduce_reichmann_2022.ipynb
+  output: claim:figs3-cohort1-similar-aggression
+  measured:
+  - 608.86
+  - 429.52
+  notes: Mann-Whitney U, HAZ against LAZ, n = 6 per group; time with the mirror P = 0.180 (U = 9, rank-biserial
+    -0.50), distance P = 1.000, time immobile P = 1.000. Means LAZ 608.86 (SEM 108.16) s and HAZ 429.52
+    (SEM 91.58) s, both within tolerance. Exact and asymptotic P agree to two decimals.
+  deviations:
+  - Tested on the paper's Additional file 2 (12915_2022_1298_MOESM2_ESM.xlsx), as the claim's data field
+    says; the EBRAINS dataset holds no behavioural or morphometric values.
+- claim: figs5-cohort2-behaviour
+  outcome: reproduced
+  notebook: reproduce_reichmann_2022.ipynb
+  output: claim:figs5-cohort2-behaviour
+  measured:
+  - 1117.95
+  - 3.93
+  - 6
+  notes: Two-way ANOVA on time interacting with the mirror; phenotype F(1,20) = 110.487, P < 0.0001; sex
+    F = 0.015, P = 0.904; interaction P = 0.881. HAZ mean 1117.95 s, LAZ mean 3.93 s, 6 of 12 LAZ at 0
+    s. The dataset's batch 1 sample sheet (column 'Time_mirror zone_ s') holds the same 24 values and
+    gives the same ANOVA. Distance and time immobile differ by neither factor (phenotype P = 0.583 and
+    0.422).
+  deviations:
+  - Tested on the paper's Additional file 2 (12915_2022_1298_MOESM2_ESM.xlsx), as the claim's data field
+    says; the EBRAINS dataset holds no behavioural or morphometric values. The same values are in the
+    dataset's batch 1 sample sheet, and the notebook shows the test on both.
+- claim: fig1b-f0-variation
+  outcome: not_reproduced
+  notebook: reproduce_reichmann_2022.ipynb
+  output: claim:fig1b-f0-variation
+  measured:
+  - 178.06
+  - 0
+  notes: The range matches, 0 to 178.06 s. The sex comparison, a claim of absence judged on the Mann-Whitney
+    U test the criterion names, finds a difference; males 54.61 s (n = 17) against females 34.35 s (n
+    = 22), U = 260, P = 0.0400, rank-biserial 0.39. A Welch t test, which the paper does not name, gives
+    P = 0.101, so the outcome depends on the test; the paper names no test for this comparison. The sheet
+    holds 39 fish, 17 males and 22 females, where the paper states 40 with 18 males.
+  deviations:
+  - Tested on the paper's Additional file 2 (12915_2022_1298_MOESM2_ESM.xlsx), as the claim's data field
+    says; the EBRAINS dataset holds no behavioural or morphometric values.
+  - 39 F0 fish in Additional file 2, where the paper states 40.
+- claim: fig1c-f0-extremes
+  outcome: reproduced
+  notebook: reproduce_reichmann_2022.ipynb
+  output: claim:fig1c-f0-extremes
+  notes: Top 10 mean 95.33 s against bottom 10 mean 1.93 s, Mann-Whitney U = 100, P = 0.00018. The sheet's
+    values are the 10 highest and 10 lowest of the Fig. 1b sheet.
+  deviations:
+  - Tested on the paper's Additional file 2 (12915_2022_1298_MOESM2_ESM.xlsx), as the claim's data field
+    says; the EBRAINS dataset holds no behavioural or morphometric values.
+- claim: fig1dg-juvenile-heritability
+  outcome: reproduced
+  notebook: reproduce_reichmann_2022.ipynb
+  output: claim:fig1dg-juvenile-heritability
+  notes: Mann-Whitney U, HAZ against LAZ; F1 367.80 against 290.41 s, P = 0.036 (n 85 and 96); F2 577.86
+    against 555.46 s, P = 0.730 (n 100 each); F3 707.54 against 535.01 s, P = 0.0074 (n 38 and 98); F4
+    566.11 against 309.58 s, P = 0.0001 (n 34 and 88). The F4 LAZ count is 88, where the legend gives
+    90 as the upper bound of n.
+  deviations:
+  - Tested on the paper's Additional file 2 (12915_2022_1298_MOESM2_ESM.xlsx), as the claim's data field
+    says; the EBRAINS dataset holds no behavioural or morphometric values.
+- claim: fig1hk-adult-heritability
+  outcome: reproduced
+  notebook: reproduce_reichmann_2022.ipynb
+  output: claim:fig1hk-adult-heritability
+  notes: Mann-Whitney U, HAZ higher in every generation; F1 P = 0.0042, F2 P = 0.015, F3 P = 0.00003,
+    F4 P = 0.0036 (n 19 to 20 HAZ, 14 to 21 LAZ). The F1 LAZ count is 21, one more than the legend's n
+    = 19 to 20.
+  deviations:
+  - Tested on the paper's Additional file 2 (12915_2022_1298_MOESM2_ESM.xlsx), as the claim's data field
+    says; the EBRAINS dataset holds no behavioural or morphometric values.
+- claim: fig1-haz-increase-over-generations
+  outcome: reproduced
+  notebook: reproduce_reichmann_2022.ipynb
+  output: claim:fig1-haz-increase-over-generations
+  assumed: true
+  notes: Group means F1 to F4; juvenile HAZ 367.80, 577.86, 707.54, 566.11 s; juvenile LAZ 290.41, 555.46,
+    535.01, 309.58 s; adult HAZ 44.84, 100.68, 115.66, 143.93 s; adult LAZ 9.68, 50.31, 31.47, 81.45 s.
+    Under reading (b), F4 above F1, all four parts hold (juvenile LAZ F4/F1 = 1.07, inside the 25% band).
+    Under reading (a), a rise every generation, only adult HAZ holds; juvenile HAZ fall from F3 to F4.
+    The juvenile LAZ mean nearly doubles in F2 and F3 before returning, which the band on F1 and F4 alone
+    does not see.
+  deviations:
+  - Tested on the paper's Additional file 2 (12915_2022_1298_MOESM2_ESM.xlsx), as the claim's data field
+    says; the EBRAINS dataset holds no behavioural or morphometric values.
+  - The 25% band for 'stable' is the claims file's standard choice, which the paper does not make; the
+    outcome rests on it (assumed). The criterion's reading (b) gives the outcome; reading (a) does not
+    hold.
+- claim: fig1ln-prolonged-mirror
+  outcome: reproduced
+  notebook: reproduce_reichmann_2022.ipynb
+  output: claim:fig1ln-prolonged-mirror
+  notes: Mann-Whitney U, n = 30 per group; time with the mirror 793.53 against 193.25 s, P < 0.00001 (rank-biserial
+    0.85); distance P = 0.631; time immobile P = 0.569.
+  deviations:
+  - Tested on the paper's Additional file 2 (12915_2022_1298_MOESM2_ESM.xlsx), as the claim's data field
+    says; the EBRAINS dataset holds no behavioural or morphometric values.
+- claim: fig2ad-anxiety
+  outcome: reproduced
+  notebook: reproduce_reichmann_2022.ipynb
+  output: claim:fig2ad-anxiety
+  notes: Mann-Whitney U on time in the top zone; F1 9.64 against 18.79 s, P = 0.203; F2 92.70 against
+    77.92 s, P = 0.367; F3 56.80 against 16.34 s, P = 0.0091; F4 94.47 against 14.80 s, P = 0.00001. F3
+    and F4 are below the 0.01 bound.
+  deviations:
+  - Tested on the paper's Additional file 2 (12915_2022_1298_MOESM2_ESM.xlsx), as the claim's data field
+    says; the EBRAINS dataset holds no behavioural or morphometric values.
+- claim: fig2el-aggression-anxiety-correlation
+  outcome: not_reproduced
+  notebook: reproduce_reichmann_2022.ipynb
+  output: claim:fig2el-aggression-anxiety-correlation
+  notes: Pearson correlation of aggression duration with time in the top zone. HAZ F3 r = 0.649, P = 0.0027
+    (n 19); HAZ F4 r = 0.601, P = 0.0084 (n 18); both significant but positive, where the claim and the
+    paper's text say negative. HAZ F1 r = 0.267, P = 0.283; HAZ F2 r = 0.009, P = 0.969; LAZ F1 to F4
+    r = 0.106, 0.012, 0.399, 0.282, all P > 0.11. The positive sign is what the paper's interpretation
+    implies (more aggressive HAZ spend more time in the top zone, 'aggressive HAZ are also less anxious'),
+    so the text's 'negative' may describe aggression against anxiety. A Pearson r does not depend on which
+    column is which, so the sheet's column labels cannot change the sign. Every other part of the criterion
+    holds.
+  deviations:
+  - Tested on the paper's Additional file 2 (12915_2022_1298_MOESM2_ESM.xlsx), as the claim's data field
+    says; the EBRAINS dataset holds no behavioural or morphometric values.
+- claim: figs1-other-behaviour-similar
+  outcome: reproduced
+  notebook: reproduce_reichmann_2022.ipynb
+  output: claim:figs1-other-behaviour-similar
+  notes: Mann-Whitney U on the eight measures; P from 0.289 (nearest neighbour distance, rank-biserial
+    -0.31) to 0.931 (social interaction zone). n = 12, 9 shoals, 12 and 11 to 12 per group, as in the
+    legend.
+  deviations:
+  - Tested on the paper's Additional file 2 (12915_2022_1298_MOESM2_ESM.xlsx), as the claim's data field
+    says; the EBRAINS dataset holds no behavioural or morphometric values.
+- claim: fig9ab-body-size
+  outcome: reproduced
+  notebook: reproduce_reichmann_2022.ipynb
+  output: claim:fig9ab-body-size
+  notes: Two-way ANOVA. Standard length, HAZ 27.13 against LAZ 25.37, phenotype F(1,20) = 9.269, P = 0.0064
+    (sex P = 0.060). Height at nape, 5.66 against 5.25, F(1,20) = 8.371, P = 0.0090. Both F equal the
+    paper's.
+  deviations:
+  - Tested on the paper's Additional file 2 (12915_2022_1298_MOESM2_ESM.xlsx), as the claim's data field
+    says; the EBRAINS dataset holds no behavioural or morphometric values.
+- claim: fig9df-stripes
+  outcome: reproduced
+  notebook: reproduce_reichmann_2022.ipynb
+  output: claim:fig9df-stripes
+  notes: 2D stripe grayscale, phenotype F(1,20) = 20.508, P = 0.0002 (HAZ higher grayscale values, 64.15
+    and 51.38 against 33.26 and 37.62; the claim's 'darker' is the paper's word for this). X1V width,
+    phenotype F(1,20) = 10.195, P = 0.0046, HAZ wider. X1D width, interaction F(1,20) = 10.674, P = 0.0039;
+    Tukey, female HAZ below male HAZ (P = 0.0008), female LAZ (P = 0.0036) and male LAZ (P = 0.0032),
+    so readings (a) and (b) both hold. No Fig. S9 measure has a phenotype main effect (P from 0.092, tail
+    fin area, to 0.717). Whole body grayscale has a significant interaction (P = 0.030), but no Tukey
+    pair differs (smallest P = 0.055). 1D stripe width is not in Additional file 2, so it could not be
+    checked.
+  deviations:
+  - Tested on the paper's Additional file 2 (12915_2022_1298_MOESM2_ESM.xlsx), as the claim's data field
+    says; the EBRAINS dataset holds no behavioural or morphometric values.
+  - 1D stripe width, which the Methods say was measured, is not in Additional file 2 and is missing from
+    the check of other measures.
+- claim: figs9-sex-morphology
+  outcome: reproduced
+  notebook: reproduce_reichmann_2022.ipynb
+  output: claim:figs9-sex-morphology
+  notes: Two-way ANOVA sex main effects; 1V width F = 4.956, P = 0.038; 2V width F = 28.687, P < 0.0001;
+    X0 width F = 43.685, P < 0.0001; X1V width F = 10.827, P = 0.0037; anal fin F = 15.313, P = 0.0009;
+    grayscale of panel S9h F = 6.806, P = 0.017 and of panel S9i F = 5.002, P = 0.037, all equal to the
+    paper's F. Directions as stated (females wider 1V and 2V, narrower X0 and X1V, smaller anal fin).
+    By their F values panel h is the 2V and panel i the 1V grayscale; females have higher grayscale values
+    in h (137.46 against 122.55) and lower in i (83.06 against 100.00).
+  deviations:
+  - Tested on the paper's Additional file 2 (12915_2022_1298_MOESM2_ESM.xlsx), as the claim's data field
+    says; the EBRAINS dataset holds no behavioural or morphometric values.
+- claim: f0-few-degs
+  outcome: blocked
+  blocked_by: too_large
+  notes: Needs gene counts, which the dataset does not hold; it holds only the raw FASTQ files of the
+    48 samples (181.5 GB compressed). Making counts as the paper did (Trim Galore, STAR 2.7.2b on GRCz11,
+    HTSeq on Ensembl 99) means streaming all reads, which the notebook's timing puts at about 12 h for
+    one stream and about 3 h for four at the measured 4.2 MB/s, beyond the 60 minute notebook limit; STAR
+    also cannot be installed in the entry's locked pip environment (not runnable), and building its GRCz11
+    index needs about 30 GB of memory against the runner's 16 GB. Nothing of this claim was computed.
+- claim: fig3a-f4-baseline-pca
+  outcome: blocked
+  blocked_by: too_large
+  notes: Needs gene counts, which the dataset does not hold; it holds only the raw FASTQ files of the
+    48 samples (181.5 GB compressed). Making counts as the paper did (Trim Galore, STAR 2.7.2b on GRCz11,
+    HTSeq on Ensembl 99) means streaming all reads, which the notebook's timing puts at about 12 h for
+    one stream and about 3 h for four at the measured 4.2 MB/s, beyond the 60 minute notebook limit; STAR
+    also cannot be installed in the entry's locked pip environment (not runnable), and building its GRCz11
+    index needs about 30 GB of memory against the runner's 16 GB. Nothing of this claim was computed.
+- claim: fig3b-f4-baseline-degs
+  outcome: blocked
+  blocked_by: too_large
+  notes: Needs gene counts, which the dataset does not hold; it holds only the raw FASTQ files of the
+    48 samples (181.5 GB compressed). Making counts as the paper did (Trim Galore, STAR 2.7.2b on GRCz11,
+    HTSeq on Ensembl 99) means streaming all reads, which the notebook's timing puts at about 12 h for
+    one stream and about 3 h for four at the measured 4.2 MB/s, beyond the 60 minute notebook limit; STAR
+    also cannot be installed in the entry's locked pip environment (not runnable), and building its GRCz11
+    index needs about 30 GB of memory against the runner's 16 GB. Nothing of this claim was computed.
+- claim: fig3c-f4-baseline-clustering
+  outcome: blocked
+  blocked_by: too_large
+  notes: Needs gene counts, which the dataset does not hold; it holds only the raw FASTQ files of the
+    48 samples (181.5 GB compressed). Making counts as the paper did (Trim Galore, STAR 2.7.2b on GRCz11,
+    HTSeq on Ensembl 99) means streaming all reads, which the notebook's timing puts at about 12 h for
+    one stream and about 3 h for four at the measured 4.2 MB/s, beyond the 60 minute notebook limit; STAR
+    also cannot be installed in the entry's locked pip environment (not runnable), and building its GRCz11
+    index needs about 30 GB of memory against the runner's 16 GB. Nothing of this claim was computed.
+    It also depends on fig3b-f4-baseline-degs.
+- claim: fig3d-cohort1-pca
+  outcome: blocked
+  blocked_by: too_large
+  notes: Needs gene counts, which the dataset does not hold; it holds only the raw FASTQ files of the
+    48 samples (181.5 GB compressed). Making counts as the paper did (Trim Galore, STAR 2.7.2b on GRCz11,
+    HTSeq on Ensembl 99) means streaming all reads, which the notebook's timing puts at about 12 h for
+    one stream and about 3 h for four at the measured 4.2 MB/s, beyond the 60 minute notebook limit; STAR
+    also cannot be installed in the entry's locked pip environment (not runnable), and building its GRCz11
+    index needs about 30 GB of memory against the runner's 16 GB. Nothing of this claim was computed.
+    The cohort 1 sample sheet gives each sample's sex, so the sex part could be tested once counts exist.
+- claim: fig3g-cohort1-female-degs
+  outcome: blocked
+  blocked_by: too_large
+  notes: Needs gene counts, which the dataset does not hold; it holds only the raw FASTQ files of the
+    48 samples (181.5 GB compressed). Making counts as the paper did (Trim Galore, STAR 2.7.2b on GRCz11,
+    HTSeq on Ensembl 99) means streaming all reads, which the notebook's timing puts at about 12 h for
+    one stream and about 3 h for four at the measured 4.2 MB/s, beyond the 60 minute notebook limit; STAR
+    also cannot be installed in the entry's locked pip environment (not runnable), and building its GRCz11
+    index needs about 30 GB of memory against the runner's 16 GB. Nothing of this claim was computed.
+- claim: fig3h-cohort1-male-degs
+  outcome: blocked
+  blocked_by: too_large
+  notes: Needs gene counts, which the dataset does not hold; it holds only the raw FASTQ files of the
+    48 samples (181.5 GB compressed). Making counts as the paper did (Trim Galore, STAR 2.7.2b on GRCz11,
+    HTSeq on Ensembl 99) means streaming all reads, which the notebook's timing puts at about 12 h for
+    one stream and about 3 h for four at the measured 4.2 MB/s, beyond the 60 minute notebook limit; STAR
+    also cannot be installed in the entry's locked pip environment (not runnable), and building its GRCz11
+    index needs about 30 GB of memory against the runner's 16 GB. Nothing of this claim was computed.
+- claim: fig3ef-cohort1-clustering
+  outcome: blocked
+  blocked_by: too_large
+  notes: Needs gene counts, which the dataset does not hold; it holds only the raw FASTQ files of the
+    48 samples (181.5 GB compressed). Making counts as the paper did (Trim Galore, STAR 2.7.2b on GRCz11,
+    HTSeq on Ensembl 99) means streaming all reads, which the notebook's timing puts at about 12 h for
+    one stream and about 3 h for four at the measured 4.2 MB/s, beyond the 60 minute notebook limit; STAR
+    also cannot be installed in the entry's locked pip environment (not runnable), and building its GRCz11
+    index needs about 30 GB of memory against the runner's 16 GB. Nothing of this claim was computed.
+- claim: figs4-cohort1-sex-degs
+  outcome: blocked
+  blocked_by: too_large
+  notes: Needs gene counts, which the dataset does not hold; it holds only the raw FASTQ files of the
+    48 samples (181.5 GB compressed). Making counts as the paper did (Trim Galore, STAR 2.7.2b on GRCz11,
+    HTSeq on Ensembl 99) means streaming all reads, which the notebook's timing puts at about 12 h for
+    one stream and about 3 h for four at the measured 4.2 MB/s, beyond the 60 minute notebook limit; STAR
+    also cannot be installed in the entry's locked pip environment (not runnable), and building its GRCz11
+    index needs about 30 GB of memory against the runner's 16 GB. Nothing of this claim was computed.
+- claim: fig4a-cohort2-pca
+  outcome: blocked
+  blocked_by: too_large
+  notes: Needs gene counts, which the dataset does not hold; it holds only the raw FASTQ files of the
+    48 samples (181.5 GB compressed). Making counts as the paper did (Trim Galore, STAR 2.7.2b on GRCz11,
+    HTSeq on Ensembl 99) means streaming all reads, which the notebook's timing puts at about 12 h for
+    one stream and about 3 h for four at the measured 4.2 MB/s, beyond the 60 minute notebook limit; STAR
+    also cannot be installed in the entry's locked pip environment (not runnable), and building its GRCz11
+    index needs about 30 GB of memory against the runner's 16 GB. Nothing of this claim was computed.
+- claim: fig4bc-cohort2-female-degs
+  outcome: blocked
+  blocked_by: too_large
+  notes: Needs gene counts, which the dataset does not hold; it holds only the raw FASTQ files of the
+    48 samples (181.5 GB compressed). Making counts as the paper did (Trim Galore, STAR 2.7.2b on GRCz11,
+    HTSeq on Ensembl 99) means streaming all reads, which the notebook's timing puts at about 12 h for
+    one stream and about 3 h for four at the measured 4.2 MB/s, beyond the 60 minute notebook limit; STAR
+    also cannot be installed in the entry's locked pip environment (not runnable), and building its GRCz11
+    index needs about 30 GB of memory against the runner's 16 GB. Nothing of this claim was computed.
+- claim: fig4de-cohort2-male-degs
+  outcome: blocked
+  blocked_by: too_large
+  notes: Needs gene counts, which the dataset does not hold; it holds only the raw FASTQ files of the
+    48 samples (181.5 GB compressed). Making counts as the paper did (Trim Galore, STAR 2.7.2b on GRCz11,
+    HTSeq on Ensembl 99) means streaming all reads, which the notebook's timing puts at about 12 h for
+    one stream and about 3 h for four at the measured 4.2 MB/s, beyond the 60 minute notebook limit; STAR
+    also cannot be installed in the entry's locked pip environment (not runnable), and building its GRCz11
+    index needs about 30 GB of memory against the runner's 16 GB. Nothing of this claim was computed.
+- claim: figs6-s7-top-degs-as3mt
+  outcome: blocked
+  blocked_by: too_large
+  notes: Needs gene counts, which the dataset does not hold; it holds only the raw FASTQ files of the
+    48 samples (181.5 GB compressed). Making counts as the paper did (Trim Galore, STAR 2.7.2b on GRCz11,
+    HTSeq on Ensembl 99) means streaming all reads, which the notebook's timing puts at about 12 h for
+    one stream and about 3 h for four at the measured 4.2 MB/s, beyond the 60 minute notebook limit; STAR
+    also cannot be installed in the entry's locked pip environment (not runnable), and building its GRCz11
+    index needs about 30 GB of memory against the runner's 16 GB. Nothing of this claim was computed.
+- claim: fig4f-cohort2-sex-overlap
+  outcome: blocked
+  blocked_by: too_large
+  notes: Needs gene counts, which the dataset does not hold; it holds only the raw FASTQ files of the
+    48 samples (181.5 GB compressed). Making counts as the paper did (Trim Galore, STAR 2.7.2b on GRCz11,
+    HTSeq on Ensembl 99) means streaming all reads, which the notebook's timing puts at about 12 h for
+    one stream and about 3 h for four at the measured 4.2 MB/s, beyond the 60 minute notebook limit; STAR
+    also cannot be installed in the entry's locked pip environment (not runnable), and building its GRCz11
+    index needs about 30 GB of memory against the runner's 16 GB. Nothing of this claim was computed.
+- claim: fig4ghi-cohort2-sex-degs
+  outcome: blocked
+  blocked_by: too_large
+  notes: Needs gene counts, which the dataset does not hold; it holds only the raw FASTQ files of the
+    48 samples (181.5 GB compressed). Making counts as the paper did (Trim Galore, STAR 2.7.2b on GRCz11,
+    HTSeq on Ensembl 99) means streaming all reads, which the notebook's timing puts at about 12 h for
+    one stream and about 3 h for four at the measured 4.2 MB/s, beyond the 60 minute notebook limit; STAR
+    also cannot be installed in the entry's locked pip environment (not runnable), and building its GRCz11
+    index needs about 30 GB of memory against the runner's 16 GB. Nothing of this claim was computed.
+- claim: fig5-stable-breeding-degs
+  outcome: blocked
+  blocked_by: too_large
+  notes: Needs gene counts, which the dataset does not hold; it holds only the raw FASTQ files of the
+    48 samples (181.5 GB compressed). Making counts as the paper did (Trim Galore, STAR 2.7.2b on GRCz11,
+    HTSeq on Ensembl 99) means streaming all reads, which the notebook's timing puts at about 12 h for
+    one stream and about 3 h for four at the measured 4.2 MB/s, beyond the 60 minute notebook limit; STAR
+    also cannot be installed in the entry's locked pip environment (not runnable), and building its GRCz11
+    index needs about 30 GB of memory against the runner's 16 GB. Nothing of this claim was computed.
+- claim: mirror-induced-degs
+  outcome: blocked
+  blocked_by: too_large
+  notes: Needs gene counts, which the dataset does not hold; it holds only the raw FASTQ files of the
+    48 samples (181.5 GB compressed). Making counts as the paper did (Trim Galore, STAR 2.7.2b on GRCz11,
+    HTSeq on Ensembl 99) means streaming all reads, which the notebook's timing puts at about 12 h for
+    one stream and about 3 h for four at the measured 4.2 MB/s, beyond the 60 minute notebook limit; STAR
+    also cannot be installed in the entry's locked pip environment (not runnable), and building its GRCz11
+    index needs about 30 GB of memory against the runner's 16 GB. Nothing of this claim was computed.
+- claim: figs8-qpcr-validation
+  outcome: blocked
+  blocked_by: too_large
+  notes: Needs gene counts, which the dataset does not hold; it holds only the raw FASTQ files of the
+    48 samples (181.5 GB compressed). Making counts as the paper did (Trim Galore, STAR 2.7.2b on GRCz11,
+    HTSeq on Ensembl 99) means streaming all reads, which the notebook's timing puts at about 12 h for
+    one stream and about 3 h for four at the measured 4.2 MB/s, beyond the 60 minute notebook limit; STAR
+    also cannot be installed in the entry's locked pip environment (not runnable), and building its GRCz11
+    index needs about 30 GB of memory against the runner's 16 GB. Nothing of this claim was computed.
+    The qPCR log2 fold changes are in Additional file 2 (sheet Fig.S8), but the RNAseq side must come
+    from the dataset, through fig4de-cohort2-male-degs, which is blocked.
+- claim: fig6-david-female
+  outcome: blocked
+  blocked_by: too_large
+  notes: Needs gene counts, which the dataset does not hold; it holds only the raw FASTQ files of the
+    48 samples (181.5 GB compressed). Making counts as the paper did (Trim Galore, STAR 2.7.2b on GRCz11,
+    HTSeq on Ensembl 99) means streaming all reads, which the notebook's timing puts at about 12 h for
+    one stream and about 3 h for four at the measured 4.2 MB/s, beyond the 60 minute notebook limit; STAR
+    also cannot be installed in the entry's locked pip environment (not runnable), and building its GRCz11
+    index needs about 30 GB of memory against the runner's 16 GB. Nothing of this claim was computed.
+    DAVID would also need the current release in place of 6.8.
+- claim: fig7-david-male
+  outcome: blocked
+  blocked_by: too_large
+  notes: Needs gene counts, which the dataset does not hold; it holds only the raw FASTQ files of the
+    48 samples (181.5 GB compressed). Making counts as the paper did (Trim Galore, STAR 2.7.2b on GRCz11,
+    HTSeq on Ensembl 99) means streaming all reads, which the notebook's timing puts at about 12 h for
+    one stream and about 3 h for four at the measured 4.2 MB/s, beyond the 60 minute notebook limit; STAR
+    also cannot be installed in the entry's locked pip environment (not runnable), and building its GRCz11
+    index needs about 30 GB of memory against the runner's 16 GB. Nothing of this claim was computed.
+- claim: fig67-david-oxidoreductase-membrane
+  outcome: blocked
+  blocked_by: too_large
+  notes: Needs gene counts, which the dataset does not hold; it holds only the raw FASTQ files of the
+    48 samples (181.5 GB compressed). Making counts as the paper did (Trim Galore, STAR 2.7.2b on GRCz11,
+    HTSeq on Ensembl 99) means streaming all reads, which the notebook's timing puts at about 12 h for
+    one stream and about 3 h for four at the measured 4.2 MB/s, beyond the 60 minute notebook limit; STAR
+    also cannot be installed in the entry's locked pip environment (not runnable), and building its GRCz11
+    index needs about 30 GB of memory against the runner's 16 GB. Nothing of this claim was computed.
+- claim: david-sex-none
+  outcome: blocked
+  blocked_by: too_large
+  notes: Needs gene counts, which the dataset does not hold; it holds only the raw FASTQ files of the
+    48 samples (181.5 GB compressed). Making counts as the paper did (Trim Galore, STAR 2.7.2b on GRCz11,
+    HTSeq on Ensembl 99) means streaming all reads, which the notebook's timing puts at about 12 h for
+    one stream and about 3 h for four at the measured 4.2 MB/s, beyond the 60 minute notebook limit; STAR
+    also cannot be installed in the entry's locked pip environment (not runnable), and building its GRCz11
+    index needs about 30 GB of memory against the runner's 16 GB. Nothing of this claim was computed.
+- claim: immune-genes-up-in-haz
+  outcome: blocked
+  blocked_by: too_large
+  notes: Needs gene counts, which the dataset does not hold; it holds only the raw FASTQ files of the
+    48 samples (181.5 GB compressed). Making counts as the paper did (Trim Galore, STAR 2.7.2b on GRCz11,
+    HTSeq on Ensembl 99) means streaming all reads, which the notebook's timing puts at about 12 h for
+    one stream and about 3 h for four at the measured 4.2 MB/s, beyond the 60 minute notebook limit; STAR
+    also cannot be installed in the entry's locked pip environment (not runnable), and building its GRCz11
+    index needs about 30 GB of memory against the runner's 16 GB. Nothing of this claim was computed.
+- claim: fig8a-wgcna-modules
+  outcome: blocked
+  blocked_by: too_large
+  notes: Needs gene counts, which the dataset does not hold; it holds only the raw FASTQ files of the
+    48 samples (181.5 GB compressed). Making counts as the paper did (Trim Galore, STAR 2.7.2b on GRCz11,
+    HTSeq on Ensembl 99) means streaming all reads, which the notebook's timing puts at about 12 h for
+    one stream and about 3 h for four at the measured 4.2 MB/s, beyond the 60 minute notebook limit; STAR
+    also cannot be installed in the entry's locked pip environment (not runnable), and building its GRCz11
+    index needs about 30 GB of memory against the runner's 16 GB. Nothing of this claim was computed.
+    The per-fish aggression duration the WGCNA traits need is in the dataset's batch 1 sample sheet (equal
+    to Additional file 2, sheet FigS5a), so only the counts are missing.
+- claim: fig8b-magenta-module
+  outcome: blocked
+  blocked_by: too_large
+  notes: Needs gene counts, which the dataset does not hold; it holds only the raw FASTQ files of the
+    48 samples (181.5 GB compressed). Making counts as the paper did (Trim Galore, STAR 2.7.2b on GRCz11,
+    HTSeq on Ensembl 99) means streaming all reads, which the notebook's timing puts at about 12 h for
+    one stream and about 3 h for four at the measured 4.2 MB/s, beyond the 60 minute notebook limit; STAR
+    also cannot be installed in the entry's locked pip environment (not runnable), and building its GRCz11
+    index needs about 30 GB of memory against the runner's 16 GB. Nothing of this claim was computed.
+- claim: magenta-deg-overlap
+  outcome: blocked
+  blocked_by: too_large
+  notes: Needs gene counts, which the dataset does not hold; it holds only the raw FASTQ files of the
+    48 samples (181.5 GB compressed). Making counts as the paper did (Trim Galore, STAR 2.7.2b on GRCz11,
+    HTSeq on Ensembl 99) means streaming all reads, which the notebook's timing puts at about 12 h for
+    one stream and about 3 h for four at the measured 4.2 MB/s, beyond the 60 minute notebook limit; STAR
+    also cannot be installed in the entry's locked pip environment (not runnable), and building its GRCz11
+    index needs about 30 GB of memory against the runner's 16 GB. Nothing of this claim was computed.
+- claim: fig8cd-darkred-lightyellow
+  outcome: blocked
+  blocked_by: too_large
+  notes: Needs gene counts, which the dataset does not hold; it holds only the raw FASTQ files of the
+    48 samples (181.5 GB compressed). Making counts as the paper did (Trim Galore, STAR 2.7.2b on GRCz11,
+    HTSeq on Ensembl 99) means streaming all reads, which the notebook's timing puts at about 12 h for
+    one stream and about 3 h for four at the measured 4.2 MB/s, beyond the 60 minute notebook limit; STAR
+    also cannot be installed in the entry's locked pip environment (not runnable), and building its GRCz11
+    index needs about 30 GB of memory against the runner's 16 GB. Nothing of this claim was computed.
+- claim: wgcna-duration-modules
+  outcome: blocked
+  blocked_by: too_large
+  notes: Needs gene counts, which the dataset does not hold; it holds only the raw FASTQ files of the
+    48 samples (181.5 GB compressed). Making counts as the paper did (Trim Galore, STAR 2.7.2b on GRCz11,
+    HTSeq on Ensembl 99) means streaming all reads, which the notebook's timing puts at about 12 h for
+    one stream and about 3 h for four at the measured 4.2 MB/s, beyond the 60 minute notebook limit; STAR
+    also cannot be installed in the entry's locked pip environment (not runnable), and building its GRCz11
+    index needs about 30 GB of memory against the runner's 16 GB. Nothing of this claim was computed.
+- claim: fig8el-unique-modules
+  outcome: blocked
+  blocked_by: too_large
+  notes: Needs gene counts, which the dataset does not hold; it holds only the raw FASTQ files of the
+    48 samples (181.5 GB compressed). Making counts as the paper did (Trim Galore, STAR 2.7.2b on GRCz11,
+    HTSeq on Ensembl 99) means streaming all reads, which the notebook's timing puts at about 12 h for
+    one stream and about 3 h for four at the measured 4.2 MB/s, beyond the 60 minute notebook limit; STAR
+    also cannot be installed in the entry's locked pip environment (not runnable), and building its GRCz11
+    index needs about 30 GB of memory against the runner's 16 GB. Nothing of this claim was computed.
+findings:
+- kind: data_missing
+  about: data
+  severity: minor
+  statement: 'The dataset holds only the raw FASTQ files of the 48 samples (96 files, 181.5 GB) and four
+    sample sheets: no count table, alignment or mapping log. Every RNAseq analysis of the paper starts
+    from HTSeq counts, so a user must align all reads with STAR (or an equivalent) before any of them
+    can be repeated. Normalised counts for the 24 cohort 2 samples appear in the paper''s Additional file
+    2 (sheet Fig.8), not in the dataset.'
+  notebook: reproduce_reichmann_2022.ipynb
+  output: finding-raw-reads-only
+- kind: metadata_insufficient
+  about: data
+  severity: minor
+  statement: The batch 2 sample sheets give no sex for the 6 F0 and 6 F4 baseline samples, and no behaviour
+    for any batch 2 sample, so the cohort 1 mirror times of the paper's Fig. S3 cannot be linked to the
+    sequenced fish. Three batch 2 sample names repeat across experiments (F0_HAZ14 and F4_HAZ14_cohort1,
+    F0_HAZ15 and F4_HAZ15_cohort1, F4_HAZ29_baseline and F4_HAZ29_cohort1); nothing says whether the numbers
+    identify fish.
+  notebook: reproduce_reichmann_2022.ipynb
+  output: finding-sample-sheet-gaps
+- kind: other
+  about: data
+  severity: minor
+  statement: The dataset's descriptor gives read numbers after trimming of mean 51.2 million (stdev 23.8,
+    min 19.8, max 125.0) and 70.3% uniquely mapped, where the paper's Methods give 42.9 million (stdev
+    20.3, min 14.2, max 125.0) and 67.5%. The reads were not counted here, so which is right is not known.
+  notebook: reproduce_reichmann_2022.ipynb
+  output: finding-descriptor-read-numbers
+- kind: paper_inconsistency
+  statement: The paper says the HAZ correlation between aggression duration and time in the top zone is
+    negative in F3 and F4 (Results, 'Selective breeding for mirror aggression co-selects for anxiety'),
+    but its Additional file 2 values give r = 0.649 and 0.601, positive, as its own conclusion that aggressive
+    HAZ are less anxious implies.
+- kind: paper_inconsistency
+  statement: The paper and the descriptor state 40 F0 fish (22 females, 18 males); the Fig. 1b sheet of
+    Additional file 2 holds 39 (22 females, 17 males). On these 39 the Mann-Whitney test finds a sex difference
+    (P = 0.040) where the paper reports none.
+- kind: methods_unavailable
+  statement: Question for the authors. The paper says juvenile LAZ aggression 'remained stable' and HAZ
+    became more aggressive over generations without a test or a definition. The juvenile LAZ means are
+    290, 555, 535 and 310 s from F1 to F4, and the juvenile HAZ mean falls from F3 to F4. Was a trend
+    test used, and what was meant by stable?
