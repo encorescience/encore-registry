@@ -1,0 +1,689 @@
+# Claims for Oude Lohuis, Marchesi, Pennartz & Olcese (2022), "Functional (ir)Relevance of Posterior
+# Parietal Cortex during Audiovisual Change Detection", J Neurosci 42(26):5229-5245, on EBRAINS
+# dataset 10.25493/Q8R8-24V. Written by an agent (model "claude-opus-5-5", Claude Code, runner
+# "GitHub Actions"), 2026-12-17, protocol as stated in docs/protocol.md (pilot-20).
+#
+# Text read: the version of record, from the PDF supplied by a person, as extracted to
+# paper/10.1523-jneurosci.2150-21.2022.txt: main text, Materials and Methods, figure legends and
+# Table 1. The paper has no supplement or Extended Data. The PDF could not be rendered in this run,
+# so figure values that appear only in a panel (the Venn percentages of Figure 3E, bar heights) were
+# not read; claims rest on the text and legends.
+#
+# Code read: none. The paper links no code; it says "The data and code that support the findings
+# of this study are available from authors M.N.O.L., C.M.A.P. and U.O., on reasonable request."
+# Every method below is from the Methods and legends; what they leave open is named in the
+# criterion with the readings the text allows.
+#
+# Data the paper used, as it reports them. 24 male mice (PVcre, and PVcre x Ai9 F1), head-fixed,
+# water-deprived. Task: a drifting grating (1.5 Hz, 0.08 cpd, 70% contrast) and a Shepard tone are
+# presented continuously; a trial is an instantaneous change of grating orientation (visual) or of
+# tone centre frequency (auditory), or no change (catch, 8%; visual 46%, auditory 46%), with a
+# 1500 ms response window; licks to one spout report visual changes and to the other auditory
+# changes (side counterbalanced across mice). Intertrial interval exponential, mean 6 s, 3 to 20 s.
+# Recording sessions used two levels of change per modality (threshold and maximal); psychometric
+# sessions used four or five. Cohorts: multisensory trained (MST, n = 17) and noncontingently
+# exposed (NE, n = 7), rewarded for licks in a hidden window decorrelated from the stimuli. In a
+# subset of sessions 25% of trials were conflict (audiovisual) trials, both spouts rewarded. The
+# last 20 trials of each session (unresponsiveness) are discarded; sessions are excluded for a
+# false alarm rate above 50% or a hit rate of 30% or less on maximal visual or auditory changes.
+# Recordings: 32- or 64-channel NeuroNexus arrays in left PPC (and V1), 32 kHz, Klusta and Phy;
+# single units kept with isolation distance above 10, under 0.1% of spikes within 1.5 ms, and
+# spikes in more than 90 of 100 session bins: 671 PPC neurons from 14 animals over 32 sessions
+# (218 NE, 453 MST). Pupil area from DeepLabCut on 25 Hz video. Optogenetics: ChR2 in PV cells,
+# bilateral 473 nm light through thinned skull, 50% of trials, from stimulus onset to the choice;
+# PPC 10 ms pulses at 20 Hz; V1 variable pulses averaging 20 Hz at 75% duty cycle; separate
+# cohorts for V1 and PPC; 5 animals with PPC inactivation. Measured variables: spike times,
+# lick times and sides, reward times, trial type, amount and identity of change, photostimulation,
+# pupil area, laminar depth of units.
+#
+# The dataset is described on EBRAINS as "Audio-visual change detection task in mice", with
+# behaviour, optogenetic silencing of V1 and PPC, muscimol in auditory cortex, multi-area recordings
+# (~3000 neurons) and video. It is a larger deposit than this paper; which of its sessions are this
+# paper's PPC recordings, NE sessions and PPC or V1 inactivation sessions is the author's to find.
+#
+# Statistics. The paper reports Bayes factors (BF) for most tests, with BF > 3 read as support for
+# an effect and BF < 1/3 as evidence of absence (Methods, Statistics). The schema records only
+# p-values and intervals, so Bayesian results are given in the criteria and as expected values,
+# and `statistics` holds the frequentist tests (chi-square, permutation and Wilcoxon tests).
+# The paper says frequentist tests gave "nearly identical results, except for one statistical test
+# in Figure 8C".
+#
+# Open details shared by many claims, with the readings named.
+# - Bayesian t-test prior (Methods, Statistics, citing Rouder et al. 2009): the scale of the
+#   Cauchy (JZS) prior is not given. Readings: (a) r = 0.707, the usual default; (b) r = 1, as in
+#   Rouder et al. 2009. Bayesian ANOVA and Bayesian correlation priors are likewise not given; the
+#   standard defaults (JZS, r = 0.5 for fixed effects; stretched beta width 1 for correlation) are
+#   used and named as a standard choice.
+# - Signal detection model (Methods, Behavior: analysis of performance): d' and criterion per
+#   modality from the multialternative detection model of Sridharan et al. 2014, fit to the response
+#   rates of each session; the fitting procedure (likelihood or least squares on rates) is in that
+#   paper and not restated. Readings: (a) maximum likelihood on trial counts; (b) least squares on
+#   response rates.
+schema_version: 2
+paper: doi:10.1523/jneurosci.2150-21.2022
+claims:
+- id: behavior-reaction-times
+  statement: Trained mice respond quickly, with a median reaction time of 324 ms across all auditory
+    hits and 407 ms across all visual hits.
+  source: Materials and Methods, Audiovisual change detection task, paragraph 3
+  quote: median reaction time was 324 ms across all auditory hits and 407 ms across all visual hits
+  expected:
+  - quantity: median reaction time, all auditory hits
+    value: 324
+    tolerance: 32.4
+    unit: ms
+  - quantity: median reaction time, all visual hits
+    value: 407
+    tolerance: 40.7
+    unit: ms
+  criterion: Reaction time is the time from stimulus change to the first lick on the correct side
+    within the 1500 ms window (Methods). Open which sessions are pooled. Readings (a) all MST
+    sessions after the exclusions of the Methods; (b) all MST sessions with control trials only
+    where photostimulation was used. Reproduced when both medians are within tolerance under one
+    reading.
+- id: behavior-lateralized-licks
+  statement: Mice lateralized their licks well, with 10.5% errors at the visual lick spout and 14.9%
+    errors at the auditory lick spout.
+  source: Results, paragraph 2 (page 7)
+  quote: Mice lateralized their licks well, with occasional licks to the incorrect spout (10.5%
+    errors at the visual lick spout, 14.9% errors at the auditory lick spout)
+  expected:
+  - quantity: error rate at the visual lick spout
+    value: 10.5
+    tolerance: 1.05
+    unit: '%'
+  - quantity: error rate at the auditory lick spout
+    value: 14.9
+    tolerance: 1.49
+    unit: '%'
+  criterion: The paper does not define the denominator. Readings (a) licks (first responses) to the
+    visual spout on auditory trials as a fraction of all first responses to the visual spout on
+    visual and auditory trials, and likewise for the auditory spout; (b) first responses to the
+    visual spout as a fraction of all auditory trials (and to the auditory spout as a fraction of
+    visual trials); (c) as (a) or (b) over the psychometric sessions of Figure 1A only. Reproduced
+    when both values are within tolerance under one reading.
+- id: fig1a-performance-increases-with-change
+  statement: Trained mice selectively report orientation and frequency changes, and their hit rate
+    increases with the amount of change.
+  source: Results, paragraph 1; Figure 1A
+  quote: Trained animals selectively reported both orientation and frequency changes and performance
+    increased as a function of the amount of change
+  criterion: From the psychometric sessions (four or five levels of change per modality), per
+    session the hit rate (correct-spout responses) at each level. Reproduced when, in the majority
+    of MST mice with such sessions, the hit rate at the maximal change exceeds that at the smallest
+    change in both modalities, and correct-spout responses exceed wrong-spout responses at the
+    maximal change in both modalities.
+- id: fig1e-more-responsive-in-trained
+  statement: The fraction of PPC neurons responding to visual changes rises from 5% in NE mice to
+    29.3% in MST mice, and to auditory changes from 31.6% to 39.3%.
+  source: Results, paragraph 3 (page 7); Figure 1D,E
+  quote: the fraction of neurons responding to visual stimuli with changes in firing rate
+    significantly increased from 5% in naive animals to 29.3% in trained animals, and from 31.6% to
+    39.3% for auditory stimuli
+  expected:
+  - quantity: fraction of NE neurons responsive to visual changes
+    value: 5
+    tolerance: 0.5
+    unit: '%'
+  - quantity: fraction of MST neurons responsive to visual changes
+    value: 29.3
+    tolerance: 2.93
+    unit: '%'
+  - quantity: fraction of NE neurons responsive to auditory changes
+    value: 31.6
+    tolerance: 3.16
+    unit: '%'
+  - quantity: fraction of MST neurons responsive to auditory changes
+    value: 39.3
+    tolerance: 3.93
+    unit: '%'
+  criterion: Per neuron (218 NE, 453 MST), a Bayesian paired one-sided t-test of the firing rate
+    from -500 to 0 ms against 0 to 500 ms around stimulus change over trials, one test for an
+    increase and one for a decrease, responsive when BF > 3 (Figure 1E legend). A neuron is counted
+    responsive when it is increased or decreased. Open which trials form a modality's set.
+    Readings (a) all trials of that modality (threshold and maximal, all outcomes); (b) maximal
+    changes only. The prior scale is open (shared readings, above). Reproduced when all four
+    fractions are within tolerance under one reading; partially reproduced when the visual
+    increase from NE to MST holds (claim fig1e-chi2-tests) but some fraction is outside tolerance.
+- id: fig1e-chi2-tests
+  statement: The fractions of PPC neurons with increased or decreased firing to visual changes, and
+    with increased firing to auditory changes, are larger in MST than in NE mice; the fraction with
+    decreased firing to auditory changes is not.
+  source: Figure 1E legend
+  quote: is increased in MST versus NE animals
+  statistics:
+  - about: visual increase, MST against NE
+    test: chi-square two-sample test
+    p: 0.001
+    p_relation: <
+    n: 453 MST and 218 NE neurons
+  - about: visual decrease, MST against NE
+    test: chi-square two-sample test
+    p: 0.003
+    n: 453 MST and 218 NE neurons
+  - about: auditory increase, MST against NE
+    test: chi-square two-sample test
+    p: 0.031
+    n: 453 MST and 218 NE neurons
+  - about: auditory decrease, MST against NE
+    test: chi-square two-sample test
+    p: 0.998
+    n: 453 MST and 218 NE neurons
+  depends_on:
+  - fig1e-more-responsive-in-trained
+  criterion: Responsive neurons as in fig1e-more-responsive-in-trained, separately for increase
+    and decrease. A chi-square test of the 2 x 2 table (cohort by responsive) for each of the four
+    fractions. Open whether a continuity correction was applied; readings (a) without, (b) with
+    Yates correction. Reproduced when, under one reading, the three increases are significant at
+    p < 0.05 with the MST fraction higher, and the auditory decrease is not significant; partially
+    reproduced when two of the three hold.
+- id: fig1f-modulation-amplitude
+  statement: In trained mice, neurons with increased and with decreased firing show a larger
+    amplitude of modulation to visual and auditory changes than in naive mice.
+  source: Figure 1F legend
+  quote: z-scored firing rate for neurons with increased and decreased rate for visual and auditory
+    trials separately shows increased amplitude of modulation for trained versus naive mice
+  depends_on:
+  - fig1e-more-responsive-in-trained
+  criterion: Activity binned at 1 ms, convolved with a Gaussian of 50 ms SD and z-scored to the
+    baseline from -1 to -0.2 s (Methods, Neural data processing), averaged over responsive neurons of
+    each set. The paper gives no test. Reproduced when the mean z-scored rate from 0 to 500 ms is
+    further from zero in MST than in NE for at least three of the four sets (visual increase,
+    visual decrease, auditory increase, auditory decrease).
+- id: fig2-no-laterality
+  statement: The rise in responsive PPC neurons in trained mice does not depend on which lick spout
+    is contralateral to the recorded hemisphere.
+  source: Results, paragraph 3 (page 7); Figure 2E
+  quote: The rise in the fraction of significantly responsive neurons was not significantly
+    different based on laterality
+  statistics:
+  - about: contralateral to auditory spout, visual decrease
+    test: chi-square two-sample test
+    p: 0.0149
+  - about: contralateral to auditory spout, auditory increase
+    test: chi-square two-sample test
+    p: 0.018
+  - about: contralateral to auditory spout, auditory decrease
+    test: chi-square two-sample test
+    p: 0.424
+  - about: contralateral to visual spout, auditory decrease
+    test: chi-square two-sample test
+    p: 0.143
+  expected:
+  - quantity: Bayes factor, contralateral against ipsilateral rise in responsive fraction
+    value: 0.35
+    tolerance: 0.035
+  depends_on:
+  - fig1e-chi2-tests
+  criterion: MST neurons split by the modality-side pairing of their mouse (PPC is in the left
+    hemisphere), and the tests of fig1e-chi2-tests repeated per group against all NE neurons
+    (Figure 2C,D; the visual increase and, for the visual group, visual decrease and auditory
+    increase have p < 0.001). For Figure 2E, the rise (MST minus NE) of each of the 8 fractions
+    (2 modalities x increase or decrease x 2 pairings) is labelled contralateral or ipsilateral by
+    whether that modality's spout is on the right; a Bayesian t-test of contralateral against
+    ipsilateral rises (n = 8 fractions). Open whether paired or unpaired; readings (a) paired by
+    modality and direction, (b) unpaired. A claim of absence; reproduced when BF < 3 (the test
+    does not find the effect) and the six significant chi-square results of Figure 2C,D hold at
+    p < 0.05 with the auditory decreases not significant; BF is reported either way.
+- id: fig3-encoding-model-fit
+  statement: A kernel-based encoding model explains on average 46.1% of the trial-averaged and 11.6%
+    of the trial-to-trial firing rate variance of PPC neurons from 0 to 500 ms after stimulus.
+  source: Results, Sensory and behavioral correlates are heterogeneously distributed across single
+    parietal neurons, paragraph 1
+  quote: This model accurately predicted single neuron firing rates (Fig. 3A, dashed lines),
+    explaining on average 46.1% of trial-averaged and 11.6% of trial-to-trial firing rate variance
+    during 0-500 ms after stimulus
+  expected:
+  - quantity: mean explained variance, trial-averaged
+    value: 46.1
+    tolerance: 4.61
+    unit: '%'
+  - quantity: mean explained variance, single trials
+    value: 11.6
+    tolerance: 1.16
+    unit: '%'
+  criterion: The model of the Methods (Single-neuron encoding model). Spikes in 25 ms bins
+    convolved with a Gaussian of 50 ms SD, -0.5 to 2 s around stimulus change, trials concatenated.
+    Predictors as raised-cosine kernels; per combination of orientation or frequency and amount of
+    change, 2 kernels of 100 ms SD over 0 to 200 ms and 10 kernels of 200 ms SD over 0 to 2000 ms;
+    reward 10 kernels over 0 to 2000 ms after change in hit trials (visual and auditory) and 10
+    over -500 to 1500 ms around reward; licks 3 kernels over -200 to 400 ms per side; z-scored pupil
+    area at offsets 0, -800 and -400 ms; three binary history predictors over the trial (previous
+    modality, reward, choice); trial number. Poisson GLM with glmnet, elastic net alpha 0.95, 5-fold
+    cross-validation, lambda the largest within 1 SE of the minimum error. Cross-validated EV over
+    single-trial bins, and over the concatenated averages of visual and auditory hits and misses.
+    Open, with readings. (1) The kernel spacing (centres evenly spread over each span is the
+    standard choice). (2) Which neurons; the legend of Figure 3G says N = 483, while Figure 1
+    counts 453 MST neurons; readings (a) all MST neurons, (b) MST neurons of sessions with pupil
+    video. (3) Whether EV is restricted to 0 to 500 ms; the Results say so; readings (a) EV over
+    bins from 0 to 500 ms only, (b) model fit on -0.5 to 2 s and EV computed on 0 to 500 ms. EV is
+    1 minus residual variance over total variance (a standard choice). Reproduced when both means
+    are within tolerance under one reading.
+- id: fig3d-variance-by-predictor
+  statement: The trial-to-trial variance explained is shared by visual (12.1%) and auditory (23.4%)
+    stimulus features, reward (37.6%), licking (7.8%), pupil size (16.3%) and trial history (2.9%),
+    and differs between predictor groups.
+  source: Results, Sensory and behavioral correlates are heterogeneously distributed across single
+    parietal neurons, paragraph 1; Figure 3D
+  quote: This trial-to-trial variance was jointly explained by visual (12.1%) and auditory (23.4%)
+    stimulus features, as well as reward (37.6%), licking movement (7.8%), pupil size (16.3%), and
+    trial history (stimulus, choice, and reward on the previous trial; 2.9%)
+  depends_on:
+  - fig3-encoding-model-fit
+  expected:
+  - quantity: share of explained variance, visual
+    value: 12.1
+    tolerance: 1.21
+    unit: '%'
+  - quantity: share of explained variance, auditory
+    value: 23.4
+    tolerance: 2.34
+    unit: '%'
+  - quantity: share of explained variance, reward
+    value: 37.6
+    tolerance: 3.76
+    unit: '%'
+  - quantity: share of explained variance, licking
+    value: 7.8
+    tolerance: 0.78
+    unit: '%'
+  - quantity: share of explained variance, pupil size
+    value: 16.3
+    tolerance: 1.63
+    unit: '%'
+  - quantity: share of explained variance, trial history
+    value: 2.9
+    tolerance: 0.29
+    unit: '%'
+  criterion: Per neuron and predictor group, the single-trial EV of the prediction from that group's
+    weights alone (Methods), 0 to 500 ms after change. The percentages sum to 100.1, so they are
+    read as each group's share of the summed group EV. Readings (a) share of the sum of the mean
+    group EVs over neurons; (b) mean over neurons of each neuron's shares. A Bayesian ANOVA with
+    predictor group as factor (BF = 7.9e13 in the paper). Reproduced when, under one reading, all
+    six shares are within tolerance and the ANOVA gives BF > 3; partially reproduced when the
+    ranking reward > auditory > pupil > visual > licking > history holds but some share is outside
+    tolerance.
+- id: fig3e-mixed-selectivity
+  statement: Visual, auditory and reward encoding are mixed across PPC neurons, with some neurons
+    encoding one variable and others two or all three.
+  source: Results, Sensory and behavioral correlates are heterogeneously distributed across single
+    parietal neurons, paragraph 1; Figure 3E,F
+  quote: We found a mixed profile, with some neurons coding a single variable, while other neurons
+    encoded two or all three of these variables simultaneously
+  depends_on:
+  - fig3-encoding-model-fit
+  criterion: A neuron encodes a variable when the single-trial EV of that group exceeds the 99th
+    percentile of EV computed against 1000 trial shuffles (Methods). Reproduced when every one of
+    the seven Venn regions (visual, auditory, reward alone and in each combination) holds at least
+    one neuron, and at least 5% of neurons encode two or more of the three.
+- id: fig3h-joint-encoding-above-chance
+  statement: Fewer neurons than expected by chance encode auditory features alone (14%) or reward
+    alone (11%), and more than expected encode all three variables (11%).
+  source: Figure 3H legend
+  quote: The fractions of neurons exclusively encoding auditory stimulus features (14%) or reward
+    (11%) were significantly lower than shuffled, while the percentage of neurons encoding all three
+    variables (11%) was higher than that expected based on a random distribution
+  depends_on:
+  - fig3e-mixed-selectivity
+  expected:
+  - quantity: neurons encoding auditory only
+    value: 14
+    tolerance: 1.4
+    unit: '%'
+  - quantity: neurons encoding reward only
+    value: 11
+    tolerance: 1.1
+    unit: '%'
+  - quantity: neurons encoding visual, auditory and reward
+    value: 11
+    tolerance: 1.1
+    unit: '%'
+  criterion: The labels of each variable are shuffled across neuron indices relative to each other
+    1000 times and the Venn regions recomputed (Methods). The Methods give a two-sided test at the
+    2.5 and 97.5 percentiles; the Figure 3H legend gives the 1 and 99 percentiles. Readings (a) 2.5
+    and 97.5, (b) 1 and 99. Reproduced when the three percentages are within tolerance and,
+    under one reading, the auditory-only and reward-only regions fall below and the triple region
+    above the shuffle bounds.
+- id: fig4-decoding-sessions
+  statement: PPC population activity suffices to decode the presence of an auditory change (12 of 14
+    sessions), a visual change (8 of 14), the modality of the change (13 of 14) and reward (14 of
+    14), and the postchange orientation (5 of 13) and tone frequency (5 of 11) in a subset.
+  source: Results, Structure and content of parietal ensemble activity, paragraph 1; Figure 4B,E,H
+  quote: found that PPC activity sufficed to decode the presence of a sensory change (Fig. 4A-C;
+    significant decoding in 12 of 14 sessions for audition, 8 of 14 for vision), as well as the
+    sensory modality of this change
+  expected:
+  - quantity: sessions with significant decoding, auditory against catch
+    value: 12
+    tolerance: 1.2
+  - quantity: sessions with significant decoding, visual against catch
+    value: 8
+    tolerance: 0.8
+  - quantity: sessions with significant decoding, visual against auditory
+    value: 13
+    tolerance: 1.3
+  - quantity: sessions with significant decoding, rewarded against unrewarded
+    value: 14
+    tolerance: 1.4
+  - quantity: sessions with significant decoding, postchange orientation
+    value: 5
+    tolerance: 0.5
+  - quantity: sessions with significant decoding, postchange frequency
+    value: 5
+    tolerance: 0.5
+  criterion: Methods, Population decoding analysis. Sessions with at least 15 neurons and 15 trials
+    per class; spike counts per neuron in the bin from 0 to 0.5 s after change; random forest with
+    200 trees (scikit-learn), 5 x 5 stratified cross-validation; 300 label permutations; a
+    session is significant when the fraction of shuffled accuracies larger than the observed one is
+    below 0.05 (Figure 4B and 4E legends). Presence and modality contrasts use maximal changes only;
+    orientation and frequency decoding group the four postchange stimuli into two pairs (AB against
+    CD, Table 1) on trials that change from one pair to the other. Open, with readings. (1) The
+    trials of the reward contrast; (a) all visual and auditory trials, hits against non-hits; (b)
+    all trials including catch. (2) Which sessions enter; the counts total 14 (13 and 11 for
+    stimulus identity), and the session filter alone fixes them. (3) Rewarded trials are hits
+    (Methods, Single-neuron encoding model). Each count is a session count, so a tolerance of
+    one session is used in place of 10% for counts of 8 and 5 (rounded up); reproduced when, under
+    one reading, all six counts are within one session of the paper's, given the number of eligible
+    sessions found.
+- id: table1-decoding-accuracy
+  statement: At 0 to 0.5 s after change, the median decoding accuracies are 0.741 for auditory
+    against catch, 0.665 for visual against catch, 0.697 for modality, 0.734 for reward, 0.647 for
+    postchange frequency and 0.590 for postchange orientation, against shuffled accuracies of 0.603,
+    0.588, 0.503, 0.548, 0.528 and 0.527.
+  source: Table 1
+  inferred: Numbers from Table 1 (medians and interquartile ranges over sessions); no sentence
+    states them.
+  depends_on:
+  - fig4-decoding-sessions
+  expected:
+  - quantity: median accuracy, auditory against catch
+    value: 0.741
+    tolerance: 0.035
+  - quantity: median accuracy, visual against catch
+    value: 0.665
+    tolerance: 0.031
+  - quantity: median accuracy, visual against auditory
+    value: 0.697
+    tolerance: 0.040
+  - quantity: median accuracy, rewarded against unrewarded
+    value: 0.734
+    tolerance: 0.046
+  - quantity: median accuracy, postchange frequency
+    value: 0.647
+    tolerance: 0.07
+  - quantity: median accuracy, postchange orientation
+    value: 0.590
+    tolerance: 0.042
+  criterion: As fig4-decoding-sessions. Tolerance is half the paper's interquartile range for each
+    median (the stated spread). Reproduced when at least five of the six medians are within
+    tolerance and every observed median exceeds the shuffled median.
+- id: fig4i-decision-before-response
+  statement: Rewarded and unrewarded trials can be decoded from PPC activity about 250 ms before the
+    first lick.
+  source: Results, Structure and content of parietal ensemble activity, paragraph 1; Figure 4I
+  quote: population activity sufficed to decode the animal's decision (Fig. 4F,I,J, significant in
+    14 of 14 sessions for reward), already ;250 ms before reaction time
+  statistics:
+  - test: Wilcoxon signed-rank test across recordings, Benjamini-Yekutieli corrected
+    p: 0.05
+    p_relation: <
+    corrected: Benjamini-Yekutieli
+  expected:
+  - quantity: time at which decoding reaches half of its maximum, relative to the first lick
+    value: -0.25
+    tolerance: 0.05
+    unit: s
+  criterion: Trials aligned to the first lick at least 100 ms after change; 100 ms windows moved
+    by 50 ms; decoder as in fig4-decoding-sessions; accuracy minus the mean shuffled accuracy;
+    per time point a Wilcoxon signed-rank test across sessions against 0, Benjamini-Yekutieli
+    corrected at 0.05 (Methods; the Figure 4A legend says p < 0.01, a second reading). Unrewarded
+    trials have no first lick in the window; open how they are aligned. Readings (a) to the first
+    lick of the response window when there is one, misses excluded; (b) to a lick of the same
+    latency drawn from hit trials. Reproduced when the half-maximum time is within one 50 ms step of
+    -0.25 s and corrected decoding is significant before 0 s.
+- id: fig5-tca-components
+  statement: Unsupervised tensor component analysis finds latent components of PPC activity
+    expressed selectively in auditory, visual and hit trials, with auditory components peaking
+    first, then visual, then decision components.
+  source: Results, Structure and content of parietal ensemble activity, paragraph 2; Figure 5B,C
+  quote: This analysis showed that the distributed patterns of task-related neuronal activity were
+    well described by latent components that closely corresponded to auditory and visual responses
+    and decision-related behavior
+  criterion: Methods, Tensor component analysis. Sessions with at least 15 neurons, rank 8;
+    components expressed in under 20% of units or under 20% of trials removed; per component the
+    AUC of its trial factors for auditory against catch, visual against catch and correct against
+    incorrect, with a permutation p-value; a component is labelled by its highest AUC when p <
+    0.05. Open, with readings. (1) The decomposition; (a) nonnegative CP (tensortools, Williams et
+    al. 2018), (b) unconstrained CP. (2) The tensor; neurons x time x trials of binned rates, time
+    window and binning as in Figure 5A (-0.5 to 1.5 s is a standard choice). (3) What "expressed"
+    means; a factor entry above a fraction of its maximum; readings (a) above 10% of the maximum,
+    (b) above the mean. (4) The number of permutations (1000 is the standard choice). Reproduced
+    when, under one reading, components significant for each of the three contrasts are found in
+    at least half of the sessions and the peak of the mean time factor of auditory components
+    precedes that of visual components, which precedes that of hit components.
+- id: fig6-ppc-silencing-effective
+  statement: Photostimulation of PV interneurons inhibits most PPC neurons (95 inhibited, 39
+    excited), excited neurons have narrower waveforms, inhibition is weaker in the deepest layers,
+    and V1 activity rises slightly during PPC photostimulation.
+  source: Results, Sensory and task-related representations in PPC are not required for task
+    performance, paragraph 1; Figure 6E,F,H
+  quote: photostimulation excited a fraction of PPC neurons (putative ChR2-expressing PV cells) while
+    effectively suppressing ongoing activity (Fig. 6D-F). Optogenetic inactivation was less powerful
+    in the deepest layers
+  expected:
+  - quantity: PPC neurons inhibited by photostimulation
+    value: 95
+    tolerance: 9.5
+  - quantity: PPC neurons excited by photostimulation
+    value: 39
+    tolerance: 3.9
+  - quantity: peak-to-trough delay, inhibited neurons
+    value: 0.81
+    tolerance: 0.081
+    unit: ms
+  - quantity: peak-to-trough delay, excited neurons
+    value: 0.70
+    tolerance: 0.070
+    unit: ms
+  - quantity: Cohen's d, V1 activity during PPC photostimulation against baseline
+    value: 0.41
+    tolerance: 0.041
+  criterion: Per neuron recorded in PPC during photostimulation, the firing rate on
+    photostimulation trials as a percentage of baseline (Figure 6F). How a neuron is labelled
+    inhibited or excited is not given; readings (a) a Bayesian t-test of rate on photostimulated
+    against control trials with BF > 3 and the sign of the change, (b) any decrease or increase
+    of the rate. The legend of Figure 6E gives 90 against 38 neurons and Figure 6F 95 against 39;
+    both are allowed. Waveform peak-to-trough delays compared by a Bayesian t-test (BF = 4.47);
+    V1 neurons during PPC photostimulation against baseline by a Bayesian t-test (n = 213, BF =
+    4.08). Reproduced when, under one reading, the counts are within tolerance, excited neurons
+    have the shorter delay with BF > 3, the mean PPC modulation is smaller (closer to 100%) in the
+    deepest third of depths than above, and V1 shows a rise with BF > 3.
+- id: fig7a-v1-inactivation-impairs-vision
+  statement: Bilateral V1 inactivation reduces visual detection performance (d') at threshold and
+    maximal changes, with no effect on auditory performance.
+  source: Results, Sensory and task-related representations in PPC are not required for task
+    performance, paragraph 2; Figure 7A,B
+  quote: Bilateral inactivation of V1 strongly reduced detection of visual orientation changes, but
+    not auditory frequency changes
+  expected:
+  - quantity: Cohen's d, visual d', threshold, control against V1 inactivation
+    value: 1.162
+    tolerance: 0.116
+  - quantity: Cohen's d, visual d', maximal, control against V1 inactivation
+    value: 1.251
+    tolerance: 0.125
+  criterion: Per session (19 V1 sessions), d' per modality and difficulty from the signal detection
+    model fit separately to control and photostimulated trials (shared readings, above); Bayesian
+    paired t-tests, control against photostimulation. Reproduced when both visual tests give BF >
+    3 with lower d' under photostimulation (paper, BF = 135.55 and 593.51) and both auditory tests
+    give BF < 3 (paper, BF = 0.49 and 0.30).
+- id: fig7a-ppc-inactivation-no-effect
+  statement: Bilateral PPC inactivation does not affect visual or auditory detection performance
+    (d') at threshold or maximal changes, with evidence for the absence of an effect.
+  source: Results, Sensory and task-related representations in PPC are not required for task
+    performance, paragraph 2; Figure 7A,C
+  quote: Surprisingly, optogenetic silencing of PPC had significant effects on neither visual nor
+    auditory change detection, with evidence for the absence of an effect
+  expected:
+  - quantity: BF, visual d' threshold, control against PPC inactivation
+    value: 0.34
+    tolerance: 0.034
+  - quantity: BF, visual d' maximal
+    value: 0.30
+    tolerance: 0.030
+  - quantity: BF, auditory d' threshold
+    value: 0.27
+    tolerance: 0.027
+  - quantity: BF, auditory d' maximal
+    value: 0.32
+    tolerance: 0.032
+  criterion: As fig7a-v1-inactivation-impairs-vision, on the 15 PPC sessions. A claim of absence,
+    judged on the paper's test; reproduced when none of the four Bayesian paired t-tests gives BF
+    > 3, not reproduced when any does. Whether each BF is below 1/3 (the paper's evidence of
+    absence) and the Cohen's d values (paper -0.197, -0.110, -0.178, 0.417) are reported either
+    way; a frequentist paired t-test is shown as a variant.
+- id: fig7d-reaction-times-unchanged
+  statement: PPC inactivation does not affect reaction times (auditory hits 257 against 238 ms,
+    visual hits 391 against 392 ms).
+  source: Figure 7D legend
+  quote: PPC inactivation did not affect reaction times
+  expected:
+  - quantity: median reaction time, auditory hits, control
+    value: 257
+    tolerance: 25.7
+    unit: ms
+  - quantity: median reaction time, auditory hits, photostimulation
+    value: 238
+    tolerance: 23.8
+    unit: ms
+  - quantity: median reaction time, visual hits, control
+    value: 391
+    tolerance: 39.1
+    unit: ms
+  - quantity: median reaction time, visual hits, photostimulation
+    value: 392
+    tolerance: 39.2
+    unit: ms
+  criterion: Reaction times of hits pooled over PPC inactivation sessions (1454 against 915
+    auditory, 1115 against 735 visual trials), compared by a Bayesian t-test over trials (paper,
+    BF = 0.033 and 0.016). A claim of absence; reproduced when neither test gives BF > 3, not
+    reproduced when one does; the medians are checked against tolerance and reported.
+- id: fig7f-no-relation-to-criterion
+  statement: The change in d' with PPC inactivation is not related to the criterion for visual or
+    auditory report.
+  source: Figure 7F legend
+  quote: The change in d9 by PPC inactivation was not related to the threshold for visual or
+    auditory report
+  expected:
+  - quantity: correlation, visual
+    value: -0.06
+    tolerance: 0.1
+  - quantity: correlation, auditory
+    value: 0.01
+    tolerance: 0.1
+  criterion: Per PPC session, change in d' (photostimulation minus control) against the control
+    criterion, per modality; Bayesian Pearson correlation (paper, BF = 0.18 and 0.17). Open whether
+    d' and criterion pool threshold and maximal changes; readings (a) one point per session and
+    difficulty, (b) one per session averaged over difficulty. A claim of absence; reproduced when
+    neither correlation gives BF > 3. Tolerance 0.1 in r, since 10% of values near zero is not
+    meaningful.
+- id: fig8-psychometric-unaffected
+  statement: In sessions with four levels of change, PPC inactivation leaves hit rates and the
+    psychometric parameters (d', sensitivity, threshold, criterion) without evidence of an effect.
+  source: Results, Sensory and task-related representations in PPC are not required for task
+    performance, paragraph 3; Figure 8A-C
+  quote: when we inactivated PPC at various levels of auditory and visual stimulus difficulty
+    levels, hit rates were unaffected (Fig. 8A). We fit each session with a psychometric version of
+    our signal detection model and found no evidence for an effect
+  criterion: Nine sessions; per session and condition (control, photostimulation) the
+    psychometric model of Equation 1 (d'max, n, s50 and a criterion per modality, 8 parameters)
+    fit to response rates; Bayesian paired t-tests per parameter. The text names d', sensitivity,
+    threshold and criterion; the mapping of d'max, n and s50 onto these names is open (readings
+    (a) d' = d'max, sensitivity = n, threshold = s50; (b) sensitivity = d'max, d' = d' at the
+    threshold change). A claim of absence, judged on the paper's test; reproduced when no
+    parameter, under one mapping, gives BF > 3 (paper, largest BF = 2.108). The paper notes the
+    frequentist test showed a slight effect on the auditory threshold; that test is shown as a
+    variant.
+- id: fig9b-history-predicts-choice
+  statement: A multinomial model of choice shows that trial number and sensory, reward and choice
+    history each predict choice better than a null model, and the current stimulus improves
+    prediction most.
+  source: Results, Behavioral choice is history-dependent, but this effect is not dependent on PPC,
+    paragraph 1; Figure 9B
+  quote: Relative to a null model, including sensory history improved model performance slightly,
+    while including reward history and choice history had larger effects
+  expected:
+  - quantity: Cohen's d, sensory evidence model against null
+    value: 4.25
+    tolerance: 0.425
+  - quantity: Cohen's d, choice history model against null
+    value: 3.51
+    tolerance: 0.351
+  - quantity: Cohen's d, reward history model against null
+    value: 1.27
+    tolerance: 0.127
+  criterion: Methods, Behavior, regression model of choice. Per animal (17), all sessions
+    concatenated; multinomial logistic regression (lick visual, lick auditory, no lick as
+    reference) with glmnet, elastic net alpha 0.95, threefold cross-validation; regressors as
+    listed in Figure 9A (log amount of change for current and previous stimuli, previous reward per
+    spout, side of last lick, trial number, a random predictor in the null model). Performance is
+    the fraction of held-out trials whose most probable choice is the actual one. Open; lambda is
+    "maximized while not decreasing cross-validated performance"; readings (a) the largest lambda
+    within 1 SE of the best (lambda_1se), (b) the largest lambda whose accuracy equals the best.
+    Bayesian paired t-tests of each model against the null over animals. Reproduced when models 2
+    to 6 all exceed the null with BF > 3 and the sensory evidence model has the largest gain.
+- id: fig9c-choice-weights
+  statement: In the full choice model, trial number has a small negative weight, the current
+    stimuli strong positive weights, sensory history a slight negative weight and previous reward a
+    positive weight, and the previous choice weights indicate that mice repeat their choice.
+  source: Results, Behavioral choice is history-dependent, but this effect is not dependent on PPC,
+    paragraph 2; Figure 9C
+  quote: Trial number had a small negative weight on both lick probabilities, in line with growing
+    satiety. The other weights were modality-specific
+  depends_on:
+  - fig9b-history-predicts-choice
+  criterion: Weights of model 8, per animal, for the auditory and visual choice. Reproduced when the
+    mean over animals has the sign the paper states for trial number (negative, both), the current
+    stimulus of each modality on its own choice (positive), previous reward at a spout on that
+    spout's choice (positive), and the last-lick regressor with opposite signs on the two choices
+    such that the last spout is favoured; sensory history is reported.
+- id: fig9d-h-history-not-ppc-dependent
+  statement: PPC inactivation does not change how current sensory information or trial history
+    affect choice, tested in four ways.
+  source: Results, Behavioral choice is history-dependent, but this effect is not dependent on PPC,
+    paragraph 3; Figure 9D-H
+  quote: found no evidence for effects of PPC inactivation on how sensory information of the current
+    trial is used, nor how trial history affects behavior
+  depends_on:
+  - fig9b-history-predicts-choice
+  criterion: In the 5 PPC inactivation animals, Bayesian t-tests over animals of (D) model 7 against
+    model 9, (E) model 8 against model 10, (F) a model trained on control trials tested on control
+    against photostimulated trials, (G) model 8 trained and tested on control against on
+    photostimulated trials, (H) the summed motor and reward weights under (G). A claim of absence;
+    reproduced when none of the five tests gives BF > 3 (paper BF 0.643, 0.397, 0.437, 0.582,
+    0.436); the effect sizes are reported.
+- id: fig10-conflict-choice-unchanged
+  statement: In audiovisual conflict trials, PPC inactivation does not change the fraction of
+    auditory or visual choices, nor reaction times.
+  source: Results, Behavioral choice is history-dependent, but this effect is not dependent on PPC,
+    paragraph 4; Figure 10B,C
+  quote: In contrast to Song et al. (2017), who found that PPC inactivation shifted behavioral choice
+    from auditory to visual report, we observed no such effect
+  expected:
+  - quantity: Cohen's d, auditory choice fraction, control against photostimulation
+    value: 0.21
+    tolerance: 0.021
+  - quantity: median reaction time, auditory choice, control
+    value: 253
+    tolerance: 25.3
+    unit: ms
+  - quantity: median reaction time, visual choice, control
+    value: 368
+    tolerance: 36.8
+    unit: ms
+  criterion: Per PPC session with conflict trials (15), the fraction of conflict trials with a first
+    lick to the auditory spout, and to the visual spout, on control and photostimulated trials;
+    Bayesian paired t-tests (paper BF 0.289 and 0.30). Reaction times over trials by Bayesian
+    t-tests (paper BF 0.018 and 0.018). Open whether the fractions are of all conflict trials or of
+    responded conflict trials; both are readings. A claim of absence; reproduced when none of the
+    four tests gives BF > 3; effect sizes reported.
