@@ -17,15 +17,16 @@ behaviour or sidecar files.
 | Table S2, physical motion trough-to-peak modulations | Partially reproduced (assumption) |
 | Ambiguous motion and behaviour (11 claims) | Blocked: data missing (no button presses) |
 | Control experiments I to III (5 claims) | Blocked: data missing |
-| Columnarity, spatial autocorrelation, cortical thickness (3 claims) | Blocked: not runnable |
+| Columnarity, spatial autocorrelation, cortical thickness (3 claims) | Blocked: not runnable (BrainVoyager; an automatic segmentation was not attempted) |
 
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the
 reasoning and the differences from the paper's method.
 
 The condition timing comes from the paper's stimulus code (github.com/MSchnei/motion_quartet_scripts
 at commit 68aa2c40). The paper's hMT+ ROI was drawn by hand and is not deposited, so the ROI is
-the localizer-significant voxels at least 25, 30 or 35 mm from the midline; every outcome rests
-on that assumption. Preprocessing is simpler than the paper's (translation per volume and rigid
+the localizer-significant voxels at least 25, 30 or 35 mm from the midline, all of them or the
+largest connected cluster per hemisphere; every outcome rests on that assumption. The physical
+motion GLM is run with OLS and with AR(2), on all runs and on the session-2 runs alone. Preprocessing is simpler than the paper's (translation per volume and rigid
 alignment of run means, no slice-time or distortion correction).
 
 Checks made in the notebook: the EBRAINS listing against the Zenodo zip (names and sizes), the
@@ -33,8 +34,9 @@ shape, voxel size and TR of every NIfTI file from its header, the acquisition ti
 headers (no run deposited twice), which localizer condition file each run used (identified by
 fit), within-run motion and the registration of every run, the alignment of the design to the
 volumes (the cluster preference with the design shifted by -6 to +6 volumes), the code's 80 s
-blocks against the 40 s blocks of the SI text, and where the extra volume of the 301-volume runs
-lies.
+blocks against the 40 s blocks of the SI text, where the extra volume of the 301-volume runs
+lies, and whether S3's poor session-1 registration explains its small clusters (it does not: the
+session-2 runs alone give the same).
 
 The attempt record, with the reasons and the differences from the paper's method, is
 [`attempts/schneider-2019-01.yaml`](../../attempts/schneider-2019-01.yaml).

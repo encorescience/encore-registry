@@ -549,11 +549,12 @@ def process_physical(sub, loc, roi_fn, log=print, max_runs=None):
         X3, _ = design_from_conditions(cond, dur, [1, 2, 3], n)
         X = np.column_stack([X3[:, :2], np.ones(n)])
         Xf = np.column_stack([X3, np.ones(n)])
+        LXY, LYY = lagged_products(X, P)
         out["per_run"].append(dict(
             ses=ses, run=r, n_vols=n_full, roi_mean_full=roi_mean_full,
             mean=rmean.ravel().astype(np.float32),
             XtY=(X.T @ P), XtYf=(Xf.T @ P), YtY=np.einsum("tv,tv->v", P, P),
-            roi_ts=P[:, keep.ravel()].copy()))
+            LXY=LXY, LYY=LYY, roi_ts=P[:, keep.ravel()].copy()))
         out["reg_corr"].append(float(corr))
         out["max_shift"].append(float(np.abs(sh - sh[0]).max()))
         del P
@@ -601,6 +602,65 @@ def physical_glm_t(per_run, idx, X, voxels=None, key="XtY", c=(1.0, -1.0, 0.0)):
     return ols_t(XtX, XtY, YtY, len(idx) * X.shape[0], np.asarray(c))
 
 
+LAG_PAIRS = [(0, 0), (0, 1), (0, 2), (1, 1), (1, 2), (2, 2)]
+
+
+def lagged_products(X, P):
+    """Cross-products of one run's design and data at lags 0 to 2 over volumes 2 to n-1, from
+    which the AR(2) GLM of any set of runs follows (physical_glm_t_ar2). X: (n, p); P: (n, V).
+    Returns LXY (3, 3, p, V), X[t-i]'Y[t-j], and LYY (6, V), Y[t-i].Y[t-j] for LAG_PAIRS."""
+    n = X.shape[0]
+    Xf = X.astype(np.float32)
+    Xl = [Xf[2 - k:n - k] for k in range(3)]
+    Yl = [P[2 - k:n - k] for k in range(3)]
+    LXY = np.stack([np.stack([Xl[i].T @ Yl[j] for j in range(3)]) for i in range(3)])
+    LYY = np.stack([np.einsum("tv,tv->v", Yl[i], Yl[j]) for i, j in LAG_PAIRS])
+    return LXY, LYY
+
+
+def physical_glm_t_ar2(per_run, idx, X, voxels, c=(1.0, -1.0, 0.0)):
+    """The GLM of physical_glm_t with AR(2) prewhitening per voxel, as ar2_glm_t does it
+    (BrainVoyager's AR(2) correction, the variant the claims file names for the Experiment 1
+    and 2 GLMs): an OLS fit of the runs `idx`, AR(2) coefficients of each voxel's residuals
+    (Yule-Walker on the pooled residual autocovariances at lags 0 to 2 over volumes 2 to n-1),
+    then the whitened refit. All from the lagged cross-products, so no time series is kept.
+    Returns (t, dof)."""
+    k = len(idx)
+    n, p = X.shape
+    beta = np.linalg.solve(k * (X.T @ X), sum(per_run[i]["XtY"] for i in idx)[:, voxels])
+    Xl = [X[2 - j:n - j] for j in range(3)]
+    LXX = k * np.array([[Xl[i].T @ Xl[j] for j in range(3)] for i in range(3)])
+    LXY = sum(per_run[i]["LXY"][..., voxels].astype(np.float64) for i in idx)
+    LYY = sum(per_run[i]["LYY"][:, voxels].astype(np.float64) for i in idx)
+
+    def yy(i, j):
+        return LYY[LAG_PAIRS.index((min(i, j), max(i, j)))]
+
+    g = [yy(0, m) - np.einsum("pv,pv->v", beta, LXY[0, m]) - np.einsum("pv,pv->v", beta, LXY[m, 0])
+         + np.einsum("pv,pq,qv->v", beta, LXX[0, m], beta) for m in range(3)]
+    r1, r2 = g[1] / g[0], g[2] / g[0]
+    a1 = r1 * (1 - r2) / (1 - r1 ** 2)
+    a2 = (r2 - r1 ** 2) / (1 - r1 ** 2)
+    cv = np.stack([np.ones_like(a1), -a1, -a2])  # (3, V)
+    XtX = np.einsum("iv,jv,ijpq->vpq", cv, cv, LXX)
+    XtY = np.einsum("iv,jv,ijpv->pv", cv, cv, LXY)
+    YtY = sum(cv[i] * cv[j] * yy(i, j) for i in range(3) for j in range(3))
+    iX = np.linalg.inv(XtX)
+    b = np.einsum("vpq,qv->pv", iX, XtY)
+    rss = YtY - np.einsum("pv,pv->v", b, XtY)
+    dof = k * (n - 2) - p
+    c = np.asarray(c)
+    se = np.sqrt(np.maximum(rss, 1e-12) / dof * np.einsum("p,vpq,q->v", c, iX, c))
+    return (c @ b) / se, dof
+
+
+def glm_t(per_run, idx, X, voxels, glm):
+    """t of horizontal > vertical under the GLM reading: 'ols' or 'ar2'."""
+    if glm == "ar2":
+        return physical_glm_t_ar2(per_run, idx, X, voxels)
+    return physical_glm_t(per_run, idx, X, voxels)
+
+
 def clusters(t, thr):
     """Horizontal cluster: t above the threshold; vertical cluster: t below minus the threshold
     (Results, paragraph 2: one threshold per subject for both preferences)."""
@@ -626,27 +686,31 @@ def period_segments(ts, t0_after, include_first):
     return np.array(segs), np.array(axes)
 
 
-def loro_modulation(per_run, X, roi_idx, slab_mask, fdr_set, t0_after, include_first):
-    """Leave-one-run-out event-related measures for physical motion (SI p. 6 l. 259-263).
-    For each left-out run, clusters from the GLM of the other runs, thresholded by FDR over
-    the ROI (fdr_set 'roi') or over the slab mask ('slab'); the left-out run's cluster means
-    cut into periods. Returns a dict keyed (cluster, percept) of per-period trough-to-peak
-    values, their fold labels, and the mean segment per fold, plus cluster sizes per fold.
-    roi_idx: indices of ROI voxels in the flattened grid, in the order of roi_ts columns."""
-    n = len(per_run)
+def loro_clusters(per_run, runs, X, roi_idx, fdr_set, glm, slab_thr):
+    """Leave-one-run-out clusters for physical motion (SI p. 6 l. 259-263) over the runs `runs`:
+    for each left-out run, clusters from the GLM ('ols' or 'ar2') of the other runs,
+    thresholded by FDR over the ROI (fdr_set 'roi') or over the slab mask ('slab', threshold
+    from slab_thr(glm, training runs)). roi_idx: indices of ROI voxels in the flattened grid.
+    Returns [(left-out run, horizontal mask, vertical mask, threshold)]."""
+    folds = []
+    for k in runs:
+        train = [i for i in runs if i != k]
+        t, dof = glm_t(per_run, train, X, roi_idx, glm)
+        thr = fdr_threshold(t, dof) if fdr_set == "roi" else slab_thr(glm, tuple(train))
+        h, v = clusters(t, thr)
+        folds.append((k, h, v, float(thr)))
+    return folds
+
+
+def loro_modulation(per_run, folds, t0_after, include_first):
+    """Event-related measures of each left-out run in its fold's clusters (loro_clusters),
+    the cluster means cut into periods. Returns a dict keyed (cluster, percept) of per-period
+    trough-to-peak values, their fold labels, and the mean segment per fold, plus the cluster
+    sizes and threshold per fold. per_run's roi_ts columns are the ROI voxels."""
     res = {(c, p): dict(vals=[], folds=[], era=[]) for c in "HV" for p in "HV"}
     sizes = []
-    for k in range(n):
-        train = [i for i in range(n) if i != k]
-        if fdr_set == "roi":
-            t, dof = physical_glm_t(per_run, train, X, roi_idx)
-            thr = fdr_threshold(t, dof)
-        else:
-            ts_, dof = physical_glm_t(per_run, train, X, slab_mask)
-            thr = fdr_threshold(ts_, dof)
-            t, _ = physical_glm_t(per_run, train, X, roi_idx)
-        h, v = clusters(t, thr)
-        sizes.append((int(h.sum()), int(v.sum()), float(thr)))
+    for k, h, v, thr in folds:
+        sizes.append((int(h.sum()), int(v.sum()), thr))
         roi_ts = per_run[k]["roi_ts"]
         for c, m in (("H", h), ("V", v)):
             if m.sum() == 0:
@@ -717,11 +781,11 @@ def hemisphere_clusters(sig, lat, side, min_mm):
         sizes = ndi.sum(m, lab, np.arange(1, n + 1))
         j = int(np.argmax(sizes)) + 1
         out[name] = dict(n_sig=int(m.sum()), largest=int(sizes[j - 1]),
-                         lateral_mm=float(lat[lab == j].mean()))
+                         lateral_mm=float(lat[lab == j].mean()), mask=lab == j)
     return out
 
 
-def analyse_subject(sub, log=print):
+def analyse_subject(sub, log=print, max_runs=None):
     """Everything the claims need from one subject, reduced to small arrays."""
     t0 = time.time()
     loc = process_localizer(sub, log)
@@ -746,11 +810,13 @@ def analyse_subject(sub, log=print):
         lo = np.nanmin([R["loc_thr"]["a_slab"], R["loc_thr"]["b_brain"]])
         return sample_on_reference((loc["t"] > lo).astype(np.float32), M, ref.shape) > 0.5
 
-    ph = process_physical(sub, loc, roi_fn, log)
+    ph = process_physical(sub, loc, roi_fn, log, max_runs)
     R["loc_to_slab_corr"] = info["corr"]
     R["loc_to_slab_params"] = info["p"]
     lat, side, mid = lateral_map(loc["brain"], loc["affine"])
     R["loc_clusters"] = {}
+    lat_ref = sample_on_reference(lat.astype(np.float32), info["M"], ph["shape"], order=1).ravel()
+    largest = {}
     for k in ("a_slab", "b_brain"):
         thr = R["loc_thr"][k]
         sig = (loc["t"] > thr) & loc["brain"]
@@ -759,7 +825,17 @@ def analyse_subject(sub, log=print):
         R["loc_clusters"][k] = {D: hemisphere_clusters(sig, lat, side, D)
                                 for D in (0.0,) + LATERAL_MM}
         R["loc_clusters"][k]["n_sig"] = int(sig.sum())
-    lat_ref = sample_on_reference(lat.astype(np.float32), info["M"], ph["shape"], order=1).ravel()
+        # ROI reading "largest": the largest connected cluster of each hemisphere only
+        for D in LATERAL_MM:
+            c = R["loc_clusters"][k][D]
+            both = np.zeros(loc["t"].shape, bool)
+            for side_ in ("left", "right"):
+                both |= c[side_].pop("mask", np.zeros(loc["t"].shape, bool))
+            largest[(k, D)] = sample_on_reference(both.astype(np.float32), info["M"],
+                                                  ph["shape"]).ravel() > 0.5
+        for D in (0.0,):
+            for side_ in ("left", "right"):
+                R["loc_clusters"][k][D][side_].pop("mask", None)
     per_run, X, Xf = ph["per_run"], ph["X"], ph["Xf"]
     R["runs"] = [(r["ses"], r["run"], r["n_vols"]) for r in per_run]
     R["reg_corr"], R["max_shift"] = ph["reg_corr"], ph["max_shift"]
@@ -770,31 +846,57 @@ def analyse_subject(sub, log=print):
     keep_idx = np.nonzero(ph["keep"].ravel())[0]
     n = len(per_run)
     allr = list(range(n))
+    # Run sets: all runs (the criterion), and the session-2 runs only, recorded with the
+    # localizer on the reference's session, which no session-to-session registration touches
+    runsets = {"all": allr, "ses02": [i for i in allr if per_run[i]["ses"] == "02"]}
+    slab_cache = {}
+
+    def slab_thr(glm, train):
+        if (glm, train) not in slab_cache:
+            ts_, dof_ = glm_t(per_run, list(train), X, slab_idx, glm)
+            slab_cache[(glm, train)] = fdr_threshold(ts_, dof_)
+        return slab_cache[(glm, train)]
+
     R["phys"] = {}
-    for rk, D in [(a, d) for a in ("a_slab", "b_brain") for d in LATERAL_MM]:
+    # a picture of the ROI readings on the reference mean: the slice of the thinnest axis
+    # through the middle of the ROI, and the ROI voxels projected along that axis
+    shape = ph["shape"]
+    thin = int(np.argmin(shape))
+    R["roi_pic"] = dict(mean=np.take(ph["ref"], shape[thin] // 2, axis=thin), rois={})
+    for rk, D, kind in [(a, d, kd) for a in ("a_slab", "b_brain") for d in LATERAL_MM
+                        for kd in ("all", "largest")]:
         roi = (tloc > R["loc_thr"][rk]) & mask & (lat_ref >= D)
+        if kind == "largest":
+            roi &= largest[(rk, D)]
+        if D == 30.0:
+            R["roi_pic"]["rois"][(rk, kind)] = roi.reshape(shape).any(thin)
         sel = np.isin(keep_idx, np.nonzero(roi)[0])
         roi_idx = keep_idx[sel]
         pr = [dict(r, roi_ts=r["roi_ts"][:, sel]) for r in per_run]
-        t, dof = physical_glm_t(pr, allr, X, roi_idx)
-        ts, _ = physical_glm_t(pr, allr, X, slab_idx)
+        P = dict(roi_voxels=int(roi.sum()), glm={}, mod={})
         tf, doff = physical_glm_t(pr, allr, Xf, roi_idx, key="XtYf", c=(1.0, -1.0, 0.0, 0.0))
-        thr_roi, thr_slab = fdr_threshold(t, dof), fdr_threshold(ts, dof)
-        P = dict(roi_voxels=int(roi.sum()), dof=dof, dof_flicker=doff,
-                 thr={"roi": thr_roi, "slab": thr_slab,
-                      "roi_flicker": fdr_threshold(tf, doff)},
-                 n={"roi": [int(c.sum()) for c in clusters(t, thr_roi)],
-                    "slab": [int(c.sum()) for c in clusters(t, thr_slab)]},
-                 t_range=(float(t.min()), float(t.max())))
-        P["mod"] = {}
-        for fs in ("roi", "slab"):
-            for ta in (False, True):
-                for inc in (False, True):
-                    res, sizes = loro_modulation(pr, X, roi_idx, slab_idx, fs, ta, inc)
-                    P["mod"][(fs, ta, inc)] = dict(summary=summarize_modulation(res),
-                                                   sizes=sizes)
+        P["thr_flicker"], P["dof_flicker"] = fdr_threshold(tf, doff), doff
+        for glm in ("ols", "ar2"):
+            for rs, idx in runsets.items():
+                t, dof = glm_t(pr, idx, X, roi_idx, glm)
+                thr = {"roi": fdr_threshold(t, dof), "slab": slab_thr(glm, tuple(idx))}
+                P["glm"][(glm, rs)] = dict(
+                    dof=dof, thr=thr, n={fs: [int(c.sum()) for c in clusters(t, thr[fs])]
+                                         for fs in thr},
+                    t_range=(float(t.min()), float(t.max())) if len(t) else (np.nan, np.nan))
+                if glm == "ols" and rs == "all":
+                    t_main = t
+                for fs in ("roi", "slab"):
+                    folds = loro_clusters(pr, idx, X, roi_idx, fs, glm, slab_thr)
+                    for ta in (False, True):
+                        for inc in (False, True):
+                            res, sizes = loro_modulation(pr, folds, ta, inc)
+                            P["mod"][(glm, rs, fs, ta, inc)] = dict(
+                                summary=summarize_modulation(res), sizes=sizes)
+        thr_roi = P["glm"][("ols", "all")]["thr"]["roi"]
+        t = t_main
         # clock and design checks on the ROI mean time course
-        if rk == "b_brain" and D == 30.0:
+        if rk == "b_brain" and D == 30.0 and kind == "all":
             cond, dur = physical_conditions()
             ys = [r["roi_ts"].mean(1) for r in pr]
             shifts = list(np.arange(-6, 6.5, 0.5))
@@ -846,7 +948,7 @@ def analyse_subject(sub, log=print):
                         fits.append(float(_r2(yy, Xc)))
                     extra.append((r["ses"], r["run"], fits))
             R["extra_volume"] = extra
-        R["phys"][(rk, D)] = P
+        R["phys"][(rk, D, kind)] = P
     R["seconds"] = time.time() - t0
     log(f"sub-{sub} done in {R['seconds']:.0f} s")
     return R
