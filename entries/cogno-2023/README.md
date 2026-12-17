@@ -10,13 +10,17 @@ reasoning and the differences from the paper's method.
 
 - `reproduce_cogno_2023_mec.ipynb`: the 27 MEC imaging sessions, the wheel tracking of the
   synchronized mice, and the summary table of all claims.
+- `reproduce_cogno_2023_mec_checks.ipynb`: the outputs the first verification round asked for
+  (cell counts and oscillation scores under the other SNR readings, the score per distance bin and
+  with other cross-correlations, phase plateaus in the sequences, reading b of the single-cell
+  shuffle test) and the claim edf8bc-local-phase-similarity.
 - `reproduce_cogno_2023_pas_vis.ipynb`: the 25 PaS and 19 VIS sessions and the speed correlations.
 - `reproduce_cogno_2023_neuropixels.ipynb`: the two Neuropixels sessions.
 - `osc.py`: streaming, cell selection, binarization, oscillation score, sequences, single-cell
   spectra, locking, ensembles and wheel speed, with the source of each parameter.
 
-Outcomes: 13 reproduced, 17 partially reproduced, 13 not reproduced, 3 blocked (not run within the
-time of the author run). The paper's 15 oscillatory MEC sessions could not be recovered: the
+Outcomes after the first verification round: 14 reproduced, 13 partially reproduced, 18 not
+reproduced, 1 blocked (the MATLAB model, edf12-model-template, was not translated). The paper's 15 oscillatory MEC sessions could not be recovered: the
 oscillation scores computed here are not bimodal, and 7 sessions pass the 0.72 threshold, so every
 claim on the oscillatory sessions rests on those 7.
 
@@ -27,5 +31,7 @@ streams, and a correlation of population activity with speed across lags (which 
 shared clock); the units, probes, electrode locations and epochs of the Neuropixels files, and
 that spike times are sorted.
 
-Two assumptions run through the analysis: the SNR reading used for the cell selection (the
-dataset holds no SNR), and removing the mean of each Welch window in the oscillation score.
+Three assumptions run through the analysis: the SNR reading used for the cell selection (the
+dataset holds no SNR), removing the mean of each Welch window in the oscillation score, and the
+example session, taken to be 60584 2019-01-29 (its oscillation bin of 15.12 s and population
+frequency of 0.0066 Hz are the paper's).

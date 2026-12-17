@@ -306,15 +306,18 @@ def prominent_peak_code(f, p, k_tail, k_min, lo=1, hi=140, ntail=100):
     return None
 
 
-def xcorr_peak_lags(X, maxlag):
+def xcorr_peak_lags(X, maxlag, center=True):
     """Lag (in bins) of the peak cross-correlation for every cell pair i < j, lags in
     [-maxlag, maxlag], in the order of np.triu_indices(N, 1). Positive lag: j follows i.
 
-    Each train has its mean removed first (as a cross-covariance); the claims file leaves the
-    normalization open, and a per-pair scale factor does not move the argmax [assumption]."""
+    center=True: each train has its mean removed first (a cross-covariance) [assumption]; removing
+    the mean subtracts a term that falls linearly with |lag| (the overlap shrinks), so it can move
+    the argmax. center=False: the raw cross-correlation (Matlab xcorr without options); 'coeff'
+    divides it by one number per pair and gives the same argmax. Both are run in the checks
+    notebook."""
     import scipy.fft
     N, T = X.shape
-    Xc = (X - X.mean(1, keepdims=True)).astype(np.float32)
+    Xc = ((X - X.mean(1, keepdims=True)) if center else X).astype(np.float32)
     nfft = scipy.fft.next_fast_len(T + maxlag + 1)
     Fx = scipy.fft.rfft(Xc, nfft, axis=1, workers=4)
     lags = np.concatenate([np.arange(0, maxlag + 1), np.arange(-maxlag, 0)])
@@ -346,12 +349,18 @@ def population_peak(B, reading="methods", detrend="constant", nwin=8192, k=9):
     return j, f, p, f[jm if j is None else j], L, ph
 
 
-def joint_hist(B, L, maxlag_s=248.0, nlag=240, nd=11):
+def joint_hist(B, L, maxlag_s=248.0, nlag=240, nd=11, center=True, k=1):
     """Joint distribution of the peak cross-correlation lag (max lag 248 s, 240 lag bins) and the
     angular distance in the PCA sorting (11 bins), normalized by the number of pairs
-    [M: Joint distribution of cross-correlation time lag and angular distance; Oscillation score]."""
-    maxlag = int(round(maxlag_s * FS))
-    tau = xcorr_peak_lags(B.astype(np.float32), maxlag) / FS
+    [M: Joint distribution of cross-correlation time lag and angular distance; Oscillation score].
+    center: see xcorr_peak_lags. k > 1 sums the binary trains over k bins first (k = 4 gives the
+    0.52 s bins the Methods use for the correlation sorting and the code for Neuropixels; a variant)."""
+    if k > 1:
+        T = B.shape[1] // k * k
+        B = B[:, :T].reshape(B.shape[0], T // k, k).sum(2)
+    fs = FS / k
+    maxlag = int(round(maxlag_s * fs))
+    tau = xcorr_peak_lags(B.astype(np.float32), maxlag, center) / fs
     th = cell_angles(L)
     iu = np.triu_indices(len(th), 1)
     dd = np.angle(np.exp(1j * (th[iu[1]] - th[iu[0]])))  # angdiff(th_i, th_j) = th_j - th_i, wrapped
@@ -455,6 +464,40 @@ def identify_sequences(phase, rule="methods", osc_bin_bins=None, nb=10):
                 if span > 5 and (c1 - c0) >= 2 * osc_bin_bins:
                     seqs.append((a + c0, a + c1))
     return seqs
+
+
+def plateau_mask(phase, max_dwell_bins, nb=10):
+    """Time points of sustained activity, read as phase plateaus [assumption, a variant]: runs in
+    which the phase stays in one of the 10 phase bins for longer than max_dwell_bins time points.
+    When the phase advances steadily, it stays about one oscillation bin in each phase bin (the
+    oscillation bin is a tenth of the period), so a stay of several oscillation bins is activity
+    that does not move on."""
+    b = np.floor((phase + np.pi) / (2 * np.pi) * nb).astype(int) % nb
+    m = np.zeros(len(b), bool)
+    edges = np.concatenate([[0], np.flatnonzero(np.diff(b) != 0) + 1, [len(b)]])
+    for a, z in zip(edges[:-1], edges[1:]):
+        if z - a > max_dwell_bins:
+            m[a:z] = True
+    return m
+
+
+def identify_sequences_no_plateaus(phase, max_dwell_bins, rule="methods", osc_bin_bins=None, nb=10):
+    """identify_sequences with plateau points (plateau_mask) disregarded: they break the phase
+    into separate stretches, and sequences are identified within each stretch only, so that no
+    sequence holds a plateau [assumption, a variant of "points of sustained activity were
+    disregarded", Methods, Identification of individual sequences]."""
+    pm = plateau_mask(phase, max_dwell_bins, nb)
+    out = []
+    for a, z in _runs(~pm):
+        for s0, s1 in identify_sequences(phase[a:z], rule, osc_bin_bins, nb):
+            out.append((a + s0, a + s1))
+    return out
+
+
+def _runs(mask):
+    m = np.concatenate([[False], mask, [False]]).astype(int)
+    d = np.diff(m)
+    return list(zip(np.flatnonzero(d == 1), np.flatnonzero(d == -1)))
 
 
 # ---------------------------------------------------------------- single-cell spectra
@@ -682,3 +725,43 @@ def p_runs(s, kmin, wrap10=False):
             cur = 1
     L.append(cur)
     return float((np.array(L) >= kmin).mean())
+
+
+# ---------------------------------------------------------------- reading (b) epoch-shuffle test
+def epoch_shuffle_test_b(x, W_s, rng, nshuf=200, nwin=8192, pct=95, maxlag_s=560.0, band=(0.003, 0.1)):
+    """Epoch-shuffle test under reading (b) of the primary frequency
+    [claim:fig1b-example-primary-frequency reading (b); claim:fig1ef-neuropixels-oscillatory-units].
+    x is the activity to test (for example the concatenated sequences). Its autocorrelation is taken
+    to a maximum lag of maxlag_s (Matlab xcorr(x, maxlag, 'coeff'): divided by the zero-lag value),
+    its PSD by Welch (Hamming nwin bins, 50% overlap, window means removed, as in pwelch), and the
+    peak searched between band[0] and band[1] Hz. x is cut into epochs of W_s s (a last partial
+    epoch kept) whose order is shuffled nshuf times; the shuffled PSDs are evaluated at the
+    experimental peak frequency, and the unit is oscillatory when the experimental PSD there exceeds
+    their pct-th percentile. Returns (oscillatory, peak frequency); (False, nan) without spikes."""
+    import scipy.fft
+    x = np.asarray(x, np.float64)
+    T = len(x)
+    if T < 2 or x.sum() == 0:
+        return False, np.nan
+    L = min(int(round(maxlag_s * FS)), T - 1)
+    W = max(int(round(W_s * FS)), 1)
+    n = int(np.ceil(T / W))
+    blocks = [np.arange(k * W, min((k + 1) * W, T)) for k in range(n)]
+    idx = np.empty((nshuf, T), np.int64)
+    for s in range(nshuf):
+        idx[s] = np.concatenate([blocks[k] for k in rng.permutation(n)])
+    X = np.vstack([x[None, :], x[idx]])
+    nfft = scipy.fft.next_fast_len(2 * T)
+    Fx = scipy.fft.rfft(X, nfft, axis=1, workers=4)
+    ac = scipy.fft.irfft(np.abs(Fx) ** 2, nfft, axis=1, workers=4)
+    ac = np.concatenate([ac[:, nfft - L:], ac[:, :L + 1]], 1)  # lags -L..L
+    ac = ac / ac[:, [L]]  # 'coeff'
+    f, p = pwelch(ac[0], nwin)
+    ok = np.flatnonzero((f >= band[0]) & (f <= band[1]))
+    j = int(ok[np.argmax(p[ok])])
+    nw = min(nwin, ac.shape[1])
+    win = scipy.signal.get_window("hamming", nw)
+    e = np.exp(-2j * np.pi * f[j] / FS * np.arange(nw)) * win
+    segs = np.arange((ac.shape[1] - nw) // (nw // 2) + 1) * (nw // 2)
+    vals = np.mean([np.abs((ac[:, s0:s0 + nw] - ac[:, s0:s0 + nw].mean(1, keepdims=True)) @ e) ** 2 for s0 in segs], 0)
+    return bool(vals[0] > np.percentile(vals[1:], pct)), float(f[j])
