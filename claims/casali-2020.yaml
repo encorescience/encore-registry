@@ -1,0 +1,672 @@
+# Claims for Casali, Tognolina, Gandolfi, Mapelli & D'Angelo (2020), "Cellular-resolution mapping
+# uncovers spatial adaptive filtering at the rat cerebellum input stage", Communications Biology 3,
+# 635, on EBRAINS dataset 10.25493/XMPH-MTS.
+# Written by an agent (model "claude-opus-5-5", Claude Code, runner "GitHub Actions"), 2026-12-17,
+# protocol as stated in docs/protocol.md (pilot-20).
+#
+# Text read: the version of record (open access), as Europe PMC JATS (PMC7599228) flattened to
+# paper/10.1038-s42003-020-01360-y.txt: main text, figure legends and Methods; the Supplementary
+# Information PDF (Supplementary Note 1 on model construction and the plasticity rule,
+# Supplementary Table s1, Supplementary Figures s1 to s5); the Description of Additional
+# Supplementary Files. Supplementary Data 1 (source data for Figures 1 to 8, xlsx) was read from the
+# file under paper/. The two display equations of the Methods (the E-I balance and the sigmoidal
+# gain function) are images missing from the text; they were read from the HTML version of record
+# at nature.com (Equations 1 and 2). The Supplementary Movies were not read.
+#
+# Code read: github.com/dbbs-lab/Cerebellum-granular-layer-model-NEURON-Python, commit 89feae7
+# ("First commit", 2020-09-24), the link in Code availability. It holds the NEURON + Python network
+# model (cell and synapse templates and .mod files, network_structure_file.hdf5, simulation_setup.py,
+# preprocess.py, weasel_run.py), a plasticity distribution (plastDistroFinal.npy) and a 3D
+# excitatory/inhibitory mapping routine (toolbox.get_ex_inh_balance). Its default setup stimulates
+# a spot of glomeruli of radius 27.7 um with 10 spikes at 50 Hz starting at 180 ms (plast = 0). It
+# holds no code for the SLM-2PM or VSDi analyses (peak amplitudes, E-I maps, cumulative maps, radial
+# profiles, gain fits), so those methods come from the Methods and the figure legends alone.
+#
+# Data the paper used (as it reports them). Acute parasagittal or coronal cerebellar slices (230
+# um, vermis central lobe) from Wistar rats aged 18 to 25 days, either sex.
+# SLM-2PM calcium imaging: Fura-2 AM bulk loading, depth about 50 to 60 um, x20 objective; up to 200
+# granule cells selected per slice; signals from a CMOS camera (MICAM Ultima) at 20 Hz, pixel 4.6 x
+# 4.6 um. Mossy fiber bundle stimulation of 10 pulses at 50 Hz, repeated 3 times at 0.08 Hz to
+# improve S/N. Fura-2 fluorescence falls when calcium rises, so responses are dF/F0 reductions;
+# dF/F0 = (F(n) - F0)/F0 with F0 the mean over 1400 ms before the stimulus. Experiments (a) before
+# and after 10 uM gabazine, 5 sagittal and 4 coronal slices (Figure 1d); (b) before and after HFS
+# (100 pulses at 100 Hz), in control (7 sagittal slices, 140 cells) and in gabazine (5 sagittal
+# slices, 375 cells), sampled every 5 min from 25 min before to 32 (control) or 47 (gabazine) min
+# after HFS (Figure 2a; Supplementary Data 1, sheet Fig. 2).
+# VSDi: Di-4-ANEPPS, parasagittal slices, 1 kHz, 2.5 um pixels, 5 pulses at 10 to 500 Hz repeated
+# 10 times at 0.1 Hz, before and after HFS, 5 slices (Figure 7).
+# Simulations: the network model of an 800 x 800 x 150 um granular layer (384000 granule cells, 914
+# Golgi cells, 29415 glomeruli), 50 contiguous glomeruli stimulated; plasticity by the Bear-Lisman
+# rule applied to mossy fiber release probability (0.42 before).
+#
+# The dataset. The paper's Data availability says only examples of the SLM-2PM recordings are on
+# the Knowledge Graph and that the rest can be requested from the authors. The dataset's description
+# names control and blocked-inhibition experiments (Gandolfi et al. 2014, Pozzi et al. 2015). The
+# VSDi recordings are not deposited; the simulations can be rerun from the model code. Claims on the
+# SLM-2PM recordings are data dataset; those on simulations name the model repository and those on
+# VSDi name that the data are not deposited.
+#
+# Method details fixed here from the paper. Peak response is the peak dF/F0 (a reduction) after the
+# stimulus, with F0 the 1400 ms before it (Methods); responses peak about 150 ms after the stimulus
+# (Methods). E-I balance per cell is (E_norm - I_norm)/E_norm, E_norm the control response and I_norm
+# the response change after gabazine, each normalized to its maximum (Methods, Equation 1).
+# Cumulative maps are centred on the cell with maximum control response (response maps) or maximum
+# potentiation (plasticity maps), aligned along the mossy fiber bundle, smoothed 3 x 3 pixels
+# (Methods). Long-term change is a persistent dF/F0 change beyond +-20% after HFS (Methods). The
+# CaR-P, CaR-D and no-change values the Results report equal the mean, over the post-HFS time points
+# of Figure 2a, of each category's average percent change, with the SEM across those time points
+# (Supplementary Data 1, sheet Fig. 2; for example the seven control CaR-P points 2 to 32 min average
+# 99.8%). Tests are two-tailed Student's t-tests unless stated (Statistics and reproducibility).
+schema_version: 2
+paper: doi:10.1038/s42003-020-01360-y
+claims:
+- id: dataset-recordings-link
+  kind: link
+  statement: The dataset's SLM-2PM recordings are examples of the paper's own calcium imaging
+    experiments, recorded with the protocol the Methods describe.
+  source: Data availability; Methods, Two-photon data acquisition and analysis; Supplementary Data 1,
+    sheets Fig. 1 and Fig. 2
+  quote: The data can be requested to the Authors and examples of SLM-2PM recordings are available on
+    the Knowledge Graph
+  criterion: For each recording, the frame rate (20 Hz), the stimulus (10 pulses at 50 Hz) and the
+    pairing of conditions (control and gabazine, or before and after HFS) are compared with the
+    Methods. A slice is linked to Figure 1d when its per-slice E and I sums (claim
+    fig1d-sagittal-coronal-similar) fall within 10% of one row of Supplementary Data 1, sheet Fig. 1,
+    and to Figure 2 when its category counts and post-HFS percent changes fit the Figure 2a series.
+    Reproduced (linked) when every recording has the paper's protocol and at least one slice matches
+    a source data row; partially when the protocol matches but no slice matches a row; not
+    reproduced when the protocol differs. The dataset's description also names Gandolfi et al. 2014,
+    so recordings from that study are reported as such.
+- id: fig1-recorded-and-responding-cells
+  statement: Up to 200 granule cells were recorded simultaneously per slice, of which normally 100 or
+    fewer responded to the 10 pulse, 50 Hz mossy fiber burst.
+  source: Results, Multi-neuron responses of the granular layer following mossy fiber stimulation,
+    paragraph 1; Figure 1a to c
+  quote: We recorded up to 200 granule cells simultaneously, many of which (normally <=100) responded
+    with fluorescence changes following the delivery of short stimulus bursts (10 pulses at 50 Hz)
+  expected:
+  - quantity: maximum number of granule cells recorded in one slice
+    value: 200
+    tolerance: 20
+  - quantity: usual maximum number of responding granule cells in one slice
+    value: 100
+    tolerance: 10
+  criterion: Counts per recording in control. The paper gives no rule for a responding cell; readings
+    (a) a peak dF/F0 reduction larger than 3 times the standard deviation of the 1400 ms baseline,
+    (b) a peak reduction of at least 0.2, the lower end of the peak range in the Methods. Reproduced
+    when no recording has more than 220 cells and, under one reading, most recordings have 110
+    responding cells or fewer.
+- id: methods-signal-to-noise
+  statement: Granule cell peak dF/F0 responses were 0.2 to 0.9 with a noise standard error of 0.05 to
+    0.08, an S/N of about 8.
+  source: Methods, Two-photon data acquisition and analysis, paragraph 2
+  quote: Given a peak amplitude of 0.2–0.9 and a noise standard error of 0.05–0.08, the ∆ F/F 0 S/N was
+    about 8-fold
+  expected:
+  - quantity: peak dF/F0 amplitude of responding cells, lower bound
+    value: 0.2
+    tolerance: 0.02
+  - quantity: peak dF/F0 amplitude of responding cells, upper bound
+    value: 0.9
+    tolerance: 0.09
+  - quantity: noise standard error of dF/F0, lower bound
+    value: 0.05
+    tolerance: 0.005
+  - quantity: noise standard error of dF/F0, upper bound
+    value: 0.08
+    tolerance: 0.008
+  - quantity: S/N of peak dF/F0
+    value: 8
+    tolerance: 0.8
+  criterion: Peak amplitude as the magnitude of the dF/F0 reduction after the stimulus; noise as the
+    standard deviation of dF/F0 over the 1400 ms baseline (the Methods say standard error and do not
+    define it further; the standard deviation of the baseline samples is the reading taken, and their
+    standard error over the 3 stimulus repetitions is shown as a variant). Responding cells as in
+    fig1-recorded-and-responding-cells. Reproduced when the 10th to 90th percentiles of peak amplitude
+    and of noise across responding control cells fall within the ranges widened by 10% of each bound
+    and the median S/N is within tolerance.
+  depends_on:
+  - fig1-recorded-and-responding-cells
+- id: methods-response-peak-time
+  statement: Granule cell calcium signals peak about 150 ms after the stimulus.
+  source: Methods, Two-photon data acquisition and analysis, paragraph 2
+  quote: Granule cells showed calcium signal variations peaking around 150 ms after the stimulus
+  expected:
+    quantity: median time of peak dF/F0 after the stimulus onset, responding control cells
+    value: 150
+    tolerance: 50
+    unit: ms
+  criterion: The tolerance is one frame at 20 Hz (50 ms), since 10% of 150 ms is less than the
+    sampling interval. Whether the time is from the first pulse or from the end of the 200 ms burst
+    is not stated; readings (a) from the first pulse, (b) from the last pulse. Reproduced when the
+    median peak time is within tolerance under one reading.
+  depends_on:
+  - fig1-recorded-and-responding-cells
+- id: fig1b-gabazine-increases-responses
+  statement: Blocking GABA-A receptors with 10 uM gabazine increased granule cell responses to mossy
+    fiber stimulation, showing that Golgi cell inhibition limits their extent and intensity.
+  source: Results, Multi-neuron responses of the granular layer following mossy fiber stimulation,
+    paragraph 1; Figure 1b
+  quote: After applying the 10 μM of the GABA-A receptor blocker gabazine, the responses increased,
+    indicating that Golgi cell synaptic inhibition limited the extension and intensity of granule cell
+    activation
+  criterion: Peak dF/F0 reduction per cell in control and after gabazine, in the slices recorded in
+    both. No test is reported for this finding; the paper's default test is used (Statistics and
+    reproducibility, paired two-tailed t-test, p < 0.05). Readings (a) over all recorded cells, (b)
+    over cells responding in either condition (fig1-recorded-and-responding-cells), (c) per slice on
+    the mean over cells. Reproduced when the gabazine response is larger with p < 0.05 under one
+    reading, and the number of responding cells is also larger in gabazine in most slices.
+  depends_on:
+  - fig1-recorded-and-responding-cells
+- id: fig1b-core-excitation-peripheral-inhibition
+  statement: E-I balance maps show excitation prevailing in the core of the responding area (E-I >
+    0) and inhibition prevailing in the periphery (E-I < 0), in sagittal and coronal slices.
+  source: Results, Multi-neuron responses of the granular layer following mossy fiber stimulation,
+    paragraph 2; Figure 1b and 1d
+  quote: The multi-neuron maps revealed evident core excitation ( E – I > 0) and widespread peripheral
+    inhibition ( E – I < 0), confirming initial observations
+  criterion: E-I per cell as (E_norm - I_norm)/E_norm (Methods, Equation 1), E_norm the control peak
+    and I_norm the gabazine minus control peak, each divided by its maximum over the slice's cells.
+    The text says E-I ranges from 1 to -1, which this formula does not bound; reading (b)
+    E_norm - I_norm, which matches that range, is shown as well. The core is the cell with maximum
+    control response (Methods, cumulative response maps). The paper reports no test; per slice, the
+    median distance from the core of cells with E-I > 0 is compared with that of cells with E-I < 0.
+    Reproduced when it is smaller for E-I > 0 cells in most slices under one reading. Cells with
+    no response in either condition are left out.
+  depends_on:
+  - fig1-recorded-and-responding-cells
+- id: fig1d-sagittal-coronal-similar
+  statement: The summed activity of regions with E-I > 0 and of regions with E-I < 0 is similar in
+    sagittal and coronal slices (p = 0.8 and p = 0.3, unpaired t-test, 5 sagittal and 4 coronal
+    slices).
+  source: Results, Multi-neuron responses of the granular layer following mossy fiber stimulation,
+    paragraph 3; Figure 1d
+  quote: The global activities (summing up the contribution of all active cells) in regions with
+    either E – I > 0 or E – I < 0 were similar when comparing sagittal and coronal slices ( p = 0.8 and
+    p = 0.3, respectively; unpaired t -test; Fig. 1d )
+  statistics:
+  - about: E (E-I > 0) global activity, sagittal against coronal
+    test: unpaired t-test
+    p: 0.8
+    n: 5 sagittal and 4 coronal slices
+  - about: I (E-I < 0) global activity, sagittal against coronal
+    test: unpaired t-test
+    p: 0.3
+    n: 5 sagittal and 4 coronal slices
+  criterion: A claim of absence, judged on the paper's test, a two-tailed unpaired t-test at p > 0.05
+    (Statistics and reproducibility), separately for E and I. Per slice, E is the sum of E-I over
+    active cells with E-I > 0 and I the sum over those with E-I < 0 (Results, "summing up the
+    contribution of all active cells"; the negative I values of Supplementary Data 1, sheet Fig. 1,
+    fit sums of E-I). Reproduced when neither test finds a difference. The effect sizes and both
+    E-I readings of fig1b-core-excitation-peripheral-inhibition are reported. If the dataset holds
+    fewer slices than 5 and 4, the test is run on those it holds and the claim is marked as resting
+    on a subset.
+  depends_on:
+  - fig1b-core-excitation-peripheral-inhibition
+- id: fig2-control-carp-card
+  statement: With inhibition intact (7 slices, 140 cells), HFS induced calcium-related potentiation
+    in 26 cells (99.8 +- 6.5%) and depression in 67 cells (-35.1 +- 3.9%), while 47 cells changed by
+    20% or less (-3.7 +- 1.6%).
+  source: Results, Spatial organization of long-term synaptic plasticity in the granular layer,
+    paragraph 2; Figure 2a
+  quote: HFS induced rapid and persistent changes in ∆F/F 0 of granule cell responses configuring
+    either calcium-related potentiation (CaR-P) (99.8 ± 6.5%, n = 26 cells; p < 0.01 ( p = 2.37e −7 ,
+    Cohen’s d = 2.05), unpaired t -test) or calcium-related depression (CaR-D) (−35.1 ± 3.9%, n = 67
+    cells; p < 0.01 ( p = 3.54e −5 , Cohen’s d = 0.33), unpaired t -test)
+  statistics:
+  - about: CaR-P, control
+    test: unpaired t-test
+    statistic: Cohen's d = 2.05
+    p: 2.37e-7
+    n: 26 cells
+  - about: CaR-D, control
+    test: unpaired t-test
+    statistic: Cohen's d = 0.33
+    p: 3.54e-5
+    n: 67 cells
+  - about: no-change cells, control
+    test: unpaired t-test
+    p: 0.1
+    n: 47 cells
+  expected:
+  - quantity: CaR-P cells, control
+    value: 26
+    tolerance: 2.6
+  - quantity: CaR-D cells, control
+    value: 67
+    tolerance: 6.7
+  - quantity: no-change cells, control
+    value: 47
+    tolerance: 4.7
+  - quantity: CaR-P mean change, control
+    value: 99.8
+    tolerance: 6.5
+    unit: '%'
+  - quantity: CaR-D mean change, control
+    value: -35.1
+    tolerance: 3.9
+    unit: '%'
+  - quantity: no-change mean change, control
+    value: -3.7
+    tolerance: 1.6
+    unit: '%'
+  criterion: Per cell, the percent change of peak dF/F0 at each post-HFS time point from the mean of
+    the pre-HFS points (-25 to -5 min, Supplementary Data 1, sheet Fig. 2). A cell is CaR-P or CaR-D
+    when its change persistently exceeds +20% or -20% (Methods); "persistently" is not defined,
+    readings (a) the mean change over all post-HFS points, (b) the mean over the last 10 min, (c)
+    every post-HFS point beyond the threshold. Each category's value is the mean over post-HFS time
+    points of the category-average change, +- SEM across time points, which is how the reported
+    values arise from Supplementary Data 1. What the unpaired t-test compares is not stated;
+    readings (i) the cells' pre-HFS against post-HFS peak amplitudes, (ii) the category-average
+    pre-HFS against post-HFS time points. Reproduced when, under one classification reading, the
+    counts and means are within tolerance and CaR-P and CaR-D have p < 0.01 under one test reading;
+    partially reproduced when the signs and the p < 0.01 hold but a value is out of tolerance. The
+    counts are judged on the paper's 7 slices; on fewer slices the proportions of fig2c are judged
+    instead.
+- id: fig2-gabazine-carp-card
+  statement: With inhibition blocked by gabazine (5 slices, 375 cells), HFS induced potentiation in
+    216 cells (86.8 +- 4.7%) and depression in 51 cells (-48.6 +- 2.3%), while 108 cells changed by
+    20% or less (-3.1 +- 1.7%).
+  source: Results, Spatial organization of long-term synaptic plasticity in the granular layer,
+    paragraph 3; Figure 2a
+  quote: As in the control experiment, HFS induced rapid and persistent changes in ∆F/F 0 of granule
+    cell responses configuring either CaR-P (86.8 ± 4.7%, n = 216 cells; p < 0.01 ( p = 3.98e −8 ,
+    Cohen’s d = 6.28), unpaired t -test) or CaR-D (−48.6 ± 2.3%, n = 51 cells
+  statistics:
+  - about: CaR-P, gabazine
+    test: unpaired t-test
+    statistic: Cohen's d = 6.28
+    p: 3.98e-8
+    n: 216 cells
+  - about: CaR-D, gabazine
+    test: unpaired t-test
+    statistic: Cohen's d = 0.24
+    p: 4.72e-9
+    n: 51 cells
+  - about: no-change cells, gabazine
+    test: unpaired t-test
+    p: 0.1
+    n: 108 cells
+  expected:
+  - quantity: CaR-P cells, gabazine
+    value: 216
+    tolerance: 21.6
+  - quantity: CaR-D cells, gabazine
+    value: 51
+    tolerance: 5.1
+  - quantity: no-change cells, gabazine
+    value: 108
+    tolerance: 10.8
+  - quantity: CaR-P mean change, gabazine
+    value: 86.8
+    tolerance: 4.7
+    unit: '%'
+  - quantity: CaR-D mean change, gabazine
+    value: -48.6
+    tolerance: 2.3
+    unit: '%'
+  - quantity: no-change mean change, gabazine
+    value: -3.1
+    tolerance: 1.7
+    unit: '%'
+  criterion: As for fig2-control-carp-card, with the post-HFS points from 2 to 47 min (Supplementary
+    Data 1, sheet Fig. 2), and the same classification and test readings.
+  depends_on:
+  - fig2-control-carp-card
+- id: fig2c-gabazine-inverts-carp-card-ratio
+  statement: About 20% of granule cells showed CaR-P and about 50% CaR-D with inhibition intact, and
+    gabazine almost inverted these proportions (Figure 2c bars, 18.6%, 33.6% and 47.9% for CaR-P, no
+    change and CaR-D in control; 57.7%, 28.7% and 13.6% in gabazine).
+  source: Discussion, paragraph 2; Results, Spatial organization of long-term synaptic plasticity in
+    the granular layer, paragraph 5; Figure 2c and Supplementary Data 1, sheet Fig. 2
+  quote: Interestingly, approximately 20% of the granule cells underwent CaR-P and 50% underwent CaR-D,
+    but this proportion was almost inverted when synaptic inhibition was blocked by gabazine
+  expected:
+  - quantity: fraction CaR-P, control
+    value: 0.1857
+    tolerance: 0.0186
+  - quantity: fraction no change, control
+    value: 0.3357
+    tolerance: 0.0336
+  - quantity: fraction CaR-D, control
+    value: 0.4786
+    tolerance: 0.0479
+  - quantity: fraction CaR-P, gabazine
+    value: 0.5771
+    tolerance: 0.0577
+  - quantity: fraction no change, gabazine
+    value: 0.2872
+    tolerance: 0.0287
+  - quantity: fraction CaR-D, gabazine
+    value: 0.1356
+    tolerance: 0.0136
+  criterion: Fractions of all cells pooled over slices in each condition, under the classification
+    readings of fig2-control-carp-card. The paper reports no test. Reproduced when, under one
+    reading, CaR-D exceeds CaR-P in control and CaR-P exceeds CaR-D in gabazine, and the fractions are
+    within tolerance; partially reproduced when the inversion holds and a fraction is out of
+    tolerance.
+  depends_on:
+  - fig2-control-carp-card
+  - fig2-gabazine-carp-card
+- id: fig2bd-carp-core-card-periphery
+  statement: With inhibition intact CaR-P is confined to a sharp central area surrounded by CaR-D,
+    while in gabazine CaR-P outnumbers CaR-D and extends beyond it to the edge of the unit.
+  source: Results, Spatial organization of long-term synaptic plasticity in the granular layer,
+    paragraphs 4 and 5; Figure 2b and 2d; Discussion, paragraph 2
+  quote: When synaptic inhibition was intact, the map showed a sharp CaR-P area surrounded by areas
+    exhibiting CaR-D
+  criterion: Radial profiles as in Figure 2d and Supplementary Data 1, sheet Fig. 2, the percentage
+    of the condition's cells in each category in 36 um distance bins (centres 18, 54, 90, 126, 162
+    and 198 um). The centre is not fixed for the radial profiles; readings (a) the cell of maximum
+    potentiation (Methods, cumulative plasticity maps), (b) the cell of maximum control response
+    (Methods, cumulative response maps). Classification as in fig2-control-carp-card. The paper
+    reports no test. Reproduced when, pooled over slices under one reading, the outermost bin with
+    CaR-P cells is nearer than the outermost bin with CaR-D cells in control, and in gabazine CaR-P
+    exceeds CaR-D in most bins and reaches at least as far. The source data have control CaR-P out to
+    the 126 um bin and CaR-D to 198 um, and gabazine CaR-P to 198 um and CaR-D to 162 um; these are
+    reported beside the result.
+  depends_on:
+  - fig2-control-carp-card
+  - fig2-gabazine-carp-card
+- id: fig3c-model-cs-needs-10-glomeruli
+  statement: In the network model a center/surround response structure emerges when more than 10
+    neighbouring glomeruli are activated, and its size grows with the number of glomeruli.
+  source: Results, Simulation of multi-neuron responses in a model of the cerebellar granular layer
+    microcircuit, paragraph 2; Figure 3c
+  quote: A C/S structure clearly emerged with >10 glomeruli, and the size of the structure increased
+    with the number of glomeruli
+  data: elsewhere
+  where: GitHub dbbs-lab/Cerebellum-granular-layer-model-NEURON-Python, commit 89feae7 (the network
+    model; simulation outputs are not deposited)
+  criterion: Simulations of 2, 5, 10, 20, 50 and 120 contiguous glomeruli (Supplementary Data 1, sheet
+    Fig.3), 10 pulses at 50 Hz, inhibition ON and OFF, with E-I computed from average membrane
+    potential as for the recordings (Methods, Data analysis). Reproduced when the surround (E-I < 0)
+    area is a minor part at 10 glomeruli or fewer and both centre and surround areas are larger at 50
+    and 120 than at 20 glomeruli. How glomeruli are chosen as contiguous is not stated beyond the
+    code's spot of radius 27.7 um; the code's spot selection is used.
+- id: fig4-model-unit-matches-imaging
+  statement: Activating about 50 contiguous glomeruli in the model gives response units matching the
+    SLM-2PM maps, with E-I > 0 and E-I < 0 activity similar in sagittal and coronal sections (p = 0.75
+    and p = 0.57, 10 simulations each).
+  source: Results, Simulation of multi-neuron responses in a model of the cerebellar granular layer
+    microcircuit, paragraph 3; Figure 4c
+  quote: The global activity of regions with either E – I > 0 or E – I < 0 was comparable in sagittal
+    and coronal slices ( p = 0.75 and p = 0.57, respectively; unpaired t -test)
+  statistics:
+  - about: E areas, sagittal against coronal sections
+    test: unpaired t-test
+    p: 0.75
+    n: 10 sagittal and 10 coronal simulations
+  - about: I areas, sagittal against coronal sections
+    test: unpaired t-test
+    p: 0.57
+    n: 10 sagittal and 10 coronal simulations
+  data: elsewhere
+  where: GitHub dbbs-lab/Cerebellum-granular-layer-model-NEURON-Python, commit 89feae7
+  criterion: A claim of absence, judged on the paper's unpaired t-test at p > 0.05, on 10 simulated
+    sagittal and 10 coronal sections. How the 10 independent simulations differ (seeds, unit
+    position) and the section thickness are not stated; readings (a) different random seeds, (b)
+    different unit positions. Reproduced when neither test finds a difference under one reading.
+- id: fig4b-firing-patterns-by-position
+  statement: With inhibition ON, simulated granule cells show varied first-spike delays and spike
+    numbers that depend on their position in the unit; with inhibition OFF firing is more
+    stereotyped, with short delays and high frequencies.
+  source: Results, Simulation of multi-neuron responses in a model of the cerebellar granular layer
+    microcircuit, paragraph 3; Figure 4b; Supplementary Figure s3
+  quote: in the inhibition ON condition, granule cells showed a variety of firing patterns, with
+    different first-spike delays and numbers of spikes, which were clearly correlated with their
+    position in the unit
+  data: elsewhere
+  where: GitHub dbbs-lab/Cerebellum-granular-layer-model-NEURON-Python, commit 89feae7
+  criterion: 50 glomeruli, 10 pulses at 50 Hz. The paper reports no test; Spearman correlation of
+    first-spike delay and of spike number with distance from the unit centre, with inhibition ON.
+    Reproduced when, with inhibition ON, delay rises and spike number falls with distance (p <
+    0.05), and with inhibition OFF the spread (interquartile range) of first-spike delays is smaller
+    and the median spike number larger than with inhibition ON (Supplementary Figure s3, delays over
+    0 to 50 ms and 1 to 2 spikes ON; up to 20 spikes OFF).
+- id: model-unit-size
+  statement: In the model, a mossy fiber bundle of about 50 adjacent glomeruli (48) contacts 1378
+    granule cells and 23 Golgi cells, and about 300 granule cells fire, in a responding area about 100
+    um across.
+  source: Supplementary Note 1, Experimental validation against existing data; Supplementary Figure
+    s2; Discussion, paragraph 3
+  quote: In the model, a MF bundle activating 48 adjacent GLOMs contacted 1378 GrCs and 23GoCs ...
+    caused about 300 of these GrCs to generate action potentials
+  data: elsewhere
+  where: GitHub dbbs-lab/Cerebellum-granular-layer-model-NEURON-Python, commit 89feae7 (including
+    network_structure_file.hdf5)
+  expected:
+  - quantity: granule cells contacted by 48 glomeruli
+    value: 1378
+    tolerance: 137.8
+  - quantity: Golgi cells contacted by 48 glomeruli
+    value: 23
+    tolerance: 2.3
+  - quantity: granule cells firing
+    value: 300
+    tolerance: 30
+  criterion: On the deposited network structure, glomeruli chosen by the code's spot (radius 27.7 um
+    at the network centre), stimulated with 10 pulses at 50 Hz, inhibition ON. The note gives 48
+    glomeruli, Supplementary Figure s2 42 and the main text 50; each count is reported for the
+    number the spot selects. Reproduced when the three counts are within tolerance.
+- id: fig6a-model-ltp-core-ltd-periphery
+  statement: In simulations with the Bear-Lisman rule, LTP dominates in the core of the unit and LTD
+    in the periphery, and turning inhibition OFF raises the LTP/LTD ratio and extends LTP towards the
+    edge, as in the experiments.
+  source: Results, Simulation of plastic changes, paragraph 2; Figure 6a
+  quote: Similar to experiments, LTP was dominant in the core and LTD was dominant in the periphery,
+    and when inhibition was turned OFF, the LTP/LTD ratio increased and the core area extended
+    towards the edge of the unit
+  data: elsewhere
+  where: GitHub dbbs-lab/Cerebellum-granular-layer-model-NEURON-Python, commit 89feae7
+    (plastDistroFinal.npy holds a plasticity distribution)
+  criterion: Plasticity from the rule of Supplementary Note 1 (W_pre 0.5, P_pre 0.42, P_post = 0.42
+    W_post / 0.5) on the voltage traces of 100 spikes at 100 Hz to 50 glomeruli. LTP is P_post >
+    P_pre and LTD P_post < P_pre. Reproduced when the median distance from the unit centre of LTP
+    cells is smaller than that of LTD cells with inhibition ON, and with inhibition OFF the
+    LTP/LTD count ratio is higher and the outermost LTP cell is farther out than with inhibition ON.
+    plastDistroFinal.npy is compared as a check.
+- id: fig6b-plasticity-speeds-and-boosts-firing
+  statement: After simulated plasticity more granule cells fire, with shorter delay, more spikes and
+    higher frequency, and these changes in gain and lag are larger in the core than in the periphery.
+  source: Results, Simulation of plastic changes, paragraph 3; Figure 6b; Supplementary Figure s4
+  quote: After plasticity, the number of firing granule cells increased, and they responded with a
+    shorter delay, with more spikes and at a higher frequency
+  data: elsewhere
+  where: GitHub dbbs-lab/Cerebellum-granular-layer-model-NEURON-Python, commit 89feae7
+  criterion: Test bursts of 5 pulses at 10 Hz and 100 Hz (Figure 6b legend), before and after the
+    plasticity of fig6a-model-ltp-core-ltd-periphery, inhibition ON. Reproduced when the post/pre
+    ratio exceeds 1 for firing cells, spike frequency and spike number and is below 1 for first-spike
+    delay at both frequencies, and the frequency and delay changes are larger within the inner than
+    the outer half of the unit radius. The radial bins of the gain plot are not stated; halves of
+    the radius are a standard choice.
+  depends_on:
+  - fig6a-model-ltp-core-ltd-periphery
+- id: discussion-core-10-to-100-hz
+  statement: In the core of the simulated unit, raising mossy fiber frequency from 10 to 100 Hz
+    almost doubled the number of firing granule cells and halved the first-spike delay, with only
+    small increases in spike frequency and number.
+  source: Discussion, paragraph 5; Figure 6b
+  quote: In the core, raising the mossy fiber frequency from 10 Hz to 100 Hz almost doubled the number
+    of firing granule cells and halved the first spike delay but only slightly increased the frequency
+    and number of emitted spikes
+  data: elsewhere
+  where: GitHub dbbs-lab/Cerebellum-granular-layer-model-NEURON-Python, commit 89feae7
+  expected:
+  - quantity: ratio of firing cells, 100 Hz to 10 Hz, core
+    value: 2
+    tolerance: 0.2
+  - quantity: ratio of first-spike delay, 100 Hz to 10 Hz, core
+    value: 0.5
+    tolerance: 0.05
+  criterion: Five-pulse bursts at 10 and 100 Hz. The core is not given a radius here; readings (a)
+    the inner half of the unit radius, (b) within 20 um of the centre (the dotted core of Figure 7b is
+    not dimensioned). Whether the figures are before or after plasticity is not stated; both are
+    shown. Reproduced when both ratios are within tolerance and the spike frequency and number ratios
+    are between 1 and 1.5 under one reading.
+- id: fig6d-excitation-core-inhibition-periphery
+  statement: In simulations, excitatory (NMDA and AMPA) currents prevail over GABA-A currents in the
+    core and inhibitory currents prevail in the periphery, and the changes after plasticity are
+    larger in the core.
+  source: Figure 6d legend; Results, Simulation of plastic changes, paragraph 4
+  quote: Note that synaptic current density changes after plasticity are more marked in the core of
+    the unit ... The balance is such that excitatory currents prevail in the core and inhibitory
+    currents prevail in the periphery of the unit
+  data: elsewhere
+  where: GitHub dbbs-lab/Cerebellum-granular-layer-model-NEURON-Python, commit 89feae7
+  criterion: Test bursts of 10 pulses at 50 Hz, inhibition ON, before and after plasticity; current
+    densities in 5 um concentric spherical crowns from the unit centre (Figure 6d legend). Reproduced
+    when the ratio of AMPA plus NMDA to GABA-A charge is above 1 in the innermost crowns and below 1
+    in the outermost, and the post/pre change in AMPA and NMDA density is largest in the inner crowns.
+- id: fig7b-model-gain-cutoff-map
+  statement: In the model, granular layer pixels have different gain curves, with higher gain and
+    lower cutoff frequency in the centre of the unit; after plasticity, gain and cutoff frequency rise
+    in the core.
+  source: Results, Model prediction and experimental validation of spatiotemporal recoding of mossy
+    fiber inputs, paragraphs 2 and 3; Figure 7a and 7b
+  quote: These properties were spatially distributed, with higher gain and lower cutoff in the center
+    of the response unit
+  data: elsewhere
+  where: GitHub dbbs-lab/Cerebellum-granular-layer-model-NEURON-Python, commit 89feae7
+  criterion: Five-pulse bursts at 10, 20, 50, 100, 200 and 500 Hz (Supplementary Data 1, sheet Fig.
+    7); voltage summed over granule cells in 2.5 x 2.5 um pixels and averaged in 1 ms windows
+    (Results); gain is the maximum response normalized to that of a single stimulus, fitted per
+    pixel with g(f) = (A1 - A2)/(1 + (f/fc)^p) + A2 (Methods, Equation 2), 5 slice simulations.
+    The projection of the 3D unit to pixels (depth range) is not stated; readings (a) the full
+    150 um depth, (b) a 10 um slab at the unit centre (the VSDi light scatter sphere, Methods).
+    Reproduced when, under one reading, fc correlates positively and gain negatively with distance
+    from the centre before plasticity (Spearman p < 0.05), and gain and fc rise in the core after
+    plasticity.
+- id: fig7-vsdi-matches-model
+  statement: VSDi recordings matched the model's prediction of plasticity-induced changes in the core,
+    with gain changes of +2.9 +- 0.3% (VSD) and +2.9 +- 0.4% (model) and cutoff changes of +36.7 +-
+    .8% (VSD) and +27.1 +- 14.5% (model), not different (p = 0.95 and 0.52).
+  source: Results, Model prediction and experimental validation of spatiotemporal recoding of mossy
+    fiber inputs, paragraph 4; Figure 7a and 7b
+  quote: gain VSD + 2.9 ± 0.3% vs. gain model +2.9 ± 0.4% ( n = 50, p = 0.95; unpaired t -test), cutoff
+    VSD + 36.7 ± .8% vs. cutoff model +27.1 ± 14.5% ( n = 50, p = 0.52; unpaired t -test)
+  statistics:
+  - about: core gain change, VSD against model
+    test: unpaired t-test
+    p: 0.95
+    n: '50'
+  - about: core cutoff change, VSD against model
+    test: unpaired t-test
+    p: 0.52
+    n: '50'
+  data: elsewhere
+  where: The VSDi recordings are not deposited (Data availability, on request from the authors); the
+    model is GitHub dbbs-lab/Cerebellum-granular-layer-model-NEURON-Python, commit 89feae7
+  expected:
+  - quantity: VSD core gain change after plasticity
+    value: 2.9
+    tolerance: 0.3
+    unit: '%'
+  - quantity: model core gain change after plasticity
+    value: 2.9
+    tolerance: 0.4
+    unit: '%'
+  - quantity: VSD core cutoff change after plasticity
+    value: 36.7
+    tolerance: 0.8
+    unit: '%'
+  - quantity: model core cutoff change after plasticity
+    value: 27.1
+    tolerance: 14.5
+    unit: '%'
+  criterion: Change as (post - pre)/pre in the core, the dotted circle of Figure 7b, whose radius is
+    not stated. What the n = 50 counts (pixels, or pixels per slice) is not stated. A claim of
+    absence for the comparison, judged on the paper's unpaired t-test at p > 0.05. The VSD values
+    cannot be tested without the recordings; the model values are tested on simulations as in
+    fig7b-model-gain-cutoff-map.
+  depends_on:
+  - fig7b-model-gain-cutoff-map
+- id: fig7c-nmda-current-and-cutoff
+  statement: In simulated granule cell clusters the NMDA current density is negatively correlated with
+    the cutoff frequency (more current at low cutoff) and increases after plasticity.
+  source: Figure 7c legend; Results, Model prediction and experimental validation of spatiotemporal
+    recoding of mossy fiber inputs, paragraph 3
+  quote: Note the negative correlation (more current at low frequency) and the NMDA current increase
+    after the induction of plasticity
+  data: elsewhere
+  where: GitHub dbbs-lab/Cerebellum-granular-layer-model-NEURON-Python, commit 89feae7
+  criterion: Pixels grouped by cutoff range (10-20, 20-50, 50-100, 100-200 and 200-500 Hz) as in
+    fig7b-model-gain-cutoff-map; integrated NMDA current per group, mean +- SEM (Supplementary Data
+    1, sheet Fig. 7, whose values are negative, inward currents). Reproduced when the current
+    magnitude falls from the lowest to the highest cutoff group, before and after plasticity, and is
+    larger after plasticity in every group.
+  depends_on:
+  - fig7b-model-gain-cutoff-map
+- id: fig8b-overlapping-bundles-separate
+  statement: Two units with partly overlapping mossy fiber input (26 of 74 glomeruli shared), driven
+    at 15 and 30 Hz, give distinct outputs reflecting their input frequencies, a spatial pattern
+    separation.
+  source: Results, Simulation of filtering channels tuned by synaptic plasticity, paragraph 1; Figure
+    8b
+  quote: Indeed, the injection of different frequency patterns in two partially overlapping bundles
+    resulted in distinct outputs reflecting the frequencies of the two inputs
+  data: elsewhere
+  where: GitHub dbbs-lab/Cerebellum-granular-layer-model-NEURON-Python, commit 89feae7
+  criterion: Two bundles of 50 glomeruli sharing 26 (74 in all), unit I at 15 Hz and unit II at 30 Hz.
+    Bundle positions and train durations are not stated. Reproduced when the granule cells of the
+    non-shared part of each unit fire at a dominant frequency nearest their own input and the
+    output frequency distributions of the two units differ (two-sample Kolmogorov-Smirnov p < 0.05,
+    a standard choice; the paper reports no test).
+- id: fig8c-units-become-differential-filters
+  statement: Three units driven with a mixed-frequency mossy fiber pattern transmit different
+    frequencies after plasticity, unit I best at about 50 and 80 Hz, unit II at about 10 Hz and unit
+    III at about 70 Hz.
+  source: Results, Simulation of filtering channels tuned by synaptic plasticity, paragraph 2; Figure
+    8c
+  quote: after plasticity, unit I becomes the best in transmitting at ~50 Hz and ~80 Hz, unit II best
+    transmits at ~10 Hz, and unit III best transmits at ~70 Hz
+  data: elsewhere
+  where: GitHub dbbs-lab/Cerebellum-granular-layer-model-NEURON-Python, commit 89feae7
+  criterion: Input of 25% at 20 Hz, 25% at 30 Hz and 50% at 4 Hz with superimposed 100 Hz bursts
+    (Figure 8c legend), FFT of all output spikes of each unit before and after plasticity, ratio post
+    over pre on the 5 Hz grid of Supplementary Data 1, sheet Fig. 8. The positions of the three units
+    and the input durations are not stated, so the exact peaks depend on them. Reproduced when the
+    three units' ratio spectra differ in the frequency of their largest peaks, with peaks within
+    one 5 Hz bin of the reported ones for at least two units; partially reproduced when the spectra
+    differ but the peaks do not match.
+- id: fig8d-frequency-peaks-by-distance
+  statement: Within unit I, frequencies are filtered at specific distances from the centre, the 40 Hz
+    transmission peak at 10 um and the 80 Hz peak at 20 um, with transmission generally improved
+    after plasticity.
+  source: Figure 8d legend; Results, Simulation of filtering channels tuned by synaptic plasticity,
+    paragraph 3
+  quote: Transmission generally improves after plasticity with the 40 Hz peak located 10 μm from the
+    center of the response unit and the 80 Hz peak located 20 μm from the center of the response unit
+  data: elsewhere
+  where: GitHub dbbs-lab/Cerebellum-granular-layer-model-NEURON-Python, commit 89feae7
+  expected:
+  - quantity: distance of the 40 Hz FFT ratio peak from the unit centre
+    value: 10
+    tolerance: 5
+    unit: um
+  - quantity: distance of the 80 Hz FFT ratio peak from the unit centre
+    value: 20
+    tolerance: 5
+    unit: um
+  criterion: FFT of unit I output spikes in concentric spherical crowns, the 5 um crowns of Figure 6d
+    being the reading taken (Figure 8d does not give the crown width), so the tolerance is one crown.
+    Reproduced when both peaks are in the reported crown or the next, and the post/pre ratio is
+    above 1 for most frequencies and crowns.
+  depends_on:
+  - fig8c-units-become-differential-filters
+- id: supp-s5-inhibition-mechanisms-ltp-ltd
+  statement: Switching off inhibition fully changes plasticity strongly, while removing individual
+    synaptic mechanisms of the granular layer network changes the LTP/LTD balance little.
+  source: Supplementary Figure s5a legend
+  quote: As explained in the main text, the full switch-off of inhibition had a dramatic effect on
+    plasticity. However, the LTP/LTD balance was not much changed by the synaptic mechanisms of the
+    granular layer network
+  data: elsewhere
+  where: GitHub dbbs-lab/Cerebellum-granular-layer-model-NEURON-Python, commit 89feae7
+  criterion: The mechanisms switched off one at a time are not listed in the legend; readings are the
+    connections the Methods name as new in this model (ascending axon to Golgi cell, Golgi-Golgi
+    inhibition, Golgi gap junctions). Reproduced when each single removal changes the LTP/LTD count
+    ratio by less than a quarter of the change produced by switching off all inhibition. The quarter
+    is a standard choice; the paper gives no measure of "not much".
+  depends_on:
+  - fig6a-model-ltp-core-ltd-periphery
