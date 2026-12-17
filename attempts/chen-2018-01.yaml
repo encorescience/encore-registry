@@ -203,8 +203,10 @@ outcomes:
     field gives p = 0.0015; raw VR units p = 0.0010, and the contiguous field in raw units p = 0.095.
     As absolute area the ratios of means are 1.65 and 1.72 (p = 0.0096 on per-cell ratios). The difference
     follows from the 90 cm VR being 2.25 times the area of R. Whether field size here may be read as area,
-    as fig3f''s factor may, is asked of a reader (questions/chen-2018.yaml); under area the outcome would
-    not change. Region reading b: 1.57 against 0.82, p < 0.001.'
+    as fig3f''s factor may, is asked of a reader (questions/chen-2018.yaml). Under area with all bins
+    the groups differ (p = 0.0096); with the contiguous field as area they do not (p = 0.29), but the
+    factors are 1.92 (60 cm, outside 1.43 +- 0.143) and 1.43 (90 cm, within), so under area too the claim
+    is not reproduced (corrected after verifier round 2). Region reading b: 1.57 against 0.82, p < 0.001.'
   deviations:
   - 'The unit of VR positions is assumed: every VR trial spans 0 to 67.33 file units in both the 60 cm
     and the 90 cm squares, so 67.33 units is taken as the arena width (60 or 90 virtual cm). This reading
@@ -333,10 +335,12 @@ outcomes:
   outcome: partially_reproduced
   notebook: reproduce_chen_2018.ipynb
   output: claim:fig4f-grid-spatial-info-lower-vr
+  assumed: true
   notes: Spatial information 0.494 bits/spike in R and 0.420 in VR, t = 3.28, p = 0.0017 (n = 70); lower
     in VR in 7 of 8 mice. The criterion asks p < 0.001; with raw VR units p = 0.0010. The effect is present
-    but weaker than the criterion's p < 0.001. On the grid cells of own gridness p = 0.033 (reading a,
-    36 cells) and 0.0059 (reading b, 50 cells), R higher in both.
+    but weaker than the criterion's p < 0.001. The cells are those of the stored grid classification
+    (assumed); on the grid cells of own gridness p = 0.033 (reading a, 36 cells) and 0.0059 (reading b,
+    50 cells), R higher in both, so the outcome would not improve under that classification.
   deviations:
   - 70 grid cells in both, where the paper has 61.
   - 'Grid cells are classified with the gridness and the 1000 shuffled gridness scores stored in the file
@@ -430,7 +434,9 @@ outcomes:
     have all cells within 45 degrees of the mouse's mean shift; mouse 864 has 13 cells with shifts over
     the whole circle (largest deviation 149 degrees), 987 and 1014 deviate by 57 and 71 degrees. The best
     matching of mouse means (1015, 864, 987, means 358.8, 149.7, 179.6) misses 337.71, 138.0, 258.0 by
-    21, 12 and 78 degrees. Reading b gives the same. Without mouse 864, mice 987 and 1014 still deviate
+    21, 12 and 78 degrees. Reading b gives the same outcome with other numbers, as of its 8 mice with two
+    or more cells only 1015 and 1060 have all cells within 45 degrees, and the best matching (449, 986,
+    1014) misses by 7.4, 1.7 and 64.5 degrees (corrected after verifier round 2). Without mouse 864, mice 987 and 1014 still deviate
     by 57 and 71 degrees, and the best matching misses by 21, 31 and 78 degrees.
   deviations:
   - Mice are not identified in the paper; the matching takes the best assignment over mice with two or
@@ -458,7 +464,8 @@ outcomes:
     p = 0.13 (n = 39). One class of four differs. Over the five seeds the place-cell p is 0.020 to 0.022
     and the speed-cell p 0.086 to 0.18 (CA1) and 0.13 to 0.14 (dmEC). With raw VR units the place (p =
     0.0016) and dmEC speed classes (p = 0.020) differ. On the 175 place cells of region reading b, p =
-    0.030.'
+    0.030. On the grid cells of own gridness (36 and 50) the grid slopes do not differ either (p = 0.94
+    and 0.83), so the grid class does not rest on the stored classification (cell variant-grid-own-speed).'
   deviations:
   - Speed bins with less than 1 s of data are left out (a standard choice).
   - 'The unit of VR positions is assumed: every VR trial spans 0 to 67.33 file units in both the 60 cm
@@ -495,7 +502,9 @@ outcomes:
   notes: 'Place cells (183): speed effect p = 0.62 (terciles) and 0.11 (equal ranges), speed x environment
     interaction p = 0.011 and 0.0035. Grid cells (70): speed effect p = 0.096 and 0.038, interaction p
     = 0.28 and 0.057. Mean place field size changes monotonically in both environments under terciles
-    (R rising 0.078 to 0.094, VR falling 0.078 to 0.068). No cell was dropped.'
+    (R rising 0.078 to 0.094, VR falling 0.078 to 0.068). No cell was dropped. On the grid cells of own
+    gridness (36 and 50) grid field size does not vary with speed (p = 0.21 to 0.99) and there is no interaction
+    (p = 0.60 to 0.83) (cell variant-grid-own-speed); the outcome rests on the place cells.'
   deviations:
   - Field size in each speed range is a proportion of the bins visited in that range (a standard choice).
 - claim: fig8a-theta-cells-faster-than-lfp
@@ -899,4 +908,256 @@ verifications:
     outcome: blocked
     reason: No LFP. The OSF deposit could at most give a one-animal descriptive check of fig8de for that
       mouse's cells, which does not meet criteria that need tests over animals or counts over all cells.
+    response: No change.
+- date: '2026-12-17'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 2. The full executed notebook after the round-1 revision, with its conclusion cells and summary,
+    the helper module vrnav.py, the claims file, the attempt record, the README and the paper's full text. Its report
+    is transcripts/chen-2018/verifier-2-report.md. No finding in the record is rated critical, so the round has
+    no findings to record; the verifier found minor right for finding 7 (finding-osf-duplicate), the closest to
+    critical, as it is evident on comparison and harms only someone who pools the two deposits. The verifier also
+    found the README's run time wrong ('about 27 minutes' where cell 102 printed 2264 s); the README now gives about
+    27 to 38 minutes (the latest run took 1653 s) and entry.yaml 38 minutes. It found the round-1 reasons stated
+    faithfully, with the '(Problem n)' parts condensed.
+  results:
+  - claim: fig1h-running-speed-increases
+    agrees: true
+    outcome: blocked
+    reason: Agreed with all 17 blocked outcomes as stated, checked against the cells. OSF LFP printed in cell 19.
+    response: No change.
+  - claim: speed-60-vs-90-vr
+    agrees: true
+    outcome: reproduced
+    reason: Reproduced on reading (b) only; both unit readings pass (cell 33). The assumption is stated and reasonable.
+    response: No change.
+  - claim: fig1k-directionality
+    agrees: true
+    outcome: blocked
+    reason: Agreed with all 17 blocked outcomes as stated, checked against the cells. OSF LFP printed in cell 19.
+    response: No change.
+  - claim: fig1n-straighter-paths
+    agrees: true
+    outcome: blocked
+    reason: Agreed with all 17 blocked outcomes as stated, checked against the cells. OSF LFP printed in cell 19.
+    response: No change.
+  - claim: fig2b-quadrant-bias
+    agrees: true
+    outcome: blocked
+    reason: Agreed with all 17 blocked outcomes as stated, checked against the cells. OSF LFP printed in cell 19.
+    response: No change.
+  - claim: fig2d-performance-improves
+    agrees: true
+    outcome: blocked
+    reason: Agreed with all 17 blocked outcomes as stated, checked against the cells. OSF LFP printed in cell 19.
+    response: No change.
+  - claim: ca1-cell-counts
+    agrees: true
+    outcome: not_reproduced
+    reason: Agreed, checked against cell 24. Remaining (Problem 1), the cell sets do not match the paper's (183,
+      70 and 25 against 154, 61 and 12); this cannot be fixed from the data and is stated.
+    response: No change.
+  - claim: dmec-cell-counts
+    agrees: true
+    outcome: not_reproduced
+    reason: Agreed, checked against cell 27. The stored classification check (cell 5) and own shuffles for five
+      seeds (cell 27) resolve round-1 point 2; the reading-b region conflict (dmEC cells in 9 mice) is stated in
+      cells 27 and 28. The 0.2 recompute window for later grid-shuffle seeds lets thresholds move by up to 0.18
+      (cell 27); the counts are far from tolerance anyway. Cell 20 (markdown) is stale; it says own grid-cell shuffles
+      were not run and that own gridness values are used for the comparisons, but cell 27 prints own-shuffle counts
+      for five seeds, and the grid comparisons use stored gridness and the stored classification (cells 58 and 60).
+    response: No change of outcome. Cell 20 now says that own grid shuffles are run for both readings and five seeds,
+      with later seeds recomputing only cells within 0.2 of their first threshold, and that the grid claims use
+      the stored gridness and classification with own gridness as variants. The 0.2 window is kept, as the verifier
+      found it does not bear on a conclusion; it is stated in the deviations.
+  - claim: fig3c-place-rates-similar
+    agrees: true
+    outcome: reproduced
+    reason: Agreed, checked against cell 38, seeds in cell 97. The cell sets differ from the paper's (Problem 1),
+      which is stated; fig3c rests on it.
+    response: No change.
+  - claim: fig3d-place-spatial-info-lower-vr
+    agrees: true
+    outcome: reproduced
+    reason: Agreed, checked against cell 41, seeds in cell 97.
+    response: No change.
+  - claim: fig3e-place-more-directional-vr
+    agrees: true
+    outcome: reproduced
+    reason: Agreed, checked against cell 44, seeds in cell 97.
+    response: No change.
+  - claim: fig3f-place-fields-larger-vr
+    agrees: true
+    outcome: partially_reproduced
+    reason: Partially reproduced; the test holds only under the area reading, with factor 1.69 (cell 47). The assumption
+      is stated and reasonable. Remaining (Problem 3), the claims file's 'proportion of the environment' is ambiguous
+      for the 90 cm VR and is referred to a reader.
+    response: No change.
+  - claim: place-expansion-60-vs-90
+    agrees: true
+    outcome: not_reproduced
+    reason: Not reproduced under the size units and proportion (p < 0.001, cell 50); the assumption is stated and
+      reasonable. Cell 51, 'the contiguous field and the raw VR units also give p <= 0.001', is not supported, since
+      the size-units contiguous proportion gives p = 0.0015. The notes' 'under area the outcome would not change'
+      is true only for all bins (p = 0.0096); with the contiguous field as area p = 0.289 (cell 50, row 3), the
+      test of absence passes, with factors 1.92 (60 cm, outside tolerance) and 1.43 (90 cm, within). The outcome
+      would still not be reproduced, but the sentence overstates.
+    response: No change of outcome. Cell 51 now gives p = 0.0015 for the contiguous field and 0.0010 for raw units,
+      and both cell 51 and the notes now state the contiguous-area result (p = 0.29, factors 1.92 and 1.43) and
+      why the claim is still not reproduced under area.
+  - claim: figs4-1ab-place-by-vr-size
+    agrees: true
+    outcome: partially_reproduced
+    reason: Partially reproduced, 5 of 6 tests (cell 53). The assumption is stated and reasonable.
+    response: No change.
+  - claim: figs3-1-directionality-near-walls
+    agrees: true
+    outcome: partially_reproduced
+    reason: Now accepted as partially reproduced. The claim has two parts and the away-from-wall part holds under
+      every variant (cell 56). The criterion itself defines no 'partial', so this rests on the protocol's general
+      meaning.
+    response: No change.
+  - claim: figs3-2b-place-cylinder
+    agrees: true
+    outcome: blocked
+    reason: Agreed with all 17 blocked outcomes as stated, checked against the cells. OSF LFP printed in cell 19.
+    response: No change.
+  - claim: figs3-2c-grid-cylinder
+    agrees: true
+    outcome: blocked
+    reason: Agreed with all 17 blocked outcomes as stated, checked against the cells. OSF LFP printed in cell 19.
+    response: No change.
+  - claim: fig4-grid-rates-gridness-similar
+    agrees: true
+    outcome: reproduced
+    reason: Now agreed, reproduced (assumed). Cell 5 shows the stored gridness is the score the authors classified
+      with. Cell 80 shows that claims-file reading (a) used throughout gives rate p = 0.062 and gridness p = 0.062,
+      both >= 0.05, but on 36 cells. It holds under a named reading, so this assumption is reasonable.
+    response: No change.
+  - claim: fig4e-grid-scale-larger-vr
+    agrees: true
+    outcome: reproduced
+    reason: Reproduced under the size units (cell 63). The evidence cell (cell 68) now supports that reading.
+    response: No change.
+  - claim: grid-expansion-60-vs-90
+    agrees: true
+    outcome: reproduced
+    reason: Reproduced under the size units (cells 66 and 68). The evidence cell (cell 68) now supports that reading.
+    response: No change.
+  - claim: fig4f-grid-spatial-info-lower-vr
+    agrees: false
+    outcome: not_reproduced
+    reason: Still disagrees, and the disagreement is recorded. The criterion has one condition, 'p < 0.001 with
+      R higher', and defines no partial. The result is p = 0.0017 (cell 71). Also, fig4f does not carry assumed,
+      although it rests on the stored grid classification; own-gridness cells give p = 0.033 and 0.0059 (cell 80),
+      and the outcome would not improve either way.
+    response: Kept as partially reproduced and the disagreement recorded; no change is proposed. The effect is present
+      in the stated direction (R higher, 7 of 8 mice, p = 0.0017 and 0.0010 with raw units) but weaker than the
+      criterion's p < 0.001, which is the protocol's definition of partially reproduced ('the effect is present
+      but weaker'). Now marked assumed, with the own-gridness numbers stated in the notes as resting on the stored
+      classification.
+  - claim: fig4gh-grid-directionality
+    agrees: true
+    outcome: reproduced
+    reason: Reproduced on the stored grid classification (cell 74). Cell 80 shows that fig4gh fails on own-gridness
+      cells; this is stated.
+    response: No change.
+  - claim: figs4-1cd-grid-by-vr-size
+    agrees: true
+    outcome: reproduced
+    reason: Reproduced on the stored grid classification (cell 77).
+    response: No change.
+  - claim: figs4-2ab-place-trial-order
+    agrees: true
+    outcome: blocked
+    reason: Agreed with all 17 blocked outcomes as stated, checked against the cells. OSF LFP printed in cell 19.
+    response: No change.
+  - claim: figs4-2cd-grid-trial-order
+    agrees: true
+    outcome: blocked
+    reason: Agreed with all 17 blocked outcomes as stated, checked against the cells. OSF LFP printed in cell 19.
+    response: No change.
+  - claim: older-mice-age
+    agrees: true
+    outcome: blocked
+    reason: Agreed with all 17 blocked outcomes as stated, checked against the cells. OSF LFP printed in cell 19.
+    response: No change.
+  - claim: fig5-hd-cells-similar
+    agrees: true
+    outcome: reproduced
+    reason: Agreed, checked against cell 83. The cell set differs from the paper's (Problem 1), which is stated;
+      fig5 rests on it.
+    response: No change. Round-1 point 8 (unsmoothed 6 degree polar plots) was not acted on, as the verifier found
+      it does not bear on a conclusion. The paper states no smoothing for polar plots, and the Rayleigh vector is
+      computed from the binned rates, so smoothing with a symmetric circular kernel scales the vector length of
+      a cell and of its shuffles by the same factor and leaves the shuffle classification almost unchanged.
+  - claim: figs4-1e-hd-60cm
+    agrees: true
+    outcome: reproduced
+    reason: Agreed, checked against cell 85.
+    response: No change.
+  - claim: figs5-1d-hd-relative-tuning
+    agrees: true
+    outcome: not_reproduced
+    reason: Agreed, checked against cell 88. Cell 89 and the notes say 'Reading b gives the same'; the outcome is
+      the same, but the numbers are not. Under reading (b) only 2 mice (1015 and 1060) stay within 45 degrees, and
+      the best matching misses by 7.4, 1.7 and 64.5 degrees (cell 88), not 21, 12 and 78 degrees. The verifier's
+      round-1 reason 'No mouse keeps its cells within 45 degrees' was wrong, since cell 88 shows 1015, 1060 and
+      1061 do; the outcome is unaffected.
+    response: No change of outcome. Cell 89 and the notes now give the reading (b) numbers.
+  - claim: fig6-rotation-followed
+    agrees: true
+    outcome: blocked
+    reason: Agreed with all 17 blocked outcomes as stated, checked against the cells. OSF LFP printed in cell 19.
+    response: No change.
+  - claim: figs6-1-nonrotating-low-info
+    agrees: true
+    outcome: blocked
+    reason: Agreed with all 17 blocked outcomes as stated, checked against the cells. OSF LFP printed in cell 19.
+    response: No change.
+  - claim: fig7-theta-speed-slope-reduced-vr
+    agrees: true
+    outcome: blocked
+    reason: Agreed with all 17 blocked outcomes as stated, checked against the cells. OSF LFP printed in cell 19.
+    response: No change.
+  - claim: fig7-rate-speed-slope-similar
+    agrees: true
+    outcome: partially_reproduced
+    reason: Partially reproduced, 1 of 4 classes differs (cell 91). Under the raw units 2 classes differ, so assumed
+      is right. The README and Summary say the own-gridness classification is 'shown as a variant for every grid
+      claim', but cell 80 does not cover the grid class of fig7-rate-speed (cell 91).
+    response: No change of outcome. A new variant cell (variant-grid-own-speed) repeats the grid class on the own-gridness
+      grid cells; the slopes do not differ (p = 0.94 and 0.83), as on the stored cells, and the notes say so.
+  - claim: speed-cell-counts
+    agrees: true
+    outcome: not_reproduced
+    reason: Agreed, checked against cell 30.
+    response: No change.
+  - claim: grid-scale-theta-uncorrelated
+    agrees: true
+    outcome: blocked
+    reason: Agreed with all 17 blocked outcomes as stated, checked against the cells. OSF LFP printed in cell 19.
+    response: No change.
+  - claim: figs7-1-field-size-by-speed
+    agrees: true
+    outcome: not_reproduced
+    reason: Agreed, checked against cell 94. The own-gridness variant does not cover the grid part of figs7-1 (cell
+      94), although the README and Summary say it is shown for every grid claim.
+    response: 'No change of outcome. The new variant cell (variant-grid-own-speed) repeats the grid part on the
+      own-gridness grid cells: no speed effect (p = 0.21 to 0.99) and no interaction (p = 0.60 to 0.83); the outcome
+      rests on the place cells. The summary now names the claims the variant covers.'
+  - claim: fig8a-theta-cells-faster-than-lfp
+    agrees: true
+    outcome: blocked
+    reason: Agreed with all 17 blocked outcomes as stated, checked against the cells. OSF LFP printed in cell 19.
+    response: No change.
+  - claim: fig8de-phase-precession-slope
+    agrees: true
+    outcome: blocked
+    reason: Agreed with all 17 blocked outcomes as stated, checked against the cells. OSF LFP printed in cell 19.
+    response: No change.
+  - claim: fig8-slope-field-size-correlation
+    agrees: true
+    outcome: blocked
+    reason: Agreed with all 17 blocked outcomes as stated, checked against the cells. OSF LFP printed in cell 19.
     response: No change.

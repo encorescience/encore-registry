@@ -47,7 +47,7 @@ positions; own spatial information against the values stored in the file (r = 0.
 against the stored gridness; the stored classification against the 99th percentile of its stored
 shuffles; the cell lists of R and VR; the OSF deposit against the file, and its LFP.
 
-- `reproduce_chen_2018.ipynb`: the analysis. It takes about 27 minutes, most of it the own grid shuffles.
+- `reproduce_chen_2018.ipynb`: the analysis. It takes about 27 to 38 minutes, most of it the own grid shuffles.
 - `vrnav.py`: loading the file from the EBRAINS data proxy, rate maps, spatial and directional
   information, gridness, grid scale, the pxd model, shuffles and the per-cell table. Other notebooks
   on this dataset can import it.
