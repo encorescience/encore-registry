@@ -113,6 +113,38 @@ def time_stream(path: str, nbytes: int) -> dict:
     return {"compressed_bytes": got, "reads": lines // 4, "seconds": time.time() - t0}
 
 
+def fastq_scan(path: str) -> dict:
+    """Stream and decompress a whole file; reads counted, read lengths tallied, seconds taken."""
+    t0 = time.time()
+    d = zlib.decompressobj(31)
+    lengths: dict[int, int] = {}
+    rest = b""
+    line_no = 0  # index of the next line within the file
+    got = 0
+    with fsspec.open(url(path), "rb", block_size=2**22) as f:
+        while True:
+            b = f.read(2**22)
+            if not b:
+                break
+            got += len(b)
+            out = []
+            while b:  # the files hold several gzip members one after another
+                out.append(d.decompress(b))
+                b = d.unused_data if d.eof else b""
+                if d.eof:
+                    d = zlib.decompressobj(31)
+            lines = (rest + b"".join(out)).split(b"\n")
+            rest = lines.pop()
+            first = (1 - line_no) % 4  # sequence lines are those with index 1 modulo 4
+            for n in map(len, lines[first::4]):
+                lengths[n] = lengths.get(n, 0) + 1
+            line_no += len(lines)
+    if rest:
+        line_no += 1
+    return {"compressed_bytes": got, "reads": line_no // 4, "lengths": lengths,
+            "seconds": time.time() - t0}
+
+
 def additional_file_2() -> dict[str, pd.DataFrame]:
     """Every sheet of the paper's Additional file 2, streamed from the publisher."""
     with fsspec.open(ADDITIONAL_FILE_2, "rb") as f:

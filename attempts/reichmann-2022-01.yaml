@@ -30,14 +30,16 @@ outcomes:
   blocked_by: too_large
   notebook: reproduce_reichmann_2022.ipynb
   output: claim:sequencing-depth
-  notes: The dataset has 48 samples, each with a read 1 and a read 2 file, as the claim states; the other
+  notes: 'The dataset has 48 samples, each with a read 1 and a read 2 file, as the claim states; the other
     three values were not computed. Counting the raw reads means streaming and decompressing 181.5 GB;
-    at the measured 4.2 MB/s that is about 12 h for one stream and about 3 h for four, beyond the 60 minute
-    notebook limit and the time left in the run. From the reads per compressed byte in the first 32 MB
-    of three files, the notebook estimates 2.54e+09 reads over all read 1 and read 2 files (53.0 million
-    per sample), a rough estimate that decides nothing. The trimmed mean and mapping rate need Trim Galore
-    and STAR on every read (not runnable here). The dataset's descriptor gives trimmed and mapped values
-    (51.2 million, 70.3%) that differ from the paper's (42.9 million, 67.5%).
+    at the 4.4 to 5.7 MB/s per stream measured over the runs that is about 11 h for one stream and about
+    3 h for four, beyond the 60 minute notebook limit. The smallest sample, F0_LAZ7, was read in full:
+    8,008,421 reads in each of read 1 and read 2, every read 150 bp, so the deposited files hold untrimmed
+    reads. From the reads per compressed byte in the first 32 MB of three files, the notebook estimates
+    2.54e+09 reads over all read 1 and read 2 files (53.0 million per sample), a rough estimate that decides
+    nothing. The trimmed mean and mapping rate need Trim Galore and STAR on every read (not runnable here).
+    The dataset''s descriptor gives trimmed and mapped values (51.2 million, 70.3%) that differ from the
+    paper''s (42.9 million, 67.5%).'
 - claim: figs3-cohort1-similar-aggression
   outcome: reproduced
   notebook: reproduce_reichmann_2022.ipynb
@@ -77,9 +79,12 @@ outcomes:
   - 0
   notes: The range matches, 0 to 178.06 s. The sex comparison, a claim of absence judged on the Mann-Whitney
     U test the criterion names, finds a difference; males 54.61 s (n = 17) against females 34.35 s (n
-    = 22), U = 260, P = 0.0400, rank-biserial 0.39. A Welch t test, which the paper does not name, gives
-    P = 0.101, so the outcome depends on the test; the paper names no test for this comparison. The sheet
-    holds 39 fish, 17 males and 22 females, where the paper states 40 with 18 males.
+    = 22), U = 260, P = 0.0400, rank-biserial 0.39. The sheet holds 39 fish, 17 males and 22 females,
+    where the paper states 40 with 18 males, and the outcome depends on the missing male; added at 14.5
+    s or less, P is 0.05 or more (0.089 at 0 s, 0.059 at 10 s), and above 14.5 s P stays below 0.05 (0.049
+    at 15 s, 0.023 at 180 s). Three of the 17 males in the sheet are at or below 14.5 s. The outcome is
+    the one on the data the sheet holds. A Welch t test, which the paper does not name and which does
+    not decide the claim, gives P = 0.101.
   deviations:
   - Tested on the paper's Additional file 2 (12915_2022_1298_MOESM2_ESM.xlsx), as the claim's data field
     says; the EBRAINS dataset holds no behavioural or morphometric values.
@@ -161,7 +166,9 @@ outcomes:
     implies (more aggressive HAZ spend more time in the top zone, 'aggressive HAZ are also less anxious'),
     so the text's 'negative' may describe aggression against anxiety. A Pearson r does not depend on which
     column is which, so the sheet's column labels cannot change the sign. Every other part of the criterion
-    holds.
+    holds. Under the paper's interpretation (a positive correlation in HAZ F3 and F4) every part holds.
+    Whether the claims file should follow the paper's word 'negative' or its interpretation is asked of
+    a reader (questions/reichmann-2022.yaml); the outcome is on the claim as written.
   deviations:
   - Tested on the paper's Additional file 2 (12915_2022_1298_MOESM2_ESM.xlsx), as the claim's data field
     says; the EBRAINS dataset holds no behavioural or morphometric values.
@@ -186,22 +193,30 @@ outcomes:
   - Tested on the paper's Additional file 2 (12915_2022_1298_MOESM2_ESM.xlsx), as the claim's data field
     says; the EBRAINS dataset holds no behavioural or morphometric values.
 - claim: fig9df-stripes
-  outcome: reproduced
+  outcome: not_reproduced
   notebook: reproduce_reichmann_2022.ipynb
   output: claim:fig9df-stripes
-  notes: 2D stripe grayscale, phenotype F(1,20) = 20.508, P = 0.0002 (HAZ higher grayscale values, 64.15
-    and 51.38 against 33.26 and 37.62; the claim's 'darker' is the paper's word for this). X1V width,
-    phenotype F(1,20) = 10.195, P = 0.0046, HAZ wider. X1D width, interaction F(1,20) = 10.674, P = 0.0039;
-    Tukey, female HAZ below male HAZ (P = 0.0008), female LAZ (P = 0.0036) and male LAZ (P = 0.0032),
-    so readings (a) and (b) both hold. No Fig. S9 measure has a phenotype main effect (P from 0.092, tail
-    fin area, to 0.717). Whole body grayscale has a significant interaction (P = 0.030), but no Tukey
-    pair differs (smallest P = 0.055). 1D stripe width is not in Additional file 2, so it could not be
-    checked.
+  notes: 2D stripe grayscale, phenotype F(1,20) = 20.508, P = 0.0002, but HAZ have the higher grayscale
+    values (group means HAZ female 64.15, HAZ male 51.37, LAZ female 33.26, LAZ male 37.62; HAZ 57.76
+    against LAZ 35.44). In the same file the dorsal stripes have much lower values than the whole body
+    (2D mean 46.60, 1D 49.07, whole body 114.34), so lower values are darker, as in Fiji's default scale,
+    and HAZ have lighter 2D stripes, the opposite of the claim. Only panel S9h (2V stripe, mean 130.00)
+    lies above the whole body. Under the opposite scale the claim holds in full. X1V width, phenotype
+    F(1,20) = 10.195, P = 0.0046, HAZ wider. X1D width, interaction F(1,20) = 10.674, P = 0.0039; Tukey,
+    female HAZ below male HAZ (P = 0.0008), female LAZ (P = 0.0036) and male LAZ (P = 0.0032), so readings
+    (a) and (b) both hold. No Fig. S9 measure has a phenotype main effect (P from 0.092, tail fin area,
+    to 0.717). Whole body grayscale has a significant interaction (P = 0.030), but no Tukey pair differs
+    (smallest P = 0.055). 1D stripe width is not in Additional file 2, so it could not be checked.
   deviations:
   - Tested on the paper's Additional file 2 (12915_2022_1298_MOESM2_ESM.xlsx), as the claim's data field
     says; the EBRAINS dataset holds no behavioural or morphometric values.
   - 1D stripe width, which the Methods say was measured, is not in Additional file 2 and is missing from
     the check of other measures.
+  - Assumed that lower grayscale values are darker. The Methods say only that 'mean grayscale values were
+    obtained' in Fiji (Body characteristics), whose default scale runs from 0 black to 255 white, and
+    the data place the 1D and 2D stripes far below the whole body. The outcome rests on this assumption;
+    under the opposite scale it would be reproduced.
+  assumed: true
 - claim: figs9-sex-morphology
   outcome: reproduced
   notebook: reproduce_reichmann_2022.ipynb
@@ -220,269 +235,309 @@ outcomes:
   blocked_by: too_large
   notes: Needs gene counts, which the dataset does not hold; it holds only the raw FASTQ files of the
     48 samples (181.5 GB compressed). Making counts as the paper did (Trim Galore, STAR 2.7.2b on GRCz11,
-    HTSeq on Ensembl 99) means streaming all reads, which the notebook's timing puts at about 12 h for
-    one stream and about 3 h for four at the measured 4.2 MB/s, beyond the 60 minute notebook limit; STAR
-    also cannot be installed in the entry's locked pip environment (not runnable), and building its GRCz11
-    index needs about 30 GB of memory against the runner's 16 GB. Nothing of this claim was computed.
+    HTSeq on Ensembl 99) means streaming all reads, which the notebook's timing puts at about 11 h for
+    one stream and about 3 h for four at the measured 4.4 to 5.7 MB/s, beyond the 60 minute notebook limit;
+    STAR also cannot be installed in the entry's locked pip environment (not runnable), and building its
+    GRCz11 index needs about 30 GB of memory against the runner's 16 GB. Nothing of this claim was computed.
 - claim: fig3a-f4-baseline-pca
   outcome: blocked
   blocked_by: too_large
   notes: Needs gene counts, which the dataset does not hold; it holds only the raw FASTQ files of the
     48 samples (181.5 GB compressed). Making counts as the paper did (Trim Galore, STAR 2.7.2b on GRCz11,
-    HTSeq on Ensembl 99) means streaming all reads, which the notebook's timing puts at about 12 h for
-    one stream and about 3 h for four at the measured 4.2 MB/s, beyond the 60 minute notebook limit; STAR
-    also cannot be installed in the entry's locked pip environment (not runnable), and building its GRCz11
-    index needs about 30 GB of memory against the runner's 16 GB. Nothing of this claim was computed.
+    HTSeq on Ensembl 99) means streaming all reads, which the notebook's timing puts at about 11 h for
+    one stream and about 3 h for four at the measured 4.4 to 5.7 MB/s, beyond the 60 minute notebook limit;
+    STAR also cannot be installed in the entry's locked pip environment (not runnable), and building its
+    GRCz11 index needs about 30 GB of memory against the runner's 16 GB. Nothing of this claim was computed.
 - claim: fig3b-f4-baseline-degs
   outcome: blocked
   blocked_by: too_large
   notes: Needs gene counts, which the dataset does not hold; it holds only the raw FASTQ files of the
     48 samples (181.5 GB compressed). Making counts as the paper did (Trim Galore, STAR 2.7.2b on GRCz11,
-    HTSeq on Ensembl 99) means streaming all reads, which the notebook's timing puts at about 12 h for
-    one stream and about 3 h for four at the measured 4.2 MB/s, beyond the 60 minute notebook limit; STAR
-    also cannot be installed in the entry's locked pip environment (not runnable), and building its GRCz11
-    index needs about 30 GB of memory against the runner's 16 GB. Nothing of this claim was computed.
+    HTSeq on Ensembl 99) means streaming all reads, which the notebook's timing puts at about 11 h for
+    one stream and about 3 h for four at the measured 4.4 to 5.7 MB/s, beyond the 60 minute notebook limit;
+    STAR also cannot be installed in the entry's locked pip environment (not runnable), and building its
+    GRCz11 index needs about 30 GB of memory against the runner's 16 GB. Nothing of this claim was computed.
 - claim: fig3c-f4-baseline-clustering
   outcome: blocked
   blocked_by: too_large
   notes: Needs gene counts, which the dataset does not hold; it holds only the raw FASTQ files of the
     48 samples (181.5 GB compressed). Making counts as the paper did (Trim Galore, STAR 2.7.2b on GRCz11,
-    HTSeq on Ensembl 99) means streaming all reads, which the notebook's timing puts at about 12 h for
-    one stream and about 3 h for four at the measured 4.2 MB/s, beyond the 60 minute notebook limit; STAR
-    also cannot be installed in the entry's locked pip environment (not runnable), and building its GRCz11
-    index needs about 30 GB of memory against the runner's 16 GB. Nothing of this claim was computed.
+    HTSeq on Ensembl 99) means streaming all reads, which the notebook's timing puts at about 11 h for
+    one stream and about 3 h for four at the measured 4.4 to 5.7 MB/s, beyond the 60 minute notebook limit;
+    STAR also cannot be installed in the entry's locked pip environment (not runnable), and building its
+    GRCz11 index needs about 30 GB of memory against the runner's 16 GB. Nothing of this claim was computed.
     It also depends on fig3b-f4-baseline-degs.
 - claim: fig3d-cohort1-pca
   outcome: blocked
   blocked_by: too_large
   notes: Needs gene counts, which the dataset does not hold; it holds only the raw FASTQ files of the
     48 samples (181.5 GB compressed). Making counts as the paper did (Trim Galore, STAR 2.7.2b on GRCz11,
-    HTSeq on Ensembl 99) means streaming all reads, which the notebook's timing puts at about 12 h for
-    one stream and about 3 h for four at the measured 4.2 MB/s, beyond the 60 minute notebook limit; STAR
-    also cannot be installed in the entry's locked pip environment (not runnable), and building its GRCz11
-    index needs about 30 GB of memory against the runner's 16 GB. Nothing of this claim was computed.
+    HTSeq on Ensembl 99) means streaming all reads, which the notebook's timing puts at about 11 h for
+    one stream and about 3 h for four at the measured 4.4 to 5.7 MB/s, beyond the 60 minute notebook limit;
+    STAR also cannot be installed in the entry's locked pip environment (not runnable), and building its
+    GRCz11 index needs about 30 GB of memory against the runner's 16 GB. Nothing of this claim was computed.
     The cohort 1 sample sheet gives each sample's sex, so the sex part could be tested once counts exist.
 - claim: fig3g-cohort1-female-degs
   outcome: blocked
   blocked_by: too_large
   notes: Needs gene counts, which the dataset does not hold; it holds only the raw FASTQ files of the
     48 samples (181.5 GB compressed). Making counts as the paper did (Trim Galore, STAR 2.7.2b on GRCz11,
-    HTSeq on Ensembl 99) means streaming all reads, which the notebook's timing puts at about 12 h for
-    one stream and about 3 h for four at the measured 4.2 MB/s, beyond the 60 minute notebook limit; STAR
-    also cannot be installed in the entry's locked pip environment (not runnable), and building its GRCz11
-    index needs about 30 GB of memory against the runner's 16 GB. Nothing of this claim was computed.
+    HTSeq on Ensembl 99) means streaming all reads, which the notebook's timing puts at about 11 h for
+    one stream and about 3 h for four at the measured 4.4 to 5.7 MB/s, beyond the 60 minute notebook limit;
+    STAR also cannot be installed in the entry's locked pip environment (not runnable), and building its
+    GRCz11 index needs about 30 GB of memory against the runner's 16 GB. Nothing of this claim was computed.
 - claim: fig3h-cohort1-male-degs
   outcome: blocked
   blocked_by: too_large
   notes: Needs gene counts, which the dataset does not hold; it holds only the raw FASTQ files of the
     48 samples (181.5 GB compressed). Making counts as the paper did (Trim Galore, STAR 2.7.2b on GRCz11,
-    HTSeq on Ensembl 99) means streaming all reads, which the notebook's timing puts at about 12 h for
-    one stream and about 3 h for four at the measured 4.2 MB/s, beyond the 60 minute notebook limit; STAR
-    also cannot be installed in the entry's locked pip environment (not runnable), and building its GRCz11
-    index needs about 30 GB of memory against the runner's 16 GB. Nothing of this claim was computed.
+    HTSeq on Ensembl 99) means streaming all reads, which the notebook's timing puts at about 11 h for
+    one stream and about 3 h for four at the measured 4.4 to 5.7 MB/s, beyond the 60 minute notebook limit;
+    STAR also cannot be installed in the entry's locked pip environment (not runnable), and building its
+    GRCz11 index needs about 30 GB of memory against the runner's 16 GB. Nothing of this claim was computed.
 - claim: fig3ef-cohort1-clustering
   outcome: blocked
   blocked_by: too_large
   notes: Needs gene counts, which the dataset does not hold; it holds only the raw FASTQ files of the
     48 samples (181.5 GB compressed). Making counts as the paper did (Trim Galore, STAR 2.7.2b on GRCz11,
-    HTSeq on Ensembl 99) means streaming all reads, which the notebook's timing puts at about 12 h for
-    one stream and about 3 h for four at the measured 4.2 MB/s, beyond the 60 minute notebook limit; STAR
-    also cannot be installed in the entry's locked pip environment (not runnable), and building its GRCz11
-    index needs about 30 GB of memory against the runner's 16 GB. Nothing of this claim was computed.
+    HTSeq on Ensembl 99) means streaming all reads, which the notebook's timing puts at about 11 h for
+    one stream and about 3 h for four at the measured 4.4 to 5.7 MB/s, beyond the 60 minute notebook limit;
+    STAR also cannot be installed in the entry's locked pip environment (not runnable), and building its
+    GRCz11 index needs about 30 GB of memory against the runner's 16 GB. Nothing of this claim was computed.
 - claim: figs4-cohort1-sex-degs
   outcome: blocked
   blocked_by: too_large
   notes: Needs gene counts, which the dataset does not hold; it holds only the raw FASTQ files of the
     48 samples (181.5 GB compressed). Making counts as the paper did (Trim Galore, STAR 2.7.2b on GRCz11,
-    HTSeq on Ensembl 99) means streaming all reads, which the notebook's timing puts at about 12 h for
-    one stream and about 3 h for four at the measured 4.2 MB/s, beyond the 60 minute notebook limit; STAR
-    also cannot be installed in the entry's locked pip environment (not runnable), and building its GRCz11
-    index needs about 30 GB of memory against the runner's 16 GB. Nothing of this claim was computed.
+    HTSeq on Ensembl 99) means streaming all reads, which the notebook's timing puts at about 11 h for
+    one stream and about 3 h for four at the measured 4.4 to 5.7 MB/s, beyond the 60 minute notebook limit;
+    STAR also cannot be installed in the entry's locked pip environment (not runnable), and building its
+    GRCz11 index needs about 30 GB of memory against the runner's 16 GB. Nothing of this claim was computed.
 - claim: fig4a-cohort2-pca
   outcome: blocked
   blocked_by: too_large
   notes: Needs gene counts, which the dataset does not hold; it holds only the raw FASTQ files of the
     48 samples (181.5 GB compressed). Making counts as the paper did (Trim Galore, STAR 2.7.2b on GRCz11,
-    HTSeq on Ensembl 99) means streaming all reads, which the notebook's timing puts at about 12 h for
-    one stream and about 3 h for four at the measured 4.2 MB/s, beyond the 60 minute notebook limit; STAR
-    also cannot be installed in the entry's locked pip environment (not runnable), and building its GRCz11
-    index needs about 30 GB of memory against the runner's 16 GB. Nothing of this claim was computed.
+    HTSeq on Ensembl 99) means streaming all reads, which the notebook's timing puts at about 11 h for
+    one stream and about 3 h for four at the measured 4.4 to 5.7 MB/s, beyond the 60 minute notebook limit;
+    STAR also cannot be installed in the entry's locked pip environment (not runnable), and building its
+    GRCz11 index needs about 30 GB of memory against the runner's 16 GB. Nothing of this claim was computed.
+    Additional file 2 holds the paper's own normalized counts for the 24 cohort 2 samples (sheet Fig.8)
+    and its DESeq2 tables; they are not used, as the claims file has this claim use the dataset, and whether
+    it should be tested on them is asked of a reader (questions/reichmann-2022.yaml).
 - claim: fig4bc-cohort2-female-degs
   outcome: blocked
   blocked_by: too_large
   notes: Needs gene counts, which the dataset does not hold; it holds only the raw FASTQ files of the
     48 samples (181.5 GB compressed). Making counts as the paper did (Trim Galore, STAR 2.7.2b on GRCz11,
-    HTSeq on Ensembl 99) means streaming all reads, which the notebook's timing puts at about 12 h for
-    one stream and about 3 h for four at the measured 4.2 MB/s, beyond the 60 minute notebook limit; STAR
-    also cannot be installed in the entry's locked pip environment (not runnable), and building its GRCz11
-    index needs about 30 GB of memory against the runner's 16 GB. Nothing of this claim was computed.
+    HTSeq on Ensembl 99) means streaming all reads, which the notebook's timing puts at about 11 h for
+    one stream and about 3 h for four at the measured 4.4 to 5.7 MB/s, beyond the 60 minute notebook limit;
+    STAR also cannot be installed in the entry's locked pip environment (not runnable), and building its
+    GRCz11 index needs about 30 GB of memory against the runner's 16 GB. Nothing of this claim was computed.
+    Additional file 2 holds the paper's own normalized counts for the 24 cohort 2 samples (sheet Fig.8)
+    and its DESeq2 tables; they are not used, as the claims file has this claim use the dataset, and whether
+    it should be tested on them is asked of a reader (questions/reichmann-2022.yaml).
 - claim: fig4de-cohort2-male-degs
   outcome: blocked
   blocked_by: too_large
   notes: Needs gene counts, which the dataset does not hold; it holds only the raw FASTQ files of the
     48 samples (181.5 GB compressed). Making counts as the paper did (Trim Galore, STAR 2.7.2b on GRCz11,
-    HTSeq on Ensembl 99) means streaming all reads, which the notebook's timing puts at about 12 h for
-    one stream and about 3 h for four at the measured 4.2 MB/s, beyond the 60 minute notebook limit; STAR
-    also cannot be installed in the entry's locked pip environment (not runnable), and building its GRCz11
-    index needs about 30 GB of memory against the runner's 16 GB. Nothing of this claim was computed.
+    HTSeq on Ensembl 99) means streaming all reads, which the notebook's timing puts at about 11 h for
+    one stream and about 3 h for four at the measured 4.4 to 5.7 MB/s, beyond the 60 minute notebook limit;
+    STAR also cannot be installed in the entry's locked pip environment (not runnable), and building its
+    GRCz11 index needs about 30 GB of memory against the runner's 16 GB. Nothing of this claim was computed.
+    Additional file 2 holds the paper's own normalized counts for the 24 cohort 2 samples (sheet Fig.8)
+    and its DESeq2 tables; they are not used, as the claims file has this claim use the dataset, and whether
+    it should be tested on them is asked of a reader (questions/reichmann-2022.yaml).
 - claim: figs6-s7-top-degs-as3mt
   outcome: blocked
   blocked_by: too_large
   notes: Needs gene counts, which the dataset does not hold; it holds only the raw FASTQ files of the
     48 samples (181.5 GB compressed). Making counts as the paper did (Trim Galore, STAR 2.7.2b on GRCz11,
-    HTSeq on Ensembl 99) means streaming all reads, which the notebook's timing puts at about 12 h for
-    one stream and about 3 h for four at the measured 4.2 MB/s, beyond the 60 minute notebook limit; STAR
-    also cannot be installed in the entry's locked pip environment (not runnable), and building its GRCz11
-    index needs about 30 GB of memory against the runner's 16 GB. Nothing of this claim was computed.
+    HTSeq on Ensembl 99) means streaming all reads, which the notebook's timing puts at about 11 h for
+    one stream and about 3 h for four at the measured 4.4 to 5.7 MB/s, beyond the 60 minute notebook limit;
+    STAR also cannot be installed in the entry's locked pip environment (not runnable), and building its
+    GRCz11 index needs about 30 GB of memory against the runner's 16 GB. Nothing of this claim was computed.
+    Additional file 2 holds the paper's own normalized counts for the 24 cohort 2 samples (sheet Fig.8)
+    and its DESeq2 tables; they are not used, as the claims file has this claim use the dataset, and whether
+    it should be tested on them is asked of a reader (questions/reichmann-2022.yaml).
 - claim: fig4f-cohort2-sex-overlap
   outcome: blocked
   blocked_by: too_large
   notes: Needs gene counts, which the dataset does not hold; it holds only the raw FASTQ files of the
     48 samples (181.5 GB compressed). Making counts as the paper did (Trim Galore, STAR 2.7.2b on GRCz11,
-    HTSeq on Ensembl 99) means streaming all reads, which the notebook's timing puts at about 12 h for
-    one stream and about 3 h for four at the measured 4.2 MB/s, beyond the 60 minute notebook limit; STAR
-    also cannot be installed in the entry's locked pip environment (not runnable), and building its GRCz11
-    index needs about 30 GB of memory against the runner's 16 GB. Nothing of this claim was computed.
+    HTSeq on Ensembl 99) means streaming all reads, which the notebook's timing puts at about 11 h for
+    one stream and about 3 h for four at the measured 4.4 to 5.7 MB/s, beyond the 60 minute notebook limit;
+    STAR also cannot be installed in the entry's locked pip environment (not runnable), and building its
+    GRCz11 index needs about 30 GB of memory against the runner's 16 GB. Nothing of this claim was computed.
+    Additional file 2 holds the paper's own normalized counts for the 24 cohort 2 samples (sheet Fig.8)
+    and its DESeq2 tables; they are not used, as the claims file has this claim use the dataset, and whether
+    it should be tested on them is asked of a reader (questions/reichmann-2022.yaml).
 - claim: fig4ghi-cohort2-sex-degs
   outcome: blocked
   blocked_by: too_large
   notes: Needs gene counts, which the dataset does not hold; it holds only the raw FASTQ files of the
     48 samples (181.5 GB compressed). Making counts as the paper did (Trim Galore, STAR 2.7.2b on GRCz11,
-    HTSeq on Ensembl 99) means streaming all reads, which the notebook's timing puts at about 12 h for
-    one stream and about 3 h for four at the measured 4.2 MB/s, beyond the 60 minute notebook limit; STAR
-    also cannot be installed in the entry's locked pip environment (not runnable), and building its GRCz11
-    index needs about 30 GB of memory against the runner's 16 GB. Nothing of this claim was computed.
+    HTSeq on Ensembl 99) means streaming all reads, which the notebook's timing puts at about 11 h for
+    one stream and about 3 h for four at the measured 4.4 to 5.7 MB/s, beyond the 60 minute notebook limit;
+    STAR also cannot be installed in the entry's locked pip environment (not runnable), and building its
+    GRCz11 index needs about 30 GB of memory against the runner's 16 GB. Nothing of this claim was computed.
+    Additional file 2 holds the paper's own normalized counts for the 24 cohort 2 samples (sheet Fig.8)
+    and its DESeq2 tables; they are not used, as the claims file has this claim use the dataset, and whether
+    it should be tested on them is asked of a reader (questions/reichmann-2022.yaml).
 - claim: fig5-stable-breeding-degs
   outcome: blocked
   blocked_by: too_large
   notes: Needs gene counts, which the dataset does not hold; it holds only the raw FASTQ files of the
     48 samples (181.5 GB compressed). Making counts as the paper did (Trim Galore, STAR 2.7.2b on GRCz11,
-    HTSeq on Ensembl 99) means streaming all reads, which the notebook's timing puts at about 12 h for
-    one stream and about 3 h for four at the measured 4.2 MB/s, beyond the 60 minute notebook limit; STAR
-    also cannot be installed in the entry's locked pip environment (not runnable), and building its GRCz11
-    index needs about 30 GB of memory against the runner's 16 GB. Nothing of this claim was computed.
+    HTSeq on Ensembl 99) means streaming all reads, which the notebook's timing puts at about 11 h for
+    one stream and about 3 h for four at the measured 4.4 to 5.7 MB/s, beyond the 60 minute notebook limit;
+    STAR also cannot be installed in the entry's locked pip environment (not runnable), and building its
+    GRCz11 index needs about 30 GB of memory against the runner's 16 GB. Nothing of this claim was computed.
 - claim: mirror-induced-degs
   outcome: blocked
   blocked_by: too_large
   notes: Needs gene counts, which the dataset does not hold; it holds only the raw FASTQ files of the
     48 samples (181.5 GB compressed). Making counts as the paper did (Trim Galore, STAR 2.7.2b on GRCz11,
-    HTSeq on Ensembl 99) means streaming all reads, which the notebook's timing puts at about 12 h for
-    one stream and about 3 h for four at the measured 4.2 MB/s, beyond the 60 minute notebook limit; STAR
-    also cannot be installed in the entry's locked pip environment (not runnable), and building its GRCz11
-    index needs about 30 GB of memory against the runner's 16 GB. Nothing of this claim was computed.
+    HTSeq on Ensembl 99) means streaming all reads, which the notebook's timing puts at about 11 h for
+    one stream and about 3 h for four at the measured 4.4 to 5.7 MB/s, beyond the 60 minute notebook limit;
+    STAR also cannot be installed in the entry's locked pip environment (not runnable), and building its
+    GRCz11 index needs about 30 GB of memory against the runner's 16 GB. Nothing of this claim was computed.
 - claim: figs8-qpcr-validation
   outcome: blocked
   blocked_by: too_large
   notes: Needs gene counts, which the dataset does not hold; it holds only the raw FASTQ files of the
     48 samples (181.5 GB compressed). Making counts as the paper did (Trim Galore, STAR 2.7.2b on GRCz11,
-    HTSeq on Ensembl 99) means streaming all reads, which the notebook's timing puts at about 12 h for
-    one stream and about 3 h for four at the measured 4.2 MB/s, beyond the 60 minute notebook limit; STAR
-    also cannot be installed in the entry's locked pip environment (not runnable), and building its GRCz11
-    index needs about 30 GB of memory against the runner's 16 GB. Nothing of this claim was computed.
+    HTSeq on Ensembl 99) means streaming all reads, which the notebook's timing puts at about 11 h for
+    one stream and about 3 h for four at the measured 4.4 to 5.7 MB/s, beyond the 60 minute notebook limit;
+    STAR also cannot be installed in the entry's locked pip environment (not runnable), and building its
+    GRCz11 index needs about 30 GB of memory against the runner's 16 GB. Nothing of this claim was computed.
     The qPCR log2 fold changes are in Additional file 2 (sheet Fig.S8), but the RNAseq side must come
-    from the dataset, through fig4de-cohort2-male-degs, which is blocked.
+    from the dataset, through fig4de-cohort2-male-degs, which is blocked. Additional file 2 holds the
+    paper's own normalized counts for the 24 cohort 2 samples (sheet Fig.8) and its DESeq2 tables; they
+    are not used, as the claims file has this claim use the dataset, and whether it should be tested on
+    them is asked of a reader (questions/reichmann-2022.yaml).
 - claim: fig6-david-female
   outcome: blocked
   blocked_by: too_large
   notes: Needs gene counts, which the dataset does not hold; it holds only the raw FASTQ files of the
     48 samples (181.5 GB compressed). Making counts as the paper did (Trim Galore, STAR 2.7.2b on GRCz11,
-    HTSeq on Ensembl 99) means streaming all reads, which the notebook's timing puts at about 12 h for
-    one stream and about 3 h for four at the measured 4.2 MB/s, beyond the 60 minute notebook limit; STAR
-    also cannot be installed in the entry's locked pip environment (not runnable), and building its GRCz11
-    index needs about 30 GB of memory against the runner's 16 GB. Nothing of this claim was computed.
+    HTSeq on Ensembl 99) means streaming all reads, which the notebook's timing puts at about 11 h for
+    one stream and about 3 h for four at the measured 4.4 to 5.7 MB/s, beyond the 60 minute notebook limit;
+    STAR also cannot be installed in the entry's locked pip environment (not runnable), and building its
+    GRCz11 index needs about 30 GB of memory against the runner's 16 GB. Nothing of this claim was computed.
     DAVID would also need the current release in place of 6.8.
 - claim: fig7-david-male
   outcome: blocked
   blocked_by: too_large
   notes: Needs gene counts, which the dataset does not hold; it holds only the raw FASTQ files of the
     48 samples (181.5 GB compressed). Making counts as the paper did (Trim Galore, STAR 2.7.2b on GRCz11,
-    HTSeq on Ensembl 99) means streaming all reads, which the notebook's timing puts at about 12 h for
-    one stream and about 3 h for four at the measured 4.2 MB/s, beyond the 60 minute notebook limit; STAR
-    also cannot be installed in the entry's locked pip environment (not runnable), and building its GRCz11
-    index needs about 30 GB of memory against the runner's 16 GB. Nothing of this claim was computed.
+    HTSeq on Ensembl 99) means streaming all reads, which the notebook's timing puts at about 11 h for
+    one stream and about 3 h for four at the measured 4.4 to 5.7 MB/s, beyond the 60 minute notebook limit;
+    STAR also cannot be installed in the entry's locked pip environment (not runnable), and building its
+    GRCz11 index needs about 30 GB of memory against the runner's 16 GB. Nothing of this claim was computed.
 - claim: fig67-david-oxidoreductase-membrane
   outcome: blocked
   blocked_by: too_large
   notes: Needs gene counts, which the dataset does not hold; it holds only the raw FASTQ files of the
     48 samples (181.5 GB compressed). Making counts as the paper did (Trim Galore, STAR 2.7.2b on GRCz11,
-    HTSeq on Ensembl 99) means streaming all reads, which the notebook's timing puts at about 12 h for
-    one stream and about 3 h for four at the measured 4.2 MB/s, beyond the 60 minute notebook limit; STAR
-    also cannot be installed in the entry's locked pip environment (not runnable), and building its GRCz11
-    index needs about 30 GB of memory against the runner's 16 GB. Nothing of this claim was computed.
+    HTSeq on Ensembl 99) means streaming all reads, which the notebook's timing puts at about 11 h for
+    one stream and about 3 h for four at the measured 4.4 to 5.7 MB/s, beyond the 60 minute notebook limit;
+    STAR also cannot be installed in the entry's locked pip environment (not runnable), and building its
+    GRCz11 index needs about 30 GB of memory against the runner's 16 GB. Nothing of this claim was computed.
 - claim: david-sex-none
   outcome: blocked
   blocked_by: too_large
   notes: Needs gene counts, which the dataset does not hold; it holds only the raw FASTQ files of the
     48 samples (181.5 GB compressed). Making counts as the paper did (Trim Galore, STAR 2.7.2b on GRCz11,
-    HTSeq on Ensembl 99) means streaming all reads, which the notebook's timing puts at about 12 h for
-    one stream and about 3 h for four at the measured 4.2 MB/s, beyond the 60 minute notebook limit; STAR
-    also cannot be installed in the entry's locked pip environment (not runnable), and building its GRCz11
-    index needs about 30 GB of memory against the runner's 16 GB. Nothing of this claim was computed.
+    HTSeq on Ensembl 99) means streaming all reads, which the notebook's timing puts at about 11 h for
+    one stream and about 3 h for four at the measured 4.4 to 5.7 MB/s, beyond the 60 minute notebook limit;
+    STAR also cannot be installed in the entry's locked pip environment (not runnable), and building its
+    GRCz11 index needs about 30 GB of memory against the runner's 16 GB. Nothing of this claim was computed.
 - claim: immune-genes-up-in-haz
   outcome: blocked
   blocked_by: too_large
   notes: Needs gene counts, which the dataset does not hold; it holds only the raw FASTQ files of the
     48 samples (181.5 GB compressed). Making counts as the paper did (Trim Galore, STAR 2.7.2b on GRCz11,
-    HTSeq on Ensembl 99) means streaming all reads, which the notebook's timing puts at about 12 h for
-    one stream and about 3 h for four at the measured 4.2 MB/s, beyond the 60 minute notebook limit; STAR
-    also cannot be installed in the entry's locked pip environment (not runnable), and building its GRCz11
-    index needs about 30 GB of memory against the runner's 16 GB. Nothing of this claim was computed.
+    HTSeq on Ensembl 99) means streaming all reads, which the notebook's timing puts at about 11 h for
+    one stream and about 3 h for four at the measured 4.4 to 5.7 MB/s, beyond the 60 minute notebook limit;
+    STAR also cannot be installed in the entry's locked pip environment (not runnable), and building its
+    GRCz11 index needs about 30 GB of memory against the runner's 16 GB. Nothing of this claim was computed.
 - claim: fig8a-wgcna-modules
   outcome: blocked
   blocked_by: too_large
   notes: Needs gene counts, which the dataset does not hold; it holds only the raw FASTQ files of the
     48 samples (181.5 GB compressed). Making counts as the paper did (Trim Galore, STAR 2.7.2b on GRCz11,
-    HTSeq on Ensembl 99) means streaming all reads, which the notebook's timing puts at about 12 h for
-    one stream and about 3 h for four at the measured 4.2 MB/s, beyond the 60 minute notebook limit; STAR
-    also cannot be installed in the entry's locked pip environment (not runnable), and building its GRCz11
-    index needs about 30 GB of memory against the runner's 16 GB. Nothing of this claim was computed.
+    HTSeq on Ensembl 99) means streaming all reads, which the notebook's timing puts at about 11 h for
+    one stream and about 3 h for four at the measured 4.4 to 5.7 MB/s, beyond the 60 minute notebook limit;
+    STAR also cannot be installed in the entry's locked pip environment (not runnable), and building its
+    GRCz11 index needs about 30 GB of memory against the runner's 16 GB. Nothing of this claim was computed.
     The per-fish aggression duration the WGCNA traits need is in the dataset's batch 1 sample sheet (equal
-    to Additional file 2, sheet FigS5a), so only the counts are missing.
+    to Additional file 2, sheet FigS5a), so only the counts are missing. Additional file 2 holds the paper's
+    own normalized counts for the 24 cohort 2 samples (sheet Fig.8) and its DESeq2 tables; they are not
+    used, as the claims file has this claim use the dataset, and whether it should be tested on them is
+    asked of a reader (questions/reichmann-2022.yaml). It has no depends_on and is blocked directly on
+    the counts.
 - claim: fig8b-magenta-module
   outcome: blocked
   blocked_by: too_large
   notes: Needs gene counts, which the dataset does not hold; it holds only the raw FASTQ files of the
     48 samples (181.5 GB compressed). Making counts as the paper did (Trim Galore, STAR 2.7.2b on GRCz11,
-    HTSeq on Ensembl 99) means streaming all reads, which the notebook's timing puts at about 12 h for
-    one stream and about 3 h for four at the measured 4.2 MB/s, beyond the 60 minute notebook limit; STAR
-    also cannot be installed in the entry's locked pip environment (not runnable), and building its GRCz11
-    index needs about 30 GB of memory against the runner's 16 GB. Nothing of this claim was computed.
+    HTSeq on Ensembl 99) means streaming all reads, which the notebook's timing puts at about 11 h for
+    one stream and about 3 h for four at the measured 4.4 to 5.7 MB/s, beyond the 60 minute notebook limit;
+    STAR also cannot be installed in the entry's locked pip environment (not runnable), and building its
+    GRCz11 index needs about 30 GB of memory against the runner's 16 GB. Nothing of this claim was computed.
+    Additional file 2 holds the paper's own normalized counts for the 24 cohort 2 samples (sheet Fig.8)
+    and its DESeq2 tables; they are not used, as the claims file has this claim use the dataset, and whether
+    it should be tested on them is asked of a reader (questions/reichmann-2022.yaml).
 - claim: magenta-deg-overlap
   outcome: blocked
   blocked_by: too_large
   notes: Needs gene counts, which the dataset does not hold; it holds only the raw FASTQ files of the
     48 samples (181.5 GB compressed). Making counts as the paper did (Trim Galore, STAR 2.7.2b on GRCz11,
-    HTSeq on Ensembl 99) means streaming all reads, which the notebook's timing puts at about 12 h for
-    one stream and about 3 h for four at the measured 4.2 MB/s, beyond the 60 minute notebook limit; STAR
-    also cannot be installed in the entry's locked pip environment (not runnable), and building its GRCz11
-    index needs about 30 GB of memory against the runner's 16 GB. Nothing of this claim was computed.
+    HTSeq on Ensembl 99) means streaming all reads, which the notebook's timing puts at about 11 h for
+    one stream and about 3 h for four at the measured 4.4 to 5.7 MB/s, beyond the 60 minute notebook limit;
+    STAR also cannot be installed in the entry's locked pip environment (not runnable), and building its
+    GRCz11 index needs about 30 GB of memory against the runner's 16 GB. Nothing of this claim was computed.
+    Additional file 2 holds the paper's own normalized counts for the 24 cohort 2 samples (sheet Fig.8)
+    and its DESeq2 tables; they are not used, as the claims file has this claim use the dataset, and whether
+    it should be tested on them is asked of a reader (questions/reichmann-2022.yaml).
 - claim: fig8cd-darkred-lightyellow
   outcome: blocked
   blocked_by: too_large
   notes: Needs gene counts, which the dataset does not hold; it holds only the raw FASTQ files of the
     48 samples (181.5 GB compressed). Making counts as the paper did (Trim Galore, STAR 2.7.2b on GRCz11,
-    HTSeq on Ensembl 99) means streaming all reads, which the notebook's timing puts at about 12 h for
-    one stream and about 3 h for four at the measured 4.2 MB/s, beyond the 60 minute notebook limit; STAR
-    also cannot be installed in the entry's locked pip environment (not runnable), and building its GRCz11
-    index needs about 30 GB of memory against the runner's 16 GB. Nothing of this claim was computed.
+    HTSeq on Ensembl 99) means streaming all reads, which the notebook's timing puts at about 11 h for
+    one stream and about 3 h for four at the measured 4.4 to 5.7 MB/s, beyond the 60 minute notebook limit;
+    STAR also cannot be installed in the entry's locked pip environment (not runnable), and building its
+    GRCz11 index needs about 30 GB of memory against the runner's 16 GB. Nothing of this claim was computed.
+    Additional file 2 holds the paper's own normalized counts for the 24 cohort 2 samples (sheet Fig.8)
+    and its DESeq2 tables; they are not used, as the claims file has this claim use the dataset, and whether
+    it should be tested on them is asked of a reader (questions/reichmann-2022.yaml).
 - claim: wgcna-duration-modules
   outcome: blocked
   blocked_by: too_large
   notes: Needs gene counts, which the dataset does not hold; it holds only the raw FASTQ files of the
     48 samples (181.5 GB compressed). Making counts as the paper did (Trim Galore, STAR 2.7.2b on GRCz11,
-    HTSeq on Ensembl 99) means streaming all reads, which the notebook's timing puts at about 12 h for
-    one stream and about 3 h for four at the measured 4.2 MB/s, beyond the 60 minute notebook limit; STAR
-    also cannot be installed in the entry's locked pip environment (not runnable), and building its GRCz11
-    index needs about 30 GB of memory against the runner's 16 GB. Nothing of this claim was computed.
+    HTSeq on Ensembl 99) means streaming all reads, which the notebook's timing puts at about 11 h for
+    one stream and about 3 h for four at the measured 4.4 to 5.7 MB/s, beyond the 60 minute notebook limit;
+    STAR also cannot be installed in the entry's locked pip environment (not runnable), and building its
+    GRCz11 index needs about 30 GB of memory against the runner's 16 GB. Nothing of this claim was computed.
+    Additional file 2 holds the paper's own normalized counts for the 24 cohort 2 samples (sheet Fig.8)
+    and its DESeq2 tables; they are not used, as the claims file has this claim use the dataset, and whether
+    it should be tested on them is asked of a reader (questions/reichmann-2022.yaml).
 - claim: fig8el-unique-modules
   outcome: blocked
   blocked_by: too_large
   notes: Needs gene counts, which the dataset does not hold; it holds only the raw FASTQ files of the
     48 samples (181.5 GB compressed). Making counts as the paper did (Trim Galore, STAR 2.7.2b on GRCz11,
-    HTSeq on Ensembl 99) means streaming all reads, which the notebook's timing puts at about 12 h for
-    one stream and about 3 h for four at the measured 4.2 MB/s, beyond the 60 minute notebook limit; STAR
-    also cannot be installed in the entry's locked pip environment (not runnable), and building its GRCz11
-    index needs about 30 GB of memory against the runner's 16 GB. Nothing of this claim was computed.
+    HTSeq on Ensembl 99) means streaming all reads, which the notebook's timing puts at about 11 h for
+    one stream and about 3 h for four at the measured 4.4 to 5.7 MB/s, beyond the 60 minute notebook limit;
+    STAR also cannot be installed in the entry's locked pip environment (not runnable), and building its
+    GRCz11 index needs about 30 GB of memory against the runner's 16 GB. Nothing of this claim was computed.
+    Additional file 2 holds the paper's own normalized counts for the 24 cohort 2 samples (sheet Fig.8)
+    and its DESeq2 tables; they are not used, as the claims file has this claim use the dataset, and whether
+    it should be tested on them is asked of a reader (questions/reichmann-2022.yaml).
 findings:
 - kind: data_missing
   about: data
@@ -520,9 +575,421 @@ findings:
 - kind: paper_inconsistency
   statement: The paper and the descriptor state 40 F0 fish (22 females, 18 males); the Fig. 1b sheet of
     Additional file 2 holds 39 (22 females, 17 males). On these 39 the Mann-Whitney test finds a sex difference
-    (P = 0.040) where the paper reports none.
+    (P = 0.040) where the paper reports none; with the missing male added at 14.5 s or less the difference
+    is no longer significant.
 - kind: methods_unavailable
   statement: Question for the authors. The paper says juvenile LAZ aggression 'remained stable' and HAZ
     became more aggressive over generations without a test or a definition. The juvenile LAZ means are
     290, 555, 535 and 310 s from F1 to F4, and the juvenile HAZ mean falls from F3 to F4. Was a trend
     test used, and what was meant by stable?
+- kind: paper_inconsistency
+  statement: The paper says HAZ have darker 2D stripes (Results, 'HAZ and LAZ display morphometric differences';
+    Discussion), but in its Additional file 2 the HAZ have the higher 2D grayscale values (57.76 against
+    35.44), and the stripes there score far below the whole body (2D 46.60, 1D 49.07, whole body 114.34),
+    so higher values are lighter. Either the 2D difference runs the other way or the scale is inverted
+    without saying so.
+- kind: methods_unavailable
+  statement: Question for the authors. The Methods say mean grayscale values were obtained in Fiji but
+    not which way the scale runs. Were the stripe and body grayscale values of Fig. 9d and Fig. S9f to
+    i measured on Fiji's default scale (0 black, 255 white), so that higher values are lighter, or on
+    an inverted one? The answer decides whether HAZ have darker or lighter 2D stripes.
+verifications:
+- date: '2026-12-17'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: 'Round 1. The first executed notebook with the conclusion cells and the summary removed, the
+    helper module mirror.py and the claims file, with the paper''s full text. The verifier listed the
+    archive through the EBRAINS data-proxy API and read Additional file 2 from the publisher; it did not
+    re-run the notebook. It tested mwu, anova2, pearson and long_four on the real sheets and found no
+    leakage or unit issues (problem 7). It had no attempt record. Its report is transcripts/reichmann-2022/verifier-1-report.md.
+    Other points of the report: the claims file header misstates Additional file 2 as holding only behavioural,
+    morphometric and qPCR values (asked of a reader); identical baseMean in sheets Fig.4a-c and Fig.4d,e
+    shows one DESeq2 model per experiment, header item 2 reading (b) (now printed in the notebook).'
+  results:
+  - claim: sequencing-depth
+    agrees: true
+    outcome: blocked
+    reason: Blocked as too_large. The archive holds only raw FASTQ, 181.5 GB; cell 9 times streaming at
+      5.7 MB/s, about 8.9 h, or 2.2 h with 4 streams, and STAR on GRCz11 cannot be run here. The 48-sample
+      count matches. The read-count estimate is rough and decides nothing; it is 2.54e9 reads counting
+      both read files against the paper's 3.48e9 raw reads, close to 48 x 51.2 M, the descriptor's trimmed
+      mean, and rests on the first 32 MB of 3 files, so whether the deposited files are raw or trimmed
+      is undetermined (problem 5).
+    response: 'Added a full read of the smallest sample''s pair (F0_LAZ7): 8,008,421 reads in each file,
+      every read 150 bp, so the files hold untrimmed reads. The notebook now cites the 60 minute limit
+      (docs/protocol.md, Author, step 3). The rate varies between runs (4.4 to 5.7 MB/s per stream), about
+      9 to 11 h for one stream; the notes give the range. Outcome unchanged.'
+  - claim: figs3-cohort1-similar-aggression
+    agrees: true
+    outcome: reproduced
+    reason: All three Mann-Whitney P are at least 0.18; the means 429.52 +/- 91.58 and 608.86 +/- 108.16
+      equal the paper's. U = 18, P = 1.0 for distance and for time immobile.
+    response: No change.
+  - claim: figs5-cohort2-behaviour
+    agrees: true
+    outcome: reproduced
+    reason: Phenotype F = 110.4874 with P < 0.001; sex P = 0.90. HAZ mean 1117.95, LAZ mean 3.93, and
+      6 of 12 LAZ at 0 s. The dataset's own sample sheet gives the same values.
+    response: No change.
+  - claim: fig1b-f0-variation
+    agrees: true
+    outcome: not_reproduced
+    reason: 'The range 0 to 178.06 matches, but males against females gives Mann-Whitney P = 0.040, with
+      males higher. The sheet has 39 fish (17 males) against the paper''s 40 (18 males), and the result
+      depends on the missing male: at 10 s P = 0.059, at 0 s P = 0.089, at 20 s or more P stays below
+      0.05; this should be stated. The Welch t-test variant (P = 0.10) uses a test the paper does not
+      name and cannot decide the claim (problem 3).'
+    response: 'Added a sensitivity output: P is 0.05 or more when the missing male is at 14.5 s or less,
+      and below 0.05 above it; three of the 17 males in the sheet are at or below 14.5 s. The notes, the
+      conclusion and finding 5 now state the dependence, and the Welch test is described as not deciding.
+      Outcome unchanged, as it is the result on the data the sheet holds.'
+  - claim: fig1c-f0-extremes
+    agrees: true
+    outcome: reproduced
+    reason: P = 0.00018 with the top 10 higher. The sheet values are the 10 highest and lowest of Fig.
+      1b.
+    response: No change.
+  - claim: fig1dg-juvenile-heritability
+    agrees: true
+    outcome: reproduced
+    reason: F1 P = 0.036, F3 P = 0.007 and F4 P = 0.0001, each with HAZ higher. F2 P = 0.73.
+    response: No change.
+  - claim: fig1hk-adult-heritability
+    agrees: true
+    outcome: reproduced
+    reason: All four generations have P <= 0.015 with HAZ higher.
+    response: No change.
+  - claim: fig1-haz-increase-over-generations
+    agrees: true
+    outcome: reproduced
+    reason: 'Reproduced under reading (b), F4 above F1: adult HAZ ratio 3.21, juvenile HAZ 1.54, juvenile
+      LAZ F4/F1 = 1.07 (within 25%), adult LAZ 8.41. Under reading (a) juvenile HAZ fails. Juvenile LAZ
+      in F2 are 91% above F1, which the criterion''s stable test does not look at.'
+    response: No change; the notes already give the F2 and F3 juvenile LAZ means and the outcome is marked
+      assumed.
+  - claim: fig1ln-prolonged-mirror
+    agrees: true
+    outcome: reproduced
+    reason: Mirror time P < 1e-5 with HAZ higher. Distance P = 0.63 and immobility P = 0.57.
+    response: No change.
+  - claim: fig2ad-anxiety
+    agrees: true
+    outcome: reproduced
+    reason: F3 P = 0.0091 and F4 P = 1e-5, both under 0.01 with HAZ higher. F1 P = 0.20 and F2 P = 0.37.
+    response: No change.
+  - claim: fig2el-aggression-anxiety-correlation
+    agrees: true
+    outcome: not_reproduced
+    reason: The HAZ correlations in F3 and F4 are significant but positive (r = +0.649, P = 0.0027; r
+      = +0.601, P = 0.0084); the claim and criterion require them to be negative. F1, F2 and all LAZ correlations
+      are not significant. The paper writes 'significant negative correlation' but also that aggressive
+      HAZ are less anxious, which means a positive correlation, so the paper contradicts itself and the
+      claims file encoded 'negative' without noting it (problem 4).
+    response: Added the question to questions/reichmann-2022.yaml and printed the result under the paper's
+      interpretation (positive, every part holds). Outcome unchanged, on the claim as written.
+  - claim: figs1-other-behaviour-similar
+    agrees: true
+    outcome: reproduced
+    reason: None of the 8 measures differs (smallest P = 0.29), and the n per group match.
+    response: No change.
+  - claim: fig9ab-body-size
+    agrees: true
+    outcome: reproduced
+    reason: F = 9.2694 (P = 0.0064) and F = 8.3712 (P = 0.009), with HAZ larger.
+    response: No change.
+  - claim: fig9df-stripes
+    agrees: false
+    outcome: not_reproduced
+    reason: 'The three F values match exactly, and the X1D Tukey test holds under both readings. The direction
+      ''HAZ darker 2D stripes'' fails if lower grayscale means darker, which the data indicate: stripes
+      score lower than the whole body (2D about 5 to 74, 1D about 10 to 86, against 90 to 140 for the
+      whole body), so lower values are darker (Fiji''s default scale), and HAZ have the higher 2D values
+      (64 and 51 against 33 and 38). The paper does not state the scale, so this is an inference, but
+      the notebook never checked this direction (problem 2).'
+    response: Changed the outcome from reproduced to not_reproduced, marked assumed. Added a cell printing
+      the group means of whole body, 1D, 2D, 2V and 1V grayscale side by side with the result under each
+      scale direction; the assumption (lower is darker) is recorded as a deviation, the opposite reading
+      would reproduce, and the scale is asked of the paper's authors (new findings 7 and 8).
+  - claim: figs9-sex-morphology
+    agrees: true
+    outcome: reproduced
+    reason: All seven sex effects are significant, F matches to 3 decimals, and the five stated directions
+      hold.
+    response: No change.
+  - claim: f0-few-degs
+    agrees: true
+    outcome: blocked
+    reason: Blocked as too_large. The archive has no count tables; making counts would need STAR plus
+      HTSeq on 181.5 GB. Additional file 2 does hold the paper's own processed values (problem 1); the
+      claims file requires the RNAseq claims to use the dataset, so the blocks stand as written, but the
+      cohort 2 claims could have been tested in part as data elsewhere and the notebook does not mention
+      this.
+    response: No change to the outcome. The notebook now lists every sheet of Additional file 2 and states
+      why its RNAseq tables are not used (problem 1).
+  - claim: fig3a-f4-baseline-pca
+    agrees: true
+    outcome: blocked
+    reason: Blocked as too_large. The archive has no count tables; making counts would need STAR plus
+      HTSeq on 181.5 GB. Additional file 2 does hold the paper's own processed values (problem 1); the
+      claims file requires the RNAseq claims to use the dataset, so the blocks stand as written, but the
+      cohort 2 claims could have been tested in part as data elsewhere and the notebook does not mention
+      this.
+    response: No change to the outcome. The notebook now lists every sheet of Additional file 2 and states
+      why its RNAseq tables are not used (problem 1).
+  - claim: fig3b-f4-baseline-degs
+    agrees: true
+    outcome: blocked
+    reason: Blocked as too_large. The archive has no count tables; making counts would need STAR plus
+      HTSeq on 181.5 GB. Additional file 2 does hold the paper's own processed values (problem 1); the
+      claims file requires the RNAseq claims to use the dataset, so the blocks stand as written, but the
+      cohort 2 claims could have been tested in part as data elsewhere and the notebook does not mention
+      this.
+    response: No change to the outcome. The notebook now lists every sheet of Additional file 2 and states
+      why its RNAseq tables are not used (problem 1).
+  - claim: fig3c-f4-baseline-clustering
+    agrees: true
+    outcome: blocked
+    reason: Blocked as too_large. The archive has no count tables; making counts would need STAR plus
+      HTSeq on 181.5 GB. Additional file 2 does hold the paper's own processed values (problem 1); the
+      claims file requires the RNAseq claims to use the dataset, so the blocks stand as written, but the
+      cohort 2 claims could have been tested in part as data elsewhere and the notebook does not mention
+      this.
+    response: No change to the outcome. The notebook now lists every sheet of Additional file 2 and states
+      why its RNAseq tables are not used (problem 1).
+  - claim: fig3d-cohort1-pca
+    agrees: true
+    outcome: blocked
+    reason: Blocked as too_large. The archive has no count tables; making counts would need STAR plus
+      HTSeq on 181.5 GB. Additional file 2 does hold the paper's own processed values (problem 1); the
+      claims file requires the RNAseq claims to use the dataset, so the blocks stand as written, but the
+      cohort 2 claims could have been tested in part as data elsewhere and the notebook does not mention
+      this.
+    response: No change to the outcome. The notebook now lists every sheet of Additional file 2 and states
+      why its RNAseq tables are not used (problem 1).
+  - claim: fig3g-cohort1-female-degs
+    agrees: true
+    outcome: blocked
+    reason: Blocked as too_large. The archive has no count tables; making counts would need STAR plus
+      HTSeq on 181.5 GB. Additional file 2 does hold the paper's own processed values (problem 1); the
+      claims file requires the RNAseq claims to use the dataset, so the blocks stand as written, but the
+      cohort 2 claims could have been tested in part as data elsewhere and the notebook does not mention
+      this.
+    response: No change to the outcome. The notebook now lists every sheet of Additional file 2 and states
+      why its RNAseq tables are not used (problem 1).
+  - claim: fig3h-cohort1-male-degs
+    agrees: true
+    outcome: blocked
+    reason: Blocked as too_large. The archive has no count tables; making counts would need STAR plus
+      HTSeq on 181.5 GB. Additional file 2 does hold the paper's own processed values (problem 1); the
+      claims file requires the RNAseq claims to use the dataset, so the blocks stand as written, but the
+      cohort 2 claims could have been tested in part as data elsewhere and the notebook does not mention
+      this.
+    response: No change to the outcome. The notebook now lists every sheet of Additional file 2 and states
+      why its RNAseq tables are not used (problem 1).
+  - claim: fig3ef-cohort1-clustering
+    agrees: true
+    outcome: blocked
+    reason: Blocked as too_large. The archive has no count tables; making counts would need STAR plus
+      HTSeq on 181.5 GB. Additional file 2 does hold the paper's own processed values (problem 1); the
+      claims file requires the RNAseq claims to use the dataset, so the blocks stand as written, but the
+      cohort 2 claims could have been tested in part as data elsewhere and the notebook does not mention
+      this.
+    response: No change to the outcome. The notebook now lists every sheet of Additional file 2 and states
+      why its RNAseq tables are not used (problem 1).
+  - claim: figs4-cohort1-sex-degs
+    agrees: true
+    outcome: blocked
+    reason: Blocked as too_large. The archive has no count tables; making counts would need STAR plus
+      HTSeq on 181.5 GB. Additional file 2 does hold the paper's own processed values (problem 1); the
+      claims file requires the RNAseq claims to use the dataset, so the blocks stand as written, but the
+      cohort 2 claims could have been tested in part as data elsewhere and the notebook does not mention
+      this.
+    response: No change to the outcome. The notebook now lists every sheet of Additional file 2 and states
+      why its RNAseq tables are not used (problem 1).
+  - claim: fig4a-cohort2-pca
+    agrees: true
+    outcome: blocked
+    reason: Blocked as too_large. The archive has no count tables; making counts would need STAR plus
+      HTSeq on 181.5 GB. Additional file 2 does hold the paper's own processed values (problem 1); the
+      claims file requires the RNAseq claims to use the dataset, so the blocks stand as written, but the
+      cohort 2 claims could have been tested in part as data elsewhere and the notebook does not mention
+      this.
+    response: No change to the outcome. The notebook now lists every sheet of Additional file 2 and states
+      why its RNAseq tables are not used (problem 1). Whether this claim should be tested on them is asked
+      of a reader.
+  - claim: fig4bc-cohort2-female-degs
+    agrees: true
+    outcome: blocked
+    reason: Blocked as too_large. The archive has no count tables; making counts would need STAR plus
+      HTSeq on 181.5 GB. Additional file 2 does hold the paper's own processed values (problem 1); the
+      claims file requires the RNAseq claims to use the dataset, so the blocks stand as written, but the
+      cohort 2 claims could have been tested in part as data elsewhere and the notebook does not mention
+      this.
+    response: No change to the outcome. The notebook now lists every sheet of Additional file 2 and states
+      why its RNAseq tables are not used (problem 1). Whether this claim should be tested on them is asked
+      of a reader.
+  - claim: fig4de-cohort2-male-degs
+    agrees: true
+    outcome: blocked
+    reason: Blocked as too_large. The archive has no count tables; making counts would need STAR plus
+      HTSeq on 181.5 GB. Additional file 2 does hold the paper's own processed values (problem 1); the
+      claims file requires the RNAseq claims to use the dataset, so the blocks stand as written, but the
+      cohort 2 claims could have been tested in part as data elsewhere and the notebook does not mention
+      this.
+    response: No change to the outcome. The notebook now lists every sheet of Additional file 2 and states
+      why its RNAseq tables are not used (problem 1). Whether this claim should be tested on them is asked
+      of a reader.
+  - claim: figs6-s7-top-degs-as3mt
+    agrees: true
+    outcome: blocked
+    reason: Blocked as too_large. The archive has no count tables; making counts would need STAR plus
+      HTSeq on 181.5 GB. Additional file 2 does hold the paper's own processed values (problem 1); the
+      claims file requires the RNAseq claims to use the dataset, so the blocks stand as written, but the
+      cohort 2 claims could have been tested in part as data elsewhere and the notebook does not mention
+      this.
+    response: No change to the outcome. The notebook now lists every sheet of Additional file 2 and states
+      why its RNAseq tables are not used (problem 1). Whether this claim should be tested on them is asked
+      of a reader.
+  - claim: fig4f-cohort2-sex-overlap
+    agrees: true
+    outcome: blocked
+    reason: Blocked as too_large. The archive has no count tables; making counts would need STAR plus
+      HTSeq on 181.5 GB. Additional file 2 does hold the paper's own processed values (problem 1); the
+      claims file requires the RNAseq claims to use the dataset, so the blocks stand as written, but the
+      cohort 2 claims could have been tested in part as data elsewhere and the notebook does not mention
+      this.
+    response: No change to the outcome. The notebook now lists every sheet of Additional file 2 and states
+      why its RNAseq tables are not used (problem 1). Whether this claim should be tested on them is asked
+      of a reader.
+  - claim: fig4ghi-cohort2-sex-degs
+    agrees: true
+    outcome: blocked
+    reason: Blocked as too_large. The archive has no count tables; making counts would need STAR plus
+      HTSeq on 181.5 GB. Additional file 2 does hold the paper's own processed values (problem 1); the
+      claims file requires the RNAseq claims to use the dataset, so the blocks stand as written, but the
+      cohort 2 claims could have been tested in part as data elsewhere and the notebook does not mention
+      this.
+    response: No change to the outcome. The notebook now lists every sheet of Additional file 2 and states
+      why its RNAseq tables are not used (problem 1). Whether this claim should be tested on them is asked
+      of a reader.
+  - claim: fig5-stable-breeding-degs
+    agrees: true
+    outcome: blocked
+    reason: Blocked as too_large. The archive has no count tables; making counts would need STAR plus
+      HTSeq on 181.5 GB. Additional file 2 does hold the paper's own processed values (problem 1); the
+      claims file requires the RNAseq claims to use the dataset, so the blocks stand as written, but the
+      cohort 2 claims could have been tested in part as data elsewhere and the notebook does not mention
+      this.
+    response: No change to the outcome. The notebook now lists every sheet of Additional file 2 and states
+      why its RNAseq tables are not used (problem 1).
+  - claim: mirror-induced-degs
+    agrees: true
+    outcome: blocked
+    reason: Blocked as too_large. The archive has no count tables; making counts would need STAR plus
+      HTSeq on 181.5 GB. Additional file 2 does hold the paper's own processed values (problem 1); the
+      claims file requires the RNAseq claims to use the dataset, so the blocks stand as written, but the
+      cohort 2 claims could have been tested in part as data elsewhere and the notebook does not mention
+      this.
+    response: No change to the outcome. The notebook now lists every sheet of Additional file 2 and states
+      why its RNAseq tables are not used (problem 1).
+  - claim: figs8-qpcr-validation
+    agrees: true
+    outcome: blocked
+    reason: Blocked as too_large. They need counts from the dataset. The aggression-duration trait for
+      WGCNA is in the batch 1 sample sheet. Sheet Fig.S8 has both log2FC columns; the verifier computed
+      r = 0.869, P = 0.025 from it (problem 1).
+    response: No change to the outcome. Whether this claim should be tested on the paper's tables in Additional
+      file 2 is asked of a reader.
+  - claim: fig6-david-female
+    agrees: true
+    outcome: blocked
+    reason: Blocked as too_large. The archive has no count tables; making counts would need STAR plus
+      HTSeq on 181.5 GB. Additional file 2 does hold the paper's own processed values (problem 1); the
+      claims file requires the RNAseq claims to use the dataset, so the blocks stand as written, but the
+      cohort 2 claims could have been tested in part as data elsewhere and the notebook does not mention
+      this.
+    response: No change to the outcome. The notebook now lists every sheet of Additional file 2 and states
+      why its RNAseq tables are not used (problem 1).
+  - claim: fig7-david-male
+    agrees: true
+    outcome: blocked
+    reason: Blocked as too_large. The archive has no count tables; making counts would need STAR plus
+      HTSeq on 181.5 GB. Additional file 2 does hold the paper's own processed values (problem 1); the
+      claims file requires the RNAseq claims to use the dataset, so the blocks stand as written, but the
+      cohort 2 claims could have been tested in part as data elsewhere and the notebook does not mention
+      this.
+    response: No change to the outcome. The notebook now lists every sheet of Additional file 2 and states
+      why its RNAseq tables are not used (problem 1).
+  - claim: fig67-david-oxidoreductase-membrane
+    agrees: true
+    outcome: blocked
+    reason: Blocked as too_large. The archive has no count tables; making counts would need STAR plus
+      HTSeq on 181.5 GB. Additional file 2 does hold the paper's own processed values (problem 1); the
+      claims file requires the RNAseq claims to use the dataset, so the blocks stand as written, but the
+      cohort 2 claims could have been tested in part as data elsewhere and the notebook does not mention
+      this.
+    response: No change to the outcome. The notebook now lists every sheet of Additional file 2 and states
+      why its RNAseq tables are not used (problem 1).
+  - claim: david-sex-none
+    agrees: true
+    outcome: blocked
+    reason: Blocked as too_large. The archive has no count tables; making counts would need STAR plus
+      HTSeq on 181.5 GB. Additional file 2 does hold the paper's own processed values (problem 1); the
+      claims file requires the RNAseq claims to use the dataset, so the blocks stand as written, but the
+      cohort 2 claims could have been tested in part as data elsewhere and the notebook does not mention
+      this.
+    response: No change to the outcome. The notebook now lists every sheet of Additional file 2 and states
+      why its RNAseq tables are not used (problem 1).
+  - claim: immune-genes-up-in-haz
+    agrees: true
+    outcome: blocked
+    reason: Blocked as too_large. The archive has no count tables; making counts would need STAR plus
+      HTSeq on 181.5 GB. Additional file 2 does hold the paper's own processed values (problem 1); the
+      claims file requires the RNAseq claims to use the dataset, so the blocks stand as written, but the
+      cohort 2 claims could have been tested in part as data elsewhere and the notebook does not mention
+      this.
+    response: No change to the outcome. The notebook now lists every sheet of Additional file 2 and states
+      why its RNAseq tables are not used (problem 1).
+  - claim: fig8a-wgcna-modules
+    agrees: true
+    outcome: blocked
+    reason: Blocked as too_large. They need counts from the dataset. The aggression-duration trait for
+      WGCNA is in the batch 1 sample sheet. Cell 41 says the WGCNA claims are blocked through the claims
+      they depend on, but fig8a has no depends_on; it is blocked directly on counts (problem 6).
+    response: No change to the outcome. Whether this claim should be tested on the paper's tables in Additional
+      file 2 is asked of a reader. The notebook and the notes now say fig8a is blocked directly on counts.
+  - claim: fig8b-magenta-module
+    agrees: true
+    outcome: blocked
+    reason: Blocked as too_large. They need counts from the dataset. The aggression-duration trait for
+      WGCNA is in the batch 1 sample sheet.
+    response: No change to the outcome. Whether this claim should be tested on the paper's tables in Additional
+      file 2 is asked of a reader.
+  - claim: magenta-deg-overlap
+    agrees: true
+    outcome: blocked
+    reason: Blocked as too_large. They need counts from the dataset. The aggression-duration trait for
+      WGCNA is in the batch 1 sample sheet.
+    response: No change to the outcome. Whether this claim should be tested on the paper's tables in Additional
+      file 2 is asked of a reader.
+  - claim: fig8cd-darkred-lightyellow
+    agrees: true
+    outcome: blocked
+    reason: Blocked as too_large. They need counts from the dataset. The aggression-duration trait for
+      WGCNA is in the batch 1 sample sheet.
+    response: No change to the outcome. Whether this claim should be tested on the paper's tables in Additional
+      file 2 is asked of a reader.
+  - claim: wgcna-duration-modules
+    agrees: true
+    outcome: blocked
+    reason: Blocked as too_large. They need counts from the dataset. The aggression-duration trait for
+      WGCNA is in the batch 1 sample sheet.
+    response: No change to the outcome. Whether this claim should be tested on the paper's tables in Additional
+      file 2 is asked of a reader.
+  - claim: fig8el-unique-modules
+    agrees: true
+    outcome: blocked
+    reason: Blocked as too_large. They need counts from the dataset. The aggression-duration trait for
+      WGCNA is in the batch 1 sample sheet.
+    response: No change to the outcome. Whether this claim should be tested on the paper's tables in Additional
+      file 2 is asked of a reader.

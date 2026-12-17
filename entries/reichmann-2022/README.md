@@ -22,26 +22,32 @@ paper's Additional file 2.
 | Aggression and time in the top zone correlate negatively in HAZ in F3 and F4 | Not reproduced |
 | HAZ and LAZ alike in open field, shoaling, social and boldness tests | Reproduced |
 | HAZ are larger | Reproduced |
-| HAZ differ in 2D stripe colour and X1V and X1D interstripe widths | Reproduced |
+| HAZ have darker 2D stripes and differ in X1V and X1D interstripe widths | Not reproduced (rests on an assumption) |
 | Sex differences in stripes and anal fin | Reproduced |
 
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the
 reasoning and the differences from the paper's method.
 
 The F0 sex comparison finds a difference (Mann-Whitney P = 0.040) on the 39 fish of Additional
-file 2. The HAZ correlations in F3 and F4 are significant but positive, as the paper's reading
+file 2; the paper states 40, and with the missing male at 14.5 s or less the difference is not
+significant. The HAZ correlations in F3 and F4 are significant but positive, as the paper's reading
 (aggressive HAZ are less anxious) implies, where its text says negative.
+HAZ have the higher 2D stripe grayscale values; the stripes score far below the whole body, so
+higher values are lighter and HAZ 2D stripes lighter, against the paper's "darker". The paper
+does not state the scale, so this rests on an assumption. Additional file 2 also holds the paper's
+RNAseq tables, including normalized counts for cohort 2; they are not used, as the claims file
+has the RNAseq claims use the dataset, and this is asked of a reader.
 
 Checks made on the dataset: the file list against the descriptor (48 samples, a read 1 and a read
-2 file each, two sequencing batches on one flowcell lane each), 150 bp reads with paired headers,
+2 file each, two sequencing batches on one flowcell lane each), 150 bp reads with paired headers (every read of the smallest sample, so the reads are untrimmed),
 no two samples sharing reads at the start of their files, every sample sheet row matched to a
 FASTQ pair, and the batch 1 sample sheet's mirror times equal to the paper's Additional file 2.
 
 The attempt record, with the reasons and the differences from the paper's method, is
 [`attempts/reichmann-2022-01.yaml`](../../attempts/reichmann-2022-01.yaml).
 
-- `reproduce_reichmann_2022.ipynb`: the analysis. It takes about two minutes, most of it reading
-  the heads of the FASTQ files and timing the stream.
+- `reproduce_reichmann_2022.ipynb`: the analysis. It takes about three minutes, most of it reading
+  the heads of the FASTQ files, timing the stream and reading the smallest sample in full.
 - `mirror.py`: listing and reading the dataset's files, reading Additional file 2, and the
   paper's tests (Mann-Whitney U, two-way ANOVA with Tukey, Pearson). Other notebooks on this
   dataset can import it.
