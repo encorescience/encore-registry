@@ -36,7 +36,7 @@ onset by area; the V1 light duration against the response; light power per sessi
 sessions the population responds to the true change times more than to shifted ones; the exception is a
 session with one PPC unit, where the clock could not be established this way).
 
-- `reproduce_lohuis_2022.ipynb`: the analysis. It takes about eleven minutes, most of it streaming the session,
+- `reproduce_lohuis_2022.ipynb`: the analysis. It takes 10 to 14 minutes, most of it streaming the session,
   trial and spike files, the tensor and choice model fits, and the observed decoding accuracies shown for the
   blocked Table 1 claim.
 - `lohuis.py`: listing and streaming the files, the session, trial and unit tables, the paper's exclusions and

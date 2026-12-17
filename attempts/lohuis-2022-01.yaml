@@ -137,9 +137,10 @@ outcomes:
     20122018081421 (24 neurons, 247 trials) it took 138 s on the runner's 4 CPUs. The 428 neurons and their
     trials (131411 neuron-trials, printed in the notebook) scale this to about 51 minutes for one seed; the
     folds and shuffles are random, so the five seeds the protocol asks for make it about 4.2 hours, over the
-    60-minute limit of a notebook. One seed alone would also not fit, as the notebook already takes 11 minutes
-    (printed at its end). The data the model needs are in the dataset, including pupil area for 14 of
-    the 22 sessions (videoData.mat, MATLAB 7.3).
+    60-minute limit of a notebook. One seed alone would also not fit, as the notebook already takes 10 to 14
+    minutes on the runner (10.3 minutes in the round-2 notebook and 13.6 in this revision's runs, printed at its end). The data the model needs
+    are in the dataset, including pupil area for 14 of the 22 MST PPC recording sessions (videoData.mat, MATLAB 7.3;
+    counted in the notebook's cell on the blocked claims).
 - claim: fig3d-variance-by-predictor
   outcome: blocked
   blocked_by: too_large
@@ -227,8 +228,9 @@ outcomes:
     script selects, 25 and 24 sessions), both fits and both priors, with auditory factors from 0.155 to 0.643.
     Without the rate step, as in the first version of this attempt, selection (i) gives an auditory threshold BF of
     3.13 (maximum likelihood, r = 0.707), 2.63 (r = 1), 4.67 and 3.99 (least squares), and selection (ii) meets the
-    criterion under every fit and prior. The visual threshold d is within tolerance of 1.162 under selection (i)
-    (1.120) and outside under (ii) (1.014); the maximal d is below 1.251 - 0.125 under every reading (0.882 to
+    criterion under every fit and prior. With maximum likelihood and rates clamped, the visual threshold d is within
+    tolerance of 1.162 under selection (i) (1.120) and outside under (ii) (1.014); under (ii) least squares gives
+    1.126 with rates clamped and 1.137 without, within tolerance. The maximal d is below 1.251 - 0.125 under every reading (0.882 to
     1.041). All 448 fits converged; the largest fitted d' (8.21, least squares, auditory row 24, 18 and 1
     responses) comes from one table and does not enter the maximum likelihood results. The light lasts until the
     response (median 32 ms after the first response lick; 21 of 1854 trials with a response end more than 50 ms
@@ -284,8 +286,10 @@ outcomes:
     has the largest gain over the null (Cohen's d 2.75, BF = 8.7e5); trial number (d 0.83, BF = 10.0), reward
     history (d 0.77, BF = 6.8) and choice history (d 0.87, BF = 13.4) improve on the null with BF > 3; sensory
     history does not (d 0.46, BF = 0.99). Reading (b) gives the same pattern. Over the five seeds, sensory history
-    stays below 3 (BF 0.26 to 0.99, d 0.05 to 0.46), the current stimulus has the largest gain under every seed,
-    and trial number, reward and choice history range from BF 3.2 to 27.8, 2.2 to 13.2 and 1.5 to 13.4. The
+    stays below 3 under both readings (reading a BF 0.26 to 0.99, d 0.05 to 0.46; reading b BF 0.40 to 1.17, d
+    0.25 to 0.49), the current stimulus has the largest gain under every seed, and trial number, reward and choice
+    history range from BF 3.2 to 27.8, 2.2 to 13.2 and 1.5 to 13.4 under reading (a) and 8.6 to 47.9, 4.2 to 31.4
+    and 6.8 to 14.6 under reading (b). The
     outcome is partial under every seed, as at least trial number and the current stimulus hold. None of the five
     Cohen's d is within tolerance of the paper's (4.25, 3.51, 1.27, 0.67, 1.34). The fit is the stated elastic net
     (scikit-learn 1.10, where l1_ratio sets the penalty) and none of the 20160 fits raised a convergence warning.
@@ -337,7 +341,7 @@ findings:
     sessions that the authors' deposited PsychometricCurves_V1PPC_Inhibition.m reads. None of the trained mice's
     psychometric sessions (four or five levels of change) is in it, and of the PPC inactivation experiments it holds 4 sessions with
     photostimulated trials (mice 2009, 2011, 2013), against 15 sessions in the paper's Figures 7 and 10 and 9
-    psychometric sessions in Figure 8. These sessions hold 40 PPC units against the 134 of Figure 6. Eleven of
+    psychometric sessions in Figure 8. These sessions hold 40 PPC units against the 134 of Figure 6. Eight of
     the paper's claims cannot be tested on it.
   notebook: reproduce_lohuis_2022.ipynb
   output: finding-ppc-opto-sessions
@@ -352,7 +356,7 @@ findings:
 - kind: metadata_insufficient
   about: data
   severity: minor
-  statement: Mice 2037, 2044 and 2045 (31 sessions, 25 with spikes) are in the dataset but in none of the cohorts
+  statement: Mice 2037, 2044 and 2045 (23 sessions, 16 with spikes) are in the dataset but in none of the cohorts
     its documentation lists, and five of their sessions carry an Experiment value, ChangeDetectionConflict2, that
     the documentation does not describe.
   notebook: reproduce_lohuis_2022.ipynb
@@ -588,3 +592,178 @@ verifications:
       The caveat in B3 applies.'
     response: The refit uses tolerance 1e-5 and up to 5000 iterations, and the fit is verified as for fig9b. All
       signs hold; the weights moved in the third decimal. Outcome unchanged.
+- date: '2026-12-17'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 2. The full executed notebook after the round-1 revision (conclusion cells and summary included),
+    the helper module, the claims file and the attempt record, with the paper's full text under paper/. Cell numbers
+    below are those of the round-2 notebook, which the round-2 revision kept. No finding is rated critical, so the
+    verifier reviewed none; it said finding 1 is correctly rated major and is shown in cell 9, apart from its count
+    of eleven claims, which should be eight. In reply the revision corrected the counts in finding 1 (eight claims)
+    and finding 3 (23 sessions, 16 with spikes, as cells 3 and 7 show). Its report is transcripts/lohuis-2022/verifier-2-report.md.
+  results:
+  - claim: behavior-reaction-times
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 15: 334.6/437.8 ms (a) and 330.1/443.2 ms (b), all within tolerance. No hit is under 100 ms. Cell 14
+      and the cell 16 conclusion say "The dataset holds only the recording sessions..., not the behaviour-only
+      sessions". Cell 3 shows MST sessions without spikes; mouse 2004, for example, has 2 sessions and 0 with spikes.
+      This is my round-1 Problem 6. The record''s deviation was fixed, but these two cells were not.'
+    response: Cells 14 and 16 now say that the dataset holds the trained mice's ChangeDetectionConflict sessions, with
+      and without spike data, and not the BehaviorConflict sessions. Outcome unchanged.
+  - claim: behavior-lateralized-licks
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Cell 18: no reading has either value within tolerance. Cell 19: "the dataset holds no psychometric
+      sessions" should say "of trained mice". Cell 9 shows 25 four-level sessions from other cohorts.'
+    response: Cell 19 now says "of trained mice", as the record's deviation already did. Outcome unchanged.
+  - claim: fig1a-performance-increases-with-change
+    agrees: true
+    outcome: blocked
+    reason: 'Cell 9: no trained-mouse session has more than two levels. The 4-level sessions belong to 2028, 2029,
+      2034, 2035 and 2033.'
+    response: No change.
+  - claim: fig1e-more-responsive-in-trained
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Cell 21: three fractions are within tolerance. NE visual is 5.6-10.3% against 5 +/- 0.5. Remaining: the
+      unexplained shortfall of 25 MST and 4 NE units, which could move the NE visual fraction.'
+    response: No change. The shortfall is stated in the notes and summary; its cause was not found.
+  - claim: fig1e-chi2-tests
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 24: holds only at r = 1. That is a reading the claims file names, so no assumed flag is needed.'
+    response: No change.
+  - claim: fig1f-modulation-amplitude
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 27: 4 of 4 sets under every reading.'
+    response: No change.
+  - claim: fig2-no-laterality
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Cell 30: 5 of 6 chi-square results hold, and the BFs are 0.37-0.55. The criterion has no partial clause.'
+    response: No change.
+  - claim: fig3-encoding-model-fit
+    agrees: true
+    outcome: blocked
+    reason: 'Cell 45: 51 min for one seed and 4.2 h for five. One seed plus the notebook''s 10.3 min is about 61 min, a
+      borderline overrun; five seeds are clearly over. The fig3 notes and README say "11 minutes" / "about eleven
+      minutes". Cell 45 prints 10.3 min. The verification response says 10.5, which is not printed anywhere. The
+      fig3 notes say "pupil area for 14 of the 22 sessions". No output shows this for the 22 recording sessions;
+      cell 3 counts video per mouse over all sessions.'
+    response: The notes and README now give the printed times (10.3 minutes in the round-2 notebook, 13.6 minutes in
+      this revision's run, so 10 to 14 minutes); the round-1 response's 10.5 was not printed and is superseded by
+      these. Cell 45 now counts the MST PPC recording sessions with pupil video, 14 of 22, and the notes cite it.
+      Outcome unchanged.
+  - claim: fig3d-variance-by-predictor
+    agrees: true
+    outcome: blocked
+    reason: As fig3-encoding-model-fit.
+    response: As fig3-encoding-model-fit.
+  - claim: fig3e-mixed-selectivity
+    agrees: true
+    outcome: blocked
+    reason: As fig3-encoding-model-fit.
+    response: As fig3-encoding-model-fit.
+  - claim: fig3h-joint-encoding-above-chance
+    agrees: true
+    outcome: blocked
+    reason: As fig3-encoding-model-fit.
+    response: As fig3-encoding-model-fit.
+  - claim: fig4-decoding-sessions
+    agrees: true
+    outcome: blocked
+    reason: Blocked as too large.
+    response: No change.
+  - claim: table1-decoding-accuracy
+    agrees: true
+    outcome: blocked
+    reason: Blocked as dependent on fig4. The observed accuracies are information only (cell 45).
+    response: No change.
+  - claim: fig4i-decision-before-response
+    agrees: true
+    outcome: blocked
+    reason: Blocked as too large.
+    response: No change.
+  - claim: fig5-tca-components
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Partial and seed-sensitive (I said not_reproduced in round 1). Cell 42: at the claim''s seed no reading
+      passes, and only the visual fraction fails (25-33%). The whole criterion is met at seed+2000 under both
+      nonnegative CP readings and at seed+3000 under nonnegative CP with the mean threshold. With seed_sensitive
+      true, partial describes this fairly. Cell 43 says "Under the seed plus 2000 and plus 3000, the nonnegative
+      readings meet the whole criterion". At +3000 only nonnegative CP with the mean threshold passes; with the 10%
+      threshold, visual is 0.417 (cell 42).'
+    response: Cell 43 now says that at the seed plus 3000 only the mean threshold meets the criterion, with visual
+      components in 42% of sessions under the 10% threshold, as the record's notes already did. Outcome unchanged.
+  - claim: fig6-ppc-silencing-effective
+    agrees: true
+    outcome: blocked
+    reason: 'Cell 45: 40 PPC units against 134.'
+    response: No change.
+  - claim: fig7a-v1-inactivation-impairs-vision
+    agrees: true
+    outcome: reproduced
+    reason: 'Reproduced (assumed). The outcome rests on the authors'' deposited script, which sets response rates of 0
+      and 1 to 1/50 and 49/50 and supplies selection (ii); this is reasonable, since it is the authors'' own code.
+      Under the claims file''s readings alone, selection (i) still meets the criterion with maximum likelihood at r =
+      1, and selection (ii) meets it under every fit and prior. The maximal-change Cohen''s d is below tolerance under
+      every reading (0.882-1.041); the criterion''s rule does not use the expected values, so reproduced stands. The
+      notes say "within tolerance ... under selection (i) (1.120) and outside under (ii) (1.014)". This holds only for
+      maximum likelihood with rates clamped. Under (ii), least squares gives 1.126 and 1.137, both within tolerance
+      (cell 33). Cell 34 qualifies the sentence; the record drops the qualifier.'
+    response: The notes now carry the qualifier and give the least squares values under (ii), 1.126 with rates
+      clamped and 1.137 without; cell 34 gives them too. Outcome unchanged.
+  - claim: fig7a-ppc-inactivation-no-effect
+    agrees: true
+    outcome: blocked
+    reason: 'Cells 3 and 9: 4 PPC sessions with 128 photostimulated trials.'
+    response: No change.
+  - claim: fig7d-reaction-times-unchanged
+    agrees: true
+    outcome: blocked
+    reason: As fig7a-ppc-inactivation-no-effect.
+    response: No change.
+  - claim: fig7f-no-relation-to-criterion
+    agrees: true
+    outcome: blocked
+    reason: As fig7a-ppc-inactivation-no-effect.
+    response: No change.
+  - claim: fig8-psychometric-unaffected
+    agrees: true
+    outcome: blocked
+    reason: As fig7a-ppc-inactivation-no-effect.
+    response: No change.
+  - claim: fig9d-h-history-not-ppc-dependent
+    agrees: true
+    outcome: blocked
+    reason: As fig7a-ppc-inactivation-no-effect.
+    response: No change.
+  - claim: fig10-conflict-choice-unchanged
+    agrees: true
+    outcome: blocked
+    reason: As fig7a-ppc-inactivation-no-effect.
+    response: No change.
+  - claim: fig9b-history-predicts-choice
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Partial (I said not_reproduced in round 1). The fit is now verified (cell 36: scikit-learn 1.10.0, 0
+      convergence warnings in 20160 fits). The one part that fails every seed is sensory history. The paper''s own
+      Results say choice was influenced "not [by] sensory history", while its Figure 9B legend says models 2-6 all
+      beat the null. Not-reproduced remains defensible: all five Cohen''s d are well out of tolerance, the criterion
+      has no partial clause, and reward and choice history fall below BF 3 at some seeds (2.2 and 1.5). Cell 37 and
+      the notes say sensory history fails "under either penalty reading and every seed (BF 0.26 to 0.99)". That
+      range is for reading (a) only; reading (b) BFs are printed only for the claim''s seed. The claims file''s
+      statement and criterion follow the Figure 9B legend and do not note that the paper contradicts itself on
+      sensory history; this is an omission, not a misreading.'
+    response: Cell 36 now prints the range over the five seeds for reading (b) as well. Sensory history stays below 3
+      under it (BF 0.40 to 1.17, d 0.25 to 0.49), and under reading (b) trial number, reward and choice history are
+      above 3 under every seed (8.6 to 47.9, 4.2 to 31.4, 6.8 to 14.6). Cell 37 and the notes give both ranges.
+      Outcome unchanged. As the verifier calls the claims file's omission not a misreading, no question was added
+      for a reader; the paper's inconsistency is already recorded as a finding.
+  - claim: fig9c-choice-weights
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 39: all six signs hold.'
+    response: No change.
