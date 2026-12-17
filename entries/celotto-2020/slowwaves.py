@@ -171,15 +171,18 @@ def bandpass(sig, order=6, low=0.5, high=3.0, zero_phase=False):
     return out
 
 
-def normalize(sig):
+def normalize(sig, absolute=False):
     """Divide each macro-pixel by its maximum (pipeline step 5; paper Section 2.2, F/Fmax).
 
-    Section 3.1 says "absolute maximum value"; the maximum of the signal is
-    used, which is the maximum of its absolute value for the filtered signals
-    when the positive peak is the larger; both are reported by the notebook.
+    Section 3.1 says "absolute maximum value". absolute False divides by the
+    maximum of the signal, True by the maximum of its absolute value; the two
+    differ where the negative excursion is the larger. Both are positive
+    rescalings per pixel, so the minima and transition times are the same; the
+    notebook reports excitability under both.
     """
     with np.errstate(invalid="ignore", divide="ignore"):
-        return sig / np.nanmax(sig, axis=0, keepdims=True)
+        top = np.nanmax(np.abs(sig) if absolute else sig, axis=0, keepdims=True)
+        return sig / top
 
 
 def minima(sig, valid):
@@ -212,7 +215,7 @@ def minima(sig, valid):
     return iy[px], ix[px], t[fr] + shift, a
 
 
-def wavehunt(times, pix, n_pix, lag0, shrink=0.75, glob=0.75, min_lag=DT / 8):
+def wavehunt(times, pix, n_pix, lag0, shrink=0.75, glob=0.75, min_lag=0.0):
     """Split transition times into waves (pipeline step 7; paper Section 2.2, WaveHunt).
 
     Transitions are sorted in time and cut wherever the gap to the previous
@@ -220,9 +223,13 @@ def wavehunt(times, pix, n_pix, lag0, shrink=0.75, glob=0.75, min_lag=DT / 8):
     wave holds a pixel twice (unicity). The paper's MATLAB code is not public;
     this is the procedure as Section 2.2 describes it: an initial lag, reduced
     by 25% per iteration until unicity holds. The lag is global, as the text
-    describes one value. Waves recruiting at least 75% of the n_pix valid
-    pixels are kept (globality). Returns (list of index arrays into times,
-    final lag, number of waves before the globality cut).
+    describes one value. With min_lag 0 (the default) the lag is reduced until
+    unicity holds, as the paper says; this ends, since two transitions of one
+    pixel are never at the same time. A positive min_lag stops the reduction
+    there, a variant that leaves some waves holding a pixel twice. Waves
+    recruiting at least 75% of the n_pix valid pixels are kept (globality). Returns (list of index arrays into times,
+    final lag, number of waves before the globality cut, number of those that
+    still hold a pixel twice when the lag fell below min_lag).
     """
     order = np.argsort(times)
     ts, ps = times[order], pix[order]
@@ -233,18 +240,20 @@ def wavehunt(times, pix, n_pix, lag0, shrink=0.75, glob=0.75, min_lag=DT / 8):
         if all(len(np.unique(ps[g])) == len(g) for g in groups) or lag < min_lag:
             break
         lag *= shrink
+    n_bad = sum(len(np.unique(ps[g])) < len(g) for g in groups)
     waves = [order[g] for g in groups if len(np.unique(ps[g])) >= glob * n_pix]
-    return waves, lag, len(groups)
+    return waves, lag, len(groups), n_bad
 
 
-def wavehunt_local(times, pix, n_pix, lag0, shrink=0.75, glob=0.75, min_lag=DT / 8):
+def wavehunt_local(times, pix, n_pix, lag0, shrink=0.75, glob=0.75, min_lag=0.0):
     """WaveHunt with the lag reduced only inside the waves that break unicity (a reading of Section 2.2).
 
     Section 2.2 says the lag "is iteratively reduced by 25% until every
     identified wave respects the unicity principle"; it does not say whether
     one lag is shared by all waves (wavehunt) or each offending wave is split
     again on its own (this function). Both are run. Returns (waves, number of
-    groups before the globality cut).
+    groups before the globality cut, number of those that still hold a pixel
+    twice when their lag fell below min_lag).
     """
     order = np.argsort(times)
     ts, ps = times[order], pix[order]
@@ -259,8 +268,9 @@ def wavehunt_local(times, pix, n_pix, lag0, shrink=0.75, glob=0.75, min_lag=DT /
             else:
                 todo.append((g, lag * shrink))
     done.sort(key=lambda g: ts[g[0]])
+    n_bad = sum(len(np.unique(ps[g])) < len(g) for g in done)
     waves = [order[g] for g in done if len(np.unique(ps[g])) >= glob * n_pix]
-    return waves, len(done)
+    return waves, len(done), n_bad
 
 
 def wave_speed(wave_t, wave_iy, wave_ix, shape, d_mm):
@@ -389,29 +399,29 @@ def prepare_set(mouse, set_name, kg_id=KG_ID):
                 level=level, sig=sig, valid=valid, valid4=valid4, n_frames=movie.shape[0])
 
 
-def transitions(sig, valid, order=6, norm_first=False, zero_phase=False):
+def transitions(sig, valid, order=6, norm_first=False, zero_phase=False, absolute=False):
     """Filtered, normalized signal and its minima (pipeline steps 4 to 6).
 
     norm_first False is O2 reading a (normalize after the filter, Section 2.2);
-    True is reading b (normalize, then filter, Section 3.1).
+    True is reading b (normalize, then filter, Section 3.1). absolute as in normalize.
     """
     if norm_first:
-        clean = bandpass(normalize(sig), order, zero_phase=zero_phase)
+        clean = bandpass(normalize(sig, absolute), order, zero_phase=zero_phase)
     else:
-        clean = normalize(bandpass(sig, order, zero_phase=zero_phase))
+        clean = normalize(bandpass(sig, order, zero_phase=zero_phase), absolute)
     iy, ix, t, a = minima(clean, valid)
     return dict(clean=clean, iy=iy, ix=ix, t=t, a=a, pix=iy * 1000 + ix)
 
 
-def hunt(tr, valid, lag0, mode="global"):
+def hunt(tr, valid, lag0, mode="global", min_lag=0.0):
     """Global waves of one set under one initial lag and one reading of the lag reduction."""
     n = int(valid.sum())
     if mode == "global":
-        waves, lag, ngroups = wavehunt(tr["t"], tr["pix"], n, lag0)
+        waves, lag, ngroups, n_bad = wavehunt(tr["t"], tr["pix"], n, lag0, min_lag=min_lag)
     else:
-        waves, ngroups = wavehunt_local(tr["t"], tr["pix"], n, lag0)
+        waves, ngroups, n_bad = wavehunt_local(tr["t"], tr["pix"], n, lag0, min_lag=min_lag)
         lag = np.nan
-    return dict(waves=waves, final_lag=lag, n_groups=ngroups)
+    return dict(waves=waves, final_lag=lag, n_groups=ngroups, n_not_unique=n_bad)
 
 
 def speeds(tr, waves, shape, d_mm=0.1):

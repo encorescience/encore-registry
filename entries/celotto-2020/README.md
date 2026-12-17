@@ -20,11 +20,11 @@ public, so the pipeline and the Toy Model are rebuilt from its text.
 | Mean excitability values | Not reproduced |
 | Excitability skewed to high values | Not reproduced |
 | Excitability peaks in the centre of the field | Not reproduced |
-| Toy Model spectrum agrees with the data | Partially reproduced |
+| Toy Model spectrum agrees with the data | Reproduced |
 | Toy Model signal agrees after a 2.93 ms shift | Not reproduced |
-| Toy Model wave speed 18 ± 6 mm/s | Not reproduced |
+| Toy Model wave speed 18 ± 6 mm/s | Not reproduced (rests on an assumption) |
 | Toy Model excitability closer to Gaussian | Not reproduced (rests on an assumption) |
-| Toy Model excitability map has no structure | Partially reproduced |
+| Toy Model excitability map has no structure | Partially reproduced (rests on an assumption) |
 
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the reasoning and the
 differences from the paper's method.
@@ -32,7 +32,7 @@ differences from the paper's method.
 The attempt record, with the reasons and the differences from the paper's method, is
 [`attempts/celotto-2020-01.yaml`](../../attempts/celotto-2020-01.yaml).
 
-- `reproduce_celotto_2020.ipynb`: the analysis. It takes about five minutes; it streams the 16 RAR archives
+- `reproduce_celotto_2020.ipynb`: the analysis. It takes about six minutes; it streams the 16 RAR archives
   (about 17 MB each) from the EBRAINS data proxy and decompresses them in memory.
 - `slowwaves.py`: loading, the pipeline (mask, macro-pixels, spectrum, filter, minima, WaveHunt, speeds, origins)
   and the Toy Model. Other notebooks on this dataset can import it.
