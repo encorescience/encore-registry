@@ -32,13 +32,14 @@ outcomes:
   - 3274
   - 501
   notes: 27 MEC sessions from 5 mice, 25 PaS from 4 and 19 VIS from 3, as stated. The 7 oscillatory sessions
-    hold 3,274 cells, 420 to 501 per session (inside 207 to 520); every ROI Suite2p marks as a cell gives
-    3,449 and 448 to 547. The total of 6,231 over 15 sessions cannot be compared with 7 sessions. The
-    example session 2019-01-29 holds 501 cells (within 484 +/- 48); the other SNR readings (counts in
-    reproduce_cogno_2023_mec_checks.ipynb) give 4,812 (b, cells without a noise point dropped), 17,786
-    (a, kept) and 5,697 (a, dropped) cells over the 27 sessions, against 16,901 under the main reading;
-    with cells without a noise point dropped, 11 (b) or 10 (a) sessions score 0.72 or more, among them
-    two of 59914 and four of 60355, and 7 lie between 0.27 and 0.72.
+    hold 3,274 cells, 420 to 501 per session, against 207 to 520 (the highest within 10% of 520, the lowest
+    not within 10% of 207); every ROI Suite2p marks as a cell gives 3,449 and 448 to 547. The total of
+    6,231 over 15 sessions cannot be compared with 7 sessions. The example session 2019-01-29 holds 501
+    cells (within 484 +/- 48); the other SNR readings (counts in reproduce_cogno_2023_mec_checks.ipynb)
+    give 4,812 (b, cells without a noise point dropped), 17,786 (a, kept) and 5,697 (a, dropped) cells
+    over the 27 sessions, against 16,901 under the main reading; with cells without a noise point dropped,
+    11 (b) or 10 (a) sessions score 0.72 or more, among them two of 59914 and four of 60355, and 7 lie
+    between 0.27 and 0.72.
   deviations:
   - Cells are selected by SNR > 4 recomputed from F, Fneu and spks under an assumed reading of the Methods'
     SNR (mean Fcorr above the noise mean, cells with no noise point kept); the dataset holds no SNR.
@@ -46,10 +47,10 @@ outcomes:
     here (60355 2018-07-31, the four sessions of 60584, 60585 2019-01-29 and 2019-01-30), not the paper's
     15.
   - 'The example session (the paper''s 60584 session 17) is taken to be 60584 2019-01-29, an assumption:
-    it has the paper''s oscillation bin of 15.12 s (Extended Data Fig. 9g legend) and its population peak
-    at 0.0066 Hz, the frequency of the paper''s example cells (Fig. 1c,d; Methods, Autocorrelations, last
-    paragraph); it holds 501 cells here against 484. Round 1 used 2019-01-30, whose 484 cells rest on
-    the assumed SNR reading.'
+    it has the paper''s example oscillation bin of 15.12 s (Extended Data Fig. 9g legend) under both readings
+    of the population peak (its peak at 0.0066 Hz is the same fact, as the bin is a tenth of the period),
+    and under the code reading 2019-01-28 also gives 15.12 s, so the evidence is one value; it holds 501
+    cells here against 484. Round 1 used 2019-01-30, whose 484 cells rest on the assumed SNR reading.'
   assumed: true
 - claim: edf5d-oscillation-score
   outcome: not_reproduced
@@ -63,7 +64,13 @@ outcomes:
     reading 8, 9 and 10. Scores per mouse (Methods) 59911 0 to 0.45, 59914 0 to 0.64, 60355 0 to 0.73,
     60584 0.91 to 1.0, 60585 0.55 to 1.0. No 59911 session reaches 0.72. The oscillatory sessions come
     from 3 mice (Methods) or 4 (code). Without removing the window means every score is 0 under both readings.
-    The distribution is not bimodal, so the partial outcome of the criterion does not apply.
+    The distribution is not bimodal, so the partial outcome of the criterion does not apply. Circularly
+    shuffled matrices of the example session score 1.0 under every seed and both readings (fig2b-pca-sequences),
+    so the score is not shown to reject data whose timing across cells is destroyed, and the 7-session
+    classification every claim on the oscillatory sessions rests on is uncertain. With cells without a
+    noise point dropped (SNR reading b), 11 sessions from 4 mice score 0.72 or more; on them (reproduce_cogno_2023_mec_checks.ipynb)
+    the oscillation bin is 2.94 to 52.94 s, there are 247 sequences, 89.4% of 236 ISIs are 0 s and the
+    longest ISI is 147.7 s, so edf9d and fig2h fail there too.
   deviations:
   - Cells are selected by SNR > 4 recomputed from F, Fneu and spks under an assumed reading of the Methods'
     SNR (mean Fcorr above the noise mean, cells with no noise point kept); the dataset holds no SNR.
@@ -82,19 +89,22 @@ outcomes:
   - 17.65
   - 11.98
   - 15.12
-  notes: Over the 7 oscillatory sessions the bin size is 4.60 to 17.65 s, mean 11.98 s (Methods reading);
+  notes: 'Over the 7 oscillatory sessions the bin size is 4.60 to 17.65 s, mean 11.98 s (Methods reading);
     code reading 4.51 to 15.12 s, mean 10.55 s. The example session 2019-01-29 has 15.12 s under both
-    readings, within tolerance; the smallest (4.60 s) and the mean (11.98 s) are outside. Session 2019-01-30
-    (the round-1 example) has 10.59 s (code 11.14 s).
+    readings, within tolerance, but this is not evidence, since the session was chosen for that value;
+    the smallest (4.60 s) and the mean (11.98 s) are outside. Session 2019-01-30 (the round-1 example)
+    has 10.59 s (code 11.14 s). On the 11 sessions oscillatory with cells without a noise point dropped
+    (SNR reading b), 2.94 to 52.94 s, mean 15.60 s: the smallest within tolerance, the largest and the
+    mean not.'
   deviations:
   - The oscillatory sessions are the 7 that score 0.72 or more under the Methods reading of edf5d-oscillation-score
     here (60355 2018-07-31, the four sessions of 60584, 60585 2019-01-29 and 2019-01-30), not the paper's
     15.
   - 'The example session (the paper''s 60584 session 17) is taken to be 60584 2019-01-29, an assumption:
-    it has the paper''s oscillation bin of 15.12 s (Extended Data Fig. 9g legend) and its population peak
-    at 0.0066 Hz, the frequency of the paper''s example cells (Fig. 1c,d; Methods, Autocorrelations, last
-    paragraph); it holds 501 cells here against 484. Round 1 used 2019-01-30, whose 484 cells rest on
-    the assumed SNR reading.'
+    it has the paper''s example oscillation bin of 15.12 s (Extended Data Fig. 9g legend) under both readings
+    of the population peak (its peak at 0.0066 Hz is the same fact, as the bin is a tenth of the period),
+    and under the code reading 2019-01-28 also gives 15.12 s, so the evidence is one value; it holds 501
+    cells here against 484. Round 1 used 2019-01-30, whose 484 cells rest on the assumed SNR reading.'
   - Each Welch window has its mean removed (assumption; Matlab pwelch does not, and without it every oscillation
     score is 0).
   assumed: true
@@ -106,8 +116,10 @@ outcomes:
   - 200
   notes: Main reading 200 sequences in 7 sessions (28.6 per session; the paper 421 in 15, 28.1 per session),
     durations 23.3 to 507 s. Other readings 128 (Methods, width as SD), 206 (code, window) and 144 (code,
-    SD) sequences, shortest 22 to 34 s, longest 507 to 1,799 s. The count of 421 is not reached with 7
-    sessions; the duration criterion holds under every reading.
+    SD) sequences, shortest 24.4 to 34.2 s, longest 566 to 1,799 s. The count of 421 is not reached with
+    7 sessions; the duration criterion holds under every reading. With plateaus disregarded (reproduce_cogno_2023_mec_checks.ipynb)
+    119 or 189 sequences, shortest 22.7 or 23.3 s. On the 11 sessions oscillatory with cells without a
+    noise point dropped, 247 sequences (22.5 per session), 17.4 to 1,510 s.
   deviations:
   - The oscillatory sessions are the 7 that score 0.72 or more under the Methods reading of edf5d-oscillation-score
     here (60355 2018-07-31, the four sessions of 60584, 60585 2019-01-29 and 2019-01-30), not the paper's
@@ -125,8 +137,9 @@ outcomes:
   - 0.917
   - 98.5
   notes: Main reading 193 ISIs, 177 (91.7%) of 0 s, longest 98.5 s. Methods rule with SD width 121, 97.5%,
-    392 s; code rule with window 199, 77.4%, 481 s; code rule with SD 137, 85.4%, 585 s. No reading has
-    the fraction within 0.62 to 0.76.
+    354.5 s; code rule with window 199, 77.4%, 481 s; code rule with SD 137, 85.4%, 585 s. No reading
+    has the fraction within 0.62 to 0.76. On the 11 sessions oscillatory with cells without a noise point
+    dropped, 236 ISIs, 89.4% of 0 s, longest 147.7 s.
   deviations:
   - The oscillatory sessions are the 7 that score 0.72 or more under the Methods reading of edf5d-oscillation-score
     here (60355 2018-07-31, the four sessions of 60584, 60585 2019-01-29 and 2019-01-30), not the paper's
@@ -144,7 +157,8 @@ outcomes:
   notes: Largest run of sequences with ISI 0, 35 (main reading), 36 (Methods, SD), 23 (code, window),
     37 (code, SD). The longest epoch per mouse is 526 s (60355), 3,529 s (60584) and 2,333 s (60585) under
     the main reading, all over 120 s; the paper's fourth mouse (59914) has no oscillatory session here.
-    The run of 23 holds only under the code rule with a window.
+    The run of 23 holds only under the code rule with a window. On the 11 sessions oscillatory with cells
+    without a noise point dropped, which include 59914, the largest run is 28.
   deviations:
   - The oscillatory sessions are the 7 that score 0.72 or more under the Methods reading of edf5d-oscillation-score
     here (60355 2018-07-31, the four sessions of 60584, 60585 2019-01-29 and 2019-01-30), not the paper's
@@ -160,12 +174,13 @@ outcomes:
   measured:
   - 26.1
   notes: Main reading, the largest change within a session from the lowest to the highest segment is 26.1%
-    (sessions 14.7 to 26.1%); the mean profile over sessions changes by 10.0%. No pair of segments differs
-    at 0.05/45 (smallest p 0.018). Friedman chi2 = 15.8, p = 0.070, where the paper has p = 0.0052. Other
-    readings give 29.4, 40.9 and 30.7% and no significant pair. The size bound holds only if the change
-    is read on the mean profile over sessions. With 7 sessions per segment the smallest two-sided rank-sum
-    p is 0.00058 for 7 against 7 (exact) or about 0.0018 (normal approximation, as here), against a Bonferroni
-    threshold of 0.0011, so the absence of significant pairs carries little weight.
+    (sessions 14.7 to 26.1%, above 19.8% in 6 of 7); the mean profile over sessions changes by 10.0%.
+    No pair of segments differs at 0.05/45 (smallest p 0.018). Friedman chi2 = 15.8, p = 0.070, where
+    the paper has p = 0.0052. Other readings give 29.4, 40.9 and 30.7% and no significant pair. The size
+    bound holds only if the change is read on the mean profile over sessions. With 7 sessions per segment
+    the smallest two-sided rank-sum p is 0.00058 for 7 against 7 (exact) or about 0.0018 (normal approximation,
+    as here), against a Bonferroni threshold of 0.0011, so the absence of significant pairs carries little
+    weight.
   deviations:
   - The oscillatory sessions are the 7 that score 0.72 or more under the Methods reading of edf5d-oscillation-score
     here (60355 2018-07-31, the four sessions of 60584, 60585 2019-01-29 and 2019-01-30), not the paper's
@@ -226,10 +241,10 @@ outcomes:
     either session.
   deviations:
   - 'The example session (the paper''s 60584 session 17) is taken to be 60584 2019-01-29, an assumption:
-    it has the paper''s oscillation bin of 15.12 s (Extended Data Fig. 9g legend) and its population peak
-    at 0.0066 Hz, the frequency of the paper''s example cells (Fig. 1c,d; Methods, Autocorrelations, last
-    paragraph); it holds 501 cells here against 484. Round 1 used 2019-01-30, whose 484 cells rest on
-    the assumed SNR reading.'
+    it has the paper''s example oscillation bin of 15.12 s (Extended Data Fig. 9g legend) under both readings
+    of the population peak (its peak at 0.0066 Hz is the same fact, as the bin is a tenth of the period),
+    and under the code reading 2019-01-28 also gives 15.12 s, so the evidence is one value; it holds 501
+    cells here against 484. Round 1 used 2019-01-30, whose 484 cells rest on the assumed SNR reading.'
   - Cells are selected by SNR > 4 recomputed from F, Fneu and spks under an assumed reading of the Methods'
     SNR (mean Fcorr above the noise mean, cells with no noise point kept); the dataset holds no SNR.
   - Each Welch window has its mean removed (assumption; Matlab pwelch does not, and without it every oscillation
@@ -248,9 +263,12 @@ outcomes:
     per session 93.7 to 99.4%; scaled to 6,231 cells 6,052, within 5,691 +/- 569. Reading a (whole session,
     peak above 0 Hz), 2,314 of 3,274 (70.7%), scaled 4,404, outside. Example session 2019-01-29 under
     reading a by epoch length 98.4% (1 s), 88.0% (10 s), 82.2% (20 s), 77.0% (50 s), 70.1% (100 s), falling
-    with W as the paper's rows do; W = 20 s fraction 0.822 to 0.830 over the five seeds. The count holds
-    under reading b only, compared as a fraction since the sessions are 7 of 15; the other rows were run
-    under reading a only.
+    with W as the paper's rows do; W = 20 s fraction 0.822 to 0.830 over the five seeds. Example session
+    under reading b by epoch length (checks notebook) 100% (1 s), 100% (10 s), 99.2% (20 s), 92.2% (50
+    s), 82.4% (100 s), falling with W, though less steeply than the paper's 99, 99, 91, 74 and 56%. The
+    count holds under reading b only, compared as a fraction since the sessions are 7 of 15; the rows
+    by epoch length fall with W under both readings, on the example session, so reading b meets the whole
+    criterion.
   deviations:
   - The oscillatory sessions are the 7 that score 0.72 or more under the Methods reading of edf5d-oscillation-score
     here (60355 2018-07-31, the four sessions of 60584, 60585 2019-01-29 and 2019-01-30), not the paper's
@@ -263,12 +281,13 @@ outcomes:
     time limit.
   - The shuffled PSD is evaluated only at the experimental peak frequency, which is all the test uses.
   - 'The example session (the paper''s 60584 session 17) is taken to be 60584 2019-01-29, an assumption:
-    it has the paper''s oscillation bin of 15.12 s (Extended Data Fig. 9g legend) and its population peak
-    at 0.0066 Hz, the frequency of the paper''s example cells (Fig. 1c,d; Methods, Autocorrelations, last
-    paragraph); it holds 501 cells here against 484. Round 1 used 2019-01-30, whose 484 cells rest on
-    the assumed SNR reading.'
-  - Reading b is run with the claim's third generator (seed + 2) on the 7 sessions at W = 20 s only, in
-    the checks notebook; the rows for other W use reading a.
+    it has the paper''s example oscillation bin of 15.12 s (Extended Data Fig. 9g legend) under both readings
+    of the population peak (its peak at 0.0066 Hz is the same fact, as the bin is a tenth of the period),
+    and under the code reading 2019-01-28 also gives 15.12 s, so the evidence is one value; it holds 501
+    cells here against 484. Round 1 used 2019-01-30, whose 484 cells rest on the assumed SNR reading.'
+  - Reading b is run with the claim's third generator (seed + 2) on the 7 sessions at W = 20 s, and with
+    its fourth (seed + 3) on the example session for the other W, in the checks notebook; the rows for
+    other W under reading a are in the main notebook.
   assumed: true
   seed_sensitive: false
 - claim: fig1-primary-frequency-below-0p1
@@ -289,6 +308,15 @@ outcomes:
     15.
   - Reading a of the primary frequency in the main notebook; reading b is run in reproduce_cogno_2023_mec_checks.ipynb.
   assumed: true
+  proposed:
+    outcome: not_reproduced
+    reason: 'The criterion''s condition for reproduced is tested under reading a, and both expected values
+      fail under both readings: the lowest per-session maximum is 0.0227 Hz (reading a) or 0.0246 Hz (reading
+      b) against 0.036 +/- 0.0036, and the highest 0.0331 or 0.0434 Hz against 0.057 +/- 0.0057; 1 (a)
+      or 4 (b) of 7 sessions lie in the widened range. The part that holds, no cell at 0.1 Hz or above,
+      holds with the largest maximum at 0.0331 Hz (reading a), far below the bound, and says little. The
+      analysis is in reproduce_cogno_2023_mec.ipynb (claim cell) and reproduce_cogno_2023_mec_checks.ipynb
+      (reading b, and the proposal). The verifier gave not reproduced in both rounds.'
 - claim: fig2b-pca-sequences
   outcome: not_reproduced
   notebook: reproduce_cogno_2023_mec.ipynb
@@ -298,10 +326,10 @@ outcomes:
     in 2019-01-30 the circular shuffles score 1.0 too. The circular-shuffle part of the criterion fails.
   deviations:
   - 'The example session (the paper''s 60584 session 17) is taken to be 60584 2019-01-29, an assumption:
-    it has the paper''s oscillation bin of 15.12 s (Extended Data Fig. 9g legend) and its population peak
-    at 0.0066 Hz, the frequency of the paper''s example cells (Fig. 1c,d; Methods, Autocorrelations, last
-    paragraph); it holds 501 cells here against 484. Round 1 used 2019-01-30, whose 484 cells rest on
-    the assumed SNR reading.'
+    it has the paper''s example oscillation bin of 15.12 s (Extended Data Fig. 9g legend) under both readings
+    of the population peak (its peak at 0.0066 Hz is the same fact, as the bin is a tenth of the period),
+    and under the code reading 2019-01-28 also gives 15.12 s, so the evidence is one value; it holds 501
+    cells here against 484. Round 1 used 2019-01-30, whose 484 cells rest on the assumed SNR reading.'
   - Each Welch window has its mean removed (assumption; Matlab pwelch does not, and without it every oscillation
     score is 0).
   assumed: true
@@ -317,10 +345,10 @@ outcomes:
     R2 = 0.000 (p = 0.88) and 0.001 (p = 0.56).
   deviations:
   - 'The example session (the paper''s 60584 session 17) is taken to be 60584 2019-01-29, an assumption:
-    it has the paper''s oscillation bin of 15.12 s (Extended Data Fig. 9g legend) and its population peak
-    at 0.0066 Hz, the frequency of the paper''s example cells (Fig. 1c,d; Methods, Autocorrelations, last
-    paragraph); it holds 501 cells here against 484. Round 1 used 2019-01-30, whose 484 cells rest on
-    the assumed SNR reading.'
+    it has the paper''s example oscillation bin of 15.12 s (Extended Data Fig. 9g legend) under both readings
+    of the population peak (its peak at 0.0066 Hz is the same fact, as the bin is a tenth of the period),
+    and under the code reading 2019-01-28 also gives 15.12 s, so the evidence is one value; it holds 501
+    cells here against 484. Round 1 used 2019-01-30, whose 484 cells rest on the assumed SNR reading.'
   - The Gaussian of four oscillation bins is read as a smoothdata window (SD = window / 5); the cross-correlations
     for the sorting are normalized (coefficients). Not stated in the claims file; taken as for the sequences.
   assumed: true
@@ -357,10 +385,10 @@ outcomes:
     a bias of 0.003 bits). Session 2019-01-30 (the round-1 example), 432 and 434 of 484 locked.
   deviations:
   - 'The example session (the paper''s 60584 session 17) is taken to be 60584 2019-01-29, an assumption:
-    it has the paper''s oscillation bin of 15.12 s (Extended Data Fig. 9g legend) and its population peak
-    at 0.0066 Hz, the frequency of the paper''s example cells (Fig. 1c,d; Methods, Autocorrelations, last
-    paragraph); it holds 501 cells here against 484. Round 1 used 2019-01-30, whose 484 cells rest on
-    the assumed SNR reading.'
+    it has the paper''s example oscillation bin of 15.12 s (Extended Data Fig. 9g legend) under both readings
+    of the population peak (its peak at 0.0066 Hz is the same fact, as the bin is a tenth of the period),
+    and under the code reading 2019-01-28 also gives 15.12 s, so the evidence is one value; it holds 501
+    cells here against 484. Round 1 used 2019-01-30, whose 484 cells rest on the assumed SNR reading.'
   - Sequences under the main reading of fig2g-sequences (Methods rule, Gaussian width of one oscillation
     bin read as a smoothdata window); the phase is flipped where needed so that sequences ascend (Methods,
     PCA method, paragraph 3, the sign of PCA is arbitrary).
@@ -427,10 +455,10 @@ outcomes:
     15.
   - Sequence frequency from the main sequence reading.
   - 'The example session (the paper''s 60584 session 17) is taken to be 60584 2019-01-29, an assumption:
-    it has the paper''s oscillation bin of 15.12 s (Extended Data Fig. 9g legend) and its population peak
-    at 0.0066 Hz, the frequency of the paper''s example cells (Fig. 1c,d; Methods, Autocorrelations, last
-    paragraph); it holds 501 cells here against 484. Round 1 used 2019-01-30, whose 484 cells rest on
-    the assumed SNR reading.'
+    it has the paper''s example oscillation bin of 15.12 s (Extended Data Fig. 9g legend) under both readings
+    of the population peak (its peak at 0.0066 Hz is the same fact, as the bin is a tenth of the period),
+    and under the code reading 2019-01-28 also gives 15.12 s, so the evidence is one value; it holds 501
+    cells here against 484. Round 1 used 2019-01-30, whose 484 cells rest on the assumed SNR reading.'
   assumed: true
 - claim: edf7e-relative-frequency-quartiles
   outcome: not_reproduced
@@ -462,10 +490,10 @@ outcomes:
     bin read as a smoothdata window); the phase is flipped where needed so that sequences ascend (Methods,
     PCA method, paragraph 3, the sign of PCA is arbitrary).
   - 'The example session (the paper''s 60584 session 17) is taken to be 60584 2019-01-29, an assumption:
-    it has the paper''s oscillation bin of 15.12 s (Extended Data Fig. 9g legend) and its population peak
-    at 0.0066 Hz, the frequency of the paper''s example cells (Fig. 1c,d; Methods, Autocorrelations, last
-    paragraph); it holds 501 cells here against 484. Round 1 used 2019-01-30, whose 484 cells rest on
-    the assumed SNR reading.'
+    it has the paper''s example oscillation bin of 15.12 s (Extended Data Fig. 9g legend) under both readings
+    of the population peak (its peak at 0.0066 Hz is the same fact, as the bin is a tenth of the period),
+    and under the code reading 2019-01-28 also gives 15.12 s, so the evidence is one value; it holds 501
+    cells here against 484. Round 1 used 2019-01-30, whose 484 cells rest on the assumed SNR reading.'
   assumed: true
 - claim: edf7h-participation-not-frequency
   outcome: reproduced
@@ -474,17 +502,16 @@ outcomes:
   notes: Main reading (descending PI, reading a, |r - 1|), example session 2019-01-29 near 0.750 against
     far 0.750, Z = -0.08, p = 0.94; sessions Z = -1.34, p = 0.18. With reading b, p = 0.37 and 0.95. With
     |log r| and reading a the example differs (Z = -4.29, p = 1.8e-5; sessions p = 0.030). With 7 sessions
-    the across-session test has little power. The round-1 example 2019-01-30 gave p = 0.0009 under the
-    main reading.
+    the across-session test has little power.
   deviations:
   - The oscillatory sessions are the 7 that score 0.72 or more under the Methods reading of edf5d-oscillation-score
     here (60355 2018-07-31, the four sessions of 60584, 60585 2019-01-29 and 2019-01-30), not the paper's
     15.
   - 'The example session (the paper''s 60584 session 17) is taken to be 60584 2019-01-29, an assumption:
-    it has the paper''s oscillation bin of 15.12 s (Extended Data Fig. 9g legend) and its population peak
-    at 0.0066 Hz, the frequency of the paper''s example cells (Fig. 1c,d; Methods, Autocorrelations, last
-    paragraph); it holds 501 cells here against 484. Round 1 used 2019-01-30, whose 484 cells rest on
-    the assumed SNR reading.'
+    it has the paper''s example oscillation bin of 15.12 s (Extended Data Fig. 9g legend) under both readings
+    of the population peak (its peak at 0.0066 Hz is the same fact, as the bin is a tenth of the period),
+    and under the code reading 2019-01-28 also gives 15.12 s, so the evidence is one value; it holds 501
+    cells here against 484. Round 1 used 2019-01-30, whose 484 cells rest on the assumed SNR reading.'
   - Near and far groups by |r - 1|, with r the primary frequency (reading a) over the sequence frequency,
     an assumption; |log r| and reading b are run as variants.
   assumed: true
@@ -511,10 +538,10 @@ outcomes:
   - ROI centres converted with 1.18 um per pixel (Methods, 600 um fields of view for these mice); a scale
     factor does not change a correlation.
   - 'The example session (the paper''s 60584 session 17) is taken to be 60584 2019-01-29, an assumption:
-    it has the paper''s oscillation bin of 15.12 s (Extended Data Fig. 9g legend) and its population peak
-    at 0.0066 Hz, the frequency of the paper''s example cells (Fig. 1c,d; Methods, Autocorrelations, last
-    paragraph); it holds 501 cells here against 484. Round 1 used 2019-01-30, whose 484 cells rest on
-    the assumed SNR reading.'
+    it has the paper''s example oscillation bin of 15.12 s (Extended Data Fig. 9g legend) under both readings
+    of the population peak (its peak at 0.0066 Hz is the same fact, as the bin is a tenth of the period),
+    and under the code reading 2019-01-28 also gives 15.12 s, so the evidence is one value; it holds 501
+    cells here against 484. Round 1 used 2019-01-30, whose 484 cells rest on the assumed SNR reading.'
   assumed: true
   seed_sensitive: true
 - claim: edf8a-session-anatomy
@@ -608,10 +635,10 @@ outcomes:
     bin read as a smoothdata window); the phase is flipped where needed so that sequences ascend (Methods,
     PCA method, paragraph 3, the sign of PCA is arbitrary).
   - 'The example session (the paper''s 60584 session 17) is taken to be 60584 2019-01-29, an assumption:
-    it has the paper''s oscillation bin of 15.12 s (Extended Data Fig. 9g legend) and its population peak
-    at 0.0066 Hz, the frequency of the paper''s example cells (Fig. 1c,d; Methods, Autocorrelations, last
-    paragraph); it holds 501 cells here against 484. Round 1 used 2019-01-30, whose 484 cells rest on
-    the assumed SNR reading.'
+    it has the paper''s example oscillation bin of 15.12 s (Extended Data Fig. 9g legend) under both readings
+    of the population peak (its peak at 0.0066 Hz is the same fact, as the bin is a tenth of the period),
+    and under the code reading 2019-01-28 also gives 15.12 s, so the evidence is one value; it holds 501
+    cells here against 484. Round 1 used 2019-01-30, whose 484 cells rest on the assumed SNR reading.'
   - Step numbering, the legend's counts (30 and 15 PIs at steps 5 and 6 for 484 cells) count the cells
     as step 1; the Methods' text makes step 1 the first merge; both run.
   assumed: true
@@ -671,10 +698,12 @@ outcomes:
   - 0.521
   notes: 7 oscillatory sessions with tracking (60355 1, 60584 4, 60585 2). Median P(sequence) 0.973 in
     running bins and 0.911 in immobility bins; signed-rank W = 2, p = 0.047, running higher in 6 of 7.
-    Mean fraction of bins in sequences 0.927, running 0.521. Without the threshold 0.961 and 0.903. The
-    immobility median is outside 0.69 +/- 0.069. Without the threshold, running counted as speed > 0 (Methods),
-    median P(sequence) 0.941 running and 0.997 immobile, signed-rank p = 0.81, running higher in 3 of
-    7; with > 0.5 cm/s 0.961 and 0.903, signed-rank p = 0.047.
+    Mean fraction of bins in sequences 0.927, running 0.521. The immobility median is outside 0.69 +/-
+    0.069. Without the threshold, running counted as speed > 0 (Methods), median P(sequence) 0.941 running
+    and 0.997 immobile, signed-rank p = 0.81, running higher in 3 of 7; with > 0.5 cm/s 0.961 and 0.903,
+    signed-rank p = 0.047. With plateaus disregarded (reproduce_cogno_2023_mec_checks.ipynb), over 2 oscillation
+    bins 0.431 and 0.459 (p = 0.109, 0.491 of the time in sequences), over 3 oscillation bins 0.886 and
+    0.791 (p = 0.031, 0.830); the immobility median is outside 0.69 +/- 0.069 under both.
   deviations:
   - The oscillatory sessions are the 7 that score 0.72 or more under the Methods reading of edf5d-oscillation-score
     here (60355 2018-07-31, the four sessions of 60584, 60585 2019-01-29 and 2019-01-30), not the paper's
@@ -691,7 +720,10 @@ outcomes:
   - 52
   notes: Recorded fraction of fully covered immobility bouts above the shuffled one in every length bin
     under both binnings (p 4.7e-06 to 2.2e-04). 1,018 covered bouts, up to 301.6 s; 52 longer than 25
-    s; against 258 s and 44.
+    s; against 258 s and 44. With plateaus disregarded (checks notebook, the claim's second generator),
+    the recorded fraction is above the shuffled one in every bin (p up to 0.16 over 2 oscillation bins,
+    up to 1.1e-04 over 3); the longest covered bout is 147.9 s under both and 15 or 36 bouts over 25 s,
+    outside 258 +/- 25.8 and 44 +/- 4.4.
   deviations:
   - The oscillatory sessions are the 7 that score 0.72 or more under the Methods reading of edf5d-oscillation-score
     here (60355 2018-07-31, the four sessions of 60584, 60585 2019-01-29 and 2019-01-30), not the paper's
@@ -760,8 +792,9 @@ outcomes:
   output: claim:edf2f-speed-at-onset
   notes: All onsets, n = 197, median difference 0 cm/s, signed-rank p = 0.99; onsets 10 s or more after
     the previous sequence, n = 17, p = 0.65. The 17 onsets are fewer than the paper's 70, as sequences
-    fill 93% of the time; with plateaus disregarded there are 58 (stays over 2 oscillation bins) or 34
-    (over 3) onsets of new epochs.
+    fill 93% of the time; with plateaus disregarded (checks notebook) the test finds no change either,
+    p = 0.464 (119 onsets) and 0.203 (57 onsets 10 s apart) with stays over 2 oscillation bins, p = 0.807
+    (187) and 0.077 (30) over 3.
   deviations:
   - The oscillatory sessions are the 7 that score 0.72 or more under the Methods reading of edf5d-oscillation-score
     here (60355 2018-07-31, the four sessions of 60584, 60585 2019-01-29 and 2019-01-30), not the paper's
@@ -777,7 +810,11 @@ outcomes:
   - 0.38
   notes: Bouts of 20 s or more, 4 onsets in running (7,542 s) and 11 in immobility (6,832 s), count ratio
     0.36, rate ratio 0.33; bouts of 40 s or more 3 and 8, 0.38 and 0.40. Few new epochs start, as sequences
-    fill 93% of the time.
+    fill 93% of the time. With plateaus disregarded (checks notebook), 17 onsets in running and 18 in
+    immobility in bouts of 20 s or more (ratio of counts 0.94, of rates 0.86) and 12 and 14 in bouts of
+    40 s or more (0.86, 0.92) with stays over 2 oscillation bins; 11 and 15 (0.73, 0.66) and 7 and 11
+    (0.64, 0.68) over 3. The ratio stays below 1 under every rule, so the outcome does not rest on the
+    15 onsets of the main sequences.
   deviations:
   - The oscillatory sessions are the 7 that score 0.72 or more under the Methods reading of edf5d-oscillation-score
     here (60355 2018-07-31, the four sessions of 60584, 60585 2019-01-29 and 2019-01-30), not the paper's
@@ -851,7 +888,9 @@ outcomes:
   - 7846
   notes: Median r, VIS 0.0158 (7,846 cells, 19 sessions), PaS -0.0059 (7,753 cells, 18 sessions), MEC
     -0.0019 (3,274 cells, 7 sessions). VIS > PaS Z = 18.62, p = 1.2e-77; VIS > MEC Z = 16.57, p = 5.9e-62;
-    MEC > PaS Z = -1.92, p = 0.97.
+    MEC > PaS Z = -1.92, p = 0.97. The cell counts differ from the paper's 4,595 (MEC), 6,851 (PaS) and
+    6,037 (VIS); the PaS and VIS counts are outside 10% too, which the number of MEC sessions cannot explain,
+    and come from the recomputed SNR selection.
   deviations:
   - Cells are selected by SNR > 4 recomputed from F, Fneu and spks under an assumed reading of the Methods'
     SNR (mean Fcorr above the noise mean, cells with no noise point kept); the dataset holds no SNR.
@@ -878,9 +917,11 @@ outcomes:
     601 to 615 over the four extra seeds; on the whole epoch 595; median peak 0.0122 Hz on the sequences.
     Under the nearest selections (873 units), 352 (reading a) and 338 (reading b) oscillatory.
   deviations:
-  - Units, all good units of 104638 (487; the paper 469) and good plus MUA on the MEC probe of 102335
-    (1,030; the paper 410), by the files' electrode locations.
+  - 'Units, all good units of 104638 (487; the paper 469) and good plus MUA on the MEC probe of 102335
+    (1,030; the paper 410), by the files'' electrode locations. An assumption: the files do not say which
+    units the paper used, and no selection tried gives its counts.'
   - The wheel epoch from the NWB epochs table, its first 5 min dropped.
+  assumed: true
 - claim: fig2f-neuropixels-sequences
   outcome: not_reproduced
   notebook: reproduce_cogno_2023_neuropixels.ipynb
@@ -917,8 +958,9 @@ findings:
   severity: minor
   statement: The wheel tracking files hold computer timestamps only, with no imaging frame index or trigger,
     so tracking and imaging can be aligned only by their first samples. The stream lengths agree within
-    about 1 s, but a correlation of the population event rate with speed did not show a peak at zero lag,
-    so a shared clock could not be shown.
+    about 1 s, but the correlation of the population event rate with speed, over lags of +/- 60 s, is
+    largest at 0.0 s in one session (60585 2019-01-29, r = -0.41), at -1.9 s in 60355 2018-07-31 and at
+    -29.1 to 33.0 s in the other five, so a shared clock could not be shown.
   notebook: reproduce_cogno_2023_mec.ipynb
   output: finding-tracking-clock
 - kind: other
@@ -1314,3 +1356,341 @@ verifications:
     reason: 'blocked (other): the claim''s data are elsewhere (model_final.m on GitHub); the notebooks
       have no cell for it.'
     response: No change; the reason is now stated.
+- date: '2026-12-18'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebooks)
+  reviewed: 'Round 2. The full executed notebooks of the round-1 revision (MEC, MEC checks, PaS and VIS,
+    Neuropixels) with their conclusions and summary, the helper module osc.py, the claims file, the README
+    and this attempt record, with the paper''s full text. Its report is transcripts/cogno-2023/verifier-2-report.md.
+    It agreed with 44 of 46 outcomes. Responses to the report''s general points. Assumptions: the SNR
+    reading, the window-mean removal and the example session are kept, as the verifier found them stated
+    and reasonable; the example-session deviation is rewritten so that the 15.12 s bin and the 0.0066
+    Hz peak are one fact, shared with 2019-01-28 under the code reading, and the README and the summary
+    no longer call 0.0066 Hz the paper''s population frequency. Remaining a (B1) and b (B3) are answered
+    under edf5d-oscillation-score, c (B5) under fig4b, fig4c, edf2f and onset-in-running, d under fig1-oscillatory-cells-calcium.
+    Findings: no finding is rated critical, and the verifier saw none that should be; it found finding
+    3 borne out by np 4 and fitting major, and finding 2''s minor rating fair, but its named cell (mec
+    7) does not show the correlation it states, which is in mec 113. In reply, finding 2 now states the
+    lags mec 113 prints (best lag 0.0 s in 60585 2019-01-29, r = -0.41; -1.9 s in 60355 2018-07-31) and
+    mec 113 carries the tag finding-tracking-clock too. The entry was re-run in full after the changes.'
+  results:
+  - claim: cells-and-sessions
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Agrees. The Result sentence "420 to 501 per session, inside the paper''s 207 to 520" is not
+      supported: the criterion asks for each bound within 10%, and the lowest session here, 420, is twice
+      207; the outcome is unaffected.'
+    response: 'The sentence is corrected in the notebook and the notes: the highest count is within 10%
+      of 520, the lowest is not within 10% of 207.'
+  - claim: edf5d-oscillation-score
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Agrees. Remaining from B1: circularly shuffled matrices of the example score 1.0 under every
+      seed and both readings (mec 52), so the implemented score does not show that it rejects data whose
+      cross-cell timing has been destroyed; every claim on the oscillatory sessions rests on the 7-session
+      classification it produces. Remaining from B3: dropping the cells with no noise point gives 11 or
+      10 sessions, including 2 of 59914 and 4 of 60355 and losing 60585 2019-01-29 and 2019-01-30, and
+      no downstream claim was run on that set; 60585 2019-01-30 is fragile.'
+    response: 'B1: the score is the paper''s, as its Methods give it, and the circular-shuffle result
+      is why fig2b-pca-sequences is not reproduced; the notes now say that the classification is therefore
+      uncertain. A likely reason, not tested here, is that a circular shift keeps each cell''s own periodic
+      activity and the PCA of the shuffled matrix sorts the cells again by their new phases. B3: the checks
+      notebook now identifies the sequences in the 11 sessions oscillatory with cells without a noise
+      point dropped (SNR reading b) and gives the statistics of edf9d, fig2g, fig2h and edf6i there (bins
+      2.94 to 52.94 s; 247 sequences; 89.4% of ISIs 0 s, longest 147.7 s; largest run 28); none of these
+      outcomes would change. The epoch-shuffle and locking claims were not rerun on that set, for the
+      notebook''s time limit. Outcome unchanged.'
+  - claim: edf9d-oscillation-bin-size
+    agrees: true
+    outcome: not_reproduced
+    reason: Agrees. The edf9d note that the example session is "within tolerance" is circular, since the
+      session was picked for that value; the note should say so. A 15.12 s bin is 1/(10 x 0.0066 Hz),
+      and under the code reading 2019-01-28 also gives 15.12 s (mec 20).
+    response: The notes and the notebook now say that the match is not evidence, as the session was chosen
+      for it, and the example-session deviation now gives the bin and the frequency as one fact, shared
+      with 2019-01-28 under the code reading. The bins on the 11-session SNR set are added. Outcome unchanged.
+  - claim: fig2g-sequences
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Agrees. The notes'' "shortest 22 to 34 s" is not supported: the other readings print 24.4
+      to 34.2 s (mec 23, 25); 22.7 s appears only in the plateau variant (checks 10).'
+    response: Corrected to 24.4 to 34.2 s (and the longest to 566 to 1,799 s); the plateau variant and
+      the 11-session SNR set are given separately. Outcome unchanged.
+  - claim: fig2h-isi
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Agrees. The notes'' "Methods rule with SD width 121, 97.5%, 392 s" is not supported: mec
+      28 prints a longest ISI of 354.5 s.'
+    response: Corrected to 354.5 s. The ISIs on the 11-session SNR set are added (89.4% of 0 s, longest
+      147.7 s). Outcome unchanged.
+  - claim: edf6i-uninterrupted-epochs
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agrees with the stated outcome; the report raises no point on this claim (44 of 46 outcomes
+      agreed).
+    response: The largest run on the 11-session SNR set (28) is added to the notes. Outcome unchanged.
+  - claim: edf6c-event-rate-flat
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Agrees. The sentence "within sessions the change ... reaches 14.7 to 26.1%, above the 19.8%"
+      (mec 35) is not supported: 14.7% is below 19.8%; 6 of 7 sessions are above.'
+    response: 'Corrected in the notebook and the notes: above 19.8% in 6 of 7 sessions. Outcome unchanged.'
+  - claim: edf6f-duration-fixed-within-session
+    agrees: true
+    outcome: not_reproduced
+    reason: Agrees with the stated outcome; the report raises no point on this claim (44 of 46 outcomes
+      agreed).
+    response: None needed.
+  - claim: edf6g-duration-vs-cells
+    agrees: true
+    outcome: reproduced
+    reason: 'Disagreed in round 1 only because 7 sessions stood in for 15. Now accepts the author''s response:
+      every criterion that can be met at n = 7 is met, and the 7-session deviation is stated and marked
+      assumed: true. Caveat: the outcome rests on the window reading; the SD readings give rho about 0.3,
+      p < 0.001.'
+    response: None needed; the SD readings are stated in the notes and the outcome is marked assumed.
+  - claim: fig1b-example-primary-frequency
+    agrees: true
+    outcome: not_reproduced
+    reason: Agrees with the stated outcome; the report raises no point on this claim (44 of 46 outcomes
+      agreed).
+    response: None needed.
+  - claim: fig1-oscillatory-cells-calcium
+    agrees: false
+    outcome: partially_reproduced
+    reason: 'The count is met only under reading b (checks 13: 97.1%). The criterion also requires the
+      other W rows to fall with W, and those rows were run only under reading a, on one session (mec 46).
+      Reading a fails the count (70.7%). No single reading meets the whole criterion.'
+    response: 'Kept as reproduced, and the disagreement is recorded. The rows by epoch length are now
+      run under reading b on the same example session (checks notebook, seed + 3): 100, 100, 99.2, 92.2
+      and 82.4% for 1, 10, 20, 50 and 100 s, falling with W. With the W = 20 s count within tolerance
+      under reading b, reading b now meets the whole criterion, on the example session for the rows as
+      reading a was; running the rows on all 7 sessions would take the checks notebook over its time limit.
+      The rows fall less steeply than the paper''s, which the criterion does not test and the notes state.'
+  - claim: fig1-primary-frequency-below-0p1
+    agrees: false
+    outcome: not_reproduced
+    reason: 'The criterion''s condition for reproduced fails under both readings: reading a, 1 of 7 per-session
+      maxima in range (mec 49); reading b, 4 of 7, with the lowest at 0.0246 Hz, below the range (checks
+      13). The part that holds, no cell at 0.1 Hz or above, is weak evidence: the largest per-session
+      maximum is 0.033 Hz.'
+    response: Agreed. The outcome may not change in round 2, so the verified outcome (partially reproduced)
+      is kept and not reproduced is proposed under `proposed`, with the analysis in the checks notebook,
+      for a third round.
+  - claim: fig2b-pca-sequences
+    agrees: true
+    outcome: not_reproduced
+    reason: Agrees. Circularly shuffled matrices of the example score 1.0 under every seed and both readings
+      (mec 52), the point that remains from B1.
+    response: None needed for this claim; the consequence for the oscillatory classification is stated
+      under edf5d-oscillation-score.
+  - claim: edf4a-lag-vs-correlation-sorting
+    agrees: true
+    outcome: not_reproduced
+    reason: Agrees with the stated outcome; the report raises no point on this claim (44 of 46 outcomes
+      agreed).
+    response: None needed.
+  - claim: edf4e-sortings-stable
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agrees with the stated outcome; the report raises no point on this claim (44 of 46 outcomes
+      agreed).
+    response: None needed.
+  - claim: fig3a-locking-example
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with the stated outcome; the report raises no point on this claim (44 of 46 outcomes
+      agreed).
+    response: None needed.
+  - claim: fig3b-locking-all
+    agrees: true
+    outcome: reproduced
+    reason: 'Disagreed in round 1 only because 7 sessions stood in for 15. Now accepts the author''s response:
+      every criterion that can be met at n = 7 is met, and the 7-session deviation is stated and marked
+      assumed: true. Caveat: 84.7% only just clears the lower bound of 84.3%.'
+    response: None needed; the margin is visible in the notes (84.7% against 93.7% +/- 9.4%).
+  - claim: edf7b-preferred-phases-cover
+    agrees: true
+    outcome: reproduced
+    reason: 'Disagreed in round 1 only because 7 sessions stood in for 15. Now accepts the author''s response:
+      every criterion that can be met at n = 7 is met, and the 7-session deviation is stated and marked
+      assumed: true.'
+    response: None needed.
+  - claim: edf7c-h-ratio
+    agrees: true
+    outcome: reproduced
+    reason: 'Disagreed in round 1 only because 7 sessions stood in for 15. Now accepts the author''s response:
+      every criterion that can be met at n = 7 is met, and the 7-session deviation is stated and marked
+      assumed: true.'
+    response: None needed.
+  - claim: edf7d-locking-relative-frequency
+    agrees: true
+    outcome: reproduced
+    reason: 'Disagreed in round 1 only because 7 sessions stood in for 15. Now accepts the author''s response:
+      every criterion that can be met at n = 7 is met, and the 7-session deviation is stated and marked
+      assumed: true.'
+    response: None needed.
+  - claim: edf7e-relative-frequency-quartiles
+    agrees: true
+    outcome: not_reproduced
+    reason: Agrees with the stated outcome; the report raises no point on this claim (44 of 46 outcomes
+      agreed).
+    response: None needed.
+  - claim: fig3d-participation
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agrees with the stated outcome; the report raises no point on this claim (44 of 46 outcomes
+      agreed).
+    response: None needed.
+  - claim: edf7h-participation-not-frequency
+    agrees: true
+    outcome: reproduced
+    reason: 'Agrees. The notes'' "The round-1 example 2019-01-30 gave p = 0.0009 under the main reading"
+      is not supported: no current output prints this; mec 86 covers 2019-01-29 only.'
+    response: The sentence is removed. Outcome unchanged.
+  - claim: fig3fg-no-travelling-waves
+    agrees: true
+    outcome: not_reproduced
+    reason: Now also agrees with not reproduced. The absolute-difference reading, which the Methods also
+      run, gives 37 to 41 of 200 significant (mec 91).
+    response: None needed.
+  - claim: edf8a-session-anatomy
+    agrees: true
+    outcome: not_reproduced
+    reason: Agrees with the stated outcome; the report raises no point on this claim (44 of 46 outcomes
+      agreed).
+    response: None needed.
+  - claim: edf8bc-local-phase-similarity
+    agrees: true
+    outcome: not_reproduced
+    reason: Agrees with the stated outcome; the report raises no point on this claim (44 of 46 outcomes
+      agreed).
+    response: None needed.
+  - claim: edf8f-centre-of-mass
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with the stated outcome; the report raises no point on this claim (44 of 46 outcomes
+      agreed).
+    response: None needed.
+  - claim: edf9b-pi-plateau
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with the stated outcome; the report raises no point on this claim (44 of 46 outcomes
+      agreed).
+    response: None needed.
+  - claim: edf9gh-transitions
+    agrees: true
+    outcome: reproduced
+    reason: 'Disagreed in round 1 only because 7 sessions stood in for 15. Now accepts the author''s response:
+      every criterion that can be met at n = 7 is met, and the 7-session deviation is stated and marked
+      assumed: true.'
+    response: None needed.
+  - claim: edf9i-sequential-activation
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agrees with the stated outcome; the report raises no point on this claim (44 of 46 outcomes
+      agreed).
+    response: None needed.
+  - claim: edf9j-sequence-score
+    agrees: true
+    outcome: not_reproduced
+    reason: Agrees with the stated outcome; the report raises no point on this claim (44 of 46 outcomes
+      agreed).
+    response: None needed.
+  - claim: fig4b-running-immobility
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Agrees. The notes'' "Without the threshold 0.961 and 0.903" is the > 0.5 cm/s variant; without
+      the threshold (speed > 0) the values are 0.941 and 0.997 (mec 115), so the note contradicts its
+      own next sentence. Remaining from B5: fig4b (immobility median) was not rerun on the sequences with
+      plateaus disregarded.'
+    response: 'The wrong sentence is removed. fig4b is now run on the sequences with plateaus disregarded
+      (checks notebook): immobility median 0.459 or 0.791, outside 0.69 +/- 0.069 under both thresholds.
+      Outcome unchanged.'
+  - claim: fig4c-immobility-epochs
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Agrees. Remaining from B5: fig4c was not rerun on the sequences with plateaus disregarded.'
+    response: 'Now run (checks notebook): the longest covered bout is 147.9 s and 15 or 36 bouts are over
+      25 s, outside the tolerances as in the main reading. Outcome unchanged.'
+  - claim: fig4d-laps-per-sequence
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agrees with the stated outcome; the report raises no point on this claim (44 of 46 outcomes
+      agreed).
+    response: None needed.
+  - claim: edf2a-behaviour-description
+    agrees: true
+    outcome: not_reproduced
+    reason: Agrees with the stated outcome; the report raises no point on this claim (44 of 46 outcomes
+      agreed).
+    response: None needed.
+  - claim: edf2d-speed-distribution
+    agrees: true
+    outcome: not_reproduced
+    reason: Agrees with the stated outcome; the report raises no point on this claim (44 of 46 outcomes
+      agreed).
+    response: None needed.
+  - claim: edf2f-speed-at-onset
+    agrees: true
+    outcome: reproduced
+    reason: 'Agrees. Remaining from B5: edf2f was not rerun on the sequences with plateaus disregarded.'
+    response: 'Now run (checks notebook): p = 0.077 to 0.807 over both onset sets and both thresholds,
+      no change in speed as in the main reading. Outcome unchanged.'
+  - claim: onset-in-running
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Agrees. Remaining from B5: onset-in-running was not rerun on the sequences with plateaus
+      disregarded; the "not reproduced" rests on 15 onsets.'
+    response: 'Now run (checks notebook): with plateaus disregarded there are 35 or 26 onsets in bouts
+      of 20 s or more and the ratios are 0.64 to 0.94, still below 1 and far from 3.1 and 2.8. Outcome
+      unchanged.'
+  - claim: fig5g-no-sequences-pas-vis
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agrees with the stated outcome; the report raises no point on this claim (44 of 46 outcomes
+      agreed).
+    response: None needed.
+  - claim: fig5ab-pas-vis-single-cell-oscillations
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with the stated outcome; the report raises no point on this claim (44 of 46 outcomes
+      agreed).
+    response: None needed.
+  - claim: edf11gh-pas-vis-sequence-score
+    agrees: true
+    outcome: not_reproduced
+    reason: Agrees with the stated outcome; the report raises no point on this claim (44 of 46 outcomes
+      agreed).
+    response: None needed.
+  - claim: edf11j-vis-more-synchronous
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agrees with the stated outcome; the report raises no point on this claim (44 of 46 outcomes
+      agreed).
+    response: None needed.
+  - claim: edf11l-speed-correlation
+    agrees: true
+    outcome: reproduced
+    reason: 'Agrees. The sentence in pv 21, the cell counts differ "as the MEC sessions are 7 of the paper''s
+      10", is not supported: the PaS count (7,753 against 6,851 +/- 685) and the VIS count (7,846 against
+      6,037 +/- 604) are also out of tolerance, and the number of MEC sessions cannot explain either.'
+    response: 'Corrected in the notebook and the notes: the PaS and VIS counts are outside 10% too and
+      come from the recomputed SNR selection. Outcome unchanged.'
+  - claim: fig1ef-neuropixels-oscillatory-units
+    agrees: true
+    outcome: not_reproduced
+    reason: Agrees, but the outcome has no `assumed` key, yet it rests on an assumed unit set (1,030 units
+      against the paper's 410). It should be marked assumed.
+    response: 'Marked assumed: true, and the unit deviation now says it is an assumption. Outcome unchanged.'
+  - claim: fig2f-neuropixels-sequences
+    agrees: true
+    outcome: not_reproduced
+    reason: Agrees with the stated outcome; the report raises no point on this claim (44 of 46 outcomes
+      agreed).
+    response: None needed.
+  - claim: edf12-model-template
+    agrees: true
+    outcome: blocked
+    reason: Agrees; its reason is now given.
+    response: None needed.
