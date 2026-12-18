@@ -12,7 +12,7 @@ stability controls and slice recordings are not in it.
 | Latencies and durations of initial bursts | Partially reproduced (2 units) |
 | Latency and duration of initial pauses | Blocked: no pause-first unit responds above chance |
 | Light changes the pause, not the peak | Blocked: nothing marks when the light was on |
-| Light changes the oscillation frequency | Blocked: nothing marks the light, and no low-frequency units |
+| Light changes the oscillation frequency | Blocked: nothing marks the light, and no low-frequency units in the control period |
 | Response categories, burst-pause and pause-burst responses, oscillation clusters and their relations | Blocked: too few units |
 | Pharmacology, TSS changes, stability controls, Lorentzian fits, light during TSS, ChR2 in slices | Blocked: data missing |
 

@@ -31,8 +31,9 @@ outcomes:
     each puff it is 8.40 Hz, and over the whole first third 8.40 Hz. All four units fire
     spontaneously, and their range (3.63 to 13.13 Hz) is inside the paper's 2 to 27 Hz. No store
     marks the light; if every puff had been paired with light (30 to 80 ms after the puff), the 1 s
-    window would still hold no light, while the 2 s window would include 5 to 80 ms after the
-    previous puff.
+    window would still hold no light. As puffs are about 2.00 s apart (shortest 1.998 s), the 2 s
+    window starts at or within 2 ms of the previous puff and holds that puff's whole response,
+    with any light paired to it.
   deviations:
   - The dataset has no 5 min spontaneous period; the pre-stimulus parts of the control trials are
     used, as the criterion provides.
@@ -84,7 +85,8 @@ outcomes:
     not given by the paper; 0 to 100 ms is assumed (Results, Bursts and Pauses, paragraphs 2 and 4
     give initial latencies below about 80 ms), and 0 to 200 ms is shown.
   - Only units whose puff response stands out from the same statistic at 61 shifted times (p <
-    0.05) are used, as the paper says all its units responded (Results, opening paragraph) and a
+    0.05) are used, as the paper says all its units responded ("All DCN units responded to tactile
+    stimulation", Discussion, first paragraph) and a
     unit with no detectable response has no latency to measure; all four units are shown as a
     variant.
   - PSTH bins are aligned to the puff; latency is the left edge of the bin, and the bin centre is
@@ -119,11 +121,13 @@ outcomes:
     (Methods, Light Application), so a block with light on every puff is as consistent with the
     files as one split into control and light. The values under three splits (light in the second
     third, the third, or both) decide no outcome. With the 1 s window, mouse 1's pause after its
-    burst (control 30 ms, lasting 30 ms) changes in area by -50.4, -50.6 and -25.6%, within three SD
-    of the paper's stability controls (67.1%); mouse 3, whose response is not above chance, changes
-    by +12.6, +47.8 and +231.5%. With the 2 s window only mouse 1 has a pause, and its -100% changes
-    under two splits are pauses not detected under light. No peak change exceeds 92.9% (largest
-    -73.9%, mouse 4). Shuffling control and light trials gives p of 0.375 to 0.853, except mouse 3
+    burst (control 30 ms, lasting 30 ms, from the sorted crossings) changes in area by -50.4, -50.6
+    and -25.6%, within three SD of the paper's stability controls (67.1%); mouse 3, whose response
+    is not above chance, changes by +12.6, +47.8 and +231.5%. With the 2 s window only mouse 1 has a
+    pause, and its -100% changes under two splits are pauses not detected under light. No peak
+    change exceeds 92.9%; the largest, -73.9% (mouse 4, L23, 2 s window), and mouse 4's other changes
+    under L3 and L23 (-57.1 to -73.9%) are peaks not detected under light, in a unit without a
+    response above chance. Shuffling control and light trials gives p of 0.375 to 0.853, except mouse 3
     with light in both later thirds (0.108 to 0.188, five seeds). The dataset holds 4 of the 8
     optogenetics units, and the stability controls are not in it.
 - claim: burst-pause-delayed-pause
@@ -151,8 +155,14 @@ outcomes:
     autocorrelation side peaks of the four control thirds are at 16.7 Hz or above under every bin
     and segment (15 ms bins, whole sweep, 33.3, 22.2, 22.2 and 16.7 Hz with magnitudes -0.108,
     -0.042, 0.154 and 0.077), none above the 95th percentile of PSTHs whose spikes were shifted at
-    random within each trial (0.114 to 0.352 over five seeds). No unit shows a low-frequency
-    stimulus-induced oscillation, so the 12.7 +/- 1.0 Hz cluster cannot be formed from these units.
+    random within each trial (0.114 to 0.352 over five seeds). Single lags beyond 62.5 ms exceed the
+    shuffle's 97.5th percentile in each unit, with 5 or 15 ms bins (with 15 ms bins, 105 and 195 ms for mouse 3 and 180 ms
+    for mouse 4), each tested alone against 50 shuffles without correction. No unit shows a
+    low-frequency stimulus-induced oscillation in its control third, so the 12.7 +/- 1.0 Hz cluster
+    cannot be formed from these units. In the later thirds, mouse 1's side peak (15 ms bins, after
+    the initial response) is at 8.33 and 9.52 Hz (third third, and second and third together;
+    magnitudes 0.523 and 0.527), above the shuffle's 95th percentile (0.308 to 0.379) under all five
+    seeds; whether those thirds had light is not known (fig3b-opto-modifies-pause).
 - claim: fig4de-oscillation-not-spontaneous
   outcome: blocked
   blocked_by: data_missing
@@ -181,7 +191,13 @@ outcomes:
     maximum after the first minimum, which is fragile in a noisy autocorrelation, and the threshold
     of three SD of the paper's stability controls (4.7%) is smaller than one lag step at these
     frequencies (25% or more), so every change that is not zero exceeds it. The control side peaks
-    are not above the within-trial shuffle reference in any unit.
+    are not above the within-trial shuffle reference in any unit, so no unit has a low-frequency
+    oscillation in its control third. In the later thirds (15 ms bins, after the initial response)
+    mouse 1's side peak is at 8.33 Hz (third third, magnitude 0.523) and 9.52 Hz (second and third
+    together, 0.527), above the shuffle's 95th percentile under all five seeds, against 33.33 Hz
+    (-0.052) in its control third, and mouse 4's is at 22.22 Hz (0.262, second and third together),
+    also above it under all five seeds. If those thirds had no light, mouse 1 would be a
+    low-frequency unit in them; the block on the light epoch holds either way.
 - claim: fig5a-tss-burst-changes
   outcome: blocked
   blocked_by: data_missing
@@ -268,6 +284,8 @@ findings:
     Rate, Numx, Tick, Cycl), which channel holds the unit, or which Stm1 pulse is the puff. The
     unit is on SPK1 channel 14 (from the SpikeTrain file), and the long Stm1 pulse, 0.5025 s
     after each Rate event, is followed by the response in mice 1 and 2.
+  notebook: reproduce_moscato_2019.ipynb
+  output: finding-stores-undescribed
 - kind: methods_unavailable
   about: paper
   statement: Question for the authors. The paper does not say how many puffs were given before and
@@ -285,7 +303,7 @@ findings:
     windows, and how many trials per PSTH, did the analysis use?
 - kind: other
   about: data
-  severity: minor
+  severity: major
   statement: Two of the four units (mice 3 and 4) have no response to the air puff that stands out
     from the same statistic at 61 times shifted away from the puffs (p = 0.532 and 0.371 in the
     first third, 0.081 and 0.677 over all 300 puffs), while the paper says all its units responded
@@ -300,7 +318,8 @@ verifications:
     helper module dcn.py and the claims file, with the paper's full text. The verifier ran the helper
     on synthetic spikes and checked the EBRAINS file list. It had no attempt record. Its report is
     transcripts/moscato-2019/verifier-1-report.md. Problem 7 (cell 4 called pNeu a 20-channel store,
-    cell 3 shows 32) is corrected.
+    cell 3 shows 32) is corrected. Cell numbers in this round's reasons are those of the round-1
+    notebook, not of the current one.
   results:
   - claim: spontaneous-rate
     agrees: true
@@ -471,3 +490,171 @@ verifications:
     reason: Blocked, data_missing. The archive holds no slice recordings, only 4 subject folders, each
       with one TDT tank block and one .spd file.
     response: No change.
+- date: '2026-12-18'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 2. The full executed notebook after the round-1 revision, with its conclusions and summary,
+    the helper module dcn.py, the claims file and the attempt record, with the paper's full text. Its report
+    is transcripts/moscato-2019/verifier-2-report.md. Cell numbers in the reasons are those of the round-2
+    notebook; the revision inserted one cell after cell 43, so the verifier's cells 44 to 46 are now 45 to 47.
+  results:
+  - claim: spontaneous-rate
+    agrees: true
+    outcome: reproduced
+    reason: Cell 25 gives 8.49 Hz with the 1 s window (SEM 1.95) and 8.40 Hz with the 2 s window. All 4 units
+      fire, from 3.63 to 13.13 Hz. The 1 s window holds no light even if every puff had light, so the outcome
+      does not depend on the light assumption, and it is correctly not marked as assumed. The notes say the 2
+      s window would include 5 to 80 ms after the previous puff; since the puff interval is about 2.00 s
+      (cell 5), the window starts at or near the previous puff and holds that puff's whole response.
+    response: No change of outcome. The notes now say that the 2 s window starts at or within 2 ms of the
+      previous puff and holds its whole response, with any light paired to it.
+  - claim: fig2a-response-categories
+    agrees: true
+    outcome: blocked
+    reason: Blocked, data_missing. Cell 19 gives categories that match the notes.
+    response: No change.
+  - claim: fig2b-burst-latencies
+    agrees: true
+    outcome: partially_reproduced
+    reason: The outcome rests on mouse 1 alone; one single-peak unit is within tolerance, and mouse 2's
+      double-peak values are outside (cell 28). The assumptions (search window 0 to 100 ms, first third taken
+      as light-free, only units responding above chance) are stated and reasonable; the paper's initial
+      latencies are below about 80 ms, and the 200 ms and all-units variants are shown. The deviation and
+      cells 18 and 23 cite "Results, opening paragraph" for the paper saying all units responded; that
+      sentence is in the Discussion, first paragraph on responses ("All DCN units responded to tactile
+      stimulation").
+    response: No change of outcome. The deviation and cell 18 now cite the Discussion, first paragraph, with
+      the quoted sentence; cell 23 gives no passage and was left as it is.
+  - claim: fig3a-blockers-abolish-burst
+    agrees: true
+    outcome: blocked
+    reason: Blocked, data_missing. Cells 5 and 15 support this.
+    response: No change.
+  - claim: pause-first-latency
+    agrees: true
+    outcome: blocked
+    reason: Accepts the change from its round-1 not_reproduced. With aligned bins and the response test, no
+      responding unit is pause-first (cell 31). The outcome rests on excluding units by the response test;
+      with all four units and the 1 s window, mouse 3 would give not_reproduced (60 ms and 15 ms). The record
+      states this as a variant. It is not marked assumed, which is acceptable for a blocked outcome.
+    response: No change.
+  - claim: fig3b-opto-modifies-pause
+    agrees: true
+    outcome: blocked
+    reason: Blocked, metadata_insufficient. Cell 14 shows that no store marks the light. The conclusion and
+      the notes give "control 30 ms, lasting 30 ms" for mouse 1, which cell 19 prints for SpikeTrain's spikes;
+      the fig3b profile is built from the sorted crossings (cell 36), and its control latency and duration are
+      never printed. They also give "largest -73.9%, mouse 4" without saying that cell 36 shows peak_detected
+      False for mouse 4 under L3 and L23, a peak not detected under light in a unit that does not respond.
+    response: No change of outcome. Cell 36 now prints the control pause latency and duration of the profile
+      built from the sorted crossings (30.0 and 30.0 ms for mouse 1), and the conclusion and notes say so. Both
+      now say that mouse 4's changes under L3 and L23, the -73.9% among them, are peaks not detected under
+      light, in a unit without a response above chance.
+  - claim: burst-pause-delayed-pause
+    agrees: true
+    outcome: blocked
+    reason: Blocked, data_missing. Cell 34 supports it.
+    response: No change.
+  - claim: fig2c-pause-burst-rebound
+    agrees: true
+    outcome: blocked
+    reason: Blocked, data_missing. Cell 34 supports it.
+    response: No change.
+  - claim: fig4c-two-oscillation-clusters
+    agrees: true
+    outcome: blocked
+    reason: Blocked, data_missing; 4 units cannot form the paper's clusters. Cell 44 says "No unit shows a
+      side peak above chance below 16 Hz", while cell 43 shows lags above the shuffle's 97.5th percentile at
+      105 and 195 ms for mouse 3 (about 9.5 and 5.1 Hz) and at 180 ms for mouse 4 (about 5.6 Hz). These are
+      single lags tested without correction against 50 shuffles, so they are weak evidence; cell 42 supports
+      the narrower statement that the first side peak is not above the shuffle. The notes in the record are
+      worded correctly.
+    response: No change of outcome. The text (now cell 45) lists the lags beyond 62.5 ms that exceed the
+      shuffle, under both bin widths, says they are single uncorrected lags, and states that no unit's first
+      side peak is above the shuffle in the control third. The notes add the same, and the later-thirds result
+      given under fig4f-opto-changes-oscillation.
+  - claim: fig4de-oscillation-not-spontaneous
+    agrees: true
+    outcome: blocked
+    reason: Blocked, data_missing; 4 units cannot form the paper's clusters.
+    response: No change.
+  - claim: fig4ce-burst-first-pause-first-classes
+    agrees: true
+    outcome: blocked
+    reason: Blocked, data_missing; 4 units cannot form the paper's clusters.
+    response: No change.
+  - claim: blockers-no-oscillation-change
+    agrees: true
+    outcome: blocked
+    reason: Blocked, data_missing. Cells 5 and 15 support this.
+    response: No change.
+  - claim: fig4f-opto-changes-oscillation
+    agrees: true
+    outcome: blocked
+    reason: Blocked, metadata_insufficient. Cell 41 shows mouse 1 with side peaks at 8.3 to 9.5 Hz and
+      magnitudes up to 0.53 in the second and third thirds (15 ms bins, post segment), larger than any
+      control-third value, not tested against a shuffle. This does not change a blocked outcome, but the
+      block's second reason, "no low-frequency units", holds only for the control thirds. The fragile
+      side-peak rule (round-1 point 5) was acknowledged and not changed, which does not matter because the
+      claim is blocked.
+    response: No change of outcome. A new cell (44) tests the side peaks of every third (15 ms bins, after the
+      initial response) against the within-trial shuffle under five seeds. Mouse 1's side peaks under L3
+      (8.33 Hz, 0.523) and L23 (9.52 Hz, 0.527) are above the shuffle's 95th percentile in all five seeds, and
+      so is mouse 4's under L23 (22.22 Hz, 0.262). The notes, cell 45, the header, the summary and the README
+      now limit "no low-frequency units" to the control thirds.
+  - claim: fig5a-tss-burst-changes
+    agrees: true
+    outcome: blocked
+    reason: Blocked, data_missing. Cells 5 and 15 support this.
+    response: No change.
+  - claim: fig5b-tss-pause-changes
+    agrees: true
+    outcome: blocked
+    reason: Blocked, data_missing. Cells 5 and 15 support this.
+    response: No change.
+  - claim: stability-controls
+    agrees: true
+    outcome: blocked
+    reason: Blocked, data_missing. Cells 5 and 15 support this.
+    response: No change.
+  - claim: fig5c-time-course
+    agrees: true
+    outcome: blocked
+    reason: Blocked, data_missing. Cells 5 and 15 support this.
+    response: No change.
+  - claim: linear-change-frequency
+    agrees: true
+    outcome: blocked
+    reason: Blocked, data_missing. Cells 5 and 15 support this.
+    response: No change.
+  - claim: fig6a-lorentzian-burst-first
+    agrees: true
+    outcome: blocked
+    reason: Blocked, data_missing. Cells 5 and 15 support this.
+    response: No change.
+  - claim: fig6b-lorentzian-pause-first
+    agrees: true
+    outcome: blocked
+    reason: Blocked, data_missing. Cells 5 and 15 support this.
+    response: No change.
+  - claim: fig7-opto-shifts-tss-changes
+    agrees: true
+    outcome: blocked
+    reason: Blocked, data_missing. Cells 5 and 15 support this.
+    response: No change.
+  - claim: figs1-chr2-expression
+    agrees: true
+    outcome: blocked
+    reason: Blocked, data_missing. Cells 5 and 15 support this.
+    response: No change.
+  findings:
+  - finding: 8
+    agrees: false
+    severity: major
+    reason: Finding 8 (mice 3 and 4 do not respond above chance, cell 22) should be major, not minor. The
+      paper's 2 SD rule still assigns these two units categories and latencies (cell 19), so someone taking
+      the data as given would not notice the problem, and it changes the main response analyses. Nothing
+      shows that the data are wrong, for example a wrong channel, so it is not critical.
+    response: Changed the severity to major. Finding 5 (the stores the descriptor does not name) had no
+      notebook or output; it now points at the two data-check cells that print the tank's stores (cell 3)
+      and the unit's channel and the Stm1 timing (cell 5), tagged finding-stores-undescribed.
