@@ -291,7 +291,7 @@ outcomes:
   assumed: true
   seed_sensitive: false
 - claim: fig1-primary-frequency-below-0p1
-  outcome: partially_reproduced
+  outcome: not_reproduced
   notebook: reproduce_cogno_2023_mec.ipynb
   output: claim:fig1-primary-frequency-below-0p1
   measured:
@@ -301,22 +301,15 @@ outcomes:
     0.0227 to 0.0331 Hz, against 0.036 to 0.057 (widened 0.0324 to 0.0627); one session reaches the range.
     Reading b of the primary frequency (reproduce_cogno_2023_mec_checks.ipynb), gives per-session maxima
     of 0.0246 to 0.0434 Hz over 3,180 oscillatory cells, 4 of 7 sessions inside the widened range; the
-    lowest is below it. The first part of the claim holds in every session; the range part fails.
+    lowest is below it. Both expected values (the lowest and the highest per-session maximum) are outside
+    their tolerance under both readings. The first part of the claim, no cell at 0.1 Hz or above, holds
+    in every session, and the criterion's range fails; the third verification round agreed with not reproduced.
   deviations:
   - The oscillatory sessions are the 7 that score 0.72 or more under the Methods reading of edf5d-oscillation-score
     here (60355 2018-07-31, the four sessions of 60584, 60585 2019-01-29 and 2019-01-30), not the paper's
     15.
   - Reading a of the primary frequency in the main notebook; reading b is run in reproduce_cogno_2023_mec_checks.ipynb.
   assumed: true
-  proposed:
-    outcome: not_reproduced
-    reason: 'The criterion''s condition for reproduced is tested under reading a, and both expected values
-      fail under both readings: the lowest per-session maximum is 0.0227 Hz (reading a) or 0.0246 Hz (reading
-      b) against 0.036 +/- 0.0036, and the highest 0.0331 or 0.0434 Hz against 0.057 +/- 0.0057; 1 (a)
-      or 4 (b) of 7 sessions lie in the widened range. The part that holds, no cell at 0.1 Hz or above,
-      holds with the largest maximum at 0.0331 Hz (reading a), far below the bound, and says little. The
-      analysis is in reproduce_cogno_2023_mec.ipynb (claim cell) and reproduce_cogno_2023_mec_checks.ipynb
-      (reading b, and the proposal). The verifier gave not reproduced in both rounds.'
 - claim: fig2b-pca-sequences
   outcome: not_reproduced
   notebook: reproduce_cogno_2023_mec.ipynb
@@ -1694,3 +1687,29 @@ verifications:
     outcome: blocked
     reason: Agrees; its reason is now given.
     response: None needed.
+- date: '2026-12-18'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebooks)
+  reviewed: Round 3. The one proposed change of outcome, fig1-primary-frequency-below-0p1 from partially
+    reproduced to not reproduced, and the analysis behind it in the full executed notebooks of the round-2
+    revision (reproduce_cogno_2023_mec.ipynb, cells 46 to 50, and reproduce_cogno_2023_mec_checks.ipynb,
+    cells 18 to 21), with the helper module osc.py, the claims file and the attempt record. Its report
+    is transcripts/cogno-2023/verifier-3-report.md. It found no place where the claims file misreads the
+    paper for this claim. After the change, python tools/entry.py all ran the check and executed the MEC
+    (52 min), MEC checks (38 min) and PaS and VIS (21 min) notebooks without error, then reached the
+    command's two-hour limit during the Neuropixels notebook, which was then executed alone in the same
+    environment without error (14 min).
+  results:
+  - claim: fig1-primary-frequency-below-0p1
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Both expected values fail under both readings. The lowest maximum is 0.0227 Hz (a) and 0.0246
+      Hz (b), against a tolerance band of 0.0324 to 0.0396 Hz; the highest is 0.0331 Hz (a) and 0.0434
+      Hz (b), against 0.0513 to 0.0627 Hz. The criterion defines no partial outcome, and the one part
+      that holds (no cell at 0.1 Hz or above) does not add a quantitative match, so not reproduced is
+      the outcome the criterion supports. The proposal rests on no new analytic choice. Using 7 sessions
+      of 15 could explain the missed highest maximum but not the lowest, assuming the 7 are among the
+      paper''s 15, which is uncertain as the oscillatory classification is not established (edf5d).
+      The numbers match the outputs (mec 49, checks 19) and the markdown in mec 50 and checks 20 and 21.'
+    response: Agreed. The outcome is changed to not reproduced and the proposal removed; the claim's
+      result cell, the summary, the checks notebook, the README and the notes now say so.

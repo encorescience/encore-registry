@@ -21,9 +21,9 @@ reasoning and the differences from the paper's method.
 - `osc.py`: streaming, cell selection, binarization, oscillation score, sequences, single-cell
   spectra, locking, ensembles and wheel speed, with the source of each parameter.
 
-Outcomes after the second verification round: 14 reproduced, 13 partially reproduced, 18 not
-reproduced, 1 blocked (the MATLAB model, edf12-model-template, was not translated). One change is
-proposed for a third round: fig1-primary-frequency-below-0p1 from partially reproduced to not
+Outcomes after the third verification round: 14 reproduced, 12 partially reproduced, 19 not
+reproduced, 1 blocked (the MATLAB model, edf12-model-template, was not translated). The third round
+agreed with the one change proposed after the second: fig1-primary-frequency-below-0p1 is now not
 reproduced, since both of its expected values fail under both readings. The paper's 15 oscillatory MEC sessions could not be recovered: the
 oscillation scores computed here are not bimodal, and 7 sessions pass the 0.72 threshold, so every
 claim on the oscillatory sessions rests on those 7.
