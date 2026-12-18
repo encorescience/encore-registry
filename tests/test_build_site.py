@@ -2876,3 +2876,36 @@ def test_the_api_pages_examples_run_as_written(built, monkeypatch, capsys):
             ran = subprocess.run(["sh", "-c", f'{command.group(2)} < "$0"', str(out / command.group(1).removeprefix(site.SITE_URL))],
                                  capture_output=True, text=True, check=True)
             assert ran.stdout == printed, sh
+
+
+def test_only_a_persons_check_carries_a_check_mark():
+    # "Verified" with a check mark read as a person's sign-off when the check was a second agent's (2026-12-18): the
+    # badge says who checked, and the mark is kept for the tiers a person stands behind.
+    assert site.tier_badge("agent_verified") == '<span class="tier">Cross-checked by a second AI agent</span>'
+    assert "✓" in site.tier_badge("human_verified") and "✓" in site.tier_badge("author_endorsed")
+    assert "✓" not in site.quiet_tier("agent_verified") and "AI cross-checked" in site.quiet_tier("agent_verified")
+    assert "✓" in site.quiet_tier("author_endorsed")
+    assert "Not yet cross-checked" in site.tier_badge("runs") and "Not yet cross-checked" in site.quiet_tier("runs")
+    assert not any("erified" in label for label in site.TIERS.values())
+    assert set(site.TIER_SHORT) == set(site.TIERS) - {"runs"}
+    # list.js draws the same words in the lists.
+    js = (site.ROOT / "tools" / "site_assets" / "list.js").read_text()
+    assert all(f"{k}: '{v}'" in js for k, v in site.TIER_SHORT.items())
+
+
+def test_a_record_says_who_made_it_and_whether_a_person_reviewed_it():
+    paper = {"key": "doe-2020"}
+    agent = {"kind": "agent", "tier": "agent_verified", "id": "01"}
+    line = site.review_status({}, [agent], paper)
+    assert "<strong>Made by AI agents.</strong> Human review: none yet." in line
+    # A confirmed response from an author is a person's review; one awaiting confirmation, or from someone else, is not.
+    response = {"url": "u", "shown": True, "author": True, "attempt": ""}
+    assert "1 response from" in site.review_status({"responses": {"doe-2020": [response]}}, [agent], paper)
+    for change in ({"shown": False}, {"author": False}):
+        assert "none yet" in site.review_status({"responses": {"doe-2020": [{**response, **change}]}}, [agent], paper)
+    assert "none yet" in site.review_status({"responses": {"doe-2020": [response]}}, [agent])   # a dataset's page
+    # The tier of the least checked attempt decides.
+    assert "endorsed by an author" in site.review_status({}, [{**agent, "tier": "author_endorsed"}], paper)
+    assert "reviewed by a person" in site.review_status({}, [{**agent, "tier": "human_verified"}], paper)
+    assert "none yet" in site.review_status({}, [agent, {**agent, "tier": "human_verified"}], paper)
+    assert "Made by a person." in site.review_status({}, [{**agent, "kind": "person"}], paper)
