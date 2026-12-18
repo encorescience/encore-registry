@@ -3,9 +3,9 @@
 Tests the findings of [Schneider et al. (2019)](https://doi.org/10.1073/pnas.1814504116) that the
 deposited data allow. The target is EBRAINS [WQQ0-PSR](https://doi.org/10.25493/WQQ0-PSR) (v1),
 whose file list is public but whose files return HTTP 403 to an anonymous request. EBRAINS names
-the paper's Zenodo deposit as its source, and the same 141 files, with the same names and sizes,
-are read from Zenodo record [1489228](https://doi.org/10.5281/zenodo.1489228) by HTTP range
-requests into memory. The deposit holds the hMT+ localizer, ambiguous motion and physical motion
+the paper's Zenodo deposit as its source. Its 98 files, which EBRAINS lists with the same names
+and sizes (EBRAINS has two small JSON files more), are read from Zenodo record
+[1489228](https://doi.org/10.5281/zenodo.1489228) by HTTP range requests into memory. The deposit holds the hMT+ localizer, ambiguous motion and physical motion
 runs of the five analysed subjects, with anatomical images and field maps, but no event,
 behaviour or sidecar files.
 
@@ -35,13 +35,15 @@ headers (no run deposited twice), which localizer condition file each run used (
 fit), within-run motion and the registration of every run, the alignment of the design to the
 volumes (the cluster preference with the design shifted by -6 to +6 volumes), the code's 80 s
 blocks against the 40 s blocks of the SI text, where the extra volume of the 301-volume runs
-lies, and whether S3's poor session-1 registration explains its small clusters (it does not: the
-session-2 runs alone give the same).
+lies, whether S3's poor session-1 registration explains its small clusters (it does not: the
+session-2 runs alone give the same), and whether the registration repeats on CPUs with
+different vector kernels (it does once its correlation cost is rounded to 1e-9; unrounded, S3's
+session-1 runs registered differently on different machines, and its fig2b result with them).
 
 The attempt record, with the reasons and the differences from the paper's method, is
 [`attempts/schneider-2019-01.yaml`](../../attempts/schneider-2019-01.yaml).
 
-- `reproduce_schneider_2019.ipynb`: the analysis. It takes about 20 to 40 minutes, most of it
+- `reproduce_schneider_2019.ipynb`: the analysis. It takes about 30 to 45 minutes, most of it
   streaming about 12 GB from Zenodo.
 - `mq.py`: reading the deposit, the designs from the stimulus code, preprocessing, the GLMs with
   FDR, and the event-related measures. Other notebooks on this dataset can import it.

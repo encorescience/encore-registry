@@ -1,8 +1,8 @@
 """Loading and measures for Schneider et al. (2019), PNAS 116(13), on the paper's data deposit.
 
 The data are the BIDS deposit the paper names (Zenodo 10.5281/zenodo.1489228, record 1489228),
-the same 141 files as EBRAINS WQQ0-PSR, which cannot be read anonymously. The deposit is one
-zip of 22.5 GB with its members stored uncompressed; each member is read with parallel range
+whose 98 files EBRAINS WQQ0-PSR also lists (with two small JSON files more) but does not serve
+anonymously. The deposit is one zip of 22.5 GB with its members stored uncompressed; each member is read with parallel range
 requests into memory, never to disk.
 
 Where a parameter comes from is said beside it: the claim's criterion (claims/schneider-2019.yaml),
@@ -282,7 +282,7 @@ def voxel_map(A_fixed, A_moving, p, center):
     return np.linalg.inv(A_moving) @ C @ rigid_matrix(p) @ Ci @ A_fixed
 
 
-def register_rigid(fixed, A_fixed, moving, A_moving, init_affine_moving=None):
+def register_rigid(fixed, A_fixed, moving, A_moving, init_affine_moving=None, decimals=9):
     """Rigid registration (6 parameters) of `moving` to `fixed` by maximising the correlation of
     intensities on a grid subsampled by two in-plane. Starts from the scanner coordinates of the
     headers and, when given, from the voxel grids taken as aligned (sessions on different days:
@@ -290,6 +290,7 @@ def register_rigid(fixed, A_fixed, moving, A_moving, init_affine_moving=None):
     of translations along the slab normal (-12 to 12 mm in 2 mm steps), then Powell's method
     with rotations bounded to +-0.15 rad and translations to +-15 mm around it, and the best
     is kept. Stands in for FLIRT and FNIRT (SI p. 5 l. 225-235), stated as a deviation.
+    decimals=None leaves the correlation unrounded (for the notebook's check of repeatability).
     Returns (matrix fixed voxel -> moving voxel, correlation, parameters)."""
     from scipy.optimize import minimize
     S = np.diag([2.0, 2.0, 1.0, 1.0])
@@ -311,7 +312,10 @@ def register_rigid(fixed, A_fixed, moving, A_moving, init_affine_moving=None):
         ok = np.isfinite(w)
         if ok.mean() < 0.2:
             return 1.0
-        return -np.corrcoef(fv[ok], w[ok])[0, 1]
+        # Rounded to 1e-9: the last digits depend on the CPU's vector kernels, and on S3's
+        # session-1 runs such differences sent Powell's search to different optima.
+        r = float(np.corrcoef(fv[ok], w[ok])[0, 1])
+        return -r if decimals is None else -round(r, decimals)
 
     best = None
     for Am in starts:
@@ -320,6 +324,13 @@ def register_rigid(fixed, A_fixed, moving, A_moving, init_affine_moving=None):
         bounds = [(-0.15, 0.15)] * 3 + [(p0[3 + i] - 15, p0[3 + i] + 15) for i in range(3)]
         r = minimize(cost, p0, args=(Am,), method="Powell", bounds=bounds,
                      options={"xtol": 1e-3, "ftol": 1e-5, "maxiter": 3000})
+        # Restarted from its result (fresh search directions) until it gains no more.
+        for _ in range(5):
+            r2 = minimize(cost, r.x, args=(Am,), method="Powell", bounds=bounds,
+                          options={"xtol": 1e-3, "ftol": 1e-5, "maxiter": 3000})
+            if r2.fun >= r.fun - 1e-5:
+                break
+            r = r2
         if best is None or r.fun < best[0]:
             best = (r.fun, r.x, Am)
     M = voxel_map(A_fixed, best[2], best[1], center)
