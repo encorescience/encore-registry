@@ -14,7 +14,9 @@ What is read from the tank: channel 14 of the raw store `SPK1` (24414.0625 Hz, f
 the stimulus store `Stm1` (381.47 Hz, 0 or 5) and the epoc stores. `Stm1` carries one pulse of 24
 to 29 ms per trial, preceded by a 2.6 ms pulse in most trials; the long pulse is taken as the puff
 (its onset is 0.5025 s after the `Rate` event of the same trial, and units respond 10 to 40 ms
-after it). No store carries the laser.
+after it). No store carries the laser: `Cycl` is a 1 Hz epoc on three channels whose values
+(about 56.5, 47.5 and 25.4) do not change between the thirds of a block, and the 2.6 ms `Stm1`
+pulse falls 5.2 ms before the puff in every third.
 
 Where the parameters come from:
 
@@ -28,7 +30,8 @@ Where the parameters come from:
 - PSTH bins of 5 ms for peaks and 15 ms for pauses; detection threshold at twice the SD of the
   pre-stimulus bins around the basal frequency (Methods, Data Analysis and Statistics, paragraph
   1; claim fig2a-response-categories). Pre-stimulus window, 1 s (reading a) or 2 s (reading b),
-  from the claim's criterion.
+  from the claim's criterion. Bins are aligned to the puff (a bin edge at 0), so the pre-stimulus
+  window is the whole bins inside it (0.99 s or 1.995 s for 15 ms bins).
 - `SEARCH_INITIAL` (0 to 100 ms) and `SEARCH_FOLLOW` (to 200 ms): the window after the puff in
   which the first burst or pause, and the response that follows it, are looked for. The paper
   gives none. This is an assumption: the paper's initial latencies are all below about 80 ms
@@ -268,8 +271,10 @@ def classify_spikes(u: dict) -> dict:
 # ---------------------------------------------------------------- PSTH and responses
 
 def psth(spikes, events, t0, t1, width):
-    """Spike counts summed over trials in bins of `width` from t0 to t1 (s) around each event."""
-    edges = np.arange(int(round((t1 - t0) / width)) + 1) * width + t0
+    """Spike counts summed over trials in bins of `width` around each event, aligned so that the
+    event is a bin edge: the whole bins between t0 and t1 (s). A 1 s pre-stimulus window in 15 ms
+    bins thus covers 0.99 s, and a 2 s one 1.995 s."""
+    edges = np.arange(int(np.ceil(t0 / width - 1e-9)), int(np.floor(t1 / width + 1e-9)) + 1) * width
     counts = np.zeros(len(edges) - 1)
     for e in events:
         s = spikes[(spikes >= e + t0) & (spikes < e + t1)] - e
@@ -413,7 +418,8 @@ def stability_sd(kind):
 def pause_in(r, cat, ctrl):
     """The pause of the same kind as the control one (initial for pause-first units, the pause
     after the burst for burst-first units). With no pause over threshold, depth is read over the
-    control pause bins and duration and area are 0."""
+    control pause bins and duration and area are 0 (`detected` False); the notebook counts these
+    apart, as a change of -100% then reflects the detection threshold, not the size of the pause."""
     if cat == "pause-first":
         p = describe(r, "pause", limit=SEARCH_INITIAL)
     else:
