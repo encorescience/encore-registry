@@ -35,13 +35,18 @@ The experimental traces the authors deposited with their model in
 [ModelDB 266848](https://github.com/ModelDBRepository/266848) are recordings of this dataset shifted
 by exactly -15 mV, and the paper's voltage features lie 15 mV below the files. The paper does not
 state this shift; features are extracted here on the shifted traces, with the unshifted ones as a
-variant. The dataset holds six more recordings than the paper analysed, and all are used.
+variant. The dataset holds six more recordings than the paper analysed, and all are used. Which six
+the paper left out is not known; leaving out every possible set of that size changes the 10-month
+outcomes of the time constant, the sag and the AP width on half of the sets or more, while the
+4-month outcomes stay as they are.
 
 Checks made on the data: counts of files, mice and investigators per group against the Methods; the
 protocol, sampling rate, units, step currents and timing in every file; the pre-step baseline
 against the -65 mV holding potential; duplicates across all pairs of files (none); the response at
 the step onset read from each file's command waveform; the voltage offset against Table S2 and the
-ModelDB traces.
+ModelDB traces; each file's mouse, genotype and age against the dataset's Knowledge Graph record; the
+NEURON model's morphology and settings against the ModelDB files and a run of the unmodified
+Figure3D.hoc.
 
 The attempt record, with the reasons and the differences from the paper's method, is
 [`attempts/vitale-2021-01.yaml`](../../attempts/vitale-2021-01.yaml).

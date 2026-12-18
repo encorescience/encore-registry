@@ -5,8 +5,9 @@ Data. Each ABF file is one neuron: 13 sweeps of 5 s at 10 kHz, a 400 ms step fro
 in 50 pA increments (0 pA included), recorded in mV. Files are streamed from the EBRAINS data proxy
 with fsspec into memory; pyabf only opens paths, so the bytes are handed to it through an anonymous
 in-memory file (os.memfd_create), never written to disk. The folder gives genotype and age; the
-file name's suffix (S23, S75, ...) is read as the mouse (an assumption: the descriptor does not say
-so, but the suffixes give 3, 3, 4 and 3 mice per group, as the paper's Methods count).
+file name's suffix (S23, S75, ...) is the mouse: the dataset's Knowledge Graph record names each
+neuron's tissue sample sub-<suffix>_sample-<file number><R or H> under subject <suffix>
+(kg_samples; the descriptor itself does not say so).
 
 Parameters and where they come from.
 - THRESHOLD = -10 mV: the spike threshold, Methods, Feature Extraction ("To calculate spike times,
@@ -26,6 +27,8 @@ Parameters and where they come from.
 - dV/dt readings: claim fig4c-dvdt-unchanged, on the first spike of the step, between its onset
   (eFEL AP_begin_indices) and its AHP minimum (eFEL min_AHP_indices): (a) maximum dV/dt,
   (b) mean dV/dt, (c) minimum (most negative) dV/dt.
+- min_voltage_between_spikes (a classification feature): eFEL gives one value per interval; the
+  mean over the trace's intervals is taken, a standard choice the paper does not state.
 - Instantaneous frequency readings: claim fig6b-instfreq-1m-lower, (a) from all spikes in the
   step, 1000 over each of the first 10 intervals, neurons with fewer intervals contributing those
   they have; (b) only neurons with at least 11 spikes; (c) eFEL ISI_values, which drops the first
@@ -68,6 +71,26 @@ def list_files():
     r = requests.get(BASE, params={"limit": 500}, timeout=60)
     r.raise_for_status()
     return pd.DataFrame(r.json()["objects"])
+
+
+def kg_samples():
+    """The dataset's subjects and tissue samples from its EBRAINS Knowledge Graph record (public
+    search API): one row per sample, with its subject, the subject's age and its pathology or
+    control attribute."""
+    r = requests.get(f"https://search.kg.ebrains.eu/api/groups/public/documents/{KG_ID}",
+                     timeout=60)
+    r.raise_for_status()
+    rows = []
+    for subj in r.json()["fields"]["specimenBySubject"]["children"]:
+        d = subj["data"]
+        label = ("control" if any(a["value"] == "control" for a in d.get("attributes") or [])
+                 else "; ".join(p["value"] for p in d.get("pathology") or []))
+        for coll in subj.get("children", []):
+            for s in coll.get("children", []):
+                rows.append(dict(sample=s["title"].replace("Tissue sample ", ""),
+                                 subject=subj["title"].replace("Subject ", ""),
+                                 age=d["age"]["value"], label=label))
+    return pd.DataFrame(rows)
 
 
 def read_abf(name):
@@ -248,6 +271,35 @@ def table(df, col, age, currents):
     return pd.DataFrame(rows).set_index("current")
 
 
+def drop_subsets(df, age, k_wt, k_ad):
+    """Every way of leaving out k_wt WT and k_ad AD neurons of an age, as tuples of cells. The
+    dataset holds more neurons than the paper analysed, and which were left out is not known."""
+    from itertools import combinations, product
+
+    d = df[df.age == age].drop_duplicates("cell")
+    wt = sorted(d[d.genotype == "WT"].cell)
+    ad = sorted(d[d.genotype == "AD"].cell)
+    return [a + b for a, b in product(combinations(wt, k_wt), combinations(ad, k_ad))]
+
+
+def subset_table(df, col, age, currents, subsets):
+    """compare() for one feature and age at each current, on the neurons left after each subset
+    of `subsets` is left out: one row per subset and current."""
+    d = df[(df.age == age) & df.current.isin(currents)]
+    wide = d.pivot(index="cell", columns="current", values=col)
+    geno = d.drop_duplicates("cell").set_index("cell").genotype.loc[wide.index].to_numpy()
+    cells = wide.index.to_numpy()
+    rows = []
+    for k, drop in enumerate(subsets):
+        keep = ~np.isin(cells, drop)
+        for cur in currents:
+            v = wide[cur].to_numpy()
+            r = compare(v[keep & (geno == "WT")], v[keep & (geno == "AD")])
+            rows.append(dict(subset=k, dropped=" ".join(drop), current=cur, wt=r["wt"], ad=r["ad"],
+                             p_t=r["p_t"], p_b=r["p_b"]))
+    return pd.DataFrame(rows)
+
+
 def per_mouse(df, col, age, currents):
     """Mean of a feature per mouse, for the break-down by animal."""
     sub = df[(df.age == age) & df.current.isin(currents)]
@@ -278,7 +330,10 @@ def class_samples(df, reading):
 
 def cv_accuracy(X, y, groups, seed, grouped=False):
     """10-fold cross-validated accuracy (%) of 30 bagged trees with random predictor subsets (the
-    Classification Learner 'Bagged Trees' defaults, a standard choice named in the claim)."""
+    Classification Learner 'Bagged Trees' defaults, a standard choice named in the claim). A feature
+    a trace does not have (no spikes) is missing; scikit-learn's trees send missing values down the
+    branch that fits best, where Matlab's use surrogate splits, a difference the paper's tool
+    implies and the claim does not settle."""
     from sklearn.ensemble import RandomForestClassifier
     from sklearn.model_selection import GroupKFold, KFold
 
@@ -397,10 +452,13 @@ def model_errors(sim, exp, window=None):
                 mae=float(np.mean(np.abs(d))))
 
 
-def refit(model, group, traces, max_nfev=400):
-    """Refit the nine parameters to the group's three traces from MODEL_START, minimising the
-    squared error over the three traces (scipy least_squares, trust-region reflective, within
-    MODEL_BOUNDS; a standard least-squares search in place of NEURON's Run Fitter)."""
+def refit(model, group, traces, start=None, max_nfev=400):
+    """Refit the nine parameters to the group's three traces from `start` (MODEL_START, the h.mod
+    defaults, when None), minimising the squared error over the three traces (scipy least_squares,
+    trust-region reflective, within MODEL_BOUNDS; a standard least-squares search in place of
+    NEURON's Run Fitter). nfev counts the evaluations of the error, not those that estimate the
+    Jacobian (9 more per iteration); status 0 means the budget ran out, above 0 that a tolerance
+    was met."""
     def unpack(x):
         return [np.exp(a) if lg else a for a, lg in zip(x, MODEL_LOG)]
 
@@ -409,8 +467,55 @@ def refit(model, group, traces, max_nfev=400):
         return np.concatenate([model.run(group, c, p) - traces[(group, c)][:, 1]
                                for c in (150, 100, 50)])
 
-    x0 = [np.log(a) if lg else a for a, lg in zip(MODEL_START, MODEL_LOG)]
+    start = MODEL_START if start is None else start
+    x0 = [np.log(a) if lg else a for a, lg in zip(start, MODEL_LOG)]
     lo = [np.log(b[0]) if lg else b[0] for b, lg in zip(MODEL_BOUNDS, MODEL_LOG)]
     hi = [np.log(b[1]) if lg else b[1] for b, lg in zip(MODEL_BOUNDS, MODEL_LOG)]
     res = optimize.least_squares(resid, x0, bounds=(lo, hi), max_nfev=max_nfev, diff_step=1e-3)
-    return unpack(res.x), float(np.mean(res.fun ** 2)), res.nfev
+    return dict(params=unpack(res.x), mse=float(np.mean(res.fun ** 2)), nfev=res.nfev,
+                njev=res.njev, status=res.status, message=res.message)
+
+
+def _refit_job(args):
+    root, group, start, max_nfev = args
+    model = IhModel(root)
+    return refit(model, group, modeldb_traces(root), start, max_nfev)
+
+
+def refits(root, jobs, max_nfev=400):
+    """refit() for each (group, start) of `jobs`, one process per job (each loads its own NEURON)."""
+    import multiprocessing
+    from concurrent.futures import ProcessPoolExecutor
+
+    ctx = multiprocessing.get_context("spawn")
+    with ProcessPoolExecutor(len(jobs), mp_context=ctx) as ex:
+        return list(ex.map(_refit_job, [(root, g, s, max_nfev) for g, s in jobs]))
+
+
+def swc_lengths(path):
+    """Total length (um) of the basal (type 3) and apical (type 4) dendrites in an SWC file."""
+    a = np.loadtxt(path, comments="#")
+    pos = {int(r[0]): r for r in a}
+    out = {3: 0.0, 4: 0.0}
+    for r in a:
+        t, parent = int(r[1]), int(r[6])
+        if t in out and parent in pos and int(pos[parent][1]) == t:
+            out[t] += float(np.linalg.norm(r[2:5] - pos[parent][2:5]))
+    return out
+
+
+def hoc_reference_run(root, group, current):
+    """Run the unmodified Figure3D.hoc in a separate nrniv process with the group's parameters and
+    a step of -current pA, and return the somatic voltage at 0.1 ms."""
+    import subprocess
+    import sys
+
+    driver = (f'load_file("Figure3D.hoc")\nobjref rec, f\nrec = new Vector()\n'
+              f'rec.record(&testcell.soma[0].v(0.5), 0.1)\n{group}10m()\n'
+              f'stim2.amp = {-current / 1000.0}\ntstop = 699.8\nrun()\nf = new File()\n'
+              f'f.wopen("ref_out.txt")\nrec.printf(f, "%.6f\\n")\nf.close()\nquit()\n')
+    with open(os.path.join(root, "ref_run.hoc"), "w") as fh:
+        fh.write(driver)
+    nrniv = os.path.join(os.path.dirname(sys.executable), "nrniv")
+    subprocess.run([nrniv, "-nogui", "ref_run.hoc"], cwd=root, check=True, capture_output=True)
+    return np.loadtxt(os.path.join(root, "ref_out.txt"))
