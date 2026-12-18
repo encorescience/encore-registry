@@ -149,11 +149,17 @@ BLOCKED_BY = {
     "other": "Other",
 }
 TIERS = {
-    "runs": "Runs in CI, not yet verified",
-    "agent_verified": "Verified by an independent agent",
-    "human_verified": "Verified by a person",
+    "runs": "Runs in CI, not yet cross-checked",
+    "agent_verified": "Cross-checked by a second AI agent",
+    "human_verified": "Reviewed by a person",
     "author_endorsed": "Endorsed by a paper author",
 }
+# A check mark reads as a person's sign-off, so only the tiers a person stands behind carry one. The short forms are
+# what the lists show (list.js, check, has the same words).
+HUMAN_TIERS = {"human_verified", "author_endorsed"}
+TIER_PENDING = "Not yet cross-checked"
+TIER_SHORT = {"agent_verified": "AI cross-checked", "human_verified": "Reviewed by a person",
+              "author_endorsed": "Endorsed by an author"}
 FINDING_KINDS = {
     "metadata_error": "Metadata error",
     "data_missing": "Data missing",
@@ -880,7 +886,7 @@ def weakest_tier(attempts: list[dict]) -> str:
 
 
 PIPELINE_STEPS = [("paper", "Paper"), ("claims", "Claims"), ("check", "Claims check"),
-                  ("attempt", "Attempt"), ("questions", "Questions"), ("verified", "Verified")]
+                  ("attempt", "Attempt"), ("questions", "Questions"), ("verified", "Cross-checked")]
 
 
 def queue_estimates(q: dict, name=None) -> dict[str, dict]:
@@ -1556,7 +1562,7 @@ def badge_of(data: dict, key: str) -> dict | None:
 def author_badge(data: dict, author: dict) -> dict | None:
     """The badge of a person (docs/badges.md): how many findings of their papers were reproduced, counted as a
     dataset's badge counts them (claims on the datasets, reproduced in full, in current attempts an independent
-    verifier has checked), over all their papers in the registry. None when that is nothing."""
+    AI verifier has checked), over all their papers in the registry. None when that is nothing."""
     papers = []
     for q in author["papers"]:
         n = sum(outcome_counts(a, "paper")["reproduced"] for a in q["live"] if a["tier"] != "runs")
@@ -1724,7 +1730,7 @@ def paper_badges_panel(data: dict, q: dict, root: str) -> str:
     local = f'{root}badge/papers/{e(q["key"])}'
     styles = ([{"name": "Findings reproduced", "src": f"{local}.svg", "svg": badge["svg"], "alt": badge["alt"],
                 "url": badge["url"], "counts": "It counts the paper&rsquo;s findings reproduced in full by attempts "
-                                               "an independent verifier has checked."}] if badge else [])
+                                               "an independent AI verifier has checked."}] if badge else [])
     count = paper_reproduced(data, q)
     if count:
         styles += [{"name": "Reproduced", "src": f"{local}-reproduced.svg", "svg": count["svg"], "alt": count["alt"],
@@ -1948,9 +1954,9 @@ def deprecated_badge() -> str:
 
 
 def tier_badge(tier: str, href: str | None = None) -> str:
-    verified = tier != "runs"
-    text = ("✓ " if verified else "") + (TIERS[tier] if verified else "Not yet verified")
-    css = "tier" + ("" if verified else " pending")
+    checked = tier != "runs"
+    text = ("✓ " if tier in HUMAN_TIERS else "") + (TIERS[tier] if checked else TIER_PENDING)
+    css = "tier" + ("" if checked else " pending")
     return f'<a class="{css}" href="{e(href)}">{e(text)}</a>' if href else f'<span class="{css}">{e(text)}</span>'
 
 
@@ -2357,11 +2363,12 @@ def breakdown(title: str, items: list[tuple[str, int, str]], more: str | None = 
 
 
 def quiet_tier(tier: str) -> str:
-    """Verification as the papers list shows it (list.js, check): a quiet mark when verified, its tier on hover; only
-    the exception, not yet verified, spelled out."""
+    """The check of an attempt as the papers list shows it (list.js, check): quiet words that say who checked it, its
+    tier on hover, with a check mark only where a person did; the exception, not yet cross-checked, spelled out."""
     if tier == "runs":
-        return '<span class="tier pending">Not yet verified</span>'
-    return f'<span class="verified" title="{e(TIERS[tier])}"><span aria-hidden="true">✓</span> Verified</span>'
+        return f'<span class="tier pending">{TIER_PENDING}</span>'
+    mark = '<span aria-hidden="true">✓</span> ' if tier in HUMAN_TIERS else ""
+    return f'<span class="verified" title="{e(TIERS[tier])}">{mark}{TIER_SHORT[tier]}</span>'
 
 
 def attempt_row(a: dict, root: str, share: bool = False, paper: dict | None = None, data: dict | None = None) -> str:
@@ -2536,7 +2543,7 @@ def page_overview(data: dict) -> str:
         (f"{n_papers:,}", "papers attempted", "../papers/?status=attempted"),
         (f'{len(current):,} <span class="of">of {in_queue}</span>', "datasets attempted", "../datasets/"),
         (f"{n_claims:,}", "claims attempted", "../papers/?status=attempted"),
-        (f"{verified:,}", "datasets independently verified",
+        (f"{verified:,}", "datasets cross-checked by a second AI agent",
          "../papers/?tier=agent_verified,human_verified,author_endorsed"),
         (f'{len(r["findings"]):,}', "findings about the data", "../datasets/"),
     ]
@@ -2585,7 +2592,7 @@ def page_overview(data: dict) -> str:
                   "../papers/?has=blocked"),
         breakdown("Findings about the data", ordered(kinds, FINDING_KINDS, lambda k: f"../datasets/?found={k}"),
                   "../datasets/"),
-        breakdown("Verification of attempted datasets",
+        breakdown("Cross-checks of attempted datasets",
                   ordered(tiers, TIERS, lambda k: f"../papers/?status=attempted&tier={k}"),
                   "../papers/?status=attempted"),
     ])
@@ -2606,7 +2613,7 @@ def page_overview(data: dict) -> str:
     recent_html = "".join(attempt_row(a, "../", paper=its(a), data=data) for a in recent) or '<p class="empty">No attempts yet.</p>'
     top_html = ("".join(attempt_row(a, "../", share=True, paper=its(a), data=data)
                         for a in once_a_paper(most_reproduced(attempts, n=24)))
-                or '<p class="empty">No verified attempt yet.</p>')
+                or '<p class="empty">No cross-checked attempt yet.</p>')
 
     dashboard = progress_panel(data)
     body = f'''<header class="page" id="top">
@@ -2632,13 +2639,13 @@ def page_overview(data: dict) -> str:
     <div class="tabs" role="tablist"><button type="button" role="tab" data-panel="most-reproduced" aria-selected="true">Most
       reproduced</button><button type="button" role="tab" data-panel="latest" aria-selected="false">Latest</button></div>
     <section class="tabpanel" id="most-reproduced"><h2>Most reproduced</h2>
-      <p class="sub small"><a class="more" href="../papers/?status=attempted&amp;sort=-reproduced">See all</a>Verified
-      attempts with at least {TOP_MIN_CLAIMS} claims on the dataset, by the share of claims reproduced; a partial
+      <p class="sub small"><a class="more" href="../papers/?status=attempted&amp;sort=-reproduced">See all</a>Attempts
+      a second AI agent has cross-checked, with at least {TOP_MIN_CLAIMS} claims on the dataset, by the share of claims reproduced; a partial
       reproduction counts as half.</p>
       <div class="results">{top_html}</div></section>
     <section class="tabpanel" id="latest"><h2>Latest attempts</h2>
       <p class="sub small"><a class="more" href="../papers/?status=attempted&amp;sort=-date">See all</a>The most recent attempts,
-      verified or not.</p>
+      cross-checked or not.</p>
       <div class="results">{recent_html}</div></section>
   </div>
 </main>'''
@@ -4614,10 +4621,10 @@ LISTS = {
         "title": "Papers", "noun": "papers", "data": "data/papers.json",
         "intro": "Every paper the registry tests, on the datasets its data are in: the paper the data were published "
                  "with, or a paper that reuses them. Each opens the page of its results: every claim and its "
-                 "outcome, the notebooks, what was found about the data, and the verification. Search finds a "
+                 "outcome, the notebooks, what was found about the data, and the cross-check by a second AI agent. Search finds a "
                  "paper by its datasets too, by identifier or by name.",
         "facets": [("status", "Status"), ("journal", "Journal"), ("relation", "Data"), ("archive", "Archive"),
-                   ("has", "Has a claim that is"), ("blocked_by", "Has a claim blocked by"), ("tier", "Verification"),
+                   ("has", "Has a claim that is"), ("blocked_by", "Has a claim blocked by"), ("tier", "Cross-check"),
                    ("found", "Findings about the data"), ("converted", "Converted by"),
                    ("technique", "Technique"), ("species", "Species")],
         "sorts": [("-reproduced", "Most reproduced"), ("-date", "Most recently attempted"), ("byline", "First author"),
@@ -4676,7 +4683,7 @@ def page_list(data: dict, kind: str) -> str:
         "labels": {
             "outcome": outcome_labels, "has": {**outcome_labels, "(none)": "Not attempted"},
             "blocked_by": {**BLOCKED_BY, "(none)": "No blocked claim"},
-            "tier": {**TIERS, "runs": "Not yet verified", "(none)": "Not attempted"},
+            "tier": {**TIERS, "runs": TIER_PENDING, "(none)": "Not attempted"},
             "status": {**STATUS, "claims": "Claims read, not yet attempted"} if kind == "papers" else STATUS,
             "found": {CHANGES_RESULTS: CHANGES_LABEL, **FINDING_KINDS, "(none)": "None recorded"},
             "tested": {**VERSION_STATES, "(none)": "Attempt set aside, to redo"},
@@ -4934,6 +4941,28 @@ def response_item(data: dict, r: dict, root: str, where: str = "") -> str:
             f'<a href="{e(r["url"])}">Read it in full</a></p></li>')
 
 
+def review_status(data: dict, atts: list[dict], paper: dict | None = None, attempt: dict | None = None) -> str:
+    """One line under a record's title that says who made what the page shows and whether a person has reviewed it:
+    a status that changes when someone does, not a disclaimer. A person's review is the tier of the attempts (a
+    person's verification, an author's endorsement) or, on a paper's page, a confirmed response from an author."""
+    made = ("Made by AI agents." if all(a.get("kind") != "person" for a in atts) else
+            "Made by a person." if all(a.get("kind") == "person" for a in atts) else "Made by AI agents and people.")
+    tier = weakest_tier(atts)
+    rs = [r for r in (data.get("responses") or {}).get(paper["key"], [])
+          if r["shown"] and r["author"] and (not attempt or r["attempt"] in ("", attempt["id"]))] if paper else []
+    n = len({r["url"] for r in rs})
+    if tier == "author_endorsed":
+        review = "endorsed by an author of the paper."
+    elif tier == "human_verified":
+        review = "reviewed by a person."
+    elif n:
+        review = (f'<a href="#author-responses">{n} response{"" if n == 1 else "s"} from the paper&rsquo;s '
+                  f'authors</a>.')
+    else:
+        review = "none yet."
+    return f'<p class="review-status"><strong>{made}</strong> Human review: {review}</p>'
+
+
 def responses_block(data: dict, paper: dict, attempt: dict | None = None, root: str = "") -> str:
     """The confirmed responses to a paper's attempts, and how many await confirmation: on the paper's page all of
     them, on an attempt's page those to that attempt or to the paper's attempts in general."""
@@ -4947,7 +4976,7 @@ def responses_block(data: dict, paper: dict, attempt: dict | None = None, root: 
     items = "".join(response_item(data, r, root) for r in shown)
     wait = (f'<p class="sub small">{waiting} response{"s" if waiting != 1 else ""} from someone who says they are an author '
             f'await{"" if waiting != 1 else "s"} confirmation.</p>') if waiting else ""
-    return (f'<div class="author-responses"><h2>Responses from the paper&rsquo;s authors</h2>'
+    return (f'<div class="author-responses" id="author-responses"><h2>Responses from the paper&rsquo;s authors</h2>'
             f'{"<ul>" + items + "</ul>" if items else ""}{wait}<p class="sub small">An author can say whether the '
             f'outcomes are right with the form linked under this ("Respond to this attempt"). '
             f'<a href="{PROTOCOL_BLOB}/docs/author-responses.md">Handling of responses</a>.</p></div>')
@@ -5250,7 +5279,7 @@ def page_dataset(data: dict, key: str) -> str:
     reproduced = (f'<p class="lede reproduced-line"><strong>{badge["reproduced"]}</strong> finding'
                   f'{"" if badge["reproduced"] == 1 else "s"} reproduced from this dataset'
                   + (f', in {len(badge["papers"])} papers' if len(badge["papers"]) > 1 else "")
-                  + '. <span class="muted small">Reproduced in full, by attempts an independent verifier checked.</span></p>') if badge else ""
+                  + '. <span class="muted small">Reproduced in full, by attempts an independent AI verifier checked.</span></p>') if badge else ""
     body = f'''<header class="page">
   <p class="crumbs"><a href="{root}datasets/">Datasets</a> / {e(dataset_label(key))}</p>
   <div class="dhead"><h1>{e(name)}</h1></div>
@@ -5472,8 +5501,8 @@ def page_dandiset(data: dict, dandiset: str, attempt: dict | None = None, paper:
         if len(atts) > 1:
             verification_html += f'<p class="sub small" style="margin:14px 0 0">Attempt {e(a["id"])}</p>'
         if not a["verifications"]:
-            verification_html += ('<p class="muted" style="margin-top:14px">Not yet checked by an independent '
-                                  'verifier.</p>')
+            verification_html += ('<p class="muted" style="margin-top:14px">Not yet cross-checked by a second, '
+                                  'independent agent.</p>')
             continue
         rounds = ""
         for i, v in enumerate(a["verifications"], 1):
@@ -5710,7 +5739,7 @@ def page_dandiset(data: dict, dandiset: str, attempt: dict | None = None, paper:
                 *([("notes", "Notes on the paper", len(notes) + len(questions))] if notes else []),
                 *([] if paper else [("findings", "Findings about the data", len(all_findings))]),
                 *([("questions", "Questions", len(questions))] if questions and not notes else []),
-                ("notebooks", "Notebooks", n_notebooks), ("verification", "Verification", n_rounds),
+                ("notebooks", "Notebooks", n_notebooks), ("verification", "Cross-check", n_rounds),
                 ("differences", "Method differences", len(deviations)), ("provenance", "Provenance", None)]
     # Findings about the data belong to the dataset: on a paper's page, a pointer to its datasets' pages.
     if paper:
@@ -5823,7 +5852,7 @@ def page_dandiset(data: dict, dandiset: str, attempt: dict | None = None, paper:
                # page, are in the crumbs just above it, so they are not said again.
                + (f'<p class="eyebrow">{e(journal_name(paper["doi"]))}</p>' if journal_name(paper["doi"]) else "")
                + f'<div class="dhead"><h1>{e(paper["title"])}</h1></div>'
-               f'{authors_html(data, paper["doi"], root)}')
+               f'{authors_html(data, paper["doi"], root)}{review_status(data, atts, paper, one)}')
         # The result leads (the outcomes and the summary); what the paper is and which data were used are in a
         # column at the side, which goes under the result on a narrow screen.
         side = (f'<aside class="phead-side" aria-label="About the paper and its data">'
@@ -5835,7 +5864,7 @@ def page_dandiset(data: dict, dandiset: str, attempt: dict | None = None, paper:
     else:
         top = (f'<p class="crumbs"><a href="{root}papers/">Papers</a> / {crumb}</p>'
                f'<div class="dhead"><h1>{e(dataset_label(dandiset))}</h1>{tier_badge(tier, tier_link)}</div>'
-               f'<p class="sub">{e(name)}</p>')
+               f'<p class="sub">{e(name)}</p>{review_status(data, atts)}')
     if paper:
         header = f'''<header class="page">
   {top}
@@ -5877,7 +5906,7 @@ def page_dandiset(data: dict, dandiset: str, attempt: dict | None = None, paper:
     <p class="sub small" style="margin-top:12px">Every registered entry that uses {"the paper&rsquo;s datasets" if paper else "this dataset"}. An entry can hold
     several notebooks, and can use more than one dataset.</p>
     {notebooks_html}</section>
-  <section class="tabpanel" id="verification"><h2>Verification</h2>{verification_html}</section>
+  <section class="tabpanel" id="verification"><h2>Cross-check by a second AI agent</h2>{verification_html}</section>
   <section class="tabpanel" id="differences"><h2>Method differences</h2>
     <p class="sub small" style="margin-top:12px">How the tests differed from the paper’s method or data, and the claims
     each applies to.</p>
