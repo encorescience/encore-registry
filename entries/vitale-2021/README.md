@@ -37,8 +37,9 @@ by exactly -15 mV, and the paper's voltage features lie 15 mV below the files. T
 state this shift; features are extracted here on the shifted traces, with the unshifted ones as a
 variant. The dataset holds six more recordings than the paper analysed, and all are used. Which six
 the paper left out is not known; leaving out every possible set of that size changes the 10-month
-outcomes of the time constant, the sag and the AP width on half of the sets or more, while the
-4-month outcomes stay as they are.
+outcomes of the time constant, the sag and the AP width on half of the sets or more. The 4-month
+outcomes of the time constant, the AP width and the spike count stay the same on every set, and
+the 4-month sag outcome on 1694 of 1768.
 
 Checks made on the data: counts of files, mice and investigators per group against the Methods; the
 protocol, sampling rate, units, step currents and timing in every file; the pre-step baseline
