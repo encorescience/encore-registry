@@ -1,0 +1,672 @@
+schema_version: 3
+id: celotto-2020-01
+datasets:
+- archive: ebrains
+  id: qfzk-fxs
+  version: v2
+  doi: 10.25493/QFZK-FXS
+  relation: primary
+paper: doi:10.3390/mps3010014
+date: 2026-12-17
+entry: celotto-2020
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-5
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/49957329867
+outcomes:
+- claim: fig5-mask-counts
+  outcome: reproduced
+  assumed: true
+  notebook: reproduce_celotto_2020.ipynb
+  output: claim:fig5-mask-counts
+  measured:
+  - 5564
+  - 1441
+  notes: With the top 20 rows cut and the mask drawn at Otsu's level of each set's mean image, 9 of 16 sets have
+    both counts within tolerance when a macro-pixel needs one valid pixel (O4 a) and 5 of 16 when it needs four
+    (O4 b). Keta2 t6 has 5564 pixels in its mask and 1441 (O4 a) or 1338 (O4 b) macro-pixels; the measured values
+    are that set's. Mask counts range from 4333 to 5729 over the sets. At 0.9 and 1.1 times the level the counts
+    move by about 230 to 360 pixels, so the match shows a mask of the same extent and does not identify the set the
+    paper showed.
+  deviations:
+  - The mask is automatic; the paper drew it by hand (Section 2.2, Image initialization, "cannot be fully
+    automatized"). Assumed, as a standard level for a bright object on a dark background, that the
+    find_contours contour is drawn on the set's mean image at Otsu's threshold, the contour enclosing the
+    largest area.
+  - The crop keeps rows 20 to 99 (80 x 100 pixels). The Figure 5 legend gives 100 x 80 pixels without saying
+    which side was cut; Section 2.1 says the incomplete parts of the other hemisphere were cut, and the midline
+    band lies in the top rows (the descriptor says up is medial). Assumed.
+- claim: fig12a-keta1-peak
+  outcome: reproduced
+  notebook: reproduce_celotto_2020.ipynb
+  output: claim:fig12a-keta1-peak
+  measured: 1.725
+  notes: Under reading (a), set t8 peaks at 1.725 Hz under every O2 and O3 reading, inside 1.53 to 1.87 Hz. The
+    other Keta1 sets peak at 0.55 to 1.4 Hz above 0.5 Hz (t1 peaks at 0.05 Hz over all frequencies). Under
+    reading (b) the average of the eight sets peaks at 1.0 Hz (magnitude) or 1.225 Hz (power), out of
+    tolerance. The criterion accepts a match under either reading, so the outcome rests on one set of eight.
+  deviations:
+  - Keta1 t4 has 971 frames; for the average of sets its spectrum is interpolated onto the 1000-frame frequency
+    grid.
+- claim: fig12b-keta2-peak
+  outcome: not_reproduced
+  notebook: reproduce_celotto_2020.ipynb
+  output: claim:fig12b-keta2-peak
+  measured: 1.3
+  notes: No Keta2 set peaks inside 1.71 to 2.09 Hz under any O2 and O3 reading; the per-set peaks are 0.9 to 1.5
+    Hz. The average of the eight sets peaks at 1.3 Hz under all four readings (the measured value).
+- claim: fig12-spectra-similar
+  outcome: reproduced
+  notebook: reproduce_celotto_2020.ipynb
+  output: claim:fig12-spectra-similar
+  notes: The peaks of the eight-set averages differ by 0.300 Hz (magnitude, 1.0 against 1.3 Hz) or 0.075 Hz
+    (power), and the medians of the per-set peaks by 0.150 Hz (1.175 against 1.325 Hz), all in the delta band and
+    below 0.56 Hz. The peaks agree with each other, not with the paper's 1.7 and 1.9 Hz.
+- claim: sec31-low-frequency-band
+  outcome: reproduced
+  notebook: reproduce_celotto_2020.ipynb
+  output: claim:sec31-low-frequency-band
+  notes: For the spectra averaged over sets the largest value from 3 to 12.5 Hz is 0.181 to 0.211 of the peak
+    (reading a), and the power from 3 to 12.5 Hz is 0.061 to 0.084 of that from 0.5 to 3 Hz (reading b), with and
+    without normalization. Every single set passes both readings (largest ratio 0.344, normalized 0.370). The
+    attribution to anesthesia depth is not tested.
+- claim: fig10-collective-waves
+  outcome: reproduced
+  notebook: reproduce_celotto_2020.ipynb
+  output: claim:fig10-collective-waves
+  notes: Over the O1 readings (N = 6, N = 3, and a zero-phase N = 6 variant), the three O5 initial lags and both
+    readings of the lag reduction, global waves are found in both mice and the median interval between successive
+    waves is 0.642 to 1.754 s. With the lag reduced only inside the waves that break unicity (main reading)
+    WaveHunt finds 363 to 450 global waves per mouse (27 to 74 per set) holding 66 to 83% of the transitions,
+    median interval 0.664 to 0.753 s, median duration 0.13 to 0.15 s. With one lag for all waves of a set it finds
+    86 to 233 per mouse (0 to 62 per set) holding 15 to 39% of the transitions, median interval 0.642 to 1.754 s,
+    median duration 0.04 to 0.07 s. The reduction reaches unicity in every set at final lags of 0.09 to 1.8 ms.
+    The first run stopped the reduction at 5 ms (459 to 487 waves per mouse under the main reading, 79 and 61 of the main reading's
+    global waves holding a pixel twice); that run is kept as a variant.
+  deviations:
+  - The paper's WaveHunt is MATLAB code that is not public (cited to its reference 29). It is written here as
+    Section 2.2 describes it, the lag reduced by 25% "until every identified wave respects the unicity
+    principle", with no lower limit. The text does not say whether the reduced lag is shared by all waves of a
+    set or applied only inside waves that break unicity; both are run and give the same outcome. The second is
+    the main reading, because one shared lag ends below 2 ms and splits waves that already respected unicity.
+  - A wave's time is the mean of its transition times, a standard choice that cannot change the outcome at these
+    intervals.
+- claim: fig13-origin-frontal
+  outcome: reproduced
+  assumed: true
+  notebook: reproduce_celotto_2020.ipynb
+  output: claim:fig13-origin-frontal
+  notes: With anterior to the left of the images (mirrored orientation), more than half of the origin entries
+    lie in the anterior half in both mice under all 12 O1 and O5 readings (reading b; Keta1 0.569 to 0.673, Keta2
+    0.669 to 0.811) and in the anterior third under 6 of 12 (reading a; Keta1 0.454 to 0.577, Keta2 0.392 to
+    0.662), and Keta1 has local maxima in the posterior medial third under all 12. Under the main reading the
+    anterior third holds 0.577 and 0.662, and per set 0.449 to 0.811. With anterior to the right, as the
+    descriptor's first sentence reads, the anterior third holds 0.094 to 0.316 and the anterior half at most
+    0.413, and the claim fails. The local-maximum test is met in both mice (Keta2 has 27 to 36 such maxima) and
+    does not discriminate; the peak of the posterior medial third relative to the map maximum does with the lag
+    reduced inside waves (Keta1 0.490 to 0.714, Keta2 0.136 to 0.286) but not with one lag for all waves (Keta2
+    0.379 to 0.857). Origins concentrate on the edge of the field of view; the two macro-pixels nearest the edge
+    hold 0.229 to 0.415 (Keta1) and 0.179 to 0.346 (Keta2) of the entries, against 0.186 and 0.170 of the
+    pixels, and without them the anterior third holds more than half in both mice under 4 of 12 readings (a
+    variant outside the criterion). The wider frontal spread of Keta1 is not seen by the count of nonzero
+    anterior-third pixels (Keta1 324 to 353, Keta2 375 to 410). The descriptor's figure of the field of view does
+    not settle the orientation.
+  deviations:
+  - Assumed that the anterior end is to the left of the images. The data descriptor says "left = caudal up =
+    medial" and also that the images show the right hemisphere "specular due to the camera optics"; with medial
+    up, a mirror image of a right hemisphere has its anterior end to the left. The paper calls the visible
+    hemisphere the left one (Section 2.1, "In every analyzed image the left cerebral hemisphere ... is clearly
+    visible"), which with medial up also places anterior to the left. Both orientations are shown; the outcome
+    depends on this choice. A question for the paper's authors (findings).
+  - Assumed that a macro-pixel at the same image position is the same cortex in all sets of a mouse (same
+    capture region in every set; mean images of the sets of a mouse correlate at 0.975 to 1.0 in Keta1 and 0.785 to 1.0 in Keta2). Per-set results
+    are shown.
+  - The thirds are of the extent of the valid macro-pixels along each axis, and "local maximum" is a 3 x 3
+    neighbourhood maximum with a nonzero count; the smoothed map (Gaussian, one macro-pixel) is a variant. These
+    are the criterion's terms made concrete.
+- claim: fig14a-keta1-speed
+  outcome: reproduced
+  notebook: reproduce_celotto_2020.ipynb
+  output: claim:fig14a-keta1-speed
+  measured: 28.2
+  notes: Main reading (N = 6, initial lag one period of the set's peak, lag reduced inside the waves that break
+    unicity, O6 a, waves pooled) 28.20 mm/s, SD 11.20 over 421 waves. Over all 72 combinations of O1, O5, lag
+    rule, O6 and pooling the mean is 20.80 to 35.87 mm/s and within 26 ± 8 in 56; the 16 outside all use one lag
+    for all waves of a set (N = 6, or N = 3 with per-set means), where the waves are fragments of 0.04 to 0.07 s.
+    No wave had a pixel with zero gradient, so O6 (a) and (b) coincide. The SD over waves is 11.2 under N = 6 and
+    8.1 under N = 3 (main lag rule), against the paper's 8. With the reduction stopped at 5 ms (the first run)
+    the mean was 27.00 mm/s.
+  deviations:
+  - d is 0.1 mm, the macro-pixel spacing from the paper's 50 um pixels (Section 2.1); the files do not give the
+    pixel size.
+- claim: fig14b-keta2-speed
+  outcome: reproduced
+  notebook: reproduce_celotto_2020.ipynb
+  output: claim:fig14b-keta2-speed
+  measured: 31.07
+  notes: Main reading 31.07 mm/s, SD 9.65 over 449 waves. Over all 72 combinations 25.05 to 37.40 mm/s, all
+    within 30 ± 8. The SD over waves is 9.6 under N = 6 and 5.6 under N = 3 (main lag rule), against the paper's
+    8. With the reduction stopped at 5 ms (the first run) the mean was 30.56 mm/s.
+  deviations:
+  - d is 0.1 mm from the paper's 50 um pixels, as for fig14a-keta1-speed.
+- claim: fig14-speeds-consistent
+  outcome: reproduced
+  notebook: reproduce_celotto_2020.ipynb
+  output: claim:fig14-speeds-consistent
+  notes: The two means differ by 2.87 mm/s under the main reading, below the smaller SD (9.65), and by 0.06 to
+    4.25 mm/s over all 72 combinations, each below the smaller SD of that reading.
+- claim: fig15-excitability-means
+  outcome: not_reproduced
+  notebook: reproduce_celotto_2020.ipynb
+  output: claim:fig15-excitability-means
+  measured:
+  - 29.41
+  - 33.93
+  notes: Under the main reading (N = 6, normalized after the filter, all minima, time in s) the mean quadratic
+    coefficient is 29.41 (SD 17.87) for Keta1 and 33.93 (SD 17.28) F/Fmax per s^2 for Keta2, the measured values.
+    Over the 24 readings (O1, O2, O7 minima, time in s, frames or ms) the means are 17.05 to 34.54 and 19.48 to
+    38.06 per s^2 (0.027 to 0.061 per frame squared), and the Keta2 mean is 0.999 to 1.255 times the Keta1 mean.
+    No reading matches the printed values, and none puts both means on 1.0 ± 0.6 and 1.5 ± 0.5 with a shared
+    power of ten. Dividing by the absolute maximum (a variant) lowers the means by up to a fifth (0.82 times under
+    the main reading) and matches no reading either. The two means are compatible (difference below the sum of
+    SDs) under every reading.
+  deviations:
+  - The parabola is a least-squares fit to the five frames centred on each minimum (Section 2.2); its quadratic
+    coefficient is in F/Fmax per unit time squared. Minima within two frames of either end of a set are dropped,
+    a standard choice.
+  - Each macro-pixel is divided by its maximum (pipeline step 5). Section 3.1 says "absolute maximum value";
+    division by the maximum of the absolute value is run as a variant, and asked of a reader
+    (questions/celotto-2020.yaml).
+- claim: fig15-excitability-skewed
+  outcome: not_reproduced
+  notebook: reproduce_celotto_2020.ipynb
+  output: claim:fig15-excitability-skewed
+  notes: No reading gives positive skewness with the median below the mean in both mice. Skewness ranges from
+    -0.467 to 0.191 and excess kurtosis from -1.119 to 0.056 over the 16 mouse and reading rows, and the median
+    is above the mean in 15 of 16; under the main reading Keta1 0.159 (median 29.94, mean 29.41) and Keta2 -0.037
+    (median 34.99, mean 33.93). The 95th percentile is 1.5 to 2.0 times the mean. Under the absolute-maximum
+    normalization, a variant, one reading (N = 3, O2 a, minima in global waves) has positive skewness with the
+    median below the mean in both mice (skewness 0.154 and 0.187); whether that normalization is a reading is
+    asked of a reader (questions/celotto-2020.yaml).
+- claim: fig16-excitability-map-central
+  outcome: not_reproduced
+  notebook: reproduce_celotto_2020.ipynb
+  output: claim:fig16-excitability-map-central
+  notes: Under all 16 mouse and reading rows the macro-pixel of highest mean excitability lies in rows 0 to 9 of
+    40 (the medial edge), so reading (a) fails. The centroid of the top decile lies in rows 2.9 to 13.2; it is in
+    the middle third in one row (Keta1, N = 3, O2 a, minima in global waves) and not for Keta2 under the same
+    reading, so reading (b) fails. Leaving out a two-macro-pixel border (a variant outside the criterion) puts the
+    top-decile centroid in the central region in both mice under that one reading and in neither under the other
+    seven.
+  deviations:
+  - The map pools the eight sets of a mouse by image position, as for fig13-origin-frontal.
+- claim: fig17-simulated-spectrum
+  outcome: reproduced
+  notebook: reproduce_celotto_2020.ipynb
+  output: claim:fig17-simulated-spectrum
+  notes: Reading (a), the simulated peak within 10% of the experimental peak of the same set, holds for 6 of 8
+    Keta2 sets under both Down rates and all five seeds (fails t2, 1.385 against 1.175 Hz, and t9, 0.744 against
+    0.900 Hz). Reading (b), r above 0.9 from 0.5 to 12.5 Hz, holds in 3 (Down rate 1) and 5 (Down rate 5) of 8
+    sets under every seed; r is 0.773 to 0.944 over all runs. The paper ran one set, which it does not name; as
+    for fig5-mask-counts and fig12a-keta1-peak, the claim is counted as holding when it holds in a set, and it
+    holds in most. The first run recorded this as partial. With the Figure 11 kernel (mu 2.5, sigma 0.5) (a)
+    holds in 7 and 6 of 8 sets. The agreement is partly built in, since the simulation is driven by the set's own
+    transition times.
+  deviations:
+  - The Toy Model is written from Sections 2.3, 3.2 and Table 1 with the readings of O9; equations 4 to 6 are
+    missing from the text read. The kernel is a lognormal density in steps of 40 ms (mu 2.2, sigma 0.91), 2 s
+    long. The Down rate is not given; 1 and 5 spikes per neuron per second are both run.
+  - The simulation runs on the macro-pixel grid, so the 2 x 2 averaging (step 2) is not applied to the simulated
+    signal again, a standard choice.
+  - The experimental transition times that drive the model are all minima of the N = 6 filtered signal, with no
+    WaveHunt selection (Section 3.4, "the experimental collection of transition times").
+- claim: fig18-simulated-signal
+  outcome: not_reproduced
+  notebook: reproduce_celotto_2020.ipynb
+  output: claim:fig18-simulated-signal
+  measured: 5.39
+  notes: No run (8 Keta2 sets, 2 Down rates, filtered and unfiltered signals, 5 seeds) gives a median absolute lag
+    over pixels within 2.93 ± 0.293 ms under either refinement. The medians range from 5.4 to 518.6 ms (parabola)
+    and 5.0 to 400 ms (band-limited interpolation), and depend on the set; the smallest, the measured value, is
+    in t6 (5.39 ms); the other sets give 22 to 130 ms, and t9 has almost no correlation. In t9 up to 97% of the
+    pixels have the correlation peak on the edge of the ± 10 frame search window, so its lags are not real lags;
+    in the other sets at most 0.9% do. Leaving those pixels out, the medians are 5.4 to 131.5 ms and none is
+    within tolerance. The median correlation at the peak is positive in every run, 0.014 to 0.628.
+  deviations:
+  - The interpolated lag uses the band-limited interpolation of the circular cross-correlation at 1 ms steps,
+    which equals the cross-correlation of signals upsampled by FFT; the parabola uses the linear
+    cross-correlation within ± 10 frames (± 400 ms), a standard choice; pixels whose peak falls on the edge of
+    that window are counted and shown.
+- claim: fig19b-simulated-speed
+  outcome: not_reproduced
+  assumed: true
+  notebook: reproduce_celotto_2020.ipynb
+  output: claim:fig19b-simulated-speed
+  measured: 4.75
+  notes: Pooled over the eight Keta2 sets, the simulated mean speed is 4.75 mm/s (SD 0.58) with Down rate 1 and
+    8.32 mm/s (SD 1.36) with Down rate 5 under the main reading and the claim seed (measured, Down rate 1), and
+    4.38 to 13.29 mm/s over all readings and seeds; 4.6 to 8.8 mm/s per set. It is below Keta2 (31.07 mm/s) by
+    far more than the sum of SDs. The simulated speed rises with the Down rate, which the paper does not give.
+    Outside the two rates of O9 (main reading, drawn from the claim seed plus 5000, which gives 4.79 mm/s at Down rate 1), 20 spikes per neuron per second gives 13.55 ± 3.26
+    mm/s (in tolerance, but further from Keta2 than the sum of SDs), 50 gives 18.34 ± 5.90 and 100 gives 22.45 ±
+    8.22 mm/s, both meeting every condition of the criterion. At those rates the simulated excitability maps
+    have significant structure in all 8 sets and no set is closer to Gaussian than Keta2 (reading a of fig19a).
+  deviations:
+  - As for fig17-simulated-spectrum (Toy Model readings, Down rate).
+  - The outcome rests on the Down rates of O9 (1 and 5 spikes per neuron per second), which the paper does not
+    give. A sweep to 100 is shown, and whether O9 should go beyond 5 is asked of a reader
+    (questions/celotto-2020.yaml).
+- claim: fig19a-simulated-excitability-gaussian
+  outcome: not_reproduced
+  assumed: true
+  notebook: reproduce_celotto_2020.ipynb
+  output: claim:fig19a-simulated-excitability-gaussian
+  notes: Under reading (a) the Keta2 distribution of all minima has skewness -0.037 and excess kurtosis -0.791;
+    no simulated set has both smaller in absolute value (0 of 8 for each Down rate and seed; simulated absolute
+    skewness 0.186 to 0.501 for the claim seed). Under reading (b), the driving set, 3 or 4 of 8 sets pass.
+    Against the Keta2 distributions of the other O1, O2 and O7 readings, reading (a) passes in no set under the
+    four with N = 3, and with N = 6 it passes in 0 of 8 (Down rate 1) and 0 to 2 of 8 (Down rate 5) under O2 a
+    and minima in global waves, in 0 of 8 and 4 of 8 under O2 b and all minima (Keta2 skewness -0.268), and in 6 to
+    7 of 8 and 4 to 5 of 8 under O2 b and minima in global waves (Keta2 skewness -0.467). At Down rates of 10 to 100 (outside O9) no set passes
+    reading (a). The Keta2 distribution found here is near symmetric, unlike the asymmetric one the paper
+    describes (fig15-excitability-skewed was not reproduced), which bears on the comparison.
+  deviations:
+  - The readings differ in outcome; reading (a) is adopted because Section 3.4 compares the simulated histogram
+    with Figure 15b, the Keta2 histogram over all its data. Reading (b) is shown.
+- claim: sim-excitability-map-random
+  outcome: partially_reproduced
+  assumed: true
+  notebook: reproduce_celotto_2020.ipynb
+  output: claim:sim-excitability-map-random
+  notes: Moran's I of the simulated maps is -0.015 to 0.321, against 0.827 to 0.954 for the Keta2 maps (p =
+    0.001 each). The structure is not significant in 4 to 6 of 8 sets with Down rate 1 (6 under the claim seed,
+    4, 5, 6 and 4 under the other seeds) and in 1 of 8 with Down rate 5 under every seed. The absence holds in
+    some sets and not in others under both Down rates and every seed. At Down rates of 20 to 100 (outside O9)
+    every set has significant structure.
+  deviations:
+  - The outcome rests on the Down rates of O9, which the paper does not give (as for fig19b-simulated-speed).
+  - The permutation test is one-sided (structure larger than chance), with 1000 permutations drawn from the
+    claim's second generator.
+findings:
+- kind: metadata_error
+  about: data
+  severity: major
+  statement: The data descriptor gives the image orientation two ways that disagree. It says "The images are
+    oriented in the following directions left = caudal up = medial", and then that the images show the right
+    hemisphere "specular due to the camera optics"; with medial up, a mirror image of a right hemisphere has its
+    anterior end to the left. The paper calls the imaged hemisphere the left one. Which end is anterior decides
+    where the waves start (fig13-origin-frontal); the files hold no orientation or atlas registration.
+  notebook: reproduce_celotto_2020.ipynb
+  output: finding-descriptor-orientation
+  versions:
+  - v1
+  - v2
+- kind: data_missing
+  about: data
+  severity: minor
+  statement: Set t4 of GCaMP6f_Ketamine I holds 971 frames, numbered 30 to 1000, its capture times starting at
+    1.16 s; frames 1 to 29 are missing. The paper describes eight sets of 1000 frames per mouse.
+  notebook: reproduce_celotto_2020.ipynb
+  output: finding-keta1-t4-frames
+- kind: metadata_error
+  about: data
+  severity: minor
+  statement: The folder listing (FolderStructure-18-03-2020-153606.txt) lists three sets per mouse (t1 to t3, and
+    t1, t2, t4), where v2 holds eight. The metadata sheet lists tissue samples Ketamine I t1 to t3 and Ketamine
+    II t1 to t3 (there is no Ketamine II t3), three subjects where there are two folders, and the strain
+    C57BL/6J-Tg(Thy1-GCaMP6f)GP5.5Dkim/J where the paper names GP5.17. The descriptor names the folders
+    GCaMP6f_Keta1 and GCaMP6f_Keta2; they are GCaMP6f_Ketamine I and GCMaP6f_Ketamine II.
+  notebook: reproduce_celotto_2020.ipynb
+  output: finding-folder-listing
+  versions:
+  - v1
+  - v2
+- kind: metadata_insufficient
+  about: data
+  severity: minor
+  statement: The pixel size is not in the files (the TIFF calibration is in pixels with factor 1), and the data
+    descriptor's "field of view of 5,2 mm2" for 100 x 100 pixels does not match the paper's 50 um pixels and 5 mm
+    x 5 mm field. Speeds rest on the paper's value.
+  notebook: reproduce_celotto_2020.ipynb
+  output: finding-pixel-size
+  versions:
+  - v1
+  - v2
+- kind: methods_unavailable
+  about: paper
+  statement: For the paper's authors. Which end of the images is anterior in Figures 1, 13 and 16? The data
+    descriptor says left is caudal and also that the images are mirror images of the right hemisphere; the paper
+    calls the visible hemisphere the left one. This attempt assumed anterior is to the left; with anterior to the
+    right the frontal origin of the waves (Figure 13) is not found.
+- kind: methods_unavailable
+  about: paper
+  statement: For the paper's authors. The CaImanSWAP and WaveHunt code is not linked. Which initial time lag did
+    WaveHunt use, and is the 25% reduction applied to one lag for all waves or only inside waves that break
+    unicity? Did the reduction stop at a lower limit? With sub-frame transition times it reaches unicity here
+    only at lags of 0.09 to 1.8 ms. What contour level and crop made the masks, and which sets are shown in
+    Figures 5, 6, 7 to 10, 17 and 18? This attempt ran three initial lags and both reduction rules (same
+    outcomes), and an automatic mask.
+- kind: methods_unavailable
+  about: paper
+  statement: For the paper's authors. What Down-state firing rate did the Toy Model use (Table 1 gives only the
+    Up/Down ratio of 5), and how was the 2.93 ms sub-frame shift of Figure 18 computed? This attempt ran 1 and 5
+    spikes per neuron per second; the simulated wave speed (fig19b) doubles between them and stays far below 18
+    mm/s.
+- kind: paper_inconsistency
+  about: paper
+  statement: Section 3.3 gives the mean excitability as 1.0 ± 0.6 × 10^-3 s^-2 for Keta1 and 1.5 ± 0.5 × 10^2
+    s^-2 for Keta2, calls them compatible, and says the histograms centre close to the unit; the printed powers of
+    ten differ by five orders. The time unit of the excitability is not stated beyond t^-2.
+verifications:
+- date: '2026-12-17'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: The first executed notebook with the conclusion cells and the summary removed, the helper module and
+    the claims file, with the paper's full text. The verifier had no attempt record. It tested minima,
+    wave_speed, wavehunt, wavehunt_local and lognormal_kernel on synthetic inputs (all behaved correctly) and
+    checked the v2 file list in the notebook against the claims file. Its report is
+    transcripts/celotto-2020/verifier-1-report.md. Other points of the report, and what was done. Normalization
+    (problem 3) divides by the maximum while Section 3.1 says "absolute maximum", and the promised second variant
+    was missing; normalize now takes absolute=True and the notebook reports excitability under it (means 0.82
+    times as large; one reading of fig15-excitability-skewed then passes, asked of a reader). The lag search of
+    fig18 is clipped to ± 10 frames (problem 4); pixels whose peak is on the window edge are now counted (up to
+    97% in t9, at most 0.9% elsewhere) and left out in a variant, with no change of outcome. The archive
+    metadata disagree with the paper and are printed but not discussed (problem 6); the notebook now discusses
+    them, including the 0.46 scale a 23 um pixel would put on every speed. WaveHunt's final lag was computed
+    but never printed (could not check); it is now printed, and it showed that the reduction always stopped at
+    the 5 ms lower limit of the helper without reaching unicity, 79 (Keta1) and 61 (Keta2) of the main
+    reading's global waves holding a pixel twice. The limit is not in the paper ("reduced by 25% until every
+    identified wave respects the unicity principle"), so the reduction now runs until unicity (final lags 0.09
+    to 1.8 ms) in every analysis; one lag for all waves then splits waves into fragments, so the main reading
+    became the lag reduced inside the waves that break unicity, and the 5 ms run is kept as a variant. All
+    outcomes that use waves (fig10, fig13, fig14a, fig14b, fig14-speeds-consistent, fig19b) are unchanged.
+    Keta2 kurtosis under the other readings (could not check) is now in the fig15 skewness table. The
+    descriptor's orientation figure (could not check) is described in the notebook; the check forbids
+    displaying image files, and the figure does not settle the orientation.
+  results:
+  - claim: fig5-mask-counts
+    agrees: true
+    outcome: reproduced
+    reason: 9 of 16 sets pass under O4 (a) and 5 of 16 under O4 (b); Keta2 t6 has 5564 pixels and 1441 and 1338
+      macro-pixels, both within tolerance. The mask level (Otsu) is the author's assumption, and the counts move
+      about ± 5% when the level changes by ± 10%.
+    response: No change.
+  - claim: fig12a-keta1-peak
+    agrees: true
+    outcome: reproduced
+    reason: One set of eight, Keta1 t8, peaks at 1.725 Hz under every O2 and O3 reading, which passes reading (a),
+      "any single set"; the eight-set average peaks at 1.0 to 1.225 Hz and fails reading (b). Figure 17's legend
+      says Figure 12b is a single set, which supports reading (a). The result is fragile (problem 7).
+    response: No change. The notes already say the outcome rests on one set of eight and give the averages.
+  - claim: fig12b-keta2-peak
+    agrees: true
+    outcome: not_reproduced
+    reason: No Keta2 set reaches 1.71 to 2.09 Hz under any reading; the highest is 1.5 Hz (t4) and the average
+      is 1.3 Hz.
+    response: No change.
+  - claim: fig12-spectra-similar
+    agrees: true
+    outcome: reproduced
+    reason: Under every reading both peaks lie in 0.5 to 4 Hz and differ by 0.075 to 0.30 Hz (averages) and 0.15
+      Hz (medians), all under the 0.56 Hz threshold.
+    response: No change.
+  - claim: sec31-low-frequency-band
+    agrees: true
+    outcome: reproduced
+    reason: Readings (a) and (b) both hold for every set and for the averages of both mice; the 3 to 12.5 Hz
+      maximum is at most 0.37 of the peak, and the power ratio at most 0.137.
+    response: No change.
+  - claim: fig10-collective-waves
+    agrees: true
+    outcome: reproduced
+    reason: Each mouse has 422 to 487 global waves under every O1, O5 and lag-rule reading, and the median
+      interval is 0.654 to 0.702 s, inside 0.3 to 2 s.
+    response: The final lags it asked for showed that WaveHunt never reached unicity (see reviewed). With the
+      reduction run until unicity, 86 to 450 global waves per mouse and median intervals of 0.642 to 1.754 s;
+      outcome unchanged. The main lag rule is now the reduction inside the waves that break unicity.
+  - claim: fig13-origin-frontal
+    agrees: true
+    outcome: reproduced
+    reason: Reproduced, but it depends on orientation. Under the mirrored orientation (anterior on the left,
+      which follows from the paper calling the imaged hemisphere left, with medial up) 12 of 12 readings pass
+      and Keta1 has a posterior-medial local maximum; under the descriptor's literal "left = caudal" 0 of 12
+      pass. The notebook runs both but states no choice (problem 1). The posterior-spot test cannot separate the
+      mice, since Keta2 has 20 to 34 such maxima; the posterior-medial peak relative to the map maximum does.
+      Origins concentrate on the edge of the illumination mask.
+    response: The mirrored orientation was already the stated assumption in the record; the notebook now states
+      it in the conclusion and describes the descriptor's figure, which does not settle it. The relative peak and
+      the share of origins on the edge are now printed, with a variant that leaves the edge out (4 of 12
+      readings keep reading a). The weakness of the posterior-spot test is asked of a reader
+      (questions/celotto-2020.yaml). With WaveHunt run until unicity, reading (b) passes in 12 of 12 and
+      reading (a) in 6 of 12; outcome unchanged.
+  - claim: fig14a-keta1-speed
+    agrees: true
+    outcome: reproduced
+    reason: Keta1 means are 19.7 to 27.0 mm/s across all 72 readings, all within 26 ± 8; the main reading gives
+      27.0 ± 11.6, so the SD is larger than the paper's 8.
+    response: With WaveHunt run until unicity the main reading gives 28.20 ± 11.20 mm/s and 56 of 72 readings
+      pass (those outside use one lag for all waves); outcome unchanged, measured value updated.
+  - claim: fig14b-keta2-speed
+    agrees: true
+    outcome: reproduced
+    reason: Keta2 means are 24.2 to 30.6 mm/s, all within 30 ± 8; the main reading gives 30.6 ± 9.8.
+    response: With WaveHunt run until unicity the main reading gives 31.07 ± 9.65 mm/s, 72 of 72 in tolerance;
+      outcome unchanged, measured value updated.
+  - claim: fig14-speeds-consistent
+    agrees: true
+    outcome: reproduced
+    reason: The difference between mice is 1.2 to 5.0 mm/s, below the smaller SD in 72 of 72 readings.
+    response: Now 0.06 to 4.25 mm/s, below the smaller SD in 72 of 72; outcome unchanged.
+  - claim: fig15-excitability-means
+    agrees: true
+    outcome: not_reproduced
+    reason: No reading matches as printed or on a shared power of ten (0 of 24); means are about 17 to 37 per s^2
+      (0.03 to 0.06 per frame squared). The ratio Keta2/Keta1 is 1.00 to 1.26, so "compatible" holds, but the
+      values fail.
+    response: The absolute-maximum normalization is added (problem 3) and matches no reading either. No change.
+  - claim: fig15-excitability-skewed
+    agrees: true
+    outcome: not_reproduced
+    reason: No reading has positive skew with median below mean in both mice; skew runs from -0.35 to 0.19, and
+      the median is above the mean in 15 of 16 rows.
+    response: Kurtosis added. Under the absolute-maximum normalization one reading passes; that normalization is
+      a variant under pipeline step 5 of the claims file and is asked of a reader. No change.
+  - claim: fig16-excitability-map-central
+    agrees: true
+    outcome: not_reproduced
+    reason: Readings (a) and (b) fail for every mouse and reading; the maxima sit on the top edge (row 0), and a
+      variant without a two-pixel border also fails. The maps show gradients toward the top and right, not a
+      central peak.
+    response: No change. With global-wave minima from WaveHunt run until unicity, one row (Keta1, N = 3) has its
+      top-decile centroid central and Keta2 does not; the border variant puts both in the centre under that one
+      reading, which the notes now say.
+  - claim: fig17-simulated-spectrum
+    agrees: false
+    outcome: reproduced
+    reason: Reading (a) holds for 6 of 8 Keta2 sets (t2 and t9 fail) under every seed and both Down rates, and
+      reading (b) for 3 to 5 of 8. The match is close to built in, because the simulation is driven by the set's
+      own minima.
+    response: Changed to reproduced. The paper ran one unnamed set, and the other single-set claims
+      (fig5-mask-counts, fig12a-keta1-peak) count a match in a set; holding in 6 of 8 sets meets the criterion
+      on the same terms. The notes now say the agreement is partly built in.
+  - claim: fig18-simulated-signal
+    agrees: true
+    outcome: not_reproduced
+    reason: 0 runs fall within 2.93 ± 0.293 ms; median absolute lags are 5 to 519 ms, the closest set t6 at 5.4
+      ms. The peak search is clipped to ± 10 frames, and peaks on the boundary (t9 reaches the 400 ms cap) are
+      reported as if real (problem 4).
+    response: Boundary peaks are now counted and a variant leaves them out (medians 5.4 to 131.5 ms, none in
+      tolerance). No change.
+  - claim: fig19b-simulated-speed
+    agrees: true
+    outcome: not_reproduced
+    reason: Pooled simulated speeds are 2.96 to 8.16 mm/s; 0 of 24 readings pass for every seed, and 3.8 to 8.7
+      mm/s per set. Simulated speed doubles from a Down rate of 1 to 5, because with about 10 neurons per pixel
+      Poisson noise dominates the transition times; the paper does not give the rate, O9 allows only 1 and 5,
+      and speed was still rising at 5. The outcome rests on readings that may not include the paper's value, a
+      limit of the claims file, not an error in the notebook (problem 2).
+    response: A sweep of the Down rate to 100 spikes per neuron per second is added. 50 and 100 meet the
+      criterion (18.34 ± 5.90 and 22.45 ± 8.22 mm/s), while those rates give structured excitability maps in all
+      8 sets. The outcome stays not reproduced under O9's readings, now marked as resting on the Down rate
+      (assumed), and whether O9 should go beyond 5 is asked of a reader. With WaveHunt run until unicity the
+      pooled range is 4.38 to 13.29 mm/s.
+  - claim: fig19a-simulated-excitability-gaussian
+    agrees: true
+    outcome: not_reproduced
+    reason: Reading (a), against Keta2's Figure 15b distribution (skew -0.037), passes 0 of 8 sets under all
+      seeds, because simulated absolute skew is about 0.2 to 0.5; reading (b) passes 3 to 4 of 8, no better than
+      a coin flip. Reading (a) uses only one Keta2 distribution, although fig15 spans O1, O2 and O7 readings
+      (problem 5).
+    response: Reading (a) is now run against every Keta2 distribution of fig15; it passes in 6 to 7 of 8 sets
+      (Down rate 1) and 4 to 5 of 8 (Down rate 5) against N = 6, normalization before the filter and minima in
+      global waves, in 0 and 4 of 8 against N = 6, normalization before the filter and all minima, in 0 and 0 to 2
+      of 8 against N = 6, O2 a and minima in global waves, and in none elsewhere. (Corrected in round 2.)
+      No change.
+  - claim: sim-excitability-map-random
+    agrees: true
+    outcome: partially_reproduced
+    reason: Under Down rate 1 (O9 a), 4 to 6 of 8 sets show no significant structure; under Down rate 5 (O9 b),
+      only 1 of 8 does. Simulated Moran's I is at most 0.32, against 0.83 to 0.95 for Keta2. The Down rate bears
+      on it (problem 2).
+    response: At Down rates of 20 to 100 every set has significant structure. Outcome unchanged, now marked as
+      resting on the Down rate (assumed).
+- date: '2026-12-17'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: The full executed notebook of the first revision, the helper module, the claims file, the paper and
+    the attempt record. Its report is transcripts/celotto-2020/verifier-2-report.md. It agrees with all 18
+    outcomes. No finding in the record is rated critical, and the verifier agrees that the descriptor orientation
+    finding is major, not critical, since the contradiction is visible in the descriptor's own text. Its other
+    points were sentences the printed numbers did not support, all corrected and the notebook re-run with the same
+    numbers. The fig19a passing counts under the other Keta2 distributions are now given per Down rate (the
+    notebook, the notes and the round-1 response). The fig13 per-set anterior third is 0.449 to 0.811 (0.410 was
+    an edge share). The fig19b sweep is described as drawn from the claim seed plus 5000. fig10 has 0 to 62 waves
+    per set with one lag for all waves. The 5 ms run is described with the 459 to 487 waves the notebook prints.
+    The duplicate-recording cell now prints the range of mean-image correlations between the sets of a mouse
+    (Keta1 0.975 to 1.0, Keta2 0.785 to 1.0), and the fig13 assumption quotes it in place of 0.67 to 1.0. The
+    README gives six to eight minutes (the runs took 7.8 and 6.2 min).
+  results:
+  - claim: fig5-mask-counts
+    agrees: true
+    outcome: reproduced
+    reason: 9/16 sets pass under O4 (a) and 5/16 under O4 (b); Keta2 t6 is 5564/1441/1338. The Otsu level and
+      top-20-row crop are stated and reasonable; cell 17 shows the sensitivity.
+    response: No change.
+  - claim: fig12a-keta1-peak
+    agrees: true
+    outcome: reproduced
+    reason: One set (t8, 1.725 Hz); the averages are out of tolerance.
+    response: No change.
+  - claim: fig12b-keta2-peak
+    agrees: true
+    outcome: not_reproduced
+    reason: No set and no average in tolerance.
+    response: No change.
+  - claim: fig12-spectra-similar
+    agrees: true
+    outcome: reproduced
+    reason: Agrees (cell 25).
+    response: No change.
+  - claim: sec31-low-frequency-band
+    agrees: true
+    outcome: reproduced
+    reason: Agrees (cell 28).
+    response: No change.
+  - claim: fig10-collective-waves
+    agrees: true
+    outcome: reproduced
+    reason: 0.642 to 1.754 s, at least 86 waves per mouse (cell 31). The notes say 0 to 60 per set with one lag
+      for all waves where cell 31 shows 62 (Keta1, 6zp, lag 2.0), and 422 to 487 waves per mouse for the 5 ms run
+      where the notebook prints only 459 to 487 (422 comes from round 1).
+    response: Corrected to 0 to 62 per set, and to 459 to 487 waves per mouse under the main reading for the 5 ms
+      run, in the notebook and the notes.
+  - claim: fig13-origin-frontal
+    agrees: true
+    outcome: reproduced
+    reason: Yes, under the mirrored orientation; reading (b) 12/12, reading (a) 6/12, and one reading (a) pass is
+      a knife edge (Keta1 0.501). Anterior to the left is stated and reasonable, and it decides the outcome (0/12
+      the other way). The posterior-spot test does not separate the mice; this is a claims-file weakness already
+      asked of a reader. The per-set range 0.410 to 0.811 should be 0.449 to 0.811 (0.410 is an edge share), and
+      the mean-image correlations of 0.67 to 1.0 are not shown, as cell 8 prints only the top 8 pairs.
+    response: The per-set range is corrected to 0.449 to 0.811. Cell 8 now prints the range of mean-image
+      correlations between the sets of each mouse (Keta1 0.975 to 1.0, Keta2 0.785 to 1.0), and the assumption
+      quotes those values. Outcome unchanged.
+  - claim: fig14a-keta1-speed
+    agrees: true
+    outcome: reproduced
+    reason: Main reading 28.20; 56/72 readings pass. Under one lag for all waves, 16 of the 72 readings fall out
+      of tolerance; the change of the main lag rule after round 1 is justified from Section 2.2 and both rules are
+      reported.
+    response: No change.
+  - claim: fig14b-keta2-speed
+    agrees: true
+    outcome: reproduced
+    reason: 72/72.
+    response: No change.
+  - claim: fig14-speeds-consistent
+    agrees: true
+    outcome: reproduced
+    reason: 72/72.
+    response: No change.
+  - claim: fig15-excitability-means
+    agrees: true
+    outcome: not_reproduced
+    reason: 0/24 under both normalizations (cells 45 and 46).
+    response: No change.
+  - claim: fig15-excitability-skewed
+    agrees: true
+    outcome: not_reproduced
+    reason: The absolute-maximum variant passes one reading (cell 46). That pass is fragile, and "absolute maximum
+      value in the pixel" (Section 3.1) reads naturally as the maximum, so step 5 of the claims file is not a
+      misreading.
+    response: No change. The question on the absolute maximum stays with a reader.
+  - claim: fig16-excitability-map-central
+    agrees: true
+    outcome: not_reproduced
+    reason: Agrees (cell 52).
+    response: No change.
+  - claim: fig17-simulated-spectrum
+    agrees: true
+    outcome: reproduced
+    reason: Reading (a) holds in 6/8 sets under every seed and rate. The criterion ("holds for the set or sets
+      run") is ambiguous when all eight sets are run; the record's "holds in most sets" is reasonable and matches
+      its round 1.
+    response: No change.
+  - claim: fig18-simulated-signal
+    agrees: true
+    outcome: not_reproduced
+    reason: 0 runs in tolerance (cell 61).
+    response: No change.
+  - claim: fig19b-simulated-speed
+    agrees: true
+    outcome: not_reproduced
+    reason: Yes, under O9; 0/24 readings pass under every seed. The Down rate is stated, but the outcome depends on
+      it, as the sweep meets the criterion at 50 and 100 spikes/s. Up rates of 250 to 500 spikes per neuron per
+      second are implausible, so the sweep does not show that the paper's value lies there. The sweep is described
+      as claim seed, but cell 66 uses seed_of(CL) + 5000 and its Down rate 1 value (4.79) differs from the
+      claim-seed 4.75.
+    response: The notebook and the notes now say the sweep is drawn from the claim seed plus 5000 and give its 4.79
+      mm/s at Down rate 1. Outcome unchanged; whether O9 should go beyond 5 stays with a reader.
+  - claim: fig19a-simulated-excitability-gaussian
+    agrees: true
+    outcome: not_reproduced
+    reason: Yes, under reading (a), which against O2 a with all minima is stated and reasonable. Against other
+      fig15 distributions it passes in up to 7/8 sets, so the choice matters. "in 4 to 7 of 8 under the two
+      readings with N = 6 and O2 b" is not supported, since N = 6, O2 b, all minima passes 0 of 8 at Down rate 1
+      and 4 at Down rate 5, and "0 to 2 of 8 elsewhere" has the same problem.
+    response: The counts are now given per Down rate and Keta2 distribution in the notebook, the notes and the
+      round-1 response. Outcome unchanged.
+  - claim: sim-excitability-map-random
+    agrees: true
+    outcome: partially_reproduced
+    reason: Partial; 4 to 6 of 8 sets at Down rate 1 and 1 of 8 at Down rate 5, consistent with the "most sets"
+      rule used for fig17. The Down rate is stated and reasonable. No single rate gives fig19b, fig19a and this
+      claim together.
+    response: No change.
