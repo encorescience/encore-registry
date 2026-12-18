@@ -342,19 +342,23 @@ outcomes:
     the OF session of the same recording (Methods, Grid module classification; 6 degree bins, sigma 2
     bins, Methods, Spatial position and direction tuning).
 - claim: fig2d-deviance-torus-over-space
-  outcome: blocked
-  blocked_by: too_large
+  outcome: not_reproduced
   notebook: reproduce_gardner_2022_decoding.ipynb
   output: claim:fig2d-deviance-torus-over-space
-  notes: 'Blocked in the verified record, for an estimate of 8 to 30 hours that was never measured. Tested
-    in the final revision: with one-hot bins the Poisson likelihood depends only on each bin''s spike and
-    sample counts, so the whole analysis takes 3.6 minutes. Contiguous folds: torus above space at P <
-    0.05 in OF in all five modules decoded with the other environment''s parametrization (R1, R2, R3,
-    Q1, Q2; P = 6.6e-12 to 0.00059), in WW in four (R1, R2, R3, Q1; Q2 P = 0.58). Interleaved folds: four
-    in OF (Q2 P = 0.062) and three in WW (R1 P = 0.33, Q2 P = 0.99). S1 has no WW; decoded with its own
-    OF parametrization (variant) it does not pass (P = 0.067, 0.98). Expected 5 (or 6) in OF and 5 in
-    WW with S1 the one failing; the WW count is one short under the contiguous folds and two under the
-    interleaved ones, and the criterion has no partial outcome.'
+  notes: 'Blocked as too_large in rounds 1 and 2, for an estimate of 8 to 30 hours that was never measured.
+    Tested in the final revision and changed in round 3, with the verifier''s agreement: with one-hot bins
+    the Poisson likelihood depends only on each bin''s spike and sample counts, so the whole analysis takes
+    a few minutes (2.6 in the run the verifier reviewed). Contiguous folds: torus above space at P < 0.05
+    in OF in all five modules decoded with the other environment''s parametrization (R1, R2, R3, Q1, Q2;
+    P = 6.6e-12 to 0.00059), in WW in four (R1, R2, R3, Q1; Q2 P = 0.58). Interleaved folds: four in OF
+    (Q2 P = 0.062) and three in WW (R1 P = 0.33, Q2 P = 0.99). S1 has no WW; decoded with its own OF parametrization
+    (variant) it does not pass (P = 0.067, 0.98). Expected 5 (or 6) in OF and 5 in WW with S1 the one failing;
+    the WW count is one short under the contiguous folds and two under the interleaved ones, and the criterion
+    has no partial outcome. Q2''s failure in WW probably comes from this attempt, not from the data: Q2 in
+    WW is decoded with Q2''s OF parametrization, whose two axes run in one direction (55.9 and 56.7 degrees,
+    rhombus angle 0.8 degrees; see ed5c), and another pair of its three longest H1 bars gives a hexagonal
+    rhombus but was not used for decoding. In the other direction Q2 in OF, decoded with the non-degenerate
+    WW parametrization, passes (P = 0.00059).'
   measured:
   - 5
   - 4
@@ -363,18 +367,14 @@ outcomes:
     zero with L-BFGS-B (gtol 1e-5) without the two gradient-descent iterations before and after (a standard
     choice, the cost being convex). Neighbour bins on the torus wrap around its edges (assumption, as the
     torus has no edge). Gamma chosen per module, environment and covariate from the four values (Methods,
-    Deviance explained). Samples are the 10 ms decoding bins.'
+    Deviance explained).'
+  - Samples are only the 10 ms decoding bins in which some cell of the module spiked, the bins the toroidal
+    coordinates are decoded on; bins without a spike from any cell of the module are left out for both covariates.
   - Toroidal coordinates and spatial bins as in fig2c-information-torus-over-space; the noise is drawn
     under the claim's seed only (the four other seeds were not run).
   - The dataset keeps tracking samples and spikes only at speeds above 5 cm/s; the paper keeps speeds
     above 2.5 cm/s (Methods, Spatial position and direction tuning).
   - S1 cannot be decoded with a WW parametrization (no WW data); its own OF parametrization is a variant.
-  proposed:
-    outcome: not_reproduced
-    reason: 'The GLM analysis was run in the final revision (decoding notebook, claim:fig2d-deviance-torus-over-space).
-      Torus above space in 5 of 5 testable modules in OF and 4 of 5 in WW with contiguous folds (Q2 fails
-      in WW, P = 0.58), 4 and 3 with interleaved folds. Neither fold reading gives the expected WW count
-      of 5, and the criterion has no partial outcome.'
 - claim: fig2f-preserved-field-distance-of-ww
   outcome: not_reproduced
   notebook: reproduce_gardner_2022_decoding.ipynb
@@ -520,7 +520,7 @@ outcomes:
   blocked_by: other
   notes: 'Not tested: needs information and deviance (the GLM of fig2d) for every cell in REM and SWS,
     with 1,000 information shuffles per cell; not run, for time. The final revision found the GLM fast
-    (fig2d, 3.6 minutes for all its fits), so the estimate behind too_large was wrong; the information
+    (fig2d, a few minutes for all its fits), so the estimate behind too_large was wrong; the information
     shuffles were not timed. The dataset holds what it needs except
     where noted in the attempt''s findings.'
 - claim: fig3de-sleep-preservation
@@ -1112,7 +1112,7 @@ verifications:
     reason: Still testable; too_large rests on an estimate of 8 to 30 hours that was never measured. The disagreement
       is recorded.
     response: 'Measured and run in the final revision: with one-hot bins each fit uses the bins'' spike and
-      sample counts, and the whole analysis takes 3.6 minutes. It gives 5 of 5 testable modules in OF and 4
+      sample counts, and the whole analysis takes a few minutes. It gives 5 of 5 testable modules in OF and 4
       of 5 in WW (Q2 fails), so a change to not_reproduced is proposed for a third round; the verified outcome,
       blocked, is kept.'
   - claim: fig2f-preserved-field-distance-of-ww
@@ -1231,3 +1231,38 @@ verifications:
     response: 'Split: finding 2 now only points at the matching, and finding 11 gives the check (nb1 cell finding-shared-units-rat-q).
       Most pairs have different spikes and no refractory gap, and the shared units have more refractory violations,
       which fits a merge, but most stay under 1%, so finding 11 is rated major, not critical.'
+- date: '2026-12-17'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebooks)
+  reviewed: Round 3. Only the one proposed change, fig2d-deviance-torus-over-space from blocked (too_large)
+    to not_reproduced, with the full executed decoding notebook, the helper module, the claims file and the
+    attempt record. Its report is transcripts/gardner-2022/verifier-3-report.md.
+  results:
+  - claim: fig2d-deviance-torus-over-space
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Yes, with qualifications. The numbers come from the data (dec cell 27) and match the record and
+      the proposal. The method follows the criterion and the Methods (gardner.py 745-796); using sufficient
+      statistics for one-hot bins is exact, and leaving out the gradient-descent steps does not change the
+      optimum, because the cost is convex; the chosen gamma values are all 1 or sqrt(10), as the Methods report.
+      The choices were not made to reach the result: both fold readings are run, the noise uses only the claim''s
+      seed but Q2''s WW P of 0.58 is too far from 0.05 for the noise draw to matter, and the wrapped toroidal
+      neighbours are declared as an assumption and apply to both readings. Reproduced requires all five non-S1
+      modules to pass in WW; Q2 fails in WW under both fold readings and the criterion has no partial outcome,
+      so not reproduced follows. Qualification 1: Q2''s WW failure probably comes from this attempt, not from
+      the data. Q2 in WW is decoded with Q2''s degenerate OF parametrization (axes at 55.9 and 56.7 degrees,
+      rhombus angle 0.8 degrees, dec cell 6); its third H1 bar is close to its second (ratio 1.16, dec cell
+      10) and another pair gives a hexagonal rhombus; Q2 in OF, decoded with the non-degenerate WW parametrization,
+      passes (P = 0.00059). The outcome stands under the criterion, as for fig2f and fig2g, but the proposal''s
+      reason and the notes should name this as the likely cause. Qualification 2: dec cell 27 prints "run in
+      2.6 min", while the notes, the proposal''s response and dec cell 28 say 3.6 minutes. Qualification 3:
+      the samples are only the 10 ms bins in which some cell of the module spiked (dec cell 26), which is not
+      listed as a deviation; it applies equally to both covariates, so it is unlikely to change the comparison,
+      but it should be stated. The disagreement of rounds 1 and 2 with the too_large block is resolved, because
+      the analysis has been run.'
+    response: 'Outcome changed to not_reproduced and the proposal removed. Qualification 1: the notes, the notebook''s
+      conclusion, the summary and the README now name Q2''s degenerate OF parametrization as the likely cause
+      of its WW failure; decoding with the alternative pair was not run. Qualification 2: the 3.6 minutes was
+      an error; the notes, the round 2 response and fig3b''s notes now say a few minutes, and dec cell 28 points
+      to the printed run time (2.6 minutes in the reviewed run). Qualification 3: added as a deviation, and stated in the summary''s
+      differences.'

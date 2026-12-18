@@ -30,7 +30,7 @@ Q, R (days 1 and 2) and S: the link claim shows this against the paper's own dep
 | Class T holds 80% of conjunctive and 11% of pure cells | Not reproduced |
 | Spike width differs between classes | Partially reproduced |
 | SWS correlations within classes | Partially reproduced |
-| GLM deviance higher for the torus than for space (five modules) | Blocked; tested in the final revision, not reproduced proposed (Q2 fails in WW) |
+| GLM deviance higher for the torus than for space (five modules) | Not reproduced (Q2 fails in WW, probably from its degenerate OF parametrization) |
 | Single toroidal fields, sleep tuning, class analyses in sleep, minimum cell number, simulated tori (seven claims) | Blocked: not run (fig3b and ed8e for time, ed4f, ed8d, ed8fg, ed4e and ed7 not run in any author run) |
 
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the
