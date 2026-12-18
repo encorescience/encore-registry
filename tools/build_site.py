@@ -4628,7 +4628,7 @@ LISTS = {
                    ("found", "Findings about the data"), ("converted", "Converted by"),
                    ("technique", "Technique"), ("species", "Species")],
         "sorts": [("-reproduced", "Most reproduced"), ("-date", "Most recently attempted"), ("byline", "First author"),
-                  ("-failures", "Most claims not reproduced"), ("-n_datasets", "Most datasets"), ("title", "Title")],
+                  ("-n_datasets", "Most datasets"), ("title", "Title")],
         "csv": None,
     },
     # The datasets list is for the people who look after the data: a dataset's owner, or a curator of its archive.
@@ -5101,6 +5101,31 @@ def finding_tags(f: dict, paper: bool = False) -> str:
         tags += ('<span class="tag" title="Not found by the blind attempt; found when the reconcile step '
                  'checked the earlier finding">found on prompt</span>')
     return tags
+
+
+def problems_block(problems: list[tuple[str, str, str]], counts: dict) -> str:
+    """What leads a paper's page when its attempts found open problems in the deposited data that change results:
+    each problem, in the record's words, before the outcomes of the claims. A claim that was not reproduced on data
+    with such a problem says little about the paper, and the page should not be read as if it did. The record does
+    not link an outcome to the finding behind it, so the line under the list says only that the two may be related.
+    `problems`: the dataset's label, the finding's statement and the HTML of the link to it."""
+    if not problems:
+        return ""
+    seen: set = set()
+    problems = [x for x in problems if not (x[:2] in seen or seen.add(x[:2]))]
+    short = sum(counts.get(k, 0) for k in ("not_reproduced", "partially_reproduced"))
+    several = len({label for label, _, _ in problems}) > 1
+    items = "".join(f'<li>{f"<strong>{e(label)}</strong>: " if several else ""}{e(statement)}{see}</li>'
+                    for label, statement, see in problems)
+    one = len(problems) == 1
+    related = (f'<p class="sub small">{short} claim{" was" if short == 1 else "s were"} not reproduced in full on '
+               f'these data. {"This problem" if one else "These problems"} may be the reason for some or all of '
+               f'them: the record does not yet say which. {"It is a problem" if one else "They are problems"} in the '
+               f'deposited files, not in the paper.</p>' if short else
+               f'<p class="sub small">{"It is a problem" if one else "They are problems"} in the deposited files, '
+               f'not in the paper.</p>')
+    return (f'<div class="problems-lead" id="data-problems"><h2>{"A problem" if one else f"{len(problems)} problems"} '
+            f'in the deposited data that change{"s" if one else ""} results</h2><ul>{items}</ul>{related}</div>')
 
 
 def finding_anchor(attempt: dict, f: dict) -> str:
@@ -5774,6 +5799,7 @@ def page_dandiset(data: dict, dandiset: str, attempt: dict | None = None, paper:
                 used_rows.setdefault(x["key"], []).append(x)
         listed = list(used_rows) if one else list(dict.fromkeys([*paper["datasets"], *used_rows]))
         lines = ""
+        problems: list[tuple[str, str, str]] = []   # the open ones that change results: dataset, statement, link
         for k in listed:
             mine_ = used_rows.get(k, [])
             t = by_target.get(k) or {}
@@ -5811,6 +5837,8 @@ def page_dandiset(data: dict, dandiset: str, attempt: dict | None = None, paper:
                     # replaced has no anchor there to link to (senzai-2017-01, 2026-11-25).
                     see = (f' <a href="{root}{e(page_of(k))}#{e(finding_anchor(x, f))}">See the finding</a>'
                            if any(c["id"] == x["id"] for c in current.get(k, [])) else "")
+                    if f["scope"] == "current":
+                        problems.append((dataset_label(k), f["statement"], see))
                     lines += (f'<tr class="sets-own"><td colspan="{len(cells)}"><span class="tag changes">'
                               f'{CHANGES_LABEL if f["scope"] == "current" else "Changed results"}</span> {where}.'
                               f'{see}</td></tr>')
@@ -5824,6 +5852,7 @@ def page_dandiset(data: dict, dandiset: str, attempt: dict | None = None, paper:
                           f'this dataset alone'
                           + (f': {said}' if n_own else "") + '. <span class="muted">The others also use data from '
                           'outside it, or are on data the paper deposited elsewhere.</span></td></tr>')
+        problems_lead = problems_block(problems, counts)
         heading = ("Data the paper reuses" if paper["relation"] == ["reuses"] else
                    "Dataset" if len(listed) == 1 else "Datasets")
         sets = (f'<div class="sets" id="datasets"><table aria-label="{heading}"><caption>{heading}</caption><tbody>'
@@ -5870,6 +5899,7 @@ def page_dandiset(data: dict, dandiset: str, attempt: dict | None = None, paper:
   {top}
   <div class="phead">
   <div class="phead-main">
+  {problems_lead}
   <div class="result"><p class="result-head">Outcomes of {n} claims</p>{bar(counts, f"Outcomes of {n} claims")}{legend(counts, compact=True)}</div>
   {summary_block(atts, name=lambda a: ", ".join(e(x["label"]) for x in attempt_sets(data, a)))}
   {responses_block(data, paper, one, root)}

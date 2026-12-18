@@ -2159,8 +2159,11 @@ def test_a_finding_is_about_the_data_or_the_paper_and_shown_where_it_belongs(bui
             for f in a["paper_notes"]:
                 seen_notes += 1
                 assert site.e(f["statement"]) in paper_page and site.e(f["statement"]) not in dataset_page
+            # A finding about the data is on the dataset's page. Only a problem that changes results is also on the
+            # paper's, where it leads the page (problems_block): the outcomes are read in its light.
             for f in a["findings"]:
-                assert site.e(f["statement"]) in dataset_page and site.e(f["statement"]) not in paper_page
+                assert site.e(f["statement"]) in dataset_page
+                assert f["changes_results"] or site.e(f["statement"]) not in paper_page
     assert seen_notes
 
 
@@ -2909,3 +2912,25 @@ def test_a_record_says_who_made_it_and_whether_a_person_reviewed_it():
     assert "reviewed by a person" in site.review_status({}, [{**agent, "tier": "human_verified"}], paper)
     assert "none yet" in site.review_status({}, [agent, {**agent, "tier": "human_verified"}], paper)
     assert "Made by a person." in site.review_status({}, [{**agent, "kind": "person"}], paper)
+
+
+def test_a_papers_page_leads_with_the_problems_in_its_data():
+    # A claim not reproduced on data with a problem that changes results says little about the paper (2026-12-18): the
+    # problems come before the outcomes, and the line under them does not claim which outcome each one explains.
+    assert site.problems_block([], {"not_reproduced": 3}) == ""
+    link = ' <a href="x#finding-1">See the finding</a>'
+    one = site.problems_block([("DANDI:000001", "Spike times are shifted.", link)],
+                              {"reproduced": 2, "not_reproduced": 3, "partially_reproduced": 1})
+    assert "A problem in the deposited data that changes results" in one and "Spike times are shifted." + link in one
+    assert "4 claims were not reproduced in full" in one and "may be the reason for some or all of them" in one
+    assert "not in the paper" in one and "<strong>" not in one
+    # Listed once when two attempts found it, the dataset named when there are several, and no line about claims
+    # when all were reproduced.
+    two = site.problems_block([("DANDI:000001", "A.", link), ("DANDI:000001", "A.", link), ("DANDI:000002", "B.", link)],
+                              {"reproduced": 5})
+    assert "2 problems in the deposited data that change results" in two and two.count("<li>") == 2
+    assert "<strong>DANDI:000002</strong>: B." in two and "not reproduced in full" not in two
+
+
+def test_no_list_ranks_papers_by_their_failures():
+    assert not any("not reproduced" in label.lower() for spec in site.LISTS.values() for _, label in spec["sorts"])
