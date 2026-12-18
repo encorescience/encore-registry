@@ -1,0 +1,423 @@
+schema_version: 3
+id: vitale-2021-01
+datasets:
+- archive: ebrains
+  id: yjfw-hpy
+  version: v1
+  doi: 10.25493/YJFW-HPY
+  relation: primary
+paper: doi:10.3389/fnagi.2021.668948
+date: 2026-12-18
+entry: vitale-2021
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-5
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/50192597240
+inputs:
+- what: The I_h model of the paper (Figure3D.hoc with the WT-10m and AD-10m parameters of Table 2,
+    h.mod, cell_new.hoc and the morphology fx_CA1_8.CNG.swc) and its six experimental traces
+    (WT-10m and AD-10m at -150, -100 and -50 pA), from ModelDB accession 266848, read from the
+    ModelDB GitHub mirror. The traces are used to show that the authors shifted the recordings by
+    -15 mV, and the model for table2-ih-model-10m.
+  source: https://github.com/ModelDBRepository/266848 at commit 277d7106ba369bae09bcc26702def57390db4a80
+outcomes:
+- claim: fig1b-abeta-load-rises
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The dataset holds only the patch-clamp recordings (73 ABF files, a data descriptor and a
+    licence). The ELISA of the biochemistry cohort is not in it, and the paper names no other
+    deposit for it.
+- claim: fig1a-immunoblot
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The immunoblots are not in the dataset, and the paper names no other deposit for them.
+- claim: fig2a-input-resistance-unchanged
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The criterion's method 1 needs each neuron's native resting potential and the holding
+    current that brought it to -65 mV. No file holds either (the holding command is 0 in every
+    header, and the current is applied as a DC offset that the files do not record). As a variant
+    (cell variant-input-resistance), method 2 from the steady-state voltage at -50 pA gives WT-4m
+    176 and AD-4m 150 MOhm (t-test p = 0.066) and WT-10m 174 and AD-10m 176 MOhm (p = 0.907); the
+    slope over -200 to -50 pA gives 143 and 128 MOhm (p = 0.124) and 138 and 141 MOhm (p = 0.752).
+    Neither age differs, as the Results say of both methods; the 1-month groups are not in the
+    dataset.
+- claim: fig2b-rmp-unchanged
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The resting potential was measured before the protocol, which holds neurons at -65 mV; no
+    file holds it. The pre-step baseline (-69.7 to -61.0 mV) is the held potential, not the RMP, as
+    the criterion says.
+- claim: fig2e-tau-1m-slower
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The dataset holds no 1-month recordings (only the 3-4 and 9-10 month groups, as its
+    description says), and the paper names no other deposit.
+- claim: fig2e-tau-4m
+  outcome: reproduced
+  notebook: reproduce_vitale_2021.ipynb
+  output: claim:fig2e-tau-4m
+  measured:
+  - 19.64
+  - 14.88
+  notes: Under fit reading (b), the direct exponential fit, AD-4m is faster than WT-4m at all four
+    currents (p_b = 0.034, 0.027, 0.019 and 0.002 from -200 to -50 pA) and slower at none; at -50
+    pA 14.88 against 19.64 ms (Table S2 14.1 and 17.4). Under reading (a), eFEL time_constant, the
+    -50 pA difference is not significant (22.31 against 30.52 ms, p_t = 0.599, p_b = 0.066), because
+    one AD-4m neuron's eFEL fit gives 244 ms (its direct fit 18.3 ms); without it AD-4m is faster at
+    -50 pA (17.18 ms, p = 0.014). No current shows AD-4m slower under any reading. Values given as
+    measured are reading (b), the one that matches.
+  deviations:
+  - All 17 AD-4m and 13 WT-4m recordings are used; the paper analysed 15 and 12 and does not say
+    which were left out.
+  - eFEL 5.7.34 in place of the HBP feature extraction tool's eFEL version, which the paper does
+    not give.
+- claim: fig2e-tau-10m-faster
+  outcome: partially_reproduced
+  notebook: reproduce_vitale_2021.ipynb
+  output: claim:fig2e-tau-10m-faster
+  measured:
+  - 20.35
+  - 18.71
+  - 16.14
+  - 13.68
+  notes: AD-10m has the smaller mean time constant at all four currents under both fit readings.
+    Under reading (a), eFEL time_constant, it is significant at -200 pA only (13.68 against 16.14
+    ms, p_t = 0.050, p_b = 0.040); -150, -100 and -50 pA give p_b = 0.081, 0.202 and 0.155. Under
+    reading (b), the direct fit, no current is significant (smallest p_b = 0.067 at -50 pA, 16.74
+    against 18.66 ms). Values given as measured are reading (a), at -50 then -200 pA.
+  deviations:
+  - All 22 AD-10m and 21 WT-10m recordings are used; the paper analysed 21 and 19.
+- claim: fig2e-tau-falls-with-hyperpolarization
+  outcome: reproduced
+  notebook: reproduce_vitale_2021.ipynb
+  output: claim:fig2e-tau-falls-with-hyperpolarization
+  notes: Under the direct-fit reading the mean time constant falls monotonically from -50 to -200 pA
+    in all four groups present, by 28.7% (WT-4m), 20.4% (AD-4m), 23.3% (WT-10m) and 23.7% (AD-10m),
+    all inside 18.9% to 35.2%; paired t-tests p = 3e-6 to 8e-5. Under the eFEL reading the fall is
+    monotonic in all four, with reductions of 31.3%, 56.1%, 20.7% and 26.9%; AD-4m is outside the
+    range because of one eFEL fit of 244 ms at -50 pA. The 1-month groups are not in the dataset,
+    so the claim is tested on four of its six groups.
+  deviations:
+  - Tested on 4 of the 6 groups; the 1-month recordings are not in the dataset.
+- claim: fig3a-sag-present
+  outcome: reproduced
+  notebook: reproduce_vitale_2021.ipynb
+  output: claim:fig3a-sag-present
+  notes: Mean sag is above 0 in every group and current (no neuron has a sag of 0 or less, 292
+    traces) and grows monotonically from -50 to -200 pA in each group, 1.39 to 2.06 mV at -50 pA and
+    4.07 to 5.91 mV at -200 pA (Table S2 1.4 to 2.3 and 4.5 to 6.5 mV).
+  deviations:
+  - Tested on 4 of the 6 groups; the 1-month recordings are not in the dataset.
+- claim: fig3a-sag-1m-4m-unchanged
+  outcome: not_reproduced
+  notebook: reproduce_vitale_2021.ipynb
+  output: claim:fig3a-sag-1m-4m-unchanged
+  notes: At 4 months AD-4m has a smaller sag than WT-4m at three of four currents under the paper's
+    test (reading b) at -200 pA (4.07 against 5.91 mV, p = 0.024), -100 pA (2.26 against 3.19 mV, p
+    = 0.014) and -50 pA (1.39 against 2.06 mV, p = 0.035); at -150 pA p = 0.295. Table S2 gives
+    4.8 against 5.2 mV at -200 pA (p = 0.397). The per-mouse means separate the genotypes (AD mice
+    4.00 to 4.32 mV, WT mice 5.48 to 6.41 mV at -200 pA). The 1-month half of the claim is not in the
+    dataset. The dataset holds two more AD-4m and one more WT-4m recording than the paper used, and
+    which were left out is not known.
+  deviations:
+  - Only the 4-month half is tested; the 1-month recordings are not in the dataset.
+  - All 17 AD-4m and 13 WT-4m recordings are used; the paper analysed 15 and 12.
+- claim: fig3a-sag-10m-smaller
+  outcome: partially_reproduced
+  notebook: reproduce_vitale_2021.ipynb
+  output: claim:fig3a-sag-10m-smaller
+  measured:
+  - 5.26
+  - 4.54
+  - 1.69
+  - 1.5
+  notes: AD-10m has the smaller mean sag at all four currents. It is significant at -50 pA under
+    reading b (1.50 against 1.69 mV, p_b = 0.048, Mann-Whitney as normality is rejected; t-test p =
+    0.348) and not at -200 pA (4.54 against 5.26 mV, p = 0.192). At -150 and -100 pA there is no
+    significant difference (p_b = 0.360 and 0.259), as the claim says.
+  deviations:
+  - All 22 AD-10m and 21 WT-10m recordings are used; the paper analysed 21 and 19.
+- claim: table2-ih-model-10m
+  outcome: not_reproduced
+  notebook: reproduce_vitale_2021.ipynb
+  output: claim:table2-ih-model-10m
+  measured:
+  - 2.68e-05
+  - 7.65e-06
+  - -19.77
+  - -3.63
+  notes: Part 1. The six ModelDB traces are the -150, -100 and -50 pA sweeps of 200303001_S95
+    (WT-10m) and 200120010_S87 (AD-10m) shifted by -15.000 mV, so the typical traces are in the
+    dataset. The model with the Table 2 parameters fits them with an RMSE of 0.34 to 0.60 mV and a
+    mean absolute error of 0.26 to 0.37 mV, so no error measure puts all six below 0.3 mV (mean
+    squared error 0.11 to 0.36 mV^2, five of six below 0.3). Part 2. Refitting the nine parameters
+    from the h.mod starting values (least squares, 60 and 51 evaluations) gives a lower mean squared
+    error than Table 2 for both groups (WT 0.119 against 0.145, AD 0.215 against 0.250 mV^2), with
+    peak conductance WT 2.68e-5 and AD 7.65e-6 S/cm2 (ratio 0.29) and kl -19.77 and -3.63 mV (ratio
+    0.18), the opposite of the paper's directions (1.52 and 1.56). The refit does give AD-10m the
+    faster activation time constant above -80 mV (55.6 against 122.8 ms at -75 mV). The fit is not
+    unique; these three traces per group do not determine the I_h parameters, and a refit with
+    another search or start may land elsewhere. Values given as measured are the refit's peak
+    conductance (WT, AD; the printed values are rounded) and kl (WT, AD).
+  deviations:
+  - scipy least_squares in place of NEURON's Run Fitter (principal-axis search); the search, its
+    bounds and its stopping rule are not the paper's.
+  - The error measure behind "an error lower than 0.3 mV" is not stated; RMSE, mean squared error
+    and mean absolute error are all shown.
+- claim: table2-ih-model-1m-4m
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The 1-month recordings are not in the dataset, so the AD-1m against WT-1m half cannot be
+    fitted, and the claim's criterion requires both ages. ModelDB 266848 holds no 1-month or 4-month
+    parameter sets or traces.
+- claim: fig4a-apwidth-1m-wider
+  outcome: blocked
+  blocked_by: data_missing
+  notes: No 1-month recordings in the dataset.
+- claim: fig4a-apwidth-4m-narrower
+  outcome: reproduced
+  notebook: reproduce_vitale_2021.ipynb
+  output: claim:fig4a-apwidth-4m-narrower
+  measured:
+  - 1.023
+  - 0.882
+  notes: With eFEL AP_width on the traces shifted by -15 mV, AD-4m is significantly narrower at all
+    six currents from 100 to 350 pA under both test readings (p_b 0.000 to 0.004) and wider at none;
+    at 300 pA 0.882 against 1.023 ms (Table S3 0.93 and 1.02). On the unshifted traces also six of
+    six (1.118 against 1.285 ms at 300 pA). The half-width reading gives no significant current
+    from 100 to 350 pA (p 0.086 to 0.127), with AD narrower in mean at all.
+  deviations:
+  - All 17 AD-4m and 13 WT-4m recordings are used; the paper analysed 15 and 12.
+  - The traces are shifted by -15 mV before extraction, as the ModelDB traces show the authors did
+    (finding-voltage-offset-modeldb); the outcome is the same without the shift.
+- claim: fig4a-apwidth-10m-narrower
+  outcome: partially_reproduced
+  notebook: reproduce_vitale_2021.ipynb
+  output: claim:fig4a-apwidth-10m-narrower
+  measured:
+  - 1.014
+  - 0.914
+  assumed: true
+  notes: AD-10m is narrower in mean at every current. With AP_width on the shifted traces it is
+    significant only at 250 pA under reading b (0.891 against 0.986 ms, p_b = 0.049; p_t = 0.101);
+    200, 300, 350 and 400 pA give p_b = 0.056, 0.062, 0.094 and 0.093. On the unshifted traces, and
+    with the half-width, no current from 200 to 400 pA is significant, which would make the outcome
+    not reproduced. The outcome rests on the -15 mV shift and on one p-value at the threshold.
+  deviations:
+  - The -10 mV threshold is applied to traces shifted by -15 mV, an assumption (the paper states
+    neither the shift nor on which traces the threshold applies; the ModelDB traces and Table S2
+    show the shift).
+  - All 22 AD-10m and 21 WT-10m recordings are used; the paper analysed 21 and 19.
+- claim: discussion-apwidth-narrowing-size
+  outcome: reproduced
+  notebook: reproduce_vitale_2021.ipynb
+  output: claim:discussion-apwidth-narrowing-size
+  assumed: true
+  notes: With AP_width on the shifted traces, the narrowing at 300 pA is 13.8% (4m) and 9.9% (10m),
+    and over the currents Table S3 marks significant 14.7% and 9.2%, all inside 9% to 16.5%. On the
+    unshifted traces 4m is inside (13.0%, 12.1%) and 10m below (3.5%, 5.5%); the half-width gives
+    7.9% and 2.9% at 300 pA. The outcome rests on the -15 mV shift.
+  deviations:
+  - The -10 mV threshold is applied to traces shifted by -15 mV, an assumption as for
+    fig4a-apwidth-10m-narrower.
+- claim: fig4c-dvdt-unchanged
+  outcome: reproduced
+  notebook: reproduce_vitale_2021.ipynb
+  output: claim:fig4c-dvdt-unchanged
+  notes: By the t-test, peak dV/dt of the first spike at 300 pA does not differ at 4m (318.98
+    against 294.84 mV/ms, p = 0.433) or 10m (232.89 against 239.09 mV/ms, p = 0.835); mean dV/dt
+    gives p = 0.865 and 0.202; the repolarizing variant p = 0.195 and 0.630. The shift does not
+    change them. The 1-month groups are not in the dataset.
+  deviations:
+  - Tested at 4m and 10m only; the 1-month recordings are not in the dataset.
+- claim: fig5b-spikecount-1m-lower
+  outcome: blocked
+  blocked_by: data_missing
+  notes: No 1-month recordings in the dataset.
+- claim: fig5b-spikecount-4m-normal
+  outcome: reproduced
+  notebook: reproduce_vitale_2021.ipynb
+  output: claim:fig5b-spikecount-4m-normal
+  notes: At 350 and 400 pA AD-4m and WT-4m do not differ under reading b (20.24 against 22.23 spikes,
+    p = 0.426; 20.65 against 22.54, p = 1.000; shifted traces; the same without the shift). At 50 pA
+    AD-4m fires fewer spikes (1.82 against 4.23, p_b = 0.033), as Table S4 reports (2.0 against 5.5,
+    p < 0.001); no other current from 100 to 300 pA differs.
+  deviations:
+  - All 17 AD-4m and 13 WT-4m recordings are used; the paper analysed 15 and 12.
+- claim: fig5b-spikecount-10m-higher
+  outcome: not_reproduced
+  notebook: reproduce_vitale_2021.ipynb
+  output: claim:fig5b-spikecount-10m-higher
+  measured:
+  - 20.1
+  - 22.95
+  - 19.38
+  - 22.5
+  notes: AD-10m fires more spikes in mean at 350 pA (22.50 against 19.38) and 400 pA (22.95 against
+    20.10) on the shifted traces, but neither is significant (p_t = 0.096 and 0.151, p_b = 0.140 and
+    0.139); unshifted, p_t = 0.089 and 0.203. Counting spikes within the step gives the same. No
+    current from 50 to 300 pA differs. Per mouse, the WT-10m means at 400 pA range from 15.5 to 26.7
+    spikes.
+  deviations:
+  - All 22 AD-10m and 21 WT-10m recordings are used; the paper analysed 21 and 19.
+- claim: fig6b-instfreq-1m-lower
+  outcome: blocked
+  blocked_by: data_missing
+  notes: No 1-month recordings in the dataset.
+- claim: fig6b-instfreq-4m-normal
+  outcome: reproduced
+  notebook: reproduce_vitale_2021.ipynb
+  output: claim:fig6b-instfreq-4m-normal
+  notes: No ISI from 1 to 10 at 300 pA shows p <= 0.05 under reading b of the test, under any of the
+    three measure readings or either shift; reading (a) gives p_b 0.251 to 0.914.
+  deviations:
+  - All 17 AD-4m and 13 WT-4m recordings are used; the paper analysed 15 and 12.
+- claim: fig6b-instfreq-10m-lower
+  outcome: not_reproduced
+  notebook: reproduce_vitale_2021.ipynb
+  output: claim:fig6b-instfreq-10m-lower
+  measured:
+  - 117.68
+  - 142.77
+  - 51.84
+  - 56.62
+  notes: AD-10m fires faster, not slower. Under reading (a) AD is higher in mean at all 10 ISIs and
+    significantly higher at ISI 1 (142.77 against 117.68 Hz, p = 0.026); under (b) and (c) also
+    higher in mean at every ISI. No reading or shift has AD significantly lower at any ISI. Under
+    reading (c) the WT-10m means match Table S4 (mean ratio 1.01), while the AD-10m means are 34%
+    above it (finding-instfreq-ad10m); Table S3's first-ISI frequencies (AD-10m higher) agree with
+    the files. Values given as measured are reading (a).
+  deviations:
+  - All 22 AD-10m and 21 WT-10m recordings are used; the paper analysed 21 and 19.
+- claim: tables3-first-isi-10m-higher
+  outcome: reproduced
+  notebook: reproduce_vitale_2021.ipynb
+  output: claim:tables3-first-isi-10m-higher
+  measured:
+  - 117.68
+  - 142.77
+  - 136.57
+  - 164.38
+  notes: On the shifted traces AD-10m has the higher first-ISI frequency at 300, 350 and 400 pA,
+    significant at all three by the t-test (p_t = 0.026, 0.013, 0.022); under reading b 350 pA is
+    not significant (p_b = 0.066). At 300 pA 142.77 against 117.68 Hz (Table S3 145.6 and 118.5).
+    The unshifted traces give the same pattern (p_t = 0.026, 0.013, 0.005).
+  deviations:
+  - All 22 AD-10m and 21 WT-10m recordings are used; the paper analysed 21 and 19.
+- claim: supp-other-features-mostly-unchanged
+  outcome: reproduced
+  notebook: reproduce_vitale_2021.ipynb
+  output: claim:supp-other-features-mostly-unchanged
+  notes: Of the 112 comparisons at 4m and 10m (the 56 at 1m are not in the dataset), 4 are
+    significant under reading b on the shifted traces (3.6%), all four among the six the
+    supplementary tables mark at these ages (voltage_base 4m at -50 and 50 pA, steady-state voltage
+    4m at -100 pA, time to first spike 4m at 50 pA); the table's first AP amplitude at 10m 350 pA and
+    mean frequency at 4m 50 pA are not significant here. Unshifted, 5 of 112 (4.5%).
+  deviations:
+  - 112 of the paper's 168 comparisons; the 1-month recordings are not in the dataset.
+- claim: table3-classify-genotype-by-age
+  outcome: partially_reproduced
+  notebook: reproduce_vitale_2021.ipynb
+  output: claim:table3-classify-genotype-by-age
+  notes: No sample reading puts both ages present within tolerance. Per trace (a) 82.6% at 4m
+    (tolerance 66.0 to 80.6) and 78.1% at 10m (within 67.6 to 82.6); with the current (b) 82.9% and
+    75.7%; per neuron (c) 72.7% and 62.6%. All are above chance (the larger class, 56.7% and 51.2%
+    of traces). Over the five seeds (the claim's and +1000 to +4000) reading (a) ranges 82.3 to 82.9%
+    at 4m and 76.7 to 78.1% at 10m, so the outcome does not depend on the seed. With folds grouped by
+    neuron, reading (a) gives 69.4% and 60.2%, so part of the per-trace accuracy comes from traces of
+    one neuron in both training and validation. The 1-month age is not in the dataset.
+  deviations:
+  - scikit-learn random forest (30 trees, square-root predictor sampling) in place of Matlab's
+    Classification Learner Bagged Trees, with its defaults as the criterion names them.
+  - Two of the three ages; the 1-month recordings are not in the dataset.
+- claim: table3-classify-genotype-pooled
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The claim pools the traces of all three ages and compares with each per-age accuracy,
+    including 1 month, whose traces are not in the dataset. As a variant (cell
+    variant-classification), the 4m and 10m traces pooled give 75.6% (chance 53.4%), within the
+    claim's tolerance of 69.5 plus or minus 7.0 but not below the 4m and 10m per-age accuracies.
+- claim: table3-classify-age
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The claim classifies three ages; the 1-month traces are not in the dataset. As a variant,
+    4m against 10m gives 75.6% for WT traces (chance 61.8%) and 85.0% for AD traces (chance 56.4%);
+    a two-class accuracy is not comparable with the paper's three-class one.
+findings:
+- kind: data_missing
+  about: data
+  severity: major
+  statement: The dataset holds the 3-4 and 9-10 month recordings only. The 1-month recordings (14 WT
+    and 11 AD neurons in the paper), the resting potentials and holding currents (no file stores a
+    holding current), and the biochemistry of Figure 1 are not in it, and the paper names no other
+    deposit. Eleven of the 29 claims cannot be tested, including the input resistance and
+    resting potential of Figure 2A and 2B.
+  notebook: reproduce_vitale_2021.ipynb
+  output: finding-missing-groups
+- kind: selection_undocumented
+  about: data
+  severity: minor
+  statement: The dataset holds 73 recordings (WT-4m 13, AD-4m 17, WT-10m 21, AD-10m 22) where the
+    paper analysed 67 neurons at these ages (12, 15, 19, 21). Nothing in the dataset or the paper
+    says which six were left out or why. No file is a duplicate of another.
+  notebook: reproduce_vitale_2021.ipynb
+  output: finding-neuron-counts
+- kind: metadata_insufficient
+  about: data
+  severity: minor
+  statement: The files hold the recorded voltages, while the paper's voltage features are 15 mV lower
+    (Table S2 voltage_base about -80 mV against about -65 mV in the files), and the experimental
+    traces the authors deposited in ModelDB 266848 are recordings of this dataset shifted by exactly
+    -15 mV. Neither the dataset nor its descriptor says that a liquid junction potential correction
+    (or any shift) applies, so a user who extracts features with the paper's -10 mV threshold gets
+    different spike and AP width values.
+  notebook: reproduce_vitale_2021.ipynb
+  output: finding-voltage-offset-modeldb
+- kind: metadata_error
+  about: data
+  severity: minor
+  statement: The data descriptor says the steps run from 50 to 400 pA, that only cells more negative
+    than -60 mV were kept, and that slices were perfused at 31 plus or minus 1 C. Every file holds 13
+    steps from -200 to +400 pA (0 pA included), and the paper gives -50 mV and 32 C.
+- kind: metadata_insufficient
+  about: data
+  severity: minor
+  statement: The file names carry a suffix (S22 to S96) that the descriptor's file list does not
+    show and does not explain. Read as the mouse, the suffixes give 3, 3, 4 and 3 mice per group, as
+    the paper counts mice, but this is not stated, so the animal of each neuron is an inference.
+- kind: methods_unavailable
+  about: paper
+  statement: The paper does not say that its features were extracted from traces shifted by -15 mV,
+    nor whether the -10 mV spike threshold applies to the shifted traces. Question for the authors,
+    was the HBP tool run with a 15 mV liquid junction potential correction, and was the threshold
+    applied after it? The AP width at 10 months and the size of the narrowing depend on it
+    (fig4a-apwidth-10m-narrower, discussion-apwidth-narrowing-size).
+- kind: methods_unavailable
+  about: paper
+  statement: Several measures are not defined well enough to repeat. Questions for the authors
+    concern how the membrane time constant was fitted (eFEL time_constant or a direct fit; they give
+    different results at 4 months), which AP width was used (width at threshold or half-width),
+    how the instantaneous frequencies of Table S4 were computed, what a sample was in the
+    classification (one trace with its features, or one neuron), which error measure the Run Fitter
+    reported as below 0.3 mV, and which six recordings of the dataset were left out of the analysis.
+- kind: paper_inconsistency
+  about: paper
+  statement: At 10 months Table S4 gives AD neurons a lower instantaneous frequency than WT at 300 pA
+    (ISI 1 76.4 against 90.2 Hz), while Table S3 gives them a higher first-ISI frequency at the same
+    current (145.6 against 118.5 Hz). The files agree with Table S3, and with Table S4 for WT-10m
+    (mean ratio 1.01), but the AD-10m instantaneous frequencies in the files are 34% above Table S4.
+- kind: methods_unavailable
+  about: paper
+  statement: The I_h model fit of Table 2 is not unique. Refitting the nine parameters to the same
+    ModelDB traces from the h.mod starting values gives a lower error than the Table 2 parameters,
+    with AD-10m having less peak conductance and a steeper activation curve than WT-10m, the
+    opposite of the paper. Question for the authors on the starting values, the search settings and
+    the fitting region used with the Run Fitter.
