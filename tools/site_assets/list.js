@@ -101,14 +101,13 @@ function fold(text) {
     const [text, css, icon] = cfg.outcomes[outcome];
     return `<span class="chip ${css}"><span class="icon" aria-hidden="true">${icon}</span>${esc(text)}</span>`;
   };
-  const miniBar = (counts) => {
+  const miniBar = (counts) => {   // the name is from when it drew a bar
     const total = Object.values(counts).reduce((a, b) => a + b, 0);
     if (!total) return '';
-    const segs = Object.keys(cfg.outcomes).filter((k) => counts[k]).map((k) =>
-      `<span class="seg ${cfg.outcomes[k][1]}" style="flex:${counts[k]}" title="${esc(cfg.outcomes[k][0])}: ${counts[k]}"></span>`).join('');
-    const text = Object.keys(cfg.outcomes).filter((k) => counts[k]).map((k) =>
-      `${counts[k]} ${esc(cfg.outcomes[k][0].toLowerCase())}`).join(' · ');
-    return `<div class="bar mini" role="img" aria-label="${text}">${segs}</div><span class="small muted">${text}</span>`;
+    // Words, not a bar of all four outcomes (build_site.py, reproduced_line): a row says how many claims reproduced,
+    // and the paper's page has every outcome.
+    const part = counts.partially_reproduced || 0;
+    return `<span class="reproduced"><strong>${(counts.reproduced || 0).toLocaleString()}</strong> of ${total.toLocaleString()} claim${total === 1 ? '' : 's'} reproduced${part ? `, ${part.toLocaleString()} more in part` : ''}</span>`;
   };
   // Claims on data outside the dataset are counted apart from the bar; a row whose claims are mostly
   // there would otherwise look empty.

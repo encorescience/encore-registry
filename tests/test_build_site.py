@@ -665,36 +665,39 @@ def test_the_overview_shows_the_dashboard(built):
         assert (out / "assets" / "progress.js").is_file()
 
 
-def test_the_overviews_outcomes_give_each_ones_share_of_the_claims(built):
-    # Each outcome's count and its share, in whole percent that add up to 100; the compact legends have no shares.
+def test_the_overview_says_how_many_claims_reproduced_and_does_not_sum_the_others(built):
+    # The overview is about the data (2026-12-18): it says how many claims reproduced, in words, and has no bar or
+    # count of the claims that did not, which read as a count of papers that failed.
     data, out = built
     page = (out / "registry" / "index.html").read_text()
-    panel = page[page.index("claims that rest on the dataset alone"):page.index("</ul>", page.index("claims that rest"))]
-    found = re.findall(r"<strong>([0-9,]+)</strong> ([A-Za-z ]+) <span class=\"pct\">(<?[0-9]+)%</span>", panel)
-    assert [label for _, label, _ in found] == [v[0] for v in site.OUTCOMES.values()]
-    counts = [int(n.replace(",", "")) for n, _, _ in found]
-    if "<1" not in [p for *_, p in found]:
-        assert sum(int(p) for *_, p in found) == 100
-    assert all(abs(int(p) - 100 * n / sum(counts)) < 1 for (_, _, p), n in zip(found, counts) if p != "<1")
+    counts = site.outcome_counts([a for atts in site.current_attempts(data).values() for a in atts])
+    assert site.reproduced_line(counts) in page and f'<strong>{counts["reproduced"]:,}</strong> of' in page
+    main = page[page.index("<main"):page.index('class="panel attempts"')]
+    assert 'aria-label="Outcomes of' not in main and "Outcomes by technique" not in main
+    assert site.reproduced_line({}) == "" and site.reproduced_line(None) == ""
+    assert site.reproduced_line({"reproduced": 1, "partially_reproduced": 0, "blocked": 0}) == (
+        '<span class="reproduced"><strong>1</strong> of 1 claim reproduced</span>')
+    assert "2 more in part" in site.reproduced_line({"reproduced": 3, "partially_reproduced": 2, "not_reproduced": 4})
+    assert "not reproduced" not in site.reproduced_line({"reproduced": 3, "not_reproduced": 4}, "#claims").lower()
     assert site.shares({"r": 2716, "p": 1044, "n": 1167, "b": 3096}) == {"r": "34", "p": "13", "n": "14", "b": "39"}
     assert site.shares({"r": 1, "b": 400}) == {"r": "<1", "b": "100"} and site.shares({"r": 0}) == {"r": "0"}
     assert 'class="pct"' not in site.legend({"reproduced": 3, "partially_reproduced": 0, "not_reproduced": 1,
                                               "blocked": 0}, compact=True)
 
 
-def test_the_overview_leads_with_outcomes_and_a_paper_search(built):
+def test_the_overview_leads_with_the_findings_and_a_dataset_search(built):
     data, out = built
     page = (out / "registry" / "index.html").read_text()
-    # A plain form, so it works without scripts: the papers list reads q from the URL.
-    assert re.search(r'<form class="home-search" method="get" action="\.\./papers/"[^>]*>\s*<input name="q" type="search"', page)
-    # Under the lede, then the outcomes (with the caution attached), then the counters and charts.
-    order = [page.index('class="lede"'), page.index('class="home-search"'), page.index("claims that rest on the dataset alone"),
+    # A plain form, so it works without scripts: the datasets list reads q from the URL.
+    assert re.search(r'<form class="home-search" method="get" action="\.\./datasets/"[^>]*>\s*<input name="q" type="search"', page)
+    # Under the lede, then the findings about the data (with the caution attached), then the counters and charts.
+    order = [page.index('class="lede"'), page.index('class="home-search"'), page.index("findings about the data in"),
              page.index('id="caution"'), page.index('class="progress"' if 'class="progress"' in page else 'class="tiles"')]
     assert order == sorted(order)
 
 
 def test_a_papers_page_counts_all_its_claims_and_its_dataset_says_which_rest_on_it_alone(built):
-    # A paper's page is about the paper: its bar counts every claim, wherever the data are, with no groups counted
+    # A paper's page is about the paper: its line counts every claim, wherever the data are, with no groups counted
     # apart. The dataset's line in the sidebar says how many rest on the dataset alone, when that is only some.
     data, out = built
     some = whole = 0
@@ -707,7 +710,8 @@ def test_a_papers_page_counts_all_its_claims_and_its_dataset_says_which_rest_on_
         page = (out / "papers" / q["key"] / "index.html").read_text()
         head = page[page.index('<header class="page">'):page.index("</header>")]
         n = sum(every.values())
-        assert f"Outcomes of {n} claims</p>" in head and "Counted separately" not in head
+        assert site.reproduced_line(every, "#claims") in head and f"of {n:,} claim" in head
+        assert "Counted separately" not in head
         if sum(own.values()) < n:
             some += 1
             assert f'<strong>{sum(own.values())}</strong> of the {n} claims rest on this dataset alone' in head
@@ -867,7 +871,7 @@ def test_the_bar_is_the_sites_and_the_registrys_pages_have_a_bar_of_their_own(bu
         assert re.search(rf'<a href="{re.escape(root)}{path}/" aria-current="page">{label}', sub)
         assert sub.count("aria-current") == 1
         assert [h for h in re.findall(r'<a href="([^"]*)"', sub)] == [
-            f"{root}registry/", f"{root}papers/", f"{root}datasets/", f"{root}authors/", f"{root}pipeline/"]
+            f"{root}registry/", f"{root}datasets/", f"{root}papers/", f"{root}authors/", f"{root}pipeline/"]
     paper = next(q for q in site.papers_of(data) if q["attempts"])
     assert 'class="regnav"' in (out / "papers" / paper["key"] / "index.html").read_text()
     for path in ("method", "journals", "institutions", "funders"):
@@ -927,14 +931,15 @@ def test_the_home_page_says_what_encore_does_and_shows_the_registrys_own_numbers
     header is the question, the answer in two sentences and two buttons, with no example beside them."""
     data, out = built
     home = (out / "index.html").read_text()
-    assert "<h1>Do the deposited data support the paper?</h1>" in home
+    assert "<h1>Is the deposited dataset complete and correct?</h1>" in home
     assert '<a class="button" href="journals/">' in home and '<a class="button secondary" href="registry/">' in home
     assert home.count('href="contact/"') >= 2 and site.CAUTION in home
     for head, _ in site.HOME_STEPS:
         assert f"<h3>{html.escape(head)}</h3>" in home
     attempts = [a for atts in site.current_attempts(data).values() for a in atts]
     counts = site.outcome_counts(attempts)
-    assert f'<span class="n">{sum(counts.values()):,}</span><span class="l">claims given an outcome</span>' in home
+    assert f'<span class="n">{counts["reproduced"]:,}</span><span class="l">claims reproduced</span>' in home
+    assert 'class="bar"' not in home   # no bar of all the outcomes: the registry's subject is the data
     n_papers = sum(1 for q in site.papers_of(data) if q["attempts"])
     assert f'<span class="n">{n_papers:,}</span><span class="l">papers checked</span>' in home
     header = home[home.index('<header class="hero">'):home.index("</header>")]
@@ -1933,15 +1938,15 @@ def test_each_attempted_paper_has_a_page_listed_under_results(built):
                 assert all(text.count(f'id="claim-{o["claim"]}"') >= 1 for o in a["outcomes"]), q["key"]
     # And a dataset's page names the paper's page.
     assert 'papers/tingley-2021/">' in (site / "datasets" / "dandi" / "000233" / "index.html").read_text()
-    # The result leads: under the title, the full outcome bar and the summary come before the datasets, which
+    # The result leads: under the title, how many claims reproduced and the summary come before the datasets, which
     # sit with the paper's DOI, tags and verification badge in the side column. So on an attempt's page.
     for path in (("papers", "tingley-2021"), ("papers", "kim-2022", "kim-2022-01")):
         text = site.joinpath(*path, "index.html").read_text()
         head = text[text.index('<header class="page"'):text.index("</header>")]
-        result, summary = head.index('<div class="result">'), head.index('<div class="attempt-summary">')
+        result, summary = head.index('<p class="result-line">'), head.index('<div class="attempt-summary">')
         side, sets = head.index('<aside class="phead-side"'), head.index('<div class="sets" id="datasets">')
         assert head.index("<h1>") < result < summary < side < sets, path
-        assert '<div class="bar" role="img" aria-label="Outcomes of ' in head[result:summary]
+        assert 'class="reproduced"' in head[result:summary] and 'class="bar"' not in head
         assert 'class="tier' in head[side:] and "doi:" in head[side:] and "doi:" not in head[:side]
     # A paper on several datasets lists them all; the tab bar leads to the papers and to the datasets.
     semenov = (site / "papers" / "semenov-2026" / "index.html").read_text()
