@@ -35,6 +35,9 @@ Where each parameter comes from:
   circumference is taken relative to its value at breath start before
   averaging; this shifts the mean breath by a constant, so it cannot change a
   peak-to-trough amplitude, a peak time or a loop area (a standard choice).
+- Loop closure: loop_area closes a mean breath with a straight chord; close_loop
+  removes the end gap as a linear drift (a standard choice, run as a variant).
+- B2 hysteresis EPS_FLOW is also run at 0.02 and 0.1 L/s in the notebook.
 - Table 1 of the paper (TABLE1) is the paper's published subject table, used
   only to link its subject numbers to the dataset's (claim table1-cohort-link).
 """
@@ -295,9 +298,24 @@ def line(x, y):
 
 
 def iqr(v):
+    """Interquartile range of the finite values (NaN and infinite values are dropped)."""
     v = np.asarray(v, float)
     v = v[np.isfinite(v)]
     return float(np.subtract(*np.percentile(v, [75, 25]))) if len(v) else np.nan
+
+
+def iqr_keep_inf(v):
+    """Interquartile range with infinite values kept as the largest (or smallest) ranks.
+
+    NaN values are dropped. A quartile that falls on, or is interpolated towards, an
+    infinite value makes the range infinite."""
+    v = np.asarray(v, float)
+    v = v[~np.isnan(v)]
+    if not len(v):
+        return np.nan
+    big = 1e300
+    q1, q3 = np.percentile(np.clip(v, -big, big), [25, 75])
+    return np.inf if q3 > big / 10 or q1 < -big / 10 else float(q3 - q1)
 
 
 # ---------------------------------------------------------------- mean breaths
@@ -330,7 +348,18 @@ def _average(pieces, method):
     return np.mean([p[:m] for p in pieces], axis=0)
 
 
+def close_loop(x):
+    """Subtract the straight line from 0 to x[-1] - x[0], so that the curve ends where it starts.
+
+    A mean breath need not end at its start value; the shoelace formula of loop_area then
+    closes it with a straight chord. This variant removes the end gap as a linear drift
+    over the breath (a standard choice, shown in the notebook as a variant)."""
+    x = np.asarray(x, float)
+    return x - np.linspace(0, x[-1] - x[0], len(x))
+
+
 def loop_area(x, y):
-    """Area enclosed by the closed curve (x, y), shoelace formula, absolute value."""
+    """Area enclosed by the curve (x, y), closed by a straight chord from its end to its
+    start, shoelace formula, absolute value."""
     x, y = np.append(x, x[0]), np.append(y, y[0])
     return float(abs(np.sum(x[:-1] * y[1:] - x[1:] * y[:-1])) / 2.0)

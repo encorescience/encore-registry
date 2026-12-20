@@ -46,7 +46,9 @@ outcomes:
   - 0.575
   notes: Measured are the chest and abdominal R2 against tidal volume (B1, V1, P1; 6009 breaths of 29
     subjects). Both are below the scaled sum's 0.726. This holds in all 8 combinations of readings,
-    with chest 0.669 to 0.695 and abdomen 0.563 to 0.588.
+    with chest 0.669 to 0.695 and abdomen 0.563 to 0.588. It also holds in every row of the
+    sensitivity table (without the 26 trials with little expiratory flow, without each trial's first
+    breath, and with the B2 hysteresis at 0.02 or 0.1 L/s).
 - claim: fig3-scaled-sum-weight-r2
   outcome: reproduced
   notebook: reproduce_guy_2023.ipynb
@@ -54,13 +56,15 @@ outcomes:
   measured: 0.796
   notes: R2 = 0.796 with B1, V1, P1, and 0.774 to 0.801 over the eight combinations, all within 0.79
     +/- 0.079. The through-origin variant gives 0.763 to 0.782. 6009 breaths under B1 and 5945 under
-    B2.
+    B2. In the sensitivity variants R2 is 0.820 to 0.843 without the 26 trials with little
+    expiratory flow, 0.784 to 0.806 without first breaths, and 0.773 to 0.794 with the B2 hysteresis
+    at 0.02 or 0.1 L/s, all within tolerance.
   deviations:
   - The paper does not say how breaths were delimited or how tidal volume and peak expansion were
     taken per breath. All readings of the claims file were run. Reading B2 needs a hysteresis on flow
     (0.05 L/s), assumed here, because literal flow zero crossings number 82 to 123 per trial at 4 and
     8 cmH2O (median) against 14 to 15 breath starts. B1 does not use it, and the outcome is the same
-    under both.
+    under both. Hysteresis values of 0.02 and 0.1 L/s give the same outcomes.
   - Only complete breaths, from one breath start to the next, are used; the stretch after the last
     start of each trial is left out (a standard choice).
 - claim: fig2-scaled-sum-r2
@@ -69,7 +73,9 @@ outcomes:
   output: claim:fig2-scaled-sum-r2
   measured: 0.726
   notes: R2 = 0.726 with B1, V1, P1, and 0.706 to 0.735 over the combinations, all within 0.72 +/-
-    0.072.
+    0.072. In the sensitivity variants R2 is 0.762 to 0.783 without the 26 trials with little
+    expiratory flow, 0.719 to 0.743 without first breaths, and 0.705 to 0.725 with the other
+    hysteresis values, all within tolerance.
 - claim: unscaled-sum-r2
   outcome: reproduced
   notebook: reproduce_guy_2023.ipynb
@@ -78,7 +84,12 @@ outcomes:
   - 0.774
   - 0.717
   notes: With B1, V1, P1, R2 is 0.774 with weight normalisation and 0.717 without. Over the combinations
-    the values are 0.751 to 0.778 and 0.697 to 0.727, all within tolerance.
+    the values are 0.751 to 0.778 and 0.697 to 0.727, all within tolerance. Leaving out the 26 trials
+    with little expiratory flow raises them to 0.792 to 0.815 and 0.753 to 0.772, and the value in L
+    is then within 0.69 +/- 0.069 in only 2 of 8 combinations, so the match to the paper's 0.69
+    depends on keeping those trials, as the claims file's pooling of every breath does. Without first
+    breaths the values are 0.759 to 0.782 and 0.710 to 0.736, and with the other hysteresis values
+    0.750 to 0.770 and 0.697 to 0.716, all within tolerance.
 - claim: weight-normalisation-improves
   outcome: reproduced
   notebook: reproduce_guy_2023.ipynb
@@ -86,6 +97,7 @@ outcomes:
   notes: In all eight combinations, weight normalisation raises R2 by 0.066 to 0.073 for the scaled sum
     and by 0.052 to 0.059 for the unscaled sum. The scaled sum also has a higher R2 than the unscaled
     sum in every combination, with and without normalisation; this is reported and not judged.
+    Weight normalisation raises both R2 values in every row of the sensitivity table too.
 - claim: fig3-offset
   outcome: reproduced
   notebook: reproduce_guy_2023.ipynb
@@ -116,7 +128,11 @@ outcomes:
     With B1, V1, P1 the residual SD from the group lines is 1.72 mm for women and 4.20 mm for men
     (reading a), R2 is 0.888 against 0.679 (b), and the residual SD from the pooled line is 1.72
     against 4.20 mm (c). Per subject, the median residual SD is 1.21 mm for women and 3.30 mm for men.
-    The difference is more than twofold, larger than the paper's "slightly".
+    The difference in mm is more than twofold, larger than the paper's "slightly". Women's expansions
+    are smaller (mean scaled sum 2.99 mm against 6.89 mm), and relative to them the difference is
+    small. The residual SD over each group's mean scaled sum is 0.574 for women and 0.609 for men,
+    and women are lower under this variant in all eight combinations (0.551 to 0.592 against 0.564
+    to 0.613).
 - claim: fig4b-asthmatics-differ
   outcome: reproduced
   notebook: reproduce_guy_2023.ipynb
@@ -137,7 +153,8 @@ outcomes:
     (iii) do. Under reading (b) (all eight), and for the "Vape" only variant (3, 15, 27, 28), all
     three hold.
   deviations:
-  - Subject 8 is labelled "Y (Both)" and is counted as a vaper.
+  - Subject 8 is labelled "Y (Both)" and is counted as a vaper. The "Vape" only group (3, 15, 27,
+    28) gives the same result on all three measures in all eight combinations.
 - claim: fig6-8-consistent-within-subject
   outcome: reproduced
   notebook: reproduce_guy_2023.ipynb
@@ -159,6 +176,11 @@ outcomes:
   notes: In ZEEP panting, 21 subjects have a median ratio above 1 and 8 below 1, under all four
     combinations. Subject medians run from 0.09 to 58.0 (B1, P1). At 4 cmH2O, 18 or 19 subjects are
     above 1 and 10 below. At 8 cmH2O, 18 are above 1 and 11 below.
+  deviations:
+  - Panting breaths with no chest and no abdominal expansion (0/0; 72 breaths under B1, P1, 70 under
+    B2, P1, 1 under B2, P2, none under B1, P2) have no ratio and are left out of the subject medians
+    (a standard choice). Breaths with zero chest and some abdominal expansion have infinite ratios,
+    kept in the medians.
 - claim: fig9-11-amplitude-by-breath-type
   outcome: reproduced
   notebook: reproduce_guy_2023.ipynb
@@ -178,19 +200,31 @@ outcomes:
     of 29 subjects have a positive median breath lag under both B1 and B2, and the median of subject
     medians is 0.108 of the breath.
 - claim: fig12-loops-wider-in-active
-  outcome: partially_reproduced
+  outcome: reproduced
+  assumed: true
   notebook: reproduce_guy_2023.ipynb
   output: claim:fig12-loops-wider-in-active
-  notes: Under width reading (a), the loop area over the product of the two ranges, panting has the
-    widest loop at every PEEP (0.74, 0.84 and 0.77 at 0, 4 and 8 cmH2O, B1, M1). Deep exceeds normal
-    at 4 and 8 cmH2O (0.151 against 0.001, 0.298 against 0.067) but not at ZEEP (0.017 against 0.156),
-    so the full ordering holds under neither PEEP reading. Under reading (b), the area in mm2, deep
-    breathing has the largest loop at 4 and 8 cmH2O (71.7 and 161.5 mm2) and normal breathing at ZEEP
-    (17.2 mm2). Under (b) panting is never the widest (4.7, 3.2 and 0.5 mm2). All four combinations of
-    B and M agree. The outcome is partial because panting is widest under reading (a) while deep does
-    not exceed normal at ZEEP.
+  notes: Under width reading (a), the loop area over the product of the two ranges, panting > deep >
+    normal holds at 4 cmH2O (0.841, 0.151 and 0.001, B1, M1) and at 8 cmH2O (0.771, 0.298 and
+    0.067), under all four combinations of B and M. It also holds at 4 and 8 cmH2O when each mean
+    breath is closed by removing its end gap as a linear drift (0.842, 0.162 and 0.008; 0.769, 0.292
+    and 0.070). At ZEEP deep is narrower than normal (0.017 against 0.156; 0.043 against 0.176 when
+    closed), so the ordering fails under PEEP reading (i). Panting is widest at every PEEP under (a)
+    (0.74, 0.84 and 0.77), so read as requiring all three levels together the claim would be
+    partially reproduced. Under reading (b), the area in mm2, deep breathing has the largest loop at 4
+    and 8 cmH2O (71.7 and 161.5 mm2) and normal breathing at ZEEP (17.2 mm2), and panting is never
+    the widest (4.7, 3.2 and 0.5 mm2). Which PEEP Figure 12 shows is asked of the paper's authors
+    under findings.
   deviations:
-  - The paper does not say which PEEP Figure 12 shows; both readings of the claims file were run.
+  - The paper does not say which PEEP Figure 12 shows (its legend names none). Assumed here, PEEP
+    reading (ii) of the claims file, "each of the three", means each level taken in turn as the one
+    the figure shows, so the ordering is judged at each level on its own, and the criterion asks for
+    it under one combination. Under this reading the claim is reproduced at 4 and 8 cmH2O; read as
+    all three levels together it would be partially reproduced. In round 1 this outcome was
+    partially_reproduced under the second reading.
+  - Loop areas are computed on the mean breath closed by a straight chord (shoelace formula), and as
+    a variant on the mean breath with its end gap removed as a linear drift (a standard choice). The
+    verdicts are the same.
 - claim: fig13-normal-ratio-falls-with-peep
   outcome: reproduced
   notebook: reproduce_guy_2023.ipynb
@@ -215,7 +249,8 @@ outcomes:
     0.467). It is 0.811 at 4 cmH2O, so it does not grow at each step. The Friedman test across PEEP
     on the 28 subjects with all three trials is not significant (chi2 0.857, p = 0.651; p 0.368 to
     0.779 over the combinations). The medians are 1.005, 0.887 and 0.842. Subject 10 has no complete
-    breath in its 8 cmH2O deep trial under B1 and is left out of the test.
+    breath in its 8 cmH2O deep trial under B1 and is left out of the test. No deep breathing subject
+    median is infinite, so keeping infinite medians leaves the IQRs unchanged.
 - claim: fig15-panting-more-abdominal
   outcome: reproduced
   notebook: reproduce_guy_2023.ipynb
@@ -225,6 +260,14 @@ outcomes:
     normal 1.35, 1.06 and 0.86, and deep 1.01, 0.89 and 0.84. Panting's IQR of subject medians is the
     widest at all three PEEP levels under three combinations (B1, P1, 4.04, 1.95 and 2.91). Under B2,
     P2 it is the widest at two levels, since at 4 cmH2O it is 1.11 against 1.36 for normal breathing.
+    The IQRs drop infinite subject medians (up to two per level, panting at 4 and 8 cmH2O). With
+    them kept as the largest values the panting IQR is 4.04, 2.53 and 3.81 (B1, P1), the widest at
+    all three levels under the same three combinations, and under B2, P2 the widest at two (1.04
+    against 1.36 at 4 cmH2O).
+  deviations:
+  - Panting breaths with no chest and no abdominal expansion (0/0) have no ratio and are left out of
+    the subject medians (a standard choice). Infinite subject medians are dropped from the IQRs by
+    the main analysis; a variant keeps them as the largest values and gives the same outcome.
 - claim: normal-abdomen-exceeds-chest
   outcome: reproduced
   notebook: reproduce_guy_2023.ipynb
@@ -240,9 +283,13 @@ findings:
   statement: In 26 of 269 trials the expired volume (integral of negative flow) is under 20% of the
     inspired volume, and in 7 it is under 1%, which suggests that the expiratory flow channel failed
     in these trials. The trials are mostly at 4 cmH2O (10) and 8 cmH2O (13) and include all three
-    breath types (for example subjects 10, 12, 16 and 17). Neither the README nor the paper mentions
-    them. Breath-wise inspiratory volumes are not affected, but any use of expiratory flow, such as
-    breath detection from flow crossings or expired volume, is.
+    breath types (for example subjects 10, 12, 16 and 17). In 5 of them flow never goes below 0, and
+    in one (subject 16, 8 cmH2O normal) it never goes below 0.07 L/s. The inspiratory volumes are
+    affected too. In 12 of the 26 trials the median breath-wise inspiratory volume is more than 1.5
+    times that of the same subject's unflagged trials of the same breath type (up to 4.6 times, for
+    subject 1 at 8 cmH2O normal breathing, 3.26 L against 0.71 L). Neither the README nor the paper
+    mentions these trials. Leaving out the 20 of them that belong to the paper's 29 subjects raises
+    the pooled R2 of the scaled sum against tidal volume per kg from 0.796 to 0.843.
   notebook: reproduce_guy_2023.ipynb
   output: finding-expiratory-flow
 - kind: selection_undocumented
@@ -316,3 +363,202 @@ findings:
     start or as the breath's range. The R2 values reproduce under every combination tried, so these
     choices matter little for them. Could the authors confirm the definitions, and say which PEEP
     Figure 12 shows and how its loop width was judged?
+verifications:
+- date: '2026-12-20'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 1. The first executed notebook with the conclusion cells and the summary removed, the
+    helper module cpapbreath.py and the claims file, with the paper's full text. The verifier tested
+    the helper functions on synthetic breaths and queried the PhysioNet API; it did not download data,
+    view the plots or re-run the notebook. It had no attempt record. Its report is
+    transcripts/guy-2023/verifier-1-report.md.
+  results:
+  - claim: table1-cohort-link
+    agrees: true
+    outcome: reproduced
+    reason: All 29 Table 1 rows match exactly one distinct dataset subject (cell 21). The subject left
+      over, dataset 16, has no processed 4 cmH2O deep file. Its raw InhaleDeltaP has a median of 0 ADC
+      and is zero in 77% of samples, against medians of 1568 or more in all others (cells 15, 21).
+      Asthma and smoking flags agree 29 of 29.
+    response: No change.
+  - claim: fig1-single-tape-poor
+    agrees: true
+    outcome: reproduced
+    reason: In all 8 B/V/P combinations, chest R2 (0.67 to 0.70) and abdomen R2 (0.56 to 0.59) are below
+      the scaled-sum R2 (0.71 to 0.74) (cell 28).
+    response: Added a sensitivity table (problems 3, 4 and 8) that recomputes the pooled R2 without the
+      26 trials with little expiratory flow, without each trial's first breath, and with the B2
+      hysteresis at 0.02 and 0.1 L/s. The claim holds in every row. Outcome unchanged.
+  - claim: fig3-scaled-sum-weight-r2
+    agrees: true
+    outcome: reproduced
+    reason: R2 is 0.774 to 0.801 against the paper's 0.79 +/- 0.079, 8 of 8 combinations (cell 30).
+      Problem 8 (not affecting a conclusion) is that EPS_FLOW = 0.05 L/s for B2 is the author's
+      assumption, justified by the literal crossing counts, with B1 an independent reading; other
+      values were not tried.
+    response: The sensitivity table gives R2 0.820 to 0.843 without the flagged trials, 0.784 to 0.806
+      without first breaths, and 0.773 to 0.794 with the B2 hysteresis at 0.02 or 0.1 L/s, all within
+      tolerance. The deviation on the hysteresis now says the other values give the same outcomes.
+      Outcome unchanged.
+  - claim: fig2-scaled-sum-r2
+    agrees: true
+    outcome: reproduced
+    reason: R2 is 0.706 to 0.735 against 0.72 +/- 0.072, 8 of 8 (cell 32).
+    response: Sensitivity variants added; all within tolerance (0.705 to 0.783). Outcome unchanged.
+  - claim: unscaled-sum-r2
+    agrees: true
+    outcome: reproduced
+    reason: Per kg 0.751 to 0.778 (paper 0.75) and in L 0.697 to 0.727 (paper 0.69). Both are within
+      tolerance in 8 of 8 (cell 34). Problem 3 (not affecting a conclusion) is that 26 of 269 trials
+      have expired volume under 20% of inspired and are kept without checking whether the expiratory
+      signal is missing or the flow has a positive offset, which would inflate V1; no sensitivity run
+      excludes them, and a large effect is unlikely since the pooled R2 values match the paper closely.
+    response: The check was run, and the effect is larger than expected. In 12 of the 26 trials the
+      median V1 is more than 1.5 times that of the same subject's other trials of the same breath
+      type (up to 4.6 times), and several have flow that never goes negative. Without them the values
+      are 0.792 to 0.815 per kg and 0.753 to 0.772 in L, and the value in L is within tolerance in only
+      2 of 8 combinations. The outcome is kept, because the claims file pools every breath, as it says
+      the paper's Figures 1 to 5 do; the notes, the conclusion and the summary now say that the match
+      to 0.69 depends on keeping these trials. The finding about these trials (number 1) is corrected,
+      since it had said that inspiratory volumes were not affected.
+  - claim: weight-normalisation-improves
+    agrees: true
+    outcome: reproduced
+    reason: Weight normalisation raises R2 by 0.066 to 0.073 for the scaled sum and 0.052 to 0.059 for
+      the unscaled sum, 8 of 8 (cell 36). Scaled beats unscaled everywhere (reported, not judged).
+    response: Both gains are positive in every row of the sensitivity table too. Outcome unchanged.
+  - claim: fig3-offset
+    agrees: true
+    outcome: reproduced
+    reason: Reading (a), the zero-motion crossing, gives 0.73 to 1.20 mL/kg, within 1 +/- 0.5 in 8 of 8.
+      Reading (b) gives 1.56 to 1.90 and fails everywhere (cell 38). One reading is enough.
+    response: No change.
+  - claim: fig5-subject-specific
+    agrees: true
+    outcome: reproduced
+    reason: Median per-subject R2 is 0.835 to 0.899 against a pooled 0.774 to 0.801. Between 19 and 22
+      of 29 subjects are above the pooled value (cell 40).
+    response: No change.
+  - claim: fig4a-women-less-variable
+    agrees: true
+    outcome: reproduced
+    reason: Women are less variable under all three readings and all combinations (cell 43). Residual
+      SD is 1.7 to 2.0 mm for women and 4.2 to 4.7 mm for men, a factor of about 2.4, larger than the
+      paper's "slightly". Problem 7 (not affecting a conclusion) is that residual SD in mm is not scaled
+      to each group's expansion size, so men's larger SD may partly reflect larger expansions; reading
+      (b), R2, is scale-free and agrees.
+    response: Added a variant, the residual SD over each group's mean scaled sum. It is 0.574 for women
+      and 0.609 for men (B1, V1, P1), and women are lower in all eight combinations. Women's mean
+      scaled sum is 2.99 mm against 6.89 mm for men, so most of the twofold difference in mm reflects
+      expansion size; the conclusion and notes say so. Outcome unchanged.
+  - claim: fig4b-asthmatics-differ
+    agrees: true
+    outcome: reproduced
+    reason: Subject 6 has R2 0.83 to 0.89 and subject 15 has 0.92 to 0.93, both at or above the pooled
+      R2. Their slopes are 2.2 to 2.3 and 0.85 to 0.89; the gap (1.34 to 1.43) exceeds the IQR of the
+      other 27 subjects' slopes (0.41 to 0.61) in 8 of 8 (cell 45).
+    response: No change.
+  - claim: fig4c-vapers-lower-expansion
+    agrees: true
+    outcome: reproduced
+    reason: The dataset separates vapers, so the criterion's group is Table 1 subjects 3, 8, 15, 27 and
+      28. They are lower under measures (i), (ii) and (iii) in all combinations (cell 47). Reading (a)
+      (15, 17, 25) fails measure (i), but it is not the group the criterion directs. Problem 6 (not
+      affecting a conclusion) is that the group includes subject 8, labelled "Y (Both)", who also
+      smokes; the vape-only variant (3, 15, 27, 28) gives the same result.
+    response: The deviation on subject 8 now says the vape-only group gives the same result. Outcome
+      unchanged.
+  - claim: fig6-8-consistent-within-subject
+    agrees: true
+    outcome: reproduced
+    reason: In all three ZEEP trials the Kruskal-Wallis p is at most 2.6e-23 and the within-subject IQR
+      is below the between-subject IQR, for all 4 B/P combinations (cell 51). Among the other trials, 4
+      cmH2O panting fails in 3 of 4 combinations.
+    response: No change.
+  - claim: fig8-panting-dominance-varies
+    agrees: true
+    outcome: reproduced
+    reason: In ZEEP panting, 21 subjects have a median ratio above 1 and 8 below, in every combination.
+      The 4 and 8 cmH2O trials are similar (cell 53). Problem 5 (not affecting a conclusion) is that
+      ratios of 0/0 (72 breaths under B1P1) are dropped from subject medians without comment, which is
+      not stated next to "all breaths are kept".
+    response: The notebook's ratio section now says that 0/0 breaths have no ratio and are left out of
+      the subject medians, and the record has a deviation saying so. Outcome unchanged.
+  - claim: fig9-11-amplitude-by-breath-type
+    agrees: true
+    outcome: reproduced
+    reason: For Subject 3, deep > normal > panting holds for chest, abdomen and the sum, at all three PEEP
+      levels and under all B/M readings (cell 57).
+    response: No change.
+  - claim: fig9-11-panting-chest-lags
+    agrees: true
+    outcome: reproduced
+    reason: Subject 3's panting lag is 0.17 to 0.25 of breath duration and exceeds the absolute normal
+      and deep lags (0.045 or less) at every PEEP and reading. In ZEEP panting, 24 of 29 subjects have a
+      positive median lag (cell 61).
+    response: No change.
+  - claim: fig12-loops-wider-in-active
+    agrees: true
+    outcome: partially_reproduced
+    reason: Under width (a), panting is widest at every PEEP. Deep is narrower than normal at ZEEP (0.017
+      against 0.156), so the full ordering fails under (i) ZEEP and under (ii) read as "all three
+      levels" (cell 63). Problem 1 (affects a conclusion) is that the claims file gives PEEP reading
+      (ii) as "each of the three", and read as "at any one level", which is defensible because the
+      paper never says which PEEP Figure 12 shows, width (a) gives panting > deep > normal at 4 cmH2O
+      (0.841 > 0.151 > 0.001) and at 8 cmH2O (0.771 > 0.298 > 0.067), which would make the claim
+      reproduced; the wording is ambiguous and the notebook did not report per-PEEP verdicts for the
+      full ordering. Problem 2 (not affecting a conclusion) is that mean breaths do not close (end gap
+      up to 3.4 mm under M2), so the chord the shoelace formula adds could matter for the small normal
+      and deep loops at ZEEP.
+    response: Outcome changed to reproduced, marked as resting on an assumption. The claims file's
+      criterion asks for the ordering under one combination of readings, and the paper does not say
+      which PEEP Figure 12 shows, so reading (ii) is now taken as each level in turn. The notebook now
+      prints the full ordering per PEEP and the verdict at each level and at all three together, and
+      computes loop areas also on mean breaths closed by removing the end gap as a linear drift
+      (cb.close_loop). The ordering holds at 4 and 8 cmH2O under width (a) in all four B and M
+      combinations, with either closure, and fails at ZEEP with either. The notes and a deviation say
+      that read as all three levels together the claim would be partially reproduced.
+  - claim: fig13-normal-ratio-falls-with-peep
+    agrees: true
+    outcome: reproduced
+    reason: The median ratio is lower at 8 cmH2O than at ZEEP in all 4 combinations and falls
+      monotonically in 3 (B1P1 1.35, 1.06, 0.86) (cell 66).
+    response: No change.
+  - claim: fig14-deep-more-chest
+    agrees: true
+    outcome: reproduced
+    reason: Deep is below normal at all three PEEP levels in 4 of 4 combinations (cell 68). The margin at
+      8 cmH2O is small (0.84 against 0.86 under B1P1).
+    response: No change.
+  - claim: fig14-deep-spread-grows-with-peep
+    agrees: true
+    outcome: reproduced
+    reason: The IQR at 8 cmH2O (0.65 to 0.94) exceeds the IQR at ZEEP (0.46 to 0.47), and the Friedman p
+      is 0.37 to 0.78, in 4 of 4 (cell 70). The verifier asked for IQRs computed with infinite subject
+      medians kept (rank-based), alongside the present ones.
+    response: Added the IQRs with infinite subject medians kept (cb.iqr_keep_inf). No deep breathing
+      subject median is infinite, so the IQRs are unchanged. Outcome unchanged.
+  - claim: fig15-panting-more-abdominal
+    agrees: true
+    outcome: reproduced
+    reason: The panting median is above both normal and deep at every PEEP in 4 of 4 combinations. The
+      panting IQR is widest at all 3 PEEP levels in 3 of 4 combinations (cell 72). Problem 5 (not
+      affecting a conclusion) is that cb.iqr drops infinite subject medians, which occur in panting at
+      4 and 8 cmH2O under P1; this narrows the panting IQR, which works against the spread criterion,
+      so it is conservative, but it is not stated next to "all breaths are kept".
+    response: Added the IQRs with infinite subject medians kept as the largest values. The panting IQR
+      is 4.04, 2.53 and 3.81 (B1, P1), and it is the widest at all three levels under the same three
+      combinations and at two under B2, P2. The ratio section of the notebook and a deviation now state
+      how 0/0 breaths and infinite medians are handled. Outcome unchanged.
+  - claim: normal-abdomen-exceeds-chest
+    agrees: true
+    outcome: reproduced
+    reason: Reading (a), ZEEP, the median is 1.28 to 1.35, with 22 of 29 subjects above 1, in 4 of 4.
+      Reading (b) fails at 8 cmH2O (cell 74).
+    response: No change. Problem 4 of the report (whether each file begins at an inspiration) bears on
+      all claims and is answered here. A sanity cell now prints the first InspInd value (1 in all 269
+      trials), the flow at the first sample, and its range over the first 0.5 s (above 0.05 L/s in 268
+      of 269 trials), and the first breath's V1 and chest expansion against its trial's median (median
+      ratios 1.045 and 1.082). This is consistent with files that begin at an inspiration; leaving out
+      each trial's first breath changes no outcome (sensitivity table). The verifier found no place
+      where the claims file misreads the paper (problem 9), so no question was added.

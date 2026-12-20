@@ -23,15 +23,12 @@ panting at 0, 4 and 8 cmH2O PEEP.
 | Some subjects pant with the abdomen dominant, others with the chest (Figure 8) | Reproduced |
 | Subject 3: deep breaths largest, panting smallest (Figures 9 to 11) | Reproduced |
 | Subject 3: the chest lags the abdomen in panting (Figures 9 to 11) | Reproduced |
-| Subject 3: loops widest in panting, then deep, then normal (Figure 12) | Partially reproduced |
+| Subject 3: loops widest in panting, then deep, then normal (Figure 12) | Reproduced at 4 and 8 cmH2O, resting on an assumption about which PEEP the figure shows |
 | Normal breathing: abdominal to chest ratio falls with PEEP (Figure 13) | Reproduced |
 | Deep breathing has more chest contribution than normal (Figure 14) | Reproduced |
 | Deep breathing: spread of the ratio grows with PEEP (Figure 14) | Reproduced |
 | Panting has the highest median abdominal contribution (Figure 15) | Reproduced |
 | Normal breathing: abdominal motion exceeds chest motion | Reproduced (at 0 cmH2O) |
-
-A failure to reproduce here may be a failure of this attempt, not of the paper: see the
-reasoning and the differences from the paper's method.
 
 The paper links no code and leaves open how breaths, tidal volume, peak expansion and R2 were
 computed. The notebook runs every reading the claims file names; the outcomes hold under all of
@@ -45,14 +42,17 @@ tidal volume and circumferences; the median pressure at each PEEP setting; the f
 breath start indices; tidal volume against the integral of flow; the shared clock of flow and
 tapes, by the breath-wise relation of tidal volume with tape expansion with the tape breaths
 shifted (within trials, R2 0.556 unshifted, 0.052 or less shifted) and by the lag of flow against
-the rate of change of circumference; and recordings deposited twice (none). The cells tagged
+the rate of change of circumference; recordings deposited twice (none); and the start of each processed file, which is consistent
+with a start at inspiration (flow rises above 0.05 L/s within the first 0.5 s in 268 of 269
+trials; leaving out each trial's first breath changes no outcome). The cells tagged
 `finding-...` show the problems found: the paper's subject numbering differs from the dataset's
-after the excluded subject; expiratory flow is near zero in 26 of 269 trials; the raw files end
+after the excluded subject; expiratory flow is near zero in 26 of 269 trials, and in 12 of them the inspiratory volumes are
+inflated as well; the raw files end
 with rows of negative time; `subject-info.csv` is an Excel workbook; the README's file and column
 names differ from the files'; some trials are longer or shorter than described; and the type of
 use is missing for three smokers or vapers.
 
-- `reproduce_guy_2023.ipynb`: the analysis. It takes about a minute, most of it streaming the
+- `reproduce_guy_2023.ipynb`: the analysis. It takes about two minutes, most of it streaming the
   files.
 - `cpapbreath.py`: loading with checksum checks, breath delimitation, breath-wise volume and
   expansion, mean breaths and loop areas. Other notebooks on this dataset can import it.
