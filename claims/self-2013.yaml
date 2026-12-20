@@ -36,8 +36,9 @@
 # layers in 50 to 90 ms of the catch-trial condition. Population statistics (Supplemental
 # Experimental Procedures, MUA Statistics): sites of one compartment in one penetration are
 # averaged first; a linear mixed model with compartment as fixed effect and penetration as
-# random intercept, fit by REML (SPSS 20; the fractional denominator degrees of freedom the
-# paper prints are those of a Satterthwaite approximation); post hoc comparisons of estimated
+# random intercept, fit by REML (SPSS 20; the paper does not name its method for the
+# denominator degrees of freedom; the fractional values it prints fit SPSS's default
+# Satterthwaite approximation, an inference); post hoc comparisons of estimated
 # marginal means with Bonferroni correction. Latency: the sum of two Gaussians and a cumulative
 # Gaussian fit by nonlinear least squares, latency at 33% of the maximum of the earliest
 # Gaussian.
@@ -71,7 +72,8 @@ claims:
     tolerance: 31
   criterion: The penetrations per monkey and condition are counted in the dataset. The link
     holds when the counts of penetrations match exactly (29 and 14 center, 16 and 12 edge, 27
-    matched) and the site counts after the paper's exclusion criteria are within 10%. If the
+    matched; tolerance 0 as penetrations are whole recordings that a dataset either holds or
+    lacks) and the site counts after the paper's exclusion criteria are within 10%. If the
     dataset holds sites already selected, their counts are compared directly; if it holds all
     sites, the exclusions listed in the opening comment are applied, where the dataset holds
     what they need (SNR, RF size and position), and those it cannot apply are reported.
@@ -119,21 +121,22 @@ claims:
     corrected: Bonferroni
   expected:
   - quantity: delay of the superficial latency after the earliest layers
-    value: 12.5
-    tolerance: 4.0
+    value: 12.75
+    tolerance: 3.75
     unit: ms
   criterion: Latency from the catch-trial MUA (normalized as in Experimental Procedures) with the
     function and the 33% rule of the Supplemental Experimental Procedures, Latency analysis. The
-    expected range 10 to 15 ms is widened by 10% of each bound, 9 to 16.5 ms (the value 12.5 with
-    tolerance 4 encodes a slightly wider band; the range rule governs). Open, and named as
+    expected range 10 to 15 ms is widened by 10% of each bound, 9 to 16.5 ms (encoded as 12.75
+    with tolerance 3.75). Open, and named as
     readings. (a) The fit is made per recording site (as Figure 2B shows for one site) and site
     latencies are averaged within compartment per penetration before the mixed model (as MUA
     Statistics says for all population tests); (b) the fit is made to the compartment-averaged
     response of each penetration (as Figure 6C does for FGM). The fit window is not given; 0 to
     300 ms, the period analysed throughout and the CSD window of the cluster statistics, is used,
-    with 0 to 200 ms (the axis of Figure 2B) as a variant. A fit with no positive earliest
-    Gaussian gives no latency and is left out ("insufficient sites generating a measurable
-    latency"). "10-15 ms later" is read as (i) superficial minus layer 4c or (ii) superficial
+    with 0 to 200 ms (the axis of Figure 2B) as a variant. The paper does not say when a latency
+    is not measurable ("insufficient sites generating a measurable latency"); leaving out fits
+    that fail to converge or have no positive earliest Gaussian is a choice made here, not by
+    the paper, and an outcome that depends on it rests on that assumption. "10-15 ms later" is read as (i) superficial minus layer 4c or (ii) superficial
     minus deep. Reproduced when, under one reading, the mixed model gives p < 0.001, post hoc
     tests (Bonferroni) find 4c earlier and superficial later than each other compartment at p <
     0.05, and the superficial delay lies in 9 to 16.5 ms. Partially reproduced when the omnibus
@@ -148,8 +151,8 @@ claims:
     5
   criterion: CSD from the LFP with the formula of Experimental Procedures, normalized per
     penetration, depth-aligned at the 4c/5 reversal, averaged across the 43 penetrations, catch
-    trials, 30 to 90 ms (the window of Figure 2E). A sink is a negative value of the CSD as
-    defined (current flowing into cells; Figure 5 legend). Reproduced when the earliest sample
+    trials, 30 to 90 ms (the window of Figure 2E). A sink (current flowing into neurons, Figure
+    2E legend) is a negative value of the CSD under the formula's minus sign. Reproduced when the earliest sample
     and depth at which the absolute normalized CSD first exceeds 33% of its maximum in the window
     (the threshold the paper uses for CSD latency in Figure S4) is a sink at a depth in layer 4c
     (0 to 0.2 mm above the reversal) with a simultaneous source below the reversal. The threshold
@@ -367,15 +370,18 @@ claims:
     p: 0.5
     p_relation: ">"
   criterion: OTI from the catch-trial texture responses (0 to 300 ms) to the 45 and 135 degree
-    textures, sites tuned when OTI > 0.1 or < -0.1 (Supplemental Data). The OTI formula is an
-    image lost from the extracted text; it is read as (CTH45 - CTH135) / (CTH45 + CTH135), the
-    form consistent with the thresholds, with the normalized and the raw MUA as readings.
-    Claims of absence, judged on the paper's tests. Reproduced when the context by orientation
-    interaction of the repeated measures ANOVA on tuned sites is not significant at 0.05 and
-    the Pearson correlation of OTI with FGM is not significant at 0.05; not reproduced when
-    either is. The paper's 1045 error degrees of freedom imply 1046 units, more than the 590
-    center sites; which units enter (center and edge sites, 900; or site by texture) is open,
-    and the readings (a) tuned center sites, (b) tuned center and edge sites are both run.
+    textures, OTI = (CTH45 - CTH135) / (CTH45 + CTH135), sites tuned when OTI > 0.1 or < -0.1
+    (Supplemental Data, formula and thresholds as printed). Whether CTH is normalized or raw MUA
+    is not said; both are run. Claims of absence, judged on the paper's tests. Reproduced when
+    both main effects are significant at 0.05, the context by orientation interaction of the
+    repeated measures ANOVA on tuned sites is not significant at 0.05, and the Pearson
+    correlation of OTI with FGM is not significant at 0.05; not reproduced when the interaction
+    or the correlation is. The correlation is run with (a) the signed OTI and (b) its absolute
+    value (the text says "strength of the orientation-tuning"), over (i) tuned sites and (ii)
+    all sites. The paper's 1045 error degrees of freedom imply 1046 units, more than the 590
+    center sites and more than the 900 center and edge sites together, so tuned sites alone
+    cannot give them; the unit of the ANOVA is open. The readings (a) tuned center sites, (b)
+    tuned center and edge sites are both run and the degrees of freedom are reported.
 - id: eye-position-control
   statement: After stratifying trials by eye position, center FGM still differs across
     compartments, weakest in layer 4c, and the laminar profile of edge FGM is also replicated.
@@ -400,7 +406,9 @@ claims:
     positions binned at 0.25 by 0.25 degrees and surplus trials removed at random to equate the
     figure and ground counts in each bin. The random removal is a seed choice that cannot
     change the outcome systematically; the result is reported over 20 seeds, with the median
-    F. Reproduced when the center model gives p < 0.01, superficial and deep both exceed 4c at
+    F. The window over which each trial's mean eye position is taken is not given; the readings
+    are (a) the stimulus period 0 to 300 ms and (b) the whole fixation period, -300 to 300 ms.
+    Reproduced when the center model gives p < 0.01, superficial and deep both exceed 4c at
     corrected p < 0.01, and the edge model (50 to 100 ms) gives p < 0.01. Only testable if the
     dataset holds trial-wise eye positions.
 - id: fig5a-center-csd-feedback-sinks
@@ -425,10 +433,11 @@ claims:
   criterion: The CSD difference (figure minus ground, normalized) per penetration, depth-aligned,
     tested by the cluster permutation procedure of the Supplemental Experimental Procedures,
     Cluster statistics (t maps over 0 to 300 ms by 19 depths, threshold p < 0.05, clusters of
-    the same sign, cluster sum of absolute t, size threshold 10 samples, 1000 resamplings of
-    trials with replacement, significance above the 95th percentile of the maximum cluster
-    statistic). Latency as in Figure S4A, the time the layer 5 trace (mean of -0.1 and -0.2 mm)
-    and the layer 1 trace reach 33% of their maximum, without curve fitting. "Layer 1" depth is
+    the same sign, cluster sum of absolute t, size threshold 10 samples, 1000 resamplings per
+    penetration drawn with replacement from the pooled figure and ground trials, significance
+    above the 95th percentile of the maximum cluster statistic). Latency as in Figure S4A, the
+    time the population-average layer 5 trace (mean of -0.1 and -0.2 mm) and the layer 1 trace
+    reach 33% of their maximum, without curve fitting, taken on the sink polarity. "Layer 1" depth is
     not given; it is read as the most superficial aligned depths (0.9 to 1.1 mm above the
     reversal), each tested. Reproduced when significant sink clusters (figure minus ground)
     cover layer 5 and the superficial layer 1/2 depths and both latencies are within tolerance.
@@ -489,14 +498,18 @@ claims:
     corrected: Bonferroni
   criterion: The 27 penetrations with both center and edge data, FGM from 50 to 100 ms,
     compartment means per penetration. The model is not spelled out beyond "mixed model"; it is
-    read as fixed effects position (edge, center), compartment and their interaction, with a
-    random intercept for penetration (the Supplemental model extended by the position factor).
+    read as (a) fixed effects position (edge, center), compartment and their interaction, with a
+    random intercept for penetration (the Supplemental model extended by the position factor),
+    or (b) the Supplemental model (compartment fixed, penetration random) on the edge minus
+    center difference, with the intercept test as the position effect.
     Both monkeys pooled, as the single n = 27 says. Reproduced when the position effect has p <
     0.05 with edge greater, the interaction p < 0.001, and the edge minus center difference in
     the superficial compartment exceeds each other compartment at corrected p < 0.05. Partially
     reproduced when position and interaction hold but some post hoc pair does not. The layer
-    4ab part ("somewhat weaker but significant") is reported as the 4ab edge minus center
-    difference against zero, as there is no stated test for it.
+    4ab part ("somewhat weaker but significant") has no stated test; it is reported as the 4ab
+    edge minus center difference against zero, judged (i) by the Bonferroni-corrected 95%
+    confidence interval of its estimated marginal mean (the post hoc method of MUA Statistics)
+    and (ii) by a one-sample t test over penetrations.
 - id: fig6c-edge-fgm-latency
   statement: The latency of edge FGM differs between compartments; in the superficial layers
     edge FGM begins on average 71 ms after stimulus onset.
@@ -575,9 +588,13 @@ claims:
   criterion: The edge minus ground CSD difference, normalized and depth-aligned, tested with the
     cluster procedure as in fig5a-center-csd-feedback-sinks. Latency as in Figure S4B, the mean
     of depths 0.6 and 0.7 mm, the time it reaches 33% of its maximum (taken on the sink
-    polarity). Reproduced when a significant sink cluster covers 0.3 to 0.7 mm above the
-    reversal before 100 ms and the latency is within tolerance; partially reproduced when the
-    sink is found but the cluster test cannot be run or the latency is outside tolerance.
+    polarity). "Upper layer 4/lower layer 3" is read as 0.3 to 0.7 mm above the reversal (layer
+    4ab and the lowest superficial sites, which include the 0.6 and 0.7 mm of Figure S4B).
+    Reproduced when a significant sink cluster lies in that band and includes 0.6 or 0.7 mm,
+    begins before 100 ms (a cutoff chosen here to separate it from the center feedback sinks,
+    not given by the paper), and the latency is within tolerance; the source in layer 2 is
+    reported. Partially reproduced when the sink is found but the cluster test cannot be run or
+    the latency is outside tolerance.
 - id: figs1e-rf-size-laminar
   statement: Receptive-field size varies with laminar compartment; RFs are smallest in layer 4c
     and particularly large in the deepest layers.
@@ -608,8 +625,27 @@ claims:
     p_relation: "<"
   criterion: OTI as the ratio of the mean response to the preferred orientation of the moving
     bar to the response to the least preferred orientation (Supplemental procedure), compartment
-    means per penetration, the mixed model. The Figure S1E legend says lower OTIs mean weaker
-    tuning, which a preferred over least-preferred ratio does not give unless inverted; the
-    readings are (a) least preferred over preferred and (b) preferred over least preferred, with
-    weakest tuning taken as the value nearest 1. Reproduced when p < 0.001 and 4c has the
-    weakest tuning under the reading used.
+    means per penetration, the mixed model. This ratio is at least 1 and grows with tuning, as
+    the Figure S1E legend says (lower OTIs indicate weaker tuning). The response window and
+    whether the two motion directions of each bar orientation are pooled are not given; both
+    pooled and best-direction responses are run. Reproduced when p < 0.001 and 4c has the
+    lowest mean OTI.
+checks:
+- date: 2026-12-20
+  kind: agent
+  model: claude-opus-5-5
+  ready: true
+  changes:
+  - Header. It called the fractional degrees of freedom those of a Satterthwaite approximation; the paper does not say so. Now marked as an inference from SPSS's default.
+  - recording-sample. Tolerance 0 on penetration counts had no stated reason; the reason is now given in the criterion.
+  - fig2c-visual-latency-laminar. Expected 12.5 with tolerance 4 gave 8.5 to 16.5 ms, not the protocol's widened range 9 to 16.5 ms for "10-15 ms"; now 12.75 with tolerance 3.75. The rule for an unmeasurable latency was stated as if settled; the paper leaves it open, so it is now named as a choice made here.
+  - fig2e-initial-csd-sink. The sink sign was attributed to the Figure 5 legend, which does not define it; now cited to the Figure 2E legend and the formula's minus sign.
+  - orientation-tuning-control. The criterion said the OTI formula was lost from the text; it is printed in the Supplemental Data and is now cited as given. The criterion said center and edge sites (900) could give the 1046 units implied by F(1, 1045); they cannot, so the unit is named as open. Added the signed and absolute OTI readings for the correlation ("strength of the orientation-tuning") and a check of the reported main effects.
+  - eye-position-control. The window for each trial's mean eye position is not given; readings (0 to 300 ms, -300 to 300 ms) added.
+  - fig5a-center-csd-feedback-sinks. The resampling is now described as the paper gives it (drawn with replacement from the pooled figure and ground trials of each penetration); latency taken on the population trace and the sink polarity, as in fig5b.
+  - fig4d-edge-stronger-early-superficial. Added reading (b), the Supplemental model on the edge minus center difference, which the paper's wording allows equally. The 4ab "significant" part has no stated test; readings named (estimated marginal mean CI as in MUA Statistics, one-sample t test).
+  - fig5b-edge-csd-sink. "Covers 0.3 to 0.7 mm" demanded more than the paper says; now a sink cluster within that band including 0.6 or 0.7 mm (Figure S4B). The 100 ms cutoff is marked as chosen here, not by the paper; the layer 2 source is reported.
+  - figs1e-orientation-tuning-laminar. The criterion claimed the legend ("lower OTIs indicate weaker tuning") contradicts a preferred over least-preferred ratio; it does not, as the ratio grows with tuning. The invented inverted reading was removed; the response window and pooling of motion directions are named as open.
+  - Open. The unit of the orientation-tuning ANOVA (1046 units) cannot be settled from the paper.
+  - Open. Latency fit window, starting values and the rule for an unmeasurable latency are not given (fig2c, fig6c claims); readings and choices are named.
+  - Open. The threshold for calling the first CSD current (fig2e) and the depth of "layer 1" (fig5a) are not given; readings are named.
