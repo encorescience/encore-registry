@@ -204,10 +204,12 @@ claims:
     The readings are (a) Spearman correlation of hematocrit with period-mean conductivity over the 50k
     periods; (b) the same after removing, by linear regression, the effect of the period's mean
     radial BP. Reproduced when the correlation is negative with p < 0.05 under both readings;
-    partially reproduced under one.
+    partially reproduced under one. The correlation test is not the paper's method, which
+    the dataset cannot repeat; the outcome rests on this adaptation.
 - id: fig3e-resistance-parameters
   statement: Brachial BP and mean wall shear stress change the shape of the wrist resistance
-    waveform, while the arterial radius, hematocrit and plasma conductivity shift its mean value.
+    waveform, while the arterial radius to length ratio, hematocrit and plasma conductivity shift
+    its mean value.
   source: Results, Sources of bioimpedance signals, paragraph 2; Figure 3e
   quote: The brachial BP and mean wall shear stress altered the morphology of the resistance
     waveform, whereas the arterial radius to length ratio, hematocrit, and plasma conductivity
@@ -222,7 +224,8 @@ claims:
     Spearman correlation with the varied parameter, p < 0.05; (b) the same after removing the
     effect of the period's mean radial BP by linear regression. Reproduced when, under one
     reading, mean resistance depends on radius and on hematocrit, and the shape measures depend on
-    mean wall shear stress; partially reproduced when only part holds.
+    mean wall shear stress; partially reproduced when only part holds. The correlation test and the shape
+    measures are not the paper's method; the outcome rests on this adaptation.
 - id: fig4-nominal-bp-prediction
   statement: On the nominal PulseDB synthetic test set, the population-wide sPINN predicts SBP and
     DBP from the synthetic resistance with r2 = 0.998 and 0.974, mean absolute errors of 0.57 +/-
@@ -262,11 +265,11 @@ claims:
     unit: mm Hg
   - quantity: SBP Bland-Altman mean error
     value: 0.03
-    tolerance: 0.003
+    tolerance: 0.5
     unit: mm Hg
   - quantity: DBP Bland-Altman mean error
     value: 0.45
-    tolerance: 0.045
+    tolerance: 0.5
     unit: mm Hg
   - quantity: waveform AMAE
     value: 0.76
@@ -321,12 +324,15 @@ claims:
     unit: cm/s
   criterion: The same model as fig4-nominal-bp-prediction. The reference is the forward fluid
     model's velocity (O4). Cross-section average velocity is the sPINN axial velocity averaged over
-    the radius at the systolic and diastolic times of the reference BP (O2 sets those times). The
-    profile error is the RMSE between predicted and modelled axial velocity profiles at the five
-    snapshot times of Fig. 4b; which test periods and which axial location are not said, so the
-    maximum over the test periods at the inlet (Fig. 4b ii) is reading (a), and at all axial
-    positions reading (b). Reproduced when both r2 are within tolerance and the maximum profile
-    RMSE is below 1.8 cm/s under one reading.
+    the cross-section at the systolic and diastolic times of the reference BP (O2 sets those
+    times); the axial position is not said, and the inlet (Fig. 4b ii) is used and named as an
+    assumption. The profile error is, as Supplementary Discussion 8.3.2.4 says, the RMSE between
+    predicted and modelled axial velocity profiles at five time snapshots of a single period, at
+    the inlet (Fig. 4 legend, b ii), maximum over the snapshots. Which period and which five times
+    are not said. Readings for the period are (a) every test period, judged on the largest
+    per-period maximum; (b) the median test period, judged on the median per-period maximum. The
+    five times are five equispaced times over the period, a standard choice. Reproduced when both
+    r2 are within tolerance and the profile RMSE is below 1.8 cm/s under one reading.
   depends_on:
   - fig4-nominal-bp-prediction
 - id: fig4-biovar-aggregate
@@ -364,8 +370,8 @@ claims:
     sources), trained as in O3 on the 500k training set and evaluated on the seven 50k test sets,
     aggregated under O5. Measures as in fig4-nominal-bp-prediction. Reproduced when, under one
     reading, the four r2 and MAE values are within tolerance and SBP r2 exceeds DBP r2; partially
-    reproduced when SBP r2 exceeds DBP r2 by more than 0.2 but values fall outside tolerance. The
-    outcome rests on the O3 assumptions.
+    reproduced when SBP r2 exceeds DBP r2 and DBP r2 is below the nominal model's DBP r2 (0.974,
+    Table 3) but values fall outside tolerance. The outcome rests on the O3 assumptions.
   depends_on:
   - biovar-dataset-design
 - id: biovar-per-parameter
@@ -429,9 +435,9 @@ claims:
     tolerance: 0.0691
   criterion: The model of fig4-biovar-aggregate, evaluated on each test set apart. The paper's
     MAE +/- SD per set (SBP 2.32 to 2.55, DBP 3.23 to 3.36 mm Hg) and Bland-Altman values are
-    reported alongside. Reproduced when, in every set, SBP r2 exceeds DBP r2 and at least 12 of
-    the 14 r2 are within tolerance; partially reproduced when SBP r2 exceeds DBP r2 in every set
-    but fewer are within tolerance.
+    reported alongside. Reproduced when, in every set, SBP r2 exceeds DBP r2 and all 14 r2 are
+    within tolerance; partially reproduced when SBP r2 exceeds DBP r2 in every set but some r2
+    fall outside tolerance.
   depends_on:
   - fig4-biovar-aggregate
 - id: biovar-covariance-sbp-dbp
@@ -759,3 +765,106 @@ claims:
     tolerance: 0.23
     unit: mohm
   criterion: Bench recordings of the watch, not in the dataset. The stated SDs are the tolerances.
+- id: group1-bp-prediction
+  statement: In the Group 1 healthy cohort, the population-wide sPINN with metadata predicts SBP and
+    DBP with r2 = 0.575 and 0.629 (MAE 7.24 +/- 6.98 and 5.45 +/- 5.19 mm Hg), the population-wide
+    sPINN without metadata with r2 = 0.428 and 0.448, and subject-specific models with r2 = 0.626
+    and 0.680.
+  source: Supplementary Discussion 8.3.2.2, paragraph 1; Table 3; Supplementary Fig. 25
+  quote: Our population-wide sPINN models yielded SBP and DBP regression coefficients of
+    determination r2 = 0.575 (p <0.001) and r2 = 0.629 (p <0.001)
+  statistics:
+  - about: SBP, population-wide with metadata
+    test: linear regression
+    statistic: r2 = 0.575
+    p: 0.001
+    p_relation: "<"
+  - about: DBP, population-wide with metadata
+    test: linear regression
+    statistic: r2 = 0.629
+    p: 0.001
+    p_relation: "<"
+  - about: SBP, subject-specific
+    test: linear regression
+    statistic: r2 = 0.626
+    p: 0.001
+    p_relation: "<"
+  - about: DBP, subject-specific
+    test: linear regression
+    statistic: r2 = 0.680
+    p: 0.001
+    p_relation: "<"
+  expected:
+  - quantity: SBP r2, population-wide with metadata
+    value: 0.575
+    tolerance: 0.0575
+  - quantity: DBP r2, population-wide with metadata
+    value: 0.629
+    tolerance: 0.0629
+  - quantity: SBP MAE, population-wide with metadata
+    value: 7.24
+    tolerance: 0.72
+    unit: mm Hg
+  - quantity: DBP MAE, population-wide with metadata
+    value: 5.45
+    tolerance: 0.55
+    unit: mm Hg
+  - quantity: SBP r2, population-wide without metadata
+    value: 0.428
+    tolerance: 0.0428
+  - quantity: DBP r2, population-wide without metadata
+    value: 0.448
+    tolerance: 0.0448
+  - quantity: SBP r2, subject-specific
+    value: 0.626
+    tolerance: 0.0626
+  - quantity: DBP r2, subject-specific
+    value: 0.680
+    tolerance: 0.068
+  criterion: Needs the Group 1 smartwatch BioZ and Finapres BP, which are not public (Data
+    availability). Values from Table 3, without test-exclusive subjects.
+- id: gsa-conductivity
+  statement: In the global sensitivity analysis of the fluid and conductivity model, the BP
+    waveform, radial artery radius and radial mean shear stress have the greatest effects on the
+    peak-to-peak radial blood conductivity, while hematocrit and plasma conductivity influence only
+    the mean conductivity.
+  source: Results, Fluid parameters and blood conductivity, paragraph 3; Figure 2d; Supplementary
+    Table 2
+  quote: Specifically, BP waveform, radial artery radius, and radial mean shear stress had the
+    greatest effects on the peak-to-peak radial blood conductivity ... Hematocrit and plasma
+    conductivity influenced only the mean radial blood conductivity, without altering any other
+    features of the conductivity waveform
+  criterion: Needs the branched forward model run over 1.5M quasi-Monte-Carlo samples with
+    first- and total-order Sobol indices (Methods, Sensitivity analysis, paragraph 2). The model
+    code is not public and the dataset holds no such samples.
+- id: gsa-resistance
+  statement: In the global sensitivity analysis of the bioimpedance model, radial BP and arterial
+    radius have the greatest impact on the times of minimum and maximum resistance, and
+    peak-to-peak and mean resistance are most sensitive to electrode offset and radial artery
+    radius.
+  source: Results, Sources of bioimpedance signals, paragraph 2; Figure 3d; Supplementary Table 3
+  quote: radial BP and arterial radius had the greatest impacts on the times of the minimum and
+    maximum resistances (Supplementary Table 3 ). In comparison, the peak-to-peak resistance and
+    mean resistance were the most sensitive to electrode offset and radial arterial radius
+    variations
+  criterion: Needs the forward model run over 700k quasi-Monte-Carlo samples with Sobol indices
+    (Methods, Sensitivity analysis, paragraph 2), varying electrode offset, skin and adipose
+    thickness, which the dataset does not vary together. The model code is not public.
+checks:
+- date: 2026-12-20
+  kind: agent
+  model: claude-opus-5-5
+  ready: true
+  changes:
+  - fig4-nominal-bp-prediction. The Bland-Altman mean errors had tolerances 0.003 and 0.045 mm Hg while the criterion judges them within 0.5 mm Hg, with its reason; the expected tolerances are now 0.5 to match.
+  - fig4-nominal-velocity-prediction. The criterion took the profile RMSE as a maximum over all test periods; Supplementary Discussion 8.3.2.4 says the 1.75 cm/s maximum is over time snapshots of a single period, and the Fig. 4 legend (b ii) puts the profiles at the inlet. The criterion now says so, names the unstated period as readings (every period, median period), takes the five times as equispaced (a standard choice) and names the axial position of the cross-section average as an assumption.
+  - fig3e-resistance-parameters. The statement said "arterial radius"; the paper says "the arterial radius to length ratio" (Fig. 2b iii is length scaling). Corrected. The criterion now says the correlation test and shape measures are not the paper's and the outcome rests on them.
+  - fig2-hematocrit-mean-conductivity. The criterion now says the outcome rests on the correlation adaptation, which is not the paper's local sensitivity analysis.
+  - fig4-biovar-aggregate. The partial rule used a margin of 0.2 between SBP and DBP r2 that the paper does not give; it now uses the paper's comparison, DBP r2 below the nominal model's 0.974 (Table 3).
+  - biovar-per-parameter. The reproduced rule accepted 12 of 14 r2 within tolerance, a count the paper does not give; it now needs all 14, the expected values as recorded.
+  - group1-bp-prediction. Added. The Group 1 BP results (Table 3, Supplementary Discussion 8.3.2.2) are a main finding and had no claim.
+  - gsa-conductivity and gsa-resistance. Added. The global sensitivity analyses (Fig. 2d, Fig. 3d) are main Results findings and had no claim; neither is testable on the dataset.
+  - Checked and unchanged. Quotes, sources and numbers of the other claims match the text, Table 3 and Supplementary Tables 1, 9, 10 and 12; the p < 0.001 values are results from Supplementary Discussion 8.3.2; the O5 note that 0.969 and 0.686 are the means of the per-set r2 holds.
+  - Open. fig2 and fig3e test a correlation across the single-parameter test sets, a method the paper does not use; the paper's local sensitivity analysis needs the forward model, which is not public.
+  - Open. The sPINN sizes and training settings (O3) and the baseline settings (O8) are not given and no code is public; every model claim rests on assumptions.
+  - Open. Smaller findings have no claim (longitudinal pilot, ablation, failure-mode analysis, Wasserstein and noise comparison, FEM artery depth and tissue contributions). They rest on data that are not public and are not the main findings tested here.
