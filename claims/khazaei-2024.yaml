@@ -1,0 +1,467 @@
+# Claims for Khazaei, Parshi, Alam, Amin & Faghih (2024), Frontiers in Neuroscience,
+# doi:10.3389/fnins.2024.1406814, on PhysioNet multimodal-nback-music.
+# Written by an agent (model "claude-opus-5-5", Claude Code, runner "GitHub Actions"),
+# 2026-12-20, protocol as stated in docs/protocol.md.
+#
+# Text read: the version of record, open access, as served by Europe PMC (PMC11220373, JATS
+# flattened to paper/10.3389-fnins.2024.1406814.txt): abstract, Introduction, Materials and
+# methods, Tables 1 and 2, Results, Discussion and figure legends. The supplement
+# (Data_Sheet_1.pdf, from PMC's open-data files) was read as extracted text: the arousal and
+# performance decoder equations (S1 to S22), the per-participant summary of Figures S1 to S5
+# and the Supplementary Discussion. Equations 1 to 7 of the main text are lost in the text
+# extraction; the supplement's log-likelihoods (S13, S22) fix their form (random-walk state,
+# sigmoid link with constant beta or mu, linear model of SC impulse amplitude or log reaction
+# time). No PDF of the main text was supplied, so Figures 1 and 4 to 8 were not seen; the
+# supplement's PDF pages could not be rendered, so the Pearson r values printed in Figures 7
+# and S1 to S5 were not read. No claim below rests on a value printed only in a figure.
+#
+# Code read: the paper links no code. The data availability statement says the raw data
+# "will be made available by the authors". The decoders follow Wickramasuriya and Faghih
+# (2020a) and Prerau et al. (2009); fNIRS preprocessing was done in nirsLAB.
+#
+# Data the paper used: 11 participants recorded, 6 removed for measurement error, data
+# corruption or missing modalities; 5 analysed (two male, three female, aged 22 to 25).
+# One visit each, two sessions of 964 s: session one with the participant's own calming
+# music, session two with their own exciting music, 2 min rest between and after. Each
+# session has 16 blocks (8 of 1-back, 8 of 3-back, in random order); a block is a 5 s
+# instruction and 22 trials of 2 s (letter 0.5 s, cross 1.5 s), 30% targets, then 10 s rest,
+# with 20 s rest after the eighth block. Responses on a two-button Chronos keypad (target,
+# non-target), timed with E-Prime. Measured: correct or incorrect response and reaction time
+# per trial; BioPac MP160 at 2000 Hz: skin conductance (ring and middle finger), ECG,
+# respiration belt, finger skin temperature, finger PPG, trapezius EMG; Empatica E4 at 4 Hz:
+# EDA, skin temperature, PPG; fNIRS (NIRSport 2, 16 sources, 14 detectors, 44 channels over
+# PFC and occipital cortex, 7.81 Hz); FaceReader facial expression scores for 4 of the 5.
+# The analyses use only BioPac skin conductance, behaviour, and fNIRS HbO and HbT.
+#
+# Details the paper leaves open, with the readings named in the criteria:
+#   - Test of Tables 1 and 2. The Methods name a two-sided sign test; the table captions name
+#     a signrank test. Readings: (a) the sign test, (b) the Wilcoxon signed-rank test. The
+#     Methods come first. The smallest p-value in the tables, 9.8706e-40, printed four times,
+#     equals the two-sided sign-test p-value by the normal approximation with continuity
+#     correction for 176 pairs all of one sign (as MATLAB signtest computes for large n); the
+#     signed-rank test cannot go below about 1.2e-30 with 176 pairs. Both readings are run,
+#     and (a) is expected to match.
+#   - Pairing of the N = 176 trials (8 blocks of 22). Not stated. Readings: (a) trials paired
+#     in order of occurrence within the session (k-th 1-back trial with k-th 3-back trial);
+#     (b) paired by block order and trial position within the block (the same thing when
+#     blocks are ordered by time; differs only if blocks are sorted otherwise).
+#   - Arousal events. The Methods take "arousal events occurrences and their amplitudes" from
+#     skin conductance, citing Wickramasuriya et al. and Wickramasuriya and Faghih
+#     (2019 to 2022), without saying how they are extracted or at what time step j runs.
+#     Readings: (a) neural impulses from deconvolution of the skin conductance as in those
+#     cited works; (b) skin conductance response peaks of the phasic component, with their
+#     amplitudes. The time bin for j is not given; a bin at or below the 2 s trial is needed
+#     for per-trial HAI, and 0.25 s is used as a standard choice, an assumption. The
+#     constant beta is set from the mean impulse rate a0 as the Methods say.
+#   - High arousal and performance index. "prob(state > threshold)" with the threshold the
+#     median of the state values. Readings for the median: (a) over the participant's whole
+#     experiment (both sessions); (b) within each session. HAI per trial is the mean of the
+#     index over the samples of the 2 s trial window (Figure 5 legend, "average HAI data
+#     within the trials").
+#   - Performance decoder span. k is "the trial number during the experiment". Readings: (a)
+#     one decoder per participant over all 704 trials of both sessions; (b) one per session.
+#     Trials without a response are not addressed; they are counted incorrect and their
+#     reaction time taken as the 2 s window, an assumption, with exclusion of their reaction
+#     time shown as a variant.
+#   - fNIRS. nirsLAB band-pass cut-offs and the modified Beer-Lambert parameters are not
+#     given; nirsLAB defaults are a standard choice, an assumption. The four channels around
+#     each of the 16 regions are drawn in Figure 4B, which was not seen here; the author
+#     takes them from the published figure. The HbO "epoch" is the HbO over the 22 trials of
+#     a block (about 44 s), averaged over the 8 blocks of the same task and session; the
+#     performance epoch likewise. The paper does not say how a 22-trial performance epoch is
+#     matched to HbO at 7.81 Hz. Readings: (a) HbO averaged within each 2 s trial window, 22
+#     points; (b) performance held constant over each trial window and correlated with the
+#     HbO samples. Whether the HbO epoch starts at the first letter or at the instruction
+#     is not stated; the first letter is used, after the 5 s instruction.
+#   - HbT energy. Channels 23 to 44, smoothed with a 10 s running average. "Mean energy" and
+#     "mean envelope" are not defined. Readings for energy: (a) the square of the smoothed
+#     signal, averaged over the 22 channels; (b) the same after removing each channel's mean
+#     over the experiment. The envelope (Hilbert or peak envelope) is shown only.
+#
+# Tolerances. The claims rest on p-values against the paper's 0.01 level and on which
+# condition or region is highest; there are no reported effect sizes to match.
+schema_version: 2
+paper: doi:10.3389/fnins.2024.1406814
+claims:
+- id: hai-music-differs
+  statement: For every participant, the high arousal index differs significantly between the
+    calming and the exciting session, in both 1-back and 3-back trials.
+  source: Results, paragraph 1; Table 1, rows 3 and 4; Figure 5
+  quote: Considering the HAI with respect to the music, all the participants present significant
+    differences when shifting from a calming to an exciting session ( Table 1 ).
+  statistics:
+  - about: participant 1, 1-back trials, calming against exciting
+    test: two-sided sign test
+    p: 8.4957e-14
+    n: 176 trial pairs
+  - about: participant 2, 1-back trials, calming against exciting
+    test: two-sided sign test
+    p: 5.1376e-30
+    n: 176 trial pairs
+  - about: participant 3, 1-back trials, calming against exciting
+    test: two-sided sign test
+    p: 2.6388e-13
+    n: 176 trial pairs
+  - about: participant 4, 1-back trials, calming against exciting
+    test: two-sided sign test
+    p: 2.3808e-12
+    n: 176 trial pairs
+  - about: participant 5, 1-back trials, calming against exciting
+    test: two-sided sign test
+    p: 9.8706e-40
+    n: 176 trial pairs
+  - about: participant 1, 3-back trials, calming against exciting
+    test: two-sided sign test
+    p: 4.3804e-18
+    n: 176 trial pairs
+  - about: participant 2, 3-back trials, calming against exciting
+    test: two-sided sign test
+    p: 2.3884e-22
+    n: 176 trial pairs
+  - about: participant 3, 3-back trials, calming against exciting
+    test: two-sided sign test
+    p: 9.8706e-40
+    n: 176 trial pairs
+  - about: participant 4, 3-back trials, calming against exciting
+    test: two-sided sign test
+    p: 2.2015e-26
+    n: 176 trial pairs
+  - about: participant 5, 3-back trials, calming against exciting
+    test: two-sided sign test
+    p: 9.8706e-40
+    n: 176 trial pairs
+  data: dataset
+  criterion: Arousal decoded per participant from BioPac skin conductance with the marked
+    point process EM decoder (Methods 2.3.1, supplement S1 to S13); HAI as prob(x > median)
+    (Methods 2.3.4), averaged within each 2 s trial (Figure 5 legend). Per participant and
+    task level, the 176 calming trials against the 176 exciting trials by a two-sided test at
+    the 0.01 level (Methods 2.3.4). The open details (test, pairing, impulse extraction, time
+    bin, median span) are read as the header names them. Reproduced when, under one reading,
+    all 10 comparisons have p < 0.01; partially reproduced for 7 to 9; not reproduced
+    below 7. The direction of each difference is reported.
+- id: hai-music-medians-separate
+  statement: In every participant the median HAI of each calming-session box lies outside the
+    range of the exciting-session boxes, while the medians for 1-back and 3-back trials do not
+    differ much.
+  source: Results, paragraph 1; Figure 5
+  quote: The median values of HAI in 1-back and 3-back (1-back vs. 3-back) tasks do not diverge
+    considerably. However, considering the music sessions (calming vs. exciting), the median
+    values associated with the calming sessions do not fall within the range of exciting
+    session boxes.
+  data: dataset
+  depends_on:
+  - hai-music-differs
+  criterion: Per participant, the four sets of per-trial HAI (1-back and 3-back, calming and
+    exciting) as in Figure 5. Reproduced when, for every participant, the medians of both
+    calming sets lie outside the interquartile range of both exciting sets; partially
+    reproduced when this holds for 3 or 4 participants. The 1-back against 3-back median
+    differences within each session are reported, and their size set beside the calming
+    against exciting differences.
+- id: hai-load-calming-no-difference
+  statement: In the calming session no participant shows a significant difference in HAI
+    between 1-back and 3-back trials.
+  source: Results, paragraph 1; Table 1, row 1
+  quote: there is no significant difference between the HAI in calming session 1-back tasks and
+    3-back ones
+  statistics:
+  - about: participant 1, calming session, 1-back against 3-back
+    test: two-sided sign test
+    p: 0.0595
+    n: 176 trial pairs
+  - about: participant 2, calming session, 1-back against 3-back
+    test: two-sided sign test
+    p: 0.2582
+    n: 176 trial pairs
+  - about: participant 3, calming session, 1-back against 3-back
+    test: two-sided sign test
+    p: 1
+    n: 176 trial pairs
+  - about: participant 4, calming session, 1-back against 3-back
+    test: two-sided sign test
+    p: 0.3271
+    n: 176 trial pairs
+  - about: participant 5, calming session, 1-back against 3-back
+    test: two-sided sign test
+    p: 0.0129
+    n: 176 trial pairs
+  data: dataset
+  depends_on:
+  - hai-music-differs
+  criterion: A claim of absence, judged on the paper's test, the two-sided sign test of the
+    176 calming 1-back trials against the 176 calming 3-back trials at the 0.01 level
+    (Methods 2.3.4), with HAI computed as in hai-music-differs. Reproduced when no
+    participant has p < 0.01; not reproduced when any does. The per-participant p-values
+    and median differences are reported, and the signed-rank test is shown as a variant.
+- id: hai-load-exciting-p3-p4
+  statement: In the exciting session only participants 3 and 4 show a significant difference
+    in HAI between 1-back and 3-back trials.
+  source: Results, paragraph 1; Table 1, row 2
+  quote: In regards to HAI associated with exciting sessions, participants 3 and 4 are the only
+    ones who depict a significant difference between the 1-back task and 3-back task data (
+    Table 1 ).
+  statistics:
+  - about: participant 1, exciting session, 1-back against 3-back
+    test: two-sided sign test
+    p: 0.821
+    n: 176 trial pairs
+  - about: participant 2, exciting session, 1-back against 3-back
+    test: two-sided sign test
+    p: 0.0288
+    n: 176 trial pairs
+  - about: participant 3, exciting session, 1-back against 3-back
+    test: two-sided sign test
+    p: 1.7349e-05
+    n: 176 trial pairs
+  - about: participant 4, exciting session, 1-back against 3-back
+    test: two-sided sign test
+    p: 0.0012
+    n: 176 trial pairs
+  - about: participant 5, exciting session, 1-back against 3-back
+    test: two-sided sign test
+    p: 0.5977
+    n: 176 trial pairs
+  data: dataset
+  depends_on:
+  - hai-music-differs
+  criterion: The two-sided sign test of the 176 exciting 1-back trials against the 176
+    exciting 3-back trials at the 0.01 level (Methods 2.3.4), HAI as in hai-music-differs.
+    Reproduced when, under one reading, participants 3 and 4 have p < 0.01 and participants
+    1, 2 and 5 do not; partially reproduced when the pattern holds for 4 of the 5
+    participants. The direction of each difference is reported.
+- id: hai-lower-exciting-p4-p5
+  statement: For participants 4 and 5 the HAI is lower in the exciting session than in the
+    calming session, opposite to what exciting music is meant to elicit.
+  source: Discussion, paragraph 5; Figure 5
+  quote: It should be noted that the HAI for participants 4 and 5 was reduced within the
+    exciting session.
+  data: dataset
+  depends_on:
+  - hai-music-differs
+  criterion: Per participant and task level, the median per-trial HAI in the exciting session
+    minus that in the calming session, HAI as in hai-music-differs. Reproduced when, under
+    one reading, this is negative for both task levels in participants 4 and 5; partially
+    reproduced when it is negative for three of those four cases. The sign for participants
+    1 to 3 is reported; the paper implies, without stating it, that it is positive.
+- id: hpi-1back-higher-than-3back
+  statement: The high performance index is higher in 1-back than in 3-back trials, and the
+    difference is significant for every participant in both sessions.
+  source: Results, paragraph 2; Table 2, rows 1 and 2; Figure 6
+  quote: we find that the median of HPI within the 1-back task trials is considerably higher
+    than in 3-back task trials
+  statistics:
+  - about: participant 1, calming session, 1-back against 3-back
+    test: two-sided sign test
+    p: 1.0693e-34
+    n: 176 trial pairs
+  - about: participant 2, calming session, 1-back against 3-back
+    test: two-sided sign test
+    p: 4.2545e-33
+    n: 176 trial pairs
+  - about: participant 3, calming session, 1-back against 3-back
+    test: two-sided sign test
+    p: 8.2346e-15
+    n: 176 trial pairs
+  - about: participant 4, calming session, 1-back against 3-back
+    test: two-sided sign test
+    p: 8.3044e-28
+    n: 176 trial pairs
+  - about: participant 5, calming session, 1-back against 3-back
+    test: two-sided sign test
+    p: 2.4552e-36
+    n: 176 trial pairs
+  - about: participant 1, exciting session, 1-back against 3-back
+    test: two-sided sign test
+    p: 5.3702e-23
+    n: 176 trial pairs
+  - about: participant 2, exciting session, 1-back against 3-back
+    test: two-sided sign test
+    p: 4.2647e-06
+    n: 176 trial pairs
+  - about: participant 3, exciting session, 1-back against 3-back
+    test: two-sided sign test
+    p: 8.2346e-15
+    n: 176 trial pairs
+  - about: participant 4, exciting session, 1-back against 3-back
+    test: two-sided sign test
+    p: 4.2545e-33
+    n: 176 trial pairs
+  - about: participant 5, exciting session, 1-back against 3-back
+    test: two-sided sign test
+    p: 3.7427e-08
+    n: 176 trial pairs
+  data: dataset
+  criterion: Performance decoded per participant from correct or incorrect responses and log
+    reaction time with the EM decoder of Prerau et al. (2009) (Methods 2.3.2, supplement S14
+    to S22); HPI per trial as prob(z > median) (Methods 2.3.4). Per participant and session,
+    the 176 1-back trials against the 176 3-back trials by a two-sided test at the 0.01
+    level. The open details (test, pairing, decoder span, median span, missed responses) are
+    read as the header names them. Reproduced when, under one reading, all 10 comparisons
+    have p < 0.01 with the 1-back median higher; partially reproduced for 7 to 9.
+- id: hpi-3back-higher-exciting
+  statement: In 3-back trials the median HPI is higher in the exciting session than in the
+    calming session for every participant, and the difference is significant for all five.
+  source: Results, paragraph 2; Table 2, row 4; Figure 6
+  quote: Also, the HPI median values among all the participants are higher within the 3-back
+    task trials during the exciting session compared to the calming session
+  statistics:
+  - about: participant 1, 3-back trials, calming against exciting
+    test: two-sided sign test
+    p: 2.3808e-12
+    n: 176 trial pairs
+  - about: participant 2, 3-back trials, calming against exciting
+    test: two-sided sign test
+    p: 1.6276e-17
+    n: 176 trial pairs
+  - about: participant 3, 3-back trials, calming against exciting
+    test: two-sided sign test
+    p: 0.0053
+    n: 176 trial pairs
+  - about: participant 4, 3-back trials, calming against exciting
+    test: two-sided sign test
+    p: 2.1008e-16
+    n: 176 trial pairs
+  - about: participant 5, 3-back trials, calming against exciting
+    test: two-sided sign test
+    p: 1.1527e-18
+    n: 176 trial pairs
+  data: dataset
+  depends_on:
+  - hpi-1back-higher-than-3back
+  criterion: HPI as in hpi-1back-higher-than-3back. Per participant, the 176 calming 3-back
+    trials against the 176 exciting 3-back trials by a two-sided test at the 0.01 level.
+    Reproduced when, under one reading, all five participants have a higher exciting median
+    and p < 0.01; partially reproduced when the median is higher for all five but fewer than
+    five tests reach 0.01, or when both hold for 4 of the 5.
+- id: hpi-1back-music
+  statement: In 1-back trials HPI differs significantly between the calming and exciting
+    sessions for participants 1 to 4 but not for participant 5.
+  source: Results, paragraph 2; Table 2, row 3
+  quote: The reported p −values in Table 2 depict the significant difference in HPI with respect
+    to the task difficulty as well as music session in most of the cases.
+  statistics:
+  - about: participant 1, 1-back trials, calming against exciting
+    test: two-sided sign test
+    p: 3.3866e-05
+    n: 176 trial pairs
+  - about: participant 2, 1-back trials, calming against exciting
+    test: two-sided sign test
+    p: 0.0033
+    n: 176 trial pairs
+  - about: participant 3, 1-back trials, calming against exciting
+    test: two-sided sign test
+    p: 4.4108e-07
+    n: 176 trial pairs
+  - about: participant 4, 1-back trials, calming against exciting
+    test: two-sided sign test
+    p: 3.9597e-04
+    n: 176 trial pairs
+  - about: participant 5, 1-back trials, calming against exciting
+    test: two-sided sign test
+    p: 0.8211
+    n: 176 trial pairs
+  data: dataset
+  depends_on:
+  - hpi-1back-higher-than-3back
+  criterion: HPI as in hpi-1back-higher-than-3back. Per participant, the 176 calming 1-back
+    trials against the 176 exciting 1-back trials by a two-sided test at the 0.01 level.
+    Reproduced when, under one reading, participants 1 to 4 have p < 0.01 and participant 5
+    does not; partially reproduced when the pattern holds for 4 of the 5. The direction of
+    each difference is reported.
+- id: hpi-elevated-exciting-except-p2
+  statement: Except for participant 2, the performance indices are higher in the second
+    session, with exciting music, than in the first.
+  source: Discussion, paragraph 6; Figure 6
+  quote: According to the presented HPI, except for participant 2, we can see that the
+    performance indices are elevated within the second session, in which the exciting music
+    was presented.
+  data: dataset
+  depends_on:
+  - hpi-1back-higher-than-3back
+  criterion: HPI as in hpi-1back-higher-than-3back. The paper does not say whether this is
+    over all trials of a session or per task level. Readings, per participant, exciting
+    median minus calming median of per-trial HPI (a) over all 352 trials of each session;
+    (b) separately for 1-back and 3-back, elevated meaning higher for both. Reproduced when,
+    under one reading, the difference is positive for participants 1, 3, 4 and 5; partially
+    reproduced when it is positive for three of them. The value for participant 2 is
+    reported; under reading (b) it can differ from hpi-3back-higher-exciting only through
+    the 1-back trials.
+- id: hbo-performance-highest-3back
+  statement: For every participant the highest positive correlation between HbO and
+    performance epochs is in the 3-back blocks; it falls in region LB1 (participant 1,
+    calming), RF1 (2, exciting), LF4 (3, exciting), LF3 (4, calming) and LF2 (5, calming).
+  source: Results, paragraph 3; Figure 7; Supplementary Figures S1 to S5 and the list that
+    precedes them
+  quote: Also, the highest positive correlation can be observed within the 3-back task blocks for
+    all participants. In particular, we can see that the highest correlation in participants
+    1–5 corresponds to LB1, RF1, LF4, LF3, and LF2, respectively.
+  data: dataset
+  depends_on:
+  - hpi-1back-higher-than-3back
+  criterion: HbO from nirsLAB-style preprocessing (band-pass, modified Beer-Lambert; Methods
+    2.3.3); per region the mean HbO of its four channels (Figure 4B); per task level and
+    session, the HbO and the performance state over the 22 trials of a block averaged over
+    the 8 blocks (Methods 2.3.3); the Pearson r between the two epochs for each of the 16
+    regions, giving 64 values per participant. The alignment of the epochs is read as (a) or
+    (b) in the header. Reproduced when, under one reading, each participant's largest r is
+    in a 3-back condition, and for at least 4 of the 5 participants it is the region and
+    session the paper names; partially reproduced when the largest r is in a 3-back
+    condition for at least 4 participants. The region-to-channel map must be read from the
+    published Figure 4B.
+- id: hbo-performance-left-pfc
+  statement: Four of the five participants have their highest HbO and performance correlation
+    over the left hemisphere (all but participant 2), and four over the prefrontal cortex
+    (all but participant 1).
+  source: Results, paragraph 3; supplement, Supplementary Figures section
+  quote: Four out of five participants presented the highest performance-HbO correlation with
+    the acquired HbO signal from the left hemisphere. A similar trend can be noted concerning
+    the PFC areas.
+  data: dataset
+  depends_on:
+  - hbo-performance-highest-3back
+  criterion: From the 64 correlations per participant of hbo-performance-highest-3back, the
+    region of the largest r. Reproduced when, under one reading, it is a left region (LF or
+    LB) for at least 4 participants and a frontal region (LF or RF) for at least 4.
+- id: hbt-energy-peak-exciting
+  statement: Apart from participant 3, the peak of the prefrontal HbT energy falls within the
+    exciting session.
+  source: Results, paragraph 4; Figure 8
+  quote: Aside from participant 3, it can be seen that the peak of the HbT energy is located
+    within the exciting session.
+  data: dataset
+  criterion: HbT from the PFC channels 23 to 44, smoothed with a 10 s sample-by-sample running
+    average (Methods 2.3.3), energy read as (a) or (b) in the header, averaged over the 22
+    channels. Per participant, the session holding the maximum of this mean energy over the
+    two sessions (Figure 8 shows the sessions in separate panels). Reproduced when, under one
+    reading, the maximum is in the exciting session for participants 1, 2, 4 and 5 and in
+    the calming session for participant 3; partially reproduced when it is in the exciting
+    session for 3 of the 4.
+- id: performance-trial-trends
+  statement: Within blocks, performance rises then falls across the 1-back trials (an
+    inverted U), and in 3-back blocks the lowest performance is at the third trial.
+  source: Supplementary Figures, paragraph after the per-participant list; Figures S1 to S5
+  quote: First, the performance signal has the inverted-U shape through 1-back trials. Secondly,
+    the lowest performance occurs at the third trial of the 3-back task block.
+  data: dataset
+  depends_on:
+  - hpi-1back-higher-than-3back
+  criterion: The performance epochs of hbo-performance-highest-3back (decoded performance
+    state per trial position 1 to 22, averaged over the 8 blocks of a task level and
+    session). The paper describes these by eye. Inverted U is read as the maximum at an
+    interior trial position (3 to 20) with both ends lower by more than the standard error
+    over blocks. Reproduced when, for at least 4 of the 5 participants, the 1-back epochs of
+    both sessions are inverted U and the 3-back epochs of both sessions have their minimum at
+    trial 3 (trial 2 to 4 for a partial reproduction); the shapes are shown for all.
+- id: performance-drop-earlier-calming
+  statement: By visual inspection, the sharp drop in 1-back performance comes earlier in the
+    block with calming music than with exciting music.
+  source: Supplementary Discussion, paragraph 1; Figures S1 to S5
+  quote: participants present a relatively earlier sharp performance reduction in the presence of
+    calming background music. In contrast, the sharp performance reduction occurs later in the
+    presence of exciting background music.
+  data: dataset
+  depends_on:
+  - performance-trial-trends
+  criterion: From the 1-back performance epochs of performance-trial-trends, the trial position
+    of the steepest fall after the maximum (largest one-trial decrease). Reproduced when it
+    is earlier in the calming than in the exciting session for at least 4 of the 5
+    participants. The measure is fixed here, since the paper judges by eye.
