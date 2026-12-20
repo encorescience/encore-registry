@@ -34,7 +34,9 @@
 # Zatsiorsky; a 3x4 (visual by music) repeated-measures ANOVA per measure, p < 0.05, with
 # Bonferroni post hoc comparisons "when appropriate". The reported degrees of freedom,
 # F(2,54) and F(3,81), are those of an uncorrected univariate repeated-measures ANOVA on all
-# 28 subjects, so no sphericity correction is applied and no subject is excluded.
+# 28 subjects, so no sphericity correction is applied and no subject is excluded. The
+# printed p-values agree with this: the upper tails of F(2,54) = 3.91, F(3,81) = 5.08, 5.64
+# and 2.79 are 0.026, 0.0028, 0.0015 and 0.0457 (0.0455 printed).
 #
 # Details the paper leaves open, with the readings named in the criteria:
 #   - Filter direction (single pass or zero phase). A standard choice, zero phase (filtfilt);
@@ -213,14 +215,15 @@ claims:
     p < 0.05, applied to ML COP RMS (visual, music, interaction), the interaction for ML
     average velocity, ML coherence at 0.1 Hz and at 0.25 Hz (visual, music, interaction
     each), and sway area (visual, music, interaction), 13 tests in all, with the measures
-    defined as in the opening comment. Reproduced when none is significant; partially
-    reproduced when one to four are; not reproduced when five or more are. Each F and p is
-    reported. For RMS, coherence and area, where readings differ, each reading is shown and
-    the claim is judged on each.
+    defined as in the opening comment. Reproduced when none is significant; not reproduced
+    when any is. Each F and p is reported, with the measure and effect of any significant
+    test. For RMS, coherence and area, each reading of the measure is shown; when the
+    readings give different outcomes, the author proceeds as the protocol says for readings
+    (author, step 1.6).
 - id: no-matching-enhancement
   statement: Matching 0.1 Hz music volume shifts to the 0.1 Hz VR translation did not increase
-    body sway beyond the other music conditions under translation; the hypothesis was not
-    supported.
+    body sway beyond unmodified music and music shifting at 0.25 Hz under translation; the
+    hypothesis was not supported.
   source: Discussion, paragraphs 1 and 2
   quote: Matching a 0.1 Hz auditory stimulus with a translating VR scene did not appear to
     enhance the effect of the visual stimulation as sway was no different in these sound
@@ -228,8 +231,11 @@ claims:
   criterion: A claim of absence. The paper names no test for it and reports no interaction for
     the AP measures, so the test is read as the visual by music interaction of the 3x4
     repeated-measures ANOVA at p < 0.05, for AP COP RMS, AP average COP velocity and AP
-    coherence at 0.1 Hz. Reproduced when none of the three interactions is significant; not
-    reproduced when any is, with 0.1 Hz music raising sway most under translation. As a
+    coherence at 0.1 Hz. Reproduced when no interaction is significant, or when a significant
+    interaction does not have 0.1 Hz music raising sway above unmodified music and 0.25 Hz
+    music under translation; not reproduced when an interaction is significant with 0.1 Hz
+    music raising sway above both under translation. The choice of test is open (the paper
+    names none); the comparison below is the other reading the Discussion allows. As a
     variant, within the translation condition, Bonferroni post hoc comparisons of 0.1 Hz
     music against unmodified music and 0.25 Hz music (the Discussion's comparison) and
     against no music (the abstract's) are shown with the effect sizes.
@@ -259,4 +265,20 @@ claims:
   criterion: A claim of absence. The paper reports no test for it; read as its 3x4
     repeated-measures ANOVA at p < 0.05, the music main effect on AP COP coherence at 0.1 Hz
     and at 0.25 Hz, coherence as in the opening comment. Reproduced when neither is
-    significant; not reproduced when either is, with the condition means reported.
+    significant, or when a significant effect does not have 0.1 Hz or 0.25 Hz music above
+    both unmodified music and no music; not reproduced when either is significant with 0.1 Hz
+    or 0.25 Hz music above both. The condition means are reported.
+checks:
+- date: 2026-12-20
+  kind: agent
+  model: claude-opus-5-5
+  ready: true
+  changes:
+  - Opening comment, added that the printed p-values equal the uncorrected F(2,54) and F(3,81) tails (0.026, 0.0028, 0.0015, 0.0457), which supports the uncorrected ANOVA reading.
+  - no-other-ml-or-area-effects, removed the partial (one to four) and not reproduced (five or more) counts, which the paper does not give; a claim of absence is now not reproduced when any of the 13 tests is significant, as the protocol says, and readings that disagree follow the protocol rule.
+  - no-matching-enhancement, statement named the comparison conditions as the Discussion does (unmodified music and 0.25 Hz music); the earlier wording did not settle whether no music was included.
+  - no-matching-enhancement, criterion left a significant interaction in another direction undecided; it now counts as reproduced, since only a 0.1 Hz music increase under translation contradicts the claim. Noted that the paper names no test, so the interaction is a reading and the within-translation post hoc comparison is the other.
+  - music-no-coherence-effect, criterion left a significant music effect in another direction undecided; it now fails the claim only when 0.1 Hz or 0.25 Hz music is above unmodified and no music, which is what the legend denies.
+  - Open, no-matching-enhancement, the paper names no test for this claim; the interaction (decisive here) and the within-translation Bonferroni comparisons (shown as a variant) can disagree.
+  - Open, music-ap-rms and music-ap-velocity, the paper reports no post hoc result for "compared to the other auditory conditions"; the file judges on 0.1 Hz music having the highest mean and reports the post hoc tests.
+  - Open, coherence reference signal and estimator, and the RMS, sway area and post hoc readings, as the opening comment lists them; no code was published to settle them.
