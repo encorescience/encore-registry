@@ -47,9 +47,9 @@ schema_version: 2
 paper: doi:10.1371/journal.pone.0273981
 claims:
 - id: table1-cohort
-  statement: The 18 participants have a median VO2max of 36.5 mL/kg/min, a median maximum
-    aerobic power of 222.5 W, a median peak HR of 187.2 beats/min and median powers at the first
-    and second ventilatory thresholds of 105.5 and 169.0 W.
+  statement: The 18 participants (median age 15.0 years, 12 males) have a median VO2max of 36.5
+    mL/kg/min, a median maximum aerobic power of 222.5 W, a median peak HR of 187.2 beats/min
+    and median powers at the first and second ventilatory thresholds of 105.5 and 169.0 W.
   source: Table 1
   inferred: Numbers from Table 1 (medians with interquartile ranges); no sentence of the text
     states them.
@@ -88,6 +88,8 @@ claims:
     defined in the Methods as the power of the last completed step; the code takes the maximum
     power recorded. Both are computed. PVT1 and PVT2 are taken as recorded (P_sv1, P_sv2). The
     number of males is reported against both the Table 1 value (12) and the Methods value (10).
+    The age is reported against the Table 1 median (15.0) and the 15.2 of the Methods and the
+    abstract.
 - id: cleaning-fractions
   statement: The cleaning removed 0.02% of RR intervals as values above 1000 ms during effort,
     0.02% as values above twice or below half the local median, and 0.5% as jumps above 10
@@ -135,12 +137,11 @@ claims:
   expected:
     quantity: median R2 of the individual model fits
     value: 0.97
-    tolerance: 0.03
+    tolerance: 0.097
   criterion: Model as in detrending_doremi.R (doremi analyze.1order on HR, one input per power
     step, derivative method fda, embedding chosen by optimum_param from 0.4 to 0.9 by 0.1).
     The code does not print the R2. Readings are (a) the R2 doremi reports for the HR fit and
-    (b) the R2 of RR against 60000/HR_estimated. The tolerance is capped at 0.03 so that the
-    bound stays below 1. The claim holds when the median is within tolerance under one reading;
+    (b) the R2 of RR against 60000/HR_estimated. The claim holds when the median is within tolerance under one reading;
     the quartiles are reported. The doremi version is not pinned by the code; the version used
     is recorded.
 - id: sdrr-points
@@ -221,11 +222,10 @@ claims:
   - table2-model1-best
   criterion: The paper judges this by eye from Fig 3; it fixes no measure. Fig 3 is redrawn as
     figures_table.R does (log SDRR against mean HR, power and intensity, coloured by pre-effort,
-    effort and recovery, with the all-window and effort-only fits). Readings are (a) the figure
-    alone, judged against the paper's description; (b) the mean residual of log SDRR from the
-    all-window fit for pre-effort and for recovery windows, compared between models, with
-    model 1 the smallest in absolute value for both. Reproduced when both readings agree with
-    the paper; the residuals are reported.
+    effort and recovery, with the all-window and effort-only fits). Reproduced when the redrawn
+    figure shows each of the three patterns the paper describes. The mean residual of log SDRR
+    from the all-window fit for pre-effort and for recovery windows is reported for each model
+    as a description; the paper fixes no such measure, so it does not decide.
 - id: model1-pooled-coefficients
   statement: Fitted to all SDRR values of all participants, model 1 gives b = 1325 ms and a
     decay constant of 19.6 beats/min, both with p < 0.0001, so that an increase of about 20
@@ -274,8 +274,8 @@ claims:
     recovery windows; readings (a) pre-effort and effort windows (code) and (b) all windows.
     Which VO2max - Table 1 gives VO2max in mL/kg/min while figures_table.R correlates with
     VO2max_abs, the absolute maximum (100 beat rolling mean of VO2, data_management.R);
-    readings (c) absolute and (d) per kg. Peak VO2 as the 5 breath average of the Methods is
-    shown as a variant. Reproduced when, under one combination of readings, r is within
+    readings (c) absolute and (d) per kg, each taken as the code takes it and, where the data
+    allow it, as the maximum of the 5 breath average the Methods define. Reproduced when, under one combination of readings, r is within
     tolerance and p < 0.05; partially reproduced when r is negative with p < 0.05 but outside
     tolerance. Participants whose fit fails are reported; the paper's p values fit n = 18. The
     abstract gives p = 0.006 for this correlation; Table 3 and the Results give 0.009.
@@ -384,8 +384,8 @@ claims:
     readings). Reproduced when, under one reading, r is within tolerance and p < 0.05.
 - id: table3-b-no-linear
   statement: The HRV intercept b_HR has no significant linear correlation with any of the
-    fitness indices (VO2max r = 0.38, p = 0.12; MAP 0.40, p = 0.1; PVT1 0.30, p = 0.22; PVT2
-    0.22, p = 0.38).
+    fitness indices of Table 3 (VO2max r = 0.38, p = 0.12; MAP 0.40, p = 0.1; PVT1 0.30, p =
+    0.22; PVT2 0.22, p = 0.38; peak HR 0.20, p = 0.42; HRR -0.42, p = 0.08).
   source: Results, Study of individual decrease of HRV during effort with model 1, paragraph 4;
     Table 3
   quote: The HRV intercept b HR does not present a significant linear correlation with any of the
@@ -407,18 +407,29 @@ claims:
     test: Pearson correlation
     statistic: r = 0.22
     p: 0.38
+  - about: b_HR against peak HR
+    test: Pearson correlation
+    statistic: r = 0.20
+    p: 0.42
+  - about: b_HR against HRR
+    test: Pearson correlation
+    statistic: r = -0.42
+    p: 0.08
   depends_on:
   - table3-tau-vo2max
   criterion: A claim of absence, judged on the paper's test, a Pearson correlation of b_HR from
-    the individual fits of table3-tau-vo2max with VO2max, MAP, PVT1 and PVT2, each at p < 0.05,
-    using the code's readings (pre-effort and effort windows, absolute VO2max, maximum power
-    recorded). Reproduced when none of the four is significant; not reproduced when any is.
+    the individual fits of table3-tau-vo2max with VO2max, MAP, PVT1, PVT2, peak HR and HRR (the
+    indices the Table 3 legend names as fitness indices), each at p < 0.05, using the code's
+    readings (pre-effort and effort windows, absolute VO2max, maximum power recorded, peak HR
+    and HRR as in table3-tau-peakhr and table3-tau-hrr). Reproduced when none of the six is
+    significant; not reproduced when any is. The four indices the Methods name are also
+    reported on their own.
     The r values are reported, and the other readings are shown as variants.
 - id: b-rank-correlation
   statement: The HRV intercept b_HR is positively correlated with the fitness indices by rank
     correlation (VO2max rho = 0.6, p = 0.009; MAP rho = 0.6, p = 0.004; PVT1 rho = 0.64, p =
-    0.005; PVT2 rho = 0.64, p = 0.004), so participants with better fitness have higher SDRR at
-    low HR.
+    0.005; PVT2 rho = 0.64, p = 0.004), so participants with better fitness tend to have higher
+    SDRR at low HR.
   source: Results, Study of individual decrease of HRV during effort with model 1, paragraph 4
   quote: although it yields a significant positive correlation using rank Pearson correlations (ρ
     = 0.6, p = 0.009 with VO 2 max, ρ = 0.6 and p = 0.004 with MAP, ρ = 0.64, p = 0.005 and 0.64,
@@ -461,8 +472,9 @@ claims:
     are within tolerance with p < 0.05; partially reproduced when all four are positive with p
     < 0.05 but some fall outside tolerance.
 - id: males-tau-correlations
-  statement: In males alone, tau_HR is inversely correlated with VO2max (-0.68, p = 0.01) and
-    with MAP (-0.66, p = 0.02); no other correlation is significant in either sex.
+  statement: Analysed separately by sex, the linear correlation coefficients are higher than in
+    the pooled analysis, but only two are significant, both in males, tau_HR with VO2max (-0.68,
+    p = 0.01) and with MAP (-0.66, p = 0.02).
   source: Results, Study of individual decrease of HRV during effort with model 1, paragraph 3
   quote: Performing the same analysis but separately on males and females yielded higher linear
     correlation coefficients, but only significant for the correlation between τ HR and VO 2 max
@@ -486,12 +498,17 @@ claims:
   depends_on:
   - table3-tau-vo2max
   criterion: The code at the commit read does not hold this analysis. "The same analysis" is
-    read as the Pearson correlation of Table 3 within each sex; the symbol rho allows Spearman,
-    shown as a variant. The number of males is open (10 in the Methods, 12 in Table 1); the sex
+    read as the Pearson correlation of Table 3 within each sex; the text says "linear", and the
+    response letter (s004) wrote rho for the Pearson coefficients now printed as r in Table 3.
+    Spearman is shown as a variant. Which correlations "the same analysis" covers is open,
+    (i) tau_HR with VO2max, MAP, PVT1 and PVT2 (the indices of the Methods) or (ii) every
+    correlation of Table 3, for tau_HR and b_HR; both are reported. "Higher" coefficients is
+    not said to hold for every index and sex; the absolute sex-specific r of tau_HR with each
+    index is reported against the pooled r of Table 3 and does not decide. The number of males is open (10 in the Methods, 12 in Table 1); the sex
     is taken as recorded. The window, VO2max and MAP readings of table3-tau-vo2max and
     table3-tau-map apply. Reproduced when, under one combination of readings, both male
     correlations are within tolerance with p < 0.05 and no other sex-specific correlation of
-    tau_HR with VO2max, MAP, PVT1 or PVT2 has p < 0.05.
+    the reading's set has p < 0.05.
 - id: fig4-sensitivity-order0
   statement: With 0th order local polynomial detrending, the inverse correlation of tau_HR with
     VO2max is recovered when the window size is above 50 beats.
@@ -505,17 +522,19 @@ claims:
     code's one-sided windows) and for adjacent SDRR windows of omega beats; individual fits of
     model 1 on windows whose first beat is not in recovery, by nls with the port algorithm,
     start b = 1000, a = -0.05, bounds b in [1, 10000] and a in [-2, 0]; tau_HR = -ln(2)/a;
-    Pearson correlation with absolute VO2max, as Fig 4 is drawn in figures_table.R. The code
+    Pearson correlation with absolute VO2max, as Fig 4 is drawn in figures_table.R, and with
+    VO2max per kg as the other reading, as in table3-tau-vo2max. The code
     at the commit read does not compute tau in sensibility.R (it correlates a and b, while
     figures_table.R selects tau); tau is used, as the text and figure label say, and a is shown
     as a variant. The Fig 4 image in the code repository shows 22 of the 26 odd sizes from 51
     to 101 with p < 0.05 (69, 85, 99 and 101 not), all negative. Reproduced when, for odd omega
-    from 51 to 101, all correlations are negative and most (at least 14 of 26) have p < 0.05;
-    the count is reported against 22.
+    from 51 to 101, all correlations are negative and at least 20 of 26 have p < 0.05 (the
+    figure's 22 less the default 10%); the count is reported against 22.
 - id: s1fig-other-orders
-  statement: Across the sensitivity study, with 0th or 1st order local detrending and large
-    windows, tau_HR stays inversely correlated with VO2max, MAP, PVT1 and PVT2 at most window
-    sizes, while 2nd order detrending gives fewer significant window sizes.
+  statement: Across the sensitivity study, with 0th or 1st order local detrending and windows
+    above 50 beats, the correlations of tau_HR with VO2max, MAP, PVT1 and PVT2 are all negative
+    and many reach p < 0.05, while with 2nd order detrending fewer window sizes reach p < 0.05
+    for every index.
   source: Results, Sensitivity analysis, last sentence; S1 Fig
   inferred: The text states no finding for S1 Fig and only points to it. The statement is read
     from the S1 Fig image in the paper's code repository (figure_tables/S1_Fig.tiff).
@@ -524,5 +543,24 @@ claims:
   criterion: The pipeline of fig4-sensitivity-order0 for orders 0, 1 and 2 and for VO2max, MAP,
     PVT1 and PVT2. No finding is stated, so the claim is descriptive. Reproduced when, for each
     order and index, the count of odd window sizes from 51 to 101 with a negative correlation at
-    p < 0.05 ranks the panels as the figure does, with order 2 having fewer significant sizes
-    than orders 0 and 1 for every index; the counts are reported.
+    p < 0.05 is lower for order 2 than for orders 0 and 1 for every index, and all correlations
+    for orders 0 and 1 at those sizes are negative; the counts are reported.
+checks:
+- date: 2026-12-20
+  kind: agent
+  model: claude-opus-5-5
+  ready: true
+  changes:
+  - Header. Checked the code claims against the repository at the cited commit (data_management.R, analysis.R, detrending_doremi.R, detrending_local_pol.R, sensibility.R, figures_table.R); the cleaning steps, windows, fits, start values, VO2max_abs, powermax, HRR60, Table 3 Pearson and Fig 4 selection match. Fig 4 and S1 Fig were read from the repository TIFFs; the Fig 4 count (22 of 26 sizes from 51 to 101 at p < 0.05, all negative) is confirmed.
+  - table1-cohort. The expected values hold age and number of males but the statement did not state them; added. The criterion now also names the age of 15.2 given in the Methods and abstract.
+  - detrending-r2. The tolerance was capped at 0.03 so that the upper bound stays below 1; a bound above 1 excludes nothing, so the cap only tightened the lower bound with no reason from the paper. Restored the default 10% (0.097).
+  - fig3-hr-aligns. Reading (b), the mean residual of log SDRR per period with model 1 the smallest, was a measure the paper does not use and it had to agree for the claim to hold. It is now reported as a description and the claim is judged on the redrawn figure against the three patterns the paper describes.
+  - table3-tau-vo2max. The 5 breath average is how the Methods define VO2max, and the protocol puts the Methods first; it was only a variant. It is now part of readings (c) and (d) where the data allow it.
+  - table3-b-no-linear. The Table 3 legend names peak HR and HRR among the fitness indices and the text says "any of the CRF indices"; the b_HR correlations with peak HR (0.20, p = 0.42) and HRR (-0.42, p = 0.08) were missing. Added to the statement, statistics and criterion; the four Methods indices are also reported on their own.
+  - b-rank-correlation. The statement said participants with better fitness have higher SDRR at low HR; the paper says they "tend to have". Reworded.
+  - males-tau-correlations. The statement left out the paper's finding that the sex-specific coefficients are higher; added, reported and not deciding since the paper does not say it holds for each index and sex. The criterion now cites the response letter (s004), which wrote rho for Pearson coefficients, for reading rho as Pearson, and names as open whether "the same analysis" covers the four Methods indices or all of Table 3.
+  - fig4-sensitivity-order0. The threshold "at least 14 of 26" was made up; it is now at least 20 of 26, the figure's 22 less the default 10%. Added per kg VO2max as the other reading, as in table3-tau-vo2max.
+  - s1fig-other-orders. The statement said the correlations hold "at most window sizes" for orders 0 and 1, which the S1 Fig image does not show for PVT1 and PVT2 at order 1 (about half the sizes above 50 reach p < 0.05). Restated as all negative with many significant, and order 2 with fewer significant sizes for every index; the criterion now checks the sign for orders 0 and 1.
+  - Open. cleaning-fractions uses the default 10% tolerance on fractions printed to 0.01 percentage points (0.02%), finer than the printing; left as the protocol default.
+  - Open. Fig 4 and S1 Fig are read from the authors' repository files, the paper's own images were not supplied; the response letter says those files were updated with the revision.
+  - Open. The number of males differs between the Methods (10) and Table 1 (12); both are reported, and males-tau-correlations takes sex as recorded.
