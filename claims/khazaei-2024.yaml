@@ -35,12 +35,16 @@
 #
 # Details the paper leaves open, with the readings named in the criteria:
 #   - Test of Tables 1 and 2. The Methods name a two-sided sign test; the table captions name
-#     a signrank test. Readings: (a) the sign test, (b) the Wilcoxon signed-rank test. The
-#     Methods come first. The smallest p-value in the tables, 9.8706e-40, printed four times,
-#     equals the two-sided sign-test p-value by the normal approximation with continuity
-#     correction for 176 pairs all of one sign (as MATLAB signtest computes for large n); the
-#     signed-rank test cannot go below about 1.2e-30 with 176 pairs. Both readings are run,
-#     and (a) is expected to match.
+#     a signrank test. The Methods come first, and the tables' own values settle it: every
+#     printed p-value equals, to the printed digits, the two-sided sign-test p-value by the
+#     normal approximation with continuity correction, 2(1 - Phi((|n+ - n-| - 1)/sqrt(n)))
+#     (as MATLAB signtest computes for large n). For 37 of the 40 values n is 176 with no
+#     ties (for example 9.8706e-40 is 176 pairs all of one sign, Table 1, participant 1,
+#     1-back calming against exciting, 8.4957e-14, is n+ - n- = 100, and p = 1 is n+ = n-);
+#     the other three (0.3271, 0.0129, 0.0033) fit with 126, 136 and 142 pairs, as when tied
+#     pairs are dropped. The signed-rank test cannot go below about 1.2e-30 with 176 pairs,
+#     so it cannot give the 9.8706e-40 printed three times in Table 1. The test is the sign
+#     test; the signed-rank test is shown only as a variant.
 #   - Pairing of the N = 176 trials (8 blocks of 22). Not stated. Readings: (a) trials paired
 #     in order of occurrence within the session (k-th 1-back trial with k-th 3-back trial);
 #     (b) paired by block order and trial position within the block (the same thing when
@@ -134,8 +138,9 @@ claims:
   criterion: Arousal decoded per participant from BioPac skin conductance with the marked
     point process EM decoder (Methods 2.3.1, supplement S1 to S13); HAI as prob(x > median)
     (Methods 2.3.4), averaged within each 2 s trial (Figure 5 legend). Per participant and
-    task level, the 176 calming trials against the 176 exciting trials by a two-sided test at
-    the 0.01 level (Methods 2.3.4). The open details (test, pairing, impulse extraction, time
+    task level, the 176 calming trials against the 176 exciting trials by the two-sided sign
+    test at the 0.01 level (Methods 2.3.4; the header gives why the sign test, with the
+    signed-rank test a variant only). The open details (pairing, impulse extraction, time
     bin, median span) are read as the header names them. Reproduced when, under one reading,
     all 10 comparisons have p < 0.01; partially reproduced for 7 to 9; not reproduced
     below 7. The direction of each difference is reported.
@@ -293,8 +298,9 @@ claims:
   criterion: Performance decoded per participant from correct or incorrect responses and log
     reaction time with the EM decoder of Prerau et al. (2009) (Methods 2.3.2, supplement S14
     to S22); HPI per trial as prob(z > median) (Methods 2.3.4). Per participant and session,
-    the 176 1-back trials against the 176 3-back trials by a two-sided test at the 0.01
-    level. The open details (test, pairing, decoder span, median span, missed responses) are
+    the 176 1-back trials against the 176 3-back trials by the two-sided sign test at the 0.01
+    level (Methods 2.3.4; signed-rank a variant only, see the header). The open details
+    (pairing, decoder span, median span, missed responses) are
     read as the header names them. Reproduced when, under one reading, all 10 comparisons
     have p < 0.01 with the 1-back median higher; partially reproduced for 7 to 9.
 - id: hpi-3back-higher-exciting
@@ -328,7 +334,7 @@ claims:
   depends_on:
   - hpi-1back-higher-than-3back
   criterion: HPI as in hpi-1back-higher-than-3back. Per participant, the 176 calming 3-back
-    trials against the 176 exciting 3-back trials by a two-sided test at the 0.01 level.
+    trials against the 176 exciting 3-back trials by the two-sided sign test at the 0.01 level.
     Reproduced when, under one reading, all five participants have a higher exciting median
     and p < 0.01; partially reproduced when the median is higher for all five but fewer than
     five tests reach 0.01, or when both hold for 4 of the 5.
@@ -336,8 +342,8 @@ claims:
   statement: In 1-back trials HPI differs significantly between the calming and exciting
     sessions for participants 1 to 4 but not for participant 5.
   source: Results, paragraph 2; Table 2, row 3
-  quote: The reported p −values in Table 2 depict the significant difference in HPI with respect
-    to the task difficulty as well as music session in most of the cases.
+  inferred: Read from Table 2, row 3. No sentence names the participants; Results, paragraph 2,
+    says only that the Table 2 p-values show significant differences "in most of the cases".
   statistics:
   - about: participant 1, 1-back trials, calming against exciting
     test: two-sided sign test
@@ -363,7 +369,7 @@ claims:
   depends_on:
   - hpi-1back-higher-than-3back
   criterion: HPI as in hpi-1back-higher-than-3back. Per participant, the 176 calming 1-back
-    trials against the 176 exciting 1-back trials by a two-sided test at the 0.01 level.
+    trials against the 176 exciting 1-back trials by the two-sided sign test at the 0.01 level.
     Reproduced when, under one reading, participants 1 to 4 have p < 0.01 and participant 5
     does not; partially reproduced when the pattern holds for 4 of the 5. The direction of
     each difference is reported.
@@ -446,9 +452,9 @@ claims:
   - hpi-1back-higher-than-3back
   criterion: The performance epochs of hbo-performance-highest-3back (decoded performance
     state per trial position 1 to 22, averaged over the 8 blocks of a task level and
-    session). The paper describes these by eye. Inverted U is read as the maximum at an
-    interior trial position (3 to 20) with both ends lower by more than the standard error
-    over blocks. Reproduced when, for at least 4 of the 5 participants, the 1-back epochs of
+    session). The paper describes these by eye and gives no measure; the following is fixed
+    here, not taken from the paper. Inverted U is read as the maximum at an interior trial
+    position (3 to 20) with both ends lower by more than the standard error over blocks. Reproduced when, for at least 4 of the 5 participants, the 1-back epochs of
     both sessions are inverted U and the 3-back epochs of both sessions have their minimum at
     trial 3 (trial 2 to 4 for a partial reproduction); the shapes are shown for all.
 - id: performance-drop-earlier-calming
@@ -465,3 +471,15 @@ claims:
     of the steepest fall after the maximum (largest one-trial decrease). Reproduced when it
     is earlier in the calming than in the exciting session for at least 4 of the 5
     participants. The measure is fixed here, since the paper judges by eye.
+checks:
+- date: 2026-12-20
+  kind: agent
+  model: claude-opus-5-5
+  ready: true
+  changes:
+  - Header, test of Tables 1 and 2. It left the test open between the sign test and the signed-rank test, to be passed under either. Every printed p-value in Tables 1 and 2 equals the two-sided sign-test normal approximation with continuity correction (37 of 40 with n = 176, three with fewer pairs as when ties are dropped), and the Methods name the sign test; the test is now fixed as the sign test, with the signed-rank test a variant only. The header also said 9.8706e-40 is printed four times; it is printed three times, all in Table 1.
+  - hai-music-differs, hpi-1back-higher-than-3back, hpi-3back-higher-exciting, hpi-1back-music. Criteria now name the two-sided sign test (Methods 2.3.4) in place of "a two-sided test", and the test is no longer listed among the open details, for the reason above.
+  - hpi-1back-music. The quote ("in most of the cases") does not state that participants 1 to 4 differ and participant 5 does not; replaced by an inferred note that the pattern is read from Table 2, row 3.
+  - performance-trial-trends. The criterion's thresholds (interior position 3 to 20, ends lower by more than the standard error) are not in the paper; the criterion now says they are fixed here, since the paper judges by eye.
+  - Checker. It reports 3.9597e-04 (hpi-1back-music, participant 4) as not found; the value is in Table 2, row 3, printed with a two-digit exponent the checker does not match. Confirmed by reading.
+  - Open, not settled. Figures 4 to 8 and the r values of Figures 7 and S1 to S5 were not seen (the main-text PDF is not supplied and the supplement pages could not be rendered here). The region-to-channel map of Figure 4B is needed for hbo-performance-highest-3back and hbo-performance-left-pfc, and whether the HbO and performance epochs are averaged over the 8 blocks (the reading the ERP-like description supports) or shown across them cannot be checked against Figure 7.
