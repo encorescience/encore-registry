@@ -74,7 +74,11 @@
 #     standard choices (several EM restarts, best likelihood kept). Histogram bin width is a
 #     plotting choice under (a) and is open under (b).
 #   - The intersection of two Gaussians. Readings: (a) of the weighted component densities;
-#     (b) of the unweighted densities. In both, the crossing between the two means.
+#     (b) of the unweighted densities. In both, the crossing between the two means. The
+#     unweighted crossings of the Table 2 Gaussians (human 0.052 and 0.162 Hz, dog 0.074 and
+#     0.26, rabbit 0.098 and 0.31, mouse 0.163 and 1.178) differ from the reported cutoffs by
+#     up to 13%, so the paper's cutoffs depend on the component weights; (a) is the better
+#     supported reading.
 #   - The "95% RR interval" of Table 1. Readings: (a) 2.5th to 97.5th percentiles of all RR
 #     intervals of a mammal pooled; (b) the same on the NN intervals.
 #   - The power ratio of Table 3. The rows do not sum to 100% (human 102.5%). Readings: (a) the
@@ -382,10 +386,9 @@ claims:
   - {quantity: mouse LF sd, value: 0.198, tolerance: 0.0198, unit: Hz}
   - {quantity: mouse HF mean, value: 2.505, tolerance: 0.2505, unit: Hz}
   - {quantity: mouse HF sd, value: 0.322, tolerance: 0.0322, unit: Hz}
-  criterion: The fitted GMM components of the band claims, under the same readings. Judged per
-    mammal; reproduced when, for every mammal, at least five of its six values are within
-    tolerance under one combination of readings; partially reproduced when that holds for the
-    three animal mammals but not the human, or for at least two mammals.
+  criterion: The fitted GMM components of the band claims, under the same readings. Reproduced
+    when all 24 values are within tolerance under one combination of readings; partially
+    reproduced when all six values of at least one mammal are, the others not.
 - id: table3-power-ratio
   statement: The relative band powers (VLF, LF, HF, % of total) are human 55.5, 28.0, 19.0; dog
     40.0, 20.6, 40.7; rabbit 71.5, 19.4, 10.4; mouse 63.8, 25.8, 11.0, so HF power is
@@ -417,9 +420,9 @@ claims:
     band claims), aggregated by the readings of the opening comment ((a) median of per-window
     ratios over [0, f_max]; (b) mean; (c) median over [VLF lower bound, f_HFup]). The
     ordering part holds when the lower HF ratio of human and dog exceeds the higher HF ratio
-    of rabbit and mouse. Reproduced when the ordering holds and at least 10 of the 12 values
-    are within tolerance under one reading; partially reproduced when the ordering holds
-    alone, or the animal values match but the human do not.
+    of rabbit and mouse. Reproduced when the ordering holds and all 12 values are within
+    tolerance under one reading; partially reproduced when the ordering holds but some values
+    are not within tolerance.
 - id: hrm-range
   statement: The typical heart rate HR_m ranges from 78 bpm (humans) to 550 bpm (mice), and
     the cutoffs range from 0.046 to 0.152 Hz (f_VLF-LF), 0.158 to 1.240 Hz (f_LF-HF) and 0.588
@@ -524,9 +527,9 @@ claims:
   - {quantity: G_HF coefficient, value: 0.0016, tolerance: 0.00016}
   criterion: The flattened text garbles this sentence ("the mean of the 0027⋅ HR m 0.53 , G LF
     = ... G HF = 0.0016 ⋅ HR m 113"). The G_VLF coefficient is read as 0.0027 and the G_HF
-    exponent as 1.13; both agree with Table 2 (0.0027 times 78.3^0.53 is 0.027 against
-    0.026; 0.0016 times 78.3^1.13 is 0.22 against 0.246). The PDF was not available to
-    confirm. Least-squares lines of ln(G) on ln(HR_m) over the four mammals, G the Gaussian
+    exponent as 1.13. The least-squares fit of ln(Table 2 means) on ln(60000 / Table 1
+    median RR) gives G_VLF = 0.0027 HR_m^0.53, G_LF = 0.0076 HR_m^0.59 and G_HF = 0.0016
+    HR_m^1.13, which confirms both readings and the fitting. Least-squares lines of ln(G) on ln(HR_m) over the four mammals, G the Gaussian
     means found here. Reproduced when all six values are within tolerance; partially
     reproduced when the three exponents are.
 - id: figs2-hf-peak-hr
@@ -658,7 +661,7 @@ claims:
     HF densities over their summed area; (b) the separation (mu_HF - mu_LF) / (sigma_LF +
     sigma_HF). Reproduced when, under one reading, the mouse has the least overlap (largest
     separation) of the four mammals. By reading (b) on Table 2 the paper's own values give
-    mouse 4.0 against human 0.7, dog 1.07, rabbit 1.47.
+    mouse 4.17 against human 0.97, dog 1.07, rabbit 1.46.
 - id: rat-band-prediction
   statement: Applying the HR_m power laws to the rat (mean HR 345 bpm) predicts VLF 0.0033 to
     0.110 Hz, LF 0.110 to 0.622 Hz and HF 0.622 to 1.949 Hz, close to bands found
@@ -692,3 +695,35 @@ claims:
   - {quantity: mouse f_LF-HF with 5 min windows, value: 1.33, tolerance: 0.133, unit: Hz}
   criterion: The mouse-bands pipeline under the same readings, with non-overlapping 5 min
     windows (VLF from 0.0033 Hz). Reproduced when both cutoffs are within tolerance.
+- id: figs4-hf-shift-with-size
+  statement: In the mean normalised PSD of each mammal's database, the high frequency content
+    lies at higher frequencies the smaller the mammal (human, dog, rabbit, mouse).
+  source: Supplementary Figure S4 (legend); Discussion, paragraph 4
+  quote: Note the shift of the high frequency content to the right as the mammalian size gets
+    smaller (human, dog, rabbit, mouse.)
+  data: with_inputs
+  depends_on:
+  - human-bands
+  - dog-bands
+  - mouse-bands
+  - rabbit-bands
+  criterion: The mean over windows of the normalised PSDs of a mammal (Supplementary Figure S4
+    legend; normalisation by total power as in Methods, Power Spectral Density Analysis). The
+    paper names no measure of where the high frequency content lies. Readings (a) the
+    frequency of the maximum of the mean normalised PSD above the mammal's f_LF-HF; (b) the
+    power-weighted mean frequency of the mean normalised PSD between f_LF-HF and f_HFup.
+    Reproduced when, under one reading, the frequency increases from human to dog to rabbit
+    to mouse; partially reproduced when one adjacent pair is out of order.
+checks:
+- date: 2026-12-20
+  kind: agent
+  model: claude-opus-5-5
+  ready: true
+  changes:
+  - table2-gaussian-parameters, criterion. "At least five of six values per mammal" let values outside tolerance count as reproduced, a rule the paper does not give; now all 24 values must be within tolerance, partial when all six of some mammal are.
+  - table3-power-ratio, criterion. "At least 10 of the 12 values" replaced by all 12 within tolerance, for the same reason; partial when the ordering holds but some values miss.
+  - fig3d-f-gaussian-means-hr, criterion. The reading of the garbled G_VLF coefficient (0.0027) and G_HF exponent (1.13) is now backed by refitting Table 2 means on ln(60000 / Table 1 median RR), which gives 0.0027 HR_m^0.53, 0.0076 HR_m^0.59, 0.0016 HR_m^1.13; the same refit of the paper's cutoffs gives the Figure 3A to C laws (0.0037 HR_m^0.59, 0.0017 HR_m^1.02, 0.0127 HR_m^0.87), confirming HR_m = 60000 / median RR and least squares on four points.
+  - mouse-lf-hf-separation, criterion. The separations computed from Table 2 were wrong (human 0.7, mouse 4.0, rabbit 1.47); recomputed as human 0.97, dog 1.07, rabbit 1.46, mouse 4.17.
+  - Opening comment, Gaussian intersection. Added that unweighted crossings of the Table 2 Gaussians miss the reported cutoffs by up to 13% (human 0.052 against 0.046 Hz), so the weighted reading (a) is the better supported one; both readings are kept.
+  - figs4-hf-shift-with-size, new claim. Supplementary Figure S4 states a finding (HF content shifts to higher frequency with smaller mammals) that the Discussion uses and no claim covered.
+  - Open. The minimal peak height threshold, Welch settings, interpolation, GMM fitting method and the Table 3 power ratio definition are not given by the paper; the readings named in the opening comment stand. Figures were not seen (no PDF); BM_m values (Noujaim et al. 2004) are not printed in the paper.
