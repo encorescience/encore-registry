@@ -1,0 +1,528 @@
+# Claims for Mongin, Chabert, Gomez Extremera, Hue, Courvoisier, Carpena and Bernaola Galvan
+# (2022), PLOS ONE, doi:10.1371/journal.pone.0273981, on PhysioNet actes-cycloergometer-exercise.
+# Written by an agent (model "claude-opus-5-5", Claude Code, runner "GitHub Actions"),
+# 2026-12-20, protocol pilot-20 as stated in docs/protocol.md.
+#
+# Text read: the version of record, open access, as served by Europe PMC (PMC9439241, JATS
+# flattened to paper/10.1371-journal.pone.0273981.txt). Main text, Methods, Results, Tables 1
+# to 3 and the figure legends. The supplement files supplied are S1 File (the PLOS inclusivity
+# questionnaire), and the review and response letters (s003, s004); they hold no results. S1 Fig
+# (the full sensitivity study) and Figures 1 to 4 were not in the text and no PDF was supplied;
+# Fig 4 and S1 Fig were read from the TIFF files in the paper's code repository (below), which
+# the response letter says were updated with the revision. Equation 1 (HR from RR) is garbled
+# in the text; the code defines HR as 60000/RR.
+#
+# Code read: https://gitlab.com/dmongin/scientific_articles, folder decrease_HRV_effort, commit
+# 823d02fa1a081c22601693ff2be0323fe21bfd32 (last change to the folder "resubmission plosone").
+# R scripts. data_management.R cleans the RR series and derives peak HR, VO2max and HRR;
+# detrending_doremi.R detrends with the doremi package (first order differential equation);
+# analysis.R forms the SDRR windows and fits models 1 to 3 and the individual fits;
+# detrending_local_pol.R and sensibility.R run the sensitivity analysis; figures_table.R makes
+# Figures 1 to 4, S1 Fig and Tables 1 to 3. The code reads physionet_files/ECG_data.csv (per beat
+# ID, time, RR, power, VO2) and socio_data.csv (per participant age, sex, weight, height, sport,
+# P_sv1 and P_sv2, the powers at the ventilatory thresholds). Where the Methods are silent the
+# criteria follow the code and say so.
+#
+# Method choices fixed from the code where the Methods are silent: HR is 60000/RR per beat;
+# cleaning step 1 drops RR above 1000 ms where power is above 0; step 3 is repeated 15 times
+# and does not drop a point whose preceding point was flagged, nor flag a point where the
+# local median change is 0; detrending fits doremi analyze.1order to HR with one input per
+# power step (the recovery step coded as input 1), derivative method fda with the embedding
+# parameter chosen by optimum_param between 0.4 and 0.9 by 0.1, and the detrended RR is RR
+# minus 60000/HR_estimated; SDRR windows are 1 min of elapsed time during rest and the first
+# 3 min at 50 W, one window per later power step, and 1 min of elapsed time during recovery;
+# a window's mean HR is the mean of the per beat HR; model fits use nls with start b = 2000,
+# a = -0.05 in SDRR = b exp(a HR), and tau = -ln(2)/a; Table 3 uses Pearson correlation
+# (Hmisc rcorr).
+#
+# Data the paper used: 18 athletes of the CREPS of Guadeloupe (French West Indies), 15.2
+# [14.0, 16.8] years (Table 1 gives a median age of 15.0), fencing (10), sprint kayak (6) and
+# triathlon (2). The Methods say 10 males and 8 females; Table 1 says 12 males (66.7%). One
+# graded effort test each on an SRM cycloergometer: 5 min rest, 3 min at 50 W, then 15 W more
+# every minute to exhaustion (pedaling rate below 60 rpm), then 3 min of seated recovery. RR
+# intervals from a 12 lead ECG at 1 ms resolution; breath by breath gas exchange (VO2);
+# power. Fitness indices: VO2max, maximum aerobic power (MAP), powers at the ventilatory
+# thresholds by the Wasserman method (PVT1, PVT2), peak HR and heart rate recovery (HRR).
+schema_version: 2
+paper: doi:10.1371/journal.pone.0273981
+claims:
+- id: table1-cohort
+  statement: The 18 participants have a median VO2max of 36.5 mL/kg/min, a median maximum
+    aerobic power of 222.5 W, a median peak HR of 187.2 beats/min and median powers at the first
+    and second ventilatory thresholds of 105.5 and 169.0 W.
+  source: Table 1
+  inferred: Numbers from Table 1 (medians with interquartile ranges); no sentence of the text
+    states them.
+  expected:
+  - quantity: median VO2max
+    value: 36.5
+    tolerance: 3.65
+    unit: mL/kg/min
+  - quantity: median maximum aerobic power
+    value: 222.5
+    tolerance: 22.25
+    unit: W
+  - quantity: median peak HR
+    value: 187.2
+    tolerance: 18.72
+    unit: beats/min
+  - quantity: median PVT1
+    value: 105.5
+    tolerance: 10.55
+    unit: W
+  - quantity: median PVT2
+    value: 169.0
+    tolerance: 16.9
+    unit: W
+  - quantity: median age
+    value: 15.0
+    tolerance: 1.5
+    unit: years
+  - quantity: number of males
+    value: 12
+    tolerance: 0
+  criterion: Medians over the 18 participants. Peak HR and VO2max are defined in the Methods
+    (Graded effort test measurement) as maxima of HR and VO2 averaged over 5 breaths; the code
+    (data_management.R) takes the maximum of a 100 beat rolling mean of the per beat HR and VO2,
+    with VO2max divided by weight. Both are computed; the claim holds under either. MAP is
+    defined in the Methods as the power of the last completed step; the code takes the maximum
+    power recorded. Both are computed. PVT1 and PVT2 are taken as recorded (P_sv1, P_sv2). The
+    number of males is reported against both the Table 1 value (12) and the Methods value (10).
+- id: cleaning-fractions
+  statement: The cleaning removed 0.02% of RR intervals as values above 1000 ms during effort,
+    0.02% as values above twice or below half the local median, and 0.5% as jumps above 10
+    times the local median change.
+  source: Methods, Data cleaning, steps 1 to 3
+  quote: All RR intervals with a value above 1000 ms during effort were removed. This concerned
+    0.02% of the RR measurements ... This concerned 0.02% of the measurements ... the point was
+    removed. This concerned 0.5% of the measurements
+  expected:
+  - quantity: fraction removed, RR above 1000 ms during effort
+    value: 0.02
+    tolerance: 0.002
+    unit: percent
+  - quantity: fraction removed, outside half to twice the 201 beat rolling median
+    value: 0.02
+    tolerance: 0.002
+    unit: percent
+  - quantity: fraction removed, absolute change above 10 times the 201 beat rolling median change
+    value: 0.5
+    tolerance: 0.05
+    unit: percent
+  criterion: The steps as written in the Methods, in the order given, each fraction over the
+    points remaining before the step, with the code's details (data_management.R) where the
+    Methods are silent, as listed in the opening comment. For step 3 the fraction is the total
+    over the code's 15 passes; the fraction of the first pass alone is shown as a variant, as
+    the Methods describe one pass.
+- id: rr-count
+  statement: The median number of RR intervals recorded per test is 2726 (IQR 2433 to 3548).
+  source: Results, paragraph 1
+  quote: The median number of RR distance recorded during the GETs was 2726 beats (Inter Quartile
+    Range [2433; 3548])
+  expected:
+    quantity: median number of RR intervals per test
+    value: 2726
+    tolerance: 272.6
+    unit: beats
+  criterion: The paper does not say whether the count is before or after cleaning. The readings
+    are the raw count and the count after cleaning; the claim holds under either. The quartiles
+    are reported.
+- id: detrending-r2
+  statement: The first order differential equation model fitted to each test reproduces the
+    global RR changes with a median R2 of 0.97 (IQR 0.91 to 0.98).
+  source: Results, paragraph 1; Methods, Detrending; Fig 2
+  quote: yielded individual estimations of RR with a median R2 of 0.97
+  expected:
+    quantity: median R2 of the individual model fits
+    value: 0.97
+    tolerance: 0.03
+  criterion: Model as in detrending_doremi.R (doremi analyze.1order on HR, one input per power
+    step, derivative method fda, embedding chosen by optimum_param from 0.4 to 0.9 by 0.1).
+    The code does not print the R2. Readings are (a) the R2 doremi reports for the HR fit and
+    (b) the R2 of RR against 60000/HR_estimated. The tolerance is capped at 0.03 so that the
+    bound stays below 1. The claim holds when the median is within tolerance under one reading;
+    the quartiles are reported. The doremi version is not pinned by the code; the version used
+    is recorded.
+- id: sdrr-points
+  statement: The 1 min windows yield a median of 22 SDRR values per participant (IQR 19 to 26).
+  source: Results, paragraph 1
+  quote: yielded individual series of measurement with a median number of 22 [ 19 , 26 ] points
+  expected:
+    quantity: median number of SDRR windows per participant
+    value: 22
+    tolerance: 2.2
+  criterion: Windows as in analysis.R (1 min of elapsed time during rest and the 3 min at 50 W,
+    one per later power step, 1 min during recovery). The later sentence of the Results gives
+    the IQR garbled ("[IQR 11, 13, 20–26]") and the response letter gives 19 to 28; the
+    quartiles are reported. The count of all windows is the main reading; the count without
+    recovery windows, which the individual fits in the code use, is shown as a variant.
+- id: table2-model1-best
+  statement: Model 1 (SDRR as an exponential decay of mean HR) has a lower AIC and BIC than
+    model 2 (decay of power) and model 3 (decay of work intensity), both when fitted to all SDRR
+    values (pre-effort, effort and recovery) and when fitted to the effort values only.
+  source: Results, Comparison of models, paragraph 2; Table 2
+  quote: the model 1 in Eq 2 describing SDRR as an exponential decay of the mean HR has a
+    significantly lower AIC and BIC than the two others (see Table 2 ). This results holds when
+    considering cardiac measurement only during
+  expected:
+  - quantity: AIC model 1, all windows
+    value: 3179
+    tolerance: 317.9
+  - quantity: BIC model 1, all windows
+    value: 3191
+    tolerance: 319.1
+  - quantity: AIC model 2, all windows
+    value: 3855
+    tolerance: 385.5
+  - quantity: BIC model 2, all windows
+    value: 3867
+    tolerance: 386.7
+  - quantity: AIC model 3, all windows
+    value: 3477
+    tolerance: 347.7
+  - quantity: BIC model 3, all windows
+    value: 3489
+    tolerance: 348.9
+  - quantity: AIC model 1, effort only
+    value: 1976
+    tolerance: 197.6
+  - quantity: BIC model 1, effort only
+    value: 1987
+    tolerance: 198.7
+  - quantity: AIC model 2, effort only
+    value: 2080
+    tolerance: 208
+  - quantity: BIC model 2, effort only
+    value: 2091
+    tolerance: 209.1
+  - quantity: AIC model 3, effort only
+    value: 2068
+    tolerance: 206.8
+  - quantity: BIC model 3, effort only
+    value: 2079
+    tolerance: 207.9
+  criterion: Pooled nls fits over all participants' windows as in analysis.R (model1 to
+    model3 on all windows; model1_effonly to model3_effonly on windows whose last beat is in
+    the effort part), AIC and BIC from R's AIC and BIC. Work intensity is the per beat VO2 over
+    the participant's VO2max (absolute, as the code has it) times 100, averaged in the window.
+    Reproduced when model 1 has the lowest AIC and the lowest BIC in both fits and the values
+    are within tolerance; partially reproduced when the ordering holds but values fall outside
+    tolerance. The paper says "significantly" but reports no test; the ordering is judged.
+- id: fig3-hr-aligns
+  statement: Plotted on a log scale against mean HR, SDRR values from before, during and after
+    exercise fall on one line; against power the high-power values and the zero-power values
+    before and after effort do not align, and against work intensity the pre-effort and
+    recovery values do not align with the effort values.
+  source: Results, Comparison of models, paragraph 1; Fig 3A to 3C
+  quote: When plotted as a function of HR (model 1, Fig 3A ), the ensemble of SDRR measured
+    before, during and after the exercise align nicely on a linear-log scale, indicating a clear
+    exponential behavior
+  depends_on:
+  - table2-model1-best
+  criterion: The paper judges this by eye from Fig 3; it fixes no measure. Fig 3 is redrawn as
+    figures_table.R does (log SDRR against mean HR, power and intensity, coloured by pre-effort,
+    effort and recovery, with the all-window and effort-only fits). Readings are (a) the figure
+    alone, judged against the paper's description; (b) the mean residual of log SDRR from the
+    all-window fit for pre-effort and for recovery windows, compared between models, with
+    model 1 the smallest in absolute value for both. Reproduced when both readings agree with
+    the paper; the residuals are reported.
+- id: model1-pooled-coefficients
+  statement: Fitted to all SDRR values of all participants, model 1 gives b = 1325 ms and a
+    decay constant of 19.6 beats/min, both with p < 0.0001, so that an increase of about 20
+    beats/min halves SDRR.
+  source: Results, Comparison of models, paragraph 3
+  quote: The mean coefficients of model 1 in Eq 2 estimated on the ensemble of the detrended
+    SDRR series are b = 1325 ms and τ HR = 19.6 beats/min ( p < 0.0001 for both coefficients)
+  statistics:
+  - test: nonlinear least squares, coefficient t-test
+    p: 0.0001
+    p_relation: "<"
+  expected:
+  - quantity: b, pooled model 1
+    value: 1325
+    tolerance: 132.5
+    unit: ms
+  - quantity: tau_HR, pooled model 1
+    value: 19.6
+    tolerance: 1.96
+    unit: beats/min
+  depends_on:
+  - table2-model1-best
+  criterion: The pooled fit model1 of analysis.R on all windows (pre-effort, effort and
+    recovery), tau = -ln(2)/a as in figures_table.R. Reproduced when both values are within
+    tolerance and both coefficients have p < 0.0001 in the nls summary.
+- id: table3-tau-vo2max
+  statement: The individual HRV decay constant tau_HR is inversely correlated with VO2max (r =
+    -0.60, p = 0.009).
+  source: Results, Study of individual decrease of HRV during effort with model 1, paragraph 2;
+    Table 3
+  quote: and with VO 2 max (r = -0.60, p = 0.009)
+  statistics:
+  - test: Pearson correlation
+    statistic: r = -0.60
+    p: 0.009
+    n: 18 participants
+  expected:
+    quantity: Pearson r, tau_HR against VO2max
+    value: -0.60
+    tolerance: 0.06
+  criterion: Per participant, model 1 fitted by nls to that participant's windows (start b =
+    2000, a = -0.05), tau_HR = -ln(2)/a, then Pearson correlation with VO2max over
+    participants (figures_table.R, Table 3). Two details are open. Which windows enter the
+    individual fit - the Methods say "each individual SDRR series" and the Discussion that the
+    approach uses measurements before, during and after exercise, while analysis.R excludes
+    recovery windows; readings (a) pre-effort and effort windows (code) and (b) all windows.
+    Which VO2max - Table 1 gives VO2max in mL/kg/min while figures_table.R correlates with
+    VO2max_abs, the absolute maximum (100 beat rolling mean of VO2, data_management.R);
+    readings (c) absolute and (d) per kg. Peak VO2 as the 5 breath average of the Methods is
+    shown as a variant. Reproduced when, under one combination of readings, r is within
+    tolerance and p < 0.05; partially reproduced when r is negative with p < 0.05 but outside
+    tolerance. Participants whose fit fails are reported; the paper's p values fit n = 18. The
+    abstract gives p = 0.006 for this correlation; Table 3 and the Results give 0.009.
+- id: table3-tau-map
+  statement: The individual HRV decay constant tau_HR is inversely correlated with maximum
+    aerobic power (r = -0.62, p = 0.006).
+  source: Results, Study of individual decrease of HRV during effort with model 1, paragraph 2;
+    Table 3
+  quote: is strongly and significantly inversely correlated with the maximum power reached during
+    effort test MAP (r = -0.62, p = 0.006)
+  statistics:
+  - test: Pearson correlation
+    statistic: r = -0.62
+    p: 0.006
+    n: 18 participants
+  expected:
+    quantity: Pearson r, tau_HR against MAP
+    value: -0.62
+    tolerance: 0.062
+  depends_on:
+  - table3-tau-vo2max
+  criterion: As for table3-tau-vo2max, with the same readings for the windows of the individual
+    fit. MAP is the maximum power recorded in figures_table.R (powermax) and the power of the
+    last completed step in the Methods; both readings are computed. Reproduced when, under one
+    combination of readings, r is within tolerance and p < 0.05; partially reproduced when r is
+    negative with p < 0.05 but outside tolerance.
+- id: table3-tau-pvt1
+  statement: The individual HRV decay constant tau_HR is moderately inversely correlated with
+    the power at the first ventilatory threshold (r = -0.53, p = 0.02).
+  source: Results, Study of individual decrease of HRV during effort with model 1, paragraph 2;
+    Table 3
+  quote: moderately inversely correlated with the power at the ventilatory thresholds (r = - 0.53,
+    p = 0.02 and -0.47, p = 0.05 for PVT1 and PVT2)
+  statistics:
+  - test: Pearson correlation
+    statistic: r = -0.53
+    p: 0.02
+    n: 18 participants
+  expected:
+    quantity: Pearson r, tau_HR against PVT1
+    value: -0.53
+    tolerance: 0.053
+  depends_on:
+  - table3-tau-vo2max
+  criterion: As for table3-tau-vo2max, with the same readings for the windows of the individual
+    fit; PVT1 as recorded (P_sv1). Reproduced when, under one reading, r is within tolerance and
+    p < 0.05; partially reproduced when r is negative with p < 0.05 but outside tolerance.
+- id: table3-tau-pvt2
+  statement: The individual HRV decay constant tau_HR is inversely correlated with the power at
+    the second ventilatory threshold (r = -0.47, p = 0.05).
+  source: Results, Study of individual decrease of HRV during effort with model 1, paragraph 2;
+    Table 3
+  quote: moderately inversely correlated with the power at the ventilatory thresholds (r = - 0.53,
+    p = 0.02 and -0.47, p = 0.05 for PVT1 and PVT2)
+  statistics:
+  - test: Pearson correlation
+    statistic: r = -0.47
+    p: 0.05
+    n: 18 participants
+  expected:
+    quantity: Pearson r, tau_HR against PVT2
+    value: -0.47
+    tolerance: 0.047
+  depends_on:
+  - table3-tau-vo2max
+  criterion: As for table3-tau-vo2max, with the same readings for the windows of the individual
+    fit; PVT2 as recorded (P_sv2). Table 3 rounds p to two decimals (conv_pvalue in
+    figures_table.R), so p = 0.05 covers 0.045 to 0.055. Reproduced when, under one reading, r
+    is within tolerance and p rounds to 0.05 or less; the exact p is reported.
+- id: table3-tau-peakhr
+  statement: The individual HRV decay constant tau_HR is not correlated with peak HR (r = -0.03,
+    p = 0.91).
+  source: Table 3
+  inferred: Numbers from Table 3; no sentence of the text states them.
+  statistics:
+  - test: Pearson correlation
+    statistic: r = -0.03
+    p: 0.91
+    n: 18 participants
+  depends_on:
+  - table3-tau-vo2max
+  criterion: A claim of absence, judged on the paper's test, a Pearson correlation of tau_HR
+    with peak HR at p < 0.05, with the individual fits of table3-tau-vo2max (both window
+    readings). Peak HR is the maximum of the 100 beat rolling mean of HR (data_management.R,
+    HRmax). Reproduced when p >= 0.05 under the code's reading; r is reported either way.
+- id: table3-tau-hrr
+  statement: The individual HRV decay constant tau_HR is positively correlated with heart rate
+    recovery (r = 0.51, p = 0.03).
+  source: Table 3
+  inferred: Numbers from Table 3; no sentence of the text states them, and the Methods do not
+    define HRR.
+  statistics:
+  - test: Pearson correlation
+    statistic: r = 0.51
+    p: 0.03
+    n: 18 participants
+  expected:
+    quantity: Pearson r, tau_HR against HRR
+    value: 0.51
+    tolerance: 0.051
+  depends_on:
+  - table3-tau-vo2max
+  criterion: HRR as in data_management.R and figures_table.R (HRR60), the 100 beat rolling mean
+    HR at the first beat of recovery minus that at the first beat more than 60 s into recovery.
+    Pearson correlation with tau_HR from the individual fits of table3-tau-vo2max (both window
+    readings). Reproduced when, under one reading, r is within tolerance and p < 0.05.
+- id: table3-b-no-linear
+  statement: The HRV intercept b_HR has no significant linear correlation with any of the
+    fitness indices (VO2max r = 0.38, p = 0.12; MAP 0.40, p = 0.1; PVT1 0.30, p = 0.22; PVT2
+    0.22, p = 0.38).
+  source: Results, Study of individual decrease of HRV during effort with model 1, paragraph 4;
+    Table 3
+  quote: The HRV intercept b HR does not present a significant linear correlation with any of the
+    CRF indices
+  statistics:
+  - about: b_HR against VO2max
+    test: Pearson correlation
+    statistic: r = 0.38
+    p: 0.12
+  - about: b_HR against MAP
+    test: Pearson correlation
+    statistic: r = 0.40
+    p: 0.1
+  - about: b_HR against PVT1
+    test: Pearson correlation
+    statistic: r = 0.30
+    p: 0.22
+  - about: b_HR against PVT2
+    test: Pearson correlation
+    statistic: r = 0.22
+    p: 0.38
+  depends_on:
+  - table3-tau-vo2max
+  criterion: A claim of absence, judged on the paper's test, a Pearson correlation of b_HR from
+    the individual fits of table3-tau-vo2max with VO2max, MAP, PVT1 and PVT2, each at p < 0.05,
+    using the code's readings (pre-effort and effort windows, absolute VO2max, maximum power
+    recorded). Reproduced when none of the four is significant; not reproduced when any is.
+    The r values are reported, and the other readings are shown as variants.
+- id: b-rank-correlation
+  statement: The HRV intercept b_HR is positively correlated with the fitness indices by rank
+    correlation (VO2max rho = 0.6, p = 0.009; MAP rho = 0.6, p = 0.004; PVT1 rho = 0.64, p =
+    0.005; PVT2 rho = 0.64, p = 0.004), so participants with better fitness have higher SDRR at
+    low HR.
+  source: Results, Study of individual decrease of HRV during effort with model 1, paragraph 4
+  quote: although it yields a significant positive correlation using rank Pearson correlations (ρ
+    = 0.6, p = 0.009 with VO 2 max, ρ = 0.6 and p = 0.004 with MAP, ρ = 0.64, p = 0.005 and 0.64,
+    p = 0.004 respectively for PVT1 and PVT2)
+  statistics:
+  - about: b_HR against VO2max
+    test: rank Pearson (Spearman) correlation
+    statistic: rho = 0.6
+    p: 0.009
+  - about: b_HR against MAP
+    test: rank Pearson (Spearman) correlation
+    statistic: rho = 0.6
+    p: 0.004
+  - about: b_HR against PVT1
+    test: rank Pearson (Spearman) correlation
+    statistic: rho = 0.64
+    p: 0.005
+  - about: b_HR against PVT2
+    test: rank Pearson (Spearman) correlation
+    statistic: rho = 0.64
+    p: 0.004
+  expected:
+  - quantity: Spearman rho, b_HR against VO2max
+    value: 0.6
+    tolerance: 0.06
+  - quantity: Spearman rho, b_HR against MAP
+    value: 0.6
+    tolerance: 0.06
+  - quantity: Spearman rho, b_HR against PVT1
+    value: 0.64
+    tolerance: 0.064
+  - quantity: Spearman rho, b_HR against PVT2
+    value: 0.64
+    tolerance: 0.064
+  depends_on:
+  - table3-tau-vo2max
+  criterion: Spearman correlation (Hmisc rcorr, type spearman, as in analysis.R) of b_HR from
+    the individual fits of table3-tau-vo2max with the four indices, under the same readings of
+    windows, VO2max and MAP. Reproduced when, under one combination of readings, all four rho
+    are within tolerance with p < 0.05; partially reproduced when all four are positive with p
+    < 0.05 but some fall outside tolerance.
+- id: males-tau-correlations
+  statement: In males alone, tau_HR is inversely correlated with VO2max (-0.68, p = 0.01) and
+    with MAP (-0.66, p = 0.02); no other correlation is significant in either sex.
+  source: Results, Study of individual decrease of HRV during effort with model 1, paragraph 3
+  quote: Performing the same analysis but separately on males and females yielded higher linear
+    correlation coefficients, but only significant for the correlation between τ HR and VO 2 max
+    ( ρ = -0.68, p = 0.01) and MAP ( ρ = -0.66, p = 0.02) for males
+  statistics:
+  - about: tau_HR against VO2max, males
+    test: linear correlation
+    statistic: rho = -0.68
+    p: 0.01
+  - about: tau_HR against MAP, males
+    test: linear correlation
+    statistic: rho = -0.66
+    p: 0.02
+  expected:
+  - quantity: correlation, tau_HR against VO2max, males
+    value: -0.68
+    tolerance: 0.068
+  - quantity: correlation, tau_HR against MAP, males
+    value: -0.66
+    tolerance: 0.066
+  depends_on:
+  - table3-tau-vo2max
+  criterion: The code at the commit read does not hold this analysis. "The same analysis" is
+    read as the Pearson correlation of Table 3 within each sex; the symbol rho allows Spearman,
+    shown as a variant. The number of males is open (10 in the Methods, 12 in Table 1); the sex
+    is taken as recorded. The window, VO2max and MAP readings of table3-tau-vo2max and
+    table3-tau-map apply. Reproduced when, under one combination of readings, both male
+    correlations are within tolerance with p < 0.05 and no other sex-specific correlation of
+    tau_HR with VO2max, MAP, PVT1 or PVT2 has p < 0.05.
+- id: fig4-sensitivity-order0
+  statement: With 0th order local polynomial detrending, the inverse correlation of tau_HR with
+    VO2max is recovered when the window size is above 50 beats.
+  source: Results, Sensitivity analysis; Fig 4
+  quote: The sensitivity analysis demonstrates that the previous results can be obtained using a
+    simpler 0 th order local detrending with ω > 50
+  depends_on:
+  - table3-tau-vo2max
+  criterion: As in detrending_local_pol.R and sensibility.R, with the same odd window size
+    omega (5 to 101) for the centred local polynomial detrend of order 0 (edges with the
+    code's one-sided windows) and for adjacent SDRR windows of omega beats; individual fits of
+    model 1 on windows whose first beat is not in recovery, by nls with the port algorithm,
+    start b = 1000, a = -0.05, bounds b in [1, 10000] and a in [-2, 0]; tau_HR = -ln(2)/a;
+    Pearson correlation with absolute VO2max, as Fig 4 is drawn in figures_table.R. The code
+    at the commit read does not compute tau in sensibility.R (it correlates a and b, while
+    figures_table.R selects tau); tau is used, as the text and figure label say, and a is shown
+    as a variant. The Fig 4 image in the code repository shows 22 of the 26 odd sizes from 51
+    to 101 with p < 0.05 (69, 85, 99 and 101 not), all negative. Reproduced when, for odd omega
+    from 51 to 101, all correlations are negative and most (at least 14 of 26) have p < 0.05;
+    the count is reported against 22.
+- id: s1fig-other-orders
+  statement: Across the sensitivity study, with 0th or 1st order local detrending and large
+    windows, tau_HR stays inversely correlated with VO2max, MAP, PVT1 and PVT2 at most window
+    sizes, while 2nd order detrending gives fewer significant window sizes.
+  source: Results, Sensitivity analysis, last sentence; S1 Fig
+  inferred: The text states no finding for S1 Fig and only points to it. The statement is read
+    from the S1 Fig image in the paper's code repository (figure_tables/S1_Fig.tiff).
+  depends_on:
+  - fig4-sensitivity-order0
+  criterion: The pipeline of fig4-sensitivity-order0 for orders 0, 1 and 2 and for VO2max, MAP,
+    PVT1 and PVT2. No finding is stated, so the claim is descriptive. Reproduced when, for each
+    order and index, the count of odd window sizes from 51 to 101 with a negative correlation at
+    p < 0.05 ranks the panels as the figure does, with order 2 having fewer significant sizes
+    than orders 0 and 1 for every index; the counts are reported.
