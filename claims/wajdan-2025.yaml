@@ -1,0 +1,483 @@
+# Claims for Wajdan et al. (2025), "Deep neural network valve detection for accelerometer based
+# cardiac monitoring", Scientific Reports, on PhysioNet cardiac-accel-canine-porcine.
+# Written by an agent (model "claude-opus-5-5", Claude Code, runner "GitHub Actions"),
+# 2026-12-20, protocol pilot-20 as stated in docs/protocol.md.
+#
+# Text read: the version of record, open access, as served by Europe PMC (PMC12092599, JATS
+# flattened to paper/10.1038-s41598-025-00845-2.txt): main text, Methods, figure legends and
+# Tables 1 to 3. The paper names no supplement, and none is referred to by the results. The
+# paper links no code; its Data availability names only the dataset (10.13026/5xmr-zd88). The
+# network is "our previously developed deep learning model" of reference 8 (the authors' earlier
+# aortic valve study); its architecture beyond what these Methods state is in that reference,
+# not in this paper. No PDF was supplied, so Figures 5, 7, 9 and 10 were read from their legends
+# and the sentences citing them only.
+#
+# Data the paper used (Methods, Animal preparation and Experimental protocol; Tables 1 to 3).
+# 46 animals, 19 canines and 27 pigs, from earlier experiments of the group, in 289 recordings
+# of typically 15 to 30 s (130 canine and 159 pig sequences in Tables 1 and 2), about 5900
+# heartbeats. Each recording has LV pressure (Millar MPC-500 micromanometer) and a tri-axial
+# accelerometer (MPU9250) sutured to the epicardium in the LV apical anterior region, x
+# longitudinal, y circumferential, z radial; sampled at 650 to 1000 Hz in canines and 250 to
+# 500 Hz in pigs. ECG was recorded for reference only. Some pigs had an aortic flow probe
+# (cardiac output, for LV stroke work). Canines had three pairs of sonomicrometric crystals (LV
+# volume); nine closed-chest pigs had two pairs. Left atrial pressure and LV volume were
+# available in a subgroup of 5 animals (MICOR validation, 1082 beats). Conditions are baseline
+# and 14 interventions; canines, baseline, dobutamine, ischemia, RV pacing (RVP), LBBB, CRT,
+# LBBB with dobutamine, LBBB with ischemia, volume loading during LBBB (Table 1); pigs,
+# baseline, closed-chest baseline, epinephrine, dobutamine, esmolol, ischemia, ischemia with
+# dobutamine, niprid (nitroprusside), volume loading, volume unloading (Table 2). Table 3 uses
+# two pig series from earlier studies (references 5 and 17), 13 pigs with baseline, ischemia and
+# esmolol, and 8 pigs with baseline, loading and unloading (with EDV from sonomicrometry).
+# Measured variables used are LVP, acceleration x, y, z, LV volume, LAP, aortic flow and, for
+# stroke work, mean arterial pressure.
+#
+# Every claim from the network needs the network retrained by the author with the Methods'
+# settings (nested cross-validation with whole animals held out, AdamW, learning rate 0.001,
+# weight decay 0.0001, batch 32, batch normalization, k = 1, He, uniform and Xavier
+# initialization, random 3 s segments, time warping and magnitude scaling 0.8 to 1.2, early
+# stopping on validation loss, CNN windows of 136 ms with 16 ms stride, RNN, attention module,
+# species as auxiliary task, input the acceleration magnitude; post-processing with a 60 ms
+# moving average of the window-averaged event density, peak picking, score threshold 0.4,
+# detections within 300 ms merged to the highest score). Open in this paper, with readings left
+# to reference 8 where it fixes them; the number of outer and inner folds and how animals are
+# assigned to them; layer counts, channel and hidden sizes, the attention form and the loss;
+# the time-warping parameters; the patience of early stopping; whether one network predicts
+# all four events or one network is trained per valve (the Methods say only that the
+# architecture is identical and the labels differ). These cannot be fixed before analysis and
+# are reported by the author as assumptions; each detection claim is marked as resting on them.
+schema_version: 2
+paper: doi:10.1038/s41598-025-00845-2
+claims:
+- id: dataset-composition
+  kind: link
+  statement: The dataset holds the paper's recordings, 289 recordings from 46 animals (19
+    canines and 27 pigs), each with LV pressure and tri-axial acceleration, labelled by animal,
+    species and intervention so that the counts of Tables 1 and 2 can be formed.
+  source: Methods, Experimental protocol, paragraph 1; Tables 1 and 2
+  quote: Data for this study were obtained from a total of 46 animals (19 canines and 27 pigs),
+    through 289 recordings with a typical duration from 15 to 30 s, from baseline and 14
+    different interventions altering cardiac function
+  expected:
+  - {quantity: animals, value: 46, tolerance: 0}
+  - {quantity: canines, value: 19, tolerance: 0}
+  - {quantity: pigs, value: 27, tolerance: 0}
+  - {quantity: recordings, value: 289, tolerance: 0}
+  criterion: Counts are matched exactly, since they describe the data and are not measured.
+    Reproduced when the dataset holds 289 recordings from 19 canines and 27 pigs and the
+    animal and recording counts per intervention match the columns of total animals and total
+    sequences of Tables 1 and 2 for at least all but two rows; partially
+    reproduced when the totals match but more rows differ. Whether LAP, LV volume and aortic
+    flow are present, and for which animals, is reported, as later claims need them.
+
+- id: fig5-micor-validation
+  statement: The automatic annotation of mitral valve events from LV pressure alone (MICOR for
+    MVC, and MVO where diastolic LVP falls to the MVC pressure) agrees with reference timings
+    from LV volume and left atrial pressure, with a mean difference of 2 ± 7 ms for MVC and 1 ±
+    3 ms for MVO over 1082 beats in 5 animals.
+  source: Methods, Determination of ground truth for valve events, paragraph 2; Figure 5
+  quote: Mean difference (± SD) for MVC was 2 ± 7 ms, and for MVO 1 ± 3 ms (Fig. 5 )
+  expected:
+  - {quantity: mean difference MVC, value: 2, tolerance: 7, unit: ms}
+  - {quantity: SD of difference MVC, value: 7, tolerance: 0.7, unit: ms}
+  - {quantity: mean difference MVO, value: 1, tolerance: 3, unit: ms}
+  - {quantity: SD of difference MVO, value: 3, tolerance: 1, unit: ms}
+  - {quantity: beats compared, value: 1082, tolerance: 108}
+  criterion: Tolerances of the means are the stated SD (protocol default); that of the MVO SD
+    is 1 ms, the printing precision, as 10% (0.3 ms) is below it. From the Methods and the
+    Figure 4 legend, reference MVC is maximum LV volume at end diastole and reference MVO the
+    first diastolic crossing of LVP over LAP; AVC is dP/dt min. MICOR MVC is the point of the
+    LVP trace furthest from a diagonal joining the 25% levels of two consecutive beats, and
+    MVO is the first point after AVC where diastolic LVP falls to the MVC pressure. Open
+    details, with readings. (1) The 25% levels; (a) 25% of the beat's pressure range down from
+    its peak and up from its minimum; (b) the same with peak and minimum from each of the two
+    beats. (2) The diagonal; (a) from the crossing of the lower 25% level on the upstroke of
+    the first beat to the crossing of the upper 25% level on the upstroke of the next beat;
+    (b) from the lower crossing to the upper crossing on the same (next) upstroke. The search
+    for the furthest point lies between those two ends in both. (3) Distance, perpendicular in
+    raw units (ms and mmHg) or in units scaled to the window; both are run. (4) dP/dt by
+    first difference with no smoothing (standard choice). (5) Sign; difference is MICOR
+    minus reference (standard choice; it can flip the mean's sign, so both signs are shown).
+    The 5 animals are those with LV volume and LAP. Reproduced when, under one reading, both
+    means and SDs are within tolerance; partially reproduced when the means are and an SD is
+    not.
+
+- id: detection-pooled
+  statement: Pooled across canines and pigs and all interventions, the network detects MVO in
+    89.6% and MVC in 87.5% of beats within 40 ms of the annotated event, with a mean absolute
+    error of 13 ms for the correct detections of both.
+  source: Results, Valve event detection, paragraph 1; Figure 7
+  quote: When pooling all interventions across both canines and pigs, the correct detection
+    rates for MVO and MVC, defined as occurring within 40 ms of the true event, were 89.6% and
+    87.5%, respectively. The mean absolute error between the correct detections and their
+    corresponding targets was 13 ms for both
+  depends_on:
+  - fig5-micor-validation
+  expected:
+  - {quantity: MVO correct detection rate, value: 89.6, tolerance: 8.96, unit: "%"}
+  - {quantity: MVC correct detection rate, value: 87.5, tolerance: 8.75, unit: "%"}
+  - {quantity: MVO mean absolute error, value: 13, tolerance: 1.3, unit: ms}
+  - {quantity: MVC mean absolute error, value: 13, tolerance: 1.3, unit: ms}
+  criterion: Targets are MICOR MVC and MVO as fixed in fig5-micor-validation (with the
+    readings named there), and the network is retrained as the opening comment sets out,
+    each test fold holding animals unseen in training; the test-fold outputs of all folds are
+    pooled (Table titles, "Combined result from all test folds"). A detection is correct when
+    within 40 ms of the true event (Results; Figure 7 legend). Open details, with readings.
+    (1) Matching; (a) each true event takes the nearest detection of its type within 40 ms,
+    one detection per event; (b) an event counts as detected when any detection lies within
+    40 ms. (2) Denominator; (a) all annotated events pooled over species, which is what the
+    table totals give (MVO 5301 of 5910, 89.7%; MVC 5251 of 5998, 87.5%); (b) the mean of the
+    canine and pig rates. MAE is the mean of absolute errors of correct detections. The
+    result rests on the network choices the paper leaves open. Reproduced when, under one
+    reading, all four values are within tolerance; partially reproduced when the two rates
+    are and an error is not.
+
+- id: table1-canine-detection
+  statement: In canines (19 animals, 130 sequences) the network detects MVO in 97.1% and MVC in
+    95.3% of events, with false detections of 7.9% and 8.2% and mean absolute errors of 10 and
+    12 ms.
+  source: Table 1, row All
+  inferred: Numbers from the All row of Table 1; no sentence of the text states them. The
+    Results refer to Tables 1 and 2 for the per-intervention performance.
+  depends_on:
+  - detection-pooled
+  expected:
+  - {quantity: canine MVO true detections, value: 97.1, tolerance: 9.71, unit: "%"}
+  - {quantity: canine MVO false detections, value: 7.9, tolerance: 0.79, unit: "%"}
+  - {quantity: canine MVO error mean abs, value: 10, tolerance: 1, unit: ms}
+  - {quantity: canine MVO error SD, value: 13, tolerance: 1.3, unit: ms}
+  - {quantity: canine MVC true detections, value: 95.3, tolerance: 9.53, unit: "%"}
+  - {quantity: canine MVC false detections, value: 8.2, tolerance: 0.82, unit: "%"}
+  - {quantity: canine MVC error mean abs, value: 12, tolerance: 1.2, unit: ms}
+  - {quantity: canine MVC error SD, value: 15, tolerance: 1.5, unit: ms}
+  criterion: As detection-pooled, canines only. False detection percent is false detections
+    over the number of events (Table 1 gives 74 of 637 as 11.6%, so the denominator is the
+    events). Open details, with readings. (1) A false detection is (a) a detection matched to
+    no event within 40 ms, or (b) that, plus extra detections near an already matched event.
+    (2) Error SD is (a) the SD of the absolute errors or (b) the SD of the signed errors, of
+    correct detections. The result rests on the network choices left open. Reproduced when,
+    under one reading, the true detection rates and errors are within tolerance and the false
+    detection rates are within tolerance or within 2 percentage points; partially reproduced
+    when the true detection rates alone are.
+
+- id: table2-pig-detection
+  statement: In pigs (27 animals, 159 sequences) the network detects MVO in 82.4% and MVC in
+    79.9% of events, with false detections of 20.2% and 17.5% and mean absolute errors of 15 ms
+    for both, a lower detection rate than in canines.
+  source: Table 2, row All
+  inferred: Numbers from the All row of Table 2; no sentence of the text states them or
+    compares the species.
+  depends_on:
+  - detection-pooled
+  expected:
+  - {quantity: pig MVO true detections, value: 82.4, tolerance: 8.24, unit: "%"}
+  - {quantity: pig MVO false detections, value: 20.2, tolerance: 2.02, unit: "%"}
+  - {quantity: pig MVO error mean abs, value: 15, tolerance: 1.5, unit: ms}
+  - {quantity: pig MVO error SD, value: 18, tolerance: 1.8, unit: ms}
+  - {quantity: pig MVC true detections, value: 79.9, tolerance: 7.99, unit: "%"}
+  - {quantity: pig MVC false detections, value: 17.5, tolerance: 1.75, unit: "%"}
+  - {quantity: pig MVC error mean abs, value: 15, tolerance: 1.5, unit: ms}
+  - {quantity: pig MVC error SD, value: 18, tolerance: 1.8, unit: ms}
+  criterion: As table1-canine-detection, pigs only, with its readings. Reproduced when, under
+    one reading, the true detection rates and errors are within tolerance, the false
+    detection rates are within tolerance or within 2 percentage points, and both pig true
+    detection rates are below the canine ones; partially reproduced when the true detection
+    rates alone are within tolerance.
+
+- id: poor-detection-few-cases
+  statement: Detection is poor in some interventions with few cases, LBBB with ischemia in
+    canines (MVO 63.9%, MVC 63.0%), ischemia with dobutamine in pigs (MVO 34.5%, MVC 68.5%)
+    and, for MVC, unloading in pigs (56.6%).
+  source: Discussion, paragraph 4; Tables 1 and 2, rows LBBBisc, Ischemiadob and Unloading
+  quote: In some interventions with few cases, accuracy was poor
+  depends_on:
+  - table1-canine-detection
+  - table2-pig-detection
+  expected:
+  - {quantity: canine LBBBisc MVO true detections, value: 63.9, tolerance: 6.39, unit: "%"}
+  - {quantity: canine LBBBisc MVC true detections, value: 63.0, tolerance: 6.3, unit: "%"}
+  - {quantity: pig Ischemiadob MVO true detections, value: 34.5, tolerance: 3.45, unit: "%"}
+  - {quantity: pig Ischemiadob MVC true detections, value: 68.5, tolerance: 6.85, unit: "%"}
+  - {quantity: pig Unloading MVC true detections, value: 56.6, tolerance: 5.66, unit: "%"}
+  criterion: The rows are those the tables show lowest; the sentence does not name them, so
+    this is a reading of the tables. With the readings of table1-canine-detection, per
+    intervention row. Reproduced when LBBBisc has the lowest canine rate for both events,
+    Ischemiadob the lowest pig MVO rate and Unloading or Ischemiadob the lowest pig MVC rate,
+    and at least four of the five values are within tolerance; partially reproduced when the
+    lowest rows match and fewer values are within tolerance. With 2 to 3 animals per row,
+    the rates rest on the fold assignment, which is open.
+
+- id: fig8-lvp-estimate-agreement
+  statement: LV pressure traces estimated from the detected valve events and the peak pressure
+    agree with the measured traces, with limits of agreement of -16 to 17 mmHg over almost 5300
+    beats where all four events were detected correctly, out of 5900.
+  source: Results, Estimated left ventricle pressure, paragraph 1; Figure 8
+  quote: For all 289 recordings spanning over almost 5300 heart beats (where all four events had
+    been detected correctly out of 5900 beats), the limits of agreement were - 16 to 17 mmHg
+  depends_on:
+  - detection-pooled
+  expected:
+  - {quantity: lower limit of agreement, value: -16, tolerance: 1.6, unit: mmHg}
+  - {quantity: upper limit of agreement, value: 17, tolerance: 1.7, unit: mmHg}
+  - {quantity: beats with all four events detected, value: 5300, tolerance: 530}
+  criterion: Method from Methods, Estimating left ventricle pressure trace. The reference
+    trace is the average of all baseline LVP traces, each with its four phases (MVC to AVO,
+    AVO to AVC, AVC to MVO, MVO to next MVC) stretched to prespecified durations using the
+    ground-truth events, and amplitude normalized to 1. Each beat's estimate scales the
+    reference to the beat's measured peak pressure and stretches its phases to the four
+    events the network detected in the test fold. AVO and AVC ground truth are dP/dt max and
+    min; the network detects them too. Limits of agreement by Bland-Altman with multiple
+    observations per subject (Statistical analysis, reference 16, the Bland and Altman method
+    for repeated measures, here per animal). Open details, with readings. (1) The prespecified
+    phase durations are not given; a standard choice is the mean baseline duration of each
+    phase, and since the reference is resampled to every beat this cannot change the result
+    beyond interpolation. (2) Normalization to 1; (a) divide by the peak; (b) scale minimum to
+    0 and peak to 1 (then the estimate's minimum is 0). (3) Which baselines; (a) all animals'
+    baselines; (b) only those of the training animals of each fold. (4) Beats; (a) all four
+    events detected; (b) all four detected correctly (within 40 ms), as the Results say. (5)
+    Unit of agreement; (a) every sample of every beat's difference trace; (b) one mean
+    difference per beat. Linear interpolation for the stretching (standard choice).
+    Reproduced when, under one reading, both limits are within tolerance; partially
+    reproduced when one is.
+
+- id: fig9-pdla-estimated-vs-measured
+  statement: Pressure-displacement loop area computed with the estimated LV pressure correlates
+    with the area computed with the measured pressure (r = 0.97), with a mean difference of 30
+    (± 156, 2 SD) mm·mmHg.
+  source: Results, Estimated left ventricle pressure, paragraph 1; Figure 9a and 9b
+  quote: The correlation between pressure-displacement loop area using estimated vs. measured LV
+    pressure traces was r = 0.97 (Fig. 9 a). The mean difference was 30 (± 156 2SD) mm·mmHg
+  depends_on:
+  - fig8-lvp-estimate-agreement
+  expected:
+  - {quantity: Pearson r, value: 0.97, tolerance: 0.097}
+  - {quantity: mean difference estimated minus measured, value: 30, tolerance: 78, unit: mm·mmHg}
+  - {quantity: 2 SD of difference, value: 156, tolerance: 15.6, unit: mm·mmHg}
+  criterion: The tolerance of the mean difference is one SD (78, half the stated 2 SD), the
+    stated spread. Displacement from the y (circumferential) axis, from acceleration with the
+    beat mean subtracted (beats from MVC to MVC, detected), integrated by the trapezoidal rule
+    to velocity, the beat mean velocity subtracted, integrated again, and set to zero at MVC
+    (Methods, Peak early systolic velocity and Post-systolic displacement). PDLA is the area
+    of the loop of LVP against displacement over the beat; the shoelace formula on the
+    closed loop is the standard choice. Acceleration in m/s2 (g times 9.81 if the data are in
+    g) and displacement in mm. Open details, with readings. (1) The unit of each point;
+    (a) one per beat; (b) the mean per recording. (2) The readings of
+    fig8-lvp-estimate-agreement. (3) Difference sign, estimated minus measured (standard
+    choice; both signs shown). The paper prints no p for r, so no test is recorded. Reproduced when, under one
+    reading, r and the 2 SD are within tolerance and the mean difference is within
+    tolerance.
+
+- id: fig10-indices-track-stroke-work
+  statement: In pigs, changes with interventions in the four accelerometer indices (peak early
+    systolic velocity, post-systolic displacement, pressure-displacement loop area and the
+    efficiency index) correlate well with changes in LV stroke work, with r between 0.67 and
+    0.84.
+  source: Results, Changes in parameters with interventions, paragraph 1; Figure 10; the range
+    of r is printed in the abstract only
+  quote: The changes with interventions of the four extracted functional parameters all
+    correlated well with changes in stroke work as seen in Fig. 10
+  depends_on:
+  - fig9-pdla-estimated-vs-measured
+  expected:
+  - {quantity: smallest absolute r of the four, value: 0.67, tolerance: 0.067}
+  - {quantity: largest absolute r of the four, value: 0.84, tolerance: 0.084}
+  criterion: The range 0.67 to 0.84, widened by 10% of each bound, is 0.603 to 0.924. Indices
+    per beat as the Methods define them, from network-detected events in the test folds,
+    beats with all four events detected; Vpeak is the maximum of circumferential (y)
+    velocity within 150 ms after MVC; PSD the displacement 100 ms after AVC minus that at AVC,
+    with the y sign set so systolic displacement increases; PDLA as in
+    fig9-pdla-estimated-vs-measured with the estimated pressure; Eff is PDLA over
+    cumsum(|displacement|). LVSW = (mean arterial pressure minus LV end-diastolic pressure)
+    times (cardiac output over heart rate), with or without the printed factor 0.0136 (Table
+    3's mmHg·mL values fit no factor; r does not depend on it). Pearson r (Statistical
+    analysis). Open details, with readings. (1) Data; (a) the two Table 3 series, each
+    intervention against the same animal's baseline (13 pigs times 2 plus 8 pigs times 2);
+    (b) every pig recording with LVSW, against the same animal's baseline. (2) Change;
+    (a) absolute difference; (b) percent of baseline. (3) Per-recording value, mean over
+    beats (the paper presents means). (4) The denominator of Eff; (a) the sum over samples
+    of |displacement|, the last value of cumsum; (b) the sum of |sample-to-sample change in
+    displacement| (path length). (5) The sign of PSD's correlation is not stated; absolute r
+    is judged. (6) PSD's sign convention per animal; (a) y as recorded; (b) y flipped where
+    the systolic displacement would otherwise be negative. Reproduced when, under one
+    reading, all four absolute r lie in 0.603 to 0.924; partially reproduced when three do.
+
+- id: table3-ischemia
+  statement: In 13 pigs, ischemia markedly reduces peak early systolic velocity (12.8 to 4.4)
+    and pressure-displacement loop area (1553 to 373 mmHg·mm), turns post-systolic displacement
+    positive (-1.5 to 6.7 mm), showing paradoxical motion, and halves the efficiency index
+    (0.63 to 0.30), all significant against baseline.
+  source: Results, Changes in parameters with interventions, paragraph 2; Table 3, first series
+  quote: Ischemia showed marked reduction in early systolic velocity and pressure-displacement
+    loop area. A notable paradoxical motion with a positive post-systolic displacement was seen
+    and the efficiency index was halved
+  statistics:
+  - about: each of Vpeak, PSD, PDLA and Eff, ischemia against baseline
+    test: two-tailed paired t-test
+    p: 0.05
+    p_relation: "<"
+    n: 13 pigs
+  depends_on:
+  - fig10-indices-track-stroke-work
+  expected:
+  - {quantity: baseline Vpeak, value: 12.8, tolerance: 3.6, unit: as printed m/s}
+  - {quantity: ischemia Vpeak, value: 4.4, tolerance: 1.6, unit: as printed m/s}
+  - {quantity: baseline PSD, value: -1.5, tolerance: 6, unit: mm}
+  - {quantity: ischemia PSD, value: 6.7, tolerance: 6.4, unit: mm}
+  - {quantity: baseline PDLA, value: 1553, tolerance: 498, unit: mmHg·mm}
+  - {quantity: ischemia PDLA, value: 373, tolerance: 168, unit: mmHg·mm}
+  - {quantity: baseline Eff, value: 0.63, tolerance: 0.16}
+  - {quantity: ischemia Eff, value: 0.30, tolerance: 0.19}
+  criterion: Tolerances are the stated SDs (protocol default). Indices as in
+    fig10-indices-track-stroke-work, with its readings for Eff and the PSD sign; per animal
+    and recording the mean over beats with all four events detected; mean over animals.
+    Baseline against the recording at maximum effect of the intervention, two-tailed paired
+    t-test (Statistical analysis). Vpeak's printed unit, m/s, does not fit the size of the
+    values; readings (a) cm/s and (b) mm/s, judged under either. Maximum effect, when an
+    animal has several ischemia recordings; (a) the last; (b) the one with the lowest Vpeak
+    (or the largest change of the index tested). Reproduced when, under one reading, all
+    four indices differ from baseline at p < 0.05 in the direction of the table and all eight
+    means are within tolerance; partially reproduced when the four tests hold and some means
+    are outside tolerance, or three of four tests hold.
+
+- id: table3-esmolol
+  statement: In the same 13 pigs esmolol reduces peak early systolic velocity (7.7) and loop
+    area (876 mmHg·mm) less than ischemia, both significant against baseline and against
+    ischemia, while post-systolic displacement stays negative on average (-0.3 mm, not
+    significant against baseline) and the efficiency index falls to 0.42.
+  source: Results, Changes in parameters with interventions, paragraph 2; Table 3, first series
+  quote: Esmolol showed a less marked reduction of the velocity and loop area. The efficiency
+    index was non-significantly reduced and on average there was no paradoxical post-systolic
+    displacement
+  statistics:
+  - about: Vpeak and PDLA, esmolol against baseline
+    test: two-tailed paired t-test
+    p: 0.05
+    p_relation: "<"
+    n: 13 pigs
+  - about: Vpeak, PSD and PDLA, esmolol against ischemia
+    test: two-tailed paired t-test
+    p: 0.05
+    p_relation: "<"
+    n: 13 pigs
+  depends_on:
+  - table3-ischemia
+  expected:
+  - {quantity: esmolol Vpeak, value: 7.7, tolerance: 2.7, unit: as printed m/s}
+  - {quantity: esmolol PSD, value: -0.3, tolerance: 5.3, unit: mm}
+  - {quantity: esmolol PDLA, value: 876, tolerance: 490, unit: mmHg·mm}
+  - {quantity: esmolol Eff, value: 0.42, tolerance: 0.13}
+  criterion: Tolerances are the stated SDs. Method and readings as table3-ischemia. Vpeak and
+    PDLA must differ from baseline and from ischemia at p < 0.05 (paired, two-tailed), lower
+    than baseline and higher than ischemia; PSD must differ from ischemia at p < 0.05 and is
+    a claim of absence against baseline, judged by the same paired t-test at 0.05. The paper
+    contradicts itself on Eff, the Table marks it significant against baseline and the text
+    calls the reduction non-significant, so the Eff test cannot decide the claim; its p is
+    reported, and Eff is judged on its mean. Reproduced when all of these hold and the four
+    means are within tolerance; partially reproduced when the Vpeak and PDLA tests hold and
+    another part does not.
+
+- id: table3-loading
+  statement: In 8 pigs volume loading (EDV 109 to 120 mL) significantly increases only the
+    loop area among the four indices (611 to 774 mmHg·mm); Vpeak, PSD and Eff do not change
+    significantly.
+  source: Results, Changes in parameters with interventions, paragraph 2; Table 3, second series
+  quote: Loading only significantly increased loop area
+  statistics:
+  - about: PDLA, loading against baseline
+    test: two-tailed paired t-test
+    p: 0.05
+    p_relation: "<"
+    n: 8 pigs
+  depends_on:
+  - fig10-indices-track-stroke-work
+  expected:
+  - {quantity: baseline Vpeak, value: 6.9, tolerance: 3, unit: as printed m/s}
+  - {quantity: loading Vpeak, value: 7.7, tolerance: 4.8, unit: as printed m/s}
+  - {quantity: baseline PSD, value: -4, tolerance: 1.8, unit: mm}
+  - {quantity: loading PSD, value: -5.1, tolerance: 4.0, unit: mm}
+  - {quantity: baseline PDLA, value: 611, tolerance: 417, unit: mmHg·mm}
+  - {quantity: loading PDLA, value: 774, tolerance: 561, unit: mmHg·mm}
+  - {quantity: baseline Eff, value: 0.56, tolerance: 0.26}
+  - {quantity: loading Eff, value: 0.63, tolerance: 0.34}
+  criterion: Tolerances are the stated SDs. Method and readings as table3-ischemia. Maximum
+    effect, when an animal has several loading recordings (Methods, different levels of
+    volume loading); (a) the recording with the largest EDV; (b) the last. Baseline, when an
+    animal has open- and closed-chest baselines; (a) the one in the same chest condition as
+    the loading recording; (b) the first. PDLA must rise at p < 0.05 (paired, two-tailed);
+    for Vpeak, PSD and Eff the claim is one of absence, judged by the same test at 0.05.
+    Reproduced when, under one reading, all four tests come out as the table marks them and
+    the eight means are within tolerance; partially reproduced when PDLA rises significantly
+    and one other part fails.
+
+- id: table3-unloading
+  statement: In the same 8 pigs unloading, with a greater effect on EDV (94 mL), reduces
+    velocity (5.1) and loop area (325 mmHg·mm) and makes post-systolic displacement less
+    negative (-3 mm), all significant against baseline, signs that general motion is reduced;
+    Eff (0.46) differs from loading but not from baseline.
+  source: Results, Changes in parameters with interventions, paragraph 2; Table 3, second series
+  quote: the somewhat greater unloading effect on EDV reduced velocity and loop area, and
+    post-systolic displacement became less negative, all signs that general motion was reduced
+  statistics:
+  - about: Vpeak, PSD and PDLA, unloading against baseline
+    test: two-tailed paired t-test
+    p: 0.05
+    p_relation: "<"
+    n: 8 pigs
+  - about: PDLA and Eff, unloading against loading
+    test: two-tailed paired t-test
+    p: 0.05
+    p_relation: "<"
+    n: 8 pigs
+  depends_on:
+  - table3-loading
+  expected:
+  - {quantity: unloading Vpeak, value: 5.1, tolerance: 3.1, unit: as printed m/s}
+  - {quantity: unloading PSD, value: -3, tolerance: 2.3, unit: mm}
+  - {quantity: unloading PDLA, value: 325, tolerance: 299, unit: mmHg·mm}
+  - {quantity: unloading Eff, value: 0.46, tolerance: 0.37}
+  criterion: Tolerances are the stated SDs. Method and readings as table3-loading; maximum
+    effect of unloading is (a) the recording with the smallest EDV or (b) the last. Vpeak,
+    PSD and PDLA must differ from baseline at p < 0.05 (paired, two-tailed) in the table's
+    direction, PDLA and Eff from loading at p < 0.05; Eff against baseline is a claim of
+    absence by the same test at 0.05. Reproduced when, under one reading, all six tests come
+    out as the table marks them and the four means are within tolerance; partially
+    reproduced when the three tests against baseline hold and another part fails.
+
+- id: table3-hemodynamics
+  statement: The interventions change hemodynamics as Table 3 marks; ischemia and esmolol lower
+    peak pressure and dP/dt max, loading raises stroke work and EDV, and unloading lowers peak
+    pressure, stroke work and EDV, against baseline.
+  source: Table 3, hemodynamic columns
+  inferred: Read from the asterisks and means of Table 3's hemodynamic columns; the text
+    describes only EDV for unloading.
+  statistics:
+  - about: each starred hemodynamic value against baseline
+    test: two-tailed paired t-test
+    p: 0.05
+    p_relation: "<"
+    n: 13 pigs (ischemia, esmolol) and 8 pigs (loading, unloading)
+  expected:
+  - {quantity: series 1 baseline Pmax, value: 85, tolerance: 12, unit: mmHg}
+  - {quantity: ischemia Pmax, value: 75, tolerance: 15, unit: mmHg}
+  - {quantity: esmolol Pmax, value: 70, tolerance: 9, unit: mmHg}
+  - {quantity: series 1 baseline dP/dt max, value: 831, tolerance: 291, unit: mmHg/s}
+  - {quantity: ischemia dP/dt max, value: 697, tolerance: 307, unit: mmHg/s}
+  - {quantity: esmolol dP/dt max, value: 555, tolerance: 172, unit: mmHg/s}
+  - {quantity: series 2 baseline LVSW, value: 2627, tolerance: 1237, unit: mmHg·mL}
+  - {quantity: loading LVSW, value: 3183, tolerance: 1562, unit: mmHg·mL}
+  - {quantity: unloading LVSW, value: 1700, tolerance: 829, unit: mmHg·mL}
+  - {quantity: series 2 baseline EDV, value: 109, tolerance: 20, unit: mL}
+  - {quantity: loading EDV, value: 120, tolerance: 23, unit: mL}
+  - {quantity: unloading EDV, value: 94, tolerance: 26, unit: mL}
+  - {quantity: series 2 baseline Pmax, value: 88, tolerance: 8, unit: mmHg}
+  - {quantity: unloading Pmax, value: 71, tolerance: 11, unit: mmHg}
+  criterion: Tolerances are the stated SDs. Pmax is the beat's peak LVP, dP/dt max its maximum
+    derivative (printed unit mmHg, read as mmHg/s), EDV the LV volume at MVC (ground truth),
+    LVSW by the Methods formula (Animal preparation), with the printed factor 0.0136 left out
+    since Table 3's values fit mmHg·mL without it (the factor is shown as a variant). Per
+    recording means over beats, the recording choices of table3-ischemia and table3-loading.
+    Open, how mean arterial pressure is obtained when no arterial line is named; (a) an
+    arterial pressure channel if the dataset has one; (b) the mean of LVP during ejection
+    (AVO to AVC). Reproduced when, under one reading, every starred hemodynamic change in
+    Table 3's second and third columns and in LVSW and EDV is significant (p < 0.05,
+    paired, two-tailed) in the table's direction and at least 12 of the 14 means are within
+    tolerance; partially reproduced when the significance holds for most starred entries.
