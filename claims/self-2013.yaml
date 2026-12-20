@@ -1,0 +1,615 @@
+# Claims for Self, van Kerkoerle, Super & Roelfsema (2013), Current Biology 23, 2121-2129, tested
+# on EBRAINS 6C7V-HKW ("Laminar recordings from V1 of monkeys performing a figure-ground
+# segregation task").
+# Written by an agent (model "claude-opus-5-5", Claude Code, runner "GitHub Actions"), 2026-12-20,
+# protocol pilot-20 as stated in docs/protocol.md.
+#
+# Text read: the version of record (PDF supplied by a person, extracted to
+# paper/10.1016-j.cub.2013.09.013.txt), with its Experimental Procedures and its supplement
+# (Figures S1 to S5, Supplemental Data on orientation tuning and eye position, Supplemental
+# Experimental Procedures). The paper links no analysis code, so every method below comes from
+# the Experimental Procedures, the figure legends and the Supplemental Experimental Procedures.
+# The PDF could not be rendered in this run; the CSD formula is garbled in the extracted text
+# (read below as CSD(x) = -sigma (phi(x-h) - 2 phi(x) + phi(x+h)) / h^2, h = 200 um,
+# sigma = 0.4 S/m).
+#
+# Data the paper used. Two adult macaque monkeys (S and E), laminar recordings in V1 with a
+# 24-contact U probe (100 um spacing). MUA (500 Hz to 5 kHz band, rectified, low-pass 200 Hz)
+# and LFP (low-pass 200 Hz, sampled at 763 Hz), CSD from the LFP. Task: 300 ms fixation, then a
+# texture of 45 or 135 degree line elements with a 4 by 4 degree figure of the orthogonal
+# orientation at one of three locations (on the RF, the figure condition, or at 120 degrees,
+# the two ground conditions); 25% catch trials with a full texture and no figure. In blocks
+# the figure was placed so that the RF fell on its center (Center) or its edge (Edge).
+# Center data from 43 penetrations (29 monkey S, 14 monkey E), 590 recording sites (370 S,
+# 220 E); edge data from 16 penetrations in S (154 sites) and 12 in E (156 sites); 27
+# penetrations matched in both conditions. Depth is aligned to the CSD reversal at the layer
+# 4c/5 boundary (0 mm). Compartments: deep 0.7 to 0.1 mm below the boundary, layer 4c 0 to
+# 0.2 mm above, layer 4ab 0.3 to 0.5 mm above, superficial above 0.5 mm; sites deeper than
+# 0.7 mm or higher than 1.1 mm are removed. Sites are also removed for SNR below 1, an RF not
+# well defined or larger than 2.5 degrees, an RF edge within 0.2 degrees of the figure edge
+# (center analysis), or an RF not including the figure edge (edge analysis).
+#
+# Methods fixed by the paper and used by every criterion below. MUA normalization (Experimental
+# Procedures): subtract the mean from 150 to 0 ms before stimulus onset, divide by the peak
+# (maximum in 50 to 90 ms) of the catch-trial response. FGM: normalized figure minus normalized
+# ground MUA, 100 to 300 ms. CSD normalized per penetration by the maximum absolute CSD across
+# layers in 50 to 90 ms of the catch-trial condition. Population statistics (Supplemental
+# Experimental Procedures, MUA Statistics): sites of one compartment in one penetration are
+# averaged first; a linear mixed model with compartment as fixed effect and penetration as
+# random intercept, fit by REML (SPSS 20; the fractional denominator degrees of freedom the
+# paper prints are those of a Satterthwaite approximation); post hoc comparisons of estimated
+# marginal means with Bonferroni correction. Latency: the sum of two Gaussians and a cumulative
+# Gaussian fit by nonlinear least squares, latency at 33% of the maximum of the earliest
+# Gaussian.
+#
+# Open across claims (named in each criterion that needs it). The fit window, starting values
+# and the rule for a latency that is "not measurable" in the latency fits; whether the ground
+# response pools the two ground locations (Figure 3 trial counts, roughly twice as many ground
+# as figure trials, imply that it does); which catch trials normalize edge-block responses.
+schema_version: 2
+paper: doi:10.1016/j.cub.2013.09.013
+claims:
+- id: recording-sample
+  kind: link
+  statement: The dataset holds the recordings the paper analyses, 43 penetrations with center
+    data (29 in monkey S, 14 in monkey E, 590 sites after exclusion) and 28 with edge data (16 in
+    S with 154 sites, 12 in E with 156 sites), 27 of them matched with center data.
+  source: Supplemental Experimental Procedures, Number of penetrations and exclusion criteria,
+    paragraph 1
+  quote: We recorded from a total of 43 penetrations in which we acquired data from the center
+    position (29 from monkey S and 14 from monkey E) yielding a total of 590 recording sites
+    (370 in monkey S and 220 in monkey E) after applying our exclusion criteria
+  expected:
+  - quantity: penetrations with center data
+    value: 43
+    tolerance: 0
+  - quantity: recording sites with center data after exclusion
+    value: 590
+    tolerance: 59
+  - quantity: recording sites with edge data after exclusion
+    value: 310
+    tolerance: 31
+  criterion: The penetrations per monkey and condition are counted in the dataset. The link
+    holds when the counts of penetrations match exactly (29 and 14 center, 16 and 12 edge, 27
+    matched) and the site counts after the paper's exclusion criteria are within 10%. If the
+    dataset holds sites already selected, their counts are compared directly; if it holds all
+    sites, the exclusions listed in the opening comment are applied, where the dataset holds
+    what they need (SNR, RF size and position), and those it cannot apply are reported.
+- id: behavior-accuracy
+  statement: Both monkeys performed the texture-segregation task with an accuracy above 95%; on
+    catch trials performance was lower, 77% for monkey S and 89% for monkey E.
+  source: Results, paragraphs 1 and 2
+  quote: Both monkeys performed this task with an accuracy of greater than 95%. ... The
+    performance on catch trials was slightly ... lower (77% for monkey S and 89% for monkey E)
+  expected:
+  - quantity: catch-trial performance, monkey S
+    value: 77
+    tolerance: 7.7
+    unit: percent
+  - quantity: catch-trial performance, monkey E
+    value: 89
+    tolerance: 8.9
+    unit: percent
+  criterion: Reproduced when the fraction correct on figure trials exceeds 95% in each monkey and
+    the catch-trial values are within tolerance. The paper does not say whether accuracy is over
+    all sessions pooled or averaged per session; both readings are computed and either may
+    match. Only testable if the dataset holds trial outcomes.
+- id: fig2c-visual-latency-laminar
+  statement: Visual response latency in the catch-trial condition differs across the laminar
+    compartments; it is earliest in layer 4c and layer 6, spreads to layer 5 and reaches the
+    superficial layers 10 to 15 ms later; layer 4c is significantly earlier and the superficial
+    layers significantly later than all other compartments.
+  source: Results, Visually Driven Activity in the Different Cortical Laminae, paragraph 1;
+    Figure 2B and 2C
+  quote: Visual response latency (calculated using a curve-fitting technique; Figures 2B and 2C
+    and Supplemental Experimental Procedures) varied across the cortical layers, being earliest
+    in layer 4c and layer 6. Visually driven activity then spread to layer 5 and considerably
+    later (10-15 ms) to the superficial layers.
+  statistics:
+  - about: latency across the four compartments
+    test: mixed linear model
+    statistic: F(3, 119.7) = 116
+    p: 0.001
+    p_relation: "<"
+    n: 43 penetrations
+  - about: post hoc, layer 4c shorter and superficial longer than all other compartments
+    test: post hoc tests on estimated marginal means
+    p: 0.05
+    p_relation: "<"
+    corrected: Bonferroni
+  expected:
+  - quantity: delay of the superficial latency after the earliest layers
+    value: 12.5
+    tolerance: 4.0
+    unit: ms
+  criterion: Latency from the catch-trial MUA (normalized as in Experimental Procedures) with the
+    function and the 33% rule of the Supplemental Experimental Procedures, Latency analysis. The
+    expected range 10 to 15 ms is widened by 10% of each bound, 9 to 16.5 ms (the value 12.5 with
+    tolerance 4 encodes a slightly wider band; the range rule governs). Open, and named as
+    readings. (a) The fit is made per recording site (as Figure 2B shows for one site) and site
+    latencies are averaged within compartment per penetration before the mixed model (as MUA
+    Statistics says for all population tests); (b) the fit is made to the compartment-averaged
+    response of each penetration (as Figure 6C does for FGM). The fit window is not given; 0 to
+    300 ms, the period analysed throughout and the CSD window of the cluster statistics, is used,
+    with 0 to 200 ms (the axis of Figure 2B) as a variant. A fit with no positive earliest
+    Gaussian gives no latency and is left out ("insufficient sites generating a measurable
+    latency"). "10-15 ms later" is read as (i) superficial minus layer 4c or (ii) superficial
+    minus deep. Reproduced when, under one reading, the mixed model gives p < 0.001, post hoc
+    tests (Bonferroni) find 4c earlier and superficial later than each other compartment at p <
+    0.05, and the superficial delay lies in 9 to 16.5 ms. Partially reproduced when the omnibus
+    and the ordering hold but some post hoc pair or the delay does not.
+- id: fig2e-initial-csd-sink
+  statement: The first current in the average catch-trial CSD is a sink in layer 4c, coinciding
+    with a source in layer 5, followed by sinks and sources in the superficial and deep layers.
+  source: Results, Visually Driven Activity in the Different Cortical Laminae, paragraph 3;
+    Figure 2E
+  quote: The first current in the average CSD was a sink in layer 4c reflecting the thalamic
+    input into this layer (black arrow in Figure 2E). This sink coincided with a source in layer
+    5
+  criterion: CSD from the LFP with the formula of Experimental Procedures, normalized per
+    penetration, depth-aligned at the 4c/5 reversal, averaged across the 43 penetrations, catch
+    trials, 30 to 90 ms (the window of Figure 2E). A sink is a negative value of the CSD as
+    defined (current flowing into cells; Figure 5 legend). Reproduced when the earliest sample
+    and depth at which the absolute normalized CSD first exceeds 33% of its maximum in the window
+    (the threshold the paper uses for CSD latency in Figure S4) is a sink at a depth in layer 4c
+    (0 to 0.2 mm above the reversal) with a simultaneous source below the reversal. The threshold
+    used to call the first current is not given for Figure 2E; 20% and 50% are shown as variants.
+- id: fig2f-sustained-activity-laminar
+  statement: Sustained activity (100 to 300 ms after texture onset) differs between the cortical
+    compartments; it is relatively transient in layer 4 and more sustained in the superficial
+    layers and particularly in layer 5.
+  source: Results, Visually Driven Activity in the Different Cortical Laminae, paragraph 4;
+    Figure 2F
+  quote: The strength of this sustained response differed significantly between the cortical
+    compartments (mixed model, F3,119.8 = 9.9, p < 0.001, n = 43 penetrations). Spiking activity
+    in layer 4 was relatively transient, whereas the response was more sustained in the
+    superficial layers and particularly in layer 5.
+  statistics:
+  - test: mixed linear model
+    statistic: F(3, 119.8) = 9.9
+    p: 0.001
+    p_relation: "<"
+    n: 43 penetrations
+  criterion: Mean normalized catch-trial MUA from 100 to 300 ms (Results, paragraph 4; Figure 2F
+    plots 150 to 250 ms, shown as a variant), averaged per compartment and penetration, tested
+    with the mixed model of the Supplemental Experimental Procedures. Reproduced when p < 0.001
+    and the layer 4c and 4ab means are both below the deep and the superficial means. "Layer 5"
+    is read as the sites 0.1 and 0.2 mm below the reversal, the depths Figure S4A uses for layer
+    5; whether their mean exceeds the superficial mean is reported for the "particularly" part.
+    Partially reproduced when the mixed model holds at p < 0.05 but not p < 0.001, or the
+    ordering holds for one layer 4 compartment only.
+- id: fig3-example-penetrations-fgm-laminar
+  statement: In one example penetration from each monkey, FGM is strongest in the superficial and
+    deep layers and weaker in layer 4, and its strength differs significantly between
+    compartments (interaction of condition and compartment).
+  source: Results, The Laminar Profile of Region Filling in V1, paragraphs 1 and 2; Figure 3
+  quote: In both example penetrations, FGM was strongest in the superficial and deep layers and
+    considerably weaker in layer 4. ... The strength of FGM differed significantly between
+    laminar compartments of V1 in both example penetrations (two-way ANOVA, interaction between
+    condition and compartment, monkey S
+  statistics:
+  - about: monkey S example penetration
+    test: two-way ANOVA, interaction between condition and compartment
+    statistic: F(3, 612) = 3.3
+    p: 0.02
+    n: 155 trials
+  - about: monkey E example penetration
+    test: two-way ANOVA, interaction between condition and compartment
+    statistic: F(3, 3304) = 12.2
+    p: 0.001
+    p_relation: "<"
+    n: 828 trials
+  criterion: The example penetrations are not named; they are identified by their trial counts
+    (Figure 3, monkey E 281 figure and 547 ground trials, monkey S 52 and 103). Per trial, the
+    activity averaged over the sites of each compartment is the dependent variable of a two-way
+    independent ANOVA on condition (figure, ground) and compartment (MUA Statistics; the degrees
+    of freedom 612 and 3304 confirm one value per trial and compartment). Open, as readings. The
+    window is (a) 100 to 300 ms, the FGM window of Experimental Procedures, or (b) 0 to 300 ms,
+    the window of the laminar profiles of Figure 3; the activity is (i) normalized MUA or (ii)
+    raw MUA. Reproduced when, under one reading, the interaction has p < 0.05 for S and p <
+    0.001 for E and the layer 4c FGM is below both deep and superficial FGM in each penetration.
+    If no penetration matches the trial counts, the claim is blocked as the examples cannot be
+    found.
+- id: fig4a-center-fgm-magnitude
+  statement: At the population level, center FGM (100 to 300 ms) is significant in both monkeys,
+    on average 0.072 of the peak response in monkey E and 0.058 in monkey S.
+  source: Results, The Laminar Profile of Region Filling in V1, paragraph 2; Figure 4A
+  quote: In monkey E, the average FGM was 0.072, i.e., the difference in response evoked by
+    figure and ground was on average 7.2% of the peak response (mixed model, F1,13.1 = 382, p <
+    0.001, n = 14 penetrations). ... In monkey S, the average FGM was 5.8% (mixed model, F1,27.5
+    = 88.8, p < 0.001, n = 29 penetrations)
+  statistics:
+  - about: monkey E
+    test: mixed linear model
+    statistic: F(1, 13.1) = 382
+    p: 0.001
+    p_relation: "<"
+    n: 14 penetrations
+  - about: monkey S
+    test: mixed linear model
+    statistic: F(1, 27.5) = 88.8
+    p: 0.001
+    p_relation: "<"
+    n: 29 penetrations
+  expected:
+  - quantity: average center FGM, monkey E
+    value: 0.072
+    tolerance: 0.0072
+    unit: fraction of catch-trial peak
+  - quantity: average center FGM, monkey S
+    value: 0.058
+    tolerance: 0.0058
+    unit: fraction of catch-trial peak
+  criterion: FGM per site as in Experimental Procedures. Open, as readings. The average is (a)
+    over all included sites, (b) over compartment means per penetration then over penetrations,
+    or (c) the intercept estimated by the mixed model. The F test with one numerator degree of
+    freedom is read as (i) the condition effect (figure against ground) in a mixed model on
+    compartment-by-penetration means with condition and compartment as fixed effects, or (ii) a
+    test of the model intercept (FGM against zero) in the mixed model on FGM with compartment as
+    fixed effect. Reproduced when, under one reading, both averages are within tolerance and the
+    test gives p < 0.001 with FGM positive in each monkey.
+- id: center-fgm-site-fraction
+  statement: Center FGM is significant at 98% of the recording sites in monkey E and 68% in
+    monkey S, and no site has a significantly stronger response to the background than to the
+    figure.
+  source: Results, The Laminar Profile of Region Filling in V1, paragraph 2
+  quote: FGM was significant (p < 0.05, two-sample t test) at 98% of individual recording sites.
+    ... and was significant at 68% of sites. We did not observe cases where the background evoked
+    significantly stronger activity than the figure.
+  expected:
+  - quantity: fraction of sites with significant FGM, monkey E
+    value: 98
+    tolerance: 9.8
+    unit: percent
+  - quantity: fraction of sites with significant FGM, monkey S
+    value: 68
+    tolerance: 6.8
+    unit: percent
+  criterion: Per included center site, a two-sample t test of the per-trial mean MUA from 100 to
+    300 ms, figure trials against ground trials, at p < 0.05. The paper does not say one- or
+    two-sided, nor pooled or Welch variance; the readings are (a) two-sided, pooled variance
+    (the standard two-sample t test) and (b) one-sided, figure greater. Reproduced when, under
+    one reading, both fractions are within tolerance and no site shows a significant effect with
+    ground greater than figure (two-sided reading).
+- id: center-fgm-percent-increase
+  statement: During the sustained period (100 to 300 ms) the figure-evoked responses are 46%
+    (monkey E) and 28% (monkey S) stronger than the background responses.
+  source: Results, The Laminar Profile of Region Filling in V1, paragraph 2
+  quote: During the sustained response period (100-300 ms), the figure-evoked responses were 46%
+    (monkey E) and 28% (monkey S) stronger than the background.
+  expected:
+  - quantity: figure over ground response increase, monkey E
+    value: 46
+    tolerance: 4.6
+    unit: percent
+  - quantity: figure over ground response increase, monkey S
+    value: 28
+    tolerance: 2.8
+    unit: percent
+  criterion: The paper does not give the formula. Readings are (a) the ratio of the mean
+    normalized figure response to the mean normalized ground response over all sites, minus 1;
+    (b) the mean over sites of the per-site ratio, minus 1; (c) as (a) on compartment means per
+    penetration. Normalized MUA (spontaneous subtracted) is used, as the paper's FGM is.
+    Reproduced when, under one reading, both values are within tolerance.
+- id: fig4c-center-fgm-compartments
+  statement: Center FGM differs between the four compartments in each monkey; the deep and
+    superficial layers modulate significantly more than layer 4.
+  source: Results, The Laminar Profile of Region Filling in V1, paragraph 2; Figure 4C
+  quote: FGM differed significantly between these compartments (mixed model, monkey S
+    ... Post hoc analyses showed that the deep and superficial layers modulated significantly
+    more than the layer 4 sites (p < 0.05)
+  statistics:
+  - about: monkey S
+    test: mixed linear model
+    statistic: F(3, 78.0) = 5.4
+    p: 0.002
+  - about: monkey E
+    test: mixed linear model
+    statistic: F(3, 38.2) = 35.2
+    p: 0.001
+    p_relation: "<"
+  - about: deep and superficial against layer 4
+    test: post hoc tests on estimated marginal means
+    p: 0.05
+    p_relation: "<"
+    corrected: Bonferroni
+  criterion: Center FGM per site, averaged per compartment and penetration, the mixed model per
+    monkey, Bonferroni-corrected post hoc tests (MUA Statistics). "Layer 4 sites" is read as (a)
+    layer 4c alone (Figure 7D legend and the Supplemental Data both single out 4c) or (b) both
+    4c and 4ab; Figure 4C marks post hoc results on the average across both animals, so the
+    post hoc tests are run on (i) both monkeys pooled in one model and (ii) each monkey.
+    Reproduced when the per-monkey models give p < 0.01 (S) and p < 0.001 (E) and, under one
+    reading, the deep and superficial compartments each exceed layer 4 at corrected p < 0.05.
+    Partially reproduced when the omnibus holds and only one of the two contrasts does.
+- id: fig4c-deep-superficial-similar
+  statement: Center FGM in the deep and superficial layers is not significantly different.
+  source: Results, The Laminar Profile of Region Filling in V1, paragraph 2; Figure 4C
+  quote: and were not significantly different from each other (p > 0.5)
+  statistics:
+  - test: post hoc tests on estimated marginal means
+    p: 0.5
+    p_relation: ">"
+    corrected: Bonferroni
+  criterion: A claim of absence, judged on the paper's test, the Bonferroni-corrected post hoc
+    comparison of deep against superficial estimated marginal means from the mixed model of
+    fig4c-center-fgm-compartments, at alpha 0.05. Reproduced when that comparison is not
+    significant, not reproduced when it is; the difference and its p are reported, and the
+    paper's p > 0.5 is compared.
+  depends_on:
+  - fig4c-center-fgm-compartments
+- id: orientation-tuning-control
+  statement: FGM does not depend on the orientation tuning of the sites; in a 2 by 2 repeated
+    measures ANOVA context and orientation have main effects but do not interact, and the
+    orientation index does not correlate with FGM strength.
+  source: Supplemental Data, Influence of orientation tuning on FGM
+  quote: As expected, we found significant main effects of context and orientation ... however
+    these two factors did not interact (F1,1045 = 2.12, p = 0.15). We also examined if FGM
+    depended on the strength of the orientation-tuning by correlating the OTI with FGM-strength,
+    but we found no significant correlation (r2 = 0.0005, p > 0.5).
+  statistics:
+  - about: interaction of context and orientation
+    test: 2x2 repeated measures ANOVA
+    statistic: F(1, 1045) = 2.12
+    p: 0.15
+  - about: main effect of orientation
+    test: 2x2 repeated measures ANOVA
+    statistic: F(1, 1045) = 1463
+    p: 0.000001
+    p_relation: "<"
+  - about: main effect of context
+    test: 2x2 repeated measures ANOVA
+    statistic: F(1, 1045) = 2640
+    p: 0.000001
+    p_relation: "<"
+  - about: correlation of OTI with FGM strength
+    test: correlation
+    statistic: r2 = 0.0005
+    p: 0.5
+    p_relation: ">"
+  criterion: OTI from the catch-trial texture responses (0 to 300 ms) to the 45 and 135 degree
+    textures, sites tuned when OTI > 0.1 or < -0.1 (Supplemental Data). The OTI formula is an
+    image lost from the extracted text; it is read as (CTH45 - CTH135) / (CTH45 + CTH135), the
+    form consistent with the thresholds, with the normalized and the raw MUA as readings.
+    Claims of absence, judged on the paper's tests. Reproduced when the context by orientation
+    interaction of the repeated measures ANOVA on tuned sites is not significant at 0.05 and
+    the Pearson correlation of OTI with FGM is not significant at 0.05; not reproduced when
+    either is. The paper's 1045 error degrees of freedom imply 1046 units, more than the 590
+    center sites; which units enter (center and edge sites, 900; or site by texture) is open,
+    and the readings (a) tuned center sites, (b) tuned center and edge sites are both run.
+- id: eye-position-control
+  statement: After stratifying trials by eye position, center FGM still differs across
+    compartments, weakest in layer 4c, and the laminar profile of edge FGM is also replicated.
+  source: Supplemental Data, Eye movement analysis
+  quote: After stratification we still found significant differences in FGM in the centre
+    condition across layer compartments (F3,81.3 = 6.5, p = 0.001). FGM was weakest in layer 4c
+  statistics:
+  - about: center FGM across compartments after stratification
+    test: mixed linear model
+    statistic: F(3, 81.3) = 6.5
+    p: 0.001
+  - about: superficial and deep against layer 4c
+    test: post hoc test
+    p: 0.01
+    p_relation: "<"
+    corrected: Bonferroni
+  - about: edge FGM across compartments after stratification, 50 to 100 ms
+    test: mixed linear model
+    statistic: F(3, 66.4) = 4.5
+    p: 0.006
+  criterion: Stratification as in the Supplemental Data, per penetration, trial mean eye
+    positions binned at 0.25 by 0.25 degrees and surplus trials removed at random to equate the
+    figure and ground counts in each bin. The random removal is a seed choice that cannot
+    change the outcome systematically; the result is reported over 20 seeds, with the median
+    F. Reproduced when the center model gives p < 0.01, superficial and deep both exceed 4c at
+    corrected p < 0.01, and the edge model (50 to 100 ms) gives p < 0.01. Only testable if the
+    dataset holds trial-wise eye positions.
+- id: fig5a-center-csd-feedback-sinks
+  statement: Center FGM is associated with an altered current flow (an extra sink in the figure
+    condition) in layer 5 and in putative layer 1 or upper layer 2, statistically significant by
+    cluster statistics, starting about 100 ms after stimulus onset.
+  source: Results, The Laminar Profile of Region Filling in V1, paragraph 3; Figure 5A and 5C;
+    Figure S4A
+  quote: FGM was associated with an altered current flow in layer 5 and very superficially in
+    putative layer 1 or upper layer 2 (black arrows in Figure 5A). ... Cluster-based statistics
+    indicated that the differences between the figure and background CSD described above were
+    all statistically significant
+  expected:
+  - quantity: latency of the layer 5 CSD modulation
+    value: 100
+    tolerance: 10
+    unit: ms
+  - quantity: latency of the layer 1 CSD modulation
+    value: 102.3
+    tolerance: 10.2
+    unit: ms
+  criterion: The CSD difference (figure minus ground, normalized) per penetration, depth-aligned,
+    tested by the cluster permutation procedure of the Supplemental Experimental Procedures,
+    Cluster statistics (t maps over 0 to 300 ms by 19 depths, threshold p < 0.05, clusters of
+    the same sign, cluster sum of absolute t, size threshold 10 samples, 1000 resamplings of
+    trials with replacement, significance above the 95th percentile of the maximum cluster
+    statistic). Latency as in Figure S4A, the time the layer 5 trace (mean of -0.1 and -0.2 mm)
+    and the layer 1 trace reach 33% of their maximum, without curve fitting. "Layer 1" depth is
+    not given; it is read as the most superficial aligned depths (0.9 to 1.1 mm above the
+    reversal), each tested. Reproduced when significant sink clusters (figure minus ground)
+    cover layer 5 and the superficial layer 1/2 depths and both latencies are within tolerance.
+    If the dataset holds no trial-level LFP, the resampling cannot be run; the t maps are then
+    shown and the claim is partially tested.
+- id: edge-fgm-significant
+  statement: FGM is significant when the RF falls on the figure edge, in both monkeys.
+  source: Results, Laminar Profile of FGM at Boundaries between Figure and Background,
+    paragraph 1; Figure 4B
+  quote: We observed significant FGM at the figure edge for both monkeys (mixed model
+  statistics:
+  - about: monkey S
+    test: mixed linear model
+    statistic: F(1, 16.3) = 43.6
+    p: 0.001
+    p_relation: "<"
+    n: 16 penetrations
+  - about: monkey E
+    test: mixed linear model
+    statistic: F(1, 11.2) = 197.3
+    p: 0.001
+    p_relation: "<"
+    n: 12 penetrations
+  criterion: Edge sites only, FGM as in Experimental Procedures. Open, as readings. The window is
+    (a) 100 to 300 ms, the paper's FGM definition, or (b) 50 to 100 ms, the early window the
+    paper uses for edge FGM elsewhere; the one-degree-of-freedom test is read as in
+    fig4a-center-fgm-magnitude ((i) condition effect, (ii) intercept). Edge responses are
+    normalized by the catch trials of the edge blocks, with the center-block catch trials of the
+    same penetration as a variant. Reproduced when, under one reading, both monkeys give p <
+    0.001 with FGM positive.
+- id: fig4d-edge-stronger-early-superficial
+  statement: In an early window (50 to 100 ms) FGM is stronger with the RF on the figure edge
+    than on its center, and this difference varies between compartments, being larger in the
+    superficial layers than in the other layers; it is weaker but significant in upper layer 4.
+  source: Results, Laminar Profile of FGM at Boundaries between Figure and Background, paragraph
+    1; Figure 4D
+  quote: FGM in an early analysis window (50-100 ms) was significantly stronger when the RF was
+    on the edge of the figure than when it fell on the center (mixed model, n = 27 matched
+    penetrations, F1,26.6 = 6.3, p = 0.02). This difference in FGM between the center and the
+    edge varied between the laminar compartments (F3,67.2 = 7.2, p < 0.001), being significantly
+    larger in the superficial layers than in the other layers (post hoc tests, all p < 0.05)
+  statistics:
+  - about: edge against center FGM, 50 to 100 ms
+    test: mixed linear model
+    statistic: F(1, 26.6) = 6.3
+    p: 0.02
+    n: 27 matched penetrations
+  - about: interaction with compartment
+    test: mixed linear model
+    statistic: F(3, 67.2) = 7.2
+    p: 0.001
+    p_relation: "<"
+    n: 27 matched penetrations
+  - about: superficial against each other compartment
+    test: post hoc tests on estimated marginal means
+    p: 0.05
+    p_relation: "<"
+    corrected: Bonferroni
+  criterion: The 27 penetrations with both center and edge data, FGM from 50 to 100 ms,
+    compartment means per penetration. The model is not spelled out beyond "mixed model"; it is
+    read as fixed effects position (edge, center), compartment and their interaction, with a
+    random intercept for penetration (the Supplemental model extended by the position factor).
+    Both monkeys pooled, as the single n = 27 says. Reproduced when the position effect has p <
+    0.05 with edge greater, the interaction p < 0.001, and the edge minus center difference in
+    the superficial compartment exceeds each other compartment at corrected p < 0.05. Partially
+    reproduced when position and interaction hold but some post hoc pair does not. The layer
+    4ab part ("somewhat weaker but significant") is reported as the 4ab edge minus center
+    difference against zero, as there is no stated test for it.
+- id: fig6c-edge-fgm-latency
+  statement: The latency of edge FGM differs between compartments; in the superficial layers
+    edge FGM begins on average 71 ms after stimulus onset.
+  source: Results, Laminar Profile of FGM at Boundaries between Figure and Background, paragraph
+    2; Figure 6B and 6C
+  quote: the early detection of edges in upper layer 4 and the superficial layers caused the
+    latency of edge FGM to differ significantly between layers (mixed model, F3,55.6 = 6.4, p =
+    0.001). Edge FGM in the superficial layers began on average at 71 ms after stimulus onset
+  statistics:
+  - test: mixed linear model
+    statistic: F(3, 55.6) = 6.4
+    p: 0.001
+  expected:
+  - quantity: edge FGM latency, superficial compartment
+    value: 71
+    tolerance: 7.1
+    unit: ms
+  criterion: The latency function fit to the FGM time course of each compartment of every
+    penetration (Figure 6C legend; Supplemental Latency analysis), latency at 33% of the maximum
+    of the earliest Gaussian. Fit window, starting values and the rule for an unmeasurable
+    latency are open, handled as in fig2c-visual-latency-laminar (0 to 300 ms; fits without a
+    positive earliest Gaussian left out). Reproduced when the mixed model on compartment
+    latencies gives p < 0.01, the superficial and 4ab latencies are the two shortest, and the
+    superficial mean is within tolerance.
+- id: fig6c-center-fgm-latency-uniform
+  statement: The latency of center FGM is very similar across compartments, beginning at about
+    100 ms.
+  source: Results, Laminar Profile of FGM at Boundaries between Figure and Background, paragraph
+    2; Figure 6C
+  quote: In contrast, the latency of FGM in the center of the figure was very similar across the
+    layer compartments (mixed model, F < 1) beginning at 100 ms.
+  expected:
+  - quantity: center FGM latency
+    value: 100
+    tolerance: 10
+    unit: ms
+  criterion: Center FGM latency per compartment and penetration as in fig6c-edge-fgm-latency.
+    For the absence of a laminar difference, the paper's test, the mixed model across
+    compartments at alpha 0.05; reproduced when it is not significant (F < 1 reported by the
+    paper, the F found is reported) and the mean latency over compartments is within
+    tolerance; not reproduced when the mixed model is significant.
+- id: fig6c-center-later-than-edge
+  statement: Center FGM begins significantly later than edge FGM in the superficial layers and
+    layer 4ab.
+  source: Results, Laminar Profile of FGM at Boundaries between Figure and Background, paragraph
+    2; Figure 6C
+  quote: Center FGM was significantly later than edge FGM in the superficial layers and layer 4ab
+    (paired t test, both p < 0.005).
+  statistics:
+  - test: paired t test
+    p: 0.005
+    p_relation: "<"
+    n: matched penetrations with a measurable latency in both conditions
+  depends_on:
+  - fig6c-edge-fgm-latency
+  - fig6c-center-fgm-latency-uniform
+  criterion: Per compartment, a paired t test over the matched penetrations that have both a
+    center and an edge latency, two-sided (the standard choice; the paper does not say).
+    Reproduced when center is later than edge with p < 0.005 in both the superficial and the
+    4ab compartments; partially reproduced when this holds in one.
+- id: fig5b-edge-csd-sink
+  statement: Edge FGM is accompanied by an extra current sink in putative upper layer 4 and lower
+    layer 3, with a source in layer 2, at a latency of 58 ms, just before the edge modulation of
+    the MUA.
+  source: Results, Laminar Profile of FGM at Boundaries between Figure and Background, paragraph
+    2; Figure 5B and 5D; Figure S4B
+  quote: Edge FGM was accompanied by an extra current sink in putative upper layer 4/lower layer 3
+    (black arrow, Figures 5B and 5D) and a source in layer 2. Although these currents appear weak
+    in Figure 5B, they were reproducible across penetrations and animals (Figures S3B and S3C)
+    and occurred at a latency of 58 ms
+  expected:
+  - quantity: latency of the edge-related CSD sink
+    value: 58
+    tolerance: 5.8
+    unit: ms
+  criterion: The edge minus ground CSD difference, normalized and depth-aligned, tested with the
+    cluster procedure as in fig5a-center-csd-feedback-sinks. Latency as in Figure S4B, the mean
+    of depths 0.6 and 0.7 mm, the time it reaches 33% of its maximum (taken on the sink
+    polarity). Reproduced when a significant sink cluster covers 0.3 to 0.7 mm above the
+    reversal before 100 ms and the latency is within tolerance; partially reproduced when the
+    sink is found but the cluster test cannot be run or the latency is outside tolerance.
+- id: figs1e-rf-size-laminar
+  statement: Receptive-field size varies with laminar compartment; RFs are smallest in layer 4c
+    and particularly large in the deepest layers.
+  source: Supplemental Experimental Procedures, Receptive-field measurement; Figure S1E
+  quote: The RF size varied with laminar compartment (Fig. S1E) (Mixed model, F3,118.7= 46.2, p <
+    0.001). The smallest RFs were found in layer 4c
+  statistics:
+  - test: mixed linear model
+    statistic: F(3, 118.7) = 46.2
+    p: 0.001
+    p_relation: "<"
+  criterion: RF size as the square root of the RF area (Figure S1E legend), RF borders from
+    the moving-bar responses as in the Supplemental procedure, compartment means per
+    penetration, the mixed model. Reproduced when p < 0.001, layer 4c has the smallest mean,
+    and the deep compartment the largest.
+- id: figs1e-orientation-tuning-laminar
+  statement: The orientation tuning of the multiunit activity varies across layers and is
+    weakest in layer 4c.
+  source: Supplemental Experimental Procedures, Receptive-field measurement, paragraph 2; Figure
+    S1E
+  quote: The strength of orientation tuning of the multi-unit activity also varied ...
+    significantly across the cortical layers (Fig. S1E) (Mixed model, F3,120.1 = 8.9, p < 0.001) being weakest
+    in layer 4c
+  statistics:
+  - test: mixed linear model
+    statistic: F(3, 120.1) = 8.9
+    p: 0.001
+    p_relation: "<"
+  criterion: OTI as the ratio of the mean response to the preferred orientation of the moving
+    bar to the response to the least preferred orientation (Supplemental procedure), compartment
+    means per penetration, the mixed model. The Figure S1E legend says lower OTIs mean weaker
+    tuning, which a preferred over least-preferred ratio does not give unless inverted; the
+    readings are (a) least preferred over preferred and (b) preferred over least preferred, with
+    weakest tuning taken as the value nearest 1. Reproduced when p < 0.001 and 4c has the
+    weakest tuning under the reading used.
