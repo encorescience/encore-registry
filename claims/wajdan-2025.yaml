@@ -41,7 +41,9 @@
 # detections within 300 ms merged to the highest score). Open in this paper, with readings left
 # to reference 8 where it fixes them; the number of outer and inner folds and how animals are
 # assigned to them; layer counts, channel and hidden sizes, the attention form and the loss;
-# the time-warping parameters; the patience of early stopping; whether one network predicts
+# the time-warping parameters; how the event labels are encoded as
+# training targets per window; the input length (the Methods sample 3 s segments, the
+# Discussion says the model was trained on sequences of 3 to 5 s); the patience of early stopping; whether one network predicts
 # all four events or one network is trained per valve (the Methods say only that the
 # architecture is identical and the labels differ). These cannot be fixed before analysis and
 # are reported by the author as assumptions; each detection claim is marked as resting on them.
@@ -80,10 +82,10 @@ claims:
   - {quantity: mean difference MVC, value: 2, tolerance: 7, unit: ms}
   - {quantity: SD of difference MVC, value: 7, tolerance: 0.7, unit: ms}
   - {quantity: mean difference MVO, value: 1, tolerance: 3, unit: ms}
-  - {quantity: SD of difference MVO, value: 3, tolerance: 1, unit: ms}
+  - {quantity: SD of difference MVO, value: 3, tolerance: 0.5, unit: ms}
   - {quantity: beats compared, value: 1082, tolerance: 108}
   criterion: Tolerances of the means are the stated SD (protocol default); that of the MVO SD
-    is 1 ms, the printing precision, as 10% (0.3 ms) is below it. From the Methods and the
+    is 0.5 ms, the rounding of a value printed in whole ms, as 10% (0.3 ms) is below it. From the Methods and the
     Figure 4 legend, reference MVC is maximum LV volume at end diastole and reference MVO the
     first diastolic crossing of LVP over LAP; AVC is dP/dt min. MICOR MVC is the point of the
     LVP trace furthest from a diagonal joining the 25% levels of two consecutive beats, and
@@ -97,7 +99,9 @@ claims:
     raw units (ms and mmHg) or in units scaled to the window; both are run. (4) dP/dt by
     first difference with no smoothing (standard choice). (5) Sign; difference is MICOR
     minus reference (standard choice; it can flip the mean's sign, so both signs are shown).
-    The 5 animals are those with LV volume and LAP. Reproduced when, under one reading, both
+    (6) The MVC pressure MVO is matched to; (a) that of the MVC starting the beat; (b) that of
+    the next MVC, which ends the diastole in which MVO lies (the Methods say only "the
+    pressure at MVC"). The 5 animals are those with LV volume and LAP. Reproduced when, under one reading, both
     means and SDs are within tolerance; partially reproduced when the means are and an SD is
     not.
 
@@ -155,9 +159,8 @@ claims:
     no event within 40 ms, or (b) that, plus extra detections near an already matched event.
     (2) Error SD is (a) the SD of the absolute errors or (b) the SD of the signed errors, of
     correct detections. The result rests on the network choices left open. Reproduced when,
-    under one reading, the true detection rates and errors are within tolerance and the false
-    detection rates are within tolerance or within 2 percentage points; partially reproduced
-    when the true detection rates alone are.
+    under one reading, the true detection rates, false detection rates and errors are within
+    tolerance; partially reproduced when the true detection rates alone are.
 
 - id: table2-pig-detection
   statement: In pigs (27 animals, 159 sequences) the network detects MVO in 82.4% and MVC in
@@ -178,16 +181,17 @@ claims:
   - {quantity: pig MVC error mean abs, value: 15, tolerance: 1.5, unit: ms}
   - {quantity: pig MVC error SD, value: 18, tolerance: 1.8, unit: ms}
   criterion: As table1-canine-detection, pigs only, with its readings. Reproduced when, under
-    one reading, the true detection rates and errors are within tolerance, the false
-    detection rates are within tolerance or within 2 percentage points, and both pig true
+    one reading, the true detection rates, false detection rates and errors are within
+    tolerance, and both pig true
     detection rates are below the canine ones; partially reproduced when the true detection
     rates alone are within tolerance.
 
 - id: poor-detection-few-cases
   statement: Detection is poor in some interventions with few cases, LBBB with ischemia in
     canines (MVO 63.9%, MVC 63.0%), ischemia with dobutamine in pigs (MVO 34.5%, MVC 68.5%)
-    and, for MVC, unloading in pigs (56.6%).
-  source: Discussion, paragraph 4; Tables 1 and 2, rows LBBBisc, Ischemiadob and Unloading
+    and dobutamine in pigs (MVO 67.0%), each with 3 animals.
+  source: Discussion, paragraph 4; Tables 1 and 2, rows LBBBisc, Ischemiadob and Dobutamine
+    (pigs)
   quote: In some interventions with few cases, accuracy was poor
   depends_on:
   - table1-canine-detection
@@ -197,14 +201,17 @@ claims:
   - {quantity: canine LBBBisc MVC true detections, value: 63.0, tolerance: 6.3, unit: "%"}
   - {quantity: pig Ischemiadob MVO true detections, value: 34.5, tolerance: 3.45, unit: "%"}
   - {quantity: pig Ischemiadob MVC true detections, value: 68.5, tolerance: 6.85, unit: "%"}
-  - {quantity: pig Unloading MVC true detections, value: 56.6, tolerance: 5.66, unit: "%"}
-  criterion: The rows are those the tables show lowest; the sentence does not name them, so
-    this is a reading of the tables. With the readings of table1-canine-detection, per
-    intervention row. Reproduced when LBBBisc has the lowest canine rate for both events,
-    Ischemiadob the lowest pig MVO rate and Unloading or Ischemiadob the lowest pig MVC rate,
-    and at least four of the five values are within tolerance; partially reproduced when the
-    lowest rows match and fewer values are within tolerance. With 2 to 3 animals per row,
-    the rates rest on the fold assignment, which is open.
+  - {quantity: pig Dobutamine MVO true detections, value: 67.0, tolerance: 6.7, unit: "%"}
+  criterion: The sentence names no rows, so this is a reading of the tables. Few cases is
+    read as the rows with 3 or fewer animals (canine Ischemia, LBBBdob, LBBBisc,
+    LBBBloading; pig Dobutamine, Ischemiadob); poor is read as the rates of those rows that
+    lie below 70%, the five values above. Pig Unloading MVC (56.6%) is also low but has 9
+    animals and 18 sequences, so it is not among the few cases; it is reported. With the
+    readings of table1-canine-detection, per intervention row. Reproduced when at least four
+    of the five values are within tolerance and each of the five lies below its species' All
+    row rate for the same event; partially reproduced when all five lie below the All row
+    rate and fewer are within tolerance. With 2 to 3 animals per row, the rates rest on the
+    fold assignment, which is open.
 
 - id: fig8-lvp-estimate-agreement
   statement: LV pressure traces estimated from the detected valve events and the peak pressure
@@ -235,7 +242,8 @@ claims:
     baselines; (b) only those of the training animals of each fold. (4) Beats; (a) all four
     events detected; (b) all four detected correctly (within 40 ms), as the Results say. (5)
     Unit of agreement; (a) every sample of every beat's difference trace; (b) one mean
-    difference per beat. Linear interpolation for the stretching (standard choice).
+    difference per beat. (6) The subject of the repeated-measures limits; (a) the animal;
+    (b) the recording. Linear interpolation for the stretching (standard choice).
     Reproduced when, under one reading, both limits are within tolerance; partially
     reproduced when one is.
 
@@ -288,7 +296,8 @@ claims:
     fig9-pdla-estimated-vs-measured with the estimated pressure; Eff is PDLA over
     cumsum(|displacement|). LVSW = (mean arterial pressure minus LV end-diastolic pressure)
     times (cardiac output over heart rate), with or without the printed factor 0.0136 (Table
-    3's mmHg·mL values fit no factor; r does not depend on it). Pearson r (Statistical
+    3's mmHg·mL values fit no factor; r does not depend on it), with mean arterial and LV
+    end-diastolic pressure read as in table3-hemodynamics. Pearson r (Statistical
     analysis). Open details, with readings. (1) Data; (a) the two Table 3 series, each
     intervention against the same animal's baseline (13 pigs times 2 plus 8 pigs times 2);
     (b) every pig recording with LVSW, against the same animal's baseline. (2) Change;
@@ -471,13 +480,33 @@ claims:
   - {quantity: series 2 baseline Pmax, value: 88, tolerance: 8, unit: mmHg}
   - {quantity: unloading Pmax, value: 71, tolerance: 11, unit: mmHg}
   criterion: Tolerances are the stated SDs. Pmax is the beat's peak LVP, dP/dt max its maximum
-    derivative (printed unit mmHg, read as mmHg/s), EDV the LV volume at MVC (ground truth),
+    derivative (printed unit mmHg, read as mmHg/s), EDV as read below,
     LVSW by the Methods formula (Animal preparation), with the printed factor 0.0136 left out
     since Table 3's values fit mmHg·mL without it (the factor is shown as a variant). Per
     recording means over beats, the recording choices of table3-ischemia and table3-loading.
     Open, how mean arterial pressure is obtained when no arterial line is named; (a) an
     arterial pressure channel if the dataset has one; (b) the mean of LVP during ejection
-    (AVO to AVC). Reproduced when, under one reading, every starred hemodynamic change in
-    Table 3's second and third columns and in LVSW and EDV is significant (p < 0.05,
+    (AVO to AVC). LV end-diastolic pressure, not defined, is read as LVP at ground-truth MVC.
+    EDV, not defined beyond sonomicrometry, is read as (a) LV volume at ground-truth MVC or
+    (b) the beat's maximum LV volume (the reference MVC definition of the Methods). Reproduced when, under one
+    reading, every starred hemodynamic change in Table 3's second and third columns and in LVSW and EDV is significant (p < 0.05,
     paired, two-tailed) in the table's direction and at least 12 of the 14 means are within
     tolerance; partially reproduced when the significance holds for most starred entries.
+
+checks:
+- date: 2026-12-20
+  kind: agent
+  model: claude-opus-5-5
+  ready: true
+  changes:
+  - fig5-micor-validation, tolerance of the MVO SD set from 1 to 0.5 ms; the stated reason was the printing precision, and a value printed in whole ms is precise to 0.5 ms.
+  - fig5-micor-validation, added open detail (6), whether MVO is matched to the pressure of the MVC starting the beat or of the next MVC; the Methods and Figure 4 legend say only "the pressure at MVC".
+  - table1-canine-detection and table2-pig-detection, removed the allowance of 2 percentage points on false detection rates; it had no reason given and no basis in the paper, and the protocol default (10%) applies.
+  - poor-detection-few-cases, replaced pig Unloading MVC (56.6%) with pig Dobutamine MVO (67.0%); Unloading has 9 animals and 18 sequences, not few cases, while pig Dobutamine (3 animals) is a few-case row as poor as those kept. The criterion now states the reading of few (3 or fewer animals) and poor (below 70%) and no longer requires these rows to be the lowest, which the sentence does not say.
+  - fig8-lvp-estimate-agreement, added open detail (6), whether the subject of the repeated-measures limits of agreement is the animal or the recording; the Statistical analysis says only "per subject".
+  - fig10-indices-track-stroke-work, pointed the LVSW inputs (mean arterial and LV end-diastolic pressure) to the readings of table3-hemodynamics, which the criterion used without defining.
+  - table3-hemodynamics, EDV and LV end-diastolic pressure are not defined in the paper; named as open, with EDV read as volume at ground-truth MVC or as maximum volume, and LVEDP as LVP at MVC.
+  - Opening comment, added to the open network details the target encoding per window and the input length, as the Methods say 3 s segments and the Discussion 3 to 5 s.
+  - Open, not settled; the range 0.67 to 0.84 of fig10-indices-track-stroke-work is printed only in the abstract; Figure 10 was not seen (no PDF), so which index has which r is unknown.
+  - Open, not settled; table3-esmolol, the Table marks the Eff fall significant against baseline and the text calls it non-significant; the claim judges Eff on its mean, which stands.
+  - Open, not settled; the network architecture beyond the Methods lives in reference 8, not in this paper, so every detection claim rests on the author's assumptions about it.
