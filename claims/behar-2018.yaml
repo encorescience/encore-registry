@@ -1,0 +1,694 @@
+# Claims for Behar, Rosenberg, Shemla, Murphy, Koren, Billman and Yaniv (2018), Frontiers in
+# Physiology, doi:10.3389/fphys.2018.01001, on PhysioNet physiozoo.
+# Written by an agent (model "claude-opus-5-5", Claude Code, runner "GitHub Actions"),
+# 2026-12-20, protocol pilot-20 as stated in docs/protocol.md.
+#
+# Text read: the version of record, open access, as served by Europe PMC (PMC6083004, JATS
+# flattened to paper/10.3389-fphys.2018.01001.txt), with its supplement (Table_1.docx, the
+# supplementary material: legends of Figures S1 to S4 and Tables S1 to S3), appended to the
+# same text file. Introduction, Materials and Methods, Results, Discussion, Limitations,
+# Tables 1 to 3 and all legends were read. No PDF was supplied, so Figures 2 to 4 and S1 to S4
+# were not seen, only their legends and the sentences that cite them. The flattened text
+# garbles the Gaussian-mean power laws of Figure 3D to F (Results, Power Law and Allometric
+# Power Law, paragraph 2); how they are read is said in fig3d-f-gaussian-means-hr.
+#
+# Code read: the paper links no code. Its Methods cite the PhysioNet HRV toolkit (Mietus and
+# Goldberger 2017) for the moving average filter and Behar et al. 2014 for R-peak detection.
+# No analysis code was read.
+#
+# Data the paper used (Materials and Methods, Mammal Databases; Table 1; Tables S1 to S3).
+# ECG of healthy, conscious, free-moving mammals, no drugs given before recording.
+#   - Humans: 18 records of the MIT-BIH Normal Sinus Rhythm database (PhysioNet nsrdb), 128 Hz,
+#     437:29:36 in total. Outside the dataset; public on PhysioNet.
+#   - Dogs: 17 heartworm-free mixed-breed dogs (Billman et al. 2015a), one record each
+#     (Dog_01 to Dog_17, 4 to 7 min), 500 Hz, 01:33:55 in total, 17 windows.
+#   - Rabbits: 4 New Zealand white rabbits (Brunner et al. 2008; Odening et al. 2012), 20
+#     records (Rabbit_01_part_1 to Rabbit_04_part_3), 1 kHz, 03:31:13 in total, 34 windows.
+#   - Mice: 8 C57BL/6 male mice (Yaniv et al. 2016), 8 records (Mouse_19 to Mouse_26), 1 kHz,
+#     03:28:07 in total, 65 windows of 3 min.
+# Measured variable: the RR interval series from R-peaks detected (Behar et al. 2014) and
+# manually corrected, with large noise segments excluded. The dataset is meant to hold the
+# dog, rabbit and mouse ECG with their R-peak annotations; whether it does is the author's
+# to find. Typical body masses (BM_m) come from Noujaim et al. (2004), not from the paper's
+# data; the paper does not print them.
+#
+# Methods fixed by the paper (Materials and Methods, Processing the RR Intervals, Power
+# Spectral Density Analysis, Power-Law, Power Allometric Law; Results paragraph 1):
+#   - Non-sinus beats removed with a moving average filter of 21 samples; an RR interval
+#     differing from the window average by more than 20% (human, rabbit, mouse) or 30% (dog)
+#     is removed. The result is the NN series.
+#   - f_max = 1 / (lower bound of the 95% RR interval of Table 1) (human 359 ms gives 2.8 Hz;
+#     dog 360 ms, rabbit 210 ms, mouse 87 ms). NN resampled at 2.2 f_max. Welch PSD on
+#     [0, f_max].
+#   - Non-overlapping windows of 5 min (human, dog, rabbit) or 3 min (mouse); a record shorter
+#     than one window is used whole. A trailing partial window is dropped (Tables S1 to S3:
+#     a 15:41 record gives 3 windows, 7:45 gives 1, 4:59 gives 1).
+#   - Each window's PSD normalised by its total power; prominent peaks are local maxima whose
+#     normalised amplitude exceeds a minimal peak height threshold, set on the human data and
+#     then applied unchanged to dogs, rabbits and mice.
+#   - Histogram of peak locations per mammal; a three-component GMM; band cutoffs are the
+#     intersections of consecutive Gaussians; f_HFup = mu_HF + 3 sigma_HF (Table 2 confirms
+#     this for all four mammals). The VLF band starts at 0.0033 Hz (5 min windows) or 0.0056 Hz
+#     (3 min windows); these lower bounds are definitions, not results.
+#   - HR_m is the median HR of a mammal's database (78 bpm for humans and 550 bpm for mice,
+#     that is 60000 / median RR in ms of Table 1). Power laws are least-squares lines on
+#     ln(value) against ln(HR_m) or ln(BM_m) over the four mammals. For Figure S2, the
+#     dominant peak in each band per window against the window's mean HR.
+#
+# Details the paper leaves open, with the readings named in the criteria:
+#   - The minimal peak height threshold. Its value and the rule used to choose it on the human
+#     data are not given. Readings: (a) the threshold for which the human cutoffs come closest
+#     to the paper's human cutoffs (0.046, 0.158 and 0.588 Hz); (b) the threshold for which the
+#     human VLF-LF and LF-HF cutoffs come closest to the Task Force values (0.04 and 0.15 Hz),
+#     the bands the Discussion compares with. Either is then fixed for the other mammals. A
+#     sweep of thresholds is shown in every case.
+#   - Welch settings (segment length, overlap, taper). Readings: (a) 8 segments per window
+#     with 50% overlap and a Hamming taper (the MATLAB pwelch default); (b) 256-sample
+#     segments with 50% overlap and a Hann taper (the SciPy default).
+#   - Interpolation for resampling. Readings: (a) cubic spline; (b) linear. Whether the series
+#     is detrended is not said; no detrending is the reading, mean removal a variant.
+#   - The moving average window placement. A centred window of 21 NN samples is a standard
+#     choice; it can hardly change the outcome.
+#   - The GMM fit. Readings: (a) EM on the pooled peak frequencies of a mammal (in Hz, linear
+#     scale); (b) a three-Gaussian fit to the histogram counts. Initialisation and seed are
+#     standard choices (several EM restarts, best likelihood kept). Histogram bin width is a
+#     plotting choice under (a) and is open under (b).
+#   - The intersection of two Gaussians. Readings: (a) of the weighted component densities;
+#     (b) of the unweighted densities. In both, the crossing between the two means.
+#   - The "95% RR interval" of Table 1. Readings: (a) 2.5th to 97.5th percentiles of all RR
+#     intervals of a mammal pooled; (b) the same on the NN intervals.
+#   - The power ratio of Table 3. The rows do not sum to 100% (human 102.5%). Readings: (a) the
+#     median over windows of each band's power over the window's total power on [0, f_max];
+#     (b) the mean over windows; (c) as (a) with total power over [VLF lower bound, f_HFup].
+#   - The dominant peak of Figure S2. Readings: (a) the frequency of the maximum of the
+#     normalised PSD within the band; (b) the highest detected prominent peak within the band,
+#     windows without one left out. Whether the regression pools all four mammals' windows is
+#     not said; pooled is the reading, since the law is stated across mammals.
+#   - "Correlated" in Figure S2. No test is reported. Readings: (a) Pearson correlation of
+#     ln(peak) and ln(HR) at p < 0.05; (b) |r| >= 0.5. Neither is the paper's; the outcome
+#     rests on the reading.
+#   - "Minimal overlap" of the mouse LF and HF Gaussians. No measure is given. Readings: (a)
+#     the overlap area of the two weighted densities over their summed area; (b) the
+#     separation (mu_HF - mu_LF) / (sigma_LF + sigma_HF), from Table 2.
+#   - BM_m values. Taken from Noujaim et al. (2004), not printed in the paper.
+#
+# Statistics. The paper reports no statistical test, confidence interval or goodness of fit
+# for any finding; no claim has a statistics entry.
+#
+# Tolerances. 10% of the reported value throughout, except counts of records and windows,
+# which are exact counts of files and windows and are held to 0. The paper gives no
+# uncertainty. Where a claim holds a range, the range widened by 10% of each bound.
+schema_version: 2
+paper: doi:10.3389/fphys.2018.01001
+claims:
+- id: table1-animal-databases
+  statement: The animal databases hold 17 dog records from 17 dogs (01:33:55 in total, median
+    RR 484 ms, 95% of RR intervals within 360 to 896 ms), 20 rabbit records from 4 rabbits
+    (03:31:13, median 239 ms, 210 to 301 ms) and 8 mouse records from 8 mice (03:28:07,
+    median 109 ms, 87 to 156 ms).
+  source: Materials and Methods, Mammal Databases and Ethical Approval; Table 1
+  inferred: Numbers from Table 1; no sentence of the text states them.
+  expected:
+  - quantity: dog records
+    value: 17
+    tolerance: 0
+  - quantity: dog animals
+    value: 17
+    tolerance: 0
+  - quantity: rabbit records
+    value: 20
+    tolerance: 0
+  - quantity: rabbit animals
+    value: 4
+    tolerance: 0
+  - quantity: mouse records
+    value: 8
+    tolerance: 0
+  - quantity: mouse animals
+    value: 8
+    tolerance: 0
+  - quantity: dog total recording length
+    value: 5635
+    tolerance: 563.5
+    unit: s
+  - quantity: rabbit total recording length
+    value: 12673
+    tolerance: 1267.3
+    unit: s
+  - quantity: mouse total recording length
+    value: 12487
+    tolerance: 1248.7
+    unit: s
+  - quantity: dog median RR
+    value: 484
+    tolerance: 48.4
+    unit: ms
+  - quantity: rabbit median RR
+    value: 239
+    tolerance: 23.9
+    unit: ms
+  - quantity: mouse median RR
+    value: 109
+    tolerance: 10.9
+    unit: ms
+  - quantity: dog 95% RR interval, lower bound
+    value: 360
+    tolerance: 36
+    unit: ms
+  - quantity: dog 95% RR interval, upper bound
+    value: 896
+    tolerance: 89.6
+    unit: ms
+  - quantity: rabbit 95% RR interval, lower bound
+    value: 210
+    tolerance: 21
+    unit: ms
+  - quantity: rabbit 95% RR interval, upper bound
+    value: 301
+    tolerance: 30.1
+    unit: ms
+  - quantity: mouse 95% RR interval, lower bound
+    value: 87
+    tolerance: 8.7
+    unit: ms
+  - quantity: mouse 95% RR interval, upper bound
+    value: 156
+    tolerance: 15.6
+    unit: ms
+  criterion: RR intervals from the R-peak annotations, all records of a mammal pooled. The 95%
+    interval is read as (a) the 2.5th to 97.5th percentiles of the RR intervals or (b) the same
+    on the NN intervals (Materials and Methods, Processing the RR Intervals, filter of 21
+    samples at 20% or 30%). Recording length is read as (a) the record duration or (b) the
+    span of the annotated beats. Reproduced when all values are within tolerance under one
+    reading; partially reproduced when the counts and medians are but a bound or a length is
+    not.
+- id: table1-human-database
+  statement: The human database holds 18 records from 18 people (437:29:36 in total), with a
+    median RR interval of 766 ms and 95% of RR intervals within 359 to 1117 ms.
+  source: Materials and Methods, Mammal Databases and Ethical Approval; Table 1; Results, Power
+    Spectral Band Definition, paragraph 1
+  quote: The median RR interval for humans was 766 ms and the lower bound of the RR distribution
+    (thus describing the 'fastest' heart rate) was 359 ms (see Table 1 ).
+  data: elsewhere
+  where: PhysioNet nsrdb (MIT-BIH Normal Sinus Rhythm Database)
+  expected:
+  - quantity: human records
+    value: 18
+    tolerance: 0
+  - quantity: human total recording length
+    value: 1574976
+    tolerance: 157497.6
+    unit: s
+  - quantity: human median RR
+    value: 766
+    tolerance: 76.6
+    unit: ms
+  - quantity: human 95% RR interval, lower bound
+    value: 359
+    tolerance: 35.9
+    unit: ms
+  - quantity: human 95% RR interval, upper bound
+    value: 1117
+    tolerance: 111.7
+    unit: ms
+  criterion: As table1-animal-databases, on the 18 nsrdb records with their beat annotations.
+- id: supp-window-counts
+  statement: The analysis used 17 five-minute windows for dogs (one per record), 34 for
+    rabbits and 65 three-minute windows for mice.
+  source: Supplementary Tables S1, S2 and S3 (Total rows)
+  inferred: Window counts from the Total rows of Tables S1 to S3; no sentence of the text
+    states them.
+  expected:
+  - quantity: dog windows
+    value: 17
+    tolerance: 0
+  - quantity: rabbit windows
+    value: 34
+    tolerance: 0
+  - quantity: mouse windows
+    value: 65
+    tolerance: 0
+  criterion: Windows as the Methods define them (Power Spectral Density Analysis, paragraph
+    2), non-overlapping 5 min (dog, rabbit) or 3 min (mouse), a record shorter than one
+    window counted as one, a trailing partial window dropped (as the per-record counts of
+    Tables S1 to S3 show). Reproduced when the three totals match; per-record counts are
+    compared with Tables S1 to S3 and differences listed.
+- id: human-bands
+  statement: On the human data the GMM gives VLF 0.0033 to 0.046 Hz, LF 0.046 to 0.158 Hz and
+    HF 0.158 to 0.588 Hz, with f_max 2.8 Hz, comparable to the Task Force bands (0.04, 0.15,
+    0.4 Hz).
+  source: Results, Power Spectral Band Definition, paragraph 1; Figure 2A; Discussion,
+    paragraph 1
+  quote: Based on GMM fitting, the VLF band was identified to be between 0.0033 and 0.046 Hz,
+    the LF band between 0.046 and 0.158 Hz, and the HF band between 0.158 and 0.588 Hz.
+  data: elsewhere
+  where: PhysioNet nsrdb (MIT-BIH Normal Sinus Rhythm Database)
+  expected:
+  - quantity: human f_VLF-LF
+    value: 0.046
+    tolerance: 0.0046
+    unit: Hz
+  - quantity: human f_LF-HF
+    value: 0.158
+    tolerance: 0.0158
+    unit: Hz
+  - quantity: human f_HFup
+    value: 0.588
+    tolerance: 0.0588
+    unit: Hz
+  - quantity: human f_max
+    value: 2.8
+    tolerance: 0.28
+    unit: Hz
+  criterion: The pipeline of the opening comment, with the readings named there for the peak
+    height threshold, Welch settings, interpolation, GMM fit and intersection. Under threshold
+    reading (a) the threshold is tuned to these values, so the claim tests only that some
+    threshold yields all three cutoffs within tolerance; under reading (b) it is a test.
+    Reproduced when all three cutoffs are within tolerance under one combination of readings;
+    the combinations that match are listed.
+- id: dog-bands
+  statement: With the human-set threshold, the dog bands are VLF 0.0033 to 0.067 Hz, LF 0.067 to
+    0.235 Hz and HF 0.235 to 0.877 Hz.
+  source: Results, Power Spectral Band Definition, paragraph 2; Figure 2B
+  quote: the VLF band was found to be between 0.0033 and 0.067 Hz, the LF band between 0.067 and
+    0.235 Hz, and the HF band between 0.235 and 0.877 Hz.
+  data: with_inputs
+  depends_on:
+  - human-bands
+  expected:
+  - quantity: dog f_VLF-LF
+    value: 0.067
+    tolerance: 0.0067
+    unit: Hz
+  - quantity: dog f_LF-HF
+    value: 0.235
+    tolerance: 0.0235
+    unit: Hz
+  - quantity: dog f_HFup
+    value: 0.877
+    tolerance: 0.0877
+    unit: Hz
+  criterion: The pipeline of the opening comment on the dog records, filter threshold 30%,
+    f_max from the 360 ms bound of Table 1, 5 min windows, and the peak height threshold set
+    on the human nsrdb data (human-bands) under the same combination of readings. Reproduced
+    when all three cutoffs are within tolerance under one combination; partially reproduced
+    when two are. Results with a threshold chosen without the human data are shown as a
+    variant and do not count.
+- id: mouse-bands
+  statement: With the human-set threshold, the mouse bands are VLF 0.0056 to 0.152 Hz, LF 0.152
+    to 1.240 Hz and HF 1.240 to 3.471 Hz.
+  source: Results, Power Spectral Band Definition, paragraph 2; Figure 2C
+  quote: the VLF band was identified to be between 0.0056 and 0.152 Hz, the LF band between 0.152
+    and 1.240 Hz, and the HF band between 1.240 and 3.471 Hz.
+  data: with_inputs
+  depends_on:
+  - human-bands
+  expected:
+  - quantity: mouse f_VLF-LF
+    value: 0.152
+    tolerance: 0.0152
+    unit: Hz
+  - quantity: mouse f_LF-HF
+    value: 1.24
+    tolerance: 0.124
+    unit: Hz
+  - quantity: mouse f_HFup
+    value: 3.471
+    tolerance: 0.3471
+    unit: Hz
+  criterion: As dog-bands, on the mouse records, filter threshold 20%, f_max from the 87 ms
+    bound of Table 1, 3 min windows.
+- id: rabbit-bands
+  statement: With the human-set threshold, the rabbit bands, defined here for the first time
+    in conscious rabbits, are VLF 0.0033 to 0.088 Hz, LF 0.088 to 0.341 Hz and HF 0.341 to
+    1.155 Hz.
+  source: Results, Power Spectral Band Definition, paragraph 3; Figure 2D
+  quote: the VLF band was identified to be between 0.0033 and 0.088 Hz, the LF band between 0.088
+    and 0.341 Hz, and the HF band between 0.341 and 1.155 Hz.
+  data: with_inputs
+  depends_on:
+  - human-bands
+  expected:
+  - quantity: rabbit f_VLF-LF
+    value: 0.088
+    tolerance: 0.0088
+    unit: Hz
+  - quantity: rabbit f_LF-HF
+    value: 0.341
+    tolerance: 0.0341
+    unit: Hz
+  - quantity: rabbit f_HFup
+    value: 1.155
+    tolerance: 0.1155
+    unit: Hz
+  criterion: As dog-bands, on the rabbit records, filter threshold 20%, f_max from the 210 ms
+    bound of Table 1, 5 min windows.
+- id: table2-gaussian-parameters
+  statement: The GMM Gaussian means and standard deviations (Hz) are, for VLF, LF and HF, human
+    0.026 +- 0.015, 0.095 +- 0.042, 0.246 +- 0.114; dog 0.035 +- 0.020, 0.154 +- 0.068, 0.397
+    +- 0.160; rabbit 0.049 +- 0.030, 0.165 +- 0.077, 0.564 +- 0.197; mouse 0.074 +- 0.046,
+    0.339 +- 0.198, 2.505 +- 0.322.
+  source: Results, Power Spectral Band Definition, paragraph 4; Table 2
+  quote: In addition to the frequency band cutoffs, we also report the Gaussian means and
+    standard deviations for each band of each mammal ( Table 2 ).
+  data: with_inputs
+  depends_on:
+  - human-bands
+  - dog-bands
+  - mouse-bands
+  - rabbit-bands
+  expected:
+  - {quantity: human VLF mean, value: 0.026, tolerance: 0.0026, unit: Hz}
+  - {quantity: human VLF sd, value: 0.015, tolerance: 0.0015, unit: Hz}
+  - {quantity: human LF mean, value: 0.095, tolerance: 0.0095, unit: Hz}
+  - {quantity: human LF sd, value: 0.042, tolerance: 0.0042, unit: Hz}
+  - {quantity: human HF mean, value: 0.246, tolerance: 0.0246, unit: Hz}
+  - {quantity: human HF sd, value: 0.114, tolerance: 0.0114, unit: Hz}
+  - {quantity: dog VLF mean, value: 0.035, tolerance: 0.0035, unit: Hz}
+  - {quantity: dog VLF sd, value: 0.020, tolerance: 0.0020, unit: Hz}
+  - {quantity: dog LF mean, value: 0.154, tolerance: 0.0154, unit: Hz}
+  - {quantity: dog LF sd, value: 0.068, tolerance: 0.0068, unit: Hz}
+  - {quantity: dog HF mean, value: 0.397, tolerance: 0.0397, unit: Hz}
+  - {quantity: dog HF sd, value: 0.160, tolerance: 0.0160, unit: Hz}
+  - {quantity: rabbit VLF mean, value: 0.049, tolerance: 0.0049, unit: Hz}
+  - {quantity: rabbit VLF sd, value: 0.030, tolerance: 0.0030, unit: Hz}
+  - {quantity: rabbit LF mean, value: 0.165, tolerance: 0.0165, unit: Hz}
+  - {quantity: rabbit LF sd, value: 0.077, tolerance: 0.0077, unit: Hz}
+  - {quantity: rabbit HF mean, value: 0.564, tolerance: 0.0564, unit: Hz}
+  - {quantity: rabbit HF sd, value: 0.197, tolerance: 0.0197, unit: Hz}
+  - {quantity: mouse VLF mean, value: 0.074, tolerance: 0.0074, unit: Hz}
+  - {quantity: mouse VLF sd, value: 0.046, tolerance: 0.0046, unit: Hz}
+  - {quantity: mouse LF mean, value: 0.339, tolerance: 0.0339, unit: Hz}
+  - {quantity: mouse LF sd, value: 0.198, tolerance: 0.0198, unit: Hz}
+  - {quantity: mouse HF mean, value: 2.505, tolerance: 0.2505, unit: Hz}
+  - {quantity: mouse HF sd, value: 0.322, tolerance: 0.0322, unit: Hz}
+  criterion: The fitted GMM components of the band claims, under the same readings. Judged per
+    mammal; reproduced when, for every mammal, at least five of its six values are within
+    tolerance under one combination of readings; partially reproduced when that holds for the
+    three animal mammals but not the human, or for at least two mammals.
+- id: table3-power-ratio
+  statement: The relative band powers (VLF, LF, HF, % of total) are human 55.5, 28.0, 19.0; dog
+    40.0, 20.6, 40.7; rabbit 71.5, 19.4, 10.4; mouse 63.8, 25.8, 11.0, so HF power is
+    relatively higher in the larger mammals (humans, dogs) than in the smaller (rabbits,
+    mice).
+  source: Results, Power Spectral Band Definition, paragraph 4; Table 3; Discussion, paragraph 4
+  quote: Our data show that the HF power is relatively higher in larger mammals (humans and dogs)
+    than in smaller mammals (rabbits and mice).
+  data: with_inputs
+  depends_on:
+  - human-bands
+  - dog-bands
+  - mouse-bands
+  - rabbit-bands
+  expected:
+  - {quantity: human VLF power ratio, value: 55.5, tolerance: 5.55, unit: "%"}
+  - {quantity: human LF power ratio, value: 28.0, tolerance: 2.8, unit: "%"}
+  - {quantity: human HF power ratio, value: 19.0, tolerance: 1.9, unit: "%"}
+  - {quantity: dog VLF power ratio, value: 40.0, tolerance: 4.0, unit: "%"}
+  - {quantity: dog LF power ratio, value: 20.6, tolerance: 2.06, unit: "%"}
+  - {quantity: dog HF power ratio, value: 40.7, tolerance: 4.07, unit: "%"}
+  - {quantity: rabbit VLF power ratio, value: 71.5, tolerance: 7.15, unit: "%"}
+  - {quantity: rabbit LF power ratio, value: 19.4, tolerance: 1.94, unit: "%"}
+  - {quantity: rabbit HF power ratio, value: 10.4, tolerance: 1.04, unit: "%"}
+  - {quantity: mouse VLF power ratio, value: 63.8, tolerance: 6.38, unit: "%"}
+  - {quantity: mouse LF power ratio, value: 25.8, tolerance: 2.58, unit: "%"}
+  - {quantity: mouse HF power ratio, value: 11.0, tolerance: 1.1, unit: "%"}
+  criterion: Band powers from each window's PSD integrated over the mammal's own bands (the
+    band claims), aggregated by the readings of the opening comment ((a) median of per-window
+    ratios over [0, f_max]; (b) mean; (c) median over [VLF lower bound, f_HFup]). The
+    ordering part holds when the lower HF ratio of human and dog exceeds the higher HF ratio
+    of rabbit and mouse. Reproduced when the ordering holds and at least 10 of the 12 values
+    are within tolerance under one reading; partially reproduced when the ordering holds
+    alone, or the animal values match but the human do not.
+- id: hrm-range
+  statement: The typical heart rate HR_m ranges from 78 bpm (humans) to 550 bpm (mice), and
+    the cutoffs range from 0.046 to 0.152 Hz (f_VLF-LF), 0.158 to 1.240 Hz (f_LF-HF) and 0.588
+    to 3.471 Hz (f_HFup) between these two mammals.
+  source: Results, Power Law and Allometric Power Law, paragraph 1
+  quote: By examining the median HR m for humans and mice in our database, we obtained a median
+    HR m that ranges from 78 to 550 bpm.
+  data: with_inputs
+  expected:
+  - quantity: human HR_m
+    value: 78
+    tolerance: 7.8
+    unit: bpm
+  - quantity: mouse HR_m
+    value: 550
+    tolerance: 55
+    unit: bpm
+  criterion: HR_m is the median HR over a mammal's database (Methods, Power-Law), read as 60000
+    over the median RR in ms (which gives 78 and 550 from Table 1), on the NN or RR series.
+    The cutoffs are those of human-bands and mouse-bands. Reproduced when both HR_m values are
+    within tolerance.
+- id: fig3a-vlf-lf-hr-power-law
+  statement: Across the four mammals the VLF-LF cutoff scales with typical heart rate as
+    f_VLF-LF = 0.0037 HR_m^0.58.
+  source: Results, Power Law and Allometric Power Law, paragraph 1; Figure 3A
+  quote: The cutoff frequency scales with the HR m following the power law ... f VLF-LF = 0.0037
+    ⋅ HR m 0.58
+  data: with_inputs
+  depends_on:
+  - hrm-range
+  - human-bands
+  - dog-bands
+  - mouse-bands
+  - rabbit-bands
+  expected:
+  - quantity: exponent
+    value: 0.58
+    tolerance: 0.058
+  - quantity: coefficient
+    value: 0.0037
+    tolerance: 0.00037
+  criterion: Least-squares line of ln(f_VLF-LF) on ln(HR_m) over the four mammals (Methods,
+    Power-Law), HR_m in bpm, f in Hz, coefficient as exp(intercept). Reproduced when both
+    values are within tolerance on the cutoffs found here; partially reproduced when the
+    exponent is and the coefficient is not. The fit on the paper's own cutoffs and HR_m is
+    shown as a check of the fitting.
+- id: fig3b-lf-hf-hr-power-law
+  statement: Across the four mammals the LF-HF cutoff scales with typical heart rate as
+    f_LF-HF = 0.0017 HR_m^1.01.
+  source: Results, Power Law and Allometric Power Law, paragraph 1; Figure 3B
+  quote: Thus, f LF-HF scales with HRm as f LF-HF = 0.0017 ⋅ HR m 1.01
+  data: with_inputs
+  depends_on:
+  - hrm-range
+  - human-bands
+  - dog-bands
+  - mouse-bands
+  - rabbit-bands
+  expected:
+  - quantity: exponent
+    value: 1.01
+    tolerance: 0.101
+  - quantity: coefficient
+    value: 0.0017
+    tolerance: 0.00017
+  criterion: As fig3a-vlf-lf-hr-power-law, for f_LF-HF.
+- id: fig3c-hfup-hr-power-law
+  statement: Across the four mammals the upper HF bound scales with typical heart rate as
+    f_HFup = 0.0128 HR_m^0.86.
+  source: Results, Power Law and Allometric Power Law, paragraph 1; Figure 3C
+  quote: Thus, f HF up scales with HR m following the power law ... f HF up = 0.0128 ⋅ HR m 0.86
+  data: with_inputs
+  depends_on:
+  - hrm-range
+  - human-bands
+  - dog-bands
+  - mouse-bands
+  - rabbit-bands
+  expected:
+  - quantity: exponent
+    value: 0.86
+    tolerance: 0.086
+  - quantity: coefficient
+    value: 0.0128
+    tolerance: 0.00128
+  criterion: As fig3a-vlf-lf-hr-power-law, for f_HFup.
+- id: fig3d-f-gaussian-means-hr
+  statement: The Gaussian means also scale with typical heart rate, as G_VLF = 0.0027
+    HR_m^0.53, G_LF = 0.0077 HR_m^0.59 and G_HF = 0.0016 HR_m^1.13.
+  source: Results, Power Law and Allometric Power Law, paragraph 2; Figure 3D to F
+  quote: G LF = 0.0077 ⋅ HR m 0.59 and G HF = 0.0016 ⋅ HR m 113
+  data: with_inputs
+  depends_on:
+  - hrm-range
+  - table2-gaussian-parameters
+  expected:
+  - {quantity: G_VLF exponent, value: 0.53, tolerance: 0.053}
+  - {quantity: G_VLF coefficient, value: 0.0027, tolerance: 0.00027}
+  - {quantity: G_LF exponent, value: 0.59, tolerance: 0.059}
+  - {quantity: G_LF coefficient, value: 0.0077, tolerance: 0.00077}
+  - {quantity: G_HF exponent, value: 1.13, tolerance: 0.113}
+  - {quantity: G_HF coefficient, value: 0.0016, tolerance: 0.00016}
+  criterion: The flattened text garbles this sentence ("the mean of the 0027⋅ HR m 0.53 , G LF
+    = ... G HF = 0.0016 ⋅ HR m 113"). The G_VLF coefficient is read as 0.0027 and the G_HF
+    exponent as 1.13; both agree with Table 2 (0.0027 times 78.3^0.53 is 0.027 against
+    0.026; 0.0016 times 78.3^1.13 is 0.22 against 0.246). The PDF was not available to
+    confirm. Least-squares lines of ln(G) on ln(HR_m) over the four mammals, G the Gaussian
+    means found here. Reproduced when all six values are within tolerance; partially
+    reproduced when the three exponents are.
+- id: figs2-hf-peak-hr
+  statement: Of the dominant PSD peaks in each band, only the HF peak is correlated with heart
+    rate, scaling as peak_HF = 0.0019 HR^1.09.
+  source: Results, Power Law and Allometric Power Law, paragraph 3; Supplementary Figure S2;
+    Discussion, paragraph 5
+  quote: Our data indicate that only the peak HF is correlated with the HR. The dominant peak in
+    the HF band scales with HR as peak HF = 0.0019 ⋅ HR 1.09 .
+  data: with_inputs
+  depends_on:
+  - human-bands
+  - dog-bands
+  - mouse-bands
+  - rabbit-bands
+  expected:
+  - quantity: HF peak exponent
+    value: 1.09
+    tolerance: 0.109
+  - quantity: HF peak coefficient
+    value: 0.0019
+    tolerance: 0.00019
+  criterion: Per window (5 min, or 3 min for mice), the dominant peak in each of the mammal's
+    GMM bands against the window's mean HR, all windows of the four mammals pooled (Methods,
+    Power-Law). Dominant peak readings (a) the PSD maximum in the band, (b) the highest
+    detected prominent peak in the band. The paper reports no test for "correlated"; the
+    readings are (a) Pearson correlation of ln(peak) and ln(HR) at p < 0.05, (b) |r| >= 0.5.
+    Neither is the paper's and the outcome rests on the one used. Reproduced when, under one
+    combination, HF is correlated and VLF and LF are not, and the HF line of ln(peak) on ln(HR)
+    has exponent and coefficient within tolerance; partially reproduced when the HF fit
+    matches but VLF or LF is also correlated. r and the fits for all three bands are reported.
+- id: figs3-hr-bm-allometry
+  statement: On the paper's data, HR_m scales with typical body mass with exponent -0.24, close
+    to the known -1/4 allometric law.
+  source: Results, Power Law and Allometric Power Law, paragraph 4; Supplementary Figure S3
+  quote: The scaling power found on our data was -0.24, which is very close to -1/4, as
+    expected.
+  data: with_inputs
+  depends_on:
+  - hrm-range
+  expected:
+  - quantity: exponent of HR_m on BM_m
+    value: -0.24
+    tolerance: 0.024
+  criterion: Least-squares line of ln(HR_m) on ln(BM_m) over the four mammals, BM_m from
+    Noujaim et al. (2004) as the Methods say (Power Allometric Law). Reproduced when the
+    exponent is within tolerance.
+- id: fig4a-c-cutoffs-bm-allometry
+  statement: The band cutoffs follow allometric laws of typical body mass, f_VLF-LF = 0.0944
+    BM_m^-0.14, f_LF-HF = 0.4771 BM_m^-0.26 and f_HFup = 0.644 BM_m^-0.22.
+  source: Results, Power Law and Allometric Power Law, paragraph 4; Figure 4A to C
+  quote: From the linear fit ( Figures 4A – C ) the following power-law relationships were
+    found ... f VLF-LF = 0.0944 ⋅ BM m -0.14 , f LF-HF = 0.4771 ⋅ BM m -0.26 and f HFup = 0.644 ⋅
+    BM m -0.22 .
+  data: with_inputs
+  depends_on:
+  - human-bands
+  - dog-bands
+  - mouse-bands
+  - rabbit-bands
+  expected:
+  - {quantity: f_VLF-LF exponent, value: -0.14, tolerance: 0.014}
+  - {quantity: f_VLF-LF coefficient, value: 0.0944, tolerance: 0.00944}
+  - {quantity: f_LF-HF exponent, value: -0.26, tolerance: 0.026}
+  - {quantity: f_LF-HF coefficient, value: 0.4771, tolerance: 0.04771}
+  - {quantity: f_HFup exponent, value: -0.22, tolerance: 0.022}
+  - {quantity: f_HFup coefficient, value: 0.644, tolerance: 0.0644}
+  criterion: Least-squares lines of ln(cutoff) on ln(BM_m) over the four mammals (Methods,
+    Power Allometric Law), BM_m from Noujaim et al. (2004). The unit of BM_m is not printed;
+    kilograms is the reading (with grams the coefficients change but not the exponents).
+    Reproduced when all six values are within tolerance; partially reproduced when the three
+    exponents are.
+- id: fig4d-f-gaussian-means-bm-allometry
+  statement: The Gaussian means follow allometric laws of typical body mass, G_VLF = 0.0493
+    BM_m^-0.13, G_LF = 0.1999 BM_m^-0.14 and G_HF = 0.8521 BM_m^-0.29.
+  source: Results, Power Law and Allometric Power Law, paragraph 5; Figure 4D to F
+  quote: In Figure 4D , we plotted G V LF against ln(BM m ) and an allometric law of G V LF =
+    0.0493 ⋅ BM m -0.13 was found.
+  data: with_inputs
+  depends_on:
+  - table2-gaussian-parameters
+  expected:
+  - {quantity: G_VLF exponent, value: -0.13, tolerance: 0.013}
+  - {quantity: G_VLF coefficient, value: 0.0493, tolerance: 0.00493}
+  - {quantity: G_LF exponent, value: -0.14, tolerance: 0.014}
+  - {quantity: G_LF coefficient, value: 0.1999, tolerance: 0.01999}
+  - {quantity: G_HF exponent, value: -0.29, tolerance: 0.029}
+  - {quantity: G_HF coefficient, value: 0.8521, tolerance: 0.08521}
+  criterion: As fig4a-c-cutoffs-bm-allometry, on the Gaussian means. The text writes the G_LF
+    and G_HF laws as "ln(G LF ) = 0.1999 ⋅ BM m -0.14"; they are read as G = coefficient times
+    BM_m^exponent, like the others.
+- id: quarter-power-allometry
+  statement: f_LF-HF and f_HFup scale as about the -1/4 power of body mass, and G_VLF and G_LF
+    as about the -1/8 power.
+  source: Discussion, paragraph 6
+  quote: the band cutoff frequencies in mammals, f LF-HF and f HFup , follow an allometric law
+    that scales as the ∼-1/4 power of the body mass and that G V LF and G LF scale as the ∼-1/8
+    power of the body mass.
+  data: with_inputs
+  depends_on:
+  - fig4a-c-cutoffs-bm-allometry
+  - fig4d-f-gaussian-means-bm-allometry
+  criterion: The paper counts -0.26 and -0.22 as about -1/4 and -0.13 and -0.14 as about -1/8,
+    so "about" is read as the nearest multiple of -1/8. Reproduced when the fitted exponents
+    of f_LF-HF and f_HFup are nearest to -2/8 and those of G_VLF and G_LF nearest to -1/8;
+    partially reproduced when three of the four are.
+- id: hf-mean-in-respiratory-range
+  statement: The HF Gaussian means of dogs (0.397 Hz), rabbits (0.564 Hz) and mice (2.505 Hz)
+    fall within the respiratory rate ranges of these mammals (0.33 to 0.67, 0.5 to 1 and 1 to
+    3.67 Hz).
+  source: Discussion, paragraph 2
+  quote: The values identified by the GMM (0.397, 0.564, and 2.505 Hz for dogs, rabbits and
+    mice, respectively) fall within the respiratory rate range for these three mammals
+  data: with_inputs
+  depends_on:
+  - table2-gaussian-parameters
+  criterion: The HF Gaussian means found here compared with the ranges the paper gives (dogs
+    0.33 to 0.67 Hz, rabbits 0.5 to 1 Hz, mice 1 to 3.67 Hz). Reproduced when all three fall
+    inside; partially reproduced when two do.
+- id: mouse-lf-hf-separation
+  statement: The mouse LF and HF Gaussians overlap less than those of the other mammals.
+  source: Discussion, paragraph 4; Figure 2
+  quote: Indeed, the Gaussian fittings for mice show minimal overlap between the LF and HF bands
+    ( Figure 2 ) compared to other mammals.
+  data: with_inputs
+  depends_on:
+  - table2-gaussian-parameters
+  criterion: The paper names no measure. Readings (a) the overlap area of the weighted LF and
+    HF densities over their summed area; (b) the separation (mu_HF - mu_LF) / (sigma_LF +
+    sigma_HF). Reproduced when, under one reading, the mouse has the least overlap (largest
+    separation) of the four mammals. By reading (b) on Table 2 the paper's own values give
+    mouse 4.0 against human 0.7, dog 1.07, rabbit 1.47.
+- id: rat-band-prediction
+  statement: Applying the HR_m power laws to the rat (mean HR 345 bpm) predicts VLF 0.0033 to
+    0.110 Hz, LF 0.110 to 0.622 Hz and HF 0.622 to 1.949 Hz, close to bands found
+    experimentally (LF 0.19 to 0.74 Hz, HF 0.78 to 2.5 Hz).
+  source: Discussion, paragraph 5
+  quote: we predicted the bands as ... VLF [0.0033 – 0.110] Hz, LF [0.110 – 0.622] Hz and HF [0.622
+    – 1.949] Hz, which is close to the experimental findings of Aubert et al. (1999) .
+  data: with_inputs
+  depends_on:
+  - fig3a-vlf-lf-hr-power-law
+  - fig3b-lf-hf-hr-power-law
+  - fig3c-hfup-hr-power-law
+  expected:
+  - {quantity: rat f_VLF-LF, value: 0.110, tolerance: 0.011, unit: Hz}
+  - {quantity: rat f_LF-HF, value: 0.622, tolerance: 0.0622, unit: Hz}
+  - {quantity: rat f_HFup, value: 1.949, tolerance: 0.1949, unit: Hz}
+  criterion: The three power laws fitted here (Figure 3A to C claims) evaluated at HR_m = 345
+    bpm. Reproduced when all three predictions are within tolerance. The comparison with
+    Aubert et al. (1999) is reported, not judged.
+- id: mouse-window-length
+  statement: With 5 min instead of 3 min windows, the mouse cutoffs stay in the same range,
+    f_VLF-LF 0.18 and f_LF-HF 1.33 Hz (against 0.15 and 1.24 Hz).
+  source: Limitations, paragraph 1
+  quote: f VLF-LF = 0.18 and f LF-HF = 1.33 with a 5 min window versus f VLF-LF = 0.15 and f
+    LF-HF = 1.24 with a 3 min window.
+  data: with_inputs
+  depends_on:
+  - mouse-bands
+  expected:
+  - {quantity: mouse f_VLF-LF with 5 min windows, value: 0.18, tolerance: 0.018, unit: Hz}
+  - {quantity: mouse f_LF-HF with 5 min windows, value: 1.33, tolerance: 0.133, unit: Hz}
+  criterion: The mouse-bands pipeline under the same readings, with non-overlapping 5 min
+    windows (VLF from 0.0033 Hz). Reproduced when both cutoffs are within tolerance.
