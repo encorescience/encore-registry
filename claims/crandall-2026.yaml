@@ -1,0 +1,761 @@
+# Claims for Crandall, Schuessler, Belik et al. (2026), Nature Communications,
+# doi:10.1038/s41467-026-72693-1, "Cuffless hemodynamic monitoring with physics-informed machine
+# learning models", tested on PhysioNet pulsedb-ext-synthetic-model.
+# Written by an agent (model "claude-opus-5-5", Claude Code, runner "GitHub Actions"),
+# 2026-12-20, protocol pilot-20 as stated in docs/protocol.md.
+#
+# Text read: the version of record, open access, as served by Europe PMC (PMC13376922, JATS
+# flattened to paper/10.1038-s41467-026-72693-1.txt): main text, figure legends, Tables 1 to 3,
+# Methods, Data and Code availability. The same file holds the supplements, from the publisher's
+# site: the Supplementary Information (MOESM1, 169 pages, text only, extracted with PyMuPDF; its
+# PDF is over the store's size limit and was not stored), the description of additional files
+# (MOESM2) and Supplementary Data 1 (MOESM3, Table S14, statistics for Supplementary Figs 17, 18,
+# 25 and 29). No PDF of the main article was supplied, so Figures 1 to 6 were not seen, only
+# their legends and the sentences that cite them; the numbers tested here are all printed in the
+# text, Table 3 or the Supplementary Information. The Supplementary Information numbers figures
+# one higher than the published article in places (its "Fig. 5" for the synthetic results is the
+# published Fig. 4, its "Fig. 4a" for the population architecture is the published Fig. 5a).
+#
+# Code read: none. Code availability says the code is protected under a pending patent (US
+# 18/586,197) and is not public. Every method below is from the Methods and the Supplementary
+# Information (mainly Supplementary Discussions 4, 7 and 8 and Supplementary Tables 1, 9, 10, 12).
+#
+# Data the paper used.
+#   - PulseDB hybrid datasets (the ones this PhysioNet record is meant to hold). Radial arterial
+#     line BP from PulseDB (main ref. 22; Supplementary ref. 100, Wang et al. 2023, built on
+#     MIMIC-III and VitalDB), 2423 participants (age 63.42 +/- 15.8 years, 1405 male, 1018
+#     female), split into single periods at the waveform maximum; each period run through the
+#     forward model (a single elastic radial artery, no branching, no-reflection outflow;
+#     Maxwell-Fricke blood conductivity; three-layer wrist BioZ model) to give a synthetic wrist
+#     surface resistance period. Over 1.2M pairs in all. (a) Nominal dataset: 100k periods with
+#     90 < SBP < 140 mm Hg, 60 < DBP < 90 mm Hg and 40 < HR < 200 BPM, all model parameters at
+#     their nominal values (Supplementary Table 1) except the BP waveform and its period; 90k
+#     training and 10k test pairs; 2,265 subjects (Supplementary Table 9). (b) Biological
+#     variability dataset: seven parameters (radial artery radius, radial wall Young's modulus,
+#     hematocrit, heart rate, radial mean wall shear stress, subcutaneous adipose thickness, skin
+#     conductivity) drawn from truncated normal distributions around their nominal values; a
+#     500k training set (all seven drawn for each of the 100k BP periods, five times) and seven
+#     50k test sets, each varying one parameter with the others nominal, on the first 50k BP
+#     periods. The archive record names the modelled time series as the arterial radii, the bulk
+#     blood conductivity and the bioimpedance at the wrist.
+#   - Group 1: 75 healthy participants (39 male, 36 female), smartwatch BioZ at the left wrist
+#     with Finapres NOVA continuous BP (reBAP), at rest and after walking, running, cycling and
+#     autonomic challenges; Doppler ultrasound peak systolic velocity. Group 1b longitudinal pilot,
+#     3 participants. Not public (Data availability).
+#   - Group 2: patients with hypertension (32), cardiovascular disease (22) or other conditions
+#     (32), outpatient (85) and ICU (3), VitalStream continuous BP. Not public.
+#   - Graphene-HGCPT: 7 subjects, public on PhysioNet (Supplementary ref. 99, Ibrahim et al.,
+#     "Continuous cuffless monitoring of arterial blood pressure via graphene bioimpedance tattoos",
+#     version 1.0.0).
+#   - Simulations (fluid and conductivity sensitivity analyses, FEM on Sim4Life phantoms) and bench
+#     tests of the watch; their outputs are not deposited, apart from what the PulseDB datasets hold.
+#
+# Details the paper leaves open, with the readings named in the criteria:
+#   O1. Train and test split of the nominal dataset. Methods, Experimental radial blood pressure
+#       paragraph, says 90k and 10k pairs sampled at random; Methods, Data sources, says an about
+#       90/10 split within each participant for all datasets. Readings: (a) a random split over
+#       periods; (b) a 90/10 split within each subject. A split the dataset itself marks is used
+#       first, and named.
+#   O2. SBP and DBP of a waveform. Not defined. Readings: (a) the maximum and minimum of the
+#       100-point waveform (reference and predicted alike); (b) the predicted pressure at the
+#       times of the reference maximum and minimum.
+#   O3. sPINN size and training. The paper fixes the outline (Supplementary Discussion 7.3: three
+#       1D convolutional layers with ReLU, a three-layer linear block, a 47-dimensional encoding;
+#       a 6 by 100 tanh network; inputs the mean-subtracted resistance period, its period and its
+#       mean, plus the varied parameters as metadata for the biological variability model; the
+#       losses of Eq. 42 with Navier-Stokes residuals, initial, boundary, data and stitch terms;
+#       five wall-motion iterations; phase 3 training only; NADAM; Supplementary Table 10, start
+#       learning rate 3e-4, ReduceLROnPlateau and 350 epochs for the nominal model, CosineAnnealingLR
+#       and 70 epochs for the biological variability model; 376,486 and 379,486 trainable
+#       parameters). It does not give kernel sizes, channel counts, linear layer widths, batch and
+#       collocation counts, the characteristic velocity and the scheduler settings. These are
+#       chosen to meet the stated parameter counts and are assumptions; the outcome rests on them.
+#   O4. Velocity reference. The reference axial velocity comes from the forward fluid model
+#       (Supplementary Discussion 4). If the dataset holds no velocity field, the reference must be
+#       recomputed from that model, whose code is not public.
+#   O5. Aggregation of the biological variability results (Table 3). Readings: (a) metrics over the
+#       350k test periods pooled; (b) the mean of the seven per-set metrics (the printed SBP and
+#       DBP r2, 0.969 and 0.686, equal the means of the seven per-set values).
+#   O6. Covariance and variance of the synthetic BioZ (Supplementary Discussion 8.3.2.5). Which
+#       set, which units and whether each waveform's mean is removed are not all said. Readings are
+#       named in those claims.
+#   O7. Standard deviation of the biological parameters. "Three standard deviations would leave the
+#       minimum to maximum interval" can read (a) SD = (maximum - minimum)/6; (b) SD = the smaller
+#       distance from nominal to a bound, over 3; (c) the larger distance, over 3.
+#   O8. Baseline models (Supplementary Discussion 8.3.2.7). The MLP is sklearn with five hidden
+#       layers of 100; other settings are not given, and sklearn MLPRegressor defaults are a
+#       standard choice. Inputs are taken as for the sPINN (the augmented resistance), as the paper
+#       says the comparison is a fair benchmark; whether inputs and outputs are scaled is open:
+#       (a) unscaled; (b) standardized on the training set.
+schema_version: 2
+paper: doi:10.1038/s41467-026-72693-1
+claims:
+- id: pulsedb-source-periods
+  statement: The PulseDB radial BP data used come from 2423 participants and give over 1.2M
+    pairs of experimental radial BP periods and synthetic BioZ periods, with SBP 126.7 +/- 25.2
+    mm Hg and DBP 61.6 +/- 14.2 mm Hg; 48% of the periods have DBP below 60 mm Hg and 18% have
+    SBP above 150 mm Hg.
+  source: Methods, Experimental radial blood pressure and synthetic wrist surface bioimpedance
+    dataset, paragraph 1
+  quote: We first isolated radial BP data from a total of 2423 participants ... In total, we
+    generated over 1.2M pairs of coupled experimental radial BP and synthetic BioZ signals. The
+    SBP and DBP are 126.7 ± 25.2 mm Hg and 61.6 ± 14.2 mm Hg, respectively, 48% of the samples
+    have DBP < 60 mm Hg and 18% of the samples have SBP > 150 mm Hg
+  expected:
+  - quantity: participants
+    value: 2423
+    tolerance: 242
+  - quantity: BP and BioZ period pairs, lower bound
+    value: 1200000
+  - quantity: mean SBP over periods
+    value: 126.7
+    tolerance: 12.7
+    unit: mm Hg
+  - quantity: SD of SBP over periods
+    value: 25.2
+    tolerance: 2.5
+    unit: mm Hg
+  - quantity: mean DBP over periods
+    value: 61.6
+    tolerance: 6.2
+    unit: mm Hg
+  - quantity: SD of DBP over periods
+    value: 14.2
+    tolerance: 1.4
+    unit: mm Hg
+  - quantity: periods with DBP below 60 mm Hg
+    value: 48
+    tolerance: 4.8
+    unit: percent
+  - quantity: periods with SBP above 150 mm Hg
+    value: 18
+    tolerance: 1.8
+    unit: percent
+  criterion: Over all periods before the 100k selection. SBP and DBP of a period under O2 (a),
+    the maximum and minimum. The +/- values are sample SDs, which describe the periods, so the
+    means take the default 10%. The period count holds when it is at least 1.2M. If the dataset
+    holds only the selected periods, the claim needs the full set and the author says so.
+- id: nominal-dataset-selection
+  statement: The nominal synthetic dataset holds 100k radial BP periods with SBP between 90 and
+    140 mm Hg, DBP between 60 and 90 mm Hg and heart rate between 40 and 200 BPM, from 2,265
+    subjects, split into 90k training and 10k test pairs, each with one synthetic resistance
+    period made with all other model parameters at nominal values.
+  source: Methods, Experimental radial blood pressure and synthetic wrist surface bioimpedance
+    dataset, paragraph 1; Supplementary Discussion 7.1.2; Supplementary Table 9
+  quote: We then sampled 100k periods of radial BP signals that met the following criteria
+    ... Finally, we randomly sampled a subset of 90k pairs for training and 10k pairs for testing
+  expected:
+  - quantity: periods
+    value: 100000
+    tolerance: 0
+  - quantity: training pairs
+    value: 90000
+    tolerance: 0
+  - quantity: test pairs
+    value: 10000
+    tolerance: 0
+  - quantity: subjects
+    value: 2265
+    tolerance: 227
+  criterion: The counts are the design of the dataset, so they must match exactly; the subject
+    count takes 10%. Every period must satisfy 90 < SBP < 140 mm Hg and 60 < DBP < 90 mm Hg (O2
+    a) and 40 < HR < 200 BPM with HR = 60 / period in s (Supplementary Discussion 7.1.2). The
+    split is read under O1. Reproduced when the counts match and no period breaks the criteria.
+- id: biovar-dataset-design
+  statement: The biological variability dataset has a 500k training set, in which seven
+    parameters are drawn for each of the 100k BP periods five times, and seven 50k test sets on
+    the first 50k BP periods, each varying one parameter with the others at nominal values; the
+    parameters are drawn from normal distributions centred on their nominal values and kept
+    within their ranges by rejection sampling.
+  source: Supplementary Discussion 7.1.2; Methods, Sensitivity analysis, paragraph 3;
+    Supplementary Table 9
+  quote: all parameters are randomly sampled and corresponding resistance waveforms are generated.
+    This is repeated five times to build a training dataset
+    with 500k BP-resistance pairs. Second, seven individual testing datasets of size 50k are built
+    in each of which one parameter is randomly sampled while the others are fixed at their nominal
+    values
+  expected:
+  - quantity: training pairs
+    value: 500000
+    tolerance: 0
+  - quantity: test sets
+    value: 7
+    tolerance: 0
+  - quantity: pairs per test set
+    value: 50000
+    tolerance: 0
+  criterion: Counts must match exactly, as they are the design. Nominal values and ranges from
+    Supplementary Table 1 (radius 1.22 mm, 0.62 to 1.82; Young's modulus 0.45 MPa, 0.2 to 1.0;
+    hematocrit 0.45, 0.35 to 0.55; heart rate 81.8 BPM, 52.5 to 132.1; mean wall shear stress
+    0.82 Pa, 0.305 to 1.335; subcutaneous adipose thickness 0.5 mm, 0.25 to 1; skin conductivity
+    2.73e-4 S/m, 2e-4 to 1.32e-2). Where the dataset records the drawn values, every value must
+    lie in its range, in each test set only the named parameter may differ from nominal, and the
+    sample SD of each parameter must be within 10% of the SD of the truncated normal under one
+    reading of O7. Reproduced when all hold under one reading; partially reproduced when the
+    counts and ranges hold and no O7 reading fits the spread.
+- id: fig2-hematocrit-mean-conductivity
+  statement: Higher hematocrit lowers the mean radial blood conductivity.
+  source: Results, Fluid parameters and blood conductivity, paragraph 2; Figure 2b iv
+  quote: hematocrit levels were inversely related to mean radial blood conductivity (Fig. 2 biv)
+  criterion: The paper shows this by local sensitivity analysis, one parameter perturbed with the
+    BP fixed (Methods, Sensitivity analysis). The dataset's hematocrit test set varies hematocrit
+    across different BP periods, so the test is an adaptation, open in the paper. Mean
+    conductivity is the average over one period (Methods, Sensitivity analysis, paragraph 2).
+    The readings are (a) Spearman correlation of hematocrit with period-mean conductivity over the 50k
+    periods; (b) the same after removing, by linear regression, the effect of the period's mean
+    radial BP. Reproduced when the correlation is negative with p < 0.05 under both readings;
+    partially reproduced under one.
+- id: fig3e-resistance-parameters
+  statement: Brachial BP and mean wall shear stress change the shape of the wrist resistance
+    waveform, while the arterial radius, hematocrit and plasma conductivity shift its mean value.
+  source: Results, Sources of bioimpedance signals, paragraph 2; Figure 3e
+  quote: The brachial BP and mean wall shear stress altered the morphology of the resistance
+    waveform, whereas the arterial radius to length ratio, hematocrit, and plasma conductivity
+    affected the mean resistance value
+  criterion: The paper's analysis is a local sensitivity analysis of the branched model with
+    brachial BP. The dataset uses the single radial artery model and varies only radius, mean
+    wall shear stress and hematocrit among these, in its single-parameter test sets; plasma
+    conductivity and brachial BP cannot be tested. Mean resistance is the average over one period;
+    shape is the min-max normalized period (as Supplementary Fig. 20 normalizes periods), summarized
+    by the times of maximum and minimum resistance and the peak-to-peak resistance, the scalar
+    quantities of Methods, Sensitivity analysis, paragraph 2. The readings of "affected" are (a)
+    Spearman correlation with the varied parameter, p < 0.05; (b) the same after removing the
+    effect of the period's mean radial BP by linear regression. Reproduced when, under one
+    reading, mean resistance depends on radius and on hematocrit, and the shape measures depend on
+    mean wall shear stress; partially reproduced when only part holds.
+- id: fig4-nominal-bp-prediction
+  statement: On the nominal PulseDB synthetic test set, the population-wide sPINN predicts SBP and
+    DBP from the synthetic resistance with r2 = 0.998 and 0.974, mean absolute errors of 0.57 +/-
+    0.76 and 0.85 +/- 1.02 mm Hg, and waveform AMAE 0.76 and ARMSE 0.95 mm Hg.
+  source: Results, Physics-informed machine learning, paragraph 2; Figure 4c to e; Table 3;
+    Supplementary Discussion 8.3.2.4
+  quote: The model achieved high prediction precision for systolic BP (SBP) and diastolic BP
+    (DBP) (Fig. 4c ), with coefficients of determination of r 2 = 0.998 and r 2 = 0.974,
+    respectively
+  statistics:
+  - about: SBP, predicted against ground truth
+    test: linear regression
+    statistic: r2 = 0.998
+    p: 0.001
+    p_relation: "<"
+    n: 10k test periods
+  - about: DBP, predicted against ground truth
+    test: linear regression
+    statistic: r2 = 0.974
+    p: 0.001
+    p_relation: "<"
+    n: 10k test periods
+  expected:
+  - quantity: SBP r2
+    value: 0.998
+    tolerance: 0.0998
+  - quantity: DBP r2
+    value: 0.974
+    tolerance: 0.0974
+  - quantity: SBP MAE
+    value: 0.57
+    tolerance: 0.057
+    unit: mm Hg
+  - quantity: DBP MAE
+    value: 0.85
+    tolerance: 0.085
+    unit: mm Hg
+  - quantity: SBP Bland-Altman mean error
+    value: 0.03
+    tolerance: 0.003
+    unit: mm Hg
+  - quantity: DBP Bland-Altman mean error
+    value: 0.45
+    tolerance: 0.045
+    unit: mm Hg
+  - quantity: waveform AMAE
+    value: 0.76
+    tolerance: 0.076
+    unit: mm Hg
+  - quantity: waveform ARMSE
+    value: 0.95
+    tolerance: 0.095
+    unit: mm Hg
+  criterion: A sPINN trained as in O3 on the 90k training pairs (O1) and evaluated on the 10k
+    test pairs. The predicted waveform is the sPINN pressure at r = 0, z = 0 at 100 equispaced
+    times over one period (Supplementary Discussion 7.6.4). SBP and DBP under O2. r2 from linearly
+    regressing predicted on true values; MAE +/- SD of absolute errors; Bland-Altman mean error
+    and limits at +/- 1.96 SD (paper 0.03, [-1.83, 1.90] and 0.45, [-2.00, 2.90] mm Hg); AMAE and
+    ARMSE as defined in Supplementary Discussion 8.3.2 with n = 100 (Supplementary Discussion
+    8.3.2, item 4). Bland-Altman mean errors near zero are judged within 0.5 mm Hg of the paper's,
+    as 10% of a value near zero is below any meaningful difference. Reproduced when both r2 are
+    within tolerance and the MAE, AMAE and ARMSE are within tolerance; partially reproduced when
+    the r2 hold and the error measures do not. The outcome rests on the O3 assumptions.
+  depends_on:
+  - nominal-dataset-selection
+- id: fig4-nominal-velocity-prediction
+  statement: On the nominal synthetic test set, the sPINN's cross-section average velocity agrees
+    with the forward model's at systole (r2 = 0.994) and diastole (r2 = 0.888), and its axial
+    velocity profiles have errors below 1.8 cm/s.
+  source: Results, Physics-informed machine learning, paragraph 2; Figure 4b, d iv, e iv;
+    Supplementary Discussion 8.3.2.4
+  quote: The axial V predictions were very accurate, with an error of < 1.8 cm/s (Fig. 4b ).
+    Moreover, the predicted versus ground-truth Vs showed excellent agreement for both the systolic
+    and diastolic average V ( r 2 = 0.994 and r 2 = 0.888, respectively)
+  statistics:
+  - about: systolic cross-section average velocity
+    test: linear regression
+    statistic: r2 = 0.994
+    p: 0.001
+    p_relation: "<"
+  - about: diastolic cross-section average velocity
+    test: linear regression
+    statistic: r2 = 0.888
+    p: 0.001
+    p_relation: "<"
+  expected:
+  - quantity: systolic average velocity r2
+    value: 0.994
+    tolerance: 0.0994
+  - quantity: diastolic average velocity r2
+    value: 0.888
+    tolerance: 0.0888
+  - quantity: maximum RMSE of axial velocity profiles
+    value: 1.75
+    tolerance: 0.175
+    unit: cm/s
+  criterion: The same model as fig4-nominal-bp-prediction. The reference is the forward fluid
+    model's velocity (O4). Cross-section average velocity is the sPINN axial velocity averaged over
+    the radius at the systolic and diastolic times of the reference BP (O2 sets those times). The
+    profile error is the RMSE between predicted and modelled axial velocity profiles at the five
+    snapshot times of Fig. 4b; which test periods and which axial location are not said, so the
+    maximum over the test periods at the inlet (Fig. 4b ii) is reading (a), and at all axial
+    positions reading (b). Reproduced when both r2 are within tolerance and the maximum profile
+    RMSE is below 1.8 cm/s under one reading.
+  depends_on:
+  - fig4-nominal-bp-prediction
+- id: fig4-biovar-aggregate
+  statement: Trained on the biological variability set, the sPINN keeps strong SBP prediction
+    (r2 = 0.969, MAE 2.43 +/- 2.54 mm Hg) while DBP precision falls (r2 = 0.686, MAE 3.27 +/-
+    3.04 mm Hg), with waveform AMAE 3.13 and ARMSE 3.52 mm Hg.
+  source: Results, Physics-informed machine learning, paragraph 3; Figure 4f to h; Table 3
+  quote: The sPINN maintained strong SBP prediction accuracy despite the imposed biological
+    variability in the resistance signals (Fig. 4f–h ). The precision of the DBP predictions
+    decreased
+  expected:
+  - quantity: SBP r2
+    value: 0.969
+    tolerance: 0.0969
+  - quantity: SBP MAE
+    value: 2.43
+    tolerance: 0.243
+    unit: mm Hg
+  - quantity: DBP r2
+    value: 0.686
+    tolerance: 0.0686
+  - quantity: DBP MAE
+    value: 3.27
+    tolerance: 0.327
+    unit: mm Hg
+  - quantity: waveform AMAE
+    value: 3.13
+    tolerance: 0.313
+    unit: mm Hg
+  - quantity: waveform ARMSE
+    value: 3.52
+    tolerance: 0.352
+    unit: mm Hg
+  criterion: A population-wide sPINN with the varied parameters as metadata (Methods, Data
+    sources), trained as in O3 on the 500k training set and evaluated on the seven 50k test sets,
+    aggregated under O5. Measures as in fig4-nominal-bp-prediction. Reproduced when, under one
+    reading, the four r2 and MAE values are within tolerance and SBP r2 exceeds DBP r2; partially
+    reproduced when SBP r2 exceeds DBP r2 by more than 0.2 but values fall outside tolerance. The
+    outcome rests on the O3 assumptions.
+  depends_on:
+  - biovar-dataset-design
+- id: biovar-per-parameter
+  statement: On each of the seven single-parameter test sets, SBP prediction stays strong (r2
+    0.965 to 0.972) and DBP prediction is consistently weaker (r2 0.666 to 0.697), so the sPINN's
+    predictions vary little across the biological parameters.
+  source: Supplementary Discussion 8.3.2.5, paragraphs 1 and 2; Supplementary Fig. 23
+  quote: We first note, across all of the biological parameters, we see excellent agreement for
+    SBP ... However, for DBP predictions the sPINN consistently performs worse across all the
+  statistics:
+  - about: SBP r2 on each of the seven test sets
+    test: linear regression
+    p: 0.001
+    p_relation: "<"
+  - about: DBP r2 on each of the seven test sets
+    test: linear regression
+    p: 0.001
+    p_relation: "<"
+  expected:
+  - quantity: SBP r2, radius set
+    value: 0.965
+    tolerance: 0.0965
+  - quantity: DBP r2, radius set
+    value: 0.666
+    tolerance: 0.0666
+  - quantity: SBP r2, wall shear stress set
+    value: 0.971
+    tolerance: 0.0971
+  - quantity: DBP r2, wall shear stress set
+    value: 0.680
+    tolerance: 0.068
+  - quantity: SBP r2, Young's modulus set
+    value: 0.969
+    tolerance: 0.0969
+  - quantity: DBP r2, Young's modulus set
+    value: 0.688
+    tolerance: 0.0688
+  - quantity: SBP r2, hematocrit set
+    value: 0.969
+    tolerance: 0.0969
+  - quantity: DBP r2, hematocrit set
+    value: 0.693
+    tolerance: 0.0693
+  - quantity: SBP r2, heart rate set
+    value: 0.971
+    tolerance: 0.0971
+  - quantity: DBP r2, heart rate set
+    value: 0.688
+    tolerance: 0.0688
+  - quantity: SBP r2, skin conductivity set
+    value: 0.972
+    tolerance: 0.0972
+  - quantity: DBP r2, skin conductivity set
+    value: 0.697
+    tolerance: 0.0697
+  - quantity: SBP r2, adipose thickness set
+    value: 0.966
+    tolerance: 0.0966
+  - quantity: DBP r2, adipose thickness set
+    value: 0.691
+    tolerance: 0.0691
+  criterion: The model of fig4-biovar-aggregate, evaluated on each test set apart. The paper's
+    MAE +/- SD per set (SBP 2.32 to 2.55, DBP 3.23 to 3.36 mm Hg) and Bland-Altman values are
+    reported alongside. Reproduced when, in every set, SBP r2 exceeds DBP r2 and at least 12 of
+    the 14 r2 are within tolerance; partially reproduced when SBP r2 exceeds DBP r2 in every set
+    but fewer are within tolerance.
+  depends_on:
+  - fig4-biovar-aggregate
+- id: biovar-covariance-sbp-dbp
+  statement: In the biological variability data, the maximum absolute covariance of the synthetic
+    BioZ waveform with SBP (2.21) is about 10 times that with DBP (0.21).
+  source: Supplementary Discussion 8.3.2.5, paragraph 2; Results, Physics-informed machine
+    learning, paragraph 3
+  quote: The maximum absolute covariance between BioZ and DBP is 0.21 and between BioZ and SBP is
+    2.21; the maximum covariation between BioZ and SBP is ≈10 times the maximum covariation
+    between BioZ and DBP
+  expected:
+  - quantity: maximum absolute covariance, BioZ with SBP
+    value: 2.21
+    tolerance: 0.221
+  - quantity: maximum absolute covariance, BioZ with DBP
+    value: 0.21
+    tolerance: 0.021
+  - quantity: ratio of the two maxima
+    value: 10
+    tolerance: 1
+  criterion: Method from Supplementary Discussion 8.3.2.5. At each sample index of the resistance
+    waveform, the sample covariance across waveforms between the resistance at that index and the
+    period's SBP (or DBP); the maximum absolute value over indices. SBP and DBP under O2. Open
+    (O6) and named as readings, each run. The set is (a) the 500k training set or (b) the seven test
+    sets pooled or (c) the nominal dataset; each waveform (i) as stored or (ii) with its mean
+    removed, as the model input is; resistance in mohm or in ohm. Reproduced when, under one
+    reading, the ratio is within tolerance; the two values are judged on the reading whose units
+    match the paper's scale. Partially reproduced when the SBP maximum exceeds the DBP maximum by
+    a factor of 5 or more but not within tolerance.
+  depends_on:
+  - biovar-dataset-design
+- id: biovar-systolic-diastolic-variance
+  statement: After removing the means, the synthetic BioZ in the biological variability training
+    set varies about 9 times more at systole (18.64 mohm) than at diastole (2.33 mohm).
+  source: Supplementary Discussion 8.3.2.5, paragraph 3
+  quote: After subtracting the means off of the PulseDB biological variability training dataset,
+    systolic and diastolic synthetic BioZ variances were computed by identifying the minimum and
+    maximum of the mean waveform respectively. A diastolic variance of 2.33 mohms and systolic
+    variance of 18.64 mohms were found
+  expected:
+  - quantity: systolic BioZ variance
+    value: 18.64
+    tolerance: 1.86
+    unit: mohm
+  - quantity: diastolic BioZ variance
+    value: 2.33
+    tolerance: 0.23
+    unit: mohm
+  criterion: The 500k training set. The systolic index is that of the minimum of the mean
+    waveform and the diastolic index that of its maximum, as the quote says. Open (O6), each run.
+    "subtracting the means" is (a) each waveform's own mean removed or (b) the mean waveform over
+    the set removed; the reported quantity, given in mohm, is (i) the variance in mohm squared or
+    (ii) the SD in mohm. The printed values give a ratio of 8.0 while the text says about 9, so the
+    ratio holds from 7.2 to 9.9 (the range 8 to 9 widened by 10%). Reproduced when, under one
+    reading, both values are within tolerance; partially reproduced when only the ratio holds.
+  depends_on:
+  - biovar-dataset-design
+- id: baselines-pulsedb-synthetic
+  statement: On the nominal synthetic dataset, linear regression (SBP MAE 3.14 +/- 3.28 mm Hg,
+    r2 0.949; DBP 3.03 +/- 2.91, r2 0.708) and an sklearn MLP (SBP 1.42 +/- 1.46, r2 0.989; DBP
+    1.32 +/- 1.35, r2 0.942) also predict BP well, but less accurately than the sPINN.
+  source: Supplementary Discussion 8.3.2.7, paragraph 3; Supplementary Table 12
+  quote: For the PulseDB100 synthetic dataset, we see the sPINN outperforms both MLP and LR.
+    However, both the MLP and LR methods also have strong results on this dataset
+  expected:
+  - quantity: linear regression SBP MAE
+    value: 3.14
+    tolerance: 0.31
+    unit: mm Hg
+  - quantity: linear regression SBP r2
+    value: 0.949
+    tolerance: 0.0949
+  - quantity: linear regression DBP MAE
+    value: 3.03
+    tolerance: 0.30
+    unit: mm Hg
+  - quantity: linear regression DBP r2
+    value: 0.708
+    tolerance: 0.0708
+  - quantity: MLP SBP MAE
+    value: 1.42
+    tolerance: 0.14
+    unit: mm Hg
+  - quantity: MLP SBP r2
+    value: 0.989
+    tolerance: 0.0989
+  - quantity: MLP DBP MAE
+    value: 1.32
+    tolerance: 0.13
+    unit: mm Hg
+  - quantity: MLP DBP r2
+    value: 0.942
+    tolerance: 0.0942
+  criterion: Both models predict the whole BP waveform (Supplementary Discussion 8.3.2.7) from the
+    augmented resistance input (Supplementary Discussion 7.1.3, step 5, m = 1); linear regression
+    by ordinary least squares; MLP in sklearn with five hidden layers of 100 units (O8). Same split
+    as the sPINN (O1), SBP and DBP under O2, measures as in fig4-nominal-bp-prediction. Reproduced
+    when, under one reading, the eight values are within tolerance and the MAE of both baselines
+    exceeds the paper's sPINN MAE (0.57 SBP, 0.85 DBP); partially reproduced when the ordering
+    holds (sPINN better than MLP, MLP better than LR on MAE) and some values fall outside
+    tolerance. The comparison with the sPINN uses the paper's sPINN values, or this attempt's if
+    fig4-nominal-bp-prediction was run.
+  depends_on:
+  - nominal-dataset-selection
+- id: sfig20-synthetic-matches-experimental
+  statement: Synthetic resistance periods generated from experimentally recorded BP qualitatively
+    match the morphology of the resistance measured at the same time.
+  source: Supplementary Discussion 8.2.1.3 (Three-layer cylindrical bioimpedance model), last paragraph; Supplementary Fig. 20
+  quote: The resulting synthetic signals qualitatively matched the morphology of experimentally
+    recorded data as illustrated in Supplementary Fig.20
+  criterion: Needs the Group 1 or Group 2 experimental BP and resistance, which are not public
+    (Data availability). No quantitative measure is given.
+- id: fig5-population-group2
+  statement: In the Group 2 clinical cohort, population-wide sPINN models predict SBP and DBP with
+    r2 = 0.774 and 0.807 against reference continuous BP; by subgroup, 0.752 and 0.854 for
+    hypertension, 0.859 and 0.811 for cardiovascular disease, and 0.588 and 0.642 for other
+    conditions.
+  source: Results, Hemodynamic monitoring, paragraph 2; Figure 5b to i; Table 3
+  quote: population-wide sPINN models demonstrated strong predictive cross-sectional performance
+    and achieved coefficients of determination of r 2 = 0.774 for SBP and r 2 = 0.807 for DBP
+    predictions compared with the reference continuous BP
+  statistics:
+  - about: SBP, all patients
+    test: linear regression
+    statistic: r2 = 0.774
+    p: 0.001
+    p_relation: "<"
+  - about: DBP, all patients
+    test: linear regression
+    statistic: r2 = 0.807
+    p: 0.001
+    p_relation: "<"
+  expected:
+  - quantity: SBP r2, all patients
+    value: 0.774
+    tolerance: 0.0774
+  - quantity: DBP r2, all patients
+    value: 0.807
+    tolerance: 0.0807
+  - quantity: SBP r2, hypertension
+    value: 0.752
+    tolerance: 0.0752
+  - quantity: DBP r2, hypertension
+    value: 0.854
+    tolerance: 0.0854
+  - quantity: SBP r2, cardiovascular disease
+    value: 0.859
+    tolerance: 0.0859
+  - quantity: DBP r2, cardiovascular disease
+    value: 0.811
+    tolerance: 0.0811
+  - quantity: SBP r2, other conditions
+    value: 0.588
+    tolerance: 0.0588
+  - quantity: DBP r2, other conditions
+    value: 0.642
+    tolerance: 0.0642
+- id: fig6-subject-specific-group2
+  statement: Subject-specific sPINN models outperform the population-wide model in Group 2, with
+    SBP and DBP r2 = 0.860 and 0.895 for all patients; 0.861 and 0.922 for hypertension, 0.944
+    and 0.913 for cardiovascular disease, and 0.662 and 0.836 for other conditions.
+  source: Results, Hemodynamic monitoring, paragraph 3; Figure 6b to i; Table 3
+  quote: When all patients were grouped, these models yielded r 2 = 0.860 and r 2 = 0.895 for SBP
+    and DBP predictions, respectively
+  statistics:
+  - about: SBP, all patients
+    test: linear regression
+    statistic: r2 = 0.860
+    p: 0.001
+    p_relation: "<"
+  - about: DBP, all patients
+    test: linear regression
+    statistic: r2 = 0.895
+    p: 0.001
+    p_relation: "<"
+  expected:
+  - quantity: SBP r2, all patients
+    value: 0.860
+    tolerance: 0.086
+  - quantity: DBP r2, all patients
+    value: 0.895
+    tolerance: 0.0895
+  - quantity: SBP r2, hypertension
+    value: 0.861
+    tolerance: 0.0861
+  - quantity: DBP r2, hypertension
+    value: 0.922
+    tolerance: 0.0922
+  - quantity: SBP r2, cardiovascular disease
+    value: 0.944
+    tolerance: 0.0944
+  - quantity: DBP r2, cardiovascular disease
+    value: 0.913
+    tolerance: 0.0913
+  - quantity: SBP r2, other conditions
+    value: 0.662
+    tolerance: 0.0662
+  - quantity: DBP r2, other conditions
+    value: 0.836
+    tolerance: 0.0836
+- id: group1-peak-systolic-velocity
+  statement: In Group 1, the Doppler-measured peak systolic velocity fell within the
+    sPINN-predicted range for 76% of participants and within its predicted interquartile range for
+    38%.
+  source: Results, Hemodynamic monitoring, paragraph 1; Supplementary Fig. 25
+  quote: The measured peak systolic velocity (PSV) fell within the sPINN-predicted range and
+    predicted interquartile range for 76% and 38% of the participants, respectively
+  expected:
+  - quantity: participants with measured PSV in predicted range
+    value: 76
+    tolerance: 7.6
+    unit: percent
+  - quantity: participants with measured PSV in predicted interquartile range
+    value: 38
+    tolerance: 3.8
+    unit: percent
+- id: graphene-hgcpt-population
+  statement: On the Graphene-HGCPT dataset, the population-wide sPINN predicts SBP and DBP with
+    r2 = 0.699 and 0.734 (MAE 6.87 +/- 7.42 and 5.19 +/- 5.58 mm Hg), and the subject-specific
+    models with r2 = 0.770 and 0.828.
+  source: Supplementary Discussion 8.3.2.6, paragraph 2; Supplementary Figs 36 and 37
+  quote: The model achieves correlations of r2 = 0.699 (p <0.001) for SBP and r2 = 0.734 (p
+    <0.001) for DBP
+  statistics:
+  - about: SBP, population-wide
+    test: linear regression
+    statistic: r2 = 0.699
+    p: 0.001
+    p_relation: "<"
+  - about: DBP, population-wide
+    test: linear regression
+    statistic: r2 = 0.734
+    p: 0.001
+    p_relation: "<"
+  - about: SBP, subject-specific
+    test: linear regression
+    statistic: r2 = 0.770
+    p: 0.001
+    p_relation: "<"
+  - about: DBP, subject-specific
+    test: linear regression
+    statistic: r2 = 0.828
+    p: 0.001
+    p_relation: "<"
+  expected:
+  - quantity: SBP r2, population-wide
+    value: 0.699
+    tolerance: 0.0699
+  - quantity: DBP r2, population-wide
+    value: 0.734
+    tolerance: 0.0734
+  - quantity: SBP MAE, population-wide
+    value: 6.87
+    tolerance: 0.69
+    unit: mm Hg
+  - quantity: DBP MAE, population-wide
+    value: 5.19
+    tolerance: 0.52
+    unit: mm Hg
+  - quantity: SBP r2, subject-specific
+    value: 0.770
+    tolerance: 0.077
+  - quantity: DBP r2, subject-specific
+    value: 0.828
+    tolerance: 0.0828
+  data: elsewhere
+  where: PhysioNet, Continuous cuffless monitoring of arterial blood pressure via graphene
+    bioimpedance tattoos, version 1.0.0 (Supplementary ref. 99)
+  criterion: Preprocessing as in Supplementary Discussion 7.1.3 (m = 5 consecutive resistance
+    periods, 10-dimensional PCA filter on resistance and 8-dimensional on BP at the 95th
+    percentile, about 90/10 split within each subject in three contiguous blocks, no test-exclusive
+    subjects), model and training as in O3 with Supplementary Table 10 (phases 1 to 3, 2,350
+    epochs). Reproduced when the four r2 are within tolerance. The outcome rests on the O3
+    assumptions.
+- id: rbc-orientation-conductivity
+  statement: Red blood cell orientation contributes more to radial blood conductivity than red
+    blood cell deformation (15.5% against 2.8%).
+  source: Results, Fluid parameters and blood conductivity, paragraph 2; Figure 2c
+  quote: The red blood cells (RBCs) orientation had a greater contribution to radial blood
+    conductivity than RBC deformation (15.5% vs 2.8%, Fig. 2 c)
+  expected:
+  - quantity: orientation contribution
+    value: 15.5
+    tolerance: 1.55
+    unit: percent
+  - quantity: deformation contribution
+    value: 2.8
+    tolerance: 0.28
+    unit: percent
+  criterion: Needs the forward model run in three scenarios (stationary blood; pulsatile flow with
+    orientation only; with orientation and deformation; Methods, Multiscale coupled model,
+    paragraph 6). The dataset holds conductivity only from the full model, and the model code is
+    not public.
+- id: fem-electrode-position
+  statement: Moving the electrodes up to 10 mm either side of the radial artery changes the
+    simulated wrist resistance and reactance by 10.2% +/- 14.2% and 8.4% +/- 14.3%.
+  source: Results, Sources of bioimpedance signals, paragraph 3; Figure 3i; Supplementary Fig. 9
+  quote: The movement of the electrodes' position was simulated to account for experimental
+    variability between different placements when wearing the smartwatch, resulting in resistance
+    and reactance changes of 10.2% ± 14.2% and 8.4% ± 14.3%, respectively
+  expected:
+  - quantity: resistance change
+    value: 10.2
+    tolerance: 14.2
+    unit: percent
+  - quantity: reactance change
+    value: 8.4
+    tolerance: 14.3
+    unit: percent
+  criterion: Finite element simulations on four Sim4Life phantoms (Methods, Computational
+    bioimpedance model); not in the dataset. The stated SDs are the tolerances.
+- id: device-precision
+  statement: Driving 100 uA rms into 49.9 and 51.1 ohm resistors, the smartwatch's rolling
+    standard deviation over 100 samples is 3.22 +/- 0.23 and 4.53 +/- 0.23 mohm.
+  source: Results, Wearable smartwatch, paragraph 1; Figure 1c; Supplementary Fig. 1
+  quote: the rolling standard deviation over 100 samples obtained was 3.22 ± 0.23 and 4.53 ±
+    0.23 mohms, respectively
+  expected:
+  - quantity: rolling SD, 49.9 ohm resistor
+    value: 3.22
+    tolerance: 0.23
+    unit: mohm
+  - quantity: rolling SD, 51.1 ohm resistor
+    value: 4.53
+    tolerance: 0.23
+    unit: mohm
+  criterion: Bench recordings of the watch, not in the dataset. The stated SDs are the tolerances.
