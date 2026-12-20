@@ -31,7 +31,8 @@
 #
 # Details the paper leaves open, with the readings named in the criteria:
 #   - Raw or cleaned signals for the lead reconstruction (Section 3, Table 4). Readings (a)
-#     cleaned on both sides; (b) raw on both sides.
+#     cleaned on both sides; (b) raw on both sides, the raw WCT being the mean of LA-raw,
+#     RA-raw and LL-raw, as only the cleaned WCT is stored.
 #   - Unit of the Table 4 averages ("for 92 patients"). Readings (a) mean over all 540
 #     segments; (b) mean over segments within each patient, then mean over the 92 patients;
 #     (c) one segment per patient, the first. In each reading the 8 segments with
@@ -164,7 +165,12 @@ claims:
     tolerance: 0
   criterion: Reproduced when the header flag "reconstructed precordials" appears on exactly the
     segments and leads of Table 3 (patients 7, 8, 10, 14 and 31) and, in those segments, the
-    flagged leads equal UVi - WCT to within the signal's resolution.
+    flagged leads equal UVi - WCT (Equation (4), Section 2, paragraph 6) to within the signal's
+    resolution. The paper says the raw leads were reconstructed too but not from which WCT,
+    as only the cleaned WCT is stored; for a flagged raw lead the readings are UVi-raw minus
+    (a) the cleaned WCT or (b) the mean of LA-raw, RA-raw and LL-raw (Equation (3)). The
+    flags decide the outcome; if no reading gives equality, the difference is reported and
+    the claim is at most partially reproduced.
 - id: table4-correlation
   statement: Limb and precordial leads reconstructed from the unipolar potentials (I = LA - RA,
     II = LL - RA, III = LL - LA, Vi = UVi - WCT) correlate with the recorded leads above 0.99 for
@@ -203,7 +209,9 @@ claims:
     tolerance: 0.005
   criterion: Reconstruction by Equations (1) and (4) as the Introduction and Glossary state
     them. Correlation is Pearson over the whole segment (a standard choice; the paper names no
-    measure). Signals read as (a) cleaned or (b) raw; averaging as (a) over segments, (b) per
+    measure). Signals read as (a) cleaned or (b) raw, the raw WCT for V1 to V6 being the mean
+    of LA-raw, RA-raw and LL-raw (Equation (3)), as no raw WCT is stored (Section 2,
+    paragraph 3); averaging as (a) over segments, (b) per
     patient then over patients, (c) first segment per patient; Table 3 segments (i) kept or
     (ii) left out. Reproduced when, under one reading, every lead's average exceeds 0.99 and
     all nine values are within tolerance; partially reproduced when every lead exceeds 0.99
@@ -271,14 +279,14 @@ claims:
     value: 0.78
     tolerance: 0.078
   criterion: One ratio per patient, the average of three peak to peak amplitudes of the WCT over
-    those of lead II (Section 4, paragraph 4; Figure 6 legend). Readings for segment (a, b),
+    those of lead II (Section 4, paragraph 3; Figure 6 legend). Readings for segment (a, b),
     beat window (i, ii) and ratio (x, y) as named in the opening comment. Reproduced when,
     under one reading, all three values are within tolerance; partially reproduced when the
-    mean is within tolerance and the largest ratio exceeds 1.5 but a bound is outside.
+    mean is within tolerance but a bound is outside.
 - id: fig7b-ra-amplitude
   statement: The RA potential's peak to peak amplitude is 0.01 to 2.7 times that of lead II
     across patients, with a mean of 0.88.
-  source: Figure 7b legend; Section 4, paragraph 5
+  source: Figure 7b legend; Section 4, paragraph 4
   quote: 'Panel ( b ): the RA/lead II is in the range of [0.01, 2.7] with an average of 0.88'
   data: dataset
   expected:
@@ -297,7 +305,7 @@ claims:
 - id: fig7c-la-amplitude
   statement: The LA potential's peak to peak amplitude is 0.038 to 6.41 times that of lead II
     across patients, with a mean of 1.61.
-  source: Figure 7c legend; Section 4, paragraph 5
+  source: Figure 7c legend; Section 4, paragraph 4
   quote: 'Panel ( c ): the LA/lead II is in the range of [0.038, 6.41] with an average of 1.61'
   data: dataset
   expected:
@@ -316,7 +324,7 @@ claims:
 - id: fig7d-ll-not-negligible
   statement: The LL potential is not negligible in every patient; its peak to peak amplitude is
     0.007 to 1.78 times that of lead II, with a mean of 0.22.
-  source: Section 4, paragraph 5; Figure 7d legend
+  source: Section 4, paragraph 4; Figure 7d legend
   quote: Furthermore, the left leg did not have a small amplitude for all patients (the LL/lead II
     was in the range of [0.007 mV, 1.78 mV] with an average of 0.22 mV); therefore, it could have
     a clinical influence on the WCT amplitude and the precordial leads for some patients.
@@ -333,12 +341,12 @@ claims:
     tolerance: 0.022
   criterion: As fig7a-wct-amplitude, for the cleaned LL potential; the values are read as
     ratios, not mV. Reproduced when, under one reading, all three values are within
-    tolerance; partially reproduced when the mean is within tolerance and the largest ratio
-    exceeds 1 but a bound is outside.
+    tolerance; partially reproduced when the mean is within tolerance but a bound is
+    outside.
 - id: limb-mean-order
   statement: On average over patients the limb potentials relative to lead II rank LA (1.61) above
     RA (0.88) above LL (0.22), as the traditional assumption expects.
-  source: Section 4, paragraph 5
+  source: Section 4, paragraph 4
   quote: However, the average potential of the RA, LA, and LL with respect to lead II among all
     patients were 0.88, 1.61, and 0.22, respectively, which were aligned with the initial
     assumption.
@@ -352,7 +360,7 @@ claims:
 - id: fig6-ra-above-la
   statement: The RA potential is larger than the LA potential in 29 patients, against the
     assumption that the LA dominates.
-  source: Section 4, paragraph 4; Figure 6
+  source: Section 4, paragraph 3; Figure 6
   quote: Our recordings show that the RA had a higher potential than the LA for 29 patients
   data: dataset
   expected:
@@ -360,13 +368,14 @@ claims:
     value: 29
     tolerance: 2.9
   criterion: Per patient, the average of three peak to peak amplitudes of RA and of LA, each
-    relative to lead II (Figure 6 legend), with the readings for segment and beat window of
-    fig7a-wct-amplitude. Reproduced when, under one reading, the count is within tolerance
-    (26 to 31); partially reproduced when it lies outside but is at least 15 patients.
+    relative to lead II (Figure 6 legend), with the readings for segment, beat window and
+    ratio of fig7a-wct-amplitude. Reproduced when, under one reading, the count is within
+    tolerance (26 to 31); partially reproduced when it lies outside but RA exceeds LA in
+    some patients, so that LA dominance does not hold for all (Section 4, paragraph 2).
 - id: fig5-patient13-ra-dominant
   statement: In patient 13 the RA potential (0.4 mV peak to peak) is far larger than the LA (0.07
     mV) and LL (0.04 mV) potentials.
-  source: Section 4, paragraph 3; Figure 5 legend
+  source: Section 4, paragraph 2; Figure 5 legend
   quote: The RA has the peak to peak amplitude of 0.4 mV, while the LA has 0.07 mV, and the LL has
     0.04 mV (patient ID 13).
   data: dataset
@@ -387,7 +396,8 @@ claims:
     figure's segment and beat are not given; readings are (a) the mean over three beats as in
     fig7a-wct-amplitude, (b) a single beat of any segment, (c) the whole first segment.
     Reproduced when, under one reading, all three values are within tolerance; partially
-    reproduced when RA is the largest by at least a factor of 3 but values are outside.
+    reproduced when RA is the largest of the three (Section 4, paragraph 2) but values are
+    outside.
 - id: fig3-patient32-large-wct
   statement: Patient 32 is an example of a WCT that is large relative to lead II.
   source: Section 4, paragraph 1; Figure 3 legend
@@ -410,8 +420,9 @@ claims:
   criterion: Per patient, the polarity of the WCT's QRS (in the window of lead II's QRS), with
     neutral read under threshold (a) 80% or (b) 50% as in the opening comment, on the
     patient's first segment, the peaks averaged over its first three beats (a standard
-    choice). Reproduced when, under one reading, positive patients outnumber negative ones,
-    negative outnumber neutral, neutral patients are fewer than 10% of 92, and patients 44, 50
+    choice). Reproduced when, under one reading, more than half of the patients are positive
+    ("mostly"), negative outnumber neutral, neutral patients are fewer than 10% of 92 (a
+    reading of "a handful", not the paper's number), and patients 44, 50
     and 67 fall in the classes the legend gives. Partially reproduced when the ordering holds
     but an example patient is classed otherwise.
 - id: wct-p-and-t-waves
@@ -428,3 +439,21 @@ claims:
     Patients whose diagnosis names atrial fibrillation or flutter are left out of the P-wave
     count. Reproduced when both waves are present in most patients; partially reproduced when
     only one is.
+checks:
+- date: 2026-12-20
+  kind: agent
+  model: claude-opus-5-5
+  ready: true
+  changes:
+  - fig5-patient13-ra-dominant, fig6-ra-above-la, fig7b-ra-amplitude, fig7c-la-amplitude, fig7d-ll-not-negligible, limb-mean-order and the fig7a-wct-amplitude criterion cited Section 4 paragraphs 3 to 5; Section 4 has four body paragraphs (WCT; limb potentials and Figure 5; three beats and 29 patients; LL and the means), so each source now points one paragraph earlier.
+  - table3-reconstructed-precordials, the equality check for raw flagged leads named no WCT, though only the cleaned WCT is stored; readings (a) cleaned WCT and (b) mean of raw LA, RA, LL are now named, and the flags decide the outcome.
+  - table4-correlation, reading (b) raw needs a raw WCT the dataset does not hold; the criterion and opening comment now take it as the mean of LA-raw, RA-raw and LL-raw (Equation (3)).
+  - fig7a-wct-amplitude, the partial outcome used a largest ratio above 1.5, a threshold not in the paper; removed, so partial is the mean within tolerance with a bound outside, as in fig7b and fig7c.
+  - fig7d-ll-not-negligible, the partial outcome used a largest ratio above 1, not in the paper; removed for the same reason.
+  - fig6-ra-above-la, the partial outcome used at least 15 patients, not in the paper; now RA above LA in some patients, the paper's own conclusion (Section 4, paragraph 2). The ratio readings of fig7a are added, as they can change the per-patient comparison.
+  - fig5-patient13-ra-dominant, the partial outcome used a factor of 3, not in the paper; now RA the largest of the three, as Section 4, paragraph 2 states.
+  - fig4-wct-polarity, "mostly positive" was tested only as positive above negative; now more than half of the patients positive. The 10% bound for "a handful" is marked as a reading.
+  - Open, fig5-patient13-ra-dominant, reading (b) allows a single beat of any segment, a loose reading; the paper does not say which segment or beat Figure 5 shows.
+  - Open, fig3-patient32-large-wct, "large" is undefined; the thresholds (above 1, above the 0.78 mean) are readings, not the paper's.
+  - Open, fig4-wct-polarity and wct-p-and-t-waves, the neutral thresholds (80%, 50%), the 3 SD detection rule and "most patients" are not in the paper; the outcomes rest on them, as the criteria say.
+  - Open, table4-sprague-geers, the paper's equations are missing from the text and Table 4 prints P = 0 with correlations below 1, which the standard metric cannot give; the criterion records the disagreement.
