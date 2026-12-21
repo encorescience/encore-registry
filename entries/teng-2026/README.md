@@ -18,7 +18,7 @@ behavioural experiments (data/data_for_release_exp1-8.zip) and its code with the
 | No CRP variant beats DEE (Figure S6) | Not reproduced (deposited fits) |
 | Decay r above 0, distortion beta below 1 | Reproduced (deposited fits) |
 | Relative prior width about one third | Partially reproduced (deposited fits) |
-| Simulated DEE behaviour matches the data | Partially reproduced (deposited simulations; a change to not reproduced is proposed) |
+| Simulated DEE behaviour matches the data | Not reproduced (deposited simulations) |
 | Parameter recovery (Figure S7) | Reproduced (deposited refits) |
 | Experiments 4 to 7: bias to 2 or 3 clusters; accuracy rises (log2 readings); lures chosen over a Gaussian | Reproduced |
 | DEE recognition model fits best (Figure 4C) | Reproduced (deposited fits) |
