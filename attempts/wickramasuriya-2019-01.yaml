@@ -1,0 +1,187 @@
+schema_version: 3
+id: wickramasuriya-2019-01
+datasets:
+- archive: physionet
+  id: noneeg
+  version: 1.0.0
+  doi: 10.13026/c26q2z
+  relation: primary
+paper: doi:10.3389/fnins.2019.00780
+date: 2026-12-21
+entry: wickramasuriya-2019
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-5
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/50767485557
+inputs: []
+outcomes:
+- claim: table1-participants
+  outcome: reproduced
+  notebook: reproduce_wickramasuriya_2019.ipynb
+  output: claim:table1-participants
+  measured: 6
+  notes: The ages, sexes and BMIs (weight over height squared from subjectinfo.csv) of dataset
+    subjects 1, 5, 8, 9, 12 and 16 match Table 1 for all six; the BMIs are 30.0041, 24.7555,
+    19.3213, 21.7051, 20.1951 and 16.6667, each within 0.01 of the printed value (24.75 and 16.66
+    agree with truncation, not rounding). The WFDB header comments agree with subjectinfo.csv for
+    all 20 subjects. As a note only, the six used subjects do not stand apart from the other 14
+    on simple artifact measures over the psychological part (median jumps above 0.3 uS 2.5
+    against 1.5, accelerometer SD 0.080 against 0.068); subject 18 has EDA below 0.05 uS in 99%
+    of samples and subject 17 has 71 jumps.
+  deviations:
+  - The paper gives no rule for discarding recordings, so the choice of six is not retested, as
+    the criterion says.
+- claim: table2-time-constants
+  outcome: not_reproduced
+  assumed: true
+  notebook: reproduce_wickramasuriya_2019.ipynb
+  output: claim:table2-time-constants
+  measured: [0.722, 0.353, 0.545, 0.676, 0.733, 0.244, 2.004, 2.293, 2.236, 2.327, 1.71, 2.738]
+  notes: Measured values are under the adopted reading (p = 1, resampling a). Of the 12 times, 2
+    are within 10% of Table 2 under resampling (a) (tau_r of participant 1 and tau_d of
+    participant 6) and 2 under resampling (b) (tau_r of participants 1 and 6); with p = 0.5, 1
+    and 0. The criterion needs 6 for a partial outcome, so all readings give not reproduced.
+    Fitted tau_d are 1.51 to 2.86 s and tau_r 0.24 to 1.20 s over all readings; the paper has
+    tau_r above 0.96 s for participants 2 to 4, which no reading finds. The squared error of the
+    10 starts differs widely (spread up to 2.6 for participant 6 under a, 111.5 for participant 5
+    under b), and only 1 to 10 of the 10 starts converged by the stopping rule within 30 rounds,
+    so the fit has several local minima, as the paper's Discussion 3.1 says. The paper's
+    numbers may rest on settings it does not give (p, the FOCUSS+ and GCV-FOCUSS+ settings, the
+    number of starts); the question is for the paper's authors (finding 4) and a reader (the
+    claims header's p = 1). Only the claim's own seed was run, so seed sensitivity is not known.
+  deviations:
+  - The backward counting task is taken as the first 180 s of the CognitiveStress annotation.
+    The annotation covers counting and Stroop together (346 to 364 s); Methods 1.1 says
+    subjects "had to count backwards in 7's beginning at 2,485 for 3 min and then perform the
+    Stroop test", and the project page says the same.
+  - cvxEDA is run on each subject's whole recording, then the counting segment is taken. The
+    paper does not say on which span cvxEDA was run (a standard choice; cvxEDA is local through
+    its 10 s knots).
+  - Assumed p = 1 for the lp penalty, as the claims header names it; p = 0.5 is shown as a
+    reading and gives the same outcome. The paper does not give p (Methods 1.2.2, "We consider
+    lp-norm penalization in this particular formulation"). p = 0.8 was not run, for lack of time.
+  - The FOCUSS+ lambda_max of 1e-3, the IRLS stopping (relative change below 1e-6, at most 60
+    FOCUSS+ and 100 GCV-FOCUSS+ steps, 30 when warm-started), the pruning of IRLS entries below
+    1e-6, 10 random starts uniform in the box and a coordinate-descent stop when tau changes by
+    less than 1e-4 s (at most 30 rounds) are choices; the paper gives none of them.
+  - y0 is estimated by least squares at each step. The interior point step uses scipy's
+    trust-constr method.
+  - GCV-FOCUSS+ in the coordinate descent is started from the previous u, after one FOCUSS+
+    initialisation (Methods 1.2.2, "randomly initializing tau and performing the initialization
+    step for u using FOCUSS+. Thereafter, we proceed with coordinate descent using GCV-FOCUSS+
+    and the interior point method").
+  - The four further seeds the protocol asks for were not run, for lack of time.
+- claim: table2-impulse-counts
+  outcome: partially_reproduced
+  assumed: true
+  notebook: reproduce_wickramasuriya_2019.ipynb
+  output: claim:table2-impulse-counts
+  measured: [121, 113, 73, 64, 314, 167]
+  notes: Under the adopted reading (p = 1, resampling a) the counts are 121, 113, 73, 64, 314 and
+    167, three to nine times the paper's 20, 17, 14, 8, 35 and 28, and none is within 10%. The
+    ranking holds there (participant 4 lowest, 5 highest), which the criterion counts as partial.
+    Under resampling (b) with p = 1 (125, 102, 65, 85, 349, 233) and under p = 0.5 with (a) (40,
+    50, 26, 40, 143, 112) and (b) (82, 60, 29, 39, 142, 83), participant 3 is lowest and the
+    outcome would be not reproduced; the readings of p give different outcomes, and the outcome
+    is the adopted reading's. Participant 5 is highest under all four. The large counts follow
+    from the sparse recovery settings the paper does not give (see table2-time-constants).
+  deviations:
+  - Same deconvolution, segment and choices as table2-time-constants; the outcome rests on the
+    assumed p = 1.
+- claim: table2-goodness-of-fit
+  outcome: reproduced
+  assumed: true
+  notebook: reproduce_wickramasuriya_2019.ipynb
+  output: claim:table2-goodness-of-fit
+  measured: [0.9998, 0.9992, 0.9991, 0.9963, 1.0, 0.9991]
+  notes: R2 (1 - SSE/SST, reading a) exceeds 0.93 for all six participants under every reading;
+    0.9963 to 1.0 with p = 1 and 0.9898 to 0.9994 with p = 0.5, and the squared correlation
+    (reading b) gives the same. The values are above the paper's 0.9399 to 0.9868, which fits
+    the much larger number of impulses fitted (table2-impulse-counts).
+  deviations:
+  - Same deconvolution, segment and choices as table2-time-constants.
+- claim: table3-simulated-recovery
+  outcome: blocked
+  blocked_by: too_large
+  notes: Implemented in scr.py (sim_job) but not run in the notebook. The full notebook, with the
+    Table 3 simulation (30 deconvolutions at p = 1) and the Figure 4 analysis, was run once in a
+    clean environment and did not finish within 75 minutes, beyond the notebook limit of 60; the
+    run was cut off and no output was kept. The time left allowed only the Table 2 part (24
+    deconvolutions, about 10 minutes in the notebook).
+- claim: fig4-participant1
+  outcome: blocked
+  blocked_by: too_large
+  notes: Implemented in scr.py (long_job, arousal, fig4_parts) but not run in the notebook; the
+    full run did not finish within 75 minutes (see table3-simulated-recovery). The recovery of
+    impulses over the long recordings at p = 1 took 15 s to 3 min per recording in development.
+- claim: fig4-participant2
+  outcome: blocked
+  blocked_by: too_large
+  notes: Depends on fig4-participant1, blocked for time.
+- claim: fig4-participant3
+  outcome: blocked
+  blocked_by: too_large
+  notes: Depends on fig4-participant1, blocked for time.
+- claim: fig4-participant4
+  outcome: blocked
+  blocked_by: too_large
+  notes: Depends on fig4-participant1, blocked for time.
+- claim: fig4-participant5
+  outcome: blocked
+  blocked_by: too_large
+  notes: Depends on fig4-participant1, blocked for time.
+- claim: fig4-participant6
+  outcome: blocked
+  blocked_by: too_large
+  notes: Depends on fig4-participant4 and fig4-participant1, blocked for time.
+- claim: fig4-cognitive-above-emotional
+  outcome: blocked
+  blocked_by: too_large
+  notes: Depends on fig4-participant1, blocked for time.
+- claim: fig4-state-follows-hai
+  outcome: blocked
+  blocked_by: too_large
+  notes: Depends on fig4-participant1, blocked for time.
+findings:
+- kind: metadata_insufficient
+  about: data
+  severity: minor
+  statement: The EDA channel's unit is "NU" in every WFDB header. The values (0 to 9.15) are in
+    the range of microsiemens, the unit of the Affectiva Q sensor, but no file or the project
+    page says so.
+  notebook: reproduce_wickramasuriya_2019.ipynb
+  output: finding-eda-unit
+- kind: metadata_insufficient
+  about: data
+  severity: minor
+  statement: The 40 s instruction period before the cognitive tasks is annotated
+    "EmotionalStress", the same label as the horror-movie period, so the label alone does not
+    tell them apart (the project page explains it as "mini-emotional stress"). The counting and
+    Stroop tasks share one "CognitiveStress" annotation, 346 to 364 s long where the description
+    gives 5 min, with no boundary between the two tasks; an analysis of the counting task has to
+    assume its first 3 min.
+  notebook: reproduce_wickramasuriya_2019.ipynb
+  output: finding-period-labels
+- kind: other
+  about: data
+  severity: minor
+  statement: The emotional stress period lasts 355 to 368 s (1 min anticipation and the 5 min
+    clip) in 18 subjects, but 610 s in subject 11 and 601 s in subject 20; nothing in the files
+    or the description explains the longer periods.
+  notebook: reproduce_wickramasuriya_2019.ipynb
+  output: finding-emotional-duration
+- kind: methods_unavailable
+  statement: The paper does not give p of its lp penalty, the FOCUSS+ and GCV-FOCUSS+ settings
+    (the FOCUSS+ lambda schedule, the stopping rules), the number of random tau initialisations,
+    the stopping rule of the coordinate descent, or the EM starting values, and links no code.
+    These settings change the number of impulses several-fold (here 64 to 349 in a 3 min
+    segment at p = 1 and 26 to 143 at p = 0.5, against the paper's 8 to 35) and the fitted rise
+    and decay times. Question for the authors - which p and settings produced Table 2, and could
+    the code be published?
