@@ -1,0 +1,861 @@
+# Claims for Sedlinska, Bolte, Melsaeter, Mittner & Csifcsak (2023), Front. Psychiatry,
+# doi:10.3389/fpsyt.2023.1164208, tested on OSF:73huk.
+# Written by an agent (model "claude-opus-5-5", Claude Code, runner "GitHub Actions"),
+# 2026-12-21, protocol pilot-20 as stated in docs/protocol.md.
+#
+# Text read: the version of record as served by Europe PMC (PMC10203223, open access JATS,
+# flattened to paper/10.3389-fpsyt.2023.1164208.txt), with its supplement Data_Sheet_1.docx
+# (Supplementary Tables 1 to 5; Supplementary Figure 1 is a caption only) flattened into the
+# same file. No PDF was supplied. The display equations of the RL model (Methods, Computational
+# modeling) were lost in the flattening; the Methods describe the model in words, and the
+# criteria below take the model from those words and name what the lost equations would fix.
+#
+# Code: the paper links no code repository. It says "All study materials and data are
+# available at https://osf.io/73huk/", which is the dataset itself; following the run's
+# instructions the reader did not open the dataset's files, so no analysis code was read.
+# Any analysis script in OSF:73huk may settle the details named open below; where it does,
+# the author follows it and cites it (protocol, Reader step 2).
+#
+# Data the paper used: 60 healthy young adults recruited, randomised to active or sham anodal
+# HD-tDCS (30 each). Behaviour analysed for 57 (30 active, 27 sham), after excluding three
+# with fewer than 10% Go or 10% NoGo responses in a block; EEG analysed for 55 (one more
+# excluded from each group for artifacts). One session per participant: three blocks of an
+# orthogonalized Go-NoGo card task, 160 trials each (four cards, each 40 times), a new card
+# set per block. Card types Go-to-Win, NoGo-to-Win, Go-to-Avoid, NoGo-to-Avoid; outcomes +10,
+# 0 or -10 points, with a 1 point cost per Go. Blocks 1 and 3 have 80/20 feedback contingency;
+# block 2 has random (50/50) feedback and is the block in which HD-tDCS (active, 2 mA anode
+# at Fz, 15 min, or sham) is applied. Measured variables: per trial the card, the response
+# (Go or NoGo) and the outcome; at the end of each block 0 to 100 ratings of perceived
+# control and perceived success; at the end a forced-choice guess of real or sham
+# stimulation; EEG (Starstim, 8 channels, Fpz, AFz, Fz, FCz, Cz, F3, F4, TP10, reference
+# TP9) in blocks 1 and 3.
+#
+# Methods common to the criteria, from the Methods: accuracy is correct responses over all
+# trials per card type and block; RBI is Go responses on Win trials over all Go responses,
+# PBS is NoGo responses on Avoid trials over all NoGo responses, PPI is their mean; rmANOVA
+# with Stimulation between and Block (and other factors) within subjects; follow-ups are
+# Cohen's d with bias-corrected and accelerated 95% CIs from 5,000 bootstrap samples
+# (estimation statistics, the paper's ref. 29). MFtheta is cue-locked power at the pooled
+# Fz/FCz/Cz, 175 to 350 ms after the card, mean of the wavelet layers at 5.17, 5.81 and
+# 6.53 Hz, complex Morlet wavelets 1 to 30 Hz in 30 linear steps, c = 3, baseline -300 to
+# -200 ms. The RL model is fitted hierarchically in Stan by HMC, six chains of 1,000 warm-up
+# samples each and 6,000 samples kept, R-hat at most 1.05; a coefficient is relevant when its
+# 95% HDI excludes zero.
+#
+# Details the paper leaves open, used by several criteria (readings named here and in each
+# criterion):
+# - Sphericity correction of the rmANOVAs: the supplement prints fractional df (1.77, 97.08),
+#   so Greenhouse-Geisser or Huynh-Feldt; the text prints some of the same tests with
+#   uncorrected df. Readings (a) Greenhouse-Geisser, (b) Huynh-Feldt, (c) none.
+# - Cohen's d standardiser for within-subject (block against block) follow-ups: (a) the pooled
+#   SD of the two blocks (the default of the estimation-statistics software), (b) the SD of
+#   the paired differences.
+# - RL model: the Pavlovian term enters (a) the Go weight only, W(Go) = Q(Go) + pi V + b,
+#   W(NoGo) = Q(NoGo), as in the task's earlier models (refs. 14, 17), or (b) with opposite
+#   signs in both weights; the reward r used in the updates is (a) the feedback (-10, 0, 10)
+#   or (b) the feedback with the go-cost; initial Q and V are open (0 is the standard
+#   choice); priors, parameter transforms (the scale on which MC is reported) and the coding
+#   of Block and Stimulation in the group-level regression are open, Block coded against
+#   block 1 ("Relative to the first block") with Stimulation interactions read as the
+#   active-minus-sham change in blocks 2 and 3.
+# - EEG pipeline beyond the above: filtering, epoch length, artifact rejection, which trials
+#   are kept (all, or Go and NoGo separately), and the form of the baseline correction
+#   (decibel, percent or subtraction) are not given.
+schema_version: 2
+paper: doi:10.3389/fpsyt.2023.1164208
+claims:
+- id: sample-exclusions
+  statement: Of 60 participants, 57 were analysed behaviourally (30 active, 27 sham), three
+    being excluded for not having at least 10% Go and 10% NoGo responses in each block; two
+    more (one per group) were excluded from the EEG analysis for artifacts.
+  source: Methods, Participants, paragraph 2
+  quote: Three participants were excluded from the analysis for not having at least 10% Go and 10%
+    NoGo responses in each block, resulting in data from 30 participants who received active
+    HD-tDCS ... and 27 sham stimulation
+  expected:
+  - quantity: participants analysed behaviourally
+    value: 57
+    tolerance: 0
+  - quantity: participants excluded by the response criterion
+    value: 3
+    tolerance: 0
+  - quantity: participants in the EEG analysis
+    value: 55
+    tolerance: 0
+  criterion: Counts are exact, so the tolerance is zero. The 10% rule is applied per
+    participant and block to the share of the block's 160 trials with a Go response and with
+    a NoGo response (Methods, Participants); a participant failing it in any block is
+    excluded. The artifact criterion for the EEG exclusions is not given; the EEG count is
+    judged by the EEG files that can be analysed, and this part is reported, not tested.
+- id: blinding
+  statement: The share of participants guessing their stimulation condition correctly did not
+    differ significantly between groups (active 50%, sham 74%; chi-square(1) = 3.47, p =
+    0.062), though 15 active and 7 sham participants guessed active stimulation.
+  source: Results, Blinding success, paragraph 1
+  quote: The percentage of participants guessing their stimulation condition correctly was
+    statistically comparable across groups ... χ 2 (1) = 3.47; p = 0.062
+  statistics:
+  - test: chi-square test
+    statistic: χ2(1) = 3.47
+    p: 0.062
+    n: 30 active and 27 sham participants
+  expected:
+  - quantity: active participants guessing correctly
+    value: 50
+    tolerance: 5
+    unit: '%'
+  - quantity: sham participants guessing correctly
+    value: 74
+    tolerance: 7.4
+    unit: '%'
+  - quantity: chi-square
+    value: 3.47
+    tolerance: 0.347
+  criterion: A claim of absence, judged on the paper's test, a chi-square test of correct
+    against incorrect guesses by group at alpha 0.05. Whether a continuity correction was
+    used is not stated; readings (a) Pearson without correction (which the printed counts
+    give as 3.47), (b) with Yates correction. Reproduced when p >= 0.05 under the reading
+    whose statistic matches; the percentages and counts are reported either way.
+- id: success-ratings-block
+  statement: Perceived success differed between blocks, not between stimulation groups and
+    with no Block by Stimulation interaction; it fell in block 2 and in block 3 rose above
+    block 1.
+  source: Results, Success and control, paragraph 1; Figure 2A
+  quote: Repeated-measures ANOVA showed an effect of Block on the perceived level of success [ F
+    (2,108) = 40.285, p < 0.001, η p 2 = 0.427], but not of Stimulation [ F (1,54) = 0.073, p =
+    0.788, η p 2 = 0.001] or their interaction
+  statistics:
+  - about: Block
+    test: repeated-measures ANOVA
+    statistic: F(2,108) = 40.285
+    p: 0.001
+    p_relation: "<"
+  - about: Stimulation
+    test: repeated-measures ANOVA
+    statistic: F(1,54) = 0.073
+    p: 0.788
+  - about: Block by Stimulation
+    test: repeated-measures ANOVA
+    statistic: F(2,108) = 2.610
+    p: 0.078
+  - about: block 2 against block 1
+    test: Cohen's d, bias-corrected and accelerated bootstrap
+    ci:
+      level: 0.95
+      low: -1.29
+      high: -0.552
+  - about: block 3 against block 1
+    test: Cohen's d, bias-corrected and accelerated bootstrap
+    ci:
+      level: 0.95
+      low: 0.207
+      high: 0.977
+  expected:
+  - quantity: Block F
+    value: 40.285
+    tolerance: 4.03
+  - quantity: Cohen's d, block 2 against block 1
+    value: -0.933
+    tolerance: 0.381
+  - quantity: Cohen's d, block 3 against block 1
+    value: 0.596
+    tolerance: 0.389
+  criterion: Success ratings (0 to 100, end of each block) in a rmANOVA with Block within and
+    Stimulation between subjects (Methods, Experimental procedure and Model-agnostic
+    analysis). The df (1,54) imply 56 participants, one fewer than the behavioural sample; the
+    paper does not say who is missing, so the test is run on every participant of the 57 with
+    all three ratings. The d tolerances are the distance to the farther bound of the paper's
+    95% CI; the claim's d values hold when they fall inside the CI. Readings for d are (a)
+    pooled SD of the two blocks and (b) SD of the differences, pooled over both groups.
+    Reproduced when the Block effect has p < 0.001, Stimulation and the interaction have p >=
+    0.05 (the paper's test, for the absences), and under one reading block 2 is below and
+    block 3 above block 1 with d values inside the CIs. Partially reproduced when the ANOVA
+    pattern holds but a d falls outside its CI.
+- id: control-ratings-block
+  statement: Perceived control over feedback differed between blocks, not between groups and
+    with no Block by Stimulation interaction; it was lowest in block 2 and recovered in block 3.
+  source: Results, Success and control, paragraph 2; Figure 2B
+  quote: Similarly, reported perceived control over feedback differed between blocks [ F (2,108) =
+    17.867, p < 0.001, η p 2 = 0.249], but not between groups ... It was again lowest in the
+    second block ( d = −0.643, 95% CI [−1.050, −0.238]) and recovered in the third block
+  statistics:
+  - about: Block
+    test: repeated-measures ANOVA
+    statistic: F(2,108) = 17.867
+    p: 0.001
+    p_relation: "<"
+  - about: Stimulation
+    test: repeated-measures ANOVA
+    statistic: F(1,54) = 0.007
+    p: 0.934
+  - about: Block by Stimulation
+    test: repeated-measures ANOVA
+    statistic: F(2,108) = 1.268
+    p: 0.286
+  - about: block 2 against block 1
+    test: Cohen's d, bias-corrected and accelerated bootstrap
+    ci:
+      level: 0.95
+      low: -1.05
+      high: -0.238
+  expected:
+  - quantity: Block F
+    value: 17.867
+    tolerance: 1.79
+  - quantity: Cohen's d, block 2 against block 1
+    value: -0.643
+    tolerance: 0.407
+  criterion: Control ratings analysed as in success-ratings-block, with its readings for the
+    sample and for d. The paper prints the block 3 effect as d = -0.933, 95% CI [-1.240,
+    0.652], the same d as the success block 2 effect and a CI not centred on it, beside the
+    word "recovered"; it is taken as a misprint and not used as an expected value. "Recovered"
+    is read as block 3 above block 2. Reproduced when the Block effect has p < 0.001,
+    Stimulation and the interaction p >= 0.05, block 2 is the lowest block with d (against
+    block 1) inside the CI, and block 3 is above block 2. The block 3 against block 1 d is
+    reported.
+- id: ppi-stimulation-block2
+  statement: The Pavlovian performance index was higher under active HD-tDCS (main effect of
+    Stimulation, p = 0.047), with a Block by Stimulation interaction (p = 0.031) due to higher
+    PPI in the active group in block 2 (d = 0.672).
+  source: Results, Pavlovian performance index, paragraph 1; Figure 3; Supplementary Table 1
+  quote: For the Pavlovian performance index (PPI), the rmANOVA revealed a Stimulation effect [ F
+    (1,55) = 4.117, p = 0.047, η p 2 = 0.070], as well as a significant Block × Stimulation
+    interaction ... which was due to higher PPI during the second block for the group receiving
+    active HD-tCDS than the sham stimulation ( d = 0.672, 95% CI [0.081, 1.220]
+  statistics:
+  - about: Stimulation
+    test: repeated-measures ANOVA
+    statistic: F(1,55) = 4.117
+    p: 0.047
+  - about: Block by Stimulation
+    test: repeated-measures ANOVA
+    statistic: F(1.77,97.08) = 3.802
+    p: 0.031
+  - about: active against sham, block 2
+    test: Cohen's d, bias-corrected and accelerated bootstrap
+    ci:
+      level: 0.95
+      low: 0.081
+      high: 1.22
+    n: 30 active and 27 sham participants
+  expected:
+  - quantity: Stimulation F
+    value: 4.117
+    tolerance: 0.412
+  - quantity: Block by Stimulation F
+    value: 3.802
+    tolerance: 0.38
+  - quantity: Cohen's d, active against sham, block 2
+    value: 0.672
+    tolerance: 0.591
+  criterion: PPI, RBI and PBS per participant and block as the Methods define them. The
+    rmANOVA of Supplementary Table 1 has Stimulation between, and Block (1 to 3) and Index
+    (RBI against PBS) within subjects, so that the PPI effects are the effects not involving
+    Index; the text's "Block × Stimulation × Pavlovian performance index (i.e., RBI vs. PBS)"
+    confirms this design. Readings for the design are (a) this three-factor model and (b) a
+    two-factor model of PPI itself (Block by Stimulation, the Methods' wording), which gives
+    the same Stimulation and Block effects with a different error term; and for sphericity,
+    Greenhouse-Geisser, Huynh-Feldt or none. The d is between groups, standardised by the
+    pooled SD. Reproduced when, under one reading, the Stimulation effect and the Block by
+    Stimulation interaction both have p < 0.05 and the block 2 d is positive and inside the
+    CI. Partially reproduced when one of the two effects holds with the block 2 difference
+    in the stated direction.
+- id: ppi-index-effects
+  statement: In the PPI rmANOVA over three blocks, Block (p = 0.017) and Block by Index (p =
+    0.024) were significant, while Index, Index by Stimulation and the three-way Block by
+    Stimulation by Index interaction (p = 0.363) were not.
+  source: Supplementary Table 1; Results, Pavlovian performance index, paragraph 1
+  quote: The interaction between Block × Stimulation × Pavlovian performance index (i.e., RBI vs.
+    PBS) was not significant
+  statistics:
+  - about: Block
+    test: repeated-measures ANOVA
+    statistic: F(1.77,97.08) = 4.466
+    p: 0.017
+  - about: Index
+    test: repeated-measures ANOVA
+    statistic: F(1,55) = 2.571
+    p: 0.115
+  - about: Index by Stimulation
+    test: repeated-measures ANOVA
+    statistic: F(1,55) = 2.814
+    p: 0.099
+  - about: Block by Index
+    test: repeated-measures ANOVA
+    statistic: F(1.73,95.16) = 4.145
+    p: 0.024
+  - about: Block by Index by Stimulation
+    test: repeated-measures ANOVA
+    statistic: F(1.73,95.16) = 0.997
+    p: 0.363
+  expected:
+  - quantity: Block F
+    value: 4.466
+    tolerance: 0.447
+  - quantity: Block by Index F
+    value: 4.145
+    tolerance: 0.415
+  - quantity: Block by Index by Stimulation F
+    value: 0.997
+    tolerance: 0.1
+  depends_on:
+  - ppi-stimulation-block2
+  criterion: The three-factor rmANOVA of ppi-stimulation-block2, reading (a), with its
+    sphericity readings. Reproduced when Block and Block by Index have p < 0.05 and Index,
+    Index by Stimulation and the three-way interaction have p >= 0.05 (the paper's test, for
+    the absences); partially reproduced when the significant effects hold but an absence does
+    not, or the reverse.
+- id: ppi-pre-post
+  statement: Comparing blocks 1 and 3 only, PPI changed with Block (p = 0.010) but showed no
+    Stimulation effect (p = 0.468) and no Block by Stimulation interaction (p = 0.789), so the
+    stimulation effect on PPI did not carry over to block 3.
+  source: Supplementary Table 2; Results, Model-based analysis, paragraph 1
+  quote: Thus, in contrast to PPI, the model-based Pavlovian parameter not only increased during
+    active HD-tDCS, but also showed a transfer effect in block 3
+  statistics:
+  - about: Block
+    test: repeated-measures ANOVA
+    statistic: F(1,55) = 7.224
+    p: 0.01
+  - about: Stimulation
+    test: repeated-measures ANOVA
+    statistic: F(1,55) = 0.534
+    p: 0.468
+  - about: Block by Stimulation
+    test: repeated-measures ANOVA
+    statistic: F(1,55) = 0.072
+    p: 0.789
+  expected:
+  - quantity: Block F
+    value: 7.224
+    tolerance: 0.722
+  criterion: The rmANOVA of Supplementary Table 2, Block (1 against 3) and Index within,
+    Stimulation between subjects. The table does not give the direction of the Block effect;
+    it is read as PPI lower in block 3, from the Conclusion's "progressive decrease of
+    Pavlovian bias", and the direction is reported. Reproduced when Block has p < 0.05 and
+    Stimulation and Block by Stimulation have p >= 0.05 (the paper's test, for the
+    absences). The table's Index by Stimulation row (F = 0.011, p = 0.170) is internally
+    inconsistent and is not used.
+- id: accuracy-congruence-stimulation
+  statement: Response accuracy showed no main effect of Stimulation, but Congruence by
+    Stimulation and Block by Congruence by Stimulation interactions; in block 2 the active
+    group was more accurate on congruent cards (d = 0.563) and tended to be less accurate on
+    incongruent cards (d = -0.352).
+  source: Results, Accuracy, paragraph 1; Figure 4A; Supplementary Table 3
+  quote: There was a significant interaction of Congruence × Stimulation [ F (1,55) = 5.321, p =
+    0.025, η p 2 = 0.088] and Block × Congruence × Stimulation [ F (1.72,110) = 3.900, p =
+    0.029, η p 2 = 0.066]. Follow-up estimation plots ( Figure 4A ) indicated higher accuracy for
+    congruent cards in block 2 for the active tDCS group ( d = 0.563, 95% CI [0.170, 0.961])
+  statistics:
+  - about: Stimulation
+    test: repeated-measures ANOVA
+    statistic: F(1,55) = 0.509
+    p: 0.478
+  - about: Congruence by Stimulation
+    test: repeated-measures ANOVA
+    statistic: F(1,55) = 5.321
+    p: 0.025
+  - about: Block by Congruence by Stimulation
+    test: repeated-measures ANOVA
+    statistic: F(1.72,94.47) = 3.900
+    p: 0.029
+  - about: active against sham, congruent cards, block 2
+    test: Cohen's d, bias-corrected and accelerated bootstrap
+    ci:
+      level: 0.95
+      low: 0.17
+      high: 0.961
+  - about: active against sham, incongruent cards, block 2
+    test: Cohen's d, bias-corrected and accelerated bootstrap
+    ci:
+      level: 0.95
+      low: -0.734
+      high: 0.02
+  expected:
+  - quantity: Congruence by Stimulation F
+    value: 5.321
+    tolerance: 0.532
+  - quantity: Block by Congruence by Stimulation F
+    value: 3.9
+    tolerance: 0.39
+  - quantity: Cohen's d, congruent cards, block 2
+    value: 0.563
+    tolerance: 0.398
+  - quantity: Cohen's d, incongruent cards, block 2
+    value: -0.352
+    tolerance: 0.382
+  criterion: Accuracy per participant, card type and block (Methods, Model-agnostic analysis),
+    with the correct response of each card fixed by its label, also in block 2. A rmANOVA
+    with Block, Congruence (Go-to-Win and NoGo-to-Avoid against NoGo-to-Win and Go-to-Avoid)
+    and Valence (Win against Avoid) within and Stimulation between subjects, as Supplementary
+    Table 3 lists; sphericity readings as above (the text's df 1.72,110 and the table's
+    1.72,94.47 differ; the table's is taken). Congruent and incongruent accuracy in a block
+    are the means over the two cards of each kind. The d values are between groups with
+    pooled SD, CI tolerances to the farther bound. Reproduced when the Stimulation main
+    effect has p >= 0.05, both interactions have p < 0.05, and the block 2 congruent d is
+    positive and inside its CI; the incongruent d (a tendency in the paper) is reported.
+    Partially reproduced when one of the two interactions holds with the block 2 congruent
+    difference in the stated direction.
+- id: accuracy-no-transfer
+  statement: Stimulation did not affect accuracy in block 3, for congruent (d = 0.113) or
+    incongruent cards (d = -0.120).
+  source: Results, Accuracy, paragraph 1; Figure 4A
+  quote: No transfer effects from block 2 to block 3 were observed, as on the third block, there
+    was no Stimulation effect for both congruent ( d = 0.113 95.0% CI [−0.254, 0.498]) and
+    incongruent cards ( d = −0.120, 95.0% CI [−0.481, 0.264])
+  statistics:
+  - about: active against sham, congruent cards, block 3
+    test: Cohen's d, bias-corrected and accelerated bootstrap
+    ci:
+      level: 0.95
+      low: -0.254
+      high: 0.498
+  - about: active against sham, incongruent cards, block 3
+    test: Cohen's d, bias-corrected and accelerated bootstrap
+    ci:
+      level: 0.95
+      low: -0.481
+      high: 0.264
+  depends_on:
+  - accuracy-congruence-stimulation
+  criterion: A claim of absence, judged on the paper's test, the bootstrap 95% CI of Cohen's d
+    (active against sham, pooled SD, 5,000 resamples, bias-corrected and accelerated) for
+    block 3 congruent and incongruent accuracy, measures as in
+    accuracy-congruence-stimulation. Reproduced when both CIs include zero; not reproduced
+    when either excludes it. The d values are reported.
+- id: accuracy-valence-stimulation
+  statement: A Congruence by Valence by Stimulation interaction (p = 0.032) reflected higher
+    accuracy on Go-to-Win cards in the active group (d = 0.421), a tendency to lower accuracy
+    on NoGo-to-Win cards (d = -0.274), and similar performance on Avoid cards.
+  source: Results, Accuracy, paragraph 2; Figure 4B; Supplementary Table 3
+  quote: We also found a significant Congruence × Valence × Stimulation interaction [ F (1,55) =
+    4.821, p = 0.032, η p 2 = 0.081]. Estimation plots revealed higher accuracy on congruent
+    winning cards (Go-to-Win) for the active HD-tDCS vs. the sham group ( d = 0.421, 95% CI
+    [0.107, 0.738])
+  statistics:
+  - about: Congruence by Valence by Stimulation
+    test: repeated-measures ANOVA
+    statistic: F(1,55) = 4.821
+    p: 0.032
+  - about: Go-to-Win, active against sham
+    test: Cohen's d, bias-corrected and accelerated bootstrap
+    ci:
+      level: 0.95
+      low: 0.107
+      high: 0.738
+  - about: NoGo-to-Win, active against sham
+    test: Cohen's d, bias-corrected and accelerated bootstrap
+    ci:
+      level: 0.95
+      low: -0.583
+      high: 0.024
+  - about: NoGo-to-Avoid, active against sham
+    test: Cohen's d, bias-corrected and accelerated bootstrap
+    ci:
+      level: 0.95
+      low: -0.144
+      high: 0.476
+  - about: Go-to-Avoid, active against sham
+    test: Cohen's d, bias-corrected and accelerated bootstrap
+    ci:
+      level: 0.95
+      low: -0.268
+      high: 0.338
+  expected:
+  - quantity: Congruence by Valence by Stimulation F
+    value: 4.821
+    tolerance: 0.482
+  - quantity: Cohen's d, Go-to-Win
+    value: 0.421
+    tolerance: 0.317
+  - quantity: Cohen's d, NoGo-to-Win
+    value: -0.274
+    tolerance: 0.309
+  - quantity: Cohen's d, NoGo-to-Avoid
+    value: 0.167
+    tolerance: 0.311
+  - quantity: Cohen's d, Go-to-Avoid
+    value: 0.037
+    tolerance: 0.305
+  depends_on:
+  - accuracy-congruence-stimulation
+  criterion: The rmANOVA of accuracy-congruence-stimulation. The interaction does not involve
+    Block, and the paper does not say how the per-card d values treat blocks; readings are
+    (a) each participant's accuracy per card type averaged over the three blocks, (b) over
+    blocks 1 and 3 only (the controllable blocks), (c) correct over all trials of the card
+    type pooled across blocks (the same as (a) with equal trials per block). Reproduced when
+    the three-way interaction has p < 0.05 and, under one reading, the Go-to-Win d is
+    positive with its 95% CI excluding zero and the two Avoid CIs include zero. Partially
+    reproduced when the interaction holds but the follow-up pattern does not.
+- id: accuracy-other-effects
+  statement: Accuracy differed across blocks (p < 0.001) and was higher on congruent than
+    incongruent cards (p < 0.001), with Congruence by Valence (p = 0.005), Block by
+    Congruence (p = 0.016) and Block by Congruence by Valence (p = 0.024) interactions.
+  source: Supplementary Table 3
+  inferred: Numbers from Supplementary Table 3; the text says only that effects without
+    Stimulation were of secondary interest. The direction of the Congruence effect is not
+    printed and is read from the task's design (Pavlovian-congruent cards are easier).
+  statistics:
+  - about: Block
+    test: repeated-measures ANOVA
+    statistic: F(1.79,98.42) = 93.274
+    p: 0.001
+    p_relation: "<"
+  - about: Congruence
+    test: repeated-measures ANOVA
+    statistic: F(1,55) = 22.547
+    p: 0.001
+    p_relation: "<"
+  - about: Congruence by Valence
+    test: repeated-measures ANOVA
+    statistic: F(1,55) = 8.528
+    p: 0.005
+  - about: Block by Congruence
+    test: repeated-measures ANOVA
+    statistic: F(1.72,94.47) = 4.643
+    p: 0.016
+  - about: Block by Congruence by Valence
+    test: repeated-measures ANOVA
+    statistic: F(1.94,106.94) = 3.899
+    p: 0.024
+  expected:
+  - quantity: Block F
+    value: 93.274
+    tolerance: 9.33
+  - quantity: Congruence F
+    value: 22.547
+    tolerance: 2.25
+  - quantity: Congruence by Valence F
+    value: 8.528
+    tolerance: 0.853
+  depends_on:
+  - accuracy-congruence-stimulation
+  criterion: The rmANOVA of accuracy-congruence-stimulation. Reproduced when the five effects
+    have p < 0.05 with congruent accuracy above incongruent; partially reproduced when three
+    or four do.
+- id: eeg-theta-null
+  statement: Cue-locked mid-frontal theta power showed no significant effects of Stimulation,
+    Block or Congruency; the Block by Congruence by Stimulation interaction was a tendency (p =
+    0.077), from higher theta in the active group after stimulation, with a group d of 0.317
+    whose CI included zero.
+  source: Results, EEG results, paragraph 1; Figures 5 and 6; Supplementary Table 4
+  quote: In contrast to our hypothesis regarding stronger anticipated MFθ power for the active
+    HD-tDCS group in Blocks 2 and 3, we found no significant effects of Stimulation, Block, or
+    Congruency. Instead, there was a tendency toward the three-way interaction between Block ×
+    Congruence × Stimulation [ F (1,53) = 3.259, p = 0.077, η p 2 = 0.007]
+  statistics:
+  - about: Stimulation
+    test: repeated-measures ANOVA
+    statistic: F(1,53) = 0.030
+    p: 0.864
+  - about: Block
+    test: repeated-measures ANOVA
+    statistic: F(1,53) = 2.380
+    p: 0.129
+  - about: Congruence
+    test: repeated-measures ANOVA
+    statistic: F(1,53) = 0.186
+    p: 0.668
+  - about: Block by Congruence by Stimulation
+    test: repeated-measures ANOVA
+    statistic: F(1,53) = 3.259
+    p: 0.077
+    n: 29 active and 26 sham participants
+  - about: active against sham, post-stimulation
+    test: Cohen's d, bias-corrected and accelerated bootstrap
+    ci:
+      level: 0.95
+      low: -0.206
+      high: 0.82
+  expected:
+  - quantity: Block by Congruence by Stimulation F
+    value: 3.259
+    tolerance: 0.326
+  - quantity: Cohen's d, active against sham post-stimulation
+    value: 0.317
+    tolerance: 0.523
+  criterion: MFtheta per participant, block (1 and 3) and congruency (Methods, Preprocessing of
+    the EEG data), in a rmANOVA with Block and Congruency within and Stimulation between
+    subjects, 55 participants. The EEG steps the Methods do not give (filtering, epochs,
+    artifact rejection, trials kept, baseline form) are open; the baseline is run as (a)
+    decibel, (b) percent change and (c) subtraction, with otherwise standard choices stated
+    as assumptions. The d is read as (a) block 3 incongruent trials, active against sham,
+    from the Figure 5 remark on Pavlovian-incongruent cards, or (b) block 3 pooled over
+    congruency. Absences are judged on the paper's test. Reproduced when no main effect and
+    no two-way interaction has p < 0.05 and the three-way interaction is not significant at
+    0.05; not reproduced when any is. The three-way F, its direction and the d are reported.
+  data: dataset
+- id: model-pi
+  statement: Relative to block 1, the Pavlovian parameter pi fell in block 2 (MC = -0.233) and
+    block 3 (MC = -0.389); active HD-tDCS counteracted this, raising pi during (MC = 0.329)
+    and after stimulation (MC = 0.273).
+  source: Results, Model-based analysis, paragraph 1; Figure 7A
+  quote: Relative to the first block, the Pavlovian parameter π decreased relevantly with loss of
+    control in block 2 (MC = −0.233, 95% HDI [−0.302, −0.157], ER ⊖ = ∞), and the same pattern
+    carried over to the third block ... This effect was counteracted by HD-tDCS, leading to an
+    increase in π during (MC = 0.329, 95% HDI [0.233, 0.427], ER ⊕ = ∞) and following
+    stimulation
+  statistics:
+  - about: block 2 against block 1
+    test: posterior mean change, 95% HDI
+    ci:
+      level: 0.95
+      low: -0.302
+      high: -0.157
+  - about: block 3 against block 1
+    test: posterior mean change, 95% HDI
+    ci:
+      level: 0.95
+      low: -0.465
+      high: -0.313
+  - about: active HD-tDCS, block 2
+    test: posterior mean change, 95% HDI
+    ci:
+      level: 0.95
+      low: 0.233
+      high: 0.427
+  - about: active HD-tDCS, block 3
+    test: posterior mean change, 95% HDI
+    ci:
+      level: 0.95
+      low: 0.17
+      high: 0.38
+  expected:
+  - quantity: MC block 2
+    value: -0.233
+    tolerance: 0.076
+  - quantity: MC block 3
+    value: -0.389
+    tolerance: 0.076
+  - quantity: MC HD-tDCS block 2
+    value: 0.329
+    tolerance: 0.098
+  - quantity: MC HD-tDCS block 3
+    value: 0.273
+    tolerance: 0.107
+  criterion: The hierarchical Bayesian RL model of the Methods (Computational modeling), fitted
+    in Stan with six chains, 1,000 warm-up samples each and 6,000 kept, R-hat at most 1.05.
+    Per participant and block, parameters pi, beta, alpha and b; V and the eight Q values
+    updated by prediction error with learning rate alpha; p(Go) a softmax of the weights,
+    with beta as its temperature; Block, Stimulation and their interactions entered as
+    group-level regressors. Open, with the readings run, are the form of the Pavlovian term (a)
+    Go weight only, (b) both weights; the reward (a) feedback only, (b) with go-cost; the
+    Block coding (block 1 as reference, the paper's "relative to the first block") with
+    Stimulation coded (a) 0 for sham and 1 for active, (b) -0.5 and 0.5; priors and
+    parameter transforms standard weakly informative choices (normal priors on the
+    unbounded scale, pi and alpha logistic, beta exponential), stated as assumptions,
+    since the MC values are on the regression scale, which the paper does not name.
+    Tolerances are the distance to the farther HDI bound. Reproduced when, under one
+    reading, the four HDIs have the paper's signs and exclude zero; the MC values within
+    tolerance are reported as a second level of agreement. Partially reproduced when the
+    two block effects or the two stimulation effects, but not all four, hold.
+- id: model-go-bias
+  statement: Loss of control raised the go-bias b in block 2 (MC = 0.406), which did not carry
+    over to block 3; active HD-tDCS lowered go-bias during (MC = -0.585) and after stimulation
+    (MC = -1.23).
+  source: Results, Model-based analysis, paragraph 2; Figure 7B
+  quote: The loss of control condition led to an increased go-bias (b) parameter (MC = 0.406, 95%
+    HDI [0.092, 0.721], ER ⊕ = 161). This effect did not carry over to the third block
+    ... The active HD-tDCS group showed substantially lower go-bias during (MC = −0.585, 95% HDI
+    [−0.993, −0.144], ER ⊖ = 299) and after stimulation
+  statistics:
+  - about: block 2 against block 1
+    test: posterior mean change, 95% HDI
+    ci:
+      level: 0.95
+      low: 0.092
+      high: 0.721
+  - about: block 3 against block 1
+    test: posterior mean change, 95% HDI
+    ci:
+      level: 0.95
+      low: -0.321
+      high: 0.329
+  - about: active HD-tDCS, block 2
+    test: posterior mean change, 95% HDI
+    ci:
+      level: 0.95
+      low: -0.993
+      high: -0.144
+  - about: active HD-tDCS, block 3
+    test: posterior mean change, 95% HDI
+    ci:
+      level: 0.95
+      low: -1.65
+      high: -0.792
+  expected:
+  - quantity: MC block 2
+    value: 0.406
+    tolerance: 0.315
+  - quantity: MC block 3
+    value: -0.0026
+    tolerance: 0.332
+  - quantity: MC HD-tDCS block 2
+    value: -0.585
+    tolerance: 0.441
+  - quantity: MC HD-tDCS block 3
+    value: -1.23
+    tolerance: 0.438
+  depends_on:
+  - model-pi
+  criterion: The model fit of model-pi, with its readings. Reproduced when, under one reading,
+    the block 2 and both HD-tDCS HDIs exclude zero with the paper's signs and the block 3
+    HDI includes zero; partially reproduced when two or three of these four hold.
+- id: model-learning-rate
+  statement: The learning rate alpha did not change under loss of control but rose in block 3
+    (MC = 0.330); under active HD-tDCS it tended to fall in block 2 and was clearly lower than
+    sham in block 3 (MC = -0.233).
+  source: Results, Model-based analysis, paragraph 3; Figure 7C
+  quote: The learning rate parameter α did not change under loss of control (MC = 0.0765, 95% HDI
+    [−0.0581, 0.226], ER ⊕ = 5.81), but increased in the third block (MC = 0.330, 95% HDI [0.181,
+    0.488], ER ⊕ = ∞)
+  statistics:
+  - about: block 2 against block 1
+    test: posterior mean change, 95% HDI
+    ci:
+      level: 0.95
+      low: -0.0581
+      high: 0.226
+  - about: block 3 against block 1
+    test: posterior mean change, 95% HDI
+    ci:
+      level: 0.95
+      low: 0.181
+      high: 0.488
+  - about: active HD-tDCS, block 2
+    test: posterior mean change, 95% HDI
+    ci:
+      level: 0.95
+      low: -0.316
+      high: 0.0561
+  - about: active HD-tDCS, block 3
+    test: posterior mean change, 95% HDI
+    ci:
+      level: 0.95
+      low: -0.474
+      high: -0.00662
+  expected:
+  - quantity: MC block 3
+    value: 0.33
+    tolerance: 0.158
+  - quantity: MC HD-tDCS block 3
+    value: -0.233
+    tolerance: 0.241
+  depends_on:
+  - model-pi
+  criterion: The model fit of model-pi, with its readings. Reproduced when, under one reading,
+    the block 2 HDI includes zero, the block 3 HDI excludes zero and is positive, and the
+    block 3 HD-tDCS HDI excludes zero and is negative; the block 2 HD-tDCS effect (a
+    tendency, ER 9.60) is reported. Partially reproduced when two of the three hold.
+- id: model-temperature
+  statement: The temperature beta fell under loss of control (MC = -0.504) and stayed low in
+    block 3 (MC = -0.448); under active HD-tDCS the fall was smaller in block 2 (MC = 0.180)
+    and beta was higher after stimulation (MC = 0.216).
+  source: Results, Model-based analysis, paragraph 4; Figure 7D
+  quote: The temperature parameter β decreased under loss of control (MC = −0.504, 95% HDI [−0.633,
+    −0.367], ER ⊖ = ∞) and remained low on block 3 (MC = −0.448, 95% HDI [−0.571, −0.322], ER ⊖ =
+    ∞). The reduction in parameter β was less pronounced under active HD-tDCS (MC = 0.180, 95%
+    HDI [0.00740, 0.349]
+  statistics:
+  - about: block 2 against block 1
+    test: posterior mean change, 95% HDI
+    ci:
+      level: 0.95
+      low: -0.633
+      high: -0.367
+  - about: block 3 against block 1
+    test: posterior mean change, 95% HDI
+    ci:
+      level: 0.95
+      low: -0.571
+      high: -0.322
+  - about: active HD-tDCS, block 2
+    test: posterior mean change, 95% HDI
+    ci:
+      level: 0.95
+      low: 0.0074
+      high: 0.349
+  - about: active HD-tDCS, block 3
+    test: posterior mean change, 95% HDI
+    ci:
+      level: 0.95
+      low: 0.0396
+      high: 0.389
+  expected:
+  - quantity: MC block 2
+    value: -0.504
+    tolerance: 0.137
+  - quantity: MC block 3
+    value: -0.448
+    tolerance: 0.126
+  - quantity: MC HD-tDCS block 2
+    value: 0.18
+    tolerance: 0.173
+  - quantity: MC HD-tDCS block 3
+    value: 0.216
+    tolerance: 0.176
+  depends_on:
+  - model-pi
+  criterion: The model fit of model-pi, with its readings. The paper calls beta a temperature
+    (randomness of choice) and the Discussion reads its rise as more exploration; whether
+    beta multiplies or divides the weights in the softmax is in the lost equations, so both
+    are run, and the sign of the result is read in the paper's direction (higher beta, more
+    random choice). Reproduced when, under one reading, the four HDIs exclude zero with the
+    paper's signs; partially reproduced when the two block effects or the two HD-tDCS
+    effects, but not all four, hold.
+- id: pi-theta-mixed-model
+  statement: In a mixed-effects regression of the model-based pi on Stimulation, Block and
+    mid-frontal theta, the increase in pi from block 1 to block 3 was confined to the active
+    group (Stimulation by Block, p < 0.001) and was not mediated by theta (no theta term
+    significant).
+  source: Results, Model-based analysis, paragraph 1; Supplementary Table 5 and Supplementary
+    Figure 1
+  quote: While this analysis confirmed the increase in PB from pre- to post-stimulation in the
+    active HD-tDCS group only, this effect was not mediated by MFθ power
+  statistics:
+  - about: Stimulation by Block
+    test: linear mixed-effects model
+    statistic: estimate 0.053, SE 0.002, t = 32.867
+    p: 0.001
+    p_relation: "<"
+  - about: Theta
+    test: linear mixed-effects model
+    statistic: t = 1.368
+    p: 0.178
+  - about: Stimulation by Theta
+    test: linear mixed-effects model
+    statistic: t = -0.751
+    p: 0.456
+  - about: Block by Theta
+    test: linear mixed-effects model
+    statistic: t = 1.645
+    p: 0.106
+  - about: Stimulation by Block by Theta
+    test: linear mixed-effects model
+    statistic: t = 1.499
+    p: 0.14
+  expected:
+  - quantity: Stimulation by Block estimate
+    value: 0.053
+    tolerance: 0.0053
+  - quantity: Stimulation estimate
+    value: -0.063
+    tolerance: 0.0063
+  - quantity: Block estimate
+    value: 0.018
+    tolerance: 0.0018
+  depends_on:
+  - model-pi
+  - eeg-theta-null
+  criterion: Fixed effects Stimulation, Block (1 and 3), MFtheta and their interactions,
+    random intercept per participant, outcome the per-participant, per-block pi (Results,
+    Model-based analysis; Supplementary Table 5), on the 55 participants with EEG. Open, with
+    readings run, are the pi point estimate (a) posterior mean, (b) posterior median, on the
+    probability scale; theta (a) averaged over congruency, (b) incongruent trials only;
+    coding (a) effect coding of Stimulation and Block (plus and minus 1, as the positive
+    Block estimate with a negative Stimulation estimate suggests), (b) treatment coding;
+    degrees of freedom by Satterthwaite. The estimates depend on the coding, so they are
+    matched under the reading that fits and reported under the others. Reproduced when the
+    Stimulation by Block term has p < 0.05 in the direction of a larger block 1 to block 3
+    rise of pi in the active group, and no term involving theta has p < 0.05 (the paper's
+    test, for the absences). Partially reproduced when only one of the two parts holds.
