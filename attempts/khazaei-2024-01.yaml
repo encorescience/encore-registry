@@ -1,0 +1,301 @@
+schema_version: 3
+id: khazaei-2024-01
+datasets:
+- archive: physionet
+  id: multimodal-nback-music
+  version: 1.0.0
+  doi: 10.13026/6vh4-dk68
+  relation: primary
+paper: doi:10.3389/fnins.2024.1406814
+date: 2026-12-20
+entry: khazaei-2024
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-5
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/50690963157
+outcomes:
+- claim: hai-music-differs
+  outcome: reproduced
+  assumed: true
+  notebook: reproduce_khazaei_2024.ipynb
+  output: claim:hai-music-differs
+  notes: With impulses from SCR peaks of the phasic component (reading b) and the HAI median over
+    the whole experiment (reading a), all 10 calming against exciting sign tests have p < 0.01
+    (largest 1e-09, participant 3, 3-back), with the decoder run to convergence and with it capped
+    at 1000 iterations. With deconvolution impulses (reading a) 8 of 10 do (participant 1, 3-back,
+    p = 0.33; participant 3, 1-back, p = 0.26). With the median within each session 3 or 4 of 10
+    do. Under the reproducing reading the exciting HAI is higher for participants 2 and 3 and lower
+    for 1, 4 and 5. The signed-rank variant gives p below 3e-17 for all 10 under that reading.
+  deviations:
+  - The paper does not say how arousal events and their amplitudes are taken from skin
+    conductance (Methods 2.3.1 cites Wickramasuriya and Faghih without the procedure). Both
+    readings of the claims file are run. Reading (a) deconvolves the 4 Hz signal with a Bateman
+    response of fixed time constants (0.75 s and 2 s, the defaults of continuous decomposition
+    analysis), where the cited works estimate the response per participant; reading (b) takes
+    SCR peaks of the signal minus a 0.05 Hz low-pass level. Both keep events of at least 0.01
+    (the usual minimum SCR amplitude). These are assumptions.
+  - The time step j is 0.25 s (claims file header); skin conductance is averaged in 0.25 s bins,
+    and 39 bins of participant 5 (subject 11) with dropouts (below 0.05) or jumps are interpolated.
+  - The decoder spans the whole experiment, from 5 s before the first block to 12 s after the
+    last trial onset, as "a0 is the average probability of observing an impulse during the
+    experiment" (Methods 2.3.1) implies. EM is run to a relative parameter change below 1e-6
+    ("until convergence", supplement 1.1); a 1000-iteration cap is shown as a variant and gives
+    the same counts.
+  - Trials are paired in order of occurrence (claims file reading a, identical to reading b here).
+- claim: hai-music-medians-separate
+  outcome: reproduced
+  assumed: true
+  notebook: reproduce_khazaei_2024.ipynb
+  output: claim:hai-music-medians-separate
+  notes: Under impulses (b) and the whole-experiment median, both calming medians lie outside both
+    exciting interquartile ranges for all 5 participants; the 1-back against 3-back median
+    differences are at most 0.11 in absolute value against 0.38 to 0.82 between sessions. Under
+    impulses (a) and the same median 2 of 5 meet it; with the median within sessions none do.
+  deviations:
+  - HAI as in hai-music-differs, with the same assumptions on impulse extraction.
+- claim: hai-load-calming-no-difference
+  outcome: not_reproduced
+  assumed: true
+  notebook: reproduce_khazaei_2024.ipynb
+  output: claim:hai-load-calming-no-difference
+  notes: The paper's test (two-sided sign test at 0.01) finds a calming 1-back against 3-back
+    difference in at least one participant under every reading. Participant 1 under all four (p
+    from 5.5e-11 to 0.0012); participant 2 (p = 0.0083) under impulses (a) with the whole-experiment
+    median; participants 3 and 4 (p = 0.0012, 110 of 176 pairs one way) under impulses (b). Under
+    impulses (b) and the whole-experiment median, the median differences are 0.001 to 0.065,
+    small beside the 0.38 to 0.82 between sessions. The 1000-iteration cap gives the same result.
+  deviations:
+  - HAI as in hai-music-differs, with the same assumptions on impulse extraction.
+- claim: hai-load-exciting-p3-p4
+  outcome: partially_reproduced
+  assumed: true
+  notebook: reproduce_khazaei_2024.ipynb
+  output: claim:hai-load-exciting-p3-p4
+  notes: No reading gives the paper's pattern exactly. Under impulses (a), participants 3 and 4
+    have p < 0.01 (8.7e-08 and 8.7e-06) and so does participant 5 (4.4e-07), 4 of 5 fitting the
+    pattern. Under impulses (b) with the median within sessions only participant 4 is below 0.01
+    (participant 3, p = 0.013), also 4 of 5; with the whole-experiment median participants 4 and
+    5 are, 3 of 5.
+  deviations:
+  - HAI as in hai-music-differs, with the same assumptions on impulse extraction.
+  - Participants 1 to 5 are taken to be subjects 3, 4, 6, 8 and 11 in ascending order; the
+    dataset gives no mapping. The HbO result (hbo-performance-highest-3back) supports it, as the
+    paper's region and session come out for 4 of 5 participants under it.
+- claim: hai-lower-exciting-p4-p5
+  outcome: reproduced
+  assumed: true
+  notebook: reproduce_khazaei_2024.ipynb
+  output: claim:hai-lower-exciting-p4-p5
+  notes: Under the whole-experiment median, the exciting median HAI is below the calming one in
+    all four cases of participants 4 and 5 under both impulse readings (-0.36 to -0.82).
+    Participant 1 is lower in the exciting session too (-0.04 to -0.54), where the paper implies
+    the reverse; participants 2 and 3 are higher under impulses (b). With the median within
+    sessions, 1 or 4 of the 4 cases are negative.
+  deviations:
+  - HAI as in hai-music-differs; participant mapping as in hai-load-exciting-p3-p4.
+- claim: hpi-1back-higher-than-3back
+  outcome: reproduced
+  assumed: true
+  notebook: reproduce_khazaei_2024.ipynb
+  output: claim:hpi-1back-higher-than-3back
+  notes: Under all four readings (decoder over the experiment or per session; median over the
+    experiment or per session) all 10 sign tests have p < 0.01 with the 1-back median higher;
+    under the main reading p is 1.5e-31 to 4.3e-06 and 1-back is higher in 119 to 170 of 176
+    pairs. With missed reaction times left out (variant) 9 of 10 do.
+  deviations:
+  - A trial without a response is incorrect and takes a 2 s reaction time, as the claims file
+    header assumes; leaving its reaction time out is shown as a variant. Reaction times are in ms
+    in the files; their reference point is not documented.
+  - The performance decoder is written from supplement S14 to S22. Its EM starts with a negative
+    slope of log reaction time on the state (Prerau et al. 2009, faster responses go with higher
+    performance); started positive, it settled for two subjects on a fit where the state tracks
+    slow responses.
+- claim: hpi-3back-higher-exciting
+  outcome: partially_reproduced
+  assumed: true
+  notebook: reproduce_khazaei_2024.ipynb
+  output: claim:hpi-3back-higher-exciting
+  notes: Under the decoder over the whole experiment and the whole-experiment median, the 3-back
+    median HPI is higher in the exciting session for all five participants (+0.04 to +0.27), and
+    three of the five tests reach p < 0.01 (participant 3, p = 0.029; participant 4, p = 0.013).
+    No reading with 2 s for missed responses gives five significant tests. With missed reaction
+    times left out (variant), the median is higher for all five and four tests reach 0.01.
+  deviations:
+  - HPI as in hpi-1back-higher-than-3back.
+- claim: hpi-1back-music
+  outcome: reproduced
+  assumed: true
+  notebook: reproduce_khazaei_2024.ipynb
+  output: claim:hpi-1back-music
+  notes: Under the decoder over the whole experiment and the whole-experiment median, participants
+    1 to 4 have p < 0.01 (0.0012, 0.0053, 1.6e-08, 0.002) and participant 5 does not (p = 0.06).
+    Under the other readings 1 or 2 of 5 participants fit the pattern. Exciting is higher for
+    participants 1, 3 and 4 and lower for 2 and 5 under the reproducing reading.
+  deviations:
+  - HPI as in hpi-1back-higher-than-3back; participant mapping as in hai-load-exciting-p3-p4.
+- claim: hpi-elevated-exciting-except-p2
+  outcome: reproduced
+  assumed: true
+  notebook: reproduce_khazaei_2024.ipynb
+  output: claim:hpi-elevated-exciting-except-p2
+  notes: Under the decoder over the whole experiment and the whole-experiment median, the exciting
+    minus calming median HPI over all trials (reading a) is positive for participants 1, 3, 4 and
+    5 (+0.12 to +0.25). Participant 2 is positive too (+0.12), where the paper names it as the
+    exception. Per task level (reading b) 3 of the 4 are higher in both. With the median within
+    sessions the difference over all trials is 0 by construction.
+  deviations:
+  - HPI as in hpi-1back-higher-than-3back; participant mapping as in hai-load-exciting-p3-p4.
+- claim: hbo-performance-highest-3back
+  outcome: reproduced
+  assumed: true
+  notebook: reproduce_khazaei_2024.ipynb
+  output: claim:hbo-performance-highest-3back
+  notes: With one performance decoder per session and HbO averaged within each 2 s trial
+    (alignment a), every participant's largest of 64 correlations is in a 3-back condition, and
+    for participants 1 to 4 it is the region and session the paper names (LB1 calming r = 0.69,
+    RF1 exciting r = 0.76, LF4 exciting r = 0.74, LF3 calming r = 0.85). For participant 5 the
+    largest is LF4 calming 3-back (r = 0.91) and the paper's LF2 calming 3-back is third
+    (r = 0.88). With the decoder over the whole experiment 4 of 5 largest are 3-back and 3 match
+    (participant 2's RF1 exciting 3-back is second, 0.752 against 0.753). Alignment (b) gives 4
+    and 2. With missed reaction times left out (variant), at most 1 matches.
+  deviations:
+  - The HbO of the `ohb` files is used as processed with nirsLAB by the authors; the band-pass and
+    Beer-Lambert parameters are not known.
+  - The four channels of each region are read from the dataset's channel_conf.pdf, which places
+    the labels LF1 to RB4 inside faces of the optode mesh; each face is bounded by four channels
+    (Methods 2.3.3, "each of the studied areas is surrounded by four channels").
+  - fNIRS sampled at 7.6294 Hz (the files and readme), not the 7.81 Hz of the paper; HbO is placed
+    on the BioPac trial clock by the median offset of the 64 block triggers both files hold.
+  - Epochs start at the first letter of each block and are averaged over the 8 blocks of a task
+    and session (claims file header).
+- claim: hbo-performance-left-pfc
+  outcome: reproduced
+  assumed: true
+  notebook: reproduce_khazaei_2024.ipynb
+  output: claim:hbo-performance-left-pfc
+  notes: Under both decoder spans with alignment (a) the largest correlation is over the left
+    hemisphere for 4 participants and over the prefrontal cortex for 4; with one decoder per
+    session the exceptions are participant 2 (not left) and participant 1 (not frontal), as the
+    paper says. Under alignment (b) the left count is 2.
+  deviations:
+  - As in hbo-performance-highest-3back.
+- claim: hbt-energy-peak-exciting
+  outcome: partially_reproduced
+  assumed: true
+  notebook: reproduce_khazaei_2024.ipynb
+  output: claim:hbt-energy-peak-exciting
+  notes: With energy as the square of the smoothed HbT (reading a), the peak is in the exciting
+    session for participants 1, 4 and 5 and in the calming session for participant 3, as the
+    paper says, and in the calming session for participant 2 (exciting to calming ratio 0.67), 3
+    of 4. For participant 4 the session peaks are equal within 0.2% (ratio 1.0014 under reading a,
+    0.998 under reading b). With channel means removed (reading b), 2 of 4.
+  deviations:
+  - A session runs from 5 s before its first trial to 12 s after its last trial onset; the paper
+    does not give the window of Figure 8.
+  - The running average is 76 samples (10 s at 7.6294 Hz), centred.
+  - Participant mapping as in hai-load-exciting-p3-p4.
+- claim: performance-trial-trends
+  outcome: partially_reproduced
+  assumed: true
+  notebook: reproduce_khazaei_2024.ipynb
+  output: claim:performance-trial-trends
+  notes: Under the decoder over the whole experiment the 1-back epochs of both sessions are an
+    inverted U for all 5 participants (maximum at trial 7 to 16, both ends lower by more than the
+    standard error), and the 3-back epochs have their minimum at trial 2 for all 5 in both
+    sessions, not trial 3; 5 of 5 meet the partial rule and none the full one. With one decoder
+    per session 4 of 5 meet the partial rule.
+  deviations:
+  - Performance as in hpi-1back-higher-than-3back.
+- claim: performance-drop-earlier-calming
+  outcome: not_reproduced
+  assumed: true
+  notebook: reproduce_khazaei_2024.ipynb
+  output: claim:performance-drop-earlier-calming
+  notes: The largest one-trial fall after the 1-back maximum is at the last trial (22) of the
+    block in both sessions for every participant under the decoder over the experiment, and for
+    all but one session of one participant under one decoder per session, as the smoothed state
+    falls towards the next block. It is earlier in the calming session for 0 and 1 of the 5
+    participants under the two readings. With missed reaction times left out (variant), 3 and 4
+    of 5.
+  deviations:
+  - Performance as in hpi-1back-higher-than-3back. The measure is the claims file's, since the
+    paper judges by eye.
+findings:
+- kind: metadata_error
+  about: data
+  severity: critical
+  statement: The deoxygenated haemoglobin files (fNIRS_data/dohb) are byte-identical to the
+    oxygenated haemoglobin files (fNIRS_data/ohb) for all five subjects, so the dataset holds no
+    HbR, and an analysis of the dohb files as HbR analyses HbO. The ohb files correlate with the
+    tothb files (median over channels 0.947 to 0.964 per subject), as HbO does, so the dohb files
+    are the copies.
+  notebook: reproduce_khazaei_2024.ipynb
+  output: finding-dohb-equals-ohb
+- kind: metadata_insufficient
+  about: data
+  severity: major
+  statement: The files name subjects 3, 4, 6, 8 and 11, and the paper reports participants 1 to
+    5; nothing in the dataset maps one to the other, and every per-participant result of the
+    paper depends on it. This attempt assumed ascending order, which the fNIRS result supports.
+  notebook: reproduce_khazaei_2024.ipynb
+  output: finding-participant-map
+- kind: other
+  about: data
+  severity: minor
+  statement: The fNIRS trigger times are whole multiples of 1/7.6294 s, so the files are sampled
+    at 7.6294 Hz, as the dataset's readme says; the paper says 7.81 Hz.
+  notebook: reproduce_khazaei_2024.ipynb
+  output: finding-nirs-rate
+- kind: metadata_error
+  about: data
+  severity: minor
+  statement: The BioPac and fNIRS timing files of subjects 6 and 8 are named Subject6F and
+    Subject8F, where the data files name them Subject6M and Subject8M (the paper has two male
+    participants).
+  notebook: reproduce_khazaei_2024.ipynb
+  output: finding-sex-labels
+- kind: format_error
+  about: data
+  severity: minor
+  statement: The fNIRS trigger file of subject 3 has three extra columns
+    (vexing_3_back_start_1, vexing_1_back_end_1, vexing_3_back_end_1) that repeat other columns.
+  notebook: reproduce_khazaei_2024.ipynb
+  output: finding-extra-trigger-columns
+- kind: metadata_insufficient
+  about: data
+  severity: minor
+  statement: Several variables have no description. The behaviour files code responses as 3 and 4
+    without saying which is target (read from their frequencies), give reaction times in ms
+    without their reference point (maxima below 1.5 s, minima of 1 to 91 ms), and mark a missed
+    response only by an empty Response; the BioPac skin conductance has no stated unit. The
+    readmes call the trigger files Excel files, and they are CSV.
+  notebook: reproduce_khazaei_2024.ipynb
+  output: sanity
+- kind: other
+  about: data
+  severity: minor
+  statement: Targets are 20 to 23% of trials in every block set (Correct_Response 4), where the
+    Methods say 30%.
+  notebook: reproduce_khazaei_2024.ipynb
+  output: sanity
+- kind: methods_unavailable
+  statement: Questions for the authors, each a choice this attempt had to make. (1) How were the
+    arousal events and their amplitudes taken from skin conductance, at what time step, and with
+    what threshold? The outcome of the HAI claims depends on it (all 10 music comparisons
+    significant with SCR peaks, 8 with a generic deconvolution). (2) Was the HAI and HPI median
+    taken over the whole experiment or within each session? (3) Was the performance decoder run
+    over both sessions or per session, and how were trials without a response handled? (4) What
+    convergence rule ended the EM? (5) How were the 22-trial performance epochs matched to HbO
+    sampled at 7.6 Hz, and what are the energy and envelope of Figure 8? (6) Which subject is
+    which participant? The paper links no code.
+- kind: paper_inconsistency
+  statement: The Methods (2.3.4) name a two-sided sign test, and the captions of Tables 1 and 2 a
+    signrank test. The printed p-values match the sign test (the claims file header shows it).
+inputs: []
