@@ -167,8 +167,10 @@ claims:
     tolerance: 0.09
   criterion: Per V1 hemisphere (r 0.75 threshold), the model pRF FWHM = G * r-eccentricity + c
     of Methods equation 6, G and c by Nelder-Mead minimisation (fminsearch) of squared errors
-    weighted by 1 / r-eccentricity (Methods). The mean of G over the 22 hemispheres must lie
-    within tolerance. Where the r2 is computed is open, and the readings are (a) on the binned
+    weighted by 1 / r-eccentricity (Methods). The Fig. 1h and 1i legends call the per-hemisphere
+    slope a linear regression (H0 beta = 0, two-tailed), so an unweighted least-squares
+    regression of pRF size on r-eccentricity is a second reading of the slope. The mean of G
+    over the 22 hemispheres must lie within tolerance. Where the r2 is computed is open, and the readings are (a) on the binned
     azimuth by elevation surface of Fig. 1g, averaged across mice, for left and for right V1;
     (b) per pixel in each hemisphere, then averaged (Supplementary Fig. 3b gives 81% on
     average for the focea model, which suggests reading (a) for the 0.9). Reproduced when the
@@ -292,12 +294,16 @@ claims:
   - test: t-test on beta slope and intercept
     p: 0.05
     p_relation: ">"
-  criterion: A claim of absence, judged on the paper's test. The rotated sessions against the
-    standard sessions of the same mice; per session, the linear fit of pRF size on
-    r-eccentricity (equation 6), and a t-test on slope and on intercept between the two sets.
-    Whether paired or unpaired is not stated; the paper names a t-test only, taken here as
-    two-sample. Reproduced when neither slope nor intercept differs at p < 0.05; not
-    reproduced when either does. The effect sizes and a paired variant are reported.
+  criterion: A claim of absence, judged on the paper's test, a t-test on the regression slope
+    (beta) and intercept between the rotated sessions and the standard sessions (Supplementary
+    Fig. 4b). The paper does not say which mice or sessions form the two sets, nor the
+    regressor; the legend describes the relationship between azimuth and pRF size, so the
+    readings are (a) pRF size on r-eccentricity per session (equation 6) and (b) pRF size on
+    pRF azimuth per session, each over V1 pixels thresholded at r 0.75. Whether the t-test is
+    paired or unpaired is not stated; it is taken as two-sample, with a paired variant where
+    the same mice were imaged in both. The author adopts the reading the paper best supports,
+    as an assumption, and shows the other. Reproduced when neither slope nor intercept differs
+    at p < 0.05; not reproduced when either does. The effect sizes are reported.
 - id: fig2c-ephys-weak-slope
   statement: Multi-unit RF size in V1 rises only weakly with r-eccentricity, much more
     shallowly than wide-field pRF size, though significantly (beta 0.038, r2 0.009, p < 0.001;
@@ -340,7 +346,7 @@ claims:
   criterion: Sites as in fig2c-ephys-weak-slope, binned by r-eccentricity in 5 deg bins (the
     bin size of the Fig. 2c legend). "Larger eccentricities" is not defined; the readings are
     (a) every bin above 30 deg r-eccentricity holding at least 10 sites and (b) the largest
-    three such bins. Reproduced when, under one reading, every bin mean is below 30 deg.
+    three such bins; the 30 deg and the 10 sites are choices of this file. Reproduced when, under one reading, every bin mean is below 30 deg.
 - id: fig2d-layers-similar-slopes
   statement: The slope of RF size on r-eccentricity is significant within each laminar
     compartment (superficial, layer 4, deep) and does not differ significantly among them.
@@ -374,10 +380,11 @@ claims:
     the individual cells’ RF and the RF size (Supplementary Fig. 5)
   criterion: Cells of the three V1 mice with r2 > 0.33, BVI < 1 and a positive visual response
     (Methods, Two-photon imaging). The paper reports no test. Per mouse, regressions of RF
-    FWHM on azimuth, elevation and r-eccentricity. Reproduced when the r-eccentricity slope
-    is not consistently positive across mice (not significantly positive at p < 0.05 in all
-    three) and its absolute value is below 0.2, the scale the paper calls small (Fig. 4h,
-    single-cell squares); the 0.2 is a choice of this file.
+    FWHM on azimuth, elevation and r-eccentricity. Reproduced when, for each of the three
+    predictors, the slope is not significant (p < 0.05) in the same direction in all three
+    mice ("no consistent relationship", Supplementary Fig. 5a), and the absolute
+    r-eccentricity slope is below 0.2 in each mouse. The 0.2 is a choice of this file, set
+    against the single-cell slopes Fig. 4h shows as squares; the paper gives no bound.
 - id: fig4c-cmf-azimuth-elevation
   statement: In V1 two-photon data, magnification along azimuth varies by a factor of two,
     from about 0.01 mm/deg in the periphery to 0.02 to 0.03 mm/deg in the binocular zone,
@@ -414,9 +421,13 @@ claims:
     is the difference of the fitted function at 5 deg steps (-60 to 20 deg azimuth, -30 to 30
     deg elevation) divided by 5. The rotation method is not stated (readings are the
     principal axis of the azimuth gradient, or of the elevation gradient). Mean across the
-    three mice. Reproduced when the azimuth CMF beyond 30 deg from 0 is within 0.009 to 0.011,
-    the CMF within 15 deg of 0 lies within 0.018 to 0.033, and the elevation CMF lies within
-    0.036 to 0.044 over most evaluation points; partially reproduced when the azimuth CMF is at
+    three mice. The paper does not bound "periphery" or "binocular zone" for Fig. 4c; the
+    binocular zone is read as within 15 deg of 0 (the boundary of the Results, Two-photon
+    imaging, paragraph 1), and the periphery as beyond 15 deg or beyond 30 deg (Fig. 1k
+    legend), both readings. "Over most evaluation points" means more than half, a choice of
+    this file. Reproduced when, under one reading, the mean azimuth CMF in the periphery is
+    within 0.009 to 0.011, the CMF within 15 deg of 0 lies within 0.018 to 0.033, and the
+    elevation CMF lies within 0.036 to 0.044 over most evaluation points; partially reproduced when the azimuth CMF is at
     least 1.5 times higher in the binocular zone than in the periphery but the values fall
     outside these bounds.
 - id: fig4e-scatter-increases-with-eccentricity
@@ -512,10 +523,11 @@ claims:
   depends_on:
   - fig4h-scatter-analysis-slope
   criterion: A claim of absence, judged on the paper's test, a linear regression of cells per
-    window on the window's r-eccentricity. Windows of 400 um radius, the size Fig. 4f and 4i
-    show (up to about 150 cells), per mouse, with the r-eccentricity reading adopted in
-    fig4h-scatter-analysis-slope. Reproduced when p > 0.05 in each mouse; not reproduced when
-    p < 0.05 in any. The slopes are reported.
+    window on the window's r-eccentricity, per mouse, with the r-eccentricity reading adopted
+    in fig4h-scatter-analysis-slope. The window size of Fig. 4i is not stated; the readings are
+    400 um (the size of the Fig. 4f example, which fits the axis of up to 150 cells) and each
+    of 50 to 400 um, as the co-regressors are used at every size. Reproduced when p > 0.05 in
+    each mouse; not reproduced when p < 0.05 in any. The slopes are reported.
 - id: fig5c-raw-image-slope-approaches-widefield
   statement: pRFs built from RFs of raw image pixels (cell bodies plus neuropil) grow with
     r-eccentricity more steeply than those from cell bodies, approaching the wide-field slope
@@ -524,11 +536,6 @@ claims:
     Figure 5b and 5c
   quote: The slope of the relationship was larger than that for the cell body data and
     approached the slope values for the wide-field data at 400 μm window sizes (Fig. 5c)
-  statistics:
-  - test: t-test on the regression slope, two-tailed
-    p: 0.05
-    p_relation: "<"
-    n: three mice
   depends_on:
   - fig4h-scatter-analysis-slope
   criterion: Methods, Two-photon pRF analysis. Raw images smoothed with a 77 by 77 pixel
@@ -551,15 +558,16 @@ claims:
     40–50°) only at window sizes of 200–400 μm radius
   expected:
   - quantity: raw-image intercept at 400 um, range
-    value: 45
+    value: 45.5
     tolerance: 9.5
     unit: deg
   depends_on:
   - fig5c-raw-image-slope-approaches-widefield
   criterion: The intercept of the regression of fig5c-raw-image-slope-approaches-widefield per
     window size, mean over mice. The 40 to 50 deg range widened by 10% of each bound gives 36
-    to 55 deg. Reproduced when the mean intercept lies in 36 to 55 deg at 200 or 400 um and
-    below 36 deg at 50 and 100 um.
+    to 55 deg. The Results place the match at 400 um ("at this window size"). Reproduced when
+    the mean intercept lies in 36 to 55 deg at 400 um and below 36 deg at 50 and 100 um; the
+    200 um value is reported.
 - id: figs6-neuropil-scatter-steeper
   statement: Neuropil RF maps are less scattered than single-cell maps, but their scatter
     rises more steeply with r-eccentricity, which accounts for the steeper raw-image pRF slope.
@@ -801,11 +809,14 @@ claims:
     tolerance: 1
     unit: percent
   criterion: Torsion against head pitch from the two passively tilted mice (right eye), a
-    linear fit; whether 0.325 is the mean of the two slopes or the slope of pooled data is
-    open, and both are readings. The 10% from rerunning fig8d-focea-elevation-stabilized with
-    gains 0.217 and 0.433, as the mean relative change over contexts. Reproduced when the gain
-    under one reading and both r values are within tolerance and the elevation change is
-    within tolerance.
+    linear fit per mouse; 0.325 is the mean of the two mice's gains, which the response to
+    reviewers gives as 0.30 and 0.35 ("All analyses in the revised manuscript were updated to
+    use the average torsion gain value (0.325)"); the per-mouse gains are reported against
+    those values but not required. The 10% from rerunning fig8d-focea-elevation-stabilized
+    with gains 0.217 and 0.433; how the paper summarises the change over contexts and the two
+    gains is not stated, and the readings are the mean relative change over contexts and
+    gains, and the change per context. Reproduced when the mean gain and both r values are
+    within tolerance and the elevation change is within tolerance under one reading.
 - id: fig8e-foe-near-focea
   statement: During forward locomotion the focus of expansion of optic flow lies close to the
     foceal projection of both eyes, and flow magnitude increases with r-eccentricity in all
@@ -831,3 +842,22 @@ claims:
     per mouse; (b) per frame and grid point flow magnitude on r-eccentricity, per mouse.
     Reproduced when, under one reading, the slope is positive with p < 0.001 in all four mice
     and the FOE lies within 20 deg of the focea for both eyes in the across-mouse field.
+checks:
+- date: 2026-12-21
+  kind: agent
+  model: claude-opus-5-5
+  ready: true
+  changes:
+  - fig1hi-prf-size-linear-in-r-eccentricity, criterion. Added an unweighted least-squares slope as a second reading, as the Fig. 1h and 1i legends call the per-hemisphere slope a linear regression while the Methods use weighted fminsearch.
+  - figs4-not-due-to-morphing, criterion. It asserted that the rotated and standard sessions come from the same mice and that the regressor is r-eccentricity; the paper says neither, and the Supplementary Fig. 4 legend speaks of the relationship between azimuth and pRF size. Both regressors are now named as readings, and the sets as not stated.
+  - fig2c-rf-size-below-30, criterion. The 30 deg and the 10-site minimum are now marked as choices of this file.
+  - figs5a-2p-cell-rf-size-flat, criterion. The statement covers azimuth, elevation and r-eccentricity but only r-eccentricity was judged; all three are now judged. Removed the assertion that the paper calls 0.2 small, which it does not; the 0.2 stays as a choice of this file.
+  - fig4c-cmf-azimuth-elevation, criterion. "Periphery beyond 30 deg" was a boundary the paper does not give for Fig. 4c; beyond 15 deg (the paper's monocular boundary) and beyond 30 deg (Fig. 1k) are now readings, and "most evaluation points" is defined as a choice.
+  - fig4i-cell-number-not-related, criterion. It said Fig. 4i shows 400 um windows; the legend does not say. 400 um and each window size are now readings.
+  - fig5c-raw-image-slope-approaches-widefield, statistics removed. The text never reports which raw-image slopes are significant (the Fig. 5c legend only says asterisks mark significant values, and the text layer holds none), and the finding is a comparison of slopes for which no test is reported.
+  - fig5d-raw-intercept-matches-widefield. Expected value 45 with tolerance 9.5 gave 35.5 to 54.5, not the 36 to 55 the criterion states (40 to 50 widened by 10% of each bound); value set to 45.5. The criterion required the match at 200 or 400 um; the Results place it at 400 um ("at this window size"), so 400 um is now required and 200 um reported.
+  - figs8-torsion-gain, criterion. Whether 0.325 is a mean or a pooled slope was left open; the response to reviewers in the supplied text settles it as the mean of the two mice's gains (0.30 and 0.35). The aggregation of the 10% change over contexts and gains is now named as open, with readings.
+  - Open, fig1b-prf-model-fit. The legend prints p <= 0.001; the schema allows only "<", which is recorded.
+  - Open, header and fig4c-cmf-azimuth-elevation. The forms of equations 7 and 13 are garbled in the text layer and the PDF could not be rendered in this run either; the author is to check them in the PDF.
+  - Open, fig1d-small-prf-region. The legend says the region was seen in all imaged mice; the criterion's 90% of hemispheres, lowest decile and 0.5 mm are choices of this file, not of the paper.
+  - Open, fig2d-layers-similar-slopes. Which layer has which n, slope and p in Fig. 2d cannot be read from the text layer.
