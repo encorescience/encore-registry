@@ -1,0 +1,571 @@
+# Claims for Lemmik, Kim, MacNicol et al. (2025), Brain Communications fcaf422, "Complement
+# receptor C3ar1 deficiency does not alter brain structure or functional connectivity across
+# early life development", on OpenNeuro ds006670.
+# Written by an agent (model "claude-opus-5-5", Claude Code, runner "GitHub Actions"),
+# 2026-12-21, protocol pilot-20 as stated in docs/protocol.md.
+#
+# Text read: the version of record, open access full text from Europe PMC (PMC12646079, JATS XML
+# flattened to text): main text, Methods, figure legends, Tables 1 to 3 and Data availability.
+# The supplement (fcaf422_supplementary_data.pdf, 19 pages) was read in full: Supplemental
+# methods (animals, RT-PCR and qPCR, MRI acquisition parameters, structural, diffusion and BOLD
+# preprocessing, ex vivo MRI, behavioural procedures, exclusions), Supplemental figures 1 to 12
+# and Supplemental tables 1 to 6. Supplemental figure 5, the only supplement figure on the
+# dataset's cohort, was viewed as an image; its regions carry no labels.
+#
+# Code read: https://github.com/hannalemmik/C3ar1_longitudinal_MRI_paper_2025 at commit
+# 5eb7c86244f0cc2e8b5fac483ef1fca06cd8ebf7. It holds Jupyter notebooks for the figures
+# (Fig1D_E_Supp3C_D_E, Fig2B_C, Fig2E_F_G, Figure3B, Figure4, Figure5C, Figure6) and
+# intermediary files (total and regional volumes per cohort, white matter FA medians, Pearson
+# and Fisher matrices, graph metrics, PPI and qPCR tables). It does not hold the MRI
+# preprocessing, template construction, Jacobian or FSL randomise steps ("Additional MRI
+# processing scripts are available upon request from Eugene Kim"), nor the behavioural analysis.
+# Only the code was read, with the outputs the notebooks print; the intermediary data files were
+# not opened.
+#
+# Data the paper used. Two cohorts of C3ar1 tm1Cge/tm1Cge (KO) mice and wild-type (WT)
+# littermates on C57BL/6J, both sexes.
+# Cohort 1 (N = 35 WT, 34 KO, 20 litters) had in vivo MRI in adolescence (PND27 to 31) and
+# adulthood (PND81 to 92: MPM multi-gradient-echo MTw, PDw and T1w, B1 (AFI) map, RARE T2w,
+# three-shell DWI, BOLD resting state fMRI under medetomidine and isoflurane), ex vivo T2w and DWI
+# after the adult scan, and EPM then OF before the adult scan. Its raw MRI is on OpenNeuro
+# ds006663 v1.0.1, which is not among this paper's registry datasets.
+# Cohort 2 (N = 19 WT, 20 KO, 13 litters) had OF, NOR, EPM and PPI in adulthood (PND74 to 110),
+# then one adult in vivo scan with structural and diffusion MRI only (no BOLD, no adolescent
+# scan). Its MRI is OpenNeuro ds006670 (v1.0.0 in the paper; the archive lists 38 subjects with
+# MPM, T2w, AFI, DWI and spin-echo EPI field maps). The Cohort 2 TBM analysis has 37 mice (males
+# 11 WT and 10 KO, females 8 WT and 8 KO; Supplemental figure 5, and the Fig2E_F_G.ipynb counts).
+# Behavioural videos are on Zenodo (Cohort 2 OF and EPM doi:10.5281/zenodo.17113481, NOR
+# doi:10.5281/zenodo.17113949); the PPI table is in the code repository.
+# So only the Cohort 2 structural and diffusion claims rest on ds006670; every other claim is
+# data elsewhere.
+#
+# Method of the Cohort 2 MRI claims, from the Methods and Supplemental methods ("the TBM
+# method"). MTw, PDw and T1w de-ringed (MRtrix3 mrdegibbs), averaged across echoes and rigidly
+# co-registered (antsRegistration). DWI denoised (dwidenoise), de-ringed (mrdegibbs), corrected
+# with FSL topup and eddy, tensor fitted with dtifit (FA, MD, S0). Study template built with
+# antsMultivariateTemplateConstruction2.sh from PDw, T1w, MTw, S0, FA and MD. Jacobian
+# determinants (CreateJacobianDeterminantImage) of each subject's transform to the template:
+# all of rigid, affine and SyN for absolute volume, SyN only for relative volume; total brain
+# volume is the sum of the Jacobian over the template brain mask; for TBM the Jacobians are
+# log-transformed. Voxel-wise statistics with FSL randomise, 5000 permutations for Cohort 2,
+# TFCE, FWE correction, significance at FWE-corrected p < 0.05. Regional volumes are reported
+# relative to total brain size. Images of severely compromised quality were excluded after
+# visual inspection (Supplemental methods, Exclusions).
+# Details the paper and code leave open in the TBM method, named in the criteria: the GLM design
+# of the Cohort 2 genotype and sex contrasts (covariates); any smoothing of the Jacobian maps;
+# TFCE parameters (the FSL defaults are the standard choice); which images were excluded.
+schema_version: 2
+paper: doi:10.1093/braincomms/fcaf422
+claims:
+- id: c2-tbm-no-genotype
+  statement: >-
+    In Cohort 2, tensor-based morphometry of adult in vivo MRI finds no genotype-dependent
+    difference in regional brain volume between C3ar1-deficient mice and wild-type littermates.
+  source: Results, C3ar1-deficiency does not influence total or regional brain volume, paragraph 3
+  quote: >-
+    nor did we observe any genotype-dependent differences using TBM analysis in Cohort 2 (not
+    shown)
+  data: dataset
+  criterion: >-
+    A claim of absence, judged on the paper's test, the TBM method (opening comment): log
+    Jacobians of the SyN-only transform (relative volume, as the Methods, Voxel-wise analysis,
+    report regional volume), FSL randomise with 5000 permutations, TFCE and FWE correction,
+    both contrasts KO > WT and WT > KO. Reproduced when no voxel reaches FWE-corrected p < 0.05
+    in either contrast; not reproduced when any does. The number and location of voxels below
+    FWE p < 0.05 and below 0.5 are reported either way. The design is open; the readings are
+    (a) genotype alone with sexes pooled, as the Study design paragraph says Cohort 2 was powered
+    "with sexes combined", and (b) genotype with sex as a covariate. Jacobian smoothing is not
+    stated; no smoothing is the primary reading and a Gaussian kernel of one voxel sigma is shown
+    as a variant. Absolute volume (all transforms) is shown as a variant, as is the two-way
+    ANOVA (sex, genotype and interaction) of total brain volume that Fig2B_C.ipynb runs on
+    Cohort 2 (its printed output gives genotype F = 1.31, p = 0.26, 33 residual df).
+- id: c2-sex-regional-volume
+  statement: >-
+    In Cohort 2, adult in vivo TBM shows sex differences in relative regional volume with
+    genotypes combined, with regions larger in females and regions larger in males at
+    FWE-corrected p < 0.05, as Cohort 1 showed in adulthood.
+  source: >-
+    Results, C3ar1-deficiency does not influence total or regional brain volume, paragraph 2;
+    Supplemental figure 5
+  quote: >-
+    many of these sex differences were no longer observed in adulthood (see also Supplemental Fig.
+    5 for Cohort 2 data), but females showed larger relative volumes in the dorsal anterior
+    cingulate cortex (ACAd), secondary motor cortex (MOs) and primary somatosensory cortex (SSp)
+  statistics:
+  - test: FWE-corrected voxel-wise t-test (FSL randomise, TFCE)
+    p: 0.05
+    p_relation: "<"
+    corrected: FWE
+    n: 21 males (11 WT, 10 KO) and 16 females (8 WT, 8 KO)
+  data: dataset
+  criterion: >-
+    The TBM method (opening comment) on relative volume, contrasts female > male and male >
+    female with genotypes combined, as the Supplemental figure 5 legend says. Reproduced when
+    both contrasts have voxels at FWE-corrected p < 0.05; partially reproduced when one does;
+    not reproduced when neither does. The legend does not name the regions; the figure image
+    shows significant female-larger clusters mostly in dorsal and lateral cortex and smaller
+    male-larger clusters ventrally and caudally. The regions found are reported with their
+    Allen atlas labels and compared, as a description only, with the Cohort 1 adult regions of
+    the quote (females ACAd, MOs, SSp; males MEA, BST). The design is open; the readings are (a)
+    sex alone and (b) sex with genotype as a covariate. Jacobian smoothing as in
+    c2-tbm-no-genotype.
+- id: c2-fa-null
+  statement: >-
+    In Cohort 2, adult fractional anisotropy does not differ between C3ar1-deficient and
+    wild-type mice.
+  source: Methods, Fractional anisotropy, paragraph 1
+  quote: >-
+    Fractional anisotropy is not reported for Cohort 2 in this manuscript for brevity (null
+    results)
+  data: dataset
+  criterion: >-
+    A claim of absence. The paper names no test for Cohort 2 FA; its FA tests for Cohort 1
+    (Methods, Fractional anisotropy) are, together, the paper's test here. (i) Voxel-wise
+    FA from dtifit, registered to the study template, FSL randomise with TFCE and FWE
+    correction, both genotype contrasts; the permutation count is 5000 for Cohort 2 voxel-wise
+    analyses (Methods, Voxel-wise analysis). (ii) ROI medians of FA within each white matter
+    region of the atlas, compared by a mixed ANOVA with genotype between subjects and region
+    within subjects (pingouin mixed_anova in Figure3B.ipynb, whose white matter regions are
+    arbor vitae, stria terminalis tracts, cerebellar white matter, diagonal band, fiber tracts,
+    fimbria fornix, internal capsule, midbrain white matter, olfactory tracts, optic tract,
+    white matter and corpus callosum). Reproduced when no voxel reaches FWE p < 0.05 and the
+    genotype and genotype-by-region effects of the ANOVA have p >= 0.05; not reproduced when
+    either test finds a genotype effect. Effect sizes and the subthreshold voxels are reported
+    either way. The paper's in-house 72-region Allen atlas is not public; the Allen CCF regions
+    nearest the twelve names are used, an assumption. Design (sex covariate or not) open as in
+    c2-tbm-no-genotype.
+- id: fig1-ko-validation
+  statement: >-
+    C3ar1 tm1Cge/tm1Cge bone marrow-derived macrophages express no detectable C3ar1 transcript
+    in M0-like or IL4-induced M2-like state (PCR and qPCR, 4 mice per genotype).
+  source: Results, C3ar1 tm1Cge/tm1Cge mice lack detectable C3ar1 mRNA; Figure 1B to 1E
+  quote: >-
+    These results were further corroborated by quantitative PCR (qPCR, N = 8) in homozygous
+    knockout animals in either M0-like ( Fig. 1D ) or interleukin 4 (IL4)-induced M2-like
+    macrophages
+  statistics:
+  - about: M0 macrophages, KO against WT
+    test: Kruskal Wallis test
+    p: 0.05
+    p_relation: "<"
+    n: 4 mice per genotype
+  - about: M2 macrophages, KO against WT
+    test: Kruskal Wallis test
+    p: 0.05
+    p_relation: "<"
+    n: 4 mice per genotype
+  data: elsewhere
+  where: >-
+    GitHub hannalemmik/C3ar1_longitudinal_MRI_paper_2025, commit 5eb7c86, data/KO_validation_*.xlsx
+    (qPCR); the gels are in the paper only
+  criterion: >-
+    Relative expression by the delta-delta Ct method normalised to Hprt (Supplemental methods),
+    KO against WT by Kruskal-Wallis per macrophage state as in Fig1D_E_Supp3C_D_E.ipynb.
+    Reproduced when KO expression is lower with p < 0.05 in both states.
+- id: fig2b-total-volume-adolescence
+  statement: >-
+    In Cohort 1 adolescence, total brain volume does not differ by genotype, and females have
+    smaller total brain volume than males.
+  source: Figure 2B; Results, C3ar1-deficiency does not influence total or regional brain volume, paragraph 1
+  quote: >-
+    There were no genotype-dependent differences in total brain volume in vivo in adolescence (
+    Fig. 2B ) nor in adulthood ( Fig. 2C ). In all adolescent mice, irrespective of genotype,
+    female mice exhibited significantly smaller total brain volumes compared to males
+  statistics:
+  - about: genotype
+    test: two-way ANOVA
+    statistic: F[1,65] = 0.35
+    p: 0.56
+  - about: sex
+    test: two-way ANOVA
+    statistic: F[1,65] = 16.72
+    p: 0.001
+    p_relation: "<"
+  - about: genotype by sex
+    test: two-way ANOVA
+    statistic: F[1,65] = 3.26
+    p: 0.76
+  data: elsewhere
+  where: OpenNeuro ds006663 v1.0.1 (Cohort 1, doi:10.18112/openneuro.ds006663.v1.0.1)
+  criterion: >-
+    Total brain volume as the sum of the full-transform Jacobian over the template brain mask
+    (Methods, Jacobian determinant maps); two-way ANOVA of sex, genotype and their interaction
+    (pingouin anova in Fig2B_C.ipynb), 69 mice. Reproduced when genotype has p >= 0.05 and sex
+    has p < 0.05 with females smaller. The legend's interaction P = 0.76 does not fit F = 3.26
+    on 1 and 65 df; the code prints p = 0.076, so the printed value is likely a typo; this does
+    not enter the criterion.
+- id: fig2c-total-volume-adulthood
+  statement: >-
+    In Cohort 1 adulthood, total brain volume differs neither by genotype nor by sex.
+  source: Figure 2C; Results, C3ar1-deficiency does not influence total or regional brain volume, paragraph 1
+  quote: These sex differences disappeared by adulthood
+  statistics:
+  - about: genotype
+    test: two-way ANOVA
+    statistic: F[1,65] = 0.74
+    p: 0.39
+  - about: sex
+    test: two-way ANOVA
+    statistic: F[1,65] = 0.26
+    p: 0.61
+  - about: genotype by sex
+    test: two-way ANOVA
+    statistic: F[1,65] = 3.33
+    p: 0.07
+  data: elsewhere
+  where: OpenNeuro ds006663 v1.0.1 (Cohort 1, doi:10.18112/openneuro.ds006663.v1.0.1)
+  criterion: >-
+    As fig2b-total-volume-adolescence, on the adult scan. Reproduced when genotype, sex and
+    interaction each have p >= 0.05.
+- id: fig2d-regional-genotype
+  statement: >-
+    In Cohort 1, TBM finds no genotype effect on regional volume in adolescence; in adulthood
+    KO mice have a significantly larger right pretectal area (72 voxels) in vivo, which is not
+    seen ex vivo in the same mice.
+  source: Figure 2D i and ii; Results, C3ar1-deficiency does not influence total or regional brain volume, paragraph 2
+  quote: >-
+    no significant genotype-dependent differences in regional brain volumes were detected in
+    adolescence ( Fig. 2D i). In adulthood ( Fig. 2D ii), C3ar1 tm1Cge/tm1Cge mice showed a
+    significant (TFCE-corrected P < 0.05) volume increase in the right pretectal area (72
+    voxels) ... but these differences were no longer observed in the same study cohort ex vivo
+  statistics:
+  - about: adult in vivo, right pretectal area, KO > WT
+    test: FWE-corrected voxel-wise t-test (FSL randomise, TFCE)
+    p: 0.05
+    p_relation: "<"
+    corrected: FWE
+    n: 35 WT and 34 KO
+  expected:
+  - quantity: significant voxels in the right pretectal area, adult in vivo
+    value: 72
+    tolerance: 7.2
+  data: elsewhere
+  where: OpenNeuro ds006663 v1.0.1 (Cohort 1, doi:10.18112/openneuro.ds006663.v1.0.1)
+  criterion: >-
+    The TBM method (opening comment) with 10000 permutations (Cohort 1), relative volume.
+    Reproduced when no voxel reaches FWE p < 0.05 in adolescence or ex vivo, and in adult in
+    vivo the only significant cluster is in the right pretectal area, KO larger, within the
+    voxel tolerance.
+- id: fig2d-sex-adolescence
+  statement: >-
+    In Cohort 1 adolescence, females have larger relative volumes in the agranular insular
+    cortex, superior colliculus, medial septum and CA1, and males in white matter tracts and
+    the median preoptic nucleus.
+  source: Figure 2D iii; Results, C3ar1-deficiency does not influence total or regional brain volume, paragraph 3
+  quote: >-
+    Adolescent female mice had significantly larger volumes (relative to total brain volume)
+    bilaterally in the agranular insular cortex (AI), superior colliculus (SC), medial septum
+    (MS) and in the CA1 region of the hippocampus, whereas male mice had increased relative
+    volumes in white matter areas including the olfactory tract, corpus callosum, hippocampal
+    commissure, and notably also in the median preoptic nucleus (MEPO)
+  data: elsewhere
+  where: OpenNeuro ds006663 v1.0.1 (Cohort 1, doi:10.18112/openneuro.ds006663.v1.0.1)
+  criterion: >-
+    The TBM method, 10000 permutations, sex contrasts with genotypes combined. Reproduced when
+    FWE-significant voxels fall in each named region in the named direction; partially when in
+    most of them.
+- id: fig2d-sex-adulthood
+  statement: >-
+    In Cohort 1 adulthood, females have larger relative volumes in ACAd, MOs and SSp, and males
+    in the medial amygdala and bed nucleus of the stria terminalis, the latter also seen ex vivo.
+  source: Figure 2D iv; Supplemental figure 6; Results, C3ar1-deficiency does not influence total or regional brain volume, paragraph 3
+  quote: >-
+    females showed larger relative volumes in the dorsal anterior cingulate cortex (ACAd),
+    secondary motor cortex (MOs) and primary somatosensory cortex (SSp). Adult males had larger
+    relative volumes in areas including the medial amygdala (MEA) and the bed nucleus of stria
+    terminalis (BST) which ... were also observed ex vivo in this study cohort
+  data: elsewhere
+  where: OpenNeuro ds006663 v1.0.1 (Cohort 1, doi:10.18112/openneuro.ds006663.v1.0.1)
+  criterion: As fig2d-sex-adolescence, on the adult in vivo and ex vivo scans.
+- id: fig2efg-volume-variability
+  statement: >-
+    The coefficient of variation of regional volume does not differ between genotypes and is
+    low, 4.2 to 5.5% in vivo and 4.2% ex vivo, with hippocampal CV 3.7 to 3.8% in vivo and 4.2%
+    ex vivo.
+  source: Figure 2E to 2G; Results, C3ar1-deficiency does not influence total or regional brain volume, paragraph 5
+  quote: >-
+    The overall variability was low, ranging from 4.2–5.5% in vivo and 4.2% ex vivo , while
+    hippocampal variability ... was 3.7–3.8% in vivo and 4.2% ex vivo in our study
+  statistics:
+  - test: Kruskal Wallis
+    p: 0.05
+    p_relation: ">"
+    n: 66 regions per genotype
+  expected:
+  - quantity: overall regional CV in vivo, lower bound of range
+    value: 4.2
+    tolerance: 0.42
+    unit: "%"
+  - quantity: overall regional CV in vivo, upper bound of range
+    value: 5.5
+    tolerance: 0.55
+    unit: "%"
+  - quantity: overall regional CV ex vivo
+    value: 4.2
+    tolerance: 0.42
+    unit: "%"
+  data: elsewhere
+  where: OpenNeuro ds006663 v1.0.1 (Cohort 1, doi:10.18112/openneuro.ds006663.v1.0.1)
+  criterion: >-
+    CV = SD / mean per atlas region and genotype, CSF regions removed (66 regions), KO against
+    WT by Kruskal-Wallis per scan, as in Fig2E_F_G.ipynb. Reproduced when all three tests have p
+    >= 0.05 and the values fall in the widened ranges.
+- id: fig3a-fa-voxelwise-null
+  statement: >-
+    Voxel-wise FA in Cohort 1 shows no significant genotype effect; only subthreshold decreases
+    in KO mice in the corpus callosum and optic tract, not seen ex vivo.
+  source: Figure 3A; Results, C3ar1-deficiency does not influence fractional anisotropy, paragraph 1
+  quote: >-
+    Using voxel-wise analysis, we observed sub-threshold, non-significant (0.05 < P < 0.5)
+    decreases in fractional anisotropy in C3ar1 -deficient mice compared to wild-types
+  data: elsewhere
+  where: OpenNeuro ds006663 v1.0.1 (Cohort 1, doi:10.18112/openneuro.ds006663.v1.0.1)
+  criterion: >-
+    Absence, on the paper's test, FSL randomise with 10000 permutations, TFCE, FWE, both
+    genotype contrasts, per time point. Reproduced when no voxel reaches FWE p < 0.05.
+- id: fig3b-fa-roi-maturation
+  statement: >-
+    ROI white matter FA in Cohort 1 shows no genotype effect at either age or in its change,
+    and FA increases from adolescence to adulthood in all white matter areas except the
+    olfactory tract.
+  source: Figure 3B; Results, C3ar1-deficiency does not influence fractional anisotropy, paragraph 2
+  quote: >-
+    There were no genotype-dependent differences in the change in fractional anisotropy over
+    time, but it increased between adolescence and adulthood in all white matter areas except
+    the olfactory tract
+  statistics:
+  - about: genotype and genotype by region, each age and change
+    test: mixed ANOVA
+    p: 0.05
+    p_relation: ">"
+  - about: change from 0 per region, all but olfactory tract
+    test: two-sided one-sample t test
+    p: 0.001
+    p_relation: "<"
+    corrected: Benjamini-Hochberg
+    n: 30 WT and 25 KO
+  data: elsewhere
+  where: OpenNeuro ds006663 v1.0.1 (Cohort 1, doi:10.18112/openneuro.ds006663.v1.0.1)
+  criterion: >-
+    Median FA per white matter region (the twelve of Figure3B.ipynb), mixed ANOVA genotype by
+    region per age and on change; one-sample t tests of change against 0 per region, BH
+    corrected. Reproduced when the ANOVA genotype terms have p >= 0.05 and every region but the
+    olfactory tract has a BH-corrected increase.
+- id: fig4-global-connectivity-null
+  statement: >-
+    Global FC, clustering coefficient and global efficiency do not differ by genotype in
+    adolescence, adulthood or their change.
+  source: Figure 4; Supplemental table 1
+  quote: >-
+    No genotype-dependent differences in global FC were observed in adolescence ( Fig. 4A ),
+    adulthood ( Fig. 4D ) or in the change over time ( Fig. 4G )
+  statistics:
+  - about: GE adolescence, the smallest p
+    test: AUC permutation test (10000 iterations)
+    p: 0.06
+    corrected: Bonferroni
+    n: 32 WT and 32 KO
+  data: elsewhere
+  where: OpenNeuro ds006663 v1.0.1 (Cohort 1, doi:10.18112/openneuro.ds006663.v1.0.1)
+  criterion: >-
+    36 regions, Pearson matrices Fisher z transformed, proportional thresholds 5 to 50% in 5%
+    steps, AUC by numpy.trapz, KO against WT by a two-sided label permutation test of the mean
+    AUC difference (10000), Bonferroni over three tests per measure (Methods; Figure4.ipynb).
+    Reproduced when all nine corrected p values are >= 0.05. The Methods name NetworkX
+    global_efficiency and clustering; Figure4.ipynb uses bctpy efficiency_wei and
+    clustering_coef_wu; the Methods are followed and the code's choice is a variant.
+- id: fig4-maturation-efficiency-clustering
+  statement: >-
+    With genotypes combined, global efficiency and clustering coefficient increase from
+    adolescence to adulthood, significantly only at 30 to 50% sparsity, with small effects
+    (Cohen's d 0.30 to 0.32).
+  source: Figure 4H and 4I; Results, C3ar1-deficiency does not influence global functional brain connectivity, paragraph 3
+  quote: >-
+    Global efficiency and clustering coefficient appeared to increase with brain maturation when
+    genotype groups were combined, but this was only significant when graph sparsity was lower,
+    that is, when 30–50% of the strongest connections were retained, with small effect sizes
+    observed (Cohen's d = 0.30–0.32)
+  statistics:
+  - test: two-sided one-sample t tests (difference from 0)
+    p: 0.05
+    p_relation: "<"
+    corrected: Benjamini-Hochberg over 10 sparsity levels
+    n: 30 WT and 31 KO
+  expected:
+  - quantity: Cohen's d, lower bound of range
+    value: 0.30
+    tolerance: 0.03
+  - quantity: Cohen's d, upper bound of range
+    value: 0.32
+    tolerance: 0.032
+  data: elsewhere
+  where: OpenNeuro ds006663 v1.0.1 (Cohort 1, doi:10.18112/openneuro.ds006663.v1.0.1)
+- id: table1-sex-separated-null
+  statement: >-
+    Treating males and females separately, there is no effect of genotype on any global
+    connectivity measure.
+  source: Table 1; Supplemental table 2
+  quote: >-
+    we found no effects of genotype across global connectivity measures when we treated males
+    and females as separate groups
+  data: elsewhere
+  where: OpenNeuro ds006663 v1.0.1 (Cohort 1, doi:10.18112/openneuro.ds006663.v1.0.1)
+  criterion: >-
+    Linear mixed-effects models with a random effect of subject and fixed genotype, sex and
+    interaction, Bonferroni over three tests per measure (Supplemental table 2 legend).
+    Reproduced when every corrected genotype p is >= 0.05. What the repeated measure of the
+    model is (sparsity levels or AUC) is not stated; the readings are the AUC per subject and
+    the ten sparsity values per subject.
+- id: fig5a-edges-nbs-null
+  statement: >-
+    No individual connection differs by genotype after FDR correction, and the |t| >= 2
+    components (68 edges in adolescence, 15 in adulthood, 1 for change) are not significant by
+    network-based statistics.
+  source: Figure 5A; Results, C3ar1-deficiency does not influence functional brain networks, paragraph 1
+  quote: >-
+    However, no edges remained significant after FDR correction. Then, using NBS ... we
+    determined that the network sizes observed after thresholding at | t | ≥ 2 ( N = 68 at
+    adolescence, N = 15 at adulthood, and N = 1 for change) could occur by chance
+  expected:
+  - quantity: suprathreshold component size, adolescence
+    value: 68
+    tolerance: 6.8
+  - quantity: suprathreshold component size, adulthood
+    value: 15
+    tolerance: 1.5
+  - quantity: suprathreshold component size, change
+    value: 1
+    tolerance: 0.1
+  data: elsewhere
+  where: OpenNeuro ds006663 v1.0.1 (Cohort 1, doi:10.18112/openneuro.ds006663.v1.0.1)
+  criterion: >-
+    Student's t per edge, BH over the upper triangle; NBS at |t| >= 2 with 10000 label
+    permutations of maximal component size (Methods). Reproduced when no edge survives FDR and
+    no component has NBS p < 0.05.
+- id: fig5b-node-strength-null
+  statement: >-
+    Node strength of 20 anxiety-related regions shows no genotype or genotype-by-region effect;
+    only region is significant.
+  source: Figure 5B; Supplemental table 3
+  quote: >-
+    Only the region effect was significant at both time-points (both P values < 0.001, η p 2 =
+    0.69 in adolescence and η p 2 = 0.73 in adulthood)
+  statistics:
+  - about: region effect, each age
+    test: mixed ANOVA
+    p: 0.001
+    p_relation: "<"
+  expected:
+  - quantity: partial eta squared of region, adolescence
+    value: 0.69
+    tolerance: 0.069
+  - quantity: partial eta squared of region, adulthood
+    value: 0.73
+    tolerance: 0.073
+  data: elsewhere
+  where: OpenNeuro ds006663 v1.0.1 (Cohort 1, doi:10.18112/openneuro.ds006663.v1.0.1)
+  criterion: >-
+    Mean absolute Fisher z connectivity of each of the 20 regions to all others; mixed ANOVA
+    genotype between, region within (Methods, A priori node strength analysis). Reproduced when
+    genotype and interaction have p >= 0.05 and region p < 0.001 within tolerance.
+- id: fig5c-networks-null
+  statement: >-
+    FC and global efficiency within the default mode, salience and anxiety networks do not
+    differ by genotype at either time point.
+  source: Figure 5C; Results, C3ar1-deficiency does not influence functional brain networks, paragraph 3
+  quote: >-
+    Consistent with our earlier findings, we did not observe genotype-dependent differences in
+    these networks at either time-point
+  data: elsewhere
+  where: OpenNeuro ds006663 v1.0.1 (Cohort 1, doi:10.18112/openneuro.ds006663.v1.0.1)
+  criterion: >-
+    Per network, mixed effects linear models with genotype, time point and interaction fixed
+    and mouse random, Bonferroni over three tests (Figure 5C legend); the Methods instead name
+    Student's t tests with BH; the legend is followed and the Methods' test is a variant.
+    Reproduced when no genotype or interaction term has corrected p < 0.05.
+- id: fig6-seed-connectivity
+  statement: >-
+    Voxel-wise seed-based analysis shows weak, widespread increases in connectivity in KO mice
+    from left prefrontal cortex and left ventral hippocampus seeds at both ages, not corrected
+    across seeds.
+  source: Figure 6; Results, C3ar1-deficiency does not influence functional brain networks, paragraph 4
+  quote: >-
+    some anxiety-related regions ... showed weak and widespread increases in connectivity in C3ar1
+    -deficient animals compared to controls at both time-points
+  statistics:
+  - test: voxel-wise permutation test (FSL randomise, 5000, TFCE)
+    p: 0.05
+    p_relation: "<"
+    corrected: FWE within seed, not across seeds
+  data: elsewhere
+  where: OpenNeuro ds006663 v1.0.1 (Cohort 1, doi:10.18112/openneuro.ds006663.v1.0.1)
+  criterion: >-
+    Seed time course regressed on every voxel, KO > WT with randomise 5000, TFCE, FWE per seed.
+    Reproduced when, for both seeds at both ages, voxels at FWE p < 0.05 show KO > WT.
+- id: fig7-cohort1-behaviour-null
+  statement: >-
+    In Cohort 1, OF and EPM measures of locomotion and anxiety-like behaviour show no genotype
+    effect.
+  source: Figure 7A to 7F; Supplemental table 5
+  quote: >-
+    In Cohort 1, no significant genotype effects were observed for anxiety-like behaviours (
+    Supplemental table 4 for description of anxiety-like metric selection) or locomotor activity
+  data: elsewhere
+  where: >-
+    Zenodo doi:10.5281/zenodo.17100928 (OF videos) and doi:10.5281/zenodo.17107902 (EPM videos)
+  criterion: >-
+    Two-way ANOVA of genotype and sex when Shapiro-Wilk and Levene hold, otherwise
+    Kruskal-Wallis over four groups (Methods). Reproduced when no genotype term has p < 0.05.
+    Tracking was by CleverSys, which cannot be rerun on the videos as such.
+- id: c2-of-centre-distance
+  statement: >-
+    In Cohort 2, C3ar1-deficient mice travel less distance in the centre of the open field
+    (uncorrected p < 0.01, Cohen's d 0.92), an effect not seen in Cohort 1.
+  source: Results, C3ar1-deficient mice do not have discernible behavioural phenotypes, paragraph 4; Supplemental table 6
+  quote: >-
+    except for reduced distance travelled in the centre of the OF arena by C3ar1 -deficient mice
+    (uncorrected two-sample t -test P < 0.01, Cohen's d = 0.92)
+  statistics:
+  - test: two-sample t-test, uncorrected
+    statistic: t = 2.88
+    p: 0.007
+    n: 19 WT and 20 KO
+  expected:
+  - quantity: Cohen's d
+    value: 0.92
+    tolerance: 0.092
+  data: elsewhere
+  where: Zenodo doi:10.5281/zenodo.17113481 (Cohort 2 OF and EPM videos)
+- id: c2-behaviour-null
+  statement: >-
+    In Cohort 2, other OF and EPM measures, PPI and NOR show no genotype difference; PPI rises
+    with prepulse intensity and both genotypes prefer the novel object above chance.
+  source: Figure 7G and 7J; Supplemental table 6; Results, C3ar1-deficient mice do not have discernible behavioural phenotypes, paragraph 6
+  quote: >-
+    PPI testing (performed exclusively on Cohort 2) showed no effect of C3ar1 deletion, though
+    PPI increased with prepulse intensity as expected ... NOR testing (also performed
+    exclusively on Cohort 2) revealed no genotype differences, with all groups demonstrating
+    successful learning based on recognition indices significantly above chance levels
+  statistics:
+  - about: NOR recognition index, WT against KO
+    test: Student's t test
+    statistic: t[37] = 0.42
+    p: 0.67
+  - about: PPI, WT against KO at each prepulse
+    test: Student's t tests
+    p: 0.05
+    p_relation: ">"
+  - about: PPI increase with prepulse intensity
+    test: paired t tests
+    p: 0.001
+    p_relation: "<"
+  data: elsewhere
+  where: >-
+    Zenodo doi:10.5281/zenodo.17113949 (NOR videos), doi:10.5281/zenodo.17113481 (OF and EPM);
+    PPI table in GitHub hannalemmik/C3ar1_longitudinal_MRI_paper_2025, commit 5eb7c86,
+    data/PPI_raw_unblinded.xlsx
+  criterion: >-
+    Student's t tests WT against KO when Shapiro-Wilk and Levene hold, otherwise Kruskal-Wallis
+    (Methods); one-sample t tests of RI against 50%. Reproduced when only OF distance centre
+    has p < 0.05 among genotype tests, PPI rises across 3, 6 and 12 dB, and RI exceeds 50% in
+    both genotypes.
