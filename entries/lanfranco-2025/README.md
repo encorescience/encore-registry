@@ -29,7 +29,11 @@ reasoning and the differences from the paper's method.
 The deposited Experiment 1 values give Table S2's means and SDs to the third decimal, and every
 frequentist test run here gives the printed statistic. The one claim not reproduced is a Bayes factor:
 with the priors the paper states, the Bayesian ANOVA on the deposited M-ratios gives BF01 = 1.43, and
-the printed 6.199 is matched only with a fixed-effect prior scale of 1. The attempt record, with the
+the printed 6.199 is matched only with a fixed-effect prior scale near 1 (0.951 to 1.024). The
+response time claim is blocked, as the post-decision times are not deposited; of its decision-time
+half, the deposited times show no asynchrony effect between groups (p = 0.053 on all 65) but a strong
+one within participants (F(3, 120) = 20 to 27 on 41 rows, the design the printed degrees of freedom
+fit). The attempt record, with the
 reasons and the differences from the paper's method, is
 [`attempts/lanfranco-2025-01.yaml`](../../attempts/lanfranco-2025-01.yaml).
 

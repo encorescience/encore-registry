@@ -157,8 +157,11 @@ outcomes:
     The frequentist ANOVA on the same values gives F(4, 124) = 2.186, p_GG = 0.104. Variants, none the
     claim's method, give BF01 = 2.722 with r 0.707, 6.382 with r 1 (within tolerance of 6.199), 17.98
     with r 1.414, 1.953 without the participant effect, and 1.762 without the 6 participants whose
-    |M-ratio| exceeds 5. The paper's value is matched only with a fixed-effect prior scale it does not
-    state; the question is put to the authors (findings).
+    |M-ratio| exceeds 5. Over fixed-effect scales from 0.3 to 1.5, BF01 rises from 0.796 to 21.77; it
+    is 6.199 at r = 0.989 and within tolerance only for r from 0.951 to 1.024. The paper's value is
+    matched only with a fixed-effect prior scale near 1, which it does not state (it states 0.5);
+    Experiment 1 was analysed in MATLAB, and the software's defaults may differ from the stated scale.
+    The question is put to the authors (findings).
   deviations:
   - The Bayes factor is computed by a deterministic numerical integral over the two g parameters of
     Rouder et al. (2012), the model JASP and BayesFactor use, checked against the explicit linear model
@@ -266,7 +269,9 @@ outcomes:
   notebook: reproduce_lanfranco_2025.ipynb
   output: claim:exp2-dprime-no-interaction
   notes: Interaction F(6, 258) = 1.631, p = 0.139, partial eta squared 0.037, as printed;
-    Greenhouse-Geisser variant p = 0.147.
+    Greenhouse-Geisser variant p = 0.147. Mauchly's test of the interaction, p = 0.793 (pingouin
+    0.7.0) and 0.792 computed in the notebook on the interaction contrasts (W = 0.6969 both), so no
+    correction applies.
 - claim: exp2-metad-touches
   outcome: reproduced
   notebook: reproduce_lanfranco_2025.ipynb
@@ -276,7 +281,9 @@ outcomes:
   - 0.089
   notes: Touch effect on the deposited meta-d', F(2, 86) = 4.202, p = 0.018, partial eta squared 0.0890
     (Mauchly p = 0.22, no correction). Six minus three touches 0.231, Tukey p = 0.014, paired t = 3.26,
-    p = 0.0022; both readings hold. Nine touches are 0.084 below six.
+    p = 0.0022; both readings hold. Nine touches are 0.084 below six. The printed partial eta squared
+    0.089 on (2, 86) implies F = 4.20, the value found, so the printed F = 4.02 reads as a misprint
+    (findings; a question to a reader).
   deviations:
   - The deposited meta-d' is used as it is; Tukey HSD as in exp2-dprime-touches.
 - claim: exp2-metad-asynchrony
@@ -294,7 +301,9 @@ outcomes:
   notebook: reproduce_lanfranco_2025.ipynb
   output: claim:exp2-metad-no-interaction
   notes: Interaction F(6, 258) = 1.027, p = 0.408, partial eta squared 0.023, as printed;
-    Greenhouse-Geisser variant p = 0.405.
+    Greenhouse-Geisser variant p = 0.405. Mauchly's test of the interaction, p = 0.836 (pingouin
+    0.7.0) and 0.836 computed in the notebook on the interaction contrasts (W = 0.7111 both), so no
+    correction applies.
 - claim: exp2-above-zero-each-touch
   outcome: reproduced
   notebook: reproduce_lanfranco_2025.ipynb
@@ -357,10 +366,15 @@ outcomes:
     (Kruskal-Wallis p = 0.056); on rows 25 to 65 or 1 to 41, F(3, 160) = 1.98 and 1.03, p = 0.119 and
     0.382. Within participants, F(3, 192) = 39.0 on all 65 and F(3, 120) = 26.7 and 20.4 on the two
     41-row subsets, all with Greenhouse-Geisser p below 1e-5; 53 of 65 participants respond faster at
-    144 than at 18 ms (means 8.26 to 7.13 s). So the decision-time absence holds under the between-groups
-    reading and fails under the repeated-measures one, and no reading gives the printed F(3, 120) =
-    0.646. The 41 participants with post-decision times cannot be identified, as the tables carry no
-    identifiers.
+    144 than at 18 ms (means 8.26 to 7.13 s). By the criterion's rule the decision-time half is
+    reproduced under reading (a), between groups, and not reproduced under reading (b), repeated
+    measures. Reading (b) on 41 participants is the design whose degrees of freedom match the printed
+    F(3, 120), as the criterion notes, so on that design the deposited decision times do not show the
+    absence the paper reports; a between-groups design on 31 per group would also give 120, so the
+    design is not settled. No reading gives the printed F(3, 120) = 0.646. The 41 participants with
+    post-decision times cannot be identified, as the tables carry no identifiers; rows 25 to 65 are
+    taken as the 41 on the assumption that rows are in participant order (the SI says the first 24
+    lacked post-decision times), and rows 1 to 41 give the same verdicts.
 findings:
 - kind: data_missing
   about: data
@@ -444,3 +458,258 @@ findings:
     violation of sphericity, but the Experiment 1 ANOVAs on d' and meta-d' are printed with the
     uncorrected F(4, 124), though Mauchly's test is significant for both (p = 1.2e-06 and 0.0038). The
     conclusions do not change, as p < 0.001 either way.
+- kind: paper_inconsistency
+  statement: The touch effect on meta-d' in Experiment 2 is printed as F(2, 86) = 4.02 with partial eta
+    squared 0.089, but an eta squared of 0.089 on (2, 86) implies F = 4.20. The deposited data give F =
+    4.202 and partial eta squared 0.0890, so the printed F reads as a misprint of 4.20.
+verifications:
+- date: '2026-12-21'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 1. The first executed notebook with the conclusion cells and the summary removed, the
+    helper module rhi.py and the claims file, with the paper's full text. The verifier checked the OSF
+    project through its API (12 files, all at version 1, no components) and tested rhi.bf_ttest and
+    rhi.bf_rm_anova on synthetic inputs against independent integrations. It did not run pingouin or
+    download the dataset. It had no attempt record. Its report is
+    transcripts/lanfranco-2025/verifier-1-report.md.
+  results:
+  - claim: exp1-dprime-increases
+    agrees: true
+    outcome: reproduced
+    reason: Cell 20 gives F(4,124) = 56.195, partial eta squared 0.644, p_GG = 5.8e-16.
+    response: No change.
+  - claim: exp1-dprime-above-chance-from-31ms
+    agrees: true
+    outcome: reproduced
+    reason: At 31 ms t = 4.788, d = 0.847, all four p < 1e-4, BF+0 from 1,194 to 5.5e8. The 31 ms BF+0
+      of 1,194 is inside the Fig. 2C range; the 52, 88 and 150 ms BF+0 fall below the Fig. 2C ranges,
+      but the criterion only reports these.
+    response: No change.
+  - claim: exp1-dprime-chance-at-18ms
+    agrees: true
+    outcome: reproduced
+    reason: t = 1.014, p = 0.159, d = 0.179, BF0+ = 1.99 (anecdotal support for the null).
+    response: No change.
+  - claim: exp1-metad-increases
+    agrees: true
+    outcome: reproduced
+    reason: F = 10.004, partial eta squared 0.244, p_GG = 1.6e-5.
+    response: No change.
+  - claim: exp1-metad-above-chance-from-31ms
+    agrees: true
+    outcome: partially_reproduced
+    reason: At 31 ms t = 2.823, d = 0.499, and all four p < 0.015. But BF+0 at 52 ms is 3.54, outside
+      4.5 +- 0.45, which the criterion makes partial. 3.54 is inside the Fig. 2F range of 2.18 to 4.53.
+    response: No change.
+  - claim: exp1-metad-chance-at-18ms
+    agrees: true
+    outcome: reproduced
+    reason: t = -0.346, p = 0.634, d = -0.061.
+    response: No change.
+  - claim: exp1-table-s2-means
+    agrees: true
+    outcome: reproduced
+    reason: All 10 means within tolerance, and the SDs match too. These are the deposited per-participant
+      values. (Problem 3) The edge-correction, 1/sqrt 2 and fit-padding readings cannot be run without
+      trial data; the notebook states this as a deviation, and it is justified, as the deposited d',
+      meta-d' and their ratio match Table S2 to the third decimal.
+    response: No change.
+  - claim: exp1-table-s2-mratio
+    agrees: true
+    outcome: reproduced
+    reason: All 5 means within tolerance; SDs within 0.004 of Table S2. (Problem 4) Cell 6 says the weak
+      correlations "neither confirm nor refute" that rows are the same participants across files, but
+      the match of the M-ratio SDs (2.191 against 2.194, 3.085 against 3.086) is only possible if the d'
+      and meta-d' rows are aligned, which confirms alignment for Experiment 1.
+    response: The data check now shuffles the meta-d' rows 2000 times; none gives ratio SDs within 0.01
+      of Table S2 at every asynchrony, while the aligned rows do. The text now says the row order of the
+      Experiment 1 d' and meta-d' tables is confirmed. Outcome unchanged.
+  - claim: exp1-mratio-bayes-anova
+    agrees: true
+    outcome: not_reproduced
+    reason: BF01 = 1.430 with the stated priors (0.5 fixed, 1 random), which is at or below 3, and the
+      helper is verified. Only the variant with a fixed scale of 1 gives 6.382, which would be in
+      tolerance, but the paper states 0.5. (Problem 2) It is worth recording that only a fixed-effect
+      scale of 1 reproduces 6.199; the paper ran Experiment 1 in MATLAB, so its toolbox's defaults may
+      differ from the stated 0.5. The outcome stays not_reproduced under the criterion. (C) A grid of
+      BF01 over fixed-effect scales from 0.3 to 1.5 would have helped.
+    response: The notebook now prints BF01 over fixed-effect scales 0.3 to 1.5 (0.796 to 21.77) and the
+      scales that give 6.199 and its tolerance (r = 0.989; 0.951 to 1.024). The result text and notes
+      say that only a scale near 1 matches and that the MATLAB software's defaults may differ from the
+      stated 0.5. Outcome unchanged.
+  - claim: exp1-bias-left
+    agrees: true
+    outcome: reproduced
+    reason: F = 0.375, p = 0.826, matching the paper exactly. All five means are positive. Largest p is
+      0.0019 one-sided and 0.0038 two-sided.
+    response: No change.
+  - claim: exp1-pas-bias-none
+    agrees: true
+    outcome: reproduced
+    reason: The GG-corrected F(2.28, 70.53) gives p = 0.0913, matching the paper exactly. Smallest t-test
+      p is 0.0565 two-sided (paper all p > 0.057) and 0.134 one-sided. (Problem 3) The two
+      metacognitive-bias definitions cannot be run without trial data, which is justified, as the bias
+      ANOVAs match the paper's F and GG degrees of freedom exactly. (Problem 5) The "less" variant is
+      significant at 31, 88 and 150 ms; the two-sided reading reproduces the paper's minimum p, so the
+      outcome holds either way.
+    response: No change; the notebook and notes already show the "less" variant and the two-sided
+      reading.
+  - claim: ce1-dprime-chance
+    agrees: true
+    outcome: reproduced
+    reason: F = 0.027, p = 0.999; smallest one-sided p is 0.3287. Largest BF+0 is 0.276, just over the
+      paper's bound of 0.27, which the criterion only reports.
+    response: No change.
+  - claim: ce1-pas-unclear
+    agrees: true
+    outcome: reproduced
+    reason: Under both readings, rating 1 is 74 to 77% of ratings at every asynchrony.
+    response: No change.
+  - claim: ce2-simultaneity-dprime
+    agrees: true
+    outcome: blocked
+    reason: No Control Experiment 2 data in the archive (confirmed by API). The one control folder is
+      Control Experiment 1, d' near 0 everywhere, 60 trials per cell.
+    response: No change.
+  - claim: ce2-metad-flat
+    agrees: true
+    outcome: blocked
+    reason: Same reason as ce2-simultaneity-dprime.
+    response: No change.
+  - claim: ce2-metad-above-chance-52-88
+    agrees: true
+    outcome: blocked
+    reason: Same reason as ce2-simultaneity-dprime.
+    response: No change.
+  - claim: ce2-mratio-88-above-52
+    agrees: true
+    outcome: blocked
+    reason: Same reason as ce2-simultaneity-dprime.
+    response: No change.
+  - claim: exp1-vs-ce2-mratio
+    agrees: true
+    outcome: blocked
+    reason: Needs Control Experiment 2 values.
+    response: No change.
+  - claim: exp1-vs-ce2-dprime
+    agrees: true
+    outcome: blocked
+    reason: Same reason as exp1-vs-ce2-mratio.
+    response: No change.
+  - claim: exp1-vs-ce2-metad-same
+    agrees: true
+    outcome: blocked
+    reason: Same reason as exp1-vs-ce2-mratio.
+    response: No change.
+  - claim: exp1-mratio-constant
+    agrees: true
+    outcome: blocked
+    reason: HMeta-d needs per-participant counts of stimulus x response x PAS rating. Only summary
+      indices are deposited.
+    response: No change.
+  - claim: exp2-dprime-touches
+    agrees: true
+    outcome: reproduced
+    reason: F = 22.323 on GG df (1.615, 69.442), partial eta squared 0.342. Six touches above three,
+      Tukey p = 2.9e-5, paired t-test p = 6e-6.
+    response: No change.
+  - claim: exp2-dprime-asynchrony
+    agrees: true
+    outcome: reproduced
+    reason: F = 43.179 on GG df (1.955, 84.044), partial eta squared 0.501, matching the paper exactly.
+    response: No change.
+  - claim: exp2-dprime-no-interaction
+    agrees: true
+    outcome: reproduced
+    reason: F(6,258) = 1.631, p = 0.139. (Problem 7) Mauchly's test is applied to the 3 x 4 interaction
+      via pingouin, which the verifier could not run; the outcome stays non-significant with or without
+      the GG correction (p_GG = 0.147). (C) Mauchly's p for the interaction, with the pingouin version
+      printed, would have helped.
+    response: The notebook now prints the pingouin version (0.7.0) and the interaction's Mauchly test from
+      pingouin (p = 0.793) beside one computed in the notebook on the Kronecker product of orthonormal
+      Helmert contrasts (W = 0.6969 in both, p = 0.792). The result text and notes give them. Outcome
+      unchanged.
+  - claim: exp2-metad-touches
+    agrees: true
+    outcome: reproduced
+    reason: F = 4.202 (within 4.02 +- 0.402), partial eta squared 0.089, p = 0.018. Six above three,
+      Tukey p = 0.014, paired t-test p = 0.002. (Problem 6) The printed F = 4.02 is inconsistent with the
+      printed partial eta squared 0.089 on (2, 86), which implies F of about 4.20, the value found.
+    response: Added as a question for a reader in questions/lanfranco-2025.yaml and as a
+      paper_inconsistency finding (number 13); the notes say so. The claim is unchanged. Outcome
+      unchanged.
+  - claim: exp2-metad-asynchrony
+    agrees: true
+    outcome: reproduced
+    reason: F = 22.004, partial eta squared 0.3385; GG df (2.022, 86.951) on 44 participants. (Problem 6)
+      The claims file says the printed degrees of freedom (2.22, 86.95) do not fit 44 participants; the
+      recomputed denominator, 86.951, matches exactly, so 2.22 is a typo for 2.02, and 44 participants
+      fit.
+    response: Added as a question for a reader in questions/lanfranco-2025.yaml; the claim is unchanged.
+      The notes and the existing paper_inconsistency finding already say 2.22 reads as a misprint of
+      2.02. Outcome unchanged.
+  - claim: exp2-metad-no-interaction
+    agrees: true
+    outcome: reproduced
+    reason: F = 1.027, p = 0.408. (Problem 7) Interaction sphericity via pingouin not checked by the
+      verifier; non-significant with or without the GG correction (p_GG = 0.405).
+    response: As for exp2-dprime-no-interaction; Mauchly p = 0.836 from pingouin and from the notebook's
+      own computation (W = 0.7111). Outcome unchanged.
+  - claim: exp2-above-zero-each-touch
+    agrees: true
+    outcome: reproduced
+    reason: Under reading b all 6 tests have p < 3e-5. Reading a cannot be run without trials.
+    response: No change.
+  - claim: exp2-mratio-touches-constant
+    agrees: true
+    outcome: blocked
+    reason: The HDI part needs trial counts. Per-touch maximum likelihood M-ratio under reading a also
+      needs pooled trials, and 34 of the 528 d' cells are exactly zero, so per-cell ratios are
+      undefined.
+    response: No change.
+  - claim: exp2-mratio-asynchrony-constant
+    agrees: true
+    outcome: blocked
+    reason: The hierarchical fit needs trial counts.
+    response: No change.
+  - claim: exp3-drift-increases
+    agrees: true
+    outcome: blocked
+    reason: HDDM needs trial choices and response times; only per-participant mean decision times are
+      deposited.
+    response: No change.
+  - claim: exp3-boundary-increases
+    agrees: true
+    outcome: blocked
+    reason: Same as exp3-drift-increases.
+    response: No change.
+  - claim: exp3-vratio-constant
+    agrees: true
+    outcome: reproduced
+    reason: Between-groups F(3,156) = 0.313, p = 0.816; repeated measures p = 0.794. The inverse ratio is
+      also not significant. 40 participants, not 41. (Problem 8) The file does not say which way the
+      ratio is taken, and it has 40 rows against the paper's 41; the notebook runs both directions, and
+      both are non-significant.
+    response: No change.
+  - claim: exp3-vratio-drift-increases
+    agrees: true
+    outcome: blocked
+    reason: Per-participant drift rates are not deposited.
+    response: No change.
+  - claim: exp3-rt-no-asynchrony-effect
+    agrees: true
+    outcome: blocked
+    reason: Post-decision times are missing. (Problem 1) The notebook runs the decision-time half and
+      leaves the result unjudged, and the result is not neutral. Between groups (reading a) p = 0.053,
+      0.119 and 0.382, so the decision-time part holds; repeated measures (reading b) gives F(3,120) =
+      26.7 on rows 25-65 and 20.4 on rows 1-41, p_GG <= 4e-6, and reading b is the design whose degrees
+      of freedom match the printed F(3,120). The decision-time part is therefore not reproduced under
+      that reading, which should be stated, not folded into "blocked". A between-groups design with 31
+      per group would also give 120, so the reading is not certain, and using rows 25-65 as the 41 is an
+      unverified assumption, though both subsets agree.
+    response: The notebook now prints a verdict per sample and reading by the criterion's rule, and a new
+      conclusion cell, the notes and the summary state that the decision-time half is reproduced between
+      groups and not reproduced under repeated measures, the design the printed degrees of freedom
+      point to, that a between-groups design on 31 per group would also give 120, and that rows 25 to
+      65 as the 41 is an assumption on which both subsets agree. The claim stays blocked, as the
+      post-decision half cannot be tested.
