@@ -41,7 +41,11 @@ outcomes:
     (b), amplitude, cannot be computed, as no burst amplitudes are deposited. The '<50%' counts are not the
     area-histogram counts at or below 0.5 (per-slice percentages differ by -29.4 to 7.1 points, median 0), so the
     paper's classification is something other than the deposited area histogram. No baseline percentages are
-    deposited, so the paired variant was not run.
+    deposited, so the paired variant was not run. With each bin label read as the lower edge of its bin (bins 0.1
+    to 0.4 at or below 0.5), reading (a) gives 14.23 +/- 2.17%, outside tolerance, and the outcome then rests on the
+    deposited percentages alone, which the criterion accepts. Neither edge reading gives the '<50%' counts (equal in
+    12 and 10 of 34 slices), and in 15 slices the '<50%' and '>50%' counts do not add up to the histogram total, so
+    the measure and the bursts behind the deposited classification cannot be told from the files.
   deviations:
   - >-
     The bin labelled 0.5 is taken as holding areas from 0.4 to 0.5, so bins 0.1 to 0.5 are the bursts at or below
@@ -95,8 +99,10 @@ outcomes:
     Per-slice mean I/O ratio 1.073 at baseline and 0.5956 in ChrMP459 (n = 34), paired t-test p = 8.2e-07, lower
     in 30 of 34 slices. The baseline and ChrMP459 files list the slices in the same order, with four headers spelt
     differently (2100524A and 210524A, 20d15000 and 20d15000A, Slice 1.2 and Slice 1 .1, 220613C and 220613B);
-    pairing is by column. Slice 3 and 20d15000 are the same recording in both files; without 20d15000, p = 1.5e-06
-    (n = 33).
+    pairing is by column. Table 2's ChrMP.3 sheet holds the ChrMP459 values column for column in the same order,
+    but no file holds identifiers that confirm the baseline pairing of the four slices with differing headers;
+    without them p = 8.1e-06 (n = 30). Slice 3 and 20d15000 are the same recording in both files; without 20d15000,
+    p = 1.5e-06 (n = 33).
   deviations:
   - >-
     The per-slice mean is over the deposited cycles (8 to 25 per slice), where the paper averaged every cycle of the
@@ -120,7 +126,8 @@ outcomes:
     below 0.5 (failure rate 0.668 at or below 0.5, 0.131 above), so "many" holds under readings (a) and (b);
     untransmitted bursts occur in all 15 bins above 0.5, so "a range" holds. One slice (20729003) contributes
     21.9% of untransmitted bursts; the per-slice median share at or below 0.5 is 0.50 over the 31 slices with
-    failures.
+    failures. With each bin label read as the lower edge of its bin (bins 0.1 to 0.4), 51.2% of untransmitted and
+    6.2% of transmitted bursts are at or below 0.5, and both readings still hold.
 - claim: table1-ho2-null-frequency-amplitude
   outcome: partially_reproduced
   notebook: reproduce_browe_2023.ipynb
@@ -141,6 +148,10 @@ outcomes:
     (0.0212 against 0.0385) at Student p = 0.0498 and Welch p = 0.0203, so the amplitude part fails under both
     readings; the paper prints 0.050 and the sheet's own P-Value row 0.0502. The frequency part holds and the
     amplitude part does not, so the claim is partially reproduced; the XIIn amplitude result sits on the threshold.
+    The sheet's P-Value cell (U54) holds the typed number 0.0502, not a formula, so the sheet does not show which
+    test gave it, and no test tried gives it from the stored values (Student's on values rounded to 4 decimals
+    0.0501, asymptotic Mann-Whitney 0.0506, exact 0.0494). Leaving out one slice at a time moves Student's p from
+    0.037 to 0.079.
 - claim: fig2b-irs-prebotc-ho2-null
   outcome: partially_reproduced
   notebook: reproduce_browe_2023.ipynb
@@ -196,7 +207,9 @@ outcomes:
   notes: >-
     1263 bursts from 11 slices, 310 untransmitted. 57.1% of untransmitted and 11.2% of transmitted bursts are at
     or below 0.5 (failure rate 0.623 and 0.136), so "many" holds under both readings; untransmitted bursts occur in
-    14 of 15 bins above 0.5. Two slices contribute 52.6% of the untransmitted bursts (20921000 28.7%, A201023
+    14 of 15 bins above 0.5. With each bin label read as the lower edge of its bin, 154 of 310 untransmitted bursts
+    (49.7%) and 8.4% of transmitted ones are at or below 0.5, so reading (a) holds and (b) falls just short; the
+    criterion needs one reading, and the outcome is the same. Two slices contribute 52.6% of the untransmitted bursts (20921000 28.7%, A201023
     23.9%).
 - claim: fig3b-premotor-transmission-unchanged
   outcome: reproduced
@@ -227,8 +240,10 @@ outcomes:
   deviations:
   - >-
     The file named Figure_3C-_preBotC_-_premotor_IO_Ratio_ChrMP.xlsx is taken to hold the premotor to XIIn I/O
-    ratio in ChrMP459; its mean (0.471) is near the paper's 0.401, and Figure 3B has its own preBotC to premotor
-    file with other values (mean 1.274).
+    ratio in ChrMP459; its mean (0.471) is near the paper's 0.401, it has 35 failed cycles (I/O 0), and Figure 3B
+    has its own preBotC to premotor file with other values (mean 1.274). The README describes it with the template
+    used for every preBotC to XIIn I/O file, which fits the reading without establishing it; it feeds only a check
+    of the ChrMP459 mean.
 - claim: fig4a-drive-current-chrmp
   outcome: reproduced
   notebook: reproduce_browe_2023.ipynb
@@ -361,11 +376,14 @@ outcomes:
   - 1.018
   notes: >-
     HO-2:CSE null 1.018 (n = 6). The deposit does not mark the 7 HO-2 null slices; against all 11 HO-2 null slices
-    of Figure 2D (0.7497) Student p = 0.0060, against the 7 columns headed Slice 1 to 7 (0.7416) p = 0.0237;
-    Welch's 0.0052 and 0.0212. The outcome is the same under both readings. The paper's p = 0.003 is not matched
-    exactly by either.
+    of Figure 2D (0.7497), the criterion's fallback, Student p = 0.0060 (Welch 0.0052). A variant against the 7
+    columns headed Slice 1 to 7 (0.7416) gives p = 0.0237 (Welch 0.0212); the transmission values argue against
+    that subset, as only 2 of the 7 HO-2 null values of Figures 7F and 8C are among Figure 2E's. The paper's p =
+    0.003 is not matched exactly by either. The deposited HO-2:CSE null SEM is 0.059 against the paper's 0.02,
+    which suggests the 25 deposited cycles are not the paper's 120 s window.
   deviations:
-  - The 7 HO-2 null slices of the comparison are not identified; both readings were run (finding 6).
+  - The 7 HO-2 null slices of the comparison are not identified; the test is against all 11, as the criterion
+    says, with the Slice 1 to 7 columns as a variant of this attempt's choosing (finding 6).
 - claim: fig7f-double-null-transmission
   outcome: reproduced
   notebook: reproduce_browe_2023.ipynb
@@ -383,12 +401,13 @@ outcomes:
   measured:
   - 1.141
   notes: >-
-    L-PAG 1.141 +/- 0.119 (n = 6) is larger than HO-2 null under both readings of the subset (all 11, Student p =
-    0.0032; Slice 1 to 7, p = 0.0167; Welch 0.0195 and 0.0217), but outside 1.01 +/- 0.03; per-slice means range
-    from 0.800 to 1.642. The deposited n is 6.
+    L-PAG 1.141 +/- 0.119 (n = 6) is larger than HO-2 null (all 11, the criterion's fallback, Student p = 0.0032,
+    Welch 0.0195; Slice 1 to 7 variant, p = 0.0167 and 0.0217), but outside 1.01 +/- 0.03; per-slice means range
+    from 0.800 to 1.642. The deposited n is 6. The deposited SEM is 0.119 against the paper's 0.03, which suggests
+    the 25 deposited cycles per slice are not the paper's 120 s window and may explain the mean.
   deviations:
   - The per-slice I/O mean is over the 25 deposited cycles, not the whole window; the 7 HO-2 null slices are not
-    identified and both readings were run.
+    identified, so the test is against all 11 with the Slice 1 to 7 columns as a variant.
 - claim: fig8c-lpag-transmission
   outcome: reproduced
   notebook: reproduce_browe_2023.ipynb
@@ -531,8 +550,8 @@ findings:
   output: finding-figure-3c-baseline-io-missing
   statement: >-
     The README lists Figure_3C-_preBotC_-_XIIn_IO_Ratio_Baseline.xlsx, the baseline I/O ratio from the premotor
-    field to the XIIn, but the deposit does not hold it (45 workbooks against the 46 the README lists, and the
-    README's file count says 47). Without it the I/O test of Figure 3C cannot be run. The file that does hold the
+    field to the XIIn, but the deposit does not hold it (45 workbooks against the 46 the README lists; the
+    README's file count of 47 counts the README with the 46). Without it the I/O test of Figure 3C cannot be run. The file that does hold the
     Figure 3C ChrMP459 I/O ratios is named "preBotC - premotor".
 - kind: format_error
   severity: minor
@@ -596,8 +615,8 @@ findings:
   notebook: reproduce_browe_2023.ipynb
   output: finding-readme-errors
   statement: >-
-    The README contradicts the files or the paper in several places. It gives a file count of 47 (46 are
-    deposited); says the Figure 7B, 7E and 8B files include a total I/O value in row 30 (the files have 26 rows);
+    The README contradicts the files or the paper in several places. It gives a file count of 47, which includes
+    the Figure 3C baseline I/O file that is not deposited (46 files are); says the Figure 7B, 7E and 8B files include a total I/O value in row 30 (the files have 26 rows);
     describes L-PAG as "10 minutes after 20uM L-PAG added" (the paper gave it in vivo, 30 mg/kg i.p.); gives
     tolbutamide as 200 uM (paper 100 uM) and strychnine as 1 mM (paper 1 uM); and says the data are for the
     preprint. Figure_5B-IrSampChrMP.xlsx holds the IrS AMP of Figure 5C, and Figure 7F's transmission is in
@@ -628,3 +647,358 @@ findings:
     of the burst-area histograms in the same file at or below 0.5 (17.57% for ChrMP459 by area). The outcomes here
     do not depend on the answer, as both readings that could be computed give the same outcome. A second question,
     which 7 HO-2 null slices of Figure 2 were the comparison group of Figures 7E, 7F, 8B and 8C?
+verifications:
+- date: '2026-12-21'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: >-
+    The first executed notebook with the conclusion cells and the summary removed, the helper module and the
+    claims file, with the paper's full text. The verifier queried Dryad's file list for the blocked claims and
+    parts, and tested the helpers io_means, burst_area_bins, sub_sheet, duplicate_columns and wilcoxon_exact
+    on small hand-built inputs. It had no attempt record. Its report is
+    transcripts/browe-2023/verifier-1-report.md. Other points of the report: the notebook said the README
+    lists 47 workbooks, where its table of contents lists 46 and the file count of 47 includes the README
+    (problem 8; the notebook and findings 3 and 10 are corrected); the data-integrity variants were found
+    correct (problem 9). The outputs it asked for are added in a new data-check cell (raw layouts of the
+    Figure 1F, 2F and 5A files and of Table 1's 'Cummulative XIIn' sheet with formulas; per-slice counts of
+    empty, N/A, zero and non-zero cells in every I/O file, which show missing cells only at the ends of
+    columns, 2 in all; the README descriptions of the Figure 3C, 7E, 7F, 8B and 8C files) and in the claim
+    cells named in the results.
+  results:
+  - claim: fig1a-ho2-in-chat-neurons
+    agrees: true
+    outcome: blocked
+    reason: >-
+      Only immunohistochemistry images could test this. Dryad's file list (I queried it) has 45 xlsx files and
+      README.docx, and no images.
+    response: >-
+      No change. The notebook's text for this claim now says the README's table of contents lists 46
+      workbooks, 45 of them deposited (problem 8).
+  - claim: fig1b-subnetwork-chrmp
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      The deposited per-slice percentages (Figure 5A '<50%' rows) give 19.43 +/- 3.37 against the paper's
+      19.43. Reading (a), by area, gives 17.57, also within tolerance. (Problem 5) Treating the bin label as
+      the upper edge is reasonable, since there is no "0" bin. (Problem 6) Figure 5A's '<50%' counts do not
+      match the area-bin counts, which differ per slice by -29 to +7 points. The notebook never establishes
+      what measure the deposited classification uses.
+    response: >-
+      The lower-edge reading of the bins is now run: reading (a) gives 14.23%, outside tolerance, so the
+      outcome rests on the deposited percentages, which the criterion accepts. A per-slice table now sets the
+      '<50%' and '>50%' counts against the histogram counts at or below 0.4 and 0.5 and the histogram total:
+      neither edge reading gives the '<50%' counts, and in 15 slices the counts do not add up to the histogram
+      total, so the classification's measure cannot be told from the files. The raw layouts of the Figure 1F, 2F and 5A files are printed in the data
+      check. Outcome unchanged.
+  - claim: fig1c-irs-prebotc-chrmp
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      0.279 to 0.406, paired t p = 0.0206, both means within tolerance. The deposited baseline SEM is 0.039,
+      so the paper's "0.39" is a misprint, as the claims file assumed.
+    response: >-
+      No change.
+  - claim: fig1c-irs-xii-chrmp-unchanged
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      p = 0.701, the same as the paper.
+    response: >-
+      No change.
+  - claim: table1-chrmp-frequency-amplitude
+    agrees: true
+    outcome: partially_reproduced
+    reason: >-
+      XIIn frequency p = 0.0436 (paper 0.044). The other three are p >= 0.14. All means are within tolerance.
+      This is the partial pattern the criterion names.
+    response: >-
+      No change.
+  - claim: fig1d-io-ratio-chrmp
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      1.073 to 0.596, p = 8e-7, both within tolerance. Means are over at most 25 deposited cycles, a deviation
+      the claims file allows. (Problem 2) Baseline and ChrMP459 I/O slices are paired by column position even
+      where the headers differ. Nothing checks that these are the same slice. With p = 8e-7 the result does
+      not change.
+    response: >-
+      The cell now prints the baseline and ChrMP459 headers next to the Table 2 ChrMP.3 column holding the
+      same values and the Figure 1E row. Table 2 confirms the ChrMP459 column order but has no baseline, and
+      Figure 1E has no identifiers and its values are not the share of non-zero deposited cycles, so the
+      pairing of the four slices with differing headers cannot be confirmed from the files. Without those four
+      slices p = 8.1e-06 (n = 30). Outcome unchanged.
+  - claim: fig1e-transmission-chrmp
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      94.13 to 75.10, p = 6e-7, exact means.
+    response: >-
+      No change.
+  - claim: fig1f-failures-across-burst-areas-chrmp
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      Readings (a) and (b) of "many" both hold: 57.4% of untransmitted bursts against 9.2% of transmitted are
+      at or below 0.5. "A range" holds: failures fall in 15 of 15 bins above 0.5. (Problem 5) Under the
+      lower-edge reading neither fig1f nor fig2f changes.
+    response: >-
+      The lower-edge reading is now run: 51.2% of untransmitted and 6.2% of transmitted bursts are at or below
+      0.5, so both readings still hold. Outcome unchanged.
+  - claim: table1-ho2-null-frequency-amplitude
+    agrees: true
+    outcome: partially_reproduced
+    reason: >-
+      Frequency holds (Student p = 0.0006 for both regions). XIIn amplitude gives Student p = 0.04984 and
+      Welch p = 0.020, both below 0.05, so the amplitude claim of absence fails under the criterion. (Problem
+      1) The sheet's own P-Value row prints 0.0502, which neither test reproduces, and the notebook does not
+      look into why. The verdict depends on a difference in the fourth decimal place.
+    response: >-
+      The workbook is now read with formulas: the P-Value cell U54 holds the typed number 0.0502, not a
+      formula, while the Average and SE rows are formulas, so the sheet does not show which test gave it. The
+      cell now runs other tests on the stored values (asymptotic Mann-Whitney 0.0506 and 0.0480 with and
+      without continuity correction, exact 0.0494, Student's on values rounded to 4, 3 and 2 decimals 0.0501,
+      0.0498 and 0.0419) and Student's test leaving out one slice at a time (0.037 to 0.079). None gives
+      0.0502. The outcome follows the criterion's two readings, both below 0.05, and the notes and conclusion
+      now say that the amplitude part sits on the threshold. Outcome unchanged.
+  - claim: fig2b-irs-prebotc-ho2-null
+    agrees: true
+    outcome: partially_reproduced
+    reason: >-
+      Student p = 0.036 with HO-2 null higher, but both means are outside tolerance: wild-type 0.223 against
+      0.323, HO-2 null 0.386 against 0.419.
+    response: >-
+      No change.
+  - claim: fig2c-irs-xii-ho2-null
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      Student p = 0.0178, both means within tolerance.
+    response: >-
+      No change.
+  - claim: fig2d-io-ratio-ho2-null
+    agrees: true
+    outcome: partially_reproduced
+    reason: >-
+      p = 1e-6 in the stated direction, but the wild-type mean is 1.087 against 1.023 +/- 0.03.
+    response: >-
+      No change. The I/O gap counts now printed in the data check show that the wild-type slices of Figure 2D
+      have almost no zero cycles, and that missing cells are at the ends of the columns.
+  - claim: fig2e-transmission-ho2-null
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      98.21 against 64.11, p = 1e-7, exact means.
+    response: >-
+      No change.
+  - claim: fig2f-failures-across-burst-areas-ho2-null
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      Reading (a) 0.571 against 0.112, reading (b) 0.571, failures in 14 of 15 bins above 0.5. (Problem 5)
+      Under the lower-edge reading, reading (b) for fig2f falls to 154/310 = 0.497, but reading (a) still
+      holds.
+    response: >-
+      The lower-edge reading is now run in the notebook: 154 of 310 (0.497) against 0.084 of transmitted
+      bursts, so (a) holds and (b) falls just short; the criterion needs one reading. Outcome unchanged.
+  - claim: fig3b-premotor-transmission-unchanged
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      I/O p = 0.373 (paper 0.816) and transmission p = 0.312, both >= 0.05. Means are within tolerance.
+    response: >-
+      No change.
+  - claim: fig3c-premotor-to-xii-reduced
+    agrees: true
+    outcome: partially_reproduced
+    reason: >-
+      The transmission part holds: p = 0.041, exact means. The I/O part is blocked (data_missing): the README
+      lists a baseline I/O file that is not on Dryad, which I confirmed from the API file list. (Problem 4)
+      The file named "preBotC - premotor IO Ratio ChrMP" is assumed to hold premotor-to-XIIn values. The
+      reasoning is plausible (35 zero cycles, values differ from the Figure 3B file) but unverified, and it
+      only feeds a mean check.
+    response: >-
+      The README's descriptions of the Figure 3C and 3B I/O files are now printed. The Figure 3C file is
+      described with the template used for every preBotC to XIIn I/O file and the Figure 3B file as preBotC
+      and premotor, which fits the reading without establishing it; the notebook and the deviation now say so.
+      Outcome unchanged.
+  - claim: fig4a-drive-current-chrmp
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      p = 0.0037, exact means.
+    response: >-
+      No change.
+  - claim: fig4b-action-potentials-chrmp
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      p = 3e-5, exact means.
+    response: >-
+      No change.
+  - claim: fig4c-rheobase-inspiratory-chrmp
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      p = 0.0071, exact means. It still holds without the 3 duplicated rows (p = 0.017).
+    response: >-
+      No change.
+  - claim: fig4s1-rheobase-noninspiratory-chrmp
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      p = 0.0117, exact means.
+    response: >-
+      No change.
+  - claim: fig5b-subnetwork-disinhibition
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      Student p = 0.0197, means 19.43 and 6.72.
+    response: >-
+      No change.
+  - claim: fig5c-irs-disinhibition
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      Student p = 0.0193, means within tolerance.
+    response: >-
+      No change.
+  - claim: fig6a-cse-in-chat-neurons
+    agrees: true
+    outcome: blocked
+    reason: >-
+      No images in the archive (API file list).
+    response: >-
+      No change.
+  - claim: fig6b-h2s-xii-ho2-null
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      Dunnett p = 2e-7 for HO-2 null XIIn and 0.88 for inferior olive, exact means.
+    response: >-
+      No change.
+  - claim: fig6d-nahs-transmission
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      All four means within tolerance and falling with dose. The deposit has n = 9 at 100 uM.
+    response: >-
+      No change.
+  - claim: fig6e-nahs-io-ratio
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      All means within tolerance and every NaHS mean below control. The ANOVA (p = 0.071) is reported only;
+      the paper gives no p.
+    response: >-
+      No change.
+  - claim: fig7b-corm3-io-ratio
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      0.651 to 1.056, p = 0.0092, both within tolerance.
+    response: >-
+      No change.
+  - claim: fig7c-corm3-transmission
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      p = 0.031 (paper 0.020), exact means.
+    response: >-
+      No change.
+  - claim: fig7e-double-null-io-ratio
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      HO-2:CSE null mean 1.018 is within tolerance. Against all 11 HO-2 null slices p = 0.006; against the
+      "Slice 1-7" variant p = 0.024. (Problem 3) The "Slice 1-7 of Figure 2D" subset is the notebook's own
+      pick. Cell 15 argues against it. The fallback the criterion prescribes (all 11) was also run. (Problem
+      7) The deposited SEM is 0.059 against 0.02 in the paper. This suggests the 25 deposited cycles are not
+      the paper's 120 s window. The notebook does not discuss it.
+    response: >-
+      The test against all 11 HO-2 null slices is now labelled the criterion's fallback and leads the
+      conclusion; the Slice 1 to 7 columns are labelled a variant of this attempt's choosing, with the
+      evidence against them stated. The conclusion and notes now give the deposited SEM against the paper's.
+      Outcome unchanged.
+  - claim: fig7f-double-null-transmission
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      p = 0.00073 (paper 0.0007), mean 91.57.
+    response: >-
+      No change.
+  - claim: fig8b-lpag-io-ratio
+    agrees: true
+    outcome: partially_reproduced
+    reason: >-
+      p < 0.05 under both subset readings, but the L-PAG mean is 1.141 against 1.01 +/- 0.03. (Problem 7) The
+      deposited SEM is 0.119 for L-PAG I/O against 0.03 in the paper.
+    response: >-
+      As for fig7e-double-null-io-ratio: all 11 is now the main comparison and Slice 1 to 7 a variant, and the
+      conclusion and notes give the deposited SEM against the paper's, as a likely reason for the mean outside
+      tolerance. Outcome unchanged.
+  - claim: fig8c-lpag-transmission
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      p = 5.9e-5, mean 95.92.
+    response: >-
+      No change.
+  - claim: fig8e-lpag-drive-current
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      Mann-Whitney p = 0.00067 matches 0.0007, and Student p = 0.046. Exact means.
+    response: >-
+      No change.
+  - claim: fig8s1-prebotc-not-rescued
+    agrees: true
+    outcome: partially_reproduced
+    reason: >-
+      Subnetwork part holds: Dunnett p = 0.25 and 0.40, with both treated groups lower. The IrS AMP part is
+      blocked (data_missing): the archive's only Figure 8 supplement file holds subnetwork data alone.
+    response: >-
+      No change.
+  - claim: fig9a-apamin-drive-current
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      Exact Wilcoxon p = 0.03125 matches the paper (paired t p = 0.135). Exact means.
+    response: >-
+      No change.
+  - claim: fig9b-apamin-action-potentials
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      Wilcoxon p = 0.0156 and paired t p = 0.013, means within tolerance.
+    response: >-
+      No change.
+  - claim: fig9c-apamin-rheobase
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      Wilcoxon p = 0.0156 matches (paired t p = 0.11), exact means.
+    response: >-
+      No change.
+  - claim: fig9s1c-tolbutamide-network
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      Transmission p = 0.76 and I/O p = 0.0032 (paper 0.83 and 0.037). All means within tolerance.
+    response: >-
+      No change.
+  - claim: fig9s1def-tolbutamide-neurons
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      Wilcoxon p = 0.375, 0.125 and 0.219, identical to the paper, with exact means.
+    response: >-
+      No change.
+  - claim: table2-chrmp-and-ho2-null-alike
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      Frequency Student p = 0.0002 with HO-2 null faster. The six absences have Student p from 0.097 to 0.84.
+      HO-2 null subnetwork (16.70) and IrS under reading (a) (0.386) are within tolerance.
+    response: >-
+      No change.

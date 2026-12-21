@@ -26,7 +26,8 @@ The attempt record, with the reasons and the differences from the paper's method
 Checks made on the data: every file's SHA-256 against Dryad's file list; the README's file list against the
 deposit; counts per panel against the paper's n; ranges and units of every measure; values shared between panels
 (Table 2 against Table 1 and Figures 1, 2, 4 and 8; Figure 7B against Figures 1D and 2D; Figure 5C against Figure
-1C; Figure 9 neurons against Figure 4); repeated rows and I/O columns. The deposit has no time series, so no
+1C; Figure 9 neurons against Figure 4); repeated rows and I/O columns; the raw layouts of the burst-area and
+Table 1 sheets, with formulas; and the empty, "N/A" and zero cells of every I/O file. The deposit has no time series, so no
 clock check applies. Problems found, each shown in a cell tagged `finding-...`: recordings deposited twice
 (Figures 1D, 1E, 3B, 4A, 4C), four wild-type ChrMP459 slices in the HO-2 null transmission group of Figure 2E, a
 missing Figure 3C file, zero cells in subnetwork percentages, a Figure 2B wild-type mean far from the paper's, HO-2
