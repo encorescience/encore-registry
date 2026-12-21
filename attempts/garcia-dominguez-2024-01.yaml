@@ -43,8 +43,9 @@ outcomes:
   notes: covid19_diagnosis gives 858 not suspected, 223 suspected and 60 confirmed. Under reading (b)
     all three counts are within tolerance (223 against 208 plus or minus 20.8; 49 confirmed among the
     not hospitalized, as Table 1). Under reading (a) 60 confirmed is outside 49 plus or minus 4.9. The
-    paper's 208 equals 223 less the 15 hospitalized, and the abstract's 19.54% and 5.25% are 223 and 60
-    over 1141.
+    paper's 208 equals 223 less the 15 hospitalized, arithmetic the paper does not describe, so the
+    match under reading (b) is weak (220 of the suspected were not hospitalized). The abstract's 19.54%
+    and 5.25% are 223 and 60 over 1141.
   deviations:
   - The confirmed count matches only under reading (b), confirmed among the not hospitalized, one of
     the readings the criterion lists.
@@ -116,6 +117,9 @@ outcomes:
   deviations:
   - Complete cases per model (the claims file's R-sample (a)); 3 people with an empty ICU field are
     left out.
+  - The year of onset 1804 in one row, not a possible year (finding 3), is set missing, so it is left
+    out of the readings with covariates. Kept in, as in the first run, it changes no outcome; the
+    cells of the six reg- claims show the adjusted fits with it kept (B within 0.002).
 - claim: reg-any-comorbidity
   outcome: partially_reproduced
   notebook: reproduce_garcia_dominguez_2024.ipynb
@@ -127,6 +131,10 @@ outcomes:
     (B 0.037 to 0.160), and never in 0.64 to 2.60. The measured value is has_comorbidities,
     three-level, one predictor, all participants (p = 0.011, the abstract's 0.01). The logistic variant
     gives a log odds ratio of 1.33 (p = 0.012).
+  deviations:
+  - The year of onset 1804 in one row, not a possible year (finding 3), is set missing, so it is left
+    out of the readings with covariates. Kept in, as in the first run, it changes no outcome; the
+    cells of the six reg- claims show the adjusted fits with it kept (B within 0.002).
 - claim: reg-hypertension
   outcome: reproduced
   notebook: reproduce_garcia_dominguez_2024.ipynb
@@ -137,10 +145,15 @@ outcomes:
     or confirmed, p = 0.0056); on all participants B is 0.109 (p = 0.00029) with one predictor, just
     below the interval, and 0.124 (p = 0.00028) with covariates. The B values are a tenth to a fifth of
     the paper's 1.11. The paper's p = 0.005 equals Fisher's exact test of the counts (p = 0.0052), not
-    any regression run here.
+    any regression run here. With HC3 robust standard errors no reading has p < 0.05 (0.054 to 0.14);
+    4 of the 53 with hypertension were hospitalized. Whether the criterion should name Fisher's test
+    for unmarked Table 1 rows is asked of a reader (questions/garcia-dominguez-2024.yaml).
   deviations:
   - Complete cases per model; an empty hypertension field is missing (claims file R-sample (a)).
     Coding it as "no" is shown as a variant and gives the same signs and significance.
+  - The year of onset 1804 in one row, not a possible year (finding 3), is set missing, so it is left
+    out of the readings with covariates. Kept in, as in the first run, it changes no outcome; the
+    cells of the six reg- claims show the adjusted fits with it kept (B within 0.002).
 - claim: reg-ckd
   outcome: reproduced
   notebook: reproduce_garcia_dominguez_2024.ipynb
@@ -148,17 +161,28 @@ outcomes:
   measured: 0.4884
   notes: On all participants B is 0.24 to 0.65 with p < 0.0001 under the 4 readings, inside -0.53 to
     3.77. Only 4 people have CKD and none of them had suspected or confirmed COVID-19, so the 4 readings
-    on that sample have no fit. Fisher's test of the counts gives p = 0.06.
+    on that sample have no fit. Fisher's test of the counts gives p = 0.06 and HC3 robust standard
+    errors give p = 0.40 to 0.44, so the outcome rests on the OLS t-test of a predictor held by 4 people
+    with 1 hospitalized. That person is at outcome level 2 and recorded as not suspected of COVID-19.
+  deviations:
+  - The year of onset 1804 in one row, not a possible year (finding 3), is set missing, so it is left
+    out of the readings with covariates. Kept in, as in the first run, it changes no outcome; the
+    cells of the six reg- claims show the adjusted fits with it kept (B within 0.002).
 - claim: reg-neuromuscular
   outcome: reproduced
   notebook: reproduce_garcia_dominguez_2024.ipynb
   output: claim:reg-neuromuscular
   measured: 0.0676
   notes: With the three-level outcome on all participants, B is 0.068 with p = 0.046 (one predictor,
-    the paper's p) and 0.100 with p = 0.016 (with covariates), both in 0.04 to 2.10. Under the other 6
+    the paper's p) and 0.100 with p = 0.017 (with covariates), both in 0.04 to 2.10. Under the other 6
     readings (hospitalized outcome, or the COVID-19 sample) p is 0.18 to 0.67, so the outcome rests on
     the three-level outcome over all participants. B is about a sixteenth of the paper's 1.07. Fisher's
-    test gives p = 0.33.
+    test gives p = 0.33, and HC3 robust standard errors give p = 0.39 and 0.41 on the two matching
+    readings, so the outcome rests on the OLS t-test with 25 people with the disorder, 1 hospitalized.
+  deviations:
+  - The year of onset 1804 in one row, not a possible year (finding 3), is set missing, so it is left
+    out of the readings with covariates. Kept in, as in the first run, it changes no outcome; the
+    cells of the six reg- claims show the adjusted fits with it kept (B within 0.002).
 - claim: reg-immunodeficiency
   outcome: partially_reproduced
   notebook: reproduce_garcia_dominguez_2024.ipynb
@@ -166,7 +190,12 @@ outcomes:
   measured: 0.0949
   notes: B is positive with p < 0.05 under 6 of 8 readings, at most 0.217, outside 1.09 plus or minus
     0.109 under every one. The measured value is three-level, one predictor, all participants, p =
-    0.0029, which is the abstract's 0.003; the Results give 0.03. Fisher's test gives p = 0.062.
+    0.0029, which is the abstract's 0.003; the Results give 0.03. Fisher's test gives p = 0.062, and
+    HC3 robust standard errors give p = 0.22 to 0.53.
+  deviations:
+  - The year of onset 1804 in one row, not a possible year (finding 3), is set missing, so it is left
+    out of the readings with covariates. Kept in, as in the first run, it changes no outcome; the
+    cells of the six reg- claims show the adjusted fits with it kept (B within 0.002).
 - claim: comorbidities-not-associated
   outcome: reproduced
   assumed: true
@@ -178,11 +207,15 @@ outcomes:
     confirmed sample up to 2 of 4 have p < 0.05 (malignancy and diabetes), and with covariates on all
     participants diabetes does (p = 0.047). Fisher's test of the counts gives the printed p for
     malignancy (0.21), lung disease (0.476) and diabetes (0.281), and 1.0 for cardiovascular disease
-    (printed 0.81).
+    (printed 0.81); whether the criterion should name that test is asked of a reader
+    (questions/garcia-dominguez-2024.yaml).
   deviations:
   - The readings give different outcomes; the reading the criterion names for that case is adopted
     (three-level outcome as the Methods define it, one predictor as the "univariate" model, all
     participants as the Bias assessment says the whole dataset was analysed).
+  - The year of onset 1804 in one row, not a possible year (finding 3), is set missing, so it is left
+    out of the readings with covariates. Kept in, as in the first run, it changes no outcome; the
+    cells of the six reg- claims show the adjusted fits with it kept (B within 0.002).
 - claim: table1-covid-features
   outcome: partially_reproduced
   notebook: reproduce_garcia_dominguez_2024.ipynb
@@ -194,8 +227,16 @@ outcomes:
     rows are one row off from the data. Its "COVID-19 symptoms" row (135 and 6) is fever, its "Fever"
     row (88 and 0, p 0.163) is loss of smell and taste (Fisher p = 0.163), and its "Loss of smell/taste"
     row (11 and 3, p 0.003) is pneumonia (Fisher p = 0.00334). Read that way, the significant symptom
-    is pneumonia, which is positive here (three-level, all, B 0.267, p = 1.5e-05). The Discussion also
-    says no symptom correlated with worse outcomes.
+    is pneumonia, which is positive here (three-level, all, B 0.267, p = 1.5e-05). With the rows read
+    that way and Fisher's test all five parts would hold (confirmed case p = 3.9e-12, pneumonia 0.0033,
+    ventilation 3.0e-09, fever 0.065, loss of smell and taste 0.163). The criterion does not name that
+    reading, so the outcome follows it as written; the reading is asked of a reader
+    (questions/garcia-dominguez-2024.yaml). The Discussion also says no symptom correlated with worse
+    outcomes.
+  deviations:
+  - The year of onset 1804 in one row, not a possible year (finding 3), is set missing, so it is left
+    out of the readings with covariates. Kept in, as in the first run, it changes no outcome; the
+    cells of the six reg- claims show the adjusted fits with it kept (B within 0.002).
 - claim: demographics-not-associated
   outcome: reproduced
   notebook: reproduce_garcia_dominguez_2024.ipynb
@@ -210,13 +251,14 @@ outcomes:
   output: claim:ms-type-not-associated
   notes: Linear regression of the three-level outcome on MS type gives F = 0.279, p = 0.757 (paper
     0.73); coefficients against relapsing-remitting -0.011 (other) and 0.0005 (progressive). With the
-    hospitalized outcome p = 0.740; Fisher's exact test of the 3 by 2 table gives p = 0.785.
+    hospitalized outcome p = 0.740; Fisher's exact test of the 3 by 2 table gives p = 0.785 and Pearson's
+    chi-square test p = 0.739, the paper's 0.73 to two decimals.
 - claim: duration-not-associated
   outcome: reproduced
   notebook: reproduce_garcia_dominguez_2024.ipynb
   output: claim:duration-not-associated
-  notes: With Table 1's bins and reference years 2020, 2021, 2022 and 2023, Fisher's exact test gives
-    p = 0.417, 0.250, 0.267 and 0.301. Table 1's counts are reproduced exactly with reference year
+  notes: With Table 1's bins, the onset year 1804 left out, and reference years 2020, 2021, 2022 and
+    2023, Fisher's exact test gives p = 0.412, 0.244, 0.270 and 0.295. Table 1's counts are reproduced exactly with reference year
     2023, the onset year 1804 left out, and bins 0-10, 11-30, 31-40, 41-50 and over 50 years, and
     Fisher's test of them gives p = 0.357, the paper's value. 102 people have no year of onset (6
     hospitalized).
@@ -227,13 +269,16 @@ outcomes:
     project page does not describe.
   - Fisher's exact test of a 5 by 2 table is computed by the Freeman-Halton extension, as R and STATA
     compute it (the paper's software, Methods, Statistical analysis, paragraph 3).
+  - The year of onset 1804 in one row, not a possible year (finding 3), is left out of the duration
+    bins, as Table 1's counts also leave it out.
 - claim: dmt-efficacy-not-associated
   outcome: reproduced
   notebook: reproduce_garcia_dominguez_2024.ipynb
   output: claim:dmt-efficacy-not-associated
   notes: Fisher's exact test of the four groups against hospitalization gives p = 0.671 (paper 0.59) on
     counts equal to Table 1's. 2.3% of the low-efficacy group were hospitalized and 1.0 to 1.1% of the
-    others; high efficacy against the rest gives p = 1.0.
+    others; high efficacy against the rest gives p = 1.0. Pearson's chi-square test gives p = 0.620,
+    nearer the printed 0.59.
   deviations:
   - Freeman-Halton extension of Fisher's test for the 4 by 2 table; the printed 0.59 is not recovered
     from the same counts (0.671), so the paper's computation differs in a way it does not state.
@@ -241,10 +286,15 @@ outcomes:
   outcome: reproduced
   notebook: reproduce_garcia_dominguez_2024.ipynb
   output: claim:steroids-not-associated
-  notes: No reading gives p < 0.05. The 8 linear regressions give p 0.070 to 0.81 (B -0.040 to 0.036)
-    and Fisher's test p = 0.308 (1 of 48 on glucocorticoids hospitalized against 7 of 1023).
+  notes: No reading gives p < 0.05. The 8 linear regressions give p 0.069 to 0.81 (B -0.040 to 0.036)
+    and Fisher's test p = 0.308 (1 of 48 on glucocorticoids hospitalized against 7 of 1023). HC3 robust
+    standard errors, a variant, give p below 0.05 on the suspected or confirmed sample, where none of
+    the 7 on glucocorticoids was hospitalized and the group's variance is zero.
   deviations:
   - Corticosteroid use is dmt_glucocorticoid; 70 empty are left out.
+  - The year of onset 1804 in one row, not a possible year (finding 3), is set missing, so it is left
+    out of the readings with covariates. Kept in, as in the first run, it changes no outcome; the
+    cells of the six reg- claims show the adjusted fits with it kept (B within 0.002).
 findings:
 - kind: metadata_error
   about: data
@@ -332,7 +382,192 @@ findings:
     Fisher's exact test of the counts (hypertension 0.005, malignancy 0.21, lung disease 0.47, diabetes
     0.28), while neuromuscular disorder (0.046), CKD (below 0.0001) and the abstract's immunodeficiency
     (0.003) and any comorbidity (0.01) equal the three-level, one-predictor regression on all
-    participants with the variable. Question for the authors - which model produced each B, its
-    interval and each p-value in the Results and Table 1, and on which sample?
+    participants with the variable. The MS type (0.73) and DMT efficacy (0.59) rows are nearer
+    Pearson's chi-square test of the counts (0.739 and 0.620) than Fisher's (0.785 and 0.671). Question
+    for the authors - which model produced each B, its interval and each p-value in the Results and
+    Table 1, and on which sample?
   notebook: reproduce_garcia_dominguez_2024.ipynb
   output: claim:reg-hypertension
+verifications:
+- date: '2026-12-21'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 1. The first executed notebook with the conclusion cells and the summary removed, the
+    helper module gdsi.py and the claims file, with the paper's full text. The verifier tested the
+    helpers on synthetic and printed inputs (gdsi.fisher_exact against an independent Freeman-Halton
+    enumeration and scipy; gdsi.regress on a toy table). It had no attempt record. Its report is
+    transcripts/garcia-dominguez-2024/verifier-1-report.md.
+  results:
+  - claim: cohort-size-sex
+    agrees: true
+    outcome: reproduced
+    reason: Cell 17 gives 1141 people, 904 women and 237 men, an exact match.
+    response: No change.
+  - claim: age-categories
+    agrees: true
+    outcome: reproduced
+    reason: Cell 19 gives 883 in category 1 and 258 in category 2, matching reading (a) exactly.
+    response: No change.
+  - claim: covid-status-counts
+    agrees: true
+    outcome: reproduced
+    reason: Cell 21 gives 858 not suspected, 223 suspected and 60 confirmed. Under reading (a), 60
+      confirmed is outside 49±4.9. Under reading (b), 49 confirmed among the not hospitalized and 223
+      suspected (within 208±20.8) are both in tolerance. The criterion asks for one reading, so it
+      passes. (Problem 6) The paper's 208 equals 223 − 15 and its abstract percentages match the data's
+      223 and 60. Reading (b) passes on arithmetic the paper does not describe; the match is weak.
+    response: The notes and the result text now say that 208 is 223 less the 15 hospitalized,
+      arithmetic the paper does not describe, so the match under reading (b) is weak. Outcome
+      unchanged, as the criterion gives it.
+  - claim: symptom-counts
+    agrees: true
+    outcome: reproduced
+    reason: Cell 23 has all 11 counts in tolerance under both readings (any symptom 360 exact; sore
+      throat 170 against 169).
+    response: No change.
+  - claim: dmt-distribution
+    agrees: true
+    outcome: reproduced
+    reason: Cell 25 matches all 13 counts exactly, and the top three are other, dimethyl fumarate and
+      fingolimod.
+    response: No change.
+  - claim: dmt-efficacy-group-counts
+    agrees: true
+    outcome: reproduced
+    reason: Cell 27 gives 221, 296, 177 and 185 exactly. The split by hospitalization also equals Table
+      1.
+    response: No change.
+  - claim: treatment-counts
+    agrees: true
+    outcome: reproduced
+    reason: Cell 29 gives 880 on a DMT and 48 on corticosteroids, exact.
+    response: No change.
+  - claim: hospitalized-count
+    agrees: true
+    outcome: reproduced
+    reason: Cell 31 gives 15 and 1126. No outcome is missing, so the two readings agree. (Problem 1)
+      gdsi.analysis_table's hosp = (outcome > 0) turns a missing outcome into 0, so reading (b) could
+      not be run through this column; nothing changes as no outcome is missing.
+    response: gdsi.analysis_table now keeps a missing outcome missing in hosp. No outcome is missing,
+      so no number changed. Outcome unchanged.
+  - claim: icu-ventilation
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 33: reading (b), ventilated, gives 4 (reading (a) gives 3, reading (c) gives 5). All 5
+      people in the ICU or ventilated were hospitalized, and no outcome level 3 (death) is present.'
+    response: No change.
+  - claim: comorbidity-count
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 35: reading (b) gives 146, within 148±14.8. Reading (a) gives 328, the Table 1 figure.'
+    response: No change.
+  - claim: reg-icu
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Cell 39: B is positive with p ≤ 1e-8 in all 8 readings. B is at most 1.99, so never in 5.18
+      to 9.48; the claims file expected this.'
+    response: The adjusted readings now leave out the 1804 onset (problem 2); B and p barely change and
+      the outcome is unchanged. HC3 p-values are shown as a variant.
+  - claim: reg-any-comorbidity
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Cell 41: Fisher p = 0.0168, with 2.7% of the comorbid hospitalized against 0.7%. B is
+      positive with p < 0.05 in 5/8 readings (a) and 8/8 readings (b). B is at most 0.16, so never in
+      0.64 to 2.60.'
+    response: The adjusted readings now leave out the 1804 onset (problem 2), which this person has; B
+      and p are unchanged to the printed digits. Outcome unchanged.
+  - claim: reg-hypertension
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 43: B is in 0.11 to 2.11 with p < 0.05 in 5 of 8 readings, for example three-level,
+      adjusted, all: B 0.124, p 0.0003. These B sit near the lower bound and are about a tenth of the
+      printed 1.11. (Problem 3) Fisher on the data''s counts gives the printed p for hypertension (0.0052
+      against 0.005), so at least some unmarked Table 1 rows are Fisher tests, against the claims file''s
+      header.'
+    response: Added HC3 p-values (0.054 to 0.14, none below 0.05) to the notes and result text. The
+      claims file header's reading of the unmarked p-values is asked of a reader in
+      questions/garcia-dominguez-2024.yaml; the claim is tested as written. Outcome unchanged.
+  - claim: reg-ckd
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 45: B 0.49 (three-level, one predictor, all) with p 7e-10 is inside -0.53 to 3.77. This
+      rests on 4 people with CKD, 1 of them hospitalized. (Problem 5) The OLS t-tests on so few exposed
+      and events are not reliable; Fisher gives p = 0.06. The criterion fixes OLS, so the outcome stands,
+      but CKD counts as reproduced only on that test. The single hospitalized CKD case appears to be the
+      one person not suspected of COVID-19 yet at outcome level 2. (C) A crosstab of CKD by diagnosis by
+      outcome level, and robust (HC3) or exact p-values, were not available.'
+    response: The cell now prints CKD by diagnosis and outcome level, which confirms that the one
+      hospitalized person with CKD is not suspected of COVID-19 and at level 2, and HC3 p-values (0.40 to
+      0.44). The notes and result text say the outcome rests on the OLS t-test. Outcome unchanged, as the
+      criterion fixes the test.
+  - claim: reg-neuromuscular
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 47: three-level, one predictor, all gives B 0.0676 with p 0.046, equal to the paper''s
+      p. Adjusted, B is 0.0997 with p 0.016. The hospitalized-outcome readings are not significant.
+      (Problem 5) Fisher gives p = 0.33; the outcome counts as reproduced only on the OLS test. (C) HC3 or
+      exact p-values were not available.'
+    response: Added HC3 p-values (0.39 and 0.41 on the two matching readings); notes and result text say
+      the outcome rests on the OLS t-test. With the 1804 onset left out the adjusted p is 0.017. Outcome
+      unchanged.
+  - claim: reg-immunodeficiency
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Cell 49: B is positive with p < 0.05 in 6 of 8 readings. B is 0.06 to 0.22, outside
+      1.09±0.109 under every reading.'
+    response: Added HC3 p-values (0.22 to 0.53) to the notes. Outcome unchanged.
+  - claim: comorbidities-not-associated
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 51: the readings disagree (0 to 2 of the 4 significant), so the criterion''s adopted
+      reading applies. Under three-level, one predictor, all, none of the 4 has p < 0.05 (diabetes p
+      0.0525). (Problem 2) The adjusted three-level reading flags diabetes (p 0.047) but is not the
+      adopted reading. (Problem 3) Fisher gives the printed p for malignancy, lung disease and diabetes.'
+    response: The adjusted readings now leave out the 1804 onset (diabetes p 0.047 still). The question
+      whether unmarked Table 1 rows should be read as Fisher tests is asked of a reader in
+      questions/garcia-dominguez-2024.yaml, and the notes say so. Outcome unchanged.
+  - claim: table1-covid-features
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Cell 53: at most 4 of 5 parts hold under any reading. Loss of smell and taste has a negative
+      B in every reading. (Problem 4) Table 1''s symptom rows look shifted down by one row; with the
+      shifted rows and Fisher, all five parts would hold, which would change partially_reproduced to
+      reproduced. The criterion does not name this reading; the notebook follows the criterion, which is
+      correct.'
+    response: The shifted reading is asked of a reader in questions/garcia-dominguez-2024.yaml. The
+      notes and result text now state that under it, with Fisher's test, all five parts hold, and that
+      the outcome follows the criterion as written. Outcome unchanged.
+  - claim: demographics-not-associated
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 57: Fisher p is 0.332, 0.350, 0.177 and 0.383, all at least 0.05 and matching the
+      printed values.'
+    response: No change.
+  - claim: ms-type-not-associated
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 59: overall F p = 0.757 (0.740 on the hospitalized outcome; Fisher 0.785). (Problem 7)
+      The counts match Table 1, yet Fisher (0.785) differs from the printed 0.73; a chi-square test gives
+      0.739, which suggests the paper did not use Fisher for this row.'
+    response: Added Pearson's chi-square test (p = 0.739) as a variant, in the notes and in the
+      methods_unavailable finding. Outcome unchanged.
+  - claim: duration-not-associated
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 61: Fisher p is 0.25 to 0.42 for every reference year from 2020 to 2023.'
+    response: The 1804 onset is now left out of the bins as well (problem 2); Fisher p is 0.244 to 0.412.
+      Outcome unchanged.
+  - claim: dmt-efficacy-not-associated
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 63: Fisher 4×2 p = 0.671 (paper 0.59). High efficacy against the rest gives p = 1.0.
+      (Problem 7) A chi-square test gives 0.62, which suggests the paper did not use Fisher for this row.'
+    response: Added Pearson's chi-square test (p = 0.620) as a variant, in the notes and in the
+      methods_unavailable finding. Outcome unchanged.
+  - claim: steroids-not-associated
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 65: none of the 9 readings has p < 0.05.'
+    response: With the 1804 onset left out the regressions give p 0.069 to 0.81. The new HC3 variant is
+      below 0.05 on the suspected or confirmed sample, where the 7 on glucocorticoids have no event, and
+      the notes say why it does not count. Outcome unchanged.

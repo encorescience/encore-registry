@@ -17,10 +17,12 @@ Where each parameter comes from:
   sex, and disease duration" (Methods, Statistical analysis, paragraph 1). Disease duration is
   entered as the year of onset: as a linear covariate, duration = reference year - onset has the
   same fit whatever the reference year, so the predictor's coefficient does not depend on it.
+- One year_onset is 1804, not a possible year of onset; it is set missing (``onset``), as Table 1's
+  duration counts also leave it out. ``onset_raw`` keeps it, for a variant only.
 - A yes/no variable is coded 1/0, and an empty cell is missing (complete cases per model, R-sample
   (a) of the claims file). Coding an empty comorbidity flag as "no" is a variant only.
-- Disease duration for the Table 1 bins is reference year minus ``year_onset``, the only onset
-  variable in the file. The paper does not give the reference year; every year from 2020 to 2023
+- Disease duration for the Table 1 bins is reference year minus ``year_onset`` (``onset``, so 1804
+  left out), the only onset variable in the file. The paper does not give the reference year; every year from 2020 to 2023
   is run (data entry ran from July 2020 to February 2022, Methods, Data source, paragraph 1, and the
   paper was written in 2023). Bins 0-10, 11-20, 21-30, 31-40 and >40 whole years are Table 1's.
 - Fisher's exact test is two-sided (Methods, Statistical analysis, paragraph 1, and Table 1
@@ -104,10 +106,12 @@ def analysis_table(df):
     """One row per person with the variables the claims use, coded numerically."""
     out = pd.DataFrame(index=df.index)
     out["out3"] = df["covid19_outcome_levels_2"].astype(float)
-    out["hosp"] = (df["covid19_outcome_levels_2"] > 0).astype(float)
+    level = df["covid19_outcome_levels_2"]
+    out["hosp"] = (level > 0).astype(float).where(level.notna())
     out["age"] = df["age_in_cat"].astype(float)
     out["male"] = (df["sex"] == "male").astype(float)
-    out["onset"] = df["year_onset"]
+    out["onset"] = df["year_onset"].where(df["year_onset"] >= 1900)
+    out["onset_raw"] = df["year_onset"]
     out["covid_any"] = df["covid19_diagnosis"].isin(["suspected", "confirmed"])
     out["covid_confirmed"] = df["covid19_diagnosis"] == "confirmed"
     out["icu"] = yes_no(df["covid19_icu_stay"])
@@ -138,15 +142,21 @@ MODELS = {"one predictor": "", "with age, sex, onset": " + age + male + onset"}
 
 
 def regress(table, predictor, outcome="out3", model="", sample="all"):
-    """OLS of the outcome on one predictor (plus covariates), complete cases; t-test of its B."""
+    """OLS of the outcome on one predictor (plus covariates), complete cases; t-test of its B.
+
+    ``p_hc3`` is the same coefficient's p-value with HC3 robust standard errors, a variant only.
+    """
     cols = [outcome, predictor] + [c.strip() for c in model.split("+") if c.strip()]
     d = SAMPLES[sample](table)[cols].dropna()
     row = {"n": len(d), "n_pred_1": int((d[predictor] == 1).sum()) if d[predictor].nunique() <= 2 else None}
     if d[predictor].nunique() < 2 or d[outcome].nunique() < 2:
-        return {**row, "B": np.nan, "p": np.nan, "ci_low": np.nan, "ci_high": np.nan, "note": "no variation"}
+        return {**row, "B": np.nan, "p": np.nan, "ci_low": np.nan, "ci_high": np.nan, "p_hc3": np.nan,
+                "note": "no variation"}
     fit = smf.ols(f"{outcome} ~ {predictor}{model}", d).fit()
     lo, hi = fit.conf_int().loc[predictor]
-    return {**row, "B": fit.params[predictor], "p": fit.pvalues[predictor], "ci_low": lo, "ci_high": hi, "note": ""}
+    p_hc3 = fit.get_robustcov_results("HC3").pvalues[list(fit.params.index).index(predictor)]
+    return {**row, "B": fit.params[predictor], "p": fit.pvalues[predictor], "ci_low": lo, "ci_high": hi,
+            "p_hc3": p_hc3, "note": ""}
 
 
 def regression_grid(table, predictor, samples=("all", "suspected or confirmed")):
