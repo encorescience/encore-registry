@@ -1,0 +1,484 @@
+# Claims for Moffat & Cross (2025), "Individual abilities to estimate levels of movement synchrony
+# predict action observation network activation", Imaging Neuroscience, doi:10.1162/imag.a.962,
+# tested on OSF:wh2m3.
+# Written by an agent (model "claude-opus-5-5", Claude Code, runner "GitHub Actions"), 2026-12-21,
+# protocol pilot-20 (docs/protocol.md, Reader).
+#
+# Text read: the version of record as served by Europe PMC (PMC12556691, open access JATS,
+# flattened), main text with Methods, figure legends and Table 1, and the supplement
+# (IMAG.a.962_supp.pdf from PMC's open-data files: Supplementary Table 1, Supplementary Figures
+# 1 to 6). The Table 1 bold and italic marks are lost in the text; "substantial" and "trend" are
+# read from the HPD bounds and the table note. Figure 3A gives the per-condition slopes as bars
+# only; no number for them is in the text.
+#
+# Code. The paper's Data and Code Availability names only OSF projects: the preregistration
+# (osf.io/2jn73), the full original dataset of Moffat & Cross 2024a (osf.io/e7w4v) and the data
+# analysed here (osf.io/wh2m3, the target). The stimulus pipeline adapts code from osf.io/6s73d
+# (de Jonge-Hoekstra). No separate analysis repository is linked. The target's archive metadata
+# lists a "Data and Code" folder (for example ROI_results_16s_TDDR.csv), so the analysis code
+# appears to be part of the dataset; as a dataset file it was not read here. Where it settles a
+# detail named below as open, the author reports which reading it uses, and runs every reading.
+#
+# Data the paper used. A secondary analysis of the data of Moffat & Cross (2024a). 45 adults
+# (18 to 40 years) recruited, 43 analysed (mean age 23.40, SD 5.53; 21 female, 21 male, 1 not
+# stated); two excluded after interrupted sessions. Questionnaires per participant: extraversion,
+# self-esteem, body perception, body competence (BCQ), empathy, autistic traits (CATI). Task: 60
+# videos of 16 s in 20 blocks of 3; in each block the participant mirrors a single blue stick
+# figure (mirroring condition), then watches two dyad videos in random order, one with the same
+# sequence (performed) and one with a different one (unknown), 20 videos per condition from 40
+# stimuli. After each dyad video the participant estimates synchrony (0 to 100), rates enjoyment
+# (0 to 100) and says whether it is the sequence they mirrored. Per video, measured synchrony
+# (0 to 1, pose-matrix similarity averaged over frames) and complexity (mean sample entropy of
+# both wrists of both figures on x and y). Estimation error = 100 x measured synchrony minus
+# estimated synchrony, positive for underestimation (Methods, Estimation error; Supplementary
+# Table 1 labels it "Estimated synchrony - measured synchrony" but its mean, 17, equals 85 minus
+# 68, so the Methods sign is followed). fNIRS: NIRScoutX, 2.6 Hz, 78 long and 8 short channels,
+# 12 ROIs (left and right IFG, MFG, PMC, MC, STG, IPL); GLM estimates of HbO and HbR per
+# participant, ROI and condition (16-s boxcar, short-channel principal components, AR(1)),
+# averaged over channels weighted by standard error; outcome HbO minus HbR.
+#
+# Methods fixed by the paper for every claim. R, brms 2.20.1 Bayesian multilevel Gaussian models,
+# emmeans 1.8.8 for estimates and contrasts; traits and kinematic measures z-scored; 95% HPD
+# intervals; an effect is "substantial" when its 95% HPD excludes 0 (Methods, Data analysis;
+# Fig. 2 legend; Table 1 note). Tolerances: the paper's uncertainty is the 95% HPD, so each
+# expected value's tolerance is the larger distance from the estimate to its HPD bounds, and
+# the HPD itself is under statistics.
+#
+# Details the paper leaves open, used by several claims (each criterion names the ones it uses):
+#   O1 priors. "Weakly informed priors" are not given. Readings: (a) brms default priors;
+#      (b) Normal(0, s) on the population-level slopes with s the outcome's SD. Point estimates
+#      within tolerance under either reading.
+#   O2 trend. Table 1 says a trend is "<10% of HPD overlaps with 0"; Fig. 2B shades 95%, 89% and
+#      50% intervals. Readings: (a) the share of the 95% HPD across 0 is under 10%; (b) the 89%
+#      HPD excludes 0 while the 95% HPD does not. (The paper's autistic-trait trend, 95% HPD
+#      [-0.83, 3.98], is a trend only under (b).)
+#   O3 slope averaging. Whether a trait slope is the emtrends slope averaged over the two
+#      conditions (emmeans default) or the slope in the reference condition. Readings (a)
+#      averaged; (b) reference condition, performed.
+#   O4 point estimate. emmeans on a brmsfit gives the posterior median; this standard choice is
+#      used, with the mean shown.
+schema_version: 2
+dataset:
+  archive: osf
+  id: wh2m3
+paper: doi:10.1162/imag.a.962
+claims:
+- id: sample-descriptives
+  statement: Across the 43 participants, estimated synchrony averaged 68 (SD 20), enjoyment 59 (SD
+    21), measured synchrony 85 (SD 8.8, on the 0 to 100 scale), complexity 0.06 (SD 0.02) and
+    estimation error 17 (SD 20).
+  source: Supplementary Table 1; Methods, Participants
+  inferred: The numbers are only in Supplementary Table 1, a table of descriptive statistics for
+    all variables included in analysis; the sample size is from Methods, Participants.
+  expected:
+  - quantity: number of participants analysed
+    value: 43
+    tolerance: 0
+  - quantity: mean estimated synchrony
+    value: 68
+    tolerance: 6.8
+  - quantity: mean enjoyment rating
+    value: 59
+    tolerance: 5.9
+  - quantity: mean measured synchrony x 100
+    value: 85
+    tolerance: 8.5
+  - quantity: mean complexity (sample entropy)
+    value: 0.06
+    tolerance: 0.006
+  - quantity: mean estimation error
+    value: 17
+    tolerance: 1.7
+  - quantity: SD of estimation error
+    value: 20
+    tolerance: 2
+  criterion: Over all dyad-video trials of the 43 analysed participants (both conditions). The
+    table does not say whether the stimulus variables (measured synchrony, complexity) are taken
+    over the 40 videos or over trials; both readings are shown and the claim holds when every
+    value is within tolerance under one of them. The participant count is from the Methods.
+- id: underestimation-both-conditions
+  statement: Observers underestimated synchrony for both performed movements (estimate 14.40, 95%
+    HPD 12.10 to 16.80) and unknown movements (19.10, HPD 16.80 to 21.40).
+  source: Results, Influence of embodiment on estimation of movement synchrony, paragraph 2; Fig. 2D
+  quote: 'Observers underestimated synchrony for performed and unknown movements ( performed: ß =
+    14.40, HPD = [12.10, 16.80]; unknown: ß = 19.10, HPD = [16.80, 21.40]'
+  statistics:
+  - about: performed condition, mean estimation error
+    test: Bayesian multilevel Gaussian model (brms), emmeans
+    ci: {level: 0.95, low: 12.10, high: 16.80}
+    n: 43 participants
+  - about: unknown condition, mean estimation error
+    test: Bayesian multilevel Gaussian model (brms), emmeans
+    ci: {level: 0.95, low: 16.80, high: 21.40}
+    n: 43 participants
+  expected:
+  - quantity: estimated marginal mean estimation error, performed
+    value: 14.40
+    tolerance: 2.40
+  - quantity: estimated marginal mean estimation error, unknown
+    value: 19.10
+    tolerance: 2.30
+  criterion: 'The model the Results give, measured minus estimated synchrony ~ 1 + extraversion *
+    condition + self-esteem * condition + body perception * condition + body competence *
+    condition + empathy * condition + autistic traits * condition + (1|ID), fit with brms on
+    trials (one row per participant and dyad video), traits z-scored (Methods, Data analysis);
+    condition means from emmeans at the trait means, posterior median and 95% HPD. Open details:
+    priors (O1). Reproduced when both HPDs exclude 0 on the positive side and both estimates are
+    within tolerance under a prior reading; partially reproduced when both HPDs are positive but
+    an estimate is outside tolerance.'
+- id: less-underestimation-performed
+  statement: Underestimation was larger for unknown than for performed movements (performed minus
+    unknown contrast -4.72, 95% HPD -5.93 to -3.55).
+  source: Results, Influence of embodiment on estimation of movement synchrony, paragraph 2; Fig. 2D
+  quote: Contrasts reveal that participants’ underestimation of synchrony was more pronounced for
+    unknown than performed movements ( ß = -4.72, HPD = [-5.93, -3.55])
+  statistics:
+  - test: Bayesian multilevel Gaussian model (brms), emmeans contrast
+    ci: {level: 0.95, low: -5.93, high: -3.55}
+    n: 43 participants
+  expected:
+  - quantity: performed minus unknown estimation error
+    value: -4.72
+    tolerance: 1.21
+  depends_on:
+  - underestimation-both-conditions
+  criterion: The model of underestimation-both-conditions; the emmeans pairwise contrast
+    performed minus unknown at the trait means (the sign of the reported value fixes the
+    direction). Open details, priors (O1). Reproduced when the 95% HPD excludes 0 on the negative
+    side and the estimate is within tolerance under a prior reading; partially reproduced when
+    the HPD is negative but the estimate is outside tolerance.
+- id: body-competence-empathy-negative
+  statement: Higher body competence (slope -2.27, 95% HPD -4.36 to -0.05) and higher empathy
+    (-2.25, HPD -4.42 to -0.09) went with less underestimation of synchrony.
+  source: Results, Replication, paragraph 1; Fig. 2B
+  quote: Body competence scores ( ß = -2.27, HPD = [-4.36, -0.05]) and empathy scores ( ß = -2.25,
+    HPD = [-4.42, -0.09)] were negatively associated with estimation error
+  statistics:
+  - about: body competence slope
+    test: Bayesian multilevel Gaussian model (brms), emmeans trend
+    ci: {level: 0.95, low: -4.36, high: -0.05}
+    n: 43 participants
+  - about: empathy slope
+    test: Bayesian multilevel Gaussian model (brms), emmeans trend
+    ci: {level: 0.95, low: -4.42, high: -0.09}
+    n: 43 participants
+  expected:
+  - quantity: body competence slope (per SD)
+    value: -2.27
+    tolerance: 2.22
+  - quantity: empathy slope (per SD)
+    value: -2.25
+    tolerance: 2.17
+  depends_on:
+  - underestimation-both-conditions
+  criterion: The trait model of underestimation-both-conditions; each slope from emtrends,
+    posterior median and 95% HPD. Open details, priors (O1) and slope averaging (O3). Reproduced
+    when, under a reading, both HPDs lie below 0 and both estimates are within tolerance;
+    partially reproduced when one of the two does. Both upper bounds are near 0, so the HPD of
+    each reading is reported.
+- id: self-esteem-autistic-trends
+  statement: Higher self-esteem (slope 1.76, 95% HPD -0.44 to 3.99) and more autistic traits (1.66,
+    HPD -0.83 to 3.98) showed trends towards greater underestimation.
+  source: Results, Replication, paragraph 1; Fig. 2B (dashed red lines)
+  quote: Self-esteem scores ( ß = 1.76 HPD = [-0.44, 3.99]) and number of autistic traits ( ß =
+    1.66, HPD = [-0.83, 3.98]) showed trending associations, whereby higher scores co-occurred
+    with greater underestimation of movement synchrony
+  statistics:
+  - about: self-esteem slope
+    test: Bayesian multilevel Gaussian model (brms), emmeans trend
+    ci: {level: 0.95, low: -0.44, high: 3.99}
+    n: 43 participants
+  - about: autistic traits slope
+    test: Bayesian multilevel Gaussian model (brms), emmeans trend
+    ci: {level: 0.95, low: -0.83, high: 3.98}
+    n: 43 participants
+  expected:
+  - quantity: self-esteem slope (per SD)
+    value: 1.76
+    tolerance: 2.23
+  - quantity: autistic traits slope (per SD)
+    value: 1.66
+    tolerance: 2.49
+  depends_on:
+  - underestimation-both-conditions
+  criterion: The trait model of underestimation-both-conditions. Open details, priors (O1), slope
+    averaging (O3) and the meaning of a trend (O2). Reproduced when, under a reading, both
+    estimates are positive and within tolerance, both 95% HPDs include 0, and both meet that
+    reading's trend rule; partially reproduced when both estimates are positive and within
+    tolerance but one fails the trend rule or excludes 0.
+- id: extraversion-body-perception-none
+  statement: Extraversion (slope -0.10, 95% HPD -2.25 to 2.14) and body perception (1.16, HPD -1.02
+    to 3.27) were not associated with estimation error.
+  source: Results, Replication, paragraph 1; Fig. 2B (dashed black lines)
+  quote: Extraversion scores ( ß = -0.10, HPD = [-2.25, 2.14]) and body perception scores ( ß =
+    1.16, HPD = [-1.02, 3.27]) were not associated with estimation error
+  statistics:
+  - about: extraversion slope
+    test: Bayesian multilevel Gaussian model (brms), emmeans trend
+    ci: {level: 0.95, low: -2.25, high: 2.14}
+    n: 43 participants
+  - about: body perception slope
+    test: Bayesian multilevel Gaussian model (brms), emmeans trend
+    ci: {level: 0.95, low: -1.02, high: 3.27}
+    n: 43 participants
+  depends_on:
+  - underestimation-both-conditions
+  criterion: A claim of absence, judged on the paper's test, the trait model of
+    underestimation-both-conditions with brms default priors (O1 reading a), slopes from
+    emtrends averaged over conditions (emmeans default). Reproduced when both 95% HPDs include
+    0; not reproduced when either excludes 0. The estimates and HPDs are reported either way.
+- id: trait-slopes-no-condition-difference
+  statement: No trait's association with estimation error differed between performed and unknown
+    movements.
+  source: Results, Replication, paragraph 1
+  quote: We observed no differences for any trait when comparing the slopes of estimation
+    error–trait associations between conditions (i.e., performed/unknown)
+  depends_on:
+  - underestimation-both-conditions
+  criterion: A claim of absence, judged on the paper's test, the trait model of
+    underestimation-both-conditions with brms default priors; for each of the six traits the
+    emtrends contrast of slopes, performed minus unknown, with its 95% HPD. Reproduced when all
+    six HPDs include 0; not reproduced when any excludes 0. All six contrasts are reported.
+- id: enjoyment-negative
+  statement: Higher enjoyment went with less underestimation (slope -0.40, 95% HPD -0.46 to -0.36),
+    with no substantial difference in this slope between unknown and performed movements (0.052,
+    HPD -0.01 to 0.11).
+  source: Results, Replication, paragraph 2; Fig. 2D
+  quote: Enjoyment was negatively associated with estimation error, that is, lower ratings of
+    enjoyment are associated with greater underestimation of synchrony ( ß = -0.40, HPD = [-0.46,
+    -0.36]). We observed no evidence for a substantial difference in the strength of the
+    estimation error–enjoyment association between unknown and performed movements ( ß = 0.052,
+    HPD = [-0.01, 0.11])
+  statistics:
+  - about: enjoyment slope
+    test: Bayesian multilevel Gaussian model (brms), emmeans trend
+    ci: {level: 0.95, low: -0.46, high: -0.36}
+    n: 43 participants
+  - about: enjoyment slope, unknown minus performed
+    test: Bayesian multilevel Gaussian model (brms), emmeans contrast of trends
+    ci: {level: 0.95, low: -0.01, high: 0.11}
+    n: 43 participants
+  expected:
+  - quantity: enjoyment slope (per rating point)
+    value: -0.40
+    tolerance: 0.06
+  - quantity: enjoyment slope, unknown minus performed
+    value: 0.052
+    tolerance: 0.062
+  criterion: 'The paper gives no formula for this model. Readings: (a) measured minus estimated
+    synchrony ~ 1 + enjoyment * condition + (1|ID) on trials; (b) enjoyment * condition added to
+    the trait model of underestimation-both-conditions. Enjoyment enters in raw rating units (0
+    to 100): the Methods z-score only "traits and kinematic measures", and a slope of -0.40 fits
+    raw units; z-scored enjoyment is shown as a variant. Slope from emtrends averaged over
+    conditions, and the contrast unknown minus performed. Open details, priors (O1). Reproduced
+    when, under one reading, the slope HPD lies below 0 with the estimate in tolerance and the
+    contrast HPD includes 0; the contrast is a claim of absence, judged by its HPD under that
+    reading. Partially reproduced when only one of the two holds.'
+- id: complexity-negative
+  statement: More complex movement sequences went with less underestimation (slope -35.60, 95% HPD
+    -54.70 to -16.70), with no substantial difference in this slope between performed and unknown
+    movements (12.70, HPD -5.49 to 31.80).
+  source: Results, Replication, paragraph 2; Fig. 2D
+  quote: Movement complexity was negatively associated with estimation error ( ß = -35.60, HPD =
+    [-54.70, -16.70]), whereby observers tended to estimate synchrony levels with less error
+    (i.e., underestimate less) for more complex sequences of movements. Contrasts revealed no
+    substantial difference in the strength of the estimation error–movement predictability
+    association between performed and unknown movements ( ß = 12.70, HPD = [-5.49, 31.80])
+  statistics:
+  - about: complexity slope
+    test: Bayesian multilevel Gaussian model (brms), emmeans trend
+    ci: {level: 0.95, low: -54.70, high: -16.70}
+    n: 43 participants, 40 videos
+  - about: complexity slope, performed minus unknown
+    test: Bayesian multilevel Gaussian model (brms), emmeans contrast of trends
+    ci: {level: 0.95, low: -5.49, high: 31.80}
+    n: 43 participants, 40 videos
+  expected:
+  - quantity: complexity slope
+    value: -35.60
+    tolerance: 19.10
+  - quantity: complexity slope, performed minus unknown
+    value: 12.70
+    tolerance: 19.10
+  criterion: 'Complexity is the per-video mean sample entropy (Methods, Movement complexity). The
+    paper gives no formula for this model. Readings: (a) measured minus estimated synchrony ~ 1 +
+    complexity * condition + (1|ID) on trials; (b) complexity * condition added to the trait
+    model. The scale is open: the Methods z-score kinematic measures, but with complexity SD 0.02
+    (Supplementary Table 1) a slope of -35.60 per SD would exceed the range of the data, so the
+    reported value fits raw sample entropy; readings (i) raw and (ii) z-scored are both run, and
+    the expected values apply to (i). Open details, priors (O1). Reproduced when, under a
+    reading, the slope HPD lies below 0 with the estimate in tolerance (sign only under ii) and
+    the contrast HPD includes 0 (a claim of absence, judged by its HPD). Partially reproduced
+    when only one of the two holds.'
+- id: recognition-none
+  statement: Recognition of a sequence as performed or unknown was not associated with estimation
+    error (slope -2.96, 95% HPD -10.60 to 4.77).
+  source: Results, Replication, paragraph 2; Fig. 2D
+  quote: With respect to recognition of movement sequences, we observed no substantial association
+    between estimation error and participants’ recognition of sequences as performed or unknown (
+    ß = -2.96, HPD = [-10.60, 4.77])
+  statistics:
+  - test: Bayesian multilevel Gaussian model (brms), emmeans trend
+    ci: {level: 0.95, low: -10.60, high: 4.77}
+    n: 43 participants
+  criterion: 'A claim of absence, judged on the paper''s test, a brms model with brms default
+    priors (O1 reading a) and its 95% HPD. The model and the coding of recognition are not given.
+    The paper''s test is run under each reading the text allows: the predictor is (a) correct
+    recognition per trial (Discussion, "as measured by correct recognition") or (b) the response
+    "performed" per trial; the model is (1) measured minus estimated synchrony ~ 1 + recognition
+    * condition + (1|ID) or (2) recognition * condition added to the trait model. Reproduced when
+    the HPD includes 0 under the reading whose estimate is nearest -2.96; not reproduced when it
+    excludes 0. Every reading''s estimate and HPD is reported.'
+- id: brain-aggregated-ipl-trends
+  statement: With performed and unknown conditions together, estimation error showed only trends of
+    a negative association with activation, over left IPL (-0.09, 95% HPD -0.19 to 0.01) and right
+    IPL (-0.10, HPD -0.21 to 0.00); no ROI showed a substantial association.
+  source: Results, Estimation of movement synchrony and associated patterns of cortical activation,
+    paragraph 2; Table 1, "Aggregated" columns
+  quote: For performed and unknown conditions aggregated, we observed trends of a negative
+    association between estimation error and activation over for both left and right IPL
+  statistics:
+  - about: left IPL slope, conditions aggregated
+    test: Bayesian multilevel Gaussian model (brms), emmeans trend
+    ci: {level: 0.95, low: -0.19, high: 0.01}
+    n: 43 participants
+  - about: right IPL slope, conditions aggregated
+    test: Bayesian multilevel Gaussian model (brms), emmeans trend
+    ci: {level: 0.95, low: -0.21, high: 0.00}
+    n: 43 participants
+  expected:
+  - quantity: left IPL slope, aggregated
+    value: -0.09
+    tolerance: 0.10
+  - quantity: right IPL slope, aggregated
+    value: -0.10
+    tolerance: 0.11
+  criterion: 'The brain model the Results give, HbO-HbR ~ 1 + Condition * ROI * mean
+    measured-estimated synchrony + recognition rate + mean of enjoyment ratings + (1|ID), fit with
+    brms on one row per participant, ROI and condition (12 ROIs, 2 conditions), HbO-HbR = HbO
+    minus HbR GLM estimate (Methods, fNIRS). Slopes per ROI from emtrends averaged over
+    conditions. Open details, each with its readings: mean estimation error taken (a) per
+    participant and condition or (b) per participant over both conditions; the error raw or
+    z-scored; recognition rate the share of (a) correct recognitions or (b) "performed" responses
+    per participant and condition; HbO-HbR (a) all values or (b) only values whose HbO and HbR
+    estimates have opposite signs (Methods, fNIRS, "Retaining HbO-HbR differences calculated from
+    estimates with opposite signs"); priors (O1); trend rule (O2). Reproduced when, under a
+    combination of readings, no ROI has a 95% HPD excluding 0, both IPL estimates are negative
+    and within tolerance and meet the trend rule; partially reproduced when no ROI is substantial
+    and one IPL meets the trend rule.'
+- id: brain-performed-negative
+  statement: For performed movements, activation in left IFG and STG and right MC and IPL was
+    substantially negatively associated with estimation error, with trends in left PMC, MC and
+    IPL and right MFG.
+  source: Results, Estimation of movement synchrony and associated patterns of cortical activation,
+    paragraph 3; Fig. 3A (red bars)
+  quote: Activation in left IFG and STG, as well as right MC and IPL, was negatively associated
+    with estimation error for performed movements, while left PMC, MC, and IPL, as well as right
+    MFG, showed trending negative associations
+  depends_on:
+  - brain-aggregated-ipl-trends
+  criterion: The brain model and readings of brain-aggregated-ipl-trends; per ROI the emtrends
+    slope of HbO-HbR on estimation error within the performed condition, 95% HPD. Fig. 3A gives
+    these slopes as bars only, so no values are expected. Reproduced when, under a combination
+    of readings, the four named ROIs have HPDs below 0; partially reproduced when two or three
+    do. The four trend ROIs are reported against the trend rule (O2) without deciding the claim.
+- id: brain-unknown-none
+  statement: For unknown movements, no ROI showed an association between activation and estimation
+    error.
+  source: Results, Estimation of movement synchrony and associated patterns of cortical activation,
+    paragraph 3; Fig. 3A
+  quote: For unknown movements, no such associations were observed.
+  depends_on:
+  - brain-aggregated-ipl-trends
+  criterion: A claim of absence, judged on the paper's test, the brain model of
+    brain-aggregated-ipl-trends with readings as the author runs them for brain-performed-negative;
+    per ROI the emtrends slope within the unknown condition. Reproduced when all 12 95% HPDs
+    include 0, under the combination of readings used for brain-performed-negative; not
+    reproduced when any excludes 0. All slopes are reported.
+- id: brain-contrast-performed-unknown
+  statement: Associations between activation and estimation error were more negative for performed
+    than unknown movements in left IFG (-0.21, 95% HPD -0.33 to -0.09), left MFG (-0.17, HPD -0.30
+    to -0.03), left STG (-0.21, HPD -0.38 to -0.05) and right MC (-0.15, HPD -0.28 to -0.01).
+  source: Results, Estimation of movement synchrony and associated patterns of cortical activation,
+    paragraph 4; Table 1, "Contrast" columns
+  quote: For performed relative to unknown movements, stronger negative associations between
+    cortical activation and measured-estimated difference were observed for left IFG, MFG, STG,
+    and with a matching trend for left and right MC and MC.
+  statistics:
+  - about: left IFG, performed minus unknown slope
+    test: Bayesian multilevel Gaussian model (brms), emmeans contrast of trends
+    ci: {level: 0.95, low: -0.33, high: -0.09}
+  - about: left MFG, performed minus unknown slope
+    test: Bayesian multilevel Gaussian model (brms), emmeans contrast of trends
+    ci: {level: 0.95, low: -0.30, high: -0.03}
+  - about: left STG, performed minus unknown slope
+    test: Bayesian multilevel Gaussian model (brms), emmeans contrast of trends
+    ci: {level: 0.95, low: -0.38, high: -0.05}
+  - about: right MC, performed minus unknown slope
+    test: Bayesian multilevel Gaussian model (brms), emmeans contrast of trends
+    ci: {level: 0.95, low: -0.28, high: -0.01}
+  expected:
+  - quantity: left IFG contrast
+    value: -0.21
+    tolerance: 0.12
+  - quantity: left MFG contrast
+    value: -0.17
+    tolerance: 0.14
+  - quantity: left STG contrast
+    value: -0.21
+    tolerance: 0.17
+  - quantity: right MC contrast
+    value: -0.15
+    tolerance: 0.14
+  depends_on:
+  - brain-aggregated-ipl-trends
+  criterion: The brain model and readings of brain-aggregated-ipl-trends; per ROI the emtrends
+    contrast of slopes, performed minus unknown, 95% HPD. The set of substantial ROIs is read
+    from Table 1, whose HPDs exclude 0 for exactly these four; the sentence quoted calls right MC
+    a trend and names left MC (HPD -0.23 to 0.02), an inconsistency recorded here, with the table
+    followed. Reproduced when, under a combination of readings, the four ROIs have HPDs below 0
+    with estimates in tolerance and the other eight include 0; partially reproduced when at
+    least two of the four do. Left MC and right MFG (Table 1, -0.10, HPD -0.23 to 0.02 each) are
+    reported against the trend rule (O2).
+- id: brain-inverted-responses
+  statement: Participants who underestimated synchrony most showed inverted (negative HbO-HbR)
+    haemodynamic responses to performed movements, while those who estimated correctly showed
+    responses near zero or positive.
+  source: Results, Estimation of movement synchrony and associated patterns of cortical activation,
+    paragraph 3; Fig. 3B; Discussion, Motor simulation, paragraph 3
+  quote: Participants who underestimated synchrony levels the most showed inverted haemodynamic
+    responses, whereas participants who estimated correctly showed responses closer to zero or
+    positive responses.
+  depends_on:
+  - brain-performed-negative
+  criterion: From the fit of brain-performed-negative, in the performed condition and for the four
+    ROIs of that claim, the model's predicted HbO-HbR (other predictors at their means) at the
+    largest observed mean estimation error and at an error of 0 (correct estimation), as Fig. 3B
+    plots the predicted line over the raw data. Reproduced when, in each of the four ROIs, the
+    prediction at the largest error is below 0 and the prediction at 0 error is above it and at
+    or near 0 or positive (its 95% interval includes 0 or lies above it); partially reproduced
+    when this holds in two or three ROIs.
+- id: body-competence-moderation
+  statement: In an exploratory analysis, the negative associations between estimation error and
+    activation for performed movements were substantial at 1 SD above the mean body competence
+    score, not at the mean or 1 SD below, and the strength of the associations did not differ
+    substantially between these levels.
+  source: Results, Exploring role of body competence in brain–behaviour relationships; Supplementary
+    Figure 6
+  quote: We observed that the negative associations between estimation error and cortical
+    activation were substantial at 1 SD above the mean body competence score, and not substantial
+    at the mean or 1 SD below the mean (see Supplementary Fig. 6 ). Comparisons between SD levels
+    revealed no substantial differences in the strength of the three negative associations.
+  depends_on:
+  - brain-performed-negative
+  criterion: 'The paper does not give this model. Readings: (a) the brain model of
+    brain-aggregated-ipl-trends with z-scored body competence added in full interaction
+    (Condition * ROI * error * body competence); (b) body competence added with an interaction
+    with error and condition only (Condition * ROI * error + error * body competence * Condition).
+    Slopes of HbO-HbR on error in the performed condition by emtrends at body competence -1, 0
+    and +1 SD, per ROI, and their pairwise differences. Which ROIs "the negative associations"
+    means is open; the four ROIs of brain-performed-negative are used, and all 12 are shown.
+    Reproduced when, under a reading, the +1 SD slopes have 95% HPDs below 0 in those ROIs, the
+    0 and -1 SD slopes have HPDs including 0, and no pairwise difference has an HPD excluding 0;
+    partially reproduced when the pattern holds in some of the four ROIs. Other open details are
+    as in brain-aggregated-ipl-trends.'
