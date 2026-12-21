@@ -1,0 +1,1033 @@
+schema_version: 3
+id: obando-2025-01
+datasets:
+- archive: osf
+  id: w46ev
+  version: "2025-10-14T06:30:37.975811"
+  relation: primary
+paper: doi:10.1073/pnas.2416720122
+date: 2026-12-21
+entry: obando-2025
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-5
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/50699962880
+outcomes:
+- claim: sample-exclusions
+  outcome: reproduced
+  notebook: reproduce_obando_2025.ipynb
+  output: claim:sample-exclusions
+  measured: [159, 58, 50, 51, 25, 13]
+  notes: Of 197 participants, 25 are excluded for fewer than 30 signal detection trials and 13
+    more for fewer than 300 test trials, leaving 159 (58, 50, 51 at 5, 10, 15%), with "completed"
+    counted as the paper's code counts it, a valid response (signal detection 200 to 500 ms; test
+    trial before 2500 ms with RT above t0). Counting any response gives 17 and 0 excluded (180
+    kept); counting trials presented gives 0 and 0 (197 kept). The dataset holds 197 participants,
+    as the Methods state; the 195 of the SI raw-data figures are those with at least one valid
+    signal detection trial.
+  deviations:
+  - What counts as a completed trial is taken from the paper's code (create_hddmdata.ipynb,
+    "subject exclusions", min_sdt 200, max_sdt 500, min_rt the mean signal detection time,
+    max_rt 2500), which narrows the claims file's reading (a), a trial with a response, by the
+    code's validity bounds.
+- claim: figs3-nondecision-time
+  outcome: reproduced
+  notebook: reproduce_obando_2025.ipynb
+  output: claim:figs3-nondecision-time
+  measured: [295.2, 294.0, 290.2, 293.0, 43.7]
+  notes: Over the 196 participants with a signal detection response under 500 ms, mean 295.2 ms,
+    median 294, mean of participant means 290.2, median of medians 293, mean count 43.7 trials,
+    all within tolerance (given as measured). With the paper code's 200 ms floor, over 195
+    participants, 309.9, 299, 309.3, 296 and 40.7, the paper's values. Over the 159 included,
+    302.7, 297, 304.3, 296.5, 46.5 (response under 500 ms) and 309.5, 300, 310.8, 299, 44.9
+    (code's bounds). Participant means range 164 to 369 ms (5th to 95th percentile). The times are
+    stable over the 50 trials. Under the code's bounds the mean of participant means is 307.7 to
+    312.1 ms in each block of 10 trials and the participants' slopes average 0.2 ms per 10 trials
+    (p = 0.87); with any response under 500 ms the first block is lower (280.6 against 290.2 to
+    293.7 ms; mean slope 1.8 ms per 10 trials, p = 0.099). Of the 45 RTs above 500 ms, 42 are 501
+    to 550 ms.
+  deviations:
+  - The paper's code (process_rawdata.ipynb, min_sdt = 200) also drops signal detection RTs of
+    200 ms or less, which the SI does not state; both selections are shown.
+- claim: table-s1-accuracy-learning
+  outcome: reproduced
+  notebook: reproduce_obando_2025.ipynb
+  output: claim:table-s1-accuracy-learning
+  measured: [0.3136, 1.4677, -0.0139, 0.4568, 30852]
+  notes: Under trial reading (d), trial / 100, the interaction is 0.314 (95% CI 0.092 to 0.535,
+    p = 0.0055), coherence 1.468 (1.040 to 1.896, p < 0.001), trial -0.014 and intercept 0.457,
+    on 30852 trials from 159 participants, as in Table S1. Under readings (a) and (b) the trial
+    terms double (interaction 0.627 and 0.624, outside tolerance) with the same signs and
+    p-values.
+  deviations:
+  - Fit with statsmodels MixedLM by REML in place of pymer4 (lme4); p-values are Wald z in place
+    of Satterthwaite t. The estimates and intervals agree with Table S1 to the printed precision.
+  - The trial covariate is trial / 100 with Block 1 trial 200 set to 2, from the paper's code
+    (hddmdata_funcs.py, add_block_trial_num; linear_regressions.ipynb, "set trial 200 to 2"),
+    settling O1 as reading (d). Trials are those of the DDM fits (create_hddmdata.ipynb),
+    settling O4.
+- claim: table-s2-decision-time-learning
+  outcome: reproduced
+  notebook: reproduce_obando_2025.ipynb
+  output: claim:table-s2-decision-time-learning
+  measured: [-0.0383, -0.3214, 0.0156, 0.909]
+  notes: Under reading (d), trial -0.038 s (95% CI -0.057 to -0.020, p < 0.001), trial by
+    coherence -0.321 s (-0.495 to -0.148, p = 0.0003), coherence 0.016, intercept 0.909 s, as in
+    Table S2. Under readings (a) and (b) the trial terms double (-0.077 and -0.643).
+  deviations:
+  - As for table-s1-accuracy-learning (statsmodels in place of pymer4; trial scale and trials from
+    the paper's code). t0 is 0.30992 s, the code's mean valid signal detection time.
+- claim: fig3a-learning-curves
+  outcome: reproduced
+  notebook: reproduce_obando_2025.ipynb
+  output: claim:fig3a-learning-curves
+  notes: First and last 25-trial bins, mean of participant means. Error rate 0.459 to 0.453 (5%),
+    0.403 to 0.389 (10%), 0.340 to 0.270 (15%); decision time 0.852 to 0.762 s, 0.937 to 0.865 s,
+    0.882 to 0.715 s. The fall in error rate at 5% is small (0.006); the 5% error curve is flat
+    within 0.453 to 0.478.
+- claim: fig3e-drift-scales-with-coherence
+  outcome: reproduced
+  notebook: reproduce_obando_2025.ipynb
+  output: claim:fig3e-drift-scales-with-coherence
+  notes: From the deposited posterior samples of the three per-condition fits (3000 samples
+    each). Group starting drift rate 0.062, 0.264, 0.484 and change in drift rate 0.032, 0.061,
+    0.213 (per 100 trials) at 5, 10, 15%; the 89% HDI of the 5% change in drift is -0.002 to
+    0.071. Group posterior medians are within 0.014 of the means, with the same orders.
+  deviations:
+  - The HDDM-LAN fits were not re-run. HDDM 1.0.1 fails to build on the registry's Python (3.12
+    tried, 3.13 locked), and the paper's fits drew 5000 samples each. The claim is tested on the
+    posterior samples deposited in hddmfits/traces, after checking that the fits' input table is
+    the one rebuilt from the raw data (61391 trials, identical) and that the participant estimates
+    carried into Block 2 are the posterior means of those samples (largest difference 7e-15).
+  - Per-condition fits (O5) and the model's settings (p_outlier 0.05, 5000 samples, 2000
+    burn-in, informative=False) are those of fit_hddm_angle_fixedtheta_block1.ipynb; the notebook
+    prints the specification of every fit used from the fit notebooks. The deposited fit over all
+    conditions (angle_DT_fixedtheta_order_allcoh) regresses on coherence, trial and block together,
+    a different model from O5's pooled reading, so it is not used.
+- claim: fig3f-starting-threshold-similar
+  outcome: reproduced
+  notebook: reproduce_obando_2025.ipynb
+  output: claim:fig3f-starting-threshold-similar
+  notes: Group initial threshold intercept, posterior mean and 89% HDI, 1.202 (1.029 to 1.374) at
+    5%, 1.440 (1.332 to 1.561) at 10%, 1.287 (1.185 to 1.403) at 15%. Every pair overlaps, by
+    0.042 (5 and 10%), 0.189 (5 and 15%) and 0.071 (10 and 15%).
+  deviations:
+  - Tested on the deposited posterior samples, as for fig3e-drift-scales-with-coherence.
+- claim: fig3f-threshold-decreases
+  outcome: reproduced
+  notebook: reproduce_obando_2025.ipynb
+  output: claim:fig3f-threshold-decreases
+  notes: Group threshold slope -0.058 (89% HDI -0.096 to -0.019), -0.060 (-0.106 to -0.015) and
+    -0.084 (-0.122 to -0.046) per 100 trials at 5, 10, 15%, negative in all and most negative at
+    15%.
+  deviations:
+  - Tested on the deposited posterior samples, as for fig3e-drift-scales-with-coherence.
+- claim: fig3b-block2-dt-by-coherence
+  outcome: reproduced
+  notebook: reproduce_obando_2025.ipynb
+  output: claim:fig3b-block2-dt-by-coherence
+  notes: Over the first 25 Block 2 trials (3845 trials, 159 participants), mean decision time
+    0.880, 0.942, 0.999 s at 5, 10, 15% by participant means (reading a), and 0.880, 0.941,
+    0.999 s over pooled trials (reading b). The steps are about 1.5 standard errors across
+    participants (0.034 to 0.041 s). No test is reported or run.
+- claim: fig3d-evcl-fits-block2-dt
+  outcome: reproduced
+  notebook: reproduce_obando_2025.ipynb
+  output: claim:fig3d-evcl-fits-block2-dt
+  notes: With RSI 1.3 s, T0 0.3 s and skill u(0) (the code's), EVCL decision times 0.821, 0.883,
+    1.123 s and greedy 0.027, 0.367, 0.662 s against data 0.880, 0.942, 0.999 s; mean-squared
+    error 0.0074 (EVCL) against 0.391 (greedy), and the EVCL times have the data's order. EVCL
+    is better and ordered under every reading shown (RSI 1.3 or 0.7 s, T0 0.3 or 0.31 s, skill
+    u(0) or after Block 1, data reading a or b); with RSI 0.7 s both policies fall far below the
+    data (EVCL error 0.27 to 0.38).
+  deviations:
+  - The RSI (D = 1.3 s, T0 = 0.3 s), the threshold search (bounded scalar optimization on 0.01
+    to 10, no grid) and the skill level u(0) are taken from the paper's code (model_reduction.py;
+    model_funcs.py, calc_z0_max_for_A_w0; model_v_data_plots.ipynb, "block 1 greedy vs constant
+    model"). The model is a numpy port of the code's torch implementation, checked in the notebook
+    against the paper's own model_reduction.py and model_funcs.py run with numpy in place of torch
+    (difference 0 for every policy and optimizer at the Table S8 settings) and against the code's
+    stored 15% skill trajectory (difference 7e-8).
+- claim: fig4ab-model-threshold-policies
+  outcome: reproduced
+  notebook: reproduce_obando_2025.ipynb
+  output: claim:fig4ab-model-threshold-policies
+  notes: Over 10 values of u(0) and 31 learning rates, the greedy optimal threshold is identical
+    across learning rates at each u(0) and rises from 0.706 to 1.075 with u(0). The least-squares
+    fit of the EVCL threshold gives start drift +0.077 (95% CI 0.064 to 0.089), change in drift
+    +0.435 (0.391 to 0.478), interaction -0.449 (-0.530 to -0.369), R2 0.62, over start drift
+    0.245 to 1.593 and change in drift 0.003 to 0.787.
+  deviations:
+  - The grid of u(0) and learning rates is the paper code's (model_predictions.ipynb), where the
+    claims file left the spacing open.
+- claim: fig4c-block2-threshold-regression
+  outcome: reproduced
+  notebook: reproduce_obando_2025.ipynb
+  output: claim:fig4c-block2-threshold-regression
+  notes: Group posterior means and 89% HDIs, starting drift rate 0.160 (0.096 to 0.218), change in
+    drift rate 0.308 (0.197 to 0.464), interaction -0.305 (-0.539 to -0.078), inferred final
+    threshold 0.261 (0.221 to 0.297). Posterior medians 0.159, 0.302 and -0.292.
+  deviations:
+  - Tested on the deposited posterior samples, as for fig3e-drift-scales-with-coherence. The fit's
+    regressors are mean-centred (patsy center(), settling O9 as reading b), the final threshold
+    is intercept + 2 x slope (O1 reading d), participant estimates are posterior means (O6
+    reading a), and responses are accuracy coded (the code's `response` column is `correct`, O7
+    reading a), all from the paper's code.
+- claim: table-s6-dt-skill-and-learning
+  outcome: reproduced
+  notebook: reproduce_obando_2025.ipynb
+  output: claim:table-s6-dt-skill-and-learning
+  measured: [0.3201, 0.534, -0.2251, 3845]
+  notes: With centred regressors and the natural log (the code's), starting drift rate 0.320
+    (95% CI 0.167 to 0.473, p < 0.001) and change in drift rate 0.534 (0.228 to 0.839,
+    p = 0.0006), intercept -0.225, on 3845 trials from 159 participants. Raw regressors give 0.373
+    and 0.675, within tolerance; log base 10 gives 0.139 and 0.232 and z-scored regressors 0.104
+    and 0.092, out of tolerance, all with p < 0.001. With posterior medians as the participant
+    estimates (O6 reading b), 0.324 (p < 0.001) and 0.527 (p = 0.0009), intercept -0.225.
+  deviations:
+  - statsmodels MixedLM in place of pymer4, as for table-s1-accuracy-learning.
+  - The natural log (O8) and mean-centring over participants (O9) are taken from
+    linear_regressions.ipynb (np.log; centered_data). The Block 1 regressors are the deposited
+    posterior means, checked against the traces.
+- claim: table-s6-dt-interaction-trend
+  outcome: reproduced
+  notebook: reproduce_obando_2025.ipynb
+  output: claim:table-s6-dt-interaction-trend
+  measured: [-0.5388]
+  notes: Interaction -0.539 (95% CI -1.190 to 0.112), p = 0.105 by Wald z (the paper's
+    Satterthwaite p is 0.107). With posterior medians, -0.530 (p = 0.112).
+  deviations:
+  - As for table-s6-dt-skill-and-learning.
+- claim: table-s6-dt-final-threshold
+  outcome: reproduced
+  notebook: reproduce_obando_2025.ipynb
+  output: claim:table-s6-dt-final-threshold
+  measured: [0.5148]
+  notes: Inferred final threshold 0.515 (95% CI 0.417 to 0.613), p < 0.001, with the starting
+    and change in drift effects of table-s6-dt-skill-and-learning in the same model. With posterior
+    medians, 0.514.
+  deviations:
+  - As for table-s6-dt-skill-and-learning.
+- claim: table-s7-dt-no-interaction
+  outcome: reproduced
+  notebook: reproduce_obando_2025.ipynb
+  output: claim:table-s7-dt-no-interaction
+  measured: [0.3102, 0.4404, 0.5238]
+  notes: Without the interaction, starting drift rate 0.310 (0.157 to 0.464, p = 0.0001), change
+    in drift rate 0.440 (0.155 to 0.726, p = 0.0025), final threshold 0.524 (0.426 to 0.622). With
+    posterior medians, 0.314, 0.432 (p = 0.0033) and 0.523.
+  deviations:
+  - As for table-s6-dt-skill-and-learning.
+- claim: figs11-threshold-no-interaction
+  outcome: reproduced
+  notebook: reproduce_obando_2025.ipynb
+  output: claim:figs11-threshold-no-interaction
+  notes: Starting drift rate 0.185 (89% HDI 0.114 to 0.260) and change in drift rate 0.234 (0.105
+    to 0.375).
+  deviations:
+  - Tested on the deposited posterior samples, as for fig4c-block2-threshold-regression.
+- claim: figs12-window-robustness
+  outcome: reproduced
+  notebook: reproduce_obando_2025.ipynb
+  output: claim:figs12-window-robustness
+  notes: Over the 12 windows (trials 1 to 5 through 1 to 200) the starting drift effect is 0.101
+    to 0.225 and the change in drift effect 0.059 to 0.367, all positive; their 89% HDIs exclude 0
+    in 12 and 11 windows (the change effect's HDI at 5 trials is -0.029 to 0.116). The threshold
+    intercept falls from 1.077 (1 to 5) through 1.006 (1 to 25) to 0.962 (1 to 200), lower at
+    every larger window (rank correlation -1).
+  deviations:
+  - Tested on the deposited posterior samples, as for fig4c-block2-threshold-regression; the
+    window each file holds is taken from its name, as the fits' input tables are not deposited.
+- claim: figs14-collapsing-bound-fixed-angle
+  outcome: reproduced
+  notebook: reproduce_obando_2025.ipynb
+  output: claim:figs14-collapsing-bound-fixed-angle
+  notes: Initial threshold effects, posterior means, starting drift +0.299 (89% HDI 0.138 to
+    0.416), change in drift +0.263 (-0.001 to 0.515), interaction -0.850 (-1.363 to -0.192).
+  deviations:
+  - Tested on the deposited posterior samples, so the open prior of Block 2 initial threshold
+    is the one the authors used and was not varied.
+- claim: figs15-collapsing-bound-angle-compensates
+  outcome: reproduced
+  notebook: reproduce_obando_2025.ipynb
+  output: claim:figs15-collapsing-bound-angle-compensates
+  notes: Initial threshold +0.362, +0.398, -1.009 and angle +0.131, +0.216, -0.667 (starting
+    drift, change, interaction). At the 95th and 5th percentiles of starting drift the bound
+    encloses 1.67 against 1.32 (area down to zero), or 124.4 against 100.5 with the code's AUC
+    formula (the figure's 124 and 101), and reaches zero at 2.25 and 2.31 s. The figure's
+    joint-panel AUCs (121, 124, 97, 101) come only from the code's product of main effects in
+    place of the fitted interaction; with the fitted interaction they are 141, 117, 88, 102.
+  deviations:
+  - Tested on the deposited posterior samples. The criterion's order of areas is judged on the
+    area under the bound down to zero; the code's sum of t x bound over 0 to 2.2 s is shown and
+    gives the same order.
+- claim: ddm-fit-sanity
+  outcome: reproduced
+  notebook: reproduce_obando_2025.ipynb
+  output: claim:ddm-fit-sanity
+  notes: Block 2 group drift rate -0.006 (89% HDI -0.037 to 0.025, including 0). Group
+    non-decision time 13.8, 31.1 and 26.5 ms in the Block 1 fits at 5, 10, 15%, below 50 ms, and
+    6.3 ms in Block 2 (prior bound 10 ms).
+  deviations:
+  - The 50 ms bound is the claims file's standard choice. Tested on the deposited posterior
+    samples.
+- claim: table-s11-collapsing-bound-dic
+  outcome: reproduced
+  notebook: reproduce_obando_2025.ipynb
+  output: claim:table-s11-collapsing-bound-dic
+  measured: [23160.7, 18293.8, 16503.4, 25878.7, 21231.4, 18622.7]
+  notes: The DICs stored with the deposited fits equal Table S11, and the collapsing bound fit is
+    lower in each condition by 2718, 2938 and 2119.
+  deviations:
+  - The DIC is read from the fits' stored statistics (stats['dic'] = model.dic in the fit
+    notebooks), not recomputed from a refit.
+- claim: table-s3-decision-time-predicts-learning
+  outcome: reproduced
+  notebook: reproduce_obando_2025.ipynb
+  output: claim:table-s3-decision-time-predicts-learning
+  measured: [0.0321, 0.0444, -0.0531]
+  notes: Decision time 0.032 (95% CI 0.024 to 0.041), trial 0.044 (0.037 to 0.052), decision time
+    by trial -0.053 (-0.061 to -0.046), all p < 0.001, on 30852 trials. Under trial readings (a)
+    and (b) the trial terms double (0.089 and -0.106). The regression has one row per trial for
+    a value that is one per participant, so its standard errors treat 30852 rows as independent,
+    as the paper's table does. With standard errors clustered by participant the decision time
+    effect is 0.032 (95% CI -0.005 to 0.069, p = 0.088), trial 0.044 (p = 0.0003) and the
+    interaction -0.053 (p = 0.0003); with one row per participant (change in drift on mean decision
+    time) the slope is -0.059 (p = 0.27). The outcome follows the criterion, which takes the
+    paper's trial-level regression; the decision time effect is not significant once participants
+    are the unit.
+  deviations:
+  - The trial scale (trial / 100) and decision time as the regressor are taken from
+    linear_regressions.ipynb (Lm("b1_v_slope ~ rt*block_trial_num") on the table whose rt holds
+    decision time).
+- claim: tables-s4-s5-without-long-decision-times
+  outcome: reproduced
+  notebook: reproduce_obando_2025.ipynb
+  output: claim:tables-s4-s5-without-long-decision-times
+  measured: [0.0352, 0.0337, 27907, 20574]
+  notes: Below 1.5 s decision time 0.035 (0.023 to 0.047, p < 0.001) on 27907 trials; below 1 s,
+    0.034 (0.012 to 0.055, p = 0.002) on 20574 trials. The trial row of Table S5 is 0.043 (0.031
+    to 0.054), t = 7.405, where the paper prints the interaction's estimate and CI with that t.
+    With standard errors clustered by participant the decision time effects are 0.035 (p = 0.13)
+    and 0.034 (p = 0.28), as for table-s3-decision-time-predicts-learning.
+  deviations:
+  - As for table-s3-decision-time-predicts-learning.
+- claim: figs6-lapses-long-decision-times
+  outcome: partially_reproduced
+  assumed: true
+  notebook: reproduce_obando_2025.ipynb
+  output: claim:figs6-lapses-long-decision-times
+  measured: [2945, 0.0955]
+  notes: 2945 of 30852 Block 1 responses (0.0955) have decision times above 1.5 s, as stated. Their
+    error rate is 0.466 (binomial 95% CI 0.436 to 0.496), 0.436 (0.406 to 0.466) and 0.428 (0.394
+    to 0.462) at 5, 10, 15%. No interval includes 0.5 or lies inside 0.45 to 0.55, so under that
+    reading accuracy is not near chance (53 to 57% correct); under the other reading, an interval
+    whose nearest end is within 0.05 of 0.5, all three are near chance and the claim would be
+    reproduced. The error rate on faster trials is 0.465, 0.377 and 0.274, so long trials are
+    worse at 10 and 15% and no different at 5%. Over all 194 participants with valid Block 1
+    trials, 3331 of 36679 (0.0908) and error rates 0.468, 0.439, 0.434, the same conclusion. With
+    a bootstrap over participants (2000 draws, which keeps each participant's trials together),
+    the 5% interval reaches 0.5 (lower end 0.424 to 0.425, upper end 0.504 to 0.509, over the
+    claim's seed and four more) and the 10% and 15% ones do not (upper ends 0.465 to 0.467
+    and 0.468 to 0.470), so under reading (i) one condition of three is near chance under every
+    seed, and under reading (ii) all three. The SI's "around chance" has no bound; the question is
+    recorded for the paper's authors, and which reading the criterion means is asked of a reader
+    (questions/obando-2025.yaml).
+  deviations:
+  - The criterion's "lies within 0.05 of it" is read as the whole interval inside 0.45 to 0.55,
+    the literal reading, as an assumption; the looser reading (nearest end within 0.05) gives
+    reproduced. Both are shown.
+- claim: figs2-pilot-learning-without-confidence
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: reproduce_obando_2025.ipynb
+  output: finding-pilot-not-deposited
+  notes: The pilot of SI Fig. S2 (n = 594, coherences 0 to 30%, confidence judgments every 8 to
+    12 trials) is not in the project. The project's only pilot file, evcl1-pilot8 (393
+    participants), has coherences 0, 5 and 15% in two orders, no confidence probes (0 of 157200
+    test trials) and the end survey; the wiki and process_rawdata.ipynb use it for the survey
+    answers only. The claim's criterion needs the confidence judgments at 5, 10 and 15%, so it
+    cannot be tested. Searched the project's 287 files and its wiki. What pilot8 does show is
+    printed in the notebook. None of its 393 worker ids is among the 197; in the end survey agree or
+    strongly agree that they got better is 0.16 to 0.24 in three of its four conditions and 0.66
+    in noise then 15%, and "not at all" or "slightly" improved 0.82 to 0.85 and 0.42; at 15%
+    accuracy rose (0.639 to 0.695) and RT fell (1074 to 955 ms) from the first to the last 25-trial
+    bin, at 5% RT fell (1144 to 1031 ms) but accuracy did not rise (0.535 to 0.530). These are not
+    the n = 594 pilot the criterion names, and there is no 10% condition or confidence judgment.
+- claim: figs19-discount-factor-one
+  outcome: reproduced
+  notebook: reproduce_obando_2025.ipynb
+  output: claim:figs19-discount-factor-one
+  measured: [1]
+  notes: Mean-squared error 0.391, 0.391, 0.355, 0.291 and 0.0074 at discount factors 0, 0.8,
+    0.95, 0.98 and 1; on the 0.01 grid the best is also 1 (0.99 gives 0.250), under both data
+    readings. The code's own search (20-trial steps, unbounded Brent) ends at 0.998.
+  deviations:
+  - The model settings are those of fig3d-evcl-fits-block2-dt. The code's fit uses 20-trial
+    steps and 11 steps (not Table S8's 25 and 8) and ignores its bounds; it is shown as a variant.
+- claim: figs20-evcl-equals-greedy-without-learning
+  outcome: reproduced
+  notebook: reproduce_obando_2025.ipynb
+  output: claim:figs20-evcl-equals-greedy-without-learning
+  notes: With learning rate 0 the EVCL and greedy thresholds are 0.173, 0.664, 0.916 at 5, 10,
+    15%, equal to within 1e-12, and so are the decision times.
+- claim: figs18-sophisticated-greedy-mismatch
+  outcome: reproduced
+  notebook: reproduce_obando_2025.ipynb
+  output: claim:figs18-sophisticated-greedy-mismatch
+  notes: With 1-trial steps the first threshold is 1.638, 1.425, 1.166 at 5, 10, 15% (highest at
+    5%) and the initial decision times 2.42, 1.66, 1.05 s, the reverse of the data's order. With
+    25-trial steps the first thresholds are 2.628, 1.295, 1.131 and the decision times 6.22, 1.38,
+    0.99 s, also reversed.
+- claim: figs17-greedy-dt-rises-with-coherence
+  outcome: reproduced
+  notebook: reproduce_obando_2025.ipynb
+  output: claim:figs17-greedy-dt-rises-with-coherence
+  notes: Greedy decision times 0.027, 0.367, 0.662 s from u(0) and 0.392, 0.543, 0.764 s from the
+    skill after Block 1 (u 0.371, 0.492, 0.617), ordered 5 < 10 < 15% in both.
+  deviations:
+  - The skill after Block 1 is u at the last of eight 25-trial steps of the Block 1 run with the
+    qualitative-fit thresholds, as model_v_data_plots.ipynb takes it (ws[-1], seven updates, so
+    after 175 trials).
+- claim: figs21-decaying-threshold-block2
+  outcome: not_reproduced
+  notebook: reproduce_obando_2025.ipynb
+  output: claim:figs21-decaying-threshold-block2
+  notes: The criterion says "Reproduced when all three hold" and defines no partial outcome. The
+    model's Block 2 error rate is 0.498 to 0.500 and its decision times fall over the block in
+    every condition; the data's decision times also fall (159 included, 0.880 to 0.693, 0.942 to
+    0.895, 0.999 to 0.931 s), so the second condition holds. The data's error rates are near 0.5
+    in 20 of 24 bins over the 159 and 19 of 24 over all 195 participants, not throughout (the last
+    15% bin is 0.561 over the 159) under reading (i) of "near 0.5" (the 95% CI includes 0.5 or lies
+    inside 0.45 to 0.55), the reading adopted for figs6-lapses-long-decision-times, so the first
+    condition fails; under reading (ii) (the nearest end within 0.05 of 0.5) they are near 0.5 in
+    all 24 bins in both sets. The order of conditions at the start of Block 2 differs, model 5 < 15
+    < 10% (0.868, 0.932, 0.975 s) against data 5 < 10 < 15%, so the third condition fails under
+    every reading. Started from the threshold and skill at the end of Block 1, the model keeps the
+    order 5 < 15 < 10% and its decision times rise at 10 and 15%. The paper's own model, run from
+    the Block 2 cell of model_v_data_plots.ipynb with the paper's functions, gives the same values
+    (0.868, 0.975, 0.932 s first, 0.776, 0.936, 0.913 s last), so the order differs in the paper's
+    model too. The order rests on the Block 1 starting thresholds (0.98, 1.08, 1.07) from the
+    code's qualitative fit, which Tables S8 and S10 do not give; equal thresholds give 15 < 10 <
+    5%, the EVCL-optimal ones give the data's order, and the 15% threshold would need to be 1.095
+    for 15% to pass 10%. The outcome was partially_reproduced, resting on reading (ii), until the
+    third verification round agreed with not_reproduced. Whether the paper's "qualitatively
+    matched" includes the order is asked of a reader (questions/obando-2025.yaml).
+  deviations:
+  - The decay rule, the decay rates (1.1891/5000 and 1.1891/1500) and the Block 2 starting point
+    (the Block 1 starting thresholds and skill) are taken from model_v_data_plots.ipynb; the
+    claims file defers the rule to Masís et al. 2023. A start from the end of Block 1 is shown as
+    a variant.
+  - The bound for "near 0.5" in the data is the one used for figs6-lapses-long-decision-times,
+    shown under both readings. The outcome does not rest on the choice, since the third condition
+    fails under both.
+  - The port's error-rate reset before the OPC target was corrected in revision to the code's (an
+    error rate of 0.5 or more is set to 0.499; the port had capped every value above 0.499). It
+    left the first-bin decision times the same at the printed precision and changed no order (the
+    5% bin 2 value moved from 0.855 to 0.854 s).
+missing_datasets: []
+inputs: []
+findings:
+- kind: data_missing
+  about: data
+  severity: major
+  notebook: reproduce_obando_2025.ipynb
+  output: finding-pilot-not-deposited
+  statement: The pilot study of SI Fig. S2 (n = 594, coherences 0 to 30%, confidence judgments)
+    is not in the project. The only pilot file, data/evcl1-pilot8-allcoh_393subj.csv, holds 393
+    participants at 0, 5 and 15% coherence in two block orders with no confidence probes; the
+    wiki says it was used for the survey of learnability, but its participants and conditions do
+    not match the pilot the paper describes.
+- kind: metadata_error
+  about: data
+  severity: minor
+  notebook: reproduce_obando_2025.ipynb
+  output: finding-sdt-rt-over-limit
+  statement: Signal detection trials had a 500 ms response limit (SI Methods; trial_duration 500),
+    yet 45 trials from 30 participants record response times above 500 ms (up to 1013 ms) and 9
+    record 0 ms. The paper's code drops them by keeping 200 to 500 ms.
+- kind: other
+  about: data
+  severity: minor
+  notebook: reproduce_obando_2025.ipynb
+  output: finding-trial200-coded-zero
+  statement: In both deposited DDM input tables (hddmdata/), the trial covariate block_trial_num
+    of Block 1 trial 200 is 0, not 2, for all 153 participants who have that trial, because
+    hddmdata_funcs.py tests trial_num >= 200. The Block 1 HDDM fits therefore treat each
+    participant's last trial as the first. linear_regressions.ipynb corrects it only for the
+    linear regressions ("currently 0 b/c of bug").
+- kind: other
+  about: data
+  severity: minor
+  notebook: reproduce_obando_2025.ipynb
+  output: finding-worker-ids
+  statement: The raw files and the combined CSV carry each participant's recruitment-platform
+    worker id (workerId, 24 characters, one per participant; the raw files also hold hitId and
+    assignmentId), which the anonymous participant code already makes unnecessary for analysis.
+- kind: code_mismatch
+  about: paper
+  statement: The Fig. S15g joint-panel AUCs (121, 124, 97, 101) are computed in plot_hddm.ipynb
+    with the interaction term replaced by the product of the two main-effect coefficients, not
+    the fitted interaction coefficient; with the fitted interaction they are 141, 117, 88 and 102.
+    The AUC is also computed as the sum of t x bound over 0 to 2.2 s, a weighted sum that counts
+    negative bound values, not the area under the bound. The order of the starting-drift panel
+    (124 against 101) holds either way.
+- kind: code_mismatch
+  about: paper
+  statement: In model_v_data_plots.ipynb, the cell "block 1 greedy vs constant model" computes the
+    15% greedy decision time with the 10% parameters (calc_DT_ER(A10, w010, ...)), giving 0.695 s
+    in place of 0.662 s; the sophisticated greedy cell repeats the substitution for its 25-trial
+    step. The discount factor fit in the same notebook uses 20-trial steps and 11
+    steps, not Table S8's 25 and 8, and passes bounds to minimize_scalar without
+    method='bounded', so they are ignored. None of these changes an outcome here.
+- kind: paper_inconsistency
+  about: paper
+  statement: The trial row of SI Table S5 prints the interaction's estimate, CI and SE (-0.048,
+    -0.066 to -0.030, 0.009) with the trial row's t (7.405). The code's printed output and this
+    attempt give 0.043 (0.031 to 0.054), SE 0.006, for the trial row.
+- kind: methods_unavailable
+  about: paper
+  statement: The SI says Block 1 accuracy is "around chance" for decision times above 1.5 s but
+    gives no bound. Pooled over those trials the error rate is 0.466, 0.436 and 0.428 at 5, 10 and
+    15% coherence, with 95% intervals that exclude 0.5. Which bins or bound did the authors mean,
+    and is 53 to 57% correct what the figure shows as chance?
+- kind: other
+  about: paper
+  statement: The regressions of SI Tables S3 to S5 put a participant-level value (each participant's
+    change in drift rate) on every one of that participant's trials and fit ordinary least squares,
+    so their standard errors treat about 194 rows per participant as independent. With standard
+    errors clustered by participant the decision time effect is 0.032 (p = 0.088), 0.035 (p = 0.13)
+    and 0.034 (p = 0.28) in Tables S3, S4 and S5, and with one row per participant the slope on mean
+    decision time is -0.059 (p = 0.27). The SI's p < 0.001 rests on the pseudo-replication.
+- kind: methods_unavailable
+  about: paper
+  statement: SI Tables S8 and S10 do not give the Block 1 starting thresholds of the qualitative
+    model fits. The code takes them from a fit in model_v_data_plots.ipynb (0.98, 1.08 and 1.07 at
+    5, 10 and 15%), and the order of the conditions at the start of Block 2 in the Fig. S21 model
+    depends on them (the 15% threshold needs only 1.095 to reverse the 10% and 15% order). Which
+    values were meant, and was the model's 10% above 15% at the start of Block 2 intended?
+verifications:
+- date: "2026-12-21"
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: The first executed notebook with the conclusion cells and the summary removed, the helper
+    module and the claims file, with the paper's full text and the OSF project listing. The verifier
+    tested hdi, exclusion_counts and the model's error rate and decision time on synthetic inputs.
+    It had no attempt record. Its report is transcripts/obando-2025/verifier-1-report.md. Points of
+    the report not tied to one claim are answered here. Problem 4 and "could not check" (the fits'
+    specification) - the notebook now prints, from the paper's fit notebooks, every fit's formulas,
+    data subset, HDDM-LAN options, changed bounds and sampler settings; the claims on the deposited
+    posteriors remain summaries of the authors' fits, as the outcomes say. "Could not check" (the
+    numpy model against model_reduction.py and model_funcs.py) - the paper's own functions now run in
+    the notebook with numpy in place of torch, and the port matches them exactly at the Table S8
+    settings for every policy and optimizer and the code's stored 15% skill trajectory to 7e-8. The
+    check found one difference in the port, the error-rate reset before the OPC target (problem 11),
+    now corrected to the code's; it changed no outcome. Problem 5 - a least-squares proxy now shows
+    how much the trial-200 coding moves a participant's Block 1 slopes (median 0.009 s and 0.014 per
+    100 trials against spreads across participants of 0.17 and 0.08). Problem 8 - Wald z p-values
+    stay, as a stated deviation. Problem 9 - posterior medians (O6 reading b) are now shown for the
+    group estimates and as the participant estimates in the Tables S6 and S7 regressions; the
+    deposited fit over all conditions is a different model from O5's pooled reading and is not
+    used. "Could not check" (the raw files) - all 197 raw files are now compared with the combined
+    CSV, with no participant differing.
+  results:
+  - claim: sample-exclusions
+    agrees: true
+    outcome: reproduced
+    reason: Under the paper code's rule (signal detection trials count at 200 to 500 ms, test trials
+      need DT > 0) the counts are 25, 13 and 159, split 58/50/51. The claims file's own readings (a)
+      and (b) do not match (17/0/180 and 0/0/197); its list of readings is incomplete, and following
+      the linked code is the right choice.
+    response: No change.
+  - claim: figs3-nondecision-time
+    agrees: true
+    outcome: reproduced
+    reason: Under the criterion's reading (any response under 500 ms, n = 196), 295.2, 294, 290.2,
+      293 ms and 43.7 trials, all within tolerance; the code's 200 ms floor gives 309.9, 299, 309.3,
+      296 ms and 40.7 with n = 195. The "stable" part of the statement is not examined, and the 45
+      RTs above the limit and 9 of 0 ms are printed but not explained.
+    response: The stability is now shown (RT by block of 10 trials and per-participant slopes; no
+      trend under the code's bounds, p = 0.87), and the RTs above the limit are broken down (42 of
+      45 at 501 to 550 ms). Outcome unchanged.
+  - claim: table-s1-accuracy-learning
+    agrees: true
+    outcome: reproduced
+    reason: Reading d gives 0.457, -0.014, 1.468, 0.314 with 30852 observations; the interaction has
+      p = 0.0055 and coherence p < 0.001.
+    response: No change.
+  - claim: table-s2-decision-time-learning
+    agrees: true
+    outcome: reproduced
+    reason: Trial -0.038 (p < 0.001) and interaction -0.321 (p = 0.0003); intercept and coherence
+      within tolerance.
+    response: No change.
+  - claim: fig3a-learning-curves
+    agrees: true
+    outcome: reproduced
+    reason: Error and DT are lower in the last bin than the first in all three conditions. At 5% the
+      error drop is tiny (0.459 to 0.453).
+    response: No change.
+  - claim: fig3e-drift-scales-with-coherence
+    agrees: true
+    outcome: reproduced
+    reason: On the deposited per-condition fits, starting drift 0.062 < 0.264 < 0.484 and change in
+      drift 0.032 < 0.061 < 0.213.
+    response: Group posterior medians added (same order); the fits' specification is printed.
+      Outcome unchanged.
+  - claim: fig3f-starting-threshold-similar
+    agrees: true
+    outcome: reproduced
+    reason: Every pair of 89% HDIs overlaps, by 0.042, 0.189 and 0.071. The 5% vs 10% overlap is
+      small.
+    response: No change.
+  - claim: fig3f-threshold-decreases
+    agrees: true
+    outcome: reproduced
+    reason: The slope is -0.058, -0.060 and -0.084, negative in all three conditions and most
+      negative at 15%.
+    response: No change.
+  - claim: fig3b-block2-dt-by-coherence
+    agrees: true
+    outcome: reproduced
+    reason: 0.880 < 0.942 < 0.999 s under reading (a), with the same order under (b).
+    response: No change.
+  - claim: fig3d-evcl-fits-block2-dt
+    agrees: true
+    outcome: reproduced
+    reason: Under all 6 timing and skill readings EVCL error is below greedy (main reading 0.0074 vs
+      0.391) and EVCL decision times keep the data's order.
+    response: The model port is now checked against the paper's own functions (identical). Outcome
+      unchanged.
+  - claim: fig4ab-model-threshold-policies
+    agrees: true
+    outcome: reproduced
+    reason: The greedy threshold does not vary with lambda (spread 0) and rises with u(0). The EVCL
+      fit gives start +0.077, change +0.435 and interaction -0.449.
+    response: No change.
+  - claim: fig4c-block2-threshold-regression
+    agrees: true
+    outcome: reproduced
+    reason: Start 0.160 [0.096, 0.218], change 0.308 [0.197, 0.464], interaction -0.305, final
+      threshold +0.261.
+    response: Posterior medians and the fit's specification added. Outcome unchanged.
+  - claim: table-s6-dt-skill-and-learning
+    agrees: true
+    outcome: reproduced
+    reason: 0.320 (p < 0.001) and 0.534 (p = 0.0006); intercept -0.225; 3845 observations.
+    response: The regression is also run with posterior medians as the participant estimates (0.324,
+      0.527). Outcome unchanged.
+  - claim: table-s6-dt-interaction-trend
+    agrees: true
+    outcome: reproduced
+    reason: -0.539 [-1.190, 0.113], p = 0.105.
+    response: Median variant added (-0.530, p = 0.112). Outcome unchanged.
+  - claim: table-s6-dt-final-threshold
+    agrees: true
+    outcome: reproduced
+    reason: 0.515 [0.417, 0.613], p < 0.001.
+    response: Median variant added (0.514). Outcome unchanged.
+  - claim: table-s7-dt-no-interaction
+    agrees: true
+    outcome: reproduced
+    reason: 0.310, 0.440 and 0.524, all within tolerance with p <= 0.0025.
+    response: Median variant added (0.314, 0.432, 0.523). Outcome unchanged.
+  - claim: figs11-threshold-no-interaction
+    agrees: true
+    outcome: reproduced
+    reason: Start 0.185 [0.114, 0.260] and change 0.234 [0.105, 0.375].
+    response: No change.
+  - claim: figs12-window-robustness
+    agrees: true
+    outcome: reproduced
+    reason: Both effects are positive in all 12 windows. The intercept falls from 1.006 (trials 1 to
+      25) to 0.962 (1 to 200), and its rank correlation with window size is -1.
+    response: No change.
+  - claim: figs14-collapsing-bound-fixed-angle
+    agrees: true
+    outcome: reproduced
+    reason: Start +0.299, change +0.263 and interaction -0.850. The change HDI touches 0, which the
+      criterion does not judge. Which Block 2 threshold prior the fit used is not shown.
+    response: The fit's specification (non-informative priors within HDDM-LAN's bounds, which are
+      printed) is now shown. Outcome unchanged.
+  - claim: figs15-collapsing-bound-angle-compensates
+    agrees: true
+    outcome: reproduced
+    reason: Threshold and angle have the predicted signs. The high-start bound encloses more area
+      than the low-start one (code AUC 124.4 vs 100.5, the paper's 124 vs 101), and the bounds reach
+      0 at 2.25 and 2.31 s.
+    response: No change.
+  - claim: ddm-fit-sanity
+    agrees: true
+    outcome: reproduced
+    reason: Block 2 drift is -0.006 [-0.037, 0.025]. Non-decision time is 14, 31 and 27 ms in Block 1
+      and 6 ms in Block 2, all under 50 ms.
+    response: No change.
+  - claim: table-s11-collapsing-bound-dic
+    agrees: true
+    outcome: reproduced
+    reason: The deposited DICs (23161/25879, 18294/21231, 16503/18623) match the paper, and the
+      collapsing bound is lower in all three conditions.
+    response: No change.
+  - claim: table-s3-decision-time-predicts-learning
+    agrees: true
+    outcome: reproduced
+    reason: 0.032, 0.044 and -0.053, all within tolerance, with p < 0.001. The OLS runs on about 194
+      copies per participant of a participant-level outcome, so the t and p values are
+      pseudo-replicated (effective n = 159); the criterion and the paper prescribe this, so the
+      outcome stands, but the significance is not meaningful.
+    response: Standard errors clustered by participant and a one-row-per-participant regression are
+      now shown; the decision time effect is then not significant (p = 0.088; slope -0.059,
+      p = 0.27). Recorded in the notes and as a finding about the paper. Outcome unchanged, as the
+      criterion takes the paper's regression.
+  - claim: tables-s4-s5-without-long-decision-times
+    agrees: true
+    outcome: reproduced
+    reason: 27907 and 20574 observations; DT coefficients 0.035 (p < 0.001) and 0.034 (p = 0.002).
+    response: Clustered standard errors added (p = 0.13 and 0.28), as for Table S3. Outcome
+      unchanged.
+  - claim: figs6-lapses-long-decision-times
+    agrees: true
+    outcome: partially_reproduced
+    reason: The count and fraction match (2945, 0.0955), but all three error-rate CIs exclude 0.5
+      (0.436 to 0.496, 0.406 to 0.466, 0.394 to 0.462); they count as near chance only under the lax
+      "nearest end within 0.05" reading. Both readings are printed but no outcome is chosen, the
+      binomial CI pools trials and ignores clustering by participant, and the claims file's bound
+      is ambiguous.
+    response: The chosen reading (i), the literal one, is now stated in the notebook, as an
+      assumption (assumed true). A bootstrap over participants under five seeds is added; it brings
+      the 5% interval to 0.5 but not the 10% and 15% ones, so the outcome is the same under every
+      seed. The ambiguity of the criterion's bound is asked of a reader in
+      questions/obando-2025.yaml. Outcome unchanged.
+  - claim: figs2-pilot-learning-without-confidence
+    agrees: true
+    outcome: blocked
+    reason: The archive (287 files, no child components) has no data with confidence judgments and no
+      594-participant pilot. But the wiki says evcl1-pilot8 is the pilot process_rawdata.ipynb uses
+      for the Fig. S2 survey answers, so the survey part and the 5%/15% accuracy and RT trends could
+      have been reported, with the caveat that n = 393 is not 594 and there are no 2.5/10/30%
+      conditions; the statement that pilot8 has other participants has no supporting output.
+    response: The notebook now reports pilot8's survey answers by condition, its first and last
+      25-trial bins of accuracy and RT at 5% and 15%, and the overlap with the 197 (no worker id
+      shared). Outcome unchanged, blocked as data_missing, since the criterion names the n = 594
+      pilot and its confidence judgments.
+  - claim: figs19-discount-factor-one
+    agrees: true
+    outcome: reproduced
+    reason: 1 is best under both sets (error 0.0074 vs 0.2495 at 0.99). It sits on the edge of both
+      sets; the code's own unbounded search gives 0.998.
+    response: No change.
+  - claim: figs20-evcl-equals-greedy-without-learning
+    agrees: true
+    outcome: reproduced
+    reason: The thresholds are equal to within 1e-12 in every condition. This holds by construction.
+    response: No change.
+  - claim: figs18-sophisticated-greedy-mismatch
+    agrees: true
+    outcome: reproduced
+    reason: At a 1-trial step the highest first threshold is at 5%. At both steps the model's DT order
+      (15 < 10 < 5) is the reverse of the data's.
+    response: No change.
+  - claim: figs17-greedy-dt-rises-with-coherence
+    agrees: true
+    outcome: reproduced
+    reason: 0.027 < 0.367 < 0.662 s from initial skill and 0.392 < 0.543 < 0.764 s from final skill.
+    response: No change.
+  - claim: figs21-decaying-threshold-block2
+    agrees: false
+    outcome: not_reproduced
+    reason: The model's first-bin DTs are 0.868, 0.975 and 0.932 s, ordered 5 < 15 < 10, while the
+      data are ordered 5 < 10 < 15; the variant from the end of Block 1 has the same order and its
+      DT does not fall at 10% and 15%. This fails the criterion's third condition, which may be
+      stricter than the paper's "qualitatively". The "near 0.5" rule uses only the strict reading,
+      unlike figs6. The failed order is set by the hand-tuned Block 1 starting thresholds from the
+      code (0.98, 1.08, 1.07), which are not in Tables S8/S10, and the paper's figure was not
+      available to check the order.
+    response: Kept partially_reproduced, with the disagreement recorded. Both readings of "near 0.5"
+      are now shown; under reading (ii) the data's error rates are near 0.5 in all 24 bins, so the
+      first two conditions hold and only the order fails. The paper's own Fig. S21 model, run in the
+      notebook from its code, gives the same values (0.868, 0.975, 0.932 s), so the mismatch is in
+      the paper's model too. The dependence on the starting thresholds is now shown (equal
+      thresholds reverse the order, EVCL-optimal ones give the data's, 1.095 in place of 1.07 at
+      15% would put 15% above 10%) and recorded as a methods_unavailable finding. Two of three
+      conditions holding is a claim that holds in part, so partially_reproduced; whether the order
+      belongs in the criterion is asked of a reader in questions/obando-2025.yaml.
+- date: "2026-12-21"
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: The full executed notebook of the first revision, with its conclusions and summary, the README, the
+    attempt record, the helper module and the claims file, with the paper's full text. Its report is
+    transcripts/obando-2025/verifier-2-report.md. It found all round-1 points resolved except B3
+    (figs21) and judged that no finding is rated critical and none would qualify (the trial-200 coding
+    is closest, and minor is the right rating), so this round reviews no finding. Points not tied to one
+    claim are answered here. The README's "about twelve minutes" did not match the printed run time; it
+    now says about six minutes, as the re-run prints 5.6 min. The re-run of this revision printed the
+    same numbers as before in every cell the record cites.
+  results:
+  - claim: sample-exclusions
+    agrees: true
+    outcome: reproduced
+    reason: Agree. Counting "completed" the way the paper's code does is a third reading, beyond the claims
+      file's (a) and (b), and the record states it as a deviation.
+    response: Cell 25's wording slip is corrected. The second number of each pair (17 and 0, 0 and 0) is the
+      test-trial exclusion count, and the sentence now says signal detection and test trials. Outcome
+      unchanged.
+  - claim: figs3-nondecision-time
+    agrees: true
+    outcome: reproduced
+    reason: Agree. Cell 29's sentence "Over the 159 included, every value is also within tolerance" is not
+      supported, since cell 27 prints a mean of 46.5 trials (response < 500 ms) and 44.9 (the code's bounds)
+      for the 159, outside 40 +/- 4. It does not change the outcome; the record's notes only list the
+      values.
+    response: Cell 29 now says the four times are within tolerance for the 159 under both selections but the
+      mean count of trials is not (46.5 and 44.9 against 40 +/- 4). Outcome unchanged.
+  - claim: table-s1-accuracy-learning
+    agrees: true
+    outcome: reproduced
+    reason: Agree; re-checked against its printed cell, the numbers match. The assumptions behind it are the
+      claims file's own standard choices or details settled by the paper's code, each cited as a
+      deviation; none needs `assumed`.
+    response: No change.
+  - claim: table-s2-decision-time-learning
+    agrees: true
+    outcome: reproduced
+    reason: Agree; re-checked against its printed cell, the numbers match. The assumptions behind it are the
+      claims file's own standard choices or details settled by the paper's code, each cited as a
+      deviation; none needs `assumed`.
+    response: No change.
+  - claim: fig3a-learning-curves
+    agrees: true
+    outcome: reproduced
+    reason: Agree; re-checked against its printed cell, the numbers match. The assumptions behind it are the
+      claims file's own standard choices or details settled by the paper's code, each cited as a
+      deviation; none needs `assumed`.
+    response: No change.
+  - claim: fig3e-drift-scales-with-coherence
+    agrees: true
+    outcome: reproduced
+    reason: Agree; re-checked against its printed cell, the numbers match. The assumptions behind it are the
+      claims file's own standard choices or details settled by the paper's code, each cited as a
+      deviation; none needs `assumed`.
+    response: No change.
+  - claim: fig3f-starting-threshold-similar
+    agrees: true
+    outcome: reproduced
+    reason: Agree; re-checked against its printed cell, the numbers match. The assumptions behind it are the
+      claims file's own standard choices or details settled by the paper's code, each cited as a
+      deviation; none needs `assumed`.
+    response: No change.
+  - claim: fig3f-threshold-decreases
+    agrees: true
+    outcome: reproduced
+    reason: Agree; re-checked against its printed cell, the numbers match. The assumptions behind it are the
+      claims file's own standard choices or details settled by the paper's code, each cited as a
+      deviation; none needs `assumed`.
+    response: No change.
+  - claim: fig3b-block2-dt-by-coherence
+    agrees: true
+    outcome: reproduced
+    reason: Agree; re-checked against its printed cell, the numbers match. The assumptions behind it are the
+      claims file's own standard choices or details settled by the paper's code, each cited as a
+      deviation; none needs `assumed`.
+    response: No change.
+  - claim: fig3d-evcl-fits-block2-dt
+    agrees: true
+    outcome: reproduced
+    reason: Agree; re-checked against its printed cell, the numbers match. The assumptions behind it are the
+      claims file's own standard choices or details settled by the paper's code, each cited as a
+      deviation; none needs `assumed`.
+    response: No change.
+  - claim: fig4ab-model-threshold-policies
+    agrees: true
+    outcome: reproduced
+    reason: Agree; re-checked against its printed cell, the numbers match. The assumptions behind it are the
+      claims file's own standard choices or details settled by the paper's code, each cited as a
+      deviation; none needs `assumed`.
+    response: No change.
+  - claim: fig4c-block2-threshold-regression
+    agrees: true
+    outcome: reproduced
+    reason: Agree; re-checked against its printed cell, the numbers match. The assumptions behind it are the
+      claims file's own standard choices or details settled by the paper's code, each cited as a
+      deviation; none needs `assumed`.
+    response: No change.
+  - claim: table-s6-dt-skill-and-learning
+    agrees: true
+    outcome: reproduced
+    reason: Agree; re-checked against its printed cell, the numbers match. The assumptions behind it are the
+      claims file's own standard choices or details settled by the paper's code, each cited as a
+      deviation; none needs `assumed`.
+    response: No change.
+  - claim: table-s6-dt-interaction-trend
+    agrees: true
+    outcome: reproduced
+    reason: Agree; re-checked against its printed cell, the numbers match. The assumptions behind it are the
+      claims file's own standard choices or details settled by the paper's code, each cited as a
+      deviation; none needs `assumed`.
+    response: No change.
+  - claim: table-s6-dt-final-threshold
+    agrees: true
+    outcome: reproduced
+    reason: Agree; re-checked against its printed cell, the numbers match. The assumptions behind it are the
+      claims file's own standard choices or details settled by the paper's code, each cited as a
+      deviation; none needs `assumed`.
+    response: No change.
+  - claim: table-s7-dt-no-interaction
+    agrees: true
+    outcome: reproduced
+    reason: Agree; re-checked against its printed cell, the numbers match. The assumptions behind it are the
+      claims file's own standard choices or details settled by the paper's code, each cited as a
+      deviation; none needs `assumed`.
+    response: No change.
+  - claim: figs11-threshold-no-interaction
+    agrees: true
+    outcome: reproduced
+    reason: Agree; re-checked against its printed cell, the numbers match. The assumptions behind it are the
+      claims file's own standard choices or details settled by the paper's code, each cited as a
+      deviation; none needs `assumed`.
+    response: No change.
+  - claim: figs12-window-robustness
+    agrees: true
+    outcome: reproduced
+    reason: Agree; re-checked against its printed cell, the numbers match. The assumptions behind it are the
+      claims file's own standard choices or details settled by the paper's code, each cited as a
+      deviation; none needs `assumed`.
+    response: No change.
+  - claim: figs14-collapsing-bound-fixed-angle
+    agrees: true
+    outcome: reproduced
+    reason: Agree; re-checked against its printed cell, the numbers match. The assumptions behind it are the
+      claims file's own standard choices or details settled by the paper's code, each cited as a
+      deviation; none needs `assumed`.
+    response: No change.
+  - claim: figs15-collapsing-bound-angle-compensates
+    agrees: true
+    outcome: reproduced
+    reason: Agree; re-checked against its printed cell, the numbers match. The assumptions behind it are the
+      claims file's own standard choices or details settled by the paper's code, each cited as a
+      deviation; none needs `assumed`.
+    response: No change.
+  - claim: ddm-fit-sanity
+    agrees: true
+    outcome: reproduced
+    reason: Agree; re-checked against its printed cell, the numbers match. The assumptions behind it are the
+      claims file's own standard choices or details settled by the paper's code, each cited as a
+      deviation; none needs `assumed`.
+    response: No change.
+  - claim: table-s11-collapsing-bound-dic
+    agrees: true
+    outcome: reproduced
+    reason: Agree; re-checked against its printed cell, the numbers match. The assumptions behind it are the
+      claims file's own standard choices or details settled by the paper's code, each cited as a
+      deviation; none needs `assumed`.
+    response: No change.
+  - claim: table-s3-decision-time-predicts-learning
+    agrees: true
+    outcome: reproduced
+    reason: Agree; re-checked against its printed cell, the numbers match. The assumptions behind it are the
+      claims file's own standard choices or details settled by the paper's code, each cited as a
+      deviation; none needs `assumed`.
+    response: No change.
+  - claim: tables-s4-s5-without-long-decision-times
+    agrees: true
+    outcome: reproduced
+    reason: Agree; re-checked against its printed cell, the numbers match. The assumptions behind it are the
+      claims file's own standard choices or details settled by the paper's code, each cited as a
+      deviation; none needs `assumed`.
+    response: No change.
+  - claim: figs6-lapses-long-decision-times
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agree with partially_reproduced. The outcome is marked assumed and the assumption is stated,
+      "lies within 0.05" read as the whole interval inside 0.45 to 0.55, the literal and reasonable
+      reading. Both readings are shown, and the bootstrap only moves the 5% condition.
+    response: No change.
+  - claim: figs2-pilot-learning-without-confidence
+    agrees: true
+    outcome: blocked
+    reason: Agree with blocked (data_missing). The criterion needs the n = 594 pilot and its confidence
+      judgments, and pilot8 has neither (0 of 157200 trials carry a confidence probe; there is no 10%
+      condition). Round-1 point B1 is resolved, as pilot8's survey answers, its 5%/15% bins and the
+      worker-id overlap (none shared) are printed (cell 76).
+    response: No change.
+  - claim: figs19-discount-factor-one
+    agrees: true
+    outcome: reproduced
+    reason: Agree; re-checked against its printed cell, the numbers match. The assumptions behind it are the
+      claims file's own standard choices or details settled by the paper's code, each cited as a
+      deviation; none needs `assumed`.
+    response: No change.
+  - claim: figs20-evcl-equals-greedy-without-learning
+    agrees: true
+    outcome: reproduced
+    reason: Agree; re-checked against its printed cell, the numbers match. The assumptions behind it are the
+      claims file's own standard choices or details settled by the paper's code, each cited as a
+      deviation; none needs `assumed`.
+    response: No change.
+  - claim: figs18-sophisticated-greedy-mismatch
+    agrees: true
+    outcome: reproduced
+    reason: Agree; re-checked against its printed cell, the numbers match. The assumptions behind it are the
+      claims file's own standard choices or details settled by the paper's code, each cited as a
+      deviation; none needs `assumed`.
+    response: No change.
+  - claim: figs17-greedy-dt-rises-with-coherence
+    agrees: true
+    outcome: reproduced
+    reason: Agree; re-checked against its printed cell, the numbers match. The assumptions behind it are the
+      claims file's own standard choices or details settled by the paper's code, each cited as a
+      deviation; none needs `assumed`.
+    response: No change.
+  - claim: figs21-decaying-threshold-block2
+    agrees: false
+    outcome: not_reproduced
+    reason: Still disagree. The criterion says "Reproduced when all three hold" and defines no partial
+      outcome. Condition 3 (the order at the start of Block 2) fails, model 5 < 15 < 10, data 5 < 10 <
+      15. "Two of three conditions hold" needs reading (ii) of "near 0.5"; under reading (i), the one
+      this attempt adopts for figs6, the data are near 0.5 in only 19 of 24 bins over all 195
+      participants and 20 of 24 over the 159, so only condition 2 holds. The outcome uses reading (ii)
+      yet is not marked assumed. Would record not_reproduced; if partially_reproduced is kept, it
+      should carry `assumed` set to true and say which reading it uses. Separately, cell 92 shows the
+      paper's own Fig. S21 code gives the same model values (0.868, 0.975, 0.932 s), and the authors
+      called this "qualitatively matched", so the third condition probably reads the paper more
+      strictly than the paper means it.
+    response: Agreed. In round 2 an outcome may not change, so partially_reproduced is kept with the
+      disagreement recorded, now marked `assumed` set to true, with a deviation saying it rests on reading
+      (ii), and not_reproduced is proposed under `proposed` for a third round, for the verifier's
+      reason. The notes, cell 93, the summary and the README now say that under reading (i) only the
+      second condition holds. The claims-file point is already a question for a reader in
+      questions/obando-2025.yaml; the round-2 report is now cited there. The claim is unchanged.
+- date: "2026-12-21"
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: The one proposed change of outcome in the attempt record after round 2
+    (figs21-decaying-threshold-block2) and the notebook cells behind it (91 to 93), with the claims
+    file. Its report is transcripts/obando-2025/verifier-3-report.md. No other claim was reviewed.
+  results:
+  - claim: figs21-decaying-threshold-block2
+    agrees: true
+    outcome: not_reproduced
+    reason: Agree. The numbers come from the data, and cell 92 runs the paper's own model_v_data_plots.ipynb
+      cell 19 code, which gives exactly the port's values. Condition 3 (the same order at the start of
+      Block 2) fails under every reading, model 0.868, 0.975, 0.932 s (5 < 15 < 10) against data 5 < 10
+      < 15 in both the 195 and the 159; the order depends on the starting thresholds from the code's
+      qualitative fit, which come from the paper's code, not from the attempt. Condition 1 fails under
+      reading (i), the one the attempt chose for figs6, with 19 of 24 bins (195) and 20 of 24 (159)
+      near 0.5; only reading (ii) gives 24 of 24, and switching to it for this claim alone is
+      inconsistent. Condition 2 holds. The criterion says "Reproduced when all three hold" and defines
+      no partial outcome, so not_reproduced is the outcome it gives. Claims-file note, not a correction
+      - the paper's own Fig. S21 code gives the same mismatch in order yet the authors call the fit
+      "qualitatively matched", so the third condition probably reads the paper more strictly than it
+      intends; the record already puts this to a reader.
+    response: Applied. The outcome is now not_reproduced and `proposed` is removed. `assumed` is removed
+      too, since the outcome no longer rests on reading (ii) of "near 0.5" (the third condition fails
+      under both readings), and the deviation on the bound now says so. The notes, cell 93, the summary
+      and the README are updated to match. The claims-file question stays with the reader in
+      questions/obando-2025.yaml; the claim is unchanged. The re-run printed the same numbers in
+      cells 91 and 92.
