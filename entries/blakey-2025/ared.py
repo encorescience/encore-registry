@@ -332,6 +332,23 @@ def lme4_theta(S, model):
     return np.array(out)
 
 
+def lme4_glmm_coef(model):
+    """The fixed effects of a stored glmer fit, by name, and their covariance as lme4's vcov gives
+    it for a GLMM: twice the inverse of the Hessian of the deviance in (theta, beta) stored in
+    optinfo$derivs (lme4's calc.vcov.hess), restricted to beta. Returns (names, beta, vcov)."""
+    a = model.attributes
+    X = a["pp"].attributes[".xData"].frame[".->X"]
+    names = list(X.attributes["dimnames"].values[1].values)
+    beta = np.asarray(a["beta"].values, float)
+    info = dict(zip(a["optinfo"].attributes["names"].values, a["optinfo"].values))
+    derivs = dict(zip(info["derivs"].attributes["names"].values, info["derivs"].values))
+    k = len(a["theta"].values) + len(beta)
+    H = np.asarray(derivs["Hessian"].values, float).reshape(k, k, order="F")
+    V = np.linalg.inv(H)
+    V = (V + V.T)[-len(beta):, -len(beta):]
+    return names, beta, V
+
+
 def lme4_devcomp(model):
     """The `devcomp$cmp` values of a stored lme4 fit (dev, REML, sigmaML, ...), as a dict."""
     cmp = model.attributes["devcomp"].values[0]

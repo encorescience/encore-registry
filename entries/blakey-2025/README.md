@@ -40,8 +40,11 @@ the 14 models whose log-likelihood it prints; one null model is fitted here to a
 likelihood than the script's, and the two Transfer models are 0.02 lower (they reach the
 script's values when started from its stored estimates). The R workspace the script starts from
 is read with `rdata.py`, a reader of R's serialisation format: its model data objects hold the
-trials rebuilt here, and the deviance computed here at the estimates of its stored lme4 fits
-equals their stored deviance. The stored first-trial latency fits code action 1, 2, 3, though the
+trials rebuilt here. The deviance computed here at the estimates of six of its stored LMM fits
+(the full and null latency models over all trials, the full first-trial latency model and the
+three first-trial REML fits) equals their stored deviance; this was not checked for the stored
+GLMM fits, but the fixed effects of the full evidence-following model equal those of its stored
+fit within 0.001. The stored first-trial latency fits code action 1, 2, 3, though the
 script recodes it to -1, 0, 1; the analysis follows the stored fits. The attempt record, with the reasons and the differences from the
 paper's method, is [`attempts/blakey-2025-01.yaml`](../../attempts/blakey-2025-01.yaml).
 

@@ -46,7 +46,9 @@ outcomes:
   output: claim:follow-full-null
   measured: 59.72
   notes: Full against null chi2(11) = 59.72, p = 1.0e-08, on 2984 trials. The log-likelihoods (-1408.377
-    and -1438.235) and the fixed-effect estimates equal those the paper's script prints.
+    and -1438.235) equal those the paper's script prints, and the fixed-effect estimates equal those
+    of the script's stored fit full.cue2.wpc within 0.001; the SEs are within 0.015 of those lme4
+    computes from the stored fit's Hessian (largest for action side, 0.247 against 0.262).
   deviations:
   - The GLMMs are fitted with mixed.py, which minimises lme4's Laplace deviance in JAX with L-BFGS-B
     from fixed starts, in place of lme4's glmer with bobyqa; R cannot be installed in the registry's
@@ -90,7 +92,10 @@ outcomes:
   deviations:
   - As for follow-full-null. SEs of GLMM estimates come from the Hessian of the Laplace deviance
     over the fixed effects and the variance parameters not on their bound, an approximation of lme4's
-    finite-difference Hessian; they agree with the script's to about 0.001.
+    finite-difference Hessian. For the species slopes and their contrasts they are within 0.001
+    of those computed from the script's stored fit full.cue2.wpc with lme4's covariance (twice the
+    inverse of its stored Hessian), and for the full model's coefficients within 0.015. With lme4's
+    SEs the dogs' slope has p = 0.033, the paper's value, against 0.032 here.
 - claim: follow-decline-species-contrasts
   outcome: reproduced
   notebook: reproduce_blakey_2025.ipynb
@@ -570,3 +575,167 @@ verifications:
       of its object names would settle it.'
     response: The workspace is now read and its 196 objects listed; no table holds a second rater's
       codings (its only coder column is coder). Outcome unchanged.
+- date: '2026-12-21'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the
+    notebook)
+  reviewed: 'Round 2. The full executed notebook of the first revision, with its conclusions and
+    summary, the README, the attempt record, the helper modules and the claims file, with the paper''s
+    full text. Its report is transcripts/blakey-2025/verifier-2-report.md. It agreed with all 22
+    outcomes and found no misreading of the paper by the claims file, so no question was added. No
+    finding is rated critical and it would rate none critical; it agreed that finding 3 is minor.
+    It noted that six of the eleven findings (5 to 10) have no severity. Findings 5 and 6 are rated
+    minor in the record; findings 7 to 10 are about the paper, which the protocol does not rate,
+    so none was changed. It found the Summary''s "The Begging-approach columns carry trailing spaces"
+    not supported, since cell 9 shows the spaces in transfer.approach.1/.2/.3 (549 values) but not
+    that these columns are Begging-only; the Summary now names the three columns. Of what it listed as remaining, the first-trial latency coding is stated
+    as an assumption, and kenward_roger has still not been compared with pbkrtest itself, since R
+    cannot run in the locked environment.'
+  results:
+  - claim: sample-inclusion
+    agrees: true
+    outcome: reproduced
+    reason: The printed outputs support the outcome (cell 21).
+    response: No change.
+  - claim: sample-demographics
+    agrees: true
+    outcome: reproduced
+    reason: The printed outputs support the outcome (cell 24).
+    response: No change.
+  - claim: follow-full-null
+    agrees: true
+    outcome: reproduced
+    reason: 'The printed outputs support the outcome (cell 29). Not supported: cell 30, "the estimates
+      match those the script prints", and the record''s note "the fixed-effect estimates equal
+      those the paper''s script prints". The script''s estimates are never printed; only the log-likelihoods
+      are compared (cell 27).'
+    response: A new cell prints the fixed effects of the script's stored fit full.cue2.wpc and the
+      SEs lme4's vcov gives from its stored Hessian next to those found here. The estimates agree
+      within 0.0001 and the SEs within 0.015 (action side 0.247 against 0.262, the others within
+      0.006). The Result cell and the note now say this.
+  - claim: follow-no-informant-effect
+    agrees: true
+    outcome: reproduced
+    reason: The printed outputs support the outcome (cell 32).
+    response: No change.
+  - claim: follow-species-action-interaction
+    agrees: true
+    outcome: reproduced
+    reason: The printed outputs support the outcome (cell 32).
+    response: No change.
+  - claim: follow-decline-per-species
+    agrees: true
+    outcome: reproduced
+    reason: 'The printed outputs support the outcome (cell 35). Not supported: the deviation''s "agree
+      with the script''s to about 0.001". The notebook prints only the paper''s rounded SEs (0.14,
+      0.19); agreement to about 0.01 is shown, agreement to 0.001 is not.'
+    response: The slopes and contrasts are now also computed from the stored fit with lme4's covariance
+      and printed. Their SEs are within 0.0007 of those here, and with lme4's SEs the dogs' slope
+      has p = 0.033, the paper's value. For the individual coefficients the difference is up to
+      0.015, which the deviation now says in place of the single figure.
+  - claim: follow-decline-species-contrasts
+    agrees: true
+    outcome: reproduced
+    reason: The printed outputs support the outcome (cell 35).
+    response: The contrasts from the stored fit are printed too (see follow-decline-per-species).
+  - claim: follow-dogs-pigs-level
+    agrees: true
+    outcome: reproduced
+    reason: The printed outputs support the outcome (cell 38).
+    response: No change.
+  - claim: follow-sound-chance
+    agrees: true
+    outcome: reproduced
+    reason: The printed outputs support the outcome (cell 40).
+    response: No change.
+  - claim: first-follow-full-null
+    agrees: true
+    outcome: reproduced
+    reason: The printed outputs support the outcome (cell 45). Cell 46 ends with a stray "**".
+    response: The stray "**" is removed.
+  - claim: first-follow-no-informant-effect
+    agrees: true
+    outcome: reproduced
+    reason: The printed outputs support the outcome (cell 48).
+    response: No change.
+  - claim: first-follow-action-decline
+    agrees: true
+    outcome: reproduced
+    reason: The printed outputs support the outcome (cell 48).
+    response: No change.
+  - claim: first-follow-species
+    agrees: true
+    outcome: reproduced
+    reason: The printed outputs support the outcome (cell 50). Cell 51 ends with a stray "**".
+    response: The stray "**" is removed.
+  - claim: latency-full-null
+    agrees: true
+    outcome: reproduced
+    reason: 'The criterion decides on p. Under reading (a), p = 0.094 >= 0.05, and the workspace''s
+      ared.c1 is shown to hold reading (a) (cell 17). The species and species x action F tests that
+      the criterion asks to be reported are not computed; the record says so, and the outcome does
+      not depend on them. Not supported: cell 56, "the criterion decides on p, which is above 0.05
+      either way". Read as here and in the paper (0.094 and 0.053) it is true, but the same paragraph
+      gives reading (b) as p = 0.037, so "either way" is misleading. The README''s "the deviance
+      computed here at the estimates of its stored lme4 fits equals their stored deviance" is shown
+      only for six LMM fits, not for any glmerMod fit; the Transfer fits were restarted from the
+      stored estimates, which is not an evaluation at them.'
+    response: The Result cell now says p is above 0.05 both here (0.094) and in the paper (0.053).
+      The README now names the six LMM fits at whose estimates the deviance was evaluated, says
+      this was not checked for the stored GLMM fits, and adds the comparison of fixed effects with
+      the stored full.cue2.wpc.
+  - claim: latency-peeking
+    agrees: true
+    outcome: reproduced
+    reason: The printed outputs support the outcome (cell 58). Cell 59 ends with a stray "**".
+    response: The stray "**" is removed.
+  - claim: peeking-counts
+    agrees: true
+    outcome: reproduced
+    reason: The printed outputs support the outcome (cell 61). Cell 62 ends with a stray "**".
+    response: The stray "**" is removed.
+  - claim: first-latency-full-null
+    agrees: true
+    outcome: reproduced
+    reason: 'The printed outputs support the outcome (cell 66). Problem 2 is resolved: it came from
+      the coding of action; with 1, 2, 3 the null reaches -503.4457 and chi2 = 36.898 (cells 64 and
+      66). The claims file''s "549 rows" comes from the script''s comment, not the paper; the workspace
+      shows that the actual count is 561 (cell 17).'
+    response: No change.
+  - claim: first-latency-no-informant-effect
+    agrees: true
+    outcome: reproduced
+    reason: The printed outputs support the outcome (cell 70). Problem 3 is resolved; the REML criteria
+      are now printed against the stored fits', and with 1, 2, 3 every F test equals the paper's.
+    response: No change.
+  - claim: first-latency-species
+    agrees: true
+    outcome: reproduced
+    reason: 'The assumption is stated in the notes, the deviations, the README, the Summary and finding
+      10, and it is reasonable. The workspace''s hes1.data holds action coded 1, 2, 3 (cell 17);
+      with that coding the deviance at the stored full.hes1.2.wpc1 estimate equals its stored value,
+      969.9932, against 1029.6793 with -1, 0, 1 (cell 66), all three stored REML criteria are reached
+      or improved on (cell 70), and every F, SE, df and t equals the paper''s; children vs pigs is
+      t(5.07) = -3.21, p = 0.0517 (cell 72). So the paper''s numbers come from the 1, 2, 3 coding,
+      and the -1, 0, 1 variant (p = 0.043) is reported openly. Problem 1 is resolved. Remaining:
+      the result still depends on the action coding, and kenward_roger has been checked against
+      known answers and the paper''s printed values, not against pbkrtest itself.'
+    response: No change. A comparison with pbkrtest itself needs R, which the locked environment
+      cannot install; the deviation already says so.
+  - claim: transfer-no-preference
+    agrees: true
+    outcome: reproduced
+    reason: The printed outputs support the outcome (cell 75).
+    response: No change.
+  - claim: transfer-reliable-rate
+    agrees: true
+    outcome: reproduced
+    reason: The printed outputs support the outcome (cell 78), including "five subjects" and "4 children"
+      for the Unreliable informant. Cell 79 ends with a stray "**".
+    response: The stray "**" is removed.
+  - claim: coding-reliability
+    agrees: true
+    outcome: blocked
+    reason: Cell 81 shows one row per subject and trial, and the only coder column in the workspace
+      is coder. The workspace's 196 objects are listed in cell 16.
+    response: No change.
