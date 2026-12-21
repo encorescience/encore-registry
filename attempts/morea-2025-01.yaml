@@ -1,0 +1,381 @@
+schema_version: 3
+id: morea-2025-01
+datasets:
+- archive: osf
+  id: 4rn7p
+  version: '2025-07-16T08:14:56.242640'
+  doi: 10.17605/osf.io/4rn7p
+  relation: primary
+paper: doi:10.1167/jov.25.12.16
+date: 2026-12-21
+entry: morea-2025
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-5
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/50758083058
+outcomes:
+- claim: exp1-crowding-160ms
+  outcome: reproduced
+  notebook: reproduce_morea_2025.ipynb
+  output: claim:exp1-crowding-160ms
+  measured: [2.20, 1.06, 1.23]
+  notes: Paired one-tailed t-tests of each 160 ms flanked condition against the unflanked vernier
+    give t(13) = -8.22, -3.96 and -4.59 (Lines, Rectangles, Cubes), as printed. Bonferroni-adjusted
+    p is 2.5e-6, 0.0024 and 0.00076 over three tests and 5.0e-6, 0.0049 and 0.0015 over six, all
+    below the printed bounds (0.001, 0.01, 0.01).
+  deviations:
+  - Thresholds are the deposited per-observer values; the paper fits them from trials (General
+    methods, Procedure), which are not deposited, so header (T) of the claims file does not arise.
+  - The file has one unflanked condition (`Vernier`), taken as the 20 ms vernier of the Figure 2
+    legend ("an unflanked vernier displayed for 20 ms"); no 160 ms unflanked vernier is
+    deposited, so the variant the criterion names cannot be run.
+- claim: exp1-interaction
+  outcome: reproduced
+  notebook: reproduce_morea_2025.ipynb
+  output: claim:exp1-interaction
+  measured: [11.98, 0.479]
+  notes: Two-way repeated-measures ANOVA (duration by flanker, unflanked vernier not a level),
+    interaction F(2, 26) = 11.98, partial eta squared 0.479, p = 0.00021. The Greenhouse-Geisser
+    variant (epsilon 0.708) gives p = 0.0012.
+- claim: exp1-uncrowding-160ms
+  outcome: reproduced
+  notebook: reproduce_morea_2025.ipynb
+  output: claim:exp1-uncrowding-160ms
+  measured: [1.29, 1.08]
+  notes: Under reading (P)(b), family (i), Lines against Cubes at 160 ms t(51.8) = 4.81,
+    d = 1.29, adjusted p = 0.0002; Lines against Rectangles t(51.8) = 4.02, d = 1.08,
+    p = 0.0028; Cubes against Rectangles t(51.8) = -0.79, p = 1.0. The df and t match the
+    paper's. Reading (a) gives t = 4.76, 3.98 and -0.78; (a') t(65) = 4.61, 3.86 and -0.76; paired
+    t-tests (c) 5.43, 3.88 and -1.49 (Lines against Rectangles adjusted p 0.029 over 15).
+  deviations:
+  - Reading (P)(a), the mixed model, was fitted with statsmodels, which gives no Satterthwaite
+    df; its t is shown with the df of reading (b). All nine Experiment 1 fits converged. The
+    outcome rests on reading (b).
+- claim: exp1-crowding-20ms
+  outcome: partially_reproduced
+  notebook: reproduce_morea_2025.ipynb
+  output: claim:exp1-crowding-20ms
+  measured: [2.59, 2.80, 2.35]
+  notes: All three 20 ms flanked conditions are far above the unflanked vernier, adjusted p below
+    1e-5 under both families, and d for Lines is 2.59 as printed. d is 2.80 for Rectangles (paper
+    2.34) and 2.35 for Cubes (paper 2.80), outside tolerance. The data give t(13) = -10.47 for
+    Rectangles and -8.78 for Cubes; the paper prints -8.77 for Rectangles and -10.47 for Cubes, so
+    its two values match the data with the labels exchanged. The paper's post hoc contrasts at
+    20 ms (Lines against Cubes -1.02, Lines against Rectangles -1.72) agree with the file's
+    labels, so the exchange is most likely in the paper's text (finding).
+- claim: exp1-no-difference-20ms
+  outcome: reproduced
+  notebook: reproduce_morea_2025.ipynb
+  output: claim:exp1-no-difference-20ms
+  notes: Under the paper's test, reading (P)(b) with Bonferroni over 15 pairs, the three 20 ms
+    contrasts give t(51.8) = -1.02, -1.72 and -0.69, d = 0.27, 0.46 and 0.19, all adjusted p = 1.0
+    (smallest unadjusted p 0.067). Readings (a), (a') and paired t-tests find no difference
+    either.
+- claim: exp1-duration-effect
+  outcome: reproduced
+  notebook: reproduce_morea_2025.ipynb
+  output: claim:exp1-duration-effect
+  measured: [1.59, 1.57]
+  notes: Reading (P)(b), family (i). Cubes 20 against 160 ms t(37.2) = 5.95, d = 1.59, adjusted
+    p = 1.1e-5; Rectangles t(37.2) = 5.86, d = 1.57, p = 1.4e-5; Lines t(37.2) = 0.40, p = 1.0. All
+    as printed. Paired t-tests give 5.20, 7.53 and 0.38.
+- claim: exp1-model
+  outcome: reproduced
+  notebook: reproduce_morea_2025.ipynb
+  output: claim:exp1-model
+  notes: Deposited model evidence rises from 20 to 160 ms by 1.397 for Cubes (1.755 to 3.151) and
+    1.409 for Rectangles (1.719 to 3.128), and by 0.259 for Lines (1.742 to 2.001). Cubes and
+    Rectangles both exceed Lines at 160 ms. Each value is one simulated trial, deterministic
+    (`numTrials = 1`, `segTargetLocSDV = 0.0` in PreviewSims.py).
+  deviations:
+  - Model evidence is the deposited `MatchValues.txt` value, as the criterion directs. It equals
+    the sum of the Layer 0 contrast score over the window PreviewSims.py sets per condition,
+    which is six 20 ms steps from a condition-specific start (for the 160 ms conditions, 60 to
+    160 ms after onset), not the "20 to 100 ms after vernier onset" the General methods give as
+    the usual window.
+- claim: exp1-model-segmentation
+  outcome: reproduced
+  notebook: reproduce_morea_2025.ipynb
+  output: claim:exp1-model-segmentation
+  notes: In the Cubes 160 ms simulation the share of flanker-contour activity in Layer 1 is 0.40
+    at 80 ms, 0.61 at 120 ms and 0.99 at 160 ms, and the vernier's share in Layer 1 is 0.000 at 160
+    ms. In the Lines 160 ms simulation no flanker activity reaches Layer 1 (0.000 at 80, 120 and
+    160 ms), so the flankers stay with the vernier in Layer 0. Same for mask dilations of 0, 2 and
+    4 pixels. One simulated trial per condition.
+  deviations:
+  - The deposited results hold layer activity as animated GIFs (one frame per 20 ms step, colour
+    channels scaled spike counts per orientation). Activity is the sum of the three channels;
+    vernier and flanker regions are masks from the stimulus bitmaps in `Stimuli/`, dilated by 2
+    pixels (99% of the vernier-alone activity falls inside the dilated vernier mask). The mask
+    and dilation are choices made here, a detail the claims file leaves open; 0 and 4 pixels give
+    the same outcome.
+- claim: exp2-crowding-20ms
+  outcome: reproduced
+  notebook: reproduce_morea_2025.ipynb
+  output: claim:exp2-crowding-20ms
+  measured: [3.84, 3.16]
+  notes: Lines t(9) = -12.13, d = 3.84; Cubes t(9) = -9.98, d = 3.16; Bonferroni-adjusted p below
+    1.1e-5 over two tests or six. Six of the ten unflanked thresholds are exactly 10 arcsec (an
+    undocumented floor, finding); flanked thresholds are 360 to 1,600 arcsec, so this cannot
+    change the outcome.
+- claim: exp2-interaction
+  outcome: partially_reproduced
+  notebook: reproduce_morea_2025.ipynb
+  output: claim:exp2-interaction
+  measured: [15.12, 0.627]
+  notes: The flanker by design interaction is F(2, 18) = 15.12, partial eta squared 0.627,
+    p = 0.00014 (Greenhouse-Geisser p = 0.0003). Partial eta squared and the p bound match; F is
+    outside 25.26 plus or minus 2.53. The paper's F and partial eta squared disagree with each
+    other (F = 25.26 with df 2 and 18 implies 0.737; 0.63 implies F = 15.3); the main effect of
+    design in the data is F(2, 18) = 25.26, partial eta squared 0.737, so the printed F is most
+    likely that of the design main effect (finding).
+- claim: exp2-cubes-preview-uncrowding
+  outcome: reproduced
+  notebook: reproduce_morea_2025.ipynb
+  output: claim:exp2-cubes-preview-uncrowding
+  measured: 2.35
+  notes: Reading (P)(b), Bonferroni over 15 pairs. Cubes 20 ms against Cubes preview t(35.9) = 7.44,
+    d = 2.35, adjusted p = 1.4e-7, as printed. Reading (a) t = 7.43, (a') t(45) = 7.26, paired t(9)
+    = 7.07, d = 2.24.
+  deviations:
+  - None of the four mixed-model fits of reading (P)(a) converged in Experiment 2 (statsmodels
+    warned on each); their t values are reported as they came out, with the df of reading (b),
+    and the outcome rests on reading (b).
+- claim: exp2-lines-preview-no-effect
+  outcome: reproduced
+  notebook: reproduce_morea_2025.ipynb
+  output: claim:exp2-lines-preview-no-effect
+  notes: Lines 20 ms against Lines preview t(35.9) = 0.16, d = 0.05, adjusted p = 1.0 (means 1139.3
+    and 1122.8 arcsec). No variant finds an effect. The paper prints t(35.9) = 1.62, d = 0.51 for
+    this contrast, while the other three Experiment 2 contrasts match the data to the printed
+    precision (finding).
+- claim: exp2-postview-no-effect
+  outcome: reproduced
+  notebook: reproduce_morea_2025.ipynb
+  output: claim:exp2-postview-no-effect
+  notes: Cubes 20 ms against Cubes postview t(35.9) = -0.37, d = 0.12; Lines t(35.9) = -1.09,
+    d = 0.34; both adjusted p = 1.0, as printed. Paired t-tests give -0.38 and -1.22.
+- claim: exp2-preview-comparable-to-160ms
+  outcome: reproduced
+  assumed: true
+  notebook: reproduce_morea_2025.ipynb
+  output: claim:exp2-preview-comparable-to-160ms
+  notes: Mean per-observer relative reduction from the 20 ms Cubes baseline is 0.586 with the
+    Cubes preview (Experiment 2, 10 observers) and 0.606 at 160 ms (Experiment 1, 14 observers);
+    the ratio is 1.04, below 1.5, and a Welch test gives t = -0.20, df 22.0, p = 0.85. Both readings
+    agree. In absolute terms the reductions are 760 and 885 arcsec.
+  deviations:
+  - The paper gives no measure or test of "comparable" (Results, Experiment 2, Behavioral
+    results). The two readings are the claims file's, which marks the outcome as resting on an
+    assumption; the question is recorded for the paper's authors (findings).
+- claim: exp2-model
+  outcome: reproduced
+  notebook: reproduce_morea_2025.ipynb
+  output: claim:exp2-model
+  notes: The Cubes preview raises model evidence by 0.899 over Cubes 20 ms (1.755 to 2.654); the
+    Lines preview lowers it by 0.042 (1.742 to 1.700); both postview conditions give exactly their
+    20 ms baseline's evidence. In PreviewSims.py the postview evidence window (40 to 140 ms) ends
+    before the postview flankers appear at 160 ms, so the model's postview result is fixed by
+    the window, not by segmentation.
+- claim: exp3-isi-effect
+  outcome: partially_reproduced
+  notebook: reproduce_morea_2025.ipynb
+  output: claim:exp3-isi-effect
+  measured: [5.69, 0.387]
+  notes: Eight levels (no preview and seven ISIs), ten observers. Reading (a), repeated-measures
+    ANOVA, F(7, 63) = 5.69, partial eta squared 0.387, p = 4.0e-5 (Greenhouse-Geisser p = 0.0045);
+    reading (b), mixed model with an observer intercept, the same F(7, 63) = 5.69. The ISI effect
+    is significant, but F and partial eta squared are above tolerance (4.03 and 0.31). The paper's
+    error df (64) fits neither reading. A between-subjects one-way ANOVA, not a reading of the
+    claims file, gives F(7, 72) = 3.93, p = 0.0011, near the printed F and p (finding).
+  deviations:
+  - Reading (b) uses a Wald F from statsmodels' mixed model with the residual df of the balanced
+    design (63), which is what Satterthwaite and Kenward-Roger give for complete balanced data
+    with an observer intercept.
+- claim: exp3-preview-up-to-1000ms
+  outcome: reproduced
+  notebook: reproduce_morea_2025.ipynb
+  output: claim:exp3-preview-up-to-1000ms
+  measured: [2.16, 1.19]
+  notes: Reading (b), paired one-tailed t-tests (df 9) of each ISI against the no-preview baseline,
+    BH-FDR over seven. t = 2.56, 6.82, 2.33, 2.00, 3.76, 1.36 and 0.28 for 20 to 2,000 ms, matching the
+    paper's values to its rounding; adjusted p = 0.036, 0.0003, 0.039, 0.054, 0.008, 0.12 and 0.39.
+    600 ms (0.054) rounds to 0.05 and counts as uncrowding under the criterion, as in the paper.
+    d = 2.16 at 120 ms and 1.19 at 1,000 ms. Under reading (a), contrasts with the ANOVA's pooled
+    error (df 63), 600 ms is not significant (adjusted p 0.098) and d is 1.61 and 0.64, outside
+    tolerance; the outcome rests on reading (b), which is the one that reproduces the paper's t
+    values. The paper prints t(64), which matches neither (finding).
+- claim: exp3-model
+  outcome: reproduced
+  notebook: reproduce_morea_2025.ipynb
+  output: claim:exp3-model
+  measured: -0.798
+  notes: Pearson r between deposited model evidence and mean threshold is -0.798 over the eight
+    conditions (reading (a)) and -0.829 over the seven ISIs (reading (b)), both within -0.83 plus or
+    minus 0.083. Model evidence exceeds the baseline (1.755) by 0.796 at 20 ms and 0.899 at 120 ms,
+    and by -0.064, -0.073 and -0.003 at 260, 600 and 1,000 ms. Reading (c) needs an unflanked
+    vernier, which EXP3.csv does not hold, and was not run.
+- claim: exp4-flanker-effect
+  outcome: reproduced
+  notebook: reproduce_morea_2025.ipynb
+  output: claim:exp4-flanker-effect
+  measured: [11.33, 0.507]
+  notes: One-way repeated-measures ANOVA on seven levels, F(6, 66) = 11.33, partial eta squared
+    0.507, p = 1.2e-8 (Greenhouse-Geisser p = 2.1e-5).
+  deviations:
+  - The file's condition `Square` is taken as the paper's Central-Rectangle, the one label left
+    once the others are matched (the paper's Experiment 4 introduction calls it "Central
+    Square"); the Table 1 values it then reproduces confirm the mapping.
+- claim: exp4-cubes-rectangles-uncrowd
+  outcome: reproduced
+  notebook: reproduce_morea_2025.ipynb
+  output: claim:exp4-cubes-rectangles-uncrowd
+  measured: [1.86, 3.31]
+  notes: Cub20 against intermediate Cubes t(11) = 6.43, d = 1.86; against Rectangles t(11) = 11.46,
+    d = 3.31; FDR-adjusted p below 0.001 under all four readings (under (a) 0.00051 and 3.9e-6).
+- claim: exp4-gestalt-uncrowd
+  outcome: reproduced
+  notebook: reproduce_morea_2025.ipynb
+  output: claim:exp4-gestalt-uncrowd
+  measured: [1.0, 0.90]
+  notes: Cub20 against Triangles t(11) = 3.46, d = 1.00; against Central-Rectangle t(11) = 3.11,
+    d = 0.90; adjusted p 0.016 and 0.023 under reading (a), below 0.05 under every reading.
+- claim: exp4-scrambled-lines-no-uncrowd
+  outcome: reproduced
+  assumed: true
+  notebook: reproduce_morea_2025.ipynb
+  output: claim:exp4-scrambled-lines-no-uncrowd
+  notes: Main reading (a), two-tailed paired t-tests with BH-FDR over all 21 pairs. Lines t(11) =
+    1.60, d = 0.46, adjusted p = 0.178, not significant. Scrambled Cubes t(11) = 2.60, d = 0.75,
+    adjusted p = 0.0471, the value the paper prints as 0.05 and treats as no uncrowding. Under the
+    one-sided and six-test readings Scrambled Cubes is significant (0.015 to 0.030) and Lines is
+    not (0.069 to 0.18).
+  deviations:
+  - The criterion says both that absence holds when the adjusted p is 0.05 or more and that an
+    adjusted p within 0.045 to 0.05 is reported as agreeing with the printed value, which the
+    paper treats as not significant. 0.0471 falls between the two. Assumed here, as the reading
+    the criterion best supports, that a value in the 0.045 to 0.05 band is the paper's printed 0.05
+    and is judged as the paper judges it (not significant); read strictly, the claim would be
+    not reproduced. The data show that the paper counted an adjusted p of 0.047 as not
+    significant (finding).
+- claim: exp4-table1-pairwise
+  outcome: reproduced
+  notebook: reproduce_morea_2025.ipynb
+  output: claim:exp4-table1-pairwise
+  notes: Two-tailed paired t-tests with BH-FDR over 21 pairs. 20 of 21 pairs fall on the same side
+    of 0.05 as Table 1 (a printed 0.05 counted as not significant); the one that does not is Cub20
+    against Scrambled Cubes (0.047, printed 0.05). Triangles against Rectangles adjusted p = 0.023
+    and against Cubes 0.137, as in Table 1. Every |t| is within 10% of the printed value. 13 of the 21 printed t values have the sign reversed relative to
+    row minus column (finding). One-tailed, also 20 of 21.
+- claim: exp4-model
+  outcome: reproduced
+  notebook: reproduce_morea_2025.ipynb
+  output: claim:exp4-model
+  measured: -0.745
+  notes: Pearson r between deposited model evidence and mean threshold is -0.745 over seven
+    conditions (reading (a)) and -0.807 over the six intermediate frames (reading (b)), both within
+    -0.81 plus or minus 0.081. Model evidence for the Central-Rectangle (1.1641) is below that for
+    Lines (1.1684). Reading (c) needs an unflanked vernier, which EXP4.csv does not hold, and was
+    not run.
+findings:
+- kind: metadata_insufficient
+  about: data
+  severity: minor
+  statement: The project has no README, wiki or codebook for the behavioural files. The columns,
+    the unit (arcsec), the condition labels (`Cubs`, `Rect`, `Vernier` with no duration, ISI `0`
+    for the no-preview baseline, `Square` for the Central-Rectangle) and the observers tested at
+    6 instead of 9 degrees eccentricity (16 in the paper) are not described; the only spreadsheet
+    in the zip, `~$MartinaExpResults.xlsx` (165 bytes), is an Office lock file, not data.
+  notebook: reproduce_morea_2025.ipynb
+  output: finding-undocumented
+- kind: data_missing
+  about: data
+  severity: minor
+  statement: Only one fitted threshold per observer and condition is deposited. The trials from
+    which the paper fits its thresholds (PEST staircases, cumulative Gaussian on log-scaled data)
+    are not, so the fits cannot be checked or repeated.
+- kind: other
+  about: data
+  severity: minor
+  statement: Experiment 1 holds 14 thresholds above the 1,600 arcsec cap the General methods give
+    for the PEST procedure, 8 of them at exactly 2,000 arcsec; Experiments 2 to 4 stop at 1,600.
+    The paper does not say that Experiment 1, run on a different display, used another cap.
+  notebook: reproduce_morea_2025.ipynb
+  output: finding-exp1-cap-2000
+- kind: other
+  about: data
+  severity: minor
+  statement: Six of the ten unflanked vernier thresholds in Experiment 2 are exactly 10 arcsec,
+    an apparent floor of the threshold fit that is not documented; the smallest unflanked
+    threshold in Experiment 1 is 53 arcsec.
+  notebook: reproduce_morea_2025.ipynb
+  output: finding-exp2-vernier-floor
+- kind: paper_inconsistency
+  statement: In Experiment 1 the paper's 20 ms vernier-alone tests give Rectangles t(13) = -8.77,
+    d = 2.34 and Cubes t(13) = -10.47, d = 2.80; the data give the reverse (Rectangles -10.47,
+    Cubes -8.78), while the paper's 20 ms post hoc contrasts agree with the data's labels. The
+    two labels appear exchanged in the text.
+  notebook: reproduce_morea_2025.ipynb
+  output: finding-exp1-rect-cubes-20ms
+- kind: paper_inconsistency
+  statement: Experiment 2's interaction is reported as F(2, 18) = 25.26 with partial eta squared
+    0.63; with those df, F = 25.26 implies 0.737. The data give the interaction F = 15.12 (partial
+    eta squared 0.627) and the design main effect F = 25.26 (0.737), so the printed F appears to be
+    the main effect's.
+  notebook: reproduce_morea_2025.ipynb
+  output: finding-exp2-F-eta
+- kind: other
+  about: paper
+  statement: The paper reports Lines 20 ms against Lines preview as t(35.9) = 1.62, d = 0.51; the
+    deposited data give t = 0.16, d = 0.05 with the same test, which reproduces the other three
+    Experiment 2 contrasts to the printed precision. The conclusion (no effect) is unchanged.
+  notebook: reproduce_morea_2025.ipynb
+  output: finding-exp2-lines-preview-t
+- kind: methods_unavailable
+  statement: Experiment 3's one-way ANOVA is reported as F(7, 64) = 4.03, partial eta squared 0.31,
+    p = 0.001. A repeated-measures ANOVA or a mixed model on the deposited data gives F(7, 63) =
+    5.69, partial eta squared 0.387; a between-subjects one-way ANOVA gives F(7, 72) = 3.93,
+    p = 0.0011. Question for the authors - which model and data gave F(7, 64)?
+  notebook: reproduce_morea_2025.ipynb
+  output: finding-exp3-df
+- kind: paper_inconsistency
+  statement: Experiment 3's post hoc tests are printed as t(64), but their values (2.6, 6.8, 2.3,
+    2.0, 3.8, 1.4, 0.3) and d are those of paired t-tests with 9 df on the deposited data; tests
+    with 64 (or 63) df on the pooled error give different values (3.10, 5.09, 2.83, 1.49, 2.03,
+    0.99, 0.21) and would not count 600 ms as uncrowding.
+  notebook: reproduce_morea_2025.ipynb
+  output: finding-exp3-posthoc-df
+- kind: paper_inconsistency
+  statement: Table 1 mixes sign conventions. Of its 21 t values, 13 have the sign of column minus
+    row and 8 that of row minus column (for example Cub20 against Cubes is +6.43 and Cub20 against
+    Rectangles is -11.46, although Cub20 is the higher threshold in both); every |t| matches the
+    data.
+  notebook: reproduce_morea_2025.ipynb
+  output: finding-table1-signs
+- kind: paper_inconsistency
+  statement: The paper applies its significance threshold unevenly. The data give an
+    FDR-adjusted p of 0.047 for Cub20 against Scrambled Cubes, which the paper prints as 0.05 and
+    calls no uncrowding, and 0.054 for the 600 ms ISI of Experiment 3, which it prints as 0.05 and
+    counts as uncrowding. Question for the authors - was 0.047 meant to count as not significant?
+  notebook: reproduce_morea_2025.ipynb
+  output: finding-exp4-scrambled-p
+- kind: methods_unavailable
+  statement: The paper says the Cubes preview improvement is "comparable" to that at 160 ms in
+    Experiment 1 but gives no measure or test. Question for the authors - what comparison
+    supports it? Here the mean relative reductions (0.586 and 0.606) and a Welch test (p = 0.85)
+    agree with it.
+- kind: code_mismatch
+  statement: The General methods say model evidence generally sums the contrast from 20 to 100 ms
+    after vernier onset. The deposited PreviewSims.py sums six 20 ms steps from a start set per
+    condition (for example 60 to 160 ms after onset for the 160 ms conditions), and for the
+    postview conditions the window ends before the postview flankers appear, so the model cannot
+    show a postview effect; the deposited model evidence matches the code.
+  notebook: reproduce_morea_2025.ipynb
+  output: sanity
