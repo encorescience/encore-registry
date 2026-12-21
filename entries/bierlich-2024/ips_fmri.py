@@ -29,8 +29,9 @@ Where the parameters come from:
   choice that follows the software the paper used.
 - TFCE (randomise -T) uses FSL's defaults, H = 2, E = 0.5, 6-connectivity, 100 height steps of
   max/100 (claim tfce-cluster-leakage: "default parameters as no others are given").
-- Cluster tables follow 4d_get_randomise_output_*.bash: corrected p map thresholded at 0.95
-  (p <= 0.05), multiplied by the raw t map, clusters of the non-zero voxels (FSL `cluster`,
+- Cluster tables follow 4d_get_randomise_output_*.bash: corrected p map thresholded, here
+  at p < 0.05 as the claims' criteria say (the scripts' fslmaths -thr 0.95 keeps p <= 0.05;
+  no corrected p in these tests equals 0.05 exactly), multiplied by the raw t map, clusters of the non-zero voxels (FSL `cluster`,
   26-connectivity), with the maximum t and its coordinate, and local maxima (voxels not
   exceeded by any of their 26 neighbours in the cluster; up to 6 per cluster, FSL cluster's
   default --num). Coordinates are MNI mm from each file's affine.
@@ -69,6 +70,10 @@ CONVERSATION_CSV = ("Attenuated behavioral interpersonal synchrony in autistic a
 # (path below the paper's folder, download address, version, size in bytes, sha256)
 MANIFEST = [
     ('Attenuated behavioral interpersonal synchrony in autistic adults is not explained by perception of timing/data-for-analysis.csv', 'https://osf.io/download/nzxuy/', 1, 8763, 'a62c334b84012f99fb776e32ceb7e6162e7f7b5f3bfef24bd94764d71da475ba'),
+    ('Attenuated behavioral interpersonal synchrony in autistic adults is not explained by perception of timing/conv_brms.R', 'https://osf.io/download/txgms/', 1, 33727, 'b94997f72d6639249741941ba940d7011122c45aec27d9f159c70778a04494fb'),
+    ('Neural processing of social reciprocity in autism/Data/behavioral/rapport_preprocessed.csv', 'https://osf.io/download/b2t37/', 1, 4143, '9e3126cf0884b54785a1104182ab64808fe21e94fc4503ec4205fc3cca4b6b87'),
+    ('Neural processing of social reciprocity in autism/Data/behavioral/perceived-synchrony_preprocessed.csv', 'https://osf.io/download/zd6bk/', 1, 3698, '7549b5cbf85f65c77784beab2ef5a49eaa334ab34888be6f7f13c535b82b2bb1'),
+    ('Data/behavioral/mod_full_IDint.rds', 'https://osf.io/download/65c5fbea9b32ca0da697f2a7/', 1, 8074749, '9a1508422b0a407bbef047e08029be10234197c8bffc146f8b606a689403facd'),
     ('Data/README.txt', 'https://osf.io/download/qjhuk/', 1, 276, '77cc6a2cb6128b76cf9aef2bd60098e9a5704c2bf166bc4aeab3ba6f8f0aaaa1'),
     ('Data/behavioral/obs_rating_preprocessed.csv', 'https://osf.io/download/ys8cq/', 1, 232410, 'eea371785eee3e615cc22b8b6cff84219aa7cf0fbb2356cde94a3d14ab5218cb'),
     ('Data/fMRI/group-level-stat-maps/README.txt', 'https://osf.io/download/wj3a4/', 1, 677, 'bb7bb5340db6cba86a090ae831330ec089ac3c9b95d3b75a3330a2057119b260'),
@@ -681,11 +686,15 @@ def t_two_group(Y: np.ndarray, g1: np.ndarray, Y2sum=None) -> np.ndarray:
 S26 = np.ones((3, 3, 3), bool)
 
 
-def cluster_masses(vol: np.ndarray, thresh: float):
+def cluster_masses(vol: np.ndarray, thresh: float, excess: bool = False):
+    """Clusters of vol > thresh and their mass: the sum of the values, or with excess=True the
+    sum of the values minus thresh (the alternative definition, checked against the deposited
+    corrected-p maps in the notebooks)."""
     lab, k = ndimage.label(vol > thresh, structure=S26)
     if k == 0:
         return lab, np.zeros(0)
-    return lab, np.bincount(lab.ravel(), weights=vol.ravel())[1:]
+    w = vol - thresh if excess else vol
+    return lab, np.bincount(lab.ravel(), weights=np.where(lab > 0, w, 0.0).ravel())[1:]
 
 
 _STATE: dict = {}
@@ -723,7 +732,7 @@ def _null_chunk(rows):
                 sc = tfce_scores(ts, st["nbr"])
                 out[j, s] = sc.max() if sc.size else 0.0
             else:
-                out[j, s] = _max_cluster_mass(ts, st["nbr26"], st["thresh"])
+                out[j, s] = _max_cluster_mass(ts, st["nbr26"], st["thresh"], st.get("excess", False))
     return out
 
 
@@ -758,9 +767,10 @@ def observed_t(st) -> np.ndarray:
 
 
 def permutation_null(st, seed, n_perm=5000, signs=(1.0,), thresh=3.1, tfce=False,
-                     workers=4, chunk=50):
+                     workers=4, chunk=50, excess=False):
     """Null distribution of the maximum cluster mass (or TFCE) for each sign of the contrast,
-    from n_perm permutations drawn with `seed`, the first one the identity."""
+    from n_perm permutations drawn with `seed`, the first one the identity. excess=True uses
+    the sum of t - thresh as the mass (alternative definition, for the check only)."""
     global _STATE
     rng = np.random.default_rng(seed)
     n = st["n"]
@@ -770,7 +780,7 @@ def permutation_null(st, seed, n_perm=5000, signs=(1.0,), thresh=3.1, tfce=False
     else:
         P = np.stack([rng.permutation(n) for _ in range(n_perm)])
         P[0] = np.arange(n)
-    st = dict(st, P=P, signs=list(signs), thresh=thresh, tfce=tfce)
+    st = dict(st, P=P, signs=list(signs), thresh=thresh, tfce=tfce, excess=excess)
     if tfce and "nbr" not in st:
         st["nbr"] = neighbours6(st["mask"])
     if not tfce and "nbr26" not in st:
@@ -826,7 +836,7 @@ def neighbours(mask: np.ndarray, conn: int) -> np.ndarray:
 
 
 @njit(cache=True)
-def _max_cluster_mass_core(t, nbr, thresh):
+def _max_cluster_mass_core(t, nbr, thresh, sub):
     V = t.shape[0]
     parent = np.arange(V)
     mass = np.zeros(V)
@@ -843,16 +853,18 @@ def _max_cluster_mass_core(t, nbr, thresh):
     for v in range(V):
         if t[v] > thresh:
             r = _find(parent, v)
-            mass[r] += t[v]
+            mass[r] += t[v] - sub
     for v in range(V):
         if mass[v] > best:
             best = mass[v]
     return best
 
 
-def _max_cluster_mass(t, nbr26, thresh):
-    """Largest cluster mass (sum of t over 26-connected voxels with t > thresh), in mask order."""
-    return _max_cluster_mass_core(np.ascontiguousarray(t, dtype=np.float64), nbr26, float(thresh))
+def _max_cluster_mass(t, nbr26, thresh, excess=False):
+    """Largest cluster mass (sum of t over 26-connected voxels with t > thresh; with excess=True
+    the sum of t - thresh), in mask order."""
+    return _max_cluster_mass_core(np.ascontiguousarray(t, dtype=np.float64), nbr26, float(thresh),
+                                  float(thresh) if excess else 0.0)
 
 
 @njit(cache=True)
@@ -957,8 +969,9 @@ def tfce_scores(t: np.ndarray, nbr: np.ndarray, H=2.0, E=0.5, nsteps=100) -> np.
 # ---------------------------------------------------------------- cluster tables
 
 def cluster_table(tmap: np.ndarray, pmap: np.ndarray, affine, alpha=0.05, nmax=6) -> pd.DataFrame:
-    """Clusters of the significant voxels (p <= alpha), as 4d_get_randomise_output does."""
-    sig = (pmap <= alpha) & (tmap > 0)
+    """Clusters of the significant voxels (p < alpha, the claims' criterion), as
+    4d_get_randomise_output builds them."""
+    sig = (pmap < alpha) & (tmap > 0)
     lab, k = ndimage.label(sig, structure=S26)
     rows = []
     mx = ndimage.maximum_filter(np.where(sig, tmap, -np.inf), footprint=S26, mode="constant",
@@ -1023,7 +1036,7 @@ def seeds_for(claim_id: str) -> list[int]:
 
 def run_test(Y, mask, affine, kind, seeds, x=None, Z=None, signs=(1.0,), n_perm=5000,
              tfce=False, thresh=3.1):
-    """Observed t map and, per seed and sign, the cluster table of corrected p <= 0.05."""
+    """Observed t map and, per seed and sign, the cluster table of corrected p < 0.05."""
     st = setup_design(Y, mask, kind, x=x, Z=Z)
     t = observed_t(st)
     nbr = neighbours6(mask) if tfce else None
@@ -1039,6 +1052,43 @@ def run_test(Y, mask, affine, kind, seeds, x=None, Z=None, signs=(1.0,), n_perm=
             out[(seed, sg)] = {"table": tab, "lab": lab, "min_p": float(pm[mask].min()),
                                "max_t": float(ts[mask].max()), "null": null[:, k]}
     return t, out
+
+
+def compare_deposited(t, mask, null, deposited_corrp, affine, null_excess=None, thresh=3.1,
+                      min_size=10):
+    """Per cluster of t > thresh (26-connected, at least min_size voxels): size, maximum t and
+    its MNI coordinate, the corrected p here (sum of t; null from run_test), the corrected p
+    with the mass as the sum of t - thresh (null_excess, when given), and the p of randomise's
+    deposited map (output_clusterm_corrp_tstat*, which holds 1 - p; the largest value in the
+    cluster). randomise drew its own permutations, so its p differs from these by Monte Carlo
+    error, about 0.003 at p = 0.05 with 5000 permutations."""
+    dep = np.asarray(read_nifti(deposited_corrp).dataobj, dtype=float)
+    vol = np.where(mask, t, 0.0)
+    lab, mass = cluster_masses(vol, thresh)
+    _, mass_x = cluster_masses(vol, thresh, excess=True)
+    rows = []
+    for k in range(1, len(mass) + 1):
+        vox = lab == k
+        if vox.sum() < min_size:
+            continue
+        peak = np.unravel_index(np.argmax(np.where(vox, t, -np.inf)), t.shape)
+        r = {"size": int(vox.sum()), "max_t": round(float(t[peak]), 2),
+             "peak_mni": tuple(int(v) for v in np.round(vox_to_mni(peak, affine)[0])),
+             "p_sum_t": float((null >= mass[k - 1] - 1e-9).mean())}
+        if null_excess is not None:
+            r["p_excess"] = float((null_excess >= mass_x[k - 1] - 1e-9).mean())
+        r["p_deposited"] = round(1.0 - float(dep[vox].max()), 4)
+        rows.append(r)
+    return pd.DataFrame(rows).sort_values("size", ascending=False).reset_index(drop=True)
+
+
+def rds_random_intercepts(rel: str) -> list[int]:
+    """Participant IDs with a random intercept in a deposited brms fit (.rds): the stanfit's
+    parameter names r_ID[<id>,Intercept], read from the decompressed R serialization (R's
+    strings are stored as plain bytes). Python has no reader for a full brmsfit object."""
+    import re
+    raw = gzip.decompress(read_bytes(rel))
+    return sorted({int(m) for m in re.findall(rb"r_ID\[(\d+),Intercept\]", raw)})
 
 
 def summarize_seeds(res: dict, sign: float = 1.0) -> pd.DataFrame:

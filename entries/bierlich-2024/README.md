@@ -22,9 +22,9 @@ and the Bayesian ratings model is refitted.
 | No association with the IPS participants produced | Reproduced |
 | No effect of the observed dyads' composition | Not reproduced |
 | TFCE gives one very large cluster (38018 voxels) | Reproduced |
-| Ratings: IPS effect 0.26, not credible | Reproduced (assumption) |
-| Ratings: group effect 0.15, not credible | Reproduced (assumption) |
-| Ratings: no interaction | Reproduced (assumption) |
+| Ratings: IPS effect 0.26, not credible | Reproduced |
+| Ratings: group effect 0.15, not credible | Reproduced |
+| Ratings: no interaction | Reproduced |
 | Structural volumes do not differ | Blocked: data missing |
 
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the
@@ -34,14 +34,15 @@ The recomputed group t maps equal the paper's deposited randomise t maps to with
 subject maps, their order and the group labels are those the paper used. The dyad-composition
 analysis finds a cluster under cluster-mass inference, which the Methods name, and none under TFCE,
 which the paper's scripts used. The ratings claims rest on fitting all 59 participants of the
-ratings file, as the paper's script does; on the 51 of the fMRI analysis the three estimates
-are outside tolerance.
+ratings file, as the paper's script does and as the paper's deposited fitted model shows; on the
+51 of the fMRI analysis the three estimates are outside tolerance.
 The attempt record, with the reasons and the differences from the paper's method, is
 [`attempts/bierlich-2024-01.yaml`](../../attempts/bierlich-2024-01.yaml).
 
 Checks made: file hashes against the pinned versions; counts of subjects, groups, trials and missed
 responses; the image grid and affine; the voxels each deposited randomise output covers against the
-masks; the recomputed group t maps against the deposited ones; the design's group column order
+masks; the recomputed group t maps against the deposited ones; the recomputed
+corrected cluster p against the paper's deposited corrected-p maps, cluster by cluster; the design's group column order
 against the ratings file's groups; cope4 against cope3 of the dyad model.
 
 - `01_sample_roi_ratings.ipynb`: data checks, the sample, the ROI analysis and the ratings model.
@@ -51,4 +52,4 @@ against the ratings file's groups; cope4 against cope3 of the dyad model.
 - `ips_fmri.py`: loading the pinned files, a reimplementation of FSL randomise (cluster mass and
   TFCE), cluster tables and the ratings model. Other notebooks on this project can import it.
 
-Each notebook takes 10 to 16 minutes, most of it the 5000 permutations under five seeds.
+Each notebook takes 12 to 27 minutes, most of it the 5000 permutations under five seeds.

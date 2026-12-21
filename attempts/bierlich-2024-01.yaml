@@ -44,8 +44,10 @@ outcomes:
   outcome: blocked
   blocked_by: data_missing
   notes: Age, CFT-20-R and MWT-B are not in the project (Data/README.txt says the raw behavioural
-    files are not included; no file of the paper's folder or of the companion study's folder has
-    these variables). The Data Availability Statement says the full dataset is shared on request.
+    files are not included; no file of the paper's folder or of the two companion studies' folders has
+    these variables; the "social reciprocity" study's rapport_preprocessed.csv and
+    perceived-synchrony_preprocessed.csv hold only ID, group, condition and a rating, cell
+    finding-no-demographics). The Data Availability Statement says the full dataset is shared on request.
 - claim: table1-groups-differ-aq-adc
   outcome: blocked
   blocked_by: data_missing
@@ -69,13 +71,23 @@ outcomes:
     16, 28; and the other eight exactly as printed). Corrected p under the claim's seed 0.0002 to
     0.047; no other cluster is significant. Under the five seeds the same ten are significant
     (largest p 0.047); seeds +2000 and +3000 add an 81-voxel cluster (t 3.86 at -52, -20, 42) at
-    p 0.049 and 0.050. Every region has clusters in both hemispheres except the superior temporal
+    p 0.0486 and 0.0498 (0.054 under the claim's seed, 0.050 in the paper's deposited corrected-p
+    map, where it is not significant). Cluster by cluster, the corrected p under the claim's seed is
+    within 0.017 of the deposited map's for all 22 clusters of t > 3.1 with 10 voxels or more, each
+    on the same side of 0.05 (cell check-deposited-p); the two borderline clusters have p 0.046 and
+    0.047 here and 0.043 and 0.046 deposited. Every region has clusters in both hemispheres except the superior temporal
     one (right only), as in Table 2 and against the Results' "All modulations were present in both
     hemispheres". The recomputed t map equals the deposited randomise t map to 2.4e-7.
   deviations:
   - FSL randomise is reimplemented in Python (sign flipping, cluster mass as the sum of t over
     26-connected voxels with t > 3.1, the identity counted as the first permutation); the seeds
-    are the registry's, randomise's own seed is not reproducible (claims file, detail S).
+    are the registry's, randomise's own seed is not reproducible (claims file, detail S). The
+    definition of cluster mass is checked against the paper's deposited corrected-p maps of five
+    tests (notebooks 1 and 2, cells check-deposited-p); the sum of t matches them within Monte
+    Carlo error, the sum of t - 3.1 does not (differences up to 0.21).
+  - Significant clusters are those with corrected p < 0.05, as the criteria say; the paper's
+    4d_get_randomise_output scripts keep p <= 0.05 (fslmaths -thr 0.95). No corrected p in any test
+    equals 0.05.
   - The analysed voxels are the ROI mask where any subject is non-zero, which is the extent of
     the deposited randomise output.
 - claim: roi-ips-no-group-difference
@@ -103,7 +115,8 @@ outcomes:
   notes: Three significant TD-ASD clusters of cope2, all right hemisphere and at the reported
     peaks, right MFG 174 voxels t 5.08 (p 0.017), AG 164 voxels t 4.53 (p 0.020), STG/MTG 105
     voxels t 4.54 (p 0.042). The five seeds give the same three clusters, the largest p 0.037 to
-    0.042.
+    0.042. The paper's deposited corrected-p map gives 0.015, 0.020 and 0.040 (cell
+    check-deposited-p).
 - claim: roi-task-no-autistic-greater
   outcome: reproduced
   notebook: 01_sample_roi_ratings.ipynb
@@ -124,7 +137,8 @@ outcomes:
     them, with the reported sizes (right LOC 2142, left LOC 1031 with the highest peak t 6.29 at
     -40, -74, 4, right IFG 1862). Corrected p 0.0008 to 0.039 under the claim's seed and no
     further cluster; under the five seeds the same nine (largest p 0.042), seed +2000 adding a
-    180-voxel cluster (t 4.32 at 32, -32, 46) at p 0.049.
+    180-voxel cluster (t 4.32 at 32, -32, 46) at p 0.049, which has p 0.052 under the claim's seed
+    and 0.052 in the paper's deposited corrected-p map (cell check-deposited-p).
   deviations:
   - As in the paper's script no mask is given; the analysed voxels are those non-zero in any
     subject, the extent of the deposited output.
@@ -138,7 +152,8 @@ outcomes:
   - 5.08
   notes: The TD-ASD contrast of cope2 gives a single significant cluster, right MFG, 189 voxels,
     peak t 5.08 at 38, 22, 26, corrected p 0.046 under the claim's seed and 0.043 to 0.049 under
-    the five seeds, so it lies close to the threshold. ASD-TD has none (smallest p 0.440 to 0.450,
+    the five seeds, so it lies close to the threshold; the paper's deposited corrected-p map gives it
+    0.045 (cell check-deposited-p). ASD-TD has none (smallest p 0.440 to 0.450,
     maximum t 4.97). With the intersection of the 51 subject masks in place of the mask randomise
     used, one cluster of 189 voxels at p 0.045 and no ASD-TD cluster (smallest p 0.425).
   deviations:
@@ -177,17 +192,19 @@ outcomes:
   notes: The claims file has this claim as data elsewhere with no archive known. The produced IPS
     is in this OSF project, in the folder of the companion study (Bierlich, Scheel, et al.;
     data-for-analysis.csv), one row per participant with all 51 present and group labels that
-    agree, so the claim was tested on it. No test finds a significant cluster. Under the main
-    reading (head IPS sync_head_m, the companion study's modelled outcome, design a) the smallest corrected p is 0.054 to
-    0.064 over the five seeds for a positive pooled slope (maximum t 4.17), 0.168 to 0.187 for a
-    negative one, and 0.496 to 0.526 for the slope difference between groups. Design b, and the
-    hobbies IPS and the mean of the two under design a, give no cluster (smallest p 0.060). The
-    readings all give the same outcome. The paper does not say which conversation's IPS it used
+    agree, so the claim was tested on it. No test finds a significant cluster, under any reading and any
+    of the five seeds. Under the main reading (head IPS sync_head_m, the outcome of the companion
+    study's model in conv_brms.R, design a) the smallest corrected p is 0.054 to 0.064 over the five
+    seeds for a positive pooled slope (maximum t 4.17), 0.168 to 0.187 for a negative one, and 0.496
+    to 0.526 for the slope difference between groups. Design b gives 0.561 or more. The hobbies IPS
+    (sync_head_h) gives no cluster, the closest a negative pooled slope at p 0.053 to 0.061, and the
+    mean of the two 0.451 or more. The readings all give the same outcome. The paper does not say which conversation's IPS it used
     nor give a script for this analysis; that question is for the paper's authors (finding 7).
   deviations:
   - The produced IPS comes from the companion study's folder of the same project; which of its two
-    head-IPS columns the paper used is not stated (sync_head_m main, the companion study's outcome;
-    sync_head_h and the mean shown under the claim's seed).
+    head-IPS columns the paper used is not stated (sync_head_m main, the outcome of the companion study's
+    model, conv_brms.R lines 87 to 89, printed in the notebook; sync_head_h, which line 250 names the
+    hobbies conversation, and the mean of the two also run under the five seeds).
   - The design is not given by the paper; the readings of the criterion are run, with
     Freedman-Lane permutation (randomise's default with nuisance regressors), cluster mass with
     t > 3.1, 5000 permutations, voxels non-zero in any subject.
@@ -204,7 +221,9 @@ outcomes:
     output, 1 - p = 0.929; the others 0.381 to 0.477), so the finding holds under the code's
     method and not under the one the Methods state. Cope4 equals minus cope3 in every voxel, so
     the six tests reduce to two one-sample tails and two two-group tails, each run once. The
-    one-sample t map equals the deposited one to 2.4e-7.
+    one-sample t map equals the deposited one to 2.4e-7. Whether the claim should be judged on TFCE,
+    which produced every deposited dyad-composition output, is asked of a reader in
+    questions/bierlich-2024.yaml; the outcome is the criterion's as written.
   deviations:
   - Masks as randomise used them, read from the deposited outputs (one-sample tests every voxel
     non-zero in any subject; two-group tests sub-04's mask, the first volume of the 4D mask).
@@ -227,7 +246,6 @@ outcomes:
     notebook).
 - claim: ratings-ips-effect
   outcome: reproduced
-  assumed: true
   notebook: 01_sample_roi_ratings.ipynb
   output: claim:ratings-ips-effect
   measured:
@@ -237,17 +255,18 @@ outcomes:
     P(> 0) 0.767; over the five seeds 0.250 to 0.260 and 0.750 to 0.767, all within tolerance.
     No divergent transitions; R-hat at most 1.006. On the 51 participants of the fMRI analysis
     (reading ii) the coefficient is 0.001 with P 0.498, outside tolerance, so the outcome rests
-    on reading i (finding 2).
+    on reading i, which the paper's deposited fitted model (Data/behavioral/mod_full_IDint.rds) shows
+    to be the paper's own; it has a random intercept for each of the 59 participants, IDs 4 to 62,
+    the 8 excluded from the fMRI sample among them (finding 2).
   deviations:
   - Refitted with NumPyro NUTS in place of brms and Stan, with the script's model, priors, chains,
     iterations and warm-up; the random-intercept SD prior is half-normal(0, 1), as brms bounds it.
-  - Assumed, that the model was fitted on all 59 participants of the deposited ratings file, as
-    4_brms_analysis.R reads it and as the Methods' count of missed responses (twelve missing one,
-    one missing three) implies; the paper's analysed sample is 51. The result under the 51 is
-    shown.
+  - The model is fitted on all 59 participants of the deposited ratings file, as
+    4_brms_analysis.R reads it, as the Methods' count of missed responses (twelve missing one, one
+    missing three) implies, and as the paper's deposited fitted model mod_full_IDint.rds has them
+    (59 random intercepts); the paper's analysed sample is 51. The result under the 51 is shown.
 - claim: ratings-group-effect
   outcome: reproduced
-  assumed: true
   notebook: 01_sample_roi_ratings.ipynb
   output: claim:ratings-group-effect
   measured:
@@ -260,7 +279,6 @@ outcomes:
   - As in ratings-ips-effect, from the same fits under its seeds.
 - claim: ratings-interaction
   outcome: reproduced
-  assumed: true
   notebook: 01_sample_roi_ratings.ipynb
   output: claim:ratings-interaction
   measured:
@@ -295,11 +313,11 @@ findings:
   notebook: 01_sample_roi_ratings.ipynb
   output: finding-ratings-sample
   statement: The deposited ratings file holds 59 participants, the 51 of the fMRI analysis and the
-    8 the paper excluded (IDs 7, 23, 25, 26, 28, 29, 35, 40), and the ratings script fits all of
-    them. The paper reports a single analysed sample of 51, while its count of missed responses
-    holds for the 59. The reported ratings estimates are reproduced on the 59 and not on the 51
-    (IPS 0.001 against 0.26). Question for the authors, was the ratings model fitted on all 59
-    participants who completed the task?
+    8 the paper excluded (IDs 7, 23, 25, 26, 28, 29, 35, 40), the ratings script fits all of them,
+    and the deposited fitted model (mod_full_IDint.rds) has a random intercept for each of the 59.
+    The paper reports a single analysed sample of 51 and does not say that the ratings analysis
+    used more participants, while its count of missed responses holds for the 59. The reported
+    ratings estimates are reproduced on the 59 and not on the 51 (IPS 0.001 against 0.26).
 - kind: code_mismatch
   about: paper
   notebook: 02_whole_brain.ipynb
@@ -332,7 +350,8 @@ findings:
     with no script. The companion study's file holds two head-IPS values per participant
     (sync_head_h, which its script names the hobbies conversation, and sync_head_m, which its model takes as the outcome).
     Question for the authors, which value and which design (covariate with or without group
-    means, slope per group) were used? Every reading tried gives no cluster.
+    means, slope per group) were used? Every reading tried gives no cluster under each of five
+    seeds.
 - kind: metadata_insufficient
   about: data
   severity: minor
@@ -340,3 +359,169 @@ findings:
     folder of the companion study (data-for-analysis.csv), with no pointer from the paper's folder
     and no description of its columns; the meaning of the _h and _m suffixes is given only by
     comments in that study's conv_brms.R.
+verifications:
+- date: '2026-12-21'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebooks)
+  reviewed: Round 1. The four executed notebooks with the conclusion cells and the summary removed, the
+    helper module ips_fmri.py and the claims file, with the paper's full text. The verifier tested the
+    helper's t statistics, Freedman-Lane statistic, cluster mass and TFCE on synthetic data against
+    independent references and checked the OSF file tree through the API. It had no attempt record. Its
+    report is transcripts/bierlich-2024/verifier-1-report.md. Its problem 6 (the helpers agree with
+    independent references on synthetic data to about 1e-14) needed no change. Its problem 7, the
+    notebook headers numbered "of 3" and "of 4", is fixed in the revision; all four now say "of 4",
+    and the pointers to the summary name notebook 4.
+  results:
+  - claim: sample-analysed
+    agrees: true
+    outcome: reproduced
+    reason: NB1 cell 11, sync.mat has 25 TD and 26 ASD rows, and the group labels in the ratings file
+      agree with every row (cell 3, agree = 1.0). Sex is not deposited, but the criterion only needs the
+      counts.
+    response: No change.
+  - claim: table1-groups-matched-age-iq
+    agrees: true
+    outcome: blocked
+    reason: Checked the OSF file tree through the API. Age, CFT-20-R and MWT-B appear in no file whose
+      columns the notebook printed, and no file name suggests demographics. It could not check whether
+      rapport_preprocessed.csv and perceived-synchrony_preprocessed.csv, in the companion "social
+      reciprocity" folder, hold age, IQ or AQ columns; printing their column names would confirm it.
+    response: Cell finding-no-demographics now prints the columns of both files (ID, condition, group,
+      SAmean; ID, group, Condition, rating_scale.response). Neither holds demographics. Outcome
+      unchanged.
+  - claim: table1-groups-differ-aq-adc
+    agrees: true
+    outcome: blocked
+    reason: AQ is missing. The ADC half can be tested and passes, means 58.92 and 18.00, log BF10 25.513
+      against 25.115 +/- 2.51 (NB1 cell 13). The same two companion files were not checked for AQ.
+    response: As for table1-groups-matched-age-iq, the two files are shown to hold no AQ. Outcome
+      unchanged.
+  - claim: roi-ips-modulation
+    agrees: true
+    outcome: reproduced
+    reason: All 10 reported clusters are found with exactly the reported sizes, peak t and peaks (NB1
+      cell 16). In 2 of 5 seeds an 11th cluster appears (81 voxels, -52 -20 42, p about 0.049; cell 17).
+      (Problem 3) The notebook never checks its corrected-p maps against the deposited
+      output_clusterm_corrp maps; whether randomise's cluster mass is the sum of t or the sum of excess
+      over the threshold is assumed, not shown. This matters only for clusters close to 0.05, such as
+      the ROI left postcentral and parietal operculum (p about 0.045). (Problem 5) cluster_table uses
+      p <= 0.05, matching fslmaths -thr 0.95, where the claims say p < 0.05; no printed cluster has p
+      exactly 0.05.
+    response: Added cells check-deposited-p (notebooks 1 and 2), which compare, cluster by cluster, the
+      corrected p under the sum of t and under the sum of t - 3.1 with the deposited corrected-p maps of
+      five tests. The sum of t agrees within 0.032 at most and puts every cluster on the same side of
+      0.05; the sum of t - 3.1 differs by up to 0.21. The two borderline ROI clusters have p 0.046 and
+      0.047 here and 0.043 and 0.046 in the deposited map; the 81-voxel cluster has 0.054 under the
+      claim's seed and 0.050 deposited. cluster_table now uses p < 0.05 as the claims say; no number
+      changed. The text gave the seed +3000 p of the 81-voxel cluster as 0.050; it is 0.0498, now
+      printed so. Outcome unchanged.
+  - claim: roi-ips-no-group-difference
+    agrees: true
+    outcome: reproduced
+    reason: No cluster in either direction under any of the 5 seeds. Smallest corrected p 1.0 for
+      TD-ASD, 0.407 or more for ASD-TD (cell 19).
+    response: No change.
+  - claim: roi-task-nonautistic-greater
+    agrees: true
+    outcome: reproduced
+    reason: Exactly 3 right-hemisphere clusters (174, 164, 105 voxels; t 5.08, 4.53, 4.54) at the reported
+      peaks, in all seeds (cell 21).
+    response: The deposited corrected-p map of this test is now compared too (0.015, 0.020, 0.040 against
+      0.017, 0.020, 0.042 here). Outcome unchanged.
+  - claim: roi-task-no-autistic-greater
+    agrees: true
+    outcome: reproduced
+    reason: No cluster; smallest corrected p 0.886 or more (cell 23).
+    response: No change.
+  - claim: wb-ips-modulation
+    agrees: true
+    outcome: reproduced
+    reason: 9 of 9 clusters, both SPL clusters among them, with exact sizes and t (NB2 cell 6). One seed
+      adds a 10th cluster (180 voxels, p 0.049).
+    response: The deposited corrected-p map gives the 180-voxel cluster p 0.052, as here under the
+      claim's seed (cell check-deposited-p). Outcome unchanged.
+  - claim: wb-task-nonautistic-greater-mfg
+    agrees: true
+    outcome: reproduced
+    reason: The right MFG cluster is the only one (189 voxels, t 5.08) in every seed, with p between 0.043
+      and 0.049; ASD-TD has no cluster (p 0.44 or more). The intersection-mask reading gives the same
+      result (NB2 cells 8 and 9). (Problem 3) This cluster is one of those close to 0.05 for which the
+      cluster-mass definition, assumed and not shown, matters.
+    response: The deposited corrected-p map gives the MFG cluster p 0.045, against 0.046 here under the
+      claim's seed, and the sum of t - 3.1 would give 0.038 (cell check-deposited-p). Outcome unchanged.
+  - claim: wb-ips-no-group-difference
+    agrees: true
+    outcome: reproduced
+    reason: No cluster in either direction under either mask (smallest p 0.38 or more; NB2 cell 11).
+    response: No change.
+  - claim: wb-no-association-with-produced-ips
+    agrees: true
+    outcome: reproduced
+    reason: No cluster under reading (a), reading (b), or any of the three IPS columns. The closest is the
+      pooled positive slope on sync_head_m, with smallest p 0.054 to 0.064 (NB2 cell 15). (Problem 4)
+      The choice of sync_head_m as the value Bierlich, Scheel, et al. report rests on the notebook's
+      reading of conv_brms.R, which the verifier did not see. The alternative columns ran under one seed
+      only. Every reading gives no cluster, so the outcome stands.
+    response: The notebook now prints the lines of conv_brms.R that make sync_head_m the outcome of the
+      companion study's model (lines 87 to 89) and name sync_head_h the hobbies conversation (line 250),
+      and every reading now runs under the five seeds. None gives a cluster; the closest are the pooled
+      positive slope of sync_head_m (p 0.054 to 0.064) and the negative slope of sync_head_h (p 0.053 to
+      0.061). Outcome unchanged.
+  - claim: task-effect-pooled
+    agrees: true
+    outcome: reproduced
+    reason: 5 of 5 clusters with exact sizes (NB2 cell 13). The 5th cluster (394 voxels) contains the
+      left IFG maximum (-42 12 26). Its peak (-56 26 26) is exactly the printed "17 76 49" read as voxel
+      indices.
+    response: The deposited corrected-p map of this test is now compared too (cell check-deposited-p).
+      Outcome unchanged.
+  - claim: dyad-composition-no-effect
+    agrees: true
+    outcome: not_reproduced
+    reason: Under the criterion's main test (cluster mass, -C 3.1), the pooled mixed > non-autistic test
+      gives a significant cluster in all 5 seeds, 535 voxels, t 5.49 at 54 -24 -2, p 0.010 to 0.012 (NB3
+      cell 5). The TFCE variant has none (p 0.072), which matches the deposited TFCE map (1 - p = 0.929).
+      (Problem 1) The paper's scripts (5c) and every deposited dyad-type output are TFCE only, so the
+      reported null almost certainly came from TFCE, and under TFCE the claim holds. The not_reproduced
+      outcome is a consequence of the claims file preferring the Methods to the code. Since the Methods
+      themselves say cluster mass, the verifier reports this and does not change the outcome; it needs a
+      ruling on the claims file.
+    response: Asked of a reader in questions/bierlich-2024.yaml whether the claim should be judged on
+      TFCE. The claim is tested as the claims file has it, and the outcome is kept.
+  - claim: tfce-cluster-leakage
+    agrees: true
+    outcome: reproduced
+    reason: The largest cluster is 38018 voxels with maximum 6.29 at -40 -74 4 in 4 of 5 seeds, and 35288
+      in the fifth (within tolerance). It holds 99% or more of significant voxels (NB4 cell 5).
+    response: No change. With the threshold now p < 0.05 the cluster sizes are the same.
+  - claim: ratings-ips-effect
+    agrees: true
+    outcome: reproduced
+    reason: All 59 participants (reading i), b = 0.250 to 0.260, P = 0.754 to 0.767 across seeds, all
+      within tolerance (NB1 cells 25 and 26). Under reading ii (the 51) b = -0.001, P = 0.50, so the
+      outcome rests on reading i. (Problem 2) That choice is well supported, since the Methods'
+      missed-response count only holds for 59 (cell 8) and 4_brms_analysis.R reads the whole file. The
+      deposited fitted model Data/behavioral/mod_full_IDint.rds, not in the MANIFEST, would settle it
+      but was not used; printing nrow or ngrps from it would settle the 59-versus-51 question.
+    response: The deposited model is now read (pinned in the MANIFEST); it has a random intercept for
+      each of 59 participants, IDs 4 to 62, the 8 excluded from the fMRI sample among them. Reading i is
+      therefore the paper's own, and the outcome no longer rests on an assumption, so assumed is
+      removed. Finding 2 is revised to say so. Outcome unchanged.
+  - claim: ratings-group-effect
+    agrees: true
+    outcome: reproduced
+    reason: b = 0.140 to 0.149, P = 0.939 to 0.952, both below 0.975 (reading i). Reading ii gives 0.112
+      and 0.912, which would be partial.
+    response: As for ratings-ips-effect; assumed removed. Outcome unchanged.
+  - claim: ratings-interaction
+    agrees: true
+    outcome: reproduced
+    reason: b = -0.149 to -0.155, P = 0.306 to 0.314 (reading i). Reading ii gives -0.296 and 0.176,
+      which would be partial.
+    response: As for ratings-ips-effect; assumed removed. Outcome unchanged.
+  - claim: structural-no-group-difference
+    agrees: true
+    outcome: blocked
+    reason: The archive holds only the group summary CSVs (S5 grey and white matter, with t, p and
+      adjusted p per region), not per-participant volumes or T1 scans, so the claim cannot be tested.
+    response: No change.
