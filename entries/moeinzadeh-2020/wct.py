@@ -23,8 +23,14 @@ Where each parameter comes from:
 - QRS window of R - 60 ms to R + 60 ms (reading (ii) of the claims file): an assumption; the
   paper gives no QRS width. 120 ms is the usual upper limit of a normal QRS duration.
 - R peak detection on cleaned lead II (`r_peaks`): a standard choice (a band-pass 5 to 20 Hz
-  energy detector with a 250 ms refractory period), checked in the notebook against wfdb's XQRS.
-- PR baseline for the WCT polarity, the median from R - 100 ms to R - 50 ms: a standard choice.
+  energy detector with a 250 ms refractory period), checked in the notebook against wfdb's GQRS
+  and, beat by beat, by `beat_check`.
+- Beat check (`beat_check`, used only for a variant): a beat is kept when its lead II QRS (R +-
+  60 ms) correlates at 0.8 or more with the segment's median QRS and the RR intervals before and
+  after it are 0.7 to 1.5 times the segment's median RR. Standard choices for rejecting T waves
+  detected as R, ectopic beats and pauses; the paper says only "three beats".
+- PR baseline for the WCT polarity, the median from R - 110 ms to R - 60 ms, which ends where the
+  assumed QRS window starts: a standard choice. R - 100 to R - 50 ms is run as a variant.
 - P and T wave windows (`pt_waves`): standard choices, stated there; the claims file gives the
   rule (largest deflection in lead II's P or T window above three times the SD of the WCT in the
   TP segment).
@@ -185,16 +191,38 @@ def r_peaks(lead2, fs=FS):
     return np.unique(np.array(out, int))
 
 
-def beat_windows(r, n, kind, fs=FS, count=3):
+def beat_check(lead2, r, fs=FS):
+    """For each R peak: whether the beat passes the check (see the module docstring), the
+    correlation of its QRS with the segment's median QRS, and the RR before and after it over the
+    median RR. The first and last peaks have no RR on one side and never pass."""
+    w = int(0.06 * fs)
+    rr = np.diff(r) / np.median(np.diff(r))
+    inside = [k - w >= 0 and k + w < len(lead2) for k in r]
+    tmpl = np.median(np.stack([lead2[k - w:k + w] for k, ok in zip(r, inside) if ok]), 0)
+    rows = []
+    for i, k in enumerate(r):
+        rc = pearson(lead2[k - w:k + w], tmpl) if inside[i] else np.nan
+        before = rr[i - 1] if i > 0 else np.nan
+        after = rr[i] if i < len(r) - 1 else np.nan
+        ok = bool(inside[i] and rc >= 0.8 and 0.7 <= before <= 1.5 and 0.7 <= after <= 1.5)
+        rows.append((ok, rc, before, after))
+    return rows
+
+
+def beat_windows(r, n, kind, fs=FS, count=3, valid=None, half_qrs_ms=60):
     """Windows of the first `count` complete beats: 'cycle' from the midpoint of the preceding RR
-    interval to the midpoint of the following one; 'qrs' R - 60 ms to R + 60 ms. A beat is
-    complete when it has a preceding and a following R peak (and, for 'qrs', the window fits)."""
+    interval to the midpoint of the following one; 'qrs' R - 60 ms to R + 60 ms (`half_qrs_ms`).
+    A beat is complete when it has a preceding and a following R peak (and, for 'qrs', the window
+    fits). With `valid` (one boolean per peak), only beats marked valid are used."""
     out = []
+    h = int(half_qrs_ms / 1000 * fs)
     for k in range(1, len(r) - 1):
+        if valid is not None and not valid[k]:
+            continue
         if kind == "cycle":
             lo, hi = (r[k - 1] + r[k]) // 2, (r[k] + r[k + 1]) // 2
         else:
-            lo, hi = r[k] - int(0.06 * fs), r[k] + int(0.06 * fs)
+            lo, hi = r[k] - h, r[k] + h
         if lo >= 0 and hi < n:
             out.append((lo, hi + 1))
         if len(out) == count:
@@ -206,28 +234,33 @@ def p2p(x, windows):
     return np.array([x[lo:hi].max() - x[lo:hi].min() for lo, hi in windows])
 
 
-def amplitude_ratios(rec, kind, names=("WCT", "RA", "LA", "LL")):
+def amplitude_ratios(rec, kind, names=("WCT", "RA", "LA", "LL"), checked=False, half_qrs_ms=60,
+                     prep=None):
     """Per segment: peak to peak of each signal over the first three complete beats, the ratio
-    to lead II as (x) mean over mean and (y) mean of per-beat ratios, and the absolute values."""
+    to lead II as (x) mean over mean and (y) mean of per-beat ratios, and the absolute values.
+    Variants: `checked` uses only beats that pass `beat_check`; `half_qrs_ms` sets the QRS window;
+    `prep` is applied to every signal (lead II too) before measuring."""
     ii = sig(rec, "II")
     r = r_peaks(ii)
-    win = beat_windows(r, len(ii), kind)
+    valid = [b[0] for b in beat_check(ii, r)] if checked else None
+    win = beat_windows(r, len(ii), kind, valid=valid, half_qrs_ms=half_qrs_ms)
     if len(win) < 3:
         return None
-    pii = p2p(ii, win)
+    prep = prep or (lambda x: x)
+    pii = p2p(prep(ii), win)
     out = {"n_beats": len(win), "II_pp": float(pii.mean())}
     for nm in names:
-        pp = p2p(sig(rec, nm), win)
+        pp = p2p(prep(sig(rec, nm)), win)
         out[f"{nm}_pp"] = float(pp.mean())
         out[f"{nm}_x"] = float(pp.mean() / pii.mean())
         out[f"{nm}_y"] = float(np.mean(pp / pii))
     return out
 
 
-def wct_polarity(rec, fs=FS):
-    """Positive and negative QRS peaks of the WCT relative to the PR baseline (median of R - 100
-    to R - 50 ms), in lead II's QRS window (R +- 60 ms), averaged over the first three complete
-    beats. Returns (positive, negative) in mV, or None when fewer than three beats."""
+def wct_polarity(rec, fs=FS, base_ms=(110, 60)):
+    """Positive and negative QRS peaks of the WCT relative to the PR baseline (median of R - 110
+    to R - 60 ms, `base_ms`), in lead II's QRS window (R +- 60 ms), averaged over the first three
+    complete beats. Returns (positive, negative) in mV, or None when fewer than three beats."""
     ii, w = sig(rec, "II"), sig(rec, "WCT")
     r = r_peaks(ii)
     win = beat_windows(r, len(ii), "qrs")
@@ -236,7 +269,7 @@ def wct_polarity(rec, fs=FS):
     pos, neg = [], []
     for lo, hi in win:
         rr = lo + int(0.06 * fs)
-        base = np.median(w[rr - int(0.10 * fs): rr - int(0.05 * fs)])
+        base = np.median(w[rr - int(base_ms[0] / 1000 * fs): rr - int(base_ms[1] / 1000 * fs)])
         seg = w[lo:hi] - base
         pos.append(seg.max())
         neg.append(-seg.min())
@@ -250,15 +283,20 @@ def polarity_class(pos, neg, threshold):
     return "positive" if pos > neg else "negative"
 
 
-def pt_waves(rec, fs=FS, names=("WCT", "II")):
+def pt_waves(rec, fs=FS, names=("WCT", "II"), other_peaks=None):
     """P and T waves in the beat-averaged signal, aligned on lead II's R peaks (standard choices):
     the template runs from R - 0.45 RR to R + 0.55 RR (RR the median interval); the TP segment is
     its first 60 ms; lead II's P wave is its largest deflection from the TP mean between
     max(R - 300 ms, TP end) and R - 80 ms, and its T wave the largest between R + 150 ms and the
     template's end. The window of each wave is its peak +- 40 ms (P) or +- 80 ms (T). In each
     window the largest deflection of a signal from its TP mean is compared with three times the
-    SD of the signal's template in the TP segment, and, as a variant, with three times the SD
-    across beats of the signal's mean level in the TP segment."""
+    SD of the signal's template in the TP segment, and, as variants, with three times the SD
+    across beats of the signal's mean level in the TP segment, that SD over the square root of the
+    number of beats (the noise of the average), and three times the SD of the single beats' TP
+    samples about the template (pooled over beats). `tp_gap_ms` is the time from the end
+    of the TP segment to the start of lead II's P window (negative when they overlap). With
+    `other_peaks` (sample indices), the signals other than lead II are averaged at those times in
+    place of lead II's R peaks, keeping lead II's windows: a null with no alignment to the beats."""
     ii = sig(rec, "II")
     r = r_peaks(ii)
     if len(r) < 3:
@@ -279,7 +317,8 @@ def pt_waves(rec, fs=FS, names=("WCT", "II")):
     tmpl = {}
     for nm in set(names) | {"II"}:
         x = sig(rec, nm)
-        beats = np.stack([x[k - pre:k + post] for k in keep])
+        at = keep if (other_peaks is None or nm == "II") else [k for k in other_peaks if k - pre >= 0 and k + post < len(ii)]
+        beats = np.stack([x[k - pre:k + post] for k in at])
         tmpl[nm] = (beats.mean(0), beats)
     m2 = tmpl["II"][0] - tmpl["II"][0][tp[0]:tp[1]].mean()
     pm = (t_axis >= p_lo) & (t_axis < p_hi)
@@ -289,13 +328,33 @@ def pt_waves(rec, fs=FS, names=("WCT", "II")):
     pw = (t_axis >= p_peak - int(0.04 * fs)) & (t_axis <= p_peak + int(0.04 * fs))
     tw = (t_axis >= t_peak - int(0.08 * fs)) & (t_axis <= t_peak + int(0.08 * fs))
     out["p_peak_ms"], out["t_peak_ms"] = p_peak / fs * 1000, t_peak / fs * 1000
+    out["tp_gap_ms"] = ((p_peak - int(0.04 * fs)) - (-pre + tp[1])) / fs * 1000
     for nm in names:
         m, beats = tmpl[nm]
         base = m[tp[0]:tp[1]].mean()
         sd_tmpl = m[tp[0]:tp[1]].std()
         sd_beats = beats[:, tp[0]:tp[1]].mean(1).std()
+        sd_pooled = (beats[:, tp[0]:tp[1]] - m[tp[0]:tp[1]]).std()
+        sd_mean = sd_beats / np.sqrt(len(beats))
         p_def = np.abs(m[pw] - base).max()
         t_def = np.abs(m[tw] - base).max()
         out.update({f"{nm}_P": p_def, f"{nm}_T": t_def, f"{nm}_sdTP": sd_tmpl,
-                    f"{nm}_sdTPbeats": sd_beats})
+                    f"{nm}_sdTPbeats": sd_beats, f"{nm}_sdTPpooled": sd_pooled,
+                    f"{nm}_sdTPmean": sd_mean})
     return out
+
+
+# The project page of 1.0.1 as kept by the Internet Archive; physionet.org did not answer from the
+# runner. Read only to print the release notes.
+NOTES_URL = "http://web.archive.org/web/20261106155720/https://physionet.org/content/wctecgdb/1.0.1/"
+
+
+def release_notes():
+    """The "Release Notes" paragraph of the archived 1.0.1 project page, as plain text."""
+    import html
+    import urllib.request
+    page = urllib.request.urlopen(NOTES_URL, timeout=60).read().decode("utf-8", "replace")
+    page = re.sub(r"<script.*?</script>|<style.*?</style>", " ", page, flags=re.S)
+    text = re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", page)))
+    start = text.find("Release Notes We")
+    return text[start:text.find("Acknowledgements", start)].strip()

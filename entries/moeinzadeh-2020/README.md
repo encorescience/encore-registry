@@ -21,7 +21,7 @@ limb and chest electrode potentials referred to the right leg, and the WCT, raw 
 | On average LA > RA > LL relative to lead II | Reproduced |
 | RA above LA in 29 patients (Figure 6) | Reproduced (assumed) |
 | Patient 13, RA 0.4, LA 0.07, LL 0.04 mV (Figure 5) | Partially reproduced |
-| Patient 32's WCT is large relative to lead II (Figure 3) | Partially reproduced |
+| Patient 32's WCT is large relative to lead II (Figure 3) | Partially reproduced (assumed) |
 | WCT polarity mostly positive; patients 44, 50, 67 (Figure 4) | Partially reproduced |
 | The WCT shows P and T waves | Reproduced (assumed) |
 
@@ -30,7 +30,8 @@ reasoning and the differences from the paper's method.
 
 In version 1.0.1 the stored WCT signal is not the mean of the limb potentials stored with it (median
 correlation 0.62), while V1 to V6 equal UVi minus that mean; in version 1.0.0 the WCT is that mean.
-The paper's Table 2 and Table 4 match version 1.0.0; its description of the cleaning matches 1.0.1.
+In 1.0.1 V1 is also not UV1 minus the limb mean in 117 of the 540 records. The paper's Table 2 and
+Table 4 match version 1.0.0; its description of the cleaning matches 1.0.1.
 The attempt record, with the reasons and the differences from the paper's method, is
 [`attempts/moeinzadeh-2020-01.yaml`](../../attempts/moeinzadeh-2020-01.yaml).
 
@@ -39,10 +40,12 @@ Checks of the data made in the notebook: the SHA-256 of every file read against 
 constant within each patient; ranges of every signal and clipping of the raw ones; the power at 50
 Hz and above 150 Hz before and after cleaning; that the signals of a record share one clock (recorded
 leads against their reconstruction at lags of -100 to +100 ms); the R-peak detector against wfdb's
-GQRS; recordings deposited twice; and every signal of 1.0.1 against 1.0.0.
+GQRS, and each beat used against the segment's median QRS and RR; recordings deposited twice; every
+signal of 1.0.1 against 1.0.0; and the 1.0.1 release notes (from the Internet Archive's copy of the
+project page) against the files.
 
-- `reproduce_moeinzadeh_2020.ipynb`: the analysis. It takes about a minute, most of it reading the two
-  versions' 1080 files from PhysioNet's open bucket.
+- `reproduce_moeinzadeh_2020.ipynb`: the analysis. It takes about three minutes, about two of them reading
+  the two versions' 1080 files from PhysioNet's open bucket.
 - `wct.py`: reading a version's records with checksum checks, lead reconstruction, the Sprague and
   Geers metric, R peaks, beat amplitudes, WCT polarity and P and T waves. Other notebooks on this
   dataset can import it.
