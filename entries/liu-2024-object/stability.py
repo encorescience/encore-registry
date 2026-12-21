@@ -40,7 +40,19 @@ FILES = {
     "Computational data/qp_thresholds.csv": ("https://osf.io/download/c7qh6/", 1, 4767, "ab743835fab3d394f2370960e9dd2f8edf6622410ca7ef80f4e4d184d65194bc"),
     "Computational data/labels_adjusted.csv": ("https://osf.io/download/b34gs/", 1, 5954, "a8b0bfcc3eaaa49ad56ef56b75fff629e6a036f3087a8270935c1922eb7dd630"),
     "Computational data/pca90_geo_feature.csv": ("https://osf.io/download/d4wqr/", 1, 28080, "5f1abd8f31ebb9dc040e889c3619528a82e880026dc9f264a85dc00920fd24dc"),
+    # the paper's code and its knitted outputs, read as text
+    "Computational data/Computational_script.py": ("https://osf.io/download/mqvbh/", 1, 16860, "b28dc9e4c5ab89000e591033bc72065414f82ae60239a35fe338b210ee00898d"),
+    "Analytical scripts/Analytical_script_Exp1.html": ("https://osf.io/download/3w4mr/", 1, 625014, "67b4237273d494bd97700cb7269895651b456fef72557ab8bf5f318837cff4bb"),
+    "Analytical scripts/Exp.2A.html": ("https://osf.io/download/fyv8g/", 1, 624139, "1b3d8e8dbf9e15d9616653e8f98049ed32e55495d7cc4f56b5b2c2d4ed548da6"),
+    "Analytical scripts/Exp.2B.html": ("https://osf.io/download/546jg/", 1, 623878, "000f2e86f2e61d0e98827ab783767dcb0af1cbe24df1137f73944f46215fd120"),
+    "Analytical scripts/commonality_analysis_OSF.html": ("https://osf.io/download/rn52e/", 1, 1622140, "71f27591cf184ffd53223cc4292ca770e7abeccc79672b05f30f3b1e86d54fed"),
+    # one stimulus image per Experiment 1A object, at a tilt of 5 degrees
+    "Stimuli/Exp1A_Stimuli/one_5.jpg": ("https://osf.io/download/60eb48ebf80fdb01df4dcadd/", 1, 593573, "c6f8f5a792a7c18cce11dba0bb2a0f2f7322ecdcb47a355148f2d92c88d59a5d"),
+    "Stimuli/Exp1A_Stimuli/two_5.jpg": ("https://osf.io/download/60eb4912924b4001e74ecc36/", 1, 592578, "6e43f8c5852692bcc73c9d3e22bd99e00dc545078195b6f077d2cd22bdfa8acc"),
+    "Stimuli/Exp1A_Stimuli/three_5.jpg": ("https://osf.io/download/2nvby/", 1, 590949, "de75b38bea357315206704bd6cb6f5956d34f0b63c0a102b0f35d5f1c83a07dd"),
+    "Stimuli/Exp1A_Stimuli/four_5.jpg": ("https://osf.io/download/60eb48d5924b4001e74ecb7e/", 1, 590803, "edb04c0b7ba4964499be65d2c18e101ef141ebc781e47d21f98ace81a02a3c29"),
 }
+CSV_FILES = [p for p in FILES if p.endswith(".csv")]
 
 # The eleven objects. code: the type code in human_data_full.csv; obj: the name in the per-experiment
 # PSE tables; label: the prefix of the image ids in labels_adjusted.csv and pca90_geo_feature.csv;
@@ -86,6 +98,39 @@ def read_bytes(path: str) -> bytes:
 
 def read_csv(path: str) -> pd.DataFrame:
     return pd.read_csv(io.BytesIO(read_bytes(path)))
+
+
+def read_text(path: str) -> str:
+    return read_bytes(path).decode("utf-8", errors="replace")
+
+
+def html_text(path: str) -> list[str]:
+    """The visible text of a knitted R Markdown file, one line per non-empty line: scripts, styles
+    and tags removed (the embedded JavaScript libraries make up most of the bytes)."""
+    import html
+    import re
+    t = read_text(path)
+    t = re.sub(r"<script.*?</script>|<style.*?</style>", "", t, flags=re.S)
+    t = html.unescape(re.sub(r"<[^>]+>", "", t))
+    return [ln.rstrip() for ln in t.splitlines() if ln.strip()]
+
+
+def object_widths(path: str):
+    """Silhouette of the orange object in a stimulus image: the number of orange pixels per image row
+    (hue 8 to 35 of 255, saturation above 120, value above 40; a standard colour threshold), and a
+    straight line fitted to the widths over the rows from 15% to 90% of the object's height (the
+    rim of the top face and the shadow at the base left out). Returns the object's height in pixels
+    and the fitted widths at its top and bottom rows."""
+    # The image is data here (the stimulus shown to participants), measured, not displayed.
+    from PIL import JpegImagePlugin
+    hsv = np.asarray(JpegImagePlugin.JpegImageFile(io.BytesIO(read_bytes(path))).convert("HSV")).astype(int)
+    h, s, v = hsv[..., 0], hsv[..., 1], hsv[..., 2]
+    w = ((h >= 8) & (h <= 35) & (s > 120) & (v > 40)).sum(1)
+    rows = np.where(w > 10)[0]
+    top, bot = rows.min(), rows.max()
+    sel = np.arange(top + int(0.15 * (bot - top)), bot - int(0.10 * (bot - top)))
+    k, c = np.polyfit(sel, w[sel], 1)
+    return dict(height_px=int(bot - top), top_width_px=k * top + c, bottom_width_px=k * bot + c)
 
 
 def load_trials() -> pd.DataFrame:
@@ -331,14 +376,20 @@ def between_contrast(df, dv, g1="children", g0="adults", group_col="age", obj="o
 def linear_trend(df, dv, order, scale="orthonormal", model="ols", subject="subject", obj="obj"):
     """Linear trend of dv over objects in the given order, as a regression (paper, Models'
     estimates, Experiment 1: "Trend analyses (with polynomial contrasts) were performed as
-    regressions"). scale: "orthonormal" (R's contr.poly) or "integer" (1, 2, ...); model: "ols"
-    on all participant-object values, or "rm" with participant as a factor. Returns b, its p,
-    the partial eta squared SS_trend / (SS_trend + SS_error), and the error df."""
+    regressions"). scale: "orthonormal" (R's contr.poly) or "integer" (1, 2, ...), the two
+    readings of the claims file; or "paper_ratio", a variant that is no reading of the claims file:
+    the contrast (-0.6, -0.2, 0.2, 0.6) for four objects and (-0.5, 0, 0.5) for three, the scale at
+    which the orthonormal human coefficients become the paper's (their ratio is sqrt(5)/2 and
+    sqrt(2)). It is fitted to the paper's numbers, not taken from a passage. model: "ols" on all
+    participant-object values, or "rm" with participant as a factor. Returns b, its p, the partial
+    eta squared SS_trend / (SS_trend + SS_error), and the error df."""
     import statsmodels.formula.api as smf
     k = len(order)
     if scale == "orthonormal":
         c = np.arange(k) - (k - 1) / 2
         c = c / np.sqrt((c ** 2).sum())
+    elif scale == "paper_ratio":
+        c = {4: np.array([-0.6, -0.2, 0.2, 0.6]), 3: np.array([-0.5, 0.0, 0.5])}[k]
     else:
         c = np.arange(1, k + 1, dtype=float)
     d = df[df[obj].isin(order)].copy()
@@ -382,9 +433,11 @@ def retrain_resnet(pca, labels, n_resamples, seed_value, with_fall_column=False)
     """Leave-one-object-out linear SVM on the 15 ResNet-50 principal components of
     pca90_geo_feature.csv (Computational_script.py, last loop: resample(df_train, replace=True,
     n_samples=int(len(df_train)*1.5)), svm.SVC(kernel='linear'), model_dt.fit(subset, y)).
-    The script fits on every column of its table; with_fall_column=True keeps the table's `fall`
-    column (the correct answer) among the features, as the script would if its table is this
-    file; False drops it."""
+    The script fits on every column of its table, `ob_feats`, which it uses but never defines (its
+    comment says "must use 90%"); with_fall_column=True keeps the `fall` column (the correct answer)
+    of this file among the features, as the script would if its table is this file; False drops
+    it. That the table is this file is inferred: only with the column are the deposited ResNet-50
+    PSEs reproduced (notebook, finding-resnet-label-feature)."""
     rng = np.random.default_rng(seed_value)
     d = pca.merge(labels[["image_id", "label", "angle"]], on="image_id")
     feats = [c for c in pca.columns if c not in ("image_id", "fall")]
@@ -459,16 +512,24 @@ def r2(y, X):
     return 1 - (res @ res) / ((y - y.mean()) @ (y - y.mean()))
 
 
-def vpa(y, preds: dict):
+def adj_r2(y, X):
+    """Adjusted R2, 1 - (1 - R2)(n - 1)/(n - p - 1)."""
+    n, p = len(y), len(X)
+    return 1 - (1 - r2(y, X)) * (n - 1) / (n - p - 1)
+
+
+def vpa(y, preds: dict, adjusted=False):
     """Variance partitioning (commonality analysis) for two or three predictors: the R2 of every
     subset, and from them the unique part of each predictor (full R2 minus R2 without it), and the
-    shared parts."""
+    shared parts. adjusted=True uses adjusted R2, as the paper's code does
+    (commonality_analysis_OSF.html: vegan's varpart and rdacca.hp with method "adjR2")."""
     names = list(preds)
     from itertools import combinations
     R = {(): 0.0}
+    f = adj_r2 if adjusted else r2
     for k in range(1, len(names) + 1):
         for s in combinations(names, k):
-            R[s] = r2(y, [preds[n] for n in s])
+            R[s] = f(y, [preds[n] for n in s])
     full = R[tuple(names)]
     unique = {n: full - R[tuple(m for m in names if m != n)] for n in names}
     out = dict(full=full, unique=unique, R=R)

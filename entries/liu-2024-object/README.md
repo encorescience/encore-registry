@@ -21,13 +21,14 @@ Every file is pinned at its OSF version and checked against its SHA-256.
 | Five- and six-year-olds do not differ; no order effect for adults; height check (three claims) | Blocked: data missing |
 | Models' PSE trends in Experiment 1A | Not reproduced |
 | Models' PSE trends in Experiment 1B | Partially reproduced |
-| Models' PSE differences in Experiments 2A and 2B (two claims) | Partially reproduced |
+| Models' PSE differences in Experiment 2A | Partially reproduced (seed sensitive) |
+| Models' PSE differences in Experiment 2B | Partially reproduced (assumption) |
 | The geometric models together fit human responses; centroid and height are the significant predictors | Reproduced |
 | Variance partitioning of centroid and height | Reproduced (seed sensitive) |
 | ResNet-50 fits human responses and shares most of its variance with centroid and height | Reproduced, only with the correct answer among the SVM's features |
 | ResNet-50's components correlate most with the centroid | Reproduced |
 | Reaction times do not differ between ground and table responses | Partially reproduced |
-| Reaction times and the proportion of falling responses | Partially reproduced |
+| Reaction times and the proportion of falling responses | Not reproduced |
 
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the
 reasoning and the differences from the paper's method.
@@ -43,9 +44,11 @@ Checks made on the data: the participant counts against the paper's final sample
 participant and the tilt ranges against the design, the response coding, the deposited PSEs against
 refits of the trials, the ground-truth critical angles against the paper's scripts, that the object
 codes mark the objects shown (PSEs against critical angles, with the labels shuffled as a control),
-and repeated recordings (shared reaction times).
+repeated recordings (shared reaction times), every column of the nine tables and the content of the
+paper's knitted analyses, and which end of each 1A object is down in the stimulus images (the
+labels file's radii of objects three and four are swapped).
 
-- `reproduce_liu_2024.ipynb`: the analysis. It takes about eleven minutes, most of it retraining
+- `reproduce_liu_2024.ipynb`: the analysis. It takes about eight minutes, most of it retraining
   the models under five seeds.
 - `stability.py`: loading the files, psychometric fits (R's glm algorithm), the mixed-design tests,
   the model retraining of the paper's script and variance partitioning. Other notebooks on this
