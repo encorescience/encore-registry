@@ -21,8 +21,9 @@
 # motion patches (cued and foil, diametrically opposed), one of them changes direction 1000 to
 # 4000 ms after stimulus onset; joystick release to a cued change is a hit, holding for a foil
 # change a correct reject; misses and false alarms are not rewarded. The cue side is constant for
-# a block of 68 trials, then switches. Cue-contra and cue-ipsi are named relative to the recorded
-# (left) caudate. Neurons recorded with two 32-contact v-probes in the caudate head (CDh), spike
+# a block of 68 trials, then switches. For the neuronal analyses cue-contra and cue-ipsi are named
+# relative to the recorded (left) caudate; for the behavior of Figure 1 they are named relative to
+# the inactivated SC (cue-contra inside the deficit area; Figure 1 legend, panel C). Neurons recorded with two 32-contact v-probes in the caudate head (CDh), spike
 # sorted with Kilosort; 281 of 483 isolated waveforms classed as putative medium spiny neurons
 # (MSNs; 171 in P, 110 in R), of which 194 are "continuously isolated" across before and during
 # (141 same-side, 53 opposite-side). Analyses use five task-epochs before the motion change (1
@@ -41,6 +42,14 @@
 #   measure, the microsaccade velocity threshold, the form of the bootstrap test on fitted
 #   stable parameters, and how aggregate classifier rates are averaged. Each criterion lists the
 #   readings the text allows.
+# - The 95% interval that decides a significant ROC area. The Methods (Data analysis, paragraphs 5
+#   and 11) call it a 'permutation test' CI from 10000 label shuffles and call an ROC area
+#   significant when the CI does not contain 0.5; taken literally a label-shuffle distribution
+#   sits around 0.5, and the Figure 2C legend calls the per-neuron intervals 'bootstrapped'. The
+#   readings are (a) the shuffle (null) interval, significant when the observed ROC area lies
+#   outside it, and (b) a bootstrap interval of the ROC area from resampling trials within each
+#   condition, significant when it excludes 0.5. Every criterion that counts significant ROC areas
+#   is run under both.
 # - The chi-square proportions test is the uncorrected 2 x 2 test. This is settled by the paper's
 #   own numbers (15/53 against 19/53 gives 0.6928, as printed); the same-side counts printed with
 #   Figure 3 do not give the printed statistics (see fig3ab-same-side-redistribution).
@@ -196,10 +205,11 @@ claims:
     cue-ipsi preference in epoch 5
   criterion: For the example unit (identified in the deposited Figure 2 data), the ROC area of
     z-scored spike counts in each epoch, cue-contra as signal and cue-ipsi as noise, with a 95%
-    permutation interval from 10000 label shuffles (Methods, Data analysis, paragraph 5); a
-    preference is significant when the ROC area lies outside that interval. Epoch windows from
-    Figure 1B (see the opening comment). Reproduced when all five epochs before and during have
-    the significance and sign stated; partially reproduced when 8 or 9 of the 10 do.
+    interval from 10000 resamples (Methods, Data analysis, paragraph 5), significance under the
+    two readings of the opening comment. Epoch windows from Figure 1B (see the opening comment).
+    The text states nine of the ten epoch results (epochs 1 to 4 before, 1 to 5 during); epoch 5
+    before is not stated and is reported only. Reproduced when, under one reading, all nine have
+    the significance and sign stated; partially reproduced when 7 or 8 of the 9 do.
 - id: fig2efgh-example-opposite-side
   statement: Another example neuron had significant cue-ipsi preferences across epochs before
     opposite-side SC inactivation; during inactivation its cue-ipsi preferences weakened and
@@ -210,11 +220,13 @@ claims:
     preferences ( Figure 2F ) which remained significant in epochs 2, 3 ,and 5
   criterion: Method as in fig2abcd-example-same-side, for the Figure 2E to 2H unit. Reproduced when
     all five epochs before are significantly cue-ipsi, and during inactivation exactly epochs 2, 3
-    and 5 are, each with an ROC area closer to 0.5 than before; partially reproduced when the
-    before pattern holds and two of the three during epochs are significant.
+    and 5 are, with the across-epoch ROC area (the 'all epochs' value of Figure 2G and 2H) closer
+    to 0.5 than before; partially reproduced when the before pattern holds and two of the three
+    during epochs are significant.
 - id: fig3s1-no-epoch-dependence
-  statement: In continuously isolated neurons neither the prevalence nor the strength of cue-side
-    preferences varied significantly with task-epoch.
+  statement: Neither the prevalence (proportion of neurons with a significant preference, tested
+    in both subpopulations) nor the strength (mean ROC area of continuously isolated neurons) of
+    cue-side preferences varied significantly with task-epoch.
   source: Results, Effects of SC inactivation on CDh cue location preferences, paragraph 4; Figure
     3, figure supplement 1A to 1F; Methods, Data analysis, paragraphs 7 and 8
   quote: After determining that neither the prevalence nor the strength of cue-side preferences
@@ -240,8 +252,11 @@ claims:
     (1409 total d.o.f.) and opposite-side (529) data (Methods, Data analysis, paragraph 7).
     Prevalence, the logistic regression of the proportion of neurons with a significant
     preference on cue-side, task-epoch and inactivation state (paragraph 8; see
-    fig4-logistic-same-side for its form). Reproduced when no epoch effect has p < 0.05;
-    not reproduced when any does. The paper prints p = 0.98 for F = 0.9 (an F(4, 1400) of 0.9
+    fig4-logistic-same-side for its form and readings), fit to each of the four data sets
+    (continuously isolated and independent, same-side and opposite-side), as paragraph 8 says
+    "All models"; Figure 3, figure supplement 1B, C, E and F show the independent subpopulation.
+    Reproduced when no epoch effect, and no epoch by state interaction (Methods, smallest p =
+    0.17), has p < 0.05; not reproduced when any does. The paper prints p = 0.98 for F = 0.9 (an F(4, 1400) of 0.9
     gives p near 0.46) and gives the smallest prevalence p as 0.26 in the Results and 0.14 in the
     Methods; the p-values found are reported against all of these.
 - id: fig3ab-same-side-redistribution
@@ -287,11 +302,12 @@ claims:
   criterion: Across-epoch ROC area per neuron as the Methods define it (Data analysis, paragraph
     5) by subtracting from each epoch's z-scored counts their mean across cue sides, pooling the
     cue-contra and the cue-ipsi counts over the five epochs, and computing the ROC area with a 95%
-    permutation interval from 10000 shuffles. Significance and the uncorrected chi-square test as
-    in the opening comment. The printed counts give chi-square 26.77 and 11.76, not the printed
+    interval from 10000 resamples. Significance under both interval readings, and the uncorrected
+    chi-square test, as in the opening comment. The printed counts give chi-square 26.77 and 11.76, not the printed
     27.94 and 9.38; the readings are (a) the chi-square from the counts found here, (b) the
-    printed statistics. Reproduced when the four counts are within tolerance and both tests have
-    p < 0.01; the statistics found are reported against both readings.
+    printed statistics. Reproduced when, under one interval reading, the four counts are within
+    tolerance and both tests have p < 0.01; the statistics found are reported against both
+    readings.
 - id: fig3s2-opposite-side-preferences
   statement: In continuously isolated neurons, opposite-side SC inactivation raised significant
     cue-contra preferences from 28% to 36% (15/53 to 19/53), not significantly, and left cue-ipsi
@@ -405,8 +421,9 @@ claims:
     Per-epoch ROC areas and significance as in fig2abcd-example-same-side; the percentage is over
     neuron-epoch pairs, as the Figure 4E legend says ("percentages of significant cue-side
     preference epochs") and the Results say ("all percentages collapsed across task-epochs").
-    Reproduced when all eight percentages are within tolerance; partially reproduced when the
-    direction of all four changes matches and at least five are within tolerance.
+    Reproduced when, under one interval reading, all eight percentages are within tolerance;
+    partially reproduced when the direction of all four changes matches and at least five are
+    within tolerance.
 - id: fig4-logistic-same-side
   statement: Logistic regression on the proportions of independent-subpopulation neurons with
     significant preferences confirmed that same-side inactivation significantly reduced the
@@ -440,10 +457,14 @@ claims:
   criterion: As the Methods give it, a binomial logistic regression of the proportion of neurons
     with a significant preference (number significant out of neurons recorded) on cue-side,
     task-epoch (1 to 5) and inactivation state as categorical predictors, 20 observations and 12
-    error d.o.f.; eight coefficients fit that count, read here as intercept, cue-side, four
-    epoch terms, state and the cue-side by state interaction, with cue-contra and before as
-    reference levels. Reproduced when the state term is negative with p < 0.01, the interaction
-    is positive with p < 0.01, and no epoch term has p < 0.05.
+    error d.o.f., so eight coefficients, with cue-contra and before as reference levels. Which
+    eight is not stated. The readings are (a) intercept, cue-side, four categorical epoch terms,
+    state and the cue-side by state interaction, as "categorical predictors" says; (b) epoch as
+    a single numeric term with the full three-way factorial (intercept, cue-side, epoch, state
+    and their four interactions), which matches the single task-epoch tStat the Results give per
+    model and the epoch by state interaction the Methods report. Reproduced when, under one
+    reading, the state term is negative with p < 0.01, the cue-side by state interaction is
+    positive with p < 0.01, and no epoch term has p < 0.05.
 - id: fig4-logistic-opposite-side
   statement: In opposite-side sessions the same logistic regression found no significant effect
     of inactivation on the proportion preferring either cue side, and no effect of task-epoch.
@@ -471,8 +492,9 @@ claims:
     statistic: chi-square vs constant model = 9.24
     p: 0.236
   criterion: A claim of absence, judged on the model of fig4-logistic-same-side fit to the
-    opposite-side data. Reproduced when neither the state term nor the interaction has p < 0.05;
-    not reproduced when either does. The coefficients are reported either way.
+    opposite-side data, under the same two readings of the model. Reproduced when neither the
+    state term, the cue-side by state interaction, nor an epoch term has p < 0.05; not
+    reproduced when any does. The coefficients are reported either way.
 - id: fig4i-same-side-skew-and-mean
   statement: Same-side SC inactivation changed the skewness of the independent-subpopulation ROC
     area distribution from positive (0.12) to negative (-0.29) and lowered its mean from 0.515 to
@@ -552,6 +574,16 @@ claims:
     test: bootstrap test (non-overlapping 95% CIs)
     p: 0.05
     p_relation: "<"
+  - about: skewness before
+    ci:
+      level: 0.95
+      low: -1.08
+      high: 0.42
+  - about: skewness during
+    ci:
+      level: 0.95
+      low: -0.17
+      high: 0.44
   - about: skewness, before against during
     test: bootstrap test (non-overlapping 95% CIs)
     p: 0.05
@@ -604,8 +636,10 @@ claims:
     p_relation: "<"
   criterion: Independent subpopulations, same-side sessions. Microsaccades detected in 2D velocity
     space after Engbert and Kliegl (2003), amplitude between 0.35 and 2 degrees (Figure 4, figure
-    supplement 3A); the velocity threshold multiplier and minimum duration are not given, and the
-    readings are the Engbert and Kliegl defaults (6 median-based SDs, 3 samples) and 5 SDs.
+    supplement 3A); the velocity threshold multiplier and minimum duration are not given in this
+    paper, and the readings, taken from outside it, are a threshold of 6 median-based SDs (as in
+    the cited Engbert and Kliegl, 2003) and of 5 SDs with a 3-sample minimum duration (settings
+    common in implementations of that method); neither is the paper's.
     For each epoch, trials with no microsaccade from 250 ms before epoch onset to epoch end are
     kept and ROC areas recomputed as in fig4-independent-proportions. Proportions of significant
     neuron-epochs before against during by the uncorrected chi-square test. Reproduced when, on
@@ -761,8 +795,8 @@ claims:
     tolerance: 0.2
     unit: neurons
   criterion: Per neuron, the ROC area of per-trial average rates, before as noise and during as
-    signal, significant when outside a 95% permutation interval from 10000 shuffles (Methods, Data
-    analysis, paragraph 11). The window of the per-trial rate is not given; the readings are (a)
+    signal, with a 95% interval from 10000 resamples (Methods, Data analysis, paragraph 11),
+    significance under both interval readings of the opening comment. The window of the per-trial rate is not given; the readings are (a)
     the five analysed epochs together, fixation to the motion change, and (b) the whole trial.
     Reproduced when, under one reading, all six counts are within tolerance; partially reproduced
     when the majority category (increase for same-side) matches and at least four counts are
@@ -823,6 +857,12 @@ claims:
       low: 4.7
       high: 7.9
       unit: spikes/s
+  - about: opposite-side continuously isolated mean rate during
+    ci:
+      level: 0.95
+      low: 4.9
+      high: 6.9
+      unit: spikes/s
   - about: opposite-side independent mean rate before
     ci:
       level: 0.95
@@ -876,14 +916,17 @@ claims:
     p < 0.05; not reproduced when any does. Which interactions enter the model is not fully
     given (the paper names the state interactions it reads); the model with state, its two-way
     interactions with session, subpopulation and task-epoch, and the main effects is used, and
-    is stated as an assumption. The mean rates are compared to expected with 10% tolerance (the
+    is stated as an assumption. The paper's coefficient counts constrain the model (same-side
+    476558 observations and 476395 error d.o.f., so 163 coefficients; opposite-side 200168 and
+    200103, so 65); the count of the model used is reported against them. The mean rates are compared to expected with 10% tolerance (the
     paper's intervals, which are wider, are also shown); the rate window as in
     fig3s1gh-single-neuron-rates.
 - id: fig6-same-side-classifier
   statement: A boosted decision-tree classifier decoded cue side and task-epoch from CDh
     population activity correctly about 70% of the time before same-side SC inactivation and about
     47% during; correct rates fell by 26% for cue-contra and 21% for cue-ipsi, cue-side errors rose
-    by 16% and epoch errors by 9%, and the fall was significant by logistic regression.
+    by 16% and epoch errors by 9%; by logistic regression the fall was significant and cue-side
+    errors rose significantly more than epoch errors.
   source: Results, Changes in classifier performance based on CDh neuronal activity, paragraphs 3
     and 4; Figure 6C to 6H
   quote: Before same-side SC inactivation, correct-classification rates were high for all epochs on
@@ -984,7 +1027,8 @@ claims:
 - id: methods-bdt-best-classifier
   statement: Of seven classifier types, the boosted decision tree gave the highest
     correct-classification rate in all 13 before datasets and 11 of 13 during datasets; in the
-    other two, naive Bayes was best, but still below the before rate of the boosted tree.
+    other two, naive Bayes was best, but still significantly below the before rate of the boosted
+    tree.
   source: Methods, Data analysis, paragraph 13
   quote: Specifically, in 13/13 'before inactivation' datasets, the bDT classifier yielded the
     highest correct-classification rate. In 11/13 'during inactivation' datasets the bDT had the
@@ -1021,5 +1065,30 @@ claims:
     fig6-same-side-classifier. Tolerances are the half-widths of the paper's 95% intervals. The
     paper does not say which recorded sessions are its sessions 1 and 2; they are taken as the two
     during datasets where naive Bayes wins. Reproduced when the boosted tree is best in at least
-    12 of 13 before datasets and 10 of 13 during datasets, and every during rate is below the
-    session's before boosted-tree rate.
+    12 of 13 before datasets and 10 of 13 during datasets, and in each during dataset where
+    another classifier is best its rate is below that session's before boosted-tree rate with
+    non-overlapping 95% binomial intervals (the paper's comparison concerns only those datasets;
+    it prints the intervals but does not name its test, so non-overlap is a reading).
+checks:
+- date: 2026-12-21
+  kind: agent
+  model: claude-opus-5-5
+  ready: true
+  changes:
+  - Header. Cue-contra and cue-ipsi were said to be named relative to the recorded caudate throughout; for Figure 1 the paper names them relative to the inactivated SC (Figure 1 legend, panel C; Results, behavior paragraph). Said so.
+  - Header, new open detail. The Methods call the ROC interval a label-shuffle 'permutation test' CI that must exclude 0.5, which taken literally cannot work, and the Figure 2C legend calls it 'bootstrapped'. The file had silently fixed the null-interval reading; both readings are now named and every criterion that counts significant ROC areas uses them.
+  - fig2abcd-example-same-side. The criterion required all ten epoch results to match, but the text states nine (epoch 5 before is not given); now nine, partial at 7 or 8.
+  - fig2efgh-example-opposite-side. "Each epoch ROC area closer to 0.5" went beyond "weaker cue-ipsi preferences"; now judged on the across-epoch ROC area shown in Figure 2G and 2H.
+  - fig3s1-no-epoch-dependence. The statement confined prevalence to continuously isolated neurons, but Figure 3, figure supplement 1B, C, E and F show the independent subpopulation and Methods paragraph 8 tests all four models; statement and criterion now cover both, and the epoch by state interaction the Methods report.
+  - fig3ab-same-side-redistribution, fig4-independent-proportions, fig3s1gh-single-neuron-rates. Criteria now run both ROC interval readings.
+  - fig4-logistic-same-side, fig4-logistic-opposite-side. The eight coefficients were fixed as one set without support; a second reading (numeric epoch, full factorial), which fits the single epoch tStat per model and the reported epoch by state interaction, is named. The opposite-side criterion now also judges the epoch term, as its statement claims.
+  - methods-opposite-side-mean-skew. The skewness intervals printed in Methods paragraph 9 ([-1.08, 0.42], [-0.17, 0.44]) were used for tolerances but missing from statistics; added.
+  - fig4s3-not-microsaccades. The detection thresholds were presented as Engbert and Kliegl defaults; they are not in this paper, and the criterion now says the readings come from outside it.
+  - fig3s1ip-population-rates-unchanged. Added the missing interval for the opposite-side continuously isolated rate during ([4.9, 6.9]), and the coefficient counts the paper's d.o.f. imply (163 and 65) as a check on the assumed GLM.
+  - fig6-same-side-classifier. Statement now includes the significant cue-side by epoch error interaction (tStat 2.2681), which was in statistics but not stated.
+  - methods-bdt-best-classifier. The criterion required every during rate in all 13 sessions to fall below the before rate, which the paper does not claim (opposite-side rates rose, 71% to 72%); now limited to the datasets where another classifier wins, and "significantly" added to the statement as printed.
+  - Checked and left. Quotes, statistics and tolerances otherwise match the text; 0.6928 is the uncorrected chi-square for 15/53 against 19/53, the Figure 3 counts give 26.77 and 11.76 against the printed 27.94 and 9.38, and F(4, 1400) = 0.9 gives p 0.46 against the printed 0.98, all as the file says.
+  - Open. The relation signs in "all p 0.01" (fig1d), "p0.05" and "p 0.05" (fig4i, methods-behavior-stable-within-phase) are lost in the text; recorded as "<", which the surrounding words ("significantly") support.
+  - Open. The task-epoch windows, the per-trial rate window, the stable-distribution bootstrap form, the skewness measure for Figure 5, the GLM interaction set, the classifier hyperparameter search and the microsaccade threshold remain open as the criteria name them. The absence claims fig4-logistic-opposite-side and fig3s1-no-epoch-dependence depend on a model form the paper leaves open, so they are judged under both readings.
+  - Open. The judgement rules of fig1e and fig1g (more than half of sessions, mean change) are the claims file's own; the paper gives the per-session chi-square test but no threshold for "increased" or "little change" in false-alarm rate.
+  - Open, not claimed. The logistic regressions on the continuously isolated subpopulation (same-side chi-square vs constant 93.1, p = 9.51e-12; opposite-side 28.6, p = 0.073) and on microsaccade-free trials (Methods paragraph 6) have no claim; they support findings already claimed.
