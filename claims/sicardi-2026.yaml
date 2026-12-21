@@ -1,0 +1,792 @@
+# Claims for Sicardi, Labouré-Santavicca, Uszynski, Boumezbeur, Poupon, Vernier, Ciofi, Risold, Prévot
+# & Ciobanu (2026), "A 17.2T MRI atlas and multiparametric exploration of the mouse hypothalamus reveal
+# sexual dimorphism and lateralization" (preprint title "An Ultra-High-Resolution 17.2 T MRI Atlas
+# (HypoAtlas) and Multimodal Pipeline to Study the Mouse Hypothalamus: Sexual Dimorphism and
+# Lateralization Insights"), doi:10.64898/2026.01.08.698542, tested on EBRAINS:YWYK-MGF.
+# Written by an agent (model "claude-opus-5-5", Claude Code, runner "GitHub Actions"), 2026-12-21,
+# protocol as stated in docs/protocol.md (version pilot-20, Reader).
+#
+# Text read. paper/10.64898-2026.01.08.698542.txt. Its header calls it the preprint with its
+# supplements, but the main text it holds is the Nature Communications "Article in Press" (doi
+# 10.1038/s41467-026-79208-y, received 8 February 2026, accepted 12 October 2026): Results, Discussion,
+# Methods, Table 1 and the legends of Figures 1 to 9. Three supplements: supp1, the Supplementary
+# Material (Supplementary Figures 1 to 3 legends, Tables S1 to S5); supp2, the Nature Portfolio
+# Reporting Summary; supp3, the Peer Review File with the authors' rebuttals. The figures could not be
+# viewed (no PDF renderer in this run), so values shown only in figure panels are not recorded. The
+# Source Data file the legends cite was not supplied.
+#
+# Code read. None. The paper links no analysis code. It names the software: Ginkgo
+# (framagit.org/cpoupon/gkg) for diffusion; AFNI 3dTshift and 3dWarp, FSL TOPUP, ANTs, RABIES 0.5.1,
+# FSL Melodic and dual regression, NBS 1.2 (MATLAB) and Python (nilearn 0.11.1, scipy 1.14.1,
+# statsmodels 0.14.4, mne-connectivity 0.7.0) for fMRI; LCModel 6.3 for MRS; GraphPad Prism 10 for the
+# volume, diffusion and MRS statistics (Reporting Summary, Software and code).
+#
+# Data the paper used (Methods; Table S5). 42 C57BL/6J mice, 21 male and 21 female, 2 to 5 months old,
+# in separate cohorts, all at 17.2 T:
+# - Ex vivo anatomy and diffusion: perfusion-fixed brains in the skull; 3D T2-weighted RARE at 40 um
+#   isotropic; multi-shell 3D diffusion PGSE-EPI at 100 um (b 2 to 19 ms/um2). Volumes on 7 females
+#   and 7 males (the Figure 2b legend says 6 females); sLi and tractography on "13 mice". A template
+#   was built from 12 of these images. Table S5 lists 7 females and 7 males.
+# - In vivo rs-fMRI under dexmedetomidine: two GE-EPI runs per mouse of 400 volumes, TR 1.5 s, 25
+#   coronal slices of 350 um, in-plane 173 um; n = 13 (Results, Figure 8 legend, Methods). Table S5
+#   lists 12 fMRI mice (6 female, 6 male); the archive describes 13 (6 male, 7 female). Estrous stage
+#   was not monitored for this cohort (rebuttal).
+# - In vivo 1H-MRS under isoflurane: a 6.5 uL voxel over the hypothalamus, LASER, females in diestrus;
+#   8 females and 7 males analysed (one male excluded, Reporting Summary).
+# EBRAINS:YWYK-MGF ("17.2 T resting-state fMRI dataset from adult mouse brains normalized to the
+# HypoAtlas") is described as the rs-fMRI of 13 mice, head-motion-corrected and normalized to the
+# HypoAtlas. So only the rs-fMRI claims (fmri-* and fig8*, fc-*, ica-*, fli-*) can be tested on it.
+# The volume, diffusion, tractography and MRS data are "available from the corresponding authors upon
+# request" (Data availability); those claims are recorded for completeness.
+#
+# Outside data (step 4). The fMRI ROI analysis uses the paper's atlas, deposited on EBRAINS: the 40 um
+# template, doi:10.25493/BCZD-T18, and the hypothalamic segmentation, doi:10.25493/2SN7-JH7 (Data
+# availability). The atlas used for "all subsequent analyses" is the HypoAtlas merged into the DSURQE
+# MRI atlas (Dorr et al. 2008, refs 25 to 27; Results, Atlas integration), which supplies the
+# non-hypothalamic ROIs (Table 1 numbers 101 to 243).
+#
+# rs-fMRI pipeline, from Methods, fMRI processing and Functional connectivity, and the Reporting Summary
+# (cited in the criteria as "the FC pipeline"). Denoising, slice timing (3dTshift), deobliquing, TOPUP,
+# RABIES motion correction and normalization to the HypoAtlas template; Gaussian smoothing 0.3 mm FWHM;
+# band-pass 0.01 to 0.1 Hz; linear detrending; the first and last 20 volumes of each 400-volume run
+# removed (the Reporting Summary says "edge cutoff 20 seconds"; both readings are open, the Methods
+# reading first); six motion parameters and the mean CSF signal regressed out, white matter not
+# regressed; framewise displacement threshold 0.05 mm (Reporting Summary; whether frames were censored
+# is not stated); the two runs of a mouse concatenated into one series. ROI mean time series; Pearson
+# correlation per ROI pair; Fisher z. Hypothalamic nuclei with fewer than 6 voxels (left plus right) in
+# functional space, or outside the intersection of all subjects' brain masks, are excluded. Which of
+# these steps the deposited series already carry is for the author to find. The CSF mask is not named
+# (RABIES's own CSF mask in commonspace is the reading the software implies).
+schema_version: 2
+paper: doi:10.64898/2026.01.08.698542
+claims:
+- id: fmri-dataset-link
+  kind: link
+  statement: The dataset holds the paper's rs-fMRI, 13 mice with two runs each of 400 volumes at TR
+    1.5 s, normalized to the HypoAtlas template, and the paper's atlas labels can be placed on it.
+  source: Methods, In vivo MRI, fMRI acquisitions; Methods, Exploring functional connectivity
+    lateralization; Table S5; Data availability
+  quote: Two BOLD rs-fMRI time series were acquired using a ... single shot Gradient Echo Echoplanar
+    (GE-EPI) sequence ... 400 repetitions
+  data: with_inputs
+  criterion: Reproduced when the dataset holds 13 mice with two runs of 400 volumes each (or one
+    concatenated series per mouse of 800 volumes, or of 720 after the edge volumes are removed), at
+    TR 1.5 s, and the HypoAtlas segmentation (EBRAINS doi:10.25493/2SN7-JH7) aligns with the series'
+    space so that hypothalamic ROI time series can be taken. The sex split is reported against Table
+    S5 (6 and 6) and the archive (6 male, 7 female); the paper gives n = 13 without a split.
+- id: atlas-24-nuclei
+  statement: A 40 um isotropic template was built from twelve ex vivo T2-weighted images, and 24
+    hypothalamic nuclei were segmented manually on it, with left and right labelled apart.
+  source: Results, Segmentation of mouse hypothalamic nuclei in 40-um resolution MRI space, paragraph
+    1; Methods, Segmentation of hypothalamic nuclei
+  quote: A 40-μm isotropic resolution mouse brain template was generated based on twelve
+    three-dimensional (3D) T2-weighted images acquired ex vivo at 17.2 T. This template was then used
+    to manually segment 24 hypothalamic nuclei
+  data: elsewhere
+  where: EBRAINS doi:10.25493/2SN7-JH7 (segmentation) and doi:10.25493/BCZD-T18 (template)
+  expected:
+  - quantity: hypothalamic nuclei segmented
+    value: 24
+    tolerance: 0
+  criterion: Count the distinct hypothalamic nuclei in the deposited segmentation, left and right
+    counted as one. Reproduced when there are 24 with separate left and right labels and the names
+    match Table 1 (AHA, ARH, AVPV, DMH, LA, LHA, LPO, MBs, ME, MnPO, MPN, MPOA, PeVN, PH, PMd, PMv,
+    PVH, SCN, SO, SuM, VLPO, VMH, VMPO, VOLT). Count tolerance 0, as it is a count of labels.
+- id: fig8b-excluded-nuclei
+  statement: In the rs-fMRI images the ME, SCN, VLPO, VMPO, AVPV and PeVN were not distinguishable or
+    were cropped and were excluded from the functional connectivity analysis; the VMH was partly
+    altered by susceptibility artifacts but kept.
+  source: Results, Insights into the functional connectivity of the mouse hypothalamus, paragraph 1;
+    Figure 8b; Methods, fMRI processing
+  quote: some hypothalamic nuclei, including the ME, SCN, VLPO, VMPO, and AVPV, as well as the PeVN,
+    which were identifiable in the high-resolution anatomical images, were not distinguishable or were
+    significantly cropped in the resting-state fMRI images (rsfMRI) and therefore excluded from the
+    functional connectivity analysis
+  data: with_inputs
+  depends_on:
+  - fmri-dataset-link
+  criterion: The Methods' rule (fMRI processing, last paragraphs). Resample the HypoAtlas
+    segmentation into the functional space by nearest neighbour (a standard choice for labels; the
+    paper does not name it), intersect with the voxels present in every mouse's series (the paper
+    uses an intersection of RS2-Net brain masks, which the dataset may not hold; the nonzero voxels
+    common to all series are the reading available), and count each nucleus's voxels, left and right
+    together. Reproduced when the six named nuclei each have fewer than 6 voxels and the 15 nuclei of
+    the fLi list (MPOA, LPO, MPN, PVH, SO, AHA, LA, LHA, VMH, ARH, DMH, PH, PMv, PMd, MBs) each have 6
+    or more. Partially reproduced when five of the six fall below 6 (the Discussion speaks of five
+    excluded nuclei). The VMH and ARH counts are reported. The Results call the VMH partly altered,
+    while the Figure 8b legend marks the ARH with (-).
+- id: fc-no-sex-difference
+  statement: Functional connectivity does not differ between males and females, within the
+    hypothalamus or between the hypothalamus and the rest of the brain.
+  source: Results, Insights into the functional connectivity of the mouse hypothalamus, paragraph 1;
+    Methods, Functional connectivity
+  quote: No significant differences in functional connectivity were found between male and female
+    groups, either within the hypothalamus or between the hypothalamus and the rest of the brain,
+    using FDR-corrected two-tailed Mann–Whitney U tests
+  statistics:
+  - test: two-tailed Mann-Whitney U test per ROI pair
+    p: 0.05
+    p_relation: ">"
+    corrected: FDR (Benjamini-Hochberg)
+    n: 13 mice
+  data: with_inputs
+  depends_on:
+  - fmri-dataset-link
+  criterion: A claim of absence, judged on the paper's test. The FC pipeline, with hypothalamic
+    nuclei as separate left and right ROIs (Methods, Functional connectivity). For every pair of
+    hypothalamic ROIs, and every pair of a hypothalamic ROI with a non-hypothalamic atlas ROI, a
+    two-tailed Mann-Whitney U test of male against female Fisher z, Benjamini-Hochberg FDR. The
+    family is open; the readings are (a) all comparisons together (Reporting Summary, "FDR correction
+    applied across all comparisons") and (b) each of the two networks apart. Reproduced when no pair
+    has FDR-corrected p < 0.05; not reproduced when any does. The smallest corrected p and the
+    largest male-female difference in z are reported. NBS (NBS 1.2) is also named by the Methods; its
+    primary threshold, statistic and permutation count are not given, so it is shown as a variant
+    (t threshold 3.0, 5000 permutations, both NBS defaults) and does not decide the outcome.
+- id: ica-no-sex-difference
+  statement: The resting-state networks found by group ICA do not differ between males and females in
+    FSL dual regression.
+  source: Results, Insights into the functional connectivity of the mouse hypothalamus, paragraph 1;
+    Methods, Independent component analysis
+  quote: No sex differences were observed in the restingstate networks identified by group ICA97
+    using FSL’s dual regression102
+  data: with_inputs
+  depends_on:
+  - fmri-dataset-link
+  criterion: A claim of absence, judged on the paper's test as far as the Methods give it. Melodic
+    group ICA with 30 components on all 13 mice pooled (Methods, Independent component analysis),
+    then FSL dual_regression with an unpaired two-group design (male against female) in randomise.
+    The permutation count and the inference are not given; the readings are FSL dual_regression with
+    5000 permutations and (a) TFCE family-wise corrected p < 0.05 or (b) voxelwise corrected p <
+    0.05, over all 30 components. Reproduced when no component has a voxel significant in either
+    direction under the reading used; the result under both readings is reported.
+- id: fig8a-novel-hypothalamic-components
+  statement: Group ICA of the rs-fMRI finds components extending into hypothalamic regions not
+    described before, including one involving the diagonal bands of Broca and the lateral preoptic
+    area.
+  source: Results, Insights into the functional connectivity of the mouse hypothalamus, paragraph 1;
+    Figure 8a; Discussion, paragraph 2
+  quote: Independent component analysis highlighting functional components involving the diagonal
+    bands of Broca and the lateral preoptic nucleus, among other regions
+  data: with_inputs
+  depends_on:
+  - fmri-dataset-link
+  criterion: Melodic group ICA, 30 components, all 13 mice pooled (Methods, Independent component
+    analysis). The spatial-map threshold is not given; the readings are (a) z > 2 (the lower end of
+    the colour scale printed with Figure 8, 2.0 to 6.0) and (b) Melodic's mixture-model threshold
+    of 0.5. How a component "involves" a region is not defined; fixed here as a component whose
+    suprathreshold voxels include at least one voxel of the LPO (HypoAtlas) and of the diagonal band
+    (DSURQE label). Reproduced when, under one reading, at least one component meets this and is not
+    one of the four known networks of figs3-known-networks. Novelty with respect to the literature
+    cannot be tested and is not judged.
+- id: figs3-known-networks
+  statement: Group ICA recovers resting-state networks reported before in the mouse, in the default
+    mode network, the hippocampus, the hypothalamus and the lateral cortical network.
+  source: Results, Insights into the functional connectivity of the mouse hypothalamus, paragraph 1;
+    Supplementary Figure 3
+  quote: ICA components in the mouse brain identified by prior studies ... These components were found
+    in the default mode network (a), the hippocampus (HIP) (b), the hypothalamus (c), and the lateral
+    cortical network (d)
+  data: with_inputs
+  depends_on:
+  - fmri-dataset-link
+  criterion: The same ICA as fig8a-novel-hypothalamic-components, with its two threshold readings.
+    The paper gives no rule for naming a component; fixed here as the atlas group that holds the most
+    suprathreshold voxels of the component, with the groups taken from Table 1 and refs 98 and 99,
+    default mode (cingulate areas 24 to 32 and retrosplenial 29 and 30), hippocampus (labels 101 to
+    115), hypothalamus (HypoAtlas nuclei) and lateral cortex (somatosensory, motor, insular,
+    auditory). Reproduced when all four are found among the 30 components under one reading;
+    partially reproduced for three.
+- id: fig8cd-significant-connections
+  statement: With the sexes pooled, the hypothalamic nuclei show significant functional connections
+    among themselves and with whole-brain grey matter.
+  source: Results, Insights into the functional connectivity of the mouse hypothalamus, paragraph 1;
+    Figure 8c and 8d
+  quote: Therefore, data from male and female subjects were pooled, and connectivity matrices were
+    constructed from Fisher-transformed correlation values, retaining only significant connections
+    (two-tailed Mann–Whitney U, FDR-corrected, p < 0.01)
+  statistics:
+  - test: two-tailed Mann-Whitney U test
+    p: 0.01
+    p_relation: "<"
+    corrected: FDR
+    n: 13 mice
+  data: with_inputs
+  depends_on:
+  - fmri-dataset-link
+  - fig8b-excluded-nuclei
+  criterion: The FC pipeline on the retained nuclei. The paper names a two-sample test for a one-group
+    question and does not say what the z values are compared with; the readings are (a) a two-sided
+    Wilcoxon signed-rank test of the 13 z values against 0 and (b) a two-sided Mann-Whitney U test of
+    the 13 z values against 13 zeros. Whether nuclei are left and right apart or combined is open
+    (Methods, Functional connectivity, builds both); both are run. Benjamini-Hochberg FDR over the
+    pairs of each matrix (8c, nucleus pairs; 8d, nucleus by non-hypothalamic ROI). Reproduced when,
+    under one reading, both matrices hold significant connections at corrected p < 0.01. The figure's
+    edges could not be read here, so the number of significant pairs is reported, not matched.
+- id: fc-arh-vmh
+  statement: The ARH and VMH, strongly connected structurally, also show strong resting-state
+    functional connectivity.
+  source: Results, Coupling of structural and functional connectivity in the hypothalamus, paragraph 1;
+    Figure 6
+  quote: Notably, the substantial structural connectivity observed between the VMH and the ARH was
+    complemented by strong resting-state functional connectivity (Fig. 6)
+  data: with_inputs
+  depends_on:
+  - fig8cd-significant-connections
+  criterion: The ARH-VMH pair (left and right combined, as Figures 4 to 7 use) is significant under
+    the test of fig8cd-significant-connections. "Strong" is not defined; the readings are (a) the
+    ARH's largest mean z among its connections to other retained hypothalamic nuclei is with the
+    VMH and (b) the ARH-VMH mean z is in the top quarter of all significant hypothalamic pairs.
+    Reproduced when the pair is significant and one reading holds; partially reproduced when it is
+    significant only.
+- id: fc-subiculum-mpoa
+  statement: Functional connectivity is found between the subiculum and the MPOA, a connection known
+    anatomically but not detected by the tractography.
+  source: Results, Coupling of structural and functional connectivity in the hypothalamus, paragraph 1;
+    Figure 4
+  quote: functional connectivity was identified between the subiculum and the MPOA (Fig. 4)
+  data: with_inputs
+  depends_on:
+  - fig8cd-significant-connections
+  criterion: Reproduced when the pair of the MPOA (left and right combined) with the subiculum (DSURQE
+    label 242, either side) has a positive mean z significant under one reading of
+    fig8cd-significant-connections.
+- id: fc-lha-dmh
+  statement: Functional connectivity is found between the LHA and the DMH, a connection known
+    anatomically but not detected by the tractography.
+  source: Results, Coupling of structural and functional connectivity in the hypothalamus, paragraph 1;
+    Figure 6
+  quote: functional connectivity was shown between the LHA and the DMH, which are known to be
+    structurally connected88,104 but not identified by our structural connectivity data (Fig. 6)
+  data: with_inputs
+  depends_on:
+  - fig8cd-significant-connections
+  criterion: Reproduced when the LHA-DMH pair (left and right combined) has a positive mean z
+    significant under one reading of fig8cd-significant-connections.
+- id: fli-no-lateralization
+  statement: The functional lateralization index does not differ from zero for any hypothalamic
+    nucleus, and does not depend on sex.
+  source: Results, Insights into the functional connectivity of the mouse hypothalamus, paragraph 1;
+    Methods, Exploring functional connectivity lateralization
+  quote: Functional lateralization indices (fLi) did not differ significantly from zero for any of the
+    hypothalamic nuclei, suggesting a lack of detectable hemispheric asymmetry in functional
+    connectivity under the conditions studied
+  statistics:
+  - test: ordinary least squares regression of fLi on mean-centred sex, intercept and sex effect
+    p: 0.05
+    p_relation: ">"
+    corrected: FDR
+    n: 15 nuclei, 13 mice
+  data: with_inputs
+  depends_on:
+  - fmri-dataset-link
+  criterion: A claim of absence, judged on the Methods' test. For each of the 15 nuclei (MPOA, LPO,
+    MPN, PVH, SO, AHA, LA, LHA, VMH, ARH, DMH, PH, PMv, PMd, MBs), per mouse, fLi = (mean z of the
+    right ROI with the right hemisphere minus mean z of the left ROI with the left hemisphere) divided
+    by the overall mean. Open details, with readings. The hemisphere is all atlas ROIs on that side
+    other than the ROI itself, midline ROIs left out. The overall mean is (a) the mean of the two
+    hemispheric means or (b) the mean z of the left-right combined nucleus with all other ROIs. Then
+    OLS of fLi on sex coded and mean-centred, intercept and sex tested by t, Benjamini-Hochberg FDR
+    over the 15 nuclei. Reproduced when no intercept and no sex effect has corrected p < 0.05 under
+    the paper's test; the readings are shown and, if they disagree, reading (a) is the main result as
+    the simpler one. The Results' wording "did not differ significantly from zero" without sex is
+    shown as a variant (one-sample Wilcoxon per nucleus).
+- id: fig4-7-wdsc
+  statement: Structure-function coupling, the weighted Dice similarity between group-averaged
+    tractography and rs-fMRI connectivity, exceeds 0.5 for all hypothalamic nuclei except the PVH
+    (0.489) and the PH (0.472).
+  source: Results, Coupling of structural and functional connectivity in the hypothalamus, paragraph 1;
+    Figures 4 to 7 and Supplementary Figure 1
+  quote: The resulting structural connectivity (SC)–functional connectivity (FC) coupling exceeded 0.5
+    (out of 1) for all hypothalamic nuclei studied, except for the PVH and PH, for which the wDSC were
+    0.489 and 0.472, respectively
+  expected:
+  - quantity: wDSC of the PVH
+    value: 0.489
+    tolerance: 0.0489
+  - quantity: wDSC of the PH
+    value: 0.472
+    tolerance: 0.0472
+  depends_on:
+  - fig8cd-significant-connections
+  criterion: Needs the group-averaged tractography matrix (13 ex vivo mice, thresholded as in
+    Methods, Diffusion MRI processing), which is not in the dataset, with the rs-fMRI matrix. Per
+    seed nucleus (left and right combined), structural weights are streamline counts and functional
+    weights Fisher z, each normalized to sum 1 (Methods, Linking structural and functional brain
+    networks). The formula is called a "standard" wDSC (rebuttal) and not written; the readings are
+    (a) the sum over targets of the smaller of the two weights and (b) 2 times the sum of products
+    over the sum of squares. Whether negative z enter is open; the readings are (i) set to 0 and
+    (ii) absolute value. Reproduced when, under one reading, every nucleus with both profiles has
+    wDSC above 0.5 except the PVH and PH, which are within tolerance.
+- id: fig2b-mpn-volume
+  statement: The MPN, normalized to whole-brain volume, is larger in males than in females (0.055
+    against 0.044).
+  source: Results, Sexual dimorphism and lateralization in the volumes of hypothalamic nuclei,
+    paragraph 1; Figure 2b; Table S1
+  quote: the MPN was observed to be larger in males than in females (0.055 ± 0.002 for males and 0.044
+    ± 0.002 for females
+  statistics:
+  - test: two-tailed Mann-Whitney test
+    statistic: U = 0
+    p: 0.0012
+    n: 7 females and 7 males (Figure 2b legend, 6 females and 7 males)
+  expected:
+  - quantity: MPN normalized volume, males
+    value: 0.055
+    tolerance: 0.002
+  - quantity: MPN normalized volume, females
+    value: 0.044
+    tolerance: 0.002
+  criterion: Tolerances are the reported SEM. Volumes by voxel count of each atlas ROI mapped to each
+    ex vivo brain, divided by the brain volume (Methods, Anatomical MRI processing); the printed
+    values are on the scale of Table S1. Reproduced when both means are within tolerance and the
+    two-tailed Mann-Whitney test gives p < 0.05 with males larger.
+- id: fig2b-volumes-male-larger
+  statement: The PH, PeVN, PVH and AHA, normalized to whole-brain volume, are larger in males than in
+    females.
+  source: Results, Sexual dimorphism and lateralization in the volumes of hypothalamic nuclei,
+    paragraph 1; Figure 2b; Table S1
+  quote: the volumes of the PH, PeVN, PVH, and AHA, normalized to the whole brain, were greater in
+    males compared to females
+  statistics:
+  - about: PH
+    test: two-tailed Mann-Whitney test
+    statistic: U = 5, Cohen's d = 1.43
+    p: 0.0221
+  - about: PeVN
+    test: two-tailed Mann-Whitney test
+    statistic: U = 6, Cohen's d = 1.23
+    p: 0.035
+  - about: PVH
+    test: two-tailed Mann-Whitney test
+    statistic: U = 4, Cohen's d = 2.08
+    p: 0.014
+  - about: AHA
+    test: two-tailed Mann-Whitney test
+    statistic: U = 2, Cohen's d = 2.34
+    p: 0.0047
+  expected:
+  - quantity: PH normalized volume, males
+    value: 0.055
+    tolerance: 0.001
+  - quantity: PH normalized volume, females
+    value: 0.052
+    tolerance: 0.001
+  - quantity: PeVN normalized volume, males
+    value: 0.061
+    tolerance: 0.002
+  - quantity: PeVN normalized volume, females
+    value: 0.052
+    tolerance: 0.002
+  - quantity: PVH normalized volume, males
+    value: 0.034
+    tolerance: 0.002
+  - quantity: PVH normalized volume, females
+    value: 0.026
+    tolerance: 0.001
+  - quantity: AHA normalized volume, males
+    value: 0.106
+    tolerance: 0.002
+  - quantity: AHA normalized volume, females
+    value: 0.091
+    tolerance: 0.003
+  criterion: Tolerances are the reported SEM. The Results print the AHA as 0.09 for males and 0.11
+    for females, which contradicts "greater in males"; Table S1 gives 0.091 for females and 0.106 for
+    males, and these are the values recorded. Reproduced when, for each nucleus, males are larger by a
+    two-tailed Mann-Whitney test at p < 0.05 and the means are within tolerance; partially reproduced
+    when three of the four nuclei hold.
+- id: volume-no-other-dimorphism
+  statement: No other hypothalamic nucleus differs in total volume between the sexes.
+  source: Results, Sexual dimorphism and lateralization in the volumes of hypothalamic nuclei,
+    paragraph 2; Table S1
+  quote: No other hypothalamic nuclei studied showed sexual dimorphism in total volume
+  criterion: A claim of absence, judged on the paper's test (Table S1). For every other nucleus, a
+    two-tailed Mann-Whitney test of female against male normalized volume, uncorrected, at p < 0.05.
+    Reproduced when none is significant.
+- id: fig2c-so-volume-left
+  statement: The SO volume is larger on the left than on the right in both sexes.
+  source: Results, Sexual dimorphism and lateralization in the volumes of hypothalamic nuclei,
+    paragraph 2; Figure 2c; Table S2
+  quote: the volume of the SO revealed significant lateralization in both sexes, being significantly
+    higher on the left
+  statistics:
+  - about: females
+    test: two-tailed Mann-Whitney test
+    statistic: U = 3, Cohen's d = 1.61
+    p: 0.0041
+    n: 6 females (Figure 2c legend prints p = 0.041)
+  - about: males
+    test: two-tailed Mann-Whitney test
+    statistic: U = 6, Cohen's d = 1.57
+    p: 0.0175
+    n: 6 males in the Results, 7 in the Figure 2c legend
+  expected:
+  - quantity: SO normalized volume, females, left
+    value: 0.006
+    tolerance: 0.0004
+  - quantity: SO normalized volume, females, right
+    value: 0.005
+    tolerance: 0.0001
+  - quantity: SO normalized volume, males, left
+    value: 0.006
+    tolerance: 0.0003
+  - quantity: SO normalized volume, males, right
+    value: 0.005
+    tolerance: 0.0002
+  criterion: Tolerances are the reported SEM. Left against right by the unpaired two-tailed
+    Mann-Whitney test the paper names, within each sex. Reproduced when the left is larger at p <
+    0.05 in both sexes; partially reproduced in one.
+- id: fig2d-fa-female-higher
+  statement: Fractional anisotropy is higher in females than in males in the AVPV, the MPN and the
+    AHA.
+  source: Results, Sex differences in MRI diffusion metrics of hypothalamic nuclei, paragraph 1;
+    Figure 2d; Table S1
+  quote: the AVPV exhibited higher FA values in females compared to males (0.139 ± 0.008 in females vs
+    0.114 ± 0.005 in males ... Similar sex differences were found in the MPN, with higher FA values in
+    females than in males (0.1107 ± 0.004 in females vs. 0.088 ± 0.002 in males ... Sex-related
+    differences were also observed in the FA of the AHA (0.105 ± 0.004 in females vs. 0.095 ± 0.002
+    in males
+  statistics:
+  - about: AVPV
+    test: two-tailed Mann-Whitney test
+    statistic: U = 5, Cohen's d = 1.368
+    p: 0.0111
+    n: 7 females, 7 males
+  - about: MPN
+    test: two-tailed Mann-Whitney test
+    statistic: U = 0, Cohen's d = 3.089
+    p: 0.0006
+    n: 7 females, 7 males
+  - about: AHA
+    test: two-tailed Mann-Whitney test
+    statistic: U = 7, Cohen's d = 1.265
+    p: 0.0262
+    n: 7 females, 7 males
+  expected:
+  - quantity: AVPV FA, females
+    value: 0.139
+    tolerance: 0.008
+  - quantity: AVPV FA, males
+    value: 0.114
+    tolerance: 0.005
+  - quantity: MPN FA, females
+    value: 0.1107
+    tolerance: 0.004
+  - quantity: MPN FA, males
+    value: 0.088
+    tolerance: 0.002
+  - quantity: AHA FA, females
+    value: 0.105
+    tolerance: 0.004
+  - quantity: AHA FA, males
+    value: 0.095
+    tolerance: 0.002
+  criterion: Tolerances are the reported SEM. Mean FA per ROI of the atlas mapped to diffusion space
+    (Methods, Diffusion MRI processing), two-tailed Mann-Whitney per nucleus. Reproduced when each
+    nucleus shows females higher at p < 0.05 with means within tolerance; partially reproduced for
+    two of three.
+- id: md-rd-no-difference
+  statement: Mean and radial diffusivity show no sex difference and no lateralization within either
+    sex in any hypothalamic nucleus.
+  source: Results, Sex differences in MRI diffusion metrics of hypothalamic nuclei, paragraph 1; Tables
+    S1 and S2
+  quote: No significant differences in MD or RD were observed between males and females, nor were there
+    lateralization effects within the same sex for these metrics
+  criterion: A claim of absence, judged on the paper's test (Tables S1 and S2). Two-tailed
+    Mann-Whitney tests per nucleus, females against males and left against right within each sex,
+    uncorrected at p < 0.05. Reproduced when none is significant.
+- id: ndi-range
+  statement: Neurite density index values across hypothalamic nuclei range from 0.7 to 0.9, higher
+    than typical grey matter values.
+  source: Results, Sex differences in MRI diffusion metrics of hypothalamic nuclei, paragraph 1
+  quote: NDI values ranged from 0.7 to 0.9, substantially higher than the 0.4–0.5 values typically
+    reported for gray matter
+  expected:
+  - quantity: lowest nucleus mean NDI
+    value: 0.7
+    tolerance: 0.07
+  - quantity: highest nucleus mean NDI
+    value: 0.9
+    tolerance: 0.09
+  criterion: Per nucleus mean NDI over mice (NODDI as in Methods, Diffusion MRI processing). A
+    reported range; holds when all nucleus means lie within 0.63 to 0.99.
+- id: fig2e-lpo-fa-right
+  statement: FA of the LPO is higher on the right than on the left in both sexes.
+  source: Results, Sex differences in MRI diffusion metrics of hypothalamic nuclei, paragraph 1;
+    Figure 2e; Table S2
+  quote: FA revealed a lateralization of the LPO in both sexes, with a significantly higher FA on the
+    right side compared to the left
+  statistics:
+  - about: females
+    test: two-tailed Mann-Whitney test
+    statistic: U = 5, Cohen's d = 1.6
+    p: 0.011
+    n: 7 females
+  - about: males
+    test: two-tailed Mann-Whitney test
+    statistic: U = 4, Cohen's d = 1.78
+    p: 0.007
+    n: 7 males
+  expected:
+  - quantity: LPO FA, females, left
+    value: 0.161
+    tolerance: 0.008
+  - quantity: LPO FA, females, right
+    value: 0.194
+    tolerance: 0.008
+  - quantity: LPO FA, males, left
+    value: 0.144
+    tolerance: 0.01
+  - quantity: LPO FA, males, right
+    value: 0.182
+    tolerance: 0.006
+  criterion: Tolerances are the reported SEM. Reproduced when the right is higher at p < 0.05 by the
+    two-tailed Mann-Whitney test in both sexes; partially reproduced in one.
+- id: fig2e-pmv-fa-female
+  statement: FA of the PMv is higher on the right than on the left in females but not in males.
+  source: Results, Sex differences in MRI diffusion metrics of hypothalamic nuclei, paragraph 1;
+    Figure 2e
+  quote: The FA of the PMv was significantly higher on the right than on the left in females (0.11 ±
+    0.006 for the left side and 0.132 ± 0.004 for the right ... but not in males
+  statistics:
+  - about: females
+    test: two-tailed Mann-Whitney test
+    statistic: U = 4, Cohen's d = 1.62
+    p: 0.007
+    n: 7 females
+  - about: males
+    test: two-tailed Mann-Whitney test
+    statistic: U = 16, Cohen's d = 0.42
+    p: 0.3176
+    n: 7 males
+  criterion: Two-tailed Mann-Whitney test of left against right within each sex. Reproduced when
+    females show the right higher at p < 0.05 and males show no difference at p < 0.05.
+- id: fig2e-mpn-mpoa-fa-male
+  statement: FA of the MPN and the MPOA is higher on the right than on the left in males but not in
+    females.
+  source: Results, Sex differences in MRI diffusion metrics of hypothalamic nuclei, paragraph 1;
+    Figure 2e
+  quote: Conversely, the FA was higher on the right than on the left side in males for both the MPN
+    and the MPOA ... but not in females
+  statistics:
+  - about: MPN, males
+    test: two-tailed Mann-Whitney test
+    statistic: U = 2, Cohen's d = 1.87
+    p: 0.002
+    n: 7 males (Figure 2e legend prints p = 0.0023)
+  - about: MPOA, males
+    test: two-tailed Mann-Whitney test
+    statistic: U = 3, Cohen's d = 1.8
+    p: 0.004
+    n: 7 males (Figure 2e legend prints p = 0.0041)
+  - about: MPN, females
+    test: two-tailed Mann-Whitney test
+    statistic: U = 16, Cohen's d = 0.34
+    p: 0.3176
+    n: 7 females
+  - about: MPOA, females
+    test: two-tailed Mann-Whitney test
+    statistic: U = 10, Cohen's d = 0.76
+    p: 0.0728
+    n: 7 females
+  criterion: Two-tailed Mann-Whitney test of left against right within each sex. Reproduced when both
+    nuclei show the right higher at p < 0.05 in males and neither does in females.
+- id: fig2f-lpo-odi-male
+  statement: In males the ODI of the LPO is higher on the left than on the right, with no change in
+    NDI; in females the LPO shows no left-right difference in ODI.
+  source: Results, Sex differences in MRI diffusion metrics of hypothalamic nuclei, paragraph 1;
+    Figure 2f
+  quote: In males, the lower FA of the left LPO is consistent with greater neurite orientation
+    dispersion (higher ODI) on the left than on the right within the structure (0.6433 ± 0.03 for
+    the left side and 0.489 ± 0.022 for the right
+  statistics:
+  - about: males
+    test: two-tailed Mann-Whitney test
+    statistic: U = 3, Cohen's d = 0.615
+    p: 0.0152
+    n: 6 males
+  - about: females
+    test: two-tailed Mann-Whitney test
+    statistic: U = 15, Cohen's d = 0.48
+    p: 0.2593
+    n: 7 females
+  expected:
+  - quantity: LPO ODI, males, left
+    value: 0.6433
+    tolerance: 0.03
+  - quantity: LPO ODI, males, right
+    value: 0.489
+    tolerance: 0.022
+  criterion: Tolerances are the reported SEM. Reproduced when males show the left higher at p < 0.05
+    and females show no difference at p < 0.05.
+- id: noddi-no-sex-difference
+  statement: NDI and ODI show no significant sex differences in any hypothalamic nucleus; the only
+    NODDI effect is the LPO lateralization in males.
+  source: Discussion, paragraph 4; Results, Sex differences in MRI diffusion metrics of hypothalamic
+    nuclei, paragraph 1
+  quote: With respectto neurite density and orientation dispersion indices, no significant sex
+    differences were found except for the LPO lateralization in males
+  criterion: A claim of absence, judged on the paper's test. Two-tailed Mann-Whitney test per
+    nucleus, females against males, for NDI and ODI, uncorrected at p < 0.05 (Table S1). Reproduced
+    when none is significant.
+- id: sc-no-sex-difference
+  statement: Structural connectivity of the hypothalamus shows no sex differences.
+  source: Results, Insights into the structural connectivity of the mouse hypothalamus, paragraph 2
+  quote: No significant sex differences were observed in hypothalamic structural connectivity, based on
+    either Python-based analysis (SciPy’s two-tailed Mann–Whitney U test, false discovery rate
+    (FDR)corrected84, p > 0.05 for all tests) or Network Based Statistics (NBS)
+  statistics:
+  - test: two-tailed Mann-Whitney U test
+    p: 0.05
+    p_relation: ">"
+    corrected: FDR
+  criterion: A claim of absence, judged on the paper's test. Two-tailed Mann-Whitney test per
+    connection of the thresholded streamline-count matrices (Methods, Diffusion MRI processing),
+    FDR-corrected (ref. 84 is Benjamini-Yekutieli). Reproduced when no connection has corrected p <
+    0.05.
+- id: fig3bc-sli-right
+  statement: Seven of 20 hypothalamic nuclei (MPOA, MPN, SCN, SO, DMH, VMH and MBs) have structural
+    lateralization indices different from zero, all with more connectivity in the right hemisphere.
+  source: Results, Insights into the structural connectivity of the mouse hypothalamus, paragraph 2;
+    Figure 3b and 3c
+  quote: In terms of lateralization, among the 20 hypothalamic nuclei considered, seven displayed
+    structural lateralization indices (sLi) significantly ... different from zero (p < 0.05). These
+    hypothalamic regions showed greater structural connectivity in the right hemisphere than in the
+    left
+  statistics:
+  - test: two-tailed Mann-Whitney U test against zero
+    p: 0.05
+    p_relation: "<"
+    corrected: FDR (Methods); the Figure 3c legend gives no correction
+    n: 13 mice
+  expected:
+  - quantity: nuclei with sLi different from zero
+    value: 7
+    tolerance: 1
+  criterion: sLi = (right minus left streamline totals of the nucleus with its own hemisphere) over
+    their sum, per mouse (Methods, Exploring structural connectivity lateralization). The test against
+    zero is named as a Mann-Whitney U test; the readings are (a) a one-sample Wilcoxon signed-rank
+    test and (b) a Mann-Whitney test against zeros, each (i) FDR-corrected and (ii) uncorrected.
+    Reproduced when, under one reading, 6 to 8 nuclei are significant, all positive, and they include
+    at least six of the seven named. Tolerance of one nucleus, 10% of 7 rounded up.
+- id: fig3de-lha-connections
+  statement: Tractography reproduces the major known LHA connections (BNST, amygdala, PVH, PVT, VTA,
+    MRF, NTS, LS, LPO, AHA, VMH, SuM, weaker PMd) but does not detect projections to the prefrontal
+    cortex, parabrachial nucleus or DMH.
+  source: Results, Insights into the structural connectivity of the mouse hypothalamus, paragraphs 3
+    and 4; Figure 3d and 3e
+  quote: Our dataset reproduced major LHA connections documented in the literature ... However, we did
+    not detect projections to the prefrontal cortex, parabrachial nucleus, or the DMH
+  criterion: In the thresholded group tractography (Methods, Diffusion MRI processing), reproduced
+    when the LHA has streamlines to each of the named regions and none to the cingulate areas used
+    for prefrontal cortex, the PB or the DMH; partially reproduced when all but one or two hold.
+- id: arh-vmh-me-structural
+  statement: Tractography shows strong structural connectivity between the ARH and the VMH, and
+    connectivity of the ME with the ARH, VMH, PeVN and SCN.
+  source: Results, Insights into the structural connectivity of the mouse hypothalamus, paragraphs 4
+    to 6; Figure 6; Supplementary Figure 2
+  quote: our dataset highlighted strong structural connectivity between the ARH and the VMH (Fig.
+    6-left panels)
+  criterion: In the thresholded group tractography, reproduced when the ARH-VMH connection is among
+    the ARH's two strongest hypothalamic connections by streamline count (a reading fixed here; the
+    paper does not define "strong") and the ME connects to the ARH, VMH, PeVN and SCN.
+- id: fig9c-gaba-male
+  statement: Hypothalamic GABA concentration is higher in males than in diestrous females (8.4 against
+    6.9 mmol/L).
+  source: Results, Apparent sex differences in hypothalamic metabolism revealed by 1H-MR spectroscopy,
+    paragraph 2; Figure 9c; Table S3
+  quote: γ-amino-butyric acid (GABA) (8.4 ± 0.4 mmol/L in males vs 6.9 ± 0.3 mmol/L in females,
+    Bonferroni’s multiple comparisons test, t = 3.846, p = 0.024, n = 7, 8)
+  statistics:
+  - test: two-way ANOVA, Bonferroni multiple comparisons test (two-sided)
+    statistic: t = 3.846
+    p: 0.024
+    corrected: Bonferroni
+    n: 7 males, 8 females (Figure 9c legend prints p = 0.028)
+  expected:
+  - quantity: GABA, males
+    value: 8.4
+    tolerance: 0.4
+    unit: mmol/L
+  - quantity: GABA, females
+    value: 6.9
+    tolerance: 0.3
+    unit: mmol/L
+  criterion: Tolerances are the reported SEM. LCModel concentrations referenced to tCr = 8 mmol/L
+    (Methods, MRS processing); two-way ANOVA (sex by metabolite) with Bonferroni-corrected two-sided
+    comparisons per metabolite (Figure 9c legend). Reproduced when males are higher at corrected p <
+    0.05 and the means are within tolerance.
+- id: fig9c-naa-male
+  statement: NAA plus NAAG is higher in males than in diestrous females (11.3 against 9.9).
+  source: Results, Apparent sex differences in hypothalamic metabolism revealed by 1H-MR spectroscopy,
+    paragraph 2; Figure 9c; Table S3
+  quote: (11.3 ± 0.5 μmol/g for males vs. 9.9 ± 0.2 mmol/L in females, Bonferroni’s multiple
+    comparisons test, t = 4.048, p = 0.011, n = 7, 8)
+  statistics:
+  - test: two-way ANOVA, Bonferroni multiple comparisons test (two-sided)
+    statistic: t = 4.048
+    p: 0.011
+    corrected: Bonferroni
+    n: 7 males, 8 females (Figure 9c legend prints p = 0.032, Table S3 p = 0.0011)
+  expected:
+  - quantity: NAA+NAAG, males
+    value: 11.3
+    tolerance: 0.5
+    unit: mmol/L
+  - quantity: NAA+NAAG, females
+    value: 9.9
+    tolerance: 0.2
+    unit: mmol/L
+  criterion: As fig9c-gaba-male. The text prints the male unit as umol/g; Table S3 and the tCr
+    reference give mmol/L. Reproduced when males are higher at corrected p < 0.05 and the means are
+    within tolerance.
+- id: fig9c-ins-gly-male
+  statement: Myoinositol plus glycine is higher in males than in diestrous females (13.0 against
+    11.4).
+  source: Results, Apparent sex differences in hypothalamic metabolism revealed by 1H-MR spectroscopy,
+    paragraph 2; Figure 9c; Table S3
+  quote: (13.0 ± 0.7 μmol/g for males vs 11.4 ± 0.4 mmol/L for females, Bonferroni’s multiple
+    comparisons test, t = 5.045, p = < 0.0001, n = 7, 8)
+  statistics:
+  - test: two-way ANOVA, Bonferroni multiple comparisons test (two-sided)
+    statistic: t = 5.045
+    p: 0.0001
+    p_relation: "<"
+    corrected: Bonferroni
+    n: 7 males, 8 females
+  expected:
+  - quantity: Ins+Gly, males
+    value: 13.0
+    tolerance: 0.7
+    unit: mmol/L
+  - quantity: Ins+Gly, females
+    value: 11.4
+    tolerance: 0.4
+    unit: mmol/L
+  criterion: As fig9c-gaba-male. Reproduced when males are higher at corrected p < 0.05 and the means
+    are within tolerance.
+- id: mrs-no-other-differences
+  statement: No other metabolite, nor glucose, lipids or macromolecules, differs between the sexes.
+  source: Results, Apparent sex differences in hypothalamic metabolism revealed by 1H-MR spectroscopy,
+    paragraph 2; Table S3
+  quote: No differences were observed in other metabolites examined, including glucose, lipids, and
+    other macromolecules
+  criterion: A claim of absence, judged on the paper's test, the two-way ANOVA with Bonferroni
+    comparisons of Table S3. Reproduced when no other metabolite has corrected p < 0.05.
+- id: mrs-serine-detected
+  statement: At 17.2 T serine is resolved in the hypothalamic spectrum of every animal.
+  source: Results, Apparent sex differences in hypothalamic metabolism revealed by 1H-MR spectroscopy,
+    paragraph 1; Figure 9b
+  quote: serine, a metabolite that was not reliably detected by ... 1H-MRS previously, was clearly
+    resolved in every animal’s MRS spectrum
+  expected:
+  - quantity: serine, females
+    value: 1.858
+    tolerance: 0.099
+    unit: mmol/L
+  - quantity: serine, males
+    value: 1.674
+    tolerance: 0.167
+    unit: mmol/L
+  criterion: Values and SEM from Table S3. "Resolved" is not defined; the reading fixed here is the
+    LCModel standard deviation (%SD) of serine below 20%, the bound the Reporting Summary uses to drop
+    values. Reproduced when this holds in every animal and the means are within tolerance.
