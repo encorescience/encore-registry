@@ -195,10 +195,8 @@ outcomes:
     (none holds an age; participant_recode is the participant number plus 1000 for adults) and the
     text of the four knitted analyses (Analytical scripts/*.html), which hold only the critical-angle
     computations and the regressions and variance partitioning. The project's other files are
-    stimulus images, practice videos, the .Rmd and .py scripts and Raw data/Individual plots.pdf,
-    whose only text, opened while preparing and not in the notebook, is the caption "GLM fitting
-    from individual data were plotted for (A) Experiment 1A; (B) Experiment 1B; (C) Experiment 2A;
-    (D) Experiment 2B"; it has no wiki or README.
+    stimulus images, practice videos, the .Rmd and .py scripts and Raw data/Individual plots.pdf, a
+    file of plots that the notebook does not read; the project has no wiki or README.
 - claim: si-adults-no-order-effect
   outcome: blocked
   blocked_by: data_missing
@@ -302,10 +300,13 @@ outcomes:
   deviations:
   - Retrained models, as for fig2-models-closer-and-above.
   - Assumed that the paper's differences are means of the resample PSEs and judged them on the
-    retrained resample PSEs, not on the deposited aggregated PSEs; the paper does not say which. The
-    paper's printed differences follow the resample means where the two differ (2B centroid 3.84
-    against 3.84 here and 3.43 deposited; 2A height -12.63 against -12.65 and -11.67), though the
-    deposited ResNet-50 2B difference (8.85) is the closer to the paper's 8.8.
+    retrained resample PSEs, not on the deposited aggregated PSEs; the paper does not say which, and
+    the claims file's opening comment puts the dataset's model outputs first where it holds them.
+    The evidence is mixed. For base, centroid, height and T/B ratio the paper's printed differences
+    are closer to the resample means than to the deposited ones in both experiments (2B centroid
+    3.84 against 3.84 here and 3.43 deposited; 2A height -12.63 against -12.65 and -11.67). For
+    ResNet-50 the deposited differences are the closer ones in both (2A 10.10 against 10.39, paper
+    8.40; 2B 8.85 against 10.00, paper 8.8).
 - claim: geometric-regression
   outcome: reproduced
   notebook: reproduce_liu_2024.ipynb
@@ -347,8 +348,8 @@ outcomes:
     predictors within rows (reading b) gives the adults p = 0.14 to 0.18. With the paper's code's
     choices (adjusted R2 and 130 rows for both groups, from commonality_analysis_OSF.html) the shared
     shares are 93.13% and 93.93%, the differences 3.79% and 1.18% of the total variance, and the
-    children's reading (a) p is 0.061, 0.047, 0.056, 0.050 and 0.050 over the five seeds, so it
-    straddles 0.05 there too.
+    children's reading (a) p is 0.0609, 0.0470, 0.0559, 0.04995 and 0.04995 over the five seeds,
+    below 0.05 under three of the five, so it straddles 0.05 there too.
   deviations:
   - The permutation scheme is not described in the paper, and the knitted output of its variance
     partitioning has no permutation test; reading (a) meets the criterion and (b) does not, and the
@@ -356,6 +357,7 @@ outcomes:
     the paper's code uses, tests its fractions (permu.hp).
 - claim: resnet-regression-vpa
   outcome: reproduced
+  assumed: true
   notebook: reproduce_liu_2024.ipynb
   output: claim:resnet-regression-vpa
   measured:
@@ -373,6 +375,13 @@ outcomes:
     knitted output's 84.13 and 83.21) and the smallest pairwise p 0.114.
     Without the answer among the features ResNet-50 fits with R2 = 0.22 and 0.23 and shares 24% and
     27%, so the claim rests on that column (finding 6).
+  deviations:
+  - Assumed that the paper's ResNet-50 SVM was given the deposited 90% table with its `fall`
+    column. Computational_script.py fits it on every column of `ob_feats`, which the script never
+    defines (line 643), so the table is inferred, not shown. The basis is that the Methods say the
+    correct outputs were appended to the features and that only with the column are the deposited
+    ResNet-50 PSEs reproduced (median difference 0.64 degrees, against 20 to 25 without it). Without
+    the column the claim fails (R2 0.22 and 0.23).
 - claim: fig5-resnet-geometry-correlation
   outcome: reproduced
   notebook: reproduce_liu_2024.ipynb
@@ -461,8 +470,10 @@ findings:
   about: data
   severity: critical
   statement: labels_adjusted.csv gives the wrong base and top radii for Experiment 1A objects three
-    and four. It gives base_r 0.6 and top_r 1.0 for both (narrow end down), and the .Rmd and its
-    knitted output print the same, but the stimulus images show both standing on the wide end - the
+    and four. It gives base_r 0.6 and top_r 1.0 for both (narrow end down). For object three the
+    .Rmd and its knitted output print the same; for object four they print bottom radius 0.8 and top
+    radius 1, so the file's base 0.6 matches neither them nor the images. The stimulus images show
+    both objects standing on the wide end - the
     object's width at its top over its width at its bottom is 0.59 and 0.80 (0.06 and 0.31 for
     objects one and two, whose labels are right), so object three has base 1 and top 0.6 and object
     four base 1 and top 0.8. The centroid heights and critical angles of the file (38.55 and 28.36
@@ -758,3 +769,196 @@ verifications:
     response: Changed to not_reproduced. The two parts that fail are the claim's contrast between the
       ranges and the correct-trial difference, and both fail under every reading, so the result
       differs from the paper's, not only weaker.
+- date: '2026-12-21'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: The full re-executed notebook after the round-1 revision, with its conclusion cells and
+    summary, the README and this attempt record (round 2). Cell numbers in the reasons are those of
+    that notebook.
+  results:
+  - claim: fig2-humans-underestimate
+    agrees: true
+    outcome: reproduced
+    reason: Agree (cell 25).
+    response: No change.
+  - claim: fig2-adults-more-accurate-than-children
+    agrees: true
+    outcome: reproduced
+    reason: Agree (cell 28).
+    response: No change.
+  - claim: fig2-models-closer-and-above
+    agrees: true
+    outcome: not_reproduced
+    reason: Agree (cell 34). Even when the readings are mixed, at most two models (Centroid, ResNet50)
+      are both above the ground truth and closer to it than humans.
+    response: No change.
+  - claim: fig3b-exp1a-linear-trend
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agree (cell 37). Under the paper-ratio variant the coefficients match. That scale is not
+      a claims reading, and this is a gap in the claims file. Remaining point - under the paper's
+      implied scale both would be reproduced in 1A; this is a gap in the claims file, asked of a
+      reader.
+    response: No change; the scale stays asked of a reader in questions/liu-2024-object.yaml.
+  - claim: fig3b-exp1b-linear-trend
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agree (cell 37), as for 1A. Under the paper's implied scale it would be reproduced in 1B
+      under the point readings; a gap in the claims file, asked of a reader.
+    response: No change; asked of a reader.
+  - claim: fig3b-exp2a-no-object-difference
+    agrees: true
+    outcome: reproduced
+    reason: Agree (cell 40).
+    response: No change.
+  - claim: fig3b-exp2b-object-by-age
+    agrees: true
+    outcome: reproduced
+    reason: Agree. The assumption (type III, unweighted means) is stated. It is reasonable because it
+      gives the paper's within-subject F values of 140.60, 72.68, 0.83 and 4.58 (cells 40, 43, 49,
+      52). Remaining point - the object part holds only with unweighted means; it is marked assumed.
+    response: No change.
+  - claim: sfig1-adults-more-accurate
+    agrees: true
+    outcome: reproduced
+    reason: Agree (cell 46).
+    response: No change.
+  - claim: si-exp1a-age-interaction
+    agrees: true
+    outcome: reproduced
+    reason: Agree (cell 49).
+    response: No change.
+  - claim: si-exp1b-no-age-effect
+    agrees: true
+    outcome: reproduced
+    reason: Agree (cell 52).
+    response: No change.
+  - claim: si-exp2b-children-lower-both
+    agrees: true
+    outcome: reproduced
+    reason: Agree (cell 55).
+    response: No change.
+  - claim: si-children-age-no-difference
+    agrees: true
+    outcome: blocked
+    reason: Agree. Cell 15 prints every column of all nine tables, and cell 16 shows that the knitted
+      html files hold no age, order or height-check analysis. The record's statement about `Raw
+      data/Individual plots.pdf` ("whose only text ... is the caption ...") is supported by no
+      notebook output; the record says so itself.
+    response: The unsupported statement of the PDF's content is removed from the notes, which now
+      say only that the notebook does not read that file. The block rests on the nine tables and the
+      knitted analyses that the notebook prints.
+  - claim: si-adults-no-order-effect
+    agrees: true
+    outcome: blocked
+    reason: Agree (cells 15 and 16, as for si-children-age-no-difference).
+    response: No change.
+  - claim: exp2a-height-check
+    agrees: true
+    outcome: blocked
+    reason: Agree (cells 15 and 16, as for si-children-age-no-difference).
+    response: No change.
+  - claim: fig3c-exp1a-model-trends
+    agrees: true
+    outcome: not_reproduced
+    reason: Agree (cell 59). The base trend is p < 1e-9 under every seed. Remaining point - with 1000
+      or more resample PSEs per object, the paper's base p = 0.092 cannot be reached, so the
+      not-reproduced outcome comes partly from the reading.
+    response: No change; the notes already say that the base p cannot be reached under the claims
+      file's readings.
+  - claim: fig3c-exp1b-model-trends
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agree (cell 59). T/B ratio is out of tolerance under both units.
+    response: No change.
+  - claim: fig3c-exp2a-models
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agree, seed sensitive (cell 62). Under seed +2000 all five values fall within tolerance
+      (ResNet 9.23 against <= 9.24). Cell 63's "The paper's differences follow the means of the
+      resample PSEs" holds for height, base and T/B ratio; for ResNet-50 the deposited values are
+      closer in both 2A and 2B (cell 62).
+    response: Outcome kept. Cell 63 now says that the paper's differences are closer to the resample
+      means for base, centroid, height and T/B ratio and to the deposited ones for ResNet-50 in both
+      experiments (2A 10.10 against 10.39, paper 8.40; 2B 8.85 against 10.00, paper 8.8), so the
+      evidence is mixed and the reading is an assumption.
+  - claim: fig3c-exp2b-models
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agree; the assumption (the retrained resample means govern) is stated. It is defensible,
+      because the criterion says "under one model-PSE reading". However, the claims file's opening
+      comment says the model claims "rest on the dataset's model outputs if it holds them". The
+      deposited `qp_thresholds.csv` differences give wrong signs for height (0) and T/B ratio
+      (-0.52), so on the dataset's own outputs this claim would be not reproduced. The evidence that
+      the paper used resample means is mixed; ResNet-50 is closer to the deposited values in both 2A
+      (10.10 against 10.39, paper 8.40) and 2B (8.85 against 10.00, paper 8.8).
+    response: Outcome kept as verified, still marked assumed. The deviation now names the claims
+      file's opening comment and gives the mixed evidence, ResNet-50 included; the notes already say
+      that on the deposited outputs the claim would be not reproduced. No change is proposed - the
+      four geometric models' differences follow the resample means in both experiments, and the
+      criterion allows any one model-PSE reading. The question stays a finding for the authors
+      (finding 12).
+  - claim: geometric-regression
+    agrees: true
+    outcome: reproduced
+    reason: Agree (cell 65).
+    response: No change.
+  - claim: fig4ab-vpa-centroid-height
+    agrees: true
+    outcome: reproduced
+    reason: Agree, seed sensitive (cell 68). The children's p is below 0.05 under 2 of the 5 seeds.
+      Cell 69 and the record's notes give "0.061, 0.047, 0.056, 0.050 and 0.050", but cell 68 prints
+      0.04995 twice; under the paper code's choices (adjusted R2, 130 rows) the children's p is
+      therefore below 0.05 under 3 of the 5 seeds. "Straddles 0.05" remains true, but the rounding
+      hides which side.
+    response: Cell 69 and the notes now give 0.0609, 0.0470, 0.0559, 0.04995 and 0.04995, below 0.05
+      under three of the five seeds. Outcome kept.
+  - claim: resnet-regression-vpa
+    agrees: true
+    outcome: reproduced
+    reason: Agree (cell 71), but the outcome rests on an assumption that is not marked. The `fall`
+      column is taken as an SVM input because `ob_feats` is "never defined" in the script (cell 20,
+      line 643). That is an inference. Without the column, R2 is 0.22. This should be marked as
+      assumed. The README's "as the script and the Methods do" is not shown; the script's use of
+      `fall` is inferred.
+    response: The outcome now carries `assumed true` with a deviation that states the inference and
+      its basis; cell 72, the summary and the README call it an assumption, and the README says the
+      script's use of the column is inferred as far as the deposited files show.
+  - claim: fig5-resnet-geometry-correlation
+    agrees: true
+    outcome: reproduced
+    reason: Agree (cell 74). Remaining point - the 15 components are taken from the file, not
+      recomputed.
+    response: No change; the deviation says so, and recomputing needs the ResNet-50 weights and the
+      paper's image preprocessing.
+  - claim: si-rt-no-simulation-effect
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agree (cell 77).
+    response: No change.
+  - claim: si-rt-proportion-of-falling
+    agrees: true
+    outcome: not_reproduced
+    reason: Agree (cell 80).
+    response: No change.
+  findings:
+  - finding: 5
+    agrees: true
+    reason: The named cell (finding-object-geometry, cell 18) shows what the finding states - the
+      labels give base_r 0.6 and top_r 1 for both objects; in the stimulus images top over bottom
+      width is 0.59 and 0.80 and height over bottom width 1.56 and 2.09, which matches the wide end
+      down; objects one and two check out; the file's critical angles (38.55, 28.36) are the
+      wide-end-down ones and the human PSE means (31.3 to 39.5) agree with them; the 2A cylinder's
+      radius 1.41 against the critical angle's radius 1 is shown in cell 7. One inaccuracy - the
+      claim that the knitted output "prints the same" is wrong for object four (cell 16 shows
+      bottom radius 0.8), so the labels file's 0.6 for object four matches neither the knitted
+      output nor the images. The finding gives no versions and no fixed_in. Critical is right - the
+      values are wrong, and nothing in the CSV shows it; they look plausible, and finding the error
+      takes a frustum-centroid recomputation or measuring the images. Any analysis that takes base_r
+      and top_r as given, including the paper's base and T/B ratio models, is trained on wrong
+      inputs for these two objects.
+    response: Severity kept at critical. The statement now says that the .Rmd and knitted output
+      print the file's radii for object three only, and bottom radius 0.8 for object four, so that
+      the file's base 0.6 for object four matches neither; the notebook's conclusion, summary and
+      README no longer call object four a swap. No versions or fixed_in are given because only the
+      pinned version was read.

@@ -25,7 +25,7 @@ Every file is pinned at its OSF version and checked against its SHA-256.
 | Models' PSE differences in Experiment 2B | Partially reproduced (assumption) |
 | The geometric models together fit human responses; centroid and height are the significant predictors | Reproduced |
 | Variance partitioning of centroid and height | Reproduced (seed sensitive) |
-| ResNet-50 fits human responses and shares most of its variance with centroid and height | Reproduced, only with the correct answer among the SVM's features |
+| ResNet-50 fits human responses and shares most of its variance with centroid and height | Reproduced (assumption: the correct answer among the SVM's features) |
 | ResNet-50's components correlate most with the centroid | Reproduced |
 | Reaction times do not differ between ground and table responses | Partially reproduced |
 | Reaction times and the proportion of falling responses | Not reproduced |
@@ -36,7 +36,9 @@ reasoning and the differences from the paper's method.
 The deposited PSE tables are logistic fits of the deposited trials, and with them the paper's ANOVAs
 and contrasts come out to the printed digit. The models were retrained from the deposited features
 with the settings of the paper's script; the deposited ResNet-50 PSEs are reproduced only when the
-SVM is given the correct answer as a feature, as the script and the Methods do. The attempt record,
+SVM is given the correct answer as a feature, as the Methods say and, as far as the deposited files
+show, the script does (it fits on a table it never defines, inferred to be the deposited one that
+holds the answer). The attempt record,
 with the reasons and the differences from the paper's method, is
 [`attempts/liu-2024-object-01.yaml`](../../attempts/liu-2024-object-01.yaml).
 
@@ -46,7 +48,8 @@ refits of the trials, the ground-truth critical angles against the paper's scrip
 codes mark the objects shown (PSEs against critical angles, with the labels shuffled as a control),
 repeated recordings (shared reaction times), every column of the nine tables and the content of the
 paper's knitted analyses, and which end of each 1A object is down in the stimulus images (the
-labels file's radii of objects three and four are swapped).
+labels file gives base 0.6 and top 1 for objects three and four, where the images show base 1 with
+top 0.6 and base 1 with top 0.8).
 
 - `reproduce_liu_2024.ipynb`: the analysis. It takes about eight minutes, most of it retraining
   the models under five seeds.
