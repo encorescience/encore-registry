@@ -23,9 +23,9 @@ A failure to reproduce here may be a failure of this attempt, not of the paper: 
 reasoning and the differences from the paper's method.
 
 The paper does not name its excluded participants; the sample is reconstructed as the unique set
-whose Table 1 statistics match (younger 305, older 357 and 370 dropped), and every analysis is also
-shown on all participants and re-run on the 15 samples within 0.1 of Table 1, which show which
-outcomes depend on the choice. The EEG files have no `.vhdr` or `.vmrk`, so no ERP can be computed.
+whose Table 1 statistics match (younger 305, older 357 and 370 dropped). Every analysis is also
+shown on all participants, and the eight behavioural claims after cognitive-tests are re-run on the
+15 samples within 0.1 of Table 1, which show which outcomes depend on the choice. The EEG files have no `.vhdr` or `.vmrk`, so no ERP can be computed.
 The attempt record, with the reasons and the differences from the paper's method, is
 [`attempts/braunwarth-2026-01.yaml`](../../attempts/braunwarth-2026-01.yaml).
 
@@ -34,9 +34,9 @@ participants in each file; trials per participant, block and condition, objects 
 invalid-feedback rate and response window against the Methods; accuracy against response and
 correct key; how timeouts are coded; duplicate recordings (behaviour and EEG); the layout of the EEG
 binary files; whether any EEG channel carries the task's events (one file read whole, with a
-positive control); the first languages of the reconstructed sample against Table 1.
+positive control and, as the null, the onsets of ten other participants); the first languages of the reconstructed sample against Table 1.
 
-- `reproduce_braunwarth_2026.ipynb`: the analysis. It takes about a minute, streaming about 170 MB
+- `reproduce_braunwarth_2026.ipynb`: the analysis. It takes about three minutes, streaming about 170 MB
   (one EEG file is read whole).
 - `braunwarth.py`: loading the files at their pinned versions, the trial table, the sample
   reconstruction, cell means, the split-plot ANOVA (type II and III, Greenhouse-Geisser, Mauchly)
