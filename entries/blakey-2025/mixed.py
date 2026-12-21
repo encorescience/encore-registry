@@ -16,6 +16,8 @@ locked Python environments, so this module implements the same objective functio
   the covariance of the variance parameters (theta, sigma) is twice the inverse of the Hessian
   of the deviance in those parameters, and the gradient of the contrast's variance in them gives
   the denominator degrees of freedom; multi-df tests use the eigen-decomposition of L C L'.
+- Kenward-Roger standard errors and df as pbkrtest computes them (vcovAdj, Lb_ddf), with the
+  arguments emmeans passes for an ML fit (`kenward_roger`).
 
 Random effects: each term of a model is (group codes, an n x k matrix of the term's columns,
 correlated or not). A correlated term (lme4 `|`) has a k x k lower-triangular factor; an
@@ -146,6 +148,30 @@ def diagonal_start(S, value):
     return np.where(np.isfinite(S.theta_lower), value, 0.0)
 
 
+def _boundary_restarts(f, res, ntheta_lower, bounds, opts, step=0.1, rounds=10):
+    """Restart L-BFGS-B from the best fit with each variance parameter that sits on its bound of
+    0 moved to `step`, one at a time, keeping any lower deviance, until no restart improves it.
+
+    A diagonal element of theta at 0 has a zero derivative there (the deviance is even in it), so a
+    gradient method that reaches it cannot leave it, though a fit with that element away from 0
+    may be lower; lme4's derivative-free bobyqa does leave it. The step is a standard choice: it
+    moves the start, not the minimum, and any restart is kept only if it lowers the deviance.
+    """
+    lower = np.asarray(ntheta_lower)
+    on_bound = lambda x: [k for k in range(len(lower)) if lower[k] == 0 and abs(x[k]) < 1e-4]
+    for _ in range(rounds):
+        improved = False
+        for k in on_bound(res.x):
+            s0 = np.array(res.x, float)
+            s0[k] = step
+            r = optimize.minimize(f, s0, jac=True, method="L-BFGS-B", bounds=bounds, options=opts)
+            if r.fun < res.fun - 1e-7:
+                res, improved = r, True
+        if not improved:
+            break
+    return res
+
+
 # ---------------------------------------------------------------- binomial GLMM (Laplace)
 
 def _bern_dev(y, eta):
@@ -200,7 +226,7 @@ class GLMMFit:
         return {n: (b, s, zz, 2 * stats.norm.sf(abs(zz))) for n, b, s, zz in zip(self.names, self.beta, se, z)}
 
 
-def fit_glmm(X, names, y, S: Structure, theta0=None, maxiter=3000):
+def fit_glmm(X, names, y, S: Structure, theta0=None, maxiter=3000, restarts=False):
     """Fit a binomial GLMM by minimising the Laplace deviance over (theta, beta).
 
     Starts: theta as lme4 starts it (1 on the diagonals, 0 elsewhere) or, when `theta0` is given,
@@ -208,7 +234,8 @@ def fit_glmm(X, names, y, S: Structure, theta0=None, maxiter=3000):
     beta starts from the GLM without random effects. The best fit is restarted once and the lowest
     deviance kept. The starts are fixed, so the fits involve no random draws; they are several
     because the deviance surface of these models has local minima (lme4's single bobyqa run
-    stops in them too: see the notebook).
+    stops in them too: see the notebook). With `restarts`, the fit is then restarted from each
+    variance parameter on its bound of 0 (`_boundary_restarts`).
     """
     X = jnp.asarray(X, float)
     y = jnp.asarray(y, float)
@@ -281,6 +308,8 @@ def fit_glmm(X, names, y, S: Structure, theta0=None, maxiter=3000):
     r = optimize.minimize(f, res.x, jac=True, method="L-BFGS-B", bounds=bounds, options=opts)
     if r.fun < res.fun:
         res = r
+    if restarts:
+        res = _boundary_restarts(f, res, np.concatenate([S.theta_lower, np.full(p, -np.inf)]), bounds, opts)
     par = res.x
     state["u"] = jnp.zeros(S.q)
     theta, beta = par[:S.ntheta], par[S.ntheta:]
@@ -386,12 +415,13 @@ class LMMFit:
         return {n: (b, s, b / s) for n, b, s in zip(self.names, self.beta, se)}
 
 
-def fit_lmm(X, names, y, S: Structure, reml=False, theta0=None, maxiter=5000):
+def fit_lmm(X, names, y, S: Structure, reml=False, theta0=None, maxiter=5000, restarts=False):
     """Fit an LMM by minimising lme4's profiled deviance over theta.
 
     Starts: lme4's start, theta at 0.1, 0.5 and 2 on the diagonals (0 elsewhere), and, when
     `theta0` is given, the estimate of a related model; the lowest deviance is kept. Fixed starts,
-    no random draws.
+    no random draws. With `restarts`, the best fit is then restarted from each variance parameter
+    on its bound of 0 (`_boundary_restarts`).
     """
     Xj = jnp.asarray(X, float)
     yj = jnp.asarray(y, float)
@@ -406,14 +436,16 @@ def fit_lmm(X, names, y, S: Structure, reml=False, theta0=None, maxiter=5000):
 
     bounds = [(lo if np.isfinite(lo) else None, None) for lo in S.theta_lower]
     best = None
+    opts = {"maxiter": maxiter, "maxfun": 4 * maxiter, "ftol": 1e-13, "gtol": 1e-7}
     starts = [S.theta_start] + [diagonal_start(S, v) for v in (0.1, 0.5, 2.0)]
     if theta0 is not None:
         starts.append(np.asarray(theta0, float))
     for s0 in starts:
-        res = optimize.minimize(f, s0, jac=True, method="L-BFGS-B", bounds=bounds,
-                                options={"maxiter": maxiter, "maxfun": 4 * maxiter, "ftol": 1e-13, "gtol": 1e-7})
+        res = optimize.minimize(f, s0, jac=True, method="L-BFGS-B", bounds=bounds, options=opts)
         if best is None or res.fun < best.fun:
             best = res
+    if restarts:
+        best = _boundary_restarts(f, best, S.theta_lower, bounds, opts)
     th = jnp.asarray(best.x)
     beta, u, pwrss, ldL2, ldRX2, RX = _lmm_parts(S, th, Xj, yj)
     sigma2 = float(pwrss) / (n - p if reml else n)
@@ -481,13 +513,18 @@ def tukey_p(t, df, k=3):
 
 # ---------------------------------------------------------------- Kenward-Roger (pbkrtest)
 
-def kenward_roger(fit: LMMFit, L, w_factor=2.0):
+def kenward_roger(fit: LMMFit, L, w_factor=2.0, V0=None):
     """Kenward-Roger adjusted covariance of beta and denominator df for L beta (Kenward & Roger
     1997, Biometrics 53; as pbkrtest's vcovAdj and Lb_ddf compute them, which emmeans uses for
     lmer models). `fit` must be a REML fit (pbkrtest refits an ML model with REML). Variance
     parameters are the variances and covariances of each random-effects term and the residual
     variance; those estimated at 0 are kept, as pbkrtest keeps them. W is the inverse of the
     expected information, 1/2 tr(P G_i P G_j).
+
+    `V0`: the unadjusted covariance of beta used in the df (pbkrtest's Lb_ddf(L, V0, Vadj)).
+    emmeans, given an ML fit, passes that fit's vcov as V0 and takes Vadj (with P and W) from
+    the REML refit (emmeans, emm_basis.merMod: unadjV = vcov(object), adjV =
+    pbkrtest::vcovAdj(object), which refits with REML). Default: Phi of `fit`.
 
     Returns (adjusted covariance of beta, list of (estimate, SE, df) for the rows of L).
     """
@@ -526,7 +563,7 @@ def kenward_roger(fit: LMMFit, L, w_factor=2.0):
     Q = {}
     for i in range(m):
         for j in range(i, m):
-            Qij = SiX.T @ G[i] @ H[j] @ X       # X' S^-1 G_i S^-1 G_j S^-1 X
+            Qij = SiX.T @ G[i] @ H[j] @ SiX     # X' S^-1 G_i S^-1 G_j S^-1 X
             Q[i, j] = Qij
             ktr = np.sum(H[i] * H[j].T)
             v = ktr - 2 * np.sum(Phi * Qij) + np.sum((Phi @ P[i]) * (Phi @ P[j]).T)
@@ -539,12 +576,13 @@ def kenward_roger(fit: LMMFit, L, w_factor=2.0):
             U += W[i, j] * (Qij - P[i] @ Phi @ P[j])
     PhiA = Phi + 2 * Phi @ U @ Phi
     out = []
+    V0 = Phi if V0 is None else np.asarray(V0, float)
     L = np.atleast_2d(np.asarray(L, float))
     for row in L:
         l = row[None, :]
         q = 1
-        Theta = l.T @ np.linalg.inv(l @ Phi @ l.T) @ l
-        TPh = [Theta @ Phi @ Pi @ Phi for Pi in P]
+        Theta = l.T @ np.linalg.inv(l @ V0 @ l.T) @ l
+        TPh = [Theta @ V0 @ Pi @ V0 for Pi in P]
         A1 = sum(W[i, j] * np.trace(TPh[i]) * np.trace(TPh[j]) for i in range(m) for j in range(m))
         A2 = sum(W[i, j] * np.trace(TPh[i] @ TPh[j]) for i in range(m) for j in range(m))
         B = (A1 + 6 * A2) / (2 * q)
@@ -558,3 +596,8 @@ def kenward_roger(fit: LMMFit, L, w_factor=2.0):
         ddf = 4 + (q + 2) / (q * rho - 1)
         out.append((float(row @ fit.beta), float(np.sqrt(row @ PhiA @ row)), float(ddf)))
     return PhiA, out
+
+
+def lmm_deviance(X, y, S: Structure, theta, reml=False):
+    """lme4's profiled ML (or REML) deviance of an LMM at a given theta, as fit_lmm minimises it."""
+    return float(_lmm_dev(S, jnp.asarray(theta, float), jnp.asarray(X, float), jnp.asarray(y, float), reml))

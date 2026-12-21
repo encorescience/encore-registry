@@ -8,8 +8,8 @@ memory, and their SHA-256 is checked. Nothing is written to disk.
 
 The paper's analysis script (Analysis/ARED_analysis_kids_dogs_pigs_MODELS_OSF.R, version 4) starts
 from objects stored in an R workspace (ared, first_exposures, ared.c1, aredt) that it does not
-build. The workspace cannot be parsed in Python (it holds byte-compiled R closures), so the
-objects are rebuilt here from the trial table, following the script and the paper:
+build. They are rebuilt here from the trial table, following the script and the paper, and
+checked against the workspace, which rdata.py reads (the notebook shows they hold the same trials):
 
 - `demo_trials`: included subjects (c4follow == "yes"; Method, Procedure: following the evidence
   in at least three of the first four crouching trials with the Demonstrator), the Reliable
@@ -27,7 +27,9 @@ objects are rebuilt here from the trial table, following the script and the pape
   data's preferred_informant (children) or the informant touched first (dogs, pigs).
 
 Model variables follow the script: action as a number -1, 0, 1 (crouching, lifting, sound; lines
-123 and 159); dummy variables used in random slopes centred on the model data (lines 146 to 150);
+123 and 159; the first-trial latency models code it 1, 2, 3, as the workspace's hes1.data and the
+stored fits made on it do, though the script's line 1276 recodes it: an assumption the notebook
+states and runs both ways); dummy variables used in random slopes centred on the model data (lines 146 to 150);
 treatment-coded fixed effects with R's reference levels (informant "Reliable B", species "dog",
 side "Left", peeking "no peeking").
 """
@@ -278,3 +280,59 @@ def trend_vector(names, species):
     """Coefficient vector of the slope over action of one species (emtrends), averaged over
     informant and action side; the slope does not depend on the value of action."""
     return emm_vector(names, species, 1.0) - emm_vector(names, species, 0.0)
+
+
+# ---------------------------------------------------------------- the script's stored lme4 fits
+
+_LME4_PART = {"(Intercept)": "(Intercept)", "informant_role.Unreliable": "U", "species.pig": "pig",
+              "species.human": "human", "action_num": "a", "action.side.Right": "side",
+              "peeked.peeking": "peeking", "task_count": "task", "trial_count.task": "trial",
+              "transfer_reliable_side.Right": "side"}
+
+
+def lme4_theta(S, model):
+    """The theta of a stored lme4 fit (an `RS4` from rdata.load_workspace), rearranged into this
+    module's Structure `S`, so that mixed.py's deviance can be evaluated at lme4's estimate.
+
+    lme4 orders its terms by grouping factor and, for a correlated term, holds the lower triangle
+    of its factor column by column; the columns of a term are matched to `S` by name. A
+    correlated factor is rebuilt from the covariance it implies (Cholesky, after the columns are
+    put in the order of `S`), which leaves the model's covariance unchanged.
+    """
+    a = model.attributes
+    cnms = a["cnms"]
+    groups = list(cnms.attributes["names"].values)
+    th = np.asarray(a["theta"].values, float)
+    cov = {}            # (group, ours colname) -> variance, or (group, i, j) for correlated terms
+    pos = 0
+    for g, cols in zip(groups, cnms.values):
+        names = [":".join(_LME4_PART[p] for p in c.split(":")) for c in cols.values]
+        k = len(names)
+        T = np.zeros((k, k))
+        idx = [(i, j) for j in range(k) for i in range(j, k)]  # column-major lower triangle
+        for (i, j), v in zip(idx, th[pos:pos + len(idx)]):
+            T[i, j] = v
+        pos += len(idx)
+        C = T @ T.T
+        for i in range(k):
+            for j in range(k):
+                cov[g, names[i], names[j]] = C[i, j]
+    out = []
+    for t in S.terms:
+        g = t.name
+        k = t.k
+        C = np.array([[cov.get((g, a_, b_), 0.0) for b_ in t.colnames] for a_ in t.colnames])
+        if t.correlated:
+            w, V = np.linalg.eigh(C)
+            C = (V * np.clip(w, 0, None)) @ V.T + 1e-14 * np.eye(k)
+            T = np.linalg.cholesky(C)
+            out.extend(T[np.tril_indices(k)])
+        else:
+            out.extend(np.sqrt(np.clip(np.diag(C), 0, None)))
+    return np.array(out)
+
+
+def lme4_devcomp(model):
+    """The `devcomp$cmp` values of a stored lme4 fit (dev, REML, sigmaML, ...), as a dict."""
+    cmp = model.attributes["devcomp"].values[0]
+    return dict(zip(cmp.attributes["names"].values, np.asarray(cmp.values, float)))
