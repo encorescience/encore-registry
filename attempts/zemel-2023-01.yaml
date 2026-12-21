@@ -29,6 +29,14 @@ inputs:
     XP_041568942.1, XP_041568942.2 and XP_041568943.1.
   source: https://www.ncbi.nlm.nih.gov/protein/ (RefSeq, by accession.version, fetched with
     E-utilities efetch)
+- what: For genomics-kcnc1l-paralog, the current NCBI Gene records whose name has "potassium" and
+    "subfamily C" in ten species (Anna's hummingbird, peregrine falcon, kakapo, green anole, zebra
+    finch, canary, human, mouse, Xenopus tropicalis, zebrafish), searched with E-utilities esearch
+    on the run date, and the longest RefSeq protein of each gene, linked with elink and fetched by
+    accession.version. The executed notebook lists every gene and accession.version used; the
+    search itself is not pinned, as NCBI Gene has no versions.
+  source: https://www.ncbi.nlm.nih.gov/gene/ and https://www.ncbi.nlm.nih.gov/protein/ (E-utilities
+    esearch, esummary, elink and efetch)
 outcomes:
 - claim: fig1f-soma-area-similar
   outcome: reproduced
@@ -79,28 +87,28 @@ outcomes:
     below 1 um2), so significance and direction hold. At these sample sizes the paper's p = 7.8e-16
     corresponds to D = 0.157, so its D and p do not agree with each other either.
 - claim: figs1e-spine-density-profile
-  outcome: reproduced
-  assumed: true
+  outcome: partially_reproduced
   notebook: reproduce_zemel_2023.ipynb
   output: claim:figs1e-spine-density-profile
   notes: In 10 um bins both profiles are low near the soma (RA 0.100, AId 0.262 spines/um), peak (RA
     0.452 at 70 um, AId 0.805 at 50 um) and fall distally (RA 0.044, AId 0.000 in the last bin).
-    Counting any bin above both neighbours as a local maximum (readings 1 and 2), RA has 0.444 at 50
-    um, on the main peak's plateau, and 0.258 at 120 um, and AId has 0.682 at 90 um and 0.599 at
-    110 um, all above half the main peak, which would make the claim not reproduced. With 20 um bins
-    (reading 3), or counting only peaks with a prominence of 10% of the main one (reading 4), each
-    profile has one maximum. Question for the paper's authors. How were the average profiles of
-    Figure 1, figure supplement 1E computed (per branch or over points, binned or smoothed, over
-    what width)?
+    The criterion's rule (any local maximum in 10 um bins above half the main one, readings 1 and 2)
+    fails in both. RA has 0.444 at 50 um, above the 60 um bin by 0.00005 (0.44382 against 0.44377),
+    and 0.258 at 120 um; AId has 0.682 at 90 um and 0.599 at 110 um. Averaging per run of
+    increasing distance before averaging over runs gives the same (RA 0.444 at 50 um; AId 0.675 at
+    90 um and 0.537 at 120 um). Only variants that depart from the criterion pass, 20 um bins
+    (reading 3) or a 10% prominence rule (reading 4). The rise and fall hold, the single maximum as
+    the criterion defines it does not, so the claim holds in part. Question for the paper's
+    authors. How were the average profiles of Figure 1, figure supplement 1E computed (per branch
+    or over points, binned or smoothed, over what width)?
   deviations:
   - The sheet has no branch column, so the profile is averaged over all points in each 10 um bin,
     not per branch; distance runs give 59 RA and 53 AId runs where the legend gives 96 and 95
     branches.
-  - Assumption. What counts as a second local maximum is not fixed by the paper, which judges
-    unimodality by eye, or by the claims file. Reading 4 (prominence of at least 10% of the main
-    peak, 10 um bins) is adopted, since a bin-to-bin fluctuation on a plateau or in a sparse tail is
-    not a second mode. Readings 1 and 2 give not reproduced, readings 3 and 4 reproduced; all four
-    are shown.
+  - The outcome follows the criterion's 10 um bins and its count of any local maximum (readings 1
+    and 2). A run of equal bins counts once. Readings 3 (20 um bins) and 4 (10% prominence) depart
+    from the criterion and are shown as variants; both give a single maximum. A per-run average is
+    shown as a further variant.
 - claim: supp1-shutu-surface-areas
   outcome: blocked
   blocked_by: data_missing
@@ -223,7 +231,8 @@ outcomes:
   - 13.17
   notes: 24 C, t = 0.382, p = 0.70. 40 C with the 12 deposited AId cells, U = 14 (the paper's U), p =
     0.00055; with the 11 AId cells that have spike properties, AId 12.09 +- 2.44 Hz, U = 9, p =
-    0.00032. Both readings reproduce.
+    0.00032. Both readings reproduce. The exact distribution gives p = 0.00019 for the 12 cells,
+    the paper's p = 2e-4, so Prism probably used the exact test.
   deviations:
   - Spontaneous rate is the Table1 `AP#` column (spikes in 1 s at 0 pA), which equals the 0 pA
     column of Fig. 3B and 3D. At 40 C there are 12 AId values where Table 1 gives N = 11; the 12
@@ -329,7 +338,10 @@ outcomes:
   output: claim:fig5a-tea-evoked-rapn
   notes: RAPN interaction F(1.279, 7.672) = 27.69, p = 0.0006; AId F(1.863, 11.18) = 0.306, p = 0.73;
     both the legend's. RAPN spikes/s at +500 pA fall 35.0 +- 4.1% (reading (a)), within tolerance.
-    The instantaneous and steady-state decreases (expected 29.3 and 33.7%) could not be tested.
+    The instantaneous and steady-state decreases (expected 29.3 and 33.7%) could not be tested. The
+    criterion judges the interaction; the AId drug main effect is significant (F = 32.8, p =
+    0.0012, 14.3 +- 3.9% fewer spikes at +500 pA), where the Results say "trends, but no
+    significant effects, were seen in AId".
   deviations:
   - The dataset holds spike counts only, so two of the three percentages (instantaneous and
     steady-state frequency) are not tested; the outcome rests on the ANOVAs and the spikes/s change.
@@ -340,7 +352,10 @@ outcomes:
   notebook: reproduce_zemel_2023.ipynb
   output: claim:fig5c-4ap-evoked-rapn
   notes: RAPN interaction F(1.256, 8.794) = 41.87, p = 8.0e-5; AId F(1.133, 5.665) = 1.58, p = 0.26;
-    both the legend's. RAPN spikes/s at +500 pA fall 36.8 +- 3.9%, within 36.8 +- 10.9.
+    both the legend's. RAPN spikes/s at +500 pA fall 36.8 +- 3.9%, within 36.8 +- 10.9; the printed
+    10.9 is the SD of the per-cell changes (3.9 x sqrt(8) = 11.0), not the SEM. The AId drug main
+    effect is significant (F = 12.9, p = 0.016), with a small change at +500 pA that goes both ways
+    (22.7 +- 26.1% per cell, 4.9% in the means); the criterion judges the interaction only.
   deviations:
   - Spike counts only; the instantaneous and steady-state percentages (63.7 and 36.5%) are not
     tested.
@@ -356,7 +371,9 @@ outcomes:
     (112.6% and 99.5% under (b)). 4-AP with 12 min washout, p = 0.43 and 0.24, but only 2 of 4
     cells have a 12 min value. With 3 or 6 min washout the 4-AP spike count test gives p = 0.0079
     and 0.0093 (each cell's last washout, p = 0.028); the half-width stays above 0.05 under every
-    reading.
+    reading. The 4-AP part is fragile. It rests on 2 cells, and the readings with more cells give
+    p < 0.05 for spikes/s, though those values mostly show the drug effect persisting, not a
+    recovery. The legend gives no N for panels E and F.
   deviations:
   - The 4-AP ANOVAs at 12 min have 2 cells, the only ones with a 12 min value; the legend gives no
     N for them.
@@ -452,13 +469,14 @@ outcomes:
   notes: Local alignment of human KCNC3 with LOC115491734 isoform X1 (XP_041568942.1) gives 67.11%
     identity (X1 version 2, 67.70%; X2, 69.60%). Global alignment gives 59.08% over the alignment
     and 77.78% over the shorter sequence, both outside 61.5 to 75.2. Within the Kv3 family the
-    locus and human KCNC3 are each other's best match (local score 2211; next, KCNC1 2136), and the
+    locus and human KCNC3 are each other's best match (local score 2197; next, KCNC1 2129), and the
     local alignment begins at human residue 82, consistent with a missing N-terminus. Synteny is not
     checked. Question for the paper's authors. Which alignment and identity measure gave 68.32%, and
     on which isoforms?
   deviations:
   - Assumption. The identity measure is not stated; a Smith-Waterman alignment with BLOSUM62 and
-    BLAST's default gap costs, identities over the aligned length, is adopted as the closest reading
+    BLAST's default gap costs (existence 11, extension 1, so a gap of one residue costs 12),
+    identities over the aligned length, is adopted as the closest reading
     to the cross-species BLAST the Methods name. Global readings give values outside tolerance.
   - The proteins are the current RefSeq records by accession.version; isoform X1 version 1 is the
     one of Annotation Release 106. Biopython alignments stand in for BLAST.
@@ -474,12 +492,30 @@ outcomes:
   - The zebra finch Kv3.1b isoform is taken to be the 585 aa isoform X2, the one of human Kv3.1b's
     length; the paper does not name the accession.
 - claim: genomics-kcnc1l-paralog
-  outcome: blocked
-  blocked_by: not_runnable
-  notes: The claim rests on BLAST searches and inspection of synteny and sequence gaps across the
-    genome assemblies of many bird, reptile, amphibian and fish species (Methods, Comparative
-    genomics), a manual analysis that a notebook cannot repeat within its time limit. Nothing was
-    run.
+  outcome: reproduced
+  assumed: true
+  notebook: reproduce_zemel_2023.ipynb
+  output: claim:genomics-kcnc1l-paralog
+  notes: The three KCNC1L proteins of the legend's loci (Anna's hummingbird XP_030304976.1,
+    peregrine falcon XP_055673883.1, kakapo XP_030352550.1) are reciprocal best matches of each
+    other (local scores 2098 to 2188) and of a green anole locus, LOC100554317 (1006 to 1034;
+    for the kakapo query two anole genes align back to KCNC1L). In zebra finch, canary, human,
+    mouse, Xenopus tropicalis and zebrafish no gene annotated as a KCNC aligns back to a KCNC1L
+    locus (0 of 3 queries in each). Each KCNC1L protein's best human match is KCNC1 (868 to 880,
+    next KCNC3 820 to 832), and each of the three birds has its own KCNC1, 39.0 to 40.1% identical
+    to its KCNC1L. The synteny and sequence gap inspection were not repeated, and loci NCBI does
+    not annotate as KCNC genes (the legend's chicken and mallard loci) are not found by the search.
+  deviations:
+  - The claims file gives no criterion ("Not testable on the dataset"). The test follows two steps
+    of the Methods (Comparative genomics). It retrieves "all genes annotated as KCNCs" (here NCBI
+    Gene records named "potassium ... subfamily C") and uses "the top-scoring reciprocal
+    cross-species alignments" (Smith-Waterman, BLOSUM62, BLAST's gap costs, longest RefSeq
+    protein per gene). The synteny and gap checks of the same paragraph are not repeated.
+  - Assumption. The paper does not list the species it searched. Ten are used, the three KCNC1L
+    birds and a lizard where the paper reports KCNC1L, and two songbirds, two mammals, an amphibian
+    and a fish where it reports none. The claim is taken as reproduced when the KCNC1L loci are
+    reciprocal best matches in the first group, no gene of the second aligns back to KCNC1L, and
+    KCNC1L's best human match is KCNC1.
 - claim: fig8a-aut5-rapn-spike
   outcome: reproduced
   notebook: reproduce_zemel_2023.ipynb
@@ -583,8 +619,9 @@ findings:
 - kind: other
   about: data
   severity: minor
-  statement: The Fig.1G sheet has six unlabelled numeric cells (0 0 0 0 0 0 and 0 0 0 0 0 1) in
-    columns 65 to 70 of its second and third rows, outside the labelled table of 20 columns.
+  statement: The Fig.1G sheet has twelve unlabelled numeric cells in columns 65 to 70, outside the
+    labelled table of 20 columns, six in its second row (all 0) and six in its third (0 0 0 0 0 1).
+    No other cell outside the table is filled, so these do not extend the Sholl data past 200 um.
   notebook: reproduce_zemel_2023.ipynb
   output: finding-fig1g-stray-cells
 - kind: other
@@ -598,7 +635,11 @@ findings:
     repolarization rate is called 76% larger in RAPNs, while the printed means give 64.5% or 182%.
     The Figure 8B legend's F(5, 30) = 32.40 gives p = 3.1e-11, not the printed 3.1e-12. The Figure
     1, figure supplement 1D legend's D = 0.19 and p = 7.8e-16 do not agree at 1194 and 1824 spines
-    (that p corresponds to D = 0.157).
+    (that p corresponds to D = 0.157). In the Results' 36.8 +- 10.9% for 4-AP in RAPNs (Figure 5C)
+    the 10.9 is the SD of the per-cell changes (3.9 x sqrt(8) = 11.0), where the other values are
+    SEMs. The Results say "trends, but no significant effects, were seen in AId" for TEA and 4-AP,
+    but the drug main effects of the same two-way ANOVAs are significant in AId (p = 0.0012 and
+    0.016); only the interactions are not.
 - kind: other
   about: paper
   statement: The Figure 1, figure supplement 1C legend names Welch's t-test, but its t = 7.75 and
@@ -618,3 +659,309 @@ findings:
 - kind: methods_unavailable
   statement: The in situ comparisons of Figure 7 give no number of birds and no statistical test,
     so whether KCNC1 is higher in RA, and KCNQ2 lower, is shown only by pooled ratios.
+verifications:
+- date: '2026-12-21'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the
+    notebook)
+  reviewed: The first executed notebook with the conclusion cells and the summary removed, the helper
+    module and the claims file, with the paper's full text. The verifier queried the Dryad API for
+    the blocked claims and tested local_maxima and align_identity on synthetic and re-run inputs. It
+    had no attempt record. Its report is transcripts/zemel-2023/verifier-1-report.md. Other points of
+    the report and the replies. Problem 1, local_maxima counted the left edge of a plateau; fixed (a
+    run of equal values counts once), and the RA 50 um bin turned out to be a strict maximum by
+    0.00005, not a plateau. Problem 10, the two_way_anova docstring called the design balanced; it
+    now says the Figure 3 designs are unbalanced and that the judged interaction term is the same
+    under type II and III. Problem 11, the local gap cost was one point cheaper than BLAST's; it is
+    now 12 for a gap of one residue, and the identities are unchanged (67.11, 69.60, 96.41). Problem
+    12 needed no change. What it could not check. The notebook now prints every filled Fig.1G cell
+    outside the labelled table (12 cells in rows 2 and 3, finding 9 corrected from six), the Fig.
+    6B header rows (-30 mV then 0 mV, as the README says), the README's descriptions of Fig.1G, 6B,
+    7B, 7C, Fig1-SuppFig.1E and Fig6-SuppFig.1B, the exact Mann-Whitney p for the 40 C spontaneous
+    rate, and a per-run averaged spine density profile.
+  results:
+  - claim: fig1f-soma-area-similar
+    agrees: true
+    outcome: reproduced
+    reason: t = 0.907, p = 0.386 (cell 20). The paper reports t = 0.91.
+    response: No change.
+  - claim: fig1g-sholl-aid-more-complex
+    agrees: true
+    outcome: reproduced
+    reason: Interaction F(9,100) = 2.923, p = 0.0041. AId is above RA at 9 of 10 radii, and Tukey p <
+      0.05 at 40 and 60 um (cell 22).
+    response: No change. The Fig.1G cells outside the labelled table are now all printed (12, in the
+      second and third rows only).
+  - claim: fig1h-spine-density
+    agrees: true
+    outcome: reproduced
+    reason: 0.946 +- 0.073 vs 0.403 +- 0.046, both within tolerance. t = 6.291, p = 9e-5 (cell 24).
+    response: No change.
+  - claim: figs1c-shutu-segment-density
+    agrees: true
+    outcome: reproduced
+    reason: Welch t = 7.495, p = 1.1e-10. The AId/RA ratio is 1.859, inside 1.5 to 2.5 (cell 26).
+      Student's t reproduces the paper exactly (t = 7.755, p = 3.76e-12), so the legend's "Welch's"
+      is a mislabel that the claims file carried over (problem 6).
+    response: No change. The mislabel is the paper's, recorded as a finding about the paper; the
+      claims file quotes the legend as printed, so no question for a reader.
+  - claim: figs1d-spine-areas
+    agrees: true
+    outcome: partially_reproduced
+    reason: p = 7.9e-40 and the AId median is lower (0.753 vs 1.210), but D = 0.249 is outside 0.19 +-
+      0.019 (cell 28). Read literally, the criterion gives not_reproduced. The paper's D = 0.19 and p
+      = 7.8e-16 do not agree with each other at n = 1194/1824; the paper probably used a different
+      subset, so the D tolerance cannot be met by the deposit (problem 5).
+    response: No change. The outcome is kept as partially reproduced, as both the author and the
+      verifier gave it, since significance and direction hold and only D is outside.
+  - claim: figs1e-spine-density-profile
+    agrees: false
+    outcome: partially_reproduced
+    reason: Both profiles are low near the soma, peak at 50 to 70 um and then decline. Under the
+      criterion's own rule (10 um bins, any local maximum above half the main one) both cell types
+      fail; they pass with 20 um bins or a 10% prominence rule. The claim cannot be judged reproduced
+      on its stated rule (problem 2).
+    response: Changed from reproduced (resting on the prominence assumption) to partially reproduced,
+      on the criterion's own rule, and the assumption is dropped. local_maxima was fixed (problem 1);
+      the second maxima remain (RA 0.444 at 50 um and 0.258 at 120 um, AId 0.682 at 90 um), and a
+      per-run averaged profile, added as asked, has them too.
+  - claim: supp1-shutu-surface-areas
+    agrees: true
+    outcome: blocked
+    reason: The archive has no SWC files, reconstructions or per-cell area sheet (sheet list in cell
+      3, file list from the API).
+    response: No change.
+  - claim: cm-surface-area-similar
+    agrees: true
+    outcome: reproduced
+    reason: Reproduced for the Cm part only. 11525 +- 2277 vs 7582 +- 1568 um2, both within tolerance,
+      t = 1.326, p = 0.21 (cell 32). The ShuTu-total comparison is blocked, data_missing.
+    response: No change.
+  - claim: table1-passive-minor-differences
+    agrees: false
+    outcome: partially_reproduced
+    reason: 5 of 6 tests are on the reported side and 11 of 12 means are within tolerance. AId 40 C Rin
+      as deposited is 256.5 (p = 0.41) because two cells hold 10x their tau/Cm value. Replacing those
+      two values gives t = 3.280 exactly. Read literally, the criterion gives not_reproduced. The pass
+      rests on a variant that changes two deposited values, which is well supported, but the data as
+      deposited fail the 40 C Rin part (problem 3).
+    response: Kept as not reproduced, and the disagreement recorded. The criterion's partial outcome
+      requires the pattern of significance to hold, and as deposited it does not (40 C Rin p = 0.41),
+      as the verifier also says. The cause, two tenfold input resistances, is reported as a finding
+      about the data, and the notes give the corrected result.
+  - claim: fig2dg-halfwidth
+    agrees: true
+    outcome: reproduced
+    reason: All four means are within tolerance. U = 11, p = 2.43e-13; t = 11.331, p = 1.19e-10.
+      Ratios are 2.16 and 2.04 (cell 36).
+    response: No change.
+  - claim: fig2eh-max-repolarization
+    agrees: true
+    outcome: reproduced
+    reason: Means are within tolerance. U = 14, p = 3.1e-13; t = 2.504, p = 0.020. The 40 C percentage
+      under reading (a) is 36.9% (cell 38).
+    response: No change.
+  - claim: fig2-max-depolarization
+    agrees: true
+    outcome: reproduced
+    reason: 24 C t = 4.988, p = 4e-6, reading (a) gives 27.5%, within 29 +- 2.9. 40 C p = 0.647 (cell
+      40).
+    response: No change.
+  - claim: table1-shared-spike-properties
+    agrees: true
+    outcome: partially_reproduced
+    reason: Threshold, amplitude and peak have p >= 0.05 at both temperatures. AHP has p = 0.0001 and
+      0.006, as the criterion anticipated (cell 42).
+    response: No change.
+  - claim: table1-spontaneous-rate
+    agrees: true
+    outcome: reproduced
+    reason: 24 C p = 0.704. 40 C U = 14 (with 12 AId cells), p = 5.5e-4. Means are within tolerance
+      (cell 44). It could not check whether Prism used the exact Mann-Whitney test (asymptotic p
+      5.5e-4 against the paper's 2e-4).
+    response: No change of outcome. The exact p is now printed, 0.00019 for the 12 cells, the
+      paper's 2e-4.
+  - claim: fig3bd-evoked-rate
+    agrees: true
+    outcome: reproduced
+    reason: Interaction F = 24.76, p = 5.5e-22 and F = 8.69, p = 3.5e-7. AId is below RA at every level
+      above 0 pA, and Tukey is significant at 100 to 500 pA (cell 46). The two_way_anova docstring
+      wrongly calls the design balanced (39/36 and 13/12 cells), but type II and III agree on the
+      interaction and the F values match the paper (problem 10).
+    response: No change of outcome; the docstring is corrected.
+  - claim: fig3-instantaneous-steady-state
+    agrees: true
+    outcome: blocked
+    reason: The sheets hold spike counts per step only, with no spike times or traces (cell 16).
+    response: No change.
+  - claim: fig3-temperature-raises-rate
+    agrees: true
+    outcome: reproduced
+    reason: 40 C mean is above 24 C at every level in both regions (cell 49).
+    response: No change.
+  - claim: fig4c-tea-halfwidth
+    agrees: true
+    outcome: reproduced
+    reason: t = 4.184, p = 0.0024. All values are within tolerance; reading (a) gives 76.8% and 36.4%
+      (cell 53).
+    response: No change.
+  - claim: fig4d-tea-repolarization
+    agrees: true
+    outcome: reproduced
+    reason: t = -3.782, p = 0.0043. Values are within tolerance; 48.5% and 24.4% (cell 55).
+    response: No change.
+  - claim: fig4g-4ap-halfwidth
+    agrees: true
+    outcome: reproduced
+    reason: With 8 RA cells, t = 2.759 exactly and p = 0.017. Means are within tolerance and reading
+      (a) gives 93.0%. All 7-cell variants also give p < 0.05 (cell 57).
+    response: No change.
+  - claim: fig4h-4ap-repolarization
+    agrees: true
+    outcome: reproduced
+    reason: Ratios recomputed from the supplement sheets (8 RA cells) give t = -2.499 exactly and p =
+      0.028. Values are within tolerance; 35.1% and 8.1% (cell 59). Replacing the Fig.4H sheet, which
+      duplicates Fig.4D, is justified since it gives the paper's t exactly (problem 12).
+    response: No change.
+  - claim: figs4-1-paired-broadening
+    agrees: true
+    outcome: reproduced
+    reason: All 8 paired t statistics match the printed ones. All half-width tests have p < 0.05 with
+      broadening (cell 61).
+    response: No change.
+  - claim: figs4-2-other-blockers-no-effect
+    agrees: true
+    outcome: reproduced
+    reason: 12 of 12 tests have p >= 0.05 (cell 63). The XE991 AId paired t is 1.816 and 1.436 against
+      the printed 0.14 and 0.144, printed without comment (problem 8).
+    response: No change of outcome. The conclusion now says the deposited values give neither printed
+      t and that both tests stay above 0.05 either way; finding 6 records it.
+  - claim: fig5a-tea-evoked-rapn
+    agrees: true
+    outcome: reproduced
+    reason: Reproduced for spike counts only. RA interaction p_GG = 0.0006, AId p_GG = 0.728, RA change
+      -35.0 +- 4.1% (cells 65, 69). The instantaneous and steady-state parts are blocked, data_missing.
+      TEA has a significant drug main effect in AId (p = 0.0012) although the paper says there is
+      "no significant effect"; the criterion judges only the interaction (problem 8).
+    response: No change of outcome. The AId main effect is now in the conclusion and the notes, and
+      added to the paper_inconsistency finding.
+  - claim: fig5c-4ap-evoked-rapn
+    agrees: true
+    outcome: reproduced
+    reason: Reproduced for spike counts only. RA p_GG = 8.0e-5, AId p_GG = 0.265, RA change -36.8%
+      (cell 71). The 4-AP RA +-10.9% matches the SD (3.9 x sqrt(8) = 11.0), not the SEM, and 4-AP has
+      a significant drug main effect in AId (p = 0.016) (problem 8).
+    response: No change of outcome. Both points are now in the conclusion, the notes and the
+      paper_inconsistency finding.
+  - claim: figs5-1-tea-washout
+    agrees: true
+    outcome: reproduced
+    reason: 'TEA p_GG = 0.0003 and 0.031, recovery under reading (a) 82.4% and 98.5%. 4-AP at 12 min,
+      p = 0.43 and 0.24 (cell 73). The 4-AP part is fragile: the 12-min reading has only 2 complete
+      cells; with each cell''s last washout the spikes/s test gives p = 0.028, and at 3 or 6 min p <
+      0.01, values that mostly reflect the persisting drug effect, not recovery. The paper gives no N
+      for panels E and F (problem 7).'
+    response: No change of outcome. The fragility is now stated in the conclusion and the notes.
+  - claim: figs5-2-other-blockers-evoked
+    agrees: true
+    outcome: partially_reproduced
+    reason: Part (1) holds; all six ANOVAs are on the reported side. Part (2) fails under the main
+      reading (a), the iberiotoxin RA change being +705% because one cell went up 4250%. It passes
+      under reading (b) at 16.0% (cell 75). This is the main reason the outcome is partial (problem
+      4).
+    response: No change.
+  - claim: fig6b-high-threshold-ik
+    agrees: true
+    outcome: reproduced
+    reason: Interaction F(1,20) = 27.62, p = 3.8e-5. Tukey p < 0.0001 at 0 mV and 0.975 at -30 mV. All
+      four means are within tolerance (cell 77). The -30 mV / 0 mV column order is inferred from the
+      means; printing the second header row would confirm it.
+    response: No change of outcome. The header rows are now printed (-30 mV, 0 mV for each region),
+      with the README's description.
+  - claim: fig6c-faster-a-type-peak
+    agrees: true
+    outcome: reproduced
+    reason: 4.65 vs 6.20 ms. t = -2.951, p = 0.0145 (cell 79).
+    response: No change.
+  - claim: fig6ef-tea-reduces-ik-more-in-rapn
+    agrees: true
+    outcome: reproduced
+    reason: A-type 55.7 vs 22.0%, t = -5.062, p = 0.0005. I200ms 41.3 vs 22.2% (cell 81).
+    response: No change.
+  - claim: figs6-1-inactivation-similar
+    agrees: true
+    outcome: reproduced
+    reason: t = -0.084, p = 0.935 as deposited, and p = 0.994 on the reciprocals (cell 83).
+    response: No change. The README's description of the sheet is now printed; it does not say which
+      current is divided by which.
+  - claim: fig6hij-tea-sensitive-current
+    agrees: true
+    outcome: reproduced
+    reason: t = 7.528 and 4.028 (p < 0.01). Time to peak t = -2.118 with RA earlier. All means are
+      within tolerance (cell 85).
+    response: No change.
+  - claim: fig7-kcnc1-higher-in-ra
+    agrees: true
+    outcome: blocked
+    reason: There is one pooled value per gene and no per-bird rows or N (cell 87), so neither the
+      paired test nor "every bird" can be applied. The pooled ratios point the claimed way (OD 5.08,
+      cells 3.0).
+    response: No change. The README's descriptions of Fig.7B and 7C are now printed; they name no
+      bird.
+  - claim: fig7-kcnc2-4-not-differential
+    agrees: true
+    outcome: blocked
+    reason: Same reason as fig7-kcnc1-higher-in-ra.
+    response: No change.
+  - claim: fig7-other-tea-sensitive-similar
+    agrees: true
+    outcome: blocked
+    reason: Same reason as fig7-kcnc1-higher-in-ra. The pooled KCNQ2 cell ratio is 0.48.
+    response: No change.
+  - claim: genomics-kcnc3-in-zebra-finch
+    agrees: true
+    outcome: reproduced
+    reason: Reproduced for identity and orthology only. Local identity is 67.1 to 69.6%, within 68.32
+      +- 6.83. The reciprocal best hit is KCNC3 (cell 92). Chromosome 37, synteny and the missing
+      N-terminal domain were not judged. Biopython's open score of -11 is one point cheaper than
+      BLAST's 11+1; at -12 the identities were unchanged (problem 11).
+    response: No change of outcome. The gap cost is now 12 for a one-residue gap; identities are
+      unchanged and the local scores move slightly (2197 against 2129 for KCNC1).
+  - claim: genomics-kv31-conserved
+    agrees: true
+    outcome: reproduced
+    reason: 96.41% for the 585-aa isoform, within 96.5 +- 3.5 (cell 94).
+    response: No change.
+  - claim: genomics-kcnc1l-paralog
+    agrees: true
+    outcome: blocked
+    reason: '"not runnable" is not an allowed reason here, and part of the claim could be tested: the
+      legend names the NCBI loci (LOC103535180, LOC101916395, LOC115612452), which could be fetched
+      and aligned against KCNC1, and the zebra finch protein set checked for a reciprocal-best
+      counterpart. The synteny and gap inspection is out of reach (problem 9). Its outcome was
+      blocked (other).'
+    response: Tested in part, as the verifier proposed, and changed from blocked to reproduced,
+      resting on an assumption. The three loci are reciprocal best matches of each other and of a
+      green anole locus; no gene annotated as a KCNC in zebra finch, canary, human, mouse, Xenopus
+      tropicalis or zebrafish aligns back to KCNC1L; each KCNC1L protein's best human match is KCNC1.
+      The species are a choice, stated as the assumption, and synteny and gaps are not checked.
+  - claim: fig8a-aut5-rapn-spike
+    agrees: true
+    outcome: reproduced
+    reason: Reproduced without the depolarization test. RA half-width t = -2.838, p = 0.030, -6.5%. RA
+      repolarization t = 3.095, p = 0.021, +12.1%. AId p = 0.19 and 0.18 (cell 96). The
+      depolarization rate is not deposited (Fig.8A has 4 columns).
+    response: No change.
+  - claim: fig8-aut5-waveform-shifts
+    agrees: true
+    outcome: blocked
+    reason: Fig.8A/8C hold half-width and repolarization only, and Table1 holds no AUT5 data.
+    response: No change.
+  - claim: fig8bd-aut5-evoked
+    agrees: true
+    outcome: reproduced
+    reason: Reproduced for spike counts only. RA interaction F = 32.4, p = 3.1e-11. AId p = 0.175. RA
+      +25.7 +- 6.1% (cell 98). F(5,30) = 32.40 gives p = 3.1e-11 where the paper prints 3.1e-12
+      (problem 8).
+    response: No change. The conclusion already says the printed p does not follow from F and its
+      degrees of freedom; finding 11 records it.

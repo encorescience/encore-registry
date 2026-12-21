@@ -171,10 +171,11 @@ def ttest(a, b, equal_var=True):
     return float(r.statistic), float(r.pvalue)
 
 
-def mwu(a, b):
+def mwu(a, b, method="auto"):
     """Two-tailed Mann-Whitney U test. U is reported as the smaller of the two U values, as Prism
-    reports it."""
-    r = stats.mannwhitneyu(a, b, alternative="two-sided")
+    reports it. `method` is scipy's ("auto": the normal approximation with ties or more than 8
+    values per group; "exact": the exact distribution, which ignores ties)."""
+    r = stats.mannwhitneyu(a, b, alternative="two-sided", method=method)
     u1 = float(r.statistic)
     return min(u1, len(a) * len(b) - u1), float(r.pvalue)
 
@@ -195,9 +196,10 @@ def pct_change(pre, post):
 
 
 def two_way_anova(y, a, b):
-    """Ordinary two-way ANOVA with interaction (type II sums; the design is balanced within each
-    claim, so the types agree), as the claims file reads the F(5, 438)-style degrees of freedom.
-    Returns a table with df, F and p per term."""
+    """Ordinary two-way ANOVA with interaction (type II sums), as the claims file reads the
+    F(5, 438)-style degrees of freedom. The Figure 3 designs are unbalanced (39 and 36, 13 and 12
+    cells), so type II and type III sums differ for the main effects; the interaction term, the
+    one the claims judge, is the same under both. Returns a table with df, F and p per term."""
     import statsmodels.api as sm
     import statsmodels.formula.api as smf
     d = pd.DataFrame(dict(y=y, a=pd.Categorical(a), b=pd.Categorical(b)))
@@ -318,11 +320,14 @@ def binned_profile(branches, width=10.0, max_dist=None):
 
 
 def local_maxima(y):
-    """Indices of strict local maxima of a profile (ends excluded), NaNs skipped."""
+    """Indices of local maxima of a profile (ends excluded), NaNs skipped. A run of equal values
+    counts once, at its first index, and only when it is higher than the values on both sides."""
     y = np.asarray(y, float)
     idx = np.where(~np.isnan(y))[0]
     z = y[idx]
-    return [int(idx[i]) for i in range(1, len(z) - 1) if z[i] > z[i - 1] and z[i] >= z[i + 1]]
+    starts = np.r_[0, np.where(np.diff(z) != 0)[0] + 1]   # runs of equal values
+    v = z[starts]
+    return [int(idx[starts[i]]) for i in range(1, len(v) - 1) if v[i] > v[i - 1] and v[i] > v[i + 1]]
 
 
 # ---------------------------------------------------------------- comparative genomics (data elsewhere)
@@ -357,12 +362,13 @@ def fetch_proteins(accessions):
 
 def align_identity(a, b, mode):
     """Percent identity of a pairwise alignment with BLOSUM62. `local`: Smith-Waterman with BLAST's
-    default protein gap costs (open 11, extend 1), identities over the aligned length, the reading
+    default protein gap costs (existence 11, extension 1, so a gap of length k costs 11 + k; in
+    Biopython's terms open -12, extend -1), identities over the aligned length, the reading
     closest to the BLAST alignments the Methods name; `global`: Needleman-Wunsch with EMBOSS
     needle's defaults (open 10, extend 0.5), identities over the alignment length and over the
     shorter sequence. Returns identity, alignment score and the aligned start and end in `a`."""
     from Bio.Align import PairwiseAligner, substitution_matrices
-    go, ge = (11, 1) if mode == "local" else (10, 0.5)
+    go, ge = (12, 1) if mode == "local" else (10, 0.5)
     al = PairwiseAligner(mode=mode, substitution_matrix=substitution_matrices.load("BLOSUM62"),
                          open_gap_score=-go, extend_gap_score=-ge)
     aln = al.align(a, b)[0]
@@ -371,3 +377,64 @@ def align_identity(a, b, mode):
     start, end = int(aln.aligned[0][0][0]), int(aln.aligned[0][-1][1])
     return dict(identity=100 * ident / len(s1), identity_shorter=100 * ident / min(len(a), len(b)),
                 score=float(aln.score), aligned_len=len(s1), a_start=start + 1, a_end=end)
+
+
+# The KCNC1L test. The Methods (Comparative genomics) start from "all genes annotated as KCNCs" in
+# RefSeq and assign orthology by "the top-scoring reciprocal cross-species alignments"; the gene
+# search and the best-match assignment below follow those two steps. Synteny and the gap inspection
+# are not repeated. The three KCNC1L loci are those the Figure 7, figure supplement 1 legend names.
+ESEARCH = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi"
+ESUMMARY = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi"
+ELINK = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/elink.fcgi"
+KCNC1L_LOCI = {"Calypte anna": "103535180", "Falco peregrinus": "101916395", "Strigops habroptila": "115612452"}
+
+
+def _eutils(url, **params):
+    """One E-utilities request (JSON); a failed request is an error. Paced under NCBI's 3 per second."""
+    import time
+    time.sleep(0.4)
+    r = requests.get(url, params=dict(retmode="json", **params), timeout=120)
+    r.raise_for_status()
+    return r.json()
+
+
+def kv3_genes(organism):
+    """Current NCBI Gene records of `organism` whose name has "potassium" and "subfamily C" (the
+    Kv3/KCNC genes and loci annotated as KCNC-like): a table of gene id, symbol and description."""
+    ids = _eutils(ESEARCH, db="gene", retmax=100,
+                  term=f'"{organism}"[orgn] AND potassium[title] AND "subfamily C"[title] AND alive[prop]'
+                  )["esearchresult"]["idlist"]
+    if not ids:
+        return pd.DataFrame(columns=["gene", "symbol", "description", "chromosome"])
+    d = _eutils(ESUMMARY, db="gene", id=",".join(ids))["result"]
+    return pd.DataFrame([dict(gene=i, symbol=d[i]["name"], description=d[i]["description"],
+                              chromosome=d[i]["chromosome"]) for i in d["uids"]])
+
+
+def longest_refseq_protein(gene_id):
+    """The longest RefSeq protein of a gene, as (accession.version, sequence); None for a gene with
+    no protein (a non-coding transcript)."""
+    links = _eutils(ELINK, dbfrom="gene", db="protein", id=gene_id, linkname="gene_protein_refseq")
+    ids = [i for ls in links["linksets"] for db in ls.get("linksetdbs", []) for i in db["links"]]
+    if not ids:
+        return None
+    from Bio import SeqIO
+    import io
+    import time
+    time.sleep(0.4)
+    r = requests.get(EFETCH, params=dict(db="protein", id=",".join(ids), rettype="fasta", retmode="text"),
+                     timeout=120)
+    r.raise_for_status()
+    recs = list(SeqIO.parse(io.StringIO(r.text), "fasta"))
+    if len(recs) != len(ids):
+        raise RuntimeError(f"NCBI returned {len(recs)} of {len(ids)} proteins of gene {gene_id}")
+    best = max(recs, key=lambda rec: (len(rec.seq), rec.id))
+    return best.id, str(best.seq)
+
+
+def local_score(a, b):
+    """Smith-Waterman score with BLOSUM62 and BLAST's gap costs, as in `align_identity`."""
+    from Bio.Align import PairwiseAligner, substitution_matrices
+    al = PairwiseAligner(mode="local", substitution_matrix=substitution_matrices.load("BLOSUM62"),
+                         open_gap_score=-12, extend_gap_score=-1)
+    return float(al.score(a, b))
