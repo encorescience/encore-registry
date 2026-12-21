@@ -1,0 +1,784 @@
+# Claims for Fleming, Sharma, Lewis, Whalley & Nord (2026), "Metabolism and the Mind: Investigating
+# the Link Between Glucose Control and Reinforcement Learning in Humans", Biological Psychiatry
+# Global Open Science, doi:10.1016/j.bpsgos.2025.100645, tested on OSF:b9z5v.
+# Written by an agent (model "claude-opus-5-5", Claude Code, runner "GitHub Actions"), 2026-12-21,
+# protocol pilot-20 as stated in docs/protocol.md (Reader, steps 1 to 4).
+#
+# Text read. The version of record as served by Europe PMC (PMC12768912, open access JATS,
+# flattened): main text, Methods and Materials, Results, Table 1 and the figure legends; and the
+# supplement mmc1.pdf (Supplemental Methods, Results, Figures S1 to S4, Tables S1 and S2) as
+# extracted text. The supplement's equations are garbled in the extraction (glyphs for
+# subscripts); their meaning is clear from the surrounding words. mmc2.xlsx is the Key Resources
+# Table (dextrose; Freestyle Libre 2). No PDF page or figure was opened; no number below is read
+# from a figure. A PsyArXiv preprint (10.31234/osf.io/9j5sx_v3) exists and was not read.
+#
+# Code. The paper says "The task code, raw data, and analysis scripts are stored at
+# https://osf.io/b9z5v/" (Methods, Preregistration), and the supplement says the full model
+# implementation is there (Computational modelling, Full model specification). That OSF project
+# is the target dataset, so its scripts are dataset files and were not read here. No separate code
+# repository is linked. Where the scripts settle a detail named open below, the author reports
+# which reading they use and runs every reading named. The preregistration (OSF uq58z) was not
+# read; the paper says there were no deviations from it apart from the dropped separate reward
+# and punishment sensitivities.
+#
+# Data the paper used. 56 adults recruited around Cambridge (ages 18 to 60); 8 excluded (4 failed
+# questionnaire attention checks, 4 CGM connectivity issues), leaving 48 (36 female, 12 male; age
+# 41.2, SD 14.6; BMI 25.6, SD 5.69; Table 1, Table S1). Per participant, in one morning session
+# after an overnight fast: a Freestyle Libre 2 CGM on the back of the left arm, calibrated for 1 h,
+# then 50 g glucose in 250 mL water, glucose tracked for 2 h after ingestion (readings every 2 min
+# as the Introduction says); the probabilistic selection task (PST), 6 training blocks of 60
+# trials with fixed pairs 80-20, 70-30 and 60-40 (feedback "Correct! You won 25 points",
+# "Incorrect" or "No response detected"; a happiness, confidence or engagement rating on a sliding
+# scale each trial; a fatigue rating after each block), then a 60-trial test phase of all symbol
+# pairings without feedback; questionnaires PHQ-9, BAI, GAD-7, SHAPS, AES, I-8, GPPAQ, with
+# attention checks (excluded if the easy BAI check or both hard I-8 and AES checks failed), and
+# lifestyle questions. Measured variables: CGM glucose series with the time of the drink; per
+# trial symbols, choice, outcome, rating; questionnaire items; age, sex, weight, height. The
+# validation analyses add 52 participants of a later study with the same OGTT protocol (OSF
+# rcusg, https://osf.io/rcusg/), giving n = 100; those claims are data with_inputs.
+#
+# Methods fixed by the paper for every claim.
+#   iAUC (Methods, Oral Glucose Tolerance Test). Baseline is fasting glucose, the initial CGM
+#   reading before the drink. Over the 2 h after ingestion, for each pair of successive readings
+#   the trapezoid area (y1 + y2) / 2 x (t2 - t1) above baseline; when one reading is below
+#   baseline only the positive part is kept, by linear interpolation; an interval with both
+#   below is dropped; the areas are summed. Higher iAUC is poorer glucose control.
+#   Model (Methods, Preregistered Analyses; supplement, Computational modelling). Rescorla-Wagner
+#   update of the chosen option's Q during training only, Q held constant in the test phase. Two
+#   learning rates, one applied on rewarded trials and one on unrewarded trials (supplement; the
+#   main text says positive and negative prediction errors, the same split when outcomes are 1
+#   and 0 and Q lies between them). Response per trial (choose i, choose j, no response) is
+#   categorical with p_i x (1 - p_ignore), p_j x (1 - p_ignore), p_ignore; p_i = logistic(beta
+#   x (Q_i - Q_j)). Learning rates and ignore pass through a logistic link. Hierarchical:
+#   participant parameter ~ normal(mu, sigma); learning rate mu ~ normal(0, 1), sigma ~
+#   exponential(1); beta mu ~ normal(0, 2), sigma ~ exponential(1); ignore mu ~ normal(-2, 1),
+#   sigma ~ exponential(1). Stan, Hamiltonian MCMC, 4 chains of 1000 warmup and 1000 sampling
+#   iterations (4000 draws). Model comparison by approximate leave-one-out cross-validation;
+#   the 2 learning rate model is used for all later analyses.
+#   Parameter correlations (Methods, Preregistered Analyses). A correlation per posterior draw
+#   (4000), reported as posterior mean and 90% HDI. Exploratory associations of iAUC with
+#   questionnaires use Bayesian regressions in rstanarm. "Credible" or "significant" means the
+#   90% HDI excludes 0; "not reliable" means the 66% HDI includes 0 (Results; Figure 2 legend).
+#
+# Details the paper leaves open (named in the criteria that use them; the author runs each
+# reading named).
+#   O1 Model details the text does not fix. Initial Q values, readings (a) 0, (b) 0.5. Outcome
+#      coding, readings (a) 1 for a win and 0 otherwise, (b) 25 and 0 points. Priors of the two
+#      learning rates, taken as the supplement's learning rate prior for each (standard choice).
+#      Beta has no link named in the supplement, so it is used as is. No-response trials update
+#      no value (no outcome is given). Test trials enter the likelihood with fixed Q, as the
+#      supplement says. These can shift parameter estimates.
+#   O2 The correlation per draw, readings (a) Pearson r of the participants' natural-scale
+#      parameters (after the logistic link) with the other measure, (b) the same on the
+#      unconstrained (logit) scale. Spearman is shown as a variant. HDI is the shortest 90%
+#      interval of the 4000 draws (standard choice).
+#   O3 Associations between two observed measures (iAUC with PHQ-9 and other questionnaires,
+#      win-stay, accuracy). The Methods name rstanarm regressions but not their form. Reading:
+#      stan_glm of the z-scored outcome on the z-scored predictor with rstanarm default priors,
+#      the slope read as r, the posterior probability of r > 0 as the share of draws above 0.
+#   O4 Win-stay, not defined. Readings: the share of rewarded training trials after which the
+#      participant chooses the same symbol at the next presentation of the same pair, with
+#      no-response trials (a) skipped, (b) counted as not staying.
+#   O5 Accuracy, the share of choices of the symbol with the higher reward probability, per
+#      phase. No-response trials, readings (a) left out of the denominator, (b) counted as
+#      errors.
+#   O6 Validation regressions (rstanarm). Model form, readings (a) one regression per risk
+#      factor (outcome ~ age; outcome ~ weight + height), (b) one regression with age, weight
+#      and height. Scale of the outcome, readings (a) raw, fasting glucose in mmol/L and iAUC
+#      in mmol/L x h, (b) iAUC in mmol/L x min, (c) outcome z-scored. Age in years, weight in
+#      kg, height in m or cm (the weight coefficient does not depend on it). Combined-sample
+#      models, readings (a) no study term, (b) a study indicator. Default rstanarm priors
+#      (standard choice).
+#   O7 Affect regressions (Bayesian mixed effects). Per rating type, rating (0 to 100) on trial.
+#      Trial index, readings (a) training trial number 1 to 360, (b) the rank of that rating
+#      type's ratings. Random effects by participant, readings (a) intercept and slope, (b)
+#      intercept only. The moderator models add trial x moderator, with the reward learning
+#      rate as each participant's posterior mean, readings (a) z-scored, (b) raw; iAUC
+#      likewise.
+#   O8 Questionnaire scoring is not given. SHAPS readings (a) the original 0/1 scoring, (b)
+#      1 to 4 per item with higher meaning more anhedonia. I-8 readings (a) mean of all items,
+#      (b) each of its four subscales. Attention-check items are left out of scores. Other
+#      scales are summed by their standard rules.
+schema_version: 2
+paper: doi:10.1016/j.bpsgos.2025.100645
+claims:
+- id: sample-exclusions
+  statement: Of 56 participants recruited, 8 were excluded (4 failing attention checks, 4 for CGM
+    connectivity issues), leaving 48 in the final sample.
+  source: Methods and Materials, Participants, paragraph 2
+  quote: Following preregistered exclusion criteria or technical issues, 8 participants were
+    excluded ... 4 failed attention checks during the questionnaires and 4 were excluded because of
+    connectivity issues with the CGMs. This left 48 participants in the final sample
+  expected:
+  - quantity: participants in the final sample
+    value: 48
+    tolerance: 0
+  - quantity: participants excluded for failed attention checks
+    value: 4
+    tolerance: 0
+  criterion: The counts define the sample, so they are matched exactly (tolerance 0). An
+    attention check fails as the Methods define it (Mental and Physical Health Questionnaires),
+    the easy BAI item not answered "not at all", or both hard items (I-8 and AES) failed. A CGM
+    exclusion is a participant without a usable glucose series. When the dataset holds only the
+    48 included participants, the final count is checked and the exclusions are reported as not
+    testable.
+- id: table1-demographics
+  statement: The final sample of 48 had a mean age of 41.2 years (SD 14.6, range 18 to 60), was
+    36 female and 12 male, and had a mean BMI of 25.6 (SD 5.69, range 17.6 to 39.3), with 2, 26,
+    8 and 12 participants in the BMI groups below 18.5, 18.5 to 24.9, 25.0 to 29.9 and 30 or more.
+  source: Table 1; Discussion, paragraph 8
+  quote: our sample was mainly female (36:12 female:male), and the average body mass index (25.6)
+  expected:
+  - quantity: mean age
+    value: 41.2
+    tolerance: 4.12
+    unit: years
+  - quantity: SD of age
+    value: 14.6
+    tolerance: 1.46
+    unit: years
+  - quantity: female participants
+    value: 36
+    tolerance: 0
+  - quantity: male participants
+    value: 12
+    tolerance: 0
+  - quantity: mean BMI
+    value: 25.6
+    tolerance: 2.56
+    unit: kg/m2
+  - quantity: participants with BMI 30 or more
+    value: 12
+    tolerance: 0
+  criterion: Counts are matched exactly (tolerance 0), as they describe the sample; means and SDs
+    within 10%. BMI is weight in kg over height in m squared, grouped as in Table 1. Reproduced
+    when all expected values hold; partially reproduced when the means hold and a count differs
+    by one or two.
+- id: model-fit-diagnostics
+  statement: Both the one and the two learning rate models fitted well (no divergences, split-Rhat
+    below 1.1, E-BFMI above 0.3, maximum treedepth below 10).
+  source: Methods and Materials, Preregistered Analyses, paragraph 5; supplement, Model fitting and
+    comparison
+  quote: Both models fitted well (no divergences, split-Rhat < 1.1, energy Bayesian fraction of
+    missing information > 0.3, maximum treedepth < 10)
+  criterion: Each model fitted as in the supplement (Stan, 4 chains, 1000 warmup and 1000
+    sampling iterations) with the model details of O1. Reproduced when, for both models, there
+    are no divergent transitions, every parameter's split-Rhat is below 1.1, every chain's
+    E-BFMI is above 0.3 and no iteration reaches the maximum treedepth of 10. Partially
+    reproduced when this holds for the 2 learning rate model only.
+- id: figs2-model-comparison
+  statement: Approximate leave-one-out cross-validation favours the model with separate reward
+    and loss learning rates over the single learning rate model, by about 16 standardised units.
+  source: Supplement, Model fitting and comparison, paragraph 2; Figure S2
+  quote: this substantially favoured the Base + 2LR model, which was ahead by approximately 16
+    standardised units of distance
+  expected:
+    quantity: difference in LOO performance in favour of the 2 learning rate model
+    value: 16
+    tolerance: 1.6
+    unit: standardised units
+  depends_on:
+  - model-fit-diagnostics
+  criterion: PSIS-LOO (the loo package, as cited, Vehtari et al. 2017) on the per-trial log
+    likelihood of both models. "Standardised units" is not defined; readings (a) the expected
+    log predictive density difference divided by its standard error, (b) the difference itself.
+    Reproduced when the 2 learning rate model has the higher ELPD and, under one reading, the
+    difference is within 10% of 16; partially reproduced when it is favoured with the
+    difference outside tolerance. Model details per O1.
+- id: figs3-parameter-recovery
+  statement: Parameters are well recovered from data simulated with each participant's estimates,
+    with correlations of 0.94, 0.95 and 0.90 between empirical and recovered reward learning
+    rate, loss learning rate and outcome sensitivity.
+  source: Supplement, Parameter recovery analyses; Figure S3
+  quote: for reward learning rate, loss learning rate and outcome sensitivity, the correlations
+    between empirical and recovered parameters were r = 0.94, 0.95 and 0.90 respectively
+  expected:
+  - quantity: r, reward learning rate
+    value: 0.94
+    tolerance: 0.094
+  - quantity: r, loss learning rate
+    value: 0.95
+    tolerance: 0.095
+  - quantity: r, outcome sensitivity
+    value: 0.9
+    tolerance: 0.09
+  depends_on:
+  - model-fit-diagnostics
+  criterion: As the supplement describes, new choices simulated on the participants' own trial
+    sequences from each participant's empirical estimates, the model refitted, and Pearson r of
+    empirical with recovered estimates. Open, the point estimate used, taken as the posterior
+    mean (standard choice); one simulated dataset with a fixed seed (cannot change the outcome
+    much). Reproduced when all three r are within tolerance (in practice above 0.85, 0.855 and
+    0.81).
+- id: fig2c-iauc-age-primary
+  statement: In the study's own sample, glucose iAUC rises with age (mean beta 0.03, 90% HDI 0.007
+    to 0.06).
+  source: Results, Validation Analyses, paragraph 1; Figure 2C
+  quote: iAUC was positively associated with age in both our primary dataset (mean β = 0.03; 90%
+    HDI, 0.007 to 0.06)
+  statistics:
+  - test: Bayesian regression (rstanarm)
+    statistic: mean beta = 0.03
+    ci:
+      level: 0.9
+      low: 0.007
+      high: 0.06
+    n: 48 participants
+  expected:
+    quantity: regression coefficient of iAUC on age
+    value: 0.03
+    tolerance: 0.03
+  criterion: iAUC as in the header, regressed on age in rstanarm (O6). The tolerance is the larger
+    distance from the estimate to its 90% HDI bounds. Reproduced when the 90% HDI excludes 0 on
+    the positive side and, under one reading of O6, the mean is within tolerance; partially
+    reproduced when the HDI is positive but no reading puts the mean within tolerance.
+- id: fig2c-iauc-age-combined
+  statement: In the combined sample of 100 (this study and a later study with the same OGTT
+    protocol), iAUC rises with age (mean beta 0.02, 90% HDI 0.006 to 0.04).
+  source: Results, Validation Analyses, paragraph 1; Methods and Materials, CGM Validation Dataset
+    and Analyses
+  quote: and in the combined dataset (mean β = 0.02; 90% HDI, 0.006 to 0.04)
+  statistics:
+  - test: Bayesian regression (rstanarm)
+    statistic: mean beta = 0.02
+    ci:
+      level: 0.9
+      low: 0.006
+      high: 0.04
+    n: 100 participants (48 here and 52 from OSF rcusg)
+  expected:
+    quantity: regression coefficient of iAUC on age, combined sample
+    value: 0.02
+    tolerance: 0.02
+  data: with_inputs
+  criterion: As fig2c-iauc-age-primary, on this dataset's 48 participants together with the 52
+    of the later study at OSF rcusg (https://osf.io/rcusg/), as the Methods name it; iAUC
+    computed the same way for both (O6, including whether a study term is added). Reproduced
+    when the 90% HDI excludes 0 on the positive side and, under one reading, the mean is within
+    tolerance; partially reproduced when only the HDI holds.
+- id: fig2d-fasting-age
+  statement: Fasting glucose rises with age in the combined sample (mean beta 0.01, 90% HDI 0.001
+    to 0.02), though not credibly in the study's own sample (mean beta 0.01, 90% HDI -0.005 to
+    0.03).
+  source: Results, Validation Analyses, paragraph 1; Figure 2D
+  quote: Fasting glucose was also associated with age in the combined dataset (mean β = 0.01; 90%
+    HDI, 0.001 to 0.02), although this effect was not significant in the smaller sample (mean β =
+    0.01; 90% HDI, −0.005 to 0.03)
+  statistics:
+  - about: combined sample
+    test: Bayesian regression (rstanarm)
+    statistic: mean beta = 0.01
+    ci:
+      level: 0.9
+      low: 0.001
+      high: 0.02
+    n: 100 participants
+  - about: primary sample
+    test: Bayesian regression (rstanarm)
+    statistic: mean beta = 0.01
+    ci:
+      level: 0.9
+      low: -0.005
+      high: 0.03
+    n: 48 participants
+  expected:
+  - quantity: coefficient of fasting glucose on age, combined sample
+    value: 0.01
+    tolerance: 0.01
+  - quantity: coefficient of fasting glucose on age, primary sample
+    value: 0.01
+    tolerance: 0.02
+  data: with_inputs
+  criterion: Fasting glucose is the first CGM reading before the drink, regressed on age in
+    rstanarm (O6); the combined sample adds OSF rcusg (https://osf.io/rcusg/). Tolerances are
+    the larger distance from each estimate to its 90% HDI bounds. Reproduced when the combined
+    90% HDI excludes 0 on the positive side and, in the primary sample, the 90% HDI includes 0
+    (the paper's absence, judged on its own interval), with both means within tolerance under
+    one reading. The primary-sample part alone can be tested on this dataset and is reported
+    apart.
+- id: iauc-adiposity-none
+  statement: iAUC shows no consistent association with adiposity (weight controlling for height)
+    in the primary or combined samples.
+  source: Results, Validation Analyses, paragraph 2
+  quote: iAUC showed no consistent association with adiposity (measured as the effect of weight
+    after controlling for height ... mean β = 0.01, 90% HDI, 0.01 to 0.04; mean β = −0.002, 90%
+    HDI, −0.02 to 0.01)
+  statistics:
+  - about: primary sample, as printed
+    test: Bayesian regression (rstanarm)
+    statistic: mean beta = 0.01
+    ci:
+      level: 0.9
+      low: 0.01
+      high: 0.04
+    n: 48 participants
+  - about: combined sample
+    test: Bayesian regression (rstanarm)
+    statistic: mean beta = -0.002
+    ci:
+      level: 0.9
+      low: -0.02
+      high: 0.01
+    n: 100 participants
+  data: with_inputs
+  criterion: A claim of absence. iAUC regressed on weight and height (O6), the weight
+    coefficient read as the adiposity effect. The primary interval is printed as 0.01 to 0.04,
+    which excludes 0 and conflicts with "no consistent association" and with Figure 2, whose
+    legend says only relationships with HDIs not crossing zero are plotted and which does not
+    plot iAUC against adiposity; the printed lower bound is likely a lost minus sign. The
+    paper's own test of absence is therefore the combined-sample 90% HDI. Reproduced when it
+    includes 0; not reproduced when it excludes 0. The primary-sample estimate and HDI are
+    reported, with whether the lower bound is near 0.01 or -0.01.
+- id: fig2e-fasting-adiposity
+  statement: Fasting glucose rises with adiposity in both the primary (mean beta 0.02, 90% HDI
+    0.005 to 0.03) and combined samples (mean beta 0.02, 90% HDI 0.01 to 0.03).
+  source: Results, Validation Analyses, paragraph 2; Figure 2E
+  quote: but fasting glucose concentration was associated with adiposity in both datasets (mean β =
+    0.02, 90% HDI, 0.005 to 0.03; mean β = 0.02, 90% HDI, 0.01 to 0.03)
+  statistics:
+  - about: primary sample
+    test: Bayesian regression (rstanarm)
+    statistic: mean beta = 0.02
+    ci:
+      level: 0.9
+      low: 0.005
+      high: 0.03
+    n: 48 participants
+  - about: combined sample
+    test: Bayesian regression (rstanarm)
+    statistic: mean beta = 0.02
+    ci:
+      level: 0.9
+      low: 0.01
+      high: 0.03
+    n: 100 participants
+  expected:
+  - quantity: weight coefficient for fasting glucose, primary sample
+    value: 0.02
+    tolerance: 0.015
+  - quantity: weight coefficient for fasting glucose, combined sample
+    value: 0.02
+    tolerance: 0.01
+  data: with_inputs
+  criterion: Fasting glucose regressed on weight and height (O6), the weight coefficient read as
+    adiposity; the combined sample adds OSF rcusg. Tolerances are the larger distance to the 90%
+    HDI bounds. Reproduced when both 90% HDIs exclude 0 on the positive side with both means
+    within tolerance under one reading; partially reproduced when only the primary sample
+    (testable on this dataset alone) holds.
+- id: tables2-fasting-iauc-correlation
+  statement: Fasting glucose and iAUC are only modestly correlated in this sample (r = 0.15, p =
+    0.30).
+  source: Supplement, Correlation between fasting glucose and iAUC; Table S2
+  quote: In our sample, fasting glucose and iAUC were modestly correlated (r = 0.15, p = 0.30)
+  statistics:
+  - test: correlation
+    statistic: r = 0.15
+    p: 0.3
+    n: 48 participants
+  expected:
+    quantity: r, fasting glucose with iAUC
+    value: 0.15
+    tolerance: 0.015
+  criterion: The test is not named; Pearson r with its two-sided p is the reading the numbers fit
+    (r = 0.15 with n = 48 gives p of about 0.31), with Spearman shown as a variant. Reproduced
+    when r is within tolerance and p is above 0.05.
+- id: fig3-reward-lr-iauc
+  statement: Poorer glucose control (higher iAUC) goes with a higher reward learning rate
+    (posterior mean r = 0.32, 90% HDI 0.23 to 0.40), with the whole posterior above zero.
+  source: Results, Primary Analysis, paragraph 1; Figure 3
+  quote: This correlation was significant (posterior mean r = 0.32; 90% HDI, 0.23 to 0.40) ... The
+    full posterior distribution was above zero, providing strong evidence for a positive
+    correlation
+  statistics:
+  - test: correlation across 4000 posterior draws
+    statistic: posterior mean r = 0.32
+    ci:
+      level: 0.9
+      low: 0.23
+      high: 0.4
+    n: 48 participants
+  expected:
+    quantity: posterior mean r, reward learning rate with iAUC
+    value: 0.32
+    tolerance: 0.09
+  depends_on:
+  - model-fit-diagnostics
+  criterion: 2 learning rate model (header, O1); per draw the correlation of the 48 reward
+    learning rates with iAUC (O2). The tolerance is the larger distance to the 90% HDI bounds.
+    Reproduced when, under one reading, the posterior mean is within tolerance and the 90% HDI
+    excludes 0 on the positive side; the share of draws above 0 is reported against the paper's
+    "full posterior above zero". Partially reproduced when the HDI is positive and the mean is
+    outside tolerance.
+- id: loss-lr-iauc
+  statement: The loss learning rate is also positively correlated with iAUC (mean r = 0.23, 90%
+    HDI 0.16 to 0.31).
+  source: Results, Primary Analysis, paragraph 2
+  quote: A similar association was found for the loss learning rate (mean r = 0.23; 90% HDI, 0.16
+    to 0.31)
+  statistics:
+  - test: correlation across 4000 posterior draws
+    statistic: mean r = 0.23
+    ci:
+      level: 0.9
+      low: 0.16
+      high: 0.31
+    n: 48 participants
+  expected:
+    quantity: posterior mean r, loss learning rate with iAUC
+    value: 0.23
+    tolerance: 0.08
+  depends_on:
+  - model-fit-diagnostics
+  criterion: As fig3-reward-lr-iauc, with the loss learning rate. Reproduced when, under one
+    reading, the mean is within tolerance and the 90% HDI excludes 0 on the positive side;
+    partially reproduced when only the HDI holds.
+- id: sensitivity-iauc-none
+  statement: Outcome sensitivity is not reliably linked to iAUC; its 66% HDI overlaps zero.
+  source: Results, Primary Analysis, paragraph 2
+  quote: whereas outcome sensitivity was not reliably linked to iAUC (66% HDI overlapped zero)
+  depends_on:
+  - model-fit-diagnostics
+  criterion: A claim of absence, on the paper's test. Per draw the correlation of outcome
+    sensitivity (beta) with iAUC (O1, O2); reproduced when the 66% HDI of the draws includes 0,
+    not reproduced when it excludes 0. The posterior mean and 90% HDI are reported.
+- id: fasting-lr-correlations
+  statement: Both reward and loss learning rates are positively correlated with fasting glucose
+    (mean r = 0.31, 90% HDI 0.22 to 0.40; mean r = 0.31, 90% HDI 0.21 to 0.41).
+  source: Results, Primary Analysis, paragraph 3
+  quote: both reward and loss learning rates were positively correlated with fasting glucose (mean r
+    = 0.31, 90% HDI, 0.22 to 0.40; and mean r = 0.31, 90% HDI, 0.21 to 0.41, respectively)
+  statistics:
+  - about: reward learning rate with fasting glucose
+    test: correlation across 4000 posterior draws
+    statistic: mean r = 0.31
+    ci:
+      level: 0.9
+      low: 0.22
+      high: 0.4
+    n: 48 participants
+  - about: loss learning rate with fasting glucose
+    test: correlation across 4000 posterior draws
+    statistic: mean r = 0.31
+    ci:
+      level: 0.9
+      low: 0.21
+      high: 0.41
+    n: 48 participants
+  expected:
+  - quantity: posterior mean r, reward learning rate with fasting glucose
+    value: 0.31
+    tolerance: 0.09
+  - quantity: posterior mean r, loss learning rate with fasting glucose
+    value: 0.31
+    tolerance: 0.1
+  depends_on:
+  - model-fit-diagnostics
+  criterion: As fig3-reward-lr-iauc, with fasting glucose (the first CGM reading before the
+    drink) in place of iAUC. Reproduced when, under one reading, both means are within tolerance
+    and both 90% HDIs exclude 0 on the positive side; partially reproduced when one of the two
+    holds fully.
+- id: accuracy-iauc-none
+  statement: Glucose iAUC does not predict overall task accuracy in the training or the test
+    phase; both 66% HDIs overlap zero.
+  source: Results, Primary Analysis, paragraph 3
+  quote: We found no evidence that glucose iAUC predicted overall task accuracy (in either training
+    or test phases; 66% HDIs overlapped 0)
+  criterion: A claim of absence, on the paper's test. Accuracy per phase (O5), its association
+    with iAUC as in O3. Reproduced when the 66% HDI includes 0 for both phases; not reproduced
+    when either excludes 0. Estimates and 90% HDIs are reported.
+- id: winstay-iauc
+  statement: There is modest evidence that iAUC relates to win-stay behaviour (mean r = 0.14, 90%
+    HDI -0.10 to 0.38), with an 85% posterior probability that the correlation is positive.
+  source: Results, Primary Analysis, paragraph 3
+  quote: We observed modest evidence for such a link (mean r = 0.14; 90% HDI, −0.10 to 0.38) ... the
+    posterior probability that the correlation was positive was nevertheless 85%
+  statistics:
+  - test: Bayesian correlation
+    statistic: mean r = 0.14
+    ci:
+      level: 0.9
+      low: -0.1
+      high: 0.38
+    n: 48 participants
+  expected:
+  - quantity: mean r, win-stay with iAUC
+    value: 0.14
+    tolerance: 0.24
+  - quantity: posterior probability r > 0
+    value: 0.85
+    tolerance: 0.085
+  criterion: Win-stay per O4; association with iAUC per O3. The tolerance on r is the larger
+    distance to the 90% HDI bounds. Reproduced when, under one reading, the mean r is within
+    tolerance and the posterior probability of a positive r is within tolerance (0.765 to
+    0.935); partially reproduced when the mean is positive and only one holds.
+- id: fig4ab-reward-lr-phq9
+  statement: A higher reward learning rate goes with worse depression symptoms (PHQ-9; mean r =
+    0.18, 90% HDI 0.03 to 0.33).
+  source: Results, Exploratory Analyses, paragraph 1; Figure 4A and 4B
+  quote: 'Reward learning rate showed small positive associations with several symptom measures:
+    depression (PHQ-9 score: mean r = 0.18, 90% HDI, 0.03 to 0.33)'
+  statistics:
+  - test: Bayesian correlation
+    statistic: mean r = 0.18
+    ci:
+      level: 0.9
+      low: 0.03
+      high: 0.33
+    n: 48 participants
+  expected:
+    quantity: mean r, reward learning rate with PHQ-9
+    value: 0.18
+    tolerance: 0.15
+  depends_on:
+  - model-fit-diagnostics
+  criterion: PHQ-9 summed score (0 to 27). The method for parameter and questionnaire
+    correlations is not stated; readings (a) the per-draw correlation of fig3-reward-lr-iauc
+    (O1, O2), which the Figure 4 legend's posterior distributions and the narrow interval fit,
+    (b) the rstanarm regression of O3 with each participant's posterior mean learning rate.
+    Tolerance is the larger distance to the 90% HDI bounds. Reproduced when, under one reading,
+    the mean is within tolerance and the 90% HDI excludes 0 on the positive side; partially
+    reproduced when only the HDI holds.
+- id: reward-lr-shaps-aes
+  statement: A higher reward learning rate also goes with more anhedonia (SHAPS; mean r = 0.19,
+    90% HDI 0.05 to 0.33) and apathy (AES; mean r = 0.19, 90% HDI 0.06 to 0.32).
+  source: Results, Exploratory Analyses, paragraph 1
+  quote: anhedonia (SHAPS score; mean r = 0.19, 90% HDI, 0.05 to 0.33), and apathy (AES score; mean
+    r = 0.19, 90% HDI, 0.06 to 0.32)
+  statistics:
+  - about: reward learning rate with SHAPS
+    test: Bayesian correlation
+    statistic: mean r = 0.19
+    ci:
+      level: 0.9
+      low: 0.05
+      high: 0.33
+    n: 48 participants
+  - about: reward learning rate with AES
+    test: Bayesian correlation
+    statistic: mean r = 0.19
+    ci:
+      level: 0.9
+      low: 0.06
+      high: 0.32
+    n: 48 participants
+  expected:
+  - quantity: mean r, reward learning rate with SHAPS
+    value: 0.19
+    tolerance: 0.14
+  - quantity: mean r, reward learning rate with AES
+    value: 0.19
+    tolerance: 0.13
+  depends_on:
+  - model-fit-diagnostics
+  criterion: As fig4ab-reward-lr-phq9 (readings a and b), with SHAPS scored per O8 (higher is
+    more anhedonia) and AES summed. Reproduced when, under one reading, both means are within
+    tolerance and both 90% HDIs exclude 0 on the positive side; partially reproduced when one
+    scale holds.
+- id: fig4cd-iauc-phq9
+  statement: Glucose control has a weaker, inconclusive positive link to depression symptoms
+    (r = 0.18, 90% HDI -0.06 to 0.42), with an 89% posterior probability of a positive
+    correlation.
+  source: Results, Exploratory Analyses, paragraph 2; Figure 4C and 4D
+  quote: Glucose control showed a weaker and less conclusive link to depression symptoms ( r = 0.18,
+    90% HDI, −0.06 to 0.42) ( Figure 4C, D ), but the posterior probability of a positive
+    correlation was still relatively high (89%)
+  statistics:
+  - test: Bayesian regression (rstanarm)
+    statistic: r = 0.18
+    ci:
+      level: 0.9
+      low: -0.06
+      high: 0.42
+    n: 48 participants
+  expected:
+  - quantity: r, iAUC with PHQ-9
+    value: 0.18
+    tolerance: 0.24
+  - quantity: posterior probability r > 0
+    value: 0.89
+    tolerance: 0.089
+  criterion: PHQ-9 summed; association per O3 (the Methods name rstanarm regressions for iAUC
+    and questionnaires). Tolerance on r is the larger distance to the 90% HDI bounds; on the
+    probability 10%. Reproduced when the mean r and the posterior probability of r > 0 are both
+    within tolerance; partially reproduced when r is positive and only one holds.
+- id: iauc-other-symptoms-none
+  statement: Glucose control shows no reliable association with anxiety, anhedonia, apathy or
+    impulsiveness; all 66% HDIs overlap zero.
+  source: Results, Exploratory Analyses, paragraph 2
+  quote: No reliable associations were found between glucose control and other mental health
+    measures (66% HDIs for anxiety, anhedonia, apathy, and impulsiveness all overlapped 0)
+  criterion: A claim of absence, on the paper's test. iAUC with each scale per O3; anxiety is
+    measured by both BAI and GAD-7, so both are tested; SHAPS and I-8 scored per O8. Reproduced
+    when every 66% HDI includes 0; not reproduced when any excludes 0, naming which. Estimates
+    and 90% HDIs are reported.
+- id: affect-decline
+  statement: Affect ratings decline over training. Happiness starts at 57.6% and falls 0.08
+    points per trial (90% HDI 0.04 to 0.12), confidence starts at 37.8% and falls 0.11 (0.06 to
+    0.16), and engagement starts at 65.9% and falls 0.21 (0.14 to 0.27).
+  source: Results, Changes in Affect Ratings, paragraph 1
+  quote: happiness ratings started at 57.6% on the first trial and subsequently declined by 0.08
+    percentage points per trial (90% HDI, 0.04 to 0.12); confidence ratings started at 37.8% and
+    declined by 0.11 percentage points per trial (90% HDI, 0.06 to 0.16), and engagement ratings
+    started at 65.9% and declined by 0.21 percentage points per trial (90% HDI, 0.14 to 0.27)
+  statistics:
+  - about: happiness decline per trial
+    test: Bayesian mixed-effects regression
+    statistic: 0.08 percentage points per trial
+    ci:
+      level: 0.9
+      low: 0.04
+      high: 0.12
+  - about: confidence decline per trial
+    test: Bayesian mixed-effects regression
+    statistic: 0.11 percentage points per trial
+    ci:
+      level: 0.9
+      low: 0.06
+      high: 0.16
+  - about: engagement decline per trial
+    test: Bayesian mixed-effects regression
+    statistic: 0.21 percentage points per trial
+    ci:
+      level: 0.9
+      low: 0.14
+      high: 0.27
+  expected:
+  - quantity: happiness on the first trial
+    value: 57.6
+    tolerance: 5.76
+    unit: percent
+  - quantity: happiness decline per trial
+    value: 0.08
+    tolerance: 0.04
+    unit: percentage points
+  - quantity: confidence on the first trial
+    value: 37.8
+    tolerance: 3.78
+    unit: percent
+  - quantity: confidence decline per trial
+    value: 0.11
+    tolerance: 0.05
+    unit: percentage points
+  - quantity: engagement on the first trial
+    value: 65.9
+    tolerance: 6.59
+    unit: percent
+  - quantity: engagement decline per trial
+    value: 0.21
+    tolerance: 0.07
+    unit: percentage points
+  criterion: One Bayesian mixed-effects regression per rating type (O7), ratings on a 0 to 100
+    scale; the first-trial value is the model's prediction at the first trial. Slope tolerances
+    are the larger distance to the 90% HDI bounds; starting values 10%. Reproduced when, under
+    one reading, all three slopes are negative with 90% HDIs excluding 0 and all values are
+    within tolerance; partially reproduced when the three declines are credible but some value
+    is outside tolerance.
+- id: affect-engagement-reward-lr
+  statement: A higher reward learning rate goes with a slower decline in engagement (interaction
+    beta 0.42, 90% HDI 0.05 to 0.80); glucose control and learning rate modulate no other
+    rating's decline.
+  source: Results, Changes in Affect Ratings, paragraph 2
+  quote: Higher reward learning rates were associated with a slower decline in engagement over time
+    (interaction β = 0.42, 90% HDI, 0.05 to 0.80). No other significant effects were found.
+  statistics:
+  - test: Bayesian mixed-effects regression, trial x reward learning rate
+    statistic: interaction beta = 0.42
+    ci:
+      level: 0.9
+      low: 0.05
+      high: 0.8
+  expected:
+    quantity: trial x reward learning rate interaction, engagement
+    value: 0.42
+    tolerance: 0.38
+  depends_on:
+  - model-fit-diagnostics
+  - affect-decline
+  criterion: The models of affect-decline with a trial x moderator term (O7). Tolerance is the
+    larger distance to the 90% HDI bounds. Reproduced when, under one reading, the engagement x
+    reward learning rate interaction is positive with a 90% HDI excluding 0 and its mean within
+    tolerance, and the absence part holds on the paper's test, every other trial x iAUC and
+    trial x reward learning rate interaction (happiness, confidence; iAUC also for engagement)
+    has a 90% HDI including 0. Partially reproduced when only the engagement effect holds. Loss
+    learning rate interactions are shown as a variant, as "learning rate" may include it.
+- id: figs4a-training-learning
+  statement: Accuracy improves over the six training blocks (F(5,235) = 18.5, p < .001, partial
+    eta squared 0.28) and is higher for 80-20 than 70-30 than 60-40 pairs (F(2,94) = 32.2, p <
+    .001, partial eta squared 0.41).
+  source: Supplement, Supplementary results; Figure S4A
+  quote: all participants gradually learned the correct responses over the six blocks of the
+    training phase (F[5,235] = 18.5, p < .001 ... and performed better on the 80-20 vs 70-30 vs
+    60-40 pairs (F[2,94] = 32.2, p < .001
+  statistics:
+  - about: training block
+    test: repeated-measures ANOVA
+    statistic: F(5,235) = 18.5
+    p: 0.001
+    p_relation: "<"
+    n: 48 participants
+  - about: pair type
+    test: repeated-measures ANOVA
+    statistic: F(2,94) = 32.2
+    p: 0.001
+    p_relation: "<"
+    n: 48 participants
+  expected:
+  - quantity: F, block
+    value: 18.5
+    tolerance: 1.85
+  - quantity: partial eta squared, block
+    value: 0.28
+    tolerance: 0.028
+  - quantity: F, pair type
+    value: 32.2
+    tolerance: 3.22
+  - quantity: partial eta squared, pair type
+    value: 0.41
+    tolerance: 0.041
+  criterion: Training accuracy per participant, block and pair type (O5). The test is not named;
+    the degrees of freedom fit a repeated-measures ANOVA on 48 participants without sphericity
+    correction, readings (a) one two-way ANOVA of block x pair type, (b) two one-way ANOVAs
+    on block-wise and pair-wise means. Reproduced when, under one reading, both effects have
+    p < .001 with accuracy rising over blocks and ordered 80-20 above 70-30 above 60-40, and the
+    F values and partial eta squared are within tolerance; partially reproduced when the
+    effects and order hold but a value is outside tolerance.
+- id: figs4bc-test-phase
+  statement: In the test phase accuracy is lower for novel than for trained pairs (t(47) = 4.52,
+    p < .001, d = 0.65) and declines over the 80-20, 70-30 and 60-40 trained pairs (F(2,94) =
+    7.29, p = .001, partial eta squared 0.13).
+  source: Supplement, Supplementary results; Figure S4B and S4C
+  quote: performance was worse for novel pairs compared with those on which participants had
+    trained (t[47] = 4.52, p < .001, d = 0.65), and we likewise saw performance declining over 80-20
+    vs 70-30 vs 60-40 trial types, F(2,94) = 7.29, p = .001
+  statistics:
+  - about: trained against novel pairs
+    test: paired t-test
+    statistic: t(47) = 4.52
+    p: 0.001
+    p_relation: "<"
+    n: 48 participants
+  - about: trained pair types
+    test: repeated-measures ANOVA
+    statistic: F(2,94) = 7.29
+    p: 0.001
+    n: 48 participants
+  expected:
+  - quantity: t, trained against novel
+    value: 4.52
+    tolerance: 0.452
+  - quantity: Cohen's d, trained against novel
+    value: 0.65
+    tolerance: 0.065
+  - quantity: F, trained pair types
+    value: 7.29
+    tolerance: 0.729
+  - quantity: partial eta squared, trained pair types
+    value: 0.13
+    tolerance: 0.013
+  criterion: Test-phase accuracy per participant (O5), on the three trained pairs (AB, CD, EF)
+    and on the novel pairings, scored as choosing the symbol with the higher reward probability.
+    Paired t-test of trained against novel accuracy, d as the mean difference over the SD of
+    differences (the reading that fits t / sqrt(48) = 0.65); one-way repeated-measures ANOVA of
+    the three trained pairs. Reproduced when both tests have p at or below .001 in the reported
+    direction and the values are within tolerance; partially reproduced when the directions and
+    significance hold but a value is outside tolerance.
