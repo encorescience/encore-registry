@@ -1,0 +1,1110 @@
+# Attempt cross-2024-01 on OSF:byje6 (Double Dance), the dataset of Cross et al. (2024).
+# Files pinned at their versions in targets/osf.json (each at version 1; published_version below).
+# No outside inputs: the authors' R script is a file of the dataset.
+schema_version: 3
+id: cross-2024-01
+datasets:
+- archive: osf
+  id: byje6
+  version: '2024-09-05T09:17:41.694069'
+  relation: primary
+paper: doi:10.1038/s41598-024-72659-7
+date: '2026-12-21'
+entry: cross-2024
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-5
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/50738343696
+outcomes:
+- claim: beh-enjoyment-synchrony
+  outcome: reproduced
+  notebook: reproduce_cross_2024.ipynb
+  output: claim:beh-enjoyment-synchrony
+  measured: 0.818
+  notes: Synchrony estimate 0.818 (95% CI 0.702 to 0.934, t = 13.84) with year random or fixed, p < 1e-33 under every
+    p-value reading, inside the paper's 0.70 to 0.93. Post hoc (a), the Rmd's emmeans pairwise ~ sync.c, p = 3.6e-34
+    (Kenward-Roger, 318.03 df, the df the claims file gives for emmeans); (b) the four synchronous against asynchronous
+    cell pairs all have Tukey p < 0.001 (smallest t 8.62). 105 participants and 420 observations, as in Table 1a.
+  deviations:
+  - Models refitted in Python (doubledance.LMM) in place of lme4; the fit reproduces Supplementary Tables 1a and 2a and
+    the authors' deposited emmeans and emtrends output (sanity cell).
+  - p-values computed four ways, the claims file's three readings (Satterthwaite, Kenward-Roger, Wald z) and the residual-df
+    t test the Supplementary Tables print (sjPlot), which the claims file does not list but which gives the tables' p-values;
+    no outcome rests on the residual-df reading alone. Kenward-Roger follows pbkrtest (REML refit for an ML model, as
+    emmeans calls it) and reproduces the deposited emtrends df (within 1e-4) and Supplementary Table 2b (63.16 df, Tukey
+    p 0.0020 and 0.0060); post hoc tests use it, as emmeans does.
+  - Year as a random intercept, age and dance as scale() of the row-level columns, ML fit, from the authors' script double_dancer_final.Rmd
+    lines 94-96 and 165-169, which the paper names as its scripts (Methods, Open science statement); the Methods' text
+    puts year among the fixed effects (Data analysis, 'year ... as fixed effects'), so both are run.
+- claim: beh-enjoyment-no-gaze
+  outcome: reproduced
+  notebook: reproduce_cross_2024.ipynb
+  output: claim:beh-enjoyment-no-gaze
+  notes: Gaze 0.094 (t = 1.59, p = 0.113) and synchrony by gaze 0.035 (t = 0.30, p = 0.766), the same with year random
+    or fixed and under every p-value reading (gaze Wald p 0.112). Kenward-Roger p 0.115 and 0.767.
+  deviations:
+  - Models refitted in Python (doubledance.LMM) in place of lme4; the fit reproduces Supplementary Tables 1a and 2a and
+    the authors' deposited emmeans and emtrends output (sanity cell).
+  - Year as a random intercept, age and dance as scale() of the row-level columns, ML fit, from the authors' script double_dancer_final.Rmd
+    lines 94-96 and 165-169, which the paper names as its scripts (Methods, Open science statement); the Methods' text
+    puts year among the fixed effects (Data analysis, 'year ... as fixed effects'), so both are run.
+- claim: beh-enjoyment-covariates
+  outcome: reproduced
+  notebook: reproduce_cross_2024.ipynb
+  output: claim:beh-enjoyment-covariates
+  notes: Under reading (a), year fixed, 2023 ratings are 1.420 lower (t = -4.61, p = 5.4e-06; Satterthwaite 1.1e-05);
+    age 0.141 (p = 0.359) and dance 0.116 (p = 0.362) are not significant. With year random (Table 1a) age p = 0.505
+    and dance p = 0.361. Variant, likelihood ratio test of the year intercept, chi2 = 11.95, p = 5.5e-04. Mean enjoyment
+    4.68 in 2012 and 3.40 in 2023. Kenward-Roger, year fixed, p = 1.6e-05 for year, 0.370 for age, 0.373 for dance; year
+    random, age 0.526, dance 0.367.
+  deviations:
+  - Models refitted in Python (doubledance.LMM) in place of lme4; the fit reproduces Supplementary Tables 1a and 2a and
+    the authors' deposited emmeans and emtrends output (sanity cell).
+  - p-values computed four ways, the claims file's three readings (Satterthwaite, Kenward-Roger, Wald z) and the residual-df
+    t test the Supplementary Tables print (sjPlot), which the claims file does not list but which gives the tables' p-values;
+    no outcome rests on the residual-df reading alone. Kenward-Roger follows pbkrtest (REML refit for an ML model, as
+    emmeans calls it) and reproduces the deposited emtrends df (within 1e-4) and Supplementary Table 2b (63.16 df, Tukey
+    p 0.0020 and 0.0060); post hoc tests use it, as emmeans does.
+  - Year as a random intercept, age and dance as scale() of the row-level columns, ML fit, from the authors' script double_dancer_final.Rmd
+    lines 94-96 and 165-169, which the paper names as its scripts (Methods, Open science statement); the Methods' text
+    puts year among the fixed effects (Data analysis, 'year ... as fixed effects'), so both are run.
+- claim: beh-togetherness-main-effects
+  outcome: reproduced
+  notebook: reproduce_cross_2024.ipynb
+  output: claim:beh-togetherness-main-effects
+  measured:
+  - 1.682
+  - 0.686
+  - 0.372
+  notes: Synchrony 1.682 (CI 1.532 to 1.832, t = 22.06), gaze 0.686 (0.536 to 0.836, t = 9.00), interaction 0.372 (0.072
+    to 0.672, t = 2.44, p = 0.015), all positive, inside the paper's intervals and within tolerance, under both year
+    readings and all p-value readings (interaction p 0.015 resid, 0.015 Satterthwaite, 0.015 Wald).
+  deviations:
+  - Models refitted in Python (doubledance.LMM) in place of lme4; the fit reproduces Supplementary Tables 1a and 2a and
+    the authors' deposited emmeans and emtrends output (sanity cell).
+  - p-values computed four ways, the claims file's three readings (Satterthwaite, Kenward-Roger, Wald z) and the residual-df
+    t test the Supplementary Tables print (sjPlot), which the claims file does not list but which gives the tables' p-values;
+    no outcome rests on the residual-df reading alone. Kenward-Roger follows pbkrtest (REML refit for an ML model, as
+    emmeans calls it) and reproduces the deposited emtrends df (within 1e-4) and Supplementary Table 2b (63.16 df, Tukey
+    p 0.0020 and 0.0060); post hoc tests use it, as emmeans does.
+  - Year as a random intercept, age and dance as scale() of the row-level columns, ML fit, from the authors' script double_dancer_final.Rmd
+    lines 94-96 and 165-169, which the paper names as its scripts (Methods, Open science statement); the Methods' text
+    puts year among the fixed effects (Data analysis, 'year ... as fixed effects'), so both are run.
+- claim: beh-togetherness-posthoc
+  outcome: reproduced
+  notebook: reproduce_cross_2024.ipynb
+  output: claim:beh-togetherness-posthoc
+  notes: Synchronous-toward exceeds the other three cells (by 0.87, 1.87 and 2.37) and asynchronous-away lies below the
+    other three (by 1.50, 2.37 and 0.50); the largest Tukey p of the five contrasts is 3.4e-05 (asynchronous toward against
+    away, t = 4.62, Kenward-Roger df 318.03). The sixth pair (synchronous away against asynchronous toward) also differs,
+    t = 9.19. Same under both year readings.
+  deviations:
+  - Models refitted in Python (doubledance.LMM) in place of lme4; the fit reproduces Supplementary Tables 1a and 2a and
+    the authors' deposited emmeans and emtrends output (sanity cell).
+  - p-values computed four ways, the claims file's three readings (Satterthwaite, Kenward-Roger, Wald z) and the residual-df
+    t test the Supplementary Tables print (sjPlot), which the claims file does not list but which gives the tables' p-values;
+    no outcome rests on the residual-df reading alone. Kenward-Roger follows pbkrtest (REML refit for an ML model, as
+    emmeans calls it) and reproduces the deposited emtrends df (within 1e-4) and Supplementary Table 2b (63.16 df, Tukey
+    p 0.0020 and 0.0060); post hoc tests use it, as emmeans does.
+  - Year as a random intercept, age and dance as scale() of the row-level columns, ML fit, from the authors' script double_dancer_final.Rmd
+    lines 94-96 and 165-169, which the paper names as its scripts (Methods, Open science statement); the Methods' text
+    puts year among the fixed effects (Data analysis, 'year ... as fixed effects'), so both are run.
+- claim: beh-togetherness-covariates
+  outcome: reproduced
+  notebook: reproduce_cross_2024.ipynb
+  output: claim:beh-togetherness-covariates
+  measured: -0.258
+  notes: 'With year a random intercept, as in Table 1a and the Rmd, age (per SD, 7.46 years) is -0.258 (CI -0.476 to
+    -0.041, t = -2.34, p = 0.020; Satterthwaite p = 0.025 on 35.8 df; Wald 0.019; Kenward-Roger 0.059 on 89.6 df), reading
+    (b), the table''s sign, and within the expected -0.26 +/- 0.22; dance -0.063 (p = 0.528, Kenward-Roger 0.533). Of
+    the claims file''s three p-value readings, two give age p < 0.05 (Satterthwaite, Wald) and Kenward-Roger does not,
+    as the uncertain variance of a two-level year intercept widens the SE of a between-participant effect; under Kenward-Roger
+    the claim would be partially reproduced. The criterion gives no rule for when the p-value readings differ, so the
+    outcome also rests on the assumption that the p-values are those Table 1a prints (age p = 0.020, which the residual-df
+    t test reproduces and the Satterthwaite and Wald readings agree with). With year fixed, as the Methods'' text has it, age is -0.180 (p = 0.134; Kenward-Roger 0.144) and dance -0.066
+    (p = 0.506), which would make the claim partially reproduced. The text''s ''age positively predicted togetherness''
+    holds under neither reading. Question for the paper''s authors (see the code_mismatch finding on year): was year
+    meant as a fixed or a random effect?'
+  deviations:
+  - Models refitted in Python (doubledance.LMM) in place of lme4; the fit reproduces Supplementary Tables 1a and 2a and
+    the authors' deposited emmeans and emtrends output (sanity cell).
+  - p-values computed four ways, the claims file's three readings (Satterthwaite, Kenward-Roger, Wald z) and the residual-df
+    t test the Supplementary Tables print (sjPlot), which the claims file does not list but which gives the tables' p-values;
+    no outcome rests on the residual-df reading alone. Kenward-Roger follows pbkrtest (REML refit for an ML model, as
+    emmeans calls it) and reproduces the deposited emtrends df (within 1e-4) and Supplementary Table 2b (63.16 df, Tukey
+    p 0.0020 and 0.0060); post hoc tests use it, as emmeans does.
+  - Year as a random intercept, age and dance as scale() of the row-level columns, ML fit, from the authors' script double_dancer_final.Rmd
+    lines 94-96 and 165-169, which the paper names as its scripts (Methods, Open science statement); the Methods' text
+    puts year among the fixed effects (Data analysis, 'year ... as fixed effects'), so both are run.
+  - Assumed year a random intercept, the reading of the paper's own table (Supplementary Table 1a, tau00 year, N year
+    2) and of its script; the Methods' text gives the other, and the two readings give different outcomes (reproduced
+    against partially reproduced).
+  - Assumed the p-values of the paper's Supplementary Table 1a, which the residual-df t test reproduces (age p = 0.020)
+    and with which two of the claims file's three p-value readings agree (Satterthwaite 0.025, Wald 0.019). The paper
+    does not say how its p-values were computed, and Kenward-Roger, the third reading, gives age p = 0.059 and a partially
+    reproduced claim. The authors' script loads lme4 and emmeans and not lmerTest (Rmd lines 18-21) and prints the
+    table with sjPlot::tab_model at its default p-values (line 172), so Kenward-Roger enters its analysis only through
+    emmeans, for post hoc tests (data check cell).
+  assumed: true
+- claim: beh-variance-explained
+  outcome: reproduced
+  notebook: reproduce_cross_2024.ipynb
+  output: claim:beh-variance-explained
+  measured:
+  - 0.0731
+  - 0.3695
+  - 0.8612
+  - 0.7508
+  notes: Year random (Table 1a) gives marginal R2 0.0731 (enjoyment) and 0.3695 (togetherness), conditional 0.8612 and
+    0.7508, all matching the table. With year fixed the marginal values are 0.2327 and 0.3971 (year now in the fixed
+    part); the criterion needs one year reading.
+  deviations:
+  - Models refitted in Python (doubledance.LMM) in place of lme4; the fit reproduces Supplementary Tables 1a and 2a and
+    the authors' deposited emmeans and emtrends output (sanity cell).
+  - Year as a random intercept, age and dance as scale() of the row-level columns, ML fit, from the authors' script double_dancer_final.Rmd
+    lines 94-96 and 165-169, which the paper names as its scripts (Methods, Open science statement); the Methods' text
+    puts year among the fixed effects (Data analysis, 'year ... as fixed effects'), so both are run.
+  - Nakagawa R2 computed as performance::r2_nakagawa does for a random-intercept model (variance of fixed predictions
+    with n - 1).
+- claim: beh-years-similar
+  outcome: partially_reproduced
+  notebook: reproduce_cross_2024.ipynb
+  output: claim:beh-years-similar
+  notes: 'Fitted separately (48 participants in 2012, 57 in 2023), enjoyment synchrony is 1.209 and 0.489 (p = 7.4e-25 and
+    1.6e-15); togetherness synchrony 1.805 and 1.579, gaze 0.662 and 0.707 (largest p 6.6e-09, Satterthwaite 1.0e-08); the togetherness synchrony by gaze interaction
+    is 0.705 (p = 0.0014) in 2012 and 0.092 (p = 0.661) in 2023. Reading (a), same sign and p < 0.05 in each year, fails
+    on the interaction; reading (b), same sign, holds; no effect is significant in both years with opposite signs. Age
+    20.56 (SD 3.18) against 28.91 (SD 7.95), Welch t = -7.27, p = 2.7e-10; dance 8.69 against 8.37, as Supplementary
+    Table 11. Question for the paper''s authors: the Methods cite separate analyses in the Supplementary Materials, which
+    hold none; which test was meant by ''no major differences in results'', and does the 2023 sample show the interaction?'
+  deviations:
+  - Models refitted in Python (doubledance.LMM) in place of lme4; the fit reproduces Supplementary Tables 1a and 2a and
+    the authors' deposited emmeans and emtrends output (sanity cell).
+  - Each year's model is the Methods' model without year, with age and dance scaled within the sample (as scale() on
+    that sample); the paper gives no separate analysis to follow.
+  - Assumed reading (a), since the paper reports its results as significant effects and names the interaction among its
+    main findings (Discussion, paragraph 3); readings (a) and (b) give different outcomes and both are shown. The criterion
+    says 'Reproduced when the readings run give it; when they differ, both are shown', and gives no outcome for the case
+    where they differ, so partially reproduced is this attempt's judgement, on the reading adopted. What the outcome
+    should then be was asked of a reader (questions/cross-2024.yaml) and is not yet answered.
+  assumed: true
+- claim: fmri-enjoyment-synchrony
+  outcome: reproduced
+  notebook: reproduce_cross_2024.ipynb
+  output: claim:fmri-enjoyment-synchrony
+  measured: 0.628
+  notes: 'Synchrony 0.628 on the 1 to 4 scale (CI 0.488 to 0.767, t = 8.97, p = 1.9e-13; Satterthwaite 1.1e-12) with
+    20 participants and 80 observations, as Table 2a. Post hoc (a) p = 1.8e-12 (Kenward-Roger, 63.16 df); in reading
+    (b) the four synchronous against asynchronous pairs have Tukey p < 0.0001. The ratings are already on one scale,
+    low to high: 19 of 20 participants rate synchronous dyads higher (participant 14 by -0.18). With 19 participants,
+    leaving out each in turn, the claim holds in all 20 subsets (estimate 0.575 to 0.670), including those without participant
+    3, 8 or 16, the subsets nearest the Methods'' demographics.'
+  deviations:
+  - Models refitted in Python (doubledance.LMM) in place of lme4; the fit reproduces Supplementary Tables 1a and 2a and
+    the authors' deposited emmeans and emtrends output (sanity cell).
+  - p-values computed four ways, the claims file's three readings (Satterthwaite, Kenward-Roger, Wald z) and the residual-df
+    t test the Supplementary Tables print (sjPlot), which the claims file does not list but which gives the tables' p-values;
+    no outcome rests on the residual-df reading alone. Kenward-Roger follows pbkrtest (REML refit for an ML model, as
+    emmeans calls it) and reproduces the deposited emtrends df (within 1e-4) and Supplementary Table 2b (63.16 df, Tukey
+    p 0.0020 and 0.0060); post hoc tests use it, as emmeans does.
+  - 'All 20 participants of the files and of Supplementary Tables 2 and 4 to 9 (N = 20). The Methods'' 19 cannot be identified
+    (finding-fmri-twenty-participants): leaving out participant 3, 8 or 16 gives 9 women and age 22.74 with SD 2.47 against
+    2.50, and no omission matches all three. Every fMRI claim is also run leaving out each participant in turn (cell
+    tagged fmri-19).'
+  - Model of the Rmd (line 334), ML, age and dance scaled.
+- claim: fmri-enjoyment-gaze-trend
+  outcome: reproduced
+  notebook: reproduce_cross_2024.ipynb
+  output: claim:fmri-enjoyment-gaze-trend
+  measured: 0.134
+  notes: Gaze 0.134 (t = 1.91, p = 0.059 as in the paper; Satterthwaite 0.060, Kenward-Roger 0.067, Wald 0.056). The
+    averaged post hoc contrast with emmeans' Kenward-Roger method (REML-adjusted SE 0.0718, 63.16 df) gives p = 0.0666,
+    the paper's 0.067; with Satterthwaite df on the ML fit, as round 1 had it, 0.060. Interaction p = 0.310, age p =
+    0.165, dance p = 0.124 (Kenward-Roger 0.323, 0.208, 0.164). Leaving out one participant, the claim holds in 14 of 20 subsets, including
+    those without participant 3, 8 or 16. It fails in 6. In 5 the gaze p falls below 0.05 (without participant 9, 10,
+    11, 13 or 19; p 0.040, 0.0498, 0.0499, 0.035, 0.048). Without participant 20 the gaze p is 0.065 and age has p =
+    0.0011.
+  deviations:
+  - Models refitted in Python (doubledance.LMM) in place of lme4; the fit reproduces Supplementary Tables 1a and 2a and
+    the authors' deposited emmeans and emtrends output (sanity cell).
+  - p-values computed four ways, the claims file's three readings (Satterthwaite, Kenward-Roger, Wald z) and the residual-df
+    t test the Supplementary Tables print (sjPlot), which the claims file does not list but which gives the tables' p-values;
+    no outcome rests on the residual-df reading alone. Kenward-Roger follows pbkrtest (REML refit for an ML model, as
+    emmeans calls it) and reproduces the deposited emtrends df (within 1e-4) and Supplementary Table 2b (63.16 df, Tukey
+    p 0.0020 and 0.0060); post hoc tests use it, as emmeans does.
+  - 'All 20 participants of the files and of Supplementary Tables 2 and 4 to 9 (N = 20). The Methods'' 19 cannot be identified
+    (finding-fmri-twenty-participants): leaving out participant 3, 8 or 16 gives 9 women and age 22.74 with SD 2.47 against
+    2.50, and no omission matches all three. Every fMRI claim is also run leaving out each participant in turn (cell
+    tagged fmri-19).'
+- claim: fmri-enjoyment-togetherness-correlation
+  outcome: partially_reproduced
+  notebook: reproduce_cross_2024.ipynb
+  output: claim:fmri-enjoyment-togetherness-correlation
+  notes: 'Reading (a), togetherness (scaled) added to the fMRI enjoyment model, 0.218 per SD (t = 3.17, p = 0.0023; Satterthwaite
+    0.0022, Kenward-Roger 0.0041, Wald 0.0015; REML 0.0027), positive with p < 0.05 but not < 0.001. Reading (b), partial
+    correlation controlling for synchrony, gaze, their interaction, age and dance, r = 0.212, p = 0.066 (0.068 without
+    the interaction). The criterion asks for p < 0.001 under every reading run, which fails. Two variants that are not
+    readings of the claims file reach p < 0.001 and do not decide the outcome: a within-participant partial correlation
+    (participant fixed effects) r = 0.423, p = 0.0008, and the raw correlation r = 0.503, p = 1.9e-06. Leaving out one
+    participant, both readings reach p < 0.001 only without participant 20 (a subset with 10 women, not the Methods''
+    9; p 0.0001 and 0.0002); the subsets without 3, 8 or 16 stay partial. Question for the paper''s authors: which model
+    gave p < 0.001 for this exploratory analysis?'
+  deviations:
+  - Models refitted in Python (doubledance.LMM) in place of lme4; the fit reproduces Supplementary Tables 1a and 2a and
+    the authors' deposited emmeans and emtrends output (sanity cell).
+  - 'All 20 participants of the files and of Supplementary Tables 2 and 4 to 9 (N = 20). The Methods'' 19 cannot be identified
+    (finding-fmri-twenty-participants): leaving out participant 3, 8 or 16 gives 9 women and age 22.74 with SD 2.47 against
+    2.50, and no omission matches all three. Every fMRI claim is also run leaving out each participant in turn (cell
+    tagged fmri-19).'
+  - The paper does not name the test, and the authors' script does not hold it.
+  - Assumed reading (a), a mixed model with a participant intercept, the form of every other analysis in the paper; the
+    readings give different outcomes and all are shown.
+  assumed: true
+- claim: fmri-togetherness-main-effects
+  outcome: reproduced
+  notebook: reproduce_cross_2024.ipynb
+  output: claim:fmri-togetherness-main-effects
+  measured:
+  - 1.01
+  - 0.394
+  notes: 'Synchrony 1.010 (t = 13.36) and gaze 0.394 (t = 5.21), both within tolerance with p < 1e-5 under every reading;
+    interaction 0.039 (p = 0.795). Post hoc reading (a), the averaged contrasts, Kenward-Roger as emmeans, p = 1.5e-19
+    and 3.6e-06. The answer to this attempt''s question (questions/cross-2024.yaml) amended the criterion to require
+    reading (a) only and to report reading (b) against Supplementary Table 2b; under the criterion as first written,
+    which required p < 0.001 under reading (b) too, the claim was partially reproduced. Reading (b), reported: with emmeans''
+    Kenward-Roger method the four-cell Tukey contrasts give Table 2b exactly (SE 0.1097, 63.16 df, gaze rows t = 3.773
+    and 3.413, Tukey p = 0.0020 and 0.0060); synchrony pairs p < 1e-11. With Satterthwaite df on the ML fit the gaze
+    pairs have p = 0.0015 and 0.0048. The claim holds in all 20 subsets of 19 participants.'
+  deviations:
+  - Models refitted in Python (doubledance.LMM) in place of lme4; the fit reproduces Supplementary Tables 1a and 2a and
+    the authors' deposited emmeans and emtrends output (sanity cell).
+  - p-values computed four ways, the claims file's three readings (Satterthwaite, Kenward-Roger, Wald z) and the residual-df
+    t test the Supplementary Tables print (sjPlot), which the claims file does not list but which gives the tables' p-values;
+    no outcome rests on the residual-df reading alone. Kenward-Roger follows pbkrtest (REML refit for an ML model, as
+    emmeans calls it) and reproduces the deposited emtrends df (within 1e-4) and Supplementary Table 2b (63.16 df, Tukey
+    p 0.0020 and 0.0060); post hoc tests use it, as emmeans does.
+  - 'All 20 participants of the files and of Supplementary Tables 2 and 4 to 9 (N = 20). The Methods'' 19 cannot be identified
+    (finding-fmri-twenty-participants): leaving out participant 3, 8 or 16 gives 9 women and age 22.74 with SD 2.47 against
+    2.50, and no omission matches all three. Every fMRI claim is also run leaving out each participant in turn (cell
+    tagged fmri-19).'
+- claim: fmri-togetherness-covariates
+  outcome: partially_reproduced
+  notebook: reproduce_cross_2024.ipynb
+  output: claim:fmri-togetherness-covariates
+  notes: Age 0.101 (t = 1.37, p = 0.174) and dance -0.172 (t = -2.35, p = 0.021; Satterthwaite 0.029 on 20 df; Kenward-Roger
+    0.041 on 23.5 df; Wald 0.019). This matches Supplementary Table 2a (age not significant, dance negative), not the
+    text (age negative, dance positive, both significant). The same in all 20 subsets of 19 participants (dance p 0.011
+    to 0.045).
+  deviations:
+  - Models refitted in Python (doubledance.LMM) in place of lme4; the fit reproduces Supplementary Tables 1a and 2a and
+    the authors' deposited emmeans and emtrends output (sanity cell).
+  - p-values computed four ways, the claims file's three readings (Satterthwaite, Kenward-Roger, Wald z) and the residual-df
+    t test the Supplementary Tables print (sjPlot), which the claims file does not list but which gives the tables' p-values;
+    no outcome rests on the residual-df reading alone. Kenward-Roger follows pbkrtest (REML refit for an ML model, as
+    emmeans calls it) and reproduces the deposited emtrends df (within 1e-4) and Supplementary Table 2b (63.16 df, Tukey
+    p 0.0020 and 0.0060); post hoc tests use it, as emmeans does.
+  - 'All 20 participants of the files and of Supplementary Tables 2 and 4 to 9 (N = 20). The Methods'' 19 cannot be identified
+    (finding-fmri-twenty-participants): leaving out participant 3, 8 or 16 gives 9 women and age 22.74 with SD 2.47 against
+    2.50, and no omission matches all three. Every fMRI claim is also run leaving out each participant in turn (cell
+    tagged fmri-19).'
+- claim: fmri-variance-explained
+  outcome: reproduced
+  notebook: reproduce_cross_2024.ipynb
+  output: claim:fmri-variance-explained
+  measured:
+  - 0.4546
+  - 0.6367
+  notes: Marginal R2 0.4546 (enjoyment) and 0.6367 (togetherness) with 20 participants; conditional 0.6265 and 0.7814.
+    Leaving out participant 3, 8 or 16 gives 0.4938 and 0.6336, 0.4520 and 0.6256, 0.4524 and 0.6742, all within tolerance;
+    over the 20 subsets of 19 only the one without participant 20 fails (0.5461 for enjoyment).
+  deviations:
+  - Models refitted in Python (doubledance.LMM) in place of lme4; the fit reproduces Supplementary Tables 1a and 2a and
+    the authors' deposited emmeans and emtrends output (sanity cell).
+  - 'All 20 participants of the files and of Supplementary Tables 2 and 4 to 9 (N = 20). The Methods'' 19 cannot be identified
+    (finding-fmri-twenty-participants): leaving out participant 3, 8 or 16 gives 9 women and age 22.74 with SD 2.47 against
+    2.50, and no omission matches all three. Every fMRI claim is also run leaving out each participant in turn (cell
+    tagged fmri-19).'
+- claim: aon-gaze
+  outcome: reproduced
+  notebook: reproduce_cross_2024.ipynb
+  output: claim:aon-gaze
+  notes: All 12 named ROIs have a positive gaze effect with p < 0.05 under every p-value reading (residual-df t from
+    2.05 in right dPMC, p = 0.044, to 4.37 in left IPL; Satterthwaite p up to 0.045). None of the other 7 AON ROIs reaches
+    p < 0.05 (smallest p 0.092, left FG). Kenward-Roger p equal Satterthwaite's (57 df in these balanced REML models).
+    Leaving out one participant, all 12 hold in 8 of the 20 subsets (9 to 12 of 12 in the others; 10 without participant
+    3, 12 without 8, 9 without 16), so the full count rests on single participants.
+  deviations:
+  - Models refitted in Python (doubledance.LMM) in place of lme4; the fit reproduces Supplementary Tables 1a and 2a and
+    the authors' deposited emmeans and emtrends output (sanity cell).
+  - p-values computed four ways, the claims file's three readings (Satterthwaite, Kenward-Roger, Wald z) and the residual-df
+    t test the Supplementary Tables print (sjPlot), which the claims file does not list but which gives the tables' p-values;
+    no outcome rests on the residual-df reading alone. Kenward-Roger follows pbkrtest (REML refit for an ML model, as
+    emmeans calls it) and reproduces the deposited emtrends df (within 1e-4) and Supplementary Table 2b (63.16 df, Tukey
+    p 0.0020 and 0.0060); post hoc tests use it, as emmeans does.
+  - 'All 20 participants of the files and of Supplementary Tables 2 and 4 to 9 (N = 20). The Methods'' 19 cannot be identified
+    (finding-fmri-twenty-participants): leaving out participant 3, 8 or 16 gives 9 women and age 22.74 with SD 2.47 against
+    2.50, and no omission matches all three. Every fMRI claim is also run leaving out each participant in turn (cell
+    tagged fmri-19).'
+  - ROI values are the authors' extracted values (aon_response.csv, tom_response.csv); the extraction cannot be redone
+    without images. Models as the Rmd fits them (lines 468, 626), REML, age and dance scaled over rows.
+- claim: aon-synchrony
+  outcome: reproduced
+  notebook: reproduce_cross_2024.ipynb
+  output: claim:aon-synchrony
+  notes: Left IPL 0.119 (t = 2.43, p = 0.018) and right SI 0.187 (t = 4.05, p = 0.0002) higher for synchronous dyads,
+    left SMA -0.113 (t = -2.10, p = 0.039) and right STS -0.151 (t = -3.22, p = 0.002) higher for asynchronous ones;
+    4 of 4 under each p-value reading; no other AON ROI has p < 0.05. Leaving out one participant, all 4 hold in 5 of
+    the 20 subsets and 2 or 3 in the other 15 (4 without participant 3 or 8, fewer without 16).
+  deviations:
+  - Models refitted in Python (doubledance.LMM) in place of lme4; the fit reproduces Supplementary Tables 1a and 2a and
+    the authors' deposited emmeans and emtrends output (sanity cell).
+  - p-values computed four ways, the claims file's three readings (Satterthwaite, Kenward-Roger, Wald z) and the residual-df
+    t test the Supplementary Tables print (sjPlot), which the claims file does not list but which gives the tables' p-values;
+    no outcome rests on the residual-df reading alone. Kenward-Roger follows pbkrtest (REML refit for an ML model, as
+    emmeans calls it) and reproduces the deposited emtrends df (within 1e-4) and Supplementary Table 2b (63.16 df, Tukey
+    p 0.0020 and 0.0060); post hoc tests use it, as emmeans does.
+  - 'All 20 participants of the files and of Supplementary Tables 2 and 4 to 9 (N = 20). The Methods'' 19 cannot be identified
+    (finding-fmri-twenty-participants): leaving out participant 3, 8 or 16 gives 9 women and age 22.74 with SD 2.47 against
+    2.50, and no omission matches all three. Every fMRI claim is also run leaving out each participant in turn (cell
+    tagged fmri-19).'
+  - ROI values are the authors' extracted values (aon_response.csv, tom_response.csv); the extraction cannot be redone
+    without images. Models as the Rmd fits them (lines 468, 626), REML, age and dance scaled over rows.
+- claim: aon-age-right-sts
+  outcome: reproduced
+  notebook: reproduce_cross_2024.ipynb
+  output: claim:aon-age-right-sts
+  notes: Age (per SD) 0.407 in right STS (t = 2.26, p = 0.027; Satterthwaite p = 0.037 on 17 df; Wald 0.024); the only
+    AON ROI with an age effect. Kenward-Roger p = 0.037 (17 df). Holds in 17 of 20 subsets of 19 participants, including
+    those without 3, 8 or 16.
+  deviations:
+  - Models refitted in Python (doubledance.LMM) in place of lme4; the fit reproduces Supplementary Tables 1a and 2a and
+    the authors' deposited emmeans and emtrends output (sanity cell).
+  - p-values computed four ways, the claims file's three readings (Satterthwaite, Kenward-Roger, Wald z) and the residual-df
+    t test the Supplementary Tables print (sjPlot), which the claims file does not list but which gives the tables' p-values;
+    no outcome rests on the residual-df reading alone. Kenward-Roger follows pbkrtest (REML refit for an ML model, as
+    emmeans calls it) and reproduces the deposited emtrends df (within 1e-4) and Supplementary Table 2b (63.16 df, Tukey
+    p 0.0020 and 0.0060); post hoc tests use it, as emmeans does.
+  - 'All 20 participants of the files and of Supplementary Tables 2 and 4 to 9 (N = 20). The Methods'' 19 cannot be identified
+    (finding-fmri-twenty-participants): leaving out participant 3, 8 or 16 gives 9 women and age 22.74 with SD 2.47 against
+    2.50, and no omission matches all three. Every fMRI claim is also run leaving out each participant in turn (cell
+    tagged fmri-19).'
+  - ROI values are the authors' extracted values (aon_response.csv, tom_response.csv); the extraction cannot be redone
+    without images. Models as the Rmd fits them (lines 468, 626), REML, age and dance scaled over rows.
+- claim: aon-lifg-interaction
+  outcome: reproduced
+  notebook: reproduce_cross_2024.ipynb
+  output: claim:aon-lifg-interaction
+  measured: 0.257
+  notes: Left IFG interaction 0.257 (t = 2.25, p = 0.028), the only AON ROI with p < 0.05 (next smallest 0.300). Gaze
+    contrast within synchronous dyads 0.272 (t = 3.36, p = 0.0014; Tukey over six pairs 0.0074), within asynchronous
+    0.015 (p = 0.854; Tukey 0.998), against the paper's 0.001 and 0.85. Post hoc with Kenward-Roger, as emmeans. Holds
+    in 16 of 20 subsets of 19 participants; without participant 8 the left IFG interaction has p = 0.055.
+  deviations:
+  - Models refitted in Python (doubledance.LMM) in place of lme4; the fit reproduces Supplementary Tables 1a and 2a and
+    the authors' deposited emmeans and emtrends output (sanity cell).
+  - p-values computed four ways, the claims file's three readings (Satterthwaite, Kenward-Roger, Wald z) and the residual-df
+    t test the Supplementary Tables print (sjPlot), which the claims file does not list but which gives the tables' p-values;
+    no outcome rests on the residual-df reading alone. Kenward-Roger follows pbkrtest (REML refit for an ML model, as
+    emmeans calls it) and reproduces the deposited emtrends df (within 1e-4) and Supplementary Table 2b (63.16 df, Tukey
+    p 0.0020 and 0.0060); post hoc tests use it, as emmeans does.
+  - 'All 20 participants of the files and of Supplementary Tables 2 and 4 to 9 (N = 20). The Methods'' 19 cannot be identified
+    (finding-fmri-twenty-participants): leaving out participant 3, 8 or 16 gives 9 women and age 22.74 with SD 2.47 against
+    2.50, and no omission matches all three. Every fMRI claim is also run leaving out each participant in turn (cell
+    tagged fmri-19).'
+  - ROI values are the authors' extracted values (aon_response.csv, tom_response.csv); the extraction cannot be redone
+    without images. Models as the Rmd fits them (lines 468, 626), REML, age and dance scaled over rows.
+  - Post hoc as the Rmd, emmeans pairwise ~ gaze.c|sync.c (line 525).
+- claim: tom-gaze-right-sts
+  outcome: reproduced
+  notebook: reproduce_cross_2024.ipynb
+  output: claim:tom-gaze-right-sts
+  notes: Right STS gaze 0.108 (t = 2.29, p = 0.025; Satterthwaite 0.026). Other ToM ROIs not significant (left TPJ p
+    = 0.057, right TPJ 0.088). Kenward-Roger p = 0.026. Holds in 19 of 20 subsets of 19 participants.
+  deviations:
+  - Models refitted in Python (doubledance.LMM) in place of lme4; the fit reproduces Supplementary Tables 1a and 2a and
+    the authors' deposited emmeans and emtrends output (sanity cell).
+  - p-values computed four ways, the claims file's three readings (Satterthwaite, Kenward-Roger, Wald z) and the residual-df
+    t test the Supplementary Tables print (sjPlot), which the claims file does not list but which gives the tables' p-values;
+    no outcome rests on the residual-df reading alone. Kenward-Roger follows pbkrtest (REML refit for an ML model, as
+    emmeans calls it) and reproduces the deposited emtrends df (within 1e-4) and Supplementary Table 2b (63.16 df, Tukey
+    p 0.0020 and 0.0060); post hoc tests use it, as emmeans does.
+  - 'All 20 participants of the files and of Supplementary Tables 2 and 4 to 9 (N = 20). The Methods'' 19 cannot be identified
+    (finding-fmri-twenty-participants): leaving out participant 3, 8 or 16 gives 9 women and age 22.74 with SD 2.47 against
+    2.50, and no omission matches all three. Every fMRI claim is also run leaving out each participant in turn (cell
+    tagged fmri-19).'
+  - ROI values are the authors' extracted values (aon_response.csv, tom_response.csv); the extraction cannot be redone
+    without images. Models as the Rmd fits them (lines 468, 626), REML, age and dance scaled over rows.
+- claim: tom-synchrony
+  outcome: reproduced
+  notebook: reproduce_cross_2024.ipynb
+  output: claim:tom-synchrony
+  notes: vMPFC 0.253 (t = 2.01, p = 0.048; Satterthwaite 0.049; Wald 0.044), dMPFC 0.168 (t = 2.00, p = 0.049; Satterthwaite
+    0.050 to three decimals, 0.0497; Wald 0.045), right TPJ -0.142 (t = -2.96, p = 0.004). All three hold under every
+    p-value reading, the prefrontal ones just under 0.05. Kenward-Roger p 0.0491, 0.0497 and 0.0045. Leaving out one
+    participant, all three hold in 5 of 20 subsets; 8 subsets are partially reproduced and 7 not reproduced. Without
+    participant 8 all three hold; without 3 or 16 the claim is partially reproduced.
+  deviations:
+  - Models refitted in Python (doubledance.LMM) in place of lme4; the fit reproduces Supplementary Tables 1a and 2a and
+    the authors' deposited emmeans and emtrends output (sanity cell).
+  - p-values computed four ways, the claims file's three readings (Satterthwaite, Kenward-Roger, Wald z) and the residual-df
+    t test the Supplementary Tables print (sjPlot), which the claims file does not list but which gives the tables' p-values;
+    no outcome rests on the residual-df reading alone. Kenward-Roger follows pbkrtest (REML refit for an ML model, as
+    emmeans calls it) and reproduces the deposited emtrends df (within 1e-4) and Supplementary Table 2b (63.16 df, Tukey
+    p 0.0020 and 0.0060); post hoc tests use it, as emmeans does.
+  - 'All 20 participants of the files and of Supplementary Tables 2 and 4 to 9 (N = 20). The Methods'' 19 cannot be identified
+    (finding-fmri-twenty-participants): leaving out participant 3, 8 or 16 gives 9 women and age 22.74 with SD 2.47 against
+    2.50, and no omission matches all three. Every fMRI claim is also run leaving out each participant in turn (cell
+    tagged fmri-19).'
+  - ROI values are the authors' extracted values (aon_response.csv, tom_response.csv); the extraction cannot be redone
+    without images. Models as the Rmd fits them (lines 468, 626), REML, age and dance scaled over rows.
+- claim: tom-no-interaction-covariates
+  outcome: reproduced
+  notebook: reproduce_cross_2024.ipynb
+  output: claim:tom-no-interaction-covariates
+  notes: 'None of the 27 age, dance and synchrony by gaze terms of the 9 ToM models has p < 0.05; smallest p = 0.116
+    (dMPFC interaction). Smallest p under every reading: Satterthwaite 0.117, Kenward-Roger 0.117, Wald 0.112. Holds
+    in 17 of 20 subsets of 19 participants (not without participant 3, 12 or 19).'
+  deviations:
+  - Models refitted in Python (doubledance.LMM) in place of lme4; the fit reproduces Supplementary Tables 1a and 2a and
+    the authors' deposited emmeans and emtrends output (sanity cell).
+  - 'All 20 participants of the files and of Supplementary Tables 2 and 4 to 9 (N = 20). The Methods'' 19 cannot be identified
+    (finding-fmri-twenty-participants): leaving out participant 3, 8 or 16 gives 9 women and age 22.74 with SD 2.47 against
+    2.50, and no omission matches all three. Every fMRI claim is also run leaving out each participant in turn (cell
+    tagged fmri-19).'
+  - ROI values are the authors' extracted values (aon_response.csv, tom_response.csv); the extraction cannot be redone
+    without images. Models as the Rmd fits them (lines 468, 626), REML, age and dance scaled over rows.
+- claim: aon-enjoyment-no-interaction
+  outcome: reproduced
+  notebook: reproduce_cross_2024.ipynb
+  output: claim:aon-enjoyment-no-interaction
+  notes: No AON ROI has a three-way enjoyment by synchrony by gaze term with p < 0.05 under any of the four readings
+    (smallest p 0.186, left IPL, the Rmd's model; 0.192 with age and dance; 0.208 and 0.216 with within-participant centring).
+    Smallest Kenward-Roger p 0.188. Holds in all 20 subsets of 19 participants (Rmd reading).
+  deviations:
+  - Models refitted in Python (doubledance.LMM) in place of lme4; the fit reproduces Supplementary Tables 1a and 2a and
+    the authors' deposited emmeans and emtrends output (sanity cell).
+  - 'All 20 participants of the files and of Supplementary Tables 2 and 4 to 9 (N = 20). The Methods'' 19 cannot be identified
+    (finding-fmri-twenty-participants): leaving out participant 3, 8 or 16 gives 9 women and age 22.74 with SD 2.47 against
+    2.50, and no omission matches all three. Every fMRI claim is also run leaving out each participant in turn (cell
+    tagged fmri-19).'
+  - Three-way models as the Rmd fits them (lines 763, 783, 896, 915), rating scale()d over the 80 values, no age or dance,
+    REML, as Supplementary Tables 6 to 9 show; the claims file's other readings (with age and dance, as the Methods'
+    'same models with an added 3-way interaction' implies, and within-participant centring) are run and shown.
+- claim: aon-togetherness-asynchronous
+  outcome: reproduced
+  notebook: reproduce_cross_2024.ipynb
+  output: claim:aon-togetherness-asynchronous
+  notes: 'Part one. With the Rmd''s grand centring the togetherness by synchrony term is negative with p < 0.05 in all
+    8 ROIs (t from -2.03 to -2.74, p 0.008 to 0.046) and in no other AON ROI, with or without age and dance; with within-participant
+    centring it is significant in none. Part two. With the Rmd''s post hoc (emtrends pairwise ~ sync.c, slope per synchrony
+    level, Kenward-Roger), 6 of 8 ROIs have a positive asynchronous slope with p < 0.05 and no synchronous one (left
+    IFG p = 0.194 and right IPL p = 0.120 do not), more than half; with age and dance, 5 of 8; with within-participant
+    centring, 0. Per Fig. 5 cell (both asynchronous cells) 3 of 8 (1 with age and dance); Pearson correlations 2 of 8
+    per synchrony level and 0 per cell. Both parts hold under the Rmd''s model and under the model with age and dance.
+    Leaving out one participant, the claim holds in 8 of 20 subsets: part one drops below 8 of 8 in the others (0 of
+    8 without participant 16, 6 without 3).'
+  deviations:
+  - Models refitted in Python (doubledance.LMM) in place of lme4; the fit reproduces Supplementary Tables 1a and 2a and
+    the authors' deposited emmeans and emtrends output (sanity cell).
+  - 'All 20 participants of the files and of Supplementary Tables 2 and 4 to 9 (N = 20). The Methods'' 19 cannot be identified
+    (finding-fmri-twenty-participants): leaving out participant 3, 8 or 16 gives 9 women and age 22.74 with SD 2.47 against
+    2.50, and no omission matches all three. Every fMRI claim is also run leaving out each participant in turn (cell
+    tagged fmri-19).'
+  - Three-way models as the Rmd fits them (lines 763, 783, 896, 915), rating scale()d over the 80 values, no age or dance,
+    REML, as Supplementary Tables 6 to 9 show; the claims file's other readings (with age and dance, as the Methods'
+    'same models with an added 3-way interaction' implies, and within-participant centring) are run and shown.
+  - The post hoc is taken from the Rmd (lines 803-832), which settles the claims file's readings of the Fig. 5 post hoc
+    for this claim; the slope readings are also run under the other three model readings (age and dance, within-participant
+    centring), as are the correlations.
+- claim: tom-enjoyment-left-tpj
+  outcome: reproduced
+  notebook: reproduce_cross_2024.ipynb
+  output: claim:tom-enjoyment-left-tpj
+  notes: Left TPJ three-way term -0.301 (t = -2.17, p = 0.034; Satterthwaite 0.035, Kenward-Roger 0.035), the only ToM
+    ROI with p < 0.05; with age and dance -0.303 (p = 0.033). Emtrends slopes (Kenward-Roger), synchronous toward -0.165
+    (p = 0.052), synchronous away p = 0.557, asynchronous toward p = 0.140, asynchronous away p = 0.322; with age and
+    dance -0.166 (p = 0.051), others p >= 0.148. The correlation reading shows no such pattern (synchronous toward r
+    = -0.148, p = 0.534). With within-participant centring the three-way term has p = 0.132 and the slopes differ (asynchronous
+    away -0.499, p = 0.058). The outcome rests on adopting the emtrends reading of the Fig. 5 post hoc, the one the
+    authors' script runs (Rmd line 908) and the one that gives the paper's p = 0.052; if both readings must give the
+    pattern, it is partially reproduced (asked of a reader in questions/cross-2024.yaml). Leaving out one participant, the claim holds in 12 of 20 subsets, not without participant
+    3 (three-way p = 0.135) or 8.
+  deviations:
+  - Models refitted in Python (doubledance.LMM) in place of lme4; the fit reproduces Supplementary Tables 1a and 2a and
+    the authors' deposited emmeans and emtrends output (sanity cell).
+  - 'All 20 participants of the files and of Supplementary Tables 2 and 4 to 9 (N = 20). The Methods'' 19 cannot be identified
+    (finding-fmri-twenty-participants): leaving out participant 3, 8 or 16 gives 9 women and age 22.74 with SD 2.47 against
+    2.50, and no omission matches all three. Every fMRI claim is also run leaving out each participant in turn (cell
+    tagged fmri-19).'
+  - Three-way models as the Rmd fits them (lines 763, 783, 896, 915), rating scale()d over the 80 values, no age or dance,
+    REML, as Supplementary Tables 6 to 9 show; the claims file's other readings (with age and dance, as the Methods'
+    'same models with an added 3-way interaction' implies, and within-participant centring) are run and shown.
+  - Post hoc from the Rmd, emtrends pairwise ~ sync.c | gaze.c (line 908). The marginal threshold p < 0.10 is the claims
+    file's convention.
+  - 'Assumed the emtrends reading of the Fig. 5 post hoc. The criterion says ''(both Fig. 5 readings) gives a negative
+    enjoyment slope or correlation'' and does not say whether one reading or both must give it; the two readings give
+    different outcomes (the emtrends slope gives the pattern, the correlation does not). The emtrends reading is the post
+    hoc the authors'' script runs for this ROI (Rmd line 908, emtrends pairwise ~ sync.c | gaze.c, printed in the data
+    check) and it gives the paper''s p = 0.052 for synchronous facing toward (correlation p = 0.534), so it is the reading
+    the paper best supports. If both must hold, the claim is partially reproduced.'
+  assumed: true
+- claim: tom-togetherness-left-tp
+  outcome: partially_reproduced
+  notebook: reproduce_cross_2024.ipynb
+  output: claim:tom-togetherness-left-tp
+  notes: 'With the Rmd''s model the left TP three-way term is -0.433 (t = -2.03, p = 0.046; Satterthwaite 0.048, Kenward-Roger
+    0.048), the only ToM ROI with p < 0.05; with age and dance it is -0.426, p = 0.050, and no ToM ROI reaches p < 0.05;
+    with within-participant centring p = 0.62. Emtrends slopes (Kenward-Roger), synchronous away 0.208 (p = 0.049), asynchronous
+    toward 0.114 (p = 0.255), synchronous toward p = 0.425, asynchronous away p = 0.936; the authors'' deposited tom_togetherness_estimates.csv
+    gives the same, with 0.208 at sync.c = 0.5, gaze.c = -0.5. Under every model reading the only cell with p < 0.05
+    is synchronous away (p 0.043 to 0.049) and asynchronous toward has p >= 0.22. The Rmd maps the ToM file''s synchromy
+    = 1 to synchronous and eyegaze = facing to facing toward (lines 427 to 432, printed in the data check), and under
+    that mapping the file''s main effects have the signs the paper reports (right TPJ synchrony -0.142, vMPFC +0.253,
+    right STS gaze +0.108), so the paper''s label of the p = 0.049 cell, asynchronous facing toward, is the one that
+    disagrees. Correlations show no cell with p < 0.05. So the three-way term holds alone. Leaving out one participant,
+    the claim is never reproduced and the three-way term fails or is not alone in 12 of 20 subsets (including those without
+    3, 8 or 16). Question for the paper''s authors (code_mismatch finding): were age and dance meant to be in the three-way
+    models?'
+  deviations:
+  - Models refitted in Python (doubledance.LMM) in place of lme4; the fit reproduces Supplementary Tables 1a and 2a and
+    the authors' deposited emmeans and emtrends output (sanity cell).
+  - 'All 20 participants of the files and of Supplementary Tables 2 and 4 to 9 (N = 20). The Methods'' 19 cannot be identified
+    (finding-fmri-twenty-participants): leaving out participant 3, 8 or 16 gives 9 women and age 22.74 with SD 2.47 against
+    2.50, and no omission matches all three. Every fMRI claim is also run leaving out each participant in turn (cell
+    tagged fmri-19).'
+  - Three-way models as the Rmd fits them (lines 763, 783, 896, 915), rating scale()d over the 80 values, no age or dance,
+    REML, as Supplementary Tables 6 to 9 show; the claims file's other readings (with age and dance, as the Methods'
+    'same models with an added 3-way interaction' implies, and within-participant centring) are run and shown.
+  - Assumed the model without age and dance, as the Rmd fits it and Supplementary Table 9a prints it; with age and dance,
+    the Methods' wording, the three-way term has p = 0.050 and the claim would not hold at all.
+  assumed: true
+- claim: wholebrain-synchrony
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the fMRI images (functional runs or first-level contrast images) for the synchronous against asynchronous
+    contrast. The project holds 83 files (63 stimulus videos, 13 csv tables, code and the supplement docx) and no image
+    files (finding-no-images); the paper names no other archive ('The datasets collected and analyzed for this study
+    can be found our repository entitled Double Dance on OSF').
+- claim: wholebrain-gaze
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the fMRI images (functional runs or first-level contrast images) for the facing toward against away contrast.
+    The project holds 83 files (63 stimulus videos, 13 csv tables, code and the supplement docx) and no image files (finding-no-images);
+    the paper names no other archive ('The datasets collected and analyzed for this study can be found our repository
+    entitled Double Dance on OSF').
+- claim: wholebrain-no-interaction
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the fMRI images (functional runs or first-level contrast images) for the interaction contrast. The project
+    holds 83 files (63 stimulus videos, 13 csv tables, code and the supplement docx) and no image files (finding-no-images);
+    the paper names no other archive ('The datasets collected and analyzed for this study can be found our repository
+    entitled Double Dance on OSF').
+- claim: wholebrain-parametric-ratings
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the fMRI images (functional runs or first-level contrast images) for the parametric model of the ratings.
+    The project holds 83 files (63 stimulus videos, 13 csv tables, code and the supplement docx) and no image files (finding-no-images);
+    the paper names no other archive ('The datasets collected and analyzed for this study can be found our repository
+    entitled Double Dance on OSF').
+findings:
+- kind: data_missing
+  about: data
+  severity: major
+  notebook: reproduce_cross_2024.ipynb
+  output: finding-no-images
+  statement: The project holds no fMRI images (no functional runs, first-level contrasts or ROI masks), only per-participant
+    ROI values extracted by the authors, and no trial-level ratings, only one mean per participant and condition. The
+    paper says 'all raw data and scripts used for analyses are available online' at this project. The whole-brain analyses
+    (four claims) cannot be tested and the ROI extraction cannot be repeated.
+- kind: other
+  about: data
+  severity: minor
+  notebook: reproduce_cross_2024.ipynb
+  output: finding-fmri-twenty-participants
+  statement: 'The fMRI files hold 20 participants (10 women, age 22.65, SD 2.43) where the Methods report a final sample
+    of 19 (9 women, 10 men, age 22.74, SD 2.50). No single omission gives all three: leaving out participant 3, 8 or
+    16 gives 9 women and age 22.74 with SD 2.47, so the 19 cannot be identified from the files. The models in Supplementary
+    Tables 2 and 4 to 9 report N = 20, so the paper''s analyses used all 20, and the Methods disagree with its own tables.'
+- kind: other
+  about: data
+  severity: minor
+  notebook: reproduce_cross_2024.ipynb
+  output: finding-behaviour-excluded-participant-kept
+  statement: The behavioural files hold 106 participants, 49 from 2012, including participant 6 (2012), who has no age
+    and is the one the Methods say was excluded for not entering an age (48 in 2012, 105 in total). The models drop the
+    participant only because of the missing age; an analysis without age would include it.
+- kind: metadata_insufficient
+  about: data
+  severity: minor
+  notebook: reproduce_cross_2024.ipynb
+  output: finding-networks-file-undocumented
+  statement: fmri/networks_response.csv holds an 'aon' and a 'tom' value per participant and condition with no description
+    and no use in the authors' script. They are not the mean of the deposited ROI values (correlation 0.992 for AON and
+    0.914 for ToM, differences up to 1.08).
+- kind: metadata_insufficient
+  about: data
+  severity: minor
+  statement: The project has no README, codebook or description. The meaning of the codes (sync and gaze 1 or 2, eyegaze
+    'facing' or 'away', the misspelt 'synchromy' column in tom_response.csv), that each rating is a mean over a condition's
+    videos and questions, the units of the ROI values, the dance experience and ASQ scores, and the fMRI participants'
+    question set and button mapping are given only by comments in the R script or not at all.
+- kind: code_mismatch
+  statement: The Methods put year among the fixed effects of the behavioural models ('year in which data was collected
+    ... as fixed effects'), while the script fits it as a random intercept (1|year) and Supplementary Table 1a reports
+    it so. The age effect on togetherness depends on this (-0.258, p = 0.020 with year random; -0.180, p = 0.134 with
+    year fixed). Question for the authors, which was intended?
+- kind: code_mismatch
+  statement: The Methods describe the rating-ROI models as 'the same models with an added 3-way interaction', which would
+    keep age and dance experience, while the script fits rating*sync*gaze with no covariates (as Supplementary Tables
+    6 to 9 print). With age and dance, the left temporal pole three-way term has p = 0.050 in place of 0.046. Question
+    for the authors, which was intended?
+- kind: paper_inconsistency
+  statement: The text gives covariate effects its tables contradict. Behavioural togetherness, 'age positively predicted
+    togetherness' where Table 1a prints -0.26; fMRI togetherness, 'age predicted togetherness ratings negatively, whereas
+    dance experience positively predicted' (and the Limitations repeat that dance experience raised togetherness) where
+    Table 2a prints age 0.10 (p = 0.174) and dance -0.17 (p = 0.022). The data agree with the tables.
+- kind: paper_inconsistency
+  statement: The left temporal pole post hoc slope reported as 'only when dancers were moving asynchronously and facing
+    toward each other (p = 0.049)' is, in the authors' own deposited emtrends output and in this refit, the slope for
+    synchronous dyads facing away (0.208, p = 0.049); asynchronous facing toward has p = 0.255. The authors' script maps
+    the deposited codes so (synchromy 1 to synchronous, eyegaze facing to facing toward), and under that mapping the
+    ToM file's main effects have the signs the paper reports, so the label in the text is the one that disagrees.
+- kind: methods_unavailable
+  statement: The Methods say separate analyses of the 2012 and 2023 samples 'reveal no major differences in results or
+    demographics (see Supplementary Materials)', but the supplement holds no such analysis. Fitted separately, the togetherness
+    synchrony by gaze interaction is 0.705 (p = 0.0014) in 2012 and 0.092 (p = 0.661) in 2023, and mean ages differ by
+    8.4 years. Question for the authors, what analysis and criterion supported 'no major differences'?
+- kind: methods_unavailable
+  statement: The exploratory association of enjoyment with togetherness 'when controlling for all other variables' (p
+    < 0.001) names no test, and the script does not hold it. Togetherness added to the enjoyment mixed model gives p
+    = 0.002, a partial correlation p = 0.066, a within-participant partial correlation p = 0.0008. Question for the authors,
+    which model was used?
+verifications:
+- date: '2026-12-21'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 1. The first executed notebook with the conclusion cells and the summary removed, the helper module
+    doubledance.py and the claims file, with the paper's full text. The verifier listed the OSF project through the API,
+    ran the helper's LMM against statsmodels on synthetic data and checked cell_vector and the Tukey step. It had no
+    attempt record. Its report is transcripts/cross-2024/verifier-1-report.md.
+  results:
+  - claim: beh-enjoyment-synchrony
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 17: estimate 0.818 (CI 0.702 to 0.934), t = 13.84, p < 1e-33 under both year readings and all p readings.
+      Post hoc (a) and (b) both give p < 0.001.'
+    response: No change of outcome. Kenward-Roger p-values are now computed (problem 2) and added to the notes. Post
+      hoc tests now use Kenward-Roger df, as emmeans does.
+  - claim: beh-enjoyment-no-gaze
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 19: gaze p = 0.112 to 0.113 and interaction p = 0.766 under every reading.'
+    response: No change of outcome. Kenward-Roger p-values are now computed (problem 2) and added to the notes.
+  - claim: beh-enjoyment-covariates
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 21: with year fixed, year -1.42, p about 5e-6. Age (p = 0.36 / 0.50) and dance (p = 0.36) are not significant
+      under either year reading.'
+    response: No change of outcome. Kenward-Roger p-values are now computed (problem 2) and added to the notes.
+  - claim: beh-togetherness-main-effects
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 23: 1.682, 0.686 and 0.372, all inside the paper''s CIs. p < 0.05 under both year readings.'
+    response: No change of outcome. Kenward-Roger p-values are now computed (problem 2) and added to the notes.
+  - claim: beh-togetherness-posthoc
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 25: all five claimed contrasts are positive, and the largest Tukey p is 3.0e-5.'
+    response: No change of outcome. The Tukey tests now use Kenward-Roger df (318.03, the df the claims file gives);
+      the largest p is 3.4e-05.
+  - claim: beh-togetherness-covariates
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 27, year random: age -0.258 (per SD, matching -0.26 +/- 0.22), p = 0.020 (Satterthwaite 0.025), which
+      is reading (b), the negative sign. Dance p = 0.528. This holds only with year random; with year fixed, age p =
+      0.134.'
+    response: No change of outcome. The Kenward-Roger reading, now run, gives age p = 0.059 with year random; the claim
+      needs one p reading, and three of four give p < 0.05. The notes and the conclusion say so.
+  - claim: beh-variance-explained
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 29, year random: marginal R2 0.0731 and 0.3695; conditional 0.861 and 0.751. With year fixed, enjoyment''s
+      marginal R2 is 0.233.'
+    response: No change of outcome.
+  - claim: beh-years-similar
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Cell 31: reading (b), same signs, holds; reading (a) fails because the togetherness interaction is 0.70
+      (p = 0.001) in 2012 but 0.09 (p = 0.66) in 2023. No effect is significant with opposite signs. The criterion does
+      not say what to conclude when the readings differ.'
+    response: No change of outcome. The gap in the criterion (problem 7) is asked of a reader in questions/cross-2024.yaml;
+      the outcome stays on the adopted reading (a), marked as assumed.
+  - claim: fmri-enjoyment-synchrony
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 35: 0.628 (CI 0.488 to 0.767), p about 1e-12, with 20 participants.'
+    response: No change of outcome. The fMRI claims are now also run leaving out each participant in turn (problem 3),
+      and the notes give the result. The criterion's 19-participant reading holds with each of the 20 subsets, including
+      the three nearest the Methods' demographics.
+  - claim: fmri-enjoyment-gaze-trend
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 37: gaze 0.134 with p = 0.059 / 0.060 / 0.056 (all >= 0.05). Interaction, age and dance all have p
+      > 0.12. The post hoc (a) p is 0.060 against the paper''s 0.067 (see B1).'
+    response: No change of outcome. With emmeans' Kenward-Roger method (problem 1) the post hoc p is 0.0666, the paper's
+      0.067. The fMRI claims are now also run leaving out each participant in turn (problem 3), and the notes give the
+      result.
+  - claim: fmri-enjoyment-togetherness-correlation
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Cell 39: reading (a), the LMM, gives a positive effect with p = 0.0023, under 0.05 but not under 0.001.
+      Reading (b), the partial r, gives r = 0.21, p = 0.066. "Every reading" at p < 0.001 is therefore not met. Variant
+      (c), p = 0.0008, is the author''s own addition and is not a claims-file reading.'
+    response: No change of outcome. The notebook and notes now label variant (c) and the raw correlation as not readings
+      of the claims file and say they do not decide the outcome (problem 5). Kenward-Roger p-values are now computed
+      (problem 2) and added to the notes. The fMRI claims are now also run leaving out each participant in turn (problem
+      3), and the notes give the result.
+  - claim: fmri-togetherness-main-effects
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 41: synchrony 1.010 and gaze 0.394, both within tolerance and p < 1e-5. Post hoc (a) p < 1e-5; interaction
+      p = 0.795.'
+    response: No change of outcome. The post hoc tests now use Kenward-Roger and reproduce Supplementary Table 2b exactly
+      (63.16 df, Tukey p 0.0020 and 0.0060). The fMRI claims are now also run leaving out each participant in turn (problem
+      3), and the notes give the result.
+  - claim: fmri-togetherness-covariates
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Cell 43: age +0.101 (p = 0.174) and dance -0.172 (p = 0.021). This matches Supplementary Table 2a, not the
+      text.'
+    response: No change of outcome. Kenward-Roger p-values are now computed (problem 2) and added to the notes. The fMRI
+      claims are now also run leaving out each participant in turn (problem 3), and the notes give the result.
+  - claim: fmri-variance-explained
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 45: 0.4546 and 0.6367.'
+    response: No change of outcome. The fMRI claims are now also run leaving out each participant in turn (problem 3),
+      and the notes give the result. The criterion's 19-participant reading holds without participant 3, 8 or 16.
+  - claim: aon-gaze
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 49: all 12 named ROIs are positive with p < 0.05 under all three p readings. None of the other 7 is
+      significant.'
+    response: No change of outcome. Kenward-Roger p-values are now computed (problem 2) and added to the notes. The fMRI
+      claims are now also run leaving out each participant in turn (problem 3), and the notes give the result. All 12
+      hold in 8 of the 20 subsets.
+  - claim: aon-synchrony
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 51: 4 of 4 with the stated sign and p < 0.05 under every reading.'
+    response: No change of outcome. Kenward-Roger p-values are now computed (problem 2) and added to the notes. The fMRI
+      claims are now also run leaving out each participant in turn (problem 3), and the notes give the result.
+  - claim: aon-age-right-sts
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 53: +0.407, p = 0.027 (Satterthwaite 0.037).'
+    response: No change of outcome. Kenward-Roger p-values are now computed (problem 2) and added to the notes. The fMRI
+      claims are now also run leaving out each participant in turn (problem 3), and the notes give the result.
+  - claim: aon-lifg-interaction
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 55: left IFG 0.257, p = 0.028, and the only AON ROI with an interaction. Gaze within synchronous p
+      = 0.0014, within asynchronous p = 0.854. Six-pair Tukey gives 0.0074 and 0.998.'
+    response: No change of outcome. Kenward-Roger p-values are now computed (problem 2) and added to the notes. The fMRI
+      claims are now also run leaving out each participant in turn (problem 3), and the notes give the result.
+  - claim: tom-gaze-right-sts
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 57: 0.108, p = 0.025.'
+    response: No change of outcome. Kenward-Roger p-values are now computed (problem 2) and added to the notes. The fMRI
+      claims are now also run leaving out each participant in turn (problem 3), and the notes give the result.
+  - claim: tom-synchrony
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 59: vmPFC p = 0.048 / 0.049 / 0.044, dmPFC 0.049 / 0.050 / 0.045, right TPJ -0.142 with p = 0.004.
+      The stated sign holds under every reading.'
+    response: No change of outcome. Kenward-Roger p-values are now computed (problem 2) and added to the notes. The fMRI
+      claims are now also run leaving out each participant in turn (problem 3), and the notes give the result.
+  - claim: tom-no-interaction-covariates
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 61: the smallest p across the 27 terms is 0.116.'
+    response: No change of outcome. Kenward-Roger p-values are now computed (problem 2) and added to the notes. The fMRI
+      claims are now also run leaving out each participant in turn (problem 3), and the notes give the result.
+  - claim: aon-enjoyment-no-interaction
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 65: no ROI has p < 0.05 under any of the four covariate x centring readings; the minimum is 0.186.'
+    response: No change of outcome. Kenward-Roger p-values are now computed (problem 2) and added to the notes. The fMRI
+      claims are now also run leaving out each participant in turn (problem 3), and the notes give the result.
+  - claim: aon-togetherness-asynchronous
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 67: under grand centring, with or without covariates, all 8 ROIs are negative with p < 0.05. Per-synchrony-level
+      emtrends give 6 of 8 ROIs, more than half. The result does not hold under within-participant centring (0 of 8)
+      or the correlation readings (2 of 8). The criterion asks for one reading only.'
+    response: 'No change of outcome. The Fig. 5 post hoc is now run under all four model readings (problem 4): with age
+      and dance, 5 of 8 per synchrony level, so both parts hold under that reading too; with within-participant centring,
+      0. The fMRI claims are now also run leaving out each participant in turn (problem 3), and the notes give the result.'
+  - claim: tom-enjoyment-left-tpj
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 69: three-way -0.301, p = 0.034, left TPJ only. Emtrends slope in sync-toward -0.165, p = 0.052, and
+      the other cells have p >= 0.14. The correlation reading fails (sync-toward r = -0.15, p = 0.53). If "(both Fig.
+      5 readings)" means both must hold, this becomes partially_reproduced.'
+    response: 'No change of outcome. The outcome is now marked as resting on the assumption that one Fig. 5 reading suffices,
+      with a deviation saying so, and the meaning of the criterion is asked of a reader (problem 7). The slopes are now
+      shown under all four model readings (problem 4): with age and dance the pattern holds (p = 0.051). The fMRI claims
+      are now also run leaving out each participant in turn (problem 3), and the notes give the result.'
+  - claim: tom-togetherness-left-tp
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Cell 71: three-way -0.433, p = 0.046, left TP only (p = 0.050 with covariates). The post hoc fails: the
+      async-toward slope has p = 0.255. The only cell with p < 0.05 is sync-away (0.208, p = 0.049), the same cell as
+      in the authors'' own deposited tom_togetherness_estimates.csv.'
+    response: 'No change of outcome. The data check now prints the raw condition codes of every file and the Rmd lines
+      that map them (problem 6): synchromy 1 is synchronous and eyegaze facing is facing toward in the ToM file, and
+      under that mapping its main effects have the paper''s signs, so the paper''s label is the one that disagrees; the
+      finding says so. The slopes are now shown under all four model readings: synchronous away is the only cell with
+      p < 0.05 in each. The fMRI claims are now also run leaving out each participant in turn (problem 3), and the notes
+      give the result.'
+  - claim: wholebrain-synchrony
+    agrees: true
+    outcome: blocked
+    reason: My own API listing shows no images or contrast maps. The only files are .mov stimuli, CSVs, the .Rmd/.R files,
+      one SPM preprocessing template .m, an .Rproj and the supplement .docx. There are no child components.
+    response: No change of outcome.
+  - claim: wholebrain-gaze
+    agrees: true
+    outcome: blocked
+    reason: Same as above; no part can be tested.
+    response: No change of outcome.
+  - claim: wholebrain-no-interaction
+    agrees: true
+    outcome: blocked
+    reason: Same as above.
+    response: No change of outcome.
+  - claim: wholebrain-parametric-ratings
+    agrees: true
+    outcome: blocked
+    reason: Same as above. The preprocessing template alone does not let any part be tested.
+    response: No change of outcome.
+- date: '2026-12-21'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 2. The full executed notebook of the first revision, with its conclusions and summary, the attempt record,
+    the helper module doubledance.py and the claims file, with the paper's full text. The verifier checked each conclusion
+    and the summary against the outputs, the round-1 points, and the findings' severities; no finding is rated critical, and
+    it agreed that finding-no-images is major and the others minor. It also said that the Rmd lines cited for scale(), ML
+    or REML and (1|year) were not printed, only the condition-coding lines; the data check now prints them. Its report is
+    transcripts/cross-2024/verifier-2-report.md.
+  results:
+  - claim: beh-enjoyment-synchrony
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 29 stated outcomes. Everything else checks against the outputs (the remaining conclusion cells,
+      the Summary, the README and the other outcome notes).
+    response: No change of outcome.
+  - claim: beh-enjoyment-no-gaze
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 29 stated outcomes. Everything else checks against the outputs (the remaining conclusion cells,
+      the Summary, the README and the other outcome notes).
+    response: No change of outcome.
+  - claim: beh-enjoyment-covariates
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 29 stated outcomes. Everything else checks against the outputs (the remaining conclusion cells,
+      the Summary, the README and the other outcome notes).
+    response: No change of outcome.
+  - claim: beh-togetherness-main-effects
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 29 stated outcomes. Everything else checks against the outputs (the remaining conclusion cells,
+      the Summary, the README and the other outcome notes).
+    response: No change of outcome.
+  - claim: beh-togetherness-posthoc
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 29 stated outcomes. Cell 32 says "the smallest difference, asynchronous toward minus away, is
+      0.50 points, t = 4.64"; cell 31 prints t = 4.616. The record has 4.62, which is correct.
+    response: No change of outcome. Cell 32 now says t = 4.62.
+  - claim: beh-togetherness-covariates
+    agrees: true
+    outcome: reproduced
+    reason: 'The assumption is reasonable: Supplementary Table 1a and the Rmd both treat year as random. The outcome also
+      depends on the p-value reading, and that is not part of the stated assumption. Under Kenward-Roger, age has p = 0.059
+      (cell 34). Of the claims file''s three readings, two give p < 0.05: Satterthwaite 0.025 and Wald 0.019. It is not "three
+      of four", because the residual-df reading is not one of the claims file''s readings. Cell 35 and the record say "the
+      claims file''s rule is p < 0.05 under any p-value reading". This criterion states no such rule; only beh-enjoyment-synchrony''s
+      does. beh-togetherness-covariates fails under Kenward-Roger (p = 0.059), and the outcome rests on a p-reading rule that
+      this criterion does not state.'
+    response: 'No change of outcome. The p-value reading is now stated as a second assumption, in a deviation, the notes and
+      cell 35: the p-values Supplementary Table 1a prints (age p = 0.020), which the residual-df t test reproduces and with
+      which two of the claims file''s three readings agree (Satterthwaite 0.025, Wald 0.019); Kenward-Roger (0.059) would
+      make the claim partially reproduced. The basis is that the authors'' script loads lme4 and emmeans and not lmerTest
+      (Rmd lines 18-21) and prints the table with sjPlot::tab_model (line 172), now printed in the data check. The false rule
+      and the "three of four" count are removed from cell 35 and the notes, which now say two of the claims file''s three.'
+  - claim: beh-variance-explained
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 29 stated outcomes. Everything else checks against the outputs (the remaining conclusion cells,
+      the Summary, the README and the other outcome notes).
+    response: No change of outcome.
+  - claim: beh-years-similar
+    agrees: true
+    outcome: partially_reproduced
+    reason: Reasonable. The amended criterion now says "when they differ, both are shown", but it still gives no outcome for
+      that case, so "partial" is the author's judgement. The deviation still says the question "is asked of a reader". It
+      should record what the amended criterion now says. Record notes say "both p < 1e-15" and "all p < 1e-8"; cell 40 prints
+      these p-values only as 0.0000, so the stated bounds are not shown.
+    response: 'No change of outcome. The deviation now quotes what the criterion says, that it gives no outcome when the readings
+      differ, and that partially reproduced is this attempt''s judgement on the adopted reading; the question to a reader
+      stays open. Cell 40 now prints every p-value in full: the 2023 enjoyment synchrony p is 1.6e-15, so "p < 1e-15" was
+      wrong, and the notes now give the printed values (7.4e-25 and 1.6e-15; togetherness largest p 6.6e-09, Satterthwaite
+      1.0e-08).'
+  - claim: fmri-enjoyment-synchrony
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 29 stated outcomes. Everything else checks against the outputs (the remaining conclusion cells,
+      the Summary, the README and the other outcome notes).
+    response: No change of outcome.
+  - claim: fmri-enjoyment-gaze-trend
+    agrees: true
+    outcome: reproduced
+    reason: 'I agree with all 29 stated outcomes. Record notes say "the gaze p falls below 0.05 in 6 of 20 subsets (smallest
+      0.035)". In cell 100, the enjoyment gaze p is below 0.05 in only 5 subsets: those without participants 9, 10, 11, 13
+      and 19 (0.040, 0.0498, 0.0499, 0.035, 0.048). The sixth N, the subset without participant 20, has gaze p = 0.065, so
+      that subset fails on another term, and the output does not show which.'
+    response: 'No change of outcome. Cell 100 now keeps the p of each term of the enjoyment model and prints, for each subset
+      where the claim fails, the term that fails: gaze in the 5 subsets the verifier named, and age (p = 0.0011) without participant
+      20. The notes now say so.'
+  - claim: fmri-enjoyment-togetherness-correlation
+    agrees: true
+    outcome: partially_reproduced
+    reason: Reasonable, and the assumption is load-bearing. Under reading (b), p = 0.066 (cell 51), so if "partially" also
+      needed every reading, the outcome would be not reproduced. The record says this.
+    response: No change of outcome.
+  - claim: fmri-togetherness-main-effects
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 29 stated outcomes. Everything else checks against the outputs (the remaining conclusion cells,
+      the Summary, the README and the other outcome notes).
+    response: No change of outcome.
+  - claim: fmri-togetherness-covariates
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 29 stated outcomes. Everything else checks against the outputs (the remaining conclusion cells,
+      the Summary, the README and the other outcome notes).
+    response: No change of outcome.
+  - claim: fmri-variance-explained
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 29 stated outcomes. Everything else checks against the outputs (the remaining conclusion cells,
+      the Summary, the README and the other outcome notes).
+    response: No change of outcome.
+  - claim: aon-gaze
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 29 stated outcomes. Everything else checks against the outputs (the remaining conclusion cells,
+      the Summary, the README and the other outcome notes).
+    response: No change of outcome.
+  - claim: aon-synchrony
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 29 stated outcomes. Everything else checks against the outputs (the remaining conclusion cells,
+      the Summary, the README and the other outcome notes).
+    response: No change of outcome.
+  - claim: aon-age-right-sts
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 29 stated outcomes. Cell 72 says "Satterthwaite p printed above, with about 20 df"; cell 71 prints
+      df 17.0.
+    response: No change of outcome. Cell 72 now gives Satterthwaite p = 0.037 on 17.0 df.
+  - claim: aon-lifg-interaction
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 29 stated outcomes. Everything else checks against the outputs (the remaining conclusion cells,
+      the Summary, the README and the other outcome notes).
+    response: No change of outcome.
+  - claim: tom-gaze-right-sts
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 29 stated outcomes. Everything else checks against the outputs (the remaining conclusion cells,
+      the Summary, the README and the other outcome notes).
+    response: No change of outcome.
+  - claim: tom-synchrony
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 29 stated outcomes. Everything else checks against the outputs (the remaining conclusion cells,
+      the Summary, the README and the other outcome notes).
+    response: No change of outcome.
+  - claim: tom-no-interaction-covariates
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 29 stated outcomes. Everything else checks against the outputs (the remaining conclusion cells,
+      the Summary, the README and the other outcome notes).
+    response: No change of outcome.
+  - claim: aon-enjoyment-no-interaction
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 29 stated outcomes. Everything else checks against the outputs (the remaining conclusion cells,
+      the Summary, the README and the other outcome notes).
+    response: No change of outcome.
+  - claim: aon-togetherness-asynchronous
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 29 stated outcomes. Everything else checks against the outputs (the remaining conclusion cells,
+      the Summary, the README and the other outcome notes).
+    response: No change of outcome.
+  - claim: tom-enjoyment-left-tpj
+    agrees: true
+    outcome: reproduced
+    reason: The assumption is stated, and I accept it as one possible reading. Its stated basis is wrong. Both the deviation
+      and cell 93 cite "the claims file's rule for readings is that one matching reading suffices", and the claims file has
+      no general rule of that kind. fmri-enjoyment-togetherness-correlation, for example, requires every reading. The correlation
+      reading fails (p 0.45 to 0.59, cell 94). Under the other reading of the criterion the outcome would be partially reproduced.
+      The criterion's "both Fig. 5 readings ... slope or correlation" is still open, and the outcome rests on the author's
+      choice.
+    response: 'No change of outcome. The assumption''s basis is corrected in the deviation, the notes and cells 93 and 95:
+      the emtrends reading is adopted because it is the post hoc the authors'' script runs for this ROI (Rmd line 908, now
+      printed in the data check) and it gives the paper''s p = 0.052, while the correlation gives p = 0.534; if both readings
+      must hold, the claim is partially reproduced. The question to a reader no longer cites a rule of the claims file and
+      stays open.'
+  - claim: tom-togetherness-left-tp
+    agrees: true
+    outcome: partially_reproduced
+    reason: Reasonable; Supplementary Table 9a prints that model. With age and dance the three-way term has p = 0.050 and
+      no ToM ROI has p < 0.05 (cell 97), so the claim would be not reproduced. The record says this.
+    response: No change of outcome.
+  - claim: wholebrain-synchrony
+    agrees: true
+    outcome: blocked
+    reason: 'I agree with all 29 stated outcomes. finding-no-images (data_missing) is major, which is right: cell 15 shows
+      no imaging files, and four claims are blocked.'
+    response: No change of outcome.
+  - claim: wholebrain-gaze
+    agrees: true
+    outcome: blocked
+    reason: 'I agree with all 29 stated outcomes. finding-no-images (data_missing) is major, which is right: cell 15 shows
+      no imaging files, and four claims are blocked.'
+    response: No change of outcome.
+  - claim: wholebrain-no-interaction
+    agrees: true
+    outcome: blocked
+    reason: 'I agree with all 29 stated outcomes. finding-no-images (data_missing) is major, which is right: cell 15 shows
+      no imaging files, and four claims are blocked.'
+    response: No change of outcome.
+  - claim: wholebrain-parametric-ratings
+    agrees: true
+    outcome: blocked
+    reason: 'I agree with all 29 stated outcomes. finding-no-images (data_missing) is major, which is right: cell 15 shows
+      no imaging files, and four claims are blocked.'
+    response: No change of outcome.
