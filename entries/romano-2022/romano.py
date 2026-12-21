@@ -101,9 +101,9 @@ class RangeFile:
         self.cache.clear()
 
 
-def open_file():
+def open_file(block=2**23):
     """Open the dataset's MAT file (HDF5) as an h5py File streamed from the data proxy."""
-    return h5py.File(RangeFile(), "r")
+    return h5py.File(RangeFile(block=block), "r")
 
 
 def _str(h, ref):
@@ -135,17 +135,73 @@ def parse_name(name):
     return m.group(1), int(m.group(2)), int(m.group(3)), m.group(4)
 
 
+def _lagcorr(a, b, maxlag=200):
+    """Pearson correlation of a and b at lag 0 and its largest absolute value over lags of
+    -maxlag to +maxlag samples (1 ms each); returns (r at lag 0, r at the best lag, best lag)."""
+    a = (a - a.mean()) / a.std()
+    b = (b - b.mean()) / b.std()
+    r = np.array([np.mean(a[max(0, L): len(a) + min(0, L)] * b[max(0, -L): len(b) - max(0, L)])
+                  for L in range(-maxlag, maxlag + 1)])
+    k = int(np.nanargmax(np.abs(r)))
+    return float(r[maxlag]), float(r[k]), k - maxlag
+
+
+def track_comparison(c, window_s=60.0):
+    """Data check of the whisker fields besides angle_vector: whether NEW_angle_vector,
+    angle_fanning or x1pos_vector could be a second whisker side. Returns the lengths and time
+    ranges of time_vector and NEW_time_vector (s), whether NEW_time_vector holds time_vector's
+    frames at a fixed offset, and for each other field, aligned on NEW_time_vector: its
+    correlation with angle_vector at lag 0 over the whole of angle_vector, the largest absolute
+    difference, and, over a window of `window_s` s in the middle, the lag (-200 to +200 ms) of
+    the largest correlation. The window is a standard choice for a check; it decides no claim."""
+    t, a = c["time_vector"], c["angle_vector"]
+    row = dict(n_frames=len(t), t_first=t[0] / 1000, t_last=t[-1] / 1000)
+    tn = c.get("NEW_time_vector")
+    if tn is None:
+        return row
+    row.update(new_n_frames=len(tn), new_t_first=tn[0] / 1000, new_t_last=tn[-1] / 1000)
+    j0 = int(np.argmin(np.abs(tn - t[0])))
+    j1 = j0 + len(t)
+    row["new_time_matches"] = bool(j1 <= len(tn) and np.allclose(tn[j0:j1], t, atol=1e-6))
+    if not row["new_time_matches"]:
+        return row
+    for k in ("NEW_angle_vector", "angle_fanning", "x1pos_vector"):
+        x = c.get(k)
+        if x is None or len(x) != len(tn):
+            continue
+        x = x[j0:j1]
+        ok = np.isfinite(a) & np.isfinite(x)
+        if ok.sum() < 1000 or np.std(x[ok]) == 0:
+            continue
+        row[k + "_r0"] = float(np.corrcoef(a[ok], x[ok])[0, 1])
+        row[k + "_maxabsdiff"] = float(np.max(np.abs(x[ok] - a[ok])))
+        h = int(window_s * 500)
+        m0, m1 = max(0, len(t) // 2 - h), min(len(t), len(t) // 2 + h)
+        okw = ok[m0:m1]
+        if okw.sum() > 1000:
+            _, rb, lag = _lagcorr(a[m0:m1][okw], x[m0:m1][okw])
+            row[k + "_rbest"], row[k + "_lag_ms"] = rb, lag
+    return row
+
 # ---------------------------------------------------------------- loading into memory
+
+OTHER_TRACKS = ("NEW_angle_vector", "NEW_time_vector", "angle_fanning", "x1pos_vector")
+
 
 def load_cells(idx=None, verbose=True):
     """Stream the cells and keep what the analysis needs: spike times in seconds (as stored),
     whisker time converted from ms to s (the data show time_vector is in ms: it spans the
     spike times when divided by 1000; see the notebook's sanity cell) and the angle in degrees
-    as float32. Also keeps the names of the whisker fields."""
+    as float32. Also keeps the names of the whisker fields, and the comparison of the other
+    whisker fields with angle_vector (`track_comparison`, under "tracks"); those fields are read
+    in the same pass and not kept."""
     h = open_file()
     cells = []
     t0 = time.time()
-    for c in iter_cells(h, idx):
+    for c in iter_cells(h, idx, fields=("angle_vector", "time_vector") + OTHER_TRACKS):
+        c["tracks"] = track_comparison(c)
+        for k in OTHER_TRACKS:
+            c.pop(k)
         c["t"] = c.pop("time_vector") / 1000.0
         c["angle"] = c.pop("angle_vector").astype(np.float32)
         cells.append(c)
@@ -157,11 +213,18 @@ def load_cells(idx=None, verbose=True):
 def uniform_angle(c):
     """The whisker angle on a 1 ms grid from the cell's first to last frame. Frames are 1 ms
     apart in all but a few cells (the notebook counts them); where they are not, and over NaNs,
-    linear interpolation fills the grid (standard choice)."""
+    linear interpolation fills the grid (standard choice). In six cells of 2015 the time stamps
+    go backwards in places (the notebook shows them); the frames are sorted by time stamp and a
+    repeated time stamp keeps its first frame, since interpolation needs increasing times (the
+    notebook also gives the results without these cells)."""
     t, a = c["t"], c["angle"].astype(float)
-    g = np.arange(t[0], t[-1], 0.001)
     ok = np.isfinite(a)
-    return g, np.interp(g, t[ok], a[ok])
+    t, a = t[ok], a[ok]
+    if np.any(np.diff(t) <= 0):
+        t, first = np.unique(t, return_index=True)  # sorted, first frame of a repeated stamp
+        a = a[first]
+    g = np.arange(t[0], t[-1], 0.001)
+    return g, np.interp(g, t, a)
 
 
 # ---------------------------------------------------------------- protractions (Figures 3, 4, S2)
@@ -248,9 +311,21 @@ def normalized_profiles(af, st, en, npts=1000):
 def cs_related(st, en, g0, cs, reading):
     """Which protractions are CS-related (open; criterion of fig3-subset-larger-faster-
     protractions): reading 'a', a CS falls within the protraction; reading 'b', the protraction
-    is the first to start after the CS. Times in s; g0 is the time of sample 0. Returns
-    indices of protractions (unique) and, for 'a', the first CS within each; for 'b', the CS."""
+    is the first to start after the CS. Variant 'c' (of b): as b, only when the protraction
+    starts within 300 ms of the CS; the criterion gives no maximum latency, and 300 ms is the
+    window after the CS that Figure 2 shades ('Yellow shadows indicate 150 ms before and 300 ms
+    after the CS occurrence', Figure 2 legend), an assumption for a variant only. Times in s;
+    g0 is the time of sample 0. Returns indices of protractions (unique) and, for 'a', the
+    first CS within each; for 'b' and 'c', the first CS that each follows."""
     ts, te = g0 + st / 1000.0, g0 + en / 1000.0
+    if reading == "c":
+        k = np.searchsorted(ts, cs, side="right")
+        ok = k < len(ts)
+        k, c = k[ok], cs[ok]
+        near = ts[k] - c <= 0.3
+        k, c = k[near], c[near]
+        idx, first = np.unique(k, return_index=True)
+        return idx, c[first]
     if reading == "a":
         k = np.searchsorted(cs, ts, side="left")
         has = (k < len(cs)) & (cs[np.minimum(k, len(cs) - 1)] <= te)
@@ -290,7 +365,7 @@ def epochs(st, en, gap):
 
 # ---------------------------------------------------------------- ISSR (Figure 4, S4)
 
-def issr(ss, t0, t1, mode):
+def issr(ss, t0, t1, mode, min_isi=0.001):
     """Instantaneous SS rate (Methods; Figure S4): the reciprocal of each inter-spike interval,
     placed at the midpoint of the interval (Figure S4B), interpolated to 1 ms (Methods: 'to
     obtain 1000 data points for each second'), and smoothed with Gaussian kernels of 5 and 20 ms.
@@ -300,10 +375,11 @@ def issr(ss, t0, t1, mode):
     interpolation is done before smoothing so that the kernels act in ms (a standard choice: the
     reciprocal values are irregularly spaced). SS intervals under 1 ms, which the paper's 3 ms
     criterion excludes and which are duplicated spikes in this file, are left out (their
-    reciprocal would exceed 1 kHz). Returns the 1 ms grid and the ISSR (Hz)."""
+    reciprocal would exceed 1 kHz). A variant, `min_isi` 0.003, also leaves out the intervals
+    under the 3 ms single-unit criterion (Methods). Returns the 1 ms grid and the ISSR (Hz)."""
     from scipy.ndimage import gaussian_filter1d
     isi = np.diff(ss)
-    ok = isi >= 0.001  # intervals under 1 ms are duplicated spikes (the notebook shows them); dropped
+    ok = isi >= min_isi  # intervals under 1 ms are duplicated spikes (the notebook shows them); dropped
     mid = (ss[:-1] + isi / 2)[ok]
     r = 1.0 / isi[ok]
     g = np.arange(t0, t1, 0.001)
@@ -315,15 +391,23 @@ def issr(ss, t0, t1, mode):
     return g, y
 
 
-def pre_cs_issr(g, y, cs):
+def pre_cs_issr(g, y, cs, cum=None):
     """Mean ISSR over the 5 ms before each CS (Methods: 'the average value of the 5 ms prior to
-    the CS')."""
-    i = np.searchsorted(g, cs)
+    the CS'). `cum`, the cumulative sum of y from 0, may be passed to save computing it."""
+    j = np.searchsorted(g, cs)
+    if cum is None:
+        cum = np.r_[0.0, np.cumsum(y)]
     out = np.full(len(cs), np.nan)
-    for k, j in enumerate(i):
-        if j >= 5 and j <= len(y):
-            out[k] = y[j - 5: j].mean()
+    ok = (j >= 5) & (j <= len(y))
+    out[ok] = (cum[j[ok]] - cum[j[ok] - 5]) / 5.0
     return out
+
+
+def issr_groups(pre, mu, sdv, mid):
+    """Pre-CS ISSR groups (Methods, 'Instantaneous SS rate'): low more than 0.5 SD below the
+    cell's mean ISSR, high more than 0.5 SD above, middle within `mid` SD (criterion of
+    fig4-cells-with-three-issr-groups: (i) 0.5, (ii) 1). Returns three boolean masks."""
+    return pre < mu - 0.5 * sdv, np.abs(pre - mu) <= mid * sdv, pre > mu + 0.5 * sdv
 
 
 # ---------------------------------------------------------------- per-cell analysis
@@ -355,11 +439,45 @@ def clock_check(c, g, af, binw=0.05, lags=20, shift=60.0):
     return dict(real=xc(env), shifted=xc(np.roll(env, k)))
 
 
+def pause_mask(cs, g0, n, pause_ms=20):
+    """1 ms bins (n of them, from g0) that are not within `pause_ms` after a CS: a control for
+    the SS pause that follows a CS (verifier, round 1). 20 ms covers the pause of at least 8 ms
+    the paper reports after a CS; a choice for a control, shown beside the unmasked result."""
+    valid = np.ones(n, bool)
+    i0 = np.floor((cs - g0) * 1000).astype(int)
+    for i in i0:
+        valid[max(i, 0): max(min(i + pause_ms + 1, n), 0)] = False
+    return valid
+
+
+def ss_thirds(cum, idx, st, en):
+    """Mean SS rate (Hz) in the first, middle and last third of each protraction in `idx`,
+    counting only the 1 ms bins marked valid; averaged over the protractions (nan-mean). `cum`
+    is (cumulative SS counts of the valid bins, cumulative count of valid bins), each starting
+    at 0."""
+    cs_, cv = cum
+    a0, b0 = st[idx], en[idx]
+    keep = b0 > a0
+    if not keep.any():
+        return None
+    a0, d = a0[keep], (b0[keep] - a0[keep]) / 3.0
+    ed = (a0[:, None] + d[:, None] * np.arange(4)[None, :]).round().astype(int)
+    n = cs_[ed[:, 1:]] - cs_[ed[:, :-1]]
+    nv = cv[ed[:, 1:]] - cv[ed[:, :-1]]
+    with np.errstate(invalid="ignore", divide="ignore"):
+        r = np.where(nv > 0, n / nv * 1000.0, np.nan)
+    return np.nanmean(r, 0)
+
+
+F4KEYS = [p + m + i for p in ("a", "b") for m in ("mean", "seq") for i in ("i", "ii")]
+
+
 def analyse_cell(c, seed_base, nshuf=100, seeds=(0, 1000, 2000, 3000, 4000), order=10,
-                 double_pumps=True):
+                 double_pumps=True, nshuf_null=20):
     """Everything the tested claims need from one cell, under every reading. `seed_base` maps a
     claim id to its seed (zlib.crc32 of 'romano-2022/<claim id>'; protocol). Spikes outside the
-    whisker trace are left out (the notebook counts them)."""
+    whisker trace are left out (the notebook counts them). Readings of a CS-related protraction:
+    'a', 'b' and the variant 'c' (`cs_related`)."""
     g, a = uniform_angle(c)
     af = lowpass(a, order=order)
     cs = c["cs"][(c["cs"] >= g[0]) & (c["cs"] <= g[-1])]
@@ -371,36 +489,52 @@ def analyse_cell(c, seed_base, nshuf=100, seeds=(0, 1000, 2000, 3000, 4000), ord
     if len(st) == 0 or len(cs) < 3:
         return out
     ssr = np.histogram(ss, np.arange(g[0], g[-1] + 0.001, 0.001))[0]  # 1 ms SS counts
+    valid = pause_mask(cs, g[0], len(ssr))
+    cum_all = (np.r_[0, np.cumsum(ssr)], np.arange(len(ssr) + 1))
+    cum_masked = (np.r_[0, np.cumsum(ssr * valid)], np.r_[0, np.cumsum(valid)])
 
     # ---- fig1i: SS rate 0-500 ms after whisking onset, epochs with and without CSs
     f1 = {}
     for gap_name, gap in (("a", 0.2), ("b", 0.5)):
         e0, e1 = epochs(st, en, gap)
-        for wc in ("i", "ii"):
-            rw, rwo, bw, bwo = [], [], [], []
+        for wc in ("i", "ii", "iii"):
+            rw, rwo, bw, bwo, mw, mwo = [], [], [], [], [], []
             for s0, s1 in zip(e0, e1):
                 if s0 + 500 > len(ssr) or s0 - 200 < 0:
                     continue
                 t_on = g[0] + s0 / 1000.0
-                hi = t_on + 0.5 if wc == "i" else max(t_on + 0.5, g[0] + s1 / 1000.0)
-                has = np.any((cs >= t_on) & (cs < hi))
+                # (i) a CS within 0-500 ms after onset; (ii) a CS anywhere in the epoch, from its
+                # onset to the end of its last protraction; (iii), a variant and the first
+                # attempt's implementation of (ii), a CS in the epoch or in 0-500 ms after onset
+                hi = {"i": t_on + 0.5, "ii": g[0] + s1 / 1000.0,
+                      "iii": max(t_on + 0.5, g[0] + s1 / 1000.0)}[wc]
+                has = np.any((cs >= t_on) & (cs <= hi))
                 r = ssr[s0: s0 + 500].sum() / 0.5
                 b = ssr[s0 - 200: s0 - 100].sum() / 0.1
+                nv = valid[s0: s0 + 500].sum()
+                m = (ssr[s0: s0 + 500] * valid[s0: s0 + 500]).sum() / nv * 1000 if nv else np.nan
                 (rw if has else rwo).append(r)
                 (bw if has else bwo).append(r - b)
+                (mw if has else mwo).append(m)
             f1[gap_name + wc] = dict(n_with=len(rw), n_without=len(rwo),
                                      with_=np.mean(rw) if rw else np.nan,
                                      without=np.mean(rwo) if rwo else np.nan,
                                      with_b=np.mean(bw) if bw else np.nan,
-                                     without_b=np.mean(bwo) if bwo else np.nan)
+                                     without_b=np.mean(bwo) if bwo else np.nan,
+                                     with_m=np.nanmean(mw) if mw else np.nan,
+                                     without_m=np.nanmean(mwo) if mwo else np.nan)
     out["fig1i"] = f1
 
     # ---- fig3: Z of the CS-related protraction profile against shuffled CSs
     P, V = normalized_profiles(af, st, en)
-    f3, s3, f4 = {}, {}, {}
-    gi, y_mean = issr(ss, g[0], g[-1] + 0.001, "mean") if len(ss) > 10 else (None, None)
-    _, y_seq = issr(ss, g[0], g[-1] + 0.001, "seq") if len(ss) > 10 else (None, None)
-    for rd in ("a", "b"):
+    f3, s3, s3m, s3null, f4, f4amp, f4z = {}, {}, {}, {}, {}, {}, {}
+    ys = {}
+    if len(ss) > 10:
+        for mode in ("mean", "seq"):
+            gi, ys[mode] = issr(ss, g[0], g[-1] + 0.001, mode)
+            _, ys[mode + "_3ms"] = issr(ss, g[0], g[-1] + 0.001, mode, min_isi=0.003)
+        ycum = {m: np.r_[0.0, np.cumsum(y)] for m, y in ys.items()}
+    for rd in ("a", "b", "c"):
         idx, ccs = cs_related(st, en, g[0], cs, rd)
         res = dict(n=len(idx))
         if len(idx) >= 1:
@@ -424,26 +558,88 @@ def analyse_cell(c, seed_base, nshuf=100, seeds=(0, 1000, 2000, 3000, 4000), ord
                 zV[~np.isfinite(zV)] = np.nan
                 res[sd] = dict(zP=zP.astype(np.float32), zV=zV.astype(np.float32), nshuf=len(shP))
         f3[rd] = res
-        # ---- figs3: SS rate in thirds of the normalised CS-related protraction
-        thirds = []
-        for k in idx:
-            a0, b0 = st[k], en[k]
-            d = (b0 - a0) / 3.0
-            if d <= 0:
-                continue
-            ed = (a0 + np.array([0, d, 2 * d, 3 * d])).round().astype(int)
-            thirds.append([ssr[ed[j]: ed[j + 1]].sum() / max(ed[j + 1] - ed[j], 1) * 1000 for j in range(3)])
-        s3[rd] = np.mean(thirds, 0) if thirds else None
+        # ---- figs3: SS rate in thirds of the normalised CS-related protraction; with the 20 ms
+        # after each CS masked (control); and with shuffled CS times (null, `nshuf_null`
+        # shuffles under the claim's seed and four more)
+        s3[rd] = ss_thirds(cum_all, idx, st, en)
+        s3m[rd] = ss_thirds(cum_masked, idx, st, en)
+        nul = {}
+        for sd in seeds:
+            rng = np.random.default_rng(seed_base["figs3-ss-during-cs-protractions"] + sd)
+            th = []
+            for _ in range(nshuf_null):
+                sidx, _ = cs_related(st, en, g[0], shuffle_cs(cs, rng), rd)
+                t3 = ss_thirds(cum_all, sidx, st, en)
+                if t3 is not None:
+                    th.append(t3)
+            nul[sd] = np.mean(th, 0) if th else None
+        s3null[rd] = nul
         # ---- fig4: pre-CS ISSR groups of the CS-related protractions
-        if y_mean is not None and len(idx):
-            for mode, y in (("mean", y_mean), ("seq", y_seq)):
-                pre = pre_cs_issr(gi, y, ccs)
+        if ys and len(idx):
+            for mode in ("mean", "seq"):
+                for suffix in ("", "_3ms"):
+                    y = ys[mode + suffix]
+                    pre = pre_cs_issr(gi, y, ccs, ycum[mode + suffix])
+                    mu, sdv = y.mean(), y.std()
+                    for mid_name, mid in (("i", 0.5), ("ii", 1.0)):
+                        grp = issr_groups(pre, mu, sdv, mid)
+                        k = rd + mode + mid_name + suffix
+                        f4[k] = tuple(int(q.sum()) for q in grp)
+                        if suffix or rd == "c" or min(f4[k]) < 1:
+                            continue
+                        # fig4-higher-issr-larger-protractions: amplitude (end minus start angle,
+                        # the mean over the group's protractions) and peak velocity of the group's
+                        # average protraction
+                        f4amp[k] = (np.array([amp[idx[q]].mean() for q in grp]),
+                                    np.array([V[idx[q]].mean(0).max() for q in grp]))
+            out["issr_mean_vs_rate"] = (float(ys["mean"].mean()), len(ss) / (g[-1] - g[0]))
+    # ---- fig4-low-issr-at-chance: Z per group against shuffles grouped the same way
+    if ys:
+        for rd in ("a", "b"):
+            idx, ccs = cs_related(st, en, g[0], cs, rd)
+            keys = [k for k in F4KEYS if k[0] == rd and k in f4amp]
+            if not keys:
+                continue
+            real, par = {}, {}
+            for k in keys:
+                mode = "mean" if "mean" in k else "seq"
+                mid = 1.0 if k.endswith("ii") else 0.5
+                y = ys[mode]
                 mu, sdv = y.mean(), y.std()
-                for mid_name, mid in (("i", 0.5), ("ii", 1.0)):
-                    low = pre < mu - 0.5 * sdv
-                    high = pre > mu + 0.5 * sdv
-                    middle = np.abs(pre - mu) <= mid * sdv
-                    f4[rd + mode + mid_name] = (int(low.sum()), int(middle.sum()), int(high.sum()))
-            out["issr_mean_vs_rate"] = (float(y_mean.mean()), len(ss) / (g[-1] - g[0]))
-    out["fig3"], out["figs3"], out["fig4"] = f3, s3, f4
+                par[k] = (mode, mid, mu, sdv)
+                grp = issr_groups(pre_cs_issr(gi, y, ccs, ycum[mode]), mu, sdv, mid)
+                real[k] = [(P[idx[q]].mean(0), V[idx[q]].mean(0)) for q in grp]
+            zz = {k: {} for k in keys}
+            for sd in seeds:
+                rng = np.random.default_rng(seed_base["fig4-low-issr-at-chance"] + sd)
+                sh = {k: [[[], []] for _ in range(3)] for k in keys}
+                for _ in range(nshuf):
+                    scs = shuffle_cs(cs, rng)
+                    sidx, sccs = cs_related(st, en, g[0], scs, rd)
+                    if len(sidx) == 0:
+                        continue
+                    pres = {m: pre_cs_issr(gi, ys[m], sccs, ycum[m]) for m in ("mean", "seq")}
+                    for k in keys:
+                        mode, mid, mu, sdv = par[k]
+                        for j, q in enumerate(issr_groups(pres[mode], mu, sdv, mid)):
+                            if q.any():
+                                sh[k][j][0].append(P[sidx[q]].mean(0))
+                                sh[k][j][1].append(V[sidx[q]].mean(0))
+                for k in keys:
+                    zs = []
+                    for j in range(3):
+                        sP, sV = np.array(sh[k][j][0]), np.array(sh[k][j][1])
+                        if len(sP) < 2:
+                            zs.append((np.full(1000, np.nan, np.float32), np.full(1000, np.nan, np.float32)))
+                            continue
+                        with np.errstate(invalid="ignore", divide="ignore"):
+                            zP = (real[k][j][0] - sP.mean(0)) / sP.std(0, ddof=1)
+                            zV = (real[k][j][1] - sV.mean(0)) / sV.std(0, ddof=1)
+                        zP[~np.isfinite(zP)] = np.nan
+                        zV[~np.isfinite(zV)] = np.nan
+                        zs.append((zP.astype(np.float32), zV.astype(np.float32)))
+                    zz[k][sd] = zs
+            f4z.update(zz)
+    out["fig3"], out["figs3"], out["figs3_masked"], out["figs3_null"] = f3, s3, s3m, s3null
+    out["fig4"], out["fig4_amp"], out["fig4_z"] = f4, f4amp, f4z
     return out
