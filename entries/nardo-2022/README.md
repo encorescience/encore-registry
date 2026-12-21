@@ -21,7 +21,7 @@ describe.
 | CWT and DT early-stance onset and offset agree over the population | Not reproduced |
 | CWT and DT agree in every subject | Not reproduced |
 | Co-contraction in early stance and late swing | Reproduced |
-| Maximum frequency higher in swing | Reproduced |
+| Maximum frequency higher in swing | Partially reproduced |
 | Minimum frequency more variable in stance | Reproduced |
 
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the
@@ -39,8 +39,9 @@ one recording deposited twice; S21's left-leg labels are shifted by one channel;
 1.0.1 renamed S01; 1.0.1 labels the units of S01 and S21 as mV; and the recordings hold fewer strides than
 the paper reports.
 
-- `reproduce_nardo_2022.ipynb`: the analysis. It takes about three minutes, about half of it reading the
-  records.
+- `reproduce_nardo_2022.ipynb`: the analysis. It takes about five minutes, about half of it reading and processing
+  the records. The files are read from PhysioNet's public bucket `physionet-open` on S3, where
+  `physionet.org/files/semg/1.0.1/` redirects.
 - `cocontraction.py`: loading the records with the channels taken from the values, footswitch phases and
   strides, band-pass and wavelet denoising, the db4 CWT and coscalogram intervals, the double-threshold
   detector, SNR, and the simulation. Other notebooks on this dataset can import it.

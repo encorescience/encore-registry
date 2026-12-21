@@ -3,6 +3,11 @@
 Dataset: PHYSIONET:semg, version 1.0.1, DOI 10.13026/grdj-qx06, read with wfdb from
 pn_dir="semg/1.0.1". Paper: doi:10.3390/s22134886.
 
+The files are read from PhysioNet's public bucket physionet-open on S3, where
+https://physionet.org/files/<slug>/<version>/ redirects for most projects (docs/archives/physionet.md);
+physionet.org itself did not answer from the runner during the revision of this attempt. The files
+read whole are checked against the version's SHA256SUMS.txt.
+
 Where each parameter comes from is said beside it:
   [claims]   the claims file, claims/nardo-2022.yaml (its header or a criterion);
   [paper]    the passage of the paper quoted (author, step 1.6);
@@ -20,11 +25,13 @@ import numpy as np
 import pandas as pd
 import pywt
 import wfdb
-from scipy import signal, stats
+from scipy import optimize, signal, stats
 
 SLUG, VERSION, DOI = "semg", "1.0.1", "10.13026/grdj-qx06"
 PN_DIR = f"{SLUG}/{VERSION}"
-BASE = f"https://physionet.org/files/{SLUG}/{VERSION}/"
+ARCHIVE = "https://physionet-open.s3.amazonaws.com/"
+BASE = f"{ARCHIVE}{SLUG}/{VERSION}/"
+wfdb.io.download.set_db_index_url(ARCHIVE)  # wfdb's pn_dir reads from the same bucket
 FS = 2000.0  # [paper] Methods 2.3, "A sampling rate of 2000 Hz"; checked against each header
 
 # SHA-256 of the files read whole, from the version's SHA256SUMS.txt (target list).
@@ -37,7 +44,7 @@ SHA256 = {
 
 def read_bytes(path: str, version: str = VERSION) -> bytes:
     """Read one file of the pinned version whole; check its SHA-256 when it is known."""
-    data = urllib.request.urlopen(f"https://physionet.org/files/{SLUG}/{version}/{path}").read()
+    data = urllib.request.urlopen(f"{ARCHIVE}{SLUG}/{version}/{path}").read()
     if version == VERSION and path in SHA256:
         assert hashlib.sha256(data).hexdigest() == SHA256[path], f"checksum of {path} differs"
     return data
@@ -357,7 +364,29 @@ def noise_sigma(x: np.ndarray, fs: float = FS, win_ms: float = 50.0, frac: float
     return float(np.sqrt(q.mean()))
 
 
-def double_threshold(x: np.ndarray, sigma_n: float, fs: float = FS, m: int = 15, p_zeta: float = 0.05,
+def bonato_settings(x: np.ndarray, sigma_n: float, m: int, alpha: float, fs: float = FS,
+                    min_ms: float = 30.0) -> tuple[float, int]:
+    """First threshold zeta and r0 set from the noise variance and the SNR, as Bonato et al.
+    (1998) design the detector ([claims] header: "m and r0 set from the measured noise
+    variance and SNR"): for each r0 of 1 to m, zeta is the one that gives an overall false
+    alarm alpha, and the pair with the largest detection probability at the signal's SNR is
+    kept. Under signal the pair statistic is chi-square(2) scaled by 1 + SNR (linear). The
+    SNR is estimated from a first pass of the fixed detector (p_zeta = 0.05): the variance
+    inside its activations over sigma_n^2, less 1. [assumed] this estimate of the SNR."""
+    first = double_threshold(x, sigma_n, fs, m, 0.05, alpha, min_ms)
+    snr = max(np.var(x[first]) / sigma_n ** 2 - 1, 1e-3) if first.any() else 1.0
+    best = (0.0, None, None)
+    for r0 in range(1, m + 1):
+        # per-test false alarm p with P(Binom(m, p) >= r0) = alpha
+        p = optimize.brentq(lambda q: stats.binom.sf(r0 - 1, m, q) - alpha, 1e-12, 1 - 1e-12)
+        zeta = -2 * np.log(p)
+        pd_ = stats.binom.sf(r0 - 1, m, np.exp(-zeta / (2 * (1 + snr))))
+        if pd_ > best[0]:
+            best = (pd_, zeta, r0)
+    return best[1], best[2]
+
+
+def double_threshold(x: np.ndarray, sigma_n: float, fs: float = FS, m: int = 15, p_zeta=0.05,
                      alpha: float = 0.05, min_ms: float = 30.0) -> np.ndarray:
     """Bonato et al. (1998) double-threshold detector, the paper's ref. 36.
 
@@ -366,13 +395,21 @@ def double_threshold(x: np.ndarray, sigma_n: float, fs: float = FS, m: int = 15,
     gives a per-test false alarm p_zeta; an activation is declared where at least r0 of m
     successive tests exceed zeta, r0 the smallest giving a false alarm below alpha.
     [claims] header: Bonato's settings, false alarm 0.05, activations shorter than 30 ms
-    discarded, stated there as an assumption; m = 15 pair tests (15 ms at 2 kHz) and
-    p_zeta = 0.05 are [assumed], as the paper gives no values. Returns a boolean mask.
+    discarded, stated there as an assumption; m = 15 pair tests (15 ms at 2 kHz) is
+    [assumed], as the paper gives no value. p_zeta = "snr" sets zeta and r0 from the noise
+    variance and the SNR (bonato_settings), the reading of the claims header; a number fixes
+    the per-test false alarm (0.05 in the first round of this attempt, kept as a variant).
+    sigma_n is the noise SD of the band-passed signal before denoising (noise_sigma): the
+    denoised signal's quiet windows hold almost no noise, so a noise SD taken from them sets
+    the threshold far too low. Returns a boolean mask.
     """
     n2 = len(x) // 2
     z = (x[: 2 * n2: 2] ** 2 + x[1: 2 * n2: 2] ** 2) / sigma_n ** 2
-    zeta = -2 * np.log(p_zeta)
-    r0 = next(r for r in range(1, m + 1) if stats.binom.sf(r - 1, m, p_zeta) < alpha)
+    if p_zeta == "snr":
+        zeta, r0 = bonato_settings(x, sigma_n, m, alpha, fs, min_ms)
+    else:
+        zeta = -2 * np.log(p_zeta)
+        r0 = next(r for r in range(1, m + 1) if stats.binom.sf(r - 1, m, p_zeta) < alpha)
     hit = (z > zeta).astype(int)
     cnt = np.convolve(hit, np.ones(m, int), mode="same")
     act2 = cnt >= r0
@@ -428,18 +465,26 @@ def overlaps(a: np.ndarray, b: np.ndarray) -> list[tuple[int, int]]:
 
 
 CWT_CONFIGS = {
-    # label: (denoising, threshold reading, minimum run and gap in ms)
-    "cwt_a": ("sln", "a", 30.0),
-    "cwt_b": ("sln", "b", 30.0),
-    "cwt_c": ("sln", "c", 30.0),
-    "cwt_a_mln": ("mln", "a", 30.0),
-    "cwt_a_nomerge": ("sln", "a", 0.0),
+    # label: (denoising, threshold reading, minimum run and gap in ms, scale grid)
+    "cwt_a": ("sln", "a", 30.0, "base"),
+    "cwt_b": ("sln", "b", 30.0, "base"),
+    "cwt_c": ("sln", "c", 30.0, "base"),
+    "cwt_a_mln": ("mln", "a", 30.0, "base"),
+    "cwt_a_nomerge": ("sln", "a", 0.0, "base"),
+    "cwt_a_wide": ("sln", "a", 30.0, "wide"),
+    "cwt_b_wide": ("sln", "b", 30.0, "wide"),
+    "cwt_c_wide": ("sln", "c", 30.0, "wide"),
 }
+# Scale grids, as (lowest, highest pseudo-frequency in Hz, number of scales): "base" covers the
+# band-pass, 20 to 450 Hz ([claims] header); "wide" runs from 10 Hz to the Nyquist frequency, a
+# variant to see whether the maximum and minimum frequencies are set by the edges of the grid.
+GRIDS = {"base": (20.0, 450.0, 32), "wide": (10.0, 1000.0, 48)}
 DT_CONFIGS = {
-    # label: (denoising, where the noise SD comes from)
-    "dt": ("sln", "denoised"),
-    "dt_rawsigma": ("sln", "bandpassed"),
-    "dt_mln": ("mln", "denoised"),
+    # label: (denoising, where the noise SD comes from, first threshold)
+    "dt": ("sln", "bandpassed", "snr"),
+    "dt_fixed": ("sln", "bandpassed", 0.05),
+    "dt_densigma": ("sln", "denoised", 0.05),
+    "dt_mln": ("mln", "bandpassed", "snr"),
 }
 
 
@@ -447,11 +492,11 @@ def process_leg(rec, leg: str, cmap: dict, fs: float = FS):
     """Everything the claims need from one leg of one record.
 
     Returns (snr, strides_df, cocos_df):
-      snr: one row per muscle, denoising mode and DT mask, with SNR readings (a), (b), (c) of
+      snr: one row per muscle, denoising mode and DT setting (`dt`: "dt", "dt_fixed" or
+        "dt_densigma" of DT_CONFIGS, run on that denoising), with SNR readings (a), (b), (c) of
         the raw (band-passed, not denoised) and of the denoised signal, all with the activation
         mask of the DT on that denoised signal ([assumed]: the same mask for raw and denoised,
-        so that only the signal changes); the DT noise SD from the denoised signal itself or
-        from the band-passed signal (`mask`);
+        so that only the signal changes), and the share of samples inside activations;
       strides_df: one row per stride: start and stop (samples), the ends of H and F and the
         toe-off (samples from the heel strike), and whether the stride is kept;
       cocos_df: one row per co-contraction in a kept stride, by method (CWT_CONFIGS and
@@ -464,18 +509,25 @@ def process_leg(rec, leg: str, cmap: dict, fs: float = FS):
     sig = {m: bandpass(physical(rec, ch[m]), fs) for m in ("TA", "GL")}
     den = {(m, mode): denoise(sig[m], mode) for m in sig for mode in ("sln", "mln")}
     act = {}
-    for label, (mode, src) in DT_CONFIGS.items():
-        for m in sig:
-            ref = den[(m, mode)] if src == "denoised" else sig[m]
-            act[(label, m)] = double_threshold(den[(m, mode)], noise_sigma(ref, fs), fs)
+    for mode in ("sln", "mln"):
+        for label, (_, src, pz) in DT_CONFIGS.items():
+            for m in sig:
+                ref = den[(m, mode)] if src == "denoised" else sig[m]
+                act[(label, mode, m)] = double_threshold(den[(m, mode)], noise_sigma(ref, fs), fs, p_zeta=pz)
     snr_rows = []
     for m in sig:
         for mode in ("sln", "mln"):
             d = den[(m, mode)]
-            for src in ("denoised", "bandpassed"):
-                ref = d if src == "denoised" else sig[m]
-                a = double_threshold(d, noise_sigma(ref, fs), fs)
-                row = {"muscle": m, "denoise": mode, "mask": src, "active_frac": float(a.mean())}
+            for label in ("dt", "dt_fixed", "dt_densigma"):
+                a = act[(label, mode, m)]
+                row = {"muscle": m, "denoise": mode, "dt": label, "active_frac": float(a.mean())}
+                # share of each tenth of the kept strides inside activations, for the timing check
+                prof = np.zeros(10)
+                for s, e in cyc[ok]:
+                    idx = np.arange(e - s) * 10 // (e - s)
+                    prof += np.bincount(idx, a[s:e], 10) / np.bincount(idx, minlength=10)
+                for i in range(10):
+                    row[f"act_{10 * i}"] = float(prof[i] / max(ok.sum(), 1))
                 for kind, x in (("raw", sig[m]), ("den", d)):
                     row[f"{kind}_a"] = snr_db(x, a)
                     per = [snr_db(x[s:e], a[s:e]) for s, e in cyc[ok] if 0.05 < a[s:e].mean() < 0.95]
@@ -484,10 +536,10 @@ def process_leg(rec, leg: str, cmap: dict, fs: float = FS):
                 snr_rows.append(row)
     snr = pd.DataFrame(snr_rows)
 
-    scales, freqs = scales_for(fs)
+    grids = {g: scales_for(fs, *GRIDS[g]) for g in GRIDS}
     lens = cyc[:, 1] - cyc[:, 0]
-    nfft = int(2 ** np.ceil(np.log2(lens.max() + 7 * scales.max() + 2))) if len(lens) else 1024
-    bank = CWTBank(scales, nfft)
+    nfft = int(2 ** np.ceil(np.log2(lens.max() + 7 * grids["wide"][0].max() + 2))) if len(lens) else 1024
+    banks = {g: CWTBank(grids[g][0], nfft) for g in grids}
     rows, srows = [], []
     for k, (s, e) in enumerate(cyc):
         p = ph[s:e]
@@ -508,13 +560,14 @@ def process_leg(rec, leg: str, cmap: dict, fs: float = FS):
         srows.append(row)
         if not ok[k]:
             continue
-        w = {mode: (bank(den[("TA", mode)][s:e]), bank(den[("GL", mode)][s:e])) for mode in ("sln", "mln")}
-        for label, (mode, reading, min_ms) in CWT_CONFIGS.items():
-            for j, iv in enumerate(coscalogram_intervals(*w[mode], freqs, reading,
+        w = {(mode, g): (banks[g](den[("TA", mode)][s:e]), banks[g](den[("GL", mode)][s:e]))
+             for mode, g in {(c[0], c[3]) for c in CWT_CONFIGS.values()}}
+        for label, (mode, reading, min_ms, g) in CWT_CONFIGS.items():
+            for j, iv in enumerate(coscalogram_intervals(*w[(mode, g)], grids[g][1], reading,
                                                           n_min=int(min_ms * fs / 1000))):
                 rows.append((k, label, j, *iv))
-        for label in DT_CONFIGS:
-            for j, (a0, a1) in enumerate(overlaps(act[(label, "TA")][s:e], act[(label, "GL")][s:e])):
+        for label, (mode, _, _) in DT_CONFIGS.items():
+            for j, (a0, a1) in enumerate(overlaps(act[(label, mode, "TA")][s:e], act[(label, mode, "GL")][s:e])):
                 rows.append((k, label, j, a0, a1, np.nan, np.nan, np.nan, np.nan))
     cocos = pd.DataFrame(rows, columns=["stride", "method", "n", "on", "off", "fmax", "fmin", "fmax_b", "fmin_b"])
     return snr, pd.DataFrame(srows), cocos
@@ -548,7 +601,7 @@ SIM_SNRS = (5, 10, 15, 20)  # [paper] Methods 2.2
 
 
 def simulate_muscle(rng, snr: float, centre: float, sd: float, alpha: float, fs: float = SIM_FS,
-                    T: float = 1.0):
+                    T: float = 1.0, shape: str = "gauss"):
     """One simulated sEMG signal and its ground-truth onset and offset (samples).
 
     [paper] Methods 2.2: a zero-mean Gaussian series band-pass filtered at 80 and 120 Hz,
@@ -559,6 +612,11 @@ def simulate_muscle(rng, snr: float, centre: float, sd: float, alpha: float, fs:
     truncated Gaussian of Figure 2), so that the activity runs from centre - alpha*sd to
     centre + alpha*sd. [assumed] fourth-order zero-phase Butterworth band-pass; sigma_s is
     the SD of the activity over its support and sigma_n that of the background noise (1).
+
+    shape "rect" is the other reading of the passage ("The variation in sigma was achieved
+    according to the desired value of the SNR"): sigma is the amplitude SD of the band-limited
+    process, set by the SNR, and the process is truncated in time by a rectangular window over
+    the same support, centre +- alpha*sd. The ground truth is the same.
     """
     n = int(T * fs)
     t = np.arange(n) / fs
@@ -566,7 +624,9 @@ def simulate_muscle(rng, snr: float, centre: float, sd: float, alpha: float, fs:
     bl = signal.sosfiltfilt(sos, rng.standard_normal(n))
     bl /= bl.std()
     on, off = centre - alpha * sd, centre + alpha * sd
-    env = np.exp(-0.5 * ((t - centre) / sd) ** 2) * ((t >= on) & (t <= off))
+    env = ((t >= on) & (t <= off)).astype(float)
+    if shape == "gauss":
+        env *= np.exp(-0.5 * ((t - centre) / sd) ** 2)
     act = env * bl
     sup = (t >= on) & (t <= off)
     act *= 10 ** (snr / 20) / act[sup].std()
@@ -574,7 +634,7 @@ def simulate_muscle(rng, snr: float, centre: float, sd: float, alpha: float, fs:
     return x, int(np.ceil(on * fs)), int(np.floor(off * fs))
 
 
-def simulate_pair(rng, snr: float, fs: float = SIM_FS):
+def simulate_pair(rng, snr: float, fs: float = SIM_FS, shape: str = "gauss"):
     """Two simulated muscles whose activities overlap; the overlap is the ground-truth
     co-contraction ([paper] Methods 2.2, the yellow area of Figure 2).
 
@@ -590,19 +650,20 @@ def simulate_pair(rng, snr: float, fs: float = SIM_FS):
         c2 = c1 + rng.uniform(0.3, 0.8) * (a1 * sd1 + a2 * sd2)
         if c1 - a1 * sd1 > 0.02 and c2 + a2 * sd2 < 0.98:
             break
-    x1, on1, off1 = simulate_muscle(rng, snr, c1, sd1, a1, fs)
-    x2, on2, off2 = simulate_muscle(rng, snr, c2, sd2, a2, fs)
+    x1, on1, off1 = simulate_muscle(rng, snr, c1, sd1, a1, fs, shape=shape)
+    x2, on2, off2 = simulate_muscle(rng, snr, c2, sd2, a2, fs, shape=shape)
     return x1, x2, (max(on1, on2), min(off1, off2))
 
 
 def run_simulation(seed: int, n_pairs: int = 100, reading: str = "a", n_min_ms: float = 30.0,
-                   denoise_mode: str = "sln", fs: float = SIM_FS) -> pd.DataFrame:
+                   denoise_mode: str = "sln", fs: float = SIM_FS, shape: str = "gauss") -> pd.DataFrame:
     """The CWT method on simulated pairs at each SNR. One row per detected interval, and one
     per pair with no detection. A detection is a true positive when it overlaps the
     ground-truth interval ([claims] sim-detection-accuracy criterion); onset and offset
     errors are taken from the true positive that overlaps it most.
     The signals go through the experimental pipeline: band-pass 20 to 450 Hz, denoising,
-    CWT over 20 to 450 Hz, the 1% rule over the whole 1 s window."""
+    CWT over 20 to 450 Hz, the 1% rule over the whole 1 s window. shape is that of
+    simulate_muscle."""
     rng = np.random.default_rng(seed)
     scales, freqs = scales_for(fs)
     bank = CWTBank(scales, 4096)
@@ -610,7 +671,7 @@ def run_simulation(seed: int, n_pairs: int = 100, reading: str = "a", n_min_ms: 
     rows = []
     for snr in SIM_SNRS:
         for k in range(n_pairs):
-            x1, x2, (g_on, g_off) = simulate_pair(rng, snr, fs)
+            x1, x2, (g_on, g_off) = simulate_pair(rng, snr, fs, shape)
             d1 = denoise(bandpass(x1, fs), denoise_mode)
             d2 = denoise(bandpass(x2, fs), denoise_mode)
             iv = coscalogram_intervals(bank(d1), bank(d2), freqs, reading, n_min=n_min)

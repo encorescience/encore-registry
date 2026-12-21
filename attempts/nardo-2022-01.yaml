@@ -24,7 +24,8 @@ inputs:
 - what: Simulated sEMG pairs for the six simulation claims, generated in the notebook as Methods 2.2 of the paper
     describes (80 to 120 Hz band-limited Gaussian noise modulated by a truncated Gaussian, plus Gaussian background
     noise, 1000 Hz, 1 s, SNR 5 to 20 dB), with the values the paper leaves open set as assumptions
-    (cocontraction.simulate_pair); the paper's own simulated signals were not deposited.
+    (cocontraction.simulate_pair), and as a variant with a rectangular truncation in time; the paper's own simulated
+    signals were not deposited.
   source: doi:10.3390/s22134886
 outcomes:
 - claim: sim-detection-accuracy
@@ -39,8 +40,19 @@ outcomes:
     the claim's seed. Over the three threshold readings and five seeds, recall is 97.2 to 99.5% and precision 69.4 to
     80.8%. Precision falls short because extra intervals are found at 5 and 10 dB (164 and 134 detections for 100 pairs
     under reading (a), precision 57.9% and 73.9%); at 15 and 20 dB recall and precision are 100% under reading (a).
-    Seeds give precision 77.4 to 80.1% under reading (a), all outside the tolerance.
+    Seeds give precision 77.4 to 80.1% under reading (a), all outside the tolerance. Counting at most one true positive
+    per pair gives 78.5% (reading (a)). Without the 30 ms merging precision is 49.4 to 65.8% over the readings. Under
+    the amplitude reading of sigma (a rectangular truncation in time) recall is 100% and precision 92.2 to 96.9% over
+    readings and seeds (95.7% under reading (a) and the claim's seed), within tolerance, so the outcome depends on how
+    Methods 2.2 is read; the Gaussian envelope is kept as the better supported reading (see deviations).
   deviations:
+  - Methods 2.2 says "Different simulated sEMG signals were created by varying the standard deviation, sigma, and the
+    time support, 2 x alpha x sigma, of the Gaussian distribution" and "The variation in sigma was achieved according
+    to the desired value of the SNR". Sigma is assumed to be the SD in time of a Gaussian envelope truncated at plus
+    or minus alpha sigma, because the time support 2 x alpha x sigma has units of time only if sigma does, Figure 2
+    draws a "Truncated Gaussian function" over each signal, and the ground truth is "the start and the end of the
+    truncated Gaussian function". The other reading, sigma as the amplitude SD set by the SNR and the process cut by a
+    rectangular window over the same support, is run as a variant under the same seeds.
   - The simulated signals are generated here; the paper gives no number of pairs, activity durations, truncation
     (alpha), overlaps or filter order. 100 pairs per SNR, activity SD 40 to 100 ms, alpha 1.5 to 2.5, a second activity
     starting inside the first, and a fourth-order Butterworth were assumed (cocontraction.simulate_pair). The
@@ -59,10 +71,12 @@ outcomes:
     5 dB against 10 dB gives p = 0.0029 for the onset and 0.0189 for the offset, the others p below 1e-4. Mean onset
     AE is 38.5 ms at 5 dB against 30.9, 15.9 and 10.9 ms. Under the five seeds 6, 6, 5, 5 and 4 of the six comparisons
     hold (reading (a)); readings (b) and (c) give 5 of 6 under the claim's seed, the offset against 10 dB missing
-    (p = 0.064 and 0.052). The detection claim this depends on is not reproduced on precision; the AE is taken from
-    the detection that overlaps the ground truth most.
+    (p = 0.064 and 0.052). Under three of the four other seeds the outcome would be partially reproduced. Under the
+    rectangular truncation 0 or 1 of the six hold in every reading and seed, which would make the claim not
+    reproduced. The detection claim this depends on is not reproduced on precision; the AE is taken from the
+    detection that overlaps the ground truth most.
   deviations:
-  - Rests on the assumed simulation settings (see sim-detection-accuracy).
+  - Rests on the assumed simulation settings and the reading of sigma (see sim-detection-accuracy).
 - claim: sim-ae-decreases-with-snr
   outcome: reproduced
   notebook: reproduce_nardo_2022.ipynb
@@ -72,9 +86,11 @@ outcomes:
   notes: Under the claim's seed the mean and median AE fall at every step for onset and offset under all three
     readings; reading (a) onset means 38.55, 30.87, 15.94 and 10.91 ms, medians 27.0, 16.5, 12.0 and 9.0 ms. Under
     seeds plus 1000, 3000 and 4000 one step rises in reading (a) (partially reproduced), and under every seed and
-    reading the AE at 20 dB is below that at 5 dB.
+    reading the AE at 20 dB is below that at 5 dB. Under the rectangular truncation the offset AE at 20 dB is above
+    that at 5 dB in every reading (reading (a) means 18.2, 12.6, 13.6 and 15.8 ms), which would make the claim not
+    reproduced.
   deviations:
-  - Rests on the assumed simulation settings (see sim-detection-accuracy).
+  - Rests on the assumed simulation settings and the reading of sigma (see sim-detection-accuracy).
 - claim: sim-ae-stable-above-5db
   outcome: not_reproduced
   notebook: reproduce_nardo_2022.ipynb
@@ -84,7 +100,9 @@ outcomes:
     under the claim's seed and reading (a) for the onset (p = 3.1e-05, medians 16.5, 12.0 and 9.0 ms) and the offset
     (p = 0.00018, medians 16.0, 11.0 and 9.0 ms). Under the five seeds the onset p is 3.1e-05, 0.027, 0.026, 0.112 and
     0.00012, and the offset p is below 0.003 in all; readings (b) and (c) give the offset p below 0.02 in every seed.
-    The outcome is the same under all seeds. The pairwise variant mostly finds 10 against 20 dB significant.
+    The outcome is the same under all seeds. The pairwise variant mostly finds 10 against 20 dB significant. Under the
+    rectangular truncation the onset test is not significant (p = 0.73, reading (a)) and the offset test is (p =
+    0.0015), so the outcome is the same under both readings of sigma.
   deviations:
   - Rests on the assumed simulation settings (see sim-detection-accuracy); with fewer pairs per SNR the test would
     have less power, and the paper does not give its number.
@@ -96,9 +114,10 @@ outcomes:
   seed_sensitive: true
   notes: Under reading (a) and the claim's seed, 12 of 16 values are within -5.5 to 5.5 ms; the four outside are at
     5 dB (onset mean 19.86, median 20.0 ms; offset mean -18.87, median -15.0 ms). Under the other seeds 10, 10, 11 and
-    10 of 16 are within (not reproduced); readings (b) and (c) give 7 to 10.
+    10 of 16 are within, which would make the claim not reproduced; readings (b) and (c) give 7 to 10. Under the
+    rectangular truncation 1 to 3 of 16 are within (onset 10 to 20 ms early and offset as late at 10 to 20 dB).
   deviations:
-  - Rests on the assumed simulation settings (see sim-detection-accuracy).
+  - Rests on the assumed simulation settings and the reading of sigma (see sim-detection-accuracy).
 - claim: table1-td-values
   outcome: not_reproduced
   notebook: reproduce_nardo_2022.ipynb
@@ -125,6 +144,7 @@ outcomes:
     and the 20 dB offset means are not), and none of the 8 SDs is within 10%; the SDs here are 11.2 to 56.2 ms against
     2.5 to 14.6 ms. Under every reading and seed at most 6 of 8 means hold, and the SD falls from 5 to 20 dB for both
     events under 2 of the 5 seeds in reading (a). The SDs depend on the simulation settings the paper does not give.
+    The rectangular truncation gives SDs of 7.8 to 35.2 ms (reading (a)) and 1 or 2 of the 8 means within tolerance.
   deviations:
   - Rests on the assumed simulation settings (see sim-detection-accuracy).
 - claim: snr-denoising-improves
@@ -132,10 +152,11 @@ outcomes:
   notebook: reproduce_nardo_2022.ipynb
   output: claim:snr-denoising-improves
   assumed: true
-  notes: Under all 36 combinations of denoising (sln, mln), DT noise estimate, SNR reading (a, b, c) and leg, the SNR
-    rises in all 30 TA and 30 GL signals, and the paper's unpaired test gives p below 0.05 for both muscles. First
-    reading (sln, DT noise from the denoised signal, SNR (a), right leg) TA Mann-Whitney p = 3e-05, GL t-test p =
-    0.00043; the paired Wilcoxon variant gives p = 1.9e-09 for both. Raw is the band-passed signal before denoising.
+  notes: Under all 54 combinations of denoising (sln, mln), DT setting (dt, dt_fixed, dt_densigma), SNR reading (a, b,
+    c) and leg, the SNR rises in all 30 TA and 30 GL signals, and the paper's unpaired test gives p below 0.05 for both
+    muscles. First reading (sln, DT dt, SNR (a), right leg) TA Mann-Whitney p = 0.0012, GL t-test p = 0.0092; the
+    paired Wilcoxon variant gives p = 1.9e-09 for both. Raw is the band-passed signal before denoising, as the paper
+    does not define it. The SNR levels do not match Table 2 (table2-snr-summary).
   deviations:
   - The paper does not say how sigma_s and sigma_n are separated; the three readings of the claims file are run, with
     activations from the DT on the denoised signal and the same mask for the raw and the denoised signal (assumed).
@@ -149,41 +170,43 @@ outcomes:
   notebook: reproduce_nardo_2022.ipynb
   output: claim:table2-snr-summary
   measured:
-  - 21.1
-  - 26.5
-  - 20.2
-  - 25.0
+  - 18.4
+  - 21.3
+  - 19.3
+  - 22.3
+  - 3.5
   - 4.1
-  - 6.0
+  - 4.1
   - 4.5
-  - 5.5
-  - 21.0
-  - 25.4
-  - 19.6
-  - 24.5
-  - 25.8
-  - 24.0
+  - 18.0
+  - 20.6
+  - 18.7
+  - 21.7
+  - 15.9
+  - 15.5
   assumed: true
-  notes: Measured values are the first reading (sln, DT noise from the denoised signal, SNR (a), right leg). Under
-    none of the 36 readings are all four means and both improvements within tolerance; at most two of these six, and
-    at most five of the 14 listed values, are within tolerance in any reading (mln denoising, SNR (b), right leg), short of the half needed for partially
-    reproduced. Raw SNR means run from about 14 to 27 dB and improvements from 15% to over 200% across readings, so the
-    result is driven by the SNR estimate, which the paper does not describe. With mln denoising the raw TA mean is 14.1
-    dB (paper 14.5) but the denoised mean is 39.6 dB (paper 19.5). Denoised SNR ranges 6.8 to 38.9 dB under the first
-    reading (paper 4.3 to 39.1).
+  notes: Measured values are the first reading (sln, DT dt, SNR (a), right leg). Under none of the 54 readings are all
+    four means and both improvements within tolerance; at most two of these six, and at most five of the 14 listed
+    values, are within tolerance in any reading (mln denoising, the first round's DT dt_densigma, SNR (b), right leg),
+    short of the half needed for partially reproduced. Raw SNR means run from 11.8 to 26.5 dB and improvements from
+    15% to 225% across readings, so the result is driven by the SNR estimate, which the paper does not describe. The
+    SD over subjects is 2.0 to 4.8 dB for the raw SNR in every reading, against 7.0 and 5.5 dB in Table 2. Denoised
+    SNR ranges 7.3 to 30.7 dB under the first reading (paper 4.3 to 39.1).
   deviations:
-  - As for snr-denoising-improves; every reading of the claims file was run, with the DT noise estimate as an added
-    variant.
+  - As for snr-denoising-improves; every reading of the claims file was run, with the DT setting as an added variant.
 - claim: table2-per-subject-snr
   outcome: not_reproduced
   notebook: reproduce_nardo_2022.ipynb
   output: claim:table2-per-subject-snr
   assumed: true
   notes: Under every SNR reading and three matchings of records to subjects (by number with S28 left out, by number
-    S1 to S30 with S28 as S13, and the assignment that best matches raw TA and GL SNR), at most 1 of 30 subjects has
-    all four values within 10% of Table 2, far below the 15 needed for partially reproduced. The paper's subjects 13
-    and 28 have different SNRs (TA raw 17.2 and 5.4 dB), while the dataset's S13 and S28 are one recording, so at
-    least one subject's recording differs from the one the paper analysed.
+    S1 to S30 with S28 as S13 and S31 left out, and the assignment that best matches raw TA and GL SNR), at most 1 of
+    30 subjects has all four values within 10% of Table 2, far below the 15 needed for partially reproduced. The
+    paper's subjects 13 and 28 have different SNRs (TA raw 17.2 and 5.4 dB), while the dataset's S13 and S28 are one
+    recording, so the recording of the paper's subject 28 is not in the dataset and that row cannot be tested
+    (data_missing for that row). S31, kept in the first matching, has no age, height or weight in Subject_info.csv
+    and may be the subject the paper left out. Under the first reading raw TA SNR runs from 6.2 to 23.7 dB, against
+    2.4 to 27.3 dB in Table 2.
   deviations:
   - As for snr-denoising-improves. The reference values are the paper's Table 2, typed into the notebook.
 - claim: stride-count
@@ -195,10 +218,12 @@ outcomes:
   - 246
   assumed: true
   notes: Heel strike to heel strike cycles in the 30 distinct recordings number 6946 (left) and 6971 (right), 13,917
-    for both legs, below the tolerance range (14,683 to 17,947); 12,854 are kept by the outlier rule. Per leg the count
-    is less than half the paper's. The fewest CWT co-contractions in any subject on one leg are 246 (reading (b), right
-    leg; 254 under reading (a)), above 90, so that part holds. The 30 recordings total 129.2 min; at the median stride
-    of 1.069 s, 5 min per subject would give about 16,838 strides.
+    for both legs, below the tolerance range (14,683 to 17,947); 12,854 are kept by the outlier rule. Counting S28, the
+    copy of S13, as well gives 14,358, still below. Per leg the count is less than half the paper's. The records hold
+    47 to 61 cycles per minute per leg (median 53.9) and total 129.2 min over the 30; at the median stride of 1.069 s,
+    5 min per subject would give about 16,838 strides, so the shortfall comes from the length of the recordings. The
+    fewest CWT co-contractions in any subject on one leg are 246 (reading (b), right leg; 254 under reading (a)),
+    above 90, so that part holds.
   deviations:
   - The paper does not say whether strides of one leg or both are counted, nor how strides are selected; heel strike is
     the start of a stance after swing in the footswitch phases, phases under 20 ms are merged (a standard choice), and
@@ -212,32 +237,40 @@ outcomes:
   output: claim:same-number-of-intervals
   measured:
   - 40288
-  - 103361
+  - 72733
   assumed: true
-  notes: Over all kept strides of both legs CWT reading (a) finds 40,288 intervals and DT 103,361 (61.0% fewer by
-    CWT; right leg 19,690 against 51,240). Over the claims file's readings the smallest difference is 60.5%, and over
-    every variant shown 41.5% (CWT with mln denoising against DT with the noise estimated on the band-passed signal).
-    The 1% rule without the 30 ms merging gives 543,830 runs. The DT activations cover most of each stride (mean share
-    of samples about 0.75 to 0.84 by muscle), so DT overlaps break into many short pieces.
+  notes: Over all kept strides of both legs CWT reading (a) finds 40,288 intervals and DT 72,733 (44.6% fewer by CWT;
+    right leg 19,690 against 36,404). Over the claims file's readings the smallest difference is 43.3%, and over every
+    variant shown 41.5% (CWT with mln denoising against DT with a fixed first threshold, right leg). The 1% rule
+    without the 30 ms merging gives 543,830 runs. CWT intervals cover 80 to 84% of each stride under readings (a) to
+    (c), and DT overlaps 29%, in 5.7 pieces per stride. With the first round's DT (noise SD from the denoised signal,
+    activations over 75 to 83% of the samples) the difference is 61.0%. The DT now used follows the known timing in
+    every subject (GL more active in stance than in swing in 30 of 30, TA more active in swing than in mid stance in 30
+    of 30, right leg).
   deviations:
   - The 1% coscalogram rule applied literally splits each burst into about 42 runs per stride, because the
     coefficients of the real db4 wavelet oscillate. Runs and gaps under 30 ms are merged and dropped, the minimum
     activation the claims file gives for the DT; this is an assumption, and the literal rule is shown as a variant.
-  - Bonato's DT settings are not in the paper. Assumed - the test of two successive samples, first threshold at a
-    per-test false alarm of 0.05, a window of 15 tests, r0 the smallest giving a false alarm below 0.05, activations
-    under 30 ms dropped, and the noise SD from the quietest 10% of 50 ms windows of the denoised signal; the noise SD
-    from the band-passed signal and the mln denoising are shown as variants.
+  - Bonato's DT settings are not in the paper. Following the claims header (Bonato's settings, false alarm 0.05, m and
+    r0 set from the noise variance and the SNR, activations under 30 ms dropped), the test of two successive samples is
+    used with a window of m = 15 tests (assumed); for each r0 the first threshold giving an overall false alarm of 0.05
+    is found, and the pair with the largest detection probability at the signal's SNR is kept, the SNR estimated from a
+    first pass with a per-test false alarm of 0.05 (assumed). The noise SD is that of the quietest 10% of 50 ms windows
+    of the band-passed signal (assumed). The fixed per-test false alarm, the noise SD from the denoised signal (the
+    first round's setting) and the mln denoising are shown as variants.
   - CWT scales cover 20 to 450 Hz in 32 log-spaced steps (pseudo-frequency as MATLAB scal2frq), a standard choice from
-    the claims file; the db4 wavelet is the cascade at 6 levels, reading "factorization in 6 levels" (Methods 2.1).
+    the claims file; the db4 wavelet is the cascade at 6 levels, reading "factorization in 6 levels" (Methods 2.1). A
+    grid from 10 to 1000 Hz in 48 steps is run as a variant.
 - claim: fig8-cwt-dt-population
   outcome: not_reproduced
   notebook: reproduce_nardo_2022.ipynb
   output: claim:fig8-cwt-dt-population
   assumed: true
   notes: On subject means of the right leg (first reading) the CWT early-stance co-contraction starts at 16.0 ms and
-    ends at 369 ms after heel strike, the DT one at 1.7 and 109 ms (Mann-Whitney p = 5.6e-05 for the onset and 1.8e-10
-    for the offset). In all 24 combinations shown the offset differs (p below 1e-07); the onset is not significant in
-    5 of them. Pooled strides give smaller p still.
+    ends at 369 ms after heel strike, the DT one at 26.4 and 68 ms (Mann-Whitney p = 0.016 for the onset and 4.1e-11
+    for the offset). In all 32 combinations shown (CWT readings and mln, four DT settings, two legs) the offset differs
+    (p below 0.03, and below 1e-07 in 30); the onset is not significant in 4, and none has both tests non-significant. Pooled strides give smaller p still. The CWT interval under
+    the 1% rule runs through most of stance, while the DT overlap ends in loading response.
   deviations:
   - As for same-number-of-intervals. Early stance is the first co-contraction with onset in H or F, as the criterion
     reads it.
@@ -246,7 +279,7 @@ outcomes:
   notebook: reproduce_nardo_2022.ipynb
   output: claim:fig8-cwt-dt-each-subject
   assumed: true
-  notes: First reading (CWT (a) against DT, right leg) 50 of 60 per-subject tests significant, 46 after Bonferroni; over
+  notes: First reading (CWT (a) against DT, right leg) 53 of 60 per-subject tests significant, 48 after Bonferroni; over
     the readings and variants shown 48 to 59 of 60 (43 to 56 after Bonferroni).
   deviations:
   - As for fig8-cwt-dt-population.
@@ -258,27 +291,33 @@ outcomes:
   notes: Under reading (a), right leg, co-contraction overlaps early stance (H) in 29 of 30 subjects at a rate above 0.1
     (S5 right leg has no H phase) and late swing in all 30; mean occurrence rates are 0.845 (H), 0.9824 (F), 0.9957
     (P), 0.9847 (early swing) and 0.9992 (late swing), late swing highest. The same holds under readings (b) and (c)
-    and on the left leg. The rates are near 1 in every phase after heel contact, so the ranking rests on differences
-    under 0.005; CWT co-contraction covers most of each stride under the 1% rule. With mln denoising late swing (0.861)
-    is below push off (0.883), which would make the claim partially reproduced.
+    and on the left leg. The result carries little weight. CWT intervals cover about 80% of each stride, so the rates
+    are near 1 in every phase after heel contact and the ranking rests on differences under 0.005, and the 1% rule
+    also marks stretches where only one muscle is active. With mln denoising late swing (0.861) is below push off
+    (0.883), which would make the claim partially reproduced.
   deviations:
   - The phase split and occurrence measure are the criterion's; the CWT settings are as for same-number-of-intervals.
 - claim: fig9-max-frequency-swing-higher
-  outcome: reproduced
+  outcome: partially_reproduced
   notebook: reproduce_nardo_2022.ipynb
   output: claim:fig9-max-frequency-swing-higher
   assumed: true
-  notes: Both the mean and the largest swing bar exceed stance in 9 of the 48 combinations shown (threshold reading,
-    leg, grouping, frequency reading, and a variant keeping only groups present in at least 10% of strides), for
-    example CWT (a), right leg, five-phase grouping, frequency reading (b) (means 436.4 against 427.0 Hz, largest 450.0
-    against 449.4 Hz). The first reading gives only the mean (350.6 against 350.0 Hz; largest bars both 450.0 Hz), 31
-    of 48 give one of the two, and 8 give neither. Many bars sit at 450 Hz, the top of the analysed band, so the
-    comparison of peaks is limited by the band. Bars range 165 to 450 Hz across subjects under the first reading, and
-    the median SD over strides within a subject is 78.3 Hz.
+  notes: The mean over swing bars exceeds that over stance bars in 28 of the 48 combinations on the 20 to 450 Hz grid
+    (threshold reading, leg, grouping, frequency reading, and a variant keeping only groups present in at least 10% of
+    strides); first reading 350.6 against 350.0 Hz. The largest bars cannot be compared. 39 to 41% of co-contractions
+    have their maximum frequency (reading (a)) and 77 to 78% (reading (b)) on the top of the grid, 450 Hz, and the 9
+    combinations where both conditions hold have a largest swing bar of 450.0 Hz against 434 to 449.7 Hz in stance.
+    On a grid from 10 to 1000 Hz the maxima move to the new top (reading (b) at 1000 Hz in 65% of co-contractions, mean
+    826 Hz, above the 450 Hz band-pass); there 18 of 48 combinations meet both conditions, again with largest bars at
+    or near 1000 Hz. The maximum frequency under the 1% rule is set by the grid and the wavelet's spread, so only the
+    mean condition is measured, and the claim is partially reproduced. The first round recorded reproduced, from the
+    9 combinations; the verifier showed these rest on the grid edge. Bars range 165 to 450 Hz across subjects under the
+    first reading, and the median SD over strides within a subject is 78.3 Hz.
   deviations:
   - Grouping reading (b) of the claims file, clustering onsets in percent of the gait cycle, is run as grouping by the
     five phases of fig7 by onset; grouping (a) is stance or swing and order within the phase.
-  - CWT settings as for same-number-of-intervals.
+  - CWT settings as for same-number-of-intervals; the peak condition of the criterion is judged not measurable, as its
+    values are the top of the scale grid.
 - claim: fig10-min-frequency-variable-in-stance
   outcome: reproduced
   notebook: reproduce_nardo_2022.ipynb
@@ -286,9 +325,10 @@ outcomes:
   assumed: true
   notes: The SD across stance bars exceeds that across swing bars in 1 of the 48 combinations (CWT (a), left leg, order
     grouping, frequency reading (a), all groups - 1.935 against 1.920 Hz), which the criterion's rule (under one
-    reading) makes reproduced. In the other 47 the swing bars vary more (first reading 2.653 against 4.735 Hz). Mean
-    minimum frequencies are 20.0 to 23.5 Hz in every reading, near the 20 Hz bottom of the analysed band, and with
-    frequency reading (b) nearly every minimum is 20 Hz. The evidence for the claim is weak.
+    reading) makes reproduced. In the other 47 the swing bars vary more (first reading 2.653 against 4.735 Hz). On the
+    20 to 450 Hz grid the minimum frequency is on the bottom edge, 20 Hz, in 83 to 87% of co-contractions (reading (a))
+    and 99.8% (reading (b)). On a grid from 10 to 1000 Hz, where 18 to 25% are on its bottom edge (reading (a)), the
+    same single combination passes (4.03 against 3.90 Hz) and the other 47 do not. The evidence for the claim is weak.
   deviations:
   - As for fig9-max-frequency-swing-higher.
 findings:
@@ -350,18 +390,21 @@ findings:
   statement: The recordings are shorter than described and hold fewer strides than the paper reports. They last 2.0 to
     5.3 min (median 4.26; S18 2.35 and S22 2.02 min), where the project describes around 5 min of walking per subject,
     and the 30 distinct recordings hold 13,917 heel-strike-to-heel-strike cycles over both legs, where the paper
-    reports 16,315 strides for its 30 subjects. Whether part of the walking was not deposited cannot be told from the
-    files.
+    reports 16,315 strides for its 30 subjects (14,358 with S28, the copy of S13, counted too). The cadence is normal
+    (47 to 61 cycles per minute per leg), so the shortfall comes from the length of the recordings. Whether part of
+    the walking was not deposited cannot be told from the files.
   notebook: reproduce_nardo_2022.ipynb
   output: finding-stride-count
 - kind: methods_unavailable
   statement: The detectors' settings are not given, and they decide the comparison of CWT with DT. For the authors - (1)
     the 1% coscalogram rule, applied as written to a real db4 CWT, splits each burst into about 42 runs per stride;
     was a minimum duration or gap used, and was the threshold applied to the absolute coscalogram, summed over scales,
-    or point by point? (2) Which CWT scales were used? (3) Which settings of Bonato's double-threshold detector (window
-    m, r0, first threshold, minimum activation and gap) and which noise estimate, on the denoised or the raw signal?
-    Here runs and gaps under 30 ms were merged and dropped and the DT settings assumed; under them CWT finds 61% fewer
-    co-contractions than DT, and the early-stance offsets differ by about 260 ms.
+    or point by point? (2) Which CWT scales were used? Under the 1% rule the maximum and minimum frequencies reach the
+    edges of every grid tried here (20 to 450 Hz and 10 to 1000 Hz), so Figures 9 and 10 depend on them. (3) Which
+    settings of Bonato's double-threshold detector (window m, r0, first threshold, minimum activation and gap) and
+    which noise estimate, on the denoised or the raw signal? Here runs and gaps under 30 ms were merged and dropped and
+    the DT settings assumed; under them CWT finds 45% fewer co-contractions than DT, and the early-stance offsets differ
+    by about 300 ms.
 - kind: methods_unavailable
   statement: How the SNR of Table 2 was estimated is not given. For the authors - how were the signal and noise SDs of
     Equation 3 separated (activation intervals, rest periods, or another way), on which leg, and what wavelet, depth
@@ -371,10 +414,178 @@ findings:
 - kind: methods_unavailable
   statement: The simulation's settings are not given. For the authors - how many signal pairs per SNR, which ranges of
     sigma and alpha, how the two activities were placed to overlap, which band-pass filter, and how detections were
-    matched to the ground truth? Under the settings assumed here precision is about 79% and the time-delay SDs are 3 to
-    10 times those of Table 1.
+    matched to the ground truth? Was sigma the SD in time of a Gaussian envelope, or the amplitude SD of a process cut
+    by a rectangular window? Under the settings assumed here precision is about 79% and the time-delay SDs are 3 to 10
+    times those of Table 1; with a rectangular window precision is about 96%, but the error no longer grows at low
+    SNR and the time delays are biased by 10 to 20 ms.
 - kind: methods_unavailable
   statement: Which data and grouping the walking results use is not given. For the authors - which leg or legs, which
     of the dataset's 31 records are the paper's 30 subjects (S13 and S28 are the same recording), how strides were
     selected (the deposited recordings hold 13,917 cycles against 16,315), and how co-contractions were grouped across
     strides into the bars of Figures 7, 9 and 10?
+verifications:
+- date: '2026-12-21'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 1. The first executed notebook with the conclusion cells and the summary removed, the helper module
+    cocontraction.py and the claims file, with the paper's full text. The verifier ran its own synthetic tests of the
+    DT noise estimate, the coscalogram rule and the CWT time shift, and checked the methods, quotes and statistics
+    passages of the claims file against the paper. It had no attempt record. Its report is
+    transcripts/nardo-2022/verifier-1-report.md.
+  results:
+  - claim: sim-detection-accuracy
+    agrees: true
+    outcome: not_reproduced
+    reason: Pooled recall is 97 to 99.5%, inside tolerance, but pooled precision is 69 to 81% under every reading and
+      seed, against 100 +- 10 (cell 22). At 5 dB precision falls to 51 to 63%. (Problem 3) sigma is treated as the SD
+      of the time envelope, while "the variation in sigma was achieved according to the desired value of the SNR"
+      suggests an amplitude parameter; the overlap and duration ranges are the author's own, so all simulation
+      outcomes depend on this one design. (Problem 10) Every fragment that overlaps the ground truth counts as a true
+      positive, which is lenient. (C) Simulation precision without the 30 ms rule, a run under the amplitude reading
+      of sigma and a plot of one simulated pair were not available.
+    response: The amplitude reading of sigma (a rectangular truncation in time over the same support) is now run under
+      every threshold reading and the five seeds. It gives recall 100% and precision 92.2 to 96.9%, within tolerance,
+      so the two readings give different outcomes. The Gaussian envelope is kept as the better supported reading (the
+      time support 2 x alpha x sigma, the truncated Gaussian function of Figure 2 and its start and end as the ground
+      truth), recorded as an assumption with its reasons, and the question added to the simulation finding for the
+      authors. Also added - precision without the 30 ms merging (49.4 to 65.8%), a strict precision counting one true
+      positive per pair (78.5%), and a plot of one simulated pair under each reading. Outcome unchanged.
+  - claim: sim-ae-5db-higher
+    agrees: true
+    outcome: reproduced
+    reason: Reading a with the claim's seed gives 6 of 6 comparisons p < 0.05 with 5 dB higher (cell 24). This is
+      fragile - other seeds and readings give 4 to 5 of 6, and the 10 dB offset tests sit at p 0.02 to 0.06. (Problem
+      4) The other four seeds would downgrade the claim, and the notebook does not say this. (Problem 3) The outcome
+      rests on the one simulation design.
+    response: The result text and notes now say that under three of the four other seeds the outcome would be partially
+      reproduced, and the outcome is marked seed-sensitive. Under the rectangular truncation 0 or 1 of the six
+      comparisons hold, which is now reported. Outcome unchanged, as the claim's seed decides it.
+  - claim: sim-ae-decreases-with-snr
+    agrees: true
+    outcome: reproduced
+    reason: With the claim's seed, mean and median AE fall at every step for onset and offset under readings a, b and c
+      (cell 26). Under other seeds, 20 dB is still below 5 dB in every run.
+    response: The rectangular truncation is now run; under it the offset AE at 20 dB is above that at 5 dB, which is
+      reported as a variant. Outcome unchanged.
+  - claim: sim-ae-stable-above-5db
+    agrees: true
+    outcome: not_reproduced
+    reason: The 10/15/20 dB Kruskal-Wallis test is significant for offset in all 15 reading x seed runs, and for onset
+      in 12 of 15 (cell 28).
+    response: The rectangular truncation gives the same outcome (offset p = 0.0015, onset not significant), now
+      reported. Outcome unchanged.
+  - claim: sim-td-within-5ms
+    agrees: true
+    outcome: partially_reproduced
+    reason: Reading a with the claim's seed gives 12 of 16 values within +-5.5 ms, which meets the partial cut-off (cell
+      30). Every other seed and reading gives 7 to 11, and the 5 dB values reach about +-19 ms. (Problem 4) Only the
+      claim's seed gives 12 of 16, and the notebook does not say this.
+    response: The result text and notes now say that the other seeds would make the claim not reproduced. The
+      rectangular truncation gives 1 to 3 of 16, now reported. Outcome unchanged.
+  - claim: table1-td-values
+    agrees: true
+    outcome: not_reproduced
+    reason: At most 6 of 8 means are within the reported SD, and 0 of 8 SDs are within 10% in every run (cell 32). The
+      simulated TD SDs (11 to 76 ms) are 3 to 10 times the paper's.
+    response: The rectangular truncation gives SDs of 7.8 to 35.2 ms and 1 or 2 of the 8 means within tolerance, now
+      reported. Outcome unchanged.
+  - claim: snr-denoising-improves
+    agrees: true
+    outcome: reproduced
+    reason: In all 36 readings all 60 signals rise, and both non-paired tests give p < 0.05 (cell 36). The SNR levels
+      themselves do not match the paper. (Problem 1) The "denoised" DT mask sets its noise level from the denoised
+      signal, which marks far too much as active. (Problem 8) "Raw" SNR is measured after the 20 to 450 Hz band-pass;
+      the paper does not define raw.
+    response: The DT now takes its noise SD from the band-passed signal and sets its first threshold and r0 from the
+      SNR; the first round's DT is kept as a variant. All 54 readings still give a rise in all 60 signals and p below
+      0.05. The notes say that raw is the band-passed signal. Outcome unchanged.
+  - claim: table2-snr-summary
+    agrees: true
+    outcome: not_reproduced
+    reason: The best reading has 2 of 6 means and improvements within tolerance and 5 of 14 values overall. No reading
+      reaches half (cell 38). (Problem 1) The "denoised" mask drives the primary reading; only the "bandpassed" variant
+      is sound.
+    response: The first reading now uses the corrected DT. Under the 54 readings at most 2 of 6 and 5 of 14 values are
+      within tolerance, and the best reading uses the first round's DT. Measured values and notes updated. Outcome
+      unchanged.
+  - claim: table2-per-subject-snr
+    agrees: true
+    outcome: not_reproduced
+    reason: The most subjects with all four values within 10% is 1 of 30, under any reading or matching (cell 40).
+      (Problem 7) The archive's S28.dat is byte-identical to S13.dat, so the recording of the paper's subject 28 is
+      missing (data_missing for that row); the notebook keeps S31, which has no age, height or weight in
+      Subject_info.csv and may be the subject the paper excluded on BMI. No outcome changes.
+    response: The notes and result text now say that the row of subject 28 cannot be tested, that S31 lacks its
+      subject data, and that the matching by number S1 to S30 leaves S31 out with the same result. With the corrected
+      DT at most 1 of 30 subjects match. Outcome unchanged.
+  - claim: stride-count
+    agrees: true
+    outcome: not_reproduced
+    reason: Both legs give 13,917 cycles (12,854 kept), below the 14,683 lower bound; per leg about 6.9k. Bursts per
+      subject (at least 180) do pass (cell 43). (C) The stride count with S28 included and strides per minute per
+      record were not printed; as a rough check, 129 minutes at 1.07 s per stride is about 14,500 over both legs.
+    response: The notebook now prints the count with S28 included (14,358, still below the bound) and the cycles per
+      minute per leg of every record (47 to 61, median 53.9), which show that the shortfall comes from the length of
+      the recordings. Outcome unchanged.
+  - claim: fig8-cwt-dt-population
+    agrees: true
+    outcome: not_reproduced
+    reason: 0 of 24 readings have both subject-mean tests non-significant. The CWT early-stance offset is about 370 ms
+      against 70 to 115 ms by DT (cell 47). The DT reference is miscalibrated (problem 1), so confidence is low. (C)
+      The notebook needs the active fraction for dt_rawsigma and the per-subject TA and GL activation timing as percent
+      of gait cycle compared with known patterns.
+    response: The DT is corrected (noise SD from the band-passed signal, first threshold and r0 from the SNR). A new
+      cell prints the active fraction of every DT setting (now 0.49 for GL and 0.67 for TA, against 0.75 and 0.83
+      before) and the activation timing by tenth of the gait cycle per subject; GL is more active in stance than in
+      swing and TA more in swing than in mid stance in 30 of 30 subjects. With it the offsets are 369 against 68 ms (p
+      = 4.1e-11) and 0 of 32 combinations pass. Outcome unchanged.
+  - claim: fig8-cwt-dt-each-subject
+    agrees: true
+    outcome: not_reproduced
+    reason: 48 to 59 of the 60 per-subject tests are significant in every reading, and 43 to 56 after Bonferroni (cell
+      49). (Problem 9) An impulse peaks 0 to 6 samples (up to 3 ms) early at the larger scales of the CWT, small next to
+      the AE values.
+    response: Rerun with the corrected DT, 53 of 60 in the first reading and 48 to 59 over all. The CWT time shift is
+      left as is, as it is under 3 ms. Outcome unchanged.
+  - claim: same-number-of-intervals
+    agrees: true
+    outcome: not_reproduced
+    reason: CWT finds 41 to 65% fewer intervals than DT under the claims-file readings, and the closest of any variant
+      is 41.5% (cell 45). (Problem 1) DT marks 75 to 84% of samples active. (C) The fraction of each stride covered by
+      CWT intervals for every reading was not printed.
+    response: With the corrected DT CWT finds 44.6% fewer (43.3% at closest under the claims file's readings, 41.5%
+      over all variants). The notebook now prints the share of each stride inside the intervals of every method (CWT
+      80 to 84%, DT 29%) and the intervals per stride. Outcome unchanged.
+  - claim: fig7-early-stance-late-swing
+    agrees: true
+    outcome: reproduced
+    reason: Late swing has the highest mean occurrence, and early stance and late swing appear in 29 to 30 subjects, for
+      cwt_a, cwt_b and cwt_c (cell 51). This carries little weight - occurrence is 0.84 to 1.00 in every phase (problem
+      4). (Problem 5) The ranking rests on differences of about 0.003, and the 1% rule marks regions where one muscle
+      is active and the other carries only residual noise, so the pass is not evidence that co-contraction is specific
+      to those phases.
+    response: The result text and notes now say the result carries little weight, give the CWT stride coverage (about
+      80%) and the single-muscle stretches the 1% rule marks. Outcome unchanged, as the criterion gives it.
+  - claim: fig9-max-frequency-swing-higher
+    agrees: false
+    outcome: partially_reproduced
+    reason: Read literally, 9 of 48 readings meet both conditions, which would count as reproduced. But each "peak
+      higher" in those rows is 449.x against 450.0 Hz at the top of the scale grid. "Mean higher in swing" holds in
+      most fmax_b readings (cell 53). (Problem 2) fmax_b is often exactly 450 Hz, the outcome is set by the grid limits,
+      and no other scale range is run. (C) The share of co-contractions whose fmax is 450 Hz, and a rerun with a wider
+      scale range, were not available.
+    response: Changed to partially reproduced. The notebook now prints the share of co-contractions on each edge of the
+      grid (fmax 39 to 41% and fmax_b 77 to 78% at 450 Hz) and reruns readings (a) to (c) on a grid from 10 to 1000 Hz.
+      There the maxima move to the new top (fmax_b mean 826 Hz, above the 450 Hz band-pass), so the peak condition
+      measures the grid; only the mean condition is measured, and it holds in 28 of 48 combinations.
+  - claim: fig10-min-frequency-variable-in-stance
+    agrees: false
+    outcome: not_reproduced
+    reason: Stance SD exceeds swing SD in 1 of 48 readings, and fmin is pinned near the 20 Hz bottom of the grid (cell
+      55). (Problem 2) fmin_b averages 20.00 Hz and fmin about 21 Hz, so the outcome is set by the grid limits.
+    response: Kept as reproduced, with the disagreement recorded. On the wider grid (10 to 1000 Hz) fmin sits on the
+      bottom edge in 18 to 25% of co-contractions (reading (a)) where it is there in 83 to 87% on the 20 to 450 Hz
+      grid, and the same single combination passes (4.03 against 3.90 Hz), so the pass is not only an effect of the
+      grid edge. The criterion makes the claim reproduced when one reading passes, and that combination is one of the
+      claims file's readings. The notes and result text say the evidence is weak - 1 of 48 combinations on each grid,
+      the opposite in the other 47.
