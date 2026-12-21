@@ -18,8 +18,9 @@ Where the parameters come from (claims file header, "Methods fixed by the paper"
   or the scan reading where there is no historic one, averaged over duplicates; time zero and the
   baseline are the first reading of the participant's day (code, 03_build_data.R, 2.3, "initial").
   The end of the window: the paper says 2 h (Methods); the code keeps samples up to the second one
-  at or after 2 h. Both readings are computed (`window="paper"` keeps readings at most 2 h after
-  the first; `window="code"` follows the code).
+  at or after 2 h. Three readings are computed (`window="paper"` keeps readings at most 2 h after
+  the first; `window="code"` follows the code; `window="interp"` ends at exactly 2 h with the
+  glucose there interpolated between the readings either side).
 - Fasting glucose: the first CGM reading (Methods, Oral Glucose Tolerance Test, last paragraph).
 - Choice coding: f = left (1), j = right (2), no response = 3; outcome 1 for 25 points, else 0;
   A..F coded 1..6 (code, 03_build_data.R, 4.1). "Correct" is choosing the symbol with the
@@ -255,13 +256,27 @@ def window(day, which="paper"):
     elif which == "code":
         after = np.flatnonzero(t >= 2)
         keep = np.arange(len(t)) <= (after[1] if len(after) > 1 else len(t) - 1)
+    elif which == "interp":
+        # readings before 2 h, then the glucose at exactly 2 h, linearly interpolated between the
+        # readings either side (a third reading of the Methods' 2 h, asked for by the verifier);
+        # a series that ends before 2 h is kept whole
+        if t[-1] < 2:
+            return t, y
+        j = int(np.flatnonzero(t >= 2)[0])
+        y2h = y[j] if t[j] == 2 else y[j - 1] + (y[j] - y[j - 1]) * (2 - t[j - 1]) / (t[j] - t[j - 1])
+        return np.r_[t[:j], 2.0], np.r_[y[:j], y2h]
     else:
         raise ValueError(which)
     return t[keep], y[keep]
 
 
-def iauc(t, y):
-    """Incremental area above the first reading (mmol/L x h), as in the Methods and the code."""
+def iauc(t, y, fixed=True):
+    """Incremental area above the first reading (mmol/L x h), as in the Methods and the code
+    (03_build_data.R, 4.3). Where a segment crosses the baseline, the positive part is the first
+    triangle when the segment falls and the second when it rises, as the code chooses by the sign
+    of the gradient. `fixed=False` gives this module's round-1 version, which took the second
+    triangle for a segment that starts exactly at baseline and falls, adding a negative area
+    (kept to show the size of that error)."""
     d = y - y[0]
     total = 0.0
     for i in range(1, len(t)):
@@ -270,8 +285,15 @@ def iauc(t, y):
             total += (x2 - x1) * (y1 + y2) / 2
         elif (y1 < 0) != (y2 < 0):
             x0 = x1 + (x2 - x1) * (-y1) / (y2 - y1)
-            total += (x0 - x1) * y1 / 2 if y1 > 0 else (x2 - x0) * y2 / 2
+            falls = y1 >= 0 if fixed else y1 > 0
+            total += (x0 - x1) * y1 / 2 if falls else (x2 - x0) * y2 / 2
     return total
+
+
+def baseline_falls(t, y):
+    """Segments that start exactly at baseline and fall below it (where `fixed` matters)."""
+    d = y - y[0]
+    return int(sum(d[i - 1] == 0 and d[i] < 0 for i in range(1, len(t))))
 
 
 def glucose_measures(series, key, which="paper"):
@@ -287,7 +309,8 @@ def glucose_measures(series, key, which="paper"):
                      "n_window": len(t), "first_time": day.ts.iloc[0].strftime("%H:%M"),
                      "duration_h": (day.ts.iloc[-1] - day.ts.iloc[0]).total_seconds() / 3600,
                      "window_end_h": t[-1], "fasting": y[0], "iAUC": iauc(t, y),
-                     "peak": y.max()})
+                     "iAUC_round1": iauc(t, y, fixed=False),
+                     "baseline_falls": baseline_falls(t, y), "peak": y.max()})
     return pd.DataFrame(rows)
 
 
@@ -482,21 +505,23 @@ def pst_model(d, two_lr=True, q0=None):
     return ll
 
 
-def fit_pst(d, two_lr, seed, num_warmup=1000, num_samples=1000, num_chains=4, chain_method="parallel"):
-    """NUTS fit; returns the MCMC object (draws grouped by chain) and the run time."""
+def fit_pst(d, two_lr, seed, num_warmup=1000, num_samples=1000, num_chains=4, chain_method="parallel",
+            q0=None):
+    """NUTS fit; returns the MCMC object (draws grouped by chain) and the run time. q0 None is the
+    initial Q of each Stan file (0 for 2LR, 0.5 for 1LR); 0 or 0.5 sets it (claims O1 readings)."""
     import time
     import jax
     import numpyro
     from numpyro.infer import MCMC, NUTS
     t0 = time.time()
-    kernel = NUTS(lambda: pst_model(d, two_lr), max_tree_depth=10, target_accept_prob=0.8)
+    kernel = NUTS(lambda: pst_model(d, two_lr, q0), max_tree_depth=10, target_accept_prob=0.8)
     mcmc = MCMC(kernel, num_warmup=num_warmup, num_samples=num_samples, num_chains=num_chains,
                 chain_method=chain_method, progress_bar=False)
     mcmc.run(jax.random.PRNGKey(seed), extra_fields=("diverging", "num_steps", "energy"))
     return mcmc, time.time() - t0
 
 
-def pointwise_loglik(mcmc, d, two_lr):
+def pointwise_loglik(mcmc, d, two_lr, q0=None):
     """Per-draw, per-trial log likelihood (draws x participants x 420), as the Stan files'
     generated quantities, in float32 to save memory."""
     import jax
@@ -507,7 +532,7 @@ def pointwise_loglik(mcmc, d, two_lr):
 
     def one(params):
         with handlers.seed(rng_seed=0), handlers.substitute(data=params):
-            return pst_model(d, two_lr)
+            return pst_model(d, two_lr, q0)
     f = jax.jit(jax.vmap(one))
     n = len(samples[keys[0]])
     out = []
@@ -517,16 +542,21 @@ def pointwise_loglik(mcmc, d, two_lr):
 
 
 def diagnostics(mcmc):
-    """Divergences, split-Rhat (largest over parameters), E-BFMI per chain and draws at the
-    maximum tree depth (2**10 - 1 leapfrog steps)."""
+    """Divergences, split-Rhat (largest over parameters; NumPyro's classic split-Rhat, and the
+    rank-normalised split-Rhat of Vehtari et al. 2021 that Stan reports, from arviz), E-BFMI per
+    chain and draws at the maximum tree depth (2**10 - 1 leapfrog steps)."""
+    import arviz as az
     from numpyro.diagnostics import split_gelman_rubin
     s = mcmc.get_samples(group_by_chain=True)
     ex = mcmc.get_extra_fields(group_by_chain=True)
     rhat = {k: float(np.nanmax(split_gelman_rubin(np.asarray(v)))) for k, v in s.items()}
     e = np.asarray(ex["energy"])
     bfmi = (np.diff(e, axis=1) ** 2).mean(1) / e.var(1)
+    rank = az.rhat(az.convert_to_dataset({k: np.asarray(v) for k, v in s.items()}), method="rank")
+    rank = {k: float(np.nanmax(rank[k].values)) for k in rank.data_vars}
     return {"divergences": int(np.asarray(ex["diverging"]).sum()),
             "max_rhat": max(rhat.values()), "rhat_param": max(rhat, key=rhat.get),
+            "max_rank_rhat": max(rank.values()), "rank_rhat_param": max(rank, key=rank.get),
             "min_ebfmi": float(bfmi.min()), "ebfmi": bfmi.round(3).tolist(),
             "max_treedepth_hits": int((np.asarray(ex["num_steps"]) >= 1023).sum()),
             "mean_steps": float(np.asarray(ex["num_steps"]).mean())}
@@ -736,3 +766,41 @@ def mixed_model(df, y, t, moderators=(), slope_re=True, seed=0, num_warmup=1000,
     draws = pd.DataFrame(b, columns=cols)
     draws["(Intercept)"] = np.asarray(s["a_c"]) - b @ xbar   # at t = 0 and moderators = 0
     return draws, div
+
+
+_R2_MCMC = {}
+
+
+def r2_lm(y, x, seed, num_warmup=1000, num_samples=1000, num_chains=4):
+    """Slope of z-scored y on z-scored x under rstanarm's stan_lm with prior R2(location = 0.5,
+    what = "mean"), the code's regressions of questionnaires, accuracy and win-stay on iAUC
+    (04_analysis.R, 2 and 3.2). Transcribed from rstanarm's stan_lm parameterisation for one
+    predictor: R2 ~ beta(K / 2, eta) with K = 1 and eta = 0.5 (mean 0.5), u = +1 or -1 with equal
+    probability, the slope sqrt(R2) * u * sigma_y and the residual sd sigma_y * sqrt(1 - R2), with
+    Jeffreys' prior on sigma_y (flat on its log) and a flat intercept. Then r = sqrt(R2) * u has
+    density proportional to (1 - r^2)^(-1/2), the density of sin(phi) for phi uniform on
+    (-pi/2, pi/2), which is how it is sampled. NUTS, 4 chains of 1000 warmup and 1000 draws, as
+    rstanarm's defaults. Returns 4000 draws of the slope."""
+    import jax
+    import jax.numpy as jnp
+    import numpyro
+    import numpyro.distributions as dist
+    from numpyro.distributions import constraints
+    from numpyro.infer import MCMC, NUTS
+
+    def model(x, y):
+        phi = numpyro.sample("phi", dist.Uniform(-jnp.pi / 2, jnp.pi / 2))
+        log_sy = numpyro.sample("log_sy", dist.ImproperUniform(constraints.real, (), ()))
+        a = numpyro.sample("a", dist.ImproperUniform(constraints.real, (), ()))
+        sy = jnp.exp(log_sy)
+        numpyro.deterministic("slope", jnp.sin(phi) * sy)
+        numpyro.sample("y", dist.Normal(a + jnp.sin(phi) * sy * x, sy * jnp.cos(phi)), obs=y)
+
+    k = (num_warmup, num_samples, num_chains)
+    if k not in _R2_MCMC:
+        _R2_MCMC[k] = MCMC(NUTS(model), num_warmup=num_warmup, num_samples=num_samples,
+                           num_chains=num_chains, chain_method="parallel", progress_bar=False,
+                           jit_model_args=True)
+    mcmc = _R2_MCMC[k]
+    mcmc.run(jax.random.PRNGKey(seed), jnp.asarray(zscore(x)), jnp.asarray(zscore(y)))
+    return np.asarray(mcmc.get_samples()["slope"])

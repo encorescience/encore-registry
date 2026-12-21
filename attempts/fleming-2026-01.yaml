@@ -21,8 +21,8 @@ provenance:
     platform: GitHub Actions
     url: https://github.com/encorescience/encore-registry/actions/runs/50738774408
 inputs:
-- what: Glucose series, OGTT dates, exclusions, age, height and weight of the later study the paper combines
-    with this one for its validation sample (for OSF.zip, version 1, sha256 df3c61f24a7505b8768907748b7ab1af4faca7686965d047ed7c7a3264c03412).
+- what: Glucose series, OGTT dates, exclusions, age, height and weight of the later study the paper combines with
+    this one for its validation sample (for OSF.zip, version 1, sha256 df3c61f24a7505b8768907748b7ab1af4faca7686965d047ed7c7a3264c03412).
   source: OSF:rcusg, https://osf.io/rcusg/, file for OSF.zip at version 1
 outcomes:
 - claim: sample-exclusions
@@ -32,13 +32,22 @@ outcomes:
   measured:
   - 48
   - 4
-  notes: The attention rule of the code (Attention_1 != 0, Attention_2 != 3, or both hard items failed)
-    flags participants 10, 29, 34 and 36; CGM series shorter than 118 min are those of 36, 43, 44, 45
-    and 49 (36 also failed attention). 4 are excluded for attention and 4 for the CGM, leaving 48, the
-    same set as the key's exclude column. All 56 participants' raw files are in the dataset.
+  notes: The attention rule of the code (Attention_1 != 0, Attention_2 != 3, or both hard items failed; 03_build_data.R)
+    flags participants 10, 29, 34 and 36; CGM series shorter than 118 min are those of 36, 43, 44, 45 and 49 (36
+    also failed attention). 4 are excluded for attention and 4 for the CGM, leaving 48, the same set as the key's
+    exclude column. All 56 participants' raw files are in the dataset. The questionnaire code shows Attention_1
+    is the BAI's easy check ('Select Not at all') and Attention_2 a second easy check in the PHQ-9 ('Select Nearly
+    every day') that the Methods do not mention. Under the rule as the Methods and the criterion state it, only
+    participant 10 fails attention and the final sample would be 50; 29, 34 and 36 fail only the PHQ-9 check. The
+    question is put to a reader.
   deviations:
-  - A CGM exclusion is a series shorter than 118 min, the code's check_duration (03_build_data.R, 3.3);
-    the Methods say connectivity issues without a rule.
+  - A CGM exclusion is a series shorter than 118 min, the code's check_duration (03_build_data.R, 3.3); the Methods
+    say connectivity issues without a rule.
+  - The attention rule is the code's, which adds the PHQ-9 easy check to the Methods' rule (Methods, Mental and
+    Physical Health Questionnaires; 03_build_data.R, 2.2). The criterion names the Methods' rule, which gives 1
+    attention exclusion and 50 participants; the code's rule gives the paper's 4 and 48 and the key's exclusions,
+    and is adopted as the rule the authors applied (assumption).
+  assumed: true
 - claim: table1-demographics
   outcome: reproduced
   notebook: reproduce_fleming_2026.ipynb
@@ -50,35 +59,46 @@ outcomes:
   - 12
   - 25.67
   - 12
-  notes: Age mean 41.2 (SD 14.6, 18 to 60); 36 female, 12 male; BMI mean 25.67 (SD 5.69, 17.6 to 39.4);
-    BMI groups 2, 26, 8 and 12.
+  notes: Age mean 41.2 (SD 14.6, 18 to 60); 36 female, 12 male; BMI mean 25.67 (SD 5.69, 17.6 to 39.4); BMI groups
+    2, 26, 8 and 12.
 - claim: model-fit-diagnostics
   outcome: reproduced
   notebook: reproduce_fleming_2026.ipynb
   output: claim:model-fit-diagnostics
-  notes: Under the claim's seed both models have no divergences, largest split-Rhat 1.025 (2LR) and 1.061
-    (1LR), smallest E-BFMI 0.643 and 0.633, and no draw at the maximum tree depth. Over the five seeds
-    the 2LR model passes every time (split-Rhat 1.007 to 1.035); the 1LR model has split-Rhat 1.118 for
-    beta under seed plus 3000 (1.035 to 1.092 under the others).
+  notes: Under the claim's seed both models have no divergences, largest split-Rhat 1.025 (2LR) and 1.061 (1LR),
+    rank-normalised split-Rhat 1.015 and 1.035, smallest E-BFMI 0.643 and 0.633, and no draw at the maximum tree
+    depth. Over the five seeds the 2LR model passes every time (classic split-Rhat 1.007 to 1.035); the 1LR model
+    has classic split-Rhat 1.118 for beta under seed plus 3000 (1.035 to 1.092 under the others), while its rank-normalised
+    split-Rhat, which Stan reports, is 1.022 to 1.055 and below 1.1 under every seed. The other initial Q readings
+    also fit without divergences (rank-normalised split-Rhat 1.023 and 1.021).
   deviations:
-  - Stan (cmdstanr) is replaced by NumPyro NUTS with the same likelihood and priors, transcribed from
-    the authors' pst_base.stan and pst_base2lr.stan; 4 chains of 1000 warmup and 1000 draws, maximum tree
-    depth 10, target acceptance 0.8.
+  - Stan (cmdstanr) is replaced by NumPyro NUTS with the same likelihood and priors, transcribed from the authors'
+    pst_base.stan and pst_base2lr.stan; 4 chains of 1000 warmup and 1000 draws, maximum tree depth 10, target acceptance
+    0.8.
   seed_sensitive: true
 - claim: figs2-model-comparison
   outcome: reproduced
   notebook: reproduce_fleming_2026.ipynb
   output: claim:figs2-model-comparison
   measured: 16.19
-  notes: PSIS-LOO on the per-trial log likelihood (48 x 420). ELPD 2LR -10884.2, 1LR -11362.6; difference
-    478.5, standard error 29.55, ratio 16.19 (reading a), 16.10 to 16.22 over five seeds. The raw difference
-    (reading b) is about 478. 58 and 59 trials have Pareto k above 0.7.
+  notes: PSIS-LOO on the per-trial log likelihood (48 x 420), with each model's initial Q as its Stan file sets
+    it. ELPD 2LR -10884.2, 1LR -11362.6; difference 478.5, standard error 29.55, ratio 16.19 (reading a), 16.10
+    to 16.22 over five seeds. The raw difference (reading b) is about 478. 46 to 86 observations per model have
+    Pareto k above 0.7, and r_eff is taken as 1; next to a difference of 478 this does not bear on the outcome.
+    Under the other initial Q pairings the ratio is 14.18 (0.5 in both), 8.71 (0 in both) and 3.17 (0.5 for 2LR,
+    0 for 1LR), all outside 14.4 to 17.6, with the 2LR model ahead in each; the paper's ratio is matched only with
+    the files' values.
   deviations:
-  - Stan (cmdstanr) is replaced by NumPyro NUTS with the same likelihood and priors, transcribed from
-    the authors' pst_base.stan and pst_base2lr.stan; 4 chains of 1000 warmup and 1000 draws, maximum tree
-    depth 10, target acceptance 0.8.
-  - Standardised units read as the ELPD difference over its standard error (claims reading a); reading
-    (b), the raw difference, gives 478.
+  - Stan (cmdstanr) is replaced by NumPyro NUTS with the same likelihood and priors, transcribed from the authors'
+    pst_base.stan and pst_base2lr.stan; 4 chains of 1000 warmup and 1000 draws, maximum tree depth 10, target acceptance
+    0.8.
+  - Standardised units read as the ELPD difference over its standard error (claims reading a); reading (b), the
+    raw difference, gives 478.
+  - Initial Q is 0 in the 2LR model and 0.5 in the 1LR model, as the authors' Stan files set them (pst_base2lr.stan
+    and pst_base.stan, printed in the notebook); the claims file's O1 names both readings. The other readings are
+    fitted under the claim's seed (cell q0-readings), and the outcome differs between them, so the files' values
+    are adopted as the best-supported choice (assumption).
+  assumed: true
 - claim: figs3-parameter-recovery
   outcome: reproduced
   notebook: reproduce_fleming_2026.ipynb
@@ -87,50 +107,62 @@ outcomes:
   - 0.948
   - 0.969
   - 0.841
-  notes: Under the claim's seed r = 0.948 (reward learning rate), 0.969 (loss learning rate), 0.841 (outcome
-    sensitivity), all within tolerance. Over five seeds r ranges 0.818 to 0.948, 0.898 to 0.969 and 0.841
-    to 0.887; the reward learning rate falls below 0.846 under two seeds (0.818, 0.822).
+  notes: Under the claim's seed r = 0.948 (reward learning rate), 0.969 (loss learning rate), 0.841 (outcome sensitivity),
+    all within tolerance. Over five seeds r ranges 0.818 to 0.948, 0.898 to 0.969 and 0.841 to 0.887; the reward
+    learning rate falls below 0.846 under two seeds (0.818, 0.822). The claims file takes the recovery seed as a
+    detail that cannot change the outcome much; for the reward learning rate it does.
   deviations:
-  - Stan (cmdstanr) is replaced by NumPyro NUTS with the same likelihood and priors, transcribed from
-    the authors' pst_base.stan and pst_base2lr.stan; 4 chains of 1000 warmup and 1000 draws, maximum tree
-    depth 10, target acceptance 0.8.
-  - Outcomes of simulated choices are drawn from the Methods' reward probabilities; no-response trials
-    are simulated with each participant's pIgnore; posterior means are the point estimates (claims criterion).
+  - Stan (cmdstanr) is replaced by NumPyro NUTS with the same likelihood and priors, transcribed from the authors'
+    pst_base.stan and pst_base2lr.stan; 4 chains of 1000 warmup and 1000 draws, maximum tree depth 10, target acceptance
+    0.8.
+  - Outcomes of simulated choices are drawn from the Methods' reward probabilities; no-response trials are simulated
+    with each participant's pIgnore; posterior means are the point estimates (claims criterion).
   seed_sensitive: true
 - claim: fig2c-iauc-age-primary
   outcome: reproduced
   notebook: reproduce_fleming_2026.ipynb
   output: claim:fig2c-iauc-age-primary
-  measured: 0.0356
-  notes: iAUC ~ age (O6 reading a, mmol/L x h, code window) gives mean beta 0.0356, 90% HDI 0.0070 to
-    0.0627 (lower bound 0.0066 to 0.0097 over five seeds). With readings up to 2 h 0.0337 (0.0078 to 0.0591).
-    Reading (b), age with weight and height, 0.0269 with HDI from -0.0020.
+  measured: 0.0359
+  notes: iAUC ~ age (O6 reading a, mmol/L x h, code window) gives mean beta 0.0359, 90% HDI 0.0073 to 0.0642 (lower
+    bound 0.0073 to 0.0097 over five seeds). With the window ending at exactly 2 h 0.0359 (0.0087 to 0.0648), with
+    readings up to 2 h 0.0337 (0.0078 to 0.0591). Reading (b), age with weight and height, 0.0270 with HDI from
+    -0.0033.
   deviations:
-  - The end of the 2 h glucose window is taken from the authors' code (03_build_data.R, section 2.3, which
-    keeps readings up to the second one at or after 2 h); the Methods say only that glucose was tracked
-    for 2 h. Readings up to 2 h only are shown as a variant.
-  - rstanarm is replaced by a Gibbs sampler for a Gaussian regression with rstanarm's default stan_glm
-    priors (claims O3); the authors' code uses stan_lm with an R2(0.5) prior, which is not reproduced.
-    A flat-prior posterior is shown as a variant and gives the same slopes to two decimals.
+  - The end of the 2 h glucose window is taken from the authors' code (03_build_data.R, section 2.3, which keeps
+    readings up to the second one at or after 2 h); the Methods say only that glucose was tracked for 2 h. Readings
+    up to 2 h only, and a window ending at exactly 2 h with the glucose there interpolated, are shown as variants.
+  - rstanarm is replaced by a Gibbs sampler for a Gaussian regression with rstanarm's default stan_glm priors (claims
+    O3); the main estimate is from 40,000 draws (4 chains of 10,000), ten times rstanarm's default, so that the
+    Monte Carlo error of an HDI bound is small; 4000-draw results under five seeds are shown. The code's stan_lm
+    with prior R2(location = 0.5, what = 'mean') (04_analysis.R) is run as a variant, transcribed from rstanarm's
+    parameterisation, and so is the flat-prior posterior in closed form.
+  - iAUC follows 03_build_data.R, 4.3. The round-1 helper took a negative area for a segment that starts exactly
+    at baseline and falls below it (16 segments in 15 participants with the code window, at most 0.033 mmol/L x
+    h per participant, mean 0.0014); it is fixed, and the notebook shows the size of the error.
 - claim: fig2c-iauc-age-combined
   outcome: reproduced
   notebook: reproduce_fleming_2026.ipynb
   output: claim:fig2c-iauc-age-combined
-  measured: 0.0246
-  notes: With the 52 of OSF:rcusg (n = 100), iAUC ~ age gives 0.0246, 90% HDI 0.0063 to 0.0429 (lower
-    bound 0.0047 to 0.0067 over five seeds); with a study term 0.0256 (0.0052 to 0.0472). Age with weight,
-    height and a study term reaches -0.0015. Uses OSF:rcusg (data with_inputs); the dataset's 48 match
-    the paper's sample, and the rcusg sample of 52 matches the paper's count.
+  measured: 0.0245
+  notes: With the 52 of OSF:rcusg (n = 100), iAUC ~ age gives 0.0245, 90% HDI 0.0069 to 0.0438 (lower bound 0.0047
+    to 0.0069 over five seeds); with a study term 0.0251 (0.0044 to 0.0459); the other windows give 0.0240 (0.0072)
+    and 0.0230 (0.0071). Age with weight, height and a study term reaches -0.0004. Uses OSF:rcusg (data with_inputs);
+    the dataset's 48 match the paper's sample, and the rcusg sample of 52 matches the paper's count.
   deviations:
-  - The end of the 2 h glucose window is taken from the authors' code (03_build_data.R, section 2.3, which
-    keeps readings up to the second one at or after 2 h); the Methods say only that glucose was tracked
-    for 2 h. Readings up to 2 h only are shown as a variant.
-  - rstanarm is replaced by a Gibbs sampler for a Gaussian regression with rstanarm's default stan_glm
-    priors (claims O3); the authors' code uses stan_lm with an R2(0.5) prior, which is not reproduced.
-    A flat-prior posterior is shown as a variant and gives the same slopes to two decimals.
-  - The 52 participants of OSF:rcusg are those with an OGTT date and exclude false in that study's key
-    (id_keys_main.csv), the rule that gives the paper's n = 52; the paper does not state it (assumption).
-    One rcusg height is entered as 1.7 (metres) where the others are in cm; it is read as 1.7 m.
+  - The end of the 2 h glucose window is taken from the authors' code (03_build_data.R, section 2.3, which keeps
+    readings up to the second one at or after 2 h); the Methods say only that glucose was tracked for 2 h. Readings
+    up to 2 h only, and a window ending at exactly 2 h with the glucose there interpolated, are shown as variants.
+  - rstanarm is replaced by a Gibbs sampler for a Gaussian regression with rstanarm's default stan_glm priors (claims
+    O3); the main estimate is from 40,000 draws (4 chains of 10,000), ten times rstanarm's default, so that the
+    Monte Carlo error of an HDI bound is small; 4000-draw results under five seeds are shown. The code's stan_lm
+    with prior R2(location = 0.5, what = 'mean') (04_analysis.R) is run as a variant, transcribed from rstanarm's
+    parameterisation, and so is the flat-prior posterior in closed form.
+  - The 52 participants of OSF:rcusg are those with an OGTT date and exclude false in that study's key (id_keys_main.csv),
+    the rule that gives the paper's n = 52; the paper does not state it (assumption). One rcusg height is entered
+    as 1.7 (metres) where the others are in cm; it is read as 1.7 m.
+  - iAUC follows 03_build_data.R, 4.3. The round-1 helper took a negative area for a segment that starts exactly
+    at baseline and falls below it (16 segments in 15 participants with the code window, at most 0.033 mmol/L x
+    h per participant, mean 0.0014); it is fixed, and the notebook shows the size of the error.
 - claim: fig2d-fasting-age
   outcome: reproduced
   notebook: reproduce_fleming_2026.ipynb
@@ -138,38 +170,44 @@ outcomes:
   measured:
   - 0.0112
   - 0.0111
-  notes: Fasting glucose ~ age (O6 reading a) gives 0.0112 (90% HDI 0.0008 to 0.0206) in the combined
-    sample and 0.0111 (-0.0051 to 0.0270) in the primary sample; both means within tolerance, the combined
-    HDI above 0 and the primary one including 0, under all five seeds. With a study term the combined
-    lower bound is -0.0004 to 0.0008 over seeds, and with weight and height (reading b, no study term)
-    -0.0004. Uses OSF:rcusg (data with_inputs); the dataset's 48 match the paper's sample, and the rcusg
-    sample of 52 matches the paper's count.
+  notes: Fasting glucose ~ age (O6 reading a) gives 0.0112 (90% HDI 0.0008 to 0.0206) in the combined sample and
+    0.0111 (-0.0051 to 0.0270) in the primary sample; both means within tolerance, the combined HDI above 0 and
+    the primary one including 0, under all five seeds. With a study term the combined lower bound is -0.0004 to
+    0.0008 over seeds, and with weight and height (reading b, no study term) -0.0004. Uses OSF:rcusg (data with_inputs);
+    the dataset's 48 match the paper's sample, and the rcusg sample of 52 matches the paper's count.
   deviations:
-  - rstanarm is replaced by a Gibbs sampler for a Gaussian regression with rstanarm's default stan_glm
-    priors (claims O3); the authors' code uses stan_lm with an R2(0.5) prior, which is not reproduced.
-    A flat-prior posterior is shown as a variant and gives the same slopes to two decimals.
-  - The 52 participants of OSF:rcusg are those with an OGTT date and exclude false in that study's key
-    (id_keys_main.csv), the rule that gives the paper's n = 52; the paper does not state it (assumption).
-    One rcusg height is entered as 1.7 (metres) where the others are in cm; it is read as 1.7 m.
+  - rstanarm is replaced by a Gibbs sampler for a Gaussian regression with rstanarm's default stan_glm priors (claims
+    O3); the main estimate is from 40,000 draws (4 chains of 10,000), ten times rstanarm's default, so that the
+    Monte Carlo error of an HDI bound is small; 4000-draw results under five seeds are shown. The code's stan_lm
+    with prior R2(location = 0.5, what = 'mean') (04_analysis.R) is run as a variant, transcribed from rstanarm's
+    parameterisation, and so is the flat-prior posterior in closed form.
+  - The 52 participants of OSF:rcusg are those with an OGTT date and exclude false in that study's key (id_keys_main.csv),
+    the rule that gives the paper's n = 52; the paper does not state it (assumption). One rcusg height is entered
+    as 1.7 (metres) where the others are in cm; it is read as 1.7 m.
 - claim: iauc-adiposity-none
   outcome: reproduced
   notebook: reproduce_fleming_2026.ipynb
   output: claim:iauc-adiposity-none
-  notes: Combined sample, iAUC ~ weight + height (code window) weight coefficient 0.0058, 90% HDI -0.0136
-    to 0.0233; it includes 0 under every form, window, study term and seed. Primary sample 0.0151 (-0.0098
-    to 0.0405), with readings up to 2 h 0.0114 (-0.0114 to 0.0350); the lower bound near -0.01 supports
-    a lost minus sign in the printed 0.01. Uses OSF:rcusg (data with_inputs); the dataset's 48 match the
-    paper's sample, and the rcusg sample of 52 matches the paper's count.
+  notes: Combined sample, iAUC ~ weight + height (code window) weight coefficient 0.0058, 90% HDI -0.0136 to 0.0232;
+    it includes 0 under every form, window, study term and seed. Primary sample 0.0146 (-0.0102 to 0.0398), 0.0150
+    (-0.0114 to 0.0377) with the window ending at 2 h and 0.0113 (-0.0116 to 0.0352) with readings up to 2 h; the
+    lower bound near -0.01 supports a lost minus sign in the printed 0.01. Uses OSF:rcusg (data with_inputs); the
+    dataset's 48 match the paper's sample, and the rcusg sample of 52 matches the paper's count.
   deviations:
-  - The end of the 2 h glucose window is taken from the authors' code (03_build_data.R, section 2.3, which
-    keeps readings up to the second one at or after 2 h); the Methods say only that glucose was tracked
-    for 2 h. Readings up to 2 h only are shown as a variant.
-  - rstanarm is replaced by a Gibbs sampler for a Gaussian regression with rstanarm's default stan_glm
-    priors (claims O3); the authors' code uses stan_lm with an R2(0.5) prior, which is not reproduced.
-    A flat-prior posterior is shown as a variant and gives the same slopes to two decimals.
-  - The 52 participants of OSF:rcusg are those with an OGTT date and exclude false in that study's key
-    (id_keys_main.csv), the rule that gives the paper's n = 52; the paper does not state it (assumption).
-    One rcusg height is entered as 1.7 (metres) where the others are in cm; it is read as 1.7 m.
+  - The end of the 2 h glucose window is taken from the authors' code (03_build_data.R, section 2.3, which keeps
+    readings up to the second one at or after 2 h); the Methods say only that glucose was tracked for 2 h. Readings
+    up to 2 h only, and a window ending at exactly 2 h with the glucose there interpolated, are shown as variants.
+  - rstanarm is replaced by a Gibbs sampler for a Gaussian regression with rstanarm's default stan_glm priors (claims
+    O3); the main estimate is from 40,000 draws (4 chains of 10,000), ten times rstanarm's default, so that the
+    Monte Carlo error of an HDI bound is small; 4000-draw results under five seeds are shown. The code's stan_lm
+    with prior R2(location = 0.5, what = 'mean') (04_analysis.R) is run as a variant, transcribed from rstanarm's
+    parameterisation, and so is the flat-prior posterior in closed form.
+  - The 52 participants of OSF:rcusg are those with an OGTT date and exclude false in that study's key (id_keys_main.csv),
+    the rule that gives the paper's n = 52; the paper does not state it (assumption). One rcusg height is entered
+    as 1.7 (metres) where the others are in cm; it is read as 1.7 m.
+  - iAUC follows 03_build_data.R, 4.3. The round-1 helper took a negative area for a segment that starts exactly
+    at baseline and falls below it (16 segments in 15 participants with the code window, at most 0.033 mmol/L x
+    h per participant, mean 0.0014); it is fixed, and the notebook shows the size of the error.
 - claim: fig2e-fasting-adiposity
   outcome: reproduced
   notebook: reproduce_fleming_2026.ipynb
@@ -177,75 +215,97 @@ outcomes:
   measured:
   - 0.0195
   - 0.0141
-  notes: Fasting glucose ~ weight + height gives a weight coefficient of 0.0195 (90% HDI 0.0061 to 0.0332)
-    in the primary and 0.0141 (0.0044 to 0.0234) in the combined sample, above 0 under all five seeds.
-    With age also in the model (reading b) the combined lower bound is -0.0002. Uses OSF:rcusg (data with_inputs);
-    the dataset's 48 match the paper's sample, and the rcusg sample of 52 matches the paper's count.
+  notes: Fasting glucose ~ weight + height gives a weight coefficient of 0.0195 (90% HDI 0.0061 to 0.0332) in the
+    primary and 0.0141 (0.0044 to 0.0234) in the combined sample, above 0 under all five seeds. With age also in
+    the model (reading b) the combined lower bound is -0.0002. Uses OSF:rcusg (data with_inputs); the dataset's
+    48 match the paper's sample, and the rcusg sample of 52 matches the paper's count.
   deviations:
-  - rstanarm is replaced by a Gibbs sampler for a Gaussian regression with rstanarm's default stan_glm
-    priors (claims O3); the authors' code uses stan_lm with an R2(0.5) prior, which is not reproduced.
-    A flat-prior posterior is shown as a variant and gives the same slopes to two decimals.
-  - The 52 participants of OSF:rcusg are those with an OGTT date and exclude false in that study's key
-    (id_keys_main.csv), the rule that gives the paper's n = 52; the paper does not state it (assumption).
-    One rcusg height is entered as 1.7 (metres) where the others are in cm; it is read as 1.7 m.
+  - rstanarm is replaced by a Gibbs sampler for a Gaussian regression with rstanarm's default stan_glm priors (claims
+    O3); the main estimate is from 40,000 draws (4 chains of 10,000), ten times rstanarm's default, so that the
+    Monte Carlo error of an HDI bound is small; 4000-draw results under five seeds are shown. The code's stan_lm
+    with prior R2(location = 0.5, what = 'mean') (04_analysis.R) is run as a variant, transcribed from rstanarm's
+    parameterisation, and so is the flat-prior posterior in closed form.
+  - The 52 participants of OSF:rcusg are those with an OGTT date and exclude false in that study's key (id_keys_main.csv),
+    the rule that gives the paper's n = 52; the paper does not state it (assumption). One rcusg height is entered
+    as 1.7 (metres) where the others are in cm; it is read as 1.7 m.
 - claim: tables2-fasting-iauc-correlation
   outcome: reproduced
   notebook: reproduce_fleming_2026.ipynb
   output: claim:tables2-fasting-iauc-correlation
-  measured: 0.154
-  notes: Pearson r = 0.154, p = 0.297 with the code's window, as the paper (0.15, 0.30). With readings
-    up to 2 h r = 0.124, p = 0.400, outside the tolerance. Spearman 0.180 (p = 0.220).
+  measured: 0.153
+  notes: Pearson r = 0.153, p = 0.299 with the code's window and 0.157, p = 0.287 with the window ending at exactly
+    2 h (glucose interpolated there), both as the paper (0.15, 0.30). With readings up to 2 h r = 0.123, p = 0.403,
+    outside the tolerance. Spearman 0.180 (p = 0.221) with the code's window.
   deviations:
-  - The end of the 2 h glucose window is taken from the authors' code (03_build_data.R, section 2.3, which
-    keeps readings up to the second one at or after 2 h); the Methods say only that glucose was tracked
-    for 2 h. Readings up to 2 h only are shown as a variant.
+  - The end of the 2 h glucose window is taken from the authors' code (03_build_data.R, section 2.3, which keeps
+    readings up to the second one at or after 2 h); the Methods say only that glucose was tracked for 2 h. Readings
+    up to 2 h only, and a window ending at exactly 2 h with the glucose there interpolated, are shown as variants.
+  - iAUC follows 03_build_data.R, 4.3. The round-1 helper took a negative area for a segment that starts exactly
+    at baseline and falls below it (16 segments in 15 participants with the code window, at most 0.033 mmol/L x
+    h per participant, mean 0.0014); it is fixed, and the notebook shows the size of the error.
+  assumed: true
 - claim: fig3-reward-lr-iauc
   outcome: reproduced
   notebook: reproduce_fleming_2026.ipynb
   output: claim:fig3-reward-lr-iauc
   measured: 0.319
-  notes: Per-draw Pearson r of the reward learning rate with iAUC, mean 0.319, 90% HDI 0.238 to 0.400,
-    every draw above 0 (0.317 to 0.321 over five fits). Logit scale 0.292, Spearman 0.293; readings up
-    to 2 h 0.318.
+  notes: Per-draw Pearson r of the reward learning rate with iAUC, mean 0.319, 90% HDI 0.239 to 0.401, every draw
+    above 0 (0.318 to 0.321 over five fits). Logit scale 0.292, Spearman 0.297; the other windows 0.322 and 0.318;
+    the 2LR model with initial Q 0.5 gives 0.311 (0.231 to 0.387).
   deviations:
-  - Stan (cmdstanr) is replaced by NumPyro NUTS with the same likelihood and priors, transcribed from
-    the authors' pst_base.stan and pst_base2lr.stan; 4 chains of 1000 warmup and 1000 draws, maximum tree
-    depth 10, target acceptance 0.8.
-  - The end of the 2 h glucose window is taken from the authors' code (03_build_data.R, section 2.3, which
-    keeps readings up to the second one at or after 2 h); the Methods say only that glucose was tracked
-    for 2 h. Readings up to 2 h only are shown as a variant.
+  - Stan (cmdstanr) is replaced by NumPyro NUTS with the same likelihood and priors, transcribed from the authors'
+    pst_base.stan and pst_base2lr.stan; 4 chains of 1000 warmup and 1000 draws, maximum tree depth 10, target acceptance
+    0.8.
+  - The end of the 2 h glucose window is taken from the authors' code (03_build_data.R, section 2.3, which keeps
+    readings up to the second one at or after 2 h); the Methods say only that glucose was tracked for 2 h. Readings
+    up to 2 h only, and a window ending at exactly 2 h with the glucose there interpolated, are shown as variants.
   - Per-draw correlations (claims O2) are on the natural scale of the parameters, the code's choice (03_build_data.R,
     post_correlations_by_draw); the logit scale and Spearman are shown and give the same outcome.
+  - iAUC follows 03_build_data.R, 4.3. The round-1 helper took a negative area for a segment that starts exactly
+    at baseline and falls below it (16 segments in 15 participants with the code window, at most 0.033 mmol/L x
+    h per participant, mean 0.0014); it is fixed, and the notebook shows the size of the error.
 - claim: loss-lr-iauc
   outcome: reproduced
   notebook: reproduce_fleming_2026.ipynb
   output: claim:loss-lr-iauc
   measured: 0.233
-  notes: Mean r 0.233, 90% HDI 0.167 to 0.312 (0.233 to 0.234 over five fits). Logit scale 0.172 (0.060
-    to 0.275), still within tolerance.
+  notes: Mean r 0.233, 90% HDI 0.167 to 0.312 (0.233 to 0.234 over five fits). Logit scale 0.172 (0.060 to 0.275),
+    the other windows 0.237 and 0.235, initial Q 0.5 0.280; all within tolerance.
   deviations:
-  - Stan (cmdstanr) is replaced by NumPyro NUTS with the same likelihood and priors, transcribed from
-    the authors' pst_base.stan and pst_base2lr.stan; 4 chains of 1000 warmup and 1000 draws, maximum tree
-    depth 10, target acceptance 0.8.
-  - The end of the 2 h glucose window is taken from the authors' code (03_build_data.R, section 2.3, which
-    keeps readings up to the second one at or after 2 h); the Methods say only that glucose was tracked
-    for 2 h. Readings up to 2 h only are shown as a variant.
+  - Stan (cmdstanr) is replaced by NumPyro NUTS with the same likelihood and priors, transcribed from the authors'
+    pst_base.stan and pst_base2lr.stan; 4 chains of 1000 warmup and 1000 draws, maximum tree depth 10, target acceptance
+    0.8.
+  - The end of the 2 h glucose window is taken from the authors' code (03_build_data.R, section 2.3, which keeps
+    readings up to the second one at or after 2 h); the Methods say only that glucose was tracked for 2 h. Readings
+    up to 2 h only, and a window ending at exactly 2 h with the glucose there interpolated, are shown as variants.
   - Per-draw correlations (claims O2) are on the natural scale of the parameters, the code's choice (03_build_data.R,
     post_correlations_by_draw); the logit scale and Spearman are shown and give the same outcome.
+  - iAUC follows 03_build_data.R, 4.3. The round-1 helper took a negative area for a segment that starts exactly
+    at baseline and falls below it (16 segments in 15 participants with the code window, at most 0.033 mmol/L x
+    h per participant, mean 0.0014); it is fixed, and the notebook shows the size of the error.
 - claim: sensitivity-iauc-none
   outcome: reproduced
   notebook: reproduce_fleming_2026.ipynb
   output: claim:sensitivity-iauc-none
-  measured: -0.032
-  notes: Mean r -0.032, 66% HDI -0.092 to 0.035, 90% HDI -0.139 to 0.085; the 66% HDI includes 0 under
-    every reading and fit.
+  measured: -0.033
+  notes: Mean r -0.033, 66% HDI -0.093 to 0.035, 90% HDI -0.140 to 0.084; the 66% HDI includes 0 under every window,
+    scale and fit. With initial Q 0.5 in the 2LR model (O1 reading b) the mean is -0.085 and the 66% HDI, -0.126
+    to -0.042, excludes 0, which would not reproduce the claim.
   deviations:
-  - Stan (cmdstanr) is replaced by NumPyro NUTS with the same likelihood and priors, transcribed from
-    the authors' pst_base.stan and pst_base2lr.stan; 4 chains of 1000 warmup and 1000 draws, maximum tree
-    depth 10, target acceptance 0.8.
-  - The end of the 2 h glucose window is taken from the authors' code (03_build_data.R, section 2.3, which
-    keeps readings up to the second one at or after 2 h); the Methods say only that glucose was tracked
-    for 2 h. Readings up to 2 h only are shown as a variant.
+  - Stan (cmdstanr) is replaced by NumPyro NUTS with the same likelihood and priors, transcribed from the authors'
+    pst_base.stan and pst_base2lr.stan; 4 chains of 1000 warmup and 1000 draws, maximum tree depth 10, target acceptance
+    0.8.
+  - The end of the 2 h glucose window is taken from the authors' code (03_build_data.R, section 2.3, which keeps
+    readings up to the second one at or after 2 h); the Methods say only that glucose was tracked for 2 h. Readings
+    up to 2 h only, and a window ending at exactly 2 h with the glucose there interpolated, are shown as variants.
+  - iAUC follows 03_build_data.R, 4.3. The round-1 helper took a negative area for a segment that starts exactly
+    at baseline and falls below it (16 segments in 15 participants with the code window, at most 0.033 mmol/L x
+    h per participant, mean 0.0014); it is fixed, and the notebook shows the size of the error.
+  - Initial Q is 0 in the 2LR model and 0.5 in the 1LR model, as the authors' Stan files set them (pst_base2lr.stan
+    and pst_base.stan, printed in the notebook); the claims file's O1 names both readings. The other readings are
+    fitted under the claim's seed (cell q0-readings), and the outcome differs between them, so the files' values
+    are adopted as the best-supported choice (assumption).
+  assumed: true
 - claim: fasting-lr-correlations
   outcome: reproduced
   notebook: reproduce_fleming_2026.ipynb
@@ -253,66 +313,85 @@ outcomes:
   measured:
   - 0.311
   - 0.305
-  notes: Reward learning rate with fasting glucose mean r 0.311 (90% HDI 0.222 to 0.402), loss learning
-    rate 0.305 (0.207 to 0.407); 0.311 to 0.314 and 0.305 to 0.310 over five fits. On the logit scale
-    the loss learning rate gives 0.352, still within tolerance.
+  notes: Reward learning rate with fasting glucose mean r 0.311 (90% HDI 0.222 to 0.402), loss learning rate 0.305
+    (0.207 to 0.407); 0.311 to 0.314 for the reward learning rate over five fits. On the logit scale the loss learning
+    rate gives 0.352, and with initial Q 0.5 the two give 0.319 and 0.265, all within tolerance.
   deviations:
-  - Stan (cmdstanr) is replaced by NumPyro NUTS with the same likelihood and priors, transcribed from
-    the authors' pst_base.stan and pst_base2lr.stan; 4 chains of 1000 warmup and 1000 draws, maximum tree
-    depth 10, target acceptance 0.8.
+  - Stan (cmdstanr) is replaced by NumPyro NUTS with the same likelihood and priors, transcribed from the authors'
+    pst_base.stan and pst_base2lr.stan; 4 chains of 1000 warmup and 1000 draws, maximum tree depth 10, target acceptance
+    0.8.
   - Per-draw correlations (claims O2) are on the natural scale of the parameters, the code's choice (03_build_data.R,
     post_correlations_by_draw); the logit scale and Spearman are shown and give the same outcome.
 - claim: accuracy-iauc-none
   outcome: reproduced
   notebook: reproduce_fleming_2026.ipynb
   output: claim:accuracy-iauc-none
-  notes: Standardised slopes of accuracy on iAUC are 0.069 (training) and -0.067 (test) with no-response
-    trials as errors, 0.064 and -0.072 with them left out; every 66% HDI includes 0 under both readings,
-    both windows and five seeds. Mean accuracy 0.70 (training) and 0.69 (test).
+  notes: Standardised slopes of accuracy on iAUC (code window, 40,000 draws) are 0.068 (training) and -0.066 (test)
+    with no-response trials as errors, 0.064 and -0.073 with them left out; every 66% HDI includes 0 under both
+    readings, all three windows, five 4000-draw seeds, the flat-prior interval and the code's R2 prior. Mean accuracy
+    0.70 (training) and 0.69 (test).
   deviations:
-  - The end of the 2 h glucose window is taken from the authors' code (03_build_data.R, section 2.3, which
-    keeps readings up to the second one at or after 2 h); the Methods say only that glucose was tracked
-    for 2 h. Readings up to 2 h only are shown as a variant.
-  - rstanarm is replaced by a Gibbs sampler for a Gaussian regression with rstanarm's default stan_glm
-    priors (claims O3); the authors' code uses stan_lm with an R2(0.5) prior, which is not reproduced.
-    A flat-prior posterior is shown as a variant and gives the same slopes to two decimals.
+  - The end of the 2 h glucose window is taken from the authors' code (03_build_data.R, section 2.3, which keeps
+    readings up to the second one at or after 2 h); the Methods say only that glucose was tracked for 2 h. Readings
+    up to 2 h only, and a window ending at exactly 2 h with the glucose there interpolated, are shown as variants.
+  - rstanarm is replaced by a Gibbs sampler for a Gaussian regression with rstanarm's default stan_glm priors (claims
+    O3); the main estimate is from 40,000 draws (4 chains of 10,000), ten times rstanarm's default, so that the
+    Monte Carlo error of an HDI bound is small; 4000-draw results under five seeds are shown. The code's stan_lm
+    with prior R2(location = 0.5, what = 'mean') (04_analysis.R) is run as a variant, transcribed from rstanarm's
+    parameterisation, and so is the flat-prior posterior in closed form.
+  - iAUC follows 03_build_data.R, 4.3. The round-1 helper took a negative area for a segment that starts exactly
+    at baseline and falls below it (16 segments in 15 participants with the code window, at most 0.033 mmol/L x
+    h per participant, mean 0.0014); it is fixed, and the notebook shows the size of the error.
 - claim: winstay-iauc
   outcome: reproduced
   notebook: reproduce_fleming_2026.ipynb
   output: claim:winstay-iauc
   measured:
-  - 0.164
-  - 0.868
-  notes: Under the code's definition of a win (a correct choice on the previous trial of the same pair,
-    03_build_data.R pst_win_stay_lose_shift), r = 0.164, 90% HDI -0.093 to 0.394, P(r > 0) = 0.868 (0.857
-    to 0.868 over five seeds), both within tolerance; with readings up to 2 h 0.143 and 0.838. Under the
-    claims file's O4 readings (a win is a rewarded trial) r = 0.240 and 0.241, within tolerance, but P(r
-    > 0) = 0.953 and 0.955, above 0.935, which would be partially reproduced. The question is put to the
-    paper's authors (findings).
+  - 0.162
+  - 0.862
+  notes: Under the code's definition of a win (a correct choice on the previous trial of the same pair, 03_build_data.R
+    pst_win_stay_lose_shift), r = 0.162, 90% HDI -0.075 to 0.417, P(r > 0) = 0.862 (0.852 to 0.864 over five 4000-draw
+    seeds), both within tolerance; 0.158 and 0.858 with the window ending at 2 h, 0.143 and 0.834 with readings
+    up to 2 h; the code's R2 prior gives 0.151 and 0.854. Under the claims file's O4 readings (a win is a rewarded
+    trial) with readings up to 2 h, r = 0.216 and 0.218 and P(r > 0) = 0.929 and 0.931, within tolerance; with the
+    code's or the interpolated window P(r > 0) is 0.945 to 0.950, above 0.935. The question is put to the paper's
+    authors (findings) and to a reader (questions).
   deviations:
-  - The end of the 2 h glucose window is taken from the authors' code (03_build_data.R, section 2.3, which
-    keeps readings up to the second one at or after 2 h); the Methods say only that glucose was tracked
-    for 2 h. Readings up to 2 h only are shown as a variant.
-  - rstanarm is replaced by a Gibbs sampler for a Gaussian regression with rstanarm's default stan_glm
-    priors (claims O3); the authors' code uses stan_lm with an R2(0.5) prior, which is not reproduced.
-    A flat-prior posterior is shown as a variant and gives the same slopes to two decimals.
-  - Win-stay is not defined in the paper. The claims file's readings (a) and (b) define a win as a rewarded
-    trial; the authors' code defines it as a correct choice. The readings give different outcomes, and
-    the code's definition is adopted as the best-supported one (assumption).
+  - The end of the 2 h glucose window is taken from the authors' code (03_build_data.R, section 2.3, which keeps
+    readings up to the second one at or after 2 h); the Methods say only that glucose was tracked for 2 h. Readings
+    up to 2 h only, and a window ending at exactly 2 h with the glucose there interpolated, are shown as variants.
+  - rstanarm is replaced by a Gibbs sampler for a Gaussian regression with rstanarm's default stan_glm priors (claims
+    O3); the main estimate is from 40,000 draws (4 chains of 10,000), ten times rstanarm's default, so that the
+    Monte Carlo error of an HDI bound is small; 4000-draw results under five seeds are shown. The code's stan_lm
+    with prior R2(location = 0.5, what = 'mean') (04_analysis.R) is run as a variant, transcribed from rstanarm's
+    parameterisation, and so is the flat-prior posterior in closed form.
+  - Win-stay is not defined in the paper. The claims file's readings (a) and (b) define a win as a rewarded trial;
+    the authors' code defines it as a correct choice. The readings give different outcomes, and the code's definition
+    is adopted as the best-supported one (assumption).
+  - iAUC follows 03_build_data.R, 4.3. The round-1 helper took a negative area for a segment that starts exactly
+    at baseline and falls below it (16 segments in 15 participants with the code window, at most 0.033 mmol/L x
+    h per participant, mean 0.0014); it is fixed, and the notebook shows the size of the error.
   assumed: true
 - claim: fig4ab-reward-lr-phq9
   outcome: reproduced
   notebook: reproduce_fleming_2026.ipynb
   output: claim:fig4ab-reward-lr-phq9
   measured: 0.196
-  notes: Per-draw correlation (reading a, the code's) mean 0.196, 90% HDI 0.062 to 0.335 (0.188 to 0.197
-    over five fits). The regression on posterior means (reading b) gives 0.221 with a 90% HDI from -0.010.
+  notes: Per-draw correlation (reading a, the code's) mean 0.196, 90% HDI 0.062 to 0.335 (0.188 to 0.197 over five
+    fits). The regression on posterior means (reading b) gives 0.221 with a 90% HDI from -0.023. With initial Q
+    0.5 in the 2LR model the per-draw correlation is 0.114 and its HDI, -0.037 to 0.261, includes 0, which would
+    not reproduce the claim.
   deviations:
-  - Stan (cmdstanr) is replaced by NumPyro NUTS with the same likelihood and priors, transcribed from
-    the authors' pst_base.stan and pst_base2lr.stan; 4 chains of 1000 warmup and 1000 draws, maximum tree
-    depth 10, target acceptance 0.8.
+  - Stan (cmdstanr) is replaced by NumPyro NUTS with the same likelihood and priors, transcribed from the authors'
+    pst_base.stan and pst_base2lr.stan; 4 chains of 1000 warmup and 1000 draws, maximum tree depth 10, target acceptance
+    0.8.
   - Per-draw correlations (claims O2) are on the natural scale of the parameters, the code's choice (03_build_data.R,
     post_correlations_by_draw); the logit scale and Spearman are shown and give the same outcome.
+  - Initial Q is 0 in the 2LR model and 0.5 in the 1LR model, as the authors' Stan files set them (pst_base2lr.stan
+    and pst_base.stan, printed in the notebook); the claims file's O1 names both readings. The other readings are
+    fitted under the claim's seed (cell q0-readings), and the outcome differs between them, so the files' values
+    are adopted as the best-supported choice (assumption).
+  assumed: true
 - claim: reward-lr-shaps-aes
   outcome: reproduced
   notebook: reproduce_fleming_2026.ipynb
@@ -320,12 +399,13 @@ outcomes:
   measured:
   - 0.201
   - 0.195
-  notes: Per-draw correlations (reading a) SHAPS 0.201 (90% HDI 0.083 to 0.326), AES 0.195 (0.079 to 0.320).
-    SHAPS scored 1 to 4 per item gives 0.204. Under reading (b) both 90% HDIs reach below 0 (-0.004, -0.022).
+  notes: Per-draw correlations (reading a) SHAPS 0.201 (90% HDI 0.083 to 0.326), AES 0.195 (0.079 to 0.320). SHAPS
+    scored 1 to 4 per item gives 0.204. Under reading (b) both 90% HDIs reach below 0 (-0.010, -0.019). With initial
+    Q 0.5, 0.194 and 0.184 with HDIs above 0.
   deviations:
-  - Stan (cmdstanr) is replaced by NumPyro NUTS with the same likelihood and priors, transcribed from
-    the authors' pst_base.stan and pst_base2lr.stan; 4 chains of 1000 warmup and 1000 draws, maximum tree
-    depth 10, target acceptance 0.8.
+  - Stan (cmdstanr) is replaced by NumPyro NUTS with the same likelihood and priors, transcribed from the authors'
+    pst_base.stan and pst_base2lr.stan; 4 chains of 1000 warmup and 1000 draws, maximum tree depth 10, target acceptance
+    0.8.
   - Per-draw correlations (claims O2) are on the natural scale of the parameters, the code's choice (03_build_data.R,
     post_correlations_by_draw); the logit scale and Spearman are shown and give the same outcome.
   - SHAPS scored 0/1 and AES as the code scores them (03_build_data.R, 2.2).
@@ -334,33 +414,48 @@ outcomes:
   notebook: reproduce_fleming_2026.ipynb
   output: claim:fig4cd-iauc-phq9
   measured:
-  - 0.194
-  - 0.904
-  notes: PHQ-9 on iAUC (standardised) r = 0.194, 90% HDI -0.063 to 0.421, P(r > 0) = 0.904 (0.904 to 0.917
-    over five seeds); with readings up to 2 h 0.224, -0.034 to 0.458, 0.936.
+  - 0.195
+  - 0.911
+  notes: PHQ-9 on iAUC (standardised, code window, 40,000 draws) r = 0.195, 90% HDI -0.048 to 0.432, P(r > 0) =
+    0.911 (0.904 to 0.911 over five 4000-draw seeds); with the window ending at 2 h 0.196, -0.045 to 0.438, 0.911;
+    with readings up to 2 h 0.222, -0.017 to 0.465, 0.937; the code's R2 prior 0.185 and 0.903. All within tolerance.
   deviations:
-  - The end of the 2 h glucose window is taken from the authors' code (03_build_data.R, section 2.3, which
-    keeps readings up to the second one at or after 2 h); the Methods say only that glucose was tracked
-    for 2 h. Readings up to 2 h only are shown as a variant.
-  - rstanarm is replaced by a Gibbs sampler for a Gaussian regression with rstanarm's default stan_glm
-    priors (claims O3); the authors' code uses stan_lm with an R2(0.5) prior, which is not reproduced.
-    A flat-prior posterior is shown as a variant and gives the same slopes to two decimals.
+  - The end of the 2 h glucose window is taken from the authors' code (03_build_data.R, section 2.3, which keeps
+    readings up to the second one at or after 2 h); the Methods say only that glucose was tracked for 2 h. Readings
+    up to 2 h only, and a window ending at exactly 2 h with the glucose there interpolated, are shown as variants.
+  - rstanarm is replaced by a Gibbs sampler for a Gaussian regression with rstanarm's default stan_glm priors (claims
+    O3); the main estimate is from 40,000 draws (4 chains of 10,000), ten times rstanarm's default, so that the
+    Monte Carlo error of an HDI bound is small; 4000-draw results under five seeds are shown. The code's stan_lm
+    with prior R2(location = 0.5, what = 'mean') (04_analysis.R) is run as a variant, transcribed from rstanarm's
+    parameterisation, and so is the flat-prior posterior in closed form.
+  - iAUC follows 03_build_data.R, 4.3. The round-1 helper took a negative area for a segment that starts exactly
+    at baseline and falls below it (16 segments in 15 participants with the code window, at most 0.033 mmol/L x
+    h per participant, mean 0.0014); it is fixed, and the notebook shows the size of the error.
 - claim: iauc-other-symptoms-none
-  outcome: reproduced
+  outcome: not_reproduced
   notebook: reproduce_fleming_2026.ipynb
   output: claim:iauc-other-symptoms-none
-  notes: Under the claim's seed every 66% HDI includes 0 for BAI, GAD-7, SHAPS (both scorings), AES (-0.013
-    to 0.268) and the I-8 total, and for each I-8 subscale. Under the four other seeds the AES 66% HDI
-    lies above 0 (lower bounds 0.001 to 0.032) and the I-8 sensation seeking subscale excludes 0 under
-    one; with readings up to 2 h the subscale excludes 0 (-0.304 to -0.026).
+  notes: The AES 66% HDI excludes 0. iAUC with AES (code window, 40,000 draws) r = 0.155, 66% HDI 0.018 to 0.299;
+    with the window ending at 2 h 0.008 to 0.290, with readings up to 2 h 0.014 to 0.295. The flat-prior 66% intervals
+    start at 0.014, 0.013 and 0.019 and the code's R2 prior gives lower bounds of 0.010, 0.001 and 0.016. With 4000
+    draws the AES HDI excludes 0 under all five seeds with the code window (lower bounds 0.005 to 0.022) and under
+    four of five with the interpolated window. Every 66% HDI includes 0 for BAI, GAD-7, SHAPS (both scorings) and
+    the I-8 total. Of the I-8 subscales (O8 reading b), sensation seeking reaches 0.001 with the code window and
+    excludes 0 with readings up to 2 h (-0.294 to -0.012). Round 1 read the AES result from 4000 draws under the
+    claim's seed, which gave a lower bound of -0.013 and the outcome reproduced; the other seeds and the closed-form
+    interval show that was Monte Carlo error.
   deviations:
-  - The end of the 2 h glucose window is taken from the authors' code (03_build_data.R, section 2.3, which
-    keeps readings up to the second one at or after 2 h); the Methods say only that glucose was tracked
-    for 2 h. Readings up to 2 h only are shown as a variant.
-  - rstanarm is replaced by a Gibbs sampler for a Gaussian regression with rstanarm's default stan_glm
-    priors (claims O3); the authors' code uses stan_lm with an R2(0.5) prior, which is not reproduced.
-    A flat-prior posterior is shown as a variant and gives the same slopes to two decimals.
-  seed_sensitive: true
+  - The end of the 2 h glucose window is taken from the authors' code (03_build_data.R, section 2.3, which keeps
+    readings up to the second one at or after 2 h); the Methods say only that glucose was tracked for 2 h. Readings
+    up to 2 h only, and a window ending at exactly 2 h with the glucose there interpolated, are shown as variants.
+  - rstanarm is replaced by a Gibbs sampler for a Gaussian regression with rstanarm's default stan_glm priors (claims
+    O3); the main estimate is from 40,000 draws (4 chains of 10,000), ten times rstanarm's default, so that the
+    Monte Carlo error of an HDI bound is small; 4000-draw results under five seeds are shown. The code's stan_lm
+    with prior R2(location = 0.5, what = 'mean') (04_analysis.R) is run as a variant, transcribed from rstanarm's
+    parameterisation, and so is the flat-prior posterior in closed form.
+  - iAUC follows 03_build_data.R, 4.3. The round-1 helper took a negative area for a segment that starts exactly
+    at baseline and falls below it (16 segments in 15 participants with the code window, at most 0.033 mmol/L x
+    h per participant, mean 0.0014); it is fixed, and the notebook shows the size of the error.
 - claim: affect-decline
   outcome: reproduced
   notebook: reproduce_fleming_2026.ipynb
@@ -372,32 +467,32 @@ outcomes:
   - 0.104
   - 66.35
   - 0.21
-  notes: With the code's model (rank of that type's ratings, random intercept and slope) the slopes are
-    -0.077 (90% HDI -0.112 to -0.041), -0.104 (-0.154 to -0.060) and -0.210 (-0.274 to -0.150), and the
-    predicted first ratings 57.9, 37.6 and 66.4 (intercepts 57.95, 37.74, 66.56). With the training trial
-    number as index (O7 a) the slopes are -0.026, -0.035 and -0.069, outside tolerance.
+  notes: With the code's model (rank of that type's ratings, random intercept and slope) the slopes are -0.077 (90%
+    HDI -0.112 to -0.041), -0.104 (-0.154 to -0.060) and -0.210 (-0.274 to -0.150), and the predicted first ratings
+    57.9, 37.6 and 66.4 (intercepts 57.95, 37.74, 66.56). With the training trial number as index (O7 a) the slopes
+    are -0.026, -0.035 and -0.069, outside tolerance.
   deviations:
-  - rstanarm's stan_lmer is replaced by a NumPyro mixed model with rstanarm-like autoscaled priors for
-    the fixed effects and an LKJ(1) correlation with exponential scales for the random effects, an approximation
-    of rstanarm's decov prior.
-  - The trial index and random effects follow the code (04_analysis.R 4.1, trial_no is the rank within
-    rating type, 03_build_data.R 4.1); the other readings are shown.
+  - rstanarm's stan_lmer is replaced by a NumPyro mixed model with rstanarm-like autoscaled priors for the fixed
+    effects and an LKJ(1) correlation with exponential scales for the random effects, an approximation of rstanarm's
+    decov prior.
+  - The trial index and random effects follow the code (04_analysis.R 4.1, trial_no is the rank within rating type,
+    03_build_data.R 4.1); the other readings are shown.
 - claim: affect-engagement-reward-lr
   outcome: reproduced
   notebook: reproduce_fleming_2026.ipynb
   output: claim:affect-engagement-reward-lr
   measured: 0.4135
-  notes: Engagement x reward learning rate 0.4135, 90% HDI 0.046 to 0.783; every other trial x iAUC and
-    trial x reward learning rate interaction includes 0 (happiness, confidence; iAUC for engagement).
-    Over five seeds the interaction is 0.38 to 0.41 and the lower bound -0.001 to 0.056. With both moderators
-    in one model (O7 b) the lower bound is -0.034; with intercept-only random effects several small interactions
-    exclude 0. Loss learning rate interactions include 0.
+  notes: Engagement x reward learning rate 0.4135, 90% HDI 0.046 to 0.783; every other trial x iAUC and trial x
+    reward learning rate interaction includes 0 (happiness, confidence; iAUC for engagement). Over five seeds the
+    interaction is 0.38 to 0.41 and the lower bound -0.001 to 0.056. With both moderators in one model (O7 b) the
+    lower bound is -0.034; with intercept-only random effects several small interactions exclude 0. Loss learning
+    rate interactions include 0.
   deviations:
-  - rstanarm's stan_lmer is replaced by a NumPyro mixed model with rstanarm-like autoscaled priors for
-    the fixed effects and an LKJ(1) correlation with exponential scales for the random effects, an approximation
-    of rstanarm's decov prior.
-  - Moderators as in the code (04_analysis.R 4.2, 4.3), iAUC z-scored and the posterior mean reward learning
-    rate raw, in separate models.
+  - rstanarm's stan_lmer is replaced by a NumPyro mixed model with rstanarm-like autoscaled priors for the fixed
+    effects and an LKJ(1) correlation with exponential scales for the random effects, an approximation of rstanarm's
+    decov prior.
+  - Moderators as in the code (04_analysis.R 4.2, 4.3), iAUC z-scored and the posterior mean reward learning rate
+    raw, in separate models.
   seed_sensitive: true
 - claim: figs4a-training-learning
   outcome: reproduced
@@ -408,9 +503,9 @@ outcomes:
   - 0.283
   - 32.24
   - 0.407
-  notes: Two-way repeated-measures ANOVA (code's anova_test), pair type F(2,94) = 32.24, partial eta squared
-    0.407; block F(5,235) = 18.54, 0.283; both p < 0.001. Accuracy 0.603 in block 1 to 0.751 in block
-    6; A/B 0.808, C/D 0.720, E/F 0.577.
+  notes: Two-way repeated-measures ANOVA (code's anova_test), pair type F(2,94) = 32.24, partial eta squared 0.407;
+    block F(5,235) = 18.54, 0.283; both p < 0.001. Accuracy 0.603 in block 1 to 0.751 in block 6; A/B 0.808, C/D
+    0.720, E/F 0.577.
   deviations:
   - Blocks are 20 presentations of each pair, as the code forms them (03_build_data.R, pst_training_performance_subxblock);
     no-response trials count as errors, as in the code.
@@ -423,57 +518,255 @@ outcomes:
   - 0.652
   - 7.29
   - 0.134
-  notes: Trained 0.773 against novel 0.670, t(47) = 4.518, p = 4.2e-05, d = 0.652; trained pairs 0.844,
-    0.818, 0.656, F(2,94) = 7.29, p = 0.0011, partial eta squared 0.134.
+  notes: Trained 0.773 against novel 0.670, t(47) = 4.518, p = 4.2e-05, d = 0.652; trained pairs 0.844, 0.818, 0.656,
+    F(2,94) = 7.29, p = 0.0011, partial eta squared 0.134.
 findings:
 - kind: metadata_insufficient
   about: data
   severity: minor
-  statement: The zip has no description of its files' columns. The task files' column `correct` records
-    whether a trial was rewarded (it equals points == 25 in every trial), not whether the symbol with
-    the higher reward probability was chosen, which is what the analysis code calls correct and recomputes;
-    in training the two agree in 70% of trials. Questionnaire item codings and the attention items are
-    documented only by the analysis code.
+  statement: The zip has no description of its files' columns. The task files' column `correct` records whether
+    a trial was rewarded (it equals points == 25 in every trial), not whether the symbol with the higher reward
+    probability was chosen, which is what the analysis code calls correct and recomputes; in training the two agree
+    in 70% of trials. Questionnaire item codings and the attention items are documented only by the analysis code.
   notebook: reproduce_fleming_2026.ipynb
   output: finding-correct-column
 - kind: other
   about: data
   severity: minor
-  statement: The CGM export holds 15-min historic readings (4 to 9 per participant) and irregular scan
-    readings (5 to 53 per participant), not readings every 2 min as the paper's Introduction describes
-    CGMs; the iAUC rests on that mix, and the time of the glucose drink is not recorded (the first reading
-    is taken as the baseline and time zero).
+  statement: The CGM export holds 15-min historic readings (4 to 9 per participant) and irregular scan readings
+    (5 to 53 per participant), not readings every 2 min as the paper's Introduction describes CGMs; the iAUC rests
+    on that mix, and the time of the glucose drink is not recorded (the first reading is taken as the baseline and
+    time zero).
   notebook: reproduce_fleming_2026.ipynb
   output: finding-cgm-readings
 - kind: other
   about: data
   severity: minor
-  statement: The analysis code loads processed files by default (build_from_scratch and fit_from_scratch
-    are FALSE in 00_main.R), but data/processed is empty, so the code does not run as deposited without
-    changing those flags; 03_build_data.R also writes pst_training_performance_subxblock to all_data_by_subject.rds
-    before overwriting it.
+  statement: The analysis code loads processed files by default (build_from_scratch and fit_from_scratch are FALSE
+    in 00_main.R), but data/processed is empty, so the code does not run as deposited without changing those flags;
+    03_build_data.R also writes pst_training_performance_subxblock to all_data_by_subject.rds before overwriting
+    it.
 - kind: code_mismatch
-  statement: The Methods track glucose for 2 h after the drink; the code (03_build_data.R, 2.3) keeps
-    readings up to the second one at or after 2 h, up to about 2.2 h. The fasting glucose and iAUC correlation
-    of Table S2 (r = 0.15) is matched only with the code's window (0.154; 0.124 with readings up to 2
-    h).
+  statement: The Methods track glucose for 2 h after the drink; the code (03_build_data.R, 2.3) keeps readings up
+    to the second one at or after 2 h, up to about 2.2 h. The fasting glucose and iAUC correlation of Table S2 (r
+    = 0.15) is matched only with the code's window (0.154; 0.124 with readings up to 2 h).
 - kind: code_mismatch
-  statement: The Results measure adiposity as the effect of weight after controlling for height; the code's
-    validation model (04_analysis.R, 1.1) is iAUC ~ age + height * weight with an R2 prior, whose weight
-    and height:weight terms are not that effect, and the code holds no model of fasting glucose.
+  statement: The Results measure adiposity as the effect of weight after controlling for height; the code's validation
+    model (04_analysis.R, 1.1) is iAUC ~ age + height * weight with an R2 prior, whose weight and height:weight
+    terms are not that effect, and the code holds no model of fasting glucose.
 - kind: methods_unavailable
-  statement: Question for the authors. Win-stay is not defined in the paper. The code counts a win as
-    a correct choice (the better symbol) on the previous trial of the same pair, and takes a no-response
-    trial's choice as the right-hand symbol. With a win defined as a rewarded trial the posterior probability
-    of a positive correlation with iAUC is 0.95, against the paper's 0.85 (0.87 with the code's definition
-    here). Which definition was used?
+  statement: Question for the authors. Win-stay is not defined in the paper. The code counts a win as a correct
+    choice (the better symbol) on the previous trial of the same pair, and takes a no-response trial's choice as
+    the right-hand symbol. With a win defined as a rewarded trial the posterior probability of a positive correlation
+    with iAUC is 0.95, against the paper's 0.85 (0.87 with the code's definition here). Which definition was used?
 - kind: methods_unavailable
-  statement: Question for the authors. The parameter recovery analysis, the fasting glucose analyses,
-    the combined validation sample (which rcusg participants, and whether a study term was used) and the
-    LOO comparison's 'standardised units' are not in the deposited code. Here the 52 rcusg participants
-    with an OGTT date and not excluded give n = 52, and the ELPD difference over its standard error gives
-    16.2.
+  statement: Question for the authors. The parameter recovery analysis, the fasting glucose analyses, the combined
+    validation sample (which rcusg participants, and whether a study term was used) and the LOO comparison's 'standardised
+    units' are not in the deposited code. Here the 52 rcusg participants with an OGTT date and not excluded give
+    n = 52, and the ELPD difference over its standard error gives 16.2.
 - kind: paper_inconsistency
-  statement: The Results print the primary-sample adiposity effect on iAUC as mean 0.01, 90% HDI 0.01
-    to 0.04, an interval that excludes 0 while the text calls the association not consistent; the data
-    give about 0.015 (-0.010 to 0.041), so the lower bound likely lost its minus sign.
+  statement: The Results print the primary-sample adiposity effect on iAUC as mean 0.01, 90% HDI 0.01 to 0.04, an
+    interval that excludes 0 while the text calls the association not consistent; the data give about 0.015 (-0.010
+    to 0.041), so the lower bound likely lost its minus sign.
+- kind: code_mismatch
+  statement: The Methods exclude a participant who failed the easy BAI attention check or both hard checks (I-8
+    and AES). The questionnaire also holds a second easy check in the PHQ-9 (Attention_2, 'Select Nearly every day'),
+    and the code (03_build_data.R, 2.2) excludes on it too. Participants 29, 34 and 36 fail only that check; under
+    the Methods' rule 1 participant fails attention and the final sample is 50, under the code's rule 4 and 48,
+    as the paper reports.
+verifications:
+- date: '2026-12-21'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 1. The first executed notebook with the conclusion cells and the summary removed, the helper module
+    glucose_rl.py and the claims file, with the paper's full text. The verifier tested helper functions on synthetic
+    inputs (rm_anova against statsmodels AnovaRM, hdi, bayes_lm against flat_lm, loo_compare, the test-phase correct
+    rule, iauc) and checked the OSF file list and the zip's size and SHA-256. It had no attempt record and not the
+    authors' R and Stan code. Its report is transcripts/fleming-2026/verifier-1-report.md.
+  results:
+  - claim: sample-exclusions
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 11: 4 attention failures and 4 CGM-only failures leave 48, the same as the key. The rule is the
+      code''s, which is wider than the Methods'' (problem 3). Participants 29, 34 and 36 fail only on Attention_2;
+      with a literal one-easy-check rule, if Attention_1 is the BAI item, only participant 10 fails attention and
+      the final sample would be 50. The notebook never shows which item is the BAI check.'
+    response: 'The notebook now prints each attention item''s prompt and scale from the questionnaire code: Attention_1
+      is the BAI''s easy check and Attention_2 an easy check in the PHQ-9. It also applies the Methods'' rule, which
+      flags only participant 10 and gives 50. The outcome stays reproduced, now marked as resting on the code''s
+      rule (assumed, with a deviation); a code_mismatch finding records the difference, and a question asks a reader
+      whether the criterion should name the code''s rule.'
+  - claim: table1-demographics
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 13: age 41.2 (SD 14.6), 36 F / 12 M, BMI 25.67, BMI groups 2/26/8/12.'
+    response: No change.
+  - claim: model-fit-diagnostics
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 17: on the claim''s seed both models have 0 divergences, Rhat <= 1.061, E-BFMI >= 0.63 and 0 treedepth
+      hits. The 1LR model fails on 1 of 5 seeds (+3000, Rhat 1.118). Rhat is NumPyro''s classic split-Rhat, not
+      Stan''s rank-normalised version, so the 1LR model''s result is fragile (problem 6).'
+    response: 'The diagnostics now also give the rank-normalised split-Rhat (arviz): 1.015 (2LR) and 1.035 (1LR)
+      under the claim''s seed, and 1.022 to 1.055 for the 1LR model over the five seeds, below 1.1 under every seed.
+      The outcome and seed_sensitive flag (set on the classic statistic) are unchanged.'
+  - claim: figs2-model-comparison
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 19: the 2LR model is ahead; ELPD difference / SE is 16.10 to 16.22 on all seeds (tolerance 14.4
+      to 17.6). O1''s initial-Q readings were not all run, and the model comparison mixes the change in initial
+      Q with the number of learning rates (problem 5). 46 to 86 observations per model have Pareto k > 0.7 and r_eff
+      is taken as 1, immaterial next to a difference of 478 (problem 10).'
+    response: 'Added cell q0-readings: both models fitted under both initial Q values. The ratio is 16.19 only with
+      the Stan files'' values (0 for 2LR, 0.5 for 1LR); 14.18 with 0.5 in both, 8.71 with 0 in both, 3.17 with 0.5
+      and 0. The outcome stays reproduced and is now marked as resting on the files'' values (assumed). The notebook
+      prints the Stan files'' initial Q lines. The Pareto k counts are in the notes; r_eff was not changed, as the
+      verifier judged it immaterial. The notebook also prints excerpts of the authors'' R code for the window, the
+      iAUC, the attention rule, win-stay and the stan_lm calls.'
+  - claim: figs3-parameter-recovery
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 21: on the claim''s seed r = 0.948, 0.969, 0.841, all within tolerance. Reward learning rate falls
+      below 0.846 on 2 of 5 seeds (0.818, 0.822); the 5-seed mean of 0.883 is within. The claims file assumes the
+      recovery seed cannot change the outcome much; the 5 seeds show it does (problem 7).'
+    response: The conclusion and notes now say that the seed changes the outcome for the reward learning rate. The
+      outcome stays as the claim's seed gives it, with seed_sensitive set.
+  - claim: fig2c-iauc-age-primary
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 25: iAUC ~ age gives beta = 0.036, 90% HDI 0.007 to 0.063, matching the paper''s 0.03 (0.007 to
+      0.06).'
+    response: 'Re-run with the fixed iAUC and a third window: 0.0359 (0.0073 to 0.0642); 0.0359 (0.0087 to 0.0648)
+      with the window ending at exactly 2 h. Outcome unchanged.'
+  - claim: fig2c-iauc-age-combined
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 27: with no study term beta = 0.025, 90% HDI 0.006 to 0.043; on the paper''s window 0.023 (0.007
+      to 0.041).'
+    response: 'Re-run with the fixed iAUC and a third window: 0.0245 (0.0069 to 0.0438); 0.0240 (0.0072) with the
+      window ending at 2 h. Outcome unchanged.'
+  - claim: fig2d-fasting-age
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 29: combined beta = 0.011, HDI 0.0008 to 0.021 (lower bound positive on all 5 seeds). Primary
+      beta = 0.011, HDI -0.005 to 0.027, which includes 0 as the paper says.'
+    response: No change.
+  - claim: iauc-adiposity-none
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 31: the combined weight coefficient''s 90% HDI includes 0 in every form. The primary lower bound
+      is -0.010, so the paper''s printed 0.01 is a lost minus sign.'
+    response: Re-run with the fixed iAUC and a third window; every combined HDI still includes 0. Outcome unchanged.
+  - claim: fig2e-fasting-adiposity
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 33: weight + height model; primary 0.0195 (0.006 to 0.033), combined 0.0141 (0.004 to 0.023);
+      both HDIs positive and both means within tolerance.'
+    response: No change.
+  - claim: tables2-fasting-iauc-correlation
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 35: on the code''s window r = 0.154, p = 0.297. On the paper''s 2 h window r = 0.124, outside
+      tolerance, so this outcome depends on the window reading (problem 4). The paper variant stops at the last
+      reading at or before 2 h; a reading interpolated to exactly 2 h was not run. Accepted because it matches the
+      paper''s r and p, but the R code could not be verified.'
+    response: 'Added the window that ends at exactly 2 h with the glucose interpolated there: r = 0.157, p = 0.287,
+      within tolerance. With the fixed iAUC the code window gives 0.153 and readings up to 2 h 0.123. The notebook
+      prints the code''s window rule from 03_build_data.R. The outcome stays reproduced and is now marked as resting
+      on the window (assumed). Problem 2: iauc now takes 0 for a segment that starts at baseline and falls, as 03_build_data.R
+      does (printed in the notebook); 16 such segments in 15 participants with the code window, changing iAUC by
+      at most 0.033 mmol/L x h. On the synthetic series the function gives 0.1042, against 0.0792 before; the ''by
+      hand'' value printed beside them, 0.1500, is a wrong expression that leaves out the baseline crossing, and
+      the correct hand value is 0.1042.'
+  - claim: fig3-reward-lr-iauc
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 39: per-draw r = 0.319 (0.238 to 0.400) on the natural scale, P(r > 0) = 1.0, stable across 5
+      seeds.'
+    response: 'Re-run with the fixed iAUC: 0.319 (0.239 to 0.401); 0.311 with initial Q 0.5. Outcome unchanged.'
+  - claim: loss-lr-iauc
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 41: r = 0.233 (0.167 to 0.312).'
+    response: Re-run with the fixed iAUC; unchanged to three decimals. Outcome unchanged.
+  - claim: sensitivity-iauc-none
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 43: 66% HDI -0.092 to 0.035 includes 0 under every reading.'
+    response: Re-run with the fixed iAUC (-0.093 to 0.035). The new initial Q reading for the 2LR model (0.5) gives
+      a 66% HDI of -0.126 to -0.042, which excludes 0, so the outcome is now marked as resting on the Stan file's
+      initial Q (assumed). Outcome unchanged.
+  - claim: fasting-lr-correlations
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 45: reward 0.311 (0.222 to 0.402), loss 0.305 (0.207 to 0.407).'
+    response: No change; initial Q 0.5 gives 0.319 and 0.265, also within tolerance.
+  - claim: accuracy-iauc-none
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 49: every 66% HDI includes 0, in both phases, under every reading and on all 5 seeds.'
+    response: Re-run with 40,000 draws, three windows, five seeds for every window, the flat-prior interval and
+      the code's R2 prior; every interval includes 0. Outcome unchanged.
+  - claim: winstay-iauc
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 51: passes only with the authors'' code definition (r = 0.164, P = 0.868; or 0.143 and 0.838 on
+      the paper''s window) or O4(a) on the paper''s window (P = 0.934, tolerance edge 0.935). O4(a) and (b) on the
+      code''s window give P = 0.953 and 0.955, outside tolerance. The claims file''s O4 misses the authors'' definition
+      (problem 8).'
+    response: 'Re-run with 40,000 draws and three windows: code definition 0.162 and 0.862; O4 (a) and (b) with
+      readings up to 2 h give P = 0.929 and 0.931, within tolerance, and 0.945 to 0.950 with the other windows.
+      The outcome stays reproduced and assumed. A question to a reader asks whether O4 should include the code''s
+      definition.'
+  - claim: fig4ab-reward-lr-phq9
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 53, reading (a): r = 0.196 (0.062 to 0.335). Reading (b) has an HDI that includes 0.'
+    response: With initial Q 0.5 in the 2LR model the per-draw correlation is 0.114 (-0.037 to 0.261), so the outcome
+      is now marked as resting on the Stan file's initial Q (assumed). Outcome unchanged.
+  - claim: reward-lr-shaps-aes
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 55, reading (a): SHAPS 0.201 (0.083 to 0.326), AES 0.195 (0.079 to 0.320).'
+    response: No change; initial Q 0.5 gives 0.194 and 0.184 with HDIs above 0.
+  - claim: fig4cd-iauc-phq9
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 57: r = 0.194, HDI -0.063 to 0.421, P = 0.904; all three conditions hold.'
+    response: 'Re-run with 40,000 draws, the fixed iAUC and three windows: 0.195, -0.048 to 0.432, 0.911; all three
+      hold under every window and under the R2 prior. Outcome unchanged.'
+  - claim: iauc-other-symptoms-none
+    agrees: false
+    outcome: not_reproduced
+    reason: 'Cell 59: the AES 66% HDI excludes 0 on 4 of 5 seeds (lower bounds 0.032, 0.001, 0.022, 0.017; only
+      the claim''s seed gives -0.013). The exact flat-prior posterior gives a lower bound of +0.015 (problem 1).
+      With 4000 draws the HDI lower bound has an SD of about 0.01 around +0.016 and lands at or below 0 only about
+      5% of the time, so the seed-0 result is a Monte Carlo artefact. On the paper''s window the single seed gives
+      -0.001, but the same calculation gives +0.019. The margin is narrow.'
+    response: Changed to not_reproduced. The regressions now take their main estimate from 40,000 draws and also
+      show the closed-form flat-prior interval, the code's stan_lm R2(0.5) prior and five 4000-draw seeds for every
+      window. The AES 66% HDI excludes 0 under all of them (code window 0.018 to 0.299; flat 0.014; R2 0.010; all
+      five seeds). The seed_sensitive flag is removed.
+  - claim: affect-decline
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 61, rank index with random slopes: slopes -0.077, -0.104, -0.210 starting from 57.9, 37.6, 66.4,
+      all HDIs below 0.'
+    response: No change.
+  - claim: affect-engagement-reward-lr
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 63, main reading: interaction 0.414 (0.046 to 0.783); lower bounds on the 5 seeds 0.046, 0.018,
+      0.056, 0.039, -0.001. Every other iAUC and reward learning rate interaction''s 90% HDI includes 0.'
+    response: No change.
+  - claim: figs4a-training-learning
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 65, two-way ANOVA with no-responses as errors: block F = 18.54, partial eta2 = 0.283; pair F =
+      32.24, partial eta2 = 0.407; order 0.81 > 0.72 > 0.58.'
+    response: No change.
+  - claim: figs4bc-test-phase
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 67: t(47) = 4.518, d = 0.652; F(2,94) = 7.29, p = 0.0011, partial eta2 = 0.134.'
+    response: No change.
