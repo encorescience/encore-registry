@@ -8,8 +8,8 @@ perfusions, Ca2+ imaging) and its morphology are not in it.
 
 | Claim | Outcome |
 |---|---|
-| Passive properties, tau_vc 246.4 us and Rin 176.7 MOhm | Not reproduced |
-| sEPSC rate of 3.4 Hz and the Poisson p(1) of 0.04 | Blocked: methods underspecified |
+| Passive properties, tau_vc 246.4 us and Rin 176.7 MOhm | Not reproduced (on the IV files; an assumption) |
+| sEPSC rate of 3.4 Hz and the Poisson p(1) of 0.04 | Not reproduced (3.02 Hz on 3 cells; rests on the detector settings) |
 | Isolated m-EPSC latency peak at 2.03 ms | Blocked: no eligible cell of the class |
 | Multimodal latencies, first peak at 2.04 ms and later peaks | Not reproduced |
 | Isolated d-EPSC latency peaks | Blocked: no eligible cell of the class |
@@ -26,10 +26,13 @@ differences from the paper's method, is
 
 Checks made on the data: the units and ranges of the current; the -70 mV holding of the EPSC
 protocol; the stimulus artefact and the test step against the protocol's epochs; evoked events
-against a window shifted by 100 ms; and duplicated recordings (none).
+against a window shifted by 100 ms; duplicated recordings (none); and the dataset's versions (the
+Knowledge Graph record of v1 names no other).
 
-- `reproduce_locatelli_2021.ipynb`: the analysis. It takes about three minutes, half of it
-  streaming the files from the EBRAINS data proxy.
-- `golgi.py`: reading ABF files from the data proxy into memory, the passive measures, a
-  threshold-above-baseline event detector, and the Gaussian fits of latency histograms. Other
+- `reproduce_locatelli_2021.ipynb`: the analysis. It takes about three minutes, of which streaming
+  the files from the EBRAINS data proxy takes under one.
+- `golgi.py`: reading ABF files from the data proxy into memory, the passive measures,
+  threshold-above-baseline event detectors (one for evoked events, one for spontaneous events,
+  checked on white noise and on synthetic events added to the recordings), and the Gaussian fits
+  of latency histograms. Other
   notebooks on this dataset can import it.

@@ -26,9 +26,16 @@ Where each parameter comes from:
 - The number of Gaussians: the peaks of the smoothed histogram that reach a quarter of the
   tallest (and 3 events), 1 ms apart, a standard automatic stand-in for "the number of peaks
   visible" (claims file); the number with the lowest BIC is a variant.
-- The noise SD of the detector is that of the trace less its 5 ms running median, with samples
-  beyond 3 SD left out: a standard choice. Detection is shown on the inverted trace too, as the
-  null for false detections.
+- The noise SD of the evoked-event detector (`detect`) is that of the trace less its 5 ms running
+  median, with samples beyond 3 SD left out: a standard choice. Its baseline is the highest point
+  in the 2 ms before a peak, as MiniAnalysis takes a local baseline, which suits overlapping evoked
+  events but makes the amplitude of noise a peak-to-peak span.
+- Spontaneous events are counted with `detect_spont`: the baseline is the median 4 to 1.5 ms
+  before the peak, and the noise SD 1.4826 times the MAD of the trace less its 20 ms running median
+  (10 and 50 ms shown as variants). Standard choices, checked on white noise and on synthetic EPSCs
+  added to the recordings (`inject_events`, `recovered_rate`; amplitude and kinetics of the
+  synthetic events are standard choices). Detection is shown on the inverted trace too, as the null
+  for false detections.
 """
 from __future__ import annotations
 
@@ -40,7 +47,7 @@ import fsspec
 import numpy as np
 import pyabf
 import requests
-from scipy import optimize, signal
+from scipy import ndimage, optimize, signal
 
 KG_ID = "17196b79-04db-4ea4-bb69-d20aab6f1d62"  # EBRAINS JNFA-HDP v1
 VERSION = "v1"
@@ -65,6 +72,13 @@ def list_files():
             if i == 5:
                 raise
             time.sleep(2 * (i + 1))
+
+
+def kg_document():
+    """The version's public Knowledge Graph record (no account needed)."""
+    r = requests.get(f"https://search.kg.ebrains.eu/api/groups/public/documents/{KG_ID}", timeout=60)
+    r.raise_for_status()
+    return r.json()
 
 
 def _get(path, tries=6):
@@ -318,23 +332,86 @@ def evoked_latencies(Y, fs, stim, k, min_lat_ms=MIN_LAT_MS, blank_ms=BLANK_MS, f
     return rows, np.array(sds)
 
 
-def spontaneous_rate(Y, fs, intervals_ms, k, min_sep_ms=1.0, filt=True):
+def noise_sd_robust(y, fs, trend_ms=20.0):
+    """Baseline noise SD for spontaneous events: 1.4826 times the median absolute deviation of the
+    trace less its running median over trend_ms (20 ms; 10 and 50 ms are shown as variants, as the
+    rate depends on it). The MAD estimates the SD of Gaussian noise without bias, and events, which
+    are sparse, barely move it; nothing is clipped. A standard choice."""
+    n = max(3, int(trend_ms * 1e-3 * fs) | 1)
+    r = y - ndimage.median_filter(y, n, mode="nearest")
+    return 1.4826 * np.median(np.abs(r - np.median(r)))
+
+
+def detect_spont(y, fs, k, sd, min_sep_ms=1.0, base_ms=(1.5, 4.0)):
+    """Threshold-above-baseline detection of sparse inward events (sEPSCs). Candidates are local
+    minima with a prominence of at least one noise SD, min_sep_ms apart; an event's baseline is the
+    median of the trace from 4 to 1.5 ms before its peak (before the rise of an EPSC), and it is kept
+    when baseline minus peak is at least k noise SDs. Unlike `detect`, the baseline is not the highest
+    point before the peak, so the amplitude is not a peak-to-peak span of the noise. Windows are
+    standard choices. Returns peak indices."""
+    cand, _ = signal.find_peaks(-y, prominence=sd, distance=max(1, int(min_sep_ms * 1e-3 * fs)))
+    b0, b1 = int(base_ms[0] * 1e-3 * fs), int(base_ms[1] * 1e-3 * fs)
+    keep = [p for p in cand if p >= b1 and np.median(y[p - b1:p - b0]) - y[p] >= k * sd]
+    return np.array(keep, dtype=int)
+
+
+def spontaneous_rate(Y, fs, intervals_ms, k, min_sep_ms=1.0, filt=True, detector="window", trend_ms=20.0):
     """sEPSC rate (Hz) over the given sweep intervals [(start_ms, end_ms), ...]: events whose peak
     falls in an interval, over the summed duration. The noise SD is measured per interval. The
-    first 2 ms of each interval only serve as baseline. Returns (rate, count, seconds)."""
+    first 4 ms of each interval only serve as baseline. detector "window" is `detect_spont` with
+    `noise_sd_robust` (the main one); "local max" is `detect` with `noise_sd`, the detector of the
+    first round, kept as a variant. Returns (rate, count, seconds)."""
     count, secs = 0, 0.0
-    lead = int(0.002 * fs)
+    lead = int(0.004 * fs)
     for y in Y:
         if filt:
             y = lowpass(y, fs)
         for a, b in intervals_ms:
             i0, i1 = int(a * 1e-3 * fs), int(b * 1e-3 * fs)
             seg = y[i0:i1]
-            s = noise_sd(seg, fs)
-            pk, _, _ = detect(seg, fs, k, s, min_sep_ms)
+            if detector == "window":
+                pk = detect_spont(seg, fs, k, noise_sd_robust(seg, fs, trend_ms), min_sep_ms)
+            else:
+                pk, _, _ = detect(seg, fs, k, noise_sd(seg, fs), min_sep_ms)
             count += int(np.sum(pk >= lead))
             secs += (i1 - i0 - lead) / fs
     return count / secs, count, secs
+
+
+def epsc_shape(fs, rise_ms=0.2, decay_ms=1.5, length_ms=12.0):
+    """A synthetic EPSC of unit peak (inward, negative): a difference of exponentials. The kinetics
+    are a standard choice for a fast AMPA EPSC; the paper gives none for sEPSCs."""
+    t = np.arange(int(length_ms * 1e-3 * fs)) / fs
+    w = np.exp(-t / (decay_ms * 1e-3)) - np.exp(-t / (rise_ms * 1e-3))
+    return -w / w.max()
+
+
+def inject_events(Y, fs, intervals_ms, rate_hz, amp_pa, rng, decay_ms=1.5):
+    """Add synthetic EPSCs of amplitude amp_pa at Poisson times (rate_hz) inside the intervals of
+    every sweep, with their peak at least 4 ms after an interval's start. Returns (traces, number
+    of events per sweep and interval, as a list)."""
+    Y = np.array(Y, dtype=float, copy=True)
+    w = epsc_shape(fs, decay_ms=decay_ms) * amp_pa
+    ipk = int(np.argmin(w))
+    counts = []
+    for y in Y:
+        for a, b in intervals_ms:
+            lo, hi = a * 1e-3 + 0.004, b * 1e-3
+            n = rng.poisson(rate_hz * (hi - lo))
+            for tp in rng.uniform(lo, hi, n):
+                i = int(tp * fs) - ipk
+                j = min(len(y), i + len(w))
+                y[i:j] += w[: j - i]
+            counts.append(n)
+    return Y, counts
+
+
+def recovered_rate(Y, Y_inj, fs, intervals_ms, k, filt=True):
+    """Rate of injected events that the detector finds: the rate on the traces with events added
+    less the rate on the same traces without them."""
+    r1, _, _ = spontaneous_rate(Y_inj, fs, intervals_ms, k, filt=filt)
+    r0, _, _ = spontaneous_rate(Y, fs, intervals_ms, k, filt=filt)
+    return r1 - r0
 
 
 def poisson_p1(f_hz, window_s=0.0125):
