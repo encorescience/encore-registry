@@ -22,10 +22,11 @@ describe.
 | CWT and DT agree in every subject | Not reproduced |
 | Co-contraction in early stance and late swing | Reproduced |
 | Maximum frequency higher in swing | Partially reproduced |
-| Minimum frequency more variable in stance | Reproduced |
+| Minimum frequency more variable in stance | Not reproduced |
 
-The last outcome rests on 1 of 48 combinations of readings, a difference that resampling the subjects shows to be
-a tie; a change to not reproduced is proposed for a further verification round.
+For the last claim, 1 of 48 combinations of readings meets the criterion as written, by a difference that
+resampling the subjects shows to be a tie, and every other combination goes the other way; it is recorded as not
+reproduced after a third verification round, a departure from the letter of the criterion.
 
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the
 reasoning and the differences from the paper's method.
