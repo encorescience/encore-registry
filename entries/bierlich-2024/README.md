@@ -1,9 +1,9 @@
 # Bierlich et al. (2024) from OSF project cw7n4
 
 Tests the findings of [Bierlich et al. (2024)](https://doi.org/10.1002/hbm.70052) that can be tested
-on [OSF project cw7n4](https://osf.io/cw7n4/). For the 51 analysed participants it holds the
-subject-level FSL contrast maps, the paper's group-level design files, ROI mask and randomise outputs,
-and the naturalness ratings. The group-level permutation tests are rerun here from the subject maps,
+on [OSF project cw7n4](https://osf.io/cw7n4/). It holds the subject-level FSL contrast maps of the 51
+analysed participants, the paper's group-level design files, ROI mask and randomise outputs, and the
+naturalness ratings of 59 participants (the 51 and 8 the paper excluded). The group-level permutation tests are rerun here from the subject maps,
 and the Bayesian ratings model is refitted.
 
 | Claim | Outcome |
@@ -30,8 +30,9 @@ and the Bayesian ratings model is refitted.
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the
 reasoning and the differences from the paper's method.
 
-The recomputed group t maps equal the paper's deposited randomise t maps to within 1e-6, so the
-subject maps, their order and the group labels are those the paper used. The dyad-composition
+The recomputed group t maps equal all 17 of the paper's deposited randomise t maps (one-sample and
+two-group, ROI, whole brain and dyad composition) to within 1e-6, so the subject maps, their order and
+the group labels are those the paper used. The dyad-composition
 analysis finds a cluster under cluster-mass inference, which the Methods name, and none under TFCE,
 which the paper's scripts used. The ratings claims rest on fitting all 59 participants of the
 ratings file, as the paper's script does and as the paper's deposited fitted model shows; on the
@@ -52,4 +53,4 @@ against the ratings file's groups; cope4 against cope3 of the dyad model.
 - `ips_fmri.py`: loading the pinned files, a reimplementation of FSL randomise (cluster mass and
   TFCE), cluster tables and the ratings model. Other notebooks on this project can import it.
 
-Each notebook takes 12 to 27 minutes, most of it the 5000 permutations under five seeds.
+Each notebook prints its run time at the end, most of it the 5000 permutations under five seeds.

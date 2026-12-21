@@ -44,10 +44,10 @@ outcomes:
   outcome: blocked
   blocked_by: data_missing
   notes: Age, CFT-20-R and MWT-B are not in the project (Data/README.txt says the raw behavioural
-    files are not included; no file of the paper's folder or of the two companion studies' folders has
-    these variables; the "social reciprocity" study's rapport_preprocessed.csv and
-    perceived-synchrony_preprocessed.csv hold only ID, group, condition and a rating, cell
-    finding-no-demographics). The Data Availability Statement says the full dataset is shared on request.
+    files are not included; the paper folder's behavioural files hold none of these variables, nor do
+    the three companion-study files whose columns cell finding-no-demographics prints, the conversation
+    study's data-for-analysis.csv and the "social reciprocity" study's rapport_preprocessed.csv and
+    perceived-synchrony_preprocessed.csv, which hold only ID, group, condition and a rating). The Data Availability Statement says the full dataset is shared on request.
 - claim: table1-groups-differ-aq-adc
   outcome: blocked
   blocked_by: data_missing
@@ -76,15 +76,21 @@ outcomes:
     within 0.017 of the deposited map's for all 22 clusters of t > 3.1 with 10 voxels or more, each
     on the same side of 0.05 (cell check-deposited-p); the two borderline clusters have p 0.046 and
     0.047 here and 0.043 and 0.046 deposited. Every region has clusters in both hemispheres except the superior temporal
-    one (right only), as in Table 2 and against the Results' "All modulations were present in both
-    hemispheres". The recomputed t map equals the deposited randomise t map to 2.4e-7.
+    one (right only), as in Table 2 and in the Results sentence that names the right superior temporal
+    area, which then closes "All modulations were present in both hemispheres". The recomputed t map
+    equals the deposited randomise t map to 2.4e-7.
   deviations:
   - FSL randomise is reimplemented in Python (sign flipping, cluster mass as the sum of t over
     26-connected voxels with t > 3.1, the identity counted as the first permutation); the seeds
     are the registry's, randomise's own seed is not reproducible (claims file, detail S). The
     definition of cluster mass is checked against the paper's deposited corrected-p maps of five
-    tests (notebooks 1 and 2, cells check-deposited-p); the sum of t matches them within Monte
-    Carlo error, the sum of t - 3.1 does not (differences up to 0.21).
+    tests (notebooks 1 and 2, cells check-deposited-p). With the sum of t the corrected p are within
+    0.008 of the deposited ones where those are below 0.1 (0.004 or less near p = 0.05); at p 0.1
+    to 0.5 they differ by up to 0.031 (0.4842 against 0.4528 in the whole-brain TD-ASD test), about
+    three times the Monte Carlo error, and the p here is the higher for most clusters (19 of 22, 10
+    of 10, 38 of 43, 21 of 21 and 7 of 10 in the five tests). Every cluster falls on the same side
+    of 0.05 as in the deposited maps, so no conclusion is affected. The sum of t - 3.1 differs by up
+    to 0.21.
   - Significant clusters are those with corrected p < 0.05, as the criteria say; the paper's
     4d_get_randomise_output scripts keep p <= 0.05 (fslmaths -thr 0.95). No corrected p in any test
     equals 0.05.
@@ -221,7 +227,8 @@ outcomes:
     output, 1 - p = 0.929; the others 0.381 to 0.477), so the finding holds under the code's
     method and not under the one the Methods state. Cope4 equals minus cope3 in every voxel, so
     the six tests reduce to two one-sample tails and two two-group tails, each run once. The
-    one-sample t map equals the deposited one to 2.4e-7. Whether the claim should be judged on TFCE,
+    one-sample t map equals the deposited one to 2.4e-7, the two-group t maps the deposited ones
+    (cope3 and cope4, both contrasts) to 2.1e-7. Whether the claim should be judged on TFCE,
     which produced every deposited dyad-composition output, is asked of a reader in
     questions/bierlich-2024.yaml; the outcome is the criterion's as written.
   deviations:
@@ -249,12 +256,12 @@ outcomes:
   notebook: 01_sample_roi_ratings.ipynb
   output: claim:ratings-ips-effect
   measured:
-  - 0.259
+  - 0.2585
   - 0.767
-  notes: On the 59 participants of the ratings file (reading i) the IPS coefficient is 0.259 with
-    P(> 0) 0.767; over the five seeds 0.250 to 0.260 and 0.750 to 0.767, all within tolerance.
-    No divergent transitions; R-hat at most 1.006. On the 51 participants of the fMRI analysis
-    (reading ii) the coefficient is 0.001 with P 0.498, outside tolerance, so the outcome rests
+  notes: On the 59 participants of the ratings file (reading i) the IPS coefficient is 0.2585 with
+    P(> 0) 0.767; over the five seeds 0.250 to 0.260 and 0.7535 to 0.767, all within tolerance.
+    No divergent transitions; R-hat at most 1.005. On the 51 participants of the fMRI analysis
+    (reading ii) the coefficient is -0.001 with P 0.496, outside tolerance, so the outcome rests
     on reading i, which the paper's deposited fitted model (Data/behavioral/mod_full_IDint.rds) shows
     to be the paper's own; it has a random intercept for each of the 59 participants, IDs 4 to 62,
     the 8 excluded from the fMRI sample among them (finding 2).
@@ -265,16 +272,21 @@ outcomes:
     4_brms_analysis.R reads it, as the Methods' count of missed responses (twelve missing one, one
     missing three) implies, and as the paper's deposited fitted model mod_full_IDint.rds has them
     (59 random intercepts); the paper's analysed sample is 51. The result under the 51 is shown.
+  - The NUTS fits are seeded but not bitwise reproducible across machines. The run the round-2
+    verifier read gave, under the same seeds, 0.259 and 0.767 for the IPS coefficient, 0.149 and
+    0.950 for the group coefficient and -0.153 and 0.305 for the interaction; this run gives 0.2585
+    and 0.767, 0.149 and 0.949, and -0.155 and 0.306. Two runs on the same machine gave identical
+    values. The differences are in the third decimal and every value is within tolerance in both.
 - claim: ratings-group-effect
   outcome: reproduced
   notebook: 01_sample_roi_ratings.ipynb
   output: claim:ratings-group-effect
   measured:
   - 0.149
-  - 0.950
-  notes: The autistic-level coefficient is 0.149 with P(> 0) 0.950, below 0.975; over the five
-    seeds 0.140 to 0.150 and 0.939 to 0.953, all within tolerance. On the 51 participants 0.112
-    (P 0.913), outside tolerance.
+  - 0.949
+  notes: The autistic-level coefficient is 0.149 with P(> 0) 0.949, below 0.975; over the five
+    seeds 0.140 to 0.149 and 0.939 to 0.952, all within tolerance. On the 51 participants 0.112
+    (P 0.912), outside tolerance.
   deviations:
   - As in ratings-ips-effect, from the same fits under its seeds.
 - claim: ratings-interaction
@@ -282,11 +294,11 @@ outcomes:
   notebook: 01_sample_roi_ratings.ipynb
   output: claim:ratings-interaction
   measured:
-  - -0.153
-  - 0.305
-  notes: The interaction coefficient is -0.153 with P(> 0) 0.305, between 0.05 and 0.95; over the
-    five seeds -0.154 to -0.149 and 0.305 to 0.315, all within tolerance. On the 51 participants
-    -0.30 (P 0.174), outside tolerance.
+  - -0.155
+  - 0.306
+  notes: The interaction coefficient is -0.155 with P(> 0) 0.306, between 0.05 and 0.95; over the
+    five seeds -0.155 to -0.149 and 0.306 to 0.314, all within tolerance. On the 51 participants
+    -0.30 (P 0.176), outside tolerance.
   deviations:
   - As in ratings-ips-effect, from the same fits under its seeds.
 - claim: structural-no-group-difference
@@ -324,8 +336,9 @@ findings:
   output: finding-wb-mask-first-volume
   statement: The whole-brain two-group tests pass randomise a 4D file of the 51 subject masks
     (fslmerge -a in 4b_concatenate-inputs.bash), described as the whole-brain mask concatenated
-    from subject level. The deposited outputs cover exactly the first subject's (sub-04's) mask,
-    225763 voxels, so only that mask was used; the intersection of all masks has 183902 voxels.
+    from subject level. The deposited outputs cover exactly the first subject's (sub-04's) mask
+    (227942 voxels) restricted to the voxels non-zero in any subject, 225763 voxels, so only that
+    mask was used; the intersection of all masks has 183902 voxels.
     The results reported here do not change with the intersection.
 - kind: code_mismatch
   about: paper
@@ -340,9 +353,11 @@ findings:
     peak's voxel index on the 2 mm grid; in MNI coordinates it is -56, 26, 26.
 - kind: paper_inconsistency
   about: paper
-  statement: The Results say all IPS modulations in the ROI analysis were present in both
-    hemispheres, but Table 2, and the recomputed analysis, have the superior temporal cluster in
-    the right hemisphere only.
+  statement: The Results sentence on the ROI analysis names the right superior temporal area and
+    then closes "All modulations were present in both hemispheres". Table 2, and the recomputed
+    analysis, have the superior temporal cluster in the right hemisphere only, so the closing
+    sentence holds for every region but that one. A small inconsistency, since the same paragraph
+    gives the hemisphere.
 - kind: methods_unavailable
   about: paper
   statement: The association of the neural correlates of observed IPS with the IPS participants
@@ -524,4 +539,151 @@ verifications:
     outcome: blocked
     reason: The archive holds only the group summary CSVs (S5 grey and white matter, with t, p and
       adjusted p per region), not per-participant volumes or T1 scans, so the claim cannot be tested.
+    response: No change.
+- date: '2026-12-21'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebooks)
+  reviewed: Round 2. The four fully executed notebooks with the conclusion cells and the summary, the README,
+    the helper module, the claims file, the attempt record and the paper's full text. Its report is
+    transcripts/bierlich-2024/verifier-2-report.md. No finding is rated critical, so none was reviewed as
+    such; the verifier said none of the findings meets the critical definition and it would not re-rate
+    any. Text it found unsupported, corrected in this revision. The README gave the notebook run times as
+    12 to 27 minutes, against the printed 11 to 28; it now points to the run time each notebook prints.
+    The README said the ratings file holds the 51 analysed participants; it holds 59, and the README says
+    so. The README and the summary said every recomputed group t map equals the deposited one, while only
+    some were compared; all 17 deposited t maps are now compared (notebook 1 cell sanity adds the two
+    ROI ASD-TD maps, notebook 2 a new sanity cell for the four whole-brain two-group maps, notebook 3 the
+    four dyad two-group maps and the cope4 one-sample map), each within 1e-6. Finding 3 gave 225763 voxels
+    as sub-04's mask; it is that mask restricted to voxels non-zero in any subject, and sub-04's mask has
+    227942. Finding 6 is reworded to say the same Results sentence names the right superior temporal area.
+    The re-run gave the ratings fits slightly different values from the run the verifier read (third
+    decimal, all within tolerance; NUTS is not bitwise reproducible across machines); the conclusions,
+    summary and record now give the new values.
+  results:
+  - claim: sample-analysed
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with all 18 outcomes.
+    response: No change.
+  - claim: table1-groups-matched-age-iq
+    agrees: true
+    outcome: blocked
+    reason: Agrees with the outcome. The record's "no file of ... the two companion studies' folders has these
+      variables" goes beyond NB1 cell 9, which prints the columns of only three companion files.
+    response: The note now says what the cell shows, that the paper folder's behavioural files and the three
+      companion-study files whose columns it prints hold none of the variables. Outcome unchanged.
+  - claim: table1-groups-differ-aq-adc
+    agrees: true
+    outcome: blocked
+    reason: Agrees with all 18 outcomes.
+    response: No change.
+  - claim: roi-ips-modulation
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with the outcome; round-1 point 3 is resolved, the sum of t fits the deposited maps and the
+      sum of t - 3.1 does not (NB1 cell 30, NB2 cell 19). The deviation "the sum of t matches them within
+      Monte Carlo error" holds near p = 0.05, where differences are 0.004 or less. At p 0.2 to 0.5 the
+      differences reach 0.031, about 3 SD of Monte Carlo error (0.4842 against 0.4528, whole-brain TD-ASD),
+      and the p here is higher than the deposited p for almost every such cluster. Every cluster still falls
+      on the same side of 0.05, so no conclusion is affected. Finding 6 (both hemispheres) is weak, as the
+      same Results sentence names the right superior temporal area.
+    response: The deviation now gives the differences below and above p 0.1 and how often the p here is the
+      higher, which the check cells now print (cells check-deposited-p); the conclusions in notebooks 1 and 2
+      and the summary say the same. The cause of the larger differences at high p was not looked into; no
+      conclusion rests on a cluster with p above 0.1. Finding 6 and this outcome's notes are reworded. Outcome
+      unchanged.
+  - claim: roi-ips-no-group-difference
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with all 18 outcomes.
+    response: No change.
+  - claim: roi-task-nonautistic-greater
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with all 18 outcomes.
+    response: No change.
+  - claim: roi-task-no-autistic-greater
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with all 18 outcomes.
+    response: No change.
+  - claim: wb-ips-modulation
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with all 18 outcomes.
+    response: No change.
+  - claim: wb-task-nonautistic-greater-mfg
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with the outcome. The whole-brain two-group t maps were not compared with the deposited
+      ones, only their extent (NB2 cell 3). Finding 3 gives 225763 voxels as sub-04's mask, which has 227942;
+      225763 is that mask restricted to voxels non-zero in any subject (NB2 cells 3 and 4).
+    response: The four whole-brain two-group t maps (cope1 and cope2, both contrasts) are now compared with the
+      deposited ones, within 2.4e-7 (notebook 2, a new cell tagged sanity after cell
+      finding-wb-mask-first-volume). Finding 3 is corrected. Outcome
+      unchanged.
+  - claim: wb-ips-no-group-difference
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with all 18 outcomes.
+    response: No change.
+  - claim: wb-no-association-with-produced-ips
+    agrees: true
+    outcome: reproduced
+    reason: Round-1 point 4 is resolved; every IPS column and design gives no cluster under all five seeds (NB2
+      cell 23). Second claims-file point, outcome not affected; the claim is filed as data elsewhere, while
+      the produced IPS is in this OSF project, in the companion study's data-for-analysis.csv, as the record
+      says in its inputs.
+    response: Added to questions/bierlich-2024.yaml as a question for a reader; the claim is unchanged.
+      Outcome unchanged.
+  - claim: task-effect-pooled
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with all 18 outcomes.
+    response: No change.
+  - claim: dyad-composition-no-effect
+    agrees: true
+    outcome: not_reproduced
+    reason: The outcome follows the criterion as written. Under cluster mass, the method the criterion names,
+      there is a significant 535-voxel cluster, p 0.010 to 0.012 under all five seeds (NB3 cell 5). Under
+      TFCE, the method of the paper's scripts and of every deposited dyad output, the smallest p is 0.072,
+      and the deposited TFCE map gives 1 - p = 0.929 (NB3 cell 6). In its view the claims file misreads the
+      paper here, following the Methods over the code that produced the reported null; the reader question in
+      questions/bierlich-2024.yaml is still open. The dyad two-group t maps were not compared with the
+      deposited ones, only their extent (NB3 cell 3).
+    response: The question for a reader stays as asked in round 1. The four dyad two-group t maps and the
+      cope4 one-sample map are now compared with the deposited ones (notebook 3, cell sanity), within 2.4e-7.
+      Outcome unchanged.
+  - claim: tfce-cluster-leakage
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with all 18 outcomes.
+    response: No change.
+  - claim: ratings-ips-effect
+    agrees: true
+    outcome: reproduced
+    reason: No outcome now carries assumed, and removing it from the three ratings claims is justified. NB1
+      cell 33 reads the paper's deposited mod_full_IDint.rds, which has 59 random intercepts (IDs 4 to 62),
+      including the 8 participants excluded from the fMRI sample, so reading i is the paper's own sample. The
+      regex reader for the .rds file is crude but adequate for counting the r_ID names. The README's "For
+      the 51 analysed participants it holds ... the naturalness ratings" is wrong; the ratings file holds 59
+      participants (NB1 cells 3 and 8).
+    response: README corrected. The re-run gives 0.2585 and 0.767 (was 0.259 and 0.767), within tolerance under
+      every seed; the notes, measured values and a deviation record the change. Outcome unchanged.
+  - claim: ratings-group-effect
+    agrees: true
+    outcome: reproduced
+    reason: As for ratings-ips-effect, removing assumed is justified.
+    response: The re-run gives 0.149 and 0.949 (was 0.149 and 0.950), within tolerance under every seed; notes
+      and measured values updated. Outcome unchanged.
+  - claim: ratings-interaction
+    agrees: true
+    outcome: reproduced
+    reason: As for ratings-ips-effect, removing assumed is justified.
+    response: The re-run gives -0.155 and 0.306 (was -0.153 and 0.305), within tolerance under every seed;
+      notes and measured values updated. Outcome unchanged.
+  - claim: structural-no-group-difference
+    agrees: true
+    outcome: blocked
+    reason: Agrees with all 18 outcomes.
     response: No change.
