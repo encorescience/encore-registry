@@ -455,3 +455,14 @@ def offon_design(control: dict, opsin: dict):
 
 def fmt_p(p: float) -> str:
     return f"{p:.3g}" if p >= 0.001 else f"{p:.1e}"
+
+
+def listed_digests(version: str = VERSION) -> dict[str, str]:
+    """SHA-256 of each file as Dryad's public file list for the version gives it (docs/archives/dryad.md)."""
+    import json
+    import urllib.request
+
+    url = f"https://datadryad.org/api/v2/versions/{version}/files"
+    with urllib.request.urlopen(url, timeout=60) as r:
+        files = json.load(r)["_embedded"]["stash:files"]
+    return {f["path"]: f["digest"] for f in files if f["digestType"] == "sha-256"}
