@@ -1,0 +1,434 @@
+schema_version: 3
+id: gado-2025-01
+datasets:
+- archive: osf
+  id: mc85y
+  version: "2025-02-05T10:29:53.033055"
+  doi: 10.17605/osf.io/mc85y
+  relation: primary
+paper: doi:10.3758/s13428-025-02627-0
+date: 2026-12-21
+entry: gado-2025
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-5
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/50726548752
+inputs:
+- what: Method details only, never run. The paper's analysis and preprocessing code (plot_ratings.py,
+    plot_gaze.py, plot_behavior.py, plot_physio.py and the notebooks that call them, with their printed
+    outputs), which the paper names through its OSF project, where it is linked as a GitHub add-on.
+  source: https://github.com/sabrinagado/virtualvisit at commit 67bbbadec471bc975c8e86de1043ec0bf0e5ad01
+outcomes:
+- claim: sample-exp1
+  outcome: reproduced
+  notebook: reproduce_gado_2025.ipynb
+  output: claim:sample-exp1
+  measured: [48, 23.06, 3.28]
+  notes: scores_summary.csv holds 59 participants of the 64 recruited (IDs 3, 12, 33, 45 and 46 are absent,
+    which fits the 5 excluded for recording problems) and flags 11 more as excluded, leaving 48, all female, aged
+    23.06 years (SD 3.28, range 18 to 32).
+- claim: sample-exp2
+  outcome: reproduced
+  notebook: reproduce_gado_2025.ipynb
+  output: claim:sample-exp2
+  measured: [48, 23.48, 3.96]
+  notes: scores_summary.csv holds 69 of the 70 recruited (ID 20 absent) and flags 21 as excluded, 22 in all,
+    leaving 48, all female, aged 23.48 years (SD 3.96, range 19 to 37).
+- claim: ratings-likeability
+  outcome: reproduced
+  notebook: reproduce_gado_2025.ipynb
+  output: claim:ratings-likeability
+  measured: [209.54, 177.85]
+  notes: Condition F(1, 46) = 209.54 and 177.85, p < 1e-16 in both, friendly rated higher (70.5 and 69.5
+    against 18.1 and 17.2). The four-level variant the Methods name gives F(3, 184.0) = 62.42 in Experiment 1
+    and F(3, 138.0) = 63.98 in Experiment 2.
+  deviations:
+  - The LMM is fitted by vsc.lmm, a Python implementation of lme4's REML fit and lmerTest's type III
+    Satterthwaite F-test, in place of Pymer4, which needs R. It returns the paper's F and df to two decimals for
+    every ratings model.
+- claim: ratings-fear
+  outcome: reproduced
+  notebook: reproduce_gado_2025.ipynb
+  output: claim:ratings-fear
+  measured: [48.04, 55.08]
+  notes: Condition F(1, 46) = 48.04 and 55.08, unfriendly agent feared more (33.9 and 34.6 against 12.7 and
+    9.9).
+  deviations:
+  - LMM fitted by vsc.lmm in place of Pymer4 (see ratings-likeability).
+- claim: ratings-anger
+  outcome: reproduced
+  notebook: reproduce_gado_2025.ipynb
+  output: claim:ratings-anger
+  measured: [98.14, 99.83]
+  notes: Condition F(1, 46) = 98.14 and 99.83, more anger towards the unfriendly agent (45.2 and 47.9 against
+    7.4 and 8.4).
+  deviations:
+  - LMM fitted by vsc.lmm in place of Pymer4 (see ratings-likeability).
+- claim: ratings-attractiveness-behavior
+  outcome: reproduced
+  notebook: reproduce_gado_2025.ipynb
+  output: claim:ratings-attractiveness-behavior
+  measured: [28.47, 327.91, 26.42, 299.68]
+  notes: All four condition effects have p < 1e-5. The friendly agent is rated more attractive (47.1 and 41.0
+    against 24.0 and 20.9) and its previous behavior friendlier (75.6 and 78.5 against 9.1 and 9.8). In the
+    previous-behavior models the participant variance is estimated at or near zero, which gives the denominator
+    df of 92 printed in Table S1.
+  deviations:
+  - LMM fitted by vsc.lmm in place of Pymer4 (see ratings-likeability).
+- claim: ratings-fear-spai
+  outcome: reproduced
+  notebook: reproduce_gado_2025.ipynb
+  output: claim:ratings-fear-spai
+  measured: [7.16, 7.72]
+  notes: SPAI F(1, 46) = 7.16 (p = .010) and 7.72 (p = .008), coefficients 6.63 and 6.36 rating points per SD
+    of SPAI. The Pearson correlations of fear with SPAI are positive for every agent; they are printed per
+    condition.
+  deviations:
+  - LMM fitted by vsc.lmm in place of Pymer4 (see ratings-likeability).
+- claim: ratings-fear-interaction-exp2
+  outcome: reproduced
+  notebook: reproduce_gado_2025.ipynb
+  output: claim:ratings-fear-interaction-exp2
+  measured: 6.17
+  notes: Condition x SPAI F(1, 46) = 6.17, p = .017. The slope of fear on z-scored SPAI is 10.57 for the
+    unfriendly agent and 2.22 for the friendly one.
+  deviations:
+  - LMM fitted by vsc.lmm in place of Pymer4 (see ratings-likeability).
+- claim: ratings-other-effects-ns
+  outcome: reproduced
+  notebook: reproduce_gado_2025.ipynb
+  output: claim:ratings-other-effects-ns
+  notes: None of the 17 other SPAI and Condition x SPAI terms has p < .05; the smallest is the Experiment 1 fear
+    interaction, F = 2.76, p = .103.
+  deviations:
+  - LMM fitted by vsc.lmm in place of Pymer4 (see ratings-likeability).
+- claim: acq-hr-exp1
+  outcome: reproduced
+  seed_sensitive: true
+  notebook: reproduce_gado_2025.ipynb
+  output: claim:acq-hr-exp1
+  notes: Under the repeated-measures model (reading b) and the claim's seed, two condition clusters are
+    significant, 0.8 to 1.9 s (11 samples, p = .038, unfriendly above friendly) and 3.2 to 4.7 s (15 samples,
+    p = .014, unfriendly below), with the 95th percentile of the null at 10 samples. The number of significant
+    condition clusters under the claim's seed and the seed plus 1000, 2000, 3000 and 4000 is 2, 1, 1, 2 and 1.
+    Under three of the five seeds only the deceleration cluster is significant, which would make the claim
+    partially reproduced. The code's OLS model (reading a) gives clusters at 0.8 to 1.8 s (p = .045) and 3.3 to
+    4.6 s (p = .016). The unfriendly minus friendly heart rate peaks at 2.24 bpm near 1 s and falls to -1.70 bpm
+    near 4 s. 42 participants, one with the unfriendly trace ending at 4.4 s.
+  deviations:
+  - The per-time-point test is the repeated-measures ANCOVA the Methods name, computed in closed form on complete
+    pairs. The code's OLS with the participant number as a numeric regressor is shown as a variant.
+  - Permutations are drawn with the claim's seed; the paper's draws are unknown, and the first cluster sits at
+    the edge of significance.
+- claim: acq-hr-exp2
+  outcome: reproduced
+  notebook: reproduce_gado_2025.ipynb
+  output: claim:acq-hr-exp2
+  notes: Two condition clusters are significant, 0.6 to 2.1 s (p = .017, unfriendly higher) and 3.4 to 5.0 s
+    (p = .014, unfriendly lower), under all five seeds (2 clusters each) and under reading (a). 42 participants.
+  deviations:
+  - Repeated-measures ANCOVA per time point, as for acq-hr-exp1; the code's OLS shown as a variant.
+- claim: acq-pupil
+  outcome: reproduced
+  notebook: reproduce_gado_2025.ipynb
+  output: claim:acq-pupil
+  notes: Experiment 1, one condition cluster from 0.5 to 5.0 s, 46 of 51 samples (90% of the window, p < .001);
+    Experiment 2, one cluster from 2.3 to 4.8 s (p = .001); the unfriendly mean is above the friendly in both.
+    The same under all five seeds and under reading (a). The tests use 44 and 46 participants with both
+    interactions; the files hold pupil traces of 47 and 48 participants, where the legend says 48 and 48.
+  deviations:
+  - Repeated-measures ANCOVA per time point on complete pairs; the code's OLS shown as a variant.
+  - Participants with one interaction drop out of the repeated-measures test (3 in Experiment 1, 2 in
+    Experiment 2).
+- claim: acq-scr-none
+  outcome: reproduced
+  notebook: reproduce_gado_2025.ipynb
+  output: claim:acq-scr-none
+  notes: No significant cluster under the repeated-measures model in either experiment, under any of the five
+    seeds. Only 17 and 16 participants have both interactions after the exclusions and the code's skin
+    conductance response check, which dropped 0 and 2 interactions; eda_interaction.csv already lacks one or
+    both interactions for many participants. Variants. The code's OLS finds no cluster in Experiment 1 and a
+    condition cluster at 3.6 to 4.7 s in Experiment 2 with p = .069. The per-time-point LMM with every
+    interaction (34 and 31 participants, 200 permutations) finds a condition cluster at 3.7 to 4.6 s in
+    Experiment 2 with p = .10. In both the unfriendly mean is lower.
+  deviations:
+  - The repeated-measures test uses complete pairs only. The LMM variant with every interaction uses 200
+    permutations to keep the run under ten minutes. It is shown and decides nothing.
+- claim: acq-physio-no-spai
+  outcome: reproduced
+  notebook: reproduce_gado_2025.ipynb
+  output: claim:acq-physio-no-spai
+  notes: Under this claim's seed, re-running the four tests, no SPAI or Condition x SPAI cluster is
+    significant for heart rate or pupil in either experiment. The same holds under all five seeds and under
+    reading (a). The closest are in Experiment 2 heart rate, a SPAI cluster of 9 samples at 3.0 to 3.9 s
+    (p = .078) and a Condition x SPAI cluster of 10 samples at 1.6 to 2.6 s (p = .064).
+  deviations:
+  - Repeated-measures ANCOVA per time point; the code's OLS shown as a variant.
+- claim: physio-data-quality
+  outcome: partially_reproduced
+  notebook: reproduce_gado_2025.ipynb
+  output: claim:physio-data-quality
+  measured: [98.84, 99.81, 98.08, 98.74, 96.91, 95.85]
+  notes: The excluded counts are 6, 6, 7, 7, 0 and 0 when participants absent from a file count as excluded.
+    hr.csv lacks 5 (Experiment 1) and 4 (Experiment 2) of the 48, and 1 and 2 more fall under 75%; eda.csv
+    lacks 0 and 1, and 7 and 6 fall under 75%. The ECG and EDA means match to two decimals, with SDs 3.64,
+    0.92, 3.42 and 3.75 as printed. The pupil Proportion column gives 96.91% (SD 1.43) and 95.85% (SD 1.00),
+    against 89.81% and 88.23%. The paper's code printed 88.23% (SD 3.09) for Experiment 2 with the same
+    computation (physio.ipynb output), so the deposited column differs from the one the paper used. Earlier
+    versions of pupil.csv have no Proportion column.
+  deviations:
+  - Participants absent from hr.csv or eda.csv are counted as excluded; the files do not say why they are
+    absent.
+- claim: acq-dwell-roi
+  outcome: reproduced
+  notebook: reproduce_gado_2025.ipynb
+  output: claim:acq-dwell-roi
+  measured: [254.71, 286.84]
+  notes: ROI F(1, 184) = 254.71 and 286.84; mean proportional dwell time per agent on the head 0.226 and 0.161,
+    on the body 0.080 and 0.054.
+  deviations:
+  - LMM fitted by vsc.lmm in place of Pymer4 (see ratings-likeability). Dwell time is the Gaze Proportion
+    column of gaze.csv as deposited; the 50 Hz gaze samples are not in the dataset.
+- claim: acq-dwell-condition
+  outcome: reproduced
+  notebook: reproduce_gado_2025.ipynb
+  output: claim:acq-dwell-condition
+  measured: [9.02, 12.66]
+  notes: Condition F(1, 184) = 9.02 (p = .003) and 12.66 (p < .001). Head dwell time is 0.242 against 0.210
+    (Experiment 1) and 0.173 against 0.150 (Experiment 2) for the unfriendly against the friendly agent; Condition x
+    ROI p = .658 and .903.
+  deviations:
+  - LMM fitted by vsc.lmm in place of Pymer4 (see ratings-likeability).
+- claim: acq-dwell-spai-exp2
+  outcome: reproduced
+  notebook: reproduce_gado_2025.ipynb
+  output: claim:acq-dwell-spai-exp2
+  measured: 4.81
+  notes: Experiment 2 SPAI F(1, 184) = 4.81, p = .029, negative coefficient; head dwell time correlates with
+    SPAI at r = -0.31. Experiment 1 SPAI F = 0.00, p = .958 (r = 0.00 for the head).
+  deviations:
+  - LMM fitted by vsc.lmm in place of Pymer4 (see ratings-likeability).
+- claim: acq-shifts-condition
+  outcome: reproduced
+  notebook: reproduce_gado_2025.ipynb
+  output: claim:acq-shifts-condition
+  measured: [15.21, 24.29]
+  notes: Condition F(1, 138) = 15.21 and 24.29; mean shifts per agent and ROI 11.42 against 9.12 and 18.39
+    against 14.27 for the unfriendly against the friendly agent.
+  deviations:
+  - LMM fitted by vsc.lmm in place of Pymer4. Shifts are the Switches column of gaze.csv as deposited.
+- claim: acq-shifts-roi-exp1
+  outcome: reproduced
+  notebook: reproduce_gado_2025.ipynb
+  output: claim:acq-shifts-roi-exp1
+  measured: 19.96
+  notes: ROI F(1, 138) = 19.96, p < .001; 11.58 shifts towards the head against 8.96 towards the body.
+  deviations:
+  - LMM fitted by vsc.lmm in place of Pymer4 (see ratings-likeability).
+- claim: test-dwell-exp1
+  outcome: reproduced
+  notebook: reproduce_gado_2025.ipynb
+  output: claim:test-dwell-exp1
+  measured: 5.86
+  notes: Condition F(1, 138) = 5.86, p = .017; dwell proportion 0.0312 on the friendly against 0.0229 on the
+    unfriendly agent.
+  deviations:
+  - LMM fitted by vsc.lmm in place of Pymer4 (see ratings-likeability).
+- claim: test-shifts-exp1
+  outcome: reproduced
+  notebook: reproduce_gado_2025.ipynb
+  output: claim:test-shifts-exp1
+  measured: [8.95, 3.88]
+  notes: Condition F(1, 138) = 8.95, p = .003, more shifts towards the friendly agent; Condition x SPAI F = 3.88,
+    p = .051. The friendly minus unfriendly difference rises by 3.42 shifts per SD of SPAI.
+  deviations:
+  - LMM fitted by vsc.lmm in place of Pymer4 (see ratings-likeability).
+- claim: test-shifts-roi
+  outcome: reproduced
+  notebook: reproduce_gado_2025.ipynb
+  output: claim:test-shifts-roi
+  measured: [30.55, 53.08]
+  notes: ROI F(1, 138) = 30.55 and 53.08; body 28.86 against head 19.38 and body 40.21 against head 21.08.
+    In Experiment 1 the acquisition phase had more shifts towards the head (acq-shifts-roi-exp1).
+  deviations:
+  - LMM fitted by vsc.lmm in place of Pymer4 (see ratings-likeability).
+- claim: test-gaze-exp2-ns
+  outcome: reproduced
+  notebook: reproduce_gado_2025.ipynb
+  output: claim:test-gaze-exp2-ns
+  notes: Dwell-time condition F(1, 138) = 1.28, p = .259; no term of the two models other than the ROI term of
+    the shifts model has p < .05 (smallest shifts Condition, p = .128).
+  deviations:
+  - LMM fitted by vsc.lmm in place of Pymer4 (see ratings-likeability).
+- claim: dist-exp1-phase
+  outcome: reproduced
+  notebook: reproduce_gado_2025.ipynb
+  output: claim:dist-exp1-phase
+  measured: 30.75
+  notes: Phase F(1, 138) = 30.75, p < .001; minimal distance 1.59 and 1.60 m in habituation against 2.22 and
+    2.75 m in the test phase (friendly, unfriendly positions).
+  deviations:
+  - LMM fitted by vsc.lmm in place of Pymer4 (see ratings-likeability). Distances are the distance column of
+    distance_vh.csv as deposited.
+- claim: dist-exp1-three-way
+  outcome: reproduced
+  notebook: reproduce_gado_2025.ipynb
+  output: claim:dist-exp1-three-way
+  measured: 5.09
+  notes: Phase x Condition x SPAI F(1, 138) = 5.09, p = .026. The unfriendly minus friendly change in minimal
+    distance rises by 0.73 m per SD of SPAI. In the test phase the unfriendly agent is kept 0.72 m further away
+    than the friendly one by the 24 participants above the SPAI median, and 0.33 m by the others.
+  deviations:
+  - LMM fitted by vsc.lmm in place of Pymer4 (see ratings-likeability).
+- claim: dist-exp1-phase-condition-ns
+  outcome: reproduced
+  notebook: reproduce_gado_2025.ipynb
+  output: claim:dist-exp1-phase-condition-ns
+  notes: Phase x Condition F(1, 138) = 2.58, p = .111; the rise from habituation to test is 0.63 m for the
+    friendly and 1.15 m for the unfriendly agent's position.
+  deviations:
+  - LMM fitted by vsc.lmm in place of Pymer4 (see ratings-likeability).
+- claim: dist-exp2-condition
+  outcome: reproduced
+  assumed: true
+  notebook: reproduce_gado_2025.ipynb
+  output: claim:dist-exp2-condition
+  measured: 4.44
+  notes: Reading (a), the code's sample selection (72470 of 86400 test-phase samples), gives Condition F(1, 46)
+    = 4.44, p = .041, minimal distance 1.05 m from the unfriendly against 0.84 m from the friendly agent. Reading
+    (b), every test-phase sample, gives F(1, 92) = 0.51, p = .478 (0.80 against 0.76 m), not significant. The
+    readings disagree, and the outcome rests on reading (a). What is open is which samples enter. The Methods
+    (Measures, Behavior) say the distance is computed for every time point of the test phase. plot_interpersonal_distance
+    keeps only samples flagged with a visibility event and drops those where both agents are flagged at once.
+    The question is
+    recorded for the paper's authors.
+  deviations:
+  - 'Assumption: the samples that enter are the code''s (reading a), because the paper links this code and it
+    gives the paper''s F, p and df exactly, while every test-phase sample gives F = 0.51. The Methods do not
+    describe the selection.'
+  - LMM fitted by vsc.lmm in place of Pymer4 (see ratings-likeability).
+- claim: dist-exp2-visible
+  outcome: reproduced
+  notebook: reproduce_gado_2025.ipynb
+  output: claim:dist-exp2-visible
+  measured: 5.66
+  notes: With the samples where an agent is flagged as visible (42308 samples), Condition F(1, 46) = 5.66,
+    p = .022; 1.21 m from the unfriendly against 0.88 m from the friendly agent.
+  deviations:
+  - LMM fitted by vsc.lmm in place of Pymer4. Visibility is the dataset's event marking, as the criterion says.
+- claim: dist-exp2-spai-ns
+  outcome: reproduced
+  notebook: reproduce_gado_2025.ipynb
+  output: claim:dist-exp2-spai-ns
+  notes: Model (a) SPAI F = 2.42, p = .127, Condition x SPAI p = .813; visible-only model SPAI F = 3.16,
+    p = .082, Condition x SPAI p = .955. The SPAI coefficients are negative (-0.088 and -0.130 m per SD). With
+    every test-phase sample SPAI p = .648.
+  deviations:
+  - LMM fitted by vsc.lmm in place of Pymer4 (see ratings-likeability).
+- claim: room-time-ns
+  outcome: reproduced
+  notebook: reproduce_gado_2025.ipynb
+  output: claim:room-time-ns
+  notes: Experiment 1, 171 rows from 45 participants (7 participants lack one or two of their four rows), no term with
+    p < .05 (smallest phase x Condition x SPAI, p = .213). Experiment 2, 94 rows, no term with p < .05 (Condition
+    F(1, 90) = 0.04, p = .851).
+  deviations:
+  - LMM fitted by vsc.lmm in place of Pymer4 (see ratings-likeability).
+- claim: fov-time-exp2
+  outcome: reproduced
+  notebook: reproduce_gado_2025.ipynb
+  output: claim:fov-time-exp2
+  measured: 3.17
+  notes: Condition F(1, 91) = 3.17, p = .078; the friendly agent is in view 49.4 s against 39.6 s for the
+    unfriendly agent; SPAI p = .568, Condition x SPAI p = .576.
+  deviations:
+  - LMM fitted by vsc.lmm in place of Pymer4 (see ratings-likeability).
+- claim: clicks-exp1
+  outcome: reproduced
+  notebook: reproduce_gado_2025.ipynb
+  output: claim:clicks-exp1
+  measured: 11.7
+  notes: Condition F(1, 46) = 11.70, p = .001; 69 clicks on the friendly against 47 on the unfriendly agent
+    (means 1.44 and 0.98 per participant); SPAI p = .679, Condition x SPAI p = .568.
+  deviations:
+  - LMM fitted by vsc.lmm in place of Pymer4 (see ratings-likeability).
+- claim: supp-hr-phase
+  outcome: reproduced
+  notebook: reproduce_gado_2025.ipynb
+  output: claim:supp-hr-phase
+  measured: 14.32
+  notes: Experiment 1 phase F(1, 112.13) = 14.32, heart rate above baseline by 2.23 and 0.22 bpm in habituation
+    and -0.58 and -1.52 in the test phase; test-phase friendly minus unfriendly t(111.68) = 0.99, p = .324.
+    Experiment 2 phase F(1, 41) = 3.32, p = .076. The Experiment 1 model also has a condition main effect,
+    F = 5.62, p = .019, which the claim does not address.
+  deviations:
+  - LMM fitted by vsc.lmm in place of Pymer4; post-hoc t-tests with Satterthwaite df, which match the
+    supplement's df.
+- claim: supp-scl-phase
+  outcome: reproduced
+  notebook: reproduce_gado_2025.ipynb
+  output: claim:supp-scl-phase
+  measured: [30.12, 4.19, 21.86, 3.49]
+  notes: Experiment 1 phase F(1, 110.00) = 30.12 (test higher), phase x SPAI F(1, 109.92) = 4.19, p = .043,
+    test-phase contrast t(110.09) = 0.99, p = .326. Experiment 2 phase F(1, 40) = 21.86 (test higher),
+    test-phase condition F(2, 76.09) = 3.49, p = .035, Holm-adjusted alone against friendly p = .034 and
+    friendly against unfriendly p = .168. The Experiment 1 model also has a condition main effect, p = .048.
+  deviations:
+  - LMM fitted by vsc.lmm in place of Pymer4; post-hoc t-tests with Satterthwaite df and Holm adjustment.
+- claim: supp-pupil-phase
+  outcome: reproduced
+  notebook: reproduce_gado_2025.ipynb
+  output: claim:supp-pupil-phase
+  measured: 25.89
+  notes: Experiment 2 phase F(1, 45) = 25.89, pupil 0.209 mm above baseline in the test phase against 0.059 in
+    habituation. No other term of the Experiment 1 model or the Experiment 2 test-phase model has p < .05
+    (smallest p = .089, Experiment 1 phase).
+  deviations:
+  - LMM fitted by vsc.lmm in place of Pymer4 (see ratings-likeability).
+findings:
+- kind: other
+  about: data
+  severity: minor
+  statement: The Proportion column of pupil.csv, averaged as the paper's code does, gives 96.91% (SD 1.43) and
+    95.85% (SD 1.00) usable pupil data in Experiments 1 and 2. The paper reports 89.81% (SD 3.01) and 88.23%
+    (SD 3.09), and the paper's code printed 88.23% for Experiment 2. The pupil diameters themselves give the
+    supplement's statistics. Earlier versions of pupil.csv (1 and 2) have no Proportion column.
+  notebook: reproduce_gado_2025.ipynb
+  output: finding-pupil-usable
+- kind: data_missing
+  severity: major
+  statement: The acquisition-phase interaction traces cover fewer participants than Figure 3 states. After the
+    exclusion for less than 75% usable EDA, eda_interaction.csv has a friendly or unfriendly skin conductance
+    trace for 34 (Experiment 1) and 31 (Experiment 2) participants, and both for 17 and 18. The legend gives
+    N = 37 and 41. pupil_interaction.csv has traces for 47 and 48 participants and both interactions for 44
+    and 46, where the legend gives 48 and 48. The files do not say why traces are missing.
+  notebook: reproduce_gado_2025.ipynb
+  output: finding-interaction-counts
+- kind: metadata_insufficient
+  severity: minor
+  statement: The aggregated tables have no codebook. Column meanings must be inferred from the paper's code.
+    The heart-rate change during interactions is in a column named ECG, and Switches, Proportion and the event
+    names have no stated definition. Participants excluded for physiology are partly absent from hr.csv, eda.csv
+    and the interaction files and partly present, with no note of which.
+  notebook: reproduce_gado_2025.ipynb
+  output: sanity
+- kind: code_mismatch
+  statement: The Methods compute repeated-measures ANCOVAs at every time point of the acquisition-phase
+    physiology. The code (plot_physio.py, perform_rmANCOVA) fits ordinary least squares with the formula term
+    "(1|VP)", which patsy evaluates as the bitwise OR of 1 and the participant number, a numeric regressor, and
+    tests with type II sums of squares. It is not a repeated-measures model. Here both models give the same
+    outcomes.
+- kind: methods_unavailable
+  statement: Question for the authors on the Experiment 2 minimal distance (Results, Test phase, Behavior). The
+    Methods compute the distance for every time point of the test phase. plot_interpersonal_distance keeps only
+    samples with a visibility event and drops samples where both agents are visible at once. With that
+    selection the condition effect is F(1, 46) = 4.44, p = .041, as reported. With every test-phase sample it is
+    F(1, 92) = 0.51, p = .478. Which selection is intended, and why are samples with both agents visible left
+    out?
