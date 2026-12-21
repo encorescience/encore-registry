@@ -253,8 +253,10 @@ claims:
     (RBI against PBS) within subjects, so that the PPI effects are the effects not involving
     Index; the text's "Block × Stimulation × Pavlovian performance index (i.e., RBI vs. PBS)"
     confirms this design. Readings for the design are (a) this three-factor model and (b) a
-    two-factor model of PPI itself (Block by Stimulation, the Methods' wording), which gives
-    the same Stimulation and Block effects with a different error term; and for sphericity,
+    two-factor model of PPI itself (Block by Stimulation, the Methods' wording). Since PPI is
+    the mean of RBI and PBS, the effects not involving Index in (a) are tested on that mean,
+    so (a) and (b) give the same F and p for them (only the sums of squares differ, by a
+    factor of 2); the readings matter only for ppi-index-effects. For sphericity,
     Greenhouse-Geisser, Huynh-Feldt or none. The d is between groups, standardised by the
     pooled SD. Reproduced when, under one reading, the Stimulation effect and the Block by
     Stimulation interaction both have p < 0.05 and the block 2 d is positive and inside the
@@ -488,13 +490,13 @@ claims:
     positive with its 95% CI excluding zero and the two Avoid CIs include zero. Partially
     reproduced when the interaction holds but the follow-up pattern does not.
 - id: accuracy-other-effects
-  statement: Accuracy differed across blocks (p < 0.001) and was higher on congruent than
+  statement: Accuracy differed across blocks (p < 0.001) and between congruent and
     incongruent cards (p < 0.001), with Congruence by Valence (p = 0.005), Block by
     Congruence (p = 0.016) and Block by Congruence by Valence (p = 0.024) interactions.
   source: Supplementary Table 3
   inferred: Numbers from Supplementary Table 3; the text says only that effects without
     Stimulation were of secondary interest. The direction of the Congruence effect is not
-    printed and is read from the task's design (Pavlovian-congruent cards are easier).
+    printed in the text or table.
   statistics:
   - about: Block
     test: repeated-measures ANOVA
@@ -531,8 +533,8 @@ claims:
   depends_on:
   - accuracy-congruence-stimulation
   criterion: The rmANOVA of accuracy-congruence-stimulation. Reproduced when the five effects
-    have p < 0.05 with congruent accuracy above incongruent; partially reproduced when three
-    or four do.
+    have p < 0.05; partially reproduced when three or four do. The direction of the
+    Congruence effect, which the paper does not print, is reported.
 - id: eeg-theta-null
   statement: Cue-locked mid-frontal theta power showed no significant effects of Stimulation,
     Block or Congruency; the Block by Congruence by Stimulation interaction was a tendency (p =
@@ -580,10 +582,13 @@ claims:
     artifact rejection, trials kept, baseline form) are open; the baseline is run as (a)
     decibel, (b) percent change and (c) subtraction, with otherwise standard choices stated
     as assumptions. The d is read as (a) block 3 incongruent trials, active against sham,
-    from the Figure 5 remark on Pavlovian-incongruent cards, or (b) block 3 pooled over
-    congruency. Absences are judged on the paper's test. Reproduced when no main effect and
-    no two-way interaction has p < 0.05 and the three-way interaction is not significant at
-    0.05; not reproduced when any is. The three-way F, its direction and the d are reported.
+    from the Figure 5 remark on Pavlovian-incongruent cards, (b) block 3 pooled over
+    congruency, or (c) block 3 congruent trials (Figure 6 plots d per block and congruence,
+    and the text does not say which panel gives 0.317). Absences are judged on the paper's
+    test. Reproduced when none of the Stimulation, Block and Congruency main effects has p <
+    0.05 and the three-way interaction is not significant at 0.05; not reproduced when any
+    is. The two-way interactions (all p >= 0.05 in Supplementary Table 4), the three-way F,
+    its direction and the d are reported.
   data: dataset
 - id: model-pi
   statement: Relative to block 1, the Pavlovian parameter pi fell in block 2 (MC = -0.233) and
@@ -638,7 +643,10 @@ claims:
     Per participant and block, parameters pi, beta, alpha and b; V and the eight Q values
     updated by prediction error with learning rate alpha; p(Go) a softmax of the weights,
     with beta as its temperature; Block, Stimulation and their interactions entered as
-    group-level regressors. Open, with the readings run, are the form of the Pavlovian term (a)
+    group-level regressors. The Methods list "Block, Manipulation of controllability, HD-tDCS,
+    and their interactions"; controllability is lost in block 2 only, so a separate
+    controllability term would be collinear with the block 2 term, and it is read as that
+    term. Open, with the readings run, are the form of the Pavlovian term (a)
     Go weight only, (b) both weights; the reward (a) feedback only, (b) with go-cost; the
     Block coding (block 1 as reference, the paper's "relative to the first block") with
     Stimulation coded (a) 0 for sham and 1 for active, (b) -0.5 and 0.5; priors and
@@ -800,7 +808,9 @@ claims:
     (randomness of choice) and the Discussion reads its rise as more exploration; whether
     beta multiplies or divides the weights in the softmax is in the lost equations, so both
     are run, and the sign of the result is read in the paper's direction (higher beta, more
-    random choice). Reproduced when, under one reading, the four HDIs exclude zero with the
+    random choice). The block 2 HD-tDCS effect is printed with ER ⊖ = 49.4 beside a positive MC
+    and HDI; the MC and HDI are used and the ER sign is taken as a misprint. Reproduced when,
+    under one reading, the four HDIs exclude zero with the
     paper's signs; partially reproduced when the two block effects or the two HD-tDCS
     effects, but not all four, hold.
 - id: pi-theta-mixed-model
@@ -859,3 +869,18 @@ claims:
     Stimulation by Block term has p < 0.05 in the direction of a larger block 1 to block 3
     rise of pi in the active group, and no term involving theta has p < 0.05 (the paper's
     test, for the absences). Partially reproduced when only one of the two parts holds.
+checks:
+- date: 2026-12-21
+  kind: agent
+  model: claude-opus-5-5
+  ready: true
+  changes:
+  - ppi-stimulation-block2. The criterion said the two-factor PPI model gives the same effects with a different error term; PPI is the mean of RBI and PBS, so the effects not involving Index have the same F and p in both models (Supplementary Table 1 against the Methods' Block by Stimulation design). Corrected.
+  - accuracy-other-effects. The statement said accuracy was higher on congruent than incongruent cards, a direction neither the text nor Supplementary Table 3 prints; it now says accuracy differed by congruence, and the criterion reports the direction instead of requiring it.
+  - eeg-theta-null. The criterion required no significant two-way interaction, which the statement and the quoted text do not claim; it now requires the three main effects to be absent and the three-way interaction not significant, and reports the two-way interactions (all p >= 0.05 in Supplementary Table 4).
+  - eeg-theta-null. Added reading (c), block 3 congruent trials, for the d of 0.317; Figure 6 plots d per block and congruence and the text does not say which comparison gives it.
+  - model-pi. The Methods list "Manipulation of controllability" as a group-level regressor beside Block and HD-tDCS; the criterion did not name it. It now says the term coincides with block 2 and is read as the block 2 term.
+  - model-temperature. Noted that the block 2 HD-tDCS effect is printed with ER ⊖ = 49.4 beside a positive MC and HDI (Results, Model-based analysis, paragraph 4), taken as a misprint of the ER sign.
+  - Open, not settled. The RL model's equations are missing from the flattened text (no PDF), so the form of the Pavlovian term, the reward used in updates, the softmax form, priors and the scale of MC stay readings; an analysis script in OSF:73huk, if any, may settle them.
+  - Open, not settled. The success and control rmANOVAs have df (1,54), one participant fewer than the behavioural sample; who is missing is not said.
+  - Open, not settled. The control rating block 3 effect (d = -0.933, 95% CI [-1.240, 0.652]) looks misprinted and is not used as an expected value; the Supplementary Table 2 Index by Stimulation row (F = 0.011, p = 0.170) is inconsistent and not used.
