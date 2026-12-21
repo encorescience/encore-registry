@@ -1,0 +1,904 @@
+# Claims for Braunwarth & Ferdinand (2026), "Age differences in socio-emotional feedback processing
+# during learning: an ERP study", Frontiers in Aging Neuroscience, doi:10.3389/fnagi.2026.1756618,
+# tested on OSF:qm37x.
+# Written by an agent (model "claude-opus-5-5", Claude Code, runner "GitHub Actions"), 2026-12-21,
+# protocol pilot-20 (docs/protocol.md, Reader).
+#
+# Text read: the version of record as served by Europe PMC (PMC13082964, open access JATS,
+# flattened): main text with Methods, Results, Discussion, Table 1 and the figure legends. The
+# paper has no supplement and cites none. A PsyArXiv preprint (10.31234/osf.io/yxsd5_v2) exists
+# and was not read. No PDF was supplied; no figure values are needed beyond those the text states.
+#
+# Code. The paper links no analysis code; its Data availability statement names only the OSF
+# project (doi:10.17605/OSF.IO/QM37X, the target). Analyses were run in Matlab R2023 with EEGLAB
+# v2021.1 and ERPLAB v8.30 (preprocessing) and in R 4.3.2 (statistics) (Methods, EEG recording and
+# analysis; Data analysis). Any scripts inside the dataset were not read here, as dataset files.
+#
+# Data the paper used. 26 younger adults (13 male, 13 female; mean age 22.6, SD 2.7) and 23 older
+# adults (9 male, 14 female; mean age 71.6, SD 3.6 in Table 1; the abstract gives 71.9, SD 3.60),
+# after excluding 2 younger and 4 older participants. Per participant: MWT-B and DSST scores, and
+# for older adults the MMSE. Task: a probabilistic learning task of 720 trials in four learning
+# blocks (LB1 to LB4) of 180 trials, each block with six new objects of one category to be sorted
+# to key "c" (black truck) or "m" (white truck); each object is linked to strong emotional
+# feedback (happy or disgusted face) or weak emotional feedback (the same faces morphed to 40%
+# emotion); 10% of feedback is invalid; the response window adapts between 600 and 1,500 ms.
+# Measured per trial: object, feedback condition, correct response, response, reaction time,
+# feedback valence shown. EEG: 58 active Ag/AgCl electrodes (10-20 system), ground AFz, left
+# mastoid online reference, EOG, 500 Hz; offline 0.01 to 30 Hz, linked mastoids, 250 Hz, ICA
+# (ICLabel and visual inspection), epochs -100 to 800 ms around feedback, baseline -100 to 0 ms,
+# epochs exceeding 75 microvolts rejected (Methods, EEG recording and analysis).
+#
+# Methods fixed by the paper for every claim.
+#   Behaviour. Accuracy is the relative frequency of correct responses, reaction time the mean
+#   over correct trials (Figure 2 legend, "Mean reaction times"), per participant, feedback
+#   condition and learning block; trials with reaction times under 100 ms are excluded (Methods,
+#   Data analysis, paragraph 1). Mixed ANOVA, Age (between) x Feedback Condition x Learning
+#   Block (within). Learning Block effects are followed up with adjacent comparisons only
+#   (LB1 vs LB2, LB2 vs LB3, LB3 vs LB4).
+#   FRN. Peak-to-peak at FCz, the negativity in the N2 window minus the positivity in the P2
+#   window: younger P2 170-230 ms, N2 230-330 ms; older P2 180-240 ms, N2 240-340 ms. A more
+#   negative value is a larger FRN.
+#   P3b. Mean amplitude 350-550 ms at Fz, Cz and Pz, both groups.
+#   ERP ANOVA. Age x Feedback Condition x Valence (x Channel for the P3b; x Learning Half for the
+#   FRN post-hoc analysis), on each participant's condition averages (Methods, Data analysis,
+#   paragraphs 2 and 3).
+#   All ANOVAs. Greenhouse-Geisser correction "if necessary", epsilon-corrected p with
+#   uncorrected df; partial eta squared; alpha 0.05 (Methods, Data analysis, paragraph 5).
+#   Signs. The printed t values all follow the difference first level minus second level in
+#   alphabetical order (old minus young, LB1 minus LB2, negative minus positive, strong minus weak,
+#   Cz minus Fz, Cz minus Pz, half 1 minus half 2), read from the direction each sentence states;
+#   expected t values carry those signs. This is inferred from the paper's numbers.
+#
+# Details the paper leaves open, used by several claims (each criterion names the ones it uses):
+#   O1 follow-up t-tests. The printed df and Cohen's d fix this where they can: within-group
+#      comparisons use one row per participant and level of every factor not in the comparison
+#      (paired df = participants x those levels - 1, as t(97) for blocks pooled over feedback
+#      condition, t(51) and t(45) for 26 and 23 participants over two levels, t(68) and t(91) for
+#      23 x 3 and 23 x 4 rows); between-group comparisons are Welch t-tests on the same rows
+#      (t(87) to t(96) for 98 rows); d = t / sqrt(rows) paired and t x sqrt(1/n1 + 1/n2)
+#      unpaired matches the printed d in all but the FRN half comparisons. Reading (a), these
+#      pooled rows, is the one the paper's numbers show; (b), each participant's mean over the
+#      pooled levels (df n - 1, Welch on n), is shown as a variant.
+#   O2 Bonferroni. The Methods say Bonferroni corrections were used for post-hoc tests, but the
+#      printed p values are the uncorrected ones for their t and df (t(22) = -2.30 gives p of
+#      about 0.031, printed 0.032; t(22) = -2.20, about 0.039). Readings (a) uncorrected p < 0.05,
+#      as printed; (b) Bonferroni over the comparisons of the follow-up family (three adjacent
+#      blocks; the comparisons within one age group, valence or channel set as the paragraph
+#      reports them).
+#   O3 ANOVA sums of squares. R is named, the function is not. Readings (a) type III with
+#      sum-to-zero contrasts (afex default); (b) type II (ez default). With unequal groups
+#      (26 and 23) between-group terms can differ.
+#   O4 Greenhouse-Geisser. "If necessary" is not defined. Readings (a) when Mauchly's test has
+#      p < 0.05; (b) always for factors with more than two levels.
+#   O5 timeouts in accuracy. Readings (a) trials without a response excluded from the
+#      denominator; (b) counted as incorrect. Invalid-feedback trials are scored against the true
+#      assignment in both.
+#   O6 FRN peaks. Readings (a) the most negative sample in the N2 window and the most positive in
+#      the P2 window of the participant's condition average; (b) ERPLAB local peaks (a sample
+#      larger than its neighbours within 3 samples on each side), with the window extreme as
+#      fallback. The text fixes the window, channel and subtraction, not the peak rule.
+#   O7 learning halves. Readings (a) the experiment's halves, LB1 and LB2 against LB3 and LB4
+#      (the behavioural "quarters" are the learning blocks); (b) the first and second 90 trials
+#      of each block. (a) is the one the text best supports.
+#   O8 valence of an epoch. Readings (a) the valence of the feedback shown (the epoch labels are
+#      "strong emotional positive" and so on); (b) the correctness of the response. (a) is the
+#      one the text supports; (b) is shown as a variant.
+#   O9 artifact rejection. "Epochs exceeding 75 microvolts" does not fix the rule or channels.
+#      Readings (a) absolute voltage beyond +/-75 microvolts at any EEG channel within the epoch;
+#      (b) the same on the analysed channels (FCz, Fz, Cz, Pz) only. The trial counts per
+#      condition and half in Methods, Data analysis, paragraph 3, are the check.
+#   O10 ICA. Components were removed "semi manually" with ICLabel and visual inspection; the
+#      choices are not given. If the dataset holds preprocessed or epoched data, those are used
+#      (reading a); otherwise (b) ICLabel with components removed when labelled eye or muscle with
+#      probability above 0.9, a standard choice stated as an assumption.
+schema_version: 2
+dataset:
+  archive: osf
+  id: qm37x
+paper: doi:10.3389/fnagi.2026.1756618
+claims:
+- id: sample
+  statement: The final sample is 26 younger adults (mean age 22.6, SD 2.7; 13 male, 13 female) and
+    23 older adults (mean age 71.6, SD 3.6; 9 male, 14 female).
+  source: Table 1; Abstract; Methods, Participants, paragraph 1
+  inferred: The ages and sex counts are only in Table 1 (the abstract gives the older mean as 71.9,
+    SD 3.60); the group sizes are in the abstract and the df of every test.
+  expected:
+  - quantity: younger adults
+    value: 26
+    tolerance: 0
+  - quantity: older adults
+    value: 23
+    tolerance: 0
+  - quantity: younger mean age
+    value: 22.6
+    tolerance: 2.26
+    unit: years
+  - quantity: older mean age
+    value: 71.6
+    tolerance: 7.16
+    unit: years
+  criterion: Counts must match exactly; ages within tolerance. Either printed older mean (71.6 or
+    71.9) is accepted.
+- id: cognitive-tests
+  statement: Younger adults score higher than older adults on the DSST (60.7 against 41.5), and
+    older adults higher on the MWT-B (27.6 against 20).
+  source: Methods, Participants, paragraph 1; Table 1
+  quote: "Younger adults outperformed older adults on the DSST [ t (47) = −6.76; p < 0.001, two-tailed], while older adults obtained higher values in the MWT-B [ t (46) = 8.39; p < 0.001, two-tailed]"
+  statistics:
+  - about: DSST, older against younger
+    test: t-test, two-tailed
+    statistic: t(47) = -6.76
+    p: 0.001
+    p_relation: "<"
+    n: 23 older and 26 younger adults
+  - about: MWT-B, older against younger
+    test: t-test, two-tailed
+    statistic: t(46) = 8.39
+    p: 0.001
+    p_relation: "<"
+    n: 48 participants (df 46)
+  expected:
+  - quantity: DSST t, older minus younger
+    value: -6.76
+    tolerance: 0.676
+  - quantity: MWT-B t, older minus younger
+    value: 8.39
+    tolerance: 0.839
+  - quantity: DSST mean, older
+    value: 41.5
+    tolerance: 4.15
+  - quantity: DSST mean, younger
+    value: 60.7
+    tolerance: 6.07
+  - quantity: MWT-B mean, older
+    value: 27.6
+    tolerance: 2.76
+  - quantity: MWT-B mean, younger
+    value: 20
+    tolerance: 2.0
+  criterion: Student's t-tests (df 47 implies equal variances; the MWT-B df of 46 implies one
+    missing score). Reproduced when both differences are significant at p < 0.05 two-tailed in
+    the stated direction and the values are within tolerance.
+- id: acc-learning-block
+  statement: Accuracy increases over the four learning blocks (main effect of Learning Block).
+  source: Results, Behavioral data, Accuracies, paragraph 1; Figure 2
+  quote: "revealed a main effect of Learning Block [ F (3, 141) = 169.36, p < 0.001"
+  statistics:
+  - test: mixed ANOVA, main effect of Learning Block
+    statistic: F(3, 141) = 169.36, partial eta squared 0.78
+    p: 0.001
+    p_relation: "<"
+    n: 49 participants
+  expected:
+  - quantity: F, Learning Block
+    value: 169.36
+    tolerance: 16.94
+  criterion: The behavioural mixed ANOVA on accuracy as fixed in the header, under readings O3,
+    O4 and O5. Reproduced when the Learning Block effect has p < 0.05 with accuracy rising from
+    LB1 to LB4 and F within tolerance under one reading.
+- id: acc-feedback-condition
+  statement: Accuracy is higher after strong than after weak emotional feedback.
+  source: Results, Behavioral data, Accuracies, paragraph 1; Figure 2
+  quote: "a main effect of Feedback Condition [ F (1, 47) = 75.32, p < 0.001, η p 2 = 0.62], revealing better learning after strong than weak emotional feedback"
+  statistics:
+  - test: mixed ANOVA, main effect of Feedback Condition
+    statistic: F(1, 47) = 75.32, partial eta squared 0.62
+    p: 0.001
+    p_relation: "<"
+    n: 49 participants
+  expected:
+  - quantity: F, Feedback Condition
+    value: 75.32
+    tolerance: 7.53
+  criterion: As acc-learning-block, for the Feedback Condition effect, with strong above weak.
+- id: acc-age-interactions
+  statement: Younger adults are more accurate than older adults, and the age difference depends
+    on feedback condition and, jointly, on feedback condition and learning block.
+  source: Results, Behavioral data, Accuracies, paragraph 1
+  quote: "there was a main effect of Age [ F (1, 47) = 19.88, p < 0.001, η p 2 = 0.30], that was qualified by interactions with Feedback Condition [ F (1, 47) = 21.32, p < 0.001"
+  statistics:
+  - about: Age
+    test: mixed ANOVA
+    statistic: F(1, 47) = 19.88, partial eta squared 0.30
+    p: 0.001
+    p_relation: "<"
+  - about: Age x Feedback Condition
+    test: mixed ANOVA
+    statistic: F(1, 47) = 21.32, partial eta squared 0.31
+    p: 0.001
+    p_relation: "<"
+  - about: Age x Learning Block x Feedback Condition
+    test: mixed ANOVA
+    statistic: F(3, 141) = 5.14, partial eta squared 0.10
+    p: 0.002
+  expected:
+  - quantity: F, Age
+    value: 19.88
+    tolerance: 1.99
+  - quantity: F, Age x Feedback Condition
+    value: 21.32
+    tolerance: 2.13
+  - quantity: F, Age x Learning Block x Feedback Condition
+    value: 5.14
+    tolerance: 0.51
+  criterion: As acc-learning-block. Reproduced when all three effects have p < 0.05, younger
+    above older, and the F values are within tolerance under one reading of O3, O4 and O5;
+    partially reproduced when the three are significant but an F is outside tolerance.
+- id: acc-blocks-within-groups
+  statement: In each age group and feedback condition, accuracy rises significantly from LB1 to
+    LB2 and from LB2 to LB3, and does not change from LB3 to LB4.
+  source: Results, Behavioral data, Accuracies, paragraph 2
+  quote: "In younger adults, accuracy significantly increased from LB1 to LB3 after strong as well as weak emotional feedback ... In older adults, the same pattern was found"
+  statistics:
+  - about: younger, strong, LB1 vs LB2
+    test: paired t-test
+    statistic: t(25) = -8.94, d = -1.75
+    p: 0.001
+    p_relation: "<"
+    n: 26 younger adults
+  - about: younger, strong, LB2 vs LB3
+    test: paired t-test
+    statistic: t(25) = -2.97, d = -0.58
+    p: 0.006
+    n: 26 younger adults
+  - about: younger, strong, LB3 vs LB4
+    test: paired t-test
+    p: 0.922
+  - about: younger, weak, LB1 vs LB2
+    test: paired t-test
+    statistic: t(25) = -10.20, d = -2.00
+    p: 0.001
+    p_relation: "<"
+  - about: younger, weak, LB2 vs LB3
+    test: paired t-test
+    statistic: t(25) = -3.82, d = -0.75
+    p: 0.001
+    p_relation: "<"
+  - about: younger, weak, LB3 vs LB4
+    test: paired t-test
+    p: 0.234
+  - about: older, strong, LB1 vs LB2
+    test: paired t-test
+    statistic: t(22) = -10.02, d = -2.09
+    p: 0.001
+    p_relation: "<"
+    n: 23 older adults
+  - about: older, strong, LB2 vs LB3
+    test: paired t-test
+    statistic: t(22) = -2.30, d = -0.48
+    p: 0.032
+  - about: older, strong, LB3 vs LB4
+    test: paired t-test
+    p: 0.408
+  - about: older, weak, LB1 vs LB2
+    test: paired t-test
+    statistic: t(22) = -2.20, d = -0.46
+    p: 0.039
+  - about: older, weak, LB2 vs LB3
+    test: paired t-test
+    statistic: t(22) = -2.28, d = -0.48
+    p: 0.033
+  - about: older, weak, LB3 vs LB4
+    test: paired t-test
+    p: 0.502
+  expected:
+  - quantity: t, younger strong LB1 vs LB2
+    value: -8.94
+    tolerance: 0.89
+  - quantity: t, younger strong LB2 vs LB3
+    value: -2.97
+    tolerance: 0.30
+  - quantity: t, younger weak LB1 vs LB2
+    value: -10.20
+    tolerance: 1.02
+  - quantity: t, younger weak LB2 vs LB3
+    value: -3.82
+    tolerance: 0.38
+  - quantity: t, older strong LB1 vs LB2
+    value: -10.02
+    tolerance: 1.00
+  - quantity: t, older strong LB2 vs LB3
+    value: -2.30
+    tolerance: 0.23
+  - quantity: t, older weak LB1 vs LB2
+    value: -2.20
+    tolerance: 0.22
+  - quantity: t, older weak LB2 vs LB3
+    value: -2.28
+    tolerance: 0.23
+  criterion: Paired t-tests of per-participant accuracy between adjacent blocks within each age
+    group and feedback condition (df 25 and 22, one row per participant), readings O2 and O5.
+    Reproduced when the eight LB1-LB2 and LB2-LB3 comparisons are significant in the stated
+    direction and the four LB3-LB4 comparisons are not (the absence part judged at p < 0.05
+    uncorrected, the paper's printed test), under one reading; partially reproduced when at
+    least six of the eight increases hold. Under O2 (b) the older weak increases (p near 0.04
+    uncorrected) may fail; that reading is shown.
+- id: acc-age-by-block
+  statement: After strong emotional feedback younger adults are more accurate than older adults
+    only in LB1; after weak emotional feedback younger adults are more accurate in all four
+    blocks.
+  source: Results, Behavioral data, Accuracies, paragraph 3; Figure 2
+  quote: "After strong emotional feedback, younger adults showed significantly higher accuracies than older adults in LB1 [ t (44) = −2.88, p = 0.006, d = −0.83]. In contrast, age differences did not reach statistical significance in LB2, LB3 or LB4 (all p -values >0.050). In the weak emotional feedback condition, younger adults consistently outperformed older adults across all learning blocks"
+  statistics:
+  - about: strong, LB1, older against younger
+    test: Welch t-test
+    statistic: t(44) = -2.88, d = -0.83
+    p: 0.006
+  - about: strong, LB2 to LB4
+    test: Welch t-tests
+    p: 0.05
+    p_relation: ">"
+  - about: weak, LB1 to LB4
+    test: Welch t-tests
+    statistic: t(41.1) = -3.84; t(45.3) = -5.17; t(31.8) = -4.74; t(30) = -4.81
+    p: 0.001
+    p_relation: "<"
+    n: 23 older and 26 younger adults
+  expected:
+  - quantity: t, strong LB1
+    value: -2.88
+    tolerance: 0.29
+  - quantity: t, weak LB1
+    value: -3.84
+    tolerance: 0.38
+  - quantity: t, weak LB2
+    value: -5.17
+    tolerance: 0.52
+  - quantity: t, weak LB3
+    value: -4.74
+    tolerance: 0.47
+  - quantity: t, weak LB4
+    value: -4.81
+    tolerance: 0.48
+  criterion: Welch t-tests of per-participant accuracy, older against younger, per feedback
+    condition and block (the fractional df show Welch), readings O2 and O5. Reproduced when the
+    five stated differences are significant with younger higher and the strong LB2 to LB4
+    differences are not significant at p < 0.05 (the paper's printed test); partially
+    reproduced when one of the eight fails.
+- id: rt-age
+  statement: Younger adults respond faster than older adults.
+  source: Results, Behavioral data, Reaction times, paragraph 1; Figure 2
+  quote: "The ANOVA on reaction times revealed a main effect of Age, with younger adults having faster reaction times than older adults [ F (1, 47) = 46.68, p < 0.001"
+  statistics:
+  - test: mixed ANOVA, main effect of Age
+    statistic: F(1, 47) = 46.68, partial eta squared 0.49
+    p: 0.001
+    p_relation: "<"
+    n: 49 participants
+  expected:
+  - quantity: F, Age
+    value: 46.68
+    tolerance: 4.67
+  criterion: The behavioural mixed ANOVA on mean correct reaction times as fixed in the header,
+    readings O3 and O4. Reproduced when the Age effect has p < 0.05, younger faster, F within
+    tolerance under one reading.
+- id: rt-learning-block
+  statement: Reaction times decrease from LB1 to LB4, with each adjacent step significant.
+  source: Results, Behavioral data, Reaction times, paragraph 1
+  quote: "a main effect of Learning Block [ F (3, 141) = 42.07, p < 0.001, η p 2 = 0.47], with decreasing reaction times from LB1 to LB4"
+  statistics:
+  - test: mixed ANOVA, main effect of Learning Block
+    statistic: F(3, 141) = 42.07, partial eta squared 0.47
+    p: 0.001
+    p_relation: "<"
+  - about: LB1 vs LB2
+    test: paired t-test
+    statistic: t(97) = 7.79, d = 0.78
+    p: 0.001
+    p_relation: "<"
+    n: 98 rows (49 participants x 2 feedback conditions)
+  - about: LB2 vs LB3
+    test: paired t-test
+    statistic: t(97) = 5.11, d = 0.52
+    p: 0.001
+    p_relation: "<"
+  - about: LB3 vs LB4
+    test: paired t-test
+    statistic: t(97) = 2.23, d = 0.23
+    p: 0.028
+  expected:
+  - quantity: F, Learning Block
+    value: 42.07
+    tolerance: 4.21
+  - quantity: t, LB1 vs LB2
+    value: 7.79
+    tolerance: 0.78
+  - quantity: t, LB2 vs LB3
+    value: 5.11
+    tolerance: 0.51
+  - quantity: t, LB3 vs LB4
+    value: 2.23
+    tolerance: 0.22
+  criterion: As rt-age for the Learning Block effect; adjacent paired t-tests under O1 (a), one
+    row per participant and feedback condition, both age groups (df 97), with O2. Reproduced
+    when the effect and all three steps are significant with reaction times decreasing, and the
+    values are within tolerance under one reading; partially reproduced when LB3 vs LB4 alone
+    fails (it does under O2 (b) with three comparisons only if p exceeds 0.0167).
+- id: rt-feedback-condition
+  statement: Reaction times are faster after strong than weak emotional feedback in both age
+    groups, with a larger effect in older adults (Age x Feedback Condition interaction).
+  source: Results, Behavioral data, Reaction times, paragraph 1; Figure 2
+  quote: "Resolving the interaction resulted in both age groups having significantly faster reaction times after strong than weak emotional feedback [older adults: t (91) = −8.58, p < 0.001, d = 0.89; younger adults: t (103) = −6.63, p < 0.001, d = 0.65], with a larger effect size for older than younger adults"
+  statistics:
+  - about: Feedback Condition
+    test: mixed ANOVA
+    statistic: F(1, 47) = 64.95, partial eta squared 0.58
+    p: 0.001
+    p_relation: "<"
+  - about: Age x Feedback Condition
+    test: mixed ANOVA
+    statistic: F(1, 47) = 10.88, partial eta squared 0.19
+    p: 0.002
+  - about: strong against weak, older; younger
+    test: paired t-tests
+    statistic: t(91) = -8.58, d = 0.89; t(103) = -6.63, d = 0.65
+    p: 0.001
+    p_relation: "<"
+    n: 92 rows (23 older x 4 blocks); 104 rows (26 younger x 4 blocks)
+  expected:
+  - quantity: F, Feedback Condition
+    value: 64.95
+    tolerance: 6.50
+  - quantity: F, Age x Feedback Condition
+    value: 10.88
+    tolerance: 1.09
+  - quantity: t, older strong vs weak
+    value: -8.58
+    tolerance: 0.86
+  - quantity: t, younger strong vs weak
+    value: -6.63
+    tolerance: 0.66
+  criterion: As rt-age; paired t-tests under O1 (a), one row per participant and block (df 91
+    and 103), with O2. Reproduced when both ANOVA effects are significant, both groups are faster
+    after strong feedback, the older group's |d| exceeds the younger's, and the values are within
+    tolerance under one reading.
+- id: frn-age
+  statement: Older adults show a larger peak-to-peak FRN than younger adults.
+  source: Results, Electrophysiological data, Peak-to-peak FRN, paragraph 1; Figures 3 and 4
+  quote: "The peak-to-peak FRN ANOVA model yielded an effect of Age, with older adults exhibiting a larger peak-to-peak FRN than younger adults [ F (1, 47) = 16.15, p < 0.001"
+  statistics:
+  - test: mixed ANOVA, main effect of Age
+    statistic: F(1, 47) = 16.15, partial eta squared 0.25
+    p: 0.001
+    p_relation: "<"
+    n: 23 older and 26 younger adults
+  expected:
+  - quantity: F, Age
+    value: 16.15
+    tolerance: 1.62
+  criterion: The FRN measure and ANOVA (Age x Feedback Condition x Valence) as fixed in the
+    header, readings O3, O6, O8, O9 and O10. Reproduced when the Age effect has p < 0.05 with
+    the older FRN more negative and F within tolerance under one reading; partially reproduced
+    when significant but F outside tolerance.
+- id: frn-no-condition-effects
+  statement: The peak-to-peak FRN shows no effect other than Age, in particular no main effect of
+    Feedback Condition (p = 0.058) or of Valence and no interaction with Feedback Condition.
+  source: Results, Electrophysiological data, Peak-to-peak FRN, paragraphs 1 and 2
+  quote: "No other effects reached significance. Importantly, neither a significant main effect for Feedback Condition ( p = 0.058) nor significant interactions with this factor were found (all p -values >0.09)."
+  statistics:
+  - about: Feedback Condition
+    test: mixed ANOVA
+    p: 0.058
+  - about: interactions with Feedback Condition
+    test: mixed ANOVA
+    p: 0.09
+    p_relation: ">"
+  criterion: A claim of absence, judged on the paper's test, the FRN mixed ANOVA of frn-age at
+    alpha 0.05, reading O3 (a) with O6 (a), O8 (a), O9 (a) and O10 as available. Reproduced when
+    no effect other than Age has p < 0.05; not reproduced when any does. The F and p of every
+    effect, and the Feedback Condition p (paper 0.058), are reported.
+- id: frn-halves-anova
+  statement: With Learning Half added, the FRN shows a main effect of Age, an Age x Valence
+    interaction, and an Age x Valence x Learning Half interaction.
+  source: Results, Electrophysiological data, Peak-to-peak FRN, paragraph 2; Methods, Data
+    analysis, paragraph 3
+  quote: "Doing so revealed again the main effect of Age [ F (1, 47) = 12.77, p < 0.001, η p 2 = 0.21], an interaction between Age and Valence [ F (1, 47) = 7.80, p = 0.008, η p 2 = 0.13], and Age, Valence and Learning Half [ F (1, 47) = 21.18, p < 0.001"
+  statistics:
+  - about: Age
+    test: mixed ANOVA
+    statistic: F(1, 47) = 12.77, partial eta squared 0.21
+    p: 0.001
+    p_relation: "<"
+  - about: Age x Valence
+    test: mixed ANOVA
+    statistic: F(1, 47) = 7.80, partial eta squared 0.13
+    p: 0.008
+  - about: Age x Valence x Learning Half
+    test: mixed ANOVA
+    statistic: F(1, 47) = 21.18, partial eta squared 0.31
+    p: 0.001
+    p_relation: "<"
+  expected:
+  - quantity: F, Age
+    value: 12.77
+    tolerance: 1.28
+  - quantity: F, Age x Valence
+    value: 7.80
+    tolerance: 0.78
+  - quantity: F, Age x Valence x Learning Half
+    value: 21.18
+    tolerance: 2.12
+  - quantity: mean included trials, younger, strong positive, half 1
+    value: 130.73
+    tolerance: 17.68
+  - quantity: mean included trials, older, weak negative, half 2
+    value: 49.48
+    tolerance: 27.02
+  criterion: FRN per participant, feedback condition, valence and learning half; mixed ANOVA Age
+    x Feedback Condition x Valence x Learning Half; readings O3, O6, O7, O8, O9, O10. The trial
+    counts (tolerance the reported SD) check the epoching and rejection; all eight counts per
+    group in Methods, Data analysis, paragraph 3, are reported. Reproduced when the three
+    effects are significant and their F within tolerance under one reading; partially
+    reproduced when all three are significant but an F is outside tolerance.
+- id: frn-halves-age-differences
+  statement: In the first learning half older adults show larger FRNs than younger adults after
+    negative and positive feedback; in the second half the age difference remains for positive
+    feedback but not for negative feedback.
+  source: Results, Electrophysiological data, Peak-to-peak FRN, paragraph 2
+  quote: "During the first learning half, older adults showed significantly larger FRN amplitudes than younger adults following both negative feedback ... In the second learning half, no significant age difference was observed for negative feedback ( p = 0.26). In contrast, for positive feedback, older adults continued to exhibit significantly larger FRN amplitudes than younger adults"
+  statistics:
+  - about: half 1, negative; half 1, positive; half 2, positive (older against younger)
+    test: Welch t-tests
+    statistic: t(87) = -4.98, d = -1.01; t(83.9) = -4.72, d = -0.96; t(94.6) = -6.05, d = -1.22
+    p: 0.001
+    p_relation: "<"
+    n: 98 rows (49 participants x 2 feedback conditions)
+  - about: half 2, negative
+    test: Welch t-test
+    p: 0.26
+  expected:
+  - quantity: t, half 1 negative
+    value: -4.98
+    tolerance: 0.50
+  - quantity: t, half 1 positive
+    value: -4.72
+    tolerance: 0.47
+  - quantity: t, half 2 positive
+    value: -6.05
+    tolerance: 0.61
+  criterion: Welch t-tests of FRN, older against younger, per valence and half, under O1 (a) (one
+    row per participant and feedback condition) with O2, O6, O7, O8, O9, O10. Reproduced when the
+    three differences are significant with the older FRN more negative, within tolerance, and the
+    half 2 negative difference is not significant at p < 0.05 (the paper's test), under one
+    reading.
+- id: frn-halves-older
+  statement: In older adults the FRN after negative feedback is larger in the first than the
+    second half, with no change for positive feedback; valence does not differ in the first half,
+    and in the second half the FRN is larger after positive than negative feedback.
+  source: Results, Electrophysiological data, Peak-to-peak FRN, paragraph 3; Figure 5
+  quote: "In older adults, FRN amplitudes were significantly larger in Learning Half 1 than in Learning Half 2 following negative feedback [ t (45) = −3.29, p = 0.002, d = −0.27]. No significant change across learning halves was observed for positive feedback ( p = 0.208). In Learning Half 1, there was no significant difference between positive and negative feedback for older adults ( p = 0.395), while this age group showed a larger FRN after positive than negative feedback in Learning Half 2"
+  statistics:
+  - about: negative, half 1 vs half 2
+    test: paired t-test
+    statistic: t(45) = -3.29, d = -0.27
+    p: 0.002
+    n: 46 rows (23 older x 2 feedback conditions)
+  - about: positive, half 1 vs half 2
+    test: paired t-test
+    p: 0.208
+  - about: half 1, negative vs positive
+    test: paired t-test
+    p: 0.395
+  - about: half 2, negative vs positive
+    test: paired t-test
+    statistic: t(45) = 2.91, d = 0.31
+    p: 0.006
+  expected:
+  - quantity: t, negative half 1 vs half 2
+    value: -3.29
+    tolerance: 0.33
+  - quantity: t, half 2 negative vs positive
+    value: 2.91
+    tolerance: 0.29
+  criterion: Paired t-tests within older adults under O1 (a) (df 45), with O2, O6, O7, O8, O9,
+    O10. Reproduced when the two stated differences are significant in the stated direction
+    within tolerance and the two null comparisons are not significant at p < 0.05 (the paper's
+    test), under one reading; partially reproduced when one of the four fails. The printed d do
+    not equal t / sqrt(46); d is reported, not judged.
+- id: frn-halves-younger
+  statement: In younger adults the FRN after negative feedback is larger in the second than the
+    first half, with no significant change for positive feedback; valence does not differ in the
+    first half, and in the second half the FRN is larger after negative than positive feedback.
+  source: Results, Electrophysiological data, Peak-to-peak FRN, paragraph 3; Figure 5
+  quote: "In younger adults, FRN amplitudes differed significantly across learning halves following negative feedback, with larger amplitudes in Learning Half 2 than in Learning Half 1 [ t (51) = 2.65, p = 0.011, d = 0.44]. For positive feedback, the difference did not reach significance ( p = 0.078)."
+  statistics:
+  - about: negative, half 1 vs half 2
+    test: paired t-test
+    statistic: t(51) = 2.65, d = 0.44
+    p: 0.011
+    n: 52 rows (26 younger x 2 feedback conditions)
+  - about: positive, half 1 vs half 2
+    test: paired t-test
+    p: 0.078
+  - about: half 1, negative vs positive
+    test: paired t-test
+    p: 0.415
+  - about: half 2, negative vs positive
+    test: paired t-test
+    statistic: t(51) = -4.27, d = -0.63
+    p: 0.001
+    p_relation: "<"
+  expected:
+  - quantity: t, negative half 1 vs half 2
+    value: 2.65
+    tolerance: 0.27
+  - quantity: t, half 2 negative vs positive
+    value: -4.27
+    tolerance: 0.43
+  criterion: As frn-halves-older, within younger adults (df 51).
+- id: p3b-age
+  statement: Older adults show larger mean P3b amplitudes than younger adults.
+  source: Results, Electrophysiological data, P3b, paragraph 1; Figures 6 and 7
+  quote: "The P3b ANOVA model (please see Figures 6 and 7 ) yielded a significant main effect of Age [ F (1, 47) = 18.98, p < 0.001, η p 2 = 0.29], with older adults showing larger mean P3b amplitudes than younger adults."
+  statistics:
+  - test: mixed ANOVA, main effect of Age
+    statistic: F(1, 47) = 18.98, partial eta squared 0.29
+    p: 0.001
+    p_relation: "<"
+    n: 23 older and 26 younger adults
+  expected:
+  - quantity: F, Age
+    value: 18.98
+    tolerance: 1.90
+  criterion: The P3b measure and ANOVA (Age x Feedback Condition x Valence x Channel) as fixed in
+    the header, readings O3, O4, O8, O9, O10. Channel enters as a three-level factor (the
+    printed df are 2 and 94); its repeated contrast (Fz vs Cz, Cz vs Pz) is reported as well.
+    Reproduced when the Age effect is significant with older larger and F within tolerance under
+    one reading.
+- id: p3b-omnibus-effects
+  statement: The P3b ANOVA shows main effects of Valence and Channel, and interactions Age x
+    Feedback Condition, Valence x Feedback Condition, Valence x Channel, Age x Valence x Channel
+    and Age x Feedback Condition x Channel.
+  source: Results, Electrophysiological data, P3b, paragraph 1
+  quote: "In addition, main effects for Valence [ F (1, 47) = 54.16, p < 0.001, η p 2 = 0.54] and Channel [ F (2, 94) = 25.79, p < 0.001, η p 2 = 0.35] were observed. Further, two-way interactions between Age and Feedback Condition ... Last, interactions between Age, Valence, and Channel [ F (2, 94) = 14.67, p < 0.001, η p 2 = 0.24] and Age, Feedback Condition, and Channel [ F (2, 94) = 3.64, p = 0.030, η p 2 = 0.07] were revealed."
+  statistics:
+  - about: Valence; Channel
+    test: mixed ANOVA
+    statistic: F(1, 47) = 54.16; F(2, 94) = 25.79
+    p: 0.001
+    p_relation: "<"
+  - about: Age x Feedback Condition
+    test: mixed ANOVA
+    statistic: F(1, 47) = 7.68, partial eta squared 0.14
+    p: 0.008
+  - about: Valence x Feedback Condition
+    test: mixed ANOVA
+    statistic: F(1, 47) = 9.79, partial eta squared 0.17
+    p: 0.003
+  - about: Valence x Channel; Age x Valence x Channel
+    test: mixed ANOVA
+    statistic: F(2, 94) = 11.94; F(2, 94) = 14.67
+    p: 0.001
+    p_relation: "<"
+  - about: Age x Feedback Condition x Channel
+    test: mixed ANOVA
+    statistic: F(2, 94) = 3.64, partial eta squared 0.07
+    p: 0.030
+  expected:
+  - quantity: F, Valence
+    value: 54.16
+    tolerance: 5.42
+  - quantity: F, Channel
+    value: 25.79
+    tolerance: 2.58
+  - quantity: F, Age x Feedback Condition
+    value: 7.68
+    tolerance: 0.77
+  - quantity: F, Valence x Feedback Condition
+    value: 9.79
+    tolerance: 0.98
+  - quantity: F, Valence x Channel
+    value: 11.94
+    tolerance: 1.19
+  - quantity: F, Age x Valence x Channel
+    value: 14.67
+    tolerance: 1.47
+  - quantity: F, Age x Feedback Condition x Channel
+    value: 3.64
+    tolerance: 0.36
+  criterion: The ANOVA of p3b-age, same readings. Reproduced when all seven effects are
+    significant and within tolerance under one reading; partially reproduced when at least five
+    are significant.
+  depends_on:
+  - p3b-age
+- id: p3b-age-by-valence-and-condition
+  statement: Older adults have larger P3b amplitudes than younger adults at Fz, Cz and Pz, for
+    negative and positive feedback and for strong and weak emotional feedback.
+  source: Results, Electrophysiological data, P3b, paragraph 2; Figure 8A and 8B
+  quote: "significant age-related differences were found at all three electrodes for negative and positive feedback, resulting in older adults having larger P3b amplitudes than younger adults"
+  statistics:
+  - about: Fz negative, Fz positive, Cz negative, Cz positive, Pz positive (older against younger)
+    test: Welch t-tests
+    statistic: t(94.60) = 5.11; t(95.80) = 6.33; t(94.80) = 3.91; t(96) = 6.32; t(95.10) = 8.48
+    p: 0.001
+    p_relation: "<"
+    n: 98 rows (49 participants x 2 feedback conditions)
+  - about: Pz negative (older against younger)
+    test: Welch t-test
+    statistic: t(78.40) = 3.16, d = 0.63
+    p: 0.002
+  - about: strong Fz, Cz, Pz; weak Fz, Cz, Pz
+    test: Welch t-tests, older against younger
+    statistic: t(94.80) = 6.15; t(94.80) = 5.18; t(81) = 5.17; t(95.90) = 4.73; t(95.80) = 4.06; t(86.70) = 4.26
+    p: 0.001
+    p_relation: "<"
+    n: 98 rows (49 participants x 2 valences)
+  expected:
+  - quantity: t, Fz negative
+    value: 5.11
+    tolerance: 0.51
+  - quantity: t, Fz positive
+    value: 6.33
+    tolerance: 0.63
+  - quantity: t, Cz negative
+    value: 3.91
+    tolerance: 0.39
+  - quantity: t, Cz positive
+    value: 6.32
+    tolerance: 0.63
+  - quantity: t, Pz negative
+    value: 3.16
+    tolerance: 0.32
+  - quantity: t, Pz positive
+    value: 8.48
+    tolerance: 0.85
+  - quantity: t, strong Fz
+    value: 6.15
+    tolerance: 0.62
+  - quantity: t, strong Cz
+    value: 5.18
+    tolerance: 0.52
+  - quantity: t, strong Pz
+    value: 5.17
+    tolerance: 0.52
+  - quantity: t, weak Fz
+    value: 4.73
+    tolerance: 0.47
+  - quantity: t, weak Cz
+    value: 4.06
+    tolerance: 0.41
+  - quantity: t, weak Pz
+    value: 4.26
+    tolerance: 0.43
+  criterion: Welch t-tests of P3b mean amplitude, older against younger, per channel and valence
+    (rows per participant and feedback condition) and per channel and feedback condition (rows
+    per participant and valence), O1 (a), with O2, O8, O9, O10. Reproduced when all twelve are
+    significant with older larger and within tolerance under one reading; partially reproduced
+    when all are significant but some t outside tolerance, or ten or eleven are significant.
+  depends_on:
+  - p3b-omnibus-effects
+- id: p3b-younger
+  statement: In younger adults the P3b is parietally focused (Pz > Cz > Fz) for both valences,
+    larger after negative than positive feedback at every electrode with effect sizes growing
+    from frontal to parietal, and not modulated by emotional intensity.
+  source: Results, Electrophysiological data, P3b, paragraph 3; Discussion, Working memory
+    updating, paragraphs 3 and 4; Figure 8A
+  quote: "In addition, P3b amplitudes were larger for negative relative to positive feedback at all electrode sites [Fz: t (51) =3.96, p < 0.001, d = 0.55; Cz: t (51) = 6.61, p < 0.001, d = 0.92; Pz t (51) = 8.37, p < 0.001, d = 1.16] with effect sizes increasing from frontal to parietal electrode sites"
+  statistics:
+  - about: Valence; Channel; Valence x Channel
+    test: repeated-measures ANOVA, younger adults
+    statistic: F(1, 25) = 29.64; F(2, 50) = 17.29; F(2, 50) = 18.85
+    p: 0.001
+    p_relation: "<"
+    n: 26 younger adults
+  - about: Cz vs Pz, negative
+    test: paired t-test
+    statistic: t(51) = -4.73, d = -0.66
+    p: 0.001
+    p_relation: "<"
+  - about: Cz vs Pz, positive
+    test: paired t-test
+    statistic: t(51) = -3.35, d = -0.47
+    p: 0.002
+  - about: Cz vs Fz, negative; positive
+    test: paired t-tests
+    statistic: t(51) = 7.04, d = 0.98; t(51) = 4.18, d = 0.58
+    p: 0.001
+    p_relation: "<"
+  - about: negative vs positive at Fz, Cz, Pz
+    test: paired t-tests
+    statistic: t(51) = 3.96, d = 0.55; t(51) = 6.61, d = 0.92; t(51) = 8.37, d = 1.16
+    p: 0.001
+    p_relation: "<"
+  expected:
+  - quantity: F, Valence (younger)
+    value: 29.64
+    tolerance: 2.96
+  - quantity: F, Channel (younger)
+    value: 17.29
+    tolerance: 1.73
+  - quantity: F, Valence x Channel (younger)
+    value: 18.85
+    tolerance: 1.89
+  - quantity: t, negative vs positive at Fz
+    value: 3.96
+    tolerance: 0.40
+  - quantity: t, negative vs positive at Cz
+    value: 6.61
+    tolerance: 0.66
+  - quantity: t, negative vs positive at Pz
+    value: 8.37
+    tolerance: 0.84
+  criterion: Repeated-measures ANOVA within younger adults, Feedback Condition x Valence x
+    Channel, then paired t-tests under O1 (a) (rows per participant and feedback condition, df
+    51), with O2, O3, O4, O8, O9, O10. Reproduced when the three ANOVA effects are significant,
+    the four channel steps and three valence comparisons are significant in the stated direction
+    with |t| rising Fz < Cz < Pz, the values are within tolerance under one reading, and no effect
+    involving Feedback Condition is significant (the absence part judged on this ANOVA at p <
+    0.05, as the Discussion states it). Partially reproduced when the effects hold but an effect
+    of Feedback Condition is significant or a value is outside tolerance.
+  depends_on:
+  - p3b-age
+- id: p3b-older
+  statement: In older adults the P3b has a parietal distribution in all conditions and is larger
+    after negative than positive feedback; after negative feedback it is larger for strong than
+    weak emotional feedback, while after positive feedback the two do not differ.
+  source: Results, Electrophysiological data, P3b, paragraph 4; Figure 9
+  quote: "After negative feedback, the mean P3b was larger after strong than weak emotional feedback [ t (68) = 5.13, p < 0.001, d = 0.62], whereas after positive feedback, no such difference was found ( p = 0.202)."
+  statistics:
+  - about: Channel
+    test: repeated-measures ANOVA, older adults
+    statistic: F(2, 44) = 9.14, partial eta squared 0.30
+    p: 0.001
+    p_relation: "<"
+    n: 23 older adults
+  - about: Valence
+    test: repeated-measures ANOVA, older adults
+    statistic: F(1, 22) = 27.86, partial eta squared 0.56
+    p: 0.001
+    p_relation: "<"
+  - about: Valence x Feedback Condition
+    test: repeated-measures ANOVA, older adults
+    statistic: F(1, 22) = 12.25, partial eta squared 0.36
+    p: 0.002
+  - about: Fz vs Cz; Cz vs Pz
+    test: paired t-tests
+    statistic: t(91) = 5.26, d = 0.55; t(91) = -4.75, d = 0.49
+    p: 0.001
+    p_relation: "<"
+    n: 92 rows (23 older x 2 feedback conditions x 2 valences)
+  - about: negative, strong vs weak
+    test: paired t-test
+    statistic: t(68) = 5.13, d = 0.62
+    p: 0.001
+    p_relation: "<"
+    n: 69 rows (23 older x 3 channels)
+  - about: positive, strong vs weak
+    test: paired t-test
+    p: 0.202
+  - about: negative vs positive, strong; weak
+    test: paired t-tests
+    statistic: t(68) = 10.2, d = 1.23; t(68) = 4.19, d = 0.50
+    p: 0.001
+    p_relation: "<"
+  expected:
+  - quantity: F, Channel (older)
+    value: 9.14
+    tolerance: 0.91
+  - quantity: F, Valence (older)
+    value: 27.86
+    tolerance: 2.79
+  - quantity: F, Valence x Feedback Condition (older)
+    value: 12.25
+    tolerance: 1.23
+  - quantity: t, negative strong vs weak
+    value: 5.13
+    tolerance: 0.51
+  - quantity: t, strong negative vs positive
+    value: 10.2
+    tolerance: 1.02
+  - quantity: t, weak negative vs positive
+    value: 4.19
+    tolerance: 0.42
+  criterion: Repeated-measures ANOVA within older adults, Feedback Condition x Valence x Channel,
+    then paired t-tests under O1 (a) (channel steps on rows per participant, feedback condition
+    and valence, df 91; feedback and valence comparisons on rows per participant and channel,
+    df 68), with O2, O3, O4, O8, O9, O10. Reproduced when the three ANOVA effects, both channel
+    steps (Cz above Fz, Pz above Cz), the negative strong-weak difference and both valence
+    differences are significant in the stated direction within tolerance, and the positive
+    strong-weak difference is not significant at p < 0.05 (the paper's test), under one reading;
+    partially reproduced when the Valence x Feedback Condition pattern holds but another part
+    fails.
+  depends_on:
+  - p3b-age
