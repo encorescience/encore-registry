@@ -1,0 +1,41 @@
+# Questions from attempt obando-2025-01 (author-revise-1, 2026-12-21) about the claims file
+# claims/obando-2025.yaml. Each is asked under docs/protocol.md, Author, step 1.6, and "Hand over for
+# verification": the round-1 verifier reported it, and the attempt tests the claims as the file
+# has them.
+paper: doi:10.1073/pnas.2416720122
+questions:
+- claim: figs21-decaying-threshold-block2
+  asked: 2026-12-21
+  question: The criterion reads "qualitatively matched" as three conditions, the third being that model
+    and data have the same order of conditions at the start of Block 2. Does the paper's "qualitatively
+    matched" include that order? The paper's own Fig. S21 model, run from its code
+    (model_v_data_plots.ipynb, the Block 2 cell, with the parameters in that cell), gives first-bin
+    decision times 0.868, 0.975 and 0.932 s at 5, 10 and 15%, so 10% above 15%, while the data give
+    5 < 10 < 15%. If the paper's figure shows this mismatch, the order is not part of what the paper
+    calls a qualitative match, and the criterion would rest on error rates near 0.5 and decision
+    times falling over Block 2.
+  passage: SI Methods, Parameters of EVCL-LDDM, paragraph 3 - "To model the decrease in decision times
+    in the absence of learning, we additionally implemented a threshold that decays towards an
+    instantaneously reward-rate optimal threshold (see (7)). With these minimal adjustments, we were
+    able to obtain simulation results that qualitatively matched the ... Block 2 data (Fig. S21e-g)."
+    The Fig. S21 legend describes panels g and h as error rates and decision times across trials and
+    says nothing about the order of conditions.
+  why: The attempt's model equals the paper's code exactly, and the third condition is the only one
+    that fails under the looser reading of "near 0.5" (the data's error rates are near 0.5 in all 24
+    bins under it, and decision times fall in model and data). The outcome is partially_reproduced
+    as the file stands; without the order condition it would be reproduced. The order also depends
+    on Block 1 starting thresholds (0.98, 1.08, 1.07) that come from the code's qualitative fit and
+    are not in Tables S8 or S10.
+- claim: figs6-lapses-long-decision-times
+  asked: 2026-12-21
+  question: The criterion calls accuracy near chance when the 95% CI of the error rate "includes 0.5
+    or lies within 0.05 of it". Does "lies within 0.05 of it" mean the whole interval lies inside
+    0.45 to 0.55, or that the interval comes within 0.05 of 0.5 (its nearest end)? The paper itself
+    says only "around chance" (SI Fig. S6).
+  passage: SI Supplemental Discussion, On Lapse Rates and the Effect of Decision Time on Learning,
+    paragraph 2 - "it is clear that across conditions, accuracy is ... around chance above decision
+    times greater than 1.5 seconds."
+  why: The error rates on trials above 1.5 s are 0.466, 0.436 and 0.428 (binomial 95% CIs 0.436 to
+    0.496, 0.406 to 0.466, 0.394 to 0.462). Under the first reading no condition is near chance and
+    the outcome is partially_reproduced; under the second all three are and it would be reproduced.
+    The attempt adopted the first, the literal one, as an assumption.

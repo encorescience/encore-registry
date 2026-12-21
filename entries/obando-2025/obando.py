@@ -228,7 +228,8 @@ def _ddm(A, ci, co, w, z):
 
 def _opc_target(er, task):
     q = task.q
-    er = min(er, 0.499)
+    if er >= 0.5:  # as greedy_zpol and descriptive_zpol: only an error rate of 0.5 or more is reset
+        er = 0.499
     return (1 + q) * (((1 / er - q / (1 - er)) / np.log((1 - er) / er) + (1 - q) / (1 - 2 * er))
                       ** (-1)) * (task.D + task.Dp + task.T0)
 
@@ -287,6 +288,62 @@ def dt_er(A, w0, ci, co, z):
 # in model_v_data_plots.ipynb (z015 = 1.07, z010 = 1.08, z05 = 0.98).
 TABLE_S8 = dict(A={5: 0.62, 10: 0.67, 15: 1.13}, w0={5: 0.07, 10: 0.32, 15: 0.37},
                 z0={5: 0.98, 10: 1.08, 15: 1.07}, ci=0.96, co=1.05, lr=0.03, dt=25, nsteps=8)
+
+
+# ---------------------------------------------------------------- the paper's own code
+
+def notebook_cells(path):
+    """The code cells of one of the project's notebooks: (index, source, stored text output)."""
+    nb = json.loads(read_bytes(path))
+    out = []
+    for i, c in enumerate(nb["cells"]):
+        if c["cell_type"] != "code":
+            continue
+        txt = []
+        for o in c.get("outputs", []):
+            t = o.get("text") or o.get("data", {}).get("text/plain") or []
+            txt.append("".join(t))
+        out.append((i, "".join(c["source"]), "\n".join(txt)))
+    return out
+
+
+class _TorchStandIn:
+    """The few torch calls model_reduction.py makes (exp, tanh, ones, zeros, tensor, max), done in
+    numpy, so that the paper's own model code can run here without torch. The arithmetic is the
+    same; torch would compute it in float32 (the code's stored outputs are float32)."""
+    exp = staticmethod(np.exp)
+    tanh = staticmethod(np.tanh)
+
+    @staticmethod
+    def ones(n):
+        return np.ones(n)
+
+    @staticmethod
+    def zeros(n):
+        return np.zeros(n)
+
+    @staticmethod
+    def tensor(x):
+        return np.asarray(x, dtype=float)
+
+    @staticmethod
+    def max(a, b):
+        return np.maximum(a, b)
+
+
+def original_model():
+    """Run the paper's model_reduction.py and model_funcs.py (as model_v_data_plots.ipynb does with
+    execfile) with numpy in place of torch; returns their namespace (run_model,
+    calc_z0_max_for_A_w0, calc_DT_ER, ...). Only the torch import lines are removed."""
+    ns = dict(np=np, pd=pd, minimize_scalar=minimize_scalar, torch=_TorchStandIn,
+              Variable=lambda x, requires_grad=False: x)
+    for path in ("model_reduction.py", "model_funcs.py"):
+        src = read_bytes(path).decode()
+        src = "\n".join(l for l in src.splitlines()
+                        if not l.startswith(("import torch", "from torch")))
+        exec(compile(src, path, "exec"), ns)
+    ns["numpify"] = lambda x: np.vstack([np.atleast_1d(np.asarray(t, dtype=float)) for t in x])
+    return ns
 
 
 # Pinned files: path -> (OSF file id, version, size in bytes, sha256), from the registry's target
@@ -780,4 +837,24 @@ PINS = {
         '040b7dc7da1ad39f3815090705afe47f6a9efad10c3421cbbfff24f279680687'),
     'rawdata/zznbkiblwsjfwlx1ide7a8m4.json': ('67f067a6990e1ea10f829a7a', 1, 878610,
         '84a09a326901cd064779546d08058742c4cddb57dbbce8c8c95dcdf3b7449c12'),
+    'fit_hddm_angle_fixedtheta_block1.ipynb': ('67f06841990e1ea10f829aa7', 1, 32093,
+        'e24f1345031dd978b865ec4f0d3bc8e85ecc0468718d5ea1affa56888d0a7186'),
+    'fit_hddm_angle_fixedtheta_block2.ipynb': ('67f0684100426af8c7cf7713', 1, 44596,
+        '68c615bc11b6d71b8d4cfb9ceca231adb227c649e7254f7a8e49bd9141753ca8'),
+    'fit_hddm_angle_fixedtheta_cohandtrial_block1.ipynb': ('67f06843c80a039bc56ddf27', 1, 40890,
+        '074723a1ebe037a4808cff91bbabf54c9fcb8fef6891e752db1626c7a2faa22b'),
+    'fit_hddm_angle_vartheta_block2.ipynb': ('67f06845b12e6f5c56b254e1', 1, 45702,
+        '05b4c49c3e048db42324fc76a78b30f1da3a9642e8fbc9a44dc3860724777d1f'),
+    'fit_hddm_ddm_1thruXtrials_block2.ipynb': ('67f06846b5a6ab19926de2c4', 1, 45136,
+        '2541e69f9dbb1dd4bb0d33127a429ff4d9c21d057ece086ca03d35ce5cb79515'),
+    'fit_hddm_ddm_25trials_block2.ipynb': ('67f0684924b06fc06e829a56', 1, 44813,
+        '8322015d1c28d6ba04928965f64f57a25b83699221ceaeca6196782849941f48'),
+    'fit_hddm_ddm_nointeraction_block2.ipynb': ('67f0684db5a6ab19926de2c7', 1, 45186,
+        '97964cd80fc2202dd444317f612b0e5d0da975b476cb968324d156b2fc1b2973'),
+    'model_funcs.py': ('67f0686a82af687e938b83fb', 1, 14008,
+        '2973a458a779f336a1b7b2226ad40cce51c9663bab9e09234d14dd07c75488b1'),
+    'model_reduction.py': ('67f0686cb2867b70b96de057', 1, 11589,
+        'c991d313cfb58e3102ed5f33c195ff1bb41c41b5f2907d41495bf6caaa781879'),
+    'model_v_data_plots.ipynb': ('67f0686fe9419016c28b818c', 1, 1077218,
+        '675bdf0ad2cb0ddf8ea7638d7af58f0de8bea093beec3a9a4e1ee94cf9c2a7eb'),
 }

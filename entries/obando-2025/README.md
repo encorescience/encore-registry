@@ -23,7 +23,7 @@ an earlier pilot, and the paper's analysis code.
 | Accuracy near chance above 1.5 s (Fig. S6) | Partially reproduced |
 | Pilot study without confidence growth (Fig. S2) | Blocked: data missing |
 | Model results (Figs. S17 to S20) | Reproduced |
-| Decaying threshold model matches Block 2 (Fig. S21) | Partially reproduced |
+| Decaying threshold model matches Block 2 (Fig. S21) | Partially reproduced (the paper's own model gives the same mismatch in the order of conditions) |
 
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the
 reasoning and the differences from the paper's method.
@@ -37,16 +37,19 @@ reasons and the differences from the paper's method, is
 [`attempts/obando-2025-01.yaml`](../../attempts/obando-2025-01.yaml).
 
 Checks made in the notebook: the project's file list and hashes against the pins; the combined
-CSV against 20 of the raw files; duplicate recordings (none); trial counts, conditions,
+CSV against all 197 raw files; duplicate recordings (none); trial counts, conditions,
 coherences and motion axes per participant; the response limits; the jsPsych clock (RT against
 the time between trials); the deposited DDM input table against the trials rebuilt from the CSV
-(identical); and the Block 1 estimates against the posterior samples (identical).
+(identical); the Block 1 estimates against the posterior samples (identical); the deposited fits'
+specification (formulas, data, bounds, sampler settings), printed from the paper's fit notebooks;
+and the numpy model against the paper's own model functions, run with numpy in place of torch
+(identical), and against the code's stored outputs.
 
 Problems found: signal detection response times above the 500 ms limit; Block 1 trial 200 coded
 as the first trial in the DDM input tables; the Fig. S2 pilot not deposited; recruitment-platform
 worker ids in the public files.
 
-- `reproduce_obando_2025.ipynb`: the analysis, about six minutes, most of it streaming files
+- `reproduce_obando_2025.ipynb`: the analysis, about twelve minutes, most of it streaming files
   from OSF (which may answer bursts of requests with 429; the helper waits and retries).
 - `obando.py`: loading with pinned versions and hashes, the trial selection of the paper's code,
   posterior summaries, and a numpy port of the paper's EVCL-LDDM. Other notebooks on this project
