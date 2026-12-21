@@ -1,0 +1,1480 @@
+# Claims for Gonzalo Cogno, Obenhaus, Lautrup, Jacobsen, Clopath, Andersson, Donato, Moser & Moser,
+# "Minute-scale oscillatory sequences in medial entorhinal cortex", Nature 625, 338-344 (2024),
+# doi:10.1038/s41586-023-06864-1, on EBRAINS dataset 10.25493/SKKX-4W3.
+# Written by an agent (model "claude-opus-5-5", Claude Code, runner "GitHub Actions"), 2026-12-08,
+# protocol pilot-20 as stated in docs/protocol.md.
+#
+# Text read: the version of record, open access, as served by Europe PMC (PMC10781645, JATS
+# flattened to paper/10.1038-s41586-023-06864-1.txt). Main text, Methods, the legends of Figures 1
+# to 5 and of Extended Data Figures 1 to 12, Data and Code availability. Equations (1) to (3) of the
+# Methods (the phase of the oscillation, the angular distance, the mutual information) are lost in
+# the flattening; their text defines them (the phase is the angle of the (PC1, PC2) projection with
+# respect to the PC1 axis, the distance is the wrapped angle difference, computed with Matlab
+# angdiff). No PDF was supplied, so no figure was seen. The supplement holds only Supplementary
+# Video 1, the Reporting Summary, the Peer Review File and the Source Data spreadsheets; no claim
+# rests on them, and none was read.
+#
+# Code read: github.com/soledadgcogno/Ultraslow-oscillatory-sequences, commit 2326a4a
+# (2326a4afdcf6322afb8eb3bbf1633398c2900ea6, 2024-03-18), linked under Code availability. MATLAB
+# scripts: "Selection of codes" (Main_Sequences_Fig2_example_session.m, a demo on
+# calcium_activity_matrix_60584_session17.mat that draws Fig. 1b,c and Fig. 2a,b, so the example
+# session of Figs. 1b-d, 2a-e and 3a,c-f is mouse 60584, session 17; Main_Locking_Fig3*.m;
+# Main_Ensemble_Fig4.m; Main_Behaviour_Fig5.m; oscillation_and_sequence_scores_all_animals.m;
+# model_final.m) and "All codes" (about 120 scripts; the README says they are not organized and
+# that "waves" in the code means "sequences"). Helper functions the scripts call are missing from
+# the repository: doPwelch, find_peaks_smooth, comp_timelag_prob_3D (calcium), spikes_downsample,
+# get_sorting, get_sorting_smoothed, fire_rate, shuffle, comp_TM_quick,
+# identification_wave_expand_min/max, coarse_graining, compute_MI_SGC. Where they matter the
+# Methods are followed. What the code fixes where the Methods are silent, and where it differs:
+#   - Binarization (get_spike_matrix_allmice_f.m): the mean and SD of the 4-times downsampled
+#     deconvolved trace are taken over its non-zero samples only; cells with SNR > 4 (SNR read
+#     from a CSV) are kept.
+#   - Phase for sequence identification (identify_waves_latestversion_6_f.m): PCA on the matrix
+#     smoothed with Matlab smoothdata 'gaussian' over a window of one oscillation bin, the PC
+#     scores then moving-averaged over floor(oscillation bin), phase = atan2(PC2, PC1). The
+#     oscillation score (get_wavescore_osc_4b_f.m) uses PCA on the raw binary matrix.
+#   - Oscillation score: the PSD of sin(phase) uses an 8192-bin window, or 16384 bins for
+#     sessions longer than 1.1 x 16384 bins (the 60-min sessions); the largest peak between
+#     frequency bins 2 and 140 is taken; the tail is the mean of the about 100 PSD bins that
+#     follow the first local minimum to the right of the peak; criteria 9 x tail and 9 x the
+#     local minimum before the peak. Oscillation bin = (1 / frequency of the PSD maximum) / 10,
+#     floored to whole 129 ms samples in the ensemble and behaviour scripts.
+#   - Sequence identification: phase in 10 bins; a discontinuity is a jump of more than 3 bins
+#     (the Methods say 3 or more); decrements of 1 bin absorbed; a putative sequence is kept when
+#     its phase spans more than 5 bins (the Methods ask for the full range) and lasts at least 2
+#     oscillation bins.
+#   - Single-cell oscillation test (get_PSD_significance.m and protruding_peaks_*.m):
+#     autocorrelation xcorr 'coeff' with maximum lag 560 s, PSD peak searched between 0.003 and
+#     0.1 Hz, 200 shuffles, 95th percentile at the experimental peak frequency. The MEC section of
+#     the script sets the epoch length to 1 s, where the Methods report W = 20 s for the main text.
+#   - Locking: circ_r of the phases at bins with an event, on the concatenated sequences; the null
+#     draws as many phases at random without replacement from the concatenated phase (10 shuffles
+#     in the script, its comment says 1000 in the paper); 99th percentile.
+#   - Participation index: the per-sequence event fractions are sorted in descending order and
+#     PI = (smallest number of sequences whose cumulative fraction exceeds 0.90) / (number of
+#     sequences). The Methods say "ascending".
+#   - Ensembles: the most active ensemble per oscillation bin (ties go to the lowest index);
+#     repeats collapsed; a run counts as sequential when every step increases (a wrap from 10 to 1
+#     does not count); sequence score = probability of runs of 3 or more ensembles; 500 shuffles,
+#     99th percentile.
+#   - Behaviour (Main_Behaviour_Fig5.m): speed = diff(position)/diff(time), interpolated to the
+#     7.73 Hz imaging bins, moving average over 15 samples (1.9 s), values below 2 cm/s set to 0;
+#     paired signrank for running against immobility; immobility length edges 3, 5, 10, 15, 20,
+#     25 s; the bout shuffle draws random, non-contiguous frames; the onset ratio in running is
+#     a rate per bout-second.
+#   - Travelling waves: preferred-phase differences by angdiff (signed, wrapped), Pearson
+#     correlation with anatomical distance, also on the absolute difference; a cell enters a
+#     sequence with more than 5 active bins (the Methods say at least 5); 100 permutations of
+#     preferred phase across cells; 95th percentile of |r|; one-sided binomial test of the count.
+#   - Speed correlation (correlation_running_spk.m): Pearson between each binary train and the
+#     smoothed, thresholded speed.
+#   - Neuropixels (analysis_npx_b.m): smoothing kernel of 5 s through fire_rate (missing, so
+#     whether 5 s is the SD or the window is open); binarized at mean + 1 SD of the smoothed rate;
+#     the first 300 s are dropped only for the raster and single-unit PSD; the oscillation score
+#     uses 4 x criteria (comment "Used to be 9") on concatenated sequences, the PCA fitted on the
+#     1100 to 1400 s chunk.
+#   - Model (model_final.m): as the Methods, except that the Ornstein-Uhlenbeck relaxation rate is
+#     1/200 per 129 ms step (time constant 25.8 s in that time base) and the error is summed over
+#     steps 200 to 3200.
+#
+# Data the paper used (as it reports them). Male C57BL/6 mice, head-fixed on a freely rotating wheel
+# (radius 8.54 cm, perimeter 53.66 cm; lap = 53.7 cm) in darkness, no rewards, sessions of 30, 45 or
+# 60 min, one per day on consecutive days after 5 or 15 habituation sessions. Two-photon imaging of
+# GCaMP6m (AAV1-Syn-GCaMP6m), 512 x 512 pixels at 30.95 Hz (pixel 1.78 or 1.18 um; field of view
+# 600 x 600 um for mice 60355, 60584, 60585 and 1000 x 1000 um for 59914), through a microprism in
+# left MEC or PaS, or a window over right VIS. 12 imaging mice: MEC 5 (59911, 59914, 60355, 60584,
+# 60585; 59911 had no oscillatory sequences), PaS 4 (59912, 60353, 60354, 60356), VIS 3 (60961,
+# 92227, 92229). MEC: 27 sessions, 15 oscillatory, from 4 mice (the text often says "over 5 mice"),
+# 207 to 520 cells per oscillatory session, 6,231 cells in them; PaS 25 sessions; VIS 19 sessions.
+# Suite2p (non-rigid motion correction, manual ROI curation, neuropil factor 0.7, deconvolution
+# with tau = 1 s); cells with SNR > 4 kept; deconvolved activity averaged in 129 ms bins (7.73 Hz)
+# and binarized at mean + 1.5 SD. Wheel position from a rotary encoder (4,096 steps per turn) at
+# 40 Hz (60355 and PaS mice 60353, 60354, 60356) or 50 Hz (60584, 60585 and VIS mice), with a lap
+# sensor; not synchronized to imaging for 59911, 59914 (MEC) and 59912 (PaS). The behavioural
+# analyses use the 10 oscillatory MEC sessions of 60355 (3), 60584 (4) and 60585 (3). Neuropixels
+# 2.0 (four shanks, left MEC), 2 mice: 104638 on the same wheel (469 good units, KiloSort 2.5) and
+# 102335 on a rubber disc tracked by OptiTrack (410 units, good units plus multi-unit activity);
+# spikes in 120 ms bins; the first 5 min of each session discarded; open-field trials and the CA1
+# probe of 102335 were not used. The dataset's description (EBRAINS, "MEC neural activity recorded
+# with calcium imaging and Neuropixels probes in sensory minimized conditions") lists the same
+# sessions: MEC 27 over 5, PaS 25 over 4, VIS 19 over 3 imaging, Neuropixels MEC 2 over 2. The
+# anatomical analyses need ROI positions in the field of view; whether the dataset holds them is
+# the author's to find. No claim rests on the fluorescence traces (Fig. 2e and Extended Data Fig.
+# 7g show them only as illustrations). The paper's per-figure Source Data are published with the article, not in the dataset.
+#
+# Open details, with the readings each criterion names (none is fixed by the Methods or the code):
+#   - Binarization statistics: over all samples (Methods) or over non-zero samples (code).
+#   - Phase of the oscillation: from the raw binary matrix (Methods, Phase of the oscillation;
+#     code for the oscillation score) or from the matrix smoothed with a Gaussian of one
+#     oscillation bin (Methods, Identification of individual sequences; code for sequences,
+#     locking and behaviour); the Gaussian "width" read as the window length (code smoothdata)
+#     or as the SD.
+#   - Sequence identification: the Methods rule (jump of 3 or more bins; full traverse) or the
+#     code rule (jump of more than 3 bins; span of more than 5 bins; at least 2 oscillation bins).
+#   - Oscillation score: the Methods (8192-bin window, tail = mean PSD above the peak) or the code
+#     (16384 bins for long sessions, tail of about 100 bins after the next local minimum).
+#   - Single-cell PSD: the peak over all non-zero frequencies or within 0.003 to 0.1 Hz (code);
+#     the autocorrelation over the whole session (Methods) or over concatenated sequences (code).
+#   - Participation index: descending sort (code) or ascending (Methods text).
+#   - The null value of the Fig. 3b signed-rank test, the shuffle counts the Methods do not state,
+#     the onset-ratio normalization, the 20 to 25 s immobility bin, the cells used for the
+#     Extended Data Fig. 4a regression; each named in its claim.
+schema_version: 2
+paper: doi:10.1038/s41586-023-06864-1
+claims:
+- id: cells-and-sessions
+  statement: >-
+    The calcium imaging data hold 27 MEC sessions from 5 mice, 25 PaS sessions from 4 mice and 19
+    VIS sessions from 3 mice; the 15 oscillatory MEC sessions hold 6,231 cells with SNR above 4,
+    207 to 520 per session, and the example session 484 cells.
+  source: Methods, Oscillation score, paragraph 2; Extended Data Fig. 11i legend; Results, Ultraslow oscillations in MEC neurons, paragraph 1
+  quote: >-
+    After applying the cutoff, 15 of 27 calcium imaging sessions in MEC in 5 mice were classified
+    as oscillatory ... The number of recorded cells in the calcium imaging oscillatory sessions
+    ranged from 207 to 520.
+  expected:
+  - quantity: MEC imaging sessions
+    value: 27
+    tolerance: 0
+    unit: sessions
+  - quantity: PaS imaging sessions
+    value: 25
+    tolerance: 0
+    unit: sessions
+  - quantity: VIS imaging sessions
+    value: 19
+    tolerance: 0
+    unit: sessions
+  - quantity: cells with SNR > 4 in the 15 oscillatory MEC sessions
+    value: 6231
+    tolerance: 623
+    unit: cells
+  - quantity: cells in the example session (mouse 60584, session 17)
+    value: 484
+    tolerance: 48
+    unit: cells
+  criterion: >-
+    Session counts are exact (a count of sessions the paper lists one by one; tolerance 0). Cells
+    are counted after the SNR > 4 selection of the Methods (Binary deconvolved calcium activity);
+    the per-session range 207 to 520 must hold within 10% of each bound. The 15 oscillatory
+    sessions are those of claim edf5d-oscillation-score.
+- id: fig1b-example-primary-frequency
+  statement: >-
+    In the example session, 72% of cells (348 of 484) have a primary frequency (the peak of the
+    PSD of their autocorrelation) below 0.01 Hz, 44% between 0.006 and 0.008 Hz, and no cell
+    above 0.1 Hz.
+  source: Results, Ultraslow oscillations in MEC neurons, paragraph 1; Figure 1b-d
+  quote: >-
+    In the example session in Fig. 1b , for most of the cells (72%, 348 out of 484) the frequency
+    at which the PSD peaked (the ‘primary frequency’) was lower than 0.01 Hz (44% of the cells had
+    a primary frequency within the range 0.006–0.008 Hz), and there were no cells whose PSD peaked
+    at frequencies higher than 0.1 Hz
+  expected:
+  - quantity: fraction of cells with primary frequency < 0.01 Hz
+    value: 0.72
+    tolerance: 0.072
+  - quantity: fraction of cells with primary frequency in 0.006 to 0.008 Hz
+    value: 0.44
+    tolerance: 0.044
+  - quantity: cells with primary frequency > 0.1 Hz
+    value: 0
+    tolerance: 0
+    unit: cells
+  criterion: >-
+    Example session mouse 60584, session 17 (the code's demo file). Per cell, the autocorrelation
+    of the binary calcium activity (129 ms bins), its PSD by Welch's method with Hamming windows of
+    8,192 bins and 50% overlap (Methods, Autocorrelations and spectral analysis); the primary
+    frequency is the frequency of the PSD maximum. Open, with readings: (a) the maximum over all
+    frequencies above 0 Hz, autocorrelation over the whole session (Methods); (b) the code's
+    search range 0.003 to 0.1 Hz, xcorr 'coeff' with maximum lag 560 s, on concatenated
+    sequences (in this reading the third number holds by construction and is not tested).
+    Reproduced when, under one reading, the two fractions are within tolerance and, under (a), no
+    cell peaks above 0.1 Hz.
+  depends_on:
+  - fig2g-sequences
+- id: fig1-oscillatory-cells-calcium
+  statement: >-
+    Across the 15 oscillatory MEC sessions, 91% of cells (5,691 of 6,231) have a significant
+    ultraslow PSD peak against an epoch shuffle with 20 s epochs; the fraction is 99% for 1 s and
+    10 s epochs and falls to 74% and 56% for 50 s and 100 s epochs.
+  source: Results, Ultraslow oscillations in MEC neurons, paragraph 1; Methods, Autocorrelations and spectral analysis of single-cell calcium activity, paragraphs 3 to 5; Extended Data Fig. 3
+  quote: >-
+    In the complete dataset (15 sessions over 5 mice), the oscillations were detectable in the
+    majority of the recorded neurons (91%, 5,691 out of 6,231) but not in shuffled versions of the
+    same data
+  expected:
+  - quantity: oscillatory cells, W = 20 s
+    value: 5691
+    tolerance: 569
+    unit: cells of 6231
+  - quantity: oscillatory cells, W = 1 s
+    value: 6226
+    tolerance: 623
+    unit: cells of 6231
+  - quantity: oscillatory cells, W = 10 s
+    value: 6153
+    tolerance: 615
+    unit: cells of 6231
+  - quantity: oscillatory cells, W = 50 s
+    value: 4642
+    tolerance: 464
+    unit: cells of 6231
+  - quantity: oscillatory cells, W = 100 s
+    value: 3521
+    tolerance: 352
+    unit: cells of 6231
+  criterion: >-
+    Per cell (Methods, Autocorrelations and spectral analysis), PSD of the autocorrelation as in
+    fig1b-example-primary-frequency; the activity is cut into epochs of W seconds, the epochs are
+    shuffled (order within epochs kept), 200 times; a cell is oscillatory when its PSD at the
+    experimental peak frequency exceeds the 95th percentile of the shuffled PSDs at that
+    frequency. The main number uses W = 20 s (Methods); the code's MEC setting of W = 1 s is the
+    paper's own W = 1 s row. The paper gives two counts for W = 20 s, 5,691 (Results) and 5,695
+    (Methods, Autocorrelations and spectral analysis, the W list); 5,691 is used, and the
+    tolerance covers both. The peak-frequency readings of fig1b-example-primary-frequency apply.
+    Reproduced when the W = 20 s count is within tolerance under one reading; the other rows are
+    reported and must fall with W as in the table.
+  depends_on:
+  - edf5d-oscillation-score
+- id: fig1-primary-frequency-below-0p1
+  statement: >-
+    In all 5,691 oscillatory cells the primary frequency is below 0.1 Hz; the highest primary
+    frequency in each of the 15 sessions lies between 0.036 and 0.057 Hz.
+  source: Results, Ultraslow oscillations in MEC neurons, paragraph 1; Extended Data Fig. 3
+  quote: >-
+    the primary frequency was always below 0.1 Hz (all oscillatory 5,691 cells; range of maximum
+    frequencies across 15 sessions: 0.036–0.057 Hz)
+  expected:
+  - quantity: lowest per-session maximum primary frequency
+    value: 0.036
+    tolerance: 0.0036
+    unit: Hz
+  - quantity: highest per-session maximum primary frequency
+    value: 0.057
+    tolerance: 0.0057
+    unit: Hz
+  criterion: >-
+    Over the cells found oscillatory in fig1-oscillatory-cells-calcium (W = 20 s), per session the
+    largest primary frequency. Reproduced when, under reading (a) of fig1b-example-primary-frequency
+    (all non-zero frequencies), no oscillatory cell peaks at 0.1 Hz or above and the per-session
+    maxima lie within the range widened by 10% of each bound. Under reading (b) only the range is
+    tested.
+  depends_on:
+  - fig1-oscillatory-cells-calcium
+- id: fig1ef-neuropixels-oscillatory-units
+  statement: >-
+    In the Neuropixels recordings, 78% of units (683 of 879) oscillate at frequencies below 0.1
+    Hz.
+  source: Results, Ultraslow oscillations in MEC neurons, paragraph 2; Figure 1e,f
+  quote: >-
+    we observed oscillations at frequencies lower than 0.1 Hz in the majority of the units (78%,
+    683 out of 879 units, bin size = 120 ms; Fig. 1e,f )
+  expected:
+  - quantity: oscillatory units
+    value: 683
+    tolerance: 68
+    unit: units of 879
+  - quantity: units
+    value: 879
+    tolerance: 88
+    unit: units
+  criterion: >-
+    Units of the two sessions: good units (KiloSort 2.5, contamination below 20%) for 104638 and
+    good plus multi-unit activity for 102335 (Methods, Spike sorting); the 879 are taken as 469
+    plus 410. Unsmoothed spike counts in 120 ms bins, the first 5 min discarded (Methods, Spike
+    matrices); autocorrelation, PSD and the W = 20 s epoch shuffle as for calcium (Methods,
+    Autocorrelation and spectral analysis; Autocorrelations and spectral analysis of single-cell
+    calcium activity). Reproduced when the count is within tolerance with a peak below 0.1 Hz.
+- id: fig2b-pca-sequences
+  statement: >-
+    Sorting MEC cells by the angle of their PC1 and PC2 loadings reveals stereotyped periodic
+    sequences of activation (oscillatory sequences) that run for tens of minutes; they are not
+    seen with a random sorting or when the PCA method is applied to circularly shuffled data.
+  source: Results, Oscillatory sequences in MEC activity, paragraph 1; Figure 2a,b,d; Extended Data Fig. 4b,d
+  quote: >-
+    This sorting (‘PCA method’) revealed the same stereotyped periodic sequences of neuronal
+    activation, which we hereafter refer to as oscillatory sequences ... The oscillatory sequences
+    were not evident if cells were not sorted, nor if the PCA method was applied to shuffled data
+  criterion: >-
+    Example session (60584, session 17). The paper shows this finding only as raster plots
+    (Extended Data Fig. 4d) and reports no measure for the shuffled data; the reading used (not
+    from the paper) applies the paper's measure of oscillatory sequences, the oscillation score
+    (Methods, Oscillation score; threshold 0.72), to the shuffled matrices, and the outcome rests
+    on it. The random sorting is shown as a raster only, since the score does not depend on the
+    display order. Reproduced when the recorded
+    session scores 0.72 or more and the score computed after circularly shuffling each cell
+    (Methods, Sorting of circularly shuffled data) and after temporally shuffling each cell
+    (Methods, Sorting of temporally shuffled data) is below 0.72, under the readings of
+    edf5d-oscillation-score; the PCA-sorted raster and the time lag against angular distance
+    histogram (Extended Data Fig. 5b) are shown for recorded and shuffled data.
+  depends_on:
+  - edf5d-oscillation-score
+- id: edf4a-lag-vs-correlation-sorting
+  statement: >-
+    With the correlation sorting, the time lag that maximizes the cross-correlation between two
+    cells increases with their distance in the sorting (R2 = 0.17 over 301 pairs in the example
+    session).
+  source: Extended Data Fig. 4a legend
+  quote: >-
+    Because neural activity progresses sequentially, the time lag that maximizes the correlation
+    between the calcium activity of pairs of cells increases with their distance in the
+    correlation sorting ... The dashed line indicates a linear regression ( n = 301 cell pairs, R
+    2 = 0.17 , p = 2 × 10 − 14 , two-sided t-test
+  statistics:
+  - test: linear regression, two-sided t-test
+    statistic: R2 = 0.17
+    p: 2.0e-14
+    n: 301 cell pairs
+  expected:
+  - quantity: R2 of the regression of lag on sorting distance
+    value: 0.17
+    tolerance: 0.017
+  criterion: >-
+    Example session. Correlation sorting as in the Methods (Correlation method): activity in 0.52
+    s bins, smoothed with a Gaussian of four oscillation bins, cross-correlations to a maximum lag
+    of 10 bins, the signed peak value, the seed the row of the largest entry, cells sorted by
+    their correlation with the seed. Lag of the peak cross-correlation (lag range of the Methods'
+    joint distribution, 248 s). Which 301 pairs enter is open (the legend says "intermediate
+    samples" chosen to avoid the periodic boundary), and the legend does not say that the pairs
+    include the seed (its examples are pairs 5, 199 and 401 cells apart). Readings: (a) the seed paired with each cell
+    at sorting distances in the central 301 positions; (b) the seed paired with the 301 cells
+    nearest to it in the sorting, distances 1 to 301. Reproduced when, under one reading, the
+    slope is positive with p < 0.05; R2 is compared with 0.17.
+  depends_on:
+  - edf9d-oscillation-bin-size
+- id: edf4e-sortings-stable
+  statement: >-
+    PCA sortings obtained from the whole session, its first half and its second half agree: in all
+    15 oscillatory sessions the correlation between cell distances in each pair of sortings
+    exceeds the 95th percentile of a shuffle (whole against first half 0.38 to 0.85, whole against
+    second half 0.52 to 0.86, first against second half 0.17 to 0.53).
+  source: Extended Data Fig. 4e legend; Methods, Sortings are preserved when different portions of data are used, paragraphs 2 to 5
+  quote: >-
+    When comparing sorting (i) vs. sorting (ii), (i) vs. (iii), and (ii) vs. (iii), all
+    oscillatory sessions (15 of 15) were above the cutoff of significance
+  expected:
+  - quantity: sessions above cutoff, each comparison
+    value: 15
+    tolerance: 1.5
+    unit: sessions of 15
+  - quantity: correlation (i) vs (ii), lowest
+    value: 0.38
+    tolerance: 0.038
+  - quantity: correlation (i) vs (ii), highest
+    value: 0.85
+    tolerance: 0.085
+  - quantity: correlation (i) vs (iii), lowest
+    value: 0.52
+    tolerance: 0.052
+  - quantity: correlation (i) vs (iii), highest
+    value: 0.86
+    tolerance: 0.086
+  - quantity: correlation (ii) vs (iii), lowest
+    value: 0.17
+    tolerance: 0.017
+  - quantity: correlation (ii) vs (iii), highest
+    value: 0.53
+    tolerance: 0.053
+  criterion: >-
+    Per session, PCA sortings from all data, the first half and the second half; for every cell
+    pair the distance in positions on the ring (periodic boundary, so at most N/2); correlation of
+    the pair distances between two sortings, compared with the 95th percentile of correlations
+    after assigning each cell a random position (Methods). Open: the correlation coefficient
+    (readings Pearson and Spearman, the two the Methods name) and the number of shuffles (1,000 is
+    used; a standard choice that cannot change the outcome at these margins). Also open, the sign
+    flip of PCA: each half's sorting is taken in the orientation that correlates positively with
+    the whole-session sorting. Reproduced when all three comparisons have 14 or more sessions above
+    the cutoff and the ranges hold within tolerance under one reading.
+  depends_on:
+  - edf5d-oscillation-score
+- id: edf5d-oscillation-score
+  statement: >-
+    Oscillation scores of the 27 MEC imaging sessions are bimodal, 12 between 0 and 0.27 and 15
+    between 0.72 and 1, with none between; the 15 sessions with scores of 0.72 or more (from 4 of
+    the 5 mice) are the oscillatory sessions.
+  source: Extended Data Fig. 5d legend; Results, Oscillatory sequences in MEC activity, paragraph 3; Methods, Oscillation score
+  quote: >-
+    The threshold was chosen based on the bimodal nature of the distribution (no values between
+    0.27 and 0.72). 12/27 sessions exhibited scores between 0 and 0.27 (no oscillatory sequences),
+    and 15/27 sessions exhibited scores between 0.72 and 1 (‘oscillatory sessions’).
+  expected:
+  - quantity: MEC sessions with oscillation score >= 0.72
+    value: 15
+    tolerance: 1.5
+    unit: sessions of 27
+  - quantity: MEC sessions with oscillation score <= 0.27
+    value: 12
+    tolerance: 1.2
+    unit: sessions of 27
+  - quantity: MEC mice with an oscillatory session
+    value: 4
+    tolerance: 0
+    unit: mice of 5
+  criterion: >-
+    Oscillation score as in the Methods: phase of the oscillation from PCA of the binary matrix
+    (129 ms); if the Welch PSD (Hamming windows of 8,192 bins, 50% overlap) of sin(phase) has a
+    peak above 0 Hz larger than 9 times the mean PSD of its tail and 9 times the minimum PSD
+    between 0 Hz and the peak, the joint distribution of cross-correlation peak lag (maximum lag
+    248 s, 240 lag bins) and angular distance in the PCA sorting (11 bins) is built, and for each
+    distance bin the PSD of the lag distribution (Hamming windows of 128 lag bins, 50% overlap) is
+    tested for a peak larger than 10 times its tail mean and 4.5 times the minimum before it; the
+    score is the fraction of distance bins with such a peak. Readings: (a) the Methods as written
+    (tail = all frequencies above the peak); (b) the code (16,384-bin window for the long
+    sessions, tail of about 100 bins after the next local minimum, largest peak in bins 2 to 140).
+    The normalization of the cross-correlation is not fixed (the calcium helper is missing; the
+    Neuropixels version uses unnormalized xcorr on 4-times downsampled data), and is run both ways.
+    Reproduced when, under one reading, the counts are within tolerance, no session falls between
+    0.27 and 0.72, and mouse 59911 has no oscillatory session; partially reproduced when the split
+    is bimodal with a different count.
+- id: fig2f-neuropixels-sequences
+  statement: >-
+    Both Neuropixels sessions show oscillatory sequences and are classified as oscillatory
+    (oscillation scores 1.0 and 0.91), with 12 sequences of 18 to 43 s in mouse 104638 and 9
+    sequences of 14 to 69 s in mouse 102335.
+  source: Results, Oscillatory sequences in MEC activity, paragraphs 2 and 3; Figure 2f; Extended Data Fig. 4f,g
+  quote: >-
+    All Neuropixels sessions were classified as oscillatory
+  expected:
+  - quantity: oscillation score, 104638
+    value: 1.0
+    tolerance: 0.1
+  - quantity: oscillation score, 102335
+    value: 0.91
+    tolerance: 0.091
+  - quantity: sequences, 104638
+    value: 12
+    tolerance: 1.2
+  - quantity: sequences, 102335
+    value: 9
+    tolerance: 0.9
+  criterion: >-
+    Spike counts in 120 ms bins, smoothed with a Gaussian kernel of width 5 s and binarized at the
+    mean + 1 SD (Methods, Spike matrices); sorting by the PCA method on the smoothed matrix,
+    computed on 1,200 to 1,700 s (104638) and 1,100 to 1,400 s (102335) (Methods, Sorting
+    calculation); sequences identified as for calcium; the oscillation score on the matrix of
+    concatenated sequences (Methods, Calculation of oscillation score). Open, with readings: the 5
+    s width as SD or as window; the first 5 min dropped before all steps (Methods) or only for the
+    raster and PSD (code); the score criteria 9 x as for calcium (Methods, "As in the calcium
+    imaging data") or 4 x (code). Reproduced when, under one reading, both sessions score 0.72 or
+    more and the sequence counts are within tolerance; sequence duration ranges are reported
+    against 18 to 43 s and 14 to 69 s.
+  depends_on:
+  - edf5d-oscillation-score
+- id: fig2g-sequences
+  statement: >-
+    The 15 oscillatory sessions contain 421 individual sequences, whose durations range from tens
+    of seconds to minutes (the example sequence of Fig. 2a lasts 121 s).
+  source: Figure 2g legend; Results, Oscillatory sequences in MEC activity, paragraph 3; Extended Data Fig. 6a,b
+  quote: >-
+    For each oscillatory session, we identified all sequences (Extended Data Fig. 6a–c ) and found
+    that sequence durations ranged from tens of seconds to minutes
+  expected:
+  - quantity: sequences in the 15 oscillatory sessions
+    value: 421
+    tolerance: 42
+    unit: sequences
+  criterion: >-
+    Sequences identified as in the Methods (Identification of individual sequences): activity
+    smoothed with a Gaussian of one oscillation bin, phase of the oscillation in 10 bins, a
+    discontinuity where the phase moves 3 or more bins from the previous time point, a putative
+    sequence kept when its phase traverses -pi to pi ascending, decrements of up to 1 bin allowed,
+    points of sustained activity ignored. Readings: (a) the Methods as written; (b) the code
+    (jump of more than 3 bins, span of more than 5 bins, at least 2 oscillation bins long); and
+    for each, the Gaussian width as window or SD. Reproduced when, under one reading, the count is
+    within tolerance, the shortest sequence lasts 10 s or more and the longest 60 s or more (these
+    two bounds are a reading of "tens of seconds to minutes", not numbers of the paper).
+  depends_on:
+  - edf5d-oscillation-score
+  - edf9d-oscillation-bin-size
+- id: edf9d-oscillation-bin-size
+  statement: >-
+    The oscillation bin size (one tenth of the period at the peak of the PSD of sin(phase)) ranges
+    from 3 to 17 s across the 15 oscillatory sessions, with a mean of 8.5 s.
+  source: Methods, Oscillation bin size, paragraphs 1 to 4; Extended Data Fig. 9d
+  quote: >-
+    Across 15 oscillatory sessions, the oscillation bin size ranged from 3 to 17 s (see Extended
+    Data Fig. 9d ).
+  expected:
+  - quantity: smallest oscillation bin size
+    value: 3
+    tolerance: 0.3
+    unit: s
+  - quantity: largest oscillation bin size
+    value: 17
+    tolerance: 1.7
+    unit: s
+  - quantity: mean oscillation bin size
+    value: 8.5
+    tolerance: 0.85
+    unit: s
+  - quantity: oscillation bin size of the example session
+    value: 15.12
+    tolerance: 1.51
+    unit: s
+  criterion: >-
+    Per session the frequency of the peak of the PSD of sin(phase) from the oscillation score; the
+    period divided by 10 (Methods). The example value 15.12 s is from the Extended Data Fig. 9g
+    legend. The readings of edf5d-oscillation-score apply (the code takes the global PSD maximum
+    above the first two frequency bins).
+  depends_on:
+  - edf5d-oscillation-score
+- id: fig2h-isi
+  statement: >-
+    Of 406 inter-sequence intervals, 279 (69%) are 0 s (consecutive sequences) and the longest is
+    452 s.
+  source: Results, Oscillatory sequences in MEC activity, paragraph 3; Figure 2h
+  quote: >-
+    Inter-sequence intervals (ISI) were similarly present at different lengths, ranging from 0 s
+    when sequences were consecutive (279 out of 406 ISIs (69%)) to a maximum of 452 s
+  expected:
+  - quantity: ISIs
+    value: 406
+    tolerance: 41
+  - quantity: fraction of ISIs equal to 0 s
+    value: 0.69
+    tolerance: 0.069
+  - quantity: longest ISI
+    value: 452
+    tolerance: 45
+    unit: s
+  criterion: >-
+    ISI from the time the phase reaches pi at the end of one sequence to the time it is -pi at the
+    start of the next, within sessions (Methods, Sequence duration, sequence frequency and ISI); an
+    ISI is 0 when the next sequence starts in the next 129 ms bin. Sequences as in fig2g-sequences,
+    under the same readings.
+  depends_on:
+  - fig2g-sequences
+- id: edf6c-event-rate-flat
+  statement: >-
+    The mean event rate is nearly constant across the ten segments of a sequence; a Friedman test
+    finds an overall difference, but the change from the lowest to the highest segment is at most
+    18% and no pair of segments differs after Bonferroni correction.
+  source: Extended Data Fig. 6c legend; Methods, Mean event rate during segments of the sequences
+  quote: >-
+    While a non-parametric analysis revealed an overall difference ( n = 15 oscillatory sessions
+    per segment, p = 0.0052, χ 2 = 23.5 , Friedman test), the rate change from the segment with
+    minimum to maximum event rate was no more than 18% and there were no significant differences
+    in the event rate between pairs of segments
+  statistics:
+  - about: event rate across 10 segments
+    test: Friedman test
+    statistic: chi2 = 23.5
+    p: 0.0052
+    n: 15 oscillatory sessions per segment
+  - about: pairs of segments
+    test: Wilcoxon rank-sum test
+    p: 0.05
+    p_relation: ">"
+    corrected: Bonferroni
+    n: 15 oscillatory sessions per segment
+  expected:
+  - quantity: largest change from the minimum to the maximum segment rate
+    value: 18
+    tolerance: 1.8
+    unit: percent
+  criterion: >-
+    Each sequence cut into 10 equal segments; event rate = events across cells / segment duration
+    / cells; per session the mean over sequences (Methods). The absence of pairwise differences is
+    judged on the paper's test, two-sided rank-sum over the 45 pairs at 0.05/45: reproduced when no
+    pair is significant and the largest change is within 19.8%; the Friedman result is reported.
+  depends_on:
+  - fig2g-sequences
+- id: edf6f-duration-fixed-within-session
+  statement: >-
+    Sequence duration is fixed within a session and varies between sessions; the within-session
+    SD is smaller than when sequences are reassigned to sessions at random, and the
+    short-to-long duration ratio is larger for pairs within a session than between sessions.
+  source: Extended Data Fig. 6d-f legend; Methods, Sequence duration, sequence frequency and ISI, paragraph 2; Discussion, paragraph 1
+  quote: >-
+    The standard deviation of sequence duration is smaller in the experimental data ... This
+    fraction is larger for sequence pairs in the within-session group
+  statistics:
+  - about: within-session SD, recorded against shuffled
+    test: one-tailed Wilcoxon rank-sum test
+    statistic: Z = 5.08
+    p: 1.8e-7
+    n: 15 oscillatory sessions, 7500 shuffle realizations
+  - about: duration ratio, within against between sessions
+    test: one-tailed Wilcoxon rank-sum test
+    statistic: Z = 4.64
+    p: 1.7e-6
+    n: 15 oscillatory sessions
+  criterion: >-
+    Approach 1, per session the SD of its sequence durations against 500 iterations in which the
+    421 sequences are reassigned at random to sessions keeping their counts (7,500 values);
+    approach 2, per session the mean min/max duration ratio over pairs within it against pairs with
+    one sequence in it and one in another session (Methods). Reproduced when both one-tailed
+    rank-sum tests give p < 0.05 in the stated direction.
+  depends_on:
+  - fig2g-sequences
+- id: edf6g-duration-vs-cells
+  statement: Sequence duration is not correlated with the number of recorded cells in the session.
+  source: Extended Data Fig. 6g legend
+  quote: >-
+    Sequence duration is not correlated with the number of recorded cells in the session ( n = 421
+    sequences across 15 oscillatory sessions, ρ = 0.02, p = 0.64, Spearman correlation, two-sided
+    t-test)
+  statistics:
+  - test: Spearman correlation, two-sided
+    statistic: rho = 0.02
+    p: 0.64
+    n: 421 sequences across 15 oscillatory sessions
+  criterion: >-
+    A claim of absence, judged on the paper's test: Spearman correlation between each sequence's
+    duration and its session's cell count, two-sided. Reproduced when p >= 0.05; rho is reported.
+  depends_on:
+  - fig2g-sequences
+- id: edf6i-uninterrupted-epochs
+  statement: >-
+    Sequences can follow one another without interruption for minutes in each animal, up to 23
+    consecutive sequences.
+  source: Extended Data Fig. 6i legend
+  quote: >-
+    Sequences could progress uninterruptedly for minutes in each of the animals and span up to 23
+    consecutive sequences.
+  expected:
+    quantity: largest number of consecutive sequences with ISI 0
+    value: 23
+    tolerance: 2.3
+    unit: sequences
+  criterion: >-
+    An epoch is a run of sequences with ISI 0 (the legend's strict criterion of no separation).
+    Reproduced when the largest run is within tolerance and each of the 4 oscillatory mice has an
+    uninterrupted epoch of 120 s or more (reading of "minutes").
+  depends_on:
+  - fig2h-isi
+- id: fig3a-locking-example
+  statement: >-
+    In the example session 458 of 484 cells (95%) are significantly locked to the phase of the
+    oscillation, and for every cell the mutual information between phase and event counts
+    exceeds its shuffle bias.
+  source: Results, MEC neurons are locked to the sequences, paragraph 1; Figure 3a
+  quote: >-
+    Significant locking degrees were observed for the vast majority of the recorded cells (Fig. 3a
+    , left; 458 out of 484 significantly locked neurons (95%)).
+  expected:
+    quantity: locked cells in the example session
+    value: 458
+    tolerance: 46
+    unit: cells of 484
+  criterion: >-
+    Locking degree = mean resultant length of the phases at the 129 ms bins with an event, over
+    the concatenated sequences; null of 1,000 temporal shuffles of the cell's activity with the
+    phase fixed; locked above the 99th percentile (Methods, Locking to the phase of the
+    oscillation). MI between event counts in 0.52 s bins (s_max + 1 levels) and phase in 10 bins,
+    bias = mean MI over 1,000 temporal shuffles. Open, with readings: the phase from the raw or the
+    smoothed matrix (see header). Reproduced when, under one reading, the locked count is within
+    tolerance and MI exceeds the bias in all cells (partially when in 95% or more).
+  depends_on:
+  - fig2g-sequences
+- id: fig3b-locking-all
+  statement: >-
+    Across the 15 oscillatory sessions 5,841 of 6,231 cells (93.7%) are locked to the oscillatory
+    sequences, with a median of 94% per session.
+  source: Results, MEC neurons are locked to the sequences, paragraph 1; Figure 3b
+  quote: >-
+    The predominance of phase-locked neurons was observed in all 15 oscillatory sessions (Fig. 3b ,
+    5,841 out of 6,231 locked neurons (93.7%)).
+  statistics:
+  - test: two-sided Wilcoxon signed-rank test
+    statistic: W = 120
+    p: 6.1e-5
+    n: 15 sessions
+  expected:
+  - quantity: locked cells
+    value: 5841
+    tolerance: 584
+    unit: cells of 6231
+  - quantity: median percentage of locked cells per session
+    value: 94
+    tolerance: 9.4
+    unit: percent
+  criterion: >-
+    Locking as in fig3a-locking-example, per session. The legend prints "P = 6.1 × 10 5" (the
+    minus sign lost; with n = 15 and W = 120 the exact two-sided p is 6.1e-5). The test's null
+    value is not stated; readings 1% (the false-positive rate of the 99th-percentile cutoff) and
+    5%. Reproduced when, under one reading of the phase, the count and median are within tolerance
+    and the signed-rank test on the session percentages gives p < 0.05.
+  depends_on:
+  - fig3a-locking-example
+- id: edf7b-preferred-phases-cover
+  statement: >-
+    Preferred phases of locked cells cover the whole cycle in every oscillatory session: the
+    smallest lies between -3.14 and -3.11 rad and the largest between 3.08 and 3.14 rad.
+  source: Extended Data Fig. 7b legend
+  quote: >-
+    Across the 15 oscillatory sessions, the smallest preferred phases ranged from −3.14 to −3.11
+    rad, and the largest preferred phase ranged from 3.08 to 3.14 rad, suggesting that the entire
+    range of phases was covered.
+  criterion: >-
+    Preferred phase = circular mean of the phases at a cell's events over concatenated sequences
+    (Methods, Preferred phases), over locked cells. A 10% widening of bounds near pi would pass
+    values outside [-pi, pi), so the claim is read as coverage of the cycle, with a tolerance
+    chosen here (not from the paper) of 0.11 rad beyond the reported bounds. Reproduced when in
+    every session the smallest preferred phase is -3.0 rad or below and the largest 2.97 rad or
+    above; partially in 13 or 14 sessions.
+  depends_on:
+  - fig3b-locking-all
+- id: edf7c-h-ratio
+  statement: >-
+    Preferred phases are spread nearly evenly; the entropy ratio of their distribution is larger
+    in recorded than in shuffled data.
+  source: Extended Data Fig. 7c legend; Methods, Distribution of preferred phases
+  quote: >-
+    H ratio is substantially larger for recorded data than for shuffled data.
+  statistics:
+  - test: two-sided Wilcoxon rank-sum test
+    statistic: Z = 4.52
+    p: 6.0e-6
+    n: 15 oscillatory sessions
+  criterion: >-
+    Per session, preferred phases of locked cells in 10 bins, H = -sum Q log2 Q, H ratio = H /
+    3.32; the shuffle recomputes preferred phases after temporally shuffling the phase, 1,000
+    times, averaged per session (Methods). Reproduced when the recorded H ratio exceeds the
+    shuffled mean in the sessions and the two-sided rank-sum on 15 against 15 values gives p <
+    0.05. The code histograms all cells, not only locked ones, in the shuffle; shown as a variant.
+  depends_on:
+  - fig3b-locking-all
+- id: edf7d-locking-relative-frequency
+  statement: >-
+    Cells whose own oscillation frequency is closest to the sequence frequency are more strongly
+    locked than those whose frequency differs most, in the example session and across sessions.
+  source: Extended Data Fig. 7d legend; Methods, Relationship between tuning to the phase of the oscillation and single-cell oscillatory frequency
+  quote: >-
+    Note that cells with relative frequency similar to 1 are more locked to the phase of the
+    oscillation. For all percentages considered to define similar and different groups (5, 10, 20,
+    30, 40, and 50%) the p-values were significant.
+  statistics:
+  - about: example session, 10% groups
+    test: two-sided Wilcoxon rank-sum test
+    statistic: Z = 6.63
+    p: 3.4e-11
+    n: 48 cells in each group
+  - about: 15 sessions, per-session group means, 10% groups
+    test: two-sided Wilcoxon rank-sum test
+    statistic: Z = 4.19
+    p: 2.8e-5
+    n: 15 sessions
+  criterion: >-
+    Relative frequency = the cell's primary frequency / the session's sequence frequency (number of
+    sequences / time in sequences). The 10% of cells with relative frequency nearest 1 against the
+    10% farthest from 1; locking degrees compared by two-sided rank-sum (Methods). Open: "farthest"
+    as |r - 1| or as |log r|; both readings run. Reproduced when, under one reading, both tests
+    give p < 0.05 with the near-1 group higher; the other percentages (5 to 50%) are reported.
+  depends_on:
+  - fig3b-locking-all
+  - fig1-oscillatory-cells-calcium
+- id: edf7e-relative-frequency-quartiles
+  statement: >-
+    Pooled over 6,231 cells, the ratio of single-cell to sequence frequency has quartiles of 0.52
+    and 1.08, so for about half of the cells the single-cell frequency matches the population
+    frequency.
+  source: Extended Data Fig. 7e legend; Methods, Autocorrelations and spectral analysis, paragraph 6
+  quote: >-
+    The left and right dashed lines indicate 25 th (0.52) and 75 th (1.08) percentiles
+    respectively.
+  expected:
+  - quantity: 25th percentile of relative frequency
+    value: 0.52
+    tolerance: 0.052
+  - quantity: 75th percentile of relative frequency
+    value: 1.08
+    tolerance: 0.108
+  criterion: >-
+    Relative frequency as in edf7d-locking-relative-frequency over all 6,231 cells; the readings of
+    the primary frequency in fig1b-example-primary-frequency apply.
+  depends_on:
+  - edf7d-locking-relative-frequency
+- id: edf7h-participation-not-frequency
+  statement: >-
+    The participation index does not differ between cells whose frequency is near the sequence
+    frequency and cells whose frequency differs most.
+  source: Extended Data Fig. 7h legend
+  quote: >-
+    For all percentages considered to define the similar and different groups (5, 10, 20, 30, 40,
+    and 50%) the p-values were non-significant.
+  statistics:
+  - about: example session
+    test: two-sided Wilcoxon rank-sum test
+    statistic: Z = 0.66
+    p: 0.51
+    n: 48 cells in each group
+  - about: 15 sessions
+    test: two-sided Wilcoxon rank-sum test
+    statistic: Z = 0.58
+    p: 0.56
+    n: 15 sessions
+  criterion: >-
+    A claim of absence, judged on the paper's test: groups as in edf7d-locking-relative-frequency
+    (10%), participation index compared by two-sided rank-sum in the example session and over the
+    per-session group means. Reproduced when both p >= 0.05; the effect sizes are reported. The
+    participation-index readings of fig3d-participation apply.
+  depends_on:
+  - edf7d-locking-relative-frequency
+  - fig3d-participation
+- id: fig3d-participation
+  statement: >-
+    Not all neurons participate in every sequence; the participation index varies within and
+    across oscillatory sessions.
+  source: Results, MEC neurons are locked to the sequences, paragraph 2; Figure 3d; Extended Data Fig. 7g
+  quote: >-
+    Not all neurons participated in each individual sequence. We quantified the degree to which
+    cells skipped sequences through a participation index (Extended Data Fig. 7g ). Participation
+    index variability was observed both within and across oscillatory sessions
+  criterion: >-
+    Participation index = the smallest fraction of sequences whose cumulative share of a cell's
+    events reaches 0.9 (Methods, Participation index). Open: the sort order, descending (code) or
+    ascending (Methods text); both run. The paper gives no measure of variability; the reading
+    used is the one Extended Data Fig. 7g shows. Reproduced when, under one reading, the example
+    session has cells with PI of 0.36 or less and of 0.72 or more and the per-session median PIs
+    are not all equal; the distributions are shown.
+  depends_on:
+  - fig2g-sequences
+- id: fig3fg-no-travelling-waves
+  statement: >-
+    Within single sequences, the difference in preferred phase between two cells is not
+    correlated with their distance in the field of view; correlations range from -0.068 to 0.147
+    and only 27 of 421 sequences exceed the shuffle cutoff, close to the 21 expected by chance.
+  source: Results, MEC sequences are not travelling waves, paragraph 1; Figure 3f,g; Methods, Preferred phases calculated using data from individual sequences
+  quote: >-
+    Across sequences, the correlation values were very small, ranging from −0.068 to 0.147, and
+    below the level of statistical significance
+  expected:
+  - quantity: sequences with a significant correlation
+    value: 27
+    tolerance: 2.7
+    unit: sequences of 421
+  - quantity: largest correlation
+    value: 0.147
+    tolerance: 0.0147
+  - quantity: correlation, sequence 19 of the example session
+    value: 0.0026
+    tolerance: 0.0099
+  criterion: >-
+    Per sequence, preferred phase per cell from its events in that sequence, cells with at least 5
+    events (Methods; the code requires more than 5, a variant); for all cell pairs, Pearson
+    correlation of the preferred-phase difference with the anatomical distance between ROI centres
+    in um; null of 100 permutations of preferred phases across cells; significant above the 95th
+    percentile of |r| (Methods). Open: the phase difference signed and wrapped (code, angdiff) or
+    its absolute value (the Methods run both); both shown. The tolerance of the sequence-19
+    correlation is its significance cutoff, 0.0099 (legend), since the claim is that it is below
+    it. Reproduced when all correlations lie within -0.075 and 0.162 and the count of significant
+    sequences is not above chance by a one-sided binomial test at 0.05 against 0.05 x 421 (the
+    code's test).
+  depends_on:
+  - fig2g-sequences
+- id: edf8a-session-anatomy
+  statement: >-
+    Over whole sessions, the correlation between preferred-phase difference and anatomical
+    distance is very small (absolute values 8.5e-5 to 0.015) and significant in only 1 of 15
+    sessions; for the participation index in 2 of 15.
+  source: Extended Data Fig. 8a legend; Methods, Preferred phases calculated using data from the entire session
+  quote: >-
+    The absolute Pearson correlation values were calculated for each session, and ranged from 8.5 x
+    10 −5 to 0.015.
+  statistics:
+  - about: preferred phase, sessions significant (1 of 15)
+    test: binomial probability
+    p: 0.37
+    n: 15 oscillatory sessions
+  - about: participation index, sessions significant (2 of 15)
+    test: binomial probability
+    p: 0.13
+    n: 15 oscillatory sessions
+  expected:
+  - quantity: largest absolute correlation, preferred phase
+    value: 0.015
+    tolerance: 0.0015
+  - quantity: largest absolute correlation, participation index
+    value: 0.040
+    tolerance: 0.004
+  criterion: >-
+    A claim of absence. Per session, Pearson correlation over all N(N-1)/2 pairs between
+    anatomical distance and preferred-phase difference (and, separately, participation-index
+    difference), absolute value, against the 95th percentile of 100 permutations of the values
+    across cells (Methods). The reported probabilities (0.37, 0.13) are the binomial point
+    probabilities of 1 and 2 of 15 at 0.05; the paper's test is passed when that probability of the
+    observed count exceeds 0.05, i.e. for 2 or fewer significant sessions. Reproduced when both
+    counts are 2 or fewer; the correlations are reported.
+  depends_on:
+  - fig3b-locking-all
+- id: edf8bc-local-phase-similarity
+  statement: >-
+    Within spatial bins of the field of view and within small neighbourhoods, preferred phases in
+    single sequences are not more similar than chance (significant in 121 of 2,448 bins of 100 um
+    and 115 of 2,392 bins of 200 um, below the 5% chance level).
+  source: Extended Data Fig. 8b,c legends; Methods, Similarity of preferred phases in spatial bins of the FOV; Differences in preferred phase among pairs of cells in small neighbourhoods
+  quote: >-
+    and were larger than the cutoff for significance in 121 out of 2448 spatial bins (121/2448,
+    smaller than expected at a chance level of 0.05: 122/2448)
+  expected:
+  - quantity: significant bins, 100 um
+    value: 121
+    tolerance: 12
+    unit: bins of 2448
+  - quantity: significant bins, 200 um
+    value: 115
+    tolerance: 12
+    unit: bins of 2392
+  - quantity: sequences with mean below cutoff, 50 um neighbourhood
+    value: 16
+    tolerance: 1.6
+    unit: sequences of 421
+  - quantity: sequences with median below cutoff, 50 um neighbourhood
+    value: 16
+    tolerance: 1.6
+    unit: sequences of 421
+  - quantity: sequences with mean below cutoff, 100 um neighbourhood
+    value: 16
+    tolerance: 1.6
+    unit: sequences of 421
+  - quantity: sequences with median below cutoff, 100 um neighbourhood
+    value: 19
+    tolerance: 1.9
+    unit: sequences of 421
+  - quantity: sequences with mean below cutoff, 200 um neighbourhood
+    value: 25
+    tolerance: 2.5
+    unit: sequences of 421
+  - quantity: sequences with median below cutoff, 200 um neighbourhood
+    value: 18
+    tolerance: 1.8
+    unit: sequences of 421
+  criterion: >-
+    Per sequence, MVL of preferred phases in each spatial bin (100 or 200 um) with enough cells,
+    against the 95th percentile of 200 permutations of preferred phases across the FOV; for
+    neighbourhoods of radius 50, 100, 200 um, the mean and median of pairwise phase differences
+    against the 5th percentile of 200 permutations (Methods). Open: bins with 10 or more cells
+    (Methods) or more than 10 (legend); both run. The legend says the 25 sequences of the 200 um
+    mean were "slightly above the cutoff"; read here as 25 significant sequences, slightly above
+    the 21 expected by chance (the legend's "19/451" for the 100 um median is read as 19 of 421).
+    A claim of absence: reproduced when the fraction
+    of significant bins is at most 0.05 at both sizes and, for each radius and statistic, the count
+    of significant sequences is not above chance by a one-sided binomial test at 0.05; the counts
+    are compared with the expected values.
+  depends_on:
+  - fig3fg-no-travelling-waves
+- id: edf8f-centre-of-mass
+  statement: >-
+    The distance travelled by the centre of mass of population activity during a sequence is
+    similar in recorded and cell-position-shuffled data (21 of 421 sequences below the cutoff, the
+    chance level).
+  source: Extended Data Fig. 8d-f legend; Methods, Centre-of-mass calculation of the population activity
+  quote: >-
+    Out of 421 sequences, 21 were below the cutoff for significance (21/421, at the chance level of
+    0.05: 21/421, bin size = 5 s).
+  expected:
+  - quantity: sequences below the 5th percentile, 5 s bins
+    value: 21
+    tolerance: 2.1
+    unit: sequences of 421
+  - quantity: sequences below the 5th percentile, 1 s bins
+    value: 23
+    tolerance: 2.3
+    unit: sequences of 421
+  - quantity: sequences below the 5th percentile, 2 s bins
+    value: 23
+    tolerance: 2.3
+    unit: sequences of 421
+  criterion: >-
+    Per sequence, the COM of events in 5 s bins (positions weighted by event counts), cumulative
+    distance between consecutive bins, against the 5th percentile of 500 shuffles of cell
+    positions (Methods). A claim of absence: reproduced when the count below the cutoff is not
+    above chance by a one-sided binomial test at 0.05; the counts are compared with the expected
+    values.
+  depends_on:
+  - fig2g-sequences
+- id: edf9b-pi-plateau
+  statement: >-
+    The participation index of merged groups of PCA-adjacent cells rises with merging and reaches a
+    plateau after 5 merging steps (about 10 ensembles), with no difference between steps 5 and 6.
+  source: Extended Data Fig. 9b legend; Methods, Procedure for merging steps; Division of cells into ensembles
+  quote: >-
+    Note that the participation index plateaus after 5 merging steps, which corresponds to
+    approximately 10 ensembles in most of the sessions
+  statistics:
+  - about: example session, steps 5 and 6
+    test: two-sided Wilcoxon rank-sum test
+    statistic: Z = 1.20
+    p: 0.23
+    n: 30 PIs in step 5, 15 PIs in step 6
+  - about: 15 sessions, per-session mean PIs, steps 5 and 6
+    test: two-sided Wilcoxon rank-sum test
+    statistic: Z = 1.49
+    p: 0.14
+    n: 15 sessions per step
+  criterion: >-
+    Merging as in the Methods (pairs of adjacent PCA-sorted cells summed, the last cell dropped
+    when N is odd), PI of each merged variable at each step. A claim of absence judged on the
+    paper's tests: reproduced when both rank-sum tests between steps 5 and 6 give p >= 0.05 and the
+    mean PI rises from step 1 to step 5. The PI readings of fig3d-participation apply.
+  depends_on:
+  - fig3d-participation
+- id: edf9gh-transitions
+  statement: >-
+    Activity moves between ensembles of co-active cells mostly between adjacent ensembles and in
+    one direction, including from ensemble 10 to 1, and the probabilities of the ten forward
+    transitions are similar.
+  source: Results, Sequential activation of ensembles, paragraph 1; Extended Data Fig. 9g,h
+  quote: >-
+    Transitions occurred mostly between adjacent ensembles and with a preferred directionality
+  statistics:
+  - about: probability across the ten consecutive-ensemble transitions
+    test: Friedman test
+    statistic: chi2 = 7.77
+    p: 0.56
+    n: 15 oscillatory sessions per transition
+  - about: pairs of transitions
+    test: two-sided Wilcoxon rank-sum test
+    p: 0.05
+    p_relation: ">"
+    corrected: Bonferroni
+  criterion: >-
+    Ten ensembles of PCA-adjacent cells; ensemble activity = mean over its cells, downsampled to
+    the session's oscillation bin on concatenated sequences; the most active ensemble per bin,
+    repeats dropped; transition probabilities normalized by all transitions; 500 temporal shuffles
+    per cell, 95th percentile per transition (Methods). The paper gives no measure of "mostly";
+    the reading used: per session the summed probability of the 10 forward-adjacent transitions (i
+    to i+1, 10 to 1) exceeds that of the backward-adjacent ones and exceeds the 95th percentile of
+    the same sum in shuffles, in at least 12 of 15 sessions. The equality across forward
+    transitions is a claim of absence on the paper's Friedman test, reproduced when p >= 0.05.
+    Open: whether bins are averaged or summed when downsampling (the same argmax either way when
+    bins are equal in length).
+  depends_on:
+  - fig2g-sequences
+  - edf9d-oscillation-bin-size
+- id: edf9i-sequential-activation
+  statement: >-
+    Sequential activation of three or more ensembles is 2.3 times more likely in recorded than in
+    shuffled data (probability 0.62 against 0.27), and significantly so for runs of 3 to 9
+    ensembles.
+  source: Results, Sequential activation of ensembles, paragraph 1; Extended Data Fig. 9i
+  quote: >-
+    In the oscillatory sessions the sequential activation of three or more ensembles was 2.3 times
+    more likely in the recorded data than in shuffled data
+  statistics:
+  - about: runs of 3 ensembles, recorded against shuffled
+    test: one-tailed Wilcoxon rank-sum test
+    p: 5.4e-11
+    n: 15 oscillatory sessions, 7500 shuffle realizations
+  - about: runs of 9 ensembles, recorded against shuffled
+    test: one-tailed Wilcoxon rank-sum test
+    p: 9.0e-220
+    n: 15 oscillatory sessions, 7500 shuffle realizations
+  expected:
+  - quantity: probability of runs of 3 or more ensembles, recorded
+    value: 0.62
+    tolerance: 0.062
+  - quantity: probability of runs of 3 or more ensembles, shuffled
+    value: 0.27
+    tolerance: 0.027
+  - quantity: ratio recorded / shuffled
+    value: 2.3
+    tolerance: 0.23
+  criterion: >-
+    Runs of strictly increasing ensemble numbers in the most-active-ensemble vector (skips
+    allowed, sustained activity disregarded, all sub-runs counted), probability of a run of k
+    ensembles = its count / all runs (Methods, Probability of sequential activation of ensembles);
+    500 shuffles per session pooled. Open: a wrap from 10 to 1 within a run, not counted (code) or
+    counted (periodic sequences); and the 0.62 as the mean over sessions (the figure plots mean and
+    SD) or pooled counts. Reproduced when, under one reading, the probabilities and ratio are within
+    tolerance and the one-tailed rank-sum gives p < 0.05 for each k from 3 to 9.
+  depends_on:
+  - edf9gh-transitions
+- id: edf9j-sequence-score
+  statement: >-
+    The sequence score (probability of sequential activation of three or more ensembles) is
+    significant in all 15 oscillatory MEC sessions and in 5 of 12 non-oscillatory MEC sessions.
+  source: Results, Sequential activation of ensembles, paragraph 1; Extended Data Fig. 9j
+  quote: >-
+    The probability of observing sequential activation of three or more ensembles (‘sequence
+    score’) was significant in 100% of the oscillatory sessions (15 out of 15). Significant
+    sequential activity was demonstrated also in 41% of the non-oscillatory sessions (5 out of 12
+  expected:
+  - quantity: oscillatory sessions with a significant sequence score
+    value: 15
+    tolerance: 1.5
+    unit: sessions of 15
+  - quantity: non-oscillatory sessions with a significant sequence score
+    value: 5
+    tolerance: 0.5
+    unit: sessions of 12
+  criterion: >-
+    Sequence score per session as in edf9i-sequential-activation, on concatenated sequences in
+    oscillatory sessions and on the whole session at 8.5 s bins in the others; significant above
+    the 99th percentile of 500 shuffles (Methods, Sequence score). Reproduced when the counts are
+    within tolerance (5 of 12 read as 5, the nearest whole count to the tolerance) under one
+    reading of edf9i-sequential-activation.
+  depends_on:
+  - edf9i-sequential-activation
+- id: fig4b-running-immobility
+  statement: >-
+    Oscillatory sequences occur both while the mouse runs and while it is immobile, more often
+    during running (median probability 0.93 against 0.69 over 10 sessions in 3 mice).
+  source: Results, Sequences do not map position, paragraph 1; Figure 4b; Methods, Estimation of the probability of observing oscillatory sequences
+  quote: >-
+    The oscillatory sequences were predominant during running bouts, but they were also observed
+    during immobility (Fig. 4b ).
+  statistics:
+  - test: two-sided two sample Wilcoxon signed-rank test
+    statistic: W = 55
+    p: 0.002
+    n: 10 sessions over 3 mice
+  expected:
+  - quantity: median probability of sequences during running
+    value: 0.93
+    tolerance: 0.093
+  - quantity: median probability of sequences during immobility
+    value: 0.69
+    tolerance: 0.069
+  - quantity: fraction of bins in sequences (mean over sessions)
+    value: 0.73
+    tolerance: 0.07
+  - quantity: fraction of bins labelled running (mean over sessions)
+    value: 0.43
+    tolerance: 0.09
+  criterion: >-
+    The 10 oscillatory sessions with synchronized tracking (60355, 60584, 60585). Speed = derivative
+    of wheel position, interpolated to the 129 ms bins, smoothed with a 2 s square kernel, values
+    below 2 cm/s set to 0; running bins speed > 0 (Methods, Estimation of number of completed laps,
+    speed and acceleration). Per session, the fraction of running bins and of immobility bins that
+    lie in identified sequences; paired signed-rank. The tolerances of the two session fractions
+    are their reported s.e.m. The paper's variant without the 2 cm/s threshold (0.85 and 0.65, P =
+    0.002) is reported. Reproduced when both medians are within tolerance and p < 0.05 with
+    running higher.
+  depends_on:
+  - fig2g-sequences
+- id: fig4c-immobility-epochs
+  statement: >-
+    Sequences continue through immobility epochs; in every length bin the fraction of immobility
+    epochs fully occupied by sequences differs from shuffled data, and sequences run unbroken
+    through immobility lasting from 1 s to 258 s.
+  source: Results, Sequences do not map position, paragraph 1; Figure 4c; Extended Data Fig. 2b; Methods, Sequences during immobility bouts of different lengths
+  quote: >-
+    During immobility, oscillatory sequences were continuous for durations spanning from 1 s to 258
+    s (Fig. 4c and Extended Data Fig. 2b ).
+  statistics:
+  - about: recorded against shuffled, each length bin
+    test: two-sided Wilcoxon rank-sum test
+    statistic: 4.7 <= Z <= 47.5
+    p: 2.62e-6
+    p_relation: "<"
+    n: 10 sessions per length bin; 5,000 shuffled values
+  expected:
+  - quantity: longest immobility epoch fully covered by sequences
+    value: 258
+    tolerance: 25.8
+    unit: s
+  - quantity: immobility epochs longer than 25 s within sequences
+    value: 44
+    tolerance: 4.4
+    unit: epochs
+  criterion: >-
+    Immobility bouts as in fig4b-running-immobility, binned by length; per session and bin, the
+    fraction of bouts fully occupied by sequences; null of 500 shuffles of the sequence time bins
+    per session (Methods). The Methods' bins are 0-3, 3-5, 5-10, 10-15, 15-20 and >25 s; open
+    whether 20-25 s is a bin (code edges 3, 5, 10, 15, 20, 25 s) or left out; both run. The
+    shuffle moves sequence bins as single bins at random (code). Reproduced when in every bin the
+    recorded fraction exceeds the shuffled one with p < 0.05, and the longest covered bout and the
+    count of covered bouts over 25 s are within tolerance.
+  depends_on:
+  - fig4b-running-immobility
+- id: fig4d-laps-per-sequence
+  statement: >-
+    The number of wheel laps run during one sequence is highly variable, from 0 to 86 laps across
+    mice, so sequences do not map position on the wheel.
+  source: Results, Sequences do not map position, paragraph 1; Figure 4d; Extended Data Fig. 2c
+  quote: >-
+    In line with this result, the number of laps the mice completed on the wheel during one
+    sequence was highly heterogeneous, ranging from 0 to 86 laps per sequence across all mice
+  expected:
+  - quantity: most laps in one sequence
+    value: 86
+    tolerance: 8.6
+    unit: laps
+  - quantity: fewest laps in one sequence
+    value: 0
+    tolerance: 0
+    unit: laps
+  - quantity: median laps per session
+    value: 624
+    tolerance: 62
+    unit: laps
+  criterion: >-
+    Laps during a sequence = distance run during it / 53.7 cm (Methods), over the 10 synchronized
+    sessions; per-session totals ranged 10 to 1,164 laps (Extended Data Fig. 2c legend). Open: the
+    distance as the change in unwrapped position (Methods) or as the change in the lap counter
+    (code); both run. Reproduced when, under one reading, the range and the median are within
+    tolerance.
+  depends_on:
+  - fig4b-running-immobility
+- id: edf2a-behaviour-description
+  statement: >-
+    Over the 10 synchronized oscillatory sessions the median speed is 0 cm/s, with 4 sessions
+    having a median of 0; the median speed during running epochs is 7.8 cm/s; there are 1,289
+    running and 1,286 immobility bouts.
+  source: Extended Data Fig. 2a legend; Methods, Estimation of number of completed laps, speed and acceleration, paragraph 4
+  quote: >-
+    Across the 10 sessions, the median of speed values was 0 cm/s ... The median speed during
+    running epochs was 7.8 cm/s.
+  expected:
+  - quantity: median speed during running epochs
+    value: 7.8
+    tolerance: 0.78
+    unit: cm/s
+  - quantity: running bouts
+    value: 1289
+    tolerance: 129
+  - quantity: immobility bouts
+    value: 1286
+    tolerance: 129
+  - quantity: sessions with median speed 0
+    value: 4
+    tolerance: 0
+    unit: sessions of 10
+  - quantity: median speed without the 2 cm/s threshold
+    value: 1.3
+    tolerance: 0.13
+    unit: cm/s
+  criterion: >-
+    Speed and bouts as in fig4b-running-immobility. The largest speed per session (16.4 to 75.3
+    cm/s) and the acceleration range (-86.3 to 108.9 cm/s2) are reported against the legend.
+  depends_on:
+  - fig4b-running-immobility
+- id: edf2d-speed-distribution
+  statement: >-
+    The distribution of speeds during sequences is almost identical to that over the whole session,
+    and the range of acceleration is the same.
+  source: Extended Data Fig. 2d,e legends; Results, Sequences do not map position, paragraph 2
+  quote: >-
+    This distribution was almost identical to the distribution of speed values observed during the
+    full length of the sessions
+  expected:
+  - quantity: time bins in sequences
+    value: 167389
+    tolerance: 16739
+    unit: bins
+  - quantity: time bins in the sessions
+    value: 238505
+    tolerance: 23851
+    unit: bins
+  criterion: >-
+    Speed per 129 ms bin as in fig4b-running-immobility, in bins within the 314 sequences of the
+    10 sessions against all bins. The paper gives no test or measure of "almost identical"; the
+    reading used (not from the paper): the medians and the 90th percentiles of the two
+    distributions differ by less than 10%, and the acceleration ranges overlap within 10% of each
+    bound. The outcome rests on this reading.
+  depends_on:
+  - fig4b-running-immobility
+- id: edf2f-speed-at-onset
+  statement: Running speed does not change systematically from before to after sequence onset.
+  source: Results, Sequences do not map position, paragraph 2; Extended Data Fig. 2f; Methods, Analysis of speed and sequence onset
+  quote: >-
+    Although we found no difference in speed 10 s before and after sequence onset (Extended Data
+    Fig. 2f–j )
+  statistics:
+  - about: all sequence onsets, 10 s windows
+    test: one sample Wilcoxon signed-rank test
+    statistic: W = 25
+    p: 0.82
+    n: 310 sequence onsets over 10 sessions from 3 animals
+  - about: onsets 10 s or more apart, 10 s windows
+    test: one sample Wilcoxon signed-rank test
+    statistic: W = 857
+    p: 0.12
+    n: 70 sequence onsets over 10 sessions from 3 animals
+  criterion: >-
+    A claim of absence, judged on the paper's test: mean speed in 10 s before and after each onset,
+    signed-rank on the differences, for all onsets and for onsets of sequences 10 s or more after
+    the previous one. Reproduced when both p >= 0.05; the median differences are reported. Onsets
+    without a full 10 s window inside the session are left out (the reading that gives 310 of 314).
+  depends_on:
+  - fig4b-running-immobility
+- id: onset-in-running
+  statement: >-
+    New epochs of sequences start 3.1 times more often during running bouts than during immobility
+    bouts (2.8 times with bouts of 40 s or more).
+  source: Results, Sequences do not map position, paragraph 2; Methods, Analysis of speed and sequence onset, paragraph 3
+  quote: >-
+    new epochs of sequences were more likely to be initiated during running bouts (onset of
+    sequences was 3.1 times more frequent in running bouts than in immobility bouts)
+  expected:
+  - quantity: ratio of onsets in running to immobility, bouts of 20 s or more
+    value: 3.1
+    tolerance: 0.31
+  - quantity: ratio, bouts of 40 s or more
+    value: 2.8
+    tolerance: 0.28
+  criterion: >-
+    Running and immobility bouts of 20 s or longer (and 40 s); onsets of sequences not preceded by
+    another within 10 s (Methods). Open: the ratio of onset counts (Methods "counted the number of
+    times") or of onsets per second of bout time (code); both run. Reproduced when, under one
+    reading, both ratios are within tolerance.
+  depends_on:
+  - fig4b-running-immobility
+- id: fig5g-no-sequences-pas-vis
+  statement: >-
+    No PaS (0 of 25) or VIS (0 of 19) session reaches the MEC oscillation-score threshold, so
+    neither region shows oscillatory sequences.
+  source: Results, Sequences are specific to MEC, paragraph 1; Figure 5e-g; Extended Data Fig. 11i; Methods, Oscillation score, paragraph 2
+  quote: >-
+    In the rest of the calcium imaging data, 0 of 25 PaS sessions in 4 mice were classified as
+    oscillatory, and 0 of 19 VIS sessions in 3 mice were classified as oscillatory.
+  expected:
+  - quantity: PaS sessions with score >= 0.72
+    value: 0
+    tolerance: 0
+    unit: sessions of 25
+  - quantity: VIS sessions with score >= 0.72
+    value: 0
+    tolerance: 0
+    unit: sessions of 19
+  - quantity: PaS sessions with score 0
+    value: 24
+    tolerance: 2.4
+    unit: sessions of 25
+  criterion: >-
+    Oscillation score as in edf5d-oscillation-score, threshold 0.72. Tolerance 0 on counts of zero
+    (10% of zero). Reproduced when no PaS or VIS session scores 0.72 or more under the reading that
+    reproduces edf5d-oscillation-score.
+  depends_on:
+  - edf5d-oscillation-score
+- id: fig5ab-pas-vis-single-cell-oscillations
+  statement: >-
+    In both PaS and VIS a fraction of cells shows ultraslow periodic activity, although it is not
+    organized into sequences.
+  source: Results, Sequences are specific to MEC, paragraph 1; Figure 5a-d
+  quote: >-
+    We found that while the calcium activity of a fraction of cells in both brain areas was
+    ultraslow and periodic (Fig. 5a–d ), in neither brain region were these oscillations organized
+    into oscillatory sequences
+  criterion: >-
+    The single-cell test of fig1-oscillatory-cells-calcium (W = 20 s) on all PaS and VIS cells.
+    The paper gives no fraction; the reading used is that "a fraction" exceeds the 5% expected by
+    chance at the 95th percentile. Reproduced when in each region the fraction of oscillatory cells
+    with a primary frequency below 0.1 Hz is above 5% with a one-sided binomial p < 0.05.
+  depends_on:
+  - fig1-oscillatory-cells-calcium
+- id: edf11gh-pas-vis-sequence-score
+  statement: >-
+    The sequence score is significant in 7 of 25 PaS and 1 of 19 VIS sessions; in PaS runs of 3 to
+    7 ensembles are more likely than in shuffled data, in VIS they are not.
+  source: Extended Data Fig. 11g,h legends
+  quote: >-
+    In PaS the probability of long sequences was significantly larger in experimental data than in
+    shuffled data ... This was not the case in VIS
+  statistics:
+  - about: PaS, 3 to 7 ensembles (largest p)
+    test: one-tailed Wilcoxon rank-sum test
+    p: 0.036
+    n: 25 PaS sessions, 12500 shuffled realizations
+  - about: VIS, 3 to 6 ensembles (smallest p)
+    test: one-tailed Wilcoxon rank-sum test
+    p: 0.087
+    n: 19 VIS sessions, 9500 shuffled realizations
+  expected:
+  - quantity: PaS sessions with a significant sequence score
+    value: 7
+    tolerance: 0.7
+    unit: sessions of 25
+  - quantity: VIS sessions with a significant sequence score
+    value: 1
+    tolerance: 0.1
+    unit: sessions of 19
+  criterion: >-
+    As edf9i-sequential-activation and edf9j-sequence-score on the whole sessions at 8.5 s bins
+    (Methods, Analysis of population dynamics). Reproduced when the counts match (tolerances below
+    one session make them exact), PaS has p < 0.05 for each k from 3 to 7 and VIS has p >= 0.05
+    for each k from 3 to 6; partially when the tests hold and a count is off by one.
+  depends_on:
+  - edf9j-sequence-score
+- id: edf11j-vis-more-synchronous
+  statement: VIS activity is more synchronous than PaS activity.
+  source: Results, Sequences are specific to MEC, paragraph 1; Extended Data Fig. 11j,k
+  quote: >-
+    Moreover, data from VIS were more synchronous than PaS data (Extended Data Fig. 11j,k ),
+    consistent with previous observations
+  criterion: >-
+    Synchronization = absolute Pearson correlation between all pairs of binary 129 ms trains;
+    coactivity = fraction of cells active per bin; per session distributions averaged per region
+    (Methods, Co-activity and synchronization). The paper reports no test; the reading used (not
+    from the paper) is a two-sided rank-sum on the per-session mean |r| and mean coactivity, VIS
+    (19) against PaS (25). Reproduced when both are higher in VIS with p < 0.05. The outcome rests
+    on this reading.
+- id: edf11l-speed-correlation
+  statement: >-
+    Calcium activity is more correlated with running speed in VIS than in MEC and PaS.
+  source: Results, Sequences are specific to MEC, paragraph 1; Extended Data Fig. 11l legend
+  quote: >-
+    Calcium activity was more correlated with the speed of the animal in visual cortex than in MEC
+    and PaS.
+  statistics:
+  - about: VIS against PaS
+    test: one tailed Wilcoxon rank-sum test
+    statistic: Z = 27.7
+    p: 3.15e-169
+    n: 6037 VIS and 6851 PaS cells
+  - about: VIS against MEC
+    test: one tailed Wilcoxon rank-sum test
+    statistic: Z = 19.6
+    p: 1.05e-85
+    n: 6037 VIS and 4595 MEC cells
+  - about: MEC against PaS
+    test: one tailed Wilcoxon rank-sum test
+    statistic: Z = 6.80
+    p: 5.16e-12
+    n: 4595 MEC and 6851 PaS cells
+  expected:
+  - quantity: MEC cells (10 sessions, 3 mice)
+    value: 4595
+    tolerance: 460
+  - quantity: PaS cells (18 sessions, 3 mice)
+    value: 6851
+    tolerance: 685
+  - quantity: VIS cells (19 sessions, 3 mice)
+    value: 6037
+    tolerance: 604
+  criterion: >-
+    Per cell, Pearson correlation between the binary 129 ms train and the smoothed, thresholded
+    speed (code, correlation_running_spk.m; the Methods do not define it), in sessions with
+    synchronized tracking; one-tailed rank-sum between regions. Reproduced when VIS exceeds both
+    MEC and PaS with p < 0.05. The MEC against PaS direction is not stated; it is reported.
+- id: edf12-model-template
+  statement: >-
+    In a perceptron model with 500 sequentially active inputs, an output unit learns a ramp or an
+    Ornstein-Uhlenbeck target with a 100 s time scale when the input sequences are as slow as or
+    slower than the target, and not when they are faster.
+  source: Results, Sequences may enable specific patterns, paragraph 1; Extended Data Fig. 12c,d; Methods, Model
+  quote: >-
+    The output unit could reproduce the target activity when the input sequence was slower or as
+    slow as the target pattern, but not when the input sequences were faster
+  data: elsewhere
+  where: GitHub soledadgcogno/Ultraslow-oscillatory-sequences at commit 2326a4a, Selection of codes/model_final.m
+  criterion: >-
+    Run model_final.m as committed (500 inputs, Gaussian bumps of SD 7.6 s, sequence lengths 240,
+    120, 60, 40, 30 s; ramp and Ornstein-Uhlenbeck targets; perceptron rule with rate 1, 1,000
+    iterations; mean total error over the last 100). The code's relaxation rate of 1/200 per 129
+    ms step is a time constant of 25.8 s, close to the Methods' 25.6 s. The paper is not
+    consistent on the input lengths: the Methods give 240 s and, compressing it by 2, 3, 4 and 8,
+    lengths of 120, 60, 40 and 30 s (the factors would give 120, 80, 60 and 30 s), and the
+    Extended Data Fig. 12c legend shows sequences of 400, 120 and 30 s. The lengths the Methods
+    list, which the code uses, are run. Reproduced when, for
+    both targets, the mean total error at 240 and 120 s is lower than at 60, 40 and 30 s.
+checks:
+- date: 2026-12-08
+  kind: agent
+  model: claude-opus-5-5
+  ready: true
+  changes:
+  - Header, data. It said a Fig. 2e claim needs the fluorescence traces; there is no Fig. 2e claim and fig3d-participation uses only the binary events. Restated that no claim rests on the traces.
+  - Header and edf12-model-template. A relaxation rate of 1/200 per 129 ms step is a time constant of 25.8 s, not 25.6 s; corrected, and the criterion now says the two are close, not the same.
+  - edf12-model-template. Named the paper's inconsistency on the input lengths (Methods, Inputs, paragraph 2, factors 2, 3, 4, 8 against lengths 120, 60, 40, 30 s; Extended Data Fig. 12c legend, 400, 120 and 30 s) and that the Methods' listed lengths are run.
+  - fig1-oscillatory-cells-calcium. The Methods list 5,695 oscillatory cells for W = 20 s where the Results give 5,691; the criterion now names both.
+  - fig2b-pca-sequences. The paper shows the shuffled and randomly sorted rasters only and gives no measure; the criterion's use of the oscillation score on shuffled data is now stated as a reading not from the paper, with the outcome resting on it, and the random sorting as shown only.
+  - edf4a-lag-vs-correlation-sorting. Added that the legend does not say the 301 pairs include the seed (its examples are pairs 5, 199 and 401 cells apart), so readings (a) and (b) are not the only ones the text allows.
+  - fig2g-sequences. The 10 s and 60 s bounds on the shortest and longest sequence are a reading of "tens of seconds to minutes"; the criterion now says so.
+  - edf8bc-local-phase-similarity. The legend gives six neighbourhood counts and expected held three; added 50 um median 16, 100 um mean 16 and 200 um median 18 (10%). Stated the reading of "25 sequences were slightly above the cutoff for the mean" as 25 significant sequences, and of the legend's "19/451" as 19 of 421.
+  - edf8f-centre-of-mass. Added the 2 s bin count, 23 of 421 (legend, panel f), which expected lacked.
+  - Open. fig3b-locking-all records p = 6.1e-5 where the text prints "6.1 × 10 5" (the checker's VALUE NOT FOUND); with n = 15 and W = 120 the exact two-sided signed-rank p is 2/2^15 = 6.1e-5, so the value stands. The test's null value is not stated, as the criterion says.
+  - Open. The code helpers listed in the header are missing from the repository, so what the header says of the code was not checked here against the repository; the criteria follow the Methods first and name the code's choices as readings.
+  - Open. Extended Data Fig. 7f (sequences still seen after removing the most locked cells), Fig. 2c (ring-shaped manifold) and Extended Data Fig. 4d (non-linear sortings) are shown only as images and have no claim; they are robustness displays, not main findings.

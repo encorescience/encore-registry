@@ -1,0 +1,37 @@
+# Questions from attempt coen-cagli-2015-01 (author revision after verifier round 1, 2026-12-14)
+# about the claims file claims/coen-cagli-2015.yaml. Each is asked under docs/protocol.md, "Hand
+# over for verification", on a point the verifier reported. The attempt applied the criteria as
+# written and shows the other reading as a variant.
+questions:
+- claim: fig1-mean-mr
+  question: The criterion lists two readings of "1 standard deviation above the spontaneous rate",
+    the SD across trials of the spontaneous rate (a) or of the small-image response (b). Should it
+    also allow the standard deviation of the mean response (the standard error), or the files'
+    non-NaN P_HOMOG pattern as the image set? In pvc-8 the non-NaN pattern follows the small-image
+    response (per-neuron AUC 0.988) and agrees with a 1 SEM criterion for 85% of the neuron-image
+    pairs, against 58% and 49% for readings (a) and (b). The same image set is inherited by
+    fig1b-grating-correlation, fig1c-nmr, fig1c-significant-weaker and the model claims.
+  passage: 'Methods, Characterization of neuronal responses, "To obtain reliable estimates of MR, we
+    considered for each neuron only those images with R small at least 1 standard deviation above
+    the spontaneous rate."'
+  why: Readings (a) and (b) give 25,830 and 16,026 cases against the paper's 38,591, and 63 to 88
+    images per neuron against the paper's about 186. The 1 SEM reading gives MR 0.690 over 391
+    neurons and NMR 1.440 over 60,984 cases; the non-NaN set gives 0.745 and 1.531 over 61,358
+    cases. If either reading were allowed, fig1-mean-mr would still be reproduced (0.690 is inside
+    0.71 +/- 0.02), but the case count and mean of fig1c-nmr, the correlation of fig1b and the
+    images entering every model fit would change.
+- claim: fig2-standard-model
+  question: The criterion fixes prediction quality as the ratio (L - L_null) / (L_oracle - L_null)
+    computed for each held-out pair and then averaged over pairs. The Methods say only that the
+    results were "averaged across all held-out images". Should the criterion also allow the ratio of
+    the log-likelihoods summed over held-out pairs (pooled), which the Methods' wording equally
+    allows?
+  passage: 'Methods, Model comparison, "We repeated the procedure to compute prediction quality for
+    all possible splits of the images into training and test sets, and then averaged the results
+    across all held-out images (i.e. leave-one-out cross-validation)."'
+  why: Per held-out pair the ratio has a denominator near 0 whenever the pair's responses lie near
+    the training mean, so per-pair means here run from -9.8e25 to 1.3e12 and medians from -24 to
+    0.75. The one per-pair value inside 0.53 +/- 0.07 (0.515) has a median of -0.059. Pooled over
+    pairs, the standard model gives 0.429 (main reading) and 0.46 to 0.48 with the oracle's sampling
+    error. The outcome of fig2-standard-model, and the readings of fig5b-flexible-better,
+    sel-126-modulated reading (a) and supp-fig1-center-model, depend on which is allowed.

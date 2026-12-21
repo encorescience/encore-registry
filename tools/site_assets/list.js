@@ -5,6 +5,15 @@
 //     labels: {facetKey: {value: text}}, outcomes: {key: [label, css, icon]} }
 // Rows are fetched from `data`. Filters, search, sort, page and page size are
 // kept in the URL query string, so every view is a link.
+// Text as the search compares it: lower case, without accents, and with the letters that have no
+// accent to drop written as their usual Latin spelling, so that "jerome" finds "Jérôme", "muller" finds
+// "Müller" and "lukasz" finds "Łukasz".
+const FOLDED = { 'ß': 'ss', 'æ': 'ae', 'œ': 'oe', 'ø': 'o', 'ł': 'l', 'đ': 'd', 'ð': 'd', 'þ': 'th', 'ı': 'i', 'ħ': 'h' };
+function fold(text) {
+  return String(text).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/[ßæœøłđðþıħ]/g, (c) => FOLDED[c]);
+}
+
 (async function () {
   const cfg = JSON.parse(document.getElementById('list-config').textContent);
   const root = cfg.root;
@@ -35,7 +44,7 @@
   }
   // A list of part of the file: `only` names the values a row must have ({status: ['attempted']}).
   if (cfg.only) rows = rows.filter((r) => Object.entries(cfg.only).every(([k, allowed]) => allowed.includes(r[k])));
-  rows.forEach((r) => { r._text = JSON.stringify(r).toLowerCase(); });
+  rows.forEach((r) => { r._text = fold(JSON.stringify(r)); });
 
   // --- state <-> URL ---------------------------------------------------------
   const state = { q: '', sort: cfg.sorts[0].key, page: 1, size: 25, f: {} };
@@ -66,7 +75,7 @@
 
   // --- filtering -------------------------------------------------------------
   function matches(row, skipFacet) {
-    if (state.q && !row._text.includes(state.q.toLowerCase())) return false;
+    if (state.q && !row._text.includes(fold(state.q))) return false;
     for (const f of cfg.facets) {
       if (f.key === skipFacet) continue;
       const chosen = state.f[f.key];
@@ -92,22 +101,23 @@
     const [text, css, icon] = cfg.outcomes[outcome];
     return `<span class="chip ${css}"><span class="icon" aria-hidden="true">${icon}</span>${esc(text)}</span>`;
   };
-  const miniBar = (counts) => {
+  const miniBar = (counts) => {   // the name is from when it drew a bar
     const total = Object.values(counts).reduce((a, b) => a + b, 0);
     if (!total) return '';
-    const segs = Object.keys(cfg.outcomes).filter((k) => counts[k]).map((k) =>
-      `<span class="seg ${cfg.outcomes[k][1]}" style="flex:${counts[k]}" title="${esc(cfg.outcomes[k][0])}: ${counts[k]}"></span>`).join('');
-    const text = Object.keys(cfg.outcomes).filter((k) => counts[k]).map((k) =>
-      `${counts[k]} ${esc(cfg.outcomes[k][0].toLowerCase())}`).join(' · ');
-    return `<div class="bar mini" role="img" aria-label="${text}">${segs}</div><span class="small muted">${text}</span>`;
+    // Words, not a bar of all four outcomes (build_site.py, reproduced_line): a row says how many claims reproduced,
+    // and the paper's page has every outcome.
+    const part = counts.partially_reproduced || 0;
+    return `<span class="reproduced"><strong>${(counts.reproduced || 0).toLocaleString()}</strong> of ${total.toLocaleString()} claim${total === 1 ? '' : 's'} reproduced${part ? `, ${part.toLocaleString()} more in part` : ''}</span>`;
   };
   // Claims on data outside the dataset are counted apart from the bar; a row whose claims are mostly
   // there would otherwise look empty.
   const elsewhere = (r) => r.elsewhere
     ? `<div class="small muted">${r.elsewhere} ${r.elsewhere === 1 ? 'claim' : 'claims'} on data outside the dataset, counted apart</div>`
     : '';
+  const human = (k) => k === 'human_verified' || k === 'author_endorsed';
+  const tierShort = { agent_verified: 'AI cross-checked', human_verified: 'Reviewed by a person', author_endorsed: 'Endorsed by an author' };
   const tier = (r) => r.tier
-    ? `<span class="tier${r.tier === 'runs' ? ' pending' : ''}">${esc(r.tier === 'runs' ? 'Not yet verified' : '✓ ' + label('tier', r.tier))}</span>` : '';
+    ? `<span class="tier${r.tier === 'runs' ? ' pending' : ''}">${esc(r.tier === 'runs' ? 'Not yet cross-checked' : (human(r.tier) ? '✓ ' : '') + label('tier', r.tier))}</span>` : '';
   // 38464.5 GB reads better as 38.5 TB, and 40982 files as 41k files (exact figure on hover).
   const size = (gb) => {
     const [v, unit] = gb >= 1000 ? [gb / 1000, 'TB'] : gb >= 1 ? [gb, 'GB'] : [gb * 1000, 'MB'];
@@ -119,11 +129,12 @@
     return `<span title="${n.toLocaleString()} files">${text} file${n === 1 ? '' : 's'}</span>`;
   };
   const tags = (list) => (list || []).map((t) => `<span class="tag">${esc(t)}</span>`).join(' ');
-  // In the papers list most attempts are verified, so a verified one gets a quiet mark (its tier on hover) and only
-  // the exception, an attempt not yet verified, is spelled out.
+  // In the papers list most attempts are cross-checked, so one gets quiet words that say who checked it (its tier on
+  // hover) and only the exception, an attempt not yet cross-checked, is spelled out. The same words as build_site.py
+  // (TIER_SHORT), with a check mark only where a person stands behind the check.
   const check = (r) => !r.tier ? ''
-    : r.tier === 'runs' ? '<span class="tier pending">Not yet verified</span>'
-    : `<span class="verified" title="${esc(label('tier', r.tier))}"><span aria-hidden="true">✓</span> Verified</span>`;
+    : r.tier === 'runs' ? '<span class="tier pending">Not yet cross-checked</span>'
+    : `<span class="verified" title="${esc(label('tier', r.tier))}">${human(r.tier) ? '<span aria-hidden="true">✓</span> ' : ''}${tierShort[r.tier] || esc(label('tier', r.tier))}</span>`;
 
   const render = {
     papers(r) {

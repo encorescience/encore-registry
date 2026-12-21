@@ -1,27 +1,19 @@
-No outcome changed. The verifier disagreed on one claim, fig3g-spatial-information, and I agree with its argument. Round 2 can't change an outcome, so fig3g stays `reproduced` and I added a proposed change to `partially_reproduced` for a third verification round.
+No outcome changed, and none is proposed for change. The verifier agreed with all 22 outcomes. The entry was re-run with `python tools/entry.py all entries/valero-2022` and passes; `check` passes too, and nothing was committed.
 
-I re-ran `tools/entry.py all` twice and it passed both times (424 s, 0 check errors). Every number from the earlier run came out the same.
+**What I fixed**
+- **fig4ef numbers (cell 68 and the record).** The verifier was right that the text did not match the outputs. The cause was in the code: which cells count as assembly members changes with the number of threads the linear-algebra library uses. So the same seed gave different assemblies on different machines; I confirmed this on three sessions with one and with four threads. In `valero.py` the assembly detection now runs on one thread, which gives the same result whatever the thread count.
+  - I rewrote cell 68 and the notes from the new output: 47 place-only and 177 mixed assemblies, mixed pairs above chance (p = 3.3e-21), assembly type p = 0.045, interaction p = 0.87, and light lowers the overlap of both types.
+  - Both parts still fail under every variant and seed, so it stays not reproduced. The notes say the copy the verifier read had different numbers.
+- **figs11 (cell 19 and the record).** I removed "the difference comes from the fCamk5 sessions". It now gives the split per mouse: fCamk3 52.7% against 43.6%, fCamk5 51.9% against 25.7%, fCamk1 57.1% against 60.5%. Taken together, the 19 sessions of fCamk1 and fCamk3 show no difference.
+- **figs12 (cell 25).** Reading (i) is now said to be positive against both the first-epoch rate and the waking rate.
+- **Summary (cell 81).** It now says 167,707 entries in a 3.3-minute stretch, 166,033 of them under 1 ms.
+- **README.** It now gives both shares of light maps that pass on the unsmoothed map (2.5% for non-place cells, 20% for place cells).
+- **fig3c and fig3e (cells 31 and 36, summary, README, notes).** These now say the result holds only with coherence on the smoothed map and the claims file's 2.2 cm light-map bins. With the supplement's 5 cm bins, neither coherence reading reproduces fig3c. Neither reading recovers the paper's 73% place cells either, so the non-place group is larger than the paper's.
 
-**Proposed change for fig3g.** The paper's control epochs are random 20 ms intervals between pulses, and the time-matched variant follows that most closely. Under that variant both correlations hold, but the increase in spatial information is negative in both groups and does not differ between them (p = 0.3). So the first part of the claim holds and the second does not. The dark-window control maps that currently give `reproduced` were themselves a revision of the original criterion. The analysis behind the proposal is already in the notebook's fig3g cell; the conclusion, summary and README now say a change is proposed.
+**What I added**
+- **Round 2 under `verifications`.** Each claim has the verifier's agreement, outcome and reason, with my response. No finding is rated `critical`, so there were none for it to review; the `reviewed` text says it agreed with the `major` and four `minor` ratings.
+- **`questions/valero-2022.yaml`.** I added the verifier's round-2 point to the existing 5 cm bins question for fig3c. There is one new question: lines 2 to 6 of the claims file's header still say the supplement could not be obtained, which contradicts the amendment on line 20.
 
-**New outputs the report asked for:**
-- **fig1e:** a sham test for reading (b), with onsets across all stimulation epochs jittered by up to 200 ms. 0 of 364 tests pass. The earlier sham tests only covered reading (a).
-- **fig3c:** a chance level for reading (a). Control maps were thinned to each cell's own light time (2.6% to 6.2% of lap time), with 20 draws per cell. They show a field in 31.7% of draws on average, against 77.8% of cells with a light field. This is stated in the conclusion and notes, and the outcome is kept.
-- **Dark windows:** the data check now prints the share of offsets between deposited pulses that are under 20 ms (3.8% and 3.2%). The text in cell 12, the figs11 deviations and the summary now say the files don't follow the 20 ms protocol in every case.
-
-**Text corrected:**
-- **fig3e:** "70 field directions" and "14 field directions from 7 cells", where it previously said fields.
-- **figs10:**
-  - The text now names the three sessions where the correlation is not significant.
-  - The clock-check variant is now described as leaving out two sessions (n = 1055), not three.
-- **fig1e:** the conclusion now says which sham test covers which reading.
-- **fig3f:** the variant using stimulated laps only is now described as unable to differ, since dark windows lie only next to deposited pulses.
-- **README:** the fig4c row no longer says "only", since place/non-place pairs have the same coefficient as place pairs. The run time now reads about seven minutes, and `entry.yaml` says 7.
-
-Round 2 is recorded under `verifications` in `attempts/000568-valero-2022-01.yaml`, with the verifier's reasons and my response for each claim.
-
-**Not done:**
-- The Methods point is still open: the supplement remains unavailable, so the response test, field rule and control rule can't be checked against the paper.
-- The two-sessions-from-one-mouse point needs no change beyond what the notes already say.
-
-I didn't commit or push. Untracked dotfiles and a `scripts` folder are in the working tree; I didn't create them and left them alone.
+**What I did not do, and why**
+- **The smoothed-map coherence assumption.** I kept it. The verifier accepted it as a condition on the outcome, not as an unreasonable choice, and no better-supported reading exists: the unsmoothed map lets almost no light map through and the smoothed map lets nearly all through. It stays a question for the paper's authors.
+- **The claims file.** I did not edit it, neither the 2.2 cm bins nor the stale header, since that belongs to the reader. The session-set question (figs11) and the fig4d question stay open with the reader.

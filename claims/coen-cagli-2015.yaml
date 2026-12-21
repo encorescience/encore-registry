@@ -1,0 +1,902 @@
+# Claims for Coen-Cagli, Kohn & Schwartz (2015), "Flexible gating of contextual influences in
+# natural vision", Nature Neuroscience 18, 1648-1655, doi:10.1038/nn.4128, on CRCNS data set pvc-8
+# (doi:10.6080/K0SB43P8).
+# Written by an agent (model "claude-opus-5-5", Claude Code, runner "GitHub Actions"), 2026-12-13,
+# protocol as stated in docs/protocol.md (Reader), version pilot-20.
+#
+# Text read: the accepted author manuscript (PMC4624479, NIHMS721927), JATS XML flattened to text
+# under paper/: main text, Methods and figure legends; the supplementary .doc (legends and text of
+# Supplementary Figures 1 to 7); the Supplementary Information PDF (Supplementary Table 1 and
+# Supplementary Modeling 1 and 2); and the Nature Neuroscience reporting checklist (supplement 3),
+# which names the test and n for each figure. The version of record was not read. The data set's
+# description (paper/pvc-8.data-description.txt) was read only to know what it holds; no claim
+# comes from it.
+#
+# Code: the paper links none. The reporting checklist says "Custom Matlab code was used to analyze
+# the data and to train the Bayesian model" and "The custom code can be provided upon request". The
+# only link in the supplement is the natural image database used to train the Bayesian model
+# (http://neuroscience.aecom.yu.edu/labs/schwartzlab/code/standard.zip), which is data, not code.
+# So every method below comes from the Methods, legends, supplement and checklist alone.
+#
+# Data the paper used (Results, paragraph 1; Methods): 207 V1 neurons (well-isolated single units
+# and small multi-unit clusters) from Utah arrays (10 x 10 electrodes) in 3 anesthetized, paralyzed
+# adult male Macaca fascicularis; receptive fields 2 to 3 degrees from the fovea, lower visual
+# field. Stimuli, 100 ms each, then 200 ms gray, 20 repeats, pseudo-random order, monocular: 270
+# natural images, each shown small (50 px circular window, 1.04 deg) and large (150 px, 3.1 deg, in
+# one animal; 320 px, 6.7 deg, in two), mean pixel 116 and RMS contrast 0.6; and static gratings
+# (size series of 7 diameters 0.33 to 6.25 deg at 4 orientations and 1 cyc/deg; 16 orientations
+# and 8 spatial frequencies 0.25 to 7.26 cyc/deg at 1 deg; all at 4 phases). The response R is the
+# mean rate 50 to 150 ms after onset; spontaneous rate from the last 50 ms of the blank after each
+# image. 126 of the 207 neurons, those with evidence of surround modulation, carry most analyses
+# (Figs 2, 3, 5, 6, 7). Two further experiments (Supplementary Figs 2c and 5) recorded 91 neurons
+# in 1 animal with surround-rotated, morphed, white-noise and phase-scrambled images.
+#
+# Method fixed by the paper and used throughout: MR = R_large / R_small (raw rates), taken only for
+# images whose R_small is at least 1 SD above the spontaneous rate; NMR = MR / MR_grating, with
+# MR_grating from the most preferred static grating; averages of MR and NMR are geometric means
+# and tests are on their logarithms; error bars are 68% bootstrap intervals (10,000 resamples);
+# tests are bootstrap t-tests with 25,000 resamples, paired and one-sided except Figs 6b and 7e
+# (unpaired, two-sided), Fig. 1b uses a two-tailed permutation test; no correction for multiple
+# comparisons (checklist). An image is homogeneous for a neuron when the MGSM posterior
+# probability of homogeneity exceeds 0.5 (Methods, Flexible normalization model).
+#
+# Details the paper leaves open, named again in the criteria that need them:
+# - Which SD the 1 SD response criterion uses (the spontaneous rate's SD across trials, or the
+#   small-image response's SD across trials), and whether the spontaneous rate is per image or
+#   pooled over all blanks.
+# - How MR is handled when R_large is 0 (log undefined).
+# - Which grating gives MR_grating (the size series offers no 1 deg size; see fig1b).
+# - Whether geometric means are over neurons (per-neuron means first) or over pooled cases.
+# - The resampling of each cell's images "to match the proportion of homogeneous and heterogeneous
+#   cases in natural images for the filters representing that cell" (Methods, Visual stimuli,
+#   paragraph 4): which analyses it enters is not said, and it needs the MGSM run on the training
+#   database.
+# - Model fitting: the mean-variance scaling of the Gaussian likelihood, the optimizer and its
+#   starting points, and the exact oracle log-likelihood.
+# - The inclusion test that selects the 126 neurons ("explained better" by which measure).
+# - Which animal used the 150 px surround and which used the annular-grating centering criterion.
+schema_version: 2
+paper: doi:10.1038/nn.4128
+claims:
+- id: fig1-mean-mr
+  statement: Enlarging natural images suppresses V1 responses on average; the geometric mean
+    modulation ratio (MR) for images that evoked a measurable response is 0.71 (68% c.i. 0.70 to
+    0.73) over 207 neurons.
+  source: Results, Variability of surround modulation with natural images, paragraph 2; Figure 1
+  quote: The geometric mean MR for natural images which evoked a measurable response was 0.71
+  statistics:
+  - test: bootstrap 68% confidence interval
+    ci:
+      level: 0.68
+      low: 0.70
+      high: 0.73
+    n: 207 neurons
+  expected:
+    quantity: geometric mean MR, natural images
+    value: 0.71
+    tolerance: 0.02
+  criterion: Tolerance is the paper's 68% interval (its far bound, 0.73, is 0.02 from the value).
+    Neurons are the 207 meeting the Methods' inclusion criteria (RF centered, and a response above
+    spontaneous to at least 4 small images). R is the mean rate 50 to 150 ms after onset, the
+    spontaneous rate the last 50 ms of the blank; an image enters when R_small is at least 1 SD
+    above spontaneous (Methods, Characterization of neuronal responses). Open, and each run
+    (a) SD of the spontaneous rate across trials or (b) SD of the small-image response across
+    trials; geometric mean (c) over neurons of each neuron's geometric mean MR, as n = 207
+    neurons suggests, or (d) over all pooled neuron and image cases; cases with R_large of 0
+    (e) dropped or (f) set to one spike in 20 trials (0.5 spikes/s). Reproduced when any reading
+    gives a value within tolerance.
+- id: fig1b-grating-correlation
+  statement: Across neurons, the mean MR for natural images is correlated with the MR measured
+    with the preferred grating (Spearman rho 0.42, permutation test p < 0.0001).
+  source: Results, Variability of surround modulation with natural images, paragraph 2; Figure 1b
+  quote: Across neurons, the mean MR for images was related to that measured with a preferred
+    grating (Spearman’s ρ = 0.42; permutation test p < 0.0001; Fig. 1b )
+  statistics:
+  - test: two-tailed permutation test of Spearman correlation
+    statistic: Spearman rho = 0.42
+    p: 0.0001
+    p_relation: "<"
+    n: 207 neurons
+  expected:
+    quantity: Spearman rho, mean image MR against preferred-grating MR
+    value: 0.42
+    tolerance: 0.042
+  depends_on:
+  - fig1-mean-mr
+  criterion: Image MR per neuron as in fig1-mean-mr. MR_grating is "the suppression measured with
+    the most preferred static grating" (Methods) at "the preferred orientation and spatial
+    frequency" windowed to 1 degree or 6.7 degrees (Figure 1 legend). How the 4 phases enter is
+    not stated; the readings are responses averaged over the 4 phases, or the phase giving the
+    largest small-grating response. The size series (1 cyc/deg) has no 1 deg size, so the readings are (a) large = the 6.25 deg
+    size-series grating at the preferred orientation, small = the 1 deg orientation or spatial
+    frequency series grating at the preferred orientation and spatial frequency; (b) both from
+    the size series at the preferred orientation, small = the size nearest 1 deg (0.89 or 1.44
+    deg), large = 6.25 deg. Reproduced when, under a reading, rho is within tolerance and the
+    two-tailed permutation test gives p < 0.0001.
+- id: fig1c-nmr
+  statement: Normalized MR (MR divided by the preferred-grating MR) varies widely across images,
+    from about 0.1 to 10, with a geometric mean of 1.48 (c.i. 1.47 to 1.49) over 38,591 neuron
+    and image cases, so suppression by images is typically weaker than by the preferred grating.
+  source: Results, Variability of surround modulation with natural images, paragraph 3; Figure 1c
+  quote: The NMR revealed strong variations in the suppression strength across images, with values
+    varying from 10-fold weaker than that provided by gratings ( NMR = 10) to 10-fold stronger (
+    NMR = 0.1). The geometric mean NMR was 1.48 (c.i. [1.47 1.49]
+  statistics:
+  - test: bootstrap 68% confidence interval
+    ci:
+      level: 0.68
+      low: 1.47
+      high: 1.49
+    n: 38,591 neuron and image cases
+  expected:
+  - quantity: geometric mean NMR
+    value: 1.48
+    tolerance: 0.01
+  - quantity: number of neuron and image cases
+    value: 38591
+    tolerance: 3859
+  depends_on:
+  - fig1b-grating-correlation
+  criterion: Tolerance of the mean is the paper's 68% interval. Cases are every neuron and image
+    pair passing the response criterion among the 207 neurons (checklist, "207 neurons times 270
+    images per neuron, minus cases not passing the inclusion criteria"). The readings of
+    fig1-mean-mr (SD, zero responses) and of fig1b-grating-correlation (which grating) apply.
+    Reproduced when, under one reading, the geometric mean and the count are within tolerance and
+    NMR values span at least 0.1 to 10.
+- id: fig1c-significant-weaker
+  statement: When an image's NMR differs significantly from 1, suppression is almost always weaker
+    than with the preferred grating (91.5% of 17,200 such cases).
+  source: Results, Variability of surround modulation with natural images, paragraph 3; Figure 1c
+    legend
+  quote: Further, when the NMR value was significantly different from 1 (black bars in Figure 1c ),
+    suppression was always weaker than with a preferred grating (91.5% of 17,200 cases)
+  expected:
+  - quantity: fraction of significant cases with NMR above 1
+    value: 0.915
+    tolerance: 0.0915
+  - quantity: number of cases with NMR significantly different from 1
+    value: 17200
+    tolerance: 1720
+  depends_on:
+  - fig1c-nmr
+  criterion: Significance at p < 0.05 (Figure 1c legend). The per-case test is not named. Under
+    the Methods' rule (bootstrap t-tests, 25,000 samples, on logarithms) the readings are (a) a
+    two-sided bootstrap t-test of log NMR against 0, resampling the trials of each of the four
+    responses (image small and large, grating small and large); (b) a bootstrap of trials giving
+    a 95% interval of log NMR that excludes 0. Reproduced when, under one reading, both numbers are
+    within tolerance (the fraction capped at 1).
+- id: sel-126-modulated
+  statement: Of the 207 neurons, 126 show evidence of surround modulation with natural images,
+    their responses being explained better by a model with surround modulation than by one
+    without.
+  source: Methods, Inclusion criteria; Results, Variability in surround suppression eludes
+    existing models, paragraph 2
+  quote: The 126 neurons on which the majority of our analyses were based ( Figs. 2 ,3,5,6,7), met
+    the additional criterion that they showed evidence of surround modulation with natural images
+  expected:
+    quantity: neurons with surround modulation
+    value: 126
+    tolerance: 12.6
+  depends_on:
+  - fig2-standard-model
+  - fig5b-flexible-better
+  criterion: The comparison model without surround modulation is read as the center model of
+    Supplementary Figure 1 (the numerator of eq. (1), no normalization), or as eq. (1) with
+    gamma = 0. The measure is not named; the readings are (a) the cross-validated prediction
+    quality of the better of the standard and flexible models exceeds that of the no-surround
+    model; (b) the same with the fitted log-likelihood on all images; (c) a likelihood-ratio
+    test at p < 0.05 of the better surround model against the no-surround model (gamma = 0,
+    nested). Reproduced when one reading gives a count within tolerance.
+- id: fig2-standard-model
+  statement: The standard divisive normalization model, with an image-dependent surround,
+    accounts for only about half of the explainable variance in responses to large images; its
+    mean cross-validated prediction quality is 0.53 (c.i. 0.46 to 0.58).
+  source: Results, Variability in surround suppression eludes existing models, paragraph 4;
+    Figure 2b; Figure 5b
+  quote: We found that the standard normalization model accounted for only about half of the
+    explainable variance in the responses to large images, on average. The mean prediction
+    quality was 0.53 (c.i. [0.46 0.58])
+  statistics:
+  - test: bootstrap 68% confidence interval
+    ci:
+      level: 0.68
+      low: 0.46
+      high: 0.58
+    n: 126 neurons
+  expected:
+    quantity: mean prediction quality, standard model
+    value: 0.53
+    tolerance: 0.07
+  depends_on:
+  - fig1-mean-mr
+  criterion: Tolerance is the paper's 68% interval (its far bound is 0.07 from the value). The
+    model is eq. (1), R = alpha (E_RF / (sigma + beta E_k + gamma E_s))^n, from the Methods
+    (Standard normalization model, Model fitting, Model comparison). Filters are steerable
+    pyramid quadrature pairs, chosen per neuron by exhaustive search over the 144 filters
+    (orientation 0, 45, 90, 135 deg; bandwidth 45, 22.5, 11.25 deg; frequency 1/12, 1/24, 1/48
+    cyc/px; four sizes), size within 25% of the area-summation peak; E_k from 4 orientations at
+    the RF; E_s from 8 surround pairs on a clock face with orientation matched image by image to
+    the dominant orientation in the RF. Parameters fit by maximum likelihood (Gaussian, variance
+    scaling with the mean) to all images that drove the cell; filters fixed and parameters
+    refit for leave-one-pair-out cross-validation; prediction quality (L - L_null) / (L_oracle -
+    L_null) averaged over held-out pairs, then over the 126 neurons. Open, and each run (a)
+    variance proportional to the mean with the factor fit, or (b) variance equal to the mean;
+    oracle (c) the Gaussian log-likelihood with the observed image means as predictions, or (d)
+    that likelihood corrected for the sampling error of the means. Which held-out responses are
+    scored is open; the Results speak of predicting responses to large images and the Methods
+    hold out a pair of large and small images, so the readings are (e) the held-out large image
+    only and (f) both held-out images. How the dominant RF orientation is found is not given; a
+    standard choice (the orientation with the largest quadrature energy among the four) is used
+    and recorded. The surround filter distance is not given numerically; the Methods fix it as
+    proportional to RF size, with slight overlap with the RF and a surround extent 2 to 3 times
+    the RF's, which allows centre distances between 0.5 and just under 1 filter diameter; 0.75
+    diameter is used and 0.5 and 0.9 are run as variants. Reproduced when a reading gives a mean
+    within tolerance.
+- id: fig3a-surround-drive
+  statement: Images giving the strongest surround drive suppress only slightly more than those
+    giving the weakest (mean MR 0.53 against 0.62, p < 0.0001), and images one SD above against
+    one SD below the mean drive do not differ (0.58 for both, p = 0.73).
+  source: Results, Variability in surround suppression eludes existing models, paragraph 5;
+    Figure 3a,b
+  quote: For each cell, we compared the MR for the half of images providing the strongest surround
+    drive with the half providing weakest drive, and found only slightly stronger suppression with
+    greater drive ( Fig. 3a,b ; mean MR 0.53 for strong drive vs 0.62 for weak drive; p < 0.0001)
+  statistics:
+  - about: strongest against weakest half of images
+    test: bootstrap paired t-test, one-sided
+    p: 0.0001
+    p_relation: "<"
+    n: 126 neurons
+  - about: one SD above against one SD below the mean drive
+    test: bootstrap paired t-test, one-sided
+    p: 0.73
+    n: 126 neurons
+  expected:
+  - quantity: mean MR, strong surround drive
+    value: 0.53
+    tolerance: 0.053
+  - quantity: mean MR, weak surround drive
+    value: 0.62
+    tolerance: 0.062
+  - quantity: mean MR, drive beyond one SD, above and below
+    value: 0.58
+    tolerance: 0.058
+  depends_on:
+  - fig2-standard-model
+  - sel-126-modulated
+  criterion: Surround drive is the root mean square of the outputs of the neuron's surround filters
+    (Figure 3 legend), from the filters of fig2-standard-model. MR per neuron is the geometric
+    mean over the images in each group, then the geometric mean over 126 neurons; tests on log
+    MR. The split is a median split in the Results and below against above the average in the
+    legend; both are run. Reproduced when, under one split, the two means are within tolerance
+    and the paired one-sided bootstrap t-test gives p < 0.0001, and the one SD comparison gives
+    p > 0.05.
+- id: fig6a-homogeneous-more-suppressive
+  statement: Across neurons, images inferred homogeneous are more suppressive than those inferred
+    heterogeneous (mean MR 0.47 against 0.62, p < 0.0001).
+  source: Results, Surround suppression is stronger for homogeneous images, paragraph 1; Figure 6a
+  quote: We found that homogeneous images were significantly more suppressive than heterogeneous
+    ones ( Fig. 6a ; mean MR = 0.47 vs. 0.62; p < 0.0001)
+  statistics:
+  - test: bootstrap paired t-test, one-sided
+    p: 0.0001
+    p_relation: "<"
+    n: 126 neurons
+  expected:
+  - quantity: mean MR, homogeneous images
+    value: 0.47
+    tolerance: 0.047
+  - quantity: mean MR, heterogeneous images
+    value: 0.62
+    tolerance: 0.062
+  depends_on:
+  - sel-126-modulated
+  criterion: An image is homogeneous for a neuron when the MGSM posterior of eq. (2), with the
+    neuron's filters, exceeds 0.5. MR per neuron is the geometric mean over the images of each
+    class, then the geometric mean over 126 neurons; test on log MR. Open, and each run (a) all
+    of a neuron's responsive images; (b) images resampled to match the proportion of homogeneous
+    cases in natural images for that neuron's filters (Methods, Visual stimuli, paragraph 4),
+    which needs the MGSM run on the training database and is skipped, as recorded, when that is
+    not available. Reproduced when a reading gives both means within tolerance and p < 0.0001.
+- id: fig6b-per-neuron
+  statement: The difference between homogeneous and heterogeneous images is significant in 40 of
+    126 neurons, and among these suppression is stronger for homogeneous images in 80%.
+  source: Results, Surround suppression is stronger for homogeneous images, paragraph 1; Figure 6b
+  quote: The difference in suppression strength between image classes was statistically
+    significant in 40/126 neurons ... Among those neurons, suppression was stronger for
+    homogeneous images in 80% of cases
+  expected:
+  - quantity: neurons with a significant difference
+    value: 40
+    tolerance: 4
+  - quantity: fraction of those with stronger suppression for homogeneous images
+    value: 0.8
+    tolerance: 0.08
+  depends_on:
+  - fig6a-homogeneous-more-suppressive
+  criterion: Per neuron, an unpaired two-sided bootstrap t-test (Methods, Statistical analysis;
+    25,000 samples) of log MR over images, homogeneous against heterogeneous. The threshold is not
+    stated for this panel; p < 0.05, the level in the Figure 1c legend, is used and recorded.
+    The image readings of fig6a-homogeneous-more-suppressive apply. Reproduced when a reading
+    gives both numbers within tolerance.
+- id: homogeneity-beats-drive
+  statement: The difference in suppression between homogeneous and heterogeneous images (32%) is
+    larger than that between strong and weak surround drive (17%), p = 0.009.
+  source: Results, Surround suppression is stronger for homogeneous images, paragraph 2
+  quote: The difference in suppression between homogeneous and heterogeneous images was
+    significantly larger than that between images providing strong compared to weak surround
+    drive (32% for homogeneity vs. 17% difference for drive shown in Fig 3a ; p = 0.009)
+  statistics:
+  - test: bootstrap paired t-test, one-sided
+    p: 0.009
+    n: 126 neurons
+  expected:
+  - quantity: suppression difference, homogeneity
+    value: 32
+    tolerance: 3.2
+    unit: percent
+  - quantity: suppression difference, surround drive
+    value: 17
+    tolerance: 1.7
+    unit: percent
+  depends_on:
+  - fig3a-surround-drive
+  - fig6a-homogeneous-more-suppressive
+  criterion: The percentages match the ratio of geometric means minus 1 (0.62/0.47 and 0.62/0.53),
+    so the difference is MR_heterogeneous / MR_homogeneous - 1 and MR_weak / MR_strong - 1. The
+    test compares, per neuron, the log ratio for homogeneity with the log ratio for drive, by the
+    paired one-sided bootstrap t-test. The readings of fig3a-surround-drive and
+    fig6a-homogeneous-more-suppressive apply. Reproduced when both percentages are within
+    tolerance and p < 0.05.
+- id: fig3b-drive-within-class
+  statement: For homogeneous images, strong surround drive suppresses 63% more than weak drive (MR
+    0.38 against 0.62, p < 0.0001); for heterogeneous images drive has little influence (MR 0.68
+    against 0.58, p = 0.002).
+  source: Results, Surround suppression is stronger for homogeneous images, paragraph 2; Figure 3b
+  quote: suppression was 63% stronger for
+    images providing strong drive than those providing weak drive ( Fig. 3b , blue; MR of 0.38 vs.
+    0.62, p < 0.0001). For heterogeneous images, surround drive had little influence on
+    suppression strength (red bars; MR of 0.68 vs. 0.58, p = 0.002)
+  statistics:
+  - about: homogeneous images, strong against weak drive
+    test: bootstrap paired t-test, one-sided
+    p: 0.0001
+    p_relation: "<"
+    n: 126 neurons
+  - about: heterogeneous images, strong against weak drive
+    test: bootstrap paired t-test, one-sided
+    p: 0.002
+    n: 126 neurons
+  expected:
+  - quantity: mean MR, homogeneous, strong drive
+    value: 0.38
+    tolerance: 0.038
+  - quantity: mean MR, homogeneous, weak drive
+    value: 0.62
+    tolerance: 0.062
+  - quantity: mean MR, heterogeneous, strong drive
+    value: 0.58
+    tolerance: 0.058
+  - quantity: mean MR, heterogeneous, weak drive
+    value: 0.68
+    tolerance: 0.068
+  depends_on:
+  - fig3a-surround-drive
+  - fig6a-homogeneous-more-suppressive
+  criterion: Strong against weak drive within each class, as in fig3a-surround-drive. The
+    reporting checklist (Fig. 3b) names the test for all three pairs, p < 4 x 10^-5, p < 4 x
+    10^-5 and p = 0.002, as a bootstrap paired t-test "for modulation ratio at high surround
+    drive smaller than at low surround drive". A one-sided p = 0.002 in that direction requires
+    the strong-drive MR to be the smaller, so "0.68 vs. 0.58" for heterogeneous images is read
+    as weak then strong (strong 0.58, weak 0.68); the text's order (strong 0.68, weak 0.58) is
+    shown as a variant. Whether the split is made within each class or over all images is open;
+    both are run, with each split of fig3a-surround-drive. Reproduced when, under a reading, the
+    four means are within tolerance and both one-sided tests (strong below weak) give p within
+    an order of magnitude of the reported values or below.
+- id: fig5b-flexible-better
+  statement: The flexible normalization model, which mutes the surround for images inferred
+    heterogeneous, improves cross-validated prediction quality by 32% over the standard model
+    (0.69 against 0.53, p < 0.0001), with no added fitted parameters.
+  source: Results, Flexible surround suppression, paragraph 3; Figure 5b
+  quote: Across neurons, the flexible model improved prediction quality by 32% (0.53 for standard,
+    0.69 for flexible, p < 0.0001
+  statistics:
+  - test: bootstrap paired t-test, one-sided
+    p: 0.0001
+    p_relation: "<"
+    n: 126 neurons
+  expected:
+  - quantity: mean prediction quality, flexible model
+    value: 0.69
+    tolerance: 0.069
+  - quantity: mean prediction quality, standard model
+    value: 0.53
+    tolerance: 0.07
+  depends_on:
+  - fig2-standard-model
+  criterion: As fig2-standard-model, with E_s multiplied by a gate of 1 when the image's
+    posterior of homogeneity (eq. (2)) exceeds 0.5 and 0 otherwise (Methods, Flexible
+    normalization model); same filters and free parameters. The readings of
+    fig2-standard-model apply. Reproduced when a reading gives both means within tolerance and
+    flexible above standard at p < 0.0001.
+- id: fig5b-balanced-tertile
+  statement: The flexible model's advantage is largest for neurons driven by a balanced mix of
+    homogeneous and heterogeneous images; improvement is 20% (p < 0.0001) and 11% (p = 0.03) in
+    the mostly heterogeneous and mostly homogeneous tertiles, and 100% (0.27 against 0.54, p <
+    0.0001) in the balanced tertile.
+  source: Results, Flexible surround suppression, paragraph 4; Figure 5a,b
+  quote: For the tertiles of neurons with mostly heterogeneous or homogeneous images the
+    improvement was, respectively, 20% ... and 11% ... for the balanced tertile there was a 100%
+    improvement (0.27 vs. 0.54, p < 0.0001)
+  statistics:
+  - about: mostly heterogeneous tertile
+    test: bootstrap paired t-test, one-sided
+    p: 0.0001
+    p_relation: "<"
+  - about: mostly homogeneous tertile
+    test: bootstrap paired t-test, one-sided
+    p: 0.03
+  - about: balanced tertile
+    test: bootstrap paired t-test, one-sided
+    p: 0.0001
+    p_relation: "<"
+  expected:
+  - quantity: improvement, mostly heterogeneous tertile
+    value: 20
+    tolerance: 2
+    unit: percent
+  - quantity: improvement, mostly homogeneous tertile
+    value: 11
+    tolerance: 1.1
+    unit: percent
+  - quantity: prediction quality, standard model, balanced tertile
+    value: 0.27
+    tolerance: 0.027
+  - quantity: prediction quality, flexible model, balanced tertile
+    value: 0.54
+    tolerance: 0.054
+  depends_on:
+  - fig5b-flexible-better
+  criterion: Neurons sorted by the proportion of their effective images inferred homogeneous and
+    cut into three equal tertiles (42 each); the low tertile is mostly heterogeneous, the high
+    mostly homogeneous, the middle balanced. Improvement is mean flexible over mean standard
+    prediction quality minus 1 in each tertile. Whether ties at tertile edges go up or down is
+    open and cannot matter beyond one neuron. Reproduced when the balanced tertile's improvement
+    is the largest of the three, its two means are within tolerance with p < 0.0001, and the
+    other two improvements are within tolerance; partially reproduced when the balanced tertile
+    has the largest significant improvement but some values miss tolerance.
+- id: fig7d-same-image-across-neurons
+  statement: The same image suppresses more in neurons for which it is inferred homogeneous than
+    in those for which it is inferred heterogeneous (average NMR 1.32 against 1.58, p < 0.0001,
+    139 images).
+  source: Results, Comparing surround suppression for images, across neurons, paragraph 2; Figure
+    7d
+  quote: For the full set of images, suppression was also stronger when an image was inferred to be
+    homogeneous than heterogeneous ( Fig. 7d ; average NMR = 1.32 vs. 1.58, p < 0.0001)
+  statistics:
+  - test: bootstrap paired t-test, one-sided
+    p: 0.0001
+    p_relation: "<"
+    n: 139 images
+  expected:
+  - quantity: average NMR, image inferred homogeneous
+    value: 1.32
+    tolerance: 0.132
+  - quantity: average NMR, image inferred heterogeneous
+    value: 1.58
+    tolerance: 0.158
+  - quantity: images classified both ways by at least 5% of neurons
+    value: 139
+    tolerance: 13.9
+  depends_on:
+  - fig1c-nmr
+  - sel-126-modulated
+  criterion: Per image, the geometric mean NMR over the neurons for which it is homogeneous and
+    over those for which it is heterogeneous, among the 126 neurons; only images classified in
+    both ways by at least 5% of neurons (Figure 7 legend); paired one-sided bootstrap t-test on
+    log NMR over images. Open, and each run (a) 5% of all 126 neurons, or (b) 5% of the neurons
+    for which the image passes the response criterion; the resampling readings of
+    fig6a-homogeneous-more-suppressive and the grating readings of fig1b-grating-correlation.
+    Reproduced when a reading gives all three values within tolerance and p < 0.0001.
+- id: fig7e-per-image
+  statement: The difference is significant for 30 of 139 images, and for 25 of these 30 (83%)
+    suppression is stronger when the image is inferred homogeneous.
+  source: Results, Comparing surround suppression for images, across neurons, paragraph 2; Figure
+    7e
+  quote: The difference in suppression was significant for 30/139 individual images, and
+    suppression was stronger when the inference was homogeneous in 83% of the cases (25/30; Fig.
+    7e )
+  expected:
+  - quantity: images with a significant difference
+    value: 30
+    tolerance: 3
+  - quantity: fraction of those more suppressive when homogeneous
+    value: 0.83
+    tolerance: 0.083
+  depends_on:
+  - fig7d-same-image-across-neurons
+  criterion: Per image, an unpaired two-sided bootstrap t-test (25,000 samples) of log NMR over
+    neurons, homogeneous against heterogeneous. The threshold is not stated; p < 0.05, the level
+    in the Figure 1c legend, is used and recorded. The readings of
+    fig7d-same-image-across-neurons apply. Reproduced when a reading gives both numbers within
+    tolerance.
+- id: fig7c-example-image
+  statement: For the example image of Figure 7a, normalized suppression is stronger in neurons for
+    which it is inferred homogeneous (NMR 0.86, c.i. 0.76 to 0.98) than in those for which it is
+    inferred heterogeneous (1.69, c.i. 1.39 to 2.01).
+  source: Results, Comparing surround suppression for images, across neurons, paragraph 2; Figure
+    7a,c
+  quote: normalized suppression was significantly stronger in neurons for which the image was
+    inferred homogeneous ... average NMR of 0.86, c.i. [0.76 0.98] vs. 1.69, c.i. [1.39 2.01]
+  statistics:
+  - about: NMR, image inferred homogeneous
+    test: bootstrap 68% confidence interval
+    ci:
+      level: 0.68
+      low: 0.76
+      high: 0.98
+  - about: NMR, image inferred heterogeneous
+    test: bootstrap 68% confidence interval
+    ci:
+      level: 0.68
+      low: 1.39
+      high: 2.01
+  expected:
+  - quantity: geometric mean NMR, homogeneous neurons
+    value: 0.86
+    tolerance: 0.12
+  - quantity: geometric mean NMR, heterogeneous neurons
+    value: 1.69
+    tolerance: 0.32
+  depends_on:
+  - fig1c-nmr
+  criterion: Tolerances are the paper's 68% intervals (far bound from the value). The paper does
+    not give the image's index; it is identified by matching the stimulus images to the image in
+    Figure 7a, and the claim is not tested when no image matches unambiguously. Reproduced when
+    both means are within tolerance.
+- id: supp-table1-robustness
+  statement: The main results hold in subsets of neurons and in the full population; flexible over
+    standard prediction quality, homogeneous over heterogeneous MR and NMR remain significant in
+    the least and most phase-sensitive halves, the well-isolated single units, with filters from
+    gratings, and in all 207 neurons.
+  source: Supplementary Table 1 and its legend
+  quote: All reported results were thus robust to any of the selection criteria used
+  statistics:
+  - about: full population, prediction quality flexible against standard
+    p: 0.0001
+    n: 207 neurons
+  - about: full population, MR homogeneous against heterogeneous
+    p: 0.0001
+    p_relation: "<"
+    n: 207 neurons
+  - about: full population, NMR homogeneous against heterogeneous
+    p: 0.005
+    n: 207 neurons
+  - about: most well-isolated single units, prediction quality
+    p: 0.004
+    n: 30 neurons
+  - about: most well-isolated single units, MR
+    p: 0.002
+    n: 30 neurons
+  - about: most well-isolated single units, NMR
+    p: 0.005
+    n: 30 neurons
+  - about: most phase-sensitive half, NMR
+    p: 0.02
+    n: 63 neurons
+  expected:
+  - quantity: full population, prediction quality flexible
+    value: 0.58
+    tolerance: 0.058
+  - quantity: full population, prediction quality standard
+    value: 0.5
+    tolerance: 0.05
+  - quantity: full population, MR homogeneous
+    value: 0.57
+    tolerance: 0.057
+  - quantity: full population, MR heterogeneous
+    value: 0.69
+    tolerance: 0.069
+  - quantity: full population, NMR homogeneous
+    value: 1.35
+    tolerance: 0.135
+  - quantity: full population, NMR heterogeneous
+    value: 1.47
+    tolerance: 0.147
+  - quantity: least phase-sensitive half, prediction quality flexible
+    value: 0.69
+    tolerance: 0.069
+  - quantity: least phase-sensitive half, prediction quality standard
+    value: 0.51
+    tolerance: 0.051
+  - quantity: least phase-sensitive half, MR homogeneous
+    value: 0.48
+    tolerance: 0.048
+  - quantity: least phase-sensitive half, MR heterogeneous
+    value: 0.64
+    tolerance: 0.064
+  - quantity: least phase-sensitive half, NMR homogeneous
+    value: 1.24
+    tolerance: 0.124
+  - quantity: least phase-sensitive half, NMR heterogeneous
+    value: 1.58
+    tolerance: 0.158
+  - quantity: most phase-sensitive half, prediction quality flexible
+    value: 0.69
+    tolerance: 0.069
+  - quantity: most phase-sensitive half, prediction quality standard
+    value: 0.55
+    tolerance: 0.055
+  - quantity: most phase-sensitive half, MR homogeneous
+    value: 0.47
+    tolerance: 0.047
+  - quantity: most phase-sensitive half, MR heterogeneous
+    value: 0.61
+    tolerance: 0.061
+  - quantity: most phase-sensitive half, NMR homogeneous
+    value: 1.45
+    tolerance: 0.145
+  - quantity: most phase-sensitive half, NMR heterogeneous
+    value: 1.61
+    tolerance: 0.161
+  - quantity: most well-isolated single units, prediction quality flexible
+    value: 0.74
+    tolerance: 0.074
+  - quantity: most well-isolated single units, prediction quality standard
+    value: 0.64
+    tolerance: 0.064
+  - quantity: most well-isolated single units, MR homogeneous
+    value: 0.43
+    tolerance: 0.043
+  - quantity: most well-isolated single units, MR heterogeneous
+    value: 0.57
+    tolerance: 0.057
+  - quantity: most well-isolated single units, NMR homogeneous
+    value: 1.14
+    tolerance: 0.114
+  - quantity: most well-isolated single units, NMR heterogeneous
+    value: 1.5
+    tolerance: 0.15
+  depends_on:
+  - fig5b-flexible-better
+  - fig6a-homogeneous-more-suppressive
+  - fig7d-same-image-across-neurons
+  - supp-fig6-phase-insensitive
+  criterion: Each row repeats fig5b-flexible-better, fig6a-homogeneous-more-suppressive and
+    fig7d-same-image-across-neurons on its subset, with their readings. Phase-sensitive halves
+    are the median split of the 126 neurons by F1/F0 (supp-fig6-phase-insensitive); single units
+    are those with waveform SNR > 2.75 (Kelly et al. 2007), tested only if waveforms or SNR are
+    available; the full population is the 207 neurons. The filters-from-gratings row is
+    supp-fig7-grating-filters. Per row, reproduced when all three comparisons are significant at
+    p < 0.05 in the paper's direction; the values are compared with tolerance and reported. The
+    claim is reproduced when every testable row is, partially reproduced when most are.
+- id: supp-fig7-grating-filters
+  statement: With filters chosen from grating tuning measurements in place of fitted filters (41
+    neurons), homogeneous images still suppress more than heterogeneous ones (MR 0.41 against
+    0.62; NMR 0.93 against 1.53), and the flexible model still beats the standard (0.70 against
+    0.51).
+  source: Supplementary Figure 7 legend; Supplementary Table 1, row Filter properties from gratings
+  quote: Together, these analyses show that the importance of image homogeneity for explaining
+    suppression does not depend in any way on fitting filters to responses
+  statistics:
+  - about: prediction quality, flexible against standard
+    p: 0.0001
+    p_relation: "<"
+    n: 41 neurons
+  - about: MR, homogeneous against heterogeneous
+    p: 0.0001
+    p_relation: "<"
+    n: 41 neurons
+  - about: NMR, homogeneous against heterogeneous
+    p: 0.0001
+    p_relation: "<"
+  expected:
+  - quantity: prediction quality, flexible
+    value: 0.7
+    tolerance: 0.07
+  - quantity: prediction quality, standard
+    value: 0.51
+    tolerance: 0.051
+  - quantity: MR, homogeneous
+    value: 0.41
+    tolerance: 0.041
+  - quantity: MR, heterogeneous
+    value: 0.62
+    tolerance: 0.062
+  - quantity: NMR, homogeneous
+    value: 0.93
+    tolerance: 0.093
+  - quantity: NMR, heterogeneous
+    value: 1.53
+    tolerance: 0.153
+  - quantity: neurons included
+    value: 41
+    tolerance: 4.1
+  depends_on:
+  - fig6a-homogeneous-more-suppressive
+  criterion: Orientation preference from a von Mises fit to the 16 small-grating orientations;
+    preferred spatial frequency and RF size as the peaks of the measured tuning curves at the
+    grating orientation nearest the preferred one; filters matched to these (Supplementary Figure
+    7 legend). The inclusion rule for the 41 neurons (agreement of filter outputs with tuning) is
+    an equation lost from the extracted text, so it is open; the readings are (a) a correlation
+    between filter and measured orientation and spatial frequency tuning above a threshold
+    chosen to give about 41 neurons, recorded as such, and (b) all 126 neurons. The homogeneity
+    inference then needs the MGSM with the new filters, trained on the outside image database,
+    as in supp-modeling-heuristic. Reproduced when the three comparisons are significant (p <
+    0.05) in the paper's direction; the values are reported against tolerance.
+  data: with_inputs
+- id: supp-fig1-center-model
+  statement: A center model without normalization predicts responses barely better than the null
+    model (mean prediction quality 0.13, c.i. 0.06 to 0.21), and the flexible model outperforms
+    the standard model for every alternative surround and normalization form tested (p < 0.0001).
+  source: Supplementary Figure 1 legend
+  quote: For this model, the prediction quality was on average 0.13 (c.i.=[0.06 0.21])
+  statistics:
+  - about: center model prediction quality
+    ci:
+      level: 0.68
+      low: 0.06
+      high: 0.21
+    n: 126 neurons
+  - about: flexible against standard, every surround variant
+    test: bootstrap paired t-test, one-sided
+    p: 0.0001
+    p_relation: "<"
+    n: 126 neurons
+  expected:
+    quantity: mean prediction quality, center model
+    value: 0.13
+    tolerance: 0.08
+  depends_on:
+  - fig2-standard-model
+  criterion: Tolerance is the paper's 68% interval (far bound 0.08 from the value). The center model
+    is the numerator of eq. (1); the seven variants are those of the Supplementary Figure 1 legend
+    (narrow ori and sf; narrow ori, broad sf; broad ori, narrow sf; broad ori and sf;
+    location-based gains; Lp norm; free exponents), fit and cross-validated as in
+    fig2-standard-model. The location-based gains (ends, sides, diagonals) and the replaced
+    surround term are equations lost from the extracted text; they are read as three free gains
+    multiplying the energies of the three location groups, and this reading is recorded.
+    Reproduced when the center model's mean is within tolerance and the
+    flexible model beats the standard at p < 0.0001 in at least the main and four filter
+    variants; partially reproduced when the center model holds and the flexible model wins in
+    most variants.
+- id: supp-fig3-random-gating
+  statement: A flexible model with random inference about homogeneity is no better than the
+    standard model (prediction quality 0.5, c.i. 0.42 to 0.56; p = 0.41).
+  source: Supplementary Figure 3 legend
+  quote: we also verified that a flexible model with random inference about image homogeneity was
+    not better than the standard normalization model (prediction quality 0.5, c.i. [0.42 0.56];
+    p=0.41 for the comparison to the standard model)
+  statistics:
+  - test: bootstrap paired t-test, one-sided
+    p: 0.41
+    ci:
+      level: 0.68
+      low: 0.42
+      high: 0.56
+    n: 126 neurons
+  depends_on:
+  - fig5b-flexible-better
+  criterion: A claim of absence, judged on the paper's test, the paired one-sided bootstrap t-test
+    of random-gate against standard prediction quality over 126 neurons at p < 0.05. The random
+    gate is open; the readings are (a) each image's gate shuffled across that neuron's images,
+    keeping the proportion homogeneous, and (b) gates drawn at random with probability 0.5. The
+    mean prediction quality is reported against 0.5 either way.
+- id: supp-fig2a-probabilities-bimodal
+  statement: Inferred probabilities of homogeneity for the experimental images are usually near 0
+    or 1, which justified a binary gate; using the probability itself as the gate did not improve
+    predictions.
+  source: Supplementary Figure 2a legend; Results, Flexible surround suppression, paragraph 1
+  quote: Because we found that images were usually inferred to be homogeneous with a probability
+    either near 1 or near 0
+  depends_on:
+  - fig5b-flexible-better
+  criterion: Over all neuron and image pairs of the 126 neurons, the distribution of the posterior
+    of eq. (2). "Near" is not defined; the readings are within 0.1 of 0 or 1, and within 0.05.
+    Reproduced when, under a reading, more than half of the values are near 0 or 1, and a
+    flexible model gated by the probability does not exceed the binary model's prediction
+    quality by a paired one-sided bootstrap t-test at p < 0.05.
+- id: supp-fig2c-continuous-gating
+  statement: In an added experiment (91 neurons, 1 animal) with surround-rotated and morphed
+    images of intermediate inferred homogeneity, suppression increases gradually, roughly
+    linearly, with the probability of homogeneity, while surround drive barely changes.
+  source: Supplementary Figure 2c,d legend; Results, Surround suppression is stronger for
+    homogeneous images, paragraph 3
+  quote: Suppression of V1 neurons increased gradually as the probability of homogeneity increased
+  criterion: Images are the 10 most often homogeneous and 10 most often heterogeneous experimental
+    images, with the surround rotated by 15, 30 and 90 deg and morphs at weights 0.25, 0.5 and
+    0.75 (legend). Average NMR per bin of inferred probability, with a weighted least-squares
+    line. The bins and weights are not given; the readings are bins at the stimulus
+    manipulations' levels, and five equal-width probability bins, each weighted by inverse
+    variance. Reproduced when the slope of NMR on probability is negative with its 68% interval
+    excluding zero, and the slope of surround drive on probability is not; not tested if the
+    added experiment is not in the dataset.
+- id: supp-fig5-noise-and-scrambling
+  statement: Images lacking natural higher-order structure suppress weakly; white noise images
+    give MR 0.96 against 0.26 for preferred gratings, and phase-scrambling the surround of
+    homogeneous images raises MR from 0.34 to 0.82 (both p < 0.0001).
+  source: Supplementary Figure 5a,b legend; Results, What determines image homogeneity?, paragraph
+    2
+  quote: White noise images result in much weaker suppression than preferred gratings (MR noise =
+    0.96; MR gratings = 0.26; p<0.0001) ... Suppression was substantially weaker in the
+    phase-scrambled images (MR phase-scrambled = 0.82; MR natural = 0.34; p<0.0001)
+  statistics:
+  - about: white noise against preferred grating
+    test: bootstrap paired t-test, one-sided
+    p: 0.0001
+    p_relation: "<"
+    n: 91 neurons, 1 animal
+  - about: phase-scrambled against natural
+    test: bootstrap paired t-test, one-sided
+    p: 0.0001
+    p_relation: "<"
+    n: 91 neurons, 1 animal
+  expected:
+  - quantity: MR, white noise
+    value: 0.96
+    tolerance: 0.096
+  - quantity: MR, preferred grating
+    value: 0.26
+    tolerance: 0.026
+  - quantity: MR, phase-scrambled surround
+    value: 0.82
+    tolerance: 0.082
+  - quantity: MR, natural images
+    value: 0.34
+    tolerance: 0.034
+  criterion: From the added experiment of Supplementary Figure 5 (10 white noise images, at 6.7
+    deg and windowed to 1 deg; and the 10 experimental images most often inferred homogeneous,
+    with and without a phase-scrambled surround, whose large size the legend does not give, read
+    as the large size used in that animal). MR as
+    in fig1-mean-mr, geometric mean over neurons; tests on log MR. Reproduced when the four
+    means are within tolerance and both tests give p < 0.0001; not tested if the experiment is
+    not in the dataset.
+- id: supp-fig6-phase-insensitive
+  statement: Most neurons show little sensitivity to grating phase (low F1/F0), consistent with
+    modeling the RF with a quadrature pair.
+  source: Supplementary Figure 6 legend
+  quote: Most cells showed little phase modulation, consistent with our use of a quadrature pair to
+    represent the RF
+  criterion: F1/F0 is the amplitude of the first harmonic over the mean response across the four
+    phases (0, 90, 180, 270 deg) of the static grating whose orientation and spatial frequency
+    evoked the strongest response (legend). The neurons are the 126 of the main analyses, or all
+    207; both are run. The legend calls values of 1 or larger phase-sensitive; reproduced when
+    more than half of the neurons have F1/F0 below 1 under either set.
+- id: supp-modeling-heuristic
+  statement: The full Bayesian inference of homogeneity is approximated by a heuristic in which the
+    surround is gated by the product of RF and surround filter outputs divided by their sum.
+  source: Results, What determines image homogeneity?, paragraph 1; Supplementary Figure 4;
+    Supplementary Modeling 2
+  quote: We found that the full inference in our framework can be approximated by a heuristic, in
+    which the strength of the surround is gated by the product of RF and surround filter outputs
+    divided by their sum
+  data: elsewhere
+  where: no data; an analytic computation from Supplementary Modeling 2 (Eq. S8), with no
+    recordings and no images
+  criterion: A property of the MGSM posterior alone, computed in Supplementary Modeling 2 for the
+    simplified case of identity (diagonal) covariances and equal prior probabilities of
+    homogeneous and heterogeneous images, with 16 filters (8 quadrature pairs) in the center and
+    16 in the surround (Supplementary Figure 4a); no trained MGSM and no recordings enter. The
+    posterior map over center and surround energies from Eq. S8 is compared with the map of the
+    heuristic S (product of the energies over their sum, with exponents). The exponents and the
+    condition on them are equations lost from the extracted text, so they are open; exponents
+    are searched as the paper did ("We searched manually"), and the values used are recorded.
+    The paper gives no number for the agreement; reproduced when the two maps' 0.5 contours
+    separate the same regions for most of the plane, judged by the fraction of grid points
+    classified alike (above 0.9 is read as reasonable, a threshold recorded as chosen here).
+checks:
+- date: 2026-12-13
+  kind: agent
+  model: claude-opus-5-5
+  ready: true
+  changes:
+  - fig3b-drive-within-class. The reporting checklist (Fig. 3b) names the test for all three pairs as a one-sided bootstrap paired t-test of MR at high drive smaller than at low drive, with p = 0.002 for heterogeneous images; that p requires the strong-drive MR to be the smaller, so the heterogeneous expected values were swapped (strong 0.58, weak 0.68), the text's order kept as a variant, and the claim that the test's direction is not stated was removed.
+  - fig2-standard-model. The surround distance of one filter diameter contradicted the Methods (slight overlap with the RF, surround extent 2 to 3 times the RF), which allow 0.5 to just under 1 diameter; now 0.75 with 0.5 and 0.9 as variants. Added the open choice of which held-out responses are scored (large image only, as the Results say, or the held-out pair, as the Methods hold out), which the readings of fig5b-flexible-better and the claims depending on it inherit.
+  - supp-modeling-heuristic. Supplementary Modeling 2 computes the Supplementary Figure 4 map from Eq. S8 with identity covariances, equal priors and 16 center and 16 surround filters, not from an MGSM trained on the image database; criterion rewritten, and where no longer names the database, since the claim uses no data. The exponents of the heuristic and their condition are equations lost from the text and are named as open.
+  - fig1b-grating-correlation. Averaging the grating responses over the 4 phases was asserted without a source; now named as open, with the preferred phase as the other reading.
+  - fig1c-significant-weaker. Reading (a) of the per-case test was garbled (an unpaired test of trial responses applied to a ratio); restated as a two-sided bootstrap test of log NMR against 0 with the trials of the four responses resampled.
+  - supp-fig1-center-model. The location-based variant's gains are equations lost from the extracted text; named as open, read as three free gains per location group.
+  - supp-fig5-noise-and-scrambling. The criterion gave 6.7 deg for the phase-scrambled images, which the legend does not state; now says so, and names the images as the 10 most often inferred homogeneous (legend).
+  - Open. Every homogeneity claim (fig3b, fig5b, fig6, fig7, homogeneity-beats-drive, supp-table1, supp-fig2, supp-fig3) rests, in the paper, on an MGSM trained on the outside Schwartz lab image database, yet only supp-fig7-grating-filters is marked with_inputs; whether the others should be is not settled here (the dataset description says the deposit holds the per-image posteriors, P_HOMOG, which is for the author to confirm).
+  - Open. The inclusion test that selects the 126 neurons, the per-case test of fig1c, the significance threshold of figs 6b and 7e, and the inclusion rule of supp-fig7 (an equation lost from the text) remain unstated in the paper; the readings named in the criteria stand.
+  - Checked and unchanged. All quotes, p-values and intervals (checker, 0 problems); the Supplementary Table 1 values; the checklist's n and tests for Figs 1b to 7e (p = 6 x 10^-11 for Fig. 1b, within the recorded p < 0.0001); the main findings each have a claim, and none comes from outside the paper.

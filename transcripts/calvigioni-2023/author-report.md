@@ -1,45 +1,68 @@
-I've finished steps 1 to 5 of the Author protocol and built the handover (step 6). The entry is in `entries/000473-calvigioni-2023/` and the record in `attempts/000473-calvigioni-2023-01.yaml`. `entry.py lock`, `check` and `all` all pass, and `handover` built `executed/000473-calvigioni-2023/handover/`. I pinned version 0.230417.1502 because the paper cites it; the later 0.261102.1657 has the same 25 files and only adds metadata.
+The attempt is done. 33 claims: 16 reproduced, 4 partially reproduced, 4 not reproduced, 9 blocked. The record is `attempts/calvigioni-2023-02.yaml` and the entry is `entries/calvigioni-2023/`. `tools/entry.py check` reports 0 errors, the final `all` run passes (14.4 min), and the handover was built. Nothing was committed.
 
-**1. Outcomes (33 claims)**
+## 1. Outcomes
 
 | Claim | Outcome |
 |---|---|
-| code-outputs-link | partially reproduced (assumed: GLM period) |
-| ed7a-unit-counts | reproduced (4,159 units, all four genotype counts within tolerance) |
-| fig4g-glm-units | reproduced (assumed: GLM period) |
-| fig4e-opto-modulation-genotypes | not reproduced (assumed): Npy also has more light-tuned units than controls (14.4% vs 10.0%, p = 0.044) |
-| fig4g-opto-tuning-score | not reproduced (assumed): the four means are within tolerance, but Esr1 vs control gives corrected p = 0.11 with only 7 Esr1 mice |
-| fig4g-tuned-unit-counts | partially reproduced (assumed): 5 of 8 counts match |
-| ed8h-waveform-classes, ed8r-comodulated-units, ed8o-conditioned-units | reproduced |
-| ed7bd-latency-similar | reproduced (assumed: baseline window) |
-| ed9a-pca-divergent-block2, ed9bg-state-clusters, fig4i-activity-modes, fig4k-decoding-pl, fig4jl-pl-esr1 | reproduced |
-| fig4h-opto-clusters | partially reproduced: 2 opto clusters, 100% Vglut2/Esr1 units, but 1,995 units kept against 1,770 |
-| ed9no-decoding-other-regions | not reproduced: 49 genotype differences, mostly Esr1 decoding better |
-| 3 pupil/eye claims, ed1j optotagging, 11 ex vivo/anatomy/behavior claims | blocked, data missing |
-| fig2d-markers (Patch-seq on BioStudies) | blocked, metadata insufficient: cell-type codes 1 to 6 have no names |
+| code-outputs-link | not reproduced |
+| ed7a-unit-counts | reproduced (4,159 units; per group 1,149 / 1,415 / 984 / 611) |
+| fig4e-opto-modulation-genotypes | reproduced, assumed, seed-sensitive |
+| ed7bd-latency-similar | reproduced, assumed |
+| fig4g-glm-units | not reproduced (2,195 units, against 1,945) |
+| fig4g-tuned-unit-counts | partially reproduced, assumed |
+| fig4g-opto-tuning-score | not reproduced (Esr1 is not above Ctl, corrected p = 0.65) |
+| ed8h-waveform-classes | reproduced |
+| ed8o-conditioned-units | reproduced (reading a) |
+| ed8r-comodulated-units | reproduced |
+| ed9a-pca-divergent-block2 | reproduced |
+| fig4h-opto-clusters | partially reproduced |
+| ed9bg-state-clusters | reproduced |
+| fig4i-activity-modes | partially reproduced (part i holds, part ii fails) |
+| fig4jl-pl-esr1 | reproduced |
+| fig4k-decoding-pl | reproduced |
+| ed9no-decoding-other-regions | not reproduced |
+| fig2d-markers (data in BioStudies S-BSST1069) | partially reproduced, assumed (4 of 5 marker assignments hold) |
+| fig4f-pupil-persistent, fig4f-pupil-ctl-unchanged, ed7g-eye-closing-airpuff | blocked, data_missing |
+| ed1j-optotagged-tonic | blocked, data_missing |
+| 11 patch-clamp, anatomy and behaviour claims | blocked, data_missing |
 
-**2. What the dataset holds, assumptions, questions**
-- The dataset holds only the Neuropixels recordings of Fig. 4 and Extended Data 7 to 9. One file has an eye-area trace; there is no pupil data.
-- **Genotype labels:** two sessions the code lists as controls (216300, 216301) are labelled Vglut2-cre in the files.
-- **Sex:** 10 of 25 mice are female in the files; the paper says all male.
-- **Missing units:** four sessions have no unit in the four subregions, so only 21 mice contribute (7 of 10 Esr1-cre).
-- **Stimulus metadata:** the light-power column is 0 and the light trace peaks at 0.9 to 3.3 "mW" against 6 mW in the paper. Blocks 9 to 12 are undocumented. `opto_pulse_ts` has no unit. Three sessions have tone events outside the trial table. The air-puff duration says 20 ms against 50 ms. The stimulation site is LHA in every file.
-- **Saturation:** one session's "LFP saturation" period covers all of block 3.
-- **Code mismatches:** the code says it fits the GLM over the whole session, but its outputs match a fit over blocks 1 to 4. Its outputs also leave out 61 units that pass its own selection.
-- **Assumptions:**
-  - GLM period: blocks 1 to 4, because that is what the code's outputs match.
-  - Saturation: spikes are removed using the files' "spike saturation" series, as the code does, rather than the "LFP saturation" series the Methods' wording points to.
-  - Latency baseline: the window just before each event.
-- **Questions for the paper's authors** (recorded as findings): the GLM period and saturation series, and how latency was detected.
-- No questions to a reader.
+## 2. Dataset, assumptions and questions
 
-**3. Where the protocol was unclear**
-1. The claims file tells me to take genotypes from the code's session table, an outside source. The protocol doesn't say whether that makes those claims `with_inputs`. I kept `data: dataset`, as the claims file has it.
-2. The code carries out the Methods' saturation step but on a differently named series. It is unclear whether that is a Methods-vs-code disagreement (Methods first) or an open detail. I treated it as an open detail with two readings, used the code's series and showed the other in the data check.
-3. A claim's expected value can fail while its criterion's rule passes (fig4h). The protocol doesn't say how to combine them. I recorded partially reproduced.
-4. Two criteria have no "partially reproduced" clause, yet most of the effect holds (fig4e, the tuning score). I followed "the criterion decides" and recorded not reproduced, saying so in the notes.
-5. For data held elsewhere, the protocol lists block reasons but not the case where labels are missing there. I used `metadata_insufficient` for fig2d.
-6. The protocol forbids writing data to disk in the entry but says nothing about development. While developing I cached streamed data in `$TMPDIR`; the notebook itself streams.
+**What the data show:**
+- **Two mislabelled mice (rated critical).** Files 216300 and 216301 say Vglut2-cre. The paper's code table says C57BL/6J, and their response to light looks like the controls'.
+- **Pupil and eye traces (major).** Only 1 of 25 files has them, an Npy mouse, so the three pupil and eye claims cannot be tested.
+- **Sex (major).** 10 of 25 subjects are labelled female; the Figure 4 legend says all mice were male.
+- **Light power (major).** The `opto_power` column is 0 everywhere. The light power series holds values below 1 mW, where the paper gives 6 mW in block 2 and 0.3 to 10 mW in blocks 5 to 8.
+- **Minor:**
+  - Session 147463 delivers light together with the block-4 air puffs.
+  - Blocks 9 to 12 and some irregular blocks are not described anywhere.
+  - The `quality` column holds ISI violation counts, not rates, and there is no curation label.
+- **About the paper:**
+  - Four mice have no units in the four mPFC subregions, so the units come from 21 mice (7 Esr1, not 10).
+  - The code's published GLM outputs cannot be matched to the dataset's units.
+- **Versions.** The 25 processed files are the same assets in 0.261121.1750 and in 0.230417.1502, the version the paper cites. The newer version only adds raw AP-band files.
 
-**4. Runtime and failures**
-The run took about 1 h 45 min (02:49 to 04:34 UTC); the notebook takes about 12 min. Nothing failed in the final run. The untracked `.bashrc`, `.idea`, `scripts` and similar entries at the repository root are sandbox device files that were there before my run; I left them alone. Nothing is committed.
+**Assumptions, each also recorded as a question for the paper's authors:**
+1. The light regressor uses the block-2 light trains only. This gives counts closest to the paper's.
+2. The air-puff latency baseline is the 500 ms just before the air puff, not the second before the trial starts.
+3. The BioStudies type numbers 1 to 6 follow the order in which the paper lists the six types.
+4. Also asked: which rule gives 1,945 GLM-fitted units, since neither rule in the code does.
+
+**Questions to a reader:** none.
+
+## 3. Where the protocol was unclear
+
+1. A tuning GLM is shared by eight claims, but the protocol wants one seed per claim. I drew the shared shifts from the seed of fig4g-opto-tuning-score, and ran every dependent verdict under all five seeds.
+2. For data elsewhere in an archive without versions (BioStudies), the protocol does not say how to pin it. I recorded the accession, release date and file sizes under `inputs`.
+3. fig2d-markers has no criterion. I defined one from the Methods (log2 ratio of mean TPM, 20% filter), marked it as a choice and set `assumed`.
+4. There is no clear kind or `about` for a finding on the paper's other deposit (BioStudies). I recorded it as `other`, about the paper.
+5. Fixing one rounded number in a conclusion forces a full 15-minute re-run, because any edit makes the next run real. I re-ran twice for text fixes.
+
+## 4. Runtime and failures
+
+- **Time.** From 22:52 to about 00:45 UTC, under two hours. The notebook takes 14.4 min, most of it the GLM shifts and the decoding under five seeds.
+- **Fixed during development:**
+  - Overlapping regressors in session 147463 broke my closed-form GLM; I switched to a Newton fit from summary counts and checked it against statsmodels.
+  - sklearn's default randomized PCA made the clustering non-deterministic; it now uses the full solver.
+  - Thread oversubscription slowed the decoding; it now runs with one thread per worker.
+- **Earlier attempts.** I saw no earlier attempt's results.

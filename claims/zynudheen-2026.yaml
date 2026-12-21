@@ -1,0 +1,413 @@
+# Claims for Aliyam Veetil Zynudheen, Nicolaidou, Groh, Dürr, Rössler & Strube-Bloss (2026),
+# Frontiers in Physiology, "Form informs function: innervation patterns of projection neurons
+# correspond to response profiles of mushroom body output neurons during olfactory-visual
+# integration", doi:10.3389/fphys.2026.1898182, on dandiset 002133.
+# Written by an agent (model "claude-opus-5-5", Claude Code, runner "GitHub Actions"), 2026-12-09,
+# protocol pilot-20 as stated in docs/protocol.md (Reader, steps 1 to 4).
+#
+# Text read. The version of record: the open access JATS text from Europe PMC (PMC13531775; main
+# text, Methods, figure legends; the article carries a correction note saying the changes do not
+# touch the scientific content), the text of the publisher's PDF for the displayed equations the
+# JATS text lacks (the contrasts of section 2.9.4 and model Equations 1 to 10), and the
+# Supplementary Material (DataSheet1.pdf; Figures S1 to S3, Tables S1 and S2). No figure page was
+# opened (no renderer was available); no number below is read from a figure.
+#
+# Code read. None. The paper links no analysis or model code; its Data availability statement says
+# the raw data "will be made available by the authors". Analysis was done in MATLAB R2022b and the
+# model in MATLAB, neither published. Every method detail below is from the Methods (sections 2.9
+# and 2.10), the figure legends or the supplement, and the details they leave open are named in
+# the criteria.
+#
+# Data the paper used, as it reports them. Pollen-carrying honeybee foragers (Apis mellifera),
+# restrained, a tetrode in the ventral vertical lobe (VL) of the mushroom body, recording depth
+# 108.3 to 226.1 um (Table S2 lists 43 bees, bee002 to bee054 with gaps). Signals recorded at 30
+# kHz, band-pass 250 to 9000 Hz (Neuralynx Cheetah), spike-sorted in Spike2 (templates and PCA) to
+# 140 units from 43 bees. Six stimuli, each 10 times in pseudo-random order (no stimulus more than
+# twice in a row), one-minute inter-trial interval: blue light (435 nm), UV light (355 nm),
+# peppermint, farnesol, blue + peppermint and UV + farnesol (the two compounds). A trial is 9 s, 3 s
+# before, 3 s of stimulus, 3 s after; analysis uses -1 to 4 s around onset. Measured variables are
+# the spike times of each unit and the stimulus onset times with their identities. The archive
+# description says the dandiset holds recordings from 45 bees; the paper analyses 43.
+#
+# Methods common to the experimental claims (section 2.9). Per unit and stimulus, each trial from
+# -1 to 4 s is convolved with an asymmetric alpha kernel (Nawrot et al., 1999); the 10 trials are
+# averaged and the mean of the pre-stimulus second is subtracted. A response is a rate above 5
+# times the standard deviation of the basal rate in -0.4 to 0 s, judged in 0 to 0.4 s. Response
+# strength is the area under the positive part of that rate (AUC). Latency is the time of the
+# threshold crossing. Open details, shared by the claims that use them (each criterion says which):
+#   K. The alpha kernel's time constant is not given. Readings: the width chosen by the method of
+#      Nawrot et al. (1999) that the paper cites, and, as a check, fixed widths of 20, 50 and 100
+#      ms (chosen here, not from the paper); the outcome is the one they all give.
+#   R. The response test. (a) the mean of the baseline-corrected rate over 0 to 0.4 s exceeds 5
+#      sigma (Methods 2.9.2, "its mean firing rate after stimulus onset"); (b) the rate crosses 5
+#      sigma at any time in 0 to 0.4 s (Figure 2E and 2.9.2, "Units that never crossed the
+#      response threshold"). Sigma is the standard deviation over -0.4 to 0 s of the trial-averaged,
+#      baseline-corrected rate; its computation from single trials is a variant.
+#   A. The AUC window. (a) 0 to 0.4 s after stimulus onset (Methods 2.9.4); (b) 0.4 s starting at
+#      the threshold crossing (Figure 2 legend). Positive part of the rate only ("AUC of the
+#      positive rate response").
+schema_version: 2
+dataset:
+  archive: dandi
+  id: "002133"
+paper: doi:10.3389/fphys.2026.1898182
+claims:
+- id: methods-units-bees
+  statement: Spike sorting gave 140 units, potential MBONs, from 43 bees.
+  source: Methods, Spike sorting, paragraph 1; Figure 3A legend
+  quote: In total, we extracted 140 units from 43 animal preparations.
+  expected:
+  - quantity: units
+    value: 140
+    tolerance: 14
+  - quantity: bees
+    value: 43
+    tolerance: 4.3
+  criterion: Count the sorted units and the bees (subjects) that contribute at least one unit with
+    the six-stimulus protocol. The dataset is described as holding 45 bees; the count is reported
+    both over all subjects and over those with units.
+- id: supp-table-s2-depth
+  statement: Recording depths in the VL ranged from about 108.3 to about 226.1 um across the bees.
+  source: Supplementary Table S2 and Figure S3
+  quote: Overview of the recording depth, with a minimum of about 108.3 μm and a maximum of about
+    226.1 μm.
+  expected:
+  - quantity: minimum recording depth
+    value: 108.3
+    tolerance: 10.8
+    unit: um
+  - quantity: maximum recording depth
+    value: 226.1
+    tolerance: 22.6
+    unit: um
+  criterion: Per bee, the recording depth as the dataset records it (electrode or session
+    metadata), compared bee by bee with Table S2 where the bee identifiers match, and as a
+    minimum and maximum. The Methods give a depth of 100 to 200 um, which Table S2 exceeds; Table
+    S2 is the source of the expected values.
+- id: fig3c-response-categories
+  statement: Of the 140 units, about 20% responded to light only (unimodal light MBONs), 34% to
+    odour only (unimodal odour MBONs), 11% to at least one light and one odour (bimodal MBONs),
+    about 30% to no stimulus, and 7 units only to a compound.
+  source: Results, Categorisation of uni- and multimodal mushroom body output neurons, paragraph 1;
+    Figure 3B and 3C
+  quote: About 20% of the units responded to one or both wavelengths of light (unimodal light
+    MBONs), 34% responded to one or both odours (unimodal odour MBONs), and 11% were sensitive to
+    at least one odour and one light stimulus (bimodal MBONs). In addition, about 30% did not
+    respond to any of the stimuli. However, 7 MBONs (black section) responded only when the two
+    modalities occurred together.
+  depends_on:
+  - methods-units-bees
+  expected:
+  - quantity: share of unimodal light MBONs
+    value: 20
+    tolerance: 2
+    unit: percent of units
+  - quantity: share of unimodal odour MBONs
+    value: 34
+    tolerance: 3.4
+    unit: percent of units
+  - quantity: share of bimodal MBONs
+    value: 11
+    tolerance: 1.1
+    unit: percent of units
+  - quantity: share of non-responsive units
+    value: 30
+    tolerance: 3
+    unit: percent of units
+  - quantity: units responding only to a compound
+    value: 7
+    tolerance: 0.7
+    unit: units
+  criterion: Per unit and stimulus the response test of Methods 2.9.2 (opening comment, readings
+    K and R). Unimodal light, a response to either light and to neither odour; unimodal odour,
+    the converse; bimodal, a response to at least one light and at least one odour; compound
+    only, responses to one or both compounds and to no single element; non-responsive, no
+    response to any of the six stimuli (Methods 2.9.2 and the Figure 3C legend). Compound
+    responses do not enter the first three categories. The bimodal count can be read two ways,
+    (a) about 15 units, as 11% of 140 gives, or (b) 18 units, the 15 used plus the 3 excluded in
+    Methods 2.9.4; with (b) the bimodal count is judged against 18 units (12.9%, tolerance 1.8
+    units) in place of 11%, and the non-responsive share against about 28%. Reproduced when, under one
+    reading of K, R and the bimodal count, every share is within tolerance; partially reproduced
+    when three or four are.
+- id: methods-compound-responders
+  statement: A response to the compound was found in 15 of 18 bimodal MBONs, in 18 unimodal light
+    MBONs and in 39 unimodal odour MBONs; these units form the contrast analyses.
+  source: Methods, Calculating bimodal and unimodal contrasts, paragraphs 1 and 2
+  quote: We used only bimodal MBONs in which we could detect a response to the compound (N = 15),
+    excluding bimodal MBONs not passing our response criteria during compound stimulation (N = 3)
+    ... (unimodal light and compound N = 18; unimodal odour and compound N = 39)
+  depends_on:
+  - fig3c-response-categories
+  expected:
+  - quantity: bimodal MBONs with a compound response
+    value: 15
+    tolerance: 1.5
+    unit: units
+  - quantity: bimodal MBONs without a compound response
+    value: 3
+    tolerance: 0.3
+    unit: units
+  - quantity: unimodal light MBONs with a compound response
+    value: 18
+    tolerance: 1.8
+    unit: units
+  - quantity: unimodal odour MBONs with a compound response
+    value: 39
+    tolerance: 3.9
+    unit: units
+  criterion: The response test of Methods 2.9.2 (readings K and R) applied to the two compounds.
+    Whether a unit counts when it responds to either compound, or only to the compound that
+    contains the element it responds to, is open; both are counted. The Results (section 3.1, last
+    sentence) favour the second ("a compound stimulus that included that stimulus element").
+    Reproduced when, under one
+    reading, all four counts are within tolerance; partially reproduced when two or three are.
+- id: fig4a-bimodal-enhancement-suppression
+  statement: In bimodal MBONs the compound response was sometimes larger than the sum of the light
+    and odour responses (enhancement) and sometimes smaller (suppression); additivity contrasts
+    near 0, which linear summation would give, were rare.
+  source: Results, Suppression and enhancement during bimodal integration, paragraph 1; Figure 4A
+  quote: in some bimodal MBONs, the compound induced a higher response compared to the sum
+    (enhancement). Meanwhile, in others, the compound-induced activity was lower than the sum
+    (suppression) ... A contrast close to or at "0" would reflect the linear summation of the
+    response strengths of the unimodal elements during compound stimulation. This occurred ...
+    rarely
+  depends_on:
+  - methods-compound-responders
+  criterion: For each of the 15 bimodal MBONs with a compound response, and for each stimulus set
+    (blue, peppermint, blue + peppermint; UV, farnesol, UV + farnesol) separately (Methods
+    2.9.4), the additivity contrast (A_C - (A_L + A_O)) / (A_C + (A_L + A_O)), A the AUC
+    (readings K, R, A). Which sets enter is open, (a) every set of every such unit, or (b) only the
+    sets whose compound evoked a response. "Close to 0" is taken as the band -0.05 to +0.05 that
+    the paper uses for unimodal contrasts (Figure 5A legend); "rarely" is not quantified, and is
+    read as fewer contrasts in that band than the 17 of 70 (24%) the paper calls slightly affected
+    among unimodal MBONs. Reproduced when, under one reading, at least one contrast is above +0.05,
+    at least one below -0.05, and under 24% lie in the band; partially reproduced when both signs
+    occur but the band holds 24 to 50%.
+- id: fig4b-bimodal-latency
+  statement: In bimodal MBONs the compound response latency equals the light latency, while odour
+    responses are significantly slower than both, so the fast light response dominates the
+    compound latency.
+  source: Results, Suppression and enhancement during bimodal integration, paragraph 1; Figure 4B
+  quote: "the fast light response dominated the compound-induced latency, since there was no
+    difference between compound and light (p value: 0.6273, post-hoc test: Tukey-Kramer Test), but
+    a significantly slower response was induced by the odour stimulus (p value: 0.0005, post-hoc
+    test: Tukey-Kramer Test)"
+  statistics:
+  - about: latency differences across light, odour and compound
+    test: Friedman test
+    p: 0.001
+    p_relation: "<"
+    n: bimodal MBONs with a compound response (N = 15)
+  - about: compound against light
+    test: Tukey-Kramer post hoc test
+    p: 0.6273
+  - about: odour slower
+    test: Tukey-Kramer post hoc test
+    p: 0.0005
+  - about: odour against light and against compound (Figure 4B legend)
+    test: Tukey-Kramer post hoc test
+    statistic: one comparison p < 0.05, the other p < 0.001
+    p: 0.05
+    p_relation: "<"
+  depends_on:
+  - methods-compound-responders
+  criterion: Latency is the time of the threshold crossing in the trial-averaged rate (Methods
+    2.9.3, Figure 2E; readings K and R(b)). A Friedman test over light, odour and compound
+    latencies matched by unit, followed by Tukey-Kramer comparisons (Methods 2.9.3). What the
+    Tukey-Kramer test compares is not stated; the reading adopted is the Friedman mean ranks
+    (MATLAB multcompare on friedman output, MATLAB being the software the paper used), and
+    Tukey-Kramer comparisons of the raw latencies are shown as a variant. How the two stimulus
+    sets enter is open, (a) one row per unit and set with all three latencies; (b) one row per
+    unit, each latency the earlier of its two sets; (c) one row per unit, the mean over sets with
+    a crossing. Reproduced when, under one reading, the Friedman test gives p < 0.001, light
+    against compound is not significant at 0.05, and odour is slower than light and than compound
+    at p < 0.05; partially reproduced when the Friedman test and odour slower than light hold but
+    one other comparison does not. Mean latencies per stimulus type are reported.
+- id: fig5a-unimodal-contrast-counts
+  statement: Among unimodal MBONs, 17 contrasts lay between -0.05 and +0.05, 29 showed a decreased
+    compound response (contrasts -0.05 to -0.79) and 24 an increased one (0.05 to 0.57).
+  source: Results, Parallel pathways for uni- and bimodal processing, paragraph 1; Figure 5A
+  quote: Seventeen of the unimodal MBONs were affected ... showing contrasts between
+    -0.05 and +0.05 ... a major proportion of 29 unimodal MBONs showed a decreased response
+    strength when stimulated with the olfactory-visual compound, with contrasts ranging from
+    -0.05 to -0.79. Almost the same proportion of unimodal MBONs (N = 24) showed an increased
+    response strength when stimulated with the compound, with contrasts ranging from 0.05 to 0.57
+  depends_on:
+  - methods-compound-responders
+  expected:
+  - quantity: contrasts between -0.05 and +0.05
+    value: 17
+    tolerance: 1.7
+  - quantity: contrasts below -0.05
+    value: 29
+    tolerance: 2.9
+  - quantity: contrasts above +0.05
+    value: 24
+    tolerance: 2.4
+  - quantity: most negative contrast
+    value: -0.79
+    tolerance: 0.079
+  - quantity: most positive contrast
+    value: 0.57
+    tolerance: 0.057
+  criterion: The unimodal contrast (A_C - A_L) / (A_C + A_L) for unimodal light MBONs and (A_C -
+    A_O) / (A_C + A_O) for unimodal odour MBONs, each compound with its own element (blue with
+    blue + peppermint, UV with UV + farnesol, peppermint with blue + peppermint, farnesol with UV +
+    farnesol), per set separately (Methods 2.9.4; readings K, R, A). The 70 contrasts exceed the
+    57 units of Methods 2.9.4, so contrasts are per unit and set; which pairs enter is open,
+    (a) a unit and set where the unit responded to both the element and the compound of that set;
+    (b) a unit and set where it responded to the compound; (c) a unit and set where the unit, one
+    of the 57, responded to the element of that set.
+    Reproduced when, under one reading, the three counts are within tolerance and the extremes
+    within theirs; partially reproduced when the counts are within tolerance but an extreme is
+    not, or when two of three counts are.
+- id: fig5a-unimodal-both-directions
+  statement: Both unimodal light and unimodal odour MBONs, which do not respond to the other
+    modality, have their response to their own element modulated by the compound, up in some
+    units and down in others.
+  source: Discussion, A parallel olfactory-visual pathway modulates unimodal processing,
+    paragraph 1; Figure 5A
+  quote: the response rate to the unimodal element of both types of unimodal MBONs was modulated
+    when stimulated with the olfactory-visual compound, reflected in an up- or down-regulation
+  depends_on:
+  - fig5a-unimodal-contrast-counts
+  criterion: The contrasts of fig5a-unimodal-contrast-counts, under the reading that claim adopts,
+    split by group. Reproduced when unimodal light and unimodal odour MBONs each have at least one
+    contrast above +0.05 and one below -0.05 (the Figure 5A band); partially reproduced when one
+    group does.
+- id: fig5b-unimodal-light-latency
+  statement: In unimodal light MBONs the latencies of light-evoked and compound-evoked responses
+    do not differ.
+  source: Figure 5B; Results, Parallel pathways for uni- and bimodal processing, paragraph 2
+  quote: Latencies of light- and compound-induced responses in unimodal light MBONs (Friedman
+    test, p=0.3711; n.s.)
+  statistics:
+  - test: Friedman test
+    p: 0.3711
+    n: unimodal light MBONs with a compound response (N = 18)
+  depends_on:
+  - methods-compound-responders
+  criterion: A claim of absence, judged on the paper's test. Latency as in fig4b-bimodal-latency.
+    A Friedman test of light against compound latency matched by unit, at 0.05. Rows are each
+    unit and set with both crossings; the per-unit rows of fig4b-bimodal-latency (b) and (c) are
+    shown as variants. Reproduced when p >= 0.05, not reproduced when p < 0.05; the median
+    latency difference is reported either way.
+- id: fig5c-unimodal-odour-latency
+  statement: In unimodal odour MBONs the latencies of odour-evoked and compound-evoked responses do
+    not differ; the visual element does not speed the compound response.
+  source: Figure 5C; Results, Parallel pathways for uni- and bimodal processing, paragraph 2
+  quote: latencies of odour- and compound-induced responses in unimodal odour MBONs (Friedman test,
+    p= 0.1489; n.s.) were not different
+  statistics:
+  - test: Friedman test
+    p: 0.1489
+    n: unimodal odour MBONs with a compound response (N = 39)
+  depends_on:
+  - methods-compound-responders
+  criterion: A claim of absence, judged on the paper's test, as in fig5b-unimodal-light-latency,
+    with odour in place of light. Reproduced when p >= 0.05, not reproduced when p < 0.05; the
+    median latency difference is reported either way.
+- id: fig5bc-light-faster
+  statement: Light responses are generally faster than odour responses in MBONs.
+  source: Results, Parallel pathways for uni- and bimodal processing, paragraph 2; Figure 5B and 5C
+  quote: Thus, although light responses were generally faster ( Figure 5B ), the visual element did
+    not speed up the activity induced by the olfactory-visual compound in unimodal odour MBONs
+  depends_on:
+  - fig5b-unimodal-light-latency
+  - fig5c-unimodal-odour-latency
+  criterion: The paper reports no test for this comparison across groups. Latencies as in
+    fig5b-unimodal-light-latency; the light latencies of unimodal light MBONs against the odour
+    latencies of unimodal odour MBONs. Reproduced when the median light latency is lower than the
+    median odour latency; a two-sided Mann-Whitney test (chosen here, not from the paper) is
+    reported with it.
+- id: fig3a-phasic-responses
+  statement: Most MBON responses are phasic, peaking at stimulus onset and in some units at offset;
+    a few units also show tonic activity, more prominent when the stimulus includes an odour.
+  source: Results, Categorisation of uni- and multimodal mushroom body output neurons, paragraph 1;
+    Figure 3A
+  quote: Most of the responses are of a phasic character with peaks at the onset and in some cases
+    also at the offset of a stimulus ... In addition to the phasic activity, a few neurons also
+    showed tonic activity, which seemed to be more prominent when the stimulation included an
+    odour element.
+  depends_on:
+  - fig3c-response-categories
+  criterion: The paper gives no measure of phasic or tonic activity; this one is chosen here. For
+    each responding unit and stimulus (fig3c-response-categories), the peak of the
+    baseline-corrected rate in 0 to 0.4 s and its mean over 1 to 3 s. Phasic when the late mean is
+    below half the peak; tonic otherwise (the one-half threshold is open; 0.25 and 0.75 are shown
+    as variants). Reproduced when over half of the responding pairs are phasic and the tonic share
+    is higher among pairs whose stimulus contains an odour (odours and compounds) than among light
+    pairs. Offset peaks are described, not judged.
+- id: figs2-kc-basal-ring-compound
+  statement: In the rate model, PNs show phasic-tonic responses to their stimulus, and basal ring
+    Kenyon cells, though connected to both PN types, respond only to the compound, while the
+    Kenyon cell responses are high-pass filtered PN responses.
+  source: Supplementary Figure S2; Methods, Modelling, Kenyon cells
+  quote: Note that, even though the basal ring KCs are connected to both PN types, they only
+    respond during the compound stimulus carrying the compound information.
+  data: elsewhere
+  where: Not deposited. The model code is not published; the model is specified by Equations 1 to
+    10 (Methods 2.10) and Supplementary Table S1, with no recorded data.
+  criterion: Simulate Equations 1 to 7 with the Table S1 weights (A3d column), Euler steps of
+    0.001 s, a 3 s step input to the vPN (light), the oPN (odour) or both (compound). Open details
+    (none set by the paper) are the step amplitude (1, chosen here), the time simulated before and
+    after the step (1 s each, chosen here), and the decay weight of KC_col, printed as w_c in
+    Equation 4 (readings, w_c as printed, or the w_l of Equation 3). Reproduced when PN rates
+    show a peak followed by a lower sustained level, and KC_br is above 1% of its compound peak
+    only during the compound.
+- id: fig7-a3d-model
+  statement: With a basal ring compound pathway and A3d-MBON feedforward inhibition, simulated
+    bimodal and unimodal MBONs show compound enhancement when the compound pathway outweighs the
+    inhibition and suppression otherwise, the suppressed response keeping the shape of the
+    unimodal response, and 50 randomised MBONs give both positive and negative contrasts.
+  source: Figure 7A to 7F; Results, Implementing nonlinear enhanced compound responses, paragraph
+    2, and A3d-MBON parallel inhibition can lead to compound-mediated suppression
+  quote: In both MBON subgroups, the simulated rate response to the compound was enhanced compared
+    to the odour or light responses if the weights of the compound pathway were bigger than the
+    weights of the A3d-MBON inhibition ... the weights of the compound pathway were less than the
+    inhibitory connections, resulting in a compound-mediated suppression
+  data: elsewhere
+  where: Not deposited. The model code is not published; the model is specified by Equations 1 to
+    10 (Methods 2.10) and Supplementary Table S1, with no recorded data.
+  criterion: Equations 1, 2, 3 to 5 without the A3v term, 7 and 8 to 10, weights from Table S1
+    (A3d column), Euler steps of 0.001 s, and 50 simulated MBONs of each type with w_c uniform in
+    0 to 1 times 1e-3 and w_n a random integer from 1 to 200 (Results and Table S1). Contrasts as
+    for the recordings, AUC the positive area from 0 to 0.4 s after onset (Results). Open, beyond
+    those of figs2-kc-basal-ring-compound, is w_aopn and w_avpn, a random value from 0 to 1 (Table
+    S1) or a random integer from 0 to 1 (Results text); both are run. Reproduced when, for the
+    bimodal and the unimodal odour MBON, the 50 contrasts include both signs; partially
+    reproduced when one type does.
+- id: fig8-a3v-model
+  statement: With A3v-KC feedback inhibition in place of A3d-MBON inhibition, simulated MBONs
+    also show compound enhancement or suppression depending on the balance of compound and
+    inhibitory weights, but the suppressed compound response differs in shape from the unimodal
+    response.
+  source: Figure 8A to 8F; Results, A3v-KC feedback inhibition can lead to compound-mediated
+    suppression
+  quote: As this feedback occurred at an earlier processing stage (the KC layer), the compound
+    response looked qualitatively different from the light/odour responses
+  data: elsewhere
+  where: Not deposited. The model code is not published; the model is specified by Equations 1 to
+    10 (Methods 2.10) and Supplementary Table S1, with no recorded data.
+  criterion: Equations 1 to 6 and 8 to 10 without the A3d term, weights from the Table S1 A3v
+    columns (bimodal and unimodal), w_c uniform in 0 to 1 times 1e-3, w_n a random integer from 10
+    to 200, and for the bimodal MBON w_4 a random integer from 1 to 50; 50 MBONs each; contrasts
+    as in fig7-a3d-model. "Qualitatively different" is not defined; it is judged here (open) as
+    the time of the compound response peak in 0 to 0.4 s differing from that of the unimodal
+    response by more than in fig7-a3d-model. Reproduced when the contrasts of each type include
+    both signs; the shape comparison is reported with it.
+checks:
+- date: 2026-12-09
+  kind: agent
+  model: claude-opus-5-5
+  ready: true
+  changes:
+  - fig3c-response-categories. Reading (b) of the bimodal count (18 units) was still judged against 11%, which 18 of 140 (12.9%) can never meet, so the reading could not pass. Under (b) the bimodal count is now judged against 18 units (tolerance 1.8) and the non-responsive share against about 28%.
+  - fig4b-bimodal-latency. The criterion gave Tukey-Kramer on Friedman mean ranks as the paper's method; Methods 2.9.3 names only the Tukey-Kramer post hoc test. It is now the adopted reading, with Tukey-Kramer on the raw latencies as a variant.
+  - fig5a-unimodal-contrast-counts. Reading (c), both sets of each of the 57 units, gives 114 contrasts and cannot give the 70 the paper reports. It is replaced by the reading the Methods allow and the file lacked, a unit and set where the unit responded to the element of that set.
+  - methods-compound-responders. Added that Results 3.1 (last sentence, "a compound stimulus that included that stimulus element") favours the reading that counts only the compound containing the unit's element.
+  - Open. The paper is inconsistent on the bimodal count (11% of 140 gives about 15, while Methods 2.9.4 gives 15 used plus 3 excluded) and on the unimodal contrasts (70 in Figure 5A against 57 units in Methods 2.9.4); both are carried as readings.
+  - Open. The alpha kernel width, the response test (mean over 0 to 0.4 s or any crossing), the AUC window, and how the two stimulus sets enter the latency tests are not fixed by the paper; the criteria name readings.
+  - Open. The thresholds for "rarely" (fig4a), phasic against tonic (fig3a), the shape comparison (fig8) and the model step amplitude and padding are this file's choices, each said so in its criterion.
+  - Open. No figure was read (no renderer); Figure 4A, 5A and 5B to 5C values could not be checked against the text.
+  - Open. Equation 4 prints w_c as the KC_col decay weight, the same symbol as the compound weight; both readings are carried in the model claims.

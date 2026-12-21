@@ -1,0 +1,182 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://encorescience.org/api/schemas/author.schema.json",
+  "title": "Encore registry API: a person",
+  "description": "api/authors/<ORCID iD>.json: one person, with their papers, their datasets and their badges.",
+  "type": "object",
+  "properties": {
+    "orcid": {
+      "$ref": "common.schema.json#/$defs/orcid",
+      "description": "The person's ORCID iD."
+    },
+    "name": {
+      "type": "string",
+      "description": "The person's name, as most of their records print it."
+    },
+    "page": {
+      "type": "string",
+      "description": "The address of the person's page, relative to the site's root."
+    },
+    "url": {
+      "type": "string",
+      "format": "uri",
+      "description": "The person's page."
+    },
+    "generated": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When the registry's records last changed before this build, in UTC: the time of the latest commit to the registry. Every file of one build has the same value."
+    },
+    "caution": {
+      "type": "string",
+      "description": "A sentence to show next to any outcome: a failure to reproduce is not a finding that the paper is wrong."
+    },
+    "badge": {
+      "anyOf": [
+        {
+          "$ref": "common.schema.json#/$defs/badge"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "The person's badge, or `null` when they have none."
+    },
+    "outcome_counts": {
+      "anyOf": [
+        {
+          "$ref": "common.schema.json#/$defs/outcome_counts"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "The outcomes of all the claims of their papers, over the papers' current attempts. `null` when no paper of theirs has an attempt."
+    },
+    "badges": {
+      "$ref": "common.schema.json#/$defs/badges",
+      "description": "The address of each badge image."
+    },
+    "papers": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "title": "Paper of a person",
+        "description": "One paper.",
+        "properties": {
+          "key": {
+            "type": "string",
+            "description": "The paper's key."
+          },
+          "byline": {
+            "type": "string",
+            "description": "A short name for the paper."
+          },
+          "title": {
+            "type": "string",
+            "description": "The paper's title."
+          },
+          "doi": {
+            "type": "string",
+            "description": "The paper's DOI."
+          },
+          "status": {
+            "$ref": "common.schema.json#/$defs/paper_status",
+            "description": "How far the registry has got with the paper."
+          },
+          "outcome_counts": {
+            "anyOf": [
+              {
+                "$ref": "common.schema.json#/$defs/outcome_counts"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The outcomes of the paper's claims, or `null`."
+          },
+          "tier": {
+            "anyOf": [
+              {
+                "$ref": "common.schema.json#/$defs/tier"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The paper's verification tier, or `null`."
+          },
+          "url": {
+            "type": "string",
+            "format": "uri",
+            "description": "The paper's page."
+          }
+        },
+        "required": [
+          "key",
+          "byline",
+          "title",
+          "doi",
+          "status",
+          "outcome_counts",
+          "tier",
+          "url"
+        ]
+      },
+      "description": "Every paper of theirs in the registry, newest first."
+    },
+    "datasets": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "title": "Dataset of a person",
+        "description": "One dataset.",
+        "properties": {
+          "key": {
+            "type": "string",
+            "description": "The dataset's key."
+          },
+          "label": {
+            "type": "string",
+            "description": "The dataset's label."
+          },
+          "roles": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Their roles on the dataset."
+          },
+          "url": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uri",
+            "description": "The dataset's page, or `null` when it has none."
+          }
+        },
+        "required": [
+          "key",
+          "label",
+          "roles",
+          "url"
+        ]
+      },
+      "description": "Every dataset that names them as a contributor."
+    }
+  },
+  "required": [
+    "orcid",
+    "name",
+    "page",
+    "url",
+    "generated",
+    "caution",
+    "badge",
+    "outcome_counts",
+    "badges",
+    "papers",
+    "datasets"
+  ]
+}

@@ -34,8 +34,8 @@ Papers that only reuse a dataset (targets/reuse.yaml) come after every primary t
 
 `title` and `body` read the latest attempt in the working tree. `next` reads main (origin/main), so
 it can run from any checkout: the first published target with no attempt on main, no branch of its
-own and not in SKIP, from every archive's list, taking datasets converted by CatalystNeuro first and otherwise the
-lists' own order. `next-claims` chooses among the targets whose papers are all in the paper store
+own and not in SKIP, archive by archive in the order of ARCHIVE_PRIORITY, taking datasets whose paper is published
+first, then datasets converted by CatalystNeuro, and otherwise the lists' own order. `next-claims` chooses among the targets whose papers are all in the paper store
 (papers/manifest.yaml on main) and which have no claims file on main, from the end of that order, so
 that a claims-only runner and a full one running at the same time do not reach for the same dataset.
 Neither takes a dataset whose paper match on main leaves it no usable paper (held or no_match). `next-match`
@@ -97,6 +97,16 @@ def claims_ready(paper: str) -> bool:
     """Whether main has the paper's claims file (claims/<paper>.yaml) and its latest check says it is ready."""
     checks = (main_yaml(f"claims/{paper}.yaml") or {}).get("checks") or [{}]
     return checks[-1].get("ready") is True
+
+
+def claims_kept(paper: str) -> bool:
+    """Whether a new attempt tests the claims file main has for the paper, without reading the claims again: main
+    has one, it covers each of the paper's datasets, and no check says it is not ready. The claims are the paper's,
+    so this does not depend on which version of a dataset the attempt is to read, or on whether one was named."""
+    body = main_yaml(f"claims/{paper}.yaml")
+    if not body or not body.get("claims"):
+        return False
+    return (body.get("checks") or [{}])[-1].get("ready") is not False and claims_cover(paper)
 
 
 def claims_cover(paper: str) -> bool:
@@ -180,6 +190,30 @@ def has_publication(target: dict, fix: dict) -> bool:
             or any(not d.lower().startswith(PREPRINT_SERVERS) for d in fix.get("papers", {})))
 
 
+# A relation by which a dataset only cites a paper: no sign that the dataset holds the paper's data.
+CITES_ONLY = {"References", "Cites"}
+
+
+def siblings(paper: str, targets: list[dict] | None = None, listed: dict | None = None, doi: str | None = None,
+             status=None) -> list[str]:
+    """The folders of the targets that name a paper as theirs, that the paper is not listed on yet, and whose
+    paper match has no verdict: the paper's other datasets, as far as the archives say. A chain runs their paper
+    match before the paper's claims are read, so that the paper is tested on all of its datasets and none is read as
+    outside data (pelot-2020 was listed on one of its seven, 2026-11-19). The arguments after the first are for tests."""
+    targets = main_targets() if targets is None else targets
+    listed = main_papers()[1] if listed is None else listed
+    doi = (doi or str((main_yaml(f"papers/datasets/{paper}.yaml") or {}).get("paper") or "")).removeprefix("doi:").lower()
+    status = status or match_status
+    have = set(listed.get(paper) or [])
+    out = []
+    for t in targets:
+        names = any(str(p.get("doi") or "").lower() == doi and p.get("relation") not in CITES_ONLY
+                    for p in t.get("papers") or [])
+        if doi and names and t["key"] not in have and published(t) and status(t) == "unchecked":
+            out.append(t["folder"])
+    return out
+
+
 def published(target: dict) -> bool:
     """Whether a target has a published version: a DANDI draft can still change under an attempt.
     The other archives publish every dataset they list."""
@@ -212,6 +246,20 @@ def match_status(target: dict, fix: dict | None = None) -> str:
     if fix is None:
         fix = (main_yaml("papers/triage.yaml") or {}).get("targets", {}).get(target["folder"], {})
     return paper_match.choose(target, fix, main_yaml(f'papers/match/{target["folder"]}.yaml'))[0]
+
+
+# The order in which the queue takes archives (Ben, 2026-12-07): DANDI first, then CRCNS, EBRAINS and PhysioNet,
+# then every other archive in the order tools/datasets.py lists them.
+ARCHIVE_PRIORITY = ("dandi", "crcns", "ebrains", "physionet")
+
+
+def archive_rank(archive: str) -> tuple[int, int]:
+    """Where an archive comes in the queue: its place in ARCHIVE_PRIORITY, and the others after, in their order."""
+    import datasets
+    if archive in ARCHIVE_PRIORITY:
+        return (0, ARCHIVE_PRIORITY.index(archive))
+    order = list(datasets.ARCHIVES)
+    return (1, order.index(archive) if archive in order else len(order))
 
 
 def queue(skip: set[str] = frozenset(), claims: bool = False, match: bool = False) -> list[str]:
@@ -250,11 +298,15 @@ def queue(skip: set[str] = frozenset(), claims: bool = False, match: bool = Fals
                 if p.endswith(".yaml")}
         open_ = [t for t in open_ if unit(t) not in read and papers.get(t["folder"])
                  and all(p["status"] == "stored" for p in papers[t["folder"]])]
-    # Datasets whose paper is published come first, so that fewer attempts rest on a preprint that is
-    # published later; then ours. Python's sort is stable, so the list's order holds within each group.
-    published_paper = [t for t in open_ if has_publication(t, fix.get(t["folder"], {}))]
-    preprint_only = [t for t in open_ if not has_publication(t, fix.get(t["folder"], {}))]
-    groups = [sorted(g, key=lambda t: not t.get("catalystneuro")) for g in (published_paper, preprint_only)]
+    # Archives in the order of ARCHIVE_PRIORITY. Within an archive, datasets whose paper is published come first,
+    # so that fewer attempts rest on a preprint that is published later; then ours. Python's sort is stable, so
+    # the list's order holds within each group.
+    groups = []
+    for archive in sorted({t["archive"] for t in open_}, key=archive_rank):
+        mine = [t for t in open_ if t["archive"] == archive]
+        published_paper = [t for t in mine if has_publication(t, fix.get(t["folder"], {}))]
+        preprint_only = [t for t in mine if not has_publication(t, fix.get(t["folder"], {}))]
+        groups += [sorted(g, key=lambda t: not t.get("catalystneuro")) for g in (published_paper, preprint_only)]
     if claims:   # each group from its other end, so that the two runners do not meet
         groups = [g[::-1] for g in groups]
     units = [unit(t) for g in groups for t in g]
@@ -456,6 +508,10 @@ def main() -> int:
                             for k in keys) else "false")
     elif command == "claims-ready":
         print("true" if claims_ready(rest[0]) and claims_cover(rest[0]) else "false")
+    elif command == "claims-kept":
+        print("true" if claims_kept(rest[0]) else "false")
+    elif command == "siblings":
+        print("\n".join(siblings(rest[0])))
     elif command == "match":
         found = next((t for t in main_targets() if t["folder"] == rest[0]), None)
         if found is None:

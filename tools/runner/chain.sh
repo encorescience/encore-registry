@@ -1,7 +1,7 @@
 #!/bin/bash
 # One attempt on one paper, start to finish, run from a clone of the repository:
 #
-#   tools/runner/chain.sh PAPER|DATASET [VERSION]      (tingley-2021; or 000147, DANDI:000147, <archive>:<id>)
+#   tools/runner/chain.sh PAPER|DATASET [VERSION] [--read-claims]   (tingley-2021; or 000147, DANDI:000147, <archive>:<id>)
 #
 # Records are by paper (docs/paper-first.md). Given a dataset, the chain makes its paper match first, which lists
 # the dataset for its paper (merge_match.sh), and goes on under the paper's key; given a paper, it starts from
@@ -16,8 +16,9 @@
 # and their revisions, a third round when the last revision proposed changes, and for a repeat attempt the
 # reconcile step, which compares it with the attempt before it. Then it records and merges the attempt. A
 # claims file whose check says it is not ready stops the chain, for a
-# person to look at. A repeat attempt on a new version of the dataset (VERSION given) keeps the
-# claims file, unless the earlier attempt is deprecated. Picks up where an earlier chain stopped: roles
+# person to look at. A repeat attempt keeps the paper's claims file, whether or not a VERSION is
+# given, unless the earlier attempt is deprecated, the file does not cover the paper's datasets, or the
+# chain is asked to read them again (--read-claims). Picks up where an earlier chain stopped: roles
 # committed since the attempt began ($RUNNER_STATE/attempt-<dataset>), on its branch or already on main,
 # are skipped, and a run of the next role that is still going is waited for. When a new attempt starts, a
 # branch already merged into main belongs to an earlier attempt and is deleted first, so the attempt
@@ -62,6 +63,14 @@
 # and revision. It skips the reconcile step and the finish: the branch is never merged, main and the site do not
 # change, and the last line printed is "<paper> REPLICATE <replicate> DONE". tools/replicates.py compares them.
 set -uo pipefail
+# --read-claims, anywhere among the arguments (or READ_CLAIMS=1): read the paper's claims again even though main
+# has a claims file, as after a change of model or of the reader's instructions. A run request asks for it with
+# its "Claims" answer (tools/runner/run_requests.py next).
+READ_CLAIMS=${READ_CLAIMS:-}
+kept_args=()
+for arg in "$@"; do if [ "$arg" = --read-claims ]; then READ_CLAIMS=1; else kept_args+=("$arg"); fi; done
+[ ${#kept_args[@]} -gt 0 ] || { echo "usage: chain.sh PAPER|DATASET [VERSION] [--read-claims]"; exit 2; }
+set -- "${kept_args[@]}"
 VERSION=${2:-}
 STATE=${RUNNER_STATE:-/tmp}
 here=$(cd "$(dirname "$0")" && pwd)
@@ -171,6 +180,11 @@ reset_branch(){ local start=$1
   [ "$(remote_branch)" = "$start" ]; }
 
 # GitHub's artifact service answering a web page, not JSON (mcguire-2016, 2026-11-11, issue 702), is GitHub failing too.
+# A run the account flagged, or that had no token for it, says so in an error of its own: a line of the log that
+# begins the message with ##[error]. Only that line counts. The log also echoes each step's script, which holds the
+# words of both messages, and `gh run view --log-failed` can return the whole job's log, so on 2026-12-09 seven
+# author runs that failed at another step were read as UNVERIFIED-UNAVAILABLE and handed to the verified account.
+NOT_KEPT='##\[error\](FLAGGED on the [a-z]+ account|[A-Z]+-UNAVAILABLE)'
 GITHUB_DOWN='git@github\.com: Permission denied \(publickey\)|remote: fatal error in commit_refs|remote rejected.*\((Internal Server Error|failure)\)|github\.com.*(returned error: 50[0-4]|HTTP 50[0-4]|Internal Server Error|Service Unavailable|Bad Gateway)|Failed to CreateArtifact|Failed to make request after [0-9]+ attempts'
 run_role(){ local role=$1 tries=0 flaky=0 outage=0 start before id st runlog acct out
   while true; do
@@ -204,10 +218,10 @@ run_role(){ local role=$1 tries=0 flaky=0 outage=0 start before id st runlog acc
     last_run=$id; st=$(wait_run "$id"); [ "$st" = stale-tls ] && stale; log "$role $st (run $id)"
     [ "$st" = success ] && return 0
     runlog=$(gh run view "$id" --log-failed 2>/dev/null || gh run view "$id" --log 2>/dev/null)
-    if echo "$runlog" | grep -qE "FLAGGED on the [a-z]+ account|[A-Z]+-UNAVAILABLE"; then
+    if echo "$runlog" | grep -qE "$NOT_KEPT"; then
       # Put the branch back where the run started, and run the role, and the rest, on the verified account.
       reset_branch "$start" || { last_why="could not reset $br after the flag"; log "STOPPED: $last_why"; return 1; }
-      why=$(echo "$runlog" | grep -oE "(FLAGGED on the [a-z]+ account|[A-Z]+-UNAVAILABLE)[^\"]*" | head -n 1 | cut -c1-200)
+      why=$(echo "$runlog" | grep -oE "$NOT_KEPT.*" | head -n 1 | sed 's/^##\[error\]//' | cut -c1-200)
       if [[ "${RUNNER_FALLBACK:-verified}" == queue:* ]] && [ -z "$REPLICATE" ]; then
         # Hand the paper to the verified account's lanes: first in their queue file, with the rest of its roles
         # marked for the verified account. A lane there resumes it from this role; its issue is closed (notify.py).
@@ -243,7 +257,9 @@ run_role(){ local role=$1 tries=0 flaky=0 outage=0 start before id st runlog acc
     if echo "$runlog" | grep -qE "$GITHUB_DOWN" \
        && [ $outage -lt "${OUTAGE_TRIES:-24}" ]; then
       outage=$((outage+1))
-      if ! echo "$runlog" | cut -f1 | grep -qvx commit; then
+      # The job is `commit`, or `attempt / commit` and `papers / commit` since the run is encore-protocol's,
+      # called from the registry's workflow of the same name.
+      if ! echo "$runlog" | cut -f1 | grep -qvE '^([a-z]+ / )?commit$'; then
         log "$role: its commit failed because GitHub is failing (run $id); its commit job again in 15 minutes, retry $outage"
         sleep 900
         until gh run rerun "$id" --failed >/dev/null 2>&1; do
@@ -351,19 +367,47 @@ case "$match" in
   *) end "$d STOPPED: the paper match left a paper without a verdict; see papers/match/$d.yaml"; exit 1;;
 esac
 
+# The paper's other datasets. A paper is listed on a dataset by that dataset's paper match, so a paper whose data
+# are in several datasets was tested on the one a chain happened to start from, and read the others as outside data
+# (pelot-2020, on one of its seven: 26 of its 34 claims were counted apart). Every target that names the paper and
+# has no verdict yet has its paper match now, before the claims are read; one that matches is listed for the paper,
+# and the claims are then read again for all of them (describe.py, claims-cover). Not for a replicate, which
+# repeats an attempt as it was, nor from inside such a match.
+# An attempt whose recorder has run has nothing left but to finish. A chain started again there (one that stopped at
+# its pull request) would otherwise decide each step again from what main and the branch hold now, which is not what
+# its first pass saw. On 2026-11-25 choi-2025 and senzai-2017, repeat attempts on a new version, which keep their
+# claims file, were started again by the paper's key alone: with no version given, the chain began to read their
+# claims again, after the attempt was verified and recorded.
+recorded=""
+if [ -z "$REPLICATE" ] && is_done recorder; then recorded=1; log "the recorder has run: only the finish is left"; fi
+if [ -z "$recorded" ] && [ -z "$REPLICATE" ] && [ "${SIBLINGS:-1}" != 0 ]; then
+  for sib in $(python "$here/describe.py" siblings "$d" 2>/dev/null); do
+    log "the paper is also named by $sib: its paper match first"
+    SIBLINGS=0 MATCH_ONLY=1 RUNNER_NOTIFY=none "$here/chain.sh" "$sib" 2>&1 | tail -n 1 | while read -r line; do log "$line"; done
+  done
+  fetch
+fi
 deprecated=$(python "$here/describe.py" deprecated "$d")
 on_main=$(python "$here/describe.py" claims-ready "$d")
-if [ -n "$REPLICATE" ]; then
+kept=$(python "$here/describe.py" claims-kept "$d")
+if [ -n "$recorded" ]; then
+  :   # the claims are the ones the attempt tested
+elif [ -n "$REPLICATE" ]; then
   # A replicate tests the claims the current attempt tested: main's claims file, as it is, checked or from before
   # claims were checked. It never reads them again.
   if ! git cat-file -e "origin/main:claims/$d.yaml" 2>/dev/null || [ "$deprecated" = true ]; then
     rm -f "$mark"; end "$d STOPPED: a replicate needs the paper's claims file on main and an attempt not deprecated"; exit 1
   fi
   log "replicate $REPLICATE: the claims on main"
-elif [ "$on_main" = true ] && [ "$deprecated" != true ] && ! is_done claims; then
+elif [ "$READ_CLAIMS" != 1 ] && [ "$on_main" = true ] && [ "$deprecated" != true ] && ! is_done claims; then
   log "main has checked claims; skipping the claims and their check"
   [ "${CLAIMS_ONLY:-}" = 1 ] && { rm -f "$mark"; end "$d CLAIMS MERGED (already on main)"; exit 0; }
-elif [ -z "$VERSION" ] || [ "$deprecated" = true ]; then
+# The claims are the paper's, not a dataset version's: a new attempt tests the claims file main has, whether or
+# not a version was named, and reads the claims only when main has none it can use (no file, one that does not
+# cover each of the paper's datasets, one whose check said it is not ready), the earlier attempt is deprecated, or
+# the chain was asked to (--read-claims). A first attempt has none to keep (costabile-2023 on 2026-11-25: four run requests named their published
+# versions, a version then meant "keep the claims", and the author found nothing to test).
+elif [ "$READ_CLAIMS" = 1 ] || [ "$kept" != true ] || [ "$deprecated" = true ]; then
   step claims
   fetch
   # The reader writes no claims file when the paper's text is not enough to read them from (a missing
@@ -400,7 +444,11 @@ fetch
 # author-answers roles for nothing, and a replicate, whose answer run the workflow refused, retried for ever.
 open_questions=$({ on_branch "questions/$d.yaml" || true; } | python -c "import yaml,sys; q=yaml.safe_load(sys.stdin) or []; q=q.get('questions', []) if isinstance(q, dict) else q; print(sum(1 for x in q if not x.get('answered')))" 2>/dev/null | tail -n 1)
 open_questions=${open_questions:-0}
-if [ "${open_questions:-0}" != 0 ] || is_done answer; then
+# Only before the verification rounds. A question the author writes while revising stays open in the record: the
+# chain does not come back for it. A chain started again after its rounds, to finish (mah-2023, 2026-11-25), counted
+# those questions and began the answer and author-answers runs, which would have changed the entry after its
+# verifiers had read it.
+if ! is_done verifier-1 && { [ "${open_questions:-0}" != 0 ] || is_done answer; }; then
   log "$open_questions open questions"
   step answer
   step author-answers
@@ -408,7 +456,7 @@ fi
 for role in verifier-1 author-revise-1 verifier-2 author-revise-2; do step "$role"; done
 fetch
 latest=$(records_on_branch | tail -n 1)
-if git show "origin/$br:$latest" | python -c "import yaml,sys; sys.exit(0 if any(o.get('proposed') for o in yaml.safe_load(sys.stdin)['outcomes']) else 1)"; then
+if [ -z "$recorded" ] && git show "origin/$br:$latest" | python -c "import yaml,sys; sys.exit(0 if any(o.get('proposed') for o in yaml.safe_load(sys.stdin)['outcomes']) else 1)"; then
   log "has proposed changes: third round"
   for role in verifier-3 author-revise-3; do step "$role"; done
 fi
@@ -449,6 +497,12 @@ merge_main(){
   fi
   git -C "$work" push -q origin "HEAD:refs/heads/$br" || return 3
 }
+# The protocol over the worktree, at the version its protocol.lock names. describe.py reads the attempt with the
+# protocol's tools (agent_run.py, datasets.py), which the registry's commits have not held since 2026-11-23
+# (tools/protocol.sh), so a new worktree has none. Until 2026-11-25 nothing laid them here: the title came out
+# blank and each of the seven attempts that finished in those two days stopped at "could not open a pull request".
+# A branch from before then has no protocol.sh until main is merged in, and holds the protocol itself.
+lay_protocol(){ [ ! -f "$work/tools/protocol.sh" ] || bash "$work/tools/protocol.sh" "$work" >/dev/null; }
 log "finishing"
 round=0
 while true; do
@@ -465,7 +519,10 @@ while true; do
   # The branch as the recorder left it, for the pull request's title and body (describe.py reads the tree).
   fetch; git -C "$work" checkout -q --detach "origin/$br" \
     || { end "$d STOPPED: could not check out $br after the recorder"; exit 1; }
+  lay_protocol || { last_why="tools/protocol.sh failed in the finish worktree"; end "$d STOPPED: could not lay the protocol over $br"; exit 1; }
   title=$(REGISTRY_ROOT="$work" python "$here/describe.py" title "$d")
+  [ -n "$title" ] || { last_why="describe.py could not read the attempt on $br; its error is in the chain's log"
+                       end "$d STOPPED: could not write the pull request's title"; exit 1; }
   pr=$(gh pr list --head "$br" --state open --json url --jq '.[0].url // empty')
   if [ -z "$pr" ]; then
     pr=$(gh pr create --base main --head "$br" --title "$title" \

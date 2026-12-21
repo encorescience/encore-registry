@@ -1,0 +1,503 @@
+schema_version: 3
+id: zhong-2026-01
+datasets:
+- archive: dandi
+  id: "000207"
+  version: 0.220216.0323
+  doi: 10.48324/dandi.000207/0.220216.0323
+  relation: reuses
+paper: doi:10.7554/elife.109538
+date: 2026-11-10
+entry: zhong-2026
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-5
+    protocol: pilot-14
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/catalystneuro/encore/actions/runs/42750590389
+inputs:
+- what: The Methods of Zheng et al. 2022 (ref. [41]), sections "Boundary cell", "Event cell",
+    "Chance level for cell response analyses" and the Statistics paragraph, and the legend of its
+    Extended Data Fig. 5 (clip onset cells), for reading (1b) of the selection of boundary, event and
+    onset neurons. Read in the PubMed Central author manuscript.
+  source: Zheng et al. 2022, Nat Neurosci 25 358, doi:10.1038/s41593-022-01020-w, PMC8966433
+- what: Supplementary Table 2 of Zheng et al. 2022 (per-subject patient ID, subject ID, age, sex and
+    counts of all, boundary, event and clip-onset cells), transcribed by hand into the helper
+    (ZHENG_S2), as the table is an image. Used as reference values for the link claim and for
+    reading (a) of the subject exclusion.
+  source: doi:10.1038/s41593-022-01020-w, Supplementary Information PDF 41593_2022_1020_MOESM1_ESM.pdf,
+    page 16
+- what: The dataset's example code, for the meaning of boundary1_time to boundary3_time per clip
+    category (B01_raster_psth_encoding_BAligned_BSep_NWB.m).
+  source: https://github.com/rutishauserlab/cogboundary-zheng at commit 60f7ece3c51fb424aaca57b9daa41d19a9ef768c
+outcomes:
+- claim: link-zheng-table-s2
+  outcome: reproduced
+  notebook: reproduce_zhong_2026.ipynb
+  output: claim:link-zheng-table-s2
+  notes: All 19 subjects with neurons in Supplementary Table 2 of [41] are in the dataset under the
+    same patient ID (the NWB identifier before "_CBID") and CBID, and agree on age and sex; every file
+    holds no more units than the table's count of all cells. The files hold 565 units, all in the
+    amygdala, hippocampus and parahippocampal gyrus; [41] reports 580 MTL neurons, so the per-subject
+    MTL counts cannot be compared, the table giving only all cells. The table's boundary, event and
+    onset columns sum to 42, 36 and 76 as its header says, its all-cells column to 943 against 985 in
+    its header. The out-of-MTL boundary and event columns sum to 8 and 9, as the header says. After
+    round 1 the transcription was checked again, cell by cell, against page 16 of the supplementary
+    PDF (outside the notebook, by eye), and every value of the 19 rows matches, so the 943 against 985
+    is a discrepancy within the table of [41], not a transcription error. The largest ratio of a file's
+    units to the table's all cells is 0.67 (TWH117). TWH138 (sub-19) matches the table but its spike times are
+    not on its trial clock.
+  deviations:
+  - The table is an image in the supplementary PDF and is transcribed by hand into the helper; a
+    transcription error would show in the column sums, which match the header except for all cells.
+- claim: methods-subjects-included
+  outcome: partially_reproduced
+  notebook: reproduce_zhong_2026.ipynb
+  output: claim:methods-subjects-included
+  measured:
+  - 19
+  - 15
+  notes: Under reading (a), the classification of [41] through the counts of its Supplementary Table
+    2, the rule of Methods E excludes exactly four subjects, TWH103, TWH109, TWH111 and TWH125, the
+    four with no clip-onset cell (every subject has at least one boundary or event cell in the MTL).
+    This keeps 15 of all 19 subjects (the values under measured), and 14 of the 18 whose spike times
+    are on the trial clock. P64CS
+    and TWH120 are kept. The dataset holds 19 subjects with encoding sessions, as does [41] ("the
+    neural results were analyzed across 19 subjects"); the paper's eighteen matches only once TWH138
+    is set aside, whose spike times (about -7.0e12 s) cannot be aligned with its trial table, which
+    would explain the paper's count but is not stated in it. So the kept count and the reason for the
+    four exclusions reproduce, and the count of 18 subjects does not. Under reading (b), the
+    re-selection by the Methods of [41], 5 to 9 of 18 subjects are kept, P64CS never among them, and
+    the excluded sets differ from the paper's, but that re-selection is not the selection of [41] (its
+    chance rate under the paired reading is about a hundredth of theirs for boundary cells and a ninth
+    for event cells; see fig3a-dip-after-boundary). Whether the claims file
+    should expect 18 subjects when the dataset, [41] and the link claim have 19 is asked of a reader
+    in questions/zhong-2026.yaml.
+  deviations:
+  - Reading (a) uses the per-subject counts of [41]'s Supplementary Table 2 as the classification;
+    the dataset classifies no unit, so the claim is tested with outside labels (data with_labels)
+    and depends on the added link claim.
+  - TWH138 is left out of every analysis, its spike times not sharing the clock of its trial tables.
+- claim: fig3a-dip-after-boundary
+  outcome: blocked
+  blocked_by: metadata_insufficient
+  notebook: reproduce_zhong_2026.ipynb
+  output: claim:fig3a-dip-after-boundary
+  notes: The paper takes its boundary neurons from [41] (Methods E; Results, "The authors in [41]
+    identified a group of neurons"). Reading (1a), the classification of [41], cannot be run on units;
+    the dataset has no unit classification and [41] publishes only per-subject counts, so the claim is
+    blocked for want of those labels. Reading (1b) re-selects by the Methods of [41], run with a paired and an
+    unpaired post-against-baseline test and with SB and HB compared with NB each or pooled. It finds
+    1 to 3 boundary and 7 event cells (8 to 10 in all) in the 18 usable subjects, where [41]'s table
+    counts 42 and 34 for them (76), with a per-subject correlation of 0.27 to 0.57. With the boundary
+    labels shuffled (20 shuffles) the chance rate of the paired reading is 0.02% for boundary and 0.25%
+    for event cells, against 2.11% and 2.26% in [41], about a hundredth and a ninth of them; it was not
+    computed for the unpaired readings, which find as few cells (8 to 9). Following the protocol on chance levels, this selection is
+    not the paper's (a second reason to block, methods_underspecified for reading 1b), and its results
+    are not evidence either way. Under it, over the 5 to 9
+    included subjects, a dip and a ramp are present in all 64 readings (selection 4, cuts 2, bins 2,
+    smoothing 2, z-score reference 2), with the boundary peak at 155 to 338 ms and lags of 75 to 490 ms,
+    within 130 plus or minus 13 ms (or one bin) in 5 readings; at NB virtual boundaries, with the same
+    groups, none of 32 readings shows both. Over the 3 or 4 included subjects whose encoding clock is
+    shown, dip and ramp appear in 50 of 64 readings with lags of 220 to 490 ms, the dip falling within
+    one bin of the end of its 500 ms search window in 8 of them (1 of 64 over all included subjects).
+    At NB virtual boundaries the dip test passes in 32 of 32 readings, but the boundary trace peaks at
+    700 ms or later in all 32, so the window from the dip to 1 s is too short for a ramp fit in all 32;
+    the NB reference tests only the dip, and the dip test as the criterion fixes it does not separate a
+    cut from no cut. A variant that is not a
+    reading of the paper, giving each of the 14 subjects of reading (a) as many boundary neurons as
+    [41]'s table counts, ranked by their response to cuts, shows dip and ramp in 16 of 16 readings with
+    lags of 190 to 430 ms, but also in 4 of 8 readings at NB virtual boundaries, so the dip and ramp
+    tests of the criterion do not separate a cut from no cut there. Question for the paper's authors
+    (see findings) on which units were the boundary and onset neurons.
+  deviations:
+  - Which cuts form the trials is open (every SB and HB cut, as [41] aligns to boundaries, or the first
+    cut of each SB and HB clip); both are run.
+  - The permutation t-test of [41] is not said to be paired or unpaired for post against baseline, nor
+    whether SB and HB are each compared with NB; all four combinations are run, 1000 permutations each
+    ([41], Statistics paragraph).
+  - The clip onset cells of [41] are taken as a one-tailed increase from the 1 s before to the 1 s
+    after clip onset ([41], Extended Data Fig. 5 legend, "one-tailed permutation t-test").
+  - The encoding clock could be shown in only 7 of 18 sessions; results are also given over those
+    sessions.
+  - Spike times are sorted on loading; one unit (TWH116 unit 8) is stored with 3 spikes out of order,
+    by at most 4.1 ms. Sorting changes none of that unit's 810 counts in 1 s windows around clip onsets,
+    cuts, NB virtual boundaries and recognition onsets, and 4 of its 324000 counts in 5 ms bins from -2
+    to 2 s around them, with no net change. The unsorted data are not run in the notebook; the numbers
+    of round 1, computed before sorting, are the same as after it.
+- claim: fig3b-individual-subjects
+  outcome: blocked
+  blocked_by: metadata_insufficient
+  notebook: reproduce_zhong_2026.ipynb
+  output: claim:fig3b-individual-subjects
+  notes: Depends on fig3a-dip-after-boundary, which is blocked. For reference, under the re-selection
+    at most 9 subjects are included and up to 9 show both a dip and a ramp, but P64CS is never included
+    and TWH120 shows a dip in every reading. Under the rank-matched variant, a choice of this attempt
+    and not a reading of the paper, 9 to 13 of 14 subjects show
+    both, and P64CS has a ramp and TWH120 a dip in every reading, so neither named exception appears.
+- claim: fig3c-onset-control
+  outcome: blocked
+  blocked_by: metadata_insufficient
+  notebook: reproduce_zhong_2026.ipynb
+  output: claim:fig3c-onset-control
+  notes: Depends on fig3a-dip-after-boundary, which is blocked. The onset re-selection finds 100 to 101
+    onset cells against 70 in [41]'s table for these subjects (per-subject correlation 0.15 to 0.17);
+    TWH125, with no onset cell in [41], has 12 to 13 here. For reference, over the included subjects
+    the non-onset trace passes the criterion's dip-and-ramp test in 6 of 8 readings for each
+    re-selection and in 4 of 8 for the rank-matched variant; over the subjects whose encoding clock is
+    shown, in 6 of 8 (paired) or 0 of 8 (unpaired), and 0 of 8 for the variant. The onset trace peaks
+    at 700 ms or later in 75 of 80 readings (median 845 ms), so the window from the dip to 1 s is
+    shorter than 150 ms in 78 of 80 readings and too short for a fit in 32; as applied to these data
+    the criterion's ramp test is degenerate. The late peak reflects a sustained rise; in the 7 sessions
+    whose clock is shown the population rate rises in the 0.25 to 0.5 s bin and stays raised from
+    about 0.75 s to 2 s after start_time, which equals the stimulus-on marker of the event channel in
+    every clip.
+- claim: fig1d-basic-capacity-four
+  outcome: blocked
+  blocked_by: other
+  notes: A simulation of the paper's rate model, not a finding on recorded data; the dataset holds
+    nothing it needs. The simulation code is not public (Data availability, "will be made available in
+    a Github repository at a later stage"), and Table I and Eqs. 2 to 8 did not survive in the text
+    read.
+- claim: fig1d-chunking-retrieves-six
+  outcome: blocked
+  blocked_by: other
+  notes: A simulation, as fig1d-basic-capacity-four; the dataset cannot test it.
+- claim: eq1-new-magic-number
+  outcome: blocked
+  blocked_by: other
+  notes: A mathematical derivation (Methods B), not a finding on data; the dataset cannot test it.
+- claim: fig2b-hierarchical-retrieval
+  outcome: blocked
+  blocked_by: other
+  notes: A simulation, as fig1d-basic-capacity-four; the dataset cannot test it.
+- claim: figs2-delayed-hebbian-binding
+  outcome: blocked
+  blocked_by: other
+  notes: A simulation, as fig1d-basic-capacity-four, with Eq. 15 also lost in the text read; the
+    dataset cannot test it.
+- claim: fig4a-universal-slope
+  outcome: blocked
+  blocked_by: other
+  notes: The data are the recall table printed in Miller and Selfridge 1950 (doi:10.2307/1418920), a
+    journal article behind a paywall, not a deposit in any data archive; it could not be read here and
+    is not in DANDI:000207.
+- claim: fig4b-plateau-near-eight
+  outcome: blocked
+  blocked_by: other
+  notes: Depends on fig4a-universal-slope; the same printed table, not readable here.
+- claim: fig4b-three-languages
+  outcome: blocked
+  blocked_by: other
+  notes: Depends on fig4b-plateau-near-eight; the Danish replication (doi:10.1111/j.1467-9450.1988.tb00791.x)
+    is a paywalled article and the Hindi one (Sharma and Sen 1977) has no DOI or volume in the paper.
+findings:
+- kind: metadata_insufficient
+  statement: The units table holds only spike times and electrodes. It does not say which units are
+    boundary, event or clip-onset cells, although Zheng et al. 2022 classified them and the paper
+    analysed by that classification; the supplement of Zheng et al. gives only counts per subject.
+- kind: format_error
+  statement: The spike times of TWH138 (sub-19) run from about -7020208942450 s to 2967 s after that,
+    while its trial tables run from 1 to 2892 s, so its spikes cannot be aligned with its trials. Some
+    of its acquisition event timestamps are also near -7.02e12 s. The same holds in version
+    0.230530.1822.
+- kind: format_error
+  statement: One unit, unit 8 of TWH116 (sub-10), has its spike times stored out of order (3 spikes,
+    the largest step back 4.1 ms); the other 564 units are sorted.
+- kind: other
+  statement: In only 7 of the other 18 sessions (P61CS, TWH117, TWH120, TWH125, TWH126, TWH127,
+    TWH129) does the summed population count rise after clip onset (paired t at least 3; at most 2.5
+    with onsets shifted by 30 s, and at most 3.8 over shifts of -12 to 12 s in the others). Three
+    sessions (TWH101, TWH110, TWH113) respond at recognition image onsets but not at clip onsets, and
+    Zheng et al. list 3 to 7 onset cells in sessions with no population response here, while TWH125,
+    with no onset cell in their table, has one of the strongest responses. In those 11 sessions the
+    population is not time-locked to clip onset in any shape (PSTH modulation against onsets moved by 5
+    to 60 s, p 0.065 to 0.975), and no shift of the onsets over the whole session gives an onset
+    contrast above 4.61, against 12.72 to 43.96 near zero shift in the other 7, so no constant offset
+    relates the spikes and the encoding table there. The encoding start_time equals the stimulus-on
+    marker of the event channel in every clip (450 markers per session), which ties the table to the
+    event channel, and TWH101, TWH110 and TWH113 respond at recognition image onsets; this suggests
+    that in those 3 sessions the spikes share the event clock and the population does not respond at
+    clip onset. Whether spikes and table share a clock in the 11 sessions could not be shown.
+- kind: selection_undocumented
+  statement: The dandiset holds 565 units, all in the medial temporal lobe; Zheng et al. report 985
+    neurons, 580 of them in the MTL. The dandiset does not say that units outside the MTL were left out,
+    nor which 15 MTL units are missing.
+- kind: other
+  statement: Version 0.230530.1822 renames the files and changes the spike times of TWH120 (sub-14),
+    whose spike count rises from 323033 to 328693, with 28 of 30 units changed and first spikes moved
+    by 0.26 to 9.76 ms, and codes missing boundaries as NaN; the version has no release notes.
+- kind: methods_unavailable
+  statement: Question for the paper's authors. Which units of DANDI:000207 were the boundary
+    (soft and hard) and onset neurons of Figure 3, and were they taken from the classification of Zheng
+    et al. or re-selected? Re-selecting them by the Methods of Zheng et al. finds 8 to 10 boundary and
+    event cells where they count 76, so the selection could not be repeated. The bin width, smoothing,
+    plotted window, z-score reference and which cuts (all SB and HB cuts, or one per clip) are also not
+    given; the results under each reading are in the notebook.
+- kind: methods_unavailable
+  statement: The cell selection of Zheng et al. 2022, applied as its Methods describe to these files,
+    gives 1 to 3 boundary and 7 event cells, and under the paired reading a chance rate near 0.02% and
+    0.25%, where they report 42 and 36 cells and 2.11% and 2.26%; the dataset's example code has no selection code, and the
+    Methods do not say whether the post-against-baseline test is paired.
+- kind: paper_inconsistency
+  statement: Methods E says four of "eighteen" subjects in Zheng et al. were excluded; Zheng et al.
+    analyse neurons from 19 subjects, and the dataset holds 19. The four excluded subjects are the four
+    with no clip-onset cell in their table, so the count of 18 likely leaves out TWH138, whose spike
+    times cannot be aligned, without saying so.
+- kind: methods_unavailable
+  statement: The simulation code is not public ("will be made available in a Github repository at a
+    later stage"), so the simulation claims cannot be rerun, and the parameters of Table I are not in
+    the text.
+verifications:
+- date: '2026-12-08'
+  kind: agent
+  by: >-
+    Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: >-
+    Round 1. The handover of the executed notebook with the conclusion cells and the summary removed,
+    the helper module and the claims file, with the paper; no attempt record. The verifier tested the
+    effect of unsorted spike times on window_counts on synthetic data, enumerated the eq. 1 constraint
+    by hand and listed the dandiset's assets through the API. Report in
+    transcripts/zhong-2026/verifier-1-report.md.
+  results:
+  - claim: link-zheng-table-s2
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      Cell 11 matches all 19 table subjects on CBID, age and sex. No file holds more units than the
+      table's all-cells count. The all-cells column sums to 943 against the 985 in the table header;
+      either the transcription or the header is off, but the link criterion still passes by a wide
+      margin (largest units/all_cells ratio about 0.65).
+    response: >-
+      Checked the transcription again, cell by cell, against page 16 of the supplementary PDF: every
+      value matches, so the 943 against 985 is within the table of [41]. The notebook now also prints
+      the out-of-MTL column sums (8 and 9, as the header says) and the largest units to all-cells
+      ratio (0.67, TWH117). Outcome unchanged.
+  - claim: methods-subjects-included
+    agrees: true
+    outcome: partially_reproduced
+    reason: >-
+      Under reading (a), cell 17 excludes exactly TWH103, TWH109, TWH111 and TWH125, and keeps P64CS
+      and TWH120. But cell 3 finds 19 subjects with encoding data, while the claim expects 18 with
+      tolerance 0. "18 kept, 14 included" only holds after the notebook drops TWH138, which is the
+      notebook's own exclusion. Under the re-selection readings (b), only 5 to 9 subjects are kept.
+      Claims-file issue: the claims file's own link claim, and the archive, have 19; the paper's
+      eighteen fits only if one subject was already dropped, which the paper does not say.
+    response: >-
+      Added the question of 18 against 19 to questions/zhong-2026.yaml for a reader; the claim is
+      unchanged. The conclusion now says that setting TWH138 aside is this attempt's exclusion, and
+      that reading (b) rests on a selection that is not that of [41]. Outcome unchanged.
+  - claim: fig3a-dip-after-boundary
+    agrees: true
+    outcome: blocked
+    reason: >-
+      Blocked, metadata_insufficient. The archive gives no unit labels and [41] names no units, so
+      reading (1a) cannot be run. Reading (1b) gives 8 to 10 boundary plus event cells, against 76 in
+      [41], and its shuffle chance rate is 0.02% and 0.25% against 2.11% and 2.26%, so it is not
+      [41]'s selection. Its results also rested on spike arrays the notebook found unsorted (problem
+      1); cell 7 shows no population response at clip onset in 11 of 18 sessions, which points to an
+      encoding-clock or spike-order problem, with offsets searched only over 12 s either way, and the
+      notebook reports a "clock shown" subset but still uses all sessions as "included" (problem 2). The
+      partial verdicts the notebook still shows under (1b) should not be read as evidence either way
+      (problem 3). The NB reference is uninformative: the NB peak falls at about 1.0 s, so the ramp is set to
+      False mechanically and the dip test passes in 32 of 32 NB readings, and many dips sit at the edge
+      of the 500 ms search window (problem 4).
+    response: >-
+      Changed blocked_by from methods_underspecified to metadata_insufficient, as the verifier gives:
+      the paper uses the classification of [41], which the dataset lacks; the failed chance-level
+      comparison of reading (1b) is kept in the notes as a second reason. Spike times are now sorted on
+      loading, and the data check lists the unsorted units: one, TWH116 unit 8, with 3 spikes out of
+      order by at most 4.1 ms; no printed result changed. Added clock checks: start_time equals the
+      stimulus-on marker of the event channel in every clip; in the 11 sessions the population is not
+      time-locked to clip onset in any shape (p 0.065 to 0.975) and no shift over the whole session
+      gives an onset contrast above 4.61. The notebook now counts dips at the edge of the search window
+      (8 of 64 over the clock-shown subjects, 1 of 64 over all) and NB readings with no ramp fit (32 of
+      32), and the conclusion says the NB reference tests only the dip. Outcome unchanged.
+  - claim: fig3b-individual-subjects
+    agrees: true
+    outcome: blocked
+    reason: >-
+      Blocked, metadata_insufficient. Same selection problem as fig3a. Under every (1b) reading P64CS
+      is excluded, so the named-exception test cannot be run. The rank-matched variant is the author's
+      own and not a reading; even there P64CS has a ramp and TWH120 has a dip, the opposite of the
+      paper.
+    response: >-
+      Changed blocked_by to metadata_insufficient with fig3a, on which it depends. The notes now say the
+      rank-matched variant is this attempt's choice and not a reading. Outcome unchanged.
+  - claim: fig3c-onset-control
+    agrees: true
+    outcome: blocked
+    reason: >-
+      Blocked, metadata_insufficient. The onset selection has the same problem, and onset counts barely
+      track [41] (per-subject r = 0.15 to 0.17). Across readings the non-onset trace passes in 0 to 6 of
+      8 readings. The test is also degenerate here: onset peaks fall at 635 to 1995 ms, mostly about
+      850 ms, so the ramp window from the dip to 1 s is often under 150 ms or empty; a peak at about
+      850 ms after start_time is also unexpectedly late for onset cells, and was not examined.
+    response: >-
+      Changed blocked_by to metadata_insufficient with fig3a. The notebook now counts the degenerate
+      ramp windows (under 150 ms in 78 of 80 readings, no fit in 32) and prints the population rate
+      around clip onset in the 7 clock-shown sessions: it rises in the 0.25 to 0.5 s bin and stays raised
+      from about 0.75 s, so the late peak is the top of a sustained rise; start_time is the stimulus-on
+      marker, 0.9 to 1.1 s after the fixation cross. Outcome unchanged.
+  - claim: fig1d-basic-capacity-four
+    agrees: true
+    outcome: blocked
+    reason: Simulation, with no recorded data. Table I and the model equations are lost and no code is
+      published.
+    response: No change.
+  - claim: fig1d-chunking-retrieves-six
+    agrees: true
+    outcome: blocked
+    reason: Same as fig1d-basic-capacity-four.
+    response: No change.
+  - claim: eq1-new-magic-number
+    agrees: true
+    outcome: blocked
+    reason: >-
+      A derivation, which the claims file puts outside the dataset. Enumerating the claims-file
+      constraint by hand for C = 4, K=1 gives 4, K=2 gives 6, K=3 with c=(2,2,2) gives 8, and K=4 is
+      infeasible, so M*=8 holds arithmetically, but nothing is tested on data.
+    response: No change.
+  - claim: fig2b-hierarchical-retrieval
+    agrees: true
+    outcome: blocked
+    reason: Simulation, same gaps as fig1d.
+    response: No change.
+  - claim: figs2-delayed-hebbian-binding
+    agrees: true
+    outcome: blocked
+    reason: Simulation. Eq. (15) and Table I are lost.
+    response: No change.
+  - claim: fig4a-universal-slope
+    agrees: true
+    outcome: blocked
+    reason: Blocked, data_missing. Published recall tables, not in any archive.
+    response: >-
+      Kept blocked_by other. The claims file marks these claims data elsewhere, and the protocol
+      (Author, step 1.4) blocks an elsewhere claim that cannot be tested here for the reason that
+      applies, never data_missing; the table is printed in a paywalled article that could not be read
+      here. The disagreement on the reason is recorded here.
+  - claim: fig4b-plateau-near-eight
+    agrees: true
+    outcome: blocked
+    reason: Blocked, data_missing. Same as fig4a-universal-slope.
+    response: Kept blocked_by other, as for fig4a-universal-slope.
+  - claim: fig4b-three-languages
+    agrees: true
+    outcome: blocked
+    reason: Blocked, data_missing. Same; the Hindi source also has no DOI.
+    response: Kept blocked_by other, as for fig4a-universal-slope.
+- date: '2026-12-08'
+  kind: agent
+  by: >-
+    Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: >-
+    Round 2. The full executed notebook with its conclusions and summary, the helper module, the claims
+    file, the attempt record, the README and the round-1 report, with the paper. Report in
+    transcripts/zhong-2026/verifier-2-report.md.
+  results:
+  - claim: link-zheng-table-s2
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      Cell 14: 19 of 19 subjects match on CBID, age and sex, and every file has units at most all
+      cells. The by-eye recheck of the Table S2 transcription cannot be checked from the notebook.
+    response: >-
+      No change; the recheck against page 16 of the supplementary PDF was made outside the notebook,
+      as the notes say. Outcome unchanged.
+  - claim: methods-subjects-included
+    agrees: true
+    outcome: partially_reproduced
+    reason: >-
+      Cells 21 and 22. The criterion gives no rule for a partial outcome, but "14 kept, the reason for
+      the 4 exclusions matches, and the 18 does not" is a fair reading. measured [19, 14] mixes two
+      subject sets: cell 21 gives 19 subjects with 15 kept, or 18 subjects with 14 kept; it should be
+      [19, 15], or [18, 14] with the TWH138 exclusion stated. The quote from [41], "analyzed across 19
+      subjects", cannot be checked from the notebook. The 18 against 19 question is still open on the
+      claims-file side.
+    response: >-
+      measured is now [19, 15], the analysis over all 19 subjects, which cell 21 lists first; the notes
+      say which set each count belongs to. The chance-rate wording in the notes now says a hundredth
+      for boundary cells and a ninth for event cells, under the paired reading. The 18 against 19
+      question stays with the reader in questions/zhong-2026.yaml. Outcome unchanged.
+  - claim: fig3a-dip-after-boundary
+    agrees: true
+    outcome: blocked
+    reason: >-
+      Blocked, metadata_insufficient. Reading (1a) cannot be run; reading (1b) fails the chance-level
+      comparison (cell 19). The chance rate, 0.02% against 2.11% for boundary cells and 0.25% against
+      2.26% for event cells, is about 1/100 and 1/9, so "about a tenth" holds only for event cells. It
+      was computed for the paired reading only, which the text should say; the conclusion is not at
+      risk, as the unpaired variants also find only 8 to 9 cells. Cell 26 says the NB boundary trace
+      peaks near 1 s, but in 12 of 32 readings it peaks at 713 to 725 ms. "Sorting changed no printed
+      result" cannot be checked from the notebook's outputs; it is consistent with the round-1 numbers,
+      and with only 3 spikes in 1 unit out of order it is accepted. Round-1 reasons omitted problem
+      2's point that all sessions are still counted as included, and the note that the (1b) partial
+      verdicts are not evidence either way.
+    response: >-
+      The notebook's conclusion and summary, the notes and the methods_unavailable finding now give the
+      chance rate as about a hundredth (boundary) and a ninth (event) of [41]'s, under the paired
+      reading, and say that the unpaired readings find as few cells. Cell 26 now says the NB boundary
+      trace peaks at 700 ms or later. The data check now prints, for TWH116 unit 8, the counts that
+      sorting changes, and the deviation says what it prints: none of 810 counts in 1 s windows and 4
+      of 324000 in 5 ms bins, with no net change. The two omitted round-1 points are added to the
+      round-1 reason. Outcome unchanged.
+  - claim: fig3b-individual-subjects
+    agrees: true
+    outcome: blocked
+    reason: Blocked, metadata_insufficient. Depends on fig3a.
+    response: No change. Outcome unchanged.
+  - claim: fig3c-onset-control
+    agrees: true
+    outcome: blocked
+    reason: >-
+      Blocked, metadata_insufficient. Depends on fig3a. The ramp test is degenerate here (cell 35).
+    response: No change. Outcome unchanged.
+  - claim: fig1d-basic-capacity-four
+    agrees: true
+    outcome: blocked
+    reason: These are simulations and a derivation.
+    response: No change.
+  - claim: fig1d-chunking-retrieves-six
+    agrees: true
+    outcome: blocked
+    reason: These are simulations and a derivation.
+    response: No change.
+  - claim: eq1-new-magic-number
+    agrees: true
+    outcome: blocked
+    reason: These are simulations and a derivation.
+    response: No change.
+  - claim: fig2b-hierarchical-retrieval
+    agrees: true
+    outcome: blocked
+    reason: These are simulations and a derivation.
+    response: No change.
+  - claim: figs2-delayed-hebbian-binding
+    agrees: true
+    outcome: blocked
+    reason: These are simulations and a derivation.
+    response: No change.
+  - claim: fig4a-universal-slope
+    agrees: true
+    outcome: blocked
+    reason: >-
+      Agrees on blocked. It gave data_missing in round 1; the record keeps other because the claims
+      file marks these claims data elsewhere, and records that they disagree. It accepts that, without
+      having docs/protocol.md to check the rule cited.
+    response: No change; blocked_by stays other.
+  - claim: fig4b-plateau-near-eight
+    agrees: true
+    outcome: blocked
+    reason: Agrees on blocked, and accepts blocked_by other, as for fig4a-universal-slope.
+    response: No change; blocked_by stays other.
+  - claim: fig4b-three-languages
+    agrees: true
+    outcome: blocked
+    reason: Agrees on blocked, and accepts blocked_by other, as for fig4a-universal-slope.
+    response: No change; blocked_by stays other.

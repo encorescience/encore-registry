@@ -1,0 +1,761 @@
+# Claims for Joshi, Comrie, Bray, Mankili, Guidera, Nevers, Sun, Monroe, Kharazia & Frank (2026),
+# "Disruption of theta-timescale spiking impairs learning but spares hippocampal replay",
+# doi:10.7554/elife.109375, tested on DANDI:001634.
+#
+# Written by an agent (model "claude-opus-5-5", Claude Code, runner "GitHub Actions"), 2026-12-08,
+# protocol as stated in docs/protocol.md.
+#
+# Text read: the eLife Reviewed Preprint, version 1 (January 15, 2026, "Not revised"), full text
+# as fetched from the publisher's HTML (paper/10.7554-elife.109375.txt): Results, Discussion,
+# Materials and Methods, the figure legends of Figures 1 to 5 and the legends of Supplementary
+# Figures S1 to S5. The supplement has no text beyond those legends. Two equations (the chance
+# distribution of outbound repeats and posterior entropy) did not survive extraction; their
+# definitions are taken from the paper's code. No PDF was available.
+#
+# Code read: https://github.com/LorenFrankLab/ms_stim_analysis at commit
+# 4c959d5dfb46621ea039c4723eb2219f6ff78787 (2026-01-06), the repository the Methods and Data
+# availability link. It holds the Spyglass analysis tables (src/ms_stim_analysis/AnalysisTables),
+# analysis functions (src/ms_stim_analysis/Analysis, including lfp_analysis.py and the Smith et
+# al. EM learning-curve code in Analysis/EM_fitting), one notebook per figure panel (README maps
+# them), and the W-track statescript logs of the four control rats taken from Joshi et al. 2023
+# (notebooks/Behavior/Data; Jaq, Lotus, Monty and Roqui; a fifth folder, Peanut, is not used).
+# Where the Methods are silent and the code settles a detail, the criterion says so. Several
+# notebooks were run out of order or carry bugs that change printed values; these are named
+# in the criteria as variants, never as the main method.
+#
+# The data the paper describes. Ten PV-Cre Long Evans male rats (6 to 10 months), AAV5
+# DIO-hChR2-eYFP in medial septum (MS), tapered optic fibre in MS, and a 32-channel silicon
+# probe (n = 3) or a 128-channel tetrode drive in dorsal CA1. Histology split them into
+# "targeted" (n = 6) and "control" (n = 4, virus or fibre missed). Behaviour: a linear track
+# (125 cm) and a W-track spatial alternation task, run epochs of about 15 to 20 min interleaved
+# with rest epochs. Each run epoch has an initial and final "stimulation-on" (test) interval and
+# a middle "stimulation-off" (control) interval of about 5 to 7 min. Stimulation is 488 nm, 77 mW
+# at source, applied only away from the reward ports: rhythmic (open loop, periods 50, 80, 100,
+# 125, 165 and 250 ms, pulse length above 20 ms) or theta phase-specific (closed loop, target
+# phase 90 degrees, pulse length 27 or 40 ms). Measured variables: wideband CA1 recordings,
+# LFP (0 to 400 Hz, 1 kHz), sorted units, clusterless spike features, head position, reward-port
+# pokes and the laser (stim) events. The paper's alias table in the code names nine rats:
+# targeted Winnie (V), Frodo (F), Totoro (T), Banner (B), Odins (O); control Wallie (W), Olive
+# (L), Yoshi (Y), Bilbo (I). The tenth rat (Rat D, targeted, not run at full power) has no
+# alias in the code. W-track groups in the code: targeted Totoro, Winnie, Banner, Frodo;
+# control Yoshi, Olive, Wallie, Bilbo, plus the four Joshi et al. 2023 rats for Figure 3A to D.
+# DANDI:001634 is titled as this paper and describes these experiments (9 subjects); the Joshi
+# et al. 2023 rats are outside it.
+schema_version: 2
+paper: doi:10.7554/elife.109375
+claims:
+- id: fig1f-rhythmic-entrainment-10hz
+  statement: Rhythmic 10 Hz stimulation of MS PV neurons entrains the hippocampal LFP at the
+    requested frequency in targeted animals but not in controls, with a significant effect of
+    transfection on the entrainment score.
+  source: Figure 1F legend; Results, Reliable and reversible manipulation of hippocampal theta
+    oscillations on linear track, paragraph 1
+  quote: Targeted animals show significant entrainment compared to controls (mixed effect linear
+    model (animal, transfection state), effect of transfection; p = 0.0015, targeted n = 19816
+    interval pairs, control n = 8517 interval pairs)
+  statistics:
+  - test: mixed effect linear model (animal, transfection state), effect of transfection
+    p: 0.0015
+    n: 19816 targeted and 8517 control interval pairs; 5 targeted and 3 control animals
+  criterion: Data, as in the code (notebooks/LFP/opto_powerSpectrum_analysis.ipynb cell 4,
+    filter_opto_data) open-loop epochs with period 100 ms, one pulse per train, laser 77 mW, pulse
+    length between 20 and 42 ms. Running bouts are times outside the reward ports (head within
+    20 cm of the track end, Methods) with speed at least 10 cm/s (Methods, LFP analysis), split
+    into stimulation-on and stimulation-off intervals, with LFP artifacts above 2 mV removed
+    (Methods). One Welch spectrum (1 s window, code lfp_analysis.py power_spectrum) per
+    contiguous bout of the reference electrode LFP. Score per pair of one stim-on bout and one
+    stim-off bout of the same animal, all its epochs pooled (code
+    entrainment_statistics_distribution), as (T - C)/(T + C) at the frequency bin nearest
+    10 Hz (code calculate_entrainment_score; the Methods only say the score compares power at
+    the target frequency). Model, as in the code, statsmodels mixedlm Score ~ Treatment with a
+    random intercept per animal. Reproduced when the transfection coefficient is positive with
+    p < 0.05. The pair counts are reported against 19816 and 8517. Variant, the code as run
+    (its printed p is 0.005, N = 28413).
+- id: figs1-entrainment-other-frequencies
+  statement: Entrainment of the LFP by rhythmic MS PV stimulation in targeted animals holds
+    across stimulation frequencies, with significant effects of targeting at 6, 12.5 and 20 Hz.
+  source: Results, Reliable and reversible manipulation of hippocampal theta oscillations on
+    linear track, paragraph 1; Supplementary Figure S1A to D legend
+  quote: These observations were consistent across stimulation frequencies (Supplementary Figure 1)
+  statistics:
+  - about: 6 Hz
+    test: mixed effects linear model (animal, targeted state), effect of targeting
+    p: 3.3e-7
+    n: 21040 targeted and 17492 control interval pairs
+  - about: 12.5 Hz
+    test: mixed effects linear model (animal, targeted state), effect of targeting
+    p: 1.4e-6
+    n: 30655 targeted and 20152 control interval pairs
+  - about: 20 Hz
+    test: mixed effects linear model (animal, targeted state), effect of targeting
+    p: 4.3e-84
+    n: 12863 targeted and 10315 control interval pairs
+  depends_on:
+  - fig1f-rhythmic-entrainment-10hz
+  criterion: The method of fig1f-rhythmic-entrainment-10hz, run separately at periods 165 ms
+    (6.06 Hz), 125 ms (8 Hz), 80 ms (12.5 Hz) and 50 ms (20 Hz), as listed in the code
+    (opto_powerSpectrum_analysis.ipynb cell 4). The code's model function ignores its
+    frequency argument and prints the 10 Hz result for every frequency, so the per-frequency
+    model is run as the legend describes it. Reproduced when the transfection coefficient is
+    positive with p < 0.05 at 6, 12.5 and 20 Hz; partially reproduced at two of the three. The
+    8 Hz result is reported (the legend gives no p for it).
+- id: fig1g-theta-reduction-after-onset
+  statement: Activating MS PV neurons at the ascending phase of theta reduces hippocampal theta
+    oscillations, beginning about 200 ms after stimulation onset, in targeted but not control
+    animals.
+  source: Figure 1G; Results, Closed-loop theta phase-specific manipulation results in a rapid
+    reduction of theta power on linear track, paragraph 2
+  quote: we found optogenetically activating MS PV neurons at the ascending phase of theta resulted
+    in a marked reduction of theta power beginning approximately 200 ms after initial stimulation
+    onset
+  expected:
+  - quantity: latency of theta reduction after stimulation onset
+    value: 200
+    tolerance: 20
+    unit: ms
+  criterion: As in the code (opto_stimResponse_analysis.ipynb cell 15, lfp_per_pulse_analysis),
+    linear-track epochs with target phase 90 degrees, laser 77 mW, pulse length above 25 ms;
+    the reference electrode LFP from -500 to +1000 ms around the first pulse of each
+    stimulation train (pulse_number 0), averaged per animal (Olive, control; Winnie, targeted,
+    in the figure; all animals as a variant). The paper does not define the onset of the
+    reduction. Readings, (a) the first time after onset at which the 4 to 12 Hz amplitude
+    envelope of the averaged trace falls below the 95% CI of its pre-onset (-500 to 0 ms) mean;
+    (b) the same on the mean of single-trial envelopes. Reproduced when in targeted animals
+    the theta amplitude falls under one reading with an onset within tolerance, and control
+    animals show no such fall; partially reproduced when the fall occurs at another latency.
+- id: fig1i-phase-specific-suppression
+  statement: Closed-loop stimulation at 90 degrees of theta suppresses LFP power at the theta peak
+    frequency during stimulation-on intervals in targeted animals compared with controls.
+  source: Figure 1I legend; Results, Closed-loop theta phase-specific manipulation results in a
+    rapid reduction of theta power on linear track, paragraph 2
+  quote: Targeted animals show significant suppression compared to controls (mixed effect LM
+    (animal, transfection state), effect of transfection p = 2.6 × 10−27, targeted n = 34268
+    intervals, control n = 14250 intervals)
+  statistics:
+  - test: mixed effect LM (animal, transfection state), effect of transfection
+    p: 2.6e-27
+    n: 34268 targeted and 14250 control intervals; 5 targeted and 3 control animals
+  criterion: Data, as in the code (opto_powerSpectrum_closedLoop_analysis.ipynb cell 4),
+    linear-track epochs with phase targeting at 90 degrees, laser 77 mW, pulse length between 25
+    and 42 ms. Bouts and spectra as in fig1f-rhythmic-entrainment-10hz. Suppression score per
+    stim-on and stim-off bout pair of an animal, (C - T)/(C + T) at the frequency of maximum
+    control power within 4 to 12 Hz (Methods, Suppression score, for the peak; code
+    calculate_suppression_score for the normalisation). Model mixedlm Score ~ Treatment, random
+    intercept per animal (code cell 7). Reproduced when the transfection coefficient is positive
+    with p < 0.05.
+- id: running-velocity-unchanged
+  statement: Theta phase-specific stimulation does not change running velocity between
+    stimulation-on and stimulation-off intervals, in targeted or control animals.
+  source: Results, Closed-loop theta phase-specific manipulation results in a rapid reduction of
+    theta power on linear track, paragraph 3
+  quote: This manipulation did not affect running velocity between stimulation-on intervals
+    compared to stimulation-off intervals (t-test between the distribution of average velocities
+    per-trial within each animal group; targeted animals
+  statistics:
+  - about: targeted animals
+    test: t-test between the distribution of average velocities per trial
+    p: 0.8
+  - about: control animals
+    test: t-test between the distribution of average velocities per trial
+    p: 0.5
+  criterion: A claim of absence, judged on the paper's test. Trials are the times from leaving a
+    reward port to entering the next (Methods, Codebase and statistical approach), on
+    linear-track epochs with 90 degree phase targeting (the section's data). Each trial's
+    average head speed; stim-on trials against stim-off trials, pooled within each group,
+    scipy ttest_ind (Methods name scipy; no code for this test was found, so the Student form,
+    scipy's default, is used, and Welch is shown as a variant). Open, whether the average
+    includes times below 10 cm/s (readings, all samples of the trial; samples above 10 cm/s
+    only), and how a trial crossing an interval boundary is assigned (it is assigned to the
+    interval holding its midpoint). Reproduced when p >= 0.05 in both groups; not reproduced
+    when either is below 0.05. The mean difference is reported.
+- id: fig2c-stim-triggered-mua
+  statement: On the linear track, stimulation-triggered multiunit activity rises about 10 ms
+    after stimulation onset in targeted animals, whereas in control animals spiking probability
+    decreases at stimulation times, which fall in the ascending theta phase.
+  source: Figure 2C legend; Results, Theta disruption alters temporal spiking of pyramidal cells,
+    but preserves place fields, paragraph 1
+  quote: In control animals, the expected relationship is observed, with spiking probability
+    decreasing during stimulation times that occur in the ascending theta phases, whereas in
+    targeted animals spiking probability increases ∼10 ms after stimulation onset
+  expected:
+  - quantity: latency of the MUA increase in targeted animals
+    value: 10
+    tolerance: 1
+    unit: ms
+  criterion: As in the code (notebooks/Spiking/mua_response.ipynb), linear-track epochs with 90
+    degree targeting and pulse length above 20 ms; MUA of all sorted units summed in 2 ms bins
+    and smoothed with a 5 ms Gaussian (Methods, Event triggered MUA); windows -100 to +98 ms
+    around each laser onset, each window divided by its own mean, averaged over pulses with a
+    1000-resample bootstrap 95% CI. The paper does not say whether "increases ~10 ms after
+    stimulation onset" is the time of the peak or of the start of the rise (the Results give a
+    "short latency (5–10 ms)" for Figure 2A to C). Readings for the latency, (a) the time of the
+    peak of the targeted mean between 0 and 40 ms; (b) the first time after onset at which the
+    targeted mean exceeds the upper CI of its pre-onset mean. Reproduced when the targeted mean
+    after onset rises above the upper CI of its pre-onset mean with the latency within tolerance
+    under a reading, and the control mean falls below the
+    lower CI of its pre-onset mean within 0 to 40 ms. Unit and pulse counts are reported
+    against 583 units and 5143 pulses (targeted), 499 units and 4815 pulses (control).
+- id: fig2d-crosscorr-offsets-linear
+  statement: On the linear track the theta-timescale cross-correlation peak offsets of cell pairs
+    are consistent between stimulation-on and stimulation-off intervals in control animals but
+    much less so in targeted animals; the difference is significant on pooled data but not with
+    a hierarchical bootstrap.
+  source: Figure 2D; Results, Theta disruption alters temporal spiking of pyramidal cells, but
+    preserves place fields, paragraphs 2 and 3
+  quote: Consistent structure was less readily visible in targeted animals, with many cell pairs
+    showing more synchronous activity during stimulation-on periods (R2 = 0.10, control vs.
+    targeted p < 10−4 for pooled data; more conservative hierarchical bootstrap p = 0.15,
+    reflecting low sample count for some animals)
+  statistics:
+  - about: control against targeted, pooled pairs
+    p: 0.0001
+    p_relation: <
+    n: 3674 control and 2375 targeted pairs
+  - about: control against targeted
+    test: hierarchical bootstrap
+    p: 0.15
+  expected:
+  - quantity: R2 of stim-on against stim-off peak offsets
+    value: 0.10
+    tolerance: 0.01
+  criterion: Cross-correlograms of spike pairs in 1 ms bins during running outside the ports
+    (speed > 10 cm/s for at least 500 ms), smoothed with a 3 ms Gaussian; pairs with at least 50
+    spike pairs within +-100 ms; the offset is the largest of the peaks found by scipy
+    find_peaks with a distance of 80 ms, within +-100 ms (Methods, Temporal offset of
+    cross-correlation; Results, paragraph 2; the code's get_max_fast_peak_delay takes the argmax
+    within 100 ms). Units with localized place fields (Methods); the threshold is open. Readings,
+    (a) the Methods' coverage criterion of Place Field Similarity (50% HPD within 40 cm on the
+    linear track); (b) the code's linear-track selection ("permissive" parameters, no
+    place-field filter). Data, linear-track 90 degree epochs (code
+    peak_delay_timescales_lineartrack.ipynb). R2 is the squared Pearson correlation between
+    each pair's stim-on and stim-off offset (code), per group, pairs pooled over animals and
+    epochs. Which group the printed R2 = 0.10 belongs to is open; readings, targeted (the
+    sentence is about targeted animals) or control. Pooled test, as in the code, bootstrap of r
+    over pairs within each group and the fraction of differences of the two bootstrap
+    distributions on the wrong side. Hierarchical bootstrap, animals then pairs resampled
+    (Methods; code with 10000 resamples). Reproduced when control R2 exceeds targeted R2, the
+    pooled p < 1e-4, R2 is within tolerance under one reading, and the hierarchical p is
+    >= 0.05 (the paper reports 0.15); partially reproduced when all but the hierarchical
+    result hold.
+- id: fig2g-place-fields-stable-linear
+  statement: On the linear track, place fields are not detectably changed by theta disruption;
+    the KL divergence between stimulation-on and stimulation-off place fields does not differ
+    between targeted and control animals.
+  source: Figure 2G legend; Results, Theta disruption alters temporal spiking of pyramidal cells,
+    but preserves place fields, paragraph 4
+  quote: t-test of distributions of KL divergence between targeted (n = 35 units satisfying
+    inclusion criteria across n = 3 animals) and control (n = 43 satisfying inclusion criteria
+    across n = 4 animals) animals, p = 0.8
+  statistics:
+  - test: t-test of distributions of KL divergence
+    p: 0.8
+    n: 35 targeted units (3 animals) and 43 control units (4 animals)
+  criterion: A claim of absence, judged on the paper's test. Place fields from a sorted-spikes
+    KDE encoding model (2 cm bins, 6 cm position SD, Methods, Place fields), fitted separately
+    on stimulation-on and stimulation-off intervals of linear-track 90 degree, 77 mW epochs.
+    Units with at least 100 spikes in each interval type and a 50% HPD region within 40 cm
+    (Methods, Place Field Similarity; the code uses 5 to 20 cm, a variant). KL divergence
+    D(test || control) of the normalised fields (code place_field_table_plots.ipynb).
+    scipy ttest_ind, Student form (code), on raw KL values. Reproduced when p >= 0.05; not
+    reproduced when p < 0.05. Group means and unit counts are reported.
+- id: fig3b-outbound-learning-impaired
+  statement: Targeted animals are profoundly impaired in learning the outbound component of the
+    W-track alternation task compared with control animals.
+  source: Figure 3A, B; Results, Theta disruption impairs learning in a novel spatial environment,
+    paragraph 2
+  quote: While control animals readily learned to alternate correctly, targeted animals were
+    profoundly impaired (Figure 3A, 3B, t-test performance accuracy, p=0.01)
+  statistics:
+  - test: t-test, performance accuracy
+    p: 0.010
+    n: 8 control animals (4 from this study, 4 from Joshi et al. 2023) and 4 targeted animals
+  data: with_inputs
+  criterion: The four Joshi et al. 2023 controls come from the statescript logs in the paper's
+    code (github.com/LorenFrankLab/ms_stim_analysis, commit 4c959d5, notebooks/Behavior/Data,
+    Jaq, Lotus, Monty, Roqui). Trials and correctness as in the code (AlternationTaskRule in
+    ms_task_performance.py; learning_curves.ipynb cell 6), outbound trial correct when the rat
+    goes from the centre well to the outer arm opposite its previous outer arm; first pokes
+    excluded. "Performance accuracy" is not defined in the Methods. Readings, (a) the code's
+    fraction correct over each animal's first 100 outbound trials, all W-track epochs
+    concatenated in time; (b) fraction correct over all outbound trials. One value per animal,
+    scipy ttest_ind (Student, code). Reproduced when control accuracy exceeds targeted with
+    p < 0.05 under a reading. Variant, the code's ordering of the 2023 rats' epochs (its
+    in-place sort scrambles their order), and a dataset-only test of the 4 targeted against
+    the 4 control rats of this study.
+- id: fig3d-inbound-learning-spared
+  statement: Learning of the inbound component of the W-track task does not differ
+    significantly between targeted and control animals.
+  source: Figure 3C, D; Results, Theta disruption impairs learning in a novel spatial environment,
+    paragraph 2
+  quote: we did not observe any significant differences in learning across groups on the
+    interleaved inbound trials, where a simpler place–action association is sufficient to enable
+    learning (Figure 3C, 3D, t-test, performance accuracy, p =0.126)
+  statistics:
+  - test: t-test, performance accuracy
+    p: 0.126
+    n: 8 control animals and 4 targeted animals
+  data: with_inputs
+  depends_on:
+  - fig3b-outbound-learning-impaired
+  criterion: A claim of absence, judged on the paper's test. As fig3b-outbound-learning-impaired,
+    on inbound trials (correct when the rat goes from an outer arm to the centre well), under
+    the same readings of performance accuracy; the t-test is the paper's. Reproduced when
+    p >= 0.05; not reproduced when p < 0.05. The group difference is reported.
+- id: fig3e-outbound-repeats-at-chance
+  statement: Control animals avoid revisiting the previously visited outer arm far more than
+    random choice would, whereas the targeted animals' outbound choices are not distinguishable
+    from random.
+  source: Figure 3E legend; Results, Theta disruption impairs learning in a novel spatial
+    environment, paragraph 3
+  quote: Control animals showed a strong bias to avoid visits to the immediately previously visited
+    arm and thus had a distribution of repeated visits very different than random. By contrast,
+    the targeted animals’ outbound choices were not distinguishable from random
+  criterion: Outbound repeat sequences are runs of visits to the same outer arm without visiting
+    the other within an epoch (Methods), per animal over all its W-track epochs; the plotted
+    curve is the probability of a sequence longer than x, each animal's histogram normalised
+    and the group's averaged with equal weight (code outbound_error_repeats.ipynb). Chance, the
+    analytical curve 1 - cumsum(0.5^x), and a 95% band from simulating a fair binomial choice
+    for the observed number of trials of each group (1000 times, Methods; the code uses 10000,
+    a variant). Reproduced when the control curve falls below the chance band at one or more
+    repeat lengths of 2 or more (Methods, "Values for long repeat sequences below this interval
+    indicate learning"), and the targeted curve stays within it at all lengths; partially when
+    only one of these holds. Trial counts are reported against 1160 (control) and 1233
+    (targeted).
+- id: wtrack-trial-counts
+  statement: Both targeted and control animals completed more than 300 trials on the W-track,
+    so the learning deficit is not explained by a lack of motivation.
+  source: Results, Theta disruption impairs learning in a novel spatial environment, paragraph 4
+  quote: 'This learning disruption on the W-track could not be explained by consistent changes in
+    motivation: both targeted and control animals completed >300 trials'
+  criterion: Trials are moves from one reward port to another (code ms_task_performance.py),
+    counted over all W-track epochs. Open whether the count is per animal or per group;
+    readings, (a) every animal of both groups has more than 300 trials; (b) the mean over
+    animals of each group exceeds 300. Reproduced under either.
+- id: fig3f-running-speed
+  statement: Running speed outside the reward ports does not differ significantly between
+    targeted and control animals, though targeted animals run more slowly on outbound trials
+    (significant targeting by trial-type interaction); median speed is 38.5 cm/s in targeted and
+    46.44 cm/s in control animals.
+  source: Figure 3F (left) legend; Results, Theta disruption impairs learning in a novel spatial
+    environment, paragraph 4
+  quote: There were similarly no significant differences in average running speed or choice point
+    occupancy during locomotion, but targeted animals did move more slowly and spend more time
+    near the choice point on outbound trials
+  statistics:
+  - about: effect of transfection (Results)
+    test: linear mixed effects model
+    p: 0.68
+  - about: effect of targeting (Figure 3F legend)
+    test: linear mixed effects model
+    p: 0.61
+  - about: targeting by trial type interaction
+    test: linear mixed effects model
+    p: 6.52e-4
+  expected:
+  - quantity: targeted median speed
+    value: 38.5
+    tolerance: 3.85
+    unit: cm/s
+  - quantity: control median speed
+    value: 46.44
+    tolerance: 4.64
+    unit: cm/s
+  criterion: Early W-track epochs with 90 degree targeting at 77 mW (code speed_distributions.ipynb).
+    Speed during trials (port to port) outside the reward ports (legend), a port being head
+    position within 20 cm of the track end (Methods, Codebase and statistical approach; the
+    code's wtrack_position_filter excludes 10 cm, a variant). Model, as in the code, statsmodels mixedlm Score ~ Treatment *
+    Trial_Type with a random intercept per animal, one score per trial (its mean speed).
+    Medians are open as to which trials; readings, (a) outbound trials only (the IQRs fit the
+    sentence on outbound trials); (b) all trials; each per sample or per trial mean. The two
+    reported transfection p-values (0.68, 0.61) disagree; either is a non-significant main
+    effect. Reproduced when the treatment effect has p >= 0.05, the interaction has p < 0.05
+    with targeted slower on outbound trials, and both medians are within tolerance under one
+    reading; partially reproduced when the tests hold but the medians do not.
+- id: fig3f-choice-point-occupancy
+  statement: Time spent near the choice point does not differ significantly between targeted
+    and control animals overall, but targeted animals spend longer there on outbound trials
+    (significant targeting by trial-type interaction); median occupancy is 1.5 s in targeted
+    animals.
+  source: Figure 3F (right) legend; Results, Theta disruption impairs learning in a novel spatial
+    environment, paragraph 4
+  quote: 'occupancy targeted: median: 1.5 s (IQR 1–2.5), control: 0.7 s (IQR 1–1.7), linear mixed
+    effects model: effect of transfection: p =0.94'
+  statistics:
+  - about: effect of targeting
+    test: linear mixed effects model
+    p: 0.94
+  - about: targeting by trial type interaction
+    test: linear mixed effects model
+    p: 1.39e-4
+  expected:
+  - quantity: targeted median choice-point occupancy
+    value: 1.5
+    tolerance: 0.15
+    unit: s
+  - quantity: control median choice-point occupancy
+    value: 0.7
+    tolerance: 0.07
+    unit: s
+  criterion: Occupancy is the duration of each visit to a circle of radius 20 cm around the
+    choice point during trial travel (Methods, Decoding Ahead/Behind Maximum Distance, for the
+    20 cm radius; code choice_point_occupancy.ipynb and its populator). The control value as
+    printed (median 0.7 s, IQR 1 to 1.7) is not self-consistent. Readings for the control
+    median, 0.7 s as printed, or 1.0 s with IQR 0.7 to 1.7 (the bounds swapped); for the trials,
+    outbound only or all trials. Model mixedlm Score ~ Treatment * Trial_Type with a random
+    intercept per animal (the code groups by treatment instead, a degenerate model, shown as a
+    variant). Reproduced when the treatment effect has p >= 0.05, the interaction has p < 0.05
+    with targeted longer on outbound trials, and both medians are within tolerance under one
+    reading; partially reproduced when the tests hold but the medians do not.
+- id: figs3a-wtrack-mua
+  statement: On the W-track, as on the linear track, stimulation increases spiking about 10 ms
+    after onset in targeted animals, while control animals show a decrease.
+  source: Supplementary Figure S3A legend; Results, Disruption of theta sequences in the W-track,
+    paragraph 1
+  quote: Quantification of normalized multi-unit activity triggered by onset of stimulation pulses
+    shows an increase in spiking ∼10 ms after stimulation onset on the W-track (as in the linear
+    track) in targeted animals. As expected, control animals show a decrease in spiking
+  depends_on:
+  - fig2c-stim-triggered-mua
+  criterion: The method of fig2c-stim-triggered-mua on W-track 90 degree epochs (the README maps
+    this panel to clusterless_decode_stim_response.ipynb). Reproduced on the same rule and the
+    same readings of the latency, with the latency within the tolerance given here.
+  expected:
+  - quantity: latency of the MUA increase in targeted animals
+    value: 10
+    tolerance: 1
+    unit: ms
+- id: figs3bc-crosscorr-offsets-wtrack
+  statement: On the W-track, cross-correlation peak offsets are more consistent between
+    stimulation-on and stimulation-off periods in controls (R2 = 0.09) than in targeted animals
+    (R2 = 0.005), a difference significant on pooled data and with a hierarchical bootstrap.
+  source: Supplementary Figure S3B, C; Results, Disruption of theta sequences in the W-track,
+    paragraph 2
+  quote: Here again we observed more consistent cross-correlation structure in control animals
+    (linear fit R2 = 0.09), and less consistent structure in targeted animals (R2 = 0.005;
+    Supplementary Figure 3B). These differences were highly significant when data were pooled
+    across animals and run epochs (control vs. targeted p < 10−4) and were also significant with
+    the more conservative hierarchical bootstrap
+  statistics:
+  - about: control against targeted, pooled
+    p: 0.0001
+    p_relation: <
+    n: 9582 control and 17285 targeted pairs
+  - about: control against targeted
+    test: hierarchical bootstrap comparison of R2 values of linear fit
+    p: 8.6e-4
+  expected:
+  - quantity: control R2
+    value: 0.09
+    tolerance: 0.009
+  - quantity: targeted R2
+    value: 0.005
+    tolerance: 0.0005
+  depends_on:
+  - fig2d-crosscorr-offsets-linear
+  criterion: The method of fig2d-crosscorr-offsets-linear on W-track 90 degree epochs, units with
+    a 50% HPD region within 100 cm (Methods, Place Field Similarity) or the code's "default"
+    parameters (peak to median place-field ratio of at least 10, sequence_compression.py) as
+    the two readings. Reproduced when control R2 exceeds targeted R2, pooled p < 1e-4 and
+    hierarchical p < 1e-3, with both R2 within tolerance under a reading; partially reproduced
+    when the ordering and the tests hold but the R2 values do not.
+- id: figs3de-theta-sequence-correlation
+  statement: In control animals the theta-timescale and behavioural-timescale cross-correlation
+    peaks of cell pairs are correlated, as expected from theta sequences, but this correlation is
+    largely absent in targeted animals, in both stimulation-on and stimulation-off periods.
+  source: Supplementary Figure S3D, E; Results, Disruption of theta sequences in the W-track,
+    paragraph 4
+  quote: In control animals, these plots showed the expected correlation between short- and
+    long-timescale peaks consistent with theta sequences (R2 = 0.077) but this correlation was
+    largely absent in the targeted animals (R2 = 0.007; pooled comparison p < 10−4, hierarchical
+    bootstrap p < 0.05
+  statistics:
+  - about: control against targeted, pooled
+    p: 0.0001
+    p_relation: <
+  - about: control against targeted
+    test: hierarchical bootstrap
+    p: 0.05
+    p_relation: <
+  expected:
+  - quantity: control R2
+    value: 0.077
+    tolerance: 0.0077
+  - quantity: targeted R2
+    value: 0.007
+    tolerance: 0.0007
+  criterion: Fast offsets as in fig2d-crosscorr-offsets-linear; slow offsets from correlograms
+    smoothed with a 500 ms Gaussian, pairs with at least 100 spike pairs within +-1000 ms, peaks
+    at least 2 s apart, the peak closest to zero (Methods). R2 of a linear regression of fast on
+    slow offsets, per group and interval (code peak_delay_timescales.ipynb, scipy linregress),
+    pairs pooled over animals and W-track epochs. The R2 values are not attributed to an
+    interval; readings, stimulation-off, stimulation-on, or both pooled. Hierarchical bootstrap
+    as in the code (animals then pairs, 10000 resamples, |slow| < 500 ms, |fast| < 90 ms).
+    Reproduced when, in both stim-on and stim-off periods, control R2 exceeds targeted R2 with
+    hierarchical p < 0.05, the pooled p < 1e-4, and both R2 are within tolerance under a
+    reading; partially reproduced when this holds in one period only or the R2 values miss.
+- id: figs3f-place-fields-stable-wtrack
+  statement: On the W-track, place fields remain similar between stimulation-on and
+    stimulation-off periods; the KL divergence does not differ between targeted and control
+    animals.
+  source: Supplementary Figure S3F legend; Results, Disruption of theta sequences in the W-track,
+    paragraph 5
+  quote: Place field stability for all units across control and targeted animals, measured as the
+    KL divergence of their spatial firing selectivity between stimulation-on and stimulation-off
+    intervals (t-test of distributions of KL divergence between targeted and control animals,
+    p = 0.5)
+  statistics:
+  - test: t-test of distributions of KL divergence
+    p: 0.5
+  depends_on:
+  - fig2g-place-fields-stable-linear
+  criterion: A claim of absence, judged on the paper's test. The method of
+    fig2g-place-fields-stable-linear on W-track 90 degree, 77 mW epochs, with the 50% HPD region
+    within 100 cm (Methods). The spike minimum is 100 in the Methods and 10 in the code for the
+    W-track (variant). Reproduced when p >= 0.05; not reproduced when p < 0.05.
+- id: fig4i-ahead-behind-theta-peak
+  statement: The theta-band peak in the power spectrum of the decoded ahead/behind distance is
+    significantly larger in control than in targeted animals on outbound and inbound trials,
+    during both stimulation-on and stimulation-off periods.
+  source: Figure 4B, F, I; Results, Disruption of theta sequences in the W-track, paragraphs 8
+    and 9
+  quote: the ∼8 Hz peak in the power spectrum of the ahead/behind distance was significantly
+    larger in control animals than in targeted animals across all conditions (Figure 4I; pooled
+    comparison p’s < 10−4, hierarchical bootstrap p’s < 0.05)
+  statistics:
+  - about: control against targeted, each of four conditions, pooled data
+    test: pairwise t-tests
+    p: 0.0001
+    p_relation: <
+  - about: control against targeted, each of four conditions
+    test: hierarchical bootstrap
+    p: 0.05
+    p_relation: <
+  criterion: Clusterless decoding (non_local_detector ClusterlessDetector, 500 Hz, 24 uV feature
+    SD, 6 cm position SD, 2 cm bins, Methods), restricted to track regions within the 50%
+    credible interval of at least two well-localized cells' fields (Methods). Ahead/behind
+    distance from the acausal posterior peak, clipped to +-10 cm (code; Methods say a 20 cm
+    range). Welch spectra (1 s window) of intervals of continuous running above 10 cm/s for at
+    least 1 s outside the ports, per trial type and stim interval (Methods). The paper gives two
+    sets of bands for the theta peak; readings, (a) the Methods and the code, log of mean power
+    in 6 to 10 Hz over mean power in 2 to 6 and 10 to 14 Hz; (b) the Figure 4I legend, power in
+    8 to 12 Hz relative to the mean of the 4 to 8 and 12 to 15 Hz bands (taken as the same log
+    ratio). Both are run.
+    Pooled test, ttest_ind of per-trial measures, control against targeted, in each of the four
+    conditions; hierarchical bootstrap of the weighted mean, animals then trials resampled
+    (code, 10000 resamples). Reproduced when control exceeds targeted in all four conditions
+    with pooled p < 1e-4 and hierarchical p < 0.05; partially reproduced when control exceeds
+    targeted with p < 0.05 in at least two conditions.
+- id: fig4cdgh-stim-triggered-decode
+  statement: In control animals the probability of a continuous decoded state and the posterior
+    entropy are modulated around stimulation times with theta-timescale structure; this
+    modulation is much less prevalent in targeted animals.
+  source: Figure 4C, D, G, H; Results, Disruption of theta sequences in the W-track, paragraphs 6
+    and 7
+  quote: Further, the consistent modulation of both the probability of a continuous decode state
+    and of the entropy of the posterior distribution around stimulation times was also much less
+    prevalent in targeted animals (Figure 4G, H)
+  depends_on:
+  - fig4i-ahead-behind-theta-peak
+  criterion: As in the code (clusterless_decode_stim_response.ipynb), causal posterior; W-track
+    stimuli while running above 10 cm/s outside the ports, excluding stimuli with more than 10
+    ms of decodes over 50 cm from the animal within +-50 ms (Methods); traces of the continuous
+    state probability and the posterior entropy from -70 to +70 ms around each pulse, each
+    mean-subtracted in its window, averaged with a 1000-resample bootstrap 95% CI. The paper
+    reports no test and does not define "modulation". Reading, the peak-to-trough range of the
+    mean trace. Reproduced when, for both measures, the control mean trace leaves its CI-defined
+    zero band and the targeted range is smaller than the control range; partially reproduced for
+    one measure.
+- id: figs3g-nonlocal-extent-choice-point
+  statement: The maximal ahead/behind distance of decoded representations near the choice point
+    does not differ between control and targeted animals, on inbound or outbound trials.
+  source: Supplementary Figure S3G legend; Results, Disruption of theta sequences in the W-track,
+    paragraph 9
+  quote: At the same time, the maximal ahead/behind distances near the choice point, where choices
+    must be made on outbound and inbound trials, did not differ between control and targeted
+    animals (Supplementary Figure 3G)
+  depends_on:
+  - fig4i-ahead-behind-theta-peak
+  criterion: A claim of absence for which the paper names no test. Stimuli while the animal is
+    within 20 cm of the choice point centre; per stimulus, the maximum decode-to-animal distance
+    within +-65 ms of onset (Methods). The measure is open; readings, (a) the maximum absolute
+    distance (Methods); (b) the code's maximum minus minimum
+    (decoding_stim_max_ahead_behind_choice_point.ipynb). Test, scipy ttest_ind (the paper's
+    default test for pooled values), control against targeted, for inbound and outbound
+    separately (the code's only test compares targeted inbound with targeted outbound and is
+    not the claim). Reproduced when p >= 0.05 for both trial types under the reading the
+    Methods give; the other reading is shown. Group means are reported.
+- id: figs4-rhythmic-stim-shifts-decode-rhythm
+  statement: Under rhythmic stimulation on the linear track, the peak of the ahead/behind distance
+    spectrum in targeted animals shifts with the stimulation frequency from 6 to 12 Hz, while
+    control animals under 6 Hz stimulation keep their peak at 8 Hz.
+  source: Supplementary Figure S4A to D; Results, Disruption of theta sequences in the W-track,
+    paragraph 10
+  quote: To our surprise, the peak of the power spectrum of the ahead/behind distance appeared to
+    shift systematically with the applied stimulation frequency (Supplementary Figure 4)
+  depends_on:
+  - fig4i-ahead-behind-theta-peak
+  criterion: The ahead/behind spectra of fig4i-ahead-behind-theta-peak on linear-track open-loop
+    epochs at periods 165, 125, 100 and 80 ms (6, 8, 10 and 12.5 Hz), stim-on intervals, per
+    group. The paper gives no test. Reading, the frequency of maximum power between 4 and 14 Hz
+    lies within 1 Hz (the resolution of the 1 s Welch window, Methods) of the drive frequency.
+    Reproduced when this holds in targeted animals at three or four of the frequencies and, at
+    6 Hz stimulation, the control peak lies within 1 Hz of 8 Hz (Supplementary Figure S4A
+    legend, the only panel that states the control peak); partially reproduced at two. The
+    control peaks at the other frequencies are reported.
+- id: figs2a-phase-targeting-accuracy
+  statement: Closed-loop stimulation in targeted animals on the linear track lands at a
+    consistent theta phase around the 90 degree target, with mean vector length 0.4.
+  source: Supplementary Figure S2A legend
+  quote: Stimulus-triggered phase histogram for all linear track targeted animals (mean vector
+    length = 0.4; p < 0.005; target phase = 90◦; pulse length > 20 ms; number of pulses = 9275)
+  statistics:
+  - p: 0.005
+    p_relation: <
+    n: 9275 pulses
+  expected:
+  - quantity: mean vector length
+    value: 0.4
+    tolerance: 0.04
+  - quantity: number of pulses
+    value: 9275
+    tolerance: 928
+  criterion: As in the code (supplement_rose_plot.ipynb), targeted animals, linear-track epochs
+    with 90 degree targeting and pulse length above 20 ms; the phase of the 5 to 11 Hz band of
+    the reference electrode LFP at each laser onset. The legend names no test; readings, the
+    Rayleigh test, and the code's normal tail of n R^2. Reproduced when the mean vector length
+    and pulse count are within tolerance and p < 0.005 under a reading. The mean phase is
+    reported against the 90 degree target (the phase convention of the LFP band phase is the
+    code's).
+- id: figs2b-extra-spikes-in-place-field
+  statement: In targeted animals the extra spikes evoked by stimulation are localized to the
+    place field centre, so the increased spiking respects place field boundaries.
+  source: Supplementary Figure S2B legend; Results, Theta disruption alters temporal spiking of
+    pyramidal cells, but preserves place fields, paragraph 4
+  quote: For each neuron, spikes were collected within each stimulus event and binned by distance
+    of the animal from the neuron’s place field peak defined from whole-epoch data. Shaded regions
+    are the 95% CI with neuron resampling (see Methods). Note that extra spikes from stimulation
+    are strongly localized to the place field center in targeted animals
+  criterion: As the legend and the code (stim_field_interaction.ipynb) give, linear-track 90
+    degree epochs, spikes during each stimulus binned by the animal's distance from the unit's
+    whole-epoch place field peak, normalised per neuron, mean over neurons with a neuron-resampled
+    95% CI. Reproduced when the targeted curve peaks within the bin at zero distance and its CI
+    there lies above the control curve's CI; partially when it peaks at zero but the CIs overlap.
+    Neuron counts are reported against 307 targeted and 295 control.
+- id: fig5a-replay-during-first-exposure
+  statement: Clear replay events, with continuous progression of decoded position and increased
+    multiunit and ripple-band activity, occur during stimulation periods within the first
+    exposure to the W-track in both control and targeted animals.
+  source: Figure 5A; Results, Theta disruption spares replay during sharp wave ripples, paragraph 2
+  quote: Moreover, we were able to identify clear replay events during the stimulation period
+    within the first exposure to the track in both control and targeted animals (Figure 5A bottom
+    row)
+  depends_on:
+  - fig5c-replay-content
+  criterion: SWRs detected as in fig5b-swr-rate-unchanged during the stimulation-on interval of
+    the first five minutes of the first W-track epoch, classified as in fig5c-replay-content.
+    Reproduced when at least one non-local continuous SWR is found in at least one targeted and
+    one control animal.
+- id: fig5b-swr-rate-unchanged
+  statement: SWR rate does not differ between stimulation-on and stimulation-off intervals in
+    targeted or control animals, and does not differ between groups.
+  source: Figure 5B legend; Results, Theta disruption spares replay during sharp wave ripples,
+    paragraph 3
+  quote: SWR rates (top) and length (bottom) do not differ significantly between stimulation-on
+    and stimulation-off intervals in targeted (shades of orange) and control (shades of grey)
+    animals (paired t-test for each animal, p values reported in the figure; comparison of groups
+    not significant, mixed effects linear model p = 0.929 for rates
+  statistics:
+  - about: comparison of groups, rates
+    test: mixed effects linear model
+    p: 0.929
+  criterion: A claim of absence, judged on the paper's tests. Ripples detected in the 150 to 250
+    Hz band with ripple_detection (speed threshold 4 cm/s, z threshold 2, 4 ms smoothing, minimum
+    15 ms, Methods); rate per epoch and interval, ripples over stationary time (Methods). Per
+    animal, paired t-test of stim-on against stim-off rates across W-track epochs (code
+    opto_ripple_analysis_difference.ipynb, ttest_rel). The mixed model is not in the code;
+    readings, (a) per-epoch stim-on minus stim-off difference ~ group, random intercept per
+    animal (the notebook works on differences); (b) per-epoch rate ~ group * interval, random
+    intercept per animal, judged on the group by interval term. Reproduced when no animal's
+    paired test has p < 0.05 and the model's group term has p >= 0.05 under each reading;
+    partially when the model holds but one or more animals differ. Effect sizes are reported.
+- id: fig5b-swr-length-unchanged
+  statement: SWR length does not differ between stimulation-on and stimulation-off intervals in
+    targeted or control animals, and does not differ between groups.
+  source: Figure 5B legend; Results, Theta disruption spares replay during sharp wave ripples,
+    paragraph 3
+  quote: comparison of groups not significant, mixed effects linear model p = 0.929 for rates, p =
+    0.426 for lengths
+  statistics:
+  - about: comparison of groups, lengths
+    test: mixed effects linear model
+    p: 0.426
+  depends_on:
+  - fig5b-swr-rate-unchanged
+  criterion: A claim of absence, judged on the paper's tests. Length is ripple end minus start
+    time (code). Per animal, the legend names a paired t-test; the code uses an unpaired t-test
+    of ripple lengths (variant). Readings for the paired test, per-epoch mean length stim-on
+    against stim-off. Mixed model readings as in fig5b-swr-rate-unchanged, on lengths.
+    Reproduced when no animal's test has p < 0.05 and the group term has p >= 0.05; partially
+    when the model holds but one or more animals differ.
+- id: fig5c-replay-content
+  statement: Non-local SWRs are spatially continuous, fragmented or mixed in similar fractions in
+    targeted and control animals; continuous replay of non-local positions is seen equally often.
+  source: Figure 5C; Results, Theta disruption spares replay during sharp wave ripples, paragraph 3
+  quote: sequential replays reflecting non-local spatial locations were observed during awake
+    immobility with similar frequency across control and targeted animals
+  depends_on:
+  - fig5b-swr-rate-unchanged
+  criterion: A ripple is non-local when the mean decode to animal distance over it exceeds 20 cm;
+    a non-local ripple is continuous or fragmented when that state's probability exceeds 0.8 for
+    at least 80% of the ripple, otherwise mixed (Methods; the code uses more than 50% and the
+    causal posterior, a variant). Epochs with less than half their time reliably decodable are
+    excluded (Methods); Rat B is excluded (legend). Per animal, the three fractions with 95%
+    multinomial CIs (code ripple_decodes.ipynb). The paper names no test; the legend judges by
+    "overlapping distributions for each ripple content category". Reproduced when, for each
+    category, the range of targeted animals' fractions overlaps the range of control animals'
+    fractions; not reproduced otherwise. The size of the group difference is reported, and, as
+    variants not in the paper, a chi-square test of pooled counts (group by category) and a
+    mixed model of the continuous fraction ~ group with animal as unit.
+- id: fig5d-replay-speed
+  statement: The speed of decoded representation movement during continuous replay concentrates
+    around 10 m/s and does not differ between control and targeted animals.
+  source: Figure 5D legend; Results, Theta disruption spares replay during sharp wave ripples,
+    paragraph 3
+  quote: These speeds showed the expected concentration around 10 m/s (Davidson, Kloosterman, and
+    Wilson 2009) and were not different across control and targeted animals
+  statistics:
+  - test: mixed effects linear model
+    p: 0.253
+  expected:
+  - quantity: typical replay speed
+    value: 10
+    tolerance: 1
+    unit: m/s
+  depends_on:
+  - fig5c-replay-content
+  criterion: Continuous periods within SWRs lasting more than 50 ms with continuous-state
+    probability above 0.9 (legend; the code uses 0.8 and 25 bins, a variant); speed per 2 ms bin
+    from the movement of the posterior peak along the track graph, one mean per event (code
+    replay_decode_speed.ipynb). Model, as in the code, mixedlm speed ~ Treatment with a random
+    intercept per animal. "Concentration around" is open; readings, the median or the mode of
+    the log10 speed distribution, pooled over animals. A claim of absence for the group
+    comparison. Reproduced when the treatment effect has p >= 0.05 and the typical speed is
+    within tolerance under a reading; partially when only the absence holds.
+checks:
+- date: 2026-12-08
+  kind: agent
+  model: claude-opus-5-5
+  ready: true
+  changes:
+  - fig2c-stim-triggered-mua, the latency was fixed as the time of the peak, which the paper does not say; added the start of the rise as a second reading (the Results give 5 to 10 ms latency for Figure 2A to C).
+  - figs3a-wtrack-mua, replaced the invented 5 to 15 ms window with the expected 10 ms (10% tolerance), as for the same "~10 ms" wording on the linear track, under the same readings.
+  - fig2d-crosscorr-offsets-linear, added the Methods' peak finding (scipy find_peaks, 80 ms distance), which the criterion left out; made the hierarchical result (p >= 0.05, paper 0.15) part of the rule, since the statement asserts it.
+  - fig3e-outbound-repeats-at-chance, the "two or more repeat lengths" rule for controls was invented; replaced by one or more lengths below the band, per the Methods sentence on long repeat sequences.
+  - fig3f-running-speed, the reward-port exclusion followed the code (10 cm) over the Methods (20 cm from the track end); the Methods value is now used and the code's a variant.
+  - figs3bc-crosscorr-offsets-wtrack, statement said controls are consistent and targeted not; the paper says more and less consistent; reworded.
+  - fig4i-ahead-behind-theta-peak, the Figure 4I legend's bands were demoted to a variant; Methods and legend are both the paper and could change the outcome, so both are now readings.
+  - figs4-rhythmic-stim-shifts-decode-rhythm, the statement and rule required the control peak near 8 Hz at every frequency (with an invented 6 to 10 Hz band); the paper states it only for 6 Hz stimulation (S4A legend); restricted to that, others reported.
+  - fig5c-replay-content, the rule added a chi-square or mixed-model test the paper does not use; the decision now rests on the legend's overlapping distributions, and those tests are variants.
+  - Open, code-based details (code commit, printed p of the code as run, 5 to 20 cm field limit, early-epoch selection for Figure 3F) could not be checked here, as no copy of the code was read in this check.
+  - Open, no claim covers the Results statement that endogenous theta is unaffected during stimulation-off intervals (Results, linear track, paragraphs 1 and 2) or the ~2/3 of trials stimulated (Introduction); the paper gives no measure or test for either, so none was added.
+  - Open, figs3g-nonlocal-extent-choice-point is a claim of absence with no test named in the paper; the t-test there is a chosen default.

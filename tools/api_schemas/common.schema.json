@@ -1,0 +1,1301 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://encorescience.org/api/schemas/common.schema.json",
+  "title": "Encore registry API: shared definitions",
+  "description": "The vocabularies and objects that the schemas of the registry's JSON files share.",
+  "$defs": {
+    "outcome": {
+      "title": "Outcome",
+      "type": "string",
+      "enum": [
+        "reproduced",
+        "partially_reproduced",
+        "not_reproduced",
+        "blocked"
+      ],
+      "description": "The outcome of one claim in one attempt."
+    },
+    "blocked_by": {
+      "title": "Blocked reason",
+      "type": "string",
+      "enum": [
+        "data_missing",
+        "metadata_insufficient",
+        "methods_underspecified",
+        "data_unreadable",
+        "dataset_missing",
+        "too_large",
+        "not_runnable",
+        "other"
+      ],
+      "description": "Why a blocked claim could not be tested."
+    },
+    "tier": {
+      "title": "Verification tier",
+      "type": "string",
+      "enum": [
+        "runs",
+        "agent_verified",
+        "human_verified",
+        "author_endorsed"
+      ],
+      "description": "How far an attempt has been verified. The latest verification decides, and it counts only if it agrees with every outcome."
+    },
+    "finding_kind": {
+      "title": "Finding kind",
+      "type": "string",
+      "enum": [
+        "metadata_error",
+        "data_missing",
+        "identifier_missing",
+        "metadata_insufficient",
+        "selection_undocumented",
+        "methods_unavailable",
+        "format_error",
+        "code_mismatch",
+        "paper_inconsistency",
+        "other"
+      ],
+      "description": "What kind of problem a finding reports."
+    },
+    "severity": {
+      "title": "Severity",
+      "type": "string",
+      "enum": [
+        "critical",
+        "major",
+        "minor",
+        "none"
+      ],
+      "description": "How much a finding about the data harms someone who uses the dataset."
+    },
+    "finding_scope": {
+      "title": "Finding scope",
+      "type": "string",
+      "enum": [
+        "current",
+        "older",
+        "fixed"
+      ],
+      "description": "Where a finding stands against the newest published version of its dataset."
+    },
+    "finding_status": {
+      "title": "Finding status",
+      "type": "string",
+      "enum": [
+        "new",
+        "still_present",
+        "partly_fixed"
+      ],
+      "description": "In a repeat attempt, how a finding compares with the attempt before it."
+    },
+    "dataset_status": {
+      "title": "Dataset status",
+      "type": "string",
+      "enum": [
+        "attempted",
+        "pilot",
+        "open",
+        "no_match"
+      ],
+      "description": "How far the registry has got with a dataset."
+    },
+    "paper_status": {
+      "title": "Paper status",
+      "type": "string",
+      "enum": [
+        "attempted",
+        "claims",
+        "open"
+      ],
+      "description": "How far the registry has got with a paper."
+    },
+    "claim_data": {
+      "title": "Claim data",
+      "type": "string",
+      "enum": [
+        "dataset",
+        "with_labels",
+        "with_inputs",
+        "elsewhere"
+      ],
+      "description": "What the test of a claim uses: the dataset alone, or data from outside it."
+    },
+    "claim_kind": {
+      "title": "Claim kind",
+      "type": "string",
+      "enum": [
+        "finding",
+        "link"
+      ],
+      "description": "Whether a claim is a finding of the paper, or the registry's own check that the dataset is the paper's data."
+    },
+    "relation": {
+      "title": "Relation",
+      "type": "string",
+      "enum": [
+        "primary",
+        "reuses"
+      ],
+      "description": "How a paper relates to a dataset."
+    },
+    "verification_kind": {
+      "title": "Verification kind",
+      "type": "string",
+      "enum": [
+        "agent",
+        "person",
+        "paper_author"
+      ],
+      "description": "Who made a verification."
+    },
+    "provenance_kind": {
+      "title": "Attempt kind",
+      "type": "string",
+      "enum": [
+        "agent",
+        "person"
+      ],
+      "description": "Who made an attempt."
+    },
+    "orcid": {
+      "title": "ORCID iD",
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{4}-\\d{4}-\\d{3}[\\dX]$",
+      "description": "An ORCID iD, without the address before it."
+    },
+    "outcome_counts": {
+      "type": "object",
+      "title": "Outcome counts",
+      "description": "The number of claims with each outcome. All four outcomes are present, and an outcome with no claim is 0.",
+      "properties": {
+        "reproduced": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "partially_reproduced": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "not_reproduced": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "blocked": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "reproduced",
+        "partially_reproduced",
+        "not_reproduced",
+        "blocked"
+      ]
+    },
+    "badges": {
+      "type": "object",
+      "title": "Badge images",
+      "description": "The address of the image of each badge style, or `null` for a style the record does not have.",
+      "properties": {
+        "reproduced": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "uri",
+          "description": "The badge with one number: the findings reproduced in full, in verified attempts."
+        },
+        "outcomes": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "uri",
+          "description": "The badge with the four outcome counts on one line."
+        },
+        "card": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "uri",
+          "description": "The card with a name, the number of claims, the outcomes as a bar and the four counts."
+        }
+      },
+      "required": [
+        "reproduced",
+        "outcomes",
+        "card"
+      ]
+    },
+    "badge": {
+      "type": "object",
+      "title": "Badge",
+      "description": "The badge that counts the findings reproduced in full, in current attempts that an independent verifier has checked.",
+      "properties": {
+        "text": {
+          "type": "string",
+          "description": "The text on the badge, for example \"15 findings reproduced\"."
+        },
+        "reproduced": {
+          "type": "integer",
+          "description": "The number of findings the badge counts."
+        },
+        "papers": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "title": "Badge paper",
+            "description": "One paper that contributes to a badge.",
+            "properties": {
+              "doi": {
+                "type": "string",
+                "description": "The paper's DOI."
+              },
+              "key": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "The paper's key in the registry."
+              },
+              "byline": {
+                "type": "string",
+                "description": "A short name for the paper, for example \"Senzai et al. 2017\"."
+              },
+              "title": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "The paper's title."
+              },
+              "relation": {
+                "$ref": "common.schema.json#/$defs/relation",
+                "description": "In a dataset's badge only: `primary` when the dataset holds the paper's own data, `reuses` when the paper reuses it."
+              },
+              "reproduced": {
+                "type": "integer",
+                "description": "The number of the paper's findings the badge counts."
+              },
+              "url": {
+                "type": "string",
+                "format": "uri",
+                "description": "The paper's page."
+              }
+            },
+            "required": [
+              "doi",
+              "key",
+              "byline",
+              "title",
+              "reproduced",
+              "url"
+            ]
+          },
+          "description": "In the badge of a dataset or of a person: one entry for each paper that contributes, with the most findings first. A paper's badge has no such list."
+        },
+        "url": {
+          "type": "string",
+          "format": "uri",
+          "description": "The page the badge links to."
+        },
+        "svg": {
+          "type": "string",
+          "format": "uri",
+          "description": "The address of the badge image."
+        },
+        "alt": {
+          "type": "string",
+          "description": "Alternative text for the image."
+        }
+      },
+      "required": [
+        "text",
+        "reproduced",
+        "url",
+        "svg",
+        "alt"
+      ]
+    },
+    "claims_file": {
+      "type": "object",
+      "title": "Claims file",
+      "description": "The claims read from one paper, as its claims file in the repository has them.",
+      "properties": {
+        "path": {
+          "type": "string",
+          "description": "The path of the claims file in the repository."
+        },
+        "paper": {
+          "type": "string",
+          "description": "The DOI of the paper the claims were read from."
+        },
+        "check": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "description": "The latest check of the claims file by a second reader, or `null` when it has none.",
+          "properties": {
+            "ready": {
+              "type": "boolean",
+              "description": "Whether the check found the claims ready to test."
+            },
+            "date": {
+              "type": "string",
+              "description": "The date of the check."
+            }
+          },
+          "required": [
+            "ready",
+            "date"
+          ]
+        },
+        "claims": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "title": "Claim",
+            "description": "One claim of a paper.",
+            "properties": {
+              "id": {
+                "type": "string",
+                "description": "The claim's id, unique in its paper. An attempt's outcomes name it as `claim`."
+              },
+              "statement": {
+                "type": "string",
+                "description": "The claim, in one sentence."
+              },
+              "source": {
+                "type": "string",
+                "description": "Where in the paper the claim is made, for example a section and a figure."
+              },
+              "quote": {
+                "type": "string",
+                "description": "The paper's own words for the claim. Empty when the file gives none."
+              },
+              "criterion": {
+                "type": "string",
+                "description": "What a test must show for the claim to count as reproduced. Empty when the file gives none."
+              }
+            },
+            "required": [
+              "id",
+              "statement",
+              "source",
+              "quote",
+              "criterion"
+            ]
+          },
+          "description": "The claims. In a dataset's file these are only the claims that rest on that dataset."
+        }
+      },
+      "required": [
+        "path",
+        "paper",
+        "check",
+        "claims"
+      ]
+    },
+    "dataset_version": {
+      "type": "object",
+      "title": "Dataset version",
+      "description": "One dataset as an attempt used it.",
+      "properties": {
+        "archive": {
+          "type": "string",
+          "description": "The archive that holds the dataset, for example `dandi`."
+        },
+        "id": {
+          "type": "string",
+          "description": "The dataset's identifier in its archive."
+        },
+        "version": {
+          "type": "string",
+          "description": "The version the attempt read: a published version, `draft`, or `unversioned` for an archive without versions."
+        },
+        "doi": {
+          "type": "string",
+          "description": "The DOI of that version, when it has one."
+        },
+        "relation": {
+          "$ref": "common.schema.json#/$defs/relation",
+          "description": "`primary` when the dataset holds the paper's own data, `reuses` when the paper reuses it."
+        },
+        "modified": {
+          "type": "string",
+          "description": "For a draft: when the draft was last modified."
+        }
+      },
+      "required": [
+        "archive",
+        "id",
+        "version",
+        "relation"
+      ]
+    },
+    "notebook": {
+      "type": "object",
+      "title": "Notebook",
+      "description": "One notebook of an entry.",
+      "properties": {
+        "path": {
+          "type": "string",
+          "description": "The notebook's file name in its entry."
+        },
+        "title": {
+          "type": "string",
+          "description": "The notebook's title."
+        },
+        "cells": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "The id of the cell each tag of the notebook is on. An outcome's `output` names a tag."
+        },
+        "executed": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "The address of the executed notebook as a page, relative to the site's root, or `null` when the build has none."
+        }
+      },
+      "required": [
+        "path",
+        "title",
+        "cells",
+        "executed"
+      ]
+    },
+    "claim_outcome": {
+      "type": "object",
+      "title": "Claim outcome",
+      "description": "The outcome of one claim in one attempt, with the claim as read from the paper.",
+      "properties": {
+        "claim": {
+          "type": "string",
+          "description": "The claim's id in its paper's claims file."
+        },
+        "statement": {
+          "type": "string",
+          "description": "The claim, in one sentence."
+        },
+        "source": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Where in the paper the claim is made."
+        },
+        "quote": {
+          "type": "string",
+          "description": "The paper's own words for the claim. Empty when the claims file gives none."
+        },
+        "statistics": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          },
+          "description": "The statistics the paper reports for the claim (test, statistic, p, n and so on), as the claims file has them."
+        },
+        "kind": {
+          "$ref": "common.schema.json#/$defs/claim_kind",
+          "description": "`finding` for a finding of the paper, `link` for a check that the dataset is the paper's data."
+        },
+        "inferred": {
+          "type": "string",
+          "description": "For a claim the paper does not state in so many words: how it was inferred. Empty otherwise."
+        },
+        "outcome": {
+          "$ref": "common.schema.json#/$defs/outcome",
+          "description": "The outcome."
+        },
+        "blocked_by": {
+          "anyOf": [
+            {
+              "$ref": "common.schema.json#/$defs/blocked_by"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "For a blocked claim, the reason. `null` otherwise."
+        },
+        "notebook": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "The notebook that tests the claim, by file name, or `null`."
+        },
+        "output": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "The tag of the notebook cell whose output shows the result, or `null`."
+        },
+        "notes": {
+          "type": "string",
+          "description": "What the attempt found for this claim, in prose: the numbers obtained and how they compare with the paper's."
+        },
+        "deviations": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Each way the test differs from the paper's method."
+        },
+        "assumed": {
+          "type": "boolean",
+          "description": "Whether the outcome rests on an assumption the attempt had to make."
+        },
+        "disagreed": {
+          "type": "boolean",
+          "description": "Whether a verifier disagreed with this outcome in any verification round."
+        },
+        "data": {
+          "$ref": "common.schema.json#/$defs/claim_data",
+          "description": "What the test uses: the dataset alone or data from outside it. It decides which group of counts the outcome falls in."
+        },
+        "where": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "For a claim on data held elsewhere: where the data are. `null` otherwise."
+        },
+        "proposed": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "description": "An outcome a later review proposed in place of this one, with its `outcome`, `reason` and, when blocked, `blocked_by`. `null` when there is none.",
+          "properties": {
+            "outcome": {
+              "$ref": "common.schema.json#/$defs/outcome"
+            },
+            "reason": {
+              "type": "string"
+            },
+            "blocked_by": {
+              "$ref": "common.schema.json#/$defs/blocked_by"
+            }
+          }
+        }
+      },
+      "required": [
+        "claim",
+        "statement",
+        "source",
+        "quote",
+        "statistics",
+        "kind",
+        "inferred",
+        "outcome",
+        "blocked_by",
+        "notebook",
+        "output",
+        "notes",
+        "deviations",
+        "assumed",
+        "disagreed",
+        "data",
+        "where",
+        "proposed"
+      ]
+    },
+    "finding": {
+      "type": "object",
+      "title": "Finding",
+      "description": "One problem an attempt found, in the data or in the paper.",
+      "properties": {
+        "kind": {
+          "$ref": "common.schema.json#/$defs/finding_kind",
+          "description": "The kind of problem."
+        },
+        "statement": {
+          "type": "string",
+          "description": "The finding, in prose."
+        },
+        "found": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "on_prompt",
+            null
+          ],
+          "description": "`on_prompt` when a repeat attempt found it only on checking a finding of the attempt before. `null` when the attempt found it by itself."
+        },
+        "status": {
+          "anyOf": [
+            {
+              "$ref": "common.schema.json#/$defs/finding_status"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "In a repeat attempt: how the finding compares with the attempt before. `null` in a first attempt."
+        },
+        "n": {
+          "type": "integer",
+          "description": "The finding's number in its attempt's record, from 1. A verification and a reconciliation name findings by this number."
+        },
+        "severity": {
+          "anyOf": [
+            {
+              "$ref": "common.schema.json#/$defs/severity"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "For a finding about the data: how much it harms a user of the dataset. `null` when it was not rated, and for a finding about the paper."
+        },
+        "changes_results": {
+          "type": "boolean",
+          "description": "Whether the finding is rated `critical` and someone other than the attempt's author confirmed the rating."
+        },
+        "checked": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "What the check of the severity said, when it agreed. `null` otherwise."
+        },
+        "about": {
+          "type": "string",
+          "enum": [
+            "data",
+            "paper"
+          ],
+          "description": "`data` for the dataset's files or metadata, `paper` for the paper, its methods or its code."
+        },
+        "datasets": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "For an attempt on several datasets: the datasets the finding is about. Empty when it is about all of them."
+        },
+        "versions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "The versions of the dataset the record says the finding was seen in. Often empty: `seen_in` then has the version the attempt read."
+        },
+        "fixed_in": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "The version of the dataset that fixed the problem, when the attempt looked and found it gone. `null` otherwise."
+        },
+        "notebook": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "The notebook that shows the problem, or `null`."
+        },
+        "output": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "The tag of the notebook cell that shows the problem, or `null`."
+        },
+        "scope": {
+          "$ref": "common.schema.json#/$defs/finding_scope",
+          "description": "Where the finding stands against the dataset's newest published version. Present on findings about the data (`findings`), absent on those about the paper (`paper_notes`)."
+        },
+        "seen_in": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "The versions the finding was seen in: `versions`, or else the version the attempt read. Present with `scope`."
+        },
+        "newest": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "The dataset's newest published version at the time of the build, or `null` when the archive's list has none. Present with `scope`."
+        }
+      },
+      "required": [
+        "kind",
+        "statement",
+        "found",
+        "status",
+        "n",
+        "severity",
+        "changes_results",
+        "checked",
+        "about",
+        "datasets",
+        "versions",
+        "fixed_in",
+        "notebook",
+        "output"
+      ]
+    },
+    "verification": {
+      "type": "object",
+      "title": "Verification",
+      "description": "One round in which someone other than the attempt's author checked the attempt.",
+      "properties": {
+        "date": {
+          "type": "string",
+          "description": "The date of the verification."
+        },
+        "kind": {
+          "$ref": "common.schema.json#/$defs/verification_kind",
+          "description": "Who verified: an independent agent, a person, or an author of the paper."
+        },
+        "by": {
+          "type": "string",
+          "description": "Who verified, in words."
+        },
+        "reviewed": {
+          "type": "string",
+          "description": "What the verifier was given and what it did."
+        },
+        "agreed": {
+          "type": "integer",
+          "description": "The number of outcomes the verifier agreed with."
+        },
+        "of": {
+          "type": "integer",
+          "description": "The number of outcomes the verifier judged."
+        },
+        "disagreements": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "title": "Disagreement",
+            "description": "One outcome a verifier disagreed with.",
+            "properties": {
+              "claim": {
+                "type": "string",
+                "description": "The claim's id."
+              },
+              "outcome": {
+                "anyOf": [
+                  {
+                    "$ref": "common.schema.json#/$defs/outcome"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "The outcome the verifier would give, or `null` when it gave none."
+              },
+              "reason": {
+                "type": "string",
+                "description": "The verifier's reason."
+              }
+            },
+            "required": [
+              "claim",
+              "outcome",
+              "reason"
+            ]
+          },
+          "description": "Each outcome the verifier disagreed with."
+        }
+      },
+      "required": [
+        "date",
+        "kind",
+        "by",
+        "reviewed",
+        "agreed",
+        "of",
+        "disagreements"
+      ]
+    },
+    "reconciliation": {
+      "type": "object",
+      "title": "Reconciliation",
+      "description": "How a repeat attempt compares with the attempt before it on the same paper.",
+      "properties": {
+        "earlier": {
+          "type": "string",
+          "description": "The id of the earlier attempt."
+        },
+        "blind": {
+          "type": "boolean",
+          "description": "Whether the repeat attempt was made without sight of the earlier one."
+        },
+        "blind_note": {
+          "type": "string",
+          "description": "What the attempt saw of the earlier one, when it was not fully blind. Empty otherwise."
+        },
+        "gone": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "title": "Earlier finding",
+            "description": "A finding of the earlier attempt that this attempt does not report.",
+            "properties": {
+              "status": {
+                "type": "string",
+                "enum": [
+                  "fixed",
+                  "not_checked"
+                ],
+                "description": "`fixed` when the problem is gone, `not_checked` when this attempt could not check it."
+              },
+              "note": {
+                "type": "string",
+                "description": "What this attempt saw."
+              },
+              "statement": {
+                "type": "string",
+                "description": "The earlier finding."
+              },
+              "kind": {
+                "$ref": "common.schema.json#/$defs/finding_kind",
+                "description": "The earlier finding's kind."
+              },
+              "about": {
+                "type": "string",
+                "enum": [
+                  "data",
+                  "paper"
+                ],
+                "description": "What the earlier finding was about."
+              }
+            },
+            "required": [
+              "status",
+              "note",
+              "statement",
+              "kind",
+              "about"
+            ]
+          },
+          "description": "The earlier attempt's findings that were fixed or could not be checked."
+        },
+        "outcomes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "title": "Changed outcome",
+            "description": "A claim whose outcome differs between the two attempts.",
+            "properties": {
+              "claim": {
+                "type": "string",
+                "description": "The claim's id."
+              },
+              "earlier": {
+                "$ref": "common.schema.json#/$defs/outcome",
+                "description": "The outcome in the earlier attempt."
+              },
+              "note": {
+                "type": "string",
+                "description": "Why the two outcomes differ."
+              }
+            },
+            "required": [
+              "claim",
+              "earlier",
+              "note"
+            ]
+          },
+          "description": "Each claim whose outcome changed."
+        }
+      },
+      "required": [
+        "earlier",
+        "blind",
+        "blind_note",
+        "gone",
+        "outcomes"
+      ]
+    },
+    "attempt_fields": {
+      "type": "object",
+      "title": "Attempt fields",
+      "description": "The fields that describe an attempt, in its own file and in each attempt of a dataset's file.",
+      "properties": {
+        "datasets": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "The key of every dataset the attempt used, for example `dandi:000003`."
+        },
+        "missing_datasets": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          },
+          "description": "Datasets the paper's claims rest on that the attempt could not use, each with `archive`, `id`, `name` and `why`."
+        },
+        "paper": {
+          "type": "string",
+          "description": "The DOI of the paper the attempt is on."
+        },
+        "paper_title": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "The paper's title as the archive's list has it, or `null`."
+        },
+        "date": {
+          "type": "string",
+          "format": "date",
+          "description": "The date of the attempt."
+        },
+        "kind": {
+          "$ref": "common.schema.json#/$defs/provenance_kind",
+          "description": "Who made the attempt: `agent` or `person`."
+        },
+        "accountable": {
+          "type": "string",
+          "description": "The organization accountable for the attempt."
+        },
+        "agent": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "description": "For an attempt by an agent: its `harness`, its `model` and the version of the `protocol` it followed."
+        },
+        "runner": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "description": "Where the attempt ran: its `platform` and, when known, the `url` of the run. `null` when not recorded."
+        },
+        "outside": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "The GitHub organization that ran the attempt, when it is not the registry's own. `null` for the registry's own runs."
+        },
+        "tier": {
+          "$ref": "common.schema.json#/$defs/tier",
+          "description": "How far the attempt has been verified."
+        },
+        "deprecated": {
+          "type": "string",
+          "description": "The reason the attempt was set aside, when it was. Empty for an attempt that stands. A deprecated attempt counts in no total."
+        },
+        "deprecated_on": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "The date the attempt was set aside, or `null`."
+        },
+        "entry": {
+          "type": "string",
+          "description": "The name of the entry that holds the attempt's notebooks, under `entries/` in the repository."
+        },
+        "inputs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "title": "Input",
+            "description": "Something the attempt used that is not in its datasets.",
+            "properties": {
+              "what": {
+                "type": "string",
+                "description": "What it is."
+              },
+              "source": {
+                "type": "string",
+                "description": "Where it comes from."
+              }
+            },
+            "required": [
+              "what",
+              "source"
+            ]
+          },
+          "description": "Everything the attempt used that is not in its datasets: other data, the paper's code."
+        },
+        "entry_title": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "The entry's title."
+        },
+        "summary": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "A summary of the attempt in prose, or `null` when it has none."
+        },
+        "description": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "The entry's description."
+        },
+        "notebooks": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/notebook"
+          },
+          "description": "The entry's notebooks."
+        },
+        "outcomes": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/claim_outcome"
+          },
+          "description": "One outcome for each claim tested."
+        },
+        "reconciliation": {
+          "anyOf": [
+            {
+              "$ref": "common.schema.json#/$defs/reconciliation"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "For a repeat attempt: how it compares with the attempt before it. `null` for a first attempt."
+        },
+        "verifications": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/verification"
+          },
+          "description": "Each verification round, oldest first. The last one decides the tier."
+        },
+        "paper_notes": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/finding"
+          },
+          "description": "The findings about the paper, its methods or its code, as opposed to the data."
+        }
+      },
+      "required": [
+        "datasets",
+        "missing_datasets",
+        "paper",
+        "paper_title",
+        "date",
+        "kind",
+        "accountable",
+        "agent",
+        "runner",
+        "outside",
+        "tier",
+        "deprecated",
+        "deprecated_on",
+        "entry",
+        "inputs",
+        "entry_title",
+        "summary",
+        "description",
+        "notebooks",
+        "outcomes",
+        "reconciliation",
+        "verifications",
+        "paper_notes"
+      ]
+    },
+    "dataset_attempt": {
+      "type": "object",
+      "title": "Attempt on a dataset",
+      "description": "What an attempt in a dataset's file has besides the fields of an attempt: the part of the attempt that is about this dataset.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "The attempt's id, for example `senzai-2017-02`."
+        },
+        "key": {
+          "type": "string",
+          "description": "The dataset's key, for example `dandi:000003`."
+        },
+        "label": {
+          "type": "string",
+          "description": "The dataset's label."
+        },
+        "dataset": {
+          "$ref": "common.schema.json#/$defs/dataset_version",
+          "description": "The dataset as the attempt used it."
+        },
+        "dataset_version": {
+          "type": "string",
+          "description": "The version of the dataset the attempt read."
+        },
+        "findings": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/finding"
+          },
+          "description": "The findings about this dataset's data. A finding rated `none`, a check that passed, is left out."
+        }
+      },
+      "required": [
+        "id",
+        "key",
+        "label",
+        "dataset",
+        "dataset_version",
+        "findings"
+      ]
+    },
+    "dataset_results": {
+      "type": "object",
+      "title": "Dataset results",
+      "description": "A dataset's results: the fields of a dataset's file that are also at its earlier address, `api/dandiset/<id>.json`.",
+      "properties": {
+        "dataset": {
+          "type": "object",
+          "title": "Dataset",
+          "description": "The dataset.",
+          "properties": {
+            "archive": {
+              "type": "string",
+              "description": "The archive that holds it, for example `dandi`."
+            },
+            "id": {
+              "type": "string",
+              "description": "Its identifier in the archive."
+            },
+            "label": {
+              "type": "string",
+              "description": "How the site names it, for example `DANDI:000003`."
+            }
+          },
+          "required": [
+            "archive",
+            "id",
+            "label"
+          ]
+        },
+        "page": {
+          "type": "string",
+          "description": "The address of the dataset's page, relative to the site's root."
+        },
+        "generated": {
+          "type": "string",
+          "format": "date-time",
+          "description": "When the registry's records last changed before this build, in UTC: the time of the latest commit to the registry. Every file of one build has the same value."
+        },
+        "caution": {
+          "type": "string",
+          "description": "A sentence to show next to any outcome: a failure to reproduce is not a finding that the paper is wrong."
+        },
+        "outcome_counts": {
+          "anyOf": [
+            {
+              "$ref": "common.schema.json#/$defs/outcome_counts"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The outcomes of the claims that rest on this dataset alone, over its current attempts. `null` when the dataset has no attempt."
+        },
+        "outcome_counts_with_outside_data": {
+          "anyOf": [
+            {
+              "$ref": "common.schema.json#/$defs/outcome_counts"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The outcomes of the claims whose test uses this dataset together with data from outside it, counted apart. `null` when the dataset has no attempt."
+        },
+        "outcome_counts_elsewhere": {
+          "anyOf": [
+            {
+              "$ref": "common.schema.json#/$defs/outcome_counts"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The outcomes of the claims on data the paper deposited in another archive, counted apart. `null` when the dataset has no attempt."
+        },
+        "outcome_counts_links": {
+          "anyOf": [
+            {
+              "$ref": "common.schema.json#/$defs/outcome_counts"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The outcomes of the registry's checks that the dataset is the paper's data. These are not findings of the paper. `null` when the dataset has no attempt."
+        },
+        "attempts": {
+          "type": "array",
+          "items": {
+            "allOf": [
+              {
+                "$ref": "common.schema.json#/$defs/attempt_fields"
+              },
+              {
+                "$ref": "common.schema.json#/$defs/dataset_attempt"
+              }
+            ]
+          },
+          "description": "The current attempts on the dataset: for each paper tested on it, the latest attempt, oldest first. Each has the fields of an attempt and the fields about this dataset."
+        },
+        "entries": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          },
+          "description": "Every entry in the repository that uses the dataset: its `name`, `type`, `title`, `description`, `datasets`, `papers`, `notebooks` and environment."
+        },
+        "badge": {
+          "anyOf": [
+            {
+              "$ref": "common.schema.json#/$defs/badge"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The dataset's badge, or `null` when it has none."
+        },
+        "badges": {
+          "$ref": "common.schema.json#/$defs/badges",
+          "description": "The address of each badge image."
+        }
+      },
+      "required": [
+        "dataset",
+        "page",
+        "generated",
+        "caution",
+        "outcome_counts",
+        "outcome_counts_with_outside_data",
+        "outcome_counts_elsewhere",
+        "outcome_counts_links",
+        "attempts",
+        "entries",
+        "badge",
+        "badges"
+      ]
+    }
+  }
+}

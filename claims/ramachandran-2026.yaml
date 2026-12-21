@@ -1,0 +1,783 @@
+# Claims for Ramachandran, Gao, Lee, Zolotavin, Bray, Yeh, Wang, Luan, Xie, Yu & He (2026),
+# "High pressure transcranial focused ultrasound stimulation induces parameter-dependent
+# cell-type specific effects", Microsystems & Nanoengineering, doi:10.1038/s41378-026-01391-1.
+# Written by an agent (model "claude-opus-5-5", Claude Code, runner "GitHub Actions"),
+# 2026-12-09, protocol as stated in docs/protocol.md (pilot-20).
+#
+# Text read. The version of record, open access, as served by Europe PMC (PMC13402670, JATS
+# flattened to text): Abstract, Introduction, Results, figure legends, Discussion, Conclusion,
+# Materials and methods. The supplement (41378_2026_1391_MOESM1_ESM.pdf, from the publisher)
+# was read as extracted text; its pages 4, 5 and 7 (Supplementary Figures 2, 3 and 5) were also
+# looked at as images, to see what the panels plot. No PDF of the main article was supplied,
+# so Figures 1 to 7 were read only from their legends and the Results. The paper links no
+# analysis code (it names "custom code" in MATLAB with the FieldTrip toolbox), so no code was
+# read.
+#
+# Data the paper used, as it reports them (Materials and methods). Ten adult male Wistar rats
+# (about 300 g), each chronically implanted with a 32-channel flexible nanoelectronic thread
+# (NET) electrode in S1 (hemisphere not stated; ML -2.5 mm, AP -2 mm, depth 1 mm; 8 groups of 4
+# contacts over 1 mm of shank), recorded under 2% isoflurane at least a week after surgery.
+# tFUS from an H276 128-element random array (f0 1.5 MHz), 67 ms ultrasound duration, a
+# trial every 2 s with 10% jitter, 505 trials per recording (legends say "over 500 trials").
+# Predicted peak-to-peak pressures 100, 400, 700, 1000 and 1300 kPa. Three series:
+#  - Pressure series (Figure 3A, Figure 4). Each pressure at PRF 1500 Hz, 30% DC (TBD 200 us),
+#    and at PRF 30 Hz, 0.6% DC (TBD 300 us... as printed; 0.6% of a 33.3 ms period is 200 us).
+#  - DC series (Figure 3B, Figure 5). PRF 1500 Hz, TBD 4, 40, 200 and 400 us (DC 0.6, 6, 30
+#    and 60%), at 1300 kPa and at 100 kPa.
+#  - PRF series (Figure 3C, Figure 6). DC 30%, PRF 30, 300, 1500, 3000 and 4500 Hz (TBD 10000,
+#    1000, 200, 100 and 67.7 us), at 1300 kPa and at 100 kPa.
+# Each series of 5 recordings was made on one day in random order, and a sham was tested with
+# ultrasound aimed at the front of the skull, off target; the sham's parameters and how many
+# sham recordings there are are not given. TDT recordings at 24 kHz, bandpass 300 Hz to 5 kHz,
+# notch at 60, 120 and 180 Hz; spikes detected and sorted in Plexon Offline Sorter
+# (Expectation-Maximization). Measured variables are the sorted units' spike times and
+# waveforms and the ultrasound trigger times. The paper also reports recordings with a rigid
+# silicon electrode at 150 and 1400 kPa (Figure 1G to 1J, 1M, 1N), signal-to-noise over six
+# weeks in one animal (Supplementary Figure 1C), Sim4Life simulations of electrode
+# displacement and acoustic radiation force (ARF, Figure 2), and brain temperature measured
+# with a fiber-optic probe in four other rats (Supplementary Figure 5). The dandiset is titled
+# "Neural Spiking Data in the Rat Somatosensory Cortex Using a Flexible Electrode Responding to
+# Transcranial Focused Ultrasound"; whether it holds the rigid-electrode, signal-quality or
+# temperature data is the author's to find. The simulations are computations whose model and
+# output the paper does not deposit.
+#
+# Methods shared by the claims, from Materials and methods (Electrophysiology, Statistical
+# analysis) and the legends of Figures 4 to 7. Where the paper leaves a detail open, the
+# readings it allows are named with a label. A reading of which number or subset the paper
+# means is satisfied when any reading matches; a reading of method follows the protocol (the
+# outcome is the one all readings give; when they differ, the author adopts the reading the
+# paper best supports as an assumption, or blocks the claim), with every result shown.
+#  - Units. Every sorted single unit of a recording is one observation of that recording's
+#    condition; "The total number of single units across all channels, recordings, and animals
+#    in each group was the N used in each test" (Statistical analysis). Units are not selected
+#    for responsiveness. A unit with no spike in the baseline window cannot be normalized and
+#    is left out (a standard choice, reported with its count).
+#  - Cell type (Electrophysiology, paragraph 2; Figure 7A, 7B). From each unit's average
+#    waveform, the initial phase (onset to first baseline crossing) and after-hyperpolarization
+#    phase (first to second baseline crossing) durations; k-means with two clusters; the
+#    cluster of shorter durations is FSU, the other RSU (Introduction, RSU and FSU are putative
+#    excitatory and inhibitory neurons). Open, the set clustered. K0, the dataset's own RSU and
+#    FSU labels if it carries them (K1 and K2 are then variants); K1, k-means per recording
+#    (Figure 7A clusters "a representative recording"); K2, k-means over all units pooled.
+#  - Trials. The Methods give 505 trials per recording and the legends of Figures 4 to 6
+#    "over 500 trials"; which 500 is not said. T1, the first 500 trials; T2, all 505.
+#  - Response (Electrophysiology, paragraph 3; Figure 4 to 6 legends). Time 0 is the
+#    ultrasound trigger. PSTH from -0.5 to 1.5 s, bin 35.7 ms (Figure 7 legend), divided by the
+#    number of trials. Baseline is the mean rate in [-0.5, 0) s. The response is the average
+#    rate in a window as a percent of baseline (legends, "average normalized spike rate ...
+#    computed within the specified time window and normalized to a baseline period").
+#    Windows: time-locked 0 to 67 ms, delayed 201 to 268 ms. Open, how a window is measured,
+#    since 67, 201 and 268 ms do not fall on edges of the 35.7 ms bins. W1, the spikes in the
+#    exact window; W2, the PSTH bins that overlap the window.
+#  - Group tests (Statistical analysis; Figure 4 to 6 legends). Per panel (one cell type, one
+#    window, one series at one pressure), a Kruskal-Wallis test across the panel's conditions,
+#    the sham included (the Figure 5 and 6 legends list the sham among the conditions, and the
+#    Figure 4 Results compare pressures with sham); then post hoc two-sided Wilcoxon rank-sum
+#    tests between conditions (the groups hold units of different recordings, so no pairing
+#    is defined; if the dataset matches units across the recordings of a series, a
+#    signed-rank test on matched units is a variant), Bonferroni-corrected. Open, the
+#    Bonferroni level. B1, 0.05 divided by the number of pairs among the panel's groups; B2,
+#    uncorrected p below 0.005, the bound the Results print for post hoc tests. A level
+#    "significantly higher than sham" also needs its mean above the sham mean. The Kruskal-
+#    Wallis without the sham is shown as a variant.
+#  - Sham. The paper does not say which sham recording belongs to which series. S1, the sham
+#    recording(s) the dataset ties to the series, day or animal of the panel; S2, all sham
+#    recordings pooled.
+#  - Two-way ANOVA (Results, Neuronal responses to pressure increases). On unit responses of
+#    the pressure series, factors PRF/DC condition (2 levels) and pressure (5 levels), sham
+#    left out as it has no on-target pressure. The model is not given. A1, main effects and
+#    interaction, type II sums of squares; A2, main effects only.
+schema_version: 2
+paper: doi:10.1038/s41378-026-01391-1
+claims:
+- id: fig1-flexible-no-artifact
+  statement: At about 1400 kPa, multi-unit activity recorded with a rigid electrode shows severe
+    artifacts that prevent waveform extraction, whereas with the flexible NET electrode at about
+    1300 kPa (same input voltage) the artifact is absent and clear neural waveforms can be
+    extracted.
+  source: Results, Vibrational artifact in rigid vs. flexible electrodes, paragraph 1; Figure 1G
+    to 1L
+  quote: At an estimated pressure level of 1400 kPa, recordings of multi-unit activity (MUA)
+    exhibited severe artifacts, preventing reliable waveforms extraction ... we observed complete
+    elimination of the artifact from the MUA ... and restoration of the ability to extract clear
+    neural waveforms
+  criterion: The paper shows example traces only and gives no measure. Judged with the spectral
+    measure of fig1m-vibration-peak; in addition the mean MUA (bandpassed trace) of the 0 to 67
+    ms window is compared with that of the baseline window, as the peak-to-peak amplitude of the
+    trial-averaged trace. Reproduced when the rigid 1400 kPa recording has a 1500 Hz peak and a
+    trial-averaged peak-to-peak amplitude in 0 to 67 ms at least twice its baseline value, and
+    the flexible 1300 kPa, 1500 Hz PRF recording has neither, and sorted units exist in the
+    flexible recording. The factor of two is a standard choice named here (the paper gives no
+    threshold); the ratios are reported. Not testable if the rigid recordings are not in the
+    dataset; the flexible half is then reported alone.
+- id: fig1m-vibration-peak
+  statement: The single-sided amplitude spectrum of the rigid electrode recording shows a
+    prominent peak at 1500 Hz, the applied PRF, which is absent in the flexible electrode
+    recording.
+  source: Figure 1M legend; Supplementary Figure 1A and 1B
+  quote: A prominent vibration artifact at 1500 Hz, corresponding to the applied PRF, is observed
+    in the rigid electrode recording (red arrow)
+  criterion: The paper names a single-sided amplitude spectrum and does not give the segment
+    transformed. Readings F1, the whole recording; F2, the 0 to 67 ms stimulation windows
+    concatenated. The peak is measured as the amplitude at 1500 Hz (the largest bin within 5 Hz)
+    over the median amplitude between 1000 and 2000 Hz; "prominent" is not quantified, so the
+    readings are a ratio above 3 and above 10. Reproduced when the rigid recording at 1400 kPa
+    passes and the flexible recording at 1300 kPa, 1500 Hz PRF, does not; the ratios are
+    reported. Not testable if the rigid recordings are not in the dataset.
+- id: fig1n-artifact-linear
+  statement: The peak-to-peak amplitude of the vibration artifact in rigid electrode recordings
+    increases linearly with the delivered pressure.
+  source: Results, Vibrational artifact in rigid vs. flexible electrodes, paragraph 1; Figure 1N
+  quote: The artifact magnitude was observed to increase linearly with the pressure delivered,
+    determined by the input voltage used to drive the transducer
+  criterion: The pressures of Figure 1N are not given in the text. Artifact amplitude per rigid
+    recording as the peak-to-peak amplitude of the trial-averaged bandpassed trace in 0 to 67 ms
+    (the paper does not define it; a standard choice). Reproduced when the amplitude rises with
+    pressure across the rigid recordings and a linear fit gives r above 0.9 (a threshold named
+    here, as the paper gives none); the fit and residuals are reported. Not testable if the
+    rigid recordings are not in the dataset.
+- id: figs1c-snr-over-weeks
+  statement: In one animal, the signal-to-noise ratio of NET recordings decreases each week after
+    implantation but the signal stays clearly separable from noise up to six weeks.
+  source: Results, Vibrational artifact in rigid vs. flexible electrodes, paragraph 1;
+    Supplementary Figure 1C
+  quote: although decreases are observed each week, signal remains clearly separable from noise
+    until the end
+  criterion: The paper does not define the signal-to-noise ratio. Readings N1, the peak-to-peak
+    amplitude of each unit's mean waveform over twice the SD of the bandpassed trace; N2, the
+    same over the RMS of the trace; averaged over units of a recording. Reproduced when, in the
+    animal with weekly recordings, the weekly averages decrease week to week (at most one
+    increase allowed, as "decreases are observed each week" is read from a plot of averages)
+    and every week's value stays above 1. Not testable if the weekly recordings are not in the
+    dataset.
+- id: fig2i-peak-displacement
+  statement: In the simulation, peak electrode displacement rises monotonically with pressure and
+    is larger for the flexible polyimide electrode (0.66 to 8.72 nm from 100 to 1300 kPa) than
+    for the silicon electrode (0.59 to 7.71 nm).
+  source: Results, Computer simulation and evaluation of electrode displacement, paragraph 1;
+    Figure 2I
+  quote: peak displacements for the flexible electrode were 0.66, 2.70, 4.74, 6.73, and 8.72 nm at
+    100, 400, 700, 1000, and 1300 kPa, respectively, compared with 0.59, 2.39, 4.19, 5.95, and 7.71
+    nm for the silicon electrode
+  expected:
+  - quantity: flexible peak displacement, 100 kPa
+    value: 0.66
+    tolerance: 0.066
+    unit: nm
+  - quantity: flexible peak displacement, 1300 kPa
+    value: 8.72
+    tolerance: 0.872
+    unit: nm
+  - quantity: silicon peak displacement, 100 kPa
+    value: 0.59
+    tolerance: 0.059
+    unit: nm
+  - quantity: silicon peak displacement, 1300 kPa
+    value: 7.71
+    tolerance: 0.771
+    unit: nm
+  criterion: A Sim4Life V9.2.1 simulation result, not a recording; the paper deposits neither
+    the model nor its output, and the dataset is not expected to hold them. Testable only if
+    the simulation output is found.
+- id: fig2jl-average-displacement
+  statement: In the simulation, average displacement over the 0 to 3 mm region from the tip is
+    larger for the flexible electrode (0.47 to 6.18 nm from 100 to 1300 kPa) than for the silicon
+    electrode (0.36 to 4.78 nm).
+  source: Results, Computer simulation and evaluation of electrode displacement, paragraph 1;
+    Figure 2J to 2L
+  quote: over the 0 to 3 mm region relative to the tip, the flexible electrode exhibited average
+    displacements of 0.47, 1.92, 3.36, 4.77, and 6.18 nm, whereas the silicon electrode showed
+    average displacements of 0.36, 1.48, 2.59, 3.69, and 4.78 nm
+  expected:
+  - quantity: flexible average displacement, 100 kPa
+    value: 0.47
+    tolerance: 0.047
+    unit: nm
+  - quantity: flexible average displacement, 1300 kPa
+    value: 6.18
+    tolerance: 0.618
+    unit: nm
+  - quantity: silicon average displacement, 100 kPa
+    value: 0.36
+    tolerance: 0.036
+    unit: nm
+  - quantity: silicon average displacement, 1300 kPa
+    value: 4.78
+    tolerance: 0.478
+    unit: nm
+  criterion: A simulation result, as fig2i-peak-displacement; testable only if the simulation
+    output is found.
+- id: fig2m-relative-displacement
+  statement: Relative to brain tissue 0.3 mm away, the silicon electrode moves up to 4.43 nm more
+    than the flexible electrode, a greater mechanical mismatch.
+  source: Results, Computer simulation and evaluation of electrode displacement, paragraph 1;
+    Figure 2M
+  quote: the silicon electrode exhibited a maximum of 4.43 nm more relative movement than the
+    flexible electrode
+  expected:
+    quantity: maximum excess relative displacement, silicon over flexible
+    value: 4.43
+    tolerance: 0.443
+    unit: nm
+  criterion: A simulation result, as fig2i-peak-displacement; testable only if the simulation
+    output is found.
+- id: fig2no-arf-scales-with-pressure
+  statement: Simulated peak ARF rises monotonically with pressure in both materials, from 2.66e-3
+    to 4.58e-1 uN/mm3 in polyimide and from 2.98e-7 to 5.15e-5 uN/mm3 in silicon, between 100
+    and 1300 kPa.
+  source: Results, Computer simulation of ARF, paragraph 1; Figure 2N and 2O
+  quote: In both materials, ARF increased monotonically with pressure.
+  expected:
+  - quantity: polyimide peak ARF, 100 kPa
+    value: 0.00266
+    tolerance: 0.000266
+    unit: uN/mm3
+  - quantity: polyimide peak ARF, 1300 kPa
+    value: 0.458
+    tolerance: 0.0458
+    unit: uN/mm3
+  - quantity: silicon peak ARF, 100 kPa
+    value: 2.98e-7
+    tolerance: 2.98e-8
+    unit: uN/mm3
+  - quantity: silicon peak ARF, 1300 kPa
+    value: 5.15e-5
+    tolerance: 5.15e-6
+    unit: uN/mm3
+  criterion: A simulation result, as fig2i-peak-displacement; testable only if the simulation
+    output is found.
+- id: figs2-arf-spike-rate-correlation
+  statement: Simulated peak ARF across the five pressures correlates strongly with the RSU spike
+    rates recorded at those pressures, r = 0.9991 at 1500 Hz PRF and r = 0.9878 at 30 Hz PRF.
+  source: Results, Computer simulation of ARF, paragraph 1; Supplementary Figure 2
+  quote: strong correlation was observed between the simulated peak ARF and the experimental RSU
+    spike rates described (r = 0.9991 in 1500 Hz, r = 0.9878 in 30 Hz)
+  data: with_inputs
+  depends_on:
+  - fig4a-rsu-time-locked-pressure
+  expected:
+  - quantity: Pearson r, ARF against RSU spike rate, 1500 Hz
+    value: 0.9991
+    tolerance: 0.0999
+  - quantity: Pearson r, ARF against RSU spike rate, 30 Hz
+    value: 0.9878
+    tolerance: 0.0988
+  criterion: The ARF values are the paper's simulated peak ARF per pressure printed in Results,
+    Computer simulation of ARF (an input from the paper's text). The silicon values are the
+    polyimide values times a near constant, so either gives the same r; the polyimide values
+    are used. Spike rate per pressure is the mean RSU normalized response over units of the
+    pressure series (Supplementary Figure 2 min-max normalizes both series to 0 to 100%, which
+    leaves Pearson r unchanged; the paper gives r with no p-value, over five points). The window is not named; R1, time-locked (Supplementary Figure
+    3A plots RSU time-locked means against pressure); R2, delayed. Reproduced when both r are
+    within tolerance under a reading (the tolerance is 10% of r, so in effect r above 0.899 and
+    0.889). The r on per-animal means is reported as a variant.
+- id: fig4-cell-type-pattern
+  statement: Across pressures, RSUs show both time-locked and delayed responses and FSUs show only
+    delayed responses, in both PRF/DC conditions, as in the authors' earlier work.
+  source: Results, Neuronal responses to pressure increases, paragraph 1; Figure 4A to 4H
+  quote: We observed time-locked and delayed responses from RSU (Fig. 4 A, B, E, F), and only
+    delayed responses from FSU (Fig. 4 C, D, G, H), keeping to previously observed patterns of
+    cell type specificity.
+  depends_on:
+  - fig7a-cell-type-sorting
+  criterion: The header's group tests on the pressure series. A response is present when at
+    least one pressure is significantly higher than sham. Reproduced when, in each PRF/DC
+    condition, RSU time-locked, RSU delayed and FSU delayed responses are present and no
+    pressure gives an FSU time-locked response significantly higher than sham. Partially
+    reproduced when this holds in one condition only. Absence of the FSU time-locked response
+    is judged on the paper's post hoc test as written; the Kruskal-Wallis of each FSU
+    time-locked panel and the largest FSU time-locked mean are reported.
+- id: fig4a-rsu-time-locked-pressure
+  statement: Pressure is a significant factor for RSU time-locked responses (p < 0.0001), and at
+    1500 Hz PRF nearly every pressure level differs significantly from all others, sham
+    included (p < 0.005).
+  source: Results, Neuronal responses to pressure increases, paragraph 1; Figure 4A, 4B and 4D
+  quote: We found that pressure was a significant factor for RSU time-locked responses ( p <
+    0.0001). Using post hoc tests, we found that using 1500 Hz PRF, nearly every pressure level
+    induced a significant difference from all others including sham ( p < 0.005)
+  statistics:
+  - about: pressure as a factor, RSU time-locked
+    test: Kruskal-Wallis
+    p: 0.0001
+    p_relation: "<"
+  - about: pairs among pressures and sham, 1500 Hz PRF
+    test: post hoc Wilcoxon
+    p: 0.005
+    p_relation: "<"
+    corrected: Bonferroni
+  depends_on:
+  - fig7a-cell-type-sorting
+  criterion: The header's group tests, RSU, 0 to 67 ms. The Kruskal-Wallis is taken in each
+    condition (Figure 4A and 4E); "a significant factor" is read as holding in both (R1) or at
+    1500 Hz, the condition the next sentence is about (R2). Post hoc at 1500 Hz over the 15
+    pairs among sham and the five pressures; "nearly every" is not quantified and is read as at
+    least 13 of the 15 pairs significant, with every pressure differing from sham. Reproduced
+    when the Kruskal-Wallis has p < 0.0001 and the post hoc part holds; partially reproduced
+    when the Kruskal-Wallis has p < 0.0001 and at least 10 pairs are significant. The count of
+    significant pairs and the mean per pressure are reported. The post hoc sentence cites
+    Figure 4A, 4B and 4D; the same post hoc count on RSU delayed (4B) and FSU delayed (4D)
+    responses at 1500 Hz is reported, not judged.
+- id: figs3a-rsu-nonlinear-pressure
+  statement: Mean RSU time-locked responses increase with pressure in a nonlinear manner, fitted
+    by a quadratic curve.
+  source: Results, Neuronal responses to pressure increases, paragraph 1; Supplementary Figure 3A
+  quote: Mean time-locked responses from RSU appear to increase in a nonlinear manner with
+    increased pressure (Supplementary Fig. 3A ).
+  depends_on:
+  - fig7a-cell-type-sorting
+  criterion: Means over RSUs of the time-locked response per pressure, 1500 Hz PRF, 30% DC (the
+    condition of the sentence before; the 30 Hz condition is shown). Supplementary Figure 3A
+    fits a quadratic; no test is reported. Reproduced when the five means increase with
+    pressure and the least-squares quadratic fit of mean response on pressure has a positive
+    second-order coefficient (convex; the Discussion, paragraph 2, ties the nonlinear rise to
+    I SPTA, which "scales with the squared of pressure"). The coefficient and the R2 of linear
+    and quadratic fits are reported.
+- id: fig4efh-30hz-high-pressures-only
+  statement: At 30 Hz PRF, 0.6% DC, the effect of pressure is much smaller; only 1000 and 1300 kPa
+    give significant time-locked responses, and only 700, 1000 and 1300 kPa give significant
+    delayed responses.
+  source: Results, Neuronal responses to pressure increases, paragraph 1; Figure 4E, 4F and 4H
+  quote: In the 30 Hz PRF condition however, the effect size was much smaller. Only 1000 kPa and
+    1300 kPa induced significant time-locked responses ... and only 700, 1000, and 1300 kPa for
+    delayed responses
+  depends_on:
+  - fig7a-cell-type-sorting
+  criterion: The header's group tests at 30 Hz; a significant response is a pressure
+    significantly higher than sham. Time-locked is RSU, 0 to 67 ms (Figure 4E). The delayed
+    sentence cites Figure 4H, the FSU delayed panel, inside an RSU passage; readings D1, FSU
+    delayed (Figure 4H); D2, RSU delayed (Figure 4F). Reproduced when, at 30 Hz, exactly 1000 and
+    1300 kPa are significant for RSU time-locked responses and, under a D reading, exactly 700,
+    1000 and 1300 kPa for delayed responses. Partially reproduced when the significant sets
+    differ by one pressure in total. "Much smaller" is reported as the mean RSU time-locked
+    response per pressure at 30 Hz against 1500 Hz.
+- id: fig4ae-prf-dc-factor-time-locked
+  statement: The PRF/DC condition (1500 Hz, 30% against 30 Hz, 0.6%) is a significant factor for
+    RSU time-locked responses by two-way ANOVA, with 1500 Hz PRF giving the larger time-locked
+    responses.
+  source: Results, Neuronal responses to pressure increases, paragraph 1; Figure 4A and 4E
+  quote: The PRF/DC condition was found to be a significant factor in RSU time-locked responses
+    ( p < 0.05) using two-way ANOVA ... 1500 Hz PRF caused larger time-locked responses
+  statistics:
+  - test: two-way ANOVA
+    p: 0.05
+    p_relation: "<"
+  depends_on:
+  - fig7a-cell-type-sorting
+  criterion: The header's two-way ANOVA (A1 and A2) on RSU time-locked responses. Reproduced when
+    the PRF/DC effect has p < 0.05 and the mean over all units of all pressures is higher at
+    1500 Hz than at 30 Hz. Per-pressure means of each condition are reported.
+- id: fig4bf-prf-dc-not-factor-delayed
+  statement: The PRF/DC condition is not a significant factor for RSU delayed responses; 30 Hz
+    PRF gives larger delayed responses but the mean delayed responses of the two conditions are
+    similar.
+  source: Results, Neuronal responses to pressure increases, paragraph 1; Figure 4B and 4F;
+    Discussion, paragraph 2
+  quote: Interestingly, PRF/DC condition was not found to be a significant factor in the delayed
+    responses ... 30 Hz PRF caused larger delayed responses, but the mean delayed responses were
+    similar between them.
+  depends_on:
+  - fig7a-cell-type-sorting
+  criterion: A claim of absence, judged on the paper's test, the header's two-way ANOVA (A1 and
+    A2) on RSU delayed responses (201 to 268 ms) of the pressure series, at p < 0.05. Reproduced
+    when the PRF/DC effect is not significant; not reproduced when it is. The effect size (the
+    difference of the condition means, and of the medians) is reported either way; "30 Hz
+    caused larger delayed responses" is not a tested part, and whether the 30 Hz median
+    exceeds the 1500 Hz median is reported. The same test on FSU delayed responses is shown as a
+    variant, as the sentence does not name the cell type and Figure 4B and 4F are RSU panels.
+- id: disc-30hz-delayed-dominant
+  statement: At 30 Hz PRF, 0.6% DC, RSU time-locked responses are substantially weaker than
+    their delayed responses, while at 1500 Hz PRF, 30% DC, time-locked responses are comparable
+    to or stronger than delayed ones.
+  source: Discussion, paragraph 2
+  quote: Under these conditions, RSUs exhibited substantially weaker time-locked responses relative
+    to delayed responses, in contrast to the first parameter set, which produced comparable or
+    stronger time-locked activity.
+  depends_on:
+  - fig7a-cell-type-sorting
+  criterion: RSUs of the pressure series. No test is reported. Per pressure, the mean RSU
+    time-locked response and the mean RSU delayed response, each minus 100% (the change from
+    baseline). Reproduced when at 30 Hz the time-locked change is smaller than the delayed
+    change at most pressures (at least 4 of 5) and over all pressures pooled, and at 1500 Hz the
+    time-locked change is at least that of the delayed change over all pressures pooled. "Comparable"
+    is not quantified; a time-locked change within 10% of the delayed change counts as
+    comparable (a choice named here). A paired Wilcoxon signed-rank test of time-locked against
+    delayed per unit is reported for each condition.
+- id: fig4dh-fsu-delayed-pressure
+  statement: FSU delayed responses depend significantly on pressure (p < 0.0001), higher pressures
+    giving significantly higher responses (p < 0.005).
+  source: Results, Neuronal responses to pressure increases, paragraph 1; Figure 4D and 4H
+  quote: The FSU delayed response also showed significant responses to pressure ( p < 0.0001) ...
+    As expected, post-hoc tests showed that higher pressure levels resulted in significantly
+    higher responses for FSU ( p < 0.005).
+  statistics:
+  - about: pressure as a factor
+    test: Kruskal-Wallis
+    p: 0.0001
+    p_relation: "<"
+  - about: higher against lower pressures
+    test: post hoc Wilcoxon
+    p: 0.005
+    p_relation: "<"
+    corrected: Bonferroni
+  depends_on:
+  - fig7a-cell-type-sorting
+  criterion: The header's group tests on FSU delayed responses in each condition (the text cites
+    Figure 4D and "3H", read as 4H, the FSU delayed panel at 30 Hz). Reproduced when, in both
+    conditions, the Kruskal-Wallis has p < 0.0001 and 1300 kPa is significantly higher than 100
+    kPa and than sham, and the means rise with pressure (Spearman rho of the five means against
+    pressure above 0.8, a threshold named here). Partially reproduced when this holds in one
+    condition. All significant pairs are reported.
+- id: fig5-dc-1300-factor
+  statement: At 1300 kPa, DC is a significant factor for RSU time-locked and delayed responses and
+    FSU delayed responses (p < 0.0001); 30% and 60% DC give significantly higher responses, and
+    every DC is significantly higher than sham (p < 0.005).
+  source: Results, Neuronal responses to varying duty cycle with constant pulse repetition
+    frequency, paragraph 1; Figure 5A, 5B and 5D
+  quote: At 1300 kPa, we found that DC was a significant factor for RSU responses, and for delayed
+    responses for FSU ( p < 0.0001). Post hoc tests found that 30% and 60% all resulted in
+    significantly higher responses ( p < 0.005), with all ultrasound conditions being found to be
+    significantly higher than sham ( p < 0.005)
+  statistics:
+  - about: DC as a factor
+    test: Kruskal-Wallis
+    p: 0.0001
+    p_relation: "<"
+  - about: 30% and 60% higher; every DC higher than sham
+    test: post hoc Wilcoxon
+    p: 0.005
+    p_relation: "<"
+    corrected: Bonferroni
+  depends_on:
+  - fig7a-cell-type-sorting
+  criterion: The header's group tests on the 1300 kPa DC series, for RSU 0 to 67 ms, RSU 201 to
+    268 ms and FSU 201 to 268 ms. "Significantly higher" for 30% and 60% does not name the
+    comparison; readings H1, each of 30% and 60% above each of 0.6% and 6%; H2, each of 30% and
+    60% above 0.6%. Parts per panel - (1) Kruskal-Wallis p < 0.0001; (2) the H reading; (3) each
+    of 0.6, 6, 30 and 60% significantly higher than sham. Reproduced when all parts hold in all
+    three panels; partially reproduced when (1) and (3) hold in all three and (2) in at least
+    one.
+- id: fig5-dc-1300-60-highest
+  statement: At 1300 kPa the highest mean response comes from 60% DC, for both RSUs and FSUs, and
+    responses generally increase with DC, while the difference from 30% DC is not significant.
+  source: Results, Neuronal responses to varying duty cycle with constant pulse repetition
+    frequency, paragraph 1; Supplementary Figure 3B; Figure 5A; Discussion, paragraph 3
+  quote: The highest mean response came from 60% for both RSU (Supplementary Fig. 3B ) and FSU
+    ... whereas at 1300 kPa, 60% showed the highest mean response, but it should be noted that
+    differences between these parameters were not statistically significant
+  depends_on:
+  - fig7a-cell-type-sorting
+  criterion: Means of the 1300 kPa DC series. RSU is the time-locked response (Supplementary
+    Figure 3B plots time-locked means; the delayed means are reported); FSU is the delayed
+    response, FSUs having no time-locked response. Parts - (1) the 60% mean is the highest of the
+    four DCs for RSU and for FSU; (2) the RSU time-locked means increase from 0.6 to 6 to 30 to
+    60% (Discussion, "responses generally increased with DC"); (3) a claim of absence on the
+    paper's post hoc test, 30% against 60% for RSU time-locked responses, not significant.
+    Reproduced when all three hold; partially reproduced when two do. The 30 against 60% p is
+    reported either way.
+- id: fig5-dc-100
+  statement: At 100 kPa responses are much lower; DC is a significant factor for delayed responses
+    (p < 0.05); only 6% and 30% DC are significantly above sham for RSU time-locked and FSU
+    delayed responses, while most DCs give significant RSU delayed responses.
+  source: Results, Neuronal responses to varying duty cycle with constant pulse repetition
+    frequency, paragraph 1; Figure 5E, 5F and 5H
+  quote: At 100 kPa, responses were much lower. DC was still found to be a significant factor for
+    delayed responses ( p < 0.05). Only 6% and 30% were significantly greater than sham in time
+    locked responses and FSU delayed responses, although most conditions showed significant RSU
+    delayed responses ( p < 0.005)
+  statistics:
+  - about: DC as a factor, delayed responses
+    test: Kruskal-Wallis
+    p: 0.05
+    p_relation: "<"
+  - about: DC levels against sham
+    test: post hoc Wilcoxon
+    p: 0.005
+    p_relation: "<"
+    corrected: Bonferroni
+  depends_on:
+  - fig7a-cell-type-sorting
+  criterion: The header's group tests on the 100 kPa DC series. Parts - (1) the Kruskal-Wallis on
+    delayed responses has p < 0.05, for RSU and for FSU ("delayed responses" names no cell
+    type; both are required, and each is reported); (2) for RSU time-locked responses, exactly
+    6% and 30% are significantly above sham; (3) the same for FSU delayed responses; (4) at
+    least three of the four DCs are significantly above sham for RSU delayed responses; (5) the
+    mean of each RSU time-locked and FSU delayed group is lower at 100 than at 1300 kPa for the
+    same DC. Reproduced when all hold; partially reproduced when (1) and at least two others
+    hold.
+- id: fig5-dc-pressure-factor
+  statement: Comparing the 1300 and 100 kPa DC series, pressure is a significant factor (p <
+    0.05).
+  source: Results, Neuronal responses to varying duty cycle with constant pulse repetition
+    frequency, paragraph 1
+  quote: Pressure was found to be a significant factor ( p < 0.05) when comparing the 1300 and 100
+    kPa groups.
+  statistics:
+  - test: not named
+    p: 0.05
+    p_relation: "<"
+  depends_on:
+  - fig7a-cell-type-sorting
+  criterion: The paper names neither the test nor the response. Test readings P1, a two-way
+    ANOVA of pressure (2) by DC (4) on unit responses, sham left out (as the header's two-way
+    ANOVA, A1 and A2); P2, a Kruskal-Wallis of all 1300 kPa against all 100 kPa units, DC pooled.
+    Response readings, as no cell type or window is named, RSU time-locked, RSU delayed or FSU
+    delayed. Reproduced when the pressure effect has p < 0.05 with the 1300 kPa mean higher for
+    some response under the test readings.
+- id: disc-dc-profile-shift
+  statement: The DC response profile depends on pressure; at 100 kPa it is curved with a peak
+    around 30% DC (30% having the highest mean), while at 1300 kPa responses increase with DC,
+    and 60% DC is significantly stronger than 6% at 1300 kPa but not at 100 kPa.
+  source: Discussion, paragraph 3 and paragraph beginning 'Neuronal responses did not show';
+    Figure 5A and 5E
+  quote: At 100 kPa, varying DC produced a similar curved response profile to that previously
+    reported, with a peak around 30% DC ... For example, at 60% DC, responses at 1300 kPa were
+    significantly stronger than at 6% DC, a pattern not observed at 100 kPa.
+  depends_on:
+  - fig7a-cell-type-sorting
+  - fig5-dc-1300-60-highest
+  criterion: RSU time-locked responses of the DC series (Figure 5A and 5E, the panels the Results
+    cite for the highest means). Parts - (1) at 100 kPa the 30% mean is the highest of the four
+    and the 60% mean is below it; (2) at 1300 kPa the means increase with DC (part (2) of
+    fig5-dc-1300-60-highest); (3) the header's post hoc test of 60% against 6% is significant
+    with 60% higher at 1300 kPa and not significant at 100 kPa (a claim of absence for 100
+    kPa, on the paper's test). Reproduced when all three hold; partially reproduced when two
+    do. RSU delayed and FSU delayed are shown as variants.
+- id: fig5cg-fsu-no-time-locked-dc
+  statement: FSUs show no significant time-locked responses at any DC, at either pressure.
+  source: Results, Neuronal responses to varying duty cycle with constant pulse repetition
+    frequency, paragraph 1; Figure 5C and 5G
+  quote: FSU were not found to have any significant time-locked responses (Fig. 5 C, G).
+  depends_on:
+  - fig7a-cell-type-sorting
+  criterion: A claim of absence, judged on the paper's test, the header's post hoc rank-sum of
+    each DC against sham for FSU, 0 to 67 ms, at 1300 and 100 kPa. Reproduced when no DC is
+    significantly higher than sham at either pressure; not reproduced when any is. The
+    Kruskal-Wallis of each panel and the largest FSU time-locked mean are reported.
+- id: fig6-prf-factor
+  statement: With DC held at 30%, PRF is a significant factor for both RSU and FSU responses at
+    both 1300 and 100 kPa.
+  source: Results, Neural responses to varying pulse repetition frequency with constant duty
+    cycle, paragraph 1; Figure 6
+  quote: PRF was a significant factor influencing both RSU and FSU responses for both pressure
+    conditions.
+  depends_on:
+  - fig7a-cell-type-sorting
+  criterion: The header's Kruskal-Wallis on each panel of the PRF series. The responses meant are
+    not named; as FSUs have no time-locked response (same paragraph), readings Q1, RSU
+    time-locked, RSU delayed and FSU delayed; Q2, RSU time-locked and FSU delayed. Reproduced
+    when, under a reading, every named panel at both pressures has p < 0.05; partially
+    reproduced when this holds at one pressure. The Kruskal-Wallis of the FSU time-locked
+    panels is reported.
+- id: fig6-prf-1300-highest
+  statement: At 1300 kPa, 1500, 3000 and 4500 Hz PRF give the highest responses (p < 0.005), and
+    RSUs prefer 1500 or 3000 Hz.
+  source: Results, Neural responses to varying pulse repetition frequency with constant duty
+    cycle, paragraph 1; Figure 6A, 6B and 6D; Supplementary Figure 3C
+  quote: At the 1300 kPa condition, 1500, 3000, and 4500 Hz resulted in the highest responses ( p
+    < 0.005) ... RSU showed a preference for 1500 or 3000 Hz ( p < 0.005)
+  statistics:
+  - about: 1500, 3000 and 4500 Hz giving the highest responses (comparisons not named)
+    test: post hoc Wilcoxon
+    p: 0.005
+    p_relation: "<"
+    corrected: Bonferroni
+  - about: RSU preference for 1500 or 3000 Hz
+    test: post hoc Wilcoxon
+    p: 0.005
+    p_relation: "<"
+    corrected: Bonferroni
+  depends_on:
+  - fig7a-cell-type-sorting
+  criterion: The header's group tests on the 1300 kPa PRF series, RSU 0 to 67 ms, RSU 201 to 268
+    ms and FSU 201 to 268 ms. Part (1), in each panel each of 1500, 3000 and 4500 Hz is
+    significantly higher than each of 30 and 300 Hz and than sham. Part (2), RSU preference,
+    with readings U1, in an RSU panel the highest mean is at 1500 or 3000 Hz and that PRF is
+    significantly higher than 4500 Hz; U2, the highest RSU time-locked mean is at 1500 or 3000 Hz
+    (Supplementary Figure 3C) and that PRF is significantly higher than 30 and 300 Hz.
+    Reproduced when (1) holds in all three panels and (2) under a U reading; partially
+    reproduced when (1) holds in at least two panels.
+- id: fig6-prf-100
+  statement: At 100 kPa, only 1500 Hz PRF gives an RSU time-locked response significantly above
+    sham, while RSU and FSU delayed responses are significant at 1500, 3000 and 4500 Hz; in the
+    100 kPa condition "pressure level" is reported as a significant factor (p < 0.05).
+  source: Results, Neural responses to varying pulse repetition frequency with constant duty
+    cycle, paragraph 1; Figure 6E, 6F and 6H
+  quote: In the 100 kPa condition pressure level was also a significant factor ( p < 0.05). Only
+    1500 Hz was significantly higher than sham ( p < 0.005) however for RSU time-locked responses
+    (Fig. 6E ). Delayed responses in both RSU and FSU showed significant delayed responses to
+    1500, 3000 and 4500 Hz PRF
+  statistics:
+  - about: the factor printed as pressure level, 100 kPa condition
+    test: not named
+    p: 0.05
+    p_relation: "<"
+  - about: 1500 Hz against sham, RSU time-locked
+    test: post hoc Wilcoxon
+    p: 0.005
+    p_relation: "<"
+    corrected: Bonferroni
+  depends_on:
+  - fig7a-cell-type-sorting
+  criterion: The header's group tests on the 100 kPa PRF series. Parts - (1) for RSU time-locked
+    responses, 1500 Hz and no other PRF is significantly higher than sham; (2) for RSU delayed
+    and for FSU delayed responses, each of 1500, 3000 and 4500 Hz is significantly higher than
+    sham ("showed significant delayed responses to" is read as against sham, as in part (1)); (3)
+    the factor of the sentence "In the 100 kPa condition pressure level was also a significant
+    factor", which is open, as pressure does not vary within the 100 kPa condition. Readings
+    P1, a two-way ANOVA of pressure by PRF on the PRF series, sham left out; P2, a
+    Kruskal-Wallis of 1300 against 100 kPa units, PRF pooled (both as in
+    fig5-dc-pressure-factor); P3, a misprint for PRF, the header's Kruskal-Wallis across the
+    100 kPa PRF series. Part (3) holds when p < 0.05 for some response under a reading.
+    Reproduced when all three hold; partially reproduced when two do.
+- id: fig6cg-fsu-no-time-locked-prf
+  statement: FSUs have no time-locked response at any PRF, at either pressure.
+  source: Results, Neural responses to varying pulse repetition frequency with constant duty
+    cycle, paragraph 1; Figure 6C and 6G
+  quote: In all conditions FSUs had no time-locked response (Fig. 6 C, G).
+  depends_on:
+  - fig7a-cell-type-sorting
+  criterion: A claim of absence, judged as fig5cg-fsu-no-time-locked-dc on the PRF series at
+    1300 and 100 kPa. Reproduced when no PRF is significantly higher than sham at either
+    pressure; not reproduced when any is.
+- id: disc-prf-rise-then-rsu-decline
+  statement: Responses generally increase with PRF at 30% DC, although RSU responses decrease
+    beyond 1500 Hz.
+  source: Discussion, paragraph 4; Supplementary Figure 3C
+  quote: Responses generally increased with PRF, although decreases in RSU activity were observed
+    beyond 1500 Hz.
+  depends_on:
+  - fig7a-cell-type-sorting
+  criterion: Means of the PRF series at 1300 kPa (Supplementary Figure 3C, the RSU time-locked
+    means), and at 100 kPa as a variant. No test is reported. Reproduced when, for RSU
+    time-locked responses, the means rise from 30 to 300 to 1500 Hz and the 3000 and 4500 Hz
+    means are below the 1500 Hz mean, and for FSU delayed responses the 4500 Hz mean exceeds the
+    30 Hz mean. Partially reproduced when the RSU part holds alone.
+- id: disc-high-pressure-makes-effective
+  statement: Parameter regimes that are ineffective at low pressure become effective at high
+    pressure; 0.6% DC (at 1500 Hz) and 30 Hz PRF (at 30% DC) give significant responses at
+    1300 kPa but not at 100 kPa.
+  source: Discussion, paragraph 3; Figure 5 and Figure 6
+  quote: Notably, we also observed significant responses at 0.6% DC at high pressure, in contrast
+    to lower-pressure conditions. Similarly, when varying PRFs while holding DC constant at 30%,
+    the 30 Hz PRF, minimally effective at low pressure, elicited significant responses at high
+    pressure.
+  depends_on:
+  - fig7a-cell-type-sorting
+  criterion: The header's post hoc test against sham, for RSU time-locked, RSU delayed and FSU
+    delayed responses. Parts - (1) 0.6% DC is significantly above sham at 1300 kPa in at least
+    one response, and at 100 kPa in fewer responses than at 1300 kPa; (2) 30 Hz PRF likewise in
+    the PRF series. The paper does not say which responses; the count of significant responses
+    at each pressure is the measure, the responses being those the Results test. Reproduced when
+    both parts hold; partially reproduced when one does.
+- id: disc-sham-no-response
+  statement: Off-target sham stimulation of the front of the skull, which preserves skull
+    vibration, produces no significant responses, so indirect auditory activation is unlikely to
+    explain the findings.
+  source: Discussion, paragraph beginning 'One potential confound'
+  quote: As no significant responses were observed under these conditions, indirect auditory
+    activation is unlikely to account for our findings.
+  depends_on:
+  - fig7a-cell-type-sorting
+  criterion: A claim of absence for which the paper names no test of the sham against its own
+    baseline. Readings Z1, a two-sided Wilcoxon signed-rank test of the sham responses (percent
+    of baseline) against 100%, per cell type and window, Bonferroni-corrected over the four;
+    Z2, each sham group against the lowest-pressure group of its series is not significantly
+    lower (the sham being no more responsive than the weakest stimulus). Reproduced when no
+    sham group shows a significant increase under Z1; not reproduced when one does under Z1;
+    Z2 and the sham means are reported. The sham recordings of every series are tested.
+- id: disc-no-cumulative-trend
+  statement: Raster plots show no systematic trend in neural responses over the trials of a
+    recording, suggesting minimal cumulative effects.
+  source: Discussion, paragraph 6 and paragraph beginning 'Neuronal responses did not show';
+    Figure 7C
+  quote: Raster plots (e.g., Fig. 7C ) did not reveal systematic trends in neural responses over
+    time, suggesting minimal cumulative effects under these conditions.
+  depends_on:
+  - fig7a-cell-type-sorting
+  criterion: The paper judges this by eye; no test is given. Per unit of the 1300 kPa, 1500 Hz,
+    30% DC recordings (Figure 7C), the spike count in each window per trial; readings Y1, the
+    Spearman correlation with trial number, then a two-sided Wilcoxon signed-rank test of the
+    unit correlations against 0; Y2, the first 100 against the last 100 trials, the per-unit
+    difference tested by two-sided signed-rank. Reproduced when neither finds a trend at p <
+    0.05 in the time-locked or delayed window for RSU or FSU; the median correlation and
+    change are reported either way. The same on the 60% DC, 1300 kPa recordings (the hottest)
+    is shown as a variant.
+- id: fig7a-cell-type-sorting
+  statement: Units are sorted into RSUs and FSUs by k-means clustering on initial phase and
+    after-hyperpolarization durations; a representative recording gives 24 RSUs and 17 FSUs.
+  source: Figure 7A and 7B legend; Materials and methods, Electrophysiology, paragraph 2
+  quote: K-means clustering of detected neurons from a representative recording, identifying 24
+    RSUs and 17 FSUs.
+  expected:
+  - quantity: RSUs in the representative recording
+    value: 24
+    tolerance: 2.4
+  - quantity: FSUs in the representative recording
+    value: 17
+    tolerance: 1.7
+  criterion: The header's cell type method. The recording is not named. Reproduced when some
+    recording gives both counts within tolerance under K1 (or the dataset's labels, K0) and,
+    across all recordings, the FSU cluster has the shorter median initial phase and
+    after-hyperpolarization durations. Partially reproduced when the clusters separate so but no
+    recording matches the counts. The agreement of K1 and K2 with K0 is reported when the
+    dataset carries labels.
+- id: figs5-temperature
+  statement: In four rats, PRF has a negligible effect on brain heating (below 0.5 C at all
+    PRFs), while DC and pressure heat in a dose-dependent manner, up to 0.53 C with DC and 2.1 C
+    with pressure.
+  source: Discussion, paragraph beginning 'We monitored temperature'; Supplementary Figure 5A to
+    5C
+  quote: PRF had a negligible effect on thermal elevation, with cumulative temperature increases
+    remaining below 0.5 °C across all tested PRFs ... Increasing DC produced a moderate
+    temperature rise of up to 0.53 °C ... whereas increasing acoustic pressure resulted in
+    elevations of up to 2.1 °C
+  expected:
+  - quantity: largest cumulative temperature rise, DC series (1500 Hz, 400 kPa)
+    value: 0.53
+    tolerance: 0.053
+    unit: degrees C
+  - quantity: largest cumulative temperature rise, pressure series (1500 Hz, 30% DC)
+    value: 2.1
+    tolerance: 0.21
+    unit: degrees C
+  criterion: Temperature from the fiber-optic probe after 500 trials (Supplementary Figure 5
+    legend), mean over the four rats. Parts - (1) every PRF (30% DC, 400 kPa) gives a rise below
+    0.5 C, and the one-way ANOVA with Tukey's test (Statistical analysis) finds no PRF effect
+    at 0.05; (2) the two expected values; (3) the rise increases with DC and with pressure.
+    Reproduced when all hold. Not testable if the temperature recordings are not in the dataset.
+- id: figs5d-temperature-time-course
+  statement: Over 17 min of stimulation (500 trials at 1500 Hz, 60% DC, 1300 kPa) brain
+    temperature rose from 34.9 to 36.6 C, far below the 43 C that activates TRPV1.
+  source: Discussion, paragraph beginning 'We also considered'; Supplementary Figure 5D
+  quote: our protocol increased brain temperature to only 36.6 °C from 34.9 °C over 17 min
+  expected:
+  - quantity: brain temperature at stimulation onset
+    value: 34.9
+    tolerance: 3.49
+    unit: degrees C
+  - quantity: brain temperature at the end of stimulation
+    value: 36.6
+    tolerance: 3.66
+    unit: degrees C
+  criterion: Mean over rats of the probe temperature at onset and after the 500th trial. The
+    10% tolerances on absolute temperatures are too wide to test the rise, so the rise is also
+    judged against 1.7 C with the 10% default (1.53 to 1.87 C). Reproduced when both values and
+    the rise are within tolerance. Not testable if the temperature recordings are not in the
+    dataset.
+checks:
+- date: 2026-12-09
+  kind: agent
+  model: claude-opus-5-5
+  ready: true
+  changes:
+  - Header, Trials. Reading T1 was trials 6 to 505, which nothing in the paper supports; now the first 500 trials.
+  - fig4a-rsu-time-locked-pressure. Source now cites Figure 4A, 4B and 4D, the panels the post hoc sentence cites; the criterion reports the post hoc count on 4B and 4D without judging them.
+  - fig4efh-30hz-high-pressures-only. Removed the statistics entry (post hoc p < 0.005); the paper prints no p-value for the 30 Hz results, and that bound belongs to the 1500 Hz sentence before it.
+  - fig6-prf-100. "In the 100 kPa condition pressure level was also a significant factor" cannot mean pressure within one pressure condition; the statement now quotes the paper's wording, and part (3) adds reading P3 (a misprint for PRF, Kruskal-Wallis across the 100 kPa PRF series) to P1 and P2.
+  - fig6-prf-1300-highest. The first statistics entry said the comparison was against lower PRFs; the paper does not name the comparison, so the about field says so.
+  - figs3a-rsu-nonlinear-pressure. The convex reading was justified by the figure's curve, which this check could not view; it now cites Discussion, paragraph 2 (I SPTA scales with the square of pressure), and the abstract's "positive nonlinear" is no longer cited for convexity, since "positive" there means increasing.
+  - Added fig2jl-average-displacement. The average displacements over 0 to 3 mm (Figure 2J to 2L) are reported numbers with no claim.
+  - Open. Several criteria use thresholds the paper does not give, each named as a choice (factor of two in fig1-flexible-no-artifact, spectral ratios 3 and 10 in fig1m-vibration-peak, r above 0.9 in fig1n-artifact-linear, SNR above 1 in figs1c-snr-over-weeks, 13 of 15 pairs in fig4a-rsu-time-locked-pressure, Spearman 0.8 in fig4dh-fsu-delayed-pressure, 10% for "comparable" in disc-30hz-delayed-dominant); the paper offers nothing to replace them.
+  - Open. disc-sham-no-response is a claim of absence with no test named by the paper; Z1 (signed-rank against 100%) is a chosen test, not the paper's.
+  - Open. fig5-dc-1300-60-highest part (2) reads "generally increased with DC" as a strict increase over four DCs, stricter than "generally"; part (2) alone failing gives a partial outcome, so it was left.
+  - Open. Supplementary Figures 2, 3 and 5 could not be viewed in this check (no PDF renderer); the readings that rest on what they plot are taken from their legends and the text.

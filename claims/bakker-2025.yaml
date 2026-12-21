@@ -1,0 +1,751 @@
+# Claims for Bakker, Lesage, Vanni et al. (2025), Neurophotonics 12(S1), S14606,
+# doi:10.1117/1.nph.12.s1.s14606, on DANDI:001210.
+# Provenance: written by an agent (model "claude-opus-5-5", Claude Code, runner "GitHub Actions"),
+# 2026-12-09, protocol pilot-20 as stated in docs/protocol.md.
+#
+# Text read: the version of record, open access, as served by Europe PMC (PMC11792086, JATS
+# flattened to paper/10.1117-1.nph.12.s1.s14606.txt). Main text, Methods, Results, Discussion,
+# figure legends and Appendices A to K, which hold the paper's supplementary figures and tables
+# (Table 1 A and B, Table 2, the Table 3 and 4 legends). No PDF was supplied. The p- and q-values
+# of Tables 3 and 4 are flattened into a long list in the text and were not used cell by cell;
+# their legends and the Results state the outcome. Figures were not seen; the claims that rest
+# on a figure quote its legend or the Results sentence that cites it.
+#
+# Code read: github.com/marl1bakker/CaCl_P2 at commit ebeb6fe0711dab42bd3fccc4dfdd55e50273c4e1
+# (2024-11-11), the MATLAB code the Methods link. It holds the preprocessing (MarkMovedFrames,
+# MakeOutlierMask, Coregistration, ClusterRois), seeds and timecourses (GetSeeds, GetTimecourses,
+# CorrMatricesAllAcq), event detection and NVC parameters (GeneralFunctions/GetAverageCurves.m,
+# GetSpecs inside it; NumberOfActivations.m), the statistics (NVC_in_RS_sham/StatsNVCinRS.m,
+# Pipeline_CaCl_GCaMP/StatsNVCinCaClvsSham.m, CorrMatricesStats.m, CorrMatricesStatsA1A2A3.m,
+# CombinedMovementPlot.m), the ultrasound GUI (USGui) and the NWB conversion for DANDI
+# (DANDI_NWB_conversion.m). The hemodynamic correction and the Beer-Lambert computation are run
+# through Labeo's umIT package (Umit_Pipeline_CaCl_GCaMP.m), which is not in the repository and
+# was not read. The README calls the DANDI data "Example data" and says the NWB files are
+# converted back to .dat and .mat files for the pipeline.
+#
+# Data the paper used: 34 C57BL/6J mice (16 male, 18 female); the right common carotid artery
+# treated with 0.3 M CaCl2 (CaCl group, n = 15) or 0.9% NaCl (Sham, n = 17); the paper does not
+# say what became of the other two. GCaMP6s by tail-vein AAV (PHP.eB, hSyn). Awake, head-fixed on
+# a treadmill, resting state, simultaneous GCaMP and intrinsic optical imaging (blue 472 nm
+# excitation, green 535 nm and red 620 nm reflectance), 15 Hz per color, 512 x 512 pixels, 10 min
+# (9000 frames) per acquisition; three acquisitions A1, A2, A3 on days 22 to 25, 29 to 32 and 35
+# to 39 after surgery. Measured variables: hemodynamically corrected GCaMP dF/F, HbO, HbR (HbT =
+# HbO + HbR, baselines 60 and 40 uM), treadmill movement, and an Allen atlas fit pooled into
+# left and right visual (V), sensory (S), motor (M), retrosplenial (R) and auditory regions
+# (auditory left out). One mouse had no GCaMP expression (left out of GCaMP analyses, so CaCl
+# n = 14 there); one mouse's hemodynamics are left out of A2 and A3 and another's of A3.
+# Ultrasound (M-mode, 30 MHz) of the right carotid on 7 CaCl and 6 Sham mice. The dandiset's
+# title and description name this paper; its archive summary lists 1 subject and 3 files, so it
+# may hold one mouse's three acquisitions only. Which claims it can test is the author's to
+# find. Every claim uses the paper's own recordings (data: dataset).
+#
+# Methods fixed by the paper and its code (cited in the criteria as "the common method"):
+#   - Frames. Moved frames from the treadmill, plus 1 s before and after, are excluded (Methods,
+#     Movement and outlier removal; MarkMovedFrames.m). Outlier frames, where the whole-brain
+#     mean of GCaMP, HbO or HbR departs more than 3 SD from its mean, are excluded
+#     (MakeOutlierMask.m, isoutlier "mean"). Pixels flagged as spatial outliers (scaled median
+#     rule) on 1000 frames or more are excluded; a pixel is kept only if it passes for GCaMP, HbO
+#     and HbR (MakeOutlierMask.m; GetAverageCurves.m).
+#   - Spontaneous events (Methods, Neurovascular coupling; GetAverageCurves.m). Per pixel, z-score
+#     of the GCaMP dF/F over the recording (outlier frames and pixels masked), threshold z >= 1.95;
+#     each frame's binary map closed then opened (bwmorph, inf); only onset frames (above
+#     threshold, not above in the previous frame) count; onsets in moved or outlier frames are
+#     dropped, as are onsets within 5 s of the start or 10 s of the end. HbO events the same way on
+#     HbO.
+#   - Event-locked curves. Per pixel, GCaMP, HbO, HbR and HbT from 5 s before to 10 s after each
+#     onset (226 frames at 15 Hz), averaged over that pixel's events; then averaged over the
+#     pixels of the whole brain, of an ROI (pooled atlas region) or of a hemisphere, so that every
+#     pixel weighs the same (code type "normal").
+#   - NVC parameters (Methods, NVC in Sham; GetSpecs in GetAverageCurves.m; StatsNVCinRS.m), on
+#     the ROI-averaged curve of each mouse. GCaMP peak, the first local maximum at or after the
+#     detection frame (GCaMP is stored around 1 and the code subtracts 1). HbO peak, the first
+#     local maximum at or after the GCaMP peak. HbR peak, the first local maximum of HbR at or
+#     after the GCaMP peak. GCaMP and HbO increase, the peak minus the last local minimum at or
+#     before it. HbR decrease, the HbR peak minus the first local minimum after the minimum that
+#     precedes the HbR peak. Delay, HbO peak frame minus GCaMP peak frame, over 15 Hz. Response
+#     strength, HbO peak over GCaMP peak in percent; strength of increase, HbO increase over
+#     GCaMP increase in percent.
+#   - Statistics between ROIs, Sham, A1 (StatsNVCinRS.m). Per parameter, Anderson-Darling on all
+#     mouse by ROI values pooled; if normal, repeated-measures ANOVA over the 8 ROIs with Mauchly's
+#     test, Greenhouse-Geisser when sphericity fails (p < 0.05); otherwise Friedman. BH FDR over
+#     the 9 p-values gives q. Where q < 0.05, pairwise Tukey-Kramer (MATLAB multcompare on the
+#     repeated-measures model, or on the Friedman ranks).
+#   - Statistics CaCl against Sham (StatsNVCinCaClvsSham.m), right hemisphere, A1 to A3. Per
+#     parameter, Anderson-Darling pooled; if normal, mixed repeated-measures ANOVA (A1-A3 ~
+#     Group), the between-group term, Greenhouse-Geisser when Mauchly fails; otherwise
+#     Mack-Skillings (Pingel's mackskill, group as treatment, acquisition as block). BH FDR over
+#     the 9 p-values.
+#   - Resting state networks (Results, Resting State Networks; GetSeeds.m, GetTimecourses.m,
+#     CorrMatricesAllAcq.m, CorrMatricesStats.m, CorrMatricesStatsA1A2A3.m). Seeds are 3 x 3
+#     pixels at the centroid of each of the 8 ROIs (outlier pixels removed), the seed timecourse
+#     the mean over those pixels; moved and outlier frames set missing; Pearson correlation with
+#     pairwise deletion over the first 9000 frames; no GSR in the main analysis (GSR, when used,
+#     regresses the brain-mean signal out of every pixel). Fisher z (atanh). Group comparison per
+#     seed pair, Mann-Whitney U (ranksum) per modality and acquisition, BH FDR over the 28 pairs.
+#     Over time, Friedman over A1 to A3 per seed pair with both groups pooled and mice with a
+#     missing acquisition dropped, BH FDR over the 28 pairs.
+#
+# Details the paper and code leave open, with the readings named in the criteria:
+#   - The group summary that "highest", "lower" or "larger" refers to in Figure 3 and Figure 6.
+#     The boxplots show medians; the correlation matrices show means. Readings: (a) median over
+#     mice; (b) mean over mice. Named in each claim that needs it.
+#   - How "about 10 times more often" is computed (fig8ab-gcamp-more-events). Readings named in
+#     that claim.
+#   - "Strong" and "weak" correlation and "much higher" connectivity (Figure 6A) have no
+#     threshold in the paper. The criteria compare the named seed pairs with the other pairs, as
+#     stated in each claim; this is a choice made here, not the paper's.
+#   - Which mice: the paper's mouse identifiers are not given; the code's RecordingOverview.mat
+#     lists them. A dataset with fewer mice tests the group claims on fewer animals; the author
+#     says so.
+schema_version: 2
+dataset:
+  archive: dandi
+  id: "001210"
+paper: doi:10.1117/1.nph.12.s1.s14606
+claims:
+- id: fig2-nvc-present-rest
+  statement: In the resting state, spontaneous GCaMP activations are followed by an increase in
+    HbO and a decrease in HbR in the whole-brain average of Sham mice at the first acquisition,
+    and all mice show similar dynamics.
+  source: Results, Neurovascular Coupling in Sham, Spontaneous GCaMP Activation, paragraph 2;
+    Figure 2A and 2B
+  quote: As expected, we found neurovascular coupling to be present in the resting state, with a
+    typical increase in HbO and a decrease in HbR after spontaneous GCaMP activity. As seen in Fig.
+    2(a) [and Fig. 10(a) in Appendix E ], all mice show similar dynamics.
+  data: dataset
+  criterion: Sham mice, A1, whole-brain event-locked curves by the common method (opening
+    comment; GetAverageCurves.m). For each mouse, the HbO peak after the GCaMP peak minus the HbO
+    value at the GCaMP detection frame, and the HbR value at the HbO peak frame minus the HbR
+    value at the detection frame; the paper gives no measure, so these two are a choice made here.
+    Reproduced when the HbO change is positive and the HbR change negative in the group mean
+    curve and in every mouse tested ("all mice show similar dynamics"); partially reproduced when both hold in the group mean curve
+    and in most mice but not all. The paper gives no test; the per-mouse values are reported.
+- id: fig2b-hbo-delay-1s
+  statement: HbO and HbT follow the GCaMP curve with a delay of about 1 s, while HbR follows an
+    inverse pattern.
+  source: Results, Neurovascular Coupling in Sham, Spontaneous GCaMP Activation, paragraph 2;
+    Figure 2B; Discussion, General NVC Observations, paragraph 1
+  quote: The HbO and HbT timecourses follow a very similar pattern as GCaMP, delayed by ∼ 1 s ,
+    whereas the HbR timecourse shows an inverse pattern
+  data: dataset
+  expected:
+  - quantity: delay from GCaMP peak to HbO peak, whole brain, Sham A1
+    value: 1.0
+    tolerance: 0.25
+    unit: s
+  criterion: Sham mice, A1, whole brain, delay as defined in GetSpecs (HbO peak frame minus GCaMP
+    peak frame, over 15 Hz). The tolerance is 0.25 s, wider than 10%, because the paper states
+    the value only as approximate ("∼ 1 s", "roughly 1 s") and the frame step is 0.067 s.
+    Readings for the group value, (a) median of the per-mouse delays; (b) mean; (c) the delay of
+    the group-average curve. The HbT delay (HbT = HbO + HbR, first local maximum at or after the
+    GCaMP peak, as for HbO) is computed the same way. Reproduced when one reading is within
+    tolerance for HbO and for HbT and the HbR curve reaches a minimum after the GCaMP peak
+    (inverse pattern) in the group-average curve; partially reproduced when this holds for HbO
+    but not for HbT. Taking the HbT peak like the HbO peak is a choice made here.
+- id: fig2-back-to-baseline-5s
+  statement: Both hemodynamic and GCaMP signals are back around baseline within 5 s of a
+    spontaneous GCaMP activation.
+  source: Results, Neurovascular Coupling in Sham, Spontaneous GCaMP Activation, paragraph 2;
+    Figure 2B
+  quote: Both hemodynamic and GCaMP signals are back around baseline within 5 s.
+  data: dataset
+  criterion: Sham mice, A1, group-average whole-brain curves (common method). "Around baseline"
+    is not defined in the paper; here, the absolute value of each signal at +5 s is below 25% of
+    its absolute peak deviation within 0 to 5 s, a choice made here. Reproduced when this holds
+    for GCaMP, HbO and HbR.
+- id: fig2a-gcamp-dip-and-undershoot
+  statement: The GCaMP signal tends to decrease before a quick peak and shows an undershoot after
+    the peak before returning to baseline.
+  source: Results, Neurovascular Coupling in Sham, Spontaneous GCaMP Activation, paragraph 2;
+    Figure 2A
+  quote: The GCaMP signal tends to decrease before showing a quick peak. After the peak, the GCaMP
+    shows an undershoot.
+  data: dataset
+  criterion: Sham mice, A1, whole-brain GCaMP event-locked curve (common method), values relative
+    to the mean over -5 to -3 s (a reference chosen here; the paper names none, and its ΔF/F is
+    centred on 0, so values relative to 0 are shown as a variant). Reproduced when, in the group-average curve, the last local
+    minimum before the peak is below that reference and the first local minimum after the peak
+    is below it as well; the number of mice showing each is reported.
+- id: fig10-unfiltered-similar
+  statement: The oscillations of the event-locked curves are not a filtering effect; unfiltered
+    data give very similar curves.
+  source: Results, Neurovascular Coupling in Sham, Spontaneous GCaMP Activation, paragraph 2;
+    Figure 10B to 10D (Appendix E)
+  quote: To exclude the possibility of the oscillations being caused by a filtering effect on the
+    data, the same analysis was done on unfiltered data, showing very similar results
+  data: dataset
+  criterion: As in plotNVCinRS.m type "nofilt", events detected on the filtered, corrected GCaMP
+    and curves taken from the unfiltered fluorescence (fluo_nofilt) and unfiltered HbO and HbR
+    where the dataset holds them. Reproduced when the unfiltered group-average whole-brain curves
+    show the pre-peak dip and post-peak undershoot of GCaMP (as in fig2a-gcamp-dip-and-undershoot)
+    and an HbO peak after the GCaMP peak, and the Pearson correlation of filtered and unfiltered
+    group curves over -5 to 10 s is at least 0.8 for each signal (a threshold chosen here, the
+    paper says only "very similar").
+  depends_on:
+  - fig2a-gcamp-dip-and-undershoot
+- id: table1-nvc-differs-between-areas
+  statement: In Sham mice at the first acquisition, all nine NVC parameters differ significantly
+    between the eight brain areas.
+  source: Results, Neurovascular Coupling in Sham, Spontaneous GCaMP Activation, paragraph 3;
+    Table 1A (Appendix D)
+  quote: Statistical testing showed a significant difference between brain areas for all 9
+    parameters [ Table 1 (A) in Appendix D ].
+  statistics:
+  - about: GCaMP peak
+    test: repeated-measures ANOVA, Greenhouse-Geisser corrected
+    p: 5.02e-12
+    corrected: FDR (Benjamini-Hochberg), q = 2.17E-11
+    n: 17 Sham mice, 8 ROIs
+  - about: HbO peak
+    test: repeated-measures ANOVA, Greenhouse-Geisser corrected
+    p: 1.52e-09
+    corrected: FDR (Benjamini-Hochberg), q = 2.28E-09
+    n: 17 Sham mice, 8 ROIs
+  - about: HbR peak
+    test: Friedman
+    p: 2.27e-12
+    corrected: FDR (Benjamini-Hochberg), q = 2.04E-11
+    n: 17 Sham mice, 8 ROIs
+  - about: GCaMP increase
+    test: repeated-measures ANOVA, Greenhouse-Geisser corrected
+    p: 7.23e-12
+    corrected: FDR (Benjamini-Hochberg), q = 2.17E-11
+    n: 17 Sham mice, 8 ROIs
+  - about: HbO increase
+    test: Friedman
+    p: 3.66e-11
+    corrected: FDR (Benjamini-Hochberg), q = 8.22E-11
+    n: 17 Sham mice, 8 ROIs
+  - about: HbR decrease
+    test: repeated-measures ANOVA
+    p: 1.94e-06
+    corrected: FDR (Benjamini-Hochberg), q = 1.94E-06
+    n: 17 Sham mice, 8 ROIs
+  - about: delay
+    test: Friedman
+    p: 2.93e-09
+    corrected: FDR (Benjamini-Hochberg), q = 3.76E-09
+    n: 17 Sham mice, 8 ROIs
+  - about: response strength
+    test: Friedman
+    p: 4.85e-08
+    corrected: FDR (Benjamini-Hochberg), q = 5.45E-08
+    n: 17 Sham mice, 8 ROIs
+  - about: response strength increase
+    test: Friedman
+    p: 7.22e-10
+    corrected: FDR (Benjamini-Hochberg), q = 1.30E-09
+    n: 17 Sham mice, 8 ROIs
+  data: dataset
+  criterion: Sham mice, A1, the nine parameters per mouse and ROI (common method, GetSpecs), and
+    per parameter the test chosen as in StatsNVCinRS.m (Anderson-Darling, Mauchly,
+    Greenhouse-Geisser, else Friedman), BH FDR over the nine. Reproduced when q < 0.05 for all
+    nine; partially reproduced for five to eight; the test chosen for each parameter is reported
+    beside the paper's.
+- id: fig3c-gcamp-right-higher-than-left
+  statement: For every region, the right hemisphere shows a significantly higher GCaMP peak, and
+    a higher GCaMP increase, than its left homotopic counterpart.
+  source: Results, Neurovascular Coupling in Sham, Spontaneous GCaMP Activation, paragraph 4;
+    Figure 3C; Table 1B; Discussion, Left versus right brain area differences
+  quote: First, when looking at the detected spontaneous activation of GCaMP and the increase of
+    GCaMP, we see that, in all regions of interest, the right version showed a significantly
+    higher peak than its left homotopic counterpart.
+  statistics:
+  - about: GCaMP peak, ML against MR, RL against RR, SL against SR, VL against VR
+    test: Tukey-Kramer post hoc after repeated-measures ANOVA
+    p: 0.05
+    p_relation: "<"
+    n: 17 Sham mice
+  data: dataset
+  criterion: Sham mice, A1, GCaMP peak and GCaMP increase per mouse and ROI (common method); the
+    post hoc as in StatsNVCinRS.m. Table 1B gives, for peak, p = 4.65E-04 (M), 4.21E-03 (R),
+    3.24E-05 (S), 1.54E-04 (V), and for increase 9.71E-04, 2.89E-02, 1.16E-04, 2.21E-03.
+    Reproduced when, for all four homotopic pairs and both parameters, the right value is higher
+    (group median, or mean, the two readings) and the post hoc p < 0.05; partially reproduced
+    when this holds for the peak in all four pairs but not for every increase pair, or for at
+    least two pairs of each.
+  depends_on:
+  - table1-nvc-differs-between-areas
+- id: fig3c-motor-lowest-gcamp-peak
+  statement: Within each hemisphere the motor region has a significantly lower GCaMP peak than the
+    other regions, a difference that disappears when measured by the GCaMP increase.
+  source: Results, Neurovascular Coupling in Sham, Spontaneous GCaMP Activation, paragraph 4;
+    Figure 3C; Table 1B
+  quote: The left motor region was significantly lower than all other left GCaMP peaks, and the
+    same was true for the right motor region compared with the other right regions of interest.
+    This significance disappeared when measured by the amount of increase.
+  data: dataset
+  criterion: Sham mice, A1, GCaMP peak and increase per mouse and ROI, post hoc as in
+    StatsNVCinRS.m. The paper's own Table 1B does not fully support the text, ML against VL has p
+    = 0.270 for the peak, and for the increase ML against SL (0.0166), MR against SR (1.43E-05) and
+    MR against VR (0.0386) stay below 0.05; this is recorded, not corrected. Reproduced when, in
+    each hemisphere, the motor peak is lowest (median or mean) and its post hoc p < 0.05 against
+    all three other same-side regions, and none of these six comparisons is significant for the
+    increase. Partially reproduced when the motor peak is lowest in both hemispheres and
+    significantly lower than at least two of the three other regions on each side, whatever the
+    increase shows. The post hoc p-values are reported beside Table 1B's.
+  depends_on:
+  - table1-nvc-differs-between-areas
+- id: fig3c-hbo-sensory-visual-higher
+  statement: The sensory and visual areas show a larger HbO influx than the motor and
+    retrosplenial areas; by HbO increase, every sensory and visual area differs significantly from
+    every motor and retrosplenial area except the right retrosplenial area.
+  source: Results, Neurovascular Coupling in Sham, Spontaneous GCaMP Activation, paragraph 5;
+    Figure 3C; Table 1B
+  quote: In general, the sensory and visual areas show an increased HbO influx compared with the
+    motor and retrosplenial areas, where all sensory and visual areas except for the right
+    retrosplenial area differ significantly from all motor and retrosplenial areas when measured
+    by the HbO increase.
+  statistics:
+  - about: HbO increase, the 12 pairs of SL, SR, VL, VR against ML, MR, RL
+    test: Tukey-Kramer post hoc after Friedman
+    p: 0.05
+    p_relation: "<"
+    n: 17 Sham mice
+  data: dataset
+  criterion: Sham mice, A1, HbO increase per mouse and ROI (common method); Friedman post hoc as
+    in StatsNVCinRS.m (multcompare on Friedman ranks, Tukey-Kramer). In Table 1B the 12 pairs of
+    SL, SR, VL, VR against ML, MR, RL all have p < 0.05 and the 4 pairs with RR do not. Reproduced
+    when all 12 pairs have p < 0.05 with the sensory or visual value higher (median or mean, the
+    two readings); partially reproduced for 6 to 11. The four RR pairs are reported.
+  depends_on:
+  - table1-nvc-differs-between-areas
+- id: fig3c-hbr-retrosplenial-highest
+  statement: The retrosplenial area shows the highest HbR peak and the largest HbR decrease;
+    retrosplenial regions have a higher HbR peak than sensory and visual regions.
+  source: Results, Neurovascular Coupling in Sham, Spontaneous GCaMP Activation, paragraph 6;
+    Figure 3C; Table 1B; Abstract (Results)
+  quote: The retrosplenial area shows the highest peak in HbR, as well as the largest decrease.
+  statistics:
+  - about: HbR peak, RL and RR against SL, SR, VL, VR (8 pairs)
+    test: Tukey-Kramer post hoc after Friedman
+    p: 0.05
+    p_relation: "<"
+    n: 17 Sham mice
+  data: dataset
+  criterion: Sham mice, A1, HbR peak and HbR decrease per mouse and ROI (common method, the code's
+    definitions); post hoc as in StatsNVCinRS.m. In Table 1B all 8 HbR-peak pairs of RL or RR
+    against SL, SR, VL, VR have p < 0.05. "The retrosplenial area" can be read as (a) the two
+    retrosplenial ROIs ranking first and second of the eight, or (b) the retrosplenial area, its
+    two ROIs averaged, ranking first of the four areas; group values by median over mice or mean.
+    Reproduced when, under a reading, the retrosplenial area has the highest HbR peak and the
+    largest HbR decrease, and all 8 HbR-peak pairs are significant with retrosplenial higher.
+    Partially reproduced when at least 6 of the 8 pairs are, or when the post hoc part holds but
+    the ranking does not.
+  depends_on:
+  - table1-nvc-differs-between-areas
+- id: fig3c-no-hemisphere-difference-hemodynamics
+  statement: Neither HbO nor HbR shows a difference between homotopic left and right regions, in
+    peak or in increase or decrease, unlike GCaMP.
+  source: Results, Neurovascular Coupling in Sham, Spontaneous GCaMP Activation, paragraph 6;
+    Discussion, Left versus right brain area differences, paragraph 2; Table 1B
+  quote: Interestingly, neither HbO nor HbR results seem to show a difference between hemispheres,
+    whereas this difference is very apparent in the GCaMP data.
+  statistics:
+  - about: HbO peak, HbO increase, HbR peak, HbR decrease, the four homotopic pairs
+    test: Tukey-Kramer post hoc
+    p: 0.05
+    p_relation: ">"
+    n: 17 Sham mice
+  data: dataset
+  criterion: A claim of absence, judged on the paper's test, the post hoc of StatsNVCinRS.m on
+    HbO peak, HbO increase, HbR peak and HbR decrease (Sham, A1), at p < 0.05. Reproduced when none
+    of the 16 homotopic comparisons (ML-MR, RL-RR, SL-SR, VL-VR for four parameters) is
+    significant; not reproduced when any is. The right minus left median of each is reported.
+- id: fig3c-delay-retrosplenial-longest
+  statement: The delay from the GCaMP peak to the HbO peak is longest in the retrosplenial area and
+    differs significantly from the shorter delays of the sensory and visual areas; the motor
+    region does not differ significantly from any other region.
+  source: Results, Neurovascular Coupling in Sham, Spontaneous GCaMP Activation, paragraph 7;
+    Figure 3C; Table 1B
+  quote: The delay of the HbO peak compared with the GCaMP peak is the longest in the
+    retrosplenial area and differed significantly from the shorter delays of the sensory and
+    visual areas. The motor region did not differ significantly from any of the other regions.
+  statistics:
+  - about: delay, RL and RR against SL, SR, VL, VR (8 pairs)
+    test: Tukey-Kramer post hoc after Friedman
+    p: 0.05
+    p_relation: "<"
+    n: 17 Sham mice
+  data: dataset
+  criterion: Sham mice, A1, delay per mouse and ROI (GetSpecs), post hoc as in StatsNVCinRS.m.
+    Reproduced when the two retrosplenial ROIs have the longest delays (median or mean), all 8
+    retrosplenial against sensory or visual pairs have p < 0.05 (as in Table 1B), and none of the
+    13 pairs involving ML or MR has p < 0.05 (Table 1B, all 0.0547 or above). Partially
+    reproduced when at least 6 of the 8 pairs are significant, or when the retrosplenial part
+    holds but a motor pair is significant.
+  depends_on:
+  - table1-nvc-differs-between-areas
+- id: fig3c-strength-homotopic-differences
+  statement: NVC strength differs between the homotopic sensory regions and between the
+    homotopic visual regions, by peaks and by increases, and between the homotopic motor regions
+    by increase, with stronger NVC in the left regions, mirroring the GCaMP differences.
+  source: Results, Neurovascular Coupling in Sham, Spontaneous GCaMP Activation, paragraph 8;
+    Discussion, Left versus right brain area differences, paragraph 2; Table 1B
+  quote: The strength of the neurovascular coupling shows significant differences between the
+    homotopic regions of the sensory and visual areas, both when measured at the peaks and when
+    measured by increases. Furthermore, the homotopic regions of the motor cortex show a
+    significant difference when measured by increase.
+  statistics:
+  - about: response strength, SL-SR and VL-VR
+    test: Tukey-Kramer post hoc after Friedman
+    p: 0.0177
+    n: 17 Sham mice
+  - about: response strength increase, SL-SR, VL-VR and ML-MR
+    test: Tukey-Kramer post hoc after Friedman
+    p: 0.05
+    p_relation: "<"
+    n: 17 Sham mice
+  data: dataset
+  criterion: Sham mice, A1, response strength and strength of increase per mouse and ROI
+    (GetSpecs, StatsNVCinRS.m), post hoc as there. Table 1B gives SL-SR 1.77E-02 and VL-VR
+    1.77E-02 for strength, and SL-SR 3.72E-05, VL-VR 1.10E-02, ML-MR 4.31E-02 for strength of
+    increase. Reproduced when these five comparisons have p < 0.05 with the left value higher
+    (median or mean); partially reproduced for three or four.
+  depends_on:
+  - table1-nvc-differs-between-areas
+- id: fig4b-hbo-detected-curves
+  statement: Around spontaneous HbO activations the hemodynamic response is larger and the GCaMP
+    response smaller than around GCaMP activations, and HbO rises before the GCaMP curve departs
+    from zero.
+  source: Results, Neurovascular Coupling in Sham, Spontaneous HbO Activation, paragraph 2;
+    Figure 4A and 4B
+  quote: Comparing the average curves around the detected spontaneous HbO increase, a larger
+    hemodynamic but smaller GCaMP response can be seen. Furthermore, the oscillating effect of HbO
+    has disappeared in favor of an increase of HbO before the GCaMP curve shows a clear divergence
+    from zero.
+  data: dataset
+  criterion: Sham mice, A1, whole brain. Curves locked to HbO events detected as GCaMP events are
+    (common method, plotNVCinRS.m type "HbO"); GCaMP peak taken as the last local maximum before
+    the HbO peak (GetSpecs, HbO branch). Reproduced when, in the group-average curves, the HbO
+    peak is larger and the GCaMP peak smaller than in the GCaMP-locked curves, and HbO at the
+    GCaMP peak frame is already above its value 2 s earlier (the paper gives no window for "before
+    the GCaMP curve shows a clear divergence from zero"; 2 s is a choice made here); partially reproduced when the size
+    comparison holds but the timing does not.
+- id: fig8cd-detection-matches
+  statement: Over the whole brain, a detected spontaneous HbO activation is preceded within 2 s by
+    a detected GCaMP activation in 50.5% of cases (Sham 49.6%, CaCl 51.5%), and a detected GCaMP
+    activation is followed within 2 s by a detected HbO activation 10.8% of the time (Sham 10.6%,
+    CaCl 11.1%).
+  source: Results, Neurovascular Coupling in Sham, Spontaneous HbO Activation, paragraph 2;
+    Figure 8C and 8D (Appendix B)
+  quote: >-
+    On average, over the whole brain, a detected spontaneous HbO activation was preceded by a
+    GCaMP spike that went over the detection threshold in 50.5% of the cases (Sham: 49.6%, CaCl:
+    51.5%). On the other hand, detected spontaneous GCaMP activations were followed by a detected
+    HbO activation 10.8% of the time (Sham: 10.6%, CaCl: 11.1%)
+  data: dataset
+  expected:
+  - quantity: HbO activations preceded by GCaMP activation, all mice
+    value: 50.5
+    tolerance: 5.05
+    unit: "%"
+  - quantity: HbO activations preceded by GCaMP activation, Sham
+    value: 49.6
+    tolerance: 4.96
+    unit: "%"
+  - quantity: HbO activations preceded by GCaMP activation, CaCl
+    value: 51.5
+    tolerance: 5.15
+    unit: "%"
+  - quantity: GCaMP activations followed by HbO activation, all mice
+    value: 10.8
+    tolerance: 1.08
+    unit: "%"
+  - quantity: GCaMP activations followed by HbO activation, Sham
+    value: 10.6
+    tolerance: 1.06
+    unit: "%"
+  - quantity: GCaMP activations followed by HbO activation, CaCl
+    value: 11.1
+    tolerance: 1.11
+    unit: "%"
+  criterion: A1, as in NumberOfActivations.m and plotNrOfActivations.m. Events per pixel by the
+    common method for GCaMP and HbO. For each pixel, the fraction of GCaMP onsets with an HbO
+    onset in the same frame or the next 30 frames (2 s), and the fraction of HbO onsets with a
+    GCaMP onset in the 30 frames before or the same frame; onsets too close to the recording edge
+    to have a full 2 s window are skipped; pixels without both kinds of event left out. Per mouse,
+    the mean over whole-brain pixels; the group value is the mean over mice (both groups for
+    "all"). Reproduced when the six values are within tolerance; partially reproduced when the
+    two "all mice" values are and some group values are not.
+- id: fig8ef-random-matches
+  statement: With randomly timed activations (same number per pixel), random GCaMP timepoints are
+    followed by HbO activations 5.1% of the time (Sham 5.2%, CaCl 5.0%) and random HbO timepoints
+    are preceded by GCaMP activations 25.8% of the time (Sham 25.7%, CaCl 26.0%), below the
+    observed matches.
+  source: Results, Neurovascular Coupling in Sham, Spontaneous HbO Activation, paragraph 2;
+    Figure 8E and 8F (Appendix B)
+  quote: >-
+    For these random cases, random GCaMP timepoints were followed by HbO activations 5.1 % of
+    the time (Sham: 5.2%, CaCl: 5.0%), whereas random HbO timepoints were preceded by GCaMP
+    activations 25.8% [Sham: 25.7%, CaCl: 26.0%
+  data: dataset
+  expected:
+  - quantity: random GCaMP timepoints followed by HbO activation, all mice
+    value: 5.1
+    tolerance: 0.51
+    unit: "%"
+  - quantity: random GCaMP timepoints followed by HbO activation, Sham
+    value: 5.2
+    tolerance: 0.52
+    unit: "%"
+  - quantity: random GCaMP timepoints followed by HbO activation, CaCl
+    value: 5.0
+    tolerance: 0.5
+    unit: "%"
+  - quantity: random HbO timepoints preceded by GCaMP activation, all mice
+    value: 25.8
+    tolerance: 2.58
+    unit: "%"
+  - quantity: random HbO timepoints preceded by GCaMP activation, Sham
+    value: 25.7
+    tolerance: 2.57
+    unit: "%"
+  - quantity: random HbO timepoints preceded by GCaMP activation, CaCl
+    value: 26.0
+    tolerance: 2.6
+    unit: "%"
+  criterion: As fig8cd-detection-matches, with each pixel's onsets replaced by the same number of
+    frames drawn uniformly at random over the recording (NumberOfActivations.m type "random",
+    round(rand*(N-1))+1, duplicates collapsing), matched against the real onsets of the other
+    signal. The random seed is a standard choice that cannot change the outcome much; the mean of
+    10 draws is reported with its range. Reproduced when the six values are within tolerance and
+    both random "all mice" values are below the observed ones of fig8cd-detection-matches.
+  depends_on:
+  - fig8cd-detection-matches
+- id: fig8ab-gcamp-more-events
+  statement: GCaMP crossed the detection threshold about 10 times more often than HbO.
+  source: Results, Neurovascular Coupling in Sham, Spontaneous HbO Activation, paragraph 2;
+    Figure 8A and 8B (Appendix B)
+  quote: GCaMP crossed the threshold ∼ 10 times more often than HbO
+  data: dataset
+  expected:
+  - quantity: ratio of GCaMP to HbO detected activations, whole brain, A1
+    value: 10
+    tolerance: 2.5
+  criterion: A1, numbers of onsets summed over whole-brain pixels per mouse, as in
+    NumberOfActivations.m (Figure 8A and 8B). The tolerance is 25% because the paper gives the
+    ratio as approximate ("∼ 10 times"). The paper does not say how the ratio is formed; readings
+    (a) ratio of the group means of the counts; (b) mean of the per-mouse ratios; (c) median of
+    the per-mouse ratios; all mice, or Sham only. Reproduced when a reading is within tolerance.
+- id: fig9-ultrasound-diameter-change
+  statement: The right carotid artery of CaCl mice shows significantly less diameter change during
+    the heart pressure pulse than that of Sham mice.
+  source: Results, Neurovascular Coupling with Rigidified Artery, paragraph 1; Figure 9B (Appendix
+    C); Methods, Statistics, Ultrasound
+  quote: Ultrasound measurements on the diameter change of the right carotid artery were done on a
+    subset of the mice and showed significantly less diameter change during the heart pressure
+    pulse for the CaCl group
+  statistics:
+  - test: two-sample t-test
+    p: 0.04
+    n: 7 CaCl and 6 Sham mice
+  data: dataset
+  criterion: M-mode diameter change (maximum minus minimum of the diameter averaged over 2 to 3
+    heartbeat cycles), per mouse, as in the Methods (Ultrasound imaging) and USGui. Two-sample
+    t-test, CaCl against Sham. Reproduced when p < 0.05 with CaCl smaller.
+- id: table2-nvc-no-group-difference
+  statement: None of the nine NVC parameters in the right hemisphere differs between CaCl and Sham
+    mice over the three acquisitions.
+  source: Results, Neurovascular Coupling with Rigidified Artery, paragraph 1; Figure 5; Table 2
+    (Appendix G)
+  quote: Statistics show no significant difference between CaCl and Sham groups, and thus, no
+    post-hoc analysis was performed
+  statistics:
+  - about: GCaMP peak
+    test: repeated-measures ANOVA
+    p: 0.944
+    corrected: FDR (Benjamini-Hochberg), q = 0.979
+    n: 14 CaCl and 17 Sham mice
+  - about: HbO peak
+    test: repeated-measures ANOVA
+    p: 0.491
+    corrected: FDR (Benjamini-Hochberg), q = 0.979
+  - about: HbR peak
+    test: Mack-Skillings
+    p: 0.34
+    corrected: FDR (Benjamini-Hochberg), q = 0.979
+  - about: GCaMP increase
+    test: repeated-measures ANOVA
+    p: 0.979
+    corrected: FDR (Benjamini-Hochberg), q = 0.979
+  - about: HbO increase
+    test: repeated-measures ANOVA
+    p: 0.715
+    corrected: FDR (Benjamini-Hochberg), q = 0.979
+  - about: HbR decrease
+    test: Mack-Skillings
+    p: 0.543
+    corrected: FDR (Benjamini-Hochberg), q = 0.979
+  - about: delay
+    test: Mack-Skillings
+    p: 0.434
+    corrected: FDR (Benjamini-Hochberg), q = 0.979
+  - about: response strength
+    test: Mack-Skillings
+    p: 0.877
+    corrected: FDR (Benjamini-Hochberg), q = 0.979
+  - about: response strength increase
+    test: Mack-Skillings
+    p: 0.763
+    corrected: FDR (Benjamini-Hochberg), q = 0.979
+  data: dataset
+  criterion: A claim of absence, judged on the paper's test, StatsNVCinCaClvsSham.m, on the
+    right-hemisphere parameters (GetSpecs on the "Right" hemisphere mask of GetAverageCurves.m)
+    of A1 to A3; per parameter, the group term of the mixed repeated-measures ANOVA or the
+    Mack-Skillings test as the code's assumption checks choose, BH FDR over nine. Reproduced when
+    no parameter has q < 0.05; not reproduced when any does. Group medians per acquisition are
+    reported.
+- id: fig11-nvc-no-group-difference-areas
+  statement: Rigidification of the carotid artery causes no significant difference in any measured
+    NVC parameter; Figure 11 shows the parameters of every brain area for both groups over the
+    three acquisitions, without a test per area.
+  source: Figure 11 (Appendix F); Discussion, Calcium Rigidification Effect
+  quote: However, the neurovascular coupling showed no significant difference in any of the
+    measured parameters as an effect of rigidification of the carotid artery.
+  data: dataset
+  criterion: The paper reports statistics for the right hemisphere only (Table 2); for the eight
+    areas it shows boxplots (plotNVCAllAcq.m "BigROI") without a test. As a variant of
+    table2-nvc-no-group-difference, the same test is run per area; the claim is judged as there,
+    on the right hemisphere, and the per-area results are reported without deciding the outcome.
+  depends_on:
+  - table2-nvc-no-group-difference
+- id: fig6a-rsn-homotopic-retrosplenial-visual
+  statement: In all modalities homotopic seeds are strongly correlated, the two retrosplenial seeds
+    in particular; retrosplenial and visual seeds are strongly correlated with each other, and
+    visual and motor seeds weakly.
+  source: Results, Resting State Networks, paragraph 1; Figure 6A
+  quote: Homotopic seeds were strongly correlated, with the retrosplenial seeds in particular
+    showing a strong correlation in all modalities ... Retrosplenial and visual areas also tend to
+    be strongly correlated to each other, whereas weaker connectivity was found between visual and
+    motor areas.
+  data: dataset
+  criterion: Seed correlation matrices by the common method (GetSeeds, CorrMatricesAllAcq; no
+    GSR), A1, the mean over mice of each group as in Figure 6A, for GCaMP, HbO and HbR. Thresholds
+    are not in the paper; here, per modality and group, (1) the mean of the 4 homotopic pairs
+    exceeds the mean of the 24 other pairs; (2) RL-RR is among the 3 highest of the 28 pairs; (3)
+    the mean of the 4 retrosplenial-visual pairs exceeds the mean of the 4 visual-motor pairs.
+    Reproduced when all three hold in all three modalities for both groups; partially reproduced
+    when they hold in at least two modalities.
+- id: fig6a-hbr-higher-connectivity
+  statement: The general connectivity between seeds is much higher in HbR than in GCaMP or HbO.
+  source: Results, Resting State Networks, paragraph 1; Figure 6A
+  quote: The general connectivity between seeds derived from HbR is much higher than that in GCaMP
+    or HbO.
+  data: dataset
+  criterion: As fig6a-rsn-homotopic-retrosplenial-visual (A1, no GSR), the mean of the 28
+    off-diagonal correlations. Readings, (a) in the group-average matrices; (b) per mouse, HbR
+    higher than both GCaMP and HbO in most mice. Reproduced when HbR is higher than both in each
+    group under a reading; the per-modality means are reported.
+- id: fig6a-sensory-motor-gcamp-stronger
+  statement: Sensory and motor seeds are strongly correlated in GCaMP but much more weakly in the
+    hemodynamic signals.
+  source: Results, Resting State Networks, paragraph 1; Figure 6A; Discussion, Resting State
+    Networks in Sham, paragraph 2
+  quote: Interestingly, where sensory and motor seeds measured with GCaMP showed a strong
+    correlation, this correlation was a lot weaker in the hemodynamic components.
+  data: dataset
+  criterion: As fig6a-rsn-homotopic-retrosplenial-visual (A1, no GSR, group-average matrices).
+    The paper does not say which sensory-motor pairs; readings, (a) the ipsilateral pairs SL-ML
+    and SR-MR; (b) all four sensory-motor pairs. Reproduced when, under a reading and in both
+    groups, the mean sensory-motor correlation in GCaMP exceeds that in HbO and in HbR, and in
+    GCaMP it is above the median of the 28 GCaMP pairs. The Fisher-z differences per mouse are
+    reported.
+- id: table4-rsn-stable-over-time
+  statement: The correlation matrices are robust over time, with no significant difference over
+    the three acquisitions.
+  source: Results, Resting State Networks, paragraph 1; Table 4 (Appendix K)
+  quote: Last, the correlation matrices were very robust over time, with no significant difference
+    over the three acquisitions ( Table 4 in Appendix K ).
+  statistics:
+  - about: the smallest p of the 84 seed-pair tests (HbR, RR-SL); every q is 0.071 or above
+    test: Friedman test per seed pair, A1 to A3
+    p: 0.004
+    corrected: FDR (Benjamini-Hochberg) over 28 seed pairs, q = 0.071
+  data: dataset
+  criterion: A claim of absence, judged on the paper's test, CorrMatricesStatsA1A2A3.m (no GSR).
+    Per modality and seed pair, Fisher-z correlations of all mice of both groups with all three
+    acquisitions, Friedman over A1 to A3, BH FDR over the 28 pairs. Reproduced when no q < 0.05 in
+    any modality; not reproduced when any is. Uncorrected p < 0.05 counts are reported beside
+    Table 4's ten (GCaMP RL-RR; HbO ML-RR, ML-SR, MR-RR; HbR ML-RL, MR-RL, MR-RR, RL-SL, RR-SL,
+    RR-SR).
+- id: table3-rsn-no-group-difference
+  statement: No seed pair correlation differs between CaCl and Sham mice in any acquisition or
+    modality; before FDR only two GCaMP pairs at the third acquisition had p < 0.05 (RR-SR p =
+    0.049, SL-SR p = 0.028), both q = 0.554 after FDR.
+  source: Results, Resting State Networks, paragraph 2; Figure 6B; Table 3 (Appendix J)
+  quote: Statistics show no significant differences in any of the ROI pairs between the two groups
+    in any of the three acquisition times and modalities ( Tables 3 and 4 in Appendix J ). Even
+    before multiple testing correction (FDR), only two seed pairs of GCaMP data showed a p -value
+    below 0.05 in acquisition 3
+  statistics:
+  - about: GCaMP A3, RR-SR
+    test: Mann-Whitney U
+    p: 0.049
+    corrected: FDR (Benjamini-Hochberg), q = 0.554
+  - about: GCaMP A3, SL-SR
+    test: Mann-Whitney U
+    p: 0.028
+    corrected: FDR (Benjamini-Hochberg), q = 0.554
+  data: dataset
+  criterion: A claim of absence, judged on the paper's test, CorrMatricesStats.m (no GSR). Per
+    modality (GCaMP, HbO, HbR), acquisition (A1 to A3) and seed pair, Mann-Whitney U on Fisher-z
+    correlations, CaCl against Sham, BH FDR over the 28 pairs. Reproduced when no q < 0.05 in the
+    nine modality and acquisition sets; not reproduced when any is. The pairs with uncorrected p
+    < 0.05 are reported beside the paper's two.
+- id: fig13-gsr-same-conclusion
+  statement: Correlation matrices computed with global signal regression lead to the same
+    conclusion as those without.
+  source: Discussion, Resting State Networks in Sham, paragraph 3; Figure 13 (Appendix I)
+  quote: However, as global factors such as changes in LED intensity can confound the data,
+    correlation matrices after GSR are shown in Fig. 13 in Appendix I . The results for both
+    methods come to the same conclusion.
+  data: dataset
+  criterion: As table3-rsn-no-group-difference and table4-rsn-stable-over-time, on timecourses
+    after GSR (GetTimecourses.m, GSR = 1, the brain-mean regressed out per pixel). The paper gives
+    no table for GSR. Reproduced when neither test finds any q < 0.05 after GSR.
+  depends_on:
+  - table3-rsn-no-group-difference
+  - table4-rsn-stable-over-time
+- id: fig7-movement-no-group-difference
+  statement: The number of frames with movement does not differ between CaCl and Sham groups at
+    any acquisition.
+  source: Methods, Statistics, Movement; Figure 7 (Appendix A)
+  quote: >-
+    Movement did not differ significantly between groups in the GCaMP acquisitions (A1: p =
+    0.37 , A2: p = 0.39 , A3: p = 0.32 ), as tested with Kruskal–Wallis tests.
+  statistics:
+  - about: A1
+    test: Kruskal-Wallis
+    p: 0.37
+  - about: A2
+    test: Kruskal-Wallis
+    p: 0.39
+  - about: A3
+    test: Kruskal-Wallis
+    p: 0.32
+  data: dataset
+  criterion: A claim of absence, judged on the paper's test. Per mouse and acquisition, the number
+    of frames marked as moved in MovMask (MarkMovedFrames.m, treadmill signal above 0.01 after
+    removing its median, padded by 1 s each side; the count without the padding is shown as a
+    variant, since Figure 7 says "frames where the mouse was moving"); a Kruskal-Wallis test of CaCl against Sham per acquisition (CombinedMovementPlot.m). Reproduced
+    when p >= 0.05 at all three; not reproduced when any is below.
+checks:
+- date: 2026-12-09
+  kind: agent
+  model: claude-opus-5-5
+  ready: true
+  changes:
+  - table4-rsn-stable-over-time, statistics recorded p > 0.05, but Table 4 has ten uncorrected p below 0.05 (smallest 0.004, HbR RR-SL); now the smallest p with its q (0.071, the smallest q in Table 4), and the criterion lists Table 4's ten pairs.
+  - fig2-nvc-present-rest, statement said the HbO rise and HbR fall hold in every Sham mouse; the paper says this of the response and that all mice show similar dynamics, so the statement now says that. The per-mouse measure (change from the detection frame) is now marked as a choice made here.
+  - fig2b-hbo-delay-1s, the statement includes HbT but the criterion did not test it; HbT delay added, with taking its peak like the HbO peak marked as a choice made here.
+  - fig2a-gcamp-dip-and-undershoot, the -5 to -3 s reference is not in the paper; now marked as a choice made here, with values relative to 0 as a variant.
+  - fig3c-hbo-sensory-visual-higher, the threshold of 10 of 12 significant pairs for full reproduction was made up; the paper says all 12 differ (Table 1B agrees), so full reproduction now needs all 12, partial 6 to 11.
+  - fig3c-hbr-retrosplenial-highest, "among the three largest HbR decreases" and "at least 6 of the 8 pairs" were made up; the paper says the retrosplenial area has the largest decrease and Table 1B has all 8 HbR-peak pairs significant. Full reproduction now needs both; "the retrosplenial area" given its two readings (both ROIs ranking first and second, or the area with its two ROIs averaged).
+  - fig3c-delay-retrosplenial-longest, "at least 6 of the 8 pairs" was made up; Table 1B has all 8 significant, so full reproduction needs all 8 and 6 or 7 is partial.
+  - fig4b-hbo-detected-curves, the 2 s window for HbO rising before GCaMP diverges is not in the paper; now marked as a choice made here.
+  - fig11-nvc-no-group-difference-areas, statement said the areas show "no visible difference", which the paper never says; now states the paper's finding (no significant difference in any parameter) and that Figure 11 shows the areas without a test.
+  - Checker values not found (0.0177 and the Table 2 p-values 0.944, 0.491, 0.979, 0.715, 0.543, 0.877, 0.763) were all confirmed by reading; the paper prints them in E-notation in Tables 1B and 2.
+  - Open, fig3c-motor-lowest-gcamp-peak, the Results text says the motor peak is lower than all other same-side regions and that this disappears for the increase, but the paper's Table 1B has ML-VL at p = 0.270 for the peak and three increase pairs below 0.05; the criterion follows the text, so the paper's own table would only partially reproduce it.
+  - Open, fig13-gsr-same-conclusion, "the same conclusion" may also cover the Figure 6A patterns, not only the absence of group and time differences; the criterion tests the latter only.
+  - Open, the Figure 6A claims rest on thresholds for "strong", "weak" and "much higher" that the paper does not give; they are named as choices made here and cannot be taken from the paper.

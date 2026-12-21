@@ -1,0 +1,45 @@
+# Questions from attempt celotto-2020-01 (author revision after verifier round 1, 2026-12-17) about
+# the claims file claims/celotto-2020.yaml. Each is asked under docs/protocol.md, "Hand over for
+# verification", on a point the verifier reported. The attempt applied the criteria as written.
+dataset: ebrains:QFZK-FXS
+paper: doi:10.3390/mps3010014
+questions:
+- claim: fig19b-simulated-speed
+  asked: 2026-12-17
+  question: O9 gives two Down firing rates for the Toy Model, 1 and 5 spikes per neuron per second.
+    The paper gives only the ratio Up/Down = 5 and 10 neurons per pixel. Is there a basis in the
+    paper, or in its reference 29 that it cites for the ratio, for limiting the Down rate to these
+    two values, or should O9 include higher rates?
+  passage: Section 2.3, "only two options are admitted for the expected value of the Poisson
+    distribution ... μ Down ... μ Up", and the ratio paragraph citing reference 29; Table 1.
+  why: With about 10 neurons per pixel, Poisson noise sets the timing of the simulated minima, so
+    the simulated speed rises with the Down rate. Under the main reading it is 4.75 mm/s at 1 and
+    8.32 mm/s at 5, and the claim fails. Outside O9, 50 spikes per neuron per second gives 18.34 ±
+    5.90 mm/s and 100 gives 22.45 ± 8.22, both meeting the criterion, so the outcome would change.
+    The same rates make sim-excitability-map-random worse (significant structure in all 8 sets)
+    and leave fig19a-simulated-excitability-gaussian failing.
+- claim: fig13-origin-frontal
+  asked: 2026-12-17
+  question: The criterion counts the Keta1 posterior spot as present when the origin map has any
+    local maximum (3 x 3, nonzero) in the posterior medial third. On these maps that test is met in
+    both mice (Keta2, which the paper says has no spot, has 27 to 36 such maxima), so it cannot
+    tell the mice apart. Should a spot be judged relative to the map, for instance the peak of the
+    posterior medial third as a share of the map maximum, compared between the mice?
+  passage: Section 3.3, paragraph 2, "in Keta1 there was a spot of origin also in the posterior
+    cortex"; Figure 13.
+  why: The frontal part of the claim decides the outcome now. A relative test would make the
+    outcome depend on the lag rule of WaveHunt. The peak of the posterior medial third relative to
+    the map maximum is 0.490 to 0.714 in Keta1 and 0.136 to 0.286 in Keta2 with the lag reduced
+    inside waves, but 0.379 to 0.857 in Keta2 with one lag for all waves.
+- claim: fig15-excitability-skewed
+  asked: 2026-12-17
+  question: Pipeline step 5 normalizes each macro-pixel by its maximum. Section 3.1 says each
+    macro-pixel was divided by "the absolute maximum value in the pixel", which can be read as the
+    maximum of the absolute value. Should that be a reading of step 5 for the excitability claims?
+  passage: Section 3.1, paragraph 1, "for each macro-pixel the values were divided by the absolute
+    maximum value in the pixel ( F F max )"; Section 2.2, Search of minima, F/Fmax.
+  why: Transition times do not depend on it, and the excitability means change by up to a fifth,
+    so fig15-excitability-means still fails. For fig15-excitability-skewed, one of eight readings
+    under the absolute maximum (N = 3, normalization after the filter, minima in global waves) has
+    positive skewness with the median below the mean in both mice (skewness 0.154 and 0.187), which
+    would make the claim reproduced under that reading; under the maximum no reading passes.

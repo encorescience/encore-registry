@@ -1,0 +1,527 @@
+# Claims for Jercog, Ahmadian, Woodruff, Deb-Sen, Abbott & Kandel (2019), Nature Communications
+# 10, 2333, doi:10.1038/s41467-019-10139-7, on CRCNS hc-22.
+# Written by an agent (model "claude-opus-5-5", Claude Code, runner "GitHub Actions"), 2026-12-14,
+# protocol pilot-20 as stated in docs/protocol.md (Reader).
+#
+# Text read: the version of record (PMC6536526, Europe PMC full-text XML, as supplied under
+# paper/), with Results, figure legends of Figures 1 to 3, Methods and Data availability, and the
+# Supplementary Information PDF (legends of Supplementary Figures 1 to 9). No PDF of the main
+# article was supplied, so the figures were not seen. The extraction dropped the display
+# equations of the Methods (the spatial information formula, the model equation, the variance
+# explained formulas of Fig. 1a and Fig. 2c), and the last Methods paragraph ("In Fig. 2c, we
+# compared ... and") stops mid-sentence. The model equation is given in words in the Results
+# (R(x, y, H) = alpha + g cos(theta - theta_p)); the variance explained formulas are missing, and
+# the criteria that need them name readings. The Source Data file was not supplied and is not
+# used.
+#
+# Code: the paper links no analysis code (Data availability names only the Source Data file and
+# CRCNS hc-22). The fits used MATLAB fminsearch (Methods, Model fitting). Every method below is
+# from the Results, the Methods or the legends.
+#
+# Data the paper used. 12 male C57BL/6J mice, 4 to 6 months old, tetrodes in dorsal CA1 (4 mice
+# one drive of 4 tetrodes in the right hemisphere, 8 mice two drives, one per hemisphere).
+# Recorded daily, 4 sessions of 10 min per environment, over 7 to 10 days; sessions of a day
+# concatenated (40 min) per environment. Three environments about 50 cm wide with 40 cm walls
+# and a cue card at the same room orientation ("north" on the plots): A, a square with black walls,
+# white floor, ground vanilla cookie and a pellet about 10 cm from the S-E corner; B, a circle with
+# black walls and brown textured floor and cocoa puffed rice; C, a white circle without food. All
+# analyses are in Environment A unless stated (Methods, Experimental methods). 1244 neurons were
+# recorded and 697 analysed (Results, paragraph 1). Measured variables: spike times of sorted
+# units (KlustaKwik and Klusters), position of the animal from two head-stage LEDs, tracked at
+# 30 Hz (the rate follows from the 1/30 s sampling the Methods give). The data description of
+# hc-22 names the same 12 mice and three environments and gives 1326 neurons in the dataset, a
+# count the paper does not report.
+#
+# Method common to the criteria (Results, HD modulation, paragraphs 1, 3 and 4; Methods, Data
+# analysis), cited once here and referred to as "the common method".
+# - Frames kept when the animal moved faster than 4 cm/s. Cells kept when their mean rate over
+#   the 4 sessions of a day exceeds 0.1 Hz.
+# - Heading H is the direction of the displacement between two positions 1/30 s apart, measured
+#   from the room direction of the cue card. The 50 by 50 cm enclosure is divided into 10 by 10
+#   bins of 5 cm, and H into 10 bins of 36 degrees.
+# - r(x, y, H) is the mean spike count per frame in the bin times 30 (spikes per s); "firing rates
+#   ... were averaged across multiple occupancies". Open (could change the outcome a little):
+#   (a) the mean over visits of each visit's rate, as the Methods read; (b) total spikes over total
+#   time in the bin.
+# - r(x, y) is the average of r(x, y, H) over H, and R(x, y, H) = r(x, y, H)/r(x, y). Spatial bins
+#   are used only when r(x, y) > 0.5 Hz, and only bins occupied at least 500 ms on at least 4
+#   separate visits. Open: (a) the occupancy rule applies to each (x, y, H) bin, as the Results say
+#   ("each spatial and angular bin"); (b) it applies to the spatial bin, as the Methods say
+#   ("at least 500 ms in each spatial bin over at least 4 different visits"). Whether 500 ms is
+#   the total over the visits or is needed on each of the 4 visits is also open; the wording of
+#   both passages reads most naturally as the total, the main reading, with 500 ms per visit as a
+#   variant. How an angular bin that fails the rule enters the average over H is
+#   not said; the readings are to drop it from the average and from the vector sum, or to drop the
+#   whole spatial bin.
+# - HD tuning strength of a neuron. For each used spatial bin, the 10 unit vectors at the angular
+#   bin centres weighted by R(x, y, H) and summed; the length of the sum, averaged over the used
+#   spatial bins. Whether the sum is divided by the number of angular bins is not said; it does not
+#   change any comparison with the shuffle, and dividing by 10 is used as a standard choice.
+# - HD shuffle (Methods, shuffling procedure 2). The heading angles are permuted across the time
+#   samples of the session, without replacement, positions and spikes kept, 1000 times; the mean
+#   of the shuffled tuning strengths and its 95% limit per neuron. Open: the limit is (a) the 95th
+#   percentile or (b) the 97.5th percentile (upper bound of a two-sided 95% interval).
+# - Neuron selection, open. The 697 neurons "satisfied a set of minimal response and sampling
+#   criteria" not listed in full. Readings: (a) the cells above 0.1 Hz with at least one used
+#   spatial bin; (b) the cells that also meet the model-fitting rule (at least 20 used spatial bins
+#   and a range of more than 50 degrees of headings "to which the cell is responsive", Methods,
+#   Model fitting); (c) cells with more than 400 spikes in the 40 min, the place-cell rule. Each
+#   per-neuron claim is computed on each reading, and the count is reported.
+schema_version: 2
+paper: doi:10.1038/s41467-019-10139-7
+claims:
+- id: recorded-and-analysed-neurons
+  statement: 1244 neurons were recorded in dorsal CA1 of 12 mice, and 697 of them met the
+    response and sampling criteria and were analysed.
+  source: Results, HD modulation of place-cells activity, paragraph 1
+  quote: We recorded the activity of 1244 neurons in the dorsal region of both the left and right
+    hippocampi ... in 12 C57BL/J6 mice ... The analysis presented here is based on 697 neurons that
+    satisfied a set of minimal response and sampling criteria
+  expected:
+  - quantity: neurons recorded
+    value: 1244
+    tolerance: 124.4
+  - quantity: neurons analysed in Environment A
+    value: 697
+    tolerance: 69.7
+  criterion: The number of neurons analysed is counted under each reading of the neuron selection
+    in the common method; the claim holds when one reading gives a count within tolerance. The
+    recorded count is the number of distinct units over all mice. Whether 1244 counts units in
+    Environment A alone or in all three environments is not said; both are reported.
+- id: fig1a-spatial-information
+  statement: 69.5% of the neurons have significant spatial information by a circular spike-time
+    shuffle at the 95th percentile.
+  source: Results, HD modulation of place-cells activity, paragraph 2; Methods, Data analysis,
+    paragraphs 2 and 3
+  quote: Responses of most of the recorded neurons were modulated by the location of the animal
+    (Fig. 1a , left), and 69.5% had significant spatial information based on a standard shuffling
+    procedure (95th percentile significance threshold
+  expected:
+    quantity: percentage of neurons with significant spatial information
+    value: 69.5
+    tolerance: 6.95
+    unit: '%'
+  criterion: Spatial information in bits per spike, the Skaggs measure the Methods cite (ref. 22),
+    sum over spatial bins of p(x, y) (r(x, y)/rbar) log2(r(x, y)/rbar), on the 10 by 10 map of the
+    common method (the equation itself is missing from the supplied text). Whether r(x, y) here is
+    the H-averaged rate of the common method or the plain map of spikes over occupancy per spatial
+    bin, and whether the occupancy and 0.5 Hz rules apply, is not said; both maps are computed,
+    with all occupied bins. Spike trains of the
+    session circularly shifted by a random interval, 100 times; significant when the actual value
+    exceeds the 95th percentile of the shifts (Methods, Data analysis, paragraph 3). Cells with
+    fewer than 400 spikes in the 40 min are not classified (Methods). The denominator is open; the
+    readings are (a) the analysed neurons under each reading of the common method's selection,
+    (b) the cells with more than 400 spikes; (c) all recorded neurons above 0.1 Hz (the sentence
+    begins with "most of the recorded neurons"). Holds when one reading gives a percentage within
+    tolerance.
+- id: fig1a-place-variance-small
+  statement: Place tuning accounts for a relatively small part of the variance of the activity,
+    typically under 50% and often much less, even for the most significant neurons.
+  source: Results, HD modulation of place-cells activity, paragraph 2; Figure 1a, right
+  quote: Even for the most significant neurons, place tuning accounts for a relatively small
+    percentage of the variance of the recorded activity (typically <50% and often considerably less
+  criterion: The variance explained by place, per neuron, measures how well r(x, y) explains
+    r(x, y, H) over the used bins (Methods, Statistical test for modeled data, paragraph 1); its
+    formula is missing from the supplied text. Readings are (a) 1 minus the sum of squares of
+    r(x, y, H) - r(x, y) over the sum of squares of r(x, y, H) minus its mean, over the used
+    (x, y, H) bins; (b) the same on the spike counts per frame, the prediction for a frame being
+    r(x, y) of its spatial bin divided by 30, over the kept frames in used bins. The paper sets no
+    summary for "typically"; fixed here, holds when, under one reading, the median over the
+    analysed neurons is below 50%, and so is the median over the neurons with significant spatial
+    information (fig1a-spatial-information), the "most significant neurons".
+- id: fig1d-hd-tuning
+  statement: 46% of the neurons have heading-direction tuning stronger than the 95% limit of the
+    heading shuffle, and 78% have tuning above the mean of the shuffle, a significant population
+    effect.
+  source: Results, HD modulation of place-cells activity, paragraph 4; Figure 1d; Methods,
+    Statistical test for modeled data, paragraph 3
+  quote: In this analysis, 46% of the recorded neurons had statistically significant (outside the
+    95% confidence interval) HD modulation (Fig. 1d ). In addition, 78% of the cells had HD
+    modulation greater than the average for the shuffled data
+  statistics:
+  - test: chi-square goodness-of-fit test
+    p: 6.0e-14
+  expected:
+  - quantity: percentage of neurons with HD tuning above the 95% shuffle limit
+    value: 46
+    tolerance: 4.6
+    unit: '%'
+  - quantity: percentage of neurons with HD tuning above the mean shuffle
+    value: 78
+    tolerance: 7.8
+    unit: '%'
+  criterion: Tuning strength and shuffle as in the common method, on each reading of its
+    neuron selection and of its 95% limit. The Methods give 77% for the second value (shuffling
+    procedure 2); 78% is kept, and 77% lies within its tolerance. The chi-square test compares the
+    "distributions in the X and Y axes" of Fig. 1d (actual against mean shuffled strengths); the
+    bins are not given. Readings are (a) a chi-square goodness-of-fit of the histogram of actual
+    strengths against the histogram of mean shuffled strengths, 10 equal bins over their joint
+    range; (b) a chi-square test of the count of neurons above against below the diagonal against
+    an even split. Holds when both percentages are within tolerance under one reading and the
+    chi-square test gives p < 0.001 under one of its readings.
+- id: supfig3-angular-sampling
+  statement: The HD tuning does not come from uneven angular sampling; leaving out spatial bins
+    with poor or biased heading coverage increases the tuning strength.
+  source: Results, HD modulation of place-cells activity, paragraph 5; Supplementary Figure 3
+  quote: we found that omitting spatial bins with poor angular sampling or biased distributions of
+    heading angles from the analysis actually increases HD tuning (Supplementary Fig. 3 )
+  criterion: Per spatial bin, the uniformity of the headings of the animal's visits; the measure is
+    not given. Readings are (a) one minus the resultant length of the headings in the bin; (b) the
+    entropy of the 10-bin heading histogram. Spatial bins are ranked by uniformity and the tuning
+    strength of the common method recomputed with the top 10%, 20%, and so on to 100% of bins
+    (Supplementary Fig. 3b). The paper sets no test; fixed here, holds when, under one reading, the population mean strength with the
+    top 10% of bins exceeds that with all bins, and the mean decreases overall as bins are added
+    (Spearman correlation between the percentage included and the mean below zero).
+- id: supfig4-time-shift
+  statement: HD tuning falls when headings are shifted in time against position and spikes by more
+    than a few hundred milliseconds, so the tuning depends on the actual pairing of heading and
+    location.
+  source: Results, HD modulation of place-cells activity, paragraph 5; Supplementary Figure 4
+  quote: The HD tuning in these surrogate data decreases when the temporal shift is greater than a
+    few hundred milliseconds (Supplementary Fig. 4 )
+  criterion: Headings shifted circularly over the session against positions and spikes (Methods,
+    shuffling procedure 1), at shifts from -0.15 to +5 s (Supplementary Fig. 4); the steps are not
+    given and are taken as every frame to 0.5 s, then every 0.5 s, a standard choice. The
+    population mean tuning strength of the common method at each shift. The paper sets no test;
+    fixed here, holds when the mean at
+    every shift of 0.5 s or more is below the mean at zero shift.
+- id: fig1f-not-behavioural
+  statement: The preferred-heading maps are not explained by the animal's motion; only 13.4% of
+    neurons have maps significantly correlated with the velocity direction and 11.2% with the
+    direction of motion, against 5% expected by chance.
+  source: Results, HD modulation of place-cells activity, paragraph 5; Figure 1e and 1f;
+    Supplementary Figure 5; Methods, shuffling procedure 3
+  quote: with only 13.4% of neurons being significantly different from shuffle (outside the 95%
+    confidence interval, so 5% would be expected; Supplementary Fig. 5 ). We did an additional
+    analysis for the correlation of HD with the animal's direction of motion and obtained similar
+    results (11.2% of cells significantly different from shuffle
+  expected:
+  - quantity: percentage of neurons correlated with velocity direction
+    value: 13.4
+    tolerance: 1.34
+    unit: '%'
+  - quantity: percentage of neurons correlated with direction of motion
+    value: 11.2
+    tolerance: 1.12
+    unit: '%'
+  criterion: Per neuron and spatial bin, the preferred heading vector of the common method against
+    the animal's mean velocity vector and mean unit heading vector in the bin. The measure is open
+    between (a) the dot product, summed over bins (Results) and (b) the correlation per bin,
+    averaged over bins (Methods, shuffling procedure 3), taken as the cosine of the angle between
+    the two vectors. Significant when the actual value lies below the 2.5th or above the 97.5th
+    percentile of 1000 heading shuffles (Methods). The Fig. 1f legend gives 13.4% for direction of
+    motion, the Results and Supplementary Fig. 5 give 13.4% for velocity; the pairing of the two
+    numbers with the two measures is open, and the claim holds when both values are within
+    tolerance under one pairing and one reading.
+- id: fig2b-rh-tuning
+  statement: With the fitted reference points, 86% of neurons have reference-heading tuning above
+    the mean of the shuffle and 56% above its 95% limit, a significant population effect.
+  source: Results, Model of HD modulation relative to a reference point, paragraph 2; Figure 2b;
+    Methods, Statistical test for modeled data, paragraph 4
+  quote: Most of the neurons (86%) showed greater RH tuning strength for actual than for shuffled
+    data, and 56% show a significant tuning (outside the 95% confidence interval; Fig. 2b )
+  statistics:
+  - test: chi-square goodness-of-fit test
+    p: 4.0e-15
+  expected:
+  - quantity: percentage of neurons with RH tuning above the mean shuffle
+    value: 86
+    tolerance: 8.6
+    unit: '%'
+  - quantity: percentage of neurons with RH tuning above the 95% shuffle limit
+    value: 56
+    tolerance: 5.6
+    unit: '%'
+  depends_on:
+  - model-fit
+  criterion: RH tuning strength is the vector sum and averaging of the common method applied with
+    the reference-heading angle theta in place of H, at the fitted reference point (Results). How
+    theta is binned is not said; readings are (a) theta computed per spatial and angular bin from
+    the bin centres, the R values summed into the vectors at those angles; (b) theta per frame,
+    rebinned into 10 bins of 36 degrees. The shuffle permutes headings as in the common method,
+    with the reference point kept. Whether the model is refitted to each shuffle is not said;
+    the readings are to keep the fitted point, or to refit. The chi-square readings are those of
+    fig1d-hd-tuning. Holds when both percentages are within tolerance under one reading and the
+    chi-square test gives p < 0.001.
+- id: model-fit
+  statement: Each neuron's directional modulation is fitted by R = alpha + g cos(theta - theta_p),
+    where theta is the angle between the heading and the line to a reference point, with four
+    fitted parameters (g, theta_p and the two coordinates of the reference point).
+  source: Results, Model of HD modulation relative to a reference point, paragraph 1; Methods,
+    Model fitting
+  quote: Specifically, we considered the model R ( x, y, H ) = α + g* cos( θ − θ p ), where we fit 4
+    parameters for each neuron
+  criterion: A method claim used by the claims that follow. Fitted neurons have at least 20 used
+    spatial bins and a range of responsive headings of more than 50 degrees (Methods, Model
+    fitting); "responsive" is not defined, and the readings are (a) the span of angular bins with
+    an occupied, used R value; (b) the span of angular bins with R above zero. theta is the angle
+    from the line to the reference point (Methods, theta = arctan((Yref - y)/(Xref - x)), taken as
+    the four-quadrant angle) to the heading H. alpha, per spatial bin, makes the mean of the model
+    over the bin's used angular bins equal to 1 (Results). Squared differences between model and
+    R summed over all used bins, minimized with an unconstrained Nelder-Mead search (MATLAB
+    fminsearch, Methods), started at g = 0, theta_p = 0 and the reference point at the
+    rate-weighted centre of mass of the place map; the model is held above 0 (Methods), taken as a
+    large penalty when any model value is 0 or less. Reported, not judged, is the number of
+    neurons fitted and the share that converge.
+- id: fig2cd-variance-increase
+  statement: Adding reference-heading modulation to place tuning increases the variance explained
+    by up to a factor of 0.6, with a mean fractional increase of 0.12.
+  source: Results, Model of HD modulation relative to a reference point, paragraph 2; Figure 2c and
+    2d
+  quote: The RH modulation of the model increased the variance explained for the recorded neurons
+    by up to a factor of 0.6, with an average fractional increase of 0.12 (Fig. 2d )
+  expected:
+  - quantity: mean fractional increase in variance explained
+    value: 0.12
+    tolerance: 0.012
+  - quantity: largest fractional increase in variance explained
+    value: 0.6
+    tolerance: 0.06
+  depends_on:
+  - model-fit
+  - fig1a-place-variance-small
+  criterion: The fractional change is the change in variance explained due to RH modulation divided
+    by the variance explained by place alone (Figure 2d legend). The model's prediction of
+    r(x, y, H) is r(x, y) times the fitted R; the variance explained formulas are missing from the
+    supplied text and follow the readings of fig1a-place-variance-small. Over the fitted neurons.
+    Holds when both values are within tolerance under one reading.
+- id: other-environments-similar
+  statement: Fits in the two other environments give similar percentages of tuned neurons, so
+    reference-heading modulation is a general property and not specific to one environment.
+  source: Results, Model of HD modulation relative to a reference point, paragraph 2
+  quote: We found similar percentages when we performed fits of data from two other environments
+  depends_on:
+  - fig1d-hd-tuning
+  - fig2b-rh-tuning
+  criterion: The paper gives no numbers for Environments B and C. The analyses of fig1d-hd-tuning
+    and fig2b-rh-tuning are repeated on B and C with the same rules (the circular arenas binned on
+    the same 10 by 10 grid of 5 cm). "Similar" is fixed here, as the paper sets no bound; holds
+    when, in both B and C, the four percentages (HD and RH, above the mean and above the 95% limit)
+    are each within 10 percentage points of the Environment A values computed in this attempt,
+    and partially holds when this is so in one of the two.
+- id: fig3b-preferred-angle-zero
+  statement: Preferred reference-heading angles are highly peaked around zero, so modulation is
+    largest when the animal heads toward the reference point.
+  source: Results, Distribution of reference points relative to the spatial enclosure, paragraph
+    1; Figure 3b
+  quote: Preferred RH angles are highly peaked around zero (Fig. 3b ), which means that the maximum
+    modulation occurs when the animal is heading toward the reference point
+  depends_on:
+  - model-fit
+  criterion: The paper reports no test. theta_p of the fitted neurons wrapped to -180 to 180
+    degrees, without changing the sign of g. Fixed here; holds when the 36-degree bin centred on
+    zero is the most populated of 10 bins and a V-test toward zero gives p < 0.05.
+- id: fig3a-negative-modulation
+  statement: Most modulation strengths g are positive, but 38% of neurons have negative g, so their
+    rate is most suppressed when heading toward the reference point.
+  source: Results, Distribution of reference points relative to the spatial enclosure, paragraph
+    1; Figure 3a
+  quote: However, the modulation strengths for 38% of the neurons are negative (Fig. 3a ), which
+    means in this case that the rate is maximally suppressed
+  expected:
+    quantity: percentage of fitted neurons with negative g
+    value: 38
+    tolerance: 3.8
+    unit: '%'
+  depends_on:
+  - model-fit
+- id: fig3c-reference-point-locations
+  statement: Reference points lie inside the enclosure for 64% of neurons, outside but near it for
+    7%, and at distal locations for 29%.
+  source: Results, Distribution of reference points relative to the spatial enclosure, paragraph
+    1; Figure 3c and 3d; Supplementary Figure 7
+  quote: Reference points for 64% of the neurons were inside the enclosure, 7% are outside but near
+    the enclosure, and 29% were distal
+  expected:
+  - quantity: percentage of reference points inside the enclosure
+    value: 64
+    tolerance: 6.4
+    unit: '%'
+  - quantity: percentage of reference points outside but near the enclosure
+    value: 7
+    tolerance: 0.7
+    unit: '%'
+  - quantity: percentage of reference points at distal locations
+    value: 29
+    tolerance: 2.9
+    unit: '%'
+  depends_on:
+  - model-fit
+  criterion: Inside is within the 50 by 50 cm square. The bound between near and distal is open;
+    the Methods (shuffling procedure 5) say distal is beyond 150 cm, and Fig. 3d collapses distal
+    points onto a circle of 150 cm diameter. Readings are (a) distal when farther than 150 cm from
+    the centre of the enclosure; (b) farther than 75 cm. Holds when the three percentages are
+    within tolerance under one reading.
+- id: significant-cells-same-parameters
+  statement: The model parameters of neurons significant in Fig. 1d or 2b have the same ranges and
+    distributions as those of the other neurons.
+  source: Results, Distribution of reference points relative to the spatial enclosure, paragraph
+    1; Figure 3a
+  quote: Model parameters for cells marked as statistically significant in Fig. 1d or 2b showed the
+    same ranges and distributions as for all other neurons
+  depends_on:
+  - model-fit
+  - fig1d-hd-tuning
+  - fig2b-rh-tuning
+  criterion: A claim of absence for which the paper names no test. Fixed here; for g, theta_p and
+    the distance of the reference point from the centre, the significant neurons against the
+    others by a two-sided Kolmogorov-Smirnov test (Kuiper test for theta_p) at p < 0.05. Holds when
+    none of the three differs; the medians are reported either way.
+- id: fig3f-distal-south-east
+  statement: Distal reference points are concentrated in one direction, toward the S-E, which
+    coincides with the exit door of the room; reference points within the box show no angular
+    preference.
+  source: Results, Distribution of reference points relative to the spatial enclosure, paragraph
+    2; Figure 3d to 3f; Methods, shuffling procedure 5
+  quote: The distal reference points we extracted show an angular preference (Fig. 3d–f ), with the
+    density peaking at a direction that coincides with the exit door of the experimental room
+  statistics:
+  - about: distal reference point directions against surrogates
+    test: paired sample t test
+    p: 0.05
+    p_relation: "<"
+  depends_on:
+  - fig3c-reference-point-locations
+  criterion: Surrogate reference points are drawn "with the same distribution as the original
+    data" (Methods, procedure 5); readings are (a) the actual distances from the centre kept, with
+    angles drawn uniformly; (b) points drawn uniformly within the box and uniformly in angle beyond
+    it, in the actual numbers. Circular histograms of the angles from the centre of the box, for
+    points within the box and for distal points (the distal bound read as in
+    fig3c-reference-point-locations), against the 2.5 to 97.5 percentile band of 1000 surrogates;
+    the bin count is not given, and 10 bins of 36 degrees (as for headings) is used as a standard
+    choice. Directions use the room frame with the cue card north. Holds when, under one reading,
+    a distal bin whose centre lies between south and east (90 to 180 degrees clockwise from north)
+    is above the band, and no bin of the within-box histogram is. The paper's paired t test is not
+    specified enough to repeat.
+- id: fig3e-no-central-clustering
+  statement: Reference points inside the enclosure are denser near the centre, but this
+    concentration is not statistically significant.
+  source: Results, Distribution of reference points relative to the spatial enclosure, paragraph
+    2; Figure 3e; Methods, shuffling procedure 4
+  quote: In contrast to the distal reference points, the distribution of proximal reference points
+    ... have a higher density near the center of the arena than near its edges. This difference does
+    not reach statistical significance
+  depends_on:
+  - fig3c-reference-point-locations
+  criterion: A claim of absence, judged on the paper's test (Methods, procedure 4). Which points
+    enter is open; the Results and the Methods speak of points within the box, the Fig. 3e legend of
+    points "inside and near the enclosure". Readings are (a) points within the box, the main
+    reading; (b) points within the box or near it, as a variant. The density map
+    of these reference points on the 10 by 10 grid of the box, smoothed with a Gaussian kernel of
+    2-bin half width (10 cm); the same for surrogate sets of as many points placed uniformly in the
+    box. Holds when no bin of the actual map lies above the 95th percentile of the surrogates for
+    that bin; not reproduced when any does. The number of surrogates is not given and 1000 is
+    used, as in the paper's other shuffles. "Half width" is read as the standard deviation, with
+    the half width at half maximum as a variant. The ratio of central to edge density is reported.
+- id: fig3g-no-place-reference-correlation
+  statement: The location of a neuron's reference point is not correlated with the centre of its
+    place field (r = -0.05 for x, r = -0.03 for y), so place and reference-heading tuning use
+    different reference systems.
+  source: Results, Distribution of reference points relative to the spatial enclosure, paragraph
+    2; Figure 3g; Methods, shuffling procedure 6
+  quote: Correlations were around zero with no significant p value (Pearson's correlation
+    coefficient r = −0.05, p val = 0.27 for x coordinate, and r = −0.03, p val = 0.52 for y
+    coordinate)
+  statistics:
+  - about: x coordinate
+    test: Pearson correlation
+    statistic: r = -0.05
+    p: 0.27
+  - about: y coordinate
+    test: Pearson correlation
+    statistic: r = -0.03
+    p: 0.52
+  - about: shuffle of neuron index, 2.5 to 97.5 percentile of r
+    ci:
+      level: 0.95
+      low: -0.13
+      high: 0.13
+  expected:
+  - quantity: Pearson r, x of reference point against x of place-field centre
+    value: -0.05
+    tolerance: 0.13
+  - quantity: Pearson r, y of reference point against y of place-field centre
+    value: -0.03
+    tolerance: 0.13
+  depends_on:
+  - model-fit
+  criterion: A claim of absence, judged on the paper's test. Pearson correlation per coordinate
+    between reference point and place-field centre of mass; holds when neither has p < 0.05 and
+    both r lie within the 2.5 to 97.5 percentile band of correlations after shuffling the neuron
+    index (1000 shuffles, a standard number). Tolerance on r is the half width of the paper's
+    shuffle band. Which neurons enter is open; the Results speak of reference points "within the
+    enclosure", Fig. 3g of "each neuron". Readings are (a) neurons with reference points inside the
+    box; (b) all fitted neurons. The centre of mass is the rate-weighted mean of the bin centres
+    of r(x, y).
+- id: supfig9-distal-all-environments
+  statement: In all three environments the distal reference points concentrate toward the
+    south-east of the room, the direction of the exit door, while reference points within and near
+    the arenas show no bias.
+  source: Supplementary Figure 9a and 9b
+  quote: Distribution of reference point at distal locations displays a concentration toward the
+    south-east direction of the room for all three arenas. This direction coincides with the exit
+    door of the experimental room
+  depends_on:
+  - fig3f-distal-south-east
+  - other-environments-similar
+  criterion: The test of fig3f-distal-south-east, repeated in Environments B and C. Holds when the
+    south-east concentration is found in all three; partially when in two.
+- id: supfig9c-global-remapping
+  statement: Place-field locations of the same neuron are random between environments (global
+    remapping).
+  source: Supplementary Figure 9c
+  quote: Place-field locations are completely random between environments, corresponding to global
+    remapping
+  depends_on:
+  - other-environments-similar
+  criterion: The paper reports no test. Fixed here, following the paper's own index shuffle
+    (Methods, procedure 6); for each pair of environments, over neurons fitted in both, the mean
+    distance between a neuron's place-field centres of mass in the two environments against the
+    same mean after shuffling the neuron index 1000 times. Holds when, for every pair, the actual
+    mean lies inside the 2.5 to 97.5 percentile band. Centres in the circular arenas are taken in
+    the same room coordinates as in the square one.
+- id: supfig9d-reference-point-stability
+  statement: Only a subset of neurons, about 40%, have reference points less than 50 cm apart
+    between any two environments.
+  source: Supplementary Figure 9d
+  quote: Only a subset of neurons (~40%) have reference point less than 50 cm separated between any
+    two environments
+  expected:
+    quantity: percentage of neurons with reference points under 50 cm apart across environments
+    value: 40
+    tolerance: 4
+    unit: '%'
+  depends_on:
+  - other-environments-similar
+  criterion: Over neurons fitted in at least two environments. "Between any two environments" is
+    open; readings are (a) under 50 cm for at least one pair; (b) under 50 cm for every pair the
+    neuron was fitted in; (c) the share over all neuron and pair combinations. Holds when one
+    reading is within tolerance.
+- id: cutoff-robustness
+  statement: The results do not change when the 0.5 Hz rate cutoff for spatial bins is lowered to
+    0.1 Hz.
+  source: Results, HD modulation of place-cells activity, paragraph 3; Methods, Model fitting
+  quote: We also reproduced the same results with lower thresholds of minimum firing rate (0.1 Hz)
+    than the standard 0.5 Hz cutoff
+  depends_on:
+  - fig1d-hd-tuning
+  - fig2b-rh-tuning
+  criterion: The analyses of fig1d-hd-tuning and fig2b-rh-tuning repeated with r(x, y) > 0.1 Hz.
+    "The same results" is fixed here, as the paper sets no bound; holds when the four percentages
+    are each within 10 percentage points of their values at 0.5 Hz.
+checks:
+- date: 2026-12-14
+  kind: agent
+  model: claude-opus-5-5
+  ready: true
+  changes:
+  - common method, occupancy rule. The file fixed 500 ms as the total over visits, which neither the Results nor the Methods say; now open, total as the main reading and 500 ms per visit as a variant.
+  - fig1a-spatial-information. The map used for spatial information (H-averaged or plain occupancy map) and whether the bin rules apply are not given in the Methods; both maps are now named. Added all recorded neurons as a denominator reading, since the sentence opens on the recorded neurons.
+  - fig1a-place-variance-small. Reading (b) of the variance explained (on R) gives about zero by construction and is not a reading of the text; replaced with the variance of the frame spike counts. The median rule is now marked as fixed here, and it is also applied to the neurons with significant spatial information, as the statement is about the most significant neurons.
+  - fig1d-hd-tuning. Removed n of 697 from the chi-square entry; the paper gives no n for the test.
+  - supfig3-angular-sampling and supfig4-time-shift. The decision rules are the file's own; now marked as fixed here, since the paper reports no test.
+  - fig1f-not-behavioural. Removed the condition "well below a third of the neurons", a bound the paper does not set and the tolerances already cover.
+  - fig3e-no-central-clustering. The Fig. 3e legend speaks of points inside and near the enclosure, the Results and Methods of points within the box; the set of points is now open, within the box as the main reading.
+  - open. The variance explained formulas (Fig. 1a, Fig. 2c) and the spatial information equation are missing from the supplied text; the readings stand in for them until the PDF of the article is read.
+  - open. The pairing of 13.4% and 11.2% with velocity and direction of motion differs between the Results and the Fig. 1f legend on one side and the Methods and Supplementary Fig. 5 on the other; the claim allows either pairing.
+  - open. The paper's paired t test for distal reference point directions (fig3f-distal-south-east) is not specified enough to repeat; the claim is judged on the percentile band of Methods procedure 5.

@@ -1,0 +1,33 @@
+questions:
+- claim: fig2ab-spectral-peaks
+  question: The criterion looks for the VISp-only narrow-band gamma peak within 55 +- 5.5 Hz, a
+    window of 49.5 to 60.5 Hz that includes 60 Hz. The paper marks the peak at 55 Hz and names 60
+    Hz as mains and screen refresh. Should peaks at 60 Hz be left out of this window, for example by
+    ending it below 59.5 Hz?
+  passage: 'Results, Visual cortical LFPs comprise theta, gamma, and 1/f, paragraph 1, "only VISp
+    shows an additional narrow-band gamma peak at ~55 Hz"; Figure 2a legend, "a 55 Hz gamma peak
+    (blue vertical line)".'
+  why: In this attempt every area other than VISp has a residual peak at exactly 60.0 Hz with
+    relative prominence 0.51 to 0.71, so the VISp-only part fails under the window as written. With
+    60 Hz left out, only VISp has a peak of relative prominence at least 0.25 between 45 and 58 Hz
+    (53.3 Hz, 0.61 knee fit and 0.75 fixed fit), and the claim would be reproduced. The verifier of
+    round 1 reported that the window misreads the paper.
+- claim: fig5a-packet-duration
+  question: Reading (b) of the criterion describes the code as keeping one connected component per
+    trial (component_lengths |> last, fig5.jl:73-82). At the claims file's commit the code labels
+    each channel's time series and each time point's depth profile separately (mapslices over
+    dims 1 and 2), so it keeps the last run of masked samples per channel and trial for duration
+    and the last run of masked channels per time point and trial for width, not one 2D component
+    per trial. component_lengths also counts the background, so a slice with no run gives the
+    whole slice's length. Should reading (b) be stated as these per-slice runs, and should slices
+    with no packet be counted at the full slice length, as the code computes it, or left out?
+  passage: 'fig5.jl:68-98 at commit 2acf9b4e, "Δt = mapslices(m; dims = 1) do m ... cs =
+    Images.ImageMorphology.label_components(m); c =
+    Images.ImageMorphology.component_lengths(cs) |> last" and "Δx = mapslices(m; dims = 2) do m
+    ..."; Methods, gamma packets, "we identified connected components of the packet mask to infer
+    total packet durations and spatial widths from their bounding boxes".'
+  why: The outcomes of fig5a-packet-duration and fig5b-packet-width turn on it. Here, the per-slice
+    runs with empty slices counted at full length give 37.9 ms and 494 um (387 um after onset, 500
+    um after offset), within the paper's values; with empty slices left out they give 22.9 ms and 95
+    um; the 2D components of the Methods give 25.0 ms and 116 um. 57% of trial time points have no
+    masked channel, so most of the code's width comes from empty time points.

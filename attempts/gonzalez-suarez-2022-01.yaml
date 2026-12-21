@@ -1,0 +1,545 @@
+schema_version: 3
+id: gonzalez-suarez-2022-01
+datasets:
+- archive: dandi
+  id: 000296
+  version: 0.220805.1724
+  doi: 10.48324/dandi.000296/0.220805.1724
+  relation: primary
+paper: doi:10.1016/j.cub.2022.06.075
+date: '2026-12-09'
+entry: gonzalez-suarez-2022
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-5
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/48236785822
+inputs:
+- what: The paper's modelling code, read for the toy and circuit models, and its averaged, deconvolved kernels (CircuitModel/filterData_200ms_deconv_20220206.mat,
+    filterData_250ms_deconv_20220206.mat, filterData_300ms_deconv_20220206.mat), the variant of method M that the
+    claims file names, used for the circuit-model claims because no kernel can be extracted from the dataset.
+  source: https://github.com/ClarkLabCode/TimingModels at commit 100bb2f52cb9628477c3883e4b17774b0b244e67
+outcomes:
+- claim: fig1d-pure-delay-peak
+  outcome: reproduced
+  notebook: reproduce_gonzalez_suarez_2022.ipynb
+  output: claim:fig1d-pure-delay-peak
+  notes: With pure delays of 75, 100 and 125 ms, Gaussian spatial filters and A = 6, the ND response of the periodic
+    model is exactly 0 over a band of velocities whose midpoint is 65, 50 and 40 deg/s, within one 5 deg/s step
+    of 5 deg divided by the delay (66.7, 50 and 40). The isolated-point variant gives bands at 65 to 70, 50 and
+    40 deg/s. Taking the lowest velocity of the periodic band gives 60, 45 and 40 deg/s, which puts the 75 ms delay
+    6.7 deg/s from its target. The periodic model has a second zero band at 460 to 470, 345 to 355 and 280 deg/s.
+  deviations:
+  - With A = 6 the rectified ND response is 0 over a band, so the lowest ND response is a tie over several velocities.
+    The tie is broken by the band's midpoint, the velocity where the delayed inhibition coincides with excitation,
+    which is the paper's reasoning (Results, Delays tune direction-selective signals, paragraph 2); the lowest velocity
+    of the band is shown as well (protocol, reader step 3, ties).
+  - The second zero band of the periodic model at high velocity is a tie too; the low band is taken, as the isolated
+    point, which the Figure 1D legend calls 'a moving point', has only that band.
+  - The time grid (at least 4000 samples per period, at most 0.05 ms apart) is a standard numerical choice.
+- claim: fig1j-excitatory-tau
+  outcome: partially_reproduced
+  notebook: reproduce_gonzalez_suarez_2022.ipynb
+  output: claim:fig1j-excitatory-tau
+  notes: With A = 6 (Methods) the ND response never exceeds the PD response, PD responses fall from their peak toward
+    500 deg/s, and the PD center of mass is ordered 20 > 40 > 60 ms (117.7, 81.2 and 68.0 deg/s), as is the PD response
+    at 200 deg/s. But the PD responses are 0 above 345, 215 and 175 deg/s, so at 500 deg/s all three are 0 and cannot
+    be ordered, and at 31, 57 and 65 velocities ND and PD are both 0, so ND is not below PD there. With A = 2 (code)
+    the PD responses at 500 deg/s are ordered (0.00264, 0.00048, 0) and so are the centers of mass (231.5, 183.6,
+    148.9 deg/s); ND and PD are both 0 at 490 to 500 deg/s for 60 ms. Summing 10 periods each side, as the code
+    does, changes no comparison.
+  deviations:
+  - The criterion's test at 500 deg/s cannot separate the filters under the Methods' A = 6, as every PD response
+    there is 0; the outcome is partial because the faster-filter effect is present at the velocities where the model
+    responds (center of mass, 200 deg/s) and fails only the 500 deg/s test.
+  - The periodic sums run until the kernels decay (the Methods' infinite sum); the code's truncation at M = 10 is
+    shown as a variant.
+- claim: fig1m-inhibitory-tau
+  outcome: partially_reproduced
+  notebook: reproduce_gonzalez_suarez_2022.ipynb
+  output: claim:fig1m-inhibitory-tau
+  notes: With A = 6 the PD center of mass is ordered 75 > 100 > 125 ms (95.1, 81.2 and 72.5 deg/s), as is the PD
+    response at 200 deg/s (0.000697, 0.000107, 0.0000009), but the PD responses at 500 deg/s are all 0, so the criterion's
+    ordering at 500 deg/s fails. With A = 2 (code) both orderings hold (0.00087, 0.00048, 0.00026 at 500 deg/s;
+    196.7, 183.6, 173.7 deg/s).
+  deviations:
+  - As for fig1j-excitatory-tau, every PD response at 500 deg/s is 0 under A = 6, so that part of the criterion
+    fails through ties at zero; the effect is present at the velocities where the model responds.
+- claim: figs1-spatial-and-isolated
+  outcome: partially_reproduced
+  notebook: reproduce_gonzalez_suarez_2022.ipynb
+  output: claim:figs1-spatial-and-isolated
+  notes: With A = 6 and Gaussian spatial filters of FWHM 5 deg, the center-of-mass orderings hold (71.3, 53.1, 44.8
+    deg/s for tau_exc 20, 40, 60; 62.6, 53.1, 46.8 for tau_inh 75, 100, 125) but all PD responses at 500 deg/s are
+    0. For an isolated point the excitatory orderings hold (0.394, 0.221, 0.154 at 500 deg/s), while the inhibitory
+    time constant changes nothing (0.221 for 75, 100 and 125 ms), so the inhibitory orderings fail; dividing by
+    the passage time gives the same orderings. With A = 2 the isolated point orders 125 > 75 = 100 ms at 500 deg/s,
+    the reverse of the claim, and with spatial filters the PD responses at 500 deg/s are 0 for tau_exc 40 and 60
+    ms and every tau_inh.
+  deviations:
+  - The isolated point's 'mean response' (Figure S1C-D legend) is read as the time integral of the response, the
+    mean over a fixed window; dividing by the time to cross one period is shown and gives the same orderings.
+  - The spatial filter uses a temporal width of sigma / v in milliseconds, as the Methods define it; the code's
+    width, in seconds read as milliseconds, is run as a variant and matches the model without spatial filter to
+    within 0.1 deg/s in center of mass.
+- claim: fig2e-kernel-order
+  outcome: blocked
+  blocked_by: data_missing
+  notes: 'The dataset holds no stimulus: every one of its 1278 files has one movie and nothing under stimulus, processing,
+    intervals or analysis (finding-no-stimulus). Kernels are regressions of each neuron''s response on the stochastic
+    flicker that drove it (Methods, Filter extraction); the flicker sequence is not in the dataset, and the paper
+    gives its stimulus and analysis code as available on request (Key resources table), so nothing public holds
+    it. No file holds an ROI or a trace either.'
+- claim: figs1-linear-prediction
+  outcome: blocked
+  blocked_by: data_missing
+  notes: 'The dataset holds no stimulus: every one of its 1278 files has one movie and nothing under stimulus, processing,
+    intervals or analysis (finding-no-stimulus). Kernels are regressions of each neuron''s response on the stochastic
+    flicker that drove it (Methods, Filter extraction); the flicker sequence is not in the dataset, and the paper
+    gives its stimulus and analysis code as available on request (Key resources table), so nothing public holds
+    it. No file holds an ROI or a trace either.'
+- claim: figs1-deconvolved-peak-between
+  outcome: blocked
+  blocked_by: data_missing
+  notes: 'The dataset holds no stimulus: every one of its 1278 files has one movie and nothing under stimulus, processing,
+    intervals or analysis (finding-no-stimulus). Kernels are regressions of each neuron''s response on the stochastic
+    flicker that drove it (Methods, Filter extraction); the flicker sequence is not in the dataset, and the paper
+    gives its stimulus and analysis code as available on request (Key resources table), so nothing public holds
+    it. No file holds an ROI or a trace either. The ArcLight recordings (Mi1_ArcLD, Tm3_ArcLD) are there, but their
+    120 Hz flicker is not.'
+- claim: fig3b-mi1-slo-rnai-slower
+  outcome: blocked
+  blocked_by: data_missing
+  notes: 'The dataset holds no stimulus: every one of its 1278 files has one movie and nothing under stimulus, processing,
+    intervals or analysis (finding-no-stimulus). Kernels are regressions of each neuron''s response on the stochastic
+    flicker that drove it (Methods, Filter extraction); the flicker sequence is not in the dataset, and the paper
+    gives its stimulus and analysis code as available on request (Key resources table), so nothing public holds
+    it. No file holds an ROI or a trace either.'
+- claim: fig3d-mi1-slo-faster
+  outcome: blocked
+  blocked_by: data_missing
+  notes: 'The dataset holds no stimulus: every one of its 1278 files has one movie and nothing under stimulus, processing,
+    intervals or analysis (finding-no-stimulus). Kernels are regressions of each neuron''s response on the stochastic
+    flicker that drove it (Methods, Filter extraction); the flicker sequence is not in the dataset, and the paper
+    gives its stimulus and analysis code as available on request (Key resources table), so nothing public holds
+    it. No file holds an ROI or a trace either.'
+- claim: fig3f-tm3-slo-rnai-faster
+  outcome: blocked
+  blocked_by: data_missing
+  notes: 'The dataset holds no stimulus: every one of its 1278 files has one movie and nothing under stimulus, processing,
+    intervals or analysis (finding-no-stimulus). Kernels are regressions of each neuron''s response on the stochastic
+    flicker that drove it (Methods, Filter extraction); the flicker sequence is not in the dataset, and the paper
+    gives its stimulus and analysis code as available on request (Key resources table), so nothing public holds
+    it. No file holds an ROI or a trace either.'
+- claim: fig3h-tm3-slo-slower
+  outcome: blocked
+  blocked_by: data_missing
+  notes: 'The dataset holds no stimulus: every one of its 1278 files has one movie and nothing under stimulus, processing,
+    intervals or analysis (finding-no-stimulus). Kernels are regressions of each neuron''s response on the stochastic
+    flicker that drove it (Methods, Filter extraction); the flicker sequence is not in the dataset, and the paper
+    gives its stimulus and analysis code as available on request (Key resources table), so nothing public holds
+    it. No file holds an ROI or a trace either.'
+- claim: figs2o-second-slo-rnai
+  outcome: blocked
+  blocked_by: data_missing
+  notes: 'The dataset holds no stimulus: every one of its 1278 files has one movie and nothing under stimulus, processing,
+    intervals or analysis (finding-no-stimulus). Kernels are regressions of each neuron''s response on the stochastic
+    flicker that drove it (Methods, Filter extraction); the flicker sequence is not in the dataset, and the paper
+    gives its stimulus and analysis code as available on request (Key resources table), so nothing public holds
+    it. No file holds an ROI or a trace either. In addition, no label distinguishes the second (VDRC) slo-RNAi construct:
+    the only Tm3 slo-RNAi labels are Tm3_GC6f_sloRNAi (20 files) and Tm3_GC6f_SloRNAi_Axons (33).'
+- claim: figs2-nachbac-opposite
+  outcome: blocked
+  blocked_by: data_missing
+  notes: 'The dataset holds no stimulus: every one of its 1278 files has one movie and nothing under stimulus, processing,
+    intervals or analysis (finding-no-stimulus). Kernels are regressions of each neuron''s response on the stochastic
+    flicker that drove it (Methods, Filter extraction); the flicker sequence is not in the dataset, and the paper
+    gives its stimulus and analysis code as available on request (Key resources table), so nothing public holds
+    it. No file holds an ROI or a trace either.'
+- claim: figs2-screen-slo-cac-largest
+  outcome: blocked
+  blocked_by: data_missing
+  notes: 'The dataset holds no stimulus: every one of its 1278 files has one movie and nothing under stimulus, processing,
+    intervals or analysis (finding-no-stimulus). Kernels are regressions of each neuron''s response on the stochastic
+    flicker that drove it (Methods, Filter extraction); the flicker sequence is not in the dataset, and the paper
+    gives its stimulus and analysis code as available on request (Key resources table), so nothing public holds
+    it. No file holds an ROI or a trace either.'
+- claim: figs3-axons-and-dendrites
+  outcome: blocked
+  blocked_by: data_missing
+  notes: 'The dataset holds no stimulus: every one of its 1278 files has one movie and nothing under stimulus, processing,
+    intervals or analysis (finding-no-stimulus). Kernels are regressions of each neuron''s response on the stochastic
+    flicker that drove it (Methods, Filter extraction); the flicker sequence is not in the dataset, and the paper
+    gives its stimulus and analysis code as available on request (Key resources table), so nothing public holds
+    it. No file holds an ROI or a trace either.'
+- claim: figs3-deconvolved-same-pattern
+  outcome: blocked
+  blocked_by: data_missing
+  notes: 'The dataset holds no stimulus: every one of its 1278 files has one movie and nothing under stimulus, processing,
+    intervals or analysis (finding-no-stimulus). Kernels are regressions of each neuron''s response on the stochastic
+    flicker that drove it (Methods, Filter extraction); the flicker sequence is not in the dataset, and the paper
+    gives its stimulus and analysis code as available on request (Key resources table), so nothing public holds
+    it. No file holds an ROI or a trace either.'
+- claim: figs3-voltage-kernels
+  outcome: blocked
+  blocked_by: data_missing
+  notes: 'The dataset holds no stimulus: every one of its 1278 files has one movie and nothing under stimulus, processing,
+    intervals or analysis (finding-no-stimulus). Kernels are regressions of each neuron''s response on the stochastic
+    flicker that drove it (Methods, Filter extraction); the flicker sequence is not in the dataset, and the paper
+    gives its stimulus and analysis code as available on request (Key resources table), so nothing public holds
+    it. No file holds an ROI or a trace either.'
+- claim: figs4-mi1-tm3-nonlinearity-amplitude
+  outcome: blocked
+  blocked_by: data_missing
+  notes: 'The dataset holds no stimulus: every one of its 1278 files has one movie and nothing under stimulus, processing,
+    intervals or analysis (finding-no-stimulus). Kernels are regressions of each neuron''s response on the stochastic
+    flicker that drove it (Methods, Filter extraction); the flicker sequence is not in the dataset, and the paper
+    gives its stimulus and analysis code as available on request (Key resources table), so nothing public holds
+    it. No file holds an ROI or a trace either.'
+- claim: figs4-mi1-cac-leaves-tm3
+  outcome: blocked
+  blocked_by: data_missing
+  notes: 'The dataset holds no stimulus: every one of its 1278 files has one movie and nothing under stimulus, processing,
+    intervals or analysis (finding-no-stimulus). Kernels are regressions of each neuron''s response on the stochastic
+    flicker that drove it (Methods, Filter extraction); the flicker sequence is not in the dataset, and the paper
+    gives its stimulus and analysis code as available on request (Key resources table), so nothing public holds
+    it. No file holds an ROI or a trace either.'
+- claim: figs4-cac-speeds-mi1-tm3
+  outcome: blocked
+  blocked_by: data_missing
+  notes: 'The dataset holds no stimulus: every one of its 1278 files has one movie and nothing under stimulus, processing,
+    intervals or analysis (finding-no-stimulus). Kernels are regressions of each neuron''s response on the stochastic
+    flicker that drove it (Methods, Filter extraction); the flicker sequence is not in the dataset, and the paper
+    gives its stimulus and analysis code as available on request (Key resources table), so nothing public holds
+    it. No file holds an ROI or a trace either.'
+- claim: fig4ab-mi4-cac-faster
+  outcome: blocked
+  blocked_by: data_missing
+  notes: 'The dataset holds no stimulus: every one of its 1278 files has one movie and nothing under stimulus, processing,
+    intervals or analysis (finding-no-stimulus). Kernels are regressions of each neuron''s response on the stochastic
+    flicker that drove it (Methods, Filter extraction); the flicker sequence is not in the dataset, and the paper
+    gives its stimulus and analysis code as available on request (Key resources table), so nothing public holds
+    it. No file holds an ROI or a trace either.'
+- claim: fig4cd-ct1-cac-faster
+  outcome: blocked
+  blocked_by: data_missing
+  notes: 'The dataset holds no stimulus: every one of its 1278 files has one movie and nothing under stimulus, processing,
+    intervals or analysis (finding-no-stimulus). Kernels are regressions of each neuron''s response on the stochastic
+    flicker that drove it (Methods, Filter extraction); the flicker sequence is not in the dataset, and the paper
+    gives its stimulus and analysis code as available on request (Key resources table), so nothing public holds
+    it. No file holds an ROI or a trace either.'
+- claim: figs4-mi4-ct1-amplitude-down
+  outcome: blocked
+  blocked_by: data_missing
+  notes: 'The dataset holds no stimulus: every one of its 1278 files has one movie and nothing under stimulus, processing,
+    intervals or analysis (finding-no-stimulus). Kernels are regressions of each neuron''s response on the stochastic
+    flicker that drove it (Methods, Filter extraction); the flicker sequence is not in the dataset, and the paper
+    gives its stimulus and analysis code as available on request (Key resources table), so nothing public holds
+    it. No file holds an ROI or a trace either.'
+- claim: fig5d-wildtype-peak-32
+  outcome: blocked
+  blocked_by: data_missing
+  notes: 'The dataset holds no stimulus: every one of its 1278 files has one movie and nothing under stimulus, processing,
+    intervals or analysis (finding-no-stimulus). T4 tuning curves average responses within 5 s epochs whose velocity
+    was chosen at random each epoch (Methods, Visual Stimuli), and ROIs are selected with the edge probe; neither
+    the epoch order and timing nor the probe timing is in the dataset or public, and no file holds an ROI.'
+- claim: fig5e-mi1-slo-t4-faster
+  outcome: blocked
+  blocked_by: data_missing
+  notes: 'The dataset holds no stimulus: every one of its 1278 files has one movie and nothing under stimulus, processing,
+    intervals or analysis (finding-no-stimulus). T4 tuning curves average responses within 5 s epochs whose velocity
+    was chosen at random each epoch (Methods, Visual Stimuli), and ROIs are selected with the edge probe; neither
+    the epoch order and timing nor the probe timing is in the dataset or public, and no file holds an ROI.'
+- claim: fig5i-mi1-slo-rnai-t4-not-significant
+  outcome: blocked
+  blocked_by: data_missing
+  notes: 'The dataset holds no stimulus: every one of its 1278 files has one movie and nothing under stimulus, processing,
+    intervals or analysis (finding-no-stimulus). T4 tuning curves average responses within 5 s epochs whose velocity
+    was chosen at random each epoch (Methods, Visual Stimuli), and ROIs are selected with the edge probe; neither
+    the epoch order and timing nor the probe timing is in the dataset or public, and no file holds an ROI.'
+- claim: fig5m-tm3-slo-t4-slower
+  outcome: blocked
+  blocked_by: data_missing
+  notes: 'The dataset holds no stimulus: every one of its 1278 files has one movie and nothing under stimulus, processing,
+    intervals or analysis (finding-no-stimulus). T4 tuning curves average responses within 5 s epochs whose velocity
+    was chosen at random each epoch (Methods, Visual Stimuli), and ROIs are selected with the edge probe; neither
+    the epoch order and timing nor the probe timing is in the dataset or public, and no file holds an ROI.'
+- claim: fig5q-tm3-slo-rnai-t4-faster
+  outcome: blocked
+  blocked_by: data_missing
+  notes: 'The dataset holds no stimulus: every one of its 1278 files has one movie and nothing under stimulus, processing,
+    intervals or analysis (finding-no-stimulus). T4 tuning curves average responses within 5 s epochs whose velocity
+    was chosen at random each epoch (Methods, Visual Stimuli), and ROIs are selected with the edge probe; neither
+    the epoch order and timing nor the probe timing is in the dataset or public, and no file holds an ROI.'
+- claim: figs5-nd-near-zero
+  outcome: blocked
+  blocked_by: data_missing
+  notes: 'The dataset holds no stimulus: every one of its 1278 files has one movie and nothing under stimulus, processing,
+    intervals or analysis (finding-no-stimulus). T4 tuning curves average responses within 5 s epochs whose velocity
+    was chosen at random each epoch (Methods, Visual Stimuli), and ROIs are selected with the edge probe; neither
+    the epoch order and timing nor the probe timing is in the dataset or public, and no file holds an ROI.'
+- claim: fig6-mi4-cac-t4-slower
+  outcome: blocked
+  blocked_by: data_missing
+  notes: 'The dataset holds no stimulus: every one of its 1278 files has one movie and nothing under stimulus, processing,
+    intervals or analysis (finding-no-stimulus). T4 tuning curves average responses within 5 s epochs whose velocity
+    was chosen at random each epoch (Methods, Visual Stimuli), and ROIs are selected with the edge probe; neither
+    the epoch order and timing nor the probe timing is in the dataset or public, and no file holds an ROI.'
+- claim: fig6-ct1-cac-t4-slower
+  outcome: blocked
+  blocked_by: data_missing
+  notes: 'The dataset holds no stimulus: every one of its 1278 files has one movie and nothing under stimulus, processing,
+    intervals or analysis (finding-no-stimulus). T4 tuning curves average responses within 5 s epochs whose velocity
+    was chosen at random each epoch (Methods, Visual Stimuli), and ROIs are selected with the edge probe; neither
+    the epoch order and timing nor the probe timing is in the dataset or public, and no file holds an ROI.'
+- claim: figs5-tnt-no-change
+  outcome: blocked
+  blocked_by: data_missing
+  notes: 'The dataset holds no stimulus: every one of its 1278 files has one movie and nothing under stimulus, processing,
+    intervals or analysis (finding-no-stimulus). T4 tuning curves average responses within 5 s epochs whose velocity
+    was chosen at random each epoch (Methods, Visual Stimuli), and ROIs are selected with the edge probe; neither
+    the epoch order and timing nor the probe timing is in the dataset or public, and no file holds an ROI.'
+- claim: figs5m-tnt-blocks-t4t5-behavior
+  outcome: blocked
+  blocked_by: data_missing
+  notes: 'The dataset holds no behaviour: all 1278 files are two-photon movies, and no label names a walking or
+    optomotor experiment (finding-no-stimulus). The paper gives no other deposit of the behavioural data.'
+- claim: figs6-other-stimuli
+  outcome: blocked
+  blocked_by: data_missing
+  notes: 'The dataset holds no stimulus: every one of its 1278 files has one movie and nothing under stimulus, processing,
+    intervals or analysis (finding-no-stimulus). T4 tuning curves average responses within 5 s epochs whose velocity
+    was chosen at random each epoch (Methods, Visual Stimuli), and ROIs are selected with the edge probe; neither
+    the epoch order and timing nor the probe timing is in the dataset or public, and no file holds an ROI. The files
+    of these experiments are labelled by stimulus (IsolatedBars, RandomGratings, SinewaveGratings), but their epochs
+    are not given either.'
+- claim: figs6-unnormalized-peaks
+  outcome: blocked
+  blocked_by: data_missing
+  notes: 'The dataset holds no stimulus: every one of its 1278 files has one movie and nothing under stimulus, processing,
+    intervals or analysis (finding-no-stimulus). T4 tuning curves average responses within 5 s epochs whose velocity
+    was chosen at random each epoch (Methods, Visual Stimuli), and ROIs are selected with the edge probe; neither
+    the epoch order and timing nor the probe timing is in the dataset or public, and no file holds an ROI.'
+- claim: figs7-mi4-cac-direction-kept
+  outcome: blocked
+  blocked_by: data_missing
+  notes: 'The dataset holds no stimulus: every one of its 1278 files has one movie and nothing under stimulus, processing,
+    intervals or analysis (finding-no-stimulus). T4 tuning curves average responses within 5 s epochs whose velocity
+    was chosen at random each epoch (Methods, Visual Stimuli), and ROIs are selected with the edge probe; neither
+    the epoch order and timing nor the probe timing is in the dataset or public, and no file holds an ROI. The layer
+    assignment also needs the edge probe.'
+- claim: disc-inhibitory-kernel-timing
+  outcome: blocked
+  blocked_by: data_missing
+  notes: 'The dataset holds no stimulus: every one of its 1278 files has one movie and nothing under stimulus, processing,
+    intervals or analysis (finding-no-stimulus). Kernels are regressions of each neuron''s response on the stochastic
+    flicker that drove it (Methods, Filter extraction); the flicker sequence is not in the dataset, and the paper
+    gives its stimulus and analysis code as available on request (Key resources table), so nothing public holds
+    it. No file holds an ROI or a trace either. For information only: the averaged deconvolved kernels of the paper''s
+    code (250 ms file), which the claims file names for method M and not for this claim, peak at 133 ms for Mi4
+    and CT1 and at 100 ms for Mi1 and Tm3 at their 1/30 s sampling (printed in the notebook).'
+- claim: fig7d-model-wildtype
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: reproduce_gonzalez_suarez_2022.ipynb
+  output: claim:fig7d-model-wildtype
+  notes: Depends on figs5-nd-near-zero, which is blocked because the dataset holds no stimulus epochs. For information
+    only, with the code's 250 ms kernels the three-input model's PD center of mass is 28.47 deg/s (expected 32 +/-
+    3.2) and its ND to PD ratio 0.215 for maxima and 0.162 for means (expected 0.25 +/- 0.025); the parallel model
+    gives 26.39 deg/s and 0.133. Neither part would be within tolerance.
+- claim: fig7fh-model-excitatory-shifts
+  outcome: reproduced
+  notebook: reproduce_gonzalez_suarez_2022.ipynb
+  output: claim:fig7fh-model-excitatory-shifts
+  notes: 'Three-input model, wild-type center of mass 28.47 deg/s. Mi1 > slo moves it to 30.63 (+0.106 octave),
+    Tm3 > slo-RNAi to 30.67 (+0.107), Mi1 > slo-RNAi to 26.31 (-0.114) and Tm3 > slo to 25.17 (-0.178): all four
+    in the stated direction. The same holds with the 200 and 300 ms kernel files.'
+  deviations:
+  - The main reading of method M uses kernels extracted from the dataset (method K), which cannot be done because
+    the dataset holds no stimulus. The model runs on the variant the claims file names, the averaged deconvolved
+    kernels of the paper's code (CircuitModel/filterData_250ms_deconv_20220206.mat), smoothed, interpolated and
+    normalized as in GenerateMeasuredFilterMovingBarTimingFigures.m. The result tests the model, not the dataset.
+- claim: fig7jl-model-reversal
+  outcome: reproduced
+  notebook: reproduce_gonzalez_suarez_2022.ipynb
+  output: claim:fig7jl-model-reversal
+  notes: 'Three-input model: with the Mi4 > cac-RNAi kernel the mean ND response over velocities is 22.99 against
+    PD 7.50; with the wild-type Mi4 kernel 1.35 against 8.34. With CT1 in the delayed inhibitory slot (g_Mi4 0,
+    g_CT1 0.3, as in the code) ND is 0.36 against PD 7.00 for the wild-type CT1 kernel and 13.41 against 3.79 for
+    CT1 > cac-RNAi. Both manipulated kernels reverse the direction preference and the wild-type kernels do not.'
+  deviations:
+  - The main reading of method M uses kernels extracted from the dataset (method K), which cannot be done because
+    the dataset holds no stimulus. The model runs on the variant the claims file names, the averaged deconvolved
+    kernels of the paper's code (CircuitModel/filterData_250ms_deconv_20220206.mat), smoothed, interpolated and
+    normalized as in GenerateMeasuredFilterMovingBarTimingFigures.m. The result tests the model, not the dataset.
+- claim: fig7op-parallel-model-excitatory
+  outcome: reproduced
+  notebook: reproduce_gonzalez_suarez_2022.ipynb
+  output: claim:fig7op-parallel-model-excitatory
+  notes: The parallel model's wild-type center of mass is 26.39 deg/s, 7.3% below the three-input model's 28.47,
+    within 10%. Mi1 > slo (+0.096 octave), Tm3 > slo-RNAi (+0.092), Mi1 > slo-RNAi (-0.113) and Tm3 > slo (-0.170)
+    keep their directions.
+  deviations:
+  - The main reading of method M uses kernels extracted from the dataset (method K), which cannot be done because
+    the dataset holds no stimulus. The model runs on the variant the claims file names, the averaged deconvolved
+    kernels of the paper's code (CircuitModel/filterData_250ms_deconv_20220206.mat), smoothed, interpolated and
+    normalized as in GenerateMeasuredFilterMovingBarTimingFigures.m. The result tests the model, not the dataset.
+- claim: fig7qr-parallel-model-inhibitory
+  outcome: reproduced
+  notebook: reproduce_gonzalez_suarez_2022.ipynb
+  output: claim:fig7qr-parallel-model-inhibitory
+  notes: 'Parallel model: with Mi4 > cac-RNAi the mean PD response is 5.92 against ND 1.88 and the center of mass
+    falls from 26.39 to 22.12 deg/s (-0.255 octave); with CT1 > cac-RNAi PD 5.15 against ND 3.56 and 21.29 deg/s
+    (-0.309). Both keep the direction preference and shift to slower velocities, also with the 200 and 300 ms files.'
+  deviations:
+  - The main reading of method M uses kernels extracted from the dataset (method K), which cannot be done because
+    the dataset holds no stimulus. The model runs on the variant the claims file names, the averaged deconvolved
+    kernels of the paper's code (CircuitModel/filterData_250ms_deconv_20220206.mat), smoothed, interpolated and
+    normalized as in GenerateMeasuredFilterMovingBarTimingFigures.m. The result tests the model, not the dataset.
+- claim: fig7-model-shifts-smaller
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Depends on the six T4 claims of Figures 5 and 6, which are blocked because the dataset holds no stimulus
+    epochs. The model shifts alone are 0.09 to 0.31 octave (fig7fh, fig7qr).
+- claim: figs7-model-robustness
+  outcome: reproduced
+  notebook: reproduce_gonzalez_suarez_2022.ipynb
+  output: claim:figs7-model-robustness
+  notes: '(1) With the 200, 250 and 300 ms kernel files all four excitatory shifts (three-input model) and both
+    inhibitory shifts (parallel model) keep their directions. (2) Synthetic filters: one central arm of 75, 150
+    and 225 ms gives centers of mass of 21.99, 20.73 and 19.52 deg/s (both arms changed, 25.00, 20.73, 18.64); in
+    the parallel model one PD-side input made a 75 ms highpass filter lowers it from 20.73 to 20.12 deg/s, and a
+    150 ms highpass raises it to 21.53, as in the Figure S7M legend. (3) Mi4 gain 0 to 4 times 0.3 in the three-input
+    model gives 43.49, 33.52, 30.39, 29.17 and 28.47 deg/s from 0 to 1x, falling to 27.15 at 3x and rising to 27.28
+    at 4x: every reduction below 1x raises the center of mass, but over the whole sweep it is not monotonic above
+    3x. (4) Silencing Mi4 or CT1 in the parallel model raises the center of mass from 26.39 to 28.13 and 30.39 deg/s.
+    All four parts hold with part (3) read as reductions of gain.'
+  deviations:
+  - The main reading of method M uses kernels extracted from the dataset (method K), which cannot be done because
+    the dataset holds no stimulus. The model runs on the variant the claims file names, the averaged deconvolved
+    kernels of the paper's code (CircuitModel/filterData_250ms_deconv_20220206.mat), smoothed, interpolated and
+    normalized as in GenerateMeasuredFilterMovingBarTimingFigures.m. The result tests the model, not the dataset.
+  - 'Part (3) is read as the claim''s statement words it, reducing the Mi4 amplitude (Results, A data-driven circuit
+    model, paragraph 5, ''including only the reduction in amplitude''): gains below the default raise the center
+    of mass. Read over the whole 0 to 4x sweep, ''lower gain gives a higher center of mass'' fails between 3x and
+    4x, by 0.13 deg/s, which would make the outcome partially reproduced. This is an assumption.'
+  - The two arms of the central input in the synthetic model (Mi1 and Tm3, gain 0.05 each) follow the Figure S7I
+    legend ('only one of the arms ... was manipulated at a time'); the code's synthetic model has a single central
+    filter, which equals changing both arms and is shown as a variant (same direction).
+  - The gain sweep and silencing use the 250 ms kernel file deconvolved once. The code's scripts for these parts
+    (GenerateMeasuredFilterMovingBarMi4GainSweep.m, GenerateMeasuredFilterMovingBarMi4CT1SilencingFigures.m) would
+    deconvolve that file a second time; that was not followed (see findings).
+  assumed: true
+- claim: figs7-bl-inhibitory-rise
+  outcome: reproduced
+  notebook: reproduce_gonzalez_suarez_2022.ipynb
+  output: claim:figs7-bl-inhibitory-rise
+  notes: 'Under reading (a), the velocity of the PD maximum is 60, 55 and 55 deg/s for p = 0, 0.1 and 0.2: it does
+    not rise and is lower at 0.2 than at 0, by one 5 deg/s step. Under reading (b) the PD center of mass is 61.84,
+    60.41 and 63.07 deg/s and rises at p = 0.2, so (b) does not hold; the criterion accepts either. The PD responses
+    at 5 to 30 deg/s differ by less than 0.5% between kernels.'
+  deviations:
+  - The code's truncation of the periodic sum at M = 10 is shown and gives the same values.
+findings:
+- kind: data_missing
+  about: data
+  severity: major
+  statement: No file holds the visual stimulus, its timing, an ROI or behaviour. Each of the 1278 files holds one
+    TwoPhotonSeries movie and a genotype label, with nothing under stimulus, processing, intervals, analysis or
+    scratch. The kernels of Figures 2 to 4 need the stochastic flicker of each recording, and the T4 tuning curves
+    of Figures 5, 6 and S5 to S7 need the order and timing of the velocity epochs, which the paper says were chosen
+    at random each epoch; the paper's stimulus code is available only on request. None of the paper's 33 findings
+    on recordings can be tested, and the walking behaviour of Figure S5M is not in the dataset.
+  notebook: reproduce_gonzalez_suarez_2022.ipynb
+  output: finding-no-stimulus
+- kind: metadata_error
+  about: data
+  severity: major
+  statement: Every TwoPhotonSeries gives a starting_time rate of 3.0 Hz, while the imaging plane gives an imaging
+    rate of 13 Hz and the paper samples at 13 frames per second. The response of a wild-type Mi1 movie repeats every
+    130 frames, 10.0 s at 13 Hz (twice the 5 s sections of the flicker) and 43.3 s at 3 Hz, which is consistent
+    with 13 Hz. Times read from the series are 4.3 times too long (a 14.8 min recording reads as 64.3 min).
+  notebook: reproduce_gonzalez_suarez_2022.ipynb
+  output: finding-frame-rate
+- kind: metadata_error
+  about: data
+  severity: minor
+  statement: The movies are labelled \DeltaF/F, but hold non-negative integers (0 to 16394 over all files' fingerprint
+    blocks; median 4 in a Mi1 patch), which look like raw fluorescence counts. A dF/F movie would be centred near
+    0 with negative values.
+  notebook: reproduce_gonzalez_suarez_2022.ipynb
+  output: finding-units
+- kind: metadata_error
+  about: data
+  severity: critical
+  statement: Two recordings are deposited twice with labels that cannot both describe them. The movie of sub-17806994582919382269
+    (CT1_GC6f, session 2021-01-30 09:42) is in two files, one with and one without the session in its name, so a
+    user counts that fly twice. The movie of sub-17211098749219193431 (session 2021-01-27 11:38) is in one file
+    labelled CT1_GC6f_Lobula, a wild-type genotype, and in another labelled CT1_GC6f_cacRNAi; the whole 64 x 64
+    pixel patch movies are identical in both pairs. One of the two genotype labels is wrong, and nothing in the
+    files shows which.
+  notebook: reproduce_gonzalez_suarez_2022.ipynb
+  output: finding-duplicates
+- kind: metadata_insufficient
+  about: data
+  severity: major
+  statement: 'Sixteen other movies are each deposited twice, under two labels for two sites of the same cell type:
+    ten as Tm3_GC6f_sloRNAi and Tm3_GC6f_SloRNAi_Axons, five as CT1_GC6f and CT1_GC6f_Lobula, and one as CT1_GC6f_cacRNAi
+    and CT1_GC6f_CacRNAi_Lobula, each pair with the same subject and session start. This is consistent with two
+    sets of ROIs taken from one recording, but nothing in the files says that the two are one recording, so a user
+    would count them as independent.'
+  notebook: reproduce_gonzalez_suarez_2022.ipynb
+  output: finding-duplicates
+- kind: identifier_missing
+  about: data
+  severity: major
+  statement: 'No identifier names the fly. Subject identifiers do not count flies: 1188 subjects hold 1278 files,
+    16 subjects hold sessions from different days, and for 41 of the 49 genotype labels with a fly count in the
+    paper there are more subjects than flies (4 fewer, 4 equal). Per-fly averages, the paper''s unit of analysis,
+    cannot be formed.'
+  notebook: reproduce_gonzalez_suarez_2022.ipynb
+  output: finding-fly-counts
+- kind: selection_undocumented
+  about: data
+  severity: major
+  statement: 'The dataset holds more recordings than the paper analysed, with nothing to mark which were used: files
+    per label are a median of 1.6 times the paper''s fly count (0.86 to 4.86), for example 133 Mi1_GC6f files against
+    68 flies and 40 Mi4_GC6f against 15. The paper''s exclusions (ROI selection by probe responses, one Tm3 fly
+    with a 1.5 s fall time) cannot be repeated without the probes.'
+  notebook: reproduce_gonzalez_suarez_2022.ipynb
+  output: finding-fly-counts
+- kind: code_mismatch
+  about: paper
+  statement: BLM/BarlowLevickModelLowpassWithSpatialFilterPeriodicBarResponses.m computes the temporal width of
+    the Gaussian spatial filter as sigmaSpace./abs(v), in seconds, and uses it with times in milliseconds, so the
+    filter is a thousand times narrower than the 5 deg FWHM of the Methods. Run this way the model gives centers
+    of mass within 0.1 deg/s of the model without spatial filter; with the Methods' width they are much lower (for
+    A = 6, 71.3 against 117.7 deg/s for tau_exc 20 ms). The statement that the results 'hold with and without spatial
+    filtering' (Figure S1) may rest on this.
+- kind: code_mismatch
+  about: paper
+  statement: The Methods give A = 6 for Figures 1 and S1 and A = 2 for Figure S7; the code uses A = 2 for all of
+    them (BLM/*.m). With A = 6 the lowpass model's PD responses are 0 above 175 to 345 deg/s for the time constants
+    of Figure 1, while with A = 2 they stay above 0 to 500 deg/s for most of them.
+- kind: code_mismatch
+  about: paper
+  statement: The code's scripts for the Mi4 gain sweep and the Mi4 and CT1 silencing of Figure S7 (GenerateMeasuredFilterMovingBarMi4GainSweep.m,
+    GenerateMeasuredFilterMovingBarMi4CT1SilencingFigures.m) load the kernel file that is already deconvolved with
+    250 ms (filterData_250ms_deconv_20220206.mat) and deconvolve it again (deconvolveMeasuredFilters true), while
+    the script for Figure 7 does not; both call ThreeInputModelMovingBarResponses without the velocity argument
+    the function takes first, so they do not run as committed. This attempt deconvolved once.
+- kind: methods_unavailable
+  about: paper
+  statement: Questions for the paper's authors. (1) Can the stimulus sequences and epoch timing of each recording
+    in DANDI:000296 (the flicker frames, the bar-velocity epochs and the probes) and the ROI masks be deposited?
+    Without them none of the imaging results can be repeated. (2) In the Mi4 gain sweep of Figure S7, the model's
+    center of mass rises at every reduction of gain but rises again slightly above three times the default gain
+    (27.15 to 27.28 deg/s here); does the statement about reducing Mi4 or CT1 amplitude refer to gains below the
+    default only, as this attempt assumed? (3) Was Figure 1 made with A = 6, as the Methods say, or with A = 2,
+    as the code has it?

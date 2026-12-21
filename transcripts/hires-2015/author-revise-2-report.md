@@ -1,27 +1,31 @@
-No outcome changed. The round-2 verifier agreed with all 45, and I found no reason to propose a change, so nothing is under `proposed` and no third round is needed. The counts stay at 22 reproduced, 1 partially reproduced, 8 not reproduced and 14 blocked (methods underspecified).
+I've revised the attempt for every point in the round-2 report. No outcome changed and none is proposed: there are still 21 reproduced, 8 partially reproduced, 3 not reproduced and 13 blocked. The re-run passed (55.5 min, 3.9 GB peak) and the numbers the text cites came out as before. `check` reports 0 errors and the handover is rebuilt. Nothing is committed.
 
-I re-ran `python tools/entry.py all entries/000013-hires-2015` twice, the second time after the last text edit. Both runs passed with 0 errors. The second printed the same numbers as the first in every cell I compared, and every number quoted below matches the printed output.
+**Outcomes**
+- **`example-cell-ff-around-touch`:** I kept it blocked, the one outcome the verifier disagreed with, and recorded the disagreement without proposing a change. The verifier reads the criterion as reproduced, since one group of Cell 11 matches. I kept blocked for three reasons:
+  - That match appears under only two of the four touch groupings. The groupings are the readings of fig6s1b, and that claim's own criterion counts a result that holds under some of them as holding in part.
+  - Over the pooled touches, no cell matches.
+  - The paper gives no reason to prefer one grouping (protocol step 1.6).
 
-**Text corrected (wrong text, not wrong outcomes):**
-- **l5-higher-rates:** the conclusion quoted the old whisking mask. It now gives the printed medians: 12.82 (11.52) for L5, 0.38 (2.27) for L4 C2 and 1.46 (1.54) for L4 outside C2.
-- **phase-mod-l4-inside-outside:** the conclusion and the record's notes said p = 0.971 for the exploration-time variant. The printed value is 0.798, and both now say so.
-- **fig4c-phase-decoding:** the conclusion and notes now say that with add-one smoothing C2 reaches 76% correct in only 42 and 38 of the 100 runs, and that the medians of 102.8 and 98.2 deg are over those runs alone. They also give the run counts for the other readings.
-- **Example cell (example-cell-rates):** the gap to the next nearest cell is 4.9 times, not "four times".
-- **Summary:** only three of the five Figure 6E Fano factors match the paper to two or three digits; it now gives the range of the other two.
-- **README:**
-  - The Figure 3 sentence now says that only fig3c-touch-spikes-l4c2 splits by the cutoff range. For fig3c-touch-spikes-l5 and fig3d-touch-phase-l4c2 the readings also disagree within one range.
-  - The SpikeTrain timestamps are now described as 10 ms *earlier* than the voltage timestamps, which was ambiguous before.
-  - The run time now reads eight to nine minutes; this run took 7.5.
-  - It and the notebook summary now note that round 2 changed no outcome.
+  Cell 53 and the claim's notes now give both views.
+- **Count mismatch in the report:** the verifier says it agrees with 43 of 45 and disagrees with two, but names only one disagreement. Under the same heading it calls `phase-mod-l4-vs-l5` reproduced "as the criterion tests it", so I recorded that claim as agreed. The record notes this.
 
-**Output added:** a cell that tests the touch detector on synthetic neurons whose touch and non-touch counts come from the same distribution. With one neuron it gives a fraction detected of 0.329 at 0.541 percent correct, and 0.987 under the earlier run's rule. My round-1 response had claimed a value of 0.15 that no output showed; it is now corrected to these printed values.
+**Corrections, all to sentences the verifier quoted**
+- **Cell 136:** the minimum FF range now reads 0.49 to 0.68.
+- **Cell 151:** now reads 0.494 to 0.700.
+- **Cell 97 and the `fig3c-touch-spikes-l4c2` notes:** the failing readings are now given per dataset. On DANDI one is low and three are high; on CRCNS two are low and two are high.
+- **`fig4a-touch-detection-outside` notes and cell 118:** both parts of the test hold under 7 of the 8 readings. "Partially reproduced" is the result over all readings, not under each one.
+- **Finding 11, cell 124 and the `fig4c` notes:** the leftover "3 deg to none" and the "must have used another" claim are gone. They now say no reading reaches 76% correct.
+- **`latency-determinable`:** the notes and cell 76 now say the claim's main point (only 4 outside cells) fails. I removed the line calling the 0 to 6 ms latencies "not touch responses".
+- **Summary and README:** the spike offset now reads 0.3 to 0.6 ms (median per cell), and the pole position reads 0 to about 1.4e12. The README no longer says all behaviour is reproduced: it names the two behaviour claims that are reproduced and the two that are partially reproduced.
+- **Record format:** removed the duplicated `outcomes:` key.
 
-**Recorded:** round 2 is in the attempt record under `verifications`, one entry per claim. Each gives the verifier's reasons in its own words and my response. I changed one quoted phrase, "rather than" to "and not", to follow the no-"rather" rule.
+**Additions**
+- **Two questions for a reader** in `questions/hires-2015.yaml`, both claims-file issues the verifier raised:
+  - `example-cell-ff-around-touch`: its criterion accepts any group of any cell, which the verifier says is close to passing by chance.
+  - `fig4c-phase-decoding`: its criterion has no route to "not reproduced".
+- **Finding 6 raised from minor to major.** The CRCNS metadata gives the whisker of five C2 cells as C1, or C1 and C2, and DANDI does not say which whisker it holds. The verifier thought it might be under-rated, and major is the highest rating allowed when the data can't settle the question. The README now lists it.
+- **Round 2 recorded under `verifications`:** all 45 claims, with the verifier's reasons in its own words and my responses. The review of critical finding 1 (Cell 20's clock) is recorded too: the verifier agreed, and it stays critical.
 
-**Not changed, and why:**
-- **latency-determinable:** the verifier thinks the latency rule may count noise as a latency. The rule is the criterion's, so it stays, and the concern is recorded.
-- **table1-l4-c2:** it passes exactly at its threshold of 15 of 18. I made no change, because the threshold and the count are the criterion's.
-- **fig4c-phase-decoding:** I kept my reading of the criterion's "else methods_underspecified" as the rule for readings that disagree. The verifier calls this reasonable but not the literal text, and it is left for a reader because the claims file is not changed here.
-- **Clock offset:** the 4 ms residual stays unexplained, as the verifier noted.
-
-Nothing is committed. Some untracked dotfiles (`.bashrc`, `.idea`, `scripts`) are in the working tree; I left them alone.
+**Not done:**
+- I made no new analysis, because the report asked for no new outputs.
+- I did not change the round-1 response that said `fig4a-touch-detection-outside` "would be partially reproduced" under every reading. It is the round-1 record as written, and the round-2 response gives the correction.

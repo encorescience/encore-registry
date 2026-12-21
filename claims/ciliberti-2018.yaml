@@ -1,0 +1,1451 @@
+# Claims for Ciliberti, Michon & Kloosterman (2018), eLife 7:e36275, doi:10.7554/eLife.36275, on
+# CRCNS data set hc-19 (doi:10.6080/K0PN93T4).
+# Written by an agent (model "claude-opus-5-5", Claude Code, runner "GitHub Actions"), 2026-12-08,
+# protocol as stated in docs/protocol.md (version pilot-20, Reader).
+#
+# Text read: the version of record, PMC6207426 (open access), as supplied under paper/ (JATS XML
+# from Europe PMC, flattened): Results, Discussion, Materials and methods, the legends of Figures
+# 1 to 6 and of their figure supplements (Figure 1, supplements 1 to 4; Figure 3, supplement 1;
+# Figure 5, supplements 1 to 3; Figure 6, supplements 1 and 2), and Tables 1 to 4. The paper has no
+# separate supplementary text; its figure supplements are figures whose legends are in the text.
+# No PDF was supplied, so no value was read from a figure; values shown only in figures are not
+# recorded. One cell of Table 1 is garbled in the text ("68b) F", dataset 2 REST, replay bursts);
+# it is read as 68, since the totals the Results give (1238 replay bursts, 244 in REST) fix it.
+# The equations of the Methods (Bayes' rule, the likelihood, the MCC and the Fisher z standard
+# error) are lost in the flattened text; their content is restated in words in the Methods and in
+# the analysis code.
+#
+# Code read: the offline analysis code the paper links, bitbucket.org/kloostermannerflab/
+# ciliberti_elife2018_realtimereplay, read from its archived copy at
+# github.com/elifesciences-publications/Ciliberti_Elife2018_RealTimeReplay, commit d29a411
+# (d29a41115b0c08d41f2c8ebec0dbf55dddd21877, 2018-10-22). It holds Python 2 scripts with config
+# files whose paths and some values are those of the last run, not of every figure: data
+# preprocessing and linearization (onlinereplay/prepare_dataset), encoding model and decoding
+# (onlinereplay/encoding_decoding, unsorted_decoder), offline burst detection
+# (offline_replay_identification/detect_candidate.py), offline replay measures
+# (extract_measurements_and_plot.py, support_replay_analysis/tools.py), the scoring of online
+# detections against the reference (replay_identification/detection_performance.py,
+# characterize_detections.py, ttl_burst_cc.py, validate_detection_load_ref.py), an offline
+# simulator of the online classifier with threshold sweeps and tetrode subsampling
+# (online_replay_content_identification/simulator.py, playback_fromoffline.py,
+# detectability_undersampling.py, mua_undersampling.py, sharpness_undersampling.py,
+# binsize_history_fromoffline.py) and the latency stress tests (onlinereplay/latency_test). The
+# Falcon server (the online software, "other software" in the protocol's order) was not read; the
+# simulator reimplements its classifier. No code computes the chi-squared test of the MCC or the
+# Fisher z comparison of Table 4; those come from the Methods alone.
+#
+# Data the paper used. One male Long Evans rat with a micro-drive of up to 20 tetrodes in dorsal
+# CA1 (14 tetrodes used for decoding, Figure 1b and Figure 6), recorded at 32 kHz with a Neuralynx
+# Digilynx SX system and Cheetah; head LEDs tracked by an overhead camera. Three daily sessions
+# ("datasets" 1 to 3; the code's sessions are 2017-08-23, 24 and 25, and dataset 2, the one used
+# for Figure 5 and Figure 6, is 2017-08-24 in the code, so the datasets are numbered by date).
+# Each session is RUN1 (15 to 20 min on a 3-arm maze, called prerun), REST (10 to 20 min in a
+# sleep box, called sleep) and RUN2 (called postrun). Maze arms 90 cm long, 8 cm wide, with a
+# 50 cm central platform and 20 x 20 cm distal reward platforms. RUN1 trains the encoding model;
+# online replay detection ran live in REST and RUN2, with no feedback stimulation. The measured
+# variables are spike times and peak amplitudes per tetrode (no spike sorting), the linearized
+# position and speed, the online detection TTL events (Events.nev) with their content labels
+# (Falcon output, sink_replay), the Falcon logs and saved posteriors, and the offline reference
+# bursts (candidate_events.p). The CRCNS description (paper/hc-19.data-description.txt) lists
+# these files for the three sessions. The stress tests used artificial spikes from test boards
+# (Figure 1, supplement 2); whether their recordings are in hc-19 is the author's to find.
+#
+# Shared method, from the Methods unless stated.
+# - Decoding. Clusterless Bayesian decoder on spike peak amplitudes (Kloosterman et al. 2014),
+#   uniform prior, compressed kernel density estimates with bandwidths 8 cm (position) and 30 uV
+#   (amplitude), on a 1D grid of the three arms with 2.15 cm spacing, from spikes and positions at
+#   speed > 8.5 cm/s. Compression threshold 1.8 to 2 for the online model; 1 to 1.3 for the
+#   offline reference decoding. Position is distance from the central platform along the arm
+#   centre line; speed is the Gaussian smoothed gradient of it (0.2 s bandwidth).
+# - Online classifier (Methods, Online replay detection; code simulator.py). In each 10 ms bin, a
+#   detection fires when (1) the mean MUA over the last N bins exceeds theta_mua, which the code
+#   expresses in standard deviations above the mean of the RUN1 MUA; (2) the sharpness (posterior
+#   mass within about 14 cm of the MAP; the code sums 6 grid bins, about 12.9 cm, on each side)
+#   exceeds theta_sharp both in the latest bin and on average over the last N bins; (3) the MAP of
+#   each of the last N bins is on the same arm. Live values were theta_mua 2.5 and theta_sharp 0.5
+#   in REST, 3 and 0.65 in RUN2, with N = 3 and a 75 ms lock-out.
+# - Reference bursts (Methods, Offline detection of reference replay events). MUA histogram of
+#   all spikes in 1 ms bins smoothed with a 15 ms Gaussian kernel, detrended by an exponentially
+#   weighted moving average forward and backward (span 750 samples) averaged, z-scored; bursts are
+#   periods above 0.5 with a peak of at least 2.5, merged when less than 20 ms apart. The Methods
+#   give the span as "7.5 s (750 samples)" with a half-life of 2.6 s, which fits 10 ms samples,
+#   while the histogram has 1 ms bins; the span is open between 750 bins of 1 ms (0.75 s) and
+#   7.5 s (7500 bins of 1 ms). The code's
+#   config (detect_candidate.py) holds other values from its last run (5 ms bins, no smoothing, no
+#   detrending, events shorter than 10 ms dropped, mean and SD from stop periods); the Methods
+#   govern and the code's values are a variant. The hc-19 candidate_events.p files hold the
+#   paper's reference bursts.
+# - Replay label (Methods, same section; code detection_performance.py). Per burst and per half
+#   (bursts > 100 ms only; with an odd number of 10 ms bins the middle bin is in both halves):
+#   bias per arm is the time-averaged posterior mass on the arm; bias max is the largest, scaled
+#   as (b - 1/3)/(2/3); bias max score is its z-score against 2000 shuffles that circularly shift
+#   each time bin's posterior across the three arms; line fit score is the mean posterior within
+#   15 cm of the best constant-velocity line (modified Radon transform) on the arm of bias max.
+#   A burst has replay when bias max score > 3 and line fit score > 0.1. A long burst is split
+#   when a half has replay and the full burst's bias max is lower than the halves' (the code
+#   compares the bias max scores and also requires a sequence score above -33, which never
+#   binds). Sequence score is the z-score of |r| (Pearson, from 2000 trajectories sampled from
+#   the posterior on the bias max arm) against 2000 shuffles.
+# - Scoring (Methods, Evaluation of detection performance; code detection_performance.py). An
+#   online detection belongs to a burst when its TTL time is inside it; only the first counts.
+#   Replay bursts give TP or FN; non-replay bursts FP_burst or TN; detections outside all bursts
+#   are FP_non_burst. Split joint events follow the Methods' rules (code cases 1 to 6, the half
+#   decided by relative latency below or above 0.5). Sensitivity TP/(TP+FN), specificity
+#   TN/(TN+FP_burst), FOR FN/(FN+TN), FDR FP_burst/(FP_burst+TP), content accuracy TPacc/TP,
+#   informedness sensitivity+specificity-1, markedness 1-FOR-FDR, MCC the square root of
+#   informedness times markedness. Absolute latency is TTL time minus burst start; relative
+#   latency is that over the burst duration. The code's "90% CI" of latencies is the 5th to 95th
+#   percentile of the latencies (support_replay_analysis/tools.py, ci90), a spread and not an
+#   interval on the median.
+# - Offline simulations (Methods, Parameter characterization; code playback_fromoffline.py). The
+#   online algorithm, with the 75 ms lock-out, run on saved posteriors over a grid of theta_mua 0
+#   to 12 in steps of 0.25 SD and theta_sharp 0 to 1 in steps of 0.05; latency there is the end of
+#   the N-bin window that triggered, minus the burst start.
+schema_version: 2
+paper: doi:10.7554/elife.36275
+claims:
+- id: fig1c-compression-run-decoding
+  statement: >-
+    Compression thresholds from 1 to 2.5 do not affect the accuracy of decoding the animal's
+    position in 200 ms bins during exploration of the 3-arm maze, assessed by 2-fold
+    cross-validation, while they cut decode time below 1 ms per spike.
+  source: Figure 1c legend; Results, first section, paragraph 4
+  quote: >-
+    For the test dataset, compression thresholds in the range [1, 2.5] reduce the decode time to
+    less than 1 ms per spike without affecting the accuracy of decoding the animal's location in
+    200 ms time bins during active exploration of a 3-arm maze
+  criterion: >-
+    The decode time is a property of the paper's workstation and is not judged; only the accuracy
+    part is. RUN1 run periods (speed > 8.5 cm/s) split in two halves, train on one and test on the
+    other in 200 ms bins, and the reverse (Methods, Construction of encoding model; Figure 1c
+    legend, 2-fold cross-validation); error is the distance between the MAP and the true linear
+    position. The paper does not name the test dataset; the readings are each of the three
+    sessions' RUN1, the claim judged on any. It gives no test and no margin for "without
+    affecting"; the margin taken is the protocol's 10%. The levels plotted are not listed in the
+    text; they are read as 1, 1.5, 2 and 2.5. Reproduced when, at each of them, the median
+    decoding error is within 10% of the median error without compression (threshold 0).
+    The whole error distributions (Figure 1c inset) are shown.
+- id: fig1d-compression-map-changes
+  statement: >-
+    Modest compression (2 or less) changes the arm of the MAP estimate for only a small fraction
+    of 10 ms posteriors in candidate replay bursts, and less so for posteriors with a MAP
+    probability above 0.05.
+  source: Figure 1d legend; Results, first section, paragraph 4
+  quote: >-
+    Modest compression levels ( ≤ 2) have only a small effect on the MAP estimate, in particular
+    for the most informative posterior distributions with MAP probability > 0.05
+  criterion: >-
+    For each compression level, the fraction of 10 ms posteriors inside reference bursts whose MAP
+    arm differs from the uncompressed reference, for all posteriors and for those with MAP
+    probability > 0.05 (Figure 1d legend; code compression_on_replay_decoding.py, map_thr 0.05,
+    whose config names dataset 1 REST). Which session and epoch the figure used is open beyond
+    that config; dataset 1 REST is the reading taken, with the other epochs shown. "Small" has no
+    number in the paper; it is read as below 10% of posteriors. Reproduced when at compression 2
+    the fraction is below 0.10 and the fraction for MAP probability > 0.05 is below the fraction
+    for all posteriors.
+- id: fig1e-added-latency
+  statement: >-
+    The online system determined replay content and triggered the output pulse within 2.2 ms of
+    data acquisition in over 95% of cases, with a median added latency of 1.1 ms.
+  source: Results, first section, paragraph 5; Figure 1e
+  quote: >-
+    made sure that the determination of replay content and the triggering of a corresponding
+    digital output pulse occurred within 2.2 ms of the time at which the neural data were acquired
+    in over 95% of the cases ( Figure 1e ; median added latency: 1.1 ms)
+  expected:
+  - quantity: median added latency
+    value: 1.1
+    tolerance: 0.11
+    unit: ms
+  - quantity: 95th percentile of added latency
+    value: 2.2
+    tolerance: 0.22
+    unit: ms
+  criterion: >-
+    Added latency is the Cheetah time stamp of each detection TTL minus the time stamp of the
+    first sample after the N bins that triggered it, as logged by Falcon (Methods,
+    Implementation of online replay detection, last paragraph). Pooled over all live detections in
+    REST and RUN2 of the three sessions (the code pools them, characterize_detections.py, latency
+    "added"; validate_detection_load_ref.py matches each TTL to the nearest Falcon detection
+    time). The Figure 1e legend defines added latency differently, up to the availability of the
+    posterior and not the TTL; the Results sentence quoted concerns the output pulse, so the
+    Methods' definition is used, and the legend's is run as a variant where the Falcon logs allow.
+    Reproduced when both values are within tolerance.
+- id: figs1-2-stress-test-scaling
+  statement: >-
+    In stress tests with injected spikes, the added latency stays low for high per-tetrode spike
+    rates and up to 32 tetrodes on the 32-core workstation; on a 4-core workstation it is more
+    variable at 32 tetrodes and high rates but similar to the 32-core machine up to 24 tetrodes at
+    the spike rates of the datasets.
+  source: Results, first section, paragraph 5; Figure 1, supplement 2
+  quote: >-
+    Stress tests of the system with artificially generated spikes showed that the added latency
+    remains low for high per-tetrode spike rates and for a large number of tetrodes (up to 32) on
+    a 32-core workstation
+  criterion: >-
+    Needs the stress-test recordings (square-wave spikes at 0 to 1000 per s per tetrode, 16, 24
+    and 32 tetrodes, 3000 events per condition; Methods, Stress tests of closed-loop system),
+    which the paper describes recording; whether hc-19 holds them is the author's to find. Added
+    latency is the feedback event time stamp minus the end of each 100 ms test period. "Low" is
+    read against the live result, a median below 2.2 ms (the bound of fig1e-added-latency).
+    Reproduced when on the 32-core machine the median is below 2.2 ms in every condition; on the
+    4-core machine the spread (the 95% interval the legend plots) at 32 tetrodes and high rates
+    exceeds that at 24 tetrodes; and at 16 and 24 tetrodes, for rates up to the datasets' median
+    per-tetrode rates (Figure 1, supplement 2b), the 4-core median is within 10% of the 32-core
+    median ("similar" has no number; 10% is a choice made here). The per-tetrode spike rates of
+    the datasets are reported.
+- id: figs1-3-run1-decoding
+  statement: >-
+    Cross-validated decoding of position in RUN1 has a median error below 10 cm in each session,
+    and the encoding model built from RUN1 also decodes position in RUN2.
+  source: Results, Real-time detection of replay content, paragraph 1; Figure 1, supplement 3
+  quote: >-
+    Cross-validation showed good decoding performance in RUN1 with a median error below 10 cm
+    ... The encoding model built using data from RUN1 was also valid for decoding the animal's
+    position in RUN2
+  expected:
+  - quantity: cross-validated median decoding error in RUN1, each session
+    value: 10
+    unit: cm
+  criterion: >-
+    RUN1 run periods (speed > 8.5 cm/s) split equally into training and test sets, decoded in
+    200 ms bins (Methods, Construction of encoding model, last paragraph). The error is open
+    between (a) the median in-arm error that Figure 1, supplement 3 plots (distance between the
+    MAP and the true position, over estimates on the correct arm) and (b) the median error over
+    all estimates, with distance across arms through the central platform; both are run, and the
+    fraction of estimates on the correct arm is reported (Figure 1, supplement 3a). "Equally split" is open between two halves in time
+    and alternating run segments; both are run. The 10 cm value is a bound, so the claim holds
+    when the median error is below 10 cm in all three sessions. For RUN2, the RUN1 model with all
+    RUN1 run data, decoding RUN2 run periods; "valid" is read as a median error below 10 cm as
+    well, the paper's own bound for a usable model. Reproduced when, under one reading of the
+    error, both parts hold in all three sessions.
+- id: figs1-4-few-laps
+  statement: >-
+    Good decoding of position requires only a few traversals of the maze to build the encoding
+    model.
+  source: Results, Real-time detection of replay content, paragraph 1; Figure 1, supplement 4
+  quote: >-
+    Cross-validation showed good decoding performance in RUN1 with a median error below 10 cm
+    ... which required only a few traversals of the maze
+  criterion: >-
+    Encoding models built from the first t minutes of RUN1 run data for increasing t, each
+    evaluated on RUN2 run periods in 200 ms bins (Figure 1, supplement 4, which shows REST and
+    RUN2; for REST, the measure the legend names cannot be computed without position, so only
+    RUN2 is judged). The number of laps at each t is counted as traversals of an arm end to end.
+    "A few" has no number; it is read as at most 5 laps per arm. Reproduced when, in each session,
+    the median in-arm error falls below 10 cm with models built from at most 5 laps.
+- id: reference-burst-counts
+  statement: >-
+    The offline reference set contains 3506 population bursts, 1321 in REST and 2185 in RUN2,
+    across the three sessions.
+  source: Results, Real-time detection of replay content, paragraph 2
+  quote: >-
+    The offline reference data set contained a total of 3506 population bursts that were recorded
+    in REST (n = 1321) and RUN2 (n = 2185) across all three sessions
+  expected:
+  - quantity: reference bursts, all
+    value: 3506
+    tolerance: 350.6
+  - quantity: reference bursts, REST
+    value: 1321
+    tolerance: 132.1
+  - quantity: reference bursts, RUN2
+    value: 2185
+    tolerance: 218.5
+  criterion: >-
+    Bursts from the MUA of all spikes of each REST and RUN2 epoch as the Methods define them (see
+    the opening comment). The hc-19 candidate_events.p files are the paper's own reference set;
+    they are counted, and the bursts are also detected anew from the spikes by the Methods. The
+    detrending span is open (opening comment); the readings are 750 bins of 1 ms and 7.5 s. The
+    claim is judged on the recomputation, reproduced when, under one reading, all three counts
+    are within tolerance; the stored files are reported as the paper's values.
+- id: reference-burst-durations
+  statement: >-
+    Reference bursts last a median 83.0 ms (IQR 65.3 to 119.8 ms), 89.0 ms in REST and 79.0 ms in
+    RUN2.
+  source: Results, Real-time detection of replay content, paragraph 2
+  quote: >-
+    The median duration of reference bursts was 83.0 ms (inter-quartile range (iqr) [65.3, 119.8];
+    REST: median 89.0 ms, iqr [70.0, 126.0]; RUN2: median 79.0 ms, iqr [63.0, 116.0])
+  depends_on:
+  - reference-burst-counts
+  expected:
+  - quantity: median burst duration, all
+    value: 83.0
+    tolerance: 8.3
+    unit: ms
+  - quantity: median burst duration, REST
+    value: 89.0
+    tolerance: 8.9
+    unit: ms
+  - quantity: median burst duration, RUN2
+    value: 79.0
+    tolerance: 7.9
+    unit: ms
+  - quantity: lower quartile of burst duration, all
+    value: 65.3
+    tolerance: 6.53
+    unit: ms
+  - quantity: upper quartile of burst duration, all
+    value: 119.8
+    tolerance: 11.98
+    unit: ms
+  - quantity: lower quartile of burst duration, REST
+    value: 70.0
+    tolerance: 7.0
+    unit: ms
+  - quantity: upper quartile of burst duration, REST
+    value: 126.0
+    tolerance: 12.6
+    unit: ms
+  - quantity: lower quartile of burst duration, RUN2
+    value: 63.0
+    tolerance: 6.3
+    unit: ms
+  - quantity: upper quartile of burst duration, RUN2
+    value: 116.0
+    tolerance: 11.6
+    unit: ms
+  criterion: >-
+    Duration is burst end minus burst start, for the bursts of reference-burst-counts pooled over
+    the three sessions, and per epoch type. Judged on the recomputed bursts under the reading of
+    reference-burst-counts that matches; the stored candidate_events.p durations are reported.
+    Reproduced when all nine values are within tolerance.
+- id: table1-bursts-per-epoch
+  statement: >-
+    Per session and epoch, the number of reference bursts, their rate and mean duration are as in
+    Table 1, with higher burst rates in RUN2 (0.56 to 0.64 Hz) than in REST (0.38 to 0.43 Hz).
+  source: Table 1
+  inferred: Numbers from Table 1 (Overview of datasets); no sentence of the text states them.
+  depends_on:
+  - reference-burst-counts
+  expected:
+  - quantity: dataset 1 REST, number of reference bursts
+    value: 297
+    tolerance: 29.7
+  - quantity: dataset 1 REST, burst rate
+    value: 0.4
+    tolerance: 0.04
+    unit: Hz
+  - quantity: dataset 1 REST, mean burst duration
+    value: 107.2
+    tolerance: 10.72
+    unit: ms
+  - quantity: dataset 1 RUN2, number of reference bursts
+    value: 663
+    tolerance: 66.3
+  - quantity: dataset 1 RUN2, burst rate
+    value: 0.56
+    tolerance: 0.056
+    unit: Hz
+  - quantity: dataset 1 RUN2, mean burst duration
+    value: 94.4
+    tolerance: 9.44
+    unit: ms
+  - quantity: dataset 2 REST, number of reference bursts
+    value: 537
+    tolerance: 53.7
+  - quantity: dataset 2 REST, burst rate
+    value: 0.43
+    tolerance: 0.043
+    unit: Hz
+  - quantity: dataset 2 REST, mean burst duration
+    value: 101.2
+    tolerance: 10.12
+    unit: ms
+  - quantity: dataset 2 RUN2, number of reference bursts
+    value: 808
+    tolerance: 80.8
+  - quantity: dataset 2 RUN2, burst rate
+    value: 0.64
+    tolerance: 0.064
+    unit: Hz
+  - quantity: dataset 2 RUN2, mean burst duration
+    value: 93.6
+    tolerance: 9.36
+    unit: ms
+  - quantity: dataset 3 REST, number of reference bursts
+    value: 487
+    tolerance: 48.7
+  - quantity: dataset 3 REST, burst rate
+    value: 0.38
+    tolerance: 0.038
+    unit: Hz
+  - quantity: dataset 3 REST, mean burst duration
+    value: 102.5
+    tolerance: 10.25
+    unit: ms
+  - quantity: dataset 3 RUN2, number of reference bursts
+    value: 714
+    tolerance: 71.4
+  - quantity: dataset 3 RUN2, burst rate
+    value: 0.59
+    tolerance: 0.059
+    unit: Hz
+  - quantity: dataset 3 RUN2, mean burst duration
+    value: 95.6
+    tolerance: 9.56
+    unit: ms
+  criterion: >-
+    Burst rate is the number of bursts over the epoch duration (the epochs field of info.yaml);
+    whether the paper divided by the epoch length or by the recorded time is open, and both are
+    run. Reproduced when every value is within tolerance and in each session the RUN2 burst rate
+    exceeds the REST burst rate; partially reproduced when at least 14 of the 18 values are within
+    tolerance.
+- id: run2-bursts-at-reward
+  statement: In RUN2 most reference bursts occurred when the rat paused at the distal reward platforms.
+  source: Results, Real-time detection of replay content, paragraph 2
+  quote: >-
+    In RUN2, the majority of reference bursts occurred when the animal paused at the distal reward
+    platforms
+  depends_on:
+  - reference-burst-counts
+  criterion: >-
+    The rat's position at each RUN2 burst's start, interpolated from the tracked position. The
+    paper does not define the reward platform in the linear position; the readings are (a)
+    linear position beyond the 90 cm arm (on the 20 cm platform), (b) the last 20 cm of each
+    arm's linearized range in the session. Pausing is speed < 5 cm/s, the speed threshold the
+    Results use for immobility. Reproduced when, under one reading, more than half of the RUN2
+    bursts of the three sessions pooled are at a reward platform with speed < 5 cm/s.
+- id: online-hits-in-bursts
+  statement: >-
+    Online detection produced 2123 hits, 87.3% (1854) of them inside reference bursts, a slightly
+    higher fraction in REST (91.9%, 694 of 755) than in RUN2 (84.8%, 1160 of 1368).
+  source: Results, Real-time detection of replay content, paragraph 3
+  quote: >-
+    Online, closed-loop replay identification resulted in a total of 2123 positive hits, a large
+    majority of which (87.3%, 1854/2123) were associated with reference bursts ... There was a
+    slightly higher fraction of positive hits inside reference bursts in REST (91.9%, 694/755) as
+    compared to RUN2 (84.8%, 1160/1368)
+  depends_on:
+  - reference-burst-counts
+  expected:
+  - quantity: online hits, all
+    value: 2123
+    tolerance: 212.3
+  - quantity: fraction of hits inside reference bursts, all
+    value: 0.873
+    tolerance: 0.0873
+  - quantity: online hits, REST
+    value: 755
+    tolerance: 75.5
+  - quantity: fraction of hits inside reference bursts, REST
+    value: 0.919
+    tolerance: 0.0919
+  - quantity: online hits, RUN2
+    value: 1368
+    tolerance: 136.8
+  - quantity: fraction of hits inside reference bursts, RUN2
+    value: 0.848
+    tolerance: 0.0848
+  criterion: >-
+    Hits are the detection TTL events in Events.nev (event string "detection", ttl_burst_cc.py)
+    within each REST and RUN2 epoch; a hit is inside a burst when its time is inside the burst's
+    window (Methods, Evaluation of detection performance). Reproduced when all values are within
+    tolerance and the REST fraction is above the RUN2 fraction.
+- id: fig2a-detections-after-onset
+  statement: >-
+    Very few online detections occurred just before or within 20 ms after the onset of a
+    reference burst, or after its offset.
+  source: Results, Real-time detection of replay content, paragraph 3; Figure 2a
+  quote: >-
+    Very few online detections occurred immediately before and within 20 ms after reference burst
+    onset, or after burst offset ( Figure 2a )
+  depends_on:
+  - online-hits-in-bursts
+  criterion: >-
+    Peri-event histograms of detection TTL times relative to burst onsets and offsets, within
+    200 ms, pooled over REST and RUN2 of all sessions (ttl_burst_cc.py, timewindow_ms 200, 1 ms
+    bins). "Very few" has no number; reproduced when the count in 0 to 20 ms after onset per ms is
+    below a quarter of the peak count per ms in 20 to 200 ms after onset, and the counts per ms in
+    the 20 ms before onset and the 20 ms after offset are each below a quarter of that peak too.
+    The quarter is a choice made here, the paper gives none; the full histograms are shown.
+- id: table2-out-of-burst-rate
+  statement: >-
+    False-positive detections outside any reference burst were few and occurred mostly in the
+    third session; their rate was higher in RUN2 than in REST.
+  source: Results, Real-time detection of replay content, paragraph 3; Table 2
+  quote: >-
+    A small fraction of hits were non-burst false positives (FP non_burst ), predominantly in the
+    third test session ( Table 2 )
+  depends_on:
+  - online-hits-in-bursts
+  expected:
+  - quantity: dataset 1 REST, out of burst detection rate
+    value: 0.24
+    tolerance: 0.024
+    unit: per min
+  - quantity: dataset 1 RUN2, out of burst detection rate
+    value: 1.83
+    tolerance: 0.183
+    unit: per min
+  - quantity: dataset 2 REST, out of burst detection rate
+    value: 0.33
+    tolerance: 0.033
+    unit: per min
+  - quantity: dataset 2 RUN2, out of burst detection rate
+    value: 1.05
+    tolerance: 0.105
+    unit: per min
+  - quantity: dataset 3 REST, out of burst detection rate
+    value: 2.37
+    tolerance: 0.237
+    unit: per min
+  - quantity: dataset 3 RUN2, out of burst detection rate
+    value: 7.46
+    tolerance: 0.746
+    unit: per min
+  criterion: >-
+    FP_non_burst rate is the number of detection TTLs outside all reference bursts per minute of
+    epoch. Reproduced when the values are within tolerance (rates are printed to two decimals, so
+    the tolerance is at least 0.005), the session 3 rate is the highest in each epoch type, and
+    each RUN2 rate exceeds the REST rate of the same session.
+- id: run2-false-positives-moving
+  statement: >-
+    In RUN2, 80.6% of non-burst false positives occurred while the rat was moving (speed > 5
+    cm/s), whereas 73.8% of online detections inside reference bursts occurred while it was
+    immobile (speed < 5 cm/s).
+  source: Results, Real-time detection of replay content, paragraph 3
+  quote: >-
+    Indeed, 80.6% of FP non_burst in RUN2 occurred when the rat was moving (speed > 5 cm/s),
+    whereas the majority of online detections inside reference bursts (73.8%) occurred when the
+    rat was immobile (speed < 5 cm/s)
+  depends_on:
+  - online-hits-in-bursts
+  expected:
+  - quantity: fraction of RUN2 non-burst false positives at speed > 5 cm/s
+    value: 0.806
+    tolerance: 0.0806
+  - quantity: fraction of in-burst detections at speed < 5 cm/s
+    value: 0.738
+    tolerance: 0.0738
+  criterion: >-
+    Speed at each detection TTL by linear interpolation of the stored speed, non-finite values
+    dropped, RUN2 of the three sessions pooled (ttl_burst_cc.py). For the in-burst fraction the
+    text does not name the epochs; the readings are (a) RUN2 in-burst detections, as the code
+    takes them and as the sentence's context (RUN2 false positives) suggests, (b) REST and RUN2
+    in-burst detections pooled, where REST speed is available from the sleep-box tracking.
+    Reproduced when, under one reading, both values are within tolerance.
+- id: fig2bd-detected-bursts-higher-scores
+  statement: >-
+    Reference bursts flagged online as replay score higher than ignored bursts on all offline
+    replay measures: bias max, bias max score, line fit score, Pearson correlation and sequence
+    score.
+  source: Results, Real-time detection of replay content, paragraph 4; Figure 2b to 2d
+  quote: >-
+    Indeed, reference population bursts that were identified online as replay events had higher
+    posterior bias (bias max and bias max score) for one of the maze arms than did reference
+    bursts that were ignored by the closed-loop system ( Figure 2b ). Likewise, online detected
+    events scored higher on metrics for linear spatial-temporal structure (line fit score, Pearson
+    correlation and sequence score; Figure 2c,d )
+  depends_on:
+  - reference-burst-counts
+  - online-hits-in-bursts
+  criterion: >-
+    All REST and RUN2 bursts of the three sessions pooled; a burst is detected when an online
+    detection falls inside it. Per burst, the code (characterize_detections.py) takes for bias
+    max score, |r| and sequence score the largest of the full burst and its two halves, and for
+    bias max and line fit score the value of the part with the largest sequence score. The paper
+    gives no test; it compares the distributions with those of random detections at the same
+    detection rate. The legend gives a 99% band, the code computes the 5th to 95th percentile of
+    1000 random draws; both bands are computed. Reproduced when, for all five measures, the median
+    of detected bursts exceeds that of ignored bursts and the cumulative distribution of detected
+    bursts lies below the lower edge of the random band at its median, under either band. A
+    one-sided Mann-Whitney test per measure is shown as a variant.
+- id: replay-fraction
+  statement: >-
+    35.3% of reference bursts (1238 of 3506) contained replay, 18.5% in REST (244 of 1321) and
+    45.5% in RUN2 (994 of 2185); 25.8% of the replay bursts were putative joint replay spanning two
+    arms.
+  source: Results, Real-time detection of replay content, paragraph 5; Table 1
+  quote: >-
+    Across the three sessions, 35.3% of reference bursts were associated with replay (1238/3506;
+    REST ... 18.5%, 244/1321; RUN2 ... 45.5%, 994/2185), of which 25.8% were classified as
+    putative joint replay events that span more than one maze arm
+  depends_on:
+  - reference-burst-counts
+  expected:
+  - quantity: replay bursts, all
+    value: 1238
+    tolerance: 123.8
+  - quantity: fraction of bursts with replay, all
+    value: 0.353
+    tolerance: 0.0353
+  - quantity: fraction of bursts with replay, REST
+    value: 0.185
+    tolerance: 0.0185
+  - quantity: fraction of bursts with replay, RUN2
+    value: 0.455
+    tolerance: 0.0455
+  - quantity: fraction of replay bursts that are joint
+    value: 0.258
+    tolerance: 0.0258
+  criterion: >-
+    Replay label as in the opening comment: bias max score > 3 and line fit score > 0.1 on the
+    full burst or a half, with 2000 shuffles. A joint burst is one without single content in which
+    a half has replay (detection_performance.py, is_joint). Reproduced when all values are within
+    tolerance.
+- id: table1-replay-per-epoch
+  statement: >-
+    Per session and epoch, the numbers of replay bursts and of bursts with joint content are as
+    in Table 1.
+  source: Table 1
+  inferred: >-
+    Numbers from Table 1 (Overview of datasets); no sentence states them. The dataset 2 REST count
+    is garbled in the text ("68b) F") and read as 68, which the totals of the Results fix.
+  depends_on:
+  - replay-fraction
+  expected:
+  - quantity: dataset 1 REST, number of replay bursts
+    value: 42
+    tolerance: 4.2
+  - quantity: dataset 1 REST, number of bursts with joint content
+    value: 15
+    tolerance: 1.5
+  - quantity: dataset 1 RUN2, number of replay bursts
+    value: 345
+    tolerance: 34.5
+  - quantity: dataset 1 RUN2, number of bursts with joint content
+    value: 85
+    tolerance: 8.5
+  - quantity: dataset 2 REST, number of replay bursts
+    value: 68
+    tolerance: 6.8
+  - quantity: dataset 2 REST, number of bursts with joint content
+    value: 34
+    tolerance: 3.4
+  - quantity: dataset 2 RUN2, number of replay bursts
+    value: 315
+    tolerance: 31.5
+  - quantity: dataset 2 RUN2, number of bursts with joint content
+    value: 77
+    tolerance: 7.7
+  - quantity: dataset 3 REST, number of replay bursts
+    value: 134
+    tolerance: 13.4
+  - quantity: dataset 3 REST, number of bursts with joint content
+    value: 46
+    tolerance: 4.6
+  - quantity: dataset 3 RUN2, number of replay bursts
+    value: 334
+    tolerance: 33.4
+  - quantity: dataset 3 RUN2, number of bursts with joint content
+    value: 62
+    tolerance: 6.2
+  criterion: >-
+    As replay-fraction, per epoch. Reproduced when every value is within tolerance; partially
+    reproduced when at least 9 of the 12 are.
+- id: fig4b-sensitivity-specificity
+  statement: >-
+    A high fraction of replay bursts were flagged online (median sensitivity 0.78, range 0.60 to
+    0.95) and a high fraction of non-replay bursts were correctly ignored (median specificity
+    0.71, range 0.44 to 0.80).
+  source: Results, Real-time detection of replay content, paragraph 7; Figure 4b top; Table 3
+  quote: >-
+    Overall, a high fraction of reference bursts with replay content were correctly flagged as
+    such online (median sensitivity 0.78, range: [0.60, 0.95]) and a high fraction of non-replay
+    reference bursts were correctly ignored by the online system (median specificity 0.71, range:
+    [0.44, 0.80])
+  depends_on:
+  - replay-fraction
+  - online-hits-in-bursts
+  expected:
+  - quantity: median sensitivity over the six test epochs
+    value: 0.78
+    tolerance: 0.078
+  - quantity: median specificity over the six test epochs
+    value: 0.71
+    tolerance: 0.071
+  criterion: >-
+    Confusion matrix per epoch as in the Methods and detection_performance.py (first detection per
+    burst, joint events split by its rules). The medians are over the six epochs; Table 3's values
+    give 0.785 and 0.71 that way. Reproduced when both medians are within tolerance and the
+    per-epoch values lie within the stated ranges widened by 10% of each bound (sensitivity 0.54
+    to 1.045, specificity 0.396 to 0.88).
+- id: fig4b-for-fdr
+  statement: >-
+    Online detection favoured few false negatives at the cost of more false positives (median
+    false omission rate 0.11, false discovery rate 0.54), more so in REST (FOR 0.02, FDR 0.68) than
+    in RUN2 (FOR 0.28, FDR 0.36).
+  source: Results, Real-time detection of replay content, paragraph 7; Figure 4b middle; Table 3
+  quote: >-
+    The online detection favored a low number of false negatives at the expense of a higher number
+    of false positives (median false omission rate (FOR) 0.11, false discovery rate (FDR) 0.54),
+    in particular during REST (FOR 0.02, FDR 0.68) as compared to RUN2 (FOR 0.28, FDR 0.36)
+  depends_on:
+  - fig4b-sensitivity-specificity
+  expected:
+  - quantity: median FOR over the six epochs
+    value: 0.11
+    tolerance: 0.011
+  - quantity: median FDR over the six epochs
+    value: 0.54
+    tolerance: 0.054
+  - quantity: FOR, REST
+    value: 0.02
+    tolerance: 0.005
+  - quantity: FDR, REST
+    value: 0.68
+    tolerance: 0.068
+  - quantity: FOR, RUN2
+    value: 0.28
+    tolerance: 0.028
+  - quantity: FDR, RUN2
+    value: 0.36
+    tolerance: 0.036
+  criterion: >-
+    The overall medians are over the six epochs (Table 3 gives 0.105 and 0.545 that way). The
+    REST and RUN2 values are read as (a) the medians over the three epochs of each type, which
+    Table 3 reproduces exactly, or (b) rates from the confusion matrices pooled over the three
+    sessions, as characterize_detections.py computes when run on several days. The FOR REST
+    tolerance is 0.005, as the value is printed to two decimals and 10% of it is below that.
+    Reproduced when, under one reading, all values are within tolerance and in both epoch types
+    FDR exceeds FOR.
+- id: table3-performance-per-epoch
+  statement: >-
+    Per session and epoch, sensitivity, specificity, false omission rate, false discovery rate,
+    informedness, markedness and Matthews correlation are as in Table 3.
+  source: Table 3
+  inferred: Numbers from Table 3 (Replay detection performance II); no sentence states them.
+  depends_on:
+  - fig4b-sensitivity-specificity
+  expected:
+  - quantity: dataset 1 REST, sensitivity
+    value: 0.95
+    tolerance: 0.095
+  - quantity: dataset 1 REST, specificity
+    value: 0.74
+    tolerance: 0.074
+  - quantity: dataset 1 REST, false omission rate
+    value: 0.01
+    tolerance: 0.005
+  - quantity: dataset 1 REST, false discovery rate
+    value: 0.65
+    tolerance: 0.065
+  - quantity: dataset 1 REST, informedness
+    value: 0.69
+    tolerance: 0.069
+  - quantity: dataset 1 REST, markedness
+    value: 0.34
+    tolerance: 0.034
+  - quantity: dataset 1 REST, Matthews correlation coefficient
+    value: 0.49
+    tolerance: 0.049
+  - quantity: dataset 1 RUN2, sensitivity
+    value: 0.6
+    tolerance: 0.06
+  - quantity: dataset 1 RUN2, specificity
+    value: 0.68
+    tolerance: 0.068
+  - quantity: dataset 1 RUN2, false omission rate
+    value: 0.35
+    tolerance: 0.035
+  - quantity: dataset 1 RUN2, false discovery rate
+    value: 0.36
+    tolerance: 0.036
+  - quantity: dataset 1 RUN2, informedness
+    value: 0.29
+    tolerance: 0.029
+  - quantity: dataset 1 RUN2, markedness
+    value: 0.29
+    tolerance: 0.029
+  - quantity: dataset 1 RUN2, Matthews correlation coefficient
+    value: 0.29
+    tolerance: 0.029
+  - quantity: dataset 2 REST, sensitivity
+    value: 0.86
+    tolerance: 0.086
+  - quantity: dataset 2 REST, specificity
+    value: 0.75
+    tolerance: 0.075
+  - quantity: dataset 2 REST, false omission rate
+    value: 0.02
+    tolerance: 0.005
+  - quantity: dataset 2 REST, false discovery rate
+    value: 0.72
+    tolerance: 0.072
+  - quantity: dataset 2 REST, informedness
+    value: 0.61
+    tolerance: 0.061
+  - quantity: dataset 2 REST, markedness
+    value: 0.26
+    tolerance: 0.026
+  - quantity: dataset 2 REST, Matthews correlation coefficient
+    value: 0.4
+    tolerance: 0.04
+  - quantity: dataset 2 RUN2, sensitivity
+    value: 0.69
+    tolerance: 0.069
+  - quantity: dataset 2 RUN2, specificity
+    value: 0.8
+    tolerance: 0.08
+  - quantity: dataset 2 RUN2, false omission rate
+    value: 0.18
+    tolerance: 0.018
+  - quantity: dataset 2 RUN2, false discovery rate
+    value: 0.34
+    tolerance: 0.034
+  - quantity: dataset 2 RUN2, informedness
+    value: 0.49
+    tolerance: 0.049
+  - quantity: dataset 2 RUN2, markedness
+    value: 0.48
+    tolerance: 0.048
+  - quantity: dataset 2 RUN2, Matthews correlation coefficient
+    value: 0.48
+    tolerance: 0.048
+  - quantity: dataset 3 REST, sensitivity
+    value: 0.95
+    tolerance: 0.095
+  - quantity: dataset 3 REST, specificity
+    value: 0.44
+    tolerance: 0.044
+  - quantity: dataset 3 REST, false omission rate
+    value: 0.03
+    tolerance: 0.005
+  - quantity: dataset 3 REST, false discovery rate
+    value: 0.68
+    tolerance: 0.068
+  - quantity: dataset 3 REST, informedness
+    value: 0.4
+    tolerance: 0.04
+  - quantity: dataset 3 REST, markedness
+    value: 0.3
+    tolerance: 0.03
+  - quantity: dataset 3 REST, Matthews correlation coefficient
+    value: 0.34
+    tolerance: 0.034
+  - quantity: dataset 3 RUN2, sensitivity
+    value: 0.71
+    tolerance: 0.071
+  - quantity: dataset 3 RUN2, specificity
+    value: 0.57
+    tolerance: 0.057
+  - quantity: dataset 3 RUN2, false omission rate
+    value: 0.28
+    tolerance: 0.028
+  - quantity: dataset 3 RUN2, false discovery rate
+    value: 0.44
+    tolerance: 0.044
+  - quantity: dataset 3 RUN2, informedness
+    value: 0.28
+    tolerance: 0.028
+  - quantity: dataset 3 RUN2, markedness
+    value: 0.28
+    tolerance: 0.028
+  - quantity: dataset 3 RUN2, Matthews correlation coefficient
+    value: 0.28
+    tolerance: 0.028
+  criterion: >-
+    As fig4b-sensitivity-specificity, per epoch. Values are printed to two decimals, so each
+    tolerance is the larger of 10% and 0.005. Reproduced when every value is within tolerance;
+    partially reproduced when at least 34 of the 42 are.
+- id: fig4b-unbiased-measures-above-chance
+  statement: >-
+    Informedness, markedness and Matthews correlation were well above zero in every epoch, and
+    the correlation between online hits and offline replay content was highly significant for all
+    datasets.
+  source: Results, Real-time detection of replay content, paragraph 8; Figure 4b bottom; Table 3
+  quote: >-
+    All three measures were well above zero, the performance score of a random classifier ...
+    For all datasets, the correlation between online hits and offline replay content was highly
+    significant ( χ 2 >50, p< 2 × 10 - 12 )
+  statistics:
+  - test: chi-squared test of the Matthews correlation coefficient, chi2 = N x MCC^2
+    statistic: χ2 > 50
+    p: 2.0e-12
+    p_relation: "<"
+    n: each of the six test epochs
+  depends_on:
+  - table3-performance-per-epoch
+  criterion: >-
+    chi2 = N x MCC^2 with 1 degree of freedom (Methods, Evaluation of detection performance; the
+    degrees of freedom are not stated, 1 is the standard for a 2 x 2 table). N is "the number of
+    samples used to compute the correlation coefficient", read as (a) the sum of the confusion
+    matrix cells, in which the code counts a split joint burst twice in some cases, or (b) the
+    number of reference bursts in the epoch. Reproduced when, under one reading, chi2 > 50 and
+    p < 2e-12 in all six epochs, with informedness, markedness and MCC all positive.
+- id: content-accuracy
+  statement: >-
+    For bursts correctly flagged as replay, the replayed arm was identified with high accuracy
+    (median content accuracy 0.95, range 0.83 to 1.00; REST 0.95, RUN2 0.95).
+  source: Results, Real-time detection of replay content, paragraph 9; Table 2
+  quote: >-
+    the actual replay content (i.e. which of the three maze arms was represented in the replay
+    event) was classified with high accuracy ( Table 2 ; median content accuracy 0.95, range
+    [0.83, 1.00]; REST 0.95, RUN2 0.95)
+  depends_on:
+  - fig4b-sensitivity-specificity
+  expected:
+  - quantity: median content accuracy over the six epochs
+    value: 0.95
+    tolerance: 0.095
+  - quantity: content accuracy, REST
+    value: 0.95
+    tolerance: 0.095
+  - quantity: content accuracy, RUN2
+    value: 0.95
+    tolerance: 0.095
+  criterion: >-
+    Content accuracy is TPacc/TP, the online arm matching the arm of bias max (for split joint
+    events, of the half the detection falls in; detection_performance.py). The REST and RUN2
+    values are read as (a) medians over the three epochs of each type (Table 2 gives 0.95 and
+    0.99 that way) or (b) pooled over sessions (cc/(cc+ic), characterize_detections.py).
+    Reproduced when, under one reading, all values are within tolerance and the per-epoch values
+    lie within 0.747 to 1.0 (the range widened by 10% of each bound, capped at 1).
+- id: table2-content-accuracy-per-epoch
+  statement: Per session and epoch, content accuracy is as in Table 2.
+  source: Table 2
+  inferred: Numbers from Table 2 (Replay detection performance I); no sentence states them.
+  depends_on:
+  - content-accuracy
+  expected:
+  - quantity: dataset 1 REST, content accuracy
+    value: 0.95
+    tolerance: 0.095
+  - quantity: dataset 1 RUN2, content accuracy
+    value: 0.99
+    tolerance: 0.099
+  - quantity: dataset 2 REST, content accuracy
+    value: 0.96
+    tolerance: 0.096
+  - quantity: dataset 2 RUN2, content accuracy
+    value: 1.0
+    tolerance: 0.1
+  - quantity: dataset 3 REST, content accuracy
+    value: 0.83
+    tolerance: 0.083
+  - quantity: dataset 3 RUN2, content accuracy
+    value: 0.87
+    tolerance: 0.087
+  criterion: >-
+    As content-accuracy, per epoch. Reproduced when every value is within tolerance; partially
+    reproduced when 5 of the 6 are.
+- id: fig4cd-detection-latency
+  statement: >-
+    Across all reference bursts detected online, the median detection latency from burst onset
+    was 50.7 ms (90% interval 31.4 to 116.2 ms) and the median relative latency 59.5% of the burst
+    duration (21.9 to 89.0%).
+  source: Results, Real-time detection of replay content, paragraph 11; Figure 4c,d; Table 2
+  quote: >-
+    Across all reference bursts that were detected online, the median closed-loop detection
+    latency ( Figure 4a ; Table 2 ) relative to the offline-defined burst onset was 50.7 ms (90% CI
+    [31.4, 116.2]) and the median relative detection latency, as percentage of the reference burst
+    duration, was 59.5% (90% CI: [21.9, 89.0])
+  statistics:
+  - about: absolute latency, 5th to 95th percentile of latencies
+    ci:
+      level: 0.9
+      low: 31.4
+      high: 116.2
+      unit: ms
+  - about: relative latency, 5th to 95th percentile of latencies
+    ci:
+      level: 0.9
+      low: 21.9
+      high: 89.0
+      unit: "%"
+  depends_on:
+  - online-hits-in-bursts
+  expected:
+  - quantity: median absolute detection latency, all detected bursts
+    value: 50.7
+    tolerance: 5.07
+    unit: ms
+  - quantity: median relative detection latency, all detected bursts
+    value: 59.5
+    tolerance: 5.95
+    unit: "%"
+  criterion: >-
+    Latency is the time of the first detection TTL inside a burst minus the burst start; relative
+    latency divides it by the burst duration (Methods, Evaluation of detection performance). All
+    REST and RUN2 bursts with a detection, replay or not, pooled over the three sessions
+    (characterize_detections.py, "all_bursts"). The paper's "90% CI" is the 5th to 95th percentile
+    of the latencies in the code (ci90), not an interval on the median, so the tolerance is the
+    protocol's 10% of each median. Reproduced when both medians are within tolerance; the
+    percentiles are reported against the paper's.
+- id: latency-replay-bursts
+  statement: >-
+    For detected bursts with replay content the latency was similar, a median of 51.0 ms (90%
+    interval 30.3 to 119.6 ms) and a median relative latency of 53.6% (19.5 to 87.4%).
+  source: Results, Real-time detection of replay content, paragraph 11
+  quote: >-
+    The latency for online detection of reference bursts that contain replay content was similar
+    (median detection latency 51.0 ms, 90% CI [30.3, 119.6]; median relative latency 53.6%, 90% CI
+    [19.5, 87.4])
+  statistics:
+  - about: absolute latency, 5th to 95th percentile
+    ci:
+      level: 0.9
+      low: 30.3
+      high: 119.6
+      unit: ms
+  - about: relative latency, 5th to 95th percentile
+    ci:
+      level: 0.9
+      low: 19.5
+      high: 87.4
+      unit: "%"
+  depends_on:
+  - fig4cd-detection-latency
+  - replay-fraction
+  expected:
+  - quantity: median absolute latency, detected replay bursts
+    value: 51.0
+    tolerance: 5.1
+    unit: ms
+  - quantity: median relative latency, detected replay bursts
+    value: 53.6
+    tolerance: 5.36
+    unit: "%"
+  criterion: >-
+    As fig4cd-detection-latency, on the detected bursts with replay (single or joint;
+    characterize_detections.py, "replay_bursts"). Reproduced when both medians are within
+    tolerance.
+- id: latency-long-bursts
+  statement: >-
+    For long reference replay bursts (over 100 ms) the median detection latency was slightly
+    higher, 58.3 ms (90% interval 30.0 to 127.2 ms), but the median relative latency was lower,
+    41.9% (18.1 to 84.7%).
+  source: Results, Real-time detection of replay content, paragraph 11; Figure 4c,d
+  quote: >-
+    For long reference replay bursts (duration >100 ms), the median detection latency was slightly
+    higher at 58.3 ms (90% CI [30.0, 127.2]), but the median relative latency of 41.9% (90% CI
+    [18.1, 84.7]) was lower ( Figure 4c,d )
+  statistics:
+  - about: absolute latency, 5th to 95th percentile
+    ci:
+      level: 0.9
+      low: 30.0
+      high: 127.2
+      unit: ms
+  - about: relative latency, 5th to 95th percentile
+    ci:
+      level: 0.9
+      low: 18.1
+      high: 84.7
+      unit: "%"
+  depends_on:
+  - fig4cd-detection-latency
+  expected:
+  - quantity: median absolute latency, long bursts
+    value: 58.3
+    tolerance: 5.83
+    unit: ms
+  - quantity: median relative latency, long bursts
+    value: 41.9
+    tolerance: 4.19
+    unit: "%"
+  criterion: >-
+    The text says "long reference replay bursts" and the Figure 4c,d legend "reference bursts
+    with duration longer than 100 ms"; the code computes both ("long_bursts" and
+    "long_replay_bursts", characterize_detections.py). The readings are (a) all detected bursts
+    longer than 100 ms, (b) detected replay bursts longer than 100 ms. Reproduced when, under one
+    reading, both medians are within tolerance, the absolute median exceeds and the relative
+    median is below those of fig4cd-detection-latency.
+- id: table2-latency-per-epoch
+  statement: Per session and epoch, the median absolute and relative detection latencies are as in Table 2.
+  source: Table 2
+  inferred: Numbers from Table 2 (Replay detection performance I); no sentence states them.
+  depends_on:
+  - fig4cd-detection-latency
+  expected:
+  - quantity: dataset 1 REST, median absolute detection latency
+    value: 51.77
+    tolerance: 5.177
+    unit: ms
+  - quantity: dataset 1 REST, median relative detection latency
+    value: 50.85
+    tolerance: 5.085
+    unit: "%"
+  - quantity: dataset 1 RUN2, median absolute detection latency
+    value: 53.77
+    tolerance: 5.377
+    unit: ms
+  - quantity: dataset 1 RUN2, median relative detection latency
+    value: 67.54
+    tolerance: 6.754
+    unit: "%"
+  - quantity: dataset 2 REST, median absolute detection latency
+    value: 49.77
+    tolerance: 4.977
+    unit: ms
+  - quantity: dataset 2 REST, median relative detection latency
+    value: 54.1
+    tolerance: 5.41
+    unit: "%"
+  - quantity: dataset 2 RUN2, median absolute detection latency
+    value: 57.39
+    tolerance: 5.739
+    unit: ms
+  - quantity: dataset 2 RUN2, median relative detection latency
+    value: 63.81
+    tolerance: 6.381
+    unit: "%"
+  - quantity: dataset 3 REST, median absolute detection latency
+    value: 44.62
+    tolerance: 4.462
+    unit: ms
+  - quantity: dataset 3 REST, median relative detection latency
+    value: 50.49
+    tolerance: 5.049
+    unit: "%"
+  - quantity: dataset 3 RUN2, median absolute detection latency
+    value: 49.95
+    tolerance: 4.995
+    unit: ms
+  - quantity: dataset 3 RUN2, median relative detection latency
+    value: 62.53
+    tolerance: 6.253
+    unit: "%"
+  criterion: >-
+    As fig4cd-detection-latency, per epoch. Whether Table 2 takes all detected bursts or only true
+    positives is open (validate_detection_load_ref.py has an only_tp_latencies switch); both are
+    run. Reproduced when, under one reading, every value is within tolerance; partially reproduced
+    when at least 9 of the 12 are.
+- id: figs5-thresholds-tradeoff
+  statement: >-
+    In offline playback, raising the MUA and sharpness thresholds lowers the false-positive and
+    false-discovery rates at the cost of lower sensitivity and a higher false omission rate, in
+    REST and in RUN2.
+  source: Results, Effect of parameters on replay content detection, paragraph 2; Figure 5, supplements 1 and 2
+  quote: >-
+    As expected, increasing values of θ m u a and θ s h a r p parameters reduced the
+    false-positive and false-discovery rates, at the expense of a decrease in sensitivity and an
+    increase in false-omission rate during both REST
+  depends_on:
+  - fig4b-sensitivity-specificity
+  criterion: >-
+    The online algorithm replayed offline on the saved posteriors with the 75 ms lock-out, over
+    the grid of playback_fromoffline.py (theta_mua 0 to 12 by 0.25 SD of RUN1 MUA, theta_sharp 0
+    to 1 by 0.05, the same sharpness threshold for the last bin and the window mean). The
+    supplements show "a REST epoch" and "a RUN2 epoch"; Figure 5 uses dataset 2, which is the
+    reading taken, with datasets 1 and 3 shown. For each threshold, with the other held at its
+    live value (the code's sweeps mua_params and peakiness_params), the Spearman correlation of
+    the threshold with each of false-positive rate, FDR, sensitivity and FOR over grid points
+    where the rate is defined. Reproduced when all eight correlations per epoch have the stated
+    sign (negative, negative, negative, positive) in both REST and RUN2; partially reproduced when
+    at least 12 of the 16 do.
+- id: table4-rest-suboptimal
+  statement: >-
+    The live parameters were suboptimal in REST, where higher thresholds give a significantly
+    higher Matthews correlation (gains of 0.27, 0.12 and 0.13), whereas in RUN2 the best
+    correlations were only marginally and not significantly higher than live (gains of 0.03 to
+    0.05).
+  source: Results, Effect of parameters on replay content detection, paragraph 4; Figure 5a; Table 4
+  quote: >-
+    We found that we used sub-optimal parameters in REST epochs, suggesting that a better
+    detection could have been achieved by increasing θ m u a and θ s h a r p thresholds ... On
+    the other hand, in the RUN2 epochs, the maximum attainable correlations were only marginally
+    and not significantly higher than those obtained in the live tests
+  statistics:
+  - about: dataset 1 REST, optimal against live MCC
+    test: Fisher z-transform, difference compared to a normal distribution
+    p: 0.001
+    p_relation: "<"
+  - about: dataset 2 REST, optimal against live MCC
+    test: Fisher z-transform, difference compared to a normal distribution
+    p: 0.01
+    p_relation: "<"
+  - about: dataset 3 REST, optimal against live MCC
+    test: Fisher z-transform, difference compared to a normal distribution
+    p: 0.01
+    p_relation: "<"
+  - about: datasets 1 to 3 RUN2, optimal against live MCC
+    test: Fisher z-transform, difference compared to a normal distribution
+    p: 0.05
+    p_relation: ">"
+  depends_on:
+  - figs5-thresholds-tradeoff
+  expected:
+  - quantity: dataset 1 REST, optimal MUA threshold
+    value: 4.0
+    tolerance: 0.25
+    unit: SD
+  - quantity: dataset 1 REST, optimal sharpness threshold
+    value: 0.8
+    tolerance: 0.05
+  - quantity: dataset 1 REST, optimal Matthews correlation
+    value: 0.76
+    tolerance: 0.076
+  - quantity: dataset 1 REST, gain in correlation over the live parameters
+    value: 0.27
+    tolerance: 0.027
+  - quantity: dataset 1 REST, out of burst rate at the optimal parameters
+    value: 0.08
+    tolerance: 0.008
+    unit: per min
+  - quantity: dataset 1 RUN2, optimal MUA threshold
+    value: 0.0
+    tolerance: 0.25
+    unit: SD
+  - quantity: dataset 1 RUN2, optimal sharpness threshold
+    value: 0.65
+    tolerance: 0.05
+  - quantity: dataset 1 RUN2, optimal Matthews correlation
+    value: 0.31
+    tolerance: 0.031
+  - quantity: dataset 1 RUN2, gain in correlation over the live parameters
+    value: 0.03
+    tolerance: 0.005
+  - quantity: dataset 1 RUN2, out of burst rate at the optimal parameters
+    value: 28.57
+    tolerance: 2.857
+    unit: per min
+  - quantity: dataset 2 REST, optimal MUA threshold
+    value: 4.75
+    tolerance: 0.25
+    unit: SD
+  - quantity: dataset 2 REST, optimal sharpness threshold
+    value: 0.65
+    tolerance: 0.05
+  - quantity: dataset 2 REST, optimal Matthews correlation
+    value: 0.52
+    tolerance: 0.052
+  - quantity: dataset 2 REST, gain in correlation over the live parameters
+    value: 0.12
+    tolerance: 0.012
+  - quantity: dataset 2 REST, out of burst rate at the optimal parameters
+    value: 0.0
+    tolerance: 0.005
+    unit: per min
+  - quantity: dataset 2 RUN2, optimal MUA threshold
+    value: 1.75
+    tolerance: 0.25
+    unit: SD
+  - quantity: dataset 2 RUN2, optimal sharpness threshold
+    value: 0.65
+    tolerance: 0.05
+  - quantity: dataset 2 RUN2, optimal Matthews correlation
+    value: 0.53
+    tolerance: 0.053
+  - quantity: dataset 2 RUN2, gain in correlation over the live parameters
+    value: 0.05
+    tolerance: 0.005
+  - quantity: dataset 2 RUN2, out of burst rate at the optimal parameters
+    value: 5.68
+    tolerance: 0.568
+    unit: per min
+  - quantity: dataset 3 REST, optimal MUA threshold
+    value: 5.75
+    tolerance: 0.25
+    unit: SD
+  - quantity: dataset 3 REST, optimal sharpness threshold
+    value: 0.6
+    tolerance: 0.05
+  - quantity: dataset 3 REST, optimal Matthews correlation
+    value: 0.47
+    tolerance: 0.047
+  - quantity: dataset 3 REST, gain in correlation over the live parameters
+    value: 0.13
+    tolerance: 0.013
+  - quantity: dataset 3 REST, out of burst rate at the optimal parameters
+    value: 0.05
+    tolerance: 0.005
+    unit: per min
+  - quantity: dataset 3 RUN2, optimal MUA threshold
+    value: 1.0
+    tolerance: 0.25
+    unit: SD
+  - quantity: dataset 3 RUN2, optimal sharpness threshold
+    value: 0.65
+    tolerance: 0.05
+  - quantity: dataset 3 RUN2, optimal Matthews correlation
+    value: 0.33
+    tolerance: 0.033
+  - quantity: dataset 3 RUN2, gain in correlation over the live parameters
+    value: 0.05
+    tolerance: 0.005
+  - quantity: dataset 3 RUN2, out of burst rate at the optimal parameters
+    value: 30.81
+    tolerance: 3.081
+    unit: per min
+  criterion: >-
+    The grid and simulation as in figs5-thresholds-tradeoff, in each of the six epochs; the
+    optimum is the grid point with the highest MCC (ties broken by the lowest out-of-burst rate,
+    a choice made here). Optimal thresholds have a tolerance of one grid step (0.25 SD, 0.05), as
+    the MCC surface can be flat near its maximum; other values the larger of 10% and 0.005, as
+    printed to two decimals. The difference test is the Methods' Fisher z comparison with
+    sigma = sqrt(1/(N1-3) + 1/(N2-3)), N the samples of each correlation (read as in
+    fig4b-unbiased-measures-above-chance); one- and two-sided p are both run, the paper does not
+    say which. The live MCC compared is read as (a) the simulated MCC at the live thresholds, (b)
+    the live MCC of Table 3; Table 4's gains equal the optimal MCC minus the Table 3 MCC in five
+    of the six epochs (dataset 1 RUN2 gives 0.02 against 0.03, a rounding difference), so the text
+    favours (b). Reproduced when, under one reading, the three REST gains are
+    significant at the stars of Table 4 and the three RUN2 gains are not significant at 0.05,
+    with at least 24 of the 30 values within tolerance.
+- id: table4-run2-lower-mua
+  statement: >-
+    In RUN2 the best correlation was reached at the live sharpness threshold with a lower MUA
+    threshold, so the live parameters gave a far lower rate of non-burst detections than the
+    optimal ones.
+  source: Results, Effect of parameters on replay content detection, paragraph 4; Figure 5b; Table 4
+  quote: >-
+    Moreover, the highest correlation for RUN2 was obtained at the same θ s h a r p used in the
+    live tests, but with lower θ m u a thresholds ( Figure 5a , bottom; Table 4 ), thus allowing
+    for a dramatically lower FP non_burst rate than the parameters that maximize the Matthews
+    correlation coefficient
+  depends_on:
+  - table4-rest-suboptimal
+  criterion: >-
+    From the simulation of table4-rest-suboptimal. Reproduced when in each RUN2 epoch the optimal
+    theta_sharp equals 0.65 (within one grid step), the optimal theta_mua is below 3, and the
+    out-of-burst rate at the optimum is at least three times that at the live thresholds (Table 4
+    gives 28.57 against 1.83, 5.68 against 1.05 and 30.81 against 7.46 per min of Table 2, ratios
+    of 15.6, 5.4 and 4.1; "dramatically" has no number, and three, below the smallest of these, is
+    a choice made here). The live rate is read as (a) the simulated rate at the live thresholds,
+    (b) the live rate of Table 2.
+- id: figs5-accuracy-latency-unaffected
+  statement: >-
+    Content accuracy and detection latency were largely unaffected by the MUA and sharpness
+    thresholds.
+  source: Results, Effect of parameters on replay content detection, paragraph 5; Figure 5, supplements 1e,f and 2e,f
+  quote: >-
+    Both content accuracy and detection latency were largely unaffected by changes in θ m u a or
+    θ s h a r p thresholds
+  depends_on:
+  - figs5-thresholds-tradeoff
+  criterion: >-
+    From the simulation of figs5-thresholds-tradeoff (dataset 2 REST and RUN2; the other datasets
+    shown). "Largely unaffected" has no number; it is read as the content accuracy and the median
+    relative identification latency staying within 10% of their values at the live thresholds,
+    over the grid points where at least one true positive occurs, for (a) the two one-parameter
+    sweeps of the code, or (b) the 10th to 90th percentile of the whole grid. Reproduced when,
+    under one reading, both measures hold in both epochs.
+- id: figs5-3-window-tradeoff
+  statement: >-
+    Larger time bins or more bins in the integration window improve detection performance (higher
+    Matthews correlation) and worsen detection latency.
+  source: Figure 5, supplement 3 legend; Results, Effect of parameters on replay content detection, paragraph 5
+  quote: >-
+    Note that larger N bins and/or bin size result in both an improved detection performance (i.e.
+    higher Matthews correlation coefficient; top left) and worse detection latency (bottom left)
+  criterion: >-
+    Offline playback with bin size and N bins varied (binsize_history_fromoffline.py, dataset 2
+    REST and RUN2); the range of bin sizes and N bins is not in the paper, the readings are the
+    values the code's saved posteriors allow (10 and 20 ms bins appear in its configs) with N bins
+    from 1 to 6, a range chosen here. The thresholds at each point are open, read as (a) the live thresholds, (b)
+    those maximizing MCC at that point. Reproduced when, under one reading, the Spearman
+    correlation of the window length (bin size times N bins) with MCC is positive and with median
+    relative latency is positive, in both epochs.
+- id: fig6a-tetrodes-improve-detection
+  statement: >-
+    Replay identification and classification improve with more tetrodes, with higher Matthews
+    correlation and content accuracy; the correlation does not saturate at 14 tetrodes and rises
+    most from 10 tetrodes up.
+  source: Results, Online detection of replay content requires sufficiently high sampling of ensemble activity, paragraphs 3 and 4; Figure 6a
+  quote: >-
+    As expected, replay identification and classification performance improved when more tetrodes
+    were included, as evidenced by higher correlation and content accuracy measures ( Figure 6a )
+    ... Matthews correlation coefficient does not appear to saturate at the maximum number of
+    tetrodes in the test dataset (14) ... Interestingly, Matthews correlation shows little
+    variation for low number of tetrodes and improves most strongly from 10 tetrodes and up
+  depends_on:
+  - figs5-thresholds-tradeoff
+  criterion: >-
+    Dataset 2, REST and RUN2. For each subset size from 1 to 14, all combinations or 50 random
+    ones, whichever is fewer; spikes replayed through the decoder with the subset's encoding
+    model; thresholds optimized for MCC per subset over the grid of figs5-thresholds-tradeoff; the
+    reference from the full data (Methods, Testing the effect of data availability;
+    detectability_undersampling.py). Reproduced when, in both epochs, the median MCC and median
+    content accuracy per size have a positive Spearman correlation with size, the median MCC at
+    14 exceeds that at 13, and the rise in median MCC from 10 to 14 tetrodes is larger than from 1
+    to 10.
+- id: fig6a-latency-and-nonburst
+  statement: >-
+    Relative detection latency decreases marginally with the number of tetrodes, while the
+    non-burst detection rate stays low for REST and varies for RUN2.
+  source: Results, Online detection of replay content requires sufficiently high sampling of ensemble activity, paragraph 3; Figure 6a
+  quote: >-
+    Relative detection latency decreased marginally with the number of tetrodes; whereas FP
+    non_burst rate remained low for REST and was variable for RUN2
+  depends_on:
+  - fig6a-tetrodes-improve-detection
+  criterion: >-
+    From the subsampling of fig6a-tetrodes-improve-detection. Reproduced when the Spearman
+    correlation of median relative latency with tetrode number is negative in both epochs, and the
+    REST non-burst rate stays below the highest live REST rate of Table 2 (2.37 per min) at every
+    size, while the RUN2 rate has a larger spread across subsets than REST. "Marginally", "low"
+    and "variable" have no number; the bound of 2.37 per min and the comparison of spreads
+    (interquartile range of the rate over all subsets) are choices made here.
+- id: figs6-1-sensitivity-drives-mcc
+  statement: >-
+    The rise in Matthews correlation with more tetrodes comes mainly from higher sensitivity and
+    lower false discovery and false omission rates.
+  source: Results, Online detection of replay content requires sufficiently high sampling of ensemble activity, paragraph 4; Figure 6, supplement 1a,c
+  quote: >-
+    The higher Matthews correlation was mainly due to an increased sensitivity and a reduction in
+    false discovery and omission rates
+  depends_on:
+  - fig6a-tetrodes-improve-detection
+  criterion: >-
+    From the subsampling of fig6a-tetrodes-improve-detection. Reproduced when, in both epochs,
+    the median sensitivity per size correlates positively with size and the median FDR and FOR
+    negatively (Spearman), and the change in sensitivity from 1 to 14 tetrodes is larger than the
+    change in false-positive rate. "Mainly" has no measure in the paper; the comparison with the
+    false-positive rate (Figure 6, supplement 1a,c plots the two together) is a choice made here.
+- id: figs6-2-mua-sharpness-separation
+  statement: >-
+    With more tetrodes the per-tetrode MUA rate varies less within 10 ms bins and separates
+    non-burst, non-replay burst and replay burst periods better, and posterior sharpness
+    increases.
+  source: Results, Online detection of replay content requires sufficiently high sampling of ensemble activity, paragraph 2; Figure 6, supplement 2
+  quote: >-
+    Consistent with a higher signal-to-noise ratio, a higher tetrode number decreased the
+    variability of the MUA rate estimate within 10 ms bins and increased the separability of the
+    MUA rate distributions for non-burst periods, bursts without replay and bursts with replay ...
+    The sharpness of the posterior probability distributions increased with higher tetrode
+    numbers
+  depends_on:
+  - replay-fraction
+  criterion: >-
+    Dataset 2, REST and RUN2, tetrode subsets as in fig6a-tetrodes-improve-detection
+    (mua_undersampling.py, sharpness_undersampling.py). Per 10 ms bin, MUA rate per tetrode and
+    sharpness, grouped into bins outside bursts, in non-replay bursts and in replay bursts.
+    Separability is the Hellinger distance between group distributions (Figure 6, supplement 2);
+    the histogram bins are a plotting choice, taken as 50 equal bins over the pooled range.
+    Reproduced when, in both epochs, the SD of the MUA rate falls with size, the Hellinger
+    distances of MUA between the three groups rise with size, and the mean sharpness rises with
+    size (Spearman, on medians per size).
+- id: fig6bc-run-decoding-weak-predictor
+  statement: >-
+    Cross-validated run decoding improves with more tetrodes, rapidly up to four and gradually
+    after, so run decoding and replay detection performance are only weakly and non-linearly
+    related; low run decoding error is necessary but not sufficient for accurate online replay
+    detection.
+  source: Results, Online detection of replay content requires sufficiently high sampling of ensemble activity, paragraph 5; Figure 6b,c
+  quote: >-
+    Run-decoding performance improved rapidly up to four tetrodes and more gradually for higher
+    tetrode counts. As a result, replay detection performance and run decoding performance show a
+    low and highly non-linear correlation ( Figure 6c ), which suggests that a low run-decoding
+    error (e.g. median error below 10 cm) is a necessary although not sufficient condition for
+    accurate online replay detection
+  depends_on:
+  - fig6a-tetrodes-improve-detection
+  criterion: >-
+    Dataset 2 RUN1, cross-validated as in figs1-3-run1-decoding, for each tetrode subset of
+    fig6a-tetrodes-improve-detection (decoding_error_degraded.py). Reproduced when the median
+    in-arm error falls more from 1 to 4 tetrodes than from 4 to 14, and across subsets the
+    Pearson correlation between median in-arm error and MCC is low, read as |r| < 0.5 (a choice
+    made here; the paper gives no number), in both REST and RUN2. The value is reported either
+    way.
+checks:
+- date: 2026-12-08
+  kind: agent
+  model: claude-opus-5-5
+  ready: true
+  changes:
+  - Opening comment and reference-burst-counts. The Methods give the detrending span as "7.5 s (750 samples)" with a half-life of 2.6 s, which fits 10 ms samples, on a 1 ms histogram; the span is now named as open, with readings 750 bins of 1 ms and 7.5 s, and the criterion says how the claim is judged across them.
+  - reference-burst-durations. Had no criterion and left out the REST and RUN2 interquartile ranges the Results give (70.0 to 126.0, 63.0 to 116.0 ms); both added.
+  - table1-bursts-per-epoch. The statement says RUN2 burst rates are higher than REST rates, which the criterion did not test; the per-session comparison is added.
+  - latency-long-bursts. The statement said "long bursts"; the paper says "long reference replay bursts", now used (the criterion already keeps both readings, as the Figure 4c,d legend says "reference bursts").
+  - table4-rest-suboptimal. Added that Table 4's gains equal optimal MCC minus the Table 3 live MCC in five of six epochs, so the text favours reading (b) of the live MCC.
+  - table4-run2-lower-mua. The criterion set a threshold of three times while calling it the smallest ratio (4.1) rounded down, which is inconsistent; restated as a choice made here, with the ratios, and the live rate named as open between the simulated and the Table 2 rate.
+  - figs1-3-run1-decoding. Figure 1, supplement 3 plots median in-arm error, while the criterion used the error over all estimates; the measure is now named as open with both readings.
+  - fig1e-added-latency. The Figure 1e legend defines added latency up to the posterior, the Methods up to the TTL; the difference is now named and the Methods' definition kept, as the quoted sentence is about the output pulse.
+  - figs1-2-stress-test-scaling. The statement's 4-core "similar up to 24 tetrodes at the datasets' rates" was not tested; a comparison is added, marked as a choice, and the spread is tied to the 95% interval the legend plots.
+  - run2-false-positives-moving. The criterion took RUN2 for the in-burst fraction by assertion; the text leaves the epochs open, so both readings (RUN2, REST and RUN2 pooled) are now named.
+  - figs5-3-window-tradeoff, fig6a-latency-and-nonburst, figs6-1-sensitivity-drives-mcc. Thresholds and ranges not in the paper (N bins 1 to 6, the 2.37 per min bound and the spread measure, the comparison with the false-positive rate) are now said to be choices made here.
+  - Not settled. The analysis code (github.com/elifesciences-publications/Ciliberti_Elife2018_RealTimeReplay) was not available to this check; the details the criteria take from it (script names, sweeps mua_params and peakiness_params, ci90 as 5th to 95th percentile, the sharpness window of 6 grid bins, theta_mua in SD of RUN1 MUA) are unverified here.
+  - Not settled. The Abstract and Introduction say over 70% average sensitivity and specificity and content accuracy on average over 95%, while the means of Tables 3 and 2 are 0.66 for specificity and 0.93 for accuracy; the claims follow the Results medians (0.78, 0.71, 0.95), which Tables 2 and 3 reproduce.
+  - Not settled. Several criteria rest on thresholds the paper does not give (fig1d 10%, fig2a one quarter, figs1-4 five laps, figs5-accuracy-latency-unaffected 10%, fig6bc |r| < 0.5); each is marked as a choice, and the attempt should show how the outcome moves with it.
