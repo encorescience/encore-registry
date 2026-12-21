@@ -17,7 +17,7 @@ of V1 cells and raw-image RF maps of three two-photon mice, and RFs in five high
 | CMF highest near the vertical meridian, not at 20 deg elevation | Reproduced |
 | Multi-unit RF size rises weakly with r-eccentricity (slope 0.038) | Reproduced |
 | Multi-unit RF size stays below 30 deg | Reproduced |
-| Slopes significant in each layer and not different | Not reproduced |
+| Slopes significant in each layer and not different | Reproduced |
 | Single-cell RF size flat against position | Reproduced |
 | V1 CMF from two-photon cells | Partially reproduced |
 | RF scatter grows with r-eccentricity | Reproduced |
@@ -34,9 +34,9 @@ of V1 cells and raw-image RF maps of three two-photon mice, and RFs in five high
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the
 reasoning and the differences from the paper's method.
 
-The layer claim fails only under the claims file's site selection (r2 > 0.33, the Methods'); with
-the deposited code's r2 > 0.3 the paper's Fig. 2d numbers come out exactly, and a reader is asked
-which the claim should use. The record, with the reasons and the differences from the paper's
+The layer claim was amended after a reader answered this attempt's question: it now uses the
+sites of the deposited Fig. 2d code (r2 > 0.3), which give the paper's counts, slopes and ANCOVA
+exactly, and it is reproduced; with the Methods' r2 > 0.33 it would not be. The record, with the reasons and the differences from the paper's
 method, is [`attempts/beest-2019-01.yaml`](../../attempts/beest-2019-01.yaml).
 
 Checks made against the data: file list and contents; counts of mice, hemispheres, penetrations,

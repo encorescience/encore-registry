@@ -97,7 +97,8 @@ def ols(y, X):
 
 def ephys_sites(rthresh=0.33, bthresh=1.0, layer=None):
     """Recording sites of RF_analysis_everything.mat kept as in FoceaPaper_Figure2_Createfigure.m:
-    r2 > rthresh (0.33, Methods, Electrophysiology; the code's layer analysis uses 0.3) and BVI < 1
+    r2 > rthresh (0.33, Methods, Electrophysiology; the code's layer analysis, and the amended
+    criterion of fig2d-layers-similar-slopes, use 0.3) and BVI < 1
     (Methods), then sites with eccentricity from [0, 0] above 50 deg removed (code). RF size is
     the fitted sigma times FWHM (code). layer: None for all channels; 'superficial', 'L4', 'deep'
     use the code's compartments around the CSD reversal channel r: 1..r-1, r..r+4, r+5..32.
