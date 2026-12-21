@@ -1,0 +1,281 @@
+schema_version: 3
+id: romano-2022-01
+datasets:
+- archive: ebrains
+  id: 42NK-RYF
+  version: v1
+  doi: 10.25493/42NK-RYF
+  relation: primary
+paper: doi:10.1016/j.cub.2021.12.020
+date: '2026-12-21'
+entry: romano-2022
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-5
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/50793622554
+outcomes:
+- claim: fig1b-in-phase-at-high-coherence
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the left and right whisker traces. Every one of the 233 cells has a single whisker
+    angle trace (angle_vector), which the descriptor says is averaged across whiskers; no field
+    names a side. The paper names no other archive for its data ("All data are available from
+    the Lead Contact upon request").
+- claim: fig1d-coherence-higher-with-cs
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Left-right coherence needs a trace per side; the dataset holds one averaged trace per cell
+    (see fig1b-in-phase-at-high-coherence).
+- claim: fig1d-difference-in-whisking-band
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Left-right coherence needs a trace per side; the dataset holds one averaged trace per
+    cell. It also depends on fig1d-coherence-higher-with-cs, blocked for the same reason.
+- claim: fig1f-coherence-zscore-counts
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Left-right coherence needs a trace per side; the dataset holds one averaged trace per
+    cell.
+- claim: fig1i-ss-not-different
+  outcome: reproduced
+  assumed: true
+  notebook: reproduce_romano_2022.ipynb
+  output: claim:fig1i-ss-not-different
+  notes: Over 229 cells of at least 40 s, under the adopted reading of an epoch with CSs (ii, a CS
+    anywhere in the epoch) the SS rate in 0 to 500 ms after onset does not differ between epochs
+    with and without CSs, Wilcoxon p = 0.170 with onsets after 200 ms without a protraction
+    (median difference -0.89 Hz) and p = 0.557 after 500 ms (-0.12 Hz). Under reading (i), a CS
+    within 0 to 500 ms of onset, the rate is lower with CSs, p = 0.0007 and 0.0002 (median
+    differences -1.57 and -1.79 Hz), which would not reproduce the claim. The split holds with a
+    4th-order filter (p 0.145 and 0.614 against below 0.001) and with double pumps kept
+    (0.714 and 0.751 against below 0.001). With the -200 to -100 ms baseline subtracted, a
+    variant, every reading finds a difference (p 0.008 and below; median differences -1.25 to
+    -2.60 Hz). On the 21 recording days with at least 5 cells the median difference under (a)(i)
+    ranges from -4.35 to 4.22 Hz. The claim depends on fig1d-coherence-higher-with-cs only for the
+    definition of the epochs, which needs no left and right traces, so it is tested under every
+    reading the fig1d criterion names. Open question for the paper's authors, how a whisking
+    epoch, its onset and an epoch "with CSs" were defined (a methods_unavailable finding).
+  deviations:
+  - The 229 cells of at least 40 s with protractions are used in place of the paper's 127, which
+    the dataset does not mark; the paper's rule (Methods, Electrophysiology, "a minimum recording
+    duration of 40 s that comprehended whisker movements") is applied.
+  - Movement onset and protractions are taken from the dataset's single averaged whisker trace.
+  - Assumption. The paper does not say when a whisking epoch is "with CSs". The readings of the
+    criterion give different outcomes, and reading (ii), a CS anywhere in the epoch, is adopted.
+    The Results call the first 500 ms "the period at which on average the CSs were observed",
+    which describes where the CSs of an epoch fall; that statement is informative only if an
+    epoch's CSs may fall outside those 500 ms, as under reading (ii). Under reading (i) it would
+    hold by definition.
+  - Protractions as in the Methods (30 Hz low-pass, minimum to next maximum with only positive
+    velocity, amplitude above 3 degrees, double pumps left out). The filter is a 10th-order
+    zero-phase Butterworth (the family and order of the paper's BWTT_PP code at 50 Hz); a
+    double pump is assumed to be two such segments separated by a retraction under 3 degrees.
+    Variants with a 4th-order filter and with double pumps kept are shown and give the same split.
+- claim: fig2e-crosscorr-zscore-counts
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Left-right cross-correlation needs a trace per side; the dataset holds one averaged trace
+    per cell.
+- claim: fig2g-symmetry-change-after-cs
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Depends on the left-right cross-correlation of fig2e-crosscorr-zscore-counts; the dataset
+    holds one averaged trace per cell.
+- claim: fig2h-spatial-map
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Depends on fig2e-crosscorr-zscore-counts (no left and right traces). It also needs each
+    cell's position on the 8 x 4 electrode grid, which the dataset does not give; the cell names
+    carry a channel number (Ch1 to Ch32) with no map from channel to grid position.
+- claim: fig3-subset-larger-faster-protractions
+  outcome: reproduced
+  notebook: reproduce_romano_2022.ipynb
+  output: claim:fig3-subset-larger-faster-protractions
+  notes: Under reading (a), a CS within the protraction, 41 of 228 cells have a maximal Z above 2
+    for both angle and velocity, and the population mean Z ranges from 0.09 to 0.34 for angle and
+    -0.00 to 0.37 for velocity. Under reading (b), the first protraction after a CS, 56 of 229 cells
+    are in the subset and the population mean Z ranges from 0.34 to 0.70 and 0.21 to 0.74. Both
+    readings meet the criterion. Over the five seeds the subset holds 40 to 43 cells under (a) and
+    56 to 58 under (b), and the population mean Z stays within -2 and 2 under every seed. With a
+    4th-order filter, 39 and 62 cells; with double pumps kept, 43 and 55, with the population
+    within -2 and 2. One cell has no CS-related protraction under (a). Subset cells come from 22
+    of the 54 recording days under (a).
+  deviations:
+  - Tested on the dataset's single averaged whisker trace; the paper shows the left and right
+    sides, and the dataset has no trace per side.
+  - The 229 cells of at least 40 s are used in place of the paper's 127.
+  - Protraction detection as in fig1i-ss-not-different (10th-order Butterworth, assumed double pump
+    rule), with variants that do not change the outcome.
+- claim: fig3kl-velocity-zscore-counts
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Counts cells for the ipsilateral and contralateral whiskers separately and compares the
+    sides; the dataset holds one averaged trace per cell, with no side.
+- claim: figs3-ss-during-cs-protractions
+  outcome: reproduced
+  assumed: true
+  notebook: reproduce_romano_2022.ipynb
+  output: claim:figs3-ss-during-cs-protractions
+  notes: Under the adopted reading (a), a CS within the protraction, the population mean SS rate is
+    63.3 Hz in the first third of the normalised protraction, 51.1 Hz in the middle third and
+    52.1 Hz in the last third; the middle third is below the mean of the outer thirds in 155 of
+    228 cells (Wilcoxon p = 1e-8 or less; 98 cells have the middle third the lowest of the three).
+    Under reading (b), the first protraction after a CS, the thirds are 74.2, 76.0 and 75.5 Hz, the
+    middle is below the outer mean in 110 of 229 cells (p = 0.069), which does not reproduce the
+    claim. The variants give the same split; under reading (a) the middle third is below the outer mean in
+    162 of 228 cells with a 4th-order filter and 165 of 229 with double pumps kept, and under
+    reading (b) in only 96 and 101 of 229 (p = 0.011 for both, the middle above). Under reading (a) most cells show the order
+    on 37 of 54 recording days. Under reading (a) the SS pause of at least 8 ms after each CS falls
+    inside the protraction, which may lower the middle third. Open question for the paper's
+    authors, how a protraction was tied to a CS (a methods_unavailable finding).
+  deviations:
+  - The dataset's single averaged trace stands in for the right-side whiskers the criterion names.
+  - The 229 cells of at least 40 s are used in place of the paper's 127.
+  - Assumption. The paper does not say how a protraction is tied to a CS. The readings give
+    different outcomes, and reading (a), a CS within the protraction, is adopted. The Figure S3C
+    legend plots "the sum of all the CSs of the entire population of 127 PCs during the whisker
+    protractions" over the normalised protraction, and Figure S2C speaks of "whisker protractions
+    that were associated with a CS", which fits CSs that fall within the protractions.
+- claim: fig4-cells-with-three-issr-groups
+  outcome: not_reproduced
+  notebook: reproduce_romano_2022.ipynb
+  output: claim:fig4-cells-with-three-issr-groups
+  measured: 0.825
+  notes: Of 229 cells, the share with CS-related protractions in all three pre-CS ISSR groups is
+    81.7% to 84.3% under reading (a) of a CS-related protraction (82.5% with the mean of the two
+    kernels and the middle group within 0.5 SD, given as measured) and 98.3% to 98.7% under reading
+    (b). Every reading of the kernels and the middle group is above the band of 58.1% to 71.1% (82
+    of 127 = 64.6%). The variants give 82.5% to 99.1%. Requiring at least two protractions per
+    group, a threshold the paper does not state, gives 64.6% to 69.0% under reading (a) and 96.5%
+    to 97.4% under reading (b). The mean ISSR is a median 1.11 times the SS rate (the check the
+    Methods describe). The cells analysed are not the paper's 127, which may explain part of the
+    difference.
+  deviations:
+  - The 229 cells of at least 40 s are used in place of the paper's 127; the count is compared as a
+    fraction, as the criterion says.
+  - SS intervals under 1 ms (duplicated spikes in this file) are left out of the ISSR; the ISSR is
+    interpolated to 1 ms before the Gaussian smoothing so that the kernels act in ms.
+  - The CS of a CS-related protraction is the first CS within it (reading a) or the CS it follows
+    (reading b).
+- claim: fig4-higher-issr-larger-protractions
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The criterion compares both sides and the ipsilateral against the contralateral amplitude
+    effect; the dataset holds one averaged trace per cell, with no side.
+- claim: fig4-low-issr-at-chance
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The criterion judges both sides and both measures; the dataset holds one averaged trace per
+    cell, with no side.
+- claim: fig5-opto-cs-latency-and-pause
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The dataset holds no optogenetic recordings; its descriptor lists only the 233
+    spontaneous-whisking Purkinje cell recordings, and the paper names no other archive.
+- claim: fig5gh-opto-symmetry-by-location
+  outcome: blocked
+  blocked_by: data_missing
+  notes: No optogenetic whisker data in the dataset (see fig5-opto-cs-latency-and-pause).
+- claim: fig5-lateral-crus1-ipsilateral-only
+  outcome: blocked
+  blocked_by: data_missing
+  notes: No optogenetic whisker data in the dataset (see fig5-opto-cs-latency-and-pause).
+- claim: figs5b-not-antidromic
+  outcome: blocked
+  blocked_by: data_missing
+  notes: No optogenetic recordings in the dataset (see fig5-opto-cs-latency-and-pause).
+- claim: fig6-cnn-coherence-correlation
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The dataset holds Purkinje cells only, no cerebellar nuclei neurons; the coherence also
+    needs left and right traces.
+- claim: figs6-cnn-bidirectional-around-cs
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The dataset holds no cerebellar nuclei neurons, so none of the 35 PC and CNN pairs.
+- claim: fig7-contralateral-projections
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The dataset holds no histology.
+- claim: figs7-glutamatergic-contralateral
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The dataset holds no histology.
+findings:
+- kind: data_missing
+  severity: major
+  statement: Each of the 233 cells has one whisker angle trace, averaged across whiskers, with no
+    field for the left or the right side and nothing saying which whiskers were averaged. The
+    paper's main analyses (left-right coherence and cross-correlation, Figures 1 and 2) and its
+    per-side analyses (Figures 3K, 3L and 4) need a trace per side, so 10 of its claims on whisker
+    data cannot be tested. The CNN, optogenetic and histological data are not in the dataset
+    either, which its description does say.
+  notebook: reproduce_romano_2022.ipynb
+  output: finding-single-whisker-trace
+- kind: selection_undocumented
+  about: data
+  severity: major
+  statement: The dataset holds 233 cells, recorded on 54 days from 2015 to 2021, for eight papers;
+    this paper analysed 127. Nothing marks which cells are the paper's, which mouse each cell came
+    from (the descriptor counts 53 mice; only the recording day is in the names), or each cell's
+    electrode position, which the spatial map of Figure 2H needs. Applying the paper's rule (at
+    least 40 s with whisker movements) keeps 229.
+  notebook: reproduce_romano_2022.ipynb
+  output: finding-paper-cells-unmarked
+- kind: other
+  about: data
+  severity: minor
+  statement: Five recordings are each deposited as two or three units with the same day, block and
+    channel and consecutive time spans (for example 210611_Block-4_Ch17_Epoc1of1-1, -2 and -3), 12
+    units in all. They are likely one cell each split in time, so the 233 units may count about 226
+    cells. They share no SS times.
+  notebook: reproduce_romano_2022.ipynb
+  output: finding-paper-cells-unmarked
+- kind: format_error
+  severity: minor
+  statement: 108 of 233 cells have SS intervals under 3 ms, the single-unit criterion the
+    descriptor and the paper state, 15344 of 5078092 intervals (0.30%); 21 cells have two SSs at
+    the same time (interval 0, up to 371 in one cell).
+  notebook: reproduce_romano_2022.ipynb
+  output: finding-ss-isi-below-3ms
+- kind: format_error
+  severity: minor
+  statement: The descriptor gives the whisker trace at 1 ms per frame. In six cells recorded in
+    2015 the time stamps go backwards (intervals from -3 to 11 ms, up to 1876 non-positive
+    intervals per cell), and in one cell (210601_Block-12_Ch22) the frames are 1.35 ms apart.
+  notebook: reproduce_romano_2022.ipynb
+  output: finding-whisker-time-not-1ms
+- kind: metadata_insufficient
+  severity: minor
+  statement: The descriptor gives no units. The values show spike times in seconds and the whisker
+    time_vector in milliseconds, and the angle in degrees. The other whisker fields of some cells
+    (NEW_angle_vector, angle_fanning, x1pos_vector, angle_vector_filtered and others) are not
+    described.
+- kind: other
+  about: data
+  severity: minor
+  statement: In 18 cells the spikes start or end more than 1 s outside the whisker trace; in
+    210602_Block-5_Ch7 the trace covers 15 to 337 s and the spikes 254 to 446 s.
+  notebook: reproduce_romano_2022.ipynb
+  output: finding-spikes-outside-whisker-trace
+- kind: methods_unavailable
+  statement: Question for the paper's authors. How were a whisking epoch, its onset and an epoch
+    "with CSs" defined for Figure 1? The Results speak of "the onset of whisking epochs" and of
+    "the first 500 ms ..., i.e., the period at which on average the CSs were observed"; the Methods
+    give no definition. On this dataset the SS comparison of Figure 1I gives p = 0.17 and 0.56 when
+    an epoch counts as with CSs if a CS falls anywhere in it, and p = 0.0007 and 0.0002 when the CS
+    must fall within 500 ms of onset. This attempt assumed the first.
+- kind: methods_unavailable
+  statement: Question for the paper's authors. How was a whisker protraction tied to a CS in
+    Figures 3, 4 and S3 (a CS within the protraction, or the first protraction after a CS, and
+    within what window), and how were double pumps told apart? Figure S3 is reproduced when the CS
+    falls within the protraction (middle-third SS rate 51.1 Hz against 63.3 and 52.1 Hz) and not
+    when the protraction follows the CS (76.0 against 74.2 and 75.5 Hz). This attempt assumed the
+    first.
