@@ -1,0 +1,342 @@
+schema_version: 3
+id: bierlich-2024-01
+datasets:
+- archive: osf
+  id: cw7n4
+  version: "2026-11-05T08:54:19.121750"
+  relation: primary
+paper: doi:10.1002/hbm.70052
+date: 2026-12-21
+entry: bierlich-2024
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-5
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/50734964506
+inputs:
+- what: The IPS each participant produced in the conversation task of the companion study
+    (Bierlich, Scheel, et al.), file "Attenuated behavioral interpersonal synchrony in autistic
+    adults is not explained by perception of timing/data-for-analysis.csv" of the same OSF
+    project, version 1, sha256 a62c334b84012f99fb776e32ceb7e6162e7f7b5f3bfef24bd94764d71da475ba. It is in the dataset itself,
+    in the folder of the companion study; the claims file lists the claim as data elsewhere.
+  source: https://osf.io/cw7n4/ (OSF Storage, file version 1, project modified 2026-11-05T08:54:19.121750)
+outcomes:
+- claim: sample-analysed
+  outcome: reproduced
+  notebook: 01_sample_roi_ratings.ipynb
+  output: claim:sample-analysed
+  measured:
+  - 26
+  - 25
+  notes: The project holds subject-level copes and masks for 51 participants (sub-04 to sub-62).
+    The design sync.mat has 25 rows in its TD column and 26 in its ASD column, and the ratings
+    file labels the same 51 participants 26 ASD and 25 TD, row for row in agreement with the
+    design. The sex counts in the statement cannot be checked, as sex is not deposited.
+  deviations:
+  - Sex is not in the dataset, so only the group counts are tested.
+- claim: table1-groups-matched-age-iq
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Age, CFT-20-R and MWT-B are not in the project (Data/README.txt says the raw behavioural
+    files are not included; no file of the paper's folder or of the companion study's folder has
+    these variables). The Data Availability Statement says the full dataset is shared on request.
+- claim: table1-groups-differ-aq-adc
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The AQ is not deposited. The ADC is, in the companion study's file
+    data-for-analysis.csv of the same project, for all 51 participants with group labels that
+    agree with the ratings file. For information only (the claim needs the AQ too), the ADC means
+    are 58.92 autistic and 18.00 non-autistic, the paper's values, and a JZS Bayesian t-test
+    (r = 0.707) gives log BF10 25.51 against the paper's 25.115.
+- claim: roi-ips-modulation
+  outcome: reproduced
+  notebook: 01_sample_roi_ratings.ipynb
+  output: claim:roi-ips-modulation
+  measured:
+  - 10
+  - 1917
+  - 5.95
+  - 1245
+  - 5.43
+  notes: All ten Table 2 clusters are found under both readings of detail C, with the reported
+    sizes and peaks (right LOC 1917 voxels, t 5.95 at 46, -68, 6; right IFG 1245, t 5.43 at 42,
+    16, 28; and the other eight exactly as printed). Corrected p under the claim's seed 0.0002 to
+    0.047; no other cluster is significant. Under the five seeds the same ten are significant
+    (largest p 0.047); seeds +2000 and +3000 add an 81-voxel cluster (t 3.86 at -52, -20, 42) at
+    p 0.049 and 0.050. Every region has clusters in both hemispheres except the superior temporal
+    one (right only), as in Table 2 and against the Results' "All modulations were present in both
+    hemispheres". The recomputed t map equals the deposited randomise t map to 2.4e-7.
+  deviations:
+  - FSL randomise is reimplemented in Python (sign flipping, cluster mass as the sum of t over
+    26-connected voxels with t > 3.1, the identity counted as the first permutation); the seeds
+    are the registry's, randomise's own seed is not reproducible (claims file, detail S).
+  - The analysed voxels are the ROI mask where any subject is non-zero, which is the extent of
+    the deposited randomise output.
+- claim: roi-ips-no-group-difference
+  outcome: reproduced
+  notebook: 01_sample_roi_ratings.ipynb
+  output: claim:roi-ips-no-group-difference
+  notes: No significant cluster in either contrast under any of the five seeds. TD-ASD has no
+    voxel above t 3.1 (maximum t 3.09); ASD-TD has maximum t 3.98 and smallest corrected cluster
+    p 0.407 to 0.423.
+  deviations:
+  - Two-group test by permutation of the group labels (Freedman-Lane with the intercept as
+    nuisance, equivalent to relabelling), as randomise does for this design.
+- claim: roi-task-nonautistic-greater
+  outcome: reproduced
+  notebook: 01_sample_roi_ratings.ipynb
+  output: claim:roi-task-nonautistic-greater
+  measured:
+  - 3
+  - 174
+  - 5.08
+  - 105
+  - 4.54
+  - 164
+  - 4.53
+  notes: Three significant TD-ASD clusters of cope2, all right hemisphere and at the reported
+    peaks, right MFG 174 voxels t 5.08 (p 0.017), AG 164 voxels t 4.53 (p 0.020), STG/MTG 105
+    voxels t 4.54 (p 0.042). The five seeds give the same three clusters, the largest p 0.037 to
+    0.042.
+- claim: roi-task-no-autistic-greater
+  outcome: reproduced
+  notebook: 01_sample_roi_ratings.ipynb
+  output: claim:roi-task-no-autistic-greater
+  notes: No significant ASD-TD cluster of cope2; maximum t 3.14, smallest corrected cluster p
+    0.886 to 0.898 over the five seeds.
+- claim: wb-ips-modulation
+  outcome: reproduced
+  notebook: 02_whole_brain.ipynb
+  output: claim:wb-ips-modulation
+  measured:
+  - 9
+  - 2142
+  - 1031
+  - 6.29
+  - 1862
+  notes: All nine Table S7.1 clusters are found at their reported peaks, both SPL clusters among
+    them, with the reported sizes (right LOC 2142, left LOC 1031 with the highest peak t 6.29 at
+    -40, -74, 4, right IFG 1862). Corrected p 0.0008 to 0.039 under the claim's seed and no
+    further cluster; under the five seeds the same nine (largest p 0.042), seed +2000 adding a
+    180-voxel cluster (t 4.32 at 32, -32, 46) at p 0.049.
+  deviations:
+  - As in the paper's script no mask is given; the analysed voxels are those non-zero in any
+    subject, the extent of the deposited output.
+- claim: wb-task-nonautistic-greater-mfg
+  outcome: reproduced
+  notebook: 02_whole_brain.ipynb
+  output: claim:wb-task-nonautistic-greater-mfg
+  measured:
+  - 1
+  - 189
+  - 5.08
+  notes: The TD-ASD contrast of cope2 gives a single significant cluster, right MFG, 189 voxels,
+    peak t 5.08 at 38, 22, 26, corrected p 0.046 under the claim's seed and 0.043 to 0.049 under
+    the five seeds, so it lies close to the threshold. ASD-TD has none (smallest p 0.440 to 0.450,
+    maximum t 4.97). With the intersection of the 51 subject masks in place of the mask randomise
+    used, one cluster of 189 voxels at p 0.045 and no ASD-TD cluster (smallest p 0.425).
+  deviations:
+  - Mask as randomise used it, the first volume (sub-04's mask) of the 4D file that
+    4b_concatenate-inputs.bash builds; this is the extent of the deposited output (finding
+    3). The intersection of the subject masks is shown as the other reading.
+- claim: wb-ips-no-group-difference
+  outcome: reproduced
+  notebook: 02_whole_brain.ipynb
+  output: claim:wb-ips-no-group-difference
+  notes: No significant cluster in either contrast under any seed; TD-ASD smallest corrected p
+    0.874 to 0.884 (maximum t 3.59), ASD-TD 0.400 to 0.415 (maximum t 4.33). The intersection-mask
+    variant agrees (smallest p 0.937 and 0.383).
+  deviations:
+  - Mask as in wb-task-nonautistic-greater-mfg.
+- claim: task-effect-pooled
+  outcome: reproduced
+  notebook: 02_whole_brain.ipynb
+  output: claim:task-effect-pooled
+  measured:
+  - 5
+  - 8457
+  - 15.16
+  - 5376
+  - 13.97
+  - 2669
+  - 409
+  notes: The five Table S8.1 clusters, with sizes 8457, 5376, 2669, 409 and 394 voxels and peak t
+    15.16, 13.97, 8.39, 6.30 and 5.27, at corrected p of at most 0.023 under every seed. The left
+    IFG cluster (394 voxels) peaks at -56, 26, 26, which is the table's printed 17, 76, 49 read as
+    voxel indices on the 2 mm grid, and contains the table's left IFG maximum at -42, 12, 26.
+- claim: wb-no-association-with-produced-ips
+  outcome: reproduced
+  notebook: 02_whole_brain.ipynb
+  output: claim:wb-no-association-with-produced-ips
+  notes: The claims file has this claim as data elsewhere with no archive known. The produced IPS
+    is in this OSF project, in the folder of the companion study (Bierlich, Scheel, et al.;
+    data-for-analysis.csv), one row per participant with all 51 present and group labels that
+    agree, so the claim was tested on it. No test finds a significant cluster. Under the main
+    reading (head IPS sync_head_m, the companion study's modelled outcome, design a) the smallest corrected p is 0.054 to
+    0.064 over the five seeds for a positive pooled slope (maximum t 4.17), 0.168 to 0.187 for a
+    negative one, and 0.496 to 0.526 for the slope difference between groups. Design b, and the
+    hobbies IPS and the mean of the two under design a, give no cluster (smallest p 0.060). The
+    readings all give the same outcome. The paper does not say which conversation's IPS it used
+    nor give a script for this analysis; that question is for the paper's authors (finding 7).
+  deviations:
+  - The produced IPS comes from the companion study's folder of the same project; which of its two
+    head-IPS columns the paper used is not stated (sync_head_m main, the companion study's outcome;
+    sync_head_h and the mean shown under the claim's seed).
+  - The design is not given by the paper; the readings of the criterion are run, with
+    Freedman-Lane permutation (randomise's default with nuisance regressors), cluster mass with
+    t > 3.1, 5000 permutations, voxels non-zero in any subject.
+- claim: dyad-composition-no-effect
+  outcome: not_reproduced
+  notebook: 03_dyad_composition.ipynb
+  output: claim:dyad-composition-no-effect
+  notes: Under cluster mass, the test the criterion names after the Methods, the pooled one-sample
+    test of cope3 (mixed > non-autistic dyads) has a significant cluster of 535 voxels, maximum
+    t 5.49 at 54, -24, -2 (right lateral temporal cortex), corrected p 0.010 to 0.012 under all
+    five seeds. The other tests have none (cope4 pooled smallest p 0.258 to 0.264; the two-group
+    tests 0.202 to 0.214 and 0.507 to 0.523). With TFCE, as the paper's scripts 5c ran it, no test
+    has a significant voxel (smallest p 0.072 for the pooled cope3 test, as in the deposited TFCE
+    output, 1 - p = 0.929; the others 0.381 to 0.477), so the finding holds under the code's
+    method and not under the one the Methods state. Cope4 equals minus cope3 in every voxel, so
+    the six tests reduce to two one-sample tails and two two-group tails, each run once. The
+    one-sample t map equals the deposited one to 2.4e-7.
+  deviations:
+  - Masks as randomise used them, read from the deposited outputs (one-sample tests every voxel
+    non-zero in any subject; two-group tests sub-04's mask, the first volume of the 4D mask).
+  - The TFCE variant was run under the claim's seed only.
+- claim: tfce-cluster-leakage
+  outcome: reproduced
+  notebook: 04_tfce_summary.ipynb
+  output: claim:tfce-cluster-leakage
+  measured:
+  - 38018
+  - 6.29
+  notes: Under the claim's seed TFCE gives one very large cluster of 38018 voxels, maximum t 6.29 at
+    -40, -74, 4, holding 99.8% of the significant voxels, beside clusters of 63 and 9 voxels (Table
+    S4.1 has 38018, 57 and 6). Under the five seeds the largest cluster is 35288 to 38018 voxels,
+    within tolerance in each, and more than three times the 10710 voxels of the partial rule's
+    bound.
+  deviations:
+  - TFCE reimplemented with FSL's defaults (H 2, E 0.5, 6-connectivity, 100 steps of max/100);
+    the score was checked against a direct computation with scipy (difference 1e-12, not in the
+    notebook).
+- claim: ratings-ips-effect
+  outcome: reproduced
+  assumed: true
+  notebook: 01_sample_roi_ratings.ipynb
+  output: claim:ratings-ips-effect
+  measured:
+  - 0.259
+  - 0.767
+  notes: On the 59 participants of the ratings file (reading i) the IPS coefficient is 0.259 with
+    P(> 0) 0.767; over the five seeds 0.250 to 0.260 and 0.750 to 0.767, all within tolerance.
+    No divergent transitions; R-hat at most 1.006. On the 51 participants of the fMRI analysis
+    (reading ii) the coefficient is 0.001 with P 0.498, outside tolerance, so the outcome rests
+    on reading i (finding 2).
+  deviations:
+  - Refitted with NumPyro NUTS in place of brms and Stan, with the script's model, priors, chains,
+    iterations and warm-up; the random-intercept SD prior is half-normal(0, 1), as brms bounds it.
+  - Assumed, that the model was fitted on all 59 participants of the deposited ratings file, as
+    4_brms_analysis.R reads it and as the Methods' count of missed responses (twelve missing one,
+    one missing three) implies; the paper's analysed sample is 51. The result under the 51 is
+    shown.
+- claim: ratings-group-effect
+  outcome: reproduced
+  assumed: true
+  notebook: 01_sample_roi_ratings.ipynb
+  output: claim:ratings-group-effect
+  measured:
+  - 0.149
+  - 0.950
+  notes: The autistic-level coefficient is 0.149 with P(> 0) 0.950, below 0.975; over the five
+    seeds 0.140 to 0.150 and 0.939 to 0.953, all within tolerance. On the 51 participants 0.112
+    (P 0.913), outside tolerance.
+  deviations:
+  - As in ratings-ips-effect, from the same fits under its seeds.
+- claim: ratings-interaction
+  outcome: reproduced
+  assumed: true
+  notebook: 01_sample_roi_ratings.ipynb
+  output: claim:ratings-interaction
+  measured:
+  - -0.153
+  - 0.305
+  notes: The interaction coefficient is -0.153 with P(> 0) 0.305, between 0.05 and 0.95; over the
+    five seeds -0.154 to -0.149 and 0.305 to 0.315, all within tolerance. On the 51 participants
+    -0.30 (P 0.174), outside tolerance.
+  deviations:
+  - As in ratings-ips-effect, from the same fits under its seeds.
+- claim: structural-no-group-difference
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The per-participant regional grey and white matter values and the T1-weighted scans are
+    not deposited; the project holds only the paper's group summary tables
+    (S5_supplfile_grey-matter.csv and S5_supplfile_white-matter.csv, 189 regions each, with
+    means, t, p and adjusted p), whose smallest adjusted p are 0.867 and 0.621. They report the
+    test's result and cannot test it.
+findings:
+- kind: data_missing
+  about: data
+  severity: minor
+  notebook: 01_sample_roi_ratings.ipynb
+  output: finding-no-demographics
+  statement: No demographic, questionnaire or structural per-participant data are deposited for
+    this paper; age, sex, CFT-20-R, MWT-B and AQ, and the regional grey and white matter values,
+    are absent, so Table 1 and the structural comparison cannot be tested. The project's README
+    says raw files are withheld for privacy, and the paper says the full dataset is shared on
+    request. The ADC is deposited, in the companion study's folder.
+- kind: selection_undocumented
+  about: paper
+  notebook: 01_sample_roi_ratings.ipynb
+  output: finding-ratings-sample
+  statement: The deposited ratings file holds 59 participants, the 51 of the fMRI analysis and the
+    8 the paper excluded (IDs 7, 23, 25, 26, 28, 29, 35, 40), and the ratings script fits all of
+    them. The paper reports a single analysed sample of 51, while its count of missed responses
+    holds for the 59. The reported ratings estimates are reproduced on the 59 and not on the 51
+    (IPS 0.001 against 0.26). Question for the authors, was the ratings model fitted on all 59
+    participants who completed the task?
+- kind: code_mismatch
+  about: paper
+  notebook: 02_whole_brain.ipynb
+  output: finding-wb-mask-first-volume
+  statement: The whole-brain two-group tests pass randomise a 4D file of the 51 subject masks
+    (fslmerge -a in 4b_concatenate-inputs.bash), described as the whole-brain mask concatenated
+    from subject level. The deposited outputs cover exactly the first subject's (sub-04's) mask,
+    225763 voxels, so only that mask was used; the intersection of all masks has 183902 voxels.
+    The results reported here do not change with the intersection.
+- kind: code_mismatch
+  about: paper
+  statement: The Methods say the group analyses used cluster-mass thresholding, but the
+    dyad-composition scripts (5c_run_randomise_ostt.bash and 5c_run_randomise_uptt.bash) use
+    TFCE. Under cluster mass the pooled mixed > non-autistic test has a significant 535-voxel
+    cluster (p 0.011) in the right lateral temporal cortex; under TFCE it has none (p 0.072), which
+    is what the paper reports.
+- kind: paper_inconsistency
+  about: paper
+  statement: Table S8.1 prints the left IFG pars triangularis peak as 17, 76, 49, which is the
+    peak's voxel index on the 2 mm grid; in MNI coordinates it is -56, 26, 26.
+- kind: paper_inconsistency
+  about: paper
+  statement: The Results say all IPS modulations in the ROI analysis were present in both
+    hemispheres, but Table 2, and the recomputed analysis, have the superior temporal cluster in
+    the right hemisphere only.
+- kind: methods_unavailable
+  about: paper
+  statement: The association of the neural correlates of observed IPS with the IPS participants
+    produced is described only as a whole-brain model in the pooled sample and between groups,
+    with no script. The companion study's file holds two head-IPS values per participant
+    (sync_head_h, which its script names the hobbies conversation, and sync_head_m, which its model takes as the outcome).
+    Question for the authors, which value and which design (covariate with or without group
+    means, slope per group) were used? Every reading tried gives no cluster.
+- kind: metadata_insufficient
+  about: data
+  severity: minor
+  statement: The produced IPS that the paper's association analysis uses is deposited only in the
+    folder of the companion study (data-for-analysis.csv), with no pointer from the paper's folder
+    and no description of its columns; the meaning of the _h and _m suffixes is given only by
+    comments in that study's conv_brms.R.
