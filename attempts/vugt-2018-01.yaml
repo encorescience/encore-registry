@@ -1,0 +1,440 @@
+schema_version: 3
+id: vugt-2018-01
+datasets:
+- archive: ebrains
+  id: rehy-eex
+  version: v1
+  doi: 10.25493/REHY-EEX
+  relation: primary
+paper: doi:10.1126/science.aar7186
+date: '2026-12-21'
+entry: vugt-2018
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-5
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/50872660217
+outcomes:
+- claim: methods-recording-counts
+  outcome: partially_reproduced
+  notebook: reproduce_vugt_2018.ipynb
+  output: claim:methods-recording-counts
+  measured:
+  - 38
+  - 20
+  - 37
+  - 23
+  - 28
+  notes: The pooled files hold 38 V1 sites (9 in monkey B, 29 in D) in 20 sessions (8 and 12), 37
+    V4 sites (19 and 18) in 23 sessions (7 and 16) and 28 dlPFC sites. All match the paper except
+    the V1 sites, 38 against 35 (+8.6%, within the 10% of the partial rule; monkey D has 29 against
+    26). The pooled files hold only the included sites (excluded channels are NaN), so the excluded
+    ones cannot be counted. The pre-stimulus files list 35 RF-overlapping, included V1 sites once
+    the one session with a contradictory overlap list is left out (prestim_markers.ipynb), the
+    paper's number. Each V1 and V4 session file matches one row of the pooled file, which gives the
+    monkey of every row; in dlPFC 17 of 29 session files match a row.
+  deviations:
+  - The monkey of the dlPFC rows is read from the 17 matched rows, which put all E rows before all J
+    rows; rows 0 to 14 are taken as E and 15 to 27 as J, the paper's 15 and 13.
+- claim: figs1-contrast-thresholds
+  outcome: partially_reproduced
+  notebook: reproduce_vugt_2018.ipynb
+  output: claim:figs1-contrast-thresholds
+  measured:
+  - 0.53
+  - 6.89
+  - 3.68
+  - 5.20
+  - 4.46
+  - 3.62
+  - 3.64
+  - 1.42
+  notes: Under linear interpolation (reading c of O1) four of six means are within the paper's SD
+    (V1 B 3.68, V1 D 5.20, V4 B 4.46, V4 D 3.62 against 3.5, 5.1, 4.3, 3.4). The dlPFC means are about
+    half the paper's under every reading (E 3.55 to 3.64 against 6.9; J 1.42 to 1.54 against 2.7).
+    Session values span 0.53 to 6.89 (13 of 70 outside 2.25 to 7.7), so the range part fails. The
+    logistic and Weibull fits give two of six (V1 only); the logistic V4 B mean (5.61) is pulled up
+    by one session at 12.5. One V4 session gives no interpolated threshold. The dlPFC contrast values
+    the files list are on a scale about half that of the paper's thresholds (see findings). Counts
+    come from the INTERTRIAL files (the PUPIL file for B20141215_1, which has no INTERTRIAL file).
+  deviations:
+  - The psychometric function is not named; the three readings of the claims file are run, and the
+    outcome is the best of them (interpolation), as the criterion allows.
+- claim: false-alarm-rates
+  outcome: reproduced
+  notebook: reproduce_vugt_2018.ipynb
+  output: claim:false-alarm-rates
+  measured:
+  - 5.00
+  - 8.99
+  - 5.33
+  - 3.59
+  - 14.50
+  - 3.85
+  notes: All six means are within the paper's SDs (V1 B 5.00 +- 3.37%, D 8.99 +- 2.58%; V4 B 5.33 +-
+    2.38%, D 3.59 +- 1.82%; dlPFC E 14.50 +- 11.33%, J 3.85 +- 3.98%), with 8, 12, 7, 16, 15 and 13
+    sessions. Over all sessions the rate is 6.79%.
+  deviations:
+  - The files hold only completed trials, so the denominator is false alarms plus correct
+    rejections, the reading the criterion gives.
+- claim: fig1e-contrast-response
+  outcome: partially_reproduced
+  notebook: reproduce_vugt_2018.ipynb
+  output: claim:fig1e-contrast-response
+  notes: The higher-contrast category has the larger mean response (0 to 300 ms) in all nine area
+    and pair comparisons. Under reading (a), paired tests of successive categories, 2 of 6 reach
+    p < 0.001 (V1 easy against intermediate p = 3.3e-7; V4 intermediate against difficult p = 7.0e-5);
+    V1 intermediate against difficult has p = 0.51 (13 sites with both), V4 easy against
+    intermediate p = 0.0014, dlPFC p = 0.011 and 0.023. Unpaired (b) 1 of 6; all three pairs (c) 5 of
+    9 paired and 4 of 9 unpaired. Site counts are V1 36, 25, 26 and V4 34, 36, 29 for easy,
+    intermediate and difficult, against the legend's 33, 25, 23 and 36, 34, 29; dlPFC 17, 20, 14
+    match.
+  deviations:
+  - Per-site responses use the dataset's pooled trial-averaged files (hits and misses together,
+    the `SM` traces), smoothed and windowed as the dataset's seenmiss_fractions_V1_V4_dlPFC.m does.
+- claim: fig2a-hits-exceed-misses-early
+  outcome: partially_reproduced
+  notebook: reproduce_vugt_2018.ipynb
+  output: claim:fig2a-hits-exceed-misses-early
+  notes: Hits exceed misses in all nine cells, at p < 0.01 in eight (t = 4.96 to 7.19 in V1 and
+    V4, 5.41 to 6.55 in dlPFC). V4 easy has t = 2.21, p = 0.034 (34 sites, 24 with hit > miss). The
+    same without the smoothing.
+  deviations:
+  - The contrast matching and miss weighting are those of the dataset's pooled files, not
+    recomputed.
+- claim: fig2-late-hit-miss-sustained
+  outcome: partially_reproduced
+  notebook: reproduce_vugt_2018.ipynb
+  output: claim:fig2-late-hit-miss-sustained
+  notes: In 300 to 500 ms hits exceed misses at p < 0.05 in 7 of 9 cells; V1 difficult p = 0.17 and
+    V1 easy p = 0.066. The mean difference is largest in dlPFC (0.324 against V4 0.035 and V1
+    0.013). In the 200 ms before the saccade (variant, fig. S3A) 8 of 9 cells are significant, all
+    but V1 easy (p = 0.78), as fig. S3A reports.
+- claim: fig2b-miss-fraction-difficult
+  outcome: partially_reproduced
+  notebook: reproduce_vugt_2018.ipynb
+  output: claim:fig2b-miss-fraction-difficult
+  measured:
+  - 41.1
+  - 14.3
+  notes: As the mean of site ratios (O4 a) V1 is 41.1% (tolerance 41.4 to 50.6) and V4 14.3%
+    (within); as the ratio of means (O4 b) V1 is 45.9% (within) and V4 28.6% (outside). V1 > V4
+    with pooled t(49) = 2.18, one-tailed p = 0.017, two-tailed p = 0.034; Welch t(46.5) = 2.19,
+    one-tailed p = 0.017. 25 V1 and 26 V4 sites pass the 1% rule (paper 27 and 26). V1 > V4 at
+    two-tailed p < 0.05 with one value within tolerance, so partially reproduced. By monkey the V1
+    difficult miss fraction is 76.8% in B (9 sites) and 21.1% in D (16), and V4 22.1% (B) and 1.7%
+    (D).
+- claim: fig2b-miss-fraction-v1-v4-similar
+  outcome: reproduced
+  assumed: true
+  notebook: reproduce_vugt_2018.ipynb
+  output: claim:fig2b-miss-fraction-v1-v4-similar
+  measured:
+  - 55.5
+  - 76.4
+  notes: Pooled-variance t tests find no difference; intermediate V1 48.9% against V4 62.1%
+    (difference -13.2 points, t(56) = -1.92, p = 0.060); easy 69.3% against 83.5% (difference -14.2
+    points, t(68) = -1.56, p = 0.12). Welch's test gives p = 0.045 for intermediate, so the outcome
+    rests on the variance assumption. The measured values are the means of the V1 and V4 values
+    (the expected values name both areas); V4 is within both tolerances and V1 below both. The
+    question of the variance assumption is for the paper's authors (findings).
+  deviations:
+  - The paper does not say whether its unpaired t tests pool the variances. The pooled-variance
+    test is assumed, as the degrees of freedom the paper prints for its V4-dlPFC tests (t50 with
+    33 and 19 sites, t49 with 34 and 17) are those of that test; Welch's test is shown.
+- claim: fig2b-miss-fraction-v4-dlpfc
+  outcome: reproduced
+  notebook: reproduce_vugt_2018.ipynb
+  output: claim:fig2b-miss-fraction-v4-dlpfc
+  measured:
+  - 62.1
+  - 33.1
+  - 83.5
+  - 22.2
+  notes: As the mean of site ratios all four values are within 10% (V4 62.1 and dlPFC 33.1
+    intermediate, V4 83.5 and dlPFC 22.2 easy); as the ratio of means 3 of 4 (dlPFC easy 31.4). V4 >
+    dlPFC with t(50) = 3.44, p = 0.0012 (intermediate) and t(49) = 3.97, p = 0.00024 (easy), with the
+    paper's site counts (33 and 19, 34 and 17) and degrees of freedom.
+- claim: fig2a-easy-miss-vs-difficult-hit
+  outcome: reproduced
+  notebook: reproduce_vugt_2018.ipynb
+  output: claim:fig2a-easy-miss-vs-difficult-hit
+  notes: Easy misses against difficult hits, mean normalized MUA 0 to 300 ms; V1 0.119 against 0.074
+    (unpaired t = 2.10, p = 0.040), V4 0.184 against 0.137 (p = 0.23); in dlPFC difficult hits exceed
+    easy misses, 0.201 against 0.098 (t = -1.87, p = 0.071).
+- claim: figs4-consistent-across-monkeys
+  outcome: reproduced
+  notebook: reproduce_vugt_2018.ipynb
+  output: claim:figs4-consistent-across-monkeys
+  notes: The mean hit response exceeds the mean miss response in 18 of 18 monkey, area and category
+    cells; paired p values range from below 1e-4 to 0.27 (V4 D easy, 15 sites) and 0.068 (V4 B
+    easy). The monkey of a V1 or V4 site comes from matching every session file to the pooled rows;
+    the dlPFC split is the assumption stated under methods-recording-counts.
+  deviations:
+  - The dlPFC rows are split into E (rows 0 to 14) and J (15 to 27) from the 17 rows that match a
+    session file.
+- claim: fig2a-false-alarm-activity
+  outcome: reproduced
+  notebook: reproduce_vugt_2018.ipynb
+  output: claim:fig2a-false-alarm-activity
+  notes: In the 200 ms before the saccade false alarms exceed correct rejections in dlPFC (t(26) =
+    4.21, p = 0.00027) and V4 (t(36) = 4.77, p = 3.0e-5); V1 is in the same direction without
+    significance (t(38) = 1.71, p = 0.095), as the paper's t34 = 1.8, P = 0.07. Site counts 39, 37
+    and 27 against 35, 37 and 28. By monkey, V1 differs in sign (B -0.014, t = -4.22, p = 0.0029, 9
+    sites; D +0.018, t = 4.05, p = 0.00044, 26 sites); V4 B and D, and dlPFC J, are positive at
+    p < 0.05 and dlPFC E at p = 0.063.
+  deviations:
+  - Uses the dataset's saccade-aligned pooled files; saccade times per trial are not in the dataset.
+- claim: prestim-false-alarm-activity
+  outcome: reproduced
+  assumed: true
+  notebook: prestim_markers.ipynb
+  output: claim:prestim-false-alarm-activity
+  notes: On RF-overlapping, included sites normalized to the texture response (scale reading a), FA
+    > CR in the 300 ms before onset by paired t tests in all areas; V1 t = 3.64, p = 0.00089 (35
+    sites); V4 t = 2.47, p = 0.017 (48); dlPFC t = 2.30, p = 0.030 (27). Z-scored (reading b) V4 has
+    p = 0.14. Over every included channel V1 goes the other way (t = -3.13, p = 0.0020, 246 sites)
+    and V4 shows nothing (p = 0.40, 240 sites). The unpaired variant is significant in no area under
+    reading (a) (p = 0.14 to 0.38). The per-trial files hold raw MUA; each site is normalized here.
+  deviations:
+  - The paper does not say which sites enter this comparison; the RF-overlapping, included sites
+    (those of the paper's counts and of Fig. 2A; 35 in V1, the paper's number) are assumed, and every
+    included channel is shown. The outcome differs between the two.
+  - A V1 or V4 site is a channel of a monkey's array averaged over the sessions that recorded it; a
+    dlPFC site is a session.
+  - Session B20141211_1, whose overlap list contradicts its nonoverlap list, is left out of the
+    RF-overlapping readings.
+- claim: fig3a-prestim-mua-auroc
+  outcome: reproduced
+  notebook: prestim_markers.ipynb
+  output: claim:fig3a-prestim-mua-auroc
+  measured:
+  - 0.517
+  - 0.543
+  - 0.614
+  notes: Under all four readings of sites and scale, the raw variant, and both readings of the area
+    value, the three AUROCs are within 10% of 0.52, 0.52 and 0.57. RF-overlapping, texture-normalized
+    sites, mean of session AUROCs; V1 0.517 (15 sessions), V4 0.543 (15), dlPFC 0.614 (16); pooled
+    over trials 0.538, 0.546, 0.574. Only dlPFC differs from 0.5 across sessions (p = 0.0073). With
+    every included channel and texture normalization V1 and V4 are 0.497 and 0.494. The 15-hit and
+    15-miss rule gives 15 V1, 15 V4 and 17 dlPFC sessions against the paper's 15, 8 and 14 (one
+    dlPFC session has no false alarms).
+  deviations:
+  - The selected sessions differ from the paper's in number (V4 15 against 8).
+- claim: fig3a-choice-probability
+  outcome: reproduced
+  assumed: true
+  notebook: prestim_markers.ipynb
+  output: claim:fig3a-choice-probability
+  measured:
+  - 0.514
+  - 0.491
+  - 0.510
+  - 0.725
+  - 0.747
+  - 0.730
+  notes: RF-overlapping, texture-normalized sites, all intermediate trials (reading a); all six values
+    within 10%, and each choice probability above 0.5 at one-tailed p <= 1.5e-8 (times 12 at most
+    1.8e-7, below 0.01 after any Holm correction over the panel's 12 bars). Balanced sampling
+    (reading b) gives prestimulus 0.514, 0.498, 0.512 and CP 0.718, 0.688, 0.735, all within; over
+    the five seeds CP ranges 0.717 to 0.718 (V1), 0.686 to 0.688 (V4), 0.734 to 0.736 (dlPFC).
+    Averaging every included channel gives V1 and V4 CP of 0.559 and 0.575 (texture-normalized) or
+    0.637 and 0.615 (z-scored), outside tolerance; dlPFC has one channel and is unchanged.
+  deviations:
+  - The sites averaged are assumed to be the RF-overlapping, included ones; the supplementary
+    Methods say "all recording sites". The outcome differs with every included channel.
+  - Only the MUA bars of Fig. 3A are computed, so the Holm correction is bounded by multiplying by
+    the panel's 12 bars.
+- claim: fig3a-joint-measure-j
+  outcome: blocked
+  blocked_by: too_large
+  notebook: prestim_markers.ipynb
+  output: claim:fig3a-joint-measure-j
+  notes: One evolutionary fit of eight weights on one session's 352 intermediate trials took 4.7 s.
+    Leave-one-out with 100 repeats over the 11265 intermediate trials of the 48 selected sessions is
+    1,126,500 fits, about 1,500 h on one core, before the 9.7 GB of LFP files are read and
+    wavelet-transformed. The genetic algorithm's settings are also not given, and the dataset's
+    code loads J values already computed (DATA_POPULATION_POOLED_prestim_markers.mat) instead of
+    computing them.
+- claim: fig3c-j-quintiles
+  outcome: blocked
+  blocked_by: too_large
+  notes: Needs J (fig3a-joint-measure-j), which was not computed for time.
+- claim: fig3a-bias-measure-b
+  outcome: blocked
+  blocked_by: too_large
+  notes: B uses the procedure of J on stimulus-absent trials (another leave-one-out genetic
+    algorithm per trial), blocked for the same reason as fig3a-joint-measure-j.
+- claim: fig3e-sensitivity-measure-s
+  outcome: blocked
+  blocked_by: too_large
+  notes: S needs Pareto-optimal sets of the J and B fits, blocked for the same reason as
+    fig3a-joint-measure-j.
+- claim: fig4c-microstim-v4-response
+  outcome: reproduced
+  notebook: reproduce_vugt_2018.ipynb
+  output: claim:fig4c-microstim-v4-response
+  notes: On hit (correct) trials the per-pair slope over the three current categories is positive
+    (t = 5.51, p = 4.1e-7, 83 pairs, reading b), and every category's response is above the
+    prestimulus level (p <= 2.2e-11). Successive steps (reading a) on hits give easy > intermediate
+    p = 5.4e-6 and intermediate > difficult p = 0.053; with hits and misses together both steps hold
+    (p = 0.0033 and 8.8e-9). The time-course part of the statement is not tested by the criterion;
+    the mean easy trace peaks at 27 ms against 83 ms for the texture, and the two are uncorrelated
+    over 0 to 300 ms (r = -0.02).
+  deviations:
+  - The pooled file gives categories per pair, not currents, so the slope is over the category index.
+- claim: fig4d-microstim-hits-exceed-misses
+  outcome: reproduced
+  notebook: reproduce_vugt_2018.ipynb
+  output: claim:fig4d-microstim-hits-exceed-misses
+  notes: Hit > miss, 0 to 150 ms; difficult t(68) = 9.87, p = 9.3e-15; intermediate t(56) = 10.03,
+    p = 4.1e-14; easy t(82) = 7.48, p = 7.5e-11.
+  deviations:
+  - Uses the dataset's pooled pair responses and its current categories (MSCAT1 to 3), not
+    recomputed from the session psychometric curves.
+- claim: fig4e-microstim-miss-fraction
+  outcome: reproduced
+  notebook: reproduce_vugt_2018.ipynb
+  output: claim:fig4e-microstim-miss-fraction
+  measured:
+  - 15.5
+  - 39.8
+  - 80.8
+  notes: With the 1% rule, the ratio of mean responses (O4 b) gives 15.5%, 39.8% and 80.8%, within 10%
+    of 16, 42 and 83; each category is below 100% at p <= 3.8e-8 (test reading b); easy misses
+    (0.152) exceed difficult hits (0.124). The mean of pair ratios (O4 a) gives -7.5% (pair values
+    down to -526%), 35.7% and 76.3%, and the unpaired difficult-intermediate test p = 0.0022. Pairs
+    61, 56 and 79 against the paper's 47, 41 and 67; the dataset's script uses a 10% rule, which
+    gives 34, 32 and 55 pairs and 25.8%, 42.3% and 81.7%.
+- claim: microstim-thresholds-and-pairs
+  outcome: partially_reproduced
+  assumed: true
+  notebook: reproduce_vugt_2018.ipynb
+  output: claim:microstim-thresholds-and-pairs
+  measured:
+  - 58
+  - 26
+  - 18.2
+  - 37.9
+  - 15.9
+  - 15.6
+  notes: 84 pairs, 58 and 26 at the two RF positions of the stimulated sites. Interpolated
+    thresholds 18.2 +- 4.4 uA (B) and 37.9 +- 13.1 uA (C), within the paper's SDs, over 21 of 30
+    sessions (9 never reach 80% hit rate over their listed currents); the fitted curves extrapolate
+    and give means far off (logistic) or 22.0 and 91.1 uA (Weibull). False alarm rates 15.9% (B,
+    within 10 +- 6) and 15.6% (C, outside 10 +- 4). Five of six hold.
+  deviations:
+  - The pooled file does not name the monkey of a pair. The two RF positions of the stimulated
+    sites are assumed to be the two monkeys; the larger group has 15 distinct V4 channels, as B's
+    sessions list 15 RF-overlapping V4 channels.
+  - Only the first len(Currents) per-current entries of each session file are used; the others are
+    copies of earlier sessions (findings).
+- claim: fig4-model-reproduces-data
+  outcome: blocked
+  blocked_by: not_runnable
+  notes: A simulation of the paper's Matlab model (Model_5_Areas.m and sigmoid.m, supplementary
+    files of the paper at the publisher). A request for the publisher's supplementary file from
+    this runner was refused (HTTP 403), and Matlab cannot be installed in the locked environment;
+    rewriting the model would not test the published code.
+findings:
+- kind: other
+  about: data
+  severity: major
+  notebook: reproduce_vugt_2018.ipynb
+  output: finding-ms-stale-current-entries
+  statement: In 21 of 30 microstimulation session files (MS_SESSION_*.mat) the per-current trial
+    arrays (Conditions.AllTrials.CURRENT) run past the session's list of currents
+    (SessionInfo.Currents), and every surplus entry is identical to the same entry of an earlier
+    session file, including files of the other monkey (B entries in C20130506). An analysis that
+    takes every CURRENT entry counts another session's trials as this session's.
+- kind: metadata_insufficient
+  about: data
+  severity: major
+  notebook: reproduce_vugt_2018.ipynb
+  output: finding-dlpfc-contrast-scale
+  statement: The dlPFC contrast values (Contrast_values in the MUA files) are on a scale about half
+    that of the paper's thresholds; the 80% thresholds they give average 3.6% (monkey E) and 1.5%
+    (J) against the paper's 6.9% and 2.7% (ratios 1.94 and 1.78), while V1 and V4 match. No file
+    states the unit or definition of contrast. The dlPFC INTERTRIAL files hold no contrast values.
+- kind: metadata_error
+  about: data
+  severity: minor
+  notebook: prestim_markers.ipynb
+  output: finding-rfoverlap-conflict
+  statement: The pre-stimulus MUA file of V1 session B20141211_1 lists all 96 channels under
+    INFO/RFoverlap/V1overlap, including the 20 (77 to 96) its V1nonoverlap list names, so 76
+    channels pass as RF-overlapping, where the pooled file uses 6 sites for that session.
+- kind: metadata_insufficient
+  about: data
+  severity: minor
+  notebook: prestim_markers.ipynb
+  output: sanity
+  statement: The per-trial MUA in the Pre-stimulus brain state markers files is raw (median
+    pre-stimulus levels 0.0035 in V1, 0.0034 in V4 but about 1e-5 in the four 2013 V4 sessions of
+    monkey B, and 5e-6 in dlPFC), with no unit, while the pooled and session files are baseline-subtracted and normalized; the readme
+    does not say so.
+- kind: identifier_missing
+  about: data
+  severity: minor
+  notebook: reproduce_vugt_2018.ipynb
+  output: sanity
+  statement: The pooled files do not name the session or monkey of a row, nor the microstimulation
+    file the monkey of a V1-V4 pair. For V1 and V4 every session file matches one pooled row, which
+    recovers them; in dlPFC only 17 of 29 session files match a row (monkey E has 16 session files
+    for 15 sites), and the microstimulation pairs can only be grouped by the RF position of the
+    stimulated site.
+- kind: data_missing
+  about: data
+  severity: minor
+  notebook: reproduce_vugt_2018.ipynb
+  output: sanity
+  statement: Some per-session files are absent; V1 session B20141215_1 has no INTERTRIAL file, only
+    3 of 7 V4 sessions of monkey B and none of monkey J's dlPFC sessions have a PUPIL file, and 2 of
+    16 V4 sessions of monkey D have no saccade-aligned session file. The dlPFC MUA file of session
+    E20150225_2 lists one category for its six contrasts.
+- kind: other
+  about: data
+  severity: minor
+  notebook: reproduce_vugt_2018.ipynb
+  output: claim:methods-recording-counts
+  statement: The pooled V1 file holds 38 sites (29 in monkey D) where the paper reports 35 (26 in
+    D); the V4 and dlPFC counts match.
+- kind: code_mismatch
+  about: paper
+  statement: The supplementary Methods include sites in the miss fraction when their hit response
+    exceeds 1% of the texture response; the dataset's script for Fig. 4E
+    (Electrical Stimulation/Analyses/seenmiss_fraction.m) uses 0.1, 10%, for the microstimulation
+    data (the visual script uses 0.01). Neither rule gives the paper's pair counts (47, 41, 67);
+    1% gives 61, 56 and 79 and 10% gives 34, 32 and 55.
+- kind: methods_unavailable
+  about: paper
+  statement: Question for the authors. Do the unpaired t tests of Fig. 2B pool the variances? The
+    printed degrees of freedom of the V4-dlPFC tests (t50, t49) fit a pooled test, but the V1-V4
+    test prints t46 for 27 and 26 sites. With pooled variances V1 and V4 do not differ for
+    intermediate stimuli (p = 0.060); with Welch's test they do (p = 0.045). This attempt assumed
+    pooled variances.
+- kind: methods_unavailable
+  about: paper
+  statement: Question for the authors. Which sites are averaged for the pre-stimulus MUA marker and
+    the choice probabilities of Fig. 3A ("all recording sites"), and are they normalized first? On
+    the RF-overlapping, included sites, normalized to the texture response, the paper's values are
+    reproduced; on every included channel the V1 and V4 choice probabilities fall to 0.56 to 0.64
+    and V1 pre-stimulus activity is lower, not higher, on false alarms. This attempt assumed the
+    RF-overlapping sites.
+- kind: methods_unavailable
+  about: paper
+  statement: Question for the authors. Which psychometric function sets thetaLow and thetaHigh, and
+    what settings did the genetic algorithm for J, B and S use (population, generations, weight
+    bounds)? The dataset's code reads J values computed elsewhere and does not include the
+    optimization.
+- kind: selection_undocumented
+  about: paper
+  statement: The rule of at least 15 hits and 15 misses on intermediate trials gives 15 V1, 15 V4
+    and 17 dlPFC sessions where the paper analyses 15, 8 and 14; the dataset's readme gives 18 hits
+    and 18 misses, which gives 16, 15 and 16. Which sessions the paper used is not stated.
