@@ -38,12 +38,13 @@ from the paper's method, is [`attempts/tuna-2026-01.yaml`](../../attempts/tuna-2
 
 Checks made on the data: subjects, groups and sexes against the paper; the order of the 8-Hz and
 4-Hz baseline bouts against the paper's code; the clock shared by the signals and the stimulation
-table (the 8-Hz phase becomes consistent across trials exactly while the light is on, in every
-ChR2 session); duplicated recordings and channels; units and amplitudes. Two problems were found:
-every signal states a negative starting time that puts all events outside the recording, and the
+table (in the ChR2 extinction sessions the 8-Hz phase becomes consistent across trials while the
+light is on; the 5-trial baseline sessions show it less clearly); duplicated recordings and channels; units and amplitudes. Two problems were found:
+every signal states a negative starting time, which on the file's own clock puts every stimulation
+bout outside the recording in 15 of the 16 files and at the wrong samples in the 16th, and the
 extinction session of TTFM7 holds 20 of its 45 trials.
 
-- `reproduce_tuna_2026.ipynb`: the analysis. It takes about 30 minutes: 5 to stream the files and
+- `reproduce_tuna_2026.ipynb`: the analysis. It takes about 25 minutes: 6 to stream the files and
   most of the rest for the 1000-shuffle null distributions of every channel.
 - `reuniens.py`: loading, the trial periods of the paper's code, Welch power, phase and PLV, the
   null distributions and the ART ANOVA. Other notebooks on this dandiset can import it.

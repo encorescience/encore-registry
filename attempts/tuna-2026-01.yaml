@@ -289,17 +289,20 @@ outcomes:
     Changed from reproduced after verification round 1. The outcome is taken under the circular
     shift (shuffle reading a), adopted as the reading the paper and its code best support. In the
     first extinction block both group-median z exceed 1.68 and the ChR2 z is larger on 119/128
-    PL-dHPC pairs (median ChR2 z 5.15, mCherry 1.98). For IL-dHPC this holds on 48/112 pairs; the
-    ChR2 z exceeds 1.68 and the mCherry z on 94/112 (median 3.86), and the mCherry median z exceeds
-    1.68 on 59/112 (median 1.77), so only the ChR2 part holds on a majority, the partial clause.
-    All five seeds give partially reproduced (48 to 50 of 112 IL-dHPC pairs meet the full
-    condition, 93 or 94 the ChR2 part). With z averaged over the IL-dHPC pairs the mCherry median
+    PL-dHPC pairs (median ChR2 z 5.15, mCherry 1.98). For IL-dHPC the full condition holds on
+    48/112 pairs and the partial clause (ChR2 z above 1.68 and the mCherry z, mCherry z at most
+    1.68) on 46/112; neither is a majority alone, but 94/112 pairs meet one or the other, so the
+    median IL-dHPC pair meets the partial clause (ChR2 median z 3.86, mCherry 1.77, mCherry above
+    1.68 on 59/112). All five seeds give partially reproduced (48 to 50 of 112 IL-dHPC pairs meet
+    the full condition, 93 or 94 one or the other). With z averaged over the IL-dHPC pairs the mCherry median
     z is 1.681 and the outcome is reproduced, as under the any-pair reading. With segment
     permutations (reading b), 50-ms segments, both pair types hold on every pair (median 29.51 and
     35.41 against 11.57 and 11.40). Block 9 (variant) gives the same pattern under the circular
-    shift (IL-dHPC 50/112 full, 109/112 ChR2 part).
+    shift (IL-dHPC 50/112 full, 59/112 partial clause).
   deviations:
-  - Every pair was run, with the majority rule (assumption).
+  - >-
+    Every pair was run, with the majority rule (assumption); a pair type meets the partial clause
+    when a majority of its pairs meet the full condition or the partial clause.
   - >-
     The circular shift is adopted from the two shuffle readings of the claims file (assumption).
     PLV_permut.m describes shuffle_esc as a circular shift (claims file), the Methods (Statistics)
@@ -336,10 +339,11 @@ findings:
   output: finding-signal-starting-time
   statement: >-
     Every wideband, spike-band and LFP series states a negative starting time (-473 to -17786 s),
-    so that on the files' own clock no stimulation event (1 to 1960 s) falls inside the recording
-    in 15 of 16 files, and in TTFM7-2 extinction the first events fall inside it at the wrong
-    samples. The stimulation response shows that
-    the first sample is at time 0 of the events' clock, as the paper's code assumes.
+    so that on the files' own clock no stimulation bout (176 to 1960 s) falls inside the recording
+    in 15 of 16 files, and in TTFM7-2 extinction the first 7 bouts fall inside it at the wrong
+    samples. The stimulation response shows that the first sample is at time 0 of the events'
+    clock in the ChR2 extinction sessions, less clearly in the 5-trial ChR2 baseline sessions, as
+    the paper's code assumes.
 - kind: data_missing
   about: data
   severity: major
@@ -411,7 +415,11 @@ verifications:
     helper module reuniens.py and the claims file, with the paper's full text. The verifier tested
     helper functions on synthetic inputs (plv_null, plv_timecourse, mann_whitney, null_power, the fast
     Welch, the FIR filter) and checked the archive's file list for the blocked claims. It had no
-    attempt record. Its report is transcripts/tuna-2026/verifier-1-report.md.
+    attempt record. Its report is transcripts/tuna-2026/verifier-1-report.md. Two of its problems
+    concern no single claim. Problem 9 (the shared clock is shown for ChR2 sessions only; for
+    mCherry it is assumed), to which the notebook and the record now say the mCherry clock is
+    assumed. Problem 10 (a summary table and conclusions were still in the notebook; it did not
+    use them), moot in round 2, which reviews the full notebook.
   results:
   - claim: fig1d-conditioning-similar
     agrees: true
@@ -606,3 +614,160 @@ verifications:
       group median of the differences must stay above 0); the old comparison is a variant. Under the
       new reading a it holds on 24/112 and 41/128 pairs (not reproduced); reading b still holds for
       PL-dHPC (88/128), so the outcome stays partially reproduced. Added the channel readings.
+- date: '2026-12-21'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 2. The full executed notebook of the revision after round 1, with its conclusions and
+    summary, the helper module reuniens.py, the claims file, the attempt record, the entry's README and
+    the paper's full text. Its report is transcripts/tuna-2026/verifier-2-report.md. It found sentences
+    not supported by the outputs in cells 7, 9, 13, 15, 53 and 59, in the README and in finding 1, and
+    no finding rated critical.
+  results:
+  - claim: fig1d-conditioning-similar
+    agrees: true
+    outcome: blocked
+    reason: The 12 behaviour and grooming claims (blocked, data_missing), agreed. Cell 10 shows only
+      baseline and extinction sessions, no freezing or grooming data, and FP64 in the two cohort-1 rats
+      only.
+    response: No change.
+  - claim: fig1d-context-exposure-reduction
+    agrees: true
+    outcome: blocked
+    reason: Same reason as fig1d-conditioning-similar (cell 10).
+    response: No change.
+  - claim: context-exposure-sex-difference
+    agrees: true
+    outcome: blocked
+    reason: Same reason as fig1d-conditioning-similar (cell 10).
+    response: No change.
+  - claim: fig1d-extinction-chr2-lower
+    agrees: true
+    outcome: blocked
+    reason: Same reason as fig1d-conditioning-similar (cell 10).
+    response: No change.
+  - claim: fig1d-extinction-chr2-like-noext
+    agrees: true
+    outcome: blocked
+    reason: Same reason as fig1d-conditioning-similar (cell 10).
+    response: No change.
+  - claim: extinction-no-sex-difference
+    agrees: true
+    outcome: blocked
+    reason: Same reason as fig1d-conditioning-similar (cell 10).
+    response: No change.
+  - claim: fig1e-extinction-average
+    agrees: true
+    outcome: blocked
+    reason: Same reason as fig1d-conditioning-similar (cell 10).
+    response: No change.
+  - claim: fig1d-retrieval-chr2-lower
+    agrees: true
+    outcome: blocked
+    reason: Same reason as fig1d-conditioning-similar (cell 10).
+    response: No change.
+  - claim: fig1f-retrieval-average
+    agrees: true
+    outcome: blocked
+    reason: Same reason as fig1d-conditioning-similar (cell 10).
+    response: No change.
+  - claim: grooming-increased-by-stimulation
+    agrees: true
+    outcome: blocked
+    reason: Same reason as fig1d-conditioning-similar (cell 10).
+    response: No change.
+  - claim: grooming-not-fear-related
+    agrees: true
+    outcome: blocked
+    reason: Same reason as fig1d-conditioning-similar (cell 10).
+    response: No change.
+  - claim: grooming-late-extinction-dissociation
+    agrees: true
+    outcome: blocked
+    reason: Same reason as fig1d-conditioning-similar (cell 10).
+    response: No change.
+  - claim: fig2gi-baseline-power-above-null
+    agrees: true
+    outcome: reproduced
+    reason: The criterion is met as written (cell 33), and the assumptions (majority of channels; segment
+      permutation as the claims file reads it) are stated. The calibration in cell 33 weakens what the
+      result means. Without light, the ChR2 group-median z is above 1.68 on 31/31 channels in laser-off
+      segments and on 26/31 in pre-stimulation segments, and the mCherry median is above 1.68 on 5/7 IL
+      channels in the pre-stimulation segments. So this null does not isolate the stimulation. The
+      record says so in the notes and in the shuffle_esc finding. Round-1 problem 8 remains, the
+      reproduced meets the criterion but is weak evidence for the claim.
+    response: No change of outcome; the calibration and its meaning were already stated in the notes,
+      the conclusion and the shuffle_esc finding.
+  - claim: fig3gi-extinction-power-above-null
+    agrees: true
+    outcome: reproduced
+    reason: The criterion is met as written (cell 35). The calibration of cell 33 applies; the null does
+      not isolate the stimulation (round-1 problem 8).
+    response: No change.
+  - claim: fig2jl-baseline-power-chr2-higher
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agreed (cell 19). The outcome is the same under all readings except "every channel".
+    response: No change.
+  - claim: fig2jl-baseline-power-no-difference-off
+    agrees: true
+    outcome: reproduced
+    reason: Agreed under the stated majority rule (cell 22). It is fragile; under the any-channel and
+      region-average readings it becomes not reproduced. This is disclosed. The adopted outcome rests on
+      an unconfirmed rule (round-1 problem 1).
+    response: No change; the fragility was already stated in the notes, the conclusion and the summary.
+  - claim: fig3jl-extinction-power-group-effect
+    agrees: true
+    outcome: reproduced
+    reason: Agreed under ART reading a (cell 29). That reading treats the blocks of one animal as
+      independent; under reading b (animal as the repeated factor) it holds on 0/7, 0/8 and 1/16
+      channels. The assumption is stated. It is reasonable only because it is the claims file's reading.
+    response: No change; the notes and conclusion already say the outcome rests on reading a alone.
+  - claim: psd-8hz-peak
+    agrees: true
+    outcome: not_reproduced
+    reason: Agreed under the criterion as written (cell 25, 0/31 channels). The possible misreading by
+      the claims file (global maximum instead of local peak) is still open; under the local-peak reading
+      (IL 7/7, PL 8/8, dHPC 11/16 in extinction) it would be reproduced, so the outcome depends on it. It
+      has been sent to a reader as a question.
+    response: No change; the question is in questions/tuna-2026.yaml.
+  - claim: fig4kl-baseline-plv-chr2-higher
+    agrees: true
+    outcome: reproduced
+    reason: Agreed under PLV reading b (cell 39).
+    response: No change.
+  - claim: fig4kl-baseline-plv-no-difference-off
+    agrees: true
+    outcome: reproduced
+    reason: Agreed under the majority rule (cell 42). IL-dHPC laser-off is 49/112, and the region average
+      gives p = 0.021. Fragile and disclosed.
+    response: No change.
+  - claim: fig5kl-extinction-plv-group-effect
+    agrees: true
+    outcome: reproduced
+    reason: Agreed (cell 46). It is robust; it also holds under ART b with PLV b.
+    response: No change.
+  - claim: fig4ij-baseline-plv-above-null
+    agrees: true
+    outcome: reproduced
+    reason: Agreed (cell 50). It holds under both shuffle readings.
+    response: No change.
+  - claim: fig5ij-extinction-plv-above-null
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agreed, and the circular-shift assumption is reasonable and now stated. The notebook's "ChR2
+      part" (cell 49, chr2_part) leaves out the claims file's condition "while the mCherry z does not
+      exceed 1.68". Strictly, IL-dHPC has 48/112 pairs meeting the full condition and 94 - 48 = 46/112
+      meeting the partial clause, so neither alone is a majority. 94/112 pairs are at least partial, so
+      the median pair is partial and partially reproduced still follows. But "the ChR2 part holds ...
+      the criterion's partial clause" (cell 53, and the record's notes) describes this inexactly.
+    response: No change of outcome. Cell 49 now classes each pair as meeting the full condition, the
+      partial clause (with the mCherry z at most 1.68) or neither, and counts a pair type as partial when
+      a majority of its pairs meet one or the other; it prints the partial-clause count (IL-dHPC 46/112,
+      94/112 one or the other, the same counts as before). Cell 48, cell 53, the notes and the deviation
+      now describe it this way.
+  - claim: figs4-sustained-synchrony
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agreed under reading b, PL-dHPC only (cell 55). Using "partially" when the criterion has no
+      partial clause is stated and reasonable.
+    response: No change.
