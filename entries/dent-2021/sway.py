@@ -4,9 +4,11 @@ Dent et al. (2021), PLOS ONE 16(9): e0258000, doi:10.1371/journal.pone.0258000, 
 music on body sway when standing in a moving virtual environment". Dataset: PhysioNet
 body-sway-music-vr, version 1.0.0, DOI 10.13026/x32c-cz47.
 
-Files are read whole into memory from https://physionet.org/files/body-sway-music-vr/1.0.0/<path>
-(which redirects to the public bucket physionet-open on S3) and checked against the SHA-256 in the
-version's SHA256SUMS.txt; nothing is written to disk. Each trial is reduced to its measures as it
+Files are read whole into memory from PhysioNet's public bucket,
+https://physionet-open.s3.amazonaws.com/body-sway-music-vr/1.0.0/<path>, to which
+https://physionet.org/files/body-sway-music-vr/1.0.0/<path> redirects (physionet.org itself is
+tried when the bucket fails), and checked against the SHA-256 in the version's SHA256SUMS.txt,
+whose own SHA-256 is checked; nothing is written to disk. Each trial is reduced to its measures as it
 loads.
 
 Where the parameters come from (claims file = claims/dent-2021.yaml, whose opening comment names
@@ -37,10 +39,21 @@ the readings):
   cannot be run. Estimator (claims file): 'i' magnitude-squared coherence by Welch's method with
   Matlab mscohere defaults (8 Hamming segments with 50% overlap, segment length floor(N / 4.5),
   nfft = max(256, next power of two)); 'ii' 20 s Hamming segments with 50% overlap. Value at the
-  frequency bin nearest the stimulus frequency. Mean removal in each segment is not given by the
-  paper or the claims file: Matlab's mscohere removes no mean, which makes the bins next to 0 Hz
-  dominated by the COP offset; both 'none' (Matlab's default) and 'constant' are run. The
-  coherence is computed on the filtered COP at 1000 Hz.
+  frequency bin nearest the stimulus frequency. The window is Matlab's symmetric Hamming window
+  (scipy's default is the periodic one). For a 60 s trial, estimator 'i' has L = 13333 and
+  nfft = 16384, so its nearest bins are 0.122 Hz and 0.244 Hz; estimator 'ii' reads 0.100 and
+  0.250 Hz exactly. Mean removal in each segment is not given by the paper or the claims file:
+  Matlab's mscohere removes no mean; both 'none' and 'constant' are run. Without mean removal the
+  COP offset (several cm) leaks through the window into the low bins, so that estimator 'i'
+  measures the offset more than the sway (shown in the notebook). Adopted reading (an assumption):
+  estimator 'ii' with the mean removed, as it reads the stimulus frequencies themselves and is
+  not driven by the offset; the field's practice is to remove the mean of COP before spectral
+  analysis. The coherence is computed on the filtered COP at 1000 Hz.
+- Filter variants (not the claims' tests, asked for by the verifier): a single forward pass of
+  the same filter (signal.lfilter), and the velocity of the unfiltered COP.
+- Chance level of the coherence (a standard choice; the paper gives none): estimator 'ii' with the
+  mean removed, recomputed with the reference's phase in each segment drawn at random, which keeps
+  each segment's COP spectrum and removes any phase locking to the stimulus.
 - Statistics: Methods, statistics paragraph, a 3x4 repeated-measures ANOVA, p < 0.05, with
   Bonferroni post hoc comparisons. Uncorrected univariate ANOVA (claims file, from the degrees of
   freedom). Post hoc reading 'a': paired t-tests on each subject's marginal means, p multiplied by
@@ -63,7 +76,8 @@ from scipy import signal, stats
 
 SLUG = "body-sway-music-vr"
 VERSION = "1.0.0"
-BASE = f"https://physionet.org/files/{SLUG}/{VERSION}/"
+BASE = f"https://physionet-open.s3.amazonaws.com/{SLUG}/{VERSION}/"
+BASE_SITE = f"https://physionet.org/files/{SLUG}/{VERSION}/"
 # SHA-256 of SHA256SUMS.txt of version 1.0.0, as targets/physionet.json records it.
 SUMS_SHA256 = "dfd06bb7ed0eb6bea07c0a2b9ecb060abb9f03268b317ce8062d686f481e2040"
 
@@ -75,10 +89,10 @@ MUSIC_NAMES = {"N": "no music", "R": "unmodified music", "L1": "0.1 Hz music", "
 
 
 def fetch(path: str, tries: int = 5) -> bytes:
-    """One file's bytes; PhysioNet answers an occasional 502, so a failed request is retried."""
+    """One file's bytes; a failed request is retried, the last time from physionet.org."""
     for k in range(tries):
         try:
-            r = requests.get(BASE + path, timeout=120)
+            r = requests.get((BASE if k < tries - 1 else BASE_SITE) + path, timeout=60)
             r.raise_for_status()
             return r.content
         except requests.RequestException:
@@ -115,9 +129,12 @@ def trial_files(sums: dict[str, str]) -> pd.DataFrame:
     return pd.DataFrame(rows).sort_values(["subject", "visual", "music"]).reset_index(drop=True)
 
 
-def lowpass(x: np.ndarray, fc: float = 4.0, order: int = 4) -> np.ndarray:
+def lowpass(x: np.ndarray, fc: float = 4.0, order: int = 4, zero_phase: bool = True) -> np.ndarray:
     b, a = signal.butter(order, fc / (FS / 2))
-    return signal.filtfilt(b, a, x)
+    if zero_phase:
+        return signal.filtfilt(b, a, x)
+    # single forward pass, started from the steady state at the first sample (a variant)
+    return signal.lfilter(b, a, x, zi=signal.lfilter_zi(b, a) * x[0])[0]
 
 
 def avg_velocity(x: np.ndarray) -> float:
@@ -147,19 +164,57 @@ def sway_area(ap: np.ndarray, ml: np.ndarray, reading: str) -> float:
     return float(2 * np.pi * stats.f.ppf(0.95, 2, n - 2) * (n - 1) / (n - 2) * np.sqrt(lam[0] * lam[1]))
 
 
-def coherence_at(x: np.ndarray, t: np.ndarray, freq: float, estimator: str, detrend) -> float:
-    """Magnitude-squared coherence of x with sin(2 pi freq t), at the bin nearest freq."""
-    ref = np.sin(2 * np.pi * freq * t)
-    n = len(x)
+def coh_params(n: int, estimator: str, fs: float = FS) -> tuple[int, int]:
+    """Segment length and nfft. 'i': Matlab mscohere defaults; 'ii': 20 s segments."""
     if estimator == "i":
         L = int(np.floor(n / 4.5))
-        nfft = max(256, int(2 ** np.ceil(np.log2(L))))
-    else:
-        L = int(20 * FS)
-        nfft = L
-    f, c = signal.coherence(x, ref, fs=FS, window="hamming", nperseg=L, noverlap=L // 2,
-                            nfft=nfft, detrend=False if detrend == "none" else detrend)
+        return L, max(256, int(2 ** np.ceil(np.log2(L))))
+    L = int(round(20 * fs))
+    return L, L
+
+
+def coh_bin(n: int, freq: float, estimator: str, fs: float = FS) -> float:
+    """The frequency of the bin read for a stimulus at freq."""
+    _, nfft = coh_params(n, estimator, fs)
+    f = np.arange(nfft // 2 + 1) * fs / nfft
+    return float(f[np.argmin(np.abs(f - freq))])
+
+
+def coherence_at(x: np.ndarray, t: np.ndarray, freq: float, estimator: str, detrend,
+                 fs: float = FS) -> float:
+    """Magnitude-squared coherence of x with sin(2 pi freq t), at the bin nearest freq.
+
+    Symmetric Hamming window, as Matlab's hamming(L); 50% overlap.
+    """
+    ref = np.sin(2 * np.pi * freq * t)
+    L, nfft = coh_params(len(x), estimator, fs)
+    f, c = signal.coherence(x, ref, fs=fs, window=signal.windows.hamming(L, sym=True), nperseg=L,
+                            noverlap=L // 2, nfft=nfft,
+                            detrend=False if detrend == "none" else detrend)
     return float(c[np.argmin(np.abs(f - freq))])
+
+
+def segment_spectra(x: np.ndarray, t: np.ndarray, freq: float) -> tuple[np.ndarray, np.ndarray]:
+    """Estimator 'ii' with the mean removed, segment by segment: the windowed Fourier coefficients
+    of x and of the reference sinusoid at freq in each 20 s segment (50% overlap).
+
+    The coherence is |sum X R*|^2 / (sum |X|^2 sum |R|^2), equal to coherence_at(x, t, freq,
+    'ii', 'constant'). Drawing the reference phase of each segment at random gives its null.
+    """
+    L, step = int(20 * FS), int(10 * FS)
+    w = signal.windows.hamming(L, sym=True)
+    e = np.exp(-2j * np.pi * freq * np.arange(L) / FS)
+    ref = np.sin(2 * np.pi * freq * t)
+    X, R = [], []
+    for k in range((len(x) - L) // step + 1):
+        sl = slice(k * step, k * step + L)
+        X.append(np.sum((x[sl] - x[sl].mean()) * w * e))
+        R.append(np.sum((ref[sl] - ref[sl].mean()) * w * e))
+    return np.array(X), np.array(R)
+
+
+def msc(X: np.ndarray, R: np.ndarray) -> float:
+    return float(np.abs(np.sum(X * np.conj(R))) ** 2 / (np.sum(np.abs(X) ** 2) * np.sum(np.abs(R) ** 2)))
 
 
 COH_READINGS = [(e, d) for e in ("i", "ii") for d in ("constant", "none")]
@@ -169,8 +224,10 @@ def trial_measures(raw: bytes) -> dict:
     """Every measure of one trial, under every reading, and a 20 Hz copy of the filtered COP."""
     df = pd.read_csv(io.BytesIO(raw))
     t = df["Time"].to_numpy()
-    ap = lowpass(df["CoPy"].to_numpy()) * 100  # cm
-    ml = lowpass(df["CoPx"].to_numpy()) * 100
+    ap_raw, ml_raw = df["CoPy"].to_numpy() * 100, df["CoPx"].to_numpy() * 100  # cm
+    ap = lowpass(ap_raw)
+    ml = lowpass(ml_raw)
+    ap1, ml1 = lowpass(ap_raw, zero_phase=False), lowpass(ml_raw, zero_phase=False)
     out = dict(
         n=len(df), duration=float(t[-1] - t[0]), dt_min=float(np.diff(t).min()),
         dt_max=float(np.diff(t).max()), t0=float(t[0]),
@@ -181,6 +238,10 @@ def trial_measures(raw: bytes) -> dict:
         copy_mx_fz=float(np.max(np.abs(df["CoPy"] - df["Mx"] / df["Fz"]))),
         copx_my_fz=float(np.max(np.abs(df["CoPx"] + df["My"] / df["Fz"]))),
         ap_vel=avg_velocity(ap), ml_vel=avg_velocity(ml),
+        # variants: single forward pass of the filter, and no filter
+        ap_vel_1p=avg_velocity(ap1), ml_vel_1p=avg_velocity(ml1),
+        ap_rms_a_1p=rms_intervals(ap1, "a"), ap_rms_b_1p=rms_intervals(ap1, "b"),
+        ap_vel_raw=avg_velocity(ap_raw), ml_vel_raw=avg_velocity(ml_raw),
     )
     for r in "ab":
         out[f"ap_rms_{r}"] = rms_intervals(ap, r)
@@ -193,6 +254,8 @@ def trial_measures(raw: bytes) -> dict:
                 out[f"ml_coh{tag}_{e}_{d}"] = coherence_at(ml, t, f, e, d)
         # phase of the AP COP at 0.1 Hz relative to the file's start (for the clock check)
         z = np.sum((ap - ap.mean()) * np.exp(-2j * np.pi * 0.1 * t))
+        for f, tag in ((0.1, "01"), (0.25, "025")):
+            out[f"ap_seg{tag}"] = segment_spectra(ap, t, f)
         out["ap_phase01"] = float(np.angle(z))
         out["ap_amp01"] = float(2 * np.abs(z) / len(t))
     out["ap20"] = ap[::50].astype(np.float32)
