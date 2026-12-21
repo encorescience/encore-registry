@@ -1,0 +1,427 @@
+schema_version: 3
+id: herman-2020-01
+datasets:
+- archive: dryad
+  id: xd2547dcx
+  version: "79965"
+  doi: 10.5061/dryad.xd2547dcx
+  relation: primary
+paper: doi:10.7554/elife.53998
+date: 2026-12-21
+entry: herman-2020
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-5
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/50828342832
+outcomes:
+- claim: fig1d-cue-contra-hit-rate-falls
+  outcome: reproduced
+  assumed: true
+  notebook: reproduce_herman_2020.ipynb
+  output: claim:fig1d-cue-contra-hit-rate-falls
+  measured: 12
+  notes: Under the assumed reading of the behavior labels (phase column swapped), the cue-contra hit
+    rate falls in 13 of 13 sessions and significantly (uncorrected chi-square, p < 0.01) in 12, which
+    meets the criterion of at least 12. The session without a significant fall is session 10
+    (opposite-side, monkey P; 0.684 to 0.556, chi-square 4.08, p = 0.043). The smallest chi-square of
+    the 12 significant sessions is 7.15, where the paper prints all above 9.5; the mean change is
+    -0.290. Read as the readme labels them, the same counts give a significant rise in 12 sessions;
+    with the cue labels swapped instead, 5 significant falls.
+  deviations:
+  - Assumed that column 5 of figure1_panelsCD.mat is 1 before inactivation (the readme says during)
+    and that x on foil-change rows counts trials without release. Reasons from the data, before
+    any comparison with the paper's results; the phase labelled "before" has more completed trials
+    in 11 of 13 sessions, where the Methods (Neuronal recordings and inactivation, paragraph 2) give
+    6 to 8 blocks before and 8 to 14 during; and x / y on foil changes is 0.48 to 1.0, implausible
+    as a false-alarm rate. All three readings are shown.
+  - The file has no session column; sessions are matched by row position within each condition
+    group (consistent with the monkey column, which agrees across all eight groups).
+- claim: fig1e-cue-contra-false-alarms-rise
+  outcome: reproduced
+  assumed: true
+  notebook: reproduce_herman_2020.ipynb
+  output: claim:fig1e-cue-contra-false-alarms-rise
+  notes: The cue-contra false-alarm rate is higher during inactivation in 11 of 13 sessions, lower in
+    1 and unchanged in 1 (0 before and during); the mean change is +0.095. Two rises are significant
+    at p < 0.01 (chi-square 18.6 and 15.1) and no fall is. The changes are the same under the
+    as-labelled reading, which swaps both the phase and the response, but its rates are implausible.
+  deviations:
+  - Rests on the label reading of fig1d-cue-contra-hit-rate-falls.
+- claim: fig1f-cue-ipsi-hit-rate-rises
+  outcome: reproduced
+  assumed: true
+  notebook: reproduce_herman_2020.ipynb
+  output: claim:fig1f-cue-ipsi-hit-rate-rises
+  measured: 5
+  notes: 5 of 13 sessions show a significant rise in cue-ipsi hit rate (p < 0.01), with chi-square
+    8.17 to 29.5, all above the paper's 7.1; 11 sessions rise and the mean change is +0.120. Read as
+    labelled, the same 5 sessions show significant falls.
+  deviations:
+  - Rests on the label reading of fig1d-cue-contra-hit-rate-falls.
+- claim: fig1g-cue-ipsi-false-alarms-unchanged
+  outcome: reproduced
+  assumed: true
+  notebook: reproduce_herman_2020.ipynb
+  output: claim:fig1g-cue-ipsi-false-alarms-unchanged
+  notes: One of 13 sessions shows a significant change in cue-ipsi false-alarm rate (a fall, session
+    1, chi-square 9.36). The mean change is -0.025 and the mean absolute change 0.058, smaller than
+    the cue-contra 0.098.
+  deviations:
+  - Rests on the label reading of fig1d-cue-contra-hit-rate-falls.
+- claim: methods-behavior-stable-within-phase
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The behavior file gives one count of releases and trials per session, phase, cue side and
+    changed stimulus. It has no trial order or counts per half phase, and no other file holds
+    behavior. Checked every file of version 79965 and the readmes.
+- claim: methods-unit-counts
+  outcome: partially_reproduced
+  notebook: reproduce_herman_2020.ipynb
+  output: claim:methods-unit-counts
+  notes: The deposit's independent-subpopulation files hold 196 same-side and 85 opposite-side
+    neurons before inactivation, 281 in all as the paper states, and 191 and 72 during, 263 in all,
+    the paper's count of neurons recorded through both phases. No file labels neurons as
+    continuously isolated or by monkey, so the counts of 141 and 53 (and 171 and 110 by monkey)
+    cannot be counted; no measured values are recorded for them.
+  deviations:
+  - Only the count of 281 could be compared; the continuous-isolation and per-monkey counts are not
+    in the deposit.
+- claim: fig2abcd-example-same-side
+  outcome: partially_reproduced
+  notebook: reproduce_herman_2020.ipynb
+  output: claim:fig2abcd-example-same-side
+  notes: 8 of the 9 stated epoch results match. Before inactivation epochs 1 to 4 are significantly
+    cue-contra (intervals above 0.5); during, epochs 1, 3 and 4 are not significant and epoch 5 is
+    cue-ipsi ([0.368, 0.470]). Epoch 2 during has ROC area 0.450 with interval [0.397, 0.498], which
+    excludes 0.5 by 0.002, a significant cue-ipsi preference where the paper states none. Epoch 5
+    before (not stated) is not significant ([0.486, 0.611]).
+  deviations:
+  - The ROC areas and intervals are the deposited ones (figure2_panelsABCD.mat), not recomputed; no
+    spike counts per trial are deposited, so the interval readings of the claims file could not be
+    compared.
+  - The interval array is read as [epoch, panel, bound], not as its readme describes it; under the
+    readme's order every lower bound exceeds its upper bound.
+- claim: fig2efgh-example-opposite-side
+  outcome: partially_reproduced
+  notebook: reproduce_herman_2020.ipynb
+  output: claim:fig2efgh-example-opposite-side
+  notes: All five epochs before are significantly cue-ipsi (upper bounds 0.425 to 0.458). During,
+    epochs 2 and 5 are significant ([0.408, 0.484], [0.400, 0.482]) but epoch 3 is not, its interval
+    [0.421, 0.5003] including 0.5 by 0.0003. The across-epoch ROC area is not deposited; the mean of
+    the epoch ROC areas moves from 0.380 to 0.459, toward 0.5.
+  deviations:
+  - Deposited ROC areas and intervals, as for fig2abcd-example-same-side; the across-epoch value the
+    criterion uses is not in the deposit.
+- claim: fig3s1-no-epoch-dependence
+  outcome: partially_reproduced
+  notebook: reproduce_herman_2020.ipynb
+  output: claim:fig3s1-no-epoch-dependence
+  notes: On the independent subpopulations, the logistic regression on prevalence finds no epoch
+    term and no epoch by state interaction with p < 0.05 under either model reading (smallest p
+    0.158 under reading a, 0.182 under reading b; reading b reproduces the paper's printed epoch
+    tStats 0.3151 and -1.3342). The paper's tests on the continuously isolated neurons (the two-way
+    ANOVA of ROC areas, and the logistic regression on that subpopulation) cannot be run. A variant
+    that is not the paper's test, the two-way ANOVA on independent-subpopulation ROC areas (1925
+    and 775 error d.o.f.), finds no epoch effect (p 0.99 and 0.51) and no epoch by state interaction
+    (p 0.80 and 0.56).
+  deviations:
+  - Two of the four logistic regressions (independent subpopulations) were run; the ANOVA on the
+    continuously isolated subpopulation could not be, as it is not in the deposit.
+- claim: fig3ab-same-side-redistribution
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The across-epoch ROC areas and significance of the continuously isolated neurons (paper
+    Figure 3) are not in the deposit, and the per-epoch files neither mark which neurons are
+    continuously isolated nor give spike counts to compute an across-epoch ROC area. The deposit's
+    "figure3" files hold the paper's Figure 4 (independent subpopulations).
+- claim: fig3s2-opposite-side-preferences
+  outcome: blocked
+  blocked_by: data_missing
+  notes: As fig3ab-same-side-redistribution; Figure 3, figure supplement 2 has no deposited data.
+- claim: fig3cd-redistribution-not-shift
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Depends on fig3ab-same-side-redistribution, which is blocked; the before and during
+    categories of the same neurons are not in the deposit, and the independent-subpopulation rows
+    of before and during cannot be paired.
+- claim: fig4-independent-proportions
+  outcome: reproduced
+  notebook: reproduce_herman_2020.ipynb
+  output: claim:fig4-independent-proportions
+  measured:
+  - 24.49
+  - 9.74
+  - 15.1
+  - 24.71
+  - 12.71
+  - 17.5
+  - 16.71
+  - 12.5
+  notes: All eight percentages of significant neuron-epochs are within tolerance (same-side
+    cue-contra 240/980 to 93/955, cue-ipsi 148/980 to 236/955; opposite-side cue-contra 54/425 to
+    63/360, cue-ipsi 71/425 to 45/360). As a check against the statistics of Figure 4, figure
+    supplement 3 (all trials), the uncorrected chi-square of the same-side proportions is 73.87 for
+    cue-contra (printed 73.7152) and 28.08 for cue-ipsi (printed 24.2135).
+  deviations:
+  - The significance of each neuron-epoch is the deposited one (figure3 panels A to D), not
+    recomputed from spikes, so the claims file's two interval readings could not be compared.
+- claim: fig4-logistic-same-side
+  outcome: reproduced
+  notebook: reproduce_herman_2020.ipynb
+  output: claim:fig4-logistic-same-side
+  notes: Under reading (b) (numeric epoch, full factorial) the state term is -0.998 (tStat -3.2336,
+    p = 0.0012), the cue-side by state interaction +1.756 (tStat 4.2445, p = 2.2e-05) and the epoch
+    terms have p 0.71 to 0.91 (epoch tStat 0.3151), the paper's printed statistics to four decimals;
+    the chi-square against a constant model is 109.46 (paper 109). Reading (a) agrees (state tStat
+    -8.34, interaction 9.73, epoch terms p 0.18 to 0.64).
+- claim: fig4-logistic-opposite-side
+  outcome: reproduced
+  notebook: reproduce_herman_2020.ipynb
+  output: claim:fig4-logistic-opposite-side
+  notes: Under reading (b), which gives the paper's printed statistics (state tStat 0.5689, p = 0.57;
+    interaction -1.1691, p = 0.24; epoch -1.3342, p = 0.18; chi-square against constant 9.24), no
+    state, interaction or epoch term has p < 0.05. Under reading (a) the cue-side by state
+    interaction has p = 0.013 (tStat -2.49) and the state term p = 0.061; the absence is judged on
+    reading (b), the model whose statistics are the paper's.
+  deviations:
+  - The claims file names two readings of the model; reading (b) reproduces every statistic the
+    paper prints for both sides, so it is taken as the paper's test, and reading (a) is shown as a
+    variant.
+- claim: fig4i-same-side-skew-and-mean
+  outcome: not_reproduced
+  notebook: reproduce_herman_2020.ipynb
+  output: claim:fig4i-same-side-skew-and-mean
+  measured:
+  - 0.1189
+  - -0.29
+  - 0.5151
+  - 0.4784
+  notes: All four values are within tolerance, and the mean intervals do not overlap ([0.5098,
+    0.5205] and [0.4744, 0.4825]), but the skewness intervals overlap under the claim's seed (before
+    [-0.0909, 0.3263], during [-0.4982, -0.0906], an overlap of 0.0003) and under the other four
+    seeds (before lower bound -0.0909 to -0.0981, during upper bound -0.0843 to -0.0907). By the
+    paper's rule the skewness change is then not significant, and the criterion's partial outcome
+    also needs both differences significant. The paper's skewness intervals ([-0.05, 0.29],
+    [-0.47, -0.11]) are narrower than these. Reading (b), one across-epoch ROC area per neuron,
+    cannot be run, as those values are not deposited.
+  deviations:
+  - Only reading (a), the per-neuron per-epoch ROC areas pooled over epochs (deposit figure3 panels
+    E and F), could be run.
+- claim: methods-opposite-side-mean-skew
+  outcome: not_reproduced
+  notebook: reproduce_herman_2020.ipynb
+  output: claim:methods-opposite-side-mean-skew
+  measured:
+  - 0.4956
+  - 0.5063
+  - -0.1702
+  - 0.1194
+  notes: Both means are within tolerance but their 95% intervals overlap ([0.4898, 0.5015] and
+    [0.5004, 0.5123] under the claim's seed; the same under all five seeds), so the rise is not
+    significant by the paper's rule, where the paper prints [0.488, 0.499] and [0.500, 0.512]. The
+    deposited mean before is 0.4956 against the paper's 0.494. The skewness values are within
+    tolerance and their intervals overlap, as stated.
+  deviations:
+  - Only reading (a) could be run (deposit figure3 panels G and H).
+- claim: fig4s3-not-microsaccades
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs eye position to detect microsaccades and trial-level spike counts to recompute ROC
+    areas on microsaccade-free trials; neither is in the deposit, and Figure 4, figure supplement 3
+    has no deposited data. The all-trials statistics of that supplement are compared under
+    fig4-independent-proportions.
+- claim: fig5-same-side-correlations-narrow
+  outcome: partially_reproduced
+  notebook: reproduce_herman_2020.ipynb
+  output: claim:fig5-same-side-correlations-narrow
+  measured:
+  - 2170
+  - 2021
+  - 0.0675
+  - 0.0548
+  notes: The maximum-likelihood stable width falls from 0.0675 to 0.0548 (alpha 1.83 and 1.80, beta
+    0.69 and 0.95). The fall is significant under both test readings and all five seeds; the shuffle
+    p is 0.0001 (its floor) under each seed, the bootstrap intervals do not overlap ([0.0651, 0.0672]
+    against [0.0536, 0.0561] over the seeds) and the bootstrap p of the difference is 0. Both widths
+    are outside the paper's tolerance (0.071 and 0.057, plus or minus 0.001). The density of
+    correlations with absolute value above 0.2 falls (-0.022) and that below 0.05 rises (+0.080).
+    The deposit has 21700 and 20210 values; read as each pair once (values over the 10 epoch and
+    cue-side conditions) that is 2170 and 2021 pairs, and read as once per condition 21700 and
+    20210, neither within tolerance of 4280 and 4042 (the values are 5.07 and 5.00 times the paper's
+    counts). The first reading is recorded as measured.
+  deviations:
+  - The deposited correlations have no epoch, cue-side or pair labels, so one stable distribution
+    is fit to each phase's pooled values in place of the paper's joint fit with categorical
+    predictors (Methods, Data analysis, paragraph 10).
+  - The 10000 bootstrap and shuffle refits use McCulloch's quantile estimator, not maximum
+    likelihood, which does not fit the time limit 10000 times (about 80 s per fit here); the
+    estimator's widths (0.0661 and 0.0549) are close to the maximum-likelihood ones.
+- claim: fig5-opposite-side-correlations
+  outcome: reproduced
+  notebook: reproduce_herman_2020.ipynb
+  output: claim:fig5-opposite-side-correlations
+  measured:
+  - 1158
+  - 751
+  - 0.8239
+  - 1.9341
+  notes: The maximum-likelihood widths are 0.0599 and 0.0591 (paper 0.062 and 0.061); the change is
+    not significant under either test reading (bootstrap intervals overlap, bootstrap p 0.074 to
+    0.081 and shuffle p 0.128 to 0.143 over the five seeds). Under skewness reading (a) the sample
+    skewness rises from 0.824 [0.657, 0.994] to 1.934 [1.725, 2.129], both within tolerance, with
+    non-overlapping intervals under all five seeds. Under reading (b) the fitted beta moves from
+    0.869 to 0.901. The values (11580 and 7510) give 1158 and 751 pairs if each pair is counted
+    once, against the paper's 2302 and 1468, neither reading within tolerance.
+  deviations:
+  - One stable fit per phase and quantile-estimator refits, as for
+    fig5-same-side-correlations-narrow.
+- claim: fig3s1gh-single-neuron-rates
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs per-trial firing rates of each continuously isolated neuron before and during; the
+    deposit holds no spike data, and Figure 3, figure supplement 1G and 1H have no deposited data.
+- claim: fig3s1ip-population-rates-unchanged
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the inter-spike intervals of every neuron by session, phase and epoch for the gamma
+    GLM, and the per-neuron rates; the deposit holds no spike data.
+- claim: fig6-same-side-classifier
+  outcome: reproduced
+  assumed: true
+  notebook: reproduce_herman_2020.ipynb
+  output: claim:fig6-same-side-classifier
+  measured:
+  - 69.78
+  - 46.45
+  - 25.85
+  - 20.81
+  - 14.65
+  - 8.68
+  - 80.8
+  notes: From the deposited per-session outcome rates, the aggregate correct rate is 69.78% before and
+    46.45% during (reading a; 69.09% and 46.29% under reading b), correct rates fall by 25.85 points
+    for cue-contra and 20.81 for cue-ipsi, cue-side errors rise by 14.65 and epoch errors by 8.68, and
+    the pre-cue cue-contra rate before is 80.8%, all within tolerance. The state effect on correct
+    rates is negative, tStat -3.138, p = 0.0017 (paper -2.3893, p < 0.02). The rise in cue-side
+    errors exceeds that in epoch errors, but their difference in the regression is not significant
+    (tStat 0.5247, p = 0.60, epoch errors as reference), where the paper reports an interaction tStat
+    of 2.2681; with correct classifications as reference, both error interactions are significant
+    (3.785 and 3.114).
+  deviations:
+  - The classifier was not trained; no spike counts are deposited. The test uses the deposited
+    classifier outputs (deposit figure5 panels C, D, F and L), with panel L taken as same-side
+    during (see the findings).
+  - Assumed that the logistic regression fits each rate as a binomial proportion of one trial, as
+    MATLAB's fitglm does for a proportion response without a binomial size; the paper gives neither
+    the size nor the reference category of the interaction it reads.
+- claim: fig6-opposite-side-classifier
+  outcome: reproduced
+  assumed: true
+  notebook: reproduce_herman_2020.ipynb
+  output: claim:fig6-opposite-side-classifier
+  measured:
+  - 71.18
+  - 72.15
+  notes: The aggregate correct rate is 71.18% before and 72.15% during (reading a; 70.66% and 69.18%
+    under reading b), within tolerance, and no state term or state by category interaction has
+    p < 0.05 (smallest p 0.908, tStats -0.116 to 0.099).
+  deviations:
+  - As fig6-same-side-classifier; panel G is taken as opposite-side before.
+- claim: methods-bdt-best-classifier
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the correct-classification rates of all seven classifier types per dataset, or the
+    spike counts to train them; the deposit holds the boosted-tree outputs only.
+findings:
+- kind: metadata_error
+  severity: critical
+  statement: In figure1_panelsCD.mat (the behavior of Figure 1), the before/during labels, read as the
+    readme gives them, reverse the paper's behavioral results. Taken as documented (column 5 is 1
+    during inactivation, x counts joystick releases), the cue-contra hit rate rises during SC
+    inactivation in 13 of 13 sessions (significantly in 12), and the "false-alarm" rates on foil
+    changes are 0.48 to 1.0. The phase labelled before has more completed trials than the phase
+    labelled during in 11 of 13 sessions, where the Methods give 6 to 8 blocks before and 8 to 14
+    during. The data fit column 5 being 1 before inactivation and x counting correct responses
+    (hits, correct rejects); under that reading the cue-contra hit rate falls in all 13 sessions, as
+    the paper reports. Nothing in the file shows the inversion.
+  notebook: reproduce_herman_2020.ipynb
+  output: finding-behavior-labels
+- kind: identifier_missing
+  severity: minor
+  statement: figure1_panelsCD.mat has no session column. Sessions can be matched across the 8
+    condition rows only by their position in each group, which the monkey column supports but does
+    not prove.
+  notebook: reproduce_herman_2020.ipynb
+  output: sanity
+- kind: format_error
+  severity: major
+  statement: In figure3_panelE to panelH.mat (the ROC areas of the paper's Figure 4E to 4H), column 3,
+    described as significant cue-ipsi preferences (ROC area below 0.5), is an exact copy of column 2,
+    the cue-contra flags. Every value it flags is above 0.5, and its counts (240, 93, 54, 63) are the
+    cue-contra counts where panels A to D give 148, 236, 71 and 45 cue-ipsi neuron-epochs. The
+    cue-ipsi significance of each ROC value cannot be recovered, as panels A to D are sorted in
+    another order.
+  notebook: reproduce_herman_2020.ipynb
+  output: finding-ipsi-flags
+- kind: data_missing
+  severity: major
+  statement: The deposit holds only part of the data for the main figures that the paper's Data
+    availability statement describes. There is nothing for the paper's Figure 3 (the continuously
+    isolated subpopulation) or any figure supplement (per-monkey data, microsaccades, firing rates,
+    Figure 3 supplements 1 to 4), no label of which neurons are continuously isolated, and no
+    spike times, trial tables, eye position or per-half-phase behavior. Nine of the paper's 25
+    claimed findings cannot be tested.
+  notebook: reproduce_herman_2020.ipynb
+  output: finding-missing-data
+- kind: metadata_insufficient
+  severity: major
+  statement: The pooled correlation files (figure4_panelA to panelD.mat) give no pair, session, epoch
+    or cue-side label for their values, so the paper's joint stable fit over epoch, cue side and
+    state cannot be made, and their counts (21700, 11580, 20210, 7510) do not match the paper's
+    pair counts (4280, 2302, 4042, 1468) under either reading; they are 5.00 to 5.12 times them.
+  notebook: reproduce_herman_2020.ipynb
+  output: finding-correlation-counts
+- kind: metadata_error
+  severity: minor
+  statement: The classifier panels figure5_panelG.mat and figure5_panelL.mat are swapped. The readmes
+    make G same-side during and L opposite-side before, both 10 x 9 x 3, but G is 10 x 4 x 3 and the
+    stored differences give H = L - F and N = M - G exactly, so L holds same-side during and G
+    opposite-side before.
+  notebook: reproduce_herman_2020.ipynb
+  output: finding-classifier-panels
+- kind: metadata_error
+  severity: minor
+  statement: The readmes of figure3 panels B, C and D say the rows are neurons recorded before
+    same-side inactivation, as for panel A; by the paper's Figure 4 legend and their sizes they are
+    during same-side, before opposite-side and during opposite-side. figure4_panelD.mat has no
+    readme. The deposit's figures are numbered as in the bioRxiv preprint, not the eLife paper
+    (deposit figure3 to figure5 are the paper's Figures 4 to 6), which no readme says.
+  notebook: reproduce_herman_2020.ipynb
+  output: finding-readmes
+- kind: metadata_error
+  severity: minor
+  statement: The figure2 readmes describe rocAreaCI as [epoch, bound, panel]; the values are [epoch,
+    panel, bound]. Read as described, every lower bound of panel C exceeds its upper bound.
+  notebook: reproduce_herman_2020.ipynb
+  output: finding-figure2-ci
+- kind: methods_unavailable
+  statement: Question for the authors. The logistic regression on classifier rates (Results, Changes
+    in classifier performance, paragraph 4) is not specified enough to repeat. Were the rates fit as
+    proportions of one trial or with the number of classified vectors as binomial size, and which
+    category was the reference for the interaction (tStat 2.2681) said to show that cue-side errors
+    rose more than epoch errors? With proportions of one trial and categorical session, category
+    and true class, this attempt finds the state tStat -3.138 (paper -2.3893) and a cue-side against
+    epoch error interaction of 0.5247 (p = 0.60).
+- kind: methods_unavailable
+  statement: Question for the authors. How were the bootstrap intervals of the skewness of ROC areas
+    (Methods, Data analysis, paragraph 9) formed? Resampling the deposited 980 and 955 per-epoch ROC
+    areas 10000 times with replacement gives intervals of [-0.09, 0.33] and [-0.50, -0.09], wider
+    than the printed [-0.05, 0.29] and [-0.47, -0.11], and they overlap, so the skewness change is
+    not significant by the stated rule; the opposite-side mean intervals also overlap here.
