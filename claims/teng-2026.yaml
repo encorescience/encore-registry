@@ -1,0 +1,866 @@
+# Claims for Teng, Wenliang & Zhang (2026), Nature Communications, "Human learning of probability
+# distributions is biased toward moderate structural complexity", doi:10.1038/s41467-026-76247-3,
+# on OSF:nk5z7.
+# Written by an agent (model "claude-opus-5-5", Claude Code, runner "GitHub Actions"), 2026-12-21,
+# protocol pilot-20 as stated in docs/protocol.md (Reader, steps 1 to 4).
+#
+# Text read. The version of record: the open access JATS text from Europe PMC (PMC13547380; main
+# text, figure legends, Methods), and the Supplementary Information (41467_2026_76247_MOESM1_ESM.pdf,
+# text extracted with PyMuPDF; supplementary sections 1 and 2, legends of Figures S1 to S11, Table
+# S1, whose cells come out partly garbled). No PDF of the main article was supplied and no figure
+# page could be opened (no renderer was available), so no number below is read from a figure. The
+# Reporting Summary and the Peer Review file were not read.
+#
+# Code read. None. The Code availability statement links the same OSF project as the data
+# (doi:10.17605/OSF.IO/NK5Z7); the archive lists it as code/code_release_2026_June8.zip next to
+# data/data_for_release_exp1-8.zip. It is one of the dataset's files, which the reader does not
+# open, so no detail below is settled by code. The author may read it and settle from it the
+# details named as open, citing the file. The Methods say ANOVAs were run with the afex package in
+# R, post hoc tests with emmeans (Tukey-corrected), models in PyTorch on GPUs, Nelder-Mead from
+# NLopt. Experiment 8 was pre-registered at doi:10.17605/OSF.IO/4SHQD (not read).
+#
+# Data the paper used, as it reports them (Methods, Participants and Experiments 1 to 8). Eight
+# behavioral experiments, each on a different set of adult participants; all trials without
+# feedback. The archive's title and description ("Economically expanding internal models in human
+# density estimation"; one data archive for Experiments 1 to 8) say it holds all of them, with
+# processed data and the fitted model parameters (Data availability).
+# - Experiments 1 to 3, structured density estimation. Per trial, a sequence of samples, then a
+#   report of clusters ("volcanoes"), each with a mean, a weight and (Experiments 1 and 2) a
+#   standard deviation.
+#   Experiment 1, n = 21, on site. 12 distributions (SD about 5.3 cm; 1, 2, 3 or 4 Gaussian
+#   clusters, equally often), horizontally flipped on half the trials, mean jittered by -5.3 to
+#   +5.3 cm; 10 or 70 red dots per trial; 144 trials (12 x 2 flips x 2 sample sizes x 3 repeats).
+#   Experiment 2, 21 recruited, 1 excluded (slope of reported mean on true mean more than 3 SD
+#   below the mean slope), n = 20. 14 distributions from earlier studies (unimodal symmetric,
+#   unimodal asymmetric, bimodal, trimodal; SD 4.8 cm); 4 sequences each, half flipped, mean
+#   jittered by +-3.7 cm, each sequence shown twice; 20 samples; 112 trials.
+#   Experiment 3, n = 36, 18 per scale group (SD 100, mean in 300 to 500; SD 500, mean in 1500 to
+#   2500). Numeric samples; a Gaussian, a left-skewed and a right-skewed two-cluster mixture; 10
+#   or 70 samples; 24 trials. Reported the number of clusters (up to 9), each location and relative
+#   frequency (summing to 1), no widths.
+# - Experiments 4 to 8, distribution recognition. Per trial, samples, then a choice among option
+#   distributions; Experiments 4 to 7 use the 24 distributions of Experiment 1 (6 subsets of
+#   1 to 4 clusters with equal mean and SD; the options of a trial are the true distribution's
+#   subset).
+#   Experiment 4, n = 31, on site. Gray bars in groups of 5; N = 20, 40, 80 or 160; four density
+#   curve options; choice and confidence (high or low); 384 trials.
+#   Experiment 5, n = 33, on site. As Experiment 4, options shown as 150 samples each.
+#   Experiment 6, online, 80 recruited, 25 excluded, n = 55. Dots; N = 20, 60 or 160; 144 trials.
+#   Experiment 7, online, 80 recruited, 13 excluded, n = 67. Two options (true and a lure from the
+#   same subset); N = 20 or 160; 144 trials.
+#   Experiment 8, pre-registered, online, 245 recruited, 27 excluded and 2 lost, n = 216. True
+#   distribution always Gaussian, 50 samples; 13 trials (6 experimental with a likelihood-matched
+#   DEE-generated lure of 3 or 4 clusters, 6 control with the lowest-likelihood lure, 1
+#   comprehension check), in random order.
+#
+# Shared method details, and those the paper leaves open (each criterion says which it uses).
+#   A. ANOVAs are afex (R) on per-participant cell means (afex aggregates with the mean),
+#      post hoc tests emmeans with Tukey correction, all t-tests two-tailed (Methods, Statistical
+#      analysis). Sphericity correction is not stated; afex corrects with Greenhouse-Geisser by
+#      default, but the paper prints integer degrees of freedom. Readings: (a) uncorrected, (b)
+#      Greenhouse-Geisser corrected. Only factors with more than two levels are affected.
+#   B. Regression slopes are fitted per participant and then compared by t-tests (Methods,
+#      Statistical analysis, paragraph 2). Whether slopes are fitted over both sample sizes
+#      together or per sample size is not stated. Readings: (a) one slope per participant over
+#      all trials, (b) one per sample size, averaged. Ordinary least squares is a standard choice.
+#   C. Moments of a reported density are those of the reported Gaussian mixture (cluster means,
+#      standard deviations, weights normalized to sum 1); analytic moments are a standard choice,
+#      as numerical ones on a fine grid give the same values.
+#   D. The earth mover distance between true and reported densities is not defined further. The
+#      1-D form (integral of the absolute difference of the two cumulative distributions) on a
+#      fine grid over the screen range is a standard choice; the true density is the trial's
+#      generative distribution after jitter and flip.
+#   E. "Overlap ratio between adjacent clusters" (Figure 1E, Figure S3C, in %) is not defined.
+#      Readings: (a) the shared area of two adjacent weighted components (integral of their
+#      pointwise minimum) over the smaller component's weight, (b) the shared area of the two
+#      components each normalized to unit mass. Adjacent means neighbours in order of mean.
+#   F. Model fits (Methods, Model fitting; Supplement 1.3 and 1.4): maximum likelihood per
+#      participant, Nelder-Mead, 10 restarts from the previous optimum, repeated over 10 seeds,
+#      the best kept; log-likelihood from 10,000 simulations in fitting and 1 million for the final
+#      value; AIC for comparison; protected exceedance probability from group-level Bayesian model
+#      selection with -AIC/2 as the score. The deposit holds fitted parameters; readings for the
+#      model claims are (a) the deposited fits, (b) a refit by the paper's procedure.
+schema_version: 2
+paper: doi:10.1038/s41467-026-76247-3
+claims:
+- id: methods-participants
+  statement: The analysed samples are 21, 20, 36 (18 per scale group), 31, 33, 55, 67 and 216
+    participants in Experiments 1 to 8.
+  source: Methods, Participants, paragraphs 1 and 2; Figure 1, 2, 3 and 4 legends; Results,
+    Validation in distribution recognition tasks, paragraphs 2 and 6
+  quote: Error bars indicate SEM across participants ( n = 31, 33, 55, 67 in experiments 4–7,
+    respectively)
+  expected:
+  - quantity: Experiment 1 participants
+    value: 21
+    tolerance: 0
+  - quantity: Experiment 2 participants after exclusion
+    value: 20
+    tolerance: 0
+  - quantity: Experiment 3 participants per scale group
+    value: 18
+    tolerance: 0
+  - quantity: Experiment 4 participants
+    value: 31
+    tolerance: 0
+  - quantity: Experiment 5 participants
+    value: 33
+    tolerance: 0
+  - quantity: Experiment 6 participants after exclusion
+    value: 55
+    tolerance: 0
+  - quantity: Experiment 7 participants after exclusion
+    value: 67
+    tolerance: 0
+  - quantity: Experiment 8 participants after exclusion
+    value: 216
+    tolerance: 0
+  criterion: Counts of participants are exact, so the tolerance is zero. Counted from the
+    deposited data per experiment. Where the deposit holds excluded participants, the paper's
+    exclusion rules are applied (Methods, Participants, Data exclusion); for Experiment 2 the one
+    participant whose slope of reported mean on true mean lies more than 3 SD below the mean
+    slope is removed. Trial counts per participant (144, 112, 24, 384, 384, 144, 144, 13) are
+    reported alongside.
+- id: exp1-density-error-below-permutation
+  statement: In Experiment 1 the earth mover distance between true and reported densities is
+    47.8% +- 5.3% (SD across participants) below a permutation baseline of shuffled pairs,
+    significant for every participant.
+  source: Results, Illusory perception of latent structures, paragraph 2
+  quote: was lower than a permutation baseline constructed from randomly shuffled pairs by 47.8% ±
+    5.3% (permutation test for each participant, p s < 0.001, ± denotes SD across participants)
+  statistics:
+  - test: permutation test for each participant
+    p: 0.001
+    p_relation: "<"
+    n: 21 participants
+  expected:
+  - quantity: mean reduction of earth mover distance relative to the permutation baseline
+    value: 47.8
+    tolerance: 5.3
+    unit: "%"
+  criterion: Tolerance is the stated SD across participants. Earth mover distance as in detail D.
+    Per participant, the baseline is the mean distance over permutations that shuffle the
+    pairing of reported and true densities across that participant's trials; the reduction is 1
+    minus the mean true-pair distance over the baseline. The number of permutations is not
+    given; 10,000 is a standard choice (at least 1,000 are needed to reach p < 0.001). Whether
+    the shuffle is within sample-size condition or over all trials is not stated; both are run.
+    Reproduced when the mean reduction is within tolerance under one reading and every
+    participant has a permutation p < 0.001.
+- id: fig1b-emd-decreases-with-samples
+  statement: In Experiment 1 the earth mover distance between true and reported densities is
+    smaller with 70 than with 10 samples and depends on the true number of clusters, with no
+    interaction.
+  source: Results, Illusory perception of latent structures, paragraph 2; Figure 1B
+  quote: Moreover, this error decreased with the number of observed samples (Fig. 1 B,
+    repeated-measures ANOVA, effect of sample size, F (1,20) = 83.21, p < 0.001
+  statistics:
+  - about: sample size
+    test: repeated-measures ANOVA
+    statistic: F(1, 20) = 83.21, generalized eta squared 0.25
+    p: 0.001
+    p_relation: "<"
+    n: 21 participants
+  - about: true cluster number
+    test: repeated-measures ANOVA
+    statistic: F(3, 60) = 15.12, generalized eta squared 0.12
+    p: 0.001
+    p_relation: "<"
+  - about: interaction
+    test: repeated-measures ANOVA
+    statistic: F(3, 60) = 0.89, generalized eta squared 0.01
+    p: 0.449
+  expected:
+  - quantity: F for sample size
+    value: 83.21
+    tolerance: 8.32
+  - quantity: F for true cluster number
+    value: 15.12
+    tolerance: 1.51
+  criterion: Earth mover distance as in detail D, averaged per participant over the trials of
+    each cell of sample size (10, 70) by true cluster number (1 to 4); a 2 x 4 repeated-measures
+    ANOVA (detail A, both readings). Reproduced when the distance is lower at 70 samples, both
+    main effects have p < 0.001 and the interaction has p >= 0.05 (the paper's test for its
+    absence); the F values are compared with their tolerances.
+- id: fig1c-moments-track-samples
+  statement: In Experiment 1 the mean, SD and skewness of the reported density each regress on
+    those of the presented samples with slopes greater than 0.
+  source: Results, Illusory perception of latent structures, paragraph 2; Figure 1C
+  quote: regression analyses of the moments, i.e., mean, standard deviation (sd), and skewness
+    (skew) of the reported density against those of samples show significantly greater-than-0
+    slopes (Fig. 1 C, p s < 0.001
+  statistics:
+  - test: t-tests of per-participant slopes against 0
+    p: 0.001
+    p_relation: "<"
+    n: 21 participants
+  criterion: Per participant and moment, the OLS slope of the reported moment (detail C) on the
+    sample moment of the presented samples, over trials (detail B, both readings); population
+    skewness of the samples is a standard choice. Two-tailed one-sample t-test of the 21 slopes
+    against 0 (Methods, Statistical analysis). Reproduced when all three are positive with p <
+    0.001.
+- id: fig1c-slopes-fall-with-moment-order
+  statement: In Experiment 1 the regression slope is further from 1 for higher moments, the slope
+    for the mean exceeding that for SD, which exceeds that for skewness.
+  source: Results, Illusory perception of latent structures, paragraph 3; Figure 1C
+  quote: the regression slope was further from 1 for higher-order moments ( β mean > β sd , t (20)
+    = 6.29, p < 0.001, 95%CI = [0.18, 0.42], d = 1.53; β sd > β skew , t (20) = 3.21, p = 0.012,
+    95%CI = [0.03, 0.25], d = 0.71)
+  statistics:
+  - about: slope for mean against slope for SD
+    test: post hoc t-test
+    statistic: t(20) = 6.29, d = 1.53
+    p: 0.001
+    p_relation: "<"
+    corrected: Tukey
+    ci:
+      level: 0.95
+      low: 0.18
+      high: 0.42
+  - about: slope for SD against slope for skewness
+    test: post hoc t-test
+    statistic: t(20) = 3.21, d = 0.71
+    p: 0.012
+    corrected: Tukey
+    ci:
+      level: 0.95
+      low: 0.03
+      high: 0.25
+  expected:
+  - quantity: mean difference of slopes, mean minus SD
+    value: 0.30
+    tolerance: 0.12
+  - quantity: mean difference of slopes, SD minus skewness
+    value: 0.14
+    tolerance: 0.11
+  depends_on:
+  - fig1c-moments-track-samples
+  criterion: The expected differences are the midpoints of the reported 95% CIs, with the
+    half-widths as tolerance. Slopes as in fig1c-moments-track-samples (detail B, both readings).
+    The printed p = 0.012 for t(20) = 3.21 is larger than the uncorrected two-tailed value
+    (about 0.004), consistent with the Methods' Tukey correction over a set of post hoc tests;
+    the paper's procedure is read as a one-way repeated-measures ANOVA on slope with factor
+    moment (3 levels) and emmeans pairwise comparisons, Tukey-adjusted. Uncorrected paired
+    t-tests are shown as a variant. Reproduced when both differences are positive, significant
+    at 0.05 after correction, and within tolerance under one reading.
+- id: exp1-mostly-two-or-three-clusters
+  statement: In Experiment 1 participants reported 2 or 3 clusters on 79.0% +- 18.0% of trials and
+    1 cluster on 2.0% +- 2.5% (SD across participants).
+  source: Results, Illusory perception of latent structures, paragraph 4
+  quote: they tended to report 2–3 clusters (79.0% ± 18.0% among all trials), and rarely reported
+    1 cluster (2.0% ± 2.5% among all trials)
+  expected:
+  - quantity: mean percentage of trials with 2 or 3 reported clusters
+    value: 79.0
+    tolerance: 18.0
+    unit: "%"
+  - quantity: mean percentage of trials with 1 reported cluster
+    value: 2.0
+    tolerance: 2.5
+    unit: "%"
+  criterion: Tolerances are the stated SDs across participants. Per participant, the share of
+    all 144 trials with that number of reported clusters; mean over the 21 participants. A
+    cluster set to weight 0 was effectively removed (Methods, Experiment 1), so clusters of zero
+    weight are not counted; counting them is shown as a variant.
+- id: fig1d-more-clusters-with-more-samples
+  statement: In Experiment 1 participants reported more clusters with 70 than with 10 samples, and
+    the true cluster number and its interaction with sample size also had significant effects.
+  source: Results, Illusory perception of latent structures, paragraph 4; Figure 1D
+  quote: As participants observed more samples, instead of closing in on the true latent structure,
+    they reported more clusters (Fig. 1 D, F (1, 20) = 124.31, p < 0.001
+  statistics:
+  - about: sample size
+    test: repeated-measures ANOVA
+    statistic: F(1, 20) = 124.31, generalized eta squared 0.35
+    p: 0.001
+    p_relation: "<"
+    n: 21 participants
+  - about: true cluster number
+    test: repeated-measures ANOVA
+    statistic: F(3, 60) = 12.05, generalized eta squared 0.04
+    p: 0.001
+    p_relation: "<"
+  - about: interaction of true cluster number and sample size
+    test: repeated-measures ANOVA
+    statistic: F(3, 60) = 6.23, generalized eta squared 0.01
+    p: 0.001
+    p_relation: "<"
+  expected:
+  - quantity: F for sample size
+    value: 124.31
+    tolerance: 12.43
+  - quantity: F for true cluster number
+    value: 12.05
+    tolerance: 1.21
+  - quantity: F for the interaction
+    value: 6.23
+    tolerance: 0.62
+  criterion: Per participant, the mean number of reported clusters (zero-weight clusters not
+    counted, as in exp1-mostly-two-or-three-clusters) in each cell of sample size by true
+    cluster number; 2 x 4 repeated-measures ANOVA (detail A, both readings). Reproduced when the
+    mean is higher at 70 samples and all three effects have p < 0.001; F values are compared
+    with their tolerances.
+- id: fig1d-gaussian-overclustered-at-70
+  statement: With 70 samples, Experiment 1 participants reported more clusters when the true
+    distribution was a single Gaussian than when it had 2, 3 or 4 clusters.
+  source: Results, Illusory perception of latent structures, paragraph 4; Figure 1D
+  quote: for 70 samples, participants reported more clusters in the 1-cluster condition than the
+    2, 3, and 4-cluster conditions (post-hoc tests, 1- vs. 2-cluster condition, t (20) = 5.39, p <
+    0.001, 95%CI = [0.17, 0.54], d = 0.74; 1- vs. 3-cluster condition, t (20) = 4.12, p = 0.003,
+    95%CI = [0.10, 0.54], d = 0.67; 1- vs. 4-cluster condition, t (20) = 3.11, p = 0.025, 95%CI =
+    [0.02, 0.47], d = 0.51)
+  statistics:
+  - about: 1 against 2 clusters, 70 samples
+    test: post hoc t-test
+    statistic: t(20) = 5.39, d = 0.74
+    p: 0.001
+    p_relation: "<"
+    corrected: Tukey
+    ci:
+      level: 0.95
+      low: 0.17
+      high: 0.54
+  - about: 1 against 3 clusters, 70 samples
+    test: post hoc t-test
+    statistic: t(20) = 4.12, d = 0.67
+    p: 0.003
+    corrected: Tukey
+    ci:
+      level: 0.95
+      low: 0.10
+      high: 0.54
+  - about: 1 against 4 clusters, 70 samples
+    test: post hoc t-test
+    statistic: t(20) = 3.11, d = 0.51
+    p: 0.025
+    corrected: Tukey
+    ci:
+      level: 0.95
+      low: 0.02
+      high: 0.47
+  expected:
+  - quantity: mean difference in reported clusters, 1 minus 2 true clusters, 70 samples
+    value: 0.355
+    tolerance: 0.185
+  - quantity: mean difference in reported clusters, 1 minus 3 true clusters, 70 samples
+    value: 0.32
+    tolerance: 0.22
+  - quantity: mean difference in reported clusters, 1 minus 4 true clusters, 70 samples
+    value: 0.245
+    tolerance: 0.225
+  depends_on:
+  - fig1d-more-clusters-with-more-samples
+  criterion: Expected values are CI midpoints with half-widths as tolerance. From the ANOVA of
+    fig1d-more-clusters-with-more-samples, emmeans pairwise comparisons of true cluster number
+    within the 70-sample condition, Tukey-adjusted over the six pairs (Methods, Statistical
+    analysis; the printed p = 0.025 for t(20) = 3.11 fits a Tukey adjustment over four levels).
+    Reproduced when all three differences are positive with adjusted p < 0.05 and within
+    tolerance.
+- id: exp1-gaussian-three-clusters
+  statement: When the true distribution was a single Gaussian, Experiment 1 participants reported
+    on average 3.03 +- 0.55 clusters.
+  source: Results, Illusory perception of latent structures, paragraph 4; Figure 1D; Figure S2B
+  quote: The reported number of clusters was on average 3.03 ± 0.55 when the true distribution was
+    a single Gaussian
+  expected:
+    quantity: mean number of reported clusters, 1-cluster condition
+    value: 3.03
+    tolerance: 0.55
+  criterion: Tolerance is the stated spread (read as SD across participants, as the paragraph
+    above defines it). Per participant, the mean number of reported clusters over 1-cluster
+    trials, then the mean over participants. The paper does not say whether this pools both
+    sample sizes or is the 70-sample condition (the sentence follows the 70-sample post hoc
+    tests). Readings (a) both sample sizes, (b) 70 samples only. Reproduced when the value is
+    within tolerance under one reading.
+- id: fig1e-clusters-barely-overlap
+  statement: The clusters reported in Experiment 1 were almost non-overlapping, which makes the
+    reported marginal density bumpy.
+  source: Results, Illusory perception of latent structures, paragraph 4; Figure 1E
+  quote: Notably, the reported clusters were almost non-overlapping (Fig. 1 E). The tiling of the
+    non-overlapping clusters is associated with the bumpiness of the marginal density.
+  criterion: The paper gives no number or test, and the overlap ratio is not defined (detail E,
+    both readings). Per participant, the mean overlap ratio over adjacent cluster pairs in all
+    trials with at least two clusters. "Almost non-overlapping" is judged by a threshold the
+    paper does not give; 10% is chosen here. Reproduced when the median participant's mean
+    overlap ratio is below 10% under a reading; the full distribution and the same measure for
+    the true distributions' components are shown for scale.
+- id: fig1g-exp2-replicates
+  statement: In Experiment 2, with distributions from earlier studies, participants again reported
+    mixtures of 2 to 3 non-overlapping clusters, also when the true distribution was a Gaussian.
+  source: Results, Illusory perception of latent structures, paragraph 5; Figure 1G; Figure S3B
+    and S3C
+  quote: participants preferred to report the distribution as a mixture of 2–3 non-overlapping
+    clusters (Fig. 1 G, Fig. S3 BC), even when the true distribution was a Gaussian distribution
+  criterion: No number or test is given. Per participant, the share of trials with 2 or 3 reported
+    clusters over all trials, and over trials whose true distribution is the Gaussian (first
+    unimodal-symmetric distribution, Figure S3A), and the mean overlap ratio (detail E).
+    Reproduced when, over participants, the mean share of 2 or 3 clusters exceeds 50% for all
+    trials and for Gaussian trials, the mean number of clusters on Gaussian trials exceeds 1.5,
+    and the median overlap ratio is below 10%, under one reading of detail E. The 50%, 1.5 and
+    10% thresholds are chosen here, as the paper gives none.
+- id: exp2-twin-trials-more-consistent
+  statement: In Experiment 2 the number of clusters reported on a trial was closer to that of its
+    twin trial (same sequence) than to a trial with a different sequence from the same or from a
+    different distribution.
+  source: Results, Illusory perception of latent structures, paragraph 6; Figure S3D
+  quote: The reported cluster number of a specific trial was closer to its “twin” trial than to
+    that of a different sequence sampled from the same ( t (19) = 2.25, p = 0.036, 95%CI = [0.00,
+    0.05], d = 0.50) or a different ( t (19) = 5.19, p < 0.001, 95%CI = [0.05, 0.12], d = 1.16)
+    generative distribution
+  statistics:
+  - about: twin against same distribution, different sequence
+    test: paired t-test
+    statistic: t(19) = 2.25, d = 0.50
+    p: 0.036
+    ci:
+      level: 0.95
+      low: 0.00
+      high: 0.05
+    n: 20 participants
+  - about: twin against different distribution
+    test: paired t-test
+    statistic: t(19) = 5.19, d = 1.16
+    p: 0.001
+    p_relation: "<"
+    ci:
+      level: 0.95
+      low: 0.05
+      high: 0.12
+  expected:
+  - quantity: difference in probability of different cluster numbers, same distribution minus
+      twin
+    value: 0.025
+    tolerance: 0.025
+  - quantity: difference in probability of different cluster numbers, different distribution
+      minus twin
+    value: 0.085
+    tolerance: 0.035
+  criterion: Expected values are CI midpoints with half-widths as tolerance. The measure is the
+    probability of reporting different cluster numbers in a pair of trials (Figure S3D legend),
+    per participant and pair type. The printed p = 0.036 for t(19) = 2.25 is the uncorrected
+    two-tailed value, so the tests are read as uncorrected paired t-tests. Which non-twin pairs
+    enter is not stated; readings (a) all pairs of the participant's trials of that type, (b)
+    pairs matched to each twin pair, one per trial, drawn at random (averaged over 1,000 draws, a
+    standard choice). Reproduced when both differences are positive, p < 0.05, and within
+    tolerance under one reading.
+- id: exp2-same-number-54-percent
+  statement: Structure learning was noisy; for the same sample sequence Experiment 2 participants
+    reported the same number of clusters on only 54.1% +- 10.3% of trials.
+  source: Results, Illusory perception of latent structures, paragraph 6
+  quote: Meanwhile, participants’ structure learning was noisy ... they reported the same number of
+    clusters in only 54.1% ± 10.3% of the trials
+  expected:
+    quantity: mean percentage of twin pairs with the same reported cluster number
+    value: 54.1
+    tolerance: 10.3
+    unit: "%"
+  criterion: Tolerance is the stated spread across participants. Per participant, the share of
+    the 56 twin pairs with equal reported cluster numbers; mean over the 20 participants.
+- id: fig2b-numeric-overclustering
+  statement: In Experiment 3, with numeric samples, participants reported more clusters than the
+    true number in every condition, and more with 70 than with 10 samples.
+  source: Results, Modality generality and scale invariance, paragraph 1; Figure 2B
+  quote: participants reported more complex distributional structures for ground truth with simple
+    structures (i.e., reported more clusters than the true number of clusters, p < 0.001 for all
+    conditions), and this effect was stronger when observing more samples (Fig. 2 B, F (1, 34) =
+    120.12, p < 0.001
+  statistics:
+  - about: reported against true number of clusters, each condition
+    test: t-test
+    p: 0.001
+    p_relation: "<"
+    n: 36 participants
+  - about: sample size
+    test: mixed ANOVA
+    statistic: F(1, 34) = 120.12, generalized eta squared 0.31
+    p: 0.001
+    p_relation: "<"
+  expected:
+    quantity: F for sample size
+    value: 120.12
+    tolerance: 12.01
+  criterion: True numbers are 1 for the Gaussian and 2 for the skewed mixtures (Methods,
+    Experiment 3). Per participant, the mean reported number of clusters per condition. The
+    test against the true number is not named; a two-tailed one-sample t-test of reported minus
+    true against 0 is read (Methods, all t-tests two-tailed). "Conditions" is read as (a)
+    distribution by sample size over both scale groups (6 tests), (b) distribution by sample
+    size by scale group (12 tests). The ANOVA has scale group between and sample size within
+    participants; whether distribution is a factor is not stated, readings (c) with it, (d)
+    averaged over it. Reproduced when every test has p < 0.001 with reported above true, and the
+    sample-size effect has p < 0.001 with more clusters at 70, under one reading of each.
+- id: fig2b-no-scale-effect-on-cluster-number
+  statement: The scale of the distribution (SD 100 or 500) did not change the number of clusters
+    reported in Experiment 3.
+  source: Results, Modality generality and scale invariance, paragraph 1; Figure 2B
+  quote: The distribution scale hardly affected latent structure learning, with negligible group
+    differences in reported cluster numbers (Fig. 2 B, F (1, 34) = 0.05, p = 0.831
+  statistics:
+  - test: mixed ANOVA, scale group effect
+    statistic: F(1, 34) = 0.05, generalized eta squared 0.00
+    p: 0.831
+    n: 18 participants per group
+  depends_on:
+  - fig2b-numeric-overclustering
+  criterion: A claim of absence, judged on the paper's test, the scale group main effect of the
+    ANOVA of fig2b-numeric-overclustering. Reproduced when p >= 0.05, not reproduced when p <
+    0.05; the group means and effect size are reported either way. The paper's design of the
+    ANOVA (with or without distribution as a factor) is not stated; both are run, and the
+    outcome is the one they give.
+- id: fig2c-distance-scales-with-distribution
+  statement: In Experiment 3 the distance between adjacent reported clusters grew with the scale
+    of the distribution, so that scale-normalized distances did not differ between scale groups.
+  source: Results, Modality generality and scale invariance, paragraph 1; Figure 2C
+  quote: or in scale-normalized distances between adjacent clusters (Fig. 2 C, F (1, 33) = 0.06, p
+    = 0.808
+  statistics:
+  - test: mixed ANOVA, scale group effect
+    statistic: F(1, 33) = 0.06, generalized eta squared 0.00
+    p: 0.808
+    n: 35 participants
+  criterion: A claim of absence, judged on the paper's test. Per trial with at least two
+    clusters, the distances between reported cluster locations adjacent in order, divided by the
+    distribution SD of the group (100 or 500); averaged per participant and cell. The participant
+    who reported one cluster on every 10-sample trial is excluded (Methods, Statistical
+    analysis). ANOVA with scale group between and sample size within (and distribution, as in
+    fig2b-numeric-overclustering, both readings). Reproduced when the group effect has p >=
+    0.05, not reproduced when p < 0.05. Unnormalized distances are shown, larger in the 5x group.
+- id: exp3-numeric-more-clusters-than-visual
+  statement: Participants reported more clusters in the numeric modality (Experiment 3) than in the
+    visual-spatial modality (matched condition of Experiment 1).
+  source: Results, Modality generality and scale invariance, paragraph 2
+  quote: Participants reported more clusters in the numeric modality compared to the visual-spatial
+    modality ( F (1, 55) = 4.96, p = 0.030
+  statistics:
+  - test: ANOVA, modality effect
+    statistic: F(1, 55) = 4.96, generalized eta squared 0.07
+    p: 0.03
+    n: 21 Experiment 1 and 36 Experiment 3 participants
+  expected:
+    quantity: F for modality
+    value: 4.96
+    tolerance: 0.5
+  criterion: ANOVA with modality between participants (21 + 36, matching the 55 error degrees of
+    freedom) on per-participant mean reported cluster numbers. "Only the matched condition of
+    Experiment 1" is not defined. Readings (a) Experiment 1 trials with one true cluster against
+    Experiment 3 Gaussian trials, (b) Experiment 1 one-cluster trials against all Experiment 3
+    trials, (c) Experiment 1 one- and two-cluster trials against all Experiment 3 trials; in each,
+    sample size (10, 70, used in both) as a within factor or averaged. Reproduced when, under one
+    reading, numeric is higher with p < 0.05 and F within tolerance.
+- id: fig3d-dee-best-model
+  statement: The Distorted Economical Expansion (DEE) model fits the structured density reports of
+    Experiments 1 to 3 better than the Chinese restaurant process (CRP) and the non-sequential
+    variational Gaussian mixture model, by AIC and protected exceedance probability.
+  source: Results, Modeling structure learning as a bounded-rational expansion process, paragraph
+    11; Figure 3D
+  quote: Model comparisons reveal that the DEE model outperforms notable alternatives ... CRP and
+    non-sequential variational-GMM (Fig. 3 D
+  criterion: Model fits by detail F (both readings), with the parameters of Table S1. AIC = 2k -
+    2 log-likelihood per participant; delta AIC relative to the best of the compared models per
+    participant, averaged over participants (Figure 3D legend). Protected exceedance probability
+    by group-level Bayesian model selection with -AIC/2 (refs 74 to 76; the implementation is
+    not named, SPM's spm_BMS or an equivalent is a standard choice). Reproduced when, in each of
+    Experiments 1, 2 and 3, DEE has the lowest mean delta AIC and the highest protected
+    exceedance probability of the three models; partially reproduced when this holds in one or
+    two experiments. Whether Experiment 3 is one comparison or one per scale group is not stated;
+    both are shown.
+- id: figs6-crp-variants-not-better
+  statement: Of 11 CRP-based variants, only the DEE (economical expansion and distortion together)
+    improves reliably on the CRP; none of the variants outperforms DEE.
+  source: Supplementary Information 1.6.2, paragraph 1; Figure S6; Results, Modeling structure
+    learning as a bounded-rational expansion process, paragraph 11
+  quote: We also attempted to introduce alternative cognitive constraints to CRP, giving a total of
+    11 CRP-based variants (including CRP), none of which outperformed DEE (Fig. S6 )
+  statistics:
+  - test: Wilcoxon signed-rank test against CRP
+    p: 0.05
+    p_relation: "<"
+  depends_on:
+  - fig3d-dee-best-model
+  criterion: The variants are those of Supplement 1.6.2 (Economic Only, Distorted Only, Merge
+    Cluster, Local MAP, Constant Variance, Fixed Mean, Fixed Mean Confidence, No Visual Noise, No
+    Distribution Prior, No Counting Prior), fitted as in detail F. Per participant, delta AIC; a
+    Wilcoxon signed-rank test of each model against CRP at p < 0.05 (Figure S6 legend).
+    Reproduced when, in each of Experiments 1 to 3, no variant has a lower mean AIC than DEE and
+    DEE's improvement over CRP is significant. The "prediction errors" of Figure S6 are not
+    defined in the text and are not judged.
+- id: fig3c-expansion-decays-weights-distorted
+  statement: Across Experiments 1 to 3 the fitted expansion decay r is greater than zero and the
+    distortion rate beta less than one.
+  source: Results, Modeling structure learning as a bounded-rational expansion process, paragraph
+    9; Figure 3C
+  quote: the fitted values of the important parameters r and β align with our theoretical
+    expectations ... r is greater than zero, indicating a reduced tendency toward creating new
+    clusters, while β is less than one
+  criterion: The paper reports no test. From the per-participant DEE fits (detail F, both
+    readings), in each experiment. Readings (a) the median over participants of r exceeds 0 and
+    of beta is below 1; (b) two-tailed one-sample t-tests (Methods, all t-tests two-tailed) of r
+    against 0 and beta against 1, p < 0.05 in the stated direction. Reproduced when both hold in
+    all three experiments under reading (a), and the result under (b) is reported; partially
+    reproduced when they hold in one or two experiments.
+- id: fig3c-relative-prior-width-one-third
+  statement: The fitted prior cluster width, relative to the scale of the distribution, is
+    consistent across modalities and experiments, at roughly one third of the SD of the marginal
+    density.
+  source: Results, Modeling structure learning as a bounded-rational expansion process, paragraph
+    10; Figure 3C
+  quote: After normalizing σ 0 relative to the overall distributional scale (termed r e l a t i v e
+    - σ 0 ), the fitted parameter showed high consistency across modalities and experiments, with
+    values roughly matching one-third of the standard deviation of the marginal density
+  expected:
+    quantity: relative prior cluster width (sigma0 over the SD of the true distribution)
+    value: 0.333
+    tolerance: 0.033
+  criterion: From the per-participant DEE fits (detail F), sigma0 is divided by the SD of the
+    experiment's distributions (5.3 cm, 4.8 cm, 100 or 500; Methods, Experiments 1 to 3). Whether
+    sigma0 is the prior SD (square root of Sigma0) is read from Supplement 1.1. Reproduced when
+    the median over participants is within tolerance in each experiment (and each Experiment 3
+    group); partially reproduced in some. Consistency is shown as the spread of the medians; the
+    paper sets no test for it.
+- id: fig3efg-dee-reproduces-behavior
+  statement: Behavior simulated from each participant's fitted DEE model reproduces the human
+    patterns, including the reported cluster number, the moments, the low overlap of clusters and
+    the covariation of cluster properties.
+  source: Results, Modeling structure learning as a bounded-rational expansion process, paragraph
+    9; Figure 3E to 3G; Figures S2, S3 and S4
+  quote: The DEE model accurately reproduces patterns of human density estimation across multiple
+    dimensions, not only in the metrics for which the loss function was optimized (e.g., reported
+    cluster number, Fig. 3 E) but also in the moments of the structured densities
+  depends_on:
+  - fig3d-dee-best-model
+  criterion: The paper gives no measure of agreement. Simulations use each participant's fitted
+    parameters on that participant's sequences, and the same analysis as the data (Supplement
+    1.5; for correlations between cluster properties, cluster reports more than 5 SD from the
+    distribution of reported means or widths are dropped). Measure chosen here, the paper giving
+    none. Per experiment, condition and measure (mean reported cluster number, the three moment
+    slopes, overlap ratio by detail E), the simulated group mean is compared with the human mean.
+    Reproduced when the simulated mean lies within 2 SEM (across participants) of the human mean
+    for at least 80% of these comparisons, and the human direction of the sample-size effect on
+    cluster number is reproduced in each experiment.
+- id: figs7-parameter-recovery
+  statement: DEE parameters can be recovered from simulated Experiment 2 data, with a mean
+    correlation of 0.76 +- 0.18 between true and recovered values, slope 0.98 +- 0.22 and
+    intercept 0.49 +- 0.75.
+  source: Figure S7 legend
+  quote: The mean correlation between simulated and recovered parameters was 0.76 ± 0.18 (SD
+    across parameters), with mean linear slope of 0.98 ± 0.22 and mean intercept of 0.49 ± 0.75
+  expected:
+  - quantity: mean correlation between generating and recovered parameters
+    value: 0.76
+    tolerance: 0.18
+  - quantity: mean slope
+    value: 0.98
+    tolerance: 0.22
+  - quantity: mean intercept
+    value: 0.49
+    tolerance: 0.75
+  criterion: Tolerances are the stated SDs across parameters. 100 parameter sets drawn uniformly
+    within the range of the fitted Experiment 2 parameters, report noise of means and SDs fixed at
+    the median fitted values, trials as in Experiment 2, refitted as in detail F (Figure S7
+    legend). Whether the 100 sets are joint draws of all parameters ("parameter pairs") is not
+    clear; joint draws of all free parameters are read. Needs the fitted Experiment 2 parameters
+    and the Experiment 2 sequences from the deposit.
+- id: fig4b-recognition-bias-two-three
+  statement: In Experiments 4 to 7, although the true distribution was equally likely to have 1 to
+    4 clusters, participants chose options with 2 or 3 clusters more often than options with 1 or
+    4.
+  source: Results, Validation in distribution recognition tasks, paragraph 2; Figure 4B
+  quote: participants exhibited a clear bias toward options with 2 to 3 clusters, with the
+    frequency of choosing 2 or 3 clusters greater than that of 1 or 4 clusters ( t -tests, p <
+    0.001 for all four experiments, Fig. 4 B)
+  statistics:
+  - test: t-tests, one per experiment
+    p: 0.001
+    p_relation: "<"
+    n: 31, 33, 55 and 67 participants in Experiments 4 to 7
+  criterion: Per participant, the frequency of choosing an option with 2 or 3 clusters and with 1
+    or 4 clusters over all trials; two-tailed paired t-test per experiment (Methods). Reproduced
+    when 2 or 3 is more frequent with p < 0.001 in all four experiments; partially reproduced in
+    two or three.
+- id: figs8a-accuracy-rises-with-samples
+  statement: In Experiments 4 to 7 recognition accuracy increased with the number of samples.
+  source: Results, Validation in distribution recognition tasks, paragraph 3; Figure S8A
+  quote: With more samples, participants were more likely to correctly identify the target option
+    (Fig. S8 A, all p < 0.002 for Experiments 4–7
+  statistics:
+  - test: t-tests of per-participant slopes against 0
+    p: 0.002
+    p_relation: "<"
+  criterion: Per participant, the slope of accuracy on the number of samples, tested against 0 by
+    a two-tailed t-test (Methods, Statistical analysis, paragraph 2). The predictor is not stated;
+    readings (a) the number of samples, (b) its base-2 logarithm, each by OLS on per-condition
+    accuracy. Reproduced when the mean slope is positive with p < 0.002 in all four experiments
+    under one reading.
+- id: exp7-lures-chosen-over-gaussian
+  statement: In Experiment 7 with 20 samples from a Gaussian, participants chose the bimodal lure
+    and the trimodal lure more often than the correct Gaussian option.
+  source: Results, Validation in distribution recognition tasks, paragraph 4; Figure S8E
+  quote: For Experiment 7 (two-alternative forced choice), participants had a larger probability of
+    choosing the lure option than the target option (bimodal lure vs. Gaussian, t (66) = 3.24, p =
+    0.002, 95%CI = [0.08, 0.33], d = 0.40; trimodal lure vs. Gaussian, t (66) = 3.13, p = 0.003,
+    95%CI = [0.07, 0.33], d = 0.39)
+  statistics:
+  - about: bimodal lure against Gaussian
+    test: t-test
+    statistic: t(66) = 3.24, d = 0.40
+    p: 0.002
+    ci:
+      level: 0.95
+      low: 0.08
+      high: 0.33
+    n: 67 participants
+  - about: trimodal lure against Gaussian
+    test: t-test
+    statistic: t(66) = 3.13, d = 0.39
+    p: 0.003
+    ci:
+      level: 0.95
+      low: 0.07
+      high: 0.33
+  expected:
+  - quantity: probability of choosing the bimodal lure minus that of choosing the Gaussian
+    value: 0.205
+    tolerance: 0.125
+  - quantity: probability of choosing the trimodal lure minus that of choosing the Gaussian
+    value: 0.20
+    tolerance: 0.13
+  criterion: Expected values are CI midpoints with half-widths as tolerance. Trials with a
+    Gaussian true distribution, 20 samples and a 2- (or 3-) cluster lure; per participant, the
+    choice probability of lure minus target; two-tailed paired t-test, uncorrected (the printed
+    p values are the uncorrected ones for these t). In a two-option trial this difference is 2f -
+    1 for f the lure choice share; a reading as f - 0.5 is shown as a variant. Reproduced when
+    both are positive with p < 0.01 and within tolerance under one reading.
+- id: exp5-exp6-lures-chosen-over-gaussian
+  statement: With 20 samples from a Gaussian and four options, participants chose the trimodal lure
+    over the Gaussian in Experiment 5 and the bimodal lure over the Gaussian in Experiment 6.
+  source: Results, Validation in distribution recognition tasks, paragraph 4; Figure S8C and S8D
+  quote: Participants were more likely to choose the trimodal lure over the correct Gaussian option
+    in Experiment 5 ( t (32) = 3.42, p = 0.002, 95%CI = [0.04, 0.15], d = 0.60) and the bimodal
+    lure over the Gaussian in Experiment 6 ( t (54) = 2.50, p = 0.015, 95%CI = [0.02, 0.17], d =
+    0.34)
+  statistics:
+  - about: Experiment 5, trimodal option against Gaussian
+    test: t-test
+    statistic: t(32) = 3.42, d = 0.60
+    p: 0.002
+    ci:
+      level: 0.95
+      low: 0.04
+      high: 0.15
+    n: 33 participants
+  - about: Experiment 6, bimodal option against Gaussian
+    test: t-test
+    statistic: t(54) = 2.50, d = 0.34
+    p: 0.015
+    ci:
+      level: 0.95
+      low: 0.02
+      high: 0.17
+    n: 55 participants
+  expected:
+  - quantity: Experiment 5, choice probability of the 3-cluster option minus the 1-cluster option
+    value: 0.095
+    tolerance: 0.055
+  - quantity: Experiment 6, choice probability of the 2-cluster option minus the 1-cluster option
+    value: 0.095
+    tolerance: 0.075
+  criterion: Expected values are CI midpoints with half-widths as tolerance. Trials with a
+    Gaussian true distribution and 20 samples; per participant, the probability of choosing the
+    lure option minus that of choosing the Gaussian; two-tailed paired t-test, uncorrected (the
+    printed p values match uncorrected tests). Reproduced when both differences are positive
+    with p < 0.05 and within tolerance.
+- id: exp4-bimodal-lure-not-significant
+  statement: In Experiment 4, with 20 samples from a Gaussian, the bimodal lure was chosen more
+    often than the Gaussian, but not significantly.
+  source: Results, Validation in distribution recognition tasks, paragraph 4; Figure S8B
+  quote: The probability of choosing the bimodal lure was also higher than the Gaussian in
+    Experiment 4, though the difference did not reach statistical significance
+  criterion: As in exp5-exp6-lures-chosen-over-gaussian, for Experiment 4 (two-tailed paired
+    t-test, alpha 0.05). Reproduced when the mean difference is positive and p >= 0.05; the
+    effect size is reported either way.
+- id: fig4c-dee-explains-recognition
+  statement: Using parameters fitted in Experiment 1, the DEE recognition model captures the bias
+    toward 2 to 3 clusters in Experiments 4 to 7 and fits choices better than the CRP and MLE
+    models.
+  source: Results, Validation in distribution recognition tasks, paragraph 5; Figure 4B and 4C;
+    Supplementary Information 1.7; Figure S8F
+  quote: We found that the DEE model successfully captured participants’ recognition biases toward
+    distributions with 2–3 clusters (Fig. 4 B) and provided better fitting of recognition choices
+    compared to the CRP and MLE models (Fig. 4 C)
+  depends_on:
+  - fig3d-dee-best-model
+  criterion: Models of Supplement 1.7 (decision variable S18, softmax with lapse S19, bias terms
+    S20 to S22); K preference for DEE and CRP is the mean over the 21 Experiment 1 participants of
+    the expected cluster number after T samples, by Monte Carlo from Equation S2 with their
+    fitted alpha and r (CRP, its fitted alpha). The likelihood of samples under each option is
+    the option density at the sample positions. Free parameters tau, gamma (and w), fitted per
+    participant by maximum likelihood; the optimizer is not stated (Nelder-Mead as in detail F is
+    a standard choice). The comparison measure is not settled; Figure S8F uses delta BIC, so
+    readings (a) AIC, (b) BIC, summed or averaged over participants. Reproduced when DEE has the
+    lowest score in all four experiments under one reading, and its simulated choices show a
+    higher share of 2 or 3 cluster choices than of 1 or 4; partially reproduced in two or three
+    experiments.
+- id: fig5-exp8-prefers-dee-lure
+  statement: In the pre-registered Experiment 8 participants preferred the DEE-generated lure over
+    the true Gaussian, although the two had about equal likelihood of producing the samples.
+  source: Results, Validation in distribution recognition tasks, paragraph 6; Figure 5; Methods,
+    Experiment 8, paragraph 3
+  quote: As hypothesized, participants significantly preferred the DEE-generated lure over the
+    ground truth ( t (215) = 8.71, p < 0.001, 95%CI = [0.22, 0.35], d = 0.59)
+  statistics:
+  - test: one-sample t-test against 50%
+    statistic: t(215) = 8.71, d = 0.59
+    p: 0.001
+    p_relation: "<"
+    ci:
+      level: 0.95
+      low: 0.22
+      high: 0.35
+    n: 216 participants
+  expected:
+    quantity: mean preference for the lure
+    value: 0.285
+    tolerance: 0.065
+  criterion: Expected value is the CI midpoint with the half-width as tolerance. Per participant,
+    the share f of the six experimental trials on which the multimodal option was chosen; a
+    two-tailed one-sample t-test against 0.5 (Methods, Experiment 8, paragraph 3). The scale of
+    the CI is not stated. Readings (a) 2f - 1, the choice probability of lure minus Gaussian, (b)
+    f - 0.5. Reproduced when f > 0.5 with p < 0.001 and the mean is within tolerance under one
+    reading.
+- id: exp8-experimental-above-control
+  statement: In Experiment 8 the preference for the multimodal option was stronger in experimental
+    trials (likelihood-matched lure) than in control trials (lowest-likelihood lure).
+  source: Results, Validation in distribution recognition tasks, paragraph 6; Figure S9C
+  quote: This preference was significantly stronger in experimental trials (with carefully
+    likelihood-matched options) compared to control trials where the multimodal lure had
+    substantially lower likelihood ( t (215) = 5.03, p < 0.001, 95%CI = [0.06, 0.13], d = 0.34
+  statistics:
+  - test: paired t-test
+    statistic: t(215) = 5.03, d = 0.34
+    p: 0.001
+    p_relation: "<"
+    ci:
+      level: 0.95
+      low: 0.06
+      high: 0.13
+    n: 216 participants
+  expected:
+    quantity: share of multimodal choices, experimental minus control
+    value: 0.095
+    tolerance: 0.035
+  criterion: Expected value is the CI midpoint with the half-width as tolerance. Per participant,
+    the share of multimodal choices in the six experimental and the six control trials; two-tailed
+    paired t-test (Methods, Experiment 8, paragraph 3). The comprehension trial is left out.
+    Reproduced when experimental exceeds control with p < 0.001 and the difference is within
+    tolerance.
+- id: fig5b-bias-from-first-trial
+  statement: In Experiment 8 the preference for the DEE-generated lure appeared already in the
+    first trial and persisted throughout the experiment.
+  source: Results, Validation in distribution recognition tasks, paragraph 6; Figure 5B
+  quote: This bias showed up even in the first trial (Fig. 5 B), which adds to the evidence that
+    its origin lies outside the laboratory.
+  depends_on:
+  - fig5-exp8-prefers-dee-lure
+  criterion: No test is given. Figure 5B has 13 bars with n from 97 to 110, read as the 13 trial
+    positions, each over the participants whose trial at that position was experimental (n = 97
+    at position 1). Per position, the share of those participants choosing the lure. Reproduced
+    when the share exceeds 0.5 at position 1 and at most positions; the counts per position are
+    compared with the legend's n as a check of the reading.
