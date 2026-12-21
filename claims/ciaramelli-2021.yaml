@@ -80,10 +80,11 @@
 #     groups); (b) uncorrected t-tests, paired within a group and independent (Student) between
 #     groups.
 #   - Sums of squares in the site control, which has two unbalanced between factors. Readings:
-#     (a) type III (Statistica's default); (b) type II. The post hoc means of that analysis
-#     (0.37 against 0.35 for patients) differ from the raw means of the main analysis, so they
-#     may be least squares means; readings are (a) least squares (unweighted marginal) means
-#     over site and (b) raw means.
+#     (a) type III (Statistica's default); (b) type II. The paper does not say whether the post
+#     hoc means of that analysis (0.37 against 0.35 for patients) are raw or least squares
+#     means; the main analysis prints no raw patient means for large and small rewards, and the
+#     patients' difference of 0.02 agrees with their magnitude effect of 0.01 within rounding.
+#     Readings are (a) least squares (unweighted marginal) means over site and (b) raw means.
 #   - The JASP prior for the Bayesian t-tests. Readings: (a) the JASP default, a Cauchy prior on
 #     effect size with scale 0.707, two-sided; (b) scale 1. BF10 (alternative over null) is
 #     reported, as the paper states.
@@ -156,8 +157,9 @@ claims:
     Partially reproduced when the counts hold and some means or tests do not.
 - id: r2-condition
   statement: Hyperbolic fits describe the EFT condition worse than the Standard condition (mean
-    R2 0.54 against 0.64), with a Group by Condition interaction at the threshold (p = 0.050)
-    that reflects the drop being in patients (0.72 to 0.41) more than in controls (0.62 to 0.58).
+    R2 0.54 against 0.64); a Group by Condition interaction that just fails to reach
+    significance (p = 0.050) suggests the drop is driven by patients (0.72 to 0.41), with
+    controls at 0.62 to 0.58.
   source: Materials and methods, Assessment of DD rates, paragraph 1; Results, DD rates, paragraph 1
   quote: An ANOVA on R 2 values with Group (vmPFC patients, healthy controls), Condition (Standard,
     EFT), and Reward magnitude (small, large) as factors confirmed a significant effect of Condition
@@ -754,7 +756,9 @@ claims:
     tolerance: 1.537
   criterion: Mean internal and external details per event, averaged over trials (Appendix 1,
     Assessment of EFT), for past and future events. Group by Time (past, future) by Detail
-    (internal, external) ANOVA, Group between (Cognitive profile). The 11 controls are those of
+    (internal, external) ANOVA, Group between (Cognitive profile). The past and future means
+    (18.19, 15.37) are the means over all 15 participants of the mean of internal and external
+    details, as Table 2 gives them (e.g. (4 x 13.175 + 11 x 20.015)/15 = 18.19). The 11 controls are those of
     Bertossi et al. (2016b), not the DD controls; the claim needs their scores in the dataset.
     Reproduced when, under one reading of the Fisher test, the Time, Group, Detail and Group by
     Detail effects have p < 0.05, the internal post hoc has p < 0.05 with patients lower, the
@@ -834,6 +838,36 @@ claims:
     tolerance: 0
   criterion: From the lesion maps on the MNI template (Lesion analysis), if the dataset holds
     them; the Brodmann atlas used is not named, and the MRIcro Brodmann template distributed
-    with the software is the reading. Reproduced when the three volumes are within tolerance,
-    BAs 11, 10 and 32 hold the largest mean volumes, and 10 lesions are bilateral. Partially
-    reproduced when the ranking and the bilateral count hold and some volumes do not.
+    with the software is the reading. The paper names BAs 11, 10 and 32 as the region of
+    maximal overlap (the most patients' lesions overlapping), not as the areas of largest mean
+    volume; the overlap count per area is reported along with the volumes. Reproduced when the
+    three volumes are within tolerance, the maximal overlap falls in BAs 11, 10 and 32, and 10
+    lesions are bilateral. Partially reproduced when the overlap and the bilateral count hold
+    and some volumes do not.
+checks:
+- date: 2026-12-21
+  kind: agent
+  model: claude-opus-5-5
+  ready: true
+  changes:
+  - r2-condition, statement reworded; the paper says the Group by Condition interaction just
+    failed to reach significance and only suggests the drop is driven by patients, which the
+    old wording (at the threshold, reflects) overstated.
+  - Opening comment on the site control, the claim that the post hoc means 0.37 and 0.35 differ
+    from the main analysis's raw means was removed; the main analysis prints no raw patient
+    means for large and small rewards, and 0.02 agrees with the printed 0.01 within rounding.
+    Both readings are kept.
+  - eft-ability-italy, criterion now says how the past and future means 18.19 and 15.37 are
+    formed (participant-weighted means of the internal and external mean, checked against
+    Table 2), as the paper leaves the computation implicit.
+  - lesion-overlap, criterion no longer requires BAs 11, 10 and 32 to hold the largest mean
+    volumes; the paper says they are the region of maximal overlap, which is a different
+    measure.
+  - Checked without change, the checker's result (20 claims, 0 problems); the chi-square 2.12
+    as the uncorrected Pearson value; the Table 1 means of age (57.42) and education (13.42);
+    the participant-weighted R2 means 0.64 and 0.54; the Table 2 means behind both cue-word
+    claims; the confined and lateral magnitude effects against the overall 0.01.
+  - Open, which four patients have lateral prefrontal damage is not in the text; the claims
+    auc-without-lateral and lateral-vs-confined-magnitude are blocked unless the dataset says.
+  - Open, the cue-word scores of the 29 comparison controls and the lesion maps may not be in
+    the deposit; eft-ability-italy, eft-ability-canada and lesion-overlap depend on it.
