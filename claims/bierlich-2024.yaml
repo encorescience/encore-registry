@@ -69,8 +69,11 @@
 #   S. The permutation seed is not given; a standard choice (randomise's default seed) is used,
 #      as it changes corrected p-values only near the threshold. The corrected p of each cluster
 #      is reported so that a cluster near 0.05 can be seen.
-#   V. Cluster sizes are in voxels of the analysis grid. The paper does not state the grid; the
-#      even-numbered peak coordinates and fMRIPrep's default output for this space imply 2 mm.
+#   V. Cluster sizes are in voxels of the analysis grid. The paper does not state the grid in
+#      words, but Table S4.1 gives the TFCE peak in voxel coordinates (25, 26, 38), which on the
+#      2 mm MNI152NLin6Asym grid (x = 2i - 90, y = 2j - 126, z = 2k - 72) is -40, -74, 4, the
+#      left LOC peak of Table S7.1 with the same maximum 6.29. So the grid is 2 mm. (Not all
+#      printed peaks are even-numbered; Table S8.1 has odd ones, such as 45, -40, 9.)
 schema_version: 2
 dataset:
   archive: osf
@@ -156,12 +159,12 @@ claims:
     tolerance: 1.8
   criterion: Tests as in table1-groups-matched-age-iq (Bayesian Mann-Whitney U for AQ, Bayesian
     t-test for ADC, JASP defaults as a standard choice). Reproduced when both log BF10 and the
-    four means are within tolerance; partially reproduced when both log BF10 exceed 1 (strong
-    evidence on the Jeffreys scheme the Methods cite) with autistic means higher but a value is
-    outside tolerance.
+    four means are within tolerance; partially reproduced when both log BF10 exceed 2.303 (BF10
+    above 10, strong evidence on the Jeffreys scheme the Methods cite) with autistic means higher
+    but a value is outside tolerance.
 - id: roi-ips-modulation
-  statement: In the ROI analysis of the pooled sample, the IPS of the observed videos positively
-    modulates activation in the lateral occipital temporal cortex (LOC, MTG), the IPL (SMG, AG),
+  statement: In the ROI analysis of the pooled sample, the IPS of the observed videos modulates
+    activation in the lateral occipital temporal cortex (LOC, MTG), the IPL (SMG, AG),
     the frontal gyri (IFG, MFG, SFG), premotor areas (SMA, precentral and postcentral gyri into
     the SPL) and the right superior temporal area, in ten clusters, the largest in right LOC
     (1917 voxels, peak t = 5.95 at 46, -68, 6).
@@ -204,9 +207,10 @@ claims:
     gyrus (403, 4.70, -20 -12 64), right SMA (500, 4.68, 10 2 52), right STG (279, 4.57, 50 -16
     -8), right postcentral gyrus (163, 4.32, 32 -32 46), left postcentral gyrus (87, 4.30, -42
     -36 50) and left parietal operculum (92, 3.83, -58 -40 26). Clusters are matched under
-    detail C. Reproduced when at least 8 of the 10 are found, the expected values are within
-    tolerance, and no large significant cluster (over 100 voxels) lies outside the regions the
-    statement names; partially reproduced when 5 to 7 are found. The Results also say "All
+    detail C. The paper does not give the sign of the modulation; the code's contrast [1] tests
+    positive modulation only, and that is the test. Reproduced when at least 8 of the 10 are
+    found and the expected values are within tolerance; partially reproduced when 5 to 7 are
+    found. Any further significant cluster is reported with its location. The Results also say "All
     modulations were present in both hemispheres", which Table 2 contradicts for the superior
     temporal cluster (right only); the statement follows the table, and the hemispheres found
     are reported.
@@ -216,12 +220,6 @@ claims:
   source: Results, ROI Analysis, paragraph 2
   quote: In contrast to our expectation though, the effect of IPS that was observed on neural
     activation did not differ between autistic and non-autistic participants.
-  statistics:
-  - test: unpaired t-test, FSL randomise, 5000 permutations, cluster mass
-    p: 0.05
-    p_relation: "<"
-    corrected: cluster-mass permutation (family-wise)
-    n: 26 autistic and 25 non-autistic participants
   data: dataset
   criterion: A claim of absence, judged on the paper's test. Subject-level cope1, unpaired test
     with sync.mat and sync.con (contrasts non-autistic > autistic and autistic > non-autistic),
@@ -281,12 +279,6 @@ claims:
     non-autistic participants.
   source: Figure 3 legend; Table 2 (Autistic > non-autistic)
   quote: There were no significant clusters in the autistic > non-autistic contrast.
-  statistics:
-  - test: unpaired t-test, FSL randomise, 5000 permutations, cluster mass
-    p: 0.05
-    p_relation: "<"
-    corrected: cluster-mass permutation (family-wise)
-    n: 26 autistic and 25 non-autistic participants
   data: dataset
   criterion: A claim of absence, judged on the paper's test. Subject-level cope2, contrast
     ASD-TD [-1 1] of sync.con, ROI mask, -C 3.1, 5000 permutations. Reproduced when no cluster
@@ -378,12 +370,6 @@ claims:
   quote: As in the ROI analysis, there was no interaction effect, wherein the neural processing
     of IPS in social interaction perception did not differ between autistic and non-autistic
     participants.
-  statistics:
-  - test: unpaired t-test, FSL randomise, 5000 permutations, cluster mass
-    p: 0.05
-    p_relation: "<"
-    corrected: cluster-mass permutation (family-wise)
-    n: 26 autistic and 25 non-autistic participants
   data: dataset
   criterion: A claim of absence, judged on the paper's test. Subject-level cope1, unpaired test
     with sync.mat and sync.con (both directions) in the mask built from the subject masks, -C
@@ -412,8 +398,9 @@ claims:
     produced IPS in the pooled sample, contrasts positive and negative slope, and for the group
     difference a design with a separate demeaned slope per group, contrasts of the slope
     difference in both directions; (b) as (a) with the group means also in the pooled model. The
-    claim is reproduced when no reading gives a cluster at corrected p < 0.05 for any of these
-    contrasts, and not reproduced when the reading the paper best supports, (a), does. Which
+    claim is reproduced when reading (a), the one the paper best supports, gives no cluster at
+    corrected p < 0.05 for any of these contrasts, and not reproduced when it does; reading (b)
+    is reported, and when it gives a different outcome the result rests on reading (a). Which
     produced IPS value enters (the dyad's IPS over the whole conversation) is not stated beyond
     the citation; the value Bierlich, Scheel, et al. (2024) report per dyad is the reading.
 - id: task-effect-pooled
@@ -504,8 +491,9 @@ claims:
     value: 6.29
     tolerance: 0.629
   criterion: The paper does not say which contrast Table S4.1 is from. Its maximum, 6.29, equals
-    the peak t of the whole-brain IPS modulation test (Table S7.1, left LOC), so it is read as the
-    whole-brain one-sample test of cope1. The table lists three rows (38018, 57 and 6 voxels)
+    the peak t of the whole-brain IPS modulation test (Table S7.1, left LOC), and its voxel peak
+    (25, 26, 38) is that cluster's peak coordinate on the 2 mm grid (detail V), so it is read as
+    the whole-brain one-sample test of cope1. The table lists three rows (38018, 57 and 6 voxels)
     under a caption that speaks of a single surviving cluster; the statement follows the
     largest. Subject-level cope1, one-sample whole-brain randomise with -T (TFCE, default
     parameters as no others are given) and 5000 permutations, TFCE-corrected p < 0.05, clusters
@@ -594,19 +582,33 @@ claims:
   quote: The intracranial volume (ICV) corrected values of grey matter and white matter for each
     region were compared using unpaired t-tests. No regions significantly differed, following
     multiple comparisons (FDR correction).
-  statistics:
-  - test: unpaired t-tests per region, NAMNIs pipeline, Juelich Brain Atlas
-    p: 0.05
-    p_relation: "<"
-    corrected: FDR
-    n: 26 autistic and 25 non-autistic participants
   data: dataset
   criterion: A claim of absence, judged on the paper's test. Regional grey and white matter
     values from the NAMNIs pipeline (Karali et al. 2021) with the Juelich Brain Atlas, corrected
     for ICV, compared by unpaired t-tests with FDR correction. The FDR level and procedure are
-    not stated; Benjamini-Hochberg at q = 0.05 over all regions and both tissues is a standard
-    choice. How ICV correction is done is not stated (readings (a) value divided by ICV; (b)
-    residuals of a regression on ICV). Reproduced when no region survives under the readings,
-    not reproduced when one does under reading (a), the one the paper's "ICV corrected values"
-    best supports. The smallest corrected p is reported. Needs the T1-weighted scans or the
+    not stated; Benjamini-Hochberg at q = 0.05 is taken, with the family open (readings (i) all
+    regions and both tissues together; (ii) each tissue separately). How ICV correction is done
+    is not stated (readings (a) value divided by ICV; (b) residuals of a regression on ICV).
+    Reproduced when no region survives under reading (a) with (i), the one the paper's "ICV
+    corrected values" and single FDR correction best support, and not reproduced when one does;
+    the other readings are reported, and when they give a different outcome the result rests on
+    that reading. The smallest corrected p is reported. Needs the T1-weighted scans or the
     NAMNIs outputs.
+checks:
+- date: 2026-12-21
+  kind: agent
+  model: claude-opus-5-5
+  ready: true
+  changes:
+  - Header, detail V. The 2 mm grid was argued from even-numbered peak coordinates, but Table S8.1 prints odd ones (45, -40, 9). Replaced by the evidence of Table S4.1, whose voxel peak (25, 26, 38) maps on the 2 mm MNI152NLin6Asym grid to -40, -74, 4, the left LOC peak of Table S7.1 with the same maximum 6.29.
+  - table1-groups-differ-aq-adc. The partial criterion called log BF10 above 1 strong evidence on the Jeffreys scheme; strong is BF10 above 10, log BF10 above 2.303 (Goss-Sampson 2020, cited in the Methods). Threshold corrected.
+  - roi-ips-modulation. The statement said IPS positively modulates activation; the paper says only that it modulated activation (Results, ROI Analysis, paragraph 1). Removed "positively"; the criterion now says the code's contrast [1] tests positive modulation only.
+  - roi-ips-modulation. Removed the condition that no significant cluster over 100 voxels lie outside the named regions; neither the threshold nor the condition comes from the paper. Further clusters are reported.
+  - roi-ips-no-group-difference, roi-task-no-autistic-greater, wb-ips-no-group-difference, structural-no-group-difference. Removed the statistics entries recording p < 0.05. For a finding of absence that bound is the test's threshold, not a result the paper reports (it reports no p-value), and recorded as a result it states the opposite of the finding; the criteria keep the test and threshold. For structural-no-group-difference the 0.05 level is also not in the paper.
+  - wb-no-association-with-produced-ips. The criterion left the outcome undefined when reading (b) found a cluster and reading (a) did not. Now judged on reading (a), with (b) reported and the outcome marked as resting on (a) when they differ.
+  - structural-no-group-difference. The same gap between the ICV readings, and the FDR family (all regions and both tissues, or each tissue) could change the outcome but was fixed as a standard choice. Both are now named as readings, the outcome judged on (a) with (i) and marked as resting on it when the readings differ.
+  - tfce-cluster-leakage. Added the voxel-coordinate evidence that Table S4.1 is the whole-brain IPS one-sample test.
+  - Open. The paper's code was not available to this check (no file of the OSF project was opened); the code details in the header (cope numbering, -C 3.1, contrasts, brms model and hypothesis alphas, the group1 level) are taken from the first reader's account and were not verified here.
+  - Open. Detail C (matching clusters by peak inside a cluster or a maximum within 8 mm) and the tfce-cluster-leakage partial rule (largest cluster over five times the largest cluster-mass cluster) are this file's operational choices; the paper gives no rule.
+  - Open. Table S8.1 prints the left IFG pars triangularis peak as 17, 76, 49, not a plausible coordinate for that region; task-effect-pooled matches it by label.
+  - Open. The Results say all IPS modulations were bilateral, while Table 2 lists the superior temporal cluster in the right hemisphere only; roi-ips-modulation follows the table.
