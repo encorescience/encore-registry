@@ -1,0 +1,344 @@
+# Attempt on Locatelli, Soda et al. (2021) with EBRAINS JNFA-HDP v1 (docs/protocol.md, pilot-20).
+schema_version: 3
+id: locatelli-2021-01
+datasets:
+- archive: ebrains
+  id: JNFA-HDP
+  version: v1
+  doi: 10.25493/JNFA-HDP
+  relation: primary
+paper: doi:10.1523/jneurosci.3013-19.2020
+date: '2026-12-21'
+entry: locatelli-2021
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-5
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/50782090481
+outcomes:
+- claim: golgi-passive-properties
+  outcome: not_reproduced
+  notebook: reproduce_locatelli_2021.ipynb
+  output: claim:golgi-passive-properties
+  measured:
+  - 852.1
+  - 251.6
+  notes: In the 6 IV cells with a basal current of at least -150 pA, no combination of the readings the
+    criterion names puts either mean within tolerance (0 of 20 for tau_vc and 0 of 20 for Rin). Under
+    the first readings listed ((a) single exponential over the step, (c) step over steady-state change,
+    (e) first sweep) tau_vc is 852.1 +- 124.8 us and Rin 251.6 +- 41.3 MOhm. Over all combinations Rin
+    is 228 to 252 MOhm against 176.7 +- 10.8, and tau_vc 326 to 867 us against 246.4 +- 11.8; the fast
+    constant of a double exponential gives 393 to 419 us. With the two cells beyond the basal-current
+    limit (n = 8) Rin is 196 to 217 MOhm and tau_vc 361 to 751 us. The -10 mV test step of the EPSC files,
+    at 50 kHz, gives a fast constant of 157 to 189 us and Rin of 185 to 207 MOhm over 3 or 4 cells, also
+    outside. The millisecond reading of the printed unit fits nothing (0.33 to 0.87 ms). Six cells are
+    a small sample against 119; the SEM of the Rin mean here is 36 to 41 MOhm, more than three times the
+    paper's, and Rin spans 149 to 370 MOhm across cells, so the miss is weak evidence against the paper's
+    mean.
+  deviations:
+  - 6 of the paper's 119 cells (8 IV recordings in the dataset, 2 beyond the -150 pA basal-current limit
+    of Materials and Methods, Electrophysiological recordings).
+  - The step is the -10 mV, 100 ms step that begins every IV sweep, the only hyperpolarizing step of the
+    protocol; the data descriptor names the IV protocol as the source of the passive parameters. The holding
+    potential (-70 mV) is not stored in the IV files.
+  - The IV files are sampled at 20 kHz (50 us per sample), so a 250 us time constant spans about five
+    samples; the EPSC test step at 50 kHz is shown as a variant.
+  - Fit windows of the single exponential (1, 2, 5 ms and the whole step) and the steady-state window
+    (last 20% of the step) are standard choices; all windows are shown and none changes the outcome.
+- claim: golgi-resting-potential-firing
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The dataset holds no current-clamp recording (every channel is a current in pA, in voltage clamp),
+    so neither the membrane potential nor spontaneous firing can be measured. No other deposit of the
+    paper's data was found on EBRAINS (the dataset's descriptor lists only the IV and EPSC files).
+- claim: golgi-morphology
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The dataset holds no confocal images or Neurolucida reconstructions.
+- claim: sepsc-frequency-poisson
+  outcome: blocked
+  blocked_by: methods_underspecified
+  notebook: reproduce_locatelli_2021.ipynb
+  output: claim:sepsc-frequency-poisson
+  notes: Every reading was run on the 3 EPSC cells with a basal current of at least -150 pA (1.7 to 19.3
+    s of stimulus-free recording per cell). None puts the mean rate within 3.4 +- 0.3 Hz (0 of the 4 readings
+    the criterion names, 0 of 8 with the unfiltered trace); the means range from 2.05 to 94.2 Hz, set
+    by the threshold. With the 1.5 kHz filter at 3 or 5 noise SD the same detector finds nearly as many
+    events on the inverted trace (for example 83.4 against 82.9 Hz, 10.6 against 9.3 Hz), so those readings
+    count noise. Only the unfiltered trace at 5 SD separates events from noise, at 2.05 to 4.35 Hz (0.53
+    to 2.97 Hz inverted). The rate depends on detection settings the paper does not give (threshold, filter,
+    and which stretch is counted), and none of the readings has a basis in the paper, so the claim is
+    blocked and the question is put to the paper's authors (finding 7). The p(1) of 0.04 follows from
+    3.4 Hz with the Methods' formula (0.0407).
+  deviations:
+  - The paper measured sEPSCs in 119 cells, presumably in continuous recordings; the dataset has 30 sweeps
+    of 258 ms per EPSC file, so the stretches are short and lie between evoked responses.
+  - Detection reimplemented in Python (MiniAnalysis in the paper), with the inverted trace as the null
+    for false detections; the filter (1.5 kHz, the Methods' off-line filter for EPSCs, or none) is a choice
+    the paper does not make, and both were run.
+- claim: fig1c-isolated-mepsc-latency
+  outcome: blocked
+  blocked_by: other
+  notebook: reproduce_locatelli_2021.ipynb
+  output: claim:fig1c-isolated-mepsc-latency
+  notes: No cell of the class. Of the 3 EPSC cells with a basal current of at least -150 pA, none has
+    an isolated m-EPSC under either threshold or either stimulus time (0 of 3; 0 of 4 with Subject06);
+    all three are multimodal, so the latency of an isolated m-EPSC peak cannot be measured. At the paper's
+    26 of 119, finding none in 3 cells has a probability of 0.48, so the count is not evidence against
+    the paper. As a variant with each file as a unit, one file of Subject03 (130519_0022) is isolated,
+    with its peak at 2.16 ms by onset and 3.31 ms by peak, both outside 2.03 +- 0.1 ms; the other two
+    files of the same cell are multimodal.
+  deviations:
+  - The class of a cell is decided from its onset-latency histogram and kept for the peak reading; this,
+    the 1 to 3 ms range and 0.5 ms SD for a narrow monosynaptic peak, and the visible-peaks rule for the
+    number of Gaussians are standard choices for what the paper describes in words (Figure 1C legend).
+  - Recordings with a basal current below -150 pA are left out, as the paper says all recordings were
+    (Materials and Methods, Electrophysiological recordings, citing Forti et al. 2006).
+- claim: fig1c-multimodal-latency
+  outcome: not_reproduced
+  notebook: reproduce_locatelli_2021.ipynb
+  output: claim:fig1c-multimodal-latency
+  measured:
+  - 1.85
+  - 5.67
+  - 7.01
+  notes: 'The 3 eligible cells are multimodal. Their first narrow peak is at 2.02, 2.08 and 1.46 ms by
+    onset latency (threshold 3 SD), a mean of 1.85 ms against 2.04 +- 0.05; over all 32 readings (threshold,
+    onset or peak, artefact or trigger as the stimulus onset, number of Gaussians, grouping of later peaks)
+    the mean is 1.83 to 2.82 ms and within tolerance in none. Measured values are for the first readings
+    listed (onset, order within cell): first 1.85, second 5.67, third 7.01 ms (1 cell), and no fourth
+    peak. Two of the three cells (Subject02, Subject03) have their first peak within the paper''s tolerance;
+    Subject07''s is at 1.46 ms. The second peaks by onset are 4.68, 7.33 and 5.00 ms (5.67 by order, 4.84
+    by nearest group, against 4.3 +- 0.1). With each file as a unit the first-peak mean is 1.91 to 2.88
+    ms, within tolerance in 0 of 16 readings. With the onset at 10% of the rise the mean is 1.65 ms; at
+    the half-rise (50%), not an onset, 2.10 ms. Three cells against the paper''s 85. The claim depends
+    on fig1c-isolated-mepsc-latency, which is blocked for having no cell of its class; the dependence
+    is on the shared detection and classification, which ran, so this claim is tested (see the deviations).'
+  deviations:
+  - 3 cells (one with 30 sweeps, two with 90), against the paper's 85.
+  - The EPSC files of a subject folder are taken as one cell (no letter prefix, consecutive file numbers
+    within 15 min, similar Rin and Rs); results with each file as a unit are shown and give the same outcome.
+  - Event detection, onset (20% of the rise), artefact blanking (0.4 ms) and the drop of events peaking
+    before 1 ms (artefact tail) are standard choices; the onset at 10% and 50% is shown and gives the
+    same outcome.
+  - Tested although it depends on fig1c-isolated-mepsc-latency, which is blocked; the block concerns only
+    the absence of cells of that class, not the method this claim shares with it.
+- claim: fig1c-isolated-depsc-latency
+  outcome: blocked
+  blocked_by: other
+  notebook: reproduce_locatelli_2021.ipynb
+  output: claim:fig1c-isolated-depsc-latency
+  notes: No eligible cell of the class (0 of 3). The one cell with isolated d-EPSCs is Subject06, whose
+    basal current (-303 to -320 pA in its EPSC files) is beyond the -150 pA limit at which the paper discarded
+    recordings. As a variant that does not count, its histogram by peak latency has peaks at 4.07 and
+    6.60 ms, within 4.3 +- 0.4 and 6.5 +- 0.4; by onset latency they are at 3.20 and 7.11 ms, outside.
+  deviations:
+  - Subject06 left out by the basal-current rule of Materials and Methods (Electrophysiological recordings);
+    shown as a variant.
+- claim: fig2ab-ltd-tbsdep
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the 10 to 15 min baseline at 0.1 Hz, the TBS from a depolarized Vhold in current clamp
+    and the 30 min follow-up. The dataset holds only voltage-clamp IV and EPSC recordings (30 sweeps,
+    5 min, per EPSC file), with no current clamp, TBS, drug, imaging or follow-up recording.
+- claim: fig2ab-ltp-tbshyp
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the baseline, the TBS from a hyperpolarized Vhold in current clamp and the 30 min follow-up.
+    The dataset holds only voltage-clamp IV and EPSC recordings (30 sweeps, 5 min, per EPSC file), with
+    no current clamp, TBS, drug, imaging or follow-up recording.
+- claim: fig2c-vjump
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the current-clamp recordings during TBS. The dataset holds only voltage-clamp IV and EPSC
+    recordings (30 sweeps, 5 min, per EPSC file), with no current clamp, TBS, drug, imaging or follow-up
+    recording.
+- claim: fig2c-ftbs-not-different
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the current-clamp recordings during TBS. The dataset holds only voltage-clamp IV and EPSC
+    recordings (30 sweeps, 5 min, per EPSC file), with no current clamp, TBS, drug, imaging or follow-up
+    recording.
+- claim: fig2c-no-spikes-apv-nbqx
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the current-clamp recordings during TBS in D-APV and NBQX. The dataset holds only voltage-clamp
+    IV and EPSC recordings (30 sweeps, 5 min, per EPSC file), with no current clamp, TBS, drug, imaging
+    or follow-up recording.
+- claim: fig2d-vhold-correlation
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the plasticity experiments and their Vhold. The dataset holds only voltage-clamp IV and
+    EPSC recordings (30 sweeps, 5 min, per EPSC file), with no current clamp, TBS, drug, imaging or follow-up
+    recording.
+- claim: fig2d-ratio-no-correlation
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the plasticity experiments. The dataset holds only voltage-clamp IV and EPSC recordings
+    (30 sweeps, 5 min, per EPSC file), with no current clamp, TBS, drug, imaging or follow-up recording.
+- claim: fig3ab-isolated-inputs
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the plasticity experiments on cells with isolated inputs. The dataset holds only voltage-clamp
+    IV and EPSC recordings (30 sweeps, 5 min, per EPSC file), with no current clamp, TBS, drug, imaging
+    or follow-up recording.
+- claim: fig3c-cv-ppr-within
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the plasticity experiments with paired pulses at 20 ms. The dataset holds only voltage-clamp
+    IV and EPSC recordings (30 sweeps, 5 min, per EPSC file), with no current clamp, TBS, drug, imaging
+    or follow-up recording.
+- claim: fig3c-cv-ppr-ltp-vs-ltd
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the plasticity experiments with paired pulses at 20 ms. The dataset holds only voltage-clamp
+    IV and EPSC recordings (30 sweeps, 5 min, per EPSC file), with no current clamp, TBS, drug, imaging
+    or follow-up recording.
+- claim: fig4ab-egta-blocks-plasticity
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the plasticity experiments with 10 mM EGTA. The dataset holds only voltage-clamp IV and
+    EPSC recordings (30 sweeps, 5 min, per EPSC file), with no current clamp, TBS, drug, imaging or follow-up
+    recording.
+- claim: fig4c-egta-excitation
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the current-clamp recordings during TBS with 10 mM EGTA. The dataset holds only voltage-clamp
+    IV and EPSC recordings (30 sweeps, 5 min, per EPSC file), with no current clamp, TBS, drug, imaging
+    or follow-up recording.
+- claim: fig5a-calcium-hyp-greater
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the Ca2+ imaging (Oregon Green BAPTA-1). The dataset holds only voltage-clamp IV and EPSC
+    recordings (30 sweeps, 5 min, per EPSC file), with no current clamp, TBS, drug, imaging or follow-up
+    recording.
+- claim: fig5cd-bapta-same-plasticity
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the plasticity experiments with 0.2 mM BAPTA. The dataset holds only voltage-clamp IV and
+    EPSC recordings (30 sweeps, 5 min, per EPSC file), with no current clamp, TBS, drug, imaging or follow-up
+    recording.
+- claim: fig5e-bapta-same-excitation
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the current-clamp recordings during TBS with 0.2 mM BAPTA. The dataset holds only voltage-clamp
+    IV and EPSC recordings (30 sweeps, 5 min, per EPSC file), with no current clamp, TBS, drug, imaging
+    or follow-up recording.
+- claim: fig6ab-apv-basal
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the D-APV perfusion experiments. The dataset holds only voltage-clamp IV and EPSC recordings
+    (30 sweeps, 5 min, per EPSC file), with no current clamp, TBS, drug, imaging or follow-up recording.
+- claim: fig6cd-apv-blocks-ltp
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the plasticity experiments in D-APV. The dataset holds only voltage-clamp IV and EPSC recordings
+    (30 sweeps, 5 min, per EPSC file), with no current clamp, TBS, drug, imaging or follow-up recording.
+- claim: fig6e-apv-weaker-hyp-excitation
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the current-clamp recordings during TBS in D-APV. The dataset holds only voltage-clamp
+    IV and EPSC recordings (30 sweeps, 5 min, per EPSC file), with no current clamp, TBS, drug, imaging
+    or follow-up recording.
+- claim: fig6cd-apv-ltd-intact
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the plasticity experiments in D-APV. The dataset holds only voltage-clamp IV and EPSC recordings
+    (30 sweeps, 5 min, per EPSC file), with no current clamp, TBS, drug, imaging or follow-up recording.
+- claim: fig7ab-blockers-basal
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the mibefradil and nifedipine perfusion experiments. The dataset holds only voltage-clamp
+    IV and EPSC recordings (30 sweeps, 5 min, per EPSC file), with no current clamp, TBS, drug, imaging
+    or follow-up recording.
+- claim: fig7cd-mibefradil-blocks-ltp
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the plasticity experiments in mibefradil. The dataset holds only voltage-clamp IV and EPSC
+    recordings (30 sweeps, 5 min, per EPSC file), with no current clamp, TBS, drug, imaging or follow-up
+    recording.
+- claim: fig7cd-nifedipine-blocks-ltd
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the plasticity experiments in nifedipine. The dataset holds only voltage-clamp IV and EPSC
+    recordings (30 sweeps, 5 min, per EPSC file), with no current clamp, TBS, drug, imaging or follow-up
+    recording.
+- claim: table1-vhold-not-different
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the Vhold before TBS of every plasticity experiment. The dataset holds only voltage-clamp
+    IV and EPSC recordings (30 sweeps, 5 min, per EPSC file), with no current clamp, TBS, drug, imaging
+    or follow-up recording.
+findings:
+- kind: data_missing
+  severity: major
+  notebook: reproduce_locatelli_2021.ipynb
+  output: finding-content
+  statement: 'The dataset holds voltage-clamp IV and EPSC recordings of 10 cells, against the paper''s
+    119. None of the data behind the paper''s main findings is in it: no current-clamp recording, no TBS
+    or 30 min follow-up, no drug perfusion (EGTA, BAPTA, D-APV, NBQX, mibefradil, nifedipine), no Ca2+
+    imaging and no morphology. 25 of the paper''s 30 claims cannot be tested.'
+- kind: metadata_error
+  severity: minor
+  notebook: reproduce_locatelli_2021.ipynb
+  output: finding-single-stimulus
+  statement: The data descriptor and the archive's description say the EPSC protocol is 5 pulses at 50
+    Hz. Every sweep of the 9 EPSC files holds one stimulus (one digital trigger epoch and one artefact,
+    at 49.06 to 49.08 ms), with sweeps every 10 s, which is the 0.1 Hz single-stimulus protocol the paper
+    describes.
+- kind: selection_undocumented
+  about: data
+  severity: minor
+  notebook: reproduce_locatelli_2021.ipynb
+  output: finding-basal-current
+  statement: Two of the 10 cells, Subject05-B (-250 pA) and Subject06 (-303 to -405 pA), have a basal
+    current at -70 mV more negative than -150 pA, the limit beyond which the paper says recordings were
+    discarded. The dataset does not say which cells the paper used, or why these are included.
+- kind: metadata_error
+  severity: minor
+  notebook: reproduce_locatelli_2021.ipynb
+  output: finding-dates
+  statement: The recording date in the folder names (DDMMYY) disagrees with the date in the file headers
+    for 5 of 7 folders, by 1 to 27 days (Subject03 by 8 days; Subject07's folder says 30 April 2019 and
+    its file 3 April). In Subject05, said to be one animal, cells C and D were recorded on the day after
+    cells A and B, which is unusual for acute slices, so the folder may group cells of two animals; the
+    files cannot settle it.
+- kind: metadata_insufficient
+  severity: minor
+  notebook: reproduce_locatelli_2021.ipynb
+  output: sanity
+  statement: The second channel of every file, 'leak1' (pA), is not described. The IV files do not store
+    the holding potential (their DAC holding is 0 mV; -70 mV is implied only by the protocol name). No
+    identifier links an IV file to the EPSC files of the same cell; only the folder and the absence of
+    a letter prefix do.
+- kind: other
+  about: data
+  severity: minor
+  notebook: reproduce_locatelli_2021.ipynb
+  output: finding-sampling
+  statement: The IV files are sampled at 20 kHz, where the Methods (and the data descriptor) state that
+    voltage-clamp currents were digitized at 50 kHz; the EPSC files are at 50 kHz. At 20 kHz a 250 us
+    relaxation time constant spans about five samples.
+- kind: methods_unavailable
+  statement: Question for the authors on the sEPSC frequency (3.4 +- 0.3 Hz, Materials and Methods, EPSC
+    and TBS analysis). Which detection threshold, filter and minimum event criteria were used in MiniAnalysis,
+    and over which recordings (continuous gap-free recordings, or the intervals between evoked responses)?
+    In the deposited EPSC files the rate ranges from about 2 to 94 Hz with the threshold, and at 3 or
+    5 times the noise SD of the 1.5 kHz-filtered trace most detections are noise.
+- kind: methods_unavailable
+  statement: Question for the authors on the passive properties (Results, paragraph 1). Which voltage
+    step and holding potential were used for tau_vc and Rin, and how was tau_vc obtained (a single or
+    double exponential, over which part of the transient)? Was Rin corrected for the series resistance?
+    Under every reading run here, the 6 deposited IV cells give Rin of 228 to 252 MOhm and tau_vc of 326
+    to 867 us.
+- kind: methods_unavailable
+  statement: Question for the authors on the EPSC latency histograms (Figure 1C). Is latency measured
+    to the event onset or to its peak, with which detection threshold, and what defined a narrow monosynaptic
+    peak and the number of Gaussians? By onset the deposited cells give a first peak at 1.46 to 2.08 ms,
+    by peak at 2.25 to 3.33 ms.
