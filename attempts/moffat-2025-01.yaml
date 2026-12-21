@@ -1,0 +1,317 @@
+schema_version: 3
+id: moffat-2025-01
+datasets:
+- archive: osf
+  id: wh2m3
+  version: '2025-08-06T06:48:58.707581'
+  relation: primary
+paper: doi:10.1162/imag.a.962
+date: 2026-12-21
+entry: moffat-2025
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-5
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/50704280468
+outcomes:
+- claim: sample-descriptives
+  outcome: reproduced
+  notebook: reproduce_moffat_2025.ipynb
+  output: claim:sample-descriptives
+  measured:
+  - 43
+  - 67.92
+  - 58.80
+  - 85.02
+  - 0.0601
+  - 17.09
+  - 19.53
+  notes: Over the 1678 trials of 43 participants, estimated synchrony 67.92 (SD 20.06), enjoyment
+    58.80 (SD 21.30), measured synchrony x 100 85.02 (SD 8.77), complexity 0.0601 (SD 0.0195),
+    estimation error 17.09 (SD 19.53). Over the 40 videos measured synchrony is 85.03 and
+    complexity 0.0601, so both readings of the criterion match. The SDs the claim states without
+    expected values also agree (20, 21, 8.8, 0.02).
+  deviations:
+  - Means over the trial rows, as Analysis.Rmd builds Supplementary Table 1 (`st(behav3)`); the
+    trial table holds 1678 of the 1720 dyad-video trials the design implies.
+- claim: underestimation-both-conditions
+  outcome: reproduced
+  notebook: reproduce_moffat_2025.ipynb
+  output: claim:underestimation-both-conditions
+  measured:
+  - 14.36
+  - 19.06
+  notes: With the priors stored in the deposited fit beh_m1.rds, on trials, performed 14.36 [12.05,
+    16.75] and unknown 19.06 [16.74, 21.41] (paper 14.40 [12.10, 16.80] and 19.10 [16.80, 21.40]).
+    Over the five seeds 14.36 to 14.40 and 19.06 to 19.11. Every converged reading of the priors
+    (deposited fit, script, brms default, normal(0, SD of y)) and of the rows (trials, participant
+    means) gives positive HPDs and estimates within tolerance, from 14.24 to 15.01 and 19.01 to
+    20.15. One variant, the script's behavioural priors on participant means, did not converge
+    (R-hat 2.89, 1039 divergent transitions) and is not used.
+  deviations:
+  - The model is refit in Python with numpyro's NUTS sampler in place of brms and Stan, with brms's
+    parameterisation (centred predictors, intercept prior on the centred intercept, non-centred
+    random intercepts); estimates as emmeans gives them (posterior median, 95% HPD by the method of
+    coda::HPDinterval). The fits that decide the outcome use the script's 4 chains of 8000 draws
+    after 2000 warm-up.
+  - The priors, which the paper does not give, are taken from the authors' fitted model
+    beh_m1.rds in the dataset (normal(0, 7) intercept, normal(0, 2) slopes, normal(0, 1) SD,
+    normal(0, 0.5) sigma). Analysis.Rmd assigns this model the behavioural priors (normal(50, 10),
+    normal(0, 10), normal(0, 1)), but the fit it loads from file was made with the fNIRS priors
+    (finding below). Both, and the claims file's readings O1 (a) and (b), are run.
+  - The rows are trials, as Analysis.Rmd fits `behav3`; participant means are run as the claims
+    file's other reading.
+- claim: less-underestimation-performed
+  outcome: reproduced
+  notebook: reproduce_moffat_2025.ipynb
+  output: claim:less-underestimation-performed
+  measured: -4.70
+  notes: Performed minus unknown -4.70 [-5.90, -3.53] (paper -4.72 [-5.93, -3.55]); five seeds
+    -4.71 to -4.70. All converged readings give an HPD below 0 and an estimate within tolerance
+    (-5.20 to -4.71).
+  deviations:
+  - As for underestimation-both-conditions (sampler, priors from beh_m1.rds, trial rows).
+- claim: body-competence-empathy-negative
+  outcome: reproduced
+  seed_sensitive: true
+  notebook: reproduce_moffat_2025.ipynb
+  output: claim:body-competence-empathy-negative
+  measured:
+  - -2.25
+  - -2.26
+  notes: With the deposited fit's priors, on trials, slopes averaged over conditions, body
+    competence -2.25 [-4.44, -0.10] and empathy -2.26 [-4.39, -0.03] (paper -2.27 [-4.36, -0.05]
+    and -2.25 [-4.42, -0.09]). Over the five seeds body competence -2.25 to -2.22 and empathy -2.26
+    to -2.24; the empathy upper bound ranges from -0.09 to 0.01, and under seed +4000 it is 0.01, so
+    that run is partially reproduced. With the script's behavioural priors the slopes are about
+    twice as large, -4.23 [-6.87, -1.56] and -4.09 [-6.70, -1.39], still within tolerance and below
+    0, so the claim holds under both readings taken from the authors' code. Under the claims file's
+    readings O1 (a), brms default priors, -4.42 [-8.60, 0.07] and -4.19 [-8.38, 0.25], and O1 (b),
+    -4.28 [-8.52, 0.02] and -4.10 [-8.51, 0.26], both HPDs reach above 0 and the claim does not hold.
+    In the performed condition alone (O3 b) the deposited-fit reading gives body competence -2.62
+    [-4.88, -0.47] and empathy -2.08 [-4.34, 0.00], partially reproduced.
+  deviations:
+  - As for underestimation-both-conditions (sampler, priors from beh_m1.rds, trial rows).
+  - The outcome holds under the priors of the authors' code (fit and script) and not under the
+    claims file's prior readings O1 (a) and (b); the criterion accepts a reading.
+- claim: self-esteem-autistic-trends
+  outcome: reproduced
+  notebook: reproduce_moffat_2025.ipynb
+  output: claim:self-esteem-autistic-trends
+  measured:
+  - 1.75
+  - 1.63
+  notes: With the deposited fit's priors, self-esteem 1.75 [-0.54, 3.94] and autistic traits 1.63
+    [-0.69, 4.13] (paper 1.76 [-0.44, 3.99] and 1.66 [-0.83, 3.98]); five seeds 1.74 to 1.77 and
+    1.61 to 1.65, all with HPDs including 0. Under brms default priors (O1 a) the claim also holds,
+    3.49 [-1.34, 7.95] and 3.46 [-1.90, 8.65]. Under the script's behavioural priors the
+    self-esteem HPD excludes 0 (3.38 [0.63, 6.22]), a partial result. Trend rule in the
+    deposited-fit reading (averaged slopes), self-esteem meets readings (a) and (c) of O2 and
+    autistic traits only (c), with 0.099 of the posterior on the opposite sign, as the claims file
+    expected from the paper's own values.
+  deviations:
+  - As for underestimation-both-conditions (sampler, priors from beh_m1.rds, trial rows).
+- claim: extraversion-body-perception-none
+  outcome: reproduced
+  notebook: reproduce_moffat_2025.ipynb
+  output: claim:extraversion-body-perception-none
+  notes: On the paper's test as the criterion fixes it (brms default priors, slopes averaged over
+    conditions, trial rows), extraversion 0.15 [-4.60, 4.66] and body perception 1.69 [-2.71,
+    5.87]; both include 0 under all five seeds and every converged reading. With the deposited
+    fit's priors -0.11 [-2.33, 2.04] and 1.21 [-0.86, 3.26] (paper -0.10 and 1.16).
+  deviations:
+  - Sampler as for underestimation-both-conditions. The criterion fixes brms default priors; the
+    rows (trials) are Analysis.Rmd's.
+- claim: trait-slopes-no-condition-difference
+  outcome: reproduced
+  notebook: reproduce_moffat_2025.ipynb
+  output: claim:trait-slopes-no-condition-difference
+  notes: With brms default priors on trials, all six performed minus unknown slope contrasts have
+    HPDs including 0 under all five seeds; the largest is body competence, -1.22 [-2.95, 0.52]. With
+    the deposited fit's priors the contrasts match the authors' printed ones (body competence -0.80
+    [-2.14, 0.55], paper output -0.805). One variant, normal(0, SD of y) priors on participant
+    means, gives a body competence contrast of -1.27 [-2.74, -0.00].
+  deviations:
+  - Sampler as for underestimation-both-conditions. The criterion fixes brms default priors; the
+    rows (trials) are Analysis.Rmd's.
+- claim: enjoyment-negative
+  outcome: reproduced
+  notebook: reproduce_moffat_2025.ipynb
+  output: claim:enjoyment-negative
+  measured:
+  - -0.404
+  - 0.052
+  notes: Analysis.Rmd's model (reading a, raw enjoyment, behavioural priors, as stored in
+    enj_m1.rds) gives a slope of -0.404 [-0.445, -0.363] and a performed minus unknown contrast of
+    0.052 [-0.012, 0.113]; five seeds give -0.404 and 0.052 each time, the contrast HPD always
+    including 0. All readings of model (a) reproduce the claim. In reading (b), enjoyment added to
+    the trait model, the contrast HPD excludes 0 (0.065 [0.004, 0.130]). The paper prints the
+    slope's lower bound as -0.46; the authors' rendered output gives -0.445, as here.
+  deviations:
+  - The model formula, the raw scale and the priors are Analysis.Rmd's (model enj_m1); the paper
+    gives none. Sampler as for underestimation-both-conditions.
+- claim: complexity-negative
+  outcome: reproduced
+  notebook: reproduce_moffat_2025.ipynb
+  output: claim:complexity-negative
+  measured:
+  - -35.70
+  - 12.70
+  notes: Analysis.Rmd's model with raw sample entropy and the behavioural priors gives a slope of
+    -35.70 [-54.65, -16.48] and a contrast of 12.70 [-5.95, 31.02] (paper -35.60 and 12.70); five
+    seeds -35.72 to -35.60. The slope's size depends on the prior. With brms default (flat) slope
+    priors it is -145.34 [-180.84, -106.47], with normal(0, SD of y) -81.00, outside tolerance in
+    both, while the HPD stays below 0 and the contrast includes 0. Z-scored complexity gives -2.84
+    [-3.57, -2.10] per SD under every prior.
+  deviations:
+  - The model formula, the raw scale and the priors are Analysis.Rmd's (model pred_m1). Sampler as
+    for underestimation-both-conditions.
+- claim: recognition-none
+  outcome: reproduced
+  notebook: reproduce_moffat_2025.ipynb
+  output: claim:recognition-none
+  notes: The reading nearest -2.96 is Analysis.Rmd's, the per-condition recognition rate of
+    accuracy_rates.csv with sigma varying by condition and the script's behavioural priors, -2.80
+    [-10.76, 4.88]; five seeds -2.95 to -2.79, HPD including 0 each time. With brms default priors
+    the same model gives -1.12 [-9.64, 7.74]. The claims file's per-trial readings rest on the
+    trial column Accuracy, which is not described. As correct recognition it gives 0.46 [-2.28,
+    3.35] (model 1) and 0.36 (model 2), including 0. As the response "performed" it gives -4.16
+    [-7.01, -1.48] and -3.96 [-6.80, -1.17], excluding 0.
+  deviations:
+  - The recognition variable and the model (distributional, sigma by condition) are Analysis.Rmd's
+    (rec_m1); the criterion's rule picks the reading nearest the paper's estimate. The criterion
+    fixes brms default priors, and under them the nearest reading is the same model (-1.12); the
+    script's priors give the value nearest -2.96. Both include 0.
+- claim: brain-aggregated-ipl-trends
+  outcome: reproduced
+  notebook: reproduce_moffat_2025.ipynb
+  output: claim:brain-aggregated-ipl-trends
+  measured:
+  - -0.085
+  - -0.104
+  notes: In Analysis.Rmd's reading (opposite-sign rows, 603 of 1032; estimation error per
+    participant and condition, raw; recognition rates of accuracy_rates.csv; fNIRS priors), left
+    IPL -0.085 [-0.189, 0.017] and right IPL -0.104 [-0.210, 0.006] (paper -0.09 [-0.19, 0.01] and
+    -0.10 [-0.21, 0.00]); no ROI substantial and both IPL slopes meet trend rules (a), (b) and (c),
+    under all five seeds. The right IPL upper bound is 0.000 to 0.006 over the seeds, at the edge;
+    in the variant table, with 4000 draws, the same reading gives -0.001, a substantial right IPL.
+    Over the 48 combinations of readings in that table, 2 reproduce the claim, 31 partially and 15
+    not.
+  deviations:
+  - The model is Analysis.Rmd's dif_m1, which adds condition interactions with recognition and
+    enjoyment to the paper's formula; rows, error and recognition as in the notes, all from the
+    script. Sampler as for underestimation-both-conditions.
+- claim: brain-performed-negative
+  outcome: reproduced
+  notebook: reproduce_moffat_2025.ipynb
+  output: claim:brain-performed-negative
+  notes: Performed-condition slopes LIFG -0.124 [-0.240, -0.005], LSTG -0.187 [-0.334, -0.038], RMC
+    -0.129 [-0.252, -0.004] and RIPL -0.157 [-0.283, -0.028], all below 0 under the five seeds; the
+    trend ROIs by rule (a) are exactly left PMC, MC and IPL and right MFG. Over the 48 combinations of readings, 6
+    give all four ROIs, 31 two or three, 11 fewer.
+  deviations:
+  - As for brain-aggregated-ipl-trends.
+- claim: brain-unknown-none
+  outcome: reproduced
+  notebook: reproduce_moffat_2025.ipynb
+  output: claim:brain-unknown-none
+  notes: No unknown-condition slope has an HPD excluding 0 under any of the five seeds (largest
+    absolute median 0.090, left IFG 0.089 [-0.027, 0.206]); 47 of the 48 combinations of readings
+    agree.
+  deviations:
+  - As for brain-aggregated-ipl-trends.
+- claim: brain-contrast-performed-unknown
+  outcome: reproduced
+  notebook: reproduce_moffat_2025.ipynb
+  output: claim:brain-contrast-performed-unknown
+  measured:
+  - -0.212
+  - -0.167
+  - -0.210
+  - -0.145
+  notes: Performed minus unknown, LIFG -0.212 [-0.326, -0.092], LMFG -0.167 [-0.298, -0.033], LSTG
+    -0.210 [-0.379, -0.045], RMC -0.145 [-0.285, -0.012]; these are the only substantial ROIs under
+    all five seeds, the others include 0. Left MC (-0.103 [-0.230, 0.023]) meets trend rule (a),
+    right MFG (-0.104 [-0.232, 0.028]) does not. Over the 48 combinations, 3 reproduce the claim,
+    30 partially.
+  deviations:
+  - As for brain-aggregated-ipl-trends.
+- claim: brain-inverted-responses
+  outcome: reproduced
+  notebook: reproduce_moffat_2025.ipynb
+  output: claim:brain-inverted-responses
+  notes: At the largest mean estimation error in the performed rows (36.13), predicted HbO-HbR is
+    -4.94 to -4.24 across the four ROIs, with upper bounds from -1.73 to -0.23; at an error of 0 it
+    is -0.33 to 2.49 with HPDs including 0, under all five seeds. In the raw data, the top fifth of
+    errors has a negative mean HbO-HbR in each ROI (-5.51 to -2.68).
+  deviations:
+  - The points at which the description of Fig. 3B is judged are the claims file's; the model and
+    readings as for brain-aggregated-ipl-trends.
+- claim: body-competence-moderation
+  outcome: partially_reproduced
+  notebook: reproduce_moffat_2025.ipynb
+  output: claim:body-competence-moderation
+  notes: In Analysis.Rmd's model (dif ~ error x ROI x body competence + (1|ID), performed
+    condition, the four ROIs, 90 rows from 41 participants), the slope at +1 SD has an HPD below 0
+    in left IFG, left STG and right IPL (upper bounds -0.042, -0.017, -0.015) but not right MC
+    (0.018). The slope at the mean is substantial in left IFG (-0.146 [-0.277, -0.009]), against the
+    claim. No pairwise difference between levels is substantial. The pattern holds in left STG and
+    right IPL, 2 of 4, under all five seeds. Under the claims file's readings (a) and (b), with
+    three priors each, it holds in 0 to 2 of the four ROIs.
+  deviations:
+  - The model is Analysis.Rmd's dif_bcq, which the claims file did not list among its readings;
+    its readings (a) and (b) are run as variants. Priors as stored in dif_bcq.rds. Sampler as for
+    underestimation-both-conditions.
+findings:
+- kind: data_missing
+  about: data
+  severity: minor
+  statement: The trial table (behavioural_data_long.csv) holds 1678 dyad-video trials, not the 1720
+    that 43 participants watching 40 dyad videos make. Eleven participants have fewer (two have 30,
+    two 36, seven 38), the same number in each condition. Neither the project nor the paper says
+    why.
+  notebook: reproduce_moffat_2025.ipynb
+  output: finding-missing-trials
+- kind: metadata_insufficient
+  about: data
+  severity: major
+  statement: The recognition measures are not described and disagree. behavioural_data_long.csv has
+    per-trial columns Accuracy (0 or 1) and Empathy (-100 to 100) with no description.
+    accuracy_rates.csv gives a performed_rate and an unknown_rate per participant, which the
+    analysis script uses as recognition accuracy. The unknown_rate equals 1 minus the mean trial
+    Accuracy in the unknown condition for all 43 participants, so it is a rate of "performed"
+    responses, not of correct ones. The performed_rate differs from the mean trial Accuracy in the
+    performed condition for 11 of 43 participants (for sub-101, 0.75 against 1.00). Whether the
+    recognition claim holds depends on which of these is meant.
+  notebook: reproduce_moffat_2025.ipynb
+  output: finding-accuracy-columns
+- kind: code_mismatch
+  statement: The trait model the paper reports (beh_m1) was fit with the fNIRS priors (normal(0, 2)
+    on slopes, normal(0, 0.5) on sigma), as its deposited fit stores them, while Analysis.Rmd
+    assigns it the behavioural priors (normal(0, 10) on slopes). The script redefines
+    `weakly_informative_priors` for the fNIRS models, and the cached fit evidently came from a
+    session where that had happened. With the script's stated priors the trait slopes are about
+    twice the reported ones (body competence -4.23, empathy -4.09, self-esteem 3.38 with an HPD
+    excluding 0), and the residual SD is 15.3 in place of 12.9. The paper says only that weakly
+    informed priors let the data dominate. Question for the authors, which priors were intended
+    for the trait model?
+  notebook: reproduce_moffat_2025.ipynb
+  output: finding-beh-m1-priors
+- kind: other
+  about: paper
+  statement: The reported complexity slope (-35.60) is shaped by the prior. Complexity enters in raw
+    sample entropy (SD 0.02), on which scale the normal(0, 10) slope prior is narrow; with flat priors
+    the slope is -145.3 and with normal(0, SD of the outcome) -81.0. The Methods say predictors
+    were z-scored and priors weakly informative, neither of which holds for this model. The sign
+    and the contrast between conditions do not depend on it.
+  notebook: reproduce_moffat_2025.ipynb
+  output: claim:complexity-negative
+- kind: paper_inconsistency
+  statement: The Results give the enjoyment slope's HPD as -0.46 to -0.36; the authors' own
+    rendered output (Analysis.html) and this attempt give -0.445 to -0.363.
