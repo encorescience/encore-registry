@@ -1,0 +1,461 @@
+schema_version: 3
+id: liu-2024-object-01
+datasets:
+- archive: osf
+  id: q4yce
+  version: '2026-02-15T05:11:40.599639'
+  doi: 10.17605/OSF.IO/Q4YCE
+  relation: primary
+paper: doi:10.1038/s41598-024-51677-5
+date: 2026-12-21
+entry: liu-2024-object
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-5
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/50712922374
+outcomes:
+- claim: fig2-humans-underestimate
+  outcome: reproduced
+  notebook: reproduce_liu_2024.ipynb
+  output: claim:fig2-humans-underestimate
+  notes: Under all four PSE readings and both units the mean PSE minus ground truth is negative with
+    p far below 0.001. Logistic point reading, unit (a), adults -4.18 degrees (t(211) = -9.28,
+    p = 2.1e-17) and children -7.34 (t(203) = -7.56, p = 1.3e-12); unit (b) -4.44 and -8.20 (p 3e-13
+    and 9e-11). The bias is negative in every experiment for both groups (adults -3.3 to -5.4,
+    children -4.8 to -12.6). The bootstrap readings are the same under all five seeds to within
+    0.03 degrees of the mean.
+- claim: fig2-adults-more-accurate-than-children
+  outcome: reproduced
+  notebook: reproduce_liu_2024.ipynb
+  output: claim:fig2-adults-more-accurate-than-children
+  notes: Mean absolute PSE minus ground truth, adults 5.93 and children 11.82 degrees (logistic
+    point), Welch t = -7.36, p = 1.9e-12; 5.98 to 6.01 against 11.76 to 11.86 under the other
+    readings (p < 3e-12). Adults are closer in each experiment (1A 6.49 against 13.61, 1B 5.31
+    against 10.36, 2A 5.91 against 8.69, 2B 5.73 against 12.90). The test is not the paper's (the
+    SI gives none for this comparison), as the claims file says.
+- claim: fig2-models-closer-and-above
+  outcome: not_reproduced
+  notebook: reproduce_liu_2024.ipynb
+  output: claim:fig2-models-closer-and-above
+  notes: With the deposited per-object model PSEs (11 per model) no model is above the ground
+    truth with p < 0.001 (mean differences -0.04 for height to 2.11 degrees for ResNet-50, p 0.31
+    to 0.99); per-object differences range from -28.1 to +28.4 degrees. Only the centroid model is
+    closer than the humans' 8.82 degrees with p < 0.001 (3.38, p = 0.00013). With the 1000 resample
+    PSEs per object (retrained) base (1.82, p = 5e-38), centroid (0.67, p = 3e-30) and ResNet-50
+    (0.68, p = 2e-17) are above with p < 0.001, height (-0.04, p = 0.59) and T/B ratio (0.20,
+    p = 0.21) are not; centroid, height and ResNet-50 are closer than the pooled humans (4.6, 6.0,
+    3.5 degrees, p < 1e-10), base and T/B ratio are farther (11.8 and 13.4). Both parts hold for two
+    models, fewer than the three of the partial outcome. Height's unit (b) mean difference is -0.10
+    to 0.00 under the five seeds, so the outcome is the same under each. ResNet-50 is as the paper's
+    code computes it, with the correct answer among the SVM's features (finding 6).
+  deviations:
+  - The resample PSEs come from retraining the SVMs from the deposited feature table and ResNet-50
+    components with the settings of Computational_script.py (leave one object out, 1000 resamples
+    with replacement, linear SVC with C = 1, the default of its second loop), not from the paper's
+    own resamples, which the dataset does not hold. The retrained aggregated PSEs are within 0.7 to
+    1.1 degrees of the deposited ones on average for the geometric models.
+  - A resample whose predictions are all of one kind has no PSE; such PSEs, and any beyond the tilt
+    range widened by its width, are left out (up to 489 of 11000 for ResNet-50).
+- claim: fig3b-exp1a-linear-trend
+  outcome: partially_reproduced
+  notebook: reproduce_liu_2024.ipynb
+  output: claim:fig3b-exp1a-linear-trend
+  measured:
+  - -28.09
+  - -15.37
+  notes: Both trends are negative with p < 0.001 under every reading (adults b = -28.09, p = 1e-26;
+    children -15.37, p = 2.4e-05; orthonormal contrast, OLS, logistic point). No combination puts
+    both coefficients within tolerance; the closest, logistic bootstrap mean, gives -28.18
+    (tolerance -28.26 to -34.54) and -15.51 (within). The paper's coefficients are the orthonormal
+    ones times 1.1179 (adults) and 1.1183 (children), sqrt(5)/2 = 1.1180, so the data give the
+    paper's trends up to the scale of the contrast, which the paper does not state. Partial eta
+    squared 0.83 for adults with participant as a factor (paper 0.83) and 0.22 for children with OLS
+    (paper 0.22). The two object-order readings coincide.
+  deviations:
+  - The contrast scale is not given in the paper; both readings of the claims file were run and
+    neither matches. The paper's values correspond to a contrast scaled as (-0.6, -0.2, 0.2, 0.6),
+    which is not one of the named readings and is reported only as an observation.
+- claim: fig3b-exp1b-linear-trend
+  outcome: partially_reproduced
+  notebook: reproduce_liu_2024.ipynb
+  output: claim:fig3b-exp1b-linear-trend
+  measured:
+  - -21.98
+  - -14.14
+  notes: Both trends are negative with p < 0.001 under every reading (adults b = -21.98, p = 1.5e-22;
+    children -14.14, p = 0.00025, orthonormal, OLS, logistic point; bootstrap readings -21.72 and
+    -16.38 at most). Neither is within tolerance of -31.01 and -19.99 under any combination. The
+    paper's coefficients are the orthonormal ones times 1.4107 and 1.4139 (sqrt(2) = 1.4142), the
+    same pattern as in 1A. Partial eta squared with OLS 0.81 and 0.29, the paper's values.
+  deviations:
+  - The contrast scale is not given in the paper; the paper's values correspond to (-0.5, 0, 0.5),
+    reported only as an observation.
+- claim: fig3b-exp2a-no-object-difference
+  outcome: reproduced
+  notebook: reproduce_liu_2024.ipynb
+  output: claim:fig3b-exp2a-no-object-difference
+  notes: Under every PSE reading and seed the object effect (weighted F 0.26 to 0.85; unweighted
+    F(1, 36) = 0.83, p = 0.367 under the logistic point reading, the paper's values), the age effect
+    (F 3.08 to 3.27, p 0.079 to 0.088), the interaction (F 0.31 to 0.44, p 0.51 to 0.58) and both
+    Bonferroni contrasts (p 0.57 to 1) have p >= 0.05. Adults' cone minus cylinder difference -0.87
+    degrees, t(36) = -1.04, p corrected 0.611 (the paper's -0.9, -1.04, 0.611); children's -0.18,
+    t = -0.23. The children's sign is the same as the t's, as the claims file notes for the paper.
+  deviations:
+  - The correction of the 2A contrasts is taken as Bonferroni from the 2B passage, as the claims
+    file says; the corrected p reproduces the paper's 0.611.
+- claim: fig3b-exp2b-object-by-age
+  outcome: reproduced
+  assumed: true
+  notebook: reproduce_liu_2024.ipynb
+  output: claim:fig3b-exp2b-object-by-age
+  measured:
+  - 3.80
+  - -1.13
+  notes: With unweighted (type III) means for the object effect, the logistic point reading gives
+    object F(1, 39) = 4.58, p = 0.039, partial eta squared 0.105; age F = 17.15, p = 0.00018;
+    interaction F = 15.65, p = 0.0003; adults' more-stable minus less-stable difference 3.80
+    degrees, t(39) = 4.07, p corrected 0.00044, CI 1.91 to 5.69; children's -1.13, t = -1.37,
+    p corrected 0.357. All parts hold under every reading and seed with unweighted means (object p
+    0.032 to 0.049). With the weighted object test (pingouin) the object effect has p 0.085 to
+    0.126 under every reading, and only that part fails. The interaction's partial eta squared is
+    0.29, the main text's value (the SI's .039 is the object effect's p).
+  deviations:
+  - The paper does not say how the mixed ANOVA weighs unequal groups. Assumed unweighted means
+    (type III sums of squares, the default of R's afex and of SPSS) because they reproduce every
+    within-subject F the paper prints (1A 140.60, 1B 72.68, 2A 0.83, 2B 4.58); the weighted test is
+    shown and fails the object part.
+- claim: sfig1-adults-more-accurate
+  outcome: reproduced
+  notebook: reproduce_liu_2024.ipynb
+  output: claim:sfig1-adults-more-accurate
+  measured:
+  - 0.367
+  - 0.436
+  - 0.271
+  - 0.486
+  notes: Accuracy (share of trials on the ground-truth side, 134 trials at the critical angle left
+    out) is higher for adults in all four experiments with p < 0.001 under both readings (1A 0.916
+    against 0.834, p = 4.4e-05; 1B 0.892 against 0.772, p = 2.2e-05; 2A 0.897 against 0.822,
+    p = 0.0008; 2B 0.876 against 0.745, p = 4.1e-07). Eta squared under reading (a) 0.367, 0.436,
+    0.271, 0.486, all within 10% of the legend's values (2B at the edge, 0.486 against 0.54).
+- claim: si-exp1a-age-interaction
+  outcome: reproduced
+  notebook: reproduce_liu_2024.ipynb
+  output: claim:si-exp1a-age-interaction
+  measured: -11.99
+  notes: Interaction partial eta squared 0.245, Greenhouse-Geisser p = 3.7e-05 (the SI's .245);
+    object effect with unweighted means F = 140.60, partial eta squared 0.792 (the SI's values).
+    Children's PSE is lower for object one, the lowest height-to-width ratio (aspect-ratio reading
+    a), by 11.99 degrees, t(37) = -2.85, p = 0.0072, d = 0.91 (the SI's -11.99, -2.85, .007, .94),
+    and no other object differs (p 0.14 to 0.45). This holds under every PSE reading and seed (-11.96
+    to -12.17 degrees), uncorrected and Bonferroni (p corrected 0.029 to 0.033). Under reading (b),
+    object four, the difference is +4.9 degrees (p = 0.14) and the criterion fails; the criterion is
+    met under reading (a).
+- claim: si-exp1b-no-age-effect
+  outcome: reproduced
+  notebook: reproduce_liu_2024.ipynb
+  output: claim:si-exp1b-no-age-effect
+  notes: Object effect Greenhouse-Geisser p < 1e-11 under every reading (unweighted F = 72.68,
+    partial eta squared 0.694 under the logistic point reading, the SI's values); age p 0.65 to 0.81
+    (0.686 and partial eta squared 0.005, the SI's values); interaction p 0.059 to 0.144 (0.059 and
+    0.098, the SI's values).
+- claim: si-exp2b-children-lower-both
+  outcome: reproduced
+  notebook: reproduce_liu_2024.ipynb
+  output: claim:si-exp2b-children-lower-both
+  measured:
+  - -4.79
+  - -9.72
+  notes: Logistic point reading, children minus adults -9.72 degrees for object two, the one with
+    the higher adult PSE (t(39) = -4.66, p corrected 7.3e-05), and -4.79 for object six (t = -2.99,
+    p corrected 0.0095); -9.62 to -9.90 and -4.78 to -4.97 under every reading and seed, all within
+    tolerance. The SI's p corrected < .001 for t(39) = -2.99 is not what that t gives.
+- claim: si-children-age-no-difference
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The dataset gives no age for any child, in the trial table or the PSE tables, so 5- and
+    6-year-olds cannot be told apart (finding 4). Looked in every column of human_data_full.csv and
+    the four PSE tables; the project has no other data files, wiki or README.
+- claim: si-adults-no-order-effect
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The 18 adults of 2A and 2B are the same participant numbers in both, but no file records
+    which experiment each did first, or when (finding 4).
+- claim: exp2a-height-check
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The 2A trials are tilt trials of the cone and cylinder only; the height-check trials are
+    not in the dataset (finding 4).
+- claim: fig3c-exp1a-model-trends
+  outcome: not_reproduced
+  notebook: reproduce_liu_2024.ipynb
+  output: claim:fig3c-exp1a-model-trends
+  measured:
+  - -23.42
+  - -23.59
+  - -2.07
+  - -38.65
+  - -1.13
+  notes: With the retrained resample PSEs (unit a, orthonormal) centroid -23.42, height -23.59, T/B
+    ratio -2.07 and ResNet-50 -38.65 decrease with p < 0.001, and all but T/B ratio are within
+    tolerance; unit (b) gives -23.44, -25.44, -2.59, -38.45. The base model's PSEs also decrease
+    (b = -1.13 and -1.95, p < 1e-20; -0.75 to -1.13 with p < 4e-10 under the five seeds), where the
+    paper has b = 0.19, p = 0.092; so the signs and significance do not all match, and the criterion
+    gives neither reproduced nor partial. The deposited per-object PSEs give coefficients of -23.83,
+    -26.34, -4.43, -38.32 (all within tolerance) and +0.39 for base, but one value per object
+    supports no test. The retrained base PSEs differ from the deposited ones by 1 to 3.6 degrees, so
+    the failure of the base part may come from the retraining.
+  deviations:
+  - Retrained models, as for fig2-models-closer-and-above.
+- claim: fig3c-exp1b-model-trends
+  outcome: partially_reproduced
+  notebook: reproduce_liu_2024.ipynb
+  output: claim:fig3c-exp1b-model-trends
+  measured:
+  - -21.82
+  - -23.89
+  - -24.71
+  - 2.94
+  - 2.68
+  notes: All five signs match with p < 0.001 under both units (centroid -21.82, height -23.89,
+    ResNet-50 -24.71, base 2.94, T/B ratio 2.68 under unit a). Centroid, height and base are within
+    tolerance; ResNet-50 only under unit (b) (-12.30), T/B ratio under neither (2.68 and 2.77 against
+    2.18 +- 0.22). The deposited per-object PSEs give -23.87, -25.93, -12.55, 3.09 and 2.08, all
+    within tolerance.
+  deviations:
+  - Retrained models, as for fig2-models-closer-and-above.
+- claim: fig3c-exp2a-models
+  outcome: partially_reproduced
+  seed_sensitive: true
+  notebook: reproduce_liu_2024.ipynb
+  output: claim:fig3c-exp2a-models
+  measured:
+  - 0.005
+  - -7.89
+  - -12.65
+  - 26.03
+  - 10.39
+  notes: Differences are means of the resample PSEs, cone minus cylinder, the computation the
+    paper's values follow (height -12.65 here against -12.63). Centroid 0.005 degrees (t-test
+    p = 0.97, bootstrap interval -0.26 to 0.17), the smallest; base -7.89, height -12.65 and T/B ratio
+    26.03 within tolerance and significant under both tests; ResNet-50 10.39 against 8.40 +- 0.84,
+    significant. Under the five seeds ResNet-50's difference is 10.39, 9.86, 9.23, 9.45 and 9.59 and
+    the centroid's p 0.12 to 0.97; under seed + 2000 every value is within tolerance and the claim
+    would be reproduced. With the deposited aggregated PSEs the differences are -7.21, 0.49, -11.67,
+    28.51 and 10.10.
+  deviations:
+  - Retrained models, as for fig2-models-closer-and-above.
+- claim: fig3c-exp2b-models
+  outcome: partially_reproduced
+  notebook: reproduce_liu_2024.ipynb
+  output: claim:fig3c-exp2b-models
+  measured:
+  - 3.84
+  - 1.76
+  - 10.0
+  - -2.03
+  - -1.95
+  notes: Mean resample-PSE differences, more stable (two) minus less stable (six) - centroid 3.84,
+    T/B ratio 1.76, ResNet-50 10.00, base -2.03, height -1.95. All five signs match the paper's
+    under all five seeds; only the centroid is within tolerance (3.84 to 4.02 over the seeds). With
+    the deposited aggregated PSEs height's difference is 0 and T/B ratio's -0.52, so the signs do
+    not match there.
+  deviations:
+  - Retrained models, as for fig2-models-closer-and-above.
+- claim: geometric-regression
+  outcome: reproduced
+  notebook: reproduce_liu_2024.ipynb
+  output: claim:geometric-regression
+  measured:
+  - 0.879
+  - 0.832
+  - 0.525
+  - 0.253
+  - 0.268
+  - 0.211
+  notes: All 138 images (130 for adults, who saw 2A at 20 to 80 degrees only), human proportion
+    pooled. R2 0.879 (adults) and 0.832 (children); centroid b = 0.525 (p = 6e-09) and 0.253
+    (p = 0.0027), height 0.268 (p = 0.0023) and 0.211 (p = 0.014), base p = 0.97 and 0.08, T/B ratio
+    p = 0.46 and 0.14; the centroid's unique variance is the largest in both (0.038 and 0.012). The
+    participant-mean reading gives the same to the second decimal. Per experiment (the other row
+    reading) the pattern does not hold.
+  deviations:
+  - Model proportions from the retrained geometric SVMs (first seed); the dataset holds no
+    per-image model outputs.
+- claim: fig4ab-vpa-centroid-height
+  outcome: reproduced
+  seed_sensitive: true
+  notebook: reproduce_liu_2024.ipynb
+  output: claim:fig4ab-vpa-centroid-height
+  measured:
+  - 92.97
+  - 94.0
+  - 3.76
+  - 1.08
+  notes: Shared variance 92.97% and 94.00% of the explained variance; the centroid's unique
+    variance exceeds height's by 3.76% (adults) and 1.08% (children) of the total variance (4.28 and
+    1.35% of the explained). Permuting the human proportions (reading a), adults p = 0.001 and
+    children p = 0.056 under the claim's seed (paper 0.159); the children's p is 0.055, 0.042, 0.060
+    and 0.040 under the four other seeds, so the outcome holds under three of five. Swapping the
+    predictors within rows (reading b) gives the adults p = 0.14 to 0.18.
+  deviations:
+  - The permutation scheme is not described in the paper; reading (a) meets the criterion and (b)
+    does not, and the criterion allows either.
+- claim: resnet-regression-vpa
+  outcome: reproduced
+  notebook: reproduce_liu_2024.ipynb
+  output: claim:resnet-regression-vpa
+  measured:
+  - 0.792
+  - 0.794
+  - 0.682
+  - 0.619
+  - 83.29
+  - 81.82
+  notes: ResNet-50 as the paper's code computes it, with the correct answer among the SVM's
+    features. R2 0.792 and b = 0.79 (adults), 0.682 and 0.62 (children), p < 1e-34; the part shared
+    by all three predictors is 83.3% and 81.8% of the explained variance (reading b; reading a, two
+    or more, gives 96%); no pairwise difference of unique variances has p < 0.05 (smallest 0.149).
+    Without the answer among the features ResNet-50 fits with R2 = 0.22 and 0.23 and shares 24% and
+    27%, so the claim rests on that column (finding 6).
+- claim: fig5-resnet-geometry-correlation
+  outcome: reproduced
+  notebook: reproduce_liu_2024.ipynb
+  output: claim:fig5-resnet-geometry-correlation
+  measured: 15
+  notes: The deposited file holds 15 components. Under both readings and all five seeds every
+    weighted coefficient differs from zero (largest p 2e-82) and the centroid's is the largest
+    (absolute 0.288, signed 0.241; height 0.186, T/B ratio 0.175, base 0.123), higher than each
+    other's with Tukey and Bonferroni p < 1e-200. The model-type F is 2523 to 2798 (absolute) or 7989
+    to 8594 (signed) with df (3, 3996), against the paper's 364.80.
+  deviations:
+  - The ResNet-50 features were not recomputed; the components are the deposited ones, so that 15
+    components keep 90% of the variance is taken from the file, not checked.
+  - Component weights are their shares of the 15 components' variance; the explained-variance
+    ratios of the full PCA would differ by a common factor, which the tests do not see.
+- claim: si-rt-no-simulation-effect
+  outcome: partially_reproduced
+  notebook: reproduce_liu_2024.ipynb
+  output: claim:si-rt-no-simulation-effect
+  measured:
+  - 2.224
+  - 2.268
+  - 2.114
+  - 2.246
+  notes: 1120 trials trimmed (391 over 10 s, 729 beyond 2.5 SD); 14.9% of the kept trials are
+    incorrect (paper 15%). Unit (b), residual df 2966 and 2303 (paper 2677 and 2071) - all trials
+    F = 0.13, p = 0.71, ground 2.22 against table 2.27 s; correct trials ground faster, 2.11 against
+    2.25 s, F = 6.40, p = 0.011. Unit (a) - p = 0.87 and p = 0.035. All four means are within
+    tolerance and the absence holds; the correct-trial effect has p = 0.011, not p < 0.001.
+  deviations:
+  - The order of the two trimming steps is not given; RTs over 10 s were removed first.
+- claim: si-rt-proportion-of-falling
+  outcome: partially_reproduced
+  notebook: reproduce_liu_2024.ipynb
+  output: claim:si-rt-proportion-of-falling
+  measured:
+  - 0.712
+  - -0.527
+  - 2.172
+  - 2.145
+  notes: Over all trials low- and high-proportion RTs do not differ under any reading (p 0.18 to
+    0.96), and RT rises with the proportion in the low range (b = 0.55 to 1.25, p < 1e-4; 0.71 under
+    the participant proportion and unit b, given as measured). On correct trials low-proportion RTs
+    are not longer (2.17 against 2.15 s, p = 0.86; p 0.47 to 0.86 over readings), and in the high
+    range RT falls with the proportion (b = -0.50 to -1.39, p 0.001 to 5e-30), where the paper finds
+    b = -.12, p = .545. Two of the four parts hold.
+findings:
+- kind: data_missing
+  about: data
+  severity: major
+  statement: Experiment 1A has 139 trials per participant in human_data_full.csv, where the paper's
+    design has 176 (4 objects, 11 tilts, 2 sides, 2 repetitions); every participant lacks about 37
+    trials spread over the object, tilt and side cells, with nothing to say why. The deposited 1A
+    PSE tables were fitted from the same 139 trials.
+  notebook: reproduce_liu_2024.ipynb
+  output: finding-exp1a-missing-trials
+- kind: other
+  about: data
+  severity: minor
+  statement: The Experiment 1B objects were shown at 30 to 80 degrees (objects one and two) and 15
+    to 70 degrees (object three), 135 or 136 trials per participant, where the paper says 20 to 80
+    degrees in steps of 5 and 156 trials. In 2A the adults saw 20 to 80 degrees and the children 10
+    to 90, which the paper leaves as varied ranges.
+  notebook: reproduce_liu_2024.ipynb
+  output: finding-exp1b-angle-range
+- kind: other
+  about: data
+  severity: minor
+  statement: One 2A child (participant 303) has 204 trials, three per object, tilt and side cell,
+    where every other 2A child has 156; nothing says whether this is a repeated session. The
+    deposited PSEs of this child include all 204.
+  notebook: reproduce_liu_2024.ipynb
+  output: finding-extra-trials
+- kind: data_missing
+  about: data
+  severity: major
+  statement: The dataset holds no ages of the children, no order in which the adults did
+    Experiments 2A and 2B, and no height-check trials, so the paper's age, order and height-check
+    analyses cannot be repeated.
+  notebook: reproduce_liu_2024.ipynb
+  output: finding-no-age-order-heightcheck
+- kind: other
+  about: data
+  severity: major
+  statement: The geometry of three objects disagrees between the files. For 1A objects three and
+    four, labels_adjusted.csv gives base_r 0.6 and top_r 1.0 (narrow end down) and the .Rmd prints a
+    bottom radius of 0.6 and 0.8, but their centroid heights and critical angles (38.55 and 28.36
+    degrees) are computed with the larger radius 1 at the base; standing on the narrow end they
+    would be about 19 and 20 degrees. Object four's smaller radius is 0.8 in the script and 0.6 in
+    the labels file, and the 2A cylinder has base_r 1.41 in the labels file while its critical angle
+    uses radius 1. The stimulus images were not measured, so which is right was not settled; the
+    ground truth of every claim comparing PSEs with critical angles rests on these values.
+  notebook: reproduce_liu_2024.ipynb
+  output: finding-object-geometry
+- kind: other
+  about: paper
+  statement: The ResNet-50 model was given the correct answer as an input. The SVM of
+    Computational_script.py fits on every column of its feature table, and the deposited table
+    (pca90_geo_feature.csv) holds the `fall` column, the correct binary outcome; the Methods say the
+    correct outputs were appended to the features. Retrained this way, the deposited ResNet-50 PSEs
+    are reproduced (median difference 0.64 degrees over 100 resamples, 0.63 over 1000); retrained
+    on the 15 components alone they are not (20 and 25 degrees), and ResNet-50 then fits human
+    responses with R2 0.22 against 0.79. The paper's ResNet-50 results therefore do not show what ResNet-50's features support.
+  notebook: reproduce_liu_2024.ipynb
+  output: finding-resnet-label-feature
+- kind: other
+  about: paper
+  statement: The paper says the PSEs were bootstrapped with quickpsy (1000 resamples, mean PSEs
+    output), but the deposited PSE tables are point estimates of a logistic GLM (PSE = -a/b, JND =
+    ln 3 / b, reproduced from the trials to 1e-5 degrees), and with them the paper's mixed ANOVAs
+    and contrasts are reproduced to the printed digit.
+  notebook: reproduce_liu_2024.ipynb
+  output: sanity
+- kind: methods_unavailable
+  statement: Question for the authors - how were the linear-trend coefficients of Experiments 1A and
+    1B scaled? The human coefficients equal those of an orthonormal polynomial contrast times
+    sqrt(5)/2 (1A) and sqrt(2) (1B) in both age groups, i.e. a contrast of (-0.6, -0.2, 0.2, 0.6)
+    and (-0.5, 0, 0.5), while the model coefficients of the same section match the orthonormal
+    contrast. The claims' coefficients were judged on the orthonormal and integer scales.
+- kind: methods_unavailable
+  statement: Question for the authors - did the mixed ANOVAs use unweighted (type III) means for the
+    within-subject effect? Unweighted means reproduce every within-subject F the paper prints, and
+    the 2B object effect is significant only with them (F = 4.58 against 2.79 weighted); the
+    attempt assumed them.
+- kind: methods_unavailable
+  statement: Question for the authors - how were the permutations of the variance partitioning
+    done, and on which rows and units were the RT ANCOVAs run? Permuting the human proportions
+    reproduces the centroid-height result (children p = 0.056 against the paper's 0.159); the
+    ANCOVA residual df (2677, 2071) match none of the units tried (2966 and 2303 at the closest).
+- kind: paper_inconsistency
+  statement: The SI reports p corrected < .001 for the 2B children-adults contrast with t(39) =
+    -2.99; that t gives a Bonferroni-corrected p of 0.0095, which the attempt also finds.
+  notebook: reproduce_liu_2024.ipynb
+  output: claim:si-exp2b-children-lower-both
