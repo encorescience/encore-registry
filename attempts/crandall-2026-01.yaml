@@ -1,0 +1,230 @@
+schema_version: 3
+id: crandall-2026-01
+datasets:
+- archive: physionet
+  id: pulsedb-ext-synthetic-model
+  version: 1.0.0
+  doi: 10.13026/zqga-jh51
+  relation: primary
+paper: doi:10.1038/s41467-026-72693-1
+date: 2026-12-20
+entry: crandall-2026
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-5
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/50689345200
+outcomes:
+- claim: pulsedb-source-periods
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The claim describes the full set of over 1.2M PulseDB periods before the 100k selection. The
+    criterion says that if the dataset holds only the selected periods, the claim needs the full set.
+    The project's file list (SHA256SUMS.txt of 1.0.0, copied in the target list) holds one BP file, BP_min2min.csv,
+    of 182,866,377 bytes, the same size class as the 100k-row resistance files, and no file of the unselected
+    periods or of the participants. PulseDB itself (Wang et al. 2023) is the source, but the paper names
+    no list of the periods it took from it, so the 1.2M set cannot be rebuilt from outside.
+- claim: nominal-dataset-selection
+  outcome: blocked
+  blocked_by: data_unreadable
+  notebook: reproduce_crandall_2026.ipynb
+  output: claim:nominal-dataset-selection
+  notes: The files could not be read. physionet.org, which serves this project (it is not in the public
+    S3 bucket physionet-open, whose listing for the prefix pulsedb is empty), did not answer any request
+    from 22:43 to 02:10 UTC on 2026-12-20 and 21 (connection timed out on port 443, and on port 80; an
+    outside status checker also reported the site down), while GitHub, S3 and the DANDI API answered.
+    The notebook holds the analysis this claim's criterion asks for, but it was never run on the data.
+    This is an outage of the archive during the run, not a property of the dataset. Prepared test, from
+    the criterion. Count the periods of BP_min2min.csv, take SBP and DBP as the waveform maximum and minimum
+    (O2 a) and HR as 60 / period, and count the periods outside 90 < SBP < 140, 60 < DBP < 90 and 40 <
+    HR < 200. The file list holds no file of subjects or of the 90k/10k split, so the subject count (2,265)
+    and the split may not be checkable from the dataset; that is not shown here, since no file was opened.
+- claim: biovar-dataset-design
+  outcome: blocked
+  blocked_by: data_unreadable
+  notebook: reproduce_crandall_2026.ipynb
+  output: claim:biovar-dataset-design
+  notes: The files could not be read. physionet.org, which serves this project (it is not in the public
+    S3 bucket physionet-open, whose listing for the prefix pulsedb is empty), did not answer any request
+    from 22:43 to 02:10 UTC on 2026-12-20 and 21 (connection timed out on port 443, and on port 80; an
+    outside status checker also reported the site down), while GitHub, S3 and the DANDI API answered.
+    The notebook holds the analysis this claim's criterion asks for, but it was never run on the data.
+    This is an outage of the archive during the run, not a property of the dataset. Prepared test. Count
+    the rows of the five Biolvar_all metaparams files (expected 500k) and the seven Biolvar_<parameter>
+    files (expected 50k each), check every drawn value against the Supplementary Table 1 range, check
+    that each test set varies only its parameter, and compare the sample SD of each parameter with the
+    truncated-normal SD under the three O7 readings. The file list does hold the seven test sets and five
+    training repeats the design names.
+- claim: fig2-hematocrit-mean-conductivity
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The test needs the blood conductivity of periods whose hematocrit varies. In the file list of
+    version 1.0.0 (SHA256SUMS.txt, copied in the registry's target list), blood conductivity is deposited
+    only for the nominal dataset (SBl_min2min.csv), where hematocrit is fixed at its nominal value; the
+    hematocrit test set (Biolvar_H) holds only the wrist resistance and the drawn parameters. The resistance
+    under varied hematocrit is the subject of fig3e-resistance-parameters. The archive was unreachable
+    for the whole run, so no file was opened to confirm the columns.
+- claim: fig3e-resistance-parameters
+  outcome: blocked
+  blocked_by: data_unreadable
+  notebook: reproduce_crandall_2026.ipynb
+  output: claim:fig3e-resistance-parameters
+  notes: The files could not be read. physionet.org, which serves this project (it is not in the public
+    S3 bucket physionet-open, whose listing for the prefix pulsedb is empty), did not answer any request
+    from 22:43 to 02:10 UTC on 2026-12-20 and 21 (connection timed out on port 443, and on port 80; an
+    outside status checker also reported the site down), while GitHub, S3 and the DANDI API answered.
+    The notebook holds the analysis this claim's criterion asks for, but it was never run on the data.
+    This is an outage of the archive during the run, not a property of the dataset. Prepared test. Spearman
+    correlation of mean resistance, peak-to-peak resistance and the times of maximum and minimum with
+    the varied parameter in the radius, mean wall shear stress and hematocrit test sets, with and without
+    the period's mean BP regressed out.
+- claim: fig4-nominal-bp-prediction
+  outcome: blocked
+  blocked_by: not_runnable
+  notes: The test needs the sPINN trained as the paper trained it. Supplementary Table 10 gives about
+    72 hours of single-GPU training for the nominal PulseDB100 model (350 epochs, phase 3), on NVIDIA
+    H100NVL to RTX2080Ti GPUs (Supplementary Discussion 7.6). The runner has 4 CPUs and no GPU, and a
+    notebook must finish within 60 minutes, so the training cannot run here even before the open sizes
+    (O3) are chosen. The code is not public (Code availability, pending patent), so no trained model can
+    be loaded either.
+  deviations:
+  - Not run. The block rests on the training time the paper reports (Supplementary Table 10), not on a
+    timing made here.
+- claim: fig4-nominal-velocity-prediction
+  outcome: blocked
+  blocked_by: not_runnable
+  notes: Depends on fig4-nominal-bp-prediction, blocked as not runnable. Separately, the dataset holds
+    no velocity field (its files are BP, resistance, blood conductivity and radius), so the reference
+    velocity would have to come from the forward fluid model, whose code is not public (O4).
+- claim: fig4-biovar-aggregate
+  outcome: blocked
+  blocked_by: not_runnable
+  notes: Needs the sPINN with metadata trained on the 500k training set. Supplementary Table 10 gives
+    about 110 hours of single-GPU training for this model (70 epochs). It cannot run on the runner's 4
+    CPUs within the 60-minute notebook limit, and no trained model is public.
+- claim: biovar-per-parameter
+  outcome: blocked
+  blocked_by: not_runnable
+  notes: Depends on fig4-biovar-aggregate, blocked as not runnable (about 110 GPU-hours of training, Supplementary
+    Table 10).
+- claim: biovar-covariance-sbp-dbp
+  outcome: blocked
+  blocked_by: data_unreadable
+  notebook: reproduce_crandall_2026.ipynb
+  output: claim:biovar-covariance-sbp-dbp
+  notes: The files could not be read. physionet.org, which serves this project (it is not in the public
+    S3 bucket physionet-open, whose listing for the prefix pulsedb is empty), did not answer any request
+    from 22:43 to 02:10 UTC on 2026-12-20 and 21 (connection timed out on port 443, and on port 80; an
+    outside status checker also reported the site down), while GitHub, S3 and the DANDI API answered.
+    The notebook holds the analysis this claim's criterion asks for, but it was never run on the data.
+    This is an outage of the archive during the run, not a property of the dataset. Prepared test. The
+    per-index sample covariance of the resistance with SBP and DBP, maximum absolute value over indices,
+    on the training set, the pooled test sets and the nominal set, with the waveforms as stored and with
+    their means removed, in ohm and mohm.
+- claim: biovar-systolic-diastolic-variance
+  outcome: blocked
+  blocked_by: data_unreadable
+  notebook: reproduce_crandall_2026.ipynb
+  output: claim:biovar-systolic-diastolic-variance
+  notes: The files could not be read. physionet.org, which serves this project (it is not in the public
+    S3 bucket physionet-open, whose listing for the prefix pulsedb is empty), did not answer any request
+    from 22:43 to 02:10 UTC on 2026-12-20 and 21 (connection timed out on port 443, and on port 80; an
+    outside status checker also reported the site down), while GitHub, S3 and the DANDI API answered.
+    The notebook holds the analysis this claim's criterion asks for, but it was never run on the data.
+    This is an outage of the archive during the run, not a property of the dataset. Prepared test. On
+    the 500k training resistance, the variance (and SD) at the minimum and maximum of the mean waveform,
+    after removing each waveform's mean or the set's mean waveform.
+- claim: baselines-pulsedb-synthetic
+  outcome: blocked
+  blocked_by: data_unreadable
+  notebook: reproduce_crandall_2026.ipynb
+  output: claim:baselines-pulsedb-synthetic
+  notes: The files could not be read. physionet.org, which serves this project (it is not in the public
+    S3 bucket physionet-open, whose listing for the prefix pulsedb is empty), did not answer any request
+    from 22:43 to 02:10 UTC on 2026-12-20 and 21 (connection timed out on port 443, and on port 80; an
+    outside status checker also reported the site down), while GitHub, S3 and the DANDI API answered.
+    The notebook holds the analysis this claim's criterion asks for, but it was never run on the data.
+    This is an outage of the archive during the run, not a property of the dataset. Prepared test. Ordinary
+    least squares and an sklearn MLP (five hidden layers of 100) from the augmented resistance [R - mean(R),
+    period, mean(R)] to the 100-point BP waveform on a random 90k/10k split, unscaled and standardized,
+    under the claim's seed and four more. A timing on random arrays of the same shape gave 0.66 s per
+    MLP epoch, so the section would take under 15 minutes.
+- claim: sfig20-synthetic-matches-experimental
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the Group 1 or Group 2 experimental BP and resistance, which are not public (Data availability).
+    The dataset holds only synthetic resistance.
+- claim: fig5-population-group2
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Group 2 clinical data are not public (Data availability) and are not in the dataset.
+- claim: fig6-subject-specific-group2
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Group 2 clinical data are not public (Data availability) and are not in the dataset.
+- claim: group1-peak-systolic-velocity
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Group 1 Doppler and smartwatch data are not public (Data availability) and are not in the dataset.
+- claim: graphene-hgcpt-population
+  outcome: blocked
+  blocked_by: not_runnable
+  notes: The data are public on PhysioNet (Graphene-HGCPT, version 1.0.0, Supplementary ref. 99), but
+    the test needs the sPINN trained in three phases for 2,350 epochs, about 72 GPU-hours for the population
+    model (Supplementary Table 10), which cannot run on the runner's 4 CPUs within the 60-minute limit.
+    The PhysioNet server was also unreachable throughout this run (see the attempt's other notes), so
+    the data were not read.
+- claim: rbc-orientation-conductivity
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the forward model run in three scenarios (stationary, orientation only, orientation and
+    deformation). The dataset holds the conductivity of the full model only, for the nominal set, and
+    the model code is not public.
+- claim: fem-electrode-position
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Finite element simulations on Sim4Life phantoms; their outputs are not deposited and are not
+    in the dataset.
+- claim: device-precision
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Bench recordings of the watch are not deposited and are not in the dataset.
+- claim: group1-bp-prediction
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Group 1 smartwatch BioZ and Finapres BP are not public (Data availability) and are not in the
+    dataset.
+- claim: gsa-conductivity
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs 1.5M quasi-Monte-Carlo runs of the branched forward model with Sobol indices; the dataset
+    holds no such samples and the model code is not public.
+- claim: gsa-resistance
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs 700k quasi-Monte-Carlo runs of the bioimpedance model varying electrode offset, skin and
+    adipose thickness together; the dataset varies parameters only one at a time in its test sets or all
+    seven of the biological set, not electrode offset or skin thickness, and the model code is not public.
+findings:
+- kind: methods_unavailable
+  about: paper
+  statement: The sPINN code is not public (Code availability, pending patent US 18/586,197), and the Supplementary
+    Information does not give the encoder's kernel sizes, channel counts and linear layer widths, the
+    batch and collocation counts, the characteristic velocity or the scheduler settings (claims file,
+    O3). With the training times of Supplementary Table 10 (72 to 110 GPU-hours for the PulseDB models),
+    no model result of the paper can be repeated without the code or the trained weights. Question for
+    the authors. Can the code or the trained PulseDB models be released, or the missing sizes and settings
+    be given?
+- kind: methods_unavailable
+  about: paper
+  statement: The paper gives two descriptions of the PulseDB100 train and test split, 90k and 10k pairs
+    sampled at random (Methods, Experimental radial blood pressure paragraph) and an about 90/10 split
+    within each participant for all datasets (Methods, Data sources). Question for the authors. Which
+    split was used for the PulseDB synthetic models, and can the split, or the subject of each period,
+    be deposited with the dataset?
