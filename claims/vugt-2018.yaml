@@ -1,0 +1,723 @@
+# Claims for van Vugt, Dagnino, Vartak, Safaai, Panzeri, Dehaene & Roelfsema (2018), Science 360,
+# 537-542, tested on EBRAINS dataset REHY-EEX (doi:10.25493/REHY-EEX, "Multiunit recordings from
+# visual areas in monkeys performing a detection task").
+#
+# Written by an agent (model "claude-opus-5-5", Claude Code, runner "GitHub Actions"), 2026-12-21,
+# under protocol pilot-20 as stated in docs/protocol.md.
+#
+# Text read: the version of record (publisher's PDF from the Amsterdam UMC repository, extracted to
+# paper/10.1126-science.aar7186.txt), with its supplementary PDF (Materials and Methods, Table S1,
+# Figs. S1 to S9). The supplementary Matlab files S1 and S2 (the model, Model_5_Areas.m and
+# sigmoid.m) and Instruction files S1 and S2 were not supplied and were not read.
+#
+# Code: the paper says its analysis code is curated with the data at the Human Brain Project Joint
+# Platform (hbp-data-000789), which is this dataset. Under the protocol the reader does not open the
+# dataset's files, so no analysis code was read and no commit is recorded. Every method below comes
+# from the main text, the figure legends and the supplementary Materials and Methods.
+#
+# The data the paper used, as it reports them. Five male rhesus monkeys. Contrast detection task
+# (Fig. 1C): fixation 300 to 500 ms (fixed 300 ms in four sessions of monkey B), a 2 degree stimulus
+# for 50 ms at the receptive field on 47.5% of trials, no stimulus on 47.5%, a high-contrast texture
+# (V1, V4) or a 2 degree yellow square (dlPFC) on 5% for normalization; after a further delay the
+# fixation point turns blue and the monkey saccades to the stimulus location (stimulus present) or
+# to a reject dot (absent). Contrast set by a 3 up/1 down staircase, Weber contrast. Trial outcomes
+# hit, miss, false alarm and correct rejection. MUA (envelope of the 500 to 5000 Hz signal, rectified,
+# 200 Hz low-pass, sampled at 24.4 kHz) from Utah arrays in V1 (35 sites, 20 sessions; monkeys B and
+# D) and V4 (37 sites, 23 sessions; monkeys B and D), and from a chamber over dlPFC (28 sites;
+# monkeys E and J). Pupil radii (eye tracker at 250 Hz), the time to attain fixation, and LFP are
+# used for the prestimulus brain-state markers. Phosphene detection task (Fig. 4A): five biphasic
+# pulses at 200 Hz through a V1 electrode on 47.5% of trials, current set by a 3 up/1 down staircase
+# in 5 microampere steps, V4 MUA recorded from sites whose RF overlaps the stimulated V1 site (84
+# V1-V4 pairs; monkeys B and C). The dataset description says it holds MUA from V1, V4 and dlPFC in
+# the contrast and phosphene tasks, and scripts for the figures.
+#
+# Methods fixed by the supplementary Materials and Methods (Data analysis), used by many criteria:
+# sites with SNR (peak texture response over the SD of spontaneous activity) above 1.5 and without
+# drift; per site the mean baseline (300 ms before stimulus onset) is subtracted and activity is
+# divided by the peak response 0 to 150 ms after onset of the texture (or yellow square); thresholds
+# thetaHigh (80% correct) and thetaLow (40% correct) from the psychometric curve of each session,
+# giving difficult (below thetaLow), intermediate and easy (above thetaHigh) stimuli; for hit-miss
+# comparisons only contrasts with at least three hit and three miss trials, the hit and miss
+# responses averaged per contrast and then combined across contrasts of a category weighted by the
+# number of miss trials; miss fraction = ActivityMiss/ActivityHit x 100% in 0 to 300 ms (0 to 150 ms
+# for microstimulation), only sites with a hit response above 1% of the texture response; tests are
+# two-tailed paired or unpaired t tests, Holm-Bonferroni corrected where there are several (Fig. 3A
+# uses one-tailed t tests with Holm-Bonferroni). In the microstimulation data a V1-V4 pair tested in
+# several sessions is averaged so it gives one data point.
+#
+# Details the paper leaves open that apply across claims, with the readings it allows:
+# (O1) The psychometric function used to set thetaLow and thetaHigh is not named. Readings: (a) a
+#      fitted logistic or (b) a fitted Weibull function of contrast (or current), on the
+#      stimulus-present hit rate; (c) linear interpolation of the observed hit rates.
+# (O2) "Peak" of the normalizing response: (a) the maximum of the trial-averaged trace in 0 to 150
+#      ms; (b) the same after the 40 ms smoothing used in Fig. 3C. A scale factor per site; it can
+#      change miss fractions only through the 1% inclusion rule.
+# (O3) The activity of a window is read as the mean of the normalized trace over the window. A peak
+#      in the window is the other reading.
+# (O4) The miss fraction of an area: (a) the mean over sites of per-site ratios (the t tests across
+#      sites imply per-site values); (b) the ratio of the across-site mean miss and hit activities.
+# (O5) Whether a site with too few trials in a category drops out of that category only (as the
+#      differing N per category in Fig. 1E implies) or out of all.
+schema_version: 2
+paper: doi:10.1126/science.aar7186
+claims:
+- id: methods-recording-counts
+  statement: MUA was recorded at 35 V1 sites in 20 sessions (9 sites in 8 sessions in monkey B, 26
+    sites in 12 sessions in monkey D), 37 V4 sites in 23 sessions (19 in 7 sessions in B, 18 in 16
+    sessions in D) and 28 dlPFC sites (15 in monkey E, 13 in monkey J).
+  source: Supplementary Materials and Methods, Contrast detection task, paragraph 1
+  quote: We recorded MUA at a total of 35 recording sites in V1 ... during 20 sessions (9 sites in 8
+    sessions in monkey B; 26 sites in 12 sessions in monkey D), a ... total of 37 recording sites in
+    V4 during 23 recording sessions (19 sites in 7 sessions in monkey B ... 18 sites in 16 sessions in
+    monkey D) and a total of 28 recording sites in dlPFC (15 in monkey E ... and 13 in monkey J)
+  expected:
+  - quantity: V1 recording sites
+    value: 35
+    tolerance: 0
+  - quantity: V1 sessions
+    value: 20
+    tolerance: 0
+  - quantity: V4 recording sites
+    value: 37
+    tolerance: 0
+  - quantity: V4 sessions
+    value: 23
+    tolerance: 0
+  - quantity: dlPFC recording sites
+    value: 28
+    tolerance: 0
+  criterion: Counts of distinct recording sites and sessions per area and monkey in the contrast
+    detection data, after the paper's site inclusion (SNR above 1.5, no drift; Supplementary Data
+    analysis). Tolerance 0 as these are counts. Reproduced when all match; partially reproduced
+    when the totals per area are within 10% but not exact. Whether the dataset holds only the
+    included sites or also the excluded ones is for the author to find; both counts are reported.
+- id: figs1-contrast-thresholds
+  statement: The contrast threshold thetaHigh (80% accuracy) varied with eccentricity between 2.5
+    and 7%; its mean across sessions was 3.5 +- 0.3% (monkey B) and 5.1 +- 1.3% (D) during V1
+    recordings, 4.3 +- 0.8% (B) and 3.4 +- 0.3% (D) during V4 recordings, and 6.9 +- 1.2% (E) and
+    2.7 +- 0.5% (J) during dlPFC recordings.
+  source: Main text, paragraph beginning "The monkeys directed their gaze"; Supplementary Materials
+    and Methods, Contrast detection task, paragraph 2; Fig. S1A to C
+  quote: The contrast threshold (qHigh; accuracy of 80%) varied with stimulus eccentricity between
+    2.5 and 7% (fig. S1, A to C)
+  expected:
+  - quantity: range of thetaHigh across sessions
+    value: 2.5
+    tolerance: 0.25
+    unit: '% Weber contrast, lower bound'
+  - quantity: range of thetaHigh across sessions
+    value: 7
+    tolerance: 0.7
+    unit: '% Weber contrast, upper bound'
+  - quantity: mean thetaHigh, V1 recordings, monkey B
+    value: 3.5
+    tolerance: 0.3
+    unit: '%'
+  - quantity: mean thetaHigh, V1 recordings, monkey D
+    value: 5.1
+    tolerance: 1.3
+    unit: '%'
+  - quantity: mean thetaHigh, V4 recordings, monkey B
+    value: 4.3
+    tolerance: 0.8
+    unit: '%'
+  - quantity: mean thetaHigh, V4 recordings, monkey D
+    value: 3.4
+    tolerance: 0.3
+    unit: '%'
+  - quantity: mean thetaHigh, dlPFC recordings, monkey E
+    value: 6.9
+    tolerance: 1.2
+    unit: '%'
+  - quantity: mean thetaHigh, dlPFC recordings, monkey J
+    value: 2.7
+    tolerance: 0.5
+    unit: '%'
+  criterion: Per session, thetaHigh is the Weber contrast at which the stimulus-present hit rate
+    reaches 80% on the session's psychometric curve (Supplementary Data analysis), under each
+    reading of O1. The per-monkey means take as tolerance the across-session SD the paper gives
+    (its stated spread). The range holds when the session values lie within 2.25 to 7.7%.
+    Reproduced when, under one reading, the range holds and all six means are within tolerance;
+    partially reproduced when four or five are. The eccentricity dependence is not tested, as the
+    paper gives no number for it.
+- id: false-alarm-rates
+  statement: False alarms were rare (about 5 to 10% of stimulus-absent trials); the mean false alarm
+    rate was 5.0 +- 3.3% (B) and 8.9 +- 2.6% (D) during V1 recordings, 5.3 +- 2.4% (B) and 3.6 +-
+    1.8% (D) during V4 recordings, and 13.9 +- 10.2% (E) and 3.6 +- 3.5% (J) during dlPFC
+    recordings.
+  source: Main text, paragraph beginning "The monkeys directed their gaze"; Supplementary Materials
+    and Methods, Contrast detection task, paragraph 2
+  quote: Accuracy on such stimulus-absent trials was high (~5 to 10% of false alarms)
+  expected:
+  - quantity: mean false alarm rate, V1 recordings, monkey B
+    value: 5.0
+    tolerance: 3.3
+    unit: '%'
+  - quantity: mean false alarm rate, V1 recordings, monkey D
+    value: 8.9
+    tolerance: 2.6
+    unit: '%'
+  - quantity: mean false alarm rate, V4 recordings, monkey B
+    value: 5.3
+    tolerance: 2.4
+    unit: '%'
+  - quantity: mean false alarm rate, V4 recordings, monkey D
+    value: 3.6
+    tolerance: 1.8
+    unit: '%'
+  - quantity: mean false alarm rate, dlPFC recordings, monkey E
+    value: 13.9
+    tolerance: 10.2
+    unit: '%'
+  - quantity: mean false alarm rate, dlPFC recordings, monkey J
+    value: 3.6
+    tolerance: 3.5
+    unit: '%'
+  criterion: Per session, false alarms over all completed stimulus-absent trials (saccade to the
+    stimulus location against saccade to the reject dot); the mean over sessions per monkey and
+    area. Tolerances are the across-session SDs the paper gives. Reproduced when all six are within
+    tolerance; partially reproduced when four or five are. Whether aborted trials (no saccade) enter
+    the denominator is not stated; they are left out, the reading the word "accuracy" implies.
+- id: fig1e-contrast-response
+  statement: In V1, V4 and dlPFC, stimuli of higher contrast elicited more activity than stimuli of
+    lower contrast (0 to 300 ms after stimulus onset).
+  source: Main text, paragraph beginning "Stimuli with higher contrasts"; Figure 1E
+  quote: Stimuli with higher contrasts elicited more activity than did stimuli with lower contrasts
+    (time window 0 to 300 ms after stimulus onset, t tests, all P < 10-3) (Fig. 1E)
+  statistics:
+  - test: t tests
+    p: 0.001
+    p_relation: "<"
+    n: 'sites per area and category: V1 33, 25 and 23; V4 36, 34 and 29; dlPFC 17, 20 and 14 (easy, intermediate, difficult)'
+  criterion: Per site and category (easy, intermediate, difficult; thresholds per session, O1), the
+    mean normalized MUA 0 to 300 ms after stimulus onset over all stimulus-present trials of that
+    category (hits and misses together, as Fig. 1E sorts by stimulus strength only). The paper does
+    not say which pairs were tested or whether the t tests were paired. Readings - (a) paired t
+    tests across sites present in both categories, easy against intermediate and intermediate
+    against difficult; (b) the same unpaired; (c) all three pairs. Reproduced when, under one
+    reading, every tested pair in every area has the higher-contrast category larger at p < 0.001;
+    partially reproduced when the ordering holds in every area but some p exceed 0.001. Site counts
+    per category are compared with the legend's N.
+- id: fig2a-hits-exceed-misses-early
+  statement: For contrast-matched stimuli, hits elicited stronger activity than misses in V1, V4 and
+    dlPFC at every difficulty level, in the window 0 to 300 ms after stimulus onset.
+  source: Main text, paragraph beginning "Stimuli with higher contrasts"; Figure 2A
+  quote: Hits elicited stronger activity in V1, V4, and the dlPFC than did misses, at every
+    difficulty level (window 0 to 300 ms, paired t tests, all areas and categories P < 0.01)
+  statistics:
+  - test: paired t tests
+    p: 0.01
+    p_relation: "<"
+    n: recording sites per area and category
+  criterion: Per site and category, hit and miss responses (mean normalized MUA, 0 to 300 ms)
+    computed per contrast with at least three hit and three miss trials and averaged across
+    contrasts weighted by the number of miss trials (Supplementary Data analysis). Two-tailed paired
+    t test across sites, hit against miss, for each of the nine area and category cells. Reproduced
+    when all nine have hit > miss at p < 0.01; partially reproduced when at least seven do.
+- id: fig2-late-hit-miss-sustained
+  statement: In dlPFC and, to a lesser extent, V4 and V1, the extra activity for hits was
+    maintained until the saccade (300 to 500 ms after stimulus onset).
+  source: Main text, paragraph beginning "Stimuli with higher contrasts"; Figure 2A and fig. S3A
+  quote: In the dlPFC and, to a lesser extent, areas V4 and V1, the extra neuronal activity for hits
+    was maintained until the saccade (time window 300 to 500 ms, all areas and categories P < 0.05)
+  statistics:
+  - test: paired t tests
+    p: 0.05
+    p_relation: "<"
+    n: recording sites per area and category
+  criterion: As fig2a-hits-exceed-misses-early, in the window 300 to 500 ms after stimulus onset.
+    Reproduced when all nine area and category cells have hit > miss at p < 0.05 and the hit-miss
+    difference, in normalized units, is largest in dlPFC; partially reproduced when seven or eight
+    cells hold. Fig. S3A reports, for the 200 ms before the saccade, every cell significant except
+    V1 easy; that window is shown as a variant.
+- id: fig2b-miss-fraction-difficult
+  statement: For difficult stimuli the miss fraction was 46% in V1 and 14% in V4, a significant
+    difference, implying loss of activity before V1 and further loss between V1 and V4.
+  source: Main text, paragraph beginning "To determine the locus"; Figure 2B
+  quote: For the difficult stimuli, the miss fraction was 46% in area V1 and 14% in V4, implying a
+    substantial loss of activity before V1 and a further loss between V1 and V4 [significant
+    difference between miss fractions in V1 and V4, t46 = 2.5, P < 0.01
+  statistics:
+  - test: t test
+    statistic: t(46) = 2.5
+    p: 0.01
+    p_relation: "<"
+    n: 27 V1 and 26 V4 recording sites
+  expected:
+  - quantity: miss fraction, difficult, V1
+    value: 46
+    tolerance: 4.6
+    unit: '%'
+  - quantity: miss fraction, difficult, V4
+    value: 14
+    tolerance: 1.4
+    unit: '%'
+  criterion: Miss fraction per site, ActivityMiss/ActivityHit x 100% on the contrast-matched,
+    miss-weighted responses of 0 to 300 ms, for sites whose hit response exceeds 1% of the texture
+    response (Supplementary Data analysis); area value under O4. Two-tailed unpaired t test of V1
+    against V4 site values (Supplementary Statistical tests). The printed df of 46 does not equal
+    27 + 26 - 2 = 51, so the variance assumption is open - (a) pooled variance, (b) Welch. Reproduced
+    when, under one reading, both values are within tolerance and V1 > V4 at p < 0.01; partially
+    reproduced when the test holds and one value is within tolerance.
+- id: fig2b-miss-fraction-v1-v4-similar
+  statement: For intermediate and easy stimuli the miss fractions were around 60 and 80% and did not
+    differ between V1 and V4.
+  source: Main text, paragraph beginning "To determine the locus"; Figure 2B
+  quote: For the intermediate and easy stimuli, the miss fractions were much higher (around 60 and
+    80%, respectively) and did not differ significantly between V1 and V4 (for both, P > 0.05)
+  statistics:
+  - test: t test
+    p: 0.05
+    p_relation: ">"
+  expected:
+  - quantity: miss fraction, intermediate, V1 and V4
+    value: 60
+    tolerance: 6
+    unit: '%'
+  - quantity: miss fraction, easy, V1 and V4
+    value: 80
+    tolerance: 8
+    unit: '%'
+  criterion: A claim of absence, judged on the paper's test, a two-tailed unpaired t test of V1
+    against V4 per-site miss fractions (as in fig2b-miss-fraction-difficult), for intermediate and
+    for easy stimuli. Reproduced when neither test has p < 0.05, not reproduced when either does;
+    the difference is reported either way. The approximate values hold when V1 and V4 each lie
+    within the tolerances; the paper says "around", so they are reported, and only the test decides.
+- id: fig2b-miss-fraction-v4-dlpfc
+  statement: For intermediate and easy stimuli extra activity was lost between V4 and dlPFC; miss
+    fractions were 62% (V4) against 33% (dlPFC) for intermediate and 83% against 22% for easy
+    stimuli.
+  source: Main text, paragraph beginning "To determine the locus"; Figure 2B
+  quote: Now, however, extra activity was lost between V4 and the dlPFC, both for the intermediate
+    (62 versus 33%, t50 = 3.4, P < 0.05, NV4 = 33, NdlPFC = 19) and easy stimuli (83 versus 22%, t49
+    = 4.0, P < 10-3, NV4 = 34, NdlPFC = 17)
+  statistics:
+  - about: intermediate, V4 against dlPFC
+    test: t test
+    statistic: t(50) = 3.4
+    p: 0.05
+    p_relation: "<"
+    n: 33 V4 and 19 dlPFC sites
+  - about: easy, V4 against dlPFC
+    test: t test
+    statistic: t(49) = 4.0
+    p: 0.001
+    p_relation: "<"
+    n: 34 V4 and 17 dlPFC sites
+  expected:
+  - quantity: miss fraction, intermediate, V4
+    value: 62
+    tolerance: 6.2
+    unit: '%'
+  - quantity: miss fraction, intermediate, dlPFC
+    value: 33
+    tolerance: 3.3
+    unit: '%'
+  - quantity: miss fraction, easy, V4
+    value: 83
+    tolerance: 8.3
+    unit: '%'
+  - quantity: miss fraction, easy, dlPFC
+    value: 22
+    tolerance: 2.2
+    unit: '%'
+  criterion: As fig2b-miss-fraction-difficult, V4 against dlPFC, pooled-variance unpaired t tests
+    (the printed df equal N - 2). Reproduced when all four values are within tolerance under one
+    reading of O4 and V4 > dlPFC with p < 0.05 (intermediate) and p < 0.001 (easy); partially
+    reproduced when both tests hold but some values are outside tolerance.
+- id: fig2a-easy-miss-vs-difficult-hit
+  statement: In V1 and V4, activity on easy miss trials was at least as strong as on difficult hit
+    trials, so activity in these areas does not fully predict detection; in dlPFC, hits elicited
+    stronger activity than misses at all contrast levels, predicting report in a more categorical
+    manner.
+  source: Main text, paragraphs beginning "The activity levels in V1 and V4" and continuing on the
+    next page; Figure 2A
+  quote: The activity levels in V1 and V4 on easy miss trials (Fig. 2A, right, red curves) were at
+    least as strong as those on difficult hit trials (Fig. 2A, left, green curves) ... In the dlPFC,
+    however, the activity ... elicited by hits was stronger at all contrast levels than that elicited
+    by misses
+  criterion: Mean normalized MUA 0 to 300 ms, averaged across sites, as in Fig. 2A. Reproduced when
+    in V1 and in V4 the easy-miss mean is not below the difficult-hit mean, and in dlPFC the
+    difficult-hit mean exceeds the easy-miss mean (the categorical pattern). The paper gives no
+    test; the difference and an unpaired t test across sites are reported, and in V1 or V4 an
+    easy-miss mean below the difficult-hit mean at p < 0.05 counts as not reproduced.
+  depends_on:
+  - fig2a-hits-exceed-misses-early
+- id: figs4-consistent-across-monkeys
+  statement: The hit-miss differences were consistent between the monkeys recorded in each area.
+  source: Main text, page 538, first paragraph; fig. S4
+  quote: These results were consistent between monkeys (fig. S4)
+  criterion: The paper gives no test. The hit and miss responses of fig2a-hits-exceed-misses-early
+    computed separately for each monkey (V1 and V4, monkeys B and D; dlPFC, monkeys E and J).
+    Reproduced when in every monkey, area and category the across-site mean hit response (0 to 300
+    ms) exceeds the miss response; partially reproduced when that holds in at least 10 of the 12.
+  depends_on:
+  - fig2a-hits-exceed-misses-early
+- id: fig2a-false-alarm-activity
+  statement: Without a stimulus, activity in the 200 ms before the saccade was higher on false alarm
+    than on correct rejection trials in dlPFC and V4, with a trend in V1.
+  source: Main text, page 538, paragraph beginning "In the absence of a stimulus"; Figure 2A; fig.
+    S3B
+  quote: In the dlPFC and area V4, neuronal activity was higher on false-alarm trials (time window
+    200 ms before saccade; dlPFC, t27 = 4.5, P < 10-3; V4, t36 = 4.8, P < 10-3), with a trend in the
+    same direction in area V1 (t34 = 1.8, P = 0.07)
+  statistics:
+  - about: dlPFC
+    test: paired t test
+    statistic: t(27) = 4.5
+    p: 0.001
+    p_relation: "<"
+    n: 28 dlPFC sites
+  - about: V4
+    test: paired t test
+    statistic: t(36) = 4.8
+    p: 0.001
+    p_relation: "<"
+    n: 37 V4 sites
+  - about: V1
+    test: paired t test
+    statistic: t(34) = 1.8
+    p: 0.07
+    n: 35 V1 sites
+  criterion: Per site, mean normalized MUA in the 200 ms before saccade onset on false alarm and on
+    correct rejection trials; two-tailed paired t test across all sites of the area (the df equal
+    the site counts minus one, so paired over all sites). Reproduced when dlPFC and V4 show false
+    alarm > correct rejection at p < 0.001 and V1 shows the same sign; partially reproduced when
+    one of dlPFC and V4 does. The saccade onset is taken from the eye trace as the paper's data
+    give it.
+- id: prestim-false-alarm-activity
+  statement: The extra activity on false alarm trials was already present in the 300 ms before
+    stimulus onset in all three areas, suggesting that increased cortical excitation is a
+    prestimulus marker that predicts false alarms.
+  source: Main text, page 539, first paragraph
+  quote: was already present in a 300-ms time window before stimulus onset in all areas (for all, P
+    < 0.05), suggesting that increased cortical excitation is a prestimulus brain-state marker that
+    predicts false alarms
+  statistics:
+  - test: t test
+    p: 0.05
+    p_relation: "<"
+  criterion: Raw (not baseline-subtracted) MUA in the 300 ms before the time a stimulus could have
+    appeared, scaled per site by its texture response; baseline subtraction would remove the effect,
+    so it is left out here, and the paper does not say how the raw level is normalized. Readings for
+    the scale - (a) the texture peak above baseline (as in Methods), (b) z-scored per site across
+    trials. Paired t test across sites, false alarm against correct rejection, as in
+    fig2a-false-alarm-activity. Reproduced when, under one reading, all three areas show false
+    alarm > correct rejection at p < 0.05.
+- id: fig3a-prestim-mua-auroc
+  statement: Prestimulus MUA predicted false alarms against correct rejections weakly, with AUROCs
+    of 0.52 (V1), 0.52 (V4) and 0.57 (dlPFC) in a 300 ms window.
+  source: Main text, page 539, first paragraph; Figure 3A, striped green MUA bars
+  quote: We obtained AUROCs of 0.52, 0.52, and 0.57 in areas V1 and V4 and the dlPFC, respectively
+    (300 ms time window) (Fig. 3A, striped green MUA bars)
+  expected:
+  - quantity: AUROC, prestimulus MUA, false alarm against correct rejection, V1
+    value: 0.52
+    tolerance: 0.052
+  - quantity: AUROC, prestimulus MUA, false alarm against correct rejection, V4
+    value: 0.52
+    tolerance: 0.052
+  - quantity: AUROC, prestimulus MUA, false alarm against correct rejection, dlPFC
+    value: 0.57
+    tolerance: 0.057
+  criterion: Per session, the prestimulus MUA is the average across all recording sites of MUA in
+    the 300 ms before stimulus onset (Supplementary Pre-stimulus state variables); AUROC of false
+    alarm against correct rejection trials with false alarms as the positive class
+    (Supplementary AUROC section). Sessions with at least 15 hit and 15 miss trials at the
+    intermediate level (V1 15, V4 8, dlPFC 14). The value per area is read as the mean of session
+    AUROCs; pooling trials across sessions after z-scoring within session is the other reading.
+    Reproduced when, under one reading, all three are within tolerance. Tolerances are 10% of
+    the values, the protocol's default, and are wide against the distance from 0.5; the direction
+    (above 0.5) is reported.
+- id: fig3a-choice-probability
+  statement: On intermediate stimulus-present trials prestimulus AUROCs for hits against misses were
+    low (V1 0.52, V4 0.50, dlPFC 0.51), whereas choice probabilities from activity 0 to 300 ms after
+    stimulus onset were higher (V1 0.71, V4 0.71, dlPFC 0.74, all P < 0.01).
+  source: Main text, page 539, paragraph beginning "On stimulus-present trials"; Figure 3A, solid
+    black bars
+  quote: obtained relatively low prestimulus AUROCs (V1, 0.52; V4, 0.50; and dlPFC, 0.51). Again,
+    choice probabilities after stimulus presentation were higher (0 to 300 ms after stimulus onset;
+    V1, 0.71; V4, 0.71; and dlPFC, 0.74; for all, P < 0.01)
+  statistics:
+  - about: choice probability, each area
+    test: one-tailed t test
+    p: 0.01
+    p_relation: "<"
+    corrected: Holm-Bonferroni
+    n: 'sessions: V1 15, V4 8, dlPFC 14'
+  expected:
+  - quantity: prestimulus MUA AUROC, hit against miss, V1
+    value: 0.52
+    tolerance: 0.052
+  - quantity: prestimulus MUA AUROC, hit against miss, V4
+    value: 0.50
+    tolerance: 0.05
+  - quantity: prestimulus MUA AUROC, hit against miss, dlPFC
+    value: 0.51
+    tolerance: 0.051
+  - quantity: choice probability, V1
+    value: 0.71
+    tolerance: 0.071
+  - quantity: choice probability, V4
+    value: 0.71
+    tolerance: 0.071
+  - quantity: choice probability, dlPFC
+    value: 0.74
+    tolerance: 0.074
+  criterion: Intermediate stimulus-present trials of sessions with at least 15 hits and 15 misses
+    there. Per session, the AUROC of hits against misses (hits positive) of the across-site mean MUA
+    in the 300 ms before stimulus onset, and of the mean MUA 0 to 300 ms after onset (choice
+    probability). The test is a one-tailed t test of session values against 0.5, Holm-Bonferroni
+    corrected over the bars of the panel (Fig. 3A legend). Whether hit and miss trials are
+    balanced by contrast for single-marker AUROCs is not stated (the Methods say so for the joint
+    measures); readings - (a) all intermediate trials; (b) equal hits and misses sampled per contrast.
+    The area value is read as the mean over sessions. Reproduced when, under one reading, all six
+    values are within tolerance and the three choice probabilities have p < 0.01.
+- id: fig3a-joint-measure-j
+  statement: Individual prestimulus markers gave weak predictions, but their linear combination J
+    predicted hits against misses with an accuracy close to 60% (AUROC V1 0.59, V4 0.58, dlPFC 0.58;
+    all P < 0.001).
+  source: Main text, page 539, paragraph beginning "We next asked"; Figure 3A, Joint bars;
+    Supplementary Materials and Methods, Linear combinations of pre-stimulus brain-state measures
+  quote: When considered individually, all markers gave weak predictions (Fig. 3A). We linearly
+    combined prestimulus brainstate measures into a joint measure J ... which predicted perceptual
+    outcome with an accuracy close to 60% (V1, 0.59; V4, 0.58; and dlPFC, 0.58; for all, P < 0.001)
+  statistics:
+  - test: one-tailed t test
+    p: 0.001
+    p_relation: "<"
+    corrected: Holm-Bonferroni
+    n: 'sessions: V1 15, V4 8, dlPFC 14'
+  expected:
+  - quantity: AUROC of J, V1
+    value: 0.59
+    tolerance: 0.059
+  - quantity: AUROC of J, V4
+    value: 0.58
+    tolerance: 0.058
+  - quantity: AUROC of J, dlPFC
+    value: 0.58
+    tolerance: 0.058
+  criterion: From the Supplementary Methods. Eight prestimulus markers per trial, each z-scored -
+    time to attain fixation; mean pupil size (mean of horizontal and vertical radii) and its mean
+    derivative over the 300 ms before stimulus onset; across-site mean MUA in that window; LFP power
+    across sites in alpha, beta (15-25 Hz), low gamma (25-40 Hz) and high gamma (40-80 Hz) from a
+    cgau2 wavelet transform of the 300 ms window mirrored about stimulus onset. Alpha is 10-15 Hz in
+    the Methods and 5-15 Hz in the Fig. 3A legend; the Methods band is used and the legend band is a
+    variant. J is a weighted sum with weights signed as each marker's AUROC sign over the whole
+    dataset, maximizing the hit-miss AUROC by a genetic algorithm, then z-scored; leave-one-out with
+    100 repeats resampling the training trials with replacement, the left-out trial's J averaged
+    over repeats; equal hits and misses sampled per contrast; intermediate trials of sessions with
+    at least 15 hits and 15 misses. Open - the genetic algorithm's settings (population, generations,
+    weight bounds); the Matlab ga function with default settings is a standard choice. The 2-fold
+    cross-validation the paper reports as giving similar results is shown as a variant. Reproduced
+    when all three AUROCs are within tolerance and above 0.5 by a one-tailed t test over sessions
+    at p < 0.001 after Holm-Bonferroni correction; partially reproduced when all three exceed 0.5
+    significantly but some are outside tolerance.
+  data: dataset
+- id: fig3c-j-quintiles
+  statement: Trials in the highest quintile of J had higher prestimulus activity and a stronger
+    visual response in all three areas than trials in the lowest quintile, and high J slightly
+    increased the false alarm rate.
+  source: Main text, page 539, paragraph beginning "We next asked"; Figure 3B and 3C
+  quote: A higher value for J was associated with higher prestimulus activity and a stronger visual
+    response in all three areas (Fig. 3C). High J values also caused a slight increase in the
+    false-alarm rate (Fig. 3B)
+  depends_on:
+  - fig3a-joint-measure-j
+  criterion: Stimulus-present trials split into the highest and lowest quintiles of J; MUA smoothed
+    with a 40 ms window and averaged with bootstrapped SEM (Fig. 3C legend). The paper gives no test.
+    Quintiles are read as within session (J is z-scored per session); pooled quintiles are the other
+    reading. Measures - mean normalized MUA in the 300 ms before onset and 0 to 300 ms after onset,
+    high against low quintile, paired across sessions; the false alarm rate on stimulus-absent
+    trials in the high and low J quintiles, with J computed from the stimulus-present weights.
+    Reproduced when in all three areas both activity measures are higher in the high quintile (mean
+    over sessions) and the false alarm rate is higher in the high quintile; partially reproduced
+    when the activity part holds in two areas.
+- id: fig3a-bias-measure-b
+  statement: A second linear combination of prestimulus markers, bias B, predicted false alarms
+    against correct rejections with AUROCs around 0.6 (V1 0.60, V4 0.62, dlPFC 0.61; all P < 0.01),
+    and higher B was associated with extra prestimulus firing in all three areas on stimulus-present
+    and stimulus-absent trials.
+  source: Main text, page 539, paragraph beginning "SDT distinguishes"; Figure 3A, 3B and 3D; fig.
+    S5
+  quote: we computed another combination of prestimulus brain-state parameters, bias (B), which
+    predicted false alarms with AUROC values around 0.6 (V1, 0.60; V4, 0.62; and dlPFC, 0.61; for
+    all, P < 0.01) (Fig. 3, A and B). Higher B values were associated with extra prestimulus firing in
+    all three areas in stimulus-present (not used to define B) (Fig. 3D) and stimulus-absent trials
+    (fig. S5)
+  statistics:
+  - test: one-tailed t test
+    p: 0.01
+    p_relation: "<"
+    corrected: Holm-Bonferroni
+    n: 'sessions: V1 15, V4 8, dlPFC 14'
+  expected:
+  - quantity: AUROC of B, V1
+    value: 0.60
+    tolerance: 0.06
+  - quantity: AUROC of B, V4
+    value: 0.62
+    tolerance: 0.062
+  - quantity: AUROC of B, dlPFC
+    value: 0.61
+    tolerance: 0.061
+  depends_on:
+  - fig3a-joint-measure-j
+  criterion: B is built as J (same markers, sign constraints, genetic algorithm, leave-one-out with
+    100 resampling repeats) but maximizes the AUROC of false alarms against correct rejections on
+    stimulus-absent trials (Supplementary Methods). Open - whether stimulus-absent trials are
+    subsampled to balance false alarms and correct rejections; readings (a) all trials, (b) equal
+    numbers sampled. Then trials in the highest and lowest quintiles of B, with B applied to
+    stimulus-present trials through the stimulus-absent weights. Reproduced when the three AUROCs
+    are within tolerance and above 0.5 at p < 0.01 (one-tailed t test over sessions,
+    Holm-Bonferroni), and prestimulus MUA (300 ms before onset) is higher in the high-B quintile in
+    all three areas on both trial types; partially reproduced when the AUROC part holds and the
+    activity part holds in two areas.
+- id: fig3e-sensitivity-measure-s
+  statement: A third combination, sensitivity S, discriminating hits from misses without influencing
+    the false alarm rate, was associated with increased visually driven activity, especially in the
+    higher areas, consistent with more efficient propagation.
+  source: Main text, page 539, paragraph beginning "In SDT, accuracy also depends"; Figure 3A, 3B
+    and 3E; Supplementary Materials and Methods, Linear combinations, paragraph 3
+  quote: A high S value increased visually driven activity, especially in the higher areas, in
+    accordance with an influence on the efficiency of activity propagation to higher levels (Fig.
+    3E)
+  depends_on:
+  - fig3a-joint-measure-j
+  criterion: S from the Supplementary Methods - Pareto-optimal weight sets trading the hit-miss AUROC
+    against the false alarm-correct rejection AUROC, keeping those whose false alarm AUROC is below
+    the null AUROC from shuffled false alarm and correct rejection labels, and choosing the one with
+    the highest hit-miss AUROC. Open - which value of the shuffled null is the bound; readings (a)
+    its mean, (b) its 95th percentile. Then the high and low quintiles of S on stimulus-present
+    trials; the visually driven response is mean normalized MUA 0 to 300 ms minus the 300 ms
+    prestimulus mean. Reproduced when the high-minus-low difference in the visually driven
+    response is positive in all three areas and larger in dlPFC than in V1 (mean over sessions);
+    partially reproduced when positive in all areas but not larger in dlPFC. The hit-miss AUROC of
+    S, its false alarm AUROC and the false alarm rates by quintile are reported.
+- id: fig4c-microstim-v4-response
+  statement: V1 microstimulation elicited V4 activity with a time course resembling a visual
+    response, and higher V1 currents increased the V4 response.
+  source: Main text, page 540, first paragraph; Figure 4C; fig. S6
+  quote: V1 microstimulation elicited V4 activity, with a temporal profile that resembled the
+    response elicited by a visual stimulus, and higher V1 currents increased the V4 response (for
+    all, P < 0.05) (Fig. 4C and fig. S6)
+  statistics:
+  - test: not named
+    p: 0.05
+    p_relation: "<"
+  criterion: Microstimulation trials, V4 sites with an RF overlapping the stimulated V1 site and
+    clean artifact removal; one value per V1-V4 pair, averaged over sessions; normalized V4 MUA 0 to
+    150 ms after the first pulse, correct trials as Fig. 4C shows. The test is not named; readings
+    - (a) paired t tests between successive current categories (difficult, intermediate, easy)
+    across pairs; (b) a t test of the per-pair slope of response against current against zero.
+    Reproduced when, under one reading, the response rises with current at p < 0.05 for every
+    tested step, and the mean response at each current category is above the prestimulus baseline.
+- id: fig4d-microstim-hits-exceed-misses
+  statement: V4 activity elicited by V1 microstimulation was larger on hit than on miss trials at all
+    current strengths (0 to 150 ms).
+  source: Main text, page 540, first paragraph; Figure 4D; fig. S6C
+  quote: V4 activity was larger on hit trials than on miss trials at all current strengths (time
+    window from 0 to 150 ms after stimulus onset; paired t test, all Ps < 10-6)
+  statistics:
+  - test: paired t test
+    p: 0.000001
+    p_relation: "<"
+    n: 'V1-V4 pairs: 47 difficult, 41 intermediate, 67 easy'
+  criterion: Per V1-V4 pair and current category (thresholds from each session's psychometric curve
+    of current, O1), hit and miss responses as in the visual task (identical currents, at least
+    three hits and three misses per current, weighted by misses), mean normalized V4 MUA 0 to 150 ms.
+    Two-tailed paired t test across pairs per category. Reproduced when all three categories show hit
+    > miss at p < 1e-6; partially reproduced when all three are significant at p < 0.05.
+- id: fig4e-microstim-miss-fraction
+  statement: The V4 miss fraction during V1 microstimulation rose from 16% for difficult to 42% for
+    intermediate and 83% for easy currents, so for stronger stimuli information could still be lost
+    beyond V4, and V4 activity on easy misses exceeded that on difficult hits.
+  source: Main text, page 540, first paragraph; Figure 4E
+  quote: The miss fraction increased from 16% in difficult trials to 42% in intermediate trials and
+    to 83% in easy trials (Fig. 4E) (t tests; for all, Ps < 10-3; NLow = 47, NIntermediate = 41, NHigh
+    = 67) ... Indeed, V4 activity on easy miss trials was stronger than on difficult hit trials
+  statistics:
+  - test: t tests
+    p: 0.001
+    p_relation: "<"
+    n: 47 difficult, 41 intermediate and 67 easy V1-V4 pairs
+  expected:
+  - quantity: V4 miss fraction, difficult
+    value: 16
+    tolerance: 1.6
+    unit: '%'
+  - quantity: V4 miss fraction, intermediate
+    value: 42
+    tolerance: 4.2
+    unit: '%'
+  - quantity: V4 miss fraction, easy
+    value: 83
+    tolerance: 8.3
+    unit: '%'
+  depends_on:
+  - fig4d-microstim-hits-exceed-misses
+  criterion: Miss fraction per pair from the 0 to 150 ms responses of fig4d-microstim-hits-exceed-misses,
+    pairs with a hit response above 1% of the texture response, area value under O4. What the t
+    tests compare is not stated; readings - (a) unpaired t tests between successive categories
+    (difficult against intermediate, intermediate against easy); (b) each category's miss fraction
+    against 100% (one-sample). Reproduced when, under one reading of O4, the three values are within
+    tolerance, and under one reading of the test all comparisons have p < 0.001, and the mean easy
+    miss response exceeds the mean difficult hit response; partially reproduced when the ordering
+    difficult < intermediate < easy holds but values or tests fall short.
+- id: microstim-thresholds-and-pairs
+  statement: The phosphene threshold (thetaHigh) was 17 +- 4 microamperes in monkey B and 40 +- 19 in
+    monkey C, false alarm rates were 10 +- 6% and 10 +- 4%, and V4 was recorded for 84 V1-V4 pairs (58
+    in B, 26 in C).
+  source: Supplementary Materials and Methods, Phosphene detection task, paragraph 2; main text, page
+    539, last paragraph; fig. S1D
+  quote: for a total of 84 V1-V4 pairs (58 in monkey B and 26 in monkey C)
+  expected:
+  - quantity: V1-V4 pairs, monkey B
+    value: 58
+    tolerance: 0
+  - quantity: V1-V4 pairs, monkey C
+    value: 26
+    tolerance: 0
+  - quantity: mean phosphene thetaHigh, monkey B
+    value: 17
+    tolerance: 4
+    unit: microampere
+  - quantity: mean phosphene thetaHigh, monkey C
+    value: 40
+    tolerance: 19
+    unit: microampere
+  - quantity: mean false alarm rate, phosphene task, monkey B
+    value: 10
+    tolerance: 6
+    unit: '%'
+  - quantity: mean false alarm rate, phosphene task, monkey C
+    value: 10
+    tolerance: 4
+    unit: '%'
+  criterion: Pairs counted as distinct combinations of stimulated V1 electrode and V4 recording
+    site that pass the inclusion rules (tolerance 0, counts). Thresholds per session at 80% hit rate
+    on the psychometric curve of current (O1), averaged over sessions; tolerances are the paper's
+    SDs. Reproduced when all six hold; partially reproduced when four or five do.
+- id: fig4-model-reproduces-data
+  statement: A model of LGN, V1, V4, parietal and frontal cortex, each a single stochastic
+    Ornstein-Uhlenbeck unit with strong frontal-parietal reciprocal connections, produced a realistic
+    psychometric function, ignition (self-sustained frontal activity) on hits, activity profiles
+    like the recorded ones, miss fractions lower at higher levels, and false alarms from
+    spontaneous ignitions.
+  source: Main text, pages 540 and 541, paragraphs beginning "Can a simple mathematical model" and
+    "to trial onset"; Figure 4F to 4I; fig. S7; Table S1; Supplementary Materials and Methods,
+    Description of the neural network model
+  quote: The model produced a realistic psychometric function, with increased accuracy for higher
+    contrasts (Fig. 4G). The activity of the model units was ... remarkablysimilartothatrecordedinthemonkeys
+    (Fig. 4I and fig. S7; compare with Fig. 2), and weak stimuli tended to get lost at lower levels
+    than did stronger stimuli (fig. S7D)
+  data: elsewhere
+  where: Supplementary Matlab files S1 and S2 of the paper (Model_5_Areas.m and sigmoid.m),
+    www.sciencemag.org/content/360/6388/537/suppl/DC1
+  criterion: A simulation, not a test of the recordings. Run Model_5_Areas.m as supplied (1000 trials
+    per stimulus strength 0, 4, 8 and 16, tau 0.04 s, dt 1 ms, noise g 10, connection weights of
+    Table S1). Reproduced when the detection probability rises with stimulus strength, frontal
+    activity is self-sustained after the stimulus on hits and decays on misses, the miss fraction is
+    lower in frontal than in V1 at strengths 8 and 16, and some stimulus-absent trials give false
+    alarms.
