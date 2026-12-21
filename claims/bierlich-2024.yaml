@@ -1,0 +1,612 @@
+# Claims for Bierlich, Scheel, Traiger, Keeser, Tepest, Georgescu, Koehler, Plank & Falter-Wagner
+# (2024), Human Brain Mapping, "Neural Mechanisms of Social Interaction Perception: Observing
+# Interpersonal Synchrony Modulates Action Observation Network Activation and Is Spared in Autism",
+# doi:10.1002/hbm.70052, on OSF project cw7n4.
+# Written by an agent (model "claude-opus-5-5", Claude Code, runner "GitHub Actions"), 2026-12-21,
+# protocol pilot-20 as stated in docs/protocol.md (Reader, steps 1 to 4).
+#
+# Text read. The version of record: the open access JATS text from Europe PMC (PMC11502411; main
+# text, Methods, Table 1 and Table 2, figure legends) and the Supporting Information (Data S1,
+# HBM-45-e70052-s001.docx, sections S1 to S8, including Tables S4.1, S7.1 and S8.1). No PDF page
+# or figure was opened; no number below is read from a figure.
+#
+# Code read. The paper's scripts in the same OSF project (cw7n4), folder "Interpersonal synchrony
+# modulates neuronal processing in the Action Observation Network and is spared in autism/Scripts",
+# read on 2026-12-21 (OSF keeps no commit; files dated 2024-02-09 unless noted). Read: the
+# fMRIanalysis and behav README files; subj-level/subj-settings_sync.fsf and
+# subj-settings_dyad-type.fsf with 1a/1b_subj-level scripts; group-level/hyp (3b, 3c_ostt, 3c_uptt,
+# 3d_uptt, sync.mat, sync.con, sync_pooled.mat, sync_pooled.con); group-level/exp/sync (4b, 4c_ostt,
+# 4c_uptt); group-level/exp/dyad-type (5c_ostt, 5c_uptt); group-level/ctrl (6a, 6b, 6c);
+# behav/3_obs_csv_preproc_PART-2.R (centering only) and behav/4_brms_analysis.R. No data file of
+# the project was opened. What the code settles:
+#   Subject level (FSL FEAT, subj-settings_sync.fsf). TR 2.066 s, prewhitening on, no smoothing or
+#   temporal filtering in FEAT (smoothing was done in fMRIPrep/ICA-AROMA), double-gamma HRF. Three
+#   custom three-column EVs on the 10 s movie blocks: EV1 "sync" (block weight = the stimulus's IPS,
+#   centered within subject by scale(center = TRUE) in 3_obs_csv_preproc_PART-2.R), EV2 "no-sync"
+#   (block weight 1, the task regressor), EV3 "mq" (motion quantity, centered). Contrasts cope1 = IPS
+#   modulation, cope2 = task, cope3 = motion quantity. The dyad-composition model
+#   (subj-settings_dyad-type.fsf) has EVs "mixed" and "control" with cope3 = mixed > control and
+#   cope4 = control > mixed.
+#   Group level (FSL randomise). 5000 permutations; cluster-mass inference with a cluster-forming
+#   threshold of t = 3.1 (option -C 3.1; the Methods give no threshold, the code fixes it);
+#   clusters kept where the cluster-mass corrected p is below 0.05 (corrp map thresholded at 0.95,
+#   then FSL cluster for sizes in voxels and local maxima; the tables' t is the raw t at the local
+#   maximum). ROI tests (hyp) use the mask OBS_anat-mask_AON+occip-temp.nii.gz (Supporting
+#   Information S3). One-sample tests of the pooled sample use sync_pooled.mat (a column of ones,
+#   51 rows) with the single contrast [1], so only positive effects are tested. Unpaired tests use
+#   sync.mat (51 rows, two group columns) with contrasts TD-ASD [1 -1] and ASD-TD [-1 1]; the
+#   group column order follows the row order of the concatenated copes (3b_concatenate-inputs.bash
+#   lists subjects 04 to 62). The whole-brain unpaired tests use a mask built from the subject
+#   masks (sync_mask); the whole-brain one-sample tests (4c_ostt, 6c) pass no mask; 6c tests cope2
+#   with randomise -1. In the ROI analysis the unpaired tests are run on cope1 and cope2.
+#   Behavioral ratings (4_brms_analysis.R) are described in the claims that use them.
+# Where the code and the Methods disagree, the Methods are followed and the code is a variant:
+# the dyad-composition scripts (5c) use TFCE (-T), while the Methods say cluster mass was used.
+#
+# Data the paper used, as it reports them. 62 adults recruited (33 autistic, 29 non-autistic);
+# after exclusions (3 pilots, 1 IQ below 70, 7 head motion above 3 mm) 51 analysed, 26 autistic
+# (9 female, 17 male) and 25 non-autistic (8 female, 17 male). One fMRI run per participant of an
+# observation task: 44 silent 10 s videos of conversing dyads (24 from Georgescu et al. 2020, 20
+# from Koehler et al. 2021; non-autistic or mixed dyads), each followed by a 4-point naturalness
+# rating, ISI 1.5 to 2.5 s, ITI 5.4 to 9.0 s, up to 610 volumes, TR 2.066 s, 3 mm voxels,
+# preprocessed with fMRIPrep 22.1.1 to MNI152NLin6Asym with 6 mm smoothing and ICA-AROMA. Each
+# video carries a head-movement IPS value (Motion Energy Analysis, windowed lagged
+# cross-correlation with rMEA) and a motion quantity value. Twelve participants miss one rating
+# and one misses three. Measured variables are the BOLD series (or the subject-level contrast
+# maps), the per-trial ratings, the stimulus IPS and motion quantity, the dyad type of each
+# stimulus, and the diagnostic group. The Data Availability Statement says the OSF project holds
+# the preregistration, scripts, preprocessed behavioral ratings and statistical maps, and that
+# the full dataset is shared only on request. The project's archive title is "Neural Processing of
+# Interactional Synchrony in Autism Spectrum Disorder"; it also holds a folder for another study
+# of the same session (Bierlich, Scheel, et al. 2024).
+#
+# Open details shared by the fMRI claims (each criterion says which it uses):
+#   C. Matching a reported cluster to a found one. The paper names clusters by Harvard-Oxford
+#      label and peak MNI coordinate and does not say how a reproduction is matched. Readings
+#      (a) the reported peak coordinate lies inside a significant cluster of the same contrast;
+#      (b) a local maximum of a significant cluster lies within 8 mm (4 voxels on the 2 mm grid)
+#      of the reported peak. A reported cluster is found when either reading holds.
+#   S. The permutation seed is not given; a standard choice (randomise's default seed) is used,
+#      as it changes corrected p-values only near the threshold. The corrected p of each cluster
+#      is reported so that a cluster near 0.05 can be seen.
+#   V. Cluster sizes are in voxels of the analysis grid. The paper does not state the grid; the
+#      even-numbered peak coordinates and fMRIPrep's default output for this space imply 2 mm.
+schema_version: 2
+dataset:
+  archive: osf
+  id: cw7n4
+paper: doi:10.1002/hbm.70052
+claims:
+- id: sample-analysed
+  statement: After exclusions the analysed sample is 26 autistic participants (9 female, 17
+    male) and 25 non-autistic participants (8 female, 17 male), 51 in all.
+  source: Methods, Participants, paragraph 3
+  quote: The analyzed sample consisted of data from 26 autistic (9 identified as female, 17 as
+    male) and 25 non-autistic individuals (8 identified as female, 17 as male).
+  data: dataset
+  expected:
+  - quantity: autistic participants analysed
+    value: 26
+    tolerance: 0
+  - quantity: non-autistic participants analysed
+    value: 25
+    tolerance: 0
+  criterion: Counts of participants are exact, so the tolerance is zero. Reproduced when the
+    data used for the group analyses hold 26 autistic and 25 non-autistic participants, as in
+    the 51-row design sync.mat of the paper's code (26 rows in one group column, 25 in the
+    other).
+- id: table1-groups-matched-age-iq
+  statement: The groups are matched for age and IQ. Age (35 against 34.8 years), nonverbal IQ
+    (CFT-20-R, 111 against 120.08) and verbal IQ (MWT-B, 110.96 against 117.4) give log Bayes
+    factors BF10 of -1.240, -0.202 and -0.259, none supporting a group difference.
+  source: Methods, Participants, paragraph 3; Table 1
+  quote: Groups were matched for age and IQ but expectedly differed in social traits and motor
+    coordination
+  data: dataset
+  expected:
+  - quantity: log BF10, age (Bayesian Mann-Whitney U)
+    value: -1.240
+    tolerance: 0.15
+  - quantity: log BF10, CFT-20-R (Bayesian t-test)
+    value: -0.202
+    tolerance: 0.0202
+  - quantity: log BF10, MWT-B (Bayesian Mann-Whitney U)
+    value: -0.259
+    tolerance: 0.15
+  - quantity: mean age, autistic
+    value: 35
+    tolerance: 3.5
+    unit: years
+  - quantity: mean age, non-autistic
+    value: 34.8
+    tolerance: 3.48
+    unit: years
+  criterion: As in the Table 1 legend and Methods, a Bayesian Mann-Whitney U test for age and
+    MWT-B and a Bayesian independent samples t-test for CFT-20-R, in JASP 0.17.2.1, log being the
+    natural log JASP reports. The priors are not stated; JASP's defaults (Cauchy prior width
+    0.707) are a standard choice. The Mann-Whitney Bayes factor is estimated by sampling (data
+    augmentation), so runs differ; its tolerance is 0.15 log units, chosen here for that reason,
+    and 10% elsewhere. Reproduced when all three log BF10 are below zero and within tolerance;
+    partially reproduced when all three are below zero but a value is outside tolerance.
+- id: table1-groups-differ-aq-adc
+  statement: The groups differ in autistic traits (AQ, 35.58 against 16.04) and motor
+    coordination (ADC, 58.92 against 18), with log BF10 of 7.298 and 25.115.
+  source: Methods, Participants, paragraph 3; Table 1
+  quote: Groups were matched for age and IQ but expectedly differed in social traits and motor
+    coordination
+  data: dataset
+  expected:
+  - quantity: log BF10, AQ (Bayesian Mann-Whitney U)
+    value: 7.298
+    tolerance: 0.7298
+  - quantity: log BF10, ADC (Bayesian t-test)
+    value: 25.115
+    tolerance: 2.5115
+  - quantity: mean AQ, autistic
+    value: 35.58
+    tolerance: 3.558
+  - quantity: mean AQ, non-autistic
+    value: 16.04
+    tolerance: 1.604
+  - quantity: mean ADC, autistic
+    value: 58.92
+    tolerance: 5.892
+  - quantity: mean ADC, non-autistic
+    value: 18
+    tolerance: 1.8
+  criterion: Tests as in table1-groups-matched-age-iq (Bayesian Mann-Whitney U for AQ, Bayesian
+    t-test for ADC, JASP defaults as a standard choice). Reproduced when both log BF10 and the
+    four means are within tolerance; partially reproduced when both log BF10 exceed 1 (strong
+    evidence on the Jeffreys scheme the Methods cite) with autistic means higher but a value is
+    outside tolerance.
+- id: roi-ips-modulation
+  statement: In the ROI analysis of the pooled sample, the IPS of the observed videos positively
+    modulates activation in the lateral occipital temporal cortex (LOC, MTG), the IPL (SMG, AG),
+    the frontal gyri (IFG, MFG, SFG), premotor areas (SMA, precentral and postcentral gyri into
+    the SPL) and the right superior temporal area, in ten clusters, the largest in right LOC
+    (1917 voxels, peak t = 5.95 at 46, -68, 6).
+  source: Results, ROI Analysis, paragraph 1; Figure 2; Table 2 (Interpersonal synchrony (IPS)
+    modulation)
+  quote: Behavioral IPS as observed in the video vignettes significantly modulated activation in
+    the lateral occipital temporal cortex (LOTC; including the LOC and MTG), IPL (SMG, AG), frontal
+    gyri (IFG, MFG, SFG), pre-motor areas (SMA, precentral, and postcentral gyri extending into
+    the superior parietal lobe [SPL]), and the right superior temporal area (STG/STS)
+  statistics:
+  - test: one-sample t-test, FSL randomise, 5000 permutations, cluster mass
+    p: 0.05
+    p_relation: "<"
+    corrected: cluster-mass permutation (family-wise)
+    n: 51 participants, pooled
+  data: dataset
+  expected:
+  - quantity: significant clusters in Table 2, IPS modulation
+    value: 10
+    tolerance: 1
+  - quantity: right LOC cluster size
+    value: 1917
+    tolerance: 191.7
+    unit: voxels
+  - quantity: right LOC cluster peak t
+    value: 5.95
+    tolerance: 0.595
+  - quantity: right IFG pars opercularis cluster size
+    value: 1245
+    tolerance: 124.5
+    unit: voxels
+  - quantity: right IFG pars opercularis cluster peak t
+    value: 5.43
+    tolerance: 0.543
+  criterion: Subject-level cope1 (IPS modulator) of the 51 participants, one-sample test with
+    randomise in the ROI mask, contrast [1], -C 3.1, 5000 permutations, clusters at corrected p <
+    0.05, as in hyp/3c_run_randomise_ostt.bash (details S and V of the header). The ten Table 2
+    clusters are right LOC (1917, t 5.95, 46 -68 6), right IFG pars opercularis (1245, 5.43, 42
+    16 28), left LOC (389, 5.28, -50 -70 8), left MFG (171, 4.93, -36 20 26), left precentral
+    gyrus (403, 4.70, -20 -12 64), right SMA (500, 4.68, 10 2 52), right STG (279, 4.57, 50 -16
+    -8), right postcentral gyrus (163, 4.32, 32 -32 46), left postcentral gyrus (87, 4.30, -42
+    -36 50) and left parietal operculum (92, 3.83, -58 -40 26). Clusters are matched under
+    detail C. Reproduced when at least 8 of the 10 are found, the expected values are within
+    tolerance, and no large significant cluster (over 100 voxels) lies outside the regions the
+    statement names; partially reproduced when 5 to 7 are found. The Results also say "All
+    modulations were present in both hemispheres", which Table 2 contradicts for the superior
+    temporal cluster (right only); the statement follows the table, and the hemispheres found
+    are reported.
+- id: roi-ips-no-group-difference
+  statement: In the ROI analysis the IPS modulation of activation does not differ between
+    autistic and non-autistic participants, in either direction.
+  source: Results, ROI Analysis, paragraph 2
+  quote: In contrast to our expectation though, the effect of IPS that was observed on neural
+    activation did not differ between autistic and non-autistic participants.
+  statistics:
+  - test: unpaired t-test, FSL randomise, 5000 permutations, cluster mass
+    p: 0.05
+    p_relation: "<"
+    corrected: cluster-mass permutation (family-wise)
+    n: 26 autistic and 25 non-autistic participants
+  data: dataset
+  criterion: A claim of absence, judged on the paper's test. Subject-level cope1, unpaired test
+    with sync.mat and sync.con (contrasts non-autistic > autistic and autistic > non-autistic),
+    in the ROI mask, -C 3.1, 5000 permutations, as in hyp/3c_run_randomise_uptt.bash. Reproduced
+    when no cluster reaches corrected p < 0.05 in either contrast; not reproduced when one does.
+    The maximum t and the smallest corrected cluster p of each contrast are reported either way
+    (detail S).
+- id: roi-task-nonautistic-greater
+  statement: Regardless of IPS, non-autistic participants show more task activation than
+    autistic participants in the ROI analysis, in three right-hemisphere clusters, MFG (174
+    voxels, t = 5.08 at 38, 22, 26), STG extending into MTG (105 voxels, t = 4.54 at 48, -18,
+    -6) and AG (164 voxels, t = 4.53 at 56, -46, 22).
+  source: Results, ROI Analysis, paragraph 3; Figure 3; Table 2 (Non-autistic > autistic)
+  quote: Moreover, there was increased neural activation in the right middle frontal gyrus (MFG),
+    angular gyrus (AG), and the STG, for non-autistic compared with autistic participants viewing
+    the social interactions, regardless of IPS
+  statistics:
+  - test: unpaired t-test, FSL randomise, 5000 permutations, cluster mass
+    p: 0.05
+    p_relation: "<"
+    corrected: cluster-mass permutation (family-wise)
+    n: 26 autistic and 25 non-autistic participants
+  data: dataset
+  expected:
+  - quantity: significant clusters, non-autistic > autistic, task, ROI
+    value: 3
+    tolerance: 0
+  - quantity: right MFG cluster size
+    value: 174
+    tolerance: 17.4
+    unit: voxels
+  - quantity: right MFG cluster peak t
+    value: 5.08
+    tolerance: 0.508
+  - quantity: right STG cluster size
+    value: 105
+    tolerance: 10.5
+    unit: voxels
+  - quantity: right STG cluster peak t
+    value: 4.54
+    tolerance: 0.454
+  - quantity: right AG cluster size
+    value: 164
+    tolerance: 16.4
+    unit: voxels
+  - quantity: right AG cluster peak t
+    value: 4.53
+    tolerance: 0.453
+  criterion: Subject-level cope2 (the task regressor without modulator; the Methods' "effect of
+    task", and cope2 in hyp/3c_run_randomise_uptt.bash), unpaired test with sync.mat, contrast
+    TD-ASD [1 -1], in the ROI mask, -C 3.1, 5000 permutations, corrected p < 0.05 (details C, S,
+    V). The cluster count is exact, so its tolerance is zero. Reproduced when the three clusters
+    are found in the right hemisphere and the sizes and peak t are within tolerance; partially
+    reproduced when all three are found but a value is outside tolerance, or when two are found.
+- id: roi-task-no-autistic-greater
+  statement: In the ROI analysis no region shows more task activation in autistic than in
+    non-autistic participants.
+  source: Figure 3 legend; Table 2 (Autistic > non-autistic)
+  quote: There were no significant clusters in the autistic > non-autistic contrast.
+  statistics:
+  - test: unpaired t-test, FSL randomise, 5000 permutations, cluster mass
+    p: 0.05
+    p_relation: "<"
+    corrected: cluster-mass permutation (family-wise)
+    n: 26 autistic and 25 non-autistic participants
+  data: dataset
+  criterion: A claim of absence, judged on the paper's test. Subject-level cope2, contrast
+    ASD-TD [-1 1] of sync.con, ROI mask, -C 3.1, 5000 permutations. Reproduced when no cluster
+    reaches corrected p < 0.05; not reproduced when one does. The maximum t and smallest
+    corrected cluster p are reported (detail S).
+- id: wb-ips-modulation
+  statement: The whole-brain analysis of IPS modulation gives activation similar to the ROI
+    analysis, with further clusters in the bilateral SPL and the parietal operculum extending
+    into the right precuneus, in nine clusters, the largest in right LOC (2142 voxels, peak t =
+    5.95) and the highest peak in left LOC (t = 6.29 at -40, -74, 4).
+  source: Results, Whole Brain Analysis, paragraph 1; Figure 4; Supporting Information S7, Table
+    S7.1 (Interpersonal Synchrony (IPS))
+  quote: For IPS modulation, the whole brain analysis yielded similar activation to the ROI
+    analysis but revealed distinct clusters of activation encompassing the bilateral SPL and
+    additionally the parietal operculum, extending into part of the right precuneus
+  statistics:
+  - test: one-sample t-test, FSL randomise, 5000 permutations, cluster mass
+    p: 0.05
+    p_relation: "<"
+    corrected: cluster-mass permutation (family-wise)
+    n: 51 participants, pooled
+  data: dataset
+  expected:
+  - quantity: significant clusters in Table S7.1, IPS
+    value: 9
+    tolerance: 1
+  - quantity: right LOC cluster size
+    value: 2142
+    tolerance: 214.2
+    unit: voxels
+  - quantity: left LOC cluster size
+    value: 1031
+    tolerance: 103.1
+    unit: voxels
+  - quantity: left LOC cluster peak t
+    value: 6.29
+    tolerance: 0.629
+  - quantity: right IFG pars opercularis cluster size
+    value: 1862
+    tolerance: 186.2
+    unit: voxels
+  criterion: Subject-level cope1, one-sample test with randomise without a mask, contrast [1],
+    -C 3.1, 5000 permutations, corrected p < 0.05, as in exp/sync/4c_run_randomise_ostt.bash
+    (details C, S, V). The nine Table S7.1 clusters are left LOC (1031, t 6.29, -40 -74 4), right
+    LOC (2142, 5.95, 46 -68 6), left SPL (789, 5.57, -18 -56 66), right IFG pars opercularis
+    (1862, 5.43, 42 16 28), left MFG (217, 4.93, -36 20 26), left SFG (538, 4.87, -20 -10 64),
+    right STG (448, 4.79, 52 4 -16), right SMA (592, 4.68, 10 2 52) and right SPL (392, 4.47, 22
+    -54 76, with a right precuneus maximum at 12 -48 59). Reproduced when at least 7 of the 9
+    are found, both SPL clusters among them, and the expected values are within tolerance;
+    partially reproduced when 5 or 6 are found or an SPL cluster is missing.
+- id: wb-task-nonautistic-greater-mfg
+  statement: In the whole-brain analysis non-autistic participants show more task activation
+    than autistic participants in one cluster, the right MFG (189 voxels, t = 5.08 at 38, 22,
+    26), and no region shows the reverse.
+  source: Results, Whole Brain Analysis, paragraph 1; Figure 4 legend; Supporting Information
+    S7, Table S7.1 (Non-autistic > Autistic)
+  quote: The main effect of group demonstrated increased activation of the MFG for non-autistic
+    compared with autistic participants while observing social interactions.
+  statistics:
+  - test: unpaired t-test, FSL randomise, 5000 permutations, cluster mass
+    p: 0.05
+    p_relation: "<"
+    corrected: cluster-mass permutation (family-wise)
+    n: 26 autistic and 25 non-autistic participants
+  data: dataset
+  expected:
+  - quantity: significant clusters, non-autistic > autistic, task, whole brain
+    value: 1
+    tolerance: 0
+  - quantity: right MFG cluster size
+    value: 189
+    tolerance: 18.9
+    unit: voxels
+  - quantity: right MFG cluster peak t
+    value: 5.08
+    tolerance: 0.508
+  criterion: Subject-level cope2, unpaired test with sync.mat and sync.con in the mask built
+    from the subject masks, -C 3.1, 5000 permutations, corrected p < 0.05, as in
+    exp/sync/4c_run_randomise_uptt.bash (details C, S, V). Reproduced when the TD-ASD contrast
+    gives the right MFG cluster alone with size and peak t within tolerance, and the ASD-TD
+    contrast gives no cluster at corrected p < 0.05 (the absence is judged on that test as
+    written); partially reproduced when the MFG cluster is found with other clusters or a value
+    outside tolerance. Not reproduced when the MFG cluster is not found or the ASD-TD contrast
+    has a cluster.
+- id: wb-ips-no-group-difference
+  statement: In the whole-brain analysis, as in the ROI analysis, the IPS modulation of
+    activation does not differ between autistic and non-autistic participants.
+  source: Results, Whole Brain Analysis, paragraph 1
+  quote: As in the ROI analysis, there was no interaction effect, wherein the neural processing
+    of IPS in social interaction perception did not differ between autistic and non-autistic
+    participants.
+  statistics:
+  - test: unpaired t-test, FSL randomise, 5000 permutations, cluster mass
+    p: 0.05
+    p_relation: "<"
+    corrected: cluster-mass permutation (family-wise)
+    n: 26 autistic and 25 non-autistic participants
+  data: dataset
+  criterion: A claim of absence, judged on the paper's test. Subject-level cope1, unpaired test
+    with sync.mat and sync.con (both directions) in the mask built from the subject masks, -C
+    3.1, 5000 permutations, as in exp/sync/4c_run_randomise_uptt.bash. Reproduced when no cluster
+    reaches corrected p < 0.05 in either contrast; not reproduced when one does. The maximum t and
+    smallest corrected cluster p are reported (detail S).
+- id: wb-no-association-with-produced-ips
+  statement: The neural correlates of observed IPS are not associated with the IPS the same
+    participants produced in a conversation task, in the pooled sample, and the association does
+    not differ between groups.
+  source: Results, Whole Brain Analysis, paragraph 1; Methods, Behavioral and fMRI Analysis,
+    paragraph 2
+  quote: We also found no association between the neural correlates of observed IPS and the
+    behavioral execution of IPS in the pooled sample and no differences between groups.
+  data: elsewhere
+  where: The produced IPS of the conversation task of Bierlich, Scheel, et al. (2024); the paper
+    gives no archive or identifier for it.
+  criterion: Uses the IPS each participant produced with a confederate in the conversation task
+    of Bierlich, Scheel, et al. (2024), computed as for the stimuli (Methods, Experimental Design
+    and Procedure, paragraph 4); the paper does not say where those values are deposited, and
+    the scripts read hold no script for this analysis. A claim of absence, judged on the paper's
+    test, which the Methods describe only as a whole-brain model of the association "both within
+    the pooled sample and between groups"; cluster-mass randomise with -C 3.1 and 5000
+    permutations as in the other whole-brain tests is assumed from the Methods' group-level
+    paragraph. Open, the design. Readings (a) subject-level cope1 regressed on the demeaned
+    produced IPS in the pooled sample, contrasts positive and negative slope, and for the group
+    difference a design with a separate demeaned slope per group, contrasts of the slope
+    difference in both directions; (b) as (a) with the group means also in the pooled model. The
+    claim is reproduced when no reading gives a cluster at corrected p < 0.05 for any of these
+    contrasts, and not reproduced when the reading the paper best supports, (a), does. Which
+    produced IPS value enters (the dyad's IPS over the whole conversation) is not stated beyond
+    the citation; the value Bierlich, Scheel, et al. (2024) report per dyad is the reading.
+- id: task-effect-pooled
+  statement: In the pooled sample, watching the videos (task, without IPS modulation) activates
+    the bilateral occipital cortex and LOC, the bilateral temporal fusiform cortex and right ITG,
+    extending into the bilateral SMG and right AG, the bilateral IFG, right MFG and frontal pole,
+    and the right STG, in five clusters, the largest in right LOC (8457 voxels, peak t = 15.16 at
+    48, -70, 2).
+  source: Results, Effects of Task and Stimuli, paragraph 1; Supporting Information S8, Table
+    S8.1 and Figure S8.1
+  quote: As a sanity check, we assessed the effect of task (no modulation of behavioral IPS that
+    was observed in the video vignettes as assessed using a pooled sample) and found activation in
+    the expected visual processing regions including the bilateral occipital and LOC
+  statistics:
+  - test: one-sample t-test, FSL randomise, 5000 permutations, cluster mass
+    p: 0.05
+    p_relation: "<"
+    corrected: cluster-mass permutation (family-wise)
+    n: 51 participants, pooled
+  data: dataset
+  expected:
+  - quantity: significant clusters in Table S8.1
+    value: 5
+    tolerance: 1
+  - quantity: right LOC cluster size
+    value: 8457
+    tolerance: 845.7
+    unit: voxels
+  - quantity: right LOC cluster peak t
+    value: 15.16
+    tolerance: 1.516
+  - quantity: left LOC cluster size
+    value: 5376
+    tolerance: 537.6
+    unit: voxels
+  - quantity: left LOC cluster peak t
+    value: 14.00
+    tolerance: 1.4
+  - quantity: right IFG pars opercularis cluster size
+    value: 2669
+    tolerance: 266.9
+    unit: voxels
+  - quantity: right STG cluster size
+    value: 409
+    tolerance: 40.9
+    unit: voxels
+  criterion: Subject-level cope2, randomise -1 (one-sample) without a mask, -C 3.1, 5000
+    permutations, corrected p < 0.05, as in ctrl/6c_run_randomise.bash (details C, S, V). The
+    five Table S8.1 clusters are right LOC (8457, t 15.16, 48 -70 2), left LOC (5376, 14.00, -46
+    -78 8), right IFG pars opercularis (2669, 8.38, 44 16 26), right STG (409, 6.29, 50 -8 -10)
+    and left IFG pars triangularis (394, 5.27; its printed coordinate, 17 76 49, is not a
+    plausible MNI coordinate for that region and is matched by label only, with maxima in left
+    IFG pars opercularis at -42 12 26 and left MFG at -46 19 26). Reproduced when the five are
+    found and the expected values are within tolerance; partially reproduced when four are found.
+- id: dyad-composition-no-effect
+  statement: The dyad composition of the observed videos (mixed against non-autistic dyads) has
+    no effect on activation, in either direction, and its effect does not differ between
+    autistic and non-autistic participants.
+  source: Results, Effects of Task and Stimuli, paragraph 2; Discussion, paragraph 14
+  quote: We found similar neural activation between the stimuli with respect to dyad composition
+    (mixed > non-autistic, non-autistic > mixed), which was also comparable for autistic and
+    non-autistic participants
+  data: dataset
+  criterion: A claim of absence, judged on the paper's test. Subject-level model
+    subj-settings_dyad-type.fsf, cope3 (mixed > non-autistic dyads) and cope4 (non-autistic >
+    mixed); for each, a whole-brain one-sample test of the pooled sample and an unpaired test of
+    the groups (both directions, dyad-type.mat and dyad-type.con), randomise with 5000
+    permutations. The Methods say cluster-mass thresholding was used for the group analyses, so
+    the main test is cluster mass with -C 3.1 as in the other analyses; the paper's code
+    (exp/dyad-type/5c scripts) uses TFCE (-T) and is run as a variant. Reproduced when no
+    cluster reaches corrected p < 0.05 in any of the six tests under cluster mass; not
+    reproduced when one does. The TFCE variant's result and the maximum t of each test are
+    reported.
+- id: tfce-cluster-leakage
+  statement: With TFCE in place of cluster-mass thresholding, the whole-brain analysis gives one
+    very large significant cluster (38018 voxels, maximum 6.29), which the authors read as
+    cluster leakage and which led them to use cluster mass.
+  source: Supporting Information S4, paragraph 1 and Table S4.1
+  quote: Table S4.1. A cluster table demonstrating a single surviving cluster from the whole brain
+    analysis using TFCE, demonstrating cluster leakage.
+  data: dataset
+  expected:
+  - quantity: largest TFCE cluster size
+    value: 38018
+    tolerance: 3801.8
+    unit: voxels
+  - quantity: maximum in the largest TFCE cluster
+    value: 6.29
+    tolerance: 0.629
+  criterion: The paper does not say which contrast Table S4.1 is from. Its maximum, 6.29, equals
+    the peak t of the whole-brain IPS modulation test (Table S7.1, left LOC), so it is read as the
+    whole-brain one-sample test of cope1. The table lists three rows (38018, 57 and 6 voxels)
+    under a caption that speaks of a single surviving cluster; the statement follows the
+    largest. Subject-level cope1, one-sample whole-brain randomise with -T (TFCE, default
+    parameters as no others are given) and 5000 permutations, TFCE-corrected p < 0.05, clusters
+    of the thresholded t-map from FSL cluster (details S, V). Reproduced when the largest
+    cluster is within tolerance and holds most of the significant voxels; partially reproduced
+    when the largest cluster is more than five times the largest cluster-mass cluster of
+    wb-ips-modulation but outside tolerance.
+  depends_on:
+  - wb-ips-modulation
+- id: ratings-ips-effect
+  statement: The IPS of the observed videos has a positive but not credible effect on
+    naturalness ratings (estimate 0.26, posterior probability 0.76).
+  source: Results, Behavioral Ratings, paragraph 1; Figure 5
+  quote: the Bayesian mixed model revealed that the behavioral IPS that was observed had a
+    positive effect on the ratings, although, against our expectation, the evidence was not
+    sufficiently credible (estimate = 0.26; posterior probability = 0.76)
+  data: dataset
+  expected:
+  - quantity: IPS coefficient (posterior estimate)
+    value: 0.26
+    tolerance: 0.026
+  - quantity: posterior probability that the IPS coefficient is above 0
+    value: 0.76
+    tolerance: 0.076
+  criterion: The model of 4_brms_analysis.R, which matches the Methods. Ratings of 1 to 4 with
+    missed responses (rating 0) removed; brms, cumulative probit, formula resp ~ 1 + group +
+    sync_cent + group:sync_cent + mq_cent + (1 | ID), with group sum-coded (contr.sum) and IPS
+    and motion quantity centered; priors normal(-0.67, 1), normal(0, 1) and normal(0.67, 1) on
+    the three intercepts, normal(0, 1) on the coefficients and on the random-intercept SD; 4
+    chains, 6000 iterations, 1500 warm-up, init 0.1. The estimate is the posterior mean of
+    b_sync_cent; the posterior probability is that of hypothesis(mod, "sync_cent > 0"). The seed
+    is not given; a standard choice is used. The simulation-based calibration step is not part
+    of the result. Reproduced when both values are within tolerance and the posterior
+    probability is below 0.95 (not credible at the code's default alpha 0.05); partially
+    reproduced when the probability is between 0.5 and 0.95 but a value is outside tolerance.
+- id: ratings-group-effect
+  statement: Autistic participants rate the videos as more natural than non-autistic
+    participants, but the evidence is not credible (estimate 0.15, posterior probability 0.94).
+  source: Results, Behavioral Ratings, paragraph 1; Figure 5
+  quote: Visually, autistic participants reported higher ratings than non-autistic participants;
+    however, the evidence was not sufficiently credible to support a group difference (estimate =
+    0.15; posterior probability = 0.94)
+  data: dataset
+  expected:
+  - quantity: group coefficient, autistic level, sum-coded (posterior estimate)
+    value: 0.15
+    tolerance: 0.015
+  - quantity: posterior probability that the autistic group coefficient is above 0
+    value: 0.94
+    tolerance: 0.094
+  criterion: The model of ratings-ips-effect. The coefficient is b_group1 of the sum-coded group
+    factor, which the code's figure labels "Autistic" (so group1 is the autistic level and the
+    coefficient is half the autistic minus non-autistic difference on the latent scale); the
+    posterior probability is that of hypothesis(mod, "group1 > 0", alpha = 0.025). Reproduced
+    when both values are within tolerance and the probability is below 0.975 (not credible at
+    the code's two-sided alpha); partially reproduced when the estimate is positive and the
+    probability below 0.975 but a value is outside tolerance.
+  depends_on:
+  - ratings-ips-effect
+- id: ratings-interaction
+  statement: The interaction of diagnostic group and observed IPS does not influence the ratings
+    (estimate -0.16, posterior probability 0.31).
+  source: Results, Behavioral Ratings, paragraph 1; Figure 5
+  quote: The interaction effect of diagnostic group and observed behavioral IPS did not influence
+    the ratings (estimate = -0.16; posterior probability = 0.31).
+  data: dataset
+  expected:
+  - quantity: group by IPS interaction coefficient (posterior estimate)
+    value: -0.16
+    tolerance: 0.016
+  - quantity: posterior probability that the interaction coefficient is above 0
+    value: 0.31
+    tolerance: 0.031
+  criterion: The model of ratings-ips-effect; the coefficient is b_group1:sync_cent and the
+    probability that of hypothesis(mod, "group1:sync_cent > 0"). Reproduced when both values are
+    within tolerance and the probability lies between 0.05 and 0.95 (not credible in either
+    direction); partially reproduced when the probability lies in that range but a value is
+    outside tolerance.
+  depends_on:
+  - ratings-ips-effect
+- id: structural-no-group-difference
+  statement: Grey and white matter volumes of the Juelich atlas regions, corrected for
+    intracranial volume, do not differ between autistic and non-autistic participants after FDR
+    correction.
+  source: Supporting Information S6, paragraph 1
+  quote: The intracranial volume (ICV) corrected values of grey matter and white matter for each
+    region were compared using unpaired t-tests. No regions significantly differed, following
+    multiple comparisons (FDR correction).
+  statistics:
+  - test: unpaired t-tests per region, NAMNIs pipeline, Juelich Brain Atlas
+    p: 0.05
+    p_relation: "<"
+    corrected: FDR
+    n: 26 autistic and 25 non-autistic participants
+  data: dataset
+  criterion: A claim of absence, judged on the paper's test. Regional grey and white matter
+    values from the NAMNIs pipeline (Karali et al. 2021) with the Juelich Brain Atlas, corrected
+    for ICV, compared by unpaired t-tests with FDR correction. The FDR level and procedure are
+    not stated; Benjamini-Hochberg at q = 0.05 over all regions and both tissues is a standard
+    choice. How ICV correction is done is not stated (readings (a) value divided by ICV; (b)
+    residuals of a regression on ICV). Reproduced when no region survives under the readings,
+    not reproduced when one does under reading (a), the one the paper's "ICV corrected values"
+    best supports. The smallest corrected p is reported. Needs the T1-weighted scans or the
+    NAMNIs outputs.
