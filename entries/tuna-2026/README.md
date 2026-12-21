@@ -18,7 +18,7 @@ nucleus reuniens. The behaviour and grooming data are not in it.
 | Baseline: no PLV difference before stimulation or with the laser off (Fig. 4K-L) | Reproduced |
 | Extinction: group effect on 8-Hz PLV (ART ANOVA, Fig. 5K-L) | Reproduced |
 | Baseline: PLV above the null in both groups, more in ChR2 (Fig. 4I-J) | Reproduced |
-| Extinction, first block: the same (Fig. 5I-J) | Reproduced |
+| Extinction, first block: the same (Fig. 5I-J) | Partially reproduced |
 | Synchrony sustained over the 20-s stimulation in ChR2, not mCherry (Fig. S4-S5) | Partially reproduced |
 | Behaviour and grooming (Fig. 1, Tables S1-S3; twelve claims) | Blocked: data missing |
 
@@ -28,7 +28,12 @@ reasoning and the differences from the paper's method.
 The paper analyses one channel per region and does not say which, and the channel rows of its
 code cannot be mapped to the dandiset's channels. Every channel and channel pair was therefore
 analysed, and each outcome rests on the assumption that a region's result is the one most of its
-channels give. The counts are in the notebook. The record, with the reasons and the differences
+channels give. The counts are in the notebook, with each outcome under three other readings
+(every channel, any channel, and each animal's average over a region's channels); the two claims
+of absence do not hold under the last two. For the phase-locking null the circular shift is
+adopted from the two readings of the paper's unpublished shuffling function. A calibration on
+segments without light shows that the power null, read as a permutation of 200 segments, gives
+ChR2 z above 1.68 without stimulation. The record, with the reasons and the differences
 from the paper's method, is [`attempts/tuna-2026-01.yaml`](../../attempts/tuna-2026-01.yaml).
 
 Checks made on the data: subjects, groups and sexes against the paper; the order of the 8-Hz and

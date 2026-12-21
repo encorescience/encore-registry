@@ -35,7 +35,13 @@ Where the parameters come from:
   permuted, and the normalized 8-Hz power recomputed, 1000 times. `null_power` computes the
   Welch estimate only at the frequencies needed (2 to 12 Hz on the nfft = 2^15 grid) from the
   signal low-pass filtered and resampled to 100 Hz, a numerical shortcut that cannot change
-  a result; the notebook prints its agreement with the full computation.
+  a result; the notebook prints its agreement with the full computation. `process_session`
+  also keeps 10-s segments without light (the start of each laser-off period and five pieces
+  of the pre-stimulation baseline) to calibrate this null.
+- Null distributions of PLV (claims file, from PLV_permut.m): readings (a) a random circular
+  shift and (b) a permutation of 200 equal segments of the mPFC phase. The notebook adopts (a)
+  as an assumption: PLV_permut.m describes shuffle_esc as a circular shift, and the Methods
+  speak of "shuffling insertion across 200 segments".
 - Phase (Methods 2.3): band-pass 7.5 to 8.5 Hz with an EEGLAB eegfilt-style FIR (firls,
   order 3 * fix(fs / 7.5), transition 15%, zero phase), Hilbert phase, per segment.
   scipy's firls needs an odd number of taps, so the order is rounded up to an even 400; this
@@ -437,7 +443,7 @@ def process_session(url: str, channels=range(1, 33)) -> dict:
     tc_trials = [t for t in (list(range(5)) + list(range(40, 45))) if t < n_on] if ext else []
     light = info["bouts"]["start_time"].to_numpy() if ext else None
     out = dict(info=info, periods=per, channels=list(channels), power={}, power50={},
-               spec={}, dec_on={}, null_trials=null_trials, tc_trials=tc_trials)
+               spec={}, dec_on={}, dec_cal={}, null_trials=null_trials, tc_trials=tc_trials)
     phases, expo = {}, {}
     out["snip"], out["itc"] = {}, {}
     b = info["bouts"]
@@ -463,7 +469,15 @@ def process_session(url: str, channels=range(1, 33)) -> dict:
                 out["spec"].setdefault("on_all", {})[ch] = pn.mean(axis=0)
                 out["spec"].setdefault("on_block1", {})[ch] = pn[:5].mean(axis=0)
                 out["dec_on"][ch] = decimate(segs).astype(np.float32)
+            if name == "off" and not ext:
+                # calibration of the power null without stimulation: the first 10 s of each
+                # laser-off period, the length of a laser-on segment
+                out["dec_cal"].setdefault("off", {})[ch] = decimate(segs[:, :int(ON_S * FS)]).astype(np.float32)
             if name == "pre":
+                if not ext:
+                    # the same from five 10-s pieces of the pre-stimulation baseline
+                    pieces = segs[0, :5 * int(ON_S * FS)].reshape(5, -1)
+                    out["dec_cal"].setdefault("pre", {})[ch] = decimate(pieces).astype(np.float32)
                 out["spec"].setdefault("pre", {})[ch] = pn[0]
             if name in ("on", "off", "pre"):
                 phases.setdefault(name, {})[ch] = phase(segs).astype(np.float32)
@@ -477,7 +491,7 @@ def process_session(url: str, channels=range(1, 33)) -> dict:
         out["freq"] = fq
     mpfc = [c for c in channels if c <= 16]
     hpc = [c for c in channels if c >= 17]
-    pairs = [(m, h) for m in mpfc for h in hpc] + [(3, 15), (1, 15)]
+    pairs = [(m, h) for m in mpfc for h in hpc]
     out["pairs"] = pairs
     out["plv"] = {}
     for name in ("on", "off", "pre"):
