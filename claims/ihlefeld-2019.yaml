@@ -63,8 +63,12 @@
 #       11 values, intensity 7.91 dB over 5 values). The scaling changes the size of αx1, αx2
 #       and αy1. Whether PTA is scaled is not said: the text scales only ITD and intensity, so
 #       PTA enters unscaled (reading a), with centred or z-scored PTA as variants.
-#   O2. Intensity. The stimulus intensity in dB SL (5 to 25) is the reading the Methods give;
-#       nominal dB SL is the only value the paper reports per trial.
+#   O2. Intensity. (a) The stimulus intensity in dB SL (5 to 25), the levels the Testing
+#       section names; (b) the presented level in dB SPL (dB SL plus the listener's threshold
+#       for that half session), since the note to Tables 1 and 2 calls αy1 the weight of the
+#       "acoustic sound intensity of the auditory target", set against PTA for audibility.
+#       Reading (b) needs the measured thresholds in the data; O1 applies to it as well. O2
+#       is run in every claim that fits the NLME, alongside O1 and O3.
 #   O3. Asymptote term. Equation 1 as printed has no fixed term in the numerator besides PTA
 #       and intensity, while nlme random effects have zero mean. Readings: (a) Equation 1 as
 #       printed; (b) Equation 1 with a fixed intercept αy0 added to the numerator. The deposited
@@ -97,7 +101,8 @@ claims:
     difference is taken from the curve at the reference level. The paper gives no test, and
     two details are open. The reference level is 80 dB SPL in the legend, but the Methods
     simulate 10 to 70 dB SPL; the readings are 70 dB SPL (the highest simulated) or 80 dB SPL
-    if the code simulates it. "Does not change" is read as (a) no monotonic trend, Spearman
+    if the code simulates it. The paper gives no test or threshold for "does not change", so
+    the two readings below are choices, not the paper's. It is read as (a) no monotonic trend, Spearman
     correlation between level and RMS difference with p >= 0.05 over the simulated levels, or
     (b) the RMS difference at the lowest level within two standard errors (over repetitions) of
     that at the next lowest. Reproduced when, under one reading, the RMS difference does not
@@ -117,8 +122,9 @@ claims:
   criterion: Run the rate model as the Methods (Models, paragraphs 5 and 6) and the deposited
     Matlab code give it (81 simulated units, sigmoidal rate functions with threshold 0 to 10 dB
     SPL and spontaneous rate 2 to 10 spikes/s, contra minus ipsi rate, maximum likelihood
-    decoding, 100 bootstrap samples); the seed is a standard choice. The paper gives no test.
-    Reproduced when (1) the slope of mean predicted laterality against ITD (least squares over
+    decoding, 100 bootstrap samples); the seed is a standard choice. The paper gives no test,
+    and does not say which intensities Figure 1D plots; the slope comparison, the Spearman
+    test and the two-standard-error band below are choices, not the paper's. Reproduced when (1) the slope of mean predicted laterality against ITD (least squares over
     -375 to 375 us) at the two lowest simulated intensities is below the slope at 80 dB SPL,
     (2) the RMS difference from the 80 dB SPL curve falls with intensity (Spearman correlation
     negative with p < 0.05 over the simulated intensities), and (3) at the two highest
@@ -127,7 +133,7 @@ claims:
 - id: training-criterion
   statement: Ten of the twelve enrolled listeners reached the training criterion (Pearson
     correlation of at least 0.9 between target ITD and matched pointer ITD in the final training
-    session); two failed (0.84 and 0.87) and were excluded.
+    session); two failed (printed as R 2 = 0.84 and 0.87) and were excluded.
   source: Materials and methods, Training, paragraph 2
   quote: Ten listeners reached criterion, suggesting that they were able to consistently report
     where they perceived the sounds based on ITD. Two of the originally recruited twelve
@@ -188,9 +194,13 @@ claims:
   quote: Perceived laterality scores increased with increasing ITD, as expected. With decreasing
     sound intensity, percepts were increasingly biased towards midline (compare order of colored
     lines, magnified in the inset of Figure 2C )
-  criterion: The paper shows this as the order of the curves in Figure 2C (circles, the mean
-    over listeners of each listener's mean score per ITD and intensity) and tests it with the
-    NLME (claim exp1-intensity-laterality). From those means, (1) the score rises with ITD at
+  criterion: The paper shows this as the order of the curves in Figure 2C and tests it with the
+    NLME (claim exp1-intensity-laterality). The text points at the "colored lines", which the
+    legend says are the NLME fits, while the circles are the raw data (the mean over listeners
+    of each listener's mean score per ITD and intensity, error bars one standard error across
+    listeners). Both are run, (i) on the raw means, (ii) on the fitted curves of the NLME of
+    the opening comment. The paper gives no threshold for either step below; the thresholds
+    are choices, not the paper's. From those curves, (1) the score rises with ITD at
     every intensity (Spearman correlation over the 11 ITDs above 0.9), and (2) the order by
     intensity is read, as the inset magnifies a lateral section, as the mean over the nonzero
     ITDs of the sign-folded score (score times the sign of ITD), under readings (a) all ten
@@ -457,3 +467,16 @@ claims:
     tolerance: 0.33
   criterion: As exp1-audibility, on the experiment 2 trials, with the same tolerance on αy2
     (half its last printed digit).
+checks:
+- date: 2026-12-21
+  kind: agent
+  model: claude-opus-5-5
+  ready: true
+  changes:
+  - Opening comment, Equation 1 checked against the Europe PMC JATS XML (disp-formula equ1); it matches, no change.
+  - Opening comment, O2 gave dB SL as the only reading; the note to Tables 1 and 2 calls αy1 the weight of the "acoustic sound intensity of the auditory target", so the presented level in dB SPL is added as reading (b), run in every NLME claim.
+  - fig1c-labelled-line-invariant, the criterion now says its two readings of "does not change" are choices, since the paper gives no test or threshold.
+  - fig1d-rate-medial-bias, the criterion now says the slope comparison, Spearman test and two-standard-error band are choices, and that the paper does not say which intensities Figure 1D plots.
+  - training-criterion, the statement now says the failed values are printed as R 2, as the text does, since the criterion is a Pearson r and the criterion reads both.
+  - fig2c-exp1-medial-bias (and fig2d-exp2-medial-bias through it), the text points at the colored lines, which the legend says are the NLME fits; the criterion read only the raw-data circles, so the fitted curves are added as a second reading, and its thresholds are marked as choices.
+  - Open, the model claims (fig1c, fig1d) and the figure-order claims (fig2c, fig2d) rest on tests and thresholds the paper does not give; an attempt has only the readings named, and the deposited Matlab and R code may settle the reference level, the simulated intensities and the variance measure (O4).
