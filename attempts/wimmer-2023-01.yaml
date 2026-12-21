@@ -1,0 +1,378 @@
+schema_version: 3
+id: wimmer-2023-01
+datasets:
+- archive: openneuro
+  id: ds004398
+  version: 1.0.0
+  doi: 10.18112/openneuro.ds004398.v1.0.0
+  relation: primary
+paper: doi:10.1073/pnas.2205211120
+date: 2026-12-21
+entry: wimmer-2023
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-5
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/50766981778
+inputs:
+- what: The trial-level reward learning behaviour of the 24 MEG participants
+    (multistep_rewlearnmeg_n24.csv, SHA-256 1b81c5c6c199ab2265004a24ca63e94c6c4470cde9cfcafdef6f049c838c6fe2),
+    its data dictionary (datadictionary.csv, 2277da6ae0931482b16f10f6aa0422d3eb0b2172fac05a4b5b59d877ce634619)
+    and participants table (participants.csv, d424129e637589299153491348a1957b5d764388237928045a198942f5c118ca),
+    each at OSF file version 1. Deposited by the paper's authors for this paper and linked from the
+    OpenNeuro dataset's ReferencesAndLinks; the paper is not yet listed on it in the registry. All
+    behavioural claims are tested on these data.
+  source: https://osf.io/szjxp/ (OSF project szjxp, files under /data/, version 1 of each, last modified
+    2022-09-07)
+- what: The authors' per-participant RL fits (multistep_rewlearning_modelfree_fits.csv,
+    multistep_rewlearning_modelbased_fits.csv, multistep_rewlearning_hybrid_fits.csv, version 1 of
+    each, SHA-256 checked in the notebook), shown as a reference beside this attempt's own fits. They
+    decide no outcome.
+  source: https://osf.io/szjxp/ (OSF project szjxp, files under /data/)
+outcomes:
+- claim: beh-reward-stay
+  outcome: reproduced
+  notebook: reproduce_wimmer_2023.ipynb
+  output: claim:beh-reward-stay
+  measured: 0.5315
+  notes: With previous reward in raw points (-4.5 to 4.5) the reward coefficient on stay choices is
+    0.5315 [0.4205 0.6426], z = 9.38, p < 0.0001, against the paper's 0.536 [0.424 0.647], z = 9.434;
+    the model has correlated random effects for all four terms and converged (largest gradient 8e-4).
+    With z-scored reward the coefficient is 1.332, outside the tolerance, so the raw reading is the
+    one that matches. With same start coded 0 and 1 in place of -1 and +1 the reward term becomes the
+    effect on different start trials, 0.5315 - 0.0341 = 0.497, still in tolerance. The
+    per-participant reward coefficient is positive in 24 of 24 participants. 3197 trials with a
+    previous same-world trial, after excluding 87 missed trials.
+  deviations:
+  - Tested on the authors' OSF trial table, not on OpenNeuro ds004398, which holds no behaviour.
+  - The logistic multilevel model is fit by a Python implementation of the Laplace approximation
+    (wimmer.LogitGLMM), the method glmmTMB uses, not by glmmTMB itself.
+  - A missed trial is one with no choice or no reward (37 without a choice, 50 more without a reward;
+    3.62 per participant against the paper's 3.75). Following the SI (Behavioral analysis, paragraph
+    1, "the previous non-missed trial was counted as the last choice") and the SI Regression section
+    ("preceding events within the same world"), the previous trial is the last non-missed trial of the
+    same world. The deposited history columns (ch1m, rew1m, shapechange) agree with these on 97.5 to
+    98.3% of trials and are not used.
+  - Same start is coded +1 and -1 (the deposited shapechange with its sign reversed); the paper does
+    not give the coding.
+- claim: beh-no-model-free-interaction
+  outcome: reproduced
+  notebook: reproduce_wimmer_2023.ipynb
+  output: claim:beh-no-model-free-interaction
+  notes: The reward by same start interaction is 0.0341 [-0.0315 0.0997], z = 1.02, p = 0.308 (paper
+    0.0313 [-0.0365 0.0991], z = 0.905, P = 0.365), not significant, so the absence holds on the
+    paper's test. The TOST rejects an effect of d = 0.6 under both conversions of O8, p = 0.0274 with
+    bounds of 0.6 x SE x sqrt(24) on the multilevel coefficient (the paper's P = 0.027) and p = 0.0206
+    by a one-sample TOST on the per-participant coefficients.
+  deviations:
+  - As beh-reward-stay (OSF data, Laplace fit in Python, missed trial rule, coding).
+  - The paper does not say how the multilevel coefficient was converted for TOSTER (O8); two
+    conversions are shown, and the outcome does not depend on them.
+- claim: beh-rt-slower-different-start
+  outcome: reproduced
+  notebook: reproduce_wimmer_2023.ipynb
+  output: claim:beh-rt-slower-different-start
+  measured: 0.0105
+  notes: Reaction time in s on different start (+1) against same start (-1), random intercept and
+    slope by participant, 0.0105 [0.0032 0.0179], z = 2.80, p = 0.0051 (paper 0.009 [0.0017 0.0163],
+    z = 2.423, P = 0.0155). Log RT gives 0.0162, p = 0.028, and the 0 and 1 coding 0.0211, p = 0.0054
+    (that fit reported no convergence in statsmodels) and for log RT 0.0325, p = 0.035.
+  deviations:
+  - The deposited rt column is centred within each participant (largest participant mean 0.001 s),
+    where the data dictionary gives 0 to 2.5 s; centring removes only the intercept and does not
+    change the coefficient.
+  - Fit with statsmodels MixedLM by maximum likelihood, not nlme's lme.
+  - The coding of the start state variable is not given; +1 and -1 is the main reading, 0 and 1 a
+    variant.
+- claim: beh-rl-model-comparison
+  outcome: reproduced
+  notebook: reproduce_wimmer_2023.ipynb
+  output: claim:beh-rl-model-comparison
+  measured:
+  - 1793.57
+  - 1514.81
+  - 1470.81
+  - 3221.62
+  - 3506.72
+  - 0.875
+  notes: Summed negative log likelihoods are 1793.57 (model-free), 1514.81 (model-based) and 1470.81
+    (hybrid), all within tolerance of Table S2. AIC is 3827.13, 3221.62 and 3229.62, BIC 4183.51,
+    3506.72 and 3657.27. The model-based BIC is the lowest, its AIC is below the hybrid's, and the
+    model-free fit is the worst. The fraction better fit by the model-based model is 0.875 against the
+    hybrid by BIC (reading a, recorded as measured), 0.792 by AIC (b) and 0.792 against the model-free
+    model by likelihood (c); all three are above 0.75 and within 0.083 of 0.83. Hybrid w median 0.86
+    [0.47 1.00] (the SI text gives 0.802 and Table S1 0.87). Eight fits ended at the inverse
+    temperature bound of 50; refit with a bound of 1000 the sums are 1791.64, 1514.69 and 1469.14 and
+    every criterion and fraction is unchanged. The authors' own fits on OSF sum to 1960.45, 1601.99
+    and 1587.65 and have fewer parameters than the SI's models; this attempt's per-participant
+    likelihoods correlate with theirs at r = 0.67, 0.94 and 0.93.
+  assumed: true
+  deviations:
+  - The model equations are taken from the SI (Reinforcement learning, equations 1 to 9). Where the
+    SI is not explicit, the reading is an assumption, stated in wimmer.rl_negloglik. The non-chosen
+    option's values in the current world (its path value and both start shapes' model-free values)
+    decay toward 0.5 by tau_alt; all values of the non-presented world decay by tau_w; the eligibility
+    update uses the path prediction error computed before the path value is updated.
+  - Fit with scipy's L-BFGS-B from a fixed grid of 8 start points, with the inverse temperature
+    bounded at 50 (O6; the SI gives [0 Inf] and fmincon). A refit at the bound of 1000 is shown.
+  - BIC uses ln(144) for every participant, as the claims file's criterion says, including the three
+    with fewer trials.
+- claim: beh-option-regression
+  outcome: partially_reproduced
+  notebook: reproduce_wimmer_2023.ipynb
+  output: claim:beh-option-regression
+  measured:
+  - 0.5211
+  - 0.463
+  notes: In the full factorial option model the reward effect on choice (previous choice by reward)
+    is 0.5211 [0.4135 0.6287], z = 9.49 (paper 0.529 [0.420 0.637], z = 9.582), and the reward by same
+    start interaction is 0.0389, z = 1.31, p = 0.191 (paper 0.036, z = 1.156, P = 0.248). The model
+    with only the choice-signed terms gives 0.5227 and p = 0.193. The per-participant model-based
+    index correlates with the hybrid w at r = 0.463, p = 0.023, positive and significant as the
+    criterion asks, but below the paper's r = 0.663 and outside its tolerance (0.597 to 0.729), so the
+    effect holds but is weaker. The TOST on the per-participant interactions gives p = 0.037, where
+    the paper reports 0.44 (equivalence not shown); the claim's statement does not rest on it.
+  assumed: true
+  deviations:
+  - The previous choice is coded +1 and -1, so the reward effect on option choice is the previous
+    choice by reward term, and the model-free interaction is the previous choice by reward by same
+    start term. The SI (Regression, paragraph 3) describes the model only in words.
+  - Eight random effects are fit without correlations; the SI allows this where the correlated
+    model does not converge ("Correlations between random effects were included when convergence was
+    achievable"), and the correlated model was not attempted for this size.
+  - The sign of the per-participant index is an assumption. The SI calls it "an index of model-based
+    behavior" and reports a positive correlation with w, which fits the interaction with start state
+    change (the deposited shapechange, +1 for a change); with the same start coding r is -0.463.
+  - Per-participant fits are the posterior mode under arm's bayesglm default priors (Cauchy 0, 2.5,
+    inputs rescaled), not arm's own EM fit (SI, Regression, last paragraph).
+  - w comes from this attempt's hybrid fits (beh-rl-model-comparison), with that claim's
+    assumptions.
+- claim: beh-world-change-cost
+  outcome: reproduced
+  notebook: reproduce_wimmer_2023.ipynb
+  output: claim:beh-world-change-cost
+  measured: -0.0471
+  notes: The reward by world change interaction is -0.0471 [-0.0869 -0.0073], z = -2.32, p = 0.020 in
+    the stay model (reading a) and -0.0473 [-0.0871 -0.0076], z = -2.33, p = 0.020 in the option
+    model (reading b); the paper gives -0.0482 [-0.0883 -0.0081], z = -2.355, P = 0.019. 2064 of 3222
+    trials follow a trial of the other world.
+  deviations:
+  - World change is coded +1 when the world differs from the previous trial's (missed or not) and -1
+    otherwise; the paper does not give the coding. Random effects are uncorrelated.
+- claim: beh-model-based-stable
+  outcome: partially_reproduced
+  notebook: reproduce_wimmer_2023.ipynb
+  output: claim:beh-model-based-stable
+  notes: On different start trials (2058) the reward by trial interaction is -0.0127 [-0.0701 0.0448],
+    z = -0.43, p = 0.666, absent as in the paper (z = 0.783, P = 0.434); TOST p = 0.006 (paper 0.021).
+    On same start trials (1139) it is 0.0814 [-0.0007 0.1634], z = 1.94, p = 0.052, positive but not
+    significant (paper z = 2.160, P = 0.031). One of the two parts holds, which the criterion calls
+    partial. Both models have correlated random effects and converged.
+  deviations:
+  - Trial number is z-scored over all analysed trials of all participants; the paper says z-scored
+    without saying over what.
+- claim: beh-memory-high
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the memory probe answers of the structure learning and reward learning phases. The
+    OSF trial table holds only the reward learning choices (its 27 columns are listed in the
+    notebook), and the OpenNeuro snapshot has no events files. The events sidecars name probe
+    columns (probecorrect, confresponse), but no events file holds them.
+- claim: dec-localizer-peak
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The snapshot holds the localizer of one participant (sub-231) of 24, and its .meg4 file stops
+    after 239 of 414 channels, without the trigger channels (UPPT001, UPPT002), the eye tracking
+    channels and 63 of the 272 MEG sensors. There is no events file and the README gives the
+    localizer triggers as "[Info to be added]", so the stimulus onsets and identities cannot be
+    recovered even for that participant.
+- claim: dec-cross-task
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the reward learning MEG of the 24 participants, which is not in the snapshot (it holds
+    one localizer recording) nor public elsewhere; the OpenNeuro draft lists a second participant but
+    is not published. Also depends on dec-localizer-peak, blocked.
+- claim: dec-reactivation-vs-permuted
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the reward learning MEG and trained classifiers; see dec-cross-task.
+- claim: seq-planning-lags
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the planning period MEG of the reward learning phase; see dec-cross-task.
+- claim: seq-feedback-lags
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the feedback period MEG of the reward learning phase; see dec-cross-task.
+- claim: plan-generalization
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs per-trial planning sequenceness from the reward learning MEG; see dec-cross-task. The
+    behavioural trial variables it would use are in the OSF table.
+- claim: plan-generalization-other-world-null
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the reward learning MEG; see dec-cross-task.
+- claim: plan-generalization-controls
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the reward learning MEG; see dec-cross-task.
+- claim: plan-specific-to-forward
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the reward learning MEG; see dec-cross-task.
+- claim: plan-not-memory-retrieval
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the reward learning MEG; see dec-cross-task.
+- claim: plan-value
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the reward learning MEG; see dec-cross-task.
+- claim: struct-backward-memory
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the structure learning MEG and memory probe answers, neither in the snapshot nor on
+    OSF.
+- claim: fb-rarity-other-world
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs per-trial feedback sequenceness from the reward learning MEG; see dec-cross-task.
+- claim: fb-rarity-current-world-null
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the reward learning MEG; see dec-cross-task.
+- claim: fb-last-trial-control
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the reward learning MEG; see dec-cross-task.
+- claim: fb-rarity-specificity
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the reward learning MEG; see dec-cross-task.
+- claim: fb-rarity-vs-planning-replay
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the reward learning MEG; see dec-cross-task.
+- claim: rl-replay-inverse-temperature
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs per-trial feedback replay from the reward learning MEG; see dec-cross-task.
+- claim: rl-replay-controls
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the reward learning MEG; see dec-cross-task.
+- claim: double-dissociation
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the reward learning MEG; see dec-cross-task.
+- claim: fb-no-reward-rpe
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the reward learning MEG; see dec-cross-task.
+- claim: plan-chosen-vs-nonchosen
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the reward learning MEG; see dec-cross-task.
+- claim: seq-across-period-correlation
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the reward learning MEG; see dec-cross-task.
+- claim: beamforming-hippocampus
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the reward learning MEG with head positions; see dec-cross-task.
+- claim: tf-replay-onset
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the reward learning MEG; see dec-cross-task.
+- claim: rsa-position
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the localizer and reward learning MEG of the 24 participants with stimulus labels; the
+    one localizer recording has no trigger channel or events file (see dec-localizer-peak).
+findings:
+- kind: data_missing
+  about: data
+  severity: major
+  statement: Snapshot 1.0.0, the only published version, holds one MEG recording, the localizer of
+    sub-231, of the 24 participants the paper analyses. No structure learning or reward learning
+    recording, no events file, no participants.tsv and no channels.tsv are in it, and its CHANGES
+    file reads "Initial release with no data". None of the paper's MEG findings can be tested on it.
+  versions:
+  - 1.0.0
+  notebook: reproduce_wimmer_2023.ipynb
+  output: finding-one-recording
+- kind: format_error
+  about: data
+  severity: major
+  statement: The .meg4 file of sub-231's localizer is truncated. Its CTF header describes 414 channels
+    of 1,080,000 samples (1,788,480,008 bytes), but the file has 1,035,094,951 bytes (57.9%), so only
+    the first 239 channels are stored. The trigger channels (UPPT001, UPPT002), the four UADC
+    channels (eye tracking) and 63 of the 272 MEG sensor channels are missing, so the recording cannot
+    be epoched or read whole.
+  versions:
+  - 1.0.0
+  notebook: reproduce_wimmer_2023.ipynb
+  output: finding-meg4-truncated
+- kind: metadata_insufficient
+  about: data
+  severity: major
+  statement: The README says the MEG trigger channel must be used for event onsets but gives every
+    phase's trigger codes as "[Info to be added]", and the events sidecars (task-loc, task-rew,
+    task-struct, task-post) describe 8 of 9 and 19 of 21 columns only as "temp". Even with complete
+    recordings the trial events could not be interpreted.
+  versions:
+  - 1.0.0
+  notebook: reproduce_wimmer_2023.ipynb
+  output: finding-sidecar-mismatch
+- kind: other
+  about: data
+  severity: minor
+  statement: The .ds directory of sub-231's localizer holds a stray file, tmpr6fzgs1v (334,573,777
+    bytes), that is a shorter copy of the start of the same .meg4 file (same header, byte-identical
+    samples on the channels compared), apparently left by an interrupted upload.
+  versions:
+  - 1.0.0
+  notebook: reproduce_wimmer_2023.ipynb
+  output: finding-duplicate-partial-meg4
+- kind: metadata_error
+  about: data
+  severity: minor
+  statement: The recording's BIDS sidecar gives SamplingFrequency 600 Hz where the CTF header gives
+    1200 Hz, and TaskName "Memory" for the localizer (task-loc). dataset_description.json has an empty
+    BIDSVersion.
+  versions:
+  - 1.0.0
+  notebook: reproduce_wimmer_2023.ipynb
+  output: finding-sidecar-mismatch
+- kind: methods_unavailable
+  about: paper
+  statement: Question for the authors. The SI gives the RL models' equations but not the bound of the
+    inverse temperature or the optimizer's start points (range "[0 Inf]", fmincon), nor which values
+    the non-chosen decay (tau_alt) acts on (the path value only, or also the start states' model-free
+    values). This attempt bounded the inverse temperature at 50 (a refit at 1000 changes nothing),
+    used a fixed grid of 8 start points, and decayed the non-chosen option's path and start state
+    values; its summed likelihoods (1793.6, 1514.8, 1470.8) are below Table S2's (1948.4, 1624.8,
+    1576.4). Could the authors confirm these choices?
+- kind: methods_unavailable
+  about: paper
+  statement: Question for the authors. The SI reports that the per-participant reward by start state
+    interaction from the option regression is "an index of model-based behavior" correlated with w
+    (r = 0.663) but does not give the regressors' coding or the index's sign. This attempt took the
+    interaction with start state change (+1 for a change, as in the OSF shapechange column) and
+    found r = 0.463. Was the index this interaction, and were the bayesglm fits the full factorial
+    model?
+- kind: other
+  about: paper
+  statement: The RL fits the authors deposited on OSF (szjxp, /data/*_fits.csv) do not match the SI.
+    They hold three parameters for the model-free and model-based models (lr, beta, decay) and four
+    for the hybrid, where the SI describes five, four and six, and their summed likelihoods (1960.45,
+    1601.99, 1587.65) differ from Table S2 (1948.43, 1624.75, 1576.43). They may come from an earlier
+    version of the models.
