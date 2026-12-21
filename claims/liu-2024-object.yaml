@@ -1,0 +1,1011 @@
+# Claims for Liu, Ayzenberg & Lourenco (2024), "Object geometry serves humans' intuitive physics
+# of stability", Scientific Reports, doi:10.1038/s41598-024-51677-5, on OSF:q4yce.
+# Written by an agent (model "claude-opus-5-5", Claude Code, runner "GitHub Actions"), 2026-12-21,
+# protocol pilot-20 as stated in docs/protocol.md.
+#
+# Text read: the version of record, open access, as served by Europe PMC (PMC10799025, JATS
+# flattened to text), main text and Methods, and the Supplementary Information
+# (41598_2024_51677_MOESM1_ESM.docx, from the publisher's site), whose text is appended to the
+# same .txt file. No PDF was supplied; figures were not seen, only their legends.
+#
+# Code: the paper links no code repository. Its only code is the "supplemental scripts" for the
+# centroid and critical-angle calculations, and the stimuli and data, all on OSF:q4yce (Data
+# availability; SI Table 1). That project is the dataset, so its files were not opened by the
+# reader; its scripts may settle details named as open below, and the author should read them.
+# The archive record gives the title of the paper and the description "Published paper" with a
+# link to it, so the project is meant to hold all experiments of the paper.
+#
+# The data the paper used. A psychophysical task: a tilted 3D object (Blender renders) on the
+# edge of a table; on each trial the participant judged whether it would fall to the green mat
+# (response 1) or onto the red table (response 0); responses and RTs were recorded.
+#  - Experiment 1A: four solid objects (differing in height, base, T/B ratio, centroid), tilt
+#    5 to 105 degrees in steps of 10, 176 trials. 20 adults; 22 children tested, 19 kept.
+#  - Experiment 1B: three hollow objects (differing in height and centroid; same base and T/B
+#    ratio), tilt 20 to 80 degrees in steps of 5, 156 trials. 20 adults; 15 children, 14 kept.
+#  - Experiment 2A: two solid objects with the same centroid and critical angle (different
+#    height and T/B ratio), 156 trials, steps of 5 degrees. Children 23 tested, 20 kept; plus two
+#    'height check' trials for children (which of two objects is taller).
+#  - Experiment 2B: two solid objects with the same height and base, different T/B ratio and
+#    critical angles (8.5 degrees apart), 156 trials. Children 25 tested, 23 kept.
+#  - The same 18 adults did 2A and 2B in counterbalanced order.
+#  - Presentation side (left, right) counterbalanced. Children aged 5 to 7 (5- and 6-year-olds
+#    pooled); adults are undergraduates.
+#  - Eleven objects in all. The feature dataset (height, base, T/B ratio, centroid height, in
+#    Blender units, per object and tilt) and the 138 scene images used for the models are said
+#    to be on OSF (Stimuli; Scene image set; Feature dataset). Ground-truth critical angles come
+#    from the formulas of SI Table 1 (centroid height of a frustum, cone, cylinder or cuboid;
+#    critical angle as the arctangent printed as "ArcTan hcentroid r"); the paper prints no
+#    object dimensions and no critical-angle values except the 8.5 degree difference in 2B.
+#
+# Methods common to the claims, from the paper (Results, Analytical approach, paragraphs 1 to 3;
+# Participants, paragraph 3):
+#  - Sample. The final samples are 19, 14, 20 and 23 children (1A, 1B, 2A, 2B) and 20, 20, 18
+#    and 18 adults. The paper excludes children who "failed to follow instructions" and data
+#    "unusable for model fitting" without a rule. Open, with readings (a) any exclusion the
+#    dataset itself marks, and (b) children whose psychometric fit gives no PSE inside the tested
+#    tilt range. Either reading must give the final counts; the author reports which does.
+#  - PSE. Per participant and object, the proportion of "green mat" responses at each tilt
+#    angle, a psychometric function fitted with the R package quickpsy, the PSE at proportion
+#    0.50, bootstrapped with 1000 resamples. Side of presentation pooled, as the paper gathers
+#    responses "for each angle, object, and individual participant". Open: the shape of the
+#    function. Readings (a) quickpsy defaults (cumulative normal, guess and lapse 0), and (b) a
+#    logistic function, as the paper calls the functions GLMs. Also open: whether the PSE used is
+#    (i) the fit's point estimate or (ii) the mean of the 1000 bootstrap PSEs ("Mean PSEs of each
+#    object and individual participants/models were outputted"). These four combinations are the
+#    PSE readings that the criteria below refer to.
+#  - Model PSEs. Linear SVMs trained on 10 objects and tested on the one left out, with 1000
+#    stratified resamples of the training data; geometric models take one feature and the tilt
+#    angle, ResNet-50 takes the 2048 AvgPool features of a pretrained (ImageNet) network on the
+#    images (grey scaled, 224 by 224, cropped), reduced by PCA to 90% of variance; labels are the
+#    correct binary outcome; the binary predictions are aggregated over resamples and fitted as
+#    for humans (Model descriptions; Training and Testing SVM classification). The paper leaves
+#    open the value of C, how "leave-one-out" and "k-fold = 5" combine, what exactly is
+#    resampled, and whether the PCA also applies to the geometric features. The model claims
+#    therefore rest on the dataset's model outputs if it holds them, or on the paper's scripts;
+#    where the author must choose, the choice is an assumption.
+schema_version: 2
+paper: doi:10.1038/s41598-024-51677-5
+claims:
+- id: fig2-humans-underestimate
+  statement: Across Experiments 1 and 2, both adults and children have PSEs significantly lower
+    than the ground-truth critical angles (a safe-side bias), by one-sample t-tests of PSE minus
+    ground truth against zero.
+  source: Results, How accurate are human observers and computational models at judging direction
+    of falling?, paragraph 2; Figure 2
+  quote: Across Experiments 1 and 2, both adults and children showed significantly lower PSEs
+    relative to the ground truth ( ps < 0.001; Fig. 2 )
+  statistics:
+  - test: one-sample t-test
+    p: 0.001
+    p_relation: "<"
+  criterion: Ground truth per object from the formulas of SI Table 1 with the object dimensions
+    of the feature dataset (or the paper's scripts on OSF). PSEs as in the opening comment, under
+    each PSE reading. Per age group, collapsed across experiments as in Figure 2, a one-sample
+    t-test of PSE minus ground truth against zero. The unit is open, with readings (a) every
+    participant-object difference, and (b) each participant's mean difference over objects (an
+    adult in 2A and 2B counted once per experiment). Reproduced when, under one reading, the mean
+    is negative and p < 0.001 for adults and for children.
+- id: fig2-adults-more-accurate-than-children
+  statement: Adults' PSEs are closer to the ground truth than children's.
+  source: Results, How accurate are human observers and computational models at judging direction
+    of falling?, paragraph 2; Figure 2
+  quote: though adults displayed better accuracy than children (see SI for results)
+  criterion: The SI gives no test for this comparison of PSEs; its only accuracy test is
+    Supplemental Figure 1 (claim sfig1-adults-more-accurate). Here, collapsed across experiments,
+    the absolute PSE minus ground-truth difference per participant and object, adults against
+    children by a two-sided Welch t-test (a standard choice, named as such). Reproduced when the
+    adult mean absolute difference is smaller with p < 0.05, under one PSE reading.
+- id: fig2-models-closer-and-above
+  statement: The models (base, centroid, height, T/B ratio, ResNet-50) show no safe-side bias;
+    their PSEs are closer to the ground truth than humans' and significantly higher than it.
+  source: Results, How accurate are human observers and computational models at judging direction
+    of falling?, paragraph 2; Figure 2
+  quote: In fact, the PSEs of all models were closer to the ground truth than the PSEs of humans
+    (all ps < 0.001). Additionally, all models showed significantly higher PSEs relative to the
+    ground truth ( ps < 0.001).
+  statistics:
+  - about: models against humans, distance to ground truth
+    p: 0.001
+    p_relation: "<"
+  - about: model PSE minus ground truth against zero
+    test: one-sample t-test
+    p: 0.001
+    p_relation: "<"
+  data: with_inputs
+  criterion: Model PSEs as in the opening comment; ResNet-50 needs the pretrained ImageNet
+    weights (PyTorch), an outside input. For the comparison with ground truth, a one-sample
+    t-test per model. The unit of a model's test is open, with readings (a) the per-object PSEs
+    and (b) the 1000 resample PSEs per object. For the comparison with humans the test is not
+    named; readings (a) Welch t-test of absolute differences, each model against the pooled
+    human participant-object values, and (b) the same against adults and children separately.
+    Reproduced when every model's mean difference is positive with p < 0.001 and every model's
+    absolute difference is smaller than the humans' with p < 0.001, under one reading of each.
+    Partially reproduced when this holds for at least three of the five models.
+- id: fig3b-exp1a-linear-trend
+  statement: In Experiment 1A, PSEs decrease linearly across the four objects in the order of
+    their critical angles, for adults (b = -31.40, partial eta squared 0.83) and children (b =
+    -17.19, partial eta squared 0.22).
+  source: Results, Experiment 1A, paragraph 1; Figure 3B
+  quote: Analyses revealed significant linear trends for both adults ( b = − 31.40, p < 0.001,
+  statistics:
+  - about: adults
+    test: linear trend analysis as regression
+    statistic: b = -31.40, partial eta squared = 0.83
+    p: 0.001
+    p_relation: "<"
+    n: 20 adults
+  - about: children
+    test: linear trend analysis as regression
+    statistic: b = -17.19, partial eta squared = 0.22
+    p: 0.001
+    p_relation: "<"
+    n: 19 children
+  expected:
+  - quantity: adults, linear trend coefficient
+    value: -31.40
+    tolerance: 3.14
+    unit: degrees per contrast unit
+  - quantity: children, linear trend coefficient
+    value: -17.19
+    tolerance: 1.72
+    unit: degrees per contrast unit
+  criterion: Per age group, participant-object PSEs regressed on object with a linear polynomial
+    contrast ("Trend analyses (with polynomial contrasts) were performed as regressions",
+    Models' estimates, Experiment 1). Open, with readings named before the analysis. The object
+    order is that of Figure 3A, which the reader could not see; readings (a) the order of the
+    dataset's object labels, (b) objects from largest to smallest ground-truth critical angle.
+    The contrast scale; readings (a) R's orthonormal contr.poly and (b) integer steps 1 to 4. The
+    model; readings (a) ordinary least squares on all participant-object PSEs and (b) a
+    repeated-measures model with participant as a factor. Reproduced when, under one combination
+    with any PSE reading, both coefficients are within tolerance with p < 0.001; partially
+    reproduced when both trends are negative with p < 0.001 but a coefficient is out of
+    tolerance.
+- id: fig3b-exp1b-linear-trend
+  statement: In Experiment 1B (hollow objects, same base and T/B ratio), PSEs also decrease
+    linearly across the three objects, for adults (b = -31.01, partial eta squared 0.81) and
+    children (b = -19.99, partial eta squared 0.29).
+  source: Results, Experiment 1B, paragraph 1; Figure 3B
+  quote: As in Experiment 1A, linear trend analyses of participants’ PSE estimates revealed
+    significant linear trends for both adults ( b = − 31.01, p < 0.001,
+  statistics:
+  - about: adults
+    test: linear trend analysis as regression
+    statistic: b = -31.01, partial eta squared = 0.81
+    p: 0.001
+    p_relation: "<"
+    n: 20 adults
+  - about: children
+    test: linear trend analysis as regression
+    statistic: b = -19.99, partial eta squared = 0.29
+    p: 0.001
+    p_relation: "<"
+    n: 14 children
+  expected:
+  - quantity: adults, linear trend coefficient
+    value: -31.01
+    tolerance: 3.10
+    unit: degrees per contrast unit
+  - quantity: children, linear trend coefficient
+    value: -19.99
+    tolerance: 2.00
+    unit: degrees per contrast unit
+  criterion: As for fig3b-exp1a-linear-trend, with three objects (integer steps 1 to 3 as the
+    second contrast reading), and the same readings for object order, contrast scale, model and
+    PSE.
+- id: fig3b-exp2a-no-object-difference
+  statement: In Experiment 2A (same centroid, different height and T/B ratio), neither adults
+    (mean difference -0.9 degrees) nor children (0.2 degrees) differ in PSE between the two
+    objects, and a mixed ANOVA shows no main effect of object or age group and no interaction.
+  source: Results, Experiment 2A, paragraph 1; Figure 3B
+  quote: We found that the PSE estimates of adults ( M difference = − 0.9°, t [36] = − 1.04, p
+    corrected = 0.611, d = 0.35, 95% CI [− 2.83, 1.09], BF 10 = 0.37) and children ( M difference
+    = 0.2°, t [36] = − 0.23, p corrected = 0.999, d = 0.06, 95% CI [− 2.05, 1.68], BF 10 = 0.23)
+    did not statistically differ for the two objects
+  statistics:
+  - about: adults, object difference
+    test: post hoc t-test
+    statistic: t(36) = -1.04, d = 0.35, BF10 = 0.37
+    p: 0.611
+    corrected: Bonferroni
+    ci:
+      level: 0.95
+      low: -2.83
+      high: 1.09
+      unit: degrees
+    n: 18 adults
+  - about: children, object difference
+    test: post hoc t-test
+    statistic: t(36) = -0.23, d = 0.06, BF10 = 0.23
+    p: 0.999
+    corrected: Bonferroni
+    ci:
+      level: 0.95
+      low: -2.05
+      high: 1.68
+      unit: degrees
+    n: 20 children
+  - about: object main effect
+    test: mixed-factor ANOVA
+    statistic: F(1, 36) = 0.83, partial eta squared = 0.023, BF10 = 0.36
+    p: 0.367
+  - about: age group main effect
+    test: mixed-factor ANOVA
+    statistic: F(1, 36) = 3.08, partial eta squared = 0.079, BF10 = 1.2
+    p: 0.088
+  - about: object by age group interaction
+    test: mixed-factor ANOVA
+    statistic: F(1, 36) = 0.35, partial eta squared = 0.010, BF10 = 0.38
+    p: 0.556
+  criterion: A claim of absence, judged on the paper's tests. A mixed ANOVA of participant-object
+    PSEs with object within and age group between subjects (18 adults, 20 children, error df 36),
+    and post hoc object contrasts per age group on the ANOVA's pooled error (df 36),
+    Bonferroni-corrected for the two contrasts. Reproduced when the object effect, the age
+    effect, the interaction and both corrected contrasts have p >= 0.05; not reproduced when any
+    of them has p < 0.05. The mean differences and F values are reported; the sign of a
+    difference depends on which object is first (Figure 3A order, unseen), so magnitudes are
+    compared. The SI prints F(1, 36) = .023 for the object effect where the main text has 0.83;
+    the main text is taken. Under every PSE reading.
+- id: fig3b-exp2b-object-by-age
+  statement: In Experiment 2B (same height, different centroid), a mixed ANOVA shows main effects
+    of object and age group and an object by age group interaction; adults' PSEs differ between
+    the objects (mean difference 3.80 degrees), children's do not (-1.13 degrees).
+  source: Results, Experiment 2B, paragraphs 2 and 3; Figure 3B
+  quote: Post hoc analyses of the interaction (Bonferroni corrected) revealed that adults’ PSE
+    estimates for the two objects were significantly different ( M difference = 3.80°; t [39] =
+    4.07, p corrected < 0.001, d = 1.3, 95% CI [1.62, 5.98], BF 10 = 35.61; Fig. 3 B)
+  statistics:
+  - about: object main effect
+    test: mixed-factor ANOVA
+    statistic: F(1, 39) = 4.58, partial eta squared = 0.11, BF10 = 1.26
+    p: 0.039
+  - about: age group main effect
+    test: mixed-factor ANOVA
+    statistic: F(1, 39) = 17.15, partial eta squared = 0.31, BF10 = 101.87
+    p: 0.001
+    p_relation: "<"
+  - about: object by age group interaction
+    test: mixed-factor ANOVA
+    statistic: F(1, 39) = 15.65, partial eta squared = 0.29
+    p: 0.001
+    p_relation: "<"
+  - about: adults, object difference
+    test: post hoc t-test
+    statistic: t(39) = 4.07, d = 1.3, BF10 = 35.61
+    p: 0.001
+    p_relation: "<"
+    corrected: Bonferroni
+    ci:
+      level: 0.95
+      low: 1.62
+      high: 5.98
+      unit: degrees
+    n: 18 adults
+  - about: children, object difference
+    test: post hoc t-test
+    statistic: t(39) = -1.37, d = 0.44, BF10 = 0.52
+    p: 0.357
+    corrected: Bonferroni
+    ci:
+      level: 0.95
+      low: -3.06
+      high: 0.80
+      unit: degrees
+    n: 23 children
+  expected:
+  - quantity: adults, PSE of the more stable object minus the less stable one
+    value: 3.80
+    tolerance: 2.18
+    unit: degrees
+  - quantity: children, the same difference
+    value: -1.13
+    tolerance: 1.93
+    unit: degrees
+  criterion: Tolerances are the half-widths of the paper's 95% CIs. A mixed ANOVA of
+    participant-object PSEs, object within and age group between subjects (18 adults, 23
+    children, error df 39), post hoc object contrasts per age group on the pooled error (df 39),
+    Bonferroni-corrected for two. The difference is taken as the more stable object (larger
+    ground-truth critical angle) minus the less stable, the sign the paper uses for the models
+    in 2B ("a more stable object had a larger PSE estimate", Experiment 2, paragraph 2).
+    Reproduced when, under one PSE reading, the object effect has p < 0.05, the age effect and
+    interaction p < 0.001, the adults' contrast p < 0.001 (corrected) and the children's p >=
+    0.05, and both differences are within tolerance. Partially reproduced when the interaction
+    and the adults' contrast hold but another part does not.
+- id: sfig1-adults-more-accurate
+  statement: In every experiment adults are more accurate than children at judging the falling
+    direction.
+  source: Supplementary Information, Supplemental Figure 1 legend
+  quote: 'In both experiments, adults performed better than children (ps < .001; Exp. 1A: ηp 2 =
+    .37; Exp. 1B: ηp 2 = .45; Exp. 2A: η 2= . 27; Exp. 2B: η 2= . 54).'
+  statistics:
+  - about: Experiment 1A
+    statistic: partial eta squared = .37
+    p: 0.001
+    p_relation: "<"
+  - about: Experiment 1B
+    statistic: partial eta squared = .45
+    p: 0.001
+    p_relation: "<"
+  - about: Experiment 2A
+    statistic: eta squared = .27
+    p: 0.001
+    p_relation: "<"
+  - about: Experiment 2B
+    statistic: eta squared = .54
+    p: 0.001
+    p_relation: "<"
+  expected:
+  - quantity: Experiment 1A, partial eta squared of age group
+    value: 0.37
+    tolerance: 0.037
+  - quantity: Experiment 1B, partial eta squared of age group
+    value: 0.45
+    tolerance: 0.045
+  - quantity: Experiment 2A, eta squared of age group
+    value: 0.27
+    tolerance: 0.027
+  - quantity: Experiment 2B, eta squared of age group
+    value: 0.54
+    tolerance: 0.054
+  criterion: Accuracy is not defined in the paper; a trial is taken as correct when the response
+    matches the ground-truth side for its tilt (green mat when the tilt angle passes the critical
+    angle toward falling, as in Figure 1A), trials exactly at the critical angle left out. The
+    test is not named; the effect sizes suggest an ANOVA with age group as a factor. Readings
+    (a) a one-way ANOVA of per-participant accuracy on age group, and (b) a mixed ANOVA of
+    per-participant, per-object accuracy with object within and age group between subjects.
+    Reproduced when, under one reading, adults are more accurate in all four experiments with p
+    < 0.001; partially reproduced when that holds in two or three. The effect sizes are compared
+    with their expected values and reported.
+- id: si-exp1a-age-interaction
+  statement: In Experiment 1A the effect of object on PSE interacts with age group; children have
+    lower PSEs than adults for the object with the lowest aspect ratio (by 11.99 degrees) and for
+    no other object.
+  source: Supplementary Information, Age group analyses, paragraph 1
+  quote: a significant interaction between object and age group (p < .001, ηp2 = .245), such that
+    children had lower PSE estimates compared to adults for the object with the lowest aspect
+    ratio (Mchildren – adults = -11.99°, t[37] = - 2.85, p = .007, d = .94)
+  statistics:
+  - about: object main effect
+    test: mixed ANOVA, Greenhouse-Geisser corrected
+    statistic: F(2.64, 72.04) = 140.60, partial eta squared = .792
+    p: 0.792
+  - about: object by age group interaction
+    test: mixed ANOVA, Greenhouse-Geisser corrected
+    statistic: partial eta squared = .245
+    p: 0.001
+    p_relation: "<"
+  - about: children against adults, lowest aspect-ratio object
+    test: t-test
+    statistic: t(37) = -2.85, d = .94
+    p: 0.007
+    n: 19 children and 20 adults
+  expected:
+  - quantity: children minus adults, PSE for the lowest aspect-ratio object
+    value: -11.99
+    tolerance: 1.20
+    unit: degrees
+  criterion: A mixed ANOVA of participant-object PSEs, object within and age group between
+    subjects, Greenhouse-Geisser corrected, then per-object t-tests of children against adults
+    (df 37). The p = .792 printed for the object effect repeats its eta squared and is a typo; the
+    object effect is judged at p < 0.05. Whether the per-object t-tests are corrected is not
+    said; readings (a) uncorrected and (b) Bonferroni over four objects. Reproduced when, under
+    one PSE reading and one test reading, the interaction has p < 0.001, the difference for the
+    lowest aspect-ratio object (smallest height over base) is within tolerance with p < 0.05,
+    and no other object differs at p < 0.05.
+- id: si-exp1b-no-age-effect
+  statement: In Experiment 1B there is a main effect of object on PSE but no effect of age group
+    and no object by age group interaction.
+  source: Supplementary Information, Age group analyses, paragraph 2
+  quote: Experiment 1B similarly revealed a significant main effect of object, F(1.3, 41.68) =
+    72.68, p < .001, ηp2 = .694. There was no effect of age group (p = .686, ηp 2 = .005), nor an
+    interaction between object and age group (p = .059, ηp2 = .098).
+  statistics:
+  - about: object main effect
+    test: mixed ANOVA, Greenhouse-Geisser corrected
+    statistic: F(1.3, 41.68) = 72.68, partial eta squared = .694
+    p: 0.001
+    p_relation: "<"
+  - about: age group
+    test: mixed ANOVA
+    statistic: partial eta squared = .005
+    p: 0.686
+  - about: object by age group interaction
+    test: mixed ANOVA
+    statistic: partial eta squared = .098
+    p: 0.059
+  criterion: The absence parts are judged on the paper's test, a mixed ANOVA of
+    participant-object PSEs, object within and age group between subjects, Greenhouse-Geisser
+    corrected (as stated for 1A in the same section). Reproduced when the object effect has p <
+    0.001 and the age effect and interaction have p >= 0.05; not reproduced when either of the
+    latter has p < 0.05. Under every PSE reading; the effect sizes are reported.
+- id: si-exp2b-children-lower-both
+  statement: In Experiment 2B children's PSEs are lower than adults' for both objects (by 4.79
+    and 9.72 degrees).
+  source: Supplementary Information, Age group analyses, paragraph 4
+  quote: Post hoc analyses revealed that children’s PSE estimates were significantly lower than
+    those of adults’ for both objects
+  statistics:
+  - about: left object of Supplemental Figure 3-2B
+    test: post hoc t-test
+    statistic: t(39) = -2.99, d = .96
+    p: 0.001
+    p_relation: "<"
+    corrected: Bonferroni
+  - about: right object of Supplemental Figure 3-2B
+    test: post hoc t-test
+    statistic: t(39) = -4.66, d = 1.49
+    p: 0.001
+    p_relation: "<"
+    corrected: Bonferroni
+  expected:
+  - quantity: children minus adults, one object
+    value: -4.79
+    tolerance: 0.48
+    unit: degrees
+  - quantity: children minus adults, other object
+    value: -9.72
+    tolerance: 0.97
+    unit: degrees
+  criterion: Per-object contrasts of children against adults on the pooled error of the 2B mixed
+    ANOVA (df 39), Bonferroni-corrected. Which object is "left" in Supplemental Figure 3-2B is not
+    stated in the text, so the two values are matched to the objects either way. A corrected p
+    below .001 for t(39) = -2.99 is not consistent with that t; the claim is judged on p < 0.05
+    corrected. Reproduced when both differences are negative with p < 0.05 and, under one PSE
+    reading, both are within tolerance.
+- id: si-children-age-no-difference
+  statement: Five- and six-year-old children do not differ in PSE in any experiment, so they are
+    pooled.
+  source: Supplementary Information, Child sample; Results, Analytical approach, paragraph 4
+  quote: The results revealed no significant differences in the two age groups in Experiment 1A,
+    F(1, 68.7) = .31, p = .581; Experiment 1B, F(1, 9.75) = 2.94, p = .12; Experiment 2A, F(1,
+    35.8) < 1, p = .683, and Experiment 2B, F(1, 43.5) = .02, p = .887.
+  statistics:
+  - about: Experiment 1A
+    test: one-way ANOVA
+    statistic: F(1, 68.7) = .31
+    p: 0.581
+  - about: Experiment 1B
+    test: one-way ANOVA
+    statistic: F(1, 9.75) = 2.94
+    p: 0.12
+  - about: Experiment 2A
+    test: one-way ANOVA
+    statistic: F(1, 35.8) < 1
+    p: 0.683
+  - about: Experiment 2B
+    test: one-way ANOVA
+    statistic: F(1, 43.5) = .02
+    p: 0.887
+  criterion: A claim of absence, judged on the paper's test, a one-way ANOVA per experiment of PSE
+    on age (5 against 6 years). The fractional denominator df point to Welch's one-way ANOVA, and
+    the 1A df (68.7 with 19 children) to child-object PSEs as the unit; that is the test used.
+    Age in years from the dataset's ages (floor of age). Reproduced when p >= 0.05 in all four
+    experiments; not reproduced when any has p < 0.05. Under every PSE reading; the F values and
+    df are reported.
+- id: si-adults-no-order-effect
+  statement: For adults who did Experiments 2A and 2B, the order of the two experiments has no
+    effect.
+  source: Supplementary Information, Order effect; Results, Analytical approach, paragraph 4
+  quote: The results revealed no order effect, F(1, 16) = .034, p = .855
+  statistics:
+  - test: ANOVA
+    statistic: F(1, 16) = .034
+    p: 0.855
+    n: 18 adults
+  criterion: A claim of absence, judged on the paper's test, an ANOVA with order as a
+    between-subject factor (df 1, 16 for 18 adults). The dependent variable is not named; it is
+    taken as each adult's mean PSE over the four objects of 2A and 2B, with a mixed ANOVA
+    including experiment and object as within factors shown as a variant. Reproduced when the
+    order effect has p >= 0.05; not reproduced when p < 0.05.
+- id: exp2a-height-check
+  statement: In the height check of Experiment 2A, children discriminate the two objects by
+    height.
+  source: Methods, Experiment 2, paragraph 2
+  quote: Analyses of these trials confirmed that children discriminated the two objects according
+    to their height, t (21) = 3.17, p = 0.005, d = 0.68.
+  statistics:
+  - test: t-test
+    statistic: t(21) = 3.17, d = 0.68
+    p: 0.005
+    n: 22 children
+  criterion: The test is not named beyond a t-test with df 21 (22 children, more than the 20
+    kept). Read as a one-sample t-test of each child's proportion correct over the two height
+    trials against chance (0.5), over the children with height-check data, readings (a) all
+    children with such data, (b) the 20 kept. Reproduced when, under one reading, the mean is
+    above 0.5 with p < 0.05; the t value and n are reported.
+- id: fig3c-exp1a-model-trends
+  statement: In Experiment 1A the PSEs of the centroid, height, T/B ratio and ResNet-50 models
+    decrease across objects (b = -24.21, -25.31, -4.22, -38.33), like humans, and the base
+    model's do not (b = 0.19, p = 0.092).
+  source: Results, Models' estimates of falling direction, Experiment 1, paragraph 1; Figure 3C
+  quote: In Experiment 1A, these analyses revealed that all models, except the base model ( b =
+    0.19, p = 0.092), exhibited PSE estimates that decreased as a function of object type
+    (centroid [ b = − 24.21, p < 0.001]; height [ b = − 25.31, p < 0.001], T/B ratio [ b = −
+    4.22, p < 0.001]; ResNet-50 [ b = − 38.33, p < 0.001])
+  statistics:
+  - about: base
+    test: trend analysis with polynomial contrasts, as regression
+    statistic: b = 0.19
+    p: 0.092
+  - about: centroid
+    test: trend analysis with polynomial contrasts, as regression
+    statistic: b = -24.21
+    p: 0.001
+    p_relation: "<"
+  - about: height
+    test: trend analysis with polynomial contrasts, as regression
+    statistic: b = -25.31
+    p: 0.001
+    p_relation: "<"
+  - about: T/B ratio
+    test: trend analysis with polynomial contrasts, as regression
+    statistic: b = -4.22
+    p: 0.001
+    p_relation: "<"
+  - about: ResNet-50
+    test: trend analysis with polynomial contrasts, as regression
+    statistic: b = -38.33
+    p: 0.001
+    p_relation: "<"
+  expected:
+  - quantity: centroid model, linear trend
+    value: -24.21
+    tolerance: 2.42
+  - quantity: height model, linear trend
+    value: -25.31
+    tolerance: 2.53
+  - quantity: T/B ratio model, linear trend
+    value: -4.22
+    tolerance: 0.42
+  - quantity: ResNet-50, linear trend
+    value: -38.33
+    tolerance: 3.83
+  - quantity: base model, linear trend
+    value: 0.19
+    tolerance: 0.019
+  data: with_inputs
+  criterion: Model PSEs as in the opening comment (ResNet-50 needs the pretrained ImageNet
+    weights). The regression's observations for a model are not stated; readings (a) the 1000
+    resample PSEs per object and (b) PSEs from bootstrap resamples of the aggregated predictions.
+    Object order and contrast scale as in fig3b-exp1a-linear-trend. Reproduced when, under one
+    combination, the signs and significance (p < 0.001 for the four, p >= 0.05 for base) match
+    the paper and the four negative coefficients are within tolerance; partially reproduced
+    when signs and significance match but coefficients do not. The base coefficient's 10%
+    tolerance is reported, not required, as it rests on a near-zero value.
+- id: fig3c-exp1b-model-trends
+  statement: In Experiment 1B the centroid, height and ResNet-50 models' PSEs decrease across
+    objects like humans (b = -23.86, -25.72, -12.42), while the base and T/B ratio models show
+    the opposite trend (b = 2.97, 2.18).
+  source: Results, Models' estimates of falling direction, Experiment 1, paragraph 1; Figure 3C
+  quote: In Experiment 1B, centroid [ b = − 23.86, p < 0.001], height [ b = − 25. 72, p < 0.001],
+    and ResNet-50 [ b = − 12.42, p < 0.001]) models similarly exhibited PSE estimates that
+    decreased as a function of object type, like humans. Base ( b = 2.97, p < 0.001) and T/B
+    ratio ( b = 2.18, p < 0.001) models, however, showed the opposite trends
+  statistics:
+  - about: centroid
+    statistic: b = -23.86
+    p: 0.001
+    p_relation: "<"
+  - about: height
+    statistic: b = -25.72
+    p: 0.001
+    p_relation: "<"
+  - about: ResNet-50
+    statistic: b = -12.42
+    p: 0.001
+    p_relation: "<"
+  - about: base
+    statistic: b = 2.97
+    p: 0.001
+    p_relation: "<"
+  - about: T/B ratio
+    statistic: b = 2.18
+    p: 0.001
+    p_relation: "<"
+  expected:
+  - quantity: centroid model, linear trend
+    value: -23.86
+    tolerance: 2.39
+  - quantity: height model, linear trend
+    value: -25.72
+    tolerance: 2.57
+  - quantity: ResNet-50, linear trend
+    value: -12.42
+    tolerance: 1.24
+  - quantity: base model, linear trend
+    value: 2.97
+    tolerance: 0.30
+  - quantity: T/B ratio model, linear trend
+    value: 2.18
+    tolerance: 0.22
+  data: with_inputs
+  criterion: As for fig3c-exp1a-model-trends, with the three objects of 1B. Reproduced when all
+    five signs match with p < 0.001 and, under one reading, all five coefficients are within
+    tolerance; partially reproduced when the signs and significance match only.
+- id: fig3c-exp2a-models
+  statement: In Experiment 2A the centroid model does not distinguish the two objects (difference
+    -0.15 degrees), while the base (-8.20), height (-12.63), T/B ratio (25.85) and ResNet-50
+    (8.40) models give different PSEs to the two objects.
+  source: Results, Models' estimates of falling direction, Experiment 2, paragraph 1; Figure 3C
+  quote: Specifically, like humans, the PSEs for the two objects were not significantly different
+    for the centroid ( M difference = − 0.15°) model. Unlike humans, however, the models of base (
+    M difference = − 8.20°), height ( M difference = − 12.63°), and T/B ratio ( M difference =
+    25.85°) incorrectly discriminated between the two objects’ PSE estimates
+  expected:
+  - quantity: centroid model, PSE difference
+    value: -0.15
+    tolerance: 1.0
+    unit: degrees
+  - quantity: base model, PSE difference
+    value: -8.20
+    tolerance: 0.82
+    unit: degrees
+  - quantity: height model, PSE difference
+    value: -12.63
+    tolerance: 1.26
+    unit: degrees
+  - quantity: T/B ratio model, PSE difference
+    value: 25.85
+    tolerance: 2.59
+    unit: degrees
+  - quantity: ResNet-50, PSE difference
+    value: 8.40
+    tolerance: 0.84
+    unit: degrees
+  data: with_inputs
+  criterion: The centroid tolerance is 1 degree, not 10% of a near-zero value, as the claim is
+    that the difference is negligible (the angles are tested in 5-degree steps). Object order for
+    the sign is that of Figure 3A, unseen; the signs are taken as the paper prints them under a
+    single order shared by all models, either order allowed. The test of significance is not
+    named; readings (a) a t-test over the 1000 resample PSEs per object and (b) whether the 95%
+    bootstrap CI of the difference excludes zero. Reproduced when, under one reading, the
+    centroid difference is within tolerance and not significant, and the other four are within
+    tolerance and significant; partially reproduced when the centroid difference is the
+    smallest in magnitude and the others are significant.
+- id: fig3c-exp2b-models
+  statement: In Experiment 2B the centroid (3.84 degrees), T/B ratio (2.75) and ResNet-50 (8.8)
+    models give the more stable object a larger PSE, while the base (-1.18) and height (-1.40)
+    models show the opposite pattern.
+  source: Results, Models' estimates of falling direction, Experiment 2, paragraph 2; Figure 3C
+  quote: revealed that the centroid model ( M difference = 3.84°), T/B ratio model ( M difference
+    = 2.75°), and ResNet-50 ( M difference = 8.8°) correctly showed differences in PSE estimates
+    between the two objects, such that a more stable object had a larger PSE estimate than a less
+    stable object. By contrast, base ( M difference = − 1.18°) and height ( M difference = −
+    1.40°) models showed opposite patterns in PSE estimates
+  expected:
+  - quantity: centroid model, more minus less stable
+    value: 3.84
+    tolerance: 0.38
+    unit: degrees
+  - quantity: T/B ratio model, more minus less stable
+    value: 2.75
+    tolerance: 0.28
+    unit: degrees
+  - quantity: ResNet-50, more minus less stable
+    value: 8.8
+    tolerance: 0.88
+    unit: degrees
+  - quantity: base model, more minus less stable
+    value: -1.18
+    tolerance: 0.12
+    unit: degrees
+  - quantity: height model, more minus less stable
+    value: -1.40
+    tolerance: 0.14
+    unit: degrees
+  data: with_inputs
+  criterion: Differences are the more stable object's PSE minus the less stable one's (larger
+    ground-truth critical angle first), as the quote defines. Reproduced when all five signs
+    match and, under one model-PSE reading, all values are within tolerance; partially
+    reproduced when the signs match only.
+- id: geometric-regression
+  statement: Human proportions of falling responses are well fit by the four geometric models
+    together (adults R2 = 0.88, children 0.83); the centroid and height are significant
+    predictors in both age groups and base and T/B ratio are not.
+  source: Results, Geometric models, paragraph 1
+  quote: 'Regression analyses revealed that human performance was well fit by all the geometric
+    models altogether (base, centroid, height and T/B ratio; Adults: R 2 = 0.88; Children: R 2 =
+    0.83).'
+  statistics:
+  - about: adults, centroid
+    test: multiple regression
+    statistic: b = 0.52
+    p: 0.001
+    p_relation: "<"
+  - about: children, centroid
+    test: multiple regression
+    statistic: b = 0.24
+    p: 0.004
+  - about: adults, height
+    test: multiple regression
+    statistic: b = 0.28
+    p: 0.002
+  - about: children, height
+    test: multiple regression
+    statistic: b = 0.22
+    p: 0.013
+  - about: adults, base
+    test: multiple regression
+    statistic: b = -0.02, BF01 = 16.7
+    p: 0.787
+  - about: children, base
+    test: multiple regression
+    statistic: b = 0.12, BF01 = 3.97
+    p: 0.122
+  - about: adults, T/B ratio
+    test: multiple regression
+    statistic: b = 0.07, BF01 = 9.90
+    p: 0.327
+  - about: children, T/B ratio
+    test: multiple regression
+    statistic: b = 0.10, BF01 = 4.26
+    p: 0.134
+  expected:
+  - quantity: adults, R2
+    value: 0.88
+    tolerance: 0.088
+  - quantity: children, R2
+    value: 0.83
+    tolerance: 0.083
+  - quantity: adults, centroid coefficient
+    value: 0.52
+    tolerance: 0.052
+  - quantity: children, centroid coefficient
+    value: 0.24
+    tolerance: 0.024
+  - quantity: adults, height coefficient
+    value: 0.28
+    tolerance: 0.028
+  - quantity: children, height coefficient
+    value: 0.22
+    tolerance: 0.022
+  data: dataset
+  criterion: Per age group, a multiple regression of the human proportion of green-mat responses
+    on the four geometric models' proportions, one row per object and tilt ("the number of
+    responses to the green mat/the number of trials of each object at each tilt", Using the
+    geometric models, paragraph 2). Open, with readings. The human proportion; (a) pooled over
+    all trials of the age group, (b) the mean over participants of their proportions. The rows;
+    (a) all object-tilt pairs of the four experiments (11 objects, about 138 as in the scene
+    image set), (b) per experiment, pooled. Tilts shown at both sides pooled. The model
+    proportions are the share of the 1000 resamples predicting the green mat, from the
+    geometric-model outputs (the dataset's, or retrained as in the opening comment). Reproduced
+    when, under one reading, both R2 values are within tolerance, centroid and height are
+    positive with p < 0.05 in both age groups and base and T/B ratio have p >= 0.05 in both;
+    partially reproduced when the pattern of significance holds but the values do not.
+- id: fig4ab-vpa-centroid-height
+  statement: Variance partitioning of centroid and height shows that their shared variance is
+    most of the explained variance (adults 93.60%, children 94.37%), and the centroid's unique
+    variance exceeds height's in adults (by 3.5%, p < 0.001) but not in children (1.0%, p =
+    0.159).
+  source: Results, Geometric models, paragraph 2; Figure 4A and 4B
+  quote: In adults, the shared variance for the two predictors explained most of the total
+    explainable variance (93.60%). In children, the shared variance for the two predictors was
+    also the majority of the total explainable variance (94.37%).
+  statistics:
+  - about: adults, unique variance of centroid against height
+    test: permutation test, 1000 permutations
+    p: 0.001
+    p_relation: "<"
+  - about: children, unique variance of centroid against height
+    test: permutation test, 1000 permutations
+    p: 0.159
+  expected:
+  - quantity: adults, shared share of explained variance
+    value: 93.60
+    tolerance: 9.36
+    unit: percent
+  - quantity: children, shared share of explained variance
+    value: 94.37
+    tolerance: 9.44
+    unit: percent
+  - quantity: adults, centroid minus height unique variance
+    value: 3.5
+    tolerance: 0.35
+    unit: percent
+  - quantity: children, centroid minus height unique variance
+    value: 1.0
+    tolerance: 0.1
+    unit: percent
+  depends_on:
+  - geometric-regression
+  criterion: Variance partitioning with two predictors, centroid and height model proportions,
+    on the rows and human proportions of geometric-regression; R2 of each alone and of both give
+    unique and shared parts, and the shared part over the full R2 is the share. The permutation
+    scheme is not described; readings (a) permuting the human proportions across rows 1000 times
+    and comparing the observed difference of unique variances with the null, and (b) permuting
+    the labels of the two predictors within rows. Whether the 3.5% and 1.0% are shares of the
+    explained or of the total variance is open; both are computed. A 10% tolerance on the shares
+    near 94% is loose; the values are reported. Reproduced when, under one reading, the shared
+    shares are within tolerance, the adult difference is positive with p < 0.05 and the
+    children's p >= 0.05.
+- id: resnet-regression-vpa
+  statement: ResNet-50 fits human responses relatively well (adults R2 = 0.80, b = 0.79; children
+    R2 = 0.69, b = 0.60); in a variance partitioning with the centroid and height models the
+    shared variance is most of the explained variance (83.13% and 83.21%), and the unique
+    variances of centroid, height and ResNet-50 do not differ.
+  source: Results, ResNet-50, paragraph 2; Figure 4C and 4D
+  quote: 'Regression analyses comparing the response patterns of humans and ResNet-50 revealed
+    relatively good fit to human performance in both age groups (adults: R 2 = 0.80, b = 0.79, p
+    < 0.001; children: R 2 = 0.69, b = 0.60, p < 0.001).'
+  statistics:
+  - about: adults, ResNet-50 regression
+    test: regression
+    statistic: R2 = 0.80, b = 0.79
+    p: 0.001
+    p_relation: "<"
+  - about: children, ResNet-50 regression
+    test: regression
+    statistic: R2 = 0.69, b = 0.60
+    p: 0.001
+    p_relation: "<"
+  - about: unique variances of centroid, height and ResNet-50
+    test: permutation test
+    p: 0.05
+    p_relation: ">"
+  expected:
+  - quantity: adults, R2
+    value: 0.80
+    tolerance: 0.08
+  - quantity: adults, b
+    value: 0.79
+    tolerance: 0.079
+  - quantity: children, R2
+    value: 0.69
+    tolerance: 0.069
+  - quantity: children, b
+    value: 0.60
+    tolerance: 0.06
+  - quantity: adults, shared share of explained variance
+    value: 83.13
+    tolerance: 8.31
+    unit: percent
+  - quantity: children, shared share of explained variance
+    value: 83.21
+    tolerance: 8.32
+    unit: percent
+  data: with_inputs
+  depends_on:
+  - geometric-regression
+  - fig4ab-vpa-centroid-height
+  criterion: Simple regression of human proportions on ResNet-50's proportions, rows and readings
+    as in geometric-regression; ResNet-50 outputs need the pretrained ImageNet weights. Then
+    variance partitioning with three predictors (centroid, height, ResNet-50), "shared variation
+    between models" read as (a) all variance shared by two or more predictors and (b) the part
+    shared by all three. The absence of differences among unique variances is judged on the
+    permutation test as read in fig4ab-vpa-centroid-height, pairwise for the three, at p >=
+    0.05 each. Reproduced when, under one reading, R2 and b are within tolerance with p < 0.001,
+    the shares within tolerance and no pairwise unique-variance difference has p < 0.05.
+- id: fig5-resnet-geometry-correlation
+  statement: The first 15 principal components of ResNet-50's features (90% of variance) are
+    correlated with every geometric feature (weighted correlations different from zero), and
+    most with the centroid; the model types differ (F(3, 3996) = 364.80).
+  source: Results, Correlations between ResNet-50 and the geometric models, paragraphs 1 and 2;
+    Figure 5
+  quote: Post hoc analyses showed that the centroid model had a higher correlation coefficient
+    than all other models ( ps < 0.001).
+  statistics:
+  - about: each weighted coefficient against zero
+    test: one-sample t-test
+    p: 0.001
+    p_relation: "<"
+  - about: model type
+    test: ANOVA
+    statistic: F(3, 3996) = 364.80, partial eta squared = 0.83
+    p: 0.001
+    p_relation: "<"
+  - about: centroid against each other model
+    test: post hoc
+    p: 0.001
+    p_relation: "<"
+  expected:
+  - quantity: number of principal components retaining 90% of variance
+    value: 15
+    tolerance: 0
+  data: with_inputs
+  criterion: ResNet-50 AvgPool features of the 138 scene images (pretrained ImageNet weights),
+    PCA keeping 90% of variance; per bootstrap resample of images (1000), the correlation of
+    each component with each geometric feature over images, weighted by the component's
+    explained variance and averaged over the 15 components (Correlations, paragraph 1). Open,
+    with readings. Whether absolute correlations are used (a component's sign is arbitrary);
+    (a) absolute, (b) signed. The weighting; (a) weights summing to one, (b) raw explained
+    variance ratios. The ANOVA is one-way on the 4 by 1000 weighted coefficients (df 3, 3996, as
+    printed); the post hoc test is taken as Tukey's HSD. Reproduced when, under one reading, 15
+    components are kept, all four coefficients differ from zero at p < 0.001 and the centroid's
+    is the largest, higher than each other's at p < 0.001.
+- id: si-rt-no-simulation-effect
+  statement: Reaction times do not differ between judging a fall to the ground and onto the table
+    (2.24 against 2.29 s), with tilt angle as covariate, contrary to a simulation account; on
+    correct trials alone ground responses are faster (2.14 against 2.34 s).
+  source: Supplementary Information, Human observers' reaction times, paragraph 2; Supplemental
+    Figure 4A
+  quote: Importantly, however, there was no significant difference between falling to the ground
+    or onto the table (F[1, 2677] = 1.47, p = .224, BF01 = 10.87; Supplemental Figure 4A).
+  statistics:
+  - about: response type, all trials
+    test: ANCOVA
+    statistic: F(1, 2677) = 1.47, BF01 = 10.87
+    p: 0.224
+  - about: response type, correct trials
+    test: ANCOVA
+    statistic: F(1, 2071) = 15.19
+    p: 0.001
+    p_relation: "<"
+  expected:
+  - quantity: mean RT, ground responses
+    value: 2.24
+    tolerance: 0.224
+    unit: s
+  - quantity: mean RT, table responses
+    value: 2.29
+    tolerance: 0.229
+    unit: s
+  - quantity: mean RT, ground responses, correct trials
+    value: 2.14
+    tolerance: 0.214
+    unit: s
+  - quantity: mean RT, table responses, correct trials
+    value: 2.34
+    tolerance: 0.234
+    unit: s
+  criterion: RTs above 10 s and beyond 2.5 SD of the participant's mean trimmed per participant;
+    an ANCOVA with response type and age group as fixed factors and tilt angle as covariate. The
+    absence part is judged on that test at p >= 0.05. Open, with readings. The unit, since df
+    2677 is far fewer than the trials; (a) per participant, object, angle and response mean RTs,
+    (b) per participant, angle and response mean RTs. The experiments included; (a) all four,
+    (b) those the dataset gives RTs for. A correct trial is one matching the ground-truth side
+    (15% of trials lost, a check). Reproduced when, under one reading, the all-trial response
+    effect has p >= 0.05 and the correct-trial effect p < 0.001 with ground faster, and the
+    means are within tolerance; the residual df are reported against 2677 and 2071. Not
+    reproduced when the all-trial effect has p < 0.05 under the reading whose df come closest.
+- id: si-rt-proportion-of-falling
+  statement: RTs do not differ between tilts with a low (below 50%) and a high (above 50%)
+    proportion of falling responses; RT rises with the proportion of falling in the low range (b
+    = .51) but not in the high range (b = -.12).
+  source: Supplementary Information, Human observers' reaction times, paragraphs 3 and 5;
+    Supplemental Figures 4B and 5
+  quote: Results revealed that proportion of falling responses was a significant predictor of RT
+    in the low proportion case (b = .51, p = .014; see Supplemental Figure 5A). This was not the
+    case, however, in the high proportion case (b = -.12, p = .545; see Supplemental Figure 5B)
+  statistics:
+  - about: low against high proportion of falling, all trials
+    test: ANCOVA
+    statistic: F(1, 2237) = .27, BF01 = 14.28
+    p: 0.602
+  - about: low against high proportion, correct trials
+    test: ANCOVA
+    statistic: F(1, 2303) = 14.98
+    p: 0.001
+    p_relation: "<"
+  - about: proportion of falling, low range
+    test: linear mixed model
+    statistic: b = .51
+    p: 0.014
+  - about: proportion of falling, high range
+    test: linear mixed model
+    statistic: b = -.12
+    p: 0.545
+  expected:
+  - quantity: low-range coefficient of proportion of falling
+    value: 0.51
+    tolerance: 0.051
+  - quantity: high-range coefficient of proportion of falling
+    value: -0.12
+    tolerance: 0.012
+  - quantity: mean RT, low proportion, correct trials
+    value: 2.30
+    tolerance: 0.23
+    unit: s
+  - quantity: mean RT, high proportion, correct trials
+    value: 2.11
+    tolerance: 0.211
+    unit: s
+  depends_on:
+  - si-rt-no-simulation-effect
+  criterion: Trimming, covariate and unit readings as in si-rt-no-simulation-effect. The
+    proportion of falling is the proportion of green-mat responses per object and tilt; open
+    whether it is (a) per participant or (b) per age group; cells at exactly 50% dropped. The
+    low-high comparison is an ANCOVA as before, judged for absence at p >= 0.05; the mixed models
+    have proportion, age group and angle as fixed effects and a random intercept per participant.
+    Reproduced when, under one reading, the all-trial low-high effect has p >= 0.05, the
+    correct-trial effect has p < 0.001 with low slower, the low-range coefficient is positive
+    with p < 0.05 and the high-range coefficient has p >= 0.05; the coefficients are compared
+    with their expected values and reported.
