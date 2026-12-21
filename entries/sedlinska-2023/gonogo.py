@@ -447,6 +447,37 @@ REJECT_UV = 150.0  # assumption: peak-to-peak limit on the pooled channel within
 CUE = {k: c for c, start in (("GW", 16), ("GA", 20), ("NW", 24), ("NA", 28)) for k in range(start, start + 4)}  # EEG_triggers.xlsx: Sheet1 gives 16/20/24/28 in block 1 and 18/22/26/30 in block 3, Sheet3 the ranges 16-19, 20-23, 24-27, 28-31
 
 
+def read_xlsx(files, path):
+    """Rows of each sheet of an .xlsx file as lists of cell texts (stdlib only: zip and XML)."""
+    import zipfile
+    import xml.etree.ElementTree as ET
+    m = "{http://schemas.openxmlformats.org/spreadsheetml/2006/main}"
+    z = zipfile.ZipFile(io.BytesIO(read(files, path)))
+    ss = ["".join(t.text or "" for t in si.iter(m + "t")) for si in ET.fromstring(z.read("xl/sharedStrings.xml")).findall(m + "si")]
+    names = [s.get("name") for s in ET.fromstring(z.read("xl/workbook.xml")).iter(m + "sheet")]
+    out = {}
+    for k, name in enumerate(names, 1):
+        rows = []
+        for row in ET.fromstring(z.read(f"xl/worksheets/sheet{k}.xml")).iter(m + "row"):
+            vals = [ss[int(c.find(m + "v").text)] if c.get("t") == "s" else c.find(m + "v").text
+                    for c in row.findall(m + "c") if c.find(m + "v") is not None]
+            if vals:
+                rows.append([v.strip() for v in vals])
+        out[name] = rows
+    return out
+
+
+def edf_prefilter(files, path):
+    """The prefiltering and physical-dimension fields of an EDF header, per signal."""
+    b = read(files, path)[:256 * 64]
+    n = int(b[252:256])
+    lab = [b[256 + 16 * i:256 + 16 * (i + 1)].decode().strip() for i in range(n)]
+    dim = 256 + n * 96
+    pre = 256 + n * (16 + 80 + 8 + 8 + 8 + 8 + 8)  # label, transducer, dimension, physical and digital min and max
+    return pd.DataFrame(dict(label=lab, dimension=[b[dim + 8 * i:dim + 8 * (i + 1)].decode().strip() for i in range(n)],
+                             prefilter=[b[pre + 80 * i:pre + 80 * (i + 1)].decode().strip() for i in range(n)]))
+
+
 def eeg_files(files):
     """Pre (block 1) and post (block 3) recordings per participant, from the file names."""
     import re
