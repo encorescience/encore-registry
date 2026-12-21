@@ -51,8 +51,9 @@ outcomes:
   measured: [1.29, 1.08]
   notes: Under reading (P)(b), family (i), Lines against Cubes at 160 ms t(51.8) = 4.81,
     d = 1.29, adjusted p = 0.0002; Lines against Rectangles t(51.8) = 4.02, d = 1.08,
-    p = 0.0028; Cubes against Rectangles t(51.8) = -0.79, p = 1.0. The df and t match the
-    paper's. Reading (a) gives t = 4.76, 3.98 and -0.78; (a') t(65) = 4.61, 3.86 and -0.76; paired
+    p = 0.0028; Cubes against Rectangles t(51.8) = -0.79, p = 1.0. The df match the paper's; the
+    Lines against Rectangles t is 4.02 against the printed 4.04 and the Lines against Cubes d 1.29
+    against the printed 1.28, both within tolerance, and the other values match. Reading (a) gives t = 4.76, 3.98 and -0.78; (a') t(65) = 4.61, 3.86 and -0.76; paired
     t-tests (c) 5.43, 3.88 and -1.49 (Lines against Rectangles adjusted p 0.029 over 15).
   deviations:
   - Reading (P)(a), the mixed model, was fitted with statsmodels, which gives no Satterthwaite
@@ -84,8 +85,9 @@ outcomes:
   output: claim:exp1-duration-effect
   measured: [1.59, 1.57]
   notes: Reading (P)(b), family (i). Cubes 20 against 160 ms t(37.2) = 5.95, d = 1.59, adjusted
-    p = 1.1e-5; Rectangles t(37.2) = 5.86, d = 1.57, p = 1.4e-5; Lines t(37.2) = 0.40, p = 1.0. All
-    as printed. Paired t-tests give 5.20, 7.53 and 0.38.
+    p = 1.1e-5; Rectangles t(37.2) = 5.86, d = 1.57, p = 1.4e-5; Lines t(37.2) = 0.40, d = 0.106,
+    p = 1.0. The t values, df and the Cubes and Rectangles d are as printed; the Lines d rounds to
+    0.11 against the printed 0.10. Paired t-tests give 5.20, 7.53 and 0.38.
 - claim: exp1-model
   outcome: reproduced
   notebook: reproduce_morea_2025.ipynb
@@ -610,3 +612,165 @@ verifications:
       segmentation-location SD 0). This is consistent with the paper''s "fixed location" but fragile.'
     response: The conclusion and the notes now say the ordering rests on a gap of 0.004 between two
       single deterministic simulated trials and is fragile. Outcome unchanged.
+- date: '2026-12-21'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: 'Round 2. The full executed notebook after the round-1 revision, with its conclusion cells
+    and summary, the helper module preview.py, the claims file, the attempt record, the README and the
+    paper''s full text. Its report is transcripts/morea-2025/verifier-2-report.md. It agrees with all
+    24 outcomes. No finding in the record is rated critical, so the round has no findings to record; the
+    verifier said the four data findings (1 to 4) are rated minor and that this rating is right. It found
+    that the three label mappings stated as deviations (Square as Central-Rectangle, Vernier as the 20
+    ms unflanked vernier, ISI 0 as the no-preview baseline) are reasonable, and that round-1 problems
+    2 to 12 and both Not checked items are resolved. Besides the sentences under the claims below, it
+    reported two sentences no output supports. Cell 6 quoted a code comment ("A bit after vernier onset
+    to maximize integration") that no cell printed: the evidence-window cell now prints the three lines
+    of PreviewSims.py that carry it (223, 228 and 239), and cell 6 says it is printed above. Cell 0 gave
+    the version dates of EXP3.csv (2024-10-23 and 2025-01-24), which no cell printed: the data check now
+    prints, from the OSF API, every version of EXP3.csv and OSFfiles.zip with its creation date and size
+    (helper version_dates), which gives these dates. The log-threshold conclusion (cell 94) said the arcsec
+    values reproduce the paper''s ANOVAs, contrasts and Table 1 to the printed precision, which the two
+    corrections below contradict; it now names the arcsec values it compares. The cell numbers the verifier
+    cites are unchanged, as no cell was added.'
+  results:
+  - claim: exp1-crowding-160ms
+    agrees: true
+    outcome: reproduced
+    reason: Cell 13. Agrees; the outcome follows from the criterion and the printed outputs.
+    response: No change.
+  - claim: exp1-interaction
+    agrees: true
+    outcome: reproduced
+    reason: Cell 16. Agrees; the outcome follows from the criterion and the printed outputs.
+    response: No change.
+  - claim: exp1-uncrowding-160ms
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 20. Agrees. But the conclusion''s "The degrees of freedom and t values match the paper''s
+      to the printed precision" and the notes'' "The df and t match the paper''s" are not true: the paper
+      prints Lines vs Rectangles as t(51.8) = 4.04, cell 20 gives 4.02, and Lines vs Cubes d is 1.29 against
+      the printed 1.28. Both are within tolerance, so the outcome stands.'
+    response: Cell 21 and the notes now give the printed values beside the measured ones and say that
+      the df match, that Lines vs Rectangles t is 4.02 against 4.04 and Lines vs Cubes d 1.29 against
+      1.28, both within tolerance, and that the other values match. Outcome unchanged.
+  - claim: exp1-crowding-20ms
+    agrees: true
+    outcome: partially_reproduced
+    reason: Cell 23. Agrees with partially reproduced.
+    response: No change.
+  - claim: exp1-no-difference-20ms
+    agrees: true
+    outcome: reproduced
+    reason: Cell 26. Agrees; the outcome follows from the criterion and the printed outputs.
+    response: No change.
+  - claim: exp1-duration-effect
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 29. Agrees. "All as printed" (cell 30 and the notes) is not quite true: Lines d is 0.106,
+      which rounds to 0.11, against the printed 0.10. This is trivial.'
+    response: Cell 30 and the notes now give the Lines d (0.106) and say it rounds to 0.11 against the
+      printed 0.10, the other values being as printed. Outcome unchanged.
+  - claim: exp1-model
+    agrees: true
+    outcome: reproduced
+    reason: Cell 32. Agrees; the outcome follows from the criterion and the printed outputs.
+    response: No change.
+  - claim: exp1-model-segmentation
+    agrees: true
+    outcome: reproduced
+    reason: Cell 35. Agrees; the outcome follows from the criterion and the printed outputs.
+    response: No change.
+  - claim: exp2-crowding-20ms
+    agrees: true
+    outcome: reproduced
+    reason: Cell 40. Agrees; the outcome follows from the criterion and the printed outputs.
+    response: No change.
+  - claim: exp2-interaction
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Cell 43. Agrees with partially reproduced. Still open and bearing on a conclusion: the partial
+      outcome rests on the claims file taking the printed F = 25.26 at face value; the claims file does
+      not flag that this F contradicts the printed partial eta squared of 0.63, which is now a question
+      for a reader.'
+    response: No change; the question is in questions/morea-2025.yaml for a reader.
+  - claim: exp2-cubes-preview-uncrowding
+    agrees: true
+    outcome: reproduced
+    reason: Cell 46. Agrees; the outcome follows from the criterion and the printed outputs.
+    response: No change.
+  - claim: exp2-lines-preview-no-effect
+    agrees: true
+    outcome: reproduced
+    reason: Cell 49. Agrees; the outcome follows from the criterion and the printed outputs.
+    response: No change.
+  - claim: exp2-postview-no-effect
+    agrees: true
+    outcome: reproduced
+    reason: Cell 52. Agrees; the outcome follows from the criterion and the printed outputs.
+    response: No change.
+  - claim: exp2-preview-comparable-to-160ms
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 55. Agrees. The assumption is stated in the outcome''s deviations and is reasonable.
+      The paper gives no measure of "comparable", and both of the claims file''s readings agree: a ratio
+      of 1.04 and a Welch p of 0.846.'
+    response: No change.
+  - claim: exp2-model
+    agrees: true
+    outcome: reproduced
+    reason: Cell 58. Agrees; the outcome follows from the criterion and the printed outputs.
+    response: No change.
+  - claim: exp3-isi-effect
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Cell 63. Agrees with partially reproduced. Still open and bearing on a conclusion: the model
+      behind F(7, 64) is still unknown, and the deposit holds no analysis script. The outcome is partial
+      under every reading in the claims file; only a between-subjects ANOVA, which is outside the claims
+      file, comes close to the printed values.'
+    response: No change; the origin of F(7, 64) stays a question for the paper's authors.
+  - claim: exp3-preview-up-to-1000ms
+    agrees: true
+    outcome: reproduced
+    reason: Cell 66. Agrees; the outcome follows from the criterion and the printed outputs.
+    response: No change.
+  - claim: exp3-model
+    agrees: true
+    outcome: reproduced
+    reason: Cell 69. Agrees; the outcome follows from the criterion and the printed outputs.
+    response: No change.
+  - claim: exp4-flanker-effect
+    agrees: true
+    outcome: reproduced
+    reason: Cell 74. Agrees; the outcome follows from the criterion and the printed outputs.
+    response: No change.
+  - claim: exp4-cubes-rectangles-uncrowd
+    agrees: true
+    outcome: reproduced
+    reason: Cell 78. Agrees; the outcome follows from the criterion and the printed outputs.
+    response: No change.
+  - claim: exp4-gestalt-uncrowd
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 81. Agrees. Cell 82''s "Central-Rectangle t(11) = 3.11, d = 0.90, as printed" is not
+      supported: the paper prints d = 0.89 and cell 81 gives 0.898. The attempt record states this one
+      correctly.'
+    response: Cell 82 now gives d = 0.898 against the printed 0.89 and no longer says "as printed" of
+      it. Outcome unchanged.
+  - claim: exp4-scrambled-lines-no-uncrowd
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Cell 84. Agrees with not reproduced: Scrambled Cubes has adjusted p = 0.0471 under the main
+      reading (a). Still open and bearing on a conclusion: the outcome depends on how the claims file''s
+      internally conflicting criterion is read, which is pending a reader; under the lenient clause it
+      would be reproduced.'
+    response: No change; the question is in questions/morea-2025.yaml for a reader.
+  - claim: exp4-table1-pairwise
+    agrees: true
+    outcome: reproduced
+    reason: Cell 87, 20 of 21 pairs. Agrees.
+    response: No change.
+  - claim: exp4-model
+    agrees: true
+    outcome: reproduced
+    reason: Cell 90. Agrees; the outcome follows from the criterion and the printed outputs.
+    response: No change.

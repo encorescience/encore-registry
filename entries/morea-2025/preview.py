@@ -40,6 +40,7 @@ from __future__ import annotations
 
 import hashlib
 import io
+import json
 import re
 import zipfile
 from itertools import combinations
@@ -72,7 +73,21 @@ EARLIER = {
     "Behavioral Data/EXP3.csv": (1, 879),
 }
 
+# OSF file ids, from targets/osf.json, for the version history
+FILE_IDS = {
+    "OSFfiles.zip": "66aa78b2c8da7cd70e5196a1",
+    "Behavioral Data/EXP3.csv": "67190679cea4d2feda1151db",
+}
+
 _cache: dict = {}
+
+
+def version_dates(path: str) -> pd.DataFrame:
+    """Every version of a file with its OSF creation date and size, from the OSF API."""
+    fs = fsspec.filesystem("http")
+    d = json.loads(fs.cat(f"https://api.osf.io/v2/files/{FILE_IDS[path]}/versions/"))
+    return pd.DataFrame([dict(version=int(v["id"]), date_created=v["attributes"]["date_created"],
+                              size=v["attributes"]["size"]) for v in d["data"]]).sort_values("version")
 
 
 def read_bytes(path: str, version: int | None = None, size: int | None = None) -> bytes:
