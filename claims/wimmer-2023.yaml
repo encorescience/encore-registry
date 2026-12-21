@@ -99,8 +99,10 @@
 # coefficients, (b) participant-level (random effect plus fixed) coefficients of the multilevel model.
 # Pearson correlation in both.
 # O6 Optimizer start points and the upper bound of the inverse temperature in the RL fits.
-# O7 The memory measure of the structure learning phase: (a) the first transition (Methods, Structure
-# Learning Session 2) or (b) all three stages correct (Methods, Structure Learning Session 1).
+# O7 The memory measure. For the session 2 structure learning phase the Methods settle it: "For
+# analyses, accuracy focused on the response for the first transition" (Methods, Structure Learning
+# Session 2). For the reward learning probes it is open: (a) the first transition, as in structure
+# learning, or (b) all three stages correct (Methods, Structure Learning Session 1).
 # O8 How a multilevel coefficient is converted to Cohen's d for TOST.
 schema_version: 2
 paper: doi:10.1073/pnas.2205211120
@@ -201,6 +203,9 @@ claims:
     ci:
       low: -0.0248
       high: 0.0961
+  - about: equivalence of the interaction
+    test: TOST equivalence test
+    p: 0.44
   - about: per-participant interaction against hybrid w
     test: correlation
     statistic: r = 0.663
@@ -250,7 +255,8 @@ claims:
   criterion: Models of M7, fit per participant, values summed over the 24 participants. Table S2's numbers
     fit AIC = 2 NLL + 2k per participant (k = 5, 4, 6 for model-free, model-based, hybrid) and BIC with
     the log of about 144 trials, which is used. Reproduced when the model-based BIC is the lowest of the
-    three, its AIC is within 1% of the hybrid's or lower, the model-free fit is the worst, and the
+    three, its AIC is within 1% of the hybrid's or lower (Table S2 calls the two AICs equivalent; the
+    1% bound is this file's choice, not the paper's), the model-free fit is the worst, and the
     fraction of participants better fit by the model-based model is above 0.75. Which comparison the 83%
     is is open; readings (a) model-based against hybrid by BIC, (b) by AIC, (c) model-based against
     model-free by likelihood. Hybrid w is reported; the SI text gives its median as 0.802 and Table S1 as
@@ -275,8 +281,9 @@ claims:
     value: 95.0
     tolerance: 3.7
     unit: "%"
-  criterion: Memory probe accuracy per participant, mean over participants. Accuracy is (a) all three
-    stages correct or (b) the first transition only (O7). The test of block is not named; a linear
+  criterion: Memory probe accuracy per participant, mean over participants. Structure learning accuracy
+    is the first transition (O7, Methods); reward learning accuracy is (a) the first transition or (b)
+    all three stages correct (O7). The test of block is not named; a linear
     multilevel model of accuracy on block (M5) is the reading, a repeated-measures ANOVA a variant.
     Reproduced when both means are in tolerance under one reading, every block mean is above 92% less
     10%, and block has p >= 0.05. Needs the memory probe answers, which may only be in the OSF deposit.
@@ -298,8 +305,9 @@ claims:
     value: -0.0482
     tolerance: 0.0401
   criterion: The stay model of beh-reward-stay with a world change regressor (current world differs from
-    the previous trial's) and its interaction with previous reward. Reproduced when the interaction is
-    negative with p < 0.05.
+    the previous trial's) and its interaction with previous reward. The SI does not say which of its two
+    regressions carries this term; readings (a) the stay model, (b) the option model of
+    beh-option-regression. Reproduced when the interaction is negative with p < 0.05.
   depends_on:
   - beh-reward-stay
 - id: beh-model-based-stable
@@ -314,6 +322,9 @@ claims:
     test: multilevel logistic regression
     statistic: z = 0.783
     p: 0.434
+  - about: equivalence of the model-based by trial interaction
+    test: TOST equivalence test
+    p: 0.021
   - about: model-free (same start) reward effect by trial interaction
     test: multilevel logistic regression
     statistic: z = 2.160
@@ -331,10 +342,14 @@ claims:
   quote: A classifier trained during a pre-task localizer showed successful discrimination of all path
     stimuli, with peak decoding evident from 140 to 210 ms after stimulus onset.
   criterion: Classifiers of M2 trained at each 10 ms from 0 to 800 ms, accuracy as the share of left-out
-    trials whose highest-probability classifier is the shown stimulus. The folds are not given; leave
-    one trial out per stimulus and 10-fold are both run, and O3 applies. Reproduced when every
-    participant's peak and the group peak lie between 120 and 230 ms (the range widened by about 10% of
-    its bounds) and group accuracy there exceeds chance (1/12) by a one-sample t-test, p < 0.05.
+    trials whose highest-probability classifier is the shown stimulus (SI, MEG data decoding). The folds
+    are not given ("tested iteratively on left-out trials"); leave one trial out per stimulus and 10-fold
+    are both run, and O3 applies. The 140 to 210 ms is (a) the range of the participants' peak times
+    (SI, "The range of peak classifier performance across participants was then identified") or (b) the
+    peak of the group curve (Fig. 2B). Discrimination is judged against the permutation threshold of
+    Fig. S4A (labels shuffled and decoding re-estimated; the number of shuffles is not given, 100 is a
+    standard choice). Reproduced when, under one reading, the peaks lie between 126 and 231 ms (the
+    range widened by 10% of each bound) and accuracy at the peak exceeds the permutation threshold.
 - id: dec-cross-task
   statement: Classifiers trained on the localizer generalize to the path stimuli shown during reward
     learning.
@@ -471,8 +486,10 @@ claims:
     p_relation: "<"
   criterion: The model of plan-generalization with a trial by generalization interaction (p >= 0.05 for
     stability), then with the current world matrix split into chosen and nonchosen paths (each positive,
-    p < 0.05), then refit at each lag 10 to 130 ms (the 70 ms coefficient the largest or within 10% of
-    it). Reproduced when all three hold; partially reproduced when two do.
+    p < 0.05), then refit at each lag, with the 70 ms coefficient the largest (Fig. S5 legend, "no
+    alternative lag exceeded that of the effect at 70 ms") over (a) lags 10 to 130 ms (Fig. 3B) or (b)
+    10 to 350 ms (Fig. S5; SI, Statistical correction). Reproduced when all three hold; partially
+    reproduced when two do.
   depends_on:
   - plan-generalization
 - id: plan-specific-to-forward
@@ -501,6 +518,31 @@ claims:
     reactivation (mean Fisher z of zero-lag correlations between states of a path; SI, Non-sequential
     reactivation analyses). Absence on the paper's test (p >= 0.05 each). Reproduced when all four are
     absent; the contrasts with forward replay are reported.
+  depends_on:
+  - plan-generalization
+- id: plan-not-memory-retrieval
+  statement: The planning replay effect is better explained by the binary start state change (planning
+    account) than by graded recency of start state experience; as the recency learning rate falls below
+    1 the relationship with sequenceness decreases and is not significant below 0.20, and current world
+    replay is unrelated to world change.
+  source: Results, Replay during Planning and Model-Based Generalization, paragraph 2; SI Appendix,
+    Supporting Results, Control analyses demonstrating specificity of replay effects, Model-based
+    generalization and replay, paragraphs 5 to 8
+  quote: We found that a planning account provided a better fit to the data
+  statistics:
+  - about: current world replay and world change
+    p: 0.341
+  - about: equivalence for world change
+    test: TOST equivalence test
+    p: 0.0294
+  criterion: The model of plan-generalization (O1) with the binary start state change replaced by a
+    start shape recency variable, tracked as in M6 with the update of the SI (within world; and, as the
+    stronger variant, across worlds, with both start states of a world growing rarer on other world
+    trials). The grid of learning rates is not given; 1.0 down to 0.1 in steps of 0.1 is a standard
+    choice. Then a model of current world forward 70 ms sequenceness on world change (current world
+    differs from the previous trial's). Reproduced when the within-world coefficient is largest at
+    learning rate 1, declines as it falls, and has p >= 0.05 below 0.20, and world change has p >= 0.05;
+    partially reproduced when only the recency pattern holds.
   depends_on:
   - plan-generalization
 - id: plan-value
@@ -583,8 +625,8 @@ claims:
     tolerance: 0.041
   criterion: Sequenceness (M3) with all paths in the 4 s inter-trial interval from the offset of the third
     path stimulus (SI, MEG Pre-processing), mean of trials 21 to 40 minus mean of trials 1 to 20, 40 ms
-    backward; one-sample t-test. Memory is the mean of the two structure learning probe tests (O7 (a) or
-    (b)). Pearson correlation. Reproduced when the half difference has p >= 0.05 and the correlation is
+    backward; one-sample t-test (SI, Statistical correction, t tests for means). Memory is the mean of the
+    two structure learning probe tests, scored on the first transition (O7, Methods). Pearson correlation. Reproduced when the half difference has p >= 0.05 and the correlation is
     positive with p < 0.05 under one reading.
   depends_on:
   - seq-feedback-lags
@@ -675,8 +717,14 @@ claims:
     p: 0.778
   - about: feedback backward 160 ms
     p: 0.438
-  criterion: As fb-rarity-other-world with each control measure. Absence on the paper's test, p >= 0.05
-    for each. Reproduced when all five are absent; partially reproduced when four are.
+  - about: mean planning period reactivation of current world path states
+    p: 0.305
+  - about: paired reactivation of current world path states
+    p: 0.85
+  criterion: As fb-rarity-other-world with each control measure; the two non-sequential measures are as
+    in plan-specific-to-forward and, as the SI words them, are of current world states in the planning
+    period. Absence on the paper's test, p >= 0.05 for each. Reproduced when all seven are absent;
+    partially reproduced when six are.
   depends_on:
   - fb-rarity-other-world
 - id: fb-rarity-vs-planning-replay
@@ -750,11 +798,17 @@ claims:
   - about: planning period backward replay
     test: Wilcoxon signed-rank test, one-tailed
     p: 0.274
+  - about: planning period current world forward replay, 40 ms
+    test: Wilcoxon signed-rank test, one-tailed
+    p: 0.421
+  - about: planning period current world forward replay, 70 ms
+    test: Wilcoxon signed-rank test, one-tailed
+    p: 0.443
   - about: rarity at the 60th percentile
     test: Wilcoxon signed-rank test, one-tailed
     p: 0.246
   criterion: As rl-replay-inverse-temperature with each substitution named in the SI. Absence on the
-    paper's test, p >= 0.05 for each. Reproduced when all five are absent; partially reproduced when four
+    paper's test, p >= 0.05 for each. Reproduced when all seven are absent; partially reproduced when six
     are.
   depends_on:
   - rl-replay-inverse-temperature
@@ -783,8 +837,13 @@ claims:
     p: 0.002
   criterion: Rarity and generalization models as above, each with the planning and the feedback measure.
     The contrast is (a) a glht contrast within one model holding both measures (M5) or (b) a z of the
-    difference of the coefficients from separate models. Absences on the paper's test (p >= 0.05) and
-    contrasts one-tailed at p < 0.05. Reproduced when all four hold under one reading.
+    difference of the coefficients from separate models. The paper is inconsistent on which world each
+    control measure is. The main text gives current world planning forward replay for rarity (P = 0.815)
+    while the SI attaches the same contrast (z = 1.778) to other world planning forward replay (P =
+    0.988); the main text gives other world feedback backward replay for generalization (P = 0.119)
+    while Table S3 puts P = 0.119 on current world feedback backward replay. Both worlds are run for
+    each. Absences on the paper's test (p >= 0.05) and contrasts one-tailed at p < 0.05. Reproduced when
+    all four hold under one reading.
   depends_on:
   - plan-generalization
   - fb-rarity-other-world
@@ -942,3 +1001,24 @@ claims:
     ms and a negative path identity cluster overlaps 800 to 910 ms; partially reproduced when one holds.
   depends_on:
   - dec-localizer-peak
+checks:
+- date: 2026-12-21
+  kind: agent
+  model: claude-opus-5-5
+  ready: true
+  changes:
+  - Header O7. The Methods (Structure Learning Session 2) say accuracy "focused on the response for the first transition", so the structure learning memory measure is settled as the first transition; the two readings remain only for the reward learning probes. beh-memory-high and struct-backward-memory changed to match.
+  - dec-localizer-peak. The criterion judged discrimination by a t-test against 1/12, which the paper does not use; Fig. S4A judges it against a label-shuffle permutation threshold, now used. It also required both every participant's peak and the group peak in range; the SI ("range of peak classifier performance across participants") and Fig. 2B give two readings, now named, either sufficing. The widened range is now 126 to 231 ms (10% of each bound), not 120 to 230.
+  - plan-generalization-controls. The lag test accepted a 70 ms coefficient within 10% of the largest, a margin the paper does not give; the Fig. S5 legend says no other lag exceeded the 70 ms effect, so 70 ms must be the largest, over 10 to 130 ms (Fig. 3B) or 10 to 350 ms (Fig. S5).
+  - double-dissociation. Named two inconsistencies in the paper. The rarity contrast z = 1.778 is attached to current world planning forward replay in the main text (P = 0.815) and to other world planning forward replay in the SI (P = 0.988); the generalization P = 0.119 is other world feedback backward replay in the main text and current world in Table S3. Both worlds are now run.
+  - fb-rarity-specificity. The statement includes non-sequential reactivation but neither statistics nor criterion did; added the SI values (mean reactivation P = 0.305, paired P = 0.850) and made the count seven.
+  - rl-replay-controls. The statement includes planning period replay; added the SI's planning forward 40 ms (P = 0.421) and 70 ms (P = 0.443) controls and made the count seven.
+  - beh-option-regression. Added the reported TOST for the interaction (P = 0.44, equivalence not shown), which the file left out.
+  - beh-model-based-stable. Added the reported TOST for the model-based trial interaction (P = 0.021).
+  - beh-world-change-cost. The SI does not say whether the world change term was in the stay or the option regression; both are now named as readings.
+  - beh-rl-model-comparison. The 1% AIC margin is not the paper's; the criterion now says it is this file's choice for Table S2's "equivalent".
+  - struct-backward-memory. Cited the SI source of the t-test for the half difference. Source Fig. S6C kept; the main text cites Fig. S5, but the S6C legend is the matching panel.
+  - plan-not-memory-retrieval. Added. The main text reports that a planning account fit better than a memory retrieval account (SI control analyses), and no claim covered it.
+  - Open. O1 (direction of the trial-wise models) is kept with both readings; the SI (Multilevel regression models) names sequenceness as the independent variables, which is reading (a), and the Results wording allows (b).
+  - Open. The fixation null data for the classifiers (O3), optimizer settings (O6), the TOST conversion (O8), the grid of recency learning rates, wavelet parameters, and RSA kernel definition are not in the paper or the example code; each criterion names its readings or choice.
+  - Open. The paper prints t = 3.440 with P = 0.006 (plan-value) and coefficients whose sign disagrees with their intervals (fb-rarity-other-world, fb-rarity-current-world-null); the criteria judge sign and significance and could not settle the printed values.
