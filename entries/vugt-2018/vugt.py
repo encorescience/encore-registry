@@ -41,6 +41,11 @@ Where the parameters come from:
   name it.
 - `auroc` is the area under the ROC curve (Mann-Whitney U over n1 n2), positive class first; a
   standard definition.
+- `pooled_sites_of_session` matches a session file's trial-averaged texture traces to the pooled
+  file within 0.05 (normalized units) at every sample; matched traces differ by at most about 0.01
+  (reproduce_vugt_2018.ipynb prints the largest difference per session).
+- `prestim_markers` reads the dataset's precomputed joint measures; what its fields hold is read from
+  the dataset's pre-stim_brainstate_markers.m and Functions/Get_Data.m.
 """
 
 from __future__ import annotations
@@ -373,3 +378,50 @@ def prestim_session(area, monkey, session):
             out[name].append(reduce(h5_ref(f, ref)))
     f.close()
     return out
+
+
+# ----------------------------------------------------------------------------- sites of the pooled files
+def session_key(session):
+    """A session name without the underscore some file names put after the monkey letter
+    (V4 session files `D_20151012_1`, pre-stimulus files `D20151012_1`)."""
+    return session[0] + session[1:].lstrip("_")
+
+
+def pooled_sites_of_session(path, pooled_area, tol=0.05):
+    """The pooled-file sites one session file contributes. Each row of the session file's
+    trial-averaged texture response (`Conditions.AverageTrials.Text`; row k is channel
+    `SessionInfo.RF_overlap[k]`) is matched against every pooled row and channel (largest absolute
+    difference over samples below `tol`). Returns a list of (channel number, pooled row, pooled
+    column), one per matched channel."""
+    D = loadmat(path)["DATA_SESSION"]
+    tx = np.atleast_2d(np.asarray(D.Conditions.AverageTrials.Text, float).T)
+    ts = np.asarray(D.SessionInfo.Time, float)
+    chans = np.atleast_1d(D.SessionInfo.RF_overlap).astype(int)
+    X = pooled_area["text"]
+    if len(ts) != len(pooled_area["time"]):
+        tx = np.array([np.interp(pooled_area["time"], ts, row) for row in tx])
+    out = []
+    for k, row in enumerate(tx):
+        if np.isnan(row).all():
+            continue
+        with np.errstate(all="ignore"):
+            d = np.nanmax(np.abs(X - row[None, :, None]), axis=1)
+        if np.isfinite(d).any() and np.nanmin(d) < tol:
+            r, c = np.unravel_index(np.nanargmin(d), d.shape)
+            out.append((int(chans[k]) if k < len(chans) else -1, int(r), int(c)))
+    return out
+
+
+# ----------------------------------------------------------------------------- deposited joint measures
+PRESTIM_MARKERS = "Visual Stimulation/Area1_V1/Data/DATA_POPULATION_POOLED_prestim_markers.mat"
+
+
+def prestim_markers():
+    """The dataset's DATA_POPULATION_POOLED_prestim_markers.mat (730 MB, MATLAB 5), the input of its
+    pre-stim_brainstate_markers.m. `DATA_AUC_AREA{area, 2}` (hits against misses) and
+    `{area, 4}` (false alarms against correct rejections) hold per-session AUROC minus 0.5 for each
+    bar of Fig. 3A, in the script's order (TF, pup, dpup, MUA, alpha, beta, gamma1, gamma2, J or B,
+    S, -, CP); `DATA_AREA{area}{session}` holds per trial the joint measures J0 (J), B0 (B) and J12
+    (S) the authors computed, with the trial-resampled MUA (-0.3 to 0.3 s, 229 samples) of Fig. 3C
+    to E."""
+    return scipy.io.loadmat(io.BytesIO(fetch(PRESTIM_MARKERS)), squeeze_me=True, struct_as_record=False)
