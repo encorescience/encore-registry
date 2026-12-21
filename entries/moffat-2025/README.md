@@ -17,11 +17,11 @@ models. Every file is at version 1.
 | No trait slope differs between conditions | Reproduced |
 | Enjoyment goes with less underestimation | Reproduced |
 | Complexity goes with less underestimation | Reproduced |
-| Recognition: no association | Reproduced |
-| Brain, conditions aggregated: IPL trends only | Reproduced |
-| Brain, performed: left IFG, STG, right MC, IPL | Reproduced |
+| Recognition: no association | Reproduced (with the script's recognition rate) |
+| Brain, conditions aggregated: IPL trends only | Reproduced (seed-sensitive) |
+| Brain, performed: left IFG, STG, right MC, IPL | Reproduced (seed-sensitive) |
 | Brain, unknown: no association | Reproduced |
-| Brain, performed minus unknown contrasts | Reproduced |
+| Brain, performed minus unknown contrasts | Partially reproduced |
 | Inverted responses with large underestimation | Reproduced |
 | Body competence moderation (exploratory) | Partially reproduced |
 
@@ -31,17 +31,21 @@ reasoning and the differences from the paper's method.
 The paper's numbers come out of the deposited data with the deposited script's models, refit
 here in Python. The trait model's reported slopes need the fNIRS priors that the deposited fit
 `beh_m1.rds` stores; the priors the script assigns to it give slopes about twice as large. The
-attempt record, with the reasons and the differences from the paper's method, is
+brain claims are tested with the brain-model formula the paper's Results print, as the claims
+file fixes it; the script's model adds condition interactions with recognition and enjoyment, and
+with it the right MC contrast is also substantial, as in Table 1. The attempt record, with the
+reasons and the differences from the paper's method, is
 [`attempts/moffat-2025-01.yaml`](../../attempts/moffat-2025-01.yaml).
 
 Checks made on the data: the files' hashes against the target list; participant, trial, video,
 ROI and condition counts; ranges of every variable used; the age summary against the Methods; the
-data stored in the deposited trait-model fit against the tables; and a contrast of motor HbO
+data stored in the deposited trait-model fit against the tables; the posterior of each of the six deposited fits against its
+refit here; the recognition rates against the trial table; and a contrast of motor HbO
 between mirroring and viewing, consistent with the condition labels. The fNIRS table holds GLM
 estimates only, so their timing against the trials cannot be checked.
 
-- `reproduce_moffat_2025.ipynb`: the analysis. It takes about 40 minutes, almost all of it
-  sampling about 170 Bayesian model fits.
+- `reproduce_moffat_2025.ipynb`: the analysis. It takes about 35 minutes, almost all of it
+  sampling about 200 Bayesian model fits.
 - `synchrony.py`: loading the tables as Analysis.Rmd prepares them, brms-style Gaussian multilevel
-  models in numpyro, emmeans-style estimates and HPD intervals, and readers for the priors and
-  data stored in the authors' fitted models. Other notebooks on this project can import it.
+  models in numpyro, emmeans-style estimates and HPD intervals, and readers for the priors, data and
+  posterior draws stored in the authors' fitted models. Other notebooks on this project can import it.

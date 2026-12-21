@@ -33,10 +33,11 @@ Where the parameters come from:
 - Estimates follow emmeans 1.8.8 on a brmsfit: predictions on the reference grid (covariates at
   their means over the model's rows, factors at every level, equal weights when averaging),
   posterior median, 95% HPD by the method of coda::HPDinterval (`hpd`).
-- Draws: 4 chains of 2000 after 1000 warm-up (Analysis.Rmd uses 4 x 8000 after 2000; fewer
-  draws is a standard choice that leaves the summaries within Monte Carlo error, shown by the
-  five-seed check in the notebook). target_accept_prob 0.95 (Stan's adapt_delta 0.99 in the
-  script; a sampler setting, standard choice).
+- Draws: the fits that decide an outcome use Analysis.Rmd's 4 chains of 8000 after 2000 warm-up
+  (the notebook passes them); the default here, 4 chains of 2000 after 1000, is for the variants,
+  a standard choice whose Monte Carlo error the notebook's five-seed checks show.
+  target_accept_prob 0.95 (Stan's adapt_delta 0.99 in the script; a sampler setting, standard
+  choice).
 """
 
 from __future__ import annotations
@@ -403,7 +404,8 @@ def list_current_files() -> pd.DataFrame:
 
 
 # The authors' fitted models, deposited as R serialisations (gzip XDR). They are read only to
-# check which priors and data each fit used; no result of this attempt is taken from them.
+# check which priors and data each fit used and to compare the refits' posteriors with theirs;
+# no result of this attempt is taken from them.
 RDS = {
     "beh_m1": ("https://osf.io/download/683465e6d782c0418c5392b3/", 1, 33861738,
                "413d51adbe1a4144fa7863ebd6cfb3d516bc1cef042928043d58c6b37c0f7afa"),
@@ -427,7 +429,10 @@ def rds_bytes(model: str) -> bytes:
 
 
 def rds_priors(raw: bytes) -> list[str]:
-    """The prior strings stored in a brmsfit (its `prior` table and Stan code)."""
+    """The prior strings stored in a brmsfit (its `prior` table and Stan code). A regular
+    expression over the whole file: it finds which priors a fit used, not the parameter each
+    belongs to. The notebook settles the assignment by refitting each model with the priors
+    assumed and comparing the posterior with the deposited draws (`rds_draws`)."""
     import re
     return sorted({m.group(0).decode() for m in re.finditer(rb"(normal|student_t)\([^)]{1,40}\)", raw)})
 
@@ -451,3 +456,64 @@ def rds_vectors(raw: bytes, n: int, rtype: int = 14) -> list:
                 p += max(ln, 0)
             out.append(vals)
     return out
+
+
+def rds_draws(raw: bytes, n_iter: int = 10000, warmup: int = 2000) -> pd.DataFrame:
+    """The post-warm-up draws of a deposited brmsfit, one column per Stan parameter, the chains
+    stacked. rstan stores each chain as a list of attribute-free REAL vectors of length n_iter
+    (warm-up included), followed by the list's names; the names are found by their first entry,
+    b_Intercept, and each chain's vectors are the len(names) vectors of length n_iter that come
+    just before them."""
+    import re
+    import struct
+    head = struct.pack(">ii", 14, n_iter)
+    starts = np.array([m.start() for m in re.finditer(re.escape(head), raw)])
+    pat = re.compile(rb"\x00\x00\x00\x10(....)\x00\x04\x00\x09\x00\x00\x00\x0bb_Intercept", re.S)
+    chains, names = [], None
+    for m in pat.finditer(raw):
+        n = struct.unpack(">i", m.group(1))[0]
+        before = starts[starts < m.start()]
+        if len(before) < n:
+            continue
+        p, vals = m.start() + 8, []
+        for _ in range(n):
+            _, ln = struct.unpack(">ii", raw[p:p + 8])
+            p += 8
+            vals.append(raw[p:p + ln].decode())
+            p += ln
+        # runs of contiguous vectors (each starting where the previous one ends); the chain's
+        # parameters are the last run of exactly len(names) vectors (the sampler's own six
+        # vectors, accept_stat__ to energy__, come after them in a run of their own)
+        breaks = np.flatnonzero(np.diff(before) != 8 + 8 * n_iter) + 1
+        runs = [r for r in np.split(before, breaks) if len(r) == n]
+        if not runs:
+            continue
+        pos = runs[-1]
+        if names is not None and vals != names:
+            continue
+        names = vals
+        chains.append(np.column_stack([np.frombuffer(raw[q + 8:q + 8 + 8 * n_iter], dtype=">f8")[warmup:] for q in pos]))
+        if len(chains) == 4:
+            break
+    return pd.DataFrame(np.vstack(chains), columns=names)
+
+
+def canonical_term(name: str, rename: dict | None = None) -> tuple:
+    """A coefficient's name as a sorted tuple of its parts, the same for brms ('b_ConditionUnknown:
+    ROILMFG') and patsy ('C(Condition)[T.Unknown]:ROI[T.LMFG]'), so that the two can be matched."""
+    import re
+    rename = rename or {}
+    name = name[2:] if name.startswith("b_") else name
+    parts = []
+    for p in name.split(":"):
+        m = re.match(r"C\((\w+)\)\[T\.(\w+)\]$", p) or re.match(r"(\w+?)\[T\.(\w+)\]$", p)
+        if m:
+            parts.append(f"{m.group(1)}={m.group(2)}")
+            continue
+        for f in ("Condition", "ROI"):
+            if p.startswith(f) and p != f and not p.startswith(f + "_"):
+                parts.append(f"{f}={p[len(f):]}")
+                break
+        else:
+            parts.append(rename.get(p, p))
+    return tuple(sorted(parts))
