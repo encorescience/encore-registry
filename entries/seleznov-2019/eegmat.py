@@ -1,8 +1,9 @@
 """Loading PhysioNet eegmat 1.0.0 and the measures of Seleznov et al. (2019).
 
 Dataset: physionet:eegmat/1.0.0 (doi:10.13026/c2jq1p), read from
-https://physionet.org/files/eegmat/1.0.0/<path>, each file checked against the SHA-256 that the
-version's SHA256SUMS.txt gives.
+https://physionet.org/files/eegmat/1.0.0/<path> (or, when physionet.org does not answer, from
+the same path in PhysioNet's open-data bucket physionet-open on S3), each file checked against
+the SHA-256 that the version's SHA256SUMS.txt gives.
 
 Where each parameter comes from:
 
@@ -15,8 +16,14 @@ Where each parameter comes from:
   1.95 Hz of 256 samples no bin lies in either theta band whichever way the bounds are taken).
 - Welch PSD: paper, Methods, Power Spectral Density Maps. Segment length is open (claims file
   header): readings 256 samples with a Hann window (scipy default) and 10 s Hamming segments.
-  Band power is the sum of the bins in the band (claims file header: sum or mean cannot change a
-  test).
+  Both are computed. Where they give different outcomes, the 10 s Hamming reading is adopted as
+  an assumption: the paper gives its band edges to 0.1 Hz (4.1, 5.8, 5.9, 7.4, 19.9 Hz, Methods,
+  EEG Frequency Ranges), the resolution of 10 s segments, it reports theta power, which has no
+  bin at 256 samples, and it uses 10 s Hamming windows for its spectrogram (Methods, Detrended
+  Fluctuation Analysis). Normalization: the claims file header's reading (a), tests on raw band
+  power, is adopted as an assumption where the readings differ, as the Methods tie the
+  normalization to plotting the maps. Band power is the sum of the bins in the band (claims file
+  header: sum or mean cannot change a test).
 - Spectrogram for DFA, 10 s Hamming windows advanced by 0.1 s: paper, Methods, Detrended
   Fluctuation Analysis, with the reading of "0.1 s overlap" the claims file header takes.
 - DFA of order k on the band power series, crossover by AIC, alpha the slope above the
@@ -46,8 +53,29 @@ import pandas as pd
 from scipy import signal, stats
 
 VERSION = "1.0.0"
-BASE = f"https://physionet.org/files/eegmat/{VERSION}/"
+BASES = (f"https://physionet.org/files/eegmat/{VERSION}/",
+         # PhysioNet's open-data bucket, to which physionet.org/files redirects for most projects;
+         # used only when physionet.org does not answer. Same version path, same SHA-256 checks.
+         f"https://physionet-open.s3.amazonaws.com/eegmat/{VERSION}/")
+_BASE = []
 FS = 500
+
+
+def base():
+    """The first of BASES that serves the version's SHA256SUMS.txt (checked once per process)."""
+    if not _BASE:
+        import urllib.request
+        for b in BASES:
+            try:
+                with urllib.request.urlopen(b + "SHA256SUMS.txt", timeout=20) as r:
+                    if r.status == 200:
+                        _BASE.append(b)
+                        break
+            except OSError:
+                continue
+        else:
+            raise OSError("neither physionet.org nor the physionet-open bucket answered")
+    return _BASE[0]
 CHANNELS = ["Fp1", "Fp2", "F3", "F4", "Fz", "F7", "F8", "C3", "C4", "Cz",
             "P3", "P4", "Pz", "O1", "O2", "T3", "T4", "T5", "T6"]
 BANDS = {"theta1": (4.1, 5.8), "theta2": (5.9, 7.4), "beta1": (13.0, 19.9), "beta2": (20.0, 25.0)}
@@ -57,7 +85,7 @@ PAIRS = [(i, j) for i in range(19) for j in range(i + 1, 19)]
 
 def fetch(path, sha256=None):
     """Read one file of the pinned version whole into memory, checking its SHA-256."""
-    with fsspec.open(BASE + path, "rb", block_size=2**20) as fh:
+    with fsspec.open(base() + path, "rb", block_size=2**20) as fh:
         data = fh.read()
     digest = hashlib.sha256(data).hexdigest()
     if sha256 is not None and digest != sha256:
@@ -326,12 +354,13 @@ def site_rule(shows, opposite):
     """The claims file's site rule over the named sites (boolean arrays over them).
 
     reproduced: more than half show it and none shows a significant change the other way;
-    partially_reproduced: at least one shows it but not more than half (or the opposite is seen);
-    not_reproduced: none shows it.
+    partially_reproduced: at least one shows it but not more than half;
+    not_reproduced: otherwise, which includes more than half showing it with a significant change
+    the other way at a named site (the header's "otherwise not reproduced").
     """
     n, k = len(shows), int(np.sum(shows))
-    if k > n / 2 and not np.any(opposite):
-        return "reproduced"
+    if k > n / 2:
+        return "reproduced" if not np.any(opposite) else "not_reproduced"
     if k >= 1:
         return "partially_reproduced"
     return "not_reproduced"

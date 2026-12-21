@@ -1,0 +1,40 @@
+# Questions from attempt seleznov-2019-01 (author revision after verifier round 1, 2026-12-21)
+# about the claims file claims/seleznov-2019.yaml. Each is asked under docs/protocol.md, "Hand
+# over for verification", on a point the verifier reported. The attempt applied the claims file
+# as written.
+dataset: physionet:eegmat
+paper: doi:10.3389/fnhum.2019.00270
+questions:
+- claim: rest-dfa-g-near-half
+  asked: 2026-12-21
+  question: The header's DFA method takes "0.1 s overlap" as 10 s windows advanced by 0.1 s and
+    calls this reading the only workable one. On white noise this pipeline gives exponents near 2,
+    while the paper states that alpha = 0.5 means an uncorrelated signal and reports resting values
+    near 0.5. Does the reading of the spectrogram step (and of the window sizes above the
+    crossover) agree with the paper, given that it cannot give 0.5 for uncorrelated input? The
+    same method is used by every DFA claim (dfa-orders-converge, rest-dfa-g-near-half,
+    rest-dfa-b-theta, rest-dfa-b-beta, count-dfa-g-theta, count-dfa-g-beta, count-dfa-b-theta,
+    count-dfa-b-beta, dfa-largest-during-count, dfa-g-stronger-theta-right,
+    rest-low-correlation-most-areas).
+  passage: Methods, Detrended Fluctuation Analysis, "the spectrogram was obtained with the
+    following parameters (window size = 10 s, window type = Hamming, 0.1 s overlap)" and "α = 0.5
+    uncorrelated signal (white noise)"; Results, paragraph 5, values "close to 0.5".
+  why: Under the header's reading the exponents reflect the smoothing by the 10 s windows (white
+    noise gives 1.8 to 2.1 per band, the EEG 1.85 to 2.01), so the attempt blocked all eleven DFA
+    claims as methods_underspecified. The verifier reported this as a gap in the claims file. If a
+    reader finds a reading that the paper supports and that gives 0.5 for uncorrelated input, the
+    DFA claims could be tested on it.
+- claim: count-psd-g-theta2
+  asked: 2026-12-21
+  question: The criterion makes the claim reproduced when the medians fall at most sites, at least
+    one site falls significantly and none rises significantly, and partially reproduced only when
+    the medians fall at most sites "without a significant site". A result with many significant
+    decreases and one significant increase meets neither and is not reproduced, although it is
+    stronger evidence for a decrease than the partial case. Is this what the paper's "a certain
+    decrease in power" calls for, or should the partial outcome also cover a decrease at most sites
+    with a significant increase at some site?
+  passage: Results, paragraph 9, "while θ2-subband demonstrated a certain decrease in power".
+  why: Here group G theta2 falls at 13 of 19 sites, significantly at 7, and rises significantly at
+    Fp1 (p = 0.018), so the claim is not reproduced under the criterion as written; under the
+    wider partial rule it would be partially reproduced. The verifier reported this as a gap in the
+    criterion.
