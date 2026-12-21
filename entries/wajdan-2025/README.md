@@ -24,7 +24,7 @@ the four functional indices of Table 3.
 | Esmolol, Table 3 | Partially reproduced (assumption) |
 | Volume loading, Table 3 | Not reproduced (assumption) |
 | Volume unloading, Table 3 | Not reproduced (assumption) |
-| Hemodynamics, Table 3 | Blocked: data missing |
+| Hemodynamics, Table 3 | Partially reproduced (stroke work and EDV not testable) |
 
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the
 reasoning and the differences from the paper's method.
@@ -33,7 +33,8 @@ reasoning and the differences from the paper's method.
 sizes, loss, targets, post-processing and folds, taken from the code of reference 8
 ([TheInterventionCentre/aortic-valve-event-detection](https://github.com/TheInterventionCentre/aortic-valve-event-detection)
 at commit 1b2db42e6607bdb5894d139d4efd57ccf1c6e657, linked from the dataset's page), and one reading
-of the MICOR annotation, which the dataset cannot validate. The attempt record, with the reasons
+of the MICOR annotation, which the dataset cannot validate; for Table 3, the y axis flipped per
+animal for both velocity and displacement. The attempt record, with the reasons
 and the differences from the paper's method, is
 [`attempts/wajdan-2025-01.yaml`](../../attempts/wajdan-2025-01.yaml).
 
@@ -43,10 +44,12 @@ signal lengths against the project page; the event counts in the first 15 s agai
 counts; this notebook's dP/dt events against reference 8's labels; and the clock shared by
 pressure and acceleration, from valve vibrations around dP/dt max. Problems found: two pairs of
 files hold one recording each under two interventions; the page's pig ischemia count is wrong; the
-MK series' acceleration may lag its pressure by 20 to 30 ms.
+MK series' acceleration may lag its pressure by 20 to 30 ms, and the network's MK detections lie
+12 to 20 ms after the pressure-based labels.
 
-- `reproduce_wajdan_2025.ipynb`: the analysis, under the claim's seed. About 25 minutes, most of it
-  training six networks in four processes.
+- `reproduce_wajdan_2025.ipynb`: the analysis, under the claim's seed. About 40 minutes, most of it
+  training six networks in four processes and, as a check of the 100-epoch cap, four of them again
+  for up to 250 epochs.
 - `seeds_1_wajdan_2025.ipynb`, `seeds_2_wajdan_2025.ipynb`: the network retrained under the seed
   plus 1000 and 2000, and plus 3000 and 4000, with the values each claim's criterion judges. About
   35 minutes each.

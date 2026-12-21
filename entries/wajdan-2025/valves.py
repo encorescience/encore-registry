@@ -675,11 +675,15 @@ def loop_area(disp, pres):
     return 0.5 * abs(np.sum(x[:-1] * y[1:] - x[1:] * y[:-1]))
 
 
-def indices(acc_y_g, beat, pres_est, sign=1.0):
+def indices(acc_y_g, beat, pres_est, sign=1.0, vsign=None):
     """Vpeak (m/s), PSD (mm), PDLA (mmHg mm) and Eff for one beat [paper, Methods;
-    claim fig10]. sign flips y so that systolic displacement increases [paper, PSD]."""
+    claim fig10]. sign flips y so that systolic displacement increases [paper, PSD: "defined
+    positive and negative sensor-directions so that normal systolic circumferential displacement
+    had increasing values"]; the flip is of the sensor direction, so it applies to the velocity
+    (Vpeak) as well, unless vsign is given (reading 6c: displacement flipped, velocity as
+    recorded)."""
     v, d = displacement(acc_y_g, beat)
-    v, d = v * sign, d * sign
+    v, d = v * (sign if vsign is None else vsign), d * sign
     rel = lambda s: s - beat[0]
     vpk = v[: int(150 / MS)].max()
     c = rel(beat[2])
@@ -688,7 +692,8 @@ def indices(acc_y_g, beat, pres_est, sign=1.0):
     pdla = loop_area(d, pres_est)
     eff_a = pdla / np.sum(np.abs(d))            # claim reading (4a): cumsum(|d|) at its end
     eff_b = pdla / np.sum(np.abs(np.diff(d)))   # claim reading (4b): path length
-    return dict(vpeak=vpk, psd=psd, pdla=pdla, eff_a=eff_a, eff_b=eff_b,
+    eff_a250 = pdla / np.sum(np.abs(d[::2]))    # (4a) with the sum taken at 250 Hz, a pig recording rate
+    return dict(vpeak=vpk, psd=psd, pdla=pdla, eff_a=eff_a, eff_b=eff_b, eff_a250=eff_a250,
                 disp_end_systole=d[c])
 
 
@@ -723,22 +728,24 @@ def _fold_job(args):
     """Train one fold's network in a worker process (one thread) and return the test-fold
     detections."""
     torch.set_num_threads(1)
-    tr_items, va_items, test_items, seed, epochs = args
-    net, best_ep = train_net(tr_items, va_items, seed=seed, n_events=4, epochs=epochs)
+    tr_items, va_items, test_items, seed, epochs, patience = args
+    vlog = []
+    net, best_ep = train_net(tr_items, va_items, seed=seed, n_events=4, epochs=epochs, patience=patience, log=vlog)
     det = {}
     for key, mag in test_items:
         out, n = predict(net, mag)
         d = dict(zip(EV, detect(out, 4)))
         d["n"] = n
         det[key] = d
-    return det, best_ep
+    return det, best_ep, vlog
 
 
-def run_cv(items, animal_of, fold_of, splits, seed, epochs, skip_train=(), workers=4, only=None):
+def run_cv(items, animal_of, fold_of, splits, seed, epochs, skip_train=(), workers=4, only=None, patience=None):
     """Six-fold cross-validation [ref8 parse_data_paths]: each split is the test fold once, the
     split before it validates, the other four train. items: path -> (acc magnitude, [event
     arrays], species). Fold i uses seed + i. Test sequences are the first TEST_MS of each
-    recording. Returns detections by path and a log per fold."""
+    recording. Returns detections by path and a log per fold, with the validation loss of every
+    epoch under "val_loss"."""
     import multiprocessing as mp
     from concurrent.futures import ProcessPoolExecutor
     jobs, meta = [], []
@@ -750,13 +757,15 @@ def run_cv(items, animal_of, fold_of, splits, seed, epochs, skip_train=(), worke
         tr = [items[p] for p in paths if fold_of[animal_of[p]] not in (test, val) and p not in skip_train]
         va = [items[p] for p in paths if fold_of[animal_of[p]] == val and p not in skip_train]
         te = [(p, items[p][0][: int(TEST_MS / MS)]) for p in paths if fold_of[animal_of[p]] == test]
-        jobs.append((tr, va, te, seed + i, epochs))
+        jobs.append((tr, va, te, seed + i, epochs, patience))
         meta.append(dict(test=test, val=val, train_recordings=len(tr), val_recordings=len(va), test_recordings=len(te), seed=seed + i))
     with ProcessPoolExecutor(workers, mp_context=mp.get_context("spawn")) as ex:
         res = list(ex.map(_fold_job, jobs))
     detections = {}
-    for m, (det, best_ep) in zip(meta, res):
+    for m, (det, best_ep, vlog) in zip(meta, res):
         m["best_epoch"] = best_ep
+        m["epochs_run"] = len(vlog)
+        m["val_loss"] = [v for _, v in vlog]
         detections.update(det)
     return detections, meta
 
@@ -902,17 +911,20 @@ def pdla_table(bs):
 # ----------------------------------------------------------------------------------------------
 # Table 3
 # ----------------------------------------------------------------------------------------------
-IDX = ["vpeak_cm_s", "psd", "pdla", "eff_a", "eff_b"]
+IDX = ["vpeak_cm_s", "psd", "pdla", "eff_a", "eff_b", "eff_a250"]
 
 
 def rec_number(path):
-    """Recording number in the file name (MKCMS0517 -> 17), used to order an animal's
-    recordings [assumption: numbers follow the order of recording]."""
+    """Recording number in the file name after the animal identifier (MKCMS0517 in folder
+    MKCMS05 -> 17), used to order an animal's recordings [assumption: numbers follow the order
+    of recording]; -1 where the name holds no number beyond the identifier (AP105)."""
+    animal = path.split("/")[2]
     name = path.split("/")[-1].split("_")[0]
-    return int(name[-2:]) if name[-2:].isdigit() else -1
+    rest = name[len(animal):] if name.startswith(animal) else ""
+    return int(rest) if rest.isdigit() else -1
 
 
-def recording_indices(r, det, ref, sign):
+def recording_indices(r, det, ref, sign, vsign=None):
     """Mean over the recording's beats with all four events detected [paper: "Only those beats
     where all four events were detected"] of Vpeak, PSD, PDLA (estimated LVP), Eff (both
     readings), and of Pmax and dP/dt max from the measured LVP."""
@@ -921,7 +933,7 @@ def recording_indices(r, det, ref, sign):
     dp = dpdt(r["lvp"])
     for b in beats_from_events(det["MVC"], det["AVO"], det["AVC"], det["MVO"]):
         meas = r["lvp"][b[0]:b[4]]
-        ix = indices(r["acc_y"], b, estimate_beat(ref, b, meas.max()), sign=sign)
+        ix = indices(r["acc_y"], b, estimate_beat(ref, b, meas.max()), sign=sign, vsign=vsign)
         ix["pmax"] = meas.max()
         ix["dpdt_max"] = dp[b[0]:b[4]].max()
         out.append(ix)
@@ -934,8 +946,9 @@ def recording_indices(r, det, ref, sign):
 
 
 def index_table(recs, detections, ref, exclude_dups):
-    """Per pig recording, under PSD sign readings (6a) y as recorded and (6b) y flipped per
-    animal when its baseline displacement at AVC (end of ejection) is negative."""
+    """Per pig recording, under PSD sign readings (6a) y as recorded, (6b) y flipped per
+    animal when its baseline displacement at AVC (end of ejection) is negative, and (6c) the
+    displacement flipped as in (6b) with the velocity, and so Vpeak, as recorded."""
     import pandas as pd
     pig = [r for r in recs if r["animal_species"] == "pig" and r["path"] in detections]
     sign_b = {}
@@ -947,9 +960,9 @@ def index_table(recs, detections, ref, exclude_dups):
             sign_b[a] = -1.0 if np.mean([x.disp_end_systole for x in v]) < 0 else 1.0
     rows = []
     for r in pig:
-        for sg in ("6a", "6b"):
+        for sg in ("6a", "6b", "6c"):
             s = 1.0 if sg == "6a" else sign_b.get(r["animal"], 1.0)
-            v = recording_indices(r, detections[r["path"]], ref, s)
+            v = recording_indices(r, detections[r["path"]], ref, s, vsign=1.0 if sg == "6c" else None)
             if v is not None:
                 rows.append(dict(path=r["path"], animal=r["animal"], intervention=r["intervention"],
                                  number=rec_number(r["path"]), sign=sg, dup=r["path"] in exclude_dups, **v.to_dict()))
