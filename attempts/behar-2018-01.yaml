@@ -1,0 +1,344 @@
+schema_version: 3
+id: behar-2018-01
+datasets:
+- archive: physionet
+  id: physiozoo
+  version: 1.0.0
+  doi: 10.13026/p63q-hq95
+  relation: primary
+paper: doi:10.3389/fphys.2018.01001
+date: 2026-12-20
+entry: behar-2018
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-5
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/50689906562
+inputs:
+- what: The human ECG beat annotations (.atr) and headers of the 18 records of the MIT-BIH Normal Sinus
+    Rhythm Database, the human data the paper trains its method on (Materials and Methods, Mammal
+    Databases). Read from PhysioNet nsrdb version 1.0.0, each file checked against its SHA256SUMS.txt.
+  source: doi:10.13026/C2NK5R
+outcomes:
+- claim: table1-animal-databases
+  outcome: reproduced
+  notebook: reproduce_behar_2018.ipynb
+  output: claim:table1-animal-databases
+  measured: [17, 17, 20, 4, 8, 8, 5635.4, 12672.7, 12487.0, 484, 239, 109, 360, 896, 210, 301, 87, 156]
+  notes: Under reading (a) (95% interval on the RR intervals, length as record duration) every value
+    matches Table 1, the medians and bounds to the millisecond. 17 dog records from 17 dogs, 20 rabbit
+    records from 4 rabbits (Rabbit_01 to Rabbit_04), 8 mouse records from 8 mice. On the NN intervals
+    the dog upper bound is 764 ms (outside tolerance), the others unchanged. For each mammal the total span
+    of the annotated beats is within 9 s of the total record duration.
+- claim: table1-human-database
+  outcome: partially_reproduced
+  notebook: reproduce_behar_2018.ipynb
+  output: claim:table1-human-database
+  measured: [18, 1574976, 781.25, 546.9, 1179.7]
+  notes: The 18 nsrdb 1.0.0 records last 1574976 s in all, exactly the paper's 437:29:36, and the
+    median RR is 781 ms against 766 (within tolerance). The 97.5th percentile is 1180 ms on RR and
+    1164 on NN (1117 expected, within tolerance), but the 2.5th percentile is 547 ms on both, against
+    359; under 0.001% of the RR intervals from the beat annotations are 359 ms or shorter. The paper's
+    lower bound sets the human f_max (2.8 Hz), which is taken from Table 1 as the claims file says.
+    The span of annotated beats is 1383214 s, as nsrdb leaves the starts and ends of records
+    unannotated.
+- claim: supp-window-counts
+  outcome: reproduced
+  notebook: reproduce_behar_2018.ipynb
+  output: claim:supp-window-counts
+  measured: [17, 34, 65]
+  notes: 17 dog, 34 rabbit and 65 mouse windows, and every per-record count matches Tables S1 to S3.
+    Every record length matches the supplement to within 0.5 s, the mice matched by length (Mouse_01
+    to Mouse_08 are the paper's Mouse_19 to Mouse_26).
+- claim: human-bands
+  outcome: not_reproduced
+  notebook: reproduce_behar_2018.ipynb
+  output: claim:human-bands
+  measured: [0.0123, 0.161, 0.547, 2.786]
+  assumed: true
+  notes: No combination of the readings (48 combinations of Welch settings, interpolation, mean
+    removal, GMM fit and intersection, each over 30 thresholds from 0.05 to 30 per Hz) puts all three
+    human cutoffs within tolerance at any threshold. Under the primary combination (readings (a) with
+    the window mean removed) the threshold closest to the paper's cutoffs, 0.566 per Hz, gives 0.0123,
+    0.161 and 0.547 Hz against 0.046, 0.158 and 0.588; the VLF Gaussian sits on the lowest frequency
+    bin (mean 0.012 Hz, sd near 0), which Table 2's 0.026 +- 0.015 Hz does not show. The combinations
+    closest to the paper (SciPy Welch, histogram fit, mean removed) give 0.047 to 0.048, 0.136 to
+    0.138 and 0.460 to 0.502 Hz, with LF-HF and f_HFup below tolerance. Over the five seeds the primary
+    cutoffs move by at most 0.005 Hz (LF-HF 0.156 to 0.161). 4620 windows of 300 s have a PSD; 619
+    windows with fewer than 10 NN intervals (unannotated stretches) are left out. What is open and
+    asked of the authors is in the methods_unavailable finding.
+  deviations:
+  - The window mean is removed before the PSD in the primary combination, an assumption. The claims
+    file names no detrending as its reading and mean removal as a variant; without it the mean of the
+    NN series holds 82% of the normalised PSD's integral (median over human windows) and the fits
+    degenerate. HRV's total power is the variance of the NN series (Task Force, Malik et al. 1996, which
+    the paper cites for its bands), so mean removal is the reading the paper best supports. Both are
+    run.
+  - A third Welch reading is taken from the paper (Power Spectral Density Analysis, paragraph 2, the VLF
+    band starts at "the lowest frequency we can resolve using a 5 min window size 1/(60 ∗ 5)"); the FFT
+    is zero-padded so that the frequency step is 1/(window length). It is run with the claims file's two.
+  - The normalised PSD is the PSD divided by its integral over [0, f_max] (Power Spectral Density
+    Analysis, paragraph 3, "we normalized the PSD by the total power"), so the threshold is in 1/Hz.
+  - Windows with fewer than 10 NN intervals give no PSD, and the GMM is fitted only with at least 10
+    peaks; standard choices.
+- claim: dog-bands
+  outcome: partially_reproduced
+  notebook: reproduce_behar_2018.ipynb
+  output: claim:dog-bands
+  measured: [0.065, 0.252, 0.348]
+  assumed: true
+  notes: One of 75 combinations with a fit (SciPy Welch, cubic, mean removed, histogram fit, weighted
+    crossing, threshold reading b, 26 peaks) puts two cutoffs within tolerance, 0.065 and 0.252 Hz
+    against 0.067 and 0.235, with f_HFup 0.348 against 0.877; no combination puts all three. The
+    primary combination gives 0.176, 0.352 and 0.706 Hz, none within tolerance, the same under the five
+    seeds. A threshold tuned on the dog data (variant, does not count) gives 0.108, 0.320 and 0.671 Hz.
+    The match rests on one combination of many and on the mean removal assumed in human-bands.
+  deviations:
+  - As in human-bands (mean removal assumed, a third Welch reading, normalisation by the integral).
+- claim: mouse-bands
+  outcome: partially_reproduced
+  notebook: reproduce_behar_2018.ipynb
+  output: claim:mouse-bands
+  measured: [0.294, 1.323, 3.273]
+  assumed: true
+  notes: Five of 58 combinations with a fit put two cutoffs within tolerance and none all three. The
+    first by the criterion's order of readings (MATLAB Welch, linear interpolation, mean removed, EM,
+    weighted, threshold a) gives 0.294, 1.323 and 3.273 Hz against 0.152, 1.240 and 3.471 (LF-HF and
+    f_HFup within). The primary combination gives 0.025, 1.039 and 3.251 Hz (f_HFup only), the same
+    under the five seeds.
+  deviations:
+  - As in human-bands.
+- claim: rabbit-bands
+  outcome: reproduced
+  notebook: reproduce_behar_2018.ipynb
+  output: claim:rabbit-bands
+  measured: [0.082, 0.314, 1.058]
+  assumed: true
+  notes: One of 60 combinations with a fit, the primary readings with the unweighted crossing
+    (intersection reading b), puts all three cutoffs within tolerance, 0.082, 0.314 and 1.058 Hz
+    against 0.088, 0.341 and 1.155; the primary combination (weighted crossing) gives 0.073, 0.356 and
+    1.058 Hz, two of three, and a third combination also gives two. The result is the same under the
+    five seeds. The human threshold of this combination (0.566 per Hz) does not reproduce the human
+    cutoffs, so the match rests on one combination and on the assumed mean removal.
+  deviations:
+  - As in human-bands.
+- claim: table2-gaussian-parameters
+  outcome: not_reproduced
+  notebook: reproduce_behar_2018.ipynb
+  output: claim:table2-gaussian-parameters
+  measured: [0.012, 0.0, 0.094, 0.044, 0.241, 0.102, 0.085, 0.058, 0.257, 0.066, 0.462, 0.081, 0.035,
+    0.025, 0.17, 0.072, 0.565, 0.164, 0.025, 0.0, 0.27, 0.132, 2.457, 0.265]
+  assumed: true
+  notes: No combination puts all six values of any mammal within tolerance; the best put 6 of the 24
+    within. Measured values are the primary combination's. Its HF means (human 0.241, rabbit 0.565,
+    mouse 2.457 Hz) and the human LF mean (0.094) are within tolerance, while the human and mouse VLF
+    components collapse onto the lowest frequency bin (sd below 0.001 Hz).
+  deviations:
+  - As in human-bands.
+- claim: table3-power-ratio
+  outcome: partially_reproduced
+  notebook: reproduce_behar_2018.ipynb
+  output: claim:table3-power-ratio
+  measured: [0.0, 46.1, 12.2, 43.9, 19.0, 13.5, 46.6, 23.7, 8.0, 0.0, 47.9, 7.9]
+  assumed: true
+  notes: Under the primary combination, reading (a), the HF ratio of humans (12.2%) and dogs (13.5%)
+    exceeds that of rabbits (8.0%) and mice (7.9%), and the ordering also holds under readings (b)
+    (17.1, 15.4 against 8.6, 11.5) and (c) (15.0, 15.9 against 9.6, 10.7). The ordering holds in 97 of
+    168 combination and reading rows; no row puts all 12 values within tolerance. The human and mouse
+    VLF ratios are 0 under the primary combination, because their VLF-LF cutoff falls on the lowest
+    frequency bin, and the dog HF ratio (13.5%) is far from the paper's 40.7%.
+  deviations:
+  - As in human-bands.
+- claim: hrm-range
+  outcome: reproduced
+  notebook: reproduce_behar_2018.ipynb
+  output: claim:hrm-range
+  measured: [76.8, 550.5]
+  notes: HR_m = 60000 / median RR is 76.8 bpm for humans and 550.5 for mice, the same on the NN
+    intervals. The cutoff ranges the statement also quotes are those of human-bands and mouse-bands,
+    which are not reproduced; the criterion tests HR_m only.
+- claim: fig3a-vlf-lf-hr-power-law
+  outcome: not_reproduced
+  notebook: reproduce_behar_2018.ipynb
+  output: claim:fig3a-vlf-lf-hr-power-law
+  measured: [0.047, 0.0349]
+  assumed: true
+  notes: On the primary combination's cutoffs, f_VLF-LF = 0.0349 HR_m^0.047 (r = 0.035), against
+    0.0037 HR_m^0.58; no combination gives an exponent within tolerance. The fit on the paper's own
+    cutoffs gives 0.0037 HR_m^0.59, so the fitting is the paper's. Identical under the five seeds.
+  deviations:
+  - As in human-bands; the outcome is judged on the primary combination, the readings the paper best
+    supports, as the criterion names no rule across combinations.
+- claim: fig3b-lf-hf-hr-power-law
+  outcome: not_reproduced
+  notebook: reproduce_behar_2018.ipynb
+  output: claim:fig3b-lf-hf-hr-power-law
+  measured: [0.842, 0.0046]
+  assumed: true
+  notes: On the primary combination's cutoffs, f_LF-HF = 0.0046 HR_m^0.842 (r = 0.944), against
+    0.0017 HR_m^1.01; over the five seeds the exponent is 0.842 to 0.855, outside tolerance in all.
+    7 of 112 combination and HR_m rows (none of them the primary) give both values within tolerance,
+    for example MATLAB Welch, linear, mean removed, EM, unweighted, threshold b, 0.00169 HR_m^1.040.
+    The fit on the paper's cutoffs gives 0.0017 HR_m^1.02.
+  deviations:
+  - As in fig3a-vlf-lf-hr-power-law.
+- claim: fig3c-hfup-hr-power-law
+  outcome: partially_reproduced
+  notebook: reproduce_behar_2018.ipynb
+  output: claim:fig3c-hfup-hr-power-law
+  measured: [0.888, 0.0102]
+  assumed: true
+  notes: On the primary combination's cutoffs, f_HFup = 0.0102 HR_m^0.888 (r = 0.969), against
+    0.0128 HR_m^0.86; the exponent is within tolerance and the coefficient is not, under all five seeds
+    (0.888 to 0.890, 0.0100 to 0.0102). 9 of 112 rows give both within tolerance, 43 the exponent
+    only. The fit on the paper's cutoffs gives 0.0127 HR_m^0.87.
+  deviations:
+  - As in fig3a-vlf-lf-hr-power-law.
+- claim: fig3d-f-gaussian-means-hr
+  outcome: not_reproduced
+  notebook: reproduce_behar_2018.ipynb
+  output: claim:fig3d-f-gaussian-means-hr
+  measured: [0.101, 0.018, 0.386, 0.0241, 1.094, 0.002]
+  assumed: true
+  notes: On the primary combination's Gaussian means, G_VLF = 0.0180 HR_m^0.101, G_LF = 0.0241
+    HR_m^0.386 and G_HF = 0.0020 HR_m^1.094; only the G_HF exponent is within tolerance, and no
+    combination has all three exponents within tolerance. The fit on Table 2's means gives the paper's
+    laws (0.0027 HR_m^0.53, 0.0076 HR_m^0.59, 0.0016 HR_m^1.13).
+  deviations:
+  - As in fig3a-vlf-lf-hr-power-law.
+- claim: figs2-hf-peak-hr
+  outcome: not_reproduced
+  notebook: reproduce_behar_2018.ipynb
+  output: claim:figs2-hf-peak-hr
+  measured: [0.523, 0.0241]
+  assumed: true
+  notes: Windows of the four mammals pooled (4620 human, 17 dog, 34 rabbit, 65 mouse; HR 44 to 638
+    bpm), dominant peak in the primary combination's bands. Peak reading (a), the PSD maximum in the
+    band, gives VLF r = 0.648, LF r = 0.193, HF r = 0.435, all with p < 0.05; HF line 0.0241 HR^0.523.
+    Peak reading (b), the highest prominent peak, gives VLF r = 0.588, LF 0.259, HF 0.203 (all p < 0.05),
+    HF line 0.0757 HR^0.275. Under correlation reading (a) all three bands correlate, under (b) only
+    VLF, so neither gives HF alone, and the HF line is far from 0.0019 HR^1.09.
+  deviations:
+  - As in fig3a-vlf-lf-hr-power-law.
+- claim: figs3-hr-bm-allometry
+  outcome: blocked
+  blocked_by: other
+  notes: The typical body masses BM_m come from Noujaim et al. (2004), Circulation 110, 2802,
+    doi:10.1161/01.CIR.0000146785.15995.67, and the paper does not print them. Europe PMC holds the
+    abstract only (PMID 15505092, no PMC copy), and the publisher's page answered the runner with a bot
+    challenge, so the values could not be read and pinned; values from memory were not used.
+- claim: fig4a-c-cutoffs-bm-allometry
+  outcome: blocked
+  blocked_by: other
+  notes: Needs the BM_m values of Noujaim et al. (2004), which could not be read (see
+    figs3-hr-bm-allometry). The cutoffs it would use are those of the band claims.
+- claim: fig4d-f-gaussian-means-bm-allometry
+  outcome: blocked
+  blocked_by: other
+  notes: Needs the BM_m values of Noujaim et al. (2004), which could not be read (see
+    figs3-hr-bm-allometry).
+- claim: quarter-power-allometry
+  outcome: blocked
+  blocked_by: other
+  notes: Depends on fig4a-c-cutoffs-bm-allometry and fig4d-f-gaussian-means-bm-allometry, both blocked
+    for the BM_m values.
+- claim: hf-mean-in-respiratory-range
+  outcome: reproduced
+  notebook: reproduce_behar_2018.ipynb
+  output: claim:hf-mean-in-respiratory-range
+  assumed: true
+  notes: Under the primary combination the HF Gaussian means are 0.462 Hz (dog, range 0.33 to 0.67),
+    0.565 (rabbit, 0.5 to 1) and 2.457 (mouse, 1 to 3.67), all inside; 24 of 56 combinations with fits
+    for all four mammals put all three inside, 19 none.
+  deviations:
+  - As in fig3a-vlf-lf-hr-power-law.
+- claim: mouse-lf-hf-separation
+  outcome: reproduced
+  notebook: reproduce_behar_2018.ipynb
+  output: claim:mouse-lf-hf-separation
+  assumed: true
+  notes: Under the primary combination the mouse LF and HF Gaussians have the least overlap (reading
+    a, 0.0000 against human 0.137, dog 0.082, rabbit 0.020) and the largest separation (reading b,
+    5.52 against 1.01, 1.39, 1.67). The mouse has the least overlap in 36 of 56 combinations and the
+    largest separation in 39.
+  deviations:
+  - As in fig3a-vlf-lf-hr-power-law.
+- claim: rat-band-prediction
+  outcome: not_reproduced
+  notebook: reproduce_behar_2018.ipynb
+  output: claim:rat-band-prediction
+  measured: [0.046, 0.628, 1.82]
+  assumed: true
+  notes: The primary combination's laws predict 0.046, 0.628 and 1.820 Hz at 345 bpm against 0.110,
+    0.622 and 1.949; LF-HF and f_HFup are within tolerance, VLF-LF is not, and no combination puts all
+    three within. The paper's own laws give its values. Against Aubert et al. (1999), LF 0.19 to 0.74
+    and HF 0.78 to 2.5 Hz, reported, not judged.
+  deviations:
+  - As in fig3a-vlf-lf-hr-power-law.
+- claim: mouse-window-length
+  outcome: not_reproduced
+  notebook: reproduce_behar_2018.ipynb
+  output: claim:mouse-window-length
+  measured: [0.185, 1.577]
+  assumed: true
+  notes: With 36 non-overlapping 5 min mouse windows and the primary combination's threshold, f_VLF-LF
+    is 0.185 Hz (0.18 expected, within) and f_LF-HF 1.577 Hz (1.33, outside), against 0.025 and 1.039
+    Hz with 3 min windows. No combination puts both within tolerance.
+  deviations:
+  - As in fig3a-vlf-lf-hr-power-law.
+- claim: figs4-hf-shift-with-size
+  outcome: reproduced
+  notebook: reproduce_behar_2018.ipynb
+  output: claim:figs4-hf-shift-with-size
+  assumed: true
+  notes: Under the primary combination the high frequency content of each mammal's mean normalised PSD
+    lies higher the smaller the mammal under both readings; (a) the maximum above f_LF-HF at 0.215,
+    0.358, 0.655 and 2.395 Hz for human, dog, rabbit and mouse; (b) the power-weighted mean between
+    f_LF-HF and f_HFup at 0.272, 0.473, 0.632 and 2.081 Hz.
+  deviations:
+  - As in fig3a-vlf-lf-hr-power-law.
+findings:
+- kind: metadata_insufficient
+  about: data
+  severity: minor
+  statement: The mice are named Mouse_01 to Mouse_08 in the dataset and Mouse_19 to Mouse_26 in the
+    paper's Table S3, and nothing in the files gives the mapping. The record lengths match one to one,
+    in order (1160 s for Mouse_01 and Mouse_19, through 2378 s for Mouse_08 and Mouse_26).
+  notebook: reproduce_behar_2018.ipynb
+  output: finding-mouse-names
+- kind: metadata_insufficient
+  about: data
+  severity: minor
+  statement: The Data_Quality_Annotations files of 19 records mark segments of class "C", and neither
+    the files nor the project's description say what the class means. The annotated beats stop inside
+    these segments (Dog_04 has a 25.8 s RR interval over a 25.7 s C segment), which suggests C marks
+    unreadable signal.
+  notebook: reproduce_behar_2018.ipynb
+  output: finding-quality-classes
+- kind: methods_unavailable
+  statement: Question for the paper's authors. The paper does not give the minimal peak height
+    threshold (its value and how it was chosen on the human data), the Welch settings (segment length,
+    overlap, taper, FFT length), whether the NN series was detrended, how the GMM was fitted (EM on the
+    peak frequencies or a fit to the histogram, and its initialisation), or whether the Gaussians were
+    intersected with their weights, and it links no code. Under every combination of these tried here
+    (48, each over 30 thresholds) the human VLF Gaussian falls on the lowest frequency bins and no
+    combination gives the human cutoffs of 0.046, 0.158 and 0.588 Hz together; which settings give
+    the reported bands, and Table 2's VLF Gaussian (0.026 +- 0.015 Hz)?
+- kind: other
+  about: paper
+  statement: The lower bound of the human 95% RR interval in Table 1 (359 ms), which sets the human
+    f_max of 2.8 Hz, is not recovered from the beat annotations of nsrdb 1.0.0. Their 2.5th percentile
+    is 547 ms and under 0.001% of the intervals are 359 ms or shorter, while the median (781 ms against
+    766) and the upper bound (1180 against 1117) are close. How the human RR intervals were obtained is
+    not said.
+- kind: other
+  about: paper
+  statement: The typical body masses BM_m used for Figure 4 and Supplementary Figure S3 are taken from
+    Noujaim et al. (2004) and not printed in the paper, so the allometric laws cannot be checked from
+    the paper and the dataset alone.
