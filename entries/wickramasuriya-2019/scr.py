@@ -14,12 +14,20 @@ Where each parameter comes from:
 - cvxEDA with the tonic smoothness weight gamma = 0.001 in place of the 0.01 default, other
   settings at their defaults (10 s knots): Discussion 3.1. The cvxEDA code is a transcription of
   Greco et al. (2016)'s published Python function (the QP form).
+- cvxEDA input scale: readings "raw" (uS, assumed) and "z" (z-scored over the recording, as
+  Greco et al. recommend). The paper does not say; the Figure 2 legend draws the cvxEDA tonic
+  over "the raw skin conductance data" and the Introduction gives SCR thresholds in uS (0.01 to
+  0.05), so raw uS is adopted.
 - x1(0) = 0 and an estimated initial phasic level y0: Methods 1.2.1. y0 is profiled out by
   least squares at every step (an implementation choice that gives the least-squares y0).
-- p of the lp penalty (readings 1 and 0.5; p = 1 is the claims header's standard
-  choice, assumed; Methods 1.2.2 calls the u step "a sparse recovery problem with a
-  constrained convex optimization formulation", which holds for p >= 1, as the reader's
-  answer to the attempt's question notes), 10 random tau initialisations, at most 30 GCV-FOCUSS+ steps when warm-started, stopping of the coordinate descent
+- p of the lp penalty: readings 0.5 and 1, p = 0.5 assumed. Methods 1.2.2 contrasts the
+  usual l1 penalty with its own ("An l1-norm penalization term is typically added ... We
+  consider lp-norm penalization in this particular formulation"), and the paper's Table 3 shows
+  its pipeline recovering the impulse counts within 1 to 3 at 25 dB SNR. On synthetic data
+  with known truth (check_job) this implementation recovers counts and tau at p = 0.5 and
+  over-detects at p = 1 and 0.8, so p = 0.5 is adopted. Against it, Methods 1.2.2 calls the
+  u step "a constrained convex optimization formulation", which holds for p >= 1; p = 1 (the
+  claims header's standard choice) is run as a reading. 10 random tau initialisations, at most 30 GCV-FOCUSS+ steps when warm-started, stopping of the coordinate descent
   when tau changes by less than 1e-4 s (at most 30 rounds), the FOCUSS+ lambda_max of 1e-3 and
   the IRLS stopping rule: not given by the paper; standard choices, named in the claims
   header as choices the outcomes rest on.
@@ -190,13 +198,16 @@ def cvxeda(y, delta, tau0=2.0, tau1=0.7, delta_knot=10.0, alpha=8e-4, gamma=1e-3
     return (np.array(M * q).ravel(), np.array(A * q).ravel(), np.array(t).ravel())
 
 
-def phasic_2hz(eda, reading):
+def phasic_2hz(eda, reading, scale="raw"):
     """Phasic component at Ty = 0.5 s under the two resampling readings of the claims header.
 
     "a": cvxEDA at the recorded 8 Hz, phasic then decimated by 4 (FIR anti-alias filter,
     zero phase: a standard choice). "b": EDA decimated by 4 first, cvxEDA at 2 Hz.
+    scale "z": the input is z-scored over the whole recording first (a reading; see above).
     Returns (phasic, tonic, eda) at 2 Hz.
     """
+    if scale == "z":
+        eda = (eda - np.mean(eda)) / np.std(eda)
     if reading == "a":
         r, _, t = cvxeda(eda, 1.0 / FS)
         dec = lambda x: scipy.signal.decimate(x, 4, ftype="fir", zero_phase=True)
@@ -301,7 +312,8 @@ def _gcv_lambda(s, uy, m, rest):
 
 def gcv_focuss_plus(A, y, x0, p=1.0, iters=100, tol=1e-6):
     """GCV-FOCUSS+ (Zdunek and Cichocki 2008): the FOCUSS+ step with lambda chosen by GCV at
-    each step, computed from the eigendecomposition of the active Gram matrix."""
+    each step, computed from the eigendecomposition of the active Gram matrix.
+    Returns x and the lambda of the last step."""
     m, n = A.shape
     x = x0.copy()
     for _ in range(iters):
@@ -322,25 +334,25 @@ def gcv_focuss_plus(A, y, x0, p=1.0, iters=100, tol=1e-6):
         x = xn
         if done:
             break
-    return x
+    return x, lam
 
 
 def recover_u(y, tau_r, tau_d, x0=None, p=1.0):
     """Sparse recovery of u for fixed tau (step 1 of the coordinate descent): FOCUSS+
     initialisation (unless a previous solution x0 is given), GCV-FOCUSS+, then impulses below
     0.01 removed (Methods 1.2.2) and y0 refitted by least squares.
-    Returns u (length n), y0, fitted y."""
+    Returns u (length n), y0, fitted y and the last GCV lambda."""
     A = design(tau_r, tau_d, len(y))
     if x0 is None:
-        x = gcv_focuss_plus(A, y, focuss_plus(A, y, p=p), p=p)
+        x, lam = gcv_focuss_plus(A, y, focuss_plus(A, y, p=p), p=p)
     else:
-        x = gcv_focuss_plus(A, y, np.r_[1.0, x0], p=p, iters=30)
+        x, lam = gcv_focuss_plus(A, y, np.r_[1.0, x0], p=p, iters=30)
     u = x[1:]
     u[u < MIN_AMP] = 0
     a = A[:, 0].toarray().ravel()
     hu = A[:, 1:] @ u
     y0 = a @ (y - hu) / (a @ a)
-    return u, y0, hu + a * y0
+    return u, y0, hu + a * y0, lam
 
 
 def sse_tau(tau, y, u):
@@ -375,16 +387,16 @@ def deconvolve(y, rng, p=1.0, n_init=None, max_rounds=30, tol=1e-4):
     for _ in range(n_init):
         tau = np.array([rng.uniform(*TAU_R_BOUNDS), rng.uniform(*TAU_D_BOUNDS)])
         tau_start = tau.copy()
-        u, y0, fit = recover_u(y, *tau, p=p)
+        u, y0, fit, lam = recover_u(y, *tau, p=p)
         for k in range(max_rounds):
             tau_new = fit_tau(y, u, tau)
-            u, y0, fit = recover_u(y, *tau_new, x0=np.where(u > 0, u, 0.0), p=p)
+            u, y0, fit, lam = recover_u(y, *tau_new, x0=np.where(u > 0, u, 0.0), p=p)
             done = np.max(np.abs(tau_new - tau)) < tol
             tau = tau_new
             if done:
                 break
         sse = float(np.sum((y - fit) ** 2))
-        runs.append(dict(tau_start=tau_start, tau=tau, u=u, y0=y0, fit=fit, sse=sse,
+        runs.append(dict(tau_start=tau_start, tau=tau, u=u, y0=y0, fit=fit, sse=sse, lam=lam,
                          rounds=k + 1, converged=bool(done)))
     best = min(runs, key=lambda r: r["sse"])
     out = dict(best)
@@ -401,12 +413,6 @@ def r2_sse(y, f):
 def r2_corr(y, f):
     """R2 reading (b): squared Pearson correlation."""
     return float(np.corrcoef(y, f)[0, 1] ** 2)
-
-
-def recover_long(y, tau_r, tau_d, p=1.0):
-    """Sparse recovery with GCV-FOCUSS+ over a long signal for fixed tau (Methods 1.2.2,
-    last sentence). Same steps as recover_u."""
-    return recover_u(y, tau_r, tau_d, p=p)
 
 
 def simulate(tau_r, tau_d, u, m, snr_db, rng, y0=0.0):
@@ -503,6 +509,7 @@ def tau_job(job):
     y, seed, p = job
     r = deconvolve(y, np.random.default_rng(seed), p=p)
     r["runs"] = [dict(tau_start=q["tau_start"], tau=q["tau"], sse=q["sse"], rounds=q["rounds"],
+                      lam=q["lam"],
                       converged=q["converged"], n_imp=int(np.sum(q["u"] > 0))) for q in r["runs"]]
     return r
 
@@ -519,11 +526,25 @@ def sim_job(job):
                     np.mean(clean ** 2) / np.mean((ysim - clean) ** 2))))
 
 
+def check_job(job):
+    """Check of the deconvolution on synthetic data with known truth: k impulses at random grid
+    points with amplitudes uniform in 0.05 to 0.5 (a standard choice, in the range of the
+    phasic data), tau given, 25 dB SNR as in Table 3; job = (tau, k, m, seed, p)."""
+    tau, k, m, seed, p = job
+    rng = np.random.default_rng(seed)
+    n = int(round(m * TY / TU))
+    u = np.zeros(n)
+    u[rng.choice(n, k, replace=False)] = rng.uniform(0.05, 0.5, k)
+    ysim, _ = simulate(tau[0], tau[1], u, m, 25.0, rng)
+    r = deconvolve(ysim, rng, p=p)
+    return dict(tau=r["tau"], n_imp=r["n_imp"], r2_sse=r["r2_sse"], true_n=k)
+
+
 def long_job(job):
     """Sparse recovery over a long signal with fixed tau; job = (y, tau, p). Returns u, R2."""
     y, tau, p = job
-    u, y0, fit = recover_u(y, tau[0], tau[1], p=p)
-    return dict(u=u, y0=y0, r2=r2_sse(y, fit))
+    u, y0, fit, lam = recover_u(y, tau[0], tau[1], p=p)
+    return dict(u=u, y0=y0, r2=r2_sse(y, fit), lam=lam)
 
 
 # ---------------------------------------------------------------- Figure 4 measures

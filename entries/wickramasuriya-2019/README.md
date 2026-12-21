@@ -9,9 +9,15 @@ docstring says where each parameter comes from.
 
 Outcomes: table1-participants reproduced; table2-time-constants not reproduced;
 table2-impulse-counts partially reproduced; table2-goodness-of-fit reproduced; the Table 3
-simulation and the eight Figure 4 claims blocked (`too_large`), because the full analysis did
-not finish within the time limits. The Table 2 outcomes rest on choices the paper does not give
-(p of the lp penalty, the sparse recovery settings, the number of starts).
+simulation and the eight Figure 4 claims blocked (`other`), not yet tested. The Table 2 outcomes
+are from the first run, which adopted p = 1 for the lp penalty, and rest on choices the paper
+does not give (p, the sparse recovery settings, the number of starts).
+
+After the first verification round the notebook was revised: it adopts p = 0.5, with p = 1 as a
+reading, adds a check of the deconvolution on synthetic data with known truth, the four further
+seeds, the z-scored cvxEDA input as a reading, the Table 3 simulation and the Figure 4 analysis.
+The revision has not yet been executed, because PhysioNet did not accept connections from the
+runner between 15:00 and 19:00 UTC on 2026-12-21.
 
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the
 reasoning and the differences from the paper's method.
