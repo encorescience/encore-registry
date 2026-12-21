@@ -3,8 +3,8 @@ doi:10.1162/imag.a.962, "Individual abilities to estimate levels of movement syn
 action observation network activation".
 
 The project's folder "Data and Code" holds five tables (trials, per-video kinematic measures,
-questionnaire scores, recognition rates, and per-ROI fNIRS GLM estimates) and the authors'
-analysis script Analysis.Rmd. Each file is streamed from OSF at the version the target list
+questionnaire scores, recognition rates, and per-ROI fNIRS GLM estimates), the authors'
+analysis script Analysis.Rmd and its rendered output Analysis.html. Each file is streamed from OSF at the version the target list
 gives and checked against its SHA-256; nothing is written to disk.
 
 Where the parameters come from:
@@ -77,6 +77,8 @@ FILES = {
                                  "3cf05e80839428f7648977536e6c25f0d0b0baa878f1ba5c3182d2c966efd5a6"),
     "Analysis.Rmd": ("https://osf.io/download/b2px9/", 1, 34138,
                      "81d655dc5cbf919c8530463bf493c67356ba90b78836827951f1ef3ef8907a64"),
+    "Analysis.html": ("https://osf.io/download/ntgc7/", 1, 11574973,
+                      "4217a5522b3c0bbe0f8c13885b80f09956f7cfe56234598e03341afce250d0c8"),
 }
 FOLDER = "Data and Code/"
 
