@@ -88,7 +88,9 @@ claims:
     tolerance: 0
   criterion: Counts of distinct recording sites and sessions per area and monkey in the contrast
     detection data, after the paper's site inclusion (SNR above 1.5, no drift; Supplementary Data
-    analysis). Tolerance 0 as these are counts. Reproduced when all match; partially reproduced
+    analysis). The Methods state that rule for V1 and V4 sites only; the dlPFC inclusion rule is not
+    stated (the RF mapping section classes 26 of 39 dlPFC neurons as visual and 13 as saccadic, at
+    SNR above 2), so the dlPFC count is taken as given in the data. Tolerance 0 as these are counts. Reproduced when all match; partially reproduced
     when the totals per area are within 10% but not exact. Whether the dataset holds only the
     included sites or also the excluded ones is for the author to find; both counts are reported.
 - id: figs1-contrast-thresholds
@@ -256,9 +258,13 @@ claims:
     miss-weighted responses of 0 to 300 ms, for sites whose hit response exceeds 1% of the texture
     response (Supplementary Data analysis); area value under O4. Two-tailed unpaired t test of V1
     against V4 site values (Supplementary Statistical tests). The printed df of 46 does not equal
-    27 + 26 - 2 = 51, so the variance assumption is open - (a) pooled variance, (b) Welch. Reproduced
-    when, under one reading, both values are within tolerance and V1 > V4 at p < 0.01; partially
-    reproduced when the test holds and one value is within tolerance.
+    27 + 26 - 2 = 51, so the variance assumption is open - (a) pooled variance, (b) Welch. The
+    printed t46 = 2.5 gives a two-tailed p of about 0.016 and a one-tailed p of about 0.008, so P <
+    0.01 fits a one-tailed test, against the two-tailed tests of the Methods; sidedness is open, and
+    the test is judged one-tailed (V1 > V4) at p < 0.01, with the two-tailed p reported. Reproduced
+    when, under one reading, both values are within tolerance and V1 > V4 at one-tailed p < 0.01;
+    partially reproduced when V1 > V4 at two-tailed p < 0.05 and at least one value is within
+    tolerance.
 - id: fig2b-miss-fraction-v1-v4-similar
   statement: For intermediate and easy stimuli the miss fractions were around 60 and 80% and did not
     differ between V1 and V4.
@@ -349,8 +355,9 @@ claims:
   quote: These results were consistent between monkeys (fig. S4)
   criterion: The paper gives no test. The hit and miss responses of fig2a-hits-exceed-misses-early
     computed separately for each monkey (V1 and V4, monkeys B and D; dlPFC, monkeys E and J).
-    Reproduced when in every monkey, area and category the across-site mean hit response (0 to 300
-    ms) exceeds the miss response; partially reproduced when that holds in at least 10 of the 12.
+    Reproduced when in every monkey, area and category (six monkey and area pairs by three
+    categories, 18 cells) the across-site mean hit response (0 to 300 ms) exceeds the miss response;
+    partially reproduced when that holds in at least 15 of the 18.
   depends_on:
   - fig2a-hits-exceed-misses-early
 - id: fig2a-false-alarm-activity
@@ -401,8 +408,8 @@ claims:
     appeared, scaled per site by its texture response; baseline subtraction would remove the effect,
     so it is left out here, and the paper does not say how the raw level is normalized. Readings for
     the scale - (a) the texture peak above baseline (as in Methods), (b) z-scored per site across
-    trials. Paired t test across sites, false alarm against correct rejection, as in
-    fig2a-false-alarm-activity. Reproduced when, under one reading, all three areas show false
+    trials. The paper names no test here; read as the two-tailed paired t test across sites, false
+    alarm against correct rejection, of fig2a-false-alarm-activity, with the unpaired test a variant. Reproduced when, under one reading, all three areas show false
     alarm > correct rejection at p < 0.05.
 - id: fig3a-prestim-mua-auroc
   statement: Prestimulus MUA predicted false alarms against correct rejections weakly, with AUROCs
@@ -530,7 +537,9 @@ claims:
     Quintiles are read as within session (J is z-scored per session); pooled quintiles are the other
     reading. Measures - mean normalized MUA in the 300 ms before onset and 0 to 300 ms after onset,
     high against low quintile, paired across sessions; the false alarm rate on stimulus-absent
-    trials in the high and low J quintiles, with J computed from the stimulus-present weights.
+    trials in the high and low J quintiles. How J is computed on stimulus-absent trials is not
+    stated; it is read as the stimulus-present weights applied to those trials (as Fig. 3D does
+    for B the other way round).
     Reproduced when in all three areas both activity measures are higher in the high quintile (mean
     over sessions) and the false alarm rate is higher in the high quintile; partially reproduced
     when the activity part holds in two areas.
@@ -623,7 +632,7 @@ claims:
   - test: paired t test
     p: 0.000001
     p_relation: "<"
-    n: 'V1-V4 pairs: 47 difficult, 41 intermediate, 67 easy'
+    n: 'V1-V4 pairs, as given with the Fig. 4E tests: 47 difficult, 41 intermediate, 67 easy'
   criterion: Per V1-V4 pair and current category (thresholds from each session's psychometric curve
     of current, O1), hit and miss responses as in the visual task (identical currents, at least
     three hits and three misses per current, weighted by misses), mean normalized V4 MUA 0 to 150 ms.
@@ -721,3 +730,18 @@ claims:
     activity is self-sustained after the stimulus on hits and decays on misses, the miss fraction is
     lower in frontal than in V1 at strengths 8 and 16, and some stimulus-absent trials give false
     alarms.
+checks:
+- date: 2026-12-21
+  kind: agent
+  model: claude-opus-5-5
+  ready: true
+  changes:
+  - fig2b-miss-fraction-difficult. The printed t46 = 2.5 gives a two-tailed p of about 0.016 and a one-tailed p of about 0.008, so the reported P < 0.01 fits only a one-tailed test, while the Methods say two-tailed. The criterion required two-tailed p < 0.01, which an exact reproduction would fail; it now names sidedness as open, judges one-tailed p < 0.01 and reports the two-tailed p.
+  - figs4-consistent-across-monkeys. The criterion counted 12 monkey, area and category cells; there are 18 (six monkey and area pairs by three categories). Now 18, partially reproduced at 15 of 18.
+  - methods-recording-counts. The SNR above 1.5 and drift rule is stated in the Methods for V1 and V4 sites only; the criterion applied it to dlPFC too. Now says the dlPFC inclusion rule is not stated.
+  - prestim-false-alarm-activity. The paired t test was presented as the paper's; the paper gives only "for all, P < 0.05". Now named as a reading, with the unpaired test a variant.
+  - fig3c-j-quintiles. Applying the stimulus-present J weights to stimulus-absent trials was presented as fact; the paper does not say how J is computed on those trials. Now named as a reading.
+  - fig4d-microstim-hits-exceed-misses. The pair counts 47, 41 and 67 are given with the Fig. 4E miss fraction tests, not the Fig. 4D paired tests; the n now says so.
+  - Open. The analysis code is with the dataset and was not read; the psychometric fit (O1), the genetic algorithm settings and the shuffled null bound for S remain readings.
+  - Open. Which pairs the Fig. 1E, Fig. 4C and Fig. 4E t tests compare is not stated; the criteria name readings.
+  - Open. The supplementary Matlab model files were not supplied; fig4-model-reproduces-data depends on obtaining them.
