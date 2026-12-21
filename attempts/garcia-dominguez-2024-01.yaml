@@ -1,0 +1,338 @@
+schema_version: 3
+id: garcia-dominguez-2024-01
+datasets:
+- archive: physionet
+  id: patient-level-data-covid-ms
+  version: 1.0.1
+  doi: 10.13026/77ta-1866
+  relation: primary
+paper: doi:10.1097/ms9.0000000000001676
+date: 2026-12-21
+entry: garcia-dominguez-2024
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-5
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/50720341778
+outcomes:
+- claim: cohort-size-sex
+  outcome: reproduced
+  notebook: reproduce_garcia_dominguez_2024.ipynb
+  output: claim:cohort-size-sex
+  measured: [1141, 904, 237]
+  notes: The table has 1141 rows, 904 female and 237 male.
+- claim: age-categories
+  outcome: reproduced
+  notebook: reproduce_garcia_dominguez_2024.ipynb
+  output: claim:age-categories
+  measured: [883, 258]
+  notes: Reading (a). age_in_cat holds 883 in category 1 and 258 in category 2. Split by
+    hospitalization, category 1 is 873 and 10, so Table 1's 883 for the not hospitalized is the
+    category total.
+- claim: covid-status-counts
+  outcome: reproduced
+  notebook: reproduce_garcia_dominguez_2024.ipynb
+  output: claim:covid-status-counts
+  measured: [858, 223, 49]
+  notes: covid19_diagnosis gives 858 not suspected, 223 suspected and 60 confirmed. Under reading (b)
+    all three counts are within tolerance (223 against 208 plus or minus 20.8; 49 confirmed among the
+    not hospitalized, as Table 1). Under reading (a) 60 confirmed is outside 49 plus or minus 4.9. The
+    paper's 208 equals 223 less the 15 hospitalized, and the abstract's 19.54% and 5.25% are 223 and 60
+    over 1141.
+  deviations:
+  - The confirmed count matches only under reading (b), confirmed among the not hospitalized, one of
+    the readings the criterion lists.
+- claim: symptom-counts
+  outcome: reproduced
+  notebook: reproduce_garcia_dominguez_2024.ipynb
+  output: claim:symptom-counts
+  measured: [360, 101, 196, 239, 141, 88, 156, 186, 14, 103, 170]
+  notes: Under reading (a), covid19_has_symptoms, all 11 counts are within 10%; every symptom count
+    equals the paper's except sore throat (170 against 169). Under reading (b), any listed symptom
+    present, any symptom is 345, also within tolerance.
+- claim: dmt-distribution
+  outcome: reproduced
+  notebook: reproduce_garcia_dominguez_2024.ipynb
+  output: claim:dmt-distribution
+  measured: [185, 145, 116, 101, 94, 84, 65, 64, 63, 35, 15, 13, 161]
+  notes: All 13 counts equal the paper's, and the unlisted agent, dimethyl fumarate and fingolimod are
+    the three most frequent. The printed percentages are over 1141 (185 is 16.21%; over 980 it would be
+    18.88%).
+- claim: dmt-efficacy-group-counts
+  outcome: reproduced
+  notebook: reproduce_garcia_dominguez_2024.ipynb
+  output: claim:dmt-efficacy-group-counts
+  measured: [221, 296, 177, 185]
+  notes: The Methods' grouping gives 221, 296, 177 and 185, and the split by hospitalization equals
+    Table 1 (216 and 5, 293 and 3, 175 and 2, 183 and 2).
+- claim: treatment-counts
+  outcome: reproduced
+  notebook: reproduce_garcia_dominguez_2024.ipynb
+  output: claim:treatment-counts
+  measured: [880, 48]
+  notes: current_dmt is yes for 880; dmt_glucocorticoid is yes for 48 (70 empty).
+- claim: hospitalized-count
+  outcome: reproduced
+  notebook: reproduce_garcia_dominguez_2024.ipynb
+  output: claim:hospitalized-count
+  measured: [15, 1126]
+  notes: covid19_outcome_levels_2 is 0 for 1126, 1 for 10 and 2 for 5, with none missing, so both
+    readings give the same counts.
+- claim: icu-ventilation
+  outcome: reproduced
+  notebook: reproduce_garcia_dominguez_2024.ipynb
+  output: claim:icu-ventilation
+  measured: 4
+  notes: Reading (b), ventilated, gives 4; ICU stay alone also gives 4. Reading (a), ICU and
+    ventilated, gives 3, and reading (c), outcome level 2, gives 5. All 5 with an ICU stay or
+    ventilation were hospitalized, and no one is at outcome level 3 (died).
+  deviations:
+  - The count of 4 holds under reading (b) and not under (a), the claim's wording of ICU and
+    ventilation together; the criterion lists both.
+- claim: comorbidity-count
+  outcome: reproduced
+  notebook: reproduce_garcia_dominguez_2024.ipynb
+  output: claim:comorbidity-count
+  measured: 146
+  notes: Reading (b), at least one of the eight listed flags, gives 146, within 14.8 of 148; with
+    chronic liver disease, the ninth flag in the file, it is 148 exactly. Reading (a),
+    has_comorbidities, gives 328, Table 1's figure.
+- claim: reg-icu
+  outcome: partially_reproduced
+  notebook: reproduce_garcia_dominguez_2024.ipynb
+  output: claim:reg-icu
+  measured: 1.992
+  notes: B is positive with p < 0.05 under all 8 readings (B 0.95 to 1.99, p at most 3.8e-08), and
+    outside 5.18 to 9.48 under every one. All 4 with an ICU stay are at outcome level 2, so B is bounded
+    by the outcome's range of 2. The measured value is the three-level, one-predictor, all-participants
+    reading. The logistic variant does not converge (complete separation); Fisher's test gives p below
+    1e-9.
+  deviations:
+  - Complete cases per model (the claims file's R-sample (a)); 3 people with an empty ICU field are
+    left out.
+- claim: reg-any-comorbidity
+  outcome: partially_reproduced
+  notebook: reproduce_garcia_dominguez_2024.ipynb
+  output: claim:reg-any-comorbidity
+  measured: 0.0267
+  notes: Fisher's exact test of has_comorbidities against hospitalization gives p = 0.0168 (9 of 328
+    comorbid hospitalized against 6 of 813), the paper's 0.017. The regression B is positive with p <
+    0.05 under 5 of 8 readings with has_comorbidities (B 0.017 to 0.056) and all 8 with any listed flag
+    (B 0.037 to 0.160), and never in 0.64 to 2.60. The measured value is has_comorbidities,
+    three-level, one predictor, all participants (p = 0.011, the abstract's 0.01). The logistic variant
+    gives a log odds ratio of 1.33 (p = 0.012).
+- claim: reg-hypertension
+  outcome: reproduced
+  notebook: reproduce_garcia_dominguez_2024.ipynb
+  output: claim:reg-hypertension
+  measured: 0.2481
+  notes: B is positive with p < 0.05 under all 8 readings and inside 0.11 to 2.11 under 5. The measured
+    value is the first matching reading in the criterion's order (three-level, one predictor, suspected
+    or confirmed, p = 0.0056); on all participants B is 0.109 (p = 0.00029) with one predictor, just
+    below the interval, and 0.124 (p = 0.00028) with covariates. The B values are a tenth to a fifth of
+    the paper's 1.11. The paper's p = 0.005 equals Fisher's exact test of the counts (p = 0.0052), not
+    any regression run here.
+  deviations:
+  - Complete cases per model; an empty hypertension field is missing (claims file R-sample (a)).
+    Coding it as "no" is shown as a variant and gives the same signs and significance.
+- claim: reg-ckd
+  outcome: reproduced
+  notebook: reproduce_garcia_dominguez_2024.ipynb
+  output: claim:reg-ckd
+  measured: 0.4884
+  notes: On all participants B is 0.24 to 0.65 with p < 0.0001 under the 4 readings, inside -0.53 to
+    3.77. Only 4 people have CKD and none of them had suspected or confirmed COVID-19, so the 4 readings
+    on that sample have no fit. Fisher's test of the counts gives p = 0.06.
+- claim: reg-neuromuscular
+  outcome: reproduced
+  notebook: reproduce_garcia_dominguez_2024.ipynb
+  output: claim:reg-neuromuscular
+  measured: 0.0676
+  notes: With the three-level outcome on all participants, B is 0.068 with p = 0.046 (one predictor,
+    the paper's p) and 0.100 with p = 0.016 (with covariates), both in 0.04 to 2.10. Under the other 6
+    readings (hospitalized outcome, or the COVID-19 sample) p is 0.18 to 0.67, so the outcome rests on
+    the three-level outcome over all participants. B is about a sixteenth of the paper's 1.07. Fisher's
+    test gives p = 0.33.
+- claim: reg-immunodeficiency
+  outcome: partially_reproduced
+  notebook: reproduce_garcia_dominguez_2024.ipynb
+  output: claim:reg-immunodeficiency
+  measured: 0.0949
+  notes: B is positive with p < 0.05 under 6 of 8 readings, at most 0.217, outside 1.09 plus or minus
+    0.109 under every one. The measured value is three-level, one predictor, all participants, p =
+    0.0029, which is the abstract's 0.003; the Results give 0.03. Fisher's test gives p = 0.062.
+- claim: comorbidities-not-associated
+  outcome: reproduced
+  assumed: true
+  notebook: reproduce_garcia_dominguez_2024.ipynb
+  output: claim:comorbidities-not-associated
+  notes: Under the adopted reading (three-level outcome, one predictor, all participants with the
+    variable) none of the four has p < 0.05 (cardiovascular B -0.020, p 0.667; malignancy 0.063, 0.218;
+    lung disease 0.010, 0.761; diabetes 0.098, 0.0525). The readings disagree; on the suspected or
+    confirmed sample up to 2 of 4 have p < 0.05 (malignancy and diabetes), and with covariates on all
+    participants diabetes does (p = 0.047). Fisher's test of the counts gives the printed p for
+    malignancy (0.21), lung disease (0.476) and diabetes (0.281), and 1.0 for cardiovascular disease
+    (printed 0.81).
+  deviations:
+  - The readings give different outcomes; the reading the criterion names for that case is adopted
+    (three-level outcome as the Methods define it, one predictor as the "univariate" model, all
+    participants as the Bias assessment says the whole dataset was analysed).
+- claim: table1-covid-features
+  outcome: partially_reproduced
+  notebook: reproduce_garcia_dominguez_2024.ipynb
+  output: claim:table1-covid-features
+  notes: At most 4 of the 5 parts hold under one reading (the suspected or confirmed sample, with
+    either outcome and either model). Confirmed case and ventilation are positive and significant, any
+    symptom and fever are not significant there, and loss of smell and taste is negative under every
+    reading (B -0.03 to -0.63; none of the 5 hospitalized with an answer reported it). Table 1's symptom
+    rows are one row off from the data. Its "COVID-19 symptoms" row (135 and 6) is fever, its "Fever"
+    row (88 and 0, p 0.163) is loss of smell and taste (Fisher p = 0.163), and its "Loss of smell/taste"
+    row (11 and 3, p 0.003) is pneumonia (Fisher p = 0.00334). Read that way, the significant symptom
+    is pneumonia, which is positive here (three-level, all, B 0.267, p = 1.5e-05). The Discussion also
+    says no symptom correlated with worse outcomes.
+- claim: demographics-not-associated
+  outcome: reproduced
+  notebook: reproduce_garcia_dominguez_2024.ipynb
+  output: claim:demographics-not-associated
+  notes: Fisher's exact test gives p = 0.332 for sex, 0.350 for age category, 0.177 for BMI and 0.383
+    for current DMT, each the paper's to two decimals. The odds ratios are 0.27, 1.73, 6.45 and
+    infinite (no one of the 101 not on a DMT was hospitalized). The never treated (158 and 2) are left
+    out of current DMT, as in Table 1.
+- claim: ms-type-not-associated
+  outcome: reproduced
+  notebook: reproduce_garcia_dominguez_2024.ipynb
+  output: claim:ms-type-not-associated
+  notes: Linear regression of the three-level outcome on MS type gives F = 0.279, p = 0.757 (paper
+    0.73); coefficients against relapsing-remitting -0.011 (other) and 0.0005 (progressive). With the
+    hospitalized outcome p = 0.740; Fisher's exact test of the 3 by 2 table gives p = 0.785.
+- claim: duration-not-associated
+  outcome: reproduced
+  notebook: reproduce_garcia_dominguez_2024.ipynb
+  output: claim:duration-not-associated
+  notes: With Table 1's bins and reference years 2020, 2021, 2022 and 2023, Fisher's exact test gives
+    p = 0.417, 0.250, 0.267 and 0.301. Table 1's counts are reproduced exactly with reference year
+    2023, the onset year 1804 left out, and bins 0-10, 11-30, 31-40, 41-50 and over 50 years, and
+    Fisher's test of them gives p = 0.357, the paper's value. 102 people have no year of onset (6
+    hospitalized).
+  deviations:
+  - The paper does not give the year duration is counted to; 2020 to 2023 are run and all give the
+    same outcome.
+  - Duration is the reference year less year_onset, the only onset variable in the file, which the
+    project page does not describe.
+  - Fisher's exact test of a 5 by 2 table is computed by the Freeman-Halton extension, as R and STATA
+    compute it (the paper's software, Methods, Statistical analysis, paragraph 3).
+- claim: dmt-efficacy-not-associated
+  outcome: reproduced
+  notebook: reproduce_garcia_dominguez_2024.ipynb
+  output: claim:dmt-efficacy-not-associated
+  notes: Fisher's exact test of the four groups against hospitalization gives p = 0.671 (paper 0.59) on
+    counts equal to Table 1's. 2.3% of the low-efficacy group were hospitalized and 1.0 to 1.1% of the
+    others; high efficacy against the rest gives p = 1.0.
+  deviations:
+  - Freeman-Halton extension of Fisher's test for the 4 by 2 table; the printed 0.59 is not recovered
+    from the same counts (0.671), so the paper's computation differs in a way it does not state.
+- claim: steroids-not-associated
+  outcome: reproduced
+  notebook: reproduce_garcia_dominguez_2024.ipynb
+  output: claim:steroids-not-associated
+  notes: No reading gives p < 0.05. The 8 linear regressions give p 0.070 to 0.81 (B -0.040 to 0.036)
+    and Fisher's test p = 0.308 (1 of 48 on glucocorticoids hospitalized against 7 of 1023).
+  deviations:
+  - Corticosteroid use is dmt_glucocorticoid; 70 empty are left out.
+findings:
+- kind: metadata_error
+  about: data
+  severity: major
+  statement: The project page defines outcome level 0 of covid19_outcome_levels_2 as a person who has
+    COVID-19 and was not hospitalised, but 857 of the 1126 at level 0 are recorded as not suspected of
+    COVID-19 in covid19_diagnosis, and one person not suspected is at level 2. An analysis that takes
+    the outcome as defined, as the paper's does, treats people without suspected COVID-19 as
+    non-hospitalized cases.
+  notebook: reproduce_garcia_dominguez_2024.ipynb
+  output: finding-outcome-level-0
+  versions: [1.0.0, 1.0.1]
+- kind: format_error
+  about: data
+  severity: minor
+  statement: The table holds has_comorbidities three times, under the names has_comorbidities,
+    has_comorbidities.1 and has_comorbidities.2 (the names pandas gives a repeated column); the three
+    columns are identical, and the project page describes only the first.
+  notebook: reproduce_garcia_dominguez_2024.ipynb
+  output: finding-repeated-column
+  versions: [1.0.0, 1.0.1]
+- kind: metadata_insufficient
+  about: data
+  severity: minor
+  statement: year_onset and covid19_outcome_recovered are not described on the project page, so the
+    year of MS onset, the only variable that gives disease duration, has no stated meaning; it ranges
+    from 1804 to 2020, and 1804 is not a possible year of onset.
+  notebook: reproduce_garcia_dominguez_2024.ipynb
+  output: finding-year-onset
+  versions: [1.0.0, 1.0.1]
+- kind: metadata_error
+  about: data
+  severity: minor
+  statement: The project page gives current_or_former_smoker as "No" for 0.00% and missing for 0.00%;
+    the file holds "yes" for 495 and an empty cell for 646, so a "no" answer cannot be told from a
+    missing one.
+  notebook: reproduce_garcia_dominguez_2024.ipynb
+  output: finding-smoker-empty
+  versions: [1.0.0, 1.0.1]
+- kind: metadata_error
+  about: data
+  severity: minor
+  statement: The project page describes duration_treatment_cat with "0" and "1" at 3.59% each; the
+    file's column is duration_treatment_cat2, with 0 at 3.59% and 1 at 15.86%.
+  notebook: reproduce_garcia_dominguez_2024.ipynb
+  output: finding-duration-treatment
+  versions: [1.0.0, 1.0.1]
+- kind: metadata_error
+  about: data
+  severity: minor
+  statement: comorbidities_other is described as the names of other comorbidities, but it holds only
+    the value 1 (232 people). Five people with has_comorbidities "yes" have no comorbidity flag set and
+    no comorbidities_other, and one with has_comorbidities "no" has comorbidities_other set.
+  notebook: reproduce_garcia_dominguez_2024.ipynb
+  output: finding-comorbidity-flags
+  versions: [1.0.0, 1.0.1]
+- kind: paper_inconsistency
+  statement: Table 1's symptom rows are one row off from the data. Its "COVID-19 symptoms" row (135
+    and 6) holds the fever counts, its "Fever" row (88 and 0, p 0.163) the loss of smell and taste
+    counts and Fisher p, and its "Loss of smell/taste" row (11 and 3, p 0.003) the pneumonia counts and
+    Fisher p; the Pneumonia row is empty. The one significant symptom in Table 1 is therefore
+    pneumonia, and the Discussion says no symptom correlated with worse outcomes.
+  notebook: reproduce_garcia_dominguez_2024.ipynb
+  output: claim:table1-covid-features
+- kind: paper_inconsistency
+  statement: The Results give 208 suspected and 49 confirmed cases; the data hold 223 and 60, and 208
+    and 49 are these less the hospitalized (15 and 11). The abstract pairs 208 and 49 with 19.54% and
+    5.25%, which are 223 and 60 over 1141. Table 1 also puts the age category 1 total (883) in the not
+    hospitalized column, where the data give 873.
+  notebook: reproduce_garcia_dominguez_2024.ipynb
+  output: claim:covid-status-counts
+- kind: paper_inconsistency
+  statement: Table 1's disease duration rows are labelled 0-10, 11-20, 21-30, 31-40 and over 40 years,
+    but their counts (444 and 5, 522 and 3, 47 and 1, 14 and 0, 2 and 0) are those of 0-10, 11-30,
+    31-40, 41-50 and over 50 years counted to 2023 with onset 1804 left out. The paper does not say to
+    which year duration is counted. Question for the authors - which year and which bins were used?
+  notebook: reproduce_garcia_dominguez_2024.ipynb
+  output: claim:duration-not-associated
+- kind: methods_unavailable
+  statement: The regressions are named univariate linear regressions of the COVID-19 outcome, but the
+    paper does not give the dependent variable (three-level outcome or hospitalized), the sample (all
+    1141 or those with suspected or confirmed COVID-19), how missing comorbidity fields are treated, or
+    whether age, sex and disease duration were adjusted for. No reading gives the printed B values; a
+    yes/no predictor of a 0 to 2 outcome cannot give B 7.33. Some unmarked p-values of Table 1 equal
+    Fisher's exact test of the counts (hypertension 0.005, malignancy 0.21, lung disease 0.47, diabetes
+    0.28), while neuromuscular disorder (0.046), CKD (below 0.0001) and the abstract's immunodeficiency
+    (0.003) and any comorbidity (0.01) equal the three-level, one-predictor regression on all
+    participants with the variable. Question for the authors - which model produced each B, its
+    interval and each p-value in the Results and Table 1, and on which sample?
+  notebook: reproduce_garcia_dominguez_2024.ipynb
+  output: claim:reg-hypertension
