@@ -25,7 +25,7 @@ reasoning and the differences from the paper's method.
 The record, with the reasons and the differences from the paper's method, is
 [`attempts/romano-2022-01.yaml`](../../attempts/romano-2022-01.yaml).
 
-- `reproduce_romano_2022.ipynb`: the analysis. It takes about 25 minutes, about half of it streaming
+- `reproduce_romano_2022.ipynb`: the analysis. It takes about 17 minutes, about 7 of them streaming
   the 5.6 GB MATLAB file from the EBRAINS data proxy.
 - `romano.py`: a range reader for the data proxy, loading of the cells, and the measures (30 Hz
   filtered protractions, whisking epochs, shuffled CS times, the instantaneous SS rate and its
