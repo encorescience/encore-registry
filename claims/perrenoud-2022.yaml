@@ -59,6 +59,11 @@
 #      subsequent analyses"; Script6 runs both sets ('All' and 'NoRMP_NoCSat', which drops loaded
 #      columns 1 and 9), and Fig 5's text says "using all electrophysiological and molecular
 #      parameters". Readings (a) without RMP and Csat (main, from the Results), (b) all parameters.
+#      The code takes Csat to be loaded column 9; in the Methods and S5 legend order (RMP, Rm, tau
+#      m, Cm, sag, delay, Asat, tau sat, msat, Csat) Csat is the 10th parameter and msat the 9th.
+#      Which parameter column 9 holds is to be read from the matrix's column labels; reading (a)
+#      drops RMP and Csat by label, and dropping columns 1 and 9 as the code does is shown as a
+#      variant when column 9 is not Csat.
 #   N. Resampling iterations. The Methods and Discussion say 10000, the Results and legends of
 #      Fig 3E, 4D and 5 say 1000; the code's default is 10000. Use 10000 (code) and show 1000 as a
 #      variant; it cannot change a p below 0.001 into one above 0.05.
@@ -416,7 +421,11 @@ claims:
   criterion: Clusters are the k-means clusters of fig2abc-three-clusters, numbered by Ward size,
     smallest first. Means with SEM as tolerance (the paper's stated spread). Reproduced when the
     values are within tolerance and two-sided Mann-Whitney (ranksum, as Script2) gives cluster 1
-    above cluster 2 at p < 0.05 for RMP and D1.
+    above cluster 2 at p < 0.05 for RMP and D1. Script2 computes these means and tests as
+    db2Data(in1CluKM == iClu, iPar), with db2Data the full 147-row hilar matrix and the mask 51
+    long, so Matlab takes the first 51 rows of the matrix, which are the GAD cells only if the
+    matrix lists them first. Readings (a) the cluster's own GAD cells (the paper's text, main);
+    (b) the code's indexing, shown as a variant.
 - id: figs6-cluster1-with-glutamatergic
   statement: In a Ward clustering of all 147 hilar neurons, 6 of the 7 cluster 1 cells fall in
     the branch of glutamatergic neurons, while all cluster 2 and 3 cells fall in the other branch.
@@ -485,7 +494,8 @@ claims:
     unit: Hz
   depends_on:
   - fig2abc-three-clusters
-  criterion: As fig3a-cluster1-mossy-like (means with SEM as tolerance). Reproduced when the values
+  criterion: As fig3a-cluster1-mossy-like (means with SEM as tolerance; readings (a) and (b) of
+    the Script2 row indexing). Reproduced when the values
     are within tolerance and Asat is higher in cluster 2 than cluster 3 by two-sided Mann-Whitney
     at p < 0.05. The Discussion gives 15 cells for this cluster; 14 is used, as 7 + 14 + 30 = 51.
 - id: fig3a-cluster3-heterogeneous
@@ -538,8 +548,9 @@ claims:
     correlational structure in marker expression in clusters 1 and 3, and a significant one in
     cluster 2.
   source: Results, Properties of hilar GABAergic interneuron clusters, paragraph 4; Fig 3E
-  quote: When performing this procedure on classical interneurons markers in cluster 3, we found
-    that the variance of PC eigenvalue was not different from H0 ( Fig 3E2 ) ... However, a strong
+  quote: Markers association is not significantly different from H0 in cluster 1 and 3 ... When
+    performing this procedure on classical interneurons markers in cluster 3, we found that the
+    variance of PC eigenvalue was not different from H0 ( Fig 3E2 ) ... However, a strong
     correlational exists between markers in cluster 2 as demonstrated by the corresponding
     significant higher distribution of the PC eigen value variance.
   depends_on:
@@ -651,14 +662,17 @@ claims:
     unit: Hz
   depends_on:
   - cortex-sample-268
-  criterion: As Script5. The 268 cells z-scored on the 24 parameters, Ward linkage, cut at 4
-    clusters (the code fixes 4; the Thorndike count from ClusterDist is reported), k-means
-    started at the Ward centroids (open detail K). The code does not sort cortical clusters by
+  criterion: As Script5. The 268 cells z-scored on the 24 parameters, Ward linkage, k-means
+    started at the Ward centroids (open detail K). The Results say the clustering approach
+    described previously was repeated, which picks the cluster count by Thorndike's method
+    (ClusterDist, k from 2 to 10); Script5 computes that curve but fixes 4. The cluster count is
+    judged on the Thorndike count (Methods); the values are computed at 4 clusters (code). The code does not sort cortical clusters by
     size, so clusters are matched to the paper's numbering by their marker profile (CR and SOM;
     SOM and NPY; NPY; PV). Means with SEM as tolerance. The first spike delay is printed in s,
     read as ms (the hilar delays are in ms and 283.8 s exceeds the 800 ms pulse). Reproduced when
-    all values are within tolerance; partially reproduced when the four clusters with their
-    marker profiles are found but some values fall outside.
+    the Thorndike count is 4 and all values are within tolerance; partially reproduced when the
+    four clusters with their marker profiles are found at 4 clusters but the Thorndike count
+    differs or some values fall outside.
 - id: figs8-rmp-csat-bias
   statement: For every marker-defined set (GAD, PV, SOM, NPY), hilar and cortical neurons differ
     very significantly in RMP and in firing rate at saturation (Csat), taken as a sample-wise bias.
@@ -666,11 +680,6 @@ claims:
     classes, paragraph 5; S8 Fig
   quote: We found that for all sets, there was a very significant difference in resting membrane
     potential (RMP) and firing rate at saturation (Csat).
-  statistics:
-  - test: Mann-Whitney rank-sum test
-    p: 0.05
-    p_relation: "<"
-    n: hilar and cortical neurons of each marker set
   depends_on:
   - cortex-sample-268
   criterion: As Script6 ('All' parameter group). For each set, cortical and hilar cells with GAD
@@ -686,11 +695,6 @@ claims:
     classes, paragraph 6; S8 Fig
   quote: Parameter wise comparisons revealed 12 significant differences between hilar and cortical
     GABAergic neurons (Excluding RMP and Csat, S8 Fig ).
-  statistics:
-  - test: Mann-Whitney rank-sum test
-    p: 0.05
-    p_relation: "<"
-    n: 268 cortical and 51 hilar GABAergic neurons
   expected:
   - quantity: parameters differing at p < 0.05
     value: 12
@@ -716,13 +720,18 @@ claims:
   depends_on:
   - fig4ab-cortex-four-clusters
   - fig3a-cluster3-heterogeneous
-  criterion: Projection as Script5 (cortical PCA on cortex-z-scored data; hilar cells z-scored to
-    the cortical mean and SD, NaN set to 0, and projected on the cortical coefficients, all 24
-    parameters). The paper judges by eye; the measure is fixed here. Each hilar cell is assigned
-    the cortical cluster whose PC1-PC2 centroid is nearest. Reproduced when most hilar cluster 2
+  criterion: Projection as Script6 for the GAD set, whose figure has the layout of Fig 4C
+    (clusters and marker pies, cortex and hilus) (PCAAngleTest scores; both samples z-scored to
+    the cortical mean and SD, GAD column removed, cortical PCA, hilar cells projected on the
+    cortical coefficients), parameter set by open detail P, as Fig 4C is reported after RMP and
+    Csat were excluded. Script5's projection on all 24 parameters (NaN set to 0) is shown as a
+    variant. The paper judges by eye; the measure is fixed here. Each hilar cell is assigned the
+    cortical cluster whose PC1-PC2 centroid is nearest. Reproduced when most hilar cluster 2
     cells are assigned to cortical cluster 1 or 2, hilar cluster 3 cells are assigned to each of
-    cortical clusters 2, 3 and 4 (at least 10% of them to each), and within hilar cluster 3 the
-    PV, NOS1, NPY and CCK cells do not differ in PC1 or PC2 (Kruskal-Wallis, p >= 0.05).
+    cortical clusters 2, 3 and 4 (at least 10% of them to each), and within hilar cluster 3 no
+    marker among PV, NOS1, NPY and SOM (the markers Script6 draws in the pies) separates cells in
+    PC1 or PC2 (two-sided rank-sum of cells with against without the marker, uncorrected, p >=
+    0.05; markers overlap within cells, so one test per marker). CCK is shown as a variant.
 - id: fig4d-pc1-misaligned
   statement: The first principal components of hilar and cortical GABAergic neurons are close to
     orthogonal, a cosine far lower than expected for 51 neurons drawn from the cortical population
@@ -741,8 +750,8 @@ claims:
   - cortex-sample-268
   - hilus-51-gabaergic
   criterion: As Script6 and PCAAngleTest, GAD set, GAD column removed, parameter set by open detail
-    P. Both samples z-scored to the cortical mean and SD; reference is PC1 of all 268 cortical
-    cells; the statistic is the absolute dot product of the reference with PC1 of the hilar cells;
+    P. Both samples z-scored to the cortical mean and SD; reference is PC1 of the cortical cells
+    with GAD = 1 (Script6 selects on GAD in both samples; the paper's n is 268); the statistic is the absolute dot product of the reference with PC1 of the hilar cells;
     the null is 10000 (open detail N) draws of 51 cortical cells without replacement, statistic
     the absolute dot product of the reference with the draw's PC1; p is the fraction of null
     values below the observed; seed 1949. Reproduced when p < 0.001 under reading P(a); the
@@ -808,8 +817,9 @@ claims:
     samples z-scored to the cortical subset's mean and SD; the distance is the Mahalanobis distance
     of the hilar centroid from the cortical subset centroid, with the cortical subset's
     covariance (nancov); the null is 10000 (open detail N) draws, without replacement, of as many
-    cortical cells as there are hilar cells with the marker; p is the fraction of null distances
-    above the observed; seed 1949. Reproduced when all six p are below 0.001 and the five
+    cortical cells as there are hilar cells with the marker (the Fig 5 legend, the Methods and the
+    code; the Results say 51 cortical neurons, which is the draw size for GAD only); p is the
+    fraction of null distances above the observed; seed 1949. Reproduced when all six p are below 0.001 and the five
     distances are within tolerance under one reading of P; partially reproduced when the p-values
     hold and the order (NPY and SOM below PV, NOS1 and CCK) holds but some values fall outside.
 - id: fig5bc-centroid-axis
@@ -825,3 +835,22 @@ claims:
     by open detail P. The paper calls the difference qualitative and gives no test; the measure is
     fixed here. Reproduced when, for each of the five markers, the hilar and cortical projections
     differ by a two-sided rank-sum test at p < 0.05.
+checks:
+- date: 2026-12-21
+  kind: agent
+  model: claude-opus-5-5
+  ready: true
+  changes:
+  - Code checked against the header, from Zenodo 10.5281/zenodo.6723946 (Script1 to Script6 and Utilities). ClusterDist, SortClusterBySize, AssociationTest (pooled two-proportion z-test), PCAPermTest, PCAAngleTest, CentroidMahalDistTest, CCAxeProjection, the scrambling rule of Script1 and the subset mapping of Script2 match the criteria as written. S1 Table was read from the docx worksheet; VGluT1 with CR (0.0098) is its only p below 0.05, as the file says.
+  - figs8-rmp-csat-bias. Removed the statistics entry (p < 0.05). The paper gives no p-value for this finding, only "very significant"; the bound was made up. The test stays in the criterion.
+  - figs8-twelve-differences. Removed the statistics entry (p < 0.05). It is the threshold used to count the 12 parameters, a method, not a result (protocol, statistics); it stays in the criterion.
+  - fig3a-cluster1-mossy-like and fig3a-cluster2-som-npy. Script2 indexes the full 147-row hilar matrix with the 51-cell cluster mask when it computes the electrophysiological means and rank-sum tests, so Matlab uses the first 51 rows of the matrix. Added readings (a) the cluster's GAD cells (main) and (b) the code's indexing (variant), as the paper's values may come from either.
+  - fig4ab-cortex-four-clusters. The criterion cut at 4 clusters as the code fixes, so a different Thorndike count could not fail the claim. The Results say the approach described previously (Thorndike's method) was repeated and identified four clusters; the count is now judged on Thorndike's method (Methods first), with values computed at 4 (code).
+  - fig4c-projection. The criterion cited Script5 with all 24 parameters. Fig 4C's layout (clusters and marker pies, cortex and hilus) is the figure Script6 draws for the GAD set, named Fig4cd, and the Results place it after RMP and Csat were excluded; the criterion now follows Script6 with open detail P, Script5 as a variant. The Kruskal-Wallis test over PV, NOS1, NPY and CCK groups assumed disjoint groups, but markers co-occur in cells; replaced by one rank-sum per marker (with against without), on the markers Script6 draws (PV, NOS1, NPY, SOM), CCK as a variant. Still a measure fixed here, as said.
+  - fig4d-pc1-misaligned. The reference PC1 is from the cortical cells with GAD = 1, as Script6 selects, not from all 268 by assumption.
+  - fig5-mahalanobis. Named the conflict on the null draw size. The legend, Methods and code draw as many cortical cells as hilar cells with the marker; the Results say 51. The criterion follows the legend and code.
+  - fig3e-correlational-structure. The statement includes cluster 1 but the quote did not support it; added the Fig 3E legend sentence that does.
+  - Header, open detail P. Script6 drops loaded columns 1 and 9 as RMP and Csat, but in the Methods and S5 legend order the 9th parameter is msat and Csat is the 10th. Added that which parameter column 9 holds is to be read from the column labels, and that reading (a) drops RMP and Csat by label.
+  - Open. The paper's main conclusion that PV, NOS1 and CCK hilar neurons lack discriminating electrophysiological properties has no claim of its own; it is covered by fig2e-scrambling (PV, NOS1, CCK not significant), fig4c-projection (markers not tied to subregions in cluster 3) and fig5-mahalanobis. The Fig 3D example cells are illustrations and have no claim.
+  - Open. Several criteria fix measures the paper never defines (histo-neun-even-gad-subgranular, the border and distribution parts of the histology claims, fig2d-pca, fig4c-projection, fig5bc-centroid-axis, the cosine bound in fig4d-pc1-misaligned). Each says so, and outcomes on them rest on that choice.
+  - Open. The Discussion gives 15 cells for hilar cluster 2 against 14 in the Results; the file uses 14 (7 + 14 + 30 = 51).
