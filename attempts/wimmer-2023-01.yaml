@@ -68,7 +68,7 @@ outcomes:
   notes: The reward by same start interaction is 0.0341 [-0.0315 0.0997], z = 1.02, p = 0.308 (paper
     0.0313 [-0.0365 0.0991], z = 0.905, P = 0.365), not significant, so the absence holds on the
     paper's test. The TOST rejects an effect of d = 0.6 under both conversions of O8, p = 0.0274 with
-    bounds of 0.6 x SE x sqrt(24) on the multilevel coefficient (the paper's P = 0.027) and p = 0.0206
+    bounds of 0.6 x SE x sqrt(24) on the multilevel coefficient (the paper's P = 0.027) and p = 0.0195
     by a one-sample TOST on the per-participant coefficients.
   deviations:
   - As beh-reward-stay (OSF data, Laplace fit in Python, missed trial rule, coding).
@@ -109,7 +109,9 @@ outcomes:
     model by likelihood (c); all three are above 0.75 and within 0.083 of 0.83. Hybrid w median 0.86
     [0.47 1.00] (the SI text gives 0.802 and Table S1 0.87). Eight fits ended at the inverse
     temperature bound of 50; refit with a bound of 1000 the sums are 1791.64, 1514.69 and 1469.14 and
-    every criterion and fraction is unchanged. The authors' own fits on OSF sum to 1960.45, 1601.99
+    every criterion and fraction is unchanged. Eight more start points per fit, drawn at random within
+    the bounds (seed 0), improve none of the 72 fits. The summed likelihoods are 6 to 8% below Table
+    S2's, for a reason not found. The authors' own fits on OSF sum to 1960.45, 1601.99
     and 1587.65 and have fewer parameters than the SI's models; this attempt's per-participant
     likelihoods correlate with theirs at r = 0.67, 0.94 and 0.93.
   assumed: true
@@ -120,7 +122,8 @@ outcomes:
     decay toward 0.5 by tau_alt; all values of the non-presented world decay by tau_w; the eligibility
     update uses the path prediction error computed before the path value is updated.
   - Fit with scipy's L-BFGS-B from a fixed grid of 8 start points, with the inverse temperature
-    bounded at 50 (O6; the SI gives [0 Inf] and fmincon). A refit at the bound of 1000 is shown.
+    bounded at 50 (O6; the SI gives [0 Inf] and fmincon). A refit at the bound of 1000 and a refit
+    from 8 more random start points are shown.
   - BIC uses ln(144) for every participant, as the claims file's criterion says, including the three
     with fewer trials.
 - claim: beh-option-regression
@@ -128,55 +131,80 @@ outcomes:
   notebook: reproduce_wimmer_2023.ipynb
   output: claim:beh-option-regression
   measured:
-  - 0.5211
-  - 0.463
-  notes: In the full factorial option model the reward effect on choice (previous choice by reward)
-    is 0.5211 [0.4135 0.6287], z = 9.49 (paper 0.529 [0.420 0.637], z = 9.582), and the reward by same
-    start interaction is 0.0389, z = 1.31, p = 0.191 (paper 0.036, z = 1.156, P = 0.248). The model
-    with only the choice-signed terms gives 0.5227 and p = 0.193. The per-participant model-based
-    index correlates with the hybrid w at r = 0.463, p = 0.023, positive and significant as the
-    criterion asks, but below the paper's r = 0.663 and outside its tolerance (0.597 to 0.729), so the
-    effect holds but is weaker. The TOST on the per-participant interactions gives p = 0.037, where
-    the paper reports 0.44 (equivalence not shown); the claim's statement does not rest on it.
+  - 0.5402
+  - 0.468
+  notes: In the full factorial option model with correlated random effects the reward effect on choice
+    (previous choice by reward) is 0.5402 [0.4285 0.6519], z = 9.48 (paper 0.529 [0.420 0.637], z =
+    9.582), and the reward by same start interaction is 0.0415, z = 1.27, p = 0.204 (paper 0.036, z =
+    1.156, P = 0.248). With uncorrelated random effects they are 0.5211 and p = 0.191, and the model
+    with only the choice-signed terms gives 0.5301 and p = 0.287. The per-participant model-based index
+    correlates with the hybrid w at r = 0.468, p = 0.021, positive and significant as the criterion
+    asks, but below the paper's r = 0.663 and outside its tolerance (0.597 to 0.729), so the effect
+    holds but is weaker. With the fits that centre the inputs r = 0.463, and against the authors' own
+    OSF hybrid weighting r = 0.459 (0.447 centred); this attempt's w correlates with theirs at r =
+    0.643. The TOST on the interaction gives p = 0.033 on the per-participant interactions and p =
+    0.048 on the multilevel coefficient, where the paper reports 0.44 (equivalence not shown); the
+    claim's criterion does not use it.
   assumed: true
   deviations:
   - The previous choice is coded +1 and -1, so the reward effect on option choice is the previous
     choice by reward term, and the model-free interaction is the previous choice by reward by same
     start term. The SI (Regression, paragraph 3) describes the model only in words.
-  - Eight random effects are fit without correlations; the SI allows this where the correlated
-    model does not converge ("Correlations between random effects were included when convergence was
-    achievable"), and the correlated model was not attempted for this size.
   - The sign of the per-participant index is an assumption. The SI calls it "an index of model-based
-    behavior" and reports a positive correlation with w, which fits the interaction with start state
-    change (the deposited shapechange, +1 for a change); with the same start coding r is -0.463.
-  - Per-participant fits are the posterior mode under arm's bayesglm default priors (Cauchy 0, 2.5,
-    inputs rescaled), not arm's own EM fit (SI, Regression, last paragraph).
+    behavior", names it "an interaction between reward and start state change" and reports a positive
+    correlation with w, which fits the interaction with start state change (the deposited shapechange,
+    +1 for a change); with the same start coding r is -0.468. A model-free learner weights reward more
+    after the same start, so this index falls as behaviour becomes more model-free.
+  - Per-participant fits are the posterior mode under arm's bayesglm default priors, not arm's own EM
+    fit (SI, Regression, last paragraph). The priors follow bayesglm.fit as this attempt reads it (arm
+    could not be run here). Inputs are not centred, and the Cauchy prior scale is 2.5 divided by the
+    input's range for a two-valued input and by twice its SD otherwise, and 10 for the intercept.
   - w comes from this attempt's hybrid fits (beh-rl-model-comparison), with that claim's
     assumptions.
 - claim: beh-world-change-cost
-  outcome: reproduced
+  outcome: partially_reproduced
   notebook: reproduce_wimmer_2023.ipynb
   output: claim:beh-world-change-cost
-  measured: -0.0471
-  notes: The reward by world change interaction is -0.0471 [-0.0869 -0.0073], z = -2.32, p = 0.020 in
-    the stay model (reading a) and -0.0473 [-0.0871 -0.0076], z = -2.33, p = 0.020 in the option
-    model (reading b); the paper gives -0.0482 [-0.0883 -0.0081], z = -2.355, P = 0.019. 2064 of 3222
-    trials follow a trial of the other world.
+  measured: -0.045
+  notes: With correlated random effects, which converge, the reward by world change interaction is
+    -0.0450 [-0.0908 0.0008], z = -1.93, p = 0.054 in the stay model (reading a) and -0.0449 [-0.0921
+    0.0022], z = -1.87, p = 0.062 in the option model (reading b). Both are negative and within the
+    tolerance of the paper's -0.0482 [-0.0883 -0.0081], z = -2.355, P = 0.019, but miss p < 0.05. With
+    uncorrelated random effects they are -0.0471 [-0.0869 -0.0073], z = -2.32, p = 0.020 (a) and
+    -0.0473 [-0.0871 -0.0076], z = -2.33, p = 0.020 (b), which meet the criterion. The paper's interval
+    implies a standard error of 0.0205, which matches the uncorrelated fits' 0.0203 where the correlated
+    fits give 0.0234 and 0.0240. The effect holds in size under both structures and in significance
+    under one, so the outcome is partial. 2064 of 3222 trials follow a trial of the other world.
+  assumed: true
   deviations:
   - World change is coded +1 when the world differs from the previous trial's (missed or not) and -1
-    otherwise; the paper does not give the coding. Random effects are uncorrelated.
+    otherwise; the paper does not give the coding.
+  - Random effects are correlated, as the SI says where the model converges ("Correlations between
+    random effects were included when convergence was achievable"). Whether the paper's own fit
+    converged with correlations is not known; its standard error suggests it did not, and that its
+    model was uncorrelated. The outcome rests on this.
 - claim: beh-model-based-stable
   outcome: partially_reproduced
   notebook: reproduce_wimmer_2023.ipynb
   output: claim:beh-model-based-stable
-  notes: On different start trials (2058) the reward by trial interaction is -0.0127 [-0.0701 0.0448],
-    z = -0.43, p = 0.666, absent as in the paper (z = 0.783, P = 0.434); TOST p = 0.006 (paper 0.021).
-    On same start trials (1139) it is 0.0814 [-0.0007 0.1634], z = 1.94, p = 0.052, positive but not
-    significant (paper z = 2.160, P = 0.031). One of the two parts holds, which the criterion calls
-    partial. Both models have correlated random effects and converged.
+  notes: With trial number z-scored over all trials, on different start trials (2058) the reward by
+    trial interaction is -0.0127 [-0.0701 0.0448], z = -0.43, p = 0.666, absent as in the paper (z =
+    0.783, P = 0.434); TOST p = 0.006 (paper 0.021). On same start trials (1139) it is 0.0813 [-0.0007
+    0.1634], z = 1.94, p = 0.052, positive but not significant (paper 0.234, z = 2.160, P = 0.031).
+    With trial number z-scored within each participant they are -0.0118, p = 0.679 and 0.0770 [-0.0021
+    0.1562], z = 1.91, p = 0.057. One of the two parts holds under both, which the criterion calls
+    partial. All models have correlated random effects and converged. The reward effect in each half
+    of each participant's trials matches the paper's, 0.466 and 0.526 on different start trials (paper
+    0.467 and 0.515) and 0.470 and 0.731 on same start trials (paper 0.448 and 0.813), and with half
+    coded -1 and +1 in place of trial number the same start increase is significant (0.137, z = 3.39,
+    p = 0.0007) and the different start one is not (p = 0.340); that is not the criterion's test. On
+    the deposited history columns the same start interaction is 0.0737, p = 0.129, and the different
+    start one -0.0089, p = 0.767.
   deviations:
-  - Trial number is z-scored over all analysed trials of all participants; the paper says z-scored
-    without saying over what.
+  - The paper says trial number is z-scored without saying over what. Over all analysed trials pooled
+    and within each participant are both run; the SI's "All analyses were adjusted to account for
+    the difference in total trials" (SI, Reward learning, paragraph 3) favours the second, and the
+    outcome is the same under both.
 - claim: beh-memory-high
   outcome: blocked
   blocked_by: data_missing
@@ -367,7 +395,7 @@ findings:
     interaction from the option regression is "an index of model-based behavior" correlated with w
     (r = 0.663) but does not give the regressors' coding or the index's sign. This attempt took the
     interaction with start state change (+1 for a change, as in the OSF shapechange column) and
-    found r = 0.463. Was the index this interaction, and were the bayesglm fits the full factorial
+    found r = 0.468. Was the index this interaction, and were the bayesglm fits the full factorial
     model?
 - kind: other
   about: paper
@@ -376,3 +404,357 @@ findings:
     for the hybrid, where the SI describes five, four and six, and their summed likelihoods (1960.45,
     1601.99, 1587.65) differ from Table S2 (1948.43, 1624.75, 1576.43). They may come from an earlier
     version of the models.
+- kind: other
+  about: paper
+  statement: The history columns of the authors' OSF trial table (szjxp, multistep_rewlearnmeg_n24.csv;
+    ch1m, rew1m, shapechange) differ from the rule the SI states ("the previous non-missed trial was
+    counted as the last choice") on 81 of 3197 trials. On 79 of them a missed trial of the same world
+    comes just before, and the deposited columns give it a previous reward of 0 (rew1m) where the rule
+    takes the last non-missed trial; the other 2 (sub-208, trials 18 and 19) follow a gap in the trial
+    numbers (16 and 17 absent), where shapechange and ch1m are 0. The data dictionary does not say how
+    a missed trial is coded. Fitting the stay models on these columns moves the same start trial
+    interaction of beh-model-based-stable from p = 0.052 to p = 0.129.
+  notebook: reproduce_wimmer_2023.ipynb
+  output: finding-history-columns
+- kind: methods_unavailable
+  about: paper
+  statement: Question for the authors. The SI includes correlations between random effects "when
+    convergence was achievable" but does not say which models had them. For the reward by world change
+    interaction the correlated model converges in this attempt and gives -0.0450, p = 0.054, and the
+    uncorrelated one -0.0471, p = 0.020; the paper's interval (-0.0482 [-0.0883 -0.0081]) implies a
+    standard error of 0.0205, matching the uncorrelated fit. Was that model fit without correlations?
+verifications:
+- date: '2026-12-21'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: 'Round 1. The first executed notebook with the conclusion cells and the summary removed, the
+    helper module and the claims file, with the paper''s full text; the verifier checked the OpenNeuro
+    snapshot and draft through the API for the blocked claims and tested build_trials, LogitGLMM and
+    tost_from_z on synthetic inputs. Its report is transcripts/wimmer-2023/verifier-1-report.md. Other
+    points of the report. Problem 4 (the option interaction TOST used only reading a). Reading b is now
+    printed, p = 0.048 (0.033 under a), against the paper''s 0.44. Problem 5 (the history columns
+    disagree with the recomputed ones on about 2% of trials). A new cell shows that 79 of the 81
+    differing trials follow a missed trial of the same world, where the deposited rew1m is 0, and 2
+    follow a gap in sub-208''s trial numbers; the stay models are refit on the deposited columns
+    (finding 9). Problem 6 (NLLs 6 to 8% below the paper''s, a single start grid). Every RL fit is
+    repeated from 8 more random start points (seed 0) and none improves; the cause of the lower NLLs
+    is not found and is stated. Problem 7 (world change models with uncorrelated random effects
+    without trying correlated ones). Correlated models are now fit first for the world change and
+    option models and converge; this changed beh-world-change-cost (see its result). Problem 8 (decay
+    of both start shapes'' values is an assumption). Stated, no change. The verifier found no
+    misreading of the paper in the claims file, so no question was added.'
+  results:
+  - claim: beh-reward-stay
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 17: raw-points reward coefficient 0.5315 [0.4205 0.6426], z = 9.38, against the paper''s
+      0.536 +/- 0.112. The z-scored variant is out of tolerance, but the criterion needs only one scaling.'
+    response: No change. The per-participant fits now use arm's prior scaling; 24 of 24 coefficients
+      are still positive.
+  - claim: beh-no-model-free-interaction
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 21: interaction 0.0341, p = 0.308, which meets p >= 0.05. TOST reading (b) gives 0.0274,
+      matching the paper''s 0.027.'
+    response: No change. The per-participant TOST (a) is now 0.0195 (was 0.0206) with arm's prior
+      scaling.
+  - claim: beh-rt-slower-different-start
+    agrees: true
+    outcome: reproduced
+    reason: '+/-1 coding gives 0.0105 s [0.0032 0.0179], p = 0.005, inside 0.009 +/- 0.0073. The log-RT
+      variant is also positive (p = 0.028).'
+    response: No change.
+  - claim: beh-option-regression
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Reward effect 0.5211, in tolerance; interaction p = 0.191. The correlation with w is r =
+      0.463, p = 0.023, positive and significant, but outside the stated tolerance of 0.663 +/- 0.066.
+      The criterion''s conditions all pass, so the verifier applies the r tolerance on top of them.
+      Problem 2: as the verifier recalls arm''s bayesglm.fit, it does not centre inputs and divides the
+      prior scale by the range for two-valued predictors (2.5/2 = 1.25 for the +/-1 codes), where the
+      helper keeps 2.5 for binary columns and centres all columns; that shrinkage difference feeds the r
+      that falls outside tolerance. Problem 3: the sign of the index was set by assumption to start
+      state change coding (same-start coding gives r = -0.463); the SI''s wording supports the choice,
+      but it is the only basis for a positive r.'
+    response: Outcome unchanged. wimmer.bayesglm_logit now follows bayesglm.fit as the verifier describes
+      it (no centring, prior scale 2.5 / range for two-valued inputs, 2.5 / (2 SD) otherwise); r = 0.468,
+      p = 0.021 (0.463 with the old fits), and against the authors' own OSF weighting r = 0.459, so the
+      shortfall does not come from the prior or from this attempt's w. The option models now have
+      correlated random effects, which converge (reward 0.5402, interaction p = 0.204). The sign
+      assumption is kept, with its reasoning added to the notebook and the record (a model-free
+      learner gives a positive same start interaction, so the change coding rises with model-based
+      behaviour), and both signs are printed.
+  - claim: beh-rl-model-comparison
+    agrees: true
+    outcome: reproduced
+    reason: 'Model-based has the lowest summed BIC (3506.7). Its AIC (3221.6) is below the hybrid''s
+      (3229.6). Model-free fits worst. Fractions are 0.875, 0.792 and 0.792 (all > 0.75). All NLL, AIC
+      and BIC values are in tolerance, and the result is unchanged with beta bounded at 1000.'
+    response: No change. Eight more random start points per fit improve none of the 72 fits (problem 6).
+  - claim: beh-memory-high
+    agrees: true
+    outcome: blocked
+    reason: The OSF data folder holds only the 6 files read, and the trial table has no probe columns.
+      The OpenNeuro 1.0.0 snapshot has no events files.
+    response: No change.
+  - claim: beh-world-change-cost
+    agrees: true
+    outcome: reproduced
+    reason: 'Reward x world change is -0.0471 (p = 0.020) under reading (a) and -0.0473 (p = 0.020) under
+      (b). Both are negative and inside -0.0482 +/- 0.0401. Problem 7 (not affecting a conclusion in the
+      verifier''s view): the world-change models use uncorrelated random effects without first trying
+      correlated ones, and the notebook does not state this.'
+    response: Outcome changed to partially_reproduced (assumed). Following problem 7 and the SI
+      ("Correlations between random effects were included when convergence was achievable"), the
+      correlated models were fit and converge; the interaction is -0.0450, p = 0.054 (a) and -0.0449,
+      p = 0.062 (b), negative and in tolerance but not significant. The uncorrelated fits (p = 0.020)
+      are shown beside them; their standard error matches the one the paper's interval implies, so the
+      paper may have used them, which a question for the authors asks (finding 10).
+  - claim: beh-model-based-stable
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'The different-start reward x trial term has p = 0.666, so the absence holds. The same-start
+      term is 0.0814, p = 0.0520, so the positive effect misses p < 0.05; one of the two holds, which the
+      criterion calls partial. Problem 1: trial number is z-scored across all trials pooled, while
+      participants have 88, 100, 120 or 144 trials and the SI says "All analyses were adjusted to account
+      for the difference in total trials"; the within-participant reading was not run and the deciding
+      p is 0.0520. The same-start interaction (0.081) is about a third of the paper''s 0.234, and the
+      half-split betas the SI reports were not computed, so there is no check of scale.'
+    response: Outcome unchanged. Trial z-scored within participant is now run and gives p = 0.057 for
+      same start and p = 0.679 for different start, so the outcome holds under both readings. The
+      reward effect in each half is now computed and matches the SI (different start 0.466 and 0.526
+      against 0.467 and 0.515; same start 0.470 and 0.731 against 0.448 and 0.813); with half coded
+      -1 and +1 the same start increase is significant (p = 0.0007) but that is not the criterion's
+      test. Refit on the deposited history columns the same start term has p = 0.129 (problem 5).
+  - claim: dec-localizer-peak
+    agrees: true
+    outcome: blocked
+    reason: Snapshot 1.0.0 (20 files, checked via the API) has one localizer .meg4 of sub-231, 57.9% of
+      its header size. The trigger and ADC channels are cut, and there is no events file, so no onsets or
+      labels exist. Even if they did, this is 1 of 24 participants and 63 sensors are missing.
+    response: No change.
+  - claim: dec-cross-task
+    agrees: true
+    outcome: blocked
+    reason: The snapshot has no structure-learning or reward-learning MEG for anyone, confirmed via the
+      API. The unpublished draft (modified 2023-03-28) adds only a sub-207 directory, which is not in any
+      snapshot. No part of these claims can be tested; every one needs planning, feedback, ITI or
+      localizer MEG, and the behavioural parts (rarity, value, RPE) are only regressors against
+      sequenceness.
+    response: No change.
+  - claim: dec-reactivation-vs-permuted
+    agrees: true
+    outcome: blocked
+    reason: The snapshot has no structure-learning or reward-learning MEG for anyone, confirmed via the
+      API. The unpublished draft (modified 2023-03-28) adds only a sub-207 directory, which is not in any
+      snapshot. No part of these claims can be tested; every one needs planning, feedback, ITI or
+      localizer MEG, and the behavioural parts (rarity, value, RPE) are only regressors against
+      sequenceness.
+    response: No change.
+  - claim: seq-planning-lags
+    agrees: true
+    outcome: blocked
+    reason: The snapshot has no structure-learning or reward-learning MEG for anyone, confirmed via the
+      API. The unpublished draft (modified 2023-03-28) adds only a sub-207 directory, which is not in any
+      snapshot. No part of these claims can be tested; every one needs planning, feedback, ITI or
+      localizer MEG, and the behavioural parts (rarity, value, RPE) are only regressors against
+      sequenceness.
+    response: No change.
+  - claim: seq-feedback-lags
+    agrees: true
+    outcome: blocked
+    reason: The snapshot has no structure-learning or reward-learning MEG for anyone, confirmed via the
+      API. The unpublished draft (modified 2023-03-28) adds only a sub-207 directory, which is not in any
+      snapshot. No part of these claims can be tested; every one needs planning, feedback, ITI or
+      localizer MEG, and the behavioural parts (rarity, value, RPE) are only regressors against
+      sequenceness.
+    response: No change.
+  - claim: plan-generalization
+    agrees: true
+    outcome: blocked
+    reason: The snapshot has no structure-learning or reward-learning MEG for anyone, confirmed via the
+      API. The unpublished draft (modified 2023-03-28) adds only a sub-207 directory, which is not in any
+      snapshot. No part of these claims can be tested; every one needs planning, feedback, ITI or
+      localizer MEG, and the behavioural parts (rarity, value, RPE) are only regressors against
+      sequenceness.
+    response: No change.
+  - claim: plan-generalization-other-world-null
+    agrees: true
+    outcome: blocked
+    reason: The snapshot has no structure-learning or reward-learning MEG for anyone, confirmed via the
+      API. The unpublished draft (modified 2023-03-28) adds only a sub-207 directory, which is not in any
+      snapshot. No part of these claims can be tested; every one needs planning, feedback, ITI or
+      localizer MEG, and the behavioural parts (rarity, value, RPE) are only regressors against
+      sequenceness.
+    response: No change.
+  - claim: plan-generalization-controls
+    agrees: true
+    outcome: blocked
+    reason: The snapshot has no structure-learning or reward-learning MEG for anyone, confirmed via the
+      API. The unpublished draft (modified 2023-03-28) adds only a sub-207 directory, which is not in any
+      snapshot. No part of these claims can be tested; every one needs planning, feedback, ITI or
+      localizer MEG, and the behavioural parts (rarity, value, RPE) are only regressors against
+      sequenceness.
+    response: No change.
+  - claim: plan-specific-to-forward
+    agrees: true
+    outcome: blocked
+    reason: The snapshot has no structure-learning or reward-learning MEG for anyone, confirmed via the
+      API. The unpublished draft (modified 2023-03-28) adds only a sub-207 directory, which is not in any
+      snapshot. No part of these claims can be tested; every one needs planning, feedback, ITI or
+      localizer MEG, and the behavioural parts (rarity, value, RPE) are only regressors against
+      sequenceness.
+    response: No change.
+  - claim: plan-not-memory-retrieval
+    agrees: true
+    outcome: blocked
+    reason: The snapshot has no structure-learning or reward-learning MEG for anyone, confirmed via the
+      API. The unpublished draft (modified 2023-03-28) adds only a sub-207 directory, which is not in any
+      snapshot. No part of these claims can be tested; every one needs planning, feedback, ITI or
+      localizer MEG, and the behavioural parts (rarity, value, RPE) are only regressors against
+      sequenceness.
+    response: No change.
+  - claim: plan-value
+    agrees: true
+    outcome: blocked
+    reason: The snapshot has no structure-learning or reward-learning MEG for anyone, confirmed via the
+      API. The unpublished draft (modified 2023-03-28) adds only a sub-207 directory, which is not in any
+      snapshot. No part of these claims can be tested; every one needs planning, feedback, ITI or
+      localizer MEG, and the behavioural parts (rarity, value, RPE) are only regressors against
+      sequenceness.
+    response: No change.
+  - claim: struct-backward-memory
+    agrees: true
+    outcome: blocked
+    reason: The snapshot has no structure-learning or reward-learning MEG for anyone, confirmed via the
+      API. The unpublished draft (modified 2023-03-28) adds only a sub-207 directory, which is not in any
+      snapshot. No part of these claims can be tested; every one needs planning, feedback, ITI or
+      localizer MEG, and the behavioural parts (rarity, value, RPE) are only regressors against
+      sequenceness.
+    response: No change.
+  - claim: fb-rarity-other-world
+    agrees: true
+    outcome: blocked
+    reason: The snapshot has no structure-learning or reward-learning MEG for anyone, confirmed via the
+      API. The unpublished draft (modified 2023-03-28) adds only a sub-207 directory, which is not in any
+      snapshot. No part of these claims can be tested; every one needs planning, feedback, ITI or
+      localizer MEG, and the behavioural parts (rarity, value, RPE) are only regressors against
+      sequenceness.
+    response: No change.
+  - claim: fb-rarity-current-world-null
+    agrees: true
+    outcome: blocked
+    reason: The snapshot has no structure-learning or reward-learning MEG for anyone, confirmed via the
+      API. The unpublished draft (modified 2023-03-28) adds only a sub-207 directory, which is not in any
+      snapshot. No part of these claims can be tested; every one needs planning, feedback, ITI or
+      localizer MEG, and the behavioural parts (rarity, value, RPE) are only regressors against
+      sequenceness.
+    response: No change.
+  - claim: fb-last-trial-control
+    agrees: true
+    outcome: blocked
+    reason: The snapshot has no structure-learning or reward-learning MEG for anyone, confirmed via the
+      API. The unpublished draft (modified 2023-03-28) adds only a sub-207 directory, which is not in any
+      snapshot. No part of these claims can be tested; every one needs planning, feedback, ITI or
+      localizer MEG, and the behavioural parts (rarity, value, RPE) are only regressors against
+      sequenceness.
+    response: No change.
+  - claim: fb-rarity-specificity
+    agrees: true
+    outcome: blocked
+    reason: The snapshot has no structure-learning or reward-learning MEG for anyone, confirmed via the
+      API. The unpublished draft (modified 2023-03-28) adds only a sub-207 directory, which is not in any
+      snapshot. No part of these claims can be tested; every one needs planning, feedback, ITI or
+      localizer MEG, and the behavioural parts (rarity, value, RPE) are only regressors against
+      sequenceness.
+    response: No change.
+  - claim: fb-rarity-vs-planning-replay
+    agrees: true
+    outcome: blocked
+    reason: The snapshot has no structure-learning or reward-learning MEG for anyone, confirmed via the
+      API. The unpublished draft (modified 2023-03-28) adds only a sub-207 directory, which is not in any
+      snapshot. No part of these claims can be tested; every one needs planning, feedback, ITI or
+      localizer MEG, and the behavioural parts (rarity, value, RPE) are only regressors against
+      sequenceness.
+    response: No change.
+  - claim: rl-replay-inverse-temperature
+    agrees: true
+    outcome: blocked
+    reason: The snapshot has no structure-learning or reward-learning MEG for anyone, confirmed via the
+      API. The unpublished draft (modified 2023-03-28) adds only a sub-207 directory, which is not in any
+      snapshot. No part of these claims can be tested; every one needs planning, feedback, ITI or
+      localizer MEG, and the behavioural parts (rarity, value, RPE) are only regressors against
+      sequenceness.
+    response: No change.
+  - claim: rl-replay-controls
+    agrees: true
+    outcome: blocked
+    reason: The snapshot has no structure-learning or reward-learning MEG for anyone, confirmed via the
+      API. The unpublished draft (modified 2023-03-28) adds only a sub-207 directory, which is not in any
+      snapshot. No part of these claims can be tested; every one needs planning, feedback, ITI or
+      localizer MEG, and the behavioural parts (rarity, value, RPE) are only regressors against
+      sequenceness.
+    response: No change.
+  - claim: double-dissociation
+    agrees: true
+    outcome: blocked
+    reason: The snapshot has no structure-learning or reward-learning MEG for anyone, confirmed via the
+      API. The unpublished draft (modified 2023-03-28) adds only a sub-207 directory, which is not in any
+      snapshot. No part of these claims can be tested; every one needs planning, feedback, ITI or
+      localizer MEG, and the behavioural parts (rarity, value, RPE) are only regressors against
+      sequenceness.
+    response: No change.
+  - claim: fb-no-reward-rpe
+    agrees: true
+    outcome: blocked
+    reason: The snapshot has no structure-learning or reward-learning MEG for anyone, confirmed via the
+      API. The unpublished draft (modified 2023-03-28) adds only a sub-207 directory, which is not in any
+      snapshot. No part of these claims can be tested; every one needs planning, feedback, ITI or
+      localizer MEG, and the behavioural parts (rarity, value, RPE) are only regressors against
+      sequenceness.
+    response: No change.
+  - claim: plan-chosen-vs-nonchosen
+    agrees: true
+    outcome: blocked
+    reason: The snapshot has no structure-learning or reward-learning MEG for anyone, confirmed via the
+      API. The unpublished draft (modified 2023-03-28) adds only a sub-207 directory, which is not in any
+      snapshot. No part of these claims can be tested; every one needs planning, feedback, ITI or
+      localizer MEG, and the behavioural parts (rarity, value, RPE) are only regressors against
+      sequenceness.
+    response: No change.
+  - claim: seq-across-period-correlation
+    agrees: true
+    outcome: blocked
+    reason: The snapshot has no structure-learning or reward-learning MEG for anyone, confirmed via the
+      API. The unpublished draft (modified 2023-03-28) adds only a sub-207 directory, which is not in any
+      snapshot. No part of these claims can be tested; every one needs planning, feedback, ITI or
+      localizer MEG, and the behavioural parts (rarity, value, RPE) are only regressors against
+      sequenceness.
+    response: No change.
+  - claim: beamforming-hippocampus
+    agrees: true
+    outcome: blocked
+    reason: The snapshot has no structure-learning or reward-learning MEG for anyone, confirmed via the
+      API. The unpublished draft (modified 2023-03-28) adds only a sub-207 directory, which is not in any
+      snapshot. No part of these claims can be tested; every one needs planning, feedback, ITI or
+      localizer MEG, and the behavioural parts (rarity, value, RPE) are only regressors against
+      sequenceness.
+    response: No change.
+  - claim: tf-replay-onset
+    agrees: true
+    outcome: blocked
+    reason: The snapshot has no structure-learning or reward-learning MEG for anyone, confirmed via the
+      API. The unpublished draft (modified 2023-03-28) adds only a sub-207 directory, which is not in any
+      snapshot. No part of these claims can be tested; every one needs planning, feedback, ITI or
+      localizer MEG, and the behavioural parts (rarity, value, RPE) are only regressors against
+      sequenceness.
+    response: No change.
+  - claim: rsa-position
+    agrees: true
+    outcome: blocked
+    reason: The snapshot has no structure-learning or reward-learning MEG for anyone, confirmed via the
+      API. The unpublished draft (modified 2023-03-28) adds only a sub-207 directory, which is not in any
+      snapshot. No part of these claims can be tested; every one needs planning, feedback, ITI or
+      localizer MEG, and the behavioural parts (rarity, value, RPE) are only regressors against
+      sequenceness.
+    response: No change.

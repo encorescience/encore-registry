@@ -357,15 +357,19 @@ def zscore(x):
 # Per-participant logistic regression in the manner of arm::bayesglm
 
 
-def bayesglm_logit(y, X):
+def bayesglm_logit(y, X, centred=False):
     """MAP logistic regression with arm::bayesglm's default prior (paper, SI Regression, last
     paragraph: per-participant fits "derived from the bayesglm function in the arm package").
 
-    arm's defaults: inputs rescaled (a binary input centred, a numeric input centred and divided by
-    two standard deviations), independent Cauchy(0, 2.5) priors on the coefficients and Cauchy(0, 10)
-    on the intercept. arm fits by an approximate EM; here the posterior mode is found directly
-    (assumption: the same mode up to numerical tolerance). Coefficients are returned on the original
-    scale of X (without intercept column)."""
+    arm's bayesglm.fit (scaled = TRUE) leaves the inputs as they are and divides the prior scale of
+    each coefficient by the input's range when it takes two values and by twice its standard
+    deviation when it takes more: independent Cauchy(0, 2.5 / scale) priors on the coefficients and
+    Cauchy(0, 10) on the intercept. A +1/-1 input thus gets Cauchy(0, 1.25). arm fits by an
+    approximate EM; here the posterior mode is found directly (assumption: the same mode up to
+    numerical tolerance). Returns the coefficients without the intercept.
+
+    centred=True is the version used before verification round 1 (each column centred, a two-valued
+    input given Cauchy(0, 2.5)); it is kept to show that the choice does not move the results."""
     y = np.asarray(y, float)
     X = np.asarray(X, float)
     sc = np.ones(X.shape[1])
@@ -373,12 +377,19 @@ def bayesglm_logit(y, X):
     for j in range(X.shape[1]):
         v = X[:, j]
         u = np.unique(v)
-        ce[j] = v.mean()
-        sc[j] = 1.0 if len(u) == 2 else 2 * v.std()
+        if centred:
+            ce[j] = v.mean()
+            sc[j] = 1.0 if len(u) == 2 else 2 * v.std()
+        else:
+            sc[j] = u.max() - u.min() if len(u) == 2 else 2 * v.std(ddof=1)
         if sc[j] == 0:
             sc[j] = 1.0
-    Xs = np.column_stack([np.ones(len(y)), (X - ce) / sc])
-    scales = np.r_[10.0, np.full(X.shape[1], 2.5)]
+    if centred:
+        Xs = np.column_stack([np.ones(len(y)), (X - ce) / sc])
+        scales = np.r_[10.0, np.full(X.shape[1], 2.5)]
+    else:
+        Xs = np.column_stack([np.ones(len(y)), X])
+        scales = np.r_[10.0, 2.5 / sc]
 
     def nlp(b):
         eta = Xs @ b
@@ -387,7 +398,7 @@ def bayesglm_logit(y, X):
         return -(ll + lp)
 
     b = optimize.minimize(nlp, np.zeros(Xs.shape[1]), method="BFGS").x
-    return b[1:] / sc
+    return b[1:] / sc if centred else b[1:]
 
 
 # ----------------------------------------------------------------------------------------------
@@ -484,10 +495,12 @@ def rl_negloglik(params, model, sub: pd.DataFrame, return_trials=False):
     return nll
 
 
-def rl_fit(model, sub: pd.DataFrame):
+def rl_fit(model, sub: pd.DataFrame, n_random=0, seed=0):
     """Fit by bounded maximum likelihood (L-BFGS-B, as fmincon's bounded search; SI: "an
     optimization routine based on the fmincon in Matlab"). Start points (O6, assumption): a fixed
-    grid of 8 points, the same for every participant, so that no random draw is involved."""
+    grid of 8 points, the same for every participant, so that no random draw is involved.
+    n_random adds that many start points drawn uniformly within the bounds (beta within 0 to 20)
+    from a generator seeded with seed, to check that the grid finds the optimum."""
     names = RL_PARAMS[model][0]
     bounds = [(0, BETA_MAX) if n == "beta" else (0, 1) for n in names]
     starts = []
@@ -499,6 +512,9 @@ def rl_fit(model, sub: pd.DataFrame):
                     x.append({"alpha": a0, "beta": b0, "tau_alt": t0, "tau_w": 1.1 - t0,
                               "e": 0.5, "w": 0.7}[n])
                 starts.append(x)
+    rng = np.random.default_rng(seed)
+    for _ in range(n_random):
+        starts.append([rng.uniform(0, 20) if n == "beta" else rng.uniform(0, 1) for n in names])
     best = None
     for x0 in starts:
         r = optimize.minimize(rl_negloglik, x0, args=(model, sub), method="L-BFGS-B", bounds=bounds)

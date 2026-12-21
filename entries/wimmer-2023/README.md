@@ -14,7 +14,7 @@ trial table of all 24 participants.
 | Slower reaction times after a start state change (beh-rt-slower-different-start) | Reproduced |
 | Model-based RL model fits best (beh-rl-model-comparison) | Reproduced, resting on an assumption |
 | Option regression and its correlation with w (beh-option-regression) | Partially reproduced, resting on an assumption |
-| World change reduces the reward effect (beh-world-change-cost) | Reproduced |
+| World change reduces the reward effect (beh-world-change-cost) | Partially reproduced, resting on an assumption |
 | Model-based effect stable over time, model-free effect grows (beh-model-based-stable) | Partially reproduced |
 | Memory performance (beh-memory-high) | Blocked: data missing |
 | 26 MEG claims (decoding, sequenceness, replay effects, beamforming, time-frequency, RSA) | Blocked: data missing |
@@ -28,13 +28,15 @@ trigger and eye tracking channels); the stray file `tmpr6fzgs1v` against the `.m
 of its start); the BIDS sidecar against the CTF header (600 against 1200 Hz); the OSF trial table's
 counts against the paper (24 participants, 3332 trials, 3.62 missed trials per participant against
 3.75); the deposited history columns against those recomputed from the raw columns (97.5 to 98.3%
-agreement); and the units of the reaction times (centred within participant).
+agreement; 79 of the 81 differing trials follow a missed trial of the same world, where the
+deposited columns give a previous reward of 0); and the units of the reaction times (centred within
+participant).
 
 The attempt record, with the reasons and the differences from the paper's method, is
 [`attempts/wimmer-2023-01.yaml`](../../attempts/wimmer-2023-01.yaml).
 
-- `reproduce_wimmer_2023.ipynb`: the analysis. It takes about twelve minutes, six of them for the
-  RL model fits.
+- `reproduce_wimmer_2023.ipynb`: the analysis. It takes about 45 minutes, most of them for the RL model
+  fits and their checks and for the multilevel models with correlated random effects.
 - `wimmer.py`: listing and reading the OpenNeuro snapshot (CTF header and single channels by range
   requests), reading the OSF files with their checksums, the trial variables, a Laplace approximation
-  multilevel logistic model, bayesglm-like per-participant fits, TOST, and the RL models.
+  multilevel logistic model, per-participant fits under arm's bayesglm priors, TOST, and the RL models.
