@@ -22,15 +22,15 @@ reasoning and the differences from the paper's method.
 
 Most of the paper's statistics come out of these files exactly. The files also hold values that
 cannot belong to the separate animals they are filed under: the female mCherry and eNpHR3.0
-columns of Figure 2H share most of their values, the male 24 h values of Figure 2 supplement 2 are
-another group's values, open-field distances and centre times recur across animals and
+columns of Figure 2H share most of their values, the male 24 h allogrooming times of Figure 2
+supplement 2 are another group's values, open-field distances and centre times recur across animals and
 experiments far more often than chance allows, some photometry values are other values plus a
 whole number, and a few Figure 3 values belong to two animals. Each is shown in its own cell of the
-notebook (tags `finding-...`). 15 of the 40 tested claims use such a panel (cell
+notebook (tags `finding-...`). 16 of the 40 tested claims use such a panel (cell
 `integrity-by-claim`); for them, reproduced means that the deposit gives the paper's statistics, not
-that independent measurements support the claim. In Figure 6 the male values of 6C and 6D and the
-female distances of Figure 6 supplement 2B do not give the printed F values, while the other 52 of
-the 60 printed F values come out exactly.
+that independent measurements support the claim. In Figure 6, 52 of the 60 printed F values come out
+exactly. The other 8 are two of the three male F values of 6C (about 2 percent off), the three
+male F values of 6D and the three female distance F values of Figure 6 supplement 2B.
 
 Checks made: the file digests against Dryad's list; the animals per group in every panel against
 the paper's n; the range of every measure; that the copies of a panel in two workbooks are equal;
