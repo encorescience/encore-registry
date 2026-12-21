@@ -66,10 +66,14 @@
 #   means for the inferred final threshold). Readings, (a) trial / 200, (b) (trial - 1) / 199,
 #   (c) trial number 1 to 200, (d) trial / 100. The size of the Table S1 to S3 coefficients
 #   (trial effects of about 0.01 to 0.3) excludes reading (c) for those tables.
-# - O2, the coding of coherence in Eqs. 16 and 17. Readings, (a) a proportion (0.05, 0.10, 0.15);
-#   (b) percent (5, 10, 15).
-# - O3, the t0 subtracted to make decision time. Readings, (a) the group mean, 310 ms, as the SI
-#   Methods state for the DDM fits; (b) each participant's own mean signal detection time.
+# - O2, the coding of coherence in Eqs. 16 and 17, settled by the size of the Table S1 and S2
+#   coefficients. Coded as a proportion (0.05, 0.10, 0.15): a coherence effect of 1.468 on outcome
+#   (intercept 0.457) and a trial by coherence effect of -0.321 s on DT are possible only so; coded
+#   in percent they would put accuracy above 1 and decision time below 0.
+# - O3, the t0 subtracted to make decision time, settled by the SI Methods (Baseline signal
+#   detection task): the average over participants, 310 ms, subtracted from every reaction time;
+#   the Methods define DT = RT - t0 for the linear regressions too. Each participant's own mean
+#   signal detection time is a variant, shown but not counted toward a match.
 # - O4, which trials enter the regressions. Readings, (a) every trial with a response within the
 #   2500 ms limit; (b) those and also no decision time at or below 0. Table S1 to S3 report 30852
 #   Block 1 observations and Table S6 3845 Block 2 observations, which check the reading.
@@ -82,6 +86,11 @@
 #   (b) stimulus coding by the key chosen.
 # - O8, the log in Eq. 15. Readings, (a) natural log (log() in the R formula pymer4 passes to
 #   lme4); (b) log base 10.
+# - O9, whether the Block 1 regressors (starting drift rate, change in drift rate, inferred final
+#   threshold) are centered or scaled before Eqs. 14 and 15 and the Block 2 DDM variants. The
+#   Methods and SI say nothing. With an interaction term, centering changes what the main effects
+#   measure and can change their sign. Readings, (a) raw, the default of HDDM and pymer4;
+#   (b) mean-centered; (c) z-scored.
 # - Sampler settings (samples, burn-in, chains) are not given. A standard choice is used; it should
 #   not change the outcome but is recorded as a deviation.
 # - For the model (Methods, EVCL-LDDM; SI Tables S8 to S10): the response-to-stimulus interval in
@@ -205,14 +214,14 @@ claims:
     Satterthwaite degrees of freedom. Tolerances are the half-widths of the Table S1 95% CIs; the
     observation count has zero tolerance as a check of trial selection. The outcome is coded 1 for
     correct, the only coding under which the table's signs agree with its title (a positive
-    intercept near 0.5 and accuracy rising with coherence). Trial scale O1 (a, b, d), coherence
-    coding O2 and trial selection O4 are open. Reproduced when the interaction and the coherence
+    intercept near 0.5 and accuracy rising with coherence). Coherence is a proportion (O2). Trial
+    scale O1 (a, b, d) and trial selection O4 are open. Reproduced when the interaction and the coherence
     effect are positive with p < 0.05 and, under one reading, the four coefficients are within
     tolerance; partially reproduced when signs and significance hold but no reading puts the
     coefficients within tolerance.
 - id: table-s2-decision-time-learning
   statement: In Block 1 decision time decreases over trials, and decreases more at higher coherence
-    (negative trial by coherence interaction), with no main effect of coherence.
+    (negative trial by coherence interaction).
   source: Results, Learning Scales with Stimulus Difficulty, paragraph 1; Methods, Linear mixed
     effects regressions, Eq. 17; SI Table S2
   quote: Linear regressions (Eqs. 16 and 17 ) confirmed that average error rate and decision time
@@ -253,8 +262,8 @@ claims:
     unit: s
   criterion: Eq. 17, DT ~ 1 + trial * coherence + (1 | participant), fit with pymer4 as for
     table-s1-accuracy-learning, DT in seconds. Tolerances are the half-widths of the Table S2 95%
-    CIs. Trial scale O1 (a, b, d), coherence coding O2, t0 O3 and trial selection O4 are open (O3
-    moves only the intercept). Reproduced when the trial effect and the interaction are negative
+    CIs. Coherence is a proportion (O2) and t0 is 310 ms (O3). Trial scale O1 (a, b, d) and trial
+    selection O4 are open. Reproduced when the trial effect and the interaction are negative
     with p < 0.05 and, under one reading, the coefficients are within tolerance; partially
     reproduced when signs and significance hold but no reading puts them within tolerance.
 - id: fig3a-learning-curves
@@ -281,7 +290,7 @@ claims:
     drift rate on average increased with decreasing stimulus difficulty in Block 1 ( Fig. 3 E )
   criterion: HDDM-LAN linearly collapsing bound DDM with Eqs. 12 and 13 on Block 1 decision times,
     priors of Table S12 (Block 1), as in the Methods and SI Methods. Fit per condition or pooled
-    (O5); trial scale O1, t0 O3, trials O4 open. Measure, the posterior mean of the group intercept
+    (O5); trial scale O1 and trials O4 open; t0 is 310 ms (O3). Measure, the posterior mean of the group intercept
     and group trial slope of drift rate per condition. Reproduced when both are ordered 5% < 10% <
     15% under one reading; partially reproduced when 15% exceeds 5% for both but the order is not
     monotonic.
@@ -295,7 +304,8 @@ claims:
   - fig3e-drift-scales-with-coherence
   criterion: A claim of absence, judged as the paper judged it, by overlap of the group posteriors
     of the intercept of initial threshold from the fit of fig3e-drift-scales-with-coherence. The
-    interval is the 89% high-density interval the SI uses for posteriors (Figs. S9, S11). Reproduced
+    paper gives no interval or threshold for "largely overlapped"; the 89% high-density interval
+    the SI uses for its other posteriors (Figs. S9, S11) is adopted, an assumption. Reproduced
     when the 89% HDIs of every pair of conditions overlap; not reproduced when any pair is
     disjoint. The posterior means and HDIs are reported either way.
 - id: fig3f-threshold-decreases
@@ -318,7 +328,7 @@ claims:
     3B legend
   quote: Examination of the raw data revealed that at the start of Block 2, mean decision time
     scaled with coherence condition during Block 1 ( Fig. 3 B )
-  criterion: Decision time is RT minus t0 (O3) over the first 25 trials of Block 2 (SI Table S13,
+  criterion: Decision time is RT minus 310 ms (O3) over the first 25 trials of Block 2 (SI Table S13,
     "start of Block 2"), trials O4. The paper does not say how the mean is taken. Readings, (a) the
     mean over participants of each participant's mean; (b) the mean over all trials pooled. No test
     is reported. Reproduced when, under one reading, the condition means are ordered 5% < 10% <
@@ -382,12 +392,13 @@ claims:
     priors of Table S12 (Block 2); regressors are each participant's Block 1 starting drift rate,
     change in drift rate, and inferred final threshold (initial threshold intercept plus slope
     times the trial value of trial 200 under O1), from the fit of fig3e-drift-scales-with-coherence
-    (Methods, DDM regressions; Table S13). Regressors enter raw, as the Methods give no
-    standardization. Open, O1, O3 to O7. Reproduced when, under one reading, the posterior means
-    of starting drift rate, change in drift rate and inferred final threshold are positive with
-    89% HDIs (the SI's interval) above 0, and the interaction's posterior mean is negative;
-    partially reproduced when the signs hold but an HDI of a main effect includes 0. The
-    interaction's HDI is reported.
+    (Methods, DDM regressions; Table S13). Open, O1, O4 to O7 and O9 (centering of the
+    regressors). Reproduced when, under one reading, the posterior means of starting drift rate
+    and change in drift rate are positive with 89% HDIs (the SI's interval) above 0, the
+    interaction's posterior mean is negative, and the inferred final threshold's posterior mean
+    is positive (Fig. S9 legend, signs consistent with the model); partially reproduced when the
+    signs hold but an HDI of starting or change in drift rate includes 0. The HDIs of the
+    interaction and of inferred final threshold are reported.
 - id: table-s6-dt-skill-and-learning
   statement: Log decision time over the first 25 trials of Block 2 rises with Block 1 starting
     drift rate (beta 0.320, 95% CI 0.167 to 0.473) and change in drift rate (beta 0.534, 95% CI
@@ -434,9 +445,10 @@ claims:
     tolerance: 0
   criterion: Eq. 15, log DT ~ 1 + starting drift rate * change in drift rate + inferred final
     threshold + (1 | participant), with pymer4 (Satterthwaite p-values), on the first 25 Block 2
-    trials, regressors as in fig4c-block2-threshold-regression. Tolerances are the half-widths of
-    the Table S6 95% CIs; the observation count, zero tolerance, checks trial selection. Open, O1,
-    O3 to O6 and O8. Reproduced when both coefficients are positive with p < 0.05 and within
+    trials, DT in seconds (the reading under which the intercept, -0.225, is a plausible log
+    decision time), regressors as in fig4c-block2-threshold-regression. Tolerances are the
+    half-widths of the Table S6 95% CIs; the observation count, zero tolerance, checks trial
+    selection. Open, O1, O4 to O6, O8 and O9. Reproduced when both coefficients are positive with p < 0.05 and within
     tolerance under one reading; partially reproduced when both are positive with p < 0.05 but no
     reading puts them within tolerance.
 - id: table-s6-dt-interaction-trend
@@ -580,7 +592,9 @@ claims:
   criterion: HDDM-LAN linearly collapsing bound DDM, initial threshold ~ 1 + starting drift rate *
     change in drift rate + inferred final threshold + (1 | participant), angle of collapse a single
     free parameter (Fig. S13b), otherwise as fig4c-block2-threshold-regression. Priors for Block 2
-    angle are not in Table S12; the Block 1 angle prior is used, as an assumption. Reproduced when
+    angle are not in Table S12; the Block 1 angle prior is used, as an assumption. The prior for
+    Block 2 initial threshold is open, (a) the Block 2 threshold row (0.3 to 2.5), (b) the Block 1
+    initial threshold row (0.3 to 3). Reproduced when
     the posterior means are positive for starting drift rate and change in drift rate and negative
     for the interaction under one reading; HDIs are reported.
 - id: figs15-collapsing-bound-angle-compensates
@@ -603,7 +617,7 @@ claims:
 - id: ddm-fit-sanity
   statement: DDM fits to decision times give non-decision times near 0, and the Block 2 drift rate
     is near 0, as expected at 0% coherence.
-  source: Methods, DDM regressions, paragraph 3; SI Methods, Baseline signal detection task; SI Figs.
+  source: Methods, DDM regressions, last paragraph; SI Methods, Baseline signal detection task; SI Figs.
     S7a, S9, S11c and S11d
   quote: In Block 2, however, we expected (and verified) drift rate to be 0 ( SI Appendix , Fig. S9
     C ) ... times, we expected drift diffusion model fits to predict non-decision times of around 0,
@@ -615,12 +629,14 @@ claims:
     fig4c-block2-threshold-regression. Reproduced when the 89% HDI of the Block 2 group drift rate
     includes 0 and the group non-decision time posterior mean is below 50 ms in each Block 1
     condition and in Block 2. The paper gives no bound for "around 0"; 50 ms is a standard choice
-    (a sixth of the 310 ms subtracted), recorded as a deviation, and the values are reported.
+    (a sixth of the 310 ms subtracted), recorded as a deviation, and the values are reported. In
+    Block 2 the Table S12 prior bounds non-decision time to 0.001 to 0.01 s, so that part holds by
+    construction and only Block 1 tests it.
 - id: table-s11-collapsing-bound-dic
   statement: In each coherence condition of Block 1, the linearly collapsing bound DDM fits better
     (lower DIC) than the standard DDM (DIC 23160 against 25879 at 5%, 18293 against 21231 at 10%,
     16503 against 18623 at 15%).
-  source: SI Table S11; Methods, DDM regressions, paragraph 3
+  source: SI Table S11; Methods, DDM regressions, last paragraph
   inferred: Numbers from SI Table S11; no sentence of the paper states the comparison. The Methods
     give the reason for the collapsing bound model as accurate estimation of trial effects.
   depends_on:
@@ -690,8 +706,8 @@ claims:
     tolerance: 0.0075
   criterion: An ordinary least-squares regression (Table S3 has no random effects) with one row per
     Block 1 trial (30852 observations), the outcome being the participant's change in drift rate
-    from the fit of fig3e-drift-scales-with-coherence, on decision time * trial. Open, O1, O3, O4,
-    O5, O6. Tolerances are the half-widths of the Table S3 95% CIs. Reproduced when the decision
+    from the fit of fig3e-drift-scales-with-coherence, on decision time * trial. Open, O1, O4, O5,
+    O6; decision time is RT minus 310 ms (O3). Tolerances are the half-widths of the Table S3 95% CIs. Reproduced when the decision
     time effect is positive and the interaction negative, each with p < 0.05, and the coefficients
     are within tolerance under one reading; partially reproduced when signs and significance hold
     only.
@@ -757,7 +773,9 @@ claims:
   - quantity: fraction of Block 1 responses with decision time above 1.5 s
     value: 0.095
     tolerance: 0.0095
-  criterion: Decision time is RT minus t0 (O3), trials O4, over the 159 included participants.
+  criterion: Decision time is RT minus 310 ms (O3), trials O4, over the 159 included participants
+    (the 30,852 denominator is the Table S1 count for them; the Fig. S6 legend gives n = 195, and
+    accuracy is also reported over all participants as a variant).
     "Around chance" has no bound in the paper; reading, the mean error rate over pooled trials with
     decision time above 1.5 s, per condition, has a 95% CI (binomial) that includes 0.5 or lies
     within 0.05 of it (a standard choice, recorded as a deviation). Reproduced when the count and
@@ -819,9 +837,12 @@ claims:
   - fig3b-block2-dt-by-coherence
   criterion: The model of fig3d-evcl-fits-block2-dt with the first threshold chosen to maximize
     cumulative reward and later thresholds to maximize immediate reward rate, with timesteps of 1
-    and 25 trials (Fig. S18). Reproduced when, for both timesteps, the first threshold is highest
-    for the 5% condition fit and the order of its optimal initial decision times across conditions
-    differs from the data's order in fig3b-block2-dt-by-coherence.
+    and 25 trials (Fig. S18). Reproduced when, at a timestep of 1 trial (Fig. S18b), the first
+    threshold is highest for the 5% condition fit, and at both timesteps the order of the optimal
+    initial decision times across conditions differs from the data's order in
+    fig3b-block2-dt-by-coherence. The order of first thresholds at 25 trials is reported, not
+    judged, since the Fig. S18 legend says the larger timestep raises or lowers the first threshold
+    depending on stimulus difficulty.
 - id: figs17-greedy-dt-rises-with-coherence
   statement: The greedy model's optimal decision times rise from the 5% to the 10% to the 15%
     condition, whether the SNR is set from the initial or the final Block 1 skill level.
@@ -842,6 +863,27 @@ claims:
   criterion: Table S10 parameters (A 0.01 in Block 2, decay 0.0002 in Block 1 and 0.0008 in Block 2,
     others as Table S8). The decay rule is given only by reference (SI ref. 7, Masís et al. 2023),
     which is followed. Measures as in Fig. S21, error rate and decision time over Block 2 trials,
-    per condition, in the data and the model. "Qualitatively matched" is not defined; reading,
+    per condition, in the data and the model; the data are of all participants (Fig. S21 legend,
+    n = 56, 63 and 76), with the 159 included as a variant. "Qualitatively matched" is not defined; reading,
     model and data both have error rates near 0.5 throughout, decision times falling over Block 2,
     and the same order of conditions at the start of Block 2. Reproduced when all three hold.
+checks:
+- date: 2026-12-21
+  kind: agent
+  model: claude-opus-5-5
+  ready: true
+  changes:
+  - Header O2, settled as coherence coded as a proportion; the Table S1 and S2 coefficients (1.468 on outcome, -0.321 s on DT) are impossible in percent coding. table-s1-accuracy-learning and table-s2-decision-time-learning updated.
+  - Header O3, settled as the group mean t0 of 310 ms; the SI Methods (Baseline signal detection task) state it, so a per-participant t0 is now only a variant. The criteria that listed O3 as open now say 310 ms.
+  - Header O9 added, centering or scaling of the Block 1 regressors, which no part of the paper fixes and which changes the main effects when an interaction is in the model. Named open in fig4c-block2-threshold-regression and table-s6-dt-skill-and-learning, and inherited by the claims that refer to them.
+  - table-s2-decision-time-learning, removed "with no main effect of coherence" from the statement; the paper does not claim it and the criterion does not judge it.
+  - fig3f-starting-threshold-similar, criterion now says the paper gives no interval for "largely overlapped" and that the 89% HDI is an assumption taken from the SI's other figures.
+  - fig4c-block2-threshold-regression, the inferred final threshold now needs only a positive posterior mean; the paper (Fig. S9 legend) claims only its sign, not an interval excluding 0.
+  - table-s6-dt-skill-and-learning, DT in seconds stated, as the -0.225 intercept implies.
+  - ddm-fit-sanity and table-s11-collapsing-bound-dic, source corrected from "DDM regressions, paragraph 3" to its last paragraph, where the collapsing bound and the Block 2 drift check are.
+  - ddm-fit-sanity, criterion notes that the Table S12 Block 2 prior bounds non-decision time to 0.01 s, so only Block 1 tests that part.
+  - figs14-collapsing-bound-fixed-angle, the prior for Block 2 initial threshold named open with its two Table S12 readings.
+  - figs18-sophisticated-greedy-mismatch, the first-threshold order is judged at a timestep of 1 trial only; the Fig. S18 legend says a 25-trial timestep raises or lowers the first threshold depending on difficulty.
+  - figs6-lapses-long-decision-times and figs21-decaying-threshold-block2, the participant set named against the figure legends (n = 195) with the other set as a variant.
+  - Open, ddm-fit-sanity uses a 50 ms bound for "around 0" that the paper does not give; Fig. S7a's axis runs to 0.15 s, so Block 1 t0 may exceed 50 ms while the paper still calls it near 0. Left as recorded, a deviation.
+  - Open, the paper's code (OSF w46ev) was not read, so O1, O4 to O9, the RSI, the Eq. 6 time constant and the threshold grid remain open; the code may settle them.
