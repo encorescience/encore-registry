@@ -167,29 +167,31 @@ outcomes:
   output: claim:beh-world-change-cost
   measured: -0.045
   notes: Each model is fit with correlated random effects where that fit converges and with
-    uncorrelated ones otherwise, as the SI says. In the stay model (reading a) the correlated fit
-    converges and the reward by world change interaction is -0.0450 [-0.0908 0.0008], z = -1.93,
-    p = 0.054. In the option model (reading b) the correlated fit does not converge (largest gradient
-    0.20, where 0.01 is required; its interaction, shown for reference, is -0.0450, p = 0.060), so the
-    uncorrelated fit is used, -0.0473 [-0.0871 -0.0076], z = -2.33, p = 0.020. Both are negative and
-    within the tolerance of the paper's -0.0482 [-0.0883 -0.0081], z = -2.355, P = 0.019; reading (b)
-    meets p < 0.05 and reading (a) does not. With uncorrelated random effects (a) gives -0.0471
-    [-0.0869 -0.0073], z = -2.32, p = 0.020. The paper's interval implies a standard error of 0.0205,
-    matching the uncorrelated fits' 0.0203, where the converged correlated stay model gives 0.0234.
-    2064 of 3222 trials follow a trial of the other world. The outcome recorded here,
-    partially_reproduced, was set after round 1 on the belief that the correlated option model
-    converged with p = 0.062; it did not, and the earlier notes gave numbers no output showed. The
-    criterion names (a) and (b) as readings and is met when either matches, so the result is
-    reproduced under reading (b); that change is proposed below for a third round.
+    uncorrelated ones otherwise, as the SI says. Both correlated models converge. The reward by world
+    change interaction is -0.0450 [-0.0908 0.0008], z = -1.93, p = 0.054 in the stay model (reading a)
+    and -0.0449 [-0.0918 0.0019], z = -1.88, p = 0.060 in the option model (reading b). Both are
+    negative and within the tolerance of the paper's -0.0482 [-0.0883 -0.0081], z = -2.355, P = 0.019,
+    and both miss p < 0.05, so the outcome is partial. With uncorrelated random effects they are
+    -0.0471 [-0.0869 -0.0073], z = -2.32, p = 0.020 (a) and -0.0473 [-0.0871 -0.0076], z = -2.33,
+    p = 0.020 (b), which would meet the criterion. The paper's interval implies a standard error of
+    0.0205, matching the uncorrelated fits' 0.0203, where the correlated fits give 0.0234 and 0.0239.
+    2064 of 3222 trials follow a trial of the other world. From the fixed start the correlated option
+    model stops short on some machines; where it stops depends on the machine's floating point. In the
+    round-2 revision's run it stopped with a largest gradient of 0.20 (interaction -0.0450, p = 0.060)
+    and fell back to uncorrelated random effects (p = 0.020), which led to the proposal below. In the
+    run the round-3 verifier read it converged (-0.0449, z = -1.87, p = 0.062). wimmer.glmm now
+    continues a correlated fit that stops short once from where it stopped before falling back. In this
+    run that continuation converges (largest gradient 1.2e-03), with the result given above.
   assumed: true
   deviations:
   - World change is coded +1 when the world differs from the previous trial's (missed or not) and -1
     otherwise; the paper does not give the coding.
   - Random effects are correlated where the model converges and uncorrelated otherwise, following
     the SI ("Correlations between random effects were included when convergence was achievable",
-    SI Appendix, Supporting Methods, Regression). The correlated stay model (a) converges and the
-    correlated option model (b) does not. Whether the paper's own stay model had correlations is not
-    known; its standard error suggests it did not. Under reading (a) the significance rests on this.
+    SI Appendix, Supporting Methods, Regression). A correlated fit that stops short of convergence is
+    first continued from where it stopped. Both correlated models converge. Whether the paper's own
+    model had correlations is not known; its standard error suggests it did not. Under both readings
+    the significance rests on this.
   proposed:
     outcome: reproduced
     reason: Under the SI's rule for random effects, the reading (b) model is the uncorrelated fit, since
@@ -199,7 +201,12 @@ outcomes:
       under reading (b), resting on the world change coding and on reading (b) (assumed). Reading (a)
       gives p = 0.054 with correlated random effects (p = 0.020 uncorrelated). The partial outcome
       rested on a non-converged fit taken for a converged one. The round-2 verifier would give this
-      outcome.
+      outcome. The round-3 verifier did not agree. In the run it read, the correlated (b) fit converged
+      (-0.0449, z = -1.87, p = 0.062), so under the SI's rule neither reading meets p < 0.05 ((a)
+      p = 0.054, (b) p = 0.062) and the outcome is partially_reproduced (assumed). Whether that one fit
+      converges changed between runs, which is not a sound basis for reproduced. The author agrees.
+      Continued from where it stopped, the correlated (b) fit converges on this machine too, with
+      p = 0.060, so the proposal no longer holds.
 - claim: beh-model-based-stable
   outcome: partially_reproduced
   notebook: reproduce_wimmer_2023.ipynb
@@ -439,10 +446,10 @@ findings:
   about: paper
   statement: Question for the authors. The SI includes correlations between random effects "when
     convergence was achievable" but does not say which models had them. For the reward by world change
-    interaction in the stay model the correlated model converges in this attempt and gives -0.0450,
-    p = 0.054, and the uncorrelated one -0.0471, p = 0.020; in the option model the correlated fit does
-    not converge and the uncorrelated one gives -0.0473, p = 0.020. The paper's interval (-0.0482
-    [-0.0883 -0.0081]) implies a standard error of 0.0205, matching the uncorrelated fits. Which
+    interaction the correlated models converge in this attempt and give -0.0450, p = 0.054 (stay
+    model) and -0.0449, p = 0.060 (option model), and the uncorrelated ones -0.0471 and -0.0473, both
+    p = 0.020. The paper's interval (-0.0482 [-0.0883 -0.0081]) implies a standard error of 0.0205,
+    matching the uncorrelated fits. Which
     regression carried the world change term, and was it fit without correlations?
 verifications:
 - date: '2026-12-21'
@@ -991,3 +998,40 @@ verifications:
     outcome: blocked
     reason: Blocked, data_missing, agreed (cells 5, 7, 11 and 15).
     response: No change.
+- date: '2026-12-21'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 3. The one proposed change of outcome (beh-world-change-cost, partially_reproduced to reproduced)
+    and the analysis behind it, in the executed notebook re-run after the round-2 revision. Its report is transcripts/wimmer-2023/verifier-3-report.md.
+    After the round, wimmer.glmm continues a correlated fit that stops short once from where it stopped, cell 44
+    prints where it stopped, and the entry was re-run (23.4 min). No other outcome or number changed.
+  results:
+  - claim: beh-world-change-cost
+    agrees: false
+    outcome: partially_reproduced
+    reason: The proposal rests on the correlated option model (reading b) not converging, with a largest gradient
+      of 0.20, so that the SI's rule replaces it with the uncorrelated fit (p = 0.020). Cell 44 of the re-executed
+      notebook does not show this. The correlated fit converged ("correlated random effects, converged True, max
+      gradient 1.2e-03, SE from joint"), and the fallback branch never ran. Its interaction is not significant,
+      -0.0449 [-0.0921 0.0022], SE 0.0240, z = -1.869, p = 0.0616. The cell's own check fails the criterion for
+      both readings, (a) -0.0450, z = -1.927, p = 0.0540 and (b) -0.0449, z = -1.869, p = 0.0616. The numbers cited
+      for the non-converged fit (largest gradient 0.20, -0.0450, z = -1.88, p = 0.060) appear in no output; this
+      repeats the round-2 problem in reverse. Under the random-effects rule the attempt adopts from the SI, neither
+      reading meets the criterion. Both coefficients are negative and within the 0.0401 tolerance of -0.0482, which
+      gives partially_reproduced (assumed), the outcome already in the record; only the uncorrelated fits reach
+      p < 0.05. In the round-2 notebook the correlated (b) fit fell back to uncorrelated random effects, and in
+      this re-execution it converged, although wimmer.glmm and LogitGLMM.fit use fixed start points. A significance
+      call that depends on whether this one fit happens to converge is not a sound basis for reproduced. The verifier's
+      round-2 view that the claim is reproduced under reading (b) rested on the earlier run's fallback, and this
+      run does not support it. Cells 0, 45 and 54, the notes, the deviation, proposed.reason and the README row
+      should be brought into line with cell 44, or the instability stated and dealt with. No misreading of the paper
+      was found in the claim's criterion.
+    response: 'Outcome kept at partially_reproduced; the proposal is kept with the verifier''s view added to its
+      reason, and the author agrees with the verifier. The instability comes from the machine. The fit is the same
+      on every run on one machine: re-run on the author''s machine with 1 and 4 threads, it stopped short each time
+      with a largest gradient of 0.20, the same function value and p = 0.060. The workflow''s machine converged.
+      wimmer.glmm now continues a correlated fit that stops short once from where it stopped before falling back.
+      On the author''s machine the continuation converges (largest gradient 1.2e-03, -0.0449, z = -1.88, p = 0.060),
+      and cell 44 prints the point where the first fit stopped. Cells 0, 43, 45 and 54, the notes, the deviation,
+      the README row and finding 10 now give both correlated fits as converged, with neither reading at p < 0.05.
+      No other model of the notebook changed.'

@@ -250,18 +250,20 @@ class LogitGLMM:
             total += ll - 0.5 * np.linalg.slogdet(H)[1]
         return -total
 
-    def fit(self):
-        # Start from a pooled logistic fit (standard: start values do not change a converged fit).
-        b0 = optimize.minimize(lambda b: -np.sum(self.y * (self.X @ b) - np.logaddexp(0, self.X @ b)),
-                               np.zeros(self.p), method="BFGS").x
-        th0 = np.zeros(self.ntheta())
-        if self.cov == "full":
-            th0[:] = 0.0
-            d = [i * (i + 1) // 2 + i for i in range(self.q)]
-            th0[d] = np.log(0.3)
-        else:
-            th0[:] = np.log(0.3)
-        x0 = np.concatenate([b0, th0])
+    def fit(self, x0=None):
+        # Start from a pooled logistic fit (standard: start values do not change a converged fit), or
+        # from x0, the end point of an earlier fit that stopped short (see glmm).
+        if x0 is None:
+            b0 = optimize.minimize(lambda b: -np.sum(self.y * (self.X @ b) - np.logaddexp(0, self.X @ b)),
+                                   np.zeros(self.p), method="BFGS").x
+            th0 = np.zeros(self.ntheta())
+            if self.cov == "full":
+                th0[:] = 0.0
+                d = [i * (i + 1) // 2 + i for i in range(self.q)]
+                th0[d] = np.log(0.3)
+            else:
+                th0[:] = np.log(0.3)
+            x0 = np.concatenate([b0, th0])
         res = optimize.minimize(self.negloglik, x0, method="L-BFGS-B",
                                 options=dict(maxiter=2000, ftol=1e-12, gtol=1e-6))
         res = optimize.minimize(self.negloglik, res.x, method="BFGS", options=dict(gtol=1e-5))
@@ -339,6 +341,16 @@ def glmm(df, y, terms, cov="full"):
         X.append(np.prod([d[c].to_numpy(float) for c in t.split(":")], axis=0))
     m = LogitGLMM(d[y], np.column_stack(X), d["subj"], ["Intercept"] + list(terms), cov=cov).fit()
     m.nobs = len(d)
+    m.restarted = None
+    if cov == "full" and not m.converged:
+        # The optimizer can stop short of the optimum, and where it stops depends on the machine's
+        # floating point (the correlated option model of beh-world-change-cost converged on one machine
+        # and stopped with a largest gradient of 0.20 on another). Continue once from where it stopped
+        # before falling back to uncorrelated random effects.
+        m1 = m
+        m = LogitGLMM(d[y], np.column_stack(X), d["subj"], ["Intercept"] + list(terms), cov=cov).fit(x0=m1.params)
+        m.nobs = len(d)
+        m.restarted = m1  # the fit that stopped short, kept so it can be shown
     if cov == "full" and not m.converged:
         m2 = LogitGLMM(d[y], np.column_stack(X), d["subj"], ["Intercept"] + list(terms), cov="diag").fit()
         m2.nobs = len(d)
