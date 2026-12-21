@@ -71,9 +71,12 @@ outcomes:
     within tolerance at 3, 6, 6 and 7 of them, so the outcome holds under all five seeds. The criterion
     counts any threshold under reading (a); under reading (b) the same combination gives 0.041, 0.148
     and 0.445 Hz. No other combination puts all three within tolerance at any threshold, without
-    mean removal at most two. The primary combination (readings (a), mean removed) gives 0.025, 0.152
+    mean removal at most two, so the outcome rests entirely on the mean-removal assumption. At its
+    reading-(a) threshold the same combination puts no dog or rabbit cutoff within tolerance (dog
+    0.045, 0.333 and 0.727 Hz; rabbit 0.077, 0.537 and 0.857 Hz) and two mouse cutoffs (0.164, 1.068
+    and 3.453 Hz). The primary combination (readings (a), mean removed) gives 0.025, 0.152
     and 0.528 Hz at 0.644 per Hz; its VLF Gaussian sits on the first non-zero frequency bin (mean 0.013
-    Hz, sd 0.005 Hz, the covariance floor), where 3268 of the 4620 windows have a peak once the
+    Hz on a bin at 0.012 Hz, sd 0.005 Hz against a floor of 0.0035 Hz), where 3268 of the 4620 windows have a peak once the
     window mean is removed and 20 without. 4620 windows of 300 s have a PSD; 619 windows with fewer
     than 10 NN intervals (unannotated stretches) are left out. What is open and asked of the authors is
     in the methods_unavailable finding.
@@ -135,7 +138,9 @@ outcomes:
     them with the window mean removed. The first in the table (MATLAB Welch, cubic, mean removed, EM,
     weighted, threshold a, normalised by the sum of the bins) gives 0.328, 1.325 and 3.464 Hz against
     0.152, 1.240 and 3.471 (f_LF-HF and f_HFup within), and two within under all five seeds (0.328,
-    1.325, 3.464 or 0.391, 1.358, 3.569 Hz). f_VLF-LF is within tolerance in none of the 41. The
+    1.325, 3.464 or 0.391, 1.358, 3.569 Hz). f_VLF-LF is within tolerance in 7 of the 41, 0.156 Hz
+    with f_LF-HF in one and 0.164 to 0.166 Hz with f_HFup in six (SciPy Welch, cubic, mean removed,
+    EM); the verifier's run on another machine gave the same 41 and 7. The
     primary combination gives 0.043, 0.955 and 3.294 Hz (f_HFup only), f_LF-HF 0.955 to 1.055 Hz under
     the five seeds.
   deviations:
@@ -166,12 +171,15 @@ outcomes:
   measured: [0.013, 0.005, 0.091, 0.04, 0.231, 0.099, 0.081, 0.057, 0.259, 0.065, 0.46, 0.083, 0.035,
     0.025, 0.168, 0.07, 0.589, 0.124, 0.025, 0.007, 0.245, 0.117, 2.476, 0.272]
   assumed: true
-  notes: No evaluation puts all six values of any mammal within tolerance (at most 3 of 6 for humans
-    and 2 for the other mammals). Measured values are the primary combination's. Its HF means of humans
-    (0.231 Hz), rabbits (0.589) and mice (2.476) and the human LF mean (0.091) are within tolerance;
-    the dog HF mean is 0.460 against 0.397, and the human and mouse VLF components sit on the first
-    non-zero frequency bin (means 0.013 and 0.025 Hz, sds 0.005 and 0.007 Hz, at the covariance
-    floor) against 0.026 +- 0.015 and 0.074 +- 0.046.
+  notes: No evaluation of 384 puts all six values of any mammal within tolerance; the most in one
+    evaluation are 4 of 6 for humans, 3 for rabbits and mice and 2 for dogs. Measured values are the
+    primary combination's. There 3 of 6 are within for humans (LF mean 0.091 and sd 0.040, HF mean
+    0.231 Hz) and rabbits (LF mean 0.168 and sd 0.070, HF mean 0.589), 1 for dogs (LF sd 0.065) and 1
+    for mice (HF mean 2.476). The dog HF mean is 0.460 against 0.397, and the human and mouse VLF
+    components sit on the first non-zero frequency bin (means 0.013 and 0.025 Hz, sds 0.005 and 0.007
+    Hz, close to the covariance floor of 0.0035 and 0.0071 Hz) against 0.026 +- 0.015 and 0.074 +-
+    0.046. Round 2 corrected the count, which had added the mean's and the sd's booleans and so
+    counted at most one value per component.
   deviations:
   - As in dog-bands.
 - claim: table3-power-ratio
@@ -183,7 +191,7 @@ outcomes:
   notes: Under the primary combination, reading (a), the HF ratio of humans (13.6%) and dogs (14.2%)
     exceeds that of rabbits (7.5%) and mice (9.0%), and the ordering also holds under readings (b)
     (18.5 and 16.0 against 7.9 and 12.5) and (c) (14.3 and 15.0 against 8.1 and 9.7). It holds in 502
-    of the 705 rows of evaluations and readings; no row puts all 12 values within tolerance (at most
+    of the 705 rows of evaluations and readings (493 of 693 in the verifier's run on another machine); no row puts all 12 values within tolerance (at most
     5). Band power now integrates the interpolated PSD between the cutoffs, so a band narrower than one
     frequency bin keeps its power; the human VLF ratio is 29.8% against 55.5 and the dog HF ratio 14.2%
     against 40.7.
@@ -206,7 +214,12 @@ outcomes:
   assumed: true
   notes: On the primary combination's cutoffs, f_VLF-LF = 0.0552 HR_m^0.020 (r = 0.020), against
     0.0037 HR_m^0.58, exponent 0.010 to 0.020 under the five seeds. None of the 470 rows of other
-    evaluations and HR_m readings matches both values, 29 the exponent alone. The fit on the paper's
+    evaluations and HR_m readings matches both values, 29 the exponent alone (none of 462, 25, in the
+    verifier's run on another machine). The primary f_VLF-LF of humans (0.025 Hz) and mice (0.043 Hz)
+    is the crossing with a VLF Gaussian on the first non-zero frequency bin (human mean 0.0133 Hz on a
+    bin at 0.0120, mouse 0.0248 on 0.0247), the pile of peaks the mean removal makes, with a width
+    close to the covariance floor (sds 0.0051 and 0.0073 Hz against 0.0035 and 0.0071), so this
+    outcome is that of the mean-removal assumption as much as of the data. The fit on the paper's
     own cutoffs gives 0.0037 HR_m^0.59, so the fitting is the paper's.
   deviations:
   - As in dog-bands. The criterion says "the cutoffs found here" and names no rule across
@@ -214,6 +227,10 @@ outcomes:
     claims whose criteria name no rule (Figure 3A to F, the rat prediction, the HF means, the LF-HF
     overlap, the 5 min mouse windows and Figure S4) the outcome is judged on the primary combination,
     the readings the paper best supports, an assumption; every other evaluation is shown and counted.
+  - Counts over the 384 evaluations depend on the machine; the primary combination's values do not.
+    This run gives fits for all four mammals in 235 evaluations, a run of the same notebook by the
+    verifier on another runner 231; two runs on this machine gave identical outputs. The cause was not
+    traced. The notes give this run's counts and, where the verifier reported them, its own.
 - claim: fig3b-lf-hf-hr-power-law
   outcome: not_reproduced
   notebook: reproduce_behar_2018.ipynb
@@ -222,7 +239,8 @@ outcomes:
   assumed: true
   notes: On the primary combination's cutoffs, f_LF-HF = 0.0048 HR_m^0.829 (r = 0.949), against
     0.0017 HR_m^1.01; over the five seeds the exponent is 0.822 to 0.861, outside tolerance in all.
-    47 of 470 rows of other evaluations and HR_m readings give both values within tolerance; by the
+    47 of 470 rows of other evaluations and HR_m readings give both values within tolerance (47 of
+    462 in the verifier's run on another machine); by the
     rule stated in fig3a-vlf-lf-hr-power-law they do not decide the outcome. The fit on the paper's
     cutoffs gives 0.0017 HR_m^1.02.
   deviations:
@@ -236,7 +254,7 @@ outcomes:
   notes: On the primary combination's cutoffs, f_HFup = 0.0095 HR_m^0.896 (r = 0.956), against
     0.0128 HR_m^0.86; the exponent is within tolerance and the coefficient is not, under all five
     seeds (0.889 to 0.896, 0.0095 to 0.0101). 39 of 470 rows of other evaluations give both within
-    tolerance and 221 the exponent only. The fit on the paper's cutoffs gives 0.0127 HR_m^0.87.
+    tolerance and 221 the exponent only (39 and 217 of 462 in the verifier's run on another machine). The fit on the paper's cutoffs gives 0.0127 HR_m^0.87.
   deviations:
   - As in fig3a-vlf-lf-hr-power-law.
 - claim: fig3d-f-gaussian-means-hr
@@ -247,7 +265,9 @@ outcomes:
   assumed: true
   notes: On the primary combination's Gaussian means, G_VLF = 0.0215 HR_m^0.071, G_LF = 0.0281
     HR_m^0.350 and G_HF = 0.0017 HR_m^1.121; only the G_HF exponent is within tolerance. No evaluation
-    has all three exponents within tolerance (G_VLF in 7, G_LF in 32 and G_HF in 144 of 235). The fit
+    has all three exponents within tolerance (G_VLF in 7, G_LF in 32 and G_HF in 144 of 235; 7, 30 and 142 of 231 in the verifier's run
+    on another machine). G_VLF rests on the human and mouse VLF Gaussians on the first non-zero
+    frequency bin (see fig3a-vlf-lf-hr-power-law). The fit
     on Table 2's means gives the paper's laws (0.0027 HR_m^0.53, 0.0076 HR_m^0.59, 0.0016 HR_m^1.13).
   deviations:
   - As in fig3a-vlf-lf-hr-power-law.
@@ -259,7 +279,8 @@ outcomes:
   assumed: true
   notes: Run under every evaluation with fits for all four mammals (235, two peak readings, 470
     rows). In none is the HF line within tolerance; its exponent ranges from -1.709 to 0.833 against
-    1.09. Only the HF peak is correlated in 0 rows under correlation reading (a) and 17 under (b).
+    1.09. Only the HF peak is correlated in 0 rows under correlation reading (a) and 17 under (b). In
+    the verifier's run on another machine, 462 rows, exponents -3.266 to 0.833, and 19 under (b).
     Measured values are the primary combination's, peak reading (a). There, with the windows pooled
     (4620 human, 17 dog, 34 rabbit, 65 mouse; HR 44 to 638 bpm), all three bands correlate at p < 0.05
     under both peak readings (r = 0.111, 0.133 and 0.371 under peak reading a) and none reaches |r| >=
@@ -300,7 +321,8 @@ outcomes:
   notes: Under the primary combination the HF Gaussian means are 0.460 Hz (dog, range 0.33 to 0.67),
     0.589 (rabbit, 0.5 to 1) and 2.476 (mouse, 1 to 3.67), all inside, and inside under the five seeds
     (0.460 to 0.464, 0.581 to 0.590 and 2.457 to 2.476 Hz). 119 of the 235 evaluations with fits for
-    all four mammals put all three inside, 11 none.
+    all four mammals put all three inside, 11 none (117 of 231 in the verifier's run on another
+    machine).
   deviations:
   - As in fig3a-vlf-lf-hr-power-law.
 - claim: mouse-lf-hf-separation
@@ -311,7 +333,8 @@ outcomes:
   notes: Under the primary combination the mouse LF and HF Gaussians have the least overlap (reading
     a, 0.0000 against human 0.135, dog 0.087, rabbit 0.006) and the largest separation (reading b,
     5.73 against 1.01, 1.36, 2.17). The mouse has the least overlap in 149 of the 235 evaluations with
-    fits for all four mammals and the largest separation in 154.
+    fits for all four mammals and the largest separation in 154 (145 and 150 of 231 in the verifier's
+    run on another machine).
   deviations:
   - As in fig3a-vlf-lf-hr-power-law.
 - claim: rat-band-prediction
@@ -322,7 +345,9 @@ outcomes:
   assumed: true
   notes: The primary combination's laws predict 0.062, 0.608 and 1.777 Hz at 345 bpm against 0.110,
     0.622 and 1.949; LF-HF and f_HFup are within tolerance, VLF-LF is not, and no evaluation puts all
-    three within (VLF-LF within in 7 of 235). The paper's own laws give its values. Against Aubert et
+    three within (VLF-LF within in 7 of 235; 7 of 231 in the verifier's run on another machine). The VLF-LF
+    prediction rests on the human and mouse VLF Gaussians on the first non-zero frequency bin (see
+    fig3a-vlf-lf-hr-power-law). The paper's own laws give its values. Against Aubert et
     al. (1999), LF 0.19 to 0.74 and HF 0.78 to 2.5 Hz, reported, not judged.
   deviations:
   - As in fig3a-vlf-lf-hr-power-law.
@@ -334,7 +359,7 @@ outcomes:
   assumed: true
   notes: With 36 non-overlapping 5 min mouse windows and the primary combination's threshold, f_VLF-LF
     is 0.188 Hz (0.18 expected, within) and f_LF-HF 1.474 Hz (1.33, 0.011 Hz above the upper bound of
-    tolerance), against 0.043 and 0.955 Hz with 3 min windows. Two of 237 evaluations with a 5 min fit
+    tolerance), against 0.043 and 0.955 Hz with 3 min windows. Two of 237 evaluations with a 5 min fit (2 of 233 in the verifier's run on another machine)
     put both within (0.196 and 1.303 Hz; 0.176 and 1.463 Hz); by the rule stated in
     fig3a-vlf-lf-hr-power-law they do not decide the outcome. Not run under other seeds.
   deviations:
@@ -348,7 +373,8 @@ outcomes:
     lies higher the smaller the mammal under both readings; (a) the maximum above f_LF-HF at 0.215,
     0.358, 0.655 and 2.395 Hz for human, dog, rabbit and mouse; (b) the power-weighted mean between
     f_LF-HF and f_HFup at 0.264, 0.473, 0.629 and 2.024 Hz. The order holds in 130 (a) and 136 (b) of
-    the 235 evaluations with fits for all four mammals.
+    the 235 evaluations with fits for all four mammals (127 and 132 of 231 in the verifier's run on
+    another machine).
   deviations:
   - As in fig3a-vlf-lf-hr-power-law.
 findings:
@@ -455,7 +481,10 @@ verifications:
       within tolerance, but f_HFup is 0.348 (cell 28). It rests on 26 peaks. (Problem 6) rr_nn(exclude)
       is never used, so the class-C noise segments stay in; gaps of 25.8, 13.8 and 11.2 s in Dog_04,
       Dog_17 and Dog_03 are spline-interpolated, while the paper says large noise segments were
-      excluded.
+      excluded. (Problem 5) The zoo.py docstring promises a variant normalised by the sum of the bins;
+      it is never run. The frequency step and f_max differ between mammals (0.012 against 0.0247 Hz;
+      2.8 against 11.5 Hz), so how a threshold set on humans carries over to dog, rabbit and mouse
+      depends on this open reading.
     response: Outcome kept. Leaving out the windows that overlap a class-C segment is now a reading of
       its own for the animals (12 of 17 dog windows kept), with the normalisation by the sum of the
       bins as another. After the fixes the round-1 match no longer gives two within; four of 384
@@ -475,7 +504,10 @@ verifications:
       tolerance (cell 32). It is fragile; 1 of 60 combinations, it relies on mean removal (a variant in
       the claims file), and the same combination misses the human cutoffs. (Problem 8) Single matches
       across a broad search are what such a search turns up; the criteria allow them, but they are
-      not robust.
+      not robust. (Problem 4) The primary combination uses mean removal, which the claims file names
+      as a variant. The stated reason (82% of the integral sits in the 0 Hz bin) is sound and matches
+      field practice. Still, every match for rabbit, dog and mouse depends on it, and it may be what
+      creates the bin-1 peaks behind problem 1.
     response: Changed to partially_reproduced, seed_sensitive. With the fixed floor and the new grid,
       under the claim's seed no evaluation gives all three; the same combination gives 0.083, 0.331
       and 0.962 Hz. Under seeds +1000 to +3000 its human threshold moves to 0.557 per Hz and it gives
@@ -603,3 +635,175 @@ verifications:
       54.
     response: Outcome kept; the order holds under both readings for the primary and in 130 and 136 of
       235 evaluations.
+- date: '2026-12-21'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 2. The full executed notebook of the round-1 revision, re-executed by the verifier on
+    another runner, the helper module zoo.py, the claims file, the attempt record and the paper's full
+    text. No finding in the record is rated critical; the verifier checked findings 1 and 2 (minor)
+    against cells 8, 9 and 11 and found minor right for both. Its report is
+    transcripts/behar-2018/verifier-2-report.md.
+  results:
+  - claim: table1-animal-databases
+    agrees: true
+    outcome: reproduced
+    reason: Cell 13.
+    response: No change.
+  - claim: table1-human-database
+    agrees: true
+    outcome: partially_reproduced
+    reason: Cell 16.
+    response: No change.
+  - claim: supp-window-counts
+    agrees: true
+    outcome: reproduced
+    reason: Cells 4 and 19.
+    response: No change.
+  - claim: human-bands
+    agrees: true
+    outcome: reproduced
+    reason: Yes, with a caveat. One combination of 48 (scipy/cubic/mean-removed/em/unweighted) gives
+      0.0414, 0.1428 and 0.5711 Hz; f_VLF-LF is exactly on the lower bound. Under the other seeds all
+      three are within at 3 to 7 of the 9 thresholds. The assumption is stated and reasonable, since
+      cell 25 shows that without mean removal 82% of the integral sits at 0 Hz. Still, the outcome
+      depends entirely on that assumption. The same combination puts none of the dog or rabbit cutoffs
+      within tolerance (cell 23, row 168). Remaining point 5, human-bands is reproduced only under the
+      mean-removal assumption, with one cutoff exactly on the tolerance bound.
+    response: Outcome kept. The notes and the conclusion now say that the outcome rests entirely on the
+      mean-removal assumption (without it no combination puts more than two within), and the seed cell
+      now prints the animal cutoffs of this combination (no dog or rabbit cutoff within; mouse 0.164,
+      1.068 and 3.453 Hz, two within). The edge of tolerance was already stated.
+  - claim: dog-bands
+    agrees: true
+    outcome: partially_reproduced
+    reason: Cell 34. Two within (0.060, 0.233, 0.831 Hz), only with the class-C windows left out, under
+      all 5 seeds (cell 42).
+    response: No change.
+  - claim: mouse-bands
+    agrees: true
+    outcome: partially_reproduced
+    reason: Cell 37 shows 41 evaluations with two within. The record's "f_VLF-LF is within tolerance in
+      none of the 41" is wrong; cell 37 shows 7 of the 41 with f_VLF-LF within tolerance, 0.156 (row
+      31) and 0.164 to 0.166 (rows 86, 92 to 94, 100, 101; tolerance 0.1368 to 0.1672).
+    response: Corrected in the notes and the conclusion (7 of the 41, one with f_LF-HF and six with
+      f_HFup), and cell 37 now prints the count.
+  - claim: rabbit-bands
+    agrees: true
+    outcome: partially_reproduced
+    reason: Cells 40 and 42, two within under the claim's own seed, three under seeds +1000 to +3000.
+      seed_sensitive is warranted.
+    response: No change.
+  - claim: table2-gaussian-parameters
+    agrees: false
+    outcome: not_reproduced
+    reason: Not supported as tested. Cell 44 has a bug, within(mu)+within(sd) adds two numpy bools,
+      which acts as a logical OR, so each component counts at most 1, a mammal scores at most 3, and
+      the test T2R[m] == 6 can never be true. The primary fit has 3 of 6 values within tolerance for
+      both human and rabbit, but the table prints 2 for each. Not reproduced is likely but not shown.
+      Fix the count and re-run.
+    response: Fixed (each boolean is converted to an integer) and re-run. No evaluation of 384 has all
+      six values of any mammal within tolerance; the most are 4 of 6 for humans, 3 for rabbits and mice,
+      2 for dogs. The primary has 3 of 6 for humans and rabbits, 1 for dogs and mice, and the cell now
+      prints which values are within. The outcome, not_reproduced, is now established by its test, and
+      the notes and the conclusion are corrected.
+  - claim: table3-power-ratio
+    agrees: true
+    outcome: partially_reproduced
+    reason: Cell 47. The prose's "502 of the 705 rows" does not match the re-executed output, which
+      prints 493 of 693.
+    response: Outcome kept. Two runs on this machine print 502 of 705 again; the counts over all
+      evaluations differ between machines (235 complete evaluations here, 231 in the verifier's run)
+      while the primary values do not. The notes now give both counts, and the notebook and a deviation
+      state the machine dependence.
+  - claim: hrm-range
+    agrees: true
+    outcome: reproduced
+    reason: Cell 50. Cell 51 says human-bands and mouse-bands are not reproduced, but human-bands is now
+      recorded as reproduced.
+    response: Cell 51 corrected.
+  - claim: fig3a-vlf-lf-hr-power-law
+    agrees: true
+    outcome: not_reproduced
+    reason: Yes, under the stated rule (judge on the primary combination), which is stated and
+      reasonable. However fig3a, the G_VLF law in fig3d and the rat f_VLF-LF all rest on the primary's
+      human and mouse VLF Gaussians. These sit on the first non-zero bin (the mean-removal pile), with
+      their width set by the covariance floor (cells 25 and 26). The fig3a notes should say so. The
+      re-executed cell 53 prints 462 rows and 25 for the exponent alone, not 470 and 29.
+    response: The notes and the conclusion now say so, and cell 53 prints each mammal's primary VLF
+      Gaussian against the first non-zero bin and the floor (human mean 0.0133 Hz on a bin at 0.0120,
+      sd 0.0051 against a floor of 0.0035; mouse 0.0248 on 0.0247, sd 0.0073 against 0.0071). The
+      counts are this machine's (470 and 29, the same in two runs); the verifier's are now given beside
+      them.
+  - claim: fig3b-lf-hf-hr-power-law
+    agrees: true
+    outcome: not_reproduced
+    reason: Yes, under the stated rule. The count of 47 rows matching both values is correct; the 470
+      rows are 462 in the re-executed cell 53.
+    response: Outcome kept; the verifier's counts are given beside this machine's.
+  - claim: fig3c-hfup-hr-power-law
+    agrees: true
+    outcome: partially_reproduced
+    reason: Yes, under the stated rule. The 39 rows matching both values are correct; "221 the exponent
+      only" is 217 of 462 in the re-executed cell 53.
+    response: Outcome kept; the verifier's counts are given beside this machine's.
+  - claim: fig3d-f-gaussian-means-hr
+    agrees: true
+    outcome: not_reproduced
+    reason: Cell 56, with the same caveat for G_VLF (it rests on the VLF Gaussians on the first non-zero
+      bin). The re-executed cell prints 7, 30 and 142 of 231, not 7, 32 and 144 of 235.
+    response: The caveat is now in the notes and the conclusion; the verifier's counts are given beside
+      this machine's.
+  - claim: figs2-hf-peak-hr
+    agrees: true
+    outcome: not_reproduced
+    reason: Cell 59. The re-executed cell prints 462 rows, an exponent range of -3.266 to 0.833 and 19
+      under (b), not 470, -1.709 to 0.833 and 17.
+    response: Outcome kept; the verifier's numbers are given beside this machine's.
+  - claim: figs3-hr-bm-allometry
+    agrees: true
+    outcome: blocked
+    reason: blocked_by other with the stated reason (the article is published but could not be read) is
+      acceptable. I gave data_missing in round 1.
+    response: No change.
+  - claim: fig4a-c-cutoffs-bm-allometry
+    agrees: true
+    outcome: blocked
+    reason: As for figs3-hr-bm-allometry.
+    response: No change.
+  - claim: fig4d-f-gaussian-means-bm-allometry
+    agrees: true
+    outcome: blocked
+    reason: As for figs3-hr-bm-allometry.
+    response: No change.
+  - claim: quarter-power-allometry
+    agrees: true
+    outcome: blocked
+    reason: As for figs3-hr-bm-allometry.
+    response: No change.
+  - claim: hf-mean-in-respiratory-range
+    agrees: true
+    outcome: reproduced
+    reason: Cell 62. The re-executed cell prints 117 of 231, not 119 of the 235.
+    response: Outcome kept; the verifier's count is given beside this machine's.
+  - claim: mouse-lf-hf-separation
+    agrees: true
+    outcome: reproduced
+    reason: Cell 65. The re-executed cell prints 145 and 150 of 231, not 149 and 154 of 235.
+    response: Outcome kept; the verifier's counts are given beside this machine's.
+  - claim: rat-band-prediction
+    agrees: true
+    outcome: not_reproduced
+    reason: Cell 68, with the same VLF caveat (the rat f_VLF-LF rests on the primary's human and mouse
+      VLF Gaussians on the first non-zero bin). The re-executed cell prints 7 of 231.
+    response: The caveat is now in the notes and the conclusion; the verifier's count is given beside
+      this machine's.
+  - claim: mouse-window-length
+    agrees: true
+    outcome: not_reproduced
+    reason: Cell 71. The re-executed cell prints 2 of 233, not two of 237.
+    response: Outcome kept; the verifier's count is given beside this machine's.
+  - claim: figs4-hf-shift-with-size
+    agrees: true
+    outcome: reproduced
+    reason: Cell 74. The re-executed cell prints 127 and 132 of 231, not 130 and 136 of 235.
+    response: Outcome kept; the verifier's counts are given beside this machine's.

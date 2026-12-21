@@ -37,11 +37,14 @@ paper ran it. The paper does not give its peak height threshold, Welch settings,
 fitting, normalisation or how noise segments were left out, and links no code. Each is run under every
 reading the claims file names, with a normalisation by the sum of the bins and the exclusion of windows
 overlapping class-C segments added (384 evaluations), and the window mean removed in the primary
-combination as an assumption. One combination gives the human cutoffs, at the edge of tolerance; none
+combination as an assumption. One combination gives the human cutoffs, with the mean removed and at
+the edge of tolerance; none
 gives the dog, rabbit or mouse cutoffs together. Under the primary combination the human and mouse
 VLF Gaussians sit on the first non-zero frequency bin, where the mean removal puts a peak in most
 windows. Most outcomes after Table 1 rest on these readings. The claims built on "the cutoffs found
-here" are judged on the primary combination, with the other evaluations counted.
+here" are judged on the primary combination, with the other evaluations counted. The primary
+combination's values are the same on every machine tried, but the counts over all evaluations differ
+slightly between machines (235 evaluations with fits for all four mammals here, 231 on another).
 
 Checks made: SHA-256 of every file read against the version's list; durations and window counts
 against Tables S1 to S3; counts, medians and percentiles against Table 1; sampling rates and units in
