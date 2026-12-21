@@ -82,8 +82,16 @@ def read(files, path):
     """Bytes of a file at version 1, checked against its SHA-256."""
     row = files.set_index("path").loc[path]
     size, sha = _version1(row)
-    with _fs.open(row["download"] + f"?version={PIN_VERSION}", block_size=2**20, size=int(size)) as h:
-        b = h.read()
+    for attempt in range(4):  # OSF's file server answers 502 now and then; try again after a pause
+        try:
+            with _fs.open(row["download"] + f"?version={PIN_VERSION}", block_size=2**20, size=int(size)) as h:
+                b = h.read()
+            break
+        except Exception:
+            if attempt == 3:
+                raise
+            import time
+            time.sleep(10 * (attempt + 1))
     if hashlib.sha256(b).hexdigest() != sha:
         raise ValueError(f"SHA-256 mismatch for {path}")
     return b
@@ -241,11 +249,12 @@ PARAMS = ("pi", "beta", "alpha", "b")
 TERMS = ("intercept", "block2", "block3", "stim", "stim x block2", "stim x block3")
 
 
-def model_data(d, group, cost=False):
+def model_data(d, group, cost=False, stim_coding="01"):
     """Arrays for the RL model: one row per participant and block (s), 160 trials each.
 
     cost False: r is the feedback (-10, 0, 10); True: the feedback with the go-cost
-    (the claim's two readings of r)."""
+    (the claim's two readings of r). stim_coding "01": sham 0, active 1; "pm": -0.5 and 0.5
+    (the criterion's two codings of Stimulation)."""
     d = d.sort_values(["subj", "block", "trial"])
     subj = np.sort(d.subj.unique())
     sb = d.groupby(["subj", "block"], sort=True)
@@ -256,6 +265,8 @@ def model_data(d, group, cost=False):
     si = np.array([np.searchsorted(subj, k[0]) for k in keys])
     blk = np.array([k[1] for k in keys])
     st = np.asarray(pd.Series(group).loc[[k[0] for k in keys]].values, float)
+    if stim_coding == "pm":
+        st = st - 0.5
     X = np.column_stack([np.ones(len(keys)), blk == 2, blk == 3, st, st * (blk == 2), st * (blk == 3)]).astype(float)
     return dict(card=card, go=go, r=r, subj_index=si, X=X, n_subj=len(subj), keys=keys, subjects=subj)
 
@@ -357,6 +368,69 @@ def evidence_ratio(x):
     return np.inf if p == 1 else p / (1 - p)
 
 
+COEFS = ("block2", "block3", "stim", "stim x block2", "stim x block3")
+
+
+def coef_table(s):
+    """MC (posterior mean), 95% HDI and evidence ratios of every group-level coefficient
+    (paper, Computational modeling, last paragraph)."""
+    rows = []
+    for p in PARAMS:
+        w = np.asarray(s[p + "_w"]).reshape(-1, len(COEFS))
+        for i, term in enumerate(COEFS):
+            lo, hi = hdi(w[:, i])
+            er = evidence_ratio(w[:, i])
+            rows.append(dict(param=p, term=term, MC=w[:, i].mean(), lo=lo, hi=hi, excludes0=(lo > 0) or (hi < 0),
+                             ER_pos=er, ER_neg=1 / er if er > 0 else np.inf))
+    return pd.DataFrame(rows).set_index(["param", "term"])
+
+
+def pattern(t, param, want):
+    """Which terms have the paper's pattern: want[term] is +1 (HDI above zero), -1 (below zero) or
+    0 (HDI includes zero), the criterion's rule."""
+    sub = t.loc[param]
+    return {term: bool(sub.loc[term, "lo"] > 0 if v == 1 else sub.loc[term, "hi"] < 0 if v == -1
+                       else not sub.loc[term, "excludes0"]) for term, v in want.items()}
+
+
+def lmm_satterthwaite(df, formula, group):
+    """Linear mixed model with a random intercept per participant (REML, statsmodels), with
+    t tests on Satterthwaite degrees of freedom (criterion: "degrees of freedom by
+    Satterthwaite"; lmerTest's method).
+
+    The df of coefficient k is 2 (c'Cc)^2 / (g' A g), where C = (X'V^-1 X)^-1 is the
+    covariance of the fixed effects, g its derivative in the two variance parameters
+    (participant and residual variance) and A the inverse of the REML information
+    0.5 tr(P V_i P V_j) at the estimates."""
+    import warnings
+    import statsmodels.formula.api as smf
+    from scipy import stats
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        r = smf.mixedlm(formula, df, groups=df[group]).fit(reml=True)
+    X = np.asarray(r.model.exog)
+    gid = pd.factorize(df[group])[0]
+    Z = (gid[:, None] == np.arange(gid.max() + 1)[None, :]).astype(float)
+    th = np.array([float(r.cov_re.iloc[0, 0]), float(r.scale)])
+    Vd = [Z @ Z.T, np.eye(len(X))]
+    V = th[0] * Vd[0] + th[1] * Vd[1]
+    Vi = np.linalg.inv(V)
+    C = np.linalg.inv(X.T @ Vi @ X)
+    P = Vi - Vi @ X @ C @ X.T @ Vi
+    info = np.array([[0.5 * np.trace(P @ Vd[i] @ P @ Vd[j]) for j in range(2)] for i in range(2)])
+    A = np.linalg.inv(info)
+    dC = [C @ X.T @ Vi @ Vd[i] @ Vi @ X @ C for i in range(2)]
+    rows = []
+    for k, name in enumerate(r.model.exog_names):
+        var = C[k, k]
+        gk = np.array([dC[0][k, k], dC[1][k, k]])
+        dfk = 2 * var ** 2 / (gk @ A @ gk)
+        t = r.fe_params.iloc[k] / np.sqrt(var)
+        rows.append(dict(term=name, estimate=r.fe_params.iloc[k], se=np.sqrt(var), df=dfk, t=t,
+                         p=2 * stats.t.sf(abs(t), dfk)))
+    return pd.DataFrame(rows).set_index("term")
+
+
 # ---------------------------------------------------------------- EEG
 
 EEG = "01 Raw data/EEG/"
@@ -446,3 +520,32 @@ def theta(x, marker, baselines=("db", "percent", "subtract")):
         out[(name, "n_trials")] = int((sel & keep).sum())
         out[(name, "n_cues")] = int(sel.sum())
     return pd.Series(out)
+
+
+def response_lag(marker, beh):
+    """Lag of each Go response marker behind the cue marker of its trial, minus the task file's RT
+    (seconds), for a recording whose cue markers match its task file one to one. The response
+    marker is taken as the first non-cue marker after the cue on Go trials; NoGo trials have only
+    the feedback marker (checked in the notebook)."""
+    on = np.flatnonzero(np.isin(marker, list(CUE)))
+    oth = np.flatnonzero((marker > 0) & ~np.isin(marker, list(CUE)))
+    nxt = np.r_[on[1:], len(marker)]
+    n_ev = np.array([((oth > o) & (oth < e)).sum() for o, e in zip(on, nxt)])
+    first = np.array([oth[(oth > o)][0] if ((oth > o) & (oth < e)).any() else -1 for o, e in zip(on, nxt)])
+    go = beh.go.values == 1
+    lag = (first[go] - on[go]) / FS - beh.RT.values[go]
+    return lag, n_ev, go
+
+
+def mftheta_all(files, E, subjects):
+    """MFtheta by card for blocks 1 and 3 of every participant given (theta() on each recording;
+    the .easy file, or the EDF where there is no .easy)."""
+    rows = []
+    for s in subjects:
+        for b in (1, 3):
+            fmt = "easy" if isinstance(E.loc[(s, b)].get("easy"), str) else "edf"
+            x, mk, _ = (read_easy if fmt == "easy" else read_edf)(files, E.loc[(s, b), fmt])
+            rows.append(pd.concat([theta(x, mk), pd.Series({("subj", ""): s, ("block", ""): b})]))
+    out = pd.DataFrame(rows)
+    out[["subj", "block"]] = out[["subj", "block"]].astype(int)
+    return out.set_index(["subj", "block"])
