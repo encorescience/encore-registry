@@ -21,15 +21,21 @@ Where each method detail comes from:
 - p-values: the Supplementary Tables are sjPlot::tab_model output, which
   gives t tests on the residual degrees of freedom (n minus the number of
   fixed coefficients). The table's p-values agree with that (fMRI enjoyment
-  dance t = 1.56, p = 0.124: t on 73 df gives 0.123, the normal 0.119).
-  Satterthwaite tests (lmerTest's method) and Wald z tests are computed as
-  the other readings the claims file names. Kenward-Roger is not implemented
-  (stated as a deviation in the record).
+  dance t = 1.56, p = 0.124: t on 73 df gives 0.123, the normal 0.119). This
+  reading is not among the claims file's; it is added because the tables
+  match it. The claims file's three readings are all computed: Satterthwaite
+  t (lmerTest's method), Kenward-Roger t and Wald z.
+- Kenward-Roger follows pbkrtest, which emmeans calls (Kenward & Roger 1997):
+  an ML model is refitted by REML for the adjusted covariance Phi_A and the
+  P and W matrices, and the df of a contrast use the model's own covariance
+  as V0, as emmeans passes it (`Lb_ddf(L, unadjV, adjV)`). The notebook's
+  sanity cell checks it against the deposited emtrends df and Supplementary
+  Table 2b (df 63.16).
 - Post hoc tests follow the Rmd's emmeans calls: `pairwise ~ sync.c`
   (contrast averaged over the other factor), `pairwise ~ gaze.c*sync.c`
   (six pairs, Tukey), `pairwise ~ gaze.c|sync.c` (one contrast per level, no
-  adjustment needed) and `emtrends(..., specs = ~ sync.c + gaze.c)` slopes.
-  Degrees of freedom here are Satterthwaite's; emmeans uses Kenward-Roger.
+  adjustment needed) and `emtrends(..., specs = ~ sync.c + gaze.c)` slopes,
+  with Kenward-Roger df and covariance, emmeans' default for lmer models.
 - Nakagawa R2 as performance::r2_nakagawa: variance of the fixed-effect
   predictions (n - 1 denominator) over that plus the random-intercept
   variances and the residual variance.
@@ -72,6 +78,8 @@ FILES = {
                                             "2c1f5b69d230d07e2d758be536bb67e36f1c87ae615d3d205055cb24c7e749d9"),
     "fmri/aon_estimates.csv": ("https://osf.io/download/5gr3n/", 1, 8810,
                                "35f89d9baecc972b2d6dda7847598e06bf9471a0643fa212d70badf36bf4f547"),
+    "double_dancer_final.Rmd": ("https://osf.io/download/fmau6/", 2, 37282,
+                                "835b028dcc0ec6955f0fa0f7a5ea04fffa39614ed66089719c534f36eefb6cfe"),
     "fmri/tom_estimates.csv": ("https://osf.io/download/65719e90a0121a3423317b12/", 1, 4166,
                                "3d5d76f8954f7289290a7092f3d991c3b828a994a928a884c195cbae903dd3cd"),
 }
@@ -166,6 +174,16 @@ def load_roi(network):
     return r
 
 
+def without(df, sid):
+    """The fMRI data without one participant, with every scale()d column recomputed on the rest,
+    as the Rmd would compute it on a 19-participant file."""
+    d = df[df.sID != sid].copy()
+    for v in ["age", "dance", "liking", "togetherness"]:
+        if v + "_c" in d:
+            d[v + "_c"] = zscore(d[v])
+    return d
+
+
 # ---------------------------------------------------------------- linear mixed models
 
 def design(df, terms):
@@ -236,6 +254,7 @@ class LMM:
         self.vcov = self._vcov(np.r_[self.tau, self.sigma2])
         self.se = np.sqrt(np.diag(self.vcov))
         self._A = None
+        self._table = None
 
     def _V(self, varpar):
         return varpar[-1] * np.eye(self.n) + sum(t * Z @ Z.T for t, Z in zip(varpar[:-1], self.Z))
@@ -291,36 +310,107 @@ class LMM:
         denom = grad @ A @ grad
         return 2 * var ** 2 / denom if denom > 0 else np.inf
 
+    def reml_refit(self):
+        """The same model fitted by REML (itself when already REML), as pbkrtest refits an ML model."""
+        if self.reml:
+            return self
+        if getattr(self, "_reml", None) is None:
+            m = object.__new__(LMM)
+            m.__dict__.update({k: getattr(self, k) for k in ["data", "y", "X", "names", "Z", "groups", "n", "p"]})
+            m.reml = True
+            m._fit()
+            self._reml = m
+        return self._reml
+
+    def _kr_parts(self):
+        """Kenward-Roger pieces as pbkrtest::vcovAdj computes them, on the REML fit: the P_i
+        matrices, W (2 times the inverse of the expected information of the variances) and the
+        adjusted covariance Phi_A of the fixed effects. Kenward & Roger (1997), Biometrics 53."""
+        m = self.reml_refit()
+        if getattr(m, "_kr", None) is None:
+            G = [Z @ Z.T for Z in m.Z] + [np.eye(m.n)]
+            Vi = linalg.inv(m._V(np.r_[m.tau, m.sigma2]))
+            Phi = m.vcov
+            ViX = Vi @ m.X
+            Proj = Vi - ViX @ Phi @ ViX.T
+            P = [-(ViX.T @ Gi @ ViX) for Gi in G]
+            k = len(G)
+            PG = [Proj @ Gi for Gi in G]
+            IE2 = np.array([[np.sum(PG[i] * PG[j].T) for j in range(k)] for i in range(k)])
+            W = 2 * linalg.pinv(IE2)
+            U = np.zeros_like(Phi)
+            for i in range(k):
+                for j in range(k):
+                    Q = ViX.T @ G[i] @ Vi @ G[j] @ ViX
+                    U += W[i, j] * (Q - P[i] @ Phi @ P[j])
+            m._kr = dict(P=P, W=W, PhiA=Phi + 2 * Phi @ U @ Phi)
+        return m._kr
+
+    def kr_df(self, c):
+        """Kenward-Roger df of one contrast, as pbkrtest::Lb_ddf(L, V0, Vadj) with V0 this
+        model's covariance (emmeans passes the unadjusted one) and P, W from the REML fit."""
+        c = np.asarray(c, float)[None, :]
+        kr = self._kr_parts()
+        V0 = self.vcov
+        Theta = c.T @ c / (c @ V0 @ c.T)
+        TV = Theta @ V0
+        k = len(kr["P"])
+        u = [TV @ kr["P"][i] @ V0 for i in range(k)]
+        A1 = sum(kr["W"][i, j] * np.trace(u[i]) * np.trace(u[j]) for i in range(k) for j in range(k))
+        A2 = sum(kr["W"][i, j] * np.sum(u[i] * u[j].T) for i in range(k) for j in range(k))
+        q = 1
+        B = (A1 + 6 * A2) / (2 * q)
+        g = ((q + 1) * A1 - (q + 4) * A2) / ((q + 2) * A2)
+        den = 3 * q + 2 * (1 - g)
+        c1, c2, c3 = g / den, (q - g) / den, (q + 2 - g) / den
+        rho = ((1 - A2 / q) / (1 - c2 * B)) ** 2 * (1 + c1 * B) / (1 - c3 * B)
+        return 4 + (q + 2) / (q * rho - 1)
+
     def contrast(self, c, df="satterthwaite"):
-        """Estimate, SE, t, df and two-sided p of a linear combination of the fixed effects."""
+        """Estimate, SE, t, df and two-sided p of a linear combination of the fixed effects.
+        df: "satterthwaite" (lmerTest), "residual" (sjPlot), "wald" (normal) or "kr"
+        (Kenward-Roger with the adjusted covariance from the REML fit, as emmeans and
+        lmerTest compute it)."""
         c = np.asarray(c, float)
         est = c @ self.beta
         se = np.sqrt(c @ self.vcov @ c)
-        t = est / se
         if df == "satterthwaite":
             d = self.satterthwaite_df(c)
         elif df == "residual":
             d = self.n - self.p
+        elif df == "kr":
+            se = np.sqrt(c @ self._kr_parts()["PhiA"] @ c)
+            d = self.kr_df(c)
         else:
             d = np.inf
+        t = est / se
         return dict(estimate=est, se=se, t=t, df=d, p=2 * stats.t.sf(abs(t), d))
 
     def coef(self, term):
         return np.eye(self.p)[self.names.index(term)]
 
-    def table(self):
-        """Fixed effects with p-values under the three readings: residual-df t (sjPlot, the
-        paper's tables), Satterthwaite t (lmerTest) and Wald z."""
+    def table(self, kr=True):
+        """Fixed effects with p-values under four readings: residual-df t (sjPlot, the
+        paper's tables), Satterthwaite t (lmerTest), Kenward-Roger t (REML-based adjusted
+        covariance and df, pbkrtest) and Wald z."""
+        if getattr(self, "_table", None) is not None and (not kr or "p_kr" in self._table):
+            return self._table
         rows = []
         for i, nm in enumerate(self.names):
             c = np.eye(self.p)[i]
             r = self.contrast(c, "residual")
             ci = stats.t.ppf(0.975, r["df"]) * r["se"]
-            rows.append(dict(term=nm, estimate=r["estimate"], se=r["se"], t=r["t"],
-                             ci_low=r["estimate"] - ci, ci_high=r["estimate"] + ci,
-                             p_resid=r["p"], df_satt=self.satterthwaite_df(c),
-                             p_satt=self.contrast(c)["p"], p_wald=self.contrast(c, "wald")["p"]))
-        return pd.DataFrame(rows).set_index("term")
+            row = dict(term=nm, estimate=r["estimate"], se=r["se"], t=r["t"],
+                       ci_low=r["estimate"] - ci, ci_high=r["estimate"] + ci,
+                       p_resid=r["p"], df_satt=self.satterthwaite_df(c),
+                       p_satt=self.contrast(c)["p"])
+            if kr:
+                k = self.contrast(c, "kr")
+                row.update(df_kr=k["df"], p_kr=k["p"])
+            row["p_wald"] = self.contrast(c, "wald")["p"]
+            rows.append(row)
+        self._table = pd.DataFrame(rows).set_index("term")
+        return self._table
 
     def r2_nakagawa(self):
         vf = np.var(self.X @ self.beta, ddof=1)
@@ -359,15 +449,16 @@ CELL_NAMES = {(0.5, 0.5): "sync toward", (0.5, -0.5): "sync away", (-0.5, 0.5): 
               (-0.5, -0.5): "async away"}
 
 
-def pairwise_tukey(model, trend=None):
+def pairwise_tukey(model, trend=None, df="kr"):
     """All six pairwise contrasts of the four cells, Tukey-adjusted with the studentized range
-    on each contrast's Satterthwaite df (emmeans `pairwise ~ gaze.c*sync.c`)."""
+    on each contrast's df, Kenward-Roger ("kr", emmeans' default) or "satterthwaite"
+    (emmeans `pairwise ~ gaze.c*sync.c`)."""
     rows = []
     for i in range(4):
         for j in range(i + 1, 4):
             a, b = CELLS[i], CELLS[j]
             c = cell_vector(model, *a, trend) - cell_vector(model, *b, trend)
-            r = model.contrast(c)
+            r = model.contrast(c, df)
             r["p_tukey"] = stats.studentized_range.sf(abs(r["t"]) * np.sqrt(2), 4, r["df"])
             r["contrast"] = f"{CELL_NAMES[a]} - {CELL_NAMES[b]}"
             rows.append(r)
