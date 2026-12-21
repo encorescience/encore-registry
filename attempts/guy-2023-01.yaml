@@ -64,7 +64,8 @@ outcomes:
     taken per breath. All readings of the claims file were run. Reading B2 needs a hysteresis on flow
     (0.05 L/s), assumed here, because literal flow zero crossings number 82 to 123 per trial at 4 and
     8 cmH2O (median) against 14 to 15 breath starts. B1 does not use it, and the outcome is the same
-    under both. Hysteresis values of 0.02 and 0.1 L/s give the same outcomes.
+    under both. Hysteresis values of 0.02 and 0.1 L/s give the same outcomes for the pooled R2
+    claims, the only ones they were run for.
   - Only complete breaths, from one breath start to the next, are used; the stretch after the last
     start of each trial is left out (a standard choice).
 - claim: fig2-scaled-sum-r2
@@ -86,9 +87,9 @@ outcomes:
   notes: With B1, V1, P1, R2 is 0.774 with weight normalisation and 0.717 without. Over the combinations
     the values are 0.751 to 0.778 and 0.697 to 0.727, all within tolerance. Leaving out the 26 trials
     with little expiratory flow raises them to 0.792 to 0.815 and 0.753 to 0.772, and the value in L
-    is then within 0.69 +/- 0.069 in only 2 of 8 combinations, so the match to the paper's 0.69
-    depends on keeping those trials, as the claims file's pooling of every breath does. Without first
-    breaths the values are 0.759 to 0.782 and 0.710 to 0.736, and with the other hysteresis values
+    is then within 0.69 +/- 0.069 in only 2 of 8 combinations (B1, V1, P2 and B2, V1, P2, 0.792 per
+    kg and 0.753 in L), so the claim would still be reproduced without them, in 2 of 8 combinations
+    in place of 8 of 8. Without first breaths the values are 0.759 to 0.782 and 0.710 to 0.736, and with the other hysteresis values
     0.750 to 0.770 and 0.697 to 0.716, all within tolerance.
 - claim: weight-normalisation-improves
   outcome: reproduced
@@ -213,8 +214,13 @@ outcomes:
     (0.74, 0.84 and 0.77), so read as requiring all three levels together the claim would be
     partially reproduced. Under reading (b), the area in mm2, deep breathing has the largest loop at 4
     and 8 cmH2O (71.7 and 161.5 mm2) and normal breathing at ZEEP (17.2 mm2), and panting is never
-    the widest (4.7, 3.2 and 0.5 mm2). Which PEEP Figure 12 shows is asked of the paper's authors
-    under findings.
+    the widest (4.7, 3.2 and 0.5 mm2). Some mean-breath loops cross themselves (normal and deep at
+    ZEEP, normal at 4 cmH2O, and deep at 4 cmH2O under M1 with the chord closure), and loop_area
+    takes the absolute net signed area, which understates such loops. With the enclosed area
+    counting every part positive, width (a) gives 0.841, 0.151 and 0.059 at 4 cmH2O, 0.771, 0.298
+    and 0.067 at 8 cmH2O, and deep 0.044 against normal 0.161 at ZEEP (B1, M1), with the same
+    per-PEEP verdicts under all combinations and both closures. Which PEEP Figure 12 shows is asked
+    of the paper's authors under findings.
   deviations:
   - The paper does not say which PEEP Figure 12 shows (its legend names none). Assumed here, PEEP
     reading (ii) of the claims file, "each of the three", means each level taken in turn as the one
@@ -223,8 +229,9 @@ outcomes:
     all three levels together it would be partially reproduced. In round 1 this outcome was
     partially_reproduced under the second reading.
   - Loop areas are computed on the mean breath closed by a straight chord (shoelace formula), and as
-    a variant on the mean breath with its end gap removed as a linear drift (a standard choice). The
-    verdicts are the same.
+    a variant on the mean breath with its end gap removed as a linear drift (a standard choice). As a
+    second variant, width (a) uses the enclosed area with each part of a self-crossing loop counted
+    positive (integral of the absolute winding number, a standard choice). The verdicts are the same.
 - claim: fig13-normal-ratio-falls-with-peep
   outcome: reproduced
   notebook: reproduce_guy_2023.ipynb
@@ -260,7 +267,8 @@ outcomes:
     normal 1.35, 1.06 and 0.86, and deep 1.01, 0.89 and 0.84. Panting's IQR of subject medians is the
     widest at all three PEEP levels under three combinations (B1, P1, 4.04, 1.95 and 2.91). Under B2,
     P2 it is the widest at two levels, since at 4 cmH2O it is 1.11 against 1.36 for normal breathing.
-    The IQRs drop infinite subject medians (up to two per level, panting at 4 and 8 cmH2O). With
+    The IQRs drop infinite subject medians (up to two per level, all in panting, at 4 and 8 cmH2O
+    under B1, P1, at 0, 4 and 8 cmH2O under B2, P1, and at 4 cmH2O under B2, P2). With
     them kept as the largest values the panting IQR is 4.04, 2.53 and 3.81 (B1, P1), the widest at
     all three levels under the same three combinations, and under B2, P2 the widest at two (1.04
     against 1.36 at 4 cmH2O).
@@ -309,9 +317,9 @@ findings:
   output: finding-subject16-trial
 - kind: format_error
   severity: minor
-  statement: The raw files end with rows whose time is negative (147 rows at -1.483 s in subject 3's
-    0 cmH2O normal file) and whose chest and abdominal circumference is 108 mm, a placeholder value
-    and not a measurement. The time column is not monotonic, and the first samples are irregularly
+  statement: All 269 raw files in units end with 146 to 149 rows (about 1.5 s) whose time is negative
+    (-1.465 to -1.5 s; 147 rows at -1.483 s in subject 3's 0 cmH2O normal file) and whose chest and
+    abdominal circumference is 108 mm, a placeholder value and not a measurement. The time column is not monotonic, and the first samples are irregularly
     spaced (0, 0.005, 0.017 s).
   notebook: reproduce_guy_2023.ipynb
   output: finding-raw-time
@@ -334,7 +342,8 @@ findings:
 - kind: metadata_error
   severity: minor
   statement: The README gives 65 s recordings for normal and deep breathing and 35 s for panting.
-    Subject 2's three normal breathing trials are 125 s (12500 raw samples; 112 to 121 s processed).
+    Subject 2's three normal breathing trials are 125 s (12500 raw samples each; 112 to 121 s
+    processed).
     The processed file of subject 8's 4 cmH2O panting trial keeps only 6.6 s of a 35 s recording.
   notebook: reproduce_guy_2023.ipynb
   output: finding-subject2-long
@@ -419,7 +428,7 @@ verifications:
       are 0.792 to 0.815 per kg and 0.753 to 0.772 in L, and the value in L is within tolerance in only
       2 of 8 combinations. The outcome is kept, because the claims file pools every breath, as it says
       the paper's Figures 1 to 5 do; the notes, the conclusion and the summary now say that the match
-      to 0.69 depends on keeping these trials. The finding about these trials (number 1) is corrected,
+      to 0.69 depends on keeping these trials (an overstatement, corrected in round 2). The finding about these trials (number 1) is corrected,
       since it had said that inspiratory volumes were not affected.
   - claim: weight-normalisation-improves
     agrees: true
@@ -509,7 +518,7 @@ verifications:
       reproduced; the wording is ambiguous and the notebook did not report per-PEEP verdicts for the
       full ordering. Problem 2 (not affecting a conclusion) is that mean breaths do not close (end gap
       up to 3.4 mm under M2), so the chord the shoelace formula adds could matter for the small normal
-      and deep loops at ZEEP.
+      and deep loops at ZEEP. M1 has gaps under 1 mm and gives the same verdicts.
     response: Outcome changed to reproduced, marked as resting on an assumption. The claims file's
       criterion asks for the ordering under one combination of readings, and the paper does not say
       which PEEP Figure 12 shows, so reading (ii) is now taken as each level in turn. The notebook now
@@ -554,11 +563,234 @@ verifications:
     agrees: true
     outcome: reproduced
     reason: Reading (a), ZEEP, the median is 1.28 to 1.35, with 22 of 29 subjects above 1, in 4 of 4.
-      Reading (b) fails at 8 cmH2O (cell 74).
+      Reading (b) fails at 8 cmH2O (cell 74). Problem 4 (not affecting a conclusion) is that every
+      trial's first breath starts at sample 0 and the notebook never checks that the processed files
+      begin at an inspiration; if they do not, about 269 of roughly 6000 breaths are partial.
     response: No change. Problem 4 of the report (whether each file begins at an inspiration) bears on
       all claims and is answered here. A sanity cell now prints the first InspInd value (1 in all 269
       trials), the flow at the first sample, and its range over the first 0.5 s (above 0.05 L/s in 268
       of 269 trials), and the first breath's V1 and chest expansion against its trial's median (median
       ratios 1.045 and 1.082). This is consistent with files that begin at an inspiration; leaving out
-      each trial's first breath changes no outcome (sensitivity table). The verifier found no place
+      each trial's first breath changes no outcome of the pooled R2 claims, the only ones it was run
+      for (sensitivity table; corrected in round 2). The verifier found no place
       where the claims file misreads the paper (problem 9), so no question was added.
+- date: '2026-12-21'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 2. The full executed notebook after the round-1 revision, the helper module
+    cpapbreath.py, the claims file, the README and the attempt record, with the paper's full text,
+    as committed before the verifier-2 run (commit 9a954ba9 adds the report). Its report is
+    transcripts/guy-2023/verifier-2-report.md. No finding in the record was rated critical, so there
+    was no critical finding to review; the verifier said finding 1, rated major, is rated right. Its points on
+    findings 1, 4 and 6 and on the README are answered in those texts, with new outputs in cells 16
+    (all 269 raw files), 18 (subject 2's three raw recordings) and 19 (trials under 1%). The two gaps
+    it found in the round-1 reasons (problem 4, and M1 end gaps under 1 mm) are filled.
+  results:
+  - claim: table1-cohort-link
+    agrees: true
+    outcome: reproduced
+    reason: The report agrees with all 21 outcomes and raises no point on this claim.
+    response: No change.
+  - claim: fig1-single-tape-poor
+    agrees: true
+    outcome: reproduced
+    reason: The report agrees with all 21 outcomes and raises no point on this claim.
+    response: No change.
+  - claim: fig3-scaled-sum-weight-r2
+    agrees: true
+    outcome: reproduced
+    reason: The 0.05 L/s value for B2 is an assumption, but B1 gives an independent reading and 0.02
+      and 0.1 L/s were run as variants (cell 30), so it needs no assumption flag. The Summary's
+      statement that literal flow zero crossings at 4 and 8 cmH2O number in the hundreds per trial
+      does not match cell 6, which gives medians of 82 and 122.5.
+    response: The Summary and the helper module's docstring now give the medians, 82 and 122.5 per
+      trial against 14 to 15 breath starts. The hysteresis deviation now says the other values were
+      run for the pooled R2 claims only. Outcome unchanged.
+  - claim: fig2-scaled-sum-r2
+    agrees: true
+    outcome: reproduced
+    reason: The report agrees with all 21 outcomes and raises no point on this claim.
+    response: No change.
+  - claim: unscaled-sum-r2
+    agrees: true
+    outcome: reproduced
+    reason: The statement that the match to the paper's 0.69 depends on keeping the flagged trials
+      (cell 43, notes, round-1 response, Summary) overstates the case. Without them, B1 V1 P2 and B2
+      V1 P2 give 0.792 per kg and 0.753 in L (cell 30), both within tolerance, and the criterion
+      needs only one combination. The claim would still be reproduced, in 2 of 8 combinations in
+      place of 8 of 8. This is a wording error; the outcome is right.
+    response: The conclusion (cell 43), the notes and the Summary now say that the claim would still
+      be reproduced without the flagged trials, in 2 of 8 combinations (B1, V1, P2 and B2, V1, P2,
+      0.792 per kg and 0.753 in L) in place of 8 of 8. The round-1 response is marked as corrected.
+      Outcome unchanged.
+  - claim: weight-normalisation-improves
+    agrees: true
+    outcome: reproduced
+    reason: The report agrees with all 21 outcomes and raises no point on this claim.
+    response: No change.
+  - claim: fig3-offset
+    agrees: true
+    outcome: reproduced
+    reason: Passes under reading (a) only; reading (b) fails, as the record says. This is a reading
+      the claims file defines, so it needs no assumption flag.
+    response: No change.
+  - claim: fig5-subject-specific
+    agrees: true
+    outcome: reproduced
+    reason: The report's general point applies. The text says that leaving out each trial's first
+      breath and the other hysteresis values change no outcome, but the sensitivity table reruns
+      only the pooled R2 claims (fig1, fig3, fig2, unscaled-sum-r2 and
+      weight-normalisation-improves), not this one.
+    response: The README, the Summary, the record and the sensitivity cell now say that these
+      variants were run for the pooled R2 claims only. No variant was added for this claim. Outcome
+      unchanged.
+  - claim: fig4a-women-less-variable
+    agrees: true
+    outcome: reproduced
+    reason: The report's general point applies. The text says that leaving out each trial's first
+      breath and the other hysteresis values change no outcome, but the sensitivity table reruns
+      only the pooled R2 claims (fig1, fig3, fig2, unscaled-sum-r2 and
+      weight-normalisation-improves), not this one. Round-1 point 7 is resolved (residual SD over
+      mean scaled sum 0.574 for women against 0.609 for men, cell 55).
+    response: The README, the Summary, the record and the sensitivity cell now say that these
+      variants were run for the pooled R2 claims only. No variant was added for this claim. Outcome
+      unchanged.
+  - claim: fig4b-asthmatics-differ
+    agrees: true
+    outcome: reproduced
+    reason: The report's general point applies. The text says that leaving out each trial's first
+      breath and the other hysteresis values change no outcome, but the sensitivity table reruns
+      only the pooled R2 claims (fig1, fig3, fig2, unscaled-sum-r2 and
+      weight-normalisation-improves), not this one.
+    response: The README, the Summary, the record and the sensitivity cell now say that these
+      variants were run for the pooled R2 claims only. No variant was added for this claim. Outcome
+      unchanged.
+  - claim: fig4c-vapers-lower-expansion
+    agrees: true
+    outcome: reproduced
+    reason: The report's general point applies. The text says that leaving out each trial's first
+      breath and the other hysteresis values change no outcome, but the sensitivity table reruns
+      only the pooled R2 claims (fig1, fig3, fig2, unscaled-sum-r2 and
+      weight-normalisation-improves), not this one. Round-1 point 6, subject 8 in the vaper group,
+      is resolved.
+    response: The README, the Summary, the record and the sensitivity cell now say that these
+      variants were run for the pooled R2 claims only. No variant was added for this claim. Outcome
+      unchanged.
+  - claim: fig6-8-consistent-within-subject
+    agrees: true
+    outcome: reproduced
+    reason: The report's general point applies. The text says that leaving out each trial's first
+      breath and the other hysteresis values change no outcome, but the sensitivity table reruns
+      only the pooled R2 claims (fig1, fig3, fig2, unscaled-sum-r2 and
+      weight-normalisation-improves), not this one.
+    response: The README, the Summary, the record and the sensitivity cell now say that these
+      variants were run for the pooled R2 claims only. No variant was added for this claim. Outcome
+      unchanged.
+  - claim: fig8-panting-dominance-varies
+    agrees: true
+    outcome: reproduced
+    reason: The report's general point applies. The text says that leaving out each trial's first
+      breath and the other hysteresis values change no outcome, but the sensitivity table reruns
+      only the pooled R2 claims (fig1, fig3, fig2, unscaled-sum-r2 and
+      weight-normalisation-improves), not this one. Round-1 point 5, the 0/0 and infinite ratios, is
+      resolved.
+    response: The README, the Summary, the record and the sensitivity cell now say that these
+      variants were run for the pooled R2 claims only. No variant was added for this claim. Outcome
+      unchanged.
+  - claim: fig9-11-amplitude-by-breath-type
+    agrees: true
+    outcome: reproduced
+    reason: The report's general point applies. The text says that leaving out each trial's first
+      breath and the other hysteresis values change no outcome, but the sensitivity table reruns
+      only the pooled R2 claims (fig1, fig3, fig2, unscaled-sum-r2 and
+      weight-normalisation-improves), not this one.
+    response: The README, the Summary, the record and the sensitivity cell now say that these
+      variants were run for the pooled R2 claims only. No variant was added for this claim. Outcome
+      unchanged.
+  - claim: fig9-11-panting-chest-lags
+    agrees: true
+    outcome: reproduced
+    reason: The report's general point applies. The text says that leaving out each trial's first
+      breath and the other hysteresis values change no outcome, but the sensitivity table reruns
+      only the pooled R2 claims (fig1, fig3, fig2, unscaled-sum-r2 and
+      weight-normalisation-improves), not this one.
+    response: The README, the Summary, the record and the sensitivity cell now say that these
+      variants were run for the pooled R2 claims only. No variant was added for this claim. Outcome
+      unchanged.
+  - claim: fig12-loops-wider-in-active
+    agrees: true
+    outcome: reproduced
+    reason: The only outcome marked as resting on an assumption. The assumption is stated in the
+      deviation, in cell 83 and in the Summary, and it is reasonable; the paper does not say which
+      PEEP Figure 12 shows, and the criterion asks for the ordering under one combination, so taking
+      each PEEP in turn as the one shown is defensible. Round-1 points 1 and 2 are resolved. A minor
+      caveat, new this round, is that loop_area takes the absolute value of the net signed area, so
+      a loop that crosses itself in a figure eight would partly cancel. This could make the small
+      deep loop at ZEEP (0.017) look narrower than it is, but it does not touch the 4 and 8 cmH2O
+      verdicts the outcome rests on.
+    response: Added cb.self_crossings and cb.enclosed_area (the area with every part of a loop
+      counted positive, the integral of the absolute winding number) and printed both in cell 82.
+      Loops do cross themselves, normal and deep at ZEEP and normal at 4 cmH2O in every combination,
+      and deep at 4 cmH2O under M1 with the chord closure; at 8 cmH2O none does under M1. With the
+      enclosed area, width (a) gives 0.841, 0.151 and 0.059 at 4 cmH2O, 0.771, 0.298 and 0.067 at 8
+      cmH2O, and deep 0.044 against normal 0.161 at ZEEP (B1, M1), and the per-PEEP verdicts are the
+      same in all combinations and both closures. The notes, a deviation, cells 81 and 83 and the
+      Summary say so. Outcome unchanged.
+  - claim: fig13-normal-ratio-falls-with-peep
+    agrees: true
+    outcome: reproduced
+    reason: The report's general point applies. The text says that leaving out each trial's first
+      breath and the other hysteresis values change no outcome, but the sensitivity table reruns
+      only the pooled R2 claims (fig1, fig3, fig2, unscaled-sum-r2 and
+      weight-normalisation-improves), not this one.
+    response: The README, the Summary, the record and the sensitivity cell now say that these
+      variants were run for the pooled R2 claims only. No variant was added for this claim. Outcome
+      unchanged.
+  - claim: fig14-deep-more-chest
+    agrees: true
+    outcome: reproduced
+    reason: The report's general point applies. The text says that leaving out each trial's first
+      breath and the other hysteresis values change no outcome, but the sensitivity table reruns
+      only the pooled R2 claims (fig1, fig3, fig2, unscaled-sum-r2 and
+      weight-normalisation-improves), not this one.
+    response: The README, the Summary, the record and the sensitivity cell now say that these
+      variants were run for the pooled R2 claims only. No variant was added for this claim. Outcome
+      unchanged.
+  - claim: fig14-deep-spread-grows-with-peep
+    agrees: true
+    outcome: reproduced
+    reason: The report's general point applies. The text says that leaving out each trial's first
+      breath and the other hysteresis values change no outcome, but the sensitivity table reruns
+      only the pooled R2 claims (fig1, fig3, fig2, unscaled-sum-r2 and
+      weight-normalisation-improves), not this one.
+    response: The README, the Summary, the record and the sensitivity cell now say that these
+      variants were run for the pooled R2 claims only. No variant was added for this claim. Outcome
+      unchanged.
+  - claim: fig15-panting-more-abdominal
+    agrees: true
+    outcome: reproduced
+    reason: The report's general point applies. The text says that leaving out each trial's first
+      breath and the other hysteresis values change no outcome, but the sensitivity table reruns
+      only the pooled R2 claims (fig1, fig3, fig2, unscaled-sum-r2 and
+      weight-normalisation-improves), not this one. Cell 63 and the notes say infinite subject
+      medians occur in panting at 4 and 8 cmH2O (under P1), but cell 97 also shows one at ZEEP under
+      B2, P1 and one at 4 cmH2O under B2, P2. The verdicts are unaffected.
+    response: Cell 63 and the notes now list where infinite subject medians occur, as cell 97 counts
+      them, at 4 and 8 cmH2O under B1, P1, at 0, 4 and 8 cmH2O under B2, P1, and at 4 cmH2O under
+      B2, P2. The README, the Summary, the record and the sensitivity cell now say that these
+      variants were run for the pooled R2 claims only. No variant was added for this claim. Outcome
+      unchanged.
+  - claim: normal-abdomen-exceeds-chest
+    agrees: true
+    outcome: reproduced
+    reason: The report's general point applies. The text says that leaving out each trial's first
+      breath and the other hysteresis values change no outcome, but the sensitivity table reruns
+      only the pooled R2 claims (fig1, fig3, fig2, unscaled-sum-r2 and
+      weight-normalisation-improves), not this one. Round-1 point 4 is mostly resolved (cell 8,
+      first InspInd is 1 in all 269 trials, flow exceeds 0.05 L/s within 0.5 s in 268), but only the
+      R2 claims were rerun without first breaths. The record's round-1 reasons put problem 4 only in
+      the author's response under this claim, not in any reason.
+    response: Problem 4 of round 1 is now in the round-1 reason of this claim, and the round-1
+      response says the first-breath variant was run for the pooled R2 claims only. The README, the
+      Summary, the record and the sensitivity cell now say that these variants were run for the
+      pooled R2 claims only. No variant was added for this claim. Outcome unchanged.

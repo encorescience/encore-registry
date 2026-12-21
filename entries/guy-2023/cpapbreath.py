@@ -17,8 +17,8 @@ Where each parameter comes from:
   crossings from negative to positive: claims file, opening comment. For B2 a
   crossing counts only when expiratory flow fell below -EPS_FLOW since the last
   start and inspiratory flow then exceeds +EPS_FLOW. EPS_FLOW = 0.05 L/s is an
-  assumption: the literal crossing count at 4 and 8 cmH2O is in the hundreds
-  per trial, from flow noise near zero, so a literal reading does not delimit
+  assumption: the literal crossing count at 4 and 8 cmH2O is 82 and 122.5 per
+  trial (medians), against 14 to 15 breath starts, from flow noise near zero, so a literal reading does not delimit
   breaths (shown in the notebook). Only complete breaths, from one start to
   the next, are used (a standard choice; the stretch after the last start is
   cut by the end of the file).
@@ -37,6 +37,8 @@ Where each parameter comes from:
   peak-to-trough amplitude, a peak time or a loop area (a standard choice).
 - Loop closure: loop_area closes a mean breath with a straight chord; close_loop
   removes the end gap as a linear drift (a standard choice, run as a variant).
+  self_crossings counts where a loop crosses itself, and enclosed_area counts every part
+  of such a loop as positive area (a standard choice, run as a variant).
 - B2 hysteresis EPS_FLOW is also run at 0.02 and 0.1 L/s in the notebook.
 - Table 1 of the paper (TABLE1) is the paper's published subject table, used
   only to link its subject numbers to the dataset's (claim table1-cohort-link).
@@ -182,6 +184,32 @@ def read_raw(subject, trial, sums, adc=False):
     """One file of raw-data/ (units, or ADC counts when adc=True)."""
     path = f"raw-data/{subject:02d}/CPAP2022_Subjecct{subject}_{trial}{'_raw' if adc else ''}.csv"
     return pd.read_csv(io.BytesIO(read_bytes(path, sums)))
+
+
+RAW_RE = re.compile(r"raw-data/(\d+)/CPAP2022_Subjecct\d+_(\d)cmH2O_(norm|deep|pant)\.csv")
+
+
+def _raw_one(item):
+    path, sums = item
+    m = RAW_RE.fullmatch(path)
+    df = pd.read_csv(io.BytesIO(read_bytes(path, sums)))
+    t = df.iloc[:, 0].to_numpy()
+    neg = t < 0
+    first_neg = int(np.argmax(neg)) if neg.any() else len(t)
+    return {"subject": int(m[1]), "peep": int(m[2]), "type": m[3], "path": path, "rows": len(t),
+            "negative-time rows": int(neg.sum()), "negative rows at end": bool(neg[first_neg:].all()),
+            "negative time s": float(t[neg].min()) if neg.any() else np.nan,
+            "seconds at end": int(neg.sum()) / FS,
+            "Chest 108 at negative": int((df["Chest [mm]"][neg] == 108).sum()),
+            "Abd 108 at negative": int((df["Abd [mm]"][neg] == 108).sum())}
+
+
+def raw_summary(sums, workers=8):
+    """One row per raw file in units (raw-data/, not the ADC files): row count and the rows
+    with negative time."""
+    paths = sorted(p for p in sums if RAW_RE.fullmatch(p))
+    with ThreadPoolExecutor(workers) as ex:
+        return pd.DataFrame(list(ex.map(_raw_one, [(p, sums) for p in paths])))
 
 
 # ---------------------------------------------------------------- breaths
@@ -363,3 +391,39 @@ def loop_area(x, y):
     start, shoelace formula, absolute value."""
     x, y = np.append(x, x[0]), np.append(y, y[0])
     return float(abs(np.sum(x[:-1] * y[1:] - x[1:] * y[:-1])) / 2.0)
+
+
+def self_crossings(x, y):
+    """Number of points where the closed curve (x, y) crosses itself (segments that are not
+    neighbours and intersect). A loop that crosses itself, a figure eight, has parts of
+    opposite sign that cancel in loop_area."""
+    x, y = np.append(x, x[0]), np.append(y, y[0])
+    p, r = np.c_[x[:-1], y[:-1]], np.c_[np.diff(x), np.diff(y)]
+    n = len(p)
+    i, j = np.triu_indices(n, 2)
+    keep = ~((i == 0) & (j == n - 1))
+    i, j = i[keep], j[keep]
+    cross = r[i, 0] * r[j, 1] - r[i, 1] * r[j, 0]
+    d = p[j] - p[i]
+    ok = cross != 0
+    t = np.where(ok, (d[:, 0] * r[j, 1] - d[:, 1] * r[j, 0]) / np.where(ok, cross, 1), -1)
+    u = np.where(ok, (d[:, 0] * r[i, 1] - d[:, 1] * r[i, 0]) / np.where(ok, cross, 1), -1)
+    return int(np.sum(ok & (t >= 0) & (t < 1) & (u >= 0) & (u < 1)))
+
+
+def enclosed_area(x, y, n=400):
+    """Area enclosed by the closed curve (x, y) with each part counted positive: the
+    integral of the absolute winding number, on an n x n grid over the curve's range.
+    Equal to loop_area for a loop that does not cross itself."""
+    x, y = np.append(x, x[0]), np.append(y, y[0])
+    gx = np.linspace(x.min(), x.max(), n + 1)
+    gy = np.linspace(y.min(), y.max(), n + 1)
+    cx, cy = (gx[:-1] + gx[1:]) / 2, (gy[:-1] + gy[1:]) / 2
+    px, py = np.meshgrid(cx, cy)
+    w = np.zeros(px.shape)
+    for k in range(len(x) - 1):
+        a = np.arctan2(y[k] - py, x[k] - px)
+        b = np.arctan2(y[k + 1] - py, x[k + 1] - px)
+        w += (b - a + np.pi) % (2 * np.pi) - np.pi
+    w = np.rint(w / (2 * np.pi))
+    return float(np.abs(w).sum() * (gx[1] - gx[0]) * (gy[1] - gy[0]))

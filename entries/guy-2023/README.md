@@ -44,11 +44,12 @@ tapes, by the breath-wise relation of tidal volume with tape expansion with the 
 shifted (within trials, R2 0.556 unshifted, 0.052 or less shifted) and by the lag of flow against
 the rate of change of circumference; recordings deposited twice (none); and the start of each processed file, which is consistent
 with a start at inspiration (flow rises above 0.05 L/s within the first 0.5 s in 268 of 269
-trials; leaving out each trial's first breath changes no outcome). The cells tagged
+trials; leaving out each trial's first breath changes no outcome of the pooled R2 claims, the only
+ones it was run for). The cells tagged
 `finding-...` show the problems found: the paper's subject numbering differs from the dataset's
-after the excluded subject; expiratory flow is near zero in 26 of 269 trials, and in 12 of them the inspiratory volumes are
-inflated as well; the raw files end
-with rows of negative time; `subject-info.csv` is an Excel workbook; the README's file and column
+after the excluded subject; expired volume is under 20% of the inspired volume in 26 of 269 trials, and in 12 of them the inspiratory volumes are
+inflated as well; all 269 raw unit files end
+with about 1.5 s of rows of negative time; `subject-info.csv` is an Excel workbook; the README's file and column
 names differ from the files'; some trials are longer or shorter than described; and the type of
 use is missing for three smokers or vapers.
 
