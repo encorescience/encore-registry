@@ -56,7 +56,8 @@ outcomes:
   notes: Sample size F(1,20) = 83.21, p = 1.4e-08; true cluster number F(3,60) = 15.13, p = 1.9e-07
     (Greenhouse-Geisser epsilon 0.80, p = 2.4e-06); interaction F(3,60) = 0.89, p = 0.449. Distance
     2.36 cm at 10 and 1.93 cm at 70 samples, lower at 70 in all 21 participants. These equal the
-    code's printed afex output.
+    code's printed afex output (83.2133, 15.1263 and 0.8945; R Anova and Posthoc.ipynb cell 12, printed
+    in the notebook's code passages cell); the paper prints the second F as 15.12.
 - claim: fig1c-moments-track-samples
   outcome: reproduced
   notebook: reproduce_teng_2026.ipynb
@@ -64,7 +65,9 @@ outcomes:
   notes: All 21 participants have positive slopes for the mean, SD and skewness under both readings of
     detail B; one-sample t-tests of the slopes against 0 give p < 1e-10 for each moment (mean slopes
     0.96, 0.72, 0.53 with one slope over all trials; 0.96, 0.66, 0.52 per sample size). The
-    per-sample-size t values equal those the code prints.
+    per-sample-size t values for the mean and SD equal those the code prints (57.43, 18.58, 52.52,
+    9.71; Exp1/Analysis.ipynb cell 11, printed in the notebook); for skewness they are 11.04 and 9.86
+    against the code's 11.04 and 9.92, as the skewness here is analytic and the code's numeric.
   deviations:
   - Reported moments are analytic mixture moments (detail C); the code's numeric skewness agrees
     (correlation 0.9998).
@@ -76,8 +79,9 @@ outcomes:
   notes: With one slope per participant (detail B reading a, listed first), mean - sd 0.238 (Tukey 95%
     CI 0.133 to 0.343, Tukey p = 3.7e-05) and sd - skew 0.192 (0.060 to 0.324, p = 0.004). With slopes
     per sample size and sample size as a factor (reading b, the code's aov_ez), mean - sd 0.302 (0.181
-    to 0.423, t(20) = 6.30) and sd - skew 0.138 (0.028 to 0.249, t(20) = 3.17, Tukey p = 0.013), the
-    paper's numbers. Both readings are within tolerance.
+    to 0.423, t(20) = 6.30) and sd - skew 0.138 (0.028 to 0.249, t(20) = 3.17, Tukey p = 0.013), close
+    to the paper's t(20) = 6.29 and 3.21, p = 0.012, with intervals that round to the paper's. Both
+    readings are within tolerance.
   deviations:
   - The post hoc tests follow the paper's code (Exp1/R Anova and Posthoc.ipynb, emmeans on the afex
     model, Tukey over 3 levels, df 20), reimplemented as paired t-tests with Tukey-adjusted p and
@@ -115,7 +119,8 @@ outcomes:
   output: claim:exp1-gaussian-three-clusters
   measured: 3.038
   notes: Reading (a), both sample sizes, 3.038 +- 0.556; reading (b), 70 samples, 3.463 +- 0.677; both
-    within 3.03 +- 0.55. The code computes reading (a).
+    within 3.03 +- 0.55. The code computes reading (a) (Exp1/Analysis.ipynb cell 28 prints 3.038360 and
+    SD 0.555589, printed in the notebook).
 - claim: exp1-four-clusters-underreported
   outcome: reproduced
   notebook: reproduce_teng_2026.ipynb
@@ -152,7 +157,8 @@ outcomes:
   output: claim:exp2-twin-trials-more-consistent
   measured: [0.0295, 0.0872]
   notes: Reading (a), all pairs as the code builds them, 0.0295 (t(19) = 2.27, p = 0.035, 95% CI
-    0.002 to 0.057) and 0.0872 (t(19) = 5.21, p = 5.0e-05, CI 0.052 to 0.122), the paper's numbers.
+    0.002 to 0.057) and 0.0872 (t(19) = 5.21, p = 5.0e-05, CI 0.052 to 0.122), close to the paper's
+    t(19) = 2.25 and 5.19, CI 0.00 to 0.05 and 0.05 to 0.12, not equal to them.
     Reading (b), one random partner per twin, 1,000 draws, gives 0.0391 to 0.0399 and 0.0953 to 0.0961
     over the claim's seed and the four offsets, p 0.0054 to 0.0070 and below 3e-05; the outcome is the
     same under all five seeds.
@@ -235,8 +241,9 @@ outcomes:
     in two experiments. In Experiments 1 and 2 DEE beats Distorted Only (p = 0.002 each). Per
     Experiment 3 scale group, DEE has the lowest mean delta AIC in the 1x group (7.17 against 7.67)
     and Distorted Only in the 5x group (7.93 against 9.94), neither difference significant (Wilcoxon
-    p = 0.67 and 0.87); the criterion is applied to the pooled Experiment 3 fits, as Figure S6 plots
-    them.
+    p = 0.67 and 0.87). In the 5x group neither DEE nor Distorted Only is significantly better than the
+    CRP (Wilcoxon p = 0.167 for each); in the 1x group both are (p = 0.018 and 0.0077). The criterion
+    is applied to the pooled Experiment 3 fits, as Figure S6 plots them.
   deviations:
   - Deposited fits (detail F reading a); no refit.
   - Wilcoxon tests as Figure S6.ipynb (each model's delta AIC against the CRP's, Experiment 3 pooled);
@@ -294,6 +301,18 @@ outcomes:
     correlation signs and the sample-size direction), so the outcome is partial. The simulated reports
     are aligned with their trials; in Experiment 2 the simulated mean is closer to its own trial's
     sample mean than to its twin's on 2094 of 2240 trials (0.0107 against 0.0947 screen heights).
+    Both verification rounds would rate the claim not reproduced; the outcome verified in round 1 is
+    kept and a change to not reproduced is proposed (see proposed).
+  proposed:
+    outcome: not_reproduced
+    reason: The criterion says only when the claim is reproduced and, unlike those of fig3d,
+      fig3c-expansion and fig4c, gives no rule for a partial outcome. The part that fails is the
+      quantitative agreement, 20 of 34 means within 2 SEM (58.8% against 80%), and it fails under all
+      three agreement rules on the SD and skewness slopes of Experiment 1 and the SD slope of
+      Experiment 2, the moments the paper's sentence names. The two parts that hold (correlation signs
+      and the sample-size direction) do not make the claim's quantitative agreement hold in part. The
+      analysis is the notebook's fig3efg section (agreement table, the two variant rules and the
+      alignment check); no new analysis was needed.
   deviations:
   - The deposited simulations are used (10 per trial, `pred_*_m` in the ablation pickles, the arrays
     Visualize DEE.ipynb plots); no new simulation was run. Their trial order follows the code's data
@@ -389,9 +408,11 @@ findings:
   statement: In Experiments 4 to 7, 384 trials of the design are absent from the trial tables (134,
     148, 59 and 43; up to 37 for one participant) with no note in the READMEs. The response times stop
     at 4.95 s, which suggests trials without a response within a 5 s limit were dropped. In
-    Experiments 4 and 5 the fixation onsets around each gap are further apart than the absent trials
-    alone would make them (median ratio 1.19 and 1.23 of (missing + 1) median gaps, about 4 to 5 s
-    extra), so the absent trials were presented and then removed. Experiments 6 and 7 keep responses
+    Experiments 4 and 5 every gap in the trial indices spans at least 0.85 and 0.78 times (missing + 1)
+    median gaps between trials, where trials never run would leave about 1 / (missing + 1) of that, 0.5
+    or less, so the absent trials were presented and then removed. At the median the gap is 1.19 and
+    1.23 times (missing + 1) median gaps, about 4 to 5 s extra, though not at every gap (lower
+    quartiles 1.02 and 1.03). Experiments 6 and 7 keep responses
     up to 6.9 s and have no onset times, so the tables do not show why their trials are absent.
   notebook: reproduce_teng_2026.ipynb
   output: finding-missing-trials
@@ -413,8 +434,10 @@ findings:
   output: claim:exp1-density-error-below-permutation
 - kind: code_mismatch
   statement: The permutation test behind "p < 0.001 for each participant" (Experiment 1) runs 5 shuffles
-    in the paper's code (Exp1/Analysis.ipynb), which cannot give a p value below 0.2. With 10,000
-    shuffles every participant has p = 0.0001, so the conclusion holds.
+    in the paper's code (Exp1/Analysis.ipynb), which cannot support it, as the smallest p 5 shuffles allow
+    is 0.167 by the (count + 1) / (shuffles + 1) formula, and the code's own count can return 0, which
+    with 5 shuffles says nothing about p < 0.001. With 10,000 shuffles every participant has p =
+    0.0001, so the conclusion holds.
 - kind: code_mismatch
   statement: The deposited Experiment 3 model fits and simulations cover 13 trials per participant and
     sample size, the 12 main trials and a practice trial, while the behavioural analyses use the main
@@ -698,3 +721,242 @@ verifications:
       per position equal the legend''s n and sum to 1296.'
     response: The conclusion of this section was a copy of the fig5 conclusion and has been rewritten
       for this claim. Outcome unchanged.
+- date: '2026-12-21'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 2. The full executed notebook with the conclusions and the summary, the helper
+    module teng.py, the claims file and this attempt record (after the round-1 revision), with the
+    paper's full text. Its report is transcripts/teng-2026/verifier-2-report.md. No finding is rated
+    critical, so none was reviewed as one.
+  results:
+  - claim: methods-participants
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with the stated outcome. Round-1 problem 6 (missing trials) is resolved for Exp 4
+      and 5 (Cell 6); for Exp 6 and 7 the cause remains unknown, and the record says so. Cell 6 shows
+      the onset claim holds for the median gap (ratios 1.19 and 1.23) but not for each gap, the lower
+      quartile being 1.02 to 1.03 and the minimum 0.78 to 0.85. Cell 5 and the README say the data
+      have no time stamps, but Cell 6 uses fixation onsets from Exp 4 and 5; the point is that there
+      is no cross-clock alignment, and it should say so.
+    response: Finding 1 and the Summary now give the minimum, median and lower quartile of the gap
+      ratio, and say what every gap shows (each spans at least 0.78 to 0.85 of the time of the absent
+      trials plus one, where trials never run would leave half that or less) and what only the median
+      gap shows (the 4 to 5 s extra). Cell 5 and the README now say that no alignment across clocks
+      applies and that the fixation onsets of Experiments 4 and 5 are used only to time the gaps.
+      Outcome unchanged.
+  - claim: exp1-density-error-below-permutation
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with the stated outcome. Cell 16 says "The paper's own code ran 5 shuffles, which
+      cannot give p < 0.001", but Cell 15 prints that the smallest attainable p is 0.167 by this
+      formula and 0 by the code's, so the code can return p = 0; the accurate wording is "cannot
+      support". Finding 4's "cannot give a p value below 0.2" is contradicted the same way.
+    response: Cell 16 and finding 4 now say the 5 shuffles cannot support p < 0.001, giving 0.167 by
+      the (count + 1) / (shuffles + 1) formula and noting that the code's count can return 0. Outcome
+      unchanged.
+  - claim: fig1b-emd-decreases-with-samples
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with the stated outcome. Cell 19 and the fig1b notes cite the code's own output
+      ("equal the code's printed afex output"), which Cell 10 does not print, so the claim cannot be
+      checked. The notebook prints the paper's F as 15.12 against the reproduced 15.13.
+    response: The code passages cell now prints the code's afex output (R Anova and Posthoc.ipynb cells
+      12 and 13, 83.2133, 15.1263 and 0.8945). Cell 19 and the notes now cite it and say that the paper
+      prints 15.12 where the code's output gives 15.13. Outcome unchanged.
+  - claim: fig1c-moments-track-samples
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with the stated outcome. Cell 22 and the fig1c notes cite the code's own output
+      ("the same t values as its printed output"), which Cell 10 does not print, so the claim cannot be
+      checked.
+    response: The code passages cell now prints the code's t-tests (Exp1/Analysis.ipynb cell 11). They
+      showed the statement was not exact. The mean and SD t values are equal (57.43, 18.58, 52.52,
+      9.71), and the skewness ones are 11.04 and 9.86 against the code's 11.04 and 9.92, because the
+      skewness here is analytic. Cell 22 and the notes now say this. Outcome unchanged.
+  - claim: fig1c-slopes-fall-with-moment-order
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with the stated outcome. Cell 25 says "matching the paper's printed t, p and
+      intervals", but for SD - skew Cell 24 gives t = 3.17 against the paper's 3.21; the values are
+      within tolerance but do not match.
+    response: Cell 25 and the notes now say the values are close to the paper's, not equal (t 6.30
+      against 6.29 and 3.17 against 3.21, Tukey p 0.013 against 0.012, intervals that round to the
+      paper's). Outcome unchanged.
+  - claim: exp1-mostly-two-or-three-clusters
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with the stated outcome.
+    response: No change.
+  - claim: fig1d-more-clusters-with-more-samples
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with the stated outcome.
+    response: No change.
+  - claim: fig1d-gaussian-overclustered-at-70
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with the stated outcome. Round-1 problem 11 is resolved; Cell 33 now gives Cohen's d
+      of 0.744, 0.667 and 0.513.
+    response: No change.
+  - claim: exp1-gaussian-three-clusters
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with the stated outcome. Cell 37 cites numbers from the code's own output
+      ("Exp1/Analysis.ipynb, 3.038 and SD 0.556"), which Cell 10 does not print, so the claim cannot be
+      checked.
+    response: The code passages cell now prints Exp1/Analysis.ipynb cell 28 (3.038360 and SD 0.555589,
+      reported_k averaged per participant with one true cluster). Cell 37 and the notes cite it.
+      Outcome unchanged.
+  - claim: exp1-four-clusters-underreported
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with the stated outcome.
+    response: No change.
+  - claim: fig1e-clusters-barely-overlap
+    agrees: true
+    outcome: reproduced
+    reason: Agrees; the outcome rests on the claims file's 10% threshold, which is the reader's own
+      choice, and the notes and conclusions state it.
+    response: No change; the threshold is the claims file's, which the notes say.
+  - claim: fig1g-exp2-replicates
+    agrees: true
+    outcome: reproduced
+    reason: Agrees; it rests on the claims file's 10% threshold, and its overlap part holds only under
+      detail E reading (b). The code's own measure gives 10.4% (Cell 45). The README table drops the
+      Summary's caveat "(overlap under reading (b) only)" from the Exp 2 row.
+    response: The README row now carries the caveat. Outcome unchanged.
+  - claim: exp2-twin-trials-more-consistent
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with the stated outcome. Cell 49 says "the paper's t, p and intervals to two
+      decimals", but Cell 48 gives t = 2.27 and 5.21 (paper 2.25 and 5.19) and CI upper bounds 0.057
+      and 0.122 (paper 0.05 and 0.12).
+    response: Cell 49 and the notes now say the values are close to the paper's, not equal, giving
+      both. Outcome unchanged.
+  - claim: exp2-same-number-54-percent
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with the stated outcome. Cell 52 says "the paper's 10.3 matches the SD with ddof 0
+      (10.43%)"; Cell 51 prints 10.43, which is not 10.3.
+    response: Cell 52 now says the paper's 10.3 is closer to the SD with ddof 0 than with ddof 1 but
+      equals neither. Outcome unchanged.
+  - claim: fig2b-numeric-overclustering
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with the stated outcome. The Exp 3 ANOVA design is now printed (Cell 10).
+    response: No change.
+  - claim: fig2b-no-scale-effect-on-cluster-number
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with the stated outcome.
+    response: No change.
+  - claim: fig2c-distance-scales-with-distribution
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with the stated outcome; round-1 problem 5 is documented as a finding.
+    response: No change.
+  - claim: exp3-numeric-more-clusters-than-visual
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with the stated outcome.
+    response: No change.
+  - claim: fig3d-dee-best-model
+    agrees: true
+    outcome: reproduced
+    reason: Agrees; all model claims use the deposited fits, simulations and refits (detail F reading
+      (a)), and check consistency with the deposited fits, not an independent refit (point 9).
+    response: No change; the deviations say a refit was not run and why.
+  - claim: figs6-crp-variants-not-better
+    agrees: true
+    outcome: not_reproduced
+    reason: Agrees. Round-1 point 1 is resolved; Cell 71 adds the per-group table and the outcome
+      stands on the pooled fits. A new observation, in the 5x group DEE is not significantly better
+      than the CRP (p = 0.167, Cell 71).
+    response: The result cell and the notes now add the 5x-group observation, with the 1x group for
+      comparison. Outcome unchanged.
+  - claim: fig3c-expansion-decays-weights-distorted
+    agrees: true
+    outcome: reproduced
+    reason: Agrees; round-1 point 4 is settled by Cell 10 apart from the Cell 73 method text "so r is
+      not constrained to be positive, unlike Table S1's 'log-space'", left over from round 1, which
+      contradicts Cell 10 (bound [0, 10]) and Cell 75. Claims-file issue, reported and not corrected,
+      the claim says r is "positive by construction" from Table S1's log space, while the deposited
+      code uses log_alpha[1] directly as r, bounded to [0, 10]; the verifier could not open Table S1.
+    response: Cell 73 now says r is not made positive by the log transform Table S1 lists and is
+      non-negative by the fit's bound. Table S1 (supplement page 10) marks the decay rate r as
+      log-space, so the claims file reads the paper correctly and no question is asked; the difference
+      is the code's and is recorded as finding 8. Outcome unchanged.
+  - claim: fig3c-relative-prior-width-one-third
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agrees; the code's units are now shown in Cell 10 (round-1 point 3 resolved). The outcome
+      depends on the claims file's tolerance of +-0.033 on "roughly one third", the reader's own
+      choice, which is now referred to a reader.
+    response: No change; the question to a reader stands in questions/teng-2026.yaml.
+  - claim: fig3efg-dee-reproduces-behavior
+    agrees: false
+    outcome: not_reproduced
+    reason: The criterion says only "Reproduced when [three conditions]"; unlike fig3d, fig3c-expansion
+      and fig4c, it gives no rule for a partial outcome. The failed condition is the quantitative
+      agreement, 20 of 34 comparisons (58.8%), Cell 80. The SD and skewness slopes in Exp 1 and the SD
+      slope in Exp 2 fail under all three agreement rules (Cell 80), and those are the moments the
+      paper's quote names ("but also in the moments"). The record states this disagreement correctly.
+    response: The verified outcome, partially reproduced, is kept, as round 2 may not change it, and a
+      change to not reproduced is proposed under proposed. The criterion has no partial condition,
+      and the part that fails is the quantitative one on the moments the quote names. The analysis
+      behind it is the notebook's existing fig3efg section. The result cell, the Summary and the
+      README say a change is proposed.
+  - claim: figs7-parameter-recovery
+    agrees: true
+    outcome: reproduced
+    reason: Agrees; it checks the deposited refits, not an independent refit (point 9).
+    response: No change.
+  - claim: fig4b-recognition-bias-two-three
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with the stated outcome.
+    response: No change.
+  - claim: figs8a-accuracy-rises-with-samples
+    agrees: true
+    outcome: reproduced
+    reason: Agrees; it holds only under the log2 N readings (Cell 89), which the criterion allows
+      ("under one reading"). The README table's figs8a row lacks "(log2 readings)".
+    response: The README row now says "(log2 readings)". Outcome unchanged.
+  - claim: exp7-lures-chosen-over-gaussian
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with the stated outcome. Cell 93 says "the paper's numbers", but the trimodal lure
+      has t = 3.16 and p = 0.0024 (Cell 92) where the paper gives 3.13 and 0.003.
+    response: Cell 93 now says both are within tolerance and close to the paper's t and p, not equal,
+      giving both. Outcome unchanged.
+  - claim: exp5-exp6-lures-chosen-over-gaussian
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with the stated outcome.
+    response: No change.
+  - claim: exp4-bimodal-lure-not-significant
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with the stated outcome.
+    response: No change.
+  - claim: fig4c-dee-explains-recognition
+    agrees: true
+    outcome: reproduced
+    reason: Agrees; round-1 point 10 is documented in the notes. It rests on the deposited fits (point
+      9).
+    response: No change.
+  - claim: fig5-exp8-prefers-dee-lure
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with the stated outcome.
+    response: No change.
+  - claim: exp8-experimental-above-control
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with the stated outcome.
+    response: No change.
+  - claim: fig5b-bias-from-first-trial
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with the stated outcome.
+    response: No change.
