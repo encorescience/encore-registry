@@ -16,7 +16,7 @@ authors' R code. It holds no fMRI images, so the whole-brain findings cannot be 
 | Behavioural: the 2012 and 2023 samples do not differ in results | Partially reproduced (assumption) |
 | fMRI ratings: synchrony raises enjoyment; gaze only marginal | Reproduced |
 | fMRI ratings: enjoyment and togetherness associated | Partially reproduced (assumption) |
-| fMRI ratings: synchrony and gaze raise togetherness, no interaction | Partially reproduced |
+| fMRI ratings: synchrony and gaze raise togetherness, no interaction | Reproduced |
 | fMRI ratings: covariates of togetherness | Partially reproduced |
 | fMRI ratings: variance explained, 45.5% and 63.7% | Reproduced |
 | AON: gaze effects in 12 ROIs, synchrony effects in 4, age in right STS, left IFG interaction | Reproduced |
