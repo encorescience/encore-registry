@@ -319,7 +319,13 @@ def oneway_model_contrast(Y, j, ref, alternative="less"):
 
 def mixed_oneway_F(d: pd.DataFrame, level_col: str):
     """Reading (b) of exp3-isi-effect: linear mixed model with an observer random intercept,
-    Wald F test of the condition (statsmodels), with the residual df of the balanced design."""
+    Wald F test of the condition (statsmodels). statsmodels gives no Satterthwaite or
+    Kenward-Roger df, so the denominator df is computed from the data: the number of
+    observations less the rank of the design with observer and condition as fixed effects.
+    For a random-intercept model the condition effect is a within-observer contrast, so its
+    Satterthwaite and Kenward-Roger df are this residual df when every observer has every
+    level; `complete` says whether that holds. On complete data the F equals the
+    repeated-measures ANOVA's, so readings (a) and (b) of the claims file coincide."""
     import statsmodels.formula.api as smf
     m = smf.mixedlm(f"threshold ~ C({level_col})", d, groups="observer").fit(reml=True)
     names = [x for x in m.fe_params.index if x.startswith("C(")]
@@ -327,9 +333,13 @@ def mixed_oneway_F(d: pd.DataFrame, level_col: str):
     b = m.fe_params[names].values
     V = m.cov_params().loc[names, names].values
     F = float(b @ np.linalg.solve(V, b)) / k
-    n = d["observer"].nunique()
-    df2 = (n - 1) * k
-    return dict(F=F, df1=k, df2=df2, p=stats.f.sf(F, k, df2))
+    X = pd.get_dummies(d[["observer", level_col]].astype(str), drop_first=True).astype(float)
+    X.insert(0, "const", 1.0)
+    df2 = int(len(d) - np.linalg.matrix_rank(X.values))
+    complete = bool((d.groupby(["observer", level_col]).size() == 1).all()
+                    and d.groupby("observer").size().nunique() == 1
+                    and d.groupby("observer").size().iloc[0] == d[level_col].nunique())
+    return dict(F=F, df1=k, df2=df2, p=stats.f.sf(F, k, df2), complete=complete, n_obs=len(d))
 
 
 # --- model results ---------------------------------------------------------------------------
@@ -371,6 +381,32 @@ def code_windows(z=None) -> dict:
     for m in re.finditer(r"thisConditionName=='(\w+)':.*?templateTime1 = stepDuration\*(\d+)", src, re.S):
         out[m.group(1)] = 20.0 * int(m.group(2))
     return out
+
+
+def code_window_audit(z=None) -> pd.DataFrame:
+    """Per condition of PreviewSims.py: the step of the first frame showing the vernier in
+    `ShapeList` (step k is k x 20 ms), the window the code sets, and its source lines, so that
+    the windows can be read against the paper's "generally 20 to 100 ms after vernier onset"."""
+    z = z or model_zip()
+    L = _txt(z, "OSFfiles/PreviewSims.py").split("\n")
+    rows = []
+    for i, l in enumerate(L):
+        m = re.match(r"\s*if thisConditionName=='(\w+)':", l)
+        if not m:
+            continue
+        block = L[i + 1:i + 5]
+        shapes = next(b for b in block if "ShapeList" in b)
+        shapes = re.findall(r"'(\w+)'", shapes)
+        onset = next((s for s, x in enumerate(shapes) if "ernier" in x or x.endswith("V")), None)
+        t1 = next(b.strip() for b in block if b.strip().startswith("templateTime1"))
+        t2 = next(b.strip() for b in block if b.strip().startswith("templateTime2"))
+        k1 = int(re.search(r"stepDuration\*(\d+)", t1).group(1))
+        k2 = int(re.search(r"stepDuration\*(\d+)", t2).group(1))
+        rows.append(dict(condition=m.group(1), line=i + 1, vernier_onset_ms=20 * onset,
+                         window_ms=f"{20 * k1}-{20 * (k1 + k2)}",
+                         window_from_onset_ms=f"{20 * (k1 - onset)}-{20 * (k1 + k2 - onset)}",
+                         templateTime1=t1.split("#")[0].strip(), templateTime2=t2.split("#")[0].strip()))
+    return pd.DataFrame(rows)
 
 
 def evidence_from_steps(cond, t1, z=None) -> float:

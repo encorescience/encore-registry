@@ -28,7 +28,7 @@ LAMINART simulation code with one simulated trial per condition.
 | Exp. 4: effect of the intermediate frame | Reproduced |
 | Exp. 4: Cubes and Rectangles frames keep uncrowding | Reproduced |
 | Exp. 4: Triangles and Central-Rectangle frames keep uncrowding | Reproduced |
-| Exp. 4: Scrambled Cubes and Lines frames abolish it (rests on an assumption) | Reproduced |
+| Exp. 4: Scrambled Cubes and Lines frames abolish it | Not reproduced |
 | Exp. 4: Table 1 pairwise comparisons | Reproduced |
 | Exp. 4: model evidence correlates with thresholds (r = -0.81) | Reproduced |
 
@@ -38,13 +38,16 @@ reasoning and the differences from the paper's method.
 The three partial outcomes come from numbers the paper prints that the data do not give: the
 Rectangles and Cubes values of one Experiment 1 test appear exchanged, Experiment 2's
 interaction F matches its design main effect, and Experiment 3's ANOVA F(7, 64) matches no
-repeated-measures analysis. The attempt record, with the reasons and the differences from the
+repeated-measures analysis. The one claim not reproduced is a claim of absence: the paper's
+own test, which the data reproduce to its printed t and d, gives Scrambled Cubes an FDR-adjusted
+p of 0.047, which the paper prints as 0.05 and calls not significant. The attempt record, with the reasons and the differences from the
 paper's method, is [`attempts/morea-2025-01.yaml`](../../attempts/morea-2025-01.yaml).
 
 Checks made on the data: the SHA-256 of every file against the target list; observer and
 condition counts against the paper; threshold ranges against the PEST cap; the earlier versions of
 `EXP3.csv` and `OSFfiles.zip` against the pinned ones; the deposited model evidence against the
-contrast scores and the window of the simulation code. The files hold no time series, so there is
+contrast scores and the window of the simulation code, whose windows and GIF scaling are
+printed line by line. The files hold no time series, so there is
 no clock to check.
 
 - `reproduce_morea_2025.ipynb`: the analysis. It runs in under a minute.
