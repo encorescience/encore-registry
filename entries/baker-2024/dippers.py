@@ -80,6 +80,25 @@ def read_csv(name):
     return pd.read_csv(io.BytesIO(read_bytes(name)))
 
 
+# The paper's analysis code at the commit the claims file read, for printing the chunks the
+# ports follow beside the ports (it supplies no data).
+QMD_URL = ("https://raw.githubusercontent.com/bakerdh/colourdippers/"
+           "ae68dfafb1731516c6ed313553322cd62c57178c/manuscript.qmd")
+QMD_SHA256 = "0f183556d074fd77bcb5bdb936989853c771b1ceede075537b1db2d2bf756853"
+
+
+def qmd_chunk(name):
+    """Text of the R chunk `name` of manuscript.qmd at the pinned commit, with line numbers."""
+    with urllib.request.urlopen(QMD_URL, timeout=60) as r:
+        data = r.read()
+    if hashlib.sha256(data).hexdigest() != QMD_SHA256:
+        raise ValueError("sha256 mismatch for manuscript.qmd")
+    lines = data.decode().splitlines()
+    start = next(i for i, l in enumerate(lines) if l.startswith("```{r " + name + ","))
+    end = next(i for i in range(start + 1, len(lines)) if lines[i].startswith("```"))
+    return "\n".join(f"{i + 1:5d}  {lines[i]}" for i in range(start, end + 1))
+
+
 def osf_listing():
     """Current OSF Storage listing (path -> attributes) from the public API, all pages."""
     def get(url):
@@ -235,10 +254,12 @@ def _discriminate(p, ped, cond, max_steps):
 
 def discriminate(p, ped, cond, max_steps=200000):
     """qmd discriminate: step the increment up by 0.1 until the Stage 2 difference reaches k,
-    then down by 0.001 until it is at or below k, exactly as the R loops (a NaN difference ends
-    a loop, as the comparison is false). The R loops have no limit (the qmd setup notes that the
-    simplex "sometimes gets stuck"); here a loop that runs past max_steps returns NaN, which the
-    error function turns into 999, as qmd errorfit does for NA."""
+    then down by 0.001 until it is at or below k, as the R loops. Where the difference is NaN
+    the two differ: here the comparison is false and the loop ends, while R's `while (NA)` stops
+    with an error, which would end that start's fit (and the code's foreach run). The R loops
+    have no limit (the qmd setup notes that the simplex "sometimes gets stuck"); here a loop that
+    runs past max_steps returns NaN, which the error function turns into 999, as qmd errorfit
+    does for NA."""
     return _discriminate(np.asarray(p, float), float(ped), int(cond), int(max_steps))
 
 

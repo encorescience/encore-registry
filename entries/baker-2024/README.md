@@ -17,7 +17,7 @@ fits (psignifit), the simplex fits of the two-stage model, and the hierarchical 
 | Facilitation and handle slopes per stimulus | Reproduced |
 | Chromatic dichoptic slopes 1.3 and 1.21 | Reproduced |
 | Psychometric slopes in Experiment 1 (beta around 4, 1.3, and 4 to 8 dichoptic) | Not reproduced |
-| Threshold elevation pattern in Experiment 2 | Reproduced (assumption) |
+| Threshold elevation pattern in Experiment 2 | Partially reproduced |
 | Psychometric slopes in Experiment 2 (3.42, 5.38, 2.83) | Reproduced |
 | Disc dippers like achromatic gratings, summation 1.49 | Reproduced |
 | Disc dichoptic slopes not super-steep | Reproduced |
@@ -26,8 +26,8 @@ fits (psignifit), the simplex fits of the two-stage model, and the hierarchical 
 | Simplex fit exponents for S-(L+M) (p 16.01, q 11.56, m 1.13) | Partially reproduced |
 | Bayesian omega posteriors overlap 1 (MAP 0.98, 1.05, 0.95, 0.87) | Reproduced |
 | Stage 1 exponent m between 1 and 1.4 | Reproduced |
-| Weaker disc suppression due to one participant (P7) | Reproduced (assumption) |
-| Cross-pathway weights in Experiment 2 (L-M target, S-(L+M) mask 1.11) | Reproduced |
+| Weaker disc suppression due to one participant (P7) | Partially reproduced |
+| Cross-pathway weights in Experiment 2 (L-M target, S-(L+M) mask 1.11) | Reproduced (depends on the Experiment 1 seed) |
 | Model predicts a swan function for same-chromaticity masks | Reproduced |
 
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the
@@ -38,7 +38,7 @@ The attempt record, with the reasons and the differences from the paper's method
 
 - `reproduce_baker_2024.ipynb`: data checks, psychometric fits and the claims on thresholds,
   slopes and simplex fits (about 8 minutes).
-- `bayesian_models.ipynb`: the hierarchical Bayesian models of Experiments 1 to 3 (about 35
+- `bayesian_models.ipynb`: the hierarchical Bayesian models of Experiments 1 to 3 (about 30
   minutes, mostly sampling).
 - `dippers.py`: reading the files at their pinned versions, the psychometric fits, and the
   two-stage model with its threshold search and error function, ported from the paper's code.
