@@ -238,54 +238,47 @@ outcomes:
   - The code sets no seed for its 100 random starts; the claim's seed is used, with four more.
   - The thresholds fitted are from psignifit 4.3 (see fig4a-achromatic-summation).
 - claim: table1-simplex-s-exponents
-  outcome: partially_reproduced
+  outcome: not_reproduced
   seed_sensitive: true
   notebook: reproduce_baker_2024.ipynb
   output: claim:table1-simplex-s-exponents
   measured:
-  - 19.963
-  - 11.901
-  - 1.069
-  notes: Under the claim's seed the S-(L+M) fit has p 19.963 (outside 16.01 +/- 1.601), q 11.901
-    and m 1.069 (both within tolerance); p and q exceed those of every other data set and m is the
-    lowest. Under the other four seeds p is 8.868, 17.884, 10.245 and 8.213, q 4.525, 1.775, 6.497
-    and 1.998, m 1.125, 1.034, 1.147 and 1.088, at RMSE 1.453 to 1.497 dB; none has the three values
-    within tolerance and three of them lose the order (those are not reproduced). To separate the
-    seed from the psignifit version, the same five seeds were run on the mean thresholds the
-    code deposited (which differ from these by up to 0.905 dB, at the S-(L+M) dichoptic point that
-    differs by 2.68 dB for P3) - p 7.675, 7.216, 12.049, 9.527 and 11.142, q 2.364, 1.864, 6.037,
-    4.972 and 5.688, m 1.104, 1.101, 1.091, 1.123 and 1.099, at RMSE 1.448 to 1.468 dB, with 1 to 3
-    of 100 starts within 0.01 dB of the best; none within tolerance, the order holding under 2 of
-    5. The spread comes from the random starts under either set of thresholds; the thresholds move
-    where a given seed lands. The code's own fits (simplexfits.RData) behave the same way - its
-    best S-(L+M) fit (RMSE 1.459 dB, p 16.01, q 11.56, m 1.126, Table 1's values) came from 1 of
-    its 100 starts, and its next best (1.484 dB) has p 5.44, q 2.16 and m 1.165. With a
-    line-by-line port of pracma::nelder_mead, the code's optimiser, from the same starts, the
-    median RMSE of the 100 starts on the deposited thresholds is 1.554 to 1.558 dB under the five
-    seeds, against 1.554 for the code's own 100. On this attempt's thresholds the port gives under
-    the claim's seed p 11.795, q 2.221 and m 1.055 (RMSE 1.474 dB), only m within tolerance and q
-    below the achromatic fit's; under the other seeds p 20.0, 17.98, 19.25 and 20.0, q 16.0, 2.52,
-    12.80 and 13.16, none with all three within tolerance, the order holding under 3 of 5. On the
-    deposited thresholds one seed of five (697956593) gives p 16.261, q 11.621 and m 1.116, the
-    paper's values, and the order holds under 3 of 5. The outputs cannot tell whether the error
-    surface has many near-equal minima or the optimiser stops short of the minimum; either way p
-    and q depend on which start reaches the lowest error. m stays between 1.034 and 1.147 under
-    every seed, both optimisers and both sets of thresholds.
+  - 11.795
+  - 2.221
+  - 1.055
+  notes: With a line-by-line port of pracma::nelder_mead, the optimiser of the paper's code, from
+    the claim seed's starts on this attempt's thresholds, the S-(L+M) fit has p 11.795 (outside
+    16.01 +/- 1.601), q 2.221 (outside 11.56 +/- 1.156) and m 1.055 (within 1.13 +/- 0.113), at RMSE
+    1.474 dB. q is below the q of every other data set (4.14, 6.61 and 4.26 in the scipy fits of the
+    same seed), so the order fails through q; p is above every other data set's and m is the lowest.
+    The port behaves like the code's optimiser - the median RMSE of its 100 starts on the deposited
+    thresholds is 1.554 to 1.558 dB under the five seeds, against 1.554 for the code's own 100. Under
+    the other four seeds the port gives p 20.0, 17.98, 19.25 and 20.0, q 16.0, 2.52, 12.80 and 13.16,
+    none with all three values within tolerance, the order holding under 3 of 5. On the deposited
+    thresholds one seed of five (697956593) gives p 16.261, q 11.621 and m 1.116, the paper's values,
+    and the order holds under 3 of 5. With scipy's Nelder-Mead, used for the other simplex fits,
+    the claim's seed gives p 19.963, q 11.901 and m 1.069 (q and m within tolerance, the order
+    holding), and the other four seeds p 8.868, 17.884, 10.245 and 8.213, q 4.525, 1.775, 6.497 and
+    1.998, m 1.125, 1.034, 1.147 and 1.088, at RMSE 1.453 to 1.497 dB; none has the three values
+    within tolerance and three of them lose the order. On the mean thresholds the code deposited
+    (which differ from these by up to 0.905 dB, at the S-(L+M) dichoptic point that differs by 2.68
+    dB for P3) scipy gives p 7.675, 7.216, 12.049, 9.527 and 11.142, q 2.364, 1.864, 6.037, 4.972
+    and 5.688, m 1.104, 1.101, 1.091, 1.123 and 1.099, at RMSE 1.448 to 1.468 dB, with 1 to 3 of 100
+    starts within 0.01 dB of the best; none within tolerance, the order holding under 2 of 5. The
+    spread comes from the random starts under either set of thresholds; the thresholds move where a
+    given seed lands. The code's own fits (simplexfits.RData) behave the same way - its best S-(L+M)
+    fit (RMSE 1.459 dB, p 16.01, q 11.56, m 1.126, Table 1's values) came from 1 of its 100 starts,
+    and its next best (1.484 dB) has p 5.44, q 2.16 and m 1.165. The outputs cannot tell whether the
+    error surface has many near-equal minima or the optimiser stops short of the minimum; either way
+    p and q depend on which start reaches the lowest error. m stays between 1.034 and 1.147 under
+    every seed, both optimisers and both sets of thresholds. The outcome was partially reproduced,
+    from the scipy fit, until round 3 of the verification agreed with the change.
   deviations:
-  - As for table1-simplex-fits (scipy Nelder-Mead, the claim's seed for the starts).
-  proposed:
-    outcome: not_reproduced
-    reason: The criterion takes the values from the fit of table1-simplex-fits, which the paper's
-      code makes with pracma::nelder_mead. This attempt replaced it with scipy's Nelder-Mead, a
-      recorded deviation. A line-by-line port of pracma's function, added in round 2, behaves like
-      the code's optimiser (median RMSE of 100 starts 1.554 to 1.558 dB against the code's 1.554 on
-      the same thresholds). From the claim seed's starts on this attempt's thresholds it gives p
-      11.795, q 2.221 and m 1.055, so only m is within tolerance and q is below the achromatic
-      fit's, and the order fails. One of three values and no order is not the claim holding in
-      part, so with the code's optimiser the outcome under the claim's seed is not reproduced. It
-      stays seed-dependent - under no seed are the three values within tolerance on this attempt's
-      thresholds, and under one of five they are on the deposited ones (reproduce_baker_2024.ipynb,
-      the cell after claim:table1-simplex-s-exponents and its deposited-threshold check).
+  - The outcome is from the S-(L+M) fit made with the line-by-line port of pracma::nelder_mead
+    (reproduce_baker_2024.ipynb, the cell after claim:table1-simplex-s-exponents and its
+    deposited-threshold check), from the same starts as the scipy fit. The order is judged against
+    the other data sets' scipy fits at the same seed, as they were not refitted with the port.
+  - Otherwise as for table1-simplex-fits (the claim's seed for the starts, psignifit 4.3 thresholds).
 - claim: fig7-bayesian-omega
   outcome: reproduced
   notebook: bayesian_models.ipynb
@@ -823,3 +816,41 @@ verifications:
     reason: Listed among the reproduced outcomes it agrees with as stated. Round-1 problem 8 is resolved
       (Bayes cell 28).
     response: No change.
+- date: '2026-12-21'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebooks)
+  reviewed: Round 3. The one change of outcome proposed after round 2 (table1-simplex-s-exponents,
+    from partially_reproduced to not_reproduced) and the analysis behind it, in the full executed
+    notebook, with the helper module and the claims file. No other claim was reviewed. Its report is
+    transcripts/baker-2024/verifier-3-report.md. In the re-run after this round the notebooks took 28.2 and
+    69.9 minutes, with the same outputs as before; the Bayesian notebook again ran to the end over
+    the run's 60-minute limit, so the run is marked failed for time, and entry.yaml's runtime_minutes
+    is now 70.
+  results:
+  - claim: table1-simplex-s-exponents
+    agrees: true
+    outcome: not_reproduced
+    reason: Main notebook cell 65 runs the port of pracma::nelder_mead from the claim seed's S-(L+M)
+      starts, the same starts scipy used in cell 58, on this attempt's thresholds, and prints p 11.795,
+      q 2.221, m 1.055 (RMSE 1.474 dB), "values within tolerance - False; order holds - False". p and q
+      are outside tolerance, m inside, and q 2.22 is below the q of every other data set (4.14, 6.61,
+      4.26 in cell 61), so the order fails. The other figures in the reason match cell 65, and the
+      ported error function returns the code's saved errors to about 1e-15 dB. The criterion says
+      "From the fit of table1-simplex-fits", whose criterion is the fit as in the code, and the code
+      calls pracma::nelder_mead, so the port applies the criterion more faithfully than scipy did; the
+      switch lowers the outcome, and the run uses the same pre-registered seed and starts. With two of
+      three values missing and q the lowest of the four data sets, "not reproduced" is a better fit
+      than "partial". seed_sensitive stays correct, since on the deposited thresholds one seed of five
+      gives the paper's values. Caveats that change nothing - "no order" in the reason goes too far,
+      as the order fails only through q (p 11.80 is above the other data sets' p and m 1.055 is the
+      lowest); the order test compares the port's S-(L+M) fit with the other data sets' scipy fits;
+      the port's fidelity rests on its median RMSE matching the code's, with no scipy median printed
+      to show the check can tell the optimisers apart, and pracma's source was not among its materials;
+      and the record's measured values were still the scipy ones. No misreading of the paper in the
+      claims file for this claim.
+    response: Outcome changed to not_reproduced, still seed_sensitive, and the proposal removed. The
+      measured values are now the port's (11.795, 2.221, 1.055), and the notes and deviations give the
+      port's fit first, say that the order fails through q alone (p highest, m lowest), say that the
+      order is judged against the other data sets' scipy fits, and keep the scipy results. The
+      notebook's conclusion and summary and the README match. The port's fidelity is left as
+      the verifier describes it; no analysis was added.

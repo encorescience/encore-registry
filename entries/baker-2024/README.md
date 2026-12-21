@@ -23,7 +23,7 @@ fits (psignifit), the simplex fits of the two-stage model, and the hierarchical 
 | Disc dichoptic slopes not super-steep | Reproduced |
 | Summation between sqrt(2) and 2 for all four stimuli | Reproduced |
 | Simplex fits: RMS errors and omega (Table 1) | Reproduced |
-| Simplex fit exponents for S-(L+M) (p 16.01, q 11.56, m 1.13) | Partially reproduced (depends on the simplex seed; with a port of the paper's optimiser, not reproduced under the claim's seed, a change proposed in the record) |
+| Simplex fit exponents for S-(L+M) (p 16.01, q 11.56, m 1.13) | Not reproduced (with a port of the paper's optimiser under the claim's seed, q 2.22 and p 11.80 are outside tolerance; depends on the simplex seed, and one seed of five gives the paper's values on the thresholds the code deposited) |
 | Bayesian omega posteriors overlap 1 (MAP 0.98, 1.05, 0.95, 0.87) | Reproduced |
 | Stage 1 exponent m between 1 and 1.4 | Reproduced |
 | Weaker disc suppression due to one participant (P7) | Partially reproduced |
