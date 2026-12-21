@@ -398,6 +398,18 @@ outcomes:
     after 175 trials).
 - claim: figs21-decaying-threshold-block2
   outcome: partially_reproduced
+  assumed: true
+  proposed:
+    outcome: not_reproduced
+    reason: The criterion says "Reproduced when all three hold" and defines no partial outcome. The
+      third condition (the same order of conditions at the start of Block 2) fails under every
+      reading and in the paper's own model (0.868, 0.975, 0.932 s against data 0.880, 0.942, 0.999
+      s). Under reading (i) of "near 0.5", the reading this attempt adopts for the same words in
+      figs6-lapses-long-decision-times, the first condition fails too, with the data's error rates
+      near 0.5 in 19 of 24 bins over all 195 participants and 20 of 24 over the 159 (cell 92). Only
+      the second condition, decision times falling, then holds. Partially reproduced needs the
+      looser reading (ii) for this claim alone. Both verification rounds gave not_reproduced; this
+      revision agrees and proposes it for a third round.
   notebook: reproduce_obando_2025.ipynb
   output: claim:figs21-decaying-threshold-block2
   notes: The model's Block 2 error rate is 0.498 to 0.500 and its decision times fall over the
@@ -414,8 +426,10 @@ outcomes:
     differs in the paper's model too. The order rests on the Block 1 starting thresholds (0.98,
     1.08, 1.07) from the code's qualitative fit, which Tables S8 and S10 do not give; equal
     thresholds give 15 < 10 < 5%, the EVCL-optimal ones give the data's order, and the 15%
-    threshold would need to be 1.095 for 15% to pass 10%. Two of the three conditions hold, the
-    first fully only under reading (ii); the third fails under every reading. Whether the paper's
+    threshold would need to be 1.095 for 15% to pass 10%. Under reading (ii) two of the three
+    conditions hold; under reading (i) only the second (decision times falling) does; the third
+    fails under every reading. The outcome rests on reading (ii) and is marked assumed; not_reproduced
+    is proposed for a third verification round (see `proposed`). Whether the paper's
     "qualitatively matched" includes the order is asked of a reader (questions/obando-2025.yaml).
   deviations:
   - The decay rule, the decay rates (1.1891/5000 and 1.1891/1500) and the Block 2 starting point
@@ -423,7 +437,9 @@ outcomes:
     claims file defers the rule to Masís et al. 2023. A start from the end of Block 1 is shown as
     a variant.
   - The bound for "near 0.5" in the data is the one used for figs6-lapses-long-decision-times,
-    shown under both readings, a standard choice.
+    shown under both readings. The outcome partially_reproduced rests on reading (ii), the nearest
+    end of the 95% CI within 0.05 of 0.5, an assumption, since the criterion does not fix the bound;
+    figs6-lapses-long-decision-times adopts reading (i), under which only one condition holds here.
   - The port's error-rate reset before the OPC target was corrected in revision to the code's (an
     error rate of 0.5 or more is set to 0.499; the port had capped every value above 0.499). It
     left the first-bin decision times the same at the printed precision and changed no order (the
@@ -754,3 +770,248 @@ verifications:
       15% would put 15% above 10%) and recorded as a methods_unavailable finding. Two of three
       conditions holding is a claim that holds in part, so partially_reproduced; whether the order
       belongs in the criterion is asked of a reader in questions/obando-2025.yaml.
+- date: "2026-12-21"
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: The full executed notebook of the first revision, with its conclusions and summary, the README, the
+    attempt record, the helper module and the claims file, with the paper's full text. Its report is
+    transcripts/obando-2025/verifier-2-report.md. It found all round-1 points resolved except B3
+    (figs21) and judged that no finding is rated critical and none would qualify (the trial-200 coding
+    is closest, and minor is the right rating), so this round reviews no finding. Points not tied to one
+    claim are answered here. The README's "about twelve minutes" did not match the printed run time; it
+    now says about six minutes, as the re-run prints 5.6 min. The re-run of this revision printed the
+    same numbers as before in every cell the record cites.
+  results:
+  - claim: sample-exclusions
+    agrees: true
+    outcome: reproduced
+    reason: Agree. Counting "completed" the way the paper's code does is a third reading, beyond the claims
+      file's (a) and (b), and the record states it as a deviation.
+    response: Cell 25's wording slip is corrected. The second number of each pair (17 and 0, 0 and 0) is the
+      test-trial exclusion count, and the sentence now says signal detection and test trials. Outcome
+      unchanged.
+  - claim: figs3-nondecision-time
+    agrees: true
+    outcome: reproduced
+    reason: Agree. Cell 29's sentence "Over the 159 included, every value is also within tolerance" is not
+      supported, since cell 27 prints a mean of 46.5 trials (response < 500 ms) and 44.9 (the code's bounds)
+      for the 159, outside 40 +/- 4. It does not change the outcome; the record's notes only list the
+      values.
+    response: Cell 29 now says the four times are within tolerance for the 159 under both selections but the
+      mean count of trials is not (46.5 and 44.9 against 40 +/- 4). Outcome unchanged.
+  - claim: table-s1-accuracy-learning
+    agrees: true
+    outcome: reproduced
+    reason: Agree; re-checked against its printed cell, the numbers match. The assumptions behind it are the
+      claims file's own standard choices or details settled by the paper's code, each cited as a
+      deviation; none needs `assumed`.
+    response: No change.
+  - claim: table-s2-decision-time-learning
+    agrees: true
+    outcome: reproduced
+    reason: Agree; re-checked against its printed cell, the numbers match. The assumptions behind it are the
+      claims file's own standard choices or details settled by the paper's code, each cited as a
+      deviation; none needs `assumed`.
+    response: No change.
+  - claim: fig3a-learning-curves
+    agrees: true
+    outcome: reproduced
+    reason: Agree; re-checked against its printed cell, the numbers match. The assumptions behind it are the
+      claims file's own standard choices or details settled by the paper's code, each cited as a
+      deviation; none needs `assumed`.
+    response: No change.
+  - claim: fig3e-drift-scales-with-coherence
+    agrees: true
+    outcome: reproduced
+    reason: Agree; re-checked against its printed cell, the numbers match. The assumptions behind it are the
+      claims file's own standard choices or details settled by the paper's code, each cited as a
+      deviation; none needs `assumed`.
+    response: No change.
+  - claim: fig3f-starting-threshold-similar
+    agrees: true
+    outcome: reproduced
+    reason: Agree; re-checked against its printed cell, the numbers match. The assumptions behind it are the
+      claims file's own standard choices or details settled by the paper's code, each cited as a
+      deviation; none needs `assumed`.
+    response: No change.
+  - claim: fig3f-threshold-decreases
+    agrees: true
+    outcome: reproduced
+    reason: Agree; re-checked against its printed cell, the numbers match. The assumptions behind it are the
+      claims file's own standard choices or details settled by the paper's code, each cited as a
+      deviation; none needs `assumed`.
+    response: No change.
+  - claim: fig3b-block2-dt-by-coherence
+    agrees: true
+    outcome: reproduced
+    reason: Agree; re-checked against its printed cell, the numbers match. The assumptions behind it are the
+      claims file's own standard choices or details settled by the paper's code, each cited as a
+      deviation; none needs `assumed`.
+    response: No change.
+  - claim: fig3d-evcl-fits-block2-dt
+    agrees: true
+    outcome: reproduced
+    reason: Agree; re-checked against its printed cell, the numbers match. The assumptions behind it are the
+      claims file's own standard choices or details settled by the paper's code, each cited as a
+      deviation; none needs `assumed`.
+    response: No change.
+  - claim: fig4ab-model-threshold-policies
+    agrees: true
+    outcome: reproduced
+    reason: Agree; re-checked against its printed cell, the numbers match. The assumptions behind it are the
+      claims file's own standard choices or details settled by the paper's code, each cited as a
+      deviation; none needs `assumed`.
+    response: No change.
+  - claim: fig4c-block2-threshold-regression
+    agrees: true
+    outcome: reproduced
+    reason: Agree; re-checked against its printed cell, the numbers match. The assumptions behind it are the
+      claims file's own standard choices or details settled by the paper's code, each cited as a
+      deviation; none needs `assumed`.
+    response: No change.
+  - claim: table-s6-dt-skill-and-learning
+    agrees: true
+    outcome: reproduced
+    reason: Agree; re-checked against its printed cell, the numbers match. The assumptions behind it are the
+      claims file's own standard choices or details settled by the paper's code, each cited as a
+      deviation; none needs `assumed`.
+    response: No change.
+  - claim: table-s6-dt-interaction-trend
+    agrees: true
+    outcome: reproduced
+    reason: Agree; re-checked against its printed cell, the numbers match. The assumptions behind it are the
+      claims file's own standard choices or details settled by the paper's code, each cited as a
+      deviation; none needs `assumed`.
+    response: No change.
+  - claim: table-s6-dt-final-threshold
+    agrees: true
+    outcome: reproduced
+    reason: Agree; re-checked against its printed cell, the numbers match. The assumptions behind it are the
+      claims file's own standard choices or details settled by the paper's code, each cited as a
+      deviation; none needs `assumed`.
+    response: No change.
+  - claim: table-s7-dt-no-interaction
+    agrees: true
+    outcome: reproduced
+    reason: Agree; re-checked against its printed cell, the numbers match. The assumptions behind it are the
+      claims file's own standard choices or details settled by the paper's code, each cited as a
+      deviation; none needs `assumed`.
+    response: No change.
+  - claim: figs11-threshold-no-interaction
+    agrees: true
+    outcome: reproduced
+    reason: Agree; re-checked against its printed cell, the numbers match. The assumptions behind it are the
+      claims file's own standard choices or details settled by the paper's code, each cited as a
+      deviation; none needs `assumed`.
+    response: No change.
+  - claim: figs12-window-robustness
+    agrees: true
+    outcome: reproduced
+    reason: Agree; re-checked against its printed cell, the numbers match. The assumptions behind it are the
+      claims file's own standard choices or details settled by the paper's code, each cited as a
+      deviation; none needs `assumed`.
+    response: No change.
+  - claim: figs14-collapsing-bound-fixed-angle
+    agrees: true
+    outcome: reproduced
+    reason: Agree; re-checked against its printed cell, the numbers match. The assumptions behind it are the
+      claims file's own standard choices or details settled by the paper's code, each cited as a
+      deviation; none needs `assumed`.
+    response: No change.
+  - claim: figs15-collapsing-bound-angle-compensates
+    agrees: true
+    outcome: reproduced
+    reason: Agree; re-checked against its printed cell, the numbers match. The assumptions behind it are the
+      claims file's own standard choices or details settled by the paper's code, each cited as a
+      deviation; none needs `assumed`.
+    response: No change.
+  - claim: ddm-fit-sanity
+    agrees: true
+    outcome: reproduced
+    reason: Agree; re-checked against its printed cell, the numbers match. The assumptions behind it are the
+      claims file's own standard choices or details settled by the paper's code, each cited as a
+      deviation; none needs `assumed`.
+    response: No change.
+  - claim: table-s11-collapsing-bound-dic
+    agrees: true
+    outcome: reproduced
+    reason: Agree; re-checked against its printed cell, the numbers match. The assumptions behind it are the
+      claims file's own standard choices or details settled by the paper's code, each cited as a
+      deviation; none needs `assumed`.
+    response: No change.
+  - claim: table-s3-decision-time-predicts-learning
+    agrees: true
+    outcome: reproduced
+    reason: Agree; re-checked against its printed cell, the numbers match. The assumptions behind it are the
+      claims file's own standard choices or details settled by the paper's code, each cited as a
+      deviation; none needs `assumed`.
+    response: No change.
+  - claim: tables-s4-s5-without-long-decision-times
+    agrees: true
+    outcome: reproduced
+    reason: Agree; re-checked against its printed cell, the numbers match. The assumptions behind it are the
+      claims file's own standard choices or details settled by the paper's code, each cited as a
+      deviation; none needs `assumed`.
+    response: No change.
+  - claim: figs6-lapses-long-decision-times
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agree with partially_reproduced. The outcome is marked assumed and the assumption is stated,
+      "lies within 0.05" read as the whole interval inside 0.45 to 0.55, the literal and reasonable
+      reading. Both readings are shown, and the bootstrap only moves the 5% condition.
+    response: No change.
+  - claim: figs2-pilot-learning-without-confidence
+    agrees: true
+    outcome: blocked
+    reason: Agree with blocked (data_missing). The criterion needs the n = 594 pilot and its confidence
+      judgments, and pilot8 has neither (0 of 157200 trials carry a confidence probe; there is no 10%
+      condition). Round-1 point B1 is resolved, as pilot8's survey answers, its 5%/15% bins and the
+      worker-id overlap (none shared) are printed (cell 76).
+    response: No change.
+  - claim: figs19-discount-factor-one
+    agrees: true
+    outcome: reproduced
+    reason: Agree; re-checked against its printed cell, the numbers match. The assumptions behind it are the
+      claims file's own standard choices or details settled by the paper's code, each cited as a
+      deviation; none needs `assumed`.
+    response: No change.
+  - claim: figs20-evcl-equals-greedy-without-learning
+    agrees: true
+    outcome: reproduced
+    reason: Agree; re-checked against its printed cell, the numbers match. The assumptions behind it are the
+      claims file's own standard choices or details settled by the paper's code, each cited as a
+      deviation; none needs `assumed`.
+    response: No change.
+  - claim: figs18-sophisticated-greedy-mismatch
+    agrees: true
+    outcome: reproduced
+    reason: Agree; re-checked against its printed cell, the numbers match. The assumptions behind it are the
+      claims file's own standard choices or details settled by the paper's code, each cited as a
+      deviation; none needs `assumed`.
+    response: No change.
+  - claim: figs17-greedy-dt-rises-with-coherence
+    agrees: true
+    outcome: reproduced
+    reason: Agree; re-checked against its printed cell, the numbers match. The assumptions behind it are the
+      claims file's own standard choices or details settled by the paper's code, each cited as a
+      deviation; none needs `assumed`.
+    response: No change.
+  - claim: figs21-decaying-threshold-block2
+    agrees: false
+    outcome: not_reproduced
+    reason: Still disagree. The criterion says "Reproduced when all three hold" and defines no partial
+      outcome. Condition 3 (the order at the start of Block 2) fails, model 5 < 15 < 10, data 5 < 10 <
+      15. "Two of three conditions hold" needs reading (ii) of "near 0.5"; under reading (i), the one
+      this attempt adopts for figs6, the data are near 0.5 in only 19 of 24 bins over all 195
+      participants and 20 of 24 over the 159, so only condition 2 holds. The outcome uses reading (ii)
+      yet is not marked assumed. Would record not_reproduced; if partially_reproduced is kept, it
+      should carry `assumed` set to true and say which reading it uses. Separately, cell 92 shows the
+      paper's own Fig. S21 code gives the same model values (0.868, 0.975, 0.932 s), and the authors
+      called this "qualitatively matched", so the third condition probably reads the paper more
+      strictly than the paper means it.
+    response: Agreed. In round 2 an outcome may not change, so partially_reproduced is kept with the
+      disagreement recorded, now marked `assumed` set to true, with a deviation saying it rests on reading
+      (ii), and not_reproduced is proposed under `proposed` for a third round, for the verifier's
+      reason. The notes, cell 93, the summary and the README now say that under reading (i) only the
+      second condition holds. The claims-file point is already a question for a reader in
+      questions/obando-2025.yaml; the round-2 report is now cited there. The claim is unchanged.

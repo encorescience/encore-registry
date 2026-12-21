@@ -23,7 +23,7 @@ an earlier pilot, and the paper's analysis code.
 | Accuracy near chance above 1.5 s (Fig. S6) | Partially reproduced |
 | Pilot study without confidence growth (Fig. S2) | Blocked: data missing |
 | Model results (Figs. S17 to S20) | Reproduced |
-| Decaying threshold model matches Block 2 (Fig. S21) | Partially reproduced (the paper's own model gives the same mismatch in the order of conditions) |
+| Decaying threshold model matches Block 2 (Fig. S21) | Partially reproduced, resting on a looser reading of "near 0.5" (the paper's own model gives the same mismatch in the order of conditions); not reproduced is proposed for a third verification round |
 
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the
 reasoning and the differences from the paper's method.
@@ -49,7 +49,7 @@ Problems found: signal detection response times above the 500 ms limit; Block 1 
 as the first trial in the DDM input tables; the Fig. S2 pilot not deposited; recruitment-platform
 worker ids in the public files.
 
-- `reproduce_obando_2025.ipynb`: the analysis, about twelve minutes, most of it streaming files
+- `reproduce_obando_2025.ipynb`: the analysis, about six minutes, most of it streaming files
   from OSF (which may answer bursts of requests with 429; the helper waits and retries).
 - `obando.py`: loading with pinned versions and hashes, the trial selection of the paper's code,
   posterior summaries, and a numpy port of the paper's EVCL-LDDM. Other notebooks on this project
