@@ -27,7 +27,9 @@ A failure to reproduce here may be a failure of this attempt, not of the paper: 
 reasoning and the differences from the paper's method.
 
 The deposited Experiment 1 values give Table S2's means and SDs to the third decimal, and every
-frequentist test run here gives the printed statistic. The one claim not reproduced is a Bayes factor:
+frequentist test run on Experiments 1 and 2 and on Control Experiment 1 gives a statistic within
+tolerance of the printed one (the two largest differences are F = 2.398 against 2.34 and F = 4.202
+against 4.02, where the printed effect size implies 4.20). The one claim not reproduced is a Bayes factor:
 with the priors the paper states, the Bayesian ANOVA on the deposited M-ratios gives BF01 = 1.43, and
 the printed 6.199 is matched only with a fixed-effect prior scale near 1 (0.951 to 1.024). The
 response time claim is blocked, as the post-decision times are not deposited; of its decision-time
