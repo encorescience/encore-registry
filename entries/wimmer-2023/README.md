@@ -14,7 +14,7 @@ trial table of all 24 participants.
 | Slower reaction times after a start state change (beh-rt-slower-different-start) | Reproduced |
 | Model-based RL model fits best (beh-rl-model-comparison) | Reproduced, resting on an assumption |
 | Option regression and its correlation with w (beh-option-regression) | Partially reproduced, resting on an assumption |
-| World change reduces the reward effect (beh-world-change-cost) | Partially reproduced, resting on an assumption |
+| World change reduces the reward effect (beh-world-change-cost) | Partially reproduced, resting on an assumption; reproduced (reading b) is proposed for a third verification round |
 | Model-based effect stable over time, model-free effect grows (beh-model-based-stable) | Partially reproduced |
 | Memory performance (beh-memory-high) | Blocked: data missing |
 | 26 MEG claims (decoding, sequenceness, replay effects, beamforming, time-frequency, RSA) | Blocked: data missing |
@@ -35,7 +35,7 @@ participant).
 The attempt record, with the reasons and the differences from the paper's method, is
 [`attempts/wimmer-2023-01.yaml`](../../attempts/wimmer-2023-01.yaml).
 
-- `reproduce_wimmer_2023.ipynb`: the analysis. It takes about 45 minutes, most of them for the RL model
+- `reproduce_wimmer_2023.ipynb`: the analysis. It takes about 25 minutes, most of them for the RL model
   fits and their checks and for the multilevel models with correlated random effects.
 - `wimmer.py`: listing and reading the OpenNeuro snapshot (CTF header and single channels by range
   requests), reading the OSF files with their checksums, the trial variables, a Laplace approximation

@@ -343,6 +343,7 @@ def glmm(df, y, terms, cov="full"):
         m2 = LogitGLMM(d[y], np.column_stack(X), d["subj"], ["Intercept"] + list(terms), cov="diag").fit()
         m2.nobs = len(d)
         m2.fallback = True
+        m2.failed = m  # the correlated fit that did not converge, kept so it can be shown
         return m2
     m.fallback = False
     return m

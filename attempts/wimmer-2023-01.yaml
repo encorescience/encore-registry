@@ -166,23 +166,40 @@ outcomes:
   notebook: reproduce_wimmer_2023.ipynb
   output: claim:beh-world-change-cost
   measured: -0.045
-  notes: With correlated random effects, which converge, the reward by world change interaction is
-    -0.0450 [-0.0908 0.0008], z = -1.93, p = 0.054 in the stay model (reading a) and -0.0449 [-0.0921
-    0.0022], z = -1.87, p = 0.062 in the option model (reading b). Both are negative and within the
-    tolerance of the paper's -0.0482 [-0.0883 -0.0081], z = -2.355, P = 0.019, but miss p < 0.05. With
-    uncorrelated random effects they are -0.0471 [-0.0869 -0.0073], z = -2.32, p = 0.020 (a) and
-    -0.0473 [-0.0871 -0.0076], z = -2.33, p = 0.020 (b), which meet the criterion. The paper's interval
-    implies a standard error of 0.0205, which matches the uncorrelated fits' 0.0203 where the correlated
-    fits give 0.0234 and 0.0240. The effect holds in size under both structures and in significance
-    under one, so the outcome is partial. 2064 of 3222 trials follow a trial of the other world.
+  notes: Each model is fit with correlated random effects where that fit converges and with
+    uncorrelated ones otherwise, as the SI says. In the stay model (reading a) the correlated fit
+    converges and the reward by world change interaction is -0.0450 [-0.0908 0.0008], z = -1.93,
+    p = 0.054. In the option model (reading b) the correlated fit does not converge (largest gradient
+    0.20, where 0.01 is required; its interaction, shown for reference, is -0.0450, p = 0.060), so the
+    uncorrelated fit is used, -0.0473 [-0.0871 -0.0076], z = -2.33, p = 0.020. Both are negative and
+    within the tolerance of the paper's -0.0482 [-0.0883 -0.0081], z = -2.355, P = 0.019; reading (b)
+    meets p < 0.05 and reading (a) does not. With uncorrelated random effects (a) gives -0.0471
+    [-0.0869 -0.0073], z = -2.32, p = 0.020. The paper's interval implies a standard error of 0.0205,
+    matching the uncorrelated fits' 0.0203, where the converged correlated stay model gives 0.0234.
+    2064 of 3222 trials follow a trial of the other world. The outcome recorded here,
+    partially_reproduced, was set after round 1 on the belief that the correlated option model
+    converged with p = 0.062; it did not, and the earlier notes gave numbers no output showed. The
+    criterion names (a) and (b) as readings and is met when either matches, so the result is
+    reproduced under reading (b); that change is proposed below for a third round.
   assumed: true
   deviations:
   - World change is coded +1 when the world differs from the previous trial's (missed or not) and -1
     otherwise; the paper does not give the coding.
-  - Random effects are correlated, as the SI says where the model converges ("Correlations between
-    random effects were included when convergence was achievable"). Whether the paper's own fit
-    converged with correlations is not known; its standard error suggests it did not, and that its
-    model was uncorrelated. The outcome rests on this.
+  - Random effects are correlated where the model converges and uncorrelated otherwise, following
+    the SI ("Correlations between random effects were included when convergence was achievable",
+    SI Appendix, Supporting Methods, Regression). The correlated stay model (a) converges and the
+    correlated option model (b) does not. Whether the paper's own stay model had correlations is not
+    known; its standard error suggests it did not. Under reading (a) the significance rests on this.
+  proposed:
+    outcome: reproduced
+    reason: Under the SI's rule for random effects, the reading (b) model is the uncorrelated fit, since
+      the correlated one does not converge (cell claim:beh-world-change-cost, largest gradient 0.20).
+      Its interaction is -0.0473, z = -2.33, p = 0.020, negative, significant and within tolerance of
+      -0.0482. The criterion is met when either named reading matches, so the claim is reproduced
+      under reading (b), resting on the world change coding and on reading (b) (assumed). Reading (a)
+      gives p = 0.054 with correlated random effects (p = 0.020 uncorrelated). The partial outcome
+      rested on a non-converged fit taken for a converged one. The round-2 verifier would give this
+      outcome.
 - claim: beh-model-based-stable
   outcome: partially_reproduced
   notebook: reproduce_wimmer_2023.ipynb
@@ -199,7 +216,9 @@ outcomes:
     coded -1 and +1 in place of trial number the same start increase is significant (0.137, z = 3.39,
     p = 0.0007) and the different start one is not (p = 0.340); that is not the criterion's test. On
     the deposited history columns the same start interaction is 0.0737, p = 0.129, and the different
-    start one -0.0089, p = 0.767.
+    start one -0.0089, p = 0.767. The same start interaction is about a third of the paper's (0.081
+    against 0.234) while the half-split reward effects match; this difference of scale is not
+    explained.
   deviations:
   - The paper says trial number is z-scored without saying over what. Over all analysed trials pooled
     and within each participant are both run; the SI's "All analyses were adjusted to account for
@@ -420,9 +439,11 @@ findings:
   about: paper
   statement: Question for the authors. The SI includes correlations between random effects "when
     convergence was achievable" but does not say which models had them. For the reward by world change
-    interaction the correlated model converges in this attempt and gives -0.0450, p = 0.054, and the
-    uncorrelated one -0.0471, p = 0.020; the paper's interval (-0.0482 [-0.0883 -0.0081]) implies a
-    standard error of 0.0205, matching the uncorrelated fit. Was that model fit without correlations?
+    interaction in the stay model the correlated model converges in this attempt and gives -0.0450,
+    p = 0.054, and the uncorrelated one -0.0471, p = 0.020; in the option model the correlated fit does
+    not converge and the uncorrelated one gives -0.0473, p = 0.020. The paper's interval (-0.0482
+    [-0.0883 -0.0081]) implies a standard error of 0.0205, matching the uncorrelated fits. Which
+    regression carried the world change term, and was it fit without correlations?
 verifications:
 - date: '2026-12-21'
   kind: agent
@@ -757,4 +778,216 @@ verifications:
       snapshot. No part of these claims can be tested; every one needs planning, feedback, ITI or
       localizer MEG, and the behavioural parts (rarity, value, RPE) are only regressors against
       sequenceness.
+    response: No change.
+- date: '2026-12-21'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: 'Round 2. The full executed notebook after the round-1 revision, with the conclusion cells and the summary,
+    the helper module, the claims file, the attempt record and the paper. Its report is transcripts/wimmer-2023/verifier-2-report.md.
+    Other points of the report. README "It takes about 45 minutes" where cell 55 printed 30.9 min (minor): the README
+    and entry.yaml now give the runtime of this run (24.0 min, about 25). The verifier found the record''s round-1
+    entry faithful, and the 81 / 79 / 2 counts and p = 0.052 to 0.129 of finding 9 in line with cells 17 and 51.
+    No finding is rated critical, and the verifier agreed that none should be: the missing data, the truncated .meg4
+    and the placeholder metadata are visible from the files and block the analyses, which makes them major, and
+    the stray file and the sidecar errors are minor. The verifier reported no misreading of the paper in the claims
+    file, so no question was added. The entry was re-run; every number in the conclusions other than beh-world-change-cost''s
+    (b) is unchanged.'
+  results:
+  - claim: beh-reward-stay
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 19: 0.5315 [0.4205 0.6426], z = 9.38, correlated random effects, converged.'
+    response: No change.
+  - claim: beh-no-model-free-interaction
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 24: interaction p = 0.3082. The two TOST p values are 0.0274 and 0.0195.'
+    response: No change.
+  - claim: beh-rt-slower-different-start
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 27: 0.0105 [0.0032 0.0179], p = 0.0051. Minor: cell 28''s "the 0/1 coding (0.021, p = 0.005) give
+      the same direction and significance" does not say that this fit reports converged False (cell 27); the record
+      does say so.'
+    response: Outcome unchanged. Cell 28 now says that the 0/1 fit reports converged False.
+  - claim: beh-rl-model-comparison
+    agrees: true
+    outcome: reproduced
+    reason: 'Cells 30 to 35. The assumption covers the reading of the decay equations, the beta bound and the start
+      points. It is stated and reasonable, and the refit at a bound of 1000 and the 8 extra random starts change
+      nothing. Round-1 point 6 is partly resolved: random starts are added and improve none of the fits; the lower
+      NLLs remain unexplained, and the record says so.'
+    response: No change. The cause of the lower NLLs is still not found, as the record says (finding 6 asks the
+      authors).
+  - claim: beh-option-regression
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Cells 40 and 41: reward effect 0.5402, interaction p = 0.204, r = 0.468, p = 0.021, outside 0.663 +/-
+      0.066. The sign assumption is now stated, with a sound argument, and both signs are printed. Reasonable.'
+    response: No change.
+  - claim: beh-world-change-cost
+    agrees: false
+    outcome: reproduced
+    reason: 'The record and cell 45 give the correlated option model (reading b) as -0.0449 [-0.0921 0.0022], z
+      = -1.87, p = 0.062, but cell 44 does not show this: in its correlated block model (b) prints "uncorrelated
+      random effects" and its table is identical to the uncorrelated (b) fit (-0.0473, SE 0.0203, p = 0.0196). So
+      the correlated model did not converge and wimmer.glmm fell back to uncorrelated random effects; -0.0449, p
+      = 0.062 and SE 0.0240 appear in no output. Under the rule the attempt adopts from the SI (correlated random
+      effects when the model converges, otherwise uncorrelated), reading (a) gives p = 0.054 and reading (b) p =
+      0.020, negative, significant and within tolerance. The criterion names (a) and (b) as alternative readings,
+      so the verifier would rate the claim reproduced (assumed, reading b), and the record should state that (a)
+      gives p = 0.054. The assumption as stated ("the outcome rests on which structure the paper used") rests on
+      a fit that never ran. The notes, the deviation ("Random effects are correlated, as the SI says where the model
+      converges"), cells 0, 43 and 45, the Summary row and sentence ("all have correlated random effects, and the
+      world change result depends on that choice") and the README row rest on the same error.'
+    response: 'Outcome kept at partially_reproduced, as round 2 may not change it; reproduced is proposed under
+      `proposed` for a third round. The verifier is right: the correlated option model does not converge (largest
+      gradient 0.20), and cell 44 now prints that fit''s convergence and interaction (-0.0450, p = 0.060) beside
+      the fallback, and the result under the SI''s rule for each reading ((a) p = 0.054, (b) p = 0.020). The -0.0449,
+      p = 0.062 of the earlier text came from no output and is removed. The notes, the deviation, cells 0, 43 and
+      45, the Summary row and sentence, the README row and finding 10 are corrected; the notes state that (a) gives
+      p = 0.054. wimmer.glmm now keeps the non-converged fit (`failed`) so it can be shown.'
+  - claim: beh-model-based-stable
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Cell 47: different start p = 0.666 and 0.679. Same start p = 0.0520 (trial z-scored over all trials
+      pooled) and 0.0565 (z-scored within participant). The outcome is the same under both readings, so no assumed
+      flag is needed. A minor, non-deciding point: the same-start trial interaction (0.08) is still about a third
+      of the paper''s 0.234. The half-split beta values match, so this is a scale question, not an outcome question.'
+    response: No change. Cell 52 and the notes now say that the same start interaction is about a third of the paper's
+      while the half-split effects match, and that this is not explained.
+  - claim: beh-memory-high
+    agrees: true
+    outcome: blocked
+    reason: Blocked, data_missing, agreed (cells 5, 7, 11 and 15).
+    response: No change.
+  - claim: dec-localizer-peak
+    agrees: true
+    outcome: blocked
+    reason: Blocked, data_missing, agreed (cells 5, 7, 11 and 15).
+    response: No change.
+  - claim: dec-cross-task
+    agrees: true
+    outcome: blocked
+    reason: Blocked, data_missing, agreed (cells 5, 7, 11 and 15).
+    response: No change.
+  - claim: dec-reactivation-vs-permuted
+    agrees: true
+    outcome: blocked
+    reason: Blocked, data_missing, agreed (cells 5, 7, 11 and 15).
+    response: No change.
+  - claim: seq-planning-lags
+    agrees: true
+    outcome: blocked
+    reason: Blocked, data_missing, agreed (cells 5, 7, 11 and 15).
+    response: No change.
+  - claim: seq-feedback-lags
+    agrees: true
+    outcome: blocked
+    reason: Blocked, data_missing, agreed (cells 5, 7, 11 and 15).
+    response: No change.
+  - claim: plan-generalization
+    agrees: true
+    outcome: blocked
+    reason: Blocked, data_missing, agreed (cells 5, 7, 11 and 15).
+    response: No change.
+  - claim: plan-generalization-other-world-null
+    agrees: true
+    outcome: blocked
+    reason: Blocked, data_missing, agreed (cells 5, 7, 11 and 15).
+    response: No change.
+  - claim: plan-generalization-controls
+    agrees: true
+    outcome: blocked
+    reason: Blocked, data_missing, agreed (cells 5, 7, 11 and 15).
+    response: No change.
+  - claim: plan-specific-to-forward
+    agrees: true
+    outcome: blocked
+    reason: Blocked, data_missing, agreed (cells 5, 7, 11 and 15).
+    response: No change.
+  - claim: plan-not-memory-retrieval
+    agrees: true
+    outcome: blocked
+    reason: Blocked, data_missing, agreed (cells 5, 7, 11 and 15).
+    response: No change.
+  - claim: plan-value
+    agrees: true
+    outcome: blocked
+    reason: Blocked, data_missing, agreed (cells 5, 7, 11 and 15).
+    response: No change.
+  - claim: struct-backward-memory
+    agrees: true
+    outcome: blocked
+    reason: Blocked, data_missing, agreed (cells 5, 7, 11 and 15).
+    response: No change.
+  - claim: fb-rarity-other-world
+    agrees: true
+    outcome: blocked
+    reason: Blocked, data_missing, agreed (cells 5, 7, 11 and 15).
+    response: No change.
+  - claim: fb-rarity-current-world-null
+    agrees: true
+    outcome: blocked
+    reason: Blocked, data_missing, agreed (cells 5, 7, 11 and 15).
+    response: No change.
+  - claim: fb-last-trial-control
+    agrees: true
+    outcome: blocked
+    reason: Blocked, data_missing, agreed (cells 5, 7, 11 and 15).
+    response: No change.
+  - claim: fb-rarity-specificity
+    agrees: true
+    outcome: blocked
+    reason: Blocked, data_missing, agreed (cells 5, 7, 11 and 15).
+    response: No change.
+  - claim: fb-rarity-vs-planning-replay
+    agrees: true
+    outcome: blocked
+    reason: Blocked, data_missing, agreed (cells 5, 7, 11 and 15).
+    response: No change.
+  - claim: rl-replay-inverse-temperature
+    agrees: true
+    outcome: blocked
+    reason: Blocked, data_missing, agreed (cells 5, 7, 11 and 15).
+    response: No change.
+  - claim: rl-replay-controls
+    agrees: true
+    outcome: blocked
+    reason: Blocked, data_missing, agreed (cells 5, 7, 11 and 15).
+    response: No change.
+  - claim: double-dissociation
+    agrees: true
+    outcome: blocked
+    reason: Blocked, data_missing, agreed (cells 5, 7, 11 and 15).
+    response: No change.
+  - claim: fb-no-reward-rpe
+    agrees: true
+    outcome: blocked
+    reason: Blocked, data_missing, agreed (cells 5, 7, 11 and 15).
+    response: No change.
+  - claim: plan-chosen-vs-nonchosen
+    agrees: true
+    outcome: blocked
+    reason: Blocked, data_missing, agreed (cells 5, 7, 11 and 15).
+    response: No change.
+  - claim: seq-across-period-correlation
+    agrees: true
+    outcome: blocked
+    reason: Blocked, data_missing, agreed (cells 5, 7, 11 and 15).
+    response: No change.
+  - claim: beamforming-hippocampus
+    agrees: true
+    outcome: blocked
+    reason: Blocked, data_missing, agreed (cells 5, 7, 11 and 15).
+    response: No change.
+  - claim: tf-replay-onset
+    agrees: true
+    outcome: blocked
+    reason: Blocked, data_missing, agreed (cells 5, 7, 11 and 15).
+    response: No change.
+  - claim: rsa-position
+    agrees: true
+    outcome: blocked
+    reason: Blocked, data_missing, agreed (cells 5, 7, 11 and 15).
     response: No change.
