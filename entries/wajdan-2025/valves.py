@@ -18,7 +18,16 @@ Where each parameter comes from is said where it is set:
 import hashlib
 import io
 import json
+import os
 from concurrent.futures import ThreadPoolExecutor
+
+# Training gave different numbers on different processors (verifier, round 2): PyTorch and MKL
+# choose their vector code by the processor. These pin it to AVX2 for every process that
+# imports this module before torch, which the training workers do [standard: cannot change a
+# result's meaning, only its last bits; the notebook prints the settings].
+os.environ.setdefault("ATEN_CPU_CAPABILITY", "avx2")
+os.environ.setdefault("MKL_CBWR", "AVX2,STRICT")
+os.environ.setdefault("ONEDNN_MAX_CPU_ISA", "AVX2")
 
 import fsspec
 import numpy as np
@@ -728,6 +737,8 @@ def _fold_job(args):
     """Train one fold's network in a worker process (one thread) and return the test-fold
     detections."""
     torch.set_num_threads(1)
+    torch.backends.mkldnn.enabled = False   # convolutions through ATen, not oneDNN (see the top)
+    torch.use_deterministic_algorithms(True)
     tr_items, va_items, test_items, seed, epochs, patience = args
     vlog = []
     net, best_ep = train_net(tr_items, va_items, seed=seed, n_events=4, epochs=epochs, patience=patience, log=vlog)
