@@ -54,6 +54,9 @@ FILES = {
                                     sha256="013af94ccb075fc5daebf5319028bcdd3dda2c2b93d8db84a278f93a4b7323ee"),
     "MCSdata.RData": dict(download="https://osf.io/download/ecf75/", version=2, size=3703958,
                           sha256="5cc705f0a5cc065bc6931ab89fbfdead417aeef5145b0c9705b2b4365142d332"),
+    "simplexfits.RData": dict(download="https://osf.io/download/65ffeca6c551410178cb5fc5/", version=2,
+                              size=24942,
+                              sha256="58d2ce8c5d4a2d278a3f79d86b18ae5008d295bdda5f3fc9e1e43b121bb73ea5"),
 }
 
 STIMULI = ["AC", "RG", "BY"]          # qmd loaddata explist, in this order
@@ -321,9 +324,121 @@ def _nm_job(args):
     return errorfit(r.x, ped, data), r.x
 
 
-def simplex_fit(starts, ped, data, workers=4):
-    """Fit from every start; returns the RMSE and the log10 parameters of each, in order."""
+def simplex_fit(starts, ped, data, workers=4, job=None):
+    """Fit from every start; returns the RMSE and the log10 parameters of each, in order.
+    job is _nm_job (scipy, the default) or _pracma_job (the port of pracma::nelder_mead)."""
     from concurrent.futures import ProcessPoolExecutor
     with ProcessPoolExecutor(workers) as ex:
-        out = list(ex.map(_nm_job, [(x, ped, data) for x in starts], chunksize=5))
+        out = list(ex.map(job or _nm_job, [(x, ped, data) for x in starts], chunksize=5))
     return np.array([o[0] for o in out]), np.array([o[1] for o in out])
+
+
+def pracma_nelder_mead(fn, x0, tol=1e-8, maxfeval=5000):
+    """Line-by-line port of pracma::nelder_mead with its defaults (adapt = TRUE, unit steps),
+    from R/neldermead.R of pracma 2.4.6 (github.com/cran/pracma). It is O'Neill's ASA047 with
+    adaptive coefficients: convergence when the variance of the simplex's values is at most
+    tol * n, tested every maxfeval / 100 iterations, then a factorial test with restarts. The
+    shrink step is kept as pracma writes it, scoeff * (p[, j] + p[, ilo]), applied column by
+    column. Returns (xmin, fmin, evaluations, restarts)."""
+    start = np.array(x0, float)
+    n = len(start)
+    step = np.ones(n)
+    kcount, konvge = maxfeval, maxfeval / 100
+    rcoeff, ecoeff, ccoeff, scoeff, eps = 1.0, 1.0 + 2.0 / n, 0.75 - 1.0 / (2 * n), 1.0 - 1.0 / n, 0.001
+    jcount, dn, nn, dnn, delta, rq = konvge, n, n + 1, n + 1, 1.0, tol * n
+    y = np.zeros(nn)
+    p = np.zeros((n, nn))
+    icount, numres = 0, 0
+    while True:
+        p[:, n] = start
+        y[n] = fn(start)
+        icount += 1
+        for j in range(n):
+            x = start[j]
+            start[j] = start[j] + step[j] * delta
+            p[:, j] = start
+            y[j] = fn(start)
+            icount += 1
+            start[j] = x
+        ilo = int(np.argmin(y))
+        ylo = y[ilo]
+        while icount < kcount:
+            ihi = int(np.argmax(y))
+            pbar = np.delete(p, ihi, axis=1).sum(1) / dn
+            pstar = pbar + rcoeff * (pbar - p[:, ihi])
+            ystar = fn(pstar)
+            icount += 1
+            if ystar < ylo:
+                p2star = pbar + ecoeff * (pstar - pbar)
+                y2star = fn(p2star)
+                icount += 1
+                if ystar < y2star:
+                    p[:, ihi], y[ihi] = pstar, ystar
+                else:
+                    p[:, ihi], y[ihi] = p2star, y2star
+            else:
+                l = int(np.sum(ystar < y))
+                if l > 1:
+                    p[:, ihi], y[ihi] = pstar, ystar
+                elif l == 0:
+                    p2star = pbar + ccoeff * (p[:, ihi] - pbar)
+                    y2star = fn(p2star)
+                    icount += 1
+                    if y[ihi] < y2star:
+                        for j in range(nn):
+                            p[:, j] = scoeff * (p[:, j] + p[:, ilo])
+                            y[j] = fn(p[:, j].copy())
+                            icount += 1
+                        ilo = int(np.argmin(y))
+                        ylo = y[ilo]
+                        continue
+                    p[:, ihi], y[ihi] = p2star, y2star
+                else:
+                    p2star = pbar + ccoeff * (pstar - pbar)
+                    y2star = fn(p2star)
+                    icount += 1
+                    if y2star <= ystar:
+                        p[:, ihi], y[ihi] = p2star, y2star
+                    else:
+                        p[:, ihi], y[ihi] = pstar, ystar
+            if y[ihi] < ylo:
+                ylo, ilo = y[ihi], ihi
+            jcount -= 1
+            if 0 < jcount:
+                continue
+            if icount <= kcount:
+                jcount = konvge
+                if np.sum((y - y.sum() / dnn) ** 2) <= rq:
+                    break
+        xmin = p[:, ilo].copy()
+        ynewlo = y[ilo]
+        if kcount < icount:
+            break
+        ifault = 0
+        for i in range(n):
+            delta = step[i] * eps
+            xmin[i] += delta
+            z = fn(xmin)
+            icount += 1
+            if z < ynewlo:
+                ifault = 2
+                break
+            xmin[i] -= 2 * delta
+            z = fn(xmin)
+            icount += 1
+            if z < ynewlo:
+                ifault = 2
+                break
+            xmin[i] += delta
+        if ifault == 0:
+            break
+        start = xmin.copy()
+        delta = eps
+        numres += 1
+    return xmin, ynewlo, icount, numres
+
+
+def _pracma_job(args):
+    x0, ped, data = args
+    xmin, _, _, _ = pracma_nelder_mead(lambda x: errorfit(x, ped, data), x0)
+    return errorfit(xmin, ped, data), xmin

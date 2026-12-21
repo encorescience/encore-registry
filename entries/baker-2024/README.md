@@ -23,11 +23,11 @@ fits (psignifit), the simplex fits of the two-stage model, and the hierarchical 
 | Disc dichoptic slopes not super-steep | Reproduced |
 | Summation between sqrt(2) and 2 for all four stimuli | Reproduced |
 | Simplex fits: RMS errors and omega (Table 1) | Reproduced |
-| Simplex fit exponents for S-(L+M) (p 16.01, q 11.56, m 1.13) | Partially reproduced |
+| Simplex fit exponents for S-(L+M) (p 16.01, q 11.56, m 1.13) | Partially reproduced (depends on the simplex seed; with a port of the paper's optimiser, not reproduced under the claim's seed, a change proposed in the record) |
 | Bayesian omega posteriors overlap 1 (MAP 0.98, 1.05, 0.95, 0.87) | Reproduced |
 | Stage 1 exponent m between 1 and 1.4 | Reproduced |
 | Weaker disc suppression due to one participant (P7) | Partially reproduced |
-| Cross-pathway weights in Experiment 2 (L-M target, S-(L+M) mask 1.11) | Reproduced (depends on the Experiment 1 seed) |
+| Cross-pathway weights in Experiment 2 (L-M target, S-(L+M) mask 1.11) | Reproduced (depends on the Experiment 1 seed: outside tolerance under 1 of 5, whose L-M fit mixed poorly) |
 | Model predicts a swan function for same-chromaticity masks | Reproduced |
 
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the
@@ -37,11 +37,12 @@ The attempt record, with the reasons and the differences from the paper's method
 [`attempts/baker-2024-01.yaml`](../../attempts/baker-2024-01.yaml).
 
 - `reproduce_baker_2024.ipynb`: data checks, psychometric fits and the claims on thresholds,
-  slopes and simplex fits (about 8 minutes).
-- `bayesian_models.ipynb`: the hierarchical Bayesian models of Experiments 1 to 3 (about 30
-  minutes, mostly sampling).
+  slopes and simplex fits (about half an hour, half of it the check with the port of the paper's optimiser).
+- `bayesian_models.ipynb`: the hierarchical Bayesian models of Experiments 1 to 3 (about an
+  hour, mostly sampling).
 - `dippers.py`: reading the files at their pinned versions, the psychometric fits, and the
-  two-stage model with its threshold search and error function, ported from the paper's code.
+  two-stage model with its threshold search and error function, ported from the paper's code, and a
+  port of pracma::nelder_mead, the optimiser the paper's code uses.
 - `bayes.py`: the Stan models of the paper's code in NumPyro, with MAP estimates and intervals.
 
 Checks made on the data: the OSF listing and hashes against the pinned versions; trial counts by

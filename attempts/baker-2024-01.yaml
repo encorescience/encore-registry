@@ -26,6 +26,10 @@ inputs:
     models and the MAP and summary measures were ported. Read for methods only; it supplies no
     data. The repository is linked from the OSF project as a GitHub add-on.
   source: https://github.com/bakerdh/colourdippers at commit ae68dfafb1731516c6ed313553322cd62c57178c
+- what: The source of pracma::nelder_mead, the optimiser the paper's code calls for its simplex fits,
+    ported line by line to Python (dippers.pracma_nelder_mead) for the check of the S-(L+M) simplex
+    fit. The paper's code does not pin a pracma version; the current CRAN release was used.
+  source: https://github.com/cran/pracma (R/neldermead.R), pracma 2.4.6
 outcomes:
 - claim: trial-counts
   outcome: reproduced
@@ -59,7 +63,8 @@ outcomes:
     psignifit authors), where the paper's code ran the python-psignifit master branch of its time
     through R. Settings are the code's (cumulative Gaussian, 2AFC, defaults otherwise). Over all
     Experiment 1 points the thresholds differ from those the code deposited (thresholddata.RData)
-    by a median of 0.003 dB; one point (P3, S-(L+M), dichoptic, 2% pedestal) differs by 2.68 dB.
+    by a median of 0.003 dB; one point (P3, S-(L+M), dichoptic, 4% pedestal, the fourth nonzero level) differs by 2.68 dB in
+    threshold and 14.41 dB in slope.
 - claim: fig4a-achromatic-dipper-pattern
   outcome: reproduced
   notebook: reproduce_baker_2024.ipynb
@@ -125,7 +130,11 @@ outcomes:
     is present (steep monocular detection slopes, shallower slopes at higher pedestals, the
     steepest slopes in the dichoptic arrangement at the highest pedestal); the criterion's
     numerical ranges are not met. The slopes fitted here match those the code deposited (median
-    difference 0.007 dB), so the difference is not from the refit.
+    difference 0.007 dB), so the difference is not from the refit. The largest slope difference is
+    14.41 dB, at P3's S-(L+M) dichoptic point at the 4% pedestal, which no slope reading uses (they
+    use the zero pedestal and the highest four). The non-dichoptic part tests 1.3, which the paper
+    gives with citations of earlier work; whether the claims file should treat it as this study's
+    measured value is asked of a reader (questions/baker-2024.yaml).
   deviations:
   - Psychometric fits with psignifit 4.3 in place of the code's python-psignifit (see
     fig4a-achromatic-summation).
@@ -214,12 +223,18 @@ outcomes:
     seeds on the mean thresholds the code deposited (thresholddata.RData, thresholddataDisc.RData),
     the fits give RMSE 1.582 to 1.583, 1.380 to 1.382, 1.448 to 1.468 and 1.045 to 1.047 and omega
     0.998 to 1.006, 1.001 to 1.015, 0.980 to 0.991 and 0.877 to 0.883, the same outcome. The port of the code's
-    error function returns the deposited simplexfits.RData error exactly for the deposited
-    parameters (checked while preparing, not run in the notebook).
+    error function, evaluated at each of the 400 final parameter vectors of the code's own fits
+    (simplexfits.RData allparams) on the deposited thresholds, returns the error the code saved to
+    within 2.7e-15 dB. With a line-by-line port of pracma::nelder_mead, the code's optimiser, the
+    S-(L+M) fit from the claim seed's starts gives RMSE 1.474 dB and omega 0.991, also within
+    tolerance (1.457 to 1.509 dB and 0.985 to 0.998 over the five seeds); the other data sets were
+    not refitted with it.
   deviations:
   - The code's pracma::nelder_mead is replaced by scipy's adaptive Nelder-Mead with a unit initial
     step, tolerance 1e-8 and at most 5000 evaluations, meant as pracma's defaults; the threshold
-    search and error function are the code's, ported exactly (qmd discriminate and errorfit).
+    search and error function are the code's, ported exactly (qmd discriminate and errorfit). A
+    line-by-line port of pracma's function was added in round 2 and run on the S-(L+M) fit only
+    (see table1-simplex-s-exponents); it is slow (about 15 minutes for 1000 fits).
   - The code sets no seed for its 100 random starts; the claim's seed is used, with four more.
   - The thresholds fitted are from psignifit 4.3 (see fig4a-achromatic-summation).
 - claim: table1-simplex-s-exponents
@@ -242,11 +257,35 @@ outcomes:
     4.972 and 5.688, m 1.104, 1.101, 1.091, 1.123 and 1.099, at RMSE 1.448 to 1.468 dB, with 1 to 3
     of 100 starts within 0.01 dB of the best; none within tolerance, the order holding under 2 of
     5. The spread comes from the random starts under either set of thresholds; the thresholds move
-    where a given seed lands. The S-(L+M) exponents p and q are not determined by the data under
-    this fitting procedure; m stays between 1.034 and 1.147 under every seed and both sets of
-    thresholds.
+    where a given seed lands. The code's own fits (simplexfits.RData) behave the same way - its
+    best S-(L+M) fit (RMSE 1.459 dB, p 16.01, q 11.56, m 1.126, Table 1's values) came from 1 of
+    its 100 starts, and its next best (1.484 dB) has p 5.44, q 2.16 and m 1.165. With a
+    line-by-line port of pracma::nelder_mead, the code's optimiser, from the same starts, the
+    median RMSE of the 100 starts on the deposited thresholds is 1.554 to 1.558 dB under the five
+    seeds, against 1.554 for the code's own 100. On this attempt's thresholds the port gives under
+    the claim's seed p 11.795, q 2.221 and m 1.055 (RMSE 1.474 dB), only m within tolerance and q
+    below the achromatic fit's; under the other seeds p 20.0, 17.98, 19.25 and 20.0, q 16.0, 2.52,
+    12.80 and 13.16, none with all three within tolerance, the order holding under 3 of 5. On the
+    deposited thresholds one seed of five (697956593) gives p 16.261, q 11.621 and m 1.116, the
+    paper's values, and the order holds under 3 of 5. The outputs cannot tell whether the error
+    surface has many near-equal minima or the optimiser stops short of the minimum; either way p
+    and q depend on which start reaches the lowest error. m stays between 1.034 and 1.147 under
+    every seed, both optimisers and both sets of thresholds.
   deviations:
   - As for table1-simplex-fits (scipy Nelder-Mead, the claim's seed for the starts).
+  proposed:
+    outcome: not_reproduced
+    reason: The criterion takes the values from the fit of table1-simplex-fits, which the paper's
+      code makes with pracma::nelder_mead. This attempt replaced it with scipy's Nelder-Mead, a
+      recorded deviation. A line-by-line port of pracma's function, added in round 2, behaves like
+      the code's optimiser (median RMSE of 100 starts 1.554 to 1.558 dB against the code's 1.554 on
+      the same thresholds). From the claim seed's starts on this attempt's thresholds it gives p
+      11.795, q 2.221 and m 1.055, so only m is within tolerance and q is below the achromatic
+      fit's, and the order fails. One of three values and no order is not the claim holding in
+      part, so with the code's optimiser the outcome under the claim's seed is not reproduced. It
+      stays seed-dependent - under no seed are the three values within tolerance on this attempt's
+      thresholds, and under one of five they are on the deposited ones (reproduce_baker_2024.ipynb,
+      the cell after claim:table1-simplex-s-exponents and its deposited-threshold check).
 - claim: fig7-bayesian-omega
   outcome: reproduced
   notebook: bayesian_models.ipynb
@@ -267,7 +306,10 @@ outcomes:
     4,000 warmup iterations and target acceptance 0.95, the achromatic fit mixes well (R-hat 1.001,
     smallest effective sample 1951, 208 divergent) and gives p 7.21 and q 5.65, close to Table 1,
     with omega MAP 0.984 (HDI 0.81 to 1.17), so the earlier p and q came from the sampler and the
-    outcome is the same.
+    outcome is the same. Under the other four seeds some fits also mixed poorly (largest R-hat
+    1.159 and smallest effective sample 10 for L-M at seed 875282985; R-hat 1.035 to 1.052 for
+    achromatic at 875282985 and 875284985, L-M at 875283985 and discs at 875282985); the omega
+    outcome is the same under every seed.
   deviations:
   - The Stan model is ported to NumPyro and sampled with NUTS, 4 chains of 1000 warmup and 2500
     kept draws (10,000 kept), where the paper ran Stan with 64 chains and kept 100,000 of about 1
@@ -293,7 +335,11 @@ outcomes:
   notes: Simplex m 1.386, 1.151, 1.069 and 1.272 (claim seed of table1-simplex-fits); Bayesian m
     1.300, 1.232, 1.235 and 1.251; all strictly between 1 and 1.4 and each within 10% of Table 1.
     Over the five seeds of the Bayesian fits the Bayesian m range 1.274 to 1.327, 1.173 to 1.238,
-    1.235 to 1.243 and 1.242 to 1.251, with the same outcome.
+    1.235 to 1.243 and 1.242 to 1.251, with the same outcome. Over the five seeds of
+    table1-simplex-fits (printed in reproduce_baker_2024.ipynb) the simplex m range 1.357 to 1.387,
+    1.151 to 1.184, 1.034 to 1.147 and 1.272 to 1.282, all strictly between 1 and 1.4 and within 10%
+    of Table 1. With the port of pracma::nelder_mead the S-(L+M) m is 1.034 to 1.135 on this attempt's
+    thresholds.
   deviations:
   - As for table1-simplex-fits and fig7-bayesian-omega.
 - claim: figa3-disc-one-participant
@@ -327,7 +373,16 @@ outcomes:
     with the first it is outside the tolerance and reading (a) of the weakest pair fails (wRgA
     0.174 below wAcB 0.211; 542 divergent transitions), so the outcome would be not reproduced
     under that seed. With Table 1's Bayesian values fixed the weight is 1.097, and with the
-    achromatic parameters from the longer-warmup refit 1.166, both with the same outcome.
+    achromatic parameters from the longer-warmup refit 1.166, both with the same outcome. The
+    exception comes from a poorly mixed Experiment 1 fit - at seed 875282985 the L-M fit had R-hat
+    1.159, smallest effective sample 10 and 2227 of 10,000 transitions divergent. Refitted at that
+    seed with 4,000 warmup iterations and target acceptance 0.95, the three grating fits mix well
+    (R-hat at most 1.005), and with their MAPs fixed the weight is 1.172 (1.167 with the longer
+    warmup in the cross-pathway fit too), within tolerance and the largest, with both readings of
+    the weakest pair holding. With that seed's original values and the longer warmup in the
+    cross-pathway fit alone it is 0.597, so the low weight came from the fixed values, not from the
+    cross-pathway sampler. The outcome is the same with every set of fixed values from a well-mixed
+    fit; seed_sensitive stays, as the criterion's procedure run at that seed gave another outcome.
   deviations:
   - The Stan model is ported to NumPyro and sampled as for fig7-bayesian-omega (4 chains, 10,000
     kept draws); its fixed parameters are the MAPs of this attempt's Experiment 1 fits, at the
@@ -367,14 +422,19 @@ findings:
     L-M mask weight from 0.315 to 0.462; no claim's outcome changes.
 - kind: other
   about: paper
-  statement: Table 1's simplex exponents for the S-(L+M) gratings (p 16.01, q 11.56) are not
-    determined by the data under the paper's procedure. Fits from other random starts, which the
-    code does not seed, reach the same RMSE (1.453 to 1.497 dB, against 1.46) with p from 8.2 to 20
-    and q from 1.8 to 11.9. On the thresholds the code itself deposited (thresholddata.RData), the
-    same five seeds give p from 7.2 to 12.0 and q from 1.9 to 6.0 (RMSE 1.448 to 1.468 dB), so the
-    spread is not an effect of this attempt's psignifit version. The Results' reading of these
-    values ("the high value of p = 16.01 is therefore likely to be compensating for the low value
-    of m") rests on one of many equivalent fits; m stays between 1.03 and 1.15 across them.
+  statement: Table 1's simplex exponents for the S-(L+M) gratings (p 16.01, q 11.56) depend on
+    which of the random starts, which the code does not seed, reaches the lowest error. In the
+    code's own deposited fits (simplexfits.RData) the best S-(L+M) fit (RMSE 1.459 dB) came from 1
+    of 100 starts, and the next best (1.484 dB) has p 5.44 and q 2.16. Here, with other seeds,
+    best fits within 0.05 dB of one another in RMSE (1.453 to 1.497 dB on this attempt's
+    thresholds, 1.448 to 1.468 dB on the deposited ones) have p from 7.2 to 20 and q from 1.8 to
+    11.9, with 6 of 100 starts within 0.01 dB of the best under the claim's seed and 1 to 3 under
+    each seed on the deposited thresholds; a port of the code's optimiser
+    (pracma::nelder_mead) gives the same picture (p 9.6 to 20, q 2.2 to 16). The outputs do not
+    tell whether the error surface has many near-equal minima or the optimiser does not converge
+    to the minimum. Either way the Results' reading of these values ("the high value of p = 16.01
+    is therefore likely to be compensating for the low value of m") rests on one fit among others
+    of similar error; m stays between 1.03 and 1.15 across them.
 - kind: methods_unavailable
   statement: Experiment 2 (Results, paragraph 2) - does "masking was weakest between achromatic
     masks/targets and chromatic masks/targets" mean the four achromatic-chromatic conditions taken
@@ -583,3 +643,183 @@ verifications:
       the plotMCSstan lines, which call getmodelresp3inputs with the mask at 16 in every masked condition.
       It also prints the two Stan model chunks (stanmodelspecification and stanmodelspecification2) beside
       the port, for the bounds, priors and likelihood the verifier could not check. Outcome unchanged.
+- date: '2026-12-21'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebooks)
+  reviewed: Round 2. The full executed notebooks, the helper modules, the claims file, the attempt record
+    and the README, with the paper's full text. Its report is transcripts/baker-2024/verifier-2-report.md.
+    No finding in the record is rated critical, so no finding was reviewed as one; the verifier said
+    finding 1 (minor) is shown by main cell 12 and that minor is right, and that none of findings 2 to
+    5 describes data that are wrong. Points not tied to one claim - the README's run times (about 8 and
+    30 minutes against the printed 11.2 and 41.9) are now given as about half an hour and about an hour,
+    and entry.yaml's runtime_minutes as 30 and 62; in the re-run the notebooks took 28.3 and 68.0 minutes,
+    so the Bayesian notebook went over the run's 60-minute limit (see the response for
+    fig8-cross-pathway-weights).
+  results:
+  - claim: trial-counts
+    agrees: true
+    outcome: reproduced
+    reason: Listed among the reproduced outcomes it agrees with as stated.
+    response: No change.
+  - claim: fig3-isoluminance-settings
+    agrees: true
+    outcome: reproduced
+    reason: Listed among the reproduced outcomes it agrees with as stated.
+    response: No change.
+  - claim: fig4a-achromatic-summation
+    agrees: true
+    outcome: reproduced
+    reason: Listed among the reproduced outcomes it agrees with as stated. The deviation's "one point (P3,
+      S-(L+M), dichoptic, 2% pedestal) differs by 2.68 dB" is not supported - cell 16 locates the point at
+      index (2,2,3,3), pedestal level 3, which in dipper_arrays is the fourth level, 4% of maximum, not 2%.
+    response: The deviation now says the 4% pedestal, the fourth nonzero level, and gives the slope
+      difference at that point (14.41 dB) as well. Outcome unchanged.
+  - claim: fig4a-achromatic-dipper-pattern
+    agrees: true
+    outcome: reproduced
+    reason: Listed among the reproduced outcomes it agrees with as stated.
+    response: No change.
+  - claim: fig4bc-chromatic-summation
+    agrees: true
+    outcome: reproduced
+    reason: Listed among the reproduced outcomes it agrees with as stated.
+    response: No change.
+  - claim: fig4-facilitation-and-handle-slopes
+    agrees: true
+    outcome: reproduced
+    reason: Listed among the reproduced outcomes it agrees with as stated.
+    response: No change.
+  - claim: fig4bc-chromatic-dichoptic-masking
+    agrees: true
+    outcome: reproduced
+    reason: Listed among the reproduced outcomes it agrees with as stated.
+    response: No change.
+  - claim: fig4def-psychometric-slopes
+    agrees: true
+    outcome: not_reproduced
+    reason: Agrees with not reproduced. Possible misreading of the paper in the claims file - the paper
+      says slopes "reduced to around beta = 1.3 (Foley & Legge, 1981; Meese, Georgeson, & Baker, 2006)";
+      that 1.3 comes with citations, so it may be the literature's typical value, not a measured one, and
+      the claims file treats it as measured with a +/-0.13 tolerance, which is part of why the claim
+      fails. The notes ("The slopes fitted here match those the code deposited (median difference 0.007
+      dB)") and main cell 65's summary leave out that cell 16 shows the largest Experiment 1 slope
+      difference is 14.41 dB, at the P3 S-(L+M) dichoptic point; that point is not used by any slope
+      reading, so no outcome changes.
+    response: The possible misreading is added to questions/baker-2024.yaml as a question for a reader;
+      the claim is unchanged. The notes and the main notebook's summary now give the 14.41 dB slope
+      difference, at P3's S-(L+M) dichoptic point at the 4% pedestal, and say that no slope reading
+      uses it. Outcome unchanged.
+  - claim: fig5-threshold-elevation-pattern
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agrees with partially reproduced. Round-1 problem 2 is resolved - the deposited thdelev shows
+      reading (a) fails there too (cell 43), and the outcome is now partial. The assumption of reading (b)
+      was withdrawn.
+    response: No change.
+  - claim: fig5h-dichoptic-slopes
+    agrees: true
+    outcome: reproduced
+    reason: Listed among the reproduced outcomes it agrees with as stated.
+    response: No change.
+  - claim: fig6-disc-dippers
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with reproduced. Main cell 50 says "the monocular and binocular thresholds converge
+      (4.48 dB apart at detection, -0.47 dB at the highest pedestal)"; cell 49 prints 3.41 dB at detection
+      for discs, 4.48 is the achromatic value. The record's notes give the right 3.41.
+    response: Main cell 50 now says 3.41 dB. Outcome unchanged.
+  - claim: fig6b-disc-slopes
+    agrees: true
+    outcome: reproduced
+    reason: Listed among the reproduced outcomes it agrees with as stated.
+    response: No change.
+  - claim: summation-range-all-stimuli
+    agrees: true
+    outcome: reproduced
+    reason: Listed among the reproduced outcomes it agrees with as stated.
+    response: No change.
+  - claim: table1-simplex-fits
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with reproduced. The notes' "The port of the code's error function returns the
+      deposited simplexfits.RData error exactly ... (checked while preparing, not run in the notebook)"
+      is not supported - no output shows it, and cell 3 lists simplexfits.RData as "not read".
+    response: simplexfits.RData (version 2, sha256 pinned in dippers.py) is now read, and a cell after
+      the S-(L+M) check evaluates the ported error function at each of the code's 400 final parameter
+      vectors on the deposited thresholds - the largest difference from the saved error is 2.7e-15 dB.
+      The notes cite that output. The new pracma port gives the S-(L+M) RMSE and omega within tolerance
+      under all five seeds. Outcome unchanged.
+  - claim: table1-simplex-s-exponents
+    agrees: true
+    outcome: partially_reproduced
+    reason: The criterion defines only "reproduced". Partial is a fair call - at the claim's seed two of
+      three values are within tolerance and the order holds (main cell 61). Remaining - whether pracma's
+      Nelder-Mead would behave like scipy's is untested. Finding 3's "reach the same RMSE (1.453 to 1.497
+      dB ...)" and "rests on one of many equivalent fits" go beyond the outputs - the best RMSEs differ by
+      up to 0.044 dB and only 1 to 6 of 100 starts reach the per-seed best (cells 58, 63), which fits an
+      optimiser that does not converge as well as a flat error surface; "not determined by the data" is
+      stronger than the outputs show. The README does not mark this claim as seed-dependent although the
+      record flags it seed_sensitive.
+    response: Added a line-by-line port of pracma::nelder_mead (pracma 2.4.6) and ran the S-(L+M) fit with
+      it from the same starts under the five seeds, on both sets of thresholds, with the code's own 100
+      fits from simplexfits.RData for comparison. The port behaves like the code's optimiser (median RMSE
+      of 100 starts 1.554 to 1.558 dB against the code's 1.554). Under the claim's seed on this attempt's
+      thresholds it gives p 11.795, q 2.221 and m 1.055 - only m within tolerance and the order fails.
+      The verified outcome is kept, and a change to not_reproduced is proposed on the outcome, with the
+      reason. Finding 3 and the notes are reworded - the exponents depend on which start reaches the
+      lowest error, and the outputs do not tell a flat surface from an optimiser that stops short; the
+      code's own best S-(L+M) fit came from 1 of its 100 starts. The README now marks the claim as
+      seed-dependent.
+  - claim: fig7-bayesian-omega
+    agrees: true
+    outcome: reproduced
+    reason: Listed among the reproduced outcomes it agrees with as stated. Round-1 problem 3 is resolved -
+      the achromatic refit converges (Bayes cell 13). Bayes cell 0's "Every fit is run under the claim's
+      seed and four more" is not supported - the achromatic refit, the condition-9 variant and the six
+      fixed-parameter variants run at one seed only (cells 13, 22, 24). The Stan chunks are printed and
+      the bounds, priors, likelihood, conditions and condition-9 S/q swap match bayes.py.
+    response: Bayes cell 0 now says that each claim's main fit runs under five seeds and the checks after
+      it at one seed, given with each. The sampler diagnostics of every Experiment 1 fit under all five
+      seeds are now printed; some fits at other seeds also mixed poorly, and the notes say which. Outcome
+      unchanged.
+  - claim: table1-m-range
+    agrees: true
+    outcome: reproduced
+    reason: Listed among the reproduced outcomes it agrees with as stated. Remaining - the simplex m values
+      are printed for one seed only; only the S-(L+M) m is shown across seeds (1.03 to 1.15, still within
+      tolerance).
+    response: The table1-simplex-fits cell now prints m for every data set under each of the five seeds -
+      1.357 to 1.387, 1.151 to 1.184, 1.034 to 1.147 and 1.272 to 1.282, all strictly between 1 and 1.4
+      and within 10% of Table 1. Outcome unchanged.
+  - claim: figa3-disc-one-participant
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agrees with partially reproduced. The assumption of reading (b) was withdrawn, and no outcome
+      rests on assumed true.
+    response: No change.
+  - claim: fig8-cross-pathway-weights
+    agrees: true
+    outcome: reproduced
+    reason: Reproduced follows the criterion's procedure, which fixes the parameters from the fig7 seed.
+      But with the parameters from one of the other four Experiment 1 seeds (875282985) the claim fails -
+      wRgB is 0.62 and reading (a) fails (Bayes cell 24). The seed_sensitive flag and the README's
+      "depends on the Experiment 1 seed" are needed, and they are present. Remaining - that variant had
+      542 divergent transitions and the diagnostics of the Experiment 1 fits at the other seeds are never
+      printed, so it is open whether the 0.62 comes from a poorly mixed Experiment 1 fit or from real
+      sensitivity.
+    response: The diagnostics of every Experiment 1 fit are now printed; at seed 875282985 the L-M fit had
+      R-hat 1.159, smallest effective sample 10 and 2227 divergent transitions. A new cell refits the three
+      grating fits of that seed with 4,000 warmup iterations and target acceptance 0.95 (R-hat at most
+      1.005); with their values fixed the weight is 1.172 (1.167 with the longer warmup in the
+      cross-pathway fit too), within tolerance, with both readings holding, while that seed's original
+      values with the longer cross-pathway warmup still give 0.597. So the 0.62 came from the poorly mixed
+      Experiment 1 fit. The outcome and the seed_sensitive flag are kept, and the notes, the notebook and
+      the README say why. This check made the Bayesian notebook take 68.0 minutes in the re-run, over the
+      run's 60-minute limit; it ran to the end, but the run is marked failed for time, and there was not
+      time left to shorten the notebook and run the entry again.
+  - claim: fig8-swan-prediction
+    agrees: true
+    outcome: reproduced
+    reason: Listed among the reproduced outcomes it agrees with as stated. Round-1 problem 8 is resolved
+      (Bayes cell 28).
+    response: No change.
