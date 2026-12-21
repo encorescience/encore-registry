@@ -118,6 +118,32 @@ def code_pickle(rel: str):
     return pd.read_pickle(io.BytesIO(code_bytes(rel)))
 
 
+def code_passage(rel: str, pattern: str, before: int = 0, after: int = 0, outputs: bool = False) -> str:
+    """Lines of a code file in the code zip that match a regular expression, with their line
+    numbers and `before`/`after` lines of context. For a notebook, the code cells are searched and
+    lines are numbered within the cell; with `outputs`, matching lines of the cells' printed
+    outputs are included. Used to show the code passages the notebook cites."""
+    import re
+    pat = re.compile(pattern)
+    raw = code_bytes(rel).decode()
+    if rel.endswith(".ipynb"):
+        cells = [(f"cell {i}", "".join(c["source"]).split("\n"), c.get("outputs", []))
+                 for i, c in enumerate(json.loads(raw)["cells"]) if c["cell_type"] == "code"]
+    else:
+        cells = [("", raw.split("\n"), [])]
+    out = []
+    for name, lines, outs in cells:
+        hits = [j for j, line in enumerate(lines) if pat.search(line)]
+        shown = sorted({k for j in hits for k in range(max(0, j - before), min(len(lines), j + after + 1))})
+        for k in shown:
+            out.append(f"{rel} {name} line {k + 1}: {lines[k]}")
+        if outputs:
+            for o in outs:
+                text = "".join(o.get("text", "")) or "".join(o.get("data", {}).get("text/plain", ""))
+                out += [f"{rel} {name} output: {t}" for t in text.split("\n") if pat.search(t)]
+    return "\n".join(out)
+
+
 def _arr(s):
     return np.asarray(json.loads(s), dtype=float)
 

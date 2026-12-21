@@ -37,12 +37,14 @@ Checks made of the data against its description: participant and trial counts pe
 condition, the units (screen heights in Experiments 1 and 2, numbers in Experiment 3) and the overall
 SD of the true distributions (0.2 and 0.18 screen heights, 5.3 and 4.8 cm), the true and lure cluster
 numbers of Experiments 4 to 8, the identity of the data-zip tables with their copies in the code zip,
-the trial alignment of the deposited simulations, and the Figure 5B counts per trial position. The
+the trial alignment of the deposited simulations (within Experiment 2 twin pairs too), whether the
+trials absent in Experiments 4 and 5 were presented (onset gaps), and the Figure 5B counts per trial
+position. The code passages the analysis takes method details from are printed in the notebook. The
 tables have no time stamps to align.
 
 - `reproduce_teng_2026.ipynb`: the analysis. It takes about two minutes, most of it reading the two
   zip files (about 0.9 GB) into memory.
 - `teng.py`: reading the two files at their pinned versions with SHA-256 checks, the measures
   (earth mover distance, mixture moments, overlap), a repeated-measures ANOVA and emmeans-style Tukey
-  post hoc tests that reproduce the paper's afex output, the paper's groupBMC.py for protected
+  post hoc tests that reproduce the paper's afex output, a printer for passages of the deposited code, the paper's groupBMC.py for protected
   exceedance probabilities, and a reader for the deposited torch checkpoints that needs no torch.
