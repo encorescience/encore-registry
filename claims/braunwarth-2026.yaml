@@ -55,8 +55,9 @@
 #      (paired df = participants x those levels - 1, as t(97) for blocks pooled over feedback
 #      condition, t(51) and t(45) for 26 and 23 participants over two levels, t(68) and t(91) for
 #      23 x 3 and 23 x 4 rows); between-group comparisons are Welch t-tests on the same rows
-#      (t(87) to t(96) for 98 rows); d = t / sqrt(rows) paired and t x sqrt(1/n1 + 1/n2)
-#      unpaired matches the printed d in all but the FRN half comparisons. Reading (a), these
+#      (t(78.4) to t(96) for 98 rows); d = t / sqrt(rows) paired and t x sqrt(1/n1 + 1/n2)
+#      unpaired matches the printed d in all but the within-group FRN half and valence
+#      comparisons (t(45) and t(51)). Reading (a), these
 #      pooled rows, is the one the paper's numbers show; (b), each participant's mean over the
 #      pooled levels (df n - 1, Welch on n), is shown as a variant.
 #   O2 Bonferroni. The Methods say Bonferroni corrections were used for post-hoc tests, but the
@@ -414,7 +415,8 @@ claims:
     row per participant and feedback condition, both age groups (df 97), with O2. Reproduced
     when the effect and all three steps are significant with reaction times decreasing, and the
     values are within tolerance under one reading; partially reproduced when LB3 vs LB4 alone
-    fails (it does under O2 (b) with three comparisons only if p exceeds 0.0167).
+    fails (under O2 (b), Bonferroni over three comparisons, the printed p of 0.028 would fail,
+    being above 0.0167).
 - id: rt-feedback-condition
   statement: Reaction times are faster after strong than weak emotional feedback in both age
     groups, with a larger effect in older adults (Age x Feedback Condition interaction).
@@ -601,7 +603,7 @@ claims:
     first half, with no significant change for positive feedback; valence does not differ in the
     first half, and in the second half the FRN is larger after negative than positive feedback.
   source: Results, Electrophysiological data, Peak-to-peak FRN, paragraph 3; Figure 5
-  quote: "In younger adults, FRN amplitudes differed significantly across learning halves following negative feedback, with larger amplitudes in Learning Half 2 than in Learning Half 1 [ t (51) = 2.65, p = 0.011, d = 0.44]. For positive feedback, the difference did not reach significance ( p = 0.078)."
+  quote: "In younger adults, FRN amplitudes differed significantly across learning halves following negative feedback, with larger amplitudes in Learning Half 2 than in Learning Half 1 [ t (51) = 2.65, p = 0.011, d = 0.44]. For positive feedback, the difference did not reach significance ( p = 0.078). In addition, there was no significant difference between negative and positive feedback in Learning Half 1 for younger adults ( p = 0.415), but a larger FRN after negative as compared to positive feedback in Learning Half 2"
   statistics:
   - about: negative, half 1 vs half 2
     test: paired t-test
@@ -811,6 +813,18 @@ claims:
   - quantity: F, Valence x Channel (younger)
     value: 18.85
     tolerance: 1.89
+  - quantity: t, negative Cz vs Pz
+    value: -4.73
+    tolerance: 0.47
+  - quantity: t, positive Cz vs Pz
+    value: -3.35
+    tolerance: 0.34
+  - quantity: t, negative Cz vs Fz
+    value: 7.04
+    tolerance: 0.70
+  - quantity: t, positive Cz vs Fz
+    value: 4.18
+    tolerance: 0.42
   - quantity: t, negative vs positive at Fz
     value: 3.96
     tolerance: 0.40
@@ -882,6 +896,12 @@ claims:
   - quantity: F, Valence x Feedback Condition (older)
     value: 12.25
     tolerance: 1.23
+  - quantity: t, Cz vs Fz (older)
+    value: 5.26
+    tolerance: 0.53
+  - quantity: t, Cz vs Pz (older)
+    value: -4.75
+    tolerance: 0.48
   - quantity: t, negative strong vs weak
     value: 5.13
     tolerance: 0.51
@@ -902,3 +922,17 @@ claims:
     fails.
   depends_on:
   - p3b-age
+checks:
+- date: 2026-12-21
+  kind: agent
+  model: claude-opus-5-5
+  ready: true
+  changes:
+  - Header O1. The Welch df for 98 rows were given as t(87) to t(96); the paper prints t(78.40) (P3b, Pz negative) and t(81), so the range now reads t(78.4) to t(96). The d mismatch was put on "the FRN half comparisons"; the between-group FRN half d do match t x sqrt(1/52 + 1/46), so it now names the within-group FRN half and valence comparisons (t(45), t(51)).
+  - frn-halves-younger. The quote stopped before the valence comparisons that the statement includes; it now runs on to "a larger FRN after negative as compared to positive feedback in Learning Half 2" (Peak-to-peak FRN, paragraph 3).
+  - p3b-younger. The criterion judges the four channel steps within tolerance, but expected lacked them; added t(51) = -4.73, -3.35, 7.04, 4.18 (P3b, paragraph 3), 10%.
+  - p3b-older. Same gap for the channel steps; added t(91) = 5.26 and -4.75 (P3b, paragraph 4), 10%.
+  - rt-learning-block. The note on O2 (b) was unclear; it now says that the printed LB3 vs LB4 p of 0.028 fails a Bonferroni threshold of 0.0167.
+  - Open. Header O10 (b) fixes an ICLabel rule (eye or muscle above 0.9) as a standard choice, though component removal could change ERP amplitudes; the paper says only "semi manually using IClabel and visual inspection". It stands as a stated assumption, to be shown as one if the dataset holds no preprocessed data.
+  - Open. frn-halves-anova lists two of the sixteen trial counts in expected with the participant SD as tolerance, while its criterion does not judge them; they act as a preprocessing check only.
+  - Checked and left. Statements, quotes, sources, statistics (no thresholds recorded as results), expected values and the t sign convention agree with the paper; the d = t / sqrt(rows) reading of the printed df and d holds for the other follow-ups; every main finding of the abstract, Results and Conclusion has a claim; no claim draws on another paper.
