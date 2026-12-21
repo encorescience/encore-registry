@@ -50,9 +50,11 @@
 #   hyperpriors pmu N(1.4, 0.2), qmu N(6.59, 2), mmu N(1.28, 0.2), wmu N(1, 0.2), Smu U(0, 2),
 #   Zmu U(0, 1), kmu U(0, 2); 64 chains, warmup 5000, thin 10. Table 1 Bayesian rows are MAP
 #   estimates (bayestestR::map_estimate) of the group-level means (p is pmu + qmu), and Figure 7
-#   plots the posteriors of these group-level means. The code sets 100,000 saved samples per
-#   fit; the text says over 1 million (Methods) and 1,000,000 per data set (Figure 7 legend).
-#   The Methods come first; the code's number is a variant. The Experiment 2 model fixes p, q, m,
+#   plots the posteriors of these group-level means. The code sets nsamples = 100,000 saved
+#   samples per fit, with iter = ceiling(100000/64) * 10 + 5000 per chain, so 64 chains draw
+#   1,000,320 post-warmup samples and keep one in ten. This agrees with the Methods ("over 1
+#   million posterior samples ... retained 10%"); the Figure 7 legend's 1,000,000 is the number
+#   drawn. The Experiment 2 model fixes p, q, m,
 #   S, k and the within-pathway omega at the Experiment 1 MAP values, with free Z per pathway and
 #   six cross-pathway weights (hyperpriors U(0, 8)); masks enter at 16, 64 and 64 in the data's
 #   units, divided by the participant's own target-only threshold for that mask type.
@@ -157,8 +159,11 @@ claims:
     value: 1.06
     tolerance: 0.106
   criterion: On the mean thresholds (dB) across participants, as in the code. The slope is
-    lm(threshold ~ pedestal) over pedestals 4, 8, 16 and 32% in dB (dipregressions chunk). The
-    other parts are judged per arrangement. Dipper shape; the lowest threshold over the nonzero
+    lm(threshold ~ pedestal) over pedestals 4, 8, 16 and 32% in dB (dipregressions chunk; the
+    code enters these pedestals as 12, 18, 24 and 30 dB, 6 dB steps, which changes the slope by
+    under 0.5% and cannot change the outcome). The other parts are judged per arrangement.
+    Dipper shape; the paper gives no rule for facilitation or masking, so this reading is the
+    reader's, as the plainest test of the paper's words. The lowest threshold over the nonzero
     pedestals is below the zero-pedestal threshold and the threshold at the highest pedestal is
     above it. Half-binocular above binocular; the paper does not say whether the zero pedestal
     counts, where the half-binocular value is the monocular one by construction, so the readings
@@ -270,7 +275,10 @@ claims:
     tolerance: 0.13
   criterion: Slopes as in the code, beta = 10.3/sigma per fit, averaged across participants in dB.
     The detection value "around 4" is a whole number, so it is taken as 3.5 to 4.5 (rounding) for
-    each stimulus. The paper does not say which pedestals give "around 1.3"; the readings are (a)
+    each stimulus. The paper does not say which arrangement gives the detection slope (at zero
+    pedestal the half-binocular and dichoptic values are copies of the monocular one in the
+    code); the readings are (a) monocular, (b) binocular and (c) the mean of the two in dB. The
+    paper does not say which pedestals give "around 1.3"; the readings are (a)
     the geometric mean of the monocular, binocular and half-binocular slopes over the highest four
     pedestals, per stimulus, and (b) the same at the highest pedestal alone. For the dichoptic
     range the readings are (a) the dichoptic slope at the highest pedestal and (b) the geometric
@@ -359,7 +367,9 @@ claims:
     where the paper gives it as 4 < beta < 8. Readings for "at high contrasts" are (a) the highest
     pedestal and (b) the geometric mean over the highest four pedestals. Reproduced when the disc
     dichoptic slope is below 4 and above the geometric mean of the monocular, binocular and
-    half-binocular slopes at the same pedestals.
+    half-binocular slopes at the same pedestals. The paper gives no measure for "a similar
+    pattern" to gratings; that part is described, not judged, by setting the disc slopes beside
+    the achromatic grating slopes of Figure 4d.
 - id: table1-simplex-fits
   statement: Least-squares (simplex) fits of the two-stage model describe the dipper data well,
     with RMS errors of 1.59 (achromatic), 1.39 (L-M), 1.46 (S-(L+M)) and 1.05 dB (discs); the
@@ -410,8 +420,8 @@ claims:
     Table 1 parameters (p, q, m, S, Z, k) are reported beside the paper's.
 - id: table1-simplex-s-exponents
   statement: The simplex fit to the S-(L+M) dippers has Stage 2 exponents unlike those of the
-    other conditions (p = 16.01, q = 11.56), a high p compensating for a low Stage 1 exponent (m =
-    1.13).
+    other conditions (p = 16.01, q = 11.56); the high p is likely compensating for a low Stage 1
+    exponent (m = 1.13).
   source: Results, Computational modeling, paragraph 1; Table 1, Simplex fits, S-(L+M) gratings
   quote: The exponent values ( p and q ) for the S-(L+M) gratings are ... different from those of
     the other conditions ... The high value of p = 16.01 is therefore likely to be compensating
@@ -460,8 +470,8 @@ claims:
     tolerance: 0.087
   criterion: The Stan model of the code (stanmodelspecification, domodellingstan), fitted
     separately to each of the four data sets, on the group-level mean wmu, whose posterior Figure
-    7 plots and whose MAP Table 1 gives. Samples as the Methods state (over 1 million per data
-    set); the code's 100,000 is a variant. The interval is not specified; the readings are (a) the
+    7 plots and whose MAP Table 1 gives. Samples as the Methods and the code agree (about 1
+    million drawn per data set, thinned by 10 to 100,000 kept). The interval is not specified; the readings are (a) the
     95% highest density interval and (b) the 95% equal-tailed interval of wmu. Reproduced when the
     four MAPs are within tolerance, the disc MAP is the lowest, and each data set's 95% interval
     contains 1. The Table 1 Bayesian rows for p, q, m, S, Z and k are reported beside the paper's.
@@ -540,3 +550,38 @@ claims:
     correct falls below 50% at some low target contrast in each of the three same-chromaticity
     conditions. For the data, the proportion correct at each target level is reported per
     participant; the paper gives no test for a dip, so the data part is described, not judged.
+- id: summation-range-all-stimuli
+  statement: The binocular summation ratio at detection threshold fell within sqrt(2) to 2 for all
+    four stimuli (achromatic, L-M and S-(L+M) gratings and flickering discs), higher for the
+    chromatic than for the achromatic stimuli but short of perfect linear summation (a ratio of 2).
+  source: Discussion, Summation at threshold, paragraph 1
+  quote: Estimates of the binocular summation ratio at threshold fell within the range ... for all
+    four stimuli tested here. Consistent with previous reports ( Simmons, 2005 ), summation was
+    slightly higher for chromatic versus achromatic stimuli but fell short of perfect linear
+    summation (a ratio of 2)
+  data: dataset
+  depends_on:
+  - fig4a-achromatic-summation
+  - fig4bc-chromatic-summation
+  - fig6-disc-dippers
+  criterion: The four ratios computed as in fig4a-achromatic-summation (summation and
+    summationDisc in the code). The text drops the square-root sign; the paper's source
+    (manuscript.qmd, the Results sentence with "$\sqrt{2}$ to 2") gives the lower bound as
+    sqrt(2). Reproduced when each of the four ratios lies between sqrt(2) and 2 and both chromatic
+    ratios exceed the achromatic grating ratio. The range is the paper's own bound, so it is not
+    widened.
+checks:
+- date: 2026-12-21
+  kind: agent
+  model: claude-opus-5-5
+  ready: true
+  changes:
+  - Opening comment and fig7-bayesian-omega, the sample count. The file said the code (100,000) and the Methods (over 1 million) disagree. In manuscript.qmd, iter = ceiling(nsamples/nChains) * thinSteps + burnInSteps with 64 chains and thin 10 draws 1,000,320 post-warmup samples and keeps 100,000, as the Methods say ("over 1 million ... retained 10%"). There is no conflict and no variant; text corrected.
+  - fig4a-achromatic-dipper-pattern. The dipper-shape test (lowest nonzero-pedestal threshold below the zero-pedestal one, highest-pedestal threshold above it) is not in the paper; it is now named as the reader's reading. Added that the code regresses on pedestals entered as 12, 18, 24, 30 dB, which cannot change the outcome.
+  - fig4def-psychometric-slopes. The paper does not say which arrangement gives the slope at detection threshold; the readings (monocular, binocular, their mean) are now named.
+  - fig6b-disc-slopes. The statement's "similar pattern" to gratings had no criterion; it is now described, not judged, as the paper gives no measure.
+  - table1-simplex-s-exponents. The statement said the high p compensates for the low m; the paper says it is "likely to be compensating". Hedge restored.
+  - Added summation-range-all-stimuli. The Discussion finding that summation fell within sqrt(2) to 2 for all four stimuli and short of 2 had no claim covering the chromatic and disc ratios against the range.
+  - Checked against the code at the cited commit and found as stated - the facilitation measure (meanthresh zero minus third pedestal, binocular), the regressions over pedestal indices 5 to 8, the summation measure, the Experiment 2 beta averages and the half-binocular and dichoptic zero-pedestal copies.
+  - Open, figa3-disc-one-participant. The paper gives no measure for P7 standing apart; the two readings in the criterion (participant-level omega, normalized dichoptic thresholds) and the comparison with the achromatic group MAP are the reader's choices.
+  - Open, fig3-isoluminance-settings. The measure of spread (range or SD) is not given by the paper; both readings stay.
