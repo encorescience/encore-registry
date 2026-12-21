@@ -1,0 +1,413 @@
+schema_version: 3
+id: teng-2026-01
+datasets:
+- archive: osf
+  id: nk5z7
+  version: "2026-07-04T15:19:47.117830"
+  doi: 10.17605/OSF.IO/NK5Z7
+  relation: primary
+paper: doi:10.1038/s41467-026-76247-3
+date: 2026-12-21
+entry: teng-2026
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-5
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/50729647913
+outcomes:
+- claim: methods-participants
+  outcome: reproduced
+  notebook: reproduce_teng_2026.ipynb
+  output: claim:methods-participants
+  measured: [21, 20, 18, 31, 33, 55, 67, 216]
+  notes: The deposited tables hold 21, 20, 36 (18 per scale group), 31, 33, 55, 67 and 216
+    participants. They hold only the analysed participants (Experiment 2 has no P7, the one excluded),
+    so the exclusion rules cannot be applied to the deposit; no remaining Experiment 2 participant is
+    more than 3 SD below the mean slope (lowest z = -1.58). Trials per participant are 144, 112, 24
+    (main; plus 2 practice in Experiment 3) and 12 in Experiment 8 (the comprehension check is not in
+    the table); in Experiments 4 to 7 some participants have fewer trials than the design (347 to 384,
+    359 to 384, 137 to 144, 133 to 144).
+- claim: exp1-density-error-below-permutation
+  outcome: reproduced
+  notebook: reproduce_teng_2026.ipynb
+  output: claim:exp1-density-error-below-permutation
+  measured: 47.71
+  notes: Reduction 47.71% +- 5.49% (SD) with shuffles within sample size and 47.83% +- 5.47% over all
+    trials, 10,000 shuffles each; every participant has p = 0.0001 under both. Over the claim's seed
+    and the four offsets (2,000 shuffles each) the mean reduction is 47.70% to 47.72% and the largest
+    p 0.0005, so the outcome does not depend on the seed. The paper's code runs 5 shuffles, which
+    gives 47.71% +- 5.55% but cannot support p < 0.001.
+  deviations:
+  - The earth mover distance is the code's `w_distance_to_true_pdf` (dist/data_processing.py) on its
+    grid linspace(-1.2, 1.2, 1000), the standard choice of detail D.
+  - 10,000 shuffles as the criterion asks, where the paper's code (Exp1/Analysis.ipynb, "the shuffle
+    test in the main text") uses 5.
+- claim: fig1b-emd-decreases-with-samples
+  outcome: reproduced
+  notebook: reproduce_teng_2026.ipynb
+  output: claim:fig1b-emd-decreases-with-samples
+  measured: [83.21, 15.13]
+  notes: Sample size F(1,20) = 83.21, p = 1.4e-08; true cluster number F(3,60) = 15.13, p = 1.9e-07
+    (Greenhouse-Geisser epsilon 0.80, p = 2.4e-06); interaction F(3,60) = 0.89, p = 0.449. Distance
+    2.36 cm at 10 and 1.93 cm at 70 samples, lower at 70 in all 21 participants. These equal the
+    code's printed afex output.
+- claim: fig1c-moments-track-samples
+  outcome: reproduced
+  notebook: reproduce_teng_2026.ipynb
+  output: claim:fig1c-moments-track-samples
+  notes: All 21 participants have positive slopes for the mean, SD and skewness under both readings of
+    detail B; one-sample t-tests of the slopes against 0 give p < 1e-10 for each moment (mean slopes
+    0.96, 0.72, 0.53 with one slope over all trials; 0.96, 0.66, 0.52 per sample size). The
+    per-sample-size t values equal those the code prints.
+  deviations:
+  - Reported moments are analytic mixture moments (detail C); the code's numeric skewness agrees
+    (correlation 0.9998).
+- claim: fig1c-slopes-fall-with-moment-order
+  outcome: reproduced
+  notebook: reproduce_teng_2026.ipynb
+  output: claim:fig1c-slopes-fall-with-moment-order
+  measured: [0.238, 0.192]
+  notes: With one slope per participant (detail B reading a, listed first), mean - sd 0.238 (Tukey 95%
+    CI 0.133 to 0.343, Tukey p = 3.7e-05) and sd - skew 0.192 (0.060 to 0.324, p = 0.004). With slopes
+    per sample size and sample size as a factor (reading b, the code's aov_ez), mean - sd 0.302 (0.181
+    to 0.423, t(20) = 6.30) and sd - skew 0.138 (0.028 to 0.249, t(20) = 3.17, Tukey p = 0.013), the
+    paper's numbers. Both readings are within tolerance.
+  deviations:
+  - The post hoc tests follow the paper's code (Exp1/R Anova and Posthoc.ipynb, emmeans on the afex
+    model, Tukey over 3 levels, df 20), reimplemented as paired t-tests with Tukey-adjusted p and
+    intervals.
+- claim: exp1-mostly-two-or-three-clusters
+  outcome: reproduced
+  notebook: reproduce_teng_2026.ipynb
+  output: claim:exp1-mostly-two-or-three-clusters
+  measured: [79.00, 2.02]
+  notes: 79.00% +- 18.06% of trials with 2 or 3 clusters and 2.02% +- 2.50% with one; counting the
+    single zero-weight cluster in the data changes neither.
+- claim: fig1d-more-clusters-with-more-samples
+  outcome: reproduced
+  notebook: reproduce_teng_2026.ipynb
+  output: claim:fig1d-more-clusters-with-more-samples
+  measured: [125.03, 12.11, 6.21]
+  notes: Sample size F(1,20) = 125.03, true cluster number F(3,60) = 12.11, interaction F(3,60) =
+    6.21, all p < 0.001 uncorrected and Greenhouse-Geisser corrected (6.3e-05 and 0.0026 for the last
+    two). With the table's `reported_k`, which counts the one zero-weight cluster, the values are the
+    paper's 124.31, 12.06 and 6.24. All 21 participants report more clusters at 70 samples.
+- claim: fig1d-gaussian-overclustered-at-70
+  outcome: reproduced
+  notebook: reproduce_teng_2026.ipynb
+  output: claim:fig1d-gaussian-overclustered-at-70
+  measured: [0.357, 0.320, 0.246]
+  notes: At 70 samples, 1 minus 2, 3 and 4 true clusters is 0.357, 0.320 and 0.246 clusters (t(20) =
+    5.39, 4.12, 3.11; Tukey p = 0.0002, 0.0027, 0.026; Tukey 95% intervals 0.17 to 0.54, 0.10 to 0.54,
+    0.02 to 0.47), the paper's values.
+- claim: exp1-gaussian-three-clusters
+  outcome: reproduced
+  notebook: reproduce_teng_2026.ipynb
+  output: claim:exp1-gaussian-three-clusters
+  measured: 3.038
+  notes: Reading (a), both sample sizes, 3.038 +- 0.556; reading (b), 70 samples, 3.463 +- 0.677; both
+    within 3.03 +- 0.55. The code computes reading (a).
+- claim: exp1-four-clusters-underreported
+  outcome: reproduced
+  notebook: reproduce_teng_2026.ipynb
+  output: claim:exp1-four-clusters-underreported
+  notes: With four true clusters the mean reported number is 2.585 at 10 samples (21 of 21 participants
+    below 4) and 3.217 at 70 (20 of 21 below 4); t against 4 gives p = 5.9e-13 and 7.4e-08 (reported,
+    not deciding).
+- claim: fig1e-clusters-barely-overlap
+  outcome: reproduced
+  notebook: reproduce_teng_2026.ipynb
+  output: claim:fig1e-clusters-barely-overlap
+  notes: The median participant's mean overlap is 8.83% (reading a), 5.20% (reading b) and 8.08% (the
+    code's measure, reading c), below the criterion's 10% under all three, though not below 5%; the
+    upper quartile is 13.1% under (a). Under (c) the median is 5.49% at 10 samples and 10.91% at 70.
+    The true distributions' clusters overlap 0.9% to 1.5%. The outcome rests on the 10% threshold the
+    criterion chose.
+  deviations:
+  - The overlap measure of Figure 1E is settled by the paper's code (dist/data_processing.py
+    `overlap_area_per_cluster`, used in Exp1/Analysis.ipynb on trials with 2 to 5 clusters), a third
+    reading added to the two of detail E; all three agree.
+- claim: fig1g-exp2-replicates
+  outcome: reproduced
+  notebook: reproduce_teng_2026.ipynb
+  output: claim:fig1g-exp2-replicates
+  notes: 82.2% of all trials and 72.5% of Gaussian trials have 2 or 3 clusters (19 and 15 of 20
+    participants above 50%); 3.03 +- 0.52 clusters on Gaussian trials. The median participant's
+    overlap is 11.74% under reading (a), 6.20% under (b) and 10.37% under the code's measure (c), so
+    the 10% threshold is met under reading (b) only. The outcome rests on the criterion's thresholds
+    and, for the overlap part, on reading (b). The true Experiment 2 distributions overlap 17.9% to
+    25.1% under the three readings.
+- claim: exp2-twin-trials-more-consistent
+  outcome: reproduced
+  notebook: reproduce_teng_2026.ipynb
+  output: claim:exp2-twin-trials-more-consistent
+  measured: [0.0295, 0.0872]
+  notes: Reading (a), all pairs as the code builds them, 0.0295 (t(19) = 2.27, p = 0.035, 95% CI
+    0.002 to 0.057) and 0.0872 (t(19) = 5.21, p = 5.0e-05, CI 0.052 to 0.122), the paper's numbers.
+    Reading (b), one random partner per twin, 1,000 draws, gives 0.0391 to 0.0399 and 0.0953 to 0.0961
+    over the claim's seed and the four offsets, p 0.0054 to 0.0070 and below 3e-05; the outcome is the
+    same under all five seeds.
+  deviations:
+  - Pair kinds follow the paper's code (Exp2/Analysis.ipynb `classify_distance`; twins share
+    distribution, flip and sequence set and differ in repeat). The twin samples are the same sequence
+    shifted by the jitter, as checked.
+- claim: exp2-same-number-54-percent
+  outcome: reproduced
+  notebook: reproduce_teng_2026.ipynb
+  output: claim:exp2-same-number-54-percent
+  measured: 54.20
+  notes: 54.20% +- 10.70% (SD with ddof 1; 10.43% with ddof 0, which the code uses) of the 56 twin
+    pairs have the same number; 54.11% with the table's `reported_k`.
+- claim: fig2b-numeric-overclustering
+  outcome: reproduced
+  notebook: reproduce_teng_2026.ipynb
+  output: claim:fig2b-numeric-overclustering
+  measured: 118.39
+  notes: Reported exceeds true in all 6 and all 12 conditions with p < 0.001 (smallest t 6.56 with 36
+    participants, 4.00 with 18). Sample size F(1,34) = 118.39 with the distribution as a 3-level factor
+    or averaged, and 120.12 with the code's 2-level true-cluster factor, all p < 1e-11, more clusters at
+    70 (4.29 against 2.85).
+  deviations:
+  - The code's ANOVA design (Exp3/R Anova and Posthoc.ipynb, within factors sample size and true number
+    of clusters, the two skewed mixtures pooled) is a third reading added to the criterion's two; all
+    agree. Practice trials are dropped as in Exp3/Analysis.ipynb (`session == 'main'`).
+- claim: fig2b-no-scale-effect-on-cluster-number
+  outcome: reproduced
+  notebook: reproduce_teng_2026.ipynb
+  output: claim:fig2b-no-scale-effect-on-cluster-number
+  notes: Scale group F(1,34) = 0.047, p = 0.831 with the code's design (the paper's numbers), 0.065, p
+    = 0.80 with the distribution as a factor or averaged. Mean numbers 3.61 (SD 100) and 3.52 (SD 500),
+    generalised eta squared 0.001 to 0.002.
+- claim: fig2c-distance-scales-with-distribution
+  outcome: reproduced
+  notebook: reproduce_teng_2026.ipynb
+  output: claim:fig2c-distance-scales-with-distribution
+  notes: Raw adjacent distances 104.4 (1x) and 531.9 (5x); normalised group effect F(1,33) = 0.060, p =
+    0.808 with the code's design, F(1,33) = 0.082, p = 0.78 with the 3-level factor, F(1,34) = 0.000, p
+    = 0.99 averaged. No participant reported one cluster on every 10-sample trial; P13, whom the ANOVA
+    drops, reported one cluster on the four Gaussian 10-sample trials, leaving an empty cell.
+  deviations:
+  - The exclusion is applied as afex applies it, by dropping the participant with an empty cell (the
+    code's printed warning names P13); the Methods' description of the excluded participant does not
+    match the data (see findings).
+- claim: exp3-numeric-more-clusters-than-visual
+  outcome: reproduced
+  notebook: reproduce_teng_2026.ipynb
+  output: claim:exp3-numeric-more-clusters-than-visual
+  measured: 4.956
+  notes: Reading (a), one-cluster trials of both experiments with sample size within (the code's
+    comparison), F(1,55) = 4.956, p = 0.030 (numeric 3.59, visual 3.04 clusters); the same F averaged
+    over sample size. Reading (b) gives 4.81, p = 0.033, within tolerance; reading (c) 7.64, outside it.
+- claim: fig3d-dee-best-model
+  outcome: reproduced
+  notebook: reproduce_teng_2026.ipynb
+  output: claim:fig3d-dee-best-model
+  notes: Among DEE, CRP and the variational GMM, DEE has the lowest mean delta AIC (0.6, 2.2, 5.3; 3.7
+    and 6.8 by group) and the highest pxp (1.0000, 0.9970, 0.9997 pooled, 0.9978 and 0.9665 by group,
+    the values the code prints) in every experiment. With the twelve models of Figure S6 in the pxp
+    (plus the variational GMM), DEE still has the highest pxp (0.32 in the 5x group). Its mean delta
+    AIC is not the lowest of the twelve in Experiment 3 pooled and the 5x group (see
+    figs6-crp-variants-not-better).
+  deviations:
+  - Detail F reading (a), the deposited fits (results/dfs/*_crp_cgmm_ablation.pkl and *_var.pkl, the
+    variational GMM being `pt = 0` as in Visualize DEE.ipynb). Reading (b), refitting, was not run; the
+    code's README gives 5 to 15 hours per participant and model on an A100 GPU.
+  - pxp with the paper's groupBMC.py, read from the code zip and run unchanged.
+- claim: figs6-crp-variants-not-better
+  outcome: not_reproduced
+  notebook: reproduce_teng_2026.ipynb
+  output: claim:figs6-crp-variants-not-better
+  notes: DEE has the lowest mean delta AIC in Experiments 1 and 2 and improves on the CRP in all three
+    (Wilcoxon p = 1.3e-05, 1.7e-04, 0.0074). In Experiment 3 Distorted Only has a lower mean delta AIC
+    than DEE (7.80 against 8.55; the paired difference of 0.76 is not significant, p = 0.60), so the
+    first condition fails. Distorted Only is also significantly better than the CRP in all three
+    experiments at the legend's p < 0.05 (p = 8.5e-04, 0.040, 0.0033), so the second fails too; at
+    the code's p < 0.01 it misses in Experiment 2. Economic Only is significantly better than the CRP
+    in two experiments. In Experiments 1 and 2 DEE beats Distorted Only (p = 0.002 each).
+  deviations:
+  - Deposited fits (detail F reading a); no refit.
+  - Wilcoxon tests as Figure S6.ipynb (each model's delta AIC against the CRP's, Experiment 3 pooled);
+    the code marks bars at p < 0.01, where the legend says p < 0.05; both are shown.
+- claim: fig3c-expansion-decays-weights-distorted
+  outcome: reproduced
+  notebook: reproduce_teng_2026.ipynb
+  output: claim:fig3c-expansion-decays-weights-distorted
+  notes: Median r 1.89, 1.70 and 1.05 (all 77 fits positive, 0.046 to 9.9) and median beta 0.88, 0.86
+    and 0.66 in Experiments 1, 2 and 3 (Experiment 3 groups r 1.05 and 1.01, beta 0.61 and 0.70).
+    Reading (b), t-tests of r against 0 (p = 4.4e-09, 5.9e-07, 7.3e-05) and beta against 1 (p = 0.0053,
+    0.030, 2.1e-08), all in the stated direction. Beta is below 1 for 16 of 21, 13 of 20 and 33 of 36
+    participants.
+  deviations:
+  - Deposited fits; r is the `alpha2` column and beta `prior_cc_power` (Visualize DEE.ipynb). In the
+    code's model r is log_alpha[1] used directly, not constrained to be positive.
+- claim: fig3c-relative-prior-width-one-third
+  outcome: partially_reproduced
+  notebook: reproduce_teng_2026.ipynb
+  output: claim:fig3c-relative-prior-width-one-third
+  measured: 0.228
+  notes: Median and mean relative sigma0 are 0.228 and 0.228 (Experiment 1), 0.223 and 0.260
+    (Experiment 2), 0.311 and 0.318 (Experiment 3, SD 100) and 0.191 and 0.247 (Experiment 3, SD 500).
+    Only the SD 100 group is within 0.30 to 0.37 under either summary; the medians span 0.19 to 0.31.
+    The measured value given is Experiment 1's median.
+  deviations:
+  - Deposited fits. Experiment 3 sigma0 is in the fitting units of data/utils.py (samples divided by 5
+    times the block's SD); the code's factor 5.52 is used and a factor computed from each participant's
+    blocks (5.0 to 6.0) is shown as a variant, with the same result to 0.01. Experiment 2 is divided by
+    4.8/26.5 = 0.181 (the code uses 0.18).
+- claim: fig3efg-dee-reproduces-behavior
+  outcome: partially_reproduced
+  notebook: reproduce_teng_2026.ipynb
+  output: claim:fig3efg-dee-reproduces-behavior
+  notes: The correlations between cluster weight, width and eccentricity have the human sign in all 7
+    comparisons, and the increase in cluster number with sample size is reproduced in Experiments 1
+    and 3. Only 20 of 34 mean comparisons (58.8%) are within 2 SEM of the human mean, below the
+    criterion's 80%. The simulated SD and skewness slopes in Experiment 1 are steeper than the human
+    ones (SD 0.88 to 0.90 against 0.62 to 0.71; skewness 0.72 to 0.73 against 0.51 to 0.54), and at 10
+    samples the simulations report more clusters (2.72 to 2.82 against 2.46 to 2.61 in Experiment 1,
+    3.29 to 3.35 against 2.71 to 2.95 in Experiment 3). The outcome rests on the measure the criterion
+    chose.
+  deviations:
+  - The deposited simulations are used (10 per trial, `pred_*_m` in the ablation pickles, the arrays
+    Visualize DEE.ipynb plots); no new simulation was run. Their trial order follows the code's data
+    loader, checked by the correlation of simulated and sample means (0.995, 0.982, 0.999).
+  - Experiment 3 simulated locations are mapped back from the fitting units, and the two practice
+    trials, which the fits include, are dropped.
+- claim: figs7-parameter-recovery
+  outcome: reproduced
+  notebook: reproduce_teng_2026.ipynb
+  output: claim:figs7-parameter-recovery
+  measured: [0.759, 0.983, 0.491]
+  notes: Mean correlation 0.759 +- 0.176, slope 0.983 +- 0.226 and intercept 0.491 +- 0.746 over 11
+    parameters, from the deposited refits (991 of the 1,000; 9 generating sets have 9 refits) with the
+    best training log-likelihood per set. The generating parameters span the fitted Experiment 2 range.
+    This checks the deposited recovery analysis; a new simulation and refit was not run.
+  deviations:
+  - Detail F reading (a), deposited refits, read without torch; the parameter list, log scales and
+    selection follow Final model recovery checking.ipynb.
+- claim: fig4b-recognition-bias-two-three
+  outcome: reproduced
+  notebook: reproduce_teng_2026.ipynb
+  output: claim:fig4b-recognition-bias-two-three
+  notes: Options with 2 or 3 clusters were chosen on 62.4%, 58.2%, 65.5% and 59.7% of trials in
+    Experiments 4 to 7 (paired t = 5.47, 6.66, 10.56, 12.49; p from 6.1e-06 to 4.7e-19).
+- claim: figs8a-accuracy-rises-with-samples
+  outcome: reproduced
+  notebook: reproduce_teng_2026.ipynb
+  output: claim:figs8a-accuracy-rises-with-samples
+  notes: With slopes on log2 N, per condition or per trial, the mean slope is positive with p < 0.002
+    in all four experiments (Experiment 6 p = 0.0015 and 0.0014). With slopes on N, and with the code's
+    logistic regression on ln N, Experiment 6 gives p = 0.0028 to 0.0029, so the paper's bound holds
+    under the log2 readings only. Accuracy rises from the smallest to the largest sample size in every
+    experiment.
+- claim: exp7-lures-chosen-over-gaussian
+  outcome: reproduced
+  notebook: reproduce_teng_2026.ipynb
+  output: claim:exp7-lures-chosen-over-gaussian
+  measured: [0.205, 0.201]
+  notes: Bimodal lure minus Gaussian 0.205 (t(66) = 3.25, p = 0.0018, 95% CI 0.079 to 0.331, d =
+    0.40); trimodal 0.201 (t(66) = 3.16, p = 0.0024, CI 0.074 to 0.328, d = 0.39). On the f - 0.5
+    scale (variant) both are 0.10.
+- claim: exp5-exp6-lures-chosen-over-gaussian
+  outcome: reproduced
+  notebook: reproduce_teng_2026.ipynb
+  output: claim:exp5-exp6-lures-chosen-over-gaussian
+  measured: [0.094, 0.096]
+  notes: Experiment 5 trimodal minus Gaussian 0.094 (t(32) = 3.42, p = 0.0017, CI 0.038 to 0.150);
+    Experiment 6 bimodal minus Gaussian 0.096 (t(54) = 2.50, p = 0.015, CI 0.019 to 0.172).
+- claim: exp4-bimodal-lure-not-significant
+  outcome: reproduced
+  notebook: reproduce_teng_2026.ipynb
+  output: claim:exp4-bimodal-lure-not-significant
+  notes: Bimodal minus Gaussian 0.047, t(30) = 1.13, p = 0.27, d = 0.20, 95% CI -0.038 to 0.132.
+- claim: fig4c-dee-explains-recognition
+  outcome: reproduced
+  notebook: reproduce_teng_2026.ipynb
+  output: claim:fig4c-dee-explains-recognition
+  notes: DEE has the lowest summed and mean AIC and BIC in all four experiments (for example AIC sums
+    30642, 31135 and 31588 for DEE, CRP and MLE in Experiment 4), with either trial count for BIC; its
+    simulated choices favour 2 or 3 clusters (54.9% to 64.2%). Experiment 5 is close; DEE is best for
+    14 of 33 participants by AIC and 7 by BIC, with pxp 0.64 (1.00 in the other three).
+  deviations:
+  - Deposited fits and simulations (results/Exp4 to Exp7/Fit[...]); no refit, as the K preference comes
+    from GPU simulation of the Experiment 1 DEE fits.
+- claim: fig5-exp8-prefers-dee-lure
+  outcome: reproduced
+  notebook: reproduce_teng_2026.ipynb
+  output: claim:fig5-exp8-prefers-dee-lure
+  measured: 0.287
+  notes: Lure share 0.6435 on experimental trials, t(215) = 8.71 against 0.5, p = 8.1e-16; 2f - 1 =
+    0.287, 95% CI 0.222 to 0.352, d = 0.59.
+- claim: exp8-experimental-above-control
+  outcome: reproduced
+  notebook: reproduce_teng_2026.ipynb
+  output: claim:exp8-experimental-above-control
+  measured: 0.0949
+  notes: Experimental 0.6435, control 0.5486; difference 0.0949 (t(215) = 5.03, p = 1.0e-06, 95% CI
+    0.058 to 0.132, d = 0.34), within tolerance under reading (a); 0.190 on the 2f - 1 scale, reading
+    (b), outside it.
+- claim: fig5b-bias-from-first-trial
+  outcome: reproduced
+  notebook: reproduce_teng_2026.ipynb
+  output: claim:fig5b-bias-from-first-trial
+  notes: The counts of experimental trials per position equal the legend's n (97 to 110, total 1296),
+    and the lure share exceeds 0.5 at all 13 positions, 0.670 at the first (binomial p = 0.001); shares
+    0.570 to 0.720.
+findings:
+- kind: selection_undocumented
+  about: data
+  severity: minor
+  statement: In Experiments 4 to 7, 384 trials of the design are absent from the trial tables (134,
+    148, 59 and 43; up to 37 for one participant) with no note in the READMEs. The response times stop
+    at 4.95 s, which suggests trials without a response within a 5 s limit were dropped.
+  notebook: reproduce_teng_2026.ipynb
+  output: finding-missing-trials
+- kind: selection_undocumented
+  about: data
+  severity: minor
+  statement: The Data availability statement says the project holds raw data, but the data zip holds
+    processed trial tables of the analysed participants only. Excluded participants (Experiment 2 P7,
+    25 in Experiment 6, 13 in Experiment 7, 27 in Experiment 8) are absent, so the exclusion rules
+    cannot be checked, and the Experiment 8 comprehension-check trial is not in the table.
+  notebook: reproduce_teng_2026.ipynb
+  output: claim:methods-participants
+- kind: metadata_insufficient
+  severity: minor
+  statement: The trial tables carry many PsychoPy columns the READMEs do not describe. One, `w_distance`
+    in Experiments 1 and 2, looks like the earth mover distance but does not equal the distance the
+    paper's code computes (correlation 0.981).
+  notebook: reproduce_teng_2026.ipynb
+  output: claim:exp1-density-error-below-permutation
+- kind: code_mismatch
+  statement: The permutation test behind "p < 0.001 for each participant" (Experiment 1) runs 5 shuffles
+    in the paper's code (Exp1/Analysis.ipynb), which cannot give a p value below 0.2. With 10,000
+    shuffles every participant has p = 0.0001, so the conclusion holds.
+- kind: code_mismatch
+  statement: The deposited Experiment 3 model fits and simulations cover 13 trials per participant and
+    sample size, the 12 main trials and a practice trial, while the behavioural analyses use the main
+    trials only.
+  notebook: reproduce_teng_2026.ipynb
+  output: finding-exp3-fit-practice
+- kind: paper_inconsistency
+  statement: The Methods exclude one Experiment 3 participant from the distance ANOVA because they
+    "reported only one cluster in all trials of the 10-sample condition". That participant (P13)
+    reported one cluster on the four Gaussian 10-sample trials but two on three of the eight skewed
+    ones; the exclusion comes from the empty Gaussian 10-sample cell in the code's ANOVA.
+- kind: code_mismatch
+  statement: The Figure S6 legend marks models that differ from the CRP at p < 0.05, while the code
+    (Figure S6.ipynb) colours bars at p < 0.01. Distorted Only differs from the CRP at p = 0.040 in
+    Experiment 2, so the two give different colours.
+- kind: code_mismatch
+  statement: Table S1 lists the decay rate r as fitted in log space, but the code's model
+    (models/sampler.py, `CRP.alpha`) uses log_alpha[1] itself as r, so r is not constrained to be
+    positive. All deposited fits have r > 0.
+- kind: paper_inconsistency
+  statement: The Results give p < 0.002 for the accuracy slope in all of Experiments 4 to 7. The code's
+    test (logistic regression on log sample size, Model comparison and simulation exp4567.ipynb) gives
+    p = 0.0028 for Experiment 6 on the deposited data; only slopes on log2 N by least squares give p
+    below 0.002.
