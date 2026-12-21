@@ -52,10 +52,17 @@
 #     = 2.35); this is read from the numbers, not stated.
 # (P) Post hoc tests. Experiments 1 and 2 report post hoc contrasts with fractional degrees of
 #     freedom (t(51.8), t(37.2), t(35.9)), which are not paired t-tests; their figure legends
-#     call them "post hoc paired t-tests". Readings: (a) estimated marginal mean contrasts
-#     from a linear mixed model of thresholds with observer as random intercept,
-#     Satterthwaite degrees of freedom; (b) contrasts from the two-way repeated-measures
-#     ANOVA's univariate model with pooled error; (c) paired t-tests. The Bonferroni family
+#     call them "post hoc paired t-tests". Readings: (b) contrasts from the two-way
+#     repeated-measures ANOVA's univariate model, error strata pooled with Satterthwaite
+#     degrees of freedom (as emmeans gives for such a model), the main reading, since only it
+#     fits the printed df: a flanker contrast within a duration in Experiment 1 combines two
+#     26-df strata (at most 52; printed 51.8), a duration contrast within a flanker combines
+#     13- and 26-df strata (at most 39; printed 37.2), and a design contrast within a flanker
+#     in Experiment 2 combines two 18-df strata (at most 36; printed 35.9); (a) a linear mixed
+#     model with random intercepts for observer and for observer by each factor, which gives
+#     the same contrasts; (a') a model with an observer random intercept alone is a variant
+#     only, as it gives integer df (65 in Experiment 1, 45 in Experiment 2) and cannot
+#     produce the printed values; (c) paired t-tests, a variant. The Bonferroni family
 #     is not stated: (i) all pairwise contrasts among the six cells of the 2 by 3 design (15),
 #     or (ii) only the contrasts the paper reports.
 schema_version: 2
@@ -101,13 +108,16 @@ claims:
     tolerance: 0.123
   criterion: Thresholds per observer as in the header, (T) and (X). Paired one-tailed t-tests
     (flanked higher than alone) of the unflanked vernier against each 160 ms flanked
-    condition, Bonferroni corrected, as the Results state; the vernier alone condition is the
-    20 ms one, the only unflanked condition the paper shows (Figure 2 legend). The family is
+    condition, Bonferroni corrected, as the Results state. The unflanked vernier is the 20 ms
+    one, the only unflanked condition the paper shows (Figure 2 legend); the Methods ("alone
+    or flanked ... for 20 or 160 ms") leave open whether an unflanked vernier was also run
+    for 160 ms, and if the dataset holds one, the test against it is a variant. The family is
     not stated; readings are (a) the three tests at 160 ms, (b) the six tests of both
-    durations (this claim and exp1-crowding-20ms). d as in (E). Reproduced when all three
-    adjusted p are below 0.05 with flanked thresholds higher, under one reading, and the d
-    values are within tolerance; partially reproduced when the tests hold and a d is outside
-    tolerance.
+    durations (this claim and exp1-crowding-20ms). d as in (E). Reproduced when, under one
+    reading, flanked thresholds are higher with adjusted p below the printed bounds (0.001
+    for Lines, 0.01 for Rectangles and Cubes) and the d values are within tolerance;
+    partially reproduced when all three adjusted p are below 0.05 but a bound or a d is not
+    met.
 - id: exp1-interaction
   statement: In Experiment 1, stimulus duration and flanker type interact on thresholds.
   source: Results, Experiment 1, Behavioral results, paragraph 1
@@ -167,10 +177,11 @@ claims:
     tolerance: 0.108
   criterion: Thresholds as in the header, (T) and (X); post hoc contrasts under readings (P)
     (a) to (c) with families (i) and (ii); d as in (E). Reproduced when, under one reading,
-    Lines is higher than Cubes and than Rectangles with adjusted p < 0.05 and Cubes against
-    Rectangles has adjusted p of 0.05 or more (the paper's test of no difference), with both
-    d values within tolerance; partially reproduced when the significance pattern holds and a
-    d is outside tolerance.
+    Lines is higher than Cubes and than Rectangles with adjusted p below the printed bounds
+    (0.001 and 0.01), Cubes against Rectangles has adjusted p of 0.05 or more under the
+    paper's test (reading (P)(b), family (i), since absence is judged on that test alone),
+    and both d values are within tolerance; partially reproduced when the two differences
+    have adjusted p < 0.05 and the absence holds, but a bound or a d is not met.
 - id: exp1-crowding-20ms
   statement: With a 20 ms stimulus duration, Lines, Rectangles and Cubes all strongly crowd
     the vernier.
@@ -236,9 +247,9 @@ claims:
     corrected: Bonferroni
   criterion: A claim of absence, judged on the paper's test, the Bonferroni-corrected post hoc
     pairwise contrasts of the two-way repeated-measures ANOVA at alpha 0.05 (Results, paragraph
-    1). The paper's printed t(51.8) fixes the test as a model-based contrast; readings (P) (a)
-    and (b) are that test, with family (i) as the main reading since every printed p is the
-    capped 1.0; paired t-tests (P)(c) are a variant. Reproduced when none of the three 20 ms
+    1). The paper's printed t(51.8) fixes the test as a model-based contrast; reading (P)(b)
+    (or the equivalent (a)) is that test, with family (i) as the main reading since every
+    printed p is the capped 1.0; (P)(a') and paired t-tests (P)(c) are variants. Reproduced when none of the three 20 ms
     contrasts has adjusted p < 0.05; not reproduced when any does. The three t and d values
     are reported either way.
 - id: exp1-duration-effect
@@ -277,7 +288,8 @@ claims:
   criterion: Thresholds as in the header, (T) and (X); contrasts under readings (P) with
     families (i) and (ii); d as in (E). Reproduced when, under one reading, the 160 ms
     threshold is lower than the 20 ms threshold for Cubes and for Rectangles with adjusted
-    p < 0.001, the Lines contrast has adjusted p of 0.05 or more, and the Cubes and Rectangles
+    p < 0.001, the Lines contrast has adjusted p of 0.05 or more under the paper's test
+    (reading (P)(b), family (i); absence is judged on it alone), and the Cubes and Rectangles
     d values are within tolerance; partially reproduced when both drops have adjusted
     p < 0.05 and Lines is not significant but a bound or a d is not met.
 - id: exp1-model
@@ -306,8 +318,11 @@ claims:
   criterion: The paper shows single example simulations (Figures 3 and 4) and no measure. If
     the deposited results hold layer activity over time for the Cubes and Lines 160 ms runs,
     reproduced when at 160 ms the fraction of flanker-contour activity in Layer 1 exceeds 0.5
-    for Cubes and is below 0.5 for Lines, and the vernier contours remain mostly in Layer 0
-    for Cubes; the 0.5 split is a choice made here for "almost entirely" and "not
+    for Cubes and the vernier contours remain mostly in Layer 0 for Cubes, while for Lines
+    the flankers are not separated from the vernier, either with the flanker fraction in
+    Layer 1 below 0.5 or with vernier and flankers both moved to Layer 1, the second case
+    the paper also describes ("In other simulations, the selection signals might cover both
+    the target and the flankers", paragraph 3); the 0.5 split is a choice made here for "almost entirely" and "not
     segmented", which the paper does not quantify. If the deposited results hold only model
     evidence, the claim cannot be tested without running the model.
 - id: exp2-crowding-20ms
@@ -338,7 +353,9 @@ claims:
     value: 3.15
     tolerance: 0.315
   criterion: Thresholds as in the header, (T) and (X). Paired one-tailed t-tests (flanked
-    higher), Bonferroni corrected over the two tests, as the Results state; d as in (E).
+    higher), Bonferroni corrected, as the Results state; d as in (E). The family is not
+    stated; readings are (a) the two reported tests, (b) the unflanked vernier against all
+    six flanked conditions of Experiment 2.
     Reproduced when both adjusted p are below 0.001 and both d values are within tolerance;
     partially reproduced when both are below 0.05 but a bound or a d is not met.
 - id: exp2-interaction
@@ -399,9 +416,9 @@ claims:
     p: 1.0
     corrected: Bonferroni
   criterion: A claim of absence, judged on the paper's test, the Bonferroni-corrected post hoc
-    contrast with fractional degrees of freedom (readings (P) (a) and (b), family (i) as main
-    reading since the printed p is the capped 1.0) at alpha 0.05; paired t-tests are a
-    variant. Reproduced when the Lines 20 ms against Lines preview contrast has adjusted
+    contrast with fractional degrees of freedom (reading (P)(b) or the equivalent (a), family
+    (i) as main reading since the printed p is the capped 1.0) at alpha 0.05; (P)(a') and
+    paired t-tests are variants. Reproduced when the Lines 20 ms against Lines preview contrast has adjusted
     p of 0.05 or more; not reproduced when it is significant. t and d reported either way.
 - id: exp2-postview-no-effect
   statement: Showing the flankers after the flanked vernier (postview) does not change
@@ -529,8 +546,9 @@ claims:
     readings are (a) contrasts from the model of exp3-isi-effect with pooled error, (b) paired
     one-tailed t-tests (df 9). The paper counts 600 ms (adjusted p = 0.05 as printed) as
     uncrowding, so the cut is adjusted p rounding to 0.05 or below. Reproduced when, under one
-    reading, the five ISIs from 20 to 1,000 ms are significant with preview lower and 1,500
-    and 2,000 ms are not; partially reproduced when 120 and 1,000 ms are significant, 2,000
+    reading, the five ISIs from 20 to 1,000 ms are significant with preview lower, 1,500
+    and 2,000 ms are not, and the d values for 120 and 1,000 ms (as in (E)) are within
+    tolerance; partially reproduced when a d is outside tolerance, or when 120 and 1,000 ms are significant, 2,000
     ms is not, and at most two of the others differ from the paper.
 - id: exp3-model
   statement: Model evidence correlates with behavioural thresholds across the conditions of
@@ -695,7 +713,8 @@ claims:
     Significance is adjusted p < 0.05, with an adjusted p printed as 0.05 counted as not
     significant (as the Results treat Scrambled Cubes). Reproduced when at least 19 of the 21
     pairs fall on the same side of 0.05 as Table 1's printed values and the Triangles pairs
-    match; partially reproduced for 15 to 18 pairs. The t values are compared with Table 1
+    match; partially reproduced for 15 to 18 pairs. These counts are a choice made here; the
+    paper gives no rule for agreement across the table. The t values are compared with Table 1
     (10% tolerance each) and reported.
 - id: exp4-model
   statement: Model evidence correlates with behavioural thresholds across the conditions of
@@ -717,3 +736,38 @@ claims:
     unflanked vernier. Reproduced when r is within tolerance under one reading and model
     evidence for the Central-Rectangle is below that for Lines; partially reproduced when
     only one of the two holds.
+checks:
+- date: 2026-12-21
+  kind: agent
+  model: claude-opus-5-5
+  ready: true
+  changes:
+  - Header (P) post hoc readings. The printed fractional df (51.8, 37.2, 35.9) match only
+    the repeated-measures ANOVA contrasts with error strata pooled (upper bounds 52, 39, 36);
+    a model with an observer random intercept alone gives integer df (65, 45). That pooled
+    reading is now the main one, the random-intercept-only model is a variant (a').
+  - exp1-crowding-160ms, reproduction now uses the printed p bounds (0.001, 0.01, 0.01) as the
+    other claims do, with p < 0.05 as partial; added the open question of whether an
+    unflanked 160 ms vernier was run (Methods, "alone or flanked ... for 20 or 160 ms").
+  - exp1-uncrowding-160ms, uses the printed p bounds; the Cubes against Rectangles absence is
+    judged on the paper's test alone (reading (P)(b), family (i)), as the protocol requires
+    for absence.
+  - exp1-duration-effect, the Lines absence is judged on the paper's test alone, same reason.
+  - exp1-no-difference-20ms and exp2-lines-preview-no-effect, reading letters updated to the
+    revised (P).
+  - exp2-crowding-20ms, the Bonferroni family was given as the two tests; the paper does not
+    state it, so it is now named open with two readings.
+  - exp1-model-segmentation, for Lines the criterion now also accepts vernier and flankers
+    both moved to Layer 1, a case the paper describes (Model simulations, paragraph 3).
+  - exp3-preview-up-to-1000ms, the criterion did not use its expected d values; it now does.
+  - exp4-table1-pairwise, the 19 and 15 to 18 pair counts are marked as a choice made here.
+  - Open. exp2-preview-comparable-to-160ms rests on measures the paper does not give (the
+    factor 1.5 and a Welch test are named as choices); its outcome rests on an assumption.
+  - Open. exp1-model-segmentation uses a 0.5 split for "almost entirely", a choice the paper
+    does not make; testable only if layer activity is deposited.
+  - Open. Experiment 3's error df (64) fits no full repeated-measures design of 10 observers
+    by 8 levels (63); the model behind F(7, 64) and t(64) is unsettled.
+  - Open. Experiment 3 counts 600 ms (printed p = 0.05) as uncrowding while Experiment 4
+    counts Scrambled Cubes (printed p = 0.05) as none; the claims follow each passage.
+  - Open. No PDF is available, so Figure asterisks and Figure 2b, 5b, 6b, 7b values could
+    not be read; the model criteria rest on the text and legends.
