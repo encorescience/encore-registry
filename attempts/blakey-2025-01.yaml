@@ -1,0 +1,741 @@
+schema_version: 3
+id: blakey-2025-01
+datasets:
+- archive: osf
+  id: qr6ne
+  version: '2025-08-01T17:03:07.136834'
+  doi: 10.17605/OSF.IO/QR6NE
+  relation: primary
+paper: doi:10.1111/cdev.70020
+date: 2026-12-21
+entry: blakey-2025
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-5
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/50711171707
+outcomes:
+- claim: sample-inclusion
+  outcome: reproduced
+  notebook: reproduce_blakey_2025.ipynb
+  output: claim:sample-inclusion
+  measured: [36, 39, 21, 7, 15, 14]
+  notes: The flag c4follow gives 36 children, 39 dogs and 21 pigs included and 7, 15 and 14 not
+    meeting the criterion. Recounting the first four crouching trials with the Demonstrator (C1A
+    to C4A, followed in at least three) gives the same split for every one of the 132 subjects.
+    The children excluded for other reasons are not in the table, as the criterion expects.
+- claim: sample-demographics
+  outcome: reproduced
+  notebook: reproduce_blakey_2025.ipynb
+  output: claim:sample-demographics
+  notes: Of the values the data hold, all match. 13 of 36 included children are female, mean age
+    30.39 months (SD 3.60, range 25 to 36); 18 of 39 dogs and 9 of 21 pigs are female. The age columns
+    (age_y, age_m, age_d) are empty for every dog and pig, and the trial table's other 109 columns
+    (all listed in the notebook) hold no other age; the R workspace's tables are empty for them
+    too. The dog and pig mean ages (6.2 and 7.3 years) could not be tested; the criterion reports
+    such values as not testable.
+- claim: follow-full-null
+  outcome: reproduced
+  notebook: reproduce_blakey_2025.ipynb
+  output: claim:follow-full-null
+  measured: 59.72
+  notes: Full against null chi2(11) = 59.72, p = 1.0e-08, on 2984 trials. The log-likelihoods (-1408.377
+    and -1438.235) equal those the paper's script prints, and the fixed-effect estimates equal those
+    of the script's stored fit full.cue2.wpc within 0.001; the SEs are within 0.015 of those lme4
+    computes from the stored fit's Hessian (largest for action side, 0.247 against 0.262).
+  deviations:
+  - The GLMMs are fitted with mixed.py, which minimises lme4's Laplace deviance in JAX with L-BFGS-B
+    from fixed starts, in place of lme4's glmer with bobyqa; R cannot be installed in the registry's
+    locked Python environment.
+  - The model data are rebuilt from the trial table following the script (lines 95 to 160), as the
+    script starts from objects of its R workspace that it does not build. The workspace, read here
+    with rdata.py, holds the same trials in its model data objects, and the rebuilt data give the
+    script's printed log-likelihoods.
+- claim: follow-no-informant-effect
+  outcome: reproduced
+  notebook: reproduce_blakey_2025.ipynb
+  output: claim:follow-no-informant-effect
+  notes: None of the four informant tests has p < 0.05. Three-way term chi2(2) = 1.35, p = 0.51
+    (paper 1.33, 0.513); in the model without it, informant x species chi2(2) = 4.20, p = 0.12 (4.218,
+    0.121) and informant x action chi2(1) = 0.13, p = 0.72 (0.142, 0.706); in the final model informant
+    chi2(1) = 0.18, p = 0.67 (0.177, 0.674). Informant estimates are -0.115 (SE 0.198) in the full
+    model and 0.045 (SE 0.107) in the final model; bootstrap intervals were not computed (the criterion's
+    "reported either way" is met by the estimates and SEs).
+  deviations:
+  - As for follow-full-null (models fitted in JAX; model data rebuilt from the trial table).
+  - The bootstrap confidence intervals of the informant estimates were not computed; the Wald SEs
+    are given.
+- claim: follow-species-action-interaction
+  outcome: reproduced
+  notebook: reproduce_blakey_2025.ipynb
+  output: claim:follow-species-action-interaction
+  measured: [14.76, 14.64]
+  notes: Species x action chi2(2) = 14.76, p = 0.0006, in the model without the three-way term and
+    14.64, p = 0.0007, in the final model, against 14.77 and 14.64.
+  deviations:
+  - As for follow-full-null.
+- claim: follow-decline-per-species
+  outcome: reproduced
+  notebook: reproduce_blakey_2025.ipynb
+  output: claim:follow-decline-per-species
+  measured: [-1.215, -0.297, -0.269]
+  notes: Slopes over action from the full model, averaged over informant and action side, are -1.215
+    in children (SE 0.139, z = -8.76, p < 0.0001), -0.297 in dogs (z = -2.14, p = 0.032) and -0.269
+    in pigs (z = -1.94, p = 0.053). The final-model variant gives -1.207, -0.295 and -0.244 (pigs
+    p = 0.075).
+  deviations:
+  - As for follow-full-null. SEs of GLMM estimates come from the Hessian of the Laplace deviance
+    over the fixed effects and the variance parameters not on their bound, an approximation of lme4's
+    finite-difference Hessian. For the species slopes and their contrasts they are within 0.001
+    of those computed from the script's stored fit full.cue2.wpc with lme4's covariance (twice the
+    inverse of its stored Hessian), and for the full model's coefficients within 0.015. With lme4's
+    SEs the dogs' slope has p = 0.033, the paper's value, against 0.032 here.
+- claim: follow-decline-species-contrasts
+  outcome: reproduced
+  notebook: reproduce_blakey_2025.ipynb
+  output: claim:follow-decline-species-contrasts
+  measured: [0.919, -0.947, -0.028]
+  notes: Dogs minus children 0.919 (SE 0.187, z = 4.92), children minus pigs -0.947 (z = -4.94),
+    both Tukey p < 0.0001; dogs minus pigs -0.028 (z = -0.15, Tukey p = 0.988). Final-model variant
+    0.913, -0.963, -0.051 (p = 0.96).
+  deviations:
+  - As for follow-decline-per-species. Tukey p values use the studentized range with infinite df,
+    as emmeans does for a GLMM.
+- claim: follow-dogs-pigs-level
+  outcome: reproduced
+  notebook: reproduce_blakey_2025.ipynb
+  output: claim:follow-dogs-pigs-level
+  measured: [0.909, 0.576]
+  notes: Estimated probability to follow at the mean of action (-0.147), averaged over informant
+    and action side, 0.909 (SE 0.013) in dogs and 0.576 (SE 0.039) in pigs; children 0.790. Dog
+    against pig on the logit scale 2.000 (SE 0.207), z = 9.65. Final-model variant 0.910 and 0.575.
+  deviations:
+  - As for follow-decline-per-species.
+- claim: follow-sound-chance
+  outcome: reproduced
+  notebook: reproduce_blakey_2025.ipynb
+  output: claim:follow-sound-chance
+  notes: At sound (action 1) the full model predicts 0.483 for children (95% CI 0.385 to 0.582)
+    and 0.499 for pigs (0.395 to 0.603), both containing 0.5, and 0.877 for dogs (0.827 to 0.914),
+    excluding it. Dogs exceed 0.75 under reading (a), 0.877, and reading (b), the raw proportion
+    248 of 306 = 0.810. The pigs' interval already contains 0.5 at lifting (0.488 to 0.640).
+  deviations:
+  - As for follow-decline-per-species.
+- claim: first-follow-full-null
+  outcome: reproduced
+  notebook: reproduce_blakey_2025.ipynb
+  output: claim:first-follow-full-null
+  measured: 33.44
+  notes: chi2(11) = 33.44, p = 0.00045, on 561 first trials. The full, null, two-way and main-effects
+    models have the log-likelihoods the script prints (-292.100, -308.822, -292.879, -295.735),
+    and the 561 trials are the workspace's first_exposures.c1, though the script's comments give
+    548 rows.
+  deviations:
+  - As for follow-full-null. The criterion's reading (first Reliable and first Unreliable trial
+    of each action in the order of Table 1) is used; the workspace's first_exposures objects hold
+    exactly these 567 trials, 561 with a choice (first_exposures.c1).
+- claim: first-follow-no-informant-effect
+  outcome: reproduced
+  notebook: reproduce_blakey_2025.ipynb
+  output: claim:first-follow-no-informant-effect
+  notes: None of the five tests has p < 0.05. Three-way chi2(2) = 1.558, p = 0.459; informant x
+    species 0.297, p = 0.862; informant x action 0.029, p = 0.864; species x action 5.40, p = 0.067;
+    informant in the main-effects model 1.738, p = 0.187. All equal the paper's values. The informant
+    estimate in the main-effects model is 0.300 (SE 0.228).
+  deviations:
+  - As for first-follow-full-null.
+- claim: first-follow-action-decline
+  outcome: reproduced
+  notebook: reproduce_blakey_2025.ipynb
+  output: claim:first-follow-action-decline
+  measured: [-0.438, 7.85]
+  notes: Action estimate in the main-effects model -0.438 (SE 0.138); dropping action chi2(1) =
+    7.845, p = 0.0051.
+  deviations:
+  - As for first-follow-full-null.
+- claim: first-follow-species
+  outcome: reproduced
+  notebook: reproduce_blakey_2025.ipynb
+  output: claim:first-follow-species
+  measured: [16.67, 1.04, 1.834, 0.794]
+  notes: Species chi2(2) = 16.67, p = 0.0002, in the main-effects model. Full-model contrasts on
+    the logit scale, at the mean of action, children minus pigs 1.040 (SE 0.395, Tukey p = 0.023),
+    dogs minus pigs 1.834 (SE 0.409, p < 0.0001), dogs minus children 0.794 (SE 0.294, p = 0.019).
+    Main-effects variant 0.995, 1.878, 0.883, all p < 0.05.
+  deviations:
+  - As for first-follow-full-null.
+- claim: latency-full-null
+  outcome: reproduced
+  notebook: reproduce_blakey_2025.ipynb
+  output: claim:latency-full-null
+  measured: 17.5
+  notes: The workspace's ared.c1, which the criterion lets decide, holds the 2984 trials with a
+    choice of reading (a), and the full model fitted on them has the script's log-likelihood (-2468.059
+    against -2468.060). chi2(11) = 17.50, p = 0.094, so the full model does not beat its null. The
+    chi-square is 1.98 below the paper's 19.48, just outside the tolerance of 1.95; the criterion
+    decides on p. The difference is in the null. At the estimates of the script's stored fits the
+    deviance computed here equals theirs (4936.119 for full.hes2, 4955.603 for null.hes2), and the
+    minimum found here for the null is 4953.613 (log-likelihood -2476.807), lower than the stored
+    null's, so lme4's fit of the null stopped short of its minimum. Under reading (b), which the
+    workspace rules out, chi2(11) = 20.66, p = 0.037. The species and species x action F tests the
+    code prints for the REML fit were not computed (lmerTest's Type III contrasts for terms inside
+    interactions were not implemented); the three-way term's REML F is F(2, 4.77) = 0.432, p = 0.672
+    (script 0.431, p = 0.673).
+  deviations:
+  - As for follow-full-null; the LMMs are fitted by minimising lme4's profiled deviance with L-BFGS-B
+    from four or five fixed starts (mixed.fit_lmm).
+  - The trials are those of reading (a), shown to be the rows of the workspace's ared.c1; reading
+    (b) is run as a variant.
+- claim: latency-peeking
+  outcome: reproduced
+  notebook: reproduce_blakey_2025.ipynb
+  output: claim:latency-peeking
+  measured: 0.801
+  notes: Reading (a), peeking estimate 0.801 (SE 0.102, ML); REML Satterthwaite F(1, 4.08) = 50.77,
+    p = 0.0019, against F(1, 4.09) = 50.88, p = 0.002. Reading (b), 0.795 and F(1, 3.92) = 44.67,
+    p = 0.0028.
+  deviations:
+  - As for latency-full-null. The Satterthwaite test follows lmerTest's method (Hessian of the deviance
+    in theta and sigma, gradient of the contrast's variance), with exact derivatives in place of
+    numerical ones.
+- claim: peeking-counts
+  outcome: reproduced
+  notebook: reproduce_blakey_2025.ipynb
+  output: claim:peeking-counts
+  measured: [111, 27, 25, 13, 1, 0.438]
+  notes: Under reading (a), the Reliable and Unreliable trials of included subjects, peeking is
+    in 111 trials of 27 of 39 dogs, 25 trials of 13 of 21 pigs and 1 trial of a child, and 60 of
+    the 137 (43.8%) are with the Unreliable informant. Reading (b), with the Demonstrator's trials,
+    gives 171 dog trials (32 dogs), 45 pig trials (19 pigs) and 27.6%, outside tolerance.
+- claim: first-latency-full-null
+  outcome: reproduced
+  notebook: reproduce_blakey_2025.ipynb
+  output: claim:first-latency-full-null
+  measured: 36.9
+  notes: With action coded 1, 2, 3, as in the workspace's hes1.data and the stored fits, chi2(11)
+    = 36.898, p = 0.00012, on 561 first trials with a choice, and the full and null log-likelihoods
+    are the script's (-484.9966 and -503.4457). With action coded -1, 0, 1, as the script's line
+    1276 would make it (variant), the null reaches -504.4330 and chi2(11) = 38.87, p = 5.6e-05,
+    also within tolerance, so the outcome does not depend on the coding. The deviance computed here
+    at the stored full.hes1.2.wpc1 estimate is its stored 969.9932 with action coded 1, 2, 3 and
+    1029.6793 with -1, 0, 1.
+  deviations:
+  - As for latency-full-null. The script's comments give 549 rows; the 561 trials of the claim's
+    reading are the workspace's first_exposures.c1 and give the script's log-likelihoods.
+  - Action is coded 1, 2, 3 in the first-trial latency models, as in the workspace's hes1.data,
+    on which the stored fits were made (the deviance here equals theirs only with that coding, and
+    the script's printed coefficients are those of that coding), though the script's line 1276 recodes
+    it to -1, 0, 1. The paper does not give the coding. Both codings are run; here they give the
+    same outcome.
+  - These LMM fits are restarted from each variance parameter estimated at 0 (mixed.fit_lmm, restarts),
+    as a gradient method cannot leave such a point; without the restarts the null stopped at -504.43
+    under the coding of the first round.
+- claim: first-latency-no-informant-effect
+  outcome: reproduced
+  notebook: reproduce_blakey_2025.ipynb
+  output: claim:first-latency-no-informant-effect
+  notes: 'None of the five tests has p < 0.05. With action coded 1, 2, 3, the REML fits reach the
+    stored fits'' criteria (full 1017.5113 and main effects 1009.3617, equal; the two-way model
+    1015.9411, below the stored 1016.1125) and every test equals the paper''s: three-way F(2, 185.45)
+    = 1.47, p = 0.232; informant x species F = 2.03, p = 0.133; informant x action F(1, 92.17) =
+    1.48, p = 0.227; species x action F = 1.91, p = 0.153; informant in the main-effects model F(1,
+    7.25) = 0.077, p = 0.790, estimate -0.0135. With action coded -1, 0, 1 (variant) no test is
+    significant either (smallest p 0.134).'
+  deviations:
+  - As for latency-peeking and first-latency-full-null (coding of action, restarts).
+- claim: first-latency-species
+  outcome: reproduced
+  notebook: reproduce_blakey_2025.ipynb
+  output: claim:first-latency-species
+  measured: [35.9, -0.465, -0.87, -0.405]
+  notes: 'With action coded 1, 2, 3, as in the stored fits, the species F of the main-effects REML
+    model is F(2, 24.24) = 35.90, p < 0.0001, and the emmeans contrasts with Kenward-Roger SEs and
+    df are the paper''s: dogs minus children -0.465 (SE 0.104, t(6.56) = -4.50, Tukey p = 0.008),
+    dogs minus pigs -0.870 (SE 0.121, t(5.90) = -7.19, p = 0.001), children minus pigs -0.405 (SE
+    0.126, t(5.07) = -3.21, p = 0.052). All values are within tolerance, dogs differ from children
+    and pigs, and children against pigs has p >= 0.05. With action coded -1, 0, 1 (the script''s
+    line 1276 as written, variant), the estimates are the same, but children against pigs gives
+    SE 0.122, t(5.33) = -3.32, p = 0.043, which fails the criterion, so the outcome rests on the
+    coding (assumed). The Kenward-Roger function was checked on synthetic balanced data, where it
+    gives the exact df (6 and 31) at every scale of y, under five seeds. With the REML refit''s
+    covariance in place of the ML fit''s as V0 the df are 6.16, 5.53 and 4.76; with Satterthwaite
+    df (variant) about 93, and children against pigs has p = 0.001. Question for the authors: were
+    the reported first-trial latency models fitted with action coded 1, 2, 3, as the stored objects
+    show, and is that the intended coding?'
+  deviations:
+  - As for first-latency-full-null (coding of action, restarts).
+  - 'Assumed: action coded 1, 2, 3 in the first-trial latency models, the coding of the workspace''s
+    hes1.data and of the stored fits whose deviance and printed coefficients this coding reproduces,
+    though the script''s line 1276 recodes it to -1, 0, 1. The paper does not give it. Under the
+    script''s recoding the children against pigs contrast has p = 0.043 and the claim would fail.'
+  - The Kenward-Roger adjustment (pbkrtest's vcovAdj and Lb_ddf) is implemented in mixed.kenward_roger
+    from Kenward and Roger (1997) and pbkrtest's code, on the REML refit of the full model, keeping
+    variance parameters estimated at 0 as pbkrtest does, with the ML fit's covariance as V0 in Lb_ddf
+    as emmeans passes it for an ML fit. It was checked on synthetic data, not against pbkrtest itself;
+    on these data it gives the SEs and df the script prints.
+  assumed: true
+- claim: transfer-no-preference
+  outcome: reproduced
+  notebook: reproduce_blakey_2025.ipynb
+  output: claim:transfer-no-preference
+  measured: 0.77
+  notes: chi2(5) = 0.77, p = 0.979, on 689 trials of 88 subjects (paper 0.78, p = 0.978); intercept
+    -0.094 (SE 0.250). The log-likelihoods are 0.02 below the script's (-465.241 and -465.625 against
+    -465.220 and -465.609). The workspace's tdata holds the same 689 trials with the same preferred
+    informant, and the same models started from the stored fits' estimates reach -465.219 and -465.609,
+    chi2 = 0.778, p = 0.978, so this entry's own starts stop in a nearby local minimum. With the
+    data's own preferred_informant column (variant) chi2(5) = 0.80, p = 0.977.
+  deviations:
+  - As for follow-full-null. transfer.approach.1 holds values with a trailing space, which the helper
+    strips before matching sides.
+- claim: transfer-reliable-rate
+  outcome: reproduced
+  notebook: reproduce_blakey_2025.ipynb
+  output: claim:transfer-reliable-rate
+  measured: [0.4978, 88, 4, 4]
+  notes: Reading (a), the pooled proportion, 343 of 689 trials = 49.78% (dogs 162/326, children
+    91/179, pigs 90/184, the script's binomial tests); reading (b), the mean of per-subject proportions,
+    49.99%. Of 88 subjects, 1 dog, 1 pig and 2 children chose the Reliable informant in more than
+    80% of trials and 1 dog and 3 children the Unreliable one. The data's own preferred_informant
+    column gives 342 (49.64%) and 4 children for the Unreliable informant; it differs from the script's
+    reconstruction in one child's Begging trial.
+- claim: coding-reliability
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: reproduce_blakey_2025.ipynb
+  output: finding-second-raters-missing
+  notes: 'The trial table holds one coding per subject and trial, with the coder''s initials; the
+    second and third raters'' codings from which the paper computes its kappas and ICCs are not
+    in the project (its other files are the task code, video coding definitions, the Supporting
+    Information, the script and its workspace). The workspace, read with rdata.py, holds none either:
+    its only column naming a coder is coder, and its columns ending in reliab record choices of
+    the Reliable informant in the Transfer tasks. Looked for in the OSF file list, the table''s
+    columns and the workspace''s 196 objects.'
+findings:
+- kind: data_missing
+  statement: The age columns (age_y, age_m, age_d) are empty for all 54 dogs and 35 pigs, though
+    the paper reports their ages (Method, Subjects; Tables S1 and S2 list them per animal). Only
+    the children's ages are in the table, and the R workspace's tables lack them too.
+  severity: minor
+  notebook: reproduce_blakey_2025.ipynb
+  output: finding-animal-ages-missing
+- kind: data_missing
+  statement: The inter-rater reliability codings (three raters for every child, two for 12 dogs
+    and 10 pigs) are not deposited; the table holds one coding per trial, so the agreement the paper
+    reports cannot be checked.
+  severity: minor
+  notebook: reproduce_blakey_2025.ipynb
+  output: finding-second-raters-missing
+- kind: other
+  about: data
+  statement: In 4 of the 284 first Unreliable trials of the included subjects (C9U of dog1, dog18
+    and dog53, L7U of dog18) the reward was on the indicated side and misleading.indicator is "not
+    misleading", while the paper says the Unreliable informant's first trial in each action was
+    always misleading. One other Unreliable trial (pn053, C14U) is labelled misleading though its
+    reward side equals its action side and the child was rewarded for following.
+  severity: minor
+  notebook: reproduce_blakey_2025.ipynb
+  output: finding-first-unreliable-not-misleading
+- kind: format_error
+  statement: transfer.approach.1, .2 and .3 hold "Left " and "Right " with a trailing space (549
+    values), unlike every other side column, so a comparison with "Left" or with transfer_reliable_side
+    fails without an error.
+  severity: minor
+  notebook: reproduce_blakey_2025.ipynb
+  output: finding-trailing-spaces
+- kind: metadata_insufficient
+  statement: The data dictionary names the informant roles "Reliable A", "Reliable B" and "Unreliable"
+    without saying that "Reliable A" is the paper's Demonstrator and "Reliable B" its Reliable informant;
+    the trial structure shows it.
+  severity: minor
+- kind: other
+  about: data
+  statement: Two choice latencies are near zero (pn023 C7B 0.001 s, pn024 S10B 0.005 s), giving
+    log latencies of -6.9 and -5.3 against a median of 1.57; they are in the latency models as the
+    script keeps them.
+  severity: minor
+- kind: selection_undocumented
+  about: paper
+  statement: The analysis script starts from data objects stored in its R workspace (ared, first_exposures,
+    ared.c1, aredt) and does not build them, so which trials enter the first-trial and latency models
+    is not shown in the code. The workspace holds them, and they are the trials rebuilt here from
+    the trial table; the script's comments give 548 and 549 rows for the first-trial data, while
+    the objects hold 561, so the comments are out of date.
+- kind: other
+  about: paper
+  statement: The script's null model for choice latency over all trials (null.hes2) stopped below
+    its maximum. At its stored estimate the deviance computed here equals its stored 4955.603, and
+    the minimum on the same data and objective is 4953.613 (log-likelihood -2476.807 against -2477.801),
+    which makes the reported chi2(11) = 19.48, p = 0.053, a chi2(11) = 17.50, p = 0.094. The conclusion,
+    no effect, is the same.
+- kind: paper_inconsistency
+  statement: The Results give the species effect on first-trial latency as chi2(2) = 35.90, but
+    Table S6C and the script give 35.90 as the Satterthwaite F of the main-effects REML model.
+- kind: code_mismatch
+  statement: 'The script recodes action in the first-trial latency data from 1, 2, 3 to -1, 0, 1
+    (line 1276), but the workspace''s hes1.data holds 1, 2, 3, and the stored fits whose outputs
+    the paper reports (full.hes1.2.wpc1 and the REML fits of Table S6) were made with 1, 2, 3: the
+    deviance at their estimates is theirs only with that coding. With uncorrelated colour-dyad slopes
+    the coding changes the fits; run as written, the script gives chi2(11) = 38.87 for the full-null
+    test and p = 0.043, not 0.052, for children against pigs. Which coding is intended is not stated.'
+  notebook: reproduce_blakey_2025.ipynb
+  output: claim:first-latency-full-null
+- kind: other
+  about: data
+  statement: The R workspace also holds two tables of a questionnaire (results, 5 rows by 51 columns,
+    and quant, 80 by 5, keyed by Unique.Response.Number) that the paper does not use and the project
+    does not describe.
+  severity: minor
+  notebook: reproduce_blakey_2025.ipynb
+  output: finding-unrelated-survey
+verifications:
+- date: '2026-12-21'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the
+    notebook)
+  reviewed: 'Round 1. The first executed notebook with the conclusion cells and the summary removed,
+    the helper modules ared.py and mixed.py and the claims file, with the paper''s full text. The
+    verifier tested mixed.kenward_roger on a synthetic random-intercept model and listed the OSF
+    project through its API. It had no attempt record. Its report is transcripts/blakey-2025/verifier-1-report.md.
+    Its other problems, answered under the claims they bear on: 5 (sample-demographics), 4 (latency-full-null),
+    2 (first-latency-full-null), 3 (first-latency-no-informant-effect), 1 (first-latency-species);
+    6 found no misreading of the paper by the claims file, so no question was added. Of what it
+    could not check, the workspace''s object list, the full column list and the REML criteria are
+    now printed; the GLMM covariance was not compared with lme4''s directly.'
+  results:
+  - claim: sample-inclusion
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 16: from the flag, 36/39/21 included and 7/15/14 failing. A recount from trials
+      C1A to C4A agrees for every subject.'
+    response: No change.
+  - claim: sample-demographics
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 18: 13/18/9 females; children''s mean age is 30.39 months (SD 3.6). Dog and pig
+      ages are not in the table (cell 10), so they are not testable, as the criterion allows.'
+    response: 'Problem 5: the notebook now prints all 112 columns of the trial table and every workspace
+      column with ''age'' in its name; no other column holds a dog or pig age, and the workspace''s
+      tables are empty for them too. Notes and finding 1 say so. Outcome unchanged.'
+  - claim: follow-full-null
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 22: chi2(11) = 59.72, p = 1e-8. The full model''s logLik equals the script''s
+      (-1408.377).'
+    response: No change.
+  - claim: follow-no-informant-effect
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 24: the four informant tests give p = 0.509, 0.122, 0.718 and 0.674. None is below
+      0.05.'
+    response: No change.
+  - claim: follow-species-action-interaction
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 24: chi2 = 14.76 and 14.64, both inside tolerance, p < 0.001.'
+    response: No change.
+  - claim: follow-decline-per-species
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 26 (full model): slopes -1.215 (p < 0.001), -0.297 (p = 0.032) and -0.269 (p =
+      0.053), all inside tolerance.'
+    response: No change.
+  - claim: follow-decline-species-contrasts
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 26: 0.919, -0.947 and -0.028. Tukey p is < 0.001, < 0.001 and 0.988.'
+    response: No change.
+  - claim: follow-dogs-pigs-level
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 28: 0.909 for dogs and 0.576 for pigs.'
+    response: No change.
+  - claim: follow-sound-chance
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 29, action 1: the 95% intervals are 0.385 to 0.582 for children and 0.395 to 0.603
+      for pigs, both containing 0.5. Dogs'' interval is 0.827 to 0.914. Dogs exceed 0.75 under both
+      readings (model 0.877, raw 0.810). The chance level is 0.5, the same in the paper and the
+      notebook.'
+    response: No change.
+  - claim: first-follow-full-null
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 33: chi2(11) = 33.44, p = 4e-4. All four first-trial logLiks equal the script''s
+      (cell 31).'
+    response: No change to the outcome. The workspace is now read, and its first_exposures.c1 holds
+      the 561 trials used.
+  - claim: first-follow-no-informant-effect
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 35: the five tests give p from 0.067 to 0.864. None is below 0.05.'
+    response: No change.
+  - claim: first-follow-action-decline
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 35: b = -0.438 and chi2(1) = 7.85, p = 0.005.'
+    response: No change.
+  - claim: first-follow-species
+    agrees: true
+    outcome: reproduced
+    reason: 'Cells 35 and 36: chi2 = 16.67. Contrasts are 0.79, 1.83 and 1.04, with Tukey p of 0.019,
+      < 0.001 and 0.023. The order is dogs > children > pigs.'
+    response: No change.
+  - claim: latency-full-null
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 40, reading (a): chi2(11) = 17.50, p = 0.094. The full logLik equals the script''s
+      (-2468.059 vs -2468.060), which identifies the trials. Reading (b) gives p = 0.037, but its
+      data do not match the script''s. chi2 is 0.03 outside tolerance; the criterion only reports
+      chi2. (Problem 4) The notebook says lme4''s null ''stopped short''; that holds only because
+      the full logLik matches exactly.'
+    response: 'Problem 4 and the request for the workspace: the R workspace is now read (rdata.py).
+      Its ared.c1 holds exactly the trials of reading (a), which the criterion lets decide. The
+      deviance computed here at the estimates of the stored full.hes2 and null.hes2 equals their
+      stored deviance (4936.119, 4955.603), and the null''s minimum found here is 4953.613, so the
+      stopped-short null is now shown directly. Text and finding 8 revised. Outcome unchanged.'
+  - claim: latency-peeking
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 42, reading (a): b = 0.801 (SE 0.102) and F(1, 4.08) = 50.77, p = 0.002.'
+    response: No change.
+  - claim: peeking-counts
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 44, reading (a): 111 trials (27/39 dogs), 25 trials (13/21 pigs), 1 child trial,
+      43.8% with the Unreliable informant.'
+    response: No change.
+  - claim: first-latency-full-null
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 48: chi2 = 38.87, inside 36.90 +/- 3.69, p < 0.001. With the script''s null logLik
+      (-503.446), chi2 would be exactly 36.90. (Problem 2) The first-trial latency null reaches
+      logLik -504.433, below the script''s -503.446, so the optimiser stopped short; this inflates
+      chi2, still inside tolerance.'
+    response: 'Problem 2: the cause was found with the workspace. Its hes1.data codes action 1,
+      2, 3 and the stored full.hes1.2.wpc1 was fitted with it (the deviance here at its estimate
+      is its stored 969.9932 only with that coding), though the script''s line 1276 recodes action
+      to -1, 0, 1; with uncorrelated dyad slopes the coding changes the fit. Fitted with 1, 2, 3,
+      and restarted from variance parameters at 0, the null reaches the script''s -503.4457 and
+      chi2(11) = 36.898, the paper''s value. The -1, 0, 1 coding is kept as a variant (chi2 38.87).
+      Measured value and notes updated; outcome unchanged. New finding 10 records the coding.'
+  - claim: first-latency-no-informant-effect
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 50: every p is >= 0.134. (Problem 3) The REML fits of the reduced models disagree
+      with the script in places (informant x action denominator df 180.6 vs 92.2; main-effects informant
+      F 0.236 vs 0.077; species denominator df 95 vs 24); no REML logLiks are printed, so it is
+      unknown which fit is the better optimum.'
+    response: 'Problem 3: the REML criteria are now printed next to the stored fits''. With action
+      coded 1, 2, 3 and restarts, the full and main-effects fits equal the stored ones and the two-way
+      fit is lower than the stored one, and every F test equals the paper''s (informant x action
+      F(1, 92.17) = 1.48, informant F(1, 7.25) = 0.077, species F(2, 24.24) = 35.90). The first
+      round''s numbers are kept as the -1, 0, 1 variant. Outcome unchanged.'
+  - claim: first-latency-species
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Cells 50 and 51 match on the species F (36.3) and the three estimates (-0.465, -0.870,
+      -0.405), and both dogs contrasts are significant. The children vs pigs contrast gives p =
+      0.040 where the criterion needs >= 0.05. That p comes from a faulty kenward_roger (problem
+      1: Qij ends in X where it should end in SiX, so the result changes with the scale of sigma2),
+      so this part is unresolved, not refuted.'
+    response: 'Problem 1: fixed (Qij now ends in SiX). A new cell checks kenward_roger on synthetic
+      balanced data under five seeds: the df are the exact 6 and 31 and SE and df do not change
+      with the scale of y. Two further changes: emmeans passes the ML fit''s covariance as V0 to
+      pbkrtest''s Lb_ddf, which the function now does, and the first-trial latency models use the
+      stored fits'' coding of action (1, 2, 3; see first-latency-full-null). With these, the SEs,
+      df and t are the paper''s and children against pigs has t(5.07) = -3.21, p = 0.052. Under
+      the script''s -1, 0, 1 recoding, with the fixed function, it has p = 0.043. Outcome changed
+      from partially_reproduced to reproduced, marked assumed, with the coding stated as an assumption,
+      finding 10 and a question for the authors in the notes.'
+  - claim: transfer-no-preference
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 53: chi2(5) = 0.77, inside 0.78 +/- 0.078, p = 0.979.'
+    response: No change to the outcome. The workspace's tdata is shown to hold the same trials,
+      and fits started from the stored estimates reach the script's log-likelihoods (chi2 0.778).
+  - claim: transfer-reliable-rate
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 55: 343/689 = 0.4978 of trials and 88 subjects. Reliable > 80%: 1 dog, 2 children,
+      1 pig. Unreliable > 80%: 1 dog, 3 children.'
+    response: No change.
+  - claim: coding-reliability
+    agrees: true
+    outcome: blocked
+    reason: 'Listed the archive through the OSF API: 10 files, no components, no wiki. There is
+      no second-rater coding file, and the trial table has one row per subject and trial (cell 57).
+      No part can be tested from the readable files. The R workspace might hold rater data; a list
+      of its object names would settle it.'
+    response: The workspace is now read and its 196 objects listed; no table holds a second rater's
+      codings (its only coder column is coder). Outcome unchanged.
+- date: '2026-12-21'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the
+    notebook)
+  reviewed: 'Round 2. The full executed notebook of the first revision, with its conclusions and
+    summary, the README, the attempt record, the helper modules and the claims file, with the paper''s
+    full text. Its report is transcripts/blakey-2025/verifier-2-report.md. It agreed with all 22
+    outcomes and found no misreading of the paper by the claims file, so no question was added. No
+    finding is rated critical and it would rate none critical; it agreed that finding 3 is minor.
+    It noted that six of the eleven findings (5 to 10) have no severity. Findings 5 and 6 are rated
+    minor in the record; findings 7 to 10 are about the paper, which the protocol does not rate,
+    so none was changed. It found the Summary''s "The Begging-approach columns carry trailing spaces"
+    not supported, since cell 9 shows the spaces in transfer.approach.1/.2/.3 (549 values) but not
+    that these columns are Begging-only; the Summary now names the three columns. Of what it listed as remaining, the first-trial latency coding is stated
+    as an assumption, and kenward_roger has still not been compared with pbkrtest itself, since R
+    cannot run in the locked environment.'
+  results:
+  - claim: sample-inclusion
+    agrees: true
+    outcome: reproduced
+    reason: The printed outputs support the outcome (cell 21).
+    response: No change.
+  - claim: sample-demographics
+    agrees: true
+    outcome: reproduced
+    reason: The printed outputs support the outcome (cell 24).
+    response: No change.
+  - claim: follow-full-null
+    agrees: true
+    outcome: reproduced
+    reason: 'The printed outputs support the outcome (cell 29). Not supported: cell 30, "the estimates
+      match those the script prints", and the record''s note "the fixed-effect estimates equal
+      those the paper''s script prints". The script''s estimates are never printed; only the log-likelihoods
+      are compared (cell 27).'
+    response: A new cell prints the fixed effects of the script's stored fit full.cue2.wpc and the
+      SEs lme4's vcov gives from its stored Hessian next to those found here. The estimates agree
+      within 0.0001 and the SEs within 0.015 (action side 0.247 against 0.262, the others within
+      0.006). The Result cell and the note now say this.
+  - claim: follow-no-informant-effect
+    agrees: true
+    outcome: reproduced
+    reason: The printed outputs support the outcome (cell 32).
+    response: No change.
+  - claim: follow-species-action-interaction
+    agrees: true
+    outcome: reproduced
+    reason: The printed outputs support the outcome (cell 32).
+    response: No change.
+  - claim: follow-decline-per-species
+    agrees: true
+    outcome: reproduced
+    reason: 'The printed outputs support the outcome (cell 35). Not supported: the deviation''s "agree
+      with the script''s to about 0.001". The notebook prints only the paper''s rounded SEs (0.14,
+      0.19); agreement to about 0.01 is shown, agreement to 0.001 is not.'
+    response: The slopes and contrasts are now also computed from the stored fit with lme4's covariance
+      and printed. Their SEs are within 0.0007 of those here, and with lme4's SEs the dogs' slope
+      has p = 0.033, the paper's value. For the individual coefficients the difference is up to
+      0.015, which the deviation now says in place of the single figure.
+  - claim: follow-decline-species-contrasts
+    agrees: true
+    outcome: reproduced
+    reason: The printed outputs support the outcome (cell 35).
+    response: The contrasts from the stored fit are printed too (see follow-decline-per-species).
+  - claim: follow-dogs-pigs-level
+    agrees: true
+    outcome: reproduced
+    reason: The printed outputs support the outcome (cell 38).
+    response: No change.
+  - claim: follow-sound-chance
+    agrees: true
+    outcome: reproduced
+    reason: The printed outputs support the outcome (cell 40).
+    response: No change.
+  - claim: first-follow-full-null
+    agrees: true
+    outcome: reproduced
+    reason: The printed outputs support the outcome (cell 45). Cell 46 ends with a stray "**".
+    response: The stray "**" is removed.
+  - claim: first-follow-no-informant-effect
+    agrees: true
+    outcome: reproduced
+    reason: The printed outputs support the outcome (cell 48).
+    response: No change.
+  - claim: first-follow-action-decline
+    agrees: true
+    outcome: reproduced
+    reason: The printed outputs support the outcome (cell 48).
+    response: No change.
+  - claim: first-follow-species
+    agrees: true
+    outcome: reproduced
+    reason: The printed outputs support the outcome (cell 50). Cell 51 ends with a stray "**".
+    response: The stray "**" is removed.
+  - claim: latency-full-null
+    agrees: true
+    outcome: reproduced
+    reason: 'The criterion decides on p. Under reading (a), p = 0.094 >= 0.05, and the workspace''s
+      ared.c1 is shown to hold reading (a) (cell 17). The species and species x action F tests that
+      the criterion asks to be reported are not computed; the record says so, and the outcome does
+      not depend on them. Not supported: cell 56, "the criterion decides on p, which is above 0.05
+      either way". Read as here and in the paper (0.094 and 0.053) it is true, but the same paragraph
+      gives reading (b) as p = 0.037, so "either way" is misleading. The README''s "the deviance
+      computed here at the estimates of its stored lme4 fits equals their stored deviance" is shown
+      only for six LMM fits, not for any glmerMod fit; the Transfer fits were restarted from the
+      stored estimates, which is not an evaluation at them.'
+    response: The Result cell now says p is above 0.05 both here (0.094) and in the paper (0.053).
+      The README now names the six LMM fits at whose estimates the deviance was evaluated, says
+      this was not checked for the stored GLMM fits, and adds the comparison of fixed effects with
+      the stored full.cue2.wpc.
+  - claim: latency-peeking
+    agrees: true
+    outcome: reproduced
+    reason: The printed outputs support the outcome (cell 58). Cell 59 ends with a stray "**".
+    response: The stray "**" is removed.
+  - claim: peeking-counts
+    agrees: true
+    outcome: reproduced
+    reason: The printed outputs support the outcome (cell 61). Cell 62 ends with a stray "**".
+    response: The stray "**" is removed.
+  - claim: first-latency-full-null
+    agrees: true
+    outcome: reproduced
+    reason: 'The printed outputs support the outcome (cell 66). Problem 2 is resolved: it came from
+      the coding of action; with 1, 2, 3 the null reaches -503.4457 and chi2 = 36.898 (cells 64 and
+      66). The claims file''s "549 rows" comes from the script''s comment, not the paper; the workspace
+      shows that the actual count is 561 (cell 17).'
+    response: No change.
+  - claim: first-latency-no-informant-effect
+    agrees: true
+    outcome: reproduced
+    reason: The printed outputs support the outcome (cell 70). Problem 3 is resolved; the REML criteria
+      are now printed against the stored fits', and with 1, 2, 3 every F test equals the paper's.
+    response: No change.
+  - claim: first-latency-species
+    agrees: true
+    outcome: reproduced
+    reason: 'The assumption is stated in the notes, the deviations, the README, the Summary and finding
+      10, and it is reasonable. The workspace''s hes1.data holds action coded 1, 2, 3 (cell 17);
+      with that coding the deviance at the stored full.hes1.2.wpc1 estimate equals its stored value,
+      969.9932, against 1029.6793 with -1, 0, 1 (cell 66), all three stored REML criteria are reached
+      or improved on (cell 70), and every F, SE, df and t equals the paper''s; children vs pigs is
+      t(5.07) = -3.21, p = 0.0517 (cell 72). So the paper''s numbers come from the 1, 2, 3 coding,
+      and the -1, 0, 1 variant (p = 0.043) is reported openly. Problem 1 is resolved. Remaining:
+      the result still depends on the action coding, and kenward_roger has been checked against
+      known answers and the paper''s printed values, not against pbkrtest itself.'
+    response: No change. A comparison with pbkrtest itself needs R, which the locked environment
+      cannot install; the deviation already says so.
+  - claim: transfer-no-preference
+    agrees: true
+    outcome: reproduced
+    reason: The printed outputs support the outcome (cell 75).
+    response: No change.
+  - claim: transfer-reliable-rate
+    agrees: true
+    outcome: reproduced
+    reason: The printed outputs support the outcome (cell 78), including "five subjects" and "4 children"
+      for the Unreliable informant. Cell 79 ends with a stray "**".
+    response: The stray "**" is removed.
+  - claim: coding-reliability
+    agrees: true
+    outcome: blocked
+    reason: Cell 81 shows one row per subject and trial, and the only coder column in the workspace
+      is coder. The workspace's 196 objects are listed in cell 16.
+    response: No change.

@@ -1,0 +1,952 @@
+# Claims for Hahn, Bothe, Heib, Schabus, Helfrich & Hoedlmoser (2022), eLife 11:e66761,
+# "Slow oscillation-spindle coupling strength predicts real-life gross-motor learning in
+# adolescents and adults", doi:10.7554/elife.66761, on Dryad doi:10.5061/dryad.qfttdz0gh.
+# Written by an agent (model "claude-opus-5-5", Claude Code, runner "GitHub Actions"), 2026-12-21,
+# protocol as stated in docs/protocol.md (Reader), version pilot-20.
+#
+# Text read: the version of record as served by Europe PMC (PMC8860438, open access JATS,
+# flattened to paper/10.7554-elife.66761.txt): main text, Materials and methods, the legends of
+# Figures 1 to 3 and of Figure 2-figure supplement 1 and Figure 3-figure supplements 1 to 4, and
+# Supplementary file 1 (elife-66761-supp1.docx, Tables 1 to 8, flattened into the same text). No
+# PDF was supplied, so the figures were not seen. The three display equations of "Parameterizing
+# juggling performance" (slope, intercept, task proficiency) were lost in extraction; the
+# sentences around them and the Figure 2C legend fix them as an ordinary least-squares line over
+# the blocks of a test, with task proficiency its value at x = 1.
+#
+# Code: the paper links no repository. Its Data availability says the "preprocessed data and
+# scripts to replicate the main conclusions and figures" are in the Dryad dataset itself. Readers
+# do not open the dataset's files, so these scripts were not read; no criterion below rests on
+# them. The author may read them and, where they settle a detail named open here, say so.
+# Software named (Key resources table, Data analyses): FieldTrip 20161016, EEGLAB 13_4_4b,
+# CircStat 2012 (circ_r), IRASA (Wen and Liu, 2016), Somnolyzer 24x7, MATLAB, RStudio.
+#
+# Data the paper used, as it reports them (Participants, Experimental design, PSG and sleep
+# staging). 28 adolescents (one of 29 excluded for prior juggling; 13.11 +- 0.79 years; 23 male)
+# and 41 young adults (22.24 +- 2.15 years; 25 male), none with juggling experience, split into a
+# sleep-first group (17 adolescents, 25 adults) and a wake-first group (11 adolescents, 16
+# adults). One hour of video-instructed juggling training, then three performance tests, each of
+# 3-min blocks (3 blocks for adolescents, 5 for adults; 9 and 15 blocks in all), separated by a
+# sleep and a wake retention interval in the order of the group. Two adolescents missed the third
+# test. Performance per block is the number of three-ball cascades (consecutive catches divided
+# by three). A psychomotor vigilance task (PVT, reaction time) before each test. PSG (F3, Fz, F4,
+# C3, Cz, C4, P3, Pz, P4, O1, O2, mastoids, EMG, EOG) in an adaptation night and in the learning
+# night of the sleep interval, for all except the adult wake-first group (so 28 adolescents and
+# 25 adults have sleep data); adolescents ambulatory at 512 Hz (Alphatrace), adults in the lab at
+# 500 Hz (Neuroscan); staged in 30-s epochs; re-referenced to the common average for analysis.
+# Coupling correlations use the sleep-first group only (17 adolescents and 25 adults). The
+# dataset is described as the behavioral and electrophysiological preprocessed data; which of
+# the measures below (block counts, PVT times, spectra, event counts, coupling strength per
+# electrode, both nights) it holds is for the author to find.
+#
+# Method fixed by the paper and used below.
+# - Learning curve: slope m of a least-squares line of cascades on block number within a
+#   performance test; task proficiency: the line's value at x = 1, the first block (Methods,
+#   Parameterizing juggling performance; Figure 2C legend). Change after the first retention
+#   interval is post minus pre (test 2 minus test 1).
+# - Spectra: EEG z-normalized in time, FFT with a Hanning window on 15 s of NREM2 and NREM3 in 1-s
+#   steps, 0.1 to 30 Hz; IRASA fractal component with resampling factors 1.1 to 1.9 in 0.05 steps,
+#   median over pairs; oscillatory residual is spectrum minus fractal. Individual SO peak (<2 Hz)
+#   and spindle peak (10 to 17 Hz) as the highest peak in range, per subject and electrode.
+# - Spindles: band-pass at the individual peak +-2 Hz, Hilbert amplitude, 200-ms moving average,
+#   above the 75th percentile for 0.5 to 3 s; epochs +-2.5 s around the positive spindle peak.
+#   SOs: high-pass 0.16 Hz, low-pass 2 Hz, zero crossings 0.8 to 2 s apart, amplitude above the
+#   75th percentile; epochs +-2.5 s around the negative peak. Events z-normalized in time. Only
+#   NREM3, and only spindles with an SO in a 2.5-s window.
+# - Coupling strength: 2 Hz low-pass of the z-normalized spindle epoch, Hilbert phase at the
+#   spindle peak, 1 minus circular variance (circ_r) over a subject's events, per electrode.
+# - Statistics (Statistical analyses): mixed ANOVAs; cluster-based permutation tests (Monte
+#   Carlo, cluster alpha 0.05, max size criterion, 1000 iterations, critical alpha 0.05
+#   two-sided), with the minimum number of neighbouring electrodes set to zero; Spearman
+#   correlations, cluster-corrected by turning rho into t-values (p < 0.05) and clustering in
+#   space; robust regression for trend lines; effect sizes partial eta squared, Cohen's d
+#   averaged over the cluster's data points, and mean rho over the cluster's electrodes.
+#
+# Open details, named again in the claims that rest on them.
+# - The sphericity correction behind the fractional degrees of freedom of the block ANOVAs is not
+#   named; readings Greenhouse-Geisser or Huynh-Feldt.
+# - The electrode neighbourhood used for clustering is not given; with the minimum number of
+#   neighbours at zero, readings (a) a 10-20 neighbour template such as FieldTrip's, (b) no
+#   neighbours, each electrode its own cluster (a max-statistic correction over 11 electrodes).
+#   The t-test of the cluster test is not named for group comparisons; independent-samples t is
+#   the reading the design allows.
+# - The filters (type, order) of the spindle band-pass and the 2 Hz low-pass are not given.
+# - "Co-occurred in a 2.5-s time window (+-~2 SO cycles around the spindle peak)" can be read as
+#   an SO trough within +-2.5 s or within +-1.25 s of the spindle peak.
+# - How outliers were removed (Figure 2-figure supplement 1D, Figure 3-figure supplement 2F, G)
+#   is not stated.
+# - The type of sums of squares of the learning-curve and task-proficiency ANOVAs (Figure 2D, E;
+#   Supplementary file 1, Tables 3 and 4) is not named. The four between groups are unbalanced
+#   (17, 11, 25, 16), so the between-group terms, and the performance test by group terms, can
+#   differ; readings type III (SPSS default) or type II.
+# - The sleep architecture covariates of Figure 3-figure supplement 3 and the SO and spindle
+#   measures of Figure 3-figure supplement 4A are shown only in the figures.
+schema_version: 2
+paper: doi:10.7554/elife.66761
+claims:
+- id: sample
+  statement: 28 adolescents and 41 adults entered the analyses; 17 adolescents and 25 adults were
+    in the sleep-first group and 11 adolescents and 16 adults in the wake-first group, and PSG was
+    recorded for all but the adult wake-first group.
+  source: Materials and methods, Participants, paragraph 1
+  quote: We randomly divided adolescents and adults into a sleep-first (adolescents ... N = 17 ...
+    adults ... N = 25 ... and a wake-first group (adolescents ... N = 11 ... adults ... N = 16
+  expected:
+  - quantity: adolescents analysed
+    value: 28
+    tolerance: 0
+  - quantity: adults analysed
+    value: 41
+    tolerance: 0
+  - quantity: adolescents, sleep-first
+    value: 17
+    tolerance: 0
+  - quantity: adults, sleep-first
+    value: 25
+    tolerance: 0
+  - quantity: adolescents, wake-first
+    value: 11
+    tolerance: 0
+  - quantity: adults, wake-first
+    value: 16
+    tolerance: 0
+  criterion: Counts of participants are exact, so the tolerance is zero. Reproduced when the
+    dataset's subjects, after the exclusion the paper names (one adolescent with prior juggling
+    experience), give these counts per age and condition group.
+- id: fig2a-adolescents-improve
+  statement: Adolescents improved their juggling performance over the nine blocks, with no
+    overall difference between the sleep-first and wake-first groups and no group by block
+    interaction.
+  source: Results, Behavioral results, paragraph 1; Figure 2A
+  quote: Adolescents improved their juggling performance over the course of all nine blocks
+    ... There was neither an overall difference in performance between the sleep-first and
+    wake-first groups ... nor did they differ over the course of the juggling blocks
+  statistics:
+  - about: block effect
+    test: mixed ANOVA
+    statistic: F(3.957, 94.962) = 6.948
+    p: 0.001
+    p_relation: "<"
+    n: 26 adolescents (the two who missed the third test are not in the degrees of freedom)
+  - about: group effect
+    test: mixed ANOVA
+    statistic: F(1, 24) = 1.002
+    p: 0.327
+  - about: group by block interaction
+    test: mixed ANOVA
+    statistic: F(3.957, 94.962) = 1.148
+    p: 0.339
+  expected:
+  - quantity: partial eta squared, block effect
+    value: 0.23
+    tolerance: 0.023
+  criterion: Mixed ANOVA (Methods, Statistical analyses) of cascades per block, between factor
+    condition group, repeated factor block (9 levels), adolescents with all nine blocks. The
+    sphericity correction is not named; readings Greenhouse-Geisser or Huynh-Feldt. Reproduced
+    when the block effect has p < 0.001 and, as claims of absence judged on the same ANOVA, the
+    group effect and the interaction have p >= 0.05. The F values and corrected degrees of freedom
+    are reported against the paper's.
+- id: fig2b-adults-improve
+  statement: Adults improved their juggling performance over the 15 blocks regardless of group,
+    with no overall difference between the sleep-first and wake-first groups.
+  source: Results, Behavioral results, paragraph 1; Figure 2B
+  quote: adults improved in performance across all 15 blocks ... regardless of group ... there was
+    no overall difference in performance between the sleep-first and wake-first groups in adults
+  statistics:
+  - about: block effect
+    test: mixed ANOVA
+    statistic: F(4.673, 182.241) = 11.967
+    p: 0.001
+    p_relation: "<"
+    n: 41 adults
+  - about: group by block interaction
+    test: mixed ANOVA
+    statistic: F(4.673, 182.241) = 0.529
+    p: 0.742
+  - about: group effect
+    test: mixed ANOVA
+    statistic: F(1, 39) = 1.398
+    p: 0.244
+  expected:
+  - quantity: partial eta squared, block effect
+    value: 0.24
+    tolerance: 0.024
+  criterion: As fig2a-adolescents-improve, for the 41 adults and 15 blocks. Reproduced when the
+    block effect has p < 0.001 and the group effect and interaction have p >= 0.05.
+- id: proficiency-matches-first-block
+  statement: The estimated task proficiency agrees closely with the observed performance in the
+    first block of a test (rho 0.98 for test 1 and 0.97 for test 2).
+  source: Results, Behavioral results, paragraph 2
+  quote: the estimated task proficiency was comparable to the observed values in the corresponding
+    first juggling block (performance test 1 ... rho s = 0.98, p < 0.001; performance test 2 ...
+    rho s = 0.97, p < 0.001
+  statistics:
+  - about: performance test 1
+    test: Spearman rank correlation
+    statistic: rho = 0.98
+    p: 0.001
+    p_relation: "<"
+  - about: performance test 2
+    test: Spearman rank correlation
+    statistic: rho = 0.97
+    p: 0.001
+    p_relation: "<"
+  expected:
+  - quantity: Spearman rho, test 1
+    value: 0.98
+    tolerance: 0.098
+  - quantity: Spearman rho, test 2
+    value: 0.97
+    tolerance: 0.097
+  criterion: Task proficiency as fixed in the opening comment, against the cascades of block 1 of
+    the same test, Spearman correlation. Tolerances are 10% of the reported values; rho cannot
+    exceed 1, so only the lower side binds. The sample is not stated; all 69 participants did
+    tests 1 and 2 (the error df of 65 of Supplementary file 1, Tables 3 and 4, with four groups,
+    gives 69), and that is the reading used. Reproduced when both rho are within tolerance with
+    p < 0.001.
+- id: fig2d-learning-curve-steeper-after-sleep
+  statement: Regardless of age, the juggling learning curve became steeper after a retention
+    interval of sleep than after one of wakefulness (performance test by condition group
+    interaction).
+  source: Results, Behavioral results, paragraph 2; Figure 2D; Supplementary file 1, Table 3
+  quote: showed a significant interaction between performance test and condition group ... This
+    result indicates that regardless of age, the juggling learning curve becomes steeper after
+    sleep than after wakefulness
+  statistics:
+  - test: mixed ANOVA, performance test by condition group interaction
+    statistic: F(1, 65) = 4.868
+    p: 0.031
+    n: 69 participants (28 adolescents, 41 adults)
+  expected:
+  - quantity: partial eta squared, interaction
+    value: 0.07
+    tolerance: 0.007
+  criterion: Mixed ANOVA (Methods, Statistical analyses) of the learning curve, between factors
+    condition group and age group, repeated factor performance test (pre and post the first
+    retention interval), 69 participants (error df 65). The type of sums of squares is open
+    (opening comment); both readings are run. The direction can be read as (a) the sleep-first
+    group's post minus pre change in slope larger than the wake-first group's (the Results), or
+    (b) the sleep-first group's slope after the first retention interval above the wake-first
+    group's (Figure 2D legend). Reproduced when the interaction has p < 0.05 and the direction
+    holds under (a) or (b).
+- id: fig2d-no-other-effects
+  statement: No other main effect or interaction of the learning-curve ANOVA was significant.
+  source: Results, Behavioral results, paragraph 2; Supplementary file 1, Table 3
+  quote: No other interactions or main effects were significant
+  statistics:
+  - about: performance test
+    test: mixed ANOVA
+    statistic: F(1, 65) = 1.812
+    p: 0.183
+  - about: condition group
+    test: mixed ANOVA
+    statistic: F(1, 65) = 0.082
+    p: 0.775
+  - about: age group
+    test: mixed ANOVA
+    statistic: F(1, 65) = 0.992
+    p: 0.323
+  - about: condition group by age group
+    test: mixed ANOVA
+    statistic: F(1, 65) = 0.238
+    p: 0.627
+  - about: performance test by age group
+    test: mixed ANOVA
+    statistic: F(1, 65) = 0.026
+    p: 0.873
+  - about: three-way interaction
+    test: mixed ANOVA
+    statistic: F(1, 65) = 0.093
+    p: 0.761
+  depends_on:
+  - fig2d-learning-curve-steeper-after-sleep
+  criterion: A claim of absence, judged on the ANOVA of fig2d-learning-curve-steeper-after-sleep.
+    Reproduced when all six other effects have p >= 0.05; not reproduced when any is below. The F
+    values are reported either way.
+- id: fig2e-proficiency-condition-by-age
+  statement: Task proficiency before and after the first retention interval showed a condition
+    group by age group interaction (adult sleep-first better than wake-first, adolescent
+    sleep-first worse), while the performance test by condition interaction was not significant.
+  source: Results, Behavioral results, paragraph 2; Figure 2E; Supplementary file 1, Table 4
+  quote: we found a significant interaction between condition and age group ... showing that the
+    adult sleep-first group had better overall task proficiency than the wake-first group, whereas
+    the adolescent sleep-first group was worse than the wake-first group. The interaction
+    (performance test × condition group) did not reach significance
+  statistics:
+  - about: condition group by age group
+    test: mixed ANOVA
+    statistic: F(1, 65) = 5.210
+    p: 0.026
+  - about: performance test by condition group
+    test: mixed ANOVA
+    statistic: F(1, 65) = 1.882
+    p: 0.175
+  expected:
+  - quantity: partial eta squared, condition by age
+    value: 0.07
+    tolerance: 0.007
+  criterion: The same mixed ANOVA as fig2d-learning-curve-steeper-after-sleep, on task
+    proficiency. Reproduced when the condition by age interaction has p < 0.05 with the directions
+    stated (adult sleep-first mean over both tests above adult wake-first, adolescent sleep-first
+    below adolescent wake-first), and the performance test by condition interaction has p >= 0.05
+    (a claim of absence on the same test).
+- id: table5-morning-steeper-learning-curve
+  statement: Performance tests in the evening have flatter learning curves than those in the
+    morning, in a linear mixed model with age group and time of day as fixed effects and subjects
+    as random effects.
+  source: Results, Behavioral results, paragraph 3; Supplementary file 1, Table 5A and B
+  quote: performance tests in the morning might be characterized by a steeper learning curve than
+    the evening tests. We confirmed this observation using a linear mixed model
+  statistics:
+  - about: time of day (evening), learning curve, all performance tests
+    test: linear mixed model (fitlme, maximum likelihood)
+    statistic: Beta = -1.129, t(202) = -2.885
+    p: 0.004
+    ci:
+      level: 0.95
+      low: -1.901
+      high: -0.357
+    n: 69 subjects, all performance tests
+  - about: time of day (evening), learning curve, first performance test only
+    test: linear mixed model
+    statistic: Beta = -1.294, t(66) = -2.251
+    p: 0.028
+    ci:
+      level: 0.95
+      low: -2.442
+      high: -0.146
+    n: 69 subjects, first performance test
+  expected:
+  - quantity: time of day (evening) coefficient on learning curve
+    value: -1.129
+    tolerance: 0.772
+  - quantity: time of day (evening) coefficient on learning curve, first performance test
+    value: -1.294
+    tolerance: 1.148
+  criterion: Model learning curve ~ age group + time of day + (1|subject), maximum likelihood,
+    reference coding with adolescents and morning as reference (Supplementary file 1, Table 5
+    note), (A) over all performance tests and (B) on the first performance test only, the two
+    models the Results cite. Tolerances are half the widths of the reported 95% intervals.
+    Reproduced when in both models the evening coefficient is negative with p < 0.05 and within
+    tolerance.
+- id: pvt-no-circadian-effect
+  statement: PVT reaction times showed no circadian effect, neither between the sleep-first and
+    wake-first groups before the tests around the first retention interval nor between evening
+    and morning tests.
+  source: Results, Behavioral results, paragraph 3; Figure 2-figure supplement 1C; Supplementary
+    file 1, Table 5E and F
+  quote: we did not find evidence for a circadian effect on sensitive psychomotor vigilance task
+    reaction times. Neither when comparing sleep-first and wake-first groups ... nor when
+    specifically probing evening and morning performance tests
+  statistics:
+  - about: group, PVT before tests pre and post the first retention interval
+    test: ANOVA
+    statistic: F(1,67) = 1.87
+    p: 0.18
+    n: 69 participants, adolescents and adults collapsed
+  - about: performance test
+    test: ANOVA
+    statistic: F(1,67) = 1.06
+    p: 0.31
+  - about: group by performance test
+    test: ANOVA
+    statistic: F(1,67) = 0.35
+    p: 0.55
+  - about: time of day (evening), PVT mean reaction time, all tests
+    test: linear mixed model
+    statistic: Beta = -1.107, t(202) = -0.238
+    p: 0.812
+  - about: time of day (evening), PVT mean reaction time, first test only
+    test: linear mixed model
+    statistic: Beta = 9.622, t(66) = 0.951
+    p: 0.345
+  criterion: A claim of absence, judged on the paper's tests. (1) Mixed ANOVA of mean PVT
+    reaction time, between factor group, repeated factor test (before test 1 and test 2), all
+    69 participants. (2) Linear mixed model PVT ~ age group + time of day + (1|subject) over all
+    tests and on the first test only (Supplementary file 1, Table 5E and F). Reproduced when the
+    group, test and interaction effects of (1) and the time-of-day effects of (2) all have p >=
+    0.05; not reproduced when any is below.
+- id: table6-time-of-day-and-sleep
+  statement: With time of day and sleep after learning as fixed effects, neither predicts the
+    learning curve, while task proficiency is better in evening tests and tends to benefit from
+    sleep after learning.
+  source: Results, Behavioral results, paragraph 3; Supplementary file 1, Table 6
+  quote: Results for learning curve were inconclusive for both fixed effects ... Task proficiency
+    was overall better in the evening performance tests ... and additionally trended to benefit
+    from sleep after learning
+  statistics:
+  - about: learning curve, time of day (evening)
+    test: linear mixed model
+    statistic: Beta = -1.008, t(202) = -1.625
+    p: 0.106
+    ci:
+      level: 0.95
+      low: -2.231
+      high: 0.215
+  - about: learning curve, sleep after learning
+    test: linear mixed model
+    statistic: Beta = 0.172, t(202) = 0.268
+    p: 0.789
+    ci:
+      level: 0.95
+      low: -1.093
+      high: 1.437
+  - about: task proficiency, time of day (evening)
+    test: linear mixed model
+    statistic: Beta = 5.751, t(202) = 2.252
+    p: 0.011
+    ci:
+      level: 0.95
+      low: 1.310
+      high: 10.192
+  - about: task proficiency, sleep after learning
+    test: linear mixed model
+    statistic: Beta = 3.795, t(202) = 1.672
+    p: 0.096
+    ci:
+      level: 0.95
+      low: -0.680
+      high: 8.271
+  expected:
+  - quantity: time of day (evening) coefficient on task proficiency
+    value: 5.751
+    tolerance: 4.441
+  - quantity: sleep after learning coefficient on task proficiency
+    value: 3.795
+    tolerance: 4.476
+  criterion: Models y ~ time of day + sleep after learning + (1|subject) over all performance
+    tests, maximum likelihood, with sleep after learning coding test 2 of the sleep-first group
+    and test 3 of the wake-first group (Supplementary file 1, Table 6). Tolerances are half the
+    width of the reported 95% intervals. Reproduced when for task proficiency the evening
+    coefficient is positive with p < 0.05 and the sleep coefficient positive with p < 0.10, both
+    within tolerance, and for the learning curve neither effect has p < 0.05. The paper's p =
+    0.011 does not match its t(202) = 2.252 (two-sided p near 0.025); the p computed is reported
+    against both.
+- id: fig2f-proficiency-vs-learning-curve
+  statement: The change in task proficiency across the first retention interval correlates
+    strongly and negatively with the change in learning curve, and the relation persists after
+    outlier removal.
+  source: Results, Behavioral results, paragraph 4; Figure 2F; Figure 2-figure supplement 1D
+  quote: we confirmed a strong negative correlation between the change (postretention values −
+    preretention values) in task proficiency and the change in learning curve after the retention
+    interval ... rho s = −0.71, p < 0.001), which also remained strong after outlier removal
+  statistics:
+  - test: Spearman rank correlation
+    statistic: rho = -0.71
+    p: 0.001
+    p_relation: "<"
+    n: whole sample, adolescents and adults collapsed
+  expected:
+  - quantity: Spearman rho
+    value: -0.71
+    tolerance: 0.071
+  criterion: Changes are test 2 minus test 1 of slope and of task proficiency (opening comment).
+    The Results say "after the retention interval" (the first, for every participant); the legend
+    says "overnight change". Readings (a) the first retention interval for all 69 participants;
+    (b) the sleep interval of each participant (test 2 minus 1 for sleep-first, test 3 minus 2
+    for wake-first, among those with a third test). Reproduced when under one reading rho is
+    within tolerance with p < 0.001. The outlier rule of Figure 2-figure supplement 1D is not
+    stated and that panel prints no value; rho after outlier removal is reported under the three
+    readings of fig3s2fg-outlier-removal, and the notes say whether it stays negative with p <
+    0.05.
+- id: fig3s1a-power-higher-adolescents
+  statement: NREM spectral power from 0.1 to 20 Hz was higher in adolescents than in adults, and
+    the offset of the fractal (1/f) component was higher in adolescents.
+  source: Results, Electrophysiological results, paragraph 1; Figure 3-figure supplement 1A
+  quote: Spectral power was elevated in adolescents as compared to adults across the whole tested
+    frequency range ... cluster test ... p < 0.001, d = 1.88) ... adolescents exhibited a higher
+    offset of fractal component on the y -axis than adults ... cluster test ... p < 0.001, d =
+    1.99
+  statistics:
+  - about: power spectrum at Cz
+    test: cluster-based permutation test
+    p: 0.001
+    p_relation: "<"
+    corrected: cluster
+    n: 28 adolescents and 25 adults
+  - about: fractal component
+    test: cluster-based permutation test
+    p: 0.001
+    p_relation: "<"
+    corrected: cluster
+  expected:
+  - quantity: Cohen's d, power cluster
+    value: 1.88
+    tolerance: 0.188
+  - quantity: Cohen's d, fractal cluster
+    value: 1.99
+    tolerance: 0.199
+  criterion: Spectra and IRASA as fixed in the opening comment, NREM2 and NREM3, at Cz, adolescents
+    (both groups) against adult sleep-first (Methods, Participants), cluster test over frequency
+    0.1 to 20 Hz with the settings of Statistical analyses. Reproduced when a cluster with
+    adolescents higher has p < 0.001 for each of power and fractal component, and the power
+    cluster spans the tested range ("across the whole tested frequency range"); the d values are
+    compared with tolerance as secondary.
+- id: fig3a-topography
+  statement: Both age groups show the expected topography of the 1/f-corrected amplitudes, with
+    stronger frontal SO and pronounced centroparietal spindles.
+  source: Results, Electrophysiological results, paragraph 1; Figure 3A legend
+  quote: we observed the expected spatial amplitude topography with stronger frontal SO and
+    pronounced centroparietal spindles for both age groups
+  criterion: No test is reported. From the oscillatory residual, per subject and electrode, the
+    amplitude at the individual SO peak (<2 Hz) and spindle peak (10 to 17 Hz) (Methods,
+    Establishing sleep oscillations). Reproduced when, in each age group, the mean SO amplitude
+    over F3, Fz, F4 exceeds that over P3, Pz, P4 and O1, O2, and the mean spindle amplitude over
+    C3, Cz, C4, P3, Pz, P4 exceeds that over F3, Fz, F4 and O1, O2. The paper gives no grouping
+    and no comparison; this grouping is a reading of "frontal" and "centroparietal", an
+    assumption, and the electrode means are reported so that other groupings can be read off.
+- id: fig3s1b-spindle-frequency-faster-adults
+  statement: The individual spindle peak frequency is faster in adults than in adolescents at all
+    but the occipital electrodes, with high variability within both groups.
+  source: Results, Electrophysiological results, paragraph 2; Figure 3-figure supplement 1B
+  quote: we found the expected systematic spindle frequency increase in a frontoparietal cluster
+    from adolescence to adulthood ... cluster test ... p = 0.002, d = −0.87
+  statistics:
+  - test: cluster-based permutation test over electrodes
+    p: 0.002
+    corrected: cluster
+    n: 28 adolescents and 25 adults
+  expected:
+  - quantity: Cohen's d, cluster (adolescents minus adults)
+    value: -0.87
+    tolerance: 0.087
+  criterion: Spindle peak as the highest residual peak in 10 to 17 Hz per subject and electrode
+    (Methods). Cluster test over the 11 electrodes; the neighbourhood is open (opening comment).
+    Reproduced when a cluster with adults faster has p < 0.05 and includes the frontal, central
+    and parietal electrodes and neither O1 nor O2.
+- id: fig3s1c-cooccurrence
+  statement: SO-spindle co-occurrence is higher in NREM3 than in NREM2 and higher in adults than in
+    adolescents.
+  source: Figure 3-figure supplement 1C legend; Supplementary file 1, Table 2
+  quote: Event co-occurrence is higher in NREM3 ... as well as in adults
+  statistics:
+  - about: sleep stage
+    test: mixed ANOVA
+    statistic: F(1, 51) = 1209.09
+    p: 0.001
+    p_relation: "<"
+    n: 53 subjects (28 adolescents, 25 adults)
+  - about: age group
+    test: mixed ANOVA
+    statistic: F(1, 51) = 11.35
+    p: 0.001
+  expected:
+  - quantity: partial eta squared, sleep stage
+    value: 0.96
+    tolerance: 0.096
+  - quantity: partial eta squared, age group
+    value: 0.18
+    tolerance: 0.018
+  - quantity: NREM3 co-occurrence at C4, adolescents (percent)
+    value: 47.359
+    tolerance: 8.030
+  - quantity: NREM3 co-occurrence at C4, adults (percent)
+    value: 53.745
+    tolerance: 11.424
+  criterion: Co-occurrence rate per subject and stage as the share of spindles with an SO in the
+    2.5-s window (readings +-2.5 s or +-1.25 s, opening comment). The paper does not define the
+    denominator; spindles is the reading Table 2 supports (its co-occurrence counts over spindle
+    counts give about 46% and 52%, over SO counts about 46% and 41%, against 47.4% and 53.7%).
+    The stage of Table 2's percentages is not stated; NREM3 is read from its NREM3-epoch
+    densities. ANOVA with between factor age group and repeated factor stage. The electrode is
+    not stated for the ANOVA; Table 2 gives C4. Readings (a) C4, (b) the mean over electrodes.
+    Tolerances on the percentages are the SDs of Table 2 and on eta squared 10%; eta squared
+    cannot exceed 1. Reproduced when under one reading the stage effect has p < 0.001 (the
+    reported bound) and the age effect p < 0.05 (the paper reports p = 0.001 as a value, not a
+    bound), both in the stated direction.
+- id: fig3b-spindle-locked-amplitude
+  statement: In z-normalized spindle-peak-locked averages, adolescents and adults do not differ in
+    amplitude around the spindle peak, but differ from -1.4 to -0.8 s and 0.4 to 1.5 s, which the
+    paper attributes to more precise coupling in adults.
+  source: Results, Electrophysiological results, paragraph 6; Figure 3B
+  quote: we found no amplitude differences around the spindle peak (point of SO-phase readout)
+    between adolescents and adults using cluster-based random permutation testing ... the
+    significant differences in amplitude from −1.4 to −0.8 s (p = 0.023, d = −0.73) and 0.4–1.5 s
+    (p < 0.001, d = 1.1
+  statistics:
+  - about: cluster -1.4 to -0.8 s
+    test: cluster-based permutation test over time
+    p: 0.023
+    corrected: cluster
+  - about: cluster 0.4 to 1.5 s
+    test: cluster-based permutation test over time
+    p: 0.001
+    p_relation: "<"
+    corrected: cluster
+  expected:
+  - quantity: Cohen's d, early cluster
+    value: -0.73
+    tolerance: 0.073
+  - quantity: Cohen's d, late cluster
+    value: 1.1
+    tolerance: 0.11
+  criterion: NREM3 co-occurring spindle epochs, z-normalized, averaged per subject, cluster test
+    over time between adolescents and adults. The electrode is not stated; Figure
+    3-figure supplement 1 uses Cz as representative and Figure 3C shows C4; readings Cz or C4.
+    Adolescents (both groups) against adult sleep-first (Methods, Participants). Reproduced when
+    under one reading no cluster covers the spindle peak (0 s) and a cluster with p < 0.05
+    overlaps each reported window with the reported sign of d; the cluster edges and d values are
+    reported against the paper's.
+- id: fig3s1ef-so-modulates-spindles
+  statement: An SO component underlies the spindle-locked averages, and spindle-band power in
+    SO-trough-locked time-frequency maps falls at the down-state and rises at the up-state in both
+    age groups.
+  source: Results, Electrophysiological results, paragraphs 4 and 5; Figure 3-figure supplement 1E
+    and F
+  quote: spindle activity decreased during the negative peak of the SO (‘down-state’) but increased
+    during the positive peak (‘up-state’)
+  criterion: No test is reported. Time-frequency maps of NREM3 SO-trough-locked epochs (-2 to 2 s,
+    500-ms Hanning window in 50-ms steps, 5 to 30 Hz in 0.5 Hz steps, z-scored against a
+    bootstrapped -2 to -1.5 s baseline; Methods, Time-frequency analyses). Reproduced when, in
+    each age group, the mean z of 11 to 16 Hz at the trough (0 s) is lower than at the following
+    positive peak of the subject-averaged SO, and the 2 Hz low-pass of the spindle-locked average
+    shows an SO cycle around the spindle peak. The electrode is not named; readings Cz or C4.
+- id: fig3c-coupling-stronger-adults
+  statement: Adults have higher SO-spindle coupling strength than adolescents in a centroparietal
+    cluster (at C4, 0.133 against 0.071).
+  source: Results, Electrophysiological results, paragraph 6; Figure 3C; Supplementary file 1,
+    Table 2
+  quote: As expected, adults had a higher coupling strength in a centroparietal cluster than
+    adolescents ( Figure 3C ; cluster test ... p < 0.001, d = 0.88
+  statistics:
+  - about: cluster over electrodes
+    test: cluster-based permutation test
+    p: 0.001
+    p_relation: "<"
+    corrected: cluster
+    n: 28 adolescents and 25 adults
+  - about: C4
+    test: independent t-test
+    p: 0.001
+    p_relation: "<"
+  expected:
+  - quantity: Cohen's d, cluster
+    value: 0.88
+    tolerance: 0.088
+  - quantity: coupling strength at C4, adolescents
+    value: 0.071
+    tolerance: 0.038
+  - quantity: coupling strength at C4, adults
+    value: 0.133
+    tolerance: 0.051
+  criterion: Coupling strength as fixed in the opening comment (NREM3, learning night). Cluster
+    test over the 11 electrodes, adolescents (both groups) against adult sleep-first;
+    neighbourhood open. Tolerances on the C4 means are the SDs of Table 2. Reproduced when a
+    cluster with adults higher has p < 0.001 and contains central and parietal electrodes, and
+    the C4 means are within tolerance.
+- id: fig3d-coupling-predicts-proficiency
+  statement: In the sleep-first group, higher coupling strength in the learning night correlates
+    with a larger overnight gain in task proficiency, in a central cluster.
+  source: Results, SO-spindle coupling tracks gross-motor learning, paragraph 1; Figure 3D
+  quote: We identified a significant central cluster ( Figure 3D ; mean rho = 0.37, p = 0.017),
+    indicating that participants with a more consistent SO–spindle interplay have stronger
+    overnight improvements in task proficiency
+  statistics:
+  - test: cluster-corrected Spearman correlation
+    statistic: mean rho = 0.37
+    p: 0.017
+    corrected: cluster
+    n: 42 sleep-first participants (17 adolescents, 25 adults)
+  expected:
+  - quantity: mean rho over the cluster
+    value: 0.37
+    tolerance: 0.037
+  criterion: Sleep-first participants only (Methods, Participants); task proficiency post minus
+    pre the first retention interval; Spearman rho per electrode, turned into t-values, clustered
+    in space at p < 0.05 with 1000 permutations (Methods, Statistical analyses); neighbourhood
+    open. Reproduced when a positive cluster has p < 0.05, includes C4 and lies over central
+    electrodes, and its mean rho is within tolerance.
+- id: fig3e-coupling-predicts-flatter-curve
+  statement: In the sleep-first group, higher coupling strength at C4 correlates with a flatter
+    learning curve after sleep.
+  source: Results, SO-spindle coupling tracks gross-motor learning, paragraph 2; Figure 3E
+  quote: we observed a significant cluster-corrected correlation at C4 ( Figure 3E ; rho s = −0.45,
+    p = 0.039, cluster-corrected), showing that participants with a more precise SO–spindle
+    coupling exhibit a flatter learning curve overnight
+  statistics:
+  - test: cluster-corrected Spearman correlation
+    statistic: rho = -0.45
+    p: 0.039
+    corrected: cluster
+    n: 42 sleep-first participants
+  expected:
+  - quantity: Spearman rho at C4
+    value: -0.45
+    tolerance: 0.045
+  criterion: As fig3d-coupling-predicts-proficiency, with the change in learning curve (post minus
+    pre). Reproduced when a negative cluster containing C4 has p < 0.05 and rho at C4 is within
+    tolerance.
+- id: fig3s2cd-effects-in-each-age-group
+  statement: Computed separately for adolescents and adults, coupling strength at C4 relates
+    positively to the overnight change in task proficiency and negatively to the change in
+    learning curve in each group.
+  source: Results, SO-spindle coupling tracks gross-motor learning, paragraph 3; Figure
+    3-figure supplement 2C and D
+  quote: when computing the correlational analyses separately for adolescents and adults, we
+    identified highly similar effects at electrode C4 for task proficiency ... and learning curve
+    ... in each group
+  depends_on:
+  - fig3d-coupling-predicts-proficiency
+  - fig3e-coupling-predicts-flatter-curve
+  criterion: No values are printed; the legend says cluster-corrected correlations, with Spearman
+    at C4 uncorrected shown. Within the 17 sleep-first adolescents and the 25 adults separately,
+    Spearman rho at C4. "Highly similar effects" can be read as (a) the same sign as the pooled
+    effect (positive for proficiency, negative for learning curve) in both groups, or (b) that
+    and a cluster containing C4 at p < 0.05 in both. Reproduced under (b); partially reproduced
+    under (a) alone; not reproduced when a sign differs.
+- id: fig3s2e-nrem2-included
+  statement: The coupling-behavior correlations at C4 hold when coupled spindles in NREM2 are
+    included with those in NREM3.
+  source: Results, SO-spindle coupling tracks gross-motor learning, paragraph 3; Figure
+    3-figure supplement 2E
+  quote: our results remained consistent when including coupled spindle events in NREM2
+  depends_on:
+  - fig3d-coupling-predicts-proficiency
+  - fig3e-coupling-predicts-flatter-curve
+  criterion: Coupling strength recomputed over co-occurring events of NREM2 and NREM3. Reproduced
+    when the cluster tests of fig3d and fig3e each give a cluster containing C4 at p < 0.05 with
+    the same signs.
+- id: fig3s2fg-outlier-removal
+  statement: After outlier removal, coupling strength still correlates with the overnight change
+    in task proficiency (central cluster, mean rho 0.35) and with the change in learning curve at
+    C4 (rho -0.44).
+  source: Figure 3-figure supplement 2F and G legends
+  quote: we found a significant central cluster (mean rho = 0.35, p = 0.029, cluster-corrected)
+    after outlier removal ... we found a significant correlation at C4 (rho = −0.44, p = 0.047,
+    cluster-corrected
+  statistics:
+  - about: task proficiency
+    test: cluster-corrected Spearman correlation
+    statistic: mean rho = 0.35
+    p: 0.029
+    corrected: cluster
+  - about: learning curve
+    test: cluster-corrected Spearman correlation
+    statistic: rho = -0.44
+    p: 0.047
+    corrected: cluster
+  expected:
+  - quantity: mean rho, task proficiency cluster
+    value: 0.35
+    tolerance: 0.035
+  - quantity: rho at C4, learning curve
+    value: -0.44
+    tolerance: 0.044
+  depends_on:
+  - fig3d-coupling-predicts-proficiency
+  - fig3e-coupling-predicts-flatter-curve
+  criterion: The paper does not say how outliers were found. Readings (a) points beyond 3 scaled
+    median absolute deviations from the median of either variable; (b) beyond 1.5 interquartile
+    ranges from the quartiles (boxplot rule); (c) beyond 3 SD from the mean. Reproduced when
+    under one reading both clusters have p < 0.05 with the stated signs and the rho values are
+    within tolerance. Each reading's number of removed subjects is reported.
+- id: partial-age-and-pvt
+  statement: The coupling-behavior correlations hold when age or the PVT reaction time before the
+    test after sleep is partialled out.
+  source: Results, SO-spindle coupling tracks gross-motor learning, paragraph 4; Figure
+    3-figure supplement 3
+  quote: we used cluster-corrected partial correlations to confirm their independence of age
+    differences (task proficiency ... mean rho = 0.40, p = 0.017; learning curve ... rho s =
+    −0.47, p = 0.049) ... (task proficiency ... mean rho = 0.37, p = 0.025; learning curve ...
+    rho s = −0.49, p = 0.040
+  statistics:
+  - about: age partialled, task proficiency
+    test: cluster-corrected partial Spearman correlation
+    statistic: mean rho = 0.40
+    p: 0.017
+    corrected: cluster
+  - about: age partialled, learning curve
+    test: cluster-corrected partial Spearman correlation
+    statistic: rho = -0.47
+    p: 0.049
+    corrected: cluster
+  - about: PVT partialled, task proficiency
+    test: cluster-corrected partial Spearman correlation
+    statistic: mean rho = 0.37
+    p: 0.025
+    corrected: cluster
+  - about: PVT partialled, learning curve
+    test: cluster-corrected partial Spearman correlation
+    statistic: rho = -0.49
+    p: 0.040
+    corrected: cluster
+  expected:
+  - quantity: mean rho, age partialled, task proficiency
+    value: 0.40
+    tolerance: 0.04
+  - quantity: rho, age partialled, learning curve
+    value: -0.47
+    tolerance: 0.047
+  - quantity: mean rho, PVT partialled, task proficiency
+    value: 0.37
+    tolerance: 0.037
+  - quantity: rho, PVT partialled, learning curve
+    value: -0.49
+    tolerance: 0.049
+  depends_on:
+  - fig3d-coupling-predicts-proficiency
+  - fig3e-coupling-predicts-flatter-curve
+  criterion: Partial rank correlations (Methods, Statistical analyses), clustered as in fig3d.
+    The age covariate is not defined ("independence of age differences"); readings age in years
+    or age group. PVT as the mean reaction time before the performance test
+    after sleep. Reproduced when all four clusters have p < 0.05 with the stated signs and the
+    rho values are within tolerance. The learning-curve rho is read at C4, as in Figure 3E.
+- id: fig3s3-s4a-other-covariates
+  statement: The coupling-behavior correlations remain stable when sleep architecture or SO and
+    spindle event measures are partialled out.
+  source: Results, SO-spindle coupling tracks gross-motor learning, paragraph 4; Figure
+    3-figure supplement 3; Figure 3-figure supplement 4A
+  quote: Further, we also confirmed that our correlations are not influenced by individual
+    differences in SO and spindle event parameters
+  depends_on:
+  - fig3d-coupling-predicts-proficiency
+  - fig3e-coupling-predicts-flatter-curve
+  criterion: The covariates are shown only in the figures, which were not seen. The readings the
+    text allows are the measures of Supplementary file 1, Table 7, at C4, namely sleep architecture (time
+    in bed, total sleep time, sleep onset latency, sleep efficiency, minutes and percent of NREM1,
+    NREM2, NREM3, REM, wake after sleep onset) and event measures (SO number and density, spindle
+    number and density, co-occurrence number and percent). Each is partialled out in turn.
+    Reproduced when, for every covariate, the partial correlation keeps a cluster containing C4
+    at p < 0.05 with the original sign for both behavioral measures; partially reproduced when
+    this fails for at most two covariates.
+- id: fig3s4b-coupling-not-event-number
+  statement: Coupling strength from 200 resampled events correlates with the original estimate, so
+    coupling strength is not driven by spindle event number when at least 200 events are present.
+  source: Figure 3-figure supplement 4B legend
+  quote: Spearman correlation between resampled coupling strength ( N = 200, 100 iterations) and
+    original observation of coupling strength
+  criterion: No value is printed. The electrode of panel B is not stated; readings C4 (the
+    electrode of panel A) or each electrode. Per subject, coupling strength of 200 events drawn at
+    random, averaged over 100 draws, against the coupling strength of all events, Spearman across
+    subjects. Drawing with or without replacement is not stated; both are run. Reproduced when
+    rho > 0 with p < 0.05 under both.
+- id: fig3s2h-coupling-trait
+  statement: Coupling strength in the adaptation night correlates with that in the learning night
+    (mean rho 0.55 across channels).
+  source: Results, SO-spindle coupling tracks gross-motor learning, paragraph 5; Figure
+    3-figure supplement 2H
+  quote: coupling strength is highly correlated between the two measurements (mean rho across all
+    channels = 0.55
+  expected:
+  - quantity: mean Spearman rho over the 11 electrodes
+    value: 0.55
+    tolerance: 0.055
+  criterion: Spearman rho per electrode between the two nights' coupling strength, across all
+    subjects with both nights, averaged over electrodes. Reproduced when within tolerance.
+- id: fig3s2i-no-state-effect
+  statement: The change in coupling strength from adaptation to learning night does not correlate
+    with the overnight change in task proficiency or learning curve.
+  source: Results, SO-spindle coupling tracks gross-motor learning, paragraph 5; Figure
+    3-figure supplement 2I
+  quote: We found no significant cluster-corrected correlations between coupling strength change
+    and task proficiency-as well as learning curve change
+  depends_on:
+  - fig3s2h-coupling-trait
+  criterion: A claim of absence on the paper's test, the cluster-corrected Spearman correlation of
+    fig3d, in the sleep-first group, of learning night minus adaptation night coupling strength
+    with each behavioral change. Reproduced when no cluster has p < 0.05 for either; not
+    reproduced when one does. The largest rho is reported either way.
+- id: fig3s2a-adolescent-wake-first-proficiency
+  statement: Adolescents of the wake-first group had higher task proficiency after the sleep
+    interval than those of the sleep-first group, reflecting their additional performance test.
+  source: Figure 3-figure supplement 2A legend
+  quote: Adolescents in the wake-first group had higher task proficiency given the additional
+    juggling performance test, which also reflects additional training
+  statistics:
+  - test: t-test
+    statistic: t(23) = -2.24
+    p: 0.034
+  criterion: Task proficiency of the test after sleep (test 2 for sleep-first, test 3 for
+    wake-first), two-sample t-test. The degrees of freedom (23) imply 25 adolescents, not the 28
+    or the 26 with a third test; the paper does not say who is left out. Readings (a) Student's t
+    on the 26 with a third test; (b) Welch's t on the same. Reproduced when under one reading the
+    wake-first mean is higher with p < 0.05.
+- id: fig3s2b-adolescent-groups-same-coupling
+  statement: Coupling strength did not differ between adolescents of the sleep-first and
+    wake-first groups.
+  source: Results, SO-spindle coupling tracks gross-motor learning, paragraph 1; Figure
+    3-figure supplement 2B; Supplementary file 1, Table 8
+  quote: we found no differences in electrophysiological parameters (i.e., coupling strength,
+    event detection) between the adolescents of the wake-first and sleep-first groups
+  statistics:
+  - about: coupling strength at C4
+    test: independent t-test
+    p: 0.515
+    n: 17 sleep-first and 11 wake-first adolescents
+  criterion: A claim of absence on the paper's tests. The cluster test over electrodes (legend of
+    Figure 3-figure supplement 2B) finds no cluster with p < 0.05, and the t-test at C4 has p >=
+    0.05. Reproduced when both hold; not reproduced when either finds a difference. Means at C4
+    (Table 8, 0.067 and 0.077) are reported.
+- id: table1-learning-night-architecture
+  statement: Compared with the adaptation night, the learning night had longer total sleep time,
+    higher sleep efficiency, less NREM1 and wake after sleep onset, and more REM.
+  source: Supplementary file 1, Table 1
+  inferred: Read from Supplementary file 1, Table 1 (paired t-tests, both age groups); no
+    sentence of the text states it.
+  expected:
+  - quantity: total sleep time, adaptation night (min)
+    value: 471.283
+    tolerance: 40.029
+  - quantity: total sleep time, learning night (min)
+    value: 483.915
+    tolerance: 29.737
+  - quantity: sleep efficiency, learning night (percent)
+    value: 95.524
+    tolerance: 2.802
+  criterion: Paired t-tests over subjects with both nights (Table 1). Tolerances are the SDs the
+    table gives. Reproduced when the learning night is higher in total sleep time, sleep
+    efficiency and REM minutes, and lower in NREM1 minutes and wake after sleep onset, each with
+    p < 0.05 (the table reports 0.001, < 0.001, 0.007, 0.004 and < 0.001; exact values are
+    not bounds), and the means are within tolerance.
+- id: table2-age-architecture
+  statement: Adolescents had more NREM3 and less NREM1 and NREM2 than adults in the learning night,
+    and more detected SOs and spindles.
+  source: Supplementary file 1, Table 2
+  inferred: Read from Supplementary file 1, Table 2 (independent t-tests, learning night, C4 for
+    event measures); no sentence of the text states it.
+  expected:
+  - quantity: NREM3 percent, adolescents
+    value: 58.660
+    tolerance: 12.476
+  - quantity: NREM3 percent, adults
+    value: 28.444
+    tolerance: 9.230
+  - quantity: SO number at C4, adolescents
+    value: 3499.107
+    tolerance: 340.288
+  - quantity: SO number at C4, adults
+    value: 1855.280
+    tolerance: 632.753
+  - quantity: spindle number at C4, adolescents
+    value: 3506.571
+    tolerance: 742.618
+  - quantity: spindle number at C4, adults
+    value: 1439.080
+    tolerance: 580.892
+  criterion: Independent t-tests, 28 adolescents against 25 adults. Tolerances are the SDs the
+    table gives. Reproduced when NREM3 percent, SO number and spindle number are higher and NREM1
+    and NREM2 percent lower in adolescents, each with p < 0.001, and the means are within
+    tolerance.
+checks:
+- date: 2026-12-21
+  kind: agent
+  model: claude-opus-5-5
+  ready: true
+  changes:
+  - Opening comment, named as open the type of sums of squares of the ANOVAs of Figure 2D and E, which can change the between-group terms with four unbalanced groups; readings type III or type II.
+  - proficiency-matches-first-block, tolerances 0.02 and 0.03 raised to 10% (0.098, 0.097); capping a symmetric tolerance at the distance to 1 also narrowed the lower side, which nothing in the paper supports.
+  - proficiency-matches-first-block, dropped the reading of 67 participants; the error df of 65 in Supplementary file 1, Tables 3 and 4, with four groups gives 69, all of whom did tests 1 and 2.
+  - fig2d-learning-curve-steeper-after-sleep, added the Figure 2D legend's reading of the direction (post-interval slope higher in the sleep-first group) beside the change reading, and pointed to the open sums of squares type.
+  - table5-morning-steeper-learning-curve, removed the age group statistic (not the finding) and added Table 5B (first test only, Beta -1.294, CI -2.442 to -0.146, p 0.028), which the Results cite with 5A; criterion and expected values extended to it.
+  - pvt-no-circadian-effect, added Table 5F (first test only, p 0.345), which the Results cite with 5E, to the statistics and the absence criterion.
+  - table6-time-of-day-and-sleep, added the reported p = 0.789 for sleep after learning on the learning curve (Results, paragraph 3).
+  - fig2f-proficiency-vs-learning-curve, the outlier part now uses the three readings of fig3s2fg-outlier-removal in place of a single rule of its own.
+  - fig3s1a-power-higher-adolescents, criterion now also requires the power cluster to span the tested range, as the statement and the Results ("across the whole tested frequency range") say.
+  - fig3a-topography, removed the claim that the electrode grouping is the only one the montage allows; it is a reading, named as an assumption.
+  - fig3s1c-cooccurrence, eta squared tolerance 0.04 raised to 10% (0.096) for the same reason as above; age effect judged at p < 0.05 since p = 0.001 is a reported value, not a bound; named the co-occurrence denominator and the stage of Table 2 as open, with the reading Table 2's counts support.
+  - fig3b-spindle-locked-amplitude, replaced the 0.2-s window tolerance, which the paper does not give, by overlap of a significant cluster with each reported window; named the group comparison (adolescents against adult sleep-first).
+  - partial-age-and-pvt, named the age covariate as open (age in years or age group); the paper says only "age differences".
+  - fig3s4b-coupling-not-event-number, named the electrode of panel B as open (C4 or each electrode); the legend does not give it.
+  - table1-learning-night-architecture, replaced per-measure p thresholds copied from exact table values (p <= 0.001, p < 0.01) by p < 0.05, and added the check of means within tolerance that the expected values imply.
+  - Open, the paper's code is said to be in the Dryad dataset, which readers do not open; it may settle the sphericity correction, the sums of squares type, the neighbourhood, filters, the co-occurrence window, outlier rules and covariates named open here.
+  - Open, Table 6B prints p = 0.011 for t(202) = 2.252, which gives about 0.025; the claim reports the computed p against both.
+  - Open, the figures were not seen (no PDF), so the cluster extents of Figure 3D and the covariate lists of Figure 3-figure supplements 3 and 4A rest on the text and Table 7.
