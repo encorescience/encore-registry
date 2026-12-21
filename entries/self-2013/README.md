@@ -38,8 +38,8 @@ depths, the excluded sites, the units and normalization of MUA, the sign of the 
 CSD responses and the figure-ground contrast follow the stimulus onset, that no recording is
 deposited twice, and what the descriptor's CSD formula says (its text is garbled).
 
-- `reproduce_self_2013.ipynb`: the analysis. It takes about fourteen minutes, most of it the latency
-  fits and their recovery test.
+- `reproduce_self_2013.ipynb`: the analysis. It took 17 to 26 minutes in two runs (1025 s and
+  1572 s), most of it the latency fits and their recovery test.
 - `laminar.py`: loading the file from the EBRAINS data proxy, the compartments and normalization,
   a REML mixed model with Satterthwaite degrees of freedom and Bonferroni post hoc tests, the
   latency function, the CSD latency under two timing rules, and the CSD cluster statistic. Other notebooks on this dataset can import it.
