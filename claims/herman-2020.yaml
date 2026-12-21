@@ -1,0 +1,1025 @@
+# Claims for Herman, Arcizet & Krauzlis (2020), eLife 9, e53998, on Dryad dataset
+# doi:10.5061/dryad.xd2547dcx.
+# Written by an agent (model "claude-opus-5-5", Claude Code, runner "GitHub Actions"), 2026-12-21,
+# protocol pilot-20 as stated in docs/protocol.md.
+#
+# Text read: the version of record, from Europe PMC (PMC7544506, open-access JATS flattened to
+# text), with the Results, Discussion, Materials and methods and the legends of every figure and
+# figure supplement (Figure 1 supplements 1 to 3, Figure 3 supplements 1 to 4, Figure 4
+# supplements 1 to 3, Figure 5 supplements 1 and 2, Figure 6 supplements 1 and 2). No PDF was
+# supplied, so no figure image was read. The paper has no supplement beyond its figure
+# supplements, and it links no analysis code (all analyses were done in MATLAB; Methods, Data
+# analysis, paragraph 1). Its Data availability says the Dryad deposit holds "Data for the main
+# figures".
+#
+# Data the paper used. Two adult male rhesus macaques (P and R). 13 sessions of attention task
+# plus recording plus muscimol inactivation of the superior colliculus (SC): 9 same-side (left SC,
+# the side of the left caudate head recordings; 5 in P, 4 in R) and 4 opposite-side (right SC; 2
+# in each). Each session has a before phase (6 to 8 blocks of 68 trials, 408 to 544 trials) and a
+# during-inactivation phase (8 to 14 blocks, 544 to 952 trials). Task (Methods, Tasks and
+# stimuli): fixation 250 ms, a cue ring for 200 ms at 10 degrees eccentricity, 500 ms gap, two
+# motion patches (cued and foil, diametrically opposed), one of them changes direction 1000 to
+# 4000 ms after stimulus onset; joystick release to a cued change is a hit, holding for a foil
+# change a correct reject; misses and false alarms are not rewarded. The cue side is constant for
+# a block of 68 trials, then switches. Cue-contra and cue-ipsi are named relative to the recorded
+# (left) caudate. Neurons recorded with two 32-contact v-probes in the caudate head (CDh), spike
+# sorted with Kilosort; 281 of 483 isolated waveforms classed as putative medium spiny neurons
+# (MSNs; 171 in P, 110 in R), of which 194 are "continuously isolated" across before and during
+# (141 same-side, 53 opposite-side). Analyses use five task-epochs before the motion change (1
+# pre-cue, 2 post-cue, 3 visual, 4 delay, 5 pre-change), spike counts z-scored per neuron within
+# non-overlapping block-pairs (136 trials, before and during never mixed). Measured variables per
+# session and phase: trial outcomes by cue side, spike times of each neuron, eye position
+# (microsaccades), and saccade peak velocities for the inactivation-deficit maps.
+#
+# Details the paper leaves open, named in the criteria that use them:
+# - The task-epoch windows. The text names the five epochs and the task events, and Figure 1B
+#   draws their timing, but no sentence gives their start and duration. The author takes them
+#   from Figure 1B of the version of record (or from the deposited figure data if these encode
+#   them), and states them as read from the figure.
+# - The ROC areas whose mean and skewness are compared (per neuron and epoch, or per neuron
+#   across epochs), the window of the per-trial firing rate, the stable-distribution skewness
+#   measure, the microsaccade velocity threshold, the form of the bootstrap test on fitted
+#   stable parameters, and how aggregate classifier rates are averaged. Each criterion lists the
+#   readings the text allows.
+# - The chi-square proportions test is the uncorrected 2 x 2 test. This is settled by the paper's
+#   own numbers (15/53 against 19/53 gives 0.6928, as printed); the same-side counts printed with
+#   Figure 3 do not give the printed statistics (see fig3ab-same-side-redistribution).
+schema_version: 2
+paper: doi:10.7554/elife.53998
+claims:
+- id: fig1d-cue-contra-hit-rate-falls
+  statement: When the cue was inside the inactivation-deficit area (cue-contra to the inactivated
+    SC), hit rate fell during SC inactivation, significantly in every one of the 13 sessions by a
+    chi-square proportions test (all chi-square above 9.5, p below 0.01).
+  source: Results, Effects of SC inactivation on attention-task performance, paragraph 1; Figure
+    1C and 1D
+  quote: which confirmed that cue-contra hit rate during SC inactivation was significantly reduced
+    in each session (13/13 sessions
+  statistics:
+  - test: chi-square proportions test, per session, before against during
+    statistic: all chi-square > 9.5
+    p: 0.01
+    p_relation: "<"
+    n: 13 sessions
+  expected:
+  - quantity: sessions with a significant fall in cue-contra hit rate
+    value: 13
+    tolerance: 1
+    unit: sessions
+  criterion: Per session, hit rate is hits over hits plus misses on trials whose cued patch
+    changed, and cue-contra means the cue in the hemifield contralateral to the inactivated SC
+    (inside the deficit area; Results, same paragraph, and Figure 1 legend). Before against during
+    with the uncorrected 2 x 2 chi-square test (see the opening comment). Reproduced when the hit
+    rate falls with p < 0.01 in at least 12 of 13 sessions (the tolerance of 10% of 13, rounded),
+    and in all 13 for an exact match; the smallest chi-square is reported against 9.5.
+- id: fig1e-cue-contra-false-alarms-rise
+  statement: With the cue inside the deficit area, false-alarm rate rose during SC inactivation.
+  source: Results, Effects of SC inactivation on attention-task performance, paragraph 1; Figure
+    1E
+  quote: when the cue was presented inside the inactivation-deficit area of the visual field
+    (cue-contra), hit rate decreased ( Figure 1D ) and false-alarm rate increased ( Figure 1E )
+  criterion: False-alarm rate is false alarms over false alarms plus correct rejects on trials
+    whose foil patch changed (Methods, Tasks and stimuli). The paper gives no test for this
+    panel, so the measure is fixed here. Reproduced when the false-alarm rate during exceeds the
+    rate before in more than half of the 13 sessions and the mean across sessions of the
+    difference (during minus before, as Figure 1D to 1G plot it) is positive. The per-session
+    uncorrected chi-square tests are reported as well.
+- id: fig1f-cue-ipsi-hit-rate-rises
+  statement: With the cue outside the deficit area (cue-ipsi), hit rate rose during SC
+    inactivation, significantly in 5 of 13 sessions (all chi-square above 7.1, p below 0.01).
+  source: Results, Effects of SC inactivation on attention-task performance, paragraph 1; Figure
+    1F
+  quote: These tests also indicated that cue-ipsi hit rate increased significantly in 5/13 sessions
+    (all χ 2 >7.1, all p < 0.01)
+  statistics:
+  - test: chi-square proportions test, per session, before against during
+    statistic: all chi-square > 7.1
+    p: 0.01
+    p_relation: "<"
+    n: 13 sessions
+  expected:
+  - quantity: sessions with a significant rise in cue-ipsi hit rate
+    value: 5
+    tolerance: 0.5
+    unit: sessions
+  criterion: Hit rate and the test as in fig1d-cue-contra-hit-rate-falls, for cue-ipsi trials.
+    Reproduced when exactly 5 sessions show a rise with p < 0.01 and the mean change across
+    sessions is positive; partially reproduced when 4 or 6 do.
+- id: fig1g-cue-ipsi-false-alarms-unchanged
+  statement: With the cue outside the deficit area, false-alarm rate showed little change during
+    SC inactivation.
+  source: Results, Effects of SC inactivation on attention-task performance, paragraph 1; Figure
+    1G
+  quote: When the cue-ring was outside the deficit area (cue-ipsi), hit rate increased ( Figure 1F
+    ) and false-alarm rate showed little change ( Figure 1G )
+  criterion: A claim of little change with no test reported. Judged with the paper's test for
+    behavioral rates, the per-session uncorrected chi-square proportions test at p < 0.01 (as
+    in fig1d-cue-contra-hit-rate-falls). Reproduced when fewer than half of the 13 sessions show
+    a significant change in cue-ipsi false-alarm rate and the mean absolute change across
+    sessions is smaller than that of the cue-contra false-alarm rate; not reproduced otherwise.
+    The mean change and its sign are reported either way.
+- id: methods-behavior-stable-within-phase
+  statement: Hit rate differed between the first and second halves of a phase in 6 of 26 before
+    portions and 3 of 26 during portions, and in all nine cases it was higher in the second
+    half, so the inactivation effects are unlikely to reflect a loss of motivation.
+  source: Methods, Neuronal recordings and inactivation, paragraph 3
+  quote: Of the 26 'before' portions examined this way (13 sessions X two cue-side conditions), we
+    identified six with significantly different hit rates in the 1 st half compared to the 2 nd
+    half ... of the 26 'during' portions, three showed significantly different rates (all p <
+    0.05; largest χ 2 = 6.2013) ... However, in all nine cases, hit rate was larger in the 2 nd half
+    compared to the 1 st half
+  statistics:
+  - about: before portions, first against second half
+    test: chi-square proportions test
+    statistic: largest chi-square = 15.6564
+    p: 0.05
+    p_relation: "<"
+    n: 26 portions (13 sessions by two cue sides)
+  - about: during portions, first against second half
+    test: chi-square proportions test
+    statistic: largest chi-square = 6.2013
+    p: 0.05
+    p_relation: "<"
+    n: 26 portions
+  expected:
+  - quantity: before portions with a significant half difference
+    value: 6
+    tolerance: 0.6
+    unit: portions
+  - quantity: during portions with a significant half difference
+    value: 3
+    tolerance: 0.3
+    unit: portions
+  criterion: As the Methods describe it, each phase of each session split into halves by trial
+    order, hit rate per half and cue side, first against second half by the uncorrected chi-square
+    test at p < 0.05. Whether a phase is split at its middle trial or at its middle block is not
+    stated; both are run. Reproduced when, under one reading, both counts match and every
+    significant case has the higher rate in the second half.
+- id: methods-unit-counts
+  statement: Of 483 clearly isolated waveforms, 281 met the putative MSN criteria (171 from monkey
+    P, 110 from monkey R); 263 were recorded through both phases, and 194 of them were classed as
+    continuously isolated (141 in same-side sessions, 53 in opposite-side sessions).
+  source: Methods, Spike sorting and unit selection, paragraphs 1 and 2
+  quote: of 483 clearly isolatable waveforms, we categorized 281 as MSNs (171 from monkey P and 110
+    from monkey R) ... we identified a 'continuously isolated' subpopulation of 194/281 CDh
+    neurons ... (141 from same-side SC inactivation sessions, 87 from monkey P and 54 from monkey R;
+    53 from opposite-side, 40 from monkey P, 13 from monkey R)
+  expected:
+  - quantity: putative MSNs
+    value: 281
+    tolerance: 28
+    unit: neurons
+  - quantity: continuously isolated neurons, same-side sessions
+    value: 141
+    tolerance: 14
+    unit: neurons
+  - quantity: continuously isolated neurons, opposite-side sessions
+    value: 53
+    tolerance: 5
+    unit: neurons
+  criterion: Counted from the units the dataset provides, by session type. If the dataset holds
+    only units already selected, the counts are compared directly. The MSN criteria (valley
+    width above 100 us, peak width above 350 us, mean rate below 20 spikes/s, no initial ISI
+    gap) and the continuous-isolation model (5 spike metrics, 5-fold cross-validated regularized
+    logistic regression, threshold 0.95) are from Methods, Spike sorting and unit selection; the
+    form of regularization and the ISI-gap criterion are not given, so a reselection from raw
+    spikes would rest on an assumption.
+- id: fig2abcd-example-same-side
+  statement: An example continuously isolated neuron had significant cue-contra preferences in
+    epochs 1 to 4 before same-side SC inactivation; during inactivation it had no significant
+    preference in epochs 1 to 4 and a significant cue-ipsi preference in epoch 5.
+  source: Results, Effects of SC inactivation on CDh cue location preferences, paragraph 2; Figure
+    2A to 2D
+  quote: Before same-side SC inactivation, the example unit (in 2A) had significant cue-contra
+    preferences in epochs 1–4 ... During same-side SC inactivation, the example unit (in 2B) had
+    no significant cue-side preference in epochs 1–4 (all 95% ROC CIs ⊂ 0.5), and a significant
+    cue-ipsi preference in epoch 5
+  criterion: For the example unit (identified in the deposited Figure 2 data), the ROC area of
+    z-scored spike counts in each epoch, cue-contra as signal and cue-ipsi as noise, with a 95%
+    permutation interval from 10000 label shuffles (Methods, Data analysis, paragraph 5); a
+    preference is significant when the ROC area lies outside that interval. Epoch windows from
+    Figure 1B (see the opening comment). Reproduced when all five epochs before and during have
+    the significance and sign stated; partially reproduced when 8 or 9 of the 10 do.
+- id: fig2efgh-example-opposite-side
+  statement: Another example neuron had significant cue-ipsi preferences across epochs before
+    opposite-side SC inactivation; during inactivation its cue-ipsi preferences weakened and
+    remained significant in epochs 2, 3 and 5.
+  source: Results, Effects of SC inactivation on CDh cue location preferences, paragraph 3; Figure
+    2E to 2H
+  quote: During opposite-side SC inactivation, this example neuron showed weaker cue-ipsi
+    preferences ( Figure 2F ) which remained significant in epochs 2, 3 ,and 5
+  criterion: Method as in fig2abcd-example-same-side, for the Figure 2E to 2H unit. Reproduced when
+    all five epochs before are significantly cue-ipsi, and during inactivation exactly epochs 2, 3
+    and 5 are, each with an ROC area closer to 0.5 than before; partially reproduced when the
+    before pattern holds and two of the three during epochs are significant.
+- id: fig3s1-no-epoch-dependence
+  statement: In continuously isolated neurons neither the prevalence nor the strength of cue-side
+    preferences varied significantly with task-epoch.
+  source: Results, Effects of SC inactivation on CDh cue location preferences, paragraph 4; Figure
+    3, figure supplement 1A to 1F; Methods, Data analysis, paragraphs 7 and 8
+  quote: After determining that neither the prevalence nor the strength of cue-side preferences
+    varied significantly with task-epoch ( Figure 3—figure supplement 1A–F ... logistic
+    regression, smallest p = 0.26 ... ANOVAs, smallest p = 0.64
+  statistics:
+  - about: prevalence of significant preferences against epoch
+    test: logistic regression
+    p: 0.26
+    p_relation: ">"
+  - about: mean ROC area against epoch, same-side
+    test: two-way ANOVA (task-epoch by inactivation state)
+    statistic: F(task-epoch) = 0.9, error d.o.f. 1400
+    p: 0.98
+    n: 141 neurons by 5 epochs by 2 states
+  - about: mean ROC area against epoch, opposite-side
+    test: two-way ANOVA (task-epoch by inactivation state)
+    statistic: F(task-epoch) = 0.63, error d.o.f. 520
+    p: 0.64
+    n: 53 neurons by 5 epochs by 2 states
+  criterion: A claim of absence, judged on the paper's tests. Strength, the two-way ANOVA of
+    per-neuron per-epoch ROC areas on task-epoch and inactivation state, separately for same-side
+    (1409 total d.o.f.) and opposite-side (529) data (Methods, Data analysis, paragraph 7).
+    Prevalence, the logistic regression of the proportion of neurons with a significant
+    preference on cue-side, task-epoch and inactivation state (paragraph 8; see
+    fig4-logistic-same-side for its form). Reproduced when no epoch effect has p < 0.05;
+    not reproduced when any does. The paper prints p = 0.98 for F = 0.9 (an F(4, 1400) of 0.9
+    gives p near 0.46) and gives the smallest prevalence p as 0.26 in the Results and 0.14 in the
+    Methods; the p-values found are reported against all of these.
+- id: fig3ab-same-side-redistribution
+  statement: In continuously isolated neurons, same-side SC inactivation cut significant cue-contra
+    preferences (across epochs) from 45% (63/141) to 16% (23/141) and raised cue-ipsi preferences
+    from 16% (23/141) to 34% (48/141), both changes significant by chi-square proportions tests.
+  source: Results, Effects of SC inactivation on CDh cue location preferences, paragraph 4; Figure
+    3A and 3B
+  quote: Before same-side SC inactivation 45% of CDh neurons (63/141) had significant cue-contra
+    preferences and 16% (23/141) had significant cue-ipsi preferences ... During same-side SC
+    inactivation, just 16% (23/141) had significant cue-contra preferences and 34% (48/141) had
+    significant cue-ipsi preferences
+  statistics:
+  - about: cue-contra proportion, before against during
+    test: chi-square proportions test
+    statistic: chi-square = 27.9424
+    p: 0.01
+    p_relation: "<"
+    n: 141 neurons
+  - about: cue-ipsi proportion, before against during
+    test: chi-square proportions test
+    statistic: chi-square = 9.3793
+    p: 0.01
+    p_relation: "<"
+    n: 141 neurons
+  expected:
+  - quantity: cue-contra neurons before
+    value: 63
+    tolerance: 6.3
+    unit: neurons
+  - quantity: cue-ipsi neurons before
+    value: 23
+    tolerance: 2.3
+    unit: neurons
+  - quantity: cue-contra neurons during
+    value: 23
+    tolerance: 2.3
+    unit: neurons
+  - quantity: cue-ipsi neurons during
+    value: 48
+    tolerance: 4.8
+    unit: neurons
+  criterion: Across-epoch ROC area per neuron as the Methods define it (Data analysis, paragraph
+    5) by subtracting from each epoch's z-scored counts their mean across cue sides, pooling the
+    cue-contra and the cue-ipsi counts over the five epochs, and computing the ROC area with a 95%
+    permutation interval from 10000 shuffles. Significance and the uncorrected chi-square test as
+    in the opening comment. The printed counts give chi-square 26.77 and 11.76, not the printed
+    27.94 and 9.38; the readings are (a) the chi-square from the counts found here, (b) the
+    printed statistics. Reproduced when the four counts are within tolerance and both tests have
+    p < 0.01; the statistics found are reported against both readings.
+- id: fig3s2-opposite-side-preferences
+  statement: In continuously isolated neurons, opposite-side SC inactivation raised significant
+    cue-contra preferences from 28% to 36% (15/53 to 19/53), not significantly, and left cue-ipsi
+    preferences unchanged at 19% (10/53).
+  source: Results, Effects of SC inactivation on CDh cue location preferences, paragraph 4; Figure
+    3, figure supplement 2A and 2B
+  quote: In contrast, opposite-side SC inactivation increased the prevalence of significant
+    cue-contra preferences from 28% to 36% (15/53 to 19/53; χ 2 -stat = 0.6928, p = 0.41) and left
+    cue-ipsi unchanged at 19% (10/53; χ 2 -stat = 0, p = 1
+  statistics:
+  - about: cue-contra proportion, before against during
+    test: chi-square proportions test
+    statistic: chi-square = 0.6928
+    p: 0.41
+    n: 53 neurons
+  - about: cue-ipsi proportion, before against during
+    test: chi-square proportions test
+    statistic: chi-square = 0
+    p: 1
+    n: 53 neurons
+  expected:
+  - quantity: cue-contra neurons before
+    value: 15
+    tolerance: 1.5
+    unit: neurons
+  - quantity: cue-contra neurons during
+    value: 19
+    tolerance: 1.9
+    unit: neurons
+  - quantity: cue-ipsi neurons before and during
+    value: 10
+    tolerance: 1
+    unit: neurons
+  criterion: Method as in fig3ab-same-side-redistribution, on the 53 opposite-side neurons. The
+    absence of a significant change is judged by the uncorrected chi-square test at p < 0.05.
+    Reproduced when the counts are within tolerance and neither test is significant.
+- id: fig3cd-redistribution-not-shift
+  statement: Of the 63 neurons with a significant cue-contra preference before same-side SC
+    inactivation, 22% (14/63) kept it, 22% switched to cue-ipsi and 56% (35/63) had no preference
+    during inactivation; each pre-inactivation group spread over all three categories, so the
+    change was a biased redistribution, not a uniform shift.
+  source: Results, Effects of SC inactivation on CDh cue location preferences, paragraph 5; Figure
+    3C to 3H
+  quote: of the 63 neurons with a significant cue-contra preference before same-side SC
+    inactivation ( Figure 3C ), 22% (14/63) retained cue-contra preference, 22% switched to
+    cue-ipsi, and the remaining 56% (35/63) had no-preference during inactivation
+  depends_on:
+  - fig3ab-same-side-redistribution
+  expected:
+  - quantity: kept cue-contra
+    value: 14
+    tolerance: 1.4
+    unit: neurons
+  - quantity: switched to cue-ipsi
+    value: 14
+    tolerance: 1.4
+    unit: neurons
+  - quantity: no preference during
+    value: 35
+    tolerance: 3.5
+    unit: neurons
+  criterion: The cross-tabulation of before against during categories of the across-epoch
+    preferences of fig3ab-same-side-redistribution. Reproduced when the three counts are within
+    tolerance and each of the three before groups (cue-contra, none, cue-ipsi) has at least one
+    neuron in each during category.
+- id: fig4-independent-proportions
+  statement: In the independent subpopulations, same-side SC inactivation cut significant
+    cue-contra preferences from 25% to 10% and raised cue-ipsi preferences from 15% to 25%;
+    opposite-side inactivation raised cue-contra from 13% to 18% and lowered cue-ipsi from 17% to
+    13% (percentages over neuron-epochs).
+  source: Results, Effects of SC inactivation on CDh cue location preferences, paragraph 7; Figure
+    4A to 4H
+  quote: Same-side SC inactivation decreased the proportion of CDh neurons with significant
+    cue-contra preferences from 25% to 10% and increased cue-ipsi preferences from 15% to 25% ...
+    Opposite-side SC inactivation increased the proportion of significant cue-contra preferences
+    from 13 to 18% and decreased cue-ipsi from 17 to 13%
+  expected:
+  - quantity: same-side cue-contra before
+    value: 25
+    tolerance: 2.5
+    unit: percent
+  - quantity: same-side cue-contra during
+    value: 10
+    tolerance: 1
+    unit: percent
+  - quantity: same-side cue-ipsi before
+    value: 15
+    tolerance: 1.5
+    unit: percent
+  - quantity: same-side cue-ipsi during
+    value: 25
+    tolerance: 2.5
+    unit: percent
+  - quantity: opposite-side cue-contra before
+    value: 13
+    tolerance: 1.3
+    unit: percent
+  - quantity: opposite-side cue-contra during
+    value: 18
+    tolerance: 1.8
+    unit: percent
+  - quantity: opposite-side cue-ipsi before
+    value: 17
+    tolerance: 1.7
+    unit: percent
+  - quantity: opposite-side cue-ipsi during
+    value: 13
+    tolerance: 1.3
+    unit: percent
+  criterion: All MSNs recorded before, and all recorded during, treated as separate populations.
+    Per-epoch ROC areas and significance as in fig2abcd-example-same-side; the percentage is over
+    neuron-epoch pairs, as the Figure 4E legend says ("percentages of significant cue-side
+    preference epochs") and the Results say ("all percentages collapsed across task-epochs").
+    Reproduced when all eight percentages are within tolerance; partially reproduced when the
+    direction of all four changes matches and at least five are within tolerance.
+- id: fig4-logistic-same-side
+  statement: Logistic regression on the proportions of independent-subpopulation neurons with
+    significant preferences confirmed that same-side inactivation significantly reduced the
+    cue-contra proportion and increased the cue-ipsi proportion, with no effect of task-epoch.
+  source: Results, Effects of SC inactivation on CDh cue location preferences, paragraph 8;
+    Methods, Data analysis, paragraph 8
+  quote: This analysis confirmed that same-side inactivation significantly reduced the proportion
+    of cue-contra preferring CDh units (tStat = −3.2336, p < 0.01) and increased the proportion
+    preferring cue-ipsi (interaction term; tStat = 4.2445, p << 0.01)
+  depends_on:
+  - fig4-independent-proportions
+  statistics:
+  - about: inactivation state, cue-contra proportion
+    test: logistic regression
+    statistic: tStat = -3.2336
+    p: 0.01
+    p_relation: "<"
+  - about: cue-side by inactivation-state interaction (cue-ipsi)
+    test: logistic regression
+    statistic: tStat = 4.2445
+    p: 0.01
+    p_relation: "<"
+  - about: task-epoch
+    test: logistic regression
+    statistic: tStat = 0.3151
+    p: 0.75
+  - about: model against a constant model
+    test: logistic regression
+    statistic: chi-square vs constant model = 109
+    p: 1.19e-20
+  criterion: As the Methods give it, a binomial logistic regression of the proportion of neurons
+    with a significant preference (number significant out of neurons recorded) on cue-side,
+    task-epoch (1 to 5) and inactivation state as categorical predictors, 20 observations and 12
+    error d.o.f.; eight coefficients fit that count, read here as intercept, cue-side, four
+    epoch terms, state and the cue-side by state interaction, with cue-contra and before as
+    reference levels. Reproduced when the state term is negative with p < 0.01, the interaction
+    is positive with p < 0.01, and no epoch term has p < 0.05.
+- id: fig4-logistic-opposite-side
+  statement: In opposite-side sessions the same logistic regression found no significant effect
+    of inactivation on the proportion preferring either cue side, and no effect of task-epoch.
+  source: Results, Effects of SC inactivation on CDh cue location preferences, paragraph 8
+  quote: whereas opposite-side inactivation had no significant effect on the proportion of units
+    preferring either cue-contra (tStat = 0.5689, p = 0.57) or cue-ipsi (interaction term; tStat =
+    −1.1691, p = 0.24)
+  depends_on:
+  - fig4-independent-proportions
+  statistics:
+  - about: inactivation state, cue-contra proportion
+    test: logistic regression
+    statistic: tStat = 0.5689
+    p: 0.57
+  - about: cue-side by inactivation-state interaction (cue-ipsi)
+    test: logistic regression
+    statistic: tStat = -1.1691
+    p: 0.24
+  - about: task-epoch
+    test: logistic regression
+    statistic: tStat = -1.3342
+    p: 0.18
+  - about: model against a constant model
+    test: logistic regression
+    statistic: chi-square vs constant model = 9.24
+    p: 0.236
+  criterion: A claim of absence, judged on the model of fig4-logistic-same-side fit to the
+    opposite-side data. Reproduced when neither the state term nor the interaction has p < 0.05;
+    not reproduced when either does. The coefficients are reported either way.
+- id: fig4i-same-side-skew-and-mean
+  statement: Same-side SC inactivation changed the skewness of the independent-subpopulation ROC
+    area distribution from positive (0.12) to negative (-0.29) and lowered its mean from 0.515 to
+    0.478, both significant by bootstrap.
+  source: Results, Effects of SC inactivation on CDh cue location preferences, paragraph 9; Figure
+    4I
+  quote: same-side SC inactivation caused the skewness of the ROC area distribution to change,
+    significantly, from positive to negative ... skewness = 0.12, 95% bootstrapped CI = [−0.05,
+    0.29] ... skewness = −0.29, 95% CI = [−0.47,–0.11]
+  statistics:
+  - about: skewness before
+    ci:
+      level: 0.95
+      low: -0.05
+      high: 0.29
+  - about: skewness during
+    ci:
+      level: 0.95
+      low: -0.47
+      high: -0.11
+  - about: mean ROC area before
+    ci:
+      level: 0.95
+      low: 0.509
+      high: 0.52
+  - about: mean ROC area during
+    ci:
+      level: 0.95
+      low: 0.474
+      high: 0.482
+  - about: before against during, skewness and mean
+    test: bootstrap test (non-overlapping 95% CIs)
+    p: 0.05
+    p_relation: "<"
+  expected:
+  - quantity: skewness before
+    value: 0.12
+    tolerance: 0.17
+  - quantity: skewness during
+    value: -0.29
+    tolerance: 0.18
+  - quantity: mean ROC area before
+    value: 0.515
+    tolerance: 0.006
+  - quantity: mean ROC area during
+    value: 0.478
+    tolerance: 0.004
+  criterion: Tolerances are the half-widths of the paper's 95% intervals (taken as the larger side
+    where the interval is asymmetric). Mean and skewness with 95% intervals from 10000 resamples
+    with replacement, a difference significant when the intervals do not overlap (Methods, Data
+    analysis, paragraph 9). Which ROC areas form the distribution is not stated; the readings are
+    (a) the per-neuron per-epoch ROC areas pooled over epochs, as in the Figure 4E and 4F
+    histograms that Figure 4I subtracts, and (b) one across-epoch ROC area per neuron. Skewness
+    is the sample (moment) skewness, MATLAB's default. Reproduced when, under one reading, all
+    four values are within tolerance and both differences are significant; partially reproduced
+    when the signs of the skewness and the fall in the mean are matched with both differences
+    significant.
+- id: methods-opposite-side-mean-skew
+  statement: Opposite-side SC inactivation caused a small but significant rise in mean ROC area
+    (0.494 to 0.506) and a non-significant change in skewness (-0.12 to 0.12).
+  source: Methods, Data analysis, paragraph 9; Figure 4J
+  quote: opposite-side SC inactivation caused a small but significant increase in mean ... μ =
+    0.494, 95% CI = [0.488, 0.499] ... μ = 0.506, 95% CI = [0.500, 0.512]; p < 0.05), and a
+    nonsignificant change in skewness from negative to positive
+  statistics:
+  - about: mean ROC area before
+    ci:
+      level: 0.95
+      low: 0.488
+      high: 0.499
+  - about: mean ROC area during
+    ci:
+      level: 0.95
+      low: 0.5
+      high: 0.512
+  - about: mean, before against during
+    test: bootstrap test (non-overlapping 95% CIs)
+    p: 0.05
+    p_relation: "<"
+  - about: skewness, before against during
+    test: bootstrap test (non-overlapping 95% CIs)
+    p: 0.05
+    p_relation: ">"
+  expected:
+  - quantity: mean ROC area before
+    value: 0.494
+    tolerance: 0.006
+  - quantity: mean ROC area during
+    value: 0.506
+    tolerance: 0.006
+  - quantity: skewness before
+    value: -0.12
+    tolerance: 0.96
+  - quantity: skewness during
+    value: 0.12
+    tolerance: 0.32
+  criterion: Method and readings as in fig4i-same-side-skew-and-mean, on opposite-side data. The
+    absence of a skewness change is judged by the paper's test, overlapping 95% bootstrap
+    intervals. Reproduced when, under one reading, the means are within tolerance with
+    non-overlapping intervals and the skewness intervals overlap.
+- id: fig4s3-not-microsaccades
+  statement: The redistribution of cue-side preferences during same-side SC inactivation held on
+    trials without microsaccades; cue-contra and cue-ipsi proportions changed significantly both on
+    all trials and on microsaccade-free trials.
+  source: Results, Effects of SC inactivation on CDh cue location preferences, paragraph 10; Figure
+    4, figure supplement 3D to 3I; Methods, Data analysis, paragraph 6
+  quote: we confirmed that the redistribution of CDh cue-side preferences observed during same-side
+    SC inactivation was independent of microsaccades
+  statistics:
+  - about: cue-contra proportion of significant epochs, all trials
+    test: chi-square proportions test
+    statistic: chi-square = 73.7152
+    p: 0.01
+    p_relation: "<"
+  - about: cue-ipsi proportion of significant epochs, all trials
+    test: chi-square proportions test
+    statistic: chi-square = 24.2135
+    p: 0.01
+    p_relation: "<"
+  - about: cue-contra proportion, microsaccade-free trials
+    test: chi-square proportions test
+    statistic: chi-square = 25.2891
+    p: 0.01
+    p_relation: "<"
+  - about: cue-ipsi proportion, microsaccade-free trials
+    test: chi-square proportions test
+    statistic: chi-square = 18.9124
+    p: 0.01
+    p_relation: "<"
+  criterion: Independent subpopulations, same-side sessions. Microsaccades detected in 2D velocity
+    space after Engbert and Kliegl (2003), amplitude between 0.35 and 2 degrees (Figure 4, figure
+    supplement 3A); the velocity threshold multiplier and minimum duration are not given, and the
+    readings are the Engbert and Kliegl defaults (6 median-based SDs, 3 samples) and 5 SDs.
+    For each epoch, trials with no microsaccade from 250 ms before epoch onset to epoch end are
+    kept and ROC areas recomputed as in fig4-independent-proportions. Proportions of significant
+    neuron-epochs before against during by the uncorrected chi-square test. Reproduced when, on
+    microsaccade-free trials under one reading, the cue-contra proportion falls and the cue-ipsi
+    proportion rises, each with p < 0.01. The Methods cite this as Figure 4, figure supplement 2,
+    whose legend is supplement 3.
+- id: fig5-same-side-correlations-narrow
+  statement: Same-side SC inactivation narrowed the distribution of pairwise spike-count
+    correlations among CDh neurons; the width parameter of the fitted stable distribution fell
+    from 0.071 to 0.057, with fewer positively and negatively correlated pairs.
+  source: Results, Changes in spike-count correlations of CDh neurons, paragraph 1; Figure 5A, 5C
+    and 5E
+  quote: Fitting showed that the distribution of correlations during same-side SC inactivation (
+    Figure 5C ) was significantly narrower than before ( Figure 5A ; bootstrap test, p << 0.01); the
+    width parameter of the fitted table distribution narrowed from 0.071 (95% bootstrapped CI =
+    [0.07, 0.072]) to 0.057
+  statistics:
+  - about: width parameter before
+    ci:
+      level: 0.95
+      low: 0.07
+      high: 0.072
+  - about: width parameter during
+    ci:
+      level: 0.95
+      low: 0.056
+      high: 0.058
+  - about: width, before against during
+    test: bootstrap test
+    p: 0.01
+    p_relation: "<"
+    n: 4280 pairs before, 4042 pairs during
+  - about: differences across epochs and cue sides
+    test: bootstrap tests
+    p: 0.21
+    p_relation: ">"
+  expected:
+  - quantity: pairs before
+    value: 4280
+    tolerance: 428
+    unit: pairs
+  - quantity: pairs during
+    value: 4042
+    tolerance: 404
+    unit: pairs
+  - quantity: width parameter c before
+    value: 0.071
+    tolerance: 0.001
+  - quantity: width parameter c during
+    value: 0.057
+    tolerance: 0.001
+  criterion: Pearson correlations of trial-by-trial z-scored spike counts between all pairs of
+    simultaneously recorded neurons, per epoch, cue side and phase, pooled over epochs and cue
+    sides; a stable distribution (alpha, beta, c, mu) fit by maximum likelihood with each
+    parameter a linear function of categorical predictors (constant, epoch, cue side, state and
+    their 2- and 3-way interactions); c is the width (Methods, Data analysis, paragraph 10, and the
+    Results, whose "table distribution" is read as the stable distribution). Whether the pair
+    counts count each pair once or once per epoch and cue side is open; both are compared. The
+    bootstrap test ("shuffling and refitting 10000 times") can be read as (a) permuting
+    before/during labels and refitting, or (b) resampling with replacement and comparing 95%
+    intervals. Tolerances on c are the paper's interval half-widths. Reproduced when, under one
+    reading of the test, c during is below c before with p < 0.01 and both values are within
+    tolerance; partially reproduced when the narrowing is significant but a value is outside
+    tolerance.
+- id: fig5-opposite-side-correlations
+  statement: Opposite-side SC inactivation did not change the width of the correlation distribution
+    (0.062 against 0.061, p = 0.88) but significantly raised its skewness from 0.76 to 1.88.
+  source: Results, Changes in spike-count correlations of CDh neurons, paragraph 1; Figure 5B, 5D
+    and 5F
+  quote: In contrast, opposite-side SC inactivation caused no change in the width of correlation
+    distributions ( Figure 5B and D ; bootstrap test, p = 0.88 ... but did result in a significant
+    increase in skewness from 0.76 (95% bootstrapped CI = [0.64, 0.97]) to 1.88 (95% CI = [1.68,
+    2.09])
+  statistics:
+  - about: width, before against during
+    test: bootstrap test
+    p: 0.88
+    n: 2302 pairs before, 1468 pairs during
+  - about: width parameter before
+    ci:
+      level: 0.95
+      low: 0.061
+      high: 0.063
+  - about: width parameter during
+    ci:
+      level: 0.95
+      low: 0.06
+      high: 0.062
+  - about: skewness before
+    ci:
+      level: 0.95
+      low: 0.64
+      high: 0.97
+  - about: skewness during
+    ci:
+      level: 0.95
+      low: 1.68
+      high: 2.09
+  expected:
+  - quantity: pairs before
+    value: 2302
+    tolerance: 230
+    unit: pairs
+  - quantity: pairs during
+    value: 1468
+    tolerance: 147
+    unit: pairs
+  - quantity: skewness before
+    value: 0.76
+    tolerance: 0.21
+  - quantity: skewness during
+    value: 1.88
+    tolerance: 0.21
+  criterion: Method and test readings as in fig5-same-side-correlations-narrow, on opposite-side
+    data. The absence of a width change is judged by the paper's bootstrap test at p < 0.05. The
+    skewness measure is not named; the readings are (a) the sample skewness of the pooled
+    correlation values with 95% bootstrap intervals, and (b) the fitted stable beta parameter.
+    Reproduced when the width change is not significant and, under one skewness reading, skewness
+    rises with non-overlapping intervals.
+- id: fig3s1gh-single-neuron-rates
+  statement: During same-side SC inactivation firing rates rose in 55% (78/141) of continuously
+    isolated neurons, fell in 39% (55/141) and were unchanged in 6% (8/141); during opposite-side
+    inactivation they rose in 47% (25/53), fell in 49% (26/53) and were unchanged in 4% (2/53).
+  source: Results, Changes in spike-count correlations of CDh neurons, paragraph 2; Figure 3, figure
+    supplement 1G and 1H
+  quote: individual neuron firing rates increased in 55% (78/141) of continuously isolated CDh
+    neurons ... decreased in 39% (55/141; all 95% CIs < 0.5), and were unchanged in 6% (8/141 ...
+    During opposite-side SC inactivation, individual firing rates increased in 47% (25/53; all 95%
+    CIs > 0.5), decreased in 49% (26/53
+  expected:
+  - quantity: same-side increased
+    value: 78
+    tolerance: 7.8
+    unit: neurons
+  - quantity: same-side decreased
+    value: 55
+    tolerance: 5.5
+    unit: neurons
+  - quantity: same-side unchanged
+    value: 8
+    tolerance: 0.8
+    unit: neurons
+  - quantity: opposite-side increased
+    value: 25
+    tolerance: 2.5
+    unit: neurons
+  - quantity: opposite-side decreased
+    value: 26
+    tolerance: 2.6
+    unit: neurons
+  - quantity: opposite-side unchanged
+    value: 2
+    tolerance: 0.2
+    unit: neurons
+  criterion: Per neuron, the ROC area of per-trial average rates, before as noise and during as
+    signal, significant when outside a 95% permutation interval from 10000 shuffles (Methods, Data
+    analysis, paragraph 11). The window of the per-trial rate is not given; the readings are (a)
+    the five analysed epochs together, fixation to the motion change, and (b) the whole trial.
+    Reproduced when, under one reading, all six counts are within tolerance; partially reproduced
+    when the majority category (increase for same-side) matches and at least four counts are
+    within tolerance.
+- id: fig3s1ip-population-rates-unchanged
+  statement: Population firing rates did not change significantly during SC inactivation, either
+    same-side (continuously isolated 5.2 to 5.8 spikes/s; independent 6.2 to 6.8) or opposite-side
+    (6.0 to 5.8; 6.2 to 5.9), within or across sessions.
+  source: Results, Changes in spike-count correlations of CDh neurons, paragraph 2; Figure 3, figure
+    supplement 1I to 1P; Methods, Data analysis, paragraph 12
+  quote: At the population level, firing rates increased non-significantly during same-side SC
+    inactivation in both continuously isolated ... and independent subpopulations ... Population
+    firing rates decreased non-significantly during opposite-side SC inactivation
+  statistics:
+  - about: same-side, within sessions
+    test: gamma GLM on ISIs, inactivation state by session interaction
+    statistic: smallest tStat = -0.6715
+    p: 0.5
+  - about: same-side, across sessions
+    test: gamma GLM on ISIs, inactivation state main effect
+    statistic: tStat = 0.6764
+    p: 0.49
+  - about: opposite-side, within sessions
+    test: gamma GLM on ISIs, inactivation state by session interaction
+    statistic: smallest tStat = -0.1487
+    p: 0.32
+  - about: opposite-side, across sessions
+    test: gamma GLM on ISIs, inactivation state main effect
+    statistic: tStat = 2.1392e-12
+    p: 1
+  - about: same-side continuously isolated mean rate before
+    ci:
+      level: 0.95
+      low: 4.3
+      high: 6.6
+      unit: spikes/s
+  - about: same-side continuously isolated mean rate during
+    ci:
+      level: 0.95
+      low: 4.9
+      high: 6.9
+      unit: spikes/s
+  - about: same-side independent mean rate before
+    ci:
+      level: 0.95
+      low: 5.4
+      high: 6.9
+      unit: spikes/s
+  - about: same-side independent mean rate during
+    ci:
+      level: 0.95
+      low: 6
+      high: 7.6
+      unit: spikes/s
+  - about: opposite-side continuously isolated mean rate before
+    ci:
+      level: 0.95
+      low: 4.7
+      high: 7.9
+      unit: spikes/s
+  - about: opposite-side independent mean rate before
+    ci:
+      level: 0.95
+      low: 5
+      high: 7.7
+      unit: spikes/s
+  - about: opposite-side independent mean rate during
+    ci:
+      level: 0.95
+      low: 4.8
+      high: 7.6
+      unit: spikes/s
+  expected:
+  - quantity: same-side continuously isolated rate before
+    value: 5.2
+    tolerance: 0.52
+    unit: spikes/s
+  - quantity: same-side continuously isolated rate during
+    value: 5.8
+    tolerance: 0.58
+    unit: spikes/s
+  - quantity: same-side independent rate before
+    value: 6.2
+    tolerance: 0.62
+    unit: spikes/s
+  - quantity: same-side independent rate during
+    value: 6.8
+    tolerance: 0.68
+    unit: spikes/s
+  - quantity: opposite-side continuously isolated rate before
+    value: 6.0
+    tolerance: 0.6
+    unit: spikes/s
+  - quantity: opposite-side continuously isolated rate during
+    value: 5.8
+    tolerance: 0.58
+    unit: spikes/s
+  - quantity: opposite-side independent rate before
+    value: 6.2
+    tolerance: 0.62
+    unit: spikes/s
+  - quantity: opposite-side independent rate during
+    value: 5.9
+    tolerance: 0.59
+    unit: spikes/s
+  criterion: A claim of absence, judged on the paper's test, a GLM of ISIs (gamma, canonical link)
+    on inactivation state, session, unit, subpopulation, task-epoch and their interactions as
+    categorical predictors, fit separately to same-side and opposite-side data (Methods, Data
+    analysis, paragraph 12); the across-session effect is the state main effect, the
+    within-session effect the state by session interactions. Reproduced when no state term has
+    p < 0.05; not reproduced when any does. Which interactions enter the model is not fully
+    given (the paper names the state interactions it reads); the model with state, its two-way
+    interactions with session, subpopulation and task-epoch, and the main effects is used, and
+    is stated as an assumption. The mean rates are compared to expected with 10% tolerance (the
+    paper's intervals, which are wider, are also shown); the rate window as in
+    fig3s1gh-single-neuron-rates.
+- id: fig6-same-side-classifier
+  statement: A boosted decision-tree classifier decoded cue side and task-epoch from CDh
+    population activity correctly about 70% of the time before same-side SC inactivation and about
+    47% during; correct rates fell by 26% for cue-contra and 21% for cue-ipsi, cue-side errors rose
+    by 16% and epoch errors by 9%, and the fall was significant by logistic regression.
+  source: Results, Changes in classifier performance based on CDh neuronal activity, paragraphs 3
+    and 4; Figure 6C to 6H
+  quote: Before same-side SC inactivation, correct-classification rates were high for all epochs on
+    both cue-sides ( Figure 6C ), in aggregate 70% across sessions and epoch indexes ( Figure 6F )
+    ... During same-side SC inactivation, classification performance was poor across epoch indexes
+    ( Figure 6D ), with correct-classification rates falling to about 47%
+  statistics:
+  - about: correct classification, during against before
+    test: logistic regression on rates with session, outcome category and true epoch index
+    statistic: tStat = -2.3893
+    p: 0.02
+    p_relation: "<"
+    n: 9 same-side sessions
+  - about: cue-side errors against epoch errors (interaction)
+    test: logistic regression
+    statistic: tStat = 2.2681
+    p: 0.03
+    p_relation: "<"
+  expected:
+  - quantity: aggregate correct-classification rate before
+    value: 70
+    tolerance: 7
+    unit: percent
+  - quantity: aggregate correct-classification rate during
+    value: 47
+    tolerance: 4.7
+    unit: percent
+  - quantity: fall in correct rate, cue-contra indexes
+    value: 26
+    tolerance: 2.6
+    unit: percentage points
+  - quantity: fall in correct rate, cue-ipsi indexes
+    value: 21
+    tolerance: 2.1
+    unit: percentage points
+  - quantity: rise in cue-side errors
+    value: 16
+    tolerance: 1.6
+    unit: percentage points
+  - quantity: rise in epoch errors
+    value: 9
+    tolerance: 0.9
+    unit: percentage points
+  - quantity: pre-cue cue-contra correct rate before (Figure 6C, row 1, column 1)
+    value: 81
+    tolerance: 8.1
+    unit: percent
+  criterion: Per session and phase, the vector of z-scored spike counts of all simultaneously
+    recorded neurons in one epoch of one trial, labelled by the 10 classes (5 epochs by 2 cue
+    sides); an AdaBoost boosted decision-tree ensemble with Bayesian hyperparameter optimization
+    and 5-fold cross-validation (Methods, Data analysis, paragraph 13; MATLAB). The hyperparameters
+    searched and the number of optimization steps are not given; MATLAB's fitcensemble defaults
+    for AdaBoostM2 are a standard choice, stated as such. Outcome categories as in the Figure 6B
+    legend (correct, cue-side error with the right epoch and wrong side, epoch error). The
+    aggregate rate can be read as (a) the mean over sessions and true classes of the per-session
+    rates (Figure 6F right, "mean classification rates across sessions and true epoch indexes"),
+    or (b) correct over all classified vectors pooled over sessions (the Figure 6C aggregated
+    confusion matrix). The logistic regression of rates on state, session, outcome category and
+    true class, with the state by category interaction, follows Results paragraph 4. Reproduced
+    when, under one reading, the before and during rates are within tolerance and the state
+    effect is negative with p < 0.02; partially reproduced when the fall is significant but a
+    rate is outside tolerance. The cue-side, epoch and error breakdowns are reported against
+    their values.
+- id: fig6-opposite-side-classifier
+  statement: Opposite-side SC inactivation had essentially no effect on classification; the
+    aggregate correct rate was 71% before and 72% during, with no significant effect of
+    inactivation and no significant interactions.
+  source: Results, Changes in classifier performance based on CDh neuronal activity, paragraph 5;
+    Figure 6I to 6N
+  quote: Before opposite-side SC inactivation ( Figure 6I ), the aggregate correct-classification
+    rate was 71% ( Figure 6L ) and rose to 72% during inactivation ... Logistic regression applied to
+    data from these opposite-side SC inactivation sessions revealed no significant effect of
+    inactivation (tStat = −0.54726, p = 0.5842), and no significant interactions
+  statistics:
+  - about: inactivation state
+    test: logistic regression
+    statistic: tStat = -0.54726
+    p: 0.5842
+    n: 4 opposite-side sessions
+  - about: interactions
+    test: logistic regression
+    statistic: tStat range -0.05 to 0.075
+    p: 0.91
+    p_relation: ">"
+  expected:
+  - quantity: aggregate correct-classification rate before
+    value: 71
+    tolerance: 7.1
+    unit: percent
+  - quantity: aggregate correct-classification rate during
+    value: 72
+    tolerance: 7.2
+    unit: percent
+  criterion: Method and readings as in fig6-same-side-classifier, on the four opposite-side
+    sessions. The absence of an effect is judged by the paper's logistic regression at p < 0.05.
+    Reproduced when no state term or interaction is significant and, under one reading, both
+    rates are within tolerance.
+- id: methods-bdt-best-classifier
+  statement: Of seven classifier types, the boosted decision tree gave the highest
+    correct-classification rate in all 13 before datasets and 11 of 13 during datasets; in the
+    other two, naive Bayes was best, but still below the before rate of the boosted tree.
+  source: Methods, Data analysis, paragraph 13
+  quote: Specifically, in 13/13 'before inactivation' datasets, the bDT classifier yielded the
+    highest correct-classification rate. In 11/13 'during inactivation' datasets the bDT had the
+    highest correct-classification rate; in the remaining 2/13 'during inactivation datasets', the
+    NB classifier had the highest correct-classification rate
+  expected:
+  - quantity: session 1 bDT before
+    value: 59
+    tolerance: 3
+    unit: percent
+  - quantity: session 1 bDT during
+    value: 35
+    tolerance: 2
+    unit: percent
+  - quantity: session 1 NB during
+    value: 42
+    tolerance: 2
+    unit: percent
+  - quantity: session 2 bDT before
+    value: 58
+    tolerance: 2
+    unit: percent
+  - quantity: session 2 bDT during
+    value: 35
+    tolerance: 2
+    unit: percent
+  - quantity: session 2 NB during
+    value: 43
+    tolerance: 2
+    unit: percent
+  criterion: The seven classifiers of the Methods (linear discriminant, SVM, naive Bayes, decision
+    tree, k nearest neighbour, boosted decision tree, boosted KNN), each with Bayesian
+    hyperparameter optimization and 5-fold cross-validation, inputs as in
+    fig6-same-side-classifier. Tolerances are the half-widths of the paper's 95% intervals. The
+    paper does not say which recorded sessions are its sessions 1 and 2; they are taken as the two
+    during datasets where naive Bayes wins. Reproduced when the boosted tree is best in at least
+    12 of 13 before datasets and 10 of 13 during datasets, and every during rate is below the
+    session's before boosted-tree rate.
