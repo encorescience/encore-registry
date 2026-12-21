@@ -125,9 +125,11 @@ outcomes:
     COP, F = 2.50, p = 0.066.
   deviations:
   - 26 subjects, not 28 (see visual-ap-rms). Assumed, as the paper does not say how it handled S7's and
-    S19's incomplete trials, that the 26 complete subjects are the defensible set; they need no imputed
-    cell and leave out S19, whose WR trial shows no 0.1 Hz sway (finding 2). Every variant that keeps
-    S19 gives not reproduced.
+    S19's incomplete trials, that the 26 complete subjects are the defensible set, as a complete-case
+    analysis with no imputed cell. This leaves out S19 for its missing ECR trial, whatever its WR trial
+    (finding 2) holds. The paper's F(3,81) shows that it analysed 28 subjects, S7 and S19 included, so
+    the three variants that keep S19 are the closest to the paper's subject set, and all three give not
+    reproduced (p 0.068 to 0.079).
   assumed: true
 - claim: no-other-ml-or-area-effects
   outcome: not_reproduced
@@ -191,7 +193,7 @@ outcomes:
   notes: 'With the adopted estimator (ii) with the mean removed, the music effect on AP coherence is not
     significant at 0.1 Hz (F(3,75) = 1.20, p = 0.32; means 0.42, 0.45, 0.45 and 0.42 for no, unmodified,
     0.1 Hz and 0.25 Hz music) or at 0.25 Hz (p = 0.94), and no post hoc comparison is significant (Bonferroni
-    p 0.78 to 1.0). With estimator (i) the effect at 0.1 Hz is significant with 0.1 Hz music above unmodified
+    p 0.78 to 1.0 at 0.1 Hz and 1.0 for every pair at 0.25 Hz, under both post hoc readings). With estimator (i) the effect at 0.1 Hz is significant with 0.1 Hz music above unmodified
     and no music, which would give not reproduced: with the mean removed p = 0.024, with 0.1 Hz music
     above unmodified music by 0.0025 (Bonferroni p 1.0) and above no music by 0.042 (p 0.17 and 0.096);
     without mean removal p = 0.0010. At 0.25 Hz no reading is significant (p 0.44 to 0.94). In the 28-subject
@@ -204,7 +206,12 @@ outcomes:
     performed", Methods, Data collection and analysis). Estimator (ii) reads the bins at the stimulus
     frequencies, 0.100 and 0.250 Hz; estimator (i), Matlab's mscohere defaults, reads 0.122 and 0.244
     Hz, and without mean removal it follows the COP offset (shown in the notebook). Estimators (i) and
-    (ii) give different outcomes here, and both are shown.
+    (ii) give different outcomes here, and both are shown. Nothing shows that estimator (ii) is what the
+    paper's custom Matlab program did. Matlab's mscohere removes no mean, and estimator (i) without mean
+    removal is the only reading whose visual F for AP coherence (72.05) comes near the paper's 59.35, where
+    the others give 136.7 to 143.5. That reading, the one most likely to match the paper's program, gives
+    not reproduced, as does estimator (i) with the mean removed (two of the four readings in the 26 complete
+    subjects).
   - Reference reading (a) only, as the dataset holds no stimulus channel.
   - 26 subjects, not 28 (see visual-ap-rms).
 findings:
@@ -260,7 +267,8 @@ findings:
   statement: The paper's F values for AP RMS and AP average velocity differ from those computed here (visual
     effect 21.1 and 37.5 against 42.55 and 89.26; music effect 7.5 and 8.1 against 5.08 and 5.64), with
     the same direction and significance; the visual effects here are about half the paper's and the music
-    effects about 1.4 times. The Methods do not say how the two incomplete subjects were handled with
+    effects about 1.4 times. The music effect on ML average velocity is about 1.5 times the paper's (4.23
+    against 2.79), and is significant here only in the subject sets without S19. The Methods do not say how the two incomplete subjects were handled with
     F(2,54), whether average velocity is the mean absolute velocity, or about which mean the RMS is taken.
     Question for the authors, how were average velocity and RMS computed, and which trials entered the
     ANOVA for S7 and S19?
@@ -376,3 +384,102 @@ verifications:
       is not used, as the criterion, a claim of absence, gives only reproduced or not reproduced. The
       reading-by-reading tally and the post hoc tables for estimator (i) with the mean removed are now
       printed (section C).
+- date: '2026-12-21'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: 'The full executed notebook of the first revision, with its conclusions and summary, the attempt
+    record, the helper module and the claims file, with the paper''s full text. Its report is transcripts/dent-2021/verifier-2-report.md.
+    The verifier found all round-1 points resolved. The record has no finding rated critical; the verifier
+    checked findings 1 and 2 (major) against cells 9 and 10 and would raise neither, as the missing trials
+    are visible in the files and the S19/WR mislabel is not established. Other points of the report: finding
+    7 left out the music effect on ML velocity, about 1.5 times the paper''s (now added); the notes for
+    music-no-coherence-effect gave post hoc p values at 0.25 Hz that the notebook did not print (the post
+    hoc tables at 0.25 Hz are now printed, every Bonferroni p 1.0).'
+  results:
+  - claim: visual-ap-rms
+    agrees: true
+    outcome: partially_reproduced
+    reason: Each effect is significant in the paper's direction, and no F falls within tolerance in any
+      variant (cells 19, 24, 27, 30, 33, 36, 39).
+    response: No change.
+  - claim: visual-ap-velocity
+    agrees: true
+    outcome: partially_reproduced
+    reason: Each effect is significant in the paper's direction, and no F falls within tolerance in any
+      variant (cells 19, 24, 27, 30, 33, 36, 39).
+    response: No change.
+  - claim: visual-ml-velocity
+    agrees: true
+    outcome: partially_reproduced
+    reason: Significant in the paper's direction, and no F falls within tolerance in any variant. The post
+      hoc comparison of translation against the static scene also fails (p_bonf 0.82 and 0.57; cell 30).
+    response: No change.
+  - claim: visual-ap-coherence
+    agrees: true
+    outcome: partially_reproduced
+    reason: Each effect is significant in the paper's direction, and no F falls within tolerance in any
+      variant (cells 19, 24, 27, 30, 33, 36, 39).
+    response: No change.
+  - claim: music-ap-rms
+    agrees: true
+    outcome: partially_reproduced
+    reason: Each effect is significant in the paper's direction, and no F falls within tolerance in any
+      variant (cells 19, 24, 27, 30, 33, 36, 39).
+    response: No change.
+  - claim: music-ap-velocity
+    agrees: true
+    outcome: partially_reproduced
+    reason: Each effect is significant in the paper's direction, and no F falls within tolerance in any
+      variant (cells 19, 24, 27, 30, 33, 36, 39).
+    response: No change.
+  - claim: music-ml-velocity
+    agrees: true
+    outcome: partially_reproduced
+    reason: The assumption, that the 26 complete subjects are the right set, is stated and defensible as
+      a complete-case analysis. Its justification is weaker than the record says. The paper's F(3,81) shows
+      that the paper analysed S19 and S7, so the variants that keep S19 are closer to the paper's set, and
+      all three give not reproduced (p 0.068 to 0.079; cell 19). Leaving out S19 because its WR trial is
+      suspect is only part of the reason, as S19 drops out of the 26 for its missing ECR trial anyway.
+      The record should say plainly that the variants closest to the paper's subject set give not reproduced.
+    response: Outcome kept. The deviation, the conclusion cell, the summary and the README now give the
+      assumption as a complete-case analysis, say that S19 leaves the 26 for its missing ECR trial, and
+      say that the three variants that keep S19, the closest to the paper's 28 subjects, all give not reproduced.
+  - claim: no-other-ml-or-area-effects
+    agrees: true
+    outcome: not_reproduced
+    reason: The visual effect on ML coherence at 0.1 Hz is significant under all 4 readings and in both
+      subject sets (cell 45). The paper does compute ML coherence (Methods, "between the ML and AP and the
+      0.1 Hz..."), so the claims file reads the paper correctly here.
+    response: No change.
+  - claim: no-matching-enhancement
+    agrees: true
+    outcome: not_reproduced
+    reason: The assumption, that "raising sway above both" is read from the translation cell means, is stated,
+      and is the natural reading of a criterion that makes the interaction the test and the post hoc comparisons
+      a variant. The outcome is at the 0.05 threshold (p = 0.0499; 0.0555 with 28 subjects). The within-translation
+      post hoc reading gives reproduced (cell 48), and the record says so. This is disclosed and needs no
+      further work.
+    response: No change.
+  - claim: music-025-no-effect
+    agrees: true
+    outcome: reproduced
+    reason: Agreed (cell 51).
+    response: No change.
+  - claim: music-no-coherence-effect
+    agrees: true
+    outcome: reproduced
+    reason: Agreed under the stated assumption; a claim of absence allows only reproduced or not reproduced,
+      so the round-1 partially_reproduced does not apply. The assumption, estimator (ii) with the mean removed,
+      is stated and sound as signal processing, but there is no evidence that it is what the paper did. In
+      the 26 complete subjects both estimator (i) readings give not reproduced (cell 54). Matlab's mscohere
+      removes no mean, and estimator (i) without mean removal is the only reading whose visual F (72.05)
+      comes near the paper's 59.35; the others give 136.7 to 143.5 (cell 33). So the reading most likely
+      to match the paper's Matlab program gives not reproduced. The record should say this beside the assumption.
+      The notes' "no post hoc comparison is significant (Bonferroni p 0.78 to 1.0)" is not supported at 0.25
+      Hz, where the notebook printed no post hoc tables.
+    response: Outcome kept, as the verifier agreed with it and the adopted estimator is the one that reads
+      the stimulus frequencies. The deviation, the conclusion cell, the summary and the README now say that
+      the mscohere reading, whose visual F is nearest the paper's, gives not reproduced, as do both estimator
+      (i) readings in the 26 complete subjects. The notebook now prints the post hoc tables at 0.25 Hz for
+      the adopted estimator (every Bonferroni p 1.0, both post hoc readings), and the notes give the range
+      at each frequency.

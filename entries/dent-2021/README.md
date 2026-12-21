@@ -15,11 +15,11 @@ at 0.25 Hz).
 | Scene translation raises AP coherence at 0.1 Hz, F = 59.35 | Partially reproduced (F 143.5 with the adopted estimator, 72.1 to 143.5 over readings) |
 | 0.1 Hz music raises AP COP RMS, F(3,81) = 5.08 | Partially reproduced (F 7.55) |
 | 0.1 Hz music raises AP average velocity, F = 5.64 | Partially reproduced (F 8.10) |
-| 0.1 Hz music raises ML average velocity, F = 2.79 | Partially reproduced (F 4.23), resting on the subject set: not significant in the variants that keep S19 |
+| 0.1 Hz music raises ML average velocity, F = 2.79 | Partially reproduced (F 4.23), resting on the subject set: not significant in the three variants that keep S19, the closest to the paper's 28 subjects |
 | No other effect on ML measures or sway area | Not reproduced (ML coherence at 0.1 Hz rises with translation) |
 | Matching music to the scene motion does not add sway | Not reproduced, resting on reading the direction from the cell means (AP velocity interaction p = 0.0499; the within-translation post hoc tests do not show it) |
 | 0.25 Hz music sways as much as unmodified and no music | Reproduced |
-| Music does not change AP coherence | Reproduced, resting on the adopted coherence estimator (20 s segments, mean removed); Matlab's default estimator gives not reproduced |
+| Music does not change AP coherence | Reproduced, resting on the adopted coherence estimator (20 s segments, mean removed); Matlab's default estimator, the reading whose visual F is nearest the paper's, gives not reproduced |
 
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the
 reasoning and the differences from the paper's method.
