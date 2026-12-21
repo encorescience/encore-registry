@@ -1,0 +1,6 @@
+Both papers are judged `primary`, and `papers/match/osf-cw7n4.yaml` passes validation.
+
+- **doi:10.1002/hbm.70052** (Neural Mechanisms of Social Interaction Perception): **`primary`**, written by me. The deciding evidence is the paper's Data Availability Statement: "A preregistration, scripts, preprocessed behavioral ratings, and statistical maps are available on OSF ( https://osf.io/cw7n4 )." The dataset has a folder named after the paper with those ratings and with fMRI statistical maps for each subject and for each group. The other DOIs the paper names are software (fMRIPrep, Nipype, NiMARE) or its preregistration (osf.io/u2j8m), not data. The raw scans are only available on request, so any finding that depends on preprocessing can't be tested from this dataset. I noted that in the reason.
+- **doi:10.1038/s41598-025-05395-1** (Attenuated behavioral interpersonal synchrony in autistic adults): **`primary`**, settled by the checks and left as is. The paper names OSF:cw7n4 and no other dataset, and the dataset has a folder with this paper's title holding its analysis CSVs and scripts.
+
+The dataset also has a third folder, "Neural processing of social reciprocity in autism", with its own fMRI maps. It probably belongs to Bierlich, Plank et al. 2024, which the HBM paper cites, but the archive doesn't link that paper.

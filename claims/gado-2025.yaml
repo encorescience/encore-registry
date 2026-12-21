@@ -1,0 +1,939 @@
+# Claims for Gado & Gamer (2025), "Studying the influence of single social interactions on
+# approach and avoidance behavior: A multimodal investigation in immersive virtual reality",
+# Behavior Research Methods, doi:10.3758/s13428-025-02627-0, tested on OSF:mc85y.
+# Written by an agent (model "claude-opus-5-5", Claude Code, runner "GitHub Actions"), 2026-12-21,
+# protocol pilot-20 (docs/protocol.md, Reader).
+#
+# Text read: the version of record as served by Europe PMC (PMC12031922, open access JATS,
+# flattened), main text with Methods, Results and figure legends, and the supplement
+# (13428_2025_2627_MOESM1_ESM.pdf, Supplementary file 1, from the publisher's site; Supplementary
+# Methods, Figures S1 to S11 legends, Tables S1 to S11; the text cites a Figure S12 for the
+# test-phase physiology, printed as Figure S11). The supplement's tables are read from
+# the extracted text, one cell per line. The supplement's physiology text cites its tables one
+# number off (text "Table S10" for heart rate is printed as Table S9, and so on); the tables are
+# identified here by their titles. Three partial eta squared values in that text differ from the
+# tables (Experiment 2 heart rate phase .06 against .07, skin conductance phase .32 against .34,
+# pupil phase .33 against .36); no claim rests on them.
+#
+# Code. The paper says the code for all analyses and plots is on OSF at osf.io/mc85y, but that
+# project holds no code: only a demo video, aggregated data, the preprint and the supplement.
+# The first author's public repository github.com/sabrinagado/virtualvisit (commit 67bbbad,
+# 2024-12-13) holds Python preprocessing scripts (preproc_*.py), plotting and statistics scripts
+# (plot_ratings.py, plot_gaze.py, plot_behavior.py, plot_physio.py) and the notebooks that call
+# them (scores_ratings.ipynb, gaze.ipynb, behavior.ipynb, physio.ipynb), for both experiments
+# ("wave = 1" or 2). The paper does not link it; it is read as the paper's analysis code because
+# it is the authors' code for this study and its models give the degrees of freedom the paper
+# reports. Where it settles a detail the Methods leave open, the criterion says so.
+# Note on this reading: looking for the code, the reader listed the OSF project's file tree (file
+# names only); no data file was opened, and no claim or criterion rests on the listing.
+#
+# Data the paper used. Two independent experiments, each with 48 valid female participants (18 to
+# 40 years); Experiment 1 recruited 64, Experiment 2 recruited 70. Design per participant: one
+# minute resting state; practice phase in VR (omnidirectional treadmill, HP Reverb G2 Omnicept
+# HMD with eye tracker at 120 Hz); habituation phase (room tour, then 3 min free exploration of a
+# flat with office, living room and dining room, then room comfort ratings); acquisition phase on
+# the terrace with three male virtual agents, one friendly, one unfriendly, one neutral, one
+# interaction each; social approach-avoidance test phase of 3 min, in which the friendly and
+# unfriendly agents sit in the living and dining rooms (Experiment 1) or walk around freely
+# (Experiment 2); room ratings; agent ratings (0 to 100) of likeability, fear, anger and
+# attractiveness for the friendly, unfriendly, neutral and an unknown agent, and of previous
+# behavior for the first three. Questionnaires: SPAI (primary social anxiety measure), SIAS,
+# ASI-3, ISK, AQ-K, SSQ, IPQ, MPS. Roles, agents and room assignment are counterbalanced (4! x 2 =
+# 48). Measured variables: positions of participant and agents at about 10 Hz downsampled to 5 Hz;
+# room events and clicks on agents; gaze target object per frame, resampled to 50 Hz; ECG (1024
+# Hz) and EDA (32 Hz) from Movisens sensors; pupil diameter. Physiological measures are baseline
+# corrected with the last 30 s of the practice phase. The paper deposits a demo video, the
+# supplement and aggregated data on OSF; the VR games and raw data are on request only.
+#
+# Methods fixed by the paper and code for every LMM claim. Linear mixed models in Pymer4 (lme4)
+# with a random intercept per participant, F-tests with type III sums of squares, orthogonal
+# polynomial contrasts and Satterthwaite degrees of freedom (Methods, Statistical analyses).
+# "Level of social anxiety" is the SPAI score, z-scored over the rows entering each model, as in
+# the code (df_crit[SA_score] standardised before each Lmer call); the Methods do not say how it
+# enters. Condition is friendly against unfriendly unless a claim says otherwise. Each claim is
+# judged on its own model: reproduced when the named effect has p < .05 in the stated direction
+# and its F is within the tolerance; partially reproduced when p < .05 in that direction but F is
+# outside the tolerance. Claims of absence are judged on the same LMM at p < .05, as the paper
+# tests them.
+schema_version: 2
+paper: doi:10.3758/s13428-025-02627-0
+claims:
+- id: sample-exp1
+  statement: Experiment 1 recruited 64 participants to obtain 48 valid data sets, all female, mean
+    age 23.1 years (SD 3.3, range 18 to 32).
+  source: Methods, Participants, paragraph 3
+  quote: To obtain 48 valid observations, we had to recruit 64 participants for the first
+    experiment ... The included participants were all female and had a mean age of 23.1 years (
+    SD = 3.3, range = 18–32)
+  expected:
+  - quantity: Experiment 1 included participants
+    value: 48
+    tolerance: 0
+  - quantity: Experiment 1 mean age
+    value: 23.1
+    tolerance: 0.05
+    unit: years
+  - quantity: Experiment 1 age SD
+    value: 3.3
+    tolerance: 0.05
+    unit: years
+  criterion: A count and descriptive statistics of the included sample, so the tolerances are
+    rounding to the printed precision. Reproduced when the dataset's included participants of
+    Experiment 1 number 48 and their age mean and SD round to the printed values, with range 18
+    to 32.
+- id: sample-exp2
+  statement: Experiment 2 recruited 70 participants, excluded 22, and kept 48, all female, mean age
+    23.5 years (SD 4.0, range 19 to 37).
+  source: Methods, Participants, paragraph 4
+  quote: In the second experiment, we recruited 70 participants, of which 22 participants had to be
+    excluded ... The final sample of 48 participants (all female) had a mean age of 23.5 years (
+    SD = 4.0, range = 19–37)
+  expected:
+  - quantity: Experiment 2 included participants
+    value: 48
+    tolerance: 0
+  - quantity: Experiment 2 mean age
+    value: 23.5
+    tolerance: 0.05
+    unit: years
+  - quantity: Experiment 2 age SD
+    value: 4.0
+    tolerance: 0.05
+    unit: years
+  criterion: As for sample-exp1, with range 19 to 37.
+- id: ratings-likeability
+  statement: In both experiments the friendly agent is rated more likeable than the unfriendly
+    agent.
+  source: Results, Subjective ratings, paragraph 1; Figure 2A and 2D; Table S1
+  quote: In both experiments, we found significant differences in the rating of the friendly and
+    the unfriendly virtual agents regarding likeability, fear, and anger (likeability in Experiment
+    1 ... F (1, 46) = 209.54, p < .001
+  statistics:
+  - about: Experiment 1, condition main effect
+    test: LMM, F-test (type III, Satterthwaite)
+    statistic: F(1, 46) = 209.54
+    p: 0.001
+    p_relation: "<"
+    n: 48 participants
+  - about: Experiment 2, condition main effect
+    test: LMM, F-test (type III, Satterthwaite)
+    statistic: F(1, 46) = 177.85
+    p: 0.001
+    p_relation: "<"
+    n: 48 participants
+  expected:
+  - quantity: Experiment 1 condition F
+    value: 209.54
+    tolerance: 20.95
+  - quantity: Experiment 2 condition F
+    value: 177.85
+    tolerance: 17.79
+  criterion: Per experiment, the LMM Value ~ Condition + SPAI + Condition x SPAI + (1 | VP) on the
+    likeability ratings of the friendly and unfriendly agents (plot_ratings.py,
+    plot_rating_agents_scale). The direction (friendly higher) is from the Discussion, paragraph 2.
+    The Methods (Statistical analyses, paragraph 2) name a four-level factor (friendly,
+    unfriendly, neutral, unknown), but the reported F(1, 46) and the code use two levels; the
+    two-level model is the reading tested, and a four-level model is shown as a variant. Judged as
+    the header says, in each experiment; partially reproduced when it holds in one only.
+- id: ratings-fear
+  statement: In both experiments participants report more fear of the unfriendly than of the
+    friendly agent.
+  source: Results, Subjective ratings, paragraph 1; Figure 2B and 2E; Table S1
+  quote: fear in Experiment 1 ... F (1, 46) = 48.04, p < .001
+  statistics:
+  - about: Experiment 1, condition main effect
+    test: LMM, F-test (type III, Satterthwaite)
+    statistic: F(1, 46) = 48.04
+    p: 0.001
+    p_relation: "<"
+    n: 48 participants
+  - about: Experiment 2, condition main effect
+    test: LMM, F-test (type III, Satterthwaite)
+    statistic: F(1, 46) = 55.08
+    p: 0.001
+    p_relation: "<"
+    n: 48 participants
+  expected:
+  - quantity: Experiment 1 condition F
+    value: 48.04
+    tolerance: 4.8
+  - quantity: Experiment 2 condition F
+    value: 55.08
+    tolerance: 5.51
+  criterion: As ratings-likeability, on the fear ratings, with the unfriendly agent higher
+    (Discussion, paragraph 2).
+- id: ratings-anger
+  statement: In both experiments participants report more anger towards the unfriendly than
+    towards the friendly agent.
+  source: Results, Subjective ratings, paragraph 1; Figure 2C and 2F; Table S1
+  quote: anger in Experiment 1 ... F (1, 46) = 98.14, p < .001
+  statistics:
+  - about: Experiment 1, condition main effect
+    test: LMM, F-test (type III, Satterthwaite)
+    statistic: F(1, 46) = 98.14
+    p: 0.001
+    p_relation: "<"
+    n: 48 participants
+  - about: Experiment 2, condition main effect
+    test: LMM, F-test (type III, Satterthwaite)
+    statistic: F(1, 46) = 99.83
+    p: 0.001
+    p_relation: "<"
+    n: 48 participants
+  expected:
+  - quantity: Experiment 1 condition F
+    value: 98.14
+    tolerance: 9.81
+  - quantity: Experiment 2 condition F
+    value: 99.83
+    tolerance: 9.98
+  criterion: As ratings-likeability, on the anger ratings, with the unfriendly agent higher
+    (Discussion, paragraph 2).
+- id: ratings-attractiveness-behavior
+  statement: The friendly and unfriendly agents also differ in rated attractiveness and in rated
+    previous behavior, in both experiments.
+  source: Results, Subjective ratings, paragraph 1; Table S1; Figure S8
+  quote: Similar differences were found for the ratings of attractiveness and the previous behavior
+    of the virtual agents (see Table S1 and Fig. S8 )
+  statistics:
+  - about: Experiment 1, attractiveness, condition
+    test: LMM, F-test
+    statistic: F(1, 46) = 28.47
+    p: 0.001
+    p_relation: "<"
+  - about: Experiment 1, previous behavior, condition
+    test: LMM, F-test
+    statistic: F(1, 92) = 327.91
+    p: 0.001
+    p_relation: "<"
+  - about: Experiment 2, attractiveness, condition
+    test: LMM, F-test
+    statistic: F(1, 46) = 26.42
+    p: 0.001
+    p_relation: "<"
+  - about: Experiment 2, previous behavior, condition
+    test: LMM, F-test
+    statistic: F(1, 92) = 299.68
+    p: 0.001
+    p_relation: "<"
+  expected:
+  - quantity: Experiment 1 attractiveness condition F
+    value: 28.47
+    tolerance: 2.85
+  - quantity: Experiment 1 previous behavior condition F
+    value: 327.91
+    tolerance: 32.79
+  - quantity: Experiment 2 attractiveness condition F
+    value: 26.42
+    tolerance: 2.64
+  - quantity: Experiment 2 previous behavior condition F
+    value: 299.68
+    tolerance: 29.97
+  criterion: As ratings-likeability, on attractiveness and on previous behavior. The paper gives no
+    direction for attractiveness; the direction found is reported. For previous behavior the
+    friendly agent is expected higher, as the inclusion criterion requires (Methods,
+    Participants, paragraph 3). The previous-behavior rows of Table S1 have denominator df 92, not
+    46, which the paper does not explain; with 96 observations and four fixed terms, 92 is what a
+    fit with no participant variance gives, so the same two-level model is the reading tested.
+    Reproduced when all four effects hold; partially reproduced for two or three.
+- id: ratings-fear-spai
+  statement: Trait social anxiety raises fear ratings in both experiments; more anxious
+    participants report more fear of all agents.
+  source: Results, Subjective ratings, paragraph 1; Figure 2B and 2E; Table S1
+  quote: Trait social anxiety had a significant impact on fear ratings (Experiment 1 ... F (1, 46) =
+    7.16, p = .010
+  statistics:
+  - about: Experiment 1, SPAI main effect
+    test: LMM, F-test (type III, Satterthwaite)
+    statistic: F(1, 46) = 7.16
+    p: 0.01
+    n: 48 participants
+  - about: Experiment 2, SPAI main effect
+    test: LMM, F-test (type III, Satterthwaite)
+    statistic: F(1, 46) = 7.72
+    p: 0.008
+    n: 48 participants
+  expected:
+  - quantity: Experiment 1 SPAI F
+    value: 7.16
+    tolerance: 0.72
+  - quantity: Experiment 2 SPAI F
+    value: 7.72
+    tolerance: 0.77
+  criterion: The SPAI main effect of the fear model of ratings-fear, with a positive slope, judged
+    as the header says in each experiment; partially reproduced when it holds in one only. The
+    Pearson correlations of Figure 2B and 2E per condition are reported as well; their values are
+    shown only in the figure.
+- id: ratings-fear-interaction-exp2
+  statement: In Experiment 2 social anxiety and condition interact on fear ratings; anxious
+    participants report more fear particularly of the unfriendly agent.
+  source: Results, Subjective ratings, paragraph 1; Figure 2E; Table S1
+  quote: In Experiment 2, we additionally observed a significant interaction of trait social
+    anxiety and condition on fear ratings, F (1, 46) = 6.17, p = .017
+  statistics:
+  - test: LMM, F-test (type III, Satterthwaite)
+    statistic: F(1, 46) = 6.17
+    p: 0.017
+    n: 48 participants
+  expected:
+    quantity: Experiment 2 Condition x SPAI F on fear
+    value: 6.17
+    tolerance: 0.62
+  criterion: The Condition x SPAI term of the Experiment 2 fear model of ratings-fear, with a
+    steeper positive SPAI slope for the unfriendly agent than for the friendly one, judged as the
+    header says.
+- id: ratings-other-effects-ns
+  statement: Apart from the effects above, no other main or interaction effect on likeability,
+    fear, anger, attractiveness or previous behavior ratings is significant (among them the
+    Experiment 1 fear interaction and every SPAI effect on likeability and anger).
+  source: Results, Subjective ratings, paragraph 1; Table S1
+  quote: All other main and interaction effects were not statistically significant (see Table S1 )
+  criterion: A claim of absence, judged on the models of ratings-likeability, ratings-fear,
+    ratings-anger and ratings-attractiveness-behavior at p < .05. Reproduced when none of the SPAI
+    and Condition x SPAI terms other than the three of ratings-fear-spai and
+    ratings-fear-interaction-exp2 has p < .05; not reproduced when any does. Each term's F and p
+    are reported against Table S1.
+- id: acq-hr-exp1
+  statement: In the acquisition phase of Experiment 1, heart rate shows a biphasic response to the
+    unfriendly agent's reaction, an acceleration followed by a deceleration, with two significant
+    clusters for the main effect of condition.
+  source: Results, Acquisition phase, Physiology, paragraph 1; Figure 3A
+  quote: participants exhibited a significant biphasic heart rate pattern consisting of an initial
+    acceleration and a subsequent deceleration when confronted with the unfriendly reaction of the
+    negatively conditioned agent (see Fig. 3 A). Accordingly, a nonparametric cluster-based
+    permutation test indicated a significant main effect of condition ( p < .05) for these two
+    clusters
+  statistics:
+  - test: cluster-based permutation test on time-point ANCOVAs, 1000 permutations
+    p: 0.05
+    p_relation: "<"
+    n: 42 participants (Figure 3 legend)
+  criterion: From the Methods (Statistical analyses, paragraph 3) and plot_physio.py
+    (plot_physio_acq, called with test "F" and 1000 permutations in physio.ipynb). Heart rate
+    during the friendly and unfriendly interactions, at 10 Hz, from 0 to 5 s of each interaction
+    (code; the Methods do not give the window), baseline corrected as the Methods say. At every
+    time point an ANCOVA of heart rate on condition, SPAI and their interaction; time points with
+    p < .05 form clusters; a cluster's size is its length in samples; the null distribution is the
+    longest cluster in each of 1000 permutations that shuffle condition within participant (and
+    SPAI across participants); a cluster is significant when its length exceeds the 95th
+    percentile. Open detail that could change the outcome, the per-time-point model. The Methods
+    say repeated-measures ANCOVA; the code fits statsmodels OLS with the formula term "(1|VP)",
+    which patsy reads as a numeric term, not a random effect, with type II sums of squares.
+    Readings (a) the code as written; (b) a repeated-measures model, a per-time-point LMM with a
+    random intercept per participant (the code's perform_lmm, its "lmm" option). Participants
+    excluded as in the Methods (less than 75% usable ECG), giving 42. The Methods and the code
+    disagree here, so the Methods' repeated-measures model, reading (b), is the one judged (a
+    repeated-measures ANCOVA and the random-intercept LMM give the same F for complete pairs);
+    reading (a), the code, is run and shown as a variant. Reproduced when, under reading (b), the
+    condition effect has at least two significant clusters and the unfriendly mean rises above the
+    friendly mean and later falls below it; partially reproduced with one significant cluster in
+    that pattern.
+- id: acq-hr-exp2
+  statement: The heart rate effect of condition in the acquisition phase is replicated in
+    Experiment 2.
+  source: Results, Acquisition phase, Physiology, paragraph 1; Figure 3D
+  quote: These effects could be fully replicated in Experiment 2 ... While we observed a main effect of
+    condition on heart rate (see Fig. 3 D)
+  statistics:
+  - test: cluster-based permutation test on time-point ANCOVAs, 1000 permutations
+    p: 0.05
+    p_relation: "<"
+    n: 42 participants (Figure 3 legend)
+  criterion: As acq-hr-exp1, on Experiment 2. The Discussion (paragraph 6) says both experiments
+    show an acceleration then a deceleration. Reproduced when, under reading (b), the condition
+    effect has at least one significant cluster with the pattern of acq-hr-exp1; the number of
+    clusters and their times are reported.
+- id: acq-pupil
+  statement: In both experiments the pupil dilates more after the unfriendly than after the
+    friendly reaction; in Experiment 1 the significant condition cluster spans almost the whole
+    interaction.
+  source: Results, Acquisition phase, Physiology, paragraph 1; Figure 3C and 3F
+  quote: participants showed an increased pupil diameter following the unfriendly compared to the
+    friendly reaction as indicated by a significant main effect of condition for a cluster spanning
+    almost the whole interaction time (see Fig. 3 C)
+  statistics:
+  - test: cluster-based permutation test on time-point ANCOVAs, 1000 permutations
+    p: 0.05
+    p_relation: "<"
+    n: 48 participants in each experiment (Figure 3 legend)
+  criterion: The method of acq-hr-exp1 on pupil diameter, judged on reading (b) with reading (a)
+    shown, all 48 participants of each experiment. The paper says "almost the whole interaction
+    time" for Experiment 1 only; for Experiment 2 it reports a main effect of condition without
+    its extent (Results, same paragraph; Discussion, paragraph 6, stronger dilation in both
+    experiments). The paper gives no number for "almost the whole"; more than half of the 0 to 5
+    s window is a choice made here, and the coverage is reported. Reproduced when in Experiment 1
+    a significant condition cluster covers more than half of the window and in Experiment 2 at
+    least one significant condition cluster is found, in both with the unfriendly mean above the
+    friendly; partially reproduced when it holds in one experiment or the Experiment 1 cluster
+    covers half the window or less.
+- id: acq-scr-none
+  statement: Skin conductance does not differ between the friendly and unfriendly interactions in
+    either experiment.
+  source: Results, Acquisition phase, Physiology, paragraph 1; Figure 3B and 3E
+  quote: While there were no significant differences in skin conductance (see Fig. 3 B)
+  criterion: A claim of absence, judged on the method of acq-hr-exp1 applied to skin conductance,
+    at the cluster level p < .05. The code (plot_physio_acq) drops a participant's interaction
+    when it holds no skin conductance response (minimum amplitude 0.02 microsiemens, rise time 0.1
+    to 10 s, as the Methods say), which gives the Figure 3 legend's N of 37 and 41. Reproduced
+    when neither experiment shows a significant condition cluster; the clusters found and their
+    lengths are reported either way. Absence is judged on the paper's test as the Methods write
+    it, the repeated-measures model, reading (b) of acq-hr-exp1; reading (a), the code, is shown
+    as a variant. Under (b), a participant left with one interaction after the skin conductance
+    response check enters the LMM but would drop from a repeated-measures ANCOVA; both are shown.
+- id: acq-physio-no-spai
+  statement: In neither experiment does social anxiety, or its interaction with condition, show a
+    significant cluster in heart rate or pupil responses during the acquisition phase.
+  source: Results, Acquisition phase, Physiology, paragraph 1
+  quote: We did not observe significant clusters for either the main effect of social anxiety or
+    the interaction of condition and social anxiety in heart rate responses ... we again failed to
+    reveal main or interaction effects concerning social anxiety
+  criterion: A claim of absence, judged on the SPAI and condition x SPAI clusters of the tests of
+    acq-hr-exp1, acq-hr-exp2 and acq-pupil, reading (b), the Methods' repeated-measures model, at
+    p < .05, with reading (a) shown as a variant. Reproduced when none is significant; not
+    reproduced when any is.
+- id: physio-data-quality
+  statement: Less than 75% usable ECG excluded six participants in each experiment and less than
+    75% usable EDA seven in each; no participant was excluded for pupil data; the usable data of
+    those kept are 98.84% and 99.81% (ECG), 98.08% and 98.74% (EDA), 89.81% and 88.23% (pupil).
+  source: Methods, Physiology, paragraphs 1 to 3; Figure 3 legend
+  quote: In Experiment 1, six participants had to be excluded because they had less than 75% usable
+    data, while the remaining participants had on average 98.84% ( SD = 3.64%) usable data
+  expected:
+  - quantity: Experiment 1 ECG usable data, mean
+    value: 98.84
+    tolerance: 0.36
+    unit: "%"
+  - quantity: Experiment 2 ECG usable data, mean
+    value: 99.81
+    tolerance: 0.09
+    unit: "%"
+  - quantity: Experiment 1 EDA usable data, mean
+    value: 98.08
+    tolerance: 0.34
+    unit: "%"
+  - quantity: Experiment 2 EDA usable data, mean
+    value: 98.74
+    tolerance: 0.38
+    unit: "%"
+  - quantity: Experiment 1 pupil usable data, mean
+    value: 89.81
+    tolerance: 0.3
+    unit: "%"
+  - quantity: Experiment 2 pupil usable data, mean
+    value: 88.23
+    tolerance: 0.31
+    unit: "%"
+  criterion: The usable proportion per participant as plot_physio.py (check_physio) computes it,
+    the mean over the habituation, test and practice-baseline phases of usable duration over phase
+    duration (30, 180 and 180 s) for ECG and EDA and the mean usable proportion over phases for
+    pupil. Tolerance 10% of each reported SD, as a spread of the reported mean. Reproduced when the
+    excluded counts are 6, 6, 7, 7, 0, 0 and every mean is within tolerance; partially reproduced
+    when the counts match but a mean is not.
+- id: acq-dwell-roi
+  statement: During the acquisition interactions participants look predominantly at the agents'
+    faces or heads, more than at their bodies, in both experiments.
+  source: Results, Acquisition phase, Gaze, paragraph 1; Table S2
+  quote: analyses revealed a main effect of the region of interest in both experiments (Experiment
+    1 ... F (1, 184) = 254.71, p < .001
+  statistics:
+  - about: Experiment 1, ROI main effect
+    test: LMM, F-test (type III, Satterthwaite)
+    statistic: F(1, 184) = 254.71
+    p: 0.001
+    p_relation: "<"
+  - about: Experiment 2, ROI main effect
+    test: LMM, F-test (type III, Satterthwaite)
+    statistic: F(1, 184) = 286.84
+    p: 0.001
+    p_relation: "<"
+  expected:
+  - quantity: Experiment 1 ROI F
+    value: 254.71
+    tolerance: 25.47
+  - quantity: Experiment 2 ROI F
+    value: 286.84
+    tolerance: 28.68
+  criterion: Per experiment, the LMM gaze ~ Condition + SPAI + ROI and all their interactions + (1 |
+    VP) on proportional dwell time per participant, condition (friendly, unfriendly) and ROI
+    (head, body), acquisition phase (plot_gaze.py, plot_gaze_phase with only_head False). Dwell
+    time is the share of 50 Hz gaze samples whose hit object is the agent's head or body, between
+    the end of the interaction instructions and the end of the last interaction
+    (preproc_gaze.py). Judged as the header says, head higher, in each experiment.
+- id: acq-dwell-condition
+  statement: In the acquisition phase of both experiments participants look longer at the
+    unfriendly agent, particularly his face, than at the friendly agent.
+  source: Results, Acquisition phase, Gaze, paragraph 1; Figure 4A and 4D; Table S2
+  quote: Additionally, there was a main effect of the condition (Experiment 1 ... F (1, 184) = 9.02, p =
+    .003 ... Participants looked longer towards the unfriendly agent, particularly his face, than
+    towards the friendly agent
+  statistics:
+  - about: Experiment 1, condition main effect
+    test: LMM, F-test (type III, Satterthwaite)
+    statistic: F(1, 184) = 9.02
+    p: 0.003
+  - about: Experiment 2, condition main effect
+    test: LMM, F-test (type III, Satterthwaite)
+    statistic: F(1, 184) = 12.66
+    p: 0.001
+    p_relation: "<"
+  expected:
+  - quantity: Experiment 1 condition F
+    value: 9.02
+    tolerance: 0.9
+  - quantity: Experiment 2 condition F
+    value: 12.66
+    tolerance: 1.27
+  criterion: The condition term of the model of acq-dwell-roi, unfriendly higher, judged as the
+    header says in each experiment. "Particularly his face" is checked by the head-only means; the
+    condition x ROI term is not significant in Table S2, so it is not required.
+- id: acq-dwell-spai-exp2
+  statement: In Experiment 2 higher social anxiety goes with less dwell time on the agents' faces
+    in the acquisition phase, while in Experiment 1 dwell time is unaffected by social anxiety.
+  source: Results, Acquisition phase, Gaze, paragraph 1; Figure 4B and 4E; Table S2
+  quote: While in Experiment 1, dwell time was unaffected by social anxiety (see Fig. 4 B), in
+    Experiment 2, higher social anxiety was associated with less proportional dwell time on the
+    virtual agents’ faces/heads (see Fig. 4 E)
+  statistics:
+  - about: Experiment 2, SPAI main effect
+    test: LMM, F-test (type III, Satterthwaite)
+    statistic: F(1, 184) = 4.81
+    p: 0.029
+  - about: Experiment 1, SPAI main effect
+    test: LMM, F-test (type III, Satterthwaite)
+    statistic: F(1, 184) = 0.00
+    p: 0.958
+  expected:
+    quantity: Experiment 2 SPAI F
+    value: 4.81
+    tolerance: 0.48
+  criterion: The SPAI term of the model of acq-dwell-roi. Reproduced when in Experiment 2 it has
+    p < .05 with a negative slope and F within tolerance, and in Experiment 1 it has p >= .05
+    (absence, judged on that term). Partially reproduced when one of the two holds.
+- id: acq-shifts-condition
+  statement: During the acquisition phase participants shift their attention more often towards the
+    unfriendly than the friendly agent, in both experiments.
+  source: Results, Acquisition phase, Gaze, paragraph 2; Figure 4C and 4F; Table S3
+  quote: The difference between conditions was significant for both experiments (Experiment 1 ...
+    F (1, 138) = 15.21, p < .001
+  statistics:
+  - about: Experiment 1, condition main effect
+    test: LMM, F-test (type III, Satterthwaite)
+    statistic: F(1, 138) = 15.21
+    p: 0.001
+    p_relation: "<"
+  - about: Experiment 2, condition main effect
+    test: LMM, F-test (type III, Satterthwaite)
+    statistic: F(1, 138) = 24.29
+    p: 0.001
+    p_relation: "<"
+  expected:
+  - quantity: Experiment 1 condition F
+    value: 15.21
+    tolerance: 1.52
+  - quantity: Experiment 2 condition F
+    value: 24.29
+    tolerance: 2.43
+  criterion: The model of acq-dwell-roi with the number of shifts as the outcome (dv "Switches").
+    A shift towards the head is a 50 Hz sample on the agent's head whose previous sample is not;
+    a shift towards the body, as the code counts it, is a sample on head or body whose previous
+    sample is on neither (preproc_gaze.py). Unfriendly higher, judged as the header says in each
+    experiment.
+- id: acq-shifts-roi-exp1
+  statement: In the acquisition phase of Experiment 1 participants show more attention shifts
+    towards the agents' faces than towards their bodies.
+  source: Results, Acquisition phase, Gaze, paragraph 2; Table S3
+  quote: Additionally, we also observed a significant main effect of the region of interest in
+    Experiment 1, F (1, 138) = 19.96, p < .001
+  statistics:
+  - test: LMM, F-test (type III, Satterthwaite)
+    statistic: F(1, 138) = 19.96
+    p: 0.001
+    p_relation: "<"
+  expected:
+    quantity: Experiment 1 ROI F on shifts
+    value: 19.96
+    tolerance: 2.0
+  criterion: The ROI term of the model of acq-shifts-condition in Experiment 1, head higher,
+    judged as the header says.
+- id: test-dwell-exp1
+  statement: In the test phase of Experiment 1 participants look longer at the friendly than at the
+    unfriendly agent.
+  source: Results, Test phase, Gaze, paragraph 1; Figure 5A; Table S4
+  quote: participants looked significantly longer at the friendly than the unfriendly agent in the
+    test phase of the first experiment, F (1, 138) = 5.86, p = .017
+  statistics:
+  - test: LMM, F-test (type III, Satterthwaite)
+    statistic: F(1, 138) = 5.86
+    p: 0.017
+    n: 48 participants
+  expected:
+    quantity: Experiment 1 test-phase condition F on dwell time
+    value: 5.86
+    tolerance: 0.59
+  criterion: The model of acq-dwell-roi on test-phase dwell time, from the start of the test phase
+    to the start of the second room rating (preproc_gaze.py), friendly higher, judged as the
+    header says.
+- id: test-shifts-exp1
+  statement: In the test phase of Experiment 1 participants shift their attention more often
+    towards the friendly than the unfriendly agent, a tendency stronger in socially anxious
+    participants (an interaction short of significance).
+  source: Results, Test phase, Gaze, paragraph 1; Figure 5B and 5C; Table S5
+  quote: Likewise, they also shifted their attention more often towards the friendly than the
+    unfriendly virtual agent (see Fig. 5 C). The latter tendency was especially prevalent in
+    socially anxious participants, as indicated by an almost significant interaction of trait
+    social anxiety and condition, F (1, 138) = 3.88, p = .051
+  statistics:
+  - about: condition main effect
+    test: LMM, F-test (type III, Satterthwaite)
+    statistic: F(1, 138) = 8.95
+    p: 0.003
+  - about: Condition x SPAI
+    test: LMM, F-test (type III, Satterthwaite)
+    statistic: F(1, 138) = 3.88
+    p: 0.051
+  expected:
+  - quantity: Experiment 1 test-phase condition F on shifts
+    value: 8.95
+    tolerance: 0.9
+  - quantity: Experiment 1 test-phase Condition x SPAI F on shifts
+    value: 3.88
+    tolerance: 0.39
+  criterion: The model of acq-shifts-condition on the test phase of Experiment 1. Reproduced when
+    the condition term has p < .05 with friendly higher and its F is within tolerance, and the
+    Condition x SPAI term has F within tolerance with the friendly-minus-unfriendly difference
+    growing with SPAI. Partially reproduced when the condition effect holds and the interaction
+    does not match.
+- id: test-shifts-roi
+  statement: In the test phase of both experiments participants show more attention shifts towards
+    the agents' bodies than towards their faces; in Experiment 1 this is the reverse of the
+    acquisition phase.
+  source: Results, Test phase, Gaze, paragraphs 1 and 2; Figure 5C and 5F; Table S5
+  quote: we again observed a significant main effect of the region of interest for our measure of
+    hyperscanning, F (1, 138) = 30.55, p < .001 ... participants now showed more shifts in visual
+    attention towards the virtual agents’ bodies than towards their faces/heads
+  statistics:
+  - about: Experiment 1, ROI main effect
+    test: LMM, F-test (type III, Satterthwaite)
+    statistic: F(1, 138) = 30.55
+    p: 0.001
+    p_relation: "<"
+  - about: Experiment 2, ROI main effect
+    test: LMM, F-test (type III, Satterthwaite)
+    statistic: F(1, 138) = 53.08
+    p: 0.001
+    p_relation: "<"
+  expected:
+  - quantity: Experiment 1 ROI F on test-phase shifts
+    value: 30.55
+    tolerance: 3.06
+  - quantity: Experiment 2 ROI F on test-phase shifts
+    value: 53.08
+    tolerance: 5.31
+  criterion: The ROI term of the test-phase shifts model of test-shifts-exp1, body higher, judged
+    as the header says in each experiment. With the code's count, every head entry from off the
+    agent is also a body entry, which favours the body; this is the paper's measure.
+- id: test-gaze-exp2-ns
+  statement: In the test phase of Experiment 2 the condition effect on dwell time is not
+    replicated, and only the ROI effect on attention shifts is significant.
+  source: Results, Test phase, Gaze, paragraph 2; Figure 5D; Tables S4 and S5
+  quote: In the second experiment, we could not replicate the main effect of condition on dwell
+    times, F (1, 138) = 1.28, p = .259
+  statistics:
+  - test: LMM, F-test (type III, Satterthwaite)
+    statistic: F(1, 138) = 1.28
+    p: 0.259
+  criterion: A claim of absence, judged on the test-phase dwell-time and shifts models of Experiment
+    2 at p < .05. Reproduced when no term other than the ROI term of the shifts model has p < .05;
+    not reproduced when any does. The condition F for dwell time (1.28) and every term are
+    reported.
+- id: dist-exp1-phase
+  statement: In Experiment 1 participants keep greater minimal distances from the agents' positions
+    in the test phase than from the same positions in the habituation phase.
+  source: Results, Test phase, Behavior, paragraph 1; Figure 6A and 6B; Table S6
+  quote: In Experiment 1, we observed a significant main effect of phase on the minimal interpersonal
+    distance, F (1, 138) = 30.75, p < .001
+  statistics:
+  - test: LMM, F-test (type III, Satterthwaite)
+    statistic: F(1, 138) = 30.75
+    p: 0.001
+    p_relation: "<"
+    n: 48 participants
+  expected:
+    quantity: Experiment 1 phase F on minimal distance
+    value: 30.75
+    tolerance: 3.08
+  criterion: The LMM distance ~ phase x Condition x SPAI (all terms) + (1 | VP), with the minimum
+    over the phase of the Euclidean distance (positions at 5 Hz) between the participant and each
+    agent's sitting position, per participant, phase (habituation, test) and condition
+    (plot_behavior.py, plot_interpersonal_distance_diff with dist "min"). Test higher, judged as
+    the header says.
+- id: dist-exp1-three-way
+  statement: In Experiment 1 phase, condition and social anxiety interact on minimal distance; in
+    the test phase participants with high social anxiety keep larger minimal distances from the
+    unfriendly than from the friendly agent.
+  source: Results, Test phase, Behavior, paragraph 1; Figure 6C and 6D; Table S6
+  quote: Importantly, we also observed a significant interaction effect involving phase, condition,
+    and trait social anxiety, F (1, 138) = 5.09, p = .026
+  statistics:
+  - test: LMM, F-test (type III, Satterthwaite)
+    statistic: F(1, 138) = 5.09
+    p: 0.026
+    n: 48 participants
+  expected:
+    quantity: Experiment 1 phase x condition x SPAI F
+    value: 5.09
+    tolerance: 0.51
+  criterion: The three-way term of the model of dist-exp1-phase, judged as the header says, with
+    the direction that the test-minus-habituation change for the unfriendly agent exceeds that for
+    the friendly agent more as SPAI rises (Figure 6C).
+- id: dist-exp1-phase-condition-ns
+  statement: In Experiment 1 the phase by condition interaction on minimal distance, the test the
+    Methods name for an effect of conditioning on behavior, is not significant.
+  source: Table S6; Methods, Statistical analyses, paragraph 5
+  inferred: The Results do not state this; the value is in Table S6 (Phase x Condition, F(1, 138) =
+    2.58, p = .111), and the Methods say this interaction would indicate an effect of the
+    conditioning.
+  statistics:
+  - test: LMM, F-test (type III, Satterthwaite)
+    statistic: F(1, 138) = 2.58
+    p: 0.111
+  criterion: A claim of absence, judged on the phase x condition term of the model of
+    dist-exp1-phase at p < .05. Reproduced when p >= .05; F and the direction are reported.
+- id: dist-exp2-condition
+  statement: In the test phase of Experiment 2 participants keep a greater minimal distance from the
+    unfriendly than from the friendly agent.
+  source: Results, Test phase, Behavior, paragraph 1; Figure 6E; Table S6
+  quote: we observed an effect of the agents’ previous behavior on the minimal distance that
+    participants maintained during the test phase of Experiment 2, F (1, 46) = 4.44, p = .041
+  statistics:
+  - test: LMM, F-test (type III, Satterthwaite)
+    statistic: F(1, 46) = 4.44
+    p: 0.041
+    n: 48 participants
+  expected:
+    quantity: Experiment 2 condition F on minimal distance
+    value: 4.44
+    tolerance: 0.44
+  criterion: The LMM distance ~ Condition + SPAI + Condition x SPAI + (1 | VP) on the minimum over
+    the test phase of the distance between participant and each moving agent (plot_behavior.py,
+    plot_interpersonal_distance, wave 2, only_visible False). Open detail that could change the
+    outcome, which samples enter. The Methods say every time point of the test phase; the code
+    keeps test-phase samples flagged with a visibility event and drops samples where both agents
+    are flagged at once. Readings (a) the code's selection; (b) every test-phase sample. Unfriendly
+    higher, judged as the header says under each reading.
+- id: dist-exp2-visible
+  statement: In Experiment 2 the effect is slightly stronger when only phases with the agents in
+    the participants' field of view are counted.
+  source: Results, Test phase, Behavior, paragraph 1; Figure 6F; Table S6
+  quote: This effect was slightly stronger when only taking into account phases where the virtual
+    agents were in the participants’ field of view, F (1, 46) = 5.66, p = .022
+  statistics:
+  - test: LMM, F-test (type III, Satterthwaite)
+    statistic: F(1, 46) = 5.66
+    p: 0.022
+    n: 48 participants
+  expected:
+    quantity: Experiment 2 condition F on minimal distance, agents visible
+    value: 5.66
+    tolerance: 0.57
+  criterion: The model of dist-exp2-condition on samples while the agent is in the field of view,
+    which the code selects by also dropping the events marked "Actor" (only_visible True). The
+    paper does not define visibility further; the dataset's own visibility marking is used.
+    Unfriendly higher, judged as the header says.
+- id: dist-exp2-spai-ns
+  statement: In Experiment 2 participants with higher social anxiety seem to keep a smaller minimal
+    distance from both agents, but the main effect of social anxiety is not significant, nor is the
+    interaction of condition and social anxiety.
+  source: Results, Test phase, Behavior, paragraph 1; Figure 6G; Table S6
+  quote: the main effect of social anxiety failed to reach statistical significance, F (1, 46) =
+    3.16, p = .082, η p 2 = .06, as did all other main or interaction effects
+  statistics:
+  - test: LMM, F-test (type III, Satterthwaite)
+    statistic: F(1, 46) = 3.16
+    p: 0.082
+  criterion: A claim of absence, judged on the SPAI and Condition x SPAI terms at p < .05. The
+    printed F(1, 46) = 3.16 is the visible-only model of Table S6 (footnote a); the model with all
+    samples gives F = 2.42, p = .127. Both models (of dist-exp2-condition and dist-exp2-visible)
+    are tested. Reproduced when neither term has p < .05 in either model; the SPAI slope sign is
+    reported.
+- id: room-time-ns
+  statement: In neither experiment does the conditioning, or social anxiety, affect the time
+    participants spend in the same room as each agent.
+  source: Results, Test phase, Behavior, paragraph 2; Figure S9A to S9D; Table S7
+  quote: In both experiments, we failed to observe effects of the social conditioning procedure on
+    the time participants spent in the same room with the different virtual agents
+  criterion: A claim of absence, judged on the Table S7 models at p < .05. Experiment 1, the LMM
+    duration ~ phase x Condition x SPAI + (1 | VP) on the time spent in each agent's room in the
+    habituation and test phases (plot_behavior.py, plot_time_rooms_agents_static_diff), without
+    the three participants the Methods exclude for missing event readouts (the code's list, 11,
+    55 and 63); Experiment 2, duration ~ Condition x SPAI + (1 | VP) on test-phase time in the
+    same room (plot_time_rooms_agents_dynamic). Reproduced when no term has p < .05; not
+    reproduced when any does.
+- id: fov-time-exp2
+  statement: In Experiment 2 the friendly agent tends to stay in the participants' field of view
+    longer than the unfriendly agent, but the difference is not significant.
+  source: Results, Test phase, Behavior, paragraph 2; Figure S9E; Table S7
+  quote: Although there was a tendency for the friendly agent to be present in participants’ field
+    of view for a longer duration than the unfriendly agent (see Fig. S10 E), this difference
+    failed to reach significance, F (1, 91) = 3.17, p = .078
+  statistics:
+  - test: LMM, F-test (type III, Satterthwaite)
+    statistic: F(1, 91) = 3.17
+    p: 0.078
+  expected:
+    quantity: Experiment 2 condition F on time in field of view
+    value: 3.17
+    tolerance: 0.32
+  criterion: The LMM duration ~ Condition x SPAI + (1 | VP) on the total test-phase time each agent
+    is in the field of view (plot_behavior.py, plot_time_test_look_agents_dynamic). The text cites
+    Fig. S10 E, but the panel is Figure S9E. Reproduced when the condition term has p >= .05, F
+    within tolerance and friendly higher; no SPAI term has p < .05 (Results, same paragraph).
+- id: clicks-exp1
+  statement: In the test phase of Experiment 1 participants try to interact with the friendly agent
+    more often than with the unfriendly agent, with no effect of social anxiety.
+  source: Results, Test phase, Behavior, paragraph 3; Figure S10; Table S8
+  quote: A significant main effect of the condition, F (1, 46) = 11.70, p = .001, η p 2 = .20,
+    indicated that participants tried to interact significantly more often with the friendly
+    agent than the unfriendly agent
+  statistics:
+  - test: LMM, F-test (type III, Satterthwaite)
+    statistic: F(1, 46) = 11.70
+    p: 0.001
+    n: 48 participants
+  expected:
+    quantity: Experiment 1 condition F on clicks
+    value: 11.70
+    tolerance: 1.17
+  criterion: The LMM click_count ~ Condition + SPAI + Condition x SPAI + (1 | VP) on the number of
+    test-phase clicks per participant and agent (plot_behavior.py, plot_clicks). Reproduced when
+    the condition term holds as the header says, friendly higher, and neither SPAI term has p <
+    .05. A participant with no click on an agent enters with a count of 0 (the code merges every
+    participant and agent pair and fills missing counts with 0), which gives the 96 rows that
+    the reported df (1, 46) imply.
+- id: supp-hr-phase
+  statement: In Experiment 1 heart rate is higher in the habituation than in the test phase, with
+    no difference between conditions in the test phase; in Experiment 2 the phase effect is not
+    significant.
+  source: Supplement, Supplementary Results, Physiology, paragraph 1; Table S9; Figure S11 (cited as Figure S12)
+  quote: Participants showed significantly higher heart rates during the habituation phase compared
+    to the test phase, F(1, 112.13) = 14.32, p < .001
+  statistics:
+  - about: Experiment 1, phase main effect
+    test: LMM, F-test
+    statistic: F(1, 112.13) = 14.32
+    p: 0.001
+    p_relation: "<"
+  - about: Experiment 1, test phase, friendly against unfriendly
+    test: post-hoc t-test
+    statistic: t(111.68) = 0.99
+    p: 0.324
+  - about: Experiment 2, phase main effect
+    test: LMM, F-test
+    statistic: F(1, 41) = 3.32
+    p: 0.076
+  expected:
+    quantity: Experiment 1 phase F on heart rate
+    value: 14.32
+    tolerance: 1.43
+  criterion: Experiment 1, the LMM heart rate ~ phase x Condition x SPAI + (1 | VP) on mean heart
+    rate while in each agent's room in the habituation and test phases, and the post-hoc contrast
+    of condition within the test phase (plot_physio.py, plot_physio_diff, Holm-adjusted
+    post_hoc); Experiment 2, heart rate ~ phase + (1 | VP) on habituation against test
+    (plot_physio_diff, wave 2). Reproduced when the Experiment 1 phase term holds as the header
+    says (habituation higher), the test-phase contrast has p >= .05, and the Experiment 2 phase
+    term has p >= .05.
+- id: supp-scl-phase
+  statement: Skin conductance level is higher in the test than in the habituation phase in both
+    experiments; in Experiment 1 phase interacts with social anxiety and the conditions do not
+    differ within the test phase, and in Experiment 2 condition
+    affects test-phase skin conductance only through a difference between the friendly agent's room
+    and being alone.
+  source: Supplement, Supplementary Results, Physiology, paragraphs 2 and 3; Table S10; Figure S11 (cited as Figure S12)
+  quote: Regarding skin conductance, there was also a significant main effect of phase in the first
+    experiment, F(1, 110.0) = 30.12, p < .001
+  statistics:
+  - about: Experiment 1, phase main effect
+    test: LMM, F-test
+    statistic: F(1, 110.0) = 30.12
+    p: 0.001
+    p_relation: "<"
+  - about: Experiment 1, test phase, friendly against unfriendly
+    test: post-hoc t-test
+    statistic: t(110.09) = 0.99
+    p: 0.326
+  - about: Experiment 1, phase x SPAI
+    test: LMM, F-test
+    statistic: F(1, 109.92) = 4.19
+    p: 0.043
+  - about: Experiment 2, phase main effect
+    test: LMM, F-test
+    statistic: F(1, 40) = 21.86
+    p: 0.001
+    p_relation: "<"
+  - about: Experiment 2, test-phase condition main effect
+    test: LMM, F-test
+    statistic: F(2, 76.09) = 3.49
+    p: 0.035
+  - about: Experiment 2, friendly agent's room against alone
+    test: post-hoc t-test
+    statistic: t(76.08) = -2.59
+    p: 0.034
+  - about: Experiment 2, friendly against unfriendly agent's room
+    test: post-hoc t-test
+    statistic: t(76.12) = 1.75
+    p: 0.168
+  expected:
+  - quantity: Experiment 1 phase F on skin conductance level
+    value: 30.12
+    tolerance: 3.01
+  - quantity: Experiment 1 phase x SPAI F
+    value: 4.19
+    tolerance: 0.42
+  - quantity: Experiment 2 phase F on skin conductance level
+    value: 21.86
+    tolerance: 2.19
+  - quantity: Experiment 2 test-phase condition F
+    value: 3.49
+    tolerance: 0.35
+  criterion: The models of supp-hr-phase on skin conductance level; for Experiment 2 also the
+    test-phase LMM skin conductance ~ Condition (alone, friendly, unfriendly) x SPAI + (1 | VP)
+    with Holm-adjusted post-hoc contrasts (plot_physio_diff, wave 2). Reproduced when both phase
+    effects hold (test higher), the Experiment 1 phase x SPAI term holds, the Experiment 1
+    test-phase contrast of condition has p >= .05, and in Experiment 2 the
+    condition term holds with friendly against alone significant and friendly against unfriendly
+    not; partially reproduced when the two phase effects hold and the rest does not.
+- id: supp-pupil-phase
+  statement: Pupils are wider in the test than in the habituation phase of Experiment 2; no other
+    effect on average pupil diameter is significant.
+  source: Supplement, Supplementary Results, Physiology, paragraph 4; Table S11; Figure S11 (cited as Figure S12)
+  quote: For pupil diameter, we only found a significant main effect of phase in the second
+    experiment, F(1, 45) = 25.89, p < .001
+  statistics:
+  - test: LMM, F-test
+    statistic: F(1, 45) = 25.89
+    p: 0.001
+    p_relation: "<"
+  expected:
+    quantity: Experiment 2 phase F on pupil diameter
+    value: 25.89
+    tolerance: 2.59
+  criterion: The models of supp-hr-phase and supp-scl-phase on pupil diameter. Reproduced when the
+    Experiment 2 phase term holds as the header says (test wider) and no other term of the
+    Experiment 1 and Experiment 2 pupil models has p < .05.
+checks:
+- date: 2026-12-21
+  kind: agent
+  model: claude-opus-5-5
+  ready: true
+  changes:
+  - Header. It listed Figures S1 to S12 and Tables S1 to S12; the supplement prints Figures S1 to S11 and Tables S1 to S11, and the figure the text cites as S12 (test-phase physiology) is printed as Figure S11. Header and the sources of supp-hr-phase, supp-scl-phase and supp-pupil-phase corrected.
+  - acq-hr-exp1, acq-hr-exp2. The criteria accepted either the code's per-time-point OLS (reading a) or a repeated-measures model (reading b). The Methods say repeated-measures ANCOVA and the code does not fit one ("(1|VP)" in statsmodels OLS is not a random effect, checked in plot_physio.py, perform_rmANCOVA); where Methods and code disagree the protocol follows the Methods, so (b) is now judged and (a) shown as a variant.
+  - acq-scr-none, acq-physio-no-spai. Absence was judged on reading (a), the code; the protocol judges absence on the paper's test as written, which the Methods give as a repeated-measures ANCOVA, so (b) is now judged and (a) shown. For skin conductance, how a participant left with one interaction enters is named.
+  - acq-pupil. The statement and criterion required a cluster spanning almost the whole interaction in both experiments; the paper says this of Experiment 1 only and reports a condition effect without extent for Experiment 2. Statement and criterion now follow the paper; the more-than-half threshold for "almost the whole" is named as a choice the paper does not make.
+  - test-shifts-roi. The statement called the Experiment 2 test-phase body preference the reverse of the acquisition phase; Experiment 2 had no ROI effect on shifts in the acquisition phase (Table S3, F = 1.12, p = .291), and the paper says "in contrast to the acquisition phase" for Experiment 1 only. Restricted to Experiment 1.
+  - dist-exp2-spai-ns. The statement said no other effect is significant, which contradicts dist-exp2-condition; the paper's "all other main or interaction effects" leaves out the condition effect it has just reported. Now names the condition by SPAI interaction, as the criterion tests.
+  - clicks-exp1. The criterion said the code leaves out participant and agent pairs without clicks and named this as an open detail; plot_clicks merges every pair and fills missing counts with 0, which also fits df (1, 46). The open detail is removed and pairs without clicks enter as 0.
+  - supp-scl-phase. Added the Experiment 1 test-phase post-hoc contrast of condition, t(110.09) = 0.99, p = .326, which the supplement reports in the same paragraph, to the statement, statistics and criterion.
+  - Open. The paper says its analysis code is on OSF (osf.io/mc85y), but the project holds only the folders Demo-Video, Aggregated Data, Preprint and Supplementary Material (file names listed, no file opened). The criteria take many details (windows, event selections, the SPAI z-scoring, the shift count, the Experiment 2 visibility selection) from github.com/sabrinagado/virtualvisit (commit 67bbbad), the first author's repository, which the paper does not link. The details checked here match that code, but the protocol names only code the paper links; whether this repository may settle details the Methods leave open is not settled here.
+  - Open. physio-data-quality uses tolerances of 10% of each reported SD, a choice the paper does not make; kept, since the protocol default (10% of a mean near 99%) could not fail.
+  - Open. The Discussion says the unfriendly agent was rated least likeable and drew more fear and anger than the neutral agent; the paper reports no test against the neutral or unknown agent (Table S1 compares friendly and unfriendly only; Figure S8 brackets without values), so no claim was added.
