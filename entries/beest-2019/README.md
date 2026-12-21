@@ -44,10 +44,13 @@ sites, cells and windows against the paper; units and ranges of every variable u
 the per-hemisphere regressions against the pixel counts of the bins; the cell positions in mm
 against the pixel positions at 764 pixels per mm; the raw-image and cell files naming the same
 mice and dates; the example hemisphere's regression recomputed from its pixels; duplicate
-penetrations (none). No file holds time series, so no clock could be checked.
+penetrations (none); the dataset's descriptor (PDF) and the deposited code lines the analysis
+cites, printed in the notebook; the field-sign patches behind the V1 stand-in of the example
+session, and which deposited mouse that unnamed session most resembles. No file holds time
+series, so no clock could be checked.
 
-- `reproduce_beest_2019.ipynb`: the analysis, about 12 minutes; the wide-field refit takes 3.5 of
-  them and 3.4 GB of memory.
+- `reproduce_beest_2019.ipynb`: the analysis, about 20 minutes; the wide-field refit takes 2 to 4
+  of them and 3.5 GB of memory, and the full bootstrap variant of fig4e about 5.
 - `focea.py`: streaming the files, r-eccentricity, the electrophysiology site selection, the
   equation 13 fit and scatter measures, the cell and raw-image window pRFs, and the pRF fit of the
   example session. Other notebooks on this dataset can import it.
