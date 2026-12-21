@@ -10,7 +10,7 @@ morphology values, and one pooled row per gene for the in situ hybridization.
 |---|---|
 | Morphology: soma area, Sholl analysis, spine density, ShuTu segment densities (Figure 1, Fig. 1 supplement 1C) | Reproduced |
 | Spine area distributions (KS test) | Partially reproduced: D is 0.249, not 0.19 |
-| Spine density profile is unimodal | Partially reproduced: the profiles rise and fall, but each has a second local maximum in 10 um bins (not reproduced proposed, as the criterion's rule gives) |
+| Spine density profile is unimodal | Not reproduced: the profiles rise and fall, but each has a second local maximum in 10 um bins above half the main one, which the criterion's rule counts against unimodality; the second maxima are small |
 | ShuTu surface areas and volumes | Blocked: data missing |
 | Surface area from capacitance | Reproduced (the ShuTu comparison not tested) |
 | Passive properties (Table 1) | Not reproduced: two deposited 40 C input resistances are ten times the value their tau and Cm give |
@@ -22,7 +22,7 @@ morphology values, and one pooled row per gene for the in situ hybridization.
 | Potassium currents (Figure 6) | Reproduced |
 | In situ hybridization (Figure 7, three claims) | Blocked: no per-bird values |
 | Zebra finch KCNC3 and Kv3.1b identities (NCBI RefSeq) | Reproduced; the KCNC3 identity rests on an assumption (a BLAST-like local alignment) |
-| KCNC1L paralog across genomes (NCBI Gene and RefSeq) | Reproduced for the parts run here (reciprocal best alignments in ten species and the legend's loci), resting on an assumption; presence supported, absence not tested, so partially reproduced proposed |
+| KCNC1L paralog across genomes (NCBI Gene and RefSeq) | Partially reproduced, resting on an assumption: presence supported by reciprocal best alignments in ten species and the legend's loci; absence not tested |
 | AUT5 (Figure 8) | Reproduced for half-width, repolarization and spike counts; peak, threshold and AHP blocked |
 
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the reasoning

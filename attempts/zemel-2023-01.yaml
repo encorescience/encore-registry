@@ -94,7 +94,7 @@ outcomes:
     below 1 um2), so significance and direction hold. At these sample sizes the paper's p = 7.8e-16
     corresponds to D = 0.157, so its D and p do not agree with each other either.
 - claim: figs1e-spine-density-profile
-  outcome: partially_reproduced
+  outcome: not_reproduced
   notebook: reproduce_zemel_2023.ipynb
   output: claim:figs1e-spine-density-profile
   notes: In 10 um bins both profiles are low near the soma (RA 0.100, AId 0.262 spines/um), peak (RA
@@ -105,7 +105,9 @@ outcomes:
     increasing distance before averaging over runs gives the same (RA 0.444 at 50 um; AId 0.675 at
     90 um and 0.537 at 120 um). Only variants that depart from the criterion pass, 20 um bins
     (reading 3) or a 10% prominence rule (reading 4). The rise and fall hold, the single maximum as
-    the criterion defines it does not, so the claim holds in part. Question for the paper's
+    the criterion defines it does not, and the criterion's rule decides the outcome. The second
+    maxima are small (the RA bump at 120 um is 0.006 to 0.015 above its neighbours), so a reader
+    judging the figure by eye could call the profiles unimodal. Question for the paper's
     authors. How were the average profiles of Figure 1, figure supplement 1E computed (per branch
     or over points, binned or smoothed, over what width)?
   deviations:
@@ -116,16 +118,6 @@ outcomes:
     and 2). A run of equal bins counts once. Readings 3 (20 um bins) and 4 (10% prominence) depart
     from the criterion and are shown as variants; both give a single maximum. A per-run average is
     shown as a further variant.
-  proposed:
-    outcome: not_reproduced
-    reason: The criterion says a second local maximum higher than half the main one makes the claim
-      not reproduced, and it defines no partial outcome. Under its 10 um bins (readings 1 and 2) both
-      cell types have such a maximum away from the main peak, RA 0.258 at 120 um (main 0.452 at 70
-      um) and AId 0.682 at 90 um and 0.599 at 110 um (main 0.805 at 50 um), and the per-run average
-      has them too (AId 0.675 at 90 um). These do not depend on the RA 50 um bin, which is a maximum
-      by 0.00005. The rise and fall the claim also states hold, but the criterion decides the
-      outcome, as for table1-passive-minor-differences. The second verification round gave not
-      reproduced on these grounds, and this attempt agrees.
 - claim: supp1-shutu-surface-areas
   outcome: blocked
   blocked_by: data_missing
@@ -510,7 +502,7 @@ outcomes:
   - The zebra finch Kv3.1b isoform is taken to be the 585 aa isoform X2, the one of human Kv3.1b's
     length; the paper does not name the accession.
 - claim: genomics-kcnc1l-paralog
-  outcome: reproduced
+  outcome: partially_reproduced
   assumed: true
   notebook: reproduce_zemel_2023.ipynb
   output: claim:genomics-kcnc1l-paralog
@@ -542,17 +534,8 @@ outcomes:
     KCNC1L, and two songbirds, two mammals, an amphibian and a fish where it reports none. The
     claim was taken as reproduced when the KCNC1L loci are reciprocal best matches in the first
     group, no gene of the second aligns back to KCNC1L, and KCNC1L's best human match is KCNC1. The
-    second verification round found this rule reasonable for presence but not for absence.
-  proposed:
-    outcome: partially_reproduced
-    reason: The presence half holds. The three annotated KCNC1L loci are reciprocal best matches
-      (2098 to 2188), each one's best human match is KCNC1, each is 39 to 40% identical to its own
-      species' KCNC1, and the 8 of the legend's other 12 loci that have a RefSeq protein all align
-      best with KCNC1L (2120 to 2290 against at most 892 for any other Kv3). The absence half is not
-      tested. A search of NCBI genes named as KCNC cannot show that a gene is missing from a genome;
-      the paper bases absence on synteny and on songbird genome regions without sequence gaps,
-      which this attempt does not repeat. The second verification round gave partially reproduced
-      on these grounds, and this attempt agrees.
+    second verification round found this rule reasonable for presence but not for absence, so
+    only the presence half is counted and the outcome is partial.
 - claim: fig8a-aut5-rapn-spike
   outcome: reproduced
   notebook: reproduce_zemel_2023.ipynb
@@ -1261,3 +1244,43 @@ verifications:
       the error shows in the same sheet through Cm = tau/Rin.
     response: Raised from major to critical, as the verifier gave it, since the data are filed under
       the wrong label with nothing in the sheet showing it.
+- date: '2026-12-21'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: The two outcome changes proposed after round 2 (figs1e-spine-density-profile and
+    genomics-kcnc1l-paralog), with the re-executed notebook, the helper module, the claims file, the
+    attempt record and the paper. Its report is transcripts/zemel-2023/verifier-3-report.md. It reported
+    two notes on the claims file without asking for a correction, one that the half-height rule of
+    figs1e-spine-density-profile is the claims file's own choice and stricter than a judgement by eye,
+    and one that genomics-kcnc1l-paralog has no criterion, so its outcome is a judgment. Neither is a
+    place where the claims file misreads the paper, so no question for a reader was raised.
+  results:
+  - claim: figs1e-spine-density-profile
+    agrees: true
+    outcome: not_reproduced
+    reason: The numbers come from the data and the criterion is applied as written. Its rule says "a
+      second local maximum higher than half the main one makes it not reproduced" and defines no
+      partial outcome. RA has 0.258 at 120 um, above 0.252 at 110 um and 0.243 at 130 um and above half
+      the main 0.452 at 70 um. AId has 0.682 at 90 um and 0.599 at 110 um, against a main 0.805 at 50
+      um. The per-run average leaves AId 0.675 at 90 um and 0.537 at 120 um. None of this depends on the
+      RA 50 um bin, and the 10 um bin is the one the claims file names. The second maxima are small, and
+      a reader judging the figure by eye could well call these profiles unimodal, so the outcome follows
+      from how strict the claims file's rule is more than from a clear difference from the paper. The
+      sheet has no branch column, which does not change the outcome under the criterion.
+    response: Changed from partially reproduced to not reproduced and the proposal removed. The
+      conclusion, the notes, the Summary and the README now give not reproduced, and say the second
+      maxima are small and that the outcome rests on the strictness of the half-height rule.
+  - claim: genomics-kcnc1l-paralog
+    agrees: true
+    outcome: partially_reproduced
+    reason: The presence half is supported (cells 130 and 131). The three named loci are reciprocal best
+      matches (2098 to 2188), each one's best human match is KCNC1, each is 39.0 to 40.1% identical to
+      its own species' KCNC1, and the 8 of the legend's other 12 loci with a RefSeq protein all align
+      best with a KCNC1L protein. The anole support is weak. The absence half is not tested. A search of
+      genes NCBI names as KCNC cannot show that a gene is missing, the paper bases absence on synteny and
+      on songbird genome regions without sequence gaps, which the attempt does not repeat, and the
+      species of absence were picked by the attempt. The claims file gives no criterion, so
+      partially reproduced is a judgment, and the right one when only the presence part was tested. The
+      assumed flag should stay.
+    response: Changed from reproduced to partially reproduced and the proposal removed; assumed stays
+      true. The conclusion, the Summary and the README now give partially reproduced.
