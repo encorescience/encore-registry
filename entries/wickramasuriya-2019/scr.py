@@ -17,7 +17,9 @@ Where each parameter comes from:
 - x1(0) = 0 and an estimated initial phasic level y0: Methods 1.2.1. y0 is profiled out by
   least squares at every step (an implementation choice that gives the least-squares y0).
 - p of the lp penalty (readings 1 and 0.5; p = 1 is the claims header's standard
-  choice), 10 random tau initialisations, at most 30 GCV-FOCUSS+ steps when warm-started, stopping of the coordinate descent
+  choice, assumed; Methods 1.2.2 calls the u step "a sparse recovery problem with a
+  constrained convex optimization formulation", which holds for p >= 1, as the reader's
+  answer to the attempt's question notes), 10 random tau initialisations, at most 30 GCV-FOCUSS+ steps when warm-started, stopping of the coordinate descent
   when tau changes by less than 1e-4 s (at most 30 rounds), the FOCUSS+ lambda_max of 1e-3 and
   the IRLS stopping rule: not given by the paper; standard choices, named in the claims
   header as choices the outcomes rest on.
@@ -32,6 +34,8 @@ import hashlib
 import io
 import os
 import json
+import time
+import urllib.error
 import urllib.request
 
 import cvxopt as cv
@@ -57,10 +61,24 @@ SUBJECTS = list(range(1, 21))
 PAPER_SUBJECTS = [1, 5, 8, 9, 12, 16]  # Table 1, participants 1 to 6
 
 
+def retry(fn, tries=5):
+    """Call fn, trying again after a server error (PhysioNet gives occasional 502s)."""
+    for k in range(tries):
+        try:
+            return fn()
+        except Exception as e:
+            code = getattr(e, "code", None) or getattr(getattr(e, "response", None), "status_code", None)
+            if k == tries - 1 or not (isinstance(code, int) and code >= 500):
+                raise
+            time.sleep(5 * (k + 1))
+
+
 def read_bytes(path, sha256=None):
     """Read one file of the pinned version whole and check its SHA-256 when one is given."""
-    with urllib.request.urlopen(BASE + path) as r:
-        data = r.read()
+    def get():
+        with urllib.request.urlopen(BASE + path) as r:
+            return r.read()
+    data = retry(get)
     digest = hashlib.sha256(data).hexdigest()
     if sha256 is not None and digest != sha256:
         raise ValueError(f"{path}: SHA-256 {digest} differs from the list's {sha256}")
@@ -93,8 +111,8 @@ def load_subject(s, sums):
     digests = {}
     for ext in ("hea", "dat", "atr"):
         _, digests[f"{name}.{ext}"] = read_bytes(f"{name}.{ext}", sums[f"{name}.{ext}"])
-    rec = wfdb.rdrecord(name, pn_dir=PN_DIR)
-    ann = wfdb.rdann(name, "atr", pn_dir=PN_DIR)
+    rec = retry(lambda: wfdb.rdrecord(name, pn_dir=PN_DIR))
+    ann = retry(lambda: wfdb.rdann(name, "atr", pn_dir=PN_DIR))
     sig = {n: rec.p_signal[:, i] for i, n in enumerate(rec.sig_name)}
     return dict(subject=s, fs=rec.fs, units=dict(zip(rec.sig_name, rec.units)), n=rec.sig_len,
                 eda=sig["EDA"], acc=np.c_[sig["ax"], sig["ay"], sig["az"]], temp=sig["temp"],
