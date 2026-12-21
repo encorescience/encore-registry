@@ -804,3 +804,69 @@ def r2_lm(y, x, seed, num_warmup=1000, num_samples=1000, num_chains=4):
     mcmc = _R2_MCMC[k]
     mcmc.run(jax.random.PRNGKey(seed), jnp.asarray(zscore(x)), jnp.asarray(zscore(y)))
     return np.asarray(mcmc.get_samples()["slope"])
+
+
+def r2_eta(K, location=0.5, what="mean"):
+    """eta of rstanarm's R2(location, what) prior, R2 ~ beta(K / 2, eta) (rstanarm make_eta).
+    rstanarm gives no mode for K <= 2."""
+    h = K / 2
+    if what == "mode":
+        if K <= 2:
+            raise ValueError("R2 has no mode with K <= 2")
+        return (h - 1 - location * h + location * 2) / location
+    return (h - location * h) / location
+
+
+_R2M_MCMC = {}
+
+
+def r2_lm_multi(y, X, names, seed, what="mean", location=0.5, num_warmup=1000, num_samples=1000,
+                num_chains=4):
+    """Slopes of y ~ 1 + X under rstanarm's stan_lm with prior R2(location, what), for any number K
+    of predictors (the code's validation model, 04_analysis.R 1.1, is stan_lm(iAUC ~ age +
+    height * weight, prior = R2(location = 0.5)), whose `what` defaults to "mode"). rstanarm's
+    parameterisation: with the centred predictors written as Q* R* (QR, Q*'Q* = (N - 1) I),
+    theta = sqrt(R2) u sigma_y with u uniform on the unit sphere and R2 ~ beta(K / 2, eta), the
+    residual sd sigma_y sqrt(1 - R2), Jeffreys' prior on sigma_y and a flat intercept; the slopes
+    are R*^-1 theta. The vector r = sqrt(R2) u then has density proportional to
+    (1 - |r|^2)^(eta - 1) on the unit ball; it is sampled as r = v / sqrt(1 + |v|^2), under which v
+    has density proportional to (1 + |v|^2)^-(eta + K / 2). For K = 1 this is r2_lm's model. Fitted
+    on z-scored y and predictors (the model is invariant to their scale) and returned on the
+    original scale; NUTS, 4 chains of 1000 warmup and 1000 draws. Returns a DataFrame of draws."""
+    import jax
+    import jax.numpy as jnp
+    import numpyro
+    import numpyro.distributions as dist
+    from numpyro.distributions import constraints
+    from numpyro.infer import MCMC, NUTS
+
+    y = np.asarray(y, float)
+    X = np.asarray(X, float).reshape(len(y), -1)
+    n, K = X.shape
+    sy, sx = y.std(ddof=1), X.std(axis=0, ddof=1)
+    Xs = (X - X.mean(axis=0)) / sx
+    Q, R = np.linalg.qr(Xs)
+    Qs, Rs = Q * np.sqrt(n - 1), R / np.sqrt(n - 1)
+    eta = r2_eta(K, location, what)
+
+    def model(Qs, yz, eta):
+        v = numpyro.sample("v", dist.ImproperUniform(constraints.real_vector, (), (K,)))
+        s2 = 1 + jnp.sum(v ** 2)
+        numpyro.factor("prior_v", -(eta + K / 2) * jnp.log(s2))
+        log_sy = numpyro.sample("log_sy", dist.ImproperUniform(constraints.real, (), ()))
+        a = numpyro.sample("a", dist.ImproperUniform(constraints.real, (), ()))
+        s = jnp.exp(log_sy)
+        theta = v / jnp.sqrt(s2) * s
+        numpyro.deterministic("theta", theta)
+        numpyro.sample("y", dist.Normal(a + Qs @ theta, s / jnp.sqrt(s2)), obs=yz)
+
+    key = (n, K, num_warmup, num_samples, num_chains)
+    if key not in _R2M_MCMC:
+        _R2M_MCMC[key] = MCMC(NUTS(model), num_warmup=num_warmup, num_samples=num_samples,
+                              num_chains=num_chains, chain_method="parallel", progress_bar=False,
+                              jit_model_args=True)
+    mcmc = _R2M_MCMC[key]
+    mcmc.run(jax.random.PRNGKey(seed), jnp.asarray(Qs), jnp.asarray(zscore(y)), float(eta))
+    theta = np.asarray(mcmc.get_samples()["theta"])
+    slopes = np.linalg.solve(Rs, theta.T).T * sy / sx
+    return pd.DataFrame(slopes, columns=names)

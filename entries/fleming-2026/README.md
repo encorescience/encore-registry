@@ -39,7 +39,7 @@ The four validation claims use OSF:rcusg as an outside input (`data: with_inputs
 details the claims file leaves open are taken from the authors' code in the zip: the end of the
 2 h glucose window, the definition of a win for win-stay, the attention rule, each model's initial
 Q, the trial index and random effects of the affect models, and the questionnaire scoring; the
-notebook prints the excerpts of the code it follows. Stan and rstanarm are replaced by NumPyro and a Gibbs
+notebook prints the excerpts of the code it follows (cell 5). Stan and rstanarm are replaced by NumPyro and a Gibbs
 sampler with the same likelihoods and priors. The attempt record, with the reasons and the
 differences from the paper's method, is
 [`attempts/fleming-2026-01.yaml`](../../attempts/fleming-2026-01.yaml).
@@ -49,7 +49,9 @@ counts; the reward rate of each symbol against the Methods' probabilities; quest
 bounds; the start of each CGM series against the scheduled start and the reported CGM time; the
 exclusions against the key.
 
-- `reproduce_fleming_2026.ipynb`: the analysis. It took 37 minutes in round 1; on the slower
-  runner of the revision the same model fits took about three times as long (see the record).
+- `reproduce_fleming_2026.ipynb`: the analysis. Its last cell prints the run time and peak memory:
+  44.8 minutes in the run verified in round 2 and 81.0 in the revision after it, on a slower runner, almost all
+  of it in the learning model and mixed model fits. The run times printed for each fit cover only
+  the start of the sampling (JAX returns before the draws are computed).
 - `glucose_rl.py`: loading the zips, the glucose, task and questionnaire measures, the learning
   model in NumPyro, and the regressions. Other notebooks on this project can import it.
