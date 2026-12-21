@@ -116,24 +116,33 @@ outcomes:
   seed_sensitive: true
   notebook: reproduce_gado_2025.ipynb
   output: claim:acq-hr-exp1
-  notes: Under the repeated-measures model (reading b) and the claim's seed, two condition clusters are
-    significant, 0.8 to 1.9 s (11 samples, p = .038, unfriendly above friendly) and 3.2 to 4.7 s (15 samples,
-    p = .014, unfriendly below), with the 95th percentile of the null at 10 samples. The number of significant
-    condition clusters under the claim's seed and the seed plus 1000, 2000, 3000 and 4000 is 2, 1, 1, 2 and 1.
-    Under three of the five seeds only the deceleration cluster is significant, which would make the claim
-    partially reproduced; the five reruns under the seed of acq-physio-no-spai all give p = .051 for the early
-    cluster. Its p sits at .05. With 10,000 permutations it is .052 under the claim's seed and .046, .049, .048 and
-    .048 under the others; over all 50,000, p computed as the code does is .049 (P of a null cluster at least as
-    long .055, longer .042). The deceleration cluster has p < .05 in every run (.013 to .017 with 10,000). The
-    code's OLS model (reading a) gives clusters at 0.8 to 1.8 s (p = .045, and .041 with 10,000 permutations) and
-    3.3 to 4.6 s (p = .016). The unfriendly minus friendly heart rate peaks at 2.24 bpm near 1 s and falls to -1.70
-    bpm near 4 s. 42 participants, one with the unfriendly trace ending at 4.4 s.
+  notes: Under the repeated-measures model (reading b), the claim's seed and the criterion's rule (a cluster is
+    significant when its length exceeds the 95th percentile of the null), two condition clusters are significant,
+    0.8 to 1.9 s (11 samples, unfriendly above friendly) and 3.2 to 4.7 s (15 samples, unfriendly below), with the
+    95th percentile at 10.0 samples. Under the seed plus 1000, 2000, 3000 and 4000 the 95th percentile is 11, 12, 11
+    and 12, and only the deceleration cluster is significant (significant condition clusters 2, 1, 1, 1, 1), which
+    would make the claim partially reproduced. Every more precise estimate puts the 95th percentile at 11.0, which the
+    early cluster does not exceed, the pooled 5,000 and 50,000 permutations and each of five runs with 10,000; the
+    five reruns of acq-physio-no-spai also give only the deceleration cluster. The paper's code decides instead on
+    1 - percentileofscore/100 < .05, with ties at half weight (scipy's default, shown in cell provenance). By that
+    rule the early cluster has p = .038 under the claim's seed and is significant under 2 of the five seeds (2, 1, 1,
+    2, 1 clusters); with 10,000 permutations its p is .052 under the claim's seed and .046, .049, .048 and .048 under
+    the others; over all 50,000 it is .049 (P of a null cluster at least as long .055, longer .042). The deceleration
+    cluster is significant in every run under both rules (code's p .013 to .017 with 10,000). The code's OLS model
+    (reading a) gives an early cluster of 10 samples at 0.8 to 1.8 s, not above the critical length of 10.0 with
+    1000 permutations (code's p = .045) and above 9.0 with 10,000 (p = .041), and a cluster at 3.3 to 4.6 s
+    (p = .016). The unfriendly minus friendly heart rate peaks at 2.24 bpm near 1 s and falls to -1.70 bpm near 4 s.
+    42 participants, one with the unfriendly trace ending at 4.4 s.
   deviations:
   - The per-time-point test is the repeated-measures ANCOVA the Methods name, computed in closed form on complete
     pairs. The code's OLS with the participant number as a numeric regressor is shown as a variant.
   - Permutations are drawn with the claim's seed; the paper's draws are unknown, and the first cluster sits at
     the edge of significance. The outcome is the one under the claim's seed with the criterion's 1000
-    permutations; runs with 10,000 permutations are shown to estimate the early cluster's p more precisely.
+    permutations; runs with 10,000 permutations are shown to estimate the critical length more precisely.
+  - Significance follows the criterion, a length above the 95th percentile of the null (numpy's linear
+    interpolation). The paper's code (plot_physio.py, lines 285 and 286 at commit 67bbbad) keeps clusters with
+    1 - percentileofscore(null, length)/100 < .05; that rule is shown beside it for every cluster test and gives the
+    same outcome under every claim's own seed.
 - claim: acq-hr-exp2
   outcome: reproduced
   notebook: reproduce_gado_2025.ipynb
@@ -166,7 +175,9 @@ outcomes:
     interactions with at least one skin conductance response; the friendly and unfriendly rows of eda.csv without
     a trace (31 and 33) have no response count and 0 usable data. The legend's N of 37 and 41 is the number of
     participants in eda_interaction.csv after the exclusion. With about 17 participants the test has little
-    power; the unfriendly mean is below the friendly one in both experiments. Variants. The code's OLS finds no cluster in Experiment 1 and a
+    power; the unfriendly mean is below the friendly one in both experiments. The criterion says the code's check
+    gives the legend's N; in the data it does not, and a reader is asked about this in questions/gado-2025.yaml (the
+    check is applied as the criterion says, so the outcome is the same either way). Variants. The code's OLS finds no cluster in Experiment 1 and a
     condition cluster at 3.6 to 4.7 s in Experiment 2 with p = .069. The per-time-point LMM with every
     interaction (34 and 31 participants, 200 permutations) finds a condition cluster at 3.7 to 4.6 s in
     Experiment 2 with p = .10. In both the unfriendly mean is lower.
@@ -193,10 +204,11 @@ outcomes:
     lacks 0 and 1, and 7 and 6 fall under 75%. The ECG and EDA means match to two decimals, with SDs 3.64,
     0.92, 3.42 and 3.75 as printed. The pupil Proportion column gives 96.91% (SD 1.43) and 95.85% (SD 1.00),
     against 89.81% and 88.23%. The paper's code printed 88.23% (SD 3.09) for Experiment 2 with the same
-    computation (physio.ipynb output), so the deposited column differs from the one the paper used. Other
+    computation (physio.ipynb at commit 67bbbad, printed in cell provenance), so the deposited column differs from the
+    one the paper used. Other
     selections of phase rows (every row, with interactions, with acquisition, with both) give 96.05% to 96.72%;
-    no row is under 75%; the 50 Hz samples the Methods' definition needs are not in the dataset. Earlier versions
-    of pupil.csv have no Proportion column.
+    no row is under 75%; the 50 Hz samples the Methods' definition needs are not in the dataset. Versions 1 and 2
+    of pupil.csv have no Proportion column (cell provenance).
   deviations:
   - Participants absent from hr.csv or eda.csv are counted as excluded. The 5 and 4 absent from hr.csv (IDs 7,
     22, 56, 61, 64 and 11, 17, 44, 47) are absent from hr_interaction.csv too, are present in eda.csv and
@@ -319,7 +331,8 @@ outcomes:
     = 4.44, p = .041, minimal distance 1.05 m from the unfriendly against 0.84 m from the friendly agent. Reading
     (b), every test-phase sample, gives F(1, 92) = 0.51, p = .478 (0.80 against 0.76 m), not significant. The
     effect holds under one of the two readings, so the claim is partially reproduced. It depends on leaving out
-    the 13930 samples in which both agents are flagged as visible at once. What is open is which samples enter.
+    13930 visibility-flagged samples, 13926 in which the friendly and unfriendly agents are flagged as visible at
+    once (2 of them with the neutral agent too) and 4 with the neutral agent alone. What is open is which samples enter.
     The Methods (Measures, Behavior) say the distance is computed for every time point of the test phase.
     plot_interpersonal_distance keeps only samples flagged with a visibility event and drops those where both
     agents are flagged at once. The question is recorded for the paper's authors; a question to a reader asks
@@ -417,7 +430,7 @@ findings:
     (SD 3.09), and the paper's code printed 88.23% for Experiment 2. The pupil diameters themselves give the
     supplement's statistics. No other selection of phase rows (every row, with interactions, with acquisition)
     gives less than 96.05%, and no row is under 75%. Earlier versions of pupil.csv (1 and 2) have no Proportion
-    column.
+    column. The code's printed value and the earlier versions' columns are shown in cell provenance.
   notebook: reproduce_gado_2025.ipynb
   output: finding-pupil-usable
 - kind: selection_undocumented
@@ -427,7 +440,9 @@ findings:
     response. The friendly and unfriendly interactions without a trace there (31 in Experiment 1, 33 in
     Experiment 2) are rows of eda.csv with no response count, 0 usable data and 0 duration; every interaction
     with a trace has at least one response. After the exclusion for less than 75% usable EDA this leaves a
-    friendly or unfriendly trace for 34 and 31 participants, and both for 17 and 18. The files do not say that the
+    friendly or unfriendly trace for 34 and 31 participants, and both for 17 and 18 in the file as deposited (17 and
+    16 in the cluster test, after the code's response check drops 2 more interactions in Experiment 2). The files do
+    not say that the
     traces were selected. The Figure 3 legend's N of 37 and 41 is the number of participants in the file after the
     exclusion, whatever interactions they have.
   notebook: reproduce_gado_2025.ipynb
@@ -437,8 +452,8 @@ findings:
   statement: The aggregated tables have no codebook. Column meanings must be inferred from the paper's code.
     The heart-rate change during interactions is in a column named ECG, and Switches, Proportion and the event
     names have no stated definition. Gaze Proportion is Number over a window of 6 s per interaction and, for the
-    acquisition and test phases, over windows shorter than the phase durations in events.csv (on average 0.67 and
-    0.94 of them in Experiment 1). Participants excluded for physiology are partly absent from hr.csv, eda.csv and
+    acquisition phase over windows shorter than its durations in events.csv (0.55 to 0.88 of them), and for the test
+    phase over windows of 0.85 to 1.04 times its durations (0.94 on average). Participants excluded for physiology are partly absent from hr.csv, eda.csv and
     the interaction files and partly present, with no note of which and no reason.
   notebook: reproduce_gado_2025.ipynb
   output: sanity
@@ -706,4 +721,246 @@ verifications:
     agrees: true
     outcome: reproduced
     reason: Cell 88, Exp 2 phase F = 25.89 (test wider); the smallest p of any other term is .089.
+    response: No change.
+- date: '2026-12-21'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 2. The full executed notebook after the round-1 revision, with its conclusions and summary, the
+    helper module vsc.py, the claims file and this record. Its report is transcripts/gado-2025/verifier-2-report.md.
+    Other points of the report. The Summary, README and finding 2 said "both interactions for only 17 and 18
+    participants"; they now say this is the file as deposited and that the judged test runs on 17 and 16, after the
+    code's check drops 2 more interactions. Cell 13 and finding 3 said the gaze windows are shorter than the phase
+    durations; for the test phase the ratio runs from 0.85 to 1.04, and both now say so. Cell 45 said that under
+    other draws the early heart-rate cluster is not significant; the conclusion is rewritten (acq-hr-exp1). Critical
+    findings. No finding is rated critical, and the verifier reviewed none; it said finding 2 (major) is not
+    critical, since the selection can be seen by comparing eda.csv with eda_interaction.csv, which is how the
+    notebook found it (cell 10). Its cell numbers refer to the notebook it reviewed; a cell, provenance, has since
+    been added after cell 12, so later cells are one higher.
+  results:
+  - claim: sample-exp1
+    agrees: true
+    outcome: reproduced
+    reason: One of the 35 of 36 outcomes it agrees with; the notebook's printed values support each of them.
+    response: No change.
+  - claim: sample-exp2
+    agrees: true
+    outcome: reproduced
+    reason: One of the 35 of 36 outcomes it agrees with; the notebook's printed values support each of them.
+    response: No change.
+  - claim: ratings-likeability
+    agrees: true
+    outcome: reproduced
+    reason: One of the 35 of 36 outcomes it agrees with; the notebook's printed values support each of them.
+    response: No change.
+  - claim: ratings-fear
+    agrees: true
+    outcome: reproduced
+    reason: One of the 35 of 36 outcomes it agrees with; the notebook's printed values support each of them.
+    response: No change.
+  - claim: ratings-anger
+    agrees: true
+    outcome: reproduced
+    reason: One of the 35 of 36 outcomes it agrees with; the notebook's printed values support each of them.
+    response: No change.
+  - claim: ratings-attractiveness-behavior
+    agrees: true
+    outcome: reproduced
+    reason: One of the 35 of 36 outcomes it agrees with; the notebook's printed values support each of them. Cell 30 says "For previous behavior
+      the participant variance is estimated at zero". Cell 29 prints False for Experiment 1 and True only for Experiment
+      2. The record's wording, "at or near zero", is correct.
+    response: The conclusion now says at or near zero, at zero in Experiment 2. Outcome unchanged.
+  - claim: ratings-fear-spai
+    agrees: true
+    outcome: reproduced
+    reason: One of the 35 of 36 outcomes it agrees with; the notebook's printed values support each of them.
+    response: No change.
+  - claim: ratings-fear-interaction-exp2
+    agrees: true
+    outcome: reproduced
+    reason: One of the 35 of 36 outcomes it agrees with; the notebook's printed values support each of them.
+    response: No change.
+  - claim: ratings-other-effects-ns
+    agrees: true
+    outcome: reproduced
+    reason: One of the 35 of 36 outcomes it agrees with; the notebook's printed values support each of them.
+    response: No change.
+  - claim: acq-hr-exp1
+    agrees: false
+    outcome: partially_reproduced
+    reason: 'The criterion''s own rule says a cluster is significant "when its length exceeds the 95th percentile"
+      of the null; the notebook instead decides on p_cluster < .05, computed with percentileofscore, which counts
+      ties at half weight. Under the claim''s seed the early cluster is 11 samples long and the critical length is
+      10.0, so it is significant (cell 43). Every more precise estimate puts the critical length at 11.0: the pooled
+      5,000-permutation null, all five 10,000-permutation runs (cell 44) and the acq-physio-no-spai reruns (cell 56).
+      An 11-sample cluster does not exceed 11, so under the criterion''s rule it is significant in none of those runs.
+      The pooled p only falls below .05 with ties at half weight: over 50,000 permutations P(longest >= 11) is .055
+      and P(> 11) is .042, and the notebook does not show that the paper''s code uses that convention. With a stable
+      estimate, the rule the claims file states gives one significant cluster, so partially reproduced. The record''s
+      reasoning (take the claim''s seed with 1000 permutations) is stated openly, but it rests on one draw that lands
+      on the critical length, not on a stable property of the data. Cell 45 says "under other draws the early cluster
+      is not significant"; with p_cluster it is significant under seed +3000 and in 4 of the 5 runs with 10,000 permutations,
+      so "under some other draws" would be accurate.'
+    response: Outcome kept as reproduced, with seed_sensitive true; the disagreement is recorded here, and no change
+      is proposed. The cluster tests now apply the criterion's rule (vsc.cluster_test returns `significant`, length
+      above the 95th percentile) and show the code's rule beside it. Cell provenance prints plot_physio.py lines 285
+      and 286 at commit 67bbbad, which keep clusters with 1 - percentileofscore/100 < .05, and scipy's default kind,
+      which counts ties at half weight. Re-run, under the criterion's rule the early cluster is significant under
+      the claim's seed (11 > 10.0) and under none of the four other seeds (critical length 11, 12, 11, 12), none of
+      the five 10,000-permutation runs and not over all 50,000 (95th percentile 11.0). The protocol (Author, step
+      3, "Say how much the seed matters") takes the outcome under the claim's own seed with the criterion as written,
+      here 1000 permutations, and marks it seed_sensitive when the other seeds differ; this is that case, so the outcome
+      stays. The notes, the conclusion, the summary and the README now say plainly that every more precise estimate
+      gives one significant cluster, which would make the claim partially reproduced, and the conclusion's "under
+      other draws" sentence is replaced.
+  - claim: acq-hr-exp2
+    agrees: true
+    outcome: reproduced
+    reason: One of the 35 of 36 outcomes it agrees with; the notebook's printed values support each of them.
+    response: No change.
+  - claim: acq-pupil
+    agrees: true
+    outcome: reproduced
+    reason: 'One of the 35 of 36 outcomes it agrees with; the notebook''s printed values support each of them. Cell 51''s conclusion says "The
+      legend''s N of 48 is not met in the data: 47 and 48 participants have pupil traces". Cell 10 prints 48 and 48
+      participants in pupil_interaction.csv, which equals the legend''s N; 47 is the number with a friendly or unfriendly
+      trace. Its statement about the legend''s N should be corrected.'
+    response: The conclusion now says that pupil_interaction.csv holds 48 participants in each experiment, the legend's
+      N, that 47 and 48 have a friendly or unfriendly trace and 44 and 46 both. Outcome unchanged.
+  - claim: acq-scr-none
+    agrees: true
+    outcome: reproduced
+    reason: One of the 35 of 36 outcomes it agrees with; the notebook's printed values support each of them. Cell 54 gives the Experiment 2 skin
+      conductance cluster as "at 3.6 to 4.7 s ... p = .10 with the LMM"; the LMM cluster is at 3.7 to 4.6 s (cell
+      53). The criterion says the code's skin conductance response check "gives the Figure 3 legend's N of 37 and
+      41"; cell 10 shows the legend's N is the number of participants in eda_interaction.csv after the exclusion,
+      and the check drops 0 and 2 interactions (cell 41). Reported, not corrected.
+    response: The conclusion now gives 3.6 to 4.7 s for the OLS variant and 3.7 to 4.6 s for the LMM. The point on
+      the criterion is asked of a reader in questions/gado-2025.yaml, the claim unchanged; the notes say so. Outcome
+      unchanged.
+  - claim: acq-physio-no-spai
+    agrees: true
+    outcome: reproduced
+    reason: One of the 35 of 36 outcomes it agrees with; the notebook's printed values support each of them.
+    response: No change.
+  - claim: physio-data-quality
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'I agree. Resolved from round 1: other phase selections give 96.05 to 96.72% (cell 9), and the 50 Hz samples
+      are not in the dataset; cell 11 lists the participants absent from the ECG files, and no file gives a reason.
+      The physio-data-quality notes, finding 1 and cell 0 state with no printed output behind them "the paper''s code
+      printed 88.23% (SD 3.09) ... (physio.ipynb output)", "Earlier versions of pupil.csv have no Proportion column"
+      and "the API listing ... gave the same versions and hashes".'
+    response: A new cell, provenance, prints the OSF API's current version and SHA-256 of all 24 files read (each
+      the pinned one), the header of every version of pupil.csv (versions 1 and 2 have no Proportion column), and
+      the usable-data lines printed in physio.ipynb at commit 67bbbad (88.23%, SD 3.09%, for pupil). The header, the
+      notes, the conclusion and finding 1 cite it. Outcome unchanged.
+  - claim: acq-dwell-roi
+    agrees: true
+    outcome: reproduced
+    reason: One of the 35 of 36 outcomes it agrees with; the notebook's printed values support each of them.
+    response: No change.
+  - claim: acq-dwell-condition
+    agrees: true
+    outcome: reproduced
+    reason: One of the 35 of 36 outcomes it agrees with; the notebook's printed values support each of them.
+    response: No change.
+  - claim: acq-dwell-spai-exp2
+    agrees: true
+    outcome: reproduced
+    reason: One of the 35 of 36 outcomes it agrees with; the notebook's printed values support each of them.
+    response: No change.
+  - claim: acq-shifts-condition
+    agrees: true
+    outcome: reproduced
+    reason: One of the 35 of 36 outcomes it agrees with; the notebook's printed values support each of them.
+    response: No change.
+  - claim: acq-shifts-roi-exp1
+    agrees: true
+    outcome: reproduced
+    reason: One of the 35 of 36 outcomes it agrees with; the notebook's printed values support each of them.
+    response: No change.
+  - claim: test-dwell-exp1
+    agrees: true
+    outcome: reproduced
+    reason: One of the 35 of 36 outcomes it agrees with; the notebook's printed values support each of them.
+    response: No change.
+  - claim: test-shifts-exp1
+    agrees: true
+    outcome: reproduced
+    reason: One of the 35 of 36 outcomes it agrees with; the notebook's printed values support each of them.
+    response: No change.
+  - claim: test-shifts-roi
+    agrees: true
+    outcome: reproduced
+    reason: One of the 35 of 36 outcomes it agrees with; the notebook's printed values support each of them.
+    response: No change.
+  - claim: test-gaze-exp2-ns
+    agrees: true
+    outcome: reproduced
+    reason: One of the 35 of 36 outcomes it agrees with; the notebook's printed values support each of them.
+    response: No change.
+  - claim: dist-exp1-phase
+    agrees: true
+    outcome: reproduced
+    reason: One of the 35 of 36 outcomes it agrees with; the notebook's printed values support each of them.
+    response: No change.
+  - claim: dist-exp1-three-way
+    agrees: true
+    outcome: reproduced
+    reason: One of the 35 of 36 outcomes it agrees with; the notebook's printed values support each of them.
+    response: No change.
+  - claim: dist-exp1-phase-condition-ns
+    agrees: true
+    outcome: reproduced
+    reason: One of the 35 of 36 outcomes it agrees with; the notebook's printed values support each of them.
+    response: No change.
+  - claim: dist-exp2-condition
+    agrees: true
+    outcome: partially_reproduced
+    reason: Now partially reproduced; resolved from round 1. The missing rule for combining the readings is asked
+      of a reader, and the question for the authors remains as finding 5. Cell 101 and the record's notes say "13,930
+      samples where both agents are flagged as visible at once". The 13,930 includes 6 samples with the neutral agent
+      (cell 100); 13,924 samples have exactly the friendly and unfriendly agents.
+    response: 'Cell claim:dist-exp2-condition now prints the samples reading (a) leaves out: 13930, of which 13924
+      have the friendly and unfriendly agents flagged without the neutral one, 2 with all three, and 4 the neutral
+      agent alone. The conclusion and the notes say so. Outcome unchanged.'
+  - claim: dist-exp2-visible
+    agrees: true
+    outcome: reproduced
+    reason: One of the 35 of 36 outcomes it agrees with; the notebook's printed values support each of them.
+    response: No change.
+  - claim: dist-exp2-spai-ns
+    agrees: true
+    outcome: reproduced
+    reason: One of the 35 of 36 outcomes it agrees with; the notebook's printed values support each of them.
+    response: No change.
+  - claim: room-time-ns
+    agrees: true
+    outcome: reproduced
+    reason: One of the 35 of 36 outcomes it agrees with; the notebook's printed values support each of them.
+    response: No change.
+  - claim: fov-time-exp2
+    agrees: true
+    outcome: reproduced
+    reason: One of the 35 of 36 outcomes it agrees with; the notebook's printed values support each of them.
+    response: No change.
+  - claim: clicks-exp1
+    agrees: true
+    outcome: reproduced
+    reason: One of the 35 of 36 outcomes it agrees with; the notebook's printed values support each of them.
+    response: No change.
+  - claim: supp-hr-phase
+    agrees: true
+    outcome: reproduced
+    reason: One of the 35 of 36 outcomes it agrees with; the notebook's printed values support each of them.
+    response: No change.
+  - claim: supp-scl-phase
+    agrees: true
+    outcome: reproduced
+    reason: One of the 35 of 36 outcomes it agrees with; the notebook's printed values support each of them.
+    response: No change.
+  - claim: supp-pupil-phase
+    agrees: true
+    outcome: reproduced
+    reason: One of the 35 of 36 outcomes it agrees with; the notebook's printed values support each of them.
     response: No change.

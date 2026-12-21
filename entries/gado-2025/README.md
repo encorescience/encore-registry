@@ -10,7 +10,7 @@ author's public repository (github.com/sabrinagado/virtualvisit).
 |---|---|
 | Samples of both experiments (48 each, age) | Reproduced |
 | Ratings: likeability, fear, anger, attractiveness, previous behavior; SPAI effects on fear; no other effects | Reproduced (7 claims) |
-| Acquisition heart rate, biphasic, Experiment 1 | Reproduced, sensitive to the seed (the early cluster's p is at .05) |
+| Acquisition heart rate, biphasic, Experiment 1 | Reproduced, sensitive to the seed: the early cluster exceeds the critical length under the claim's seed only |
 | Acquisition heart rate Experiment 2, pupil, no skin conductance effect, no SPAI clusters | Reproduced (4 claims) |
 | Usable physiological data and exclusions | Partially reproduced |
 | Acquisition gaze: dwell time and shifts (5 claims) | Reproduced |
@@ -35,9 +35,12 @@ proportions, shifts, distances and physiological measures; the 5 Hz distance and
 search for recordings deposited twice; and the timing of the condition contrast after the interaction onsets.
 After the first verification round the notebook also shows the participants absent from the heart-rate files,
 what the Figure 3 legend's N counts, the pupil usable data under other selections of phases, and the windows behind
-`Gaze Proportion`. Findings: the pupil `Proportion` column does not give the paper's usable-data percentages under
+`Gaze Proportion`. After the second, it also prints the OSF API's current file versions, the columns of earlier
+versions of `pupil.csv`, the usable-data lines the paper's code printed, and how that code decides a cluster is
+significant; the cluster tests now apply the criterion's rule and show the code's. Findings: the pupil `Proportion` column does not give the paper's usable-data percentages under
 any selection of phases; the skin conductance interaction file holds only interactions with a skin conductance
-response, which leaves both interactions for 17 and 18 participants, and the files do not say so; and there is no
+response, which leaves both interactions for 17 and 18 participants in the file as deposited (17 and 16 in the
+judged test, after the code's response check), and the files do not say so; and there is no
 codebook.
 
 The attempt record, with the reasons and the differences from the paper's method, is

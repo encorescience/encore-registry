@@ -30,7 +30,11 @@ null_distribution_cluster_length): 10 Hz samples from 0 to 5 s after interaction
 (plot_physio_acq, `df["time"] <= 5`), a test at every time point, clusters of consecutive
 p < .05, cluster size as length in samples, the null distribution of the longest cluster per
 effect over 1000 permutations that shuffle condition within participant and SPAI across
-participants, a cluster significant when 1 - percentileofscore(null, length)/100 < .05.
+participants. A cluster is significant when its length exceeds the 95th percentile of that null
+(the claims file's criterion, acq-hr-exp1; `significant`). The paper's code (plot_physio_acq) keeps
+instead clusters with 1 - percentileofscore(null, length)/100 < .05 (`p_cluster`), where scipy's
+default kind "rank" counts null values equal to the length at half weight; both are returned, and the
+two rules differ only for a cluster whose length equals a value of the null near its 95th percentile.
 Two per-time-point models (claims file, acq-hr-exp1):
 - reading (b), judged: the repeated-measures ANCOVA the Methods name. For participants with both
   conditions it is computed in closed form (condition and condition x SPAI from the paired
@@ -493,8 +497,9 @@ EFFECTS = ["condition", "SPAI", "condition:SPAI"]
 def cluster_test(obs, Y, rng, method="rm", nperm=1000):
     """Cluster-based permutation test (see the module docstring). method: "rm" (reading (b),
     repeated-measures ANCOVA on complete pairs), "ols" (reading (a), the code's OLS), or "lmm"
-    (per-time-point LMM). Returns a table of observed clusters with their permutation p-values,
-    the observed p-values per time point, and the null distributions of the longest cluster."""
+    (per-time-point LMM). Returns a table of observed clusters with the criterion's decision
+    (`significant`) and the code's permutation p-values, the observed p-values per time point,
+    and the null distributions of the longest cluster."""
     vps, Yf, Yu, s = _pairs(obs, Y)
 
     def pvals(cond_labels, spai_vals):
@@ -531,9 +536,11 @@ def cluster_test(obs, Y, rng, method="rm", nperm=1000):
         nd = np.asarray(null[e])
         for (a, b, length) in clusters(np.nan_to_num(P_obs[i], nan=1.0)):
             p = 1 - stats.percentileofscore(nd, length) / 100
+            crit = float(np.quantile(nd, 0.95))
             rows.append({"effect": e, "start_s": a / 10, "end_s": b / 10, "length": length,
-                         "critical_95": float(np.quantile(nd, 0.95)), "p_cluster": p})
-    table = pd.DataFrame(rows, columns=["effect", "start_s", "end_s", "length", "critical_95", "p_cluster"])
+                         "critical_95": crit, "significant": bool(length > crit), "p_cluster": p})
+    table = pd.DataFrame(rows, columns=["effect", "start_s", "end_s", "length", "critical_95", "significant",
+                                        "p_cluster"])
     return table, P_obs, {e: np.asarray(v) for e, v in null.items()}, n, int(both.sum())
 
 
