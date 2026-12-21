@@ -52,7 +52,8 @@ FILES = {
     "demographics": dict(path="Demographic_Data/Demographics.xlsx", url="https://osf.io/download/7p4nq/",
                          version=1, size=36070,
                          sha256="597e2707243d41394869556ce635b9de16d4e2e0ac79543475c477577d5ea83e"),
-    # One EEG file, read in part only, to show what the EEG files hold.
+    # One EEG file, read first in part to show what the EEG files hold, then whole to look for
+    # a channel that carries the task's events.
     "eeg_301": dict(path="EEG_data/Younger_adults/301.eeg",
                     url="https://osf.io/download/68d680201b3fe172c1604420/", version=1, size=160168960,
                     sha256="69329a47739c8cfb66adc1a30641fef60a06b5de20fe3616ce66be616b15e53f"),
@@ -120,17 +121,64 @@ def eeg_layout_scores(b, channel_counts=range(32, 81)):
     """How smooth the samples of a headerless binary EEG file are when read as int16 or float32
     multiplexed over n channels: the median over channels of mean |first difference| / SD. A
     continuous EEG gives a low value only at the true layout. A standard check, used only to
-    describe the file."""
+    describe the file.
+
+    `plausible` is the fraction of values that are finite, at most 1e5 in magnitude and either
+    zero or at least 1e-3: an amplifier's samples in raw units or microvolts. A reading with few
+    plausible values is not the file's format, however smooth it scores (read as float32, the
+    bytes give values from 1e-39 to 1e38 and NaNs, and a few huge values make the score near 0),
+    so layouts are ranked by roughness among those with plausible > 0.99, then the others."""
     out = []
     for dtype in ("<i2", "<f4"):
         x = np.frombuffer(b, dtype).astype(float)
+        a = np.abs(x)
+        plausible = float((np.isfinite(x) & (a <= 1e5) & ((a == 0) | (a >= 1e-3))).mean())
         x = np.nan_to_num(x, nan=0.0, posinf=0.0, neginf=0.0)
         for n in channel_counts:
             m = len(x) // n * n
             X = x[:m].reshape(-1, n)
             r = np.median(np.abs(np.diff(X, axis=0)).mean(0) / (X.std(0) + 1e-9))
-            out.append(dict(dtype=dtype, channels=n, roughness=r))
-    return pd.DataFrame(out).sort_values("roughness").reset_index(drop=True)
+            out.append(dict(dtype=dtype, channels=n, plausible=plausible, roughness=r))
+    out = pd.DataFrame(out)
+    out["valid"] = out.plausible > 0.99
+    return out.sort_values(["valid", "roughness"], ascending=[False, True]).reset_index(drop=True)
+
+
+def step_onset_alignment(x, event_ms, fs=500, n_steps=1500, bin_ms=20, gap_ms=100):
+    """Whether any channel of a continuous recording carries the task's events (a trigger or
+    photodiode channel standing in for missing markers). For each channel, the n_steps largest
+    sample-to-sample jumps, at least gap_ms apart, are taken as candidate event times; every
+    difference between a candidate and an E-Prime onset is binned (bin_ms), and the fullest
+    bin's count is the number of onsets matched at one constant offset. A channel that marks
+    the onsets gives about as many as there are onsets; without one the count stays near the
+    background (differences / bins). A standard check, used only to describe the file; the
+    parameters cannot change a result of the claims."""
+    event_ms = np.asarray(event_ms, float)
+    span = x.shape[0] * 1000 / fs + event_ms.max()
+    bins = np.arange(-span, span + bin_ms, bin_ms)
+    blk = max(1, int(gap_ms * fs / 1000))
+    rows = []
+    for ch in range(x.shape[1]):
+        d = np.abs(np.diff(x[:, ch].astype(np.int32)))
+        # largest jump in each gap_ms block, then the n_steps largest blocks not adjacent to a kept one
+        nb = len(d) // blk
+        blocks = d[: nb * blk].reshape(nb, blk)
+        arg = blocks.argmax(1)
+        peak = blocks[np.arange(nb), arg]
+        kept, taken = [], np.zeros(nb + 2, bool)
+        for k in np.argsort(peak)[::-1]:
+            if taken[k] or taken[k + 2]:
+                continue
+            taken[k + 1] = True
+            kept.append(k * blk + arg[k])
+            if len(kept) >= n_steps:
+                break
+        st = np.sort(np.array(kept)) * 1000 / fs
+        h, edges = np.histogram((st[:, None] - event_ms[None, :]).ravel(), bins=bins)
+        i = h.argmax()
+        rows.append(dict(channel=ch, steps=len(st), matched=int(h[i]), offset_s=edges[i] / 1000,
+                         background=len(st) * len(event_ms) / len(h)))
+    return pd.DataFrame(rows)
 
 
 def load_raw_behaviour():
@@ -338,3 +386,39 @@ def student(a, b):
     a, b = np.asarray(a, float), np.asarray(b, float)
     r = stats.ttest_ind(a, b, equal_var=True)
     return dict(t=r.statistic, df=len(a) + len(b) - 2, p=r.pvalue, n=(len(a), len(b)))
+
+
+def sample_results(trials, ids, timeouts="exclude"):
+    """The numbers the behavioural claims are judged on, for one choice of participants: the
+    accuracy and RT ANOVA effects (type III and II), the accuracy block steps within groups, the
+    accuracy age differences per condition and block, the RT block steps (O1 (a)) and the RT
+    condition effect per group (O1 (a)), all with uncorrected p. Used to show how the outcomes
+    depend on which participants are excluded (the paper does not name them)."""
+    d = cell_means(trials[trials.subject.isin(ids)], timeouts)
+    out = {}
+    for dv in ("acc", "rt"):
+        for ss in (3, 2):
+            a = mixed_anova(d, dv, "subject", "group", ["condition", "block"], ss_type=ss).set_index("effect")
+            for e in a.index:
+                out[(dv, "F", e, ss)] = a.loc[e, "F"]
+                out[(dv, "p", e, ss)] = a.loc[e, "p"]
+    for g in ("young", "old"):
+        for c in ("strong", "weak"):
+            w = d[(d.group == g) & (d.condition == c)].pivot(index="subject", columns="block", values="acc")
+            for b in (1, 2, 3):
+                r = paired(w[b], w[b + 1])
+                out[("acc_step", g, c, b)] = (r["t"], r["p"])
+    for c in ("strong", "weak"):
+        for b in (1, 2, 3, 4):
+            x = d[(d.condition == c) & (d.block == b)]
+            r = welch(x[x.group == "old"].acc, x[x.group == "young"].acc)
+            out[("acc_age", c, b)] = (r["t"], r["p"])
+    w = d.pivot_table(index=["subject", "condition"], columns="block", values="rt")
+    for b in (1, 2, 3):
+        r = paired(w[b], w[b + 1])
+        out[("rt_step", b)] = (r["t"], r["p"])
+    for g in ("old", "young"):
+        w = d[d.group == g].pivot_table(index=["subject", "block"], columns="condition", values="rt")
+        r = paired(w.strong, w.weak)
+        out[("rt_cond", g)] = (r["t"], r["p"], r["d"])
+    return out
