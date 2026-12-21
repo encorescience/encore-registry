@@ -42,7 +42,12 @@ Where each parameter comes from:
   first maximum" is from the Figure 6A legend. Fit window 0 to 300 ms and the rule for an
   unmeasurable latency come from the claims file (fig2c criterion). Starting values and bounds
   are not given by the paper; the grid of starts below is a standard choice made here, and the
-  best of them by squared error is kept.
+  best of them by squared error is kept. Narrower bounds (Gaussian widths of at least 10 ms, or
+  Gaussian means of at least 40 ms) are variants, run because the verifier asked for them.
+- CSD latency (Figure S4 legend): the time the population trace reaches 33% of its maximum in
+  0 to 300 ms, without fitting. The legend does not say how a trace that hovers near the
+  threshold is timed; ``trace_latency`` takes the first crossing from below and
+  ``peak_latency`` the last crossing from below before the maximum, both readings.
 - Cluster statistic for the CSD: t maps over 0 to 300 ms and 19 depths, threshold p < 0.05,
   clusters of one sign, cluster statistic the sum of absolute t, size threshold 10 samples
   (Supplemental Experimental Procedures, CSD cluster statistics). The paper's null resamples
@@ -347,20 +352,28 @@ def latency_function(t, G1, m1, s1, G2, m2, s2, G3, m3, s3):
     return g1 + g2 + c
 
 
-def fit_latency(t, y, window=(0, 300), starts=(45, 60, 75, 100)):
+def fit_latency(t, y, window=(0, 300), starts=(45, 60, 75, 100), s_min=2, m_min=None,
+                params=False):
     """Fit the latency function; return latencies under both readings and the fit quality.
 
     ``lat_gauss``: the first time from the window start at which the fitted curve reaches 33% of
     the peak of the earliest of the two Gaussians (Supplemental Latency Analysis); unmeasurable
     (NaN) when that Gaussian is not positive or the curve starts above the threshold.
     ``lat_firstmax``: 33% of the fitted curve's first local maximum (Figure 6A legend).
+
+    ``s_min`` is the lower bound of the two Gaussians' widths (2 ms by default) and ``m_min`` the
+    lower bound of their means (the window start by default). The paper gives neither; the
+    variants ``s_min=10`` and ``m_min=40`` were run after the round-1 verification, which asked
+    for them, to show how the FGM latencies depend on the bounds. ``params=True`` also returns
+    the fitted parameters (for plots).
     """
     w = (t >= window[0]) & (t <= window[1])
     tt, yy = t[w], y[w]
     a, b = window
     amp = max(np.max(np.abs(yy)), 1e-6)
     A = amp * 200  # amplitude scale of a Gaussian with sigma near 30 ms and peak near amp
-    lo = [-A, a, 2, -A, a, 2, -3 * amp, a, 2]
+    ma = a if m_min is None else max(a, m_min)
+    lo = [-A, ma, s_min, -A, ma, s_min, -3 * amp, a, 2]
     hi = [A, b, 100, A, b, 100, 3 * amp, b, 150]
     best = None
     for m1 in starts:
@@ -382,6 +395,8 @@ def fit_latency(t, y, window=(0, 300), starts=(45, 60, 75, 100)):
     if best is None:
         return out
     p = best.x
+    if params:
+        out["params"] = p
     fit = latency_function(tt, *p)
     ss_res = np.sum((yy - fit) ** 2)
     ss_tot = np.sum((yy - yy.mean()) ** 2)
@@ -415,14 +430,39 @@ def _first_crossing(t, curve, thr):
 
 
 def trace_latency(t, y, window=(0, 300), frac=0.33):
-    """Time a trace first reaches frac of its maximum in the window, without fitting (Figure S4)."""
+    """Time a trace reaches frac of its maximum in the window, without fitting (Figure S4).
+
+    The latency is the first sample at or above the threshold whose previous sample is below it,
+    so a trace that starts above the threshold is timed at its first crossing from below; NaN
+    when it never crosses from below. (Before the round-1 verification the first sample above
+    the threshold was taken, which returned the window start for such traces.)
+    """
+    up = upward_crossings(t, y, window, frac)
+    return up[0] if len(up) else np.nan
+
+
+def peak_latency(t, y, window=(0, 300), frac=0.33):
+    """Variant of ``trace_latency``: the last crossing from below before the trace's maximum.
+
+    This times the rise into the maximum and ignores earlier crossings of a trace that hovers
+    near the threshold. Figure S4 says only "the point at which the trace reached 33% of the
+    maximum response", so the two rules are both readings of that passage.
+    """
+    w = (t >= window[0]) & (t <= window[1])
+    tmax = t[w][np.nanargmax(y[w])]
+    up = [x for x in upward_crossings(t, y, window, frac) if x <= tmax]
+    return up[-1] if up else np.nan
+
+
+def upward_crossings(t, y, window=(0, 300), frac=0.33):
+    """All times a trace crosses frac of its window maximum from below."""
     w = (t >= window[0]) & (t <= window[1])
     tt, yy = t[w], y[w]
     mx = np.nanmax(yy)
     if not mx > 0:
-        return np.nan
-    i = np.flatnonzero(yy >= frac * mx)
-    return float(tt[i[0]])
+        return []
+    above = yy >= frac * mx
+    return [float(tt[i]) for i in np.flatnonzero(above[1:] & ~above[:-1]) + 1]
 
 
 # ---------------------------------------------------------------- CSD clusters
@@ -474,12 +514,12 @@ def cluster_test(diff, n_perm, rng, alpha=0.05, min_size=10):
 
 
 def _fit_job(args):
-    t, y, window = args
-    return fit_latency(t, y, window)
+    t, y, window, kw = args
+    return fit_latency(t, y, window, **kw)
 
 
-def fit_many(t, jobs, workers=4):
+def fit_many(t, jobs, workers=4, **kw):
     """Run fit_latency on (trace, window) jobs in parallel processes; results in job order."""
     from concurrent.futures import ProcessPoolExecutor
     with ProcessPoolExecutor(workers) as ex:
-        return list(ex.map(_fit_job, [(t, y, w) for y, w in jobs], chunksize=8))
+        return list(ex.map(_fit_job, [(t, y, w, kw) for y, w in jobs], chunksize=8))
