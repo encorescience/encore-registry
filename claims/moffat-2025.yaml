@@ -50,8 +50,12 @@
 #      within tolerance under either reading.
 #   O2 trend. Table 1 says a trend is "<10% of HPD overlaps with 0"; Fig. 2B shades 95%, 89% and
 #      50% intervals. Readings: (a) the share of the 95% HPD across 0 is under 10%; (b) the 89%
-#      HPD excludes 0 while the 95% HPD does not. (The paper's autistic-trait trend, 95% HPD
-#      [-0.83, 3.98], is a trend only under (b).)
+#      HPD excludes 0 while the 95% HPD does not; (c) the posterior probability of the sign
+#      opposite to the estimate is under 10%. On the paper's own numbers no reading makes both
+#      trait trends trends: self-esteem (95% HPD [-0.44, 3.99]) has 9.9% of its HPD across 0, an
+#      89% interval reaching about -0.03 and about 6% opposite-sign mass; autistic traits
+#      ([-0.83, 3.98]) has 17%, about -0.39 and about 10% (normal approximation). The Table 1
+#      IPL trends meet (a) and (b).
 #   O3 slope averaging. Whether a trait slope is the emtrends slope averaged over the two
 #      conditions (emmeans default) or the slope in the reference condition. Readings (a)
 #      averaged; (b) reference condition, performed.
@@ -95,7 +99,9 @@ claims:
   criterion: Over all dyad-video trials of the 43 analysed participants (both conditions). The
     table does not say whether the stimulus variables (measured synchrony, complexity) are taken
     over the 40 videos or over trials; both readings are shown and the claim holds when every
-    value is within tolerance under one of them. The participant count is from the Methods.
+    value is within tolerance under one of them. The participant count is from the Methods; it
+    is a count, so its tolerance is 0. The other tolerances are 10% of the reported value, the
+    table giving no uncertainty for its means.
 - id: underestimation-both-conditions
   statement: Observers underestimated synchrony for both performed movements (estimate 14.40, 95%
     HPD 12.10 to 16.80) and unknown movements (19.10, HPD 16.80 to 21.40).
@@ -120,10 +126,11 @@ claims:
     tolerance: 2.30
   criterion: 'The model the Results give, measured minus estimated synchrony ~ 1 + extraversion *
     condition + self-esteem * condition + body perception * condition + body competence *
-    condition + empathy * condition + autistic traits * condition + (1|ID), fit with brms on
-    trials (one row per participant and dyad video), traits z-scored (Methods, Data analysis);
-    condition means from emmeans at the trait means, posterior median and 95% HPD. Open details:
-    priors (O1). Reproduced when both HPDs exclude 0 on the positive side and both estimates are
+    condition + empathy * condition + autistic traits * condition + (1|ID), fit with brms,
+    traits z-scored (Methods, Data analysis); condition means from emmeans at the trait means,
+    posterior median and 95% HPD. Open details: priors (O1); the rows of the model, which the
+    paper does not state, (a) trials, one row per participant and dyad video (Supplementary
+    Figure 1 plots one point per observation), or (b) one mean per participant and condition. Reproduced when both HPDs exclude 0 on the positive side and both estimates are
     within tolerance under a prior reading; partially reproduced when both HPDs are positive but
     an estimate is outside tolerance.'
 - id: less-underestimation-performed
@@ -201,11 +208,12 @@ claims:
     tolerance: 2.49
   depends_on:
   - underestimation-both-conditions
-  criterion: The trait model of underestimation-both-conditions. Open details, priors (O1), slope
-    averaging (O3) and the meaning of a trend (O2). Reproduced when, under a reading, both
-    estimates are positive and within tolerance, both 95% HPDs include 0, and both meet that
-    reading's trend rule; partially reproduced when both estimates are positive and within
-    tolerance but one fails the trend rule or excludes 0.
+  criterion: The trait model of underestimation-both-conditions. Open details, priors (O1) and
+    slope averaging (O3). Reproduced when, under a reading, both estimates are positive and
+    within tolerance and both 95% HPDs include 0, as the paper's do; partially reproduced when
+    this holds for one of the two. The trend rule (O2) is reported under each reading without
+    deciding the claim, because the paper's own values fail readings (a) and (b) for autistic
+    traits (see O2).
 - id: extraversion-body-perception-none
   statement: Extraversion (slope -0.10, 95% HPD -2.25 to 2.14) and body perception (1.16, HPD -1.02
     to 3.27) were not associated with estimation error.
@@ -254,7 +262,7 @@ claims:
     test: Bayesian multilevel Gaussian model (brms), emmeans trend
     ci: {level: 0.95, low: -0.46, high: -0.36}
     n: 43 participants
-  - about: enjoyment slope, unknown minus performed
+  - about: enjoyment slope, difference between conditions
     test: Bayesian multilevel Gaussian model (brms), emmeans contrast of trends
     ci: {level: 0.95, low: -0.01, high: 0.11}
     n: 43 participants
@@ -262,7 +270,7 @@ claims:
   - quantity: enjoyment slope (per rating point)
     value: -0.40
     tolerance: 0.06
-  - quantity: enjoyment slope, unknown minus performed
+  - quantity: enjoyment slope, difference between conditions (sign open)
     value: 0.052
     tolerance: 0.062
   criterion: 'The paper gives no formula for this model. Readings: (a) measured minus estimated
@@ -270,7 +278,11 @@ claims:
     the trait model of underestimation-both-conditions. Enjoyment enters in raw rating units (0
     to 100): the Methods z-score only "traits and kinematic measures", and a slope of -0.40 fits
     raw units; z-scored enjoyment is shown as a variant. Slope from emtrends averaged over
-    conditions, and the contrast unknown minus performed. Open details, priors (O1). Reproduced
+    conditions, and the contrast of slopes between conditions; the paper does not give its
+    direction ("between unknown and performed"), so the sign of 0.052 is open and its size is
+    compared. Open details, priors (O1). The Discussion''s summary (paragraph 1) says greater
+    enjoyment went with greater underestimation; this contradicts the Results and the
+    Discussion''s Replication section, which are followed. Reproduced
     when, under one reading, the slope HPD lies below 0 with the estimate in tolerance and the
     contrast HPD includes 0; the contrast is a claim of absence, judged by its HPD under that
     reading. Partially reproduced when only one of the two holds.'
@@ -289,7 +301,7 @@ claims:
     test: Bayesian multilevel Gaussian model (brms), emmeans trend
     ci: {level: 0.95, low: -54.70, high: -16.70}
     n: 43 participants, 40 videos
-  - about: complexity slope, performed minus unknown
+  - about: complexity slope, difference between conditions
     test: Bayesian multilevel Gaussian model (brms), emmeans contrast of trends
     ci: {level: 0.95, low: -5.49, high: 31.80}
     n: 43 participants, 40 videos
@@ -297,7 +309,7 @@ claims:
   - quantity: complexity slope
     value: -35.60
     tolerance: 19.10
-  - quantity: complexity slope, performed minus unknown
+  - quantity: complexity slope, difference between conditions (sign open)
     value: 12.70
     tolerance: 19.10
   criterion: 'Complexity is the per-video mean sample entropy (Methods, Movement complexity). The
@@ -306,7 +318,9 @@ claims:
     model. The scale is open: the Methods z-score kinematic measures, but with complexity SD 0.02
     (Supplementary Table 1) a slope of -35.60 per SD would exceed the range of the data, so the
     reported value fits raw sample entropy; readings (i) raw and (ii) z-scored are both run, and
-    the expected values apply to (i). Open details, priors (O1). Reproduced when, under a
+    the expected values apply to (i). The direction of the contrast is not stated ("between
+    performed and unknown"), so the sign of 12.70 is open and its size is compared. Open
+    details, priors (O1). Reproduced when, under a
     reading, the slope HPD lies below 0 with the estimate in tolerance (sign only under ii) and
     the contrast HPD includes 0 (a claim of absence, judged by its HPD). Partially reproduced
     when only one of the two holds.'
@@ -359,7 +373,10 @@ claims:
     minus HbR GLM estimate (Methods, fNIRS). Slopes per ROI from emtrends averaged over
     conditions. Open details, each with its readings: mean estimation error taken (a) per
     participant and condition or (b) per participant over both conditions; the error raw or
-    z-scored; recognition rate the share of (a) correct recognitions or (b) "performed" responses
+    z-scored (Supplementary Figure 6 plots mean estimation error in raw units, -10 to 30, with
+    predicted lines whose slopes are of the order of the Table 1 values, about 0.1 per unit,
+    so the expected values apply to raw error and z-scored error is run as a variant);
+    recognition rate the share of (a) correct recognitions or (b) "performed" responses
     per participant and condition; HbO-HbR (a) all values or (b) only values whose HbO and HbR
     estimates have opposite signs (Methods, fNIRS, "Retaining HbO-HbR differences calculated from
     estimates with opposite signs"); priors (O1); trend rule (O2). Reproduced when, under a
@@ -436,6 +453,9 @@ claims:
     contrast of slopes, performed minus unknown, 95% HPD. The set of substantial ROIs is read
     from Table 1, whose HPDs exclude 0 for exactly these four; the sentence quoted calls right MC
     a trend and names left MC (HPD -0.23 to 0.02), an inconsistency recorded here, with the table
+    followed. The Discussion (Individual differences, paragraph 1) names left IFG and STG and
+    right MC and IPL as differing substantially between conditions; Table 1 gives right IPL
+    -0.10, HPD -0.24 to 0.03, and left MFG substantial, a second inconsistency, with the table
     followed. Reproduced when, under a combination of readings, the four ROIs have HPDs below 0
     with estimates in tolerance and the other eight include 0; partially reproduced when at
     least two of the four do. Left MC and right MFG (Table 1, -0.10, HPD -0.23 to 0.02 each) are
@@ -451,7 +471,9 @@ claims:
     positive responses.
   depends_on:
   - brain-performed-negative
-  criterion: From the fit of brain-performed-negative, in the performed condition and for the four
+  criterion: The paper gives no test for this sentence; it describes Fig. 3B (raw data over the
+    predicted line), and the points at which it is judged are the reader's choice, named as
+    such. From the fit of brain-performed-negative, in the performed condition and for the four
     ROIs of that claim, the model's predicted HbO-HbR (other predictors at their means) at the
     largest observed mean estimation error and at an error of 0 (correct estimation), as Fig. 3B
     plots the predicted line over the raw data. Reproduced when, in each of the four ROIs, the
@@ -476,9 +498,29 @@ claims:
     (Condition * ROI * error * body competence); (b) body competence added with an interaction
     with error and condition only (Condition * ROI * error + error * body competence * Condition).
     Slopes of HbO-HbR on error in the performed condition by emtrends at body competence -1, 0
-    and +1 SD, per ROI, and their pairwise differences. Which ROIs "the negative associations"
-    means is open; the four ROIs of brain-performed-negative are used, and all 12 are shown.
+    and +1 SD, per ROI, and their pairwise differences. The ROIs are those of Supplementary
+    Figure 6, left IFG, left STG, right IPL and right MC (the four of brain-performed-negative);
+    "the three negative associations" are the slopes at the three body competence levels, and
+    body competence is z-scored (Supplementary Figure 6 legend). All 12 ROIs are shown.
     Reproduced when, under a reading, the +1 SD slopes have 95% HPDs below 0 in those ROIs, the
     0 and -1 SD slopes have HPDs including 0, and no pairwise difference has an HPD excluding 0;
     partially reproduced when the pattern holds in some of the four ROIs. Other open details are
     as in brain-aggregated-ipl-trends.'
+checks:
+- date: 2026-12-21
+  kind: agent
+  model: claude-opus-5-5
+  ready: true
+  changes:
+  - Header O2. It said the autistic-trait trend (95% HPD -0.83 to 3.98) is a trend under reading (b); its 89% interval reaches about -0.39, so it is not, and the self-esteem 89% interval reaches about -0.03. Added reading (c), opposite-sign posterior mass under 10%, and recorded that no reading makes both of the paper's trait trends trends.
+  - self-esteem-autistic-trends. The criterion required both slopes to meet a trend rule that the paper's own values fail under readings (a) and (b); the claim is now decided on sign, tolerance and HPD including 0, with the trend rule reported.
+  - underestimation-both-conditions. The criterion fixed trial-level rows, which the paper does not state; now named open, (a) trials or (b) participant and condition means.
+  - enjoyment-negative and complexity-negative. The criteria fixed the direction of the condition contrast of slopes, which the text does not give ("between unknown and performed", "between performed and unknown"); the sign is now open and the size compared, and the quantity labels say so.
+  - enjoyment-negative. Recorded that the Discussion summary (paragraph 1) gives the opposite sign for enjoyment, against the Results and the Replication section, which are followed.
+  - brain-contrast-performed-unknown. Recorded a second inconsistency, the Discussion names right IPL (Table 1 HPD -0.24 to 0.03) and omits left MFG among the ROIs whose slopes differ substantially between conditions; Table 1 followed.
+  - brain-aggregated-ipl-trends. Added that Supplementary Figure 6 plots mean estimation error in raw units with slopes of the Table 1 order, so the expected values apply to raw error and z-scored error is a variant.
+  - brain-inverted-responses. The criterion's anchors (prediction at the largest error and at 0) are not from the paper, which gives no test for this description of Fig. 3B; now named as the reader's choice.
+  - body-competence-moderation. The ROIs were called open; Supplementary Figure 6 shows left IFG, left STG, right IPL and right MC, which settles them, "the three negative associations" are the three body competence levels, and body competence is z-scored per its legend.
+  - sample-descriptives. Gave the reasons for the tolerances (0 for the participant count, 10% of the value for the table means), as the protocol asks.
+  - Open, not settled. The priors (O1), slope averaging (O3), the meaning of a trend (O2), the rows of the behavioural models, the formulas of the enjoyment, complexity, recognition and body competence models, and the brain-model readings remain open; the paper and supplement do not fix them, and the analysis code, said to be in the target dataset, was not read.
+  - Open, not settled. The absence claims fix brms default priors as the paper's test, though the paper used unstated weakly informed priors.
