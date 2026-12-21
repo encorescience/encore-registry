@@ -1,0 +1,482 @@
+# Claims for Ihlefeld, Alamatsaz & Shapley (2019), "Population rate-coding predicts correctly
+# that human sound localization depends on sound intensity", eLife 8, e47027, on Dryad t8c381f.
+#
+# Provenance: written by an agent (model "claude-opus-5-5", Claude Code, runner "GitHub
+# Actions"), 2026-12-21, protocol pilot-20 as stated in docs/protocol.md (Reader, steps 1 to 4).
+#
+# Text read: the version of record, from Europe PMC (PMC6802950, open access JATS), as
+# paper/10.7554-elife.47027.txt: the main text, the figure legends, Tables 1 and 2, and the
+# Materials and methods. The paper has no supplement. No PDF was supplied. Equation 1 (the NLME
+# model) is missing from the flattened text; it was read from the same JATS XML (Europe PMC
+# fullTextXML, disp-formula equ1). It reads
+#   response ~ (αy2 × PTA + αy1 × intensity + βy0,listener) /
+#              (1 + exp(-[αx2 × intensity + αx1 × (ITD - αx0 - βx0,listener)])) - 0.5
+#
+# Code: the paper links no repository. Its Data availability says the Matlab model code and the
+# R statistical model are deposited with the raw data in Dryad (doi:10.5061/dryad.t8c381f), the
+# dataset under test. That deposit was not opened (readers do not open the dataset), so no code
+# was read. Where a criterion below names a detail as open, the author follows the deposited R
+# or Matlab code when it settles the detail, and says so; when the code and the Methods
+# disagree, the Methods are the main reading and the code's choice a variant.
+#
+# The dataset on Dryad: "Human sound localization depends on sound intensity: implications for
+# sensory coding" (the preprint title, doi:10.1101/378505), one file ihlefeld_alldata.zip, with
+# keywords on interaural time difference, the Jeffress model and psychometrics. The paper says
+# it holds the computational models (Matlab), all raw data and the statistical model (R).
+#
+# Data the paper used (Materials and methods):
+# - Listeners. Twelve naive normal-hearing listeners (ages 18 to 27, five female) were enrolled;
+#   audiometric thresholds 25 dB HL or better at octave frequencies 250 to 8000 Hz. Two failed
+#   the training criterion and were excluded; ten listeners did experiments 1 and 2. One
+#   listener is named by initials (TCW, Figure 2B).
+# - Sensation level (SL). Measured by one adaptive track (one-up-one-down, 5 dB down and 2.5 dB
+#   up steps, ten reversals, median of the last six) at the start and mid-way through each
+#   session; each SL is the reference for the next 30 min.
+# - Training. Three sessions of ITD pointer matching (pointer 25 dB SL; target 10 or 25 dB SL;
+#   target ITD -375 to 375 us in 75 us steps; first session only -375, -150, 0, 150, 375 us); 54
+#   adaptive runs; the matched pointer ITD is the mean of the pointer ITDs of the last two
+#   reversals. Criterion: Pearson r between target ITD and matched pointer ITD in the final
+#   training session at least 0.9.
+# - Testing (experiments 1 and 2). One-interval lateralization with a touchscreen; 1 s noise,
+#   300 to 1200 Hz band-pass; 11 ITDs (-375 to 375 us, 75 us steps) by five intensities (5, 10,
+#   15, 20, 25 dB SL), 20 blocks of 55 trials per listener, so 1100 trials per listener and
+#   11000 per experiment. Experiment 1 used spectrally flat noise, experiment 2 inverse
+#   A-weighted noise. Response: perceived laterality scored from -1 (left) to 1 (right).
+# - Covariate. PTA, each listener's pure tone threshold in quiet averaged across ears and across
+#   500 and 1000 Hz.
+# - Models (Figure 1). Simulations, not recordings: labelled-line neurons built from barn owl
+#   nucleus laminaris statistics of Pena et al. (1996, unit 0123795-530.02) at 10 to 70 dB SPL,
+#   100 repetitions; and 81 rhesus macaque inferior colliculus units built from the regression
+#   parameters of Zwiers et al. (2004), sound intensities 0 to 80 dB SPL, decoded by maximum
+#   likelihood, bootstrapped 100 times. Their inputs are published values from those two papers;
+#   the code that uses them is the deposited Matlab. These claims are data: with_inputs.
+#
+# Method of the NLME analysis (Results, Human perception; Quantification and statistical
+# analysis), used by every coefficient claim: one model per experiment, fitted to the trial
+# laterality scores of the ten listeners with R nlme; Equation 1 as above, fixed effects αx0,
+# αx1, αx2, αy1, αy2, random effects βy0 and βx0 by listener; ITD and sound intensity scaled to
+# zero mean and unit variance before fitting. Details open in the text (each named in the
+# criteria that depend on it):
+#   O1. Scaling. "dividing by the standard deviation of stimulus parameters": (a) the SD over
+#       trials (R scale(), which for 11000 balanced trials gives ITD SD 237.2 us and intensity
+#       SD 7.07 dB), or (b) the SD over the distinct stimulus values with n-1 (ITD 248.7 us over
+#       11 values, intensity 7.91 dB over 5 values). The scaling changes the size of αx1, αx2
+#       and αy1. Whether PTA is scaled is not said: the text scales only ITD and intensity, so
+#       PTA enters unscaled (reading a), with centred or z-scored PTA as variants.
+#   O2. Intensity. (a) The stimulus intensity in dB SL (5 to 25), the levels the Testing
+#       section names; (b) the presented level in dB SPL (dB SL plus the listener's threshold
+#       for that half session), since the note to Tables 1 and 2 calls αy1 the weight of the
+#       "acoustic sound intensity of the auditory target", set against PTA for audibility.
+#       Reading (b) needs the measured thresholds in the data; O1 applies to it as well. O2
+#       is run in every claim that fits the NLME, alongside O1 and O3.
+#   O3. Asymptote term. Equation 1 as printed has no fixed term in the numerator besides PTA
+#       and intensity, while nlme random effects have zero mean. Readings: (a) Equation 1 as
+#       printed; (b) Equation 1 with a fixed intercept αy0 added to the numerator. The deposited
+#       R model settles this if it is there.
+#   O4. Variance explained ("predicts 80.6% of the variance"): (a) squared Pearson correlation
+#       between observed and fitted scores over trials, fitted with the listener random effects;
+#       (b) 1 - residual sum of squares / total sum of squares over trials, with the random
+#       effects; (c) either measure on listener-by-ITD-by-intensity mean scores.
+schema_version: 2
+dataset:
+  archive: dryad
+  id: t8c381f
+paper: doi:10.7554/elife.47027
+claims:
+- id: fig1c-labelled-line-invariant
+  statement: In the labelled-line model built from barn owl nucleus laminaris statistics,
+    predicted laterality converges to similar means across sound intensities, with more
+    variability at low intensities, and the RMS difference from the laterality estimated at the
+    highest intensity does not change with intensity, predicting intensity-invariant laterality.
+  source: Figure 1C and legend; Results, Model Predictions, paragraph 1
+  quote: The labelled-line neurons predicted that, as sound intensity decreases, perceived source
+    laterality would converge towards similar means for low versus high sound intensities, with
+    increased response variability at decreasing sound intensities
+  data: with_inputs
+  criterion: Run the labelled-line model as the Methods (Models, paragraphs 2 to 4) and the
+    deposited Matlab code give it, 100 repetitions per sound level and ITD (-375 to 375 us in
+    20 us steps); the random seed is a standard choice that cannot change the outcome beyond
+    the paper's ribbons. Laterality is the best ITD at the peak of each simulated
+    cross-correlation function; the per-level curve is the mean over repetitions, and its RMS
+    difference is taken from the curve at the reference level. The paper gives no test, and
+    two details are open. The reference level is 80 dB SPL in the legend, but the Methods
+    simulate 10 to 70 dB SPL; the readings are 70 dB SPL (the highest simulated) or 80 dB SPL
+    if the code simulates it. The paper gives no test or threshold for "does not change", so
+    the two readings below are choices, not the paper's. It is read as (a) no monotonic trend, Spearman
+    correlation between level and RMS difference with p >= 0.05 over the simulated levels, or
+    (b) the RMS difference at the lowest level within two standard errors (over repetitions) of
+    that at the next lowest. Reproduced when, under one reading, the RMS difference does not
+    change with level and the across-repetition standard error at the lowest level is larger
+    than at the reference level.
+- id: fig1d-rate-medial-bias
+  statement: In the hemispheric-difference rate model built from 81 macaque inferior colliculus
+    units, predicted laterality is biased toward the midline at low sound intensities (a
+    shallower laterality against ITD function) and is intensity invariant at high intensities;
+    the RMS difference from the laterality estimated at 80 dB SPL decreases with increasing
+    intensity.
+  source: Figure 1D and legend; Results, Model Predictions, paragraph 1
+  quote: In contrast, the hemispheric-difference model predicted that as sound intensity decreases
+    to near threshold levels, perceived laterality would become increasingly biased toward the
+    midline reference
+  data: with_inputs
+  criterion: Run the rate model as the Methods (Models, paragraphs 5 and 6) and the deposited
+    Matlab code give it (81 simulated units, sigmoidal rate functions with threshold 0 to 10 dB
+    SPL and spontaneous rate 2 to 10 spikes/s, contra minus ipsi rate, maximum likelihood
+    decoding, 100 bootstrap samples); the seed is a standard choice. The paper gives no test,
+    and does not say which intensities Figure 1D plots; the slope comparison, the Spearman
+    test and the two-standard-error band below are choices, not the paper's. Reproduced when (1) the slope of mean predicted laterality against ITD (least squares over
+    -375 to 375 us) at the two lowest simulated intensities is below the slope at 80 dB SPL,
+    (2) the RMS difference from the 80 dB SPL curve falls with intensity (Spearman correlation
+    negative with p < 0.05 over the simulated intensities), and (3) at the two highest
+    intensities the RMS difference is within two bootstrap standard errors of zero. Partially
+    reproduced when (1) and (2) hold but not (3).
+- id: training-criterion
+  statement: Ten of the twelve enrolled listeners reached the training criterion (Pearson
+    correlation of at least 0.9 between target ITD and matched pointer ITD in the final training
+    session); two failed (printed as R 2 = 0.84 and 0.87) and were excluded.
+  source: Materials and methods, Training, paragraph 2
+  quote: Ten listeners reached criterion, suggesting that they were able to consistently report
+    where they perceived the sounds based on ITD. Two of the originally recruited twelve
+    listeners failed to reach training criterion
+  expected:
+  - quantity: listeners reaching criterion
+    value: 10
+    tolerance: 0
+    unit: listeners
+  - quantity: lower failed listener's value
+    value: 0.84
+    tolerance: 0.005
+  - quantity: higher failed listener's value
+    value: 0.87
+    tolerance: 0.005
+  criterion: Per listener, the Pearson correlation between target ITD and matched pointer ITD
+    (mean of the pointer ITDs of the final two reversals of each run) over the runs of the final
+    (third) training session, which has all eleven ITDs at 10 and 25 dB SL. Counts are exact;
+    the two printed values carry a tolerance of half their last digit. Open (the text prints
+    "R 2 = <0.84, 0.87>" while the criterion is a Pearson r), so the failed values are read as (a)
+    r or (b) r squared. Open too is whether a session's two runs per ITD enter as 22 pairs or
+    as 11 means (the criterion's "N = 11 ITDs" suggests the second); both are run. Reproduced
+    when, under one reading, ten listeners have r >= 0.9 and the two others match the printed
+    values. This needs the training data, which the paper says are part of all raw data.
+- id: design-trial-count
+  statement: Each of the ten listeners completed 20 blocks of 55 trials (11 ITDs by 5 sound
+    intensities) in each experiment, all ten completed both experiments, and each NLME model
+    had 10986 degrees of freedom.
+  source: Materials and methods, Testing; Results, Human perception, paragraph 4; Tables 1 and 2
+    footnotes
+  quote: Each listener performed 20 blocks of 55 trials each (11 ITDs at each of the five sound
+    intensities)
+  expected:
+  - quantity: listeners per experiment
+    value: 10
+    tolerance: 0
+    unit: listeners
+  - quantity: trials per listener per experiment
+    value: 1100
+    tolerance: 0
+    unit: trials
+  - quantity: NLME degrees of freedom, each experiment
+    value: 10986
+    tolerance: 0
+  criterion: Counted from the trial records of each experiment. The total of 11000 trials per
+    experiment is read from the design (10 listeners, 20 blocks, 55 trials); the paper does not
+    state it. Reproduced when ten listeners
+    each have 1100 trials (one per ITD and intensity per block, 20 per combination) in both
+    experiments and the NLME fit of each experiment (claims exp1- and exp2-) reports 10986
+    degrees of freedom. Partially reproduced when the counts hold but the degrees of freedom
+    differ (as they may with the reading of O3 in the opening comment). A difference in trial
+    counts is reported trial by trial.
+- id: fig2c-exp1-medial-bias
+  statement: With spectrally flat noise (experiment 1), mean perceived laterality across
+    listeners increases with ITD, and with decreasing sound intensity percepts are increasingly
+    biased toward the midline.
+  source: Figure 2C; Results, Human perception, paragraph 2
+  quote: Perceived laterality scores increased with increasing ITD, as expected. With decreasing
+    sound intensity, percepts were increasingly biased towards midline (compare order of colored
+    lines, magnified in the inset of Figure 2C )
+  criterion: The paper shows this as the order of the curves in Figure 2C and tests it with the
+    NLME (claim exp1-intensity-laterality). The text points at the "colored lines", which the
+    legend says are the NLME fits, while the circles are the raw data (the mean over listeners
+    of each listener's mean score per ITD and intensity, error bars one standard error across
+    listeners). Both are run, (i) on the raw means, (ii) on the fitted curves of the NLME of
+    the opening comment. The paper gives no threshold for either step below; the thresholds
+    are choices, not the paper's. From those curves, (1) the score rises with ITD at
+    every intensity (Spearman correlation over the 11 ITDs above 0.9), and (2) the order by
+    intensity is read, as the inset magnifies a lateral section, as the mean over the nonzero
+    ITDs of the sign-folded score (score times the sign of ITD), under readings (a) all ten
+    nonzero ITDs, (b) the two outermost ITDs on each side (+/-300 and +/-375 us). Reproduced
+    when (1) holds and, under one reading, the folded score rises with intensity from 5 to 25
+    dB SL (Spearman correlation of 1 over the five levels). Partially reproduced when (1) holds
+    and 5 dB SL has the lowest and 25 dB SL the highest folded score.
+- id: exp1-nlme-variance
+  statement: The NLME model of experiment 1 predicts 80.6% of the variance in the measured
+    responses.
+  source: Results, Human perception, paragraph 2
+  quote: This model predicts 80.6% of the variance in the measured responses and is deemed an
+    appropriate fit of the data.
+  expected:
+  - quantity: variance explained, experiment 1
+    value: 80.6
+    tolerance: 8.06
+    unit: percent
+  criterion: The NLME of the opening comment fitted to the experiment 1 trials. How the variance
+    explained is computed is open (O4 a to c); O1 and O3 are run too. Reproduced when the value
+    is within tolerance under one reading.
+- id: exp1-itd-slope
+  statement: In experiment 1, ITD has a significant effect on perceived laterality (αx1 = 2.45,
+    SE 0.05, t = 46.15, p < 0.001).
+  source: Table 1; Results, Human perception, paragraph 2
+  quote: These trends were supported by the NLME model, which revealed significant effects of ITD
+    (p<0.001; α x 1 )
+  statistics:
+  - test: NLME fixed effect t-test
+    statistic: t = 46.15
+    p: 0.001
+    p_relation: "<"
+    n: 10 listeners, 10986 degrees of freedom
+  expected:
+  - quantity: αx1, experiment 1
+    value: 2.45
+    tolerance: 0.05
+  - quantity: t of αx1, experiment 1
+    value: 46.15
+    tolerance: 4.6
+  criterion: The NLME of the opening comment fitted to the experiment 1 trials; tolerance on the
+    coefficient is its standard error in Table 1, and 10% on t. The scaling (O1) and the
+    asymptote term (O3) change the coefficient and are open; each reading is run. Reproduced
+    when, under one reading, both values are within tolerance and p < 0.001.
+- id: exp1-intensity-laterality
+  statement: In experiment 1, sound intensity has a significant positive effect on the maximal
+    extent of laterality (αy1 = 0.05, SE 0.01, t = 7.59, p < 0.001), so softer sounds are
+    perceived closer to the midline, as the hemispheric-difference model predicts.
+  source: Table 1; Results, Human perception, paragraph 2
+  quote: sound intensity (p<0.001; α y 1 ) on the maximal extent of laterality, confirming the
+    predicted trend from the hemispheric difference model and rejecting our null hypothesis
+  statistics:
+  - test: NLME fixed effect t-test
+    statistic: t = 7.59
+    p: 0.001
+    p_relation: "<"
+    n: 10 listeners, 10986 degrees of freedom
+  expected:
+  - quantity: αy1, experiment 1
+    value: 0.05
+    tolerance: 0.01
+  - quantity: t of αy1, experiment 1
+    value: 7.59
+    tolerance: 0.76
+  criterion: The NLME of the opening comment fitted to the experiment 1 trials; tolerance on the
+    coefficient is its standard error in Table 1, and 10% on t. O1 and O3 are open and each
+    reading is run. Reproduced when, under one reading, αy1 is positive, both values are within
+    tolerance and p < 0.001; partially reproduced when αy1 is positive with p < 0.001 but a
+    value is outside tolerance under every reading.
+- id: exp1-audibility
+  statement: In experiment 1, listeners' average pure tone thresholds mildly but significantly
+    affect perceived laterality (αy2 = 0.01, SE 0.002, t = 4.86, p < 0.001).
+  source: Table 1; Results, Human perception, paragraph 2
+  quote: Average pure tone audiometric thresholds affect perceived laterality, albeit mildly
+    (p<0.001; α y 2 = 0.01).
+  statistics:
+  - test: NLME fixed effect t-test
+    statistic: t = 4.86
+    p: 0.001
+    p_relation: "<"
+    n: 10 listeners, 10986 degrees of freedom
+  expected:
+  - quantity: αy2, experiment 1
+    value: 0.01
+    tolerance: 0.005
+  - quantity: t of αy2, experiment 1
+    value: 4.86
+    tolerance: 0.49
+  criterion: The NLME of the opening comment fitted to the experiment 1 trials. The tolerance on
+    αy2 is half its last printed digit, wider than its standard error (0.002) because the value
+    is printed to two decimals; 10% on t. PTA is computed per listener from the audiogram as
+    the Methods define it; whether it is scaled is open (O1), as is O3. Reproduced when, under
+    one reading, both values are within tolerance and p < 0.001.
+- id: exp1-no-intensity-slope
+  statement: In experiment 1, sound intensity does not significantly affect the slope of the
+    psychometric functions (αx2 = 0.02, SE 0.01, t = 1.47, p = 0.14).
+  source: Table 1; Results, Human perception, paragraph 2
+  quote: Sound intensity did not significantly affect the slope of the psychometric functions
+    (p=0.14; α x 2 ).
+  statistics:
+  - test: NLME fixed effect t-test
+    statistic: t = 1.47
+    p: 0.14
+    n: 10 listeners, 10986 degrees of freedom
+  expected:
+  - quantity: αx2, experiment 1
+    value: 0.02
+    tolerance: 0.01
+  - quantity: t of αx2, experiment 1
+    value: 1.47
+    tolerance: 0.15
+  criterion: A claim of absence, judged on the paper's test, the t-test of αx2 in the NLME of the
+    opening comment fitted to the experiment 1 trials, at alpha 0.05 (the paper's p = 0.14 is
+    called not significant). Reproduced when p >= 0.05; not reproduced when p < 0.05. The
+    estimate, t and p are reported either way, under each reading of O1 and O3; the outcome is
+    the one the readings give together, and a split is reported.
+- id: exp1-no-response-bias
+  statement: In experiment 1, the intercept (central response bias) is not significant (αx0 =
+    0.06, SE 0.04, t = 1.58, p = 0.11).
+  source: Table 1
+  inferred: Read from Table 1 alone (Intercept, ITD, αx0); the text does not discuss it for
+    experiment 1, only contrasting the significant intercept of experiment 2.
+  statistics:
+  - test: NLME fixed effect t-test
+    statistic: t = 1.58
+    p: 0.11
+    n: 10 listeners, 10986 degrees of freedom
+  expected:
+  - quantity: αx0, experiment 1
+    value: 0.06
+    tolerance: 0.04
+  - quantity: t of αx0, experiment 1
+    value: 1.58
+    tolerance: 0.16
+  criterion: A claim of absence, judged on the t-test of αx0 in the NLME of the opening comment
+    fitted to the experiment 1 trials, at alpha 0.05. Reproduced when p >= 0.05; not reproduced
+    when p < 0.05. Estimate, t and p are reported under each reading of O1 and O3.
+- id: fig2d-exp2-medial-bias
+  statement: With inverse A-weighted noise (experiment 2), the same listeners show the same
+    pattern, perceived laterality biased toward the midline with decreasing sound intensity.
+  source: Figure 2D; Results, Human perception, paragraphs 4 and 5
+  quote: Thus, the results confirm the effect of biasing perceived laterality toward midline with
+    decreasing sound intensity.
+  criterion: As fig2c-exp1-medial-bias, on the experiment 2 trials, with the same readings and
+    thresholds.
+- id: exp2-nlme-variance
+  statement: The NLME model of experiment 2 accounts for 80.4% of the variance in the data.
+  source: Results, Human perception, paragraph 4
+  quote: This second model accounts for 80.4% of the variance in the data, closely fitting the
+    measured responses.
+  expected:
+  - quantity: variance explained, experiment 2
+    value: 80.4
+    tolerance: 8.04
+    unit: percent
+  criterion: As exp1-nlme-variance, on the experiment 2 trials, with readings O1, O3 and O4.
+- id: exp2-response-bias
+  statement: In experiment 2, the intercept is significant and negative (αx0 = -0.60, SE 0.03,
+    t = -19.28, p < 0.001), a slight leftward response bias attributed to a small narrowband
+    interaural level difference of the test system.
+  source: Table 2; Results, Human perception, paragraph 4
+  quote: The intercept coefficient ( α x 0 estimate = −0.60, SE = 0.03, p<0.001) revealed a slight
+    leftward response bias
+  statistics:
+  - test: NLME fixed effect t-test
+    statistic: t = -19.28
+    p: 0.001
+    p_relation: "<"
+    n: 10 listeners, 10986 degrees of freedom
+  expected:
+  - quantity: αx0, experiment 2
+    value: -0.6
+    tolerance: 0.03
+  - quantity: t of αx0, experiment 2
+    value: -19.28
+    tolerance: 1.93
+  criterion: The NLME of the opening comment fitted to the experiment 2 trials; tolerance on the
+    coefficient is its standard error in Table 2, and 10% on t. αx0 is in scaled ITD units, so
+    O1 changes it; O3 is open too. Reproduced when, under one reading, both values are within
+    tolerance and p < 0.001. The cause (an interaural level difference of the equipment) cannot
+    be tested on these data and is not judged.
+- id: exp2-itd-slope
+  statement: In experiment 2, ITD has a significant effect on perceived laterality (αx1 = 2.57,
+    SE 0.06, t = 46.26, p < 0.001).
+  source: Table 2; Results, Human perception, paragraph 4
+  quote: All NLME coefficients are significant (p<0.001 for α x 1 ; α x 2 ; α y 1 and α y 2 ).
+  statistics:
+  - test: NLME fixed effect t-test
+    statistic: t = 46.26
+    p: 0.001
+    p_relation: "<"
+    n: 10 listeners, 10986 degrees of freedom
+  expected:
+  - quantity: αx1, experiment 2
+    value: 2.57
+    tolerance: 0.06
+  - quantity: t of αx1, experiment 2
+    value: 46.26
+    tolerance: 4.63
+  criterion: As exp1-itd-slope, on the experiment 2 trials, with tolerance from Table 2.
+- id: exp2-intensity-slope
+  statement: In experiment 2, sound intensity significantly affects the slope linking
+    laterality to ITD (αx2 = 0.06, SE 0.01, t = 4.98, p < 0.001), so that with inverse A-weighted
+    noise both perceived laterality and the slope decrease with decreasing sound intensity.
+  source: Table 2; Results, Human perception, paragraph 4
+  quote: The fact that α x 2 is significant shows that when all noise portions are approximately
+    equally audible, as here, with inverse A-weighted noise, both perceived laterality and the
+    slope linking the change in laterality to ITD decrease with decreasing sound intensity.
+  statistics:
+  - test: NLME fixed effect t-test
+    statistic: t = 4.98
+    p: 0.001
+    p_relation: "<"
+    n: 10 listeners, 10986 degrees of freedom
+  expected:
+  - quantity: αx2, experiment 2
+    value: 0.06
+    tolerance: 0.01
+  - quantity: t of αx2, experiment 2
+    value: 4.98
+    tolerance: 0.5
+  criterion: The NLME of the opening comment fitted to the experiment 2 trials; tolerance on the
+    coefficient is its standard error in Table 2, and 10% on t. O1 and O3 are open and each
+    reading is run. Reproduced when, under one reading, αx2 is positive, both values are within
+    tolerance and p < 0.001; partially reproduced when αx2 is positive with p < 0.001 but a
+    value is outside tolerance under every reading.
+- id: exp2-intensity-laterality
+  statement: In experiment 2, sound intensity has a significant positive effect on the maximal
+    extent of laterality (αy1 = 0.04, SE 0.01, t = 7.10, p < 0.001).
+  source: Table 2; Results, Human perception, paragraph 4
+  quote: All NLME coefficients are significant (p<0.001 for α x 1 ; α x 2 ; α y 1 and α y 2 ).
+  statistics:
+  - test: NLME fixed effect t-test
+    statistic: t = 7.10
+    p: 0.001
+    p_relation: "<"
+    n: 10 listeners, 10986 degrees of freedom
+  expected:
+  - quantity: αy1, experiment 2
+    value: 0.04
+    tolerance: 0.01
+  - quantity: t of αy1, experiment 2
+    value: 7.1
+    tolerance: 0.71
+  criterion: As exp1-intensity-laterality, on the experiment 2 trials, with tolerance from Table
+    2.
+- id: exp2-audibility
+  statement: In experiment 2, listeners' average pure tone thresholds significantly affect
+    perceived laterality (αy2 = 0.01, SE 0.002, t = 3.30, p < 0.001).
+  source: Table 2; Results, Human perception, paragraph 4
+  quote: All NLME coefficients are significant (p<0.001 for α x 1 ; α x 2 ; α y 1 and α y 2 ).
+  statistics:
+  - test: NLME fixed effect t-test
+    statistic: t = 3.30
+    p: 0.001
+    p_relation: "<"
+    n: 10 listeners, 10986 degrees of freedom
+  expected:
+  - quantity: αy2, experiment 2
+    value: 0.01
+    tolerance: 0.005
+  - quantity: t of αy2, experiment 2
+    value: 3.3
+    tolerance: 0.33
+  criterion: As exp1-audibility, on the experiment 2 trials, with the same tolerance on αy2
+    (half its last printed digit).
+checks:
+- date: 2026-12-21
+  kind: agent
+  model: claude-opus-5-5
+  ready: true
+  changes:
+  - Opening comment, Equation 1 checked against the Europe PMC JATS XML (disp-formula equ1); it matches, no change.
+  - Opening comment, O2 gave dB SL as the only reading; the note to Tables 1 and 2 calls αy1 the weight of the "acoustic sound intensity of the auditory target", so the presented level in dB SPL is added as reading (b), run in every NLME claim.
+  - fig1c-labelled-line-invariant, the criterion now says its two readings of "does not change" are choices, since the paper gives no test or threshold.
+  - fig1d-rate-medial-bias, the criterion now says the slope comparison, Spearman test and two-standard-error band are choices, and that the paper does not say which intensities Figure 1D plots.
+  - training-criterion, the statement now says the failed values are printed as R 2, as the text does, since the criterion is a Pearson r and the criterion reads both.
+  - fig2c-exp1-medial-bias (and fig2d-exp2-medial-bias through it), the text points at the colored lines, which the legend says are the NLME fits; the criterion read only the raw-data circles, so the fitted curves are added as a second reading, and its thresholds are marked as choices.
+  - Open, the model claims (fig1c, fig1d) and the figure-order claims (fig2c, fig2d) rest on tests and thresholds the paper does not give; an attempt has only the readings named, and the deposited Matlab and R code may settle the reference level, the simulated intensities and the variance measure (O4).
