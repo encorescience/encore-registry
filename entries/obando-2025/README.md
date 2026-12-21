@@ -23,7 +23,7 @@ an earlier pilot, and the paper's analysis code.
 | Accuracy near chance above 1.5 s (Fig. S6) | Partially reproduced |
 | Pilot study without confidence growth (Fig. S2) | Blocked: data missing |
 | Model results (Figs. S17 to S20) | Reproduced |
-| Decaying threshold model matches Block 2 (Fig. S21) | Partially reproduced, resting on a looser reading of "near 0.5" (the paper's own model gives the same mismatch in the order of conditions); not reproduced is proposed for a third verification round |
+| Decaying threshold model matches Block 2 (Fig. S21) | Not reproduced: the order of conditions at the start of Block 2 differs (the paper's own model gives the same mismatch) |
 
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the
 reasoning and the differences from the paper's method.
