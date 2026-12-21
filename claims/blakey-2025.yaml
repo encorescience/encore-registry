@@ -81,8 +81,8 @@ claims:
     Procedure states, following the evidence in at least three of the first four crouching
     trials with the Demonstrator (the code reads it from a per-subject flag, c4follow, and its
     descriptives show 43 children, 54 dogs and 35 pigs before it). Reproduced when the counts
-    of subjects meeting and failing it match for all three species, computed from the trials
-    where the flag is not usable. The children excluded for other reasons (losing interest,
+    of subjects meeting and failing it match for all three species, counted from the flag or,
+    where the flag is not usable, from the first four crouching trials with the Demonstrator. The children excluded for other reasons (losing interest,
     errors, task interference) are not expected in the data; their absence is not a failure.
 - id: sample-demographics
   statement: Included children were 13 girls with mean age 30.4 months (SD 3.6); dogs were 18
@@ -196,7 +196,8 @@ claims:
     value: 14.64
     tolerance: 1.46
   criterion: Tests by dropping the term, as in follow-no-informant-effect. Reproduced when both
-    chi-squares are within tolerance and p < 0.01.
+    chi-squares are within tolerance and p < 0.05, the paper's significance level (Statistical
+    Analysis).
   depends_on:
   - follow-full-null
 - id: follow-decline-per-species
@@ -310,7 +311,7 @@ claims:
 - id: follow-sound-chance
   statement: By the sound action children and pigs no longer followed the evidence above
     chance, while dogs still followed it in over 75% of sound trials.
-  source: Discussion, paragraphs 3 and 4; Figure 3
+  source: Discussion, paragraphs 4 and 5; Figure 3
   quote: If subjects had generalized to such an undermining defeater, we would expect them to stop
     relying on the informants' indications, meaning that following the evidence would no longer
     be different from chance. Indeed, this is what we found in both children and pigs ... they
@@ -693,14 +694,18 @@ claims:
   - transfer-no-preference
 - id: coding-reliability
   statement: Inter-rater agreement was excellent for choice latencies (ICC 0.983 children, 0.997
-    dogs, 0.999 pigs) and very good for choice (kappa 1, 0.983, 0.989), peeking (0.902 dogs,
-    0.866 pigs) and the transfer measures.
+    dogs, 0.999 pigs) and very good for choice (kappa 1, 0.983, 0.989); for peeking it was
+    excellent in dogs (kappa 0.902) and very good in pigs (0.866). For the Transfer measures it
+    ranged from moderate (Begging approach in pigs, kappa 0.597) to excellent (Unsolvable body
+    contact, ICC 0.959 to 0.999).
   source: Supporting Information, Video Coding; Method, Video Coding, paragraph 2
   quote: 'Intra-class correlation coefficients (Koo & Li, 2016) were used to assess rater agreement
     for choice latencies indicating excellent agreement (ICC: children = .983, dogs = .997, pigs =
     .999). Ratings of choice – assessed using Fleiss kappa (Koo & Li, 2016; McHugh, 2012) –
     demonstrated very good agreement (kappa: children = 1, dogs = .983, pigs = .989) ... rater
-    agreement was excellent in dogs (kappa = .902) and very good in pigs (kappa = .866)'
+    agreement was excellent in dogs (kappa = .902) and very good in pigs (kappa = .866). The
+    approach measure in the Begging task showed very good agreement in dogs (kappa = 1) and
+    moderate agreement in pigs (kappa = .597)'
   expected:
   - quantity: ICC choice latency, children
     value: 0.983
@@ -728,3 +733,17 @@ claims:
     two-way consistency, single rater. Raters - three for every child session, two for 12 dogs
     and 10 pigs. Testable only if the dataset holds the second raters' codings; whether it does
     is the author's to find.
+checks:
+- date: 2026-12-21
+  kind: agent
+  model: claude-opus-5-5
+  ready: true
+  changes:
+  - follow-sound-chance. Source said Discussion paragraphs 3 and 4; the chance sentence is in paragraph 4 and the "over 75% of sound trials" sentence in paragraph 5. Corrected to 4 and 5.
+  - coding-reliability. The statement said agreement was very good for the transfer measures, but the Supporting Information (Video Coding) gives moderate agreement for the Begging approach in pigs (kappa .597). The statement now gives the range, moderate to excellent, and the quote adds that sentence.
+  - follow-species-action-interaction. The criterion required p < 0.01, a threshold the paper does not use; it now uses p < 0.05, the paper's significance level (Statistical Analysis).
+  - sample-inclusion. The criterion said counts were "computed from the trials where the flag is not usable", which reads backwards; it now says counted from the flag, or from the first four crouching trials with the Demonstrator where the flag is not usable (Procedure).
+  - Code checked against the header's pin (OSF z9wth, sha256 9ddc9a76...2e29, hash matches). The model names, random-effect structures, centring, 548 and 549 rows, the printed emtrends and emmeans outputs (including the first-trial latency contrasts from full.hes1.2.wpc1), the REML F tests, the Transfer preferred-informant coding and the 343/689 binomial counts match what the criteria say. Table S3A coefficients also reproduce the full-model slopes -1.215, -0.297, -0.269, confirming the full-model reading of follow-decline-per-species.
+  - Open. The Methods say inter-rater agreement was very good or excellent for all variables, while the Supporting Information gives moderate for the Begging approach in pigs; the claim follows the Supporting Information.
+  - Open. Which trials form the peeking counts (peeking-counts) and the latency model data (ared.c1, latency-full-null) is not built in the script; the readings named in those criteria stand.
+  - Open. Table S3C is garbled in the extracted text (estimates shifted across rows); only its chi-square column (0.177, 14.642) is used, and it reads consistently.
