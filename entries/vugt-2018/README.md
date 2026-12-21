@@ -24,7 +24,7 @@ authors' Matlab scripts for the figures.
 | False alarms above correct rejections before the stimulus | Reproduced (assumption) |
 | Prestimulus MUA AUROC for false alarms | Reproduced |
 | Prestimulus AUROC and choice probability for hits and misses | Reproduced (assumption) |
-| Joint measures J, B and S (four claims) | Reproduced on the dataset's precomputed J, B and S |
+| Joint measures J, B and S (four claims) | Reproduced on the dataset's precomputed J, B and S (assumption: which field is which) |
 | Microstimulation: V4 response rises with current | Reproduced |
 | Microstimulation: hits exceed misses | Reproduced |
 | Microstimulation: V4 miss fractions 16, 42, 83% | Partially reproduced |
@@ -38,10 +38,10 @@ The attempt record, with the reasons and the differences from the paper's method
 [`attempts/vugt-2018-01.yaml`](../../attempts/vugt-2018-01.yaml).
 
 - `reproduce_vugt_2018.ipynb`: behaviour of every session, the trial-averaged MUA claims (Fig. 1E,
-  2, S4) and the microstimulation claims. About four minutes.
+  2, S4) and the microstimulation claims. About two to three minutes.
 - `prestim_markers.ipynb`: the per-trial pre-stimulus MUA claims (Fig. 3A), reading 9.7 GB of
   MATLAB 7.3 files, and the claims on J, B and S, tested on the dataset's precomputed markers file
-  (730 MB). About eight minutes.
+  (730 MB). About four to five minutes.
 - `vugt.py`: reading the files from the EBRAINS data proxy, the pooled and per-trial MUA, the trial
   counts of each session, the pooled-file sites of each session, the precomputed markers file,
   psychometric thresholds and AUROC.
