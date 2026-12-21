@@ -37,6 +37,13 @@ inputs:
     search itself is not pinned, as NCBI Gene has no versions.
   source: https://www.ncbi.nlm.nih.gov/gene/ and https://www.ncbi.nlm.nih.gov/protein/ (E-utilities
     esearch, esummary, elink and efetch)
+- what: For genomics-kcnc1l-paralog, the NCBI Gene records of the 12 other KCNC1L loci the Figure 7,
+    figure supplement 1 legend names (chicken, mallard, swan goose, downy woodpecker, little egret,
+    common cuckoo, hoatzin, golden eagle, bald eagle, northern goshawk, saker falcon, gyrfalcon), by
+    gene id, and the longest RefSeq protein of each, fetched on the run date. The executed notebook
+    lists each record's status and the accession.version used.
+  source: https://www.ncbi.nlm.nih.gov/gene/ and https://www.ncbi.nlm.nih.gov/protein/ (E-utilities
+    esummary, elink and efetch)
 outcomes:
 - claim: fig1f-soma-area-similar
   outcome: reproduced
@@ -109,6 +116,16 @@ outcomes:
     and 2). A run of equal bins counts once. Readings 3 (20 um bins) and 4 (10% prominence) depart
     from the criterion and are shown as variants; both give a single maximum. A per-run average is
     shown as a further variant.
+  proposed:
+    outcome: not_reproduced
+    reason: The criterion says a second local maximum higher than half the main one makes the claim
+      not reproduced, and it defines no partial outcome. Under its 10 um bins (readings 1 and 2) both
+      cell types have such a maximum away from the main peak, RA 0.258 at 120 um (main 0.452 at 70
+      um) and AId 0.682 at 90 um and 0.599 at 110 um (main 0.805 at 50 um), and the per-run average
+      has them too (AId 0.675 at 90 um). These do not depend on the RA 50 um bin, which is a maximum
+      by 0.00005. The rise and fall the claim also states hold, but the criterion decides the
+      outcome, as for table1-passive-minor-differences. The second verification round gave not
+      reproduced on these grounds, and this attempt agrees.
 - claim: supp1-shutu-surface-areas
   outcome: blocked
   blocked_by: data_missing
@@ -470,8 +487,9 @@ outcomes:
     identity (X1 version 2, 67.70%; X2, 69.60%). Global alignment gives 59.08% over the alignment
     and 77.78% over the shorter sequence, both outside 61.5 to 75.2. Within the Kv3 family the
     locus and human KCNC3 are each other's best match (local score 2197; next, KCNC1 2129), and the
-    local alignment begins at human residue 82, consistent with a missing N-terminus. Synteny is not
-    checked. Question for the paper's authors. Which alignment and identity measure gave 68.32%, and
+    local alignment begins at human residue 82, which would fit a missing N-terminus, but the global
+    alignment aligns zebra finch residues from human residue 1, so the missing N-terminus is not
+    settled here. Synteny is not checked. Question for the paper's authors. Which alignment and identity measure gave 68.32%, and
     on which isoforms?
   deviations:
   - Assumption. The identity measure is not stated; a Smith-Waterman alignment with BLOSUM62 and
@@ -498,24 +516,43 @@ outcomes:
   output: claim:genomics-kcnc1l-paralog
   notes: The three KCNC1L proteins of the legend's loci (Anna's hummingbird XP_030304976.1,
     peregrine falcon XP_055673883.1, kakapo XP_030352550.1) are reciprocal best matches of each
-    other (local scores 2098 to 2188) and of a green anole locus, LOC100554317 (1006 to 1034;
-    for the kakapo query two anole genes align back to KCNC1L). In zebra finch, canary, human,
+    other (local scores 2098 to 2188) and of a green anole locus, LOC100554317 (1006 to 1034,
+    against a second best of 963 to 987, so the anole support is weak; under each query two anole
+    genes align back to KCNC1L). In zebra finch, canary, human,
     mouse, Xenopus tropicalis and zebrafish no gene annotated as a KCNC aligns back to a KCNC1L
     locus (0 of 3 queries in each). Each KCNC1L protein's best human match is KCNC1 (868 to 880,
     next KCNC3 820 to 832), and each of the three birds has its own KCNC1, 39.0 to 40.1% identical
-    to its KCNC1L. The synteny and sequence gap inspection were not repeated, and loci NCBI does
-    not annotate as KCNC genes (the legend's chicken and mallard loci) are not found by the search.
+    to its KCNC1L. The legend's 12 other KCNC1L loci, aligned directly by gene id, give 8 RefSeq
+    proteins (431 aa, downy woodpecker, little egret, common cuckoo, golden eagle, bald eagle,
+    northern goshawk, saker falcon, gyrfalcon), each aligning best with a KCNC1L protein (2120 to
+    2290) far above any other Kv3 protein (833 to 892). The chicken and mallard loci
+    ("uncharacterized") and the hoatzin locus have no RefSeq protein, and the swan goose record is
+    discontinued. The presence half of the claim is supported. The absence half is not tested, as a
+    search of genes NCBI annotates as KCNC cannot show that a gene is missing, and the synteny and
+    sequence gap inspection the paper based absence on were not repeated.
   deviations:
   - The claims file gives no criterion ("Not testable on the dataset"). The test follows two steps
     of the Methods (Comparative genomics). It retrieves "all genes annotated as KCNCs" (here NCBI
     Gene records named "potassium ... subfamily C") and uses "the top-scoring reciprocal
     cross-species alignments" (Smith-Waterman, BLOSUM62, BLAST's gap costs, longest RefSeq
     protein per gene). The synteny and gap checks of the same paragraph are not repeated.
-  - Assumption. The paper does not list the species it searched. Ten are used, the three KCNC1L
-    birds and a lizard where the paper reports KCNC1L, and two songbirds, two mammals, an amphibian
-    and a fish where it reports none. The claim is taken as reproduced when the KCNC1L loci are
-    reciprocal best matches in the first group, no gene of the second aligns back to KCNC1L, and
-    KCNC1L's best human match is KCNC1.
+  - Assumption. The Figure 7, figure supplement 1 legend names KCNC1L loci in 15 bird species, all
+    aligned here, but the paper does not list the species where it found KCNC1L absent. Ten
+    species are searched, the three annotated KCNC1L birds and a lizard where the paper reports
+    KCNC1L, and two songbirds, two mammals, an amphibian and a fish where it reports none. The
+    claim was taken as reproduced when the KCNC1L loci are reciprocal best matches in the first
+    group, no gene of the second aligns back to KCNC1L, and KCNC1L's best human match is KCNC1. The
+    second verification round found this rule reasonable for presence but not for absence.
+  proposed:
+    outcome: partially_reproduced
+    reason: The presence half holds. The three annotated KCNC1L loci are reciprocal best matches
+      (2098 to 2188), each one's best human match is KCNC1, each is 39 to 40% identical to its own
+      species' KCNC1, and the 8 of the legend's other 12 loci that have a RefSeq protein all align
+      best with KCNC1L (2120 to 2290 against at most 892 for any other Kv3). The absence half is not
+      tested. A search of NCBI genes named as KCNC cannot show that a gene is missing from a genome;
+      the paper bases absence on synteny and on songbird genome regions without sequence gaps,
+      which this attempt does not repeat. The second verification round gave partially reproduced
+      on these grounds, and this attempt agrees.
 - claim: fig8a-aut5-rapn-spike
   outcome: reproduced
   notebook: reproduce_zemel_2023.ipynb
@@ -548,7 +585,7 @@ outcomes:
 findings:
 - kind: metadata_error
   about: data
-  severity: major
+  severity: critical
   statement: The Fig.4H sheet, described as the 4-AP ratios of maximum repolarization rate, is an
     exact copy of the Fig.4D sheet (the TEA ratios), 6 RA and 5 AId values. The 4-AP ratios (8 RA
     and 6 AId) can be rebuilt from Fig4-SuppFig.1C and D, and give the legend's t = 2.499; the
@@ -561,8 +598,8 @@ findings:
   statement: In the Table1 sheet two AId input resistances at 40 C are 926 and 772 MOhm, ten times
     the 92.5 and 77.3 MOhm their time constant and capacitance give (Cm = tau/Rin holds within 0.4%
     in every other cell). As deposited the AId mean is 256.5 +- 80.7 MOhm and the RAPN-AId
-    difference is not significant; with the two values divided by ten the mean is 129.15 +- 8.81
-    and t = 3.280, Table 1's values.
+    difference is not significant; with the two values replaced by tau/Cm the mean is 129.15 +-
+    8.81 and t = 3.280, where Table 1 gives 129.08 +- 8.81 and t = 3.280.
   notebook: reproduce_zemel_2023.ipynb
   output: finding-rin-40c-tenfold
 - kind: data_missing
@@ -965,3 +1002,262 @@ verifications:
       (problem 8).
     response: No change. The conclusion already says the printed p does not follow from F and its
       degrees of freedom; finding 11 records it.
+- date: '2026-12-21'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: The full executed notebook of the first revision, with its conclusions and summary, the helper
+    module, the claims file and the attempt record, with the paper's full text. Its report is transcripts/zemel-2023/verifier-2-report.md.
+    Other points of the report and the replies. The Summary's six unlabelled Fig.1G cells now reads twelve,
+    as cell 15 and finding 9 give. Cell 8 now says two counts differ from Table 1 (11 RA cells for the
+    40 C passive properties, 12 AId cells for the 40 C spontaneous rate); the 12 AId passive cells match.
+    The README's Table 1 row now reads ten times the value their tau and Cm give, and its KCNC3 row marks
+    the assumption. No question for a reader was raised, as the report names no place where the claims
+    file misreads the paper.
+  results:
+  - claim: fig1f-soma-area-similar
+    agrees: true
+    outcome: reproduced
+    reason: Agreed with the outcome. Everything else it checked agrees with the printed outputs.
+    response: No change.
+  - claim: fig1g-sholl-aid-more-complex
+    agrees: true
+    outcome: reproduced
+    reason: Agreed with the outcome. Everything else it checked agrees with the printed outputs.
+    response: No change.
+  - claim: fig1h-spine-density
+    agrees: true
+    outcome: reproduced
+    reason: Agreed with the outcome. Everything else it checked agrees with the printed outputs.
+    response: No change.
+  - claim: figs1c-shutu-segment-density
+    agrees: true
+    outcome: reproduced
+    reason: Agreed with the outcome. Everything else it checked agrees with the printed outputs.
+    response: No change.
+  - claim: figs1d-spine-areas
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agrees. Literally the criterion gives not_reproduced, but only D fails, and the paper's own
+      D and p disagree with each other (cell 34).
+    response: No change.
+  - claim: figs1e-spine-density-profile
+    agrees: false
+    outcome: not_reproduced
+    reason: The criterion says a second local maximum above half the main one "makes it not reproduced",
+      and it defines no partial outcome. Cell 37 shows such maxima in both cell types under the criterion's
+      readings 1 and 2, RA 0.258 at 120 um and AId 0.682 at 90 um. These are clear maxima, not artefacts
+      of the old plateau bug, and the per-run average gives the same result. In round 1 it gave partially_reproduced;
+      it now takes the criterion as written, the same way the record treats table1-passive.
+    response: 'Kept as partially reproduced, the outcome round 2 may not change, with the change to not
+      reproduced written under proposed on the outcome. This attempt agrees with the verifier: the maxima
+      at RA 120 um and AId 90 and 110 um, and in the per-run average, do not depend on the RA 50 um bin.
+      The conclusion, the Summary and the README now state the proposed change.'
+  - claim: supp1-shutu-surface-areas
+    agrees: true
+    outcome: blocked
+    reason: Agreed with the outcome. Everything else it checked agrees with the printed outputs.
+    response: No change.
+  - claim: cm-surface-area-similar
+    agrees: true
+    outcome: reproduced
+    reason: Agreed with the outcome. Everything else it checked agrees with the printed outputs.
+    response: No change.
+  - claim: table1-passive-minor-differences
+    agrees: true
+    outcome: not_reproduced
+    reason: Agrees, and changes its round-1 partially_reproduced. The criterion allows a partial outcome
+      only when the pattern of significance holds, and cell 43 shows 40 C Rin p = 0.41.
+    response: No change of outcome. Finding 2 now describes what was run (the two values replaced by tau/Cm,
+      not divided by ten) and gives Table 1's mean, 129.08; the README now says the two values are ten
+      times the value their tau and Cm give.
+  - claim: fig2dg-halfwidth
+    agrees: true
+    outcome: reproduced
+    reason: Agreed with the outcome. Everything else it checked agrees with the printed outputs.
+    response: No change.
+  - claim: fig2eh-max-repolarization
+    agrees: true
+    outcome: reproduced
+    reason: Agreed with the outcome. Everything else it checked agrees with the printed outputs.
+    response: No change.
+  - claim: fig2-max-depolarization
+    agrees: true
+    outcome: reproduced
+    reason: Agreed with the outcome. Everything else it checked agrees with the printed outputs.
+    response: No change.
+  - claim: table1-shared-spike-properties
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agreed with the outcome. Everything else it checked agrees with the printed outputs.
+    response: No change.
+  - claim: table1-spontaneous-rate
+    agrees: true
+    outcome: reproduced
+    reason: Agreed with the outcome. Everything else it checked agrees with the printed outputs.
+    response: No change.
+  - claim: fig3bd-evoked-rate
+    agrees: true
+    outcome: reproduced
+    reason: Agreed with the outcome. Everything else it checked agrees with the printed outputs.
+    response: No change.
+  - claim: fig3-instantaneous-steady-state
+    agrees: true
+    outcome: blocked
+    reason: Agreed with the outcome. Everything else it checked agrees with the printed outputs.
+    response: No change.
+  - claim: fig3-temperature-raises-rate
+    agrees: true
+    outcome: reproduced
+    reason: Agreed with the outcome. Everything else it checked agrees with the printed outputs.
+    response: No change.
+  - claim: fig4c-tea-halfwidth
+    agrees: true
+    outcome: reproduced
+    reason: Agreed with the outcome. Everything else it checked agrees with the printed outputs.
+    response: No change.
+  - claim: fig4d-tea-repolarization
+    agrees: true
+    outcome: reproduced
+    reason: Agreed with the outcome. Everything else it checked agrees with the printed outputs.
+    response: No change.
+  - claim: fig4g-4ap-halfwidth
+    agrees: true
+    outcome: reproduced
+    reason: Agreed with the outcome. Everything else it checked agrees with the printed outputs.
+    response: No change.
+  - claim: fig4h-4ap-repolarization
+    agrees: true
+    outcome: reproduced
+    reason: Agreed with the outcome. Everything else it checked agrees with the printed outputs.
+    response: No change.
+  - claim: figs4-1-paired-broadening
+    agrees: true
+    outcome: reproduced
+    reason: Agreed with the outcome. Everything else it checked agrees with the printed outputs.
+    response: No change.
+  - claim: figs4-2-other-blockers-no-effect
+    agrees: true
+    outcome: reproduced
+    reason: Agreed with the outcome. Everything else it checked agrees with the printed outputs.
+    response: No change.
+  - claim: fig5a-tea-evoked-rapn
+    agrees: true
+    outcome: reproduced
+    reason: Agreed with the outcome. Everything else it checked agrees with the printed outputs.
+    response: No change.
+  - claim: fig5c-4ap-evoked-rapn
+    agrees: true
+    outcome: reproduced
+    reason: Agreed with the outcome. Everything else it checked agrees with the printed outputs.
+    response: No change.
+  - claim: figs5-1-tea-washout
+    agrees: true
+    outcome: reproduced
+    reason: Agreed with the outcome. Everything else it checked agrees with the printed outputs.
+    response: No change.
+  - claim: figs5-2-other-blockers-evoked
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agreed with the outcome. Everything else it checked agrees with the printed outputs.
+    response: No change.
+  - claim: fig6b-high-threshold-ik
+    agrees: true
+    outcome: reproduced
+    reason: Agreed with the outcome. Everything else it checked agrees with the printed outputs.
+    response: No change.
+  - claim: fig6c-faster-a-type-peak
+    agrees: true
+    outcome: reproduced
+    reason: Agreed with the outcome. Everything else it checked agrees with the printed outputs.
+    response: No change.
+  - claim: fig6ef-tea-reduces-ik-more-in-rapn
+    agrees: true
+    outcome: reproduced
+    reason: Agreed with the outcome. Everything else it checked agrees with the printed outputs.
+    response: No change.
+  - claim: figs6-1-inactivation-similar
+    agrees: true
+    outcome: reproduced
+    reason: Agreed with the outcome. Everything else it checked agrees with the printed outputs.
+    response: No change.
+  - claim: fig6hij-tea-sensitive-current
+    agrees: true
+    outcome: reproduced
+    reason: Agreed with the outcome. Everything else it checked agrees with the printed outputs.
+    response: No change.
+  - claim: fig7-kcnc1-higher-in-ra
+    agrees: true
+    outcome: blocked
+    reason: Agreed with the outcome. Everything else it checked agrees with the printed outputs.
+    response: No change.
+  - claim: fig7-kcnc2-4-not-differential
+    agrees: true
+    outcome: blocked
+    reason: Agreed with the outcome. Everything else it checked agrees with the printed outputs.
+    response: No change.
+  - claim: fig7-other-tea-sensitive-similar
+    agrees: true
+    outcome: blocked
+    reason: Agreed with the outcome. Everything else it checked agrees with the printed outputs.
+    response: No change.
+  - claim: genomics-kcnc3-in-zebra-finch
+    agrees: true
+    outcome: reproduced
+    reason: 'The assumption, the local BLAST-like alignment, is stated and reasonable, since the Methods
+      name BLAST and the global readings fall outside tolerance (cell 124). The evidence for the "missing
+      N-terminus" part is thin: the local alignment starts at human residue 82, while the global alignment
+      starts at residue 1 (cell 124).'
+    response: No change of outcome. The conclusion and the notes now say the local start at residue 82
+      would fit a missing N-terminus but the global alignment starts at residue 1, so that part is not
+      settled; the README and Summary rows mark the assumption.
+  - claim: genomics-kv31-conserved
+    agrees: true
+    outcome: reproduced
+    reason: Agreed with the outcome. Everything else it checked agrees with the printed outputs.
+    response: No change.
+  - claim: genomics-kcnc1l-paralog
+    agrees: false
+    outcome: partially_reproduced
+    reason: 'The presence half is supported in cell 130 (the three named loci are reciprocal best matches,
+      scores 2098 to 2188; each one''s best human match is KCNC1; each is 39 to 40% identical to its own
+      species'' KCNC1). The absence half is not really tested: a search of NCBI genes named "potassium
+      ... subfamily C" cannot show that a gene is missing, the notebook itself says the legend''s chicken
+      and mallard loci are not found by this search, and the paper bases absence on synteny and the songbird
+      genome regions having no sequence gaps. The anole support is weak, 1006 to 1034 against a second-best
+      of 963 to 987. The assumption is stated; the decision rule is reasonable for presence but not for
+      absence. The legend names about 15 KCNC1L loci by LOC ID, and testing those directly would be stronger
+      than picking species.'
+    response: Kept as reproduced, the outcome round 2 may not change, with partially reproduced written
+      under proposed on the outcome; this attempt agrees that the absence half is not tested. A new cell
+      aligns the legend's 12 other KCNC1L loci by gene id. Eight have a RefSeq protein and each aligns
+      best with a KCNC1L protein (2120 to 2290, against at most 892 for any other Kv3); chicken, mallard
+      and hoatzin have no RefSeq protein and the swan goose record is discontinued. The conclusion now
+      gives the weak anole support, says two anole genes align back under all three queries (not only
+      the kakapo one), and says the absence half is not tested; the deviation now says the legend names
+      KCNC1L loci in 15 species and that only the species of absence are a choice.
+  - claim: fig8a-aut5-rapn-spike
+    agrees: true
+    outcome: reproduced
+    reason: Agreed with the outcome. Everything else it checked agrees with the printed outputs.
+    response: No change.
+  - claim: fig8-aut5-waveform-shifts
+    agrees: true
+    outcome: blocked
+    reason: Agreed with the outcome. Everything else it checked agrees with the printed outputs.
+    response: No change.
+  - claim: fig8bd-aut5-evoked
+    agrees: true
+    outcome: reproduced
+    reason: Agreed with the outcome. Everything else it checked agrees with the printed outputs.
+    response: No change.
+  findings:
+  - finding: 1
+    agrees: true
+    reason: No finding in the record was rated critical. It would raise finding 1 (Fig.4H is a copy of
+      Fig.4D) from major to critical. Cell 13 shows Fig.4D == Fig.4H True. That is TEA data filed under
+      the 4-AP label, and nothing in the sheet itself shows it; it only appears when the sheet is compared
+      with Fig.4D or rebuilt from Fig4-SuppFig.1C and D. An analysis that takes the sheet as given gets
+      t = 3.782 instead of 2.499 (cell 79). Finding 2 (the tenfold Rin values) is right as major, since
+      the error shows in the same sheet through Cm = tau/Rin.
+    response: Raised from major to critical, as the verifier gave it, since the data are filed under
+      the wrong label with nothing in the sheet showing it.

@@ -10,10 +10,10 @@ morphology values, and one pooled row per gene for the in situ hybridization.
 |---|---|
 | Morphology: soma area, Sholl analysis, spine density, ShuTu segment densities (Figure 1, Fig. 1 supplement 1C) | Reproduced |
 | Spine area distributions (KS test) | Partially reproduced: D is 0.249, not 0.19 |
-| Spine density profile is unimodal | Partially reproduced: the profiles rise and fall, but each has a second local maximum in 10 um bins |
+| Spine density profile is unimodal | Partially reproduced: the profiles rise and fall, but each has a second local maximum in 10 um bins (not reproduced proposed, as the criterion's rule gives) |
 | ShuTu surface areas and volumes | Blocked: data missing |
 | Surface area from capacitance | Reproduced (the ShuTu comparison not tested) |
-| Passive properties (Table 1) | Not reproduced: two deposited 40 C input resistances are ten times their value |
+| Passive properties (Table 1) | Not reproduced: two deposited 40 C input resistances are ten times the value their tau and Cm give |
 | Half-width, repolarization and depolarization rates, spontaneous rate (Table 1, Figure 2) | Reproduced |
 | Threshold, amplitude, peak and AHP similar | Partially reproduced: the AHP differs, as in Table 1 |
 | Evoked firing and temperature (Figure 3) | Reproduced; instantaneous and steady-state frequencies blocked |
@@ -21,8 +21,8 @@ morphology values, and one pooled row per gene for the in situ hybridization.
 | Other blockers on evoked firing | Partially reproduced: the mean iberiotoxin change is driven by one cell |
 | Potassium currents (Figure 6) | Reproduced |
 | In situ hybridization (Figure 7, three claims) | Blocked: no per-bird values |
-| Zebra finch KCNC3 and Kv3.1b identities (NCBI RefSeq) | Reproduced |
-| KCNC1L paralog across genomes (NCBI Gene and RefSeq) | Reproduced for the parts run here (reciprocal best alignments in ten species), resting on an assumption; synteny not checked |
+| Zebra finch KCNC3 and Kv3.1b identities (NCBI RefSeq) | Reproduced; the KCNC3 identity rests on an assumption (a BLAST-like local alignment) |
+| KCNC1L paralog across genomes (NCBI Gene and RefSeq) | Reproduced for the parts run here (reciprocal best alignments in ten species and the legend's loci), resting on an assumption; presence supported, absence not tested, so partially reproduced proposed |
 | AUT5 (Figure 8) | Reproduced for half-width, repolarization and spike counts; peak, threshold and AHP blocked |
 
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the reasoning

@@ -387,6 +387,11 @@ ESEARCH = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi"
 ESUMMARY = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi"
 ELINK = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/elink.fcgi"
 KCNC1L_LOCI = {"Calypte anna": "103535180", "Falco peregrinus": "101916395", "Strigops habroptila": "115612452"}
+# The legend's other KCNC1L loci: unannotated in chicken and mallard, annotated as KCNC3-like in the rest.
+KCNC1L_LEGEND_OTHER = {"chicken": "121110537", "mallard": "119717969", "swan goose": "125184401",
+                       "downy woodpecker": "104306393", "little egret": "104122410", "common cuckoo": "104054307",
+                       "hoatzin": "104336283", "golden eagle": "115333930", "bald eagle": "104834773",
+                       "northern goshawk": "126050308", "saker falcon": "102060204", "gyrfalcon": "119157422"}
 
 
 def _eutils(url, **params):
@@ -409,6 +414,15 @@ def kv3_genes(organism):
     d = _eutils(ESUMMARY, db="gene", id=",".join(ids))["result"]
     return pd.DataFrame([dict(gene=i, symbol=d[i]["name"], description=d[i]["description"],
                               chromosome=d[i]["chromosome"]) for i in d["uids"]])
+
+
+def gene_summaries(gene_ids):
+    """NCBI Gene name, description, organism and status (live, secondary or discontinued) of each id."""
+    d = _eutils(ESUMMARY, db="gene", id=",".join(gene_ids))["result"]
+    status = {"": "live", "0": "live", "1": "secondary", "2": "discontinued"}  # NCBI gives "" for a live record
+    return pd.DataFrame([dict(gene=i, symbol=d[i]["name"], description=d[i]["description"],
+                              organism=d[i]["organism"]["scientificname"], status=status[str(d[i]["status"])])
+                         for i in d["uids"]])
 
 
 def longest_refseq_protein(gene_id):
