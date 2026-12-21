@@ -1,0 +1,620 @@
+schema_version: 3
+id: zemel-2023-01
+datasets:
+- archive: dryad
+  id: 1zcrjdfvs
+  version: '245933'
+  doi: 10.5061/dryad.1zcrjdfvs
+  relation: primary
+paper: doi:10.7554/elife.81992
+date: 2026-12-21
+entry: zemel-2023
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-5
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/50809323212
+inputs:
+- what: Protein sequences from NCBI RefSeq for the two genomics claims marked data elsewhere, read
+    by accession.version. Human KCNC1 isoform 1 (Kv3.1b) NP_001106212.1, KCNC2 NP_631874.1, KCNC3
+    NP_004968.2, KCNC4 NP_004969.2. Zebra finch (assembly GCF_003957565.2) KCNC1 isoforms
+    XP_002197869.2, XP_012429562.1, XP_012429561.1, XP_072785797.1, XP_030129714.1 and
+    XP_030129715.1, KCNC2 XP_030115852.4, KCNC4 XP_030111648.3, and LOC115491734 (the paper's KCNC3)
+    XP_041568942.1, XP_041568942.2 and XP_041568943.1.
+  source: https://www.ncbi.nlm.nih.gov/protein/ (RefSeq, by accession.version, fetched with
+    E-utilities efetch)
+outcomes:
+- claim: fig1f-soma-area-similar
+  outcome: reproduced
+  notebook: reproduce_zemel_2023.ipynb
+  output: claim:fig1f-soma-area-similar
+  notes: Soma areas 226.9 +- 20.9 um2 (6 RAPNs) and 198.7 +- 23.1 um2 (6 AId); Student's t = 0.907
+    (paper 0.91), p = 0.386.
+- claim: fig1g-sholl-aid-more-complex
+  outcome: reproduced
+  notebook: reproduce_zemel_2023.ipynb
+  output: claim:fig1g-sholl-aid-more-complex
+  notes: The region by radius interaction gives F(9, 100) = 2.92, p = 0.0041, the legend's values
+    (reading (a)); the radius main effect (reading (b)) gives F = 78.36. AId exceed RAPNs in mean
+    intersections at 9 of 10 radii (20 to 200 um), and Tukey's test finds AId higher at 40 um (p =
+    0.014) and 60 um (p = 0.0031). AId intersections are 0.33 at 180 um and 0.17 at 200 um.
+  deviations:
+  - Tukey's test is run over all 20 region by radius cell means, keeping the within-radius pairs;
+    the paper does not say which family Prism used.
+- claim: fig1h-spine-density
+  outcome: reproduced
+  notebook: reproduce_zemel_2023.ipynb
+  output: claim:fig1h-spine-density
+  measured:
+  - 0.946
+  - 0.403
+  notes: AId 0.946 +- 0.073 and RAPN 0.403 +- 0.046 spines/um, 6 cells each; Student's t = 6.291
+    (paper 6.29), p = 9e-05.
+  deviations:
+  - The sheet holds one density per cell, already averaged over its 30 um segments, so the
+    per-segment averaging is taken as deposited.
+- claim: figs1c-shutu-segment-density
+  outcome: reproduced
+  notebook: reproduce_zemel_2023.ipynb
+  output: claim:figs1c-shutu-segment-density
+  notes: 62 RA and 56 AId segments; Welch's t = 7.495, p = 1.1e-10, AId higher; ratio of means
+    1.86. Student's t-test on the same values gives t = 7.755, p = 3.76e-12, the numbers the legend
+    prints as Welch's.
+  deviations:
+  - Segment densities are taken as deposited, after the Methods' exclusions; the rolling window
+    cannot be redone without the reconstructions.
+- claim: figs1d-spine-areas
+  outcome: partially_reproduced
+  notebook: reproduce_zemel_2023.ipynb
+  output: claim:figs1d-spine-areas
+  measured: 0.249
+  notes: With the legend's 1194 RA and 1824 AId spines, the KS test gives D = 0.249, p = 7.9e-40,
+    outside 0.19 +- 0.019. AId spines are smaller (median 0.753 against 1.210 um2; 60% against 36%
+    below 1 um2), so significance and direction hold. At these sample sizes the paper's p = 7.8e-16
+    corresponds to D = 0.157, so its D and p do not agree with each other either.
+- claim: figs1e-spine-density-profile
+  outcome: reproduced
+  assumed: true
+  notebook: reproduce_zemel_2023.ipynb
+  output: claim:figs1e-spine-density-profile
+  notes: In 10 um bins both profiles are low near the soma (RA 0.100, AId 0.262 spines/um), peak (RA
+    0.452 at 70 um, AId 0.805 at 50 um) and fall distally (RA 0.044, AId 0.000 in the last bin).
+    Counting any bin above both neighbours as a local maximum (readings 1 and 2), RA has 0.444 at 50
+    um, on the main peak's plateau, and 0.258 at 120 um, and AId has 0.682 at 90 um and 0.599 at
+    110 um, all above half the main peak, which would make the claim not reproduced. With 20 um bins
+    (reading 3), or counting only peaks with a prominence of 10% of the main one (reading 4), each
+    profile has one maximum. Question for the paper's authors. How were the average profiles of
+    Figure 1, figure supplement 1E computed (per branch or over points, binned or smoothed, over
+    what width)?
+  deviations:
+  - The sheet has no branch column, so the profile is averaged over all points in each 10 um bin,
+    not per branch; distance runs give 59 RA and 53 AId runs where the legend gives 96 and 95
+    branches.
+  - Assumption. What counts as a second local maximum is not fixed by the paper, which judges
+    unimodality by eye, or by the claims file. Reading 4 (prominence of at least 10% of the main
+    peak, 10 um bins) is adopted, since a bin-to-bin fluctuation on a plateau or in a sparse tail is
+    not a second mode. Readings 1 and 2 give not reproduced, readings 3 and 4 reproduced; all four
+    are shown.
+- claim: supp1-shutu-surface-areas
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The surface areas and volumes come from the ShuTu reconstructions (SWC files and soma
+    masks). The dataset holds none of them, and no per-cell surface area or volume; the only source
+    of the values is the paper's Supplementary file 1. The Dryad file list has only the workbook and
+    its README.
+- claim: cm-surface-area-similar
+  outcome: reproduced
+  notebook: reproduce_zemel_2023.ipynb
+  output: claim:cm-surface-area-similar
+  notes: Areas from the 24 C Cm at 1 uF/cm2 are 11525.2 +- 2276.5 um2 (8 RAPNs) and 7581.5 +- 1567.5
+    um2 (6 AId), both within tolerance; Student's t = 1.326 (paper 1.331), p = 0.210. The
+    shrinkage-adjusted ShuTu totals (expected 8207.5 and 9031.9 um2) cannot be computed from the
+    dataset, which holds no reconstructions, so that half of the claim is untested.
+  deviations:
+  - The ShuTu totals are not tested (no reconstructions in the dataset).
+- claim: table1-passive-minor-differences
+  outcome: not_reproduced
+  notebook: reproduce_zemel_2023.ipynb
+  output: claim:table1-passive-minor-differences
+  measured:
+  - 17.39
+  - 15.22
+  - 17.23
+  - 13.27
+  - 115.25
+  - 75.82
+  - 96.05
+  - 106.85
+  - 176.55
+  - 209.15
+  - 185.09
+  - 256.5
+  notes: Five of six tests fall on the paper's side of 0.05 (tau_m 40 C t = 2.735, p = 0.012), and
+    eleven of twelve means are within Table 1's SEM. The 40 C input resistance does not differ as
+    deposited (RAPN 185.09 +- 15.02, AId 256.50 +- 80.71 MOhm, t = -0.834, p = 0.41). Two AId cells
+    are stored at 926 and 772 MOhm, ten times the 92.5 and 77.3 MOhm their tau and Cm give; with
+    those replaced by tau/Cm the AId mean is 129.15 +- 8.81 and t = 3.280, p = 0.0036, Table 1's
+    values. The failure is a data error in the deposit, not a difference from the paper's
+    analysis.
+  deviations:
+  - The 40 C passive properties have 11 RAPNs in the deposit, where Table 1 gives N = 10; the 11
+    cells give Table 1's RAPN means and t statistics, so all 11 are used.
+  - The fits of tau_m and the V-I slopes cannot be redone without traces; per-cell values are taken
+    as deposited.
+- claim: fig2dg-halfwidth
+  outcome: reproduced
+  notebook: reproduce_zemel_2023.ipynb
+  output: claim:fig2dg-halfwidth
+  measured:
+  - 0.57
+  - 1.231
+  - 0.158
+  - 0.321
+  notes: 24 C, RAPN 0.570 +- 0.020 and AId 1.231 +- 0.046 ms (39 and 36), U = 11, p = 2.4e-13. 40 C,
+    0.158 +- 0.011 and 0.321 +- 0.009 ms (13 and 11), t = 11.331, p = 1.2e-10. Ratios 2.16 and 2.04.
+  deviations:
+  - Per-cell half-widths are taken as deposited; the spike averaging (open detail A) cannot be
+    redone without traces.
+- claim: fig2eh-max-repolarization
+  outcome: reproduced
+  notebook: reproduce_zemel_2023.ipynb
+  output: claim:fig2eh-max-repolarization
+  measured:
+  - 181.9
+  - 64.5
+  - 764.7
+  - 482.3
+  - 64.5
+  - 36.9
+  notes: 24 C, 181.9 +- 7.8 and 64.5 +- 3.7 V/s, U = 14, p = 3.1e-13. 40 C, 764.7 +- 92.4 and 482.3 +-
+    55.2 V/s, t = 2.504, p = 0.020. The 40 C difference is 36.9% under reading (a) (58.6% under
+    (b)). At 24 C reading (a) gives 64.5% and (b) 182%, against the printed 76%, which the
+    criterion reports and does not judge.
+- claim: fig2-max-depolarization
+  outcome: reproduced
+  notebook: reproduce_zemel_2023.ipynb
+  output: claim:fig2-max-depolarization
+  measured:
+  - 658.4
+  - 477.1
+  - 1288.5
+  - 1339.4
+  - 27.5
+  notes: 24 C, t = 4.988, p = 4.0e-6, 27.5% under reading (a) (38.0% under (b)). 40 C, 1288.5 and
+    1339.4 V/s, t = -0.464, p = 0.65.
+- claim: table1-shared-spike-properties
+  outcome: partially_reproduced
+  notebook: reproduce_zemel_2023.ipynb
+  output: claim:table1-shared-spike-properties
+  measured:
+  - -55.27
+  - -53.73
+  - -52.04
+  - -52.68
+  - 92.78
+  - 89.01
+  - 96.33
+  - 102.84
+  - 37.4
+  - 35.49
+  - 44.5
+  - 50.33
+  - -71.86
+  - -68.39
+  - -65.68
+  - -69.2
+  notes: Threshold, amplitude and peak show no difference at either temperature (p 0.053 to 0.74).
+    The AHP differs at 24 C (t = -4.090, p = 0.00011) and 40 C (t = 3.025, p = 0.0062), as Table 1
+    reports. All 16 means are within Table 1's SEMs.
+- claim: table1-spontaneous-rate
+  outcome: reproduced
+  notebook: reproduce_zemel_2023.ipynb
+  output: claim:table1-spontaneous-rate
+  measured:
+  - 13.64
+  - 12.92
+  - 41.0
+  - 13.17
+  notes: 24 C, t = 0.382, p = 0.70. 40 C with the 12 deposited AId cells, U = 14 (the paper's U), p =
+    0.00055; with the 11 AId cells that have spike properties, AId 12.09 +- 2.44 Hz, U = 9, p =
+    0.00032. Both readings reproduce.
+  deviations:
+  - Spontaneous rate is the Table1 `AP#` column (spikes in 1 s at 0 pA), which equals the 0 pA
+    column of Fig. 3B and 3D. At 40 C there are 12 AId values where Table 1 gives N = 11; the 12
+    give Table 1's mean and U.
+- claim: fig3bd-evoked-rate
+  outcome: reproduced
+  notebook: reproduce_zemel_2023.ipynb
+  output: claim:fig3bd-evoked-rate
+  notes: Interaction F(5, 438) = 24.76, p = 5.5e-22 (24 C) and F(5, 138) = 8.69, p = 3.5e-7 (40 C),
+    the legends' F values; AId below RAPN at every level from 100 to 500 pA at both temperatures;
+    Tukey p from 0.0068 down at 100 to 500 pA. One RAPN and five AId cells at 24 C fire much less at
+    +500 pA than at their maximum (as deposited).
+  deviations:
+  - The current levels are 0 to 500 pA in 100 pA steps, from the sheets' headers (open detail D).
+  - Tukey's test over all 12 region by current cell means, as for the Sholl analysis.
+- claim: fig3-instantaneous-steady-state
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Instantaneous and steady-state frequencies need the first and last interspike intervals of
+    each step. The dataset holds spike counts per step only, with no spike times or traces (Dryad
+    file list, workbook sheets Fig.3B and 3D).
+- claim: fig3-temperature-raises-rate
+  outcome: reproduced
+  notebook: reproduce_zemel_2023.ipynb
+  output: claim:fig3-temperature-raises-rate
+  notes: The 40 C mean exceeds the 24 C mean at every level from 100 to 500 pA in both regions (RAPN
+    89.2 against 35.8 up to 212.6 against 79.5 spikes/s; AId 38.5 against 25.1 up to 101.7 against
+    40.2). Mann-Whitney tests per level, shown as a variant, give p < 0.001 at every such level.
+- claim: fig4c-tea-halfwidth
+  outcome: reproduced
+  notebook: reproduce_zemel_2023.ipynb
+  output: claim:fig4c-tea-halfwidth
+  measured:
+  - 0.523
+  - 0.926
+  - 1.244
+  - 1.709
+  - 76.8
+  - 36.4
+  notes: Fold changes 1.768 (6 RAPNs) and 1.364 (5 AId), t = 4.184, p = 0.0024.
+- claim: fig4d-tea-repolarization
+  outcome: reproduced
+  notebook: reproduce_zemel_2023.ipynb
+  output: claim:fig4d-tea-repolarization
+  measured:
+  - 196.8
+  - 101.8
+  - 51.6
+  - 39.5
+  - 48.5
+  - 24.4
+  notes: Fold changes 0.515 and 0.756, t = 3.782 in magnitude, p = 0.0043, the RAPN decrease larger.
+- claim: fig4g-4ap-halfwidth
+  outcome: reproduced
+  notebook: reproduce_zemel_2023.ipynb
+  output: claim:fig4g-4ap-halfwidth
+  measured:
+  - 0.526
+  - 0.979
+  - 1.096
+  - 1.487
+  - 93.0
+  - 35.8
+  notes: Reading (b), all 8 deposited RAPNs, gives t = 2.759 (the legend's), p = 0.017, and all
+    values within tolerance. Reading (a), 7 RAPNs, cannot name the cell left out; the eight choices
+    give p 0.0085 to 0.033, and seven of eight keep every value within tolerance.
+  deviations:
+  - The deposit has 8 RAPNs where the legend gives 7; the 8 give the legend's t statistic.
+- claim: fig4h-4ap-repolarization
+  outcome: reproduced
+  notebook: reproduce_zemel_2023.ipynb
+  output: claim:fig4h-4ap-repolarization
+  measured:
+  - 185.9
+  - 109.9
+  - 66.2
+  - 61.9
+  - 35.1
+  - 8.1
+  notes: From Fig4-SuppFig.1C and D with all 8 RAPNs, fold changes 0.649 and 0.919, t = 2.499 in
+    magnitude (the legend's), p = 0.028. Leaving one RAPN out gives p 0.0068 to 0.051. The Fig.4H
+    sheet as deposited gives t = 3.782, the TEA test, as it repeats Fig.4D.
+  deviations:
+  - The 4-AP ratios are computed from the before/after sheet, since the Fig.4H sheet holds the TEA
+    ratios of Fig.4D.
+- claim: figs4-1-paired-broadening
+  outcome: reproduced
+  notebook: reproduce_zemel_2023.ipynb
+  output: claim:figs4-1-paired-broadening
+  notes: Half-width paired t = 10.902, 4.510, 8.063 and 3.378 (TEA RAPN, TEA AId, 4-AP RAPN, 4-AP
+    AId), p 0.00009 to 0.020, all larger after the drug. Repolarization t = 20.282, 4.255, 3.283 and
+    1.030 in magnitude, matching the printed values; the AId 4-AP test p = 0.35.
+- claim: figs4-2-other-blockers-no-effect
+  outcome: reproduced
+  notebook: reproduce_zemel_2023.ipynb
+  output: claim:figs4-2-other-blockers-no-effect
+  notes: All 12 paired tests give p >= 0.05 (0.082 to 0.961). Ten t statistics match the legend.
+    The XE991 AId tests give t = -1.816 (half-width) and 1.436 (repolarization), where the legend
+    prints 0.14 and 0.144.
+- claim: fig5a-tea-evoked-rapn
+  outcome: reproduced
+  notebook: reproduce_zemel_2023.ipynb
+  output: claim:fig5a-tea-evoked-rapn
+  notes: RAPN interaction F(1.279, 7.672) = 27.69, p = 0.0006; AId F(1.863, 11.18) = 0.306, p = 0.73;
+    both the legend's. RAPN spikes/s at +500 pA fall 35.0 +- 4.1% (reading (a)), within tolerance.
+    The instantaneous and steady-state decreases (expected 29.3 and 33.7%) could not be tested.
+  deviations:
+  - The dataset holds spike counts only, so two of the three percentages (instantaneous and
+    steady-state frequency) are not tested; the outcome rests on the ANOVAs and the spikes/s change.
+  - The ANOVA term is the drug by current interaction with the Greenhouse-Geisser correction, which
+    reproduces the legend's F and degrees of freedom (open detail C).
+- claim: fig5c-4ap-evoked-rapn
+  outcome: reproduced
+  notebook: reproduce_zemel_2023.ipynb
+  output: claim:fig5c-4ap-evoked-rapn
+  notes: RAPN interaction F(1.256, 8.794) = 41.87, p = 8.0e-5; AId F(1.133, 5.665) = 1.58, p = 0.26;
+    both the legend's. RAPN spikes/s at +500 pA fall 36.8 +- 3.9%, within 36.8 +- 10.9.
+  deviations:
+  - Spike counts only; the instantaneous and steady-state percentages (63.7 and 36.5%) are not
+    tested.
+- claim: figs5-1-tea-washout
+  outcome: reproduced
+  notebook: reproduce_zemel_2023.ipynb
+  output: claim:figs5-1-tea-washout
+  measured:
+  - 82.4
+  - 98.5
+  notes: TEA half-width F = 53.07, GG df (1.189, 5.946), p = 0.0003 (6 cells); spikes/s at +300 pA F
+    = 13.13, (1.092, 3.275), p = 0.031 (4 cells); recoveries 82.4% and 98.5% under reading (a)
+    (112.6% and 99.5% under (b)). 4-AP with 12 min washout, p = 0.43 and 0.24, but only 2 of 4
+    cells have a 12 min value. With 3 or 6 min washout the 4-AP spike count test gives p = 0.0079
+    and 0.0093 (each cell's last washout, p = 0.028); the half-width stays above 0.05 under every
+    reading.
+  deviations:
+  - The 4-AP ANOVAs at 12 min have 2 cells, the only ones with a 12 min value; the legend gives no
+    N for them.
+- claim: figs5-2-other-blockers-evoked
+  outcome: partially_reproduced
+  notebook: reproduce_zemel_2023.ipynb
+  output: claim:figs5-2-other-blockers-evoked
+  notes: Part (1) holds. The six interactions reproduce the legends' F and fall on the paper's side
+    of 0.05 (DTX RAPN p = 0.0019, AId 0.285; XE991 0.00067 and 0.038 uncorrected, as the legends'
+    whole-number df show; iberiotoxin 0.269 and 0.175). Part (2) holds for DTX (12.6%) and XE991
+    (8.9%) but not for iberiotoxin, whose mean per-cell change at +500 pA is 705.5%, against 35.0%
+    (TEA) and 36.8% (4-AP); one cell went from 2 to 87 spikes (+4250%). Under reading (b) the
+    iberiotoxin change is 16.0% and the median per cell 3.4%, and part (2) would hold.
+  deviations:
+  - The percent change follows open detail B, reading (a), the claims file's main reading; reading
+    (b) is shown and would make the claim reproduced.
+- claim: fig6b-high-threshold-ik
+  outcome: reproduced
+  notebook: reproduce_zemel_2023.ipynb
+  output: claim:fig6b-high-threshold-ik
+  measured:
+  - 12.23
+  - 4.76
+  - 0.78
+  - 0.385
+  notes: Region by voltage interaction F(1, 20) = 27.62, p = 3.8e-5 (reading (a), the legend's F);
+    the region main effect (reading (b)) gives F = 34.12, p = 1.0e-5. Tukey separates the regions at
+    0 mV (p < 0.0001) and not at -30 mV (p = 0.98).
+- claim: fig6c-faster-a-type-peak
+  outcome: reproduced
+  notebook: reproduce_zemel_2023.ipynb
+  output: claim:fig6c-faster-a-type-peak
+  measured:
+  - 4.65
+  - 6.2
+  notes: Student's t = 2.951 in magnitude, p = 0.0145, RAPNs earlier.
+- claim: fig6ef-tea-reduces-ik-more-in-rapn
+  outcome: reproduced
+  notebook: reproduce_zemel_2023.ipynb
+  output: claim:fig6ef-tea-reduces-ik-more-in-rapn
+  measured:
+  - 55.7
+  - 22.0
+  - 41.3
+  - 22.2
+  notes: A-type peak t = 5.062 in magnitude, p = 0.0005; I200ms t = 2.200, p = 0.052, larger decrease
+    in RAPNs (not required to be significant).
+- claim: figs6-1-inactivation-similar
+  outcome: reproduced
+  notebook: reproduce_zemel_2023.ipynb
+  output: claim:figs6-1-inactivation-similar
+  notes: Student's t = -0.084 (paper 0.08), p = 0.94, 6 RAPNs and 5 AId; on the reciprocals t =
+    0.008, p = 0.99.
+  deviations:
+  - The deposited values are all above 1, the inverse of the ratio the Results define; the test is
+    run on them as deposited and on their reciprocals.
+- claim: fig6hij-tea-sensitive-current
+  outcome: reproduced
+  notebook: reproduce_zemel_2023.ipynb
+  output: claim:fig6hij-tea-sensitive-current
+  measured:
+  - 4.49
+  - 5.78
+  - 4.69
+  - 1.14
+  - 5.0
+  - 1.34
+  notes: A-type peak t = 7.528, p < 0.0001; I200ms t = 4.028, p = 0.0030; time to peak t = 2.118 in
+    magnitude, p = 0.063, RAPNs earlier.
+- claim: fig7-kcnc1-higher-in-ra
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The criterion needs per-bird optical densities (a paired test across birds, or the ratio
+    in every bird). The Fig.7B and 7C sheets hold one pooled row per gene, with no birds, number of
+    birds or spread. For reference only, the pooled KCNC1 OD ratio is 5.08 and the cell count ratio
+    3.0.
+- claim: fig7-kcnc2-4-not-differential
+  outcome: blocked
+  blocked_by: data_missing
+  notes: As fig7-kcnc1-higher-in-ra, no per-bird values. Pooled OD ratios are 0.83 (KCNC2), 1.25
+    (KCNC3) and 0.63 (KCNC4). No measure of the surrounding arcopallium is deposited.
+- claim: fig7-other-tea-sensitive-similar
+  outcome: blocked
+  blocked_by: data_missing
+  notes: As fig7-kcnc1-higher-in-ra, no per-bird values. The pooled KCNQ2 cell count ratio is 0.48;
+    the other genes' pooled ratios range 0.56 to 0.93.
+- claim: genomics-kcnc3-in-zebra-finch
+  outcome: reproduced
+  assumed: true
+  notebook: reproduce_zemel_2023.ipynb
+  output: claim:genomics-kcnc3-in-zebra-finch
+  measured: 67.11
+  notes: Local alignment of human KCNC3 with LOC115491734 isoform X1 (XP_041568942.1) gives 67.11%
+    identity (X1 version 2, 67.70%; X2, 69.60%). Global alignment gives 59.08% over the alignment
+    and 77.78% over the shorter sequence, both outside 61.5 to 75.2. Within the Kv3 family the
+    locus and human KCNC3 are each other's best match (local score 2211; next, KCNC1 2136), and the
+    local alignment begins at human residue 82, consistent with a missing N-terminus. Synteny is not
+    checked. Question for the paper's authors. Which alignment and identity measure gave 68.32%, and
+    on which isoforms?
+  deviations:
+  - Assumption. The identity measure is not stated; a Smith-Waterman alignment with BLOSUM62 and
+    BLAST's default gap costs, identities over the aligned length, is adopted as the closest reading
+    to the cross-species BLAST the Methods name. Global readings give values outside tolerance.
+  - The proteins are the current RefSeq records by accession.version; isoform X1 version 1 is the
+    one of Annotation Release 106. Biopython alignments stand in for BLAST.
+- claim: genomics-kv31-conserved
+  outcome: reproduced
+  notebook: reproduce_zemel_2023.ipynb
+  output: claim:genomics-kv31-conserved
+  measured: 96.41
+  notes: Zebra finch KCNC1 isoform X2 (XP_002197869.2, 585 aa) and human Kv3.1b (NP_001106212.1, 585
+    aa) share 96.41% identity under local and global readings. The other zebra finch KCNC1
+    isoforms give 84.3 to 96.3%.
+  deviations:
+  - The zebra finch Kv3.1b isoform is taken to be the 585 aa isoform X2, the one of human Kv3.1b's
+    length; the paper does not name the accession.
+- claim: genomics-kcnc1l-paralog
+  outcome: blocked
+  blocked_by: not_runnable
+  notes: The claim rests on BLAST searches and inspection of synteny and sequence gaps across the
+    genome assemblies of many bird, reptile, amphibian and fish species (Methods, Comparative
+    genomics), a manual analysis that a notebook cannot repeat within its time limit. Nothing was
+    run.
+- claim: fig8a-aut5-rapn-spike
+  outcome: reproduced
+  notebook: reproduce_zemel_2023.ipynb
+  output: claim:fig8a-aut5-rapn-spike
+  measured:
+  - 6.5
+  - 12.1
+  notes: RAPN half-width -6.5 +- 2.1% (paired t = 2.838 in magnitude, p = 0.030), repolarization
+    +12.1 +- 4.4% (t = 3.095, p = 0.021); AId t = 1.483 (p = 0.19) and 1.523 (p = 0.18). The RAPN
+    depolarization rate test could not be run.
+  deviations:
+  - The maximum depolarization rate with AUT5 is not deposited, so that part of the criterion is not
+    tested.
+- claim: fig8-aut5-waveform-shifts
+  outcome: blocked
+  blocked_by: data_missing
+  notes: AP peak, threshold and AHP before and with AUT5 are not in the dataset; the Fig.8A and 8C
+    sheets hold half-width and repolarization rate only.
+- claim: fig8bd-aut5-evoked
+  outcome: reproduced
+  notebook: reproduce_zemel_2023.ipynb
+  output: claim:fig8bd-aut5-evoked
+  notes: RAPN interaction F(5, 30) = 32.40 (the legend's), p = 3.1e-11 uncorrected; AId F(5, 30) =
+    1.66, p = 0.175. RAPN spikes/s at +500 pA rise 25.7 +- 6.1%, within tolerance (expected 25.7).
+    The steady-state increase (expected 24.3%) and the unchanged instantaneous frequency could not
+    be tested.
+  deviations:
+  - Spike counts only; the steady-state percentage and the instantaneous frequency test are not
+    run.
+findings:
+- kind: metadata_error
+  about: data
+  severity: major
+  statement: The Fig.4H sheet, described as the 4-AP ratios of maximum repolarization rate, is an
+    exact copy of the Fig.4D sheet (the TEA ratios), 6 RA and 5 AId values. The 4-AP ratios (8 RA
+    and 6 AId) can be rebuilt from Fig4-SuppFig.1C and D, and give the legend's t = 2.499; the
+    sheet as deposited gives t = 3.782.
+  notebook: reproduce_zemel_2023.ipynb
+  output: finding-fig4h-duplicates-fig4d
+- kind: metadata_error
+  about: data
+  severity: major
+  statement: In the Table1 sheet two AId input resistances at 40 C are 926 and 772 MOhm, ten times
+    the 92.5 and 77.3 MOhm their time constant and capacitance give (Cm = tau/Rin holds within 0.4%
+    in every other cell). As deposited the AId mean is 256.5 +- 80.7 MOhm and the RAPN-AId
+    difference is not significant; with the two values divided by ten the mean is 129.15 +- 8.81
+    and t = 3.280, Table 1's values.
+  notebook: reproduce_zemel_2023.ipynb
+  output: finding-rin-40c-tenfold
+- kind: data_missing
+  about: data
+  severity: major
+  statement: The in situ hybridization (Fig.7B and 7C) is deposited as one pooled row per gene, with
+    no per-bird values, number of birds or spread, so no comparison between RA and AId can be
+    tested. Three claims are blocked.
+  notebook: reproduce_zemel_2023.ipynb
+  output: finding-fig7-pooled-only
+- kind: data_missing
+  about: data
+  severity: major
+  statement: The deposit holds summary values only. There are no current-clamp or voltage-clamp
+    traces, spike times, images or ShuTu reconstructions, so the instantaneous and steady-state
+    frequencies (Figures 3, 5 and 8), the ShuTu surface areas and volumes, and the AUT5 peak,
+    threshold, AHP and depolarization rate cannot be tested, and no per-cell measure can be
+    recomputed.
+  notebook: reproduce_zemel_2023.ipynb
+  output: finding-summary-values-only
+- kind: other
+  about: data
+  severity: major
+  statement: The spine areas of Fig1-SuppFig.1D (1194 RA and 1824 AId, the legend's counts) give a
+    KS statistic D = 0.249, p = 7.9e-40, where the legend reports D = 0.19, p = 7.8e-16.
+  notebook: reproduce_zemel_2023.ipynb
+  output: claim:figs1d-spine-areas
+- kind: other
+  about: data
+  severity: minor
+  statement: The XE991 AId values of Fig4-SuppFig.2D give paired t = -1.816 (half-width) and 1.436
+    (repolarization rate), where the legend prints 0.14 and 0.144; the other ten paired t
+    statistics of Figure 4, figure supplement 2 match the legend. Neither test is significant
+    either way.
+  notebook: reproduce_zemel_2023.ipynb
+  output: claim:figs4-2-other-blockers-no-effect
+- kind: metadata_insufficient
+  about: data
+  severity: minor
+  statement: Fig1-SuppFig.1E stacks distance and density pairs of all branches with no branch or
+    cell column. Runs of increasing distance give 59 RA and 53 AId runs where the legend gives 96
+    and 95 branches, so per-branch profiles cannot be recovered.
+  notebook: reproduce_zemel_2023.ipynb
+  output: finding-s1e-no-branch-ids
+- kind: metadata_error
+  about: data
+  severity: minor
+  statement: Fig6-SuppFig.1B holds values from 1.03 to 1.98 for every cell. The Results define the
+    measure as the current 8 ms after the A-type peak divided by the peak, which is below 1 for an
+    inactivating current, so the sheet holds the inverse ratio or a different measure; the README
+    does not say which.
+  notebook: reproduce_zemel_2023.ipynb
+  output: finding-s6-ratio-inverted
+- kind: other
+  about: data
+  severity: minor
+  statement: The Fig.1G sheet has six unlabelled numeric cells (0 0 0 0 0 0 and 0 0 0 0 0 1) in
+    columns 65 to 70 of its second and third rows, outside the labelled table of 20 columns.
+  notebook: reproduce_zemel_2023.ipynb
+  output: finding-fig1g-stray-cells
+- kind: other
+  about: paper
+  statement: Some group sizes the paper prints differ from the deposited data, whose values give
+    the paper's own statistics. Table 1 gives N = 10 RAPNs for the 40 C passive properties (11
+    deposited) and N = 11 AId neurons for the 40 C spontaneous rate (12 deposited), and the Figure
+    4G and 4H legends give N = 7 RAPNs (8 deposited, which give the printed t = 2.759 and 2.499).
+- kind: paper_inconsistency
+  statement: Several printed statistics disagree with the paper's own numbers. The 24 C maximum
+    repolarization rate is called 76% larger in RAPNs, while the printed means give 64.5% or 182%.
+    The Figure 8B legend's F(5, 30) = 32.40 gives p = 3.1e-11, not the printed 3.1e-12. The Figure
+    1, figure supplement 1D legend's D = 0.19 and p = 7.8e-16 do not agree at 1194 and 1824 spines
+    (that p corresponds to D = 0.157).
+- kind: other
+  about: paper
+  statement: The Figure 1, figure supplement 1C legend names Welch's t-test, but its t = 7.75 and
+    p = 3.76e-12 are those of Student's t-test on the deposited segment densities (Welch's gives t =
+    7.495, p = 1.1e-10).
+- kind: methods_unavailable
+  statement: The legends of Figures 5 and 8 and Figure 5, figure supplement 2 do not name the ANOVA
+    term or the sphericity correction. The deposited data show the term is the drug by current
+    interaction, Greenhouse-Geisser corrected for TEA, 4-AP, DTX and iberiotoxin and uncorrected for
+    XE991 and AUT5. Question for the authors, why the correction differs between experiments.
+- kind: methods_unavailable
+  statement: Questions for the authors. How the average spine density profiles of Figure 1, figure
+    supplement 1E were computed (per branch or over points, and binned or smoothed over what
+    width), which the unimodality judgement depends on; and which alignment and identity measure
+    gave the 68.32% KCNC3 identity, on which isoforms. Global alignments give 59.1% or 77.8% and a
+    BLAST-like local alignment 67.1%.
+- kind: methods_unavailable
+  statement: The in situ comparisons of Figure 7 give no number of birds and no statistical test,
+    so whether KCNC1 is higher in RA, and KCNQ2 lower, is shown only by pooled ratios.
