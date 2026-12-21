@@ -1,0 +1,400 @@
+schema_version: 3
+id: beest-2019-01
+datasets:
+- archive: ebrains
+  id: vkv1-x9c
+  version: v1
+  doi: 10.25493/VKV1-X9C
+  relation: primary
+paper: doi:10.2139/ssrn.3441090
+date: 2026-12-21
+entry: beest-2019
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-5
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/50872155161
+outcomes:
+- claim: fig1b-prf-model-fit
+  outcome: reproduced
+  notebook: reproduce_beest_2019.ipynb
+  output: claim:fig1b-prf-model-fit
+  measured: 0.9888
+  notes: The one deposited wide-field session (Focea_ExampleWFData.mat) was refitted with the
+    procedure of Code/pRF_examplecode.m. Of 160,000 fitted pixels, 33,817 have r of at least 0.75.
+    The highest-r pixel of the V1 stand-in has r = 0.9888 (p = 1.6e-25, 31 stimuli), above the
+    0.891 bound, and is also the highest-r pixel overall. The median r of V1 stand-in pixels above
+    0.75 is 0.961, and of all pixels above 0.75 it is 0.864.
+  deviations:
+  - One session of one bilaterally imaged mouse, the only one whose responses are deposited.
+  - The fit uses the deposited reduced set of 112,744 Gaussians (FWHM 20 to 119 deg); the Methods
+    state 376,431 and the code's comment says more than 300,000 were used for the paper.
+  - V1 is not delineated in the dataset. It is approximated as the largest region of uniform field
+    sign per hemisphere, with the smoothing and threshold of the Methods (Field-sign analysis,
+    equations 8 and 9), without the morphological processing of Garrett et al. that the Methods
+    cite; hemispheres are split by the sign of pRF azimuth.
+  - The fit is computed in closed form (the best non-negative gain maximises (tc'y)^2 / tc'tc),
+    which selects the same Gaussian as the code's loop over lscov fits.
+- claim: fig1d-prf-size-range
+  outcome: reproduced
+  notebook: reproduce_beest_2019.ipynb
+  output: claim:fig1d-prf-size-range
+  measured:
+  - 44.0
+  - 119.0
+  notes: Over the 33,817 thresholded pixels of the example session, the 1st and 99th percentiles
+    are 44.0 and 119.0 deg (reading a, both within the criterion); the 5th and 95th are 50.0 and
+    119.0 (reading b, low end outside 36 to 44). In the V1 stand-in both readings hold (44.0 to
+    110.0, and 44.0 to 95.0). The deposited Fig. 1h example hemisphere gives 54.5 to 104.0 (1st to
+    99th) and 56.0 to 99.5, its low end above 44. The high percentiles of the session sit at the
+    largest FWHM of the deposited Gaussian set, 119 deg, so the upper end is censored. The binned
+    means of all 22 hemispheres run from 34.7 to 116.1 deg.
+  deviations:
+  - The criterion pools thresholded pixels across mice; pixels are deposited for one session (and
+    one more hemisphere), so the range is that of one mouse, the case Fig. 1d itself shows.
+  - Pixels with r of at least 0.75 over the whole image are used, as the claim's criterion does
+    not restrict to V1; the V1 stand-in is shown as a variant.
+- claim: fig1d-small-prf-region
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The criterion needs per-hemisphere pRF size maps with the field-sign borders of V1, LM, AL
+    and RL for every imaged mouse. The dataset holds pixel-level data for one session only and no
+    visual-area maps for any mouse, and none of the 17 unilaterally imaged mice. The maps of the one
+    session are shown in the fig1b section without a judgement.
+- claim: fig1fg-smallest-at-focea
+  outcome: reproduced
+  notebook: reproduce_beest_2019.ipynb
+  output: claim:fig1fg-smallest-at-focea
+  measured:
+  - 5
+  - 20
+  notes: Averaged over the 22 deposited hemispheres (bins with more than 10 pixels and more than 3
+    hemispheres, as in FoceaPaper_Figure1_Createfigure.m), the azimuth bin of smallest pRF size is
+    +5 deg (46.4 deg FWHM) and the elevation bin is +20 deg (64.9 deg), under the code's count rule
+    and with every bin that has a value. The smallest bin among negative azimuths is -10 deg (54.2).
+    Per hemisphere, 17 of 22 azimuth minima and 18 of 22 elevation minima lie within 10 deg of
+    [0, 20].
+  deviations:
+  - Uses the authors' deposited bins (10 deg windows every 5 deg, inferred from the pixel counts);
+    the criterion's 5 deg reading needs pixels, which are not deposited.
+  - The deposited elevation counts are copies of the azimuth counts, so the code's eN > 10 rule
+    selects elevation bins by azimuth counts; a variant keeps every bin with a value. Both give 20.
+  - The file does not say that the binned pixels are V1 pixels; the code labels them Fig. 1f, whose
+    legend speaks of V1.
+- claim: fig1hi-prf-size-linear-in-r-eccentricity
+  outcome: partially_reproduced
+  notebook: reproduce_beest_2019.ipynb
+  output: claim:fig1hi-prf-size-linear-in-r-eccentricity
+  measured:
+  - 0.781
+  - 0.782
+  notes: The mean of the 22 deposited per-hemisphere slopes is 0.781 (SD 0.171, range 0.439 to
+    1.152), within 0.78 +- 0.078. The example hemisphere refitted from its deposited pixels gives the
+    stored 0.8307 (r2 0.9346) by least squares and 0.8065 with the Methods' 1/r-eccentricity
+    weights. Per pixel, the mean r2 is 0.782 in hemisphere 1 (positive azimuths) and 0.838 in
+    hemisphere 2, so only one side exceeds the 0.81 of reading (b); 6 of 22 hemispheres exceed
+    0.9. Reading (a), on the across-mouse binned surface, could not be run. The measured r2 is the
+    lower of the two sides. The example slope is significant (p below 0.001).
+  deviations:
+  - 21 of the 22 slopes and all r2 values are the authors' stored regression results (hemistat,
+    MATLAB regstats, unweighted), read from the file; only the example hemisphere could be
+    recomputed from pixels, and it matches its stored result exactly.
+  - The Methods' weighted Nelder-Mead fit could be run on the example hemisphere only, where it is
+    solved exactly as weighted least squares (same minimum).
+  - Reading (a) of r2 needs the pooled pixel arrays MegaA, MegaE and MegaP that the figure code
+    loads and the file lacks.
+- claim: fig1-minimum-fit-location
+  outcome: blocked
+  blocked_by: data_missing
+  notes: All three readings need the pooled V1 pixels of each side or the across-mouse azimuth by
+    elevation surface. The figure code builds them from MegaA, MegaE and MegaP, which
+    FoceaPaper_WideFieldStats.mat does not hold; the file holds one-dimensional bins only.
+- claim: figs3a-higher-areas-larger-same-centre
+  outcome: blocked
+  blocked_by: data_missing
+  notes: No wide-field pixel data or area maps of LM, RL or PM are deposited for the bilaterally
+    imaged mice.
+- claim: fig1jk-cmf-vertical-meridian
+  outcome: reproduced
+  notebook: reproduce_beest_2019.ipynb
+  output: claim:fig1jk-cmf-vertical-meridian
+  notes: Reading (a), CMF from the Jacobian, as deposited in bins. In 22 of 22 hemispheres the mean
+    CMF at absolute azimuth below 30 deg exceeds that above 30 deg (median ratio 1.88). The
+    across-mouse CMF peaks at azimuth +10 deg (within 15 of 0) and at elevation +35 deg (15 deg from
+    20) under both count rules; at 20 deg it is 1.29e-3 against 1.33e-3 mm2/deg2 at the peak.
+  deviations:
+  - Reading (b), cortical area per 5 deg by 5 deg bin, needs pixel maps and was not run.
+  - Uses the authors' deposited bins and Jacobian values, and their copied elevation counts (see
+    fig1fg-smallest-at-focea), with a variant using every bin with a value.
+- claim: figs3b-binocularity-poor-predictor
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The binocular and full models need each pixel's azimuth, which is deposited for no
+    hemisphere (the example hemisphere has r-eccentricity and size only). The focea model's mean
+    per-pixel r2 over the 22 stored regressions is 0.810, the paper's 81%, but the comparison the
+    claim rests on cannot be made.
+- claim: figs4-not-due-to-morphing
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The sessions with the mouse rotated 16.6 deg relative to the screen are not in the
+    dataset, and the standard sessions exist only as bins and regression summaries.
+- claim: fig2c-ephys-weak-slope
+  outcome: reproduced
+  notebook: reproduce_beest_2019.ipynb
+  output: claim:fig2c-ephys-weak-slope
+  measured:
+  - 0.0380
+  - 0.0088
+  notes: 1794 sites in 89 penetrations of 28 MouseIDs, the paper's counts. Slope 0.0380 (SE
+    0.0095), r2 0.0088, p = 6.7e-05. Per MouseID the slope is positive in 16 of 28 (median 0.035).
+    Without the code's eccentricity cut the slope is 0.0057 (p = 0.5, 1873 sites), so the result
+    depends on that step.
+  deviations:
+  - Sites whose RF eccentricity from [0, 0] exceeds 50 deg are removed, as
+    FoceaPaper_Figure2_Createfigure.m does; the Methods do not state this step (79 sites).
+  - RF size is the stored Gaussian sigma times 2 sqrt(2 ln 2), as the code does (Methods equation 3).
+- claim: fig2c-rf-size-below-30
+  outcome: reproduced
+  notebook: reproduce_beest_2019.ipynb
+  output: claim:fig2c-rf-size-below-30
+  notes: Bins of 5 deg from 30 deg with at least 10 sites have means 25.29, 28.82, 27.28 and 25.14
+    deg (n 165, 110, 66, 46); all are below 30 under both readings. The largest bin mean is 28.82.
+- claim: fig2d-layers-similar-slopes
+  outcome: not_reproduced
+  notebook: reproduce_beest_2019.ipynb
+  output: claim:fig2d-layers-similar-slopes
+  notes: With the criterion's sites (r2 above 0.33, 1783 sites in compartments) the superficial
+    slope is 0.0192 (p = 0.17), layer 4 0.0933 and deep 0.0569 (both p below 0.001), and the ANCOVA
+    interaction is F(2, 1777) = 4.666, p = 0.0095, so neither part holds. With the r2 above 0.3 of
+    the deposited code the layer counts are the paper's 1003, 337 and 452, the slopes 0.0323 (p =
+    0.0245), 0.0942 and 0.0570, and the interaction F(2, 1786) = 2.997, p = 0.0502, all as printed in
+    the paper; under that selection both parts hold. A reader is asked whether the claim should use
+    the Fig. 2d selection (questions/beest-2019.yaml).
+  deviations:
+  - Compartments follow the code's channel ranges around the CSD reversal (1 to r-1, r to r+4,
+    r+5 to 32, rounded up for a reversal at a half channel, which leaves that channel out); the
+    Methods say only that layers came from the current source density.
+  - The ANCOVA is the test of the layer by r-eccentricity interaction (separate slopes against
+    parallel lines, as MATLAB aoctool).
+- claim: figs5a-2p-cell-rf-size-flat
+  outcome: reproduced
+  notebook: reproduce_beest_2019.ipynb
+  output: claim:figs5a-2p-cell-rf-size-flat
+  notes: Per mouse (357, 826 and 558 cells), slopes of RF size on azimuth are not significant in
+    any mouse; on elevation they are significantly positive in M2 (p = 0.039) and M3 (p = 0.0038)
+    but not M1; on r-eccentricity significantly positive in M1 only (0.035, p = 0.043). No predictor
+    is significant in the same direction in all three, and the largest absolute r-eccentricity
+    slope is 0.035, below 0.2.
+  deviations:
+  - The cell file holds no r2 or BVI, so the reliability selection is taken as done by the authors.
+- claim: fig4c-cmf-azimuth-elevation
+  outcome: partially_reproduced
+  notebook: reproduce_beest_2019.ipynb
+  output: claim:fig4c-cmf-azimuth-elevation
+  measured:
+  - 0.0131
+  - 0.0166
+  - 0.0285
+  - 0.0408
+  notes: Mean over three mice. Azimuth CMF within 15 deg of 0 ranges 0.0166 to 0.0285 mm/deg (mean
+    0.0214, inside 0.018 to 0.033 as a mean, not at every point), and is 1.64 times the periphery
+    beyond 15 deg (1.78 beyond 30). The periphery is 0.0131 mm/deg beyond 15 deg and 0.0120 beyond
+    30 deg, above the 0.009 to 0.011 bound, so the partial rule applies. Elevation CMF averages
+    0.0408 with the Methods' robust fit (half of the points within 0.036 to 0.044, not more than
+    half) and 0.0405 with the code's least-squares fit (all points within). The measured values
+    are the periphery beyond 15 deg, the lowest and highest binocular points, and the mean
+    elevation CMF.
+  deviations:
+  - The cortical rotation and foceal origin are the authors', as deposited (nx, ny); the
+    criterion's two rotation readings cannot be run, as the unrotated origin is not in the file.
+  - Equation 13 in the deposited code's form, x = sign(v) exp(log(abs(v) / a) / b), elevation
+    centred at 20 deg (code), least absolute residuals by Nelder-Mead from the least-squares
+    start.
+  - The code fits elevation by least squares, against the Methods' robust fit; both are shown.
+- claim: fig4e-scatter-increases-with-eccentricity
+  outcome: reproduced
+  notebook: reproduce_beest_2019.ipynb
+  output: claim:fig4e-scatter-increases-with-eccentricity
+  notes: Under reading (b), 10 deg sliding windows, the IQR slope is positive in all three mice
+    (0.0079, 0.0121, 0.0119 mm/deg) with p = 0.0000, 0.0001, 0.0000 under the claim's seed and at
+    most 0.0008 over the five seeds. Under reading (a), 10% bins, slopes 0.0091, 0.0089, 0.0109 with
+    p = 0.0053, 0.0106, 0.0001, so M2 misses 0.01 (0.0089 to 0.0106 over seeds). With the code's
+    least-squares eccentricity fit both readings give p below 0.01 in all three mice (2000 draws).
+  deviations:
+  - The null scrambles (permutes) the residuals of the original fit 10,000 times, the Methods'
+    scrambling and the criterion's standard number; the deposited code instead resamples cells and
+    refits before each scramble, with 3 draws.
+  - The eccentricity fit uses least absolute residuals (Methods); the code uses least squares, shown
+    as a variant.
+  - Cortical distance is hypot(nx, ny) and bins are restricted to centres between 0 and 50 deg, as
+    in the code.
+- claim: binocular-scatter-no-difference
+  outcome: reproduced
+  notebook: reproduce_beest_2019.ipynb
+  output: claim:binocular-scatter-no-difference
+  notes: Residual SD (azimuth fit) monocular minus binocular is -0.039, 0.015 and -0.053 mm in M1
+    to M3 (140/217, 516/310 and 331/227 cells), with p = 0.95, 0.24 and 1.00; p ranges over five
+    seeds 0.946 to 0.953, 0.242 to 0.252 and 0.9999 to 1.0. With the eccentricity-fit residuals p is
+    0.33, 1.00 and 0.65.
+- claim: fig4h-scatter-analysis-slope
+  outcome: reproduced
+  notebook: reproduce_beest_2019.ipynb
+  output: claim:fig4h-scatter-analysis-slope
+  measured: 0.2735
+  notes: At 400 um the slope is positive with p below 0.05 in all three mice under every reading,
+    and the mean slope increases from 50 to 400 um under every reading. The mean at 400 um is 0.2735
+    with the mean RF centre as the window's position (reading b, within 0.225 to 0.275), 0.2169
+    with the hull centroid of the code (reading a) and 0.1859 with the centre cell (reading c), both
+    outside. The minimum cell count does not matter at 400 um, where no window has fewer than 3
+    cells. Per mouse at 400 um under reading (b) the slopes are 0.304, 0.246 and 0.271.
+  deviations:
+  - The criterion lists three readings of the window position; the claim holds under (b) only, and
+    the deposited code uses (a).
+  - Windows centred on every cell, the 1 deg area grid from -100 to 100 deg and 72 points per circle
+    follow FoceaPaper_Figure4_Createfigure.m.
+- claim: fig4i-cell-number-not-related
+  outcome: not_reproduced
+  notebook: reproduce_beest_2019.ipynb
+  output: claim:fig4i-cell-number-not-related
+  notes: At 400 um the number of cells per window falls with r-eccentricity in M1 (p below 0.0001,
+    slope -1.27 cells per deg with the hull centroid) and M3 (p = 0.021, -0.30), and not in M2 (p =
+    0.57), under readings (a) and (b); with the centre cell's r-eccentricity, as the code's Fig. 4i
+    plot uses, p is below 0.002 in all three. Over all four window sizes p exceeds 0.05
+    in only 4 of 12 mouse and size combinations with the hull centroid.
+- claim: fig5c-raw-image-slope-approaches-widefield
+  outcome: reproduced
+  notebook: reproduce_beest_2019.ipynb
+  output: claim:fig5c-raw-image-slope-approaches-widefield
+  notes: At 400 um the raw-image slopes are 0.511, 0.378 and 0.515 (grid of 50 pixels), mean
+    0.468, and 0.474 on a 25-pixel grid; both means lie in 0.39 to 1.17. They exceed the cell-body
+    slopes in all three mice with the hull centroid (cell mean 0.217) and with the mean centre (cell
+    mean 0.274). Mean raw slopes rise with window size, 0.055, 0.143, 0.313 and 0.468.
+  deviations:
+  - The raw-image maps are the authors' smoothed, fitted and stitched maps as deposited.
+  - Window placement follows the code (every 50 pixels); every-pixel placement (about 5.9 million
+    windows per map and size) was not run, and a 25-pixel grid stands in as the denser reading.
+- claim: fig5d-raw-intercept-matches-widefield
+  outcome: partially_reproduced
+  notebook: reproduce_beest_2019.ipynb
+  output: claim:fig5d-raw-intercept-matches-widefield
+  measured: 54.75
+  notes: Mean intercepts over three mice are 33.5, 36.9, 42.1 and 54.7 deg at 50, 100, 200 and 400
+    um (code grid; 33.6, 36.8, 42.2 and 54.6 on the 25-pixel grid). The 400 um value lies in 36 to
+    55 and the 50 um value is below 36, but the 100 um value is above 36, so the criterion's
+    requirement at 100 um fails by under 1 deg.
+- claim: figs6-neuropil-scatter-steeper
+  outcome: reproduced
+  notebook: reproduce_beest_2019.ipynb
+  output: claim:figs6-neuropil-scatter-steeper
+  notes: At 400 um, neuropil scatter slopes are 0.272, 0.148 and 0.137 deg per deg against cell
+    slopes 0.101, 0.065 and 0.028 (mean-centre reading; ratios 2.26 to 4.83, and 2.55 to 6.32 with
+    the hull centroid). Mean neuropil scatter is below the cell scatter in each mouse (9.30 against
+    10.90, 10.83 against 11.77, 10.50 against 12.12 deg). The response to reviewers' "more than
+    double" holds in all three.
+  deviations:
+  - The scatter of cells uses windows of 400 um centred on each cell and the same measure as the
+    code's raw-image scatter (mean Euclidean distance from the mean RF centre); the deposited code
+    has no Supplementary Fig. 6 script.
+- claim: fig6c-higher-area-rf-size
+  outcome: reproduced
+  notebook: reproduce_beest_2019.ipynb
+  output: claim:fig6c-higher-area-rf-size
+  measured:
+  - 0.182
+  - 0.244
+  notes: LM slope 0.182 (p = 9.5e-05, n 959) and AL 0.244 (p = 0.001, n 593); RL 0.080 (p =
+    0.081), AM 0.092 (p = 0.19), PM -0.121 (p = 0.19).
+  deviations:
+  - The table has no mouse column, so the reading with mouse as covariate could not be run; cells
+    are pooled, as in FoceaPaper_Figure6_Createfigure.m.
+- claim: fig7-acuity-higher-at-focea
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The go/no-go detection task data are in no file of the dataset, though the paper's Data
+    availability statement says all data are at this DOI. The paper names no other deposit.
+- claim: fig7c-focea-above-lateral
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Depends on fig7-acuity-higher-at-focea; the behavioural data are not in the dataset.
+- claim: fig8b-focea-in-binocular-zone
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The head and eye tracking of freely moving mice is in no file of the dataset, nor named
+    elsewhere by the paper.
+- claim: fig8d-focea-elevation-stabilized
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The eye and head tracking data are not in the dataset.
+- claim: fig8d-focea-elevation-less-variable
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The eye and head tracking data are not in the dataset.
+- claim: figs8-torsion-gain
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The torsion measurements in head-fixed, tilted mice are not in the dataset.
+- claim: fig8e-foe-near-focea
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The object-tracking recordings and the chamber model are not in the dataset.
+findings:
+- kind: data_missing
+  about: data
+  severity: major
+  statement: The dataset holds none of the behavioural data (go/no-go acuity task, Fig. 7) or the
+    head and eye tracking of freely moving mice (Fig. 8), though the paper's Data availability
+    statement says all data are at this DOI. Seven of the paper's findings cannot be tested.
+  notebook: reproduce_beest_2019.ipynb
+  output: finding-behaviour-missing
+- kind: data_missing
+  about: data
+  severity: major
+  statement: Wide-field data are deposited as per-hemisphere bins and stored regression results for
+    11 mice, with pixel-level data for one session and one hemisphere only. The pooled pixel
+    arrays that the deposited figure code loads (MegaA, MegaE, MegaP) are not in
+    FoceaPaper_WideFieldStats.mat, and there are no visual-area maps, no data of the 17
+    unilaterally imaged mice and no rotated-mouse sessions. Five wide-field findings cannot be
+    tested and two others only on the authors' summaries.
+  notebook: reproduce_beest_2019.ipynb
+  output: finding-widefield-pixels-missing
+- kind: metadata_error
+  about: data
+  severity: minor
+  statement: In FoceaPaper_WideFieldStats.mat the elevation-bin counts eN are identical to the
+    azimuth-bin counts aN in all 22 hemispheres; 41 elevation bins hold a mean pRF size while their
+    count is 0. The code's rule eN > 10 for Fig. 1f therefore selects elevation bins by azimuth
+    counts.
+  notebook: reproduce_beest_2019.ipynb
+  output: finding-elevation-counts-copied
+- kind: metadata_error
+  about: data
+  severity: minor
+  statement: In RF_analysis_everything.mat the MouseID and the animal name of a penetration
+    disagree. MouseIDs 10, 12, 13, 15 and 28 each carry two names, and the names Zeus and Lead each
+    carry two MouseIDs (31 names, 28 IDs). The paper's 28 mice match the IDs; the files do not say
+    which identifier is right.
+  notebook: reproduce_beest_2019.ipynb
+  output: finding-ephys-mouse-ids
+- kind: metadata_insufficient
+  about: data
+  severity: minor
+  statement: The higher-area table (Focea_HigherAreas.mat) has no mouse column, the cell file has no
+    r2 or BVI for its cells, and the wide-field bins do not say which pixels (V1 or all) they
+    hold or which hemisphere is left. Per-mouse analyses of higher areas and the reliability
+    selection cannot be checked.
+- kind: code_mismatch
+  statement: The deposited code for Fig. 2d keeps sites with r2 > 0.3, where the Methods state a
+    cut-off of 0.33; the paper's Fig. 2d counts (1003, 337, 452) and ANCOVA (F2,1786 = 3, p = 0.05)
+    come from 0.3. The code also removes sites with RF eccentricity above 50 deg from [0, 0] before
+    the Fig. 2c regression, a step the Methods do not state and on which the reported slope depends
+    (0.038 with it, 0.006 without).
+- kind: code_mismatch
+  statement: The deposited code for the Fig. 4e bootstrap tests sets nboots = 3, so its null
+    distributions have three values and cannot give the reported p < 0.01; the number of draws the
+    paper used is not stated.
