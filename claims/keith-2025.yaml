@@ -44,9 +44,12 @@
 #   dataset holds only per-trial labels or percentages, they are used as given.
 # - LTP (L). fEPSP slope normalized to the baseline, in percent; means over baseline, 20 to
 #   30 min and 50 to 60 min after TBS (main figure legends; the supplement legends say "30-
-#   and 60-minutes post-TBS", read here as the same windows, with the single points at 30 and
-#   60 min as a variant). Two-way RM ANOVA (group by time window) on slices, with Tukey's post
-#   hoc test (Holm-Sidak where the legend or text names it). OPEN: the baseline the slope is
+#   and 60-minutes post-TBS", but the panels of fig. S5C, S6F and S6L label the windows
+#   "20-30" and "50-60", so they are the same windows). Two-way RM ANOVA (group by time
+#   window) on slices (Methods say RM ANOVA), with Tukey's post hoc test as the legends of
+#   Figs. 6E, 7C, 8C and 8E name it (Holm-Sidak where the legend or text names it); the
+#   legends of Figs. 3F, 4D, 4I, 5D and figs. S5C, S6F, S6L name no post hoc test, and Tukey
+#   is used for them. OPEN: the baseline the slope is
 #   normalized to. Table 1 prints baseline values between 98.9 and 102.1, not exactly 100, so
 #   the plotted baseline is not the whole normalizing window, or the normalization is not to
 #   the slice's own baseline mean. Readings: (a) normalized to the mean of the full 15-min
@@ -54,18 +57,21 @@
 #   baseline window; (c) normalized to and summarized over the full 15 min. A dataset that
 #   holds normalized values is used as it is, and the readings apply only if it holds raw
 #   slopes.
-# - I-O (IO). fEPSP and fiber volley (FV) at the five intensities. Two-way RM ANOVA (group by
-#   stimulus intensity). OPEN: the measure; the Methods say fEPSP amplitude, the legends say
-#   fEPSP slope and the supplement panels plot fEPSP slope against FV amplitude. Readings:
-#   (a) fEPSP slope by intensity; (b) fEPSP amplitude by intensity. The post hoc test is
-#   Holm-Sidak in the legends and Tukey in the Methods; the legends are followed and Tukey
-#   is shown as a variant.
+# - I-O (IO). fEPSP slope and fiber volley (FV) amplitude at the five intensities. Two-way RM
+#   ANOVA (group by stimulus intensity). The measure tested is fEPSP slope: the Methods
+#   measure "FV and fEPSP amplitudes" but state that "FV amplitude and fEPSP slope were
+#   compared using a two-way RM ANOVA", and the legends (Fig. 3C, figs. S5A, S8A, S8C) and the
+#   supplement panels give fEPSP slope. This is reading (a), the paper's test; fEPSP
+#   amplitude, reading (b), is shown as a variant only. The post hoc test is Holm-Sidak in
+#   the main legends and Tukey in the Methods and figs. S6, S8; each legend is followed and
+#   the other test is shown as a variant.
 # - PPR (P). Second response over first at the five intervals; two-way RM ANOVA (group by
 #   interval) with Fisher's LSD (Methods and legends). OPEN: amplitude (Methods) or slope
-#   (fig. S8 legend); both are run.
-# - For every two-way RM ANOVA, a mixed-effects model is the standard substitute in Prism
-#   (the paper's software, Methods, Statistics) when a value is missing; the choice cannot
-#   change a main-effect sign and is a standard one.
+#   (fig. S8 legend); both are run. A positive claim holds under either. A claim of absence
+#   is judged on one measure, the Methods' amplitude for the main figures and the slope the
+#   fig. S8 legend names for fig. S8, with the other shown.
+# - For every two-way RM ANOVA, Prism 9 (the paper's software, Methods, Statistics) fits a
+#   mixed-effects model in its place when values are missing; the same is done here.
 # - A claim is reproduced when the tests the paper reports for it come out on the same side
 #   of 0.05 and in the same direction, unless its criterion says otherwise.
 schema_version: 2
@@ -97,15 +103,19 @@ claims:
     test: two-way RM ANOVA
     p: 0.0001
     p_relation: "<"
-  - about: genotype difference on days 3 and 4
+  - about: first genotype difference marked in the legend (day not named)
     test: Tukey post hoc test
     p: 0.0355
-    n: the second day's p is 0.0490
+  - about: second genotype difference marked in the legend (day not named)
+    test: Tukey post hoc test
+    p: 0.049
   criterion: >-
     Method B. Reproduced when the Friedman test is significant (p < 0.05) for Scn2a+/+ and not
     for Scn2a+/-, the RM ANOVA genotype effect is significant with Scn2a+/- lower, and the
     Tukey comparisons on days 3 and 4 both have p < 0.05. Partially reproduced when the first
-    two hold but not the day 3 and 4 comparisons.
+    two hold but not the day 3 and 4 comparisons. The legend does not say on which days its
+    two genotype differences (p = 0.0355, 0.0490) fall; days 3 and 4 are read from the
+    Results ("by test days 3 and 4"), and the days where Tukey finds a difference are reported.
 - id: figs1ab-no-sex-difference
   statement: Spatial learning does not differ by sex; female and male Scn2a+/+ mice both learn,
     and female and male Scn2a+/- mice both show the deficit.
@@ -118,6 +128,15 @@ claims:
     test: two-way RM ANOVA
     p: 0.1356
     n: 8 female and 19 male Scn2a+/+ mice
+  - about: change across days, Scn2a+/+ females
+    test: Friedman test
+    p: 0.0131
+    n: 8 female Scn2a+/+ mice
+  - about: change across days, Scn2a+/+ males
+    test: Friedman test
+    p: 0.0001
+    p_relation: "<"
+    n: 19 male Scn2a+/+ mice
   - about: change across days, Scn2a+/- females
     test: Friedman test
     p: 0.5017
@@ -130,7 +149,9 @@ claims:
     A claim of absence, judged on the paper's test, the two-way RM ANOVA (sex by day) within
     each genotype (fig. S1A, S1B legends). Reproduced when the sex main effect has p >= 0.05 in
     both genotypes; the Friedman tests by sex (significant for both Scn2a+/+ sexes, not for
-    either Scn2a+/- sex) are reported as well. Needs sex for each mouse.
+    either Scn2a+/- sex) are reported as well. The fig. S1A legend also marks one Tukey
+    comparison (# p = 0.0285) that it does not identify; any Tukey sex difference on a day is
+    reported. Needs sex for each mouse.
 - id: figs1cde-errors-latency
   statement: Scn2a+/+ mice reduce their errors over test days while Scn2a+/- mice do not, and
     both genotypes reduce their escape latency to a similar degree.
@@ -164,11 +185,6 @@ claims:
     paragraph 1
   quote: We identified 31 brain regions with reduced cFos + NeuN + densities in Scn2a +/− ;FosEGFP
     mice compared to the controls
-  statistics:
-  - test: unpaired two-tailed t tests per region
-    p: 0.05
-    p_relation: "<"
-    n: 3 Scn2a+/+;FosEGFP and 3 Scn2a+/-;FosEGFP brains
   expected:
   - quantity: regions with reduced cFos+NeuN+ density
     value: 31
@@ -182,7 +198,9 @@ claims:
     and regions with zero counts omitted (Fig. 1D legend; Methods, Light-sheet imaging).
     Reproduced when the count of regions lower in Scn2a+/- is within tolerance. OPEN: the
     t test's variance assumption (Student's, as Fig. 5B names it, or Welch); both are run.
-    The region list the paper's heatmap names is shown beside the result.
+    The 3 and 3 brains are from the Fig. 1D legend. The 31 regions are named in the fig. S2A
+    heatmap (from interstitial nucleus of Cajal to temporal association areas); the regions
+    found are compared with that list.
 - id: figs2-neun-and-hippocampus
   statement: NeuN+ densities are comparable between genotypes across the 31 regions, and
     hippocampal cFos+ densities do not differ.
@@ -228,11 +246,6 @@ claims:
   source: Figure 2C and its legend; Results, Decreased Scn2a levels in cortical PNs, paragraph 1
   quote: revealed hypoactivity in 15 of the 21 cortical areas ( Fig. 2C ) identified in the Scn2a
     +/− mice in Fig. 1D , with no changes in the hippocampus
-  statistics:
-  - test: unpaired two-tailed t tests per region
-    p: 0.05
-    p_relation: "<"
-    n: 3 Emx1-Cre;Scn2a fx/+ and 3 Emx1-Cre;Scn2a+/+ brains
   expected:
     quantity: regions of the 21 with reduced cFos+ density
     value: 15
@@ -240,8 +253,12 @@ claims:
   depends_on:
   - fig1d-cfos-31-regions
   criterion: >-
-    As fig1d-cfos-31-regions, over the 21 cortical regions of that claim. Reproduced when the
-    count is within tolerance and no hippocampal region differs.
+    As fig1d-cfos-31-regions, 3 Emx1-Cre;Scn2a fx/+ and 3 Emx1-Cre;Scn2a+/+ brains (Fig. 2C
+    legend). Reproduced when the count is within tolerance and no hippocampal region differs.
+    OPEN, two details. The channel: the Fig. 2C legend says "cFos-positive cell densities"
+    and the Methods name a cFos-alone channel as well as cFos+NeuN+; both are run. The set
+    counted: (a) the 21 cortical regions of fig1d-cfos-31-regions (the Results); (b) all
+    regions, as the legend's "15 brain regions with significantly reduced" densities allows.
 - id: fig2-mtl-areas-hypoactive
   statement: In both Scn2a+/- and Emx1-Cre;Scn2a fx/+ mice, four of five MTL cortical areas
     (retrosplenial, postrhinal, perirhinal and entorhinal) show diminished cFos expression.
@@ -278,7 +295,7 @@ claims:
   criterion: >-
     Method B, three groups. Reproduced when the RM ANOVA genotype effect is significant and
     the Holm-Sidak comparisons place Vip-Cre and SST-Cre above Emx1-Cre on at least one day
-    each, with no deficit of Vip-Cre or SST-Cre against each other. The Friedman test for
+    each. The Friedman test for
     SST-Cre was not significant in the paper (p = 0.0562); its result is reported.
 - id: fig3b-drd3-normal-learning
   statement: Drd3-Cre;Scn2a fx/+ mice, with Scn2a reduced throughout the hippocampus, increase
@@ -320,11 +337,12 @@ claims:
     A claim of absence, judged on the paper's tests, two-way RM ANOVA with Holm-Sidak (I-O,
     method IO) and with Fisher's LSD (PPR, method P) on slices (Fig. 3C, 3D legends).
     Reproduced when neither the genotype main effect nor any post hoc genotype comparison has
-    p < 0.05 for the I-O fEPSP measure and for the PPR, under each reading of the measure;
+    p < 0.05 for the I-O fEPSP slope (the measure the Fig. 3C legend names) and for the PPR
+    amplitude ratio (Methods); fEPSP amplitude and the slope ratio are shown as variants, and
     the effect sizes are given.
 - id: fig3ef-drd3-ltp-intact
   statement: Drd3-Cre;Scn2a fx/+ mice show largely intact SC-CA1 TBS-LTP compared with Scn2a
-    fx/+ controls; both groups are potentiated at 20 to 30 and 50 to 60 min after TBS.
+    fx/+ controls.
   source: Figure 3E and 3F and their legends; Table 1; Results, Reducing Scn2a in the
     hippocampus, paragraph 3
   quote: Drd3-Cre;Scn2a fx/+ mice showed largely intact TBS-LTP compared to controls
@@ -361,7 +379,9 @@ claims:
     four means are within tolerance under one reading of method L, the RM ANOVA time effect is
     significant, and Tukey comparisons with baseline are significant in both groups at 50 to
     60 min; the legend marks no genotype difference, so a Tukey genotype difference at either
-    window with p < 0.05 makes it partially reproduced. The per-slice values of Table 1 are
+    window with p < 0.05 makes it partially reproduced. The legend's five comparisons in gray
+    and red (p = 0.0045, 0.0058, 0.0348, 0.0021, 0.0252) are not identified; the comparisons
+    with baseline at 20 to 30 min are reported, not required. The per-slice values of Table 1 are
     compared with the dataset's, slice by slice where they can be matched.
 - id: figs4-l5-l6-normal-learning
   statement: Rbp4-Cre;Scn2a fx/+ (layer 5) and Ntsr1-Cre;Scn2a fx/+ (layer 6) mice learn the
@@ -448,8 +468,9 @@ claims:
   quote: basal synaptic transmission was unchanged with Scn2a knockdown in the PRC
   criterion: >-
     A claim of absence, judged on the paper's test, two-way RM ANOVA with Holm-Sidak on the
-    I-O curves of Scn2a fx/+ and Scn2a+/+ slices with Cre-GFP in PRC (method IO). Reproduced
-    when no condition effect or post hoc condition difference has p < 0.05 under each reading.
+    I-O curves of Scn2a fx/+ and Scn2a+/+ slices with Cre-GFP in PRC (method IO, fEPSP slope).
+    Reproduced when no condition effect or post hoc condition difference has p < 0.05;
+    fEPSP amplitude is shown as a variant.
 - id: fig4b-prc-knockdown-ppf-increased
   statement: Scn2a knockdown in the PRC increases paired-pulse facilitation in the PRC,
     indicating reduced release probability.
@@ -462,10 +483,12 @@ claims:
   - about: interstimulus interval main effect
     test: two-way RM ANOVA
     p: 0.0293
-  - about: condition differences at two intervals
+  - about: first condition difference marked (interval not named)
     test: Fisher's LSD post hoc test
     p: 0.015
-    n: the second p is 0.0141
+  - about: second condition difference marked (interval not named)
+    test: Fisher's LSD post hoc test
+    p: 0.0141
   criterion: >-
     Method P. Reproduced when the condition effect is significant with the Scn2a fx/+ ratios
     higher, under at least one reading of the measure.
@@ -483,10 +506,12 @@ claims:
   - about: interaction
     test: two-way RM ANOVA
     p: 0.0013
-  - about: between-condition comparisons at the two windows
+  - about: first between-condition comparison (# black; read as 20 to 30 min)
     test: Tukey post hoc test
     p: 0.0162
-    n: the second p is 0.0250
+  - about: second between-condition comparison (# black; read as 50 to 60 min)
+    test: Tukey post hoc test
+    p: 0.025
   criterion: >-
     Method L. Reproduced when the condition effect is significant and the Scn2a fx/+ slices are
     below the Scn2a+/+ slices at both windows by Tukey's test.
@@ -509,9 +534,15 @@ claims:
   - about: Scn2a fx/+ against Scn2a+/+, day 4
     test: post hoc test after two-way RM ANOVA
     p: 0.0093
+  - about: Drd3-Cre;Scn2a fx/+ against Scn2a+/+, day 2
+    test: post hoc test after two-way RM ANOVA
+    p: 0.0323
   - about: Drd3-Cre;Scn2a fx/+ against Scn2a+/+, day 3
     test: post hoc test after two-way RM ANOVA
     p: 0.0057
+  - about: Drd3-Cre;Scn2a fx/+ against Scn2a+/+, day 4
+    test: post hoc test after two-way RM ANOVA
+    p: 0.044
   criterion: >-
     Method B, three groups, Tukey's post hoc test (Fig. 4E legend). Reproduced when the
     condition effect is significant, both knockdown groups are below Scn2a+/+ on days 3 and 4,
@@ -531,16 +562,18 @@ claims:
     test: two-way RM ANOVA
     p: 0.0004
   criterion: >-
-    Method IO, Cre-GFP against GFP in PRC of Drd3-Cre;Scn2a fx/+ mice. Reproduced when the
-    virus effect is significant with Cre-GFP slices lower, under at least one reading.
+    Method IO (fEPSP slope), Cre-GFP against GFP in PRC of Drd3-Cre;Scn2a fx/+ mice.
+    Reproduced when the virus effect is significant with Cre-GFP slices lower; fEPSP amplitude
+    is shown as a variant.
 - id: fig4g-prc-knockdown-sc-ca1-ppf-intact
   statement: Scn2a knockdown in the PRC leaves paired-pulse facilitation at SC-CA1 intact.
   source: Figure 4G and its legend; Results, PRC knockdown of Scn2a, paragraph 2
   quote: but left paired-pulse facilitation intact
   criterion: >-
     A claim of absence, judged on the paper's test, two-way RM ANOVA with Fisher's LSD (method
-    P). Reproduced when neither the condition effect nor any LSD comparison between
-    conditions has p < 0.05, under each reading.
+    P, amplitude ratio as the Methods define it). Reproduced when neither the condition effect
+    nor any LSD comparison between conditions has p < 0.05; the slope ratio is shown as a
+    variant.
 - id: fig4hi-prc-knockdown-sc-ca1-ltp-impaired
   statement: Scn2a knockdown in the PRC of Drd3-Cre;Scn2a fx/+ mice significantly impairs SC-CA1
     TBS-LTP.
@@ -555,10 +588,12 @@ claims:
     test: two-way RM ANOVA
     p: 0.0001
     p_relation: "<"
-  - about: between-virus comparisons at the two windows
+  - about: first between-virus comparison (## red; read as 20 to 30 min)
     test: Tukey post hoc test
     p: 0.0068
-    n: the second p is 0.0087
+  - about: second between-virus comparison (## red; read as 50 to 60 min)
+    test: Tukey post hoc test
+    p: 0.0087
   criterion: >-
     Method L. Reproduced when the virus effect is significant and the Cre-GFP slices are below
     the GFP slices at both windows by Tukey's test.
@@ -583,10 +618,13 @@ claims:
     the Friedman tests for the knockdown groups were not significant (VisAm p = 0.2106, RSP p
     = 0.2812, ENT p = 0.0851), so the claim rests on the post hoc tests and the LTP. Method B
     and method L as in the fig. S6 legends. Reproduced when (i) the RM ANOVA post hoc tests
-    find the knockdown groups below control on no more days than the legends mark (one for
-    VisAm and RSP, none named for ENT), and (ii) for LTP (fig. S6F, S6L) each knockdown group
-    is potentiated over baseline at 50 to 60 min by Tukey's test and does not differ from the
-    control at either window. Partially reproduced when only (ii) holds. The SC-CA1 I-O and
+    find the knockdown groups below control on no more days than the legends mark (one
+    comparison in all for VisAm and RSP together, # p = 0.0375, its group not named; none for
+    ENT), and (ii) for LTP (fig. S6F, S6L) each knockdown group is potentiated over baseline
+    at 50 to 60 min by Tukey's test, and the condition main effect of the two-way RM ANOVA
+    has p >= 0.05 (the legends report only the time effect; this absence is judged on that
+    test, with Tukey differences from control at each window reported). Partially reproduced
+    when only (ii) holds. The SC-CA1 I-O and
     PPR (fig. S6C, D, I, J) are reported with their condition effects.
 - id: fig5a-emx1-hm3dq-cno-rescues-learning
   statement: CNO-treated Emx1-Cre;hM3Dq fx/+;Scn2a+/- mice show normal spatial learning, unlike
@@ -625,7 +663,9 @@ claims:
     columns these are. OPEN, readings: (a) CNO-treated against Scn2a+/+; (b) Scn2a+/+ against
     Scn2a+/-, as a check that column 2 is not the treated group. Under reading (a), a claim
     of absence; reproduced when no region differs at p < 0.05 and the treated mean is above
-    the Scn2a+/- mean in most (at least 8) of the 15 regions.
+    the Scn2a+/- mean in most (at least 8) of the 15 regions; that majority is this file's
+    reading of "increasing", not a number from the paper. The channel is open as in
+    fig2c-cfos-15-cortical-regions ("cFos-positive cell densities"); both are run.
 - id: fig5cd-emx1-hm3dq-prc-ltp-restored
   statement: Bath CNO restores PRC TBS-LTP in slices from Emx1-Cre;hM3Dq fx/+;Scn2a+/- mice.
   source: Figure 5C and 5D and their legends; Results, Chemogenetic excitation of cortical PNs,
@@ -731,14 +771,18 @@ claims:
   - about: PPR genotype main effect
     test: two-way RM ANOVA, Fisher's LSD
     p: 0.0214
-  - about: PPR genotype differences at two intervals
+  - about: first PPR genotype difference marked (interval not named)
     test: Fisher's LSD post hoc test
     p: 0.0152
-    n: the second p is 0.0415
+  - about: second PPR genotype difference marked (interval not named)
+    test: Fisher's LSD post hoc test
+    p: 0.0415
   criterion: >-
-    Methods IO and P on the slices of fig. S8 (slice counts printed in the panels). The intact
-    I-O is a claim of absence judged on the paper's test, the genotype effect of the two-way
-    RM ANOVA with Tukey (fig. S8 legend), not significant. Reproduced when that holds and the
+    Methods IO and P on the slices of fig. S8 (PRC, 10 hM3Dq fx/+;Scn2a+/+ slices from 5 mice
+    and 7 hM3Dq fx/+;Scn2a+/- slices from 3 mice, as printed in the panels; which count
+    belongs to which genotype is read from the panel order). The intact I-O is a claim of
+    absence judged on the paper's test, the genotype effect of the two-way RM ANOVA on fEPSP
+    slope with Tukey (fig. S8 legend), not significant. Reproduced when that holds and the
     PPR genotype effect is significant with Scn2a+/- ratios higher, under at least one reading
     of the PPR measure (the fig. S8 legend says slope).
 - id: fig6bc-cno-prc-release-probability
@@ -762,9 +806,9 @@ claims:
   criterion: >-
     Method P over the three conditions (Scn2a+/+, Scn2a+/- without CNO, Scn2a+/- with CNO).
     Reproduced when the condition effect is significant and the CNO-treated ratios are below
-    the untreated ones at 15 and 25 ms by Fisher's LSD. The unchanged I-O is a claim of
-    absence on method IO (Holm-Sidak), reproduced when CNO against no CNO shows no condition
-    effect or post hoc difference at p < 0.05.
+    the untreated ones at 15 and 25 ms by Fisher's LSD, under either PPR measure. The unchanged
+    I-O is a claim of absence on method IO (fEPSP slope, Holm-Sidak), reproduced when CNO
+    against no CNO shows no condition effect or post hoc difference at p < 0.05.
 - id: fig6de-cno-prc-ltp-restored
   statement: CNO restores PRC L2/3 TBS-LTP in hM3Dq fx/+;Scn2a+/- slices to wild-type levels,
     significantly above untreated slices.
@@ -784,7 +828,9 @@ claims:
     p: 0.0006
   criterion: >-
     Method L, CNO-treated against untreated slices. Reproduced when the treatment effect is
-    significant and the treated slices are above untreated at 50 to 60 min. The wild-type
+    significant and the treated slices are above untreated at 50 to 60 min by Holm-Sidak (the
+    Results; the Fig. 6E legend names Tukey, shown as a variant). Which comparison the
+    Results' ### (p = 0.0006) marks is not stated; it is read as this one. The wild-type
     comparison is reported where the dataset holds hM3Dq fx/+;Scn2a+/+ LTP slices.
 - id: figs8cd-hm3dq-untreated-sc-ca1
   statement: Without CNO, hM3Dq fx/+;Scn2a+/- slices show reduced basal synaptic transmission at
@@ -802,9 +848,11 @@ claims:
     p: 0.0001
     p_relation: "<"
   criterion: >-
-    Method IO, genotype effect significant with Scn2a+/- lower; PPR (method P) a claim of
-    absence on the paper's test, the genotype main effect of the two-way RM ANOVA not
-    significant. The legend marks one LSD difference (# p = 0.0238), reported either way.
+    Method IO (fEPSP slope, Tukey, fig. S8 legend), genotype effect significant with
+    Scn2a+/- lower; PPR (method P, slope ratio as the fig. S8 legend names it, amplitude
+    shown as a variant) a claim of absence on the paper's test, the genotype main effect of
+    the two-way RM ANOVA not significant. The legend marks one LSD difference (# p = 0.0238),
+    reported either way.
 - id: fig6f-cno-sc-ca1-basal-increased
   statement: CNO treatment of slices from hM3Dq fx/+;Scn2a+/- mice with Cre-GFP in PRC increases
     basal synaptic transmission at SC-CA1.
@@ -821,8 +869,11 @@ claims:
     p: 0.0001
     p_relation: "<"
   criterion: >-
-    Method IO, three conditions. Reproduced when the condition effect is significant and the
-    CNO-treated slices are above untreated slices at two or more intensities by Holm-Sidak.
+    Method IO (fEPSP slope), three conditions. Reproduced when the condition effect is
+    significant and the CNO-treated slices are above untreated slices at one or more
+    intensities by Holm-Sidak. The Results mark differences at 25 and 300 uA in gray and at
+    50, 100, 200 and 300 uA in teal without naming the groups each color compares, so the
+    intensities found are reported, not matched.
 - id: fig6g-cno-sc-ca1-ppf-unchanged
   statement: CNO does not affect paired-pulse facilitation at SC-CA1.
   source: Figure 6G and its legend; Results, Chemogenetic activation of PRC excitatory neurons,
@@ -830,8 +881,9 @@ claims:
   quote: but did not affect paired-pulse facilitation
   criterion: >-
     A claim of absence, judged on the paper's test, two-way RM ANOVA with Fisher's LSD (method
-    P). Reproduced when neither the condition effect nor the LSD comparison of treated against
-    untreated slices at any interval has p < 0.05.
+    P, amplitude ratio as the Methods define it). Reproduced when neither the condition effect
+    nor the LSD comparison of treated against untreated slices at any interval has p < 0.05;
+    the slope ratio is shown as a variant.
 - id: fig6hi-cno-sc-ca1-ltp-restored
   statement: Untreated hM3Dq fx/+;Scn2a+/- slices show little to no SC-CA1 LTP, while CNO-treated
     slices show LTP comparable to wild types.
@@ -846,14 +898,18 @@ claims:
     test: two-way RM ANOVA
     p: 0.0001
     p_relation: "<"
-  - about: treated against untreated at the two windows
+  - about: first treated against untreated comparison (## black; read as 20 to 30 min)
     test: Holm-Sidak post hoc test
     p: 0.0023
-    n: the second p is 0.0069
+  - about: second treated against untreated comparison (## black; read as 50 to 60 min)
+    test: Holm-Sidak post hoc test
+    p: 0.0069
   criterion: >-
     Method L. Reproduced when the treatment effect is significant, treated slices are above
     untreated at both windows, and untreated slices are not significantly above baseline at 50
-    to 60 min.
+    to 60 min. Figs. 6H and 6I hold only treated and untreated hM3Dq fx/+;Scn2a+/- slices, so
+    "comparable to wild types" has no test in the paper; it is reported against
+    hM3Dq fx/+;Scn2a+/+ SC-CA1 LTP slices where the dataset holds them, and not required.
 - id: fig7a-fmr1-cno-rescues-learning
   statement: Untreated Fmr1 KO mice with hM3Dq in the PRC show impaired spatial learning, while
     CNO-treated ones navigate spatially.
@@ -918,10 +974,12 @@ claims:
     test: RM ANOVA
     p: 0.0001
     p_relation: "<"
-  - about: untreated slices against baseline
+  - about: first red comparison (read as untreated slices against baseline, 20 to 30 min)
     test: Tukey post hoc test
     p: 0.0287
-    n: the second p is 0.0261
+  - about: second red comparison (read as untreated slices against baseline, 50 to 60 min)
+    test: Tukey post hoc test
+    p: 0.0261
   criterion: >-
     Method L. Reproduced when the treatment effect is significant, treated slices are above
     baseline at both windows, and untreated slices are below baseline (the red comparisons
@@ -998,3 +1056,26 @@ claims:
     untreated at both windows, untreated slices are not significantly above baseline at 50 to
     60 min, and treated slices are higher at 50 to 60 than at 20 to 30 min by Tukey's test.
     Partially reproduced when all but the last hold.
+checks:
+- date: 2026-12-21
+  kind: agent
+  model: claude-opus-5-5
+  ready: true
+  changes:
+  - Header, method IO. The measure tested is fEPSP slope, not open between slope and amplitude; the Methods' statistics sentence says "FV amplitude and fEPSP slope were compared using a two-way RM ANOVA" and the legends and supplement panels agree. Amplitude is now a variant only, and the I-O criteria (fig3cd, fig4a, fig4f, fig6bc, fig6f, figs8ab, figs8cd) say so in place of "under each reading" or "under at least one reading".
+  - Header, method P. Kept amplitude and slope as readings for positive claims, and said which measure a claim of absence is judged on (Methods amplitude, the fig. S8 legend's slope for fig. S8), since the protocol judges absence on one test; fig3cd, fig4g, fig6g, figs8cd updated.
+  - Header, method L. The supplement panels (fig. S5C, S6F, S6L) label the windows 20-30 and 50-60, so the single-point variant was dropped; said that Tukey comes from the Fig. 6E, 7C, 8C, 8E legends and is applied where a legend names no post hoc test.
+  - Header. Removed the unsupported statement that a mixed-effects substitute "cannot change a main-effect sign"; it is used because Prism 9, the paper's software, does so when values are missing.
+  - fig1d-cfos-31-regions, fig2c-cfos-15-cortical-regions. Removed the statistics entries; "p < 0.05" per region is the threshold used to count regions, a method. The brain counts moved to the criteria, and fig1d now points to the fig. S2A heatmap, which names the 31 regions.
+  - fig2c-cfos-15-cortical-regions. Named as open the channel (the legend says "cFos-positive cell densities"; the Methods list a cFos-alone channel) and the set counted (the 21 cortical regions, or all regions as the legend's wording allows). fig5b-cfos-restored given the same channel note, and its "at least 8 of 15" marked as this file's reading.
+  - fig1b, fig4b, fig4cd, fig4hi, figs8ab, fig6hi, fig7de. Split statistics entries that put a second p-value in the n field into two entries, and marked in each about where the legend does not name the day, interval or window.
+  - fig1b-scn2a-spatial-deficit. Said that the legend does not name the days of its two genotype differences; days 3 and 4 come from the Results.
+  - figs1ab-no-sex-difference. Added the Scn2a+/+ female and male Friedman tests (p = 0.0131, p < 0.0001), which support "both learn", and the unidentified # comparison (p = 0.0285) in the fig. S1A legend.
+  - figs3-interneuron-scn2a-normal. Removed "no deficit of Vip-Cre or SST-Cre against each other" from the criterion; the paper makes no such comparison.
+  - fig3ef-drd3-ltp-intact. Removed "both groups are potentiated at 20 to 30 and 50 to 60 min" from the statement; the paper does not say it, and the legend's five comparisons with baseline are not identified.
+  - fig4e-prc-knockdown-spatial-deficit. Added the Drd3-Cre;Scn2a fx/+ Cre-GFP day 2 and day 4 comparisons the Results report (p = 0.0323, 0.0440).
+  - figs6-other-cortex-knockdown-normal. Said the VisAm and RSP legend marks one comparison in all; the "normal LTP" part is now judged on the paper's test, the condition main effect (the legends report only a time effect), with Tukey differences reported.
+  - fig6de-cno-prc-ltp-restored. Named Holm-Sidak (the Results) for the treated against untreated comparison, with Tukey (the legend) as a variant.
+  - fig6f-cno-sc-ca1-basal-increased. Replaced "two or more intensities", a number not in the paper, with one or more; the Results' colors are not identified.
+  - fig6hi-cno-sc-ca1-ltp-restored. Said that "comparable to wild types" has no test in Figs. 6H and 6I.
+  - Open, not settled. The LTP normalization baseline (header, readings a to c); the meaning of the legend colors and symbols for many post hoc comparisons (which group or day each marks), read in the statistics abouts and criteria as stated; the Fig. 5B "column 1 and 2"; the Table 2 count thresholds; the recording details behind results-cno-increases-spiking; the in-house R pipeline for cFos densities, cited with no URL.
