@@ -1,0 +1,705 @@
+schema_version: 3
+id: cui-2013-01
+datasets:
+- archive: crcns
+  id: mt-1
+  version: unversioned
+  doi: 10.6080/K0X63JTX
+  relation: primary
+paper: doi:10.1523/jneurosci.0203-13.2013
+date: 2026-12-22
+entry: cui-2013
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-6
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/51078492952
+outcomes:
+- claim: methods-recordings
+  outcome: partially_reproduced
+  notebook: reproduce_cui_2013.ipynb
+  output: claim:methods-recordings
+  notes: 84 files, all with a moving aperture, 63 on single electrodes and 21 multisite, 73 at 60 Hz and
+    11 at 75 Hz. The median stimulus is 18.0 min (10.8 min over the 68 distinct responses after the fixation
+    rule). The 18 units without a moving aperture are not in the data set, and no file holds repeats,
+    so 102, 18 and 20 are not met.
+  measured:
+  - 84
+  - 84
+  - 0
+  - 73
+  - 0
+  - 18.0
+  deviations:
+  - Only the units of monkey M1 are in the data set.
+- claim: methods-exclusions
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: reproduce_cui_2013.ipynb
+  notes: The six units of monkey M2 are not in the data set, and 16 of the 84 M1 responses are missing
+    because files of a multisite recording are identical. In the 68 distinct responses the null model
+    beats all four models for 1 response (Cell4), and for 2, 0, 4 and 1 on the other four splits; the
+    paper has 2.
+- claim: methods-fixational-eye-movements
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: reproduce_cui_2013.ipynb
+  notes: Eye position is at 60 or 75 Hz, not at the 500 Hz of the Methods, so the microsaccade algorithm
+    cannot be used. The drift speed depends on sampling and smoothing, and which 53 recordings were used
+    is not stated. For the 53 with most data kept the median speed is 1.55 to 1.89 degrees/s depending
+    on the measure, and for all 68 it is 1.69 to 2.05; the paper has 1.515.
+- claim: subunit-formulation-equivalent
+  outcome: reproduced
+  notebook: reproduce_cui_2013.ipynb
+  output: claim:subunit-formulation-equivalent
+  notes: Rank-sum p = 0.95 between the MO model with Eq. 3 and with Eq. 4 (67 responses); 0.97, 0.92,
+    0.87 and 0.95 on the other splits. The median paired difference is 0.0014 bits/spike (signed-rank
+    p = 0.57). With tents on positive projections only the rank-sum p is 0.51, but Eq. 3 is better in
+    the paired test (p = 9e-6, median 0.0105 bits/spike).
+  deviations:
+  - The function of Eq. 4 is not described. Ten tents on the signed log of the projected velocity are
+    used, an assumption, following the ten tents of Eq. 3.
+  - The penalty strengths are not in the paper. The kernel, speed tuning and sparseness penalties are
+    common to all units (300, 300, 30), and smoothness is chosen from 10, 100 and 1000 on a reserved 20%
+    of the fitting data (Methods, Modeling of MT neurons, gives the form of the penalties). Assumed, as
+    the paper says only that the first two are the same for all cells; fit_readings.ipynb shows other
+    strengths and sparseness chosen per unit. The strengths were raised during development, and the zero
+    ends of the kernel added, because many kernels first peaked at the first or last lag; the earlier
+    settings are not run in the notebooks.
+  - The kernel has 40 lags of 25 ms from 0 ms, as the Methods state (Modeling of MT neurons, Eq. 5), with
+    its curvature penalty taking it as zero outside this range. Ten speed tents are equally spaced in
+    log(1 + speed), the scale of LogSpeedTune.m in the data set. Both are assumptions.
+  - 68 distinct responses of monkey M1, less those for which the null model wins, in place of 94 units
+    of two monkeys.
+  assumed: true
+- claim: fig2h-preferred-direction
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: reproduce_cui_2013.ipynb
+  notes: The random-dot direction tuning is not in the data set, so there is no measured preferred direction.
+- claim: fig3-example-neuron
+  outcome: blocked
+  blocked_by: metadata_insufficient
+  notebook: reproduce_cui_2013.ipynb
+  notes: The paper does not name the unit, and no unit in the data fits the description in all of its
+    parts (preferred direction near 110 degrees, DS-Sup with a similar one, gains of 9, 10 and 13%).
+- claim: fig4a-explained-variance
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: reproduce_cui_2013.ipynb
+  notes: No field holds the repeats of the 5-s segment. The spikes outside the stimulus, in 19 files,
+    have no 5-s period.
+- claim: fig4b-likelihood-improvement
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: reproduce_cui_2013.ipynb
+  notes: The claim is about the 20 recordings with repeats, and nothing in the data set says which they
+    are.
+- claim: fig4c-metrics-correlate
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: reproduce_cui_2013.ipynb
+  notes: It needs the repeats of fig4a-explained-variance and the list of recordings of fig4b-likelihood-improvement.
+- claim: suppression-improves-most
+  outcome: partially_reproduced
+  notebook: reproduce_cui_2013.ipynb
+  output: claim:suppression-improves-most
+  notes: Suppression improves 59 of 67 responses (0.88). Both components are best in 27 (0.40), only DS-Sup
+    in 16 (0.24), only NS-Sup in 16 (0.24). Only the first is within tolerance. On the other splits the
+    four fractions are 0.86, 0.36, 0.21, 0.29; 0.81, 0.38, 0.18, 0.25; 0.88, 0.47, 0.22, 0.19; and 0.82,
+    0.34, 0.24, 0.24, with the same outcome. With sparseness chosen per unit the first fraction is 0.77,
+    just outside.
+  measured:
+  - 0.88
+  - 0.4
+  - 0.24
+  - 0.24
+  deviations:
+  - The penalty strengths are not in the paper. The kernel, speed tuning and sparseness penalties are
+    common to all units (300, 300, 30), and smoothness is chosen from 10, 100 and 1000 on a reserved 20%
+    of the fitting data (Methods, Modeling of MT neurons, gives the form of the penalties). Assumed, as
+    the paper says only that the first two are the same for all cells; fit_readings.ipynb shows other
+    strengths and sparseness chosen per unit. The strengths were raised during development, and the zero
+    ends of the kernel added, because many kernels first peaked at the first or last lag; the earlier
+    settings are not run in the notebooks.
+  - The kernel has 40 lags of 25 ms from 0 ms, as the Methods state (Modeling of MT neurons, Eq. 5), with
+    its curvature penalty taking it as zero outside this range. Ten speed tents are equally spaced in
+    log(1 + speed), the scale of LogSpeedTune.m in the data set. Both are assumptions.
+  - 68 distinct responses of monkey M1, less those for which the null model wins, in place of 94 units
+    of two monkeys.
+  assumed: true
+- claim: best-model-likelihood-gain
+  outcome: reproduced
+  notebook: reproduce_cui_2013.ipynb
+  output: claim:best-model-likelihood-gain
+  notes: Medians of 15.2, 8.7 and 7.4% for units with both, only DS-Sup and only NS-Sup, within tolerance
+    when divided by the value of the full model (O1 b) and over a sign-free MO model (O2 b). With the
+    first readings (O1 a, O2 a) the medians are 23.2, 10.1 and 14.1%. On the other splits the outcome
+    is partially reproduced (15.7, 12.1, 6.1), reproduced (15.5, 7.5, 9.7), reproduced (17.3, 12.0, 7.1)
+    and reproduced (16.6, 10.6, 7.2).
+  measured:
+  - 15.24
+  - 8.73
+  - 7.41
+  deviations:
+  - The zero and the reference of the percentage are not stated; the claim holds under one of the readings
+    of the claims file.
+  - The penalty strengths are not in the paper. The kernel, speed tuning and sparseness penalties are
+    common to all units (300, 300, 30), and smoothness is chosen from 10, 100 and 1000 on a reserved 20%
+    of the fitting data (Methods, Modeling of MT neurons, gives the form of the penalties). Assumed, as
+    the paper says only that the first two are the same for all cells; fit_readings.ipynb shows other
+    strengths and sparseness chosen per unit. The strengths were raised during development, and the zero
+    ends of the kernel added, because many kernels first peaked at the first or last lag; the earlier
+    settings are not run in the notebooks.
+  - The kernel has 40 lags of 25 ms from 0 ms, as the Methods state (Modeling of MT neurons, Eq. 5), with
+    its curvature penalty taking it as zero outside this range. Ten speed tents are equally spaced in
+    log(1 + speed), the scale of LogSpeedTune.m in the data set. Both are assumptions.
+  - 68 distinct responses of monkey M1, less those for which the null model wins, in place of 94 units
+    of two monkeys.
+  assumed: true
+  seed_sensitive: true
+- claim: fig5a-both-components-add
+  outcome: partially_reproduced
+  notebook: reproduce_cui_2013.ipynb
+  output: claim:fig5a-both-components-add
+  notes: The model with both components is better than either with one (signed-rank p = 1.5e-8 each, 27
+    units), but the units were selected because it was, so the direction is built in. The mean gains are
+    15.5, 10.7 and 30.7% in the first reading. The nearest reading gives 11.8, 9.6 and 21.4%; none puts
+    all three within tolerance. The outcome is the same on the other splits.
+  measured:
+  - 15.53
+  - 10.72
+  - 30.7
+  deviations:
+  - The penalty strengths are not in the paper. The kernel, speed tuning and sparseness penalties are
+    common to all units (300, 300, 30), and smoothness is chosen from 10, 100 and 1000 on a reserved 20%
+    of the fitting data (Methods, Modeling of MT neurons, gives the form of the penalties). Assumed, as
+    the paper says only that the first two are the same for all cells; fit_readings.ipynb shows other
+    strengths and sparseness chosen per unit. The strengths were raised during development, and the zero
+    ends of the kernel added, because many kernels first peaked at the first or last lag; the earlier
+    settings are not run in the notebooks.
+  - The kernel has 40 lags of 25 ms from 0 ms, as the Methods state (Modeling of MT neurons, Eq. 5), with
+    its curvature penalty taking it as zero outside this range. Ten speed tents are equally spaced in
+    log(1 + speed), the scale of LogSpeedTune.m in the data set. Both are assumptions.
+  - 68 distinct responses of monkey M1, less those for which the null model wins, in place of 94 units
+    of two monkeys.
+  assumed: true
+- claim: fig5b-circular-variance
+  outcome: partially_reproduced
+  notebook: reproduce_cui_2013.ipynb
+  output: claim:fig5b-circular-variance
+  notes: Median circular variance 0.55 for excitation, 0.56 for DS-Sup and 0.96 for NS-Sup, with NS-Sup
+    above DS-Sup at p = 1e-7. Excitation and DS-Sup do not differ (p = 0.97), where the figure marks p
+    < 0.05. The first two medians are below tolerance. When the other parts are refined in turn the medians
+    are 0.65, 0.66 and 0.94, all within tolerance. The outcome is the same on the other splits.
+  measured:
+  - 0.55
+  - 0.56
+  - 0.96
+  deviations:
+  - The rest of the model is held fixed while the direction tuning is refitted. Assumed from the words
+    of the Methods, Measurement of the properties of suppressive components (refitting the direction-tuning
+    curves); 12 direction tents are used, and 8 and 16 give the same outcome.
+  - The penalty strengths are not in the paper. The kernel, speed tuning and sparseness penalties are
+    common to all units (300, 300, 30), and smoothness is chosen from 10, 100 and 1000 on a reserved 20%
+    of the fitting data (Methods, Modeling of MT neurons, gives the form of the penalties). Assumed, as
+    the paper says only that the first two are the same for all cells; fit_readings.ipynb shows other
+    strengths and sparseness chosen per unit. The strengths were raised during development, and the zero
+    ends of the kernel added, because many kernels first peaked at the first or last lag; the earlier
+    settings are not run in the notebooks.
+  - The kernel has 40 lags of 25 ms from 0 ms, as the Methods state (Modeling of MT neurons, Eq. 5), with
+    its curvature penalty taking it as zero outside this range. Ten speed tents are equally spaced in
+    log(1 + speed), the scale of LogSpeedTune.m in the data set. Both are assumptions.
+  - 68 distinct responses of monkey M1, less those for which the null model wins, in place of 94 units
+    of two monkeys.
+  assumed: true
+- claim: fig5c-suppression-delayed
+  outcome: not_reproduced
+  notebook: reproduce_cui_2013.ipynb
+  output: claim:fig5c-suppression-delayed
+  notes: DS-Sup lags excitation by a median of 11.3 ms (mean 31.3) and NS-Sup by 48.8 ms (mean 160.2).
+    Excitation against DS-Sup has p = 0.16, DS-Sup against NS-Sup p = 0.009. On the other splits the first
+    comparison has p < 0.05 and the second does not (0.08 to 0.69). With a kernel of 24 lags, to the 600
+    ms the figures plot (O4 b), the claim is reproduced, with medians of 11.9 and 32.4 ms (fit_readings.ipynb).
+  measured:
+  - 11.25
+  - 48.75
+  deviations:
+  - The kernel has 40 lags of 25 ms from 0 ms, as the Methods state (Modeling of MT neurons, Eq. 5), with
+    its curvature penalty taking it as zero outside this range. Ten speed tents are equally spaced in
+    log(1 + speed), the scale of LogSpeedTune.m in the data set. Both are assumptions.
+  - The penalty strengths are not in the paper. The kernel, speed tuning and sparseness penalties are
+    common to all units (300, 300, 30), and smoothness is chosen from 10, 100 and 1000 on a reserved 20%
+    of the fitting data (Methods, Modeling of MT neurons, gives the form of the penalties). Assumed, as
+    the paper says only that the first two are the same for all cells; fit_readings.ipynb shows other
+    strengths and sparseness chosen per unit. The strengths were raised during development, and the zero
+    ends of the kernel added, because many kernels first peaked at the first or last lag; the earlier
+    settings are not run in the notebooks.
+  - 68 distinct responses of monkey M1, less those for which the null model wins, in place of 94 units
+    of two monkeys.
+  assumed: true
+- claim: fig5d-nssup-farther
+  outcome: reproduced
+  notebook: reproduce_cui_2013.ipynb
+  output: claim:fig5d-nssup-farther
+  notes: Median distance 1.75 for NS-Sup and 1.18 for DS-Sup, in receptive field sizes; farther in 21
+    of 27 units, p = 0.0022. On the other splits NS-Sup is again farther, with 1.67 against 1.15 (p =
+    0.02, reproduced), 1.67 against 1.32 (0.19), 1.79 against 1.56 (0.07) and 1.78 against 1.35 (0.45),
+    the last three not reproduced. With raw weights, as Eq. 10 is printed, DS-Sup is larger (p = 0.006).
+    Under the other readings of the fit the difference is not significant.
+  deviations:
+  - Weights are normalised to sum to 1, and receptive field size is the spread of the excitatory weights.
+    Assumed, as the text calls the measure a weighted distance and defines no size; raw weights and the
+    unscaled distance are shown.
+  - The penalty strengths are not in the paper. The kernel, speed tuning and sparseness penalties are
+    common to all units (300, 300, 30), and smoothness is chosen from 10, 100 and 1000 on a reserved 20%
+    of the fitting data (Methods, Modeling of MT neurons, gives the form of the penalties). Assumed, as
+    the paper says only that the first two are the same for all cells; fit_readings.ipynb shows other
+    strengths and sparseness chosen per unit. The strengths were raised during development, and the zero
+    ends of the kernel added, because many kernels first peaked at the first or last lag; the earlier
+    settings are not run in the notebooks.
+  - The kernel has 40 lags of 25 ms from 0 ms, as the Methods state (Modeling of MT neurons, Eq. 5), with
+    its curvature penalty taking it as zero outside this range. Ten speed tents are equally spaced in
+    log(1 + speed), the scale of LogSpeedTune.m in the data set. Both are assumptions.
+  - 68 distinct responses of monkey M1, less those for which the null model wins, in place of 94 units
+    of two monkeys.
+  assumed: true
+  seed_sensitive: true
+- claim: fig5e-nssup-more-dispersed
+  outcome: not_reproduced
+  notebook: reproduce_cui_2013.ipynb
+  output: claim:fig5e-nssup-more-dispersed
+  notes: Median dispersion 1.28 for NS-Sup and 0.95 for DS-Sup, larger in 18 of 27 units, p = 0.095 (unscaled
+    0.052). On the other splits NS-Sup has the larger median and p is 0.29 to 0.71.
+  deviations:
+  - Weights are normalised to sum to 1, and receptive field size is the spread of the excitatory weights,
+    as for fig5d-nssup-farther. Assumed.
+  - The penalty strengths are not in the paper. The kernel, speed tuning and sparseness penalties are
+    common to all units (300, 300, 30), and smoothness is chosen from 10, 100 and 1000 on a reserved 20%
+    of the fitting data (Methods, Modeling of MT neurons, gives the form of the penalties). Assumed, as
+    the paper says only that the first two are the same for all cells; fit_readings.ipynb shows other
+    strengths and sparseness chosen per unit. The strengths were raised during development, and the zero
+    ends of the kernel added, because many kernels first peaked at the first or last lag; the earlier
+    settings are not run in the notebooks.
+  - The kernel has 40 lags of 25 ms from 0 ms, as the Methods state (Modeling of MT neurons, Eq. 5), with
+    its curvature penalty taking it as zero outside this range. Ten speed tents are equally spaced in
+    log(1 + speed), the scale of LogSpeedTune.m in the data set. Both are assumptions.
+  - 68 distinct responses of monkey M1, less those for which the null model wins, in place of 94 units
+    of two monkeys.
+  assumed: true
+- claim: fig5f-group-counts
+  outcome: not_reproduced
+  notebook: reproduce_cui_2013.ipynb
+  output: claim:fig5f-group-counts
+  notes: Of 43 units with DS-Sup, 8 are antagonistic, 20 orthogonal and 15 opponent (0.19, 0.47, 0.35).
+    The 30-degree bins of the direction difference hold 5, 6, 5, 6, 8 and 13 units, so the bin near 0
+    is not above the inner ones. Antagonistic units are 0.16 to 0.24 on every split. On the other splits
+    the fractions are 0.24, 0.34, 0.42 (partially reproduced); 0.21, 0.34, 0.45; 0.16, 0.48, 0.36; and
+    0.18, 0.41, 0.41 (partially reproduced).
+  measured:
+  - 0.19
+  - 0.47
+  - 0.35
+  deviations:
+  - One unit per multisite recording is used, as in the Methods, Data analyses, paragraph 3, but it is
+    the one the files give, so no random choices among units are drawn.
+  - Group boundaries at 45 and 135 degrees, reading (a). Assumed from the colours of Figure 5F.
+  - The penalty strengths are not in the paper. The kernel, speed tuning and sparseness penalties are
+    common to all units (300, 300, 30), and smoothness is chosen from 10, 100 and 1000 on a reserved 20%
+    of the fitting data (Methods, Modeling of MT neurons, gives the form of the penalties). Assumed, as
+    the paper says only that the first two are the same for all cells; fit_readings.ipynb shows other
+    strengths and sparseness chosen per unit. The strengths were raised during development, and the zero
+    ends of the kernel added, because many kernels first peaked at the first or last lag; the earlier
+    settings are not run in the notebooks.
+  - The kernel has 40 lags of 25 ms from 0 ms, as the Methods state (Modeling of MT neurons, Eq. 5), with
+    its curvature penalty taking it as zero outside this range. Ten speed tents are equally spaced in
+    log(1 + speed), the scale of LogSpeedTune.m in the data set. Both are assumptions.
+  - 68 distinct responses of monkey M1, less those for which the null model wins, in place of 94 units
+    of two monkeys.
+  assumed: true
+  seed_sensitive: true
+- claim: fig5f-opponent-overlaps
+  outcome: reproduced
+  notebook: reproduce_cui_2013.ipynb
+  output: claim:fig5f-opponent-overlaps
+  notes: Median overlap 0.44 for opponent, 0.25 for antagonistic and 0.30 for orthogonal units; Mann-Whitney
+    p = 0.026 against the other two pooled. The order holds on the other four splits and under the other
+    readings of the fit.
+  deviations:
+  - Group boundaries at 45 and 135 degrees. Assumed from the colours of Figure 5F.
+  - The penalty strengths are not in the paper. The kernel, speed tuning and sparseness penalties are
+    common to all units (300, 300, 30), and smoothness is chosen from 10, 100 and 1000 on a reserved 20%
+    of the fitting data (Methods, Modeling of MT neurons, gives the form of the penalties). Assumed, as
+    the paper says only that the first two are the same for all cells; fit_readings.ipynb shows other
+    strengths and sparseness chosen per unit. The strengths were raised during development, and the zero
+    ends of the kernel added, because many kernels first peaked at the first or last lag; the earlier
+    settings are not run in the notebooks.
+  - The kernel has 40 lags of 25 ms from 0 ms, as the Methods state (Modeling of MT neurons, Eq. 5), with
+    its curvature penalty taking it as zero outside this range. Ten speed tents are equally spaced in
+    log(1 + speed), the scale of LogSpeedTune.m in the data set. Both are assumptions.
+  - 68 distinct responses of monkey M1, less those for which the null model wins, in place of 94 units
+    of two monkeys.
+  assumed: true
+- claim: fig6a-antagonistic-with-nssup
+  outcome: not_reproduced
+  notebook: reproduce_cui_2013.ipynb
+  output: claim:fig6a-antagonistic-with-nssup
+  notes: Of 8 antagonistic units, NS-Sup is in the best model of 4 and farther than DS-Sup in 2, so 2
+    of 8 or 2 of 4. The groups are small. On the other splits the two shares are 0.44 and 0.80 (reproduced),
+    0.12 and 0.17, 0.14 and 0.25, and 0 and 0.
+  deviations:
+  - Group boundaries at 45 and 135 degrees, and distances with normalised weights. Assumed, as for fig5f-group-counts
+    and fig5d-nssup-farther.
+  - The penalty strengths are not in the paper. The kernel, speed tuning and sparseness penalties are
+    common to all units (300, 300, 30), and smoothness is chosen from 10, 100 and 1000 on a reserved 20%
+    of the fitting data (Methods, Modeling of MT neurons, gives the form of the penalties). Assumed, as
+    the paper says only that the first two are the same for all cells; fit_readings.ipynb shows other
+    strengths and sparseness chosen per unit. The strengths were raised during development, and the zero
+    ends of the kernel added, because many kernels first peaked at the first or last lag; the earlier
+    settings are not run in the notebooks.
+  - The kernel has 40 lags of 25 ms from 0 ms, as the Methods state (Modeling of MT neurons, Eq. 5), with
+    its curvature penalty taking it as zero outside this range. Ten speed tents are equally spaced in
+    log(1 + speed), the scale of LogSpeedTune.m in the data set. Both are assumptions.
+  - 68 distinct responses of monkey M1, less those for which the null model wins, in place of 94 units
+    of two monkeys.
+  assumed: true
+  seed_sensitive: true
+- claim: size-tuning-nssup-strength
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: reproduce_cui_2013.ipynb
+  notes: The random-dot size tuning is not in the data set.
+- claim: opponent-below-baseline
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: reproduce_cui_2013.ipynb
+  notes: The random-dot direction tuning and the baseline rate are not in the data set.
+- claim: fig7a-flow-correlations
+  outcome: not_reproduced
+  notebook: reproduce_cui_2013.ipynb
+  output: claim:fig7a-flow-correlations
+  notes: On the held-out segments the model with both components predicts the correlation better than
+    the MO model for 1 of 6 flow components, vertical translation (p = 0.02), and for the same one under
+    the two other lags. It is 1 or 2 of 6 on the other splits. The median errors for the four nontranslational
+    components are within about 0.01 of each other.
+  deviations:
+  - The lag between flow and response is that of the peak of the excitatory kernel. Assumed, as none is
+    given; convolution with the kernel and zero lag give the same outcome.
+  - The penalty strengths are not in the paper. The kernel, speed tuning and sparseness penalties are
+    common to all units (300, 300, 30), and smoothness is chosen from 10, 100 and 1000 on a reserved 20%
+    of the fitting data (Methods, Modeling of MT neurons, gives the form of the penalties). Assumed, as
+    the paper says only that the first two are the same for all cells; fit_readings.ipynb shows other
+    strengths and sparseness chosen per unit. The strengths were raised during development, and the zero
+    ends of the kernel added, because many kernels first peaked at the first or last lag; the earlier
+    settings are not run in the notebooks.
+  - The kernel has 40 lags of 25 ms from 0 ms, as the Methods state (Modeling of MT neurons, Eq. 5), with
+    its curvature penalty taking it as zero outside this range. Ten speed tents are equally spaced in
+    log(1 + speed), the scale of LogSpeedTune.m in the data set. Both are assumptions.
+  - 68 distinct responses of monkey M1, less those for which the null model wins, in place of 94 units
+    of two monkeys.
+  assumed: true
+- claim: fig7b-mo-es-diverge
+  outcome: partially_reproduced
+  notebook: reproduce_cui_2013.ipynb
+  output: claim:fig7b-mo-es-diverge
+  notes: Mean correlation of the two models 0.932 for translation only and 0.607 for no translation, rho
+    = -0.384 (p = 7e-12). The second is just outside its tolerance (0.61 to 0.73). The correlation falls
+    under all 16 readings (rho -0.27 to -0.50). On the other splits the outcome is reproduced (0.86, 0.62,
+    -0.41), reproduced (0.91, 0.64, -0.35), partially reproduced (0.85, 0.57, -0.35) and partially reproduced
+    (0.90, 0.60, -0.34).
+  measured:
+  - 0.932
+  - 0.607
+  - -0.384
+  deviations:
+  - The simulated flow has the SD of the recorded stimulus, is constant within a sample, and is shown
+    in the unit's aperture; the nontranslational share is of power and the output is the firing rate.
+    The paper gives none of these. Assumed; eight combinations of two choices each are shown beside it,
+    with both ways to weigh the share.
+  - The penalty strengths are not in the paper. The kernel, speed tuning and sparseness penalties are
+    common to all units (300, 300, 30), and smoothness is chosen from 10, 100 and 1000 on a reserved 20%
+    of the fitting data (Methods, Modeling of MT neurons, gives the form of the penalties). Assumed, as
+    the paper says only that the first two are the same for all cells; fit_readings.ipynb shows other
+    strengths and sparseness chosen per unit. The strengths were raised during development, and the zero
+    ends of the kernel added, because many kernels first peaked at the first or last lag; the earlier
+    settings are not run in the notebooks.
+  - The kernel has 40 lags of 25 ms from 0 ms, as the Methods state (Modeling of MT neurons, Eq. 5), with
+    its curvature penalty taking it as zero outside this range. Ten speed tents are equally spaced in
+    log(1 + speed), the scale of LogSpeedTune.m in the data set. Both are assumptions.
+  - 68 distinct responses of monkey M1, less those for which the null model wins, in place of 94 units
+    of two monkeys.
+  assumed: true
+  seed_sensitive: true
+- claim: fig7b-dssup-drives-divergence
+  outcome: reproduced
+  notebook: reproduce_cui_2013.ipynb
+  output: claim:fig7b-dssup-drives-divergence
+  notes: In the adopted reading the NS-Sup model is closer to the MO model than the full model at all
+    ten nonzero levels (paired and unpaired t test), and the DS-Sup model has rho = -0.375. This is fragile.
+    With stimuli on the whole grid the first part holds at 4 of 10 levels. On the other splits rho and
+    the number of levels are -0.50 and 0 (not reproduced), -0.40 and 10 (partially reproduced), -0.39
+    and 0 (not reproduced) and -0.40 and 1 (not reproduced).
+  measured:
+  - -0.375
+  deviations:
+  - The simulated flow has the SD of the recorded stimulus, is constant within a sample, and is shown
+    in the unit's aperture; the nontranslational share is of power and the output is the firing rate.
+    The paper gives none of these. Assumed; eight combinations of two choices each are shown beside it,
+    with both ways to weigh the share.
+  - The penalty strengths are not in the paper. The kernel, speed tuning and sparseness penalties are
+    common to all units (300, 300, 30), and smoothness is chosen from 10, 100 and 1000 on a reserved 20%
+    of the fitting data (Methods, Modeling of MT neurons, gives the form of the penalties). Assumed, as
+    the paper says only that the first two are the same for all cells; fit_readings.ipynb shows other
+    strengths and sparseness chosen per unit. The strengths were raised during development, and the zero
+    ends of the kernel added, because many kernels first peaked at the first or last lag; the earlier
+    settings are not run in the notebooks.
+  - The kernel has 40 lags of 25 ms from 0 ms, as the Methods state (Modeling of MT neurons, Eq. 5), with
+    its curvature penalty taking it as zero outside this range. Ten speed tents are equally spaced in
+    log(1 + speed), the scale of LogSpeedTune.m in the data set. Both are assumptions.
+  - 68 distinct responses of monkey M1, less those for which the null model wins, in place of 94 units
+    of two monkeys.
+  assumed: true
+  seed_sensitive: true
+- claim: fig7c-mo-follows-translation
+  outcome: partially_reproduced
+  notebook: reproduce_cui_2013.ipynb
+  output: claim:fig7c-mo-follows-translation
+  notes: The MO model correlates more with translation than the full model at 10, 20, 30 and 40% (paired
+    t test), by 0.04 to 0.05, and the DS-Sup model alone does not account for it (0 of 4 levels). The
+    unpaired test finds no difference, and the difference is not largest at 10 to 40%. With stimuli on
+    the whole grid it is about 0.2. On the other four splits it is not significant at all four levels,
+    which is not reproduced; there the difference at these levels is 0.07 to 0.08, 0.03 to 0.05, 0.08
+    to 0.10 and 0.07 to 0.08.
+  deviations:
+  - The simulated flow has the SD of the recorded stimulus, is constant within a sample, and is shown
+    in the unit's aperture; the nontranslational share is of power and the output is the firing rate.
+    The paper gives none of these. Assumed; eight combinations of two choices each are shown beside it,
+    with both ways to weigh the share.
+  - Translation is measured along the unit's preferred direction. Assumed; the multiple correlation and
+    the mean of the two axes are shown.
+  - The penalty strengths are not in the paper. The kernel, speed tuning and sparseness penalties are
+    common to all units (300, 300, 30), and smoothness is chosen from 10, 100 and 1000 on a reserved 20%
+    of the fitting data (Methods, Modeling of MT neurons, gives the form of the penalties). Assumed, as
+    the paper says only that the first two are the same for all cells; fit_readings.ipynb shows other
+    strengths and sparseness chosen per unit. The strengths were raised during development, and the zero
+    ends of the kernel added, because many kernels first peaked at the first or last lag; the earlier
+    settings are not run in the notebooks.
+  - The kernel has 40 lags of 25 ms from 0 ms, as the Methods state (Modeling of MT neurons, Eq. 5), with
+    its curvature penalty taking it as zero outside this range. Ten speed tents are equally spaced in
+    log(1 + speed), the scale of LogSpeedTune.m in the data set. Both are assumptions.
+  - 68 distinct responses of monkey M1, less those for which the null model wins, in place of 94 units
+    of two monkeys.
+  assumed: true
+  seed_sensitive: true
+- claim: fig8c-es-decodes-better
+  outcome: reproduced
+  notebook: reproduce_cui_2013.ipynb
+  output: claim:fig8c-es-decodes-better
+  notes: Errors for vx, vy and vz of 1.88, 1.83 and 11.65% of the range with the full models against 2.15,
+    2.11 and 13.17% with the MO models, all p < 0.01. On the other splits, 1.71, 1.80, 10.87 against 1.76,
+    1.77, 12.43 (partially reproduced, vz only); 1.96, 2.04, 10.01 against 2.17, 2.25, 12.23; 1.69, 1.77,
+    11.27 against 1.97, 2.08, 13.13; and 1.66, 1.60, 10.95 against 1.95, 1.80, 12.36 (reproduced). Without
+    noise, or on held-out motions, there is no advantage.
+  deviations:
+  - Poisson noise of the count in 1 s is added to the responses and the decoder is tested on the 200 motions
+    it was fitted to. The paper describes neither noise nor a held-out test. Assumed, because it is the
+    only reading with errors near the size of Figure 8C; without noise the training error is zero, and
+    on held-out motions 200 cells fitted to 200 motions give errors of 23 to 568% of the range.
+  - The penalty strengths are not in the paper. The kernel, speed tuning and sparseness penalties are
+    common to all units (300, 300, 30), and smoothness is chosen from 10, 100 and 1000 on a reserved 20%
+    of the fitting data (Methods, Modeling of MT neurons, gives the form of the penalties). Assumed, as
+    the paper says only that the first two are the same for all cells; fit_readings.ipynb shows other
+    strengths and sparseness chosen per unit. The strengths were raised during development, and the zero
+    ends of the kernel added, because many kernels first peaked at the first or last lag; the earlier
+    settings are not run in the notebooks.
+  - The kernel has 40 lags of 25 ms from 0 ms, as the Methods state (Modeling of MT neurons, Eq. 5), with
+    its curvature penalty taking it as zero outside this range. Ten speed tents are equally spaced in
+    log(1 + speed), the scale of LogSpeedTune.m in the data set. Both are assumptions.
+  - 68 distinct responses of monkey M1, less those for which the null model wins, in place of 94 units
+    of two monkeys.
+  assumed: true
+  seed_sensitive: true
+- claim: fig8c-nssup-no-further-gain
+  outcome: not_reproduced
+  notebook: reproduce_cui_2013.ipynb
+  output: claim:fig8c-nssup-no-further-gain
+  notes: The full models have 6.7, 7.3 and 4.9% less error for vx, vy and vz than the models with only
+    DS-Sup (p = 0.04, 0.02 and below 0.01). On the other splits the full model is better for at least
+    one dimension too. Without noise, or on held-out motions, it is not better.
+  deviations:
+  - Poisson noise of the count in 1 s is added to the responses and the decoder is tested on the 200 motions
+    it was fitted to. The paper describes neither noise nor a held-out test. Assumed, because it is the
+    only reading with errors near the size of Figure 8C; without noise the training error is zero, and
+    on held-out motions 200 cells fitted to 200 motions give errors of 23 to 568% of the range.
+  - The penalty strengths are not in the paper. The kernel, speed tuning and sparseness penalties are
+    common to all units (300, 300, 30), and smoothness is chosen from 10, 100 and 1000 on a reserved 20%
+    of the fitting data (Methods, Modeling of MT neurons, gives the form of the penalties). Assumed, as
+    the paper says only that the first two are the same for all cells; fit_readings.ipynb shows other
+    strengths and sparseness chosen per unit. The strengths were raised during development, and the zero
+    ends of the kernel added, because many kernels first peaked at the first or last lag; the earlier
+    settings are not run in the notebooks.
+  - The kernel has 40 lags of 25 ms from 0 ms, as the Methods state (Modeling of MT neurons, Eq. 5), with
+    its curvature penalty taking it as zero outside this range. Ten speed tents are equally spaced in
+    log(1 + speed), the scale of LogSpeedTune.m in the data set. Both are assumptions.
+  - 68 distinct responses of monkey M1, less those for which the null model wins, in place of 94 units
+    of two monkeys.
+  assumed: true
+- claim: fig8d-gain-depends-on-type
+  outcome: not_reproduced
+  notebook: reproduce_cui_2013.ipynb
+  output: claim:fig8d-gain-depends-on-type
+  notes: The reduction of the error for vx, vy and vz is -22, -24 and 5% for antagonistic (4 units), 10,
+    13 and 7% for orthogonal (13) and 45, 47 and 20% for opponent units (10). On the other splits, in
+    the same order, 5, 6, 18; -42, -41, 1; 23, 19, 15 (not reproduced); -13, -15, 18; 38, 40, 19; 3, 7,
+    18 (not reproduced); 30, 33, 14; 31, 31, 15; -3, -1, 13 (partially reproduced); and -36, -31, 1; 20,
+    20, 10; 21, 22, 14 (not reproduced).
+  deviations:
+  - Poisson noise of the count in 1 s is added to the responses and the decoder is tested on the 200 motions
+    it was fitted to. The paper describes neither noise nor a held-out test. Assumed, because it is the
+    only reading with errors near the size of Figure 8C; without noise the training error is zero, and
+    on held-out motions 200 cells fitted to 200 motions give errors of 23 to 568% of the range.
+  - Groups by the direction difference at 45 and 135 degrees. Assumed from the colours of Figure 5F.
+  - The penalty strengths are not in the paper. The kernel, speed tuning and sparseness penalties are
+    common to all units (300, 300, 30), and smoothness is chosen from 10, 100 and 1000 on a reserved 20%
+    of the fitting data (Methods, Modeling of MT neurons, gives the form of the penalties). Assumed, as
+    the paper says only that the first two are the same for all cells; fit_readings.ipynb shows other
+    strengths and sparseness chosen per unit. The strengths were raised during development, and the zero
+    ends of the kernel added, because many kernels first peaked at the first or last lag; the earlier
+    settings are not run in the notebooks.
+  - The kernel has 40 lags of 25 ms from 0 ms, as the Methods state (Modeling of MT neurons, Eq. 5), with
+    its curvature penalty taking it as zero outside this range. Ten speed tents are equally spaced in
+    log(1 + speed), the scale of LogSpeedTune.m in the data set. Both are assumptions.
+  - 68 distinct responses of monkey M1, less those for which the null model wins, in place of 94 units
+    of two monkeys.
+  assumed: true
+  seed_sensitive: true
+- claim: decoding-degrades-off-center
+  outcome: reproduced
+  notebook: reproduce_cui_2013.ipynb
+  output: claim:decoding-degrades-off-center
+  notes: With the decoder fitted at the centre and the object 5 degrees away, the errors for vx rise from
+    2.2 to 8.5% (MO) and from 1.9 to 8.4% (full), and those for vz from below 14% to about 120%. All six
+    comparisons have p < 0.05 at 5 and at 10 degrees, on every split. A decoder fitted at the new position
+    is worse in 2 of 6 comparisons at 5 degrees and in 6 of 6 at 10.
+  deviations:
+  - The displacement and where the decoder is fitted are not given. Displacements of 5 and 10 degrees
+    and a decoder fitted at the centre are assumed; a decoder fitted at the new position is shown.
+  - Poisson noise of the count in 1 s is added to the responses and the decoder is tested on the 200 motions
+    it was fitted to. The paper describes neither noise nor a held-out test. Assumed, because it is the
+    only reading with errors near the size of Figure 8C; without noise the training error is zero, and
+    on held-out motions 200 cells fitted to 200 motions give errors of 23 to 568% of the range.
+  - The penalty strengths are not in the paper. The kernel, speed tuning and sparseness penalties are
+    common to all units (300, 300, 30), and smoothness is chosen from 10, 100 and 1000 on a reserved 20%
+    of the fitting data (Methods, Modeling of MT neurons, gives the form of the penalties). Assumed, as
+    the paper says only that the first two are the same for all cells; fit_readings.ipynb shows other
+    strengths and sparseness chosen per unit. The strengths were raised during development, and the zero
+    ends of the kernel added, because many kernels first peaked at the first or last lag; the earlier
+    settings are not run in the notebooks.
+  - The kernel has 40 lags of 25 ms from 0 ms, as the Methods state (Modeling of MT neurons, Eq. 5), with
+    its curvature penalty taking it as zero outside this range. Ten speed tents are equally spaced in
+    log(1 + speed), the scale of LogSpeedTune.m in the data set. Both are assumptions.
+  - 68 distinct responses of monkey M1, less those for which the null model wins, in place of 94 units
+    of two monkeys.
+  assumed: true
+findings:
+- kind: other
+  about: data
+  statement: The 21 multisite files, Cell64 to Cell84, are five sets of identical files, one set per recording
+    (clu209, clu216, clu221, clu223, clu229). In every one spkt holds all 16 channels and spkbinned is
+    channel 1. Taken as 21 units, they are five responses counted up to seven times. Nothing says which
+    channel is the unit each file stands for, so 16 of the 84 units cannot be analysed.
+  severity: critical
+  notebook: reproduce_cui_2013.ipynb
+  output: finding-multisite-duplicates
+- kind: other
+  about: data
+  statement: Cell6 has its spkt on another clock than its stimulus. spkbinned and opticflows start 57,504
+    frames (960.3 s) into spkt. The correlation of spkbinned with spkt binned at the frame interval is
+    0.03 without the offset and 0.999 with it.
+  severity: critical
+  notebook: reproduce_cui_2013.ipynb
+  output: finding-cell6-offset
+- kind: other
+  about: data
+  statement: In 18 files over 5% of the spikes in spkt come after the stimulus ends, for up to 24 minutes,
+    and no stimulus is given for them. In Cell33 (clu095) and Cell34 (clu096) these spikes are the same
+    train, 3,903 spikes with equal intervals, so at least one of the two files holds spikes of another
+    unit. The spikes during the stimulus match spkbinned.
+  severity: critical
+  notebook: reproduce_cui_2013.ipynb
+  output: finding-spikes-after-stimulus
+- kind: data_missing
+  statement: The data set holds 84 of the paper's 102 units, all with the moving aperture. The 18 units
+    of monkey M2, the repeats of the 5-s segment for 20 units, and the random-dot direction, speed and
+    size tuning are absent, and no field says which units had repeats. Seven of the paper's findings cannot
+    be tested for this reason.
+  severity: major
+  notebook: reproduce_cui_2013.ipynb
+  output: claim:methods-recordings
+- kind: data_missing
+  statement: Eye position is at the frame rate, 60 or 75 Hz, where the Methods recorded it at 500 Hz,
+    so microsaccades cannot be detected as in the paper.
+  severity: minor
+  notebook: reproduce_cui_2013.ipynb
+  output: finding-bin-width
+- kind: metadata_error
+  statement: The data description says spkbinned and eyeloc are in 25-ms bins. They have one sample per
+    stimulus frame, 16.7 or 13.3 ms.
+  severity: minor
+  notebook: reproduce_cui_2013.ipynb
+  output: finding-bin-width
+- kind: other
+  about: data
+  statement: The stimulus of Cells 6, 11, 13, 14 and 15 is one block shown twice, with the same aperture
+    path, where the Methods say that the blocks were all different. A random split then puts the same
+    stimulus in the fitted and the held-out data.
+  severity: minor
+  notebook: reproduce_cui_2013.ipynb
+  output: finding-repeated-stimulus
+- kind: methods_unavailable
+  statement: Penalties. The strengths of the penalties are not given, nor how the ones common to all cells,
+    and the sparseness of the spatial weights, were chosen. Question for the authors, which values were
+    used and how were they set?
+- kind: methods_unavailable
+  statement: Percentages of LLx. The zero of the likelihood and the reference model are not stated, and
+    they change the percentages (for units with both components the median gain is 15% or 23%). Question
+    for the authors, is LLx measured from a null model, what is the improvement divided by, and does the
+    MO model have weights of both signs?
+- kind: methods_unavailable
+  statement: Eq. 4. The function of the projected velocity is not described. Question for the authors,
+    does it cover negative projections, and with how many parameters?
+- kind: methods_unavailable
+  statement: Temporal kernel. The Methods give 40 parameters at 25 ms (1 s) while Figures 2E and 3D plot
+    600 ms, and fig5c-suppression-delayed is reproduced with the shorter range only. The test and the
+    average of Figure 5C are not named. Question for the authors, what range was fitted, and was the peak
+    sought over all of it?
+- kind: methods_unavailable
+  statement: Figure 5B to 5F. It is not said whether the rest of the model was held fixed while the direction
+    tuning was refitted, whether the weights in Eqs. 10 and 11 are normalised, how receptive field size
+    is defined, or where the boundaries of the three groups lie. With raw weights, as Eq. 10 is printed,
+    the order of DS-Sup and NS-Sup in Figure 5D reverses here. Question for the authors, what was used
+    for each?
+- kind: methods_unavailable
+  statement: Figure 7. The amplitude and duration of the simulated flow, the area it covers, whether the
+    percentage is of power or amplitude, whether rates or generating signals are correlated, and the lag
+    in Figure 7A are not given. The outcomes for Figure 7B and 7C depend on them. Question for the authors,
+    what were they?
+- kind: methods_unavailable
+  statement: Figure 8. A linear decoder on 200 cells fitted to 200 motions fits them exactly, so errors
+    of about 5% need noise, regularisation or a held-out test, none of which is described. The displacement
+    and the training position for stimuli off centre are not given either. Question for the authors, how
+    were the responses generated and the decoder tested?
+- kind: paper_inconsistency
+  statement: The parameter counts do not add up. The described components of the MO model give 278 parameters
+    (225 weights, 40 lags, 10 speeds, 2 for direction, 1 offset), and the Methods say 307. NS-Sup is named
+    for both the 306 and the 304 added parameters.
+- kind: paper_inconsistency
+  statement: The Discussion says that the best model has both suppressive components for the majority
+    of the cells, and the Results give 33 of 94. The Abstract gives about one third of cells with overlapping
+    opposite suppression, and the Results 15 of 55. The Methods cite a Figure 5G that does not exist.
