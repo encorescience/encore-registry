@@ -1,0 +1,968 @@
+schema_version: 3
+id: chu-2014-01
+datasets:
+- archive: crcns
+  id: pvc-5
+  version: unversioned
+  doi: 10.6080/K0J1012K
+  relation: primary
+paper: doi:10.1016/j.visres.2014.01.008
+date: 2026-12-22
+entry: chu-2014
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-6
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/50979896306
+outcomes:
+- claim: sample-units-pairs
+  outcome: partially_reproduced
+  notebook: reproduce_chu_2014.ipynb
+  output: claim:sample-units-pairs
+  measured:
+  - 90
+  - 68
+  - 2278
+  notes: The pair files hold 68 units and 2278 pairs, as the paper gives for M1. The spike files hold
+    95 sorted clusters, of which 90 have at least 500 spikes, where the paper has 117 and 107 (tolerance
+    10.7). One unit is on channel 127, which has no spike file, and one has 340 spikes, under the paper's
+    minimum of 500. Pairs are 2257 without same-channel pairs and 2196 with Tag = 1, all within tolerance.
+  deviations:
+  - Tested on M1 only. M2 is not in the data set, and the M1 part of the criterion decides.
+  - The receptive field selection cannot be repeated, since the spikes of the checkerboard block are not
+    deposited. The units kept are read from the pair files, reading (b) of the criterion.
+  - The measured values are those of M1, in the order of the expected values, without those of M2.
+- claim: double-detections
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The claim counts pairs over both monkeys, and M2 is not deposited. In M1 the rule of 2.2, applied
+    to the 2211 pairs with spikes, flags 2 pairs, both on one channel, and none on different channels.
+    The file excludes 61 pairs on different channels through Tag, without saying why, and none of the
+    59 with spikes meets the rule. The paper names no other deposit than crcns.org.
+- claim: figs1-temporal-cutoff
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The recordings with gratings at five temporal frequencies are not deposited. The paper names
+    no other deposit than crcns.org.
+- claim: fig1de-od-depth
+  outcome: reproduced
+  notebook: reproduce_chu_2014.ipynb
+  output: claim:fig1de-od-depth
+  assumed: true
+  notes: 'With contralateral as the side of the majority, the median OD index over all units is -0.18
+    (-0.29 to -0.07 over the possible offsets), and the depth with the lowest median is 1.2 mm at every
+    offset. The sign of the overall median follows from the assumed sign and is not an independent test;
+    the depth is. With the opposite sign the overall median is +0.18 and the lowest median is at 0.6 mm.
+    The depth rests on 8 units: in bootstraps over units 1.2 mm has the lowest median in 63% and 1.6 mm
+    in 24%. The index spans 0.95 to 1.73 at each depth.'
+  deviations:
+  - Tested on M1 only. M2 is not in the data set, and the M1 part of the criterion decides.
+  - The OD index of each unit is recovered from the pairwise OD similarities, which are 1 - |a - b| (2.4.4).
+    The recovery fits all 2278 pairs exactly and leaves the sign and an offset open.
+  - 'Assumed: the sign of the OD index, which the files do not give, is the one that makes most units
+    contralateral (Results 3.4, "the higher number of contralateral OD cells sampled"; 3.1.1). The offset
+    is known within 0.23, and the middle and both ends are run.'
+  - No unit of M1 in the pair files lies at 0.2 mm, the depth the criterion leaves out.
+- claim: fig1f-od-similarity-skew
+  outcome: reproduced
+  notebook: reproduce_chu_2014.ipynb
+  output: claim:fig1f-od-similarity-skew
+  notes: OD similarity has skewness -0.80, its mode is in the top bin (567 of 2278 pairs from 0.8 to 1),
+    and it runs from -0.77 to 1, with 10.1% of pairs below 0. The three pair sets agree.
+  deviations:
+  - Tested on M1 only. M2 is not in the data set, and the M1 part of the criterion decides.
+  - The pair set is open (O1). It is run on all 2278 pairs, on the 2257 without same-channel pairs, and
+    on the 2196 the file keeps with Tag = 1. That Tag stands for the paper's exclusions is an assumption,
+    as it is not documented.
+- claim: fig2g-3g-4h-unimodal-similarities
+  outcome: reproduced
+  notebook: reproduce_chu_2014.ipynb
+  output: claim:fig2g-3g-4h-unimodal-similarities
+  notes: With the figure's bins of 0.1, SF/phase/orientation and color similarity have one peak each.
+    STRF similarity has one peak and a single stray pair in the lower tail, far below counting noise.
+    With bins of 0.2 all three have one peak. The SDs are 0.27, 0.25 and 0.21.
+  deviations:
+  - Tested on M1 only. M2 is not in the data set, and the M1 part of the criterion decides.
+  - The pair set is open (O1). It is run on all 2278 pairs, on the 2257 without same-channel pairs, and
+    on the 2196 the file keeps with Tag = 1. That Tag stands for the paper's exclusions is an assumption,
+    as it is not documented.
+  - A second maximum counts as a peak only when it rises above the dip before it by more than the square
+    root of its count. This is a standard choice, as the paper judges by eye. Read strictly, the one stray
+    STRF pair would be a second maximum.
+- claim: strf-sta-stc-counts
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The spikes of the checkerboard block are not deposited, and no file gives the STAs, STCs or their
+    significance. The paper names no other deposit than crcns.org.
+- claim: color-tuned-cells
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The spikes of the color patch block are not deposited. The files hold only the pairwise color
+    similarity. The paper names no other deposit than crcns.org.
+- claim: fig4fg-hue-luminance-preference
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The spikes of the color patch block are not deposited. The files hold only the pairwise color
+    similarity. The paper names no other deposit than crcns.org.
+- claim: fig5-similarity-declines-with-distance
+  outcome: reproduced
+  notebook: reproduce_chu_2014.ipynb
+  output: claim:fig5-similarity-declines-with-distance
+  notes: The slope of the median similarity over the 8 distances is -0.072 per mm for SF/phase/orientation,
+    -0.237 for STRF and -0.029 for color, and -0.023 for OD, the closest to 0. The order holds in all
+    three pair sets. The color slope is close to that of OD. The Pearson correlations over pairs are -0.056,
+    -0.331, -0.047 and, for OD, -0.036.
+  deviations:
+  - Tested on M1 only. M2 is not in the data set, and the M1 part of the criterion decides.
+  - The pair set is open (O1). It is run on all 2278 pairs, on the 2257 without same-channel pairs, and
+    on the 2196 the file keeps with Tag = 1. That Tag stands for the paper's exclusions is an assumption,
+    as it is not documented.
+- claim: firing-rates
+  outcome: reproduced
+  notebook: reproduce_chu_2014.ipynb
+  output: claim:firing-rates
+  measured: 10.3
+  notes: The mean rate in the spontaneous block is 10.30 sp/s over the 90 units with at least 500 spikes,
+    reading (b), against 9.9 (tolerance 0.99). It is 12.49 sp/s over the 67 analysed units and over their
+    pairs, readings (a) and (c), outside the tolerance.
+  deviations:
+  - Tested on M1 only. M2 is not in the data set, and the M1 part of the criterion decides.
+  - Reading (b) uses the 90 deposited clusters with at least 500 spikes, where the paper has 107 in M1.
+    Readings (a) and (c) use 67 of the 68 units.
+  - Which cluster each analysed unit is had to be inferred from correlogram peaks.
+  - The measured values are those of M1, in the order of the expected values, without those of M2.
+- claim: figs2-evoked-vs-spontaneous
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Only the spontaneous block is deposited, and the correlogram file holds one set of heights, for
+    spontaneous activity. The paper names no other deposit than crcns.org.
+- claim: fig7-significant-fraction
+  outcome: reproduced
+  notebook: reproduce_chu_2014.ipynb
+  output: claim:fig7-significant-fraction
+  measured: 441
+  notes: 'The file marks 441 of 2278 pairs as significant (19.4%), against 404 (18%, tolerance 40.4).
+    It marks 428 without same-channel pairs and 425 with Tag = 1. The jitter test recomputed from the
+    deposited spikes gives more: 510, 491, 463 and 489 of 2211 pairs under the four readings of O6 (20.9
+    to 23.1%). It makes the same call as the file in 82 to 83% of pairs, where 67 to 68% is expected by
+    chance. Of the recomputed counts only plus or minus 25 ms in one train on different channels (443)
+    is within the tolerance. The outcome rests on the authors'' own significance variable. Over five seeds
+    the count for every third unit, fixed windows and one train, is 50 to 62.'
+  deviations:
+  - Tested on M1 only. M2 is not in the data set, and the M1 part of the criterion decides.
+  - The pair set is open (O1). It is run on all 2278 pairs, on the 2257 without same-channel pairs, and
+    on the 2196 the file keeps with Tag = 1. That Tag stands for the paper's exclusions is an assumption,
+    as it is not documented.
+  - The recomputed test covers 67 of 68 units, as channel 127 has no spike file.
+  - The paper does not say whether one or both trains are jittered, or how (O6). All four readings are
+    run.
+  - The measured values are those of M1, in the order of the expected values, without those of M2.
+- claim: fig7-height-vs-significance
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The claim compares the monkeys, and M2 is not deposited. In M1 the point-biserial correlation
+    of height with significance is 0.639 and the area under the ROC curve 0.885. The paper names no other
+    deposit than crcns.org.
+- claim: fig6hi-raw-peak-declines
+  outcome: not_reproduced
+  notebook: reproduce_chu_2014.ipynb
+  output: claim:fig6hi-raw-peak-declines
+  measured: -0.058
+  notes: The correlation of the deposited raw peak height with distance over significant pairs is r =
+    -0.058 (p = 0.22, n = 441). The sign and the size fit the paper's -0.1 (tolerance 0.05), but it is
+    not significant in any pair set (p 0.22 to 0.31). Recomputed from the spikes with the paper's definition,
+    r is -0.081 and -0.079 (p = 0.069 and 0.079) with fixed 50 ms windows, and -0.115 and -0.123 (p =
+    0.014 and 0.007) with shifts of up to 25 ms, so the M1 result does appear under those two readings.
+    Over all 2278 pairs, r is -0.076 (p = 0.0003).
+  deviations:
+  - Tested on M1 only. M2 is not in the data set, and the M1 part of the criterion decides.
+  - The pair set is open (O1). It is run on all 2278 pairs, on the 2257 without same-channel pairs, and
+    on the 2196 the file keeps with Tag = 1. That Tag stands for the paper's exclusions is an assumption,
+    as it is not documented.
+  - The deposited raw heights decide. They differ from the peak of the 1 ms correlogram of the deposited
+    spikes.
+  - The measured values are those of M1, in the order of the expected values, without those of M2.
+- claim: fig6jk-cp-declines
+  outcome: reproduced
+  notebook: reproduce_chu_2014.ipynb
+  output: claim:fig6jk-cp-declines
+  measured: -0.969
+  notes: Mean CP falls with distance with R = -0.969 (p = 7.5e-05) over subsamples of 64 pairs per distance,
+    and R = -0.966 over all pairs, within the tolerance of the paper's -0.9 (0.09). Over five seeds R
+    is -0.969 to -0.964. Without same-channel pairs, and with Tag = 1, it is -0.942. Single subsamples
+    give a median of -0.87.
+  deviations:
+  - Tested on M1 only. M2 is not in the data set, and the M1 part of the criterion decides.
+  - The pair set is open (O1). It is run on all 2278 pairs, on the 2257 without same-channel pairs, and
+    on the 2196 the file keeps with Tag = 1. That Tag stands for the paper's exclusions is an assumption,
+    as it is not documented.
+  - 1000 subsamples are averaged, a standard large number. Where a distance has fewer than 64 pairs (62
+    at 1.4 mm with Tag = 1), all are used.
+  - The measured values are those of M1, in the order of the expected values, without those of M2.
+- claim: fig6lm-cs-weak-decline
+  outcome: not_reproduced
+  notebook: reproduce_chu_2014.ipynb
+  output: claim:fig6lm-cs-weak-decline
+  assumed: true
+  notes: 'Log strength is not significantly correlated with distance in M1 (r = -0.066, p = 0.17, n =
+    437; subsamples of 64 pairs per distance, median p = 0.19). The outcome depends on the log: untransformed
+    strength gives r = -0.147, p = 0.002, and a median p of 0.019 in the subsamples, close to the paper''s
+    0.02. Over five seeds the median p in the subsamples is 0.16 to 0.19 on the log and 0.016 to 0.019
+    without it. The deposited strengths have a tail of near-zero values that dominates the log (skewness
+    -1.77, against 0.99 untransformed). Strengths recomputed from the spikes decline with distance either
+    way (r = -0.22 to -0.30, p below 1e-6). Question for the authors: were strengths log-transformed for
+    the p-values of Figure 6L and 6M, and were the pairs subsampled?'
+  deviations:
+  - Tested on M1 only. M2 is not in the data set, and the M1 part of the criterion decides.
+  - The pair set is open (O1). It is run on all 2278 pairs, on the 2257 without same-channel pairs, and
+    on the 2196 the file keeps with Tag = 1. That Tag stands for the paper's exclusions is an assumption,
+    as it is not documented.
+  - 'Assumed: strength is log-transformed. The paper correlates strengths on the log elsewhere ("Pearson
+    correlation of log spike correlation strengths", Results, paragraph 1), calls them normal after the
+    log (2.4.8), and draws Figure 6L on a log axis. Against this, 2.4.3 defines strength as the height
+    itself, and the legend does not mention a log.'
+  - The four significant pairs with a deposited strength of 0 are left out of the strength models, as
+    their log does not exist.
+- claim: fig8-od-pair-types
+  outcome: partially_reproduced
+  notebook: reproduce_chu_2014.ipynb
+  output: claim:fig8-od-pair-types
+  assumed: true
+  notes: Contra-binocular pairs give more significant pairs than binocular-binocular ones (151 and 114
+    at the middle offset, thirds). Contra-contra pairs do not give the most (64). Both hold for every
+    offset, both class limits and all three pair sets. At the middle offset with thirds, CP runs from
+    0.13 to 0.23 and mean log10 CS from -2.90 to -2.70 over pairings. At the lowest offset the counts
+    are 117 contra-contra, 166 contra-binocular and 75 binocular-binocular.
+  deviations:
+  - Tested on M1 only. M2 is not in the data set, and the M1 part of the criterion decides.
+  - The pair set is open (O1). It is run on all 2278 pairs, on the 2257 without same-channel pairs, and
+    on the 2196 the file keeps with Tag = 1. That Tag stands for the paper's exclusions is an assumption,
+    as it is not documented.
+  - 'Assumed: the sign of the OD index, which the files do not give, is the one that makes most units
+    contralateral (Results 3.4, "the higher number of contralateral OD cells sampled"; 3.1.1). The offset
+    is known within 0.23, and the middle and both ends are run.'
+  - The criterion has no rule for a partial result. The outcome is partial because one of its two parts
+    holds.
+  - Each pair is counted once, so contra-binocular includes both orders of the two cells.
+- claim: fig8-layer4-od
+  outcome: partially_reproduced
+  notebook: reproduce_chu_2014.ipynb
+  output: claim:fig8-layer4-od
+  assumed: true
+  notes: 'Among the 190 pairs within layer 4, contra-contra and contra-binocular pairs have the two highest
+    mean strengths at the middle offset (log10 CS -2.71 and -2.70, against -2.78 or lower). They are not
+    the top two in CP (0.29 and 0.13, against 0.18 for binocular-ipsilateral). In count they are not the
+    top two either (6 and 10, against 8 for binocular-binocular). Over the offsets, class limits and pair
+    sets, one or two of the three measures hold, never none or all. Without same-channel pairs the count
+    holds in most cases. The numbers are small: 20 units.'
+  deviations:
+  - Tested on M1 only. M2 is not in the data set, and the M1 part of the criterion decides.
+  - The pair set is open (O1). It is run on all 2278 pairs, on the 2257 without same-channel pairs, and
+    on the 2196 the file keeps with Tag = 1. That Tag stands for the paper's exclusions is an assumption,
+    as it is not documented.
+  - 'Assumed: the sign of the OD index, which the files do not give, is the one that makes most units
+    contralateral (Results 3.4, "the higher number of contralateral OD cells sampled"; 3.1.1). The offset
+    is known within 0.23, and the middle and both ends are run.'
+  - The third monkey the paper cites for this is not in the data set.
+- claim: fig8-color-pairs
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The block with achromatic and isoluminant drifting gratings is not deposited, nor is the color
+    sensitivity of the cells. The paper names no other deposit than crcns.org.
+- claim: fig8-depth
+  outcome: partially_reproduced
+  notebook: reproduce_chu_2014.ipynb
+  output: claim:fig8-depth
+  assumed: true
+  notes: Pairs at the same depth have a higher CP (0.365 against 0.165), a higher mean log10 CS (-2.717
+    against -2.775) and more significant pairs per depth bin (16.9 against 15.4). Near layer 4 only the
+    strength is higher (-2.80 and -2.59 at 1.0 and 1.2 mm, against a mean of -2.89). The number is lower
+    there (11 and 13, against 18.8). With depths up to 0.2 mm apart, all three measures are also higher
+    (0.251 against 0.153, -2.736 against -2.786, 18.1 against 13.7). Without same-channel pairs, the number
+    per bin at the same depth is not higher (15.0 against 15.4); up to 0.2 mm it is (17.1 against 13.7).
+    The layer 4 part fails on number in every set. CP at one depth is highest at 1.4 mm (0.51) and is
+    0.17 and 0.46 at 1.0 and 1.2 mm.
+  deviations:
+  - Tested on M1 only. M2 is not in the data set, and the M1 part of the criterion decides.
+  - The pair set is open (O1). It is run on all 2278 pairs, on the 2257 without same-channel pairs, and
+    on the 2196 the file keeps with Tag = 1. That Tag stands for the paper's exclusions is an assumption,
+    as it is not documented.
+  - 'Assumed: all 2278 pairs are the pair set, as every n the paper reports implies. The pair set decides
+    the first part for pairs at the same depth.'
+  - Cells at 0.2 mm are absent from the pair files.
+- claim: fig9ac-cp-explained-variance
+  outcome: not_reproduced
+  notebook: reproduce_chu_2014.ipynb
+  output: claim:fig9ac-cp-explained-variance
+  measured: 6.2
+  notes: 'The five-factor model explains 6.2 +- 0.4% of the held-out variance in CP across cells (5.3
+    and 5.4% in the other pair sets), against 13.6% (tolerance 1.36). Over five seeds the mean is 6.2
+    to 7.2%. Across pairs it is 12.0%, and with no cross-validation 12.8%, the latter within the tolerance.
+    With significance recomputed from the spikes it is 10.2%. Question for the authors: how was explained
+    variance across cells computed, and are the splits, or the pairs they are drawn from, different from
+    those described in 2.4.10?'
+  deviations:
+  - Tested on M1 only. M2 is not in the data set, and the M1 part of the criterion decides.
+  - The pair set is open (O1). It is run on all 2278 pairs, on the 2257 without same-channel pairs, and
+    on the 2196 the file keeps with Tag = 1. That Tag stands for the paper's exclusions is an assumption,
+    as it is not documented.
+  - The measured values are those of M1, in the order of the expected values, without those of M2.
+- claim: cp-goodness-of-fit
+  outcome: not_reproduced
+  notebook: reproduce_chu_2014.ipynb
+  output: claim:cp-goodness-of-fit
+  notes: 'The Hosmer-Lemeshow test rejects the fit in M1: median chi2 31.5 and p = 0.0001 on held-out
+    pairs, and chi2 31.2, p = 0.0001 for the fit to all pairs. The paper has chi2 11.38, p = 0.18. In
+    18% of splits p is above 0.05. The other pair sets agree, and over five seeds the median p is 2e-05
+    to 3e-04. The misfit is at both ends: the lowest tenth of pairs has CP 0.11 where the model gives
+    0.05, and the highest 0.57 where it gives 0.49.'
+  deviations:
+  - Tested on M1 only. M2 is not in the data set, and the M1 part of the criterion decides.
+  - The pair set is open (O1). It is run on all 2278 pairs, on the 2257 without same-channel pairs, and
+    on the 2196 the file keeps with Tag = 1. That Tag stands for the paper's exclusions is an assumption,
+    as it is not documented.
+  - Ten groups, from the printed chi2 and p, as the criterion says.
+- claim: fig9bd-auc-above-chance
+  outcome: reproduced
+  notebook: reproduce_chu_2014.ipynb
+  output: claim:fig9bd-auc-above-chance
+  measured:
+  - 0.698
+  - 0.712
+  notes: The AUC is 0.698 across cells (z-test p = 1e-11) and 0.712 across pairs (p = 3e-22), against
+    0.69 and 0.70. Over five seeds it is 0.686 to 0.698 and 0.707 to 0.712, with p below 1e-7 each time.
+    The other pair sets agree.
+  deviations:
+  - Tested on M1 only. M2 is not in the data set, and the M1 part of the criterion decides.
+  - The pair set is open (O1). It is run on all 2278 pairs, on the 2257 without same-channel pairs, and
+    on the 2196 the file keeps with Tag = 1. That Tag stands for the paper's exclusions is an assumption,
+    as it is not documented.
+  - The measured values are those of M1, in the order of the expected values, without those of M2.
+- claim: fig9bd-auc-above-shuffled
+  outcome: reproduced
+  notebook: reproduce_chu_2014.ipynb
+  output: claim:fig9bd-auc-above-shuffled
+  measured:
+  - 0.543
+  - 0.539
+  notes: The model's AUC (0.691) is higher than after shuffling within penetration (0.543, p = 5e-16)
+    and within row (0.539, p = 5e-15). Both shuffled values are within tolerance of the paper's 0.57 and
+    0.53. The paired test agrees. Over five seeds the shuffled AUCs are 0.543 to 0.563 and 0.531 to 0.543.
+    The other pair sets agree.
+  deviations:
+  - Tested on M1 only. M2 is not in the data set, and the M1 part of the criterion decides.
+  - The pair set is open (O1). It is run on all 2278 pairs, on the 2257 without same-channel pairs, and
+    on the 2196 the file keeps with Tag = 1. That Tag stands for the paper's exclusions is an assumption,
+    as it is not documented.
+  - The 67 pairs of the unit on channel 127 are left out, since the shuffling needs its firing rate. One
+    pair of the rest has no permitted replacement and keeps its own values.
+  - Each of the 20 cross-validations uses a new shuffle of the whole table, trained and tested on shuffled
+    values. 2.4.11 does not say more.
+  - The measured values are those of M1, in the order of the expected values, without those of M2.
+- claim: cs-explained-variance
+  outcome: not_reproduced
+  notebook: reproduce_chu_2014.ipynb
+  output: claim:cs-explained-variance
+  measured: -6.71
+  notes: 'Across cells the model predicts strength worse than the mean of the held-out pairs does: explained
+    variance is -6.7 +- 2.4% (-9.8 and -9.6% in the other pair sets), against 14.2% (tolerance 1.42).
+    Over five seeds it is -11.4 to -5.1%, with an SD of 33 points over splits and a median of 2.8%. Across
+    pairs it is 15.7%, and 18.6% with no cross-validation. On the log scale it is -12.0%. With strengths
+    recomputed from the spikes it is 7.8%. Question for the authors: how was explained variance across
+    cells computed, and are the splits, or the pairs they are drawn from, different from those described
+    in 2.4.10?'
+  deviations:
+  - Tested on M1 only. M2 is not in the data set, and the M1 part of the criterion decides.
+  - The pair set is open (O1). It is run on all 2278 pairs, on the 2257 without same-channel pairs, and
+    on the 2196 the file keeps with Tag = 1. That Tag stands for the paper's exclusions is an assumption,
+    as it is not documented.
+  - The four significant pairs with a deposited strength of 0 are left out of the strength models, as
+    their log does not exist.
+  - The measured values are those of M1, in the order of the expected values, without those of M2.
+- claim: cs-shuffled-near-chance
+  outcome: not_reproduced
+  notebook: reproduce_chu_2014.ipynb
+  output: claim:cs-shuffled-near-chance
+  measured: -12.18
+  notes: Explained variance of strength is negative both for the model (-21.1 +- 12.0%) and after shuffling
+    (-12.2 +- 3.0%), and the two do not differ (t-test p = 0.48). Over five seeds p is 0.12 to 0.48, and
+    shuffled values are -22.6 to -12.2%, against 0.46% in the paper. The other pair sets agree. The model
+    itself does not predict strength across cells here (claim cs-explained-variance), so there is nothing
+    for the shuffle to remove.
+  deviations:
+  - Tested on M1 only. M2 is not in the data set, and the M1 part of the criterion decides.
+  - The pair set is open (O1). It is run on all 2278 pairs, on the 2257 without same-channel pairs, and
+    on the 2196 the file keeps with Tag = 1. That Tag stands for the paper's exclusions is an assumption,
+    as it is not documented.
+  - The four significant pairs with a deposited strength of 0 are left out of the strength models, as
+    their log does not exist.
+  - The 67 pairs of the unit on channel 127 are left out, since the shuffling needs its firing rate.
+  - The measured values are those of M1, in the order of the expected values, without those of M2.
+- claim: pair-cv-slightly-better
+  outcome: reproduced
+  notebook: reproduce_chu_2014.ipynb
+  output: claim:pair-cv-slightly-better
+  notes: 'The mean AUC is 0.711 across pairs and 0.694 across cells, 2.4% higher. Over five seeds the
+    gain is 2.1 to 3.2%, and 2.8 to 3.1% in the other pair sets. Explained variance differs far more:
+    12.0 against 6.2% for CP, and 14.8 against -6.6% for CS.'
+  deviations:
+  - Tested on M1 only. M2 is not in the data set, and the M1 part of the criterion decides.
+  - The pair set is open (O1). It is run on all 2278 pairs, on the 2257 without same-channel pairs, and
+    on the 2196 the file keeps with Tag = 1. That Tag stands for the paper's exclusions is an assumption,
+    as it is not documented.
+- claim: table1-od-non-significant
+  outcome: partially_reproduced
+  notebook: reproduce_chu_2014.ipynb
+  output: claim:table1-od-non-significant
+  notes: 'OD alone is not significant at 0.05 for either measure, but p falls below the paper''s 0.2:
+    0.176 for CP and 0.120 for CS. It has the lowest explained variance of the five factors for both.
+    Without same-channel pairs p is 0.250 and 0.133, and with Tag = 1 it is 0.267 and 0.150, so CS stays
+    below 0.2. In the training fits of the cross-validation the median p is 0.35 and 0.31 (0.32 to 0.35
+    and 0.23 to 0.36 over four other seeds). The coefficient for CS is negative (-0.14).'
+  deviations:
+  - Tested on M1 only. M2 is not in the data set, and the M1 part of the criterion decides.
+  - The pair set is open (O1). It is run on all 2278 pairs, on the 2257 without same-channel pairs, and
+    on the 2196 the file keeps with Tag = 1. That Tag stands for the paper's exclusions is an assumption,
+    as it is not documented.
+  - The p-value is that of the single-factor fit to all pairs, as 3.5.4 describes the screening without
+    cross-validation. The readings with cross-validation are shown.
+  - The four significant pairs with a deposited strength of 0 are left out of the strength models, as
+    their log does not exist.
+- claim: od-third-monkey
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The third monkey is not deposited. The paper names no other deposit than crcns.org.
+- claim: table1-cp-single-factor-variance
+  outcome: not_reproduced
+  notebook: reproduce_chu_2014.ipynb
+  output: claim:table1-cp-single-factor-variance
+  measured:
+  - -2.41
+  - 4.22
+  - 0.42
+  - -2.08
+  notes: 'No single-factor value is within tolerance: SF/phase/orientation -2.4% (paper 2.2), STRF 4.2%
+    (6.5), color 0.4% (4.6), distance -2.1% (0.8). The three tunings are significant, but SF/phase/orientation
+    does not explain more than distance, so the rule for a partial result fails as well. Median training
+    p is 0.0017, 7e-09 and 1e-05 for the tunings. The order of SF/phase/orientation and distance is the
+    same in all pair sets and over five seeds. Across pairs the values are 1.4, 7.4, 4.0 and 1.2%, and
+    with no cross-validation 1.7, 7.7, 4.3 and 1.5%.'
+  deviations:
+  - Tested on M1 only. M2 is not in the data set, and the M1 part of the criterion decides.
+  - The pair set is open (O1). It is run on all 2278 pairs, on the 2257 without same-channel pairs, and
+    on the 2196 the file keeps with Tag = 1. That Tag stands for the paper's exclusions is an assumption,
+    as it is not documented.
+  - How a p-value is taken with cross-validation is not defined (O4). Assumed to be the coefficient's
+    p-value in the training fits, median over splits. The data description names glmfit, which returns
+    that p-value. The z-test of the explained variance is ruled out by Table 1, where 0.8 plus or minus
+    0.1% over 200 splits would give p near 0.6 for a factor the paper calls significant (p = 0.02).
+  - The measured values are those of M1, in the order of the expected values, without those of M2.
+- claim: table1-cs-single-factor-variance
+  outcome: partially_reproduced
+  notebook: reproduce_chu_2014.ipynb
+  output: claim:table1-cs-single-factor-variance
+  assumed: true
+  measured:
+  - -14.66
+  - -14.48
+  - -8.14
+  notes: 'The three tunings are each significant for strength (median training p 0.017 for SF/phase/orientation,
+    0.008 for STRF, 0.0006 for color). None explains variance across cells: -14.7, -14.5 and -8.1%, against
+    4.4, 3.2 and 8.0%. Under the z-test of the coefficient over splits, p is 0.044, 0.056 and 0.002, so
+    STRF misses 0.05 and the outcome would be not reproduced. Over four other seeds the largest median
+    training p is 0.015. Across pairs only color explains variance (5.9%).'
+  deviations:
+  - Tested on M1 only. M2 is not in the data set, and the M1 part of the criterion decides.
+  - The pair set is open (O1). It is run on all 2278 pairs, on the 2257 without same-channel pairs, and
+    on the 2196 the file keeps with Tag = 1. That Tag stands for the paper's exclusions is an assumption,
+    as it is not documented.
+  - How a p-value is taken with cross-validation is not defined (O4). Assumed to be the coefficient's
+    p-value in the training fits, median over splits. The data description names glmfit, which returns
+    that p-value. The z-test of the explained variance is ruled out by Table 1, where 0.8 plus or minus
+    0.1% over 200 splits would give p near 0.6 for a factor the paper calls significant (p = 0.02).
+  - The four significant pairs with a deposited strength of 0 are left out of the strength models, as
+    their log does not exist.
+  - The measured values are those of M1, in the order of the expected values, without those of M2.
+- claim: table1-best-predictors
+  outcome: partially_reproduced
+  notebook: reproduce_chu_2014.ipynb
+  output: claim:table1-best-predictors
+  seed_sensitive: true
+  notes: STRF ranks first and color second for CP, and color ranks first for CS, as in the paper. Second
+    for CS is STRF (-12.7%) and not SF/phase/orientation (-14.0%). The two are nearly tied, and one of
+    the five seeds puts SF/phase/orientation second, which gives the paper's whole order. The fit to all
+    pairs without cross-validation also gives the paper's order. All values for CS are negative. The other
+    pair sets agree with the outcome.
+  deviations:
+  - Tested on M1 only. M2 is not in the data set, and the M1 part of the criterion decides.
+  - The pair set is open (O1). It is run on all 2278 pairs, on the 2257 without same-channel pairs, and
+    on the 2196 the file keeps with Tag = 1. That Tag stands for the paper's exclusions is an assumption,
+    as it is not documented.
+  - The four significant pairs with a deposited strength of 0 are left out of the strength models, as
+    their log does not exist.
+- claim: color-strongest-predictor
+  outcome: reproduced
+  notebook: reproduce_chu_2014.ipynb
+  output: claim:color-strongest-predictor
+  notes: By single-factor explained variance averaged over CP and CS, reading (b), color ranks first (-3.2%)
+    and STRF second (-5.9%). This holds for five seeds and all pair sets, though the averages are negative.
+    By coefficients, reading (a), STRF ranks first for CP and SF/phase/orientation second for CS, so that
+    reading does not give the ranking.
+  deviations:
+  - Tested on M1 only. M2 is not in the data set, and the M1 part of the criterion decides.
+  - The pair set is open (O1). It is run on all 2278 pairs, on the 2257 without same-channel pairs, and
+    on the 2196 the file keeps with Tag = 1. That Tag stands for the paper's exclusions is an assumption,
+    as it is not documented.
+  - The four significant pairs with a deposited strength of 0 are left out of the strength models, as
+    their log does not exist.
+- claim: strf-sta-beats-energy
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Receptive field energy needs the STAs and STCs. The spikes of the checkerboard block are not
+    deposited, and the files hold only the STA similarity. The paper names no other deposit than crcns.org.
+- claim: orientation-sf-alone
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The files hold one similarity over spatial frequency, phase and orientation together. The responses
+    that would give each alone, or the spikes of that block, are not deposited. The paper names no other
+    deposit than crcns.org.
+- claim: table1-single-factor-betas
+  outcome: not_reproduced
+  notebook: reproduce_chu_2014.ipynb
+  output: claim:table1-single-factor-betas
+  measured:
+  - 0.183
+  - -0.126
+  - 1.261
+  - 0.614
+  - 2.709
+  - 0.592
+  - 2.284
+  - 0.875
+  - -0.951
+  - -0.137
+  notes: 'At most 3 of the 10 M1 coefficients are within tolerance under any reading, and one has the
+    wrong sign: OD for strength is -0.13, against 0.09. Training fits on all 2278 pairs, CP: OD 0.18,
+    SF/phase/orientation 1.26, STRF 2.71, color 2.28, distance -0.95 (paper 0.2, 1.4, 3.3, 3.7, -0.7).
+    CS: -0.13, 0.61, 0.59, 0.88, -0.14 (paper 0.09, 0.52, 0.45, 0.84, -0.16). The OD coefficient for strength
+    is not significant (p = 0.12). The other nine have the printed sign.'
+  deviations:
+  - Tested on M1 only. M2 is not in the data set, and the M1 part of the criterion decides.
+  - The pair set is open (O1). It is run on all 2278 pairs, on the 2257 without same-channel pairs, and
+    on the 2196 the file keeps with Tag = 1. That Tag stands for the paper's exclusions is an assumption,
+    as it is not documented.
+  - The four significant pairs with a deposited strength of 0 are left out of the strength models, as
+    their log does not exist.
+  - The measured values are those of M1, in the order of the expected values, without those of M2.
+- claim: table1-combined-betas
+  outcome: not_reproduced
+  notebook: reproduce_chu_2014.ipynb
+  output: claim:table1-combined-betas
+  measured:
+  - 0.105
+  - -0.229
+  - 0.923
+  - 0.529
+  - 2.42
+  - 0.396
+  - 1.952
+  - 0.771
+  - -0.244
+  - 0.076
+  notes: 'At most 2 of the 10 M1 coefficients are within tolerance under any reading, and OD for strength
+    is negative (-0.23, against 0.11). Distance does shrink towards 0, from -0.96 to -0.24 for CP and
+    from -0.13 to 0.08 for CS. Training fits on all 2278 pairs, CP: OD 0.11, SF/phase/orientation 0.92,
+    STRF 2.42, color 1.95, distance -0.24. CS: -0.23, 0.53, 0.40, 0.77, 0.08. In the fit to all pairs
+    the negative OD coefficient for strength is significant (p = 0.003) and distance is not (p = 0.21
+    and 0.55).'
+  deviations:
+  - Tested on M1 only. M2 is not in the data set, and the M1 part of the criterion decides.
+  - The pair set is open (O1). It is run on all 2278 pairs, on the 2257 without same-channel pairs, and
+    on the 2196 the file keeps with Tag = 1. That Tag stands for the paper's exclusions is an assumption,
+    as it is not documented.
+  - The four significant pairs with a deposited strength of 0 are left out of the strength models, as
+    their log does not exist.
+  - The measured values are those of M1, in the order of the expected values, without those of M2.
+- claim: cv-distance-single-factor
+  outcome: reproduced
+  notebook: reproduce_chu_2014.ipynb
+  output: claim:cv-distance-single-factor
+  assumed: true
+  notes: Distance alone predicts CP (coefficient -0.97, median training p = 0.004) and does not predict
+    strength (p = 0.40). The paper has p = 0.02 and 0.07. The z-test of the coefficient gives 0.004 and
+    0.25. The z-test of the explained variance gives 0.73 for CP, under which the claim would fail. Five
+    seeds and all pair sets agree under the first two.
+  deviations:
+  - Tested on M1 only. M2 is not in the data set, and the M1 part of the criterion decides.
+  - The pair set is open (O1). It is run on all 2278 pairs, on the 2257 without same-channel pairs, and
+    on the 2196 the file keeps with Tag = 1. That Tag stands for the paper's exclusions is an assumption,
+    as it is not documented.
+  - How a p-value is taken with cross-validation is not defined (O4). Assumed to be the coefficient's
+    p-value in the training fits, median over splits. The data description names glmfit, which returns
+    that p-value. The z-test of the explained variance is ruled out by Table 1, where 0.8 plus or minus
+    0.1% over 200 splits would give p near 0.6 for a factor the paper calls significant (p = 0.02).
+  - The four significant pairs with a deposited strength of 0 are left out of the strength models, as
+    their log does not exist.
+- claim: fig11ef-distance-adds-nothing
+  outcome: reproduced
+  notebook: reproduce_chu_2014.ipynb
+  output: claim:fig11ef-distance-adds-nothing
+  seed_sensitive: true
+  notes: 'Adding distance to the four other factors changes explained variance by -0.2 points for CP (p
+    = 0.91) and -18.2 points for CS (p = 0.078). OD does not raise it either (-0.3 and -19.8 points).
+    Leaving distance out never lowers explained variance significantly, in any pair set or seed. With
+    two of the other seeds the CP model without distance is significantly better (p = 0.002 and 0.03),
+    so the criterion''s p > 0.05 is not met there, though the claim that distance adds nothing is. On
+    shared splits the changes are -0.8 and -5.5 points. The test is weak: it would find a contribution
+    of 5.7 points for CP or 26.6 for CS with 80% power. The fit to all pairs, which does not depend on
+    splits, agrees (p = 0.21 for CP and 0.55 for CS).'
+  deviations:
+  - Tested on M1 only. M2 is not in the data set, and the M1 part of the criterion decides.
+  - The pair set is open (O1). It is run on all 2278 pairs, on the 2257 without same-channel pairs, and
+    on the 2196 the file keeps with Tag = 1. That Tag stands for the paper's exclusions is an assumption,
+    as it is not documented.
+  - The four significant pairs with a deposited strength of 0 are left out of the strength models, as
+    their log does not exist.
+- claim: fig11ef-tunings-add
+  outcome: not_reproduced
+  notebook: reproduce_chu_2014.ipynb
+  output: claim:fig11ef-tunings-add
+  seed_sensitive: true
+  notes: Leaving out a tuning lowers explained variance significantly in 1 of the 6 comparisons in M1
+    (STRF for CP, +5.2 points, p = 0.028). Over the five seeds the count is 1, 0, 5, 2 and 1 of 6; at
+    5 of 6 the outcome would be partial. On shared splits STRF and color for CP and color for CS add variance
+    (3 of 6). In the fit to all pairs every tuning is significant in both models (p below 0.01). The spread
+    over splits (SD 6 points for CP and 33 for CS) leaves an unpaired test of 20 against 20 little power.
+  deviations:
+  - Tested on M1 only. M2 is not in the data set, and the M1 part of the criterion decides.
+  - The pair set is open (O1). It is run on all 2278 pairs, on the 2257 without same-channel pairs, and
+    on the 2196 the file keeps with Tag = 1. That Tag stands for the paper's exclusions is an assumption,
+    as it is not documented.
+  - The four significant pairs with a deposited strength of 0 are left out of the strength models, as
+    their log does not exist.
+  - The rule for a partial result, nine of twelve comparisons, is read for M1 as at least five of six.
+- claim: fig11ad-order-of-factors
+  outcome: partially_reproduced
+  notebook: reproduce_chu_2014.ipynb
+  output: claim:fig11ad-order-of-factors
+  seed_sensitive: true
+  notes: Adding distance to three or more factors never raises explained variance significantly (0 of
+    5 subsets for CP and for CS). Adding STRF raises it for all 15 subsets for CP, by at least 4.1 points,
+    but only for 9 of 15 for CS. Over the other seeds STRF raises CS in 10 or 11 of 15 subsets. With one
+    seed distance raises CP significantly for 1 of 5 subsets, where neither part would hold. With two
+    or more factors included, distance is significant in 0 of 11 subsets at the claim's seed. The other
+    pair sets agree.
+  deviations:
+  - Tested on M1 only. M2 is not in the data set, and the M1 part of the criterion decides.
+  - The pair set is open (O1). It is run on all 2278 pairs, on the 2257 without same-channel pairs, and
+    on the 2196 the file keeps with Tag = 1. That Tag stands for the paper's exclusions is an assumption,
+    as it is not documented.
+  - The four significant pairs with a deposited strength of 0 are left out of the strength models, as
+    their log does not exist.
+  - The means are over 200 splits and the t-test over 20 (O2).
+- claim: distance-equal-sampling
+  outcome: reproduced
+  notebook: reproduce_chu_2014.ipynb
+  output: claim:distance-equal-sampling
+  notes: With 64 pairs per distance, OD and distance are not significant in the cross-validated fits for
+    either measure, alone or in the five-factor model. The smallest p is 0.058, for distance alone and
+    CP. All readings of O4 agree; the one on explained variance applies only to the single-factor models.
+    Over five seeds the median training p of distance alone for CP is 0.058 to 0.12. This is near the
+    limit, and each training fit has about a quarter of the 512 pairs. Without cross-validation, distance
+    alone is clearly significant for CP in such subsamples (median p below 0.001), and not in the five-factor
+    model (0.39).
+  deviations:
+  - Tested on M1 only. M2 is not in the data set, and the M1 part of the criterion decides.
+  - The pair set is open (O1). It is run on all 2278 pairs, on the 2257 without same-channel pairs, and
+    on the 2196 the file keeps with Tag = 1. That Tag stands for the paper's exclusions is an assumption,
+    as it is not documented.
+  - The four significant pairs with a deposited strength of 0 are left out of the strength models, as
+    their log does not exist.
+  - Twenty subsamples with ten cell splits each. The paper gives no number.
+  - Subsamples are drawn from tested pairs, before keeping the significant ones, the plain reading in
+    the criterion.
+- claim: vertical-diagonal-distance
+  outcome: not_reproduced
+  notebook: reproduce_chu_2014.ipynb
+  output: claim:vertical-diagonal-distance
+  assumed: true
+  notes: Vertical distance predicts CP, alone (coefficient -1.15 per mm, median training p = 0.005) and
+    in the five-factor model (-1.06, p = 0.014). Diagonal distance does so alone (p = 8e-05). Neither
+    predicts strength (p 0.18 or higher). CP falls from 0.365 at the same depth to 0.045 at 1.2 mm. The
+    z-test of the coefficient agrees (0.016 and 0.026), as does the fit to all pairs (p below 1e-6). Only
+    the z-test of the explained variance does not find it. Four other seeds and the other pair sets agree.
+  deviations:
+  - Tested on M1 only. M2 is not in the data set, and the M1 part of the criterion decides.
+  - The pair set is open (O1). It is run on all 2278 pairs, on the 2257 without same-channel pairs, and
+    on the 2196 the file keeps with Tag = 1. That Tag stands for the paper's exclusions is an assumption,
+    as it is not documented.
+  - How a p-value is taken with cross-validation is not defined (O4). Assumed to be the coefficient's
+    p-value in the training fits, median over splits. The data description names glmfit, which returns
+    that p-value. The z-test of the explained variance is ruled out by Table 1, where 0.8 plus or minus
+    0.1% over 200 splits would give p near 0.6 for a factor the paper calls significant (p = 0.02).
+  - The four significant pairs with a deposited strength of 0 are left out of the strength models, as
+    their log does not exist.
+- claim: fig10ab-factor-correlations
+  outcome: partially_reproduced
+  notebook: reproduce_chu_2014.ipynb
+  output: claim:fig10ab-factor-correlations
+  notes: 'The three tunings are positively correlated with each other (0.126, 0.058 and 0.107), and STRF
+    similarity is negatively correlated with distance (-0.331). The OD part narrowly fails: the largest
+    correlation of OD, 0.064 with color, exceeds the smallest between tunings, 0.058. The three pair sets
+    agree.'
+  deviations:
+  - Tested on M1 only. M2 is not in the data set, and the M1 part of the criterion decides.
+  - The pair set is open (O1). It is run on all 2278 pairs, on the 2257 without same-channel pairs, and
+    on the 2196 the file keeps with Tag = 1. That Tag stands for the paper's exclusions is an assumption,
+    as it is not documented.
+- claim: fig10cd-reduced-additivity
+  outcome: not_reproduced
+  notebook: reproduce_chu_2014.ipynb
+  output: claim:fig10cd-reduced-additivity
+  notes: 'The combined model does not explain less than the sum of the single-factor models but more:
+    9.2 against -6.9% for CP (p = 0.066) and -9.1 against -119.8% for CS (p = 0.025). The direction is
+    the same over five seeds and in all pair sets, because most single-factor values across cells are
+    negative. With no cross-validation CP shows the reduction the paper describes: 12.8% combined against
+    a sum of 15.2%, 16% less.'
+  deviations:
+  - Tested on M1 only. M2 is not in the data set, and the M1 part of the criterion decides.
+  - The pair set is open (O1). It is run on all 2278 pairs, on the 2257 without same-channel pairs, and
+    on the 2196 the file keeps with Tag = 1. That Tag stands for the paper's exclusions is an assumption,
+    as it is not documented.
+  - The four significant pairs with a deposited strength of 0 are left out of the strength models, as
+    their log does not exist.
+- claim: model-selection-three-factors
+  outcome: partially_reproduced
+  notebook: reproduce_chu_2014.ipynb
+  output: claim:model-selection-three-factors
+  notes: For CP the selection ends with SF/phase/orientation, STRF and color, as in the paper. For CS
+    distance is dropped but OD stays, with a negative coefficient. By the coefficients of the fit to all
+    pairs. OD enters at the screening with all pairs (p = 0.176 and 0.120, under the limit of 0.2). In
+    CP it is then dropped (p = 0.69), as is distance (p = 0.20). With training-fit p-values CP also ends
+    with the three tunings, and CS with SF/phase/orientation and color, over five seeds. Distance is dropped
+    under every reading.
+  deviations:
+  - Tested on M1 only. M2 is not in the data set, and the M1 part of the criterion decides.
+  - The pair set is open (O1). It is run on all 2278 pairs, on the 2257 without same-channel pairs, and
+    on the 2196 the file keeps with Tag = 1. That Tag stands for the paper's exclusions is an assumption,
+    as it is not documented.
+  - The four significant pairs with a deposited strength of 0 are left out of the strength models, as
+    their log does not exist.
+  - The rule for a partial result, two of four models with distance dropped in all, is read for M1 as
+    one of two.
+- claim: table2-likelihood-ratio
+  outcome: partially_reproduced
+  notebook: reproduce_chu_2014.ipynb
+  output: claim:table2-likelihood-ratio
+  notes: For CP the five-factor model is not significantly more likely than the three-factor model (chi2(2)
+    = 1.81, p = 0.41). For CS it is (chi2(2) = 9.61, p = 0.008). That comes from OD (p = 0.003) and not
+    from distance (p = 0.55). The other pair sets agree (CP p = 0.60 and 0.59, CS p = 0.006 and 0.007).
+    As nested fits require, the log-likelihood here is higher for the five-factor model (-1002.6 against
+    -1003.5 for CP); in Table 2 it is lower. The p-values printed there are half of those of chi2(2).
+  deviations:
+  - Tested on M1 only. M2 is not in the data set, and the M1 part of the criterion decides. The paper
+    gives one likelihood for both monkeys.
+  - The pair set is open (O1). It is run on all 2278 pairs, on the 2257 without same-channel pairs, and
+    on the 2196 the file keeps with Tag = 1. That Tag stands for the paper's exclusions is an assumption,
+    as it is not documented.
+  - The four significant pairs with a deposited strength of 0 are left out of the strength models, as
+    their log does not exist.
+  - The criterion has no rule for a partial result. The outcome is partial because the claim holds for
+    one of the two measures.
+- claim: table3-reduced-model-variance
+  outcome: not_reproduced
+  notebook: reproduce_chu_2014.ipynb
+  output: claim:table3-reduced-model-variance
+  measured:
+  - 8.7
+  - -3.32
+  notes: The three-factor model explains 8.7% of the variance in CP and -3.3% in CS across cells, against
+    12.9 and 14.2%. It does no worse than the five-factor model on the same splits (7.6 and -8.1%). Over
+    five seeds it is 7.7 to 8.7% and -3.7 to 0.7%, above the five-factor model each time. Across pairs
+    it is 12.2 and 16.9%, which would be close to the paper.
+  deviations:
+  - Tested on M1 only. M2 is not in the data set, and the M1 part of the criterion decides.
+  - The pair set is open (O1). It is run on all 2278 pairs, on the 2257 without same-channel pairs, and
+    on the 2196 the file keeps with Tag = 1. That Tag stands for the paper's exclusions is an assumption,
+    as it is not documented.
+  - The four significant pairs with a deposited strength of 0 are left out of the strength models, as
+    their log does not exist.
+  - The measured values are those of M1, in the order of the expected values, without those of M2.
+- claim: table3-reduced-betas
+  outcome: not_reproduced
+  notebook: reproduce_chu_2014.ipynb
+  output: claim:table3-reduced-betas
+  assumed: true
+  seed_sensitive: true
+  measured:
+  - 0.928
+  - 0.51
+  - 2.474
+  - 0.345
+  - 1.935
+  - 0.739
+  notes: 'Two of the 6 M1 coefficients are within tolerance, and with 20 fits the STRF coefficient for
+    CP does not differ between the models (p = 0.27), while that for CS does (p = 0.027). CP: 0.93, 2.47
+    and 1.94 (paper 0.79, 3.18, 2.96). CS: 0.51, 0.35 and 0.74 (0.48, 0.28, 0.73). At most 3 are within
+    tolerance under any reading. With 200 fits, only STRF for CP differs at the claim''s seed (p = 0.001),
+    which would make the outcome partial, but not at the four other seeds. With 20 fits one other seed
+    gives only STRF for CP. The test compares random splits, so which coefficients differ changes with
+    the draw.'
+  deviations:
+  - Tested on M1 only. M2 is not in the data set, and the M1 part of the criterion decides.
+  - The pair set is open (O1). It is run on all 2278 pairs, on the 2257 without same-channel pairs, and
+    on the 2196 the file keeps with Tag = 1. That Tag stands for the paper's exclusions is an assumption,
+    as it is not documented.
+  - The four significant pairs with a deposited strength of 0 are left out of the strength models, as
+    their log does not exist.
+  - 'Assumed: the t-test has 20 fits per model, as every t-test whose n the paper states (2.4.11; Figures
+    9 to 11). With 200 fits the outcome would be partial.'
+  - The measured values are those of M1, in the order of the expected values, without those of M2.
+- claim: table3-consistent-across-monkeys
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The claim compares the monkeys, and M2 is not deposited. In M1 the order of the coefficients
+    is that of Table 3 for CP (STRF, color, SF/phase/orientation) and for CS (color, SF/phase/orientation,
+    STRF). The paper names no other deposit than crcns.org.
+- claim: table3-similarity-scores
+  outcome: partially_reproduced
+  notebook: reproduce_chu_2014.ipynb
+  output: claim:table3-similarity-scores
+  measured:
+  - 0.282
+  - 0.2
+  - 0.079
+  notes: Mean STRF similarity is 0.200, as in Table 3. Mean SF/phase/orientation similarity is 0.282,
+    against 0.17 for M1 (tolerance 0.017), and mean color similarity is 0.079, against 0.07 (tolerance
+    0.007). The three pair sets agree within 0.003. Over significant pairs the means are 0.355, 0.332
+    and 0.158, none within tolerance.
+  deviations:
+  - Tested on M1 only. M2 is not in the data set, and the M1 part of the criterion decides.
+  - The pair set is open (O1). It is run on all 2278 pairs, on the 2257 without same-channel pairs, and
+    on the 2196 the file keeps with Tag = 1. That Tag stands for the paper's exclusions is an assumption,
+    as it is not documented.
+  - The measured values are those of M1, in the order of the expected values, without those of M2.
+- claim: hue-luminance-only-combined
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The files hold one similarity over hue and luminance together. The responses that would give
+    each alone, or the spikes of that block, are not deposited. The paper names no other deposit than
+    crcns.org.
+- claim: od-block-glm
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The spikes of the OD block are not deposited, nor any correlogram measure from it. The paper
+    names no other deposit than crcns.org.
+findings:
+- kind: data_missing
+  severity: major
+  notebook: reproduce_chu_2014.ipynb
+  output: finding-contents
+  statement: The data set holds one of the paper's monkeys, M1, and one recording block, the 15 min of
+    spontaneous activity. M2, the third monkey, and the spikes of every stimulus block (OD, Gabors, checkerboard,
+    color patches, temporal frequency, color sensitivity) are absent. The tuning data exist only as pairwise
+    similarities. Fourteen of the paper's 54 claims cannot be tested, and the other 40 only in M1.
+- kind: other
+  about: data
+  severity: major
+  notebook: reproduce_chu_2014.ipynb
+  output: finding-zero-heights
+  statement: In M1_CCG.mat 39 pairs have a raw and a corrected correlogram height of exactly 0 and are
+    marked as not significant. The deposited spikes of these pairs have 13 to 685 coincidences in the
+    peak bin, so the zeros are placeholders and not measurements. All 39 have Tag = 0. Nothing documents
+    them, and an analysis of all 2278 pairs takes them as tested pairs without correlation.
+- kind: metadata_error
+  severity: major
+  notebook: reproduce_chu_2014.ipynb
+  output: finding-tag
+  statement: The variable Tag of M1_CCG.mat is described as marking pairs on the same recording channel.
+    It is 1 for 2196 pairs and 0 for 82, so 1 marks the pairs kept. The 82 are the 21 same-channel pairs
+    and 61 pairs on different channels, 0.2 to 1.7 mm apart, whose exclusion is not explained.
+- kind: other
+  about: data
+  severity: major
+  notebook: reproduce_chu_2014.ipynb
+  output: finding-values-differ
+  statement: Two variables do not match the paper's values for M1. The mean SF/phase/orientation similarity
+    is 0.28 (SD 0.27), where Table 3 gives 0.17 (SD 0.2). SigPairs marks 441 pairs as significant (425
+    with Tag = 1), where the paper has 404. The files may come from a different version of the analysis
+    than the paper's.
+- kind: metadata_insufficient
+  severity: major
+  notebook: reproduce_chu_2014.ipynb
+  output: finding-heights
+  statement: The correlogram heights in M1_CCG.mat are not those that the paper's definition (1 ms bins)
+    gives on the deposited spikes. The recomputed raw peak is 1.2 times the deposited one (median), and
+    the recomputed jitter-corrected peak 4 times. The deposited values fit a correlogram smoothed over
+    about 15 ms (ratios 0.99 and 1.12), which neither the paper nor the data description mentions. The
+    scale and time resolution of the heights are therefore undocumented.
+- kind: data_missing
+  severity: minor
+  notebook: reproduce_chu_2014.ipynb
+  output: finding-missing-channel
+  statement: One of the 68 units in the pair files, the last, is on channel 127, which has no spike file,
+    so 67 pairs cannot be recomputed. The spike files hold 95 sorted clusters, 90 with at least 500 spikes,
+    where the paper has 117 and 107 in M1. The unit on channel 72 has 340 spikes, under the paper's minimum
+    of 500.
+- kind: identifier_missing
+  severity: minor
+  notebook: reproduce_chu_2014.ipynb
+  output: sanity
+  statement: The pair files do not say which units a pair joins, nor which channel and sorted cluster
+    each unit is. Both can be recovered. The distances place the 68 units on the probe when pairs are
+    taken in the order (1,2), (1,3) and so on. Matching correlogram peaks then gives cluster 1 for the
+    first unit of every channel and cluster 2 for the second.
+- kind: metadata_error
+  severity: minor
+  notebook: reproduce_chu_2014.ipynb
+  output: finding-stimulus
+  statement: The checkerboard files under Stimulus/STRF do not describe the paper's stimulus. They define
+    pairs of 0.2 deg patches on a 16 by 16 grid (20480 pairs), where the paper used a 32 by 32 binary
+    m-sequence of 0.22 deg patches. The color file holds 64 colors where the paper used 32. The data description
+    also calls M1_distance.mat "tuning similarity for ocular dominance", though it holds the horizontal,
+    vertical and Euclidean distances.
+- kind: other
+  about: data
+  severity: minor
+  notebook: reproduce_chu_2014.ipynb
+  output: finding-isi
+  statement: Ten of the 95 sorted clusters have more than 5% of interspike intervals under 2.5 ms (up
+    to 12.9%), and 9 of them are among the analysed units. The paper says such clusters were rejected
+    and sorted again until under 5%.
+- kind: methods_unavailable
+  statement: 'The explained variance across cells could not be obtained as described. In M1, with the
+    paper''s procedure and the deposited variables, it is 6.2% for CP and -6.7% for CS, where the paper
+    has 13.6 and 14.2%. Coefficients of the tunings are of the right order, and the AUC matches. Values
+    across pairs (12.0 and 15.7%) are closer to the paper''s. Question for the authors: how were the splits
+    across cells drawn, and how was Eq. 6 averaged over them?'
+- kind: methods_unavailable
+  statement: 'The paper gives p-values "with cross-validation" (3.5.3) without defining them. Question
+    for the authors: is the p-value that of the coefficient in the training fits, a test of the coefficient
+    over splits, or a test of the explained variance? The first is assumed here. The readings give different
+    outcomes for table1-cs-single-factor-variance, cv-distance-single-factor and vertical-diagonal-distance.'
+- kind: methods_unavailable
+  statement: 'The Figure 6 legend does not say whether correlation strength was log-transformed before
+    it was correlated with distance. In M1 the log gives p = 0.17 and the untransformed strength p = 0.002.
+    Question for the authors: which was used for the printed p = 0.02, and on all significant pairs or
+    on the subsamples?'
+- kind: methods_unavailable
+  statement: 'The paper does not say how spikes were jittered (within fixed windows or around each spike,
+    in one train or both), nor whether correlograms were smoothed. Question for the authors: how were
+    CCG_peakH and rawCCHpeakheight computed from the spike times? Four jitter readings give 463 to 510
+    significant pairs among 67 units, and agree with SigPairs in 82 to 83% of pairs.'
+- kind: methods_unavailable
+  statement: 'The limits between contralateral, binocular and ipsilateral cells in Figure 8 are not given,
+    and the deposited files hold OD similarity without the OD index. Question for the authors: what limits
+    were used, and can the OD index of each unit be added to the data set?'
+- kind: paper_inconsistency
+  statement: The paper says that same-channel pairs and 101 double detections were not analysed (2.4.3,
+    2.2), yet its pair counts, 2278 and 1225, are all the pairs that 68 and 50 units can form. In Table
+    2 the five-factor model has a lower log-likelihood than the three-factor model nested in it, which
+    maximum likelihood fits cannot give, and the printed p-values (0.14 and 0.17) are half of those of
+    chi2(2) at 2.6 and 2.11.
