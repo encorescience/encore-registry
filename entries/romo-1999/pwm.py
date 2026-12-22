@@ -34,7 +34,9 @@ Choices the paper and the criterion do not make (assumptions, each with a varian
 
 from __future__ import annotations
 
+import hashlib
 import io
+import itertools
 import tarfile
 import zlib
 from dataclasses import dataclass, replace
@@ -84,12 +86,30 @@ def stimulus_set(pairs: set) -> str:
     return {frozenset(SET_A): "A", frozenset(SET_B): "B", frozenset(SET_B42): "B42"}.get(frozenset(pairs), "other")
 
 
+class _Hashed:
+    """A stream that hashes what is read from it."""
+
+    def __init__(self, raw):
+        self.raw, self.md5, self.size = raw, hashlib.md5(), 0
+
+    def read(self, n=-1):
+        data = self.raw.read(n)
+        self.md5.update(data)
+        self.size += len(data)
+        return data
+
+
+LOADED = {}      # filled by `load`: MD5 and size of the streamed bytes, each file's header row, one raw example
+
+
 def load() -> tuple[pd.DataFrame, dict]:
     """All trials (one row each) and all spike trains, {(file, row): [9 arrays of ms]}."""
     response = requests.get(BASE_URL + "data.tar.gz", stream=True, timeout=300)
     response.raise_for_status()
     rows, spikes = [], {}
-    with tarfile.open(fileobj=response.raw, mode="r|gz") as archive:
+    stream = _Hashed(response.raw)
+    headers = {}
+    with tarfile.open(fileobj=stream, mode="r|gz") as archive:
         for member in archive:
             if not member.isfile():
                 continue
@@ -97,6 +117,8 @@ def load() -> tuple[pd.DataFrame, dict]:
             names = [str(c.squeeze()) for c in result[0]]
             file = member.name.split("/")[-1][:-4]
             region = "/".join(member.name.split("/")[1:-1])
+            headers[file] = tuple(names)
+            LOADED.setdefault("example", (member.name, names, result[1]))
             for i, cells in enumerate(result[1:]):
                 row = {"file": file, "region": region, "row": i}
                 for name, value in zip(names, cells):
@@ -105,6 +127,9 @@ def load() -> tuple[pd.DataFrame, dict]:
                     else:
                         row[name] = float(value.ravel()[0]) if value.size == 1 else np.nan
                 rows.append(row)
+    while stream.read(1 << 20):      # what follows the end of the tar, so that the hash covers every byte
+        pass
+    LOADED.update(md5=stream.md5.hexdigest(), size=stream.size, headers=headers)
     trials = pd.DataFrame(rows)
     trials["monkey"] = trials.region.str[:5].str.upper()
     trials["session"] = trials.file.str[:6]
@@ -200,6 +225,17 @@ READINGS = {"main": MAIN, "1b correct trials": replace(MAIN, correct_only=True),
 VARIANTS = {"50 ms step": replace(MAIN, step=0.050), "kernel cut at 3 sd": replace(MAIN, cut=3.0),
             "kernel cut at 6 sd": replace(MAIN, cut=6.0), "empty trials kept": replace(MAIN, keep_empty=True),
             "midpoint one range outside": replace(MAIN, midpoint_margin=1.0)}
+
+
+def combinations() -> dict:
+    """All 16 combinations of the readings of open details 1 to 4. The criterion runs the readings one at a
+    time, so the combined ones are variants; they show whether any reaches the paper's chance rate."""
+    out = {}
+    for one, two, three, four in itertools.product((False, True), repeat=4):
+        name = "+".join(n for n, on in (("1b", one), ("2b", two), ("3b", three), ("4b", four)) if on) or "main"
+        out[name] = replace(MAIN, correct_only=one, slope_test="residuals" if two else "sem", literal_dof=three,
+                            drop_zero_sem=four)
+    return out
 
 
 @njit(cache=False)
@@ -367,6 +403,21 @@ def timing_group(times, marked) -> str:
     return "none"
 
 
+def sign_of(slope, marked) -> str:
+    """Criterion of seta-sign: the sign of the slope at the significant times."""
+    up, down = (slope[marked] > 0).any(), (slope[marked] < 0).any()
+    return "changes" if up and down else "positive" if up else "negative"
+
+
+def fano(p: "Prepared") -> float:
+    """Variance over mean of the delay spike count within base frequencies (1 for a Poisson unit)."""
+    counts = np.array([len(p.neuron.trains[i]) for i in np.flatnonzero(p.keep)])
+    if counts.sum() == 0:
+        return np.nan
+    within = sum(((counts[p.base == f] - counts[p.base == f].mean()) ** 2).sum() for f in p.freqs)
+    return within / (len(counts) - len(p.freqs)) / counts.mean()
+
+
 def summarise(prepared: Prepared) -> dict:
     """One neuron's row: whether it is marked, its sign, timing group and times per shape."""
     n = prepared.neuron
@@ -380,8 +431,7 @@ def summarise(prepared: Prepared) -> dict:
     row |= {"rate": prepared.rate.mean(), "marked": bool(m.any()), "n_times": int(m.sum()),
             "usable": float(f["usable"].mean())}
     if m.any():
-        up, down = (f["slope"][m] > 0).any(), (f["slope"][m] < 0).any()
-        row["sign"] = "changes" if up and down else "positive" if up else "negative"
+        row["sign"] = sign_of(f["slope"], m)
         row["group"] = timing_group(prepared.times, m)
         linear = m & (f["q_lin"] >= f["q_sig"])
         row["linear"] = int(linear.sum())
@@ -411,13 +461,14 @@ def _one(job):
     row = summarise(p)
     row["shuffled"] = []
     if p.enough:
-        row["wilcoxon_p"] = first_last_test(p)
+        row["wilcoxon_p"], row["fano"] = first_last_test(p), fano(p)
         for order in perms:
             f = p.mark(p.base[order], need_sigmoid="minimal")
             m = f["marked"]
             row["shuffled"].append(
                 {"marked": bool(m.any()), "share_of_times": float(m.mean()), "mask": m,
-                 "group": timing_group(p.times, m) if m.any() else None, "longest": longest_run(m)})
+                 "group": timing_group(p.times, m) if m.any() else None,
+                 "sign": sign_of(f["slope"], m) if m.any() else None, "longest": longest_run(m)})
         row["longest"] = longest_run(row["mask"]) if row["marked"] else 0
     return row
 
@@ -447,6 +498,20 @@ def first_last_test(p: Prepared) -> float:
     a = np.array([(n.trains[i] < 1).sum() for i in idx])
     b = np.array([(n.trains[i] >= n.delays[i] - 1).sum() for i in idx])
     return float(stats.wilcoxon(a, b).pvalue) if (a != b).any() else 1.0
+
+
+def untuned_units(bases, rates, gain_cv: float, rng) -> list[Neuron]:
+    """Synthetic Poisson units whose rate does not depend on the base frequency, one per entry of `bases`
+    (its trials' base frequencies) and `rates` (spikes/s). With gain_cv > 0 each trial's rate is multiplied
+    by a gamma variable of mean 1 and that coefficient of variation. A control of the procedure, not data."""
+    out = []
+    for i, (base, rate) in enumerate(zip(bases, rates)):
+        k = len(base)
+        gain = rng.gamma(1 / gain_cv ** 2, gain_cv ** 2, k) if gain_cv else np.ones(k)
+        trains = [np.sort(rng.uniform(0, DELAY_S, c)) for c in rng.poisson(rate * DELAY_S * gain)]
+        out.append(Neuron(f"synthetic{i}", 1, "none", "none", "B", "none", base, np.ones(k, bool), np.ones(k, bool),
+                          trains, np.full(k, DELAY_S)))
+    return out
 
 
 def time_course(masks: np.ndarray, times: np.ndarray, width: float = 0.05) -> np.ndarray:

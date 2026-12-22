@@ -23,14 +23,17 @@ A failure to reproduce here may be a failure of this attempt, not of the paper: 
 reasoning and the differences from the paper's method.
 
 The marking procedure of the paper's Methods, under every reading the claims file names, marks far more shuffled neurons as
-monotonic than the paper reports. Claims whose numbers come from that selection are therefore blocked, with the numbers shown.
+monotonic than the paper reports. The paper's marked fraction for set B, and the four claims that depend on it, are therefore blocked, with the numbers shown. By their
+own criteria alone, "base and not motor act" would be reproduced and "timing" not reproduced, under every reading. Synthetic
+untuned units with the same trials and rates are marked about as often as shuffled neurons, so the excess comes from the
+procedure at these trial counts.
 
-Checks made: units of the times; delay and stimulus lengths; counts of runs, trials and electrodes; order of the spike times;
+Checks made: MD5 of the streamed archive against the published one; units of the times; delay and stimulus lengths; counts of runs, trials and electrodes; order of the spike times;
 trains deposited twice (none); the pulses of auxiliary cell 9 against the frequencies and onsets; dependence of the neurons'
 counts on the base frequency before and during the stimulus; a rate change at the base onset in each run (208 of 219; the 11
 others are listed in the notebook).
 
-- `reproduce_romo_1999.ipynb`: the analysis, about three minutes.
+- `reproduce_romo_1999.ipynb`: the analysis, about seven minutes.
 - `pwm.py`: loading, spike densities, the marking procedure and its readings.
 
 The attempt record is [`attempts/romo-1999-01.yaml`](../../attempts/romo-1999-01.yaml).
