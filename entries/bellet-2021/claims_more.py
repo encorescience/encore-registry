@@ -98,6 +98,8 @@ def aborted_rates(m):
 
 
 def incomplete(ms, seed, dec=None, **kw):
+    """figs3-last-item-incomplete-trials. The two windows of the criterion decide. The thirds of 0 to 900
+    ms, the last of which follows the next onset of completed trials, only describe where they differ."""
     lines, vals, hits = [], [], {"a": [], "b": []}
     for m in ms:
         prob, co, sess, local, _ = dec[m.name] if dec else position_decoder(m, seed, **kw)
@@ -119,6 +121,12 @@ def incomplete(ms, seed, dec=None, **kw):
                 txt.append(f"item {stop + 1} (n {(li == stop).sum()}) {x.mean():.3f} against {y.mean():.3f}, higher in {(x > y).sum()} of {len(ss)} sessions")
             hits[rd].append(row)
             lines.append(f"  {m.name} ({rd}) {lo * 1000:.0f} to {hi * 1000:.0f} ms after the last shown onset, probability of position 4, aborted against completed: " + "; ".join(txt))
+        for stop in range(3):
+            ss = [k for k in range(m.nsess) if ((sa == k) & (li == stop)).any()]
+            x = np.mean([pa[(sa == k) & (li == stop)][:, :, 3].mean(0) for k in ss], 0)
+            y = full[ss][:, :, 3].mean(0)
+            third = [(m.time > stop * SOA + a + 1e-6) & (m.time <= stop * SOA + a + 0.3 + 1e-6) for a in (0, 0.3, 0.6)]
+            lines.append(f"    {m.name}, stop after item {stop + 1}, by thirds: " + ", ".join(f"{a} to {a + 300} ms {x[w].mean():.3f} against {y[w].mean():.3f}" for a, w in zip((0, 300, 600), third)))
     full = any(all(all(r) for r in v) for v in hits.values())
     part = any(any(all(r) for r in v) or all(any(r) for r in v) for v in hits.values())
     return verdict(full, part), lines, vals

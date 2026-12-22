@@ -642,10 +642,10 @@ def across(ms, seed, var, bal=8, std_only=False):
 
 
 # ---------------------------------------------------------------- running a claim
-def report(claim, f, data, title="", seeds=lg.SEED_STEPS, **kw):
+def report(claim, f, data, title="", seeds=lg.SEED_STEPS, each=None, **kw):
     """Runs f under the claim's own seed and prints its lines, then its outcome under the other four
     seeds with the range of every measured value over the five. Pass seeds=(0,) when nothing is drawn,
-    or for a variant."""
+    or for a variant. The lines that hold the text of each are printed for every seed."""
     base = lg.seed_of(claim)
     res = [f(data, base + k, **kw) for k in seeds]
     print(f"{claim}{' | ' + title if title else ''} | seed {base}: {res[0][0]}")
@@ -653,6 +653,10 @@ def report(claim, f, data, title="", seeds=lg.SEED_STEPS, **kw):
     if len(seeds) > 1:
         print("Outcome under the five seeds:", ", ".join(r[0] for r in res))
         print_range([r[2] for r in res])
+        for k, r in zip(seeds, res):
+            for x in r[1]:
+                if each and each in x:
+                    print(f"  seed {base + k}: {x.strip()}")
         if len({r[0] for r in res}) > 1 and not isinstance(res[0][2], dict):
             print("  measured values under each seed:", "; ".join(", ".join(f"{x:.4g}" for x in r[2]) for r in res))
     print()

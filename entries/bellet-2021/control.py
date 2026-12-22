@@ -253,19 +253,20 @@ def diverse(t, rates, coef, curve):
     """Five lowest and five highest channels on the axis: rate to XXXY against XXXX."""
     b = np.flatnonzero(curve.above & (curve.time > 0))[:13]
     if not len(b):
-        return N, ["  no significant bins to average over"], []
+        return N, ["  no significant bins to average over"], {}
     order, k = np.argsort(coef[:, :, b].mean((0, 2))), masks(t)
     x, y = (rates[k[n]][:, :, b].mean(2) for n in ("XXXY", "XXXX"))
-    lines, ok, d = [f"  bins {curve.time[b[0]]:.2f} to {curve.time[b[-1]]:.2f} s ({len(b)})"], [], []
+    lines, ok, d, tv = [f"  bins {curve.time[b[0]]:.2f} to {curve.time[b[-1]]:.2f} s ({len(b)})"], [], [], []
     for nm, ch, sg in (("lowest", order[:5], -1), ("highest", order[::-1][:5], 1)):
         r = ttest_ind(x[:, ch], y[:, ch])
         hit = (sg * r.statistic > 0) & (r.pvalue < 0.01)
         ok.append(hit.any())
         d += list((x[:, ch] - y[:, ch]).mean(0))
+        tv += list(r.statistic)
         lines += [f"  {nm}: channel {c} (from 0) XXXY {x[:, c].mean():.1f}, XXXX {y[:, c].mean():.1f} spikes/s, t {s:+.2f}, p {p:.2g}" for c, s, p in zip(ch, r.statistic, r.pvalue)]
     r = ttest_ind(x, y)
     lines.append(f"  all {x.shape[1]} channels at p < 0.01: {((r.pvalue < 0.01) & (r.statistic > 0)).sum()} fire more and {((r.pvalue < 0.01) & (r.statistic < 0)).sum()} less to XXXY")
-    return (R if all(ok) else N), lines, d
+    return (R if all(ok) else N), lines, {"rate difference XXXY minus XXXX (spikes/s), five lowest then five highest": d, "t value, in the same order": tv}
 
 
 def diverse_split(t, Z, rates, curve, seed):

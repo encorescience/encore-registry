@@ -54,6 +54,8 @@ figs4cd-global-deviance-by-sequence, figs4ef-cross-condition, fig4ef-context-wea
 In monkey H, context generalizes over sessions only weakly, and the further deviation of rare xx trials is not
 told from zero. Context decoding uses folds that mix trials of the same blocks; with whole blocks held out it is
 not seen before the sequence.
+The contrast of fig6c-deviance-not-adaptation is significant with the training of the paper's code, and not with the
+restriction on training images that the Methods state.
 
 The attempt record, with the reasons and the differences from the paper's method, is
 [`attempts/bellet-2021-01.yaml`](../../attempts/bellet-2021-01.yaml).
