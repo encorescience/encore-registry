@@ -34,11 +34,12 @@ The counts of significant eigenvectors rest on an assumption: the interval of th
 over the 40 largest eigenvalues, those its Figure 2A shows. It was chosen after a first run over all ranks gave
 few cells with any. Every claim that uses it is shown under both readings, and the counts under other windows and data too.
 
-The verifier of round 1 agreed with every outcome but one: it would call the spatiotemporal claim partially reproduced, as four of five
+The verifier agreed with every outcome but one, in both rounds: it would call the spatiotemporal claim partially reproduced, as four of five
 seeds fall below the limit. The outcome is kept because the criterion is met at the claim's own seed.
 
 Checks made: the images' number, size, contrast and mean against the paper; the length of every run against the image
-duration in its log; spike order; that the spikes follow the images at the paper's delay; that no run is deposited twice.
+duration in its log; spike order; that the spikes follow the images (the response at the paper's delay
+is above the reference delays in 31 of 40 cells, and 14 cells peak with the image on screen at the spike, delay 0); that no run is deposited twice.
 
 - `reproduce_touryan_2005.ipynb`: the analysis. It takes about eight minutes on four processors.
 - `pvc2.py`: loading the logs, spikes and stimuli, the spike-triggered analysis with its significance criteria,

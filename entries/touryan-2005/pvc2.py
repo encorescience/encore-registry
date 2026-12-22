@@ -672,7 +672,8 @@ def spatiotemporal_match(a):
 
 def spatiotemporal_test(cell, k, reading="continuous", step=0, cutoff=0.35):
     """The full spatiotemporal analysis with its own significance test (M3 on the three frames together, 50 random spike
-    trains), in place of a number of eigenvectors carried over from the spatial one. Returns, for the interval over 40
+    trains), in place of a number of eigenvectors carried over from the spatial one. `step` is added to the claim's seed
+    (one of SEED_STEPS). Returns, for the interval over 40
     and over all ranks, the number of significant eigenvectors, |correlation| of each of the first k spatial
     eigenvectors with the best matching profile at the 41.8 ms frame among them, and its projection on their span."""
     a = Analysis(cell, _JOBS["prep"][cell.name], reading, cutoff=cutoff, k=k)
