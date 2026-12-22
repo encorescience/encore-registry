@@ -105,12 +105,18 @@ outcomes:
     The criterion asks for none, so it fails whatever the second variable would show. With a Bonferroni correction
     for 12 groups only ICC P30 in kHz stays below 0.05. The coefficients are small to moderate, and the criterion
     does not test whether BF sampling explains the changes of CSI with age. Without the five A1 units with a BF
-    above 64 kHz the same groups are significant.
+    above 64 kHz the same groups are significant. BF is more strongly related to spontaneous activity and to bandwidth
+    in the same file with the rows as deposited than under any of 42 rotations (sum of n r^2 38.4 against at most
+    33.9, and 44.7 against at most 32.8), which supports the match of rows and does not prove it for each.
   deviations:
   - The distance of BF from the deviant is not tested, as f1 and f2 of each recording are not in the dataset.
+  - Assumed that a row of the CSI columns (Data_Figure1.csv) and the same row of the BF columns (Data_Figure3.csv)
+    are the same unit. The README says that each row is a unit, and no identifier can confirm it. The match with
+    Table S1 covers the spontaneous activity and bandwidth columns only.
   - BF is read from the columns the README describes as response threshold; their header says BF and their values
     lie on the tone grid.
   - Both scales of BF named in the criterion were run and give the same outcome.
+  assumed: true
 - claim: fig2a-adaptation-first-trials
   outcome: reproduced
   notebook: reproduce_valerio_2024.ipynb
@@ -189,6 +195,17 @@ outcomes:
     tests are below 0.05.
   - The averaging order is (i), as deposited. 15 of 1284 units without a defined ratio are left out.
   assumed: true
+  proposed:
+    outcome: not_reproduced
+    reason: The criterion says 'Not reproduced when any does' depart and has no partial outcome. Under the assumption
+      this record adopts, that the first standard counts, 4 of 12 groups are below it at one or more positions (Holm-Sidak
+      over nine positions; cell tagged claim:fig2d-standard-flat-within-sequence), and three of them (ICC P20, MGV
+      P20, MGV P30) stay so after a further correction over the 12 groups. Reading (b), which also compares with
+      the first standard, fails in 11 of 12 groups. The other claims of absence in this record that fail in some
+      groups only (figs3-bf-sampling, fig3b-csi-spontaneous-uncorrelated, fig3d-csi-bandwidth-uncorrelated) are
+      not reproduced. Against it, the drop is 5 to 10%, reading (a) as written leaves out the first standard and
+      gives reproduced, and the round-2 verifier accepts partially reproduced as the fairer description while calling
+      it a departure from the claims file.
 - claim: fig3a-spontaneous-stable
   outcome: reproduced
   notebook: reproduce_valerio_2024.ipynb
@@ -344,9 +361,10 @@ outcomes:
     to 0.41 against 0.525, 0.360, 0.370 and 0.328 in wild type. Units 85 of 101 at P20, 141 of 142, 77 or 78 of
     80, and 104 or 105 of 105. At P20, 15 units have a light-on value and no difference, with a mean light-on CSI
     of 0.173 against 0.334 in the others. Filled in with the mean effect of light they give p = 0.033, and p is
-    below 0.05 if the 16 missing units average below 0.425. The printed 0.104 on 101 units would need them to average
-    about 0.50. The outcome is that of the units that can be rebuilt. Question for the paper's authors. Which rows
-    of Figures 6C and 6D are the same units?
+    below 0.05 if the 16 missing units average below 0.410 with the spread of the rebuilt units (SD 0.283), or below
+    0.425 if all are equal. The printed 0.104 on 101 units would need them to average 0.488 or 0.500. The outcome
+    is that of the units that can be rebuilt. Question for the paper's authors. Which rows of Figures 6C and 6D
+    are the same units?
   deviations:
   - The light-off CSI is not deposited. It is rebuilt as Figure 6C (light off minus light on) plus Figure 6D (light
     on).
@@ -416,7 +434,8 @@ outcomes:
   notes: CSI 0.254 with light off and 0.233 with light on, difference 0.021 over 163 units, p = 0.24. Without the
     16 units with light-on CSI at or below 0, an approximation of reading (b), the difference is -0.020, p = 0.13.
     The column pair has no blanks, the rows as deposited correlate best (r = 0.41, other rotations at most 0.25),
-    and every other rotation gives p of 0.29 or more.
+    and every other rotation gives p of 0.29 or more, or 0.11 or more with light-on CSI above 0 only. Pairings other
+    than rotations were not tried.
   deviations:
   - The criterion leaves open whether SI above 0 is required in light off only (reading a) or in both conditions
     (reading b). Reading (a) is used, since the deposited units include light-on CSI at or below 0, which (b) would
@@ -432,7 +451,8 @@ outcomes:
     from 0). Rows 25 to 64 correlate with light off at r = 0.68, rows 0 to 23 at -0.09 and rows 66 to 70 at -0.10.
     Over all 2485 pairings that keep the order the difference is 0.088 to 0.116 and p is 0.007 to 0.12, below 0.05
     in 40%. The two with the highest correlation, which leave out the first unit and one of the last two, give p
-    = 0.013 and 0.010.
+    = 0.013 and 0.010. With light-on CSI above 0 only, p is 0.028 to 0.70 over the same pairings, below 0.05 in
+    0.4% of them, and 0.058 and 0.043 under the two with the highest correlation.
   deviations:
   - The criterion leaves open whether SI above 0 is required in light off only (reading a) or in both conditions
     (reading b). Assumed (a), since the deposited units include light-on CSI at or below 0, which (b) would exclude.
@@ -483,19 +503,19 @@ findings:
 - kind: data_missing
   severity: major
   statement: The data statement says all data needed to evaluate the conclusions are in the paper, its supplement
-    or the dataset, and 18 of the 46 claims cannot be tested on it. Missing are SI values, units with SI at or below
-    0, responses to the deviant over the session, CSI without the first repetitions, the properties of units of
-    exposed mice, light-off CSI and A1 recordings of PV-ChR2 mice, and the ear, pupil and snout tracking. There
-    are no spike times, so CSI cannot be recomputed.
+    or the dataset, and 18 of the 46 claims cannot be tested on it (listed in the header of the notebook). Missing
+    are SI values, units with SI at or below 0, responses to the deviant over the session, CSI without the first
+    repetitions, the properties of units of exposed mice, light-off CSI and A1 recordings of PV-ChR2 mice, and the
+    ear, pupil and snout tracking. There are no spike times, so CSI cannot be recomputed.
   notebook: reproduce_valerio_2024.ipynb
-  output: sanity
+  output: finding-missing-data
 - kind: identifier_missing
   severity: major
   statement: No file gives the mouse, the sex or an identifier of a unit. Results cannot be broken down by animal
     or sex, the dependence of units from one mouse cannot be looked at, and units can be matched across files only
     by row order or equal values.
   notebook: reproduce_valerio_2024.ipynb
-  output: sanity
+  output: finding-no-identifiers
 - kind: other
   about: data
   severity: minor
@@ -560,6 +580,9 @@ verifications:
     the claims file, with the paper's full text. It tested the ANOVA, Holm-Sidak and light_off helpers on synthetic
     data and checked the archive's file list for the blocked claims. It did not open the dataset files. `agrees`
     compares its outcome with the one stated before this revision. Its report is transcripts/valerio-2024/verifier-1-report.md.
+    Cell numbers in its reasons are those of the notebook it reviewed and do not match later versions. Its problem
+    11, 'Units from one mouse are treated as independent, as in the paper. No animal identifiers are deposited,
+    so this cannot be examined', bears on no single claim and is covered by finding 5.
   results:
   - claim: fig1f-icc-csi-stable
     agrees: true
@@ -618,11 +641,12 @@ verifications:
     agrees: true
     outcome: not_reproduced
     reason: CSI correlates with BF at p < 0.05 in 4 groups on the octave scale and 3 in kHz (cell 24). The criterion
-      fails if any group is significant, so the untested BF-to-deviant distance cannot rescue it. (Problem 10) Five
-      A1 units with BF above 64 kHz break the paper's selection rule and are kept without a sensitivity run. ICC
-      P30 and MGV P20 contain none of them and are significant regardless.
+      fails if any group is significant, so the untested BF-to-deviant distance cannot rescue it. (Problem 10) The
+      row match between CSI and BF is assumed. The Table S1 match supports it for spontaneous activity and bandwidth
+      only. Five A1 units with BF above 64 kHz break the paper's selection rule and are kept without a sensitivity
+      run. ICC P30 and MGV P20 contain none of them and are significant regardless.
     response: Added the correlations and the A1 ANOVA without the five units. The same groups are significant and
-      the A1 result is unchanged.
+      the A1 result is unchanged. The row match was not addressed in this round; it was in round 2.
   - claim: fig2a-adaptation-first-trials
     agrees: true
     outcome: reproduced
@@ -859,4 +883,275 @@ verifications:
     agrees: true
     outcome: blocked
     reason: There are no video or tracking data.
+    response: No change.
+- date: '2026-12-22'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: The full executed notebook with its conclusions and summary after the round-1 revision, the helper module,
+    the README, the attempt record and the claims file, with the paper's full text. It did not re-run the notebook,
+    open the dataset or view the figure images. Cell numbers are 0-based indices in the notebook it reviewed; this
+    revision added cells, so they no longer match. No finding is rated critical, so there was none to review, and
+    it would raise none. Its report is transcripts/valerio-2024/verifier-2-report.md.
+  results:
+  - claim: fig1f-icc-csi-stable
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 46 outcomes.
+    response: No change.
+  - claim: fig1g-mgv-csi-drops-p30
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 46 outcomes.
+    response: No change.
+  - claim: fig1h-a1-csi-drops-p50
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 46 outcomes.
+    response: No change.
+  - claim: fig1-sequential-maturation
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 46 outcomes.
+    response: No change.
+  - claim: fig1i-icc-lowest
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 46 outcomes.
+    response: No change.
+  - claim: fig1i-a1-against-mgv
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 46 outcomes.
+    response: No change.
+  - claim: figs2a-si-distributions
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 46 outcomes.
+    response: No change.
+  - claim: figs2c-csi-without-si-1
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 46 outcomes.
+    response: No change.
+  - claim: figs2b-csi-all-units
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 46 outcomes.
+    response: No change.
+  - claim: figs2de-both-sexes
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 46 outcomes.
+    response: No change.
+  - claim: figs3-bf-sampling
+    agrees: true
+    outcome: not_reproduced
+    reason: I agree with all 46 outcomes. One assumption is missing from the record. figs3-bf-sampling needs each
+      CSI row and each best-frequency (BF) row to be the same unit, and its deviations do not say so. Problem 10,
+      half resolved. The five units were tested (cell 35); the row match was not addressed.
+    response: The assumption is stated in the notebook and as a deviation, and the outcome is marked as resting
+      on it. Added a check of the BF rows against spontaneous activity and bandwidth, which are related to BF more
+      strongly as deposited than under any of 42 rotations.
+  - claim: fig2a-adaptation-first-trials
+    agrees: true
+    outcome: reproduced
+    reason: Assumption, the criterion's own summary measure. Reasonable? Yes. It holds in 12 of 12 groups under
+      both time axes (cell 38).
+    response: No change.
+  - claim: fig2a-steady-state-gap-a1
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 46 outcomes.
+    response: No change.
+  - claim: figs4-exponential-fits
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 46 outcomes.
+    response: No change.
+  - claim: figs4e-csi-without-first-repetitions
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 46 outcomes.
+    response: No change.
+  - claim: fig2c-deviant-grows-with-standards
+    agrees: true
+    outcome: partially_reproduced
+    reason: Assumption, "increase" means reading (b). Reasonable? Yes, closest to the sentence. Reading (a) would
+      give reproduced.
+    response: No change.
+  - claim: fig2d-standard-flat-within-sequence
+    agrees: true
+    outcome: partially_reproduced
+    reason: The criterion has no partial outcome. It gives reproduced under reading (a) and not reproduced "when
+      any does" depart. I proposed the partial outcome in round 1, and the record states it as a deviation. Applied
+      strictly, the adopted view that position 0 counts leads to not reproduced, because 4 of 12 groups fall below
+      the first standard (cell 48). I still accept partial as the fairer description, but it is a departure from
+      the claims file. Assumption, position 0 is included. Reasonable? Yes. The paper writes "0 to 9 preceding standards".
+    response: The outcome is kept, and a change to not reproduced is proposed for a third round, since the criterion
+      decides the outcome and offers no partial one. Added a further correction over the 12 groups, after which
+      three of the four groups remain below the first standard.
+  - claim: fig3a-spontaneous-stable
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 46 outcomes.
+    response: No change.
+  - claim: fig3c-bandwidth-across-ages
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 46 outcomes.
+    response: No change.
+  - claim: fig3e-threshold-decreases
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 46 outcomes.
+    response: No change.
+  - claim: fig3b-csi-spontaneous-uncorrelated
+    agrees: true
+    outcome: not_reproduced
+    reason: I agree with all 46 outcomes.
+    response: No change.
+  - claim: fig3d-csi-bandwidth-uncorrelated
+    agrees: true
+    outcome: not_reproduced
+    reason: I agree with all 46 outcomes.
+    response: No change.
+  - claim: fig3f-csi-threshold-uncorrelated
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 46 outcomes.
+    response: No change.
+  - claim: tables1-control-coefficients
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 46 outcomes. On the sentence "The match also shows that rows of Figures 1 and 3 are
+      the same units", the Table S1 match covers spontaneous activity and bandwidth only. Nothing printed tests
+      the BF columns.
+    response: The sentence, the data check and the README now limit the match to the spontaneous activity and bandwidth
+      columns.
+  - claim: fig4c-wn-mgv-unchanged
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 46 outcomes.
+    response: No change.
+  - claim: fig4e-wn-a1-prevents-decrease
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 46 outcomes.
+    response: No change.
+  - claim: fig4h-oddball-a1-prevents-decrease
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 46 outcomes.
+    response: No change.
+  - claim: figs5-wn-properties
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 46 outcomes.
+    response: No change.
+  - claim: figs5-odd-properties
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 46 outcomes.
+    response: No change.
+  - claim: figs5-exposed-csi-uncorrelated
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 46 outcomes.
+    response: No change.
+  - claim: tables1-exposed-coefficients
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 46 outcomes.
+    response: No change.
+  - claim: fig5d-deep-layers-decrease
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 46 outcomes.
+    response: No change.
+  - claim: fig5d-exposure-deep-only
+    agrees: true
+    outcome: partially_reproduced
+    reason: Assumption, unpaired t test. Reasonable? Yes, per the Figure 5 legend. The 15-pair ANOVA reading would
+      give reproduced.
+    response: No change.
+  - claim: fig5f-both-cell-types
+    agrees: true
+    outcome: partially_reproduced
+    reason: Assumption, correction over all pairs of ages. Reasonable? Yes. It matches the printed p-values of Figures
+      1I and 3C.
+    response: No change.
+  - claim: fig5g-both-cell-types-deep
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 46 outcomes.
+    response: No change.
+  - claim: figs6b-a1-silencing
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 46 outcomes.
+    response: No change.
+  - claim: figs6d-genotypes-similar
+    agrees: true
+    outcome: reproduced
+    reason: This holds only for the units that can be rebuilt. At P20 that is 85 of 101, with p = 0.099 (cell 91),
+      and one plausible filling of the gaps gives p = 0.033 (cell 93). The record says so. Assumption, same unit
+      order, with rows missing. Reasonable? Yes. No rotation fits at P20, P40 or P50 (cell 91). Cell 93 gives all
+      16 units one identical value, so they have no spread. With realistic spread the limit would be slightly lower.
+      I estimate about 0.41. "No difference" at P20 is not settled for the 16 missing units.
+    response: Added the same calculation with the spread of the rebuilt units. The limit is 0.410 (0.425 without
+      spread), and the printed p needs a mean of 0.488 (0.500). The notebook and the notes give both. That P20 is
+      not settled for all 101 units was already stated.
+  - claim: fig6c-a1-silencing-lowers-mgv-csi
+    agrees: true
+    outcome: reproduced
+    reason: Assumption, SI above 0 required with light off only. Reasonable? Yes. M1 says to use the units the paper
+      kept, and these include light-on CSI at or below 0. Reading (b) would change all three outcomes.
+    response: No change to the outcome. The README and the summary now say what the other reading would give.
+  - claim: fig6c-delta-csi-size
+    agrees: true
+    outcome: reproduced
+    reason: Assumption, SI above 0 required with light off only. Reasonable? Yes. M1 says to use the units the paper
+      kept, and these include light-on CSI at or below 0. Reading (b) would change all three outcomes.
+    response: No change to the outcome. The README and the summary now say what the other reading would give.
+  - claim: fig6d-no-maturation-with-light
+    agrees: true
+    outcome: reproduced
+    reason: Assumption, SI above 0 required with light off only. Reasonable? Yes. M1 says to use the units the paper
+      kept, and these include light-on CSI at or below 0. Reading (b) would change all three outcomes.
+    response: No change to the outcome. The README and the summary now say what the other reading would give.
+  - claim: fig6f-icc-unaffected
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 46 outcomes. On the sentence "The result does not depend on which rows are paired",
+      cell 105 tests rotations only, and only on all units, not on those with light-on CSI above 0.
+    response: The sentence now speaks of rotations only. Added the rotations with light-on CSI above 0, none of
+      which gives p below 0.11.
+  - claim: fig6h-l6-corticothalamic
+    agrees: true
+    outcome: reproduced
+    reason: Assumption, the same SI reading, plus pairing by row as deposited. Reasonable? Yes, but fragile. The
+      row pairing is listed as a deviation. p = 0.047 as deposited, and 0.007 to 0.12 over the pairings that keep
+      the order (cell 105). Reading (b), p = 0.20, was run only on the deposited rows. Whether it also fails under
+      the two best-correlated pairings is not shown.
+    response: Added reading (b) over all 2485 pairings. It gives p = 0.058 and 0.043 under the two best correlated,
+      and p below 0.05 in 0.4% of all. The conclusion and the notes say so.
+  - claim: figs6e-a1-csi-pv-chr2
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 46 outcomes.
+    response: No change.
+  - claim: fig7-reduction-relative-to-a1
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 46 outcomes.
+    response: No change.
+  - claim: figs7-ear-movement
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 46 outcomes.
+    response: No change.
+  - claim: pupil-snout-unchanged
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 46 outcomes.
     response: No change.
