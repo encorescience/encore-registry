@@ -39,6 +39,9 @@
 #
 # Printed inconsistencies noted in the claims: the speed threshold in degrees/s for Fig 3A, seven or
 # eight sniffing clusters, r and p of Fig 7D and p of Fig 7E, and the direction in Fig 7C, left.
+# Added at the check: the outlier percentages (Methods against Fig 1C) and the left roll mode (text
+# against Fig 3F). The text also cites Fig 6D2 for rearing and locomotion and 6D3 for lifting the head;
+# the figure draws them the other way round.
 schema_version: 2
 paper: doi:10.1101/2024.09.20.613901
 claims:
@@ -186,13 +189,16 @@ claims:
     value: 21
     tolerance: 2.1
     unit: '%'
-  criterion: Reproduced when both values are within tolerance and wet dog shakes are the largest class,
-    partially when only the last holds. All outlier segments were examined on video (Fig 1C legend).
-    Without video, the classes are taken from the kinematic descriptions in the Methods, shakes with
-    the norms of anG and angular velocity exceeding 2 g and 1000 degrees/s, vigorous movements above
-    1 g and 500 degrees/s, the rest immobility; the outcome then rests on that substitution. Open, whether
-    the percentages count the neighbors of shakes (readings, counted or left out), and whether the norms
-    are the segment's maximum or mean (both are readings).
+  criterion: Reproduced when both values are within tolerance and wet dog shakes are the largest
+    class, partially when only the last holds. The rightmost bar of Fig 1C disagrees with the
+    Methods; read from the figure, it shows about 8% long immobility, 9% vigorous movements and 82%
+    wet dog shakes. The Methods percentages are the expected values; a match to the bar instead is
+    reported and counts as partially reproduced. All outlier segments were examined on video (Fig 1C
+    legend). Without video, the classes are taken from the kinematic descriptions in the Methods,
+    shakes with the norms of anG and angular velocity exceeding 2 g and 1000 degrees/s, vigorous
+    movements above 1 g and 500 degrees/s, the rest immobility; the outcome then rests on that
+    substitution. Open, whether the percentages count the neighbors of shakes (readings, counted or
+    left out), and whether the norms are the segment's maximum or mean (both are readings).
 - id: sparse-clusters-share
   statement: The three clusters with the most dispersed mixture components hold 2.1% of the segments
     and 1.0% of the recording time.
@@ -234,15 +240,18 @@ claims:
     unit: '%'
   criterion: Non-overlapping windows of 210 samples against change-point segments, the same feature
     extraction, PCA and mixture modeling with the hyperparameters of the main analysis (30 PCs, full
-    covariance), ten independent fits per number of components (Results; Methods, Ablation of immobility
-    periods). Windows are immobile when the SD of the gyroscope norm is below 12 degrees/s; segments
-    are removed in increasing order of that SD until their total duration matches (2255 s in the paper).
-    Measure, the average log-likelihood per segment, best of the ten fits (S2E legend). No test is named
-    for significantly; the legend shows only the range over the ten fits, so better means non-overlapping
-    ranges. Reproduced when the change-point strategy is better after ablation and the fixed windows
-    are better before it, partially when only the first holds. Open, the numbers of components tried,
-    with readings 48 (the value of the main analysis) and the grid 5 to 100 of the Methods, where the
-    ordering must hold at most values; and whether outlier segments were removed first, with both readings.
+    covariance), ten independent fits per number of components (Results; Methods, Ablation of
+    immobility periods). Windows are immobile when the SD of the gyroscope norm is below 12
+    degrees/s; segments are removed in increasing order of that SD until their total duration
+    matches (2255 s in the paper). Measure, the average log-likelihood per segment, best of the ten
+    fits (S2E legend). No test is named for significantly; the legend shows only the range over the
+    ten fits, so better means non-overlapping ranges. The two excluded shares check the ablation and
+    are reported against their tolerances; the comparison of likelihoods decides the outcome.
+    Reproduced when the change-point strategy is better after ablation and the fixed windows are
+    better before it, partially when only the first holds. Open, the numbers of components tried,
+    with readings 48 (the value of the main analysis) and the grid 5 to 100 of the Methods, where
+    the ordering must hold at most values; and whether outlier segments were removed first, with
+    both readings.
 - id: s3-gaussian-kernel-isolates-shakes
   statement: Gaussian kernel change-point detection isolates wet dog shakes more accurately than detection
     with a linear kernel.
@@ -410,15 +419,19 @@ claims:
     value: 42.8
     tolerance: 8.8
     unit: degrees
-  criterion: A claim of absence for the correlation. Net angular speed is the net head angular displacement
-    from segment start to finish divided by its duration (Results), and a cluster's value is the median
-    over its segments (Fig 2A legend). The angle is that of the reading used in fig2a-rapid-rotation-clusters.
-    Reproduced when the correlation over the clusters above 150 degrees/s has p of 0.05 or more and
-    the mean is within tolerance (the paper's 8.8); not reproduced when the correlation is significant.
-    The correlation is not named; r is taken as Pearson's. Open, whether r and the mean are over all
-    18 clusters or the 16 left without the two rearing termination clusters circled in Fig 2B; both
-    are readings, with 16 favored by the exception stated in the sentence. The number of clusters between
-    27 and 55 degrees (the range widened by 10%) is reported.
+  criterion: A claim of absence for the correlation. Net angular speed is the net head angular
+    displacement from segment start to finish divided by its duration (Results), and a cluster's
+    value is the median over its segments (Fig 2A legend). The angle is that of the reading used in
+    fig2a-rapid-rotation-clusters. Reproduced when the correlation over the clusters above 150
+    degrees/s has p of 0.05 or more and the mean is within tolerance (the paper's 8.8); not
+    reproduced when the correlation is significant. The correlation is not named; r is taken as
+    Pearson's. Open, whether r and the mean are over all 18 clusters or the 16 left without the two
+    rearing termination clusters circled in Fig 2B; both are readings. Points read by eye from Fig
+    2B give 42.8 with an SD of 8.7 over the 18 clusters (40.3 and 5.3 over the 16), and r of about
+    0.02 over the 16 (0.27 over the 18), so the printed mean fits all 18 and the printed r fits the
+    16. The test of absence is therefore judged on the 16, and the mean may match under either
+    reading. The number of clusters between 27 and 55 degrees (the range widened by 10%) is
+    reported.
 - id: fig2b-duration-falls-with-speed
   statement: Among the rapid rotation clusters, average segment duration decreases as net angular speed
     increases (r = -0.86).
@@ -510,12 +523,15 @@ claims:
   data: with_inputs
   depends_on:
   - cluster-identity-link
-  criterion: Clusters and their categories are those of cluster-identity-link (S6 Table for the category
-    of each cluster). Continuous wavelet transform with Morlet wavelets, 1 to 20 Hz, 20 sub-octaves,
-    computed with WaveletComp (S1 Text 2.7); per segment the median magnitude over time, then the average
-    over the cluster's segments (Fig 3C legend). Reproduced when in both clusters the spectrum of anG,z
-    peaks inside 5 to 7 Hz widened by 10% (4.5 to 7.7 Hz) and is the largest of the three anG axes at
-    its peak, as in Fig 3C; partially when that holds for cluster 46 only, the one the figure shows.
+  criterion: Clusters and their categories are those of cluster-identity-link (S6 Table for the
+    category of each cluster). Continuous wavelet transform with Morlet wavelets, 1 to 20 Hz, 20
+    sub-octaves, computed with WaveletComp (S1 Text 2.7); per segment the median magnitude over
+    time, then the average over the cluster's segments (Fig 3C legend). The legend says
+    log-magnitude, while the axes of the figure run from 0 on a linear scale; readings, the average
+    of the magnitudes or of their logarithms. Reproduced when in both clusters the spectrum of anG,z
+    peaks inside 5 to 7 Hz widened by 10% (4.5 to 7.7 Hz) and is the largest of the three anG axes
+    at its peak, as in Fig 3C; partially when that holds for cluster 46 only, the one the figure
+    shows.
 - id: fig3d-sniffing-locomotion-10hz
   statement: Cluster 37 is a slow locomotor regime with power near 10 Hz in fore-aft non-gravitational
     acceleration and pitch angular velocity, the known signature of sniffing.
@@ -535,10 +551,12 @@ claims:
     value: 10
     tolerance: 1
     unit: Hz
-  criterion: Clusters and their categories are those of cluster-identity-link (S6 Table for the category
-    of each cluster). Continuous wavelet transform with Morlet wavelets, 1 to 20 Hz, 20 sub-octaves,
-    computed with WaveletComp (S1 Text 2.7); per segment the median magnitude over time, then the average
-    over the cluster's segments (Fig 3C legend). Reproduced when both peaks are within tolerance and
+  criterion: Clusters and their categories are those of cluster-identity-link (S6 Table for the
+    category of each cluster). Continuous wavelet transform with Morlet wavelets, 1 to 20 Hz, 20
+    sub-octaves, computed with WaveletComp (S1 Text 2.7); per segment the median magnitude over
+    time, then the average over the cluster's segments (Fig 3C legend). The legend says
+    log-magnitude, while the axes of the figure run from 0 on a linear scale; readings, the average
+    of the magnitudes or of their logarithms. Reproduced when both peaks are within tolerance and
     these axes have the largest peak of their sensor, partially when one is.
 - id: fig3e-sniffing-locomotion-pitch
   statement: In mobile olfactory exploration (cluster 37) the head is pitched down by about 40 degrees,
@@ -570,14 +588,16 @@ claims:
   data: with_inputs
   depends_on:
   - cluster-identity-link
-  criterion: Clusters and their categories are those of cluster-identity-link (S6 Table for the category
-    of each cluster). Per-segment average roll (roll = -arctan2(mu_y, mu_z), Methods) for clusters 46
-    and 13 pooled and for cluster 37 (Fig 3F). No test of bimodality is named; the claim is read from
-    2D histograms of pitch and roll. Open, bin width and smoothing; readings, (a) modes of the smoothed
-    2D histogram, (b) modes of a kernel density of roll alone with a standard bandwidth. Reproduced
-    when the first group has one mode on each side at 4.5 to 11 degrees (the range widened by 10%),
-    cluster 37 has one mode, and single sessions hold segments of both signs. Partially reproduced when
-    the modes lie elsewhere on both sides.
+  criterion: Clusters and their categories are those of cluster-identity-link (S6 Table for the
+    category of each cluster). Per-segment average roll (roll = -arctan2(mu_y, mu_z), Methods) for
+    clusters 46 and 13 pooled and for cluster 37 (Fig 3F). No test of bimodality is named; the claim
+    is read from 2D histograms of pitch and roll. Open, bin width and smoothing; readings, (a) modes
+    of the smoothed 2D histogram, (b) modes of a kernel density of roll alone with a standard
+    bandwidth. Reproduced when the first group has one mode on each side at 4.5 to 11 degrees (the
+    range widened by 10%), cluster 37 has one mode, and single sessions hold segments of both signs.
+    Fig 3F draws the modes near -4 and 8 degrees, so its left mode lies just outside the range in
+    the text; modes within 1 degree of the drawn ones also count as reproduced, and the notes say
+    which source they match. Partially reproduced when the modes lie elsewhere on both sides.
 - id: locomotion-roll-follows-turning
   statement: During rapid locomotion head roll correlates weakly with net azimuthal speed (r = 0.15),
     the head tilting toward the inside of the curve.
@@ -735,13 +755,15 @@ claims:
     value: 4
     tolerance: 0.4
     unit: Hz
-  criterion: Clusters and their categories are those of cluster-identity-link (S6 Table for the category
-    of each cluster). Continuous wavelet transform with Morlet wavelets, 1 to 20 Hz, 20 sub-octaves,
-    computed with WaveletComp (S1 Text 2.7); per segment the median magnitude over time, then the average
-    over the cluster's segments (Fig 3C legend). Cluster 17 is the paper's example. Reproduced when
-    its anG,x spectrum peaks within tolerance and a second, smaller peak lies at 7.2 to 8.8 Hz; partially
-    when only the first holds. The text calls the signatures of clusters 17, 43, 45 and 30 characteristic
-    without a measure; their peaks are reported.
+  criterion: Clusters and their categories are those of cluster-identity-link (S6 Table for the
+    category of each cluster). Continuous wavelet transform with Morlet wavelets, 1 to 20 Hz, 20
+    sub-octaves, computed with WaveletComp (S1 Text 2.7); per segment the median magnitude over
+    time, then the average over the cluster's segments (Fig 3C legend). The legend says
+    log-magnitude, while the axes of the figure run from 0 on a linear scale; readings, the average
+    of the magnitudes or of their logarithms. Cluster 17 is the paper's example. Reproduced when its
+    anG,x spectrum peaks within tolerance and a second, smaller peak lies at 7.2 to 8.8 Hz;
+    partially when only the first holds. The text calls the signatures of clusters 17, 43, 45 and 30
+    characteristic without a measure; their peaks are reported.
 - id: fig6a-hmm-16-states
   statement: A categorical hidden Markov model of the cluster sequence is best with 16 states.
   source: Results, Behavioral patterns can be unveiled from cluster sequences, paragraph 1; Methods,
@@ -1012,14 +1034,15 @@ claims:
     before L-DOPA administration (Fig 7C).
   depends_on:
   - mouse-gmm-33-clusters
-  criterion: SUSM is the mean log-likelihood of an animal's segments under the sham mixture; each sham
-    mouse is scored with a model trained on the other three (Methods, Score under a sham model). Weeks
-    2 to 4, sham (n = 4) against PD (n = 12). The test of the legend, an unpaired t-test with Bonferroni
-    correction, has no asterisk for this comparison in Fig 7C. Reproduced when it is not significant
-    at 0.05 and the PD mean or median is below the sham one; partially when it is not significant but
-    PD is not lower. In the drawn box plot the PD median looks higher than the sham median, against
-    the text, so the direction is reported in full. The S2 Data file of the paper prints each animal's
-    SUSM.
+  criterion: SUSM is the mean log-likelihood of an animal's segments under the sham mixture; each
+    sham mouse is scored with a model trained on the other three, and PD mice, before and under
+    L-DOPA, with the single model trained on all sham mice (Methods, Score under a sham model).
+    Weeks 2 to 4, sham (n = 4) against PD (n = 12). The test of the legend, an unpaired t-test with
+    Bonferroni correction, has no asterisk for this comparison in Fig 7C. Reproduced when it is not
+    significant at 0.05 and the PD mean or median is below the sham one; partially when it is not
+    significant but PD is not lower. In the drawn box plot the PD median looks higher than the sham
+    median, against the text, so the direction is reported in full. The S2 Data file of the paper
+    prints each animal's SUSM.
 - id: fig7c-susm-falls-after-ldopa
   statement: L-DOPA lowers the score under the sham model of PD mice well below its value before injection
     and below that of sham mice.
@@ -1053,13 +1076,16 @@ claims:
     n: 12 PD and 4 sham mice
   depends_on:
   - mouse-gmm-33-clusters
-  criterion: SUSM is the mean log-likelihood of an animal's segments under the sham mixture; each sham
-    mouse is scored with a model trained on the other three (Methods, Score under a sham model). SUSM
+  criterion: SUSM is the mean log-likelihood of an animal's segments under the sham mixture; each
+    sham mouse is scored with a model trained on the other three, and PD mice, before and under
+    L-DOPA, with the single model trained on all sham mice (Methods, Score under a sham model). SUSM
     per 10-min bin, from 10 min before to 60 min after injection, weeks 5 and 6 (Fig 7 legend). The
-    bins with asterisks are read from Fig 7C. Reproduced when both tests are significant after Bonferroni
-    correction at 0.05 with PD lower in all five bins from 10 to 60 min, partially when in at least
-    three. Open, the number of comparisons in the correction (readings, six bins after injection, or
-    all seven) and whether weeks 5 and 6 are pooled before or after averaging (both are readings).
+    value before injection in the paired test is taken as the bin from 10 to 0 min before it, the
+    only bin before injection in these sessions. The bins with asterisks are read from Fig 7C.
+    Reproduced when both tests are significant after Bonferroni correction at 0.05 with PD lower in
+    all five bins from 10 to 60 min, partially when in at least three. Open, the number of
+    comparisons in the correction (readings, six bins after injection, or all seven) and whether
+    weeks 5 and 6 are pooled before or after averaging (both are readings).
 - id: pd-ipsiversive-rotations
   statement: Before L-DOPA, PD mice turn mildly toward the lesion side (-1.73 turns per minute against
     -0.12 in sham mice).
@@ -1119,13 +1145,15 @@ claims:
   - quantity: correlation of turns per minute and SUSM
     value: -0.89
     tolerance: 0.089
-  criterion: SUSM is the mean log-likelihood of an animal's segments under the sham mixture; each sham
-    mouse is scored with a model trained on the other three (Methods, Score under a sham model). Turns
-    per minute from the Earth-vertical component of angular velocity (S1 Text 2.4), positive for contraversive
-    turns (Fig 7D legend; the lesion is on the left). Pearson correlation of the linear regression over
-    the 12 PD mice, 10 to 60 min after injection (Fig 7D legend). Fig 7D itself prints r = -0.88 and
-    p = 1.5e-4, which is within tolerance of the text's value. Reproduced when r is within tolerance
-    and p < 0.05, partially when r is negative and significant.
+  criterion: SUSM is the mean log-likelihood of an animal's segments under the sham mixture; each
+    sham mouse is scored with a model trained on the other three, and PD mice, before and under
+    L-DOPA, with the single model trained on all sham mice (Methods, Score under a sham model).
+    Turns per minute from the Earth-vertical component of angular velocity (S1 Text 2.4), positive
+    for contraversive turns (Fig 7D legend; the lesion is on the left). Pearson correlation of the
+    linear regression over the 12 PD mice, 10 to 60 min after injection (Fig 7D legend). Fig 7D
+    itself prints r = -0.88 and p = 1.5e-4, which is within tolerance of the text's value.
+    Reproduced when r is within tolerance and p < 0.05, partially when r is negative and
+    significant.
 - id: fig7e-pre-treatment-susm-predicts-rotations
   statement: The score under the sham model before treatment predicts how much PD mice turn under L-DOPA
     (r = -0.71).
@@ -1145,12 +1173,14 @@ claims:
   - quantity: correlation of SUSM in weeks 2 to 4 and turns per minute after L-DOPA
     value: -0.71
     tolerance: 0.071
-  criterion: SUSM is the mean log-likelihood of an animal's segments under the sham mixture; each sham
-    mouse is scored with a model trained on the other three (Methods, Score under a sham model). Turns
-    per minute from the Earth-vertical component of angular velocity (S1 Text 2.4), positive for contraversive
-    turns (Fig 7D legend; the lesion is on the left). Pearson correlation over the 12 PD mice between
-    SUSM in weeks 2 to 4 and turns 10 to 60 min after injection (Fig 7E legend). Fig 7E prints p = 9.9e-3.
-    Reproduced when r is within tolerance and p < 0.05, partially when r is negative and significant.
+  criterion: SUSM is the mean log-likelihood of an animal's segments under the sham mixture; each
+    sham mouse is scored with a model trained on the other three, and PD mice, before and under
+    L-DOPA, with the single model trained on all sham mice (Methods, Score under a sham model).
+    Turns per minute from the Earth-vertical component of angular velocity (S1 Text 2.4), positive
+    for contraversive turns (Fig 7D legend; the lesion is on the left). Pearson correlation over the
+    12 PD mice between SUSM in weeks 2 to 4 and turns 10 to 60 min after injection (Fig 7E legend).
+    Fig 7E prints p = 9.9e-3. Reproduced when r is within tolerance and p < 0.05, partially when r
+    is negative and significant.
 - id: fig8a-overused-clusters
   statement: PD mice overuse two clusters before L-DOPA, immobility and slow sniffing locomotion with
     ipsiversive turns, and five others under L-DOPA, all with contraversive movements.
@@ -1188,3 +1218,72 @@ claims:
     the lesion side (Fig 8E legend). No test is named. Reproduced when the median is below the sham
     one before L-DOPA and above it under L-DOPA, with opposite signs in the two phases; partially when
     only one shift holds.
+- id: s12g-category-purity
+  statement: At the level of behavioral categories, DISSeCT has purity scores comparable to or higher
+    than those of Keypoint-MoSeq for idle, grooming and orienting.
+  source: Results, Comparison with video-based behavioral analysis, paragraph 2; S12G Fig
+  quote: with DISSeCT achieving comparable or higher scores than KpMS for the “idle”, “grooming”, and
+    “orienting” categories (S12G Fig)
+  depends_on:
+  - cluster-identity-link
+  - s12b-kpms-fewer-syllables
+  criterion: Each category takes the clusters or syllables whose dominant label among their top 100
+    is that category, and its purity is computed on the pooled labels of these segments or instances,
+    from the top 100 per cluster or syllable and from the random selection (S12G legend). Reproduced
+    when, for all three categories and in both selections, DISSeCT is higher or lower by no more than
+    10%, the deviation drawn in S12E; partially when this holds for two categories or one selection.
+    Comparable has no value in the paper, so the 10% is an assumption. Needs the observer's labels of
+    clusters and syllables, or the videos.
+- id: s12-category-granularity
+  statement: DISSeCT divides idle, grooming, rearing and orienting into more clusters than Keypoint-MoSeq
+    has syllables for them, while Keypoint-MoSeq finds more locomotion syllables.
+  source: Results, Comparison with video-based behavioral analysis, paragraph 2; S12C and S12D Fig
+  quote: DISSeCT subdivided the “idle”, “grooming”, “rearing”, and “orienting” categories into more
+    clusters, whereas KpMS identified a greater number of “locomotion” syllables
+  depends_on:
+  - cluster-identity-link
+  - s12b-kpms-fewer-syllables
+  criterion: The category of a cluster or syllable is the dominant label among its top 100 segments
+    or instances (S12G legend), for syllables above 5% of the recording time (Methods, Inspection and
+    labeling). S6 Table gives 3 idle, 14 grooming, 12 rearing, 12 orienting and 4 locomotion clusters;
+    the text gives no counts of syllables. Reproduced when DISSeCT has more in the first four categories
+    and fewer in locomotion, partially when locomotion and at least two of the four hold. Needs the
+    observer's labels of the syllables, or the videos.
+checks:
+- date: '2026-12-22'
+  kind: agent
+  model: claude-opus-5-6
+  ready: true
+  changes:
+  - fig1c-outliers-wet-dog-shakes, criterion, added that the outlier bar of Fig 1C (about 8%
+    immobility and 9% vigorous, read by eye) disagrees with the 17% and 21% of the Methods, and how
+    a match to the bar is judged.
+  - fig2b-constant-rotation-angle, criterion, the file favored 16 clusters for both numbers; points
+    read by eye from Fig 2B show the mean of 42.8 fits all 18 and r = 0.033 fits the 16, so the test
+    of absence is judged on the 16.
+  - fig3c-rapid-locomotion-step-rhythm, fig3d-sniffing-locomotion-10hz and fig5c-body-licking-4hz,
+    criterion, the legend says log-magnitude and the file did not; both averages are now readings
+    because the drawn axes look linear.
+  - fig3f-roll-bimodal-in-rapid-locomotion, criterion, Fig 3F draws the left mode near -4 degrees,
+    outside the 5 to 10 of the text, so the paper's own figure would have failed; modes at the drawn
+    places now count too. The 1 degree margin is the checker's.
+  - fig7c-susm-similar-before-ldopa, fig7c-susm-falls-after-ldopa, fig7d-rotations-track-susm and
+    fig7e-pre-treatment-susm-predicts-rotations, criterion, added that PD mice are scored with the
+    single model trained on all sham mice (Methods, Score under a sham model); only the scoring of
+    sham mice was given.
+  - fig7c-susm-falls-after-ldopa, criterion, named the bin that serves as the value before
+    injection, which was left unsaid.
+  - s2-cpd-beats-fixed-windows, criterion, said what the two expected shares are for, as the rule
+    for the outcome did not use them.
+  - s12g-category-purity and s12-category-granularity, new claims, two comparisons with
+    Keypoint-MoSeq stated in the Results had no claim.
+  - Header, added the inconsistencies found at the check.
+  - Checker message on fig7d-rotations-track-susm, confirmed by reading; the text prints p =
+    9.0×10–5 and the checker looks for 9×10-5.
+  - Not settled, S1 to S14 Figs and S1 and S2 Data were not supplied, so claims on them were checked
+    against legends and text only.
+  - Not settled, which outlier percentages are right (Methods or Fig 1C), whether seven or eight
+    clusters have a high sniffing score, and the direction of the small SUSM difference before
+    L-DOPA (text against Fig 7C).
+  - Not settled, whether data_example in the code release covers all recordings; it was not opened,
+    and the claims on numbered clusters rest on it.
