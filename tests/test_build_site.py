@@ -841,8 +841,8 @@ def test_the_about_page_names_the_archives_draws_the_steps_and_points_authors_an
 
 def test_the_bar_is_the_sites_and_the_registrys_pages_have_a_bar_of_their_own(built):
     """The bar has the registry, the method, the menu "Encore for" and one filled button, "Contact us". The
-    registry's pages carry a second bar with its lists, and Pipeline, the maintainers' page, is at its far end and
-    in the foot, not in the bar."""
+    registry's pages carry a second bar with its lists. Pipeline, the maintainers' page, is linked from the foot
+    and the method, and is in neither bar."""
     data, out = built
     home = (out / "index.html").read_text()
     bar = home[home.index('<nav class="top"'):home.index("</nav>")]
@@ -862,7 +862,7 @@ def test_the_bar_is_the_sites_and_the_registrys_pages_have_a_bar_of_their_own(bu
     assert "background:var(--text);color:var(--surface)" in wide[wide.index("nav.top a.tab.cta{"):]
     assert "button.navtoggle{display:none}" in wide and "nav.top.open .tabrow{display:flex}" in css
     # On a page of the registry the bar's Registry tab is lit, and the second bar marks the page itself.
-    for path, label, root in (("registry", "Overview", "../"), ("papers", "Papers", "../"), ("pipeline", "Pipeline", "../")):
+    for path, label, root in (("registry", "Overview", "../"), ("papers", "Papers", "../")):
         page = (out / path / "index.html").read_text()
         top = page[page.index('<nav class="top"'):page.index("</nav>")]
         sub = page[page.index('<nav class="regnav"'):]
@@ -871,7 +871,7 @@ def test_the_bar_is_the_sites_and_the_registrys_pages_have_a_bar_of_their_own(bu
         assert re.search(rf'<a href="{re.escape(root)}{path}/" aria-current="page">{label}', sub)
         assert sub.count("aria-current") == 1
         assert [h for h in re.findall(r'<a href="([^"]*)"', sub)] == [
-            f"{root}registry/", f"{root}datasets/", f"{root}papers/", f"{root}authors/", f"{root}pipeline/"]
+            f"{root}registry/", f"{root}datasets/", f"{root}papers/", f"{root}authors/"]
     paper = next(q for q in site.papers_of(data) if q["attempts"])
     assert 'class="regnav"' in (out / "papers" / paper["key"] / "index.html").read_text()
     for path in ("method", "journals", "institutions", "funders"):
@@ -1052,6 +1052,28 @@ def test_the_method_page_keeps_its_steps_in_one_column():
     # steps sit in one column beside the diagram, so its own rule has to say so.
     css = (site.ROOT / "tools" / "site_assets" / "app.css").read_text()
     assert ".about .steps{display:block;" in css
+
+def test_what_the_audience_pages_share_is_said_once_in_the_builder_and_in_full_on_the_method_page(built):
+    """The pages for institutions, funders, authors and archives give the same middle step and the same limits, from
+    one constant each, and link the method for the detail."""
+    _, out = built
+    method = (out / "method" / "index.html").read_text()
+    assert 'id="limits"' in method and "respond to it" in method
+    for path in ("institutions", "funders", "labs", "archives"):
+        page = (out / path / "index.html").read_text()
+        assert html.escape(site.CHECK_STEP) in page and site.LIMITS_HTML in page, path
+        assert 'href="../method/"' in page[page.index("<header"):page.index("<footer>")], path
+
+
+def test_the_caveat_is_in_the_foot_only_where_the_page_does_not_say_it(built):
+    data, out = built
+    note = "is not a judgement of the paper"
+    for path in ("", "registry", "method", "journals", "institutions", "funders", "labs", "archives"):
+        assert note not in (out / path / "index.html").read_text(), path
+    paper = next(q for q in site.papers_of(data) if q["attempts"])
+    for path in (f'papers/{paper["key"]}', "papers", "datasets"):
+        assert note in (out / path / "index.html").read_text(), path
+
 
 def test_the_institutions_page_is_for_decision_makers_and_gives_the_registrys_numbers(built):
     """The page for institutions is linked where the page for journals is. It is short and has no technical detail:
@@ -1317,13 +1339,13 @@ def test_the_funders_page_has_the_shape_of_the_institutions_page_and_names_no_fu
     assert "the notebooks that tested the paper's claims" in plain_text(benefits) and "reproduce" not in benefits
     policy = plain_text(main[main.index('id="policy"'):main.index('id="published"')])
     assert ("The policy we suggest is “before submitting a manuscript to a journal, run the check and respond to "
-            "every finding.” A lab responds") in policy
+            "every finding.”") in policy and '<a href="../institutions/#policy">how a lab responds</a>' in main
     privacy = plain_text(main[main.index('id="privacy"'):main.index('id="limits"')])
     assert "A lab's results before publication are private." in privacy
     assert "no agreement with a funder changes a public record" in privacy
     limits = plain_text(main[main.index('id="limits"'):main.index('id="contact"')])
     assert "The checks are made by AI agents, and agents make mistakes." in limits
-    assert "Authors can respond to an attempt" in limits and "The next attempt takes their response into account." in limits
+    assert '<a href="../method/#limits">Reading an outcome</a>' in main
 
     # The pilot says what exists and what is being built, and the page gives no prices and names no funder.
     pilot = plain_text(main[main.index('id="contact"'):])
@@ -1436,9 +1458,7 @@ def test_the_page_for_authors_and_labs_leads_to_the_check_and_to_their_papers_in
     assert "the model's provider receives what the agents read of the paper and the data" in text
     institutions = plain_text((out / "institutions" / "index.html").read_text())
     for sentence in ("The checks are made by AI agents, and agents make mistakes.",
-                     "A finding is a question for the lab to answer, not a verdict on the paper.",
-                     "Authors can respond to an attempt, to clarify a point or to correct the agent where it made a mistake.",
-                     "The next attempt takes their response into account."):
+                     "A finding is a question for the lab to answer, not a verdict on the paper."):
         assert sentence in text and sentence in institutions
     assert "pilot" not in text.lower() and "being built" not in text
     assert not re.search(r"[$€£]|\bUSD\b|\bpric", text, re.I)
@@ -1509,7 +1529,6 @@ def test_the_page_for_archives_has_the_check_in_review_the_registrys_data_and_th
     assert (use_protocol.PROTOCOL / "docs" / "outside-runs.md").is_file()
     limits = plain_text(main[main.index('id="limits"'):])
     assert "The checks are made by AI agents, and agents make mistakes." in limits
-    assert "The next attempt takes their response into account." in limits
     assert "pilot" not in text.lower() and "being built" not in text
     assert not re.search(r"[$€£]|\bUSD\b|\bpric", text, re.I) and len(text.split()) < 600
     house_style(main)
