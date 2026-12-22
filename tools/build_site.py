@@ -43,7 +43,8 @@ rows; filters, search, sort and page are kept in the URL, so every view is a
 link. Dataset pages are complete HTML and need no JavaScript.
 
 The trust tier of an attempt is derived from its verifications: the latest
-verification decides, and it counts only if it agrees with every outcome.
+verdict on each claim decides. An attempt is verified when every verdict agrees
+with its outcome, and disputed when every claim was reviewed and one does not.
 
 `--demo N` builds from N made-up attempts on real targets, to see and test the
 site at scale. A demo build says so on every page; never publish one.
@@ -150,6 +151,7 @@ BLOCKED_BY = {
 }
 TIERS = {
     "runs": "Runs in CI, not yet cross-checked",
+    "disputed": "Cross-checked, with an outcome in dispute",
     "agent_verified": "Cross-checked by a second AI agent",
     "human_verified": "Reviewed by a person",
     "author_endorsed": "Endorsed by a paper author",
@@ -158,7 +160,10 @@ TIERS = {
 # what the lists show (list.js, check, has the same words).
 HUMAN_TIERS = {"human_verified", "author_endorsed"}
 TIER_PENDING = "Not yet cross-checked"
-TIER_SHORT = {"agent_verified": "AI cross-checked", "human_verified": "Reviewed by a person",
+TIER_DISPUTED = "Cross-checked, outcome disputed"
+# The tiers of an attempt whose every outcome a verifier agreed with. Only these count for a badge.
+VERIFIED_TIERS = ("agent_verified", "human_verified", "author_endorsed")
+TIER_SHORT = {"disputed": TIER_DISPUTED, "agent_verified": "AI cross-checked", "human_verified": "Reviewed by a person",
               "author_endorsed": "Endorsed by an author"}
 FINDING_KINDS = {
     "metadata_error": "Metadata error",
@@ -228,7 +233,7 @@ def tier_of(attempt: dict) -> str:
             verdicts[result["claim"]] = (bool(result.get("agrees")), verification["kind"])
     claims = {o["claim"] for o in attempt["outcomes"]}
     if not claims or not all(verdicts.get(claim, (False, None))[0] for claim in claims):
-        return "runs"
+        return "disputed" if claims and claims <= verdicts.keys() else "runs"
     tiers = [VERIFICATION_TIER.get(verdicts[claim][1], "runs") for claim in claims]
     return min(tiers, key=list(TIERS).index)
 
@@ -688,7 +693,7 @@ def demo(data: dict, n: int, seed: int = 1) -> dict:
                 if outcome != "blocked" else [],
                 "disagreed": rng.random() < 0.08,
             })
-        tier = rng.choices(list(TIERS), (3, 6, 2, 1))[0]
+        tier = rng.choices(list(TIERS), (3, 1, 6, 2, 1))[0]
         date = (datetime.date(2026, 10, 13) + datetime.timedelta(days=rng.randint(0, 200))).isoformat()
         attempts.append({
             "id": f"{split_key(t['key'])[1]}-demo-01", "dataset": {"archive": "dandi", "id": split_key(t["key"])[1], "version": "draft"},
@@ -970,7 +975,7 @@ def pipeline_rows(data: dict) -> list[dict]:
             "attempt": ("deprecated", "rerun due") if deprecated_on
             else ("done", atts[-1]["date"]) if atts else ("todo", ""),
             "questions": ("todo", f"{open_q} open") if open_q else ("none", ""),
-            "verified": ("done", "") if atts and all(a["tier"] != "runs" for a in atts)
+            "verified": ("done", "") if atts and all(a["tier"] in VERIFIED_TIERS for a in atts)
             else ("todo", "") if atts else ("none", ""),
         }
         nxt = next((label for key, label in PIPELINE_STEPS if state[key][0] in ("todo", "waiting", "deprecated")), "")
@@ -1066,7 +1071,7 @@ def paper_pipeline_rows(data: dict) -> list[dict]:
             else ("done", p["date"]) if need and covered == set(need)
             else ("todo", f"{len(covered)} of {len(need)} datasets") if covered else ("todo", ""),
             "questions": ("todo", f"{open_q} open") if open_q else ("none", ""),
-            "verified": ("done", "") if live and all(a["tier"] != "runs" for a in live)
+            "verified": ("done", "") if live and all(a["tier"] in VERIFIED_TIERS for a in live)
             else ("todo", "") if live else ("none", ""),
         }
         folders = [dir_of(k) for k in p["datasets"]]
@@ -1540,7 +1545,7 @@ def badge_of(data: dict, key: str) -> dict | None:
     has checked. None when that is nothing, so that a dataset has a badge only when there is something to say."""
     per: dict = {}
     for a in current_attempts(data).get(key, []):
-        if a.get("deprecated") or a["tier"] == "runs":
+        if a.get("deprecated") or a["tier"] not in VERIFIED_TIERS:
             continue
         n = outcome_counts(a)["reproduced"]
         if n:
@@ -1571,7 +1576,7 @@ def author_badge(data: dict, author: dict) -> dict | None:
     AI verifier has checked), over all their papers in the registry. None when that is nothing."""
     papers = []
     for q in author["papers"]:
-        n = sum(outcome_counts(a, "paper")["reproduced"] for a in q["live"] if a["tier"] != "runs")
+        n = sum(outcome_counts(a, "paper")["reproduced"] for a in q["live"] if a["tier"] in VERIFIED_TIERS)
         if n:
             papers.append({"doi": q["doi"], "key": q["key"], "byline": q["byline"], "title": q["title"],
                            "reproduced": n, "url": SITE_URL + f'papers/{q["key"]}/'})
@@ -1690,7 +1695,7 @@ def paper_badge(data: dict, q: dict) -> dict | None:
     """A paper's badge (docs/badges.md): how many of its findings were reproduced, counted as a dataset's badge
     counts them (claims on its datasets, reproduced in full, in current attempts an independent verifier has
     checked). None when that is nothing."""
-    total = sum(outcome_counts(a, "paper")["reproduced"] for a in q["live"] if a["tier"] != "runs")
+    total = sum(outcome_counts(a, "paper")["reproduced"] for a in q["live"] if a["tier"] in VERIFIED_TIERS)
     if not total:
         return None
     text = f'{total} finding{"" if total == 1 else "s"} reproduced'
@@ -1974,8 +1979,8 @@ def deprecated_badge() -> str:
 
 
 def tier_badge(tier: str, href: str | None = None) -> str:
-    checked = tier != "runs"
-    text = ("✓ " if tier in HUMAN_TIERS else "") + (TIERS[tier] if checked else TIER_PENDING)
+    checked = tier in VERIFIED_TIERS
+    text = ("✓ " if tier in HUMAN_TIERS else "") + (TIER_PENDING if tier == "runs" else TIERS[tier])
     css = "tier" + ("" if checked else " pending")
     return f'<a class="{css}" href="{e(href)}">{e(text)}</a>' if href else f'<span class="{css}">{e(text)}</span>'
 
@@ -2387,6 +2392,8 @@ def quiet_tier(tier: str) -> str:
     tier on hover, with a check mark only where a person did; the exception, not yet cross-checked, spelled out."""
     if tier == "runs":
         return f'<span class="tier pending">{TIER_PENDING}</span>'
+    if tier == "disputed":
+        return f'<span class="tier pending" title="{e(TIERS[tier])}">{TIER_DISPUTED}</span>'
     mark = '<span aria-hidden="true">✓</span> ' if tier in HUMAN_TIERS else ""
     return f'<span class="verified" title="{e(TIERS[tier])}">{mark}{TIER_SHORT[tier]}</span>'
 
@@ -2419,7 +2426,7 @@ def attempt_row(a: dict, root: str, share: bool = False, paper: dict | None = No
 
 def most_reproduced(attempts: list[dict], n: int = 6) -> list[dict]:
     """The verified attempts with the largest share of claims reproduced, then the most claims reproduced."""
-    ranked = [a for a in attempts if not a.get("deprecated") and a["tier"] != "runs"
+    ranked = [a for a in attempts if not a.get("deprecated") and a["tier"] in VERIFIED_TIERS
               and sum(outcome_counts(a).values()) >= TOP_MIN_CLAIMS]
     return sorted(ranked, key=lambda a: (-reproduced_share(outcome_counts(a)), -outcome_counts(a)["reproduced"],
                                          a["key"]))[:n]
@@ -2554,7 +2561,7 @@ def page_overview(data: dict) -> str:
     attempts = [a for atts in current.values() for a in atts]
     counts = outcome_counts(attempts)
     in_queue = data["queue_counts"]["with_a_paper"]
-    verified = sum(1 for atts in current.values() if weakest_tier(atts) != "runs")
+    verified = sum(1 for atts in current.values() if weakest_tier(atts) in VERIFIED_TIERS)
     n_papers = sum(1 for q in papers_of(data) if q["attempts"])
     tiles = [
         (f'{len(r["findings"]):,}', "findings about the data", "../datasets/"),
@@ -3858,15 +3865,16 @@ def api_vocabularies() -> list[dict]:
     it has them, so a value the builder writes is one the page explains (the tests check both against the schemas)."""
     about = {k: "about the paper" if k in ABOUT_PAPER else "about the data" for k in FINDING_KINDS}
     by_tier = {tier: kind for kind, tier in VERIFICATION_TIER.items()}
-    tier_note = {"runs": "No verification has agreed with every outcome yet."}
+    tier_note = {"runs": "No verification has reviewed every claim yet.",
+                 "disputed": "Every claim has been reviewed, and the latest verdict on at least one disagrees with its outcome."}
     return [
         {"def": "outcome", "title": "Outcomes", "fields": "<code>outcome</code>, and the keys of every <code>outcome_counts</code>",
          "values": {k: OUTCOME_MEANS[k] for k in OUTCOMES}},
         {"def": "blocked_by", "title": "Blocked reasons", "fields": "<code>blocked_by</code>",
          "values": {k: BLOCKED_MEANS[k] for k in BLOCKED_BY}},
         {"def": "tier", "title": "Verification tiers", "fields": "<code>tier</code>",
-         "values": {k: f"{label}. " + tier_note.get(k, "The latest verification is of kind "
-                                                    f"<code>{by_tier.get(k)}</code> and agrees with every outcome.")
+         "values": {k: f"{label}. " + tier_note.get(k, "The latest verdicts are of kind "
+                                                    f"<code>{by_tier.get(k)}</code> or stronger, and agree with every outcome.")
                     for k, label in TIERS.items()}},
         {"def": "finding_kind", "title": "Finding kinds", "fields": "<code>kind</code> of a finding",
          "values": {k: f"{label}. A finding of this kind is {about[k]}, unless its record says otherwise."
@@ -4017,7 +4025,7 @@ def api_example(data: dict) -> dict | None:
                           and re.fullmatch(r"[\w.-]+", o["claim"])), None)
             orcid = next((p["orcid"] for p in (authors_of(data, q["doi"]) if q else [])
                           if p.get("orcid") in people), None)
-            if (q and claim and orcid and not a.get("deprecated") and a["tier"] != "runs"
+            if (q and claim and orcid and not a.get("deprecated") and a["tier"] in VERIFIED_TIERS
                     and any(f.get("scope") != "fixed" for f in a["findings"])):
                 return {"key": key, "dataset": page_of(key).removeprefix("datasets/").rstrip("/"),
                         "label": dataset_label(key), "paper": q["key"], "byline": q["byline"], "attempt": a["id"],

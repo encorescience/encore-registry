@@ -115,9 +115,9 @@ function fold(text) {
     ? `<div class="small muted">${r.elsewhere} ${r.elsewhere === 1 ? 'claim' : 'claims'} on data outside the dataset, counted apart</div>`
     : '';
   const human = (k) => k === 'human_verified' || k === 'author_endorsed';
-  const tierShort = { agent_verified: 'AI cross-checked', human_verified: 'Reviewed by a person', author_endorsed: 'Endorsed by an author' };
+  const tierShort = { disputed: 'Cross-checked, outcome disputed', agent_verified: 'AI cross-checked', human_verified: 'Reviewed by a person', author_endorsed: 'Endorsed by an author' };
   const tier = (r) => r.tier
-    ? `<span class="tier${r.tier === 'runs' ? ' pending' : ''}">${esc(r.tier === 'runs' ? 'Not yet cross-checked' : (human(r.tier) ? '✓ ' : '') + label('tier', r.tier))}</span>` : '';
+    ? `<span class="tier${r.tier === 'runs' || r.tier === 'disputed' ? ' pending' : ''}">${esc(r.tier === 'runs' ? 'Not yet cross-checked' : (human(r.tier) ? '✓ ' : '') + label('tier', r.tier))}</span>` : '';
   // 38464.5 GB reads better as 38.5 TB, and 40982 files as 41k files (exact figure on hover).
   const size = (gb) => {
     const [v, unit] = gb >= 1000 ? [gb / 1000, 'TB'] : gb >= 1 ? [gb, 'GB'] : [gb * 1000, 'MB'];
@@ -134,6 +134,7 @@ function fold(text) {
   // (TIER_SHORT), with a check mark only where a person stands behind the check.
   const check = (r) => !r.tier ? ''
     : r.tier === 'runs' ? '<span class="tier pending">Not yet cross-checked</span>'
+    : r.tier === 'disputed' ? `<span class="tier pending" title="${esc(label('tier', r.tier))}">${tierShort.disputed}</span>`
     : `<span class="verified" title="${esc(label('tier', r.tier))}">${human(r.tier) ? '<span aria-hidden="true">✓</span> ' : ''}${tierShort[r.tier] || esc(label('tier', r.tier))}</span>`;
 
   const render = {

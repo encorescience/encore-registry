@@ -44,11 +44,11 @@ def test_a_later_round_that_reviews_only_some_claims_keeps_the_earlier_verdicts(
     attempt = {"outcomes": OUTCOMES, "verifications": [verification("agent", {"a"}), third]}
     assert site.tier_of(attempt) == "agent_verified"
     attempt["verifications"][1]["results"][0]["agrees"] = False
-    assert site.tier_of(attempt) == "runs"
+    assert site.tier_of(attempt) == "disputed"
     # A claim no round agreed on stays unverified, whatever a later round says of the others.
     attempt = {"outcomes": OUTCOMES, "verifications": [verification("agent", {"a"}),
                {"date": "2026-10-14", "kind": "agent", "results": [{"claim": "a", "agrees": True}]}]}
-    assert site.tier_of(attempt) == "runs"
+    assert site.tier_of(attempt) == "disputed"
 
 
 def test_the_tier_is_the_weakest_kind_among_the_rounds_that_decide():
@@ -60,7 +60,24 @@ def test_the_tier_is_the_weakest_kind_among_the_rounds_that_decide():
 def test_a_verification_that_disagrees_on_any_claim_does_not_count():
     attempt = {"outcomes": OUTCOMES,
                "verifications": [verification("agent", {"a", "b"}), verification("person", {"a"})]}
-    assert site.tier_of(attempt) == "runs"
+    assert site.tier_of(attempt) == "disputed"
+
+
+def test_an_attempt_is_disputed_only_when_every_claim_was_reviewed():
+    # Reviewed in part: the check is not finished, so it is not yet cross-checked, whatever its verdicts so far.
+    part = {"date": "2026-10-13", "kind": "agent", "results": [{"claim": "a", "agrees": False}]}
+    assert site.tier_of({"outcomes": OUTCOMES, "verifications": [part]}) == "runs"
+
+
+def test_a_disputed_attempt_says_it_was_cross_checked_and_counts_as_verified_nowhere():
+    assert "disputed" not in site.VERIFIED_TIERS and set(site.VERIFIED_TIERS) < set(site.TIERS)
+    # The least checked attempt decides for a paper: a disputed one ranks above one no verifier has read.
+    assert site.weakest_tier([{"tier": "agent_verified"}, {"tier": "disputed"}]) == "disputed"
+    assert site.weakest_tier([{"tier": "disputed"}, {"tier": "runs"}]) == "runs"
+    for badge in (site.tier_badge("disputed"), site.quiet_tier("disputed")):
+        assert "Cross-checked" in badge and "Not yet" not in badge and "disput" in badge and "pending" in badge
+    # The lists, which the browser draws, use the same words.
+    assert site.TIER_DISPUTED in (site.ASSETS / "list.js").read_text()
 
 
 def broken_links(root: Path) -> list[str]:
@@ -969,7 +986,7 @@ def test_the_home_page_says_what_encore_does_and_shows_the_registrys_own_numbers
     shown = site.home_example(data, attempts, papers)
     if shown:
         attempt, paper = shown
-        assert attempt["tier"] != "runs" and attempt["findings"]
+        assert attempt["tier"] in site.VERIFIED_TIERS and attempt["findings"]
         assert sum(1 for n in site.outcome_counts(attempt, "paper").values() if n) >= 2
         page = (out / "journals" / "index.html").read_text()
         card = page[page.index('<figure class="shot">'):page.index("</figure>")]
@@ -2442,7 +2459,7 @@ def test_a_dataset_has_a_badge_for_the_findings_reproduced_from_it_in_verified_a
         api = json.loads((out / "api" / f'{site.page_of(key).rstrip("/")}.json').read_text())
         row = next(r for r in json.loads((out / "data" / "datasets.json").read_text()) if r["id"] == key) if with_badge < 3 else None
         # Only claims on the dataset, reproduced in full, in a current attempt a verifier has checked.
-        counted = [a for a in attempts if not a.get("deprecated") and a["tier"] != "runs"]
+        counted = [a for a in attempts if not a.get("deprecated") and a["tier"] in site.VERIFIED_TIERS]
         total = sum(site.outcome_counts(a)["reproduced"] for a in counted)
         badge = site.badge_of(data, key)
         assert (badge is None) == (total == 0) and svg.is_file() == bool(total) and api["badge"] == badge
@@ -2514,7 +2531,7 @@ def test_a_paper_has_badges_and_a_json_file_of_its_results(built):
             continue
         api = json.loads(file.read_text())
         badge, every = site.paper_badge(data, q), site.paper_outcomes(data, q)
-        total = sum(site.outcome_counts(a, "paper")["reproduced"] for a in q["live"] if a["tier"] != "runs")
+        total = sum(site.outcome_counts(a, "paper")["reproduced"] for a in q["live"] if a["tier"] in site.VERIFIED_TIERS)
         counts = {k: (rows[key].get("counts") or {}).get(k, 0) for k in site.OUTCOMES}
         assert (badge is None) == (total == 0) and first.is_file() == bool(total)
         assert (every is None) == (sum(counts.values()) == 0) and line.is_file() == card.is_file() == bool(every)
@@ -2561,7 +2578,7 @@ def test_a_paper_has_badges_and_a_json_file_of_its_results(built):
 def test_a_badge_sums_the_papers_and_leaves_out_what_is_not_verified():
     data = site.collect()
     key = next(k for k, atts in site.current_attempts(data).items()
-               if len(atts) == 1 and atts[0]["tier"] != "runs" and not atts[0].get("deprecated")
+               if len(atts) == 1 and atts[0]["tier"] in site.VERIFIED_TIERS and not atts[0].get("deprecated")
                and site.outcome_counts(atts[0])["reproduced"] >= 2)
     first = site.current_attempts(data)[key][0]
     one = site.badge_of(data, key)
@@ -2588,7 +2605,7 @@ def test_a_person_has_a_badge_for_the_findings_of_their_papers_reproduced_in_ver
     with_badge = without = 0
     for orcid, author in site.author_index(data).items():
         badge = site.author_badge(data, author)
-        total = sum(site.outcome_counts(a, "paper")["reproduced"] for q in author["papers"] for a in q["live"] if a["tier"] != "runs")
+        total = sum(site.outcome_counts(a, "paper")["reproduced"] for q in author["papers"] for a in q["live"] if a["tier"] in site.VERIFIED_TIERS)
         svg = out / "badge" / "authors" / f"{orcid}.svg"
         assert (badge is None) == (total == 0) and svg.is_file() == bool(total) and rows[orcid]["badge"] == (badge or {}).get("text")
         if with_badge + without > 60 and badge and with_badge > 5 and without > 5:
