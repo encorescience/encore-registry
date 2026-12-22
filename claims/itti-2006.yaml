@@ -1,0 +1,608 @@
+# Claims for Itti (2006), Visual Cognition 14(4-8):959-984, on CRCNS eye-1.
+# Written by an agent (model "claude-opus-5-6", Claude Code, runner "GitHub Actions"), 2026-12-22,
+# protocol as stated in docs/protocol.md. The writer did not look at the dataset's data or files;
+# only its description on crcns.org (paper/eye-1.data-description.txt) was read.
+#
+# Text read: the version of record, as a text extraction of the publisher's PDF (PyMuPDF). The
+# extraction garbles "<" (as "B/"), ">=" (as "]/"), minus, degree and multiplication signs, so
+# Tables 1 and 2 and Figures 1, 3, 4 and 5 were read from the rendered PDF pages. The paper has
+# and cites no supplement.
+#
+# Code read: none. The paper links no code. It describes the model in outline and refers to Itti
+# et al. (1998, 2003), Itti & Koch (2000, 2001a, 2001b) for the implementation; those papers were
+# not supplied and were not read.
+#
+# Data the paper used (Methods, Human eye movement experiments).
+# - A subset of a larger set of 50 clips and eight subjects, each watching some of the clips, with
+#   four to six valid traces per clip. The subset is 15 clips (309 to 2083 frames each, 13,770
+#   frames in all, 7 min 37.0 s) and three traces per clip, 45 traces, 324,036 valid samples.
+# - Clips: outdoor scenes, video games, television news, commercials, sports and other content.
+#   Two clips were drawn at random from each category with at least two clips, except the last (14
+#   clips), and one synthetic clip was added, a coloured disk jumping over a static textured
+#   background. The paper does not list the 15 clips.
+# - Observers: the four who had watched the most clips, in alphabetical order; the first three
+#   traces of each clip were taken. The paper does not name them. Its counts of observers differ by
+#   place. Methods, paragraph 1, has eight observers watching the 15 clips and, two sentences on,
+#   stimuli presented to four subjects; the abstract has three observers, the number per clip.
+# - Display 640 x 480 pixels, 28 x 21 degrees, at 80 cm, 33.185 ms per frame. Task: follow the
+#   main actors and actions. Eye position at 240 Hz (ISCAN RK-464), nine-point calibration every
+#   five clips. The tracker started with a fixation cross that blinked for 1206 ms before the clip.
+# - Three traces per clip over 13,770 frames at 240 Hz come to about 329,000 samples (arithmetic
+#   of this reader), so about 98.5% were valid.
+#
+# Common method (the criteria say "the common method" for this). Each part is from the paper.
+# - Model (Methods, Baseline model). 12 features in five categories (colour, flicker, intensity,
+#   orientation, motion); dyadic pyramids with nine levels; centre scales 2, 3, 4 and
+#   centre-surround differences 3, 4, so six maps per feature and 72 in all; spatial competition
+#   within each feature and scale, then within each feature across scales, by one iteration of the
+#   method of Itti & Koch (2001b); maps summed into a saliency map at scale 4 (40 x 30 for 640 x 480
+#   input) of leaky integrators, time constant 500 ms, simulated in steps of 0.1 ms.
+# - Variants. NS.NF, raw frames. NS.F, each frame foveated at the current eye position by
+#   interpolating across four levels of a Gaussian pyramid (9 x 9 kernel), the level being K times
+#   the 3/4-chamfer distance to a disc of 2 degrees diameter at the eye (Methods, Foveation,
+#   equations 1 and 2). S.F, the frame pasted into the screen area of a 2048 x 1400 photograph of
+#   the room and monitor, cropped to 1024 x 768 centred at the eye, then foveated (Methods, Input
+#   shifting and embedding; Figure 3).
+# - Sampling (Results, paragraphs 1 to 3). At every 240 Hz eye sample, the value at the eye, at one
+#   uniformly random location, and the maximum and average over the sampling area. That area is the
+#   video display minus a border of three map pixels (48 video pixels). Figure 4 draws it for all
+#   three variants and the human-derived model. In S.F it is cut where the display leaves the
+#   field of view (Results, below Table 2).
+# - Metric (Results, equation 3). (Fmax(t) - F(x,y,t)) / (Fmax(t) - Favg(t)), averaged over all
+#   samples of all traces. 0% is the maximum, 100% is chance.
+# - Tests. Nonparametric sign test over all samples, human against random at the same sample, and
+#   human against human between variants (Table 1). One-way ANOVA with model variant as the factor,
+#   3 x 324,036 values, F(2, 972105) (Table 2). The samples are not independent; a test on the 45
+#   per-trace means may be shown as a variant, never as the outcome.
+# - Direction of the sign tests. Table 1 prints only p. A sign test supports a difference in a claim
+#   only when most untied samples lie on the side of the difference in the means. When p is below the
+#   bound and most samples lie on the other side, the claim is at most partially reproduced. The
+#   share of samples on each side is always given.
+# Standard choices that cannot change an outcome: ties are dropped in the sign test, which is
+# two-sided; the random seed.
+#
+# Details the paper leaves open, with the readings it allows (the criteria cite them by name).
+# - [clips] Which 15 clips and 45 traces. (a) A selection that follows the paper's rule and meets
+#   its counts (15 clips with the jumping disk, shortest 309 and longest 2083 frames, 13,770 in
+#   all). If several do, more than one is drawn without looking at results and each is reported.
+#   (b) All clips and all traces of the 50-clip experiment, since the paper says the subset was
+#   taken for a reason that was "solely computational cost".
+# - [valid] Which samples are valid. The paper gives only the count. (a) All samples not marked as
+#   loss of tracking; (b) also leaving out blinks. Saccades stay in under both, as the paper
+#   measures at every eye position recorded.
+# - [onset] When the clip starts in a trace. The paper says 1206 ms after the tracker started; the
+#   dataset's description says to drop a number of samples given in each file. (a) The paper's
+#   1206 ms; (b) the number the dataset gives.
+# - [border] Eye samples inside the 48-pixel border, outside the sampling area. The paper does not
+#   say if they count. (a) Kept, with the maximum and average of the area; (b) left out. The area
+#   drawn in Figure 4a to 4c looks nearer four map pixels than three; the text's three is followed
+#   and four may be shown as a variant.
+# - [implementation] Details of the filters, of the competition and of the scaling of feature maps
+#   that the paper leaves to its references (Itti et al., 1998, 2003; Itti & Koch, 2000, 2001a,
+#   2001b). The reading is the model as those references describe it. The paper names no software and
+#   no version, and says the absolute numbers are highly dependent on implementation details. The
+#   toolkit named in the dataset's description (iNVT) is by the same laboratory but is not cited by
+#   the paper; what is taken from it where the references are silent is an assumption. The legend of
+#   Figure 1 also speaks of "across-feature competition", which the Methods do not describe; the
+#   Methods are followed.
+# - [feature maps] What is read as a "feature value". (a) The sum of a category's maps at scale 4
+#   after the competition, as it enters the saliency map; (b) the same after the 500 ms leaky
+#   integration that the saliency map has.
+# - [K] The foveation constant, not given. It is one constant. In Figure 2 the place b is
+#   interpolated from the two coarsest levels of the pyramid. Measured on the rendered page, b lies
+#   about 400 pixels (of a frame 640 wide) from the edge of the 2 degree disc, so the coarsest level
+#   is reached no nearer than that and, with four levels, no farther than about 600 pixels. The
+#   readings are (a) the coarsest level is reached at 400 pixels from the disc; (b) it is reached at
+#   530 pixels, the farthest that Figure 2 allows if the pyramid has the five levels it draws.
+#   Beyond that distance the coarsest level is used.
+# - [levels] The number of pyramid levels. The Methods say interpolation is "across four levels";
+#   Figure 2 draws five images, the input included. The Methods are followed (levels 0 to 3); five
+#   (levels 0 to 4) are shown as a variant.
+# - [refresh] How often the foveation and shift follow the eye. (a) At every 240 Hz sample, as
+#   measurements are taken for every eye position recorded (Methods, Comparing model predictions);
+#   (b) once per video frame, as the filter is applied "before processing each frame" (Figure 4
+#   legend).
+# - [photograph] S.F needs the photograph of the room, which the paper prints in Figure 3 (at
+#   reduced size and slightly brighter than used) and deposits nowhere that it names. Claims that
+#   use S.F are therefore data with_inputs.
+# The dataset's description offers saliency maps and per-saccade results of its own. By that
+# description they come from one software revision (9830), which this paper does not name, and the
+# results have one line per saccade, not one per eye sample, so they are not this paper's measure.
+#
+# Tolerances. On this metric 100% is chance, so 10% of the value would span chance and all three
+# variants. Human scores have a tolerance of 10% of their distance from 100%. Random scores have
+# 0.1 percentage points, since the values printed in Table 1 lie within 0.06 of 100. The paper
+# puts its conclusion "not in the absolute performance value of each model variant, but in the
+# comparison between the three variants" (Discussion, last paragraph); the claims that compare
+# variants are judged on order and test, and do not need the absolute values.
+schema_version: 2
+paper: doi:10.1080/13506280500195672
+claims:
+- id: valid-sample-count
+  statement: The analysis covers 15 video clips (13,770 frames) and 45 eye movement traces, which
+    give 324,036 valid eye position samples.
+  source: Results, paragraph on Table 1 after equation 3; clip and frame counts in Methods, Human
+    eye movement experiments, paragraph 1
+  quote: averaged over all video clips and observers (45 eye movement traces and a total of 324,036
+    valid eye position samples)
+  expected:
+  - quantity: valid eye position samples in the 45 traces
+    value: 324036
+    tolerance: 32404
+    unit: samples
+  - quantity: video frames in the 15 clips
+    value: 13770
+    tolerance: 15
+    unit: frames
+  criterion: The clips and traces are chosen by the rule in Methods, Human eye movement experiments
+    (two clips from each category with at least two, except the last, plus the jumping disk; the
+    four observers who watched the most clips, in alphabetical order; the first three traces of
+    each clip), with clips of 309 to 2083 frames. Reproduced when such a selection exists with both
+    counts within tolerance. The frame tolerance is one frame per clip, for differences between
+    video decoders. Open details are [clips] reading (a) only, [valid] and [onset] in the opening
+    comment.
+- id: gaze-stays-inside-display
+  statement: The recordings hold no instance of an observer looking outside the video display area
+    or right at its edges.
+  source: Results, paragraph 3 (random sampling area for the third variant)
+  quote: our human eye movement recordings contained no instance where the observers had looked
+    either outside or right at the edges of the monitor's video display area
+  criterion: A claim of absence for which the paper reports a count of zero and no test. The valid
+    240 Hz samples of the traces are compared with the 640 x 480 display (Methods). Reproduced when
+    no valid sample lies outside the display or at its edge, not reproduced when any does; the
+    number and share of such samples are given either way. The paper does not define "right at the
+    edges". The readings are (a) the outermost video pixel; (b) the outermost pixel of the saliency
+    map, 16 video pixels; (c) the three map pixels, 48 video pixels, that the paper then leaves out
+    of the sampling area. Open details are [clips], [valid] and [onset] in the opening comment.
+- id: table1-three-humans-predict-one
+  statement: A map made from the eye positions of three observers predicts the gaze of a fourth
+    with a score of 52.21%, against 100.02% for random locations, a practical lower bound for what
+    a model can reach.
+  source: Table 1, row Humans; Results, paragraph on the human-derived model after equation 3;
+    Figure 4d
+  quote: By sampling this human-derived saliency map along the gaze locations of a fourth observer,
+    we obtained a score of 52.21% for how well that fourth observer could have been predicted by
+    the other three
+  statistics:
+  - about: human against random samples, three humans predict one
+    test: nonparametric sign test
+    p: 1.0e-10
+    p_relation: "<"
+  expected:
+  - quantity: human score, three humans predict one
+    value: 52.21
+    tolerance: 4.78
+    unit: "%"
+  - quantity: random score, three humans predict one
+    value: 100.02
+    tolerance: 0.1
+    unit: "%"
+  criterion: The map holds three Gaussian blobs (standard deviation 0.7 degrees) that follow in real
+    time the eye positions of three observers of the clip (Results), with the temporal blurring of
+    the saliency map's own dynamics (Figure 4 legend; time constant 500 ms, Methods). It is sampled
+    along the gaze of a fourth observer with the sampling area, metric and sign test of the common
+    method (opening comment). Reproduced when both scores are within tolerance and human is below
+    random with p < 1e-10; partially reproduced when the order and test hold and the human score is
+    outside its tolerance. The paper uses three traces per clip elsewhere and does not say which
+    observer is the fourth. The readings are (a) each of the 45 traces is predicted by three other
+    observers of the same clip, as the text says the values of Table 1 are averaged over 45 traces;
+    (b) each of the four selected observers in turn is predicted by the other three, on clips all
+    four watched; (c) the three selected traces of each clip make the map and a fourth trace of the
+    same clip is tested, as each clip had four to six traces. Where a clip has more traces than a
+    reading needs, the paper does not say which are used. How the blobs combine is not said. The readings are
+    (i) their sum; (ii) their pointwise maximum. Other open details are [clips], [valid], [onset]
+    and [border].
+- id: table1-random-at-chance
+  statement: Salience at uniformly random locations equals, on average over frames, the average over
+    the sampling area, so the random score is close to 100% for all three model variants.
+  source: Results, paragraph 2; Table 1, column Average random, rows Salience
+  quote: we expected that, on average over all frames, salience at random locations should be equal
+    to the average salience over the entire frame. This was verified
+  data: with_inputs
+  expected:
+  - quantity: random salience score, NS.NF
+    value: 99.97
+    tolerance: 0.1
+    unit: "%"
+  - quantity: random salience score, NS.F
+    value: 100.05
+    tolerance: 0.1
+    unit: "%"
+  - quantity: random salience score, S.F
+    value: 99.94
+    tolerance: 0.1
+    unit: "%"
+  criterion: The common method (opening comment), one uniformly random location per eye sample.
+    Reproduced when the three scores are within tolerance; partially reproduced when those of NS.NF
+    and NS.F are and S.F is not or cannot be computed. The random scores of the features (Table 1,
+    99.96 to 100.03%) are reported beside them. Open details are [clips], [valid], [onset],
+    [implementation], [K], [levels], [refresh] and [photograph].
+- id: table1-nsnf-salience
+  statement: With the raw video clips as input (no shifting, no foveation), observers gaze at
+    locations with model-predicted salience above average, with a score of 87.51% against 99.97%
+    for random locations.
+  source: Results, paragraph on the first model variant; Table 1, NS.NF, row Salience
+  quote: human observers preferentially gaze at locations with model-predicted salience higher than
+    average (Parkhurst et al., 2002), with a compound metric value of 87.51%
+  statistics:
+  - about: human against random samples, salience, NS.NF
+    test: nonparametric sign test
+    p: 1.0e-10
+    p_relation: "<"
+    n: 324,036 valid eye position samples from 45 traces
+  expected:
+  - quantity: human salience score, NS.NF
+    value: 87.51
+    tolerance: 1.25
+    unit: "%"
+  criterion: The common method (opening comment) with the NS.NF variant. Reproduced when the human
+    score is within tolerance and below the random score with sign test p < 1e-10; partially
+    reproduced when the order and test hold and the score is outside its tolerance, as the paper
+    says absolute numbers depend on implementation (Discussion); not reproduced when the order or
+    test fails. Open details are [clips], [valid], [onset], [border] and [implementation].
+- id: table1-nsf-salience
+  statement: With a foveation filter around the current eye position, the salience score for
+    observers is 81.85%, while the random score stays close to 100%.
+  source: Results, paragraph on the second model variant; Table 1, NS.F, row Salience
+  quote: Results for the second model variant (adding a foveation filter around current human eye
+    position) overall improved the metric for humans (down to 81.85%), whereas random figures
+    remained close to 100%
+  statistics:
+  - about: human against random samples, salience, NS.F
+    test: nonparametric sign test
+    p: 1.0e-10
+    p_relation: "<"
+    n: 324,036 valid eye position samples from 45 traces
+  expected:
+  - quantity: human salience score, NS.F
+    value: 81.85
+    tolerance: 1.82
+    unit: "%"
+  criterion: The common method (opening comment) with the NS.F variant, judged as
+    table1-nsnf-salience is. The comparison with NS.NF is judged in foveation-improves-salience.
+    Open details are [clips], [valid], [onset], [border], [implementation], [K], [levels]
+    and [refresh].
+- id: table1-sf-salience
+  statement: With the frames embedded in a background, shifted to eye position, cropped and
+    foveated, the salience score for observers is 77.24%, the best of the three variants.
+  source: Results, paragraph on the third model variant; Table 1, S.F, row Salience
+  quote: fairly surprisingly suggested even better agreement between model and humans (metric down to
+    77.24% for the salience values)
+  data: with_inputs
+  statistics:
+  - about: human against random samples, salience, S.F
+    test: nonparametric sign test
+    p: 1.0e-10
+    p_relation: "<"
+    n: 324,036 valid eye position samples from 45 traces
+  expected:
+  - quantity: human salience score, S.F
+    value: 77.24
+    tolerance: 2.28
+    unit: "%"
+  criterion: The common method (opening comment) with the S.F variant, judged as
+    table1-nsnf-salience is. The comparison with the other variants is judged in
+    shifting-improves-salience. Open details are [clips], [valid], [onset], [border],
+    [implementation], [K], [levels], [refresh] and [photograph].
+- id: foveation-improves-salience
+  statement: Adding a foveation filter significantly improves the agreement between model salience
+    and human gaze over the raw video input (81.85% against 87.51%).
+  source: Results, paragraph on the second model variant, last sentence; Table 1, NS.F, row
+    Salience, column Compare human to human NS.NF
+  quote: comparing first and second model variants showed that adding a foveation filter had a highly
+    significant outcome onto the quantitative measure of agreement between model and humans
+  statistics:
+  - about: human salience scores, NS.F against NS.NF
+    test: sign test
+    p: 1.0e-10
+    p_relation: "<"
+    n: 324,036 valid eye position samples from 45 traces
+  depends_on:
+  - table1-nsnf-salience
+  - table1-nsf-salience
+  criterion: The common method (opening comment). Reproduced when the mean human score is lower for
+    NS.F than for NS.NF and the sign test over the paired samples has p < 1e-10 with most samples
+    lower for NS.F; partially reproduced when the mean is lower and the test is significant but most
+    samples are not lower. Open details are those of table1-nsf-salience.
+- id: shifting-improves-salience
+  statement: Embedding the frames in a background and shifting them to eye position significantly
+    improves the agreement between model salience and human gaze further, so the most realistic
+    variant scores best (77.24% against 81.85% and 87.51%).
+  source: Abstract; Results, paragraph on the third model variant; Table 1, S.F, row Salience,
+    columns Compare human to human NS.NF and NS.F
+  quote: Our main finding is that increasing simulation realism significantly improves the predictive
+    ability of the model
+  data: with_inputs
+  statistics:
+  - about: human salience scores, S.F against NS.NF
+    test: sign test
+    p: 1.0e-10
+    p_relation: "<"
+    n: 324,036 valid eye position samples from 45 traces
+  - about: human salience scores, S.F against NS.F
+    test: sign test
+    p: 1.0e-10
+    p_relation: "<"
+    n: 324,036 valid eye position samples from 45 traces
+  depends_on:
+  - table1-nsnf-salience
+  - table1-nsf-salience
+  - table1-sf-salience
+  criterion: The common method (opening comment). Reproduced when the mean human salience scores are
+    ordered S.F below NS.F below NS.NF and the sign tests of S.F against each of the others have
+    p < 1e-10 with most samples lower for S.F; partially reproduced when S.F is significantly lower
+    than NS.NF but not than NS.F, or when the order and both tests hold but most samples are not
+    lower.
+    Open details are those of table1-sf-salience.
+- id: table1-features-above-chance
+  statement: In every model variant, each of the five feature categories (colour, flicker, intensity,
+    orientation, motion) scores better at human gaze than at random locations.
+  source: Table 1, feature rows, columns Average human, Average random and Compare human to random
+  inferred: Numbers and tests from Table 1. The text states the result for salience, and no sentence
+    states it for the individual features.
+  data: with_inputs
+  statistics:
+  - about: human against random samples, each of the five features in each of the three variants (15
+      tests, all with this bound)
+    test: nonparametric sign test
+    p: 1.0e-10
+    p_relation: "<"
+    n: 324,036 valid eye position samples from 45 traces
+  expected:
+  - {quantity: "human colour score, NS.NF", value: 93.38, tolerance: 0.66, unit: "%"}
+  - {quantity: "human flicker score, NS.NF", value: 93.71, tolerance: 0.63, unit: "%"}
+  - {quantity: "human intensity score, NS.NF", value: 97.54, tolerance: 0.25, unit: "%"}
+  - {quantity: "human orientation score, NS.NF", value: 93.80, tolerance: 0.62, unit: "%"}
+  - {quantity: "human motion score, NS.NF", value: 93.73, tolerance: 0.63, unit: "%"}
+  - {quantity: "human colour score, NS.F", value: 93.44, tolerance: 0.66, unit: "%"}
+  - {quantity: "human flicker score, NS.F", value: 87.13, tolerance: 1.29, unit: "%"}
+  - {quantity: "human intensity score, NS.F", value: 97.18, tolerance: 0.28, unit: "%"}
+  - {quantity: "human orientation score, NS.F", value: 87.02, tolerance: 1.30, unit: "%"}
+  - {quantity: "human motion score, NS.F", value: 92.01, tolerance: 0.80, unit: "%"}
+  - {quantity: "human colour score, S.F", value: 95.85, tolerance: 0.42, unit: "%"}
+  - {quantity: "human flicker score, S.F", value: 84.41, tolerance: 1.56, unit: "%"}
+  - {quantity: "human intensity score, S.F", value: 97.34, tolerance: 0.27, unit: "%"}
+  - {quantity: "human orientation score, S.F", value: 89.82, tolerance: 1.02, unit: "%"}
+  - {quantity: "human motion score, S.F", value: 90.11, tolerance: 0.99, unit: "%"}
+  criterion: The common method (opening comment) applied to the maps of each feature category.
+    Reproduced when all 15 human scores are within tolerance and below the random score with sign
+    test p < 1e-10; partially reproduced when the order and test hold for all 15, or for the ten of
+    NS.NF and NS.F, whatever the values. Open details are those of table1-sf-salience and [feature
+    maps].
+- id: salience-better-than-each-feature
+  statement: In the simplest variant the score is better for salience than for any of the individual
+    features that contribute to it, which suggests that some gazed locations were salient for
+    combined features.
+  source: Results, paragraph on the first model variant; Table 1, NS.NF
+  quote: It is interesting to note that the average metric was better for salience than for any of the
+    individual visual features contributing to salience
+  depends_on:
+  - table1-nsnf-salience
+  criterion: The common method (opening comment), NS.NF. Reproduced when the mean human score for
+    salience (87.51% in Table 1) is lower than that of each of the five features (93.38 to 97.54%).
+    The paper reports no test of this. The same order in NS.F and S.F, which Table 1 also shows, is
+    reported. Open details are those of table1-nsnf-salience and [feature maps].
+- id: salience-better-than-intensity
+  statement: In all three variants the salience score is better than the score for intensity contrast
+    alone.
+  source: Discussion, paragraph 4; Table 1, rows Salience and Intensity
+  quote: the metric values for salience were always better than for intensity contrast alone
+  data: with_inputs
+  depends_on:
+  - table1-nsnf-salience
+  - table1-nsf-salience
+  - table1-sf-salience
+  criterion: The common method (opening comment). Reproduced when the mean human score for salience is
+    lower than that for intensity in all three variants (Table 1, 87.51 against 97.54%, 81.85
+    against 97.18%, 77.24 against 97.34%); partially reproduced when it is in two. The paper calls
+    the improvement significant and reports no test of it. Open details are those of
+    table1-sf-salience and [feature maps].
+- id: foveation-improves-flicker-orientation
+  statement: Foveation improves the flicker and orientation scores substantially and changes those of
+    colour, intensity and motion little.
+  source: Results, paragraph on the second model variant; Table 1, NS.NF and NS.F feature rows
+  quote: Colour, intensity, and motion energy metrics were little affected by the addition of a
+    foveation filter, whereas flicker and orientation improved more substantially
+  statistics:
+  - about: human scores, NS.F against NS.NF, for colour, flicker, orientation and motion (four tests,
+      all with this bound)
+    test: sign test
+    p: 1.0e-10
+    p_relation: "<"
+    n: 324,036 valid eye position samples from 45 traces
+  criterion: The common method (opening comment). Reproduced when the mean human scores for flicker
+    and orientation are both lower for NS.F than for NS.NF, each with sign test p < 1e-10, and each
+    falls by more than the absolute change of any of colour, intensity and motion. In Table 1 the
+    falls are 6.58 and 6.78 points against changes of at most 1.72. Partially reproduced when only
+    one of the two does. Open details are those of table1-nsf-salience and [feature maps].
+- id: foveation-intensity-unchanged
+  statement: Of the five features, intensity is the one whose score does not differ significantly
+    between the raw and the foveated variant.
+  source: Results, paragraph on the second model variant; Table 1, NS.F, row Intensity, column Compare
+    human to human NS.NF
+  quote: suggested a mixed pattern of changes, though all were highly significant except for the
+    intensity feature
+  statistics:
+  - about: human intensity scores, NS.F against NS.NF (printed as p at or above 0.1)
+    test: sign test
+    p: 0.1
+    p_relation: ">"
+    n: 324,036 valid eye position samples from 45 traces
+  criterion: A claim of absence, judged on the paper's test, the sign test over all paired samples
+    between the human intensity scores of NS.F and NS.NF, with the bound the paper prints.
+    Reproduced when p is at least 0.1, not reproduced when it is below. The change in the mean score
+    (97.54 to 97.18% in Table 1) and the sign tests of the other four features are reported. Open
+    details are those of table1-nsf-salience and [feature maps].
+- id: shifting-feature-changes
+  statement: From the foveated to the shifted and embedded variant, the flicker and motion scores
+    improve, while those of colour, intensity and orientation become slightly worse.
+  source: Results, paragraph on the third model variant; Table 1, NS.F and S.F feature rows
+  quote: slightly worse agreement was obtained, for this third variant than for the second, for the
+    colour, intensity, and orientation features ... flicker and motion, actually improved in their
+    agreement with humans between the second and third variants of the model
+  data: with_inputs
+  statistics:
+  - about: human scores, S.F against NS.F, for each of the five features (five tests, all with this
+      bound)
+    test: sign test
+    p: 1.0e-10
+    p_relation: "<"
+    n: 324,036 valid eye position samples from 45 traces
+  criterion: The common method (opening comment). Reproduced when the mean human scores of flicker and
+    motion are lower for S.F than for NS.F, those of colour, intensity and orientation are higher,
+    and each of the five sign tests has p < 1e-10; partially reproduced when flicker and motion
+    improve and at least one of the other three does not become worse, or a test falls short. In
+    Table 1 the changes are flicker -2.72, motion -1.90, colour +2.41, intensity +0.16 and
+    orientation +2.80 points. Open details are those of table1-sf-salience and [feature maps].
+- id: table2-variant-affects-human-scores
+  statement: Model variant has a highly significant effect on the human scores for salience and for
+    each of the five features.
+  source: Results, paragraph introducing Table 2; Table 2, column ANOVA, Human
+  quote: The test suggested that the metric for salience as well as for all features was highly
+    significantly affected for humans, but not nearly as much for random
+  data: with_inputs
+  statistics:
+  - {about: "salience, human", test: one-way ANOVA, statistic: "F(2, 972105) = 9,803.86", p: 1.0e-10, p_relation: "<"}
+  - {about: "colour, human", test: one-way ANOVA, statistic: "F(2, 972105) = 1,015.15", p: 1.0e-10, p_relation: "<"}
+  - {about: "flicker, human", test: one-way ANOVA, statistic: "F(2, 972105) = 11,275.84", p: 1.0e-10, p_relation: "<"}
+  - {about: "intensity, human", test: one-way ANOVA, statistic: "F(2, 972105) = 32.17", p: 1.0e-10, p_relation: "<"}
+  - {about: "orientation, human", test: one-way ANOVA, statistic: "F(2, 972105) = 5,761.22", p: 1.0e-10, p_relation: "<"}
+  - {about: "motion, human", test: one-way ANOVA, statistic: "F(2, 972105) = 2,194.56", p: 1.0e-10, p_relation: "<"}
+  depends_on:
+  - table1-nsnf-salience
+  - table1-nsf-salience
+  - table1-sf-salience
+  criterion: One-way ANOVA with model variant (NS.NF, NS.F, S.F) as the factor over the human scores of
+    all valid samples (Table 2 legend), from the common method (opening comment). Reproduced when
+    p < 1e-10 for salience and all five features; partially reproduced when it holds for salience
+    and not for every feature. The F values are reported beside the paper's and are not matched, as
+    they scale with the number of samples and with the implementation. Open details are those of
+    table1-sf-salience and [feature maps].
+- id: table2-variant-barely-affects-random
+  statement: Model variant has very little effect on the random scores, with p at or above .12 for each
+    of the five features and a slight effect for salience (F = 3.82) that does not compare with the F values of
+    the human scores.
+  source: Results, paragraph introducing Table 2 and its continuation below the table's page break;
+    Table 2, column ANOVA, Random
+  quote: very highly significantly affected the agreement between humans and model, but very little
+    affected that between random sampling and the model
+  data: with_inputs
+  statistics:
+  - {about: "salience, random (Table 2 prints p at or above .02; the text also reads it as p < .02)", test: one-way ANOVA, statistic: "F(2, 972105) = 3.82", p: 0.02, p_relation: ">"}
+  - {about: "colour, random (printed as p at or above .13)", test: one-way ANOVA, statistic: "F(2, 972105) = 2.04", p: 0.13, p_relation: ">"}
+  - {about: "flicker, random (printed as p at or above .12)", test: one-way ANOVA, statistic: "F(2, 972105) = 2.11", p: 0.12, p_relation: ">"}
+  - {about: "intensity, random (printed as p at or above .96)", test: one-way ANOVA, statistic: "F(2, 972105) = 0.04", p: 0.96, p_relation: ">"}
+  - {about: "orientation, random (printed as p at or above .52)", test: one-way ANOVA, statistic: "F(2, 972105) = 0.66", p: 0.52, p_relation: ">"}
+  - {about: "motion, random (printed as p at or above .54)", test: one-way ANOVA, statistic: "F(2, 972105) = 0.61", p: 0.54, p_relation: ">"}
+  depends_on:
+  - table2-variant-affects-human-scores
+  criterion: The one-way ANOVA of table2-variant-affects-human-scores, on the random scores. Reproduced
+    when it finds no effect for any of the five features and the random F value is below the human F
+    value for salience and every feature; not reproduced when it finds an effect for a feature. The
+    paper states no significance level. It calls p < .02 significant "in typical statistical
+    analysis" and names salience alone as slightly affected, which leaves the features, at .12 and
+    above, as not significant, so the usual 0.05 is taken as the level, which lies
+    between them. The salience result is reported and, as the paper finds it borderline, does not
+    decide the outcome. The random locations are drawn once, as in the paper, with a fixed seed; the
+    results for other seeds are shown as a variant. Open details are those of table1-sf-salience and
+    [feature maps].
+- id: intensity-least-affected
+  statement: Of the five features, intensity is the least affected by model variant, with colour a
+    far second.
+  source: Results, paragraph below Table 2's F values; Table 2, column ANOVA, Human; Discussion,
+    paragraph 2
+  quote: Of all features, the metric for intensity was the least affected by model variants, with
+    colour a far second
+  data: with_inputs
+  depends_on:
+  - table2-variant-affects-human-scores
+  criterion: The five features are ranked by the F value of the one-way ANOVA on the human scores
+    (Table 2, intensity 32.17, colour 1,015.15, motion 2,194.56, orientation 5,761.22, flicker
+    11,275.84). Reproduced when intensity has the lowest F and colour the second lowest; partially
+    reproduced when intensity is lowest and colour is not second. Open details are those of
+    table1-sf-salience and [feature maps].
+- id: fig5-human-tail-towards-zero
+  statement: In all three variants the salience scores of human samples have a heavier tail towards 0%
+    than those of random samples, which are more concentrated around 100%, and this difference grows
+    from the first to the second to the third variant.
+  source: Figure 5a to 5c; Results, last paragraph
+  quote: the distributions of metric values for humans had heavier tails towards 0% (salience at point
+    of gaze higher than on average over the video display area), whereas the distributions for random
+    were more concentrated around 100% (salience at sampled location close to the average over the
+    video display area). This difference is increasingly emphasized from the first to second and to
+    third model variants
+  data: with_inputs
+  depends_on:
+  - table1-nsnf-salience
+  - table1-nsf-salience
+  - table1-sf-salience
+  criterion: Histograms of the per-sample salience score as in Figure 5, bins 0.25 wide centred on 0,
+    0.25 and so on to 1.5 (read from the figure's axis). The tail is the share of samples in the bins
+    centred on 0 to 0.75, and the concentration is the share in the bin centred on 1. Reproduced
+    when, in each variant, the human tail is larger than the random tail and the random concentration
+    larger than the human one, and the human tail minus the random tail grows from NS.NF to NS.F to
+    S.F; partially reproduced when the first part holds and the growth does not. The paper reports no
+    test of this and gives no tail measure; this one is the figure's own bins, and the full
+    histograms are shown. Open details are those of table1-sf-salience.
+- id: all-variants-between-humans-and-chance
+  statement: All three variants score between the human-derived model and chance, and the most realistic
+    one lies about half-way between them.
+  source: Discussion, paragraph 4; Table 1
+  quote: ranging from 77.24% to 87.51%, were honourable compared to the score near 52% of the
+    human-derived model ... in particular, the fully detailed model scores approximately half-way
+    between the human-derived model and chance
+  data: with_inputs
+  depends_on:
+  - table1-three-humans-predict-one
+  - table1-nsnf-salience
+  - table1-nsf-salience
+  - table1-sf-salience
+  expected:
+  - quantity: distance of S.F from chance as a fraction of the human-derived model's, (100 - 77.24) /
+      (100 - 52.21), computed by this reader from Table 1
+    value: 0.476
+    tolerance: 0.048
+  criterion: The mean human salience scores of the three variants and of the human-derived model, from
+    the claims this one depends on, with chance at 100% (Results, after equation 3). Reproduced when
+    all three variants lie between the human-derived score and 100% and the fraction is within
+    tolerance; partially reproduced when they lie between and the fraction is outside. Open details
+    are those of table1-sf-salience and table1-three-humans-predict-one.
+- id: saccade-transients-seldom-in-saliency-map
+  statement: In the shifted variant, the large motion transients that the shifting input could cause
+    during saccades are seldom seen in the saliency maps, which suggests that the long-range
+    competition suppresses full-field motion.
+  source: Discussion, paragraph 5
+  quote: Remarkably, however, these were seldom observed in our dynamic saliency maps, suggesting that
+    the long-range competition for salience implemented in our model was very efficient at suppressing
+    full-field motion transients
+  data: with_inputs
+  criterion: The paper reports this from looking at its dynamic saliency maps of the S.F variant. It
+    gives no measure of a transient, no threshold for "seldom" and no count, and no other passage or
+    code supplies one, so the paper allows no defined reading and none is made up here. The claim is
+    recorded as a finding whose method the paper does not specify.
+checks:
+- date: 2026-12-22
+  kind: agent
+  model: claude-opus-5-6
+  ready: true
+  changes:
+  - Header, [K]. Both readings contradicted Figure 2, where place b, about 400 pixels from the disc, is interpolated from the two coarsest levels. Level 3 at the 800 pixel diagonal puts b between levels 1 and 2, and level 3 at 320 pixels puts it past the coarsest level. Replaced by 400 and 530 pixels, measured on the rendered figure.
+  - Header, [levels]. Added. The Methods say four pyramid levels and Figure 2 draws five; the Methods are followed and five is a variant. The criteria that cite [K] now cite [levels].
+  - Header, [refresh]. Reading (b) rested on a loose reading of Figure 3; both readings now cite the passage that supports them (Methods, Comparing model predictions; Figure 4 legend).
+  - Header, [implementation]. The author's toolkit was given as part of the paper's method, but the paper does not cite it; it is now an assumption for what the references leave out. The across-feature competition of the Figure 1 legend, absent from the Methods, is noted.
+  - Header, common method, model. Added the competition across scales within each feature and the 0.1 ms integration step, both in Methods, Baseline model.
+  - Header, common method, tests. Added a rule on the direction of the sign tests, since a significant test in the opposite direction would have counted as support. The paper prints only p, so the rule is the reader's, from what the test means.
+  - Header, data. Noted that the paper gives eight, four and three observers in different places.
+  - Header, dataset's own results. "A later software revision" is not in the dataset's description, which gives only the number 9830; corrected.
+  - table1-three-humans-predict-one, criterion. Added reading (c), the three selected traces predict a fourth trace of the clip, which "derived from eye movement traces of three humans and tested against a fourth one" allows, and cited the text behind reading (a).
+  - table1-random-at-chance, statement. Added "on average over frames", as the paper says.
+  - shifting-improves-salience, criterion. It did not ask that most samples be lower for S.F, while foveation-improves-salience asked this of its own test; made the same.
+  - table2-variant-barely-affects-random, statement and criterion. The paper does not say in words that no feature is significant; the statement now gives the p-values of Table 2, and the criterion says that the text names salience alone as affected.
+  - intensity-least-affected, statement. "Second" is now "a far second", as in the paper.
+  - Checked without change. The checker does not find p < 1e-10 because the extraction garbles the exponent; all such values, and every number of Tables 1 and 2, were confirmed on the rendered pages, as were the bins of Figure 5 and the 0.7 degree blobs.
+  - Open. The 15 clips, the 45 traces and the clip categories are not listed in the paper, so the paper's own selection may not be recoverable.
+  - Open. K, the filters and the strength of the competition are not given, and the cited papers that describe the model were not supplied, so absolute scores rest on assumptions.
+  - Open. The border is three map pixels in the text and measures about four in Figure 4a to 4c, and three in Figure 4d; the text is followed.
+  - Open. The photograph used in S.F is only printed in Figure 3, so claims that use S.F may be blocked.
+  - Open. Table 2 prints p at or above .02 for random salience and the text also reads it as p < .02; F = 3.82 gives p = 0.022, which fits the table.
+  - Open. The tail measure of fig5-human-tail-towards-zero is the reader's, from the figure's bins, and saccade-transients-seldom-in-saliency-map has no method in the paper.
