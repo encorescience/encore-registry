@@ -98,10 +98,14 @@ def counts(run, delay=1, n=N_FRAMES):
 
 
 class Cell:
-    """One folder's natural image runs on the given ensembles, as counts per image and repeat."""
+    """One folder's natural image runs on the given ensembles, as counts per image and repeat. The paper describes
+    repeats of one ensemble per cell; the runs of a cell shown two are pooled (an assumption: they are more images of the
+    same kind). `max_repeats` keeps the first runs of each ensemble only (a variant: the paper states two to four)."""
 
-    def __init__(self, name, runs, movies, delay=1):
+    def __init__(self, name, runs, movies, delay=1, max_repeats=None):
         self.name = name
+        if max_repeats:
+            runs = [r for e in sorted({r["movie"] for r in runs}) for r in [q for q in runs if q["movie"] == e][:max_repeats]]
         self.ensembles = sorted({r["movie"] for r in runs})
         self.date = min(r["time"] for r in runs)
         self.repeats = {e: np.array([counts(r, delay) for r in runs if r["movie"] == e]) for e in self.ensembles}
@@ -220,6 +224,7 @@ def n_significant(ev, control, ranks=40, sd=10, low=False):
     points to, shows "The 40 largest eigenvalues" (legend), so 40 is one reading; None (all of them) is the other.
     When fewer than three differences are left within the window, because nearly all of its eigenvalues passed the
     first criterion, it holds no interval and all ranks are used.
+    "strict" is the window of 40 without that step: with fewer than three differences nothing passes.
     `low` applies the same rule from the smallest eigenvalue up (suppressive eigenvectors, Figure 8E)."""
     if low:
         ev, control = -ev[::-1], -control[:, ::-1]
@@ -229,6 +234,9 @@ def n_significant(ev, control, ranks=40, sd=10, low=False):
     d = ev[:-1] - ev[1:]
     inside = ~above & ~below
     use = inside[:-1] & inside[1:]
+    if ranks == "strict":                # the 40 alone, without the fallback to all ranks (a variant)
+        use[39:] = False
+        ranks = None
     if ranks and use[:ranks - 1].sum() >= 3:
         use[ranks - 1:] = False
     if use.sum() < 3:                    # no interval at all: nothing can pass
@@ -566,6 +574,8 @@ def run_parallel(jobs, cells=None, workers=4):
     import multiprocessing as mp
     from concurrent.futures import ProcessPoolExecutor
     _JOBS["cells"] = cells
+    if cells:
+        _JOBS["movies"] = next(iter(cells.values())).movies
     with ProcessPoolExecutor(workers, mp_context=mp.get_context("fork"), initializer=_one_thread) as ex:
         return list(ex.map(_call, jobs))
 
@@ -613,15 +623,17 @@ def gabor_summary(a, theta, how, pair=True):
     return out
 
 
-def validate(cell, prep, k, reading="continuous", cutoff=0.35):
+def validate(cell, prep, k, reading="continuous", cutoff=0.35, blocks=None):
     """Figure 6: for each block of 1000 images, eigenvectors, contrast-response functions and linear RF from the
     other 23,000, and correlations of their predictions with the response averaged over repeats on the block.
-    `k` (at most 2) eigenvectors are used, the number found significant on all images."""
+    `k` (at most 2) eigenvectors are used, the number found significant on all images; count_without_block gives the
+    number without the held-out images. `blocks` limits the blocks run."""
     s, n, w = cell.data()
     idx = np.tile(np.arange(N_FRAMES) // BLOCK, len(cell.ensembles))
     rate = n / w
     rows = []
-    for b, blk in enumerate(prep["block"]):
+    for b in range(len(prep["block"])) if blocks is None else blocks:
+        blk = prep["block"][b]
         nn = prep["n_spikes"] - blk["n"]
         ww = prep["w_sum"] - blk["w"]
         c = (prep["c"] * prep["n_spikes"] - blk["c"]) / nn
@@ -656,6 +668,128 @@ def spatiotemporal_match(a):
     r = np.abs(a.v[:a.k] @ first.T)
     q, _ = np.linalg.qr(first.T)
     return r.max(1), np.linalg.norm(a.v[:a.k] @ q, axis=1), share
+
+
+def spatiotemporal_test(cell, k, reading="continuous", step=0, cutoff=0.35):
+    """The full spatiotemporal analysis with its own significance test (M3 on the three frames together, 50 random spike
+    trains), in place of a number of eigenvectors carried over from the spatial one. Returns, for the interval over 40
+    and over all ranks, the number of significant eigenvectors, |correlation| of each of the first k spatial
+    eigenvectors with the best matching profile at the 41.8 ms frame among them, and its projection on their span."""
+    a = Analysis(cell, _JOBS["prep"][cell.name], reading, cutoff=cutoff, k=k)
+    m = a.w.t.shape[1]
+    t = np.zeros((3 * N_PIX, 3 * m), np.float32)
+    for i in range(3):
+        t[i * N_PIX:(i + 1) * N_PIX, i * m:(i + 1) * m] = a.w.t
+    xs, ns, ws = [], [], []
+    for e in cell.ensembles:
+        s = cell.movies[e]
+        xs.append(np.concatenate([s[2 - j:N_FRAMES - j] for j in range(3)], 1))
+        ns.append(cell.repeats[e].sum(0)[2:])
+        ws.append(np.full(N_FRAMES - 2, len(cell.repeats[e])))
+    x, n, w = np.concatenate(xs), np.concatenate(ns), np.concatenate(ws)
+    ev, vw = np.linalg.eigh(t.T @ second_moment(x, n) @ t)
+    ev, vw = ev[::-1], vw[:, ::-1]
+    rng = np.random.default_rng(seed("methods-spatiotemporal-same-profile", step))
+    ctl = np.array([np.linalg.eigvalsh(t.T @ second_moment(x, control_counts(int(n.sum()), w, rng)) @ t)[::-1]
+                    for _ in range(50)])
+    out = {}
+    for ranks in (40, None):
+        q = n_significant(ev, ctl, ranks)[0]
+        if q == 0:
+            out[ranks] = (0, np.zeros(k), np.zeros(k))
+            continue
+        first = (t @ vw[:, :q]).T[:, :N_PIX]
+        basis = np.linalg.svd(first, full_matrices=False)[2]
+        first = first / np.linalg.norm(first, axis=1, keepdims=True)
+        out[ranks] = (q, np.abs(a.v @ first.T).max(1), np.linalg.norm(a.v @ basis.T, axis=1))
+    return out
+
+
+# --- chance levels and variants ----------------------------------------------------------------------------------
+
+def halves(prep):
+    """Second moments of the spike-triggered images in the even and in the odd blocks of 1000 images."""
+    out = []
+    for h in (0, 1):
+        b = prep["block"][h::2]
+        out.append(sum(x["c"] for x in b) / sum(x["n"] for x in b))
+    return out
+
+
+def split_half(whitening, halves_, k, low=False, pixels=True):
+    """How well the first k eigenvectors of one half of the images (the last k when `low`) are found again in the other:
+    the mean cosine of the principal angles between the two spans, 1 when they are the same. In pixels, or in the
+    whitened space where every component counts alike."""
+    v = [whitening.eig(c)[1][:, ::-1 if low else 1][:, :k] for c in halves_]
+    v = [whitening.to_pixels(x) if pixels else x.T for x in v]
+    q = [np.linalg.qr(x.T)[0] for x in v]
+    return float(np.linalg.svd(q[0].T @ q[1], compute_uv=False).mean())
+
+
+def structure(a, crf, tuning, halves_):
+    """The measures of fig2c and fig3a on the first two eigenvectors of an analysis, and the split-half measure."""
+    g = {h: gabor_summary(a, tuning.pref, h, pair=False) for h in O7}
+    out = dict(name=a.name, k=a.k, bandwidth=tuning.bandwidth, split_half=split_half(a.w, halves_, min(a.k, 2)))
+    for h in O7:
+        out[f"lobes_{h}"] = all(lobes(p) for p in g[h]["profiles"])
+        out[f"r2_{h}"] = float(np.median(g[h]["r2"]))
+        f = g[h]["f"]
+        out[f"df_{h}"] = abs(f[0] - f[1]) / np.mean(f) if len(f) > 1 else np.nan
+    pref = [Tuning(a.v[i:i + 1], crf[i:i + 1]).pref for i in range(min(a.k, 2))]
+    out["pref_difference"] = float(np.abs(wrap(pref[0] - pref[1]))) if len(pref) > 1 else np.nan
+    return out
+
+
+def chance_structure(cell, k, index, n_trains=20, step=0):
+    """`structure` for a cell's own spikes (first row) and for the leading k eigenvectors of random spike trains with the
+    same number of spikes and the same images, which hold no receptive field."""
+    prep = _JOBS["prep"][cell.name]
+    s, n, w = cell.data()
+    odd = (np.tile(np.arange(N_FRAMES) // BLOCK, len(cell.ensembles)) % 2).astype(bool)
+    rng = np.random.default_rng([seed("fig2c-oriented-on-off-subregions", step), index])
+    rows = []
+    for i in range(n_trains + 1):
+        if i:
+            nn = control_counts(prep["n_spikes"], w, rng)
+            hv = [second_moment(s[~odd], nn[~odd]), second_moment(s[odd], nn[odd])]
+            p = dict(prep, c=(hv[0] * nn[~odd].sum() + hv[1] * nn[odd].sum()) / nn.sum())
+        else:
+            nn, hv, p = n, halves(prep), prep
+        a = Analysis(cell, p, k=k)
+        crf = [CRF(s @ v / np.sqrt(N_PIX), nn, w, cell.image_s) for v in a.v[:2]]
+        rows.append(dict(structure(a, crf, Tuning(a.v, crf), hv), train=i))
+    return rows
+
+
+def count_without_block(cell, block, reading="continuous", cutoff=0.35):
+    """Significant eigenvectors from the 23,000 images outside one validation block, for both intervals."""
+    keep_ = np.arange(N_FRAMES) // BLOCK != block
+    s, n, w = cell.data(keep_)
+    wh = Whitening(second_moment(s, w), cutoff, reading)
+    rng = np.random.default_rng(seed("fig6a-prediction-below-upper-bound", 1 + block))
+    ctl = np.array([wh.values(c) for c in controls(s, n, w, rng)])
+    ev = wh.values(second_moment(s, n))
+    return {r: n_significant(ev, ctl, r)[0] for r in (40, None)}
+
+
+def held_out(cell, block):
+    """Figure 6 for one block with the number of eigenvectors also taken without it. None when there are none."""
+    k = count_without_block(cell, block)[40]
+    return k, (validate(cell, _JOBS["prep"][cell.name], min(k, 2), blocks=[block])[0] if k else None)
+
+
+def count_variant(name, runs, delay=1, max_repeats=None, reading="continuous", cutoff=0.35):
+    """Significant eigenvectors of a cell from other runs, another delay or fewer repeats, with the seed of the main
+    count: numbers for the interval over 40 and over all ranks, the mean of the two largest eigenvalues, and whether
+    its repeats are correlated (O4)."""
+    cell = Cell(name, runs, _JOBS["movies"], delay, max_repeats)
+    s, n, w = cell.data()
+    wh = Whitening(second_moment(s, w), cutoff, reading)
+    ctl = np.array([wh.values(c) for c in controls(s, n, w, np.random.default_rng(seed("fig2e-two-significant-eigenvectors")))])
+    ev = wh.values(second_moment(s, n))
+    r, p, _ = cell.repeat_correlation()
+    return dict(cell=name, k40=n_significant(ev, ctl, 40)[0], k_all=n_significant(ev, ctl, None)[0], lead=ev[:2].mean(),
+                correlated=bool(r > 0 and p < 0.05))
 
 
 def simulate(images, seed_value, rate, repeats, exc, sup=None, sigma=1.0, p=2.0, conditions=(("continuous", 1.0),),

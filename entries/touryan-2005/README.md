@@ -8,7 +8,7 @@ the images. The main sample is 36 cells, and 19 of them have a significant eigen
 |---|---|
 | Most cells have two significant eigenvectors (18 of 25) | Partially reproduced (12 of 19) |
 | A few have one (4 of 25), a few more than two (3 of 25) | Partially reproduced (3 and 4 of 19) |
-| The eigenvectors have oriented ON and OFF subregions | Reproduced |
+| The eigenvectors have oriented ON and OFF subregions | Reproduced (the measure barely discriminates) |
 | The linear RF shows no structure | Reproduced |
 | Profiles are Gabor functions of similar frequency | Reproduced |
 | Phase difference of about 90 degrees | Reproduced |
@@ -32,13 +32,16 @@ reasoning and the differences from the paper's method.
 
 The counts of significant eigenvectors rest on an assumption: the interval of the paper's second criterion is taken
 over the 40 largest eigenvalues, those its Figure 2A shows. It was chosen after a first run over all ranks gave
-few cells with any. Every claim is shown under both readings.
+few cells with any. Every claim that uses it is shown under both readings, and the counts under other windows and data too.
+
+The verifier of round 1 agreed with every outcome but one: it would call the spatiotemporal claim partially reproduced, as four of five
+seeds fall below the limit. The outcome is kept because the criterion is met at the claim's own seed.
 
 Checks made: the images' number, size, contrast and mean against the paper; the length of every run against the image
 duration in its log; spike order; that the spikes follow the images at the paper's delay; that no run is deposited twice.
 
-- `reproduce_touryan_2005.ipynb`: the analysis. It takes about five minutes on four processors.
+- `reproduce_touryan_2005.ipynb`: the analysis. It takes about eight minutes on four processors.
 - `pvc2.py`: loading the logs, spikes and stimuli, the spike-triggered analysis with its significance criteria,
-  derived tuning, Gabor fits, predictions and model cells. Other notebooks on this data set can import it.
+  derived tuning, Gabor fits, predictions, model cells and chance levels from random spike trains. Other notebooks on this data set can import it.
 
 The attempt record is [`attempts/touryan-2005-01.yaml`](../../attempts/touryan-2005-01.yaml).

@@ -34,9 +34,13 @@ outcomes:
     fraction is 0.59 to 0.63 under every reading of O2 and O4. Over all ranks it is 6 of 7 cells (0.857)
     with the continuous scale and 2 of 10 or 2 of 11 with the unit scale, which would be not reproduced.
     Under the five seeds it is 0.632, 0.600, 0.579, 0.550 and 0.650; the last is within tolerance. At
-    a 60% cutoff it is 0.533. Without the one cell whose linear RF is beyond control it is 0.611. Question
-    for the authors. Over which eigenvalue ranks were the mean and SD of the neighbor differences taken,
-    and how were the components beyond the cutoff scaled?
+    a 60% cutoff it is 0.533. Without the one cell whose linear RF is beyond control it is 0.611. With
+    windows of 30 to 50 ranks the outcome is the same (0.58 to 0.63); at 60 ranks it is 6 of 8 (0.75),
+    within tolerance, under both readings of O2, and wider windows leave 5 to 10 cells. With one ensemble
+    per cell it is 0.611 or 0.556, with at most four repeats 0.632. With the image on screen at the spike
+    (delay 0) it is 7 of 15 (0.467), which would be not reproduced; the claims file fixes the delay of
+    one image. Question for the authors. Over which eigenvalue ranks were the mean and SD of the neighbor
+    differences taken, and how were the components beyond the cutoff scaled?
   deviations:
   - Assumption. The interval of the second criterion is taken over the 40 largest eigenvalues. The paper
     takes it from the eigenvalues that did not pass the first criterion, '(points between the dashed lines
@@ -52,6 +56,8 @@ outcomes:
   - O4 names a correlation with p < 0.05 and not how pairs of repeats are combined. The mean over pairs
     is tested against its SD for independent repeats.
   - Five cells have five repeats of an ensemble; the paper states two to four.
+  - Assumption. The runs of the eight cells shown two ensembles are pooled; the paper describes repeats
+    of one ensemble per cell ('two to four repeats of a natural image ensemble', page 790).
 - claim: fig2e-one-or-more-than-two
   outcome: partially_reproduced
   notebook: reproduce_touryan_2005.ipynb
@@ -77,13 +83,19 @@ outcomes:
   - All deposited cells are taken as complex, as the files do not give the cell class. The sample is the
     36 cells with single-contrast natural stimuli, recorded before the paper's revision date, at 1 spike/s
     or more and with correlated repeats, not the paper's 25, which are not marked.
+  - Assumption. The runs of the eight cells shown two ensembles are pooled; the paper describes repeats
+    of one ensemble per cell ('two to four repeats of a natural image ensemble', page 790).
 - claim: fig2c-oriented-on-off-subregions
   outcome: reproduced
   notebook: reproduce_touryan_2005.ipynb
   output: claim:fig2c-oriented-on-off-subregions
   notes: In all 19 cells the derived bandwidth is below 90 degrees (median 28 to 30, largest 52) and the
     profiles have a positive and a negative lobe. It holds for every cell under all 64 combinations of
-    readings.
+    readings. The criterion barely discriminates. The leading eigenvectors of random spike trains on the
+    same images meet it in 98% of 380 cases. Stronger evidence comes from measures the claims file does
+    not ask for. The first two eigenvectors differ in preferred orientation by a median of 3.6 degrees
+    (34 in random trains), and they agree between halves of the images by 0.44 (0.12 in random trains),
+    above all 20 random trains of the cell in 15 of 19 cells.
   deviations:
   - Rests on the cells selected in fig2e-two-significant-eigenvectors and its reading of the second criterion;
     every reading gives the same outcome.
@@ -110,7 +122,9 @@ outcomes:
   output: claim:fig3a-gabor-profiles
   notes: In the 12 cells with two significant eigenvectors the median variance explained is 0.992 (summed
     profiles) and 0.966 (cuts), and the two frequencies differ by at most 10.4% of their mean. All readings
-    and seeds meet the criterion; the largest difference in any is 17.8%.
+    and seeds meet the criterion; the largest difference in any is 17.8%. For the leading eigenvectors
+    of random spike trains the median variance explained is 0.81 (cuts 0.63) and the frequencies agree
+    within 20% in 67% of pairs (cuts 21%); none of 20 random samples of 12 cells meets the whole criterion.
   deviations:
   - Rests on the cells selected in fig2e-two-significant-eigenvectors and its reading of the second criterion;
     every reading gives the same outcome.
@@ -196,21 +210,27 @@ outcomes:
   notes: The data set holds no grating responses for the 48 cells shown natural images. Its tuning files
     belong to the 61 cells of the 1D white noise part, and no cell is in both. The logs keep the settings
     of the last tuning test (direction list, spatial frequencies) but no responses. The bucket holds no
-    other file.
+    other file. One undocumented setting in the logs, CRFDirection, follows the derived preferred orientation
+    (mean difference 28 degrees, 46 when shuffled over cells, p = 0.0015), but it is one number per run
+    without a response and is not measured tuning (cell finding-log-direction).
 - claim: fig4b-tuning-bandwidth
   outcome: blocked
   blocked_by: data_missing
   notes: The data set holds no grating responses for the 48 cells shown natural images. Its tuning files
     belong to the 61 cells of the 1D white noise part, and no cell is in both. The logs keep the settings
     of the last tuning test (direction list, spatial frequencies) but no responses. The bucket holds no
-    other file.
+    other file. One undocumented setting in the logs, CRFDirection, follows the derived preferred orientation
+    (mean difference 28 degrees, 46 when shuffled over cells, p = 0.0015), but it is one number per run
+    without a response and is not measured tuning (cell finding-log-direction).
 - claim: fig4-tuning-curve-dot-product
   outcome: blocked
   blocked_by: data_missing
   notes: The data set holds no grating responses for the 48 cells shown natural images. Its tuning files
     belong to the 61 cells of the 1D white noise part, and no cell is in both. The logs keep the settings
     of the last tuning test (direction list, spatial frequencies) but no responses. The bucket holds no
-    other file.
+    other file. One undocumented setting in the logs, CRFDirection, follows the derived preferred orientation
+    (mean difference 28 degrees, 46 when shuffled over cells, p = 0.0015), but it is one number per run
+    without a response and is not measured tuning (cell finding-log-direction).
 - claim: fig5b-subregions-widen-at-low-cutoff
   outcome: reproduced
   notebook: reproduce_touryan_2005.ipynb
@@ -258,7 +278,9 @@ outcomes:
   output: claim:fig6a-prediction-below-upper-bound
   notes: All 19 cells lie below the bound (median r 0.095 on the last 1000 images, median bound 0.287
     from all images). With the first 1000 images or the bound from the 1000, 17 to 19 of 19 do. The smallest
-    fraction under any reading is 0.82.
+    fraction under any reading is 0.82. With the number of eigenvectors and the choice of cells taken
+    from the training images alone, all 19 (last 1000) and all 20 cells (first 1000) lie below the bound
+    from all images.
   deviations:
   - Rests on the cells selected in fig2e-two-significant-eigenvectors and its reading of the second criterion;
     every reading gives the same outcome.
@@ -276,8 +298,10 @@ outcomes:
   notes: Higher in 17 of 19 cells on the last 1000 images (p = 7.3e-05); 16 to 19 of 19 with the other
     readings of O8 and O9 (p from 3.8e-06 to 2.1e-04). The paper's p < 0.0001 is met in five of these
     six. With the interval over all ranks and the continuous scale (7 cells), the first 1000 images give
-    5 of 7 and p = 0.078. Question for the authors. Over which eigenvalue ranks were the mean and SD of
-    the neighbor differences taken, and how were the components beyond the cutoff scaled?
+    5 of 7 and p = 0.078. With the number of eigenvectors and the choice of cells taken from the training
+    images alone, it is 16 or 17 of 19 cells on the last 1000 images and 17 of 20 on the first 1000 (p
+    at most 2.1e-04). Question for the authors. Over which eigenvalue ranks were the mean and SD of the
+    neighbor differences taken, and how were the components beyond the cutoff scaled?
   deviations:
   - Assumption. The interval of the second criterion is taken over the 40 largest eigenvalues. The paper
     takes it from the eigenvalues that did not pass the first criterion, '(points between the dashed lines
@@ -290,6 +314,9 @@ outcomes:
   - All deposited cells are taken as complex, as the files do not give the cell class. The sample is the
     36 cells with single-contrast natural stimuli, recorded before the paper's revision date, at 1 spike/s
     or more and with correlated repeats, not the paper's 25, which are not marked.
+  - The number of eigenvectors is that found on all images; the eigenvectors, response functions and linear
+    RF are recomputed without the held-out images. The variant with the number from the training images
+    is shown.
 - claim: fig7-firing-rate-not-different
   outcome: blocked
   blocked_by: data_missing
@@ -317,7 +344,9 @@ outcomes:
   notes: The data set holds no random stimuli matched to the natural images in contrast, which the paper
     made for each cell. Its other stimuli are of another kind (random phase with the natural power spectrum,
     natural phase with a flat spectrum), and its one white noise stimulus (EqualVarGWN) has no runs. The
-    bucket holds no other file.
+    bucket holds no other file. The 14 cells are not marked, so the natural image half cannot be tested
+    either; for context, 19 of the 36 cells here have a significant eigenvector with natural images, against
+    14 of 14 in the paper.
 - claim: fig7c-preferred-orientation-agrees
   outcome: blocked
   blocked_by: data_missing
@@ -344,14 +373,23 @@ outcomes:
   outcome: not_reproduced
   notebook: reproduce_touryan_2005.ipynb
   output: claim:fig8e-no-suppressive-eigenvectors
+  assumed: true
   notes: At the 100% cutoff one cell of 40 (030702.A.a03) has a suppressive eigenvalue by both criteria,
     with the interval from the 40 smallest or from all ranks and under all five seeds. It fires at 87
     spikes/s, and nothing says it was in the paper's sample; without it no cell has one at the claim's
     seed. The four other seeds give 1, 4, 3 and 2 cells (1, 3, 2 and 2 with all ranks). Nine cells have
-    eigenvalues below the first bound alone. At the 35% cutoff no cell has any.
+    eigenvalues below the first bound alone. At the 35% cutoff no cell has any. The eigenvalue is 0.854
+    against a bound of 0.910. Its eigenvector alternates in sign from pixel to pixel and does not come
+    back between halves of the images (|cosine| 0.08, 0.07 expected by chance), but at this cutoff the
+    first eigenvector does not either (0.06), so whether the suppression is real is not settled. All 40
+    smallest eigenvalues of the cell are below the first bound, so the interval used is that of all ranks;
+    with the 40 alone no interval exists and nothing passes. Question for the authors. Over which eigenvalue
+    ranks was the interval of the second criterion taken at the low end of the spectrum?
   deviations:
-  - The 40 smallest eigenvalues are those the right-hand panels of Figure 8 show. When nearly all of them
-    are below the first bound they hold no interval, and all ranks are used.
+  - Assumption. The interval of the second criterion is taken over the 40 smallest eigenvalues, those
+    the right-hand panels of Figure 8 show, or, when nearly all of them are below the first bound and
+    hold no interval, over all ranks, as the paper's text names no window. For the one cell that fails
+    it is all ranks; with the 40 alone no cell would have a suppressive eigenvector at the claim's seed.
   - All deposited cells are taken as complex, as the files do not give the cell class. The sample is the
     36 cells with single-contrast natural stimuli, recorded before the paper's revision date, at 1 spike/s
     or more and with correlated repeats, not the paper's 25, which are not marked.
@@ -365,9 +403,13 @@ outcomes:
     outcome depends on them. At 15 spikes/s two or more suppressive eigenvectors are significant in all
     24. At 2 spikes/s there are none in 8, all with sigma 1 or 3, and two in the other 16. Exactly two
     at 15 and none at 2, the claim, comes out in 7 of 24, and under the five seeds at three repeats in
-    2, 1, 0, 0 and 0 of 8. The paper gives no basis to choose sigma. Question for the authors. What were
-    the subunits' parameters, F, sigma, the spike generator and the amount of data in the model of Figure
-    8?
+    2, 1, 0, 0 and 0 of 8. The paper gives no basis to choose sigma. In those 7 settings the two lowest
+    eigenvectors hold only 0.35 to 0.76 of the weaker subunit. The subunits are recovered (at least 0.9)
+    at 15 spikes/s in 9 settings, all with sigma 0.1 or 0.3, and at 2 in none, but in those 9 two eigenvectors
+    are still significant at 2. No setting both recovers them at 15 and has none significant at 2. That
+    the criterion does not ask for recovery is asked in questions/touryan-2005.yaml. Question for the
+    authors. What were the subunits' parameters, F, sigma, the spike generator and the amount of data
+    in the model of Figure 8?
   deviations:
   - The subunits' orientation, frequency (0.2 cycles per pixel) and size (SD 2.2 pixels) are read from
     the images of Figure 8A.
@@ -397,8 +439,12 @@ outcomes:
   notes: Median absolute correlation 0.913 over 24 eigenvectors of the ten cells with the highest repeat
     correlation. The four other seeds give 0.858, 0.858, 0.858 and 0.861, and the unit scale beyond the
     cutoff gives 0.866, all below 0.9. For the first two eigenvectors of each cell it is 0.939. The span
-    of the spatiotemporal eigenvectors holds a median of 0.946 of each spatial one. Question for the authors.
-    Which cells and how many frames were used, and how were the profiles compared?
+    of the spatiotemporal eigenvectors holds a median of 0.946 of each spatial one. With a significance
+    test of its own the spatiotemporal analysis gives 0.913 at the claim's seed, 0.828, 0.828, 0.828 and
+    0.843 under the others, and 0.866 with the unit scale; 3 of the 24 eigenvectors then have no counterpart.
+    The verifier would give partially reproduced. The outcome is kept because the criterion, which has
+    no partial rule, is met at the claim's seed. Question for the authors. Which cells and how many frames
+    were used, and how were the profiles compared?
   deviations:
   - Assumption. The subset, the three frames, the measure and the limit are the claims file's, as the
     paper gives none.
@@ -423,8 +469,10 @@ outcomes:
   notes: Without normalization no eigenvector is significant, and the subunits' projection on the two
     leading ones is at most 0.03. At a 100% cutoff the two leading eigenvectors hold 0.87 to 0.89 of the
     weaker subunit at 15 spikes/s and 0.78 to 0.82 at 2, below the 0.9 limit. At 35% they hold 0.94 to
-    0.97, which would be reproduced. With normalization 4 to 11 eigenvectors are significant. Question
-    for the authors. What cutoff and model cell does Figure S1 use?
+    0.97, which would be reproduced. With normalization 4 to 11 eigenvectors are significant. Read strictly,
+    as exactly two significant eigenvectors, no analysis passes; exactly two occur in one simulation,
+    where they hold 0.80 of the weaker subunit. Question for the authors. What cutoff and model cell does
+    Figure S1 use?
   deviations:
   - Assumption. The 100% cutoff decides, as the text cites Figure S1 before it introduces the cutoff ('Practically,
     however, the above method needs to be further modified', page 789). The 35% cutoff is shown.
@@ -486,7 +534,8 @@ findings:
   statement: Over which eigenvalue ranks were the mean and SD of the neighbor differences in the second
     significance criterion taken, the 40 that Figure 2A shows or all? With 40 ranks 19 of 36 cells have
     a significant eigenvector; with all, 7 do. And how were the eigenvectors beyond the normalization
-    cutoff scaled? The number of significant eigenvectors depends on both.
+    cutoff scaled? The number of significant eigenvectors depends on both. The same question holds for
+    the low end of the spectrum (Figure 8E).
 - kind: methods_unavailable
   statement: What sign convention was used for the eigenvectors, and from what point was the phase of
     the Gabor fits measured? The mean phase difference of 89.5 degrees depends on the signs, as a flip
@@ -498,3 +547,243 @@ findings:
 - kind: methods_unavailable
   statement: Which cells, how many frames and what comparison were used for the full spatiotemporal analysis?
     The paper reports its result without data.
+- kind: metadata_insufficient
+  severity: minor
+  notebook: reproduce_touryan_2005.ipynb
+  output: finding-log-direction
+  statement: The logs of the 2D runs hold direction and orientation settings that the documentation does
+    not explain. One of them, CRFDirection, follows the preferred orientation derived from the natural
+    image responses (mean difference 28 degrees in 19 cells, 46 when shuffled), so it may be the direction
+    set from the cell's tuning. A description would tell whether it is a measured preference.
+verifications:
+- date: '2026-12-22'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 1. The executed notebook of commit 30ba36c7 with the conclusion cells and the summary
+    removed, the helper module pvc2.py and the claims file.
+  results:
+  - claim: fig2e-two-significant-eigenvectors
+    agrees: true
+    outcome: partially_reproduced
+    reason: 12/19 = 0.632 is outside 0.72 +/- 0.072, but two is the most common number and holds for more
+      than half (cell 19). This holds in 6 of 8 readings. With `one` and all ranks it is 2/10 or 2/11,
+      which would be not reproduced. The outcome rests on the rank window, which was chosen after a first
+      run with all ranks gave few cells. The choice is defensible but post hoc, and it changes the sample
+      from 7 to 19 cells.
+    response: No change of outcome. The assumption is kept, as Figures 2A, 2B and 8 plot 40 ranks. Added
+      the count for windows of 20 to all ranks, with and without the step to all ranks, for one ensemble
+      per cell, for at most four repeats and at delay 0. Pooling is now stated as an assumption.
+  - claim: fig2e-one-or-more-than-two
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'One eigenvector: 3/19 = 0.158, in tolerance. More than two: 4/19 = 0.211, outside 0.12 +/-
+      0.04, and out under all five seeds (cell 21). No reading meets both. The claims file has no partial
+      rule here, so "partially" is my judgment.'
+    response: No change of outcome. The variants added to the claim above also give these two counts.
+  - claim: fig2c-oriented-on-off-subregions
+    agrees: true
+    outcome: reproduced
+    reason: '19/19 cells have bandwidth below 90 degrees and both lobes, in all 64 combinations (cell
+      25). The measure barely discriminates: on eigenvectors from random spike trains over synthetic images
+      92% passed. The support is really the images, where first and second eigenvectors are mostly clearly
+      oriented.'
+    response: No change of outcome. Added the control on the real stimuli, where 98% of random trains
+      pass, and three measures that do separate cells from random trains. All significant eigenvectors
+      are now drawn, and the conclusion says that the measure says little.
+  - claim: fig2d-linear-rf-no-structure
+    agrees: true
+    outcome: reproduced
+    reason: '18/19 cells are within mean + 10 SD, and at least 95% in every reading (cell 27). The limit
+      is lenient: 7 cells exceed 3 SD, and a few maps show a visible central spot.'
+    response: No change. The conclusion already says that the limit is lenient and that some linear RFs
+      hold a weak signal.
+  - claim: fig3a-gabor-profiles
+    agrees: true
+    outcome: reproduced
+    reason: Median r2 is 0.992 (sum) and 0.966 (cut). The largest frequency difference is 10%, and all
+      12 cells are below 20%. Every reading passes (cell 29). The r2 threshold of 0.8 is weak, since my
+      random-train eigenvectors gave a median of 0.82. The frequency condition does discriminate.
+    response: No change of outcome. Added both parts of the criterion for random spike trains on the real
+      stimuli (median r2 0.81, frequencies within 20% in 67% of pairs, whole criterion met by none of
+      20 samples).
+  - claim: fig3a-quadrature-phase
+    agrees: true
+    outcome: reproduced
+    reason: Reproduced, resting on an assumption. The mean is 84.8 to 86.1 degrees, inside 89.5 +/- 5.8,
+      with signs as computed. Not every sign choice is in tolerance (83.8 to 96.2, or 79.6 to 100.4).
+      The SD is 9.5 to 13.1 against the paper's 5.8 (cell 31).
+    response: No change.
+  - claim: fig3b-polarity-invariant-response
+    agrees: true
+    outcome: reproduced
+    reason: All 82 fits in 19 cells have b > 0 (cell 33). Only `one` with all ranks drops to 90 to 91%
+      of cells, under two of the three bin choices.
+    response: No change.
+  - claim: fig3b-exponent
+    agrees: true
+    outcome: reproduced
+    reason: The mean is 1.86 or 1.88 (equal width) and 1.71 (equal number), within 1.65 +/- 0.35 (cell
+      35). Equal-width bins with all ranks fall just outside in most rows (2.00 to 2.13).
+    response: No change.
+  - claim: fig4b-preferred-orientation
+    agrees: true
+    outcome: blocked
+    reason: There are 48 2D cells and 61 1D cells, with no shared folder and no shared recording date.
+      All 133 tune files belong to 1D cells. The derived curves exist, but there is nothing to compare
+      them with. Printing fields such as Orientaion and OriX per cell would show whether any part is testable.
+    response: No change of outcome. Printed the direction and orientation settings of every cell and compared
+      them with the derived orientation. CRFDirection follows it, but it is an undocumented setting and
+      not a measured tuning. Added as a finding.
+  - claim: fig4b-tuning-bandwidth
+    agrees: true
+    outcome: blocked
+    reason: There are 48 2D cells and 61 1D cells, with no shared folder and no shared recording date.
+      All 133 tune files belong to 1D cells. The derived curves exist, but there is nothing to compare
+      them with.
+    response: No change.
+  - claim: fig4-tuning-curve-dot-product
+    agrees: true
+    outcome: blocked
+    reason: There are 48 2D cells and 61 1D cells, with no shared folder and no shared recording date.
+      All 133 tune files belong to 1D cells. The derived curves exist, but there is nothing to compare
+      them with.
+    response: No change.
+  - claim: fig5b-subregions-widen-at-low-cutoff
+    agrees: true
+    outcome: reproduced
+    reason: Median subregion width goes 1.87, 2.19, 2.85 px and envelope 1.82, 2.21, 2.79 px from 60%
+      to 20%. Every reading passes (cell 37).
+    response: No change.
+  - claim: fig5c-orientation-tuning-stable
+    agrees: true
+    outcome: reproduced
+    reason: Reproduced, narrowly. The median change is 2.96 to 3.42 degrees against a limit of 3.6 (cell
+      39), and all readings pass. However, 6 or 7 of 19 cells change by more than 10 degrees, up to 32.
+    response: No change. The conclusion already states the small margin and the cells that change.
+  - claim: fig5d-spatial-frequency-bias
+    agrees: true
+    outcome: reproduced
+    reason: The median peak goes 0.313, 0.256, 0.183 cycles/pixel, and 19/19 cells are lower at 20% (cell
+      41).
+    response: No change.
+  - claim: fig6a-prediction-below-upper-bound
+    agrees: true
+    outcome: reproduced
+    reason: 17 to 19 of 19 cells lie below the bound. The smallest fraction over all readings is 0.818
+      (cell 43). The number of eigenvectors, and which cells enter, come from all 24,000 images, including
+      the held-out block.
+    response: No change of outcome. Added the test with the number of eigenvectors and the choice of cells
+      from the 23,000 training images alone; it gives the same result.
+  - claim: fig6b-eigenvectors-beat-linear-rf
+    agrees: true
+    outcome: reproduced
+    reason: The eigenvectors are better in 16 to 19 of 19 cells, p from 3.8e-6 to 2.1e-4 (cell 45). The
+      4 failing combinations of 48 have n = 7.
+    response: No change of outcome. Added the test with the number of eigenvectors and the choice of cells
+      from the training images alone; it gives the same result.
+  - claim: fig7-firing-rate-not-different
+    agrees: true
+    outcome: blocked
+    reason: The 2D runs are only equalpower, randomphase and whitenednatural. No cell-specific matched
+      stimulus is present, and EqualVarGWN_Movie has no runs. The claims file excludes the other two stimuli
+      as substitutes.
+    response: No change.
+  - claim: fig7-burst-fraction-not-different
+    agrees: true
+    outcome: blocked
+    reason: The 2D runs are only equalpower, randomphase and whitenednatural. No cell-specific matched
+      stimulus is present, and EqualVarGWN_Movie has no runs. The claims file excludes the other two stimuli
+      as substitutes.
+    response: No change.
+  - claim: fig7-signal-to-noise-higher-natural
+    agrees: true
+    outcome: blocked
+    reason: The 2D runs are only equalpower, randomphase and whitenednatural. No cell-specific matched
+      stimulus is present, and EqualVarGWN_Movie has no runs. The claims file excludes the other two stimuli
+      as substitutes.
+    response: No change.
+  - claim: fig7-success-rate
+    agrees: true
+    outcome: blocked
+    reason: The 2D runs are only equalpower, randomphase and whitenednatural. No cell-specific matched
+      stimulus is present, and EqualVarGWN_Movie has no runs. The claims file excludes the other two stimuli
+      as substitutes. What could be tested in part is only the natural-image half. The 14 cells are not
+      identified, so neither half can decide its claim.
+    response: No change of outcome. The notes now give the count for the whole sample with natural images.
+  - claim: fig7c-preferred-orientation-agrees
+    agrees: true
+    outcome: blocked
+    reason: The 2D runs are only equalpower, randomphase and whitenednatural. No cell-specific matched
+      stimulus is present, and EqualVarGWN_Movie has no runs. The claims file excludes the other two stimuli
+      as substitutes.
+    response: No change.
+  - claim: fig7c-spatial-frequency-depends-on-cutoff
+    agrees: true
+    outcome: blocked
+    reason: The 2D runs are only equalpower, randomphase and whitenednatural. No cell-specific matched
+      stimulus is present, and EqualVarGWN_Movie has no runs. The claims file excludes the other two stimuli
+      as substitutes.
+    response: No change.
+  - claim: fig7-linear-rf-no-structure
+    agrees: true
+    outcome: blocked
+    reason: The 2D runs are only equalpower, randomphase and whitenednatural. No cell-specific matched
+      stimulus is present, and EqualVarGWN_Movie has no runs. The claims file excludes the other two stimuli
+      as substitutes. What could be tested in part is only the natural-image half. The 14 cells are not
+      identified, so neither half can decide its claim.
+    response: No change.
+  - claim: fig8e-no-suppressive-eigenvectors
+    agrees: true
+    outcome: not_reproduced
+    reason: At 100% cutoff, 030702.A.a03 has one suppressive eigenvector by both criteria under all five
+      seeds and both windows. Other seeds add up to three more cells (cell 47). The criterion says "not
+      reproduced when any does". At 35% there are none. The failure rests on one 87 spikes/s cell that
+      may not be in the paper's sample. Whether the eigenvector is real could not be checked.
+    response: No change of outcome. Added the plot of its 40 smallest eigenvalues with the control bounds,
+      the image of the eigenvector and a comparison between halves of the images. The eigenvector does
+      not come back, but the first one at that cutoff does not either, so this does not settle it. The
+      interval for this cell comes from all ranks, and with the 40 smallest alone nothing passes, so the
+      outcome is now marked as resting on an assumption.
+  - claim: fig8bc-simulated-suppression-needs-spikes
+    agrees: true
+    outcome: blocked
+    reason: Methods underspecified. The outcome depends on the unstated sigma. Two at 15 spikes/s and
+      none at 2 occurs in 7 of 24 settings, and in none with sigma 0.1 or 0.3 (cell 50). The printed count
+      ignores whether the vectors are the model's subunits. The claims file's criterion has the same gap,
+      although its statement says "recovers".
+    response: No change of outcome. Added the count of settings that recover the subunits, and asked a
+      reader about the criterion in questions/touryan-2005.yaml.
+  - claim: fig8d-many-suppressive-subunits-missed
+    agrees: true
+    outcome: blocked
+    reason: Methods underspecified. No suppressive eigenvector in 14/24 (window 40) or 13/24 (all ranks)
+      settings, varying with sigma, power, repeats and seed (cell 52).
+    response: No change.
+  - claim: methods-spatiotemporal-same-profile
+    agrees: false
+    outcome: partially_reproduced
+    reason: Partially reproduced, fragile. The main reading gives 0.913 at the claim's seed, but 0.858
+      to 0.861 under the other four. Reading `one` with window 40 gives 0.866 or 0.899 (cell 58). A strict
+      seed-only rule would say reproduced. The threshold is the claims file's own, and it has no partial
+      rule. It also keeps the spatial analysis's number of eigenvectors instead of testing significance
+      in the spatiotemporal one.
+    response: Kept as reproduced, with the disagreement recorded. The protocol applies the criterion as
+      written at the claim's own seed, and the criterion has no partial rule; the outcome stays marked
+      as assumed and seed sensitive. Added the analysis with its own significance test, which gives 0.913
+      at the claim's seed and 0.828 to 0.843 under the others, and the conclusion now calls the evidence
+      weak.
+  - claim: figs1-normalization-needed
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Without normalization the projection is about 0.02 and nothing is significant. At 35% the
+      two leading vectors span the subunits (0.94 to 0.97). At 100%, reading (a), they fall short (0.78
+      to 0.89). Exactly two are never significant: 4 to 11 are (cell 54). `found` accepts two or more
+      significant vectors and tests the leading two; under the strict wording no condition passes.'
+    response: No change of outcome. Added the count under the strict wording and said so in the conclusion;
+      the use of the two leading eigenvectors stays a stated deviation.
+  - claim: figs2-second-criterion-reduces-false-positives
+    agrees: true
+    outcome: reproduced
+    reason: False positives fall from 22-32 to 5-7 per simulation, and the true subunits are still found
+      (projection at least 0.937) (cell 56). About five remain, and exactly two are never obtained.
+    response: No change.
