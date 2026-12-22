@@ -15,6 +15,8 @@ Where the parameters come from (the paper is doi:10.1371/journal.pcbi.1005171):
 - Number-generating process (change-point inference): Methods, Predictive-inference task,
   paragraph 1: change probability .10, 0 on the first 3 trials after a change, new mean uniform on
   0 to 300 in units of 1, SD 10 or 25.
+- Change points and generative means printed in the paper's Figure 1A (FIGURE_1A): transcribed from the published
+  image, doi:10.1371/journal.pcbi.1005171.g001. See the comment there.
 """
 
 import hashlib
@@ -134,9 +136,10 @@ def predictions(x, pe, update):
 
 # ---------------------------------------------------------------- normative model
 
-def normative(x, first, sd, hazard, truncated=True, tau=0.5):
+def normative(x, first, sd, hazard, truncated=True, tau=0.5, own=None):
     """Change-point probability, relative uncertainty, learning rate and belief per trial (last axis).
-    x, first, sd and hazard broadcast against each other, so many fits run at once."""
+    x, first, sd and hazard broadcast against each other, so many fits run at once. With own, the participant's
+    predictions, the model runs one step ahead: every trial's belief is the update of the participant's previous prediction."""
     x = np.asarray(x, float)
     shape = np.broadcast_shapes(x.shape[:-1], np.shape(first), np.shape(sd), np.shape(hazard))
     b = np.broadcast_to(np.asarray(first, float), shape).copy()
@@ -146,6 +149,9 @@ def normative(x, first, sd, hazard, truncated=True, tau=0.5):
     for t in range(x.shape[-1]):
         total = noise / (1 - tau)
         s = np.sqrt(total)
+        before = b
+        if own is not None:
+            b = np.broadcast_to(own[..., t], shape)
         delta = x[..., t] - b
         normal = np.exp(-delta ** 2 / (2 * total)) / np.sqrt(2 * np.pi * total)
         if truncated:
@@ -153,7 +159,7 @@ def normative(x, first, sd, hazard, truncated=True, tau=0.5):
         change = hazard / (HIGH - LOW)
         omega = change / (change + normal * (1 - hazard))
         alpha = omega + (1 - omega) * tau
-        out[0, ..., t], out[1, ..., t], out[2, ..., t], out[3, ..., t] = omega, tau, alpha, b
+        out[0, ..., t], out[1, ..., t], out[2, ..., t], out[3, ..., t] = omega, tau, alpha, before
         b = b + alpha * delta
         num = omega * noise + (1 - omega) * tau * noise + omega * (1 - omega) * (delta * (1 - tau)) ** 2
         tau = num / (num + noise)
@@ -189,7 +195,7 @@ def recover(data):
         report.append({"sequence": s, "sd": sd, "blocks": len(who), "sequences that fit": len(paths),
                        "outcome min": outcomes[s].min(), "outcome max": outcomes[s].max(),
                        "largest error of the model columns": worst.min(),
-                       "same, position 1 off": np.sort(worst)[1]})
+                       "same, position 1 off": np.sort(worst)[1] if len(worst) > 1 else np.nan})   # one position fits
     return ids, noise, outcomes, pred, pd.DataFrame(report)
 
 
@@ -250,6 +256,27 @@ def draw_changes(x, sd, n, rng):
             new_age = np.where(at, 3, new_age)
         age = new_age
     return change
+
+
+# The two sequences drawn in Figure 1A, upper (SD 10) and lower (SD 25) panel. Trials (from 1) of the solid lines (obvious change
+# points) and the dotted lines (nonobvious ones), and the horizontal line (generative mean) of each segment in order.
+# Transcribed from the published image (1650 x 1887 pixels) with the pixel positions of the axis ticks. Every vertical line falls
+# within 0.3 of a whole trial; the means are good to about 2 units.
+FIGURE_1A = {
+    "upper": {"sd": 10, "obvious": [19, 37, 44, 68, 78, 95, 103, 107, 143, 158, 187], "nonobvious": [12, 27, 51, 73, 118, 178, 195],
+              "means": [19, 37, 175, 202, 78, 179, 202, 188, 164, 132, 95, 5, 119, 133, 176, 64, 78, 151, 180]},
+    "lower": {"sd": 25, "obvious": [11, 21, 25, 30, 36, 71, 78, 86, 107, 117, 121, 135, 140, 157, 167, 171, 197], "nonobvious": [54, 82, 91, 175],
+              "means": [211, 45, 273, 145, 235, 159, 165, 278, 98, 124, 33, 19, 253, 15, 102, 220, 257, 92, 224, 12, 19, 62]},
+}
+
+
+def printed(panel):
+    """Of one panel of Figure 1A: the change points as indices from 0, whether each is drawn as obvious, and the generative mean
+    of every trial."""
+    f = FIGURE_1A[panel]
+    at = np.array(sorted(f["obvious"] + f["nonobvious"])) - 1
+    mean = np.repeat(f["means"], np.diff(np.r_[0, at, N_TRIALS]))
+    return at, np.isin(at + 1, f["obvious"]), mean.astype(float)
 
 
 def simulate_block(sd, rng):
@@ -430,28 +457,30 @@ def mediation(first, counts, weighted=True):
 
 # ---------------------------------------------------------------- hazard-rate fits
 
-def fit_hazard(x, pred, sd, first=None, truncated=False):
+def fit_hazard(x, pred, sd, first=None, truncated=False, one_step=False):
     """The hazard rate that minimises the summed squared difference between the participant's and the model's predictions
     (Methods, Normative model, paragraph 4), over the blocks of a session, the model restarting in each. x and pred are
     fits x blocks x trials, sd is fits x blocks. first is the model's first belief (None: the participant's first
-    prediction). The paper's constrained search (fmincon) is replaced by a grid over 0 to 1, refined around its
-    minimum. Returns the rates and the number of local minima of each fit on the grid."""
+    prediction). one_step fits the model one step ahead (see normative). The paper's constrained search (fmincon) is replaced by a grid over 0 to 1, refined around its
+    minimum. Returns the rates, the number of local minima of each fit on the grid, and the grid with its costs."""
     start = pred[:, :, :1] if first is None else first
 
     def cost(h):
-        m = normative(x[:, :, None, :], start, sd[:, :, None], h[:, None, :], truncated)
+        m = normative(x[:, :, None, :], start, sd[:, :, None], h[:, None, :], truncated,
+                      own=pred[:, :, None, :] if one_step else None)
         return ((m[3] - pred[:, :, None, :]) ** 2).sum((1, 3))
 
     row = np.arange(len(x))
     grid = np.tile(np.r_[1e-6, np.linspace(0.0025, 0.9975, 399), 1 - 1e-6], (len(x), 1))
     e = cost(grid)
+    curve = grid[0], e
     minima = ((e[:, 1:-1] < e[:, :-2]) & (e[:, 1:-1] < e[:, 2:])).sum(1)
     for _ in range(4):
         k = e.argmin(1)
         low, high = grid[row, np.maximum(k - 1, 0)], grid[row, np.minimum(k + 1, grid.shape[1] - 1)]
         grid = np.linspace(low, high, 21, axis=1)
         e = cost(grid)
-    return grid[row, e.argmin(1)], minima
+    return grid[row, e.argmin(1)], minima, curve
 
 
 # ---------------------------------------------------------------- learning rate around change points
