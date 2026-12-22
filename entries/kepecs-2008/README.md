@@ -48,8 +48,8 @@ A failure to reproduce here may be a failure of this attempt, not of the paper: 
 differences from the paper's method.
 
 Checks that were made: the archive's MD5; counts of sessions, units and trials against the description and the paper;
-units and ranges of every time used; the clock shared by spikes and events in each session (selectivity for the side
-chosen is largest near the choice); the rewarded side of each mixture; and spike trains shared between units. The
+units and ranges of every time used; the clock shared by spikes and events in each session, to within a few seconds
+(selectivity for the side chosen is largest near the choice; an offset near half a second would not show); the rewarded side of each mixture; and spike trains shared between units. The
 problems found, with the reasons for each outcome and the differences from the paper's method, are in
 [`attempts/kepecs-2008-01.yaml`](../../attempts/kepecs-2008-01.yaml).
 

@@ -427,9 +427,10 @@ def history_gain(x, y, rng, error="squared", how="shuffle", n_shuffles=1000):
     q = u[:, s > s[0] * 1e-10]
     order = rng.permuted(np.tile(np.arange(len(y)), (n_shuffles, 1)), axis=1)
     b = x[:, past][order]                                       # shuffles x trials x 6
-    b = b - np.einsum("tk,skj->stj", q, np.einsum("tk,stj->skj", q, b))
-    gram = np.einsum("sti,stj->sij", b, b) + 1e-9 * np.eye(len(past))
-    w = np.linalg.solve(gram, np.einsum("sti,t->si", b, yr)[..., None])
+    b = b - q @ (q.T @ b)
+    turned = b.transpose(0, 2, 1)                               # shuffles x 6 x trials
+    gram = turned @ b + 1e-9 * np.eye(len(past))
+    w = np.linalg.solve(gram, (turned @ yr)[..., None])
     null = measure(yr - (b @ w)[..., 0]).mean(1)
     return gain, (null <= full.mean() + 1e-12).mean()
 
