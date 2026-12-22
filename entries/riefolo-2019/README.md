@@ -23,13 +23,17 @@ light starts while the response is still fading, so the failed test does not sho
 light. A failure to reproduce here may be a failure of this attempt, not of the paper: see the
 reasoning and the differences from the paper's method.
 
+That the blocks which give the light times belong to this recording is an assumption: the bar beside
+them has the colour the paper uses for PAI, and their times are those of a control without drug (Fig. S4.1A).
+
 Before using the dataset, note that the last 20 minutes of the Fig. 3C sheet, titled 10 pM PAI, are
-the IPX recording of the Fig. 3A sheet, and that no cell gives the drug or light times. The only
+the traces of the same seven cells in the first IPX recording of the Fig. 3A sheet, and that no cell gives the drug or light times. The only
 marks are unlabelled coloured blocks drawn on one chart of the Fig. 3A sheet, which put the light on
 the first IPX recording 5 min earlier than the published figure. The attempt
 record is [`attempts/riefolo-2019-01.yaml`](../../attempts/riefolo-2019-01.yaml).
 
 - `reproduce_riefolo_2019.ipynb`: the calcium imaging claims and the data checks. It takes under a minute.
-- `docking_riefolo_2019.ipynb`: the docking runs, with iperoxo docked back as a control, about 25 minutes on 4 CPUs.
+- `docking_riefolo_2019.ipynb`: the docking runs, with iperoxo docked back as a control under six placements of the
+  added hydrogens and side-chain atoms, about 45 minutes on 4 CPUs. The control's result depends on the placement, and PAI is docked under one only.
 - `riefolo.py`: loading the workbook, its chart marks and the data descriptor, F/F0, response sizes and the response rule.
 - `docking.py`: the receptor models, the ligands and the docking runs.

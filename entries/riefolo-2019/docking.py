@@ -47,6 +47,7 @@ SMILES = {iso: f"O=C1c2ccccc2C(=O)N1CCC[N+](C)(C)Cc1ccc(/N=N{b}c2ccc(C[N+](C)(C)
           for iso, b in (("trans", "/"), ("cis", "\\"))}
 IPX_SMILES = "C[N+](C)(C)CC#CCOC1=NOCC1"
 IPX_PART = Chem.MolFromSmarts("[N+](C)(C)CC#CCOC1=NOCC1")   # the iperoxo moiety, from its ammonium to its isoxazoline
+IPX_METHYLS = Chem.MolFromSmarts("[N+]([CX4H3])([CX4H3])CC#CCOC1=NOCC1")   # the same with the two methyls, where IPX_PART can take the benzyl carbon for one
 PHT = Chem.MolFromSmarts("O=C1c2ccccc2C(=O)N1")
 
 
@@ -61,8 +62,11 @@ def iperoxo(text: str) -> np.ndarray:
                      if x.startswith("HETATM") and x[17:20] == "IXO" and x[21] == "A"])
 
 
-def receptor_atoms(text: str) -> list:
-    """Chain A with missing side-chain atoms and hydrogens added: residue number, residue, atom, element, xyz."""
+def receptor_atoms(text: str, placement: int | None = 1) -> list:
+    """Chain A with missing side-chain atoms and hydrogens added: residue number, residue, atom, element, xyz.
+
+    `placement` seeds where the added atoms go. PAI is docked with placement 1 only, a choice of this attempt; the
+    control `redock` is also run with others. None leaves it unseeded, as PDBFixer does by default."""
     chain = "\n".join(x for x in text.splitlines() if x.startswith("ATOM") and x[21] == "A" and x[16] in " A")
     # The Reference platform and a seeded `random` make the hydrogens the same on every call: OpenMM starts them at
     # random positions and minimises, and a change in their coordinates changes the result of a Vina seed.
@@ -70,8 +74,8 @@ def receptor_atoms(text: str) -> list:
     fixer.missingResidues = {}          # the gap of the third intracellular loop is left open
     fixer.findNonstandardResidues()
     fixer.findMissingAtoms()
-    fixer.addMissingAtoms(seed=1)
-    random.seed(1)
+    fixer.addMissingAtoms(seed=placement)
+    random.seed(placement)
     fixer.addMissingHydrogens(7.4)
     out = io.StringIO()
     PDBFile.writeFile(fixer.topology, fixer.positions, out, keepIds=True)

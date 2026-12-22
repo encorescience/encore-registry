@@ -85,9 +85,11 @@ def descriptor_text() -> str:
 
 def chart_marks() -> list:
     """Shapes drawn on the charts of the workbook, which openpyxl does not read: the chart, the ranges it
-    plots, and each shape's text, colour, and left and right edge as fractions of the chart's width."""
+    plots, and each shape's text, colour, and left and right edge as fractions of the chart's width. A colour
+    of the workbook's theme is given with its RGB value."""
     z = zipfile.ZipFile(io.BytesIO(workbook_bytes()))
     local = lambda e: e.tag.split("}")[1]
+    theme = {local(e): e[0].get("val") for p in ET.fromstring(z.read("xl/theme/theme1.xml")).iter() if local(p) == "clrScheme" for e in p}
     out = []
     for name in sorted(n for n in z.namelist() if n.startswith("xl/charts/chart")):
         rels = f"xl/charts/_rels/{name.split('/')[-1]}.rels"
@@ -98,6 +100,7 @@ def chart_marks() -> list:
             for anchor in ET.fromstring(z.read("xl/drawings/" + rel.get("Target").split("/")[-1])):
                 edges = [float(e.text) for e in anchor.iter() if local(e) == "x"]
                 colour = [e.get("val") for p in anchor.iter() if local(p) == "spPr" for e in p.iter() if local(e) in ("srgbClr", "schemeClr")]
+                colour = [f"{c} ({theme[c]})" if c in theme else c for c in colour]
                 out.append({"chart": name.split("/")[-1], "plots": ranges, "text": "".join(e.text or "" for e in anchor.iter() if local(e) == "t"),
                             "colour": colour[0] if colour else None, "left": edges[0], "right": edges[1]})
     return out
