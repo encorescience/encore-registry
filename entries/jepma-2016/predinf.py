@@ -455,6 +455,30 @@ def mediation(first, counts, weighted=True):
     return pd.DataFrame({"estimate": est, "p": p}, index=PATHS)
 
 
+def without_path_b(data, x_name, rng):
+    """P3 amplitudes with path a kept and path b removed: the participant's fit on X, treatment and SD (the first level of
+    path a), plus the residuals of that fit shuffled within each block."""
+    out = np.full(len(data), np.nan)
+    for _, d in data[(data.pe != 0) & data.lr.notna() & data.p3.notna()].groupby("participant"):      # the index is the row number
+        x = np.column_stack([np.ones(len(d)), d[x_name], d.treatment, d.noise == 25]).astype(float)
+        fitted = x @ np.linalg.lstsq(x, d.p3.to_numpy(), rcond=None)[0]
+        out[d.index] = fitted + (d.p3.to_numpy() - fitted)[np.lexsort((rng.random(len(d)), d.block))]  # rows are in block order
+    return out
+
+
+def null_p(data, y, x_name, keep_a, rng_seed, sets=100, samples=4000):
+    """p-values per set and path, when the P3 is shuffled within blocks (paths a and b removed) or, with keep_a,
+    when only path b is removed. The numbers of sets and samples are standard choices."""
+    rng, p = np.random.default_rng(rng_seed), []
+    for _ in range(sets):
+        if keep_a:
+            p3 = without_path_b(data, x_name, rng)
+        else:
+            p3 = data.p3.to_numpy()[np.lexsort((rng.random(len(data)), data.block, data.participant))]
+        p.append(mediation(mediation_paths(data.assign(p3=p3), x_name, y), bootstrap_counts(data.participant.nunique(), samples, rng)).p)
+    return pd.DataFrame(p)
+
+
 # ---------------------------------------------------------------- hazard-rate fits
 
 def fit_hazard(x, pred, sd, first=None, truncated=False, one_step=False):

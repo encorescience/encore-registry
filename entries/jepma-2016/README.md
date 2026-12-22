@@ -52,7 +52,8 @@ the P3 mediates if they are kept, at any finite value tried, and does not if the
 
 The two claims on obvious and nonobvious change points are tested on two of the four outcome sequences, with the change points
 printed in the paper's Figure 1A, transcribed into `predinf.py`. All participants did these two in one session, so claims that compare
-their two sessions by trial class stay blocked.
+their two sessions by trial class stay blocked. The outcome of normative-learning-rates-change-points is fragile: one change point,
+2 units from the class boundary with means read to about 2 units, would bring it to reproduced if it were in the other class.
 
 Checks made on the data: counts per participant, treatment and SD; the share of errors of 0 and the rates of missing P3
 against the paper; blocks deposited twice (none); and that errors, learning rates and model variables agree with
@@ -60,6 +61,6 @@ one another, which they do to rounding error.
 
 The attempt record is [`attempts/jepma-2016-01.yaml`](../../attempts/jepma-2016-01.yaml).
 
-- `reproduce_jepma_2016.ipynb`: the analysis. It takes under a minute.
+- `reproduce_jepma_2016.ipynb`: the analysis. It takes about two minutes.
 - `predinf.py`: loading, recovery of the outcomes and predictions, the normative model and its fits, inference of
   change points, and the multilevel regression and mediation.
