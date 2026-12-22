@@ -19,7 +19,7 @@ MRS of the paper are available from its authors on request and are not tested.
 | Subiculum-MPOA functional connectivity | Not reproduced |
 | LHA-DMH functional connectivity | Not reproduced |
 | No functional lateralization | Reproduced |
-| Group ICA recovers four known networks | Reproduced (seed sensitive) |
+| Group ICA recovers four known networks | Partially reproduced (3 of 4; seed sensitive) |
 | ICA components involving the LPO and the diagonal band | Reproduced |
 | No sex difference in the ICA networks (dual regression) | Not reproduced |
 | Structure-function coupling (wDSC) | Blocked: data missing |
@@ -31,17 +31,20 @@ reasoning and the differences from the paper's method.
 The deposited series are RABIES outputs before confound correction, so the cleaning (smoothing,
 band-pass, confound regression, edge cut, censoring) is redone here from the paper's Methods and
 Reporting Summary. FSL cannot be installed in the entry's environment, so the group ICA and dual
-regression are a Python substitute. The dataset holds 12 mice (7 named female, 5 male) where its
+regression are a Python substitute, run in float64 on one BLAS thread because its components moved
+with small numerical differences between machines. The dataset holds 12 mice (7 named female, 5 male) where its
 description says 13 (6 male, 7 female).
 
 Checks made on the data: frame counts, TR and grid of every run; the atlas's alignment with the mean
-EPI image; recordings deposited twice (none); the shared clock of the motion tables and the series
+EPI image (whole-voxel shifts on every axis, 40 um steps along z, and a figure of the label edges on
+the mean EPI; the contrast peaks with the atlas 0.2 mm lower on z, and a variant moves it one voxel
+there); recordings deposited twice (none); the shared clock of the motion tables and the series
 (framewise displacement and DVARS peak together at lag 0 in all 24 runs).
 
 The attempt record, with the reasons and the differences from the paper's method, is
 [`attempts/sicardi-2026-01.yaml`](../../attempts/sicardi-2026-01.yaml).
 
-- `reproduce_sicardi_2026.ipynb`: the analysis. It takes about 37 minutes: about 7 to stream the 24
+- `reproduce_sicardi_2026.ipynb`: the analysis. It takes about 43 minutes: about 7 to stream the 24
   runs (3.3 GB), and most of the rest for the permutation tests of the dual regression.
 - `hypo.py`: loading the runs and the merged atlas, the cleaning, and the permutation test with TFCE.
   Other notebooks on this dataset can import it.

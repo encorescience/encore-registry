@@ -288,14 +288,16 @@ def bh(p):
     return out
 
 
-def read_runs(files, labels_func, csf_func, log=print):
+def read_runs(files, labels_func, csf_func, extra=None, csf_extra=None, log=print):
     """Stream every run once and keep what the analyses need.
 
     labels_func: merged atlas on the functional grid (3D int); csf_func: 3D bool CSF mask.
     For each run returns a dict with the header values, the voxels nonzero in every frame,
     the smoothed series at the atlas voxels (T x V float32, V = voxels with any label), the CSF
-    series of the unsmoothed data, the global mean series, the temporal mean at the atlas voxels,
-    and the motion table.
+    series of the unsmoothed data, the global mean series, the temporal mean at the atlas voxels
+    and over the whole grid, and the motion table. extra (3D bool) adds the smoothed series of
+    further voxels (ts_extra) and csf_extra a second CSF series (csf_extra), for an atlas placed
+    with a shift.
     """
     vox = labels_func > 0
     out = {}
@@ -308,7 +310,12 @@ def read_runs(files, labels_func, csf_func, log=print):
         sm = ndimage.gaussian_filter(data, sigma=smooth_sigma(zooms[:3]) + [0])
         out[key] = dict(shape=data.shape, zooms=tuple(float(z) for z in zooms), affine=aff,
                         nonzero=nonzero, ts=sm[vox].T.copy(), csf=csf, glob=glob,
-                        tmean=data[vox].mean(axis=-1), motion=load_motion(mot))
+                        tmean=data[vox].mean(axis=-1), tmean3d=data.mean(axis=-1),
+                        motion=load_motion(mot))
+        if extra is not None:
+            out[key]["ts_extra"] = sm[extra].T.copy()
+        if csf_extra is not None:
+            out[key]["csf_extra"] = data[csf_extra & nonzero].mean(axis=0)
         del data, sm
         log(key, out[key]["shape"])
     return out
