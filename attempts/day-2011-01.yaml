@@ -1,0 +1,476 @@
+schema_version: 3
+id: day-2011-01
+datasets:
+- archive: crcns
+  id: am-1
+  version: unversioned
+  doi: 10.6080/K0SF2T3M
+  relation: primary
+paper: doi:10.1152/jn.00468.2011
+date: 2026-12-22
+entry: day-2011
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-6
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/51176323435
+outcomes:
+- claim: results-antidromic-yield
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The counts need all 41 implanted birds, with the units that failed the criteria. The data set
+    holds only sessions with an identified unit (29 sessions, 21 birds, adults and juveniles), and no
+    other deposit is named in the paper.
+- claim: results-final-sample
+  outcome: partially_reproduced
+  notebook: reproduce_day_2011.ipynb
+  output: claim:results-final-sample
+  measured:
+  - 13
+  - 6
+  - 7
+  - 9
+  assumed: true
+  notes: '13 units meet the rules, 6 HVCX and 7 HVCRA, from 9 animals and 12 sessions; the paper has 12
+    (5 and 7) from 9 animals. With the L-ratio on energy and first component only, 6293 T3C1 (HVCX, 9.92
+    ms) has 0.103 and drops out, and all four counts match. That feature set gives the paper''s printed
+    Fig. 6 values exactly, but it also removes the 9.9 ms unit that the paper''s latency range needs,
+    so it is not adopted here. With a 1.6 ms search window 6741 T4C4 and 8588 T4C1 exceed 125 us and 11
+    units remain. A successful collision test (reading b) changes nothing. With the later adult sessions
+    there are 19 units. Question for the authors: which 12 units are in the sample, and which features
+    entered the L-ratio?'
+  deviations:
+  - The paper does not list its sample. It is sought in the twelve sessions of adults over 130 days recorded
+    before the paper was accepted (3 September 2011, title page); the five later adult sessions cannot
+    be in it and are a variant.
+  - 'The paper does not say which features enter the L-ratio and isolation distance. Assumed: the twelve
+    it lists (Methods, Spike sorting), as deposited by the authors; the reading with energy and first
+    component only is shown.'
+  - 'The paper does not say which driven spikes a latency is taken over, or how they are searched for
+    (Methods, Identification of clustered antidromic single units, gives the mean and SD over at least
+    10 trials). Assumed: the trials in the authors'' deposited lists (latency<k>.mat), as their own choice;
+    6741 T4C4 has no list and takes a 3 SD window. A 1.6 ms window, a 3 SD window and latencies from the
+    artefact in the raw trace are shown.'
+  - Visual separation, the fourth criterion, is taken as passed by the authors' deposited clusters (claims
+    file).
+- claim: results-units-and-sessions
+  outcome: partially_reproduced
+  notebook: reproduce_day_2011.ipynb
+  output: claim:results-units-and-sessions
+  measured:
+  - 127
+  - 12
+  - 4
+  - 21
+  assumed: true
+  notes: 127 units pass the measured criteria over 12 sessions, 4 to 21 per session, on 12 features and
+    also on 8. The smallest count is out of tolerance (4 against 5; 1649 T2C1 has an L-ratio of 0.126
+    on 12 features). The clusters as deposited number 132, 5 to 21 per session, and match all four values.
+  deviations:
+  - The paper does not list its sample. It is sought in the twelve sessions of adults over 130 days recorded
+    before the paper was accepted (3 September 2011, title page); the five later adult sessions cannot
+    be in it and are a variant.
+  - 'The paper does not say which features enter the L-ratio and isolation distance. Assumed: the twelve
+    it lists (Methods, Spike sorting), as deposited by the authors; the reading with energy and first
+    component only is shown.'
+  - Isolation distance has no value for three clusters that hold over half of their tetrode's events;
+    they are counted as passing it.
+- claim: fig2-hvcx-ensemble
+  outcome: partially_reproduced
+  notebook: reproduce_day_2011.ipynb
+  output: claim:fig2-hvcx-ensemble
+  measured: 21
+  notes: Session 6399 (O-365, 155 days, the bird's only session) holds the HVCX T2C8 with 20 other units,
+    21 in all, and all 21 pass. The figure says 15. The Results give 21 as the largest number recorded
+    at once, and this is the only session of the sample with 21. In 28% of the 3-s windows around the
+    HVCX's spikes exactly 15 units are active (range 13 to 20).
+  deviations:
+  - 'The paper does not say which features enter the L-ratio and isolation distance. Assumed: the twelve
+    it lists (Methods, Spike sorting), as deposited by the authors; the reading with energy and first
+    component only is shown.'
+- claim: fig3-hvcra-ensemble
+  outcome: partially_reproduced
+  notebook: reproduce_day_2011.ipynb
+  output: claim:fig3-hvcra-ensemble
+  measured: 17
+  notes: Session 6293 (O-236, 139 days, the bird's only session) holds the HVCRA T2C1 with 16 other units,
+    17 in all; 17 pass on 12 features and 16 on 8. The figure says 15.
+  deviations:
+  - 'The paper does not say which features enter the L-ratio and isolation distance. Assumed: the twelve
+    it lists (Methods, Spike sorting), as deposited by the authors; the reading with energy and first
+    component only is shown.'
+- claim: fig4-hvcra-burst-captured
+  outcome: reproduced
+  notebook: reproduce_day_2011.ipynb
+  output: claim:fig4-hvcra-burst-captured
+  assumed: true
+  notes: Unit T4C4 of session 6871. Four bursts of at least four spikes with intervals up to 10 ms, one
+    of them with all intervals under 5 ms; in all four, every crossing with the unit's waveform is assigned
+    to the unit, at 4 SD and at the authors' lower thresholds. The burst at 554.65 s has intervals of
+    3.85, 4.04 and 4.90 ms, as the one drawn.
+  deviations:
+  - R-757 has two sessions; 6871 is used because the legend says the traces are from one triode, and its
+    HVCRA is on tetrode 4 (three channels).
+  - 'Assumed: a crossing has the unit''s waveform when its correlation with the unit''s median waveform,
+    and its size, are at least the 5th percentile of the unit''s own spikes. The paper gives no measure.'
+  - Spontaneous spikes are those of the full spike train between stimulation epochs (stretches of over
+    60 s without a stimulus, from 100 ms after it), not the authors' `spktimes`, which cover different
+    periods on different tetrodes in some sessions. The 60 s is a choice made here; the longest stretch
+    alone is a variant.
+- claim: results-hvcra-burst-rate
+  outcome: blocked
+  blocked_by: methods_underspecified
+  notebook: reproduce_day_2011.ipynb
+  output: claim:results-hvcra-burst-rate
+  notes: 'No definition of a burst or formula for the rate is given in the paper. None of the eight named
+    readings gives both values: with intervals up to 5 ms 469 +/- 1670, 648 +/- 2626, 437 +/- 267 and
+    558 +/- 209 Hz (per burst pooled, per interval pooled, and each over units), with 10 ms 273 +/- 1121,
+    350 +/- 1687, 268 +/- 201 and 288 +/- 140 Hz. A few intervals of one sample (one spike detected twice)
+    inflate these. Without intervals under 1 ms the pooled rate per interval is 318 +/- 145 Hz at 5 ms
+    and 215 +/- 126 Hz at 10 ms, and both paper values are met at limits of 7 to 9 ms, so the outcome
+    would follow from the limit chosen. Question for the authors: what is a burst (longest interval, fewest
+    spikes), how is its rate computed, and is 121 Hz the SD over bursts, intervals or units?'
+  deviations:
+  - The paper does not list its sample. It is sought in the twelve sessions of adults over 130 days recorded
+    before the paper was accepted (3 September 2011, title page); the five later adult sessions cannot
+    be in it and are a variant.
+  - Spontaneous spikes are those of the full spike train between stimulation epochs (stretches of over
+    60 s without a stimulus, from 100 ms after it), not the authors' `spktimes`, which cover different
+    periods on different tetrodes in some sessions. The 60 s is a choice made here; the longest stretch
+    alone is a variant.
+- claim: fig5a-example-latency
+  outcome: reproduced
+  notebook: reproduce_day_2011.ipynb
+  output: claim:fig5a-example-latency
+  measured:
+  - 8.09
+  - 120
+  notes: 'T3C2 of session 7327: 8.090 ms and 120 us over 49 trials; first epoch 8.046 ms and 111 us, last
+    epoch 8.145 ms and 109 us. The same under every search window. From the artefact in the raw trace,
+    8.245 ms and 121 us. The other HVCRA of this bird (6644 T4C1) has 7.63 ms.'
+  deviations:
+  - The search window is not given in the paper; 1.6 ms, 3 SD and the authors' own list of trials give
+    the same trials.
+- claim: fig5b-collision
+  outcome: reproduced
+  notebook: reproduce_day_2011.ipynb
+  output: claim:fig5b-collision
+  notes: 31 trials have a spike of the unit at most 1.5 ms before the stimulus artefact; none has an antidromic
+    spike within 1.6 ms or 3 SD of the latency. 49 of the 52 trials without a preceding spike do. One
+    more trial, at 1.54 ms, has none. In four collision trials the unit has a spike at 5.4 to 6.3 ms,
+    outside both windows.
+  deviations:
+  - The 1.5 ms (Methods, Recording and electrical stimulation) is measured to the start of the artefact
+    in the raw trace. The deposited stimulus times lie after it, and only one trial is within 1.5 ms of
+    them; all 32 triggered trials give the same result.
+- claim: results-latency-hvcx
+  outcome: reproduced
+  notebook: reproduce_day_2011.ipynb
+  output: claim:results-latency-hvcx
+  measured:
+  - 3.38
+  - 9.92
+  - 5.34
+  - 2.32
+  assumed: true
+  notes: 'Six HVCX: 3.38 to 9.92 ms, mean 5.34 (within 10%), SD 2.32 ms. All readings of the trials, each
+    epoch alone, and latencies from the artefact (3.56 to 10.09, mean 5.49, SD 2.32) match. The paper
+    has five units. Leaving one out keeps the match in four of six cases, and not without 6091 T3C3 (the
+    shortest) or 6293 T3C1 (the longest).'
+  deviations:
+  - The paper does not list its sample. It is sought in the twelve sessions of adults over 130 days recorded
+    before the paper was accepted (3 September 2011, title page); the five later adult sessions cannot
+    be in it and are a variant.
+  - 'The paper does not say which driven spikes a latency is taken over, or how they are searched for
+    (Methods, Identification of clustered antidromic single units, gives the mean and SD over at least
+    10 trials). Assumed: the trials in the authors'' deposited lists (latency<k>.mat), as their own choice;
+    6741 T4C4 has no list and takes a 3 SD window. A 1.6 ms window, a 3 SD window and latencies from the
+    artefact in the raw trace are shown.'
+  - An epoch with under 10 trials falls back on both epochs.
+- claim: results-latency-hvcra
+  outcome: reproduced
+  notebook: reproduce_day_2011.ipynb
+  output: claim:results-latency-hvcra
+  measured:
+  - 3.52
+  - 8.09
+  - 5.4
+  - 1.8
+  assumed: true
+  notes: 'Seven HVCRA: 3.52 to 8.09 ms, mean 5.40 (within 10%), SD 1.80 ms. All readings from the deposited
+    stimulus times, and each epoch alone, match. From the artefact the SD is 1.96 ms, above the tolerance,
+    mostly because the stimuli of session 6644 are marked about 0.8 ms late (8.47 ms in place of 7.63).'
+  deviations:
+  - The paper does not list its sample. It is sought in the twelve sessions of adults over 130 days recorded
+    before the paper was accepted (3 September 2011, title page); the five later adult sessions cannot
+    be in it and are a variant.
+  - 'The paper does not say which driven spikes a latency is taken over, or how they are searched for
+    (Methods, Identification of clustered antidromic single units, gives the mean and SD over at least
+    10 trials). Assumed: the trials in the authors'' deposited lists (latency<k>.mat), as their own choice;
+    6741 T4C4 has no list and takes a 3 SD window. A 1.6 ms window, a 3 SD window and latencies from the
+    artefact in the raw trace are shown.'
+  - An epoch with under 10 trials falls back on both epochs.
+- claim: results-latency-variability
+  outcome: reproduced
+  notebook: reproduce_day_2011.ipynb
+  output: claim:results-latency-variability
+  measured:
+  - 0.081
+  - 0.0323
+  - 0.073
+  - 0.0271
+  assumed: true
+  notes: 'HVCX 0.0810 +/- 0.0323 ms (6 units), HVCRA 0.0730 +/- 0.0271 ms (7 units); both means within
+    10%. The outcome depends on the trials used. With the 1.6 ms window, HVCX 0.127 +/- 0.103 and HVCRA
+    0.091 +/- 0.058; with 3 SD, 0.066 +/- 0.026 and 0.073 +/- 0.027; from the artefact, 0.071 +/- 0.029
+    and 0.072 +/- 0.031; first epoch, 0.066 +/- 0.022 and 0.072 +/- 0.026; last epoch, 0.090 +/- 0.041
+    and 0.071 +/- 0.027. In each of these at least the HVCX SD is out of tolerance. The README''s values
+    give 0.0785 +/- 0.0354 and 0.0727 +/- 0.0270. Question for the authors: how were antidromic spikes
+    selected for the latency measures?'
+  deviations:
+  - The paper does not list its sample. It is sought in the twelve sessions of adults over 130 days recorded
+    before the paper was accepted (3 September 2011, title page); the five later adult sessions cannot
+    be in it and are a variant.
+  - 'The paper does not say which driven spikes a latency is taken over, or how they are searched for
+    (Methods, Identification of clustered antidromic single units, gives the mean and SD over at least
+    10 trials). Assumed: the trials in the authors'' deposited lists (latency<k>.mat), as their own choice;
+    6741 T4C4 has no list and takes a 3 SD window. A 1.6 ms window, a 3 SD window and latencies from the
+    artefact in the raw trace are shown.'
+  - An epoch with under 10 trials falls back on both epochs.
+- claim: fig6ab-hvcra-cluster-isolated
+  outcome: partially_reproduced
+  notebook: reproduce_day_2011.ipynb
+  output: claim:fig6ab-hvcra-cluster-isolated
+  measured:
+  - 6.0e-05
+  - 57.6
+  notes: 'T3C2 of session 7327. On 12 features the L-ratio is 0.00006 and the isolation distance 57.6
+    with the component of the waveforms as recorded, 0.00004 and 176.2 with waveforms divided by their
+    energy, and 0.00010 and 141.6 on the deposited features. The cut-offs are passed under every reading;
+    the printed values are not met. On energy and first component only (8 deposited features) they are
+    0.00097 and 120.87, the printed 0.001 and 120.9. The criterion makes this a variant that does not
+    decide the outcome. Question for the authors: were the measures computed on energy and first component?'
+  deviations:
+  - The measured values are those of the first reading of the criterion.
+- claim: fig6c-waveforms-similar
+  outcome: reproduced
+  notebook: reproduce_day_2011.ipynb
+  output: claim:fig6c-waveforms-similar
+  notes: The medians of the 49 antidromic, 30 collided and 274 spontaneous spikes have the same shape
+    and the same order of channels (1, 3, 2, 4 by trough). Before the trough the antidromic median is
+    at -3.3, -5.2, -11.2 and -11.9 mV (amplified) on channels 1 to 4, each with a 95% bootstrap interval
+    below zero; the other groups are within 2 mV of zero. Correlation with the spontaneous median 0.94
+    (antidromic) and 0.998 (collided). The printed 53 antidromic spikes are the 49 and four earlier ones
+    in collision trials.
+  deviations:
+  - The size of the deflection is measured as the mean of samples 6 to 10; the outcome is judged by eye,
+    as the criterion says.
+- claim: fig6d-coclustering
+  outcome: partially_reproduced
+  notebook: reproduce_day_2011.ipynb
+  output: claim:fig6d-coclustering
+  notes: The cluster that holds the three groups passes the quantitative criteria under every reading
+    (violations 0.20%). In the three dimensions of Fig. 6D 8 of the 20,124 other events are as close to
+    the spontaneous spikes as their own farthest spike. 97% of the collided spikes are within that distance,
+    and 69% of the antidromic ones, whose median distance is 3.99 against 1.48. They are shifted away
+    from the other events. The criterion asks for them to lie within the spontaneous cloud, which holds
+    in part. 49 of 52 stimuli outside collisions drove the cluster; in the other three the events near
+    the latency are unsorted.
+  deviations:
+  - The paper judges by eye; the Mahalanobis distance from the spontaneous spikes is a measure chosen
+    here.
+- claim: fig7-three-hvcx-simultaneous
+  outcome: reproduced
+  notebook: reproduce_day_2011.ipynb
+  output: claim:fig7-three-hvcx-simultaneous
+  measured:
+  - 9.47
+  - 10.85
+  - 6.68
+  notes: 'Session 6216: T2C5 9.47, T2C6 10.85 and T3C4 6.68 ms, the same under every reading. Nine 1.2-s
+    windows that start at a spike of one of the three hold all three, with 12 to 16 of 21 units active.
+    T3C4 has 1.16% of intervals under 1 ms, above the paper''s 1%.'
+  deviations:
+  - Spontaneous spikes are those of the full spike train between stimulation epochs (stretches of over
+    60 s without a stimulus, from 100 ms after it), not the authors' `spktimes`, which cover different
+    periods on different tetrodes in some sessions. The 60 s is a choice made here; the longest stretch
+    alone is a variant.
+- claim: fig8-unit-prefers-bos
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Bird R-493 is not in the data set, and its documentation says no auditory stimuli were presented
+    in these sessions. The paper names no other deposit.
+- claim: fig8-hvcx-precise-to-bos
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Bird R-493 is not in the data set (see fig8-unit-prefers-bos).
+- claim: fig9ab-active-in-population-bursts
+  outcome: reproduced
+  notebook: reproduce_day_2011.ipynb
+  output: claim:fig9ab-active-in-population-bursts
+  notes: Windows of at most 100 ms with the projection unit and other units on three tetrodes exist for
+    all six HVCX (five birds) and four of seven HVCRA (O-236, O-248, R-25 and R-757). The other three
+    HVCRA come from sessions with clusters on two tetrodes. After shuffling, the number of spikes in such
+    windows falls in 6741 (1894 to 732), 6838 (205 to 120), 6293 (HVCRA 2367 to 1813, HVCX 111 to 89)
+    and 7626 (112 to 60), under all five seeds; in 6399 it does not (29 of 29 both ways).
+  deviations:
+  - 'Assumed, from the claims file: the 100 ms and three tetrodes are read from the figure, as the paper
+    defines no population burst. The other units must be on three tetrodes without counting the projection
+    unit.'
+  - The paper does not list its sample. It is sought in the twelve sessions of adults over 130 days recorded
+    before the paper was accepted (3 September 2011, title page); the five later adult sessions cannot
+    be in it and are a variant.
+  - Spontaneous spikes are those of the full spike train between stimulation epochs (stretches of over
+    60 s without a stimulus, from 100 ms after it), not the authors' `spktimes`, which cover different
+    periods on different tetrodes in some sessions. The 60 s is a choice made here; the longest stretch
+    alone is a variant.
+  assumed: true
+- claim: fig9c-hvcx-conditional-probability
+  outcome: reproduced
+  notebook: reproduce_day_2011.ipynb
+  output: claim:fig9c-hvcx-conditional-probability
+  measured: 83
+  notes: 83 pairs. Median recorded 0.0069, shuffled 0.0012 to 0.0016, P from 5.8e-6 to 4.7e-5 over the
+    eight readings, two-sided. Under all five seeds every reading holds (P from 6.8e-7 to 4.7e-5). P is
+    not below the paper's 1.5e-6 under the claim's seed. In 6399 and 9306 fewer than half of the pairs
+    are higher than shuffled. Without the HVCX of 6293, 67 pairs and P = 2.0e-4; with the later adult
+    sessions, 178 pairs and P = 1.4e-18.
+  deviations:
+  - The paper does not list its sample. It is sought in the twelve sessions of adults over 130 days recorded
+    before the paper was accepted (3 September 2011, title page); the five later adult sessions cannot
+    be in it and are a variant.
+  - Spontaneous spikes are those of the full spike train between stimulation epochs (stretches of over
+    60 s without a stimulus, from 100 ms after it), not the authors' `spktimes`, which cover different
+    periods on different tetrodes in some sessions. The 60 s is a choice made here; the longest stretch
+    alone is a variant.
+  - Intervals are shuffled within each stimulus-free stretch.
+  - All deposited clusters are used as other units; leaving out those that fail the criteria (81 pairs)
+    changes nothing.
+- claim: fig9d-hvcra-conditional-probability
+  outcome: reproduced
+  notebook: reproduce_day_2011.ipynb
+  output: claim:fig9d-hvcra-conditional-probability
+  measured: 53
+  notes: 53 pairs, against 43 in the paper (outside the tolerance, a difference of sample). Median recorded
+    0.0172, shuffled 0.0043 to 0.0058, P from 9.4e-9 to 6.5e-7 over the eight readings; below the paper's
+    2.1e-7 in six. Under all five seeds every reading holds (P at most 2.3e-6).
+  deviations:
+  - The paper does not list its sample. It is sought in the twelve sessions of adults over 130 days recorded
+    before the paper was accepted (3 September 2011, title page); the five later adult sessions cannot
+    be in it and are a variant.
+  - Spontaneous spikes are those of the full spike train between stimulation epochs (stretches of over
+    60 s without a stimulus, from 100 ms after it), not the authors' `spktimes`, which cover different
+    periods on different tetrodes in some sessions. The 60 s is a choice made here; the longest stretch
+    alone is a variant.
+  - Intervals are shuffled within each stimulus-free stretch.
+- claim: fig9cd-probability-values
+  outcome: not_reproduced
+  notebook: reproduce_day_2011.ipynb
+  output: claim:fig9cd-probability-values
+  measured:
+  - 0.0069
+  - 0.0013
+  - 0.0172
+  - 0.0057
+  notes: 'Medians: HVCX 0.0069 recorded and 0.0012 to 0.0013 shuffled, HVCRA 0.0172 and 0.0043 to 0.0060.
+    No reading matches all four or both recorded values, under any of five seeds. As means with reading
+    (b), HVCX is 0.0340 and 0.0075 to 0.0078, and mean plus SD 0.115 (the figure''s upper line is at about
+    0.118), so the bars look like means with SD. The HVCRA means, 0.031 to 0.034 and 0.010 to 0.011, do
+    not match; the paper''s 43 pairs are not identified. Question for the authors: are the bars of Fig.
+    9 means and SD, and which pairs are in D?'
+  deviations:
+  - The paper does not list its sample. It is sought in the twelve sessions of adults over 130 days recorded
+    before the paper was accepted (3 September 2011, title page); the five later adult sessions cannot
+    be in it and are a variant.
+  - Spontaneous spikes are those of the full spike train between stimulation epochs (stretches of over
+    60 s without a stimulus, from 100 ms after it), not the authors' `spktimes`, which cover different
+    periods on different tetrodes in some sessions. The 60 s is a choice made here; the longest stretch
+    alone is a variant.
+  - The measured values are the medians of the first reading (a, projection train shuffled once).
+findings:
+- kind: metadata_error
+  severity: major
+  statement: The `spktimes` of the cluster files, documented as the spike times of each unit, cover different
+    periods on different tetrodes of one session in eight sessions (1649, 5846, 6035, 6077, 6293, 7626,
+    8926, 9306). In 1649 the three tetrodes hold 150 to 464, 576 to 764 and 847 to 1050 s, with no overlap,
+    and in 9306 tetrodes 2 and 4 hold 9 to 24 s, inside the stimulation epoch. Units on such tetrodes
+    look silent when the others fire. `spktimesWithStim` in the same files, and the .t files, hold the
+    full trains.
+  notebook: reproduce_day_2011.ipynb
+  output: finding-spktimes-period
+- kind: metadata_error
+  severity: major
+  statement: The deposited stimulus times are not at a fixed point of the stimulus. Most are 0.1 to 0.2
+    ms after the artefact begins in the raw trace, but 7 of 48 in session 6741, 4 of 40 in 8588 and 36
+    of 37 on tetrode 4 of 6644 are over 0.5 ms (mostly about 0.8 ms) after it. Antidromic latencies from
+    these times are too short by that much, and within a session the variability is inflated.
+  notebook: reproduce_day_2011.ipynb
+  output: finding-stimtimes-jitter
+- kind: metadata_insufficient
+  severity: major
+  statement: The target (Area X or RA) and the current of each stimulus are not given. In sessions with
+    both, such as 6293, the target can only be guessed from which identified unit responds.
+  notebook: reproduce_day_2011.ipynb
+  output: finding-stimulus-target
+- kind: data_missing
+  severity: major
+  statement: The auditory playback session of Fig. 8 (bird R-493, 166 days) is not in the data set, so
+    its findings cannot be tested.
+  notebook: reproduce_day_2011.ipynb
+  output: sanity
+- kind: metadata_error
+  severity: minor
+  statement: 'The README gives 3.67 ms and 37 us for the HVCX of session 6741 (T4C4). Its deposited spikes
+    give a median of 4.17 ms, and no per-trial list is on file. Lists on file for 5846 T3C4, 6722 T3C3,
+    6997 T3C8 and 7327 T3C2 hold spikes the README values leave out (7327: 598 us with them, 119 us stated).
+    Two variances (6442 T1C1, 6722 T3C3) are not the square of the SD, and the variance column is in ms
+    squared, not ms.'
+  notebook: reproduce_day_2011.ipynb
+  output: finding-readme-latencies
+- kind: metadata_error
+  severity: minor
+  statement: The zip of session 6293 is dated 122010 in its name; the recording's own start time is 14
+    December 2010.
+  notebook: reproduce_day_2011.ipynb
+  output: finding-readme-latencies
+- kind: metadata_insufficient
+  severity: minor
+  statement: The variables inside the files are not described (features, latencies, spike times and their
+    unit). The raw recordings are named .txt but are binary MATLAB Data Acquisition files, and the .t
+    files state tenths of milliseconds but hold samples at 22.05 kHz.
+- kind: selection_undocumented
+  about: data
+  severity: minor
+  statement: 'The data set does not say which sessions and units the paper used. Five of its 17 adult
+    sessions were recorded after the paper was accepted. The other twelve match the paper''s 12 sessions
+    and 9 birds, but with small differences: 132 units against 134, 6 HVCX against 5, 53 HVCRA pairs against
+    43, 83 HVCX pairs against 86, and 21 and 17 units in the sessions of Figs. 2 and 3 against 15.'
+  notebook: reproduce_day_2011.ipynb
+  output: claim:results-units-and-sessions
+- kind: methods_unavailable
+  statement: The paper does not say which features enter the L-ratio and isolation distance. Its printed
+    values for Fig. 6 (0.001 and 120.9) are obtained from energy and first principal component only (0.00097
+    and 120.87), not from the twelve parameters it says were used to sort spikes. Were the measures computed
+    on those eight features, and which 12 units are in the final sample?
+- kind: methods_unavailable
+  statement: The paper defines neither a burst nor the firing rate within it. The reported 248 +/- 121
+    Hz is met for a longest interval of 7 to 9 ms when intervals under 1 ms are dropped, and not at 5
+    or 10 ms. What was the definition, and over what is 121 Hz the spread?
+- kind: methods_unavailable
+  statement: The paper does not say how antidromic spikes were selected for the latency and its variability.
+    The reported variability is obtained from the authors' own lists of trials and not from fixed search
+    windows. What was the rule?
+- kind: methods_unavailable
+  statement: The paper does not say which form of the conditional probability was used, which train was
+    shuffled or how often. All readings support the finding; the bar heights depend on them. Which was
+    used, and which 43 HVCRA pairs are in Fig. 9D?
+- kind: paper_inconsistency
+  statement: The Methods say central tendencies are medians with interquartile range except where noted,
+    and the legend of Fig. 9 notes nothing. The HVCX bars of Fig. 9C match means (0.0340 recorded, about
+    0.008 shuffled) and mean plus SD (0.115), not medians (0.0069 and 0.0013).
