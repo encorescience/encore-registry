@@ -68,7 +68,7 @@ def load_base_images(cat, identities=range(1, 51)):
                     im = _image(files[names[i, s, o, z]])
                     im = im if o == "Left" else im[:, ::-1]
                     shown = im[..., 3] > 0
-                    tot, n = tot + im[..., 0] * shown, n + shown
+                    tot, n = tot + im[..., 0].astype(float) * shown, n + shown   # uint8 sums wrap at 255
             seen = n > 0
             sil = ndimage.binary_closing(np.pad(seen, 4), iterations=3)[4:-4, 4:-4] | seen
             near = ndimage.distance_transform_edt(~seen, return_distances=False, return_indices=True)
@@ -85,6 +85,27 @@ def load_base_images(cat, identities=range(1, 51)):
     ident, right, size = map(np.array, zip(*keys))
     return dict(image=np.stack(images), mask=np.stack(masks), identity=ident, right=right, size=size,
                 covered=np.array(covered))
+
+
+def sample_agreement(cat, identity, size):
+    """Do the ten samples of one base image agree where they show the same pixel, and with the rebuilt image?"""
+    folder, C = {"face": ("Faces", "Face"), "body": ("Bodies", "Body")}[cat]
+    names = [f"{STIM}{folder}/{C}_{identity}_SNR_{s}_{o}_Size_{size}.png" for s in DEPOSITED_SNR[cat] for o in ("Left", "Right")]
+    files = fetch_many(names)
+    im = np.stack([_image(files[n])[:, ::1 if "Left" in n else -1] for n in names]).astype(float)
+    grey, shown = im[..., 0], im[..., 3] > 0
+    r, d = [], []
+    for i in range(len(im)):
+        for j in range(i):
+            k = shown[i] & shown[j]
+            if k.sum() > 20:                                          # samples at 5% share only a few pixels
+                r.append(np.corrcoef(grey[i][k], grey[j][k])[0, 1])
+                d.append(np.abs(grey[i][k] - grey[j][k]).mean())
+    n = shown.sum(0)
+    mean = (grey * shown).sum(0) / np.maximum(n, 1)
+    v = grey[shown]
+    return dict(alpha=np.unique(im[..., 3]).astype(int).tolist(), grey=(v.mean(), v.std(), v.min(), v.max()),
+                pairs=(min(r), np.mean(d)), rebuilt=(mean[n > 0].mean(), mean[n > 0].std(), (np.abs(grey - mean) * shown).max()))
 
 
 def load_backgrounds(cat):

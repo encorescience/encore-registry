@@ -29,29 +29,30 @@ the ventral tegmental area (VTA-EM).
 | The same at SNR 2 in each monkey | Reproduced |
 | Bias toward the paired field at SNR 0 to 2 | Reproduced |
 | The bias at SNR 0 in each monkey | Reproduced |
-| fMRI: six regions with an increased categorical response | Reproduced, on an assumption |
-| fMRI: three regions with a decreased one | Reproduced |
-| fMRI: the changes are consistent across monkeys | Reproduced, on an assumption |
-| Positions along the right temporal lobe | Blocked: not runnable |
-| Positions along the left temporal lobe | Blocked: not runnable |
+| fMRI: six regions with an increased categorical response | Reproduced on the authors' map, on an assumption |
+| fMRI: three regions with a decreased one | Reproduced on the authors' map |
+| fMRI: the changes are consistent across monkeys | Reproduced on the authors' map, on an assumption |
+| Positions along the right temporal lobe | Blocked: data missing |
+| Positions along the left temporal lobe | Blocked: data missing |
 | No patch changed its categorical response | Reproduced |
 | No difference between patch networks | Reproduced |
 | Visual response grew more in the paired and object networks | Reproduced |
 | Visual response grew more in the right hemisphere | Reproduced |
 | More right than left patches affected | Partially reproduced, depends on the seed |
-| No difference in temporal SNR between hemispheres | Blocked: methods underspecified |
-| Other locations than in the 2019 study with gratings | Reproduced, on an assumption |
-| Pixel classifier near perfect at 5% SNR | Not reproduced, on an assumption |
-| AlexNet layer 1 classifier near perfect at 5% SNR | Reproduced, on an assumption |
+| No difference in temporal SNR between hemispheres | Not reproduced, on assumptions about the measure |
+| Other locations than in the 2019 study with gratings | Reproduced on the authors' maps, on an assumption |
+| Pixel classifier near perfect at 5% SNR | Reproduced |
+| AlexNet layer 1 classifier near perfect at 5% SNR | Reproduced |
 | Monkeys below the classifiers | Reproduced |
 
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the reasoning
 and the differences from the paper's method.
 
-The whole-brain claims are tested on the t and p maps the authors deposited. Their models were not
-refitted, because the betas per run and voxel are not in the dataset. For the pixel classifier the
-outcome depends on whether the face images keep their size (88.7% and 92.9% correct at 5% SNR) or
-are enlarged to fill the image (99.8% and 99.9%), which the paper does not say. The attempt
+The whole-brain claims are tested on the t and p maps the authors deposited. The models their criteria
+name were not run, because the betas per run and voxel are not in the dataset, and the peaks they are
+judged at are extremes of the same maps. Temporal SNR is not defined in the paper. Every measure of it
+tried here, on all 203 raw runs, finds a difference between the hemispheres in at least one of the four
+tests, but none is the measure of the paper's Table S6, whose level lies between those found here. The attempt
 record, with the reasons and the differences from the paper's method, is
 [`attempts/murris-2021-01.yaml`](../../attempts/murris-2021-01.yaml).
 
@@ -60,11 +61,14 @@ and patches, the range of d-prime, the pairing of each round against the labels 
 trials, and the categorical betas against the visual ones. Files were compared by checksum to find
 copies. The problems found are listed in the summary of the first notebook.
 
-- `reproduce_murris_2021.ipynb`: behavior, maps and patch responses. About nine minutes.
-- `classify_pixels.ipynb`: the pixel classifiers of Figure S5. About 19 minutes.
+- `reproduce_murris_2021.ipynb`: behavior, maps and patch responses. About ten minutes.
+- `classify_pixels.ipynb`: the pixel classifiers of Figure S5. About nine minutes.
 - `classify_alexnet.ipynb`: the AlexNet classifiers, and the monkeys beside all classifiers. About
-  41 minutes, nearly all of it computing kernels.
+  38 minutes, nearly all of it computing kernels.
+- `tsnr.ipynb`: temporal SNR of the two hemispheres, from the raw fMRI runs. About 20 minutes, most of
+  it reading 34 GB.
 - `murris.py`: loading of every table and map, the mixed models with their bootstrap, and the
   tests. Other notebooks on this dataset can import it.
 - `classifiers.py`: the base images rebuilt from the deposited samples, the noisy images,
   AlexNet's first layer and the support vector machines.
+- `epi.py`: tSNR maps of the raw runs and their registration to D99 space.

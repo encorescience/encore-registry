@@ -336,7 +336,7 @@ def boot_lm(d, terms, rng, kind="parametric", nsim=5000):
 
 # ----------------------------------------------- runs and sessions of the authors' scripts
 # High or parathreshold cues, by run (scripts_storage/Figure1E_TableS1_interference_initial,
-# main_highlow_facebodynone.py). The session files do not say which SNR a run used.
+# clean_fig1.py). The session files do not say which SNR a run used.
 HIGH_SNR_RUNS = {
     "m1": {"20181029": [2, 4, 6], "20181030": [1, 3, 5, 7], "20181031": [2, 4], "20181123": [2, 4, 6],
            "20181130": [1, 3, 5, 7]},
