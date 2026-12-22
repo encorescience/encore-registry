@@ -20,7 +20,8 @@
 #   AP +2.02, ML 4.11: CoP1 2.8, CoP2 3.2, CoP3 3.6
 # Co is cortex parallel to the layers, CoP cortex perpendicular to them, H hippocampus, T thalamus,
 # CR cerebellum, St striatum. Broadband voltage, 0.1 to 7,500 Hz, 20 kHz, 16 bit, raw binary.
-# File names (amplifier2017-02-08T14_34_33.bin and so on) are in Supplementary Table 2.
+# File names (amplifier2017-02-08T14_34_33.bin and so on) are in Supplementary Table 2. The paper says
+# this set is online at http://www.kampff-lab.org/ultra-dense-survey/ and does not name CRCNS.
 # (S2) Acute NeuroSeeker recordings (Figure 1, Supplementary Table 1), 13 files, one site (AP -3.4,
 # ML 1.3 mm), 2 to 12 active groups, internal or external reference. The paper says they are online
 # at http://www.kampff-lab.org/cmos-scanning/ . That page returned 404 on 2026-12-22; its Internet
@@ -41,7 +42,11 @@
 #   NSP/_2019_Neuroseeker_Paper_Expanded: spike sorting, decimation, event-locked rates, t-SNE,
 #   and compare_tsnes_for_nn_and_sparse.py (Supplementary Figure 4).
 #   NSP/_256ch_Probe: Kilosort and template averages for Co2, Co3, Co4, CoP1, CR1, H3, St2 and T1.
+# ExperimentSpecificCode/_2018_Chronic_Neuroseeker_TouchingLight, called TL below, holds the full-probe
+# scripts of the three animals (33.1, 47.2 and 47.1 are Animals 1, 2 and 3): */Spikes/tsne_spike_vectors.py,
+# */Behaviour/t_sne_cropped_video.py and */Correlations/**/firing_rates_time_locked_on_non_trial_pokes.py.
 # Also read, BrainDataAnalysis/Statistics/cluster_based_permutation_tests.py,
+# BrainDataAnalysis/tsne_analysis_functions.py,
 # BrainDataAnalysis/Spike_Sorting/positions_on_probe.py, Layouts/Probes/probe_imec_256channels_file.txt,
 # and spike_heatmap.py of github.com/georgedimitriadis/spikesorting_tsne_guis at commit 8146ae8.
 # The script that drew Figure 7B was not found. Kilosort's settings were not found either, and the
@@ -51,7 +56,10 @@
 # (M1) Noise is the Methods' sigma = median(|signal|/0.6745) of each filtered trace over 5 seconds,
 # averaged over electrodes. The Methods call the spread a standard deviation; the code computes the
 # standard error over electrodes (scipy stats.sem) for every noise value. Such a spread does not
-# bound a repeat on another 5 seconds, so expected noise values carry the default 10%.
+# bound a repeat on another 5 seconds, so expected noise values carry the default 10%. The Results
+# (Acute recordings, paragraph 2) call the 212-electrode noise root mean square (RMS). The Methods give
+# only sigma, and Noise1344chs.py prints sigma for these recordings (it also has an RMS routine), so
+# sigma decides and the RMS over the same 5 seconds is reported as a variant.
 # (M2) The 256-channel filter is a third-order Butterworth band-pass of 250 to 9,500 Hz, forward and
 # backward (Methods). Plot256chs.py uses 500 Hz as its lower edge for display. Samples are scaled by
 # 0.195 uV per bit (code).
@@ -99,7 +107,7 @@ claims:
   statement: >-
     The ultra-dense probe has 255 electrodes (15 x 17) in the area (100 x 102 um) that holds 20
     electrodes of the NeuroSeeker CMOS probe, a 13-fold increase in electrode density.
-  source: Figure 7A and its legend; Results, Do we need all these electrodes?, paragraph 2
+  source: Figure 7A and its legend; Results, Do we need all these electrodes?, paragraph 3
   quote: >-
     The 256-channel ultra-dense probe packs 255 (15 x 17) electrodes in the same area (100 x 102 μm) as
     20 electrodes from the NeuroSeeker CMOS scanning probe representing a 13-fold increase in electrode
@@ -122,7 +130,7 @@ claims:
     The ultra-dense probe detects the activity of a single neuron on several adjacent electrodes,
     giving an electrical image of the neuron, as shown for two cortical neurons, one cerebellar and one
     striatal.
-  source: Results, Do we need all these electrodes?, paragraph 3; Figure 7B
+  source: Results, Do we need all these electrodes?, paragraph 4; Figure 7B
   quote: >-
     The data shown in Figure 7B illustrate the ability of this ultra-high-density array of electrodes to
     detect the activity from the same neuron on several adjacent electrodes thus generating a sort of
@@ -195,7 +203,7 @@ claims:
     The electrodes of the ultra-dense probe have an impedance of 790 +/- 100 kOhm at 1 kHz, and 16 of
     the 255 are non-functional, with an impedance above 2 MOhm.
   source: >-
-    Results, Do we need all these electrodes?, paragraph 2; Supplementary Figure 5, left
+    Results, Do we need all these electrodes?, paragraph 3; Supplementary Figure 5, left
   quote: >-
     the probe electrodes have a low impedance value at 1 kHz of 790 ± 100 kΩ. Note that 16 of the 255
     electrodes are non-functional because their impedance value at 1kHz is higher than 2 MΩ.
@@ -217,7 +225,7 @@ claims:
   statement: >-
     The noise of the functional electrodes of the ultra-dense probe in saline is 5.09 +/- 0.03 uV.
   source: >-
-    Results, Do we need all these electrodes?, paragraph 2; Supplementary Figure 5, right
+    Results, Do we need all these electrodes?, paragraph 3; Supplementary Figure 5, right
   quote: >-
     The noise magnitude computed in saline for the functional electrodes is 5.09 ± 0.03 μV.
   expected:
@@ -257,8 +265,9 @@ claims:
   criterion: >-
     Files 18_18_41.bin (2 groups, external) and 18_40_36.bin (12 groups, external) of Supplementary
     Table 1. Signals band-passed 500 to 3,500 Hz with the median across each group's recording
-    electrodes subtracted, as the Methods do for the external reference; the paper does not say whether
-    the files online already have this processing, which is checked first. Noise as in M1 over the 212 AP
+    electrodes subtracted, as the Methods do for the external reference. The paper does not say whether
+    the files online already have this processing; a comment in Noise1344chs.py says the .bin files it
+    reads do, and the script filters no further. This is checked first, and the steps are not applied twice. Noise as in M1 over the 212 AP
     electrodes listed in Noise1344chs.py, over the 5 seconds that start at seven tenths of the file (code).
     Reproduced when both values are within tolerance and the 12-group value is the higher.
 - id: noise-reference-type
@@ -415,6 +424,28 @@ claims:
     most of them single units. Kilosort's settings and the rule separating single from multi units are
     not in the paper; the curation was by hand. In Figure 2C the bar for Animal 1 day 10 stands slightly
     below the table's total; the table is followed.
+- id: units-seven-regions
+  statement: >-
+    A single shaft of the CMOS probe records more than 1000 units simultaneously, spanning seven
+    functional regions (cortex, CA1, CA3, LPMR or LDVL, Po, VPM and zona incerta) in a freely moving rat.
+  source: Abstract; shown in Figure 4 (region labels) and Figure 2B, with the counts in Table 1
+  quote: >-
+    allowing the simultaneous recording of more than 1000 neurons spanning 7 functional regions with a
+    single shaft.
+  depends_on:
+  - table1-units-per-session
+  expected:
+  - quantity: functional regions holding units in one session
+    value: 7
+    tolerance: 0
+  criterion: >-
+    The abstract does not name the regions or the session. The seven named here are read from the labels
+    of Figure 4, which marks all seven in Animals 1 and 2 and six in Animal 3 (no zona incerta, the
+    bottom groups being off). Figure 2B also draws DG and splits the zona incerta in two, so its count
+    differs. Units are the single and multi units of table1-units-per-session, placed as in
+    fig4-poke-time-and-regions. Reproduced when one session has more than 1000 units and at least one unit
+    in each of the seven regions; partially reproduced when only one of the two holds. The paper sets no
+    minimum number of units per region, so the count in each is reported.
 - id: chronic-stability-10-days
   statement: >-
     The number of units does not deteriorate over 10 days of implantation more than with other silicon
@@ -518,11 +549,17 @@ claims:
     Monte-Carlo alpha 0.05 (Methods). Reproduced when at least one cluster has p below 0.05 in each
     animal; partially reproduced for one or two animals. The Methods and legend say the t-test is
     one-sided, while the text describes rates that increase and decrease; the direction is not stated.
-    The readings are one-sided for increases, one-sided for decreases, and both. The code
-    (cluster_based_permutation_tests.py) uses a two-sided Welch t-test and sums p-values as the cluster
-    statistic, and the scripts for non-trial pokes use 5000 permutations and minimum size 4 for Animal
-    1, and 1000 permutations and a sample alpha of 0.02 for Animals 2 and 3; its version is a variant. The
-    number of permutations is not in the Methods; 1000 is used, and it cannot decide a clear result.
+    The readings are one-sided for increases, one-sided for decreases, and both. The
+    Methods do not give the cluster statistic, what counts as adjacent, or whether the trials tested are
+    normalised. The code settles these (cluster_based_permutation_tests.py and the scripts for
+    non-trial pokes in TL). The statistic is the cluster's area in points, clusters are joined between
+    neighbours in the depth-sorted neuron by time grid without diagonals, and each neuron's rate is scaled
+    from 0 to 1 within each trial. The sum of t values, the statistic of the cited Maris and Oostenveld
+    (2007), is a variant. The code differs from the Methods in using a two-sided Welch t-test, windows of
+    60 frames (0.5 s) advanced by 20, and, for Animals 2 and 3, a sample alpha of 0.02; its version is a
+    variant. It keeps clusters larger than its minimum, set to 4 for Animal 1 (so 5 points or more) and 5
+    for Animals 2 and 3 (6 or more). The number of permutations is not in the Methods; the scripts use
+    5000 for Animal 1 and 1000 for Animals 2 and 3, and these are used.
 - id: fig4-poke-time-and-regions
   statement: >-
     The significant clusters around pokes span most of the recorded regions and fall mainly between 1 s
@@ -535,7 +572,9 @@ claims:
   - fig4-poke-clusters
   criterion: >-
     From the significant clusters of fig4-poke-clusters. The regions are those drawn in Figure 4 (cortex,
-    CA1, CA3, LPMR or LDVL, Po, VPM, ZI), assigned by a unit's depth. Reproduced when, in each animal,
+    CA1, CA3, LPMR or LDVL, Po, VPM, ZI; no ZI in Animal 3), assigned by a unit's position on the shaft
+    with the boundaries of BRAIN_REGIONS in the code (NSP, constants_33p1.py, constants_47p2.py,
+    constants_47p1.py), since the paper draws them without giving numbers. Reproduced when, in each animal,
     more than half of the regions hold a significant point and more than half of the significant points
     lie between -1 and 6 s; partially reproduced when one of the two holds or not in every animal. More
     than half is the plain sense of most and mainly; the paper gives no number. The window is 7 of 16 s,
@@ -650,11 +689,14 @@ claims:
   - fig5-density-16-fold-loss
   criterion: >-
     Average rates per 100 ms (12 frames), PCA, top 40 components, t-SNE with perplexity 100, theta 0.3,
-    eta 200, exaggeration 12 and 6000 iterations (Methods; the code's folder names say 10,000 for Animal
-    2, and mark for each neuron and window only whether it fired, where the Methods use average rates; that
-    is a variant). The paper judges the embeddings by eye and gives no measure of the share of vectors in self-similar
+    eta 200, exaggeration 12 and 6000 iterations (Methods). The code departs from this in ways that
+    are variants. Its folder names say 10,000 iterations for Animal 2, and its input is, for Animal 2 and
+    most reduced-density scripts, only whether each neuron fired in the window, and for the full probe in
+    Animals 1 and 3 the summed rate (TL and NSP, tsne_spike_vectors.py). The paper judges the embeddings by eye and gives no measure of the share of vectors in self-similar
     regions. The one clustering rule it states for a t-SNE embedding is DBSCAN with epsilon 0.025 and 40
-    minimum samples, given for the video; applied here it gives the share of points in clusters.
+    minimum samples, given for the video; applied here it gives the share of points in clusters. The
+    epsilon has a meaning only for a given scale, which the Methods omit; the code first scales each
+    embedding axis to run from -1 to 1 (fit_dbscan, tsne_analysis_functions.py), and this is followed.
     Reproduced when that share is higher for the full probe than for Sparse 4 shanks in all three animals,
     partially reproduced for one or two. That the rule is carried over from the video is an assumption to
     record, and the embeddings are shown so that the outcome can be judged as the paper did.
@@ -682,7 +724,8 @@ claims:
   criterion: >-
     Behavioural clusters from the video, cropped to 250 x 250 pixels, 12 frames averaged, 80 x 80 pixels,
     greyscale, top 100 principal components, the same t-SNE settings, then DBSCAN with epsilon 0.025 and 40
-    minimum samples (Methods). The paper gives no rule for localised, which was judged by eye. The readings
+    minimum samples (Methods), on axes scaled to run from -1 to 1 (code, fit_dbscan; its
+    t_sne_cropped_video.py uses 0.025 for this animal, 0.022 for Animal 1 and 0.015 for Animal 3). The paper gives no rule for localised, which was judged by eye. The readings
     are the ratio of suppfig4-cluster-spread below 0.5, and below 0.54, the two cut-offs in
     compare_tsnes_for_nn_and_sparse.py. Reproduced when both counts are within tolerance under one reading
     and the localised clusters are above that cut-off at Sparse 4 shanks.
@@ -692,7 +735,7 @@ claims:
     the full probe than at 16 times lower density, in each of the three animals.
   source: >-
     Supplementary Figure 4; Results, Detailed spiking activity over many regions correlates with patterns
-    of complex behaviour, paragraph 7
+    of complex behaviour, paragraph 6 (begins Similar results were obtained)
   quote: >-
     the groups of points of the firing rate t-SNE corresponding to the behavioural clusters show a smaller
     average spread in the NeuroSeeker recordings vs. the Sparse 4 shanks ones.
@@ -702,6 +745,8 @@ claims:
     For each behavioural cluster, the mean Euclidean distance between its points in the firing-rate
     embedding divided by the mean distance between 20,000 randomly selected points of that embedding
     (Methods; the code averages all pairs, self-pairs included, and leaves out DBSCAN's noise points).
+    Behavioural clusters are made as in fig6c-six-of-72-clusters, with the Methods' epsilon of 0.025 in
+    every animal and the code's own values (0.022, 0.025 and 0.015 in Animals 1, 2 and 3) as a variant.
     The Methods summarise the ratios by their mean with 95% intervals from 10,000 resamplings; the figure
     and the code draw a box plot with the median and notches from 10,000 bootstraps. The readings are the
     mean and the median. Reproduced when the full probe has the lower value in all three animals under
@@ -731,7 +776,29 @@ claims:
   criterion: >-
     PCA of the average rates per 100 ms of all neurons (Methods). The Methods call the matrix number of
     electrodes by number of windows, while the Results speak of the firing rates of all neurons; the
-    code settles it as neurons by windows, centred and not scaled (tsne_spike_vectors.py). The code first
-    turns each neuron's rate in a window into 1 or 0 for fired or not, where the Methods use average
-    rates; the Methods give the main result and the code's version is a variant. Reproduced when both
+    code settles it as neurons by windows, centred and not scaled (tsne_spike_vectors.py). For Animal 2 the
+    code first turns each neuron's rate in a window into 1 or 0 for fired or not, where the Methods use
+    average rates; the Methods give the main result and the code's version is a variant. Reproduced when both
     values are within tolerance; the other animals are reported.
+checks:
+- date: 2026-12-22
+  kind: agent
+  model: claude-opus-5-6
+  ready: true
+  changes:
+  - Header. Added the address the paper gives for the ultra-dense survey (Results, Do we need all these electrodes?, paragraph 2), and the folder of the authors' repository that holds the full-probe scripts, which the criteria used without naming it.
+  - Header, M1. The Results call the 212-electrode noise RMS while the Methods define a median-based sigma. The file did not name the conflict; sigma stays the main measure, as in the Methods and the code, and RMS is a variant.
+  - fig7a-13-fold-density, suppfig5-impedance and ultradense-noise-saline, source. Paragraph 2 corrected to 3; the PDF shows a separate paragraph 2 on why the survey was collected.
+  - fig7b-adjacent-electrodes, source. Paragraph 3 corrected to 4, for the same reason.
+  - suppfig4-cluster-spread, source. Paragraph 7 corrected to 6, by the paragraph spacing in the PDF.
+  - noise-active-groups, criterion. A comment in Noise1344chs.py says the .bin files it reads are already filtered and median-subtracted; this is now cited so that the steps are not applied twice.
+  - fig4-poke-clusters, criterion. It said the code sums p-values as the cluster statistic. That is the function's default; the scripts for non-trial pokes pass the cluster's area. Corrected, and the adjacency, per-trial scaling, window length (0.5 s) and strict minimum size of the code added. The sum of t values of the cited test is a variant. The permutation counts now follow the scripts (5000, 1000 and 1000).
+  - fig4-poke-time-and-regions, criterion. The region boundaries were not given a source; they are in the code's BRAIN_REGIONS constants. Noted that Figure 4 marks no zona incerta in Animal 3.
+  - fig6b-self-similar-regions and pca-variance-explained, criterion. They said the code reduces every input to fired or not. That holds for Animal 2, while the full-probe scripts of Animals 1 and 3 sum the rates.
+  - fig6b-self-similar-regions, fig6c-six-of-72-clusters and suppfig4-cluster-spread, criterion. DBSCAN's epsilon of 0.025 needs a scale the Methods omit; the code scales each axis to -1 to 1. Added, with the code's other epsilons for Animals 1 and 3.
+  - units-seven-regions, added. The abstract's finding of more than 1000 neurons across seven functional regions with one shaft had no claim; Figure 4 shows the regions.
+  - Open, fig7b-adjacent-electrodes. The paper does not say when an electrode detects a neuron or how many electrodes are several. The two detection rules and the minimum of three are readings of this file, and are marked as such.
+  - Open, fig7b-example-peaks. The recordings, units, filter and amplitude measure behind Figure 7B are not in the paper, and no script that draws it was found. The peak positions were checked against the PDF by eye and agree within about one electrode.
+  - Open, fig5-density-16-fold-loss and table2-density-losses. The electrodes kept at each density are in neither the paper nor the code read, and the paper gives both 4 and 8 for Sparse long.
+  - Open, probe-reuse-same-quality, spike-spread-40-electrodes, fig4-order-across-animals and fig6b-self-similar-regions. The paper judges these by eye or without a stated rule, so the decision rules in the criteria are choices of this file, not of the paper.
+  - Open, chronic data. The paper names no deposit for the chronic recordings or the saline measurements, so the claims on them may be blocked.
