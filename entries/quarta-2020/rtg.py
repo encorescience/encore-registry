@@ -234,8 +234,8 @@ def factorize(epochs, max_iter=200, tol=1e-4, seed=None, dtype=np.float32):
 
     The paper gives neither start nor stopping rule. Coordinate descent, NNDSVD, 200 iterations and a
     tolerance of 1e-4 are the defaults scikit-learn had in 2020 (assumption). dtype is the precision of
-    the iterations: the factorization has many near-equal solutions, and rounding alone can lead to
-    another one, so the notebook also runs double precision, more iterations and other starts."""
+    the iterations. The factorization has many near-equal solutions, so the notebook also runs other
+    starts, more iterations, double precision and an input changed by one part in a million."""
     from sklearn.decomposition import non_negative_factorization
     n, t, p = epochs.shape
     low = epochs.reshape(n, -1).min(1)
@@ -280,6 +280,28 @@ def judge_components(W, H, cortex, vessels, ml, share=0.5, noise=None):
     q = pd.DataFrame(rows)
     q["vessel"], q["edge"] = q.vessel_frac > share, q.edge_frac > share
     q["noisy"] = (q.spread > (share if noise is None else noise)) & (q.peak < q.peak.median())
+    q["removed"] = q.vessel | q.edge | q.noisy
+    return q
+
+
+def judge_frame(W, H, cortex, vessels, ml, share=0.5):
+    """The same rules for maps of the whole 200 x 200 frame. The highest activation is the 2% of the frame's
+    pixels with the largest weight. The Methods draw no mask before the factorization, so "the edge of the
+    mask where the skull starts to form the temporal bones" is read as the edge of the 44 areas and all that
+    lies beyond it (assumption): a component is also removed when more than half of these pixels are outside
+    the areas (outside). edge: outside, or by the lateral edge as in `judge_components`."""
+    c = cortex.ravel()
+    near = ((distance_transform_edt(cortex) * STACK_UM / 1000 <= 0.3) & (np.abs(ml) > 2.5)).ravel() & c
+    sd, rows = H.reshape(len(H), -1).std(1), []
+    for k in range(W.shape[1]):
+        w = W[:, k]
+        q98 = np.quantile(w, 0.98)
+        top = w >= q98
+        rows.append({"outside_frac": (~c)[top].mean(), "vessel_frac": (vessels.ravel() & c)[top].mean(),
+                     "edge_frac": (~c | near)[top].mean(), "spread": (w[c] > 0.5 * q98).mean(), "peak": q98 * sd[k]})
+    q = pd.DataFrame(rows)
+    q["outside"], q["vessel"], q["edge"] = q.outside_frac > share, q.vessel_frac > share, q.edge_frac > share
+    q["noisy"] = (q.spread > share) & (q.peak < q.peak.median())
     q["removed"] = q.vessel | q.edge | q.noisy
     return q
 

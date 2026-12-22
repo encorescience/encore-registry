@@ -20,7 +20,7 @@ of the paper's 78 movements of 6 mice.
 | GFP control mice lack the increase | Blocked: data missing |
 | All 44 areas pass the threshold | Reproduced (assumption) |
 | Motor areas have the highest peak | Not reproduced (assumption, varies with the start) |
-| Half of the peak is reached before onset | Reproduced |
+| Half of the peak is reached before onset | Reproduced (assumption) |
 | Threshold passed 580 ms before onset | Reproduced (assumption, varies with the start) |
 | Peak after onset, later in somatosensory areas and CFA_R | Partially reproduced (assumption) |
 | Half-peak latency varies less than peak latency | Reproduced (assumption, varies with the start) |
@@ -36,8 +36,8 @@ of the paper's 78 movements of 6 mice.
 | Two anticorrelated networks in the grasp | Reproduced (assumption, varies with the start) |
 | Distance, duration and number of speed peaks | Reproduced (assumption) |
 | Only 8 areas correlate with kinematics | Not reproduced (assumption) |
-| PeakMax against speed peaks, four ipsilateral areas | Not reproduced |
-| PeakMax against path length, CFA_L | Not reproduced |
+| PeakMax against speed peaks, four ipsilateral areas | Not reproduced (assumption) |
+| PeakMax against path length, CFA_L | Not reproduced (assumption) |
 | Slope against path length and speed peaks, RFA_R | Not reproduced |
 | Peak latency against speed peaks and path length, RFA_R | Not reproduced (assumption, varies with the start) |
 | Peak latency against speed, MOp_R and CFA_R | Not reproduced |
@@ -50,10 +50,14 @@ the matrix factorization are removed. "Varies with the start" marks an outcome t
 factorization changes. The factorization has many near-equal solutions, and the notebook ends with a table of every
 outcome in every variant.
 
+The main processing factorizes the pixels of the 44 areas. The Methods can also be read as factorizing the whole frame, and with
+that reading 10 or 13 of the 30 outcomes on the neural signal change, depending on how its components are judged. In the second case 11 of the 13 move towards the paper.
+The notebook's summary says more.
+
 Checks made before the claims: the area tables against masks rebuilt from the deposited outlines, the
 frame rates, the paw positions against the videos, and the movement times against the imaging. The attempt
 record, with the reasons, the differences from the paper's method and the problems found in the dataset, is
 [`attempts/quarta-2020-01.yaml`](../../attempts/quarta-2020-01.yaml).
 
-- `reproduce_quarta_2020.ipynb`: the analysis. It takes about twelve minutes and streams its files.
+- `reproduce_quarta_2020.ipynb`: the analysis. It takes 13 to 18 minutes and streams its files.
 - `rtg.py`: loading, area masks, denoising, response measures, connectivity, kinematics and statistics.
