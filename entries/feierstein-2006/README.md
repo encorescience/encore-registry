@@ -15,15 +15,15 @@ the copy read is fixed by the MD5 of its archive, which the notebook checks.
 | Odor sampling 255 ms, movement 386 ms | Reproduced |
 | One rat with sampling 0.255 s and movement 0.454 s | Reproduced |
 | Left and right valves gave equal water | Blocked: data missing |
-| Mean firing rate 3.54 Hz | Reproduced |
+| Mean firing rate 3.54 Hz | Reproduced (assumption) |
 | 87% of units modulated; 57, 56 and 75% by epoch | Partially reproduced (seed sensitive) |
-| 24, 27 and 36% modulated in one, two and three epochs | Reproduced (seed sensitive) |
-| Increases and decreases roughly balanced | Reproduced |
+| 24, 27 and 36% modulated in one, two and three epochs | Reproduced (assumption, seed sensitive) |
+| Increases and decreases roughly balanced | Reproduced (assumption) |
 | 14.5% of units stimulus-selective | Partially reproduced |
 | 12.3% category-selective in multiple-odor sessions, as in two-odor ones | Reproduced |
 | Only 3.5% of units separate odors of one side (stimulus period) | Not reproduced |
-| Stimulus response rises 100 to 130 ms after the odor and peaks near the end | Reproduced |
-| 5.8% of units predict the choice; mean choice probability 0.57 | Reproduced (seed sensitive) |
+| Stimulus response rises 100 to 130 ms after the odor and peaks near the end | Reproduced (assumption) |
+| 5.8% of units predict the choice; mean choice probability 0.57 | Reproduced (assumption, seed sensitive) |
 | 41% of units direction-selective | Reproduced |
 | Direction selectivity symmetric for left and right | Reproduced |
 | 35% of units location-selective at the goal port | Reproduced |
@@ -31,13 +31,13 @@ the copy read is fixed by the MD5 of its archive, which the notebook checks.
 | Direction is the most common selectivity | Reproduced |
 | 23% and 8% of left/right units also modulated by odor within a side, weakly | Partially reproduced |
 | Selective units follow the choice and not the odor | Reproduced |
-| 19% of direction-selective units also selective on the way back | Reproduced |
+| 19% of direction-selective units also selective on the way back | Reproduced (assumption) |
 | 34.4% of direction-selective units correlate with speed | Reproduced |
 | Speed tuning has one sign for both directions | Reproduced |
 | An example unit with r = -0.45 and -0.57 | Reproduced (assumption) |
 | Direction preference does not follow choice bias | Reproduced |
 | No slowly drifting choice biases | Reproduced |
-| For all but 3.6% of units the current choice is the best model | Reproduced |
+| For all but 3.6% of units the current choice is the best model | Reproduced (assumption) |
 | On average only the current choice has a coefficient | Reproduced |
 | Two named units, one with one term and one with two | Partially reproduced |
 | Direction selectivity does not vary with depth | Blocked: data missing |
@@ -52,16 +52,17 @@ A failure to reproduce here may be a failure of this attempt, not of the paper: 
 An outcome marked "assumption" rests on a choice the paper does not state, and one marked "seed
 sensitive" is not the same under all five random seeds. In 24 of 66 sessions water came about 0.1 s after
 port entry, not 0.2 to 0.5 s. The outcome results depend on how error trials are timed in those sessions,
-and the notebook shows both ways.
+and the notebook shows four ways of timing them. One failure, the share of location cells that
+also code the outcome, would turn into a match with two of these.
 
 Checks made on the data: counts of rats, sessions, trials and units; the correct and error flags against
 odor and choice; the order of the spikes, short intervals and units that share spikes; the units of the
-spike and event times; the lengths of the epochs; and whether spikes and events share a clock, which
+spike and event times; the lengths of the epochs; every file and variable of the archive; and whether spikes and events share a clock, which
 could not be established for two sessions with few units.
 
 The attempt record, with the reasons and the differences from the paper's method, is
 [`attempts/feierstein-2006-01.yaml`](../../attempts/feierstein-2006-01.yaml).
 
-- `reproduce_feierstein_2006.ipynb`: the analysis. It takes about two minutes.
+- `reproduce_feierstein_2006.ipynb`: the analysis. It takes about four minutes.
 - `ofc1.py`: loading the archive as a stream, the epochs, and the ROC, permutation, regression and
   response-average measures. Other notebooks on this dataset can import it.

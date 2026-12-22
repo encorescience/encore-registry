@@ -26,7 +26,8 @@ outcomes:
   blocked_by: data_missing
   notes: The files hold 522 units, and no spike width, waveform or isolation distance, so the paper's
     selection cannot be repeated and the narrow-spiking share cannot be measured. The 522 match neither
-    the 598 units recorded nor the 544 analysed; the files do not say which units are missing.
+    the 598 units recorded nor the 544 analysed; the files do not say which units are missing. Each
+    unit file holds one variable, the spike times, and no file of the archive was left unread.
 - claim: tetrode-yield
   outcome: partially_reproduced
   notebook: reproduce_feierstein_2006.ipynb
@@ -59,7 +60,8 @@ outcomes:
   notes: The range of 7 to 22 sessions per rat matches exactly. The trial counts do not. All trials
     give 52 to 556 per session, with a mean of 344 over sessions and 315 over the rats' means; trials
     with a choice give 74 to 502, with means of 290 and 272. No count is within 10% of 62, 452 or 227
-    under any reading.
+    under any reading. The paper also says that sessions during recording had 250 to 400 trials (Experimental
+    Procedures), which does not agree with its 62 to 452.
   deviations:
   - The paper leaves open what counts as a trial, and whether the mean is over sessions or rats. Every
     reading the criterion names is shown.
@@ -70,15 +72,15 @@ outcomes:
   measured:
   - 82.8
   - 89.8
-  notes: With the two-odor block of the four-odor sessions, accuracy is 82.8% in the first session and
-    89.8% in the last (means over five rats, SD 15.3 and 10.9), both within the tolerance and rising.
-    This rests on one choice. The six-odor sessions of T5 have no two-odor block, and all their odors
-    are used. With only the first pair of odors of T5's last session the last value is 92.2%, with T5's
-    last two-odor session 93.3%, and without T5 94.1%, all outside 89 with a tolerance of 2.6. With
-    all pure odors of every session the values are 82.1% and 86.4%, the second just outside. The rise
-    is not the same in every rat (N1 is at 100% in both, T5 and P9 do not rise with all pure odors),
-    and a paired t-test over the five rats finds none (p = 0.39). Question for the paper's authors,
-    how were six-odor sessions scored for this accuracy?
+  notes: With the two-odor block of the four-odor sessions and, for want of such a block, all six odors
+    in the last session of T5, accuracy is 82.8% in the first session and 89.8% in the last (means over
+    five rats, SD 15.3 and 10.9), both within the tolerance and rising. The match rests on that mixed
+    reading. With only the first pair of odors of T5's last session the last value is 92.2%, with T5's
+    last two-odor session 93.3%, and without T5 94.1%, all outside 89 with a tolerance of 2.6, so three
+    other treatments of one session fail. With all pure odors of every session the values are 82.1%
+    and 86.4%, the second just outside. The rise is not the same in every rat (N1 is at 100% in both,
+    T5 and P9 do not rise with all pure odors), and a paired t-test over the five rats finds none (p
+    = 0.39). Question for the paper's authors, how were six-odor sessions scored for this accuracy?
   deviations:
   - Assumed that in the six-odor sessions of T5, which have no opening two-odor block, all pure odors
     count. The paper takes the mean over all five rats and the last recording session (Results, Task
@@ -125,13 +127,18 @@ outcomes:
   output: claim:mean-firing-rate
   measured: 3.26
   notes: From first to last spike of the session the mean is 3.26 Hz (median 2.31, SEM 0.15, 0.03 to
-    34.0 Hz, n = 520), within 10% of 3.54. From first to last trial event it is 3.12 Hz, just outside.
-    By rat the first reading runs from 2.34 (P9) to 4.23 Hz (P5).
+    34.0 Hz, n = 520), within 10% of 3.54. From first to last trial event it is 3.12 Hz, just outside,
+    so the match rests on taking the recording to run from its first to its last spike. By rat the first
+    reading runs from 2.34 (P9) to 4.23 Hz (P5).
   deviations:
   - 520 units of the files are used, two units that share another unit's spikes left out. The paper
     analysed 544 wide-spiking units; narrow-spiking units cannot be left out here, as the files hold
     no spike widths.
   - The paper leaves open the start and end of the session. Every reading the criterion names is shown.
+  - Assumed that the "entire recording session" (Figure 2C legend) runs from the first to the last spike
+    of any unit, as the files give no other start or end of the recording. The span of the trial events
+    gives 3.12 Hz, just outside the tolerance.
+  assumed: true
 - claim: epoch-modulation
   outcome: partially_reproduced
   notebook: reproduce_feierstein_2006.ipynb
@@ -146,9 +153,11 @@ outcomes:
     epoch, 58.5% stimulus, 61.9% response and 70.4% outcome; only the response value misses, by 0.3
     points. Outcome is the most common epoch and the total exceeds half in all 12 combinations. Under
     the seeds plus 1000 and plus 3000 one combination matches in full, so the outcome depends on the
-    seed. First combination under the five seeds, any epoch 84.8, 84.6, 84.6, 84.4 and 84.6%; stimulus
-    58.5, 57.1, 56.3, 57.3 and 57.7%; response 61.9, 61.5, 61.9, 61.5 and 61.7%; outcome 70.4, 70.6,
-    71.3, 70.4 and 70.6%.
+    seed. When only trials that follow a goal port entry are used, the first two combinations match
+    in full under every seed (first combination 84.0, 57.1, 60.4 and 68.3%). The paper states no such
+    selection, so it does not decide the outcome. First combination under the five seeds, any epoch
+    84.8, 84.6, 84.6, 84.4 and 84.6%; stimulus 58.5, 57.1, 56.3, 57.3 and 57.7%; response 61.9, 61.5,
+    61.9, 61.5 and 61.7%; outcome 70.4, 70.6, 71.3, 70.4 and 70.6%.
   deviations:
   - 520 units of the files are used, two units that share another unit's spikes left out. The paper
     analysed 544 wide-spiking units; narrow-spiking units cannot be left out here, as the files hold
@@ -169,15 +178,20 @@ outcomes:
   notes: With whole epochs and the baseline of the trial type tested, 22.1, 25.8 and 36.0% of units
     are modulated in one, two and three epochs, all within the tolerance. The other ten combinations
     miss at least one value (first combination 18.8, 26.0 and 40.0%). Under the four further seeds no
-    combination matches all three, so the match is fragile. More units are modulated in two or three
-    epochs than in one in all 12 combinations under every seed. First combination under the five seeds,
-    one epoch 18.8, 19.0, 18.7, 19.2 and 18.8%; two 26.0, 26.5, 26.9, 25.6 and 26.2%; three 40.0, 39.0,
-    39.0, 39.6 and 39.6%.
+    combination matches all three, so the claim holds in one seed of five, and the match is fragile.
+    More units are modulated in two or three epochs than in one in all 12 combinations under every seed.
+    With only trials that follow a goal port entry one combination matches, again under the claim's
+    seed alone. First combination under the five seeds, one epoch 18.8, 19.0, 18.7, 19.2 and 18.8%;
+    two 26.0, 26.5, 26.9, 25.6 and 26.2%; three 40.0, 39.0, 39.0, 39.6 and 39.6%.
   deviations:
   - 520 units of the files are used, two units that share another unit's spikes left out. The paper
     analysed 544 wide-spiking units; narrow-spiking units cannot be left out here, as the files hold
     no spike widths.
   - The readings are those of epoch-modulation; two of twelve match, both with whole epochs.
+  - Assumed whole epochs and the baseline of the trial type tested. The supplement says that whole epochs
+    gave the same as 250 ms windows, and it tests each of four trial types against baseline without
+    saying whose baseline. The other ten combinations do not match.
+  assumed: true
   seed_sensitive: true
 - claim: figs1-balanced-rate-changes
   outcome: reproduced
@@ -186,14 +200,20 @@ outcomes:
   notes: Among units modulated in the epoch (first combination), 43.2% of ratios are above 1 in the
     stimulus, 47.0% in the response and 40.9% in the outcome epoch, all between 40 and 60%, and so in
     all 12 combinations and under every seed. Over all units the outcome share is 37.0%, outside the
-    bound (41.1% stimulus, 43.1% response), so decreases are somewhat more common. The rate distributions
-    overlap widely; the medians are 2.02, 1.11, 1.44 and 1.36 Hz for baseline, stimulus, response and
-    outcome. Of the ratios of each epoch, 59 to 85 are zero or outside the axes and 44 are undefined.
+    bound (41.1% stimulus, 43.1% response), so the claim rests on taking the balance among modulated
+    units. Decreases are somewhat more common; the median ratios over all units are 0.79, 0.84 and 0.71.
+    The rate distributions overlap widely; the medians are 2.02, 1.11, 1.44 and 1.36 Hz for baseline,
+    stimulus, response and outcome. Of the ratios of each epoch, 59 to 85 are zero or outside the axes
+    and 44 are undefined.
   deviations:
   - 520 units of the files are used, two units that share another unit's spikes left out. The paper
     analysed 544 wide-spiking units; narrow-spiking units cannot be left out here, as the files hold
     no spike widths.
   - The bound of 40 to 60% is the claims file's; the paper gives no test or bound.
+  - Assumed that the balance is judged among units modulated in the epoch, as the sentence is about
+    increases and decreases from baseline. Over all units the outcome epoch has 37.0% increases, outside
+    the bound.
+  assumed: true
 - claim: fig3b-stimulus-selective
   outcome: partially_reproduced
   notebook: reproduce_feierstein_2006.ipynb
@@ -203,8 +223,12 @@ outcomes:
     13.05% the tolerance allows. Correct trials only and all choices give the same, and the five seeds
     range from 11.0 to 13.0%. The effect is present (about 5 units are expected by chance) but weaker.
     The 44 units of the six-odor sessions of T5 cannot be tested, as those sessions have no block with
-    a single pair of odors; using their first pair gives 61 of 514, or 11.9%. By rat the share runs
-    from 3% (P5, T5) to 18% (N1, W1).
+    a single pair of odors; using their first pair gives 61 of 514, or 11.9%. Two other selections cross
+    the lower bound for testable units, but not under every seed. Only trials after a goal port entry
+    give 13.6% (correct trials) and 13.2% (all choices), inside the tolerance in two seeds of five,
+    and leaving out P5 gives 13.5 and 13.7%, inside in three and two. Using only the first half of each
+    session of P5, before a second odor pair could have come in, changes nothing (60 units, 12.8% of
+    the testable). By rat the share runs from 3% (P5, T5) to 18% (N1, W1).
   deviations:
   - 520 units of the files are used, two units that share another unit's spikes left out. The paper
     analysed 544 wide-spiking units; narrow-spiking units cannot be left out here, as the files hold
@@ -238,8 +262,11 @@ outcomes:
     the paper has 2 of 57 (3.5%). The eight combinations of readings give 10.9 to 28.6%, all above the
     7% the tolerance allows, and most of them above the category-selective share. The units are almost
     all from the four-odor sessions of P9 (25 of 75); in the six-odor sessions of T5 it is 2 of 44 (4.5%),
-    as in the paper. The paper's 57 units may not include most of those of P9; the files do not say
-    which they were.
+    as in the paper, and below the 5 of 44 (11.4%) that separate left from right. In P9 it is the reverse,
+    25 against 10 of 75, spread over 11 of its 13 sessions. So in this reading the claim holds in the
+    sessions of T5 alone and fails because of P9, whose share differs from the paper's 2 of 57 (Fisher
+    p = 0.00002). P9 alone has more units than the paper's 57, so the paper used another sample; the
+    files do not say which units they were.
   deviations:
   - 520 units of the files are used, two units that share another unit's spikes left out. The paper
     analysed 544 wide-spiking units; narrow-spiking units cannot be left out here, as the files hold
@@ -254,9 +281,10 @@ outcomes:
   notes: With each odor's response divided by its own peak, the preferred response separates from the
     nonpreferred 191 ms after valve opening, inside 160 to 243 ms, and peaks at 283 ms, within 55 ms
     of 0.3 s (60 units, correct trials). All choices give 171 and 287 ms, and the five seeds agree.
-    With both odors divided by the unit's larger peak, which Figure 3C's heights favour, the peak holds
-    and the separation comes at 121 ms, too early. The half-height time is 155 ms in both, 5 ms before
-    the bound.
+    This scaling follows the Results, which "calculated their peristimulus time histograms (PSTHs),
+    normalized each one according to the peak firing rate, and averaged them together". With both odors
+    divided by the unit's larger peak, which Figure 3C's heights favour, the peak holds and the separation
+    comes at 121 ms, too early. The half-height time is 155 ms in both, 5 ms before the bound.
   deviations:
   - 520 units of the files are used, two units that share another unit's spikes left out. The paper
     analysed 544 wide-spiking units; narrow-spiking units cannot be left out here, as the files hold
@@ -264,6 +292,10 @@ outcomes:
   - The paper leaves open how the rise is timed and which peak is used to normalize. Every reading the
     criterion names is shown.
   - The span of the averages, 0.5 s before to 1 s after valve opening, is that of Figure 3C.
+  - Assumed that each average is divided by its own peak, as the Results say that the PSTHs were calculated
+    and "normalized each one according to the peak firing rate" (Results, Stimulus Representations,
+    paragraph 4). Dividing both odors by the unit's larger peak gives a rise at 121 ms, too early.
+  assumed: true
 - claim: choice-probability-few
   outcome: reproduced
   notebook: reproduce_feierstein_2006.ipynb
@@ -273,11 +305,14 @@ outcomes:
   - 6.9
   notes: Taking the preferred side as positive and units with enough trials for either stimulus, the
     mean choice probability is 0.562 and 25 of 361 units (6.9%) are significant, both within the tolerance.
-    The fraction is at its edge (7.0%). Under the seeds plus 1000 and plus 2000 it is 7.2 and 7.5%,
-    and no combination matches, so the outcome depends on the seed. With left as positive the mean is
-    0.519, outside. Units with both stimuli testable give 19 of 193 (9.8%). All significant units are
-    from N1 (15) and W1 (10). Under the five seeds the fraction is 6.9, 7.2, 7.5, 6.4 and 6.6%, and
-    the mean 0.562 each time.
+    The mean says little by itself. An area that is never below 0.5, and the higher of two stimuli,
+    is above 0.5 by chance. With left and right assigned at random it is 0.543 (95% of draws from 0.540
+    to 0.547), which is itself within the tolerance. The observed mean exceeds it by 0.018 (p = 0.001),
+    a small effect. The fraction is at its edge (7.0%). Under the seeds plus 1000 and plus 2000 it is
+    7.2 and 7.5%, and no combination matches, so the outcome depends on the seed. With left as positive
+    the mean is 0.519 (0.512 by chance), outside. Units with both stimuli testable give 19 of 193 (9.8%).
+    All significant units are from N1 (15) and W1 (10). Under the five seeds the fraction is 6.9, 7.2,
+    7.5, 6.4 and 6.6%, and the mean 0.562 each time.
   deviations:
   - 520 units of the files are used, two units that share another unit's spikes left out. The paper
     analysed 544 wide-spiking units; narrow-spiking units cannot be left out here, as the files hold
@@ -285,6 +320,13 @@ outcomes:
   - 361 units can be tested, where the paper has 172 (193 with both stimuli testable).
   - The paper leaves open which side is positive and whether one testable stimulus is enough. Every
     reading the criterion names is shown.
+  - Assumed that the preferred side counts as positive, so that a choice probability is never below
+    0.5, as the Methods define it as "the probability of ... correctly predicting the choice the rat
+    makes" (Experimental Procedures, Choice Probability). With left as positive the mean is 0.519 and
+    does not match.
+  - The chance level of the mean, from left and right assigned at random within each stimulus, is this
+    attempt's addition; the paper gives none.
+  assumed: true
   seed_sensitive: true
 - claim: fig4b-direction-selective
   outcome: reproduced
@@ -321,7 +363,9 @@ outcomes:
   measured: 31.5
   notes: 162 units are selective, 31.5% of the 514 testable, just inside the tolerance of 35% (31.5
     to 38.5), and 31.2% of all 520, just outside. The share of testable units is within the tolerance
-    under every seed (31.5 to 32.3%).
+    under every seed (31.5 to 32.3%). The margin is under one unit. With only trials after a goal port
+    entry it is 31.3%, and without the four units over the refractory limit 31.4%, both just outside
+    at the claim's seed and inside in four seeds of five.
   deviations:
   - 520 units of the files are used, two units that share another unit's spikes left out. The paper
     analysed 544 wide-spiking units; narrow-spiking units cannot be left out here, as the files hold
@@ -363,8 +407,10 @@ outcomes:
   notes: One of 16 combinations matches both fractions, 11 of 41 (26.8%) in the response and 4 of 39
     (10.3%) in the outcome epoch, for selective units, the preferred side and correct trials after the
     opening block. The others range from 17.8 to 52.3% and 11.0 to 56.1%. The second part does not hold.
-    In that combination the modulation within a side is weaker than between sides in 3 of 15 cases,
-    and under no combination in every modulated unit.
+    In that combination the modulation within the preferred side is weaker than between sides in 4 of
+    15 cases, and under no combination in every modulated unit. The largest value among small groups
+    is raised by chance, but this does not explain it. Less the mean of each value under random relabelling
+    it is 5 of 15, and in four-odor sessions, where a side has one pair of odors, 2 of 8.
   deviations:
   - 520 units of the files are used, two units that share another unit's spikes left out. The paper
     analysed 544 wide-spiking units; narrow-spiking units cannot be left out here, as the files hold
@@ -373,6 +419,8 @@ outcomes:
     criterion says.
   - The paper leaves open what the 39 and 36 units are, the block, the side and the trials. Every reading
     the criterion names is shown.
+  - Each size is also shown less its mean under random relabelling, as the largest value among small
+    groups is raised by chance; the paper describes no such correction.
 - claim: fig4c-direction-not-odor
   outcome: reproduced
   notebook: reproduce_feierstein_2006.ipynb
@@ -395,13 +443,19 @@ outcomes:
   notes: In the 250 ms before the poke, 38 of 212 units (17.9%, selected on correct trials) or 42 of
     217 (19.4%, all choices) are selective, within the tolerance. The other windows are not, 42.9 to
     44.2% from the last port exit to the poke and 22.6 to 23.5% in the 500 ms before it. At least one
-    selection matches under every seed. Of the 38, 29 prefer the same direction of movement. Among units
-    not selective on the way out 10.3% are.
+    selection matches under every seed. Of the 38, 29 prefer the same direction of movement. The match
+    rests on that window, the fixed length the paper uses elsewhere. Among units not selective on the
+    way out 31 of 302 (10.3%) are, so the excess is modest (Fisher p = 0.017). The window from the last
+    port exit is long (median 4.65 s), so it holds more than the movement.
   deviations:
   - 520 units of the files are used, two units that share another unit's spikes left out. The paper
     analysed 544 wide-spiking units; narrow-spiking units cannot be left out here, as the files hold
     no spike widths.
   - The paper leaves open the window of the return movement. Every reading the criterion names is shown.
+  - Assumed the 250 ms before odor port entry as the window, the fixed length the paper uses for its
+    other movement and choice measures (Experimental Procedures, Choice Probability; Speed/Firing Rate).
+    The other two windows give 22.6 to 44.2%.
+  assumed: true
 - claim: fig6c-speed-correlation
   outcome: reproduced
   notebook: reproduce_feierstein_2006.ipynb
@@ -475,18 +529,22 @@ outcomes:
   output: claim:fig7bc-current-choice-only
   measured: 2.83
   notes: With an intercept and the SEM over ten, 2.8% of selective units (6 of 212, correct trials)
-    have a best model with past choices, within 0.9 of 3.6%, and 2.8 to 3.8% under the five seeds. This
-    is one of four families of readings. With the SEM over 100 the share is 10.1 to 13.2%, and without
-    an intercept 11.0 to 25.6%. The printed equation, with no intercept, does not give the printed number
-    under any reading. Figure 7B shows about 8%, between the two.
+    have a best model with past choices, within 0.9 of 3.6%, and 2.8 to 3.8% under the five seeds. The
+    match is conditional on both choices. The usual SEM, over the 100 splits, with an intercept gives
+    10.1 to 13.2%, and without an intercept the share is 11.0 to 25.6% under either SEM. The printed
+    equation, with no intercept, does not give the printed number under any reading. Figure 7B shows
+    about 8%, between the two.
   deviations:
   - 520 units of the files are used, two units that share another unit's spikes left out. The paper
     analysed 544 wide-spiking units; narrow-spiking units cannot be left out here, as the files hold
     no spike widths.
-  - The match needs an intercept, which the printed equations lack, and the SD over the square root
-    of 10 as the SEM; the criterion names both as readings.
+  - Assumed an intercept, which the printed equations lack, because a firing rate has a mean above zero
+    and without one the held-out R2 of the example units is negative where Figure S4 shows it positive;
+    and the SEM as the SD over the square root of 10, because the 100 splits overlap and are not independent.
+    The criterion names both as readings. No other pair of these choices matches.
   - The first nine trials of a session are left out of every model, and R2 is one less the squared error
     over the variance of the held-out rates, standard choices the criterion names.
+  assumed: true
 - claim: figs4c-average-coefficients
   outcome: reproduced
   notebook: reproduce_feierstein_2006.ipynb
@@ -525,15 +583,17 @@ outcomes:
   measured: 30.3
   notes: 149 of 492 units with ten correct and ten error trials (30.3%) are selective, within the tolerance,
     and 30.3 to 31.3% under the five seeds. Among those modulated in an epoch it is 33.7 to 35.2%, outside.
-    With the files' own MaxWaterDelay for error trials it is 138 of 492 (28.0%). By rat the share runs
-    from 16% (P5) to 36% (T5).
+    With the files' own MaxWaterDelay for error trials it is 138 of 492 (28.0%), and with the 95th percentile
+    of each session's observed delays 145 (29.5%). With the longest observed delay it is 188 (38.2%),
+    outside. By rat the share runs from 16% (P5) to 36% (T5).
   deviations:
   - 520 units of the files are used, two units that share another unit's spikes left out. The paper
     analysed 544 wide-spiking units; narrow-spiking units cannot be left out here, as the files hold
     no spike widths.
   - Error trials use 0.5 s after goal port entry as the maximum delay, as the criterion gives it. In
     24 of 66 sessions the water came about 0.1 s after entry and the files give a MaxWaterDelay of 0;
-    the result with the files' value is shown as a variant.
+    the results with the files' value, with the longest delay observed in each session and with the
+    95th percentile of the observed delays are shown as variants.
   - The paper leaves open what the 463 units of the denominator are. Every reading the criterion names
     is shown.
 - claim: fig8b-omission-preferred
@@ -546,14 +606,16 @@ outcomes:
     reading and seed. The difference is in the sessions with short water delays. Where the files give
     a MaxWaterDelay of 0.5 the mean is -0.15, and where they give 0 it is 0.02. With the files' own
     value for error trials the mean over all sessions is -0.177 (98 against 40), close to the edge of
-    the tolerance (-0.18), which suggests that the paper used it.
+    the tolerance (-0.18). With the 95th percentile of each session's observed delays it is -0.127,
+    and with the longest -0.101. The outcome is the same under all of them at the claim's seed.
   deviations:
   - 520 units of the files are used, two units that share another unit's spikes left out. The paper
     analysed 544 wide-spiking units; narrow-spiking units cannot be left out here, as the files hold
     no spike widths.
   - Error trials use 0.5 s after goal port entry as the maximum delay, as the criterion gives it. In
     24 of 66 sessions the water came about 0.1 s after entry and the files give a MaxWaterDelay of 0;
-    the result with the files' value is shown as a variant.
+    the results with the files' value, with the longest delay observed in each session and with the
+    95th percentile of the observed delays are shown as variants.
 - claim: fig9b-location-cells-with-outcome
   outcome: not_reproduced
   notebook: reproduce_feierstein_2006.ipynb
@@ -562,15 +624,21 @@ outcomes:
   notes: 50 of 125 location-selective units (40.0%) are also selective for the outcome at their preferred
     side, above the 33% the tolerance allows, and 37.8 to 40.0% under the five seeds. The combination
     is present but more common than reported. With the files' own MaxWaterDelay for error trials it
-    is 30.4% of 125 units (29.1 to 30.7% over the seeds), the paper's value. Direction-selective units
-    of the response epoch give 32.7% (55 of 168).
+    is 30.4% of 125 units (29.1 to 30.7% over the seeds), the paper's value, and with the 95th percentile
+    of each session's observed delays 32.8% (31.2 to 32.8%), also within the tolerance. With the longest
+    observed delay it is 43.2%. The failure therefore depends on the 0.5 s, which the claims file fixes
+    from the paper's stated delays of 0.2 to 0.5 s, and which is late for the 24 sessions where water
+    came after about 0.1 s. There the share is 46.9%, against 35.5% in the others. Direction-selective
+    units of the response epoch give 32.7% (55 of 168). Question for the paper's authors, which maximum
+    delay was used for error trials in the sessions with short water delays?
   deviations:
   - 520 units of the files are used, two units that share another unit's spikes left out. The paper
     analysed 544 wide-spiking units; narrow-spiking units cannot be left out here, as the files hold
     no spike widths.
   - Error trials use 0.5 s after goal port entry as the maximum delay, as the criterion gives it. In
     24 of 66 sessions the water came about 0.1 s after entry and the files give a MaxWaterDelay of 0;
-    the result with the files' value is shown as a variant.
+    the results with the files' value, with the longest delay observed in each session and with the
+    95th percentile of the observed delays are shown as variants.
 - claim: fig9b-outcome-cells-with-location
   outcome: not_reproduced
   notebook: reproduce_feierstein_2006.ipynb
@@ -579,14 +647,18 @@ outcomes:
   notes: 49 of 106 units selective for the outcome at the preferred side (46.2%) are also location-selective,
     above the 37.4% the tolerance allows. The six combinations give 41.6 to 59.4%, and none matches
     under any seed. The combination of the two is present but more common than reported. The files'
-    own MaxWaterDelay does not close the gap (44.7% of 85 units).
+    own MaxWaterDelay does not close the gap (44.7% of 85 units), nor does the 95th percentile of the
+    observed delays (39.5 to 64.1% over the six combinations). Only the longest observed delay with
+    the outcome pooled over sides comes within the tolerance (34.7%), and that window is set by single
+    late trials.
   deviations:
   - 520 units of the files are used, two units that share another unit's spikes left out. The paper
     analysed 544 wide-spiking units; narrow-spiking units cannot be left out here, as the files hold
     no spike widths.
   - Error trials use 0.5 s after goal port entry as the maximum delay, as the criterion gives it. In
     24 of 66 sessions the water came about 0.1 s after entry and the files give a MaxWaterDelay of 0;
-    the result with the files' value is shown as a variant.
+    the results with the files' value, with the longest delay observed in each session and with the
+    95th percentile of the observed delays are shown as variants.
   - The paper leaves open which outcome and which direction selectivity is meant. Every reading the
     criterion names is shown.
 - claim: example-cells
@@ -623,8 +695,8 @@ findings:
 - kind: data_missing
   severity: major
   statement: The files hold 522 units, where the paper recorded 598 and analysed 544, and no spike width,
-    waveform, isolation distance or electrode depth. The missing units cannot be named, and the narrow-spiking
-    units the paper leaves out cannot be told from the others.
+    waveform, isolation distance or electrode depth in any variable of any file. The missing units cannot
+    be named, and the narrow-spiking units the paper leaves out cannot be told from the others.
   notebook: reproduce_feierstein_2006.ipynb
   output: finding-unit-count
 - kind: other
@@ -654,9 +726,10 @@ findings:
   severity: major
   statement: The description says that P5 had a new pair of odors introduced later in each session,
     not analysed in the paper. The files list the same two valves throughout, and no variable marks
-    the trials of a second pair, so they cannot be left out.
+    the trials of a second pair, so they cannot be left out if they are present. Accuracy does not drop
+    late in the sessions, so they may have been removed already.
   notebook: reproduce_feierstein_2006.ipynb
-  output: finding-stimuli
+  output: finding-p5-second-pair
 - kind: other
   about: data
   severity: minor
@@ -684,7 +757,8 @@ findings:
     4D, 5A and S2 within one trial, only when trials that do not follow a trial with a goal port entry
     are left out. With all trials no session matches. The paper describes no such selection. Question
     for the authors, were these trials left out of the example panels only, or of every analysis, and
-    why?
+    why? With this selection epoch-modulation would match under every seed and stimulus selectivity
+    under two of five.
   notebook: reproduce_feierstein_2006.ipynb
   output: finding-trials-after-choice
 - kind: methods_unavailable
@@ -692,7 +766,8 @@ findings:
     Procedures, Epoch Definitions). Question for the authors, which value was used in the sessions where
     MaxWaterDelay is 0 and water came after about 0.1 s? With 0.5 s the mean outcome preference is -0.083
     and 40.0% of location-selective units are selective for the outcome; with the files' value they
-    are -0.177 and 30.4%, near the paper's -0.21 and 30%.
+    are -0.177 and 30.4%, near the paper's -0.21 and 30%; with the 95th percentile of each session's
+    delays they are -0.127 and 32.8%, and with the longest delay -0.101 and 43.2%.
   notebook: reproduce_feierstein_2006.ipynb
   output: claim:fig8b-omission-preferred
 - kind: methods_unavailable
@@ -717,7 +792,274 @@ findings:
   notebook: reproduce_feierstein_2006.ipynb
   output: claim:multiodor-within-category-stimulus
 - kind: paper_inconsistency
-  statement: The paper disagrees with itself in three places. The text gives 8 of 221 units whose best
+  statement: The paper disagrees with itself in four places. The text gives 8 of 221 units whose best
     regression model includes past choices, while Figure 7B shows about 18. Units selective for both
     location and outcome number 40 in one sentence and 36 in the next. 598 units less 8% is about 550,
-    not 544.
+    not 544. Recording sessions have 62 to 452 trials in the Results and 250 to 400 in the Experimental
+    Procedures.
+verifications:
+- date: '2026-12-22'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 1. The executed notebook with the conclusion cells and the summary removed, the helper
+    module and the claims file. The verifier did not see the record's outcomes; agrees compares its
+    outcome with the one the record had then. It found no misreading of the paper in the claims file
+    that changes a test.
+  results:
+  - claim: recorded-units
+    agrees: true
+    outcome: blocked
+    reason: There are no spike widths or isolation distances (cell 9). The one checkable count, 522
+      units, matches neither 598 nor 544.
+    response: Outcome unchanged. The notebook now lists every file kind and every variable of the unit
+      files and of TrialEvents.mat. No file is unread, and there is no width, depth or isolation value.
+  - claim: tetrode-yield
+    agrees: true
+    outcome: partially_reproduced
+    reason: Mean 2.58 is within 2.8 ± 0.28. The maximum is 13, not 10 (cell 19).
+    response: Outcome unchanged.
+  - claim: fig2a-recording-sites
+    agrees: true
+    outcome: blocked
+    reason: The archive has no histology.
+    response: Outcome unchanged. The full list of files and variables is now printed.
+  - claim: sessions-and-trials
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Sessions per rat, 7 and 22, match. No trial count matches under any reading: choices are
+      74 to 502, mean 290 or 272 (cell 21).'
+    response: Outcome unchanged. The 250 to 400 trials of the Experimental Procedures are now in the
+      notes and in the finding on inconsistencies in the paper. It is an omission and not a misreading
+      of the claims file, so no question was added.
+  - claim: accuracy-improves
+    agrees: true
+    outcome: reproduced
+    reason: (weak) The two-odor-block reading gives 82.8% and 89.8%. This depends on how T5's last session
+      is treated (B5).
+    response: Outcome unchanged, still marked as an assumption. The conclusion now says that the match
+      rests on a mixed reading, a two-odor block for P9 and all six odors for T5, and that three other
+      treatments of that session fail.
+  - claim: odor-sampling-and-movement-times
+    agrees: true
+    outcome: reproduced
+    reason: 260 and 394 ms, or 258 and 389 ms; both readings pass (cell 25).
+    response: Outcome unchanged.
+  - claim: fig1bcd-example-rat
+    agrees: true
+    outcome: reproduced
+    reason: (weak) No rat has 15 sessions. P9 and T5 both match both times, so the rat is not identified.
+      First-to-last accuracy falls in both, unlike Figure 1B (cell 27).
+    response: Outcome unchanged.
+  - claim: figs3-equal-water
+    agrees: true
+    outcome: blocked
+    reason: There are no calibration weights.
+    response: Outcome unchanged. The full list of files and variables is now printed.
+  - claim: mean-firing-rate
+    agrees: true
+    outcome: reproduced
+    reason: 3.26 Hz under reading (a). Reading (b), 3.12 Hz, fails.
+    response: Outcome unchanged. Now marked as resting on an assumption, the span from first to last
+      spike.
+  - claim: epoch-modulation
+    agrees: true
+    outcome: partially_reproduced
+    reason: No combination passes at the claim seed; one passes at each of two other seeds. Outcome
+      is the most common epoch and the total exceeds half in all 12 combinations.
+    response: Outcome unchanged. Ran the filter "after a choice". With it two combinations match in
+      full under every seed. The paper states no such filter, so it does not decide the outcome.
+  - claim: modulation-across-epochs
+    agrees: false
+    outcome: partially_reproduced
+    reason: All three values fit only for windows (c) with a type baseline, and only at the claim seed
+      (0 combinations at the other four). Units in two or three epochs always outnumber those in one.
+    response: Kept as reproduced, against the verifier. The criterion asks for one combination that
+      matches, and the protocol applies it under the claim's own seed, where two match; the outcome
+      is marked seed sensitive, and now as resting on an assumption. The conclusion says that the claim
+      holds in one seed of five. With the filter "after a choice" one combination matches, again under
+      the claim's seed alone.
+  - claim: figs1-balanced-rate-changes
+    agrees: true
+    outcome: reproduced
+    reason: Reading (b) passes in 12 of 12 combinations at every seed. Reading (a) fails for outcome
+      (37.0% increases), and median ratios of 0.71 to 0.84 lean towards decreases.
+    response: Outcome unchanged. Now marked as resting on an assumption, the balance among modulated
+      units, and the conclusion gives the median ratios.
+  - claim: fig3b-stimulus-selective
+    agrees: false
+    outcome: not_reproduced
+    reason: (near miss) 11.0% to 13.0% against a lower bound of 13.05%; 0 of 4 readings pass at any
+      seed. A small population above chance does exist (60 units, about 5 expected).
+    response: Kept as partially reproduced, against the verifier. The criterion does not define a partial
+      result, and the protocol's definition is an effect that is present but weaker, which is what 60
+      selective units against about 5 expected show. The requested variants were added. With the filter
+      "after a choice" testable units give 13.6 and 13.2%, inside the tolerance in two seeds of five,
+      and without P5 13.5 and 13.7%, inside in three and two; with only the first half of the sessions
+      of P5 nothing changes.
+  - claim: multiodor-category-selective
+    agrees: true
+    outcome: reproduced
+    reason: 15/119 = 12.6%; main chi-square p = 0.74, above 0.5.
+    response: Outcome unchanged.
+  - claim: multiodor-within-category-stimulus
+    agrees: true
+    outcome: not_reproduced
+    reason: 10.9% to 28.6% against 3.5%. It is usually above the category-selective fraction, the reverse
+      of the claim (cell 43). Problem 6 says that the two failures here "may reflect a different sample".
+    response: Outcome unchanged. Added the counts per session and for P9 and T5 apart. In the first
+      reading T5 gives 2 of 44, as in the paper, and P9 25 of 75, which differs from the paper's 2 of
+      57 (Fisher p = 0.00002).
+  - claim: fig3c-stimulus-time-course
+    agrees: true
+    outcome: reproduced
+    reason: (weak) The peak, 0.283 s, holds everywhere. The rise holds only with each odor scaled to
+      its own peak (0.191 s, reading b). It fails with the scaling the claims file favours (0.155 and
+      0.121 s).
+    response: Outcome unchanged. Now marked as resting on an assumption. The scaling used follows the
+      Results, which say that the PSTHs were calculated and "normalized each one according to the peak
+      firing rate".
+  - claim: choice-probability-few
+    agrees: true
+    outcome: reproduced
+    reason: (weak) 25/361 = 6.9% and mean 0.562 under "either stimulus, preferred positive". The fraction
+      passes at 3 of 5 seeds, and the mean is not informative (B3). Problem 3 says that reading (b)
+      "folds the area above 0.5 and takes the higher of two stimuli, which biases it upward".
+    response: Outcome unchanged. Added the same statistic with left and right assigned at random within
+      each stimulus. The chance mean is 0.543, itself within the tolerance, and the observed 0.562 exceeds
+      it by 0.018 (p = 0.001). The conclusion says that the mean says little by itself. Now marked as
+      resting on an assumption beside seed sensitive.
+  - claim: fig4b-direction-selective
+    agrees: true
+    outcome: reproduced
+    reason: 40.2% to 42.6%; all readings and seeds pass.
+    response: Outcome unchanged.
+  - claim: fig4b-direction-symmetric
+    agrees: true
+    outcome: reproduced
+    reason: Mean 0.012 to 0.015 and 51% to 52% left at the claim seed; all seeds pass.
+    response: Outcome unchanged.
+  - claim: fig5b-location-selective
+    agrees: true
+    outcome: reproduced
+    reason: (marginal) Denominator (b) gives 31.52% against a bound of 31.5% at the claim seed, and
+      passes at all seeds. Denominator (a) fails at two.
+    response: Outcome unchanged. Added the filter "after a choice" (31.3% of testable units) and a run
+      without the four units over the refractory limit (31.4%). Both are just outside at the claim's
+      seed and inside in four seeds of five, and the conclusion says so.
+  - claim: left-right-tuned-either-epoch
+    agrees: true
+    outcome: reproduced
+    reason: 53.5% to 55.6%; both epochs 98, outcome only 64.
+    response: Outcome unchanged.
+  - claim: direction-most-common-selectivity
+    agrees: true
+    outcome: reproduced
+    reason: Direction (at least 40.2%) exceeds outcome (at most 36.1%) and stimulus (at most 13.0%)
+      in every row; either period exceeds 50%.
+    response: Outcome unchanged.
+  - claim: multiodor-within-category-left-right
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'One of 16 combinations matches both fractions (26.8% and 10.3%). "Much weaker" fails: only
+      3 of 15 modulated units are weaker within a side. Problem 8 says that the "weaker" test is biased,
+      and that a failure at 3 of 15 is "unlikely to be only this".'
+    response: Outcome unchanged. The size for the preferred side took the larger of both sides, as the
+      verifier noted. It is corrected, and the count is 4 of 15 and not 3. Sizes less their chance level
+      give 5 of 15, and four-odor sessions alone 2 of 8, so the bias does not explain the failure.
+  - claim: fig4c-direction-not-odor
+    agrees: true
+    outcome: reproduced
+    reason: 48/49 opposite signs, r = -0.86. The other pooling gives 5/5 and r = -0.91.
+    response: Outcome unchanged.
+  - claim: fig4d-direction-during-return
+    agrees: true
+    outcome: reproduced
+    reason: The 250 ms window gives 17.9% and 19.4%. The full return gives 43% to 44% and 500 ms gives
+      23% to 24%. Problem 11 says that "the 19% is a modest excess".
+    response: Outcome unchanged. The conclusion now gives the length of the long window and the modest
+      excess over other units (17.9 against 10.3%, Fisher p = 0.017). Marked as resting on an assumption,
+      the 250 ms window.
+  - claim: fig6c-speed-correlation
+    agrees: true
+    outcome: reproduced
+    reason: 31.6% and 34.1%; all seeds pass.
+    response: Outcome unchanged.
+  - claim: fig6d-same-sign-both-directions
+    agrees: true
+    outcome: reproduced
+    reason: 21/22 and 22/23 have the same sign.
+    response: Outcome unchanged.
+  - claim: fig6b-example-speed-cell
+    agrees: true
+    outcome: reproduced
+    reason: N1/040709 Sc4_2 has r = -0.445 and -0.521. Its trial counts are 162/159 against the printed
+      162/158, but only with the "after a choice" filter.
+    response: Outcome unchanged.
+  - claim: fig7a-no-correlation-with-bias
+    agrees: true
+    outcome: reproduced
+    reason: 'All units: p = 0.34 and 0.21. Selective units: p = 0.71 and 0.29.'
+    response: Outcome unchanged.
+  - claim: choice-history-no-drift
+    agrees: true
+    outcome: reproduced
+    reason: At most 5 of 66 sessions lie above the band at any lag (10 with the mean kept).
+    response: Outcome unchanged.
+  - claim: fig7bc-current-choice-only
+    agrees: true
+    outcome: reproduced
+    reason: (one reading) 2.3% to 4.2% with an intercept and SEM n=10. The equations as printed, with
+      SEM n=100, give 23% to 26%. Problem 7 says that "the result should be stated as conditional".
+    response: Outcome unchanged. The conclusion now states the result as conditional on the intercept
+      and on the SEM over ten, and the outcome is marked as resting on an assumption.
+  - claim: figs4c-average-coefficients
+    agrees: true
+    outcome: reproduced
+    reason: No past coefficient differs from zero in any reading shown (smallest p = 0.11).
+    response: Outcome unchanged.
+  - claim: figs4ab-example-cells
+    agrees: true
+    outcome: partially_reproduced
+    reason: Both units are identified. The second gives 2 terms, as in the paper. The first gives 2,
+      not 1, in every intercept reading, and no reading fits both (cell 80).
+    response: Outcome unchanged.
+  - claim: figs5-no-depth-trend
+    agrees: true
+    outcome: blocked
+    reason: There are no electrode depths.
+    response: Outcome unchanged. The full list of files and variables is now printed.
+  - claim: fig8b-outcome-selective
+    agrees: true
+    outcome: reproduced
+    reason: 149/492 = 30.3% under (a), at all seeds. Reading (b), 33.5% to 36.1%, fails.
+    response: Outcome unchanged. Added three other error windows and the filter "after a choice". It
+      fails only with the longest observed delay (38.2%).
+  - claim: fig8b-omission-preferred
+    agrees: true
+    outcome: partially_reproduced
+    reason: 94 units prefer omission and 55 water, but the mean is -0.083, outside -0.21 ± 0.03. Problem
+      1 says that the file's window "moves the omission mean to about -0.18, at the edge of tolerance".
+    response: Outcome unchanged. With the longest observed delay the mean is -0.101, with the 95th percentile
+      of the delays -0.127, and with the filter "after a choice" -0.075, all outside the tolerance.
+  - claim: fig9b-location-cells-with-outcome
+    agrees: true
+    outcome: not_reproduced
+    reason: 50/125 = 40.0% (37.8% to 40.0% over seeds) against 30 ± 3. This depends on the error window
+      (B1).
+    response: Outcome unchanged. Added the window at each session's longest observed delay. It gives
+      43.2%, but it is set by single trials of up to 4.27 s, so the 95th percentile of the delays was
+      run too and gives 32.8%, within the tolerance, as the file's value does (30.4%). The criterion
+      fixes 0.5 s and decides; the conclusion says that the failure depends on it. The filter "after
+      a choice" gives 36.8%.
+  - claim: fig9b-outcome-cells-with-location
+    agrees: true
+    outcome: not_reproduced
+    reason: 40.9% to 61.9% in all six combinations, against 34 ± 3.4.
+    response: Outcome unchanged. The added error windows leave it outside the tolerance, except for
+      one combination with the longest observed delay (34.7%).
+  - claim: example-cells
+    agrees: true
+    outcome: partially_reproduced
+    reason: Two panels (3A, 9A) match their counts exactly and five match within one trial, each with
+      a suitable unit. 4A and 8A have no matching session.
+    response: Outcome unchanged.
