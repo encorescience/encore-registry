@@ -31,7 +31,9 @@ holds every response three times, once under each value of `condition`. `load_re
 
 Ten participants gave responses within 0.5 s of the epoch being shown, and all ten have a kappa near zero. Seven
 are in the least experienced group. The paper keeps them, and so do the outcomes above. Without them, neither
-the higher kappa with sound in that group nor the correlation of experience with kappa is significant.
+the higher kappa with sound in that group nor the correlation of experience with kappa is significant. Only 7 of that group remain,
+and their median difference still favours sound, so this is weak evidence against the effect. The paper's Discussion
+says that some recorded answers may not be genuine.
 
 Checks made on the data: the kappa recomputed from the responses equals the deposited kappa in all 80 blocks,
 the `sound` labels agree with the block order, the median times equal the deposited ones, the epochs per stage

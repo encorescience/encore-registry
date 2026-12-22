@@ -41,7 +41,8 @@ outcomes:
   notebook: reproduce_chin_2025.ipynb
   output: claim:time-all-epochs-no-effect
   notes: p is 0.113 to 0.630 over every reading that can be run. The median paired difference is positive in
-    each, 0.055 to 0.126 s per epoch for median and mean times, so staging was slightly slower with sound. With
+    each, 0.055 to 0.126 s per epoch for median and mean times, so staging was slightly slower with sound by that measure. The mean paired difference is below zero in 3 of the 15
+    readings (-0.0438, -0.0129 and -0.0004 s). With
     the choices the deposited code makes for correct epochs (mean time, limits over all trials) it is 0.126 s
     with p = 0.371. No reading gives the printed 0.65.
   deviations:
@@ -95,7 +96,8 @@ outcomes:
     outcome follows the paper in keeping everyone, and the significance depends on that. 7 of the 14 gave
     responses within 0.5 s and have a mean kappa below 0.1. Without them the median difference is 0.077 and p
     is 0.176 to 0.219 (7 participants). With only test-block medians of at least 1 s, it is 0.077 and p is 0.110
-    to 0.129 (9 participants).
+    to 0.129 (9 participants). The 7 remaining participants are few and their median difference is still positive, so
+    the loss of significance is weak evidence against the effect.
 - claim: fig3-other-groups-no-effect
   outcome: reproduced
   notebook: reproduce_chin_2025.ipynb
@@ -201,12 +203,15 @@ findings:
 - kind: other
   about: data
   severity: major
-  statement: The files hold very fast answers that the paper does not mention, and its two significant results depend
-    on the participants who gave them. 228 of the 2400 test-block responses came within 0.5 s of the epoch being shown,
+  statement: The files hold very fast answers in the test blocks, which the paper does not report, and its two significant
+    results depend on the participants who gave them. 228 of the 2400 test-block responses came within 0.5 s of the epoch being shown,
     from 10 participants, who all have a mean kappa below 0.1 (the other 30 are at 0.279 or more). Seven of them are in the
     group with 1-10 polysomnograms and three in the group with 11-20. Without them, the higher kappa with sound
     in the 1-10 group has p = 0.219 (7 participants) in place of 0.011 (14), and the correlation of experience with mean
-    kappa is 0.206 in place of 0.508. The files do not show why the answers were fast. The paper left out participants
+    kappa is 0.206 in place of 0.508. The 7 are few and their median difference is still positive (0.077), so the loss of
+    significance is weak evidence against the effect. The files do not show why the answers were fast. The paper's Discussion
+    says that "it is possible that the recorded answers contain some non-genuine responses", and cites the correlation of
+    experience with performance as a sign that the bulk of participants were genuine, but that correlation is one of the two results in question. The paper left out participants
     whose median time in the practice block was below 2 s, as likely bots or inattentive, and states no limit for the test
     blocks, where 23 of 40 have a median below 2 s and 7 below 1 s. The practice median is missing for two participants. One
     response took 2419 s.
@@ -217,7 +222,7 @@ findings:
   severity: minor
   statement: Two p-values printed in Results 3.1 are not obtained from the files. Kappa over all participants gives
     0.158 with the test of the deposited code (printed 0.21), and staging time over all epochs gives 0.113 to 0.630 over the
-    readings tried (printed 0.65). Both stay above 0.05. The printed correlation of 0.49 is
+    criterion's readings, and up to 0.856 when no trial is left out as an outlier (printed 0.65). Both stay above 0.05. The printed correlation of 0.49 is
     0.506 or 0.508 with Pearson's coefficient, and the printed p of 0.28 for N2 is 0.270 to 0.275. The other printed
     statistics are matched to the printed precision.
   notebook: reproduce_chin_2025.ipynb
@@ -228,6 +233,8 @@ findings:
     their filter on condition each response is in the table twice, so the mixed models count each response twice. In the
     test of the time to identify Wake, the line that selects the no-sound epochs is commented out, so that
     arm holds the epochs of both blocks, where Methods 2.4 compares the two blocks.
+  notebook: reproduce_chin_2025.ipynb
+  output: finding-code
 - kind: methods_unavailable
   statement: Question for the authors. How was staging time over all epochs summarised for each participant, over which
     trials were the average and the two sigma limit taken, and in which measure was staging faster with sound (Discussion,
@@ -245,7 +252,8 @@ verifications:
     the claims file, with the paper''s text under paper/. The verifier tested wilcoxon, kappa, drop_outliers and logistic_mixed
     on synthetic inputs, recalculated the kappa results from the printed table, and checked the version, file list and
     SHA-256 values on the Dryad API. It did not open the deposited R code or the raw values. It found no place where
-    the claims file misreads the paper.'
+    the claims file misreads the paper. The cell numbers in the reasons below are those of the copy reviewed in
+    this round, which had no conclusion cells, so they do not match the current notebook (its cell 24 is now cell 28).'
   results:
   - claim: table1-experience-groups
     agrees: true
@@ -258,8 +266,8 @@ verifications:
     reason: 'Cell 18: p = 0.154 to 0.158 under all readings, median difference +0.032, mean +0.027. The printed p = 0.21
       is not recovered, even from the deposited kappa.'
     response: No change of outcome. The notebook now prints the kappa test of the deposited code (C3) and shows that
-      the rows of the two conditions list participants in the same order, so its pairing by row does not explain the
-      printed 0.21. The source of 0.21 remains unknown. The cell that repeated these p-values (problem 9) is kept, because
+      the rows of the two conditions list participants in the same order in the deposited table, so its pairing by row does
+      not matter there. The source of 0.21 remains unknown. The cell that repeated these p-values (problem 9) is kept, because
       the finding on the printed p-values needs a cell of its own, but it now prints a range in place of the list.
   - claim: time-all-epochs-no-effect
     agrees: true
@@ -351,3 +359,112 @@ verifications:
     outcome: reproduced
     reason: 'Cell 44: 39 of 40.'
     response: No change.
+- date: '2026-12-22'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: 'Round 2: the full executed notebook after the round 1 revision, with the attempt record, the entry''s
+    README and the claims file. The report is transcripts/chin-2025/verifier-2-report.md. The verifier recomputed
+    the median difference, mean difference, rank sum and exact p of four time readings from the table in cell 25,
+    and all agree, with a largest gap in p of 0.003 that it attributes to rounding in the printed table. It found no
+    place where the claims file misreads the paper. No finding is rated critical and it would raise none to it, so
+    this round has no findings to record. It called the ratings of findings 1 to 5 right. In reply to its other
+    points, cell 11 now prints the README lines behind the statements in findings 1 and 3, and finding 6 names the
+    cell finding-code. No finding gives versions or fixed_in, because the archive lists only one version of the
+    dataset. The source of the printed 0.21 and 0.65 is still unknown. The revision adds and removes no cells, so
+    the cell numbers below match the current notebook.'
+  results:
+  - claim: table1-experience-groups
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 16: 14, 8, 10, 5, 3.'
+    response: 'No change.'
+  - claim: kappa-no-overall-effect
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 19: p = 0.154 to 0.158. The statement that pairing by row does not explain the printed p holds for
+      the deposited table, not for the table the authors tested, since the code reads qdf2.csv. The response on this
+      claim has the same limit.'
+    response: 'Cell 66 now limits the statement to qdf.csv and says that it cannot be checked for qdf2.csv, which is
+      not deposited. Cell 63 prints every line that assigns the block table in the scripts, which the verifier noted
+      were not printed. The round 1 response above was corrected in the same way.'
+  - claim: time-all-epochs-no-effect
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 22: p = 0.113 to 0.630. "So staging was slightly slower with sound" holds for the median paired
+      difference only. The mean is below zero in 3 of 15 readings (-0.0438, -0.0129, -0.0004).'
+    response: 'The notes and cell 23 now say that the direction is that of the median difference and give the three
+      means below zero, and cell 22 prints the count. Finding 5 now separates the range of the criterion''s readings
+      (0.113 to 0.630) from the one that includes no outlier limit (up to 0.856), and cell 65 prints both.'
+  - claim: time-correct-epochs-no-effect
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 25: p = 0.361 to 1.000; code''s reading 0.826. No output shows that the other test of time in the
+      code, beside the one for Wake, is for N2.'
+    response: 'Cell 63 now prints the N2 and Wake sections of soundspindle.R (from line 378), and cell 64 names
+      their lines and stage codes.'
+  - claim: time-nonsignificant-improvement
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Cell 28: code''s reading gives +0.126 / +0.038 s for all epochs and -0.080 / -0.050 s for correct
+      epochs (median / mean). The assumption is stated and reasonable. The correct-epoch code is printed in cell 63
+      and gives the printed p of 0.83, and extending its choices to all epochs is the assumption. The outcome still
+      depends on which measure the authors meant. The record asks them.'
+    response: 'No change. The question to the authors stays in the notes and in finding 7.'
+  - claim: fig3-novices-kappa-improves
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 31: median +0.105, p = 0.011 to 0.014. Reproduced as the paper ran it, but significance depends on
+      the 10 fast responders. The 7 remaining novices are few, and their median difference is still positive
+      (0.077), so the loss of significance is weak evidence against the effect. Cell 32 says this. The record''s
+      note and finding 4 do not, and one sentence there would help.'
+    response: 'The sentence was added to the notes, finding 4, the README and the Summary. Finding 4 and cell 14 now
+      also quote the Discussion on non-genuine responses.'
+  - claim: fig3-other-groups-no-effect
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 34: smallest p = 0.109.'
+    response: 'No change.'
+  - claim: fig4-tlx-mental-effort-frustration
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 37: p = 0.299, 0.667, 0.613.'
+    response: 'No change.'
+  - claim: fig4-tlx-other-scales
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 40: p = 0.603, 0.113, 0.414.'
+    response: 'No change.'
+  - claim: tlx-novices-no-effect
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 43: smallest p = 0.238 (three scales), 0.067 (six).'
+    response: 'No change.'
+  - claim: fig5-wake-n2-accuracy
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 46: Wake 0.536 to 0.568, N2 0.270 to 0.275.'
+    response: 'No change.'
+  - claim: fig5-no-stage-differences
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 49: smallest p = 0.270; Friedman 0.946, interaction 0.931. The assumption is stated and
+      reasonable. It is the claims file''s own assumption, and both direct between-stage tests agree with it.'
+    response: 'No change.'
+  - claim: experience-predicts-kappa
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 52: r = 0.506, 0.508, 0.454, 0.454. Not marked assumed, which is right. Spearman''s coefficient
+      does not depend on the 1 to 5 spacing and is within tolerance. Reproduced as the paper ran it, but
+      significance depends on the 10 fast responders.'
+    response: 'No change of outcome. Finding 4 now says that the Discussion cites this correlation as a sign that
+      most participants were genuine, and that it is one of the two results in question.'
+  - claim: sound-reported-useful
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 55: 26, 4, 4, 6; 30 of 40.'
+    response: 'No change.'
+  - claim: would-use-sonification
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 58: 39 of 40.'
+    response: 'No change.'
