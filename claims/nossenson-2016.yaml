@@ -37,7 +37,10 @@
 #    with the data lists the channel used for each recording).
 # M2 Outlier removal (section 3.2.2): samples with voltages larger than six times the standard
 #    deviation of the raw signal during stimulus presence are set to zero. Figure 8b shows it applied
-#    to the signal both detectors receive. Open: whether the standard deviation is taken from
+#    to the signal both detectors receive, and Figure 9b confirms it for the energy detectors: their
+#    curves start at PFA 0, whereas in Figure 9a, on the raw signal, they start at about 0.0006 (Ts/32)
+#    and 0.0015 (Ts/8). So "after outlier removal" means that all detectors run on the cleaned
+#    signal. Open: whether the standard deviation is taken from
 #    (a) all stimuli of the recording or (b) the first 10 only (the part used for estimation,
 #    section 2.2.1). "Larger" is read as absolute value, as the outliers of Figure 8a go both ways.
 # M3 Detection zone and probabilities (section 2.1): the zone of each stimulus is its interval
@@ -66,9 +69,12 @@
 # M6 Model based detector (section 2.2.1, Figure 3a): an array of chained Kalman filters with the
 #    covariance of the fitted model, a register array, the log likelihood ratio of stimulus
 #    presence to absence, and a fixed threshold. The paper gives only this overview and refers to
-#    Nossenson & Messer (2011), doi:10.1162/NECO_a_00257, for the derivation. Open in this paper:
-#    the state dimension of the filters, the number of filters and the offset range each covers,
-#    the prior weights of the registers and the stopping rule of the gradient search. No reading of
+#    Nossenson & Messer (2011), doi:10.1162/NECO_a_00257, for the derivation. Footnote 3
+#    gives the size: N chained Kalman filters and N exponentials, N being the target signal duration
+#    (section 4.2: the number of operations is linear in stimulus length). Read in samples, as the
+#    footnote's "target signal lasting for only 4 samples" suggests, that is one filter per sample of
+#    Ts. Open in this paper: the state dimension of the filters, the offset range each register
+#    covers, the prior weights of the registers and the stopping rule of the gradient search. No reading of
 #    them can be named from the text; they are to be taken from the cited article, which the
 #    paper gives as the definition of the detector, or from the code distributed with the data.
 #    Without either, the claims that need this detector are methods_underspecified.
@@ -228,8 +234,8 @@ claims:
     energy statistics under one reading.
 - id: fig6b-shapes-after-onset
   statement: All four statistics rise sharply at stimulus onset; the likelihood ratio then stays
-    elevated, while the energy statistic with the shortest memory follows the variance, with an
-    emphasized onset, and its transient becomes longer and smoother as the memory grows.
+    elevated, while the energy statistic with the shortest memory follows the variance, with emphasized
+    stimulus edges, and its transient becomes longer and smoother as the memory grows.
   source: Results 3.1.3, paragraph 2; Figure 6b (file 15)
   quote: The energy test statistic of the energy detector with the shortest memory is similar to the
     empiri ... cal variance and it exhibits an emphasized response to stimuli edges ... (Tmemory)
@@ -251,10 +257,13 @@ claims:
     as the integration time grows
   criterion: On file 15, the averages of fig6b-shapes-after-onset. Reproduced when the average likelihood
     ratio falls below its level before onset after the delayed offset, and the decline of the
-    average energy statistics after it becomes slower from Ts/32 to Ts/8 to Ts/2. The paper gives no
-    measure of steepness. The readings are (a) the time to fall halfway from the value at offset to
-    baseline and (b) the largest slope after offset as a fraction of that fall. The same measure for
-    the likelihood ratio is reported.
+    average energy statistics after it becomes slower from Ts/32 to Ts/8 to Ts/2, and is slower than that
+    of the likelihood ratio for at least two of the three (the paper says "generally slower"). Partially
+    reproduced when only some of these parts hold. The paper gives no measure of steepness. The
+    readings are (a) the time to fall halfway from the value at offset to
+    baseline and (b) the largest slope after offset as a fraction of that fall. The same measure,
+    with its own
+    level before onset as baseline, is used for the likelihood ratio.
 - id: fig7a-model-detector-90-percent
   statement: In file 15, a recording free of outliers, the model based detector reaches 90% detection at a
     false alarm probability below 5 in a million.
@@ -317,8 +326,12 @@ claims:
   criterion: On file 5 without outlier removal, the statistics and flags of the model based detector
     (M5, M6) and of the energy detector with Ts/8 (Figure 8a legend), each with the threshold that gives
     PFA = 0.035 (section 3.2.2), around the outlier at about 77.5 s from recording start (section
-    3.1.1; it is outside the stimuli). Reproduced when the outlier turns both flags on and the
-    model based flag stays on longer. The two durations are reported. The printed PFA of 0.035 is
+    3.1.1; it is outside the stimuli). Section 3.2.2 gives 77.73 s for the same moment and Figure 8a
+    shows the
+    pulse at about 77.4 s, so the outlier is the pulse above the threshold of M2 between 77 and 78 s.
+    Reproduced when the outlier drives the likelihood ratio above its maximum during any stimulus (in
+    Figure 8a it leaves the plot), turns both flags on, and the model based flag stays on longer. The
+    two durations are reported. The printed PFA of 0.035 is
     higher than Figure 9a suggests for the flags drawn (at 0.015 both detectors already exceed 90%
     detection there), so 0.0035 is run as a second reading, a possible misprint. Whether the model
     was fitted with the outliers in is open; both are run where the first 10 stimuli have any.
@@ -329,23 +342,43 @@ claims:
   quote: Note that in the presence of outlier, the optimal detector no longer outperforms the energy
     detector at very low probabilities of false alarm and the energy detectors with Tmemory = {Ts/32,
     Ts/8} perform better at these operating points
-  criterion: On file 5 without outlier removal, the ROC curves (M3) of the four detectors. The paper does not
+  criterion: On file 5 without outlier removal, the ROC curves (M3) of the four detectors. The paper
+    does not
     bound "very low". By Figure 9a the Ts/32 curve is above the model based one up to a PFA of about
     0.004 and the Ts/8 curve up to about 0.005. Reproduced when there is a range of PFA below 0.005 in
     which both energy detectors have a higher PD than the model based detector. Partially
     reproduced when only one of them does. The PFA at which the curves cross is reported.
+- id: energy-detector-less-affected-by-outliers
+  statement: Unless removed, outliers strongly degrade the performance of the model based detector, whereas
+    they have a milder effect on the energy detector.
+  source: Introduction, last paragraph but one; Abstract; Discussion 4.2, paragraph 3; Figure 9 (file 5)
+  quote: strong negative effect on its performance, whereas the same disturbances have a milder effect on
+    the energy detector
+  criterion: The ROC curves (M3) of the four detectors without and with outlier removal (M2), as in Figure
+    9a and 9b. The paper gives no measure of the effect. By Figure 9 it is the PD lost to the outliers at
+    equal PFA, so the measure is the largest such loss over the PFA range of that figure (0 to 0.015).
+    Reproduced when the loss is larger for the model based detector than for each of the three energy
+    detectors. The recordings meant are open. The readings are (a) file 5, the only one whose curves the
+    main text prints both ways, and (b) the recordings found to have outliers in
+    outliers-in-13-of-20-files, by the median loss over them. The loss of every detector in every such
+    recording is reported.
+  depends_on:
+  - outliers-in-13-of-20-files
 - id: fig9b-model-better-after-removal
   statement: In file 5, once outliers are removed, the model based detector detects better than the energy
     detectors at every false alarm probability.
   source: Results 3.2.2, Solution to the outlier effect; Figure 9b (file 5)
   quote: of true detection of the optimal detector combined with outlier removal is higher than ... the
     detection probability of the energy detector for all false alarm probabilities
-  criterion: On file 5, the ROC curve of the model based detector after outlier removal (M2) against those of
+  criterion: On file 5, the ROC curve of the model based detector after outlier removal (M2) against
+    those of
     the three energy detectors. Reproduced when its PD is higher than that of each energy detector at
-    every PFA; where both have reached PD = 1 the tie is not counted against it. Two choices are
-    open. The energy detectors run on (a) the cleaned signal, as Figure 8b and the change of their
-    curves from Figure 9a to 9b show, or (b) the raw signal, as the sentence names removal for the
-    optimal detector only. The range of PFA is (a) all of it, as the sentence says, or (b) 0 to
+    every PFA; where both have reached PD = 1 the tie is not counted against it. The energy
+    detectors run on the
+    cleaned signal too, as Figures 8b and 9b show (M2); the sentence names removal for the optimal
+    detector only, so the comparison with energy detectors on the raw signal is shown as a variant
+    that does not decide the outcome. One choice is open. The range of PFA is (a) all of it, as the
+    sentence says, or (b) 0 to
     0.015, as Figure 9b shows. Any PFA range where the order is reversed is reported with its size.
 - id: fig9b-detection-at-low-false-alarm
   statement: In file 5 after outlier removal, at a false alarm probability of 1.178E-4, the model based
@@ -366,12 +399,14 @@ claims:
     there. Reproduced when both values are within tolerance under one reading. Partially reproduced
     when only the model based value is, and the energy detectors are far below it.
 - id: outlier-removal-restores-roc
-  statement: In the 13 recordings with outliers, setting the outliers to zero is enough to restore ROC curves
+  statement: In the 13 recordings with outliers, setting the outliers to zero is enough to restore
+    ROC curves
     like those of the outlier-free recordings.
   source: Results 3.2.2, Solution to the outlier effect; supplement Figure 5
   quote: times in 13 files, we found that the naive solution of forcing the outliers to zero was
     sufficient for restoring the typical ROC curves that were obtained in outlier free files
-  criterion: On every recording found to have outliers in outliers-in-13-of-20-files, the ROC curves with and
+  criterion: On every recording found to have outliers in outliers-in-13-of-20-files, the ROC curves
+    with and
     without removal (M2). The typical curve of an outlier-free file is described in section 3.2.1 as
     the model based detector being much better at very low PFA. Reproduced when, after
     removal, the model based detector has a higher PD than all three energy detectors over the PFA
@@ -392,11 +427,13 @@ claims:
     value: 19
     tolerance: 1.9
     unit: recordings
-  criterion: Per recording, the comparison of fig9b-model-better-after-removal, with its open choices (the
-    signal given to the energy detectors, and the range of PFA) and those of M2, M3 and M6. A recording
+  criterion: Per recording, the comparison of fig9b-model-better-after-removal, with its
+    open choice (the range of PFA) and those of M2, M3 and M6. A recording
     counts when the model based detector has a higher PD than each of the three energy detectors at
     every PFA in the range, ties at PD = 1 aside. The range of all PFA is the better supported, as the
-    text says "every" and the exception of section 3.2.3 lies above 0.5. Reproduced when the count is
+    text says "every" and the exception of section 3.2.3 lies above 0.5. The axes of supplement Figure 5
+    support the other, as they end at PFA 0.015 for files 3 to 20 (0.002 for file 12). Reproduced
+    when the count is
     within tolerance under one combination of the readings, and every combination is reported.
     Partially reproduced when the model based detector is better in most recordings but fewer than
     that. The recordings that fail are named.
@@ -425,9 +462,11 @@ claims:
   - quantity: false alarm probability at which the ROC curves cross in recording 1
     value: 0.5
     tolerance: 0.05
-  criterion: On recording 1 (footnote 9; file 1 of supplement Table 1), the ROC curves of the model based and
+  criterion: On recording 1 (footnote 9; file 1 of supplement Table 1), the ROC curves of the model
+    based and
     energy detectors after outlier removal, with the readings of fig9b-model-better-after-removal.
-    Reproduced when the model based detector is above below the crossing and under it beyond, with the
+    Reproduced when the model based detector has the higher PD at PFA below the
+    crossing and the lower PD above it, with the
     crossing within tolerance. Which energy detector the crossing is with is open; the readings are the
     best of the three for this recording (Ts/2, the intermediate one in supplement Figure 5) and
     each of the three (Ts/16, Ts/2 and 2Ts). Partially
@@ -444,3 +483,22 @@ claims:
     examples, 1.178E-4 and 0.01. Reproduced when recording 1 is below the median of the other 19 for
     the model based detector and for the best energy detector at both values. Its rank among the 20
     is reported.
+checks:
+- date: 2026-12-22
+  kind: agent
+  model: claude-opus-5-6
+  ready: true
+  changes:
+  - Header M6. The number of Kalman filters was called open; footnote 3 gives N chained filters and N exponentials, N being the target signal duration, and section 4.2 says the count is linear in stimulus length. Now stated; the rest stays open.
+  - Header M2, fig9b-model-better-after-removal, model-better-in-19-of-20. Removed the reading in which the energy detectors run on the raw signal. Figure 9b contradicts it, since their curves start at PFA 0 there and at about 0.0006 or more in Figure 9a. It is kept as a variant that does not decide. The claims that cite these curves follow.
+  - energy-detector-less-affected-by-outliers. Added. The abstract, the Introduction and section 4.2 give the energy detector's resilience to outliers as a main result, and no claim compared the size of the effect on the two detectors.
+  - fig6b-shapes-after-onset. The statement said "emphasized onset"; the paper says "emphasized response to stimuli edges".
+  - fig6b-likelihood-ratio-drops-at-offset. The criterion did not test the stated part that the energy statistics decline more slowly than the likelihood ratio; added, with "generally" read as at least two of three.
+  - fig8-outlier-saturates-model-detector. The criterion did not test the stated extreme likelihood ratio; added from Figure 8a. The outlier's time is now a window, as the paper gives about 77.5 s, 77.73 s and, in Figure 8a, about 77.4 s.
+  - model-better-in-19-of-20. Added that supplement Figure 5 plots files 3 to 20 only up to PFA 0.015 (0.002 for file 12), which bears on the open PFA range.
+  - recording-1-mixed-result. Reworded an unclear sentence of the criterion; no change of meaning.
+  - Open. The detector's state dimension, register offset ranges, priors and stopping rule are not in this paper; they need the cited 2011 article or the code distributed with the data, neither of which was read.
+  - Open. The supplement's figures were not available as images, so what the claims say of all 20 files rests on the text and legends.
+  - Open. The PFA of 0.035 for Figure 8a does not fit Figure 9a; 0.0035 is this file's guess at a misprint and is kept as a second reading.
+  - Open. Several measures are this file's readings of figures or words the paper does not quantify (closeness in fig7-energy-near-optimal-from-one-percent and fig7-long-memory-lags, steepness in fig6b-likelihood-ratio-drops-at-offset, loss in energy-detector-less-affected-by-outliers, comparison in recording-1-lower-performance); each criterion says so.
+  - Open. The conjecture of section 4.4 has no claim; it is offered as a conjecture resting on the published results of others.
