@@ -1,0 +1,943 @@
+schema_version: 3
+id: sicardi-2026-01
+datasets:
+- archive: ebrains
+  id: YWYK-MGF
+  version: v1
+  doi: 10.25493/YWYK-MGF
+  relation: primary
+paper: doi:10.64898/2026.01.08.698542
+date: 2026-12-21
+entry: sicardi-2026
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-5
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/50872899290
+inputs:
+- what: The HypoAtlas segmentation of 24 hypothalamic nuclei (HypoAtlas.nii.gz and HypoAtlas_labels.txt), deposited
+    by the paper's authors for this paper and placed on the functional series to define the hypothalamic regions.
+    The paper is not yet listed on it in the registry.
+  source: EBRAINS doi:10.25493/2SN7-JH7, version v1 (Knowledge Graph id 3162a2f8-54a9-4389-80c0-7fb0097d1db4)
+- what: The DSURQE 40 um labels and their ITK-SNAP name mapping, into which the paper merged the HypoAtlas (Results,
+    Atlas integration); they give the non-hypothalamic regions of Table 1 and the ventricles used for the CSF regressor.
+    DSURQE has no DOI or versioned release; the two files are pinned by SHA-256 (labels 410bac00b9cb91a3d0d9376f17c2dfbbe36f37a2d100aeca8c60912cd59dd320,
+    mapping c19eaf378a1adebb060b6739ecc817289efedadad34f7d1bd934d809dc46c4a4), and the helper refuses other content.
+  source: https://www.mouseimaging.ca/repo/DSURQE_40micron/Dorr_2008_Steadman_2013_Ullmann_2013_Richards_2011_Qiu_2016_Egan_2015_40micron/
+    (nifti/DSURQE_40micron_labels.nii and mappings/DSURQE_40micron_itksnap_mapping.txt, Last-Modified 2025-05-16)
+outcomes:
+- claim: fmri-dataset-link
+  outcome: partially_reproduced
+  notebook: reproduce_sicardi_2026.ipynb
+  output: claim:fmri-dataset-link
+  notes: The dataset holds 12 mice, not 13; 7 are named female and 5 male, against 6 and 6 in Table S5 and 6 male
+    and 7 female in the archive's description. Sex is read from the file names; nothing in the files records it,
+    so whether the missing male is one of the two mice named female51 and female52 cannot be checked (their images
+    show they are two different mice). Every mouse has two runs (run 03 and run 04) of 400 frames at TR 1.5 s, on
+    one grid of 72 x 54 x 55 voxels of 0.173 x 0.35 x 0.173 mm whose origin is the HypoAtlas's. The atlas lies on
+    the series within about one voxel. The ratio of the mean EPI in the ventricles to that in the other atlas labels
+    is largest with no shift along x and the slice axis (1.419); along z it is largest with the atlas moved by -1
+    voxel (1.464). In 40 um steps it peaks at -1.15 voxels (-0.20 mm, 1.462) on a broad plateau from about -2.1
+    to -0.5 voxels and is 1.421 at 0. Moving the atlas by -1 voxel puts parts of the ARH, ME, PMv and PMd outside
+    the voxels nonzero in every run, which the deposited placement does not, so the deposited placement is kept
+    and the move is shown as a variant for every FC claim. A figure shows the label edges on the mean EPI under
+    both. All 807 HypoAtlas voxels on the functional grid are nonzero in every run. The dependent claims are tested
+    on the 12 mice; their sex comparisons have 5 males and 7 females where the paper had 13 mice.
+  deviations:
+  - The paper's brain masks (RS2-Net) are not deposited; the voxels nonzero in every run stand for their intersection.
+- claim: atlas-24-nuclei
+  outcome: partially_reproduced
+  notebook: reproduce_sicardi_2026.ipynb
+  output: claim:atlas-24-nuclei
+  measured: 25
+  notes: The deposited segmentation (EBRAINS:2SN7-JH7 v1) has 46 labels for 25 structures, the 24 nuclei of Table
+    1 and the zona incerta (labels 444 and 445), which Table 1 does not list. Of the 24, 20 have separate left and
+    right labels and the ME, MnPO, SuM and VOLT are single midline labels. Labels 424 and 425 stand in Table 1's
+    place of the LA, the lateroanterior hypothalamic nucleus, but the label file names them lateral amygdaloid.
+    The twelve images of the template cannot be checked from the deposits.
+  deviations:
+  - Tested on the segmentation deposited on EBRAINS (data elsewhere), as the claims file says.
+- claim: fig8b-excluded-nuclei
+  outcome: partially_reproduced
+  notebook: reproduce_sicardi_2026.ipynb
+  output: claim:fig8b-excluded-nuclei
+  notes: Under the criterion's rule (nearest-neighbour resampling, voxels nonzero in every run, left and right together),
+    five of the six excluded nuclei have fewer than 6 voxels (AVPV 1, SCN 3, VLPO 4, VMPO 4, PeVN 5) and the ME
+    has 6. Of the 18 nuclei with connectograms, 14 have 6 or more, and the SO (5), PMv (5), PMd (3) and MnPO (4)
+    fall below 6, so the rule would also exclude these four, which the paper keeps. The VMH has 66 voxels and the
+    ARH 18. The counts are the same without the intersection, as every HypoAtlas voxel on the grid is nonzero in
+    every run; the intersection therefore cannot stand for exclusions the paper's RS2-Net masks made for susceptibility
+    artifacts. With a majority-vote resampling (a variant), all six excluded nuclei fall below 6 (ME 4) and 13 of
+    the 18 kept nuclei reach 6 (the VOLT falls to 2). With the atlas moved by -1 voxel on z (a variant), all six
+    fall below 6 (ME 0) and 13 of the 18 reach 6 (SO 3, PMv 0, PMd 0, VOLT 4, MnPO 4 below). The criterion's partial
+    clause (five of six) is met; the retained half of the criterion is not, under any of these.
+  deviations:
+  - The paper does not say how the atlas was resampled to the functional grid; the criterion fixes nearest neighbour
+    and the notebook also shows a majority vote. Neither keeps all 18 nuclei the paper keeps.
+  - The RS2-Net brain masks are not deposited; the voxels nonzero in every run are used.
+  - The atlas placement as deposited is the main analysis. The alignment check's CSF contrast peaks with the atlas
+    0.2 mm lower on z (-1.15 functional voxels, ratio 1.462 against 1.421 at 0), so a variant moves every label,
+    the CSF mask included, by -1 voxel on z and repeats the test.
+- claim: fc-no-sex-difference
+  outcome: reproduced
+  assumed: true
+  notebook: reproduce_sicardi_2026.ipynb
+  output: claim:fc-no-sex-difference
+  notes: 'With 5 males and 7 females, no ROI pair differs after Benjamini-Hochberg correction over all 5214 pairs
+    (528 among hypothalamic ROIs, left and right apart, and 4686 of a hypothalamic ROI with a Table 1 region). The
+    smallest corrected p is 0.675 (MPN_L with ARH_L) in the main reading (20 edge volumes, censored), 0.693 to 0.752
+    in the other readings, and at least 0.333 within either network alone. Uncorrected, 280 of 5214 tests (5.4%)
+    are below 0.05. The largest male-female difference of mean z is 0.18 (MnPO with CA1Rad_L) and the median absolute
+    difference 0.031. NBS (t threshold 3.0, 5000 permutations, a variant) finds no significant component, M>F 24
+    edges with p 0.055 to 0.064 over the five seeds and F>M 15 edges with p 0.201 to 0.206. With the atlas moved
+    by -1 voxel on z the smallest corrected p is 0.714. The test has little power: with 5 and 7 mice the smallest
+    two-sided exact Mann-Whitney p is 2/792 = 0.0025, and BH over 5214 pairs reaches 0.05 at that p only when at
+    least 264 pairs reach it; 12 do. The absence holds as tested, on fewer mice than the paper''s 13.'
+  deviations:
+  - 12 mice (5 male, 7 female) where the paper had 13.
+  - The deposited series carry motion correction and normalization only; the confound correction was redone from
+    the Methods and the Reporting Summary (smoothing 0.3 mm FWHM, linear detrending, band-pass 0.01 to 0.1 Hz, six
+    motion parameters and mean CSF regressed, edge volumes removed, runs concatenated), in the order of RABIES 0.5.1
+    confound correction.
+  - Frames with framewise displacement above 0.05 mm are censored, taken from the Reporting Summary's Volume censoring
+    entry ("RABIES 0.5.1, 0.05 mm framewise displacement threshold"). Assumed, the FD is the mean displacement of
+    the brain voxels computed from the deposited rigid parameters, as RABIES's voxelwise FD is not deposited; it
+    censors 2 of 9576 frame-to-frame displacements, and results without censoring are shown and agree.
+  - Assumed, the CSF regressor is the mean over the DSURQE ventricle labels, standing for RABIES's commonspace CSF
+    mask, which the paper does not name and which is not deposited.
+  - Assumed, the HypoAtlas labels replace the DSURQE labels where both are set; the paper says only that the HypoAtlas
+    was integrated into DSURQE.
+  - The edge cut is 20 volumes (Methods) in the main reading and 13 volumes (20 s, Reporting Summary) as a variant,
+    as the claims file lists them; both give the same outcome.
+  - Three Table 1 regions have no DSURQE label (ventral tegmental area, substantia nigra, olfactory peduncle) and
+    the ventral tenia tecta has no voxel in every run; 142 non-hypothalamic ROIs are used.
+  - The atlas placement as deposited is the main analysis. The alignment check's CSF contrast peaks with the atlas
+    0.2 mm lower on z (-1.15 functional voxels, ratio 1.462 against 1.421 at 0), so a variant moves every label,
+    the CSF mask included, by -1 voxel on z and repeats the test.
+- claim: fig8cd-significant-connections
+  outcome: reproduced
+  assumed: true
+  notebook: reproduce_sicardi_2026.ipynb
+  output: claim:fig8cd-significant-connections
+  notes: Sexes pooled, nuclei left and right combined (the 18 kept nuclei), BH over each matrix at p < 0.01. Under
+    reading (b), Mann-Whitney U of the 12 z values against 12 zeros, 59 of 153 nucleus pairs (8c, 58 positive) and
+    120 of 2556 nucleus by region pairs (8d, 119 positive) are significant. Under reading (a), Wilcoxon signed-rank
+    against 0, 39 of 153 pairs in 8c and none of 8d; with 12 mice the smallest attainable Wilcoxon p is 0.00049,
+    which BH over 2556 pairs passes at 0.01 only if at least 125 pairs reach it, so reading (a) cannot detect sparse
+    8d connections. With the nuclei apart, 71 of 528 and 142 of 4686 (b), 55 and 0 (a). The edge-cut and censoring
+    readings change these counts by at most 5. The largest mean z between nuclei is 0.71 (MPOA-MPN). The claim holds
+    under reading (b) and holds for 8c only under reading (a), so its 8d half rests on reading (b). That reading
+    compares the z values with tied zeros, and its p values come from a normal approximation with a tie correction;
+    of its 120 significant 8d pairs, 36 have z > 0 in all 12 mice, 83 in 11 and one in 1, so it acts close to a
+    sign count. A one-sample t test against 0 (a variant outside the claims file) finds 42 pairs in 8c and 13 in
+    8d, so a valid one-group test also finds connections with the rest of the brain, far fewer. With the atlas moved
+    by -1 voxel on z, reading (b) finds 43 and 104, reading (a) 26 and 0, the t test 34 and 10.
+  deviations:
+  - The same pipeline, mice and assumptions as fc-no-sex-difference.
+  - The main analysis uses the 18 nuclei the paper keeps, although four of them (SO, PMv, PMd, MnPO) have fewer
+    than 6 voxels here (fig8b-excluded-nuclei).
+  - The atlas placement as deposited is the main analysis. The alignment check's CSF contrast peaks with the atlas
+    0.2 mm lower on z (-1.15 functional voxels, ratio 1.462 against 1.421 at 0), so a variant moves every label,
+    the CSF mask included, by -1 voxel on z and repeats the test.
+- claim: fc-arh-vmh
+  outcome: reproduced
+  assumed: true
+  notebook: reproduce_sicardi_2026.ipynb
+  output: claim:fc-arh-vmh
+  notes: 'The ARH-VMH mean z is 0.213, significant under reading (a) (BH p 0.0029) and (b) (BH p 6e-05). The VMH
+    is the ARH''s strongest partner among the kept nuclei (reading a of "strong"), and the pair ranks 9th among
+    the 39 (a) or 59 (b) significant pairs, inside the top quarter (reading b). Every edge-cut and censoring reading
+    gives the same. The result depends on the atlas placement: with the atlas moved by -1 voxel on z the ARH keeps
+    6 of its 18 voxels, the ARH-VMH mean z is 0.092, BH p 0.022 (a) and 0.059 (b), not significant, and the ARH''s
+    strongest partner is the MBs. The deposited placement is kept because the move puts ventral nuclei outside the
+    voxels nonzero in every run, but the outcome is not robust to an offset of one voxel.'
+  deviations:
+  - The pipeline and assumptions of fc-no-sex-difference.
+  - The atlas placement as deposited is the main analysis. The alignment check's CSF contrast peaks with the atlas
+    0.2 mm lower on z (-1.15 functional voxels, ratio 1.462 against 1.421 at 0), so a variant moves every label,
+    the CSF mask included, by -1 voxel on z and repeats the test.
+- claim: fc-subiculum-mpoa
+  outcome: not_reproduced
+  assumed: true
+  notebook: reproduce_sicardi_2026.ipynb
+  output: claim:fc-subiculum-mpoa
+  notes: The MPOA's mean z is 0.041 with the left subiculum and 0.083 with the right. Neither pair is significant
+    at BH p < 0.01 under any reading; the smallest corrected p is 0.026 (right subiculum, reading b), 0.069 under
+    reading (a). The right-side z is positive in 10 of 12 mice. With the atlas moved by -1 voxel on z, the mean
+    z is 0.045 and 0.055 and the smallest corrected p 0.026, not significant either.
+  deviations:
+  - The pipeline and assumptions of fc-no-sex-difference; the subiculum is the DSURQE label of that name on each
+    side.
+  - The atlas placement as deposited is the main analysis. The alignment check's CSF contrast peaks with the atlas
+    0.2 mm lower on z (-1.15 functional voxels, ratio 1.462 against 1.421 at 0), so a variant moves every label,
+    the CSF mask included, by -1 voxel on z and repeats the test.
+- claim: fc-lha-dmh
+  outcome: not_reproduced
+  assumed: true
+  notebook: reproduce_sicardi_2026.ipynb
+  output: claim:fc-lha-dmh
+  notes: The LHA-DMH mean z is 0.027 (per mouse -0.063 to 0.143), uncorrected p 0.27 under reading (a) and 0.48
+    under (b), BH p 0.40 and 0.55; not significant under any reading. With the atlas moved by -1 voxel on z, the
+    mean z is 0.025, BH p 0.27 (a) and 0.21 (b).
+  deviations:
+  - The pipeline and assumptions of fc-no-sex-difference.
+  - The atlas placement as deposited is the main analysis. The alignment check's CSF contrast peaks with the atlas
+    0.2 mm lower on z (-1.15 functional voxels, ratio 1.462 against 1.421 at 0), so a variant moves every label,
+    the CSF mask included, by -1 voxel on z and repeats the test.
+- claim: fli-no-lateralization
+  outcome: reproduced
+  assumed: true
+  notebook: reproduce_sicardi_2026.ipynb
+  output: claim:fli-no-lateralization
+  notes: 'For the 15 nuclei, OLS of fLi on mean-centred sex finds no intercept and no sex effect at BH p < 0.05
+    under either overall mean and every edge-cut and censoring reading. In the main pipeline the smallest corrected
+    p is 0.323 for the intercepts and 0.940 for sex with overall mean (a), and 0.722 and 0.155 with (b). Uncorrected,
+    only the PMv intercept is below 0.05 (p 0.022, reading a). The one-sample Wilcoxon variant finds none (smallest
+    corrected p 0.183). With the atlas moved by -1 voxel on z, none either (smallest corrected p 0.771 for the intercepts
+    and 0.379 for sex; PMv and PMd have no voxel there). The test has little power: the denominator, a mean z near
+    0, reaches 0.0001 for one mouse (MPN), where fLi is 198, and 11 of the 180 mouse-nucleus values exceed 5 in
+    absolute value against a median of 0.60; such values inflate the variance of each fit, so the absence says little.'
+  deviations:
+  - The pipeline and assumptions of fc-no-sex-difference. The hemisphere is every ROI with a side label on that
+    side except the ROI itself, as the claims file says.
+  - The atlas placement as deposited is the main analysis. The alignment check's CSF contrast peaks with the atlas
+    0.2 mm lower on z (-1.15 functional voxels, ratio 1.462 against 1.421 at 0), so a variant moves every label,
+    the CSF mask included, by -1 voxel on z and repeats the test.
+- claim: figs3-known-networks
+  outcome: partially_reproduced
+  assumed: true
+  seed_sensitive: true
+  notebook: reproduce_sicardi_2026.ipynb
+  output: claim:figs3-known-networks
+  notes: Under threshold (a), z > 2, the naming rule finds three of the four networks among the 30 components (default
+    mode, component 24 with 592 of 1100 suprathreshold voxels in the cingulate areas; hippocampus, 29; lateral cortex,
+    19) and no hypothalamic component; threshold (b) finds the same three (lateral cortex, 28). The ICA gives other
+    components on other machines with the same seed, so the spread over runs matters more than these numbers. Over
+    20 seeds (the claim's seed plus 0 to 19000), 10 find all four under (a) and 10 find three, the hypothalamus being
+    the one missed; (b) finds three under 19 and two under one. With the claim's seed and the PCA output perturbed
+    by a relative 1e-12, two of three runs find all four under (a). In the copy the second verifier read, the claim's
+    seed found three and the seeds plus 1000 to 4000 found four each. Whether a hypothalamic network is named is
+    close to even chances. The rule names 22 of 30 components after the lateral cortex, the largest group (5980
+    voxels); counting the voxels outside the four groups as a fifth group, two networks are found under either
+    threshold. The substitute's maps are scaled by their spatial standard deviation, so z > 2 keeps 2.1 to 4.4%
+    of each map's voxels (median 2.7%; a Gaussian gives 2.3%), close to a fixed top share, unlike Melodic's noise-normalized
+    z.
+  deviations:
+  - FSL Melodic cannot be installed in the entry's pip-locked environment. The group ICA is a Python substitute
+    (temporal concatenation of the variance-normalized cleaned data of the 12 mice, PCA to 30 dimensions, spatial
+    FastICA), with maps scaled to z by their spatial standard deviation in place of Melodic's z statistics; this
+    scaling is an assumption that bears on threshold (a).
+  - Threshold (b), Melodic's mixture model at 0.5, is approximated by a three-class Gaussian mixture of each map's
+    values.
+  - The group ICA (scikit-learn FastICA, run in float64 on one BLAS thread) is sensitive to numerical differences
+    of the size of rounding. With the PCA output multiplied by (1 + 1e-12 x Gaussian noise), 18 to 21 of the 30
+    components correlate below 0.9 with their best match in the unperturbed run, so the same seed gives other components
+    on other machines (each executed copy so far has differed). The outcome is taken from the claim's seed as the
+    claims file fixes it, with the spread over 20 seeds and three perturbed runs in the notes.
+  - The group ICA is computed once for the three ICA claims, with the seed of fig8a-novel-hypothalamic-components.
+  - The pipeline and assumptions of fc-no-sex-difference for the cleaning; voxels are the atlas voxels nonzero in
+    every run, ventricles left out (32091 voxels).
+- claim: fig8a-novel-hypothalamic-components
+  outcome: reproduced
+  assumed: true
+  notebook: reproduce_sicardi_2026.ipynb
+  output: claim:fig8a-novel-hypothalamic-components
+  notes: 'DSURQE has no diagonal band label, so the basal forebrain stands for it, as the criterion says. Under
+    threshold (a), 6 components have suprathreshold voxels in both the LPO and the basal forebrain (2, 6, 7, 10,
+    13 and 21), and none of them is one of the three network components (24, 29 and 19). Component 2 has 125 basal
+    forebrain and 3 LPO voxels of 1049, with the amygdala, piriform cortex and olfactory tubercle; component 6 has
+    the most LPO voxels (12 of 679, with 45 in the basal forebrain). Under (b), 18 components meet the rule. Over
+    20 seeds the count under (a) is 4 to 12, never 0, and the three perturbed runs of the claim''s seed give 7,
+    8 and 7, so the outcome holds in every run. The criterion''s one-voxel rule is met by chance often: a component''s
+    suprathreshold voxels placed at random meet it with probability 0.91 on average (27.3 of 30 expected), and
+    each component''s own map moved by a random translation, which keeps its clustering, meets it with probability
+    0.16 (4.9 of 30 expected). The 6 found are close to the second chance level, and the result says little about
+    a component like the one in Figure 8a. A reader is asked whether the rule should ask for more (questions/sicardi-2026.yaml).'
+  deviations:
+  - The ICA substitute of figs3-known-networks.
+- claim: ica-no-sex-difference
+  outcome: not_reproduced
+  assumed: true
+  notebook: reproduce_sicardi_2026.ipynb
+  output: claim:ica-no-sex-difference
+  notes: 'Dual regression of the 30 group maps, then per component a two-sample t test of male against female stage-2
+    maps, both directions, with family-wise correction over voxels by all 792 relabelings of the 12 mice. Under
+    TFCE (the deciding reading) one component-direction has a voxel at p < 0.05 (component 18, F>M, p 0.0025); the
+    voxelwise maximum-t variant finds the same one. With the group ICA redone under the seed plus 1000 to 4000 (TFCE
+    null from 100 relabelings), 3, 2, 6 and 2 component-directions pass, so the outcome is the same under all five
+    seeds. With the claim''s seed and the PCA output perturbed by a relative 1e-12 (three runs), 3, 2 and 0 pass,
+    so one of these eight runs would give reproduced. These are 60 tests each corrected only over voxels, as FSL
+    dual_regression reports them: about 3 would pass by chance, and at least one would pass with probability 0.95
+    if they were independent. Corrected over all 60 component-directions (a variant), the smallest p is 0.088 with
+    the claim''s seed and 0.07 to 0.96 in the seven other runs, none below 0.05; in the copy the second verifier
+    read (other components, same seed), two component-directions passed within components (5 and 14, M>F) and
+    one passed across all 60 (p 0.008). The outcome follows the criterion, but the evidence for a sex difference
+    is at chance level in this copy, on 5 males and 7 females; a reader is asked whether the criterion should correct
+    across components (questions/sicardi-2026.yaml).'
+  deviations:
+  - The ICA substitute of figs3-known-networks; dual regression and the permutation test are reimplemented in Python
+    (stage 2 with variance-normalized time courses, pooled-variance t as the randomise GLM).
+  - The group ICA (scikit-learn FastICA, run in float64 on one BLAS thread) is sensitive to numerical differences
+    of the size of rounding. With the PCA output multiplied by (1 + 1e-12 x Gaussian noise), 18 to 21 of the 30
+    components correlate below 0.9 with their best match in the unperturbed run, so the same seed gives other components
+    on other machines (each executed copy so far has differed). The outcome is taken from the claim's seed as the
+    claims file fixes it, with the spread over 20 seeds and three perturbed runs in the notes.
+  - 792 relabelings, the exhaustive set for 12 mice, in place of the 5000 permutations the claims file names; randomise
+    also runs the exhaustive set when it is smaller.
+  - TFCE with H 2, E 0.5 and 26-connectivity as randomise -T, with 50 height steps per map, a standard choice coarser
+    than FSL's.
+- claim: fig4-7-wdsc
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the group-averaged tractography matrix, which is not in the dataset or any public deposit found;
+    the paper's Data availability says the diffusion data are available from the corresponding authors on request.
+    The functional half of the computation is in the notebook (the combined-nucleus matrices of fig8cd-significant-connections).
+- claim: fig2b-mpn-volume
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The ex vivo T2-weighted volumes are not in the dataset; the paper's Data availability says they are available
+    on request. The authors' EBRAINS deposits for this paper hold the template (EBRAINS:BCZD-T18) and the segmentation
+    (EBRAINS:2SN7-JH7), not the individual brains.
+- claim: fig2b-volumes-male-larger
+  outcome: blocked
+  blocked_by: data_missing
+  notes: As fig2b-mpn-volume; the individual ex vivo volumes are not public.
+- claim: volume-no-other-dimorphism
+  outcome: blocked
+  blocked_by: data_missing
+  notes: As fig2b-mpn-volume; the individual ex vivo volumes are not public.
+- claim: fig2c-so-volume-left
+  outcome: blocked
+  blocked_by: data_missing
+  notes: As fig2b-mpn-volume; the individual ex vivo volumes are not public.
+- claim: fig2d-fa-female-higher
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The ex vivo diffusion data are not in the dataset or any public deposit found (available on request, Data
+    availability).
+- claim: md-rd-no-difference
+  outcome: blocked
+  blocked_by: data_missing
+  notes: As fig2d-fa-female-higher; the diffusion data are not public.
+- claim: ndi-range
+  outcome: blocked
+  blocked_by: data_missing
+  notes: As fig2d-fa-female-higher; the diffusion data are not public.
+- claim: fig2e-lpo-fa-right
+  outcome: blocked
+  blocked_by: data_missing
+  notes: As fig2d-fa-female-higher; the diffusion data are not public.
+- claim: fig2e-pmv-fa-female
+  outcome: blocked
+  blocked_by: data_missing
+  notes: As fig2d-fa-female-higher; the diffusion data are not public.
+- claim: fig2e-mpn-mpoa-fa-male
+  outcome: blocked
+  blocked_by: data_missing
+  notes: As fig2d-fa-female-higher; the diffusion data are not public.
+- claim: fig2f-lpo-odi-male
+  outcome: blocked
+  blocked_by: data_missing
+  notes: As fig2d-fa-female-higher; the diffusion data are not public.
+- claim: noddi-no-sex-difference
+  outcome: blocked
+  blocked_by: data_missing
+  notes: As fig2d-fa-female-higher; the diffusion data are not public.
+- claim: sc-no-sex-difference
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The tractography and the diffusion data it comes from are not public.
+- claim: fig3bc-sli-right
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The tractography and the diffusion data it comes from are not public.
+- claim: fig3de-lha-connections
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The tractography and the diffusion data it comes from are not public.
+- claim: arh-vmh-me-structural
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The tractography and the diffusion data it comes from are not public.
+- claim: fig9c-gaba-male
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The 1H-MRS spectra and LCModel outputs are not in the dataset or any public deposit found (available on
+    request, Data availability).
+- claim: fig9c-naa-male
+  outcome: blocked
+  blocked_by: data_missing
+  notes: As fig9c-gaba-male; the MRS data are not public.
+- claim: fig9c-ins-gly-male
+  outcome: blocked
+  blocked_by: data_missing
+  notes: As fig9c-gaba-male; the MRS data are not public.
+- claim: mrs-no-other-differences
+  outcome: blocked
+  blocked_by: data_missing
+  notes: As fig9c-gaba-male; the MRS data are not public.
+- claim: mrs-serine-detected
+  outcome: blocked
+  blocked_by: data_missing
+  notes: As fig9c-gaba-male; the MRS data are not public.
+findings:
+- kind: data_missing
+  about: data
+  severity: major
+  notebook: reproduce_sicardi_2026.ipynb
+  output: finding-subject-count
+  statement: The dataset holds 12 mice (24 runs), 7 named female and 5 male, where its description and data descriptor
+    say 13 mice, 6 male and 7 female, and the paper's Table S5 lists 12 fMRI mice, 6 female and 6 male. One male
+    is missing against the description, and the sex split matches neither source, so the paper's sex comparisons
+    cannot be repeated on the same mice.
+- kind: metadata_insufficient
+  about: data
+  severity: minor
+  notebook: reproduce_sicardi_2026.ipynb
+  output: sanity
+  statement: The motion tables have 24 columns (mov1 to mov3, rot1 to rot3, their derivatives and squares) with
+    no units, axes or rotation centre stated; the data descriptor says only that they come from antsMotionCorr through
+    RABIES. The values are consistent with mm and radians.
+- kind: metadata_insufficient
+  about: data
+  severity: minor
+  statement: The deposited series are RABIES outputs after motion correction and normalization only, without the
+    confound correction the paper applied, and the masks the paper used (the RS2-Net brain masks, the CSF mask of
+    the confound regression, the framewise displacement) are not deposited, so the paper's ROI time series cannot
+    be rebuilt exactly.
+- kind: metadata_error
+  about: data
+  severity: minor
+  statement: The data descriptor gives the strain as C57BL/6N; the paper gives C57BL/6J for all its mice.
+- kind: other
+  about: paper
+  statement: The segmentation the authors deposited with the paper (EBRAINS:2SN7-JH7 v1) holds a 25th structure,
+    the zona incerta, which Table 1 does not list, and names the labels that stand for Table 1's LA (lateroanterior
+    hypothalamic nucleus) "lateral_amygdlaloid". Table 1 lists the ventral tegmental area, substantia nigra and
+    olfactory peduncle among the regions of the merged atlas, but the DSURQE atlas it names has no label for them.
+- kind: methods_unavailable
+  statement: Questions for the paper's authors, each a choice this attempt had to make. (1) How was the HypoAtlas
+    resampled to the fMRI grid? Nearest neighbour, which the claims file fixes, leaves the SO, PMv, PMd and MnPO
+    with fewer than 6 voxels, so the stated rule would exclude them, and keeps the ME at 6. (2) How were the HypoAtlas
+    and DSURQE labels merged where both are set? The HypoAtlas was taken to replace DSURQE. (3) Which CSF mask gave
+    the CSF regressor, and how was framewise displacement computed for the 0.05 mm censoring? The DSURQE ventricles
+    and a voxelwise displacement from the rigid parameters were used. (4) What were the z values compared with in
+    the one-group tests of Figure 8c and 8d, named as Mann-Whitney U? A Wilcoxon signed-rank test against 0 gives
+    no significant connection with the rest of the brain, a Mann-Whitney test against zeros gives 120. (5) Were
+    the dual-regression results corrected across the 30 components? Corrected only within components, 1 of 60 component-directions
+    passes in this attempt's executed copy; corrected across all 60, none does (smallest p 0.088). The group ICA
+    substitute gives other components on other machines, and in another copy 2 passed within components and 1 across
+    all 60.
+verifications:
+- date: '2026-12-21'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 1. The executed notebook of the first run with the conclusion cells and the summary removed, the
+    helper module and the claims file, with the paper; the verifier listed the EBRAINS archives itself. Report in
+    transcripts/sicardi-2026/verifier-1-report.md; cell numbers in the reasons refer to the handover notebook. The
+    ICA numbers it saw came from the workflow's run of the notebook, which differed from the author's first run
+    with the same seed (float32, threaded BLAS); the revision makes the ICA float64 on one thread and re-runs everything.
+    Points without a claim of their own, with the response. B1 (the CSF contrast peaks with the atlas shifted -1
+    voxel on z, not followed up), the notebook now gives the ratio in 40 um steps (peak at -1.15 voxels, -0.20 mm,
+    on a broad plateau), a figure of the label edges on the mean EPI with and without the shift, and a variant with
+    every label moved -1 voxel on z for fig8b and every FC claim; only fc-arh-vmh would change (not significant),
+    recorded in its notes. B2 (5 vs 7 mice not carried into the outcomes), the notes of fc-no-sex-difference, fli-no-lateralization
+    and ica-no-sex-difference now say so, with the smallest attainable p. B3 (the ICA substitute; z > 2 keeps a
+    fixed share), the notebook prints the map percentiles and the share above 2 (median 2.8%), and the notes say
+    so; Melodic's own maps cannot be made in the pip-locked environment. B7 (the intersection removes nothing, so
+    it cannot stand for RS2-Net exclusions), stated in fig8b's notes. B8 (fLi denominators near zero), the notebook
+    counts the extreme values (11 of 180 above 5) and the notes comment. B9 (olfactory peduncle, ventral tenia tecta,
+    TABLE1_OTHER typed by hand), the notebook prints every Table 1 region and CSF label with the DSURQE label it
+    matched and its voxel counts; the names were checked against Table 1's text, and the numbers 101 to 243 are
+    not in DSURQE. B10 (censoring has no effect), already stated in the notes. B11 (helper checks passed), no change.
+    C, the TFCE was not compared with FSL randomise and Melodic's maps were not made, as FSL cannot be installed
+    in the entry's environment; the sex of female51 and female52 cannot be checked from the files, now said in the
+    notebook and in fmri-dataset-link's notes.
+  results:
+  - claim: fmri-dataset-link
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Cell 7/15: 2 runs x 400 frames, TR 1.5 s, and the atlas shares the grid origin. But the dataset holds
+      12 mice (7 F, 5 M), not the 13 the criterion requires, confirmed from the archive listing (48 data files plus
+      the licence, descriptor and preview, while the descriptor says 13 (6 male, 7 female)). The alignment check
+      (cell 15) peaks at a shift of -1 voxel on z, not 0.'
+    response: Outcome kept. The z offset is followed up (40 um profile, figure, and a variant with the atlas moved
+      for every FC claim), and the notes say why the deposited placement stays the main analysis.
+  - claim: atlas-24-nuclei
+    agrees: false
+    outcome: reproduced
+    reason: 'Cell 17: all 24 Table 1 nuclei are present; 20 have separate L/R labels and 4 are single midline labels
+      (VOLT, MnPO, ME, SuM), which is expected for midline structures. There is an extra ZI label, which is not
+      hypothalamic in Table 1. The label file calls LA lateral_amygdlaloid, while Table 1 has Lateroanterior hypothalamic
+      nucleus; the volume (0.08 mm3 per side) fits the hypothalamic LA.'
+    response: Outcome kept as partially_reproduced, and the disagreement recorded. The criterion reproduces the
+      claim when there are 24 nuclei with separate left and right labels, as the claim's statement says; four of
+      the 24 have one label, so that condition holds for 20, and the segmentation holds a 25th structure. That midline
+      structures have one label is reasonable anatomy, but it is the criterion's condition that decides.
+  - claim: fig8b-excluded-nuclei
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Cell 19, nearest neighbour: 5 of 6 named nuclei fall below 6 voxels; ME has exactly 6, so by the rule
+      it is kept. Also, 4 of the 18 retained nuclei fall below 6 (SO 5, PMv 5, PMd 3, MnPO 4), so the rule does
+      not reproduce the paper''s selection. Majority-vote resampling also gives 5 of 6.'
+    response: Outcome kept. The atlas-shift variant is added (6 of 6 below 6, 13 of 18 kept at 6 or more), and the
+      notes say that the intersection removes no HypoAtlas voxel.
+  - claim: fc-no-sex-difference
+    agrees: true
+    outcome: reproduced
+    reason: 'Reproduced (weak). Cell 23: smallest BH p is 0.675 over 5214 pairs, under all four readings. The smallest
+      uncorrected p (0.0025) is the exact floor for 5 vs 7 mice (2/792), so the test could hardly reject. NBS variant
+      M>F p about 0.055 to 0.064 (does not decide).'
+    response: Outcome kept. The notebook now prints the floor and how many pairs would need to reach it (264; 12
+      do), and the notes say the absence holds with little power on 5 and 7 mice. The atlas-shift variant gives
+      0.714.
+  - claim: ica-no-sex-difference
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Not reproduced (low confidence). Cell 41: TFCE FWE p < 0.05 in 3 component-directions (smallest p 0.0177).
+      This is a Python substitute for Melodic and dual_regression, and 3 of 60 is exactly the count expected by
+      chance, because the criterion corrects within each component only. Other seeds give 1 to 3 (cell 42).'
+    response: Outcome kept. After the re-run (float64 ICA) one component-direction passes (p 0.023), and 1, 1, 3
+      and 2 under the other seeds. The notebook now prints the chance level (3 expected; P of at least one 0.95)
+      and a variant corrected over all 60 (smallest p 0.756), and the criterion's per-component correction is asked
+      of a reader in questions/sicardi-2026.yaml. (The numbers are those of revision 1's run; the ICA gives other
+      components on other machines, and round 2 records those of the current copy.)
+  - claim: fig8a-novel-hypothalamic-components
+    agrees: true
+    outcome: reproduced
+    reason: 'Reproduced (near-vacuous). Cell 37: under z > 2, 6 components outside the four networks contain at
+      least one LPO voxel and one basal forebrain voxel. Component 29 (piriform, olfactory tubercle, basal forebrain,
+      accumbens) is the only convincing one. A random 880-voxel map would meet the one-voxel rule about 90% of the
+      time.'
+    response: Outcome kept. After the re-run 8 components meet the rule. The notebook now computes the chance level
+      two ways (random voxels 0.91 per component; a randomly translated map 0.16, 4.7 of 30 expected), the notes
+      state both, and the one-voxel rule is asked of a reader in questions/sicardi-2026.yaml. (Numbers of revision
+      1's run; see round 2.)
+  - claim: figs3-known-networks
+    agrees: false
+    outcome: partially_reproduced
+    reason: 'Cell 36: 3 of 4 networks found (default mode 15, hippocampus 19, lateral cortex 25), with no hypothalamic
+      component under either threshold. One of the four other seeds finds all 4 (cell 38).'
+    response: Outcome changed to partially_reproduced. The record's reproduced came from the author's first run,
+      whose float32 ICA gave other components than the workflow's run the verifier saw. With the ICA made float64
+      on one thread, the re-run finds 3 of 4 under the main seed (no hypothalamic component) and 3, 3, 4 and 3 under
+      the other seeds, as the verifier found. (Numbers of revision 1's run; see round 2.)
+  - claim: fig8cd-significant-connections
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 26: reading (b), nuclei L/R combined, finds 59 of 153 significant pairs (8c) and 120 of 2556 (8d)
+      at BH p < 0.01. Reading (a), Wilcoxon, finds 39 for 8c but 0 for 8d, so 8d rests on the Mann-Whitney-against-zeros
+      reading alone, whose p-values come from a tie-corrected normal approximation and are not a valid test (B6).'
+    response: Outcome kept, as the criterion accepts either reading. The notes now say that 8d rests on reading
+      (b) and how it behaves (close to a sign count), and the notebook adds a one-sample t test against 0 as a variant
+      outside the claims file (42 pairs in 8c, 13 in 8d) and the atlas-shift variant.
+  - claim: fc-arh-vmh
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 29: ARH-VMH mean z 0.213, BH p 0.0029 (a) / 6e-5 (b). VMH is ARH''s strongest partner, and the
+      pair ranks 9th, inside the top quarter, under all readings.'
+    response: Outcome kept on the deposited atlas placement. The atlas-shift variant the verifier asked for (B1)
+      makes the pair not significant (BH p 0.022 and 0.059, mean z 0.092, ARH 6 voxels); the notes say the outcome
+      is not robust to a one-voxel offset.
+  - claim: fc-subiculum-mpoa
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Cell 30: MPOA-Subiculum_R mean z 0.08, smallest BH p 0.026 (reading b) against the 0.01 threshold.
+      Subiculum_L has BH p of 0.093 or more. Not significant under any reading.'
+    response: Outcome kept; the atlas-shift variant gives the same (smallest BH p 0.026).
+  - claim: fc-lha-dmh
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Cell 31: mean z 0.024 to 0.027, uncorrected p of 0.27 or more, never significant.'
+    response: Outcome kept; the atlas-shift variant gives the same.
+  - claim: fli-no-lateralization
+    agrees: true
+    outcome: reproduced
+    reason: 'Reproduced (weak). Cell 33: no intercept or sex effect reaches BH p < 0.05 under any of the 8 readings
+      (smallest intercept q 0.323, sex q 0.155). fLi denominators reach 1e-4, giving values up to 198 (MPN), so
+      the test has little power.'
+    response: Outcome kept; the notes now state the low power, with the count of extreme values, and the atlas-shift
+      variant.
+  - claim: fig4-7-wdsc
+    agrees: true
+    outcome: blocked
+    reason: Needs the group tractography, which is not public.
+    response: No change.
+  - claim: fig2b-mpn-volume
+    agrees: true
+    outcome: blocked
+    reason: 'Checked the archives: YWYK-MGF holds only BOLD runs and motion tables, 2SN7-JH7 only the segmentation
+      and its label files, and the BCZD-T18 template repository 3 files, one population-averaged template and no
+      per-mouse volumes. No part can be tested.'
+    response: No change.
+  - claim: fig2b-volumes-male-larger
+    agrees: true
+    outcome: blocked
+    reason: 'Checked the archives: YWYK-MGF holds only BOLD runs and motion tables, 2SN7-JH7 only the segmentation
+      and its label files, and the BCZD-T18 template repository 3 files, one population-averaged template and no
+      per-mouse volumes. No part can be tested.'
+    response: No change.
+  - claim: volume-no-other-dimorphism
+    agrees: true
+    outcome: blocked
+    reason: 'Checked the archives: YWYK-MGF holds only BOLD runs and motion tables, 2SN7-JH7 only the segmentation
+      and its label files, and the BCZD-T18 template repository 3 files, one population-averaged template and no
+      per-mouse volumes. No part can be tested.'
+    response: No change.
+  - claim: fig2c-so-volume-left
+    agrees: true
+    outcome: blocked
+    reason: 'Checked the archives: YWYK-MGF holds only BOLD runs and motion tables, 2SN7-JH7 only the segmentation
+      and its label files, and the BCZD-T18 template repository 3 files, one population-averaged template and no
+      per-mouse volumes. No part can be tested.'
+    response: No change.
+  - claim: fig2d-fa-female-higher
+    agrees: true
+    outcome: blocked
+    reason: 'Checked the archives: YWYK-MGF holds only BOLD runs and motion tables, 2SN7-JH7 only the segmentation
+      and its label files, and the BCZD-T18 template repository 3 files, one population-averaged template and no
+      per-mouse volumes. No part can be tested.'
+    response: No change.
+  - claim: md-rd-no-difference
+    agrees: true
+    outcome: blocked
+    reason: 'Checked the archives: YWYK-MGF holds only BOLD runs and motion tables, 2SN7-JH7 only the segmentation
+      and its label files, and the BCZD-T18 template repository 3 files, one population-averaged template and no
+      per-mouse volumes. No part can be tested.'
+    response: No change.
+  - claim: ndi-range
+    agrees: true
+    outcome: blocked
+    reason: 'Checked the archives: YWYK-MGF holds only BOLD runs and motion tables, 2SN7-JH7 only the segmentation
+      and its label files, and the BCZD-T18 template repository 3 files, one population-averaged template and no
+      per-mouse volumes. No part can be tested.'
+    response: No change.
+  - claim: fig2e-lpo-fa-right
+    agrees: true
+    outcome: blocked
+    reason: 'Checked the archives: YWYK-MGF holds only BOLD runs and motion tables, 2SN7-JH7 only the segmentation
+      and its label files, and the BCZD-T18 template repository 3 files, one population-averaged template and no
+      per-mouse volumes. No part can be tested.'
+    response: No change.
+  - claim: fig2e-pmv-fa-female
+    agrees: true
+    outcome: blocked
+    reason: 'Checked the archives: YWYK-MGF holds only BOLD runs and motion tables, 2SN7-JH7 only the segmentation
+      and its label files, and the BCZD-T18 template repository 3 files, one population-averaged template and no
+      per-mouse volumes. No part can be tested.'
+    response: No change.
+  - claim: fig2e-mpn-mpoa-fa-male
+    agrees: true
+    outcome: blocked
+    reason: 'Checked the archives: YWYK-MGF holds only BOLD runs and motion tables, 2SN7-JH7 only the segmentation
+      and its label files, and the BCZD-T18 template repository 3 files, one population-averaged template and no
+      per-mouse volumes. No part can be tested.'
+    response: No change.
+  - claim: fig2f-lpo-odi-male
+    agrees: true
+    outcome: blocked
+    reason: 'Checked the archives: YWYK-MGF holds only BOLD runs and motion tables, 2SN7-JH7 only the segmentation
+      and its label files, and the BCZD-T18 template repository 3 files, one population-averaged template and no
+      per-mouse volumes. No part can be tested.'
+    response: No change.
+  - claim: noddi-no-sex-difference
+    agrees: true
+    outcome: blocked
+    reason: 'Checked the archives: YWYK-MGF holds only BOLD runs and motion tables, 2SN7-JH7 only the segmentation
+      and its label files, and the BCZD-T18 template repository 3 files, one population-averaged template and no
+      per-mouse volumes. No part can be tested.'
+    response: No change.
+  - claim: sc-no-sex-difference
+    agrees: true
+    outcome: blocked
+    reason: 'Checked the archives: YWYK-MGF holds only BOLD runs and motion tables, 2SN7-JH7 only the segmentation
+      and its label files, and the BCZD-T18 template repository 3 files, one population-averaged template and no
+      per-mouse volumes. No part can be tested.'
+    response: No change.
+  - claim: fig3bc-sli-right
+    agrees: true
+    outcome: blocked
+    reason: 'Checked the archives: YWYK-MGF holds only BOLD runs and motion tables, 2SN7-JH7 only the segmentation
+      and its label files, and the BCZD-T18 template repository 3 files, one population-averaged template and no
+      per-mouse volumes. No part can be tested.'
+    response: No change.
+  - claim: fig3de-lha-connections
+    agrees: true
+    outcome: blocked
+    reason: 'Checked the archives: YWYK-MGF holds only BOLD runs and motion tables, 2SN7-JH7 only the segmentation
+      and its label files, and the BCZD-T18 template repository 3 files, one population-averaged template and no
+      per-mouse volumes. No part can be tested.'
+    response: No change.
+  - claim: arh-vmh-me-structural
+    agrees: true
+    outcome: blocked
+    reason: 'Checked the archives: YWYK-MGF holds only BOLD runs and motion tables, 2SN7-JH7 only the segmentation
+      and its label files, and the BCZD-T18 template repository 3 files, one population-averaged template and no
+      per-mouse volumes. No part can be tested.'
+    response: No change.
+  - claim: fig9c-gaba-male
+    agrees: true
+    outcome: blocked
+    reason: No MRS data in any of the deposits.
+    response: No change.
+  - claim: fig9c-naa-male
+    agrees: true
+    outcome: blocked
+    reason: No MRS data in any of the deposits.
+    response: No change.
+  - claim: fig9c-ins-gly-male
+    agrees: true
+    outcome: blocked
+    reason: No MRS data in any of the deposits.
+    response: No change.
+  - claim: mrs-no-other-differences
+    agrees: true
+    outcome: blocked
+    reason: No MRS data in any of the deposits.
+    response: No change.
+  - claim: mrs-serine-detected
+    agrees: true
+    outcome: blocked
+    reason: No MRS data in any of the deposits.
+    response: No change.
+- date: '2026-12-22'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: 'Round 2. The full executed notebook of revision 1 as the workflow re-ran it, with the conclusions and the
+    summary, the helper module, the claims file and the attempt record, with the paper. Report in
+    transcripts/sicardi-2026/verifier-2-report.md; cell numbers in the reasons are 0-based indices into that
+    notebook, counting markdown cells. No finding is rated critical, and the verifier said none should be: finding
+    1 (subject count, major) is shown by cell 9 and rated right, findings 2 to 4 (minor) are rated appropriately,
+    and the sanity output of finding 2 shows the 24 motion-table columns. Points without a claim of their own,
+    with the response. Cell 16 said the contrast measure cannot tell an offset of this size from the shape of the
+    ventricles, which no output shows; the sentence is removed. The Summary and the fc notes said 2 of 9600 frames
+    where cell 13 says 2 of 9576; corrected. The README said about 43 minutes where cell 59 printed 46.2; it now
+    says about 40, from this run (37.5 min), and entry.yaml 39. Section C (no TFCE comparison with FSL randomise,
+    no Melodic maps, the sex of female51 and female52 cannot be checked) stays open, as FSL cannot be installed in
+    the entry''s environment and the files do not record sex.'
+  results:
+  - claim: fmri-dataset-link
+    agrees: true
+    outcome: partially_reproduced
+    reason: Cells 3, 7 and 9 show 12 mice (7 F, 5 M), each with 2 runs x 400 frames at TR 1.5 s. Table S5 in the paper
+      does list 6 F and 6 M for fMRI, as the notes say.
+    response: No change.
+  - claim: atlas-24-nuclei
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'I now accept it. The criterion asks for 24 nuclei with separate left and right labels, and cell 18 shows 20
+      of the 24 with both plus the extra ZI. Claims-file issue, reported and not corrected: the claim takes "left
+      and right labelled apart" to cover midline structures (ME, MnPO, SuM, VOLT). The paper cannot mean that.'
+    response: Outcome kept, and the claim is not changed. The claims-file point is added to questions/sicardi-2026.yaml as
+      a question for a reader, citing the Methods passage on left and right labels.
+  - claim: fig8b-excluded-nuclei
+    agrees: true
+    outcome: partially_reproduced
+    reason: Cell 21 shows 5 of the 6 excluded nuclei below 6 voxels, and 4 of the 18 retained nuclei also below 6.
+    response: No change.
+  - claim: fc-no-sex-difference
+    agrees: true
+    outcome: reproduced
+    reason: Agree, with little power. Cell 26, smallest BH p 0.675; the floor of 264 pairs is shown, and 12 reach it.
+    response: No change to the outcome. The notes' 2 of 9600 frames is corrected to 2 of 9576, as cell 13 prints.
+  - claim: fig8cd-significant-connections
+    agrees: true
+    outcome: reproduced
+    reason: Agree, under reading (b) only. Cell 30, 59 of 153 (8c) and 120 of 2556 (8d) under (b); reading (a) gives 0
+      for 8d; the t-test variant gives 42 and 13.
+    response: No change.
+  - claim: fc-arh-vmh
+    agrees: true
+    outcome: reproduced
+    reason: Agree on the deposited placement. Cell 34. The atlas-shift variant makes it not significant (cell 44), and
+      the notes say so. The reproduced outcome depends on the atlas placement; the README row "Reproduced" carries
+      no caveat, though the Summary does.
+    response: Outcome kept. The README row now reads "Reproduced (not with the atlas moved one voxel on z)".
+  - claim: fc-subiculum-mpoa
+    agrees: true
+    outcome: not_reproduced
+    reason: Agree. Cell 36.
+    response: No change.
+  - claim: fc-lha-dmh
+    agrees: true
+    outcome: not_reproduced
+    reason: Agree. Cell 38.
+    response: No change.
+  - claim: fli-no-lateralization
+    agrees: true
+    outcome: reproduced
+    reason: Agree, with little power. Cell 41.
+    response: No change.
+  - claim: figs3-known-networks
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agree on the main seed. Cell 48 finds 3 of 4 networks. But cell 50 shows all four other seeds finding 4 of
+      4, so the outcome depends more on the seed than the record says. The text's components (default mode 16,
+      hippocampus 11, lateral cortex 0), seed counts (3, 3, 4 and 3), component 16 with 575 of 1109, 24 of 30
+      named after the lateral cortex and median 2.8% do not match cells 47, 48 and 50 (components 7, 13 and 26; 4,
+      4, 4 and 4; component 7 with 579 of 1092; 23; 0.027). figs3 reaches 4 of 4 networks under 4 of the 5 seeds.
+    response: The ICA cannot be made the same on every machine. The notebook now shows that multiplying the PCA output by
+      (1 + 1e-12 x Gaussian noise) changes 18 to 21 of the 30 components (|r| below 0.9 with their best match), so
+      the statement that float64 on one BLAS thread fixed it is withdrawn from cell 46, the README, the Summary
+      and the deviations. The seed cell now runs 20 seeds and three perturbed runs of the claim's seed, and the
+      dual-regression seed cell adds the correction over all 60 component-directions and the perturbed runs. The
+      conclusions, notes, Summary, finding 6 item (5) and the questions were rewritten from this executed copy,
+      which differs again from the copy the verifier read; the component numbers are those of this copy and the
+      notes say so. Outcome kept on the claim's seed, which in this copy finds 3 of 4 (components 24, 29 and 19,
+      no hypothalamic one). Over 20 seeds 10 find all four and 10 find three, and two of the three perturbed runs
+      find four; the notes give this spread and keep seed_sensitive. No change of outcome is proposed, as the
+      claim's seed gives the partial outcome here and the spread over seeds is even.
+  - claim: fig8a-novel-hypothalamic-components
+    agrees: true
+    outcome: reproduced
+    reason: Agree. Cell 49 has 10 qualifying components, and the rule is weak. The text's eight components, the four
+      network components (8, 12, 13, 14, 18, 20, 22, 26), component 18 with 243 basal forebrain and 9 LPO voxels
+      of 1405 (in cell 49 component 18 has LPO 4 and BF 1 of 881; the component described is component 0, LPO 8,
+      BF 229 of 1406), 4.7 of 30 and 27.3 do not match cell 49 (10 found, 4.8 and 27.2).
+    response: The ICA cannot be made the same on every machine. The notebook now shows that multiplying the PCA output by
+      (1 + 1e-12 x Gaussian noise) changes 18 to 21 of the 30 components (|r| below 0.9 with their best match), so
+      the statement that float64 on one BLAS thread fixed it is withdrawn from cell 46, the README, the Summary
+      and the deviations. The seed cell now runs 20 seeds and three perturbed runs of the claim's seed, and the
+      dual-regression seed cell adds the correction over all 60 component-directions and the perturbed runs. The
+      conclusions, notes, Summary, finding 6 item (5) and the questions were rewritten from this executed copy,
+      which differs again from the copy the verifier read; the component numbers are those of this copy and the
+      notes say so. Outcome kept. In this copy 6 components meet the rule under (a) (component 2 is the one most
+      like Figure 8a), 4.9 are expected from randomly translated maps, and every one of 20 seeds and three
+      perturbed runs gives 4 or more.
+  - claim: ica-no-sex-difference
+    agrees: true
+    outcome: not_reproduced
+    reason: Agree; the outputs support it more strongly than the notes do. Cell 55 shows two component-directions,
+      component 5 M>F (p 0.0013) and component 14 M>F (p 0.0063), and the voxelwise test finds the same two; cell
+      56 prints 2, 2, 2 and 2 for the other seeds; corrected over all 60, cell 55 prints 0.008 with 1 below 0.05,
+      so the outcome is no longer at chance level, though on a Python substitute with 5 vs 7 mice. The
+      float64-on-one-thread fix did not make the ICA reproducible across machines, and the conclusions describe a
+      run that is not the one deposited.
+    response: The ICA cannot be made the same on every machine. The notebook now shows that multiplying the PCA output by
+      (1 + 1e-12 x Gaussian noise) changes 18 to 21 of the 30 components (|r| below 0.9 with their best match), so
+      the statement that float64 on one BLAS thread fixed it is withdrawn from cell 46, the README, the Summary
+      and the deviations. The seed cell now runs 20 seeds and three perturbed runs of the claim's seed, and the
+      dual-regression seed cell adds the correction over all 60 component-directions and the perturbed runs. The
+      conclusions, notes, Summary, finding 6 item (5) and the questions were rewritten from this executed copy,
+      which differs again from the copy the verifier read; the component numbers are those of this copy and the
+      notes say so. Outcome kept. In this copy one component-direction passes (component 18, F>M, p 0.0025) and
+      none passes the correction over all 60 (smallest p 0.088); the four other seeds give 3, 2, 6 and 2 and the
+      three perturbed runs 3, 2 and 0, so seven of eight runs give not reproduced. The notes say that the copy the
+      verifier read had one component-direction passing even across all 60, and the question to a reader now says
+      that this correction would decide the claim. No change of outcome is proposed.
+  - claim: fig4-7-wdsc
+    agrees: true
+    outcome: blocked
+    reason: The 22 blocked claims, agree.
+    response: No change.
+  - claim: fig2b-mpn-volume
+    agrees: true
+    outcome: blocked
+    reason: The 22 blocked claims, agree.
+    response: No change.
+  - claim: fig2b-volumes-male-larger
+    agrees: true
+    outcome: blocked
+    reason: The 22 blocked claims, agree.
+    response: No change.
+  - claim: volume-no-other-dimorphism
+    agrees: true
+    outcome: blocked
+    reason: The 22 blocked claims, agree.
+    response: No change.
+  - claim: fig2c-so-volume-left
+    agrees: true
+    outcome: blocked
+    reason: The 22 blocked claims, agree.
+    response: No change.
+  - claim: fig2d-fa-female-higher
+    agrees: true
+    outcome: blocked
+    reason: The 22 blocked claims, agree.
+    response: No change.
+  - claim: md-rd-no-difference
+    agrees: true
+    outcome: blocked
+    reason: The 22 blocked claims, agree.
+    response: No change.
+  - claim: ndi-range
+    agrees: true
+    outcome: blocked
+    reason: The 22 blocked claims, agree.
+    response: No change.
+  - claim: fig2e-lpo-fa-right
+    agrees: true
+    outcome: blocked
+    reason: The 22 blocked claims, agree.
+    response: No change.
+  - claim: fig2e-pmv-fa-female
+    agrees: true
+    outcome: blocked
+    reason: The 22 blocked claims, agree.
+    response: No change.
+  - claim: fig2e-mpn-mpoa-fa-male
+    agrees: true
+    outcome: blocked
+    reason: The 22 blocked claims, agree.
+    response: No change.
+  - claim: fig2f-lpo-odi-male
+    agrees: true
+    outcome: blocked
+    reason: The 22 blocked claims, agree.
+    response: No change.
+  - claim: noddi-no-sex-difference
+    agrees: true
+    outcome: blocked
+    reason: The 22 blocked claims, agree.
+    response: No change.
+  - claim: sc-no-sex-difference
+    agrees: true
+    outcome: blocked
+    reason: The 22 blocked claims, agree.
+    response: No change.
+  - claim: fig3bc-sli-right
+    agrees: true
+    outcome: blocked
+    reason: The 22 blocked claims, agree.
+    response: No change.
+  - claim: fig3de-lha-connections
+    agrees: true
+    outcome: blocked
+    reason: The 22 blocked claims, agree.
+    response: No change.
+  - claim: arh-vmh-me-structural
+    agrees: true
+    outcome: blocked
+    reason: The 22 blocked claims, agree.
+    response: No change.
+  - claim: fig9c-gaba-male
+    agrees: true
+    outcome: blocked
+    reason: The 22 blocked claims, agree.
+    response: No change.
+  - claim: fig9c-naa-male
+    agrees: true
+    outcome: blocked
+    reason: The 22 blocked claims, agree.
+    response: No change.
+  - claim: fig9c-ins-gly-male
+    agrees: true
+    outcome: blocked
+    reason: The 22 blocked claims, agree.
+    response: No change.
+  - claim: mrs-no-other-differences
+    agrees: true
+    outcome: blocked
+    reason: The 22 blocked claims, agree.
+    response: No change.
+  - claim: mrs-serine-detected
+    agrees: true
+    outcome: blocked
+    reason: The 22 blocked claims, agree.
+    response: No change.
