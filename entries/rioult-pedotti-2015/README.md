@@ -23,8 +23,10 @@ The first session is entered twice in the Fig 2A and Fig 3A files. Two slice rec
 raclopride + agonist workbooks. In many slice recordings, runs of responses repeat an earlier stretch of the same recording
 exactly, and 12 of the 31 LTP values average mostly such copies. The notebook shows each, with the Fig 2A results without the shared rats
 and without the repeated session, and the slice results without the copied responses. No outcome changes without the repeated session
-or the copied responses. The Fig 2A success
-claim would be partially reproduced without the 5 shared PLC agonist rats, and not reproduced without all 8 shared rats.
+or the copied responses. Without the shared rats
+the outcome of the Fig 2A success claim depends on the error term of Dunnett's test, which the paper does not name. Without the 5 shared
+PLC agonist rats it would be partially reproduced with the pooled error, the one that gives the paper's intervals, and reproduced with the residual error.
+Without all 8 shared rats it would be not reproduced with the pooled error and partially reproduced with the residual error.
 
 Checks made and passed: file digests against Dryad's list, group sizes against the paper, ranges of success rates and
 amplitudes, the deposited value per recording against the responses it averages, and a list of every

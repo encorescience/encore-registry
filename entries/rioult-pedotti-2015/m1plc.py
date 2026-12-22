@@ -15,7 +15,8 @@ Where each choice comes from:
 - Groups of the slice recordings: "PLCag&Raclo(Fig5).xlsx" does not label its columns. All 11 are taken as raclopride +
   agonist. This is an assumption; the notebook shows what supports it and the result under the other reading.
 - Copied responses: a run of 5 or more consecutive values that repeats an earlier stretch of the same recording. The
-  notebook shows that no such run occurs between different recordings, apart from two entered in two workbooks.
+  notebook shows that no such run occurs between different recordings, apart from two entered in two workbooks, and
+  that the sheets do not mark the copies.
 - Quadrature sizes in dunnett_p: standard choices that do not change a result.
 """
 
@@ -214,6 +215,28 @@ def copied(series, shortest=5):
 def without_copies(series):
     drop = copied(series)
     return {r: v for r, v in series.items() if r not in drop}
+
+
+def marks(name, title, copies):
+    """Anything in a sheet that tells copied responses from the others. `copies` maps each recording column to its copied
+    rows. A number format counts when no other response of the column has it."""
+    ws, plain = sheet(name, title, formulas=True), sheet(name, title)
+    cells = [ws[f"{c}{r}"] for c, rows in copies.items() for r in rows]
+    if not cells:
+        return "no copied responses"
+    others = {c: {ws[f"{c}{r}"].number_format for r in column(plain, c) if r not in rows} for c, rows in copies.items()}
+    font = lambda x: (x.font.name, x.font.sz, x.font.b, x.font.i, x.font.strike, x.font.u, str(x.font.color and (x.font.color.type, x.font.color.value)))
+    fonts = {c: {font(ws[f"{c}{r}"]) for r in column(plain, c) if r not in rows} for c, rows in copies.items()}
+    rows = {r for x in copies.values() for r in x}
+    return {"copied cells": len(cells),
+            "formulas": sum(isinstance(x.value, str) for x in cells),
+            "filled": sum(x.fill.fill_type is not None for x in cells),
+            "with a comment": sum(x.comment is not None for x in cells),
+            "own number format": sum(x.number_format not in others[x.column_letter] for x in cells),
+            "own font": sum(font(x) not in fonts[x.column_letter] for x in cells),
+            "hidden rows": sum(ws.row_dimensions[r].hidden for r in rows),
+            "text in their rows": sorted({x.value for r in rows for x in ws[r] if isinstance(x.value, str) and x.value.strip() and not x.value.startswith("=")}),
+            "conditional formats in the sheet": len(ws.conditional_formatting)}
 
 
 def longest_shared_run(x, y):
