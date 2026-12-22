@@ -1,0 +1,26 @@
+# Soda et al. (2019) on EBRAINS 4B2J-MWG
+
+Establishes what can be tested of [Soda et al. (2019)](https://doi.org/10.1523/jneurosci.1985-18.2019)
+on [EBRAINS 4B2J-MWG](https://doi.org/10.25493/4B2J-MWG) (v1), which holds twelve voltage-sensitive dye
+recordings of cerebellar slices from four mice. No claim could be tested.
+
+| Claims | Outcome |
+|---|---|
+| Table 1, Figures 1, 2 and 5 to 8: patch clamp (24 claims) | Blocked: data missing |
+| Figures 3 and 4: excitation, inhibition and NMDA maps (7 claims) | Blocked: metadata insufficient |
+| Figure 9: plasticity maps (7 claims) | Blocked: data missing |
+
+The files do not say which genotype, drug or stimulation protocol each recording was made under, although
+the data descriptor says the file name gives the protocol. The two folders for "slice1" and "slice2" of
+Subject 03 appear to hold one slice.
+
+Checks made: no recording is a copy of another; all twelve have the same shape and an evoked response at
+about the same time in the sweep; the descriptor's objective, pixel size, dye, slice thickness and
+temperature agree with the paper's Methods.
+
+- `reproduce_soda_2019.ipynb`: the checks, a cell for each problem found, and an exploration that makes the
+  paper's excitation/inhibition maps under every assignment of the missing drug labels. It takes under a minute.
+- `vsdi.py`: streams and decodes the camera's `.dml` files and makes peak maps and balance maps. Its
+  docstring gives the file layout, which the dataset does not document.
+
+The attempt record is [`attempts/soda-2019-01.yaml`](../../attempts/soda-2019-01.yaml).
