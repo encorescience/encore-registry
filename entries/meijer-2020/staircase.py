@@ -84,15 +84,18 @@ def infer_days(dff, frames):
     Each block has a noise profile, the log median absolute frame-to-frame change of every neuron,
     relative to the other neurons. It is stable within a day and shifts when the plane is found again
     on another day. The blocks are cut into 3 to 6 runs (the paper has "3-6 recording days per
-    imaging location") with the highest mean silhouette. The days are inferred, not given.
+    imaging location") with the highest mean silhouette. The days are inferred, not given. Also
+    returns the best cut into each number of days, {number: (silhouette, day of each block)}, which
+    shows how sure the choice is and serves to repeat day-based results under other cuts.
     """
     ends = np.r_[frames[1:], len(dff)]
     prof = np.array([np.log(np.median(np.abs(np.diff(dff[a:b], axis=0)), axis=0))
                      for a, b in zip(frames, ends)])
     prof -= prof.mean(1, keepdims=True)
     dist = np.sqrt(((prof[:, None] - prof[None]) ** 2).mean(2))
-    n, best = len(dist), None
+    n, cuts_by_k = len(dist), {}
     for k in range(3, 7):
+        best = None
         for cuts in combinations(range(1, n), k - 1):
             lab = np.zeros(n, int)
             for c in cuts:
@@ -106,7 +109,8 @@ def infer_days(dff, frames):
             sil = np.where(size[lab] > 1, (other - own) / np.maximum(own, other), 0).mean()
             if best is None or sil > best[0]:
                 best = (sil, lab)
-    return best[1], dist
+        cuts_by_k[k] = best
+    return max(cuts_by_k.values(), key=lambda x: x[0])[1], dist, cuts_by_k
 
 
 def load_one(rec):
@@ -123,29 +127,50 @@ def load_one(rec):
     lick = [np.flatnonzero(s.Lick[a:b]) for a, b in zip(on, off)]
     t["rt"] = [x[0] / fs if len(x) else np.nan for x in lick]
     b_trial, b_frame = find_blocks(s.dFoF, on)
-    b_day, dist = infer_days(s.dFoF, b_frame)
+    b_day, dist, cuts = infer_days(s.dFoF, b_frame)
     t["block"] = np.searchsorted(b_trial, np.arange(len(on)), side="right") - 1
     t["day"] = b_day[t.block]
-    frame_day = b_day[np.searchsorted(b_frame, np.arange(n_frames), side="right") - 1]
     idx = np.clip(on[:, None] + np.arange(-PRE, POST), 0, n_frames - 1)
     snip = s.dFoF[idx].astype(np.float32)                                # trial, frame, neuron
-    days = range(b_day.max() + 1)
-    mu = np.array([s.dFoF[frame_day == d].mean(0) for d in days], np.float32)
-    sd = np.array([s.dFoF[frame_day == d].std(0) for d in days], np.float32)
     pup = np.asarray(s.Pupil, float)
-    pz = np.full(n_frames, np.nan)
-    for d in days:
-        k = frame_day == d
-        if np.isfinite(pup[k]).any():
-            pz[k] = (pup[k] - np.nanmean(pup[k])) / np.nanstd(pup[k])
-    return SimpleNamespace(
-        sub=sub, area=area, name=f"sub{sub} {area}", fs=fs, trials=t, snip=snip, day_mean=mu,
-        day_sd=sd, pupil=pz[idx].astype(np.float32), n=s.dFoF.shape[1], n_frames=n_frames,
+    parts = [slice(a, b) for a, b in zip(b_frame, np.r_[b_frame[1:], n_frames])]
+    moments = dict(                              # count, mean and variance of each block
+        dff=(np.array([p.stop - p.start for p in parts]), np.array([s.dFoF[p].mean(0) for p in parts]),
+             np.array([s.dFoF[p].var(0) for p in parts])),
+        pupil=tuple(np.array(x) for x in zip(*[
+            (len(q), q.mean() if len(q) else 0.0, q.var() if len(q) else 0.0)
+            for p in parts for q in [pup[p][np.isfinite(pup[p])]]])))
+    return regroup(SimpleNamespace(
+        sub=sub, area=area, name=f"sub{sub} {area}", fs=fs, trials=t, snip=snip, moments=moments,
+        pupil_raw=pup[idx], n=s.dFoF.shape[1], n_frames=n_frames, day_cuts=cuts,
         ids=np.asarray(s.NeuronID), thr_vis=float(s.ThresholdVis), thr_aud=float(s.ThresholdAud),
         flags={f: np.asarray(getattr(s, f)).astype(bool) for f in FLAGS},
-        fields=list(s._fieldnames), block_trials=np.diff(np.r_[b_trial, len(on)]), block_day=b_day,
+        fields=list(s._fieldnames), block_trials=np.diff(np.r_[b_trial, len(on)]),
         block_dist=dist, dff_range=np.percentile(s.dFoF[::50], [0, 1, 50, 99, 100]),
-        pupil_nan=float(np.isnan(pup).mean()))
+        pupil_nan=float(np.isnan(pup).mean())), b_day)
+
+
+def regroup(rec, block_day):
+    """A copy of a recording with `block_day` as the day of each block. The trials' days and the mean
+    and SD that z-score the dF/F0 trace and the pupil follow it. One group for all blocks z-scores over
+    the whole file, one group per block over each separately recorded block."""
+    block_day = np.asarray(block_day)
+    out = SimpleNamespace(**vars(rec))
+    out.block_day = block_day
+    out.trials = rec.trials.assign(day=block_day[rec.trials.block])
+
+    def pool(n, m, v):
+        g = [block_day == d for d in range(block_day.max() + 1)]
+        w = lambda x, k: np.tensordot(n[k] / max(n[k].sum(), 1), x[k], 1)
+        mu = np.array([w(m, k) for k in g])
+        return mu, np.sqrt([w(v + m ** 2, k) - u ** 2 for k, u in zip(g, mu)])
+
+    out.day_mean, out.day_sd = pool(*rec.moments["dff"])
+    mu, sd = pool(*rec.moments["pupil"])
+    d = out.trials.day.values[:, None]
+    with np.errstate(all="ignore"):
+        out.pupil = ((rec.pupil_raw - mu[d]) / sd[d]).astype(np.float32)
+    return out
 
 
 def load_all(recs=RECORDINGS, workers=3):
@@ -501,13 +526,18 @@ def gauss_loo(x, y, groups=None, extra=None):
     return llr, ex
 
 
-def presence_decoder(rec, R, sel, kind="V", hits=True, days="a", blanks="all"):
+def presence_decoder(rec, R, sel, kind="V", hits=True, days="a", blanks="all", pref=None, directions="all"):
     """Decode stimulus presence (Methods, Decoding stimulus presence) from the selected neurons.
 
     kind "V", "AV" or "A". Classes are blank trials and staircase trials (hits only, or misses only
     with hits=False). The 100% / 90 dB trials of the same kind are decoded with the same
     likelihoods. `blanks` "cr" keeps only blank trials without a lick. Returns a table of decoded
-    stimulus trials with their intensity and a boolean `present`, and the blank trials' rate."""
+    stimulus trials with their intensity and a boolean `present`, and the blank trials' rate.
+
+    `directions` says which gratings a neuron's likelihood of "present" is made from, which the paper does
+    not state: "all" three together, "each" direction with a decoder of its own (blank trials against
+    the trials of that direction), or "pref", as "each" with only the neurons that prefer the
+    direction (`pref`). With the last two the blank rate is the mean over the directions."""
     t = rec.trials
     low, high = {"V": (1, 11), "AV": (3, 33), "A": (2, 22)}[kind]
     b = t.type.eq(0) & (~t.hit if blanks == "cr" else true_series(t))
@@ -515,8 +545,25 @@ def presence_decoder(rec, R, sel, kind="V", hits=True, days="a", blanks="all"):
     h = t.type.eq(high) & (t.hit if hits else ~t.hit)
     k = np.r_[np.flatnonzero(b), np.flatnonzero(s)]
     y = np.r_[np.zeros(b.sum()), np.ones(s.sum())]
-    x = R[:, sel]
     grp = t.day.values if days == "b" else np.zeros(len(t))
+    if directions != "all":
+        out, rate = [], []
+        for d in (90, 210, 330):
+            j = sel & (pref == d) if directions == "pref" else sel
+            m = t.direction.eq(d)
+            kd, hd = np.r_[np.flatnonzero(b), np.flatnonzero(s & m)], (h & m).values
+            yd = np.r_[np.zeros(b.sum()), np.ones((s & m).sum())]
+            if not j.any():
+                continue
+            llr, ex = gauss_loo(R[kd][:, j], yd, grp[kd], (R[hd][:, j], grp[hd]))
+            if not np.isfinite(llr).all():
+                continue
+            rate.append((llr[yd == 0] > 0).mean())
+            out.append(pd.DataFrame(dict(intensity=np.r_[t.contrast[s & m], t.contrast[hd]],
+                                         high=np.r_[np.zeros((s & m).sum()), np.ones(hd.sum())] > 0,
+                                         present=np.r_[llr[yd == 1], ex] > 0)))
+        return pd.concat(out, ignore_index=True), float(np.mean(rate))
+    x = R[:, sel]
     llr, ex = gauss_loo(x[k], y, grp[k], (x[h.values], grp[h.values]))
     c = t.db if kind == "A" else t.contrast
     res = pd.DataFrame(dict(intensity=np.r_[c[s], c[h]], high=np.r_[np.zeros(s.sum()), np.ones(h.sum())] > 0,

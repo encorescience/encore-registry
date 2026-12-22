@@ -16,7 +16,7 @@ that detect visual, auditory and audiovisual stimuli. The dataset holds 6 of the
 | Reaction times are shorter for more intense stimuli whatever the modality, and longer for visual-only than for auditory-only and audiovisual stimuli, which do not differ | Not reproduced |
 | About a third of neurons respond to at least one stimulus modality, 29.3% in V1 and 34.5% in AL | Reproduced |
 | The percentage of responsive neurons does not differ between V1 and AL | Reproduced |
-| The proportions of neurons responsive to visual, to audiovisual and to auditory stimuli are similar in V1 and AL | Partially reproduced (assumed) |
+| The proportions of neurons responsive to visual, to audiovisual and to auditory stimuli are similar in V1 and AL | Not reproduced (assumed) |
 | Few neurons respond to sound alone (2.7% in V1, 2.5% in AL), and about half of these also respond to a visual stimulus | Not reproduced (assumed) |
 | The preferred direction of neurons is stable over recording days | Not reproduced (assumed) |
 | At low visual contrast (2 to 4%) AL neurons respond more strongly than V1 neurons | Partially reproduced |
@@ -39,15 +39,15 @@ that detect visual, auditory and audiovisual stimuli. The dataset holds 6 of the
 | In AL, the modulation of both the low-contrast-modulated and the high-contrast-modulated neurons varies with visual contrast | Reproduced (assumed) |
 | In AL, low-contrast-modulated neurons are more strongly modulated than high-contrast-modulated neurons at 2 to 4% and 4 to 12% contrast, and less at 100% | Partially reproduced (assumed) |
 | V1 shows the same two populations; low-contrast-modulated neurons are more modulated at 0 to 2% and 2 to 4% contrast, high-contrast-modulated neurons at 100%, and both vary with contrast | Partially reproduced (assumed) |
-| Whether a stimulus was visual or audiovisual is decoded above chance from AL only with low-contrast-modulated neurons for low-contrast trials and only with high-contrast-modulated neurons for 100% contrast trials | Not reproduced |
-| In V1 too, stimulus type is decoded above chance only with low-contrast-modulated neurons for low-contrast trials and only with high-contrast-modulated neurons for 100% contrast trials | Not reproduced |
+| Whether a stimulus was visual or audiovisual is decoded above chance from AL only with low-contrast-modulated neurons for low-contrast trials and only with high-contrast-modulated neurons for 100% contrast trials | Not reproduced (assumed) |
+| In V1 too, stimulus type is decoded above chance only with low-contrast-modulated neurons for low-contrast trials and only with high-contrast-modulated neurons for 100% contrast trials | Not reproduced (assumed) |
 | In visual threshold trials neurons respond more in hits than in misses, by a similar amount in V1 and AL | Reproduced (assumed) |
 | In audiovisual trials the hit-miss difference is larger in AL than in V1 neurons | Partially reproduced (assumed) |
-| Similar numbers of responsive neurons signal hits against misses in V1 (81 of 264) and AL (84 of 253) | Partially reproduced (assumed) |
+| Similar numbers of responsive neurons signal hits against misses in V1 (81 of 264) and AL (84 of 253) | Reproduced (assumed) |
 | Neurons that signal hits only for audiovisual stimuli are a larger share of the hit neurons in AL (46%) than in V1 (32%) | Partially reproduced (assumed) |
 | Neurons that signal hits for both visual and audiovisual stimuli are a larger share of the hit neurons in AL (30%) than in V1 (12%) | Not reproduced (assumed) |
-| Neurons that signal hits only for visual stimuli are a smaller share of the hit neurons in AL (24%) than in V1 (56%) | Reproduced (assumed) |
-| In visual-only trials the hit-miss reportability of hit neurons is higher in V1 than in AL | Reproduced (assumed) |
+| Neurons that signal hits only for visual stimuli are a smaller share of the hit neurons in AL (24%) than in V1 (56%) | Partially reproduced (assumed) |
+| In visual-only trials the hit-miss reportability of hit neurons is higher in V1 than in AL | Not reproduced (assumed) |
 | In audiovisual trials the hit-miss reportability of hit neurons is higher in AL than in V1 | Reproduced (assumed) |
 | In AL, the hit-miss reportability of hit neurons is higher for audiovisual than for visual stimuli | Not reproduced (assumed) |
 | The V1-AL differences in reportability come mostly from neurons whose visual response the tone enhances; suppressed neurons do not show the pattern | Not reproduced (assumed) |
@@ -76,5 +76,5 @@ the reasons, the differences from the paper's method and the problems found in t
 - `reproduce_meijer_2020.ipynb`: data checks, behaviour, tuning, decoding of stimuli, modulation, hit
   neurons and pupil. It takes about 6 minutes.
 - `decoding_and_model.ipynb`: hit-miss decoding over time (Figure 5H and S5) and the network model
-  (Figure 3). It takes about 22 minutes.
+  (Figure 3). It takes about 31 minutes.
 - `staircase.py`: loading the files and the measures. Other notebooks on this dataset can import it.
