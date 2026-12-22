@@ -18,6 +18,9 @@ Every detail is from the claims file's common method (D1 to D8), which cites the
 - average of the AR spectrum: over the band itself (base), or over 40 points in it; see mc1.py.
 - PCA: the components of the training data, ordered by variance; the state probability uses components chosen
   for the state label ("PCA") or those of the position ("PCA same"), the two readings of the claims file.
+- which hand is which in the bilateral sessions: the names in the files of S1 to S4 are assumed to be exchanged. The
+  paper and the files say nothing of it; `hand_transfer` gives the evidence. The decoders here run on the files' names,
+  which the three-state model does not depend on, and the notebook exchanges the scores of the two hands afterwards.
 - a ridge of 1e-8 of the mean variance keeps covariances invertible (standard numerical choice).
 """
 import numpy as np
@@ -356,28 +359,67 @@ def _balanced(w, x, y):
     return ((v > mid)[y == 1].mean() + (v < mid)[y == -1].mean()) / 2
 
 
-def hand_transfer(D, reading=None, keep=lambda k, d: True):
+def _size(d, q):
+    """Height above rest, speed and the peak height of the excursion, of the hand that moves, at every sample."""
+    t, s, h, v, pk = q["t"], q["s"], *np.zeros((3, len(q["t"])))
+    for n, p in q["pos"].items():
+        w = s == (1 if n[0] == "R" or len(q["pos"]) == 1 else -1)
+        h[w] = (p[:, 2] - np.median(p[:, 2]))[w]
+        v[w] = np.linalg.norm(np.gradient(p, t, axis=0), axis=1)[w]
+    e = np.diff(np.r_[0, (s != 0).astype(int), 0])
+    for a, b in zip(np.where(e == 1)[0], np.where(e == -1)[0]):
+        pk[a:b] = h[a:b].max()
+    return dict(height_speed=np.c_[np.floor(h), np.floor(np.log2(v + 0.1))], peak=np.floor(pk / 0.5)[:, None])
+
+
+def _matched(y, strata):
+    """Samples with as many of each hand in every stratum, evenly spaced in time where there are more."""
+    out = [np.zeros(0, int)]
+    for u in np.unique(strata, axis=0):
+        w = (strata == u).all(1)
+        g = [np.where(w & (y == c))[0] for c in (1, -1)]
+        n = min(map(len, g))
+        out += [i[np.linspace(0, len(i) - 1, n).astype(int)] for i in g if n]
+    return np.concatenate(out)
+
+
+def hand_transfer(D, reading=None, keep=lambda k, d: True, match=None):
     """Is the ECoG of the hand named right alike across sessions? Features during movement minus the session's idle
     mean. Returns (bilateral sessions; balanced accuracy of telling the hands apart, trained on the row's session and
     tested on the column's; the same trained on the unilateral sessions, right hand against left; share of unilateral
-    sessions told right when held out). Below 0.5: the names are the other way round from those trained on."""
+    sessions told right when held out; samples per hand used in each bilateral session). Below 0.5: the names are the
+    other way round from those trained on. `match`: compare the hands on movements of the same size only, in training
+    and in testing, by "height_speed" (bins of 1 SD of height and a factor 2 of speed) or by the "peak" height of the
+    excursion (bins of 0.5 SD). The bins are a standard choice. The unilateral sessions are then pooled per hand."""
     o, X = {**BASE, **(reading or {})}, {}
     for k, d in D.items():
         if k[0] == "Bilateral" or keep(k, d):
             q = prepare(k, d, o)
             U = q["U"].reshape(len(q["t"]), -1)
             m = q["s"] != 0
-            X[k] = ((U - U[~m].mean(0))[m], q["s"][m])
+            X[k] = ((U - U[~m].mean(0))[m], q["s"][m], _size(d, q)[match][m] if match else None)
     bil = [k for k in X if k[0] == "Bilateral"]
-    A = np.array([[_balanced(_axis([X[i][0][X[i][1] == 1]], [X[i][0][X[i][1] == -1]])[0], *X[j]) if i != j else np.nan
+    if match:
+        for k in bil:
+            i = _matched(X[k][1], X[k][2])
+            X[k] = (X[k][0][i], X[k][1][i], None)
+
+    def unilateral(R, L):
+        if not match:
+            return _axis([X[k][0] for k in R], [X[k][0] for k in L])
+        x, g = (np.concatenate([X[k][n] for k in R + L]) for n in (0, 2))
+        y = np.repeat([1, -1], [sum(len(X[k][0]) for k in ks) for ks in (R, L)])
+        i = _matched(y, g)
+        return _axis([x[i][y[i] == 1]], [x[i][y[i] == -1]])
+    A = np.array([[_balanced(_axis([X[i][0][X[i][1] == 1]], [X[i][0][X[i][1] == -1]])[0], *X[j][:2]) if i != j else np.nan
                    for j in bil] for i in bil])
     R, L = ([k for k in X if k[0] == p] for p in ("Ipsilateral", "Contralateral"))
-    w = _axis([X[k][0] for k in R], [X[k][0] for k in L])[0]
+    w = unilateral(R, L)[0]
     held = []
     for k in R + L:
-        v, c = _axis([X[i][0] for i in R if i != k], [X[i][0] for i in L if i != k])
+        v, c = unilateral([i for i in R if i != k], [i for i in L if i != k])
         held.append((((X[k][0] - c) @ v > 0).mean() > .5) == (k in R))
-    return bil, A, np.array([_balanced(w, *X[k]) for k in bil]), float(np.mean(held))
+    return bil, A, np.array([_balanced(w, *X[k][:2]) for k in bil]), float(np.mean(held)), [int((X[k][1] == 1).sum()) for k in bil]
 
 
 # ---------- tests (D8) ----------

@@ -55,8 +55,9 @@ against the description; that ECoG and motion share a clock in every session, by
 with the labels shifted in time; that no recording is deposited twice; that the channel order is
 consistent with the electrode numbering of Figure 1(c); and which sessions the paper's example
 figures show. The mean of the AR spectrum over a band was checked against 20000 frequencies. The files of four
-bilateral sessions name the two hands the other way round from the other two, and the results per
-hand are given with the names corrected. This and the other problems found are in the attempt record,
+bilateral sessions name the two hands the other way round from the other two. The names in those four
+are the likely wrong ones, and the results per hand are given with them exchanged. This and the
+other problems found are in the attempt record,
 [`attempts/farrokhi-2020-01.yaml`](../../attempts/farrokhi-2020-01.yaml).
 
 - `reproduce_farrokhi_2020.ipynb`: the analysis, about 25 minutes.
