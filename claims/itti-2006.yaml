@@ -21,7 +21,9 @@
 #   clips), and one synthetic clip was added, a coloured disk jumping over a static textured
 #   background. The paper does not list the 15 clips.
 # - Observers: the four who had watched the most clips, in alphabetical order; the first three
-#   traces of each clip were taken. The paper does not name them.
+#   traces of each clip were taken. The paper does not name them. Its counts of observers differ by
+#   place. Methods, paragraph 1, has eight observers watching the 15 clips and, two sentences on,
+#   stimuli presented to four subjects; the abstract has three observers, the number per clip.
 # - Display 640 x 480 pixels, 28 x 21 degrees, at 80 cm, 33.185 ms per frame. Task: follow the
 #   main actors and actions. Eye position at 240 Hz (ISCAN RK-464), nine-point calibration every
 #   five clips. The tracker started with a fixation cross that blinked for 1206 ms before the clip.
@@ -31,9 +33,10 @@
 # Common method (the criteria say "the common method" for this). Each part is from the paper.
 # - Model (Methods, Baseline model). 12 features in five categories (colour, flicker, intensity,
 #   orientation, motion); dyadic pyramids with nine levels; centre scales 2, 3, 4 and
-#   centre-surround differences 3, 4, so six maps per feature and 72 in all; within-feature spatial
-#   competition by one iteration of the method of Itti & Koch (2001b); maps summed into a saliency
-#   map at scale 4 (40 x 30 for 640 x 480 input) of leaky integrators, time constant 500 ms.
+#   centre-surround differences 3, 4, so six maps per feature and 72 in all; spatial competition
+#   within each feature and scale, then within each feature across scales, by one iteration of the
+#   method of Itti & Koch (2001b); maps summed into a saliency map at scale 4 (40 x 30 for 640 x 480
+#   input) of leaky integrators, time constant 500 ms, simulated in steps of 0.1 ms.
 # - Variants. NS.NF, raw frames. NS.F, each frame foveated at the current eye position by
 #   interpolating across four levels of a Gaussian pyramid (9 x 9 kernel), the level being K times
 #   the 3/4-chamfer distance to a disc of 2 degrees diameter at the eye (Methods, Foveation,
@@ -51,6 +54,10 @@
 #   human against human between variants (Table 1). One-way ANOVA with model variant as the factor,
 #   3 x 324,036 values, F(2, 972105) (Table 2). The samples are not independent; a test on the 45
 #   per-trace means may be shown as a variant, never as the outcome.
+# - Direction of the sign tests. Table 1 prints only p. A sign test supports a difference in a claim
+#   only when most untied samples lie on the side of the difference in the means. When p is below the
+#   bound and most samples lie on the other side, the claim is at most partially reproduced. The
+#   share of samples on each side is always given.
 # Standard choices that cannot change an outcome: ties are dropped in the sign test, which is
 # two-sided; the random seed.
 #
@@ -71,23 +78,36 @@
 #   drawn in Figure 4a to 4c looks nearer four map pixels than three; the text's three is followed
 #   and four may be shown as a variant.
 # - [implementation] Details of the filters, of the competition and of the scaling of feature maps
-#   that the paper leaves to its references. The reading is the model as those references and the
-#   author's own toolkit implement it. The paper names no software version, and says the absolute
-#   numbers are highly dependent on implementation details.
+#   that the paper leaves to its references (Itti et al., 1998, 2003; Itti & Koch, 2000, 2001a,
+#   2001b). The reading is the model as those references describe it. The paper names no software and
+#   no version, and says the absolute numbers are highly dependent on implementation details. The
+#   toolkit named in the dataset's description (iNVT) is by the same laboratory but is not cited by
+#   the paper; what is taken from it where the references are silent is an assumption. The legend of
+#   Figure 1 also speaks of "across-feature competition", which the Methods do not describe; the
+#   Methods are followed.
 # - [feature maps] What is read as a "feature value". (a) The sum of a category's maps at scale 4
 #   after the competition, as it enters the saliency map; (b) the same after the 500 ms leaky
 #   integration that the saliency map has.
-# - [K] The foveation constant, not given. It is one constant, and Figure 2 has eccentric places in
-#   the frame drawn from the two coarsest of the four levels. (a) Level 3 is reached at the full
-#   diagonal of the 640 x 480 frame; (b) level 3 is reached at half the frame's width.
-# - [refresh] How often the foveation and shift follow the eye. (a) At every 240 Hz sample;
-#   (b) once per video frame, as the frames of Figure 3 suggest.
+# - [K] The foveation constant, not given. It is one constant. In Figure 2 the place b is
+#   interpolated from the two coarsest levels of the pyramid. Measured on the rendered page, b lies
+#   about 400 pixels (of a frame 640 wide) from the edge of the 2 degree disc, so the coarsest level
+#   is reached no nearer than that and, with four levels, no farther than about 600 pixels. The
+#   readings are (a) the coarsest level is reached at 400 pixels from the disc; (b) it is reached at
+#   530 pixels, the farthest that Figure 2 allows if the pyramid has the five levels it draws.
+#   Beyond that distance the coarsest level is used.
+# - [levels] The number of pyramid levels. The Methods say interpolation is "across four levels";
+#   Figure 2 draws five images, the input included. The Methods are followed (levels 0 to 3); five
+#   (levels 0 to 4) are shown as a variant.
+# - [refresh] How often the foveation and shift follow the eye. (a) At every 240 Hz sample, as
+#   measurements are taken for every eye position recorded (Methods, Comparing model predictions);
+#   (b) once per video frame, as the filter is applied "before processing each frame" (Figure 4
+#   legend).
 # - [photograph] S.F needs the photograph of the room, which the paper prints in Figure 3 (at
 #   reduced size and slightly brighter than used) and deposits nowhere that it names. Claims that
 #   use S.F are therefore data with_inputs.
 # The dataset's description offers saliency maps and per-saccade results of its own. By that
-# description they come from a later software revision and are sampled at saccade starts, not at
-# every eye sample, so they are not this paper's measure.
+# description they come from one software revision (9830), which this paper does not name, and the
+# results have one line per saccade, not one per eye sample, so they are not this paper's measure.
 #
 # Tolerances. On this metric 100% is chance, so 10% of the value would span chance and all three
 # variants. Human scores have a tolerance of 10% of their distance from 100%. Random scores have
@@ -165,13 +185,16 @@ claims:
     random with p < 1e-10; partially reproduced when the order and test hold and the human score is
     outside its tolerance. The paper uses three traces per clip elsewhere and does not say which
     observer is the fourth. The readings are (a) each of the 45 traces is predicted by three other
-    observers of the same clip; (b) each of the four selected observers in turn is predicted by the
-    other three, on clips all four watched. How the blobs combine is not said. The readings are
+    observers of the same clip, as the text says the values of Table 1 are averaged over 45 traces;
+    (b) each of the four selected observers in turn is predicted by the other three, on clips all
+    four watched; (c) the three selected traces of each clip make the map and a fourth trace of the
+    same clip is tested, as each clip had four to six traces. Where a clip has more traces than a
+    reading needs, the paper does not say which are used. How the blobs combine is not said. The readings are
     (i) their sum; (ii) their pointwise maximum. Other open details are [clips], [valid], [onset]
     and [border].
 - id: table1-random-at-chance
-  statement: Salience at uniformly random locations equals the average over the sampling area, so
-    the random score is close to 100% for all three model variants.
+  statement: Salience at uniformly random locations equals, on average over frames, the average over
+    the sampling area, so the random score is close to 100% for all three model variants.
   source: Results, paragraph 2; Table 1, column Average random, rows Salience
   quote: we expected that, on average over all frames, salience at random locations should be equal
     to the average salience over the entire frame. This was verified
@@ -193,7 +216,7 @@ claims:
     Reproduced when the three scores are within tolerance; partially reproduced when those of NS.NF
     and NS.F are and S.F is not or cannot be computed. The random scores of the features (Table 1,
     99.96 to 100.03%) are reported beside them. Open details are [clips], [valid], [onset],
-    [implementation], [K], [refresh] and [photograph].
+    [implementation], [K], [levels], [refresh] and [photograph].
 - id: table1-nsnf-salience
   statement: With the raw video clips as input (no shifting, no foveation), observers gaze at
     locations with model-predicted salience above average, with a score of 87.51% against 99.97%
@@ -237,7 +260,8 @@ claims:
     unit: "%"
   criterion: The common method (opening comment) with the NS.F variant, judged as
     table1-nsnf-salience is. The comparison with NS.NF is judged in foveation-improves-salience.
-    Open details are [clips], [valid], [onset], [border], [implementation], [K] and [refresh].
+    Open details are [clips], [valid], [onset], [border], [implementation], [K], [levels]
+    and [refresh].
 - id: table1-sf-salience
   statement: With the frames embedded in a background, shifted to eye position, cropped and
     foveated, the salience score for observers is 77.24%, the best of the three variants.
@@ -259,7 +283,7 @@ claims:
   criterion: The common method (opening comment) with the S.F variant, judged as
     table1-nsnf-salience is. The comparison with the other variants is judged in
     shifting-improves-salience. Open details are [clips], [valid], [onset], [border],
-    [implementation], [K], [refresh] and [photograph].
+    [implementation], [K], [levels], [refresh] and [photograph].
 - id: foveation-improves-salience
   statement: Adding a foveation filter significantly improves the agreement between model salience
     and human gaze over the raw video input (81.85% against 87.51%).
@@ -306,7 +330,9 @@ claims:
   - table1-sf-salience
   criterion: The common method (opening comment). Reproduced when the mean human salience scores are
     ordered S.F below NS.F below NS.NF and the sign tests of S.F against each of the others have
-    p < 1e-10; partially reproduced when S.F is significantly lower than NS.NF but not than NS.F.
+    p < 1e-10 with most samples lower for S.F; partially reproduced when S.F is significantly lower
+    than NS.NF but not than NS.F, or when the order and both tests hold but most samples are not
+    lower.
     Open details are those of table1-sf-salience.
 - id: table1-features-above-chance
   statement: In every model variant, each of the five feature categories (colour, flicker, intensity,
@@ -453,8 +479,8 @@ claims:
     they scale with the number of samples and with the implementation. Open details are those of
     table1-sf-salience and [feature maps].
 - id: table2-variant-barely-affects-random
-  statement: Model variant has very little effect on the random scores, with no significant effect for
-    any feature and a slight one for salience (F = 3.82) that does not compare with the F values of
+  statement: Model variant has very little effect on the random scores, with p at or above .12 for each
+    of the five features and a slight effect for salience (F = 3.82) that does not compare with the F values of
     the human scores.
   source: Results, paragraph introducing Table 2 and its continuation below the table's page break;
     Table 2, column ANOVA, Random
@@ -474,14 +500,15 @@ claims:
     when it finds no effect for any of the five features and the random F value is below the human F
     value for salience and every feature; not reproduced when it finds an effect for a feature. The
     paper states no significance level. It calls p < .02 significant "in typical statistical
-    analysis" and treats .12 as not significant, so the usual 0.05 is taken as the level, which lies
+    analysis" and names salience alone as slightly affected, which leaves the features, at .12 and
+    above, as not significant, so the usual 0.05 is taken as the level, which lies
     between them. The salience result is reported and, as the paper finds it borderline, does not
     decide the outcome. The random locations are drawn once, as in the paper, with a fixed seed; the
     results for other seeds are shown as a variant. Open details are those of table1-sf-salience and
     [feature maps].
 - id: intensity-least-affected
-  statement: Of the five features, intensity is the least affected by model variant, with colour
-    second.
+  statement: Of the five features, intensity is the least affected by model variant, with colour a
+    far second.
   source: Results, paragraph below Table 2's F values; Table 2, column ANOVA, Human; Discussion,
     paragraph 2
   quote: Of all features, the metric for intensity was the least affected by model variants, with
@@ -553,3 +580,29 @@ claims:
     gives no measure of a transient, no threshold for "seldom" and no count, and no other passage or
     code supplies one, so the paper allows no defined reading and none is made up here. The claim is
     recorded as a finding whose method the paper does not specify.
+checks:
+- date: 2026-12-22
+  kind: agent
+  model: claude-opus-5-6
+  ready: true
+  changes:
+  - Header, [K]. Both readings contradicted Figure 2, where place b, about 400 pixels from the disc, is interpolated from the two coarsest levels. Level 3 at the 800 pixel diagonal puts b between levels 1 and 2, and level 3 at 320 pixels puts it past the coarsest level. Replaced by 400 and 530 pixels, measured on the rendered figure.
+  - Header, [levels]. Added. The Methods say four pyramid levels and Figure 2 draws five; the Methods are followed and five is a variant. The criteria that cite [K] now cite [levels].
+  - Header, [refresh]. Reading (b) rested on a loose reading of Figure 3; both readings now cite the passage that supports them (Methods, Comparing model predictions; Figure 4 legend).
+  - Header, [implementation]. The author's toolkit was given as part of the paper's method, but the paper does not cite it; it is now an assumption for what the references leave out. The across-feature competition of the Figure 1 legend, absent from the Methods, is noted.
+  - Header, common method, model. Added the competition across scales within each feature and the 0.1 ms integration step, both in Methods, Baseline model.
+  - Header, common method, tests. Added a rule on the direction of the sign tests, since a significant test in the opposite direction would have counted as support. The paper prints only p, so the rule is the reader's, from what the test means.
+  - Header, data. Noted that the paper gives eight, four and three observers in different places.
+  - Header, dataset's own results. "A later software revision" is not in the dataset's description, which gives only the number 9830; corrected.
+  - table1-three-humans-predict-one, criterion. Added reading (c), the three selected traces predict a fourth trace of the clip, which "derived from eye movement traces of three humans and tested against a fourth one" allows, and cited the text behind reading (a).
+  - table1-random-at-chance, statement. Added "on average over frames", as the paper says.
+  - shifting-improves-salience, criterion. It did not ask that most samples be lower for S.F, while foveation-improves-salience asked this of its own test; made the same.
+  - table2-variant-barely-affects-random, statement and criterion. The paper does not say in words that no feature is significant; the statement now gives the p-values of Table 2, and the criterion says that the text names salience alone as affected.
+  - intensity-least-affected, statement. "Second" is now "a far second", as in the paper.
+  - Checked without change. The checker does not find p < 1e-10 because the extraction garbles the exponent; all such values, and every number of Tables 1 and 2, were confirmed on the rendered pages, as were the bins of Figure 5 and the 0.7 degree blobs.
+  - Open. The 15 clips, the 45 traces and the clip categories are not listed in the paper, so the paper's own selection may not be recoverable.
+  - Open. K, the filters and the strength of the competition are not given, and the cited papers that describe the model were not supplied, so absolute scores rest on assumptions.
+  - Open. The border is three map pixels in the text and measures about four in Figure 4a to 4c, and three in Figure 4d; the text is followed.
+  - Open. The photograph used in S.F is only printed in Figure 3, so claims that use S.F may be blocked.
+  - Open. Table 2 prints p at or above .02 for random salience and the text also reads it as p < .02; F = 3.82 gives p = 0.022, which fits the table.
+  - Open. The tail measure of fig5-human-tail-towards-zero is the reader's, from the figure's bins, and saccade-transients-seldom-in-saliency-map has no method in the paper.
