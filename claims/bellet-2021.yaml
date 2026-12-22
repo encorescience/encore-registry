@@ -41,7 +41,8 @@
 # - M1, firing rates (Data preprocessing; code preprocessing.ipynb). Spike counts in non-overlapping 25
 #   ms bins, as rates, smoothed with a Gaussian of 50 ms standard deviation. From the code, bins run
 #   from -0.3 s to 1.6 s after the last onset, 4 standard deviations are cut at each edge, which
-#   leaves about -0.1 to 1.4 s, and a bin is plotted at its end.
+#   leaves about -0.1 to 1.4 s, and a bin is plotted at its end. For Figures 6 and S5 the Methods
+#   give another rate, a moving average window of 50 ms moved in steps of 10 ms (see V6).
 # - M2, normalisation (code only). Each channel is z-scored over all trials and bins of its session.
 # - M3, population axes (Multiple linear regression, Eqs 1 and 2). Ordinary least squares per channel,
 #   regressors coded -1 and 1, plus a constant (code). Before the last onset one regression on
@@ -67,12 +68,18 @@
 #   global standard trials only, and the plotted identity curve on xx|xx trials only.
 # - V4. The serial position decoder averages 575 ms per item, not 300 ms, and uses the habituation trials.
 # - V5. The window around the peak of global deviance decoding is 5 bins either side (125 ms), not 100 ms.
+# - V6. Figure S5C,D is computed from the 25 ms bins with Gaussian smoothing of Figure 3, not from the
+#   50 ms moving window with 10 ms steps that the Methods give for Figure S5.
 #
 # Details the paper leaves open, or on which it contradicts itself, used by the criteria below.
 # - O1, correction called false discovery rate (could change the counts). The Methods cite Benjamini
 #   and Hochberg; the code calls statsmodels multipletests with its default, which is Holm-Sidak.
 #   The corrected p values of Table S1 (0.15 for F = 14.85) and the smallest t values listed in Tables S3
 #   and S4 (about 4.2 and 4.0) look like the latter. Readings: (a) Benjamini-Hochberg; (b) Holm-Sidak.
+#   Table S1 does not give the percentages of the Results exactly. Counted at its printed p <= 0.01 and
+#   averaged over sessions it has 26% non-linear mixed, 3% linear mixed, 38% classical (19% stimulus,
+#   17% local, 2% global) and 33% not selective. Its p values are rounded to two decimals, and it lists
+#   66 neurons where the code prints 67. The claims keep the percentages of the Results.
 # - O2, trials of the single-channel context test. Readings: (a) all completed trials, as the N of
 #   Tables S3 and S4 add up to the session totals of Table S2, habituation included; (b) test
 #   trials only, as in the code's single-unit version of this test.
@@ -135,7 +142,7 @@ claims:
   criterion: Mixed selectivity analysis section and Figure 2.ipynb. Per isolated neuron of monkey A,
     an ANOVA (type II, code) of the mean unsmoothed rate over 0 to 1 s after the last onset on stimulus,
     local and global deviance and their three pairwise interactions, on test trials, with global standards
-    subsampled to the number of deviants, 100 times. P values are corrected over all neurons and sessions
+    subsampled to the number of deviants, 100 times. P values are corrected over all neurons, the six effects (code) and all sessions
     within each subsample and averaged over subsamples; significant at p < 0.01. Any significant interaction
     is non-linear mixed; two or more main effects without interaction linear mixed; one main effect
     classical; none not selective. The code keeps neurons whose rate differs between the 300 ms before
@@ -218,8 +225,9 @@ claims:
     n: 6 sessions of monkey A and 10 of monkey H
   criterion: Stimulus axis from the regression before the last onset, applied to all bins, as M1 to
     M5. The label is the image shown, so on xY trials it switches at the last onset (Figure 3.ipynb).
-    "Close to 1" is read as within the registry's default 10% of 1, a peak AUROC of at least 0.9 between
-    the onset of an item and the next onset (600 ms for the last). Reproduced when in both monkeys decoding
+    "Close to 1" is read as within the registry's default 10% of 1, a peak AUROC of at least 0.9, rounded
+    to one decimal, between the onset of an item and the next onset (600 ms for the last). It is rounded
+    because the peaks of monkey H in Figure 3F, which the paper calls close to 1, lie at about 0.9. Reproduced when in both monkeys decoding
     is significant above chance throughout the four stimulus periods and the peak is at least 0.9 for
     each item; partially reproduced when it is significant for each item but a peak is below 0.9. The
     last item is also tested on xY trials alone. Variants V1 to V3.
@@ -559,7 +567,9 @@ claims:
   - fig3di-local-deviance
   criterion: Analysis of eye movements section. In the window of the significant velocity effect, widened
     by 100 ms on each side, local deviant trials with a mean velocity above the median of the standard
-    trials are removed. The paper compares trajectories by eye. Reproduced when in both monkeys, after
+    trials are removed. Rates for the neural data use the 50 ms moving window with 10 ms steps that the
+    Methods give for Figure S5; those of M1 for Figure 3 are shown as a variant. The paper compares
+    trajectories by eye. Reproduced when in both monkeys, after
     removal, local deviance decoding from the local axis is still significant above chance (M5) and
     both xY trajectories stay above both xx trajectories at the peak of local decoding; partially reproduced
     when in one. If the velocity effect has two clusters, the first is used, as the box in the figure.
@@ -645,8 +655,8 @@ claims:
     decoding performance of each variable are compared with those of 100 permutations of trials; p is
     the fraction of absolute permuted coefficients above the true one, corrected across subspaces by
     false discovery rate, and the ratio is the fraction of sites with p < 0.05. (b) Figure 3_supplement.ipynb,
-    where per site the variance of the coefficient over the ten training folds; the squared sum of the
-    variances over the sum of their squares, divided by the number of sites. The code takes the bin
+    which takes, per site, the variance of the coefficient over the ten training folds; the ratio is the
+    squared sum of the variances over the sum of their squares, divided by the number of sites. The code takes the bin
     of maximum local decoding for the global axis too, and swaps the labels of the stimulus and context
     axes; both are corrected here and shown as variants. Reproduced when under one reading all 16 values
     are within tolerance; partially reproduced when at least 8 are.
@@ -661,7 +671,9 @@ claims:
   - fig3di-local-deviance
   - fig3ej-global-deviance
   criterion: Figure S5 legend and Figure 3-supplement2.ipynb. The regression after the last onset with
-    the three pairwise products added, then decoding as in M1 to M5. In the code the products are formed
+    the three pairwise products added, then decoding as in M2 to M5. Rates use the 50 ms moving window
+    with 10 ms steps that the Methods give for Figure S5, also for the regression without interactions
+    it is compared with; the code's rates are variant V6, and its cluster threshold of 4 is V1. In the code the products are formed
     from 0 and 1 variables and 0 is then recoded to -1. The paper compares the curves by eye and states
     that "All three main effects persist". Reproduced when in both monkeys the three main effects are
     significant above chance and each peak AUROC differs by no more than 10% from that of the regression
@@ -845,7 +857,7 @@ claims:
     p: 0.05
     p_relation: <
     corrected: cluster-based, across time
-    n: 6 sessions of monkey A and 10 of monkey H
+    n: the sessions that share their stimulus pair with another session, number not given
   depends_on:
   - fig3ch-global-context
   criterion: Cross-validation and Random permutation test sections. Context axis of fig3ch-global-context.
@@ -854,7 +866,8 @@ claims:
     same and different image pairs, then over test sessions, and tested as in M5. Reproduced when in
     both monkeys the different-pair curve has a significant cluster above 0.5 within 0 to 1.8 s, before
     the last onset, since after it the block type is confounded with the frequent last item; partially
-    reproduced when in one monkey. The same-pair curve is reported. Variant V3.
+    reproduced when in one monkey. The same-pair curve is reported,
+    over the test sessions that have another session with their pair (code). Variant V3.
 - id: fig5-generalization-local-deviance
   statement: Population axes for local deviance from one session decoded it in other sessions, also
     when those used a different pair of images.
@@ -875,7 +888,7 @@ claims:
     p: 0.05
     p_relation: <
     corrected: cluster-based, across time
-    n: 6 sessions of monkey A and 10 of monkey H
+    n: the sessions that share their stimulus pair with another session, number not given
   depends_on:
   - fig3di-local-deviance
   criterion: Cross-validation and Random permutation test sections. Local axis of fig3di-local-deviance,
@@ -883,7 +896,8 @@ claims:
     to all test trials of every other session; the AUROC is averaged for each test session over its
     training sessions, separately for same and different image pairs, then over test sessions, and tested
     as in M5. Reproduced when in both monkeys the different-pair curve has a significant cluster above
-    0.5 after the last onset; partially reproduced when in one monkey. The same-pair curve is reported.
+    0.5 after the last onset; partially reproduced when in one monkey. The same-pair curve is reported,
+    over the test sessions that have another session with their pair (code).
     Variant V2.
 - id: fig5-generalization-global-deviance
   statement: Population axes for global deviance from one session decoded it in other sessions, also
@@ -905,7 +919,7 @@ claims:
     p: 0.05
     p_relation: <
     corrected: cluster-based, across time
-    n: 6 sessions of monkey A and 10 of monkey H
+    n: the sessions that share their stimulus pair with another session, number not given
   depends_on:
   - fig3ej-global-deviance
   criterion: Cross-validation and Random permutation test sections. Global axis of fig3ej-global-deviance,
@@ -913,7 +927,8 @@ claims:
     to all test trials of every other session; the AUROC is averaged for each test session over its
     training sessions, separately for same and different image pairs, then over test sessions, and tested
     as in M5. Reproduced when in both monkeys the different-pair curve has a significant cluster above
-    0.5 after the last onset; partially reproduced when in one monkey. The same-pair curve is reported.
+    0.5 after the last onset; partially reproduced when in one monkey. The same-pair curve is reported,
+    over the test sessions that have another session with their pair (code).
     Variant V2.
 - id: fig6b-deviance-decoder
   statement: In the control experiment, a decoder of local deviance trained on XXXY against XXXX separated,
@@ -974,8 +989,8 @@ claims:
     code) of XXXY against XXXX from the activity after the last stimulus, balanced, leaving out one
     image at a time (757 images), applied to all stimuli. The code keeps stimuli with a stimulus onset
     asynchrony of 0.6 s. AUROC of the predicted probability at the last item for XXXY against WXYZ.
-    Permutation test M5 with 100 shuffles at p < 0.01, as the figure states; the code's cluster threshold
-    of 1.96 is variant V1. Reproduced when there is a significant cluster above 0.5; not reproduced
+    Permutation test M5 with 100 shuffles at p < 0.01. The figure prints this level for panel B only;
+    the code applies it to this panel too. The code's cluster threshold of 1.96 is variant V1. Reproduced when there is a significant cluster above 0.5; not reproduced
     otherwise.
 - id: figs6-change-decoder
   statement: A decoder trained on change against repetition at the second and third items also separated
@@ -995,7 +1010,8 @@ claims:
   where: Figshare doi:10.6084/m9.figshare.24311929.v1
   criterion: Decoding of deviance or change in control data section and Figure 6.ipynb. As fig6b-deviance-decoder,
     but trained on alternations against repeats at the second item, and at the third after a change
-    at the second, with an intercept (code). The contrasts of Figure 6B and 6C are then computed on
+    at the second, with an intercept (code). The code leaves
+    out each of the 567 images at these positions in turn, not 757. The contrasts of Figure 6B and 6C are then computed on
     its output, with M5 at p < 0.01 (cluster threshold 3 in the code as well). Reproduced when XXXY
     against WXYZ has a significant cluster above 0.5 and XXXY against XXXX does too; partially reproduced
     when only the latter does.
@@ -1040,3 +1056,23 @@ claims:
     the same bins, at least one of the five lowest fires less to XXXY than to XXXX and at least one
     of the five highest fires more, each by an independent t test over trials at p < 0.01, the threshold
     of the single-channel tests in the Methods, since the paper gives none for this figure.
+checks:
+- date: 2026-12-22
+  kind: agent
+  model: claude-opus-5-6
+  ready: true
+  changes:
+  - Header, M1 and new variant V6. The Methods (Data preprocessing) compute the rates for Figures 6 and S5 with a 50 ms moving window in 10 ms steps; the file gave only the 25 ms bins with Gaussian smoothing. The code uses the latter for Figure S5C,D, now named as V6.
+  - figs5cd-interactions-main-effects. The criterion took the rates from M1. It now uses the Methods' rates for Figure S5, with V6 and V1 as variants; figs5cd-interactions-decoded uses the axes of this claim and follows it.
+  - figs5ab-deviance-without-eye-movements. The rates of the neural data were not stated. They are now those the Methods give for Figure S5, with the Figure 3 rates as a variant.
+  - fig5-generalization-context, fig5-generalization-local-deviance and fig5-generalization-global-deviance. The n of the same-pair test was given as 6 and 10 sessions. Monkey A had 4 pairs in 6 sessions, so some sessions have no other session with their pair, and the code leaves those out. The n and the criterion now say so.
+  - fig3af-stimulus-identity. The bound of 0.9 is this file's reading of "close to 1". The peaks of monkey H in Figure 3F lie at about 0.9, so the paper's own curve could have failed it by the third decimal. The peak is now rounded to one decimal.
+  - fig2d-selectivity-types. Added that the p values are corrected over the six effects as well as over neurons and sessions, as Figure 2.ipynb does.
+  - fig6c-deviance-not-adaptation. The criterion said the figure states p < 0.01. Figure 6 prints it for panel B only; for panel C the level comes from the code. Corrected in the criterion.
+  - figs6-change-decoder. Added that the code leaves out 567 images in turn for this decoder, where the criterion pointed to the 757 of the deviance decoder.
+  - participation-ratio. Reworded reading (b), whose sentence was incomplete; the method is unchanged.
+  - Header, O1. Added that Table S1, counted at its printed p values, does not give the percentages of the Results exactly (38% classical against 33%).
+  - Open. The percentages of the Results and of Table S1 cannot be reconciled from the paper, since the table rounds its p values and lists 66 neurons where the code prints 67. The expected values of fig2d-selectivity-types and fig2-selectivity-variables stay those of the Results.
+  - Open. The p of 0.01 recorded under statistics for fig6c-deviance-not-adaptation and figs6-change-decoder is not printed for those two panels (6C and S6B). It is the level printed on the neighbouring panels and used in the code.
+  - Open. The paper gives no test for several findings (fig3bg-serial-position, fig3bg-first-item-reactivation, figs3-last-item-incomplete-trials, fig3ej-biphasic, fig4ij-rare-xx-extra-deviation, fig6a-change-response-declines, fig6d-diverse-mua). Their decision rules, and the bounds for partial reproduction throughout, are this file's.
+  - Open. O1 to O6 of the header cannot be settled from the paper and stand as named readings.
