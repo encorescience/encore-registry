@@ -42,6 +42,8 @@
 #    the HMM step, are not given. The text calls it information about "high-speed head motion
 #    including vibrations". Readings: (a) the norm of the sample-to-sample change of the three
 #    axes, averaged in each step; (b) the standard deviation in each step of the norm of the axes.
+#    Fig. 1d and 1e plot the signal in m/s2 with a resting level near 0, so gravity is not in it and
+#    the plain norm of the axes is not a reading.
 #  - OPEN, DLC-low-likelihood: whether frames with a low likelihood were dropped or interpolated is
 #    not given. Readings: (a) all frames used as they are; (b) low-likelihood frames interpolated.
 #  - Where the dataset holds the paper's own state sequence, sensor signals or labels, those are
@@ -62,7 +64,10 @@
 # Inconsistencies in the paper that matter for a claim: the panel letters of the Fig. 7 legend (b
 # polar example, c to e vectors) differ from the image (e polar example, b to d vectors); this file
 # uses the legend's letters. In the image of Fig. 4f the thick arrow labelled 0.042 between AC and
-# VP points at VP, while the text and Fig. 4g have VP to AC as the stronger direction.
+# VP points at VP, while the text and Fig. 4g have VP to AC as the stronger direction; the thicker
+# arrow between AC and MD likewise points at MD, while the text and Fig. 4g have MD to AC. In the
+# image of Fig. 1g the colour key calls the Lo/Lo stretch (18 to 20 min) state 2 and the Hi/Lo
+# stretches state 1; the text, Table 2 and Figs. 2 and 3 have them the other way round, as here.
 schema_version: 2
 paper: doi:10.1038/s42003-024-06531-9
 claims:
@@ -92,7 +97,8 @@ claims:
     Likelihoods before and after relabelling are paired by frame (Fig. 1b) and, as segment means, by
     20-min segment (Fig. 1c), and compared with a Wilcoxon signed-rank test for nose and neck
     (Results, paragraph 1; Methods, Statistical analyses). Reproduced when the mean likelihood is
-    higher after relabelling and P < 0.01 in all four tests; partially reproduced when that holds
+    higher after relabelling, with P < 0.001 for both body parts over frames and P < 0.01 for both
+    over segments (Results, paragraph 1); partially reproduced when that holds
     for one body part or for one of the two units only. That the segment value is the mean over the
     segment's frames is not stated and is the reading taken from "mean likelihood".
 - id: tables12-example-hmm
@@ -230,10 +236,10 @@ claims:
   expected:
     quantity: mean output probability, state 2 emits Hi/Lo
     value: 0.74
-    tolerance: 0.074
+    tolerance: 0.04
   criterion: >-
     Mean over sessions of the output probabilities of the HMM (Methods), under the open readings of
-    the opening comment. The tolerance is 10%, wider than the printed SEM of 0.04. No test is
+    the opening comment. The tolerance is the printed SEM (Fig. 2 legend). No test is
     reported, so the pattern is judged on the means. Reproduced when the Hi/Lo value is within
     tolerance, Lo/Lo is the largest output of state 1, Hi/Lo is larger in state 2 than in states 1
     and 3, Hi/Hi is the second output of state 2 and the first or second of state 3, and Lo/Hi is
@@ -311,7 +317,7 @@ claims:
   expected:
   - quantity: mean share of time in HMM state 1
     value: 54
-    tolerance: 5.4
+    tolerance: 3
     unit: "%"
   - quantity: mean share of time in HMM state 2
     value: 15
@@ -323,8 +329,8 @@ claims:
     unit: "%"
   criterion: >-
     Share of each session's time in each Viterbi state (Methods, Hidden Markov model), under the
-    open readings of the opening comment, averaged over sessions. Tolerances are the larger of the
-    printed SEM (Fig. 3 legend) and 10%. Reproduced when all three means are within tolerance, the
+    open readings of the opening comment, averaged over sessions. Tolerances are the
+    printed SEM (Fig. 3 legend). Reproduced when all three means are within tolerance, the
     one-way ANOVA over the states has P < 0.05, and the three pairs differ at P < 0.01, as the lines
     of Fig. 3f mark (post hoc test not named; Tukey's test is the standard choice). Partially
     reproduced when the ANOVA and the order hold but a mean is outside tolerance.
@@ -352,9 +358,9 @@ claims:
     Band power as in the Methods (0.5-s epochs, FFT, mean of the spectrum in the band) per HMM state
     in VP, under the dB-order readings of the opening comment. The example comes from a single
     animal; the filled symbols of Fig. 4b and 4d place it among the sessions of 2172. Reproduced
-    when at least one session of 2172 shows DMN above exploration above sleep in both bands and with
-    a local maximum of the DMN spectrum between 40 and 60 Hz, as Fig. 4a shows. The number of all
-    sessions with this order is reported.
+    when at least one session of 2172 shows DMN above exploration above sleep in both bands. Whether
+    the DMN spectrum has a local maximum between 40 and 60 Hz, as in Fig. 4a, and the number of all
+    sessions with this order are reported, not judged.
 - id: fig4bc-gamma-dmn-sites
   statement: Gamma power (40-60 Hz) is higher during the DMN state than during exploration in VP, AC
     and MD.
@@ -657,17 +663,17 @@ claims:
     individual points for them. Reproduced when the mean over the sessions exceeds 80%. The
     percentage of the epochs pooled over sessions is a second reading of "across datasets".
 - id: fig7ab-md-example-cycle
-  statement: In MD, gamma activity tends to occur in the trough and the rising phase of the delta
-    cycle, with a preferred delta phase of about -π/4 in the example.
+  statement: In an example delta cycle recorded in MD, gamma activity tends to occur in the trough
+    and the rising phase, with a preferred delta phase of about -π/4.
   source: Results, paragraph on Fig. 7; Figure 7a and 7b (panel e in the image)
   quote: gamma activity tended to occur in the negativity/trough of the delta cycle and also during the
     rising phase ... For this delta cycle, the preferred angle occurred at a delta phase of about -π/4
   criterion: >-
     The delta cycle is a single unidentified example, so the finding is judged on the MD coupling of
     the sessions, computed as in fig7f-coupling-strength. Phase 0 is the delta peak and ±π the trough
-    (the Hilbert transform of the Methods), so the rising phase is -π to 0. Reproduced when, in the
-    DMN state, the circular mean over sessions of the MD preferred angle lies between -π and 0;
-    whether it is within π/4 of the example's -π/4 is reported. The paper prints -π/4 while the
+    (the Hilbert transform of the Methods), so the rising phase is -π to 0. The behavioural state of the
+    example is not given. Readings: (a) DMN, (b) exploration, (c) sleeping posture. Reproduced when
+    the circular mean over sessions of the MD preferred angle lies between -π and 0; whether it is within π/4 of the example's -π/4 is reported. The paper prints -π/4 while the
     vector drawn in the polar example points nearer to -π/3, so no tolerance is set on that value.
 - id: fig7f-coupling-area
   statement: Delta-gamma coupling is strongest in MD, intermediate in AC and weakest in VP.
@@ -759,3 +765,44 @@ claims:
     per phase and the whole recording filtered; the other readings are variants. Reproduced when no
     test reaches the threshold, not reproduced when one does. The circular medians are given either
     way.
+- id: discussion-coupling-strength-sleep-similar
+  statement: During sleeping posture delta-gamma coupling strength is similar across VP, MD and AC,
+    while during wakeful behaviours it differs between them.
+  source: Discussion, paragraph 3; Figure 7f
+  quote: While during sleeping posture, cross-frequency coupling strength and preferred angle were
+    similar across brain sites, we found significant differences during wakeful behaviours in terms
+    of coupling strength and phase preference
+  depends_on:
+  - fig7f-coupling-strength
+  criterion: >-
+    The part on the preferred angle is in fig7g-preferred-angle-wake and
+    fig7g-preferred-angle-sleep-no-difference. For strength the paper reports only the area by state
+    interaction of the two-way repeated-measures ANOVA (Results) and no test within a state, and
+    Fig. 7f marks no pair of areas. The main test is a one-way repeated-measures ANOVA over the
+    three areas within each state, the paper's ANOVA (Results; Methods, Statistical analyses) cut to
+    one state, at P < 0.05; pairwise comparisons with Tukey's test are a variant. This choice is an
+    assumption. Strength as in fig7f-coupling-strength, with gamma amplitude averaged per phase and
+    the whole recording filtered; the other readings are variants. Reproduced when the areas do not
+    differ in state 1 and differ in states 2 and 3; partially reproduced when they do not differ in
+    state 1 and differ in only one of the other two. The means of the three areas are given in each
+    state either way.
+checks:
+- date: 2026-12-22
+  kind: agent
+  model: claude-opus-5-6
+  ready: true
+  changes:
+  - Header, ACL-signal. Added that Fig. 1d and 1e plot the signal in m/s2 with a resting level near 0, which rules out the plain norm of the axes with gravity in it.
+  - Header, inconsistencies. Added two found in the images. In Fig. 4f the thicker AC-MD arrow points at MD, against the text and Fig. 4g; in Fig. 1g the colour key swaps states 1 and 2.
+  - fig1bc-relabelling-likelihood, criterion. The threshold was P < 0.01 for all four tests; the Results give P < 0.001 over frames and P < 0.01 over segments.
+  - fig2b-output-symbols, tolerance 0.074 to 0.04. The paper prints 0.74 ± 0.04 and the protocol uses the paper's own spread where there is one; no reason was given for the wider value.
+  - fig3f-time-in-states, tolerance of state 1 from 5.4 to 3. Same reason (54 ± 3%); the other two already had the printed SEM.
+  - fig4a-vp-example-spectrum, criterion. It required a local maximum at 40 to 60 Hz, which neither the statement nor the quoted sentence claims; now reported, not judged.
+  - fig7ab-md-example-cycle, statement. It made a general finding for MD of what the Results say of one representative delta cycle; now limited to the example.
+  - fig7ab-md-example-cycle, criterion. It fixed the DMN state, which the paper does not name for the example; the three states are now readings.
+  - discussion-coupling-strength-sleep-similar. Added. Discussion paragraph 3 states that coupling strength is similar across sites in sleeping posture and differs in wakeful behaviours, and no claim covered it.
+  - Checked without change. Figures 1 to 7 and the Reporting Summary were viewed on the publisher's site for the marked pairs, epoch counts, panel letters and animal symbols; the two MVGC files the Granger criteria cite say what the file says of them.
+  - Not settled. The HMM time step, the accelerometer signal and the treatment of low-likelihood frames are not in the paper, and every claim on HMM states rests on them unless the dataset holds the state sequence.
+  - Not settled. How band-limited Granger causality was computed, the unit of the Wilcoxon test of Fig. 4f, and how F tests were combined over sessions are not given; the readings stay in the criteria.
+  - Not settled. The Results and the Fig. 6 legend disagree on whether the bimodality test used all epochs or sleeping-posture epochs only; both are readings.
+  - Not settled. The post hoc tests of Figs. 2a, 3f, 4g and 7f are not named, and the paper reports no test within a state for the added claim.
