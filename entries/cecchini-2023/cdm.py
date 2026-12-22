@@ -98,6 +98,14 @@ def load():
     return d
 
 
+def floored(d):
+    """Trials whose movement onset is at the end of the second stimulus (within 3 ms), 183 ms before the GO signal,
+    and trials of blocks where more than a tenth are (behaviour.ipynb, tag finding-rt-floor)."""
+    trial = (d.RT + d.ev8 - d[["ev5", "ev7"]].max(axis=1)).abs() <= 3
+    share = trial[d.RT.notna()].groupby([d.subj, d.order]).mean()
+    return trial, pd.MultiIndex.from_frame(d[["subj", "order"]]).isin(share[share > .1].index)
+
+
 def episodes(d):
     e = d.groupby(["subj", "P", "nH", "ep"]).agg(
         order=("order", "first"), blk=("blk", "first"), dS=("dS", "first"), error=("error", "any"),
@@ -113,23 +121,24 @@ READINGS = [(h, r) for h in "ab" for r in "ab"]
 ADOPTED = ("a", "b")
 
 
-def learn_point(opt, dS, err, hard="a", error="a", count_from=0):
-    """Episodes before the rule is first met, or nan. 9 of the following 10, then 75% of the rest."""
+def learn_point(opt, dS, err, hard="a", error="a", rest=False):
+    """Episodes before the rule is first met, or nan. 9 of the following 10, then 75% of the rest. When no
+    episode is left after the 10 the paper does not say what holds; the rule is then met, or with `rest` not."""
     use = ~err if error == "b" else np.ones(len(opt), bool)
     easy = use & (dS > 0.011)
     ix = np.flatnonzero(easy if hard == "a" else use)
     for i in range(len(ix) - 9):
         w, r = ix[i:i + 10], ix[i + 10:]
         w, r = w[easy[w]], r[easy[r]]
-        if len(w) and opt[w].mean() >= 0.9 - 1e-9 and (len(r) == 0 or opt[r].mean() >= 0.75):
+        if len(w) and opt[w].mean() >= 0.9 - 1e-9 and (not rest if len(r) == 0 else opt[r].mean() >= 0.75):
             return float(ix[i])
     return np.nan
 
 
-def block_learning(e, reading):
+def block_learning(e, reading, rest=False):
     rows = []
     for (s, p, o), g in e.groupby(["subj", "P", "order"]):
-        t = learn_point(g.optimal.values, g.dS.values, g.error.values, *reading)
+        t = learn_point(g.optimal.values, g.dS.values, g.error.values, *reading, rest)
         rows.append((s, p, o, g.nH.iloc[0], g.blk.iloc[0], len(g), t))
     return pd.DataFrame(rows, columns="subj P order nH blk n tL".split())
 
@@ -188,11 +197,15 @@ TERMS = ["Intercept", "TE", "nH", "E", "dS", "L1", "TE:nH", "TE:L1", "nH:L1", "E
 BASE_TERMS = [0, 1, 2, 3, 4, 6]
 
 
-def design(q, learn, E="E_h", te0=1):
-    """Fixed effects L*E + L*dS + L*nH*TE. TE is reversed; the last trial is `te0`."""
+def design(q, learn, E="E_h", te0=1, standard=False):
+    """Fixed effects L*E + L*dS + L*nH*TE. TE is reversed; the last trial is `te0`. With `standard`, E and dS are
+    standardised over the trials used, the scale on which the RT coefficients of Table 2 are printed (shown in
+    behaviour.ipynb); this moves the L1 and intercept rows to the mean episode and dS and changes no slope test."""
     L = q.subj.isin(learn).values.astype(float)
     te = (q.nH + 1 - q.TE + te0).values.astype(float)
     nH, dS, ep = q.nH.values.astype(float), q.dS.values, q[E].values / 100.0
+    if standard:
+        dS, ep = (dS - dS.mean()) / dS.std(), (ep - ep.mean()) / ep.std()
     one = np.ones(len(q))
     X = np.c_[one, te, nH, ep, dS, L, te * nH, te * L, nH * L, ep * L, dS * L, te * nH * L]
     return X, np.c_[one, ep], pd.factorize(q.subj)[0]

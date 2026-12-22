@@ -14,10 +14,15 @@ import model as mo
 
 BETAS = np.round(np.arange(.003, .1, .003), 3)
 KS = np.round(np.arange(0, 3.01, .1), 1)
+# scaling: alpha fixed at -0.018 (2.5.1) on stimuli centred on 0.5 or as shown, or alpha tied to beta as in the code
+SCALINGS = {"centred": dict(centred=True, tied=False), "as shown": dict(centred=False, tied=False),
+            "centred, alpha tied": dict(centred=True, tied=True), "as shown, alpha tied": dict(centred=False, tied=True)}
 SIM = dict(scaling=("centred", "as shown"), shift=(1000, 200), reward=("code", "text"))
 PICK = dict(unlearned=("above", "out"), unit=("episodes", "frac"), kmax=(3.0, 2.5))
 SIM0, PICK0 = tuple(v[0] for v in SIM.values()), tuple(v[0] for v in PICK.values())
 ALL_SIM, ALL_PICK = list(product(*SIM.values())), list(product(*PICK.values()))
+# the same with alpha tied to beta; run apart, with a generator of their own
+TIED_SIM = list(product(tuple(SCALINGS)[2:], SIM["shift"], SIM["reward"]))
 ONE_OFF = [r for r in ALL_SIM if sum(a != b for a, b in zip(r, SIM0)) <= 1]
 MEASURES = ["RT", "PFi", "tL"]
 pool = ThreadPoolExecutor(4)
@@ -35,7 +40,8 @@ def fit(targets, stim, blk, readings, claim, add=0):
     """Rows of best fits, one per participant, simulation reading and way of picking k. `targets` is a dict of
     cdm.fit_targets by participant; every simulation has its own generator spawned from the claim's seed."""
     rng = np.random.default_rng(cdm.seed(claim, add))
-    grids = {c: mo.rt_grid(rng, pool, *stim[0], mo.TAUS, BETAS, c == "centred") for c in dict.fromkeys(r[0] for r in readings)}
+    grids = {c: mo.rt_grid(rng, pool, *stim[0], mo.TAUS, BETAS, **SCALINGS[c])
+             for c in dict.fromkeys(r[0] for r in readings)}
     done, rows = {}, []
     for (s, t), (scaling, shift, reward) in product(targets.items(), readings):
         if (s, scaling, shift) not in done:
@@ -43,7 +49,8 @@ def fit(targets, stim, blk, readings, claim, add=0):
         a = done[s, scaling, shift]
         key = (scaling, reward, a["tau"], a["beta"], tuple(t["phi0"]))
         if key not in done:
-            done[key] = mo.learning_grid(rng, pool, *stim[blk], a["tau"], a["beta"], t["phi0"], KS, scaling == "centred", reward)
+            done[key] = mo.learning_grid(rng, pool, *stim[blk], a["tau"], a["beta"], t["phi0"], KS,
+                                         reward=reward, **SCALINGS[scaling])
         for pick in ALL_PICK:
             b = mo.fit_k(t["pf5"], t["tl"], done[key], *pick)
             rows.append(dict(subj=s, sim=(scaling, shift, reward), pick=pick, tau=a["tau"], beta=a["beta"], k=b["k"],
