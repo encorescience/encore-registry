@@ -56,7 +56,7 @@ of four monkeys before and after training in working memory tasks.
 | principal-superior-si-pre | Blocked: metadata insufficient |
 | fig11-rate-principal-superior-post | Blocked: metadata insufficient |
 | superior-lateral-selectivity-unchanged | Blocked: metadata insufficient |
-| shape-no-region-difference-trained | Blocked: data missing |
+| shape-no-region-difference-trained | Partially reproduced |
 | recruitment-ventral-delay | Reproduced |
 
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the reasoning
@@ -65,12 +65,17 @@ and the differences from the paper's method.
 The paper leaves open how a responsive neuron is defined, how unstable recordings are cut, and what
 the percentages are taken over. The notebook runs every reading the claims file names. The data set
 also holds the authors' own lists of responsive neurons. With them most percentages match the paper;
-they are shown beside each claim and do not decide outcomes.
+they are shown beside each claim and do not decide outcomes. Seven claims that are partially or not
+reproduced here would be reproduced with them, so those shortfalls reflect a test the paper does not specify
+more than a conflict with the data. A claim counts as reproduced when one combination of readings matches.
+The notebook's summary gives the number of matching combinations for each claim, and five outcomes
+(spatial-incidence-pre, fig5a-spatial-si-pre, fig9-selective-proportions-decline, fig8-delay-rate-post and
+recruitment-ventral-delay) depend on the reading.
 
 Checks made on the data: counts of neurons by monkey, stage and area; the timing of trials; the
 stored rates against the spike times; selectivity before and after stimulus onset, to show that
-spikes and events share a clock; duplicated units; and the authors' lists against the paper's
-counts.
+spikes and events share a clock; duplicated units; trials without a reward time; the share of simulated
+neurons without a response that each test selects; and the authors' lists against the paper's counts.
 
 - `reproduce_meyer_2011.ipynb`: the analysis, one to two minutes, about half of it streaming the files.
 - `pfc3.py`: loading, the measures of each neuron, and the grid of readings. Other notebooks on this data

@@ -15,12 +15,15 @@ Where each parameter comes from
   Results, "Visual responses", paragraph 1). Readings resp-any, resp-pooled, resp-best: claims file.
 - Selective: one-way ANOVA over nine locations or eight shapes, p < 0.05; SI = (Max - Min)/(Max +
   Min) of the mean rates per stimulus (Methods, "Data analysis").
+- Correct trials only (Methods, "Only trials that resulted in correct behavioral responses to the
+  task are presented in this paper"). ASSUMPTION: every trial in the files is a correct one, since no
+  field gives the outcome of a trial.
 - stable-cut: ANOVA of the fixation rate over successive blocks, p < 0.05, then the longest run of
   blocks without an effect (claims file, opening comment). The size of a block is not in the paper.
   ASSUMPTION: a block is as many successive correct trials as the set has stimuli, about one
   presentation of each; blocks of twice that size are the variant "cut2".
 - A neuron recorded with two sets of one kind: the first set is used (standard choice; about 90
-  neurons of 2446). Extra shapes of the sets FEATURE10 and FEATURE20 are left out ("eight shapes").
+  neurons of 2446). `Data(keep="last")` uses the last one instead. Extra shapes of the sets FEATURE10 and FEATURE20 are left out ("eight shapes").
 """
 import io
 import itertools
@@ -82,8 +85,10 @@ def _parse(item):
     """One MATLAB file: per trial, times and spike counts in the epochs."""
     name, blob = item
     mat = sio.loadmat(io.BytesIO(blob), squeeze_me=True, struct_as_record=False)
-    out = dict(file=name, key=name[:-4].upper(), rows=None)
+    out = dict(file=name, key=name[:-4].upper(), rows=None, note="")
     data = mat.get("MatData")
+    if "err_log" in mat:
+        out["note"] = "; ".join(str(getattr(e, "err", e)) for e in np.atleast_1d(mat["err_log"]))
     if not hasattr(data, "_fieldnames"):
         return out
     rows = []
@@ -116,12 +121,12 @@ def _members():
 
 
 def load_trials(processes=4):
-    """All trials of all files (about 40 s), and the names of files without trials."""
-    keys, arrays, empty = [], [], []
+    """All trials of all files (about 40 s), and the files without trials with the text they hold."""
+    keys, arrays, empty = [], [], {}
     with Pool(processes, initializer=_quiet) as pool:
         for o in pool.imap(_parse, _members(), chunksize=20):
             if o["rows"] is None:
-                empty.append(o["file"])
+                empty[o["file"]] = o["note"]
             else:
                 keys.append(o["key"])
                 arrays.append(o["rows"])
@@ -226,6 +231,18 @@ def measure_files(trials, listed, stabs=("cut", "all", "cut2"), processes=4):
     return m.join(listed[["neuron", "Neuron", "monkey", "session", "stage", "kind", "loc", "task"]], on="key")
 
 
+def without_response(trials, listed, rng):
+    """The trials of the listed files with Poisson spike counts at each file's mean fixation rate.
+
+    Such neurons respond to nothing, so the share a responsiveness test selects is its false-positive rate.
+    """
+    t = trials[trials.key.isin(listed.key)].copy()
+    rate = t.groupby("key", observed=True).n_f.transform("mean").to_numpy(float)
+    for col, seconds in (("n_f", 1.0), ("n_c", EPOCHS["c"]), ("n_d", EPOCHS["d"]), ("n_e", EPOCHS["e"])):
+        t[col] = rng.poisson(rate * seconds).astype(float)
+    return t
+
+
 def pool_sessions(trials, listed):
     """All units of a session summed, for the sets listed for it: one record per session and area.
 
@@ -247,14 +264,14 @@ def pool_sessions(trials, listed):
     return g, rows
 
 
-def neuron_table(files, listed, stab):
-    """One row per listed neuron, the first set of each kind side by side (columns sp_..., fe_...)."""
+def neuron_table(files, listed, stab, keep="first"):
+    """One row per listed neuron, the first (or last) set of each kind side by side (columns sp_..., fe_...)."""
     areas = listed.groupby("neuron").area.agg(lambda x: "+".join(sorted(set(x))))
     base = listed.drop_duplicates("neuron").set_index("neuron")[["Neuron", "monkey", "session", "stage"]]
     base["area"] = areas
     f = files[(files.stab == stab) & files.classes.notna()].sort_values("key")
     for kind in ("sp", "fe"):
-        g = f[f.kind == kind].drop_duplicates("neuron").set_index("neuron")
+        g = f[f.kind == kind].drop_duplicates("neuron", keep=keep).set_index("neuron")
         base = base.join(g.drop(columns=["stab", "Neuron", "monkey", "session", "stage", "kind"]).add_prefix(kind + "_"))
         base[kind] = base[kind + "_c_p"].notna()
     return base
@@ -300,9 +317,9 @@ class Data:
     `resp` may also be "list": the neurons in the data set's own CUE and DELAY lists.
     """
 
-    def __init__(self, files, listed, lists):
-        self.tables = {s: neuron_table(files, listed, s) for s in ("cut", "all", "cut2")}
-        self.lists, self.cache = lists, {}
+    def __init__(self, files, listed, lists, keep="first"):
+        self.tables = {s: neuron_table(files, listed, s, keep) for s in ("cut", "all", "cut2")}
+        self.lists, self.cache, self.names = lists, {}, {}
 
     def table(self, c):
         k = (c["stab"], c["resp"], c["count"], c["delay"], c["area"])
@@ -326,15 +343,27 @@ class Data:
 
     def group(self, c, stage, area=None, monkeys=None):
         """Neurons of a stage and area. Before training, pre-same keeps EL and AD unless told otherwise."""
-        t = self.table(c)
-        t = t[t.stage == stage]
-        if area:
-            t = t[t.area == area]
-        return t[t.monkey.isin(monkeys)] if monkeys else t
+        k = (c["stab"], c["resp"], c["count"], c["delay"], c["area"], stage, area, tuple(monkeys or ()))
+        if k not in self.cache:
+            t = self.table(c)
+            keep = t.stage == stage
+            if area:
+                keep &= t.area == area
+            if monkeys:
+                keep &= t.monkey.isin(monkeys)
+            self.cache[k] = t[keep]
+            self.names[id(self.cache[k])] = k
+        return self.cache[k]
 
     def base(self, t, c, e, s):
         """Neurons a selectivity share or mean SI is taken over: responsive, and recorded with set s."""
-        return t[t[s] & (t[e + "_resp"] if c["base"] == "either" else t[f"{s}_{e}_resp"])]
+        k = (self.names.get(id(t)), c["base"], e, s)  # selections made by group() are kept, others are not
+        if k in self.cache:
+            return self.cache[k]
+        out = t[t[s] & (t[e + "_resp"] if c["base"] == "either" else t[f"{s}_{e}_resp"])]
+        if k[0]:
+            self.cache[k] = out
+        return out
 
 
 def pct(k, n):
