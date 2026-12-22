@@ -7,7 +7,7 @@
 #
 # Text read: the version of record, as a text extraction of the publisher's PDF, with the PDF.
 # The extraction prints "<", ">", "=", "+/-" and Greek letters as a replacement glyph. They were
-# read from rendered PDF pages 3 to 9, and quotes are cut around them. The paper refers to no
+# read from rendered PDF pages 2 to 9, and quotes are cut around them. The paper refers to no
 # supplement.
 #
 # Code read: none. The paper links no analysis code of its own. It names MClust 3.5
@@ -26,7 +26,8 @@
 # R-493 (166 days, Fig. 8, auditory playback).
 #
 # Methods shared by the criteria, all from the Methods:
-# - Spike detection (Spike sorting). Threshold mean +/- 4 SD, per channel and session; 22-point
+# - Spike detection (Spike sorting). Threshold mean + 4 SD (printed with a plus sign,
+#   PDF page 2), per channel and session; 22-point
 #   (about 1 ms) waveforms for clustering, 64-point waveforms for display and analysis. Features
 #   per channel are energy, derivative of energy and first principal component (12 dimensions).
 # - Cluster quality (Spike sorting). L-ratio < 0.1, isolation distance > 16, fewer than 1%
@@ -206,8 +207,10 @@ claims:
     neither the time of the burst nor a measure of capture, so the claim is judged on the raw
     traces as the figure does. Take bursts of the identified HVCRA that contain at least four
     spikes, overlay the sorted spike times on the raw channels of its tetrode, and look for
-    threshold crossings (mean +/- 4 SD, Methods, Spike sorting) with the unit's waveform that are
-    not assigned to it. Reproduced when at least one such burst exists in which every crossing with
+    threshold crossings (mean + 4 SD, Methods, Spike sorting) with the unit's waveform that are
+    not assigned to it. The paper does not say whether the threshold is applied to the trace as
+    drawn or inverted, and the spikes drawn have a larger negative peak, so crossings of either
+    sign are examined. Reproduced when at least one such burst exists in which every crossing with
     that waveform is assigned to the unit; the number of bursts examined and the number complete
     are given. The burst definition is open, with the readings of results-hvcra-burst-rate.
 - id: results-hvcra-burst-rate
@@ -234,9 +237,12 @@ claims:
     spread, because a spread of 121 Hz would accept almost any burst definition. The paper gives
     no definition of a burst, no formula for the rate, and does not name the spread. Nothing in
     the Methods or legends fixes the maximum interspike interval of a burst; the only guides are
-    the examples, four spikes about 4 to 5 ms apart in Fig. 4, and the HVCRA spikes of Fig. 3A.
-    The readings run are a burst of at least two spikes with every interval at most (a) 5 ms, as
-    in Fig. 4, or (b) 10 ms, a common choice that is not the paper's. The rate is (i) the number
+    the examples, four spikes 3.9 to 4.9 ms apart in Fig. 4, which the legend calls a burst, and
+    the last four HVCRA spikes of Fig. 3A, 7 to 9 ms apart, which it does not. The readings run
+    are a burst of at least two spikes with every interval at most (a) 5 ms, which holds the burst
+    of Fig. 4, or (b) 10 ms, which also holds the spikes of Fig. 3A. Both limits are choices of
+    this file guided by those figures. Under (a) no rate can be below 200 Hz, which sits poorly
+    with a spread of 121 Hz around 248 Hz. The rate is (i) the number
     of intervals over the burst duration, or (ii) the reciprocal of each interval. The value is
     taken over (1) all bursts or intervals pooled, or (2) units. The spread is the SD, since the
     value is printed with +/-, though the Methods say medians with interquartile range are used
@@ -286,11 +292,12 @@ claims:
     that follow a spontaneous spike of the unit by at most 1.5 ms (Methods, Recording and
     electrical stimulation). In these and in the other stimuli of the session, count the trials
     with a spike of the unit at its antidromic latency. The width of the latency window is not
-    given; the readings are the mean latency (a) +/- 3 SD of the unit's latencies and (b) +/- the
-    shaded band of Fig. 5, about 1.6 ms. The paper gives no test or proportion and
-    shows six overlaid traces with no spike in the band. Reproduced when, under both windows,
-    antidromic spikes are present in most non-collision trials ("reliably", Fig. 5 legend) and
-    absent in every collision trial; partially reproduced when they are present in some collision
+    given; the windows are the mean latency (a) +/- 1.6 ms, half the width of the shaded band of
+    Fig. 5, and (b) +/- 3 SD of the unit's latencies, a standard choice of this file that is not
+    in the paper. The paper gives no test or proportion and
+    shows six overlaid traces with no spike in the band. "Most" is this file's reading of "reliably" (Fig. 5 legend). Reproduced
+    when, under both windows, antidromic spikes are present in most non-collision trials and
+    absent in every collision trial; if the windows disagree, (a) is the one the paper supports; partially reproduced when they are present in some collision
     trials but in a smaller proportion than without a preceding spike.
 - id: results-latency-hvcx
   statement: >-
@@ -405,15 +412,18 @@ claims:
     tolerance: 12.09
   criterion: >-
     Bird R-161, age 150 days, the HVCRA of Fig. 6. L-ratio and isolation distance as in the papers
-    the Methods cite (Schmitzer-Torbert et al. 2005; Harris et al. 2001), from the Mahalanobis
+    the Methods cite (Harris et al. 2001; Jackson et al. 2006; Schmitzer-Torbert et al. 2005), from the Mahalanobis
     distances of all other detected events of the tetrode to the cluster. The tolerance of the
     L-ratio is its rounding, as it is printed to one digit. The Methods list 12 features (energy,
-    derivative of energy and first principal component of each channel) but do not say which enter
-    the two measures. The readings are (a) all 12, and (b) the energy and first principal
-    component of each channel, without the derivative. Whether the principal component is taken on energy-normalised waveforms, as MClust offers, is also not said; both
-    are run. Reproduced when both values match under one reading. Partially reproduced when they do
-    not but the cluster passes the paper's cut-offs (L-ratio < 0.1, isolation distance > 16) under
-    every reading.
+    derivative of energy and first principal component of each channel) and
+    the Fig. 6 legend speaks of "the 12 parameters used to sort spikes", so both measures are
+    computed on all 12 (nine on the tetrode with three recorded channels). The paper does not say
+    outright that all of them enter the measures, nor how the waveforms are scaled before the
+    principal component is taken. The readings are the component of the waveforms (a) as recorded
+    and (b) normalised by their energy. A smaller feature set may be shown as a variant, which
+    does not decide the outcome, as the paper names none. Reproduced when both values match under
+    one reading. Partially reproduced when they do not but the cluster passes the paper's cut-offs
+    (L-ratio < 0.1, isolation distance > 16) under every reading.
 - id: fig6c-waveforms-similar
   statement: >-
     Antidromic and spontaneous waveforms of the identified unit are very similar, with a slight
@@ -483,7 +493,8 @@ claims:
   criterion: >-
     Bird O-37, age 49 days (Fig. 7 legend). Latencies as in Methods, Identification of clustered
     antidromic single units, over the stimuli of Area X, with the trial readings of
-    fig5a-example-latency. The colours of Fig. 7A place the first two units on tetrode 2 and the
+    fig5a-example-latency. The three units pass the cluster criteria (Results, Simultaneous
+    recording of multiple projection neurons). The colours of Fig. 7A place the first two units on tetrode 2 and the
     third on tetrode 3. The paper does not define a population burst or give the time of the
     window. For the burst part, search the stimulation-free recording for windows of 1.2 s, the
     length in the legend, in which all three HVCX units and other units fire; the figure is an
@@ -503,8 +514,12 @@ claims:
     analyses). The paper gives no response measure or test. The readings are (a) the highest peak
     of the smoothed histogram, which is what sets A3 apart in the figure, and (b) the mean firing
     rate during the stimulus. Reproduced when the unit's value for BOS exceeds that for each of the
-    other three under both; when they disagree, (a) is the reading the figure supports. The paper
-    does not say how the unit is numbered, so the unit is found by its raster.
+    other three under both; when they disagree, (a) is the reading the figure supports. The paper does not say how the unit is
+    numbered. It is a unit not identified as a projection neuron, in the session of the HVCX, and
+    its waveform is drawn on four channels (Fig. 8E) where that of the HVCX is drawn on three
+    (Fig. 8F). Among the units that fit, it is found by its raster (Fig. 8, A2 to D2). This picks
+    the unit partly by the response under test, so the number of candidate units and how many of
+    them prefer BOS are reported.
 - id: fig8-hvcx-precise-to-bos
   statement: >-
     An HVCX fires precisely, at the same times, across repeated playbacks of the bird's own song.
@@ -518,9 +533,9 @@ claims:
     shows it by spikes aligned across trials (A4) and sharp peaks in the 5-ms histogram (A5, the
     highest reaching about 0.6). Judged as the figure shows it. Reproduced when the histogram for
     BOS has at least one peak in which spikes fall in the same 5-ms window in at least half of the
-    15 trials, and its highest peak exceeds the highest for silence (D5). The threshold of half the
-    trials is read from A5, where the highest peak is about 0.6 on an axis labelled probability of
-    firing.
+    15 trials, and its highest peak exceeds the highest for silence (D5). The paper gives no threshold. Half of the
+    trials is this file's choice, guided by A5, where the highest peak is about 0.6 on an axis
+    labelled probability of firing, so the outcome rests on an assumption.
 - id: fig9ab-active-in-population-bursts
   statement: >-
     Both HVCX and HVCRA units fire within population bursts of HVC under anesthesia (example
@@ -534,7 +549,9 @@ claims:
   criterion: >-
     The paper names neither the birds nor the times of the examples and does not define a
     population burst; Fig. 9 marks as within a burst the spikes of units on several tetrodes that
-    fire together for some tens of ms. No threshold can be taken from the paper. As the figure
+    fire together for some tens of ms. No threshold can be taken from the paper, so the
+    window and the number of tetrodes below are read from the two panels and the outcome rests on
+    an assumption. As the figure
     shows examples, the claim is judged by finding them. In the recordings of the final sample,
     between stimulation epochs, look for windows of at most 100 ms (panel A spans about 100 ms and
     panel B about 70 ms, by their 10-ms scale bars) in which the projection unit and units on at least three of the four
@@ -578,8 +595,11 @@ claims:
     neuron's or (ii) the other unit's ("one of the spike trains"). The shuffle is (1) a single one
     per pair or (2) the mean of many; the paper gives no number, and 100 with a fixed seed is a
     choice of this file. Pairs of two projection neurons are included, as the Methods say "all
-    other neurons". Reproduced when, under every reading, P < 0.05 and the median recorded
-    probability exceeds the shuffled one. The number of pairs and whether P is below the paper's
+    other neurons". Reproduced when P < 0.05 and the median
+    recorded probability exceeds the shuffled one under every reading. When the readings give
+    different outcomes, the author adopts the one the paper best supports, as an assumption, or
+    blocks the claim as methods_underspecified, with every result shown (protocol, Reader,
+    step 3). The number of pairs and whether P is below the paper's
     1.5e-6 are reported, and a count outside tolerance is a deviation of the sample that does not
     by itself decide the claim. The legend of Fig. 9 gives P < 0.005 for the same test.
 - id: fig9d-hvcra-conditional-probability
@@ -635,7 +655,27 @@ claims:
     are taken as medians and their upper lines as the upper quartile, since the Methods say all
     measures of central tendency are medians with interquartile range except where noted and the
     legend notes nothing else; the mean is shown as a variant. Tolerances are 10%, or 0.001 for the
-    shuffled bars, which is about the width of the line they are drawn with. The upper lines reach
+    shuffled bars, since their outline is 0.8 points wide, about 0.0017 on the axis, and the
+    height cannot be read more finely than about half of that. The upper lines reach
     about 0.118 (HVCX) and 0.112 (HVCRA) for the recorded data and are reported for comparison,
     not required. Reproduced when all four values match under one reading; partially reproduced
     when both recorded values do.
+checks:
+- date: "2026-12-22"
+  kind: agent
+  model: claude-opus-5-6
+  ready: true
+  changes:
+  - Header and fig4-hvcra-burst-captured. The spike threshold was given as mean +/- 4 SD; the PDF (page 2, Methods, Spike sorting) prints mean + 4 SD. Corrected, and the polarity of the trace, which the paper leaves open, is named. The header now says page 2 was also read as rendered.
+  - results-hvcra-burst-rate. The 10 ms limit was called a common choice with no basis in the paper. The spike marks of Fig. 4B (3.9 to 4.9 ms apart) and Fig. 3B (last four 7 to 9 ms apart) were measured in the PDF and both limits are now tied to them and marked as choices of this file. Noted that a 5 ms limit allows no rate below 200 Hz.
+  - fig5b-collision. The window of 3 SD is not in the paper and is now marked as a choice of this file; the shaded band of Fig. 5 is put first and decides if the two disagree. "Most" is marked as a reading of "reliably".
+  - fig6ab-hvcra-cluster-isolated. Removed the reading without the derivative of energy, which nothing in the paper suggests; the Fig. 6 legend says 12 parameters were used to sort spikes. It may be shown only as a variant. Added the third paper the Methods cite for the measures (Jackson et al. 2006) and the nine features of the three-channel tetrode.
+  - fig7-three-hvcx-simultaneous. Added that the three units passed the cluster criteria, as the Results state.
+  - fig8-unit-prefers-bos. The unit was to be found by its raster alone, which selects on the response under test. Added what Fig. 8, E and F, shows of the units' channels, and a report of the number of candidates.
+  - fig8-hvcx-precise-to-bos and fig9ab-active-in-population-bursts. The thresholds are read from figures and not stated in the paper; the criteria now say that the outcome rests on an assumption.
+  - fig9c-hvcx-conditional-probability (and fig9d-hvcra-conditional-probability, which uses its rule). The criterion did not say what happens when readings disagree; the protocol's rule was added.
+  - fig9cd-probability-values. The reason for the 0.001 tolerance was wrong, as the outline of the bars is about 0.0017 wide on the axis, not 0.001. Reason corrected, value kept. The four bar heights were measured again in the PDF (0.0345, 0.0080, 0.0269, 0.0063) and agree with the expected values.
+  - Checked by reading, no change. The checker does not find P < 1.5e-6 and P < 2.1e-7 because the text extraction loses the signs; the PDF (page 9, Results) prints both as recorded.
+  - Not settled. The paper defines neither a burst of a single unit nor a population burst, and does not say which form of the conditional probability, which shuffled train or how many shuffles were used. The readings are named in the criteria.
+  - Not settled. The paper does not list the 12 units and 12 sessions of the final sample, and gives two stimulation currents for the unit of Fig. 5A (110 uA in the Results, 42 uA in the legend).
+  - Not given a claim. The Methods remark that units identified with collisions had variabilities of up to 119 us serves to set the 125 us cut-off, and its value is tested in fig5a-example-latency. The subclusters seen in some dimensions are "data not shown".
