@@ -1,0 +1,366 @@
+# Claims for Chin et al. (2025), "EEG Sonification improves sleep staging performance in novice
+# stagers" (PLOS ONE, doi:10.1371/journal.pone.0329711), whose data are in DRYAD:3bk3j9kz0.
+# Written by an agent (model "claude-opus-5-6", Claude Code, runner "GitHub Actions"), 2026-12-22,
+# protocol as stated in docs/protocol.md.
+#
+# Text read: the version of record, full text (Europe PMC, PMC12425293, open access JATS), with
+# Methods, Table 1 and the figure legends. The only supplementary file supplied (s001) is a
+# reviewer's comments, with no methods or results. The authors' published response to the reviewers,
+# in the same JATS file, was read too. There was no PDF, so the figures were not seen; no value here
+# is read from a plot.
+#
+# Other sources read:
+# - The preregistration the paper cites (https://osf.io/2xz5e), called "the preregistration" below.
+#   The Methods (section 2, paragraph 1) say the analysis followed it, except that the number of
+#   transitions between epochs was not analysed.
+# - The code of the online task the paper links to (https://github.com/nathanww/SoundspindleExperiment),
+#   file sleepstagingtest_java.js at commit 8a76af0 (2024-03-13, the last one before recruitment ended
+#   on 2024-03-18), called "the task code" below. It runs the task and has no statistical analysis.
+#   Later commits (November 2024) add other blocks.
+# - Not read: the analysis code. The Data Availability statement puts it in the Dryad deposit with the
+#   data, and a reader does not open the dataset's files. Where a criterion below names a detail as
+#   open and that code settles it, the code's choice is the paper's (docs/protocol.md, Reader, step 2).
+#
+# Data the paper used: 40 participants (24 male, 15 female, 1 non-binary; age 24 +/- 3.11 years) with
+# some sleep staging experience, who each completed an online task within subjects. Per participant,
+# a practice block of 20 epochs with sound, repeated until correct, then two test blocks of 30 epochs
+# of 30 s each, every epoch shown once, one block with the O1 EEG played as sound and one without,
+# order counterbalanced. Epochs come from healthy sleepers in ISRUC-SLEEP and were staged alike by
+# both of its scorers. Variables: the participant's stage, the correct stage and the time per epoch;
+# six NASA Task Load Index (TLX) scales after each test block; age, sex, polysomnograms staged in the
+# past year (five categories); and final questions on the usefulness of the sound. In the task code
+# the stages are 0 wake, 1 N1, 2 N2, 3 N3 and 5 REM, and time is in seconds from the display of the
+# epoch to the key that stages it, including any time on the epochs before and after. Its test blocks
+# hold 6, 2, 11, 6 and 5 epochs (block 1) and 7, 1, 8, 7 and 7 epochs (block 2) of W, N1, N2, N3, REM.
+#
+# Choices common to the criteria:
+# - Threshold. The paper states no alpha. 0.05, the usual level, is used; it agrees with every call the
+#   paper makes (its smallest p called not significant is 0.11, its largest called significant 0.01).
+# - Sidedness. Not stated. Tests are two-sided: the Results ask whether the blocks "differ", and the
+#   p-values printed with the t values of Figure 4 are two-sided.
+# - Wilcoxon signed-rank test. The paper does not say how p was computed or how zero differences were
+#   treated. The readings, called the Wilcoxon readings below, are (W1) exact p, zeros dropped;
+#   (W2) normal approximation, zeros dropped; (W3) normal approximation, zeros kept in the ranking
+#   (Pratt). When zeros or ties rule out the usual exact table, W1 is computed over all sign
+#   assignments. The form matters in small groups: with 5 pairs an exact two-sided p cannot be
+#   below 0.0625, and with 3 pairs it cannot be below 0.25.
+# - No correction for multiple comparisons is mentioned, so none is applied.
+# - Where a method has several readings, all are run and the outcome is the one they all give; if they
+#   differ, docs/protocol.md (Reader, step 3) says how the author proceeds.
+#
+# Reported in the Methods without a result, so no claim is made: the time needed to identify Wake and N2
+# (section 2.4, last paragraph, which excludes 3 participants with no correct Wake epoch in a block).
+schema_version: 2
+paper: doi:10.1371/journal.pone.0329711
+claims:
+- id: table1-experience-groups
+  statement: Of the 40 participants, 14 had staged 1-10 polysomnograms in the past year, 8 had staged
+    11-20, 10 had staged 21-40, 5 had staged 41-80 and 3 had staged more than 80.
+  source: Table 1; Methods 2.1, paragraph 3
+  inferred: The counts are given only in Table 1; the text of Methods 2.1 cites the table without
+    stating them.
+  expected:
+  - quantity: participants with 1-10 polysomnograms staged in the past year
+    value: 14
+    tolerance: 1.4
+    unit: participants
+  - quantity: participants with 11-20
+    value: 8
+    tolerance: 0.8
+    unit: participants
+  - quantity: participants with 21-40
+    value: 10
+    tolerance: 1
+    unit: participants
+  - quantity: participants with 41-80
+    value: 5
+    tolerance: 0.5
+    unit: participants
+  - quantity: participants with more than 80
+    value: 3
+    tolerance: 0.3
+    unit: participants
+- id: kappa-no-overall-effect
+  statement: Across all participants, sleep staging accuracy (Cohen's kappa against the ISRUC-SLEEP
+    stages) did not differ significantly between the sound and no-sound blocks.
+  source: Results 3.1, paragraph 1
+  quote: We found no significant difference between sleep staging performance in the sound and no-sound
+    block [Wilcoxon signed-rank test, p = 0.21], and therefore no support for H1.
+  statistics:
+  - test: Wilcoxon signed-rank test
+    p: 0.21
+    n: 40 participants
+  criterion: A claim of absence, judged on the paper's test. For each participant and test block, Cohen's
+    kappa between the participant's stages and the correct stages over the block's epochs (Methods 2.4,
+    paragraph 2), the correct stage being the one given by the ISRUC stagers (Methods 2.4, paragraph
+    1). The practice block is not used (Methods 2.4, paragraph 1, compares the sound and no-sound
+    blocks). Kappa is unweighted over the five stages (W, N1, N2, N3, REM); the paper mentions no
+    weighting, and this is the standard form. Kappa in the sound block is compared with kappa in
+    the no-sound block, paired by participant, with a two-sided Wilcoxon signed-rank test (Methods
+    2.4, paragraph 1). How p is computed is open, so the Wilcoxon readings W1 to W3 of the opening
+    comment are run. Reproduced when p >= 0.05, not reproduced when p < 0.05. The mean and median
+    paired difference, and p next to the printed 0.21, are reported either way.
+- id: time-all-epochs-no-effect
+  statement: The time to stage sleep did not differ significantly between the sound and no-sound blocks
+    when all epochs are counted.
+  source: Results 3.1, paragraph 1
+  quote: the time to complete sleep staging did not differ significantly between the sound and no-sound
+    blocks for all epochs staged [Wilcoxon signed-rank test, p = 0.65]
+  statistics:
+  - test: Wilcoxon signed-rank test
+    p: 0.65
+    n: 40 participants
+  criterion: A claim of absence, judged on the paper's test. Each participant's staging time in the sound
+    block is compared with that in the no-sound block by a two-sided Wilcoxon signed-rank test
+    (Methods 2.4, paragraph 1), on all epochs of the test blocks, staged correctly or not (Results
+    3.1). Trials with times more than two sigma above or below the average are excluded (Methods 2.4,
+    paragraph 4). Three details are open. (1) The participant's value for a block. The readings are
+    (a) the median time per epoch, which the preregistration names ("the median time taken to score
+    each block of sleep"); (b) the mean time per epoch; (c) the summed time, from "the time to
+    complete sleep staging" in the Results. (2) The trials over which the average and sigma are
+    taken. The readings are (i) all participants' trials of the same epoch, from the preregistration
+    ("outside of 2σ for that particular question"); (ii) all trials of all participants; (iii) the
+    trials of one participant over both test blocks; (iv) the trials of one participant in one
+    block. The paper says only "the average reaction time". (3) The Wilcoxon readings W1 to W3
+    of the opening comment. The best supported combination is (a) with (i), as the Methods say the
+    analysis followed the preregistration. Reproduced when p >= 0.05, not reproduced when p < 0.05.
+    The median paired difference in seconds, and p next to the printed 0.65, are reported.
+- id: time-correct-epochs-no-effect
+  statement: The time to stage sleep did not differ significantly between the sound and no-sound blocks
+    when only correctly staged epochs are counted.
+  source: Results 3.1, paragraph 1
+  quote: the time to complete sleep staging did not differ significantly between the sound and no-sound
+    blocks ... or epochs staged correctly [Wilcoxon signed-rank test, p = 0.83].
+  statistics:
+  - test: Wilcoxon signed-rank test
+    p: 0.83
+    n: 40 participants
+  criterion: A claim of absence, judged on the paper's test. As for time-all-epochs-no-effect, but only
+    trials where the participant gave the correct stage are included (Methods 2.4, paragraph 4), with
+    trials more than two sigma from the average excluded (same paragraph) and a two-sided Wilcoxon
+    signed-rank test paired by participant (Methods 2.4, paragraph 1). The open details and their
+    readings are (1) the participant's value for a block, (a) the median time per epoch
+    (preregistration) or (b) the mean, a sum being left out because it would grow with the number
+    of correct epochs; (2) the trials that give the average and sigma, (i) all participants' trials
+    of the same epoch (preregistration), (ii) all trials of all participants, (iii) one participant's
+    trials over both test blocks or (iv) one participant's trials in one block; (3) whether the
+    average and sigma are computed after or before incorrect trials are removed; and (4) the Wilcoxon
+    readings W1 to W3 of the opening comment. The best supported combination is (a) with (i),
+    computed after incorrect trials are removed, the order in which the Methods give the two steps.
+    Reproduced when p >= 0.05, not reproduced when p < 0.05. The median paired difference in
+    seconds, and p next to the printed 0.83, are reported.
+- id: time-nonsignificant-improvement
+  statement: Staging was faster with sound than without, though not significantly.
+  source: Discussion, paragraph 4
+  quote: we observed non-significant improvements in the time to complete sleep staging
+  depends_on:
+  - time-all-epochs-no-effect
+  - time-correct-epochs-no-effect
+  criterion: The paper gives no size for the improvement and does not say how it was summarised. It uses
+    the participants' times of the two claims this one depends on, all epochs and correct epochs,
+    under their readings. For each, the group's difference (sound minus no-sound) is taken as (a)
+    the median of the paired differences or (b) their mean; both are run, as the paper names neither.
+    Reproduced when the difference is below zero (faster with sound) for both all epochs and
+    correct epochs and neither Wilcoxon test has p < 0.05. Partially reproduced when the difference
+    is below zero for one of the two only, with neither test significant. Not reproduced otherwise.
+- id: fig3-novices-kappa-improves
+  statement: Among the participants with the least experience (1-10 polysomnograms staged in the past
+    year), Cohen's kappa was significantly higher with sound than without.
+  source: Results 3.1, paragraph 2; Figure 3
+  quote: for this subgroup kappa was significantly higher with sound [Wilcoxon signed-rank test, p =
+    0.01]
+  statistics:
+  - test: Wilcoxon signed-rank test
+    p: 0.01
+    n: 14 participants with 1-10 polysomnograms staged in the past year (Table 1)
+  depends_on:
+  - table1-experience-groups
+  criterion: Kappa per participant and test block as in kappa-no-overall-effect (Methods 2.4, paragraph
+    2). The participants who chose 1-10 for polysomnograms scored in the past year (Methods 2.3,
+    paragraph 1; Table 1) are taken, and kappa in the sound and no-sound blocks is compared with a
+    paired two-sided Wilcoxon signed-rank test (Methods 2.4, paragraphs 1 and 3). How p is computed is
+    open, so the Wilcoxon readings W1 to W3 of the opening comment are run. Reproduced when p < 0.05
+    and the median paired difference (sound minus no-sound) is above zero; not reproduced otherwise.
+    The p-value next to the printed 0.01 is reported. The paper calls this analysis exploratory and
+    mentions no correction for the five groups.
+- id: fig3-other-groups-no-effect
+  statement: None of the four groups with more experience (11-20, 21-40, 41-80 and more than 80
+    polysomnograms in the past year) showed a significant effect of sound on kappa.
+  source: Results 3.1, paragraph 2; Figure 3
+  quote: No other group of participants showed a significant effect of sound.
+  depends_on:
+  - table1-experience-groups
+  criterion: A claim of absence, judged on the paper's test. As for fig3-novices-kappa-improves, a paired
+    two-sided Wilcoxon signed-rank test of kappa, sound against no-sound, within each of the other
+    four groups of Table 1 (Methods 2.4, paragraphs 1 and 3). How p is computed is open, so the
+    Wilcoxon readings W1 to W3 of the opening comment are run. Reproduced when p >= 0.05 in all four
+    groups, not reproduced when p < 0.05 in any. The median paired difference and the number of
+    participants are reported for each group, with the note that an exact test cannot reach p < 0.05
+    in the groups of 5 and 3.
+- id: fig4-tlx-mental-effort-frustration
+  statement: Ratings of mental demand, effort and frustration on the NASA Task Load Index did not differ
+    significantly between the sound and no-sound blocks.
+  source: Results 3.2, paragraph 1; Figure 4 and its legend
+  quote: We did not observe any significant differences between the sound and no-sound conditions on any
+    of the three axes
+  statistics:
+  - about: Mental Demand, sound against no-sound
+    test: paired t-test
+    statistic: t(39) = 1.052
+    p: 0.30
+    n: 40 participants
+  - about: Effort, sound against no-sound
+    test: paired t-test
+    statistic: t(39) = 0.434
+    p: 0.67
+    n: 40 participants
+  - about: Frustration, sound against no-sound
+    test: paired t-test
+    statistic: t(39) = -0.510
+    p: 0.61
+    n: 40 participants
+  criterion: A claim of absence, judged on the paper's test. For each of the three scales, a two-sided
+    paired t-test of the rating after the sound block against the rating after the no-sound block
+    (Methods 2.4, paragraph 1; Results 3.2). Reproduced when p >= 0.05 on all three scales, not
+    reproduced when p < 0.05 on any. The t values are reported next to the printed ones. The paper
+    does not say which block is subtracted from which, so their size is compared, and the sign is
+    given for sound minus no-sound; this cannot change the outcome.
+- id: fig4-tlx-other-scales
+  statement: Ratings of physical demand, temporal demand and performance on the NASA Task Load Index did
+    not differ significantly between the sound and no-sound blocks either.
+  source: Figure 4 legend
+  quote: The effect of sonification on NASA TLX scores was not statistically significant. ... Physical
+    Demand [t(39) = 0.524, p = 0.60], Temporal Demand [t(39) = 1.622, p = 0.11], Performance [t(39) =
+    0.826, p = 0.41]
+  statistics:
+  - about: Physical Demand, sound against no-sound
+    test: paired t-test
+    statistic: t(39) = 0.524
+    p: 0.60
+    n: 40 participants
+  - about: Temporal Demand, sound against no-sound
+    test: paired t-test
+    statistic: t(39) = 1.622
+    p: 0.11
+    n: 40 participants
+  - about: Performance, sound against no-sound
+    test: paired t-test
+    statistic: t(39) = 0.826
+    p: 0.41
+    n: 40 participants
+  criterion: A claim of absence, judged on the paper's test, as for fig4-tlx-mental-effort-frustration. A
+    two-sided paired t-test per scale, sound against no-sound (Methods 2.4, paragraph 1; Figure 4
+    legend). Reproduced when p >= 0.05 on all three scales, not reproduced when p < 0.05 on any. The
+    t values are reported next to the printed ones, compared by size, as the paper does not give the
+    direction of subtraction.
+- id: tlx-novices-no-effect
+  statement: Sound had no significant effect on the task load ratings of the least experienced
+    participants (1-10 nights staged) either.
+  source: Results 3.2, paragraph 1
+  quote: We also did not observe significant effects on the TLX for the subgroup of least experienced
+    users (who reported scoring 1-10 nights of sleep).
+  depends_on:
+  - table1-experience-groups
+  criterion: A claim of absence, judged on the paper's test. A two-sided paired t-test per scale, sound
+    against no-sound (Methods 2.4, paragraph 1, which names it for the task load scales), in the
+    participants who chose 1-10 polysomnograms in the past year. The paper does not say which scales
+    it means. The readings are (a) mental demand, effort and frustration, the three the paragraph is
+    about, and (b) all six scales of Figure 4. Reproduced when p >= 0.05 on every scale of the
+    reading, not reproduced when p < 0.05 on any. The mean paired difference is reported per scale.
+- id: fig5-wake-n2-accuracy
+  statement: Sound did not improve the accuracy of identifying Wake or N2.
+  source: Results 3.3, paragraph 1; Figure 5
+  quote: 'we found that neither accuracy in identifying Wake nor accuracy in identifying N2 was improved
+    by sonification ( Fig 5 ), [Wilcoxon signed-rank test | Wake: p = 0.57, N2: p = 0.28].'
+  statistics:
+  - about: accuracy for Wake, sound against no-sound
+    test: Wilcoxon signed-rank test
+    p: 0.57
+    n: 40 participants
+  - about: accuracy for N2, sound against no-sound
+    test: Wilcoxon signed-rank test
+    p: 0.28
+    n: 40 participants
+  criterion: A claim of absence, judged on the paper's test. For each participant, test block and stage,
+    accuracy is the percentage of the epochs whose correct (ISRUC) stage is that stage which the
+    participant gave that stage (Methods 2.4, paragraph 5). Sound and no-sound blocks are compared
+    for Wake and for N2 with a paired two-sided Wilcoxon signed-rank test (Methods 2.4, paragraph 1).
+    How p is computed is open, so the Wilcoxon readings W1 to W3 of the opening comment are run.
+    Reproduced when p >= 0.05 for both stages, not reproduced when p < 0.05 for either. The mean and
+    median paired differences, and p next to the printed values, are reported.
+- id: fig5-no-stage-differences
+  statement: No sleep stage showed a significant effect of sound on the accuracy of identifying it.
+  source: Figure 5 legend
+  quote: We did not observe significant differences in the effect of sonification by sleep stage.
+  criterion: A claim of absence. The legend names no test. Methods 2.4, paragraph 1, says that all analyses
+    compare the sound with the no-sound block by a paired test, the Wilcoxon signed-rank test except
+    for the task load scales, so the claim is read as that test applied to each stage. Accuracy per
+    stage as in fig5-wake-n2-accuracy (Methods 2.4, paragraph 5), for W, N1, N2, N3 and REM,
+    two-sided. How p is computed is open, so the Wilcoxon readings W1 to W3 of the opening comment
+    are run. Reproduced when p >= 0.05 for all five stages, not reproduced when p < 0.05 for any.
+    The sentence can also be read as a comparison of the effect between stages, but the paper names
+    no test for that, so the paired difference per stage is shown and not judged.
+- id: experience-predicts-kappa
+  statement: Participants who had staged more polysomnograms in the past year had a higher overall kappa
+    across both test blocks (r = 0.49).
+  source: Results 3.4, paragraph 1
+  quote: We observed a significant correlation between the number of polysomnograms staged in the past
+    year and the overall kappa across both test blocks [r(38) = 0.49, p = 0.001].
+  statistics:
+  - test: correlation (coefficient not named)
+    statistic: r(38) = 0.49
+    p: 0.001
+    n: 40 participants
+  expected:
+    quantity: correlation of experience with overall kappa
+    value: 0.49
+    tolerance: 0.049
+  criterion: Correlation over the 40 participants between experience and overall kappa (Results 3.4).
+    Experience was asked in five categories (Methods 2.3, paragraph 1) and is coded 1 to 5 in order;
+    the paper gives no coding, and category midpoints are not used because "more than 80" has
+    none. Two details are open. The coefficient is (a) Pearson's, as the notation r(38) suggests, or
+    (b) Spearman's. The overall kappa is (i) one kappa over the 60 epochs of both test blocks, or
+    (ii) the mean of the two blocks' kappas. Kappa is as in kappa-no-overall-effect. Reproduced
+    when, under one of the four readings, r is within tolerance and its two-sided p is below 0.05.
+    Partially reproduced when no reading puts r within tolerance but r is positive with p < 0.05 in
+    all four. Not reproduced otherwise. All four are shown.
+- id: sound-reported-useful
+  statement: After the experiment 30 of 40 participants reported some benefit from the sound. 26 found it
+    "Useful, a lot", 4 "Useful, a little", 4 were unsure and 6 found it not useful.
+  source: Results 3.5, paragraph 1
+  quote: After completing the experiment, 30/40 participants reported some benefit from the sound in
+    staging sleep. 26 participants reported that the sound was “Useful, a lot” for staging, while 4
+    participants reported it was “Useful, a little”, 4 indicated that they were unsure, and 6 reported
+    that it was not useful.
+  expected:
+  - quantity: participants reporting some benefit
+    value: 30
+    tolerance: 3
+    unit: participants
+  - quantity: participants answering "Useful, a lot"
+    value: 26
+    tolerance: 2.6
+    unit: participants
+  - quantity: participants answering "Useful, a little"
+    value: 4
+    tolerance: 0.4
+    unit: participants
+  - quantity: participants unsure
+    value: 4
+    tolerance: 0.4
+    unit: participants
+  - quantity: participants answering that it was not useful
+    value: 6
+    tolerance: 0.6
+    unit: participants
+- id: would-use-sonification
+  statement: 39 of 40 participants said they would use a sleep staging platform that includes
+    sonification.
+  source: Results 3.5, paragraph 1
+  quote: 39/40 participants indicated that they would use a sleep staging platform that incorporated
+    sonification.
+  expected:
+    quantity: participants who would use such a platform
+    value: 39
+    tolerance: 3.9
+    unit: participants
