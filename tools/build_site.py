@@ -1477,9 +1477,9 @@ def page_author(data: dict, author: dict) -> str:
     badge, every = author_badge(data, author), author_outcomes(data, author)
     all_note = ("It counts every claim of these papers in a current attempt, verified or not, as the bar at the top "
                 "of this page does.")
-    styles = ([{"name": "Findings reproduced", "src": f"{root}badge/authors/{e(orcid)}.svg", "svg": badge["svg"],
+    styles = ([{"name": "Claims reproduced", "src": f"{root}badge/authors/{e(orcid)}.svg", "svg": badge["svg"],
                 "alt": badge["alt"], "url": badge["url"],
-                "counts": "It counts the findings of these papers reproduced in full by attempts an independent "
+                "counts": "It counts the claims of these papers reproduced in full by attempts an independent "
                           "verifier has checked."}] if badge else [])
     if every:
         styles += [{"name": "All outcomes", "src": f"{root}badge/authors/{e(orcid)}-outcomes.svg",
@@ -1526,7 +1526,7 @@ def page_author(data: dict, author: dict) -> str:
 
 
 def badge_of(data: dict, key: str) -> dict | None:
-    """What an archive can show on a dataset's own page (docs/badges.md): how many findings were reproduced from the
+    """What an archive can show on a dataset's own page (docs/badges.md): how many claims were reproduced from the
     dataset, over every paper tested on it, the dataset's own and those that reuse it. It counts only what needs no
     qualifying: claims that rest on the dataset, reproduced in full, in a current attempt that an independent verifier
     has checked. None when that is nothing, so that a dataset has a badge only when there is something to say."""
@@ -1549,7 +1549,7 @@ def badge_of(data: dict, key: str) -> dict | None:
                        "title": q["title"] if q else None, "relation": rel, "reproduced": n,
                        "url": SITE_URL + f'papers/{q["key"]}/' if q else f"https://doi.org/{doi}"})
     total = sum(per.values())
-    text = (f'{total} finding{"" if total == 1 else "s"} reproduced'
+    text = (f'{total} claim{"" if total == 1 else "s"} reproduced'
             + (f" · {len(papers)} papers" if len(papers) > 1 else ""))
     archive, ident = split_key(key)
     return {"text": text, "reproduced": total, "papers": papers, "url": SITE_URL + page_of(key),
@@ -1558,7 +1558,7 @@ def badge_of(data: dict, key: str) -> dict | None:
 
 
 def author_badge(data: dict, author: dict) -> dict | None:
-    """The badge of a person (docs/badges.md): how many findings of their papers were reproduced, counted as a
+    """The badge of a person (docs/badges.md): how many claims of their papers were reproduced, counted as a
     dataset's badge counts them (claims on the datasets, reproduced in full, in current attempts an independent
     AI verifier has checked), over all their papers in the registry. None when that is nothing."""
     papers = []
@@ -1571,7 +1571,7 @@ def author_badge(data: dict, author: dict) -> dict | None:
         return None
     papers.sort(key=lambda x: (-x["reproduced"], x["key"]))
     total = sum(x["reproduced"] for x in papers)
-    text = (f'{total} finding{"" if total == 1 else "s"} reproduced'
+    text = (f'{total} claim{"" if total == 1 else "s"} reproduced'
             + (f" · {len(papers)} papers" if len(papers) > 1 else ""))
     return {"text": text, "reproduced": total, "papers": papers, "url": SITE_URL + f'authors/{author["orcid"]}/',
             "svg": SITE_URL + f'badge/authors/{author["orcid"]}.svg',
@@ -1679,25 +1679,25 @@ def dataset_outcomes(data: dict, key: str) -> dict | None:
 
 
 def paper_badge(data: dict, q: dict) -> dict | None:
-    """A paper's badge (docs/badges.md): how many of its findings were reproduced, counted as a dataset's badge
+    """A paper's badge (docs/badges.md): how many of its claims were reproduced, counted as a dataset's badge
     counts them (claims on its datasets, reproduced in full, in current attempts an independent verifier has
     checked). None when that is nothing."""
     total = sum(outcome_counts(a, "paper")["reproduced"] for a in q["live"] if a["tier"] != "runs")
     if not total:
         return None
-    text = f'{total} finding{"" if total == 1 else "s"} reproduced'
+    text = f'{total} claim{"" if total == 1 else "s"} reproduced'
     return {"text": text, "reproduced": total, "url": SITE_URL + f'papers/{q["key"]}/',
             "svg": SITE_URL + f'badge/papers/{q["key"]}.svg', "alt": f'Encore: {text}, {q["byline"]}'}
 
 
 def paper_reproduced(data: dict, q: dict) -> dict | None:
-    """A badge with only the number of the paper's findings reproduced, over every current attempt, verified or not
-    (as the bar at the top of its page counts them). None when no finding was reproduced, or when paper_badge already
+    """A badge with only the number of the paper's claims reproduced, over every current attempt, verified or not
+    (as the bar at the top of its page counts them). None when no claim was reproduced, or when paper_badge already
     says the same number."""
     total = sum(outcome_counts(a, "paper")["reproduced"] for a in q["live"])
     if not total or total == (paper_badge(data, q) or {}).get("reproduced"):
         return None
-    text = f'{total} finding{"" if total == 1 else "s"} reproduced'
+    text = f'{total} claim{"" if total == 1 else "s"} reproduced'
     return {"text": text, "reproduced": total, "url": SITE_URL + f'papers/{q["key"]}/',
             "svg": SITE_URL + f'badge/papers/{q["key"]}-reproduced.svg', "alt": f'Encore: {text}, {q["byline"]}'}
 
@@ -1726,13 +1726,13 @@ def paper_badges_panel(data: dict, q: dict, root: str) -> str:
     all_note = ("It counts every claim of the paper in a current attempt, verified or not, as the bar at the top of "
                 "this page does.")
     local = f'{root}badge/papers/{e(q["key"])}'
-    styles = ([{"name": "Findings reproduced", "src": f"{local}.svg", "svg": badge["svg"], "alt": badge["alt"],
-                "url": badge["url"], "counts": "It counts the paper&rsquo;s findings reproduced in full by attempts "
+    styles = ([{"name": "Claims reproduced", "src": f"{local}.svg", "svg": badge["svg"], "alt": badge["alt"],
+                "url": badge["url"], "counts": "It counts the paper&rsquo;s claims reproduced in full by attempts "
                                                "an independent AI verifier has checked."}] if badge else [])
     count = paper_reproduced(data, q)
     if count:
         styles += [{"name": "Reproduced", "src": f"{local}-reproduced.svg", "svg": count["svg"], "alt": count["alt"],
-                    "url": count["url"], "counts": "It counts the paper&rsquo;s findings reproduced in full in a "
+                    "url": count["url"], "counts": "It counts the paper&rsquo;s claims reproduced in full in a "
                                                    "current attempt, verified or not."}]
     if every:
         styles += [{"name": "All outcomes", "src": f"{local}-outcomes.svg", "svg": every["svg_outcomes"],
@@ -2336,6 +2336,19 @@ if(m)document.addEventListener('click',function(ev){if(m.open&&!bar.classList.co
 if(m)m.addEventListener('focusout',function(ev){if(!bar.classList.contains('open')&&ev.relatedTarget&&!m.contains(ev.relatedTarget))m.open=false;});})();</script>"""
 
 
+def testable_line(counts: dict) -> str:
+    """How the claims came out, for the overview: how many could be tested on the data as deposited, and how many of
+    those reproduced. A blocked claim was examined and could not be tested, so it is no part of the share."""
+    total = sum(counts.values())
+    tested = total - counts["blocked"]
+    if not tested:
+        return f"None of the {total:,} claims examined could be tested on the data as deposited."
+    held = counts["reproduced"] + counts["partially_reproduced"]
+    return (f"{tested:,} of the {total:,} claims examined could be tested on the data as deposited. Of those, "
+            f"{round(100 * held / tested)}% reproduced: {counts['reproduced']:,} in full and "
+            f"{counts['partially_reproduced']:,} in part.")
+
+
 def caution_block() -> str:
     return f'''<div class="caution" id="caution">
   <p class="lead"><span><strong>{CAUTION}</strong> It may be a failure of the attempt.</span></p>
@@ -2423,7 +2436,7 @@ OWN_COLOUR = ("dandi", "crcns")
 # In the order of the Overview's tiles: papers first, as the papers are the registry's primary index.
 PROGRESS_METRICS = {
     "papers": "Papers attempted",
-    "claims": "Claims tested",
+    "claims": "Claims examined",   # blocked ones too, which could not be tested
     "attempts": "Attempts",
     "findings": "Findings about the data",
     "datasets": "Datasets attempted",
@@ -2620,7 +2633,7 @@ def page_overview(data: dict) -> str:
 <main>
   <div class="panel outcomes-panel">
     <h2>{len(r["findings"]):,} findings about the data in {len(current):,} datasets</h2>
-    <p>{reproduced_line(counts)} from the data as deposited.</p>
+    <p>{testable_line(counts)}</p>
     {caution_block()}
   </div>
   {dashboard or f'<div class="tiles">{tile_html}</div>'}
@@ -3379,7 +3392,7 @@ def page_labs(data: dict) -> str:
       team approves it first. The new attempt reports which earlier findings are fixed.</p></div>
   </div>
   <div class="panel" id="badges"><h2>Badges</h2>
-    <p>A badge states how many of a paper's findings were reproduced, and links to the paper's page in the registry.
+    <p>A badge states how many of a paper's claims were reproduced, and links to the paper's page in the registry.
     An author with an ORCID iD has one for all their papers. Show it beside the paper on your lab's site, in the
     README of the paper's code, or on a profile.</p>
     <p>The code to copy is at the end of each paper's page and each author's page
@@ -3467,7 +3480,7 @@ def page_archives(data: dict) -> str:
         <p>The page lists the papers tested on the dataset and the open findings about its data, under the version
         they were found in. Findings fixed since an earlier attempt are listed apart.</p></div>
       <div class="panel" id="badges"><h2>Badges</h2>
-        <p>A dataset with findings reproduced from it has a badge, which your archive can show on the dataset's
+        <p>A dataset with claims reproduced from it has a badge, which your archive can show on the dataset's
         own page. The badge links to the dataset's page in the registry, and a JSON file has the same numbers
         (<a href="{BADGES_DOC_URL}">how to use the badges</a>).</p>
         {badge_html}</div>
@@ -4647,7 +4660,7 @@ LISTS["authors"] = {
              "it is, so a person without an iD is named on the paper&rsquo;s or the dataset&rsquo;s page and has "
              "no page here.",
     "facets": [("as", "In the registry as"), ("attempted", "Papers")],
-    "sorts": [("-n_papers", "Most papers"), ("-n_reproduced", "Most findings reproduced"),
+    "sorts": [("-n_papers", "Most papers"), ("-n_reproduced", "Most claims reproduced"),
               ("-n_datasets", "Most datasets"), ("family", "Family name"), ("name", "Given name"),
               ("-n_attempted", "Most papers attempted")],
     "csv": None,
@@ -5276,9 +5289,9 @@ def page_dataset(data: dict, key: str) -> str:
     local = f"{root}badge/{e(archive_)}/{e(ident_)}"
     all_note = ("It counts every claim tested on this dataset in a current attempt, verified or not, over every paper "
                 "tested on it.")
-    styles = ([{"name": "Findings reproduced", "src": f"{local}.svg", "svg": badge["svg"], "alt": badge["alt"],
+    styles = ([{"name": "Claims reproduced", "src": f"{local}.svg", "svg": badge["svg"], "alt": badge["alt"],
                 "url": badge["url"],
-                "counts": "It counts the findings reproduced in full from this dataset by attempts an independent "
+                "counts": "It counts the claims reproduced in full from this dataset by attempts an independent "
                           "verifier has checked, over every paper tested on it."}] if badge else [])
     if every:
         styles += [{"name": "All outcomes", "src": f"{local}-outcomes.svg", "svg": every["svg_outcomes"],
@@ -5287,7 +5300,7 @@ def page_dataset(data: dict, key: str) -> str:
                     "url": every["url"], "counts": all_note}]
     badge_panel = badges_how(styles, "Badges for this dataset",
                              "on the dataset&rsquo;s own page", f'{root}api/{page_of(key).rstrip("/")}.json') if styles else ""
-    reproduced = (f'<p class="lede reproduced-line"><strong>{badge["reproduced"]}</strong> finding'
+    reproduced = (f'<p class="lede reproduced-line"><strong>{badge["reproduced"]}</strong> claim'
                   f'{"" if badge["reproduced"] == 1 else "s"} reproduced from this dataset'
                   + (f', in {len(badge["papers"])} papers' if len(badge["papers"]) > 1 else "")
                   + '. <span class="muted small">Reproduced in full, by attempts an independent AI verifier checked.</span></p>') if badge else ""

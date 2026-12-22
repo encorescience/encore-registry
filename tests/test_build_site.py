@@ -43,6 +43,15 @@ def test_a_verification_that_disagrees_on_any_claim_does_not_count():
     assert site.tier_of(attempt) == "runs"
 
 
+def test_the_overview_counts_the_share_reproduced_over_the_claims_that_could_be_tested():
+    line = site.testable_line({"reproduced": 5, "partially_reproduced": 1, "not_reproduced": 2, "blocked": 4})
+    assert line == ("8 of the 12 claims examined could be tested on the data as deposited. Of those, 75% reproduced: "
+                    "5 in full and 1 in part.")
+    # Nothing could be tested: no share of nothing.
+    assert "None of the 3 claims" in site.testable_line(
+        {"reproduced": 0, "partially_reproduced": 0, "not_reproduced": 0, "blocked": 3})
+
+
 def broken_links(root: Path) -> list[str]:
     """Internal links and anchors in the built site that do not resolve."""
     pages = sorted(root.rglob("*.html"))
@@ -671,7 +680,7 @@ def test_the_overview_says_how_many_claims_reproduced_and_does_not_sum_the_other
     data, out = built
     page = (out / "registry" / "index.html").read_text()
     counts = site.outcome_counts([a for atts in site.current_attempts(data).values() for a in atts])
-    assert site.reproduced_line(counts) in page and f'<strong>{counts["reproduced"]:,}</strong> of' in page
+    assert f"<p>{site.testable_line(counts)}</p>" in page and "not reproduced" not in site.testable_line(counts)
     main = page[page.index("<main"):page.index('class="panel attempts"')]
     assert 'aria-label="Outcomes of' not in main and "Outcomes by technique" not in main
     assert site.reproduced_line({}) == "" and site.reproduced_line(None) == ""
@@ -2432,11 +2441,11 @@ def test_a_dataset_has_a_badge_for_the_findings_reproduced_from_it_in_verified_a
             continue
         with_badge += 1
         assert badge["reproduced"] == total == sum(q["reproduced"] for q in badge["papers"])
-        assert badge["text"].startswith(f'{total} finding{"" if total == 1 else "s"} reproduced')
+        assert badge["text"].startswith(f'{total} claim{"" if total == 1 else "s"} reproduced')
         assert badge["url"] == site.SITE_URL + site.page_of(key) and badge["svg"].endswith(f"badge/{archive}/{ident}.svg")
         text = svg.read_text()
         assert text.startswith("<svg ") and f">{site.e(badge['text'])}</text>" in text and ">Encore</text>" in text
-        assert f"<strong>{total}</strong> finding" in page and site.e(badge["svg"]) in page
+        assert f"<strong>{total}</strong> claim" in page and site.e(badge["svg"]) in page
         if row is not None:
             assert row["badge"] == badge["text"]
     assert with_badge
@@ -2509,7 +2518,7 @@ def test_a_paper_has_badges_and_a_json_file_of_its_results(built):
         assert (count is None) == (anyone in (0, total))
         assert (out / "badge" / "papers" / f"{key}-reproduced.svg").is_file() == bool(count)
         if count:
-            assert count["text"].startswith(f"{anyone} finding") and count["svg"] in page and ">Reproduced<" in page
+            assert count["text"].startswith(f"{anyone} claim") and count["svg"] in page and ">Reproduced<" in page
         # The questions asked about the paper's text are in the tab of notes on the paper, not a tab of their own.
         if 'id="notes"' in page:
             assert '<section class="tabpanel" id="questions">' not in page
@@ -2521,7 +2530,7 @@ def test_a_paper_has_badges_and_a_json_file_of_its_results(built):
         seen += 1
         without += badge is None
         if badge:
-            assert badge["reproduced"] == total and badge["text"] == f'{total} finding{"" if total == 1 else "s"} reproduced'
+            assert badge["reproduced"] == total and badge["text"] == f'{total} claim{"" if total == 1 else "s"} reproduced'
             assert f">{site.e(badge['text'])}</text>" in first.read_text() and badge["svg"] in page
         for svg in (line.read_text(), card.read_text()):
             for k, n in counts.items():
@@ -2551,7 +2560,7 @@ def test_a_badge_sums_the_papers_and_leaves_out_what_is_not_verified():
     second = {**first, "id": "another-2020-01", "paper": "10.1000/another"}
     data["attempts"].append(second)
     two = site.badge_of(data, key)
-    assert two["reproduced"] == 2 * n and two["text"] == f"{2 * n} findings reproduced · 2 papers"
+    assert two["reproduced"] == 2 * n and two["text"] == f"{2 * n} claims reproduced · 2 papers"
     assert "2 papers" in site.badge_svg(two) and two["alt"].endswith(f"from 2 papers, from {site.dataset_label(key)}")
     # Not yet verified, or set aside: not counted.
     second["tier"] = "runs"
@@ -2587,7 +2596,7 @@ def test_a_person_has_a_badge_for_the_findings_of_their_papers_reproduced_in_ver
         with_badge += 1
         assert badge["reproduced"] == total == sum(q["reproduced"] for q in badge["papers"])
         papers = len(badge["papers"])
-        assert badge["text"] == f'{total} finding{"" if total == 1 else "s"} reproduced' + (f" · {papers} papers" if papers > 1 else "")
+        assert badge["text"] == f'{total} claim{"" if total == 1 else "s"} reproduced' + (f" · {papers} papers" if papers > 1 else "")
         assert badge["url"] == site.SITE_URL + f"authors/{orcid}/" and f">{site.e(badge['text'])}</text>" in svg.read_text()
         # The page has the badge and what to paste to show it, as HTML and as Markdown.
         assert f'[![{site.e(badge["alt"])}]({badge["svg"]})]({badge["url"]})' in page
@@ -2601,7 +2610,7 @@ def test_the_authors_list_sorts_by_findings_reproduced(built):
     data, out = built
     page = (out / "authors" / "index.html").read_text()
     config = json.loads(page.split('id="list-config">')[1].split("</script>")[0])
-    assert {"key": "-n_reproduced", "label": "Most findings reproduced"} in config["sorts"]
+    assert {"key": "-n_reproduced", "label": "Most claims reproduced"} in config["sorts"]
     rows = json.loads((out / "data" / "authors.json").read_text())
     index = site.author_index(data)
     # The number is the one the row's bar shows: the claims reproduced across the person's papers.
