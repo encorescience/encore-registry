@@ -37,7 +37,8 @@
 #    trials included (Methods, Two-photon calcium imaging).
 # M3 Neural analyses use responsive neurons only (Results, paragraph 3): the response in high
 #    intensity uni- or multisensory trials exceeds the average in blank trials by at least one SD.
-#    Each modality (V 100%, A 90 dB, AV) is tested and one is enough.
+#    Each modality (V 100%, A 90 dB, AV) is tested and one is enough. The modulation analyses of
+#    Figure 4 and S3 are an exception, see O11.
 # M4 A neuron's visual response is that to its preferred direction (Results, paragraph 4).
 # M5 Low contrast is 2 to 4% in Figure 2A and 0 to 12% in the cross-modal analyses (Figure 4C and
 #    4G legends), which leaves out staircase trials of 12 to 15%; high contrast is 100%. Contrast bins are 0-2, 2-4, 4-12 and 100%
@@ -66,7 +67,8 @@
 #    the Methods, with its sign reversed, (mean AV - mean V) / sqrt((varV + varAV) / 2); (b) the
 #    contrast ratio (AV - V) / (AV + V) of the mean responses. In both, a neuron is modulated when
 #    its absolute d' exceeds the 95th percentile of 500 shuffles of the V and AV labels
-#    (Methods, Neuronal d').
+#    (Methods, Neuronal d'). (a) is the better supported: the neuron of Figure 4D has a printed
+#    index of 0.17 at 100% contrast, where its plotted means (about 0.44 and 0.49) give 0.05 in (b).
 # O6 Significance of a hit neuron. The Results ask that the reportability (AUC) is above 0.5 and
 #    its bootstrapped 95% confidence interval excludes 0.5. The Methods shuffle the hit and
 #    miss labels 500 times and ask that "the lower bound of the 95th percentile of the
@@ -94,9 +96,17 @@
 # O10 Z-scoring for the hit-miss difference (Figure 5A and 5B). (a) Each neuron's dF/F0 trace is
 #    z-scored over its recording session; (b) the per-trial responses (M2) of a neuron are z-scored
 #    over all its trials.
+# O11 Neurons of the modulation analyses (Figure 4E to 4H, S3E to S3G). (a) All recorded neurons;
+#    (b) responsive neurons (M3). The Results restrict analyses to responsive neurons "unless
+#    otherwise specified", but the legends of Figures 4E and S3E say "all AL neurons" and "all V1
+#    neurons, every dot represents a neuron". The PDF of Figure 4E draws 735 distinct AL dots, not
+#    253, which fits all recorded AL neurons (253 / 34.5% is 733), of which 97 are modulated at
+#    high contrast only, 92 at low only and 12 at both (12 of 735 is the printed 1.6%). (a) is the
+#    better supported.
 #
 # Tolerances. A mean printed with an SEM over mice takes that SEM as its tolerance; every other
-# value takes 10% of the reported value.
+# value takes 10% of the reported value. The one exception is the auditory lapse rate, for the reason
+# given in its criterion.
 #
 # Places where the paper disagrees with itself, kept in the claims they touch: the legend of Figure
 # 5F compares V1 visual with V1 audiovisual where the Results compare V1 with AL; the decoding of
@@ -585,18 +595,21 @@ claims:
     peak at 5 mV.
 - id: fig3d-model-strong-input
   statement: In the network model, strong input (12 mV) gives a larger fluorescence response in V1
-    than in AL, so that short-term depression can account for the weaker AL response at high contrast.
+    than in AL, which the paper takes to show that short-term depression may account for the weaker AL
+    response at high contrast.
   source: Results, AL Is More Sensitive to Weak Stimuli, paragraph 3; Figure 3B and 3D
   quote: When providing a strong input (12 mV) to V1, this area shows a stronger response than AL.
   data: elsewhere
   where: ModelDB accession 263992 (https://modeldb.yale.edu/263992), GitHub
     ModelDBRepository/263992 commit 4e6b1f61cca64ffbc105ece671466a0cbd9db1a6
   criterion: As fig3c-model-weak-input, at 12 mV. Reproduced when the V1 peak exceeds the AL peak at
-    12 mV. The responses over the inputs of main1.m up to 12 mV (Figure 3B) are shown, with the
+    12 mV. That depression accounts for it is the paper's interpretation ("may account"); the paper
+    shows no run without depression, so the criterion does not test it. The responses over the inputs of main1.m up to 12 mV (Figure 3B) are shown, with the
     input at which the two curves cross.
 - id: fig4e-separate-modulated-populations
   statement: Neurons whose visual response a tone modulates at low contrast and those it modulates at
-    high contrast are largely different neurons; 1.6% are modulated at both, no more than chance.
+    high contrast are largely different neurons; 1.6% are modulated at both, which does not differ from
+    chance.
   source: Results, Different Subsets of Neurons, paragraph 2; Figure 4E and S3E
   quote: the percentage of neurons modulated in both intensity ranges (1.6% ± 0.5%) was not
     significantly different from chance (paired t test versus joint probability, p = 0.90)
@@ -608,12 +621,13 @@ claims:
     value: 1.6
     tolerance: 0.5
     unit: "%"
-  criterion: Hit trials only (Results, paragraph 1 of the section). Per responsive neuron, d' of
+  criterion: Hit trials only (Results, paragraph 1 of the section). Per neuron, d' of
     Equation 5 between visual-only and audiovisual trials, tested by 500 label shuffles as in O5, at
-    low contrast (0 to 12%) and at 100%. The joint probability is the product of the fractions
-    modulated at low and at high contrast. The observation is open; (a) each mouse and area, (b)
-    each mouse with its areas pooled, (c) each area on its own. Absence is judged on the paper's
-    paired t test under (a). Reproduced when p >= 0.05 there and the percentage is within
+    low contrast (0 to 12%) and at 100%. The neurons, which are also the denominator of the
+    percentage, are read as in O11, (a) all recorded or (b) responsive. The joint probability is the product of the fractions
+    modulated at low and at high contrast. The observation is open; (i) each mouse and area, (ii)
+    each mouse with its areas pooled, (iii) each area on its own. Absence is judged on the paper's
+    paired t test under O11 (a) with (i). Reproduced when p >= 0.05 there and the percentage is within
     tolerance under one reading; partially reproduced when only the test holds. The percentages
     modulated at low only and at high only are reported.
   depends_on:
@@ -634,9 +648,11 @@ claims:
   criterion: A claim of absence. Absolute modulation index (O5) per neuron, hit trials, at 100% and at 0
     to 12% contrast. The paper names a Wilcoxon signed-rank test, which needs pairs that V1
     and AL neurons do not form, so its unpaired form, the rank-sum test, is used. Which neurons
-    enter is open; (a) those significantly modulated at the contrast tested, (b) all responsive
-    neurons. Reproduced when p >= 0.05 at both contrasts under every reading; partially reproduced
-    when at one contrast only, or under some readings.
+    enter is not stated; (a) those significantly modulated at the contrast tested, (b) all neurons
+    of O11. Figure 4H supports (a), since its AL bars (about 0.25 and 0.14) are near the means of the
+    modulated neurons drawn in Figure 4E (0.24 and 0.13) and not of all its neurons (0.11 and 0.06).
+    Absence is judged on (a), and (b) is shown. Reproduced when p >= 0.05 at both contrasts;
+    partially reproduced when at one contrast only.
   depends_on:
   - fig4e-separate-modulated-populations
 - id: fig4h-modulation-weaker-at-low-contrast
@@ -648,11 +664,14 @@ claims:
   - test: Wilcoxon signed-rank
     p: 1.0e-18
     p_relation: "<"
-  criterion: Absolute modulation index (O5), hit trials, at 0 to 12% against 100% contrast, V1 and AL
-    pooled as the line of Figure 4H spans both. Neurons are open as in
-    fig4h-modulation-same-in-v1-and-al; (b) all responsive neurons gives pairs for the signed-rank
-    test the paper names, while (a) the neurons modulated at each contrast are two groups and take a
-    rank-sum test. Reproduced when p < 0.05 with low contrast weaker.
+  criterion: Absolute modulation index (O5), hit trials, at 0 to 12% against 100% contrast. The
+    text gives one p-value, while Figure 4H draws one line for V1 and one for AL under the same
+    asterisks, so the test is run with the areas pooled and in each area. Neurons are as in
+    fig4h-modulation-same-in-v1-and-al; (a) the neurons modulated at each contrast are two groups
+    and take a rank-sum test, while (b) all neurons gives pairs for the signed-rank test the paper
+    names. (a) decides, as Figure 4H supports it, and (b) is shown. Reproduced when p < 0.05 with
+    low contrast weaker, pooled and in each area; partially reproduced when only pooled or in one
+    area.
   depends_on:
   - fig4e-separate-modulated-populations
 - id: fig4f-modulation-varies-with-contrast
@@ -1075,7 +1094,10 @@ claims:
     and metrics. The pre-stimulus differences were not robust over decoders and metrics
   criterion: The analysis of the Figure 5H claims with Naive Bayes, logistic regression and random forest,
     each scored by F1 and by the ROC AUC, with 30 neurons (Figure S5E and S5F), and with groups of
-    10, 20, 30, 40 and 50 neurons (Figure S5G and S5H). Decoder settings are not given; the
+    10, 20, 30, 40 and 50 neurons (Figure S5G and S5H). For the group sizes the paper plots the
+    difference between the visual and audiovisual area coefficients; its axis says "V-AV", but the
+    curves are positive where S5E has audiovisual above visual, so it is audiovisual minus visual.
+    The paper gives no test for it; the curves per size are shown and do not decide. Decoder settings are not given; the
     scikit-learn defaults are the standard choice. "Largely consistent" is judged on what the six
     panels of S5E and S5F share, an audiovisual coefficient that rises from before the stimulus to a
     significant advantage for AL within 0 to 1 s. Reproduced when at least five of the six show
@@ -1141,6 +1163,16 @@ claims:
     test: as in Figure 2C
     p: 0.05
     p_relation: "<"
+  - about: modulation index at 4 to 12% contrast, high- against low-contrast-modulated (Figure S4I)
+    test: as in Figure 4F
+    p: 0.05
+    p_relation: "<"
+    corrected: FDR
+  - about: modulation index at 100% contrast, high- against low-contrast-modulated (Figure S4I)
+    test: as in Figure 4F
+    p: 0.001
+    p_relation: "<"
+    corrected: FDR
   - about: audiovisual reportability, V1 against AL (Figure S4J)
     test: as in Figure 5F
     p: 0.01
@@ -1156,13 +1188,34 @@ claims:
     p: 0.01
     p_relation: "<"
   criterion: The analyses of Figures 2C, 4F, 5F and 5G repeated with the maximum dF/F0 in 0 to 300 ms
-    (Figure S4H to S4K). Six tests must hold at p < 0.05, AL above V1 at 2 to 4% contrast,
-    V1 above AL at 100%, high- above low-contrast-modulated neurons at 100% (Figure S4I), AL
+    (Figure S4H to S4K). Seven tests must hold at p < 0.05, AL above V1 at 2 to 4% contrast,
+    V1 above AL at 100%, low- above high-contrast-modulated neurons at 4 to 12% and below them at
+    100% (the bins marked in Figure S4I, where 2 to 4% is not, unlike in Figure 4F), AL
     above V1 in audiovisual reportability, AL audiovisual above visual, and the ratio larger in AL;
     and V1 against AL in visual-only trials must give p >= 0.05. Whether neurons are selected again in
     the new window is open; (a) selected again, (b) the neurons of the 500 ms window. Reproduced when
-    all seven hold; partially reproduced when at least four do.
+    all eight hold; partially reproduced when at least four do.
   depends_on:
   - fig1m-responsive-fraction
   - fig4e-separate-modulated-populations
   - fig5e-hit-neuron-count
+checks:
+- date: 2026-12-22
+  kind: agent
+  model: claude-opus-5-6
+  ready: true
+  changes:
+  - Opening comment, added O11 (neurons of the modulation analyses) and a pointer to it in M3. The file used responsive neurons only, but the legends of Figures 4E and S3E say all neurons, and the PDF of Figure 4E draws 735 AL dots with 12 modulated at both contrasts, which is the printed 1.6%. It bears on every claim that uses the populations of fig4e-separate-modulated-populations.
+  - Opening comment, O5 now says why the d' reading of the modulation index is the better supported (the printed index and plotted means of Figure 4D).
+  - Opening comment, the tolerance rule now names its one exception, the auditory lapse rate.
+  - fig4e-separate-modulated-populations, the neurons and the denominator are now read as O11 and no longer fixed to responsive neurons; the readings of the observation are renumbered (i) to (iii); "no more than chance" in the statement is now "does not differ from chance", as the paper says.
+  - fig4h-modulation-same-in-v1-and-al, absence is judged on the modulated neurons, which the bar heights of Figure 4H match, with all neurons shown; it had to hold under every reading, which the protocol does not ask for a claim of absence.
+  - fig4h-modulation-weaker-at-low-contrast, corrected the reading of Figure 4H, which draws one comparison for V1 and one for AL and not one line over both; the test is run pooled and per area, and the modulated neurons decide.
+  - fig3d-model-strong-input, the statement now gives the role of depression as the paper does ("may account"), and the criterion says that it is not tested.
+  - figs4hk-results-hold-in-300-ms, added the two marked bins of Figure S4I to the statistics (p < 0.05 at 4 to 12%, p < 0.001 at 100%) and the missing 4 to 12% test to the criterion, now seven tests and one absence.
+  - figs5eh-decoding-robust, added what Figures S5G and S5H plot (the difference between the visual and audiovisual coefficients) and that the group sizes do not decide, as the paper gives no test.
+  - Checked and unchanged. All quotes; the five exponents the text garbles (Figures 1E, 4F twice, 4H and 5E) read from the PDF; the asterisks of Figures S2H, S2I, S3F, S3G, S4H to S4K, S5A and S5B; the binomial p-values computed from the paper's counts; the model code at the commit named.
+  - Open, the paper names a Wilcoxon signed-rank test for Figure 4H, which does not fit two groups of neurons; the criteria use the rank-sum test for them.
+  - Open, neither form of the binomial test of Figure 5E named in the criteria gives the paper's p of 0.011 and 0.0014 from its counts; both stay as readings.
+  - Open, the paper contradicts itself on Figure 5F (text and legend), on n = 8 mice for AL decoding, and on the significance rule for hit neurons (O6); the claims name each.
+  - Open, that single neurons are either enhanced or suppressed by the tone (Figures 4A, 4B and S3E) has no claim of its own; it is shown by examples and a histogram, and the signs are used in figs5ad-driven-by-enhanced-neurons.
