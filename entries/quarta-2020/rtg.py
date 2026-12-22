@@ -17,6 +17,7 @@ import numpy as np
 import pandas as pd
 from PIL import Image
 from scipy.cluster.hierarchy import fcluster, linkage
+from scipy.linalg import eigh
 from scipy.ndimage import distance_transform_edt, gaussian_filter, label, uniform_filter
 from scipy.signal import butter, filtfilt, lfilter
 from scipy.spatial.distance import squareform
@@ -200,12 +201,14 @@ def fit_offset(labels, stack, table):
 # ---------------------------------------------------------------- denoising (Methods; D1 to D3)
 def exact_nndsvd(X, k):
     """Deterministic NNDSVD start (Boutsidis and Gallopoulos 2008) from an exact SVD, so that the
-    factorization needs no random seed. The paper names no initialisation (assumption)."""
-    val, V = np.linalg.eigh(X.T @ X)
+    factorization needs no random seed. The paper names no initialisation (assumption). The
+    eigenvectors are found in double precision with SciPy."""
+    X = X.astype(np.float64)
+    val, V = eigh(X.T @ X, driver="evd")
     idx = np.argsort(val)[::-1][:k]
     S, V = np.sqrt(np.maximum(val[idx], 0)), V[:, idx]
     U = X @ V / S
-    W, H = np.zeros((X.shape[0], k), X.dtype), np.zeros((k, X.shape[1]), X.dtype)
+    W, H = np.zeros((X.shape[0], k)), np.zeros((k, X.shape[1]))
     W[:, 0], H[0] = np.sqrt(S[0]) * np.abs(U[:, 0]), np.sqrt(S[0]) * np.abs(V[:, 0])
     for j in range(1, k):
         u, v = U[:, j], V[:, j]
@@ -218,15 +221,27 @@ def exact_nndsvd(X, k):
     return W, H
 
 
-def factorize(epochs, max_iter=200, tol=1e-4):
+def random_start(X, k, seed):
+    """Random start: absolute normal values scaled to the mean of X, as scikit-learn's "random"."""
+    rng, s = np.random.default_rng(seed), np.sqrt(X.mean() / k)
+    return s * np.abs(rng.standard_normal((X.shape[0], k))), s * np.abs(rng.standard_normal((k, X.shape[1])))
+
+
+def factorize(epochs, max_iter=200, tol=1e-4, seed=None, dtype=np.float32):
     """NMF of one mouse. epochs: (trials, 250, pixels) DF/F0 in %. Each trial is offset by its minimum
-    when that is below 0 (Methods). Returns W (pixels, 40), H (40, trials, 250), relative error, iterations."""
+    when that is below 0 (Methods). seed None: the NNDSVD start; a number: a random start. Returns W
+    (pixels, 40), H (40, trials, 250), relative error, iterations.
+
+    The paper gives neither start nor stopping rule. Coordinate descent, NNDSVD, 200 iterations and a
+    tolerance of 1e-4 are the defaults scikit-learn had in 2020 (assumption). dtype is the precision of
+    the iterations: the factorization has many near-equal solutions, and rounding alone can lead to
+    another one, so the notebook also runs double precision, more iterations and other starts."""
     from sklearn.decomposition import non_negative_factorization
     n, t, p = epochs.shape
     low = epochs.reshape(n, -1).min(1)
-    X = (epochs - np.minimum(low, 0)[:, None, None]).reshape(n * t, p).T.astype(np.float32)
-    W, H = exact_nndsvd(X, N_COMPONENTS)
-    W, H, it = non_negative_factorization(X, W=np.ascontiguousarray(W), H=np.ascontiguousarray(H),
+    X = np.ascontiguousarray((epochs - np.minimum(low, 0)[:, None, None]).reshape(n * t, p).T, dtype)
+    W, H = exact_nndsvd(X, N_COMPONENTS) if seed is None else random_start(X, N_COMPONENTS, seed)
+    W, H, it = non_negative_factorization(X, W=np.ascontiguousarray(W, dtype), H=np.ascontiguousarray(H, dtype),
                                           n_components=N_COMPONENTS, init="custom", solver="cd",
                                           max_iter=max_iter, tol=tol)
     err = np.linalg.norm(X - W @ H) / np.linalg.norm(X - X.mean(1, keepdims=True))
@@ -243,7 +258,7 @@ def vessel_map(raw_mean, cortex):
     return cortex & (d < np.quantile(d[cortex], 0.15))
 
 
-def judge_components(W, H, cortex, vessels, ml, share=0.5):
+def judge_components(W, H, cortex, vessels, ml, share=0.5, noise=None):
     """The three rules of the Methods as repeatable measures (D1 a, assumption). The "highest
     activation" is the 2% of cortical pixels with the largest weight. share: the fraction of them a rule
     asks for (0.5; the notebook also shows 0.4 and 0.6).
@@ -251,7 +266,8 @@ def judge_components(W, H, cortex, vessels, ml, share=0.5):
     edge: more than half of them within 0.3 mm of the cortex mask's edge and lateral (over 2.5 mm from
     the midline), where the temporal bones start.
     noisy: over half of the cortex has more than half of the component's 98th percentile weight
-    (widespread), and its peak contribution is below the median of the 40 (low)."""
+    (widespread), and its peak contribution is below the median of the 40 (low). noise: the share of the
+    cortex this rule asks for (default: share); 0.25 is a variant."""
     edge = distance_transform_edt(cortex) * STACK_UM / 1000
     e, v, m = edge[cortex], vessels[cortex], np.abs(ml[cortex])
     sd = H.reshape(len(H), -1).std(1)
@@ -263,7 +279,7 @@ def judge_components(W, H, cortex, vessels, ml, share=0.5):
                      "spread": (w > 0.5 * np.quantile(w, 0.98)).mean(), "peak": np.quantile(w, 0.98) * sd[k]})
     q = pd.DataFrame(rows)
     q["vessel"], q["edge"] = q.vessel_frac > share, q.edge_frac > share
-    q["noisy"] = (q.spread > share) & (q.peak < q.peak.median())
+    q["noisy"] = (q.spread > (share if noise is None else noise)) & (q.peak < q.peak.median())
     q["removed"] = q.vessel | q.edge | q.noisy
     return q
 

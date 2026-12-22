@@ -25,55 +25,95 @@ outcomes:
   outcome: reproduced
   notebook: reproduce_quarta_2020.ipynb
   output: claim:fig1d-motor-cortex-each-rtg
-  notes: 'In 7 of the 8 recordings used, every attempt with a known time has an increase in MOp_R; over
-    all recordings it is 29 of 30 attempts. The same outcome holds in all 12 variants. The rule is weak
-    evidence for single attempts: on the deposited trace it is met at 0.93 of the movements and at 0.68
-    of the other times tested.'
+  notes: In 7 of the 8 recordings used, every attempt with a known time has an increase in MOp_R; over
+    all recordings it is 29 of 30 attempts. The outcome is the same in every variant and from every
+    start of the factorization (25 to 29 attempts over the five starts). The criterion hardly discriminates.
+    On the deposited trace the same rule is met at 0.93 of the movements and at 0.68 of the other times
+    tested, and at that rate at least one recording would pass by chance with a probability of 0.95.
+    That 7 or more of the 8 pass would have a chance of 0.0003, if attempts are independent.
   deviations:
   - 30 successful movements of 3 mice (11, 4 and 15), where the paper has 78 of 6 mice.
   - NMF components are removed by three stated measures in place of the paper's removal by eye (Materials
-    and Methods, wide-field image processing), an assumption. Stricter and looser limits and no removal
-    are run as variants. NMF has 40 components, an NNDSVD start and at most 200 iterations; the paper
-    names neither start nor stopping rule.
-  - The 9 Hz low-pass is a zero-phase Butterworth of order 4, with a causal one as a variant; the paper
-    names no filter type.
+    and Methods, wide-field image processing), an assumption. Stricter and looser limits, a wider third
+    rule and no removal are run as variants. The third rule (low and widespread) selects no component
+    in the main factorization.
+  - NMF is given the pixels of the 44 areas, not the 40,000 of the whole frame that the Methods count,
+    an assumption. The Methods judge components by their place on "the edge of the mask", which reads
+    as a frame masked before the NMF, and masked pixels add nothing to it. The unmasked frame is run
+    as a variant.
+  - NMF starts from NNDSVD and stops at 200 iterations or a tolerance of 1e-4, the defaults of scikit-learn
+    in 2020, an assumption, as the paper gives neither. It has not converged by then. Four random starts,
+    1,000 iterations and double precision are run as variants. The start is shared by all claims, so
+    the seeds are those of the first claim plus 1000 to 4000. The BLAS kernels are fixed so that a re-run
+    repeats the result.
+  - The 9 Hz low-pass is a zero-phase Butterworth of order 4, an assumption, as the paper names no filter
+    type. The causal filter, the other reading of the claims file, is shown beside it; zero phase is
+    adopted because it does not shift latencies.
   - Only the successful attempts with coordinate files are tested; the error attempts of the same recordings
     have no times in the dataset.
 - claim: fig2ab-bilateral-increase
   outcome: reproduced
   notebook: reproduce_quarta_2020.ipynb
   output: claim:fig2ab-bilateral-increase
-  notes: Mean ΔF/F0 over the pixels of the left and right hemisphere is 0.06 and 0.05% at rest, 0.85
-    and 0.92% before movement, 1.60 and 1.86% from 0 to 0.5 s, and 0.98 and 1.46% from 0.5 to 1 s. Between
-    97 and 100% of the pixels are above rest in each later window. The same outcome holds in all 12
-    variants and in each of the three mice.
+  assumed: true
+  notes: Mean ΔF/F0 over the pixels of the left and right hemisphere is 0.08 and 0.07% at rest, 0.66
+    and 0.75% before movement, 1.32 and 1.57% from 0 to 0.5 s, and 0.91 and 1.39% from 0.5 to 1 s. Between
+    93 and 100% of the pixels are above rest in each later window. The outcome is the same in all 13
+    processing variants, from all five starts (0.38 to 2.11% above rest from 0 to 0.5 s) and in each
+    mouse. It fails only when the whole unmasked frame is factorized, where the signal from 0 to 0.5
+    s is 0.15 and 0.01% below rest. Question for the paper's authors. Which NMF components were removed,
+    by what rule, and was the frame masked before the factorization?
   deviations:
   - 30 successful movements of 3 mice (11, 4 and 15), where the paper has 78 of 6 mice.
   - NMF components are removed by three stated measures in place of the paper's removal by eye (Materials
-    and Methods, wide-field image processing), an assumption. Stricter and looser limits and no removal
-    are run as variants. NMF has 40 components, an NNDSVD start and at most 200 iterations; the paper
-    names neither start nor stopping rule.
-  - The 9 Hz low-pass is a zero-phase Butterworth of order 4, with a causal one as a variant; the paper
-    names no filter type.
+    and Methods, wide-field image processing), an assumption. Stricter and looser limits, a wider third
+    rule and no removal are run as variants. The third rule (low and widespread) selects no component
+    in the main factorization.
+  - NMF is given the pixels of the 44 areas, not the 40,000 of the whole frame that the Methods count,
+    an assumption. The Methods judge components by their place on "the edge of the mask", which reads
+    as a frame masked before the NMF, and masked pixels add nothing to it. The unmasked frame is run
+    as a variant.
+  - NMF starts from NNDSVD and stops at 200 iterations or a tolerance of 1e-4, the defaults of scikit-learn
+    in 2020, an assumption, as the paper gives neither. It has not converged by then. Four random starts,
+    1,000 iterations and double precision are run as variants. The start is shared by all claims, so
+    the seeds are those of the first claim plus 1000 to 4000. The BLAS kernels are fixed so that a re-run
+    repeats the result.
+  - The 9 Hz low-pass is a zero-phase Butterworth of order 4, an assumption, as the paper names no filter
+    type. The causal filter, the other reading of the claims file, is shown beside it; zero phase is
+    adopted because it does not shift latencies.
 - claim: fig2d-premovement-medial-to-lateral
   outcome: partially_reproduced
   notebook: reproduce_quarta_2020.ipynb
   output: claim:fig2d-premovement-medial-to-lateral
   assumed: true
-  notes: Medial activity is stronger than lateral activity before onset (at -0.04 s, 1.49 against 1.21%
-    on the left and 1.71 against 1.02% on the right), but it does not clearly start earlier. The mean
-    traces of the medial and lateral areas cross the threshold in the same frame, at -0.52 s, in both
-    hemispheres. By pixel, the crossing time rises with distance from the midline only slightly (r =
-    0.11 left, 0.01 right). With the lenient component rules it does so in neither hemisphere. Question
-    for the paper's authors. How was the spread from medial to lateral measured, and over which areas?
+  seed_sensitive: true
+  notes: On the left the medial areas cross the threshold one frame before the lateral ones (-0.44 against
+    -0.40 s), and the crossing time rises slightly with distance from the midline (r = 0.16). On the
+    right the two groups cross in the same frame (-0.52 s) and there is no gradient (r = 0.01). Medial
+    activity is stronger than lateral activity before onset (at -0.04 s, 1.24 against 0.87% on the left
+    and 1.44 against 0.81% on the right). With the lenient component rules neither hemisphere shows
+    the order. Over the four random starts the pixel correlation is -0.20 to 0.39 on the left and -0.26
+    to 0.48 on the right, and three starts give the same outcome; one gives not reproduced. With 1,000
+    iterations the claim would be reproduced. Question for the paper's authors. How was the spread from
+    medial to lateral measured, and over which areas?
   deviations:
   - 30 successful movements of 3 mice (11, 4 and 15), where the paper has 78 of 6 mice.
   - NMF components are removed by three stated measures in place of the paper's removal by eye (Materials
-    and Methods, wide-field image processing), an assumption. Stricter and looser limits and no removal
-    are run as variants. NMF has 40 components, an NNDSVD start and at most 200 iterations; the paper
-    names neither start nor stopping rule.
-  - The 9 Hz low-pass is a zero-phase Butterworth of order 4, with a causal one as a variant; the paper
-    names no filter type.
+    and Methods, wide-field image processing), an assumption. Stricter and looser limits, a wider third
+    rule and no removal are run as variants. The third rule (low and widespread) selects no component
+    in the main factorization.
+  - NMF is given the pixels of the 44 areas, not the 40,000 of the whole frame that the Methods count,
+    an assumption. The Methods judge components by their place on "the edge of the mask", which reads
+    as a frame masked before the NMF, and masked pixels add nothing to it. The unmasked frame is run
+    as a variant.
+  - NMF starts from NNDSVD and stops at 200 iterations or a tolerance of 1e-4, the defaults of scikit-learn
+    in 2020, an assumption, as the paper gives neither. It has not converged by then. Four random starts,
+    1,000 iterations and double precision are run as variants. The start is shared by all claims, so
+    the seeds are those of the first claim plus 1000 to 4000. The BLAS kernels are fixed so that a re-run
+    repeats the result.
+  - The 9 Hz low-pass is a zero-phase Butterworth of order 4, an assumption, as the paper names no filter
+    type. The causal filter, the other reading of the claims file, is shown beside it; zero phase is
+    adopted because it does not shift latencies.
   - The medial and lateral groups are the criterion's, an assumption.
   - The crossing is the first after the baseline window, from -1 s on, as in fig4-threshold-crossing-time;
     pixels are not smoothed.
@@ -82,20 +122,34 @@ outcomes:
   notebook: reproduce_quarta_2020.ipynb
   output: claim:fig2ab-late-rostrolateral-increase
   assumed: true
+  seed_sensitive: true
   notes: Against the preceding 0 to 0.5 s, activity in MOp, SSp-ul, SSp-un, SSp-n and SSp-m rises late
-    in the right hemisphere (1.91 to 2.25%) and falls in the left (1.94 to 1.56%). Against rest it is
-    higher in both hemispheres. The comparison with the preceding window is the one the claims file
-    adopts. The strict component rules give an increase in both hemispheres, and the undenoised signal
-    with a zero-phase filter in neither. Question for the paper's authors. Is the late increase meant
-    against the preceding window or against rest?
+    in the right hemisphere (1.68 to 2.21%) and falls slightly in the left (1.58 to 1.50%), where only
+    the SSp-n rises. Neither change is certain. The 95% bootstrap interval over movements is -0.51 to
+    0.31% on the left and -0.02 to 1.05% on the right. Against rest the late activity is higher in both
+    hemispheres. The comparison with the preceding window is the one the claims file adopts. Over the
+    four random starts the late less early difference is -0.50 to 0.25% on the left and 0.48 to 1.10%
+    on the right, so two starts give the same outcome and two give reproduced, as do 1,000 iterations
+    and the whole frame. The undenoised signal with a zero-phase filter gives not reproduced. Question
+    for the paper's authors. Is the late increase meant against the preceding window or against rest?
   deviations:
   - 30 successful movements of 3 mice (11, 4 and 15), where the paper has 78 of 6 mice.
   - NMF components are removed by three stated measures in place of the paper's removal by eye (Materials
-    and Methods, wide-field image processing), an assumption. Stricter and looser limits and no removal
-    are run as variants. NMF has 40 components, an NNDSVD start and at most 200 iterations; the paper
-    names neither start nor stopping rule.
-  - The 9 Hz low-pass is a zero-phase Butterworth of order 4, with a causal one as a variant; the paper
-    names no filter type.
+    and Methods, wide-field image processing), an assumption. Stricter and looser limits, a wider third
+    rule and no removal are run as variants. The third rule (low and widespread) selects no component
+    in the main factorization.
+  - NMF is given the pixels of the 44 areas, not the 40,000 of the whole frame that the Methods count,
+    an assumption. The Methods judge components by their place on "the edge of the mask", which reads
+    as a frame masked before the NMF, and masked pixels add nothing to it. The unmasked frame is run
+    as a variant.
+  - NMF starts from NNDSVD and stops at 200 iterations or a tolerance of 1e-4, the defaults of scikit-learn
+    in 2020, an assumption, as the paper gives neither. It has not converged by then. Four random starts,
+    1,000 iterations and double precision are run as variants. The start is shared by all claims, so
+    the seeds are those of the first claim plus 1000 to 4000. The BLAS kernels are fixed so that a re-run
+    repeats the result.
+  - The 9 Hz low-pass is a zero-phase Butterworth of order 4, an assumption, as the paper names no filter
+    type. The causal filter, the other reading of the claims file, is shown beside it; zero phase is
+    adopted because it does not shift latencies.
   - The increase is read against the preceding window of Figure 2A and the list of areas is the criterion's,
     both assumptions; against rest the claim would be reproduced.
 - claim: fig2e-contralateral-bias
@@ -103,21 +157,33 @@ outcomes:
   notebook: reproduce_quarta_2020.ipynb
   output: claim:fig2e-contralateral-bias
   assumed: true
-  notes: From 0.36 to 0.56 s the contralateral side is higher in the SSp-ll (0.75%), SSp-ul (0.67%),
-    CFA (0.53%) and RFA (0.33%), but these rank 4th, 7th, 11th and 17th of the 22 areas. The largest
-    differences are in the VISpm (1.19%), VISp (0.94%) and RSPagl (0.81%), and 21 of 22 areas are above
-    0, so the bias is not confined to a small region. The four areas are higher in 13 to 22 of the 30
-    movements. Without denoising the RFA is lower on the contralateral side, and the claim would not
-    be reproduced. Question for the paper's authors. Which NMF components were removed, and by what
-    rule?
+  seed_sensitive: true
+  notes: From 0.36 to 0.56 s the contralateral side is higher in the SSp-ll (0.69%), SSp-ul (0.65%),
+    CFA (0.47%) and RFA (0.24%), but these rank 5th, 8th, 12th and 18th of the 22 areas. The largest
+    differences are in the VISpm (1.18%), VISp (0.90%) and RSPagl (0.80%), and 21 of 22 areas are above
+    0, so the bias is not confined to a small region. The four areas are higher in 13 to 20 of the 30
+    movements. With the strict rules (RFA -0.00%) and without denoising (RFA -1.30%) the claim would
+    not be reproduced. The same holds from two of the four random starts, where the RFA is at -0.19
+    and -0.16%; in the other two it is at 0.03 and 0.27%. Question for the paper's authors. Which NMF
+    components were removed, by what rule, and from what start was the factorization run?
   deviations:
   - 30 successful movements of 3 mice (11, 4 and 15), where the paper has 78 of 6 mice.
   - NMF components are removed by three stated measures in place of the paper's removal by eye (Materials
-    and Methods, wide-field image processing), an assumption. Stricter and looser limits and no removal
-    are run as variants. NMF has 40 components, an NNDSVD start and at most 200 iterations; the paper
-    names neither start nor stopping rule.
-  - The 9 Hz low-pass is a zero-phase Butterworth of order 4, with a causal one as a variant; the paper
-    names no filter type.
+    and Methods, wide-field image processing), an assumption. Stricter and looser limits, a wider third
+    rule and no removal are run as variants. The third rule (low and widespread) selects no component
+    in the main factorization.
+  - NMF is given the pixels of the 44 areas, not the 40,000 of the whole frame that the Methods count,
+    an assumption. The Methods judge components by their place on "the edge of the mask", which reads
+    as a frame masked before the NMF, and masked pixels add nothing to it. The unmasked frame is run
+    as a variant.
+  - NMF starts from NNDSVD and stops at 200 iterations or a tolerance of 1e-4, the defaults of scikit-learn
+    in 2020, an assumption, as the paper gives neither. It has not converged by then. Four random starts,
+    1,000 iterations and double precision are run as variants. The start is shared by all claims, so
+    the seeds are those of the first claim plus 1000 to 4000. The BLAS kernels are fixed so that a re-run
+    repeats the result.
+  - The 9 Hz low-pass is a zero-phase Butterworth of order 4, an assumption, as the paper names no filter
+    type. The causal filter, the other reading of the claims file, is shown beside it; zero phase is
+    adopted because it does not shift latencies.
   - The RFA and CFA are discs of 0.35 mm radius around the paper's coordinates, with 0.25 and 0.5 mm
     as variants. The text gives no size; 0.35 mm is the outer radius of the rings drawn in Figure 1D,
     an assumption.
@@ -132,24 +198,37 @@ outcomes:
   blocked_by: metadata_insufficient
   notes: As for fig2g-errors-diverge, the dataset gives no time or label for any error movement.
 - claim: fig3cd-vigorous-and-modest-areas
-  outcome: reproduced
+  outcome: partially_reproduced
   notebook: reproduce_quarta_2020.ipynb
   output: claim:fig3cd-vigorous-and-modest-areas
   assumed: true
-  notes: By PeakMax, the MOs, RFA, MOp, CFA and RSPd all exceed the SSp-bfd in both hemispheres (for
-    example RFA 3.11 and 3.33% against 1.55 and 1.80%), and all rise from rest. The RSPd exceeds it
-    narrowly (1.76 against 1.55% left, 1.81 against 1.80% right). By the mean from 0 to 0.5 s the left
-    RSPd is below the SSp-bfd (1.22 against 1.39%). With the strict component rules the claim is only
-    partially reproduced. Question for the paper's authors. Is the comparison by PeakMax or by the mean
-    over a window?
+  seed_sensitive: true
+  notes: The MOs, RFA, MOp and CFA exceed the SSp-bfd in both hemispheres and all rise from rest, but
+    the RSPd does so in one hemisphere only under either measure. By the mean from 0 to 0.5 s it is
+    below on the left (1.02 against 1.24%) and above on the right (1.33 against 1.29%); by PeakMax it
+    is above on the left (1.61 against 1.55%) and below on the right (1.64 against 1.84%). These margins
+    are small. All four random starts put the RSPd above the SSp-bfd in both hemispheres from 0 to 0.5
+    s, which would make the claim reproduced, as would no denoising and leaving out gcamp31_0228_4.
+    Question for the paper's authors. Is the comparison by PeakMax or by the mean over a window, and
+    which NMF components were removed?
   deviations:
   - 30 successful movements of 3 mice (11, 4 and 15), where the paper has 78 of 6 mice.
   - NMF components are removed by three stated measures in place of the paper's removal by eye (Materials
-    and Methods, wide-field image processing), an assumption. Stricter and looser limits and no removal
-    are run as variants. NMF has 40 components, an NNDSVD start and at most 200 iterations; the paper
-    names neither start nor stopping rule.
-  - The 9 Hz low-pass is a zero-phase Butterworth of order 4, with a causal one as a variant; the paper
-    names no filter type.
+    and Methods, wide-field image processing), an assumption. Stricter and looser limits, a wider third
+    rule and no removal are run as variants. The third rule (low and widespread) selects no component
+    in the main factorization.
+  - NMF is given the pixels of the 44 areas, not the 40,000 of the whole frame that the Methods count,
+    an assumption. The Methods judge components by their place on "the edge of the mask", which reads
+    as a frame masked before the NMF, and masked pixels add nothing to it. The unmasked frame is run
+    as a variant.
+  - NMF starts from NNDSVD and stops at 200 iterations or a tolerance of 1e-4, the defaults of scikit-learn
+    in 2020, an assumption, as the paper gives neither. It has not converged by then. Four random starts,
+    1,000 iterations and double precision are run as variants. The start is shared by all claims, so
+    the seeds are those of the first claim plus 1000 to 4000. The BLAS kernels are fixed so that a re-run
+    repeats the result.
+  - The 9 Hz low-pass is a zero-phase Butterworth of order 4, an assumption, as the paper names no filter
+    type. The causal filter, the other reading of the claims file, is shown beside it; zero phase is
+    adopted because it does not shift latencies.
   - The RFA and CFA are discs of 0.35 mm radius around the paper's coordinates, with 0.25 and 0.5 mm
     as variants. The text gives no size; 0.35 mm is the outer radius of the rings drawn in Figure 1D,
     an assumption.
@@ -157,17 +236,29 @@ outcomes:
   outcome: reproduced
   notebook: reproduce_quarta_2020.ipynb
   output: claim:fig3-homologous-areas-comparable
-  notes: None of the 17 pairs of homologous areas differs in the move window (lowest adjusted p = 0.999).
-    The right side less the left is -0.25 to 0.86%, largest in the VISpm. The test would only find a
-    difference of about 1.50%, against a mean activity of 1.88%. The outcome is the same in all 12 variants.
+  notes: None of the 17 pairs of homologous areas differs in the move window (lowest adjusted p = 1.000).
+    The right side less the left is -0.02 to 0.82%, largest in the VISpm. The outcome is the same in
+    every variant and from every start (largest difference 0.38 to 0.82%). It is weak evidence that
+    the hemispheres are alike, because the test would only find a difference of about 1.54%, against
+    a mean activity of 1.62%.
   deviations:
   - 30 successful movements of 3 mice (11, 4 and 15), where the paper has 78 of 6 mice.
   - NMF components are removed by three stated measures in place of the paper's removal by eye (Materials
-    and Methods, wide-field image processing), an assumption. Stricter and looser limits and no removal
-    are run as variants. NMF has 40 components, an NNDSVD start and at most 200 iterations; the paper
-    names neither start nor stopping rule.
-  - The 9 Hz low-pass is a zero-phase Butterworth of order 4, with a causal one as a variant; the paper
-    names no filter type.
+    and Methods, wide-field image processing), an assumption. Stricter and looser limits, a wider third
+    rule and no removal are run as variants. The third rule (low and widespread) selects no component
+    in the main factorization.
+  - NMF is given the pixels of the 44 areas, not the 40,000 of the whole frame that the Methods count,
+    an assumption. The Methods judge components by their place on "the edge of the mask", which reads
+    as a frame masked before the NMF, and masked pixels add nothing to it. The unmasked frame is run
+    as a variant.
+  - NMF starts from NNDSVD and stops at 200 iterations or a tolerance of 1e-4, the defaults of scikit-learn
+    in 2020, an assumption, as the paper gives neither. It has not converged by then. Four random starts,
+    1,000 iterations and double precision are run as variants. The start is shared by all claims, so
+    the seeds are those of the first claim plus 1000 to 4000. The BLAS kernels are fixed so that a re-run
+    repeats the result.
+  - The 9 Hz low-pass is a zero-phase Butterworth of order 4, an assumption, as the paper names no filter
+    type. The causal filter, the other reading of the claims file, is shown beside it; zero phase is
+    adopted because it does not shift latencies.
   - The RFA and CFA are discs of 0.35 mm radius around the paper's coordinates, with 0.25 and 0.5 mm
     as variants. The text gives no size; 0.35 mm is the outer radius of the rings drawn in Figure 1D,
     an assumption.
@@ -183,40 +274,66 @@ outcomes:
   outcome: reproduced
   notebook: reproduce_quarta_2020.ipynb
   output: claim:fig4a-all-areas-movement-associated
+  assumed: true
   measured: 44
   notes: All 44 areas pass the threshold, for either window and also when only samples after -1 s count.
-    PeakMax is 4.8 to 23.1 times the threshold. The same outcome holds in all 12 variants, but not in
-    gcamp30 or gcamp31 taken alone. In single movements 63 to 100% cross after -1 s, by area.
+    PeakMax is 4.1 to 21.9 times the threshold. All 44 pass in every processing variant and from all
+    five starts; with the whole frame factorized 43 do. In gcamp30 or gcamp31 taken alone not all pass.
+    In single movements 63 to 100% cross after -1 s, by area. Question for the paper's authors. Which
+    NMF components were removed, by what rule, and was the frame masked before the factorization?
   deviations:
   - 30 successful movements of 3 mice (11, 4 and 15), where the paper has 78 of 6 mice.
   - NMF components are removed by three stated measures in place of the paper's removal by eye (Materials
-    and Methods, wide-field image processing), an assumption. Stricter and looser limits and no removal
-    are run as variants. NMF has 40 components, an NNDSVD start and at most 200 iterations; the paper
-    names neither start nor stopping rule.
-  - The 9 Hz low-pass is a zero-phase Butterworth of order 4, with a causal one as a variant; the paper
-    names no filter type.
+    and Methods, wide-field image processing), an assumption. Stricter and looser limits, a wider third
+    rule and no removal are run as variants. The third rule (low and widespread) selects no component
+    in the main factorization.
+  - NMF is given the pixels of the 44 areas, not the 40,000 of the whole frame that the Methods count,
+    an assumption. The Methods judge components by their place on "the edge of the mask", which reads
+    as a frame masked before the NMF, and masked pixels add nothing to it. The unmasked frame is run
+    as a variant.
+  - NMF starts from NNDSVD and stops at 200 iterations or a tolerance of 1e-4, the defaults of scikit-learn
+    in 2020, an assumption, as the paper gives neither. It has not converged by then. Four random starts,
+    1,000 iterations and double precision are run as variants. The start is shared by all claims, so
+    the seeds are those of the first claim plus 1000 to 4000. The BLAS kernels are fixed so that a re-run
+    repeats the result.
+  - The 9 Hz low-pass is a zero-phase Butterworth of order 4, an assumption, as the paper names no filter
+    type. The causal filter, the other reading of the claims file, is shown beside it; zero phase is
+    adopted because it does not shift latencies.
   - The RFA and CFA are discs of 0.35 mm radius around the paper's coordinates, with 0.25 and 0.5 mm
     as variants. The text gives no size; 0.35 mm is the outer radius of the rings drawn in Figure 1D,
     an assumption.
 - claim: fig4a-motor-highest-peakmax
-  outcome: partially_reproduced
+  outcome: not_reproduced
   notebook: reproduce_quarta_2020.ipynb
   output: claim:fig4a-motor-highest-peakmax
   assumed: true
-  notes: 'Only with the forelimb areas counted as motor does a motor area rank first: the right RFA
-    (3.33%). The next are the right SSp-ul (3.16%), left RFA (3.11%) and right SSp-un (2.97%). The MOs
-    and MOp themselves rank 9th, 13th, 16th and 20th. In single movements the right SSp-ul is first.
-    Without denoising the left MOs is first, and other areas still come between the motor areas. With
-    the strict component rules no reading has a motor area first. Question for the paper''s authors.
-    Do the motor areas include the RFA and CFA, and is PeakMax taken on the mean trace?'
+  seed_sensitive: true
+  notes: The highest PeakMax is in the right SSp-ul (3.07%), SSp-un (2.90%) and SSp-ll (2.69%). The
+    right RFA and CFA follow (2.47 and 2.46%), and the MOp and MOs rank 15th to 28th. In single movements
+    the right SSp-ul is first too. This agrees with the paper's own Figure 4A, which has its highest
+    values in these somatosensory areas, and not with its sentence. With the lenient rules, without
+    denoising and from three of the four random starts a motor area (the MOs, MOp, RFA or CFA) ranks
+    first under at least one reading, and the claim would be partially reproduced; no variant puts the
+    motor areas in the top ranks together. Question for the paper's authors. Do the motor areas include
+    the RFA and CFA, and is PeakMax taken on the mean trace?
   deviations:
   - 30 successful movements of 3 mice (11, 4 and 15), where the paper has 78 of 6 mice.
   - NMF components are removed by three stated measures in place of the paper's removal by eye (Materials
-    and Methods, wide-field image processing), an assumption. Stricter and looser limits and no removal
-    are run as variants. NMF has 40 components, an NNDSVD start and at most 200 iterations; the paper
-    names neither start nor stopping rule.
-  - The 9 Hz low-pass is a zero-phase Butterworth of order 4, with a causal one as a variant; the paper
-    names no filter type.
+    and Methods, wide-field image processing), an assumption. Stricter and looser limits, a wider third
+    rule and no removal are run as variants. The third rule (low and widespread) selects no component
+    in the main factorization.
+  - NMF is given the pixels of the 44 areas, not the 40,000 of the whole frame that the Methods count,
+    an assumption. The Methods judge components by their place on "the edge of the mask", which reads
+    as a frame masked before the NMF, and masked pixels add nothing to it. The unmasked frame is run
+    as a variant.
+  - NMF starts from NNDSVD and stops at 200 iterations or a tolerance of 1e-4, the defaults of scikit-learn
+    in 2020, an assumption, as the paper gives neither. It has not converged by then. Four random starts,
+    1,000 iterations and double precision are run as variants. The start is shared by all claims, so
+    the seeds are those of the first claim plus 1000 to 4000. The BLAS kernels are fixed so that a re-run
+    repeats the result.
+  - The 9 Hz low-pass is a zero-phase Butterworth of order 4, an assumption, as the paper names no filter
+    type. The causal filter, the other reading of the claims file, is shown beside it; zero phase is
+    adopted because it does not shift latencies.
   - The RFA and CFA are discs of 0.35 mm radius around the paper's coordinates, with 0.25 and 0.5 mm
     as variants. The text gives no size; 0.35 mm is the outer radius of the rings drawn in Figure 1D,
     an assumption.
@@ -224,18 +341,30 @@ outcomes:
   outcome: reproduced
   notebook: reproduce_quarta_2020.ipynb
   output: claim:fig4b-half-peak-before-onset
-  notes: On the mean trace half of the peak is reached 0.178 s before onset on average over areas; it
-    is before onset in 41 areas and at 0 s in the right SSp-n, SSp-ul and SSp-un. Averaged over single
-    movements it is before onset in all 44 areas. The same outcome holds in all 12 variants and in each
-    mouse.
+  notes: On the mean trace half of the peak is reached 0.157 s before onset on average over areas, which
+    meets the reading by the mean. It is before onset in 40 areas, and at 0 or 0.04 s in the right SSp-m,
+    SSp-n, SSp-ul and SSp-un. The outcome is the same in every variant, in each mouse and from all five
+    starts (mean over areas 0.039 to 0.370 s before onset, with 2 to 18 areas at or after 0). The single-movement
+    mean, 0.713 s before onset, is not a good measure, as 40% of its latencies fall inside the baseline
+    window; the mean trace alone decides the outcome.
   deviations:
   - 30 successful movements of 3 mice (11, 4 and 15), where the paper has 78 of 6 mice.
   - NMF components are removed by three stated measures in place of the paper's removal by eye (Materials
-    and Methods, wide-field image processing), an assumption. Stricter and looser limits and no removal
-    are run as variants. NMF has 40 components, an NNDSVD start and at most 200 iterations; the paper
-    names neither start nor stopping rule.
-  - The 9 Hz low-pass is a zero-phase Butterworth of order 4, with a causal one as a variant; the paper
-    names no filter type.
+    and Methods, wide-field image processing), an assumption. Stricter and looser limits, a wider third
+    rule and no removal are run as variants. The third rule (low and widespread) selects no component
+    in the main factorization.
+  - NMF is given the pixels of the 44 areas, not the 40,000 of the whole frame that the Methods count,
+    an assumption. The Methods judge components by their place on "the edge of the mask", which reads
+    as a frame masked before the NMF, and masked pixels add nothing to it. The unmasked frame is run
+    as a variant.
+  - NMF starts from NNDSVD and stops at 200 iterations or a tolerance of 1e-4, the defaults of scikit-learn
+    in 2020, an assumption, as the paper gives neither. It has not converged by then. Four random starts,
+    1,000 iterations and double precision are run as variants. The start is shared by all claims, so
+    the seeds are those of the first claim plus 1000 to 4000. The BLAS kernels are fixed so that a re-run
+    repeats the result.
+  - The 9 Hz low-pass is a zero-phase Butterworth of order 4, an assumption, as the paper names no filter
+    type. The causal filter, the other reading of the claims file, is shown beside it; zero phase is
+    adopted because it does not shift latencies.
   - The RFA and CFA are discs of 0.35 mm radius around the paper's coordinates, with 0.25 and 0.5 mm
     as variants. The text gives no size; 0.35 mm is the outer radius of the rings drawn in Figure 1D,
     an assumption.
@@ -243,41 +372,69 @@ outcomes:
   outcome: reproduced
   notebook: reproduce_quarta_2020.ipynb
   output: claim:fig4-threshold-crossing-time
-  measured: 513
-  notes: On the mean trace the threshold is first passed 513 ms before onset (SD over areas 49 ms),
-    within 580 plus or minus 113 ms. Both definitions of the crossing give the same value. The same
-    outcome holds in all 12 variants. On single movements it is later, 326 or 137 ms before onset, outside
-    the tolerance. In gcamp30 and gcamp31 alone no reading falls within the tolerance.
+  assumed: true
+  seed_sensitive: true
+  measured: 482
+  notes: On the mean trace the threshold is first passed 482 ms before onset (SD over areas 57 ms),
+    or 473 ms by the start of the run that holds the peak, against a lower limit of 467 ms. The outcome
+    is marginal and does not hold up. The 95% bootstrap interval over movements is 118 to 633 ms, and
+    31% of the resamples fall within the tolerance. With a causal filter it is 462 ms, with 1,000 iterations
+    449 ms and from the four random starts 406, 736, 461 and 344 ms, all outside the tolerance under
+    every reading. On single movements it is 310 or 125 ms. That the crossing precedes onset holds in
+    all of these on the mean trace, by the first crossing. Question for the paper's authors. From what
+    time was a crossing sought, which filter was used, and from what start was the NMF run?
   deviations:
   - 30 successful movements of 3 mice (11, 4 and 15), where the paper has 78 of 6 mice.
   - NMF components are removed by three stated measures in place of the paper's removal by eye (Materials
-    and Methods, wide-field image processing), an assumption. Stricter and looser limits and no removal
-    are run as variants. NMF has 40 components, an NNDSVD start and at most 200 iterations; the paper
-    names neither start nor stopping rule.
-  - The 9 Hz low-pass is a zero-phase Butterworth of order 4, with a causal one as a variant; the paper
-    names no filter type.
+    and Methods, wide-field image processing), an assumption. Stricter and looser limits, a wider third
+    rule and no removal are run as variants. The third rule (low and widespread) selects no component
+    in the main factorization.
+  - NMF is given the pixels of the 44 areas, not the 40,000 of the whole frame that the Methods count,
+    an assumption. The Methods judge components by their place on "the edge of the mask", which reads
+    as a frame masked before the NMF, and masked pixels add nothing to it. The unmasked frame is run
+    as a variant.
+  - NMF starts from NNDSVD and stops at 200 iterations or a tolerance of 1e-4, the defaults of scikit-learn
+    in 2020, an assumption, as the paper gives neither. It has not converged by then. Four random starts,
+    1,000 iterations and double precision are run as variants. The start is shared by all claims, so
+    the seeds are those of the first claim plus 1000 to 4000. The BLAS kernels are fixed so that a re-run
+    repeats the result.
+  - The 9 Hz low-pass is a zero-phase Butterworth of order 4, an assumption, as the paper names no filter
+    type. The causal filter, the other reading of the claims file, is shown beside it; zero phase is
+    adopted because it does not shift latencies.
   - The RFA and CFA are discs of 0.35 mm radius around the paper's coordinates, with 0.25 and 0.5 mm
     as variants. The text gives no size; 0.35 mm is the outer radius of the rings drawn in Figure 1D,
     an assumption.
 - claim: fig4b-peak-after-onset
-  outcome: reproduced
+  outcome: partially_reproduced
   notebook: reproduce_quarta_2020.ipynb
   output: claim:fig4b-peak-after-onset
   assumed: true
-  notes: 'On the mean trace every area peaks after onset (0.04 s at the earliest), and the somatosensory
-    areas (0.40 s) and the CFA_R (0.48 s) peak later than the others (0.22 s). This rests on the processing:
-    with the strict or lenient component rules the earliest area peaks at 0 s, and without denoising
-    the CFA_R is earlier than the others, so the claim would be partially reproduced. Averaged over
-    single movements, some areas peak before onset. Question for the paper''s authors. Are latencies
-    taken on the mean trace or on single movements, and which components were removed?'
+  notes: The somatosensory areas (0.53 s) and the CFA_R (0.48 s) peak later than the others (0.25 s)
+    on the mean trace, but not every area peaks after onset, as the right VISrl and VISal peak at 0.00
+    s. The first part fails by one frame. With a causal filter, which delays the trace, the earliest
+    area peaks at 0.04 s and the claim would be reproduced. The zero-phase filter is adopted because
+    it does not shift the latencies. All five starts give partially reproduced, two of them because
+    the CFA_R is not later than the others. Averaged over single movements, some areas peak before onset.
+    Question for the paper's authors. Are latencies taken on the mean trace or on single movements,
+    and which filter was used?
   deviations:
   - 30 successful movements of 3 mice (11, 4 and 15), where the paper has 78 of 6 mice.
   - NMF components are removed by three stated measures in place of the paper's removal by eye (Materials
-    and Methods, wide-field image processing), an assumption. Stricter and looser limits and no removal
-    are run as variants. NMF has 40 components, an NNDSVD start and at most 200 iterations; the paper
-    names neither start nor stopping rule.
-  - The 9 Hz low-pass is a zero-phase Butterworth of order 4, with a causal one as a variant; the paper
-    names no filter type.
+    and Methods, wide-field image processing), an assumption. Stricter and looser limits, a wider third
+    rule and no removal are run as variants. The third rule (low and widespread) selects no component
+    in the main factorization.
+  - NMF is given the pixels of the 44 areas, not the 40,000 of the whole frame that the Methods count,
+    an assumption. The Methods judge components by their place on "the edge of the mask", which reads
+    as a frame masked before the NMF, and masked pixels add nothing to it. The unmasked frame is run
+    as a variant.
+  - NMF starts from NNDSVD and stops at 200 iterations or a tolerance of 1e-4, the defaults of scikit-learn
+    in 2020, an assumption, as the paper gives neither. It has not converged by then. Four random starts,
+    1,000 iterations and double precision are run as variants. The start is shared by all claims, so
+    the seeds are those of the first claim plus 1000 to 4000. The BLAS kernels are fixed so that a re-run
+    repeats the result.
+  - The 9 Hz low-pass is a zero-phase Butterworth of order 4, an assumption, as the paper names no filter
+    type. The causal filter, the other reading of the claims file, is shown beside it; zero phase is
+    adopted because it does not shift latencies.
   - The RFA and CFA are discs of 0.35 mm radius around the paper's coordinates, with 0.25 and 0.5 mm
     as variants. The text gives no size; 0.35 mm is the outer radius of the rings drawn in Figure 1D,
     an assumption.
@@ -285,38 +442,68 @@ outcomes:
   outcome: reproduced
   notebook: reproduce_quarta_2020.ipynb
   output: claim:fig4b-latency-variability
-  notes: On the mean trace the SD over areas is 69 ms for the latency to half of the peak and 205 ms
-    for the latency to the peak; on single movements it is 203 against 249 ms. The order is the same
-    in all 12 variants. It does not hold in gcamp30 or gcamp31 taken alone.
+  assumed: true
+  seed_sensitive: true
+  notes: On the mean trace the SD over areas is 84 ms for the latency to half of the peak and 259 ms
+    for the latency to the peak; on single movements it is 217 against 286 ms. The order is the same
+    in all 13 processing variants. Over the four random starts the two SDs on the mean trace are 89
+    against 201, 537 against 406, 75 against 172 and 756 against 368 ms, so two starts reverse the order
+    and give not reproduced. It is also reversed with the whole frame, and in gcamp30 or gcamp31 taken
+    alone. Question for the paper's authors. Which NMF components were removed, by what rule, and from
+    what start was the factorization run?
   deviations:
   - 30 successful movements of 3 mice (11, 4 and 15), where the paper has 78 of 6 mice.
   - NMF components are removed by three stated measures in place of the paper's removal by eye (Materials
-    and Methods, wide-field image processing), an assumption. Stricter and looser limits and no removal
-    are run as variants. NMF has 40 components, an NNDSVD start and at most 200 iterations; the paper
-    names neither start nor stopping rule.
-  - The 9 Hz low-pass is a zero-phase Butterworth of order 4, with a causal one as a variant; the paper
-    names no filter type.
+    and Methods, wide-field image processing), an assumption. Stricter and looser limits, a wider third
+    rule and no removal are run as variants. The third rule (low and widespread) selects no component
+    in the main factorization.
+  - NMF is given the pixels of the 44 areas, not the 40,000 of the whole frame that the Methods count,
+    an assumption. The Methods judge components by their place on "the edge of the mask", which reads
+    as a frame masked before the NMF, and masked pixels add nothing to it. The unmasked frame is run
+    as a variant.
+  - NMF starts from NNDSVD and stops at 200 iterations or a tolerance of 1e-4, the defaults of scikit-learn
+    in 2020, an assumption, as the paper gives neither. It has not converged by then. Four random starts,
+    1,000 iterations and double precision are run as variants. The start is shared by all claims, so
+    the seeds are those of the first claim plus 1000 to 4000. The BLAS kernels are fixed so that a re-run
+    repeats the result.
+  - The 9 Hz low-pass is a zero-phase Butterworth of order 4, an assumption, as the paper names no filter
+    type. The causal filter, the other reading of the claims file, is shown beside it; zero phase is
+    adopted because it does not shift latencies.
   - The RFA and CFA are discs of 0.35 mm radius around the paper's coordinates, with 0.25 and 0.5 mm
     as variants. The text gives no size; 0.35 mm is the outer radius of the rings drawn in Figure 1D,
     an assumption.
 - claim: fig4c-anova-window-area
-  outcome: reproduced
+  outcome: partially_reproduced
   notebook: reproduce_quarta_2020.ipynb
   output: claim:fig4c-anova-window-area
   assumed: true
-  notes: The effect of the window is F(1.97, 2519.6) = 675.21, p = 3.8e-233, and the interaction with
-    area F(84.91, 2519.6) = 1.81, p = 1.2e-05, both below 0.0001. Both F values are well below the paper's
-    (2824.8 and 7.8), with 30 movements in place of 78. With the strict component rules the interaction
-    is not significant (p = 0.079). In each mouse alone only the window effect passes. Question for
-    the paper's authors. Which NMF components were removed, and by what rule?
+  seed_sensitive: true
+  notes: The effect of the window is F(1.93, 2457.4) = 448.98, p = 1e-161. The interaction with area
+    is F(82.81, 2457.4) = 1.24, p = 0.071, which is not significant. Both F values are well below the
+    paper's (2824.8 and 7.8), with 30 movements in place of 78. The interaction depends on the components
+    removed. It is significant with the lenient rules (F = 1.86, p = 4e-06) and without denoising (F
+    = 7.38, close to the paper's), and the claim would then be reproduced. Over the four random starts
+    its p is 7.5e-05, 0.053, 0.83 and 0.61, so one start gives reproduced. Question for the paper's
+    authors. Which NMF components were removed, by what rule, and from what start was the factorization
+    run?
   deviations:
   - 30 successful movements of 3 mice (11, 4 and 15), where the paper has 78 of 6 mice.
   - NMF components are removed by three stated measures in place of the paper's removal by eye (Materials
-    and Methods, wide-field image processing), an assumption. Stricter and looser limits and no removal
-    are run as variants. NMF has 40 components, an NNDSVD start and at most 200 iterations; the paper
-    names neither start nor stopping rule.
-  - The 9 Hz low-pass is a zero-phase Butterworth of order 4, with a causal one as a variant; the paper
-    names no filter type.
+    and Methods, wide-field image processing), an assumption. Stricter and looser limits, a wider third
+    rule and no removal are run as variants. The third rule (low and widespread) selects no component
+    in the main factorization.
+  - NMF is given the pixels of the 44 areas, not the 40,000 of the whole frame that the Methods count,
+    an assumption. The Methods judge components by their place on "the edge of the mask", which reads
+    as a frame masked before the NMF, and masked pixels add nothing to it. The unmasked frame is run
+    as a variant.
+  - NMF starts from NNDSVD and stops at 200 iterations or a tolerance of 1e-4, the defaults of scikit-learn
+    in 2020, an assumption, as the paper gives neither. It has not converged by then. Four random starts,
+    1,000 iterations and double precision are run as variants. The start is shared by all claims, so
+    the seeds are those of the first claim plus 1000 to 4000. The BLAS kernels are fixed so that a re-run
+    repeats the result.
+  - The 9 Hz low-pass is a zero-phase Butterworth of order 4, an assumption, as the paper names no filter
+    type. The causal filter, the other reading of the claims file, is shown beside it; zero phase is
+    adopted because it does not shift latencies.
   - The RFA and CFA are discs of 0.35 mm radius around the paper's coordinates, with 0.25 and 0.5 mm
     as variants. The text gives no size; 0.35 mm is the outer radius of the rings drawn in Figure 1D,
     an assumption.
@@ -325,18 +512,33 @@ outcomes:
   outcome: partially_reproduced
   notebook: reproduce_quarta_2020.ipynb
   output: claim:fig4c-rest-to-move-increase
-  notes: The increase from rest to movement is significant in 15 of the 22 named areas (both hemispheres
-    of the MOs, RFA, MOp, CFA, SSp-ul and VISa, and the right VISp, VISpm and VISam). It is not in the
-    RSPd or the VISrl of either hemisphere, nor in the left VISp, VISpm and VISam. All 22 rise. A difference
-    needs to be about 1.5% to be significant with 30 movements. The outcome is the same in all 12 variants.
+  assumed: true
+  seed_sensitive: true
+  notes: The increase from rest to movement is significant in 11 of the 22 named areas over 34 areas,
+    and in 12 over 44. It is not in the RSPd or VISrl of either hemisphere, the left MOs, MOp, VISp,
+    VISpm and VISam, or the right VISp and VISam. All 22 rise. A difference needs to be about 1.54%
+    to be significant with 30 movements. The outcome is the same in all 13 processing variants (9 to
+    19 areas over 34). Over the four random starts 19, 0, 20 and 0 named areas are significant, so two
+    starts give not reproduced, as does the whole frame. Question for the paper's authors. Which NMF
+    components were removed, by what rule, and from what start was the factorization run?
   deviations:
   - 30 successful movements of 3 mice (11, 4 and 15), where the paper has 78 of 6 mice.
   - NMF components are removed by three stated measures in place of the paper's removal by eye (Materials
-    and Methods, wide-field image processing), an assumption. Stricter and looser limits and no removal
-    are run as variants. NMF has 40 components, an NNDSVD start and at most 200 iterations; the paper
-    names neither start nor stopping rule.
-  - The 9 Hz low-pass is a zero-phase Butterworth of order 4, with a causal one as a variant; the paper
-    names no filter type.
+    and Methods, wide-field image processing), an assumption. Stricter and looser limits, a wider third
+    rule and no removal are run as variants. The third rule (low and widespread) selects no component
+    in the main factorization.
+  - NMF is given the pixels of the 44 areas, not the 40,000 of the whole frame that the Methods count,
+    an assumption. The Methods judge components by their place on "the edge of the mask", which reads
+    as a frame masked before the NMF, and masked pixels add nothing to it. The unmasked frame is run
+    as a variant.
+  - NMF starts from NNDSVD and stops at 200 iterations or a tolerance of 1e-4, the defaults of scikit-learn
+    in 2020, an assumption, as the paper gives neither. It has not converged by then. Four random starts,
+    1,000 iterations and double precision are run as variants. The start is shared by all claims, so
+    the seeds are those of the first claim plus 1000 to 4000. The BLAS kernels are fixed so that a re-run
+    repeats the result.
+  - The 9 Hz low-pass is a zero-phase Butterworth of order 4, an assumption, as the paper names no filter
+    type. The causal filter, the other reading of the claims file, is shown beside it; zero phase is
+    adopted because it does not shift latencies.
   - The RFA and CFA are discs of 0.35 mm radius around the paper's coordinates, with 0.25 and 0.5 mm
     as variants. The text gives no size; 0.35 mm is the outer radius of the rings drawn in Figure 1D,
     an assumption.
@@ -344,23 +546,35 @@ outcomes:
     of the supplement (one standard error for all pairs) leaves unnamed; the ANOVA's within-unit error
     is shown as a variant.
 - claim: fig4c-rest-to-premove-increase
-  outcome: partially_reproduced
+  outcome: not_reproduced
   notebook: reproduce_quarta_2020.ipynb
   output: claim:fig4c-rest-to-premove-increase
   assumed: true
-  notes: 'All 44 areas are higher before onset than at rest, but only the right RFA significantly so
-    (1.51%, adjusted p = 0.047 over 34 areas), 1 of 34 areas and not a majority. With a causal filter,
-    with the strict component rules or with a 0.5 mm disc for the RFA none is significant, and the claim
-    would not be reproduced. The test has little power here: a difference needs to be about 1.5%. Question
-    for the paper''s authors. Which NMF components were removed, and by what rule?'
+  notes: All 44 areas are higher before onset than at rest, but none significantly so, over 34 or 44
+    areas. The six named areas rise by 0.52 to 0.93%. The test has little power here, as a difference
+    needs to be about 1.54%, so this is weak evidence against the paper. All five starts give the same
+    outcome. With the lenient component rules the right RFA is significant, and without denoising the
+    MOs and RFA of both hemispheres are, and the claim would be partially reproduced. Question for the
+    paper's authors. Which NMF components were removed, by what rule, and from what start was the factorization
+    run?
   deviations:
   - 30 successful movements of 3 mice (11, 4 and 15), where the paper has 78 of 6 mice.
   - NMF components are removed by three stated measures in place of the paper's removal by eye (Materials
-    and Methods, wide-field image processing), an assumption. Stricter and looser limits and no removal
-    are run as variants. NMF has 40 components, an NNDSVD start and at most 200 iterations; the paper
-    names neither start nor stopping rule.
-  - The 9 Hz low-pass is a zero-phase Butterworth of order 4, with a causal one as a variant; the paper
-    names no filter type.
+    and Methods, wide-field image processing), an assumption. Stricter and looser limits, a wider third
+    rule and no removal are run as variants. The third rule (low and widespread) selects no component
+    in the main factorization.
+  - NMF is given the pixels of the 44 areas, not the 40,000 of the whole frame that the Methods count,
+    an assumption. The Methods judge components by their place on "the edge of the mask", which reads
+    as a frame masked before the NMF, and masked pixels add nothing to it. The unmasked frame is run
+    as a variant.
+  - NMF starts from NNDSVD and stops at 200 iterations or a tolerance of 1e-4, the defaults of scikit-learn
+    in 2020, an assumption, as the paper gives neither. It has not converged by then. Four random starts,
+    1,000 iterations and double precision are run as variants. The start is shared by all claims, so
+    the seeds are those of the first claim plus 1000 to 4000. The BLAS kernels are fixed so that a re-run
+    repeats the result.
+  - The 9 Hz low-pass is a zero-phase Butterworth of order 4, an assumption, as the paper names no filter
+    type. The causal filter, the other reading of the claims file, is shown beside it; zero phase is
+    adopted because it does not shift latencies.
   - The RFA and CFA are discs of 0.35 mm radius around the paper's coordinates, with 0.25 and 0.5 mm
     as variants. The text gives no size; 0.35 mm is the outer radius of the rings drawn in Figure 1D,
     an assumption.
@@ -371,18 +585,28 @@ outcomes:
   outcome: reproduced
   notebook: reproduce_quarta_2020.ipynb
   output: claim:fig4c-no-premove-increase-few-areas
-  notes: 'None of the SSp-bfd, VISp and VISrl differs between rest and premove (adjusted p = 1.000 in
-    each; differences of 0.56 to 0.81%). This says little: with 30 movements 33 of the 34 areas do not
-    differ, not a few, so the test cannot tell these areas from the rest. The outcome is the same in
-    all 12 variants and with either error term.'
+  notes: None of the SSp-bfd, VISp and VISrl differs between rest and premove (adjusted p = 1.000 in
+    each; differences of 0.47 to 0.73%). The outcome is the same in every variant and from every start
+    (largest difference 0.52 to 0.90%). It is uninformative. The test needs a difference of about 1.54%,
+    and none of the 34 areas differs, so the paper's contrast between a few areas and the rest is absent.
   deviations:
   - 30 successful movements of 3 mice (11, 4 and 15), where the paper has 78 of 6 mice.
   - NMF components are removed by three stated measures in place of the paper's removal by eye (Materials
-    and Methods, wide-field image processing), an assumption. Stricter and looser limits and no removal
-    are run as variants. NMF has 40 components, an NNDSVD start and at most 200 iterations; the paper
-    names neither start nor stopping rule.
-  - The 9 Hz low-pass is a zero-phase Butterworth of order 4, with a causal one as a variant; the paper
-    names no filter type.
+    and Methods, wide-field image processing), an assumption. Stricter and looser limits, a wider third
+    rule and no removal are run as variants. The third rule (low and widespread) selects no component
+    in the main factorization.
+  - NMF is given the pixels of the 44 areas, not the 40,000 of the whole frame that the Methods count,
+    an assumption. The Methods judge components by their place on "the edge of the mask", which reads
+    as a frame masked before the NMF, and masked pixels add nothing to it. The unmasked frame is run
+    as a variant.
+  - NMF starts from NNDSVD and stops at 200 iterations or a tolerance of 1e-4, the defaults of scikit-learn
+    in 2020, an assumption, as the paper gives neither. It has not converged by then. Four random starts,
+    1,000 iterations and double precision are run as variants. The start is shared by all claims, so
+    the seeds are those of the first claim plus 1000 to 4000. The BLAS kernels are fixed so that a re-run
+    repeats the result.
+  - The 9 Hz low-pass is a zero-phase Butterworth of order 4, an assumption, as the paper names no filter
+    type. The causal filter, the other reading of the claims file, is shown beside it; zero phase is
+    adopted because it does not shift latencies.
   - The RFA and CFA are discs of 0.35 mm radius around the paper's coordinates, with 0.25 and 0.5 mm
     as variants. The text gives no size; 0.35 mm is the outer radius of the rings drawn in Figure 1D,
     an assumption.
@@ -393,20 +617,35 @@ outcomes:
   outcome: not_reproduced
   notebook: reproduce_quarta_2020.ipynb
   output: claim:fig5-ward-distance-lowest-at-onset
+  assumed: true
+  seed_sensitive: true
   measured: -1.64
   notes: The Ward distance is lowest at -1.64 or -1.60 s in three readings, and at the end of the range,
-    1.48 s, in the fourth, not near -0.28 s. From mean matrices and their rows it is 3.28 at -0.76 s,
-    3.84 at -0.28 s and 6.97 at 0.4 s; the paper's inset shows about 7.8, 2.8 and 10.6. The rise towards
-    the grasp is there, and the dip at onset is not. The outcome is the same in all 12 variants and
-    in each mouse.
+    1.48 s, in the fourth, not near -0.28 s. From mean matrices and their rows it is 3.24 at -0.76 s,
+    3.53 at -0.28 s and 8.09 at 0.4 s; the paper's inset shows about 7.8, 2.8 and 10.6. The rise towards
+    the grasp is there, and the dip at onset is not. The outcome is the same in all 13 processing variants
+    and in each mouse. Over the four random starts the lowest distance (rows, mean) is at -0.92, -0.44,
+    1.48 and -1.56 s. One start has it at -0.44 s in two readings, and one at -0.20 and -0.12 s in two
+    others, which would be partially reproduced. Question for the paper's authors. Were matrices averaged
+    over movements before clustering, and was the linkage run on the rows of the matrix or on 1 - r?
   deviations:
   - 30 successful movements of 3 mice (11, 4 and 15), where the paper has 78 of 6 mice.
   - NMF components are removed by three stated measures in place of the paper's removal by eye (Materials
-    and Methods, wide-field image processing), an assumption. Stricter and looser limits and no removal
-    are run as variants. NMF has 40 components, an NNDSVD start and at most 200 iterations; the paper
-    names neither start nor stopping rule.
-  - The 9 Hz low-pass is a zero-phase Butterworth of order 4, with a causal one as a variant; the paper
-    names no filter type.
+    and Methods, wide-field image processing), an assumption. Stricter and looser limits, a wider third
+    rule and no removal are run as variants. The third rule (low and widespread) selects no component
+    in the main factorization.
+  - NMF is given the pixels of the 44 areas, not the 40,000 of the whole frame that the Methods count,
+    an assumption. The Methods judge components by their place on "the edge of the mask", which reads
+    as a frame masked before the NMF, and masked pixels add nothing to it. The unmasked frame is run
+    as a variant.
+  - NMF starts from NNDSVD and stops at 200 iterations or a tolerance of 1e-4, the defaults of scikit-learn
+    in 2020, an assumption, as the paper gives neither. It has not converged by then. Four random starts,
+    1,000 iterations and double precision are run as variants. The start is shared by all claims, so
+    the seeds are those of the first claim plus 1000 to 4000. The BLAS kernels are fixed so that a re-run
+    repeats the result.
+  - The 9 Hz low-pass is a zero-phase Butterworth of order 4, an assumption, as the paper names no filter
+    type. The causal filter, the other reading of the claims file, is shown beside it; zero phase is
+    adopted because it does not shift latencies.
   - The RFA and CFA are discs of 0.35 mm radius around the paper's coordinates, with 0.25 and 0.5 mm
     as variants. The text gives no size; 0.35 mm is the outer radius of the rings drawn in Figure 1D,
     an assumption.
@@ -417,43 +656,73 @@ outcomes:
   notebook: reproduce_quarta_2020.ipynb
   output: claim:fig5-correlation-rise-and-fall
   assumed: true
-  notes: The mean correlation between areas falls from onset to the grasp (0.760 to 0.512), in 25 of
-    30 movements, but does not rise at onset (0.807 at baseline), under either set of windows. Without
-    denoising it does rise at onset with the windows of the inset (0.689 to 0.724), and the claim would
-    be reproduced. The components removed therefore decide this claim. Question for the paper's authors.
-    Which NMF components were removed, and by what rule?
+  seed_sensitive: true
+  notes: The mean correlation between areas falls from onset to the grasp (0.780 to 0.525), in 26 of
+    30 movements, but does not rise at onset (0.819 at baseline), under either set of windows and either
+    way of combining movements. Without denoising it rises at onset with the windows of the inset (0.689
+    to 0.724), and the claim would be reproduced, as it would with the whole frame. Over the four random
+    starts it goes from 0.870 to 0.839, 0.921 to 0.911, 0.855 to 0.839 and 0.879 to 0.838 at onset (inset,
+    mean), but another reading rises in two of them, which gives reproduced. The components removed
+    and the start of the factorization decide this claim. Question for the paper's authors. Which NMF
+    components were removed, by what rule, and from what start was the factorization run?
   deviations:
   - 30 successful movements of 3 mice (11, 4 and 15), where the paper has 78 of 6 mice.
   - NMF components are removed by three stated measures in place of the paper's removal by eye (Materials
-    and Methods, wide-field image processing), an assumption. Stricter and looser limits and no removal
-    are run as variants. NMF has 40 components, an NNDSVD start and at most 200 iterations; the paper
-    names neither start nor stopping rule.
-  - The 9 Hz low-pass is a zero-phase Butterworth of order 4, with a causal one as a variant; the paper
-    names no filter type.
+    and Methods, wide-field image processing), an assumption. Stricter and looser limits, a wider third
+    rule and no removal are run as variants. The third rule (low and widespread) selects no component
+    in the main factorization.
+  - NMF is given the pixels of the 44 areas, not the 40,000 of the whole frame that the Methods count,
+    an assumption. The Methods judge components by their place on "the edge of the mask", which reads
+    as a frame masked before the NMF, and masked pixels add nothing to it. The unmasked frame is run
+    as a variant.
+  - NMF starts from NNDSVD and stops at 200 iterations or a tolerance of 1e-4, the defaults of scikit-learn
+    in 2020, an assumption, as the paper gives neither. It has not converged by then. Four random starts,
+    1,000 iterations and double precision are run as variants. The start is shared by all claims, so
+    the seeds are those of the first claim plus 1000 to 4000. The BLAS kernels are fixed so that a re-run
+    repeats the result.
+  - The 9 Hz low-pass is a zero-phase Butterworth of order 4, an assumption, as the paper names no filter
+    type. The causal filter, the other reading of the claims file, is shown beside it; zero phase is
+    adopted because it does not shift latencies.
   - The RFA and CFA are discs of 0.35 mm radius around the paper's coordinates, with 0.25 and 0.5 mm
     as variants. The text gives no size; 0.35 mm is the outer radius of the rings drawn in Figure 1D,
     an assumption.
   - Correlation windows hold the frames from their start up to but not including their end; the sliding
     window moves by one frame.
+  - The outcome is the best over the readings of the claims file (averaged matrices or Fisher's z, and
+    where they apply the windows of the inset or as printed and the seed area or its central pixel),
+    an assumption.
 - claim: fig5-four-clusters-in-grasp
-  outcome: partially_reproduced
+  outcome: not_reproduced
   notebook: reproduce_quarta_2020.ipynb
   output: claim:fig5-four-clusters-in-grasp
   assumed: true
-  notes: 'Cut at 4, the tree of the mean matrix (rows) has four clusters in the grasp and one at onset,
-    as in the paper, but one at baseline, against two. The members differ: the clusters mostly separate
-    the hemispheres, and only the right snout areas group with the right SSp-ul, SSp-un and MOp. The
-    count is fragile. The third merge from the top is at 4.11, just above the cut, and the other three
-    readings give one or three clusters. Question for the paper''s authors. Were matrices averaged over
-    movements before clustering, and was the linkage run on the rows of the matrix or on 1 - r?'
+  measured: 3
+  notes: Cut at 4, the tree of the mean matrix (rows) has three clusters in the grasp and one at baseline
+    and at onset, against four, two and one in the paper. The other readings give one or three. The
+    areas the paper groups are not together at any cut. The count is fragile. The third merge from the
+    top is at 3.87, just below the cut, and with a causal filter, the lenient rules, no denoising or
+    without gcamp31_0228_4 there are four clusters with other members, which would be partially reproduced.
+    All four random starts give the same outcome, with one or two clusters. Question for the paper's
+    authors. Were matrices averaged over movements before clustering, and was the linkage run on the
+    rows of the matrix or on 1 - r?
   deviations:
   - 30 successful movements of 3 mice (11, 4 and 15), where the paper has 78 of 6 mice.
   - NMF components are removed by three stated measures in place of the paper's removal by eye (Materials
-    and Methods, wide-field image processing), an assumption. Stricter and looser limits and no removal
-    are run as variants. NMF has 40 components, an NNDSVD start and at most 200 iterations; the paper
-    names neither start nor stopping rule.
-  - The 9 Hz low-pass is a zero-phase Butterworth of order 4, with a causal one as a variant; the paper
-    names no filter type.
+    and Methods, wide-field image processing), an assumption. Stricter and looser limits, a wider third
+    rule and no removal are run as variants. The third rule (low and widespread) selects no component
+    in the main factorization.
+  - NMF is given the pixels of the 44 areas, not the 40,000 of the whole frame that the Methods count,
+    an assumption. The Methods judge components by their place on "the edge of the mask", which reads
+    as a frame masked before the NMF, and masked pixels add nothing to it. The unmasked frame is run
+    as a variant.
+  - NMF starts from NNDSVD and stops at 200 iterations or a tolerance of 1e-4, the defaults of scikit-learn
+    in 2020, an assumption, as the paper gives neither. It has not converged by then. Four random starts,
+    1,000 iterations and double precision are run as variants. The start is shared by all claims, so
+    the seeds are those of the first claim plus 1000 to 4000. The BLAS kernels are fixed so that a re-run
+    repeats the result.
+  - The 9 Hz low-pass is a zero-phase Butterworth of order 4, an assumption, as the paper names no filter
+    type. The causal filter, the other reading of the claims file, is shown beside it; zero phase is
+    adopted because it does not shift latencies.
   - The RFA and CFA are discs of 0.35 mm radius around the paper's coordinates, with 0.25 and 0.5 mm
     as variants. The text gives no size; 0.35 mm is the outer radius of the rings drawn in Figure 1D,
     an assumption.
@@ -464,68 +733,117 @@ outcomes:
   notebook: reproduce_quarta_2020.ipynb
   output: claim:fig5-snout-anticorrelation
   assumed: true
-  notes: 'In the grasp 3 of the 160 correlations between a snout area and another area are negative,
-    and none is at onset, so the criterion is met. The trend is very weak: the lowest is -0.07 and the
-    median falls from 0.71 to 0.38. The snout areas stay correlated among themselves (0.59 or more),
-    and 86 of 946 pairs of areas stay above 0.8. Without denoising more pairs are negative (33, down
-    to -0.60), but two of them already are at onset, so the criterion is not met. Question for the paper''s
-    authors. Which NMF components were removed, and by what rule?'
+  seed_sensitive: true
+  notes: In the grasp 1 of the 160 correlations between a snout area and another area is negative, at
+    -0.00 to two decimals, and none is at onset, so the criterion is met, by the smallest margin. This
+    is hardly a trend towards anticorrelation. The median falls from 0.75 to 0.39 and stays positive,
+    and 80 of 946 pairs of areas stay above 0.8. The criterion is met in 59% of bootstrap resamples
+    (lowest correlation -0.25 to 0.18). It is not met with a causal filter (lowest 0.01), with 1,000
+    iterations (0.02) or from any of the four random starts (0.22, 0.66, 0.37 and 0.56). Without denoising
+    33 pairs are negative, down to -0.60, but two of them already are at onset, so it is not met either.
+    Question for the paper's authors. Which NMF components were removed, by what rule, and from what
+    start was the factorization run?
   deviations:
   - 30 successful movements of 3 mice (11, 4 and 15), where the paper has 78 of 6 mice.
   - NMF components are removed by three stated measures in place of the paper's removal by eye (Materials
-    and Methods, wide-field image processing), an assumption. Stricter and looser limits and no removal
-    are run as variants. NMF has 40 components, an NNDSVD start and at most 200 iterations; the paper
-    names neither start nor stopping rule.
-  - The 9 Hz low-pass is a zero-phase Butterworth of order 4, with a causal one as a variant; the paper
-    names no filter type.
+    and Methods, wide-field image processing), an assumption. Stricter and looser limits, a wider third
+    rule and no removal are run as variants. The third rule (low and widespread) selects no component
+    in the main factorization.
+  - NMF is given the pixels of the 44 areas, not the 40,000 of the whole frame that the Methods count,
+    an assumption. The Methods judge components by their place on "the edge of the mask", which reads
+    as a frame masked before the NMF, and masked pixels add nothing to it. The unmasked frame is run
+    as a variant.
+  - NMF starts from NNDSVD and stops at 200 iterations or a tolerance of 1e-4, the defaults of scikit-learn
+    in 2020, an assumption, as the paper gives neither. It has not converged by then. Four random starts,
+    1,000 iterations and double precision are run as variants. The start is shared by all claims, so
+    the seeds are those of the first claim plus 1000 to 4000. The BLAS kernels are fixed so that a re-run
+    repeats the result.
+  - The 9 Hz low-pass is a zero-phase Butterworth of order 4, an assumption, as the paper names no filter
+    type. The causal filter, the other reading of the claims file, is shown beside it; zero phase is
+    adopted because it does not shift latencies.
   - The RFA and CFA are discs of 0.35 mm radius around the paper's coordinates, with 0.25 and 0.5 mm
     as variants. The text gives no size; 0.35 mm is the outer radius of the rings drawn in Figure 1D,
     an assumption.
   - Correlation windows hold the frames from their start up to but not including their end; the sliding
     window moves by one frame.
 - claim: fig5-seed-pixel-agrees
-  outcome: not_reproduced
+  outcome: partially_reproduced
   notebook: reproduce_quarta_2020.ipynb
   output: claim:fig5-seed-pixel-agrees
   assumed: true
-  notes: For all four seeds the mean correlation over the cortex is lower at onset than at baseline
-    (CFA 0.66 against 0.75, RFA 0.64 against 0.73, VISp 0.74 against 0.78, SSp-m 0.70 against 0.77),
-    under all eight readings. Without denoising it is higher at onset for all four seeds with the windows
-    of the inset, and the claim would be reproduced; with the windows as printed it is not. The components
-    removed decide this claim, as they do for the correlations between areas. Question for the paper's
-    authors. Which NMF components were removed, and by what rule?
+  seed_sensitive: true
+  notes: With Fisher's z and the windows of the inset, the mean correlation over the cortex rises from
+    baseline to onset for one of the four seeds, the CFA (0.862 to 0.875), and falls for the RFA, VISp
+    and SSp-m. With averaged matrices, or with the windows as printed, all four fall. The best reading
+    decides, as for the other claims on Figure 5. The rise is small, not the robust one the paper describes.
+    With the SSp-n_R in place of the SSp-m_R seed the outcome is the same. Without denoising all four
+    seeds rise with the windows of the inset (with averaged matrices, CFA 0.49 to 0.63), and the claim
+    would be reproduced. Three of the four random starts give the same outcome, and one gives reproduced,
+    as does the whole frame. Question for the paper's authors. Which NMF components were removed, by
+    what rule, and from what start was the factorization run?
   deviations:
   - 30 successful movements of 3 mice (11, 4 and 15), where the paper has 78 of 6 mice.
   - NMF components are removed by three stated measures in place of the paper's removal by eye (Materials
-    and Methods, wide-field image processing), an assumption. Stricter and looser limits and no removal
-    are run as variants. NMF has 40 components, an NNDSVD start and at most 200 iterations; the paper
-    names neither start nor stopping rule.
-  - The 9 Hz low-pass is a zero-phase Butterworth of order 4, with a causal one as a variant; the paper
-    names no filter type.
+    and Methods, wide-field image processing), an assumption. Stricter and looser limits, a wider third
+    rule and no removal are run as variants. The third rule (low and widespread) selects no component
+    in the main factorization.
+  - NMF is given the pixels of the 44 areas, not the 40,000 of the whole frame that the Methods count,
+    an assumption. The Methods judge components by their place on "the edge of the mask", which reads
+    as a frame masked before the NMF, and masked pixels add nothing to it. The unmasked frame is run
+    as a variant.
+  - NMF starts from NNDSVD and stops at 200 iterations or a tolerance of 1e-4, the defaults of scikit-learn
+    in 2020, an assumption, as the paper gives neither. It has not converged by then. Four random starts,
+    1,000 iterations and double precision are run as variants. The start is shared by all claims, so
+    the seeds are those of the first claim plus 1000 to 4000. The BLAS kernels are fixed so that a re-run
+    repeats the result.
+  - The 9 Hz low-pass is a zero-phase Butterworth of order 4, an assumption, as the paper names no filter
+    type. The causal filter, the other reading of the claims file, is shown beside it; zero phase is
+    adopted because it does not shift latencies.
   - The RFA and CFA are discs of 0.35 mm radius around the paper's coordinates, with 0.25 and 0.5 mm
     as variants. The text gives no size; 0.35 mm is the outer radius of the rings drawn in Figure 1D,
     an assumption.
   - Correlation windows hold the frames from their start up to but not including their end; the sliding
     window moves by one frame.
+  - The outcome is the best over the readings of the claims file (averaged matrices or Fisher's z, and
+    where they apply the windows of the inset or as printed and the seed area or its central pixel),
+    an assumption.
 - claim: fig5-seed-anticorrelated-networks
   outcome: reproduced
   notebook: reproduce_quarta_2020.ipynb
   output: claim:fig5-seed-anticorrelated-networks
-  notes: In the grasp the map of the SSp-m seed has negative correlations in both hemispheres (1.1%
-    of the pixels on the left, 22.9% on the right) and positive ones in both; at onset it has none below
-    0. The outcome is the same in all 12 variants, for either seed and either way of combining movements.
-    On the left the negative part is very small, unlike the paper's map, which is negative over much
-    of both hemispheres.
+  assumed: true
+  seed_sensitive: true
+  notes: In the grasp the map of the SSp-m seed has negative correlations in both hemispheres (1.5%
+    of the pixels on the left, 11.9% on the right) and positive ones in both; at onset it has none below
+    0. The outcome is the same in all 13 processing variants and for every reading. It is weak. The
+    left share is very small, the median correlation is 0.25 and the lowest -0.22, unlike the paper's
+    map, which is negative over much of both hemispheres. The 95% bootstrap interval is 0.0 to 28.1%
+    on the left and 0.1 to 49.8% on the right. From the four random starts no pixel is negative in the
+    grasp in either hemisphere, and the claim would not be reproduced. Question for the paper's authors.
+    Which NMF components were removed, by what rule, and from what start was the factorization run?
   deviations:
   - 30 successful movements of 3 mice (11, 4 and 15), where the paper has 78 of 6 mice.
   - NMF components are removed by three stated measures in place of the paper's removal by eye (Materials
-    and Methods, wide-field image processing), an assumption. Stricter and looser limits and no removal
-    are run as variants. NMF has 40 components, an NNDSVD start and at most 200 iterations; the paper
-    names neither start nor stopping rule.
-  - The 9 Hz low-pass is a zero-phase Butterworth of order 4, with a causal one as a variant; the paper
-    names no filter type.
+    and Methods, wide-field image processing), an assumption. Stricter and looser limits, a wider third
+    rule and no removal are run as variants. The third rule (low and widespread) selects no component
+    in the main factorization.
+  - NMF is given the pixels of the 44 areas, not the 40,000 of the whole frame that the Methods count,
+    an assumption. The Methods judge components by their place on "the edge of the mask", which reads
+    as a frame masked before the NMF, and masked pixels add nothing to it. The unmasked frame is run
+    as a variant.
+  - NMF starts from NNDSVD and stops at 200 iterations or a tolerance of 1e-4, the defaults of scikit-learn
+    in 2020, an assumption, as the paper gives neither. It has not converged by then. Four random starts,
+    1,000 iterations and double precision are run as variants. The start is shared by all claims, so
+    the seeds are those of the first claim plus 1000 to 4000. The BLAS kernels are fixed so that a re-run
+    repeats the result.
+  - The 9 Hz low-pass is a zero-phase Butterworth of order 4, an assumption, as the paper names no filter
+    type. The causal filter, the other reading of the claims file, is shown beside it; zero phase is
+    adopted because it does not shift latencies.
   - Correlation windows hold the frames from their start up to but not including their end; the sliding
     window moves by one frame.
+  - The outcome is the best over the readings of the claims file (averaged matrices or Fisher's z, and
+    where they apply the windows of the inset or as printed and the seed area or its central pixel),
+    an assumption.
 - claim: fig6-kinematics
   outcome: reproduced
   notebook: reproduce_quarta_2020.ipynb
@@ -552,21 +870,36 @@ outcomes:
   outcome: not_reproduced
   notebook: reproduce_quarta_2020.ipynb
   output: claim:fig7a-only-eight-areas
+  assumed: true
   measured: 0
-  notes: With the peak sought up to 1.5 s, the readings give between 0 and 26 significant areas, and
-    none gives the 8 of the paper or a set drawn mostly from them (without denoising, 0 to 36, median
-    11 to 14). With three neural measures most readings give none; the areas found are the VISp of either
-    side or the right SSp-ul, depending on the smoothing. The outcome is the same in all 12 variants.
-    With 30 movements a coefficient must exceed 0.57 to pass Bonferroni over 44 areas, so an effect
-    of the paper's size would be found with a chance of only 12 to 43%.
+  notes: With the peak sought up to 1.5 s no reading gives the 8 areas of the paper or a set drawn mostly
+    from them. With three neural measures and the first crossing most readings give none, and the areas
+    found are the VISp of either side, the right SSp-ul, or the left RSPagl and VISam, depending on
+    the smoothing. The reading with the most has 21 areas, one of them among the 8. The outcome is the
+    same in all 13 processing variants and from all five starts. With 1,000 iterations, or without gcamp31_0228_4,
+    a reading gives a small set drawn mostly from the 8, which would be partially reproduced. With 30
+    movements a coefficient must exceed 0.57 to pass Bonferroni over 44 areas, so an effect of the paper's
+    size would be found with a chance of only 12 to 43%, and the lack of significance alone is weak
+    evidence against the paper. Question for the paper's authors. Which coefficient and which correction
+    were used, over how many tests, and up to what time was the peak sought?
   deviations:
   - 30 successful movements of 3 mice (11, 4 and 15), where the paper has 78 of 6 mice.
   - NMF components are removed by three stated measures in place of the paper's removal by eye (Materials
-    and Methods, wide-field image processing), an assumption. Stricter and looser limits and no removal
-    are run as variants. NMF has 40 components, an NNDSVD start and at most 200 iterations; the paper
-    names neither start nor stopping rule.
-  - The 9 Hz low-pass is a zero-phase Butterworth of order 4, with a causal one as a variant; the paper
-    names no filter type.
+    and Methods, wide-field image processing), an assumption. Stricter and looser limits, a wider third
+    rule and no removal are run as variants. The third rule (low and widespread) selects no component
+    in the main factorization.
+  - NMF is given the pixels of the 44 areas, not the 40,000 of the whole frame that the Methods count,
+    an assumption. The Methods judge components by their place on "the edge of the mask", which reads
+    as a frame masked before the NMF, and masked pixels add nothing to it. The unmasked frame is run
+    as a variant.
+  - NMF starts from NNDSVD and stops at 200 iterations or a tolerance of 1e-4, the defaults of scikit-learn
+    in 2020, an assumption, as the paper gives neither. It has not converged by then. Four random starts,
+    1,000 iterations and double precision are run as variants. The start is shared by all claims, so
+    the seeds are those of the first claim plus 1000 to 4000. The BLAS kernels are fixed so that a re-run
+    repeats the result.
+  - The 9 Hz low-pass is a zero-phase Butterworth of order 4, an assumption, as the paper names no filter
+    type. The causal filter, the other reading of the claims file, is shown beside it; zero phase is
+    adopted because it does not shift latencies.
   - The RFA and CFA are discs of 0.35 mm radius around the paper's coordinates, with 0.25 and 0.5 mm
     as variants. The text gives no size; 0.35 mm is the outer radius of the rings drawn in Figure 1D,
     an assumption.
@@ -578,24 +911,36 @@ outcomes:
   notebook: reproduce_quarta_2020.ipynb
   output: claim:fig7b-peakmax-speed-peaks-ipsilateral
   measured:
-  - -0.13
-  - 0.24
-  - -0.03
+  - 0.01
+  - 0.28
   - 0.03
-  notes: 'The coefficients are near 0: MOp -0.13, CFA 0.24, SSp-ul -0.03 and SSp-un 0.03 (Spearman,
-    speed smoothed over 5 frames), against -0.40, -0.49, -0.41 and -0.39. None is significant and negative
-    under any reading (lowest adjusted p 0.36). For the CFA, SSp-ul and SSp-un the 95% intervals (from
-    -0.13, -0.38 and -0.33 up) do not include the paper''s value. Without denoising the coefficients
-    are positive, 0.40 to 0.57. With 30 movements a coefficient must exceed 0.57 to pass Bonferroni
-    over 44 areas, so an effect of the paper''s size would be found with a chance of only 12 to 29%.'
+  - 0.09
+  notes: The coefficients are near 0 or positive, MOp 0.01, CFA 0.28, SSp-ul 0.03 and SSp-un 0.09 (Spearman,
+    speed smoothed over 5 frames), against -0.40, -0.49, -0.41 and -0.39. None is significant under
+    any reading (lowest adjusted p 0.29). None of the 95% intervals (from -0.35, -0.09, -0.34 and -0.28
+    up) includes the paper's value. Without denoising the coefficients are positive, 0.40 to 0.57. Over
+    the five starts they lie between -0.26 and 0.28, and the outcome is the same. With 30 movements
+    a coefficient must exceed 0.57 to pass Bonferroni over 44 areas, so an effect of the paper's size
+    would be found with a chance of only 12 to 29%, and the lack of significance alone is weak evidence
+    against the paper.
   deviations:
   - 30 successful movements of 3 mice (11, 4 and 15), where the paper has 78 of 6 mice.
   - NMF components are removed by three stated measures in place of the paper's removal by eye (Materials
-    and Methods, wide-field image processing), an assumption. Stricter and looser limits and no removal
-    are run as variants. NMF has 40 components, an NNDSVD start and at most 200 iterations; the paper
-    names neither start nor stopping rule.
-  - The 9 Hz low-pass is a zero-phase Butterworth of order 4, with a causal one as a variant; the paper
-    names no filter type.
+    and Methods, wide-field image processing), an assumption. Stricter and looser limits, a wider third
+    rule and no removal are run as variants. The third rule (low and widespread) selects no component
+    in the main factorization.
+  - NMF is given the pixels of the 44 areas, not the 40,000 of the whole frame that the Methods count,
+    an assumption. The Methods judge components by their place on "the edge of the mask", which reads
+    as a frame masked before the NMF, and masked pixels add nothing to it. The unmasked frame is run
+    as a variant.
+  - NMF starts from NNDSVD and stops at 200 iterations or a tolerance of 1e-4, the defaults of scikit-learn
+    in 2020, an assumption, as the paper gives neither. It has not converged by then. Four random starts,
+    1,000 iterations and double precision are run as variants. The start is shared by all claims, so
+    the seeds are those of the first claim plus 1000 to 4000. The BLAS kernels are fixed so that a re-run
+    repeats the result.
+  - The 9 Hz low-pass is a zero-phase Butterworth of order 4, an assumption, as the paper names no filter
+    type. The causal filter, the other reading of the claims file, is shown beside it; zero phase is
+    adopted because it does not shift latencies.
   - The RFA and CFA are discs of 0.35 mm radius around the paper's coordinates, with 0.25 and 0.5 mm
     as variants. The text gives no size; 0.35 mm is the outer radius of the rings drawn in Figure 1D,
     an assumption.
@@ -607,18 +952,30 @@ outcomes:
   notebook: reproduce_quarta_2020.ipynb
   output: claim:fig7d-peakmax-pathlength-cfa-ipsilateral
   measured: 0.09
-  notes: The coefficient is 0.09 (Spearman, 95% interval -0.28 to 0.43) or -0.04 (Pearson, -0.40 to
-    0.32), against -0.39, and is not significant under any reading (lowest adjusted p 0.79). With 30
+  notes: The coefficient is 0.09 (Spearman, 95% interval -0.28 to 0.43) or -0.02 (Pearson, -0.37 to
+    0.35), against -0.39, which neither interval includes. It is not significant under any reading (lowest
+    adjusted p 0.78). Over the five starts it is -0.19 to 0.09, and the outcome is the same. With 30
     movements a coefficient must exceed 0.57 to pass Bonferroni over 44 areas, so an effect of the paper's
-    size would be found with a chance of only 12%.
+    size would be found with a chance of only 12%, and the lack of significance alone is weak evidence
+    against the paper.
   deviations:
   - 30 successful movements of 3 mice (11, 4 and 15), where the paper has 78 of 6 mice.
   - NMF components are removed by three stated measures in place of the paper's removal by eye (Materials
-    and Methods, wide-field image processing), an assumption. Stricter and looser limits and no removal
-    are run as variants. NMF has 40 components, an NNDSVD start and at most 200 iterations; the paper
-    names neither start nor stopping rule.
-  - The 9 Hz low-pass is a zero-phase Butterworth of order 4, with a causal one as a variant; the paper
-    names no filter type.
+    and Methods, wide-field image processing), an assumption. Stricter and looser limits, a wider third
+    rule and no removal are run as variants. The third rule (low and widespread) selects no component
+    in the main factorization.
+  - NMF is given the pixels of the 44 areas, not the 40,000 of the whole frame that the Methods count,
+    an assumption. The Methods judge components by their place on "the edge of the mask", which reads
+    as a frame masked before the NMF, and masked pixels add nothing to it. The unmasked frame is run
+    as a variant.
+  - NMF starts from NNDSVD and stops at 200 iterations or a tolerance of 1e-4, the defaults of scikit-learn
+    in 2020, an assumption, as the paper gives neither. It has not converged by then. Four random starts,
+    1,000 iterations and double precision are run as variants. The start is shared by all claims, so
+    the seeds are those of the first claim plus 1000 to 4000. The BLAS kernels are fixed so that a re-run
+    repeats the result.
+  - The 9 Hz low-pass is a zero-phase Butterworth of order 4, an assumption, as the paper names no filter
+    type. The causal filter, the other reading of the claims file, is shown beside it; zero phase is
+    adopted because it does not shift latencies.
   - The RFA and CFA are discs of 0.35 mm radius around the paper's coordinates, with 0.25 and 0.5 mm
     as variants. The text gives no size; 0.35 mm is the outer radius of the rings drawn in Figure 1D,
     an assumption.
@@ -630,22 +987,32 @@ outcomes:
   notebook: reproduce_quarta_2020.ipynb
   output: claim:fig7cd-slope-rfa-contralateral
   measured:
-  - -0.18
-  - -0.22
-  notes: 'The coefficients have the paper''s sign but are smaller: -0.18 with path length and -0.22
-    with speed peaks (Spearman), against -0.54 and -0.51. None is significant under any reading (lowest
-    adjusted p 0.46), and the sign changes between readings. The 95% interval for speed peaks (-0.54
-    to 0.15) includes the paper''s value; that for path length (-0.51 to 0.19) just misses it. With
-    30 movements a coefficient must exceed 0.57 to pass Bonferroni over 44 areas, so an effect of the
-    paper''s size would be found with a chance of only 29 to 43%.'
+  - 0.1
+  - 0.07
+  notes: The coefficients are 0.10 with path length and 0.07 with speed peaks (Spearman), against -0.54
+    and -0.51. Neither 95% interval (from -0.27 and -0.30 up) includes the paper's value. None is significant
+    under any reading (lowest adjusted p 0.23). Over the five starts they are -0.34 to 0.16 and -0.23
+    to 0.07, and the outcome is the same. With 30 movements a coefficient must exceed 0.57 to pass Bonferroni
+    over 44 areas, so an effect of the paper's size would be found with a chance of only 29 to 43%,
+    and the lack of significance alone is weak evidence against the paper.
   deviations:
   - 30 successful movements of 3 mice (11, 4 and 15), where the paper has 78 of 6 mice.
   - NMF components are removed by three stated measures in place of the paper's removal by eye (Materials
-    and Methods, wide-field image processing), an assumption. Stricter and looser limits and no removal
-    are run as variants. NMF has 40 components, an NNDSVD start and at most 200 iterations; the paper
-    names neither start nor stopping rule.
-  - The 9 Hz low-pass is a zero-phase Butterworth of order 4, with a causal one as a variant; the paper
-    names no filter type.
+    and Methods, wide-field image processing), an assumption. Stricter and looser limits, a wider third
+    rule and no removal are run as variants. The third rule (low and widespread) selects no component
+    in the main factorization.
+  - NMF is given the pixels of the 44 areas, not the 40,000 of the whole frame that the Methods count,
+    an assumption. The Methods judge components by their place on "the edge of the mask", which reads
+    as a frame masked before the NMF, and masked pixels add nothing to it. The unmasked frame is run
+    as a variant.
+  - NMF starts from NNDSVD and stops at 200 iterations or a tolerance of 1e-4, the defaults of scikit-learn
+    in 2020, an assumption, as the paper gives neither. It has not converged by then. Four random starts,
+    1,000 iterations and double precision are run as variants. The start is shared by all claims, so
+    the seeds are those of the first claim plus 1000 to 4000. The BLAS kernels are fixed so that a re-run
+    repeats the result.
+  - The 9 Hz low-pass is a zero-phase Butterworth of order 4, an assumption, as the paper names no filter
+    type. The causal filter, the other reading of the claims file, is shown beside it; zero phase is
+    adopted because it does not shift latencies.
   - The RFA and CFA are discs of 0.35 mm radius around the paper's coordinates, with 0.25 and 0.5 mm
     as variants. The text gives no size; 0.35 mm is the outer radius of the rings drawn in Figure 1D,
     an assumption.
@@ -656,24 +1023,39 @@ outcomes:
   outcome: not_reproduced
   notebook: reproduce_quarta_2020.ipynb
   output: claim:fig7d-peak-latency-rfa-contralateral
+  assumed: true
+  seed_sensitive: true
   measured:
-  - 0.43
-  - 0.3
-  notes: The latency rises with the number of speed peaks as in the paper (0.43, against 0.46, p = 0.018
-    uncorrected) and with path length less strongly (0.30, against 0.43, p = 0.104), but neither passes
-    the correction under any reading (lowest adjusted p 0.24), as the criterion asks. Both intervals
-    include the paper's values. Within gcamp30 and gcamp39 alone the correlation with speed peaks is
-    weak (0.08 and 0.18), so part of it lies between mice. With 30 movements a coefficient must exceed
-    0.57 to pass Bonferroni over 44 areas, so an effect of the paper's size would be found with a chance
-    of only 14 to 23%.
+  - 0.2
+  - -0.07
+  notes: The coefficient is 0.20 with speed peaks (95% interval -0.17 to 0.52, which includes the paper's
+    0.46) and -0.07 with path length (-0.42 to 0.30, which does not include 0.43). None is significant
+    under any reading (lowest adjusted p 0.39). The outcome depends on the start of the factorization.
+    Over the four random starts the coefficients are 0.50 and 0.41, 0.50 and 0.44, 0.19 and 0.21, and
+    0.47 and 0.59. One of these starts gives reproduced and one partially reproduced; the whole frame
+    gives partially reproduced (0.58 and 0.61). The evidence on this claim is therefore mixed. With
+    30 movements a coefficient must exceed 0.57 to pass Bonferroni over 44 areas, so an effect of the
+    paper's size would be found with a chance of only 14 to 23%, and the lack of significance alone
+    is weak evidence against the paper. Question for the paper's authors. Which NMF components were
+    removed, by what rule, and from what start was the factorization run?
   deviations:
   - 30 successful movements of 3 mice (11, 4 and 15), where the paper has 78 of 6 mice.
   - NMF components are removed by three stated measures in place of the paper's removal by eye (Materials
-    and Methods, wide-field image processing), an assumption. Stricter and looser limits and no removal
-    are run as variants. NMF has 40 components, an NNDSVD start and at most 200 iterations; the paper
-    names neither start nor stopping rule.
-  - The 9 Hz low-pass is a zero-phase Butterworth of order 4, with a causal one as a variant; the paper
-    names no filter type.
+    and Methods, wide-field image processing), an assumption. Stricter and looser limits, a wider third
+    rule and no removal are run as variants. The third rule (low and widespread) selects no component
+    in the main factorization.
+  - NMF is given the pixels of the 44 areas, not the 40,000 of the whole frame that the Methods count,
+    an assumption. The Methods judge components by their place on "the edge of the mask", which reads
+    as a frame masked before the NMF, and masked pixels add nothing to it. The unmasked frame is run
+    as a variant.
+  - NMF starts from NNDSVD and stops at 200 iterations or a tolerance of 1e-4, the defaults of scikit-learn
+    in 2020, an assumption, as the paper gives neither. It has not converged by then. Four random starts,
+    1,000 iterations and double precision are run as variants. The start is shared by all claims, so
+    the seeds are those of the first claim plus 1000 to 4000. The BLAS kernels are fixed so that a re-run
+    repeats the result.
+  - The 9 Hz low-pass is a zero-phase Butterworth of order 4, an assumption, as the paper names no filter
+    type. The causal filter, the other reading of the claims file, is shown beside it; zero phase is
+    adopted because it does not shift latencies.
   - The RFA and CFA are discs of 0.35 mm radius around the paper's coordinates, with 0.25 and 0.5 mm
     as variants. The text gives no size; 0.35 mm is the outer radius of the rings drawn in Figure 1D,
     an assumption.
@@ -685,21 +1067,33 @@ outcomes:
   notebook: reproduce_quarta_2020.ipynb
   output: claim:fig7c-peak-latency-speed-contralateral
   measured:
-  - -0.31
+  - -0.32
   - -0.07
-  notes: 'The coefficients have the paper''s sign but are smaller: -0.31 in the MOp and -0.07 in the
-    CFA (Spearman), against -0.47 and -0.43. None is significant under any reading (lowest adjusted
-    p 0.38). The interval for the MOp (-0.61 to 0.05) includes the paper''s value and that for the CFA
-    (-0.42 to 0.30) just misses it. With 30 movements a coefficient must exceed 0.57 to pass Bonferroni
-    over 44 areas, so an effect of the paper''s size would be found with a chance of only 14 to 23%.'
+  notes: The coefficients have the paper's sign but are smaller, -0.32 in the MOp and -0.07 in the CFA
+    (Spearman), against -0.47 and -0.43. None is significant under any reading (lowest adjusted p 0.40;
+    for the MOp p = 0.082 uncorrected). The interval for the MOp (-0.61 to 0.04) includes the paper's
+    value and that for the CFA (-0.42 to 0.29) just misses it. Over the five starts they are -0.32 to
+    -0.17 and -0.28 to 0.02, and the outcome is the same. With 30 movements a coefficient must exceed
+    0.57 to pass Bonferroni over 44 areas, so an effect of the paper's size would be found with a chance
+    of only 14 to 23%, and the lack of significance alone is weak evidence against the paper.
   deviations:
   - 30 successful movements of 3 mice (11, 4 and 15), where the paper has 78 of 6 mice.
   - NMF components are removed by three stated measures in place of the paper's removal by eye (Materials
-    and Methods, wide-field image processing), an assumption. Stricter and looser limits and no removal
-    are run as variants. NMF has 40 components, an NNDSVD start and at most 200 iterations; the paper
-    names neither start nor stopping rule.
-  - The 9 Hz low-pass is a zero-phase Butterworth of order 4, with a causal one as a variant; the paper
-    names no filter type.
+    and Methods, wide-field image processing), an assumption. Stricter and looser limits, a wider third
+    rule and no removal are run as variants. The third rule (low and widespread) selects no component
+    in the main factorization.
+  - NMF is given the pixels of the 44 areas, not the 40,000 of the whole frame that the Methods count,
+    an assumption. The Methods judge components by their place on "the edge of the mask", which reads
+    as a frame masked before the NMF, and masked pixels add nothing to it. The unmasked frame is run
+    as a variant.
+  - NMF starts from NNDSVD and stops at 200 iterations or a tolerance of 1e-4, the defaults of scikit-learn
+    in 2020, an assumption, as the paper gives neither. It has not converged by then. Four random starts,
+    1,000 iterations and double precision are run as variants. The start is shared by all claims, so
+    the seeds are those of the first claim plus 1000 to 4000. The BLAS kernels are fixed so that a re-run
+    repeats the result.
+  - The 9 Hz low-pass is a zero-phase Butterworth of order 4, an assumption, as the paper names no filter
+    type. The causal filter, the other reading of the claims file, is shown beside it; zero phase is
+    adopted because it does not shift latencies.
   - The RFA and CFA are discs of 0.35 mm radius around the paper's coordinates, with 0.25 and 0.5 mm
     as variants. The text gives no size; 0.35 mm is the outer radius of the rings drawn in Figure 1D,
     an assumption.
@@ -710,19 +1104,33 @@ outcomes:
   outcome: not_reproduced
   notebook: reproduce_quarta_2020.ipynb
   output: claim:fig7c-peak-latency-ssp-ll-contralateral
+  assumed: true
   measured: 0.1
-  notes: The coefficient is 0.10 (Spearman, 95% interval -0.27 to 0.45), against 0.41, and is not significant
-    under any reading (lowest adjusted p 0.51). With 30 movements a coefficient must exceed 0.57 to
-    pass Bonferroni over 44 areas, so an effect of the paper's size would be found with a chance of
-    only 14%.
+  notes: The coefficient is 0.10 (Spearman, 95% interval -0.27 to 0.45, which includes the paper's 0.41)
+    and is not significant under any reading (lowest adjusted p 0.41). Over the five starts it is -0.07
+    to 0.40, and the outcome is the same. With the whole frame factorized it is 0.42, and a reading
+    would make the claim reproduced. With 30 movements a coefficient must exceed 0.57 to pass Bonferroni
+    over 44 areas, so an effect of the paper's size would be found with a chance of only 14%, and the
+    lack of significance alone is weak evidence against the paper. Question for the paper's authors.
+    Which NMF components were removed, by what rule, and was the frame masked before the factorization?
   deviations:
   - 30 successful movements of 3 mice (11, 4 and 15), where the paper has 78 of 6 mice.
   - NMF components are removed by three stated measures in place of the paper's removal by eye (Materials
-    and Methods, wide-field image processing), an assumption. Stricter and looser limits and no removal
-    are run as variants. NMF has 40 components, an NNDSVD start and at most 200 iterations; the paper
-    names neither start nor stopping rule.
-  - The 9 Hz low-pass is a zero-phase Butterworth of order 4, with a causal one as a variant; the paper
-    names no filter type.
+    and Methods, wide-field image processing), an assumption. Stricter and looser limits, a wider third
+    rule and no removal are run as variants. The third rule (low and widespread) selects no component
+    in the main factorization.
+  - NMF is given the pixels of the 44 areas, not the 40,000 of the whole frame that the Methods count,
+    an assumption. The Methods judge components by their place on "the edge of the mask", which reads
+    as a frame masked before the NMF, and masked pixels add nothing to it. The unmasked frame is run
+    as a variant.
+  - NMF starts from NNDSVD and stops at 200 iterations or a tolerance of 1e-4, the defaults of scikit-learn
+    in 2020, an assumption, as the paper gives neither. It has not converged by then. Four random starts,
+    1,000 iterations and double precision are run as variants. The start is shared by all claims, so
+    the seeds are those of the first claim plus 1000 to 4000. The BLAS kernels are fixed so that a re-run
+    repeats the result.
+  - The 9 Hz low-pass is a zero-phase Butterworth of order 4, an assumption, as the paper names no filter
+    type. The causal filter, the other reading of the claims file, is shown beside it; zero phase is
+    adopted because it does not shift latencies.
   - The RFA and CFA are discs of 0.35 mm radius around the paper's coordinates, with 0.25 and 0.5 mm
     as variants. The text gives no size; 0.35 mm is the outer radius of the rings drawn in Figure 1D,
     an assumption.
@@ -783,10 +1191,11 @@ findings:
   output: sanity
 - kind: methods_unavailable
   statement: Which NMF components were removed, and by what rule? The Methods describe a removal by
-    eye. The outcomes of five claims on Figures 2, 4 and 5 differ between removal by the measures used
-    here and no removal, and others differ between stricter and looser limits. The start and stopping
-    rule of the factorization, and whether it ran on each mouse with its error movements included, are
-    not given either.
+    eye. The outcomes of ten claims on Figures 2 to 5 differ between removal by the measures used here
+    and no removal, and others differ between stricter and looser limits. From what start was the factorization
+    run, and when was it stopped? Of 30 outcomes on the neural signal, 15 change with a random start.
+    Was the frame masked before the factorization, or were all 40,000 pixels used, and were each mouse's
+    error movements included?
 - kind: methods_unavailable
   statement: What smoothing, if any, was applied to the paw's position or speed before speed peaks were
     counted, and what was the video scale? Without smoothing there are 32.4 peaks per movement, against
@@ -801,4 +1210,271 @@ findings:
     trace or on single movements, and which error term does the post hoc test use?
 - kind: methods_unavailable
   statement: What type and order was the 9 Hz low-pass filter, and what size were the RFA and CFA? With
-    a causal filter or larger discs no area has a significant increase before onset here.
+    a causal filter the outcomes on the threshold-crossing time, the time of the peak, the four clusters
+    and the snout areas change here.
+verifications:
+- date: '2026-12-22'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 1. The executed notebook with the conclusion cells and the summary removed, the helper
+    module and the claims file. The verifier did not see the record's outcomes; agrees compares its
+    outcome with the one the record had then. Beside the claims it asked for the component maps and
+    the variance removed, the factorization's stability, the outcomes without gcamp31_0228_4 and an
+    account of the undershoot. All are now in the notebook, with a table of every outcome in every variant.
+    It found no misreading of the paper in the claims file.
+  results:
+  - claim: fig1d-motor-cortex-each-rtg
+    agrees: true
+    outcome: reproduced
+    reason: '7 of 8 recordings cross at every attempt (29 of 30 overall). The criterion hardly discriminates:
+      the same rule fires at 0.68 of other times (cell 18). Problem 8 calculates a chance of about 96%
+      that at least one of the eight recordings crosses at every attempt.'
+    response: Outcome unchanged. The chance that one recording passes is now printed (0.95), with the
+      chance that 7 of the 8 do (0.0003), and the conclusion says the criterion hardly discriminates.
+  - claim: fig2ab-bilateral-increase
+    agrees: true
+    outcome: reproduced
+    reason: Both hemispheres are above rest in all three later windows, in 12/12 variants and in each
+      mouse.
+    response: Outcome unchanged. Added the result for every factorization. It fails only when the unmasked
+      frame is factorized, so it is marked as resting on an assumption.
+  - claim: fig2d-premovement-medial-to-lateral
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Left: medial leads (-0.44 against -0.40 s, pixel r 0.20). Right: tied at -0.52 s, r -0.03.'
+    response: Outcome unchanged. Added the result under four random starts, 1,000 iterations and the
+      whole frame.
+  - claim: fig2ab-late-rostrolateral-increase
+    agrees: false
+    outcome: reproduced
+    reason: Marginal. Left is 1.61 against 1.59%, carried by SSp-n_L alone; right is 2.27 against 1.68%.
+      It holds in 6/12 variants and 1 of 3 mice.
+    response: The record said partially reproduced, and this is kept against the verifier's outcome.
+      The record's numbers and the executed copy the verifier read came from two runs of the same code
+      with different numbers. The likely cause is rounding, as a change from single to double precision
+      alone sends the NMF of gcamp30 to another solution. The arithmetic is now fixed, and a second
+      run on the same machine repeated every number. With it fixed, the left hemisphere falls (1.58
+      to 1.50%). Added the bootstrap intervals asked for; the one on the left holds 0 (-0.51 to 0.31%).
+      Marked as varying with the start.
+  - claim: fig2e-contralateral-bias
+    agrees: true
+    outcome: partially_reproduced
+    reason: All four areas are positive but rank 18, 8, 13 and 5. VISpm, VISp and RSPagl are largest,
+      and 21 of 22 areas are positive, against "only a small part".
+    response: Outcome unchanged. Added the other factorizations; two of the four random starts give
+      not reproduced.
+  - claim: fig2g-errors-diverge
+    agrees: true
+    outcome: blocked
+    reason: No error movement is timed or labelled.
+    response: No change.
+  - claim: fig2g-errors-no-lateral-spread
+    agrees: true
+    outcome: blocked
+    reason: Same reason.
+    response: No change.
+  - claim: fig3cd-vigorous-and-modest-areas
+    agrees: false
+    outcome: partially_reproduced
+    reason: RSPd_L is below SSp-bfd_L in the move window (1.04 against 1.23%), and RSPd_R is below on
+      PeakMax. The other four areas exceed it.
+    response: Changed from reproduced to partially reproduced, as the RSPd is below the SSp-bfd in one
+      hemisphere under either measure. The record's numbers and the executed copy the verifier read
+      came from two runs of the same code with different numbers. The likely cause is rounding, as a
+      change from single to double precision alone sends the NMF of gcamp30 to another solution. The
+      arithmetic is now fixed, and a second run on the same machine repeated every number. The four
+      random starts give reproduced, so it is marked as varying with the start.
+  - claim: fig3-homologous-areas-comparable
+    agrees: true
+    outcome: reproduced
+    reason: Uninformative. No pair differs (all p about 1). A difference of 1.54% was needed, against
+      mean activity of 1.63%.
+    response: Outcome unchanged. The conclusion says that it is weak evidence and gives the detectable
+      difference.
+  - claim: fig3cd-gfp-control
+    agrees: true
+    outcome: blocked
+    reason: There are no GFP recordings.
+    response: No change.
+  - claim: fig4a-all-areas-movement-associated
+    agrees: true
+    outcome: reproduced
+    reason: 44/44 pass, also using only samples after -1 s, at 4.1 to 21.4 times threshold.
+    response: Outcome unchanged. Added the number of areas that pass under each factorization.
+  - claim: fig4a-motor-highest-peakmax
+    agrees: false
+    outcome: not_reproduced
+    reason: SSp-ul_R, SSp-un_R and SSp-ll_R lead; MOp and MOs rank 14 to 27. This matches the paper's
+      own Figure 4A, not its sentence.
+    response: Changed from partially reproduced to not reproduced, as somatosensory areas lead in the
+      main processing. Looser component rules, no removal and three of the four random starts give partially
+      reproduced, so it is marked as varying with the start. The record's numbers and the executed copy
+      the verifier read came from two runs of the same code with different numbers. The likely cause
+      is rounding, as a change from single to double precision alone sends the NMF of gcamp30 to another
+      solution. The arithmetic is now fixed, and a second run on the same machine repeated every number.
+  - claim: fig4b-half-peak-before-onset
+    agrees: true
+    outcome: reproduced
+    reason: The mean over areas is -0.151 s, which meets reading (b). On the mean trace, 5 areas are
+      at or after 0. Problem 12 adds that the single-movement mean of -0.70 s probably comes from baseline
+      excursions.
+    response: Outcome unchanged. The share of single-movement latencies inside the baseline window (0.40)
+      is now printed, and the conclusion rests on the mean trace.
+  - claim: fig4-threshold-crossing-time
+    agrees: true
+    outcome: reproduced
+    reason: Marginal. 485 and 476 ms on the mean trace, against a lower limit of 467. Single-movement
+      readings give 288 and 112, and the causal filter fails at 457.
+    response: Outcome kept. Added the bootstrap interval asked for (118 to 633 ms, within tolerance
+      in 31% of the resamples), 1,000 iterations and four random starts, all of which fall outside the
+      tolerance. The notes now call the outcome marginal, and it is marked as resting on an assumption
+      and varying with the start.
+  - claim: fig4b-peak-after-onset
+    agrees: false
+    outcome: partially_reproduced
+    reason: Somatosensory areas (0.59 s) and CFA_R (0.48 s) are later than the others (0.28 s), but
+      VISal_R peaks at 0.00 s. See B2. Problem 2 adds that with the causal filter the claim becomes
+      reproduced.
+    response: Changed from reproduced to partially reproduced, as two areas peak at 0.00 s. The record's
+      numbers and the executed copy the verifier read came from two runs of the same code with different
+      numbers. The likely cause is rounding, as a change from single to double precision alone sends
+      the NMF of gcamp30 to another solution. The arithmetic is now fixed, and a second run on the same
+      machine repeated every number. The filter phase is now treated as a reading, with zero phase adopted
+      as an assumption and the causal result stated.
+  - claim: fig4b-latency-variability
+    agrees: true
+    outcome: reproduced
+    reason: SD 83 against 285 ms (mean trace) and 234 against 265 ms (single movements).
+    response: Outcome unchanged. Two of the four random starts reverse the order, so it is marked as
+      varying with the start.
+  - claim: fig4c-anova-window-area
+    agrees: false
+    outcome: partially_reproduced
+    reason: Window p = 1e-166; interaction F = 1.20, p = 0.10.
+    response: Changed from reproduced to partially reproduced, as the interaction is not significant
+      (p = 0.071). The record's numbers and the executed copy the verifier read came from two runs of
+      the same code with different numbers. The likely cause is rounding, as a change from single to
+      double precision alone sends the NMF of gcamp30 to another solution. The arithmetic is now fixed,
+      and a second run on the same machine repeated every number.
+  - claim: fig4c-rest-to-move-increase
+    agrees: true
+    outcome: partially_reproduced
+    reason: 11 of 22 named areas are significant (34-area family), 12 with 44 areas.
+    response: Outcome unchanged (11 of 22 areas). Added the other factorizations; two random starts
+      give none of the 22.
+  - claim: fig4c-rest-to-premove-increase
+    agrees: false
+    outcome: not_reproduced
+    reason: 0 of 34 and 0 of 44 are significant. All 44 differences are positive, so low power is a
+      plausible cause.
+    response: Changed from partially reproduced to not reproduced, as no area is significant. The record's
+      numbers and the executed copy the verifier read came from two runs of the same code with different
+      numbers. The likely cause is rounding, as a change from single to double precision alone sends
+      the NMF of gcamp30 to another solution. The arithmetic is now fixed, and a second run on the same
+      machine repeated every number. The notes state the low power.
+  - claim: fig4c-no-premove-increase-few-areas
+    agrees: true
+    outcome: reproduced
+    reason: Uninformative. None of the six differs, but neither does any of the 34 areas, so the paper's
+      contrast is absent. Problem 7 adds that the claim passes through low power and that the detectable
+      difference is not printed.
+    response: Outcome unchanged. The detectable difference (1.54%) is now printed, and the notes call
+      the outcome uninformative.
+  - claim: fig5-ward-distance-lowest-at-onset
+    agrees: true
+    outcome: not_reproduced
+    reason: The minimum is at -1.64 or 1.48 s under every reading, and there is no dip at -0.28 s.
+    response: Outcome unchanged. Added the other factorizations; two random starts give partially reproduced.
+  - claim: fig5-correlation-rise-and-fall
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Mean r is 0.805, 0.775 and 0.514: the fall holds, the rise does not.'
+    response: Outcome unchanged. It is now the best over the four readings, as for the other claims
+      on Figure 5.
+  - claim: fig5-four-clusters-in-grasp
+    agrees: true
+    outcome: partially_reproduced
+    reason: Four clusters at a cut of 4 under one reading (mean, rows), with different and largely one-sided
+      membership.
+    response: Changed from partially reproduced to not reproduced, against the verifier's outcome. With
+      the arithmetic fixed the third merge from the top is at 3.87, below the cut of 4, so no reading
+      has four clusters. All four random starts agree. The variants that do give four clusters with
+      other members are stated.
+  - claim: fig5-snout-anticorrelation
+    agrees: true
+    outcome: reproduced
+    reason: Very weak. 2 of 160 pairs are negative (lowest -0.02), with none negative at onset. It fails
+      with the causal filter and with raw data. Problem 2 adds that the flip with the causal filter
+      rests on correlations of about 0.02.
+    response: Outcome kept, as the criterion is met, by one pair at -0.00. Added the bootstrap asked
+      for (criterion met in 59% of the resamples) and the other factorizations, none of whose random
+      starts meets it. The filter phase is treated as a reading. Marked as resting on an assumption
+      and varying with the start.
+  - claim: fig5-seed-pixel-agrees
+    agrees: true
+    outcome: not_reproduced
+    reason: All four seeds fall from baseline to onset with averaged matrices. See B1. Problem 1 adds
+      that the claim is scored on one reading, and that Fisher's z gives partially_reproduced in the
+      main processing.
+    response: Changed from not reproduced to partially reproduced. The claim is now scored on the best
+      of its eight readings, as the verifier's problem 1 asked, and this is stated as an assumption.
+      Added each seed's value under every reading, and the result with the snout labels swapped, which
+      is the same.
+  - claim: fig5-seed-anticorrelated-networks
+    agrees: true
+    outcome: reproduced
+    reason: Weak. Negative pixels are 0.6% left and 13.6% right, against 0 at onset. The median r is
+      +0.26, so these are hardly two networks across both hemispheres.
+    response: Outcome kept. Added the bootstrap intervals asked for (0.0 to 28.1% left, 0.1 to 49.8%
+      right), the swapped snout seed and the other factorizations. No random start has a negative pixel,
+      so it is marked as resting on an assumption and varying with the start.
+  - claim: fig6-kinematics
+    agrees: true
+    outcome: reproduced
+    reason: 56.03 mm, 0.72 s and 16.7 peaks with 5-frame speed smoothing. Unsmoothed, peaks are 32.4
+      and fail.
+    response: No change.
+  - claim: fig7a-only-eight-areas
+    agrees: true
+    outcome: not_reproduced
+    reason: No reading with the peak sought to 1.5 s gives a majority of the 8 areas.
+    response: Outcome unchanged. Added the result without gcamp31_0228_4 and with 1,000 iterations,
+      which would each be partially reproduced, and marked it as resting on an assumption.
+  - claim: fig7b-peakmax-speed-peaks-ipsilateral
+    agrees: true
+    outcome: not_reproduced
+    reason: Coefficients are -0.13, +0.27, -0.07 and -0.09; lowest adjusted p is 0.31. Only CFA_L's
+      interval excludes the paper's value.
+    response: Outcome unchanged. The peak sought up to 1.1 s no longer enters the outcome (problem 13).
+      The notes say which intervals include the paper's value and that the power is low.
+  - claim: fig7d-peakmax-pathlength-cfa-ipsilateral
+    agrees: true
+    outcome: not_reproduced
+    reason: r = 0.09 [-0.28, 0.43], which excludes -0.39.
+    response: Outcome unchanged. The 1.1 s variant no longer enters the outcome, and the notes state
+      the low power.
+  - claim: fig7cd-slope-rfa-contralateral
+    agrees: true
+    outcome: not_reproduced
+    reason: r = 0.17 and 0.08; both intervals exclude the paper's values.
+    response: Outcome unchanged. The 1.1 s variant no longer enters the outcome, and the notes state
+      the low power.
+  - claim: fig7d-peak-latency-rfa-contralateral
+    agrees: true
+    outcome: not_reproduced
+    reason: r = 0.19 (interval includes 0.46) and -0.08 (interval just excludes 0.43).
+    response: Outcome unchanged. Added the other factorizations. One random start gives reproduced and
+      one partially reproduced, so it is marked as varying with the start. The 1.1 s variant no longer
+      enters the outcome.
+  - claim: fig7c-peak-latency-speed-contralateral
+    agrees: true
+    outcome: not_reproduced
+    reason: MOp_R -0.32, p 0.086 uncorrected, compatible with the paper. CFA_R is -0.02.
+    response: Outcome unchanged. The 1.1 s variant no longer enters the outcome, and the notes state
+      the low power.
+  - claim: fig7c-peak-latency-ssp-ll-contralateral
+    agrees: true
+    outcome: not_reproduced
+    reason: r = 0.09 [-0.28, 0.44], not significant but compatible with 0.41.
+    response: Outcome unchanged. The 1.1 s variant no longer enters the outcome. With the whole frame
+      factorized the claim would be reproduced, so it is marked as resting on an assumption.
