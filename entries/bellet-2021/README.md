@@ -7,7 +7,7 @@ paper deposited at [Figshare](https://doi.org/10.6084/m9.figshare.24311929.v1).
 
 | Claim | Data | Outcome |
 |---|---|---|
-| tables2-trial-counts | dataset | not reproduced |
+| tables2-trial-counts | dataset | reproduced |
 | fig2d-selectivity-types | dataset | partially reproduced |
 | fig2-selectivity-variables | dataset | reproduced |
 | figs2-informative-channels | dataset | not reproduced |

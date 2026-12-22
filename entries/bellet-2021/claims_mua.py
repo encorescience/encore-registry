@@ -31,7 +31,8 @@ def show(name, c, lo=-9, hi=9):
 
 # ---------------------------------------------------------------- single channels
 def channel_tests(m, how, trials, end=LAST):
-    """tables3-s4: responsive channels, then the context test. trials: 'test' or 'all' (O2)."""
+    """tables3-s4: responsive channels, then the context test. trials: 'test', which decides (O2 as
+    amended 2026-12-22), or 'all', habituation included, a variant."""
     t = m.mk.trials
     keep = m.k if trials == "test" else np.ones(len(t), bool)
     pre, post, f3 = (lg.mean_rate(m.mk.counts, a, b) for a, b in ((-0.3, 0), (LAST, LAST + 0.3), (0, end)))
@@ -56,11 +57,12 @@ def channel_tests(m, how, trials, end=LAST):
 
 
 def context_channels(ms, seed=None):
+    """tables3-s4: counts per session under each reading of O1. Test trials decide (O2); all trials are a variant."""
     exp = {"A11": (64, 12, 8, 4), "H07": (22, 6, 3, 3)}
     tol = {"A11": (6.4, 1.2, 1, 1), "H07": (2.2, 1, 1, 1)}
     lines, best, vals = [], [], {}
-    for how in CORR:
-        for tr in ("all", "test"):
+    for tr in ("test", "all"):
+        for how in CORR:
             ok, both, v = [], [], []
             for m in ms:
                 r = channel_tests(m, how, tr)
@@ -70,18 +72,20 @@ def context_channels(ms, seed=None):
                 v += got
                 lines.append(f"  {how:10s} {tr:4s} trials, {m.name}: responsive {got[0]:.1f}, context {got[1]:.1f}, "
                              f"lower in xx {got[2]:.1f}, higher in xx {got[3]:.1f} per session")
-            lines.append(f"    {sum(ok)} of 8 within tolerance")
-            best.append(verdict(all(ok), all(both)))
+            lines.append(f"    {sum(ok)} of 8 within tolerance" + ("" if tr == "test" else " (variant, does not decide)"))
+            if tr == "test":
+                best.append(verdict(all(ok), all(both)))
             vals[how, tr] = v
     return (R if R in best else P if P in best else N), lines, vals
 
 
 def example_channels(ms, seed=None):
-    """figs4ab: named channels, numbered from 0 or 1, under each reading of O1 and O2."""
+    """figs4ab: named channels, numbered from 0 or 1, under each reading of O1. Test trials decide
+    (O2 as amended 2026-12-22); all trials are a variant."""
     want = {"A11": {54: "xY", 18: "xx"}, "H07": {45: "xY", 18: "xx"}}
     lines, best = [], []
-    for how in CORR:
-        for tr in ("test", "all"):
+    for tr in ("test", "all"):
+        for how in CORR:
             res = {m.name: channel_tests(m, how, tr) for m in ms}
             for base in (0, 1):
                 n, txt = 0, []
@@ -94,8 +98,9 @@ def example_channels(ms, seed=None):
                         k = np.flatnonzero(good)
                         txt.append(f"{name} ch {ch} ({d}): {len(k)} sessions" +
                                    (f", xx {r['means'][k[0], c, 0]:.1f} xY {r['means'][k[0], c, 1]:.1f} sp/s, T {r['T'][k[0], c]:.1f}" if len(k) else ""))
-                lines.append(f"  {how}, {tr} trials, from {base}: {n} of 4. " + "; ".join(txt))
-                best.append(verdict(n == 4, n >= 2))
+                lines.append(f"  {how}, {tr} trials{'' if tr == 'test' else ' (variant, does not decide)'}, from {base}: {n} of 4. " + "; ".join(txt))
+                if tr == "test":
+                    best.append(verdict(n == 4, n >= 2))
     return (R if R in best else P if P in best else N), lines, None
 
 
