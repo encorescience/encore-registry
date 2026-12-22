@@ -11,16 +11,18 @@ recordings of cerebellar slices from four mice. No claim could be tested.
 | Figure 9: plasticity maps (7 claims) | Blocked: data missing |
 
 The files do not say which genotype, drug or stimulation protocol each recording was made under, although
-the data descriptor says the file name gives the protocol. The two folders for "slice1" and "slice2" of
+the data descriptor says the file name gives the protocol. The descriptor names one strain and no knock-out,
+so drug labels alone would unblock only the WT map of Figure 3. The two folders for "slice1" and "slice2" of
 Subject 03 appear to hold one slice.
 
-Checks made: no recording is a copy of another; all twelve have the same shape and an evoked response at
-about the same time in the sweep; the descriptor's objective, pixel size, dye, slice thickness and
+Checks made: no recording is a copy of another; all twelve have the same shape and a response detected at
+about the same time in the sweep (in one, S01-004, its size is within the range before the response); the descriptor's objective, pixel size, dye, slice thickness and
 temperature agree with the paper's Methods.
 
-- `reproduce_soda_2019.ipynb`: the checks, a cell for each problem found, and an exploration that makes the
-  paper's excitation/inhibition maps under every assignment of the missing drug labels. It takes under a minute.
-- `vsdi.py`: streams and decodes the camera's `.dml` files and makes peak maps and balance maps. Its
+- `reproduce_soda_2019.ipynb`: the checks, the descriptor's full text, a cell for each problem found, and an
+  exploration that makes the paper's excitation/inhibition maps for pairs of recordings in both orders, with a
+  positive control on invented recordings. The maps cannot supply the missing gabazine labels. It takes about a minute.
+- `vsdi.py`: streams and decodes the camera's `.dml` files and makes peak maps, balance maps and invented recordings. Its
   docstring gives the file layout, which the dataset does not document.
 
 The attempt record is [`attempts/soda-2019-01.yaml`](../../attempts/soda-2019-01.yaml).
