@@ -65,8 +65,10 @@ A failure to reproduce here may be a failure of this attempt, not of the paper: 
 reasoning and the differences from the paper's method.
 
 The paper found its signals, and the electrodes that carry an averaged spike, by eye. This entry uses rules
-adapted from the paper's code, so most outcomes over many signals rest on an assumption. The examples with a
-printed electrode map do not. One reading of the signal-finding rule favours signals whose first electrode has the
+adapted from the paper's code, so most outcomes over many signals rest on an assumption. The examples judged on
+the electrodes of a printed map (Figures 4B, 6D, 6E and 7B, and the order of the electrodes in Figure 7C) do not. Four claims
+on Figures 3A and 7C to 7H do, because the electrodes are found by rule there although the paper prints maps: the electrodes that
+averaging reveals, the growth and shrinkage of the arbor, the waveform at D6 and the stable latency to F11. One reading of the signal-finding rule favours signals whose first electrode has the
 largest spikes, so for Figures 1E and 1F the notebook also forms signals without using spike counts.
 
 Checks made on the files: the decoder against a plain h5py read, electrode labels, sampling interval, duration, conversion factor and noise level,
@@ -77,7 +79,7 @@ The temperatures and TTX concentrations are only in the archive's description.
 The attempt record, with the reasons and the differences from the paper's method, is
 [`attempts/tovar-2018-01.yaml`](../../attempts/tovar-2018-01.yaml).
 
-- `reproduce_tovar_2018.ipynb`: the analysis. It takes about 13 minutes, most of it streaming and
+- `reproduce_tovar_2018.ipynb`: the analysis. It takes 9 to 13 minutes, most of it streaming and
   filtering the recordings (15 GB) and sorting spikes. One cell fetches two files of the paper's code at a pinned
   commit and runs them beside the port of its spike sorting.
 - `mea.py`: streaming a recording, spike detection, the pair tagger and spike sorting of the paper's code,
