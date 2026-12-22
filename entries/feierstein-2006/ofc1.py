@@ -105,6 +105,7 @@ class Session:
     t: dict = field(default_factory=dict)       # derived trial arrays
     rates: dict = field(default_factory=dict)   # epoch -> units x trials, Hz (NaN where undefined)
     duplicate_of: dict = field(default_factory=dict)
+    raw_events: dict = field(default_factory=dict)    # TrialEvents.mat, used only to check TrialEvents2.mat
 
     @property
     def key(self):
@@ -144,6 +145,7 @@ def load():
         date = digits if rat in ("N1", "W1") else digits[4:] + digits[:4]
         s = Session(rat, name, date, str(events["protocol"]), events, order,
                     [np.atleast_1d(files[f]["TS"]).astype(float) / 1e4 for f in order], len(events["TrialStart"]))
+        s.raw_events = files["TrialEvents"]
         _derive(s)
         sessions.append(s)
     return sorted(sessions, key=lambda s: (s.rat, s.date)), check, contents
