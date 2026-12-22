@@ -1,0 +1,906 @@
+# Claims for Quarta, Scaglione, Lucchesi, Sacconi, Allegra Mascaro & Pavone, registered under the
+# preprint doi:10.1101/2020.01.20.911412 ("A distributed neocortical action map associated with
+# reach-to-grasp"), whose data are in EBRAINS:C8P7-6X0.
+#
+# Provenance. Written by an agent (model "claude-opus-5-6", Claude Code, runner "GitHub Actions"),
+# 2026-12-22, protocol as stated in docs/protocol.md (version pilot-20), Reader steps 1 to 4. The
+# reader has not opened the dataset's data. Its archive title and description were read. Looking
+# them up in targets/ebrains.json also printed the start of the file list (names and sizes for two
+# recordings); nothing below was taken from it.
+#
+# Text read. The text under paper/ is headed "preprint", but it is the version of record,
+# "Distributed and Localized Dynamics Emerge in the Mouse Neocortex during Reach-to-Grasp
+# Behavior", J Neurosci 42(5):777-788, 2 February 2022, doi:10.1523/JNEUROSCI.0762-20.2021. Main
+# text, Materials and Methods and legends were read in full, with the supplement (Table 1, the
+# post hoc comparisons the paper cites as Extended Data Fig. 4-1). The PDF pages of Figures 2 to 7
+# were read for the panels. The preprint's own text was not supplied, so differences between the
+# versions are not known. Movies 1 to 3 were not supplied; no claim rests on them alone.
+#
+# Code read. None. The paper has no code or data availability statement and links no repository.
+#
+# Data the paper used, as it reports them.
+#   - Mice. 9 mice, 3 to 11 months old. 6 Thy1-GCaMP6f GP5.17 (3 male, 3 female) and 3 Thy1-EGFP
+#     controls (2 female, 1 male). Head-fixed, food-restricted, intact skull.
+#   - Task. Reach-to-grasp (RtG) of a 10 mg chocolate pellet on a turntable with the left forelimb;
+#     tone 200 ms before the rotation; interstimulus interval 6 to 20 s. Blocks of 65 s to 6 min
+#     50 s, several per session; the first 10 days from the first successful RtG were analysed.
+#   - Movements. 78 successful RtGs by GCaMP mice (pellet eaten), error RtGs by GCaMP mice (117 in
+#     the Methods, 113 in the Figure 2G legend), 103 successful RtGs by GFP mice; 298 in total,
+#     which agrees with 117.
+#   - Imaging. Wide-field fluorescence at 25 Hz, 512 x 512 pixels, about 12 x 12 mm; analysed at
+#     200 x 200 pixels. Common hardware trigger with the behaviour camera at each block's start.
+#   - Behaviour video at 200 frames/s. Metacarpus XY tracked by hand in FIJI for the successful RtGs
+#     of GCaMP mice. MoveON is the frame in which the operator saw the metacarpus position change.
+#   - The left hemisphere (_L) is ipsilateral to the moving paw, the right (_R) contralateral.
+#
+# Outside data. The parcellation uses the Allen Institute Mouse Brain Atlas (www.brain-map.org)
+# projected to the plane of imaging. The paper does not name the atlas version or the projection.
+#
+# Shared method, neural signal (Methods, Image processing and data analysis). DF/F0 = (F - F0)/F0
+# with F0 the mean fluorescence over the block. Per animal, DF/F0 from -4 to 6 s around MoveON (250
+# frames) is concatenated over RtGs, each trial offset by its minimum when below 0, and factorized
+# by NMF with 40 components; components judged non-calcium are set to 0. The signal in -2 to -0.5 s
+# is then subtracted and the trace low-pass filtered at 9 Hz. Pixels are averaged in 22 areas per
+# hemisphere (44 in all): MOs, RFA, MOp, CFA, SSp-bfd, SSp-ll, SSp-m, SSp-n, SSp-tr, SSp-ul,
+# SSp-un, SSs, RSPagl, RSPd, VISrl, VISa, VISal, VISam, VISl, VISli, VISp and VISpm. RFA is
+# centred at AP 2.3, ML 0.9 mm and CFA at AP 0.2, ML 1.7 mm. The most medial and most lateral
+# cortex is masked out.
+#   Baseline for the threshold is -2 to -1 s; the threshold is mean + 1.96 SD of the signal in it.
+#   PeakMax is the highest value from -2 to 1.5 s around MoveON. Latency to HalfPeakMax and to
+#   PeakMax are the times at which 50% and 100% of PeakMax are reached. Slope is (90% of PeakMax -
+#   50% of PeakMax) / (time at 90% - time at 50%).
+#   Behavioural windows are rest -2 to -1.5 s, premove (called "plan" in Figure 4C and in the
+#   supplement) -0.5 to -0.04 s, and move 0 to 0.5 s. The Results print the first two without the
+#   second minus sign; the Figure 2A legend and panel give it.
+#
+# Details of the shared method the paper leaves open. An analysis runs each reading that applies
+# to it. An outcome resting on one of them is marked as resting on an assumption.
+#   D1. Which NMF components are removed. The three rules (highest activation on the superficial
+#       vasculature; on the mask's edge by the temporal bones; low and widespread) are applied by
+#       eye and no component list is given. Readings (a) the three rules applied by stated,
+#       repeatable measures; (b) as a variant, no component removed (the "RAW" signal of Movies 2
+#       and 3). NMF initialisation, solver and seed are not given either.
+#   D2. What is subtracted in -2 to -0.5 s. The paper says "the DF/F0 in the time window", read as
+#       its mean per trial and pixel.
+#   D3. The filter type, order and phase of the 9 Hz low-pass. Readings (a) zero phase; (b) causal.
+#       This can shift the latencies.
+#   D4. RFA and CFA radius, and whether their pixels are also counted in MOs, MOp or the SSp areas
+#       they overlap. Figures 1D, 3A and 7A draw small rings. Readings (a) overlapping pixels are
+#       in both; (b) they are left out of the larger area.
+#   D5. Whether threshold crossing, PeakMax and latencies are taken (a) on the trace averaged over
+#       the 78 movements, or (b) on each movement and then averaged. Figure 4B shows one latency
+#       per area on the mean trace (a); Figure 7 plots one value per movement (b).
+#   D6. Pooling. The paper pools movements over mice (n = 78 movements, 6 mice) in every figure.
+#       This is followed; a per-mouse summary is a variant.
+#
+# Disagreements inside the paper, noted at the claims they touch. The number of error RtGs (117 or
+# 113); the post hoc test (Tukey's HSD in the Methods, Bonferroni in the Results); the baseline and
+# onset windows of Figure 5; the cluster of the RFA (sensorimotor in the Results and in the
+# dendrogram, multimodal in the legend); half-peak latencies after MoveON in Figure 4B against
+# "before movement onset" in the text; the areas of highest activity in Figure 4A against the
+# text; the distance distribution of Figure 6D against the printed mean; and the ipsilateral areas
+# listed in the Figure 7 legend against its panels.
+#
+# Tolerances. A mean printed with an SD takes that SD (the paper reports mean and SD unless stated).
+# Correlation coefficients take 10% of the reported value. Times read from the sampled traces take
+# one imaging frame (0.04 s), as the claim says.
+schema_version: 2
+paper: doi:10.1101/2020.01.20.911412
+claims:
+- id: fig1d-motor-cortex-each-rtg
+  statement: >-
+    In an example recording, activity in the right (contralateral) primary motor cortex increases
+    with each reach-to-grasp attempt.
+  source: Figure 1D and its legend
+  quote: >-
+    Increased activity in the selected cortical area is observed for each RtG attempt.
+  criterion: >-
+    The paper shows one example trace, does not name the recording, and reports no test. Judged with
+    the paper's own rule for movement-associated activity (Methods), applied to single attempts in
+    MOp_R. An attempt shows an increase when DF/F0 crosses the mean + 1.96 SD of its baseline (-2 to
+    -1 s from MoveON). The paper does not give the window in which an attempt's increase is looked
+    for; the reading is the PeakMax window of the Methods (up to 1.5 s after MoveON), after the
+    baseline. Reproduced when at least one recording with several attempts has the increase at every
+    attempt. The fraction of attempts with an increase is given for every recording.
+- id: fig2ab-bilateral-increase
+  statement: >-
+    Averaged over all successful RtGs, neural activity increases bilaterally over the neocortical
+    mantle, starting before movement onset and lasting up to 1 s after it.
+  source: Results, Neural activity increases across several areas, paragraph 1; Figure 2A and 2B
+  quote: >-
+    Single-pixel analysis of cortex-wide activity indicates that, on average, for all successful RtG
+    movements (Fig. 2) executed by all subjects, the neural activity increases bilaterally in the
+    neocortical mantle.
+  criterion: >-
+    The average image over the 78 successful RtGs in the four windows of Figure 2A (-2 to -1.5, -0.5
+    to -0.04, 0 to 0.5 and 0.5 to 1 s from MoveON). The paper reports no test for the images.
+    Reproduced when, in each hemisphere, the mean DF/F0 over its pixels is higher in each of the
+    three later windows than in the first. Partially reproduced when this holds for 0 to 0.5 s in
+    both hemispheres but fails in another window. The share of pixels that increase is shown for
+    each hemisphere and window.
+- id: fig2d-premovement-medial-to-lateral
+  statement: >-
+    Premovement activity starts in medial regions of both hemispheres and spreads to lateral
+    regions.
+  source: Results, Neural activity increases across several areas, paragraph 1; Figure 2D
+  quote: >-
+    premovement activity irradiated from medial to lateral regions of both hemispheres
+  criterion: >-
+    Average images of the 78 successful RtGs, -0.24 to -0.04 s from MoveON as in Figure 2D. The paper
+    judges the spread by eye and defines neither "medial" nor a measure of it. Readings (a) by area,
+    the medial areas RSPd, RSPagl, MOs and VISpm against the lateral areas SSp-m, SSp-n, SSp-bfd and
+    SSs, comparing the time each group's mean trace first crosses the Methods threshold (mean + 1.96
+    SD of -2 to -1 s); (b) by pixel, the correlation of a pixel's first crossing time with its
+    distance from the midline. Reproduced when, in both hemispheres, medial leads lateral under the
+    readings; not reproduced when it does in neither. The grouping in (a) is the reader's, made from
+    the atlas outlines of Figure 2, and is an assumption.
+- id: fig2e-contralateral-bias
+  statement: >-
+    During successful RtGs the contralateral hemisphere is more active than the ipsilateral one only
+    in a small part of the cortex, around the RFA and around the SSp-ul with part of the CFA and
+    SSp-ll, from 0.36 to 0.56 s after movement onset.
+  source: >-
+    Results, Neural activity increases across several areas, paragraph 1; Figure 2E and its legend
+  quote: >-
+    A pronounced bias toward the contralateral hemisphere emerges around the RFA and around the
+    SSp-ul and part of the CFA and SSp-ll, from 0.36 to 0.56 s after MoveON.
+  criterion: >-
+    The average image of the 78 successful RtGs, the ipsilateral hemisphere mirrored and subtracted
+    from the contralateral one, averaged over 0.36 to 0.56 s (Figure 2E). No test or cut-off is
+    given for a "pronounced" bias. Judged on area means. Reproduced when the contralateral minus
+    ipsilateral difference is positive in the RFA, SSp-ul, CFA and SSp-ll and these four hold the
+    largest differences of the 22 areas. Partially reproduced when all four are positive but
+    another area exceeds one of them. The full difference map is shown on the paper's colour scale
+    (-1.5 to 1.5%).
+- id: fig2g-errors-diverge
+  statement: >-
+    Neural activity in error RtGs diverges from that in successful RtGs from 0.38 s after movement
+    onset, and is then lower.
+  source: Results, Neural activity increases across several areas, paragraph 2; Figure 2F and 2G
+  quote: >-
+    neural activity during errors diverged from correct trials starting at 0.38 s and is
+    characterized by low values of DF/F0.
+  expected:
+  - quantity: time from MoveON at which error and successful RtGs diverge
+    value: 0.38
+    tolerance: 0.04
+    unit: s
+  criterion: >-
+    Tolerance is one imaging frame (25 Hz), as 0.38 s is not itself a sample time. Error RtGs are
+    reaches that did not end with the pellet eaten (missed, failed grasp or dropped; Methods). The
+    paper does not say how the divergence was found, or on which signal. Readings, on the
+    whole-cortex mean trace of each group, (a) the first sample after MoveON at which the 95% CIs of
+    the two population means (the interval of the Figure 3 legend) separate and stay apart to the
+    end of the 0.96 s shown in Figure 2G; (b) the first sample after MoveON from which the error
+    mean stays below the successful mean to that end. Reproduced when a reading gives a time within
+    tolerance with the error trace lower afterwards; partially reproduced when errors are lower
+    after a divergence at another time. The number of error RtGs is 117 in the Methods and 113 in
+    the legend.
+- id: fig2g-errors-no-lateral-spread
+  statement: >-
+    In error RtGs activity starts bilaterally in medial regions as in successful ones, but the
+    response is shorter and does not spread to the rostro-lateral regions.
+  source: Results, Neural activity increases across several areas, paragraph 2; Figure 2G
+  quote: >-
+    even if activity originated bilaterally in medial regions as in successful RtGs, the neural
+    response was shorter and did not spread to the rostro-lateral regions as in successful RtGs.
+  criterion: >-
+    Average images of error and successful RtGs in the later phase of the movement (after 0.48 s,
+    the start the Results give for the rostro-lateral increase, to 0.96 s, the end of Figure 2G). No
+    test is reported and the rostro-lateral regions are not listed; read from the outlines of Figure
+    2B as MOp, SSp-ul, SSp-un, SSp-n and SSp-m, which is an assumption. Reproduced when, in both
+    hemispheres, the mean DF/F0 of these areas in that phase is lower in errors than in successes,
+    and the time the whole-cortex mean trace stays above the Methods threshold (mean + 1.96 SD of
+    -2 to -1 s) is shorter in errors. Partially reproduced when one of the two holds.
+- id: fig3cd-vigorous-and-modest-areas
+  statement: >-
+    The motor areas and the retrosplenial cortices of both hemispheres show a vigorous increase in
+    activity with movement, while areas such as the SSp-bfd show a more modest one.
+  source: >-
+    Results, Neural activity increases across several areas, paragraph 3; Figure 3C and 3D
+  quote: >-
+    Several areas displayed a vigorous increase in neural activity levels with movement execution,
+    including the motor areas and the retrosplenial cortices of both hemispheres, whereas other
+    areas, such as the SSp-bfd, displayed a more modest increase in activity
+  statistics:
+  - about: MOs L against SSp-bfd L, move window
+    test: pairwise post hoc comparison after two-way mixed-model ANOVA (supplement, Table 1)
+    p: 0
+  - about: MOp L against SSp-bfd L, move window
+    test: pairwise post hoc comparison after two-way mixed-model ANOVA (supplement, Table 1)
+    p: 7.0e-08
+  criterion: >-
+    Mean traces over the 78 successful RtGs. The measure behind "vigorous" and "modest" is not
+    named. Readings (a) mean DF/F0 in the move window (0 to 0.5 s), the measure of the
+    supplement's table; (b) PeakMax. Reproduced when, under one reading and in each hemisphere, MOs,
+    RFA, MOp, CFA and RSPd all exceed SSp-bfd and all increase from rest. Partially reproduced when
+    only some of the five exceed it in each hemisphere. RSPagl is reported too.
+- id: fig3-homologous-areas-comparable
+  statement: >-
+    Activity levels are comparable between homologous areas of the two hemispheres, including motor,
+    somatosensory, retrosplenial and visual areas.
+  source: >-
+    Results, Neural activity increases across several areas, paragraph 3; Figure 3C and 3D;
+    supplement, Table 1
+  quote: >-
+    Overall, the activity levels across homologous areas of both hemispheres, including motor,
+    somatosensory, retrosplenial, and visual areas, appeared comparable.
+  statistics:
+  - about: left against right in the move window, each of the 17 homologous pairs in the table
+    test: pairwise post hoc comparison after two-way mixed-model ANOVA (supplement, Table 1)
+    p: 1
+    n: 78 movements
+  depends_on:
+  - fig4c-anova-window-area
+  criterion: >-
+    A claim of absence, judged on the paper's test, the post hoc comparisons of
+    fig4c-anova-window-area at adjusted p < 0.05. The sentence itself cites no test; the
+    supplement's table holds the left against right comparisons, all with adjusted p = 1.
+    Reproduced when none of the 17 pairs of the table (CFA, MOp, MOs, RFA, RSPagl, RSPd, SSp-bfd,
+    SSp-ll, SSp-n, SSp-tr, SSp-ul, SSp-un, VISa, VISam, VISp, VISpm, VISrl) differs in the move
+    window; not reproduced when any does. The size of each difference is given, and the five pairs
+    missing from the table (SSp-m, SSs, VISal, VISl, VISli) are shown apart.
+- id: fig3cd-gfp-control
+  statement: >-
+    In GFP control mice the area signals around successful RtGs show only small fluctuations and lack
+    the increase seen in GCaMP mice.
+  source: Figure 3C and 3D (gray against blue and red traces); Methods, Image processing
+  inferred: >-
+    Read from the gray traces of Figure 3C and 3D. The text only says that fluctuations were present
+    in GFP mice around movement onset and that GFP controls mitigate the non-neuronal contribution;
+    no sentence compares the size of the two signals.
+  criterion: >-
+    Needs the recordings of the 3 GFP mice (103 successful RtGs). Mean traces after the same
+    processing, for the 14 areas of Figure 3C and 3D, with the 95% CI of the population mean as in
+    the legend. No test is reported. Reproduced when, in all 14 areas, the GCaMP mean in the move
+    window (0 to 0.5 s) exceeds the GFP mean with separate 95% CIs. Partially reproduced when this
+    holds for some of the areas.
+- id: fig4a-all-areas-movement-associated
+  statement: >-
+    All 44 neocortical areas are associated with the movement, their activity passing the threshold
+    set from baseline.
+  source: Results, Calcium signals from neocortical areas increase before movement onset, paragraph 1
+  quote: >-
+    Of the areas considered, all (n = 44) emerged as associated with movement (i.e., showed activity
+    levels higher than the set threshold)
+  expected:
+  - quantity: number of movement-associated areas, of 44
+    value: 44
+    tolerance: 0
+  criterion: >-
+    Tolerance is 0 because the finding is that every area passes. From the Methods, an area is
+    associated when its activity at any moment of the time window crosses mean + 1.96 SD of its
+    signal in -2 to -1 s from MoveON. The time window is -2 to 1.5 s (the PeakMax window) or -2 to
+    2 s (the traces of Figures 3 and 4); both are readings. The signal is the trace averaged over
+    the 78 successful RtGs, or single movements (D5 in the header); under the second an area counts
+    when its mean over movements of the crossing statistic passes, and the fraction of movements
+    that cross is shown. Reproduced when all 44 areas pass under a reading. Because baseline samples
+    can cross the threshold by chance, the count restricted to samples after -1 s is shown too.
+- id: fig4a-motor-highest-peakmax
+  statement: >-
+    The primary and secondary motor areas have the highest PeakMax of all areas.
+  source: >-
+    Results, Calcium signals from neocortical areas increase before movement onset, paragraph 1;
+    Figure 4A
+  quote: >-
+    with the primary and secondary motor areas displaying the highest PeakMax and other areas spread
+    across both hemispheres, forming a distributed cortical network associated with RtG movements
+  criterion: >-
+    PeakMax is the highest value from -2 to 1.5 s (Methods), with the two readings of D5 (peak of the
+    mean trace, mean of single-movement peaks). "Primary and secondary motor areas" is read as (a)
+    MOp and MOs, or (b) MOp and MOs with the RFA and CFA, which the Discussion calls their
+    subdivisions. Reproduced when, under one reading, the motor areas of both hemispheres hold the
+    top ranks of the 44. Partially reproduced when a motor area has the highest PeakMax but others
+    of the group are outranked by non-motor areas. No test is reported. Figure 4A itself shows its
+    highest values in SSp-ul, SSp-un and SSp-ll, against this sentence; the full ranking is shown.
+- id: fig4b-half-peak-before-onset
+  statement: >-
+    In all responsive areas the calcium signal reaches half of its peak before movement onset.
+  source: >-
+    Results, Calcium signals from neocortical areas increase before movement onset, paragraph 1;
+    Figure 4B, left
+  quote: >-
+    Across all responsive areas, the HalfPeakMax was reached before movement onset, which indicates
+    that the increases in the amplitude levels of the fluorescent signal anticipate the movement
+    onset
+  depends_on:
+  - fig4a-all-areas-movement-associated
+  criterion: >-
+    Latency from MoveON to 50% of PeakMax (Methods). Readings are D5 (mean trace or single
+    movements), D3 (filter phase), and "across all responsive areas" as (a) every area, or (b) the
+    mean over areas. Reproduced when, under one reading, the latency is negative. Partially
+    reproduced when it is negative for most areas but not for all and not for the mean. In Figure 4B
+    the lowest-ranked areas (SSp-m and SSp-n among them) have markers after 0, against reading (a);
+    the number of areas with a latency at or after 0 is reported.
+- id: fig4-threshold-crossing-time
+  statement: >-
+    Across responsive areas the signal first passes the threshold well before movement onset, 580 ms
+    (SD 113 ms) ahead of it.
+  source: Results, Calcium signals from neocortical areas increase before movement onset, paragraph 1
+  quote: >-
+    across all responsive areas, we found that the first time point passing the threshold occurred
+    well before movement onset (580 ... 113 ms).
+  depends_on:
+  - fig4a-all-areas-movement-associated
+  expected:
+  - quantity: mean over areas of the time by which the first threshold crossing precedes MoveON
+    value: 580
+    tolerance: 113
+    unit: ms
+  criterion: >-
+    The tolerance is the SD the paper prints. The threshold is mean + 1.96 SD of -2 to -1 s
+    (Methods). The paper does not say from when a crossing is sought, although some baseline samples
+    pass such a threshold by chance. Readings (a) the first crossing after the baseline window, from
+    -1 s on; (b) the start of the crossing that continues without a break to the peak. Each is
+    taken on the mean trace or on single movements (D5). The SD is read as the spread over the 44
+    areas. Reproduced when the mean is within tolerance under one reading.
+- id: fig4b-peak-after-onset
+  statement: >-
+    All areas reach their peak activity after movement onset, and the somatosensory areas and the
+    contralateral CFA reach it later than other areas.
+  source: >-
+    Results, Calcium signals from neocortical areas increase before movement onset, paragraph 1;
+    Figure 4B, right
+  quote: >-
+    the latency to reach PeakMax occurred after the movement onset for all areas and differed across
+    areas (Fig. 4B, right). In particular, somatosensory areas and the contralateral CFA reached the
+    PeakMax later, compared with other areas.
+  depends_on:
+  - fig4a-all-areas-movement-associated
+  criterion: >-
+    Latency from MoveON to PeakMax (Methods), with the readings of D5. No test is reported. The
+    somatosensory areas are read as (a) all SSp areas and SSs, or (b) the SSp areas. Reproduced
+    when, under one reading, the latency is positive in all 44 areas and both the mean latency of
+    the somatosensory areas and the latency of CFA_R exceed the mean of the remaining areas.
+    Partially reproduced when only the first part, or only the second, holds.
+- id: fig4b-latency-variability
+  statement: >-
+    The latency to half of the peak varies little across areas, while the latency to the peak differs
+    across areas.
+  source: >-
+    Results, Calcium signals from neocortical areas increase before movement onset, paragraph 1;
+    Figure 4B
+  quote: >-
+    Moreover, the latency to reach the HalfPeakMax showed low variability across areas. In contrast,
+    the latency to reach PeakMax occurred after the movement onset for all areas and differed across
+    areas
+  depends_on:
+  - fig4a-all-areas-movement-associated
+  criterion: >-
+    The paper gives neither a measure of variability nor a test. It contrasts the two latencies, so
+    they are compared by their SD across the 44 areas, the spread the paper reports by default
+    (Methods, "mean and SD if not stated otherwise"). Reproduced when the SD of the latency to
+    HalfPeakMax is smaller than that of the latency to PeakMax under both readings of D5. When the
+    readings differ, the mean trace of Figure 4B is adopted, as an assumption.
+- id: fig4c-anova-window-area
+  statement: >-
+    Activity depends on the behavioural window (rest, premove, move), and the effect of the window
+    differs between areas.
+  source: >-
+    Results, Calcium signals from neocortical areas increase before movement onset, paragraph 1
+    (continued on page 783); Figure 4C
+  quote: >-
+    We found that both the time window and the areas significantly affect the calcium responses
+  statistics:
+  - about: main effect of temporal window
+    test: two-way mixed-model ANOVA
+    statistic: F(1.89, 6392.37) = 2824.784
+    p: 0.0001
+    p_relation: "<"
+    n: 78 movements, 44 areas
+  - about: temporal window by area interaction
+    test: two-way mixed-model ANOVA
+    statistic: F(81.13, 6392.37) = 7.786
+    p: 0.0001
+    p_relation: "<"
+    n: 78 movements, 44 areas
+  criterion: >-
+    The measure is the mean DF/F0 of each movement and area in each window (supplement, Table 1
+    title), for rest -2 to -1.5 s, premove -0.5 to -0.04 s and move 0 to 0.5 s. The test is a two-way
+    mixed-model ANOVA (Methods). The design is not spelled out, but the printed degrees of freedom
+    fix it within rounding. 81.13/1.89 is 43, so area has 44 levels, and 6392.37/1.89 is close to
+    44 x 77 = 3388, so area is a between-unit factor with each movement and area pair as the unit,
+    window is within unit, and the degrees of freedom carry a sphericity correction (1.89 of 2),
+    whose type is not named and is read as Greenhouse-Geisser. Reproduced when the window effect and
+    the interaction both have p < 0.0001; partially reproduced when only the window effect does. The
+    interaction is printed as p at or below 0.0001. The F values are compared but do not decide. An
+    ANOVA with area and window both within movement is a variant.
+- id: fig4c-rest-to-move-increase
+  statement: >-
+    Activity increases significantly from rest to movement in several areas, including MOs, RFA,
+    MOp, CFA, RSPd, SSp-ul and the visual areas.
+  source: >-
+    Results, Calcium signals from neocortical areas increase before movement onset, paragraph 1
+    (continued on page 783); Figure 4C; supplement, Table 1
+  quote: >-
+    Post hoc pairwise comparisons indicate statistically significant increases from rest to movement
+    for several areas, including the MOs, the RFA, the MOp, the CFA, the RSPd, the SSp-ul, and the
+    visual areas.
+  statistics:
+  - about: rest against move, each hemisphere of MOs, RFA, MOp, CFA, RSPd and SSp-ul
+    test: pairwise post hoc comparison after two-way mixed-model ANOVA (supplement, Table 1)
+    p: 0
+    n: 78 movements
+  - about: rest against move, VISrl L, the largest p of the 34 areas in the table
+    test: pairwise post hoc comparison after two-way mixed-model ANOVA (supplement, Table 1)
+    p: 2.7e-10
+    n: 78 movements
+  depends_on:
+  - fig4c-anova-window-area
+  criterion: >-
+    Post hoc comparisons of fig4c-anova-window-area, rest against move within an area, at adjusted p
+    < 0.05. The paper names two post hoc procedures, (a) Bonferroni (Results) and (b) Tukey's HSD
+    (Methods). The supplement's table has 5151 comparisons, all pairs of 34 areas by 3 windows; the
+    ANOVA has 44 areas. The family is read as all pairs of the table's 102 cells, or of all 132
+    cells. Reproduced when the increase is significant in both hemispheres for MOs, RFA, MOp, CFA,
+    RSPd, SSp-ul and the visual areas of the table (VISp, VISpm, VISam, VISa, VISrl). Partially
+    reproduced when it is for some of them only.
+- id: fig4c-rest-to-premove-increase
+  statement: >-
+    The increase is already present before movement onset in most areas, among them MOs, RFA, MOp,
+    CFA, RSPd and SSp-ul.
+  source: >-
+    Results, Calcium signals from neocortical areas increase before movement onset, paragraph 1
+    (continued on page 783); supplement, Table 1
+  quote: >-
+    These increases were found to be already present when comparing the rest versus the premove
+    window (e.g., for the MOs, the RFA, the MOp, the CFA, the RSPd, and the SSp-ul)
+  statistics:
+  - about: rest against premove, each hemisphere of MOs, RFA and RSPd
+    test: pairwise post hoc comparison after two-way mixed-model ANOVA (supplement, Table 1)
+    p: 0
+    n: 78 movements
+  - about: rest against premove, MOp L
+    test: pairwise post hoc comparison after two-way mixed-model ANOVA (supplement, Table 1)
+    p: 1.2e-06
+  - about: rest against premove, MOp R
+    test: pairwise post hoc comparison after two-way mixed-model ANOVA (supplement, Table 1)
+    p: 9.7e-06
+  - about: rest against premove, CFA L
+    test: pairwise post hoc comparison after two-way mixed-model ANOVA (supplement, Table 1)
+    p: 2.5e-07
+  - about: rest against premove, CFA R
+    test: pairwise post hoc comparison after two-way mixed-model ANOVA (supplement, Table 1)
+    p: 1.2e-05
+  - about: rest against premove, SSp-ul L
+    test: pairwise post hoc comparison after two-way mixed-model ANOVA (supplement, Table 1)
+    p: 1.2e-05
+  - about: rest against premove, SSp-ul R
+    test: pairwise post hoc comparison after two-way mixed-model ANOVA (supplement, Table 1)
+    p: 8.3e-06
+  depends_on:
+  - fig4c-anova-window-area
+  criterion: >-
+    The same post hoc comparisons and readings (Bonferroni or Tukey's HSD; 34 or 44 areas) as
+    fig4c-rest-to-move-increase, rest against premove, at adjusted p < 0.05. Reproduced when the
+    increase is significant in both hemispheres for MOs, RFA, MOp, CFA, RSPd and SSp-ul, and in more
+    than half of the areas tested ("the majority of them"). Partially reproduced when one of the two
+    holds, or when only some of the six areas are significant.
+- id: fig4c-no-premove-increase-few-areas
+  statement: >-
+    In a few areas, including the SSp-bfd and several visual areas, activity in the premove window
+    does not differ from rest.
+  source: >-
+    Results, Calcium signals from neocortical areas increase before movement onset, paragraph 1
+    (continued on page 783); supplement, Table 1
+  quote: >-
+    but were found not to be different for few areas, including the SSp-bfd and the several visual
+    areas
+  statistics:
+  - about: rest against premove, SSp-bfd L
+    test: pairwise post hoc comparison after two-way mixed-model ANOVA (supplement, Table 1)
+    p: 0.53
+  - about: rest against premove, SSp-bfd R
+    test: pairwise post hoc comparison after two-way mixed-model ANOVA (supplement, Table 1)
+    p: 0.29
+  - about: rest against premove, VISp L
+    test: pairwise post hoc comparison after two-way mixed-model ANOVA (supplement, Table 1)
+    p: 0.21
+  - about: rest against premove, VISp R
+    test: pairwise post hoc comparison after two-way mixed-model ANOVA (supplement, Table 1)
+    p: 0.055
+  - about: rest against premove, VISrl L
+    test: pairwise post hoc comparison after two-way mixed-model ANOVA (supplement, Table 1)
+    p: 0.28
+  - about: rest against premove, VISrl R
+    test: pairwise post hoc comparison after two-way mixed-model ANOVA (supplement, Table 1)
+    p: 0.083
+  depends_on:
+  - fig4c-anova-window-area
+  criterion: >-
+    A claim of absence, judged on the paper's post hoc test, rest against premove, at adjusted p <
+    0.05. The Results name Bonferroni for this test, so it decides; Tukey's HSD (Methods) is a
+    variant. The text does not list the visual areas; the supplement's table fixes them as VISp and
+    VISrl, the only visual areas above 0.05 (VISpm, VISam and VISa are below). Reproduced when none
+    of SSp-bfd, VISp and VISrl differs in either hemisphere; not reproduced when any does. The
+    size of each difference is given. SSp-n (adjusted p 0.43 L and 0.63 R in the table) is
+    shown as well.
+- id: fig5-ward-distance-lowest-at-onset
+  statement: >-
+    Functional connectivity rises transiently around movement onset, the Ward distance of the
+    hierarchical clustering being lowest at -0.28 s for a 0.48 s sliding window.
+  source: Results, Movement onset transiently increases FC, paragraph 1; Figure 5, middle, left inset
+  quote: >-
+    The hierarchical cluster analysis (HCA) revealed that near movement onset there is an increase in
+    FC. Indeed, we found that the Ward distance was lowest around MoveON
+  expected:
+  - quantity: window time at which the Ward distance is lowest, from MoveON
+    value: -0.28
+    tolerance: 0.04
+    unit: s
+  criterion: >-
+    Tolerance is one imaging frame, which is also the gap between the text (-0.28 s) and the legend
+    (onset window from -0.32 s). For each 0.48 s window sliding over the -2 to 2 s epoch,
+    correlations between the 44 areas are computed at the single-trial level and clustered by Ward's
+    linkage (Methods). The Ward distance of a window is the height of the last merge of its
+    dendrogram, as the panels and inset of Figure 5 agree. The time is that of the window's start,
+    as the inset's shading shows; its centre is a variant. Open details that can change the outcome.
+    How trials are combined, (a) the mean of the single-trial correlation matrices, (b) the same
+    after Fisher's z transform. What Ward's linkage is given, (a) the rows of the correlation matrix
+    with Euclidean distance, (b) 1 minus the correlation as the distance between areas. The step of
+    the sliding window is not given and one frame is used. "Cross-correlation" is read as the
+    zero-lag Pearson coefficient, the matrices having one r value per pair. Reproduced when the
+    lowest Ward distance between -2 and 1.5 s (the inset's range) falls within tolerance under one
+    reading. Partially reproduced when the minimum falls elsewhere but its window still
+    includes or adjoins MoveON.
+- id: fig5-correlation-rise-and-fall
+  statement: >-
+    Correlations between areas increase overall around movement onset and decrease during movement
+    execution (grasp).
+  source: Results, Movement onset transiently increases FC, paragraph 1; Figure 5, right
+  quote: >-
+    This effect is illustrated by the CCM (Fig. 5, middle, right), indicating an overall increase in
+    the correlation coefficients around MoveON. Conversely, during movement execution
+  criterion: >-
+    The mean of the off-diagonal correlations of the 44 areas in the three windows of Figure 5,
+    combined over trials as in fig5-ward-distance-lowest-at-onset (both readings). The windows, from
+    the shading of the inset and the 0.48 s length, are baseline from -0.76 to -0.28 s, onset
+    from -0.28 to 0.20 s and grasp 0.4 to 0.9 s. The legend prints the first as "-0.76 to 0.26" and
+    the second as "-0.32 to 0.28"; the windows as printed are the second reading. No test is
+    reported. Reproduced when the mean correlation is higher at onset than at baseline and lower in
+    grasp than at onset. Partially reproduced when one of the two holds.
+- id: fig5-four-clusters-in-grasp
+  statement: >-
+    During grasp four clusters of areas emerge, a caudal visual one; a multimodal one with VISam,
+    VISa, RSPd, RSPagl, several somatosensory areas and the CFA; one of SSp-m and SSp-n; and a
+    sensorimotor one with SSp-ul, SSp-un, MOp, MOs and the RFA.
+  source: Results, Movement onset transiently increases FC, paragraph 1; Figure 5, bottom left
+  quote: >-
+    the FC decreases (Fig. 5, bottom, right), leading to the emergence of four distinct clusters
+    (Fig. 5, bottom, left). The first cluster contained the caudal portion visual areas only and
+    therefore could be regarded as a visual network.
+  expected:
+  - quantity: number of clusters in the grasp window at the common cut-off
+    value: 4
+    tolerance: 0
+  criterion: >-
+    Tolerance is 0 because the number of clusters is the finding. The clustering of
+    fig5-ward-distance-lowest-at-onset (same readings) in the grasp window (0.4 to 0.9 s), cut at
+    the same height in the three windows (legend), which Figure 5 draws at a Ward distance of 4.
+    There it leaves two clusters at baseline, one at onset and four in grasp. The membership in the
+    figure, the same in both hemispheres, is VISp, VISpm, VISl, VISli, VISal and VISrl; CFA,
+    SSp-ll, SSp-tr, SSp-bfd, SSs, VISa, VISam, RSPd and RSPagl; SSp-m and SSp-n; and SSp-ul, SSp-un,
+    MOp, MOs and RFA. The legend puts the RFA in the second group, against the Results and the
+    dendrogram, so its place does not decide. Reproduced when the cut at 4 gives four clusters in
+    grasp with the areas the Results name in each (the statement above) grouped together. Partially
+    reproduced when there are four clusters with other members, or when the named groups appear only
+    at another cut. The numbers of clusters at baseline and onset are reported.
+- id: fig5-snout-anticorrelation
+  statement: >-
+    During grasp the areas representing the snout (SSp-m, SSp-n) tend towards anticorrelation with
+    other areas, while some areas keep highly positive correlations.
+  source: Figure 5 legend; Figure 5, bottom right
+  quote: >-
+    During the grasp phase, some areas maintain highly positive cross-correlation values. A trend
+    toward anticorrelation arises between the areas representing the mouse's snout.
+  criterion: >-
+    The correlation matrix of the grasp window (0.4 to 0.9 s), combined over trials as in
+    fig5-ward-distance-lowest-at-onset. The legend says "between the areas representing the mouse's
+    snout", while the matrix shows negative values between the snout areas and the multimodal areas
+    and positive values among the snout areas. Readings (a) the snout areas against other areas; (b)
+    the snout areas among themselves. No test or size is given for the "trend". Reproduced when,
+    under one reading, some of these mean correlations are negative in grasp and none of the same
+    pairs is negative at onset. The most negative and the median values are reported.
+- id: fig5-seed-pixel-agrees
+  statement: >-
+    Seed-pixel correlations agree with the clustering, both showing a robust increase in correlation
+    around movement onset.
+  source: Results, Movement onset transiently increases FC, paragraph 2; Figure 5, right insets
+  quote: >-
+    Overall, the seed correlations are in good agreement with the results of the HCA, and both show
+    that the transition from resting to movement execution was associated with a robust increase in
+    the cross-correlations around movement onset
+  criterion: >-
+    Seeds are the contralateral areas of Figure 5, one per cluster, CFA, RFA, VISp and SSp-m. For each
+    window of Figure 5, the seed's trace is correlated with every pixel at the single-trial level and
+    combined over trials as in fig5-ward-distance-lowest-at-onset. The seed is read as (a) the mean
+    of the area, as the outlined regions of the insets suggest, or (b) its central pixel. No
+    measure of agreement is given. Reproduced when, for all four seeds, the mean correlation
+    over the cortex is higher at onset than at baseline. Partially reproduced for some of the seeds
+    only. The maps are shown in the three windows.
+- id: fig6-kinematics
+  statement: >-
+    Successful RtGs cover 54.54 mm (SD 18.81), last 0.71 s (SD 0.26) and have 17.78 speed peaks (SD
+    7.99).
+  source: >-
+    Results, Movement kinematics correlates with neural activity levels, paragraph 1; Figure 6D to 6F
+  quote: >-
+    The movement distance was 54.54 ... 18.81 mm (Fig. 6D), the movements lasted 0.71 ... 0.26 s
+    (Fig. 6E), while the number of speed peaks was 17.78 ... 7.99 (Fig. 6F).
+  expected:
+  - quantity: mean movement distance (arc length)
+    value: 54.54
+    tolerance: 18.81
+    unit: mm
+  - quantity: mean movement duration
+    value: 0.71
+    tolerance: 0.26
+    unit: s
+  - quantity: mean number of speed peaks
+    value: 17.78
+    tolerance: 7.99
+  criterion: >-
+    Tolerances are the SDs the paper prints; whether each mean is within 10% is reported as well.
+    From the metacarpus XY coordinates of the successful RtGs of GCaMP mice (200 frames/s), distance
+    is the arc length of the path, duration its time from MoveON to the end of the tracked movement,
+    and speed peaks are the local maxima of speed above the movement's mean speed (Methods; Figure
+    6C). Open, whether positions or speed are smoothed first, which the number of peaks depends on.
+    Readings (a) no smoothing, as none is described; (b) smoothing, as the smooth profile of Figure
+    6C suggests, with no filter given. If coordinates are in pixels, the scale is not printed;
+    Figure 6A has a 10 mm scale bar. Reproduced when the three means are within tolerance under one
+    reading; partially reproduced for one or two. Figure 6D disagrees with the printed mean, as its
+    distances end near 60 mm, with a median near 40 mm and more than 78 counts, while the
+    pathlengths of Figure 7 run past 100 mm.
+- id: fig7a-only-eight-areas
+  statement: >-
+    Significant correlations between neural activity and kinematics are found in only 8 areas, all
+    sensorimotor, MOp, CFA, SSp-ul and SSp-un on the ipsilateral side and RFA, MOp, CFA and SSp-ll on
+    the contralateral side.
+  source: >-
+    Results, Movement kinematics correlates with neural activity levels, paragraph 2; Figure 7A to 7C
+    and legend
+  quote: >-
+    At variance with the widespread activity associated to RtG movements, only 8 areas were found to
+    have a statistically significant correlation with movement kinematics.
+  depends_on:
+  - fig6-kinematics
+  expected:
+  - quantity: number of areas with at least one significant neuro-kinematic correlation, of 44
+    value: 8
+    tolerance: 0.8
+  criterion: >-
+    One value per movement (n = 78, pooled over mice) of each neural measure and each kinematic
+    parameter, correlated in each of the 44 responsive areas. The kinematic parameters are the seven
+    of the Methods (mean and max speed, duration, pathlength, speed peaks, mean and max
+    acceleration). Open details. (1) The neural measures, (a) the three with reported results,
+    PeakMax, latency to PeakMax and slope; (b) these and the latency to HalfPeakMax, which the
+    Methods also define. (2) The coefficient, printed as rho and never named, (a) Spearman's, which
+    the symbol suggests; (b) Pearson's, which the straight lines drawn in Figure 7 suggest. (3) The
+    correction. The legend sets a Benjamini-Hochberg level of 0.05 "for the correlation analysis of
+    each pair of parameters", read as (a) Benjamini-Hochberg over the 44 areas for each pair of a
+    neural measure and a kinematic parameter; (b) Benjamini-Hochberg over all areas and pairs; (c)
+    Bonferroni over the 44 areas for each pair, as the Methods name both procedures and the printed
+    adjusted p-values (0.01 for -0.40, 0.02 for -0.39, below 0.01 for -0.41) are what 44 times the
+    two-sided p of the coefficient at n = 78 gives. Reproduced when, under one reading, the
+    significant areas are the 8 of Figure 7. Partially reproduced when fewer than half of the 44 areas are
+    significant and most of them are among the 8. The legend's list of ipsilateral areas (RFA, MOp,
+    CFA) does not match panels A and B, which are followed.
+- id: fig7b-peakmax-speed-peaks-ipsilateral
+  statement: >-
+    The peak amplitude in the ipsilateral MOp, CFA, SSp-ul and SSp-un correlates negatively with the
+    number of speed peaks.
+  source: >-
+    Results, Movement kinematics correlates with neural activity levels, paragraph 3; Figure 7B
+  quote: >-
+    our analysis revealed a negative correlation between the amplitude of the signal (PeakMax) and
+    movement smoothness in the MOp, the CFA, the SSp-ul, and the SSp-un of the ipsilateral hemisphere
+  statistics:
+  - about: MOp L, PeakMax against speed peaks
+    test: correlation (rho; type not named)
+    statistic: rho = -0.40
+    p: 0.01
+    p_relation: "<"
+    corrected: Benjamini-Hochberg
+  - about: CFA L, PeakMax against speed peaks
+    test: correlation (rho; type not named)
+    statistic: rho = -0.49
+    p: 0.01
+    p_relation: "<"
+    corrected: Benjamini-Hochberg
+  - about: SSp-ul L, PeakMax against speed peaks
+    test: correlation (rho; type not named)
+    statistic: rho = -0.41
+    p: 0.01
+    p_relation: "<"
+    corrected: Benjamini-Hochberg
+  - about: SSp-un L, PeakMax against speed peaks
+    test: correlation (rho; type not named)
+    statistic: rho = -0.39
+    p: 0.02
+    corrected: Benjamini-Hochberg
+  depends_on:
+  - fig6-kinematics
+  expected:
+  - quantity: rho, PeakMax against speed peaks, MOp L
+    value: -0.40
+    tolerance: 0.04
+  - quantity: rho, PeakMax against speed peaks, CFA L
+    value: -0.49
+    tolerance: 0.049
+  - quantity: rho, PeakMax against speed peaks, SSp-ul L
+    value: -0.41
+    tolerance: 0.041
+  - quantity: rho, PeakMax against speed peaks, SSp-un L
+    value: -0.39
+    tolerance: 0.039
+  criterion: >-
+    One value per movement, pooled over mice (78 movements), with the coefficient and correction
+    readings of fig7a-only-eight-areas. Reproduced when, under one reading, all four coefficients are
+    within tolerance with adjusted p < 0.05. Partially reproduced when the correlations are negative
+    with adjusted p < 0.05 in at least one of the areas but the rest is not met. The text prints p
+    < 0.01 for MOp L and Figure 7B prints 0.01. PeakMax is sought from -2 to 1.5 s (Methods); the
+    latencies plotted in Figure 7 stop near 1.1 s, so a search window ending there is a variant for
+    every Figure 7 claim.
+- id: fig7d-peakmax-pathlength-cfa-ipsilateral
+  statement: >-
+    The peak amplitude in the ipsilateral CFA correlates negatively with the movement's pathlength.
+  source: >-
+    Results, Movement kinematics correlates with neural activity levels, paragraph 3; Figure 7D,
+    first panel
+  quote: >-
+    in the ipsilateral CFA, the PeakMax was inversely correlated with the movement pathlength
+  statistics:
+  - test: correlation (rho; type not named)
+    statistic: rho = -0.39
+    p: 0.02
+    corrected: Benjamini-Hochberg
+  depends_on:
+  - fig6-kinematics
+  expected:
+  - quantity: rho, PeakMax against pathlength, CFA L
+    value: -0.39
+    tolerance: 0.039
+  criterion: >-
+    The numbers are printed in Figure 7D only. Method and readings as in
+    fig7b-peakmax-speed-peaks-ipsilateral. Reproduced when, under one reading, the coefficient is
+    within tolerance with adjusted p < 0.05; partially reproduced when it is negative with adjusted p
+    < 0.05 but outside the tolerance.
+- id: fig7cd-slope-rfa-contralateral
+  statement: >-
+    The slope of the neural response in the contralateral RFA correlates negatively with pathlength
+    and with the number of speed peaks.
+  source: >-
+    Results, Movement kinematics correlates with neural activity levels, paragraph 3; Figure 7C,
+    first panel, and 7D, last panel
+  quote: >-
+    In the contralateral RFA, we found that the slope of the neural response was inversely correlated
+    with movement pathlength ... while the slope was inversely correlated with movement smoothness
+  statistics:
+  - about: slope against pathlength
+    test: correlation (rho; type not named)
+    statistic: rho = -0.54
+    p: 0.01
+    p_relation: "<"
+    corrected: Benjamini-Hochberg
+  - about: slope against speed peaks
+    test: correlation (rho; type not named)
+    statistic: rho = -0.51
+    p: 0.01
+    p_relation: "<"
+    corrected: Benjamini-Hochberg
+  depends_on:
+  - fig6-kinematics
+  expected:
+  - quantity: rho, slope against pathlength, RFA R
+    value: -0.54
+    tolerance: 0.054
+  - quantity: rho, slope against speed peaks, RFA R
+    value: -0.51
+    tolerance: 0.051
+  criterion: >-
+    Slope per movement as in the Methods, from 50% to 90% of PeakMax. Which crossing is used when the
+    trace passes 50% or 90% more than once is open; readings (a) the first crossing in the search
+    window, (b) the last one before the peak. Coefficient, correction and pooling as in
+    fig7b-peakmax-speed-peaks-ipsilateral. Reproduced when, under one reading, both coefficients are
+    within tolerance with adjusted p < 0.05. Partially reproduced when at least one is negative with
+    adjusted p < 0.05 but the rest is not met.
+- id: fig7d-peak-latency-rfa-contralateral
+  statement: >-
+    The latency to the peak in the contralateral RFA correlates positively with the number of speed
+    peaks and with pathlength.
+  source: >-
+    Results, Movement kinematics correlates with neural activity levels, paragraph 3; Figure 7D,
+    second and third panels
+  quote: >-
+    The latency to reach the PeakMax in the contralateral RFA correlated with both the movement
+    smoothness ("speed peaks") and the movement distance ("pathlength").
+  statistics:
+  - about: latency to PeakMax against speed peaks
+    test: correlation (rho; type not named)
+    statistic: rho = 0.46
+    p: 0.01
+    p_relation: "<"
+    corrected: Benjamini-Hochberg
+  - about: latency to PeakMax against pathlength
+    test: correlation (rho; type not named)
+    statistic: rho = 0.43
+    p: 0.01
+    p_relation: "<"
+    corrected: Benjamini-Hochberg
+  depends_on:
+  - fig6-kinematics
+  expected:
+  - quantity: rho, latency to PeakMax against speed peaks, RFA R
+    value: 0.46
+    tolerance: 0.046
+  - quantity: rho, latency to PeakMax against pathlength, RFA R
+    value: 0.43
+    tolerance: 0.043
+  criterion: >-
+    Latency to PeakMax per movement (Methods). Coefficient, correction, pooling and search window as
+    in fig7b-peakmax-speed-peaks-ipsilateral. Reproduced when, under one reading, both coefficients
+    are within tolerance with adjusted p < 0.05. Partially reproduced when at least one is positive
+    with adjusted p < 0.05 but the rest is not met.
+- id: fig7c-peak-latency-speed-contralateral
+  statement: >-
+    The latency to the peak in the contralateral MOp and CFA correlates negatively with the mean
+    movement speed.
+  source: >-
+    Results, Movement kinematics correlates with neural activity levels, paragraph 3; Figure 7C,
+    second and third panels
+  quote: >-
+    the latency to reach the PeakMax in the contralateral MOp and in the CFA was anticorrelated with
+    respect to movement speed
+  statistics:
+  - about: MOp R, latency to PeakMax against mean speed
+    test: correlation (rho; type not named)
+    statistic: rho = -0.47
+    p: 0.01
+    p_relation: "<"
+    corrected: Benjamini-Hochberg
+  - about: CFA R, latency to PeakMax against mean speed
+    test: correlation (rho; type not named)
+    statistic: rho = -0.43
+    p: 0.01
+    p_relation: "<"
+    corrected: Benjamini-Hochberg
+  depends_on:
+  - fig6-kinematics
+  expected:
+  - quantity: rho, latency to PeakMax against mean speed, MOp R
+    value: -0.47
+    tolerance: 0.047
+  - quantity: rho, latency to PeakMax against mean speed, CFA R
+    value: -0.43
+    tolerance: 0.043
+  criterion: >-
+    The speed is the mean speed (axis of Figure 7C). Method and readings as in
+    fig7d-peak-latency-rfa-contralateral. Reproduced when, under one reading, both coefficients are
+    within tolerance with adjusted p < 0.05. Partially reproduced when at least one is negative with
+    adjusted p < 0.05 but the rest is not met.
+- id: fig7c-peak-latency-ssp-ll-contralateral
+  statement: >-
+    The latency to the peak in the contralateral SSp-ll correlates positively with the number of
+    speed peaks.
+  source: >-
+    Results, Movement kinematics correlates with neural activity levels, paragraph 3; Figure 7C, last
+    panel
+  quote: >-
+    the degree of movement smoothness was positively correlated with the latency to reach the PeakMax
+    in the contralateral SSp-ll
+  statistics:
+  - test: correlation (rho; type not named)
+    statistic: rho = 0.41
+    p: 0.01
+    p_relation: "<"
+    corrected: Benjamini-Hochberg
+  depends_on:
+  - fig6-kinematics
+  expected:
+  - quantity: rho, latency to PeakMax against speed peaks, SSp-ll R
+    value: 0.41
+    tolerance: 0.041
+  criterion: >-
+    Method and readings as in fig7d-peak-latency-rfa-contralateral. Reproduced when, under one
+    reading, the coefficient is within tolerance with adjusted p < 0.05; partially reproduced when it
+    is positive with adjusted p < 0.05 but outside the tolerance.
