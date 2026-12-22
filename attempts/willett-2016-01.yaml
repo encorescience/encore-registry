@@ -28,7 +28,9 @@ outcomes:
   notes: None of the 19 tests gives p < 0.05. The smallest p are 0.062 (resting potential), 0.088 (capacitance)
     and 0.098 (afterhyperpolarization peak). The largest standardized differences, male minus female, are 0.50 (rectified
     range input resistance), 0.49 (resting potential) and -0.44 (capacitance). With one mean per animal, resting
-    potential differs (p = 0.017) and the other 18 properties do not.
+    potential differs (p = 0.017) and the other 18 properties do not. The mEPSC values by animal follow the filed
+    rows, which are probably wrong; by the matched neuron they do not differ either. Leaving out one neuron can
+    bring p below 0.05 for resting potential (0.009), afterhyperpolarization peak (0.046) and capacitance (0.0497).
   deviations:
   - The dataset has no rat identifier. For the variant with one mean per animal, recording date and sex stand in
     for the rat; they give 9 male and 12 female animals, the paper's counts.
@@ -135,13 +137,19 @@ outcomes:
   notes: Mann-Whitney U 369.5, p = 0.146 (paper 369.5, p = 0.15). Means 356.3 Hz/nA in 27 male and 365.7 Hz/nA in
     35 female neurons, both within the paper's SEM. Difference, male minus female, -9.38 Hz/nA, 95% CI -91 to 72.2.
     With one mean per animal (recording date and sex) p = 0.546. Leaving out any one neuron gives p from 0.0801
-    to 0.215. Correcting the firing rates of the 10 neurons whose third series uses the next row's spike count gives
-    p = 0.144.
+    to 0.215. Correcting the firing rates of the 11 neurons that have a series using the next row's spike count
+    gives p = 0.118. Of the 65 slopes filed as formulas, all start at the first current with a spike and 57 end
+    at the first current whose rate persists at the next. Of the 16 typed in as numbers, 10 equal the slope over
+    the paper's range, 2 equal it only with the misplaced rates, and 4 match neither. The paper's range applied
+    to all 27 neurons with step tables gives p = 0.219.
   deviations:
   - The values are the per-neuron values filed under the property's name, taken as the paper's (claims file, open
     detail 1). The dataset has no traces from which to measure them again.
-  - The slopes recorded per neuron are used as they are, as the criterion says. 10 of the 27 that can be checked
-    rest on misaligned firing rates; the corrected slopes are shown as a variant.
+  - The slopes recorded per neuron are used as they are, as the criterion says. 11 of the 27 neurons that can be
+    checked rest on misaligned firing rates; the corrected slopes are shown as a variant.
+  - For the check of the filed slopes, the range is the paper's (Data analysis), from the first current that evokes
+    an action potential to the first current whose firing rate persists for at least two consecutive stimuli. "Persists"
+    is read as the same rate at that current and the next.
 - claim: table1-resting-potential
   outcome: reproduced
   notebook: reproduce_willett_2016.ipynb
@@ -208,7 +216,8 @@ outcomes:
     neurons, both within the paper's SEM. Difference, male minus female, -5.74e-07, 95% CI -0.00427 to 0.00427.
     With one mean per animal (recording date and sex) p = 0.915. Leaving out any one neuron gives p from 0.5548
     to 0.913. With the index divided by the steady-state deflection, as the paper defines it, the 27 neurons with
-    step tables show no difference either (p = 0.824).
+    step tables show no difference either (p = 0.824). The other 35 neurons cannot be tested on it. The printed
+    U of 448.5 is obtained when the filed values are rounded to 5 decimals.
   deviations:
   - The values are the per-neuron values filed under the property's name, taken as the paper's (claims file, open
     detail 1). The dataset has no traces from which to measure them again.
@@ -226,8 +235,13 @@ outcomes:
     10% of 11.61. The direction agrees, with a smaller mean voltage change in females at 14 of 14 steps. The F cannot
     be expected to match with 35 neurons missing. The printed p of 0.00068 fits all 62 neurons at every step (0.000683
     at 926 degrees of freedom, 0.000685 at 864) and not the 27 (0.000726 at 372). With all 62 neurons at two steps,
-    (a) F = 2.08, p = 0.152 and (b) F = 5.44, p = 0.021. With one slope per neuron, p = 0.137 (t) and 0.444 (Mann-Whitney).
-    Question for the paper''s authors: which test, variables, neurons and effect give F = 11.6143?'
+    (a) F = 2.08, p = 0.152 and (b) F = 5.44, p = 0.021. The ANCOVA counts the steps of one neuron as independent,
+    which makes its p values too small. With sex shuffled between neurons 5000 times it gives p < 0.05 in 18% of
+    shuffles for slopes and 59% for elevations, and the observed F has p = 0.158 and 0.147 among them (0.157 to
+    0.172 and 0.143 to 0.160 over the five seeds). Leaving out one neuron gives p from 0.0094 to 0.229 for slopes,
+    0.05 or more for 10 of 27 neurons, and at most 0.00031 for elevations. With one slope per neuron, p = 0.137
+    (t) and 0.444 (Mann-Whitney). Question for the paper''s authors: which test, variables, neurons and effect give
+    F = 11.6143?'
   deviations:
   - 27 of the 62 neurons are used, because the dataset holds the current-step tables of those only.
   - 'Assumed, as the criterion states: the test is an ANCOVA of voltage change on injected current with sex as factor,
@@ -236,6 +250,7 @@ outcomes:
     is that of reading (a).'
   - The variant with all 62 neurons takes the largest step as -0.14 nA for each. It is -0.14 nA in 26 of the 27
     neurons that can be checked and -0.12 nA in one.
+  - The shuffles of sex between neurons and the leaving out of single neurons are additions and decide no outcome.
 - claim: fig4d-rectified-range-resistance
   outcome: reproduced
   notebook: reproduce_willett_2016.ipynb
@@ -285,10 +300,11 @@ outcomes:
   notes: 'The tests of Figure 4D to 4F give p = 0.125, 0.514 and 0.910. The three readings of the minority pick
     the same 3 of 27 males (14d01010, 14d17000, 14d30030), all with step tables. Without them the ANCOVA gives F
     = 0.31, p = 0.580 for slopes and F = 1.60, p = 0.206 for elevations, against p = 0.041 and 2.1e-07 with all
-    neurons. With all neurons at two steps the p without them are 0.526 and 0.412. As a reference, leaving out any
-    3 of the 11 males with step tables makes the slope effect non-significant in 84 of 165 sets, so that result
-    alone says little; the elevation effect becomes non-significant in 9 of 165. Question for the paper''s authors:
-    which male neurons are meant, and how were they identified?'
+    neurons. With all neurons at two steps the p without them are 0.526 and 0.412. The criterion is met on slopes,
+    but the evidence for these three males is in the elevations. Leaving out any 3 of the 11 males with step tables
+    makes the slope effect non-significant in 84 of 165 sets. The elevation effect becomes non-significant in only
+    9 of 165, and each of those sets contains at least two of the three. Question for the paper''s authors: which
+    male neurons are meant, and how were they identified?'
   deviations:
   - 'Assumed, as the criterion states: the minority is the males above the highest female value. The paper (Results,
     on Figure 4C) does not say which or how many neurons it means.'
@@ -307,7 +323,7 @@ outcomes:
     mean per animal (recording date and sex) p = 0.411. Leaving out any one neuron gives p from 0.2701 to 0.869.
     The filed values give slightly different statistics from Table 2. The mEPSC values appear to sit on the wrong
     rows of the sheet, but never across sexes, so the test between the sexes is not affected; the values by animal
-    are.
+    are. By the animal of the matched neuron (7 male, 11 female) p = 0.429.
   deviations:
   - The values are the per-neuron values filed under the property's name, taken as the paper's (claims file, open
     detail 1). The dataset has no traces from which to measure them again.
@@ -323,7 +339,7 @@ outcomes:
     mean per animal (recording date and sex) p = 0.940. Leaving out any one neuron gives p from 0.4780 to 0.999.
     The filed values give slightly different statistics from Table 2. The mEPSC values appear to sit on the wrong
     rows of the sheet, but never across sexes, so the test between the sexes is not affected; the values by animal
-    are.
+    are. By the animal of the matched neuron (7 male, 11 female) p = 0.986.
   deviations:
   - The values are the per-neuron values filed under the property's name, taken as the paper's (claims file, open
     detail 1). The dataset has no traces from which to measure them again.
@@ -339,7 +355,7 @@ outcomes:
     one mean per animal (recording date and sex) p = 0.918. Leaving out any one neuron gives p from 0.6189 to 0.996.
     The filed values give slightly different statistics from Table 2. The mEPSC values appear to sit on the wrong
     rows of the sheet, but never across sexes, so the test between the sexes is not affected; the values by animal
-    are.
+    are. By the animal of the matched neuron (7 male, 11 female) p = 0.736.
   deviations:
   - The values are the per-neuron values filed under the property's name, taken as the paper's (claims file, open
     detail 1). The dataset has no traces from which to measure them again.
@@ -358,24 +374,29 @@ outcomes:
   deviations:
   - The dip test is an addition and decides no outcome.
 - claim: table1-no-spontaneous-firing
-  outcome: reproduced
+  outcome: partially_reproduced
   notebook: reproduce_willett_2016.ipynb
   output: claim:table1-no-spontaneous-firing
-  notes: 'None of the 27 neurons with step tables (11 male, 16 female) fired in its 0 nA sweeps: 0 spikes in 81
-    sweeps of 0.6 s, 48.6 s in all. For the other 35 neurons the dataset has no recording without current. The smallest
-    mean rheobase among all 62 is 0.02 nA, so on average every neuron needed injected current to fire.'
+  notes: None of the 27 neurons with step tables (11 male, 16 female) fired in its 0 nA sweeps, with 0 spikes in
+    81 sweeps of 0.6 s, 48.6 s in all. The criterion names all 62 neurons, and for the other 35 (16 male, 19 female)
+    the dataset has no recording without current, so the claim is shown for part of the neurons only. The smallest
+    mean rheobase among all 62 is 0.02 nA. A rheobase is a mean over series, so this does not exclude a spike at
+    0 nA in one series. No neuron is seen to fire.
   deviations:
   - 27 of the 62 neurons are tested, with 1.8 s each at 0 nA. The dataset has no traces and no record of spontaneous
     firing, and the paper does not say how long it was looked for.
+  - The criterion gives no partial outcome. Partially reproduced is used, as the protocol defines it, for a result
+    that holds in part, because 35 of the 62 neurons cannot be tested.
 findings:
 - kind: metadata_error
   statement: In the sheet All Cells, the columns recorded after TTX and picrotoxin are displaced against the neurons.
     In 49 of 51 rows the input resistance after the drugs and its percentage change belong to another neuron of
     the same sex; only 14n06000 and 14n06021 are right. The per-neuron sheets confirm it, with 17 of 17 values on
     the matched neuron and 2 of 17 on the row of the same name. The mEPSC frequency, amplitude and decay appear
-    to be displaced too. The flag for a change under 20%, which decides which neurons have mEPSCs, agrees with the
-    change written on its row in 50 of 51 rows and with the named neuron's real change in 25 of 41. Comparisons
-    between the sexes are not affected; relating these values to a neuron's other properties, animal or date is.
+    to be displaced too; the per-neuron sheets hold no mEPSC values that would confirm it. The flag for a change
+    under 20%, which decides which neurons have mEPSCs, agrees with the change written on its row in 50 of 51 rows
+    and with the named neuron's real change in 25 of 41. Comparisons between the sexes are not affected; relating
+    these values to a neuron's other properties, animal or date is.
   severity: critical
   notebook: reproduce_willett_2016.ipynb
   output: finding-after-ttx-rows
@@ -384,15 +405,15 @@ findings:
     depolarizing step, measurements of each action potential) for 27 of the 62 neurons, 11 of 27 male and 16 of
     35 female. The other 35 have summary values only, and there are no voltage or current traces. Figures 3A and
     4C cannot be rebuilt in full, and no property can be measured again from recordings. The README does not say
-    that sheets are missing.
+    that sheets are missing. It counts 26 sheets for single neurons where the workbook has 28.
   severity: major
   notebook: reproduce_willett_2016.ipynb
   output: finding-missing-sheets
 - kind: other
   statement: In many per-neuron sheets the third firing-rate series divides the spike count of the next row by the
-    time (for example O31 = M32/N31 in 14d29033), so firing is shown one step too early. The FI slope of 10 of the
-    27 neurons rests on these rates. Taking each rate from its own row raises their mean slope by 6 to 18%. The
-    other 35 neurons have no sheet to check.
+    time (for example O31 = M32/N31 in 14d29033), so firing is shown one step too early. In 14n04030 the first series
+    does so too. The FI slope of 11 of the 27 neurons rests on these rates. Taking each rate from its own row raises
+    their mean slope by 6 to 18%. The other 35 neurons have no sheet to check.
   about: data
   severity: major
   notebook: reproduce_willett_2016.ipynb
@@ -438,7 +459,8 @@ findings:
   output: finding-table2-values
 - kind: other
   statement: Recording temperatures run from 22.5 to 29.8 C, with 22 of 62 neurons outside 26 to 28 C (14 male,
-    8 female). The paper states 27 +/- 1 C for both sexes.
+    8 female). The paper states 27 +/- 1 C for both sexes. The means do not differ between the sexes here either
+    (t test p = 0.218).
   about: data
   severity: minor
   notebook: reproduce_willett_2016.ipynb
@@ -466,3 +488,185 @@ findings:
   statement: Two t values of Table 1 do not fit their rows. The data give t = -1.73 for capacitance (printed 1.17)
     and -1.41 for rheobase (printed 0.03), with the printed p of 0.09 and 0.16. The confidence interval printed
     for mEPSC amplitude, -3.60 to 1.26 pA, does not fit its means; the data give -2.80 to 2.28 pA.
+verifications:
+- date: '2026-12-22'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: The handover of the first run, with the executed notebook without its conclusions and summary, the helper
+    module and the claims file, and the paper under paper/. The attempt record was not supplied. Cell numbers are
+    those of that copy of the notebook.
+  results:
+  - claim: overall-no-sex-difference
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 64: 0 of 19 tests give p < 0.05; the smallest is 0.062 (resting potential). See B3 for how fragile
+      this is. B3: "Dropping one neuron brings p below 0.05 for resting potential (0.009), AHP peak (0.046) and
+      capacitance (0.0497)."'
+    response: No change of outcome. The table of this claim now gives the smallest p when one neuron is left out,
+      and the conclusion names the three properties beside the result with one mean per animal. In reply to the
+      request to show the parsing of the workbook, a cell prints the header rows beside `COLUMNS`, with the first
+      male and the first female row, and the text of both README files, which define no columns and mention none
+      of the problems (B11). The test of temperature between the sexes is added (B10, p = 0.218).
+  - claim: fig2b-ap-threshold
+    agrees: true
+    outcome: reproduced
+    reason: U = 400, p = 0.307. Both means are within the SEM.
+    response: No change of outcome.
+  - claim: fig2c-ahp-peak
+    agrees: true
+    outcome: reproduced
+    reason: t = -1.683, p = 0.098. Both means are within the SEM.
+    response: No change of outcome. Its dependence on single neurons is now also stated beside the overall claim.
+  - claim: fig2d-delay-to-first-spike
+    agrees: true
+    outcome: reproduced
+    reason: t = -0.444, p = 0.659, with n = 25 and 27 as printed. Both means are within the SEM.
+    response: No change of outcome.
+  - claim: fig2e-ap-half-width
+    agrees: true
+    outcome: reproduced
+    reason: U = 444.5, p = 0.696. Both means are within the SEM.
+    response: No change of outcome.
+  - claim: fig2f-ap-amplitude
+    agrees: true
+    outcome: reproduced
+    reason: U = 421, p = 0.469. Both means are within the SEM.
+    response: No change of outcome.
+  - claim: fig2g-ahp-time-to-peak
+    agrees: true
+    outcome: reproduced
+    reason: U = 458.5, p = 0.848. Both means are within the SEM.
+    response: No change of outcome.
+  - claim: table1-rheobase
+    agrees: true
+    outcome: reproduced
+    reason: t = -1.409, p = 0.164. Both means are within the SEM. The printed t of 0.03 is inconsistent with its
+      own row, as the claims file says.
+    response: No change of outcome.
+  - claim: fig3b-fi-slope
+    agrees: true
+    outcome: reproduced
+    reason: 'U = 369.5, p = 0.146. Both means are within the SEM. The recorded slopes are used, as the criterion
+      says; see B4. B4: "The notebook never checks whether the filed slopes follow the paper''s range rule", and
+      "Slopes typed in as numbers are silently kept (`fillna`) and not counted."'
+    response: No change of outcome. A table now gives, per neuron and series, the start and end currents, the first
+      current with a spike, the first current whose rate persists, and whether the slope is a formula or a number.
+      All 65 formula slopes start at the first current with a spike and 57 end where the rule says. In sheet 14d29033,
+      series 3, the start is 0.025 nA, not a step without a spike as B4 supposed; the corrected rates there are
+      10 and 25 Hz, which give 750 Hz/nA. The 16 typed slopes are counted. Two of them, in 14n04030, prove to rest
+      on misplaced rates, so 11 neurons are affected and not 10, and the corrected variant gives p = 0.118 (it was
+      0.144). The paper's range applied to all 27 neurons gives p = 0.219.
+  - claim: table1-resting-potential
+    agrees: true
+    outcome: reproduced
+    reason: 't = 1.90, p = 0.062. Both means are within the SEM. This is the most fragile property (B3). B3: "With
+      one mean per animal, resting potential gives p = 0.017. The criterion uses the neuron as the unit, so outcomes
+      stand."'
+    response: No change of outcome. The leave-one-out and per-animal results are now also stated beside the overall
+      claim.
+  - claim: table1-input-resistance
+    agrees: true
+    outcome: reproduced
+    reason: U = 397, p = 0.287. Both means are within the SEM.
+    response: No change of outcome.
+  - claim: fig4b-time-constant
+    agrees: true
+    outcome: reproduced
+    reason: t = 1.177, p = 0.244. Both means are within the SEM.
+    response: No change of outcome.
+  - claim: table1-capacitance
+    agrees: true
+    outcome: reproduced
+    reason: t = -1.734, p = 0.088. Both means are within the SEM. The printed t of 1.17 is not a value to match.
+    response: No change of outcome. Its dependence on single neurons is now also stated beside the overall claim.
+  - claim: table1-sag-index
+    agrees: true
+    outcome: reproduced
+    reason: 'U = 448, p = 0.733 (printed 448.5, 0.74). Both means are within the SEM. The filed index does not follow
+      the paper''s definition (B5). B5: "The filed index divides by the steady-state potential, not by the deflection
+      the paper defines."'
+    response: No change of outcome. Every row of Table 1 is now listed beside its printed statistic, and this one
+      is marked as different (B8). Rounding the filed values to 5 decimals gives the printed 448.5. The conclusion
+      now says that the paper's definition cannot be tested for the other 35 neurons.
+  - claim: fig4c-ancova-rectification
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Cell 56: slopes F(1,372) = 4.20, p = 0.041; elevations F(1,373) = 27.98, p = 2.1e-7. The direction
+      is as stated at 14 of 14 steps. Neither F is within 11.61 ± 1.16, and only 27 of 62 neurons have step tables.
+      B7: "All steps of a neuron are treated as independent. The criterion prescribes this, but the notebook does
+      not warn about it."'
+    response: No change of outcome. The notebook now warns that the steps of a neuron are not independent, and shuffles
+      sex between neurons to show the effect, with nominal p < 0.05 in 18% (slopes) and 59% (elevations) of shuffles
+      and a permutation p of 0.158 and 0.147. The leave-one-neuron-out table asked for is added. The slope p runs
+      from 0.0094 to 0.229 and is 0.05 or more for 10 of 27 neurons; the elevation p never exceeds 0.00031.
+  - claim: fig4d-rectified-range-resistance
+    agrees: true
+    outcome: reproduced
+    reason: U = 364, p = 0.125. Both means are within the SEM.
+    response: No change of outcome.
+  - claim: fig4e-inward-rectification
+    agrees: true
+    outcome: reproduced
+    reason: U = 426, p = 0.514. Both means are within the SEM.
+    response: No change of outcome.
+  - claim: fig4f-percent-inward-rectification
+    agrees: true
+    outcome: reproduced
+    reason: U = 464, p = 0.910. Both means are within the SEM.
+    response: No change of outcome.
+  - claim: fig4c-driven-by-male-minority
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 58: the Figure 4D to 4F tests give p = 0.125, 0.514 and 0.910. All three readings pick the same
+      3 of 27 males. Without them, slopes give p = 0.58 and elevations p = 0.206. This rests on the claims file''s
+      assumed cut and on 27 neurons (B1). B1: "The criterion is still met, but the text should be corrected and
+      the conclusion should rest on elevations."'
+    response: No change of outcome. The sentence about dropping any three males is corrected, and the conclusion
+      now rests its evidence on the elevations, with the 9 of 165 sets and what they contain. The criterion's decision
+      stays on the adopted reading, slopes, and both readings give the same outcome.
+  - claim: fig5b-mepsc-frequency
+    agrees: true
+    outcome: reproduced
+    reason: 't = 0.767, p = 0.449. Both means are within the SEM. B6: "The mEPSC values are therefore probably shifted
+      too", and "No match crosses sex, so the main mEPSC tests are unaffected. The caveat is missing from those
+      cells."'
+    response: No change of outcome. The caveat is now printed in the cell and stated in the conclusion, with the
+      values regrouped by the animal of the matched neuron (34 of 36 change animal, 7 male and 11 female animals,
+      p = 0.429). The per-neuron sheets hold no mEPSC values, so the shift cannot be confirmed from them. The difference
+      from Table 2 is now said in the notebook (B9).
+  - claim: fig5c-mepsc-amplitude
+    agrees: true
+    outcome: reproduced
+    reason: 't = -0.208, p = 0.837. Both means are within the SEM. B6: "The mEPSC values are therefore probably
+      shifted too", and "No match crosses sex, so the main mEPSC tests are unaffected. The caveat is missing from
+      those cells."'
+    response: No change of outcome. The caveat is now printed in the cell and stated in the conclusion, with the
+      values regrouped by the animal of the matched neuron (34 of 36 change animal, 7 male and 11 female animals,
+      p = 0.986). The per-neuron sheets hold no mEPSC values, so the shift cannot be confirmed from them. The difference
+      from Table 2 is now said in the notebook (B9).
+  - claim: fig5d-mepsc-decay
+    agrees: true
+    outcome: reproduced
+    reason: 't = 0.072, p = 0.943. Both means are within the SEM. B6: "The mEPSC values are therefore probably shifted
+      too", and "No match crosses sex, so the main mEPSC tests are unaffected. The caveat is missing from those
+      cells."'
+    response: No change of outcome. The caveat is now printed in the cell and stated in the conclusion, with the
+      values regrouped by the animal of the matched neuron (34 of 36 change animal, 7 male and 11 female animals,
+      p = 0.736). The per-neuron sheets hold no mEPSC values, so the shift cannot be confirmed from them. The difference
+      from Table 2 is now said in the notebook (B9).
+  - claim: no-bimodal-distribution
+    agrees: true
+    outcome: blocked
+    reason: The paper gives no test, decision rule or pooling choice, and the criterion supplies none. Cell 60 shows
+      both readings. The dip test gives p < 0.05 in 2 of 38 by-sex tests (female half-width 0.016, female mEPSC
+      decay 0.0497) and 0 of 19 pooled.
+    response: No change of outcome.
+  - claim: table1-no-spontaneous-firing
+    agrees: false
+    outcome: partially_reproduced
+    reason: 'Cell 62: 0 spikes in 81 sweeps at 0 nA (48.6 s), but for only 27 of the 62 neurons the criterion names.
+      The other 35 have only a rheobase, which is indirect evidence (B2). The criterion defines no partial outcome,
+      so this is my judgement. B2: "Calling this fully reproduced for all 62 neurons would overstate it."'
+    response: Outcome changed from reproduced to partially reproduced, for the reason given. The conclusion now
+      says that the other 35 neurons are not tested and that a mean rheobase does not exclude a spike at 0 nA in
+      one series.

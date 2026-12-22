@@ -13,6 +13,11 @@ Where each choice comes from:
   which form was used; the exact and approximate p differ in the third decimal at these n. A standard choice.
 - The ANCOVA of Figure 4C (voltage change on injected current, sex as factor, every neuron at every
   hyperpolarizing step; two readings of the effect) is the reading given in the claim's criterion.
+- The permutation of sex between neurons is not in the paper. It shows what the ANCOVA gives when sex has no effect,
+  since it counts the steps of one neuron as independent. It does not decide an outcome.
+- The range of the FI slope (first current that evokes a spike, to the first whose rate persists for two consecutive
+  stimuli) is the paper's (Data analysis). "Persists" is read as the same rate at that current and the next. It is
+  used to check the filed slopes and for a variant.
 - The dip test (Hartigan and Hartigan 1985) is not in the paper. It is shown as the field's usual test for
   bimodality and does not decide an outcome.
 """
@@ -20,10 +25,12 @@ Where each choice comes from:
 from __future__ import annotations
 
 import hashlib
+import html
 import io
 import json
 import re
 import urllib.request
+import zipfile
 from pathlib import Path
 
 import numpy as np
@@ -79,6 +86,15 @@ def open_workbook():
     data = (STAGED / "Data.xlsx").read_bytes()
     return (openpyxl.load_workbook(io.BytesIO(data), data_only=True), openpyxl.load_workbook(io.BytesIO(data)),
             hashlib.sha256(data).hexdigest())
+
+
+def readmes() -> dict:
+    """The dataset's two README files: name -> (SHA-256, list of paragraphs)."""
+    md, docx = (STAGED / "README.md").read_bytes(), (STAGED / "README.docx").read_bytes()
+    xml = zipfile.ZipFile(io.BytesIO(docx)).read("word/document.xml").decode()
+    text = {"README.md": md.decode(), "README.docx": html.unescape(re.sub("<[^>]+>", "", xml.replace("</w:p>", "\n")))}
+    return {k: (hashlib.sha256(b).hexdigest(), [x.strip() for x in text[k].splitlines() if x.strip()])
+            for k, b in (("README.md", md), ("README.docx", docx))}
 
 
 def load_cells(values) -> pd.DataFrame:
@@ -137,11 +153,33 @@ def load_tabs(values, formulas) -> dict:
                 a, b = int(m[1]), int(m[2])
                 rate = lambda r: (s.cell(r, c + 1).value or 0) / s.cell(r, c + 2).value
                 own = (rate(a) - rate(b)) / (s.cell(a, c).value - s.cell(b, c).value)
-            slopes.append(dict(cell=cell, sex=sex, series=series, stored=stored, own_row=own, formula=formula))
+            slopes.append(dict(cell=cell, sex=sex, series=series, stored=stored, own_row=own, formula=formula,
+                               start=s.cell(b, c).value if m else np.nan, end=s.cell(a, c).value if m else np.nan))
         after = _find(s, "NEGATIVE CURRENT STEPS ANALYSIS AFTER PTX/TTX EXPOSURE", 1)
         tabs.append(dict(tab=name, cell=cell, sex=sex, dam=s.cell(4, 2).value or s.cell(3, 2).value, lowest=lowest,
                          ir_after=(s.cell(after + 2, 2).value or np.nan) if after else np.nan))
     return dict(iv=pd.DataFrame(iv), spikes=pd.DataFrame(spikes), slopes=pd.DataFrame(slopes), tabs=pd.DataFrame(tabs))
+
+
+def slope_ranges(tabs) -> pd.DataFrame:
+    """Each filed FI slope beside the paper's range rule (Data analysis), with the rate of every step taken from its
+    own row: the first current with a spike, the first current from there whose rate is the same at the next step,
+    and the slope of the line between those two points (`rule`; `rule_filed` uses the rates as filed). No such current,
+    or none above the first, gives no slope."""
+    rows = []
+    for r in tabs["slopes"].itertuples():
+        q = tabs["spikes"].query("cell == @r.cell and series == @r.series").sort_values("row")
+        i, hz = q.current.to_numpy(), q.hz.to_numpy()
+        fired = np.flatnonzero(hz > 0)
+        a = fired[0] if len(fired) else None
+        b = None if a is None else next((k for k in range(a, len(hz) - 1) if np.isclose(hz[k], hz[k + 1])), None)
+        ok, filed_hz = b is not None and b > a, pd.to_numeric(q.hz_stored, errors="coerce").to_numpy(float)
+        rows.append(dict(cell=r.cell, sex=r.sex, series=r.series, kind="formula" if r.formula.startswith("=") else "typed",
+                         start=r.start, end=r.end, first_spike=np.nan if a is None else i[a],
+                         first_repeat=np.nan if b is None else i[b], filed=r.stored, own_row=r.own_row,
+                         rule=(hz[b] - hz[a]) / (i[b] - i[a]) if ok else np.nan,
+                         rule_filed=(filed_hz[b] - filed_hz[a]) / (i[b] - i[a]) if ok else np.nan))
+    return pd.DataFrame(rows)
 
 
 def by_sex(d, column):
@@ -163,6 +201,13 @@ def difference(m, f):
     return m.mean() - f.mean(), ci.low, ci.high
 
 
+def leave_one_out(m, f, test):
+    """Smallest and largest p when any one neuron is left out."""
+    p = [compare(np.delete(m, i), f, test)[1] for i in range(len(m))] + \
+        [compare(m, np.delete(f, i), test)[1] for i in range(len(f))]
+    return min(p), max(p)
+
+
 def test_property(d, claim) -> dict:
     """Run one property claim as its criterion says, print it beside the paper's values, and return the numbers."""
     col, label, unit, test, pm, pf, pstat, pp = PAPER[claim]
@@ -182,16 +227,15 @@ def test_property(d, claim) -> dict:
     a = d.dropna(subset=[col]).groupby(["sex", "animal"])[col].mean().reset_index()
     am, af = by_sex(a, col)
     ap = compare(am, af, test)[1]
-    loo = [compare(np.delete(m, i), f, test)[1] for i in range(len(m))] + \
-          [compare(m, np.delete(f, i), test)[1] for i in range(len(f))]
+    loo = leave_one_out(m, f, test)
     print(f"one mean per animal ({len(am)} male, {len(af)} female) {test} p = {ap:.3f}; "
-          f"leaving out one neuron, p from {min(loo):.4f} to {max(loo):.3f}")
+          f"leaving out one neuron, p from {loo[0]:.4f} to {loo[1]:.3f}")
     print("  by animal, mean (n):", "; ".join(f"{k[1]} {v['mean']:.3g} ({int(v['size'])})" for k, v in
           d.dropna(subset=[col]).groupby(["sex", "animal"])[col].agg(["mean", "size"]).iterrows()))
     outcome = "not reproduced" if p < 0.05 else ("reproduced" if all(within) else "partially reproduced")
     print(f"  by the criterion: {outcome}")
     return dict(claim=claim, label=label, unit=unit, test=test, n=(len(m), len(f)), means=(m.mean(), f.mean()), stat=stat,
-                p=p, diff=diff, low=low, high=high, within=within, p_animal=ap, loo=(min(loo), max(loo)),
+                p=p, diff=diff, low=low, high=high, within=within, p_animal=ap, loo=loo,
                 paper=(pm, pf, pstat, pp), outcome=outcome)
 
 
@@ -205,6 +249,26 @@ def ancova(q) -> dict:
     fb, pb, _ = common.compare_f_test(none)
     return dict(n=len(q), neurons=q.groupby("sex").cell.nunique().to_dict(), df_a=int(full.df_resid),
                 df_b=int(common.df_resid), Fa=fa, pa=pa, Fb=fb, pb=pb)
+
+
+def permute_sex(q, seed, n=2000):
+    """F of both readings of `ancova` with sex shuffled between neurons n times, all steps of a neuron moving together.
+    Same nested models, fitted by least squares on arrays for speed. Returns an n x 2 array (slopes, elevations)."""
+    rng = np.random.default_rng(seed)
+    code, names = pd.factorize(q.cell)
+    male = q.groupby("cell").sex.first().loc[names].eq("M").to_numpy(float)
+    x, y, one = q.current.to_numpy(), q.dv.to_numpy(), np.ones(len(q))
+
+    def rss(*columns):
+        design = np.column_stack(columns)
+        return ((y - design @ np.linalg.lstsq(design, y, rcond=None)[0]) ** 2).sum()
+
+    none, out = rss(one, x), []
+    for _ in range(n):
+        g = rng.permutation(male)[code]
+        common, full = rss(one, x, g), rss(one, x, g, g * x)
+        out.append(((common - full) / (full / (len(q) - 4)), (none - common) / (common / (len(q) - 3))))
+    return np.array(out)
 
 
 def show(label, a):
