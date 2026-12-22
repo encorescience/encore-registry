@@ -10,8 +10,8 @@ be the twelve adult sessions recorded before it was accepted.
 | results-antidromic-yield | blocked: data missing |
 | results-final-sample | partially reproduced (assumption) |
 | results-units-and-sessions | partially reproduced (assumption) |
-| fig2-hvcx-ensemble | partially reproduced |
-| fig3-hvcra-ensemble | partially reproduced |
+| fig2-hvcx-ensemble | not reproduced |
+| fig3-hvcra-ensemble | not reproduced |
 | fig4-hvcra-burst-captured | reproduced (assumption) |
 | results-hvcra-burst-rate | blocked: methods underspecified |
 | fig5a-example-latency | reproduced |

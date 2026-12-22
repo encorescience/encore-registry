@@ -16,8 +16,9 @@ What the files hold (the archive describes them in one line each; the rest was f
 - `*_energy.fd`, `*_energyD1.fd`, `*_wavePC1.fd`: the features of every event on 4 channels.
 - `stimtimes.mat`: stimulus times in samples, found by the authors in each tetrode's recording.
 - `latency<k>.mat`: `lat`, the authors' latency (ms) and stimulus time (s) for each driven spike.
-- `twv.mat`, `twvlong.mat`: 22- and 64-point waveforms of every event, in volts, sign inverted
-  (Toolbox/prep4Clust.m: `dat=-dat`, "biggest spikes are usually downward deflecting").
+- `twv.mat`, `twvlong.mat`: 22- and 64-point waveforms of every event, in volts, with the sign of
+  the raw trace (the notebook checks this; Toolbox/prep4Clust.m inverts the trace only to detect).
+- `burst<k>.mat`: `dat`, the authors' burst measures at interval limits of 5, 10, 20 and 50 ms (rows).
 
 Where the parameters come from:
 
@@ -31,12 +32,6 @@ Where the parameters come from:
   stimulation epochs. The 60 s is a choice made here; `longest_only` gives the variant.
 - `LAT_HALF_MS`: antidromic spikes are looked for within +/- 1.6 ms, half the shaded band of
   Fig. 5 (claims file, fig5b-collision), of the unit's main latency.
-- `listed`, `three_sd`: which driven spikes a latency is taken over. The paper does not say; the
-  notebook runs four readings and adopts the authors' own lists of trials (an assumption).
-- `listed`, `three_sd`: which driven spikes a latency is taken over. The paper does not say; the
-  notebook runs four readings and adopts the authors' own lists of trials (an assumption).
-- `listed`, `three_sd`: which driven spikes a latency is taken over. The paper does not say; the
-  notebook runs four readings and adopts the authors' own lists of trials (an assumption).
 - `listed`, `three_sd`: which driven spikes a latency is taken over. The paper does not say; the
   notebook runs four readings and adopts the authors' own lists of trials (an assumption).
 - `MERGE_S`: stimulus times found on several tetrodes within 5 ms are one stimulus (made here).
