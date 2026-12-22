@@ -11,13 +11,22 @@ from mtflow import GX, GY, NX, NSP, softplus
 KEYS = ("E", "ES", "EN", "ESN")
 
 
-def latency(k):
+def latency(k, lobe="largest"):
     """Peak of a cubic spline through five points around the kernel's peak, ms (paper, Measurement of the
-    properties of suppressive components, last paragraph). Lag 0 is the bin of the response itself."""
+    properties of suppressive components, last paragraph). Lag 0 is the bin of the response itself. The sign of a
+    kernel is not constrained in the fit: the peak is that of the lobe with the largest absolute value, or, with
+    lobe='positive', the largest positive value, which is a smaller lobe when the main one is negative."""
+    k = k * np.sign(k[np.abs(k).argmax()]) if lobe == "largest" else k
     i = int(np.clip(np.argmax(k), 2, len(k) - 3))
     x = np.arange(i - 2, i + 3)
     f = np.linspace(i - 2, i + 2, 401)
     return float(f[np.argmax(CubicSpline(x, k[i - 2:i + 3])(f))] * 25)
+
+
+def main_sign(c):
+    """1 when the main lobe of the component's kernel, times its speed tuning at its largest value, has the sign
+    the component is named for (excitation raises the rate, suppression lowers it), -1 when it is reversed."""
+    return int(np.sign(c.k[np.abs(c.k).argmax()]) * np.sign(c.c[np.abs(c.c).argmax()]))
 
 
 def centre(w):
@@ -151,14 +160,16 @@ def set_rate(g, target=20.0):
     return (lo + hi) / 2
 
 
-def clones(models, top, vel, offset=0.0, gain="sum", keys=("E", "ES", "ESN")):
+def clones(models, top, vel, offset=0.0, gain="sum", keys=("E", "ES", "ESN"), flip=False):
     """Generating signals of the 100 copies of a unit (5 x 5 positions 5 degrees apart, 4 rotations) for an
     object covering a 20-degree disc at 5 m, displaced by `offset` degrees along x. Its image moves at
-    (vx, vy)/5 rad/s, and motion in depth scales it by -vz/5 per s about its centre."""
+    (vx, vy)/5 rad/s, and motion in depth scales it by -vz/5 per s about its centre. flip: the grid is read with
+    its vertical axis reversed, as GetVelField.m does after building the field, where an expansion of the image is
+    the first shear of the flow components."""
     Z = 5.0
     vt = np.degrees(vel[:, :2] / Z)
     e = -vel[:, 2] / Z
-    ge = gradients(e, 0 * e, 0 * e, 0 * e)
+    ge = gradients(0 * e, 0 * e, e, 0 * e) if flip else gradients(e, 0 * e, 0 * e, 0 * e)
     c = centre(models["E"]["comps"][0].w)
     out = {k: [] for k in keys}
     for q in range(4):
@@ -184,16 +195,17 @@ def rmse(X, W, V):
 
 
 # ------------------------------------------------------------------ decoding, population level
-def population_clones(P, vel, offset=0.0, gain="sum", keys=("E", "ES", "ESN")):
+def population_clones(P, vel, offset=0.0, gain="sum", keys=("E", "ES", "ESN"), flip=False):
     """Generating signals of all copies of the units with both components: {model: units x 100 x motions}."""
-    C = [clones(P.R[i]["models"], P.R[i]["top"], vel, offset, gain, keys) for i in np.flatnonzero(P.both)]
+    C = [clones(P.R[i]["models"], P.R[i]["top"], vel, offset, gain, keys, flip) for i in np.flatnonzero(P.both)]
     return {k: np.stack([c[k] for c in C]) for k in keys}
 
 
-def decode(G, V, rng, reading="heldout", units=None, draws=20, ncell=200, share=True, G2=None, V2=None, nrep=10):
+def decode(G, V, rng, reading="heldout", units=None, draws=20, ncell=200, share=True, G2=None, V2=None, nrep=10, win=1.0):
     """Error of the linear decoder (percent of range), draws x models x 3. G: signals for the training
     motions V. Readings of the claims file: 'heldout' tests on other motions (G2, V2); 'noise' fits and
-    tests on the training motions with Poisson counts in 1 s, nrep per motion; 'train' is the training
+    tests on the training motions with Poisson counts in `win` s, nrep per motion (or, with G2, tests on other
+    motions with noise); 'train' is the training
     error without noise. With G2 the thresholds are those set on the training motions."""
     out = np.zeros((draws, len(G), 3))
     S = {}
@@ -211,9 +223,9 @@ def decode(G, V, rng, reading="heldout", units=None, draws=20, ncell=200, share=
                 pick = rng.choice(N, ncell, replace=N < ncell)
             X, X2 = S[k][0][pick].T, None if S[k][1] is None else S[k][1][pick].T
             if reading == "noise":
-                Xn, Vn = rng.poisson(np.tile(X, (nrep, 1))).astype(float), np.tile(V, (nrep, 1))
+                Xn, Vn = rng.poisson(win * np.tile(X, (nrep, 1))).astype(float), np.tile(V, (nrep, 1))
                 W = lstsq_fit(Xn, Vn)
-                out[d, q] = rmse(Xn, W, Vn) if X2 is None else rmse(rng.poisson(np.tile(X2, (nrep, 1))), W, np.tile(V2, (nrep, 1)))
+                out[d, q] = rmse(Xn, W, Vn) if X2 is None else rmse(rng.poisson(win * np.tile(X2, (nrep, 1))), W, np.tile(V2, (nrep, 1)))
             else:
                 W = lstsq_fit(X, V)
                 out[d, q] = rmse(X, W, V) if X2 is None else rmse(X2, W, V2)
@@ -263,15 +275,20 @@ class Pop:
                       distance(s.w, centre(s.w), norm) / z, distance(n.w, centre(n.w), norm) / z])
         return np.array(o)
 
-    def latencies(self):
-        return np.array([[latency(c.k) for c in self.comps(i)] for i in np.flatnonzero(self.both)])
+    def latencies(self, lobe="largest", last=None):
+        """Latency of E, DS-Sup and NS-Sup, units with both; `last` cuts the kernel after that lag."""
+        return np.array([[latency(c.k[:last], lobe) for c in self.comps(i)] for i in np.flatnonzero(self.both)])
+
+    def signs(self):
+        return np.array([[main_sign(c) for c in self.comps(i)] for i in np.flatnonzero(self.both)])
 
     def groups(self):
-        """Units with DS-Sup in the best model: index, direction difference, overlap, has NS-Sup, distances."""
+        """Units with DS-Sup in the best model: index, direction difference, overlap, has NS-Sup, distances of
+        DS-Sup and NS-Sup, and the smaller tuning parameter b of excitation and DS-Sup (near 0, theta_p says little)."""
         o = []
         for i in np.flatnonzero(self.ds):
             c = self.comps(i, True)
             e = centre(c[0].w)
             o.append([i, ddiff(c[0].tp, c[1].tp), overlap(c[0].w, c[1].w), self.best[i] == 3, distance(c[1].w, e),
-                      distance(c[2].w, e) if self.best[i] == 3 else np.nan])
+                      distance(c[2].w, e) if self.best[i] == 3 else np.nan, min(c[0].b, c[1].b)])
         return np.array(o, float)

@@ -106,11 +106,16 @@ def circular_variance(P, show=False, read=("fixed", 12)):
     return out
 
 
-def delayed(P, show=False):
+def delayed(P, show=False, all_readings=False):
+    """Main reading: the lobe of largest absolute value of each kernel, whatever its sign. The others: the largest
+    positive value; the same within 300 ms; and the main reading in the units whose three main lobes have the sign
+    of their component."""
     v, t = np.array([12.6, 25.5]), np.array([4.0, 6.9])
-    out = None
-    for nme, mx in (("whole kernel", None), ("peak within 0 to 300 ms", 12)):
-        L = np.array([[S.latency(c.k if mx is None else c.k[:mx + 1]) for c in P.comps(i)] for i in np.flatnonzero(P.both)])
+    ok = (P.signs() > 0).all(1)
+    T = {"largest lobe": P.latencies(), "largest positive value": P.latencies("positive"), "positive, within 300 ms": P.latencies("positive", 13),
+         "largest lobe, signs as named": P.latencies()[ok]}
+    out = {}
+    for nme, L in T.items():
         d = L[:, 1:] - L[:, :1]
         pw = [wil(L[:, 0], L[:, 1]), wil(L[:, 1], L[:, 2])]
         pt = [tpair(L[:, 0], L[:, 1]), tpair(L[:, 1], L[:, 2])]
@@ -118,11 +123,25 @@ def delayed(P, show=False):
         val = within(d.mean(0), v, t) or within(np.median(d, 0), v, t)
         test = order and max(pw) < 0.05
         o = REP if test and val else PART if test else NOT
-        out = (o, np.r_[np.median(d, 0), pw]) if out is None else out  # the two lags, then the two p values
+        out[nme] = (o, np.r_[np.median(d, 0), pw])  # the two lags, then the two p values
         if show:
-            print(f"{nme}: median latency E, DS, NS = {f2(np.median(L, 0))} ms; relative to E, median {f2(np.median(d, 0))}, mean {f2(d.mean(0))} ms;")
-            print(f"   E against DS p = {pw[0]:.2g} (t {pt[0]:.2g}), DS against NS p = {pw[1]:.2g} (t {pt[1]:.2g}); {o}; n = {len(L)}")
-    return out
+            print(f"{nme}: n = {len(L)}; median latency E, DS, NS = {f2(np.median(L, 0))} ms; after E, median {f2(np.median(d, 0))}, mean {f2(d.mean(0))} ms;")
+            print(f"   E against DS p = {pw[0]:.2g} (t {pt[0]:.2g}), DS against NS p = {pw[1]:.2g} (t {pt[1]:.2g}); {o}")
+    return out if all_readings else out["largest lobe"]
+
+
+def component_table(P):
+    """Per unit with both components: b, kernel range, net effect and main-lobe sign of each component, and latencies."""
+    import pandas as pd
+    rows = []
+    for i in np.flatnonzero(P.both):
+        q = dict(unit=P.cells[i])
+        for n, c in zip(("E", "DS", "NS"), P.comps(i)):
+            q.update({f"{n} b": c.b, f"{n} kmin": c.k.min(), f"{n} kmax": c.k.max(), f"{n} ksum": c.k.sum(), f"{n} sign": S.main_sign(c),
+                      f"{n} lat": S.latency(c.k), f"{n} lat+": S.latency(c.k, "positive")})
+        q.pop("NS b")
+        rows.append(q)
+    return pd.DataFrame(rows)
 
 
 def spatial(P, which, show=False):
@@ -157,13 +176,16 @@ def group_counts(P, show=False):
     if show:
         print(f"n = {len(G)}; (a) antagonistic, orthogonal, opponent = {np.bincount(g, minlength=3)}, fractions {f2(a)}; (b) {f2(b)}; paper {f2(v)}")
         print("direction difference in 30-degree bins:", h, "; both outer bins above every inner bin:", bool(outer))
+        for lim in (0.1, 0.3, 0.5):
+            u = G[:, 6] >= lim
+            print(f"   units whose two tunings both have b >= {lim}: {u.sum()}, groups {np.bincount(g[u], minlength=3)}, fractions {f2(np.bincount(g[u], minlength=3) / u.sum())}, bins {np.histogram(G[u, 1], np.arange(0, 181, 30))[0]}")
     return o, a
 
 
 def opponent_overlaps(P, show=False):
     G = P.groups()
     g = np.digitize(G[:, 1], [45, 135])
-    m = np.array([np.median(G[g == j, 2]) for j in range(3)])
+    m = np.array([np.nanmedian(G[g == j, 2]) for j in range(3)])  # NaN: DS-Sup weights all zero
     n = int(m[2] > m[0]) + int(m[2] > m[1])
     if show:
         print("median overlap:", dict(zip(GROUPS, m.round(2))), f"; opponent against the rest, Mann-Whitney U p = {mannwhitneyu(G[g == 2, 2], G[g < 2, 2]).pvalue:.2g}")
@@ -183,17 +205,23 @@ FLOW = ("trans-x", "trans-y", "expansion", "rotation", "shear 1", "shear 2")
 
 
 def flow_errors(P, show=False):
-    out = None
-    for lag in ("peak", "kernel", "zero"):
-        F = np.stack([P.R[i]["flow"][lag] for i in np.flatnonzero(P.both)])
-        e = np.abs(F[:, 1:3] - F[:, :1])
-        p = np.array([wil(e[:, 0, c], e[:, 1, c]) for c in range(6)])
-        w = (p < 0.05) & (np.median(e[:, 0] - e[:, 1], 0) > 0)
-        n = int(w.sum())
-        o = REP if n == 6 else PART if n >= 3 else NOT
-        out = (o, n) if out is None else out
-        if show:
-            print(f"lag '{lag}': median error MO {f2(np.median(e[:, 0], 0))}, ES {f2(np.median(e[:, 1], 0))}, p {f2(p)}; ES better at p < 0.05 in {n} of 6")
+    out, I = None, np.flatnonzero(P.both)
+    for data in ("test", "all"):
+        for lag in ("peak", "kernel", "zero"):
+            F = np.stack([P.R[i]["flow"][data, lag] for i in I])
+            e = np.abs(F[:, 1:3] - F[:, :1])
+            p = np.array([wil(e[:, 0, c], e[:, 1, c]) for c in range(6)])
+            w = (p < 0.05) & (np.median(e[:, 0] - e[:, 1], 0) > 0)
+            n = int(w.sum())
+            o = REP if n == 6 else PART if n >= 3 else NOT
+            out = (o, np.array([n])) if out is None else (out[0], np.r_[out[1], n])
+            if show:
+                print(f"{'held-out segments' if data == 'test' else 'all data'}, lag '{lag}': median error MO {f2(np.median(e[:, 0], 0))}, ES {f2(np.median(e[:, 1], 0))}, p {f2(p)}; ES better at p < 0.05 in {n} of 6; {o}")
+    if show:
+        for lag in ("peak", "kernel", "zero"):
+            for k in ("pearson", "shift"):
+                p = np.stack([P.R[i]["flow"]["p", lag][k] for i in I])
+                print(f"measured correlation at p < 0.05 on all data, lag '{lag}', p from {'independent bins' if k == 'pearson' else 'circular shifts  '}: units per component {(p < 0.05).sum(0)}; with any of the four nontranslational ones {(p[:, 2:] < 0.05).any(1).sum()} of {len(I)}, with Bonferroni over the four {(p[:, 2:] < 0.0125).any(1).sum()}")
     return out
 
 
@@ -290,6 +318,8 @@ def decoding(P, k, gains=("sum", "peak"), offsets=(0.0, 5.0, 10.0), many=0, clai
     rng = np.random.default_rng(seed_of(claim, k))
     V, V2 = S.motions(rng), S.motions(rng)
     D = dict(V=V, V2=V2, G={}, k=k)
+    if many:
+        D["G"]["sum", "flip"] = S.population_clones(P, V, 0.0, "sum", flip=True)
     for g in gains:
         for off in offsets if g == "sum" else (0.0,):
             D["G"][g, off] = S.population_clones(P, V, off, g)
@@ -308,19 +338,27 @@ def _errors(D, gain, reading, claim, share=True, units=None):
     rng = np.random.default_rng(seed_of(claim, D["k"]))
     if reading == "many":
         return S.decode(D["G"]["sum", "many"], D["Vm"], rng, "heldout", units, share=share, G2=D["G"]["sum", "test"], V2=D["V2"])
-    kw = dict(G2=D["G"][gain, "test"], V2=D["V2"]) if reading == "heldout" else {}
+    kw = dict(G2=D["G"][gain, "test"], V2=D["V2"]) if reading in ("heldout", "noiseheld") else {}
+    if reading == "flip":
+        return S.decode(D["G"]["sum", "flip"], D["V"], rng, "noise", units, share=share)
+    if reading in ("noiseheld", "win0.25", "win4", "nrep3", "nrep30"):
+        kw.update({"win0.25": dict(win=0.25), "win4": dict(win=4.0), "nrep3": dict(nrep=3), "nrep30": dict(nrep=30)}.get(reading, {}))
+        reading = "noise"
     return S.decode(D["G"][gain, 0.0], D["V"], rng, reading, units, share=share, **kw)
 
 
-READ = (("sum", "noise"), ("sum", "heldout"), ("sum", "train"), ("peak", "noise"), ("peak", "heldout"), ("sum", "many"))
+READ = (("sum", "noise"), ("sum", "heldout"), ("sum", "train"), ("peak", "noise"), ("peak", "heldout"), ("sum", "many"),
+        ("sum", "noiseheld"), ("peak", "noiseheld"), ("sum", "win0.25"), ("sum", "win4"), ("sum", "nrep3"), ("sum", "nrep30"), ("sum", "flip"))
 NAMES = {"noise": "(b) training motions with Poisson noise", "heldout": "(a) held-out motions", "train": "(c) training motions, no noise",
-         "many": "variant: fitted on 1000 motions, held-out test"}
+         "many": "variant: fitted on 1000 motions, held-out test", "noiseheld": "variant: Poisson noise, tested on held-out motions with noise",
+         "win0.25": "variant of (b): counts in 0.25 s", "win4": "variant of (b): counts in 4 s", "nrep3": "variant of (b): 3 repeats per motion",
+         "nrep30": "variant of (b): 30 repeats per motion", "flip": "variant of (b): vertical axis reversed as in GetVelField.m"}
 
 
 def es_decodes(D, show=False):
     out = None
     for g, r in READ:
-        if r == "many" and "Vm" not in D or (not show and out):
+        if r in ("many", "flip") and "Vm" not in D or (not show and out):
             continue
         for share in ((True, False) if show and r == "noise" else (True,)):
             e = _errors(D, g, r, DEC, share)
@@ -337,7 +375,7 @@ def es_decodes(D, show=False):
 def nssup_gain(D, show=False):
     out = None
     for g, r in READ if show else READ[:1]:
-        if r == "many" and "Vm" not in D:
+        if r in ("many", "flip") and "Vm" not in D:
             continue
         e = _errors(D, g, r, DEC)
         p = np.array([ttest_ind(e[:, 1, c], e[:, 2, c]).pvalue for c in range(3)])
@@ -352,7 +390,7 @@ def nssup_gain(D, show=False):
 def gain_by_type(D, show=False, claim="fig8d-gain-depends-on-type"):
     out = None
     for g, r in READ if show else READ[:1]:
-        if r == "many" and "Vm" not in D:
+        if r in ("many", "flip") and "Vm" not in D:
             continue
         pos, red = [], []
         for j in range(3):
@@ -395,14 +433,15 @@ def off_centre(D, show=False, claim="decoding-degrades-off-center"):
 
 
 def evaluate(a):
-    """Outcomes and values of all claims for one split: a = (fits, k). Used for the four extra seeds."""
+    """Outcomes and values of all claims for one split: a = (fits, k). Used for the four extra seeds, and for
+    the claim's own seed with some responses left out."""
     import warnings
     warnings.simplefilter("ignore", RuntimeWarning)
     R, k = a
     P = S.Pop(R)
-    out = {"subunit-formulation-equivalent": equivalent(P), "suppression-improves-most": improves_most(P),
+    out = {"suppression-improves-most": improves_most(P),
            "best-model-likelihood-gain": best_gain(P), "fig5a-both-components-add": both_add(P),
-           "fig5b-circular-variance": circular_variance(P), "fig5c-suppression-delayed": delayed(P),
+           "fig5c-suppression-delayed": delayed(P),
            "fig5d-nssup-farther": spatial(P, 0), "fig5e-nssup-more-dispersed": spatial(P, 1),
            "fig5f-group-counts": group_counts(P), "fig5f-opponent-overlaps": opponent_overlaps(P),
            "fig6a-antagonistic-with-nssup": antagonistic_nssup(P), "fig7a-flow-correlations": flow_errors(P)}
@@ -415,5 +454,10 @@ def evaluate(a):
     out["fig8c-nssup-no-further-gain"] = nssup_gain(D)
     out["fig8d-gain-depends-on-type"] = gain_by_type(D)
     out["decoding-degrades-off-center"] = off_centre(D)
+    if "cv" in R[0]:  # these two need fits made with tents and eq4
+        out["subunit-formulation-equivalent"] = equivalent(P)
+        out["fig5b-circular-variance"] = circular_variance(P)
+        out["cv alternated"] = circular_variance(P, read=("alternated", 12))
+    out["latency"] = delayed(P, all_readings=True)
     out["null"] = P.cells[P.null].tolist()
     return k, out

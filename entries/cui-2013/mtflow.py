@@ -13,7 +13,12 @@ cites the paper; "paper" is J Neurosci 33:16715):
   penalty; without this the penalty leaves a linear trend free: standard choice.
 - Penalties: kernel and speed curvature and sparseness common to all units (claims O3 a), values are
   assumptions, stated in PEN below; smoothness from SMOOTH, per unit and component, on the reserved 20%.
-- Alternation: at most MAXIT rounds, stopped when a round gains under TOL nats: standard choice.
+- Alternation: at most MAXIT rounds, stopped when a round gains under TOL nats: standard choice;
+  fit_checks.ipynb repeats the fit with 30 rounds.
+- Signs: only the spatial weights are constrained (paper, Modeling of MT neurons, "rectified spatial
+  weighting functions"). Kernels and speed tunings are free in sign, so a component with weights <= 0 can
+  raise the rate at some lags; mtsim.main_sign says which do. pos_speed=True bounds the speed tunings at
+  zero, a variant.
 """
 import io
 import os
@@ -27,6 +32,7 @@ import fsspec
 import numba as nb
 import numpy as np
 import scipy.io as sio
+from scipy.stats import norm
 
 BASE = "https://crcnsarchive.s3-us-west-2.amazonaws.com/mt-1/"
 DATA_ZIP = BASE + "crcns-mt1-data.zip"
@@ -354,8 +360,8 @@ class Comp:
 
 
 class Fitter:
-    def __init__(self, d, train, L=NLAG, pen=PEN, sparse_grid=None, smooth_grid=SMOOTH, res=None, maxit=MAXIT):
-        self.d, self.L, self.pen, self.maxit = d, L, pen, maxit
+    def __init__(self, d, train, L=NLAG, pen=PEN, sparse_grid=None, smooth_grid=SMOOTH, res=None, maxit=MAXIT, pos_speed=False):
+        self.d, self.L, self.pen, self.maxit, self.pos_speed = d, L, pen, maxit, pos_speed
         si = (np.minimum(d["ls"], 1) * (NTAB - 1) + 0.5).astype(np.int32)
         di = np.round(d["th"] / (2 * np.pi) * NTAB).astype(np.int32) % NTAB
         self.a = (d["ptr"], d["idx"], si, di)
@@ -462,7 +468,7 @@ class Fitter:
             c.c = (c.c / e).astype(np.float32)
             c.w = c.w * a * e
 
-    def _linear(self, m, Xs, get, CP, lam):
+    def _linear(self, m, Xs, get, CP, lam, sign=0):
         """Joint fit of all components' kernels, or speed tunings, given their pooled designs."""
         live = [i for i, c in enumerate(m["comps"]) if np.any(c.w)]
         if not live:
@@ -477,7 +483,7 @@ class Fitter:
             X[:, sl] /= sc[q]
             P[sl, sl] = lam * CP
             w0[sl] = get(m["comps"][i]) * sc[q]
-        w, m["b0"], _ = fit_glm(X, self.y[self.tr], w0, m["b0"], P)
+        w, m["b0"], _ = fit_glm(X, self.y[self.tr], w0, m["b0"], P, sign=np.full(len(w0), sign))
         return [(i, (w[q * n:(q + 1) * n] / sc[q]).astype(np.float32)) for q, i in enumerate(live)]
 
     def kernel(self, m):
@@ -488,7 +494,7 @@ class Fitter:
 
     def speed(self, m):
         Xs = [tfilt(self.speed_design(c), c.k) for c in m["comps"]]
-        for i, k in self._linear(m, Xs, lambda c: c.c, CURV_SPEED, self.pen["speed"]) or []:
+        for i, k in self._linear(m, Xs, lambda c: c.c, CURV_SPEED, self.pen["speed"], int(self.pos_speed)) or []:
             m["comps"][i].c = k
             self.normalise(m["comps"][i])
 
@@ -644,29 +650,39 @@ def refit_direction(F, m0, nd=12, alternate=0):
             for c in m["comps"]]
 
 
-def flow_correlations(F, m, rows):
-    """Correlation of the six flow components with the measured response, the MO and the ES prediction
-    on the cross-validation bins, for three lags (claims, fig7a-flow-correlations)."""
+def flow_correlations(F, m, test, nshift=200):
+    """Correlation of the six flow components with the measured response and the MO, ES, EN prediction, for
+    three lags (claims, fig7a-flow-correlations), on the cross-validation bins ('test') and on all bins that
+    pass the fixation rule ('all'). For the measured response on all bins, also two p-values per component:
+    'pearson' takes the bins as independent, 'shift' compares |r| with that of the response shifted in a
+    circle by nshift equally spaced times of at least 20 s, which keeps the slow structure of both."""
     O = F.d["flow"]
     kE = m["ESN"]["comps"][0].k
-    lag = int(np.argmax(kE))
+    lag = int(np.argmax(np.abs(kE)))
     sig = dict(peak=np.concatenate([np.zeros((lag, 6)), O[:len(O) - lag]]),
                kernel=tfilt(O.astype(np.float32), kE), zero=O)
-    out = {}
     R = [F.y] + [F.rate(m[k]) for k in ("E", "ESN", "ES", "EN")]
-    for nme, S in sig.items():
-        Z = S[rows] - S[rows].mean(0)
-        Z = Z / (np.linalg.norm(Z, axis=0) + 1e-12)
-        out[nme] = np.array([Z.T @ ((r[rows] - r[rows].mean()) / (np.linalg.norm(r[rows] - r[rows].mean()) + 1e-12))
-                             for r in R])
+    out = {}
+    unit = lambda v: (v - v.mean(0)) / (np.linalg.norm(v - v.mean(0), axis=0) + 1e-12)
+    for data, rows in (("test", test), ("all", np.flatnonzero(F.d["keep"]))):
+        r = np.stack([unit(x[rows]) for x in R])
+        for nme, S in sig.items():
+            Z = unit(S[rows])
+            out[data, nme] = r @ Z
+            if data == "all":
+                c = out[data, nme][0]
+                t = c * np.sqrt((len(rows) - 2) / (1 - c**2))
+                sh = np.linspace(800, len(O) - 800, nshift).astype(int)
+                n0 = np.abs(np.stack([unit(np.roll(F.y, h)[rows]) @ Z for h in sh]))
+                out["p", nme] = dict(pearson=2 * norm.sf(np.abs(t)), shift=(1 + (n0 >= np.abs(c)).sum(0)) / (1 + nshift))
     return out
 
 
-def fit_unit(d, seed, L=NLAG, sparse_grid=None, free=False, eq4=(), tents=False, pen=PEN):
+def fit_unit(d, seed, L=NLAG, sparse_grid=None, free=False, eq4=(), tents=False, pen=PEN, maxit=MAXIT, pos_speed=False):
     """The four models of one unit on one split, with what the claims need from the data: LLx of each
     model, circular variances after the direction refit, and flow correlations."""
     tr, te, res = split(d, seed)
-    F = Fitter(d, tr, L, pen, sparse_grid, res=res)
+    F = Fitter(d, tr, L, pen, sparse_grid, res=res, maxit=maxit, pos_speed=pos_speed)
     m = {"E": F.excitation()}
     m["ES"] = F.add(m["E"], "S")
     m["EN"] = F.add(m["E"], "N")

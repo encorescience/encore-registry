@@ -22,8 +22,8 @@ data set.
 | `best-model-likelihood-gain`: gain of the best model by group | Reproduced (depends on the random split) |
 | `fig5a-both-components-add`: the two components add | Partially reproduced |
 | `fig5b-circular-variance`: NS-Sup is not tuned for direction | Partially reproduced |
-| `fig5c-suppression-delayed`: suppression lags excitation | Not reproduced |
-| `fig5d-nssup-farther`: NS-Sup lies farther out | Reproduced (depends on the random split) |
+| `fig5c-suppression-delayed`: suppression lags excitation | Not reproduced (depends on the random split) |
+| `fig5d-nssup-farther`: NS-Sup lies farther out | Reproduced (on two of five random splits) |
 | `fig5e-nssup-more-dispersed`: NS-Sup is more dispersed | Not reproduced |
 | `fig5f-group-counts`: antagonistic, orthogonal and opponent DS-Sup | Not reproduced (depends on the random split) |
 | `fig5f-opponent-overlaps`: opponent DS-Sup overlaps excitation | Reproduced |
@@ -32,8 +32,8 @@ data set.
 | `opponent-below-baseline`: suppression below baseline | Blocked: data missing |
 | `fig7a-flow-correlations`: suppression improves flow correlations | Not reproduced |
 | `fig7b-mo-es-diverge`: models diverge with nontranslational flow | Partially reproduced (depends on the random split) |
-| `fig7b-dssup-drives-divergence`: DS-Sup drives the divergence | Reproduced (depends on the random split) |
-| `fig7c-mo-follows-translation`: the MO model follows translation more | Partially reproduced (depends on the random split) |
+| `fig7b-dssup-drives-divergence`: DS-Sup drives the divergence | Reproduced (on the first of five random splits only) |
+| `fig7c-mo-follows-translation`: the MO model follows translation more | Partially reproduced (on the first of five random splits only) |
 | `fig8c-es-decodes-better`: suppression helps decoding of velocity | Reproduced (depends on the random split) |
 | `fig8c-nssup-no-further-gain`: NS-Sup adds nothing to decoding | Not reproduced |
 | `fig8d-gain-depends-on-type`: decoding gain by type of DS-Sup | Not reproduced (depends on the random split) |
@@ -45,14 +45,25 @@ The paper leaves several details of the fit and the simulations open, such as th
 function of Eq. 4 and the noise in the decoding, so most outcomes rest on stated assumptions. The record,
 with the reasons, is [`attempts/cui-2013-01.yaml`](../../attempts/cui-2013-01.yaml).
 
-Checks made: the counts of files, refresh rates and durations against the Methods; `spkbinned` against
-`spkt` in every file; duplicated responses, stimuli and spikes; the spikes outside the stimulus for a 5-s
-period; every fitted claim on five random splits; and the fit under other readings (kernel to 600 ms,
-sparseness per unit, no fixation rule).
+Outcomes marked as depending on the random split are not firm: the claim's own seed decides, and other splits of the
+data give another outcome. Kernels are free in sign, as in the paper, and in 9 of 27 units the main lobe of the NS-Sup
+kernel raises the rate. In simulated responses the fit misses NS-Sup when it comes with antagonistic DS-Sup (7 of 8),
+which weakens the test of `fig6a-antagonistic-with-nssup`.
 
-- `reproduce_cui_2013.ipynb`: the claims, and the problems found in the files. About 40 minutes on four cores.
-- `fit_readings.ipynb`: the fit under the other readings of its open details. About 20 minutes.
+Checks made: the counts of files, refresh rates and durations against the Methods; `spkbinned` against
+`spkt` in every file; duplicated responses, stimuli and spikes; intervals between spikes; the spikes outside the stimulus
+for a 5-s period; the velocity field against `GetVelField.m`; the scale of the translation; the recovery of known
+components; every fitted claim on five random splits and without doubtful files; and the fit under other readings (kernel
+to 600 ms, sparseness per unit, no fixation rule), penalty strengths and limits of the alternation.
+
+- `reproduce_cui_2013.ipynb`: the claims, and the problems found in the files. About 45 minutes on four cores.
+- `fit_readings.ipynb`: the fit under the other readings of the paper. About 35 minutes.
+- `fit_checks.ipynb`: checks of the fit, made in reply to the first verification round. About 40 minutes.
 - `mtflow.py`: loading the files, the fixation rule, the velocity field and the fit. Other notebooks on this
   data set can import it. Import it before numpy, as it limits each process to one thread.
 - `mtsim.py`: the measures of the components, the simulated flow and the decoder.
 - `mtclaims.py`: the criterion of each claim.
+- `mtchecks.py`: the script's velocity field, the scale test and the simulated responses of `fit_checks.ipynb`.
+
+The fits repeat to about three digits between machines. The decoding errors of Figure 8 move by up to about 0.1 points for
+vx and vy, because tiny differences in the rates change the Poisson draws.
