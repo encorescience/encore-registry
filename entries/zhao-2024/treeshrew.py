@@ -16,6 +16,8 @@ Where each choice comes from:
   entry for Fig5B, and it is checked in the notebook against `mean_Gamma` and `epo_n`.
 - HMM step: 10 video frames, read off the epoch edges of Fig3A and Fig1G (checked in the notebook), at the 2 frames
   per second of the Methods.
+- Trial HMM fit (hmm_fit, viterbi): three states, four symbols, maximum likelihood and the Viterbi sequence (Methods,
+  Hidden Markov model). Baum-Welch with 20 random starts is a standard choice. It decides no outcome.
 """
 import hashlib
 from pathlib import Path
@@ -183,6 +185,67 @@ def circ_cmtest(*groups):
     total, below = n.sum(), m.sum()
     stat = total ** 2 / (below * (total - below)) * (m ** 2 / n).sum() - total * below / (total - below)
     return float(stats.chi2.sf(stat, len(groups) - 1))
+
+
+def fisher_and_paired(a, b):
+    """Two variants of circ_cmtest for two areas, on the same counts of angles before the common median: Fisher's exact
+    test, and an exact test paired by session (binomial on the sessions where only one area is before the median)."""
+    med = circ_median(np.concatenate([a, b]))
+    u, v = wrap(a - med) < 0, wrap(b - med) < 0
+    table = np.array([[u.sum(), (~u).sum()], [v.sum(), (~v).sum()]])
+    only_a, only_b = int((u & ~v).sum()), int((~u & v).sum())
+    return {"counts": table.tolist(), "Pearson chi2": stats.chi2_contingency(table, correction=False).pvalue,
+            "Fisher": stats.fisher_exact(table).pvalue,
+            "paired exact": stats.binomtest(only_a, only_a + only_b).pvalue if only_a + only_b else 1.0}
+
+
+def hmm_fit(symbols, rng, starts=20, iterations=300):
+    """Three-state HMM by Baum-Welch, best of several random starts: log likelihood, transition, output, initial
+    probabilities, and the number of starts within 0.01 of the best. States are ordered as in the paper."""
+    n = len(symbols)
+    a = 0.7 * np.eye(3) + 0.3 * rng.dirichlet(np.ones(3), (starts, 3))
+    b, first = rng.dirichlet(np.ones(4), (starts, 3)), np.full((starts, 3), 1 / 3)
+    last = np.full(starts, -np.inf)
+    for _ in range(iterations):
+        e = b[:, :, symbols].transpose(2, 0, 1)
+        alpha, scale, gamma = np.empty((n, starts, 3)), np.empty((n, starts)), np.empty((n, starts, 3))
+        for t in range(n):
+            x = (np.einsum("si,sij->sj", alpha[t - 1], a) if t else first) * e[t]
+            scale[t] = x.sum(1)
+            alpha[t] = x / scale[t][:, None]
+        beta, moves, gamma[-1] = np.ones((starts, 3)), np.zeros((starts, 3, 3)), alpha[-1]
+        for t in range(n - 2, -1, -1):
+            w = e[t + 1] * beta / scale[t + 1][:, None]
+            moves += alpha[t][:, :, None] * a * w[:, None, :]
+            beta = np.einsum("sij,sj->si", a, w)
+            gamma[t] = alpha[t] * beta
+        a, first = moves / moves.sum(2, keepdims=True), gamma[0] / gamma[0].sum(1, keepdims=True)
+        b = np.stack([gamma[symbols == k].sum(0) for k in range(4)], 2) + 1e-12
+        b /= b.sum(2, keepdims=True)
+        loglik = np.log(scale).sum(0)
+        if np.abs(loglik - last).max() < 1e-4:
+            break
+        last = loglik
+    k = loglik.argmax()
+    one = int(b[k][:, 0].argmax())                                         # state 1 emits Lo/Lo (Results, Fig. 2b)
+    two = max((i for i in range(3) if i != one), key=lambda i: b[k][i, 3])  # state 2 emits Hi/Lo
+    order = [one, two, 3 - one - two]
+    return loglik[k], a[k][np.ix_(order, order)], b[k][order], first[k][order], int((loglik > loglik[k] - 0.01).sum())
+
+
+def viterbi(symbols, a, b, first):
+    """The most probable state sequence (1 to 3)."""
+    with np.errstate(divide="ignore"):
+        la, lb, d = np.log(a), np.log(b), np.log(first)
+    d = d + lb[:, symbols[0]]
+    back = np.zeros((len(symbols), 3), int)
+    for t in range(1, len(symbols)):
+        z = d[:, None] + la
+        back[t], d = z.argmax(0), z.max(0) + lb[:, symbols[t]]
+    path = [int(d.argmax())]
+    for t in range(len(symbols) - 1, 0, -1):
+        path.append(int(back[t, path[-1]]))
+    return np.array(path[::-1]) + 1
 
 
 def listed():
