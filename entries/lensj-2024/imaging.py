@@ -17,7 +17,8 @@ marked "authors' notebook". Assumptions of this entry:
   remove 10 s, which is the main reading; 5 s is a variant.
 - `TAU`: 11 sessions hold only zeros as deconvolved traces. They are deconvolved again from the
   deposited F and neuropil with the OASIS method of Suite2p (Methods, Image analysis, name Suite2p).
-  Its decay time is not given; 0.7 s returns the deposited traces of sessions that have them.
+  Its decay time is not given; 0.7 s returns the deposited traces of KKL366 and KKL404 exactly. Those of
+  KKL442 fit 0.4 s better (`TAUS`, printed in imaging.ipynb).
 - Forest settings: 100 trees (30 for the other seeds), depth 14, square root of the number of cells per
   split, among the best settings the authors' notebook prints. The exhaustive grid search per session is not repeated.
 """
@@ -51,6 +52,7 @@ SPEED, MARGIN = 0.1, 309        # cm/s and frames (10 s) removed around running 
 RESTS = {"rest": (1, MARGIN), "pitch x0.5": (0.5, MARGIN), "pitch x2": (2, MARGIN), "5 s around running": (1, 155)}
 MIN_REST = 0.02                 # sessions with less rest than this have no rates (authors' notebook)
 TAU = 0.7                       # s (assumption, see above)
+TAUS = (TAU, 0.4)               # decay times compared with the deposited traces
 TREES, FEWER, DEPTH = 100, 30, 14
 
 
@@ -180,15 +182,18 @@ def load_session(reader, files, keep_raw=False) -> dict:
          "cells": f["arrays"]["CellFluorescence"]["shape"][1], "indicator": f["indicator"], "text": f["subject_description"],
          "regenerated": all(r["S_max"] == 0 for r in runs.values()), "some zero": any(r["S_max"] == 0 for r in runs.values())}
     if s["regenerated"] or keep_raw:
-        D = deconvolve(np.concatenate([r["X"] for r in runs.values()]))
-        parts = np.split(D, np.cumsum([r["frames"] for r in runs.values()])[:-1])
+        X = np.concatenate([r["X"] for r in runs.values()])
         if s["regenerated"]:
-            for r, d in zip(runs.values(), parts):
+            for r, d in zip(runs.values(), np.split(deconvolve(X), np.cumsum([r["frames"] for r in runs.values()])[:-1])):
                 r["S"] = d
         else:
             S = np.concatenate([r["S"] for r in runs.values()])
-            a, b = D - D.mean(0), S - S.mean(0)
-            s["deconvolution check"] = np.sort((a * b).sum(0) / np.sqrt((a ** 2).sum(0) * (b ** 2).sum(0)))
+            b = S - S.mean(0)
+            s["deconvolution check"] = {}
+            for tau in TAUS:
+                a = deconvolve(X, tau)
+                a -= a.mean(0)
+                s["deconvolution check"][tau] = np.sort((a * b).sum(0) / np.sqrt((a ** 2).sum(0) * (b ** 2).sum(0)))
     for r in runs.values():
         r["X"] = None
         r["filtered"] = maximum_filter1d(r.pop("S"), FILTER, axis=0)

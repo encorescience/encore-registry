@@ -68,20 +68,24 @@ the data are not deposited.
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the reasoning
 and the differences from the paper's method.
 
-The effect of the manipulation on learning and the bias of cells to the rewarded cue in control
-mice are found. The differences in reactivations between groups are mostly not found. The unit of
-the statistical tests, the event rules and several other details are not given in the paper, so
+The learning curves differ between the groups as the paper says, and the bias of cells to the
+rewarded cue in control mice is found. The drop in performance on the day after CNO (fig1e-hm4di-
+cno-decrease) is not. The differences in reactivations between groups are mostly not found. The unit
+of the statistical tests, the event rules and several other details are not given in the paper, so
 many claims rest on a stated assumption, and all readings are printed in the notebooks. Several
 outcomes on reactivations change with the random seed or with one such choice, and the notebooks say
-which.
+which. For figs8a-hm4di-relative-rate the verifier would give partially reproduced, because most
+readings and all other seeds do. The record keeps the outcome of the main reading and states the
+disagreement.
 
-Checks made. The mixed model was compared with statsmodels, and the event detector with synthetic
-ripples. Response rates counted from licks were compared with the behaviour spreadsheet, trial
-tables with cue pulses, and the imaging clock with the response at cue onset. Deconvolution was
-compared with the deposited traces. Resting fractions, correlations between trials and the time of
-reactivations were compared with those printed in the authors' notebooks. Event detection in the LFP
-was run on noise with the spectrum of each recording, cell matching between different mice, and the
-classifier with whole trials held out.
+Checks made. The mixed model was compared with the closed form for balanced data, and the event
+detector was run on synthetic ripples. The LFP claims were tested again without clipped and very
+short recordings. Response rates counted from licks were compared with the behaviour spreadsheet,
+trial tables with cue pulses, and the imaging clock with the response at cue onset. Deconvolution
+was compared with the deposited traces. Resting fractions, correlations between trials and the time
+of reactivations were compared with those printed in the authors' notebooks. Event detection in the
+LFP was run on noise with the spectrum of each recording, cell matching between different mice, and
+the classifier with whole trials held out.
 
 The attempt record, with the reasons and the differences from the paper's method, is
 [`attempts/lensj-2024-01.yaml`](../../attempts/lensj-2024-01.yaml).
