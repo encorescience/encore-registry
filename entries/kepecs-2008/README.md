@@ -53,6 +53,6 @@ chosen is largest near the choice); the rewarded side of each mixture; and spike
 problems found, with the reasons for each outcome and the differences from the paper's method, are in
 [`attempts/kepecs-2008-01.yaml`](../../attempts/kepecs-2008-01.yaml).
 
-- `reproduce_kepecs_2008.ipynb`: the analysis, about 6 minutes.
+- `reproduce_kepecs_2008.ipynb`: the analysis, about 7 minutes.
 - `ofc2.py`: loading the archive as a stream, firing rates before the outcome, the ROC indices with their permutation
   tests, the regression on past outcomes, and the two decision models. Other notebooks on this dataset can import it.

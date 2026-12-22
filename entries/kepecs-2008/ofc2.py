@@ -116,6 +116,29 @@ def unsided(trials):
     return (trials.Error == 1) & trials.ChoiceDir.isna()
 
 
+def rewarded_errors(trials):
+    """The `unsided` trials of a mixture with a correct side in which the valve of that side opened: rewarded
+    correct choices by the valve, marked Error (the notebook's finding on error labels)."""
+    return unsided(trials) & (trials.WaterValveID == trials.OdorCategory) & (trials.OdorRatio != 50)
+
+
+def judged(trials, errors="filed"):
+    """(correct, error, side chosen) of every trial, as arrays, under a treatment of the error labels.
+
+    filed: as in the files. sided: error trials without a choice side (`unsided`) are neither correct nor
+    error. relabelled: the `rewarded_errors` are correct choices of the rewarded side; the others stay as filed.
+    """
+    correct, error = (trials.Correct == 1).to_numpy(), (trials.Error == 1).to_numpy()
+    side = sides(trials).copy()
+    if errors == "sided":
+        error = error & ~unsided(trials).to_numpy()
+    if errors == "relabelled":
+        m = rewarded_errors(trials).to_numpy()
+        correct, error = correct | m, error & ~m
+        side[m] = trials.OdorCategory.to_numpy()[m]
+    return correct, error, side
+
+
 def rates(session, pairs="one", leave="stay", window="shortest", length=WINDOW, errors="filed"):
     """RATE of every unit on every usable trial of a session: (trials table, units x trials rates, spike counts).
 
@@ -123,8 +146,10 @@ def rates(session, pairs="one", leave="stay", window="shortest", length=WINDOW, 
     pairs: "one" keeps the first odour pair (OdorPairID 1), "all" both. Paper: one pair is described
         ("a binary mixture of two pure odorants", Methods, Behavioural task), and only with "one" does the number
         of units with more than 5 error trials for each of 32/68 and 68/32 come near the paper's 310.
-    errors: "filed" takes the Error label as it is in the files (the same count of 310 needs it); "sided"
-        leaves out the error trials without a choice side (`unsided`), a variant run for every claim.
+    errors: "filed" takes the Error label as it is in the files, a choice (the count of 310 is met as well with
+        "relabelled", and not with "sided"); "sided"
+        leaves out the error trials without a choice side, and "relabelled" counts those that were rewarded as
+        correct (`judged`), variants run for every claim on neurons. The first reward is taken as filed in all.
     leave: what is done when the rat leaves before the window ends (criterion RATE, OPEN):
         "stay" (a) spikes up to the exit over the time in the port; "full" (b) the full window; "drop" (c).
     window: "shortest" or "programmed" (first_reward), at most `length`; or "censored": `length` s in every
@@ -141,11 +166,10 @@ def rates(session, pairs="one", leave="stay", window="shortest", length=WINDOW, 
     duration = np.minimum(w, valve.fillna(np.inf))
     if leave == "stay":
         duration = np.minimum(duration, stay)
-    ok = ((t.Correct == 1) | (t.Error == 1)) & t.OdorRatio.isin(MIXTURES) & ~(valve <= 0) & (duration > 0)
+    correct, error, side = judged(t, errors)
+    ok = (correct | error) & t.OdorRatio.isin(MIXTURES) & ~(valve <= 0) & (duration > 0)
     if pairs == "one":
         ok &= t.OdorPairID == 1
-    if errors == "sided":
-        ok &= ~unsided(t)
     if leave == "drop":
         ok &= stay >= w
     index = np.flatnonzero(ok)
@@ -156,7 +180,7 @@ def rates(session, pairs="one", leave="stay", window="shortest", length=WINDOW, 
     counts = np.array([np.searchsorted(ts, start + duration) - np.searchsorted(ts, start)
                        for ts in session["units"].values()])
     table = pd.DataFrame({"trial": index, "mix": t.OdorRatio.to_numpy()[index].astype(int),
-                          "correct": t.Correct.to_numpy()[index] == 1, "side": sides(t)[index],
+                          "correct": correct[index], "side": side[index],
                           "duration": duration})
     return table, counts / duration, counts
 
@@ -302,7 +326,8 @@ LAGS = 4
 TERMS = ["S", "C"] + [f"{side}{k}" for k in range(LAGS) for side in "LR"]
 
 
-def design(session, table, outcome="rewarded", stimulus="distance", past="choice", received="correct"):
+def design(session, table, outcome="rewarded", stimulus="distance", past="choice", received="correct",
+           errors="filed"):
     """Design matrix (trials x terms, without the constant) for the trials of `table`, and which rows have
     three past trials. Outcome terms carry a minus sign (criterion suppfig5a-example-history).
 
@@ -311,11 +336,13 @@ def design(session, table, outcome="rewarded", stimulus="distance", past="choice
     past: lags count trials with a "choice", or "all" trials (without a choice the outcome is 0).
     received: "correct", a correct choice counts as rewarded; or "water", only when the valve opened, which
         differs where the data set withholds water on correct trials. A variant for the lagged terms.
+    errors: the treatment of the error labels (`judged`), for the lagged terms too: with "sided" an error trial
+        without a side is no past outcome, with "relabelled" a rewarded one is a past reward.
     """
     t = session["trials"]
-    side = sides(t)
-    chosen = np.isfinite(side) & ((t.Correct == 1) | (t.Error == 1)).to_numpy()
-    good = ((t.Correct == 1) | ((t.OdorRatio == 50) & (t.ChoiceRewarded == 1))).to_numpy()  # 50/50: rewarded or not
+    correct, error, side = judged(t, errors)
+    chosen = np.isfinite(side) & (correct | error)
+    good = correct | ((t.OdorRatio == 50) & (t.ChoiceRewarded == 1)).to_numpy()  # 50/50: rewarded or not
     water = good & t.WaterValveOn.notna().to_numpy()
     order = np.flatnonzero(chosen) if past == "choice" else np.arange(len(t))
     position = {trial: i for i, trial in enumerate(order)}
@@ -360,6 +387,22 @@ def coefficients(x, y, rng, n_shuffles=1000):
         null = (yr @ sr) / np.maximum((sr**2).sum(0), 1e-12)
         p[j] = (np.abs(null) >= abs(b[j]) - 1e-12).mean()
     return b, p
+
+
+def t_test(x, y):
+    """Two-sided P of each coefficient by the usual t-test of least squares, which allows for the correlation
+    between terms. Not the paper's test: a reference for `coefficients`."""
+    z = np.column_stack([x, np.ones(len(y))])
+    keep = np.ptp(z, axis=0) > 0
+    keep[-1] = True
+    z = z[:, keep]
+    inverse = np.linalg.pinv(z.T @ z)
+    b = inverse @ z.T @ y
+    df = len(y) - np.linalg.matrix_rank(z)
+    se = np.sqrt(((y - z @ b) ** 2).sum() / df * np.diag(inverse))
+    p = np.ones(x.shape[1] + 1)
+    p[keep] = 2 * stats.t.sf(np.abs(b) / np.maximum(se, 1e-12), df)
+    return p[:-1]
 
 
 def history_gain(x, y, rng, error="squared", how="shuffle", n_shuffles=1000):
@@ -428,13 +471,25 @@ def race_model(rng, n=100_000, threshold=100.0, limit=0.2, batch=5_000):
 
 def fit_unit(job):
     """(session, table, rate, design options, generator, tests) -> dict with the results of the tests asked:
-    "coef" (coefficients, P) and any of ("squared"|"absolute", "shuffle"|"swap") pairs (gain %, P)."""
+    "coef" (coefficients, P), "t" (P of the t-test) and any of ("squared"|"absolute", "shuffle"|"swap") pairs
+    (gain %, P).
+
+    The option `null` makes data without an effect, to see how often a test is significant by chance: "rates"
+    shuffles the rates over trials, so that no term has an effect; "past" shuffles the rows of the lagged
+    outcomes together, so that only they have none."""
     session, table, rate, options, rng, tests = job
+    options = dict(options)
+    null = options.pop("null", None)
     x, ok = design(session, table, **options)
     x, y = x[ok], rate[ok]
+    if null == "rates":
+        y = rng.permutation(y)
+    if null == "past":
+        x = np.column_stack([x[:, :4], x[rng.permutation(len(x)), 4:]])  # S, C, L0, R0 | L1 ... R3
     out = {"n": len(y)}
     for test in tests:
-        out[test] = coefficients(x, y, rng) if test == "coef" else history_gain(x, y, rng, *test)
+        out[test] = (coefficients(x, y, rng) if test == "coef" else t_test(x, y) if test == "t"
+                     else history_gain(x, y, rng, *test))
     return out
 
 
