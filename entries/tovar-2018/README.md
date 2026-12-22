@@ -18,7 +18,7 @@ numbers are not deposited.
 | `consecutive-electrode-interval` | Reproduced |
 | `fig1-example-velocity` | Reproduced |
 | `fig1e-first-electrode-largest` | Partially reproduced |
-| `fig1f-first-electrode-peak-scaled` | Reproduced |
+| `fig1f-first-electrode-peak-scaled` | Partially reproduced |
 | `fig1f-shallow-amplitude-decline` | Not reproduced |
 | `fig2a-signals-per-recording` | Reproduced |
 | `fig2b-electrodes-per-signal` | Reproduced |
@@ -49,10 +49,10 @@ numbers are not deposited.
 | `fig6f-ttx-slows-propagation` | Not reproduced |
 | `ttx-temperature-sensitivity-unchanged` | Blocked: data missing |
 | `detection-falls-with-amplitude` | Reproduced |
-| `fig7b-stable-electrodes` | Partially reproduced |
+| `fig7b-stable-electrodes` | Not reproduced |
 | `fig7b-emergence-and-elimination` | Reproduced |
 | `fig7b-components-differ` | Reproduced |
-| `fig7e-expansion-contraction` | Partially reproduced |
+| `fig7e-expansion-contraction` | Not reproduced |
 | `fig7f-signal-lifetimes` | Not reproduced |
 | `lost-signals-do-not-return` | Not reproduced |
 | `fig7c-d6-always-first` | Reproduced |
@@ -66,9 +66,10 @@ reasoning and the differences from the paper's method.
 
 The paper found its signals, and the electrodes that carry an averaged spike, by eye. This entry uses rules
 adapted from the paper's code, so most outcomes over many signals rest on an assumption. The examples with a
-printed electrode map do not.
+printed electrode map do not. One reading of the signal-finding rule favours signals whose first electrode has the
+largest spikes, so for Figures 1E and 1F the notebook also forms signals without using spike counts.
 
-Checks made on the files: electrode labels, sampling interval, duration, conversion factor and noise level,
+Checks made on the files: the decoder against a plain h5py read, electrode labels, sampling interval, duration, conversion factor and noise level,
 flat or saturated electrodes, recordings deposited twice, start times against the described hours and days,
 the array type, and the pairs the archive's description lists. All electrodes of a file share one clock.
 The temperatures and TTX concentrations are only in the archive's description.
@@ -76,7 +77,8 @@ The temperatures and TTX concentrations are only in the archive's description.
 The attempt record, with the reasons and the differences from the paper's method, is
 [`attempts/tovar-2018-01.yaml`](../../attempts/tovar-2018-01.yaml).
 
-- `reproduce_tovar_2018.ipynb`: the analysis. It takes about eight minutes, most of it streaming and
-  filtering the recordings (15 GB) and sorting spikes.
+- `reproduce_tovar_2018.ipynb`: the analysis. It takes about 13 minutes, most of it streaming and
+  filtering the recordings (15 GB) and sorting spikes. One cell fetches two files of the paper's code at a pinned
+  commit and runs them beside the port of its spike sorting.
 - `mea.py`: streaming a recording, spike detection, the pair tagger and spike sorting of the paper's code,
   and averaging. Other notebooks on this data set can import it.

@@ -23,7 +23,8 @@ provenance:
 inputs:
 - what: The paper's software, read for method details the Methods leave out (filter direction, noise estimate,
     coincidence windows, the rule that tags propagation pairs, the sorting parameters), which mea.py implements
-    anew. No data were taken from it.
+    anew. Its optics.py and skimage_sub.py are also fetched at this commit and run beside the port of
+    the sorting as a check. No data were taken from it.
   source: https://github.com/dbridges/mea-tools at commit 047958363df9d02ac5c33d28d8f2835a001c27cb
 outcomes:
 - claim: propagation-signals-in-every-recording
@@ -32,8 +33,10 @@ outcomes:
   output: claim:propagation-signals-in-every-recording
   notes: 'Under FIND (b) every one of the 23 recordings has at least 5 signals (5 to 26). Under FIND (a)
     three recordings have exactly one (avg1, avg2 and h0), because its chaining joins 52 to 69 electrodes
-    into one set there. The criterion asks for one reading. Question for the paper''s authors: by what
-    rule were signals enumerated, and which averaged electrodes counted as carrying a spike?'
+    into one set there. The criterion asks for one reading. With index electrodes taken earliest first
+    the counts are close to those of FIND (b) (see fig2a-signals-per-recording). Question for the paper''s
+    authors: by what rule were signals enumerated, and which averaged electrodes counted as carrying a
+    spike?'
   assumed: true
   deviations:
   - Signals are found by FIND, adapted from the code's tagger, since the paper found them by eye. The
@@ -46,12 +49,15 @@ outcomes:
   measured: 1044
   notes: The most co-occurrences found in 180 s are 1,526 (F9 with F10, third recording), 10.2% below
     the 1,700 and 4 events short of the tolerance. With all six electrodes the most is 1,044. The other
-    two recordings give 1,232 and 192. The shortfall is small and depends on detection. With positive
-    peaks also detected, as the code does by default and the Methods do not describe, the third recording
-    has 1,898 co-occurrences of F9 and F10, above 1,700.
+    two recordings give 1,232 and 192. Taking F10 as the reference, the order in which the archive's description
+    lists the pair, gives 1,523, 1,235 and 192, so the direction does not matter. The shortfall is small
+    and depends on detection. With positive peaks also detected, as the code does by default and the Methods
+    do not describe, the third recording has 1,898 co-occurrences of F9 and F10, above 1,700.
   deviations:
   - The paper does not say which of the three consecutive recordings its example is; each was tested.
   - '`measured` is reading (a) in the third recording; reading (b) gives 1,526.'
+  - F10 as the reference, the order in which the archive's description lists the pair, is shown as a variant;
+    the criterion names F9.
 - claim: fig1c-invariant-order
   outcome: partially_reproduced
   notebook: reproduce_tovar_2018.ipynb
@@ -131,14 +137,15 @@ outcomes:
   notes: 'The mean interval between consecutive electrodes is 0.134 ms (SD 0.136, 576 intervals) under
     FIND (b) and 0.067 ms (SD 0.108, 904 intervals) under FIND (a). Both are within 0.03 to 0.33 ms and
     far below 3 ms. FIND only accepts pairs within 1.2 ms, so a synaptic delay of 3 to 5 ms could not
-    have appeared. Question for the paper''s authors: by what rule were signals enumerated, and which
-    averaged electrodes counted as carrying a spike?'
+    have appeared. The six arrays'' means lie between 0.09 and 0.18 ms under FIND (b). Question for the
+    paper''s authors: by what rule were signals enumerated, and which averaged electrodes counted as carrying
+    a spike?'
   assumed: true
   deviations:
   - Signals are found by FIND, adapted from the code's tagger, since the paper found them by eye. The
     criterion lets either reading of FIND decide. Resting on this rule is an assumption.
-  - Uses 19 recordings (the first per culture and condition) from six arrays, where the paper's number
-    comes from a larger set that is not deposited.
+  - Uses 19 recordings (the first per culture and condition) from six arrays, so not independent, where
+    the paper's number comes from a larger set that is not deposited.
 - claim: fig1-example-velocity
   outcome: reproduced
   notebook: reproduce_tovar_2018.ipynb
@@ -146,7 +153,7 @@ outcomes:
   measured: 0.491
   notes: 539 um over the mean F9 to D4 latency gives 0.491 m/s in the third recording, 0.479 in the first
     and 0.535 in the second. Medians and averaged waveforms give 0.454 to 0.479. All are within 0.45 to
-    0.55 m/s.
+    0.55 m/s at the paper's 100-um pitch; at the 200 um the files name they would double.
   deviations:
   - The paper does not say which of the three consecutive recordings its example is; each was tested.
   - Distances use the 100-um pitch of the paper; the files name a 200-um array.
@@ -156,53 +163,86 @@ outcomes:
   output: claim:fig1e-first-electrode-largest
   measured: 100.0
   notes: 'Under FIND (b) the first electrode is the largest in all 14 five-electrode groups (100%), above
-    the paper''s 70.4%. Under FIND (a) it is in 3 of 8 (37.5%), tied with the second position. The first
-    electrode is the most frequent largest one in the adopted reading, but neither percentage is within
-    tolerance. FIND (b) starts from the electrode with most co-occurring spikes, and electrodes with large
-    spikes miss fewest, so it may favour this result. Question for the paper''s authors: by what rule
-    were signals enumerated, and which averaged electrodes counted as carrying a spike?'
+    the paper''s 70.4%. This is not independent evidence, because FIND (b) takes as index the electrode
+    with most co-occurring spikes, and large spikes are missed least; the first electrode also has the
+    most spikes in 93% of these groups. Under FIND (a) it is the largest in 3 of 8 (37.5%), tied with
+    the second position. With index electrodes taken earliest first, without spike counts, it is the largest
+    in 12 of 24 groups (50.0%), or 9 of 21 (42.9%) with ties broken in the reverse order, and the most
+    frequent largest one in both. The tendency is there but weaker than the paper''s, and no percentage
+    is within 63.4 to 77.4. Question for the paper''s authors: by what rule were signals enumerated, and
+    which averaged electrodes counted as carrying a spike?'
   assumed: true
   deviations:
   - 'Assumed: signals are found by the rule adapted from the code''s tagger (FIND), since the paper found
     them by eye in a viewer. FIND (b), an index electrode with the electrodes it leads, is adopted where
-    the readings disagree, because its mean of 3.3 electrodes per signal is near the 4.1 of Figure 2B,
-    while FIND (a) chains up to 88 electrodes into one signal.'
+    the readings disagree, because it has the form of the paper''s signals, a first electrode around which
+    the others are measured, while FIND (a) chains up to 88 electrodes with no common index. Its closeness
+    to the 4.1 electrodes of Figure 2B is a tested result and no support for the choice.'
   - 14 groups (FIND b) from ten recordings, some of the same culture in several conditions, where the
     paper has 28.
+  - FIND (b) takes as index the electrode with most co-occurring spikes, which favours a first electrode
+    with large spikes. A variant of this attempt takes the index electrodes earliest first and uses no
+    spike count, after the Discussion ("The earliest propagation signal eAP is the index around which
+    our measurements occur"). Ties are broken by electrode label, in both orders.
+  - '`measured` is FIND (b); the variant gives 50.0% and 42.9%.'
 - claim: fig1f-first-electrode-peak-scaled
-  outcome: reproduced
+  outcome: partially_reproduced
   notebook: reproduce_tovar_2018.ipynb
   output: claim:fig1f-first-electrode-peak-scaled
   measured: 1.0
-  notes: 'Under FIND (b) the first position has the highest mean peak-scaled amplitude, 1.00 (SD 0.00,
-    14 groups), against 0.32 to 0.39 later; one-way ANOVA p = 1.1e-09, and all four corrected comparisons
-    have p below 4e-07. Under FIND (a), with 8 groups, there is no such effect (0.56 at the first position,
-    0.64 at the second, p = 0.94), so the outcome rests on the adopted reading, which may favour it (see
-    fig1e-first-electrode-largest). Question for the paper''s authors: by what rule were signals enumerated,
-    and which averaged electrodes counted as carrying a spike?'
-  assumed: true
-  deviations:
-  - 'Assumed: signals are found by the rule adapted from the code''s tagger (FIND), since the paper found
-    them by eye in a viewer. FIND (b), an index electrode with the electrodes it leads, is adopted where
-    the readings disagree, because its mean of 3.3 electrodes per signal is near the 4.1 of Figure 2B,
-    while FIND (a) chains up to 88 electrodes into one signal.'
-  - 14 groups where the paper has 28.
-- claim: fig1f-shallow-amplitude-decline
-  outcome: not_reproduced
-  notebook: reproduce_tovar_2018.ipynb
-  output: claim:fig1f-shallow-amplitude-decline
-  measured: 67.8
-  notes: 'Under FIND (b) the amplitude falls by 67.8%, 63.4% or 64.9% by the three readings of distal,
-    more than the 36 to 44% allowed. Under FIND (a) it falls by 0.2 to 11.1%. No reading is within tolerance.
+  notes: 'Under FIND (b) the criterion is met to the letter. The first position has the highest mean peak-scaled
+    amplitude, 1.00 (SD 0.00, 14 groups), against 0.32 to 0.39 later, and all four corrected comparisons
+    have p below 4e-07. But FIND (b) favours a largest first electrode by construction (see fig1e-first-electrode-largest),
+    so this pass is not taken as evidence. Under FIND (a), with 8 groups, there is no such effect (0.56
+    at the first position, 0.64 at the second, p = 0.94). With index electrodes taken earliest first the
+    first position is the highest and within tolerance (0.80, 24 groups; 0.82, 21 groups with ties reversed;
+    ANOVA p = 6.9e-06 and 0.0065), but the comparisons do not all pass. The second position does not differ
+    from the first at p < 0.0005 (p = 0.47 and 0.054). That is the criterion''s partial result. Several
+    groups come from each array, so they are not independent and the p values are too small if anything.
     Question for the paper''s authors: by what rule were signals enumerated, and which averaged electrodes
     counted as carrying a spike?'
   assumed: true
   deviations:
   - 'Assumed: signals are found by the rule adapted from the code''s tagger (FIND), since the paper found
     them by eye in a viewer. FIND (b), an index electrode with the electrodes it leads, is adopted where
-    the readings disagree, because its mean of 3.3 electrodes per signal is near the 4.1 of Figure 2B,
-    while FIND (a) chains up to 88 electrodes into one signal.'
+    the readings disagree, because it has the form of the paper''s signals, a first electrode around which
+    the others are measured, while FIND (a) chains up to 88 electrodes with no common index. Its closeness
+    to the 4.1 electrodes of Figure 2B is a tested result and no support for the choice.'
   - 14 groups where the paper has 28.
+  - FIND (b) takes as index the electrode with most co-occurring spikes, which favours a first electrode
+    with large spikes. A variant of this attempt takes the index electrodes earliest first and uses no
+    spike count, after the Discussion ("The earliest propagation signal eAP is the index around which
+    our measurements occur"). Ties are broken by electrode label, in both orders.
+  - The criterion is met to the letter under FIND (b). That pass is not accepted, since the reading favours
+    it by construction; the outcome is the one the variant gives. `measured` is FIND (b); the variant
+    gives 0.80 and 0.82.
+- claim: fig1f-shallow-amplitude-decline
+  outcome: not_reproduced
+  notebook: reproduce_tovar_2018.ipynb
+  output: claim:fig1f-shallow-amplitude-decline
+  measured: 67.8
+  notes: 'Under FIND (b) the amplitude falls by 67.8%, 63.4% or 64.9% by the three readings of distal,
+    more than the 36 to 44% allowed. Under FIND (a) it falls by 0.2 to 11.1%. No reading of the criterion
+    is within tolerance. The large fall under FIND (b) shares the bias described under fig1e-first-electrode-largest.
+    With index electrodes taken earliest first the fall relative to the first mean is 37.1 to 43.7%, inside
+    the tolerance, but 29.2 to 35.3% when ties are broken in the reverse order, outside it. A choice that
+    arbitrary cannot settle the claim, though both are nearer the paper''s 40% than the criterion''s readings
+    are. Question for the paper''s authors: by what rule were signals enumerated, and which averaged electrodes
+    counted as carrying a spike?'
+  assumed: true
+  deviations:
+  - 'Assumed: signals are found by the rule adapted from the code''s tagger (FIND), since the paper found
+    them by eye in a viewer. FIND (b), an index electrode with the electrodes it leads, is adopted where
+    the readings disagree, because it has the form of the paper''s signals, a first electrode around which
+    the others are measured, while FIND (a) chains up to 88 electrodes with no common index. Its closeness
+    to the 4.1 electrodes of Figure 2B is a tested result and no support for the choice.'
+  - 14 groups where the paper has 28.
+  - FIND (b) takes as index the electrode with most co-occurring spikes, which favours a first electrode
+    with large spikes. A variant of this attempt takes the index electrodes earliest first and uses no
+    spike count, after the Discussion ("The earliest propagation signal eAP is the index around which
+    our measurements occur"). Ties are broken by electrode label, in both orders.
+  - The variant does not decide the outcome, as it is not a reading of the criterion and its result depends
+    on how ties are broken.
 - claim: fig2a-signals-per-recording
   outcome: reproduced
   notebook: reproduce_tovar_2018.ipynb
@@ -210,30 +250,33 @@ outcomes:
   measured: 4.105
   notes: 'FIND (a) gives 4.105 signals per recording (SD 2.56, 19 recordings), just inside the lower edge
     of 4.1 to 10.9; FIND (b) gives 13.16 (SD 6.07), outside. The outcome is fragile. Over all 23 recordings
-    FIND (a) gives 3.91, and with either variant of spike detection 4.05 or 4.00, all outside. The two
-    readings lie on either side of the paper''s 7.5. Question for the paper''s authors: by what rule were
-    signals enumerated, and which averaged electrodes counted as carrying a spike?'
+    FIND (a) gives 3.91, and with either variant of spike detection 4.05 or 4.00, all outside. So is the
+    mean of the six arrays'' means, 3.61 and 15.29 by the two readings. The two readings lie on either
+    side of the paper''s 7.5, and the one that passes here fails fig2b-electrodes-per-signal. Question
+    for the paper''s authors: by what rule were signals enumerated, and which averaged electrodes counted
+    as carrying a spike?'
   assumed: true
   deviations:
   - Signals are found by FIND, adapted from the code's tagger, since the paper found them by eye. The
     criterion lets either reading of FIND decide. Resting on this rule is an assumption.
-  - Uses 19 recordings (the first per culture and condition) from six arrays, where the paper's number
-    comes from a larger set that is not deposited.
+  - Uses 19 recordings (the first per culture and condition) from six arrays, so not independent, where
+    the paper's number comes from a larger set that is not deposited.
 - claim: fig2b-electrodes-per-signal
   outcome: reproduced
   notebook: reproduce_tovar_2018.ipynb
   output: claim:fig2b-electrodes-per-signal
   measured: 3.3
   notes: 'FIND (b) gives 3.30 electrodes per signal (SD 1.89, 250 signals), within 1.7 to 6.5. FIND (a)
-    gives 12.6 (SD 18.5, median 5), outside, because single sets hold up to 88 electrodes. Question for
-    the paper''s authors: by what rule were signals enumerated, and which averaged electrodes counted
-    as carrying a spike?'
+    gives 12.6 (SD 18.5, median 5), outside, because single sets hold up to 88 electrodes. The means of
+    the six arrays'' means are 3.65 and 29.1. FIND (b) passes here and fails fig2a-signals-per-recording,
+    so no one reading reproduces both panels. Question for the paper''s authors: by what rule were signals
+    enumerated, and which averaged electrodes counted as carrying a spike?'
   assumed: true
   deviations:
   - Signals are found by FIND, adapted from the code's tagger, since the paper found them by eye. The
     criterion lets either reading of FIND decide. Resting on this rule is an assumption.
-  - Uses 19 recordings (the first per culture and condition) from six arrays, where the paper's number
-    comes from a larger set that is not deposited.
+  - Uses 19 recordings (the first per culture and condition) from six arrays, so not independent, where
+    the paper's number comes from a larger set that is not deposited.
 - claim: electrodes-affected-share
   outcome: not_reproduced
   notebook: reproduce_tovar_2018.ipynb
@@ -247,10 +290,11 @@ outcomes:
   deviations:
   - 'Assumed: signals are found by the rule adapted from the code''s tagger (FIND), since the paper found
     them by eye in a viewer. FIND (b), an index electrode with the electrodes it leads, is adopted where
-    the readings disagree, because its mean of 3.3 electrodes per signal is near the 4.1 of Figure 2B,
-    while FIND (a) chains up to 88 electrodes into one signal.'
-  - Uses 19 recordings (the first per culture and condition) from six arrays, where the paper's number
-    comes from a larger set that is not deposited.
+    the readings disagree, because it has the form of the paper''s signals, a first electrode around which
+    the others are measured, while FIND (a) chains up to 88 electrodes with no common index. Its closeness
+    to the 4.1 electrodes of Figure 2B is a tested result and no support for the choice.'
+  - Uses 19 recordings (the first per culture and condition) from six arrays, so not independent, where
+    the paper's number comes from a larger set that is not deposited.
 - claim: fig2c-share-per-electrode
   outcome: blocked
   blocked_by: data_missing
@@ -264,14 +308,15 @@ outcomes:
   measured: 30.6
   notes: 'Keeping each signal''s co-occurring spikes on one electrode removes 30.6% of spikes (SD 9.1)
     under FIND (b) and 58.4% (SD 14.5) under FIND (a), both within 22.0 to 60.4%. The code''s own pairwise
-    tagging removes 46.6% (SD 13.3). Question for the paper''s authors: by what rule were signals enumerated,
-    and which averaged electrodes counted as carrying a spike?'
+    tagging removes 46.6% (SD 13.3). The means of the six arrays'' means are 32.1% and 63.8%, the second
+    of them outside. Question for the paper''s authors: by what rule were signals enumerated, and which
+    averaged electrodes counted as carrying a spike?'
   assumed: true
   deviations:
   - Signals are found by FIND, adapted from the code's tagger, since the paper found them by eye. The
     criterion lets either reading of FIND decide. Resting on this rule is an assumption.
-  - Uses 19 recordings (the first per culture and condition) from six arrays, where the paper's number
-    comes from a larger set that is not deposited.
+  - Uses 19 recordings (the first per culture and condition) from six arrays, so not independent, where
+    the paper's number comes from a larger set that is not deposited.
   - The electrode kept is chosen by the code's rule (choose_keep_electrode), as the criterion says.
 - claim: doubled-spacing
   outcome: partially_reproduced
@@ -287,8 +332,9 @@ outcomes:
   deviations:
   - 'Assumed: signals are found by the rule adapted from the code''s tagger (FIND), since the paper found
     them by eye in a viewer. FIND (b), an index electrode with the electrodes it leads, is adopted where
-    the readings disagree, because its mean of 3.3 electrodes per signal is near the 4.1 of Figure 2B,
-    while FIND (a) chains up to 88 electrodes into one signal.'
+    the readings disagree, because it has the form of the paper''s signals, a first electrode around which
+    the others are measured, while FIND (a) chains up to 88 electrodes with no common index. Its closeness
+    to the 4.1 electrodes of Figure 2B is a tested result and no support for the choice.'
   - 28 signals where the paper has 39.
 - claim: ipsc-neurons
   outcome: blocked
@@ -302,9 +348,9 @@ outcomes:
   measured: 3.73
   notes: 'Signals fire at 3.73 Hz on average (SD 5.04, median 1.78, 164 signals) counting the top pair
     under FIND (b), and at 4.84 Hz (SD 6.64) under FIND (a). Counting all electrodes gives 1.34 and 0.53
-    Hz. All are within 0.01 to 10.05 Hz, a bound that almost any rate would meet. Question for the paper''s
-    authors: by what rule were signals enumerated, and which averaged electrodes counted as carrying a
-    spike?'
+    Hz. All are within 0.01 to 10.05 Hz, a bound that almost any rate would meet. The arrays differ widely
+    (1.3 to 17.8 Hz under FIND (b)). Question for the paper''s authors: by what rule were signals enumerated,
+    and which averaged electrodes counted as carrying a spike?'
   assumed: true
   deviations:
   - Signals are found by FIND, adapted from the code's tagger, since the paper found them by eye. The
@@ -318,16 +364,22 @@ outcomes:
   measured: 61.6
   notes: 'With both electrodes sorted, 61.6% of 164 signals keep at least 90% of their co-occurrences
     under FIND (b), just below the 63 to 77% allowed, and 66.0% of 47 under FIND (a), inside it. More
-    than half do in both. With one electrode sorted it is 85.4% and 93.6%. Question for the paper''s authors:
-    by what rule were signals enumerated, and which averaged electrodes counted as carrying a spike?'
+    than half do in both. With one electrode sorted it is 85.4% and 93.6%. The port of the sorting was
+    run beside the code''s own optics.py and skimage_sub.py on 24 electrodes. It finds the same number
+    of units on each, and the same label for every spike on 18 and for at least 99% of spikes on the other
+    6. Question for the paper''s authors: by what rule were signals enumerated, and which averaged electrodes
+    counted as carrying a spike?'
   assumed: true
   deviations:
   - 'Assumed: signals are found by the rule adapted from the code''s tagger (FIND), since the paper found
     them by eye in a viewer. FIND (b), an index electrode with the electrodes it leads, is adopted where
-    the readings disagree, because its mean of 3.3 electrodes per signal is near the 4.1 of Figure 2B,
-    while FIND (a) chains up to 88 electrodes into one signal.'
+    the readings disagree, because it has the form of the paper''s signals, a first electrode around which
+    the others are measured, while FIND (a) chains up to 88 electrodes with no common index. Its closeness
+    to the 4.1 electrodes of Figure 2B is a tested result and no support for the choice.'
   - The code's sorting (OPTICS, peak finding and automatic cut) was ported, as the original uses calls
     that current NumPy and pandas have removed.
+  - The port was checked against the code's own files on 24 electrodes, with a repair for names SciPy
+    no longer has and the exact solver for the principal components.
 - claim: fig3a-cooccurrence-count
   outcome: reproduced
   notebook: reproduce_tovar_2018.ipynb
@@ -346,12 +398,17 @@ outcomes:
     is there. The rule also passes 42 (first recording) and 36 (second) electrodes that are not in the
     map, mostly tiny peaks (median 1.2 and 1.1 uV against 6.5 and 6.3 in the map), so averaging adds 54
     and 48 electrodes where the paper counts 14. E7 and E9 are also above threshold, by 5 to 13%, where
-    the paper has only D9 and F9. Question for the paper''s authors: by what rule were signals enumerated,
-    and which averaged electrodes counted as carrying a spike?'
+    the paper has only D9 and F9. The paper says this of the spikes before averaging, while the criterion
+    applies the threshold to the average. Before averaging the answer is the same. E7 and E9 have detected
+    spikes in 80% and 86% of the averaged events in the first recording (69% and 80% in the second), and
+    no other map electrode in more than about 30%. Question for the paper''s authors: by what rule were
+    signals enumerated, and which averaged electrodes counted as carrying a spike?'
   assumed: true
   deviations:
   - 'Assumed: an electrode carries a spike in an average when its negative peak passes six times the expected
     noise of the average (CONSTITUENTS b). The paper judged this by eye and prints no map for these signals.'
+  - The criterion applies the threshold to the averaged peak, where the paper speaks of spikes before
+    averaging. Asked in questions/tovar-2018.yaml; the test before averaging is shown as a variant.
 - claim: averaging-expands-signals
   outcome: partially_reproduced
   notebook: reproduce_tovar_2018.ipynb
@@ -362,27 +419,31 @@ outcomes:
   notes: 'Averaging raises the number of electrodes per signal from 3.30 (SD 1.96) to 32.3 (SD 12.1) under
     FIND (b), in 99.6% of 250 signals. The first mean is within 1.8 to 5.0, the second above 9.2 to 27.6.
     Under FIND (a) both are inside (2.51 and 26.7). Requiring the same peak time in both halves of the
-    events gives 25.2 under FIND (b), which would be inside. Question for the paper''s authors: by what
-    rule were signals enumerated, and which averaged electrodes counted as carrying a spike?'
+    events gives 25.2 under FIND (b), which would be inside. The means of the six arrays'' means are 34.3
+    and 27.6. Question for the paper''s authors: by what rule were signals enumerated, and which averaged
+    electrodes counted as carrying a spike?'
   assumed: true
   deviations:
   - 'Assumed: signals are found by the rule adapted from the code''s tagger (FIND), since the paper found
     them by eye in a viewer. FIND (b), an index electrode with the electrodes it leads, is adopted where
-    the readings disagree, because its mean of 3.3 electrodes per signal is near the 4.1 of Figure 2B,
-    while FIND (a) chains up to 88 electrodes into one signal.'
+    the readings disagree, because it has the form of the paper''s signals, a first electrode around which
+    the others are measured, while FIND (a) chains up to 88 electrodes with no common index. Its closeness
+    to the 4.1 electrodes of Figure 2B is a tested result and no support for the choice.'
   - 'Assumed: an electrode carries a spike in an average when its negative peak passes six times the expected
     noise of the average (CONSTITUENTS b). The paper judged this by eye and prints no map for these signals.'
-  - Uses 19 recordings (the first per culture and condition) from six arrays, where the paper's number
-    comes from a larger set that is not deposited.
+  - Uses 19 recordings (the first per culture and condition) from six arrays, so not independent, where
+    the paper's number comes from a larger set that is not deposited.
 - claim: fig3c-latency-grows-with-distance
   outcome: reproduced
   notebook: reproduce_tovar_2018.ipynb
   output: claim:fig3c-latency-grows-with-distance
   notes: 'Latency rises with distance in 66.3% of 163 signals under FIND (b) and 63.0% of 46 under FIND
     (a), and in the pooled data (0.26 and 0.70 ms per mm). The trend is weak, with a pooled r of 0.07
-    and 0.17 and a median r per signal of 0.21 and 0.17. Restricted to superthreshold electrodes it is
-    clearer under FIND (b) (84.3% of 70 signals, median r 0.77). Question for the paper''s authors: by
-    what rule were signals enumerated, and which averaged electrodes counted as carrying a spike?'
+    and 0.17 and a median r per signal of 0.21 and 0.17. One signal per reading has too few electrodes
+    for a fit (at least three besides the index) and is left out. The arrays agree under FIND (b) (52
+    to 87% positive), less so under FIND (a). Restricted to superthreshold electrodes it is clearer under
+    FIND (b) (84.3% of 70 signals, median r 0.77). Question for the paper''s authors: by what rule were
+    signals enumerated, and which averaged electrodes counted as carrying a spike?'
   assumed: true
   deviations:
   - Signals are found by FIND, adapted from the code's tagger, since the paper found them by eye. The
@@ -392,28 +453,36 @@ outcomes:
   - The index electrode is the signal's first electrode in FIND; taking the earliest averaged peak of
     all constituents (Figures 3B and 4B, top) is shown as a variant.
   - 14 control recordings from six arrays.
+  - A signal with fewer than three electrodes besides the index is left out of the fits, a choice of this
+    attempt. It drops one signal under each reading.
 - claim: fig3c-mean-velocity
   outcome: reproduced
   notebook: reproduce_tovar_2018.ipynb
   output: claim:fig3c-mean-velocity
   measured: 0.8
   notes: 'By the criterion''s first reading (all signals) the mean of the inverse slopes is 0.80 m/s under
-    FIND (b), within 0.31 to 0.87. This should not be read as a precise match. Its SD is 4.42 against
-    the paper''s 0.28, because fits that are nearly flat or negative give large velocities of both signs
-    that partly cancel. With positive slopes only it is 2.02 m/s (median 0.85), and with the earliest
-    peak as index -0.02. FIND (a) gives 0.24 and 2.31, both outside. Question for the paper''s authors:
-    by what rule were signals enumerated, and which averaged electrodes counted as carrying a spike?'
+    FIND (b), within 0.31 to 0.87. The match looks accidental and is no evidence for the paper''s value.
+    The SD is 4.42 against the paper''s 0.28, because fits that are nearly flat or negative (34% of them)
+    give large velocities of both signs that partly cancel. Leaving out the four largest speeds of 163
+    moves the mean to 0.26, outside. With the earliest peak as index it is -0.02, and with index electrodes
+    taken earliest first -0.30. With positive slopes only it is 2.02 m/s (median 0.85). FIND (a) gives
+    0.24 and 2.31, both outside. At the 200-um pitch the files name, all of these would double. Question
+    for the paper''s authors: by what rule were signals enumerated, and which averaged electrodes counted
+    as carrying a spike?'
   assumed: true
   deviations:
   - 'Assumed: signals are found by the rule adapted from the code''s tagger (FIND), since the paper found
     them by eye in a viewer. FIND (b), an index electrode with the electrodes it leads, is adopted where
-    the readings disagree, because its mean of 3.3 electrodes per signal is near the 4.1 of Figure 2B,
-    while FIND (a) chains up to 88 electrodes into one signal.'
+    the readings disagree, because it has the form of the paper''s signals, a first electrode around which
+    the others are measured, while FIND (a) chains up to 88 electrodes with no common index. Its closeness
+    to the 4.1 electrodes of Figure 2B is a tested result and no support for the choice.'
   - 'Assumed: an electrode carries a spike in an average when its negative peak passes six times the expected
     noise of the average (CONSTITUENTS b). The paper judged this by eye and prints no map for these signals.'
   - The index electrode is the signal's first electrode in FIND; taking the earliest averaged peak of
     all constituents (Figures 3B and 4B, top) is shown as a variant.
   - 14 control recordings from six arrays.
+  - A signal with fewer than three electrodes besides the index is left out of the fits, a choice of this
+    attempt. It drops one signal under each reading.
 - claim: fig4b-control-slope-flat
   outcome: blocked
   blocked_by: data_missing
@@ -458,20 +527,27 @@ outcomes:
   output: claim:fig4c-five-percent-per-degree
   measured: 1.7
   notes: 'By the criterion''s readings the fits fail. The mean change is 140.6% at 33 C and 10.2% at 36
-    C under FIND (b), 1.70% per degree with r2 0.004, and FIND (a) gives -66.3. The rule for constituents
-    lets in small dips that jump between recordings, and a few slopes near or above 1 dominate the mean.
-    Variants that resist this come close to the paper. The 11 signals that the archive''s description
-    lists, with peaks stable between halves of the events and an outlier-resistant slope, give 5.59% per
-    degree (16.9% and 33.6%, r2 above 0.999), and FIND (b) with the outlier-resistant slope alone 6.12.
-    So the failure says more about the rule than about the effect of temperature. Question for the paper''s
-    authors: by what rule were signals enumerated, and which averaged electrodes counted as carrying a
-    spike?'
+    C under FIND (b), 1.70% per degree with r2 0.004, and FIND (a) gives -66.3. This failure reflects
+    the assumed rule for which electrodes carry a spike (CONSTITUENTS b) at least as much as the paper''s
+    claim. The rule admits small dips, and the lowest point of the 5-ms window can move from one dip to
+    another between recordings. At 36 C, 70 of 500 latencies change by more than 0.5 ms, at least one
+    in every signal, and no fit has r2 above 0.9, where the example with the paper''s map has 0.98. The
+    other points of each plot lie near a common rising line. Looking for each peak within 0.5 ms of its
+    control time gives 3.95% per degree under FIND (b), 4.96 when peaks also have to be stable between
+    halves of the events, and 5.31 for the 11 signals the archive''s description lists; within 0.25 ms
+    it gives 3.12 and within 1.0 ms 5.63 under FIND (b), so the value depends on the window, and a narrow
+    window pulls it down. An outlier-resistant slope gives 6.12 under FIND (b) and 5.59 for the listed
+    signals with stable peaks. Without either remedy, stable or superthreshold electrodes give 7 to 9.
+    All of these are variants. They show a rise of the order of the paper''s 5.2% per degree but do not
+    decide the outcome. Question for the paper''s authors: by what rule were signals enumerated, and which
+    averaged electrodes counted as carrying a spike?'
   assumed: true
   deviations:
   - 'Assumed: signals are found by the rule adapted from the code''s tagger (FIND), since the paper found
     them by eye in a viewer. FIND (b), an index electrode with the electrodes it leads, is adopted where
-    the readings disagree, because its mean of 3.3 electrodes per signal is near the 4.1 of Figure 2B,
-    while FIND (a) chains up to 88 electrodes into one signal.'
+    the readings disagree, because it has the form of the paper''s signals, a first electrode around which
+    the others are measured, while FIND (a) chains up to 88 electrodes with no common index. Its closeness
+    to the 4.1 electrodes of Figure 2B is a tested result and no support for the choice.'
   - 'Assumed: an electrode carries a spike in an average when its negative peak passes six times the expected
     noise of the average (CONSTITUENTS b). The paper judged this by eye and prints no map for these signals.'
   - A signal is left out of a condition when its pair co-occurs fewer than 12 times there, the code's
@@ -479,6 +555,8 @@ outcomes:
   - One array at 30, 33 and 36 C, where the paper has several at 30 to 38 C in steps of 2.
   - The only 30 C recording is the control, so its point is zero by construction. The fit without it is
     shown.
+  - Fits with each peak looked for within 0.25, 0.5 or 1.0 ms of its control time are variants of this
+    attempt. A narrow window limits how far a latency can change, so it pulls slopes towards zero.
 - claim: fig5-axon-morphology
   outcome: blocked
   blocked_by: data_missing
@@ -500,8 +578,9 @@ outcomes:
   deviations:
   - 'Assumed: signals are found by the rule adapted from the code''s tagger (FIND), since the paper found
     them by eye in a viewer. FIND (b), an index electrode with the electrodes it leads, is adopted where
-    the readings disagree, because its mean of 3.3 electrodes per signal is near the 4.1 of Figure 2B,
-    while FIND (a) chains up to 88 electrodes into one signal.'
+    the readings disagree, because it has the form of the paper''s signals, a first electrode around which
+    the others are measured, while FIND (a) chains up to 88 electrodes with no common index. Its closeness
+    to the 4.1 electrodes of Figure 2B is a tested result and no support for the choice.'
   - 'Assumed: an electrode carries a spike in an average when its negative peak passes six times the expected
     noise of the average (CONSTITUENTS b). The paper judged this by eye and prints no map for these signals.'
   - A signal is left out of a condition when its pair co-occurs fewer than 12 times there, the code's
@@ -549,8 +628,9 @@ outcomes:
   deviations:
   - 'Assumed: signals are found by the rule adapted from the code''s tagger (FIND), since the paper found
     them by eye in a viewer. FIND (b), an index electrode with the electrodes it leads, is adopted where
-    the readings disagree, because its mean of 3.3 electrodes per signal is near the 4.1 of Figure 2B,
-    while FIND (a) chains up to 88 electrodes into one signal.'
+    the readings disagree, because it has the form of the paper''s signals, a first electrode around which
+    the others are measured, while FIND (a) chains up to 88 electrodes with no common index. Its closeness
+    to the 4.1 electrodes of Figure 2B is a tested result and no support for the choice.'
   - One array; the paper has 19 neurons.
 - claim: ttx-20nm-silences
   outcome: blocked
@@ -580,23 +660,30 @@ outcomes:
   - 0.59
   notes: 'By the criterion''s readings the mean slopes are 0.231, 0.525, 0.391 and 0.590 (second control,
     3, 5 and 10 nM) under FIND (b), positive and not ordered by dose, and no concentration differs from
-    control (ANOVA p = 0.32). As in fig4c-five-percent-per-degree, the rule for constituents fails here
-    even between two controls. In variants that resist outliers the paper''s effect is visible in the
-    medians. The 12 signals of the archive''s description, with stable peaks and an outlier-resistant
-    slope, have medians of -0.008, -0.127, -0.201 and -0.346, against the paper''s means of 0.01, -0.14,
-    -0.21 and -0.39. Question for the paper''s authors: by what rule were signals enumerated, and which
-    averaged electrodes counted as carrying a spike?'
+    control (ANOVA p = 0.32). As in fig4c-five-percent-per-degree, this reflects the assumed rule for
+    constituents at least as much as the paper''s claim, since the rule fails even between two controls,
+    where 26 of 380 latencies change by more than 0.5 ms. In 10 nM it is 55 of 265. Looking for each peak
+    within 0.5 ms of its control time gives 0.001, -0.017, -0.058 and -0.093 under FIND (b), and within
+    0.25 ms -0.013, -0.101, -0.122 and -0.119. These are flat between controls and negative in TTX, but
+    smaller than the paper''s, partly because a narrow window cuts off long delays. The 12 signals of
+    the archive''s description, with stable peaks and an outlier-resistant slope, have medians of -0.008,
+    -0.127, -0.201 and -0.346, against the paper''s means of 0.01, -0.14, -0.21 and -0.39. All of these
+    are variants and do not decide the outcome. Question for the paper''s authors: by what rule were signals
+    enumerated, and which averaged electrodes counted as carrying a spike?'
   assumed: true
   deviations:
   - 'Assumed: signals are found by the rule adapted from the code''s tagger (FIND), since the paper found
     them by eye in a viewer. FIND (b), an index electrode with the electrodes it leads, is adopted where
-    the readings disagree, because its mean of 3.3 electrodes per signal is near the 4.1 of Figure 2B,
-    while FIND (a) chains up to 88 electrodes into one signal.'
+    the readings disagree, because it has the form of the paper''s signals, a first electrode around which
+    the others are measured, while FIND (a) chains up to 88 electrodes with no common index. Its closeness
+    to the 4.1 electrodes of Figure 2B is a tested result and no support for the choice.'
   - 'Assumed: an electrode carries a spike in an average when its negative peak passes six times the expected
     noise of the average (CONSTITUENTS b). The paper judged this by eye and prints no map for these signals.'
   - A signal is left out of a condition when its pair co-occurs fewer than 12 times there, the code's
     minimum for a pair.
   - One array, where the paper's signals may come from two.
+  - Fits with each peak looked for within 0.25, 0.5 or 1.0 ms of its control time are variants of this
+    attempt. A narrow window limits how far a latency can change, so it pulls slopes towards zero.
 - claim: ttx-temperature-sensitivity-unchanged
   outcome: blocked
   blocked_by: data_missing
@@ -620,22 +707,27 @@ outcomes:
     peak time; the paper gives no window.
   - Electrodes of one signal are treated as independent in the test.
 - claim: fig7b-stable-electrodes
-  outcome: partially_reproduced
+  outcome: not_reproduced
   notebook: reproduce_tovar_2018.ipynb
   output: claim:fig7b-stable-electrodes
   notes: K5 and F3 are stable from the first to the last recording (-0.02% and +0.5%), while E2 falls
-    by 56% and H4 changes by 31%, as the paper's examples have it. By the rule taken from those examples
-    only 2 of 15 electrodes are stable, not most. A wider bound changes this; 7 of 15 change by less than
-    20% and 12 of 15 by less than 35%. The criterion has two conditions and one of them holds.
+    by 56% and H4 changes by 31%, as the paper's examples have it. But the finding is about most electrodes,
+    and by the rule taken from those examples only 2 of 15 are stable, K5 and F3 themselves. The criterion
+    names no partial result. The rule is harsh here, since K5 and F3 happen to end where they began. With
+    the largest change of K5 and F3 in either later recording as the bound (20.1%), 7 of 15 electrodes
+    are within it from first to last and 6 in both recordings, still not most. Only a wider bound gives
+    a majority, 12 of 15 within 35%. The three recordings span 15 h by the files' own times, not 25.
   deviations:
   - The recording described as hour 25 starts 15.0 h after the first by the files' own times.
+  - The criterion names no partial result, so failing one of its two conditions is taken as not reproduced.
 - claim: fig7b-emergence-and-elimination
   outcome: reproduced
   notebook: reproduce_tovar_2018.ipynb
   output: claim:fig7b-emergence-and-elimination
   notes: At H4 the voltage 0.35 ms after K5, the time of its later negative peak, goes from +3.76 uV to
     +0.18 and then -5.45 uV over the three recordings, while the negative peak at E2 shrinks from 8.29
-    to 6.03 and 3.62 uV. The stored voltage gives the same.
+    to 6.03 and 3.62 uV. The stored voltage gives the same. The three recordings span 15 h by the files'
+    own times.
   deviations:
   - Three of the paper's time points are deposited. The last, described as hour 25, starts 15.0 h after
     the first by the files' own times.
@@ -644,28 +736,33 @@ outcomes:
   notebook: reproduce_tovar_2018.ipynb
   output: claim:fig7b-components-differ
   notes: At E2 the positive and negative components shrink alike, by 55.5% and 56.3%. At H4 the negative
-    peak grows by 31.5% while the positive one shrinks by 42.8%, less than either component at E2. The
-    comparison the criterion sets holds, also in the stored voltage, but the positive component at H4
-    did not stay unchanged as the statement says.
+    peak grows by 31.5% while the positive one shrinks by 42.8%, less than either component at E2. H4's
+    negative peak moves from 0.70 to 0.35 ms, so these positive peaks come from windows of different length;
+    in one window for both recordings the positive peak shrinks by 33.8%. The comparison the criterion
+    sets holds either way, also in the stored voltage, but the positive component at H4 did not stay unchanged
+    as the statement says. The recordings are 15 h apart by the files' own times.
   deviations:
   - The negative peak at H4 in the first recording comes at 0.7 ms and in the last at 0.35 ms, so they
     are not the same peak.
+  - The recording described as hour 25 starts 15.0 h after the first by the files' own times.
 - claim: fig7e-expansion-contraction
-  outcome: partially_reproduced
+  outcome: not_reproduced
   notebook: reproduce_tovar_2018.ipynb
   output: claim:fig7e-expansion-contraction
   notes: 'The electrodes with a spike rise from 27 at 11 DIV to 41, 43 and 44 at 17, 20 and 21 DIV, but
-    stay at 44 at 26 DIV, so the count does not fall again. Electrodes are gained and lost between all
-    successive days (4 lost and 4 gained in the last step), so parts of the arbor do contract. The late
-    fall appears weakly with 100 events averaged (38 to 35) and more clearly when small peaks are left
-    out (at least 5 uV, 28 to 23). 63 of the 65 electrodes in the paper''s three maps pass. Question for
-    the paper''s authors: by what rule were signals enumerated, and which averaged electrodes counted
-    as carrying a spike?'
+    stay at 44 at 26 DIV. The criterion asks for a fall by then and names no partial result. The other
+    conditions hold. The count expands, and electrodes are gained and lost between all successive days
+    (4 lost and 4 gained in the last step). Whether the count falls at the end depends on the smallest
+    peaks. It does with 100 events averaged (38 to 35), with peaks stable between halves of the events
+    (42 to 40), and most clearly when small peaks are left out (at least 5 uV, 28 to 23). 63 of the 65
+    electrodes in the paper''s three maps pass. Question for the paper''s authors: by what rule were signals
+    enumerated, and which averaged electrodes counted as carrying a spike?'
   assumed: true
   deviations:
   - 'Assumed: an electrode carries a spike in an average when its negative peak passes six times the expected
     noise of the average (CONSTITUENTS b). The paper judged this by eye and prints no map for these signals.'
-  - 'The criterion''s conditions hold in part: the rise and the gains and losses, not the fall.'
+  - The criterion names no partial result, so failing the late fall is taken as not reproduced, although
+    the rise and the gains and losses hold.
 - claim: fig7f-signal-lifetimes
   outcome: not_reproduced
   notebook: reproduce_tovar_2018.ipynb
@@ -674,45 +771,57 @@ outcomes:
   - 0.0
   - 75.0
   notes: 'No signal is found on all seven days, and 75.0 to 80.0% are found on one day only, under every
-    combination of the readings; the paper has 26.5% and 25.0%. The matching rule is the likely cause.
-    D6 with D5, the paper''s own example, co-occurs 687 to 3,863 times on every day, yet no signal is
-    matched across all seven. When each top pair is only asked to be a propagation pair on each day, 2
-    of 37 last throughout and 21 of 37 (57%) one day. Question for the paper''s authors: by what rule
-    were signals enumerated, and which averaged electrodes counted as carrying a spike?'
+    combination of the readings; the paper has 26.5% and 25.0%. This is one of the paper''s four arrays.
+    Part of the difference comes from FIND. On 35 of the 210 days on which a signal of FIND (b), match
+    (b), is not found, its pair still passes as a propagation pair but is grouped otherwise. D6 with D5,
+    the paper''s own example, is such a case. It co-occurs 687 to 3,863 times and passes on every day,
+    but from 17 DIV on D5 is grouped with other electrodes. On most of the missing days (130 of 210) an
+    electrode of the pair has fewer than 15 spikes, so the signal is gone and not missed by the grouping.
+    Counting every day on which the pair passes, 2 of 37 last throughout and 21 of 37 (57%) one day, still
+    far from the paper. Question for the paper''s authors: by what rule were signals enumerated, and which
+    averaged electrodes counted as carrying a spike?'
   assumed: true
   deviations:
   - 'Assumed: signals are found by the rule adapted from the code''s tagger (FIND), since the paper found
     them by eye in a viewer. FIND (b), an index electrode with the electrodes it leads, is adopted where
-    the readings disagree, because its mean of 3.3 electrodes per signal is near the 4.1 of Figure 2B,
-    while FIND (a) chains up to 88 electrodes into one signal.'
+    the readings disagree, because it has the form of the paper''s signals, a first electrode around which
+    the others are measured, while FIND (a) chains up to 88 electrodes with no common index. Its closeness
+    to the 4.1 electrodes of Figure 2B is a tested result and no support for the choice.'
   - One of the paper's four arrays, with 32 signals under FIND (b) and match (a).
 - claim: lost-signals-do-not-return
   outcome: not_reproduced
   notebook: reproduce_tovar_2018.ipynb
   output: claim:lost-signals-do-not-return
   notes: 'Signals return after a missing day under every combination of the readings, 4 of 32 and 5 of
-    37 under FIND (b) and 3 of 20 and 4 of 19 under FIND (a). Following top pairs as propagation pairs
-    also shows returns (9 of 37). A signal missed by the detection rule on one day counts as a return
-    here, so this does not show that signals come back after being lost. Question for the paper''s authors:
-    by what rule were signals enumerated, and which averaged electrodes counted as carrying a spike?'
+    37 under FIND (b) and 3 of 20 and 4 of 19 under FIND (a). In most of these the pair still passed as
+    a propagation pair on the missing day and was only grouped otherwise, so nothing was lost. One or
+    two signals under each combination were absent on a day when an electrode had fewer than 15 spikes,
+    and were found again later. E10 with F10 is one, with 281 co-occurrences at 17 DIV, 1 at 20, 123 at
+    21 and 942 at 26. Following top pairs as propagation pairs also shows returns (9 of 37). This is one
+    array of four. Question for the paper''s authors: by what rule were signals enumerated, and which
+    averaged electrodes counted as carrying a spike?'
   assumed: true
   deviations:
   - 'Assumed: signals are found by the rule adapted from the code''s tagger (FIND), since the paper found
     them by eye in a viewer. FIND (b), an index electrode with the electrodes it leads, is adopted where
-    the readings disagree, because its mean of 3.3 electrodes per signal is near the 4.1 of Figure 2B,
-    while FIND (a) chains up to 88 electrodes into one signal.'
+    the readings disagree, because it has the form of the paper''s signals, a first electrode around which
+    the others are measured, while FIND (a) chains up to 88 electrodes with no common index. Its closeness
+    to the 4.1 electrodes of Figure 2B is a tested result and no support for the choice.'
   - One of the paper's four arrays.
 - claim: fig7c-d6-always-first
   outcome: reproduced
   notebook: reproduce_tovar_2018.ipynb
   output: claim:fig7c-d6-always-first
   notes: Among the electrodes of the paper's maps D6 has the earliest peak at 11, 17 and 26 DIV, ahead
-    of E6 by 0.01 to 0.03 ms. By rule (b), which covers all seven days, it is first on 11, 13, 15 and
-    26 DIV; on 17, 20 and 21 DIV one to three electrodes with peaks of 2 to 5 uV come before it.
+    of E6 by 0.01 to 0.03 ms, less than one sample. Taking the 34 electrodes of the three maps together
+    on every day, D6 is also first at 13, 15 and 21 DIV, but at 20 DIV a peak of 4.8 uV at D2 comes 0.52
+    ms before it. By rule (b), which covers all seven days, it is first on 11, 13, 15 and 26 DIV; on 17,
+    20 and 21 DIV one to three electrodes with peaks of 2 to 5 uV come before it.
   deviations:
   - CONSTITUENTS reading (a), the electrodes filled in the paper's map, decides, as the criterion allows
     either reading. Reading (b) is shown.
   - Maps exist for three of the seven days, so the outcome rests on those.
+  - The electrodes of the three printed maps taken together on every day are a variant of this attempt.
 - claim: fig7d-d6-amplitude-increase
   outcome: reproduced
   notebook: reproduce_tovar_2018.ipynb
@@ -814,7 +923,8 @@ findings:
   about: paper
   statement: 'The paper does not say how an electrode was judged to carry a spike in an averaged signal.
     A rule of six times the expected noise finds all or nearly all of the electrodes in the paper''s maps,
-    but also 36 to 42 others in the example of Figure 3A, and fits over them fail. Question for the authors:
+    but also 36 to 42 others in the example of Figure 3A, and fits over them fail, because the lowest
+    point of the 5-ms window moves from one dip to another between recordings. Question for the authors:
     which electrodes were counted and fitted (an amplitude, a shape, a limit on latency), and were outlying
     points left out of the fits of Figures 4C and 6F?'
 - kind: methods_unavailable
@@ -841,3 +951,410 @@ findings:
     Results and below 0.0005 in the legend; 70.4% is not a whole number of 28 groups; the r2 of Figure
     4C is 0.98 in the Results and 0.998 in the legend; Figure 7F shows 19 signals at 15 days where the
     Results give 18; the Results cite a Figure 3E that does not exist.
+verifications:
+- date: '2026-12-22'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 1. The first executed notebook with the conclusion cells and the summary removed, the
+    helper module mea.py and the claims file, with the paper's full text. The verifier ran mea.py on synthetic
+    data and checked the archive's file list and the linked mea-tools commit. It had no attempt record.
+    Its report is transcripts/tovar-2018/verifier-1-report.md. Its request on raw loading is met by a
+    comparison of the decoder with a plain h5py read of three blocks of every file (identical in all 23),
+    and its request on the pair chosen from the paper alone by printing the partner for each experiment.
+    It is the pair already used for B7, G5, K5 and D6; for D9 it is E9, where the paper itself names F9.
+  results:
+  - claim: propagation-signals-in-every-recording
+    agrees: true
+    outcome: reproduced
+    reason: FIND (b) finds at least 5 signals in all 23 recordings. FIND (a) finds only 1 in three of
+      them.
+    response: No change of outcome. The reason for adopting FIND (b) elsewhere is rewritten (see fig2b-electrodes-per-signal).
+  - claim: fig1b-cooccurrence-count
+    agrees: true
+    outcome: not_reproduced
+    reason: Best count is 1526 (demo4, PAIR), 4 below the 1530 bound; all-six is 1044. The code's default
+      two-polarity detection gives 1898, so this is a near miss that depends on detection. (Problem 5)
+      Cell 15. PAIR was run only with F9 as reference. The archive's description lists the pair as F10
+      and F9. With a miss of 4 events, the reverse direction could change the outcome. (C) the count with
+      F10 as reference and F9 as test, for all three recordings.
+    response: The count with F10 as the reference is now printed for all three recordings. It is 192,
+      1,235 and 1,523, so the direction does not close the gap. Outcome unchanged.
+  - claim: fig1c-invariant-order
+    agrees: true
+    outcome: partially_reproduced
+    reason: The paper's order is the most frequent (92.2, 47.6, 80.8%), but exceptions occur under both
+      readings.
+    response: No change.
+  - claim: fig1c-first-electrode-waveform
+    agrees: true
+    outcome: partially_reproduced
+    reason: F9 has the smallest relative initial positive peak, but E7 has a larger negative peak than
+      F9 in all three recordings (stored-voltage demo2 by only 0.1 uV).
+    response: No change.
+  - claim: fig1c-f9-f10-offset
+    agrees: true
+    outcome: reproduced
+    reason: 0.264 to 0.325 ms.
+    response: No change.
+  - claim: fig1d-latency-range
+    agrees: true
+    outcome: reproduced
+    reason: 'demo4 mean is 1.098 ms, in the paper''s order. This is marginal: demo2 is 1.123, and all
+      medians and averages are 1.125 to 1.186, outside 0.9 to 1.1.'
+    response: No change.
+  - claim: fig1d-latency-cv
+    agrees: true
+    outcome: not_reproduced
+    reason: At most 2 of 5 CVs are in range, and 3 are needed for partial. Only a robust variant outside
+      the criterion fits (demo4, 5 of 5).
+    response: No change.
+  - claim: fig1d-next-occurrence-longer
+    agrees: true
+    outcome: reproduced
+    reason: Reading (a) ratios are all at least 15.6. Reading (b) fails.
+    response: No change.
+  - claim: consecutive-electrode-interval
+    agrees: true
+    outcome: reproduced
+    reason: 0.067 ms (a) and 0.134 ms (b), both inside 0.03 to 0.33.
+    response: Means by array added. Outcome unchanged.
+  - claim: fig1-example-velocity
+    agrees: true
+    outcome: reproduced
+    reason: 0.454 to 0.535 m/s. (Problem 9) Cells 5 and 6. All files name a 200-um array. The notebook
+      discloses this and reasonably uses 100 um, which matches the paper's 539 um. At 200 um, velocities
+      would double.
+    response: The result text now says that the velocities would double at the 200-um pitch the files
+      name. Outcome unchanged.
+  - claim: fig1e-first-electrode-largest
+    agrees: true
+    outcome: partially_reproduced
+    reason: FIND (b) gives 100% of 14 groups and FIND (a) 37.5% of 8; the target is 70.4 ± 7.04. The 100%
+      is biased by construction (B1). (Problem 1) mea.signals, reading (b); cells 42, 44, 46. The index
+      is the electrode with most co-occurring spikes, and only electrodes it leads are attached. Large
+      spikes are detected more often, so this favours a largest-first electrode. In my simulation, with
+      amplitude independent of position, the first electrode was truly largest in 23% of cases, but in
+      66% of FIND (b) signals with three or more electrodes. The 100% in cell 42 and the p values in cell
+      44 are therefore not independent evidence. The notebook does not say so. (C) the same tests with
+      groups formed without using spike count, for example with the index chosen as the earliest electrode.
+    response: Added groups formed without spike counts, with the index electrodes taken earliest first.
+      The first electrode is the largest in 12 of 24, or 9 of 21 with ties broken in the reverse order.
+      The text now says that the 100% under FIND (b) is not independent evidence. Outcome unchanged.
+  - claim: fig1f-first-electrode-peak-scaled
+    agrees: false
+    outcome: partially_reproduced
+    reason: FIND (b) meets the letter (1.0, all p < 0.0005) but is biased by construction (B1). Under
+      FIND (a) the first position is not highest (0.56 against 0.64, p 0.94). (Problem 1) mea.signals,
+      reading (b); cells 42, 44, 46. The index is the electrode with most co-occurring spikes, and only
+      electrodes it leads are attached. Large spikes are detected more often, so this favours a largest-first
+      electrode. In my simulation, with amplitude independent of position, the first electrode was truly
+      largest in 23% of cases, but in 66% of FIND (b) signals with three or more electrodes. The 100%
+      in cell 42 and the p values in cell 44 are therefore not independent evidence. The notebook does
+      not say so.
+    response: Changed from reproduced to partially reproduced. The pass under FIND (b) follows in part
+      from how that reading picks its first electrode. In groups formed without spike counts the first
+      position is the highest and within tolerance (0.80 and 0.82), but the comparison with the second
+      position does not pass (p = 0.47 and 0.054), which is the criterion's partial result.
+  - claim: fig1f-shallow-amplitude-decline
+    agrees: true
+    outcome: not_reproduced
+    reason: The fall is 63 to 68% (b) or 0 to 11% (a), against 36 to 44%.
+    response: Outcome unchanged. In the groups formed without spike counts the fall is 37.1 to 43.7%,
+      inside the tolerance, but 29.2 to 35.3% with ties broken in the reverse order. The notebook shows
+      both and lets neither decide.
+  - claim: fig2a-signals-per-recording
+    agrees: true
+    outcome: reproduced
+    reason: 'By the letter: FIND (a) is 4.105 against a bound of 4.1. FIND (b) is 13.2, and both detection
+      variants of (a) fail (4.05, 4.00). (Problem 2) Cell 0, choice of FIND (b). It is justified by its
+      closeness to the paper''s 4.1 electrodes, which is itself a tested result (fig2b). The same reading
+      overshoots signals per recording (13.2 against 7.5). fig2a passes only under (a) and fig2b only
+      under (b), so no single reading reproduces both. (Problem 10) UNIQUE, cells 34 to 67. The 19 "recordings"
+      come from six arrays, including repeated days, temperatures and TTX doses. Population SDs and p
+      values are pseudoreplicated. The mean of array means is 3.61 (a) or 15.29 (b), and both fail fig2a.'
+    response: The header, the result text and the summary now say that no one reading reproduces both
+      Figure 2A and Figure 2B, and that the recordings are not independent. The mean of the arrays' means
+      (3.61 and 15.29) is in the text. Outcome unchanged.
+  - claim: fig2b-electrodes-per-signal
+    agrees: true
+    outcome: reproduced
+    reason: FIND (b) gives 3.30. FIND (a) gives 12.6. (Problem 2) Cell 0, choice of FIND (b). It is justified
+      by its closeness to the paper's 4.1 electrodes, which is itself a tested result (fig2b). The same
+      reading overshoots signals per recording (13.2 against 7.5). fig2a passes only under (a) and fig2b
+      only under (b), so no single reading reproduces both.
+    response: FIND (b) is no longer justified by its closeness to 4.1. The stated reason is its form,
+      one index electrode and the electrodes that follow it, as the paper describes a signal. The header
+      calls the closeness a tested result. Outcome unchanged.
+  - claim: electrodes-affected-share
+    agrees: true
+    outcome: not_reproduced
+    reason: 43.1% and 36.2%, against 22.5 to 27.5%.
+    response: No change.
+  - claim: fig2c-share-per-electrode
+    agrees: true
+    outcome: blocked
+    reason: The recording is not identified, and no deposited file matches at H1 and J1.
+    response: No change.
+  - claim: spike-count-reduction
+    agrees: true
+    outcome: reproduced
+    reason: 58.4% (a), 30.6% (b), 46.6% (code), allowed 22.0 to 60.4.
+    response: Means by array added. Outcome unchanged.
+  - claim: doubled-spacing
+    agrees: true
+    outcome: partially_reproduced
+    reason: FIND (b) gives 23.2% on average and offsets of 7.1 to 42.9%, none in 27.7 to 33.9. The only
+      value in range is 2 of 6 signals at one offset under FIND (a).
+    response: No change.
+  - claim: ipsc-neurons
+    agrees: true
+    outcome: blocked
+    reason: No human recording is in the archive.
+    response: No change.
+  - claim: fig2d-firing-frequency
+    agrees: true
+    outcome: reproduced
+    reason: Means are 0.53 to 4.84 Hz. The bound (0.01 to 10.05) is almost uninformative.
+    response: Means by array added. Outcome unchanged.
+  - claim: fig2e-sorting-efficiency
+    agrees: true
+    outcome: partially_reproduced
+    reason: FIND (b) gives 61.6%, below 63 but over half. FIND (a) gives 66.0%, in range. (C) agreement
+      of the OPTICS port with the original code. I compared it by reading only; a side-by-side run on
+      one electrode would settle it.
+    response: The port is now run beside the code's own optics.py and skimage_sub.py, fetched at the pinned
+      commit, on 24 electrodes. The number of units is the same on all, every label on 18, and at least
+      99% of labels on the other 6. Outcome unchanged.
+  - claim: fig3a-cooccurrence-count
+    agrees: true
+    outcome: reproduced
+    reason: avg1 has 2014 in 180 s.
+    response: No change.
+  - claim: fig3a-averaging-reveals-electrodes
+    agrees: true
+    outcome: partially_reproduced
+    reason: E7 and E9 are also above threshold, and 48 to 54 further electrodes pass instead of 14. All
+      16 map electrodes pass. (Problem 12) Claims file, fig3a-averaging-reveals-electrodes. The paper
+      says D9 and F9 alone were superthreshold *before* averaging. The criterion tests the *averaged*
+      peak against the threshold. The count of extra electrodes would still give partial.
+    response: Added the test before averaging. E7 and E9 have detected spikes in 69 to 86% of the averaged
+      events, so the answer is the same. The point on the claims file is put to a reader in questions/tovar-2018.yaml.
+      Outcome unchanged.
+  - claim: averaging-expands-signals
+    agrees: true
+    outcome: partially_reproduced
+    reason: FIND (b) gives 3.30 and 32.3, the second above 27.6. FIND (a) gives 2.51 and 26.7, both in
+      range.
+    response: Means by array added. Outcome unchanged.
+  - claim: fig3c-latency-grows-with-distance
+    agrees: true
+    outcome: reproduced
+    reason: Slopes are positive in 63.0% (a) and 66.3% (b), and pooled slopes are positive. The relation
+      is very weak (pooled r 0.17 and 0.07). (Problem 11) Cell 63. Signals with fewer than three non-index
+      electrodes are dropped without being stated as an assumption.
+    response: The notebook now states the rule of three electrodes and prints how many signals it drops
+      (one under each reading), and it is a deviation. Fractions by array added. Outcome unchanged.
+  - claim: fig3c-mean-velocity
+    agrees: true
+    outcome: reproduced
+    reason: 'By the letter only: FIND (b), all signals, gives 0.80 m/s with SD 4.42. See B4. (Problem
+      4) Cell 65. Averaging inverse slopes that include near-zero and negative values is unstable. FIND
+      (b) gives 0.80 with one index choice and -0.02 with the other. The positive-slope means (2.31 and
+      2.02 for the main readings) are far out of range. The in-range value looks accidental.'
+    response: The result now reads reproduced by the letter only and calls the match accidental. The notebook
+      shows the mean with single signals and with the largest speeds left out (0.26 without the four largest)
+      and with index electrodes taken earliest first (-0.30). Outcome unchanged.
+  - claim: fig4b-control-slope-flat
+    agrees: true
+    outcome: blocked
+    reason: The archive has one 30 C recording. The within-recording proxy (0.0086, 0.0024) is flat but
+      not decisive.
+    response: No change.
+  - claim: fig4b-temperature-example
+    agrees: true
+    outcome: reproduced
+    reason: 'Map electrodes, parabola: 0.145 (17.0%) and 0.246 (32.6%).'
+    response: No change.
+  - claim: fig4b-linear-fits
+    agrees: true
+    outcome: reproduced
+    reason: r2 is 0.985 and 0.977 with map electrodes.
+    response: No change.
+  - claim: fig4c-temperature-resolved
+    agrees: true
+    outcome: blocked
+    reason: No recordings 2 C apart.
+    response: No change.
+  - claim: fig4c-five-percent-per-degree
+    agrees: true
+    outcome: not_reproduced
+    reason: 'The criterion''s readings give -66.3 and 1.70% per C. Only a non-criterion variant (listed
+      pairs, Theil-Sen) fits, at 5.59. (Problem 3) CONSTITUENTS (b), mea.read_average; cells 59, 61, 63,
+      70, 74, 77, 79, 94. The rule admits many tiny deflections: in avg1, 42 electrodes outside the map
+      pass, with a median of 1.22 uV. read_average takes the minimum anywhere in the 5-ms window, so peaks
+      can jump between recordings. Pure noise gave no false positives in my test, so these are probably
+      real but unrelated or correlated activity. In the worked examples, map electrodes match the paper
+      closely while this rule gives r2 of 0.29 to 0.48 for temperature and positive slopes in TTX. The
+      failures of fig4c-five-percent and fig6f therefore reflect this assumed rule at least as much as
+      the paper''s claim. The conclusions should say so. (C) per-signal slopes with electrode lists and
+      fit plots, to separate mislocated peaks from real changes. Restricting peaks to a window around
+      the control latency would help.'
+    response: Added a table of every signal's fit with its electrodes, plots of the fits, and variants
+      with peaks restricted to a window around the control latency. At 36 C, 70 of 500 latencies jump
+      by more than 0.5 ms, at least one in every signal. With peaks within 0.5 ms the slope is 3.95% per
+      degree. The text says that the failure reflects the assumed rule at least as much as the claim.
+      Outcome unchanged, as the criterion's readings fail.
+  - claim: fig5-axon-morphology
+    agrees: true
+    outcome: blocked
+    reason: No image is deposited.
+    response: No change.
+  - claim: fig6c-ttx-amplitude-unchanged
+    agrees: true
+    outcome: reproduced
+    reason: ANOVA p is at least 0.84 in both classes and both readings. The 10 nM ratios (0.965 and 1.071
+      for FIND b) are in tolerance.
+    response: No change.
+  - claim: ttx-array-isi
+    agrees: true
+    outcome: reproduced
+    reason: 'Pooled intervals: 79.5 ms (second control), 21.7 ms (5 nM), 19.0 ms (10 nM). The first control
+      (104.9 ms) matches neither culture.'
+    response: No change.
+  - claim: ttx-burstiness-index
+    agrees: true
+    outcome: blocked
+    reason: Control and 10 nM files for one culture exist, but I also could not find the formula or weights.
+    response: No change.
+  - claim: ttx-single-neuron-isi
+    agrees: true
+    outcome: partially_reproduced
+    reason: The average falls in both doses, but FIND (b) gives 94.7 and 80.7 ms, outside tolerance, and
+      control (1643 or 1365 ms) is also outside.
+    response: No change.
+  - claim: ttx-20nm-silences
+    agrees: true
+    outcome: blocked
+    reason: No 20 nM file.
+    response: No change.
+  - claim: fig6de-ttx-example
+    agrees: true
+    outcome: reproduced
+    reason: Map slopes are -0.141, -0.230 and -0.403. G5 to F8 goes from 0.643 to 0.899 ms.
+    response: No change.
+  - claim: fig6f-ttx-slows-propagation
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Mean TTX slopes are positive under both criterion readings (b: 0.525, 0.391, 0.590). (Problem
+      3) CONSTITUENTS (b), mea.read_average; cells 59, 61, 63, 70, 74, 77, 79, 94. The rule admits many
+      tiny deflections: in avg1, 42 electrodes outside the map pass, with a median of 1.22 uV. read_average
+      takes the minimum anywhere in the 5-ms window, so peaks can jump between recordings. Pure noise
+      gave no false positives in my test, so these are probably real but unrelated or correlated activity.
+      In the worked examples, map electrodes match the paper closely while this rule gives r2 of 0.29
+      to 0.48 for temperature and positive slopes in TTX. The failures of fig4c-five-percent and fig6f
+      therefore reflect this assumed rule at least as much as the paper''s claim. The conclusions should
+      say so.'
+    response: The same table, plots and window variants were added. With peaks within 0.25 ms the mean
+      slopes are -0.013, -0.101, -0.122 and -0.119. The text says that the failure reflects the assumed
+      rule at least as much as the claim. Outcome unchanged, as the criterion's readings fail.
+  - claim: ttx-temperature-sensitivity-unchanged
+    agrees: true
+    outcome: blocked
+    reason: No 6 nM or TTX temperature series.
+    response: No change.
+  - claim: detection-falls-with-amplitude
+    agrees: true
+    outcome: reproduced
+    reason: Spearman rho is 0.45 and 0.46. Median probability is 0.05 below threshold and 0.92 above (b).
+    response: No change.
+  - claim: fig7b-stable-electrodes
+    agrees: false
+    outcome: not_reproduced
+    reason: 'Only 2 of 15 electrodes are within the K5/F3 bound (0.5%), and those two are K5 and F3. The
+      bound is degenerate: 12 of 15 are within 35%. (Problem 8) Cells 7 and 8. The "hour 25" file starts
+      15.0 h after hour 0. The notebook discloses this. The fig7b outcomes should be worded as covering
+      about 15 h by file time; the paper itself mentions both 25 h and 14 h. (Problem 13) Claims file,
+      fig7b-stable-electrodes. The K5/F3 bound can collapse to almost zero, as it did here, so failure
+      says little about stability. The criterion was applied correctly.'
+    response: Changed from partially reproduced to not reproduced. The finding is about most electrodes,
+      and the criterion names no partial result. A less degenerate bound, the largest change of K5 and
+      F3 in either later recording (20.1%), was added and still gives no majority (7 of 15). The text
+      says that the recordings span 15 h. The bound is not asked of a reader, since the report says the
+      criterion was applied correctly and names no misreading of the paper.
+  - claim: fig7b-emergence-and-elimination
+    agrees: true
+    outcome: reproduced
+    reason: H4 goes 3.76, 0.18, -5.45 uV. E2 goes 8.29, 6.03, 3.62 uV.
+    response: The text now says that the recordings span 15 h by the files' own times (problem 8). Outcome
+      unchanged.
+  - claim: fig7b-components-differ
+    agrees: true
+    outcome: reproduced
+    reason: 'By the letter: E2 components fall 55.5% and 56.3%. H4''s positive peak falls 42.8%, which
+      is hardly "unchanged" (B7). (Problem 7) Cell 92. H4''s "positive before" peak is measured before
+      a negative peak that moves from 0.70 to 0.35 ms, so the first and last values cover different windows.'
+    response: Added the positive peak at H4 in one window for both recordings. It falls by 33.8%, still
+      less than either component at E2. The text says that the recordings are 15 h apart. Outcome unchanged.
+  - claim: fig7e-expansion-contraction
+    agrees: false
+    outcome: not_reproduced
+    reason: Counts are 27, 31, 39, 41, 43, 44, 44, so there is no fall by 26 DIV. Expansion, gains and
+      losses hold, and variants (100 averaged, at least 5 uV) do show a fall.
+    response: Changed from partially reproduced to not reproduced. The criterion asks for a fall by 26
+      DIV and names no partial result. The parts that hold and the variants that show a fall stay in the
+      text.
+  - claim: fig7f-signal-lifetimes
+    agrees: true
+    outcome: not_reproduced
+    reason: No signal lasts all seven days, and 75 to 80% last one day. (Problem 6) Cells 106 and 108.
+      Lifetimes rest on one of the paper's four arrays and on automatic re-detection. The D6/D5 pair has
+      687 to 3863 co-occurrences on every day, yet no signal is found on all seven days. The failures
+      partly measure instability of FIND, not loss of signals. (C) for each signal and day, the co-occurrence
+      count and the FIND rule that failed. This would separate lost signals from missed detections.
+    response: Added, for each signal and day, the co-occurrences and the rule that failed. On 35 of 210
+      missing days (FIND b, match b) the pair still passes and was grouped otherwise, as D5 with D6 from
+      17 DIV on. On 130 an electrode had fewer than 15 spikes. Counting the days on which the pair passes,
+      2 of 37 last throughout and 21 of 37 one day. The text separates the two causes and drops the statement
+      that the matching rule is the likely one. Outcome unchanged.
+  - claim: lost-signals-do-not-return
+    agrees: true
+    outcome: not_reproduced
+    reason: 3 to 5 signals return after a gap in every combination. (Problem 6) Cells 106 and 108. Lifetimes
+      rest on one of the paper's four arrays and on automatic re-detection. The D6/D5 pair has 687 to
+      3863 co-occurrences on every day, yet no signal is found on all seven days. The failures partly
+      measure instability of FIND, not loss of signals.
+    response: The rule that failed is now given for each missing day of the signals that return. Most
+      were only grouped otherwise; one or two under each combination had an electrode with fewer than
+      15 spikes on a missing day and came back. Outcome unchanged.
+  - claim: fig7c-d6-always-first
+    agrees: true
+    outcome: reproduced
+    reason: D6 is earliest among map electrodes on all three mapped days, by only 0.013 to 0.032 ms over
+      E6. Reading (b) fails at 17, 20 and 21 DIV. (C) map-based latencies at 13, 15, 20 and 21 DIV, using
+      the union of the three maps.
+    response: Added the 34 electrodes of the three maps together on all seven days. D6 is first at 13,
+      15 and 21 DIV too, but at 20 DIV D2 comes 0.52 ms before it (4.8 uV). The outcome rests on the three
+      mapped days, as before.
+  - claim: fig7d-d6-amplitude-increase
+    agrees: true
+    outcome: reproduced
+    reason: 57.1 uV at 11 DIV, 97.1 at 26, and higher on every later day. The relative positive peak is
+      at most 0.065.
+    response: No change.
+  - claim: fig7g-d6-spike-narrows
+    agrees: true
+    outcome: reproduced
+    reason: 0.60, 0.30 and 0.20 ms at 11, 17 and 26 DIV.
+    response: No change.
+  - claim: fig7h-latency-falls-then-rises
+    agrees: true
+    outcome: reproduced
+    reason: All three electrodes do so, but C8 rises only 0.005 ms from 17 to 26 DIV (0.040 ms at its
+      highest).
+    response: No change.
+  - claim: fig7h-f11-stable
+    agrees: true
+    outcome: reproduced
+    reason: After 17 DIV, F11's relative range (0.082) is the smallest. Over all days with a spike, C8's
+      is smaller (0.289 against 0.304).
+    response: No change.

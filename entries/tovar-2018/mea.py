@@ -19,7 +19,8 @@ Where the parameters come from (names as in the opening comment of claims/tovar-
 Choices of this module (not in the paper), each an assumption stated in the attempt record:
 - an electrode's latency within a signal of reading (a) is its mean spike time over the events of the
   signal's top pair, using its spike nearest the reference spike within the 5-ms averaging window;
-- an electrode enters a fit of latency change only if it passes CONSTITUENTS in both recordings.
+- an electrode enters a fit of latency change only if it passes CONSTITUENTS in both recordings;
+- a fit of latency on distance needs at least three electrodes besides the index.
 Standard choice that cannot change a result: windows are centred on the sample nearest the spike.
 """
 
@@ -144,6 +145,20 @@ def load(name):
     if not np.array_equal(order, np.arange(n_el)):
         out = out[order]
     return labels[order], out, float(conv)
+
+
+def check_starts(n):
+    """First samples of the blocks that `plain_blocks` reads again: the start, the middle, the end."""
+    return 0, n // 2, n - 1000
+
+
+def plain_blocks(name):
+    """The blocks of `check_starts` as h5py itself decodes them, electrodes in the order of `load`."""
+    with h5py.File(fsspec.open(url(name), block_size=2**20).open(), "r") as f:
+        labels = [x.decode() for x in f[STREAM + "InfoChannel"][:]["Label"]]
+        order = sorted(range(len(labels)), key=lambda i: (labels[i][0], int(labels[i][1:])))
+        d = f[STREAM + "ChannelData"]
+        return {k: d[:, k:k + 1000][order] for k in check_starts(d.shape[1])}
 
 
 def bandpass(raw, conv):
@@ -294,7 +309,14 @@ def paired_times(times, ref, test):
 
 
 def signals(pairs, times, reading):
-    """FIND, second part. A signal is a dict: electrodes in order of latency, top pair, latencies."""
+    """FIND, second part. A signal is a dict: electrodes in order of latency, top pair, latencies.
+
+    Readings "a" and "b" are those of the claims file. "e" is a variant of (b) that does not use spike
+    counts: the next index is the electrode that the fewest unused electrodes lead (none, unless the
+    pairs form a loop), ties in the order of the labels, or in the reverse order for "r". It follows the Discussion ("The earliest
+    propagation signal eAP is the index") and is not biased towards large spikes, which are detected
+    more often and so have higher counts.
+    """
     out = []
     if len(pairs) == 0:
         return out
@@ -326,29 +348,44 @@ def signals(pairs, times, reading):
             out.append(dict(electrodes=keep + missing, lat=np.array([lat[e] - t0 for e in keep + missing]),
                             top=(ref, test), n=int(top.n), pairs=p[["a", "b"]].values))
         return out
-    # reading (b): from the electrode with most co-occurring spikes down
-    count = {}
-    for e in set(pairs.a) | set(pairs.b):
-        hit = np.zeros(len(times[e]), bool)
-        for a, b in pairs.loc[(pairs.a == e) | (pairs.b == e), ["a", "b"]].values:
-            ia, ib = _two_spike_events(times[a], times[b], TAG)
-            hit[ia if a == e else ib] = True
-        count[e] = hit.sum()
-    used = set()
-    for e in sorted(count, key=lambda e: (-count[e], e)):
-        if e in used:
-            continue
+    led_by = {}  # electrode: the electrodes that lead it
+    for a, b, lat in zip(pairs.a, pairs.b, pairs.lat):
+        if lat != 0:
+            led_by.setdefault(b if lat > 0 else a, set()).add(a if lat > 0 else b)
+    used, tried = set(), set()
+
+    def take(e):
         fwd = pairs[(pairs.a == e) & (pairs.lat > 0)].rename(columns={"b": "o"})[["o", "lat", "n"]]
         rev = pairs[(pairs.b == e) & (pairs.lat < 0)].rename(columns={"a": "o"})[["o", "lat", "n"]]
         led = pd.concat([fwd, rev.assign(lat=-rev.lat)])
         led = led[~led.o.isin(used)].sort_values("lat")
         if len(led) == 0:
-            continue
+            return
         o = led.o.astype(int).tolist()
         used.update([e] + o)
         top = int(led.loc[led.n == led.n.max(), "o"].iloc[0])
         out.append(dict(electrodes=[e] + o, lat=np.r_[0.0, led.lat.values], top=(e, top), n=int(led.n.max()),
                         pairs=np.array([[min(e, x), max(e, x)] for x in o])))
+
+    every = {int(e) for e in set(pairs.a) | set(pairs.b)}
+    if reading in "er":
+        sign = 1 if reading == "e" else -1
+        while left := every - used - tried:
+            e = min(left, key=lambda e: (len(led_by.get(e, set()) - used - tried), sign * e))
+            tried.add(e)
+            take(e)
+        return out
+    # reading (b): from the electrode with most co-occurring spikes down
+    count = {}
+    for e in every:
+        hit = np.zeros(len(times[e]), bool)
+        for a, b in pairs.loc[(pairs.a == e) | (pairs.b == e), ["a", "b"]].values:
+            ia, ib = _two_spike_events(times[a], times[b], TAG)
+            hit[ia if a == e else ib] = True
+        count[e] = hit.sum()
+    for e in sorted(count, key=lambda e: (-count[e], e)):
+        if e not in used:
+            take(e)
     return out
 
 
@@ -393,10 +430,17 @@ def average(volt, conv, events, limit=200):
     return acc * conv / max(len(i), 1), len(i)
 
 
-def read_average(avg, noise, n):
+def read_average(avg, noise, n, around=None, width=0.5):
     """Per electrode of an average: negative peak (uV), its time by both readings (ms from the
-    reference spike), the positive peaks before and after it, and CONSTITUENTS (b)."""
-    i = avg[:, 2:-2].argmin(axis=1) + 2
+    reference spike), the positive peaks before and after it, and CONSTITUENTS (b).
+
+    The peak is the lowest sample of the 5-ms window. With `around` (ms per electrode) it is the lowest
+    within `width` ms of that time, a variant that keeps a peak from jumping to another dip."""
+    k = np.arange(avg.shape[1])
+    ok = np.broadcast_to((k >= 2) & (k < avg.shape[1] - 2), avg.shape)
+    if around is not None:
+        ok = ok & (np.abs((k - HALF) / FS * 1e3 - np.asarray(around)[:, None]) <= width)
+    i = np.where(ok, avg, np.inf).argmin(axis=1)
     amp = avg[np.arange(len(avg)), i]
     fit = np.array([float(parabola(a, np.array(k), 2)) for a, k in zip(avg, i)])
     pre = np.array([max(a[:k].max(), 0) for a, k in zip(avg, i)])
@@ -435,13 +479,15 @@ def process(name, named=(), follow=(), maps=None, waveforms=False):
              amps=amps, raw=raw, filt=filt)
     r["check"] = dict(count_min=int(raw.min()), count_max=int(raw.max()),
                       flat=int((raw[:, ::100].std(axis=1) == 0).sum()), start=raw[:, :2000].copy(),
-                      railed=((raw == -32768) | (raw == 32767)).sum(axis=1))
+                      railed=((raw == -32768) | (raw == 32767)).sum(axis=1),
+                      blocks={k: raw[:, k:k + 1000].copy() for k in check_starts(raw.shape[1])})
     ix = {x: i for i, x in enumerate(labels)}
     r["pairs"] = pair_table(times)
-    r["signals"] = {k: signals(r["pairs"], times, k) for k in "ab"}
-    for k in "ab":
+    r["signals"] = {k: signals(r["pairs"], times, k) for k in "aber"}
+    for k in "aber":
         for s in r["signals"][k]:
-            s["avg"] = pair_average(r, *s["top"])
+            if k != "r" or len(s["electrodes"]) == 5:  # "r" is used for the groups of five only
+                s["avg"] = pair_average(r, *s["top"])
     r["named"] = {}
     for a, b, limit in named:
         r["named"][a, b, limit, "filtered"] = pair_average(r, ix[a], ix[b], limit)
@@ -627,16 +673,70 @@ def sort_units(waves):
     return extract(min(0.9 * min(vals) if vals else 0.5 * r[-1], 3000.0))
 
 
+# The paper's own sorting code, run beside `sort_units` as a check of the port
+
+CODE = "https://raw.githubusercontent.com/dbridges/mea-tools/047958363df9d02ac5c33d28d8f2835a001c27cb/pymea/"
+
+
+def original_sorter():
+    """sort_spikes of the code with its own optics.py and skimage_sub.py, fetched at the pinned commit.
+
+    Two repairs let them run on current packages: names that SciPy no longer re-exports from NumPy are
+    taken from NumPy, and single points are passed to the ball tree as one-row arrays. The principal
+    components use the exact solver, as scikit-learn's present default can be a random one. The body of
+    sort_spikes is repeated here, since pymea.py imports a compiled module. Returns a function of the
+    waveforms of one electrode, like `sort_units`."""
+    import types
+    from sklearn.decomposition import PCA
+    text = requests.get(CODE + "optics.py", timeout=60).text
+    text = re.sub(r"scipy\.(zeros|ones|inf|nan|array|iterable|maximum|minimum)\b", r"np.\1", text)
+    text = text.replace("class setOfObjects(BallTree):", """class OneRow(BallTree):
+    def query(self, x, k):
+        return BallTree.query(self, np.atleast_2d(x), int(k))
+
+    def query_radius(self, x, r, count_only):
+        return BallTree.query_radius(self, np.atleast_2d(x), r, count_only=bool(count_only))
+
+
+class setOfObjects(OneRow):""")
+    optics, peaks = types.ModuleType("optics"), types.ModuleType("skimage_sub")
+    exec(compile(text, "optics.py", "exec"), optics.__dict__)
+    exec(compile(requests.get(CODE + "skimage_sub.py", timeout=60).text, "skimage_sub.py", "exec"), peaks.__dict__)
+
+    def sort(waves):
+        opt = optics.OPTICS(300, 5)
+        opt.fit(PCA(n_components=2, svd_solver="full").fit_transform(waves @ _upsample_matrix()))
+        reach = opt._reachability[opt._ordered_list]
+        fin = reach[np.isfinite(reach)]
+        thr = 8.5 * stats.tstd(fin, (np.percentile(fin, 15), np.percentile(fin, 85))) + np.median(fin)
+        top = peaks.peak_local_max(reach, min_distance=4, threshold_abs=thr, threshold_rel=0).flatten()
+        split = np.where(np.diff(top) > 0.05 * len(reach))[0] + 1
+        vals = [np.max(x) for x in np.split(reach[top], split) if len(x) > 0]
+        opt.extract(0.9 * np.min(vals) if vals else 0.5 * reach[-1])
+        return opt.labels_
+    return sort
+
+
+def compare_sorters(waves):
+    """Units found by the code and by the port, the share of spikes labelled alike, for each electrode."""
+    sort = original_sorter()
+    out = []
+    for w in waves:
+        a, b = sort(w), sort_units(w)
+        out.append((len(w), len(set(a[a >= 0])), len(set(b[b >= 0])), float(np.mean(a == b))))
+    return out
+
+
 # Measures shared by several claims
 
 def index_of(rec):
     return {x: i for i, x in enumerate(rec["labels"])}
 
 
-def table(rec, average_record):
+def table(rec, average_record, around=None, width=0.5):
     """read_average of a stored average, with the electrodes' labels as index."""
     a = average_record
-    t = read_average(a["avg"].astype(float), rec["noise"], a["n"]).set_index(pd.Index(rec["labels"]))
+    t = read_average(a["avg"].astype(float), rec["noise"], a["n"], around, width).set_index(pd.Index(rec["labels"]))
     if "split" in a:  # variant of CONSTITUENTS (b): peak time equal to 0.1 ms in both halves of the events
         t["stable"] = t.spike & (a["split"] < 0.1)
     return t
