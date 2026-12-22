@@ -104,7 +104,8 @@ outcomes:
     MGV P20 0.24, A1 P40 0.19, A1 P50 -0.19) and in 3 with BF in kHz (ICC P30 0.47, MGV P20 0.22, A1 P40 0.18).
     The criterion asks for none, so it fails whatever the second variable would show. With a Bonferroni correction
     for 12 groups only ICC P30 in kHz stays below 0.05. The coefficients are small to moderate, and the criterion
-    does not test whether BF sampling explains the changes of CSI with age.
+    does not test whether BF sampling explains the changes of CSI with age. Without the five A1 units with a BF
+    above 64 kHz the same groups are significant.
   deviations:
   - The distance of BF from the deviant is not tested, as f1 and f2 of each recording are not in the dataset.
   - BF is read from the columns the README describes as response threshold; their header says BF and their values
@@ -115,14 +116,14 @@ outcomes:
   notebook: reproduce_valerio_2024.ipynb
   output: claim:fig2a-adaptation-first-trials
   notes: In all 12 groups the decrease from the first standard to the mean of the first 22.7 s (0.25 to 0.61) exceeds
-    the further decrease to the mean of 22.7 to 100 s (-0.003 to 0.15).
+    the further decrease to the mean of 22.7 to 100 s (-0.003 to 0.15). The fitted tau, reported and not judged,
+    has a median of 0.27 to 2.7 s by group when tones are resampled (figs4-exponential-fits).
   deviations:
   - The summary compared is the criterion's own assumption, as the paper names none.
   - The file numbers the standards without times. Standard i is placed at i x 0.35 x 65/55 s, from the 50 ms tones
     and 300 ms intervals (Methods, Auditory stimulations) and the 65 tones or 22.7 s of the first repetitions (Results,
     Adaptation of the responses to the standard, paragraph 2), which hold 55 standards. Ignoring the deviants gives
     the same outcome in all 12 groups.
-  - The fitted tau is not reported, as figs4-exponential-fits is blocked.
   assumed: true
 - claim: fig2a-steady-state-gap-a1
   outcome: blocked
@@ -132,8 +133,16 @@ outcomes:
   outcome: blocked
   blocked_by: data_missing
   notes: The responses to the deviant over the session and the responses of single units are not in the dataset.
-    The population response to the standard would allow 6 of the 12 tests, by resampling tones, and the criterion
-    needs 7 for any outcome but not reproduced, so they were not run.
+    The 6 of 12 tests on the standard were run on the population averages, resampling tones (reading b). a and tau
+    differ across ages in all three areas with p below 1e-200, under both bounds and all five seeds (H 1115 to 3749).
+    The criterion needs 7 tests for any outcome but not reproduced, so the claim stays blocked. The p-values follow
+    from the 1000 iterations. Median r2 is 0.05 to 0.64.
+  notebook: reproduce_valerio_2024.ipynb
+  output: claim:figs4-exponential-fits
+  deviations:
+  - Only tones can be resampled, as Figure 2A holds population averages; reading (a), units, is not run.
+  - A least-squares fit on a fine grid of tau is used, a standard choice. The unbounded reading searches tau up
+    to 10,000 s.
 - claim: figs4e-csi-without-first-repetitions
   outcome: blocked
   blocked_by: data_missing
@@ -146,9 +155,9 @@ outcomes:
   notes: Reading (a), group means above 1 at each of 2 to 10 standards, holds in 12 of 12 groups (reproduced). Reading
     (b), the mean after 10 standards above that after 2 and that above 1, holds in 9 of 12 (partially reproduced);
     it fails in ICC P20, ICC P50 and MGV P30. Across 2 to 10 standards no group has an ANOVA p below 0.05. Group
-    medians run from 0.83 to 1.4. A mean of ratios with a noisy denominator also tends to lie above 1. Question
-    for the paper's authors. Does the increase mean a response above that after one standard, or one that keeps
-    growing with the number of standards?
+    medians run from 0.83 to 1.4, and that of ICC P50 is 1 at every position. A mean of ratios with a noisy denominator
+    is biased upward, so a mean above 1 is weak evidence of an increase. Question for the paper's authors. Does
+    the increase mean a response above that after one standard, or one that keeps growing with the number of standards?
   deviations:
   - Assumed that an increase with the number of standards means reading (b). Results, Adaptation of the responses
     to the standard, paragraph 3 says 'an increase in response to the deviant with the number of preceding standard',
@@ -158,18 +167,24 @@ outcomes:
   - 109 of 1284 units with no response after one standard are left out.
   assumed: true
 - claim: fig2d-standard-flat-within-sequence
-  outcome: reproduced
+  outcome: partially_reproduced
   notebook: reproduce_valerio_2024.ipynb
   output: claim:fig2d-standard-flat-within-sequence
   notes: Reading (a), no group differs across positions 1 to 9 (smallest ANOVA p 0.25, smallest adjusted pair p
-    0.19) and no area differs across ages (p 0.19, 0.72, 0.41). Reading (b) fails, as 11 of 12 groups have a mean
-    more than one SEM from 1. Largest departure from 1, ICC P30 after 9 standards, 1.93 with SEM 0.77. Reading (a)
-    does not compare with position 0, which is 1 by construction; group medians are mostly between 0.8 and 1.0.
-    Question for the paper's authors. Which comparison supports 'does not change', and does it include the first
-    standard?
+    0.19) and no area differs across ages (p 0.19, 0.72, 0.41). It does not compare with position 0, which is 1
+    by construction. Against 1, with Holm-Sidak over the nine positions, the response is lower at one or more positions
+    in 4 of 12 groups (ICC P20, MGV P20, P30 and P50, whose means over positions 1 to 9 are 0.90 to 0.95) and higher
+    in one (A1 P40). The Friedman test is below 0.05 in 9 groups over positions 0 to 9, and in A1 P30, P40 and P50
+    over positions 1 to 9 (only P40 after correction for 12 groups). Reading (b) fails, as 11 of 12 groups have
+    a mean more than one SEM from 1. Largest departure from 1, ICC P30 after 9 standards, 1.93 with SEM 0.77. Question
+    for the paper's authors. Which comparison supports 'does not change', and does it include the first standard?
   deviations:
-  - Assumed reading (a), the ANOVA with Holm-Sidak comparisons, since it is the test the Methods give for comparisons
-    among groups (Statistical analysis) and the paper names none for Figure 2D.
+  - The criterion gives reproduced under reading (a) and not reproduced under (b), and defines no partial outcome.
+    Assumed that the claim covers the sequence with no standard before, as Results, Adaptation of the responses
+    to the standard, paragraph 3 says 'does not change across the sequences (0 to 9 preceding standards) and ages'.
+    The part reading (a) tests holds and the comparison with position 0 does not, hence partially reproduced.
+  - The one-sample t tests against 1 and the Friedman tests are additions, not named by the paper or the criterion.
+    The ANOVA treats the nine positions of a unit as independent.
   - Across ages, the value compared is each unit's mean over positions 1 to 9; position by position, 3 of 27 uncorrected
     tests are below 0.05.
   - The averaging order is (i), as deposited. 15 of 1284 units without a defined ratio are left out.
@@ -274,20 +289,22 @@ outcomes:
     which the printed p-values that could be matched follow, gives the same outcome.
   - Layers are taken as deposited; their assignment by hand cannot be checked.
 - claim: fig5d-exposure-deep-only
-  outcome: reproduced
+  outcome: partially_reproduced
   notebook: reproduce_valerio_2024.ipynb
   output: claim:fig5d-exposure-deep-only
   notes: Deep layers, both exposed groups are above control under every reading (white noise 0.094, oddball 0.268,
     p at most 0.0008). Superficial, oddball (11 units) is 0.321 above control (7 units), with p = 0.011 by reading
     (a), the t test (partially reproduced), p = 0.15 by reading (b), the six-group ANOVA over all 15 pairs (reproduced),
-    and p = 0.021 by the same ANOVA over the claim's two pairs only (partially reproduced). Nothing differs in the
-    input layer. Question for the paper's authors. Which test, and how many comparisons, gave the marks between
-    control and exposed groups in Figure 5D?
+    and p = 0.021 by the same ANOVA over the claim's two pairs only (partially reproduced). White noise has no effect
+    in superficial layers (t test p = 0.22), and nothing differs in the input layer. Question for the paper's authors.
+    Which test, and how many comparisons, gave the marks between control and exposed groups in Figure 5D?
   deviations:
-  - Assumed reading (b) over all pairs. The Methods (Statistical analysis) list Figure 5D under the one-way ANOVA
-    with Holm-Sidak comparisons and not under the unpaired t test, and the printed df are those of six groups. The
-    printed P = 0.0120 is what that ANOVA gives for deep P20 against P30 with a Sidak correction for six comparisons,
-    which leaves the superficial pair at 0.062. The Figure 5 legend names the t test for exposure.
+  - Assumed reading (a), the unpaired t test. The Figure 5 legend names the 'unpaired t test to compare across exposure',
+    the Methods (Statistical analysis) give the ANOVA for differences across ages, and the t test is the one used
+    for exposure in Figures 5F and 5G. The Methods list Figure 5D under the ANOVA only, and the printed df are those
+    of six groups.
+  - A Sidak correction for six comparisons gives the printed P = 0.0120 for deep P20 against P30 and 0.062 for the
+    superficial pair. It is inferred from that one number and is not used to choose.
   assumed: true
 - claim: fig5f-both-cell-types
   outcome: partially_reproduced
@@ -325,7 +342,11 @@ outcomes:
   notes: p = 0.099 at P20, 0.33 to 0.43 at P30, 0.75 to 1.00 at P40 and 0.12 to 0.14 at P50, over every pairing
     kept; the legend prints 0.104, 0.383, 0.897 and 0.144. PV-ChR2 means are 0.462, 0.33, 0.36 to 0.37 and 0.40
     to 0.41 against 0.525, 0.360, 0.370 and 0.328 in wild type. Units 85 of 101 at P20, 141 of 142, 77 or 78 of
-    80, and 104 or 105 of 105. Question for the paper's authors. Which rows of Figures 6C and 6D are the same units?
+    80, and 104 or 105 of 105. At P20, 15 units have a light-on value and no difference, with a mean light-on CSI
+    of 0.173 against 0.334 in the others. Filled in with the mean effect of light they give p = 0.033, and p is
+    below 0.05 if the 16 missing units average below 0.425. The printed 0.104 on 101 units would need them to average
+    about 0.50. The outcome is that of the units that can be rebuilt. Question for the paper's authors. Which rows
+    of Figures 6C and 6D are the same units?
   deviations:
   - The light-off CSI is not deposited. It is rebuilt as Figure 6C (light off minus light on) plus Figure 6D (light
     on).
@@ -338,14 +359,18 @@ outcomes:
   outcome: reproduced
   notebook: reproduce_valerio_2024.ipynb
   output: claim:fig6c-a1-silencing-lowers-mgv-csi
-  notes: Light off minus light on is 0.127, 0.132, 0.146 and 0.157 at P20, P30, P40 and P50, p = 0.0016, < 0.0001,
-    0.0003 and 0.0004. The legend prints 0.0001 at P20.
+  notes: Light off minus light on is 0.127, 0.132, 0.146 and 0.157 at P20, P30, P40 and P50, p = 0.0017, < 0.0001,
+    0.0003 and 0.0004. The legend prints 0.0001 at P20. Under reading (b), with each difference matched to its light-on
+    CSI by the pairings of figs6d-genotypes-similar, the reduction is significant at P30 (p at most 0.0040) and
+    P40 (at most 0.017) and not at P20 (0.14) or P50 (0.37 to 0.49), over every pairing, which would be partially
+    reproduced.
   deviations:
-  - The criterion leaves open whether SI above 0 is required in light off only or in both conditions. The deposited
-    units include light-on CSI at or below 0, so the paper did not require it with light on; these units are used,
-    as M1 of the claims file directs.
-  - Reading (b) cannot be run or approximated on Figure 6C, whose rows give only the difference.
+  - The criterion leaves open whether SI above 0 is required in light off only (reading a) or in both conditions
+    (reading b). Assumed (a), since the deposited units include light-on CSI at or below 0, which (b) would exclude.
+    Reading (b) is approximated by leaving out units with light-on CSI at or below 0, which is necessary for it
+    and not sufficient, and which selects on the outcome.
   - The units are 85, 155, 79 and 106, where the legend gives 101, 142, 80 and 105.
+  assumed: true
 - claim: fig6c-delta-csi-size
   outcome: reproduced
   notebook: reproduce_valerio_2024.ipynb
@@ -357,11 +382,15 @@ outcomes:
   - 0.1565
   notes: All four means equal the printed ones to three decimals and rise with age. The ANOVA across ages gives
     F = 0.13, p = 0.94, and no pair differs. The rise from P20 to P50 (0.029) is no larger than the SEM at any age.
+    Under reading (b) the means are 0.047, 0.051 to 0.054, 0.072 to 0.074 and 0.017 to 0.022, all outside the tolerance
+    and not in order (ANOVA p at least 0.48), which would be not reproduced.
   deviations:
-  - The criterion leaves open whether SI above 0 is required in light off only or in both conditions. The deposited
-    units include light-on CSI at or below 0, so the paper did not require it with light on; these units are used,
-    as M1 of the claims file directs.
+  - The criterion leaves open whether SI above 0 is required in light off only (reading a) or in both conditions
+    (reading b). Assumed (a), since the deposited units include light-on CSI at or below 0, which (b) would exclude.
+    Reading (b) is approximated by leaving out units with light-on CSI at or below 0, which is necessary for it
+    and not sufficient, and which selects on the outcome.
   - The units are 85, 155, 79 and 106, where the legend gives 101, 142, 80 and 105.
+  assumed: true
 - claim: fig6d-no-maturation-with-light
   outcome: reproduced
   notebook: reproduce_valerio_2024.ipynb
@@ -369,37 +398,49 @@ outcomes:
   notes: F = 1.60, total df = 424, as printed; p = 0.19. P20 (0.310) differs from none of P30, P40 and P50 (0.210,
     0.218, 0.245; adjusted p at least 0.21). In the rebuilt light-off CSI of these mice the ANOVA has p 0.003 to
     0.008 and P20 is above P30 (adjusted p = 0.004) but not significantly above P40 or P50. Without the 68 units
-    whose light-on CSI is at or below 0, P20 is above P30 with light on too (adjusted p = 0.003), so the absence
-    depends on keeping them, as the paper did.
+    whose light-on CSI is at or below 0, P20 is above P30 with light on too (adjusted p = 0.003), which would be
+    not reproduced. The absence depends on keeping them, as the paper did.
   deviations:
-  - The criterion leaves open whether SI above 0 is required in light off only or in both conditions. The deposited
-    units include light-on CSI at or below 0, so the paper did not require it with light on; these units are used,
-    as M1 of the claims file directs.
+  - The criterion leaves open whether SI above 0 is required in light off only (reading a) or in both conditions
+    (reading b). Assumed (a), since the deposited units include light-on CSI at or below 0, which (b) would exclude.
+    Reading (b) is approximated by leaving out units with light-on CSI at or below 0, which is necessary for it
+    and not sufficient, and which selects on the outcome.
   - Pairs are corrected by Holm-Sidak over all pairs of the ANOVA, as the Methods name it. The plain Sidak correction,
     which the printed p-values that could be matched follow, gives the same outcome.
   - The light-off comparison uses the pairing of figs6d-genotypes-similar; it does not bear on the outcome.
+  assumed: true
 - claim: fig6f-icc-unaffected
   outcome: reproduced
   notebook: reproduce_valerio_2024.ipynb
   output: claim:fig6f-icc-unaffected
   notes: CSI 0.254 with light off and 0.233 with light on, difference 0.021 over 163 units, p = 0.24. Without the
     16 units with light-on CSI at or below 0, an approximation of reading (b), the difference is -0.020, p = 0.13.
+    The column pair has no blanks, the rows as deposited correlate best (r = 0.41, other rotations at most 0.25),
+    and every other rotation gives p of 0.29 or more.
   deviations:
-  - The criterion leaves open whether SI above 0 is required in light off only or in both conditions. The deposited
-    units include light-on CSI at or below 0, so the paper did not require it with light on; these units are used,
-    as M1 of the claims file directs.
+  - The criterion leaves open whether SI above 0 is required in light off only (reading a) or in both conditions
+    (reading b). Reading (a) is used, since the deposited units include light-on CSI at or below 0, which (b) would
+    exclude. Reading (b) is approximated by leaving out units with light-on CSI at or below 0, which is necessary
+    for it and not sufficient, and which selects on the outcome. Both give the same outcome.
 - claim: fig6h-l6-corticothalamic
   outcome: reproduced
   notebook: reproduce_valerio_2024.ipynb
   output: claim:fig6h-l6-corticothalamic
   notes: CSI 0.443 with light off and 0.348 with light on over 69 units, p = 0.047. Without the 4 units with light-on
-    CSI at or below 0, an approximation of reading (b), the difference is 0.044 with p = 0.20, so the result rests
-    on those units.
+    CSI at or below 0, an approximation of reading (b), the difference is 0.044 with p = 0.20, which would be not
+    reproduced, so the result rests on those units. The two blanks lie inside the light-on column (rows 24 and 65
+    from 0). Rows 25 to 64 correlate with light off at r = 0.68, rows 0 to 23 at -0.09 and rows 66 to 70 at -0.10.
+    Over all 2485 pairings that keep the order the difference is 0.088 to 0.116 and p is 0.007 to 0.12, below 0.05
+    in 40%. The two with the highest correlation, which leave out the first unit and one of the last two, give p
+    = 0.013 and 0.010.
   deviations:
-  - The criterion leaves open whether SI above 0 is required in light off only or in both conditions. The deposited
-    units include light-on CSI at or below 0, so the paper did not require it with light on; these units are used,
-    as M1 of the claims file directs.
+  - The criterion leaves open whether SI above 0 is required in light off only (reading a) or in both conditions
+    (reading b). Assumed (a), since the deposited units include light-on CSI at or below 0, which (b) would exclude.
+    Reading (b) is approximated by leaving out units with light-on CSI at or below 0, which is necessary for it
+    and not sufficient, and which selects on the outcome.
   - 69 pairs, where the legend gives 71 units; two units have no light-on value.
+  - Units are paired by row as deposited, as the README says each row is a unit.
+  assumed: true
 - claim: figs6e-a1-csi-pv-chr2
   outcome: blocked
   blocked_by: data_missing
@@ -480,7 +521,7 @@ findings:
 - kind: paper_inconsistency
   statement: Printed statistics that the deposited values do not give. Figure 1I at P20, f = 46.83 and df = 309
     (data 47.10 and 306). Figure 5D input layer, 0.68 and 64 (0.62 and 69). Figure 3C A1 P20 against P50, P = 0.0003
-    (0.0001). Figure 6C at P20, P = 0.0001 (0.0016). Table S1 bandwidth, A1 P20 r = 0.0510 (0.0581) and A1 P50 r
+    (0.0001). Figure 6C at P20, P = 0.0001 (0.0017). Table S1 bandwidth, A1 P20 r = 0.0510 (0.0581) and A1 P50 r
     = -0.2180 (-0.0218).
 - kind: methods_unavailable
   statement: The paper does not say what 'an increase in response to the deviant with the number of preceding standard'
@@ -489,14 +530,333 @@ findings:
 - kind: methods_unavailable
   statement: The paper names no test for 'the response to the standard does not change across the sequences (0 to
     9 preceding standards) and ages' (Figure 2D). Which comparison was made, and does it include the first standard?
-    This attempt assumed the ANOVA of the Methods across positions 1 to 9.
+    This attempt assumed that it does, and found the response flat across positions 1 to 9 and lower than to the
+    first standard in 4 of 12 groups.
 - kind: methods_unavailable
   statement: For Figures 5D, 5F and 5G the legend gives a t test for exposure and the Methods list the ANOVA with
     multiple comparisons, and the marked pairs are not named. Which test and how many comparisons gave each mark,
-    the P = 0.0120, the P = 0.06 and the P = 0.0023? This attempt assumed the ANOVA of all six groups for exposure
-    in Figure 5D and a correction over all pairs of ages in Figure 5F.
+    the P = 0.0120, the P = 0.06 and the P = 0.0023? This attempt assumed the t test for exposure in Figure 5D and
+    a correction over all pairs of ages in Figure 5F.
 - kind: methods_unavailable
   statement: The paper does not say whether SI above 0 was required with light on. The deposited values show that
-    it was not (68 of 425 units of Figure 6D have a CSI at or below 0). The significance in Figure 6H and the absence
-    in Figure 6D depend on those units. Which rows of Figures 6C and 6D are the same units? This attempt assumed
-    the same order with missing rows.
+    it was not (68 of 425 units of Figure 6D have a CSI at or below 0). The significance in Figures 6C (P20 and
+    P50) and 6H, the sizes of the reduction in Figure 6C and the absence in Figure 6D depend on those units. Which
+    rows of Figures 6C and 6D are the same units? This attempt assumed the same order with missing rows.
+- kind: metadata_insufficient
+  severity: major
+  statement: In Figure 6H the light-on column has two blanks (rows 24 and 65 of 0 to 70) that the README does not
+    explain, and the rows may not pair the same units at both ends. Light off and light on correlate at r = 0.68
+    in rows 25 to 64, -0.09 in rows 0 to 23 and -0.10 in rows 66 to 70, and one row off they correlate at 0.29 and
+    0.95 in those two blocks. The blocks are small (24 and 5 rows), so this does not show a shift. The paired p
+    is 0.047 as deposited and runs from 0.007 to 0.12 over the pairings that keep the order. Which units have no
+    light-on value?
+  notebook: reproduce_valerio_2024.ipynb
+  output: finding-fig6h-rows
+verifications:
+- date: '2026-12-22'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: The first executed notebook with the conclusion cells and the summary removed, the helper module and
+    the claims file, with the paper's full text. It tested the ANOVA, Holm-Sidak and light_off helpers on synthetic
+    data and checked the archive's file list for the blocked claims. It did not open the dataset files. `agrees`
+    compares its outcome with the one stated before this revision. Its report is transcripts/valerio-2024/verifier-1-report.md.
+  results:
+  - claim: fig1f-icc-csi-stable
+    agrees: true
+    outcome: reproduced
+    reason: F = 0.51, df 302, p = 0.675. The smallest adjusted pair p is 0.77 (cell 18).
+    response: No change.
+  - claim: fig1g-mgv-csi-drops-p30
+    agrees: true
+    outcome: reproduced
+    reason: F = 12.58, df 364. P20 is above P30, P40 and P50 (adjusted p ≤ 6e-5), and the later pairs have p ≥ 0.76
+      (cell 19).
+    response: No change.
+  - claim: fig1h-a1-csi-drops-p50
+    agrees: true
+    outcome: reproduced
+    reason: F = 28.05, df 615. P50 is below P20, P30 and P40 (adjusted p ≤ 2.4e-9) (cell 20). P20 against P30 is
+      also significant (0.029), which the criterion reports without judging.
+    response: No change.
+  - claim: fig1-sequential-maturation
+    agrees: true
+    outcome: reproduced
+    reason: All three claims it depends on are reproduced.
+    response: No change.
+  - claim: fig1i-icc-lowest
+    agrees: true
+    outcome: reproduced
+    reason: 8 of 8 comparisons hold (cell 22). At P20, F is 47.10 with df 306, against the printed 46.83 and 309.
+    response: No change.
+  - claim: fig1i-a1-against-mgv
+    agrees: true
+    outcome: reproduced
+    reason: A1 is higher at P30 (1.5e-4) and P40 (2.1e-6), with no difference at P20 (0.35) or P50 (0.95) (cell
+      23).
+    response: No change.
+  - claim: figs2a-si-distributions
+    agrees: true
+    outcome: blocked
+    reason: No SI values are deposited, and no control units with SI at or below 0.
+    response: No change.
+  - claim: figs2c-csi-without-si-1
+    agrees: true
+    outcome: blocked
+    reason: No SI values are deposited, and no control units with SI at or below 0.
+    response: No change.
+  - claim: figs2b-csi-all-units
+    agrees: true
+    outcome: blocked
+    reason: No SI values are deposited, and no control units with SI at or below 0.
+    response: No change.
+  - claim: figs2de-both-sexes
+    agrees: true
+    outcome: blocked
+    reason: No sex or animal is given for any unit.
+    response: No change.
+  - claim: figs3-bf-sampling
+    agrees: true
+    outcome: not_reproduced
+    reason: CSI correlates with BF at p < 0.05 in 4 groups on the octave scale and 3 in kHz (cell 24). The criterion
+      fails if any group is significant, so the untested BF-to-deviant distance cannot rescue it. (Problem 10) Five
+      A1 units with BF above 64 kHz break the paper's selection rule and are kept without a sensitivity run. ICC
+      P30 and MGV P20 contain none of them and are significant regardless.
+    response: Added the correlations and the A1 ANOVA without the five units. The same groups are significant and
+      the A1 result is unchanged.
+  - claim: fig2a-adaptation-first-trials
+    agrees: true
+    outcome: reproduced
+    reason: Holds in 12 of 12 groups under both time axes (cell 25). The summary measure is the claims file's stated
+      assumption.
+    response: No change.
+  - claim: fig2a-steady-state-gap-a1
+    agrees: true
+    outcome: blocked
+    reason: Figure 2A holds standards only.
+    response: No change.
+  - claim: figs4-exponential-fits
+    agrees: true
+    outcome: blocked
+    reason: Part of it could have been tested; see problem 4. (Problem 4) Under reading (b), resampling tones, the
+      standard fits can be run on the deposited Figure 2A averages, which covers 6 of the 12 tests. The outcome
+      stays blocked, because a partial result needs 7.
+    response: Ran the six tests on the standard. All are significant under both bounds and five seeds. The claim
+      stays blocked, and the header and notes no longer call it untested.
+  - claim: figs4e-csi-without-first-repetitions
+    agrees: true
+    outcome: blocked
+    reason: No spikes and no recomputed CSI are deposited.
+    response: No change.
+  - claim: fig2c-deviant-grows-with-standards
+    agrees: true
+    outcome: partially_reproduced
+    reason: Reading (a) holds in 12 of 12 groups. Reading (b) holds in 9 of 12 and fails in ICC P20, ICC P50 and
+      MGV P30 (cell 26). The readings disagree, and (b) is closer to "increases with the number". (Problem 5) Reading
+      (ii), dividing group means, cannot be run because only ratios are deposited, and the notebook should say so.
+      A mean of ratios with a noisy denominator is biased upward, so a mean above 1 is weak evidence of an increase.
+      Group medians are often 1.0, and ICC P50 is 1 at every position.
+    response: The notebook says that order (ii) cannot be run and why, and that the mean of ratios is biased upward.
+      The medians are cited in the conclusion.
+  - claim: fig2d-standard-flat-within-sequence
+    agrees: false
+    outcome: partially_reproduced
+    reason: Reading (a) finds no departure (all position ANOVAs p ≥ 0.25; across ages p ≥ 0.19). Under reading (b),
+      11 of 12 groups have positions more than 1 SEM from 1 (cell 27). The criterion defines no partial outcome;
+      I use it because the readings conflict. (Problem 6) The reading (a) ANOVA compares positions 1 to 9 with each
+      other and never with position 0, which is fixed at 1, so it cannot detect a drop after the first standard.
+      It also treats repeated positions of one unit as independent. A one-sample or paired test of positions 1 to
+      9 against 1, per group, would show whether the drop is significant. (Problem 5) Only reading (i), dividing
+      within each unit, is run.
+    response: Outcome changed from reproduced to partially reproduced. Added t tests of positions 1 to 9 against
+      1 and Friedman tests over positions 1 to 9 and 0 to 9. The response is lower than to the first standard in
+      4 of 12 groups after correction. The deviation says that the criterion defines no partial outcome. The notebook
+      says that averaging order (ii) needs rates that are not deposited.
+  - claim: fig3a-spontaneous-stable
+    agrees: true
+    outcome: reproduced
+    reason: 'ANOVA p = 0.94, 0.44 and 0.057, and no adjusted pair is below 0.05. A1 is close to the limit: P40 against
+      P50 has p = 0.0546 (cell 28).'
+    response: No change.
+  - claim: fig3c-bandwidth-across-ages
+    agrees: true
+    outcome: reproduced
+    reason: ICC P40 exceeds the other ages (0.00015, 0.0052, 0.033), as does A1 P50 (≤ 6.7e-5). No other pair differs
+      (cell 29).
+    response: No change.
+  - claim: fig3e-threshold-decreases
+    agrees: true
+    outcome: blocked
+    reason: The README calls columns 25 to 36 threshold in dB SPL. The values lie on the 0.1-octave tone grid and
+      the file header says BF (cell 6).
+    response: No change.
+  - claim: fig3b-csi-spontaneous-uncorrelated
+    agrees: true
+    outcome: not_reproduced
+    reason: ICC P30 (r = 0.62) and MGV P20 (r = -0.27) are significant (cell 31). The paper's own Table S1 shows
+      the same.
+    response: No change.
+  - claim: fig3d-csi-bandwidth-uncorrelated
+    agrees: true
+    outcome: not_reproduced
+    reason: A1 P30 is significant (r = -0.238, p = 0.0013) (cell 32), as in Table S1.
+    response: No change.
+  - claim: fig3f-csi-threshold-uncorrelated
+    agrees: true
+    outcome: blocked
+    reason: The README calls columns 25 to 36 threshold in dB SPL. The values lie on the 0.1-octave tone grid and
+      the file header says BF (cell 6).
+    response: No change.
+  - claim: tables1-control-coefficients
+    agrees: true
+    outcome: partially_reproduced
+    reason: 23 of 36 are within tolerance; 24 could be computed. A1 P20 bandwidth misses (0.058 against 0.051),
+      and the 12 threshold rows are absent (cell 30).
+    response: No change.
+  - claim: fig4c-wn-mgv-unchanged
+    agrees: true
+    outcome: reproduced
+    reason: p = 0.97, difference -0.0015 (cell 33).
+    response: No change.
+  - claim: fig4e-wn-a1-prevents-decrease
+    agrees: true
+    outcome: reproduced
+    reason: WN is higher (0.443 against 0.330, p = 3.8e-8) and nearer the younger mice under both readings (cell
+      34).
+    response: No change.
+  - claim: fig4h-oddball-a1-prevents-decrease
+    agrees: true
+    outcome: reproduced
+    reason: 0.593 against 0.330, p = 1e-25 (cell 35).
+    response: No change.
+  - claim: figs5-wn-properties
+    agrees: true
+    outcome: blocked
+    reason: Only CSI is deposited for exposed mice.
+    response: No change.
+  - claim: figs5-odd-properties
+    agrees: true
+    outcome: blocked
+    reason: Only CSI is deposited for exposed mice.
+    response: No change.
+  - claim: figs5-exposed-csi-uncorrelated
+    agrees: true
+    outcome: blocked
+    reason: Only CSI is deposited for exposed mice.
+    response: No change.
+  - claim: tables1-exposed-coefficients
+    agrees: true
+    outcome: blocked
+    reason: Only CSI is deposited for exposed mice.
+    response: No change.
+  - claim: fig5d-deep-layers-decrease
+    agrees: true
+    outcome: reproduced
+    reason: Deep P50 is below P20, P30 and P40 in every reading. Superficial and input layers show no adjusted difference;
+      the closest is 0.0598 (cell 36). (Problem 12) The input layer statistics differ from the printed ones (F =
+      0.62, df 69, against 0.68 and 64).
+    response: No change. The difference was already in the notes.
+  - claim: fig5d-exposure-deep-only
+    agrees: false
+    outcome: partially_reproduced
+    reason: Both groups differ in deep layers. The t test, which the Figure 5 legend names for exposure, also gives
+      superficial Odd p = 0.011. That pair is n.s. only with 15-pair correction (0.149); with 2 pairs it is 0.021
+      (cell 37). (Problem 9) The "Sidak over 6 comparisons" is inferred from matching one printed p (0.0120), not
+      taken from the paper, and should not be used to upgrade this claim.
+    response: Outcome changed from reproduced to partially reproduced. The t test, which the Figure 5 legend names
+      for exposure, is now the assumed reading. The Sidak correction over six comparisons is shown and no longer
+      used to choose.
+  - claim: fig5f-both-cell-types
+    agrees: true
+    outcome: partially_reproduced
+    reason: RS holds in full. FS P20 and P30 against P50 fail (0.24 and 0.23, or 0.10 for the claim's pairs). FS
+      P40 against P50 is 0.067 over all pairs, which does not round to 0.06, and 0.034 for the claim's pairs (cell
+      38). Only reading (b) with the narrower correction gives reproduced.
+    response: No change.
+  - claim: fig5g-both-cell-types-deep
+    agrees: true
+    outcome: partially_reproduced
+    reason: Every direction holds, but FS control against WN has p = 0.12, so this is partial under every reading
+      (cell 39).
+    response: No change.
+  - claim: figs6b-a1-silencing
+    agrees: true
+    outcome: blocked
+    reason: There are no A1 data from PV-ChR2 mice.
+    response: No change.
+  - claim: figs6d-genotypes-similar
+    agrees: true
+    outcome: reproduced
+    reason: All p ≥ 0.099 over every pairing kept (cell 42). It rests on rebuilt light-off values, with 85 of 101
+      units at P20. (Problem 7) The light-off values come from the author's own alignment method. On 60 synthetic
+      cases with one inserted row it always recovered the true alignment, and it found none in 60 shuffled cases.
+      At P20 the light-off CSI of about 15 units cannot be recovered, so the p of 0.099 covers only 85 units. Bounds
+      on the p-value for the missing units would show whether the claim holds.
+    response: Added the P20 sensitivity. The 15 units with a light-on value only, filled in with the mean effect
+      of light, give p = 0.033, and p is below 0.05 if the 16 missing units average below 0.425. Outcome kept for
+      the units that can be rebuilt, with this stated in the conclusion and the notes.
+  - claim: fig6c-a1-silencing-lowers-mgv-csi
+    agrees: true
+    outcome: reproduced
+    reason: p = 0.0017, 1.3e-5, 2.9e-4 and 3.9e-4 on the deposited differences (cell 40). P20 has 85 units, not
+      101, and does not give the printed 0.0001. (Problem 3) Reading (b) is never run, although the claims file
+      lists it. It could be approximated row by row at P20 and through the pairings at the other ages.
+    response: Added the approximation of reading (b) over every pairing. Only P30 and P40 stay significant, which
+      would be partially reproduced. Outcome kept on reading (a) and now marked as resting on an assumption. The
+      statement that (b) could not be approximated is removed.
+  - claim: fig6c-delta-csi-size
+    agrees: true
+    outcome: reproduced
+    reason: Means are 0.127, 0.132, 0.146 and 0.157. They rise in order, and the ANOVA has p = 0.945 (cell 41).
+      (Problem 3) Reading (b) is never run, although the claims file lists it. Dropping units with light-on CSI
+      at or below 0 tends to remove large reductions, so the means and p-values could change.
+    response: Added the approximation of reading (b). The means fall outside the tolerance and do not rise in order,
+      which would be not reproduced. Outcome kept on reading (a) and now marked as resting on an assumption.
+  - claim: fig6d-no-maturation-with-light
+    agrees: true
+    outcome: reproduced
+    reason: F = 1.60, df 424, p = 0.188; P20 pairs ≥ 0.21 (cell 43). This is reading (a); see problem 2. (Problem
+      2) With light-on CSI above 0 the claim fails (F = 5.00, p = 0.002; P20 against P30 p = 0.003). A conclusion
+      should state this dependence. The filter is necessary but not sufficient for reading (b). (Problem 8) The
+      contrast behind "no longer" is weak in these mice, as in the rebuilt light-off data only P20 against P30 is
+      significant.
+    response: Outcome kept on reading (a) and now marked as resting on an assumption. The conclusion states the
+      outcome under (b), that the filter is not sufficient for (b), and that the light-off decrease is clear at
+      P30 only.
+  - claim: fig6f-icc-unaffected
+    agrees: true
+    outcome: reproduced
+    reason: p = 0.237, and 0.131 with light-on CSI above 0 (cell 44). (Problem 1) Figure 6F has equal counts, so
+      the risk of misaligned rows is lower, but its pairing is also unverified.
+    response: Added the alignment check. There are no blanks, the deposited rows correlate best, and no rotation
+      gives p below 0.05.
+  - claim: fig6h-l6-corticothalamic
+    agrees: true
+    outcome: reproduced
+    reason: p = 0.0474 with 69 pairs. With light-on CSI above 0, p = 0.20 (cell 45). See problems 1 and 2. (Problem
+      1) The notebook pairs light-off and light-on by row without checking alignment. The columns hold 71 and 69
+      values and the positions of the blanks are never printed. If values were shifted up the pairs are wrong, and
+      p = 0.0474 leaves no margin. (Problem 2) With light-on CSI above 0 the result becomes n.s.
+    response: Added the positions of the blanks (rows 24 and 65, inside the column), the correlation by block, and
+      the test over all 2485 pairings that keep the order. The blanks were not closed up, but the first 24 and last
+      5 rows do not correlate as deposited. p is 0.047 as deposited and 0.010 to 0.013 under the best correlated
+      pairings. Outcome kept, marked as resting on reading (a), and the rows are a new finding.
+  - claim: figs6e-a1-csi-pv-chr2
+    agrees: true
+    outcome: blocked
+    reason: There are no A1 data from PV-ChR2 mice.
+    response: No change.
+  - claim: fig7-reduction-relative-to-a1
+    agrees: true
+    outcome: blocked
+    reason: The MGV numerators are available, but the A1 denominators are not.
+    response: No change.
+  - claim: figs7-ear-movement
+    agrees: true
+    outcome: blocked
+    reason: There are no video or tracking data.
+    response: No change.
+  - claim: pupil-snout-unchanged
+    agrees: true
+    outcome: blocked
+    reason: There are no video or tracking data.
+    response: No change.

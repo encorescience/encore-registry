@@ -124,7 +124,7 @@ def light_off(diff, on) -> list[dict]:
     The two columns keep the same order of units but not the same rows. An alignment pairs row i of `on` with row
     i + s of `diff`, where s takes one value up to a break and one from there on, and at most one row of `on` is
     skipped at the break. Every alignment is returned in which all light-off values are above 0 and at most 1, the
-    range a CSI has when SI is above 0 for both tones. Blank rows are removed first."""
+    range a CSI has when SI is above 0 for both tones. `off` and `on` hold the paired values. Blank rows are removed first."""
     c, o = clean(diff), clean(on)
     m, extra, found = len(o), len(c) - len(o), []
     rows, sums, prefix, suffix = np.arange(m), {}, {}, {}
@@ -139,5 +139,28 @@ def light_off(diff, on) -> list[dict]:
             continue
         for b in range(max(1, suffix[s2] - skipped), min(prefix[s1], m - skipped - 1) + 1):
             off = np.r_[sums[s1][:b], sums[s2][b + skipped:]]
-            found.append({"offset before": s1, "offset after": s2, "break at": b, "skipped": skipped, "off": off})
+            kept = np.r_[o[:b], o[b + skipped:]]
+            found.append({"offset before": s1, "offset after": s2, "break at": b, "skipped": skipped, "off": off, "on": kept})
     return found
+
+
+def exponential_fits(y, times, rng, iterations=1000, share=.8, bounded=True) -> dict:
+    """Least-squares fits of (1 - a) exp(-t / tau) + a to tones of `y` drawn with replacement, 80% of them in each of
+    1000 iterations (Methods, Data analysis; claims file, figs4-exponential-fits, reading b of what is resampled).
+
+    For a given tau the best a has a closed form, so tau is searched on a fine logarithmic grid (steps below 0.6%, a
+    standard choice). `bounded` keeps a from 0 to 1 and tau at most 20 s (reading i); otherwise a is free and tau goes
+    up to 10,000 s, far beyond the 25 to 31 s fitted (reading ii). r2 is that of each fit on the tones drawn."""
+    n = len(y)
+    drawn = rng.integers(0, n, (iterations, int(round(share * n))))
+    w = np.zeros((iterations, n))
+    np.add.at(w, (np.arange(iterations)[:, None], drawn), 1)
+    tau = np.geomspace(.01, 20, 1500) if bounded else np.geomspace(.01, 1e4, 2500)
+    decay = np.exp(-np.asarray(times)[:, None] / tau)
+    u, v = np.asarray(y)[:, None] - decay, 1 - decay  # the residual is u - a v
+    uu, uv, vv = w @ u**2, w @ (u * v), w @ v**2
+    a = np.clip(uv / vv, 0, 1) if bounded else uv / vv
+    error = uu - 2 * a * uv + a**2 * vv
+    best, rows = error.argmin(1), np.arange(iterations)
+    total = w @ np.asarray(y)**2 - (w @ y)**2 / w.sum(1)
+    return {"a": a[rows, best], "tau": tau[best], "r2": 1 - error[rows, best] / total}
