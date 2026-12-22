@@ -10,7 +10,10 @@ Every detail is from the claims file's common method (D1 to D8), which cites the
 - testing data. "the last 5 min data for testing" (2.2) of a "15 min" session. The recordings are longer than
   15 (12) min. Base reading: minutes 10 to 15 (8 to 12), the session as the paper describes it. Other readings:
   the last 5 (4) min of the recording, and all of it after the training data (Figure 13 runs to minute 12.1).
-- highest order searched in cross-validation: 40 for PLS, 100 for PCA (or the number of inputs, if fewer).
+  The paper leaves no gap between training and testing data, so the first 0.9 s of testing intervals share ECoG
+  with the last training intervals; "test 1 s after training" leaves that second out.
+- orders in cross-validation: searched until the error stops falling (O3), up to the number of inputs. PCA tries
+  every order; PLS adds orders until the smallest error lies in the lower half of those tried.
 - scaling of the LDA outputs v before PLS or PCA: none (base) or unit variance ("v standardised").
 - average of the AR spectrum: over the band itself (base), or over 40 points in it; see mc1.py.
 - PCA: the components of the training data, ordered by variance; the state probability uses components chosen
@@ -18,6 +21,7 @@ Every detail is from the claims file's common method (D1 to D8), which cites the
 - a ridge of 1e-8 of the mean variance keeps covariances invertible (standard numerical choice).
 """
 import numpy as np
+import scipy.linalg
 from scipy.stats import friedmanchisquare, ranksums, studentized_range, rankdata
 
 DIRS = "XYZ"
@@ -33,6 +37,7 @@ READINGS = {
     "O4b constant": dict(const=True),
     "O5b position": dict(kstate="p"), "O5b joint": dict(kjoint=True),
     "test = last min": dict(test="last"), "test = all after training": dict(test="rest"),
+    "test 1 s after training": dict(test="gap"),
     "v standardised": dict(scale_v=True),
     "AR spectrum on 40 points": dict(grid=40),
 }
@@ -72,32 +77,48 @@ def split(paradigm, t, test="nominal"):
     a, b = (480, 240) if paradigm == "Bilateral" else (600, 300)
     if test == "rest":
         return t < a, t >= a
-    lo = a if test == "nominal" else max(a, t[-1] - b)
-    return t < a, (t >= lo) & (t < lo + b + 1e-6)
+    lo = max(a, t[-1] - b) if test == "last" else a
+    return t < a, (t >= lo + (1.0 if test == "gap" else 0.0)) & (t < lo + b + 1e-6)
 
 
 # ---------- PLS and PCA with cross-validated order, in covariance form ----------
+class Pls:
+    """PLS1 in covariance form (SIMPLS, de Jong 1993), extended component by component: R (p x l) gives the scores
+    (x - mean) R, B the cumulative regression coefficients for l = 1..L."""
+    def __init__(self, C, c):
+        p = len(c)
+        self.C, self.c, self.s, self.b, self.l, self.end = C, c, c.copy(), np.zeros(p), 0, False
+        self.V, self.R, self.B = np.zeros((p, 0)), np.zeros((p, 0)), np.zeros((p, 0))
+
+    def extend(self, L):
+        p, new = len(self.c), L - self.V.shape[1]
+        V, R, B = (np.hstack([a, np.zeros((p, new))]) for a in (self.V, self.R, self.B))
+        s, b = self.s, self.b
+        for l in range(self.l, L):
+            r = s.copy()
+            Cr = self.C @ r
+            tt = r @ Cr
+            if self.end or not tt > 1e-12 * max(np.trace(self.C) / p, 1e-300) * (r @ r):
+                self.end = True
+                B[:, l:] = b[:, None]                 # nothing left to explain: the fit stays as it is
+                break
+            r, Cr = r / np.sqrt(tt), Cr / np.sqrt(tt)
+            v = Cr - V[:, :l] @ (V[:, :l].T @ Cr)
+            v -= V[:, :l] @ (V[:, :l].T @ v)
+            v /= np.linalg.norm(v)
+            V[:, l], R[:, l] = v, r
+            b = b + r * (r @ self.c)
+            B[:, l] = b
+            s = s - v * (v @ s)
+            s = s - V[:, :l] @ (V[:, :l].T @ s)
+            self.l = l + 1
+        self.V, self.R, self.B, self.s, self.b = V, R, B, s, b
+        return self
+
+
 def pls1(C, c, L):
-    """PLS1 weights: R (p x l), scores (x - mean) R, for l = 1..L, and cumulative coefficients B."""
-    p = len(c)
-    V, R, B = np.zeros((p, L)), np.zeros((p, L)), np.zeros((p, L))
-    s, b, l = c.copy(), np.zeros(p), 0
-    for l in range(L):                                    # SIMPLS (de Jong 1993), one target
-        r = s.copy()
-        Cr = C @ r
-        tt = r @ Cr
-        if not tt > 1e-12 * max(np.trace(C) / p, 1e-300) * (r @ r):
-            return R[:, :l], B[:, :l]
-        r, Cr = r / np.sqrt(tt), Cr / np.sqrt(tt)
-        v = Cr - V[:, :l] @ (V[:, :l].T @ Cr)
-        v -= V[:, :l] @ (V[:, :l].T @ v)
-        v /= np.linalg.norm(v)
-        V[:, l], R[:, l] = v, r
-        b = b + r * (r @ c)
-        B[:, l] = b
-        s = s - v * (v @ s)
-        s = s - V[:, :l] @ (V[:, :l].T @ s)
-    return R, B
+    m = Pls(C, c).extend(L)
+    return m.R[:, :m.l], m.B[:, :m.l]
 
 
 def pcr(C, c, L, cache=None, k=None):
@@ -126,27 +147,29 @@ class Moments:
         self.m = [X[i].sum(0) for i in self.idx]
         self.eig = {}
 
-    def fit(self, y, method="pls", Lmax=40):
-        """Order by 10-fold cross-validation with minimum squared error of the linear model (2.4.2; 3.5)."""
-        algo = (lambda C, c, L, k: pls1(C, c, L)) if method == "pls" else (lambda C, c, L, k: pcr(C, c, L, self.eig, k))
-        L = min(Lmax, self.X.shape[1])
+    def fit(self, y, method="pls"):
+        """Order by 10-fold cross-validation with minimum squared error of the linear model (2.4.2; 3.5). PCA: every
+        order. PLS: orders are added until the smallest error is no longer in the upper half of those tried."""
+        p = self.X.shape[1]
         c = [self.X[i].T @ y[i] for i in self.idx]
         sy = [y[i].sum() for i in self.idx]
         St, mt, ct, syt = sum(self.S), sum(self.m), sum(c), y.sum()
-        err = np.zeros(L)
+        folds = []
         for k, i in enumerate(self.idx):
             n = self.n - len(i)
             mx, my = (mt - self.m[k]) / n, (syt - sy[k]) / n
-            C = St - self.S[k] - n * np.outer(mx, mx)
-            _, B = algo(C, ct - c[k] - n * mx * my, L, k)
-            if B.shape[1] < L:
-                B = np.hstack([B, np.repeat(B[:, -1:], L - B.shape[1], 1)])
-            e = y[i, None] - my - (self.X[i] - mx) @ B
-            err += (e ** 2).sum(0)
+            C, cc = St - self.S[k] - n * np.outer(mx, mx), ct - c[k] - n * mx * my
+            folds.append((self.X[i] - mx, y[i, None] - my, Pls(C, cc) if method == "pls" else pcr(C, cc, p, self.eig, k)[1]))
+        err = np.zeros(0)
+        for L in ([m for m in (40, 80, 160, 320) if m < p] if method == "pls" else []) + [p]:
+            err = np.r_[err, sum(((y_ - x_ @ (m.extend(L).B if method == "pls" else m)[:, len(err):]) ** 2).sum(0) for x_, y_, m in folds)]
+            if err.argmin() + 1 <= L / 2:
+                break
         l = int(err.argmin()) + 1
         mx, my = mt / self.n, syt / self.n
-        R, B = algo(St - self.n * np.outer(mx, mx), ct - self.n * mx * my, l, "all")
-        return dict(R=R, b=B[:, -1], mx=mx, my=my, order=R.shape[1], cv=err / self.n, top=l == L)
+        C, cc = St - self.n * np.outer(mx, mx), ct - self.n * mx * my
+        R, B = pls1(C, cc, l) if method == "pls" else pcr(C, cc, l, self.eig, "all")
+        return dict(R=R, b=B[:, -1], mx=mx, my=my, order=R.shape[1], cv=err / self.n)
 
 
 # ---------- decoders ----------
@@ -170,7 +193,7 @@ def state_model(xtr, ytr, s, P, x, const):
     """Equations 7 and 10: sum over states of P(k|xs) times a least-squares linear model of state k."""
     if const:
         xtr, x = np.c_[xtr, np.ones(len(xtr))], np.c_[x, np.ones(len(x))]
-    f = [x @ np.linalg.lstsq(xtr[s == k], ytr[s == k], rcond=None)[0] for k in np.unique(s)]
+    f = [x @ scipy.linalg.lstsq(xtr[s == k], ytr[s == k], lapack_driver="gelsy", check_finite=False)[0] for k in np.unique(s)]
     return (P * np.array(f).T).sum(1)
 
 
@@ -263,12 +286,19 @@ def run(key, d, reading=None, bands=range(7), methods=("state", "kalman", "plsr"
         V = np.hstack([q["U"][:, :, b] @ lda_filters(q["U"][tr][:, :, b], s[tr]) for b in range(q["U"].shape[2])])
         if o["scale_v"]:
             V = V / V[tr].std(0)
+    mom, fits = {}, {}                                # shared by feature sets with the same input
+
+    def fit(lda, how, name, y):
+        if lda not in mom:
+            mom[lda] = Moments((V if lda else U)[tr], fold)
+        if (lda, how, name) not in fits:
+            fits[lda, how, name] = mom[lda].fit(y, how)
+        return fits[lda, how, name]
     for fs in feats:
-        X = V if (bi and fs in ("main", "LDA+PCA")) else U
+        lda = bi and fs in ("main", "LDA+PCA")
+        X = V if lda else U
         how = "pca" if fs.startswith("PCA") or fs == "LDA+PCA" else "pls"
-        M = Moments(X[tr], fold)
-        Lm = 40 if how == "pls" else 100
-        ms = M.fit(s[tr].astype(float), how, Lm)
+        ms = fit(lda, how, "state", s[tr].astype(float))
         xs = (X - ms["mx"]) @ ms["R"]
         info[fs, "order_state"] = ms["order"]
         P = posterior(xs[tr], s[tr], xs[te]) if fs != "PCA same" else None
@@ -278,7 +308,7 @@ def run(key, d, reading=None, bands=range(7), methods=("state", "kalman", "plsr"
         for h, p in q["pos"].items():
             for i in range(3):
                 y = p[:, i]
-                m = M.fit(y[tr], how, Lm)
+                m = fit(lda, how, (h, i), y[tr])
                 x = (X - m["mx"]) @ m["R"]
                 info[fs, "order", h, DIRS[i]] = m["order"]
                 res = {}
@@ -309,6 +339,45 @@ def run(key, d, reading=None, bands=range(7), methods=("state", "kalman", "plsr"
     if keep:
         info["pred"], info["t"] = {k: (a.astype(np.float32), b.astype(np.float32)) for k, (a, b) in pred.items()}, tt
     return out, info
+
+
+# ---------- which hand is which in the bilateral sessions ----------
+def _axis(a, b, shrink=0.3):
+    """Discriminant weights between two lists of sample arrays, one array per session; shrinkage is a standard choice."""
+    S = np.mean([np.cov(x.T) for x in a + b], 0)
+    S += shrink * np.trace(S) / len(S) * np.eye(len(S))
+    ma, mb = (np.mean([x.mean(0) for x in g], 0) for g in (a, b))
+    return np.linalg.solve(S, ma - mb), (ma + mb) / 2
+
+
+def _balanced(w, x, y):
+    v = x @ w
+    mid = (v[y == 1].mean() + v[y == -1].mean()) / 2
+    return ((v > mid)[y == 1].mean() + (v < mid)[y == -1].mean()) / 2
+
+
+def hand_transfer(D, reading=None, keep=lambda k, d: True):
+    """Is the ECoG of the hand named right alike across sessions? Features during movement minus the session's idle
+    mean. Returns (bilateral sessions; balanced accuracy of telling the hands apart, trained on the row's session and
+    tested on the column's; the same trained on the unilateral sessions, right hand against left; share of unilateral
+    sessions told right when held out). Below 0.5: the names are the other way round from those trained on."""
+    o, X = {**BASE, **(reading or {})}, {}
+    for k, d in D.items():
+        if k[0] == "Bilateral" or keep(k, d):
+            q = prepare(k, d, o)
+            U = q["U"].reshape(len(q["t"]), -1)
+            m = q["s"] != 0
+            X[k] = ((U - U[~m].mean(0))[m], q["s"][m])
+    bil = [k for k in X if k[0] == "Bilateral"]
+    A = np.array([[_balanced(_axis([X[i][0][X[i][1] == 1]], [X[i][0][X[i][1] == -1]])[0], *X[j]) if i != j else np.nan
+                   for j in bil] for i in bil])
+    R, L = ([k for k in X if k[0] == p] for p in ("Ipsilateral", "Contralateral"))
+    w = _axis([X[k][0] for k in R], [X[k][0] for k in L])[0]
+    held = []
+    for k in R + L:
+        v, c = _axis([X[i][0] for i in R if i != k], [X[i][0] for i in L if i != k])
+        held.append((((X[k][0] - c) @ v > 0).mean() > .5) == (k in R))
+    return bil, A, np.array([_balanced(w, *X[k]) for k in bil]), float(np.mean(held))
 
 
 # ---------- tests (D8) ----------

@@ -19,27 +19,27 @@ ipsilateral, 10 contralateral and 6 bilateral sessions of reaching for food.
 | fig8-ipsi-better-low-bands | Partially reproduced | yes |
 | fig8-ipsi-best-bands | Partially reproduced | yes |
 | fig8-contra-best-bands | Partially reproduced | yes |
-| fig9a-ipsi-example | Partially reproduced |  |
+| fig9a-ipsi-example | Partially reproduced | yes |
 | fig9b-contra-example | Not reproduced | yes |
 | fig10-contra-reach-example | Blocked, metadata insufficient |  |
 | fig11ab-r-all-above-diagonal | Partially reproduced | yes |
-| fig11ab-nrms-below-diagonal | Partially reproduced | yes |
-| fig12-ipsi-performance | Reproduced |  |
+| fig11ab-nrms-below-diagonal | Partially reproduced |  |
+| fig12-ipsi-performance | Reproduced | yes |
 | fig12-ipsi-improvement | Partially reproduced | yes |
 | fig12-contra-performance | Partially reproduced | yes |
 | fig12-contra-improvement | Partially reproduced |  |
-| fig12-unilateral-nrms | Reproduced |  |
+| fig12-unilateral-nrms | Reproduced | yes |
 | fig12-unilateral-nrms-improvement | Reproduced | yes |
 | ipsi-contra-no-difference | Reproduced | yes |
 | fig13-bilateral-example | Partially reproduced | yes |
 | fig11c-bilateral-better-than-others | Reproduced | yes |
-| fig14-right-hand-performance | Reproduced | yes |
-| fig14-left-hand-performance | Reproduced | yes |
+| fig14-right-hand-performance | Partially reproduced | yes |
+| fig14-left-hand-performance | Partially reproduced | yes |
 | fig14-average-performance | Reproduced | yes |
-| fig14-right-hand-improvement | Partially reproduced | yes |
-| fig14-left-hand-improvement | Partially reproduced |  |
-| left-right-hand-no-difference | Reproduced | yes |
-| fig15-right-hand-lda-pls-better | Reproduced | yes |
+| fig14-right-hand-improvement | Partially reproduced |  |
+| fig14-left-hand-improvement | Partially reproduced | yes |
+| left-right-hand-no-difference | Partially reproduced | yes |
+| fig15-right-hand-lda-pls-better | Partially reproduced | yes |
 | fig15-left-hand-lda-pls-better | Partially reproduced | yes |
 | fig15-lda-pca-no-difference | Reproduced |  |
 
@@ -54,11 +54,12 @@ Checks made on the data: channel count, sampling rates, durations, missing value
 against the description; that ECoG and motion share a clock in every session, by decoding movement
 with the labels shifted in time; that no recording is deposited twice; that the channel order is
 consistent with the electrode numbering of Figure 1(c); and which sessions the paper's example
-figures show. The mean of the AR spectrum over a band was checked against 20000 frequencies. The hands of one bilateral session are named the other way round in the paper's
-Figure 13. This and the other problems found are in the attempt record,
+figures show. The mean of the AR spectrum over a band was checked against 20000 frequencies. The files of four
+bilateral sessions name the two hands the other way round from the other two, and the results per
+hand are given with the names corrected. This and the other problems found are in the attempt record,
 [`attempts/farrokhi-2020-01.yaml`](../../attempts/farrokhi-2020-01.yaml).
 
-- `reproduce_farrokhi_2020.ipynb`: the analysis, about 13 minutes.
+- `reproduce_farrokhi_2020.ipynb`: the analysis, about 25 minutes.
 - `mc1.py`: streams the archive's one tar.gz a session at a time and computes the log band power of
   an autoregressive model. Other notebooks on this dataset can import it.
 - `decode.py`: the decoders, tests and measures, with every assumption in its docstring.
