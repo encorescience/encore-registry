@@ -861,6 +861,8 @@ def test_the_bar_is_the_sites_and_the_registrys_pages_have_a_bar_of_their_own(bu
     wide = css[:css.index("@media (max-width:860px)")]
     assert "background:var(--text);color:var(--surface)" in wide[wide.index("nav.top a.tab.cta{"):]
     assert "button.navtoggle{display:none}" in wide and "nav.top.open .tabrow{display:flex}" in css
+    # Authors, now the last of the registry's lists, stays beside the others.
+    assert "nav.regnav a:last-child" not in css
     # On a page of the registry the bar's Registry tab is lit, and the second bar marks the page itself.
     for path, label, root in (("registry", "Overview", "../"), ("papers", "Papers", "../")):
         page = (out / path / "index.html").read_text()
