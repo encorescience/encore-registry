@@ -61,7 +61,19 @@ def oscillation(w, start, end, level, margin=300):
     return lo + (left[-1] + 1 if len(left) else 0), lo + (p + right[0] if len(right) else len(e))
 
 
-def shake_chunks(w, shakes, seed, NWs=(37.5, 2.5), levels=(0.25, 0.5)):
+def shake_bursts(w, a, gap=0.3):
+    """Shakes found in the signals alone, so that no segmentation favors its own events: runs of samples with
+    an angular velocity norm above 1000 deg/s, `gap` s apart at most, in which the norm of anG exceeds 2 g
+    (the two limits of the Methods, "Outlier removal"; the gap is a choice made here). Returns (start, end) in samples."""
+    i = np.flatnonzero(np.linalg.norm(w, axis=1) > 1000)
+    if not len(i):
+        return []
+    runs = np.split(i, np.flatnonzero(np.diff(i) > gap * SR) + 1)
+    g = np.linalg.norm(a, axis=1)
+    return [(int(r[0]), int(r[-1]) + 1) for r in runs if g[r[0]:r[-1] + 1].max() > 2]
+
+
+def shake_chunks(w, shakes, seed, NWs=(37.5, 2.5), levels=(0.1, 0.25, 0.5)):
     """For each 1 min chunk of a block that holds a shake: z-scored gyroscope, STFTs, and events.
 
     w: angular velocity of the block; shakes: (start, end) of the segments marked as shakes.

@@ -10,6 +10,7 @@ import multiprocessing as mp
 
 import numba as nb
 import numpy as np
+from scipy.optimize import linear_sum_assignment
 
 
 @nb.njit(cache=True)
@@ -170,10 +171,10 @@ def _job(a):
     return fit(*a)
 
 
-def grid(y, first, seed, how="viterbi", states=range(1, 31), fits=10, workers=4):
+def grid(y, first, seed, how="viterbi", states=range(1, 31), fits=10, workers=4, K=49):
     "Ten fits per number of states; all fits, each with its BIC (S1 Text 5.5, larger is better)."
     ss = np.random.SeedSequence(seed)
-    jobs = [(y, first, S, s, how) for S in states for s in ss.spawn(fits)]
+    jobs = [(y, first, S, s, how, 100, K) for S in states for s in ss.spawn(fits)]
     jobs.sort(key=lambda j: -j[2])
     with ProcessPoolExecutor(workers, mp_context=mp.get_context("fork")) as ex:
         return list(ex.map(_job, jobs, chunksize=2))
@@ -187,9 +188,17 @@ SEQUENCES = {"scratching and reorientation": [(1, 3), (3, 1)], "rearing chain": 
              "rearing and locomotion": [(10, 4), (4, 5)], "lifting the head": [(6, 2), (2, 7)]}
 
 
-def name_states(E):
-    "Fitted state for each of the paper's states: the one that emits its clusters most."
-    return {p: int(E[:, list(c)].sum(1).argmax()) for p, c in STATES.items()}
+def name_states(E, distinct=False):
+    """Fitted state for each of the paper's states: the one that emits its clusters most (the criterion).
+
+    Two of the paper's states can then fall in one fitted state. `distinct` gives each its own fitted state,
+    by the assignment with the largest summed emission (a variant); with fewer than 11 fitted states some get none.
+    """
+    if not distinct:
+        return {p: int(E[:, list(c)].sum(1).argmax()) for p, c in STATES.items()}
+    names = list(STATES)
+    M = np.array([E[:, list(STATES[p])].sum(1) for p in names])
+    return {names[i]: int(j) for i, j in zip(*linear_sum_assignment(-M))}
 
 
 def categories(E, category, how="top"):
@@ -202,12 +211,30 @@ def categories(E, category, how="top"):
     return np.array(names, dtype=object)[np.array([E[:, lab == n].sum(1) for n in names]).argmax(0)]
 
 
-def sequences(m):
-    """Transition probabilities of the paper's four sequences between the named states, and whether all
-    exceed 0.25 (Fig 6C). Two of the paper's states that fall in one fitted state give no transition."""
-    n = name_states(m["E"])
-    p = {k: [float(m["A"][n[a], n[b]]) if n[a] != n[b] else np.nan for a, b in v] for k, v in SEQUENCES.items()}
-    return p, {k: all(x > 0.25 for x in v) for k, v in p.items()}
+def sequences(m, distinct=False):
+    """Transition probabilities of the paper's four sequences between the named states, whether all exceed
+    0.25 (Fig 6C), and how many different sets of fitted transitions the complete ones are. Two of the
+    paper's states that fall in one fitted state give no transition."""
+    n = name_states(m["E"], distinct)
+    known = lambda a, b: a in n and b in n and n[a] != n[b]
+    p = {k: [float(m["A"][n[a], n[b]]) if known(a, b) else np.nan for a, b in v] for k, v in SEQUENCES.items()}
+    ok = {k: all(x > 0.25 for x in v) for k, v in p.items()}
+    return p, ok, len({frozenset((n[a], n[b]) for a, b in SEQUENCES[k]) for k in ok if ok[k]})
+
+
+def simulate(S, n, rng, K=49):
+    """A sequence of n symbols from a model with a known number of states, all of them well visited: half of the
+    transitions follow a cycle and half are random, and each state has its own K // S likely symbols (90%)."""
+    A = (np.roll(np.eye(S), 1, 1) + rng.dirichlet(np.ones(S), S)) / 2
+    E, k = np.full((S, K), 0.1 / K), K // S
+    for i in range(S):
+        E[i, i * k:(i + 1) * k] += 0.9 * rng.dirichlet(np.ones(k))
+    A, E = np.cumsum(A, 1), np.cumsum(E, 1)
+    y, s, u = np.empty(n, np.int64), 0, rng.random((n, 2))
+    for t in range(n):
+        s = min(np.searchsorted(A[s], u[t, 0]), S - 1)
+        y[t] = min(np.searchsorted(E[s], u[t, 1]), K - 1)
+    return y
 
 
 def transitions(m, cat):
