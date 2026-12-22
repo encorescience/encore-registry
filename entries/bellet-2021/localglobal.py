@@ -28,6 +28,9 @@ NHAB = 50  # Methods, Sequence paradigm: 50 habituation trials open a block
 FINE = 0.005  # width of the counts kept in memory; every bin used is a multiple of it
 T0, T1 = -0.4, LAST + 1.6  # the rows hold spikes from -0.4 to 1.6 s around each item
 NPERM = 100  # Methods, Random permutation test
+# Windows that the code's bin indices come to (Figure 2.ipynb and Figure 3_supplement.ipynb): before the
+# sequence, around the last onset, and for the ANOVA after the last onset. Used by variants only.
+CODE_WINDOWS = ((-0.3, -0.025), (LAST - 0.05, LAST + 0.225), (LAST - 0.025, LAST + 0.975))
 
 
 def seed_of(claim, extra=0):
@@ -258,8 +261,9 @@ def project_fixed(Y, axes, folds):
 
 
 # ---------------------------------------------------------------- decoding and tests
-def auroc(y, x, rng=None, nperm=NPERM):
-    """AUROC of y (trials, or trials x bins) for each bin of x, and with nperm shuffles of the trials."""
+def auroc(y, x, rng=None, nperm=NPERM, perms=None):
+    """AUROC of y (trials, or trials x bins) for each bin of x, and with nperm shuffles of the trials.
+    perms gives the shuffles (orders of the trials) in place of drawing them."""
     x = np.asarray(x)
     r = rankdata(x, axis=0)
     y = np.asarray(y, float)
@@ -268,9 +272,10 @@ def auroc(y, x, rng=None, nperm=NPERM):
     n0 = len(y2) - n1
     norm = lambda s: (s - n1 * (n1 + 1) / 2) / (n1 * n0)
     auc = norm((r * y2).sum(0))
-    if rng is None:
+    if rng is None and perms is None:
         return auc
-    perms = np.array([rng.permutation(len(y2)) for _ in range(nperm)])
+    if perms is None:
+        perms = np.array([rng.permutation(len(y2)) for _ in range(nperm)])
     if y.ndim == 1:
         sur = norm(y[perms] @ r)
     else:

@@ -49,6 +49,12 @@ paper deposited at [Figshare](https://doi.org/10.6084/m9.figshare.24311929.v1).
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the
 reasoning and the differences from the paper's method.
 
+Five outcomes change under some of the five seeds: fig3ej-global-deviance,
+figs4cd-global-deviance-by-sequence, figs4ef-cross-condition, fig4ef-context-weakened and participation-ratio.
+In monkey H, context generalizes over sessions only weakly, and the further deviation of rare xx trials is not
+told from zero. Context decoding uses folds that mix trials of the same blocks; with whole blocks held out it is
+not seen before the sequence.
+
 The attempt record, with the reasons and the differences from the paper's method, is
 [`attempts/bellet-2021-01.yaml`](../../attempts/bellet-2021-01.yaml).
 
@@ -57,8 +63,8 @@ trials of each block, onset intervals, reward times, the range of the spike time
 channels, and the clock of every session (decoding of local deviance is at chance before the last
 onset and rises after it). The problems found are in the cells tagged `finding-` of the first notebook.
 
-- `reproduce_bellet_2021.ipynb`: all claims on the EBRAINS dataset, about 8 minutes.
-- `control_experiment.ipynb`: Figures 6 and S6, about 18 minutes. It streams 7.3 GB and holds up to
+- `reproduce_bellet_2021.ipynb`: all claims on the EBRAINS dataset, about 10 minutes.
+- `control_experiment.ipynb`: Figures 6 and S6, about 21 minutes. It streams 7.3 GB and holds up to
   about 4.5 GB in memory.
 - `localglobal.py`: loading, rates, population axes, AUROC and the cluster test. Other notebooks on this dataset
   can import it.

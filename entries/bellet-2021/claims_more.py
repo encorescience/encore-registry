@@ -163,7 +163,11 @@ def _pr_a_session(first, block, local, glob, final, types, first3, last, F, bl, 
     return coefs(i, y), np.array([coefs(rng.permutation(i), rng.permutation(y)) for _ in range(100)])
 
 
-def participation(ms, seed, dec, reading_a=True, n_jobs=4):
+def participation(ms, seed, dec, dec_code, reading_a=True, n_jobs=4):
+    """participation-ratio, readings (a) and (b) of O3. (a) takes the item features of the Methods (300
+    ms, test trials; dec). (b) is the code's measure, and takes the item coefficients the code takes,
+    those of its own decoder (575 ms, all completed trials; dec_code). Responsive channels are those of
+    tables3-s4-context-channels, on test trials, for both."""
     fits = {}
     for m in ms:
         rng = np.random.default_rng(seed)
@@ -182,7 +186,7 @@ def participation(ms, seed, dec, reading_a=True, n_jobs=4):
         for m in ms:
             resp = channel_tests(m, how, "test")["resp"]
             pre, post, bins, pv = fits[m.name]
-            co, b, codeglob = dec[m.name][1], [], []
+            co, b, codeglob = dec_code[m.name][1], [], []
             for s in range(m.nsess):
                 k = resp[s]
                 M = [pre[s][0][:, 1], pre[s][0][:, 0], post[s][0][:, 0, :, bins[s][0]], post[s][0][:, 1, :, bins[s][1]]] + [co[s][:, j] for j in range(4)]
@@ -205,6 +209,41 @@ def participation(ms, seed, dec, reading_a=True, n_jobs=4):
     return (R if R in outs else P if P in outs else N), lines, vals
 
 
+def participation_code(ms, seed, bal=8, code_bins=False):
+    """Measure (b) with the code's inputs. Figure 3_supplement.ipynb loads the coefficients of the code's
+    own item decoder (V4: all completed trials, 575 ms) and takes the responsive channels from all
+    completed trials. Every combination of these two with those of participation is given. bal=4 (V2)
+    and code_bins (its responsiveness windows) complete the code's choices. The regression coefficients
+    are drawn as in participation."""
+    exp, fits, lines, outs, vals = np.array(PR_PAPER["A11"] + PR_PAPER["H07"]), {}, [], {}, {}
+    for m in ms:
+        rng = np.random.default_rng(seed)
+        pre, post = m.axes_before(rng, bal), m.axes_after(rng, bal)
+        w = m.t_last > 1e-6
+        bins = []
+        for v, y in ((0, m.local), (1, m.glob)):
+            pr = m.held_out(post, v, m.last, False)
+            bins.append([int(np.argmax(np.where(w, lg.auroc(y[m.sess == s], pr[m.sess == s]), 0))) for s in range(m.nsess)])
+        items = {"300 ms, test trials": position_decoder(m, seed)[1], "575 ms, all trials (V4)": position_decoder(m, seed, all_trials=True, long_window=True)[1]}
+        fits[m.name] = pre, post, bins, items
+    for dec in ("300 ms, test trials", "575 ms, all trials (V4)"):
+        for tr in ("test", "all"):
+            for how in CORR:
+                got = []
+                for m in ms:
+                    pre, post, bins, items = fits[m.name]
+                    resp = channel_tests(m, how, tr, code_bins=code_bins)["resp"]
+                    got.append(np.mean([[_pr_b(x[:, resp[s]]) for x in [pre[s][0][:, 1], pre[s][0][:, 0], post[s][0][:, 0, :, bins[0][s]], post[s][0][:, 1, :, bins[1][s]]]
+                                         + [items[dec][s][:, j] for j in range(4)]] for s in range(m.nsess)], 0))
+                got = np.concatenate(got)
+                hit = np.abs(got - exp) <= 0.1 * exp
+                outs[dec, tr, how] = verdict(hit.all(), hit.sum() >= 8)
+                vals[dec, tr, how] = got
+                lines.append(f"  item decoder {dec}; responsive on {tr} trials, {how}: {hit.sum()} of 16 within 10%; monkey A " + " ".join(f"{x:.0f}" for x in got[:8]) + ", monkey H " + " ".join(f"{x:.0f}" for x in got[8:])
+                             + "; outside: " + (", ".join(f"{'AH'[i // 8]} {SUBSPACES[i % 8]}" for i in np.flatnonzero(~hit)) or "none"))
+    return outs, lines, vals
+
+
 # ---------------------------------------------------------------- isolated neurons
 EFFECTS = ["stimulus", "local", "global", "local x global", "stimulus x local", "stimulus x global"]
 
@@ -218,8 +257,10 @@ def load_units(name="A11"):
         def rate(rows, lo, hi):
             x = [[np.frombuffer(u) if isinstance(u, bytes) else np.asarray(u, float).ravel() for u in d.PFC_SU.iloc[r]] for r in rows]
             return np.array([[((u >= lo) & (u < hi)).sum() / (hi - lo) for u in r] for r in x])
+        w = lg.CODE_WINDOWS
         out.append(dict(date=g.date.iloc[0], trials=g.reset_index(drop=True), pre=rate(g.r0, -0.3, 0), post=rate(g.r3, 0, 0.3),
-                        resp=rate(g.r3, 0, 1.0), channels=list(d.Channel.iloc[g.r3.iloc[0]])))
+                        resp=rate(g.r3, 0, 1.0), channels=list(d.Channel.iloc[g.r3.iloc[0]]), code_pre=rate(g.r0, *w[0]),
+                        code_post=rate(g.r3, w[1][0] - LAST, w[1][1] - LAST), code_resp=rate(g.r3, w[2][0] - LAST, w[2][1] - LAST)))
     return out
 
 
@@ -239,6 +280,23 @@ def anova2(Y, st, lo, gl):
              (["s", "l", "g", "sl", "sg"], "lg"), (["s", "l", "g", "lg", "sg"], "sl"), (["s", "l", "g", "lg", "sl"], "sg")]
     F = np.array([(rss(a) - rss(a + [b])) / (full / df) for a, b in pairs]).T
     return fdist.sf(F, 1, df)
+
+
+def with_code_bins(units):
+    """The neurons with rates in the windows that the code's bin indices come to (variant)."""
+    return [dict(u, pre=u["code_pre"], post=u["code_post"], resp=u["code_resp"]) for u in units]
+
+
+def responsive_neurons(units):
+    """Corrected p of the responsiveness test of every neuron, in the criterion's windows and the code's."""
+    lines = []
+    for how in CORR:
+        for nm, us in (("windows of the criterion", units), ("windows of the code", with_code_bins(units))):
+            p = [correct(ttest_rel(u["pre"], u["post"], axis=0).pvalue, how) for u in us]
+            lines.append(f"  {how}, {nm}: {[int((x < 0.05).sum()) for x in p]} responsive, {sum(int((x < 0.05).sum()) for x in p)} in all")
+            if how == "Holm-Sidak":
+                lines += [f"    {u['date']}: " + ", ".join(f"ch {c} {x:.2g}{'' if x < 0.05 else ' (no)'}" for c, x in zip(u["channels"], q)) for u, q in zip(us, p)]
+    return lines
 
 
 def selectivity(units, seed, k=100):

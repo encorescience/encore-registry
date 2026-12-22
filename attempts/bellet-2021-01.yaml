@@ -31,11 +31,11 @@ outcomes:
   output: claim:tables2-trial-counts
   notes: Without the first 50 completed trials of each block, all 16 session totals equal Table S2, and
     so do all 128 counts by trial type. All 6 and 10 sessions are there. With habituation trials included,
-    a variant that does not decide, none of the totals matches; each is 200 trials higher (250 in the last
-    session of monkey A, which has a fifth block). The answer to this attempt's question (`questions/bellet-2021.yaml`)
+    a variant that does not decide, none of the totals matches; each is 200 trials higher (250 in the
+    last session of monkey A, which has a fifth block). The answer to this attempt's question (`questions/bellet-2021.yaml`)
     changed the outcome from not reproduced to reproduced. The claims file first counted habituation trials,
-    and a reader amended the statement and criterion to completed trials after habituation. The counts themselves
-    have not changed.
+    and a reader amended the statement and criterion to completed trials after habituation. The counts
+    themselves have not changed.
 - claim: fig2d-selectivity-types
   outcome: partially_reproduced
   notebook: reproduce_bellet_2021.ipynb
@@ -49,11 +49,16 @@ outcomes:
     mixed, 36.8% classical and 32.4% not selective, against 28, 4, 33 and 35%: two of four are within
     tolerance. With Benjamini-Hochberg none is (52.5, 10.4, 28.6 and 8.5%). The outcome is the same under
     all five seeds. Over the five seeds, the Holm-Sidak shares range from 25.3 to 26.8, 4.1 to 5.6, 35.2
-    to 38.3 and 32.4%.'
+    to 38.3 and 32.4%. With the windows that the code''s bin indices come to, a variant, 68 neurons are
+    responsive and three of four shares are within tolerance (26.6, 2.9, 36.4 and 34.1%; the classical
+    share misses by 0.1 points), and two of the five seeds would give a full reproduction.'
   deviations:
   - 'Correction for multiple comparisons, both readings of O1 run: Benjamini-Hochberg, which the Methods
     cite, and Holm-Sidak, the default of the call in the code.'
-  - 70 neurons pass the responsiveness test here; the paper's code prints 67 and Table S1 lists 66.
+  - 70 neurons pass the responsiveness test here; the paper's code prints 67 and Table S1 lists 66. The
+    bin indices of the code (Figure 2.ipynb) come to windows of -0.3 to -0.025 s and 1.75 to 2.025 s,
+    the second starting 50 ms before the last onset. The windows of the criterion decide; those of the
+    code, which give 68 neurons, are a variant.
   - The code draws Figure 2D from the ANOVA on all test trials, not on the subsamples the Methods describe.
     That is shown as a variant (none of four within tolerance).
 - claim: fig2-selectivity-variables
@@ -72,7 +77,8 @@ outcomes:
     or local deviance alone (17.5%) outnumber those for global deviance alone (1.5%). Local by global
     (paper 8%) and stimulus alone (paper 13%) are outside their tolerance. The order also holds under
     Benjamini-Hochberg, and under all five seeds. Over the five seeds, the Holm-Sidak shares range, in
-    the order of the expected values, from 23.6 to 25.1, 4.7, 3.2, 16.3, 17.5 to 19.0 and 1.5%.
+    the order of the expected values, from 23.6 to 25.1, 4.7, 3.2, 16.3, 17.5 to 19.0 and 1.5%. The order
+    also holds with the windows that the bin indices of the code come to.
   deviations:
   - 'Correction for multiple comparisons, both readings of O1 run: Benjamini-Hochberg, which the Methods
     cite, and Holm-Sidak, the default of the call in the code.'
@@ -155,9 +161,17 @@ outcomes:
     the 50 ms smoothing. The surrogates shuffle trials, so they do not remove slow drifts between blocks,
     which the design confounds with context. Over the five seeds, the mean AUROC before the sequence ranges
     from 0.641 to 0.647 and 0.625 to 0.631, and over the first three items from 0.716 to 0.720 and 0.675
-    to 0.678.
+    to 0.678. With axes fitted on two blocks and tested on the two others, a check that is not in the
+    paper, context is not decoded before the sequence (mean AUROC 0.505 and 0.484, no significant bin).
+    From 0 to 1.8 s it is at 0.543 in monkey A (62 of 72 bins, above 0.5 in 3 of 6 sessions, p = 0.29
+    across sessions) and 0.500 in monkey H (no bin). That check also asks the axis to generalize over
+    the image, and the usual order of the blocks (xY, xx, xx, xY) makes a steady drift lower the AUROC.
+    The outcome follows the criterion; the decoding with random folds cannot be told from differences
+    between single blocks.
   deviations:
   - The code tests context on global standards only (V3), shown as a variant.
+  - As in the paper, folds are drawn from shuffled trials, so trials of the same four blocks are in training
+    and test. Whole blocks held out is a variant that does not decide.
 - claim: tables3-s4-context-channels
   outcome: reproduced
   notebook: reproduce_bellet_2021.ipynb
@@ -171,15 +185,16 @@ outcomes:
   - 4.8
   - 3.5
   - 3.4
-  notes: 'With Holm-Sidak correction, on test trials as the criterion asks, all eight counts are within tolerance: 59.0 responsive
-    channels per session in monkey A and 21.8 in monkey H, 12.0 and 6.9 of them sensitive to context,
-    7.2 and 3.5 firing less in xx blocks and 4.8 and 3.4 more. With Benjamini-Hochberg none is. With habituation
-    trials added, a variant that does not decide, three of eight are (Holm-Sidak). The first row of Table S3 is matched more closely with rates over
-    0 to 1.5 s (4.44 and 6.55 spikes/s, paper 4.44 and 6.49) than over the 0 to 1.8 s of the criterion
-    (4.14 and 6.29); with that window 11.2 and 6.6 channels are sensitive to context. The answer to this attempt''s question
-    on Table S2 settled the trials of this test (O2) as test trials only; the reading with habituation,
-    run before as one of two, is now a variant. The outcome was reproduced before and is unchanged, as
-    are the counts.'
+  notes: 'With Holm-Sidak correction, on test trials as the criterion asks, all eight counts are within
+    tolerance: 59.0 responsive channels per session in monkey A and 21.8 in monkey H, 12.0 and 6.9 of
+    them sensitive to context, 7.2 and 3.5 firing less in xx blocks and 4.8 and 3.4 more. With Benjamini-Hochberg
+    none is. With habituation trials added, a variant that does not decide, three of eight are (Holm-Sidak).
+    The first row of Table S3 is matched more closely with rates over 0 to 1.5 s (4.44 and 6.55 spikes/s,
+    paper 4.44 and 6.49) than over the 0 to 1.8 s of the criterion (4.14 and 6.29), and T is -8.13 and
+    -8.70 against the paper''s -7.97; with that window 11.2 and 6.6 channels are sensitive to context.
+    The answer to this attempt''s question on Table S2 settled the trials of this test (O2) as test trials
+    only; the reading with habituation, run before as one of two, is now a variant. The outcome was reproduced
+    before and is unchanged, as are the counts.'
   deviations:
   - 'Correction for multiple comparisons, both readings of O1 run: Benjamini-Hochberg, which the Methods
     cite, and Holm-Sidak, the default of the call in the code. Only the second matches the paper.'
@@ -195,8 +210,8 @@ outcomes:
     to this attempt''s question on Table S2 settled the trials of the context test (O2) as test trials
     only. The outcome was reproduced before and is unchanged.'
   deviations:
-  - Channel numbers read from 0 and from 1 (O4), under each reading of O1. Both corrections meet
-    the criterion when counted from 0, and neither does from 1.
+  - Channel numbers read from 0 and from 1 (O4), under each reading of O1. Both corrections meet the criterion
+    when counted from 0, and neither does from 1.
 - claim: fig3di-local-deviance
   outcome: reproduced
   notebook: reproduce_bellet_2021.ipynb
@@ -258,7 +273,9 @@ outcomes:
     the order in monkey A does not hold and the outcome would be partial. Over the five seeds, the first
     significant bins for xY and xx are 0.050 and 0.100, 0.050 and 0.075, 0.075 and 0.025, 0.050 and 0.100,
     0.025 and 0.050 s in monkey A, and 0.100 and 0.175, 0.075 and 0.175, 0.075 and 0.150, 0.075 and 0.150,
-    0.100 and 0.175 s in monkey H; the third seed gives the partial outcome.'
+    0.100 and 0.175 s in monkey H; the third seed gives the partial outcome. The legend of Figure S4 has
+    the response to rare xx trials earlier in monkey H than in monkey A; here it starts later (0.175 against
+    0.100 s). The criterion does not test this.'
   seed_sensitive: true
 - claim: figs4ef-cross-condition
   outcome: partially_reproduced
@@ -287,7 +304,9 @@ outcomes:
     xx trials is 0.316 to 0.468 from 0.3 s in monkey A, and 0.449 to 0.587 from 0.2 s in monkey H, whose
     only positive cluster begins at 0.125 s. Monkey A is significantly below 0.5 from 0.450 to 1.350 s,
     as the legend reports. On the global axis the same trials reach 0.676 and 0.624. All five seeds agree.
-    Over the five seeds, the largest late AUROC ranges from 0.458 to 0.468 and 0.583 to 0.594.'
+    Over the five seeds, the largest late AUROC ranges from 0.458 to 0.468 and 0.583 to 0.594. The legend
+    finds the reversed effect significant in monkey A only; here monkey H is also below 0.5, from 1.200
+    to 1.400 s. The positive cluster of monkey H runs to 0.325 s.'
 - claim: figs5ab-eye-velocity-local
   outcome: blocked
   blocked_by: data_missing
@@ -326,22 +345,27 @@ outcomes:
   - 67
   - 74
   - 70
+  - 79
+  - 62
   - 74
-  - 59
-  - 70
-  - 55
-  - 72
-  - 54
-  - 72
   - 58
-  notes: 'With the code''s measure (b), 12 of 16 values are within 10% of the paper''s: all eight of monkey
-    A (70 to 74%) and the four regression subspaces of monkey H (67 to 72%). The item positions of monkey
-    H are lower (54 to 59%, against 66 to 70%). With the measure the Methods describe (a), none is: the
-    share of significant sites is 11 to 56% in monkey A and 12 to 52% in monkey H. All five seeds agree
-    on the outcome. Over the five seeds, the values of (b) range from 67.2 to 76.3% in monkey A, and in
-    monkey H from 65.9 to 76.5% for the regression subspaces and 51.7 to 65.5% for the item positions.
-    The responsive sites were already taken on test trials, so the answer on the trials of tables3-s4-context-channels
-    (O2) changes nothing here; the outcome was partially reproduced before too.'
+  - 73
+  - 62
+  - 74
+  - 62
+  notes: 'With the code''s measure (b), 14 of 16 values are within 10% of the paper''s: all eight of monkey
+    A (71 to 79%) and, in monkey H, the four regression subspaces (67 to 72%) and items 3 and 4 (62%).
+    Items 1 and 2 of monkey H are lower (62 and 58%, against 70%). With the measure the Methods describe
+    (a), none is: the share of significant sites is 11 to 56% in monkey A and 12 to 52% in monkey H. These
+    values are with Benjamini-Hochberg; Holm-Sidak also gives 14 and 0. The outcome depends on the seed.
+    Over the five seeds, 14, 13, 15, 14 and 15 of 16 values are within 10% with Benjamini-Hochberg and
+    14, 13, 16, 15 and 15 with Holm-Sidak, so the third seed would be a full reproduction. The values
+    of (b) range from 69.3 to 78.6% in monkey A, and in monkey H from 65.9 to 76.5% for the regression
+    subspaces and 54.1 to 67.6% for the item positions (Benjamini-Hochberg). With every choice of the
+    code (item decoder, all completed trials for the responsive channels, its windows and 4 balanced cells),
+    15 of 16 are within 10% under this claim''s seed, and all 16 under each of the other four seeds with
+    one of the two corrections. With the item decoder of the Methods, used before the first verification,
+    12 or 13 are.'
   deviations:
   - Both readings of O3 were run. The values given are those of (b), the code's; under (a), the Methods'
     definition, no value is within tolerance.
@@ -349,6 +373,12 @@ outcomes:
     folds.
   - The code takes the global axis at the peak bin of local decoding; its own peak is used here and the
     code's choice is shown.
+  - For (b) the item coefficients are those of the code's own decoder (V4, 575 ms and all completed trials),
+    which Figure 3_supplement.ipynb loads (ItemNumber_Coef). The decoder of the Methods (300 ms, test
+    trials) is shown as a variant.
+  - Responsive channels are those of tables3-s4-context-channels, on test trials, as the criterion asks.
+    The code takes them from all completed trials; both are shown.
+  seed_sensitive: true
 - claim: figs5cd-interactions-main-effects
   outcome: partially_reproduced
   notebook: reproduce_bellet_2021.ipynb
@@ -380,7 +410,9 @@ outcomes:
   notes: Context is decoded in all 72 bins of 0 to 1.8 s in both monkeys, on trials after xx (AUROC 0.632
     to 0.749 in monkey A, 0.638 to 0.688 in monkey H) and after xY (0.624 to 0.745 and 0.581 to 0.662).
     All five seeds agree. Over the five seeds, the mean AUROC after xx and after xY ranges from 0.702
-    to 0.716 and 0.702 to 0.713 in monkey A and from 0.656 to 0.660 and 0.634 to 0.645 in monkey H.
+    to 0.716 and 0.702 to 0.713 in monkey A and from 0.656 to 0.660 and 0.634 to 0.645 in monkey H. The
+    axes are those of fig3ch-global-context, whose folds mix trials of the same blocks, so the caution
+    given there holds here too.
 - claim: fig4ef-context-weakened
   outcome: reproduced
   notebook: reproduce_bellet_2021.ipynb
@@ -420,12 +452,17 @@ outcomes:
     but the slopes are about twice the paper''s: 0.0127 and 0.0064 per trial with unscaled axes, against
     0.0069 and 0.0031, and larger with unit axes. With training balanced as in the code the Z values are
     8.84 and 8.76, close to the paper''s 8.87 and 8.65, so the difference looks like a constant scale
-    factor near 2. The outcome is the same under all five seeds. Question for the authors: what scale
-    do the published slopes have? With the published code''s steps the slopes come out at 0.0133 and 0.0063,
-    about twice the printed 0.0069 and 0.0031, with nearly the same Z. Over the five seeds, the unscaled
-    slopes range from 0.0124 to 0.0130 and 0.0063 to 0.0067.'
+    factor near 2. With the difference between blocks halved, the slopes would be 0.0063 and 0.0032 (0.0067
+    and 0.0032 with the balance of the code), inside the paper''s intervals; regressors of 0 and 1 would
+    double them. The unscaled axes have a mean length of 0.57 and 0.50. The outcome is the same under
+    all five seeds. Question for the authors: what scale do the published slopes have? With the published
+    code''s steps the slopes come out at 0.0133 and 0.0063, about twice the printed 0.0069 and 0.0031,
+    with nearly the same Z. Over the five seeds, the unscaled slopes range from 0.0124 to 0.0130 and 0.0063
+    to 0.0067.'
   deviations:
   - Both readings of the axis scale were run; neither gives slopes within the paper's interval.
+  - Halving the difference between blocks, and regressors of 0 and 1, are shown to locate the factor.
+    Neither the Methods nor the code does this, so they do not decide.
 - claim: fig4ij-context-on-deviance-axis
   outcome: reproduced
   notebook: reproduce_bellet_2021.ipynb
@@ -444,7 +481,11 @@ outcomes:
     own first three items (1.259 against 0.002 in monkey A, 0.214 against 0.187 in monkey H) and than
     xY|xY trials (0.064 and -0.344). The first difference is small in monkey H (0.027 to 0.073 over the
     five seeds). All five seeds agree. Over the five seeds, the two differences range from 1.12 to 1.37
-    and 0.92 to 1.24 in monkey A and from 0.027 to 0.073 and 0.48 to 0.56 in monkey H.
+    and 0.92 to 1.24 in monkey A and from 0.027 to 0.073 and 0.48 to 0.56 in monkey H. In monkey A the
+    rise over the first three items has a 95% interval over trials of 1.13 to 1.39 and is positive in
+    6 of 6 sessions. In monkey H it is 0.027 with an interval of -0.063 to 0.117 (p = 0.56) and positive
+    in 6 of 10 sessions, so it is not told from zero. The criterion compares means and asks for no test.
+    The difference from xY|xY is clear in both (p < 1e-21).
 - claim: fig5-generalization-context
   outcome: reproduced
   notebook: reproduce_bellet_2021.ipynb
@@ -452,9 +493,17 @@ outcomes:
   notes: 'Context axes from one session decode context in sessions with another image pair during the
     first three items, in both monkeys, but weakly: peak AUROC 0.566 in monkey A and 0.521 in monkey H
     (0.592 and 0.533 for the same pair). All five seeds and variant V3 agree. Over the five seeds, the
-    different-pair peaks range from 0.566 to 0.579 and 0.521 to 0.531.'
+    different-pair peaks range from 0.566 to 0.579 and 0.521 to 0.531. These hold with label shuffles
+    shared by all training axes of a test session (71 and 41 of 72 bins significant) and with separate
+    shuffles for each pair of sessions (71 and 46). Projections on two training axes correlate at 0.09
+    and 0.03 on average. In monkey H the effect is small and not consistent over sessions: the mean AUROC
+    of the period is above 0.5 in 7 of 10 test sessions, and the sessions do not differ from 0.5 as a
+    group (p = 0.24; monkey A p = 0.043).'
   deviations:
   - The code tests global standards only (V3), a variant with the same outcome.
+  - The surrogates use one set of label shuffles per test session for all training axes, as the Methods
+    word it ("we generated 100 surrogate datasets by shuffling the trial conditions of test trials", Random
+    permutation test). The code draws new shuffles for each pair of sessions. Both were run and agree.
 - claim: fig5-generalization-local-deviance
   outcome: reproduced
   notebook: reproduce_bellet_2021.ipynb
@@ -462,7 +511,12 @@ outcomes:
   notes: Local axes from one session decode local deviance in sessions with another image pair with a
     peak AUROC of 0.979 in monkey A and 0.867 in monkey H (0.974 and 0.894 for the same pair), significant
     to 1.4 s. All five seeds and variant V2 agree. Over the five seeds, the different-pair peaks are 0.979
-    in monkey A and range from 0.859 to 0.868 in monkey H.
+    in monkey A and range from 0.859 to 0.868 in monkey H. With shared and with separate label shuffles
+    every bin after the onset is significant.
+  deviations:
+  - The surrogates use one set of label shuffles per test session for all training axes, as the Methods
+    word it ("we generated 100 surrogate datasets by shuffling the trial conditions of test trials", Random
+    permutation test). The code draws new shuffles for each pair of sessions. Both were run and agree.
 - claim: fig5-generalization-global-deviance
   outcome: reproduced
   notebook: reproduce_bellet_2021.ipynb
@@ -470,7 +524,11 @@ outcomes:
   notes: Global axes from one session decode global deviance in sessions with another image pair with
     a peak AUROC of 0.605 in monkey A and 0.545 in monkey H (0.614 and 0.567 for the same pair), significant
     in both. All five seeds and variant V2 agree. Over the five seeds, the different-pair peaks range
-    from 0.605 to 0.629 and 0.541 to 0.551.
+    from 0.605 to 0.629 and 0.541 to 0.551. Shared and separate label shuffles give the same outcome.
+  deviations:
+  - The surrogates use one set of label shuffles per test session for all training axes, as the Methods
+    word it ("we generated 100 surrogate datasets by shuffling the trial conditions of test trials", Random
+    permutation test). The code draws new shuffles for each pair of sessions. Both were run and agree.
 - claim: fig6b-deviance-decoder
   outcome: reproduced
   notebook: control_experiment.ipynb
@@ -482,6 +540,10 @@ outcomes:
   deviations:
   - The trial counter restarts correctly at each log file; in the code the last trial of a file and the
     first of the next share a number.
+  - The Methods say that training used only images that occur in XXXY and XXXX chunks. As in the code
+    and in the criterion (757 images), no such restriction is applied. Training on the 38 images that
+    are the last item of both is a variant (80 training trials, against 860), with the same outcome and
+    lower peaks (0.659, 0.602 and 0.584).
 - claim: fig6c-deviance-not-adaptation
   outcome: reproduced
   notebook: control_experiment.ipynb
@@ -492,6 +554,10 @@ outcomes:
   deviations:
   - The classifiers are those of fig6b-deviance-decoder, under its seeds; the label shuffles use this
     claim's seeds.
+  - The Methods say that training used only images that occur in XXXY and XXXX chunks. As in the code
+    and in the criterion (757 images), no such restriction is applied. Training on the 38 images that
+    are the last item of both is a variant (80 training trials, against 860), in which the contrast peaks
+    at 0.585 and is not significant.
 - claim: figs6-change-decoder
   outcome: reproduced
   notebook: control_experiment.ipynb
@@ -515,6 +581,9 @@ outcomes:
   - Both readings of the response were run; the criterion is met by the peak, (b), and not by the mean,
     (a).
   - The classifiers are those of fig6b-deviance-decoder, under its seeds.
+  - The Methods say that training used only images that occur in XXXY and XXXX chunks. As in the code
+    and in the criterion (757 images), no such restriction is applied. Training on the 38 images that
+    are the last item of both is a variant (80 training trials, against 860), with the same outcome.
 - claim: fig6d-diverse-mua
   outcome: reproduced
   notebook: control_experiment.ipynb
@@ -523,9 +592,14 @@ outcomes:
     to XXXX (channel 23: 16.0 against 21.8 spikes/s, p = 2.6e-07), and all five highest fire more (channel
     21: 7.7 against 4.4, p = 1.4e-08). Over all 96 channels 22 fire more and 3 less at p < 0.01. All five
     seeds agree. Over the five seeds, the t values of the five lowest channels range from -5.79 to -1.59
-    and those of the five highest from 2.93 to 7.80.'
+    and those of the five highest from 2.93 to 7.80. When channels are ranked on one half of the chunks
+    and tested on the other, at least one of the lowest five fires less at p < 0.01 in 9 of 10 splits
+    and at least one of the highest five fires more in all 10. Few channels fire less, channels 23 and
+    54 above all, so the support for diversity is thin.'
   deviations:
   - The classifiers are those of fig6b-deviance-decoder, under its seeds.
+  - As in the code, channels are ranked by a decoder fitted on trials that are then tested. Ranking and
+    testing on separate halves is a variant.
 findings:
 - kind: data_missing
   statement: The dataset has no eye position. The paper's analysis of eye velocity and of deviance responses
@@ -584,8 +658,8 @@ findings:
 - kind: selection_undocumented
   statement: Table S2 gives the number of "completed trials in each recording session". Its totals equal,
     in all 16 sessions, the completed trials without the 50 habituation trials of each block. The legend
-    does not say that these are left out; it can be inferred from its remark that the regression, which uses
-    test trials, divides this N into folds.
+    does not say that these are left out; it can be inferred from its remark that the regression, which
+    uses test trials, divides this N into folds.
   about: paper
 - kind: metadata_error
   statement: The data descriptor says that multi-unit activity was filtered from 500 to 6000 Hz with an
@@ -601,13 +675,15 @@ findings:
 - kind: code_mismatch
   statement: The Methods define the participation ratio as the fraction of sites with a significant coefficient
     against 100 permutations. The code computes a ratio of variances over the training folds. The reported
-    values (66 to 74%) are near those of the code's measure (12 of 16 within 10%); the Methods' measure
-    gives 11 to 56% and matches none.
+    values (66 to 74%) are near those of the code's measure (14 of 16 within 10%, and all 16 under some
+    seeds); the Methods' measure gives 11 to 56% and matches none.
 - kind: methods_unavailable
   statement: 'The scale of the habituation slopes (0.0069 and 0.0031 per trial) could not be recovered.
     The steps of the published code give 0.0133 and 0.0063 with nearly the paper''s Z values (8.84 and
-    8.76, against 8.87 and 8.65). Question for the authors: were the projections or the difference between
-    blocks divided by 2, or scaled in another way?'
+    8.76, against 8.87 and 8.65). Halving the difference between xY and xx blocks would give 0.0067 and
+    0.0032, inside the paper''s intervals, but neither the Methods nor the code does so. Question for
+    the authors: were the projections or the difference between blocks divided by 2, or scaled in another
+    way?'
 - kind: methods_unavailable
   statement: 'The Methods do not say whether the classes were balanced when the cross-condition decoder
     of global deviance was trained, and its code is not published. In monkey A the period in which it
@@ -620,3 +696,300 @@ findings:
 - kind: paper_inconsistency
   statement: The Random permutation test section says that AUROCs were averaged over 7 sessions in monkey
     A. Table S2, the Sequence paradigm section, the code and the dataset have 6.
+- kind: code_mismatch
+  statement: The Methods say that the deviance decoder of the control experiment was trained only on images
+    that occur in XXXY and XXXX chunks, "resulting in 757 unique images". In the data 757 is the number
+    of images at the last item of any chunk, and 38 images are the last item of both XXXY and XXXX chunks.
+    The code trains on all XXXY and XXXX chunks. With training on the 38 images, the contrast of XXXY
+    against WXYZ (Figure 6C) is not significant.
+- kind: code_mismatch
+  statement: The responsiveness tests of the code (Figure 2.ipynb, Figure 3_supplement.ipynb) are meant
+    to compare the 300 ms before the sequence with the 300 ms after the last onset. Their bin indices
+    come to -0.3 to -0.025 s and 1.75 to 2.025 s, so the second window starts 50 ms before the last onset.
+    The choice moves the number of responsive neurons in monkey A from 70 to 68 here (the code prints
+    67).
+verifications:
+- date: '2026-12-22'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebooks)
+  reviewed: The executed notebooks with the conclusion cells and the summary removed, the helper modules,
+    the claims file and the paper. The verifier checked the file lists of EBRAINS and Figshare for the
+    blocked claims and tested auroc, anova2, cluster_test, bin_trials, rates_gauss, rates_moving and the
+    null of across on synthetic inputs. It did not download the data or run the notebooks again. It found
+    no misreading of the paper in the claims file that changes an outcome, so no question was added. It
+    could not confirm that EBRAINS has no later version; DataCite lists one DOI for the dataset, titled
+    v1. Its report is transcripts/bellet-2021/verifier-1-report.md.
+  results:
+  - claim: tables2-trial-counts
+    agrees: true
+    outcome: reproduced
+    reason: 16/16 session totals and 128/128 cells equal Table S2 without habituation (cell 15).
+    response: No change.
+  - claim: fig2d-selectivity-types
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Holm-Sidak gives 25.3 / 5.6 / 36.8 / 32.4% against 28 / 4 / 33 / 35, so 2 of 4 are within
+      tolerance. BH gives 0 of 4 (cell 18). Problem 4: neuron selection differs from the code''s. It gives
+      70 responsive neurons where the code prints 67. The notebook follows the criterion''s windows, but
+      two values miss tolerance by only 0.1 and 0.5 points, so the difference deserves a note.'
+    response: Added the corrected p of every neuron and the shares with the exact bins of the code. Its
+      indices come to a second window that starts 50 ms before the last onset. They give 68 neurons and
+      three of four shares within tolerance, and a full reproduction under two of five seeds. The criterion
+      fixes the windows, so the outcome is unchanged. The conclusion, notes and a new finding say this.
+  - claim: fig2-selectivity-variables
+    agrees: true
+    outcome: reproduced
+    reason: The required order holds under both corrections. Under Holm-Sidak, local x global and stimulus
+      alone are outside tolerance; these are listed only (cell 20).
+    response: Added the shares with the bins of the code; the order is the same.
+  - claim: figs2-informative-channels
+    agrees: true
+    outcome: not_reproduced
+    reason: At best 2 of 6 named channels rank first; at least 3 are needed for partial (cell 54).
+    response: No change.
+  - claim: fig3af-stimulus-identity
+    agrees: true
+    outcome: partially_reproduced
+    reason: Items 1–3 peak at 0.93–0.97. The last item peaks at 0.830 in A, below the 0.9 bound, and 0.866
+      in H. On xY trials alone it reaches 0.716 and 0.822. The first 1–2 bins after the last onset are
+      not significant. Only the xx|xx variant V3 passes (cell 23).
+    response: No change.
+  - claim: fig3bg-serial-position
+    agrees: true
+    outcome: reproduced
+    reason: xx trials give 0.70/0.41/0.34/0.51 in A and 0.64/0.32/0.30/0.43 in H, against chance 0.25,
+      which matches the claims file. Variant V4 drops item 4 in A to 0.240 (cell 32).
+    response: No change.
+  - claim: fig3bg-first-item-reactivation
+    agrees: true
+    outcome: reproduced
+    reason: Differences are +0.23 to +0.34, positive in every session (cell 34).
+    response: No change.
+  - claim: figs3-last-item-incomplete-trials
+    agrees: true
+    outcome: reproduced
+    reason: Holds for all stop positions in both monkeys under reading (a). Reading (b) fails in H for
+      all three (cell 36).
+    response: No change.
+  - claim: fig3ch-global-context
+    agrees: true
+    outcome: reproduced
+    reason: '4/4 bins before onset and 72/72 bins from 0 to 1.8 s are significant in both monkeys (cell
+      25). Problem 7: random folds put trials of the same four blocks in both training and test, and the
+      shuffles ignore slow drift. Decoding before onset could partly reflect drift. The paper does the
+      same, but the notebook does not mention it.'
+    response: Added decoding with whole blocks held out. Context is then at chance before the sequence
+      in both monkeys, and from 0 to 1.8 s weak in monkey A and at chance in monkey H. The conclusion,
+      summary and notes state this and why the check is hard on the claim. The outcome follows the criterion
+      and is unchanged.
+  - claim: tables3-s4-context-channels
+    agrees: true
+    outcome: reproduced
+    reason: 'Holm-Sidak on test trials puts 8 of 8 counts within tolerance; BH puts 0 of 8 (cell 27).
+      Problem 9: Table S3''s first row is not matched. A window of 0 to 1.5 s fits the xx mean better.
+      This is shown but not discussed.'
+    response: The conclusion compared the two windows for the mean rates, but the round 1 package leaves
+      conclusions out. It now gives T as well (-8.13 over 0 to 1.5 s, paper -7.97) and says the paper's
+      window seems to end before 1.8 s.
+  - claim: figs4ab-example-channels
+    agrees: true
+    outcome: reproduced
+    reason: 4 of 4 channels when numbered from 0 (cell 29).
+    response: No change.
+  - claim: fig3di-local-deviance
+    agrees: true
+    outcome: reproduced
+    reason: Peaks are 0.992 at 0.200 s and 0.921 at 0.175 s (cell 39).
+    response: No change.
+  - claim: figs4gh-unpredicted-local-deviants
+    agrees: true
+    outcome: reproduced
+    reason: Significant clusters peak at 0.726 and 0.592, and both xY types lie above both xx types (cell
+      41).
+    response: No change.
+  - claim: fig3ej-global-deviance
+    agrees: true
+    outcome: reproduced
+    reason: 'Outcome given as "reproduced (fragile)". Peaks are at 0.550 and 0.475 s, later than local.
+      Seeds 3/5; two seeds put A at 0.575 s, outside ±0.06 (cell 43). Problem 5: the outcome changes between
+      seeds. The notebook prints this, and it should accompany the outcome.'
+    response: The conclusion, the notes and the summary say that the outcome depends on the seed, and
+      the record marks it.
+  - claim: fig3ej-biphasic
+    agrees: true
+    outcome: reproduced
+    reason: Both phases hold in both monkeys under both readings. Signs are not opposite in A under (a)
+      (cell 46).
+    response: No change.
+  - claim: figs4cd-global-deviance-by-sequence
+    agrees: true
+    outcome: reproduced
+    reason: 'xY starts before xx: 0.05 against 0.10 s in A, 0.10 against 0.175 s in H. Seeds 4/5 (cell
+      48). Problem 5: the outcome changes between seeds. Problem 10: the legend has the rare-xx response
+      earlier in H than in A; here it starts at 0.175 s in H and 0.10 s in A.'
+    response: The conclusion now states the difference from the legend. The dependence on the seed is
+      stated and marked.
+  - claim: figs4ef-cross-condition
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'H passes under both balance readings. A fails under (a), with its cluster at 0.550–0.650
+      s. Seeds 3/5; the other two give reproduced (cell 50). Problem 5: the outcome changes between seeds.'
+    response: The dependence on the seed is stated in the conclusion and marked in the record.
+  - claim: figs4gh-local-axis-no-global
+    agrees: true
+    outcome: reproduced
+    reason: 'No cluster above 0.5 begins in the late period. In H the early cluster runs to 0.325 s, past
+      the 0.2 s boundary (cell 52). Problem 10: the legend finds the reversed local-axis effect significant
+      only in A; here H is also significant at 1.2-1.4 s.'
+    response: The conclusion now says that monkey H is also significantly below 0.5 late, unlike in the
+      legend, and that its early cluster runs to 0.325 s.
+  - claim: figs5ab-eye-velocity-local
+    agrees: true
+    outcome: blocked
+    reason: No eye signal in the deposit (see below). The printed columns contain no eye signal, so no
+      part of these claims that involves eye movements can be tested.
+    response: No change.
+  - claim: figs5ab-eye-velocity-global
+    agrees: true
+    outcome: blocked
+    reason: Same. The printed columns contain no eye signal, so no part of these claims that involves
+      eye movements can be tested.
+    response: No change.
+  - claim: figs5ab-deviance-without-eye-movements
+    agrees: true
+    outcome: blocked
+    reason: Trial removal needs eye velocity. The printed columns contain no eye signal, so no part of
+      these claims that involves eye movements can be tested.
+    response: No change.
+  - claim: participation-ratio
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Reading (b) puts 12 of 16 within 10%; the misses are the four item values of H. Reading (a)
+      puts 0 of 16 (cell 57). Problem 2: reading (b) is not fully "as in the code". The code''s item coefficients
+      come from its own decoder, which uses all trials and 575 ms windows (V4), and its responsive sites
+      come from all completed trials. The outcome could change, and the mismatch is not stated.'
+    response: Reading (b) now takes the item coefficients of the code's decoder, and every combination
+      of item decoder and responsive trials is shown, with the remaining choices of the code. 14 of 16
+      values are within 10% in place of 12, so the outcome is unchanged, but one of five seeds would now
+      give a full reproduction and the outcome is marked seed-sensitive. With all of the code's choices
+      15 are within 10% under the claim's seed and all 16 under each other seed with one correction. Responsive
+      channels stay on test trials, as the criterion asks.
+  - claim: figs5cd-interactions-main-effects
+    agrees: true
+    outcome: partially_reproduced
+    reason: All six are significant, but the stimulus peak falls 12.8% in A and 11.3% in H, over the 10%
+      limit (cell 59).
+    response: No change.
+  - claim: figs5cd-interactions-decoded
+    agrees: true
+    outcome: reproduced
+    reason: 6 of 6 are significant (cell 61).
+    response: No change.
+  - claim: fig4a-d-context-after-any-trial
+    agrees: true
+    outcome: reproduced
+    reason: 72/72 bins in all four comparisons (cell 64).
+    response: No change to the analysis. The notes now point to the block check of fig3ch-global-context,
+      whose axes this claim uses.
+  - claim: fig4ef-context-weakened
+    agrees: true
+    outcome: reproduced
+    reason: 'All four cases have p ≤ 0.023. Seeds 4/5 (cell 66). Problem 5: the outcome changes between
+      seeds. Problem 6: the isolated-deviant variant gives not_reproduced. Only H xx blocks show the drop.
+      The variant is outside the criterion and has far fewer trials (69-119).'
+    response: The dependence on the seed and the result among isolated deviants are in the conclusion
+      and the notes. No change.
+  - claim: fig4ef-context-restored
+    agrees: true
+    outcome: reproduced
+    reason: 'Trial 3 is not weaker in any case (cell 68). Problem 6: the isolated-deviant variant gives
+      not_reproduced. In H xx blocks the drop persists at trial 3 (p = 0.016). The variant is outside
+      the criterion and has far fewer trials.'
+    response: The result among isolated deviants is in the conclusion and the notes; the conclusion now
+      adds that only this case shows the drop there.
+  - claim: fig4gh-habituation-slope
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Slopes are positive with Z 8.15 and 9.60, but 0.0127 and 0.0064 are about twice the paper''s
+      0.0069 and 0.0031 (cell 70). Problem 3: the twofold slope is unexplained. Under V2 the Z values
+      nearly match the paper''s, while the slopes are 1.9 and 2.0 times too large. That points to a scale
+      factor, not a different effect. The notebook should say so.'
+    response: Added the length of the unscaled axis per session and the slopes with a halved difference
+      and with regressors of 0 and 1. Halving the difference puts both slopes inside the paper's intervals.
+      The conclusion says that the difference is a scale factor. Neither the Methods nor the code halves
+      it, so the outcome is unchanged.
+  - claim: fig4ij-context-on-deviance-axis
+    agrees: true
+    outcome: reproduced
+    reason: Significant in 67–70 of 72 bins, pooled and session-averaged (cell 73).
+    response: No change.
+  - claim: fig4ij-rare-xx-extra-deviation
+    agrees: true
+    outcome: reproduced
+    reason: Outcome given as "reproduced (weak in H)". A is clear. H gives +0.214 against its own mean
+      of +0.187, a margin of 0.027 with no uncertainty shown (cell 75).
+    response: Added the interval over trials and the values per session. In monkey H the rise is 0.027
+      (-0.063 to 0.117), positive in 6 of 10 sessions, so it is not told from zero. The criterion compares
+      means, so the outcome is unchanged; the conclusion and the notes say this.
+  - claim: fig5-generalization-context
+    agrees: true
+    outcome: reproduced
+    reason: 'Outcome given as "reproduced (H depends on the null, B1)". Significant clusters for different
+      pairs; peaks are 0.566 and only 0.521 (cell 78). Problem 1: the surrogate null may be too narrow.
+      Labels are shuffled independently for each training session, then averaged, while the same test
+      trials are reused, so the true averages are correlated while the surrogates are not. It matters
+      most here in monkey H (peak 0.521), which could fall to partial.'
+    response: Added surrogates with one set of label shuffles per test session for all training axes,
+      with p values and the correlation between projections. The correlation is 0.09 and 0.03 on average,
+      and the outcome is reproduced with both kinds of shuffles under all five seeds. The shared shuffles
+      now give the stated result. The conclusion adds that in monkey H the sessions as a group do not
+      differ from 0.5 (p = 0.24).
+  - claim: fig5-generalization-local-deviance
+    agrees: true
+    outcome: reproduced
+    reason: Peaks are 0.979 and 0.867 (cell 80).
+    response: Shared shuffles were added here too. The projections correlate more (0.66 and 0.22) and
+      the null is wider, but every bin after the onset stays significant.
+  - claim: fig5-generalization-global-deviance
+    agrees: true
+    outcome: reproduced
+    reason: Peaks are 0.605 and 0.545 (cell 82).
+    response: Shared shuffles were added here too; the outcome is the same.
+  - claim: fig6b-deviance-decoder
+    agrees: true
+    outcome: reproduced
+    reason: 'Peaks are 0.751, 0.684 and 0.667, all significant at p < 0.01 (control cell 6). Problem 11:
+      the Methods say only images occurring in both XXXY and XXXX were used for training. The notebook
+      follows the code, which does not apply that restriction, and does not state the difference.'
+    response: The difference is now stated, and training on images in both conditions was run. Only 38
+      images are the last item of both, not 757, so the Methods' number is that of the code's unrestricted
+      choice. The outcome is the same with lower peaks. Added as a finding on the paper.
+  - claim: fig6c-deviance-not-adaptation
+    agrees: true
+    outcome: reproduced
+    reason: Significant from 0.12 to 0.38 s, peak 0.613 (control cell 8).
+    response: The training restriction of the Methods (problem 11) was run as a variant. With its 80 training
+      trials the contrast peaks at 0.585 and is not significant. The criterion uses the 757 images of
+      the code, so the outcome is unchanged.
+  - claim: figs6-change-decoder
+    agrees: true
+    outcome: reproduced
+    reason: XXXY against XXXX peaks at 0.783 and against WXYZ at 0.604, both significant (control cell
+      15).
+    response: No change.
+  - claim: fig6a-change-response-declines
+    agrees: true
+    outcome: reproduced
+    reason: Reading (b) falls 0.650, 0.585, 0.568, 0.551. Reading (a) rises from position 3 to 4 (control
+      cell 10).
+    response: The training restriction of the Methods (problem 11) was run as a variant, with the same
+      outcome.
+  - claim: fig6d-diverse-mua
+    agrees: true
+    outcome: reproduced
+    reason: '3 of the 5 lowest channels fire less and 5 of the 5 highest fire more at p < 0.01 (control
+      cell 13). Problem 8: channels are ranked by a decoder fitted on the trials then used for the t tests.
+      Across all 96 channels, 22 fire more and only 3 fire less, so "far more diverse" has thin support.'
+    response: Added ranking and testing on separate halves of the chunks. At least one of the lowest five
+      fires less in 9 of 10 splits and at least one of the highest five more in all 10. The conclusion
+      and the notes say that support for diversity is thin.

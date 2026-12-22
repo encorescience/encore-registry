@@ -182,6 +182,20 @@ def deviance_decoder(t, Z, seed):
     return decoder(t, Z, k["dev_pool"], t.alt.to_numpy(), np.random.default_rng(seed), False, np.unique(t.stim[k["last"]]))
 
 
+def deviance_decoder_both(t, Z, seed):
+    """As deviance_decoder, trained only on images that are the last item of both XXXY and XXXX chunks. The
+    Methods (Decoding of deviance or change in control data) say "we only included stimuli for training
+    that occured in XXXY and XXXX chunks, resulting in 757 unique images"; the code trains on every XXXY
+    and XXXX chunk, and its 757 are the images at the last item of any chunk. Variant."""
+    k = masks(t)
+    a, b = (np.unique(t.stim[k["dev_pool"] & (t.repeats == r)]) for r in (2, 3))
+    both = np.intersect1d(a, b)
+    pool = k["dev_pool"] & np.isin(t.stim, both)
+    info = (f"images at the last item: {t.stim[k['last']].nunique()} in any chunk, {len(a)} in XXXY, {len(b)} in XXXX, {len(both)} in both, {len(np.union1d(a, b))} in either; "
+            f"{pool.sum()} of {k['dev_pool'].sum()} training chunks have an image that is in both")
+    return decoder(t, Z, pool, t.alt.to_numpy(), np.random.default_rng(seed), False, both), info
+
+
 def change_decoder(t, Z, seed):
     """Change against repeat at the second item, and at the third after a change; with intercept (code)."""
     k = masks(t)
@@ -252,3 +266,24 @@ def diverse(t, rates, coef, curve):
     r = ttest_ind(x, y)
     lines.append(f"  all {x.shape[1]} channels at p < 0.01: {((r.pvalue < 0.01) & (r.statistic > 0)).sum()} fire more and {((r.pvalue < 0.01) & (r.statistic < 0)).sum()} less to XXXY")
     return (R if all(ok) else N), lines, d
+
+
+def diverse_split(t, Z, rates, curve, seed):
+    """fig6d with separate trials for ranking and testing. The chunks of each kind are split in halves;
+    the classifier (one per bin, no intercept) and the ranking come from one half, the t tests from the
+    other, and the reverse. Variant."""
+    b = np.flatnonzero(curve.above & (curve.time > 0))[:13]
+    k, rng, y = masks(t), np.random.default_rng(seed), t.alt.to_numpy()
+    halves = [np.concatenate(x) for x in zip(*[np.array_split(rng.permutation(np.flatnonzero(k[n])), 2) for n in ("XXXY", "XXXX")])]
+    lines, ok = [], []
+    for h in (0, 1):
+        tr, te = halves[h], halves[1 - h]
+        coef = np.mean([LogisticRegression(fit_intercept=False, max_iter=1000).fit(Z[tr][:, :, j], y[tr]).coef_[0] for j in b], 0)
+        order, x = np.argsort(coef), rates[te][:, :, b].mean(2)
+        r = ttest_ind(x[y[te] == 1], x[y[te] == 0])
+        low, high = order[:5], order[::-1][:5]
+        n = [int(((sg * r.statistic[c] > 0) & (r.pvalue[c] < 0.01)).sum()) for c, sg in ((low, -1), (high, 1))]
+        ok.append(min(n) > 0)
+        lines.append(f"  ranked on half {h + 1}, tested on the other: lowest five " + ", ".join(f"{c} (t {r.statistic[c]:+.1f})" for c in low) + f", {n[0]} fire less at p < 0.01; highest five "
+                     + ", ".join(f"{c} (t {r.statistic[c]:+.1f})" for c in high) + f", {n[1]} fire more")
+    return ok, lines

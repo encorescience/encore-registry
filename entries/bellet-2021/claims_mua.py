@@ -30,12 +30,15 @@ def show(name, c, lo=-9, hi=9):
 
 
 # ---------------------------------------------------------------- single channels
-def channel_tests(m, how, trials, end=LAST):
+def channel_tests(m, how, trials, end=LAST, code_bins=False):
     """tables3-s4: responsive channels, then the context test. trials: 'test', which decides (O2 as
-    amended 2026-12-22), or 'all', habituation included, a variant."""
+    amended 2026-12-22), or 'all', habituation included, a variant. code_bins takes the responsiveness
+    windows that the bin indices of the code (Figure 3_supplement.ipynb) come to: -0.3 to -0.025 s, and
+    1.75 to 2.025 s, which starts 50 ms before the last onset."""
     t = m.mk.trials
     keep = m.k if trials == "test" else np.ones(len(t), bool)
-    pre, post, f3 = (lg.mean_rate(m.mk.counts, a, b) for a, b in ((-0.3, 0), (LAST, LAST + 0.3), (0, end)))
+    w = lg.CODE_WINDOWS[:2] if code_bins else ((-0.3, 0), (LAST, LAST + 0.3))
+    pre, post, f3 = (lg.mean_rate(m.mk.counts, a, b) for a, b in (*w, (0, end)))
     sess, block, stim = (t[c].to_numpy() for c in ("sess", "block", "first_stim"))
     ns, nc = m.nsess, m.mk.nch
     p1, T, p2 = np.ones((ns, nc)), np.zeros((ns, nc)), np.ones((ns, nc))
@@ -462,6 +465,63 @@ def habituation(ms, seed):
     return (R if R in outs else P if P in outs else N), lines, vals[False]
 
 
+def slope_scale(ms, seed, bal=8):
+    """fig4gh: length of the unscaled context axis per session, and the slope under other scales of the
+    regressors or of the difference. With regressors 0 and 1 the coefficients are twice those with -1
+    and 1. None of these scales is stated by the paper or used by its code."""
+    exp, lines = {"A11": (0.0069, 8.87), "H07": (0.0031, 8.65)}, []
+    for m in ms:
+        rng, t = np.random.default_rng(seed), m.mk.trials
+        ax = [c[:, 0] for c, _ in m.axes_before(rng, bal)]
+        w = (m.time > 1e-6) & (m.time <= 1.6 + 1e-6)
+        d = []
+        for s, a in enumerate(ax):
+            p = [m.seq_all[np.flatnonzero((t.sess == s) & (t.blockType == b))[:lg.NHAB]][:, :, w].mean(2) @ a.mean(0) for b in range(4)]
+            d.append((p[1] + p[3]) / 2 - (p[0] + p[2]) / 2)
+        r = linregress(np.arange(lg.NHAB), np.mean(d, 0))
+        n = [np.linalg.norm(a, axis=1).mean() for a in ax]
+        e, z = exp[m.name]
+        lines += [f"  {m.name}: length of the unscaled context axis per session (mean of ten folds) " + ", ".join(f"{x:.2f}" for x in n) + f"; mean {np.mean(n):.2f}",
+                  f"    slope with regressors -1 and 1 {r.slope:.4f} ({r.slope / e:.2f} times the paper's {e}), with regressors 0 and 1 {2 * r.slope:.4f} ({2 * r.slope / e:.2f} times), "
+                  f"with the difference between blocks halved {r.slope / 2:.4f} ({r.slope / 2 / e:.2f} times); Z {r.slope / r.stderr:.2f} for all three, paper {z}"]
+    return lines
+
+
+def context_blocks(ms, seed):
+    """Context decoding with whole blocks held out, against slow drift. The axis is fitted on the xx and
+    the xY block that start with one image and tested on the two that start with the other, then the
+    reverse; AUROCs of the two halves are averaged. No block is in both training and test. Not in the
+    paper. It is a hard test for two reasons: the axis must also generalize over the image, and in most
+    sessions the blocks run xY, xx, xx, xY, so that a steady drift points one way in training and the
+    other way in test, and pulls the AUROC below 0.5."""
+    lines = []
+    for m in ms:
+        rng = np.random.default_rng(seed)
+        A, S = [], []
+        for s in range(m.nsess):
+            a, b = [], []
+            for f in (0, 1):
+                tr = lg.balance(m.types, np.flatnonzero((m.sess == s) & (m.first == f)), rng)
+                te = np.flatnonzero((m.sess == s) & (m.first != f))
+                x = m.first3[tr]
+                ax = x[m.block[tr] == 1].mean(0) - x[m.block[tr] == 0].mean(0)
+                u, v = auroc(m.block[te], np.einsum("tcb,c->tb", m.seq[te], lg.unit(ax, 0)), rng)
+                a.append(u)
+                b.append(v)
+            A.append(np.mean(a, 0))
+            S.append(np.mean(b, 0))
+        c = Curve(m.time, A, S)
+        pre, dur = m.time <= 1e-6, (m.time > 1e-6) & (m.time <= LAST + 1e-6)
+        order = [" ".join(lg.BLOCKS[b] for b in g.drop_duplicates("blockID").blockType) for _, g in m.mk.trials.groupby("sess")]
+        for nm, w in (("before the sequence", pre), ("0 to 1.8 s", dur)):
+            x = c.sessions[:, w].mean(1)
+            t = stats.ttest_1samp(x, 0.5)
+            lines.append(f"  {m.name} {nm}: {c.above[w].sum()} of {w.sum()} bins significant, AUROC {c.auc[w].min():.3f} to {c.auc[w].max():.3f}, mean {x.mean():.3f}; "
+                         f"per session " + ", ".join(f"{v:.2f}" for v in x) + f"; sessions against 0.5 t {t.statistic:.2f}, p {t.pvalue:.2g}")
+        lines.append(f"    order of the blocks per session: " + "; ".join(order))
+    return lines
+
+
 def deviance_axis(m, seed, half=0.1):
     """Held-out projections of the test trials, whole sequence, on the global axis averaged within
     half s of the peak of global decoding, rates normalised by the period after the last onset."""
@@ -507,16 +567,31 @@ def rare_xx_extra(ms, seed, half=0.1):
         y = pr[keep & (m.local == 1) & (m.glob == 0)]
         late, own, other = x[:, pk].mean(), x[:, w].mean(), y[:, pk].mean()
         ok.append(late > own and late > other)
+        d, who = x[:, pk].mean(1) - x[:, w].mean(1), m.sess[keep & (m.local == 0) & (m.glob == 1)]
+        t = stats.ttest_1samp(d, 0)
+        each = [d[who == k].mean() for k in range(m.nsess)]
         lines.append(f"  {m.name}: xx|xY within 0.1 s of the peak ({tp:.3f} s) {late:+.3f}, its own mean over 0 to 1.8 s {own:+.3f}, xY|xY at the peak {other:+.3f} (n {len(x)} and {len(y)})")
+        lines.append(f"    rare xx, peak minus own mean over trials {d.mean():+.3f}, 95% interval {d.mean() - 1.96 * stats.sem(d):+.3f} to {d.mean() + 1.96 * stats.sem(d):+.3f}, t {t.statistic:.2f}, p {t.pvalue:.2g}; "
+                     f"per session " + ", ".join(f"{v:+.2f}" for v in each) + f" (above 0 in {sum(v > 0 for v in each)} of {m.nsess})")
+        q = ttest_ind(x[:, pk].mean(1), y[:, pk].mean(1), equal_var=False)
+        lines.append(f"    rare xx minus frequent xY at the peak {late - other:+.3f}, t {q.statistic:.2f}, p {q.pvalue:.2g}")
         vals += [late - own, late - other]
     return verdict(all(ok), any(ok)), lines, vals
 
 
 # ---------------------------------------------------------------- across sessions (Figure 5)
 def across(ms, seed, var, bal=8, std_only=False):
-    lines, ok, vals = [], [], []
+    """fig5: axes of one session applied to the others. The surrogates are built in two ways. Shared:
+    one set of 100 shuffles of the labels per test session, used for the axes of all training sessions,
+    as the Methods word it (Random permutation test: "we generated 100 surrogate datasets by shuffling
+    the trial conditions of test trials", then averaged "for each test session the performance based on
+    the decoder trained on the different possible training sessions"). Separate: new shuffles for every
+    pair of sessions, as in the code (Figure 3.ipynb). The projections of one test session on several
+    axes are correlated, and only shared shuffles keep that correlation in the null. The outcome returned is that of the
+    shared shuffles; the last line gives both."""
+    lines, ok, vals, sep = [], [], [], []
     for m in ms:
-        rng = np.random.default_rng(seed)
+        rng, rng2 = np.random.default_rng(seed), np.random.default_rng(seed + 1)
         names = m.mk.rows.groupby(m.mk.rows.date.astype(str)).StimName.agg(lambda s: tuple(sorted(set(s))))
         pair = [names[d] for d in m.mk.dates]
         if var == "context":
@@ -525,27 +600,44 @@ def across(ms, seed, var, bal=8, std_only=False):
             v = 0 if var == "local" else 1
             ax, Y, y, time = m.axes_after(rng, bal), m.last, m.local if var == "local" else m.glob, m.t_last
         keep = m.glob == 0 if std_only else np.ones(len(y), bool)
-        res = {}
+        idx = [np.flatnonzero(keep & (m.sess == s)) for s in range(m.nsess)]
+        lo, hi = (0, LAST) if var == "context" else (0, 9)
+        w = (time > lo + 1e-6) & (time <= hi + 1e-6)
+        shuffles = [np.array([rng2.permutation(len(i)) for _ in range(lg.NPERM)]) for i in idx]
+        res, proj = {}, {}
         for tr in range(m.nsess):
             a = lg.unit(ax[tr][0][0, v], 0)
             for te in range(m.nsess):
                 if te != tr:
-                    i = keep & (m.sess == te)
+                    i = idx[te]
                     pr = np.einsum("tcb,c->tb", Y[i], a) if var == "context" else np.einsum("tcb,cb->tb", Y[i], a)
-                    res[tr, te] = auroc(y[i], pr, rng)
+                    auc, sur = auroc(y[i], pr, rng)
+                    res[tr, te] = auc, sur, auroc(y[i], pr, perms=shuffles[te])[1]
+                    z = pr[:, w] - pr[:, w].mean(0)
+                    proj[tr, te] = z / z.std(0)
         for same in (False, True):
-            A, S = [], []
+            A, S, C, r = [], [], [], []
             for te in range(m.nsess):
                 tr = [k for k in range(m.nsess) if k != te and (pair[k] == pair[te]) == same]
                 if tr:
                     A.append(np.mean([res[k, te][0] for k in tr], 0))
                     S.append(np.mean([res[k, te][1] for k in tr], 0))
-            c = Curve(time, A, S)
-            lo, hi = (0, LAST) if var == "context" else (0, 9)
+                    C.append(np.mean([res[k, te][2] for k in tr], 0))
+                    r += [(proj[j, te] * proj[k, te]).mean() for n, j in enumerate(tr) for k in tr[n + 1:]]
+            shared, separate = Curve(time, A, C), Curve(time, A, S)
+            nm = f"{m.name}, {'same' if same else 'different'} pair ({len(A)} test sessions)"
+            for how, c in (("shared shuffles", shared), ("separate shuffles", separate)):
+                p = np.nanmin(np.where((c.auc > 0.5) & w, c.p, np.nan)) if (np.isfinite(c.p) & (c.auc > 0.5) & w).any() else np.nan
+                lines.append(show(f"{nm}, {how}", c, lo, hi) + f"; {(c.above & w).sum()} of {w.sum()} bins; smallest cluster p above 0.5 {p:.2f}, largest t {c.t[w].max():.1f}")
+            t = stats.ttest_1samp([x[w].mean() for x in A], 0.5)
+            lines.append(f"    surrogate SD {shared.sur[:, w].std(0).mean():.4f} shared, {separate.sur[:, w].std(0).mean():.4f} separate; correlation between the projections of two training axes "
+                         + (f"{np.mean(r):.2f} ({np.min(r):.2f} to {np.max(r):.2f} over {len(r)} pairs)" if r else "not defined (one training session each)")
+                         + f"; mean AUROC of the period per test session " + ", ".join(f"{x[w].mean():.3f}" for x in A) + f", against 0.5 t {t.statistic:.2f}, p {t.pvalue:.2g}")
             if not same:
-                ok.append(bool(c.spans(lo, hi)))
-                vals.append(c.peak(lo, hi)[0])
-            lines.append(show(f"{m.name}, {'same' if same else 'different'} pair ({len(A)} test sessions)", c, lo, hi))
+                ok.append(bool(shared.spans(lo, hi)))
+                sep.append(bool(separate.spans(lo, hi)))
+                vals.append(shared.peak(lo, hi)[0])
+    lines.append(f"  outcome with shared shuffles {verdict(all(ok), any(ok))}, with separate shuffles {verdict(all(sep), any(sep))}")
     return verdict(all(ok), any(ok)), lines, vals
 
 
@@ -561,7 +653,7 @@ def report(claim, f, data, title="", seeds=lg.SEED_STEPS, **kw):
     if len(seeds) > 1:
         print("Outcome under the five seeds:", ", ".join(r[0] for r in res))
         print_range([r[2] for r in res])
-        if len({r[0] for r in res}) > 1:
+        if len({r[0] for r in res}) > 1 and not isinstance(res[0][2], dict):
             print("  measured values under each seed:", "; ".join(", ".join(f"{x:.4g}" for x in r[2]) for r in res))
     print()
     return res
