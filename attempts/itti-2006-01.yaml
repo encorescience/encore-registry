@@ -1,0 +1,651 @@
+schema_version: 3
+id: itti-2006-01
+datasets:
+- archive: crcns
+  id: eye-1
+  version: unversioned
+  doi: 10.6080/K0TD9V7F
+  relation: primary
+paper: doi:10.1080/13506280500195672
+date: 2026-12-22
+entry: itti-2006
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-6
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/51131626827
+inputs:
+- what: The photograph of the room (2048 x 1400 pixels) that the S.F variant needs, and the images of
+    Figures 3 and 4a used to check the start of the clip, the foveation and the model. They are embedded
+    in the author's copy of the paper.
+  source: https://web.archive.org/web/20060530174300id_/http://ilab.usc.edu:80/publications/doc/Itti06vc.pdf,
+    SHA-256 3e22910941aa4e0230892345fb5d32d601935c721ea4b133531f4c8e7bee5eee
+- what: Filter details that the paper and its references leave open, read from the source code of the
+    iLab Neuromorphic Vision Toolkit. No code of it is run.
+  source: https://github.com/mezl/saliency at commit 2d930acb36611264761c2f93f11ed1d98db43d19
+outcomes:
+- claim: valid-sample-count
+  outcome: reproduced
+  notebook: reproduce_itti_2006.ipynb
+  output: claim:valid-sample-count
+  measured:
+  - 320469
+  - 13770
+  notes: Nineteen selections follow the paper's rule with exactly 13,770 frames, a shortest clip of 309
+    and a longest of 2083 frames. Selection A gives 320,469 valid samples and selection B 321,230, against
+    324,036 in the paper (tolerance 32,404). Over all 19 selections, three starts of the clip and both
+    readings of "valid", the count is 292,566 to 322,007, always within tolerance. The paper's own selection
+    cannot be told from the other candidates. Question for the paper's authors, which 15 clips and 45
+    traces were used, and which samples counted as valid?
+  deviations:
+  - 270 samples are dropped before the first frame, as the README states (first frame at sample 271) and
+    as the eye positions in Figure 3 confirm. The paper's 1206 ms (289) and the file headers' 260 are
+    shown.
+  - Samples after the last frame of the clip are left out.
+- claim: gaze-stays-inside-display
+  outcome: not_reproduced
+  notebook: reproduce_itti_2006.ipynb
+  output: claim:gaze-stays-inside-display
+  notes: In selection A, 1,140 of 320,469 valid samples (0.36%) lie outside the 640 x 480 display, 1,175
+    within one pixel of its edge or beyond, and 2,151 within 16 pixels. Leaving out blinks keeps 1,001
+    outside, in ten of the 45 traces and all four observers; most are in three traces. Selection B has
+    480 outside and the full data set 2,947. No reading gives zero. The README of the data set says that
+    the eye may wander outside the screen. The paper may have used a selection or a cleaning step without
+    such samples. Question for the paper's authors, were samples outside the display removed, or was the
+    statement made from another version of the traces?
+  deviations:
+  - Run on two of the 19 candidate selections and on all traces, as the paper does not list its own.
+- claim: table1-three-humans-predict-one
+  outcome: partially_reproduced
+  notebook: reproduce_itti_2006.ipynb
+  output: claim:table1-three-humans-predict-one
+  measured:
+  - 76.34
+  - 99.99
+  notes: 'Under reading (a) (i), each of the 45 traces predicted by three other observers with summed
+    blobs, the human score is 76.34% against 99.99% at random, lower in 84.4% of untied samples (p below
+    1e-300). The order and test hold; the score is 24 points above the paper''s 52.21% (tolerance 4.78).
+    The readings on both selections and on all clips give 70.43 to 79.77%, so none is near. The random
+    score is within tolerance under all five seeds (99.96 to 100.02%). A score near the paper''s needs
+    wider blobs than the 0.7 degrees it states: 61.40% at 1.4 and 47.93% at 2.8 degrees. Question for
+    the paper''s authors, were the blobs 0.7 degrees in standard deviation, and how were they combined
+    and normalised?'
+  deviations:
+  - Reading (a) (i) is reported as the main one. (a), (b) and (c), each with the sum and the maximum of
+    the blobs, all give the same outcome.
+  - A predictor that has lost tracking adds no blob.
+- claim: table1-random-at-chance
+  outcome: reproduced
+  notebook: reproduce_itti_2006.ipynb
+  output: claim:table1-random-at-chance
+  measured:
+  - 100.023
+  - 100.012
+  - 99.944
+  assumed: true
+  seed_sensitive: true
+  notes: Under the claim's seed the random scores are 100.023, 100.012 and 99.944% for NS.NF, NS.F and
+    S.F, all within 0.1 points of the paper's 99.97, 100.05 and 99.94%. One of the five seeds gives 100.074%
+    for NS.NF, 0.104 from the paper's value, so the outcome depends on the seed. Over 25 draws the means
+    are 100.016, 100.000 and 100.002% with an SD of about 0.04, so random salience is at chance, and the
+    tolerance of 0.1 is about 2.5 SD. The rows by reading use other draws; those outside tolerance are
+    the shorter runs or the draw of another claim (main row, NS.NF 100.081%). This claim uses the photograph,
+    an outside input; the gaze and the clips are the data set's. By seed (claim's, +1000 to +4000), NS.NF
+    100.023, 100.074, 99.970, 99.982, 100.038; NS.F 100.012, 100.050, 100.056, 100.003, 99.978; S.F 99.944,
+    99.986, 99.968, 100.035, 99.985.
+  deviations:
+  - Assumed, how features combine. The Methods add 12 feature maps; the cited Itti et al. (1998) first
+    sums each category into a map that competes again. The latter (R) is the main reading because its
+    map matches Figure 4a better (correlation 0.906 against 0.741). The Methods taken literally (M) and
+    a further competition across categories (T, Figure 1 legend) are shown.
+  - Assumed, filter details that the paper, Itti et al. (1998) and Itti & Koch (2001b) leave open (pyramid
+    kernels, colour opponency, motion and flicker detectors, division of a category by its number of maps)
+    are those of the iLab Neuromorphic Vision Toolkit, which the paper does not cite.
+  - Selection A of 19 that fit the paper's counts, drawn with a seed before any score was computed; selection
+    B is shown.
+  - Assumed, [K]. The coarsest level is reached at 400 pixels from the disc; 530 pixels is run on one
+    trace per clip and gives scores at 99.963 to 100.111% with another random draw.
+  - '[refresh] b. The input follows the eye once per video frame (Figure 4 legend, ''before processing
+    each frame''). The 240 Hz refresh is run on the first 160 frames of one trace per clip and gives scores
+    at 100.076 to 100.318% on far fewer samples.'
+  - The photograph is the one embedded in the author's PDF, with the drawn rectangle filled in; the paper
+    says the one used was darker. Where the view passes its edge it is grey.
+- claim: table1-nsnf-salience
+  outcome: partially_reproduced
+  notebook: reproduce_itti_2006.ipynb
+  output: claim:table1-nsnf-salience
+  measured: 83.24
+  assumed: true
+  notes: 'Gaze falls on locations of higher salience than random ones: 83.24% against 99.98%, lower in
+    68.7% of untied samples (p below 1e-300) and in 44 of 45 trace means. The score is 4.3 points below
+    the paper''s 87.51%, outside its tolerance of 1.25. All 235 traces give 86.34%, within tolerance;
+    no reading on selection A or B is within it (80.92 to 85.72%). The five seeds agree. The outcome rests
+    on the assumed model details and on the selection of clips. Random score by seed 99.98, 100.04, 100.06,
+    99.97, 100.03. Question for the paper''s authors, which form of the model and which clips give 87.51%?'
+  deviations:
+  - Assumed, how features combine. The Methods add 12 feature maps; the cited Itti et al. (1998) first
+    sums each category into a map that competes again. The latter (R) is the main reading because its
+    map matches Figure 4a better (correlation 0.906 against 0.741). The Methods taken literally (M) and
+    a further competition across categories (T, Figure 1 legend) are shown.
+  - Assumed, filter details that the paper, Itti et al. (1998) and Itti & Koch (2001b) leave open (pyramid
+    kernels, colour opponency, motion and flicker detectors, division of a category by its number of maps)
+    are those of the iLab Neuromorphic Vision Toolkit, which the paper does not cite.
+  - Selection A of 19 that fit the paper's counts, drawn with a seed before any score was computed; selection
+    B is shown.
+- claim: table1-nsf-salience
+  outcome: partially_reproduced
+  notebook: reproduce_itti_2006.ipynb
+  output: claim:table1-nsf-salience
+  measured: 77.06
+  assumed: true
+  notes: With foveation the human score is 77.06% against 100.00% at random, lower in 74.2% of untied
+    samples and in all 45 trace means. It is 4.8 points below the paper's 81.85%, outside the tolerance
+    of 1.82. With the competition across categories (T) it is 80.06%, within tolerance; the other readings
+    give 75.56 to 78.93%. The five seeds agree. The outcome rests on the assumed model details. Random
+    score by seed 100.00, 100.01, 100.12, 99.96, 99.99. Question for the paper's authors, what was the
+    value of K?
+  deviations:
+  - Assumed, how features combine. The Methods add 12 feature maps; the cited Itti et al. (1998) first
+    sums each category into a map that competes again. The latter (R) is the main reading because its
+    map matches Figure 4a better (correlation 0.906 against 0.741). The Methods taken literally (M) and
+    a further competition across categories (T, Figure 1 legend) are shown.
+  - Assumed, filter details that the paper, Itti et al. (1998) and Itti & Koch (2001b) leave open (pyramid
+    kernels, colour opponency, motion and flicker detectors, division of a category by its number of maps)
+    are those of the iLab Neuromorphic Vision Toolkit, which the paper does not cite.
+  - Selection A of 19 that fit the paper's counts, drawn with a seed before any score was computed; selection
+    B is shown.
+  - Assumed, [K]. The coarsest level is reached at 400 pixels from the disc; 530 pixels is run on one
+    trace per clip and gives 78.80%, the same outcome.
+  - '[refresh] b. The input follows the eye once per video frame (Figure 4 legend, ''before processing
+    each frame''). The 240 Hz refresh is run on the first 160 frames of one trace per clip and gives 78.93%,
+    the same outcome.'
+- claim: table1-sf-salience
+  outcome: partially_reproduced
+  notebook: reproduce_itti_2006.ipynb
+  output: claim:table1-sf-salience
+  measured: 56.33
+  assumed: true
+  notes: 'With shifted, embedded and foveated input the human score is 56.33% against 100.04% at random,
+    lower in 84.9% of untied samples and in all 45 trace means. The order and test hold, and the score
+    is 21 points below the paper''s 77.24% (tolerance 2.28). No reading comes near: they give 51.17 to
+    59.91%, the highest with the coarsest level reached farther out (530 or 640 pixels) or with competition
+    across categories. This claim uses the photograph, an outside input; the gaze and the clips are the
+    data set''s. NS.NF and NS.F, which need no outside input, also score below the paper''s values, by
+    less, so the outside input cannot be the only source of the difference. Question for the paper''s
+    authors, what was the value of K for the 1024 x 768 view, how dark was the photograph, and were the
+    integrators in eye or in screen coordinates?'
+  deviations:
+  - Assumed, how features combine. The Methods add 12 feature maps; the cited Itti et al. (1998) first
+    sums each category into a map that competes again. The latter (R) is the main reading because its
+    map matches Figure 4a better (correlation 0.906 against 0.741). The Methods taken literally (M) and
+    a further competition across categories (T, Figure 1 legend) are shown.
+  - Assumed, filter details that the paper, Itti et al. (1998) and Itti & Koch (2001b) leave open (pyramid
+    kernels, colour opponency, motion and flicker detectors, division of a category by its number of maps)
+    are those of the iLab Neuromorphic Vision Toolkit, which the paper does not cite.
+  - Selection A of 19 that fit the paper's counts, drawn with a seed before any score was computed; selection
+    B is shown.
+  - Assumed, [K]. The coarsest level is reached at 400 pixels from the disc; 530 pixels is run on one
+    trace per clip and gives 59.87%, the same outcome.
+  - '[refresh] b. The input follows the eye once per video frame (Figure 4 legend, ''before processing
+    each frame''). The 240 Hz refresh is run on the first 160 frames of one trace per clip and gives 53.18%,
+    the same outcome.'
+  - The photograph is the one embedded in the author's PDF, with the drawn rectangle filled in; the paper
+    says the one used was darker. Where the view passes its edge it is grey.
+- claim: foveation-improves-salience
+  outcome: reproduced
+  notebook: reproduce_itti_2006.ipynb
+  output: claim:foveation-improves-salience
+  assumed: true
+  notes: 'Foveation lowers the human score by 6.18 points (83.24 to 77.06%; the paper has 5.66), with
+    NS.F lower in 82.5% of untied samples (p below 1e-300), in all 45 trace means and for every observer.
+    All readings agree (4.77 to 7.05 points). The control bears on what this means: with gaze taken from
+    another clip, foveation lowers the score by 5.65 points, against 6.71 with the right gaze on the same
+    frames. Most of the gain is therefore not a better match to where people looked.'
+  deviations:
+  - Assumed, how features combine. The Methods add 12 feature maps; the cited Itti et al. (1998) first
+    sums each category into a map that competes again. The latter (R) is the main reading because its
+    map matches Figure 4a better (correlation 0.906 against 0.741). The Methods taken literally (M) and
+    a further competition across categories (T, Figure 1 legend) are shown.
+  - Assumed, filter details that the paper, Itti et al. (1998) and Itti & Koch (2001b) leave open (pyramid
+    kernels, colour opponency, motion and flicker detectors, division of a category by its number of maps)
+    are those of the iLab Neuromorphic Vision Toolkit, which the paper does not cite.
+  - Selection A of 19 that fit the paper's counts, drawn with a seed before any score was computed; selection
+    B is shown.
+  - Assumed, [K]. The coarsest level is reached at 400 pixels from the disc; 530 pixels is run on one
+    trace per clip and gives the same outcome.
+  - '[refresh] b. The input follows the eye once per video frame (Figure 4 legend, ''before processing
+    each frame''). The 240 Hz refresh is run on the first 160 frames of one trace per clip and gives the
+    same outcome.'
+- claim: shifting-improves-salience
+  outcome: reproduced
+  notebook: reproduce_itti_2006.ipynb
+  output: claim:shifting-improves-salience
+  assumed: true
+  notes: The scores are ordered as in the paper, 83.24, 77.06 and 56.33%. S.F is lower than NS.NF in 78.1%
+    and than NS.F in 71.3% of untied samples (p below 1e-300), and in all 45 trace means against both.
+    All readings agree. The step from NS.F to S.F is 20.7 points, against 4.6 in the paper. In the control,
+    with gaze from another clip, S.F is still 14.61 points below NS.F, against 23.84 with the right gaze,
+    so more than half of the step comes from centring and foveating the input at any gaze. This claim
+    uses the photograph, an outside input; the gaze and the clips are the data set's.
+  deviations:
+  - Assumed, how features combine. The Methods add 12 feature maps; the cited Itti et al. (1998) first
+    sums each category into a map that competes again. The latter (R) is the main reading because its
+    map matches Figure 4a better (correlation 0.906 against 0.741). The Methods taken literally (M) and
+    a further competition across categories (T, Figure 1 legend) are shown.
+  - Assumed, filter details that the paper, Itti et al. (1998) and Itti & Koch (2001b) leave open (pyramid
+    kernels, colour opponency, motion and flicker detectors, division of a category by its number of maps)
+    are those of the iLab Neuromorphic Vision Toolkit, which the paper does not cite.
+  - Selection A of 19 that fit the paper's counts, drawn with a seed before any score was computed; selection
+    B is shown.
+  - Assumed, [K]. The coarsest level is reached at 400 pixels from the disc; 530 pixels is run on one
+    trace per clip and gives the same outcome.
+  - '[refresh] b. The input follows the eye once per video frame (Figure 4 legend, ''before processing
+    each frame''). The 240 Hz refresh is run on the first 160 frames of one trace per clip and gives the
+    same outcome.'
+  - The photograph is the one embedded in the author's PDF, with the drawn rectangle filled in; the paper
+    says the one used was darker. Where the view passes its edge it is grey.
+- claim: table1-features-above-chance
+  outcome: partially_reproduced
+  notebook: reproduce_itti_2006.ipynb
+  output: claim:table1-features-above-chance
+  measured:
+  - 95.3
+  - 93.66
+  - 95.81
+  - 95.11
+  - 93.02
+  - 95.43
+  - 85.96
+  - 95.45
+  - 90.69
+  - 91.3
+  - 96.49
+  - 78.0
+  - 94.15
+  - 86.72
+  - 85.62
+  assumed: true
+  notes: 'All 15 human scores are below the random ones, each with p below 1e-10 and with 60 to 83% of
+    untied samples on that side. Three of the 15 are within tolerance of Table 1 (flicker in NS.NF; flicker
+    and motion in NS.F), so the values do not match. The five seeds agree. All readings give this but
+    one: with the input refreshed at 240 Hz, on the first 160 frames of each clip, NS.F motion scores
+    101.1% at gaze, above chance. The outcome rests on the frame refresh, which the Figure 4 legend supports.
+    This claim uses the photograph, an outside input; the gaze and the clips are the data set''s.'
+  deviations:
+  - Assumed, how features combine. The Methods add 12 feature maps; the cited Itti et al. (1998) first
+    sums each category into a map that competes again. The latter (R) is the main reading because its
+    map matches Figure 4a better (correlation 0.906 against 0.741). The Methods taken literally (M) and
+    a further competition across categories (T, Figure 1 legend) are shown.
+  - Assumed, filter details that the paper, Itti et al. (1998) and Itti & Koch (2001b) leave open (pyramid
+    kernels, colour opponency, motion and flicker detectors, division of a category by its number of maps)
+    are those of the iLab Neuromorphic Vision Toolkit, which the paper does not cite.
+  - Selection A of 19 that fit the paper's counts, drawn with a seed before any score was computed; selection
+    B is shown.
+  - Assumed, [K]. The coarsest level is reached at 400 pixels from the disc; 530 pixels is run on one
+    trace per clip and gives the same outcome.
+  - '[refresh] b. The input follows the eye once per video frame (Figure 4 legend, ''before processing
+    each frame''). The 240 Hz refresh is run on the first 160 frames of one trace per clip and gives a
+    motion score of 101.1% in NS.F, above chance, hence not reproduced.'
+  - The photograph is the one embedded in the author's PDF, with the drawn rectangle filled in; the paper
+    says the one used was darker. Where the view passes its edge it is grey.
+  - '[feature maps] a, the sum of a category''s maps as it enters the saliency map; the integrated maps
+    (b) give the same outcome.'
+- claim: salience-better-than-each-feature
+  outcome: reproduced
+  notebook: reproduce_itti_2006.ipynb
+  output: claim:salience-better-than-each-feature
+  assumed: true
+  notes: 'In NS.NF salience scores 83.24% and the best feature, motion, 93.02%. All readings agree, and
+    so does each observer. The margin is wider in NS.F (8.90 points) and S.F (21.66). Part of it is the
+    temporal integration that only the salience map has: with the features integrated in the same way,
+    the best NS.NF feature is at 86.87%, the NS.F margin is 0.97 points, and in S.F a feature is 5.04
+    points better than salience.'
+  deviations:
+  - Assumed, how features combine. The Methods add 12 feature maps; the cited Itti et al. (1998) first
+    sums each category into a map that competes again. The latter (R) is the main reading because its
+    map matches Figure 4a better (correlation 0.906 against 0.741). The Methods taken literally (M) and
+    a further competition across categories (T, Figure 1 legend) are shown.
+  - Assumed, filter details that the paper, Itti et al. (1998) and Itti & Koch (2001b) leave open (pyramid
+    kernels, colour opponency, motion and flicker detectors, division of a category by its number of maps)
+    are those of the iLab Neuromorphic Vision Toolkit, which the paper does not cite.
+  - Selection A of 19 that fit the paper's counts, drawn with a seed before any score was computed; selection
+    B is shown.
+  - '[feature maps] a, the sum of a category''s maps as it enters the saliency map; the integrated maps
+    (b) give the same outcome.'
+- claim: salience-better-than-intensity
+  outcome: reproduced
+  notebook: reproduce_itti_2006.ipynb
+  output: claim:salience-better-than-intensity
+  assumed: true
+  notes: Salience scores better than intensity by 12.57, 18.39 and 37.82 points in NS.NF, NS.F and S.F
+    (the paper has 10.0, 15.3 and 20.1), in 43, 45 and 45 of 45 traces. All readings agree. This claim
+    uses the photograph, an outside input; the gaze and the clips are the data set's. The paper calls
+    the improvement significant and reports no test.
+  deviations:
+  - Assumed, how features combine. The Methods add 12 feature maps; the cited Itti et al. (1998) first
+    sums each category into a map that competes again. The latter (R) is the main reading because its
+    map matches Figure 4a better (correlation 0.906 against 0.741). The Methods taken literally (M) and
+    a further competition across categories (T, Figure 1 legend) are shown.
+  - Assumed, filter details that the paper, Itti et al. (1998) and Itti & Koch (2001b) leave open (pyramid
+    kernels, colour opponency, motion and flicker detectors, division of a category by its number of maps)
+    are those of the iLab Neuromorphic Vision Toolkit, which the paper does not cite.
+  - Selection A of 19 that fit the paper's counts, drawn with a seed before any score was computed; selection
+    B is shown.
+  - Assumed, [K]. The coarsest level is reached at 400 pixels from the disc; 530 pixels is run on one
+    trace per clip and gives the same outcome.
+  - '[refresh] b. The input follows the eye once per video frame (Figure 4 legend, ''before processing
+    each frame''). The 240 Hz refresh is run on the first 160 frames of one trace per clip and gives the
+    same outcome.'
+  - The photograph is the one embedded in the author's PDF, with the drawn rectangle filled in; the paper
+    says the one used was darker. Where the view passes its edge it is grey.
+  - '[feature maps] a, the sum of a category''s maps as it enters the saliency map; the integrated maps
+    (b) give the same outcome.'
+- claim: foveation-improves-flicker-orientation
+  outcome: reproduced
+  notebook: reproduce_itti_2006.ipynb
+  output: claim:foveation-improves-flicker-orientation
+  assumed: true
+  notes: Foveation lowers the flicker score by 7.70 and the orientation score by 4.42 points (77.5 and
+    63.5% of untied samples lower, p below 1e-300), against changes of +0.12 for colour, -0.36 for intensity
+    and -1.72 for motion. The paper has 6.58 and 6.78 points against at most 1.72. All readings agree
+    but the 240 Hz refresh on the first 160 frames, where motion worsens by 6.78 points and orientation
+    no longer changes more than it. The outcome rests on the frame refresh.
+  deviations:
+  - Assumed, how features combine. The Methods add 12 feature maps; the cited Itti et al. (1998) first
+    sums each category into a map that competes again. The latter (R) is the main reading because its
+    map matches Figure 4a better (correlation 0.906 against 0.741). The Methods taken literally (M) and
+    a further competition across categories (T, Figure 1 legend) are shown.
+  - Assumed, filter details that the paper, Itti et al. (1998) and Itti & Koch (2001b) leave open (pyramid
+    kernels, colour opponency, motion and flicker detectors, division of a category by its number of maps)
+    are those of the iLab Neuromorphic Vision Toolkit, which the paper does not cite.
+  - Selection A of 19 that fit the paper's counts, drawn with a seed before any score was computed; selection
+    B is shown.
+  - Assumed, [K]. The coarsest level is reached at 400 pixels from the disc; 530 pixels is run on one
+    trace per clip and gives the same outcome.
+  - '[refresh] b. The input follows the eye once per video frame (Figure 4 legend, ''before processing
+    each frame''). The 240 Hz refresh is run on the first 160 frames of one trace per clip and gives partially
+    reproduced, as motion worsens by 6.78 points.'
+  - '[feature maps] a, the sum of a category''s maps as it enters the saliency map; the integrated maps
+    (b) give the same outcome.'
+- claim: foveation-intensity-unchanged
+  outcome: not_reproduced
+  notebook: reproduce_itti_2006.ipynb
+  output: claim:foveation-intensity-unchanged
+  assumed: true
+  notes: The mean intensity score changes little, by -0.36 points (95.81 to 95.45%), exactly the size
+    of the paper's change. But NS.F is lower in 67.2% of untied samples and in 43 of 45 trace means, and
+    the sign test gives p below 1e-300, where the paper prints p at or above 0.1. No reading gives a p
+    near 0.1. With about 320,000 samples the test detects any consistent shift, however small.
+  deviations:
+  - Assumed, how features combine. The Methods add 12 feature maps; the cited Itti et al. (1998) first
+    sums each category into a map that competes again. The latter (R) is the main reading because its
+    map matches Figure 4a better (correlation 0.906 against 0.741). The Methods taken literally (M) and
+    a further competition across categories (T, Figure 1 legend) are shown.
+  - Assumed, filter details that the paper, Itti et al. (1998) and Itti & Koch (2001b) leave open (pyramid
+    kernels, colour opponency, motion and flicker detectors, division of a category by its number of maps)
+    are those of the iLab Neuromorphic Vision Toolkit, which the paper does not cite.
+  - Selection A of 19 that fit the paper's counts, drawn with a seed before any score was computed; selection
+    B is shown.
+  - Assumed, [K]. The coarsest level is reached at 400 pixels from the disc; 530 pixels is run on one
+    trace per clip and gives the same outcome.
+  - '[refresh] b. The input follows the eye once per video frame (Figure 4 legend, ''before processing
+    each frame''). The 240 Hz refresh is run on the first 160 frames of one trace per clip and gives the
+    same outcome.'
+  - '[feature maps] a, the sum of a category''s maps as it enters the saliency map; the integrated maps
+    (b) give the same outcome.'
+- claim: shifting-feature-changes
+  outcome: partially_reproduced
+  notebook: reproduce_itti_2006.ipynb
+  output: claim:shifting-feature-changes
+  assumed: true
+  notes: From NS.F to S.F flicker improves by 7.97 and motion by 5.68 points, and colour becomes worse
+    by 1.06, as in the paper. Intensity and orientation improve, by 1.30 and 3.97 points, where the paper
+    has them slightly worse. For flicker the sign test gives p = 4e-04, and for motion most samples are
+    higher in S.F (55.5%), so the two improvements are changes of the mean and not of most samples. All
+    readings give the same outcome. This claim uses the photograph, an outside input; the gaze and the
+    clips are the data set's.
+  deviations:
+  - Assumed, how features combine. The Methods add 12 feature maps; the cited Itti et al. (1998) first
+    sums each category into a map that competes again. The latter (R) is the main reading because its
+    map matches Figure 4a better (correlation 0.906 against 0.741). The Methods taken literally (M) and
+    a further competition across categories (T, Figure 1 legend) are shown.
+  - Assumed, filter details that the paper, Itti et al. (1998) and Itti & Koch (2001b) leave open (pyramid
+    kernels, colour opponency, motion and flicker detectors, division of a category by its number of maps)
+    are those of the iLab Neuromorphic Vision Toolkit, which the paper does not cite.
+  - Selection A of 19 that fit the paper's counts, drawn with a seed before any score was computed; selection
+    B is shown.
+  - Assumed, [K]. The coarsest level is reached at 400 pixels from the disc; 530 pixels is run on one
+    trace per clip and gives the same outcome.
+  - '[refresh] b. The input follows the eye once per video frame (Figure 4 legend, ''before processing
+    each frame''). The 240 Hz refresh is run on the first 160 frames of one trace per clip and gives the
+    same outcome.'
+  - The photograph is the one embedded in the author's PDF, with the drawn rectangle filled in; the paper
+    says the one used was darker. Where the view passes its edge it is grey.
+  - '[feature maps] a, the sum of a category''s maps as it enters the saliency map; the integrated maps
+    (b) give the same outcome.'
+- claim: table2-variant-affects-human-scores
+  outcome: reproduced
+  notebook: reproduce_itti_2006.ipynb
+  output: claim:table2-variant-affects-human-scores
+  assumed: true
+  notes: 'The variant has an effect on salience (F = 61,487) and on each feature (F from 339 for colour
+    to 25,360 for flicker), the largest p being 9e-148. All readings on the 45 traces, and [K] b on 15
+    whole clips, agree. The runs cut to 160 or 300 frames have fewer samples and miss the bound for colour,
+    with and without the changed reading. The samples are not independent: on the 45 trace means, salience,
+    flicker, orientation and motion differ (p from 9e-21 to 4e-03), and colour and intensity do not (p
+    = 0.59 and 0.54). This claim uses the photograph, an outside input; the gaze and the clips are the
+    data set''s.'
+  deviations:
+  - Assumed, how features combine. The Methods add 12 feature maps; the cited Itti et al. (1998) first
+    sums each category into a map that competes again. The latter (R) is the main reading because its
+    map matches Figure 4a better (correlation 0.906 against 0.741). The Methods taken literally (M) and
+    a further competition across categories (T, Figure 1 legend) are shown.
+  - Assumed, filter details that the paper, Itti et al. (1998) and Itti & Koch (2001b) leave open (pyramid
+    kernels, colour opponency, motion and flicker detectors, division of a category by its number of maps)
+    are those of the iLab Neuromorphic Vision Toolkit, which the paper does not cite.
+  - Selection A of 19 that fit the paper's counts, drawn with a seed before any score was computed; selection
+    B is shown.
+  - Assumed, [K]. The coarsest level is reached at 400 pixels from the disc; 530 pixels is run on one
+    trace per clip and gives the same outcome.
+  - '[refresh] b. The input follows the eye once per video frame (Figure 4 legend, ''before processing
+    each frame''). The 240 Hz refresh is run on the first 160 frames of one trace per clip and gives a
+    largest p of 1e-03 on far fewer samples, as does the main setting on the same frames.'
+  - The photograph is the one embedded in the author's PDF, with the drawn rectangle filled in; the paper
+    says the one used was darker. Where the view passes its edge it is grey.
+  - '[feature maps] a, the sum of a category''s maps as it enters the saliency map; the integrated maps
+    (b) give the same outcome.'
+- claim: table2-variant-barely-affects-random
+  outcome: reproduced
+  notebook: reproduce_itti_2006.ipynb
+  output: claim:table2-variant-barely-affects-random
+  assumed: true
+  notes: 'Under the claim''s seed no feature is affected (p from 0.52 to 0.90) and salience is not either
+    (F = 0.31, p = 0.73); each F is far below the human one. The other four seeds agree. Over 25 draws,
+    eight have a feature with p below 0.05, against 5.7 expected by chance for five tests, so the random
+    scores behave as if the variant had no effect. That is also why the rows M and T, which use the draw
+    of another claim, and one of five seeds of selection B, show an effect for colour. This claim uses
+    the photograph, an outside input; the gaze and the clips are the data set''s. The claim''s statement
+    gives salience a slight effect (F = 3.82); here F is 0.31, and 0.04 to 2.53 over the five seeds. F
+    by seed for the feature with the largest F: 0.65, 2.36, 2.42, 1.66, 1.95.'
+  deviations:
+  - Assumed, how features combine. The Methods add 12 feature maps; the cited Itti et al. (1998) first
+    sums each category into a map that competes again. The latter (R) is the main reading because its
+    map matches Figure 4a better (correlation 0.906 against 0.741). The Methods taken literally (M) and
+    a further competition across categories (T, Figure 1 legend) are shown.
+  - Assumed, filter details that the paper, Itti et al. (1998) and Itti & Koch (2001b) leave open (pyramid
+    kernels, colour opponency, motion and flicker detectors, division of a category by its number of maps)
+    are those of the iLab Neuromorphic Vision Toolkit, which the paper does not cite.
+  - Selection A of 19 that fit the paper's counts, drawn with a seed before any score was computed; selection
+    B is shown.
+  - Assumed, [K]. The coarsest level is reached at 400 pixels from the disc; 530 pixels is run on one
+    trace per clip and gives the same outcome.
+  - '[refresh] b. The input follows the eye once per video frame (Figure 4 legend, ''before processing
+    each frame''). The 240 Hz refresh is run on the first 160 frames of one trace per clip and gives the
+    same outcome.'
+  - The photograph is the one embedded in the author's PDF, with the drawn rectangle filled in; the paper
+    says the one used was darker. Where the view passes its edge it is grey.
+  - '[feature maps] a, the sum of a category''s maps as it enters the saliency map; the integrated maps
+    (b) give the same outcome.'
+- claim: intensity-least-affected
+  outcome: not_reproduced
+  notebook: reproduce_itti_2006.ipynb
+  output: claim:intensity-least-affected
+  assumed: true
+  notes: 'On selection A colour is the least affected feature (F = 339) and intensity the second (498),
+    with the other three above 8,000, so the paper''s order of the two is reversed. The outcome depends
+    on the readings. Leaving out gaze in the border (intensity 264, colour 530) and selection B (196 and
+    391) give the paper''s order, as do two of the four observers. It is recorded for the main reading:
+    selection A was drawn first, and gaze in the border is kept because the paper counts all valid samples.
+    That intensity and colour are the two least affected holds under every reading; which of them is last
+    is not settled by these data. This claim uses the photograph, an outside input; the gaze and the clips
+    are the data set''s. Selection B gives reproduced.'
+  deviations:
+  - Assumed, how features combine. The Methods add 12 feature maps; the cited Itti et al. (1998) first
+    sums each category into a map that competes again. The latter (R) is the main reading because its
+    map matches Figure 4a better (correlation 0.906 against 0.741). The Methods taken literally (M) and
+    a further competition across categories (T, Figure 1 legend) are shown.
+  - Assumed, filter details that the paper, Itti et al. (1998) and Itti & Koch (2001b) leave open (pyramid
+    kernels, colour opponency, motion and flicker detectors, division of a category by its number of maps)
+    are those of the iLab Neuromorphic Vision Toolkit, which the paper does not cite.
+  - Selection A of 19 that fit the paper's counts, drawn with a seed before any score was computed; selection
+    B is shown.
+  - Assumed, [K]. The coarsest level is reached at 400 pixels from the disc; 530 pixels is run on one
+    trace per clip and gives the same outcome.
+  - '[refresh] b. The input follows the eye once per video frame (Figure 4 legend, ''before processing
+    each frame''). The 240 Hz refresh is run on the first 160 frames of one trace per clip and gives the
+    order of the paper, as does the main setting on the same frames.'
+  - The photograph is the one embedded in the author's PDF, with the drawn rectangle filled in; the paper
+    says the one used was darker. Where the view passes its edge it is grey.
+  - '[feature maps] a, the sum of a category''s maps as it enters the saliency map; the integrated maps
+    (b) give the same outcome.'
+  - Assumed, [border] a. Gaze in the border is kept, as the paper counts all valid samples; leaving it
+    out gives reproduced.
+- claim: fig5-human-tail-towards-zero
+  outcome: reproduced
+  notebook: reproduce_itti_2006.ipynb
+  output: claim:fig5-human-tail-towards-zero
+  assumed: true
+  notes: The share of human samples in the bins from 0 to 75% is 0.441, 0.527 and 0.773 in NS.NF, NS.F
+    and S.F, against about 0.18, 0.18 and 0.22 for random samples. The difference grows, 0.255, 0.345
+    and 0.547, and random samples are more concentrated at 100% in each variant (0.592, 0.597 and 0.428
+    against 0.447, 0.394 and 0.180). All readings and five seeds agree. This claim uses the photograph,
+    an outside input; the gaze and the clips are the data set's.
+  deviations:
+  - Assumed, how features combine. The Methods add 12 feature maps; the cited Itti et al. (1998) first
+    sums each category into a map that competes again. The latter (R) is the main reading because its
+    map matches Figure 4a better (correlation 0.906 against 0.741). The Methods taken literally (M) and
+    a further competition across categories (T, Figure 1 legend) are shown.
+  - Assumed, filter details that the paper, Itti et al. (1998) and Itti & Koch (2001b) leave open (pyramid
+    kernels, colour opponency, motion and flicker detectors, division of a category by its number of maps)
+    are those of the iLab Neuromorphic Vision Toolkit, which the paper does not cite.
+  - Selection A of 19 that fit the paper's counts, drawn with a seed before any score was computed; selection
+    B is shown.
+  - Assumed, [K]. The coarsest level is reached at 400 pixels from the disc; 530 pixels is run on one
+    trace per clip and gives the same outcome.
+  - '[refresh] b. The input follows the eye once per video frame (Figure 4 legend, ''before processing
+    each frame''). The 240 Hz refresh is run on the first 160 frames of one trace per clip and gives the
+    same outcome.'
+  - The photograph is the one embedded in the author's PDF, with the drawn rectangle filled in; the paper
+    says the one used was darker. Where the view passes its edge it is grey.
+- claim: all-variants-between-humans-and-chance
+  outcome: not_reproduced
+  notebook: reproduce_itti_2006.ipynb
+  output: claim:all-variants-between-humans-and-chance
+  measured: 1.846
+  assumed: true
+  notes: 'The human-derived map scores 76.34% here, and S.F scores 56.33%, better than the map. NS.NF
+    (83.24%) and NS.F (77.06%) lie between the map and chance. The fraction is 1.846 against 0.476. The
+    lowest human-derived score of any reading, 70.43%, is still above the highest S.F score, 59.91%, so
+    no combination of readings puts S.F between them. Both ends differ from the paper: the human-derived
+    map predicts worse than printed and S.F better. This claim uses the photograph, an outside input;
+    the gaze and the clips are the data set''s.'
+  deviations:
+  - Assumed, how features combine. The Methods add 12 feature maps; the cited Itti et al. (1998) first
+    sums each category into a map that competes again. The latter (R) is the main reading because its
+    map matches Figure 4a better (correlation 0.906 against 0.741). The Methods taken literally (M) and
+    a further competition across categories (T, Figure 1 legend) are shown.
+  - Assumed, filter details that the paper, Itti et al. (1998) and Itti & Koch (2001b) leave open (pyramid
+    kernels, colour opponency, motion and flicker detectors, division of a category by its number of maps)
+    are those of the iLab Neuromorphic Vision Toolkit, which the paper does not cite.
+  - Selection A of 19 that fit the paper's counts, drawn with a seed before any score was computed; selection
+    B is shown.
+  - Assumed, [K]. The coarsest level is reached at 400 pixels from the disc; 530 pixels is run on one
+    trace per clip and gives the same outcome.
+  - '[refresh] b. The input follows the eye once per video frame (Figure 4 legend, ''before processing
+    each frame''). The 240 Hz refresh is run on the first 160 frames of one trace per clip and gives the
+    same outcome.'
+  - The photograph is the one embedded in the author's PDF, with the drawn rectangle filled in; the paper
+    says the one used was darker. Where the view passes its edge it is grey.
+  - The human-derived score is that of reading (a) (i).
+- claim: saccade-transients-seldom-in-saliency-map
+  outcome: blocked
+  blocked_by: methods_underspecified
+  notes: The paper reports this from looking at its maps. It gives no measure of a transient, no threshold
+    for "seldom" and no count, and no other passage supplies one. No reading was run, as any would be
+    made up here. Question for the paper's authors, how were transients identified?
+findings:
+- kind: metadata_error
+  severity: minor
+  statement: The header of every trace gives 260 as the number of samples to drop before the clip, and
+    the README says both to drop 260 and that the first frame is at sample 271. The eye positions shown
+    in the paper's Figure 3 fit the traces with 268 to 270 samples dropped and not with 260. A user who
+    follows the header is 10 samples (42 ms) early. The paper gives a third value, 1206 ms or 289 samples.
+  notebook: reproduce_itti_2006.ipynb
+  output: finding-clip-onset
+- kind: other
+  about: data
+  severity: minor
+  statement: The traces hold valid gaze samples outside the 640 x 480 display (2,947 of 1,729,489, 0.17%;
+    1,140 in the main selection of 45 traces), as the README warns. The paper says its recordings contained
+    no such instance, so the deposited traces differ from what the paper says of them, or the paper's
+    selection or cleaning did.
+  notebook: reproduce_itti_2006.ipynb
+  output: finding-gaze-outside-display
+- kind: selection_undocumented
+  about: paper
+  statement: Neither the paper nor the data set says which 15 clips and 45 traces were analysed. Nineteen
+    selections follow the paper's rule and have its counts. One claim (intensity-least-affected) changes
+    outcome between two of them. Question for the authors, which clips and observers were they?
+  notebook: reproduce_itti_2006.ipynb
+  output: claim:valid-sample-count
+- kind: methods_unavailable
+  statement: The foveation constant K is not given. With four levels, the views printed in Figure 3 fit
+    best when the coarsest level is reached at 600 to 800 pixels from the disc, at or beyond the far end
+    of the 400 to 600 pixels that the claims file reads from Figure 2. Question for the authors, what
+    was K, and was it the same for the 640 and the 1024 pixel wide input?
+  notebook: reproduce_itti_2006.ipynb
+  output: finding-model-readings
+- kind: paper_inconsistency
+  statement: The Methods add the feature maps with equal weight and describe no competition across features,
+    while the legend of Figure 1 speaks of across-feature competition. The map printed in Figure 4a fits
+    a model with competition within categories (correlation 0.906) or also across them (0.936) better
+    than the one the Methods describe (0.741). Question for the authors, which was used?
+  notebook: reproduce_itti_2006.ipynb
+  output: finding-model-readings
+- kind: methods_unavailable
+  statement: The human-derived map is not described well enough to reach its score. With blobs of 0.7
+    degrees as stated, no reading comes below 70.43%, against 52.21% printed. Question for the authors,
+    how were the blobs sized, combined and blurred, and who was the fourth observer?
+  notebook: reproduce_itti_2006.ipynb
+  output: claim:table1-three-humans-predict-one
+- kind: methods_unavailable
+  statement: The S.F variant needs the photograph of the room at the brightness used. The paper prints
+    a brighter version and does not say by how much. Question for the authors, what brightness was used?
+- kind: paper_inconsistency
+  statement: The number of observers differs by place. The abstract has three, and the Methods have eight
+    watching the 15 clips and, two sentences on, stimuli presented to four.
+- kind: other
+  about: paper
+  statement: The paper reads the gain from foveation and shifting as better agreement with human gaze.
+    With gaze recorded on another clip, on the first 300 frames of each clip, foveation still improves
+    the score by 5.65 points (6.71 with the right gaze) and shifting by a further 14.61 (23.84). Much
+    of the gain comes from putting detail and the centre of the map at the eye, whatever the eye looks
+    at. The paper reports no such control.
+  notebook: reproduce_itti_2006.ipynb
+  output: control-other-clip
