@@ -1,0 +1,1042 @@
+# Claims for Bellet et al. (2024), Cell Reports 43, 113952, first posted as bioRxiv 2021.10.04.463064,
+# "Spontaneously emerging internal models of visual sequences combine abstract and event-specific
+# information in the prefrontal cortex".
+# Written by an agent (model claude-opus-5-6, Claude Code, runner GitHub Actions), 2026-12-22,
+# protocol as stated in docs/protocol.md (Reader).
+#
+# Text read: paper/10.1101-2021.10.04.463064.txt. Its header calls it a preprint, but the PDF is the
+# version of record (Cell Reports 43, 113952, March 26, 2024), with STAR Methods, and the supplement
+# (Figures S1 to S6, Tables S1 to S4). The second supplement PDF repeats the article and the
+# supplement. Figures 3, 4, 5, 6, S3, S4, S5 and S6 were looked at in the PDF.
+#
+# Code read: github.com/mebellet/PFCSequenceModels, tag v1.2 (commit a799d3e), which Zenodo record
+# 10665315 (the paper's key resources table) archives. One notebook per figure (preprocessing,
+# Figure 2, Figure 2_supplement, Figure 3, Figure 3_supplement, Figure 3-supplement2, Figure 4,
+# Figure 5, Figure 6). It has no code for the eye movements (Figure S5A,B), the incomplete trials
+# (Figure S3), the cross-condition decoder (Figure S4E,F), the local-axis decoding of global
+# deviance (Figure S4G,H), spike sorting, or the MUA channel tests of Tables S3 and S4.
+# The notebooks keep some printed outputs, for monkey A only.
+#
+# Data the paper used.
+# - Two adult male rhesus macaques, A (A11 in Tables S2 and S3) and H (H07 in Tables S2 and S4). One
+#   96-channel Utah array each in ventrolateral prefrontal cortex. Local-global experiment in 6
+#   sessions of monkey A (4 stimulus pairs) and 10 sessions of monkey H (5 stimulus pairs). The
+#   Random permutation test section says 7 sessions in monkey A; Table S2, the Sequence paradigm
+#   section and the code have 6, and 6 is used here.
+# - Trials of 4 images, 300 ms each with 300 ms between, so onsets at 0, 0.6, 1.2 and 1.8 s. xx
+#   trials are aaaa or bbbb, xY trials aaaB or bbbA. Four blocks per session of about 200 trials
+#   (frequent sequence aa, aB, bb, bA). The first 50 trials of a block are habituation, all of the
+#   frequent sequence; of the other 150 (test trials) 20% are the rare sequence. Notation xY|xx is
+#   an xY trial in an xx block. Rare is global deviant, xY is local deviant.
+# - Variables: multi-unit spike times (MUA) per channel aligned to stimulus onsets, isolated single
+#   units (11 per session on average in monkey A), stimulus identity, item number, block, date,
+#   uncalibrated horizontal and vertical eye position, and trials aborted by a fixation break.
+# - Control experiment: 2 sessions of monkey A with XXXX, XXXY, XYYZ and WXYZ chunks drawn from 948
+#   grayscale images, deposited on its own at Figshare doi:10.6084/m9.figshare.24311929.v1. The
+#   local-global data are at Figshare doi:10.6084/m9.figshare.24311767.v1. The description of
+#   EBRAINS CJ9N-6CZ names the local-global recordings only (vlPFC, with parietal recordings that
+#   this paper does not report), so the control claims are marked data elsewhere.
+#
+# Shared method, cited by number in the criteria.
+# - M1, firing rates (Data preprocessing; code preprocessing.ipynb). Spike counts in non-overlapping 25
+#   ms bins, as rates, smoothed with a Gaussian of 50 ms standard deviation. From the code, bins run
+#   from -0.3 s to 1.6 s after the last onset, 4 standard deviations are cut at each edge, which
+#   leaves about -0.1 to 1.4 s, and a bin is plotted at its end.
+# - M2, normalisation (code only). Each channel is z-scored over all trials and bins of its session.
+# - M3, population axes (Multiple linear regression, Eqs 1 and 2). Ordinary least squares per channel,
+#   regressors coded -1 and 1, plus a constant (code). Before the last onset one regression on
+#   stimulus and context of the rate averaged over 0 to 1.8 s from sequence onset. After it one
+#   regression per time bin on stimulus, local and global deviance. All 96 channels. Test trials
+#   only (Results, vlPFC ensembles, paragraph 1). Axes are scaled to unit length (code).
+# - M4, cross-validation (Cross-validation). Ten folds per session, shuffled. Training trials are
+#   subsampled so that conditions are equal in number. Held-out trials are projected on the axis
+#   (Eqs 3 and 4), and one AUROC per bin is computed over all tested trials of the session.
+# - M5, significance (Random permutation test). AUROCs are averaged over sessions, one animal at a
+#   time. 100 surrogates with shuffled labels of the test trials give a mean and standard deviation per
+#   bin; bins with absolute t above 3 form clusters; a cluster is significant when its summed
+#   absolute t exceeds that of the largest surrogate cluster in 95% of the surrogates (p < 0.05).
+#   "Significant above chance" below means such a cluster with AUROC above 0.5.
+#
+# Where the code departs from the Methods. The Methods give the main result, the code a variant.
+# - V1. Figure 3 and Figure S5C,D use a t threshold of 4, not 3. Figure 6 uses 1.96 for the deviance
+#   decoder and 3 for the change decoder, both at p <= 0.01.
+# - V2. Training trials are balanced over local by global deviance (after the last onset) or context by
+#   stimulus (before it), 4 cells. The legend of Table S2 says the number was the same for all trial
+#   types, of which the table has 8.
+# - V3. The AUROC of context, within and across sessions, and that of stimulus identity are computed on
+#   global standard trials only, and the plotted identity curve on xx|xx trials only.
+# - V4. The serial position decoder averages 575 ms per item, not 300 ms, and uses the habituation trials.
+# - V5. The window around the peak of global deviance decoding is 5 bins either side (125 ms), not 100 ms.
+#
+# Details the paper leaves open, or on which it contradicts itself, used by the criteria below.
+# - O1, correction called false discovery rate (could change the counts). The Methods cite Benjamini
+#   and Hochberg; the code calls statsmodels multipletests with its default, which is Holm-Sidak.
+#   The corrected p values of Table S1 (0.15 for F = 14.85) and the smallest t values listed in Tables S3
+#   and S4 (about 4.2 and 4.0) look like the latter. Readings: (a) Benjamini-Hochberg; (b) Holm-Sidak.
+# - O2, trials of the single-channel context test. Readings: (a) all completed trials, as the N of
+#   Tables S3 and S4 add up to the session totals of Table S2, habituation included; (b) test
+#   trials only, as in the code's single-unit version of this test.
+# - O3, participation ratio. Readings: (a) as in Methods, the fraction of sites whose absolute coefficient
+#   beats 100 permutations; (b) as in the code, the squared sum over the sum of squares of
+#   the coefficients' variances across the ten folds, divided by the number of sites. The values
+#   the code prints for monkey A round to the paper's, so the reported numbers appear to come from (b).
+# - O4, channel numbers in figures. Tables S3 and S4 count from 1 to 96. The channels of Figure S4A,B
+#   agree with those tables only if the figure counts from 0. Readings: (a) from 0; (b) from 1.
+# - O5, windows of phases the paper names only as "early", "late" or "after"; the readings are given
+#   in each criterion.
+# - O6, classifiers of the serial position and cross-condition decoders. Neither the penalty nor the
+#   intercept is in the Methods. The code's position decoder and deviance decoder use scikit-learn
+#   LogisticRegression defaults (L2, C = 1) without intercept; the same is used for the
+#   cross-condition decoder, whose code is not published.
+# - Standard choices that cannot change an outcome in principle: random seeds (43 for the regressions
+#   in the code); the spread over a few seeds is shown.
+schema_version: 2
+paper: doi:10.1101/2021.10.04.463064
+claims:
+- id: tables2-trial-counts
+  kind: link
+  statement: The dataset holds the recordings of Table S2, with the same number of completed trials
+    per session, sequence and block type in both monkeys.
+  source: Table S2
+  quote: N trials per recording session and trial type. N represents number of completed trials in each
+    recording session.
+  criterion: Completed trials (all four items shown) are counted per session for the 8 trial types of
+    Table S2 (current sequence, block sequence), habituation included, since the counts of frequent
+    trials exceed the 120 a block has after habituation. Sessions are matched in date order. Reproduced
+    when all sessions of the table (6 of A11, 10 of H07) are present and every total N matches exactly;
+    partially reproduced when at least half of the session totals match exactly; not reproduced otherwise.
+    Counts by trial type are shown for every session.
+- id: fig2d-selectivity-types
+  statement: On average over the six sessions of monkey A, 28% of isolated neurons had non-linear mixed
+    selectivity, 4% linear mixed selectivity, 33% classical selectivity to one variable, and 35% were
+    not selective.
+  source: Results, vlPFC spiking activity during the visual local-global paradigm, paragraph 3; Figure
+    2D; Table S1
+  quote: We found that on average 28% of neurons had NMS ... Four percent of neurons had linear mixed
+    selectivity to local deviance and stimulus identity, 33% had classical selectivity to only one variable
+    ... and 35% were not selective
+  expected:
+  - quantity: neurons with non-linear mixed selectivity
+    value: 28
+    tolerance: 2.8
+    unit: percent
+  - quantity: neurons with linear mixed selectivity
+    value: 4
+    tolerance: 1.5
+    unit: percent
+  - quantity: neurons with classical selectivity
+    value: 33
+    tolerance: 3.3
+    unit: percent
+  - quantity: neurons not selective
+    value: 35
+    tolerance: 3.5
+    unit: percent
+  criterion: Mixed selectivity analysis section and Figure 2.ipynb. Per isolated neuron of monkey A,
+    an ANOVA (type II, code) of the mean unsmoothed rate over 0 to 1 s after the last onset on stimulus,
+    local and global deviance and their three pairwise interactions, on test trials, with global standards
+    subsampled to the number of deviants, 100 times. P values are corrected over all neurons and sessions
+    within each subsample and averaged over subsamples; significant at p < 0.01. Any significant interaction
+    is non-linear mixed; two or more main effects without interaction linear mixed; one main effect
+    classical; none not selective. The code keeps neurons whose rate differs between the 300 ms before
+    the sequence and the 300 ms after the last onset (paired t test, corrected p < 0.05 within session);
+    this gives the 11 neurons per session the paper reports. Percentages are computed per session and
+    averaged. Correction as in O1, readings (a) and (b). Reproduced when under one reading all four
+    are within tolerance; partially reproduced when two or three are. The tolerance for the 4% is 1.5
+    points, the weight of a single neuron among the 66 of Table S1; the others are 10%.
+- id: fig2-selectivity-variables
+  statement: Single neurons mostly carried local deviance and stimulus identity (interaction of the
+    two in 27% of neurons, local alone 19%, stimulus alone 13%); global deviance drove only a few (alone
+    2%, interaction with local 8%, with stimulus 3%).
+  source: Results, vlPFC spiking activity during the visual local-global paradigm, paragraph 3; Table
+    S1
+  quote: Local deviants and stimulus identity were most prominently represented by single-neuron responses,
+    whereas global deviants yielded responses of only a few neurons
+  depends_on:
+  - fig2d-selectivity-types
+  expected:
+  - quantity: stimulus by local interaction
+    value: 27
+    tolerance: 2.7
+    unit: percent
+  - quantity: local by global interaction
+    value: 8
+    tolerance: 1.5
+    unit: percent
+  - quantity: stimulus by global interaction
+    value: 3
+    tolerance: 1.5
+    unit: percent
+  - quantity: classical, stimulus
+    value: 13
+    tolerance: 1.5
+    unit: percent
+  - quantity: classical, local
+    value: 19
+    tolerance: 1.9
+    unit: percent
+  - quantity: classical, global
+    value: 2
+    tolerance: 1.5
+    unit: percent
+  criterion: Same ANOVA, neurons and correction readings as fig2d-selectivity-types, split by variable
+    as in Figure 2.ipynb. The finding is the order. Reproduced when, under one reading of O1, the stimulus
+    by local interaction is the most frequent interaction, and classical selectivity for local and for
+    stimulus are each more frequent than for global deviance; the six percentages are compared with
+    the expected values and those outside tolerance are listed. Partially reproduced when only the interactions
+    or only the classical types are so ordered. Tolerances are 10%, or 1.5 points (one neuron of 66)
+    where that is larger.
+- id: figs2-informative-channels
+  statement: The channels most informative for the decoders were, in monkey A, 10 for global deviance,
+    11 for local deviance and 33 for the stimulus, and in monkey H, 19 for local deviance and 54 for
+    both global deviance and the stimulus.
+  source: Figure S2 legend
+  quote: In monkey A, channels 10, 11 and 33 are the most informative for global, local and stimulus,
+    repectively. In Monkey H, channel 19 is the most informative for local and 54 is the most informative
+    both for global and stimulus.
+  criterion: The paper does not define "most informative" beyond "in the most informative channels of
+    the decoding procedure (see Fig. 3)". Axes as in M1 to M4. Readings are (a) the channel with the
+    largest absolute coefficient, averaged over folds and sessions, at the bin of maximum decoding performance
+    of that variable (the bin the Participation ratio section uses); (b) as (a), averaged over all bins
+    from 0 to 1.4 s after the last onset. Each with channel numbers from 0 or from 1 (O4). Reproduced
+    when under one combination all six assignments hold; partially reproduced when at least three do.
+    The rank of each named channel is reported.
+- id: fig3af-stimulus-identity
+  statement: The identity of the image on screen (A or B) could be decoded from the vlPFC population
+    with an AUROC close to 1 for every item of the sequence, including the last item when it changed
+    on xY trials.
+  source: Results, vlPFC ensembles form a rich representation of visual sequences, paragraph 3; Figure
+    3A and 3F
+  quote: the decoding performance for stimulus identity (image A vs. image B within each recording session)
+    was close to 1 for every item in a sequence, including the last sequence item when it changed on
+    xY trials
+  statistics:
+  - test: random permutation test, cluster-based
+    p: 0.05
+    p_relation: <
+    corrected: cluster-based, across time
+    n: 6 sessions of monkey A and 10 of monkey H
+  criterion: Stimulus axis from the regression before the last onset, applied to all bins, as M1 to
+    M5. The label is the image shown, so on xY trials it switches at the last onset (Figure 3.ipynb).
+    "Close to 1" is read as within the registry's default 10% of 1, a peak AUROC of at least 0.9 between
+    the onset of an item and the next onset (600 ms for the last). Reproduced when in both monkeys decoding
+    is significant above chance throughout the four stimulus periods and the peak is at least 0.9 for
+    each item; partially reproduced when it is significant for each item but a peak is below 0.9. The
+    last item is also tested on xY trials alone. Variants V1 to V3.
+- id: fig3bg-serial-position
+  statement: The serial position of an item could be predicted from population activity, best for the
+    first and last items and above chance for positions 2 and 3.
+  source: Results, vlPFC ensembles form a rich representation of visual sequences, paragraph 4; Figure
+    3B and 3G
+  quote: using a separate decoder for serial position within a sequence, we could predict serial position,
+    particularly for the first and last items, reflecting known primacy and recency effects, ... but
+    also at above-chance levels for positions 2 and 3
+  criterion: Decoding of serial position section. Multinomial logistic regression (O6) on the 4 items,
+    features the mean activity of each channel from 100 to 400 ms after each onset, trained on xx trials
+    with 10-fold cross-validation within session, applied to each bin of held-out trials. The paper
+    reports no test here; chance is 0.25 and the figure marks the most probable position over time.
+    On the session average, for xx trials, the probability of position k is averaged over 100 to 400
+    ms after onset k. Reproduced when in both monkeys all four values exceed 0.25 and those of positions
+    1 and 4 exceed those of 2 and 3; partially reproduced when the first part holds in one monkey only,
+    or only positions 1 and 4 exceed 0.25. Test trials, with all trials and the code's longer window
+    as variant V4. Results on xY trials are shown.
+- id: fig3bg-first-item-reactivation
+  statement: The population code for the first item was partly reactivated by the last image of xY trials,
+    the first image with that identity.
+  source: Results, vlPFC ensembles form a rich representation of visual sequences, paragraph 4; Figure
+    3B and 3G, lower plots (arrows)
+  quote: the code for ''1st item'' was partially reactivated for the last image of xY trials (the first
+    image with this identity)
+  depends_on:
+  - fig3bg-serial-position
+  criterion: The decoder of fig3bg-serial-position. The paper marks the effect with an arrow and gives
+    no test. Per session, the mean probability of position 1 after the last onset on held-out xY trials
+    minus that on held-out xx trials. Window, open, (a) 0 to 300 ms, the stimulus period; (b) 100 to
+    400 ms, the window that defines an item in the Methods. Reproduced when under one reading the session
+    average of the difference is above zero in both monkeys; partially reproduced when in one. A paired
+    t test over sessions is shown and does not decide.
+- id: figs3-last-item-incomplete-trials
+  statement: On trials aborted by a fixation break after item 1, 2 or 3, the code for the fourth item
+    was activated early, so that it reflected the end of the sequence and not elapsed time.
+  source: Results, vlPFC ensembles form a rich representation of visual sequences, paragraph 4; Figure
+    S3
+  quote: the code for ''4th item'' was reactivated at ordinal positions 1, 2, or 3 on trials when the
+    monkey broke fixation and the visual sequence was aborted
+  depends_on:
+  - fig3bg-serial-position
+  criterion: Decoding of serial position section and Figure S3 legend. The decoder trained on completed
+    xx trials is applied to trials whose last shown item was 1, 2 or 3, time from the first onset. The
+    paper gives no test. Per monkey and stop position, the session average of the probability of position
+    4 on aborted trials is compared with that on completed trials at the same times. Window after the
+    last shown onset, open, (a) 0 to 600 ms; (b) 300 to 900 ms, from the latest break the figure marks.
+    Reproduced when under one reading the probability is higher than on completed trials for all three
+    stop positions in both monkeys; partially reproduced when for all three in one monkey, or for at
+    least one in each.
+- id: fig3ch-global-context
+  statement: The global context (xx or xY block) could be decoded from population activity before the
+    last stimulus, and even before the sequence started.
+  source: Results, vlPFC ensembles form a rich representation of visual sequences, paragraph 5; Figure
+    3C and 3H
+  quote: We indeed identified a population subspace whose activity allowed us to infer the global context
+    even before the sequence presentation started
+  statistics:
+  - test: random permutation test, cluster-based
+    p: 0.05
+    p_relation: <
+    corrected: cluster-based, across time
+    n: 6 sessions of monkey A and 10 of monkey H
+  criterion: Context axis from the regression before the last onset, M1 to M5. Reproduced when in both
+    monkeys decoding of block type is significant above chance in the bins before sequence onset (about
+    -100 to 0 ms) and through the first three items (0 to 1.8 s); partially reproduced when it is significant
+    through the first three items but not before onset, or in one monkey only. Bins just before onset
+    contain some later activity through the 50 ms smoothing, which is noted. Variants V1 to V3.
+- id: tables3-s4-context-channels
+  statement: On average per session 64 channels in monkey A and 22 in monkey H responded to the sequences,
+    of which 12 and 6 were sensitive to context; in xx blocks firing was lower in 8 and higher in 4
+    of them in monkey A, and 3 and 3 in monkey H, so that adaptation alone cannot explain context coding.
+  source: Results, vlPFC ensembles form a rich representation of visual sequences, paragraph 5; Tables
+    S3 and S4
+  quote: On average across sessions, 64 channels were responsive in monkey A (22 in monkey H), out of
+    which 12 channels were context sensitive (6 in monkey H) ... Eight out of the 12 channels showed
+    decreased firing rate during the first three stimuli of xx blocks compared to xY blocks, but four
+    channels had an increased firing rate (3 and 3 in monkey H)
+  expected:
+  - quantity: responsive channels per session, monkey A
+    value: 64
+    tolerance: 6.4
+  - quantity: responsive channels per session, monkey H
+    value: 22
+    tolerance: 2.2
+  - quantity: context-sensitive channels per session, monkey A
+    value: 12
+    tolerance: 1.2
+  - quantity: context-sensitive channels per session, monkey H
+    value: 6
+    tolerance: 1
+  - quantity: context-sensitive channels with lower firing in xx blocks, monkey A
+    value: 8
+    tolerance: 1
+  - quantity: context-sensitive channels with higher firing in xx blocks, monkey A
+    value: 4
+    tolerance: 1
+  - quantity: context-sensitive channels with lower firing in xx blocks, monkey H
+    value: 3
+    tolerance: 1
+  - quantity: context-sensitive channels with higher firing in xx blocks, monkey H
+    value: 3
+    tolerance: 1
+  criterion: Effect of context in individual channels section. Responsive channels come from a two-tailed
+    paired t test per channel and session between the 300 ms before sequence onset and the first 300
+    ms after the last onset, corrected over all channels and sessions of an animal, p < 0.01. Among
+    these, a two-tailed independent t test of the rate averaged over the first three stimuli (0 to 1.8
+    s) between xx and xY blocks, corrected, p < 0.01; the sign of t gives the direction. Unsmoothed
+    rates, as the code uses for responsiveness. Correction O1 and trials O2, each with two readings.
+    Counts are averaged over sessions. Reproduced when under one combination all eight are within tolerance;
+    partially reproduced when, under one, both directions occur in both monkeys but some counts are
+    outside. Tolerance of 1 where the count is small, because the paper drops the decimals (Tables S3
+    and S4 list 76 and 66 channels, 12.7 and 6.6 per session).
+- id: figs4ab-example-channels
+  statement: Example channels with opposite context effects during the first three stimuli are channel
+    54 in monkey A and 45 in monkey H, which fire more in xY blocks, and channel 18 in both, which fires
+    more in xx blocks.
+  source: Figure S4A and S4B
+  quote: Channel 54 (monkey A) and channel 45 (monkey H) show increased firing in xY blocks compared
+    to xx blocks. Channels 18 (in both animals) show the opposite effect. Effects hold for both stimulus
+    A and B.
+  statistics:
+  - test: independent t-test
+    p: 0.01
+    p_relation: <
+    corrected: multiple comparisons (false discovery rate in the Methods)
+  depends_on:
+  - tables3-s4-context-channels
+  criterion: The context test of tables3-s4-context-channels for the four named channels, numbered from
+    0 or from 1 (O4). The session shown is not named. Reproduced when under one numbering each channel
+    is significant in the stated direction in at least one session, with the difference of the same
+    sign for a and for b sequences in that session; partially reproduced when two or three channels
+    are.
+- id: fig3di-local-deviance
+  statement: Local deviance (xY against xx) was decoded almost perfectly on single trials, with an early
+    peak about 200 ms after the last onset.
+  source: Results, vlPFC ensembles form a rich representation of visual sequences, paragraph 6; Figure
+    3D and 3I
+  quote: Decoding local deviance was almost perfect on a single-trial basis, with an early peak ...
+    200 ms) indicating a very robust and fast response to local novelty
+  statistics:
+  - test: random permutation test, cluster-based
+    p: 0.05
+    p_relation: <
+    corrected: cluster-based, across time
+    n: 6 sessions of monkey A and 10 of monkey H
+  expected:
+  - quantity: time of peak local deviance decoding, monkey A
+    value: 0.2
+    tolerance: 0.06
+    unit: s
+  - quantity: time of peak local deviance decoding, monkey H
+    value: 0.2
+    tolerance: 0.06
+    unit: s
+  criterion: Local axis, one regression per bin after the last onset, M1 to M5, trained and tested on
+    the same bin. Peak of the session-average AUROC. "Almost perfect" has no number; it is read as within
+    the default 10% of 1, at least 0.9. Reproduced when in both monkeys decoding is significant, the
+    peak AUROC is at least 0.9 and the peak time is within tolerance; partially reproduced when decoding
+    is significant in both but one of the other conditions fails. The tolerance of 60 ms is half the
+    width at half height of the smoothing kernel (118 ms), within which a peak cannot be placed; the
+    paper gives the time as approximate. Variants V1 and V2.
+- id: figs4gh-unpredicted-local-deviants
+  statement: The local deviance code responded to predicted and unpredicted local deviants, and more
+    strongly to unpredicted (xY|xx) than to predicted ones (xY|xY).
+  source: Results, vlPFC ensembles form a rich representation of visual sequences, paragraph 6; Figure
+    3D and 3I; Figure S4G and S4H, left
+  quote: the activation was stronger upon unpredicted than predicted local deviants, in agreement with
+    the predictive-coding framework
+  statistics:
+  - about: rare against frequent xY trials decoded from the local axis
+    test: random permutation test, cluster-based
+    p: 0.05
+    p_relation: <
+    corrected: cluster-based, across time
+    n: 6 sessions of monkey A and 10 of monkey H
+  depends_on:
+  - fig3di-local-deviance
+  criterion: Figure S4 legend. Held-out trials projected on the local axis of the same bin; AUROC of
+    rare against frequent xY trials, tested as in M5. Reproduced when in both monkeys there is a significant
+    cluster above 0.5 and the session-average trajectories of both xY trial types exceed those of both
+    xx types at the peak of local deviance decoding; partially reproduced when in one monkey.
+- id: fig3ej-global-deviance
+  statement: Global deviance (rare against frequent sequences) was decoded above chance, with a later
+    peak than local deviance, about 500 ms after the last onset.
+  source: Results, vlPFC ensembles form a rich representation of visual sequences, paragraph 6; Figure
+    3E and 3J
+  quote: We also decoded global deviance ... (rare vs. frequent sequences in a given block), with the
+    effect showing a later peak ... 500 ms after last item onset
+  statistics:
+  - test: random permutation test, cluster-based
+    p: 0.05
+    p_relation: <
+    corrected: cluster-based, across time
+    n: 6 sessions of monkey A and 10 of monkey H
+  depends_on:
+  - fig3di-local-deviance
+  expected:
+  - quantity: time of peak global deviance decoding, monkey A
+    value: 0.5
+    tolerance: 0.06
+    unit: s
+  - quantity: time of peak global deviance decoding, monkey H
+    value: 0.5
+    tolerance: 0.06
+    unit: s
+  criterion: Global axis, one regression per bin after the last onset, M1 to M5. Peak of the session-average
+    AUROC. Reproduced when in both monkeys decoding is significant above chance, the peak is later than
+    that of local deviance and its time is within tolerance (60 ms, for the reason given in fig3di-local-deviance);
+    partially reproduced when decoding is significant and its peak later than the local one in both,
+    but a peak time is outside tolerance, or when all holds in one monkey only. Figure 3J has a broad
+    maximum, so the range of bins within 0.01 of the peak is reported. Variants V1 and V2.
+- id: fig3ej-biphasic
+  statement: Activity along the global deviance axis was biphasic. Until about 300 ms (200 ms in monkey
+    H) only local deviant trials were positive, more so when unpredicted; later both rare trial types
+    moved in the same direction, opposite to the frequent ones.
+  source: Results, vlPFC ensembles form a rich representation of visual sequences, paragraph 6; Figure
+    3E and 3J
+  quote: until around 300 ms (200 ms in monkey H) following the last stimulus onset, only trials with
+    a local deviant showed a positive activation ... again with a higher amplitude for unpredicted local
+    deviants. Somewhat later, both types of rare trials (xY|xx and xx|xY) evoked a response in the same
+    direction (yellow and cyan) and opposite to the frequent trials
+  depends_on:
+  - fig3ej-global-deviance
+  criterion: Session-average projections of held-out trials on the global axis of the same bin, per
+    trial type; shown as trajectories without a test. First phase, 0 to 300 ms in monkey A and 0 to
+    200 ms in monkey H. Second phase, open, (a) 100 ms either side of the peak of global decoding, the
+    window the paper uses for this axis in Figure 4I,J; (b) from the end of the first phase to 1.4 s.
+    Reproduced when, under one reading and in both monkeys, the first-phase means of xY|xx and xY|xY
+    are positive and above both xx types with xY|xx above xY|xY, and in the second phase both rare types
+    are above both frequent types; partially reproduced when one phase holds in both monkeys or both
+    phases in one. Whether the second-phase signs are opposite is reported.
+- id: figs4cd-global-deviance-by-sequence
+  statement: Global deviance was decoded both for rare against frequent xY trials and for rare against
+    frequent xx trials, slightly earlier for xY.
+  source: Results, vlPFC ensembles form a rich representation of visual sequences, paragraph 6; Figure
+    S4C and S4D
+  quote: The effect was significant for both and slightly earlier for xY than for xx trials, suggesting
+    that deviant detection for xx trials requires a longer integration time
+  statistics:
+  - about: rare against frequent xY trials
+    test: random permutation test, cluster-based
+    p: 0.05
+    p_relation: <
+    corrected: cluster-based, across time
+    n: 6 sessions of monkey A and 10 of monkey H
+  - about: rare against frequent xx trials
+    test: random permutation test, cluster-based
+    p: 0.05
+    p_relation: <
+    corrected: cluster-based, across time
+    n: 6 sessions of monkey A and 10 of monkey H
+  depends_on:
+  - fig3ej-global-deviance
+  criterion: The time-varying global axis of fig3ej-global-deviance, with the AUROC computed separately
+    on xY trials and on xx trials, M5. "Earlier" is read from the figure as the start of the first significant
+    cluster above 0.5. Reproduced when in both monkeys both comparisons have such a cluster and it starts
+    earlier for xY; partially reproduced when both are significant in both monkeys but the order holds
+    in one or neither.
+- id: figs4ef-cross-condition
+  statement: A decoder of global deviance trained on xx trials generalized to xY trials late after the
+    last onset (about 300 to 500 ms), so the late code for global deviance is shared by the two sequences.
+  source: Results, vlPFC ensembles form a rich representation of visual sequences, paragraph 7; Figure
+    S4E and S4F (cited in the text as S3E and S3F)
+  quote: We did indeed find that decoding significantly generalized across the two sequence structures,
+    occurring late after the last item onset ... 500 ms), indicating that by that time, the neural code
+    for global surprise was shared by the two sequences with a different local structure
+  statistics:
+  - about: decoder trained on rare against frequent xx, tested on rare against frequent xY
+    test: random permutation test, cluster-based
+    p: 0.05
+    p_relation: <
+    corrected: cluster-based, across time
+    n: 6 sessions of monkey A and 10 of monkey H
+  criterion: Cross-condition decoding of global deviance section. Per animal and bin after the last
+    onset, logistic regression (O6) of rare against frequent on the xx trials of all sessions pooled
+    (z-scored within session, M2), tested on xY trials, AUROC per session, tested as in M5. Class balance
+    in training is open, (a) frequent trials subsampled to the number of rare ones, as for the other
+    decoders; (b) all trials. Reproduced when under both readings each monkey has a significant cluster
+    above 0.5 that overlaps 300 to 500 ms; partially reproduced when in one monkey. Values below 0.5
+    around the last onset are the context effect the legend describes and do not count against it.
+- id: figs4gh-local-axis-no-global
+  statement: The late response to pure global deviants (rare xx trials) was not encoded in the subspace
+    that codes local deviance.
+  source: Results, vlPFC ensembles form a rich representation of visual sequences, paragraph 7; Figure
+    S4G and S4H, right
+  quote: the late global mismatch response was indeed not encoded in the subspace that showed a late
+    local mismatch response
+  depends_on:
+  - fig3di-local-deviance
+  - fig3ej-global-deviance
+  criterion: A claim of absence, judged on the paper's test. AUROC of rare against frequent xx trials
+    from held-out projections on the local axis of the same bin, permutation test M5. "Late" is after
+    the first phase the Results define for the global response, from 300 ms in monkey A and 200 ms in
+    monkey H to 1.4 s. Reproduced when in neither monkey a significant cluster above 0.5 begins in that
+    period; an early cluster in monkey H is described by the legend and does not count. Not reproduced
+    when one does. Significant values below 0.5, which the legend reports for monkey A, are given, with
+    the AUROC from the global axis as reference.
+- id: figs5ab-eye-velocity-local
+  statement: Eye velocity was a behavioral readout of local novelty, higher after local deviants than
+    after local standards.
+  source: Figure S5A and S5B legend; Results, vlPFC ensembles form a rich representation of visual sequences,
+    paragraph 8
+  quote: The eye velocity was a behavioural read-out of local surprise, indicated by the horizontal
+    black bars on top of the graphs
+  statistics:
+  - test: random permutation test
+    p: 0.05
+    p_relation: <
+    corrected: cluster-based, across time
+  criterion: Analysis of eye movements section. Eye velocity is the sum of the absolute differences
+    between time bins of horizontal and vertical position (Eq 5), smoothed with a 20 ms moving average;
+    the median over trials of all sessions is compared between xY and xx trials with the permutation
+    test of M5. Reproduced when in both monkeys a significant cluster with higher velocity after local
+    deviants occurs within 0 to 0.8 s, the period plotted; partially reproduced when in one. The sampling
+    interval of the eye signal is not stated; that of the data is used.
+- id: figs5ab-eye-velocity-global
+  statement: Global deviance had no main effect on eye movements.
+  source: Figure S5A and S5B legend
+  quote: No main effect of global deviance onto eye movements was found.
+  criterion: A claim of absence, judged on the test of figs5ab-eye-velocity-local with rare against
+    frequent trials in place of xY against xx. Reproduced when no significant cluster is found in either
+    monkey within 0 to 0.8 s after the last onset; not reproduced when one is. The size of the largest
+    difference is given.
+- id: figs5ab-deviance-without-eye-movements
+  statement: The neural response to local deviants remained after removing deviant trials with an eye
+    movement.
+  source: Results, vlPFC ensembles form a rich representation of visual sequences, paragraph 8; Figure
+    S5A and S5B
+  quote: the generation of eye movements, found to be a behavioral readout of local novelty detection,
+    could not explain neural deviance responses, as the effects remained after the removal of trials
+    in which the monkeys made an eye movement
+  depends_on:
+  - figs5ab-eye-velocity-local
+  - fig3di-local-deviance
+  criterion: Analysis of eye movements section. In the window of the significant velocity effect, widened
+    by 100 ms on each side, local deviant trials with a mean velocity above the median of the standard
+    trials are removed. The paper compares trajectories by eye. Reproduced when in both monkeys, after
+    removal, local deviance decoding from the local axis is still significant above chance (M5) and
+    both xY trajectories stay above both xx trajectories at the peak of local decoding; partially reproduced
+    when in one. If the velocity effect has two clusters, the first is used, as the box in the figure.
+    The legend's window is drawn narrower than the Methods say; the drawn window (no widening) is shown
+    as a variant.
+- id: participation-ratio
+  statement: Each population subspace was distributed over most responsive sites, with participation
+    ratios of 66% to 74% for stimulus, context, local deviance, global deviance and the four item positions.
+  source: Results, vlPFC ensembles form a rich representation of visual sequences, paragraph 8
+  quote: The PR for the stimulus subspace was 73% in monkey A and 74% in monkey H, for context 72% and
+    73%, for local deviance 72% and 69%, and for global deviance 74% and 69%. For item position, the
+    PR was 74% and 70% for item 1, 72% and 70% for item 2, 74% and 67% for item 3, and 72% and 66% for
+    item 4
+  depends_on:
+  - tables3-s4-context-channels
+  expected:
+  - quantity: participation ratio, stimulus, monkey A
+    value: 73
+    tolerance: 7.3
+    unit: percent
+  - quantity: participation ratio, stimulus, monkey H
+    value: 74
+    tolerance: 7.4
+    unit: percent
+  - quantity: participation ratio, context, monkey A
+    value: 72
+    tolerance: 7.2
+    unit: percent
+  - quantity: participation ratio, context, monkey H
+    value: 73
+    tolerance: 7.3
+    unit: percent
+  - quantity: participation ratio, local deviance, monkey A
+    value: 72
+    tolerance: 7.2
+    unit: percent
+  - quantity: participation ratio, local deviance, monkey H
+    value: 69
+    tolerance: 6.9
+    unit: percent
+  - quantity: participation ratio, global deviance, monkey A
+    value: 74
+    tolerance: 7.4
+    unit: percent
+  - quantity: participation ratio, global deviance, monkey H
+    value: 69
+    tolerance: 6.9
+    unit: percent
+  - quantity: participation ratio, item 1, monkey A
+    value: 74
+    tolerance: 7.4
+    unit: percent
+  - quantity: participation ratio, item 1, monkey H
+    value: 70
+    tolerance: 7.0
+    unit: percent
+  - quantity: participation ratio, item 2, monkey A
+    value: 72
+    tolerance: 7.2
+    unit: percent
+  - quantity: participation ratio, item 2, monkey H
+    value: 70
+    tolerance: 7.0
+    unit: percent
+  - quantity: participation ratio, item 3, monkey A
+    value: 74
+    tolerance: 7.4
+    unit: percent
+  - quantity: participation ratio, item 3, monkey H
+    value: 67
+    tolerance: 6.7
+    unit: percent
+  - quantity: participation ratio, item 4, monkey A
+    value: 72
+    tolerance: 7.2
+    unit: percent
+  - quantity: participation ratio, item 4, monkey H
+    value: 66
+    tolerance: 6.6
+    unit: percent
+  criterion: O3, two readings, over responsive sites only (the test of tables3-s4-context-channels),
+    averaged over sessions. (a) Participation ratio section, where coefficients at the bin of maximum
+    decoding performance of each variable are compared with those of 100 permutations of trials; p is
+    the fraction of absolute permuted coefficients above the true one, corrected across subspaces by
+    false discovery rate, and the ratio is the fraction of sites with p < 0.05. (b) Figure 3_supplement.ipynb,
+    where per site the variance of the coefficient over the ten training folds; the squared sum of the
+    variances over the sum of their squares, divided by the number of sites. The code takes the bin
+    of maximum local decoding for the global axis too, and swaps the labels of the stimulus and context
+    axes; both are corrected here and shown as variants. Reproduced when under one reading all 16 values
+    are within tolerance; partially reproduced when at least 8 are.
+- id: figs5cd-interactions-main-effects
+  statement: Decoding of stimulus, local and global deviance after the last stimulus was not altered
+    when pairwise interactions were added to the regression.
+  source: Results, vlPFC ensembles form a rich representation of visual sequences, paragraph 9; Figure
+    S5C and S5D
+  quote: Decoding performance of the main effects after the last stimulus in the sequence was not altered
+    when interaction effects were included
+  depends_on:
+  - fig3di-local-deviance
+  - fig3ej-global-deviance
+  criterion: Figure S5 legend and Figure 3-supplement2.ipynb. The regression after the last onset with
+    the three pairwise products added, then decoding as in M1 to M5. In the code the products are formed
+    from 0 and 1 variables and 0 is then recoded to -1. The paper compares the curves by eye and states
+    that "All three main effects persist". Reproduced when in both monkeys the three main effects are
+    significant above chance and each peak AUROC differs by no more than 10% from that of the regression
+    without interactions, the registry's default tolerance; partially reproduced when all are significant
+    but a peak differs by more.
+- id: figs5cd-interactions-decoded
+  statement: All pairwise interactions (local by global, stimulus by local, stimulus by global) could
+    be decoded from the population.
+  source: Results, vlPFC ensembles form a rich representation of visual sequences, paragraph 9; Figure
+    S5C and S5D
+  quote: all pairwise interactions could be decoded from the population activity, potentially due to
+    the block structure of the paradigm
+  statistics:
+  - test: random permutation test, cluster-based
+    p: 0.05
+    p_relation: <
+    corrected: cluster-based, across time
+    n: 6 sessions of monkey A and 10 of monkey H
+  depends_on:
+  - figs5cd-interactions-main-effects
+  criterion: Interaction axes of figs5cd-interactions-main-effects. The label decoded is the product
+    of the two 0 and 1 variables (Figure 3-supplement2.ipynb), tested as in M5. Reproduced when all
+    three are significant above chance in both monkeys; partially reproduced when at least three of
+    the six are.
+- id: fig4a-d-context-after-any-trial
+  statement: The global context could be decoded during the first three stimuli whether the previous
+    trial was xx or xY, so also after a global deviant.
+  source: Figure 4C and 4D legend; Results, The representation of global context is learned spontaneously
+    during habituation and is updated upon errors, paragraph 1
+  quote: In both blocks, the global context can still be decoded after a global deviant trial (after
+    xx trials in xY blocks and after xY trials in xx blocks), i.e., when the previous trial is suggestive
+    of the opposite block
+  statistics:
+  - about: context decoded on trials after xx
+    test: random permutation test, cluster-based
+    p: 0.05
+    p_relation: <
+    corrected: cluster-based, across time
+    n: 6 sessions of monkey A and 10 of monkey H
+  - about: context decoded on trials after xY
+    test: random permutation test, cluster-based
+    p: 0.05
+    p_relation: <
+    corrected: cluster-based, across time
+    n: 6 sessions of monkey A and 10 of monkey H
+  depends_on:
+  - fig3ch-global-context
+  criterion: Held-out projections on the context axis of fig3ch-global-context, up to the last onset.
+    As Figure 4.ipynb does, trials are kept when the previous trial was completed, in the same block
+    and a test trial. The AUROC of xY against xx blocks is computed separately on trials after an xx
+    and after an xY trial, M5. Reproduced when in both monkeys both are significant above chance over
+    most of 0 to 1.8 s (more than half of the bins); partially reproduced when in one monkey, or when
+    some comparison is significant for fewer bins.
+- id: fig4ef-context-weakened
+  statement: The strength of the global context signal dropped on the trial after a global deviant,
+    in both block types and both monkeys.
+  source: Results, The representation of global context is learned spontaneously during habituation
+    and is updated upon errors, paragraph 1; Figure 4A, 4B, 4E and 4F
+  quote: the encoding strength of global context was reduced after the occurrence of a global deviant
+  statistics:
+  - about: trial of the global deviant (0) against the following trial
+    test: paired t test
+    p: 0.05
+    p_relation: <
+  depends_on:
+  - fig3ch-global-context
+  criterion: Figure 4E,F legend and Figure 4.ipynb. Held-out projections on the context axis averaged
+    over the first three stimuli (0 to 1.8 s), for test trials from 3 before to 5 after each global
+    deviant, all in the same session and block type, pooled over sessions. Paired t test of trial 1
+    against trial 0, the deviant itself, whose first three stimuli precede the deviance. Reproduced
+    when in all four cases (two block types, two monkeys) trial 1 lies closer to the other context than
+    trial 0 at p < 0.05; partially reproduced in two or three.
+- id: fig4ef-context-restored
+  statement: The drop in context signal was transient and was restored within the following one or two
+    standard trials.
+  source: Results, The representation of global context is learned spontaneously during habituation
+    and is updated upon errors, paragraph 1; Figure 4E and 4F
+  quote: This effect was transient, and activity was quickly restored within the following 1-2 standard
+    trials
+  depends_on:
+  - fig4ef-context-weakened
+  criterion: A claim of absence of a lasting drop, judged on the paired t test of fig4ef-context-weakened
+    at p < 0.05, uncorrected as in the code. Trial 1 still carries the drop, so one or two standard
+    trials later is trial 2 or 3. Reproduced when in all four cases trial 3 does not differ significantly
+    from trial 0 in the direction of a weaker signal; not reproduced when it does in any. Results for
+    trial 2 are shown; Figure 4F marks one that is still significant.
+- id: fig4gh-habituation-slope
+  statement: The separation of xx and xY blocks along the context axis grew over the 50 habituation
+    trials, with slopes of 0.0069 (monkey A) and 0.0031 (monkey H) per trial.
+  source: Results, The representation of global context is learned spontaneously during habituation
+    and is updated upon errors, paragraph 2; Figure 4G and 4H
+  quote: 'The divergence between xx and xY blocks increased continuously through the habituation period
+    of 50 trials (linear regression of the average difference between xY and xx blocks onto the trial
+    number for monkeys A and H, respectively: slope mean, 0.0069 and 0.0031; confidence interval, ±0.0015
+    and ±0.0007'
+  statistics:
+  - about: monkey A
+    test: linear regression
+    statistic: slope 0.0069, confidence interval ±0.0015, Z = 8.87
+    p: 7.40e-19
+    n: 50 trials, averaged over 6 sessions
+  - about: monkey H
+    test: linear regression
+    statistic: slope 0.0031, confidence interval ±0.0007, Z = 8.65
+    p: 5.26e-18
+    n: 50 trials, averaged over 10 sessions
+  depends_on:
+  - fig3ch-global-context
+  expected:
+  - quantity: slope per habituation trial, monkey A
+    value: 0.0069
+    tolerance: 0.0015
+  - quantity: slope per habituation trial, monkey H
+    value: 0.0031
+    tolerance: 0.0007
+  criterion: Assessment of learning effects section and Figure 4.ipynb. Each habituation trial (the
+    first 50 of a block) is projected on the ten fold axes for context, averaged over folds and over
+    0 to 1.6 s from sequence onset. Blocks of the same type are averaged within a session, xY minus
+    xx taken, averaged over sessions, and regressed on trial number; Z is the slope over its standard
+    error, with a normal p value. Rates are z-scored (M2). In this analysis the code does not scale
+    the axes to unit length, unlike elsewhere; the Methods do not say, so the readings are (a) unscaled,
+    (b) unit length. Reproduced when under one reading both slopes are positive at p < 0.05 and within
+    tolerance (the paper's confidence interval); partially reproduced when both are positive at p <
+    0.05 but a value is outside.
+- id: fig4ij-context-on-deviance-axis
+  statement: The axis coding global deviance also separated the contexts before the last stimulus, with
+    activity more in the direction of deviance in xY than in xx blocks.
+  source: Results, A shared population code for global deviance and context, paragraph 1; Figure 4I
+    and 4J
+  quote: During the first three items, there was a slightly larger population trajectory deviation into
+    the direction of global deviance on xY blocks than on xx blocks. This was reflected by a significant
+    AUROC for context decoding from these trajectories
+  statistics:
+  - test: random permutation test, cluster-based
+    p: 0.05
+    p_relation: <
+    corrected: cluster-based, across time
+    n: trials pooled over sessions
+  depends_on:
+  - fig3ej-global-deviance
+  criterion: Global axis averaged within 100 ms of the bin of maximum global decoding, scaled to unit
+    length, applied to held-out test trials over the whole sequence, with rates z-scored by the mean
+    and standard deviation of the period after the last onset (Figure 4.ipynb). Only trials after a
+    global standard (legend). AUROC of xY against xx blocks. The Methods average AUROCs over sessions;
+    the code pools the projections of all sessions, as the legend ("average across all trials from all
+    sessions") suggests. Readings are (a) pooled; (b) averaged over sessions. Reproduced when under
+    both readings, in both monkeys, a significant cluster above 0.5 lies within 0 to 1.8 s; partially
+    reproduced when in one monkey. Variant V5; the code also applies p <= 0.01, and its line selecting
+    trials after a standard is faulty, so the legend is followed.
+- id: fig4ij-rare-xx-extra-deviation
+  statement: Context alone does not explain the response to pure global deviants, as rare xx trials
+    showed a further deviation along the global deviance axis after the last stimulus.
+  source: Results, A shared population code for global deviance and context, paragraph 1; Figure 4I
+    and 4J, top
+  quote: this effect of context cannot entirely explain the deviance response to rare xx trials because
+    the latter elicited an additional trajectory deviation after the last stimulus
+  depends_on:
+  - fig4ij-context-on-deviance-axis
+  criterion: Trajectories of fig4ij-context-on-deviance-axis, averaged over trials; the paper gives
+    no test. If only context mattered, xx|xY would keep its level from the first three items and equal
+    xY|xY, which shares its context. Reproduced when in both monkeys the mean of xx|xY within 100 ms
+    of the peak of global decoding exceeds its own mean over 0 to 1.8 s and that of xY|xY in the same
+    window; partially reproduced when in one monkey.
+- id: fig5-generalization-context
+  statement: Population axes for the global context from one session decoded it in other sessions, also
+    when those used a different pair of images.
+  source: Results, The population code for sequence structure generalizes across stimulus identities,
+    paragraph 1; Figure 5A and 5D
+  quote: We found that the same neuronal population vectors allowed us to decode global sequence context,
+    local deviants, and global deviants, respectively, even for stimulus pairs that differed completely
+    from those presented in the training session
+  statistics:
+  - about: sessions with a different stimulus pair
+    test: random permutation test, cluster-based
+    p: 0.05
+    p_relation: <
+    corrected: cluster-based, across time
+    n: 6 sessions of monkey A and 10 of monkey H
+  - about: sessions with the same stimulus pair
+    test: random permutation test, cluster-based
+    p: 0.05
+    p_relation: <
+    corrected: cluster-based, across time
+    n: 6 sessions of monkey A and 10 of monkey H
+  depends_on:
+  - fig3ch-global-context
+  criterion: Cross-validation and Random permutation test sections. Context axis of fig3ch-global-context.
+    The axis of one random training fold of each session is applied to all test trials of every other
+    session; the AUROC is averaged for each test session over its training sessions, separately for
+    same and different image pairs, then over test sessions, and tested as in M5. Reproduced when in
+    both monkeys the different-pair curve has a significant cluster above 0.5 within 0 to 1.8 s, before
+    the last onset, since after it the block type is confounded with the frequent last item; partially
+    reproduced when in one monkey. The same-pair curve is reported. Variant V3.
+- id: fig5-generalization-local-deviance
+  statement: Population axes for local deviance from one session decoded it in other sessions, also
+    when those used a different pair of images.
+  source: Results, The population code for sequence structure generalizes across stimulus identities,
+    paragraph 1; Figure 5B and 5E
+  quote: We found that the same neuronal population vectors allowed us to decode global sequence context,
+    local deviants, and global deviants, respectively, even for stimulus pairs that differed completely
+    from those presented in the training session
+  statistics:
+  - about: sessions with a different stimulus pair
+    test: random permutation test, cluster-based
+    p: 0.05
+    p_relation: <
+    corrected: cluster-based, across time
+    n: 6 sessions of monkey A and 10 of monkey H
+  - about: sessions with the same stimulus pair
+    test: random permutation test, cluster-based
+    p: 0.05
+    p_relation: <
+    corrected: cluster-based, across time
+    n: 6 sessions of monkey A and 10 of monkey H
+  depends_on:
+  - fig3di-local-deviance
+  criterion: Cross-validation and Random permutation test sections. Local axis of fig3di-local-deviance,
+    same bin for training and test. The axis of one random training fold of each session is applied
+    to all test trials of every other session; the AUROC is averaged for each test session over its
+    training sessions, separately for same and different image pairs, then over test sessions, and tested
+    as in M5. Reproduced when in both monkeys the different-pair curve has a significant cluster above
+    0.5 after the last onset; partially reproduced when in one monkey. The same-pair curve is reported.
+    Variant V2.
+- id: fig5-generalization-global-deviance
+  statement: Population axes for global deviance from one session decoded it in other sessions, also
+    when those used a different pair of images.
+  source: Results, The population code for sequence structure generalizes across stimulus identities,
+    paragraph 1; Figure 5C and 5F
+  quote: We found that the same neuronal population vectors allowed us to decode global sequence context,
+    local deviants, and global deviants, respectively, even for stimulus pairs that differed completely
+    from those presented in the training session
+  statistics:
+  - about: sessions with a different stimulus pair
+    test: random permutation test, cluster-based
+    p: 0.05
+    p_relation: <
+    corrected: cluster-based, across time
+    n: 6 sessions of monkey A and 10 of monkey H
+  - about: sessions with the same stimulus pair
+    test: random permutation test, cluster-based
+    p: 0.05
+    p_relation: <
+    corrected: cluster-based, across time
+    n: 6 sessions of monkey A and 10 of monkey H
+  depends_on:
+  - fig3ej-global-deviance
+  criterion: Cross-validation and Random permutation test sections. Global axis of fig3ej-global-deviance,
+    same bin for training and test. The axis of one random training fold of each session is applied
+    to all test trials of every other session; the AUROC is averaged for each test session over its
+    training sessions, separately for same and different image pairs, then over test sessions, and tested
+    as in M5. Reproduced when in both monkeys the different-pair curve has a significant cluster above
+    0.5 after the last onset; partially reproduced when in one monkey. The same-pair curve is reported.
+    Variant V2.
+- id: fig6b-deviance-decoder
+  statement: In the control experiment, a decoder of local deviance trained on XXXY against XXXX separated,
+    for images left out of training, XXXY from XXXX, WXYZ from XXXX, and any transition from a single
+    repeat.
+  source: Figure 6B
+  quote: All conditions could be decoded above chance level with p < 0.01 (random permutation test).
+  statistics:
+  - about: XXXY against XXXX
+    test: random permutation test
+    p: 0.01
+    p_relation: <
+    corrected: cluster-based, across time
+    n: 2 sessions of monkey A
+  - about: WXYZ against XXXX
+    test: random permutation test
+    p: 0.01
+    p_relation: <
+    corrected: cluster-based, across time
+    n: 2 sessions of monkey A
+  - about: XY against XX
+    test: random permutation test
+    p: 0.01
+    p_relation: <
+    corrected: cluster-based, across time
+    n: 2 sessions of monkey A
+  data: elsewhere
+  where: Figshare doi:10.6084/m9.figshare.24311929.v1
+  criterion: Decoding of deviance or change in control data section and Figure 6.ipynb. Rates in 50
+    ms windows every 10 ms, z-scored per channel; logistic regression per bin (L2, C = 1, no intercept,
+    code) of XXXY against XXXX from the activity after the last stimulus, balanced, leaving out one
+    image at a time (757 images), applied to all stimuli. The code keeps stimuli with a stimulus onset
+    asynchrony of 0.6 s. AUROC of the predicted probability at the last item for the first two contrasts,
+    and at the second item, or the third after a change, for the last. Permutation test M5 with 100
+    shuffles at p < 0.01, as the figure states; the code's cluster threshold of 1.96 is variant V1.
+    Reproduced when all three have a significant cluster above 0.5; partially reproduced when one or
+    two do.
+- id: fig6c-deviance-not-adaptation
+  statement: The deviance population responded more to a deviant after repetitions (XXXY) than to an
+    equally novel image without preceding regularity (WXYZ), which speaks for deviance detection over
+    stimulus-specific adaptation.
+  source: Figure 6C; Results, The population code for sequence structure generalizes across stimulus
+    identities, paragraph 2
+  quote: Rare stimuli violating a local pattern of repetitions (XXXY) yielded a significantly higher
+    response of this population than rare stimuli without preceding regularity (WXYZ)
+  statistics:
+  - test: random permutation test
+    p: 0.01
+    p_relation: <
+    corrected: cluster-based, across time
+    n: 2 sessions of monkey A
+  data: elsewhere
+  where: Figshare doi:10.6084/m9.figshare.24311929.v1
+  depends_on:
+  - fig6b-deviance-decoder
+  criterion: Decoding of deviance or change in control data section and Figure 6.ipynb. Rates in 50
+    ms windows every 10 ms, z-scored per channel; logistic regression per bin (L2, C = 1, no intercept,
+    code) of XXXY against XXXX from the activity after the last stimulus, balanced, leaving out one
+    image at a time (757 images), applied to all stimuli. The code keeps stimuli with a stimulus onset
+    asynchrony of 0.6 s. AUROC of the predicted probability at the last item for XXXY against WXYZ.
+    Permutation test M5 with 100 shuffles at p < 0.01, as the figure states; the code's cluster threshold
+    of 1.96 is variant V1. Reproduced when there is a significant cluster above 0.5; not reproduced
+    otherwise.
+- id: figs6-change-decoder
+  statement: A decoder trained on change against repetition at the second and third items also separated
+    deviants from repeats, and again responded more to XXXY than to WXYZ.
+  source: Figure S6
+  quote: Also for this slightly different population, rare stimuli that violate a local pattern of repetitions
+    (XXXY) yielded a significantly higher response compared to any rare stimuli without preceding regularity
+    (WXYZ).
+  statistics:
+  - about: XXXY against WXYZ
+    test: random permutation test
+    p: 0.01
+    p_relation: <
+    corrected: cluster-based, across time
+    n: 2 sessions of monkey A
+  data: elsewhere
+  where: Figshare doi:10.6084/m9.figshare.24311929.v1
+  criterion: Decoding of deviance or change in control data section and Figure 6.ipynb. As fig6b-deviance-decoder,
+    but trained on alternations against repeats at the second item, and at the third after a change
+    at the second, with an intercept (code). The contrasts of Figure 6B and 6C are then computed on
+    its output, with M5 at p < 0.01 (cluster threshold 3 in the code as well). Reproduced when XXXY
+    against WXYZ has a significant cluster above 0.5 and XXXY against XXXX does too; partially reproduced
+    when only the latter does.
+- id: fig6a-change-response-declines
+  statement: In WXYZ sequences every image still activated the deviance population, with a response
+    that decreased with every transition.
+  source: Discussion, An abstract neural code for stimulus transitions, paragraph 1; Figure 6A
+  quote: each stimulus in a WXYZ sequence still elicited a response of the ''deviance population.''
+    ... The response of this ''change detector'' population decreased with every transition (Figure
+    6A)
+  data: elsewhere
+  where: Figshare doi:10.6084/m9.figshare.24311929.v1
+  depends_on:
+  - fig6b-deviance-decoder
+  criterion: Decoding of deviance or change in control data section and Figure 6.ipynb. Rates in 50
+    ms windows every 10 ms, z-scored per channel; logistic regression per bin (L2, C = 1, no intercept,
+    code) of XXXY against XXXX from the activity after the last stimulus, balanced, leaving out one
+    image at a time (757 images), applied to all stimuli. The code keeps stimuli with a stimulus onset
+    asynchrony of 0.6 s. The paper shows the probability per position without a test. Response per position
+    in WXYZ trials, open, (a) mean probability over 0 to 600 ms from onset; (b) its peak in that period.
+    Reproduced when under one reading the response is above 0.5 at all four positions and falls from
+    each position to the next; partially reproduced when it is above 0.5 at all four and lower at the
+    fourth than at the first. The same sentence goes on to say that the response to XXXY was weaker
+    than to WXYZ, against Figure 6C and the sentence before it; that part is taken as a slip and not
+    claimed.
+- id: fig6d-diverse-mua
+  statement: The multi-unit responses behind the deviance axis were more diverse than a decrease with
+    repetition, with some units firing less and others more to deviants.
+  source: Results, The population code for sequence structure generalizes across stimulus identities,
+    paragraph 2; Figure 6D
+  quote: MUA responses underlying this population subspace were far more diverse than what would be
+    expected based on the adaptation hypothesis (Figure 6D), namely a simple decrease in response amplitude
+    upon repetition
+  data: elsewhere
+  where: Figshare doi:10.6084/m9.figshare.24311929.v1
+  depends_on:
+  - fig6b-deviance-decoder
+  criterion: Shown with six example units and no test. As in Figure 6.ipynb, channels are ranked by
+    their coefficient on the deviance axis, averaged over the left-out images and over the first 13
+    bins in which XXXY against WXYZ is significant, and the five lowest and five highest are taken.
+    Adaptation alone predicts higher rates to XXXY than to XXXX in all of them. Reproduced when, over
+    the same bins, at least one of the five lowest fires less to XXXY than to XXXX and at least one
+    of the five highest fires more, each by an independent t test over trials at p < 0.01, the threshold
+    of the single-channel tests in the Methods, since the paper gives none for this figure.
