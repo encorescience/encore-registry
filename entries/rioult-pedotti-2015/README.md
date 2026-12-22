@@ -5,8 +5,9 @@ Tests the findings of [Rioult-Pedotti et al. (2015)](https://doi.org/10.1371/jou
 session and field potential amplitudes per slice recording.
 
 Of 26 claims, 21 are reproduced and 5 are blocked because their data are not in the files. The statistics the paper prints for
-the behaviour experiments are recovered almost exactly. One outcome, LTP with the PLC agonist alone, rests on an assumed
-baseline.
+the behaviour experiments are recovered almost exactly. Two outcomes rest on an assumption: LTP with the PLC
+agonist alone on its baseline, and LTP with raclopride + agonist on taking all 11 unlabelled columns of its workbook as that
+group.
 
 | Blocked claim | What is missing |
 |---|---|
@@ -16,14 +17,18 @@ baseline.
 | fig5a-plc-agonist-rescues-ltp-d1 | slices with SCH23390 and the PLC agonist |
 | fig5b-baseline-transmission-unchanged | two of its five conditions |
 
-A reproduced claim here means that the deposited values give the paper's result. Three problems in the files bear on what they
+A reproduced claim here means that the deposited values give the paper's result. Four problems in the files bear on what they
 show. Eight of the 12 Fig 2A controls have the same success rates as rats of Fig 4B, five of them from the PLC agonist group.
 The first session is entered twice in the Fig 2A and Fig 3A files. Two slice recordings are in both the PLC inhibitor and the
-raclopride + agonist workbooks. The notebook shows each, and the Fig 2A results without the shared rats and without the
-repeated session.
+raclopride + agonist workbooks. In many slice recordings, runs of responses repeat an earlier stretch of the same recording
+exactly, and 12 of the 31 LTP values average mostly such copies. The notebook shows each, with the Fig 2A results without the shared rats
+and without the repeated session, and the slice results without the copied responses. No outcome changes without the repeated session
+or the copied responses. The Fig 2A success
+claim would be partially reproduced without the 5 shared PLC agonist rats, and not reproduced without all 8 shared rats.
 
 Checks made and passed: file digests against Dryad's list, group sizes against the paper, ranges of success rates and
-amplitudes, and the deposited value per recording against the responses it averages.
+amplitudes, the deposited value per recording against the responses it averages, and a list of every
+sheet, table and cached link.
 
 The attempt record, with the reasons and the differences from the paper's method, is
 [`attempts/rioult-pedotti-2015-01.yaml`](../../attempts/rioult-pedotti-2015-01.yaml).

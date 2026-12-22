@@ -8,10 +8,14 @@ Where each choice comes from:
   squares together) and "residual". Both are computed; the printed intervals show which one the paper used.
 - LTP window: the claims file's LTP note. Reading (a), the value deposited per recording, is a formula in each
   workbook, the mean of the last 20 responses. Reading (b) is the mean of the last 10.
-- Before and after a drug: the value deposited per recording, a formula in each workbook (first 60 responses before
-  and 60 after; 55 and 55 in the PLC agonist workbook).
+- Before and after a drug: the value deposited per recording, a formula in each workbook (the 60 responses before and
+  the first 60 after for the PLC inhibitor, 60 and 59 for raclopride + agonist, 55 and 55 for the PLC agonist).
 - LTP baseline of the PLC agonist alone (no percentages are deposited): the 42 responses before LTP induction, as in
   the control, PLC inhibitor and raclopride + agonist workbooks. This is an assumption; the notebook shows others.
+- Groups of the slice recordings: "PLCag&Raclo(Fig5).xlsx" does not label its columns. All 11 are taken as raclopride +
+  agonist. This is an assumption; the notebook shows what supports it and the result under the other reading.
+- Copied responses: a run of 5 or more consecutive values that repeats an earlier stretch of the same recording. The
+  notebook shows that no such run occurs between different recordings, apart from two entered in two workbooks.
 - Quadrature sizes in dunnett_p: standard choices that do not change a result.
 """
 
@@ -164,6 +168,63 @@ def agonist_alone():
     before the drug, 71 to about 155 in the drug, and from 171 after LTP induction (5 of the 7 recordings)."""
     cache = cached("PLCagonist-SynStrength(Fig5).xlsx", 2, "All indiv ampl")
     return {c: cache[c] for c in "BCDEFHI"}
+
+
+def inventory(name):
+    """Everything a workbook holds: sheets, cells cached from other workbooks, and the captions of its charts."""
+    z = zipfile.ZipFile(ROOT / name)
+    out = {"sheets": {ws.title: ws.dimensions for ws in openpyxl.load_workbook(ROOT / name, data_only=True)}, "links": [], "charts": []}
+    for part in sorted(z.namelist()):
+        if re.search(r"externalLinks/externalLink\d+\.xml$", part):
+            root = _strip(ET.fromstring(z.read(part)))
+            target = next(iter(ET.fromstring(z.read(part.replace("externalLinks/", "externalLinks/_rels/") + ".rels")))).attrib["Target"]
+            names, cached_cells = [s.attrib["val"] for s in root.iter("sheetName")], {}
+            for data in root.iter("sheetData"):
+                cells = {}
+                for c in data.iter("cell"):
+                    if c.attrib.get("t", "n") == "n" and c.find("v") is not None:
+                        cells.setdefault(re.match("[A-Z]+", c.attrib["r"]).group(), []).append(float(c.find("v").text))
+                cached_cells[names[int(data.attrib["sheetId"])]] = cells
+            out["links"].append((target.split("/")[-1], {n: cached_cells.get(n, {}) for n in names}))
+        elif re.search(r"(charts/chart|drawings/drawing)\d+\.xml$", part):
+            root = _strip(ET.fromstring(z.read(part)))
+            texts = ["".join(t.itertext()).strip() for t in root.iter("title")] if "chart" in part.split("/")[-1] else \
+                    ["".join(t.itertext()).strip() for t in root.iter("txBody")]
+            out["charts"] += [t for t in texts if t]
+    return out
+
+
+def copied(series, shortest=5):
+    """{row: earlier row} of the responses in a run that repeats an earlier stretch of the same recording exactly."""
+    rows = sorted(series)
+    v, out = np.array([series[r] for r in rows]), {}
+    for lag in range(1, len(v)):
+        start = None
+        for i, same in enumerate([*(np.abs(v[lag:] - v[:-lag]) < 1e-9), False]):
+            if same and start is None:
+                start = i
+            elif not same and start is not None:
+                if i - start >= shortest:
+                    for k in range(start, i):
+                        out.setdefault(rows[k + lag], rows[k])
+                start = None
+    return out
+
+
+def without_copies(series):
+    drop = copied(series)
+    return {r: v for r, v in series.items() if r not in drop}
+
+
+def longest_shared_run(x, y):
+    """Longest run of consecutive responses that two recordings have in common."""
+    a, b = (np.array([s[r] for r in sorted(s)]) for s in (x, y))
+    best, previous = 0, np.zeros(len(b) + 1, int)
+    for value in a:
+        current = np.zeros(len(b) + 1, int)
+        current[1:] = np.where(np.abs(b - value) < 1e-9, previous[:-1] + 1, 0)
+        best, previous = max(best, int(current.max())), current
+    return best
 
 
 def sem(x):
