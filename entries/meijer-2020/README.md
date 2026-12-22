@@ -33,35 +33,38 @@ that detect visual, auditory and audiovisual stimuli. The dataset holds 6 of the
 | Decoding the presence of sound-only stimuli from V1 or AL activity does not resemble the behaviour of the mouse | Reproduced |
 | In the network model, weak input (5 mV) gives a larger fluorescence response in AL than in V1 | Reproduced |
 | In the network model, strong input (12 mV) gives a larger fluorescence response in V1 than in AL, which the paper takes to show that short-term depression may account for the weaker AL response at high contrast | Reproduced |
-| Neurons whose visual response a tone modulates at low contrast and those it modulates at high contrast are largely different neurons; 1.6% are modulated at both, which does not differ from chance | Not reproduced (assumed) |
+| Neurons whose visual response a tone modulates at low contrast and those it modulates at high contrast are largely different neurons; 1.6% are modulated at both, which does not differ from chance | Not reproduced (assumed, seed sensitive) |
 | The strength of cross-modal modulation does not differ between V1 and AL, at high or at low contrast | Reproduced (assumed) |
 | Cross-modal modulation is weaker for low-contrast than for high-contrast stimuli | Reproduced (assumed) |
 | In AL, the modulation of both the low-contrast-modulated and the high-contrast-modulated neurons varies with visual contrast | Reproduced (assumed) |
 | In AL, low-contrast-modulated neurons are more strongly modulated than high-contrast-modulated neurons at 2 to 4% and 4 to 12% contrast, and less at 100% | Partially reproduced (assumed) |
-| V1 shows the same two populations; low-contrast-modulated neurons are more modulated at 0 to 2% and 2 to 4% contrast, high-contrast-modulated neurons at 100%, and both vary with contrast | Partially reproduced (assumed) |
+| V1 shows the same two populations; low-contrast-modulated neurons are more modulated at 0 to 2% and 2 to 4% contrast, high-contrast-modulated neurons at 100%, and both vary with contrast | Partially reproduced (assumed, seed sensitive) |
 | Whether a stimulus was visual or audiovisual is decoded above chance from AL only with low-contrast-modulated neurons for low-contrast trials and only with high-contrast-modulated neurons for 100% contrast trials | Not reproduced (assumed) |
 | In V1 too, stimulus type is decoded above chance only with low-contrast-modulated neurons for low-contrast trials and only with high-contrast-modulated neurons for 100% contrast trials | Not reproduced (assumed) |
 | In visual threshold trials neurons respond more in hits than in misses, by a similar amount in V1 and AL | Reproduced (assumed) |
 | In audiovisual trials the hit-miss difference is larger in AL than in V1 neurons | Partially reproduced (assumed) |
-| Similar numbers of responsive neurons signal hits against misses in V1 (81 of 264) and AL (84 of 253) | Reproduced (assumed) |
+| Similar numbers of responsive neurons signal hits against misses in V1 (81 of 264) and AL (84 of 253) | Reproduced (assumed, seed sensitive) |
 | Neurons that signal hits only for audiovisual stimuli are a larger share of the hit neurons in AL (46%) than in V1 (32%) | Partially reproduced (assumed) |
 | Neurons that signal hits for both visual and audiovisual stimuli are a larger share of the hit neurons in AL (30%) than in V1 (12%) | Not reproduced (assumed) |
 | Neurons that signal hits only for visual stimuli are a smaller share of the hit neurons in AL (24%) than in V1 (56%) | Partially reproduced (assumed) |
 | In visual-only trials the hit-miss reportability of hit neurons is higher in V1 than in AL | Not reproduced (assumed) |
-| In audiovisual trials the hit-miss reportability of hit neurons is higher in AL than in V1 | Reproduced (assumed) |
+| In audiovisual trials the hit-miss reportability of hit neurons is higher in AL than in V1 | Reproduced (assumed, seed sensitive) |
 | In AL, the hit-miss reportability of hit neurons is higher for audiovisual than for visual stimuli | Not reproduced (assumed) |
-| The V1-AL differences in reportability come mostly from neurons whose visual response the tone enhances; suppressed neurons do not show the pattern | Not reproduced (assumed) |
-| The ratio of audiovisual to visual reportability of hit neurons is larger in AL than in V1 | Reproduced (assumed) |
+| The V1-AL differences in reportability come mostly from neurons whose visual response the tone enhances; suppressed neurons do not show the pattern | Not reproduced (assumed, seed sensitive) |
+| The ratio of audiovisual to visual reportability of hit neurons is larger in AL than in V1 | Reproduced (assumed, seed sensitive) |
 | In visual trials, hits and misses are decoded better from V1 than from AL population activity, already before stimulus onset | Reproduced (assumed) |
 | In audiovisual trials hits and misses are decoded better from V1 before the stimulus and better from AL during it | Reproduced (assumed) |
 | After stimulus offset, during reward consumption, hits and misses are decoded better from AL than from V1 | Reproduced |
 | The V1-AL differences in hit-miss decoding during and after the stimulus hold for other decoders, another score and other group sizes, while the differences before the stimulus do not | Reproduced (assumed) |
 | Pupil size in the 500 ms after stimulus onset does not differ between visual, auditory and audiovisual trials, for high intensity hits, threshold hits or misses | Reproduced |
 | Pupil size in the 500 ms after stimulus onset does not differ between hits and misses for visual-only or audiovisual threshold stimuli, but does for auditory-only stimuli | Partially reproduced |
-| The main results hold with a 0 to 300 ms response window that precludes almost all licks, except that V1 and AL no longer differ in reportability for visual-only stimuli | Not reproduced (assumed) |
+| The main results hold with a 0 to 300 ms response window that precludes almost all licks, except that V1 and AL no longer differ in reportability for visual-only stimuli | Not reproduced (assumed, seed sensitive) |
 
 "Assumed" marks an outcome that rests on a choice the paper leaves open. The notebooks show the
-result under the other readings.
+result under the other readings. "Seed sensitive" marks an outcome that random draws can change: it is the
+one under the claim's own seed, and at least one of four other seeds gives another. For the audiovisual
+reportability of hit neurons in AL against V1 most other draws give "partially reproduced", which is
+also what the verifier would call it.
 
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the reasoning
 and the differences from the paper's method.
