@@ -21,9 +21,9 @@ spontaneous activity. Every outcome below speaks for M1 alone.
 | `figs2-evoked-vs-spontaneous` | Blocked: data missing |
 | `fig7-significant-fraction` | Reproduced |
 | `fig7-height-vs-significance` | Blocked: data missing |
-| `fig6hi-raw-peak-declines` | Not reproduced |
+| `fig6hi-raw-peak-declines` | Partially reproduced, rests on an assumption |
 | `fig6jk-cp-declines` | Reproduced |
-| `fig6lm-cs-weak-decline` | Not reproduced, rests on an assumption |
+| `fig6lm-cs-weak-decline` | Partially reproduced, rests on an assumption |
 | `fig8-od-pair-types` | Partially reproduced, rests on an assumption |
 | `fig8-layer4-od` | Partially reproduced, rests on an assumption |
 | `fig8-color-pairs` | Blocked: data missing |
@@ -35,7 +35,7 @@ spontaneous activity. Every outcome below speaks for M1 alone.
 | `cs-explained-variance` | Not reproduced |
 | `cs-shuffled-near-chance` | Not reproduced |
 | `pair-cv-slightly-better` | Reproduced |
-| `table1-od-non-significant` | Partially reproduced |
+| `table1-od-non-significant` | Reproduced, rests on an assumption |
 | `od-third-monkey` | Blocked: data missing |
 | `table1-cp-single-factor-variance` | Not reproduced |
 | `table1-cs-single-factor-variance` | Partially reproduced, rests on an assumption |
@@ -64,7 +64,13 @@ spontaneous activity. Every outcome below speaks for M1 alone.
 
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the reasoning and the differences from the paper's method.
 
-Checks made on the data: the pair files fit one position on the probe for each of 68 units; the Euclidean distances
+The outcomes use the significance and strength the authors deposited. The notebook repeats most of the model claims with both
+recomputed from the deposited spikes, and without the smallest strengths. Some outcomes would then differ. In particular,
+with recomputed correlations horizontal distance keeps a small contribution to correlation strength beyond the tunings, so
+the paper's main claim (`fig11ef-distance-adds-nothing`) is less secure than its outcome alone suggests.
+
+Checks made on the data: of the eight placements of the 68 units on the probe that the distances allow, one matches the
+channels with spike files; the Euclidean distances
 follow from the horizontal and vertical ones; spike times are sorted and span 922.6 s; the block shows no response locked
 to the stimulus rates of the paper's other blocks, which is consistent with spontaneous activity; correlogram peaks match
 each unit to a sorted cluster on its channel.
@@ -72,6 +78,6 @@ each unit to a sorted cluster on its channel.
 The attempt record, with the reasons and the differences from the paper's method, is
 [`attempts/chu-2014-01.yaml`](../../attempts/chu-2014-01.yaml).
 
-- `reproduce_chu_2014.ipynb`: the analysis. It takes about ten minutes, most of it the jitter test.
+- `reproduce_chu_2014.ipynb`: the analysis. It takes about 20 minutes, most of it the jitter test.
 - `pvc5.py`: loading, unit positions and identities, correlograms, the jitter test, and the paper's models with their
   cross-validation. Other notebooks on this data set can import it.

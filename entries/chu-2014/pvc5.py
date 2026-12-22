@@ -77,7 +77,8 @@ def square(v, n=N_UNITS):
 
 def geometry(d):
     """Shank (0-7) and row (0-7, from the top) of each unit, from the pairwise distances. The first unit is put on
-    row 1, the only row that keeps every channel on the probe and matches the channels with spike files."""
+    row 1 and shank 0, with rows increasing: of the eight placements the distances allow, the only one that matches the
+    channels with spike files (the notebook, cell `check-unit-positions`)."""
     H, V = np.rint(square(d["H_distance"]) / .2).astype(int), np.rint(square(d["V_distance"]) / .2).astype(int)
     shank, row = H[0], 1 + V[0]
     assert (abs(shank[:, None] - shank) == H).all() and (abs(row[:, None] - row) == V).all()
@@ -198,7 +199,8 @@ def _jitter_all(flat, start, stop, order, mode, both, n_jit, seed):
 def jitter_test(trains, mode, both, seed, n_jit=2020):
     """2.4.3 for every pair of the trains (in ms, put in whole 1 ms bins): matrices of significance (CCH above the
     per-bin maximum of the jitters in any bin of -50 to 50 ms), raw peak and strength (peak of CCH minus the per-bin
-    median), both over sqrt(N1 N2). `both` jitters the two trains, otherwise only the one with fewer spikes."""
+    median), both over sqrt(N1 N2). `both` jitters the two trains, otherwise only the one with fewer spikes: which train
+    the paper jittered is not stated, and this is a choice made here."""
     n = np.array([len(t) for t in trains])
     flat, stop, order = np.floor(np.concatenate(trains)).astype(np.int64), np.cumsum(n), np.argsort(n, kind="stable")
     with nb.parallel_chunksize(1):
