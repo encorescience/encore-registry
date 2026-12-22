@@ -38,13 +38,18 @@
 # What the paper leaves open, for every claim that needs it (the readings are to be run):
 # - TEST. The Methods name the "unpaired Student's t test unless otherwise stated". They do not say
 #   whether equal variances were assumed. Recomputed here from the printed means, SEMs and n, some
-#   p-values fit the pooled form (excitation area, NMDA core, LTD area, surround LTD, spikes in HFS)
-#   and others the Welch form (discharge frequency, NMDA EPSC, EPSC LTP, LTP magnitude by VSDi). So
-#   the readings are (t1) pooled variance and (t2) Welch, two-sided, p < 0.05. Printed p-values that
+#   p-values fit the pooled form (LTD area, surround LTD, spikes in HFS) and others the Welch form
+#   (discharge frequency, NMDA EPSC, EPSC LTP, LTP magnitude by VSDi); for the excitation area and
+#   the NMDA core the two forms are too close to tell apart. So the readings are (t1) pooled
+#   variance and (t2) Welch, two-sided, p < 0.05. Printed p-values that
 #   neither form gives from the printed summaries are named in the claims concerned.
 # - CHANGE. For changes within a genotype after HFS no test is named. The readings are (c1) a paired
 #   t test of the values before and after, (c2) a one-sample t test of the percent changes against
-#   zero, and (c3) the unpaired t test the Methods give as the default.
+#   zero, and (c3) the unpaired t test the Methods give as the default. From the printed means, SEMs
+#   and n, c2 gives several p-values that differ from the printed ones: Rin-high (0.0045 WT, 0.0006
+#   KO; printed 0.0014, 0.00012), EPSC in APV, KO (0.005; 0.03), EPSC without gabazine, WT (0.19;
+#   0.38), PPR, WT (0.07; 0.033), mEPSC frequency (0.04 WT, 0.07 KO; 0.016, 0.11) and threshold
+#   current, KO (0.57; 0.07). c1 and c3 need values before and after HFS, which are not printed.
 # - PEAK. VSDi maps hold "the peak value of granular layer responses"; the time window searched for
 #   the peak is not given. Taken as the largest depolarizing Delta F/F0 from the stimulus to the end
 #   of the sweep; this is an assumption.
@@ -114,14 +119,17 @@ claims:
     p: 0.014
     n: 6 WT and 8 KO granule cells
   expected:
-  - {quantity: "discharge frequency at 12 pA, WT", value: 4.1, tolerance: 0.1, unit: Hz}
+  - {quantity: "discharge frequency at 12 pA, WT", value: 4.1, tolerance: 0.41, unit: Hz}
   - {quantity: "discharge frequency at 12 pA, KO", value: 48.1, tolerance: 14.2, unit: Hz}
   - {quantity: "discharge frequency at 20 pA, WT", value: 39.2, tolerance: 9.5, unit: Hz}
   - {quantity: "discharge frequency at 20 pA, KO", value: 93.7, tolerance: 16.0, unit: Hz}
   criterion: Frequency is the number of spikes divided by the 800 ms step, from -80 mV, in gabazine
     (Methods, Granule cell excitability; Figure 1B legend). Reproduced when the four means are
     within tolerance and KO exceeds WT at both currents at p < 0.05 by the unpaired t test (t1 or t2
-    of the opening comment); partially reproduced when only the tests hold.
+    of the opening comment); partially reproduced when only the tests hold. The tolerance of the WT
+    mean at 12 pA is 10% of the value, not the printed SEM of 0.1 Hz. One spike in one of the 6
+    cells moves that mean by 0.2 Hz, and the error bar at that point of Figure 1B is about 4 to 5
+    Hz, so the printed SEM is doubtful.
 - id: fig1b-leftward-shift
   statement: The frequency-intensity plot of IB2 KO granule cells is shifted to the left (x-intercept
     of the linear fit 5.5 against 11.7 pA), with no significant change of slope (6.5 against 5.7
@@ -148,7 +156,9 @@ claims:
     currents fitted is not given. The readings are (a) the steps at which the cell fires and (b) all
     steps from the last silent one up. Reproduced when under one reading the means are within
     tolerance, the KO intercept is lower at p < 0.05 and the slopes do not differ at p < 0.05;
-    partially reproduced when only the tests hold.
+    partially reproduced when only the tests hold. The dashed line drawn for KO in Figure 1B crosses
+    zero at about 1 to 2 pA, not at the printed 5.5 pA; the fit to the mean curve is to be shown
+    beside the fits per cell.
 - id: fig1c-larger-current-densities
   statement: The transient inward current density and the transient and persistent outward current
     densities are significantly larger in IB2 KO than in WT granule cells.
@@ -195,7 +205,8 @@ claims:
   statement: With AMPA and NMDA receptors blocked, the excitability of IB2 KO granule cells falls, and
     their discharge frequency no longer differs from that of WT cells at 12 pA (2.0 against 5.3 Hz)
     or 20 pA (35.7 against 26.6 Hz).
-  source: Results, Enhanced intrinsic excitability in IB2 KO granule cells, paragraph 2; Figure 1B
+  source: Results, Enhanced intrinsic excitability in IB2 KO granule cells, paragraph 2; Figure 1B and
+    its legend
   quote: AMPA and NMDA receptor antagonists caused a significant reduction in excitability, so that the
     frequency-intensity plot did no longer differ from that of WT granule cells
   statistics:
@@ -207,6 +218,14 @@ claims:
     test: unpaired t test
     p: 0.52
     n: 8 WT and 6 KO granule cells
+  - about: x-intercept of the linear fit with blockers, KO against WT (13.1 against 11.0 pA)
+    test: unpaired Student's t test
+    p: 0.4
+    n: 8 WT and 6 KO granule cells
+  - about: slope of the linear fit with blockers, KO against WT (5.6 against 3.6 spike/pA)
+    test: unpaired Student's t test
+    p: 0.15
+    n: 8 WT and 6 KO granule cells
   expected:
   - {quantity: "discharge frequency at 12 pA, KO, blockers", value: 2.0, tolerance: 1.5, unit: Hz}
   - {quantity: "discharge frequency at 20 pA, KO, blockers", value: 35.7, tolerance: 12.0, unit: Hz}
@@ -215,7 +234,8 @@ claims:
     without a printed test; it is judged by the same unpaired t test of KO cells with and without
     blockers at 12 and 20 pA. Reproduced when neither KO against WT comparison is significant and
     the KO reduction is significant at one current or both; partially reproduced when only the first
-    part holds.
+    part holds. The x-intercepts and slopes with blockers (Figure 1B legend), fitted as in
+    fig1b-leftward-shift, are shown beside it and do not enter the outcome.
 - id: fig1c-blockers-outward-similar
   statement: With glutamate receptors blocked, the outward current densities of IB2 KO granule cells
     do not differ from WT, while the inward current density remains larger in the figure.
@@ -303,7 +323,9 @@ claims:
     legend says. NMDA EPSCs were recorded in different cells (Figure 2 legend), and the paper does
     not say how a ratio with an error was formed; each NMDA EPSC over the genotype's mean
     denominator is assumed. Reproduced when the ratio is larger in KO at p < 0.05 (unpaired t test)
-    under one reading. The bars read from the figure are about 0.95 (WT) and 2.8 (KO).
+    under one reading. The bars read from the figure are about 0.95 (WT) and 2.8 (KO). The printed
+    means give 0.97 and 2.79 over the AMPA EPSC but 0.81 and 1.84 over the IPSC, so the figure
+    supports reading a.
 - id: fig3ab-wt-center-surround
   statement: In WT, the granular layer response to mossy fiber stimulation is organized in
     center/surround structures with a Mexican hat profile, a core of excitation surrounded by
@@ -314,7 +336,9 @@ claims:
     by a Mexican hat profile, with an excitation core surrounded by inhibition
   criterion: Maps as in the Methods, VSDi data analysis. E is the map of response peaks in control; I
     is the change of the peak map caused by 10 uM SR95531, positive where the response grows after
-    the drug; both are normalized to a maximum of 1; the balance is (E - I)/E. Where E is zero or
+    the drug (Results, same section, "subtracting control activity maps from those obtained after"
+    the blockade; the Methods word the order less clearly); both are normalized to
+    a maximum of 1; the balance is (E - I)/E. Where E is zero or
     less the balance is undefined, and the sign of E - I is used (an assumption). The maps of the
     recordings are aligned along the mossy fiber bundle, centered on the peak of excitation in
     control and averaged. The formula has no lower bound while Figure 3A runs from -1 to 1; the
@@ -344,8 +368,10 @@ claims:
     prevailing inside, (b) the full width at half the peak, and (c) the diameter of the circle with
     the area of the connected region around the peak, with the edge at zero or at half the peak. For
     a and b the profile directions are those of that claim. Read from the averaged profiles in
-    Figure 3B, the widths at zero are about 18 (WT) and 38 um (KO), and at half the peak about 13
-    and 29 um, so b is the closer to the printed values. Reproduced when under one reading both
+    Figure 3B, the width at zero is about 18 um for WT. The KO profile crosses zero at about 18 um
+    on one side; on the other it only nears zero at -20 um and crosses at about -30 um, so its width
+    is about 38 or 48 um. At half the peak the widths are about 13 and 29 um, so b is
+    the closer to the printed values. Reproduced when under one reading both
     means are within tolerance and KO is larger at p < 0.05 by the unpaired t test (t1 or t2 of the
     opening comment); partially reproduced when only the test holds. The legend marks this
     difference p < 0.01, against 0.0106 in the text. Pixels are 4.5 um wide, so a diameter needs
@@ -380,6 +406,11 @@ claims:
   - about: excitation area, KO against WT
     test: unpaired Student's t test
     p: 0.0468
+    n: 5 recordings for each genotype
+  - about: inhibition area, KO against WT (asterisk in Figure 3C, left)
+    test: unpaired Student's t test
+    p: 0.05
+    p_relation: "<"
     n: 5 recordings for each genotype
   expected:
   - {quantity: "excitation area, WT", value: 49.9, tolerance: 3.1, unit: "%"}
@@ -482,16 +513,28 @@ claims:
   quote: The increase in amplitude of AMPA-EPSCs was approximately fivefold larger in IB2 KO mice than
     in WT mice
   statistics:
-  - test: unpaired Student's t test
+  - about: EPSC change after HFS, KO against WT
+    test: unpaired Student's t test
     p: 0.047
     n: 12 WT and 9 KO granule cells
+  - about: EPSC after HFS against control, WT, recordings used for PPR (18.2%; Results, Different
+      mechanisms of LTP expression, paragraph 1; Figure 8A)
+    test: not named; the Methods' default is the unpaired Student's t test
+    p: 0.012
+    n: 8 WT granule cells
+  - about: EPSC after HFS against control, KO, recordings used for PPR (106.8%; same place)
+    test: not named; the Methods' default is the unpaired Student's t test
+    p: 0.05
+    n: 5 KO granule cells
   expected:
   - {quantity: "EPSC change after HFS, WT", value: 20.4, tolerance: 4.2, unit: "%"}
   - {quantity: "EPSC change after HFS, KO", value: 102.4, tolerance: 34.9, unit: "%"}
   criterion: Percent change of the EPSC peak from the 10 min control period to 20 min after HFS (average
     of 30 traces), in gabazine (Methods, Postsynaptic currents; Figure 5 legend). Reproduced when
     both means are within tolerance and KO is larger at p < 0.05 by the unpaired t test (t1 or t2 of
-    the opening comment); partially reproduced when only the test holds.
+    the opening comment); partially reproduced when only the test holds. The paper prints no test of
+    the rise within a genotype for these 12 and 9 cells, only for the subsets used for PPR and for
+    mEPSCs; the rise in each genotype is shown beside the outcome.
 - id: fig6b-current-threshold
   statement: After HFS the current needed to generate spikes falls significantly in WT granule cells
     (-42.8%) but not in IB2 KO cells (-8.6%).
@@ -599,7 +642,7 @@ claims:
   statement: Without gabazine HFS induces no LTP in either genotype; the EPSC does not change
     significantly in WT (-12.6%) and is depressed in IB2 KO granule cells (-36.4%).
   source: Results, LTP dependence on NMDA and GABAA receptors in IB2 KO granule cells, paragraph 2;
-    Figure 7C and 7D
+    Figure 7C and 7D (the Results cite it as Figure 7B; the legend gives it as C and D)
   quote: removal of gabazine prevented LTP in both WT mice and IB2 KO mice ... Interestingly, a
     significant LTD appeared in IB2 KO mice
   statistics:
@@ -638,7 +681,8 @@ claims:
   criterion: PPR is the second over the first EPSC amplitude at a 20 ms interval (Methods, Postsynaptic
     currents), 20 min after HFS against control. The test is open (CHANGE in the opening comment).
     Reproduced when the means are within tolerance and the fall is significant (p < 0.05) in WT and
-    not in KO under one reading; partially reproduced when only the tests hold.
+    not in KO under one reading; partially reproduced when only the tests hold. A one-sample test on
+    the printed WT mean and SEM gives p of about 0.07, not 0.033.
 - id: fig8a-cv
   statement: After LTP induction the coefficient of variation of the EPSC falls significantly in both WT
     (-28.3%) and IB2 KO (-30.0%) granule cells.
@@ -674,7 +718,10 @@ claims:
     or below it, and their distance to it is shown. Reproduced when every WT cell lies above the
     diagonal and KO cells lie on both sides; partially reproduced when KO cells lie on both sides
     and a larger share of WT than of KO cells lies above. No test is reported. In Figure 8B itself a
-    WT point appears to lie below the diagonal.
+    WT point appears to lie below the diagonal, and another at x slightly below 1, where the
+    Methods' rule, given for an increase of M, does not apply; such cells are listed apart and not
+    classed. The legend places the KO points on the diagonal and in the q sector only, while the
+    Results, followed here, and the plotted points include the p/n region.
 - id: fig8d-mepsc
   statement: After LTP induction mEPSC frequency but not amplitude rises in WT granule cells (46.1 and
     3.3%), while mEPSC amplitude but not frequency rises in IB2 KO cells (28.9 and -16.9%).
@@ -707,7 +754,8 @@ claims:
     evoked EPSCs (Methods, Postsynaptic currents). The factor within five to seven is open, so both
     ends are run. The test is open (CHANGE in the opening comment). Reproduced when the means are
     within tolerance and only WT frequency and KO amplitude rise at p < 0.05 under one reading;
-    partially reproduced when only the tests hold.
+    partially reproduced when only the tests hold. For KO amplitude the bar in Figure 8D is about 25
+    with an error of about 15%, against 28.9 and 5.66% in the text; the text is followed.
 - id: fig9ab-plasticity-center-surround
   statement: Plasticity of the granular layer response after HFS has a center/surround organization, with
     LTP in the core and LTD in the surround, in WT and, with larger LTP cores and thinner LTD
@@ -769,8 +817,8 @@ claims:
     open (LAYER in the opening comment). The outcome rests on reading a unless b agrees. Reproduced
     when both means are within tolerance and KO is larger at p < 0.05 by the unpaired t test (t1 or
     t2); partially reproduced when only the test holds. From the printed means and SEMs a two-sided
-    test gives p of about 0.09, not 0.047; a one-sided test gives about 0.04 and is shown as a
-    variant.
+    test gives p of about 0.09, not 0.047; a one-sided test gives about 0.043 (t1) or
+    0.049 (t2) and is shown as a variant.
   depends_on:
   - fig9ab-plasticity-center-surround
 - id: fig9-ltd-area
@@ -832,7 +880,8 @@ claims:
     Reproduced when under one reading both means are within tolerance and KO is larger at p < 0.05
     by the unpaired t test (t1 or t2 of the opening comment); partially reproduced when only the
     test holds. The WT value is less than two 4.5 um pixels, so interpolation matters; linear
-    interpolation is a standard choice.
+    interpolation is a standard choice. Figure 9C marks this difference p < 0.01, against 0.0005 in
+    the text.
   depends_on:
   - fig9ab-plasticity-center-surround
 - id: fig9-surround-ltd
@@ -855,3 +904,29 @@ claims:
     partially reproduced when only the test holds.
   depends_on:
   - fig9c-ltp-core-diameter
+checks:
+- date: 2026-12-22
+  kind: agent
+  model: "claude-opus-5-6"
+  ready: true
+  changes:
+  - Header, TEST. It said the excitation area and NMDA core p-values fit the pooled form; recomputed from the printed summaries, both forms fit them about equally (0.045 and 0.049 for 0.0468; 0.015 and 0.015 for 0.015). Corrected.
+  - Header, CHANGE. Added the printed p-values that a one-sample test on the printed means and SEMs does not give, since only the threshold current was named.
+  - fig1b-higher-discharge-frequency. The tolerance on the WT mean at 12 pA was the printed SEM, 0.1 Hz, which is finer than one spike in one of 6 cells (0.2 Hz) and disagrees with the error bar in Figure 1B (about 4 to 5 Hz). Now 10% of the value, 0.41 Hz, with the reason in the criterion.
+  - fig1b-leftward-shift. Noted that the KO line drawn in Figure 1B crosses zero at about 1 to 2 pA, against the printed 5.5 pA.
+  - fig1b-ko-blockers-normalize. Added the x-intercept and slope tests with blockers from the Figure 1B legend (p = 0.4 and 0.15), which bear on the statement and were missing; shown beside the outcome.
+  - fig2b-nmda-ratio-larger. Noted that the printed means match the bars only with the AMPA EPSC as denominator, so the figure supports reading (a).
+  - fig3ab-wt-center-surround. Cited the Results passage that gives the sign of the I map, which the criterion stated without a source.
+  - fig3c-core-diameter. The KO width at zero read from Figure 3B was given as about 38 um; on one side the profile only nears zero at -20 um and crosses at about -30 um, so it is about 38 or 48 um. Corrected.
+  - fig3c-excitation-area. The statement includes the smaller inhibition share but no statistic was recorded for it; added p < 0.05 from the asterisk in Figure 3C.
+  - fig5d-larger-ltp. The statement says the EPSC is potentiated in both genotypes but no test of that was recorded; added those printed for the PPR recordings (p = 0.012 and 0.05), and said that none is printed for the full set.
+  - fig7c-gabaa-prevents-ltp. Noted in the source that the Results cite Figure 7B where the legend has C and D.
+  - fig8a-ppr. Noted that a one-sample test on the printed WT summary gives about 0.07, not 0.033.
+  - fig8b-quantal-plot. A WT point in Figure 8B lies at x below 1, where the Methods' rule does not apply; the criterion now says such cells are listed apart. Noted that the legend and the Results differ on where the KO points fall.
+  - fig8d-mepsc. Noted that the KO amplitude bar and error in Figure 8D (about 25 and 15%) differ from the text (28.9 and 5.66%).
+  - fig9-ltp-area. The one-sided p was given as about 0.04; it is 0.043 pooled and 0.049 Welch. Corrected.
+  - fig9c-ltp-core-diameter. Noted that Figure 9C marks p < 0.01 where the text gives 0.0005.
+  - Checker. It does not find p = 0.000008 of fig9c-ltp-magnitude because the text prints it as 8 x 10 to the power -6 across a line break; read in the text, the value is right.
+  - Open. The paper does not define the edge of a core, the extent of the surround, the outline of the granular layer, the direction of the profiles, the window for the response peak or the limit for counting LTP and LTD. The criteria name the readings, and the limits of 5, 10 and 20% in fig9-ltp-area are not the paper's.
+  - Open. The test for changes within a genotype after HFS is not named, and the printed p-values do not single one out.
+  - Open. The printed p-values of fig6b-frequency-increase-smaller, fig9-ltp-area and fig9c-ltd-magnitude do not follow from the printed means, SEMs and n; only the paper's authors can settle this.
