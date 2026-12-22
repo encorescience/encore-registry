@@ -22,6 +22,16 @@ N_CUE, N_RUN = 162, 54
 OSLO = re.compile("KKL|ING")       # the descriptor's laboratory prefixes; IS and AS mice are from BIDMC/HMS
 
 
+def sheets() -> list[tuple]:
+    """Title of every sheet of the spreadsheet, its rows and columns, and each different text in it that is not an injection."""
+    wb = openpyxl.load_workbook(es.read_bytes(SUMMARY), data_only=True)
+    out = []
+    for ws in wb:
+        text = [str(v).strip() for r in ws.iter_rows(values_only=True) for v in r if isinstance(v, str)]
+        out.append((ws.title, ws.sheet_state, ws.max_row, ws.max_column, [v for v in dict.fromkeys(text) if v.lower() not in ("cno", "saline")]))
+    return out
+
+
 def load_table() -> pd.DataFrame:
     """One row per mouse and session of the deposited behaviour spreadsheet. The rows of a mouse carry no
     day number; their order is taken as sessions 1, 2, ..."""

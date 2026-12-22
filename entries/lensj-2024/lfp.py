@@ -7,6 +7,11 @@ Order of the steps (threshold, merge, peak, duration) and the third-order Butter
 bz_FindRipples.m (buzcode, commit e615663b). Standard choices of this entry: the signal is decimated
 from 4800 to 1200 Hz before filtering (it was low-pass filtered at 500 Hz when recorded), and filters
 run forward and backward.
+
+Channels follow the data descriptor (Methods, LFP): "One channel was chosen from each brain area for
+analysis (in most cases channel 1 and 5 from CA1 and visPOR, respectively)". Where channel 1 or 5 carries
+no signal the next channel of the tetrode that does is taken. The channel of largest band power, the
+claims file's standard choice, is the variant.
 """
 
 from __future__ import annotations
@@ -21,6 +26,8 @@ FSD = FS / Q
 RIPPLE = dict(band=(130, 250), dur=(0.015, 0.200), merge=0.030)
 SPINDLE = dict(band=(12, 15), dur=(0.200, 2.000), merge=0.100)
 LOW, HIGH = 2.0, 5.0           # SD above the mean of the amplitude
+SIGNAL = 1.0                   # uV: a channel with a smaller SD in its band carries no signal
+RULES = {"ripples (a), spindles (b)": "ab", "both (a)": "aa", "both (b)": "bb"}     # the main reading first
 
 
 def band(x, lo_hi, fs=FSD):
@@ -105,14 +112,36 @@ def spectra(ca1, por, fs) -> dict:
     return {"f": f, "z-scored": pz, "total power": p / p.sum(), "coherence": c}
 
 
-def measure(ca1, por) -> dict:
+def at_limit(raw) -> dict:
+    """How a channel behaves at its extremes, on the stored values: the share of samples equal to the largest
+    or the smallest value and the longest run of such samples in ms. An amplifier at its limit gives runs."""
+    out = {}
+    for name, v in (("max", raw.max()), ("min", raw.min())):
+        d = np.flatnonzero(np.diff(np.r_[0, (raw == v).astype(np.int8), 0]))
+        out[name] = (float(v), float((d[1::2] - d[::2]).sum() / len(raw)), float((d[1::2] - d[::2]).max() / FS * 1000))
+    return out
+
+
+def noise_like(x, rng):
+    """Noise with the power spectrum of x: its Fourier amplitudes with random phases."""
+    f = np.fft.rfft(x)
+    return np.fft.irfft(np.abs(f) * np.exp(1j * rng.uniform(0, 2 * np.pi, len(f))), len(x))
+
+
+def measure(ca1, por, seed) -> dict:
     """Everything the LFP claims need from one recording's CA1 and visPOR channel."""
     out = {"seconds": len(ca1) / FS}
     r = signal.resample_poly(ca1 - ca1.mean(), 1, Q)
     s = signal.resample_poly(por - por.mean(), 1, Q)
     ra, sa = amplitude(r, RIPPLE["band"]), amplitude(s, SPINDLE["band"])
-    found = {rule: (events(ra, RIPPLE, rule), events(sa, SPINDLE, rule)) for rule in "ab"}
-    out["ripples (a), spindles (b)"] = {"joint": joint(found["a"][0], found["b"][1])}
+    found = {rule: (events(ra, RIPPLE, k[0]), events(sa, SPINDLE, k[1])) for rule, k in RULES.items()}
+    rng = np.random.default_rng(seed)
+    na, nb = amplitude(noise_like(r, rng), RIPPLE["band"]), amplitude(noise_like(s, rng), SPINDLE["band"])
+    out["noise"] = {}
+    for rule, k in RULES.items():
+        S = events(nb, SPINDLE, k[1])
+        out["noise"][rule] = {"swr_rate": len(events(na, RIPPLE, k[0])) / out["seconds"], "spindle_rate": len(S) / out["seconds"],
+                              "spindle_ms": np.mean(S[:, 1] - S[:, 0]) / FSD * 1e3 if len(S) else np.nan}
     for rule, (R, S) in found.items():
         lags, cc, n = cross_correlation(ra, sa, S[:, :2].mean(1))
         out[rule] = {"swr_n": len(R), "spindle_n": len(S), "swr_rate": len(R) / out["seconds"],
@@ -123,23 +152,19 @@ def measure(ca1, por) -> dict:
     out["spectra"] = {"4800 Hz": spectra(ca1, por, FS),
                       "1250 Hz": spectra(signal.resample_poly(ca1 - ca1.mean(), 25, 96),
                                          signal.resample_poly(por - por.mean(), 25, 96), 1250.0)}
-    out["max_abs"] = {n: float(np.abs(x - np.median(x)).max()) for n, x in (("CA1", ca1), ("visPOR", por))}
-    out["spikes"] = {(n, lim): long_spikes(x, lim) for n, x in (("CA1", ca1), ("visPOR", por))
-                     for lim in (200.0, 1000.0)}
     return out
 
 
 def pick_channels(reader, f, seconds=20.0, parts=5) -> dict:
-    """The CA1 channel with the largest ripple-band power and the visPOR channel with the largest
-    spindle-band power, from five 20-s stretches spread over the recording ([L]: the channel is open, and
-    the one with the largest band power is a standard choice)."""
+    """The band power of each channel (ripple band in CA1, spindle band in visPOR) from five 20-s stretches
+    spread over the recording, the first channel with signal and the one with the largest power."""
     n = f["arrays"]["ElectricalSeries"]["shape"][1]
     x = segments(reader, f, seconds, parts)
     out = {}
     for area, band_, name in (("CA1", RIPPLE["band"], "ripple"), ("visPOR", SPINDLE["band"], "spindle")):
         ch = [i for i, l in enumerate(f["location"]) if area.lower() in l.lower()]
         p = [np.mean([band(signal.resample_poly(s[c] - s[c].mean(), 1, Q), band_).std() for s in x]) for c in ch]
-        out[area] = {"channels": ch, "band sd": np.round(p, 2).tolist(), "chosen": ch[int(np.argmax(p))]}
+        out[area] = {"channels": ch, "band sd": np.round(p, 2).tolist(), "first": ch[int(np.argmax(np.array(p) >= SIGNAL))], "max power": ch[int(np.argmax(p))]}
     out["samples"] = n
     return out
 
@@ -158,20 +183,31 @@ def segments(reader, f, seconds=20.0, parts=5) -> list:
 
 
 def session(pair) -> dict:
-    """One session from its two files (runs 09 and 10): whether they hold the same recording, and the
-    measures of run 09 on the chosen channels and on the first channel of each area."""
+    """One session from its two files (runs 09 and 10): whether they hold the same recording, the measures of
+    run 09 on channels 1 and 5 and on the channels of largest power, and the extremes of every channel with
+    signal."""
     import ebrains_stream as es
-    f, g = pair
+    f, g, seed = pair
     reader = es.Reader(12)
     same_parts = all(np.array_equal(a, b) for a, b in zip(segments(reader, f), segments(reader, g)))
     pick = pick_channels(reader, f)
-    a, b = pick["CA1"]["chosen"], pick["visPOR"]["chosen"]
-    a1, b1 = pick["CA1"]["channels"][0], pick["visPOR"]["channels"][0]
     scale = f["conversion"] * 1e6
-    data = {c: reader.array(f, "ElectricalSeries", rows=(c, c + 1))[0] * scale for c in {a, b, a1, b1}}
-    same = np.array_equal(data[a], reader.array(g, "ElectricalSeries", rows=(a, a + 1))[0] * scale)
     out = {k: f[k] for k in ("subject", "day", "injection", "location")}
-    out.update({"same parts": same_parts, "same channel": same, "pick": pick, "seconds": pick["samples"] / FS,
-                "max power": measure(data[a], data[b])})
-    out["first"] = out["max power"] if (a, b) == (a1, b1) else measure(data[a1], data[b1])
+    out.update({"same parts": same_parts, "pick": pick, "seconds": pick["samples"] / FS, "channels": []})
+    chosen = {n: (pick["CA1"][n], pick["visPOR"][n]) for n in ("first", "max power")}
+    data = {}
+    for area in ("CA1", "visPOR"):
+        for c, sd in zip(pick[area]["channels"], pick[area]["band sd"]):
+            if sd < SIGNAL:
+                continue
+            raw = reader.array(f, "ElectricalSeries", rows=(c, c + 1))[0]
+            if c == chosen["first"][0]:
+                out["same channel"] = np.array_equal(raw, reader.array(g, "ElectricalSeries", rows=(c, c + 1))[0])
+            x = raw * scale
+            out["channels"].append({"area": area, "channel": c + 1, "largest": float(np.abs(x - np.median(x)).max()),
+                                    "over 200": long_spikes(x, 200.0), "over 1000": long_spikes(x, 1000.0), **at_limit(raw)})
+            if any(c in v for v in chosen.values()):
+                data[c] = x
+    out["first"] = measure(*(data[c] for c in chosen["first"]), seed)
+    out["max power"] = out["first"] if chosen["first"] == chosen["max power"] else measure(*(data[c] for c in chosen["max power"]), seed)
     return out
