@@ -54,6 +54,13 @@ def descriptor_text():
     return "\n".join(p.extract_text() for p in pypdf.PdfReader(io.BytesIO(read("HBP_DataDescriptor_VSD.pdf"))).pages)
 
 
+def printable(raw):
+    """Text anywhere in the bytes of a file, image included: runs of 4 or more printable characters, and runs of 8 or
+    more stored as 16-bit characters (shorter ones turn up by chance in the noise of the images)."""
+    runs = re.findall(rb"[ -~]{4,}", raw) + re.findall(rb"(?:[ -~]\x00){8,}|(?:\x00[ -~]){8,}", raw)
+    return sorted({t.replace(b"\0", b"").decode() for t in runs})
+
+
 def decode(path, raw):
     v = np.frombuffer(raw, "<i2").reshape(SHAPE)
     side = v[1:, 1:63, 0].astype(int)
@@ -66,7 +73,7 @@ def decode(path, raw):
             "side": {"block 0, columns 0 to 3": v[0, 1:, :4].copy(), "blocks 1 to 681, columns 1 to 3": v[1:, 1:, 1:4].copy(),
                      "blocks 1 to 681, row 0, words 1 to 65": v[1:, 0, 1:66].copy()},
             "background": v[0][IMAGE].astype(float) + OFFSET, "diff": v[1:][(slice(None), *IMAGE)].astype(np.float32),
-            "marker_frames": sorted(set((frames + 1).tolist()))}
+            "marker_frames": sorted(set((frames + 1).tolist())), "text": printable(raw)}
 
 
 def load_all():
