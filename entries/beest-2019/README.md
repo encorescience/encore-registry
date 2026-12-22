@@ -49,8 +49,8 @@ cites, printed in the notebook; the field-sign patches behind the V1 stand-in of
 session, and which deposited mouse that unnamed session most resembles. No file holds time
 series, so no clock could be checked.
 
-- `reproduce_beest_2019.ipynb`: the analysis, about 20 minutes; the wide-field refit takes 2 to 4
-  of them and 3.5 GB of memory, and the full bootstrap variant of fig4e about 5.
+- `reproduce_beest_2019.ipynb`: the analysis, 16 to 27 minutes (27 in the last run); the wide-field
+  refit takes 2 to 4 of them and 3.5 GB of memory, and the fig4e variants 5 to 9.
 - `focea.py`: streaming the files, r-eccentricity, the electrophysiology site selection, the
   equation 13 fit and scatter measures, the cell and raw-image window pRFs, and the pRF fit of the
   example session. Other notebooks on this dataset can import it.

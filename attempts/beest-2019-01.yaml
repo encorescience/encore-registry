@@ -59,18 +59,22 @@ outcomes:
     110.0, and 44.0 to 95.0). The deposited Fig. 1h example hemisphere gives 54.5 to 104.0 (1st to
     99th) and 56.0 to 99.5, its low end above 44. The high percentiles of the session sit at the
     largest FWHM of the deposited Gaussian set, 119 deg, so the upper end is censored. The binned
-    means of all 22 hemispheres run from 34.7 to 116.1 deg. The fitted session names no mouse, and
-    it is not the mouse of the example hemisphere. Its V1 stand-in sizes, binned as the deposited
-    bins, lie 12.6 deg below those of Vincent's hemisphere 1 (the examplepRF hemisphere) and closest
-    to Jules (RMS 2.73 and 2.90 deg on the two sides) and CaptainKoons (3.12 and 3.38). So the
-    example hemisphere's higher low end is that of another mouse, and does not show that the reduced
-    Gaussian set shifts sizes. Pooled over the two mice whose pixels are deposited (37,044 pixels)
+    means of all 22 hemispheres run from 34.7 to 116.1 deg. The fitted session names no mouse. It
+    most resembles Jules or CaptainKoons, unlike Vincent's hemisphere 1 (the examplepRF hemisphere).
+    Its V1 stand-in sizes, binned as the deposited bins, lie 12.6 deg below that hemisphere's and
+    closest to Jules (RMS 2.73 and 2.90 deg on the two sides) and CaptainKoons (3.12 and 3.38). This
+    is resemblance of binned means, not identity; it shows no general shift of sizes from the
+    reduced Gaussian set. Pooled with the example hemisphere (37,044 pixels, 33,817 of them from the
+    fitted session), which takes the session to be another mouse and rests on that resemblance only,
     the 1st and 99th percentiles are 44.0 and 119.0 (reading a holds) and the 5th is 50.0 (reading b
-    does not). The deposited Gaussian set has FWHM values every 3 deg (41, 44, 47), so a low end of
-    44.0 is one grid step inside the bound.
+    does not). The outcome does not rest on the pooling, as the session alone gives the same 44.0
+    and 119.0. The deposited Gaussian set has FWHM values every 3 deg (41, 44, 47), so the low end of
+    44.0 equals the upper limit of 36 to 44; the next grid value, 47, would fail.
   deviations:
   - The criterion pools thresholded pixels across mice; pixels are deposited for one session (and
-    one more hemisphere), so the range is that of one mouse, the case Fig. 1d itself shows.
+    one more hemisphere), so the range is that of one mouse, the case Fig. 1d itself shows. The
+    pooled variant takes the unnamed session to be a mouse other than Vincent, which rests on the
+    resemblance of its binned sizes only (Vincent's other side is 4.52 deg RMS away).
   - Pixels with r of at least 0.75 over the whole image are used, as the claim's criterion does
     not restrict to V1; the V1 stand-in is shown as a variant.
 - claim: fig1d-small-prf-region
@@ -135,7 +139,8 @@ outcomes:
     settle (centre azimuths -37.5 and 17.3 deg on the V1 stand-in), as each side holds pixels of one
     hemifield; the interpolated surface of the stand-in has its minimum at [10, 20] and [-10, 15],
     and the deposited code's procedure gives [8.9, 20.8] and [-10.0, 16.2], elevations near the
-    paper's 20 and 17 and azimuths 9 to 10 deg from its -1.
+    paper's 20 and 17 and azimuths 9 to 11 deg from its -1 (8.9 and -10.0 with the code's fit, 10
+    and -10 on the interpolated surface).
 - claim: figs3a-higher-areas-larger-same-centre
   outcome: blocked
   blocked_by: data_missing
@@ -440,6 +445,8 @@ findings:
     r2 or BVI for its cells, and the wide-field bins do not say which hemisphere is left (the
     descriptor says they are V1 pixels). Per-mouse analyses of higher areas and the reliability
     selection cannot be checked.
+  notebook: reproduce_beest_2019.ipynb
+  output: finding-metadata-insufficient
 - kind: code_mismatch
   statement: The deposited code for Fig. 2d keeps sites with r2 > 0.3, where the Methods state a
     cut-off of 0.33; the paper's Fig. 2d counts (1003, 337, 452) and ANCOVA (F2,1786 = 3, p = 0.05)
@@ -733,3 +740,202 @@ verifications:
     outcome: blocked
     reason: 'As for fig8b-focea-in-binocular-zone: no eye- or head-tracking files exist.'
     response: No change; the descriptor, now printed, lists none.
+- date: '2026-12-21'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 2. The full executed notebook with the conclusion cells and the summary, the helper module focea.py,
+    the claims file, the attempt record and the round-1 report, with the paper's full text. Its report is transcripts/beest-2019/verifier-2-report.md.
+    It agreed with all 30 outcomes, including fig1d-prf-size-range, which it disputed in round 1. It noted that
+    the cell numbers in its round-1 reasons refer to the round-1 notebook (for example cell 15 for fig1b, now cells
+    18 to 20). It noted that findings 6 and 7 (code_mismatch) have no severity or about, and that finding 5 names
+    no notebook cell; its content is shown in cell 12 (no mouse column) and cell 51 (no r2 or BVI). In reply, cell
+    12 now also prints the fields of the cell file (no r2 or BVI) and is finding 5's cell. Findings 6 and 7 are
+    left as they are, as code_mismatch findings are about the paper and severity is given only to findings about
+    the data. The re-run gave the same numbers; its run time, 26.7 min, is now in the README.
+  results:
+  - claim: fig1b-prf-model-fit
+    agrees: true
+    outcome: reproduced
+    reason: 'The wide-field outcome matches the printed outputs; its Result cell matches its output. Round-1 point
+      B15 is resolved: patch table and cortical-side split, identical 4,479 pixels (cell 19).'
+    response: No change.
+  - claim: fig1d-prf-size-range
+    agrees: true
+    outcome: reproduced
+    reason: 'I now agree; in round 1 I did not. Cell 23 answers B1: the fitted session''s binned V1 sizes are 12.6
+      deg below Vincent hemisphere 1 (the examplepRF hemisphere) and within 2.3 to 3.4 deg RMS of several other
+      mice (Happy, Lumiere, Jules, CaptainKoons), so the deposited hemisphere is most likely another mouse and no
+      general size shift is visible. Reading (a) holds as written: the 1st percentile is 44.0 and the 99th is 119.0
+      (cells 22 and 23). The pass is on the bound itself, and the grid is coarse: the 1st percentile can only take
+      grid values (41, 44, 47), so 44 is the last passing value. The authors'' own deposited hemisphere fails the
+      low end (54.5), and the pooled sample is 91% the fitted session (33,817 of 37,044 pixels). These are caveats,
+      not grounds for a different outcome. The sentence that 44.0 is one grid step inside the bound overstates the
+      margin; it should say 44.0 equals the upper limit. The sentences that the fitted session is not the example
+      hemisphere''s mouse state identity where cell 23 shows only resemblance (most resembles Jules or CaptainKoons,
+      unlike Vincent hemisphere 1). The pooling over the two mice whose pixels are deposited assumes the unnamed
+      session is not Vincent, which cell 23 supports only by resemblance (Vincent''s other side is 4.52 RMS away),
+      and should be marked as resting on that assumption.'
+    response: Corrected the notebook (cell 24) and the notes. 44.0 equals the upper limit of 36 to 44, and the next
+      grid value, 47, would fail. The session is now said to most resemble Jules or CaptainKoons, unlike Vincent's
+      hemisphere 1, as resemblance of binned means and not identity. The notes and a deviation now say that the
+      pooled variant takes the session to be another mouse, on that resemblance only. The outcome does not rest
+      on the pooling, as the session alone gives the same 44.0 and 119.0, so `assumed` is not set; no method choice
+      the paper leaves open decides it. Outcome unchanged.
+  - claim: fig1d-small-prf-region
+    agrees: true
+    outcome: blocked
+    reason: The outcome matches the printed outputs (cells 43 to 82, 3, 7, 13, 16).
+    response: No change.
+  - claim: fig1fg-smallest-at-focea
+    agrees: true
+    outcome: reproduced
+    reason: 'The wide-field outcome matches the printed outputs; its Result cell matches its output. Round-1 point
+      B3 is resolved: the mean over mice and the result without the +5 bin are shown (cell 30).'
+    response: No change.
+  - claim: fig1hi-prf-size-linear-in-r-eccentricity
+    agrees: true
+    outcome: partially_reproduced
+    reason: The wide-field outcome matches the printed outputs; its Result cell matches its output. The outcome
+      is partial, as stated.
+    response: No change.
+  - claim: fig1-minimum-fit-location
+    agrees: true
+    outcome: blocked
+    reason: The outcome matches the printed outputs (cells 43 to 82, 3, 7, 13, 16). The sentence giving the azimuths
+      as 9 to 10 deg from -1 holds for the code's fit (8.9 and -10.0); the interpolated minimum at +10 (cell 36)
+      is 11 deg from -1.
+    response: Corrected cell 37 and the notes to 9 to 11 deg, naming which value comes from which procedure. Outcome
+      unchanged.
+  - claim: figs3a-higher-areas-larger-same-centre
+    agrees: true
+    outcome: blocked
+    reason: The outcome matches the printed outputs (cells 43 to 82, 3, 7, 13, 16).
+    response: No change.
+  - claim: fig1jk-cmf-vertical-meridian
+    agrees: true
+    outcome: reproduced
+    reason: The wide-field outcome matches the printed outputs; its Result cell matches its output. The margin (argmax
+      at 35) is already disclosed.
+    response: No change.
+  - claim: figs3b-binocularity-poor-predictor
+    agrees: true
+    outcome: blocked
+    reason: The outcome matches the printed outputs (cells 43 to 82, 3, 7, 13, 16).
+    response: No change.
+  - claim: figs4-not-due-to-morphing
+    agrees: true
+    outcome: blocked
+    reason: The outcome matches the printed outputs (cells 43 to 82, 3, 7, 13, 16).
+    response: No change.
+  - claim: fig2c-ephys-weak-slope
+    agrees: true
+    outcome: reproduced
+    reason: The outcome matches the printed outputs (cells 43 to 82, 3, 7, 13, 16).
+    response: No change.
+  - claim: fig2c-rf-size-below-30
+    agrees: true
+    outcome: reproduced
+    reason: The outcome matches the printed outputs (cells 43 to 82, 3, 7, 13, 16).
+    response: No change.
+  - claim: fig2d-layers-similar-slopes
+    agrees: true
+    outcome: reproduced
+    reason: The outcome matches the printed outputs (cells 43 to 82, 3, 7, 13, 16). The margin (p = 0.0502) is already
+      disclosed.
+    response: No change.
+  - claim: figs5a-2p-cell-rf-size-flat
+    agrees: true
+    outcome: reproduced
+    reason: The outcome matches the printed outputs (cells 43 to 82, 3, 7, 13, 16).
+    response: No change.
+  - claim: fig4c-cmf-azimuth-elevation
+    agrees: true
+    outcome: partially_reproduced
+    reason: The outcome matches the printed outputs (cells 43 to 82, 3, 7, 13, 16).
+    response: No change.
+  - claim: fig4e-scatter-increases-with-eccentricity
+    agrees: true
+    outcome: reproduced
+    reason: The outcome matches the printed outputs (cells 43 to 82, 3, 7, 13, 16). The summary's statement that
+      null distributions use 10,000 scrambles is a minor imprecision; the least-squares variants use 2,000 draws
+      and the full-bootstrap variant 1,000 (cells 58 and 59).
+    response: The summary (cell 84) now gives the 2,000 and 1,000 draws of these variants. Outcome unchanged.
+  - claim: binocular-scatter-no-difference
+    agrees: true
+    outcome: reproduced
+    reason: The outcome matches the printed outputs (cells 43 to 82, 3, 7, 13, 16).
+    response: No change.
+  - claim: fig4h-scatter-analysis-slope
+    agrees: true
+    outcome: reproduced
+    reason: The outcome matches the printed outputs (cells 43 to 82, 3, 7, 13, 16). The margin (0.2735) is already
+      disclosed.
+    response: No change.
+  - claim: fig4i-cell-number-not-related
+    agrees: true
+    outcome: not_reproduced
+    reason: The outcome matches the printed outputs (cells 43 to 82, 3, 7, 13, 16).
+    response: No change.
+  - claim: fig5c-raw-image-slope-approaches-widefield
+    agrees: true
+    outcome: reproduced
+    reason: The outcome matches the printed outputs (cells 43 to 82, 3, 7, 13, 16).
+    response: No change.
+  - claim: fig5d-raw-intercept-matches-widefield
+    agrees: true
+    outcome: partially_reproduced
+    reason: The outcome matches the printed outputs (cells 43 to 82, 3, 7, 13, 16). The margin (54.7) is already
+      disclosed.
+    response: No change.
+  - claim: figs6-neuropil-scatter-steeper
+    agrees: true
+    outcome: reproduced
+    reason: The outcome matches the printed outputs (cells 43 to 82, 3, 7, 13, 16).
+    response: No change.
+  - claim: fig6c-higher-area-rf-size
+    agrees: true
+    outcome: reproduced
+    reason: The outcome matches the printed outputs (cells 43 to 82, 3, 7, 13, 16).
+    response: No change.
+  - claim: fig7-acuity-higher-at-focea
+    agrees: true
+    outcome: blocked
+    reason: The outcome matches the printed outputs (cells 43 to 82, 3, 7, 13, 16).
+    response: No change.
+  - claim: fig7c-focea-above-lateral
+    agrees: true
+    outcome: blocked
+    reason: The outcome matches the printed outputs (cells 43 to 82, 3, 7, 13, 16).
+    response: No change.
+  - claim: fig8b-focea-in-binocular-zone
+    agrees: true
+    outcome: blocked
+    reason: The outcome matches the printed outputs (cells 43 to 82, 3, 7, 13, 16).
+    response: No change.
+  - claim: fig8d-focea-elevation-stabilized
+    agrees: true
+    outcome: blocked
+    reason: The outcome matches the printed outputs (cells 43 to 82, 3, 7, 13, 16).
+    response: No change.
+  - claim: fig8d-focea-elevation-less-variable
+    agrees: true
+    outcome: blocked
+    reason: The outcome matches the printed outputs (cells 43 to 82, 3, 7, 13, 16).
+    response: No change.
+  - claim: figs8-torsion-gain
+    agrees: true
+    outcome: blocked
+    reason: The outcome matches the printed outputs (cells 43 to 82, 3, 7, 13, 16).
+    response: No change.
+  - claim: fig8e-foe-near-focea
+    agrees: true
+    outcome: blocked
+    reason: The outcome matches the printed outputs (cells 43 to 82, 3, 7, 13, 16).
+    response: No change.
+  findings:
+  - finding: 3
+    agrees: true
+    reason: Visible in the values (cell 6). Minor is right.
+  - finding: 4
+    agrees: true
+    reason: The disagreement is visible inside the file (cell 9), and the main analyses pool sites. Minor is right.
