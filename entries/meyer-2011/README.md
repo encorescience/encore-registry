@@ -67,10 +67,16 @@ the percentages are taken over. The notebook runs every reading the claims file 
 also holds the authors' own lists of responsive neurons. With them most percentages match the paper;
 they are shown beside each claim and do not decide outcomes. Seven claims that are partially or not
 reproduced here would be reproduced with them, so those shortfalls reflect a test the paper does not specify
-more than a conflict with the data. A claim counts as reproduced when one combination of readings matches.
-The notebook's summary gives the number of matching combinations for each claim, and five outcomes
-(spatial-incidence-pre, fig5a-spatial-si-pre, fig9-selective-proportions-decline, fig8-delay-rate-post and
-recruitment-ventral-delay) depend on the reading.
+more than a conflict with the data. For the one that is not reproduced (shape-incidence-no-difference-pre) this
+holds only in part, since the lists also hold fewer neurons. Two claims would no longer be met with the lists
+(fig5a-spatial-si-pre and shape-si-pre-spatially-selective).
+
+A claim counts as reproduced when one combination of readings matches. Nine of the 17 reproduced outcomes do not
+hold under the main reading and depend on the reading. From the smallest share of matching combinations up
+they are recruitment-ventral-delay (7 of 96), spatial-incidence-pre and fig5a-spatial-si-pre (4 of 48 each),
+spatial-incidence-post (6 of 48), delay-shape-incidence-post (8 of 48), fig8-delay-rate-post (18 of 96),
+fig3c-visual-incidence-post (3 of 12), fig9-selective-proportions-decline (14 of 48) and fig5a-shape-si-pre
+(23 of 48). The notebook's summary gives the number for each claim.
 
 Checks made on the data: counts of neurons by monkey, stage and area; the timing of trials; the
 stored rates against the spike times; selectivity before and after stimulus onset, to show that
