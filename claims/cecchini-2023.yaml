@@ -17,7 +17,8 @@
 # hor2_block1.txt). It holds no analysis of the participants, no learning-time code, no
 # mixed-effects model and no fitting code. The EBRAINS copy of the code (instance
 # ffda985e-9023-4d06-aa79-0ec7109ff55c) was not opened. The dataset's data and files were not
-# looked at; only its title and archive description were.
+# looked at; only its title and archive description were. The paper cites the data as EBRAINS
+# instance 0d145ebe-3ecd-4b3c-9400-913a8cd21a6a (Data availability statement), with no version.
 #
 # The data the paper used. 28 participants (15 male, 13 female, 18 to 30 years, right handed),
 # one session each on one day. Each did 100 episodes per horizon nH = 0, 1 and 2, an episode
@@ -57,10 +58,12 @@
 # each). L separates the 22 who learned nH 1 or 2 from the 6 who did not. In Table 2 the plain rows
 # are the non-learners and the L1 rows the change for learners, as Figure 2E and 2F show. Poc is
 # whether a trial's choice was the optimal one. TE is reversed, from last trial to first.
-#   Signs. The TE rows of Table 2 for RT, and the t statistics (and for TE the interval, -3.88 to
-#   4.89) for Poc, are on the reversed scale. The Poc estimates of TE, TE:nH and TE:L1 carry the
-#   opposite sign to their t statistics, and match Figure 2E, which like Figure 2F and the text
-#   shows TE in chronological direction. Criteria here state the direction in chronological words.
+#   Signs. The TE rows of Table 2 for RT, and the t statistics of TE, TE:nH and TE:L1 for Poc, are
+#   on the reversed scale. The Poc estimates of these three rows carry the opposite sign to their
+#   t statistics, and match Figure 2E, which like Figure 2F and the text shows TE in chronological
+#   direction. The interval printed for TE (-3.88 to 4.89) fits neither direction; the estimate and
+#   SE give 3.87 to 4.89, so its lower bound seems to carry a stray minus sign, and it is not
+#   recorded. Criteria here state the direction in chronological words.
 #   Open. Coding of reversed TE: (a) last trial 1, the one before 2, the first of three 3; (b)
 #     last trial 0. It moves the nH and L1 main effects. Table 2 favours (a), as with it the
 #     non-learners' predicted Poc is high for the last trial and low before it.
@@ -75,14 +78,17 @@
 #     Nothing says that negative RTs or outliers were removed, so all are kept.
 #   Open. How the learners' own slopes in Figure 2E and 2F were tested: (a) the sum of the plain
 #     and the L1 coefficient in the full model, the same as refitting with learners as the
-#     reference; (b) a separate model per group.
+#     reference; (b) a separate model per group. The learners' bars are not all the sums of Table 2
+#     (Figure 2F, TE about 0.44 against 0.53, nH 0.06 against 0.14; Figure 2E, nH:TE about -0.95
+#     against -1.43), which speaks for (b), though the paper gives one model.
 #   Threshold. The paper states no significance level and does not define its stars. 0.05 is used
 #     as the standard choice; every p the paper calls or marks significant is 0.001 or less in
 #     order of magnitude and every other one is 0.10 or more.
 #   Printed p-values such as 10^-12 are orders of magnitude.
 #
 # Not made claims, being illustrations of the model or statements of the design: Figure 1,
-# Figure 4B (one simulated trial decided at 506 ms) and Figure 6.
+# Figure 4B (one simulated trial decided at 506 ms) and Figure 6. The nH:TE terms of Table 2 and
+# Figure 2E and 2F, which the text does not discuss, are not claims either.
 schema_version: 2
 paper: doi:10.1101/2023.02.14.528595
 claims:
@@ -231,6 +237,10 @@ claims:
     test: generalized linear mixed effects model
     statistic: t = 6.97 (estimate printed as -2.05, SE 0.29)
     p: 1.0e-12
+    ci:
+      low: -2.63
+      high: -1.47
+      level: 0.95
     n: 28 participants, 22 learners and 6 non-learners
   depends_on:
   - learned-nh12
@@ -386,14 +396,27 @@ claims:
   depends_on:
   - learned-nh12
   criterion: The model RT ~ L*E + L*dS + L*nH*TE + (E|p) of Methods 5.5, RT in seconds, fitted by
-    maximum likelihood to the trials of all participants and horizons, with TE reversed (last trial
-    first) and non-learners as the reference. Reproduced when RT rises from the last trial towards
-    the first in learners (TE plus TE:L1 positive on the reversed scale) and falls in non-learners
-    (TE negative), each at p < 0.05. Partially reproduced when the learners' part alone holds. As
-    the model has an nH:TE term, these are slopes at nH = 0. The open details and their readings
-    are in the opening comment under MIXED MODELS. The Discussion states the learners' part for all
-    participants ("decisions involving the computation of future consequence took longer"), so the
-    mean RT of last and earlier trials in nH 1 and 2 is also reported, for all and by group.
+    maximum likelihood to the trials of all participants and horizons, with TE reversed (last
+    trial first) and non-learners as the reference. Reproduced when RT rises from the last trial
+    towards the first in learners (TE plus TE:L1 positive on the reversed scale) and falls in
+    non-learners (TE negative), each at p < 0.05. Partially reproduced when the learners' part
+    alone holds. As the model has an nH:TE term, these are slopes at nH = 0. The open details and
+    their readings are in the opening comment under MIXED MODELS. The Discussion's statement for
+    all participants is the claim rt-longer-with-consequence.
+- id: rt-longer-with-consequence
+  statement: Over the participants as a whole, reaction times were longer for decisions with a future
+    consequence than for those without one, the last choice of each episode.
+  source: Discussion, paragraph 1; Abstract
+  quote: decisions involving the computation of future consequence took longer to perform than those
+    with no further consequence (i.e., the last choice of each episode)
+  criterion: The paper reports no test for all participants together; its only test is the RT model,
+    by group (fig2f-rt-trial). The direction is therefore judged on the mean RT, taken per
+    participant and then over the 28 participants, of the trials before the last of an episode
+    against the last trials. Which last trials are compared is open. The readings are (a) those of
+    nH 1 and nH 2 only; (b) those of all horizons, nH 0 included, as "the last choice of each
+    episode" can be read. RTs as in fig2f-rt-trial, error trials without an RT dropping out.
+    Reproduced when the mean is longer for the trials before the last. The size of the difference
+    and the number of participants who show it are reported.
 - id: fig2f-rt-horizon
   statement: Reaction times rose with the horizon in learners and fell with it in non-learners.
   source: Results 2.2, paragraph 7 (continued after Figure 2); Figure 2F; Table 2
@@ -515,18 +538,22 @@ claims:
     decision-making process
   depends_on:
   - learned-nh12
-  criterion: Supplementary Figure 1a shows, for nH 1 and nH 2 and each trial within episode, the mean
-    proportion of trials assigned to each of three strategies, size (big or small), location (left
-    or right) and order (first or second), over the episodes before learning. The three bars add up
-    to about 1, and size has the largest in all five conditions (about 0.6 to 0.95). Reproduced when
-    size has the largest proportion in all five conditions; partially reproduced when in three or
-    four. How a trial is assigned to a strategy is fixed neither by the paper, the supplement nor
-    the code, and could change the outcome. What the text allows is an assignment by the feature
-    chosen repeatedly. The readings are (a) per participant and condition, all trials go to the
-    feature whose choices depart most from an even split; (b) each trial goes to the feature with
-    the longest run of same choices that contains it, ties shared equally. If they disagree and
-    neither can be defended, the claim is methods_underspecified. "Before learning" is open too,
-    being (a) before the session's single learning time or (b) before learning in each block.
+  criterion: Supplementary Figure 1a shows, for nH 1 and nH 2 and each trial within episode, the
+    mean proportion of trials assigned to each of three strategies, size (big or small), location
+    (left or right) and order (first or second), over the episodes before learning (the 6
+    non-learners are shown apart, in panel b). The three bars add up to about 1, and size has the
+    largest in all five conditions (about 0.6 to 0.95). Reproduced when size has the largest
+    proportion in all five conditions; partially reproduced when in three or four. How a trial is
+    assigned to a strategy is fixed neither by the paper, the supplement nor the code, and could
+    change the outcome. What the text allows is an assignment by the feature chosen repeatedly.
+    The readings are (a) per participant and condition, all trials go to the feature whose choices
+    depart most from an even split; (b) each trial goes to the feature with the longest run of
+    same choices that contains it, ties shared equally. Reading (a) cannot give the figure's
+    smallest bars, as with 6 non-learners every bar of panel b would be a multiple of 1/6, and
+    bars of about 0.06 and 0.01 are drawn; so (b) is the better supported and (a) is shown as a
+    variant. If neither can be defended, the claim is methods_underspecified. "Before learning" is
+    open too, being (a) before the session's single learning time or (b) before learning in each
+    block.
 - id: figs1b-nonlearners-order
   statement: Of the 6 participants who did not learn the optimal strategy, only one considered the
     order of appearance throughout the session.
@@ -539,12 +566,14 @@ claims:
     value: 1
     tolerance: 0.1
     unit: participants of 6
-  criterion: The assignment of trials to strategies is that of figs1a-size-before-learning, with the
-    same open detail and readings, over the whole session of each non-learner. The supplement also
-    draws on a questionnaire for this participant. "Considered throughout" has no stated threshold.
-    The readings are (a) order is the feature with the largest proportion of trials in at least one
-    horizon; (b) order has a proportion above zero in every horizon. Reproduced when exactly one
-    non-learner qualifies under a reading.
+  criterion: The assignment of trials to strategies is that of figs1a-size-before-learning, with
+    the same open detail and readings, over the whole session of each non-learner. The supplement
+    also draws on a questionnaire for this participant. "Considered throughout" has no stated
+    threshold. In Supplementary Figure 1b the bars for order are about 0.06 in nH 0, zero in nH 1
+    and about 0.01 or less in nH 2, so the participant cannot have used order most, nor in every
+    horizon. The readings are (a) order has a proportion above zero over all trials of the
+    session; (b) order has a proportion above zero in both nH 0 and nH 2, where the figure shows
+    it. Reproduced when exactly one non-learner qualifies under a reading.
 - id: figs1-nonlearners-choose-larger
   statement: Most of the participants who did not learn the strategy for nH 1 and 2 (4 of 6) kept
     choosing the larger stimulus in all trials.
@@ -553,13 +582,18 @@ claims:
     larger stimulus for all trials
   depends_on:
   - learned-nh12
+  expected:
+  - quantity: non-learners who repeatedly chose the larger stimulus
+    value: 4
+    tolerance: 0.4
+    unit: participants of 6
   criterion: For each non-learner, the proportion of trials of nH 1 and nH 2 in which the larger
     stimulus was chosen, over all trials within episode, without the dS = 0.01 trials that
     participants could not tell apart (Results 2.2, paragraphs 1 and 4). How often counts as
     "repeatedly" is not stated. The paper's own thresholds for a strategy being in use give the
     readings, (a) at least 75% of trials, (b) at least 90%, from its learning rule of 75% and 9 of
-    10. Reproduced when more than half of the non-learners qualify under a reading. The supplement's
-    count is 4 of 6, and whether it is met is reported.
+    10. Reproduced when 4 of the 6 qualify under a reading, the supplement's count; partially
+    reproduced when another number above half does, which is all that the main text's "most" says.
 - id: questionnaire-strategies
   statement: In a questionnaire at the end of the session only 4 participants mentioned the order of
     appearance as a strategy, and none the location.
@@ -599,14 +633,15 @@ claims:
   depends_on:
   - learned-nh0
   - learned-nh12
-  criterion: Learning time in nH 1, counted in episodes through its two blocks in the order performed
-    (the figure's values run past 50), for the participants who learned nH 0 (Supplementary Figure
-    3), non-learners of nH 1 included and placed above 100, as in the figure. Split by whether nH 1
-    was done before or after nH 2. No test is reported; the figure's medians are about 53 and 7
-    episodes. Reproduced when the median is lower in the participants who did nH 1 after nH 2. As
-    some participants alternated the two horizons, the split is open, by (a) which of the two
-    horizons had the first block, or (b) only participants who finished one before starting the
-    other. The readings of the learning rule are those of learned-nh0.
+  criterion: Learning time in nH 1, counted in episodes through its two blocks in the order
+    performed (the figure's values run past 50), for the participants who learned nH 0
+    (Supplementary Figure 3), non-learners of nH 1 included and placed above 100, as in the
+    figure. Split by whether nH 1 was done before or after nH 2. No test is reported; the figure's
+    medians are about 53 and 7 episodes. Reproduced when the median is lower in the participants
+    who did nH 1 after nH 2. Some participants alternated the two horizons. The split is by which
+    of the two had the first block, as the figure plots 15 and 11 participants, the 26 who learned
+    nH 0, and this split of Supplementary Figure 2 gives the same numbers. The readings of the
+    learning rule are those of learned-nh0.
 - id: figs3c-nh2-faster-after-nh1
   statement: Participants needed fewer episodes to learn the strategy of nH 2 when they had already
     done nH 1.
@@ -619,7 +654,9 @@ claims:
   criterion: As figs3b-nh1-faster-after-nh2 with the horizons exchanged, the learning time counted
     through the three nH 2 blocks. The figure's medians are about 74 (nH 2 before nH 1) and 19
     episodes (after). Reproduced when the median is lower in the participants who did nH 2 after
-    nH 1, with the same readings.
+    nH 1, with the same split and readings of the learning rule. The figure shows 11 participants
+    before, as this split gives, but only 11 of the 15 after; the paper does not explain the other
+    4, so all 15 are used.
 - id: fig3-sample-participants
   statement: Of the three sample participants, all performed nH 0 correctly, participants 1 and 2 also
     learned nH 1, and participant 3 learned the strategy only in nH 2, having failed in nH 1.
@@ -673,7 +710,7 @@ claims:
 - id: fig9b-initial-bias
   statement: The initial bias towards the larger stimulus, for trials 1 and 2 of an episode, was 0.67
     and 0.56 for participant 1, 0.56 and 0.67 for participant 2 and 0.67 and 0.67 for participant
-    3, whose bias was thus the stronger one.
+    3, whose bias was stronger than participant 2's.
   source: Results 2.5.2 and 2.5.3, paragraph 3; Figure 9B; Table 1
   quote: participant 3 began the task with a stronger bias toward choosing the larger stimulus
   depends_on:
@@ -946,3 +983,24 @@ claims:
     and Spearman. The number of data sets per value (about 10 for tau and beta in the plot) and the
     parameters held fixed while the others vary are not stated; 10 per value are run as a standard
     choice.
+checks:
+- date: 2026-12-22
+  kind: agent
+  model: claude-opus-5-6
+  ready: true
+  changes:
+  - Header, data. Added the EBRAINS instance the paper cites for its data (Data availability statement), which the author needs to choose the version.
+  - Header, MIXED MODELS, signs. The interval printed for TE in the Poc model (-3.88 to 4.89) was said to be on the reversed scale; it fits neither direction, as 4.38 and SE 0.26 give 3.87 to 4.89. Now described as a likely misprint.
+  - Header, MIXED MODELS, learners' slopes. Added that several learners' bars of Figure 2E and 2F differ from the sums of the Table 2 coefficients, which bears on the choice between the two readings.
+  - Header, findings not made claims. Added the nH:TE terms, shown in Table 2 and Figure 2E and 2F but not discussed in the text.
+  - fig2e-optimal-choice-trial. Added the interval of TE:L1 (-2.63 to -1.47, Table 2), which was missing.
+  - rt-longer-with-consequence. Added. The abstract's and Discussion's statement for all participants had no claim, only a note in the criterion of fig2f-rt-trial, which now points to it.
+  - figs1a-size-before-learning. The criterion now says that non-learners are left out (they are panel b), and that reading (a), one feature per participant and condition, cannot give the bars of about 0.06 and 0.01 drawn for 6 participants; it is kept as a variant.
+  - figs1b-nonlearners-order. Both readings of "considered throughout" contradicted Supplementary Figure 1b, where order has no bar in nH 1 and is far from the largest in any horizon. Replaced by two that the figure allows.
+  - figs1-nonlearners-choose-larger. The statement gives 4 of 6 but expected lacked it and the criterion accepted 5 or 6 as reproduced. Added the value; another majority is now partial.
+  - figs3b-nh1-faster-after-nh2, figs3c-nh2-faster-after-nh1. The split of participants who alternated horizons was left open; the 15 and 11 points of Supplementary Figure 3b match a split by first block in Supplementary Figure 2, so it is fixed. The reading that drops alternating participants is removed.
+  - fig9b-initial-bias. The statement called participant 3's bias the stronger one without saying than whose; the paper compares it with participant 2 only.
+  - Open. Supplementary Figure 3c shows 11 participants who did nH 2 after nH 1 where Supplementary Figure 2 gives 15; the paper does not say why.
+  - Open. How trials are assigned to the size, location and order strategies (Supplementary Figure 1) is stated nowhere; the readings of figs1a-size-before-learning and figs1b-nonlearners-order are this file's.
+  - Open. The paper contradicts itself on the learning rates of participants 1 and 3 (2.6 and 0.2 in the text, 2.8 and 0.4 in Table 1), on the learning time of participant 2 (15 and 14) and on the block fitted for participant 2 (nH 2 in 2.5.2, nH 1 in the Figure 9 legend). The criteria name both values or say which is followed.
+  - Open. The tests behind Figure 2C and 2D are not named; the degrees of freedom are inferred from F and p, which were recomputed here (7.6e-12 and 7.8e-25) and agree only roughly with the printed 10^-12 and 10^-25.
