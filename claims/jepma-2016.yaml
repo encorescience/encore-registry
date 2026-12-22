@@ -57,21 +57,25 @@
 #   formula as printed, best supported; (ii) the standard logit ln(LR/(1 - LR)). Both are infinite at
 #   a learning rate of 1, and (ii) also at 0. The paper does not say what was done with such trials.
 #   Readings are (a) they are left out; (b) they take the participant's most extreme finite
-#   transformed value.
+#   transformed value. The Methods name only PE = 0 trials as excluded from the learning-rate
+#   analysis (2.0% of all trials), which favours keeping the others, (b), though the value used in (b)
+#   is this file's choice. Say how many trials are concerned.
 # - WEIGHTS in REGRESSION. Readings are (a) equal weights with a t-test, the default of
-#   glmfit_multilevel.m; (b) precision weights, its 'weighted' option, which fits the Methods'
-#   sentence that both levels of variation are taken into account.
+#   glmfit_multilevel.m; (b) precision weights, its 'weighted' option, best supported, as it fits the
+#   Methods' sentence that both levels of variation are taken into account in the same model.
 # - CODING in REGRESSION. The main effect of PE depends on how SD and treatment are coded when
 #   interactions are in the model. Readings are (a) centred codes (-0.5, 0.5), so main effects are
-#   averages over conditions; (b) 0/1 codes. The interactions can be read as (c) all two-way and the
-#   three-way, or (d) two-way only. PE and P3 are in raw units, as "single-trial measures".
+#   averages over conditions, best supported, as the Results call them main effects; (b) 0/1 codes.
+#   The interactions can be read as (c) all two-way and the three-way, best supported by "their
+#   interactions", or (d) two-way only. PE and P3 are in raw units, as "single-trial measures".
 # - START of the NORMATIVE MODEL. Not given. Readings for the first belief of a block are (a) the
-#   participant's first prediction; (b) 150, the middle of the range. The first tau is .5, the value
-#   the update equation gives after a certain change point.
+#   participant's first prediction; (b) 150, the middle of the range. The first tau is not given
+#   either; .5, the value the update equation gives after a certain change point, is an assumption.
 # - The first outcome of a block has no previous mean. It is left out of the three trial classes;
 #   counting it as a no-change-point trial is shown as a variant.
-# Under the protocol a claim holds if one of these readings gives it, except claims of absence; when
-# readings disagree the author adopts the best supported as an assumption and shows them all.
+# These are details of method, so under the protocol the outcome is the one all readings give. When
+# they disagree the author adopts the best supported as an assumption and shows them all. Claims of
+# absence are judged on the best supported reading alone.
 # The paper's t statistics are recorded under `statistics` and are not targets, because
 # they depend on these open options.
 schema_version: 2
@@ -177,12 +181,13 @@ claims:
     of its second-level test; say how many. Open and run in each reading are WEIGHTS and CODING.
 - id: fig3b-p3-saturates
   statement: P3 amplitude is sensitive to prediction-error magnitude among low prediction errors and
-    less so among very high ones (above about 80).
+    less so among very high ones.
   source: Results, P3 amplitude predicts learning rate, paragraph 2; Figure 3B
   quote: P3 amplitude was highly sensitive to variation in prediction-error magnitude within the range
     of low prediction errors, but less so within the range of very high prediction errors
-  criterion: The paper reads this off Figure 3B without a test, and draws no exact boundary; ~80 is the
-    only value it names. P3 amplitude z-scored per participant and pooled across participants, as in
+  criterion: The paper reads this off Figure 3B without a test, and draws no boundary. The split at 80 is
+    an assumption, taken from the next sentence, which says that errors above ~80 had change-point
+    probabilities close to 1. P3 amplitude z-scored per participant and pooled across participants, as in
     the Figure 3B legend, PE = 0 trials left out. Reproduced when the pooled linear slope of P3
     on absolute prediction error is positive below 80 and larger than the slope above 80. Two open
     points are the lower range, with readings (a) all errors from 1 to 80; (b) 20 to 80, the
@@ -292,7 +297,9 @@ claims:
     correlations; partially reproduced when only the first or only the second part holds. The
     counts (20 and 24 of 27) and the small ranges (-.01 to .15, -.07 to -.04) are reported beside
     ours. Prediction error is absolute, as change-point probability rises with its size. Open are the
-    coefficient, with readings (a) Pearson; (b) Spearman, and the START of the model.
+    coefficient, with readings (a) Pearson; (b) Spearman; the START of the model; and the trials,
+    with readings (c) all trials; (d) those with a P3 amplitude, as the paper counts the 27 EEG
+    participants.
 - id: fig4b-cpp-p3
   statement: Change-point probability is a positive predictor of P3 amplitude.
   source: Results, P3 amplitude reflects both change-point probability and relative uncertainty,
@@ -380,8 +387,9 @@ claims:
   criterion: A claim of absence. Every interaction with treatment in the REGRESSIONs of
     fig2a-pe-learning-rate and fig3b-pe-p3, and the two (treatment x change-point probability,
     treatment x relative uncertainty) in the regression of Methods, Statistical analyses, paragraph
-    3, tested at p < .05. Reproduced when none is significant, not reproduced when any is. Report every
-    coefficient and p. The other readings of those models are variants.
+    3, tested at p < .05. The last regression is included because the paragraph opens with "none of the
+    effects reported so far differed", though the paper does not print its results. Reproduced when
+    none is significant, not reproduced when any is. Report every coefficient and p. The other readings of those models are variants.
 - id: atx-no-effect-hazard-rate
   statement: The fitted hazard rate does not differ between the placebo and atomoxetine sessions (mean .31
     against .33).
@@ -405,8 +413,9 @@ claims:
     model, paragraph 4), over both blocks, the model restarting in each. The absence is judged on
     the paired t-test at p < .05. Reproduced when it is not significant and both means are within
     tolerance; partially reproduced when it is not significant but a mean is outside. The START of
-    the model is open and run in each reading. The search's start value and bounds are not given; a
-    bounded search over 0 to 1 from several start values is the standard choice.
+    the model is open and run in each reading. The paper used a constrained search (fmincon in
+    MATLAB; same paragraph) and does not give its start value or bounds; bounds of 0 and 1, the range
+    of a probability, with several start values are the standard choice.
 - id: hazard-rate-overestimated
   statement: Participants' fitted hazard rates are higher than the actual proportion of change points (.08),
     so they overestimate how often change points occur.
@@ -616,11 +625,13 @@ claims:
     fig5b-baseline-dependent-learning-rate. Pitman's test is a t-test, with n - 2 degrees of freedom,
     of the correlation between the sum and the difference of the paired values. Reproduced when the
     six variances are within tolerance, the test has p < .05 with placebo higher for both change-point
-    classes, and p > .05 for the third; partially reproduced when the variances agree but a test
-    does not. The t values are to be compared with those printed. For obvious change points, the
-    printed variances and the R of Figure 5B (-.68) imply a t of about 1.6 (about 2.1 if the
-    variances are at the edges of their rounding), against the printed 3.3, so the
-    paper may have used another form of the test, which it does not describe.
+    classes, and p > .05 for the third; partially reproduced when only the variances or only the
+    three test results agree. The t values are to be compared with those printed. With 30
+    participants, the printed variances and the R of Figure 5B allow two values of t per class. For
+    obvious change points they are about 1.6 and 3.4, and the second agrees with the printed 3.3. For
+    nonobvious ones they are about 1.3 and 3.4 (1.1 to 1.5 and 3.1 to 3.6 within rounding), and
+    neither gives the printed 2.6, so the variances, R and t printed for that class may not all be
+    matched together.
 - id: baseline-effect-controlling-subjective-state
   statement: The negative correlations between placebo-session learning rate and the atomoxetine effect on
     it remain, slightly stronger, when alertness, calmness and contentment are controlled for.
@@ -660,7 +671,8 @@ claims:
     placebo session and the atomoxetine effect on each (Results, same paragraph). Reproduced when the
     three values are within tolerance; partially reproduced when all are negative with p < .05 but a
     value is outside. Ratings exist for 25 participants, and the paper does not say how many of them
-    are among the 30 analysed; use all who have both. "Small increase" is against the R values of
+    are among the 30 analysed; use all who have both. The printed R and p values fit 23 or 24
+    participants (degrees of freedom n - 8 with six covariates). "Small increase" is against the R values of
     Figure 5B.
 - id: subjective-state-no-drug-effect
   statement: Ratings of alertness, calmness and contentment do not differ between the placebo and
@@ -783,3 +795,23 @@ claims:
     Reproduced when neither is significant, not reproduced when either is. Report both R. All
     trials with a defined learning rate are used, as the sentence names no trial class; the three
     TRIAL CLASSES taken separately are shown as a variant.
+checks:
+- date: 2026-12-22
+  kind: agent
+  model: claude-opus-5-6
+  ready: true
+  changes:
+  - Header, rule for readings. It said a claim holds if any one reading gives it, which the protocol allows for ambiguous reported numbers and not for open details of method, and which contradicted the rest of the sentence. It now gives the protocol's rule for method details.
+  - Header, TRANSFORM, WEIGHTS and CODING. Claims of absence rest on the best supported reading, but the file did not say which it was. Now named, with the passage of the Methods or Results that supports each.
+  - Header, START. The first relative uncertainty of .5 was stated as fixed; the paper gives no starting value, so it is now marked as an assumption.
+  - fig3b-p3-saturates, statement and criterion. "Above about 80" was removed from the statement, because the paper names ~80 only in a possible explanation (change-point probabilities close to 1). The split at 80 is now marked as an assumption.
+  - model-variables-correlations, criterion. The trials entering the correlations are not stated; all trials, or those with a P3 amplitude, are now named as readings.
+  - atx-no-interactions, criterion. Added why the regression on change-point probability and relative uncertainty is included, and that the paper does not print its results.
+  - atx-no-effect-hazard-rate, criterion. The Methods name the search (constrained, fmincon in MATLAB), which the file left out; added.
+  - pitman-variance-learning-rate, criterion. The note that the printed variances and R imply t of about 1.6 for obvious change points, and so another form of the test, was wrong. The equation has a second solution, t of about 3.4, which agrees with the printed 3.3. Corrected.
+  - pitman-variance-learning-rate, criterion. No outcome was given for test results that agree with a variance outside tolerance; this is now a partial reproduction, as in the file's other claims with several values.
+  - baseline-effect-controlling-subjective-state, criterion. Added that the printed R and p values fit 23 or 24 participants, computed from the paper's numbers.
+  - Checked without change. The R and p values of Figure 5B, the signs and stars of Figures 3D and 4A and the axis of Figure 2B were read again on the published images, and the toolbox defaults in mediation.m and glmfit_multilevel.m at the commits named.
+  - Open. For nonobvious change points the printed variances, R (-.66) and t (2.6) do not agree with one another for 30 participants, even within rounding. The paper does not explain it.
+  - Open. The paper does not say how trials with a learning rate of 1 were transformed, how the regressors were coded, which toolbox options were used, or how the normative model was started. The readings are named in the header.
+  - Open. The paper gives no threshold for the permutation proportions (.10 is an assumption) and none for the search over all electrodes and time windows.
