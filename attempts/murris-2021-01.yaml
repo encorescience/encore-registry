@@ -1,0 +1,674 @@
+schema_version: 3
+id: murris-2021-01
+datasets:
+- archive: ebrains
+  id: 2we9-ryf
+  version: v1
+  doi: 10.25493/2WE9-RYF
+  relation: primary
+paper: doi:10.1016/j.neuron.2021.02.013
+date: '2026-12-22'
+entry: murris-2021
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-6
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/50996759965
+inputs:
+- what: First-layer weights of the BVLC AlexNet of the Caffe Model Zoo, which the paper names, in the
+    ONNX conversion bvlcalexnet-12.onnx. Used by the two claims on AlexNet.
+  source: https://huggingface.co/onnxmodelzoo/bvlcalexnet-12 at revision 5f95afa349e9dbc26d8a64fcf02f362ab898ff0c,
+    SHA-256 6b0da9510f27f234ee96a85dc3809dd210150fdefad87f6850f9788513216945
+outcomes:
+- claim: fig1d-parathreshold-snr
+  outcome: reproduced
+  notebook: reproduce_murris_2021.ipynb
+  output: claim:fig1d-parathreshold-snr
+  measured:
+  - 9.65
+  - 16.67
+  - 9.4
+  - 19.15
+  notes: Pooled trial counts give 9.65% (M1 faces), 16.67% (M1 bodies), 9.40% (M2 faces) and 19.15%
+    (M2 bodies), all within tolerance. With one row per run, as in the authors' script, 9.65, 16.69,
+    9.41 and 19.14; with a least-squares fit to run means, 9.60, 16.65, 9.44 and 19.00. Lapse rates
+    are 0.04 to 0.12.
+  deviations:
+  - The dataset holds other numbers of runs than the paper gives (M1 18 face and 15 body, paper 17 and
+    18; M2 18 and 14, paper 12 and 11). All are used.
+  - The Python version of psignifit is used in place of the MATLAB one.
+- claim: threshold-snr-interference-m1
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The test of M1 with cues at the 70% threshold SNR is not in the dataset. The folder high_vs_parathreshold
+    holds the later tests only, and the authors' run lists name high and parathreshold runs, none at
+    the 70% threshold. The session files do not record the cue SNR. No other deposit of the paper is
+    known.
+- claim: fig1e-high-snr-cue-effect
+  outcome: reproduced
+  notebook: reproduce_murris_2021.ipynb
+  output: claim:fig1e-high-snr-cue-effect
+  measured: 4.63
+  notes: 25 runs (16 and 9). Main effect of cue F(2, 359) = 4.63, p = 0.010. Means are 71.6% with body
+    cues, 73.4% with face cues and 75.9% without. M1 alone p = 0.026, M2 alone p = 0.35 with the same
+    order. By Tukey's test bodies differ from no cue (p = 0.008) and faces do not (p = 0.16).
+  deviations:
+  - The high and parathreshold runs are those listed in the authors' script main_highlow_facebodynone.py,
+    as the session files do not say which SNR a run used.
+  - Runs with 200 answered trials or fewer are left out, as in the authors' script clean_up_df_stim.py.
+- claim: fig1e-parathreshold-duration-effect
+  outcome: reproduced
+  notebook: reproduce_murris_2021.ipynb
+  output: claim:fig1e-parathreshold-duration-effect
+  measured: 67.42
+  notes: 26 runs (15 and 11). F(4, 374) = 67.42, p < 1e-40. Level 2 against 0, p < 1e-7; against 1,
+    p = 8.1e-7; against 4, p = 0.0035. The first two are higher at level 2, the last lower.
+  deviations:
+  - The high and parathreshold runs are those listed in the authors' script main_highlow_facebodynone.py,
+    as the session files do not say which SNR a run used.
+  - Runs with 200 answered trials or fewer are left out, as in the authors' script clean_up_df_stim.py.
+  - Tukey's test uses the residual variance of the full model, which gives the paper's p values. On
+    duration alone the results are the same.
+- claim: fig1e-parathreshold-no-cue-effect
+  outcome: reproduced
+  notebook: reproduce_murris_2021.ipynb
+  output: claim:fig1e-parathreshold-no-cue-effect
+  notes: F(2, 374) = 0.26, p = 0.77. Means are 74.6 (body), 74.8 (face) and 75.5% (none). M1 alone p
+    = 0.25, M2 alone p = 0.61.
+  deviations:
+  - The high and parathreshold runs are those listed in the authors' script main_highlow_facebodynone.py,
+    as the session files do not say which SNR a run used.
+  - Runs with 200 answered trials or fewer are left out, as in the authors' script clean_up_df_stim.py.
+- claim: fig2c-duration-effect
+  outcome: reproduced
+  notebook: reproduce_murris_2021.ipynb
+  output: claim:fig2c-duration-effect
+  measured: 196.12
+  notes: 74 runs (47 and 27). F(4, 1094) = 196.1; levels 0 and 1 below and 3 and 4 above level 2, each
+    with Tukey p < 1e-6. With the authors' selection (47 and 31 runs, with the misfiled session) F(4,
+    1106) = 190.6. With all 93 runs of tests in the folder F = 262.1, outside the tolerance.
+  deviations:
+  - The sessions are the 18 the authors' script assigns to the five rounds, less one (next point). The
+    folder holds seven more tests, shown as a variant.
+  - Session m2_20180803 is left out, as it is an association session and no interference test. The authors'
+    script main_fig2d_color_test_fridays.py includes it, and the result with it is shown.
+  - Runs with 200 answered trials or fewer are left out, as in the authors' script clean_up_df_stim.py.
+- claim: fig2c-no-cue-effect
+  outcome: reproduced
+  notebook: reproduce_murris_2021.ipynb
+  output: claim:fig2c-no-cue-effect
+  notes: 'Face, body or none: F(2, 1094) = 0.58, p = 0.56; Friedman at level 2 chi-squared 1.42, p =
+    0.49, and at levels 0, 1, 3 and 4 p = 0.18, 0.52, 0.88 and 0.33. Paired, control or none, with the
+    misfiled session, gives Table S2 exactly (F(2, 1106) = 0.3176; chi-squared 4.78, 0.27, 1.18, 4.20
+    and 3.91), so the table was made with that coding. Without that session the paired coding gives
+    p = 0.04 at level 0, uncorrected.'
+  deviations:
+  - The sessions are the 18 the authors' script assigns to the five rounds, less one (next point). The
+    folder holds seven more tests, shown as a variant.
+  - Session m2_20180803 is left out, as it is an association session and no interference test. The authors'
+    script main_fig2d_color_test_fridays.py includes it, and the result with it is shown.
+  - Runs with 200 answered trials or fewer are left out, as in the authors' script clean_up_df_stim.py.
+  - The paired category of a round is read from the _stim labels of its association sessions.
+- claim: fig2c-no-visual-field-effect
+  outcome: reproduced
+  notebook: reproduce_murris_2021.ipynb
+  output: claim:fig2c-no-visual-field-effect
+  notes: '(b) LVF, RVF, none: F(2, 1094) = 0.26, p = 0.77. (a) LVF, RVF: F(1, 729) = 0.03, p = 0.86.
+    The same with the misfiled session (p = 0.75 and 0.86) and with all test sessions (p = 0.64 and
+    0.62). No reading gives the printed F of 0.094.'
+  deviations:
+  - The sessions are the 18 the authors' script assigns to the five rounds, less one (next point). The
+    folder holds seven more tests, shown as a variant.
+  - Session m2_20180803 is left out, as it is an association session and no interference test. The authors'
+    script main_fig2d_color_test_fridays.py includes it, and the result with it is shown.
+  - Runs with 200 answered trials or fewer are left out, as in the authors' script clean_up_df_stim.py.
+- claim: fig2d-association-no-condition-difference
+  outcome: reproduced
+  notebook: reproduce_murris_2021.ipynb
+  output: claim:fig2d-association-no-condition-difference
+  notes: 144 and 94 runs. Chi-squared(4) = 1.64, p = 0.80, the paper's values. The VTA-EM condition
+    minus the mean of the others is 0.20 points of % correct (95% interval -0.48 to 0.87). M1 alone
+    p = 0.16, M2 alone p = 0.44. All 319 runs with VTA-EM labels give p = 0.49.
+  deviations:
+  - The sessions are the 25 per monkey the authors' script clean_fig2c_color_test_stim.py assigns to
+    the rounds, and the VTA-EM condition is the one its files label _stim.
+  - Runs with 200 answered trials or fewer are left out, as in the authors' script clean_up_df_stim.py.
+- claim: fig2d-no-hemifield-effect
+  outcome: reproduced
+  notebook: reproduce_murris_2021.ipynb
+  output: claim:fig2d-no-hemifield-effect
+  notes: '(a) RVF, LVF, no cue: F(2, 1187) = 0.50, p = 0.61. (b) RVF, LVF: F(1, 950) = 0.06, p = 0.81.
+    (a) with monkey added gives p = 0.61. No reading gives the printed F of 0.78.'
+  deviations:
+  - Runs with 200 answered trials or fewer are left out, as in the authors' script clean_up_df_stim.py.
+- claim: fig3a-dprime-snr5-interaction
+  outcome: reproduced
+  notebook: reproduce_murris_2021.ipynb
+  output: claim:fig3a-dprime-snr5-interaction
+  measured: 0.408
+  notes: 'R2: 0.408, interval 0.249 to 0.575. R1: 0.392 (0.213 to 0.568). R3: 0.407 (0.248 to 0.575).
+    Over five seeds the lower bounds are 0.203 to 0.251, and all intervals exclude zero.'
+  deviations:
+  - The deposited 400-trial bins are used, which settles the scope of a bin and the handling of rates
+    of 0 and 1 (d-prime never exceeds 2 z(0.99), so they were replaced by 0.01 and 0.99).
+  - The random intercept of the group is one per monkey and round (reading R2), taken from the authors'
+    script dprime_stats.R, "monkey_rd <-factor(monkey:round)". R1 and R3 are shown.
+- claim: fig3a-dprime-snr5-consistency
+  outcome: reproduced
+  notebook: reproduce_murris_2021.ipynb
+  output: claim:fig3a-dprime-snr5-consistency
+  measured:
+  - 0.516
+  - 0.284
+  - 4
+  - 4
+  notes: M1 0.516 (0.297 to 0.744), M2 0.284 (0.068 to 0.506). Over five seeds the lower bounds are
+    0.290 to 0.298 and 0.064 to 0.072. The paired category gains more in four of five rounds in each
+    monkey; the exceptions are round 3 in M1 and round 1 in M2.
+  deviations:
+  - The deposited 400-trial bins are used, which settles the scope of a bin and the handling of rates
+    of 0 and 1 (d-prime never exceeds 2 z(0.99), so they were replaced by 0.01 and 0.99).
+- claim: fig3a-dprime-general-improvement
+  outcome: reproduced
+  notebook: reproduce_murris_2021.ipynb
+  output: claim:fig3a-dprime-general-improvement
+  measured:
+  - 0.209
+  - 0.331
+  - 0.135
+  notes: 'R2: SNR 2 0.209 (0.065 to 0.359), SNR 3 0.331 (0.180 to 0.486), SNR 4 0.135 (-0.008 to 0.276).
+    The interaction with category includes zero at all three. R1 and R3 agree, as do all five seeds.
+    The interval at SNR 4 includes zero, where the paper''s bound prints as 0.00. With the RVF as reference
+    the estimates are 0.132, 0.204 and 0.107, within tolerance, and the interval at SNR 2 includes zero
+    (-0.014 to 0.274). At SNR 2 the gain is 0.337 in M1 and 0.056 in M2.'
+  deviations:
+  - The deposited 400-trial bins are used, which settles the scope of a bin and the handling of rates
+    of 0 and 1 (d-prime never exceeds 2 z(0.99), so they were replaced by 0.01 and 0.99).
+  - The random intercept of the group is one per monkey and round (reading R2), taken from the authors'
+    script dprime_stats.R, "monkey_rd <-factor(monkey:round)". R1 and R3 are shown.
+  - The reference visual field is the LVF, the first factor level in the authors' R script, which gives
+    the estimates of Table S3.
+- claim: fig3a-no-selective-dprime-low-snr
+  outcome: reproduced
+  notebook: reproduce_murris_2021.ipynb
+  output: claim:fig3a-no-selective-dprime-low-snr
+  notes: 'R2: SNR 1 0.045 (-0.083 to 0.173), SNR 2 0.089 (-0.082 to 0.251). All readings and seeds include
+    zero. At SNR 2 the monkeys differ in sign, M1 -0.239 (-0.430 to -0.032) and M2 0.470 (0.217 to 0.731).'
+  deviations:
+  - The deposited 400-trial bins are used, which settles the scope of a bin and the handling of rates
+    of 0 and 1 (d-prime never exceeds 2 z(0.99), so they were replaced by 0.01 and 0.99).
+  - The random intercept of the group is one per monkey and round (reading R2), taken from the authors'
+    script dprime_stats.R, "monkey_rd <-factor(monkey:round)". R1 and R3 are shown.
+- claim: fig3b-pairing-visual-field-trend
+  outcome: reproduced
+  notebook: reproduce_murris_2021.ipynb
+  output: claim:fig3b-pairing-visual-field-trend
+  measured: 0.127
+  notes: 'R2 at SNR 3: 0.127 (-0.043 to 0.303), the largest of the six levels (next 0.077 at SNR 2),
+    also under R1 and R3. The interval includes zero under every seed. M1 0.096, M2 0.157.'
+  deviations:
+  - The deposited 400-trial bins are used, which settles the scope of a bin and the handling of rates
+    of 0 and 1 (d-prime never exceeds 2 z(0.99), so they were replaced by 0.01 and 0.99).
+  - The random intercept of the group is one per monkey and round (reading R2), taken from the authors'
+    script dprime_stats.R, "monkey_rd <-factor(monkey:round)". R1 and R3 are shown.
+- claim: fig3b-dprime-snr5-by-visual-field
+  outcome: reproduced
+  notebook: reproduce_murris_2021.ipynb
+  output: claim:fig3b-dprime-snr5-by-visual-field
+  measured:
+  - 0.565
+  - 0.251
+  - 0.74
+  - 0.362
+  notes: 'R2: LVF 0.565 (0.331 to 0.801), RVF 0.251 (0.030 to 0.470). LVF M1 0.740 (0.406 to 1.076),
+    M2 0.362 (0.046 to 0.668). RVF M1 0.290 (-0.019 to 0.602), M2 0.205 (-0.089 to 0.512). All five
+    seeds agree. R3 agrees. Under R1 the RVF interval of the group includes zero (0.230, -0.036 to 0.488).'
+  deviations:
+  - The deposited 400-trial bins are used, which settles the scope of a bin and the handling of rates
+    of 0 and 1 (d-prime never exceeds 2 z(0.99), so they were replaced by 0.01 and 0.99).
+  - The random intercept of the group is one per monkey and round (reading R2), taken from the authors'
+    script dprime_stats.R, "monkey_rd <-factor(monkey:round)". R1 and R3 are shown.
+- claim: fig3b-dprime-snr2-rvf
+  outcome: reproduced
+  notebook: reproduce_murris_2021.ipynb
+  output: claim:fig3b-dprime-snr2-rvf
+  measured:
+  - 0.248
+  - -0.068
+  - 0.615
+  seed_sensitive: true
+  notes: 'R2: RVF group 0.248 (0.001 to 0.513), M1 -0.068 (-0.374 to 0.241), M2 0.615 (0.217 to 1.017);
+    LVF group -0.071 (-0.290 to 0.141). The lower bound of the RVF group is -0.012 to 0.003 over the
+    five seeds and is above zero under two of them (the claim''s own seed is one). Under the other three
+    the outcome would be partially reproduced. The estimate is the same under all. R1 includes zero
+    under every seed (0.223), and R3 under three of five. In the LVF M1 has -0.413, with an interval
+    that excludes zero, and M2 0.325.'
+  deviations:
+  - The deposited 400-trial bins are used, which settles the scope of a bin and the handling of rates
+    of 0 and 1 (d-prime never exceeds 2 z(0.99), so they were replaced by 0.01 and 0.99).
+  - The random intercept of the group is one per monkey and round (reading R2), taken from the authors'
+    script dprime_stats.R, "monkey_rd <-factor(monkey:round)". R1 and R3 are shown.
+- claim: tables3-lvf-sensitivity
+  outcome: reproduced
+  notebook: reproduce_murris_2021.ipynb
+  output: claim:tables3-lvf-sensitivity
+  notes: 'R2, SNR 2 to 5: control category 0.396, 0.691, 0.586 and 0.381; paired category 0.348, 0.628,
+    0.572 and 0.401. All eight intervals are above zero (lowest bound 0.238), under every reading and
+    seed. The authors'' scripts add pairing x visual field. With it, for the post phase, the control
+    values are 0.520, 0.761, 0.614 and 0.308, those of Table S3. The field paired with VTA-EM has 0.142,
+    0.111, -0.027 and 0.026 for the control category and -0.235, -0.195, -0.028 and -0.101 for the paired
+    one. In M2 three of the eight intervals include zero.'
+  deviations:
+  - The deposited 400-trial bins are used, which settles the scope of a bin and the handling of rates
+    of 0 and 1 (d-prime never exceeds 2 z(0.99), so they were replaced by 0.01 and 0.99).
+  - The random intercept of the group is one per monkey and round (reading R2), taken from the authors'
+    script dprime_stats.R, "monkey_rd <-factor(monkey:round)". R1 and R3 are shown.
+- claim: fig3c-rt-interaction
+  outcome: reproduced
+  notebook: reproduce_murris_2021.ipynb
+  output: claim:fig3c-rt-interaction
+  measured:
+  - -5.06
+  - -6.92
+  notes: 'R2: SNR 1 -5.06 ms (-8.59 to -1.34), SNR 2 -6.92 ms (-10.19 to -3.44), under all five seeds.
+    R3 agrees. Under R1 the interval at SNR 1 includes zero (-7.76, -17.67 to 2.50). The control category
+    slowed by 5.64 and 4.06 ms. In the means the paired category became faster by 2.5 and 3.5 ms.'
+  deviations:
+  - The deposited 400-trial bins of reaction time are used. Which trials they include is not stated
+    in the files.
+  - The random intercept of the group is one per monkey and round (reading R2), taken from the authors'
+    script dprime_stats.R, "monkey_rd <-factor(monkey:round)". R1 and R3 are shown.
+- claim: fig3c-rt-snr2-each-monkey
+  outcome: reproduced
+  notebook: reproduce_murris_2021.ipynb
+  output: claim:fig3c-rt-snr2-each-monkey
+  measured:
+  - -5.43
+  - -8.62
+  notes: M1 -5.43 ms (-7.65 to -3.32), M2 -8.62 ms (-15.66 to -1.50), under all five seeds. The control
+    category slowed by 2.16 and 6.24 ms.
+  deviations:
+  - The deposited 400-trial bins of reaction time are used. Which trials they include is not stated
+    in the files.
+- claim: fig3d-criterion-bias
+  outcome: reproduced
+  notebook: reproduce_murris_2021.ipynb
+  output: claim:fig3d-criterion-bias
+  measured:
+  - -0.198
+  - -0.158
+  - -0.089
+  notes: 'R2: -0.198 (-0.298 to -0.098), -0.158 (-0.250 to -0.071) and -0.089 (-0.178 to 0.002) at SNR
+    0, 1 and 2. R1 and R3 agree at SNR 0 and 1. The interval at SNR 2 excludes zero under four of five
+    seeds (R2) and does not decide. Every pre-phase bin of rounds 2 to 5 is a post-phase bin of the
+    round before with the criterion negated.'
+  deviations:
+  - The deposited 400-trial bins are used, which settles the scope of a bin and the handling of rates
+    of 0 and 1 (d-prime never exceeds 2 z(0.99), so they were replaced by 0.01 and 0.99).
+  - The random intercept of the group is one per monkey and round (reading R2), taken from the authors'
+    script dprime_stats.R, "monkey_rd <-factor(monkey:round)". R1 and R3 are shown.
+- claim: fig3d-criterion-snr0-each-monkey
+  outcome: reproduced
+  notebook: reproduce_murris_2021.ipynb
+  output: claim:fig3d-criterion-snr0-each-monkey
+  measured:
+  - -0.138
+  - -0.269
+  notes: 'SNR 0: M1 -0.138 (-0.298 to 0.011), M2 -0.269 (-0.398 to -0.141), the most negative of the
+    six levels in each. The next are -0.107 (M1, SNR 3) and -0.232 (M2, SNR 1). All five seeds agree.'
+  deviations:
+  - The deposited 400-trial bins are used, which settles the scope of a bin and the handling of rates
+    of 0 and 1 (d-prime never exceeds 2 z(0.99), so they were replaced by 0.01 and 0.99).
+- claim: fig4a-increased-categorical-response
+  outcome: reproduced
+  notebook: reproduce_murris_2021.ipynb
+  output: claim:fig4a-increased-categorical-response
+  assumed: true
+  notes: 'Reading (a), p < 0.005 and 10 voxels: clusters of 24 (V1), 28 (TAa), 43 (striatum), 31 (DG),
+    35 (left cerebellum) and 33 voxels (left 46v) cover the six peaks. Reading (b), p < 0.002 and over
+    10: five of six; no cluster covers V1, and the nearest is 30 mm away, so (b) would give partially
+    reproduced. The paper gives both thresholds, and reading (a) is adopted. The threshold is a question
+    for the authors. The cluster sizes of Table 1 fit neither, and are those of p < 0.003.'
+  deviations:
+  - The second-level model was not refitted, because the betas per run and voxel are not deposited.
+    The authors' own maps of t and p are thresholded and clustered here, so an error in the preprocessing
+    or the model would not be seen.
+  - 'Assumed: p < 0.005 with clusters of 10 voxels (Results; legend of Figure 4), because the Results
+    state the finding under it. The Methods give p < 0.002.'
+  - The D99 region names are not used, as each peak is covered by a cluster or far from any.
+- claim: fig4a-decreased-categorical-response
+  outcome: reproduced
+  notebook: reproduce_murris_2021.ipynb
+  output: claim:fig4a-decreased-categorical-response
+  notes: Clusters cover the peaks in 12o, 24c and claustrum under reading (a) (27, 25 and 38 voxels)
+    and reading (b) (12, 14 and 22).
+  deviations:
+  - The second-level model was not refitted, because the betas per run and voxel are not deposited.
+    The authors' own maps of t and p are thresholded and clustered here, so an error in the preprocessing
+    or the model would not be seen.
+- claim: figs6a-conjunction
+  outcome: reproduced
+  notebook: reproduce_murris_2021.ipynb
+  output: claim:figs6a-conjunction
+  assumed: true
+  notes: At p < 0.05 one-sided, clusters of 17 to 46 voxels cover all eight peaks. Two-sided, six of
+    eight (without V1 and DG), which would give partially reproduced. At p < 0.005 none under either.
+    24c has none under any reading. The map fits a minimum statistic (t = 0 in about half of the voxels,
+    and hardly ever above the group's t). The global null cannot be computed, as the maps of each monkey
+    are not deposited. Which conjunction, which p and which threshold were used is a question for the
+    authors.
+  deviations:
+  - The second-level model was not refitted, because the betas per run and voxel are not deposited.
+    The authors' own maps of t and p are thresholded and clustered here, so an error in the preprocessing
+    or the model would not be seen.
+  - 'Assumed: p < 0.05 is one-sided. The claims file finds this better supported by the color scales
+    of Figures 6 and S6A and by the mean p values of up to 0.059 in Table 1. The p values of the map
+    are two-sided, so the cut is at 0.1 there.'
+- claim: fig4b-right-hemisphere-positions
+  outcome: blocked
+  blocked_by: not_runnable
+  notes: 'The claim needs the betas per run and voxel, which are not deposited. The 203 raw runs are,
+    but the paper''s processing of them (Methods, "fMRI analysis: pre-processing" and "pre- and post-association
+    fMRI phases") cannot be repeated here: the run models use SPM12 and GLMdenoise, which need MATLAB,
+    and neither the slice-by-slice realignment nor the transformations to D99 are deposited. A substitute
+    was tried outside the entry on all runs (general linear model with a contrast agent response, affine
+    and B-spline registration). Its patch betas and its group map agreed only weakly with the authors''
+    deposited ones, so results from it would not test the claim, and it is not in the entry.'
+- claim: fig4b-left-hemisphere-positions
+  outcome: blocked
+  blocked_by: not_runnable
+  notes: Depends on fig4b-right-hemisphere-positions, and is blocked for the same reason.
+- claim: tables4-no-categorical-change-in-patches
+  outcome: reproduced
+  notebook: reproduce_murris_2021.ipynb
+  output: claim:tables4-no-categorical-change-in-patches
+  notes: None of the 45 patch intervals (44 different patches) excludes zero, under all five seeds.
+    The closest is right am in M1, 0.858 (-0.009 to 1.742). With resampled residuals or rows, one interval
+    excludes zero under one seed of five.
+  deviations:
+  - The bootstrap is parametric, as the claims file has it. Resampled residuals and resampled rows (lm.boot
+    in the authors' scripts, with 1,000 samples there) are shown.
+  - M1's left patches al and mf are one patch deposited twice, and its right object patches mf and ml
+    hold the same betas.
+- claim: tables5-no-network-categorical-interaction
+  outcome: reproduced
+  notebook: reproduce_murris_2021.ipynb
+  output: claim:tables5-no-network-categorical-interaction
+  notes: Object network -0.376 (-0.888 to 0.149), paired network -0.155 (-0.668 to 0.365). The bounds
+    move by up to 0.03 over five seeds. The other bootstraps, each monkey alone, and each duplicated
+    patch counted once give the same.
+  deviations:
+  - The bootstrap is parametric, as the claims file has it. Resampled residuals and resampled rows (lm.boot
+    in the authors' scripts, with 1,000 samples there) are shown.
+  - M1's left patches al and mf are one patch deposited twice, and its right object patches mf and ml
+    hold the same betas. The main result keeps both, as the paper did for the right pair.
+- claim: fig5b-visual-response-by-network
+  outcome: reproduced
+  notebook: reproduce_murris_2021.ipynb
+  output: claim:fig5b-visual-response-by-network
+  measured:
+  - 0.52
+  - 0.429
+  notes: Paired network 0.520 (0.168 to 0.874), object network 0.429 (0.068 to 0.786), under all five
+    seeds and the other bootstraps. This is the assignment of Table S5B. Against that of the Results
+    (0.43 paired, 0.52 object) both are also within the paper's intervals. With duplicated patches counted
+    once, 0.557 and 0.438. M1 alone 0.425 and 0.199, both including zero; M2 alone 0.703 and 0.700,
+    both excluding it. In M2 the control network decreased (-0.327).
+  deviations:
+  - The bootstrap is parametric, as the claims file has it. Resampled residuals and resampled rows (lm.boot
+    in the authors' scripts, with 1,000 samples there) are shown.
+  - The visual betas come from mean_facebody_roi_smooth_4mm.csv, as the beta column of the cleaned table
+    the scripts read is empty.
+  - M1's left patches al and mf are one patch deposited twice, and its right object patches mf and ml
+    hold the same betas.
+- claim: fig5c-hemisphere-interaction
+  outcome: reproduced
+  notebook: reproduce_murris_2021.ipynb
+  output: claim:fig5c-hemisphere-interaction
+  measured:
+  - 0.653
+  - 0.694
+  - 0.705
+  notes: Group 0.653 (0.361 to 0.943), M1 0.694 (0.340 to 1.050), M2 0.705 (0.245 to 1.167), under all
+    five seeds and the other bootstraps. With duplicated patches counted once the group has 0.659.
+  deviations:
+  - The bootstrap is parametric, as the claims file has it. Resampled residuals and resampled rows (lm.boot
+    in the authors' scripts, with 1,000 samples there) are shown.
+  - The visual betas come from mean_facebody_roi_smooth_4mm.csv, as the beta column of the cleaned table
+    the scripts read is empty.
+  - M1's left patches al and mf are one patch deposited twice, and its right object patches mf and ml
+    hold the same betas.
+- claim: tables4-right-patches-more-affected
+  outcome: partially_reproduced
+  notebook: reproduce_murris_2021.ipynb
+  output: claim:tables4-right-patches-more-affected
+  measured:
+  - 11
+  - 4
+  seed_sensitive: true
+  notes: 'Right: 11 of 23 patches increase and 3 decrease. Left: 4 of 21 increase and 4 decrease (Table
+    S4 has 5 of 21 and 4). The larger share is on the right. The left count under the five seeds is
+    4, 4, 5, 5 and 4, because the interval of patch pl in M2 (0.563, -0.005 to 1.109) ends at zero;
+    Table S4 gives it 0.01 to 1.14. With resampled residuals or rows the count is 5 under every seed,
+    and the outcome would be reproduced. With the copied right pair counted once, 10 of 22 right patches
+    increase.'
+  deviations:
+  - The bootstrap is parametric, as the claims file has it. Resampled residuals and resampled rows (lm.boot
+    in the authors' scripts, with 1,000 samples there) are shown.
+  - The visual betas come from mean_facebody_roi_smooth_4mm.csv, as the beta column of the cleaned table
+    the scripts read is empty.
+  - M1's left patch al, a copy of mf, is left out, as in Table S4, which gives the 21 left patches of
+    the criterion. The right pair with copied betas is in Table S4 and is kept.
+- claim: tables6-no-tsnr-asymmetry
+  outcome: blocked
+  blocked_by: methods_underspecified
+  notes: Neither the paper nor the deposited scripts define the tSNR (which voxels, before or after
+    which preprocessing), and no tSNR values are deposited. A trial on all raw runs outside the entry,
+    with voxelwise mean over SD, gave levels well below those of Table S6, and whether a hemisphere
+    difference was significant changed with the voxels taken. No choice has a better basis than another.
+    The question for the authors is which voxels and which preprocessed images Table S6 uses.
+- claim: fig6-plasticity-location-differs
+  outcome: reproduced
+  notebook: reproduce_murris_2021.ipynb
+  output: claim:fig6-plasticity-location-differs
+  assumed: true
+  notes: The two sets of regions share no voxel. Mean t of the categorical response is 1.82 in V1 and
+    2.01 in TAa, where the orientation response has 0.08 and -0.02. In V3 and PITv the orientation response
+    has 1.88 and 1.88 and the categorical one 0.06 and -0.05. All mask voxels have t above 1.65. Regions
+    made here at t > 1.645 with clusters over 10 cover 36 of 37 (V1), 30 of 30 (TAa), 22 of 29 (V3)
+    and 11 of 22 (PITv) mask voxels. Under reading (a), p < 0.0025 in each monkey, no cluster of either
+    study survives. The regions are chosen by the same maps whose t they are compared on.
+  deviations:
+  - The second-level model was not refitted, because the betas per run and voxel are not deposited.
+    The authors' own maps of t and p are thresholded and clustered here, so an error in the preprocessing
+    or the model would not be seen.
+  - 'Assumed: p < 0.0025 is the joint p of two monkeys at p < 0.05 each (reading b), which the color
+    scale of Figure 6, starting at t = 1.65, and the smallest t in the deposited masks support.'
+  - The map of the 2019 study comes from this dataset (fMRI_comparison_Arsenault_et_al_2019), so no
+    outside file is read.
+- claim: figs5-pixel-svm
+  outcome: not_reproduced
+  notebook: classify_pixels.ipynb
+  output: claim:figs5-pixel-svm
+  assumed: true
+  notes: 'Accuracy at 5% SNR, native size: faces 88.7% (Model I) and 92.9% (Model II) with folds over
+    images, 85.6 and 90.0% with folds over identities; bodies 99.6 to 99.9%. Five seeds give faces 83.9
+    to 93.2%, always below 95%. Accuracy at 0% is 50 to 51%. Faces pass 95% from 10% SNR on. With the
+    base images enlarged to fill the 164 x 164 image, faces reach 99.7 to 99.9% and bodies 100%, and
+    the claim would be reproduced. The question for the authors is how the base images were placed and
+    scaled.'
+  deviations:
+  - 'Assumed: the base images keep their size (88 x 127, 101 x 145 and 114 x 164 pixels, legend of Figure
+    S1) and lie in the center of the 164 x 164 image. The Methods say that pixels of the background
+    "(values and locations)" were replaced by pixels of the base image, and mention no scaling.'
+  - The base images are rebuilt from the deposited samples, which show 93% (faces) and 95% (bodies)
+    of their silhouette pixels. The rest take the value of the nearest sampled pixel.
+  - The noise instances and backgrounds are drawn anew, and scikit-learn's SVM is used in place of MATLAB's.
+- claim: figs5-alexnet-svm
+  outcome: reproduced
+  notebook: classify_alexnet.ipynb
+  output: claim:figs5-alexnet-svm
+  assumed: true
+  notes: 'Native size, after the rectifier, at 5% SNR: faces 96.1% (Model I) and 97.5% (Model II) with
+    folds over images, 95.5 and 97.1% over identities; bodies 99.9 to 100%. Accuracy at 0% is 49 to
+    51%. Five seeds give faces 95.3 to 96.1% in Model I. Five seeds of Model II were run with 4 of the
+    10 noise instances for time, and give faces 93.0 to 95.8%, so the outcome for Model II rests on
+    one seed with all 10. Before the rectifier faces reach 93.8 and 93.1% in Model I, below the limit,
+    and 89.5 and 88.2% in Model II with 4 instances. With enlarged base images all readings reach at
+    least 99.5%. The question for the authors is which layer output and which image size were used.'
+  deviations:
+  - 'Assumed: the base images keep their size (88 x 127, 101 x 145 and 114 x 164 pixels, legend of Figure
+    S1) and lie in the center of the 164 x 164 image. The Methods say that pixels of the background
+    "(values and locations)" were replaced by pixels of the base image, and mention no scaling.'
+  - 'Assumed: the response of the layer 1 units is taken after the rectifier. The Methods say "the response
+    of layer-1 units", and the output of a layer is usually read after it. MATLAB offers both.'
+  - The base images are rebuilt from the deposited samples, which show 93% (faces) and 95% (bodies)
+    of their silhouette pixels. The rest take the value of the nearest sampled pixel.
+  - The z-scores are taken over all images of a run, for time. At 5% SNR in Model I this changes the
+    answer for 14 of 3,000 faces and 2 of 3,000 bodies against z-scores from the training images.
+  - Model II uses all 10 noise instances for faces in the main reading, and 4 (faces) or 2 to 4 (bodies)
+    elsewhere.
+  - The network is the ONNX conversion of the Caffe Model Zoo weights.
+- claim: figs5-monkeys-below-classifiers
+  outcome: reproduced
+  notebook: classify_alexnet.ipynb
+  output: claim:figs5-monkeys-below-classifiers
+  notes: At the lowest SNR M1 is at 51.2% (faces) and 48.5% (bodies), M2 at 54.8 and 50.4%, with SEM
+    over runs of 0.9 to 1.5. The classifiers are at 88.7 to 97.5% (faces) and 99.9 to 100% (bodies).
+    All 16 gaps (33.9 to 51.5 points) exceed the SEM and the gaps at the highest SNR (3.7 to 11.7).
+    The result holds although the pixel classifier misses 95% for faces.
+  deviations:
+  - The base images are rebuilt from the deposited samples, which show 93% (faces) and 95% (bodies)
+    of their silhouette pixels. The rest take the value of the nearest sampled pixel.
+  - Bodies are compared at 7% SNR for the monkeys and 5% for the classifiers, as the criterion says.
+findings:
+- kind: data_missing
+  severity: major
+  statement: In mean_facebody_roi_smooth_4mm_cleaned.csv, the table that the scripts of Figure 5 and
+    Tables S4 and S5 read for the visual response, the columns beta and patch_hemispere are empty in
+    all 18,240 rows. The uncleaned table next to it has 36,480 rows with values, from which the results
+    can be computed.
+  notebook: reproduce_murris_2021.ipynb
+  output: finding-empty-beta-column
+- kind: other
+  about: data
+  severity: critical
+  statement: 'In M1 two pairs of patches hold the same betas in every run and condition: the left face
+    patches al and mf, whose mask files are also identical, and the right object patches mf and ml,
+    whose masks share no voxel. One patch of each pair does not have its own data. The right pair is
+    also printed twice in Table S4.'
+  notebook: reproduce_murris_2021.ipynb
+  output: finding-duplicated-patches
+- kind: data_missing
+  severity: major
+  statement: The behavior recorded in the scanner is missing. The folder behaviour_colour_task/fMRI_runs_data
+    holds 69 files that are byte for byte those of data_all_sessions, and 319 of their 339 runs have
+    VTA-EM trials, which the fMRI runs did not.
+  notebook: reproduce_murris_2021.ipynb
+  output: finding-scanner-behaviour-missing
+- kind: metadata_error
+  severity: major
+  statement: 'Four files among the interference tests (stimulation_effects/data) are association sessions,
+    with one cue duration and VTA-EM trials: m1_20180803, m1_20180810, m2_20180803 and m2_20180810.'
+  notebook: reproduce_murris_2021.ipynb
+  output: finding-association-sessions-among-interference-tests
+- kind: format_error
+  severity: minor
+  statement: t_maps/group/D99_spmT_paired_vs_control_group.nii is a 10 kB text file and not a NIfTI
+    image. The group map is in t_maps/Table1_clusters. The text is a history of shell commands, which
+    the owner may want to remove.
+  notebook: reproduce_murris_2021.ipynb
+  output: finding-group-map-not-nifti
+- kind: metadata_insufficient
+  severity: major
+  statement: The cluster files behind Table 1 have no stated threshold. Their largest p is 0.0029 (group)
+    and 0.070 (conjunction), and most cluster sizes of Table 1 are those of p < 0.003 and p < 0.07 (two-sided),
+    which the paper does not give. Six of the 20 conjunction clusters lie where the deposited conjunction
+    t is 0, as it is in about half of the voxels that have a conjunction p.
+  notebook: reproduce_murris_2021.ipynb
+  output: finding-conjunction-cluster-files
+- kind: data_missing
+  severity: major
+  statement: The betas per run and voxel, from which the maps and the positions of Figure 4B were computed,
+    are not deposited, nor are the maps of each monkey. Only the raw runs, the group and conjunction
+    maps and the patch means are.
+  notebook: reproduce_murris_2021.ipynb
+  output: finding-raw-fmri-runs
+- kind: other
+  about: data
+  severity: minor
+  statement: All 203 raw fMRI runs have 450 volumes, where the Methods give 500. PRE_stim/m2/d1/funct/m2_d1_run_1.nii.gz
+    is compressed twice, so that readers of NIfTI files refuse it.
+  notebook: reproduce_murris_2021.ipynb
+  output: finding-raw-fmri-runs
+- kind: data_missing
+  severity: major
+  statement: The interference test of M1 at the 70% threshold SNR is not deposited, and the files of
+    the test of Figure 1E do not say at which SNR the cues of a run were shown. That is only in a list
+    in the authors' script.
+  notebook: reproduce_murris_2021.ipynb
+  output: finding-figure-1e-dates
+- kind: other
+  about: data
+  severity: minor
+  statement: The files of the test of Figure 1E date from October 29 to November 30, 2018, months after
+    the first association session of June 25, 2018. The paper describes the test as made before the
+    main experiment. Three of the files are identical to files of the association sessions.
+  notebook: reproduce_murris_2021.ipynb
+  output: finding-figure-1e-dates
+- kind: other
+  about: data
+  severity: minor
+  statement: 'The numbers of runs of the SNR test differ from the paper: M1 18 face and 15 body runs
+    (paper 17 and 18), M2 18 and 14 (paper 12 and 11).'
+  notebook: reproduce_murris_2021.ipynb
+  output: finding-snr-test-runs
+- kind: data_missing
+  severity: major
+  statement: The images of the classifiers are not deposited, nor are the full base images. The deposited
+    samples cover 93% (faces) and 95% (bodies) of the silhouette pixels, and bodies are deposited at
+    7, 15, 25, 45 and 65% SNR while the classifier used 5, 10, 15, 25 and 50%.
+  notebook: classify_pixels.ipynb
+  output: finding-classifier-images-incomplete
+- kind: code_mismatch
+  statement: The script of Figure 2C and Table S2 includes the association session m2_20180803 among
+    the interference tests. With that session, and with the cue coded as paired, control or none, Table
+    S2 is reproduced to the printed digits. The Methods define the cue factor as face, body or baseline.
+- kind: code_mismatch
+  statement: The deposited script of the d-prime models leaves out pairing x visual field, which Table
+    S3 lists for Figure 3A, and the scripts of the control and paired models add it, where Table S3
+    does not list it. The values of Table S3 for the visual field are those of the model with it.
+- kind: paper_inconsistency
+  statement: Where the paper disagrees with itself, the files settle four points. The numbers of fMRI
+    runs are those of the Methods (M1 49 and 51, M2 63 and 40). The parathreshold test has 26 runs and
+    the high SNR test 25, the reverse of the legend of Figure 1E. Round 1 paired RVF bodies in M1 and
+    LVF faces in M2, so the rows of Figure 2B are exchanged. The larger estimate of Figure 5B is that
+    of the paired network, as in Table S5.
+- kind: methods_unavailable
+  statement: 'Question for the authors on the maps: which thresholds were used for Figure 4A, Figure
+    S6A and Table 1 (the Results give p < 0.005 and p < 0.05, the Methods p < 0.002 and p < 0.005, and
+    Table 1 fits p < 0.003 and p < 0.07), is p one-sided or two-sided, is the conjunction a minimum
+    statistic, and what does p < 0.0025 in Figure 6 apply to? The V1 cluster of the group and the V1
+    and DG clusters of the conjunction depend on it.'
+- kind: methods_unavailable
+  statement: 'Question for the authors on Figure S5: did the base images keep their three sizes in the
+    164 x 164 images, or were they enlarged; were folds formed over images or identities; and were AlexNet''s
+    layer 1 responses taken before or after the rectifier? The claim on pixels holds for enlarged faces
+    and fails for faces at their own size.'
+- kind: methods_unavailable
+  statement: 'Question for the authors on Table S6: how was tSNR defined (voxels, and before or after
+    which preprocessing)? The scripts do not contain it.'
+- kind: methods_unavailable
+  statement: 'Question for the authors on the bootstrap of the linear models of Tables S4 and S5: was
+    it lm.boot with resampled rows, as in the deposited scripts, and with how many samples (1,000 there,
+    5,000 in the Methods)? The count of left patches in Table S4 depends on it by one.'
+- kind: methods_unavailable
+  statement: 'Question for the authors on the two tests of visual field in the color task: which models
+    give F(2, 1106) = 0.094 with p = 0.76 and F(2, 1187) = 0.78 with p = 0.51? None of the readings
+    run does, and all find no effect.'
